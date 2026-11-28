@@ -90,11 +90,18 @@ test("Simple Domain against a native area technique: the barrier takes the large
   const applied = [];
   for (const x of [a, b]) x.applyDamage = async (v, o) => { applied.push({ who: x.name, v, done: o.jjk5eSimpleDone }); };
   const origin = { id: "MSG", getAssociatedActivity: () => ({ item: { flags: { jjk5e: { technique: "Shrine" } } }, target: { template: { type: "circle" } } }) };
+  origin.author = { id: env.game.user.id }; origin.rolls = [{ total: 12 }];
+  env.game.messages = new Map([["MSG", origin]]);
   assert.equal(J.simpleDomainIntercept(a, 6, { originatingMessage: origin }), false);
   assert.equal(J.simpleDomainIntercept(b, 12, { originatingMessage: origin }), false);
   await env.settle(); await env.settle();
   assert.equal(effect.flags.jjk5e.hp, 0, "8 HP absorbed in total, once (not 6 + 12)");
   assert.deepEqual(plain(applied), [{ who: "B", v: 4, done: true }]);
+  // The same target asked again (a second client, a retry) gets the first answer: nothing more is absorbed.
+  const again = await J.handleSimpleQuery({ effectUuid: effect.uuid, messageId: "MSG", targetUuid: scene.tokens[2].uuid, amount: 12 }, { user: env.game.user });
+  assert.deepEqual(plain(again), { took: 2, overflow: 4 });
+  // A card that is not an area technique, or an amount far above the card, is refused.
+  assert.equal(await J.handleSimpleQuery({ effectUuid: effect.uuid, messageId: "MSG", targetUuid: scene.tokens[1].uuid, amount: 999 }, { user: env.game.user }), null);
   // A single-target technique is not intercepted.
   const single = { id: "M2", getAssociatedActivity: () => ({ item: { flags: { jjk5e: { technique: "Shrine" } } }, target: { template: {} } }) };
   assert.equal(J.simpleDomainIntercept(a, 5, { originatingMessage: single }), true);

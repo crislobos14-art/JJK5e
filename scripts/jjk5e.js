@@ -6782,43 +6782,80 @@ function simpleDomainAt(target){
  */
 const SIMPLE_SHARED=new Map();
 const SIMPLE_QUERY=`${MODULE_ID}.simpleDomain`;
-function simpleDomainIntercept(actor,amount,options){
-  if(!(amount>0)||!options||options.jjk5eSimpleDone||options.midiUndo)return true;
-  const origin=options.originatingMessage;
+function simpleOrigin(options){
+  const origin=options?.originatingMessage;
   const activity=origin?.getAssociatedActivity?.();
   const item=activity?.item??origin?.getAssociatedItem?.();
-  if(!origin?.id||!item||!(item.flags?.jjk5e?.technique||item.type==="spell"))return true;
-  if(!activity?.target?.template?.type)return true;
+  if(!origin?.id||!item||!(item.flags?.jjk5e?.technique||item.type==="spell")||!activity?.target?.template?.type)return null;
+  return {origin,activity,item};
+}
+function simpleDomainIntercept(actor,amount,options){
+  if(!(amount>0)||!options||options.jjk5eSimpleDone||options.midiUndo)return true;
+  const src=simpleOrigin(options);
+  if(!src)return true;
   const token=actor.getActiveTokens?.()?.[0],doc=token?.document??token;
   const simple=doc?simpleDomainAt(doc):null;
-  if(!simple)return true;
-  const key=`${origin.id}:${simple.uuid}`;
-  const entry=SIMPLE_SHARED.get(key)??{shared:null,left:Math.max(0,Number(simple.flags.jjk5e.hp)||0),at:Date.now()};
-  const ask=simpleDomainAsk(entry.shared,amount),took=Math.min(entry.left,ask);
-  entry.left-=took;
-  const step=simpleDomainAfter(entry.shared,amount,took);
-  entry.shared=step.shared;
-  SIMPLE_SHARED.set(key,entry);
-  for(const [k,v] of SIMPLE_SHARED) if(Date.now()-v.at>10*60*1000) SIMPLE_SHARED.delete(k);
+  if(!simple||!(Number(simple.flags.jjk5e.hp)>0))return true;
+  // The GM decides how much the barrier takes (one shared record per card and barrier, whoever applies the damage).
+  // Without a GM the damage goes through unchanged.
+  if(!isActiveGM()&&typeof game.users?.activeGM?.query!=="function")return true;
+  const payload={effectUuid:simple.uuid,messageId:src.origin.id,targetUuid:doc.uuid,amount:Math.floor(amount)};
   (async()=>{
-    if(took>0){
-      const payload={effectUuid:simple.uuid,damage:took,eventId:`${key}:${amount}`,messageId:origin.id};
-      if(isActiveGM()) await absorbSimpleDomain(simple,took,payload.eventId);
-      else await game.users.activeGM?.query?.(SIMPLE_QUERY,payload,{timeout:30000});
-    }
-    await chat(actor,`<p><i class="fas fa-shield-halved"></i> ${t("Domain.SimpleAbsorbed",{name:esc(actor.name),dmg:took,left:step.overflow})}</p>`);
-    if(step.overflow>0) await actor.applyDamage(step.overflow,{...options,jjk5eSimpleDone:true});
+    const res=isActiveGM()?await handleSimpleQuery(payload,{user:game.user})
+      :await Promise.resolve(game.users.activeGM.query(SIMPLE_QUERY,payload,{timeout:30000})).catch(()=>null);
+    const overflow=res&&Number.isFinite(Number(res.overflow))?Math.max(0,Number(res.overflow)):amount;
+    if(res?.took>0)await chat(actor,`<p><i class="fas fa-shield-halved"></i> ${t("Domain.SimpleAbsorbed",{name:esc(actor.name),dmg:res.took,left:overflow})}</p>`);
+    // amount already carries dnd5e's multiplier and damage modifications: apply the rest as plain damage.
+    if(overflow>0)await actor.applyDamage(overflow,{multiplier:1,ignore:true,isDelta:options.isDelta,originatingMessage:options.originatingMessage,jjk5eSimpleDone:true});
   })().catch(err=>reportError("simple domain",err));
   return false;
 }
+/**
+ * GM: one damage share of an area technique against a Simple Domain. Checks that the card is a real area technique,
+ * that the user wrote it or owns the target, that the target really stands in that Simple Domain and that the amount
+ * is not above twice the card's damage; then shares the absorption per card and barrier (simpleDomainAsk/After). A
+ * target asked about twice gets its first answer back.
+ */
 async function handleSimpleQuery(msg,{user}={}){
-  if(!isActiveGM()||!msg||typeof msg.effectUuid!=="string"||typeof msg.eventId!=="string")return null;
-  const effect=await fromUuid(msg.effectUuid).catch(()=>null);
+  if(!isActiveGM()||!msg||typeof msg.effectUuid!=="string"||typeof msg.targetUuid!=="string"||typeof msg.messageId!=="string")return null;
+  const amount=Math.floor(Number(msg.amount));
+  // The barrier is the one the target really stands in (never a document the request merely names).
+  const target=await fromUuid(msg.targetUuid).catch(()=>null);
   const message=game.messages?.get?.(msg.messageId);
-  // Only a real technique card, and never more than the barrier has.
-  if(!effect||!message||!user||!Number.isFinite(Number(msg.damage))||msg.damage<=0||msg.damage>Number(effect.flags?.jjk5e?.hp))return null;
-  if(!msg.eventId.startsWith(`${message.id}:${effect.uuid}:`))return null;
-  return absorbSimpleDomain(effect,Number(msg.damage),msg.eventId);
+  // A barrier this card already broke no longer shows up around the target: its record for the card still counts.
+  const known=SIMPLE_SHARED.get(`${msg.messageId}:${msg.effectUuid}`);
+  const effect=(target?simpleDomainAt(target):null)??(known?{uuid:msg.effectUuid,broken:true}:null);
+  if(!effect||!target||!message||!user||!(amount>0)||amount>100000)return null;
+  if(!simpleOrigin({originatingMessage:message}))return null;
+  const author=message.author?.id??message.user?.id??message.user;
+  if(!user.isGM&&author!==user.id&&!target.actor?.testUserPermission?.(user,"OWNER"))return null;
+  if(effect.uuid!==msg.effectUuid)return null;
+  const rolled=(message.rolls??[]).reduce((n,r)=>n+(Number(r.total)||0),0);
+  if(rolled>0&&amount>2*rolled)return null;
+  const key=`${message.id}:${effect.uuid}`;
+  // Serialized per card and barrier: two clients applying the same card at once share one record.
+  const prev=SIMPLE_KEY_QUEUE.get(key)??Promise.resolve();
+  const run=prev.catch(()=>{}).then(()=>simpleShare(key,effect,target,amount));
+  SIMPLE_KEY_QUEUE.set(key,run);
+  try{return await run;}finally{if(SIMPLE_KEY_QUEUE.get(key)===run)SIMPLE_KEY_QUEUE.delete(key);}
+}
+const SIMPLE_KEY_QUEUE=new Map();
+async function simpleShare(key,effect,target,amount){
+  const entry=SIMPLE_SHARED.get(key)??{shared:null,targets:new Map(),at:Date.now()};
+  if(entry.targets.has(target.uuid))return entry.targets.get(target.uuid);
+  const ask=simpleDomainAsk(entry.shared,amount);
+  let took=0;
+  if(ask>0&&!effect.broken){
+    const r=await absorbSimpleDomain(effect,ask,`${key}:${amount}`);
+    took=r?r.absorbed:0;
+  }
+  const step=simpleDomainAfter(entry.shared,amount,took);
+  entry.shared=step.shared;
+  const out={took,overflow:step.overflow};
+  entry.targets.set(target.uuid,out);
+  SIMPLE_SHARED.set(key,entry);
+  for(const [k,v] of SIMPLE_SHARED) if(Date.now()-v.at>10*60*1000) SIMPLE_SHARED.delete(k);
+  return out;
 }
 async function absorbSimpleDomain(effect,damage,eventId){
   if(!isActiveGM()||effect?.flags?.jjk5e?.kind!=="simpleDomainBarrier"||
@@ -8738,6 +8775,8 @@ const BARRIER_OPS = {
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
       const want = clamp(Math.floor(Number(msg.weakenings) || 0), 0, glassWeakeningCap(ceMod(actor)));
+      // With transactional CE the Glass Box's own payment is still being committed: wait (up to 15 s) for it.
+      for (let i = 0; want && i < 60 && ceAuthorityEnabled() && cePending(findPool(actor)); i++) await new Promise((r) => setTimeout(r, 250));
       if (want && (await spendCE(actor, 2 * want, "Glass Weakening")) !== false) weakenings = want;
     }
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
@@ -9062,6 +9101,15 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
   if (request) {
     request.requestId = foundry.utils.randomID();
     request.messageId = typeof messageId === "string" ? messageId : null;
+    // Glass Weakening is charged after the Glass Box's own payment commits, which happens after this hook returns:
+    // do not hold the activity up waiting for it.
+    if (request.weakenings > 0 && ceAuthorityEnabled()) { finishBarrierRequest(actor, item, activity, usage, request).catch((err) => reportError("barrier", err)); return null; }
+    return finishBarrierRequest(actor, item, activity, usage, request);
+  }
+  if (name === "Barrier Intruder") return promptBarrierIntruder(actor, token);
+}
+async function finishBarrierRequest(actor, item, activity, usage, request) {
+  {
     const out = await barrierRequest("create", request);
     if (out?.id) return out;
     // Refused by the GM or no GM connected: nothing was created, so the CE paid comes back. A lost answer (timeout)
@@ -9073,7 +9121,6 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     } else ui.notifications.warn(t("Barrier.Unknown", { name: item.name }));
     return null;
   }
-  if (name === "Barrier Intruder") return promptBarrierIntruder(actor, token);
 }
 function nearestBarrier(token, { physical = true } = {}) {
   const scene = token?.parent;
@@ -9244,12 +9291,14 @@ async function encloseIncompleteDomains() {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
   const scene = canvas?.scene;
   if (!scene) return;
-  const walls = [...(scene.walls ?? [])].filter((w) => Number(w.move ?? 1) !== 0 && Array.isArray(w.c)).map((w) => w.c);
+  // Walls that block movement; an open door is a gap.
+  const walls = [...(scene.walls ?? [])].filter((w) => Number(w.move ?? 1) !== 0 && Array.isArray(w.c) && !(Number(w.door) > 0 && Number(w.ds) === 1)).map((w) => w.c);
   const ppf = barrierPPF(scene);
   let made = 0;
   for (const [actor, state] of engineActors().map((a) => [a, getDomain(a)]).filter(([, st]) => st?.open && st.incomplete && st.sceneId === scene.id)) {
+    // The domain's own centre (where it was opened), not where the caster stands now.
     const token = actor.getActiveTokens?.()?.[0];
-    const center = token ? tokenPoint(token.document ?? token) : null;
+    const center = Number.isFinite(state.x) && Number.isFinite(state.y) ? { x: state.x, y: state.y, z: 0 } : token ? tokenPoint(token.document ?? token) : null;
     if (!center) continue;
     if (activeBarriers(sceneBarriers(scene)).some((b) => b.kind === "enclosure" && b.linkedDomain === actor.uuid)) continue;
     const found = wallEnclosure(center, (Number(state.radius) || 30) * ppf, walls);

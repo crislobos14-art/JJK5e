@@ -277,7 +277,8 @@ export function createCEEngine({
     const parent = [...contexts.values()].reverse().find(entry =>
       entry.state === "reservingNative" && entry.actorUuid === actor.uuid)
       ?? (causeRef ? [...NATIVE_PARENTS.values()].reverse().find(entry => entry.state === "reservingNative" && entry.actorUuid === actor.uuid &&
-        (entry.activityRef === causeRef || String(entry.activityUuid ?? "").endsWith(String(causeRef).replace(/^\./, "")))) : null);
+        (entry.activityRef === causeRef || entry.activityUuid === causeRef ||
+          (/Activity\.\w+$/.test(String(causeRef)) && String(entry.activityUuid ?? "").endsWith(`.${String(causeRef).replace(/^\./, "")}`)))) : null);
     if (!parent && cePending(findPool(actor))) {
       ui.notifications.warn(t("Notify.CEPendingUse"));
       return false;
