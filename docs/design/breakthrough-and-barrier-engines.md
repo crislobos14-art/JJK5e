@@ -65,9 +65,9 @@ Not used as sources: the anime, the manga, and standard D&D rules.
 | Zones do not block (Simple Domain, Hollow Wicker Basket) | Rules of Thumb: Barriers | profile `physical: false`; wards stay effects | barrier-engine-2-23 | Automated |
 | Barrier Intruder: enter from outside, alter from inside | Barrier Feats | `BARRIER_OPS.intrude` | engines-2-23 G | Automated (GM rolls) |
 | Barrier damage, immunities, one destruction | Barriers; Basic Curtain | `resolveBarrierDamage`, per-scene GM queue | barrier-engine-2-23, engines-2-23 H | Automated |
-| Simple Domain hit once by an area effect | Domain Expansion: Simple Domain | `executeDomainProfile` (`sharedSimple`, event per barrier) | barrier-engine-2-23 | Automated (domain profile) |
+| Simple Domain hit once by an area effect | Domain Expansion: Simple Domain | `executeDomainProfile` and `simpleDomainIntercept` (any area technique, native or Midi via `dnd5e.preApplyDamage`) | barrier-engine-2-23, engines-2-23-1 | Automated |
 | Glass Box AC/HP/size, shatter at 0 | Black Box reversal: Glass Box | `glassBoxStats`, `afterBarrierEnded` | barrier-engine-2-23 | Assisted (Shatter button) |
-| Incomplete Domain enclosure uses the structure's stats, no sure hit | Incomplete Domains: Shortcuts | `enclosure` profile (GM designer); domain engine keeps `incomplete` | barrier-engine-2-23 | Manual by rule (GM sets stats) |
+| Incomplete Domain enclosure uses the structure's stats, no sure hit | Incomplete Domains: Shortcuts | `wallEnclosure`, `encloseIncompleteDomains` (material presets), ends with the domain | barrier-engine-2-23 | GM approval |
 | Vow modifies a barrier and is removed exactly | Binding Vows (GM) | `applyBarrierVow`, `removeBarrierVow`, `syncBarrierVows` | barrier-engine-2-23 J | GM approval (vow) |
 | Hollow Wicker Basket, Falling Blossom Emotion (two modes), Domain Amplification | Barrier Feats; Domain Refinement | `activateDomainProtection`, `domainWard`, `claimFallingBlossomOffense`, `amplificationOutcome` (2.19–2.21) | domain tests | Automated (unchanged) |
 
@@ -82,8 +82,8 @@ Not used as sources: the anime, the manga, and standard D&D rules.
 | Barrier Intruder check | V.6 says "Cursed Energy check". The GM rolls d20 + the ability check bonus of the actor's CE ability, against the creator's CE save DC (`domainSaveDC`). |
 | Simple Domain with per-target damage rolls | The barrier takes the largest share once, whatever the order. Each creature takes what exceeds what the barrier absorbed (`simpleDomainAsk` / `simpleDomainAfter`). |
 | Physical barrier with no rule for a direction | V.6 says physical barriers "prevent entry/exit", so it is sealed and only its owner crosses. To open it, add an allow rule, for example "everyone". This also traps a Glass Box target. |
-| Glass Weakening size | It depends on weakenings spent on another activity. The GM sets the size with the Barrier Manager's cube-size button (manual). |
-| Movement enforcement | The moving client blocks the move (`preUpdateToken`). The GM can always move tokens, which is the override. |
+| Glass Weakening | Chosen when the Glass Box is created. The GM charges 2 CE each, up to the CE modifier: −1 HP, −1 AC and +5 ft each; +1 minute per 2. |
+| Movement enforcement | The moving client blocks the move (`preUpdateToken`). The GM also checks every player move against the last accepted position and puts the token back (`enforceBarrierMove`). The GM's own moves are never blocked, so the GM can always override. |
 
 ## 5. Security
 
@@ -93,6 +93,9 @@ Not used as sources: the anime, the manga, and standard D&D rules.
 - **Refunds.** If the GM refuses, or no GM is connected, the CE paid comes back. A lost answer (timeout) is not refunded, because the barrier may still be created.
 
 ## 6. Pending live checks (Foundry, not mocks)
+
+The step-by-step guide is `docs/testing/live-2.23.md`.
+
 
 - Curtain Region on a v14 scene with Levels.
 - Dragging, ruler moves and teleports against a Curtain.

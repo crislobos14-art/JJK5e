@@ -30,6 +30,8 @@ export function createCEEngine({
   consumptionGate
 }) {
   const CE_USAGE_CONTEXT = new WeakMap();
+  /** Uses whose native workflow is running, by transaction id (for children dnd5e links by `cause.activity`). */
+  const NATIVE_PARENTS = new Map();
   const ADJUST_WINDOW = 100000; // the requesting client gives up after 120 s
 
   // A native usage card may be created after consume() returns, with a cloned config.
@@ -143,7 +145,9 @@ export function createCEEngine({
     if(operation==="restExchange")return commitRestExchange(actor,d.restId,d.amount,{requester:user});
     if (operation==="adjust") {
       if (!Number.isFinite(d.amount) || Math.abs(d.amount)>100000) return false;
-      if (!user.isGM && !await confirmDialog(t("GMRequest.Title"),`<p>${esc(user.name)}: ${esc(actor.name)} — ${esc(String(d.amount))} CE</p>`)) return false;
+      // A player spending their own actor's CE (upkeep, automatic costs) only costs them: no GM prompt. Anything that
+      // gives CE back (a refund, a gain) still needs the GM's approval.
+      if (!user.isGM && d.amount < 0 && !await confirmDialog(t("GMRequest.Title"),`<p>${esc(user.name)}: ${esc(actor.name)} — ${esc(String(d.amount))} CE</p>`)) return false;
       // An approval that comes after the player's request timed out would spend CE for nothing.
       if (!user.isGM && Date.now()-received>ADJUST_WINDOW) { ui.notifications?.warn?.(t("Notify.CEAuthorizationFailed")); return false; }
       return queueCE(actor,async()=>{
@@ -267,14 +271,20 @@ export function createCEEngine({
       ui.notifications.warn(t("Notify.CENoAuthority"));
       return false;
     }
+    // A nested use is linked to its parent when it shares the parent's usage configuration (Midi workflows), or,
+    // because dnd5e clones that configuration, when dnd5e names the parent as its cause (linked/forward activities).
+    const causeRef = usageConfig?.cause?.activity;
     const parent = [...contexts.values()].reverse().find(entry =>
-      entry.state === "reservingNative" && entry.actorUuid === actor.uuid);
+      entry.state === "reservingNative" && entry.actorUuid === actor.uuid)
+      ?? (causeRef ? [...NATIVE_PARENTS.values()].reverse().find(entry => entry.state === "reservingNative" && entry.actorUuid === actor.uuid &&
+        (entry.activityRef === causeRef || String(entry.activityUuid ?? "").endsWith(String(causeRef).replace(/^\./, "")))) : null);
     if (!parent && cePending(findPool(actor))) {
       ui.notifications.warn(t("Notify.CEPendingUse"));
       return false;
     }
     const id=foundry.utils.randomID();
-    const ctx = { key, id, actorUuid: actor.uuid, state: "authorizing", phases: new Set() };
+    const ctx = { key, id, actorUuid: actor.uuid, state: "authorizing", phases: new Set(),
+      activityRef: activity.relativeUUID ?? null, activityUuid: activity.uuid ?? null };
     if (!bindNativeWorkflow(activity, usageConfig)) return false;
     contexts.set(key, ctx);
     const reserve=await ceAuthorityRequest("reserve",{actorUuid:actor.uuid,itemId:activity.item.id,activityId:activity.id,
@@ -290,6 +300,7 @@ export function createCEEngine({
     }
     ctx.state = "reservingNative";
     ctx.cost = reserve.cost;
+    NATIVE_PARENTS.set(id, ctx);
     try{
       const result=await wrapped(usageConfig,messageConfig);
       const ok=!!result && result!==false;
@@ -311,7 +322,7 @@ export function createCEEngine({
       ctx.state="review";
       await ceAuthorityRequest("review",{actorUuid:actor.uuid,id});
       throw err;
-    }
+    }finally{ NATIVE_PARENTS.delete(id); }
   }
   const CE_RECOVERY_AGE=120000;
   async function recoverCEActor(actor,now=Date.now()){

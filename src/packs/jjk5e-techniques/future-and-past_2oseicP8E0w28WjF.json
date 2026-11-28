@@ -180,9 +180,9 @@
    "technique": "Laplace’s Demon",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Uses track foretelling rolls (2 per long rest + 1 from a short rest). Declare before the roll.",
+   "automationNotes": "2.23.1: after a long rest the module rolls the two foretelling d20s (recorded on the item, whispered) and leaves 2 uses. After a short rest it offers one more roll for 1 CE (only one short-rest roll at a time).",
    "automation": "automated",
-   "rev": "4b9b36afb2"
+   "rev": "3bee0a4715"
   }
  },
  "folder": "uhouPoPESjs6aBsz",

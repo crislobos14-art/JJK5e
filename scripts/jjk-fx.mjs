@@ -304,6 +304,53 @@ export function onActorUpdate(actor, changes) {
 const domainMemory = new Map();
 const lastClose = new Map();
 
+/* ------------------------------------------------------------------ 2.23.1: breakthroughs and barriers */
+const seenFx = new Set();
+const remember = (key) => { if (seenFx.has(key)) return false; seenFx.add(key); if (seenFx.size > 300) seenFx.delete(seenFx.values().next().value); return true; };
+const firstToken = (actor) => actor?.getActiveTokens?.()?.find((tk) => (tk.document ?? tk)?.parent?.id === globalThis.canvas?.scene?.id) ?? null;
+/**
+ * Which visual a document change deserves (pure, tested): a new Zone stack, an RCT awakening or a barrier raised.
+ * Sounds play on every client; the visual is played by the active GM only (Sequencer sends it to everyone), and never
+ * for an event older than 10 s, so a reload or a late sync never replays it. The mechanics never wait for these.
+ */
+export function breakthroughFx(changes, previousStacks = 0, now = Date.now()) {
+  const f = changes?.flags?.[ID];
+  if (!f) return null;
+  if (Number(f.zone) > Number(previousStacks)) return { kind: "zoneStack", stacks: Number(f.zone) };
+  const events = f.breakthroughLog?.events;
+  const last = Array.isArray(events) ? events[events.length - 1] : null;
+  if (last && ["rct", "physiology"].includes(last.kind) && now - Number(last.at || 0) < 10000) return { kind: "rct", id: last.id };
+  return null;
+}
+export function onEffectUpdated(effect, changes) {
+  const kind = effect?.flags?.[ID]?.kind;
+  if (kind !== "zone") return;
+  const fx = breakthroughFx(changes, zoneMemory.get(effect.uuid) ?? 1);
+  zoneMemory.set(effect.uuid, Number(effect.flags[ID].zone) || 1);
+  if (fx?.kind !== "zoneStack" || !remember(`${effect.uuid}:${fx.stacks}`)) return;
+  playSound(eventSound("zone"), { volume: 0.8 });
+  if (isActiveGM()) play("ring", firstToken(effect.parent), { color: "#5a2fd0", scale: 1.6 + 0.15 * Math.min(fx.stacks, 6) });
+}
+const zoneMemory = new Map();
+export function onLedgerUpdate(actor, changes) {
+  const fx = breakthroughFx({ flags: { [ID]: { breakthroughLog: changes?.flags?.[ID]?.breakthroughLog } } });
+  if (fx?.kind !== "rct" || !remember(fx.id)) return;
+  playSound(eventSound("max-output"));
+  shakeScreen("domain", actor);
+  if (isActiveGM()) play("rise", firstToken(actor), { color: "#d4ac4f", scale: 2.2 });
+}
+export function onBarrierRegion(region) {
+  const id = region?.flags?.[ID]?.barrierId;
+  if (!id || !remember(`barrier:${id}`)) return;
+  playSound(eventSound("domain-close"), { volume: 0.6 });
+  const shape = region.shapes?.[0];
+  const pts = shape?.type === "polygon" && Array.isArray(shape.points) ? shape.points : null;
+  const centroid = pts?.length >= 2 ? { x: pts.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0) / (pts.length / 2),
+    y: pts.filter((_, i) => i % 2 === 1).reduce((a, b) => a + b, 0) / (pts.length / 2) } : null;
+  const at = shape?.type === "rectangle" ? { x: shape.x + shape.width / 2, y: shape.y + shape.height / 2 } : pts ? centroid : shape ? { x: shape.x, y: shape.y } : null;
+  if (isActiveGM() && at) play("frames", at, { color: "#120d1a", size: 6, below: true });
+}
+
 export function onEffectCreated(effect) {
   const kind = effect?.flags?.[ID]?.kind;
   if (kind === "zone" || effect?.flags?.[ID]?.zone) playSound(eventSound("zone"));
@@ -470,9 +517,10 @@ Hooks.once("ready", () => {
     if (s) domainMemory.set(actor.uuid, { open: !!s.open, openingId: s.openingId, clash: !!(s.clash && !s.clash.resolved) });
   }
   Hooks.on("createChatMessage", (message) => { try { onChatMessage(message); } catch (err) { console.warn(`${ID} | fx`, err); } });
-  Hooks.on("updateActor", (actor, changes) => { try { onActorUpdate(actor, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
+  Hooks.on("updateActor", (actor, changes) => { try { onActorUpdate(actor, changes); onLedgerUpdate(actor, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("createActiveEffect", (effect) => { try { onEffectCreated(effect); } catch (err) { console.warn(`${ID} | fx`, err); } });
-  Hooks.on("createRegion", (region) => syncBackdrop(region));
+  Hooks.on("createRegion", (region) => { syncBackdrop(region); try { onBarrierRegion(region); } catch (err) { console.warn(`${ID} | fx`, err); } });
+  Hooks.on("updateActiveEffect", (effect, changes) => { try { onEffectUpdated(effect, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("updateRegion", (region, changes) => { if ("shapes" in (changes ?? {})) syncBackdrop(region); });
   Hooks.on("deleteRegion", (region) => syncBackdrop(region, true));
   Hooks.on("createMeasuredTemplate", (tpl) => syncBackdrop(tpl));

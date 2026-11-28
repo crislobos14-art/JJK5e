@@ -10,7 +10,9 @@ test("Basic Curtain stats follow V.6", () => {
   assert.deepEqual(E.curtainStats({ ceMod: 3, level: 5, ceDC: 14 }), { radius: 2165, minutes: 10, hp: 15, ac: 14 });
   assert.deepEqual(E.curtainStats({ ceMod: 3, level: 5, ceDC: 14, extra: 4 }), { radius: 2165, minutes: 14, hp: 55, ac: 14 });
   assert.equal(E.curtainStats({ ceMod: 0, level: 1, ceDC: 10 }).hp, 1);
-  assert.deepEqual(E.glassBoxStats({ prof: 3, ceDC: 15, weakenings: 2 }), { size: 20, minutes: 1, hp: 6, ac: 10 });
+  assert.deepEqual(E.glassBoxStats({ prof: 3, ceDC: 15 }), { size: 10, minutes: 1, hp: 6, ac: 10, weakenings: 0 });
+  assert.deepEqual(E.glassBoxStats({ prof: 3, ceDC: 15, weakenings: 3 }), { size: 25, minutes: 2, hp: 3, ac: 7, weakenings: 3 });
+  assert.equal(E.glassWeakeningCap(4), 4);
 });
 
 test("Pure Barrier: 1 CE only for authorised creatures inside it", () => {
@@ -150,4 +152,28 @@ test("diagnostics: no owner, missing region, destroyed but active, expired but a
   reg.entries.B000000000000001 = { ...base({ regionId: "R1", expiresAt: 10 }), hp: 0 };
   const kinds = E.diagnoseBarriers(reg, { ownerExists: () => false, regionExists: () => false, worldTime: 20 }).map((i) => i.kind);
   assert.deepEqual(kinds, ["noOwner", "noRegion", "destroyedActive", "expiredActive"]);
+});
+
+test("performance: 200 barriers × 300 moves (some through barriers) stay fast and correct", () => {
+  const list = [];
+  for (let i = 0; i < 200; i++) list.push(E.cleanBarrier({ id: `B${String(i).padStart(15, "0")}`, kind: i % 3 ? "custom" : "curtain", x: (i % 20) * 900, y: Math.floor(i / 20) * 900,
+    radius: i % 3 ? 15 : 60, hp: 10, max: 10, ac: 10 }, `B${String(i).padStart(15, "0")}`));
+  const start = performance.now();
+  let hits = 0;
+  for (let m = 0; m < 300; m++) {
+    const a = { x: (m * 37) % 18000, y: (m * 53) % 9000, z: 0 }, b = { x: a.x + 1200, y: a.y + 300, z: 0 };
+    for (const bar of list) hits += E.barrierCrossings(bar, a, b, PPF).length;
+  }
+  const ms = performance.now() - start;
+  assert.ok(hits > 0, "some moves cross barriers");
+  assert.ok(ms < 1500, `took ${ms.toFixed(0)} ms`);
+});
+
+test("Incomplete Domain enclosure: a room of walls closes it; a gap or a far wall does not", () => {
+  const room = [[0, 0, 1000, 0], [1000, 0, 1000, 1000], [1000, 1000, 0, 1000], [0, 1000, 0, 0]];
+  assert.equal(E.wallEnclosure({ x: 500, y: 500 }, 800, room).enclosed, true);
+  assert.equal(E.wallEnclosure({ x: 500, y: 500 }, 400, room).enclosed, false, "walls beyond the radius");
+  const gap = [[0, 0, 1000, 0], [1000, 0, 1000, 1000], [1000, 1000, 0, 1000], [0, 1000, 0, 600]];
+  assert.ok(E.wallEnclosure({ x: 500, y: 500 }, 800, gap).open > 0, "an open doorway");
+  assert.equal(E.ENCLOSURE_MATERIALS.stone.ac, 17);
 });
