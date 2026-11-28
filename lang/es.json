@@ -1272,7 +1272,9 @@
         "DistractDC": "+1 a su CD de concentración hasta tu próximo turno.",
         "DistractMax": "ya tiene +3 (máximo).",
         "Sunder": "Romper objeto",
-        "SunderHint": "El daño que supera la Dureza baja sus PG; con la mitad o menos queda roto (−3); por debajo de 0 puedes destruirlo."
+        "SunderHint": "El daño que supera la Dureza baja sus PG; con la mitad o menos queda roto (−3); por debajo de 0 puedes destruirlo.",
+        "Distracted": "Distraído (+{n} CD)",
+        "DistractedHint": "Las pruebas de concentración tienen +{n} a la CD (como −{n} a la salvación) hasta el inicio del turno de quien distrae. Como máximo +3."
       },
       "Affinity": {
         "Granted": "{name} gana Afinidad aumentada (Espíritu Maldito, nivel 10)."
@@ -1302,7 +1304,8 @@
         "Free": "{name} supera la salvación semanal: la locura termina.",
         "Madness": "Locura indefinida {n}",
         "MadnessHint": "Cada semana: salvación de Sabiduría CD 25. Fallo: +1 nivel; éxito: la locura termina.",
-        "Weekly": "Salvación semanal de locura (CD 25)"
+        "Weekly": "Salvación semanal de locura (CD 25)",
+        "Physiology": "sustituido por Fisiología Maldita (Maldito tras la muerte)"
       },
       "Evasion": {
         "Damage": "de daño",

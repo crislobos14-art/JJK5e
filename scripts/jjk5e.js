@@ -10344,7 +10344,8 @@ async function weaponClash(actor) {
   const weapon = meleeWeapon(actor);
   if (!weapon) return ui.notifications.warn(t("Opt.Clash.NoWeapon"));
   let total = 0;
-  const atk = [...(weapon.system?.activities ?? [])].find?.((a) => a.type === "attack");
+  const acts = (i) => { const a = i?.system?.activities; return a?.values ? [...a.values()] : Object.values(a ?? {}); };
+  const atk = acts(weapon).find((a) => a.type === "attack");
   try {
     const rolls = atk?.rollDamage ? await atk.rollDamage({}, { configure: false }, { create: true }) : null;
     total = (Array.isArray(rolls) ? rolls : [rolls]).reduce((s, r) => s + (Number(r?.total) || 0), 0);
@@ -10356,7 +10357,7 @@ async function weaponClash(actor) {
     await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: `${t("Opt.weaponClash.Name")} — ${esc(weapon.name)}` });
     total = roll.total;
   }
-  const psychic = [...actor.items].some((i) => [...(i.system?.activities ?? [])].some?.((a) => (a.damage?.parts ?? []).some((p) => [...(p.types ?? [])].includes("psychic"))));
+  const psychic = [...actor.items].some((i) => acts(i).some((a) => (a.damage?.parts ?? []).some((p) => [...(p.types ?? [])].includes("psychic"))));
   await actor.setFlag(MODULE_ID, "clashUsed", used + 1);
   await setKindEffect(actor, "weaponClash", { name: `${t("Opt.weaponClash.Name")} (−${total})`, img: `${ICONS}/burnout.svg`,
     duration: { rounds: 1 }, description: `<p>${t("Opt.Clash.Effect", { n: total })}</p>`,
@@ -10759,6 +10760,14 @@ async function cursedUponDeath(actor) {
   if (!actor || !game.user.isGM) return;
   if (!(await confirmDialog(t("Opt.cursedUponDeath.Name"), `<p>${t("Opt.Death.Confirm", { name: esc(actor.name) })}</p>`))) return;
   const lost = actor.items.filter((i) => RCT_LOSS.test(baseName(i)));
+  // "Cursed Physiology breakthrough replaces the Reverse Cursed Technique breakthrough": same total, recorded as such.
+  await queueCE(actor, async () => {
+    const ledger = readLedger(actor.flags?.[MODULE_ID]);
+    const i = ledger.events.findIndex((e) => e.kind === "rct");
+    if (i < 0) return;
+    ledger.events[i] = { ...ledger.events[i], kind: "physiology", reason: t("Opt.Death.Physiology") };
+    await actor.update({ [`flags.${MODULE_ID}.${BT_FLAG}`]: ledger, [`flags.${MODULE_ID}.cursedPhysiology`]: true }, { jjk5eLedger: true });
+  });
   const feats = lost.filter((i) => i.type === "feat" && i.system?.type?.value === "feat").length;
   const races = actor.items.filter((i) => i.type === "race");
   const raceIds = new Set(races.map((i) => i.id));
@@ -11111,12 +11120,20 @@ async function onOptionalAction(activity) {
         ...(n ? ["mwak", "msak"].map((k) => ({ key: `system.bonuses.${k}.attack`, mode: 2, value: String(n) })) : [])],
       description: `<p>${t("Opt.Action.ChargeHint")}</p>` });
   } else if (key === "distract") {
+    // V.6 Distract: a concentrating target makes a concentration check now; afterwards each distraction raises the DC
+    // of its concentration checks by +1 (at most +3 from all distractors) until the start of the distractor's turn.
+    // The raise is a −1 per stack to concentration saves (same odds as +1 DC), kept on one "distracted" effect.
     for (const tg of targets) {
-      const stacks = tg.effects.filter((e) => /Distracted|Distraíd/i.test(e.name)).length;
+      const prev = kindEffect(tg, "distracted");
+      const stacks = Math.min(3, Number(prev?.flags?.jjk5e?.stacks) || 0);
       const conc = tg.concentration?.effects?.size || tg.statuses?.has?.("concentrating");
       await chat(actor, `<p><strong>${t("Opt.Action.Distract")}</strong>: ${esc(tg.name)} — ${t(stacks >= 3 ? "Opt.Action.DistractMax" : "Opt.Action.DistractDC")}`
-        + `${conc ? ` ${t("Opt.Action.DistractCheck", { dc: 10 + Math.min(3, stacks) })}` : ""}</p>`);
-      if (conc && tg.isOwner && typeof tg.challengeConcentration === "function") await tg.challengeConcentration({ dc: 10 + Math.min(3, stacks) });
+        + `${conc ? ` ${t("Opt.Action.DistractCheck", { dc: 10 + stacks })}` : ""}</p>`);
+      if (conc && tg.isOwner && typeof tg.challengeConcentration === "function") await tg.challengeConcentration({ dc: 10 });
+      const next = Math.min(3, stacks + 1);
+      if (tg.isOwner && next > stacks) await setKindEffect(tg, "distracted", { name: t("Opt.Action.Distracted", { n: next }), img: `${ICONS}/burnout.svg`,
+        duration: { rounds: 1 }, changes: [{ key: "system.attributes.concentration.bonuses.save", mode: 2, value: String(-next) }],
+        description: `<p>${t("Opt.Action.DistractedHint", { n: next })}</p>`, flags: { jjk5e: { stacks: next } } });
     }
   } else if (key === "sunder") {
     await chat(actor, `<p><strong>${t("Opt.Action.Sunder")}</strong>: ${t("Opt.Action.SunderHint")}</p>`);

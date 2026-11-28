@@ -1272,7 +1272,9 @@
         "DistractDC": "+1 to its concentration DC until your next turn.",
         "DistractMax": "already at +3 (maximum).",
         "Sunder": "Sunder",
-        "SunderHint": "Damage beyond the item's Hardness reduces its HP; half HP or less = broken (−3); below 0 you may destroy it."
+        "SunderHint": "Damage beyond the item's Hardness reduces its HP; half HP or less = broken (−3); below 0 you may destroy it.",
+        "Distracted": "Distracted (+{n} DC)",
+        "DistractedHint": "Concentration checks are made at +{n} DC (as −{n} to the save) until the start of the distractor's turn. At most +3."
       },
       "Affinity": {
         "Granted": "{name} gains Increased Affinity (Cursed Spirit, 10th level)."
@@ -1302,7 +1304,8 @@
         "Free": "{name} passes the weekly save: the madness ends.",
         "Madness": "Indefinite madness {n}",
         "MadnessHint": "Each week: DC 25 Wisdom save. Failure: +1 level; success: the madness ends.",
-        "Weekly": "Weekly madness save (DC 25)"
+        "Weekly": "Weekly madness save (DC 25)",
+        "Physiology": "replaced by Cursed Physiology (Cursed Upon Death)"
       },
       "Evasion": {
         "Damage": "damage",
