@@ -130,6 +130,7 @@ test("Six Eyes Dependency and Pure Barrier change CE costs", async () => {
   assert.equal(costOf(J, actor, "Curtain", 5), 5, "no permit");
   await actor.setFlag("jjk5e", "pureBarrierPermit", true);
   assert.equal(costOf(J, actor, "Curtain", 5), 1);
+  assert.equal(costOf(J, actor, "Basic Curtain", 5), 1, "the compendium feat's real name");
 });
 
 test("Less Blood halves Blood Manipulation / Rot hit point costs (min 1)", async () => {

@@ -301,7 +301,7 @@ The GM can:
 - **Barrier Intruder.** From outside, it opens one entry, and the creator is told. From inside, it changes who may enter or leave. The GM rolls.
 - **Attacks and damage.** The GM resolves them. Immunities apply, and a barrier is destroyed exactly once, even if two players hit it at the same moment.
 - **Incomplete Domain.** "Close incomplete domain with walls" checks that the walls surround it and creates the enclosure with the material's stats.
-- **GM designer.** It makes Pure Barriers (an authorised creature inside casts a Curtain for 1 CE), the structure that closes an Incomplete Domain, and custom barriers, marked homebrew.
+- **GM designer.** It makes Pure Barriers (with the Pure Barrier optional rule on, an authorised creature inside casts a Curtain for 1 CE), the structure that closes an Incomplete Domain, and custom barriers, marked homebrew.
 - **Binding vows** can carry barrier terms (HP, AC, radius, minutes). They apply while the vow is active and approved, and are removed when it ends.
 
 Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Live check guide: `docs/testing/live-2.23.md`.

@@ -9,8 +9,8 @@ const RCT = { name: "Reverse Cursed Technique (Healing Pool)", type: "feat", sys
 const envs = [];
 test.afterEach(() => { for (const env of envs.splice(0)) assert.deepEqual(env.errors.map((e) => e.stack ?? String(e)), []); });
 
-async function setup(items = [POOL, RCT, CURTAIN]) {
-  const env = createEnv();
+async function setup(items = [POOL, RCT, CURTAIN], settings = {}) {
+  const env = createEnv({ settings });
   envs.push(env);
   await env.boot();
   const actor = env.addActor({ name: "Yuji", system: { abilities: { wis: { value: 18 }, cha: { value: 10 } }, attributes: { prof: 3, spell: { dc: 15 } } }, items });
@@ -173,7 +173,7 @@ test("Scenario H: two simultaneous attacks bring a barrier to 0 once; immunities
 });
 
 test("Scenario F: a Curtain inside a Pure Barrier costs 1 CE only for authorised creatures", async () => {
-  const { env, actor, J } = await setup([POOL, { name: "Basic Curtain", type: "feat", flags: { jjk5e: { ceCosts: { cur: 5 } } } }]);
+  const { env, actor, J } = await setup([POOL, { name: "Basic Curtain", type: "feat", flags: { jjk5e: { ceCosts: { cur: 5 } } } }], { optionalRules: { pureBarrier: true } });
   const other = env.addActor({ name: "Stranger", items: [POOL, { name: "Basic Curtain", type: "feat", flags: { jjk5e: { ceCosts: { cur: 5 } } } }] });
   const scene = addScene(env);
   addToken(scene, actor); addToken(scene, other, { x: 1100 });
@@ -181,6 +181,9 @@ test("Scenario F: a Curtain inside a Pure Barrier costs 1 CE only for authorised
   const cost = (a) => J.activityCost({ id: "cur", item: a.items.find((i) => i.name === "Basic Curtain"), actor: a }, a);
   assert.equal(cost(actor), 1);
   assert.equal(cost(other), 5);
+  // Optional rule off: no discount, even inside a Pure Barrier.
+  await env.game.settings.set("jjk5e", "optionalRules", {});
+  assert.equal(cost(actor), 5);
 });
 
 test("Scenario G and K: Barrier Intruder enters once (owner told), alters from inside; a summon uses its own access", async () => {
