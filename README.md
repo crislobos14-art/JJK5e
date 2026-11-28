@@ -296,6 +296,7 @@ The GM can:
 
 **Barrier Manager** (JJK panel → Barrier Manager):
 - **Basic Curtain.** Using the activity raises the Curtain: hit points, AC, immunities, duration, and extra CE for more minutes and hit points. A Curtain bigger than the map keeps its real 2165 ft radius; only its drawing is clipped.
+- **Dark Cube.** Using it creates the cube as a barrier (AC = CE save DC + 5, HP = proficiency × 2 × CE modifier, immune to psychic and poison). With Black Box Reinforcement, each extra CE is a reinforcement you split between Toughness (−1 damage taken) and Size (+5 ft per 2, up to 20 ft); the rest is Persistence (+10 HP, +1 AC per 2, +1 minute per 3).
 - **Glass Box.** The cube is created the same way; with Glass Weakening you choose weakenings (2 CE each). At 0 HP it shatters once and its owner gets the Shatter button.
 - **Physical barriers** are sealed by default: only their owner crosses until rules are added. Raising a Curtain asks who may cross (only you, your allies, everyone). The GM's client also checks every player move and puts back a token that crossed anyway. Rules let creatures in or keep them in or out. The check follows the whole path, the height of the dome and teleports. Zones such as Simple Domain and Hollow Wicker Basket never block movement.
 - **Barrier Intruder.** From outside, it opens one entry, and the creator is told. From inside, it changes who may enter or leave. The GM rolls.
@@ -304,7 +305,7 @@ The GM can:
 - **GM designer.** It makes Pure Barriers (with the Pure Barrier optional rule on, an authorised creature inside casts a Curtain for 1 CE), the structure that closes an Incomplete Domain, and custom barriers, marked homebrew.
 - **Binding vows** can carry barrier terms (HP, AC, radius, minutes). They apply while the vow is active and approved, and are removed when it ends.
 
-Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Live check guide: `docs/testing/live-2.23.md`.
+Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Live check guides: `docs/testing/live-2.23.md` and `docs/testing/live-2.24.md`.
 
 ## Creeps and Curses notes
 

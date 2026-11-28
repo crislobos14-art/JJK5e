@@ -93,7 +93,8 @@ export function compatibilityIssues(env) {
 /* ------------------------------------------------------------------ what's new (pure) */
 export const WHATS_NEW = {
   "2.14.0": ["Setup", "Health", "Bridges", "Shake", "Countdown", "Seal"],
-  "2.23.1": ["Breakthroughs", "Barriers", "CurtainAccess", "SimpleDomain", "Foretelling"]
+  "2.23.1": ["Breakthroughs", "Barriers", "CurtainAccess", "SimpleDomain", "Foretelling"],
+  "2.24.0": ["Passives", "DarkCube", "Applause", "Marker"]
 };
 /** The new-feature keys to show after updating from `seen` to `current` (only the current version's). */
 export function whatsNewFor(current, seen) {

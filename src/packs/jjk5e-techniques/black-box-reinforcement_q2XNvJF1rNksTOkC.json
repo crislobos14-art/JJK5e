@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Black Box",
    "level": 3,
-   "rev": "2b1e2e6b40"
+   "rev": "7b10707d57",
+   "automationNotes": "Automated: extra CE on Dark Cube (up to your CE modifier; twice at 11th) becomes reinforcements. You split them between Toughness and Size; the rest is Persistence. The GM creates the cube as a barrier with its HP, AC, duration, size and damage reduction.",
+   "automation": "automated"
   }
  },
  "folder": "h65v183tFsULjQrb",

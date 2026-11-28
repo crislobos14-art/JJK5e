@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Contractual Recreation",
    "level": 6,
-   "rev": "acc984babe"
+   "rev": "51ca99a4f5",
+   "automationNotes": "Automated in combat without Midi-QOL: after you use Recreation with your action, you can keep using Recreation receipts with the same action up to your proficiency bonus. With Midi-QOL, Midi's action tracking applies.",
+   "automation": "automated"
   }
  },
  "folder": "1Ch8dLVYSEvwWjZr",

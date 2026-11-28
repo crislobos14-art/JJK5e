@@ -132,9 +132,9 @@
    "ceSteps": {
     "UNgkJB1hNYCx1HyF": 1
    },
-   "automationNotes": "Extra CE = reinforcements (Black Box Reinforcement, up to your CE modifier; twice at 11th). Cube: AC = your CE save DC + 5 (+1 per 2 reinforcements), HP = proficiency × 2 × CE modifier (+10 per reinforcement), immune to psychic and poison; −1 damage taken per reinforcement.",
+   "automationNotes": "Creates the cube as a barrier (GM): AC = your CE save DC + 5, HP = proficiency × 2 × CE modifier, 1 minute, 10-ft cube, immune to psychic and poison. With Black Box Reinforcement, extra CE = reinforcements (Persistence: +10 HP each, +1 AC per 2, +1 minute per 3; Toughness: −1 damage taken each; Size: +5 ft per 2, up to 20 ft).",
    "automation": "automated",
-   "rev": "abf7b14df8"
+   "rev": "3d81ebc3dd"
   }
  },
  "effects": [

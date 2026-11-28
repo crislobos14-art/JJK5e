@@ -1,0 +1,129 @@
+/**
+ * Passive level features of innate techniques (JJK 5e V.6) that change numbers the module already handles.
+ * Pure rules only: no Foundry globals, so tests import this file directly. jjk5e.js wires them to hooks.
+ *
+ *   Grape Choux (Cursed Cannon 3)        split Granite Blast only with the feature; two rolls add the CE modifier
+ *   Eternal Flames (Blazing Courage 6)   Ignition at 3+ CE: +10 ft reach, ignore fire resistance, half Ignition on a near miss
+ *   Three is a Crowd (Clone 6)           a clone dropped to 0 HP gives its creator 1 CE
+ *   Iron Chords (Cursed Speech 6)        vocal cords: half your maximum HP (rounded up) instead of a third
+ *   Splurge (Contractual Recreation 6)   up to proficiency bonus receipts with one action
+ *   Black Box Reinforcement (Black Box 3) extra CE on a Dark Cube = reinforcements split between Persistence/Toughness/Size
+ *   Round of Applause (Boogie Woogie 11) 60 ft, up to four creatures, advantage on your next attack after a useful swap
+ */
+
+const toInt = (v, d = 0) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) : d);
+
+/* ------------------------------------------------------------------ Grape Choux */
+/** Activities that need a named feature on the same actor: flags.jjk5e.activityFeature.<activityId> = "Feature". */
+export function missingActivityFeature(flags, activityId, featureNames) {
+  const need = flags?.activityFeature?.[activityId];
+  if (typeof need !== "string" || !need) return "";
+  return [...(featureNames ?? [])].includes(need) ? "" : need;
+}
+/** Granite Blast split: `dice` dice spread evenly over `blasts` blasts; only the first two add the CE modifier. */
+export function grapeChouxSplit(dice, blasts) {
+  const d = Math.max(1, toInt(dice, 1)), n = Math.min(d, Math.max(2, toInt(blasts, 2)));
+  return Array.from({ length: n }, (_, i) => ({ dice: Math.floor(d / n) + (i < d % n ? 1 : 0), addMod: i < 2 }));
+}
+
+/* ------------------------------------------------------------------ Eternal Flames */
+export const ETERNAL_FLAMES_MIN_CE = 3;
+/** Ignition's die size by level (the effect formula: d6, d8 at 6th, d10 at 11th, d12 at 18th). */
+export function ignitionDie(level) {
+  const l = toInt(level, 1);
+  return 6 + 2 * ((l >= 6) + (l >= 11) + (l >= 18));
+}
+/** How far below the target's AC still counts as a near miss: 2, 3 at 11th, 4 at 18th. */
+export function eternalFlamesMargin(level) {
+  const l = toInt(level, 1);
+  return l >= 18 ? 4 : l >= 11 ? 3 : 2;
+}
+export function eternalFlamesOn(ignitionCE, hasFeature) {
+  return !!hasFeature && toInt(ignitionCE) >= ETERNAL_FLAMES_MIN_CE;
+}
+/**
+ * A missed weapon attack by `margin` or less: every target missed (no critical, no natural 1) and the best one was
+ * missed by at most the margin. Returns the dice for half Ignition damage, or null.
+ */
+export function eternalFlamesNearMiss({ total, natural, targetsAC = [], ignitionCE, level }) {
+  const acs = targetsAC.map(Number).filter(Number.isFinite);
+  if (!acs.length || natural === 20 || natural === 1 || !Number.isFinite(Number(total))) return null;
+  if (acs.some((ac) => Number(total) >= ac)) return null;
+  const margin = eternalFlamesMargin(level);
+  if (Math.min(...acs) - Number(total) > margin) return null;
+  const n = Math.max(1, Math.min(6, toInt(ignitionCE)));
+  return { formula: `${n}d${ignitionDie(level)}`, half: true, margin };
+}
+
+/* ------------------------------------------------------------------ Three is a Crowd */
+/** CE the creator regains when a clone drops to 0 HP: 1 with the feature, once per clone (pure). */
+export function cloneDownRegain({ before, after, hasFeature, claimed }) {
+  return hasFeature && !claimed && Number(before) > 0 && Number(after) <= 0 ? 1 : 0;
+}
+
+/* ------------------------------------------------------------------ Iron Chords */
+export function vocalCordsMax(hpMax, ironChords) {
+  return Math.ceil(Math.max(0, Number(hpMax) || 0) / (ironChords ? 2 : 3));
+}
+
+/* ------------------------------------------------------------------ Splurge */
+/**
+ * One action, several receipts: a Recreation used with the action already spent on Recreation this turn is allowed
+ * while fewer than `prof` receipts were used with it. Without Splurge, one receipt per action.
+ */
+export function splurgeAllows({ actionBy, uses }, prof, hasSplurge) {
+  if (!hasSplurge || actionBy !== "recreation") return false;
+  return toInt(uses) < Math.max(1, toInt(prof, 2));
+}
+
+/* ------------------------------------------------------------------ Black Box Reinforcement */
+export function reinforcementCap(ceMod, level, hasFeature) {
+  if (!hasFeature) return 0;
+  return Math.max(0, toInt(ceMod)) * (toInt(level, 1) >= 11 ? 2 : 1);
+}
+/**
+ * Reinforcements are split between Persistence, Toughness and Size (one reinforcement per extra CE). Invalid or
+ * missing splits go to Persistence; Size stops at a 20-ft cube (4 reinforcements), the rest goes to Persistence.
+ */
+export function cleanReinforcements(total, split = {}) {
+  const n = Math.max(0, toInt(total));
+  let toughness = Math.max(0, toInt(split.toughness)), size = Math.max(0, toInt(split.size));
+  if (toughness + size > n) { toughness = Math.min(toughness, n); size = Math.min(size, n - toughness); }
+  size = Math.min(size, 4) - (Math.min(size, 4) % 2);
+  return { persistence: n - toughness - size, toughness, size };
+}
+/** V.6 Dark Cube: 10-ft cube, AC = CE save DC + 5, HP = proficiency × 2 × CE modifier, 1 minute, immune to psychic and poison. */
+export function darkCubeStats({ prof, ceMod, ceDC, persistence = 0, toughness = 0, size = 0 }) {
+  const p = Math.max(0, toInt(persistence)), t = Math.max(0, toInt(toughness)), s = Math.max(0, toInt(size));
+  return {
+    size: Math.min(20, 10 + 5 * Math.floor(s / 2)), minutes: 1 + Math.floor(p / 3), reduce: t,
+    hp: Math.max(1, toInt(prof, 2) * 2 * Math.max(0, toInt(ceMod)) + 10 * p), ac: Math.max(1, toInt(ceDC, 10) + 5 + Math.floor(p / 2))
+  };
+}
+
+/* ------------------------------------------------------------------ Round of Applause */
+export const APPLAUSE_MAX_CREATURES = 4;
+const withinReach = (a, b, reach) => Math.hypot(a.x - b.x, a.y - b.y) <= reach;
+/**
+ * Advantage on the caster's next attack after a swap (positions in feet). `moved`: [{ id, side, from, to }], side
+ * "ally" (the caster's side, the caster included) or "enemy". `others`: creatures that did not move [{ id, side, at }].
+ * True when an ally that moved was in melee range of an enemy right before the swap, or a moved creature ends in
+ * melee range of a creature of the other side.
+ */
+export function applauseAdvantage(moved = [], others = [], reach = 7.5) {
+  const before = [...others.map((o) => ({ ...o, pos: o.at })), ...moved.map((m) => ({ ...m, pos: m.from }))];
+  const after = [...others.map((o) => ({ ...o, pos: o.at })), ...moved.map((m) => ({ ...m, pos: m.to }))];
+  for (const m of moved) {
+    if (m.side === "ally" && before.some((o) => o.id !== m.id && o.side === "enemy" && withinReach(m.from, o.pos, reach))) return true;
+    if (after.some((o) => o.id !== m.id && o.side && o.side !== m.side && withinReach(m.to, o.pos, reach))) return true;
+  }
+  return false;
+}
+/** Round of Applause pairs up to four creatures in the order they were targeted: 1↔2, 3↔4. */
+export function applausePairs(ids = []) {
+  const list = [...new Set(ids)].slice(0, APPLAUSE_MAX_CREATURES);
+  if (list.length < 2 || list.length % 2) return null;
+  const pairs = [];
+  for (let i = 0; i < list.length; i += 2) pairs.push([list[i], list[i + 1]]);
+  return pairs;
+}

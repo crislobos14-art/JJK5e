@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Blazing Courage",
    "level": 6,
-   "rev": "94c0ca6485"
+   "rev": "3d454bed8d",
+   "automationNotes": "Automated while Ignition is at 3+ CE: a melee weapon attack that misses every target by the margin (2; 3 at 11th; 4 at 18th) rolls and posts half your Ignition damage; your weapon's fire damage ignores resistance (dnd5e damage application). The +10 ft reach is not applied automatically.",
+   "automation": "automated"
   }
  },
  "folder": "VITDORKyY9It9TdZ",
