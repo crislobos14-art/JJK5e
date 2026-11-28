@@ -2047,7 +2047,8 @@
         "iron": "Hierro",
         "glass": "Cristal"
       },
-      "BlockedSummon": "{barrier} detiene a {name}: una invocación solo cruza con su propio acceso (añade una regla «Invocaciones de»)."
+      "BlockedSummon": "{barrier} detiene a {name}: una invocación solo cruza con su propio acceso (añade una regla «Invocaciones de»).",
+      "WeakeningsDropped": "Glass Weakening: no se pudieron pagar los {n} debilitamientos (EM ocupada o insuficiente); la caja no tiene ninguno."
     },
     "Foretelling": {
       "Title": "Future and Past",

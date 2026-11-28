@@ -8778,6 +8778,7 @@ const BARRIER_OPS = {
       // With transactional CE the Glass Box's own payment is still being committed: wait (up to 15 s) for it.
       for (let i = 0; want && i < 60 && ceAuthorityEnabled() && cePending(findPool(actor)); i++) await new Promise((r) => setTimeout(r, 250));
       if (want && (await spendCE(actor, 2 * want, "Glass Weakening")) !== false) weakenings = want;
+      else if (want) await chat(actor, `<p>${t("Barrier.WeakeningsDropped", { n: want })}</p>`, privateTo(actor));
     }
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: domainSaveDC(actor), weakenings });
