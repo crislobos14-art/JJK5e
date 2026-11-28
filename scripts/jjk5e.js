@@ -9002,6 +9002,8 @@ async function repairBarriers(scene) {
 }
 /** Pure Barrier discount (V.6): a Curtain costs 1 CE for creatures the holder authorised, inside the Pure Barrier. */
 function pureBarrierCurtainBase(actor, base) {
+  // Pure Barrier is an optional rule of V.6: no discount unless the GM enabled it in Optional rules.
+  if (!optOn("pureBarrier")) return base;
   const token = actorToken(actor)?.document ?? actorToken(actor);
   const scene = token?.parent;
   if (!scene) return base;
@@ -10147,7 +10149,8 @@ function optionalCost(activity, base, actor, { ignoreNext = false } = {}) {
   if (!actor || !(base > 0)) return base;
   const item = activity?.item;
   const name = baseName(item);
-  if (optOn("pureBarrier") && name === "Curtain" && actor.getFlag?.(MODULE_ID, "pureBarrierPermit")
+  // The compendium feat is "Basic Curtain" (older worlds may have a "Curtain").
+  if (optOn("pureBarrier") && ["Curtain", "Basic Curtain"].includes(name) && actor.getFlag?.(MODULE_ID, "pureBarrierPermit")
     && sceneOf(actor)?.getFlag?.(MODULE_ID, "pureBarrier")) return 1;
   if (optOn("sixEyesDependency") && !hasItem(actor, /^Six Eyes/)) {
     if (/Hollow Purple/i.test(`${name} ${activity?.name ?? ""}`)) base += 5;

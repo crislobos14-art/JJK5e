@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.23.2 - Pure Barrier (regla opcional)
+
+- **Barrera Pura.** Es una regla opcional de V.6 y ahora respeta el ajuste *Reglas opcionales → Pure Barrier*: sin él, la Cortina cuesta 5 EM también dentro de una Barrera Pura del Gestor de Barreras. Antes 2.23 aplicaba el descuento siempre.
+- **Permiso de Barrera Pura.** El permiso de escena del panel JJK no funcionaba con la dote del compendio, porque solo reconocía el nombre «Curtain» y la dote se llama «Basic Curtain». Ahora reconoce los dos nombres.
+
 ## 2.23.1 - Breakthrough & Advanced Barrier Update
 
 Cierra los pendientes de 2.23.0.
