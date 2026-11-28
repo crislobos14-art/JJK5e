@@ -172,7 +172,7 @@ function toWorldUuids(data) {
 function needsWorldImport() { return !hasModulePacks() || dataLanguage() !== "en"; }
 
 /** Point world documents (actors' items, sidebar items) at the module packs instead of the old world packs. */
-async function migrateWorldUuids() {
+async function migrateWorldUuids({ dryRun = false } = {}) {
   const from = "Compendium.world.jjk5e-";
   const to = `Compendium.${MODULE_ID}.jjk5e-`;
   const fix = (item) => {
@@ -186,6 +186,10 @@ async function migrateWorldUuids() {
     return upd;
   };
   let n = 0;
+  if (dryRun) {
+    for (const actor of game.actors ?? []) n += [...actor.items].filter((i) => fix(i)).length;
+    return n + [...(game.items ?? [])].filter((i) => fix(i)).length;
+  }
   for (const actor of game.actors ?? []) {
     const updates = [...actor.items].map(fix).filter(Boolean);
     if (!updates.length) continue;
@@ -216,7 +220,11 @@ async function offerRemoveWorldPacks() {
 
 /** One-time setup when the module packs are present: sidebar copies of tables, macros and shikigami. */
 async function setupFromModulePacks() {
-  const migrated = await migrateWorldUuids();
+  // A world migration cannot be undone: when it would rewrite documents, ask the GM to back up the world first
+  // (Setup → right-click the world → Take Backup). Declined: nothing is written and it asks again next time.
+  const pending = await migrateWorldUuids({ dryRun: true });
+  if (pending && !(await confirmDialog(t("Import.BackupTitle"), `<p>${t("Import.BackupFirst", { n: pending })}</p>`))) return;
+  const migrated = pending ? await migrateWorldUuids() : 0;
   if (migrated) log(`re-linked ${migrated} items to the module compendiums`);
   try { await importWorldCopies(); } catch (err) { console.error(`${MODULE_ID} | world copies`, err); }
   await offerRemoveWorldPacks();
@@ -8412,7 +8420,7 @@ async function futureAndPastRest(actor, result) {
     const roll = await new Roll("2d20").evaluate();
     const faces = roll.dice[0].results.map((r) => r.result);
     await item.update({ "system.uses.spent": 1, [`flags.${MODULE_ID}.foretelling`]: { rolls: faces.map((v) => ({ v, sr: false })) } });
-    await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Foretelling.Long", { a: faces[0], b: faces[1] }) }, { rollMode: "gmroll" });
+    await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Foretelling.Long", { a: faces[0], b: faces[1] }) }, { messageMode: "gm" });
     return;
   }
   const held = item.flags?.[MODULE_ID]?.foretelling?.rolls ?? [];
@@ -8423,7 +8431,7 @@ async function futureAndPastRest(actor, result) {
   const v = roll.dice[0].results[0].result;
   await item.update({ "system.uses.spent": Math.max(0, (Number(item.system?.uses?.spent) || 0) - 1),
     [`flags.${MODULE_ID}.foretelling`]: { rolls: [...held, { v, sr: true }] } });
-  await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Foretelling.Short", { v }) }, { rollMode: "gmroll" });
+  await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Foretelling.Short", { v }) }, { messageMode: "gm" });
 }
 
 /* ---- 2.23 Breakthrough Manager (Sealed Ink): totals, The Zone, RCT, Awakened Understanding, history, GM tools ---- */

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.23.4 - Revisión con la guía de desarrollo de Foundry v14
+
+- **Copia de seguridad antes de migrar.** La migración del mundo que reenlaza objetos con los compendios del módulo es irreversible. Ahora pide antes al DJ que haga una copia del mundo; si la rechaza, no escribe nada y lo vuelve a preguntar la próxima vez.
+- **Visibilidad de las tiradas.** Las tiradas de Future and Past usan `messageMode: "gm"`. `rollMode` está obsoleto en v14.
+- **Revisado sin cambios:**
+  - Ningún código escribe claves `-=` o `==`; solo se leen al detectar borrados.
+  - La plantilla medida (MeasuredTemplate) es solo un respaldo para núcleos antiguos.
+  - El manifiesto no fija `compatibility.maximum`.
+  - Las consultas del DJ comprueban al usuario que pregunta.
+  - Los efectos se siguen creando con `changes` y `mode`; el núcleo v14 los migra al cargarlos.
+
 ## 2.23.3 - Reglas opcionales verificadas
 
 - **Pruebas de comportamiento** para las 16 reglas opcionales que solo tenían revisión de código: Flanking, Clash, Execution Evasion, Soul Checks, Increased Hit Points, Increased Affinity, Tough Trials, Fight for your Life, Totality Alternative, Mythical Beast Accuracy, Techniqueless, Finding a Cursed Spirit, Cursed Upon Death, Yearly Progression, Ways to Make Money y Additional Actions.
