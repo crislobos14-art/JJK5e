@@ -34,6 +34,8 @@ export const BARRIER_PROFILES = {
     source: "JJK 5e V.6 — Barrier Feats: Basic Curtain" },
   glassBox: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: [],
     source: "JJK 5e V.6 — Black Box, Cursed Technique Reversal: Glass Box" },
+  darkCube: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: ["poison", "psychic"],
+    source: "JJK 5e V.6 — Black Box: Dark Cube, Black Box Reinforcement" },
   pureBarrier: { physical: false, attackable: false, shape: "circle", autoFailSaves: false, immune: [],
     source: "JJK 5e V.6 — Optional Rules: Pure Barrier" },
   enclosure: { physical: true, attackable: true, shape: "circle", autoFailSaves: false, immune: [],
@@ -197,6 +199,7 @@ export function cleanBarrier(raw, id) {
     shape: ["dome", "circle", "cube"].includes(raw.shape) ? raw.shape : BARRIER_PROFILES[raw.kind].shape,
     hp: Math.max(0, num(raw.hp)), max: Math.max(0, num(raw.max)), ac: Math.max(0, num(raw.ac)),
     immune: defenses(raw.immune), resist: defenses(raw.resist), vuln: defenses(raw.vuln),
+    reduce: Math.max(0, Math.min(60, Math.floor(num(raw.reduce)))),
     rules: cleanAccessRules(raw.rules), passes: (Array.isArray(raw.passes) ? raw.passes : []).filter((p) => p && typeof p.actorUuid === "string").slice(-20),
     authorized: (Array.isArray(raw.authorized) ? raw.authorized : []).filter((u) => typeof u === "string").slice(0, 60),
     enabled: raw.enabled !== false, homebrew: raw.homebrew === true,
@@ -240,6 +243,8 @@ export function resolveBarrierDamage(b, { amount, type = "", eventId }) {
   const immune = new Set([...(profile.immune ?? []), ...(b.immune ?? [])]);
   if (t && immune.has(t)) dmg = 0;
   else {
+    // Flat reduction (Black Box Reinforcement: Toughness) comes before resistance and vulnerability.
+    dmg = Math.max(0, dmg - (Number(b.reduce) || 0));
     const r = t && (b.resist ?? []).includes(t), v = t && (b.vuln ?? []).includes(t);
     if (r && !v) dmg = Math.floor(dmg / 2);
     else if (v && !r) dmg *= 2;

@@ -53,8 +53,8 @@ test("Clash: uses = proficiency, a melee damage roll is the reduction, long rest
   const { env, actor, J } = await setup({ weaponClash: true }, [POOL, { name: "Katana", type: "weapon", system: { type: { value: "martialM" },
     damage: { base: { number: 1, denomination: 8 } }, range: { value: 5 } } }]);
   for (let i = 0; i < 3; i++) { env.dice.push(6); await J.weaponClash(actor); }
-  // The mock Roll counts dice only (the "+ @mod" with Strength is real Foundry behaviour).
-  assert.equal(fx(actor, "weaponClash").flags.jjk5e.clashTotal, 6, "the 1d8 melee weapon damage roll");
+  // 1d8 (6) + Strength modifier (+2).
+  assert.equal(fx(actor, "weaponClash").flags.jjk5e.clashTotal, 8, "the 1d8 melee weapon damage roll + Strength");
   assert.equal(actor.getFlag("jjk5e", "clashUsed"), 3);
   await J.weaponClash(actor);
   assert.equal(actor.getFlag("jjk5e", "clashUsed"), 3, "no fourth use at proficiency +3");
@@ -160,9 +160,9 @@ test("Techniqueless: the V.6 table (+2/+2/+3/+3/+3 ASI; 1/1/1/1/2 feats at 1/3/6
 
 test("Finding a Cursed Spirit: DC 20 Perception/Investigation, then the d100 grade table", async () => {
   const { env, actor, J } = await setup({ findCurse: true }, [POOL], { skills: { prc: { total: 3 }, inv: { total: 5 } } });
-  env.dice.push(19);
-  assert.equal(await J.findCursedSpirit(actor), null, "below DC 20 finds nothing");
-  const grade = async (d100) => { env.dice.push(20, d100); env.prompts.push(false); return J.findCursedSpirit(actor); };
+  env.dice.push(14);
+  assert.equal(await J.findCursedSpirit(actor), null, "14 + 5 is below DC 20: nothing");
+  const grade = async (d100) => { env.dice.push(15, d100); env.prompts.push(false); return J.findCursedSpirit(actor); };
   assert.equal(await grade(50), "4");
   assert.equal(await grade(51), "3");
   assert.equal(await grade(90), "2");

@@ -19,6 +19,10 @@ import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries } from "./jjk5e-summon-engine.mjs";
+import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
+  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES } from "./jjk5e-technique-passives.mjs";
+import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
+  GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
 const MODULE_ID = "jjk5e";
@@ -954,8 +958,17 @@ function recordTurnActivity(activity, usage) {
   if (usesAttackSlot(activity)) {
     state.action = true;
     state.attacks++;
-  } else if (!isFullTurn(activity) && activity.activation?.type === "action") state.action = true;
+  } else if (!isFullTurn(activity) && activity.activation?.type === "action") {
+    // Splurge: several receipts with one action, so remember what spent the action.
+    if (!state.action) state.actionBy = isRecreation(activity) ? "recreation" : "other";
+    if (isRecreation(activity)) state.receipts = (state.receipts || 0) + 1;
+    state.action = true;
+  }
   if (activity.activation?.type === "bonus") state.bonus = true;
+}
+/** Contractual Recreation's own receipts (Recreation item). */
+function isRecreation(activity) {
+  return activity?.item?.flags?.jjk5e?.technique === "Contractual Recreation" && baseName(activity.item) === "Recreation";
 }
 function isClaimedDomainReaction(actor,activity){
   if (!activity?.id || activity.item?.flags?.jjk5e?.domainActivity !== activity.id) return false;
@@ -998,7 +1011,9 @@ function actionGate(actor,activity,{recheck=false}={}){
           (state.attacks > 0 && state.attacks < 1 + extraAttacks(actor)));
       if (activity.activation?.type === "bonus" && state.bonus) return false;
       if (activity.activation?.type === "action" && state.action &&
-          (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor))) return false;
+          (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor)) &&
+          !(isRecreation(activity) && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts },
+            actor?.system?.attributes?.prof, actor?.items?.some?.((i) => baseName(i) === "Splurge")))) return false;
     }
   }
   if(activity?.item?.flags?.jjk5e?.optAction&&!optOn("additionalActions"))return false;
@@ -1076,6 +1091,12 @@ function registerActivityHooks() {
     const have = Number((activity.actor ?? activity.item?.actor)?.system?.details?.level);
     if (need && Number.isFinite(have) && have > 0 && have < need) {
       ui.notifications.warn(t("Notify.ActivityLevel", { level: need }));
+      return false;
+    }
+    const lacks = missingActivityFeature(activity.item?.flags?.jjk5e, activity.id,
+      [...((activity.actor ?? activity.item?.actor)?.items ?? [])].map((i) => baseName(i)));
+    if (lacks) {
+      ui.notifications.warn(t("Notify.ActivityFeature", { name: lacks }));
       return false;
     }
     if([...game.user?.targets??[]].some(tk=>barrierMarkerMeta(tk))){
@@ -1233,6 +1254,78 @@ function registerActivityHooks() {
   });
 }
 
+/* ---- Technique passives (scripts/jjk5e-technique-passives.mjs) ---- */
+const hasFeature = (actor, name) => !!actor?.items?.some?.((i) => baseName(i) === name);
+const isMeleeWeapon = (activity) => activity?.item?.type === "weapon" &&
+  ((activity.attack?.type?.value ?? activity.actionType) === "melee" || activity.actionType === "mwak");
+/** The attacker of a damage card dnd5e is applying (options.originatingMessage). */
+function damageCardSource(message) {
+  const uuid = message?.system?.item?.uuid ?? message?.flags?.dnd5e?.item?.uuid;
+  let item = null;
+  try { item = uuid ? fromUuidSync(uuid) : null; } catch { item = null; }
+  return item?.actor ? { item, actor: item.actor } : null;
+}
+/** Eternal Flames: a melee weapon attack missed by the margin deals half the Ignition damage (rolled and posted once). */
+async function eternalFlamesMiss(actor, activity, { total, natural, targetsAC }) {
+  if (!actor?.isOwner || !isMeleeWeapon(activity)) return null;
+  const ignition = Number(actor.getFlag?.(MODULE_ID, "ignition")) || 0;
+  if (!eternalFlamesOn(ignition, hasFeature(actor, "Eternal Flames"))) return null;
+  const near = eternalFlamesNearMiss({ total, natural, targetsAC, ignitionCE: ignition, level: characterLevel(actor) });
+  if (!near) return null;
+  const roll = await new Roll(`${near.formula}[fire]`).evaluate();
+  const half = Math.floor((Number(roll.total) || 0) / 2);
+  await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
+    flavor: `<strong>Eternal Flames</strong> — ${t("Passive.EternalFlamesMiss", { margin: near.margin, half })}` });
+  return half;
+}
+function registerPassiveHooks() {
+  // Eternal Flames (dnd5e workflow): the attack card knows the roll; targets come from the user's targets.
+  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => {
+    if (midiActive()) return;
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls, activity = data?.subject;
+    const actor = activity?.actor ?? activity?.item?.actor;
+    if (!roll || !actor) return;
+    const natural = roll.dice?.[0]?.results?.find((r) => r.active !== false)?.result;
+    const targetsAC = [...(game.user?.targets ?? [])].map((tk) => Number(tk.actor?.system?.attributes?.ac?.value));
+    eternalFlamesMiss(actor, activity, { total: roll.total, natural, targetsAC }).catch((err) => reportError("eternal flames", err));
+  });
+  if (midiActive()) Hooks.on("midi-qol.AttackRollComplete", (workflow) => {
+    if ((workflow?.hitTargets?.size ?? 0) > 0 || workflow?.isCritical) return;
+    const targetsAC = [...(workflow?.targets ?? [])].map((tk) => Number(tk.actor?.system?.attributes?.ac?.value));
+    eternalFlamesMiss(workflow?.actor, workflow?.activity, { total: workflow?.attackTotal ?? workflow?.attackRoll?.total,
+      natural: workflow?.diceRoll, targetsAC }).catch((err) => reportError("eternal flames", err));
+  });
+  // Eternal Flames: the burning weapon's damage ignores resistance to fire (dnd5e damage application).
+  Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+    try {
+      const src = damageCardSource(options?.originatingMessage);
+      if (!src || src.item.type !== "weapon" || options.ignore === true) return;
+      if (!eternalFlamesOn(src.actor.getFlag?.(MODULE_ID, "ignition"), hasFeature(src.actor, "Eternal Flames"))) return;
+      if (!damages?.some?.((d) => d.type === "fire")) return;
+      options.ignore = options.ignore && typeof options.ignore === "object" ? options.ignore : {};
+      const r = options.ignore.resistance;
+      options.ignore.resistance = r === true ? true : new Set([...(r instanceof Set ? r : []), "fire"]);
+    } catch (err) { reportError("eternal flames", err); }
+  });
+  // Three is a Crowd: a clone dropped to 0 HP gives its creator 1 CE, once (the active GM writes it).
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    if (actor?.token?.flags?.[MODULE_ID]?.cloneOrigin && foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value"))
+      options.jjk5eCloneHp = Number(actor.system?.attributes?.hp?.value) || 0;
+  });
+  Hooks.on("updateActor", (actor, changes, options) => {
+    const token = actor?.token, origin = token?.flags?.[MODULE_ID]?.cloneOrigin;
+    if (!origin || !isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) return;
+    (async () => {
+      const creator = await fromUuid(origin).catch(() => null);
+      const n = cloneDownRegain({ before: options?.jjk5eCloneHp, after: foundry.utils.getProperty(changes, "system.attributes.hp.value"),
+        hasFeature: hasFeature(creator, "Three is a Crowd"), claimed: !!token.flags?.[MODULE_ID]?.cloneRegained });
+      if (!n || !creator) return;
+      await token.setFlag(MODULE_ID, "cloneRegained", true);
+      await spendCE(creator, -n, `Three is a Crowd — ${t("CE.Regained")}`);
+    })().catch((err) => reportError("three is a crowd", err));
+  });
+}
+
 /** Execute explicitly declared token-position swaps without granting players
  * authority over tokens they do not own. */
 const SWAP_SELECTIONS = new WeakMap();
@@ -1265,8 +1358,19 @@ function selectedSwap(activity) {
   const actor = activity.actor ?? activity.item?.actor;
   const source = swapSource(actor);
   const targets = [...(game.user?.targets ?? [])];
-  const target = targets.length === 1 ? targets[0].document : null;
   const fail = (message) => { ui.notifications.warn(message); return false; };
+  // Round of Applause: up to four creatures at once, swapped in pairs in the order they were targeted (1↔2, 3↔4).
+  if (targets.length > 1 && hasBoogieFeature(actor, "Round of Applause") && !unlimitedDomainSwap(activity)) {
+    const docs = targets.map((tk) => tk.document);
+    const pairs = applausePairs(docs.map((d) => d.id));
+    if (!source || !pairs || docs.some((d) => d.parent !== source.parent)) return fail(t("Notify.SwapApplause", { n: APPLAUSE_MAX_CREATURES }));
+    if (!source.isOwner || docs.some((d) => !d.isOwner)) return fail(t("Notify.SwapOwner"));
+    const range = Number(swapRange(actor, activity)), a = tokenCenter(source);
+    if (!Number.isFinite(range) || docs.some((d) => { const b = tokenCenter(d);
+      return Math.hypot(a.x - b.x, a.y - b.y) / ftToPx(source.parent, 1) > range + 0.001; })) return fail(t("Notify.SwapRange"));
+    return { sceneId: source.parent.id, sourceId: source.id, pairs };
+  }
+  const target = targets.length === 1 ? targets[0].document : null;
   if (!source || !target || source.id === target.id || source.parent !== target.parent)
     return fail(t("Notify.SwapSelect"));
   if (!source.isOwner || !target.isOwner)
@@ -2067,6 +2171,10 @@ function onPreRollAttack(config) {
   const outer = !!config.advantage;
   let sources = 0;
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
+  if (actor.getFlag?.(MODULE_ID, "applauseAdvantage")) {
+    config.advantage = true; sources++;
+    if (actor.isOwner) actor.unsetFlag(MODULE_ID, "applauseAdvantage").catch((err) => reportError("round of applause", err));
+  }
   const melee = (config?.subject?.attack?.type?.value ?? config?.subject?.actionType) === "melee"
     || ["mwak", "msak"].includes(config?.subject?.actionType);
   if (melee && activeGroups(actor).includes("reckless")) { config.advantage = true; sources++; }
@@ -2702,18 +2810,49 @@ async function gmDismiss({ actorUuid, sceneId }) {
 const GM_EXTRA = GM_EXTRA_LATE;
 const GM_QUERY = `${MODULE_ID}.gmRequest`;
 
-GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, actorUuid }) => {
+GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid }) => {
   const scene = game.scenes.get(sceneId);
   const source = scene?.tokens.get(sourceId);
-  const target = scene?.tokens.get(targetId);
   const actor = actorUuid ? await fromUuid(actorUuid).catch(() => null) : null;
-  if (!scene || !source || !target || source.id === target.id) return;
+  if (!scene || !source) return;
   if (!actor || (actor.isToken ? actor.token?.uuid !== source.uuid : source.actorId !== actor.id)) return;
-  await scene.updateEmbeddedDocuments("Token", [
-    { _id: source.id, x: target.x, y: target.y, elevation: target.elevation },
-    { _id: target.id, x: source.x, y: source.y, elevation: source.elevation }
-  ], { animate: false, jjk5eTokenSwap: true });
+  // Pairs only with Round of Applause, at most four distinct creatures, each within 60 ft of the caster (rechecked here).
+  let swaps;
+  if (Array.isArray(pairs)) {
+    const ids = pairs.flat();
+    if (!hasBoogieFeature(actor, "Round of Applause") || ids.length > APPLAUSE_MAX_CREATURES || new Set(ids).size !== ids.length ||
+        pairs.some((p) => !Array.isArray(p) || p.length !== 2)) return;
+    swaps = pairs.map(([a, b]) => [scene.tokens.get(a), scene.tokens.get(b)]);
+    const at = tokenCenter(source);
+    if (swaps.flat().some((d) => !d || Math.hypot(tokenCenter(d).x - at.x, tokenCenter(d).y - at.y) / ftToPx(scene, 1) > 60.001)) return;
+  } else {
+    const target = scene.tokens.get(targetId);
+    if (!target || source.id === target.id) return;
+    swaps = [[source, target]];
+  }
+  const before = new Map(swaps.flat().map((d) => [d.id, { x: d.x, y: d.y, elevation: d.elevation }]));
+  const updates = swaps.flatMap(([a, b]) => [{ _id: a.id, ...before.get(b.id) }, { _id: b.id, ...before.get(a.id) }]);
+  await scene.updateEmbeddedDocuments("Token", updates, { animate: false, jjk5eTokenSwap: true });
+  if (hasBoogieFeature(actor, "Round of Applause")) await applauseAfterSwap(actor, scene, source, before).catch((err) => reportError("round of applause", err));
 };
+
+/** Round of Applause: a swap that brings allies and enemies into (or out of) melee grants advantage on the next attack. */
+async function applauseAfterSwap(actor, scene, source, before) {
+  const ppf = ftToPx(scene, 1), mine = Number(source.disposition);
+  const side = (d) => (d.id === source.id || Number(d.disposition) === mine ? "ally"
+    : mine !== 0 && Number(d.disposition) === -mine ? "enemy" : null);
+  const grid = scene.grid?.size ?? 100;
+  const feet = (doc, at = doc) => ({ x: (Number(at.x) + (Number(doc.width) || 1) * grid / 2) / ppf,
+    y: (Number(at.y) + (Number(doc.height) || 1) * grid / 2) / ppf });
+  const moved = [...before.keys()].map((id) => scene.tokens.get(id)).filter(Boolean)
+    .map((d) => ({ id: d.id, side: side(d), from: feet(d, before.get(d.id)), to: feet(d) }));
+  const others = [...scene.tokens].filter((d) => !before.has(d.id) && (d.actor?.system?.attributes?.hp?.value ?? 1) > 0)
+    .map((d) => ({ id: d.id, side: side(d), at: feet(d) }));
+  if (!applauseAdvantage(moved, others)) return false;
+  await actor.setFlag(MODULE_ID, "applauseAdvantage", { at: Date.now() });
+  await chat(actor, `<p><strong>Round of Applause</strong> — ${t("Notify.ApplauseAdvantage")}</p>`);
+  return true;
+}
 
 /* ---- Advanced Summoning Engine (scripts/jjk5e-summon-engine.mjs) ---- */
 const SUMMONS = createSummonEngine({ MODULE_ID, t, L: (en, es) => L({ en, es }), esc, isActiveGM, chat: (a, html) => chat(a, html),
@@ -4006,6 +4145,7 @@ Hooks.once("ready", async () => {
     return;
   }
   registerActivityHooks();
+  registerPassiveHooks();
   if (game.user.isGM) {
     const inactive = ["midi-qol", "dae"].filter(id => !game.modules.get(id)?.active);
     if (inactive.length) ui.notifications.warn(t("Notify.EnableModules", { list: inactive.join(", ") }));
@@ -4893,6 +5033,10 @@ function registerMidiHooks() {
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
     const actor = workflow.actor;
+    if (actor?.getFlag?.(MODULE_ID, "applauseAdvantage")) {
+      workflow.advantage = true;
+      if (actor.isOwner) actor.unsetFlag(MODULE_ID, "applauseAdvantage").catch((err) => reportError("round of applause", err));
+    }
     const attack = workflow.activity?.attack?.type?.value;
     if (attack !== "melee" || workflow.targets?.size !== 1 || !actor?.items.some(item =>
       item.flags?.jjk5e?.technique === "Clone" && baseName(item) === "Twice the Fun")) return;
@@ -5686,10 +5830,7 @@ async function endCombatVows(actor) {
 
 /* ---- Sorcerer career: grade, missions, reputation ------------------------------------------ */
 
-const GRADES = ["4", "3", "2", "1", "special"];
 const gradeLabel = (g) => t(`Career.Grade.${g}`);
-const FACTIONS = ["higherUps", "tokyo", "kyoto", "gojo", "zenin", "kamo", "freelance", "curseUsers"];
-const REP_LABELS = ["Hostile", "Hostile", "Distrust", "Distrust", "Wary", "Neutral", "Known", "Respected", "Respected", "Allied", "Allied"];
 
 function getCareer(actor) {
   const c = foundry.utils.deepClone(actor?.getFlag?.(MODULE_ID, "career") ?? {});
@@ -5704,8 +5845,6 @@ async function saveCareer(actor, career, note = null) {
   refreshCareerApps(actor);
 }
 
-const nextGrade = (g) => GRADES[Math.min(GRADES.indexOf(g) + 1, GRADES.length - 1)];
-const needsTrials = (g) => ["2", "1"].includes(nextGrade(g)) && g !== nextGrade(g);
 
 function promotionStatus(actor) {
   const c = getCareer(actor);
@@ -5761,51 +5900,6 @@ async function setReputation(actor, faction, delta) {
 
 /* ---- Mission generator (original content) ---- */
 
-const MISSION_TABLES = {
-  place: [
-    { en: "a school closed after a string of disappearances", es: "una escuela cerrada tras varias desapariciones" },
-    { en: "the last carriage of a night train that never reaches its station", es: "el último vagón de un tren nocturno que nunca llega a su estación" },
-    { en: "a hospital wing sealed since a fire", es: "un ala de hospital sellada desde un incendio" },
-    { en: "a shopping mall's underground parking", es: "el aparcamiento subterráneo de un centro comercial" },
-    { en: "a mountain shrine nobody visits anymore", es: "un santuario de montaña al que ya nadie va" },
-    { en: "an apartment block where every tenant has the same nightmare", es: "un bloque de pisos donde todos los vecinos tienen la misma pesadilla" },
-    { en: "a flooded fishing village", es: "un pueblo pesquero inundado" },
-    { en: "a demolished stadium under construction", es: "un estadio demolido en obras" },
-    { en: "a funeral home with too many bodies", es: "una funeraria con demasiados cadáveres" },
-    { en: "a love hotel where rooms rearrange at midnight", es: "un hotel donde las habitaciones cambian de sitio a medianoche" }
-  ],
-  curse: [
-    { en: "a curse born from fear of exams that marks its victims with red ink", es: "una maldición nacida del miedo a los exámenes que marca a sus víctimas con tinta roja" },
-    { en: "a swarm of small curses feeding on loneliness", es: "un enjambre de maldiciones pequeñas que se alimentan de soledad" },
-    { en: "a curse shaped like a missing-person poster that repeats names", es: "una maldición con forma de cartel de desaparecido que repite nombres" },
-    { en: "a curse that copies the voice of whoever it last ate", es: "una maldición que imita la voz de su última víctima" },
-    { en: "a curse that only moves when nobody blinks", es: "una maldición que solo se mueve cuando nadie parpadea" },
-    { en: "a vengeful spirit still wearing its school uniform", es: "un espíritu vengativo que aún lleva el uniforme escolar" },
-    { en: "a curse grown from rumours on a forum", es: "una maldición surgida de rumores de un foro" },
-    { en: "a cursed object someone keeps selling online", es: "un objeto maldito que alguien sigue vendiendo por internet" }
-  ],
-  twist: [
-    { en: "the curse is stronger than the Window reported", es: "la maldición es más fuerte de lo que informó la Ventana" },
-    { en: "a curse user is feeding it on purpose", es: "un usuario de maldiciones la está alimentando a propósito" },
-    { en: "civilians are still inside and refuse to leave", es: "aún hay civiles dentro que se niegan a salir" },
-    { en: "another sorcerer was sent to the same job", es: "han enviado a otro hechicero al mismo encargo" },
-    { en: "the curtain fails halfway through", es: "la cortina falla a mitad de la misión" },
-    { en: "the higher-ups want the cursed object intact", es: "los altos mandos quieren el objeto maldito intacto" },
-    { en: "the victim is a relative of a clan member", es: "la víctima es pariente de un miembro de un clan" },
-    { en: "it is a trap aimed at one of the sorcerers", es: "es una trampa dirigida a uno de los hechiceros" }
-  ],
-  victims: [
-    { en: "no victims yet, only warnings", es: "aún no hay víctimas, solo avisos" },
-    { en: "1 person missing", es: "1 persona desaparecida" },
-    { en: "3 people in a coma", es: "3 personas en coma" },
-    { en: "a whole class affected", es: "una clase entera afectada" },
-    { en: "a Window injured while observing", es: "una Ventana herida mientras observaba" },
-    { en: "several deaths covered up as accidents", es: "varias muertes encubiertas como accidentes" }
-  ]
-};
-// Pay per grade from the manual's "Taking Missions" optional rule.
-const MISSION_PAY = { 4: [500, 2000], 3: [3000, 10000], 2: [10000, 25000], 1: [100000, 500000], special: [1000000, 3000000] };
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 async function generateMission(opts = {}) {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
@@ -6611,6 +6705,7 @@ Hooks.once("ready", () => {
     });
   }
   Hooks.on("preUpdateActor", guardHPRecovery);
+  Hooks.on("preUpdateActor", guardBarrierMarker);
   Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     if (simpleDomainIntercept(actor, amount, options) === false) return false;
     guardHPRecovery(actor, updates, options);
@@ -7252,6 +7347,26 @@ async function attackBarrier(actor, seeker, data) {
   if (getDomain(actor)?.openingId !== data.openingId) return false;
   const hp = await damageBarrier(actor, Math.max(0, damage.total), geo.side, data.type);
   return { hit: true, hp };
+}
+/**
+ * A barrier marker's HP mirrors the domain barrier. HP changed on the marker by anything but the module (a damage card
+ * applied to the marker, a sheet edit) is not written to the marker: damage goes to the domain barrier as an outside
+ * hit, which then writes the marker; healing is refused (only the domain's own rules restore its barrier).
+ */
+function guardBarrierMarker(actor, changes, options) {
+  const meta = actor?.flags?.jjk5e?.barrierMarker;
+  if (!meta || options?.jjk5eBarrier) return;
+  const next = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  if (next === undefined) return;
+  const before = Number(actor.system?.attributes?.hp?.value) || 0;
+  const dmg = Math.max(0, Math.floor(before - (Number(next) || 0)));
+  if (dmg > 0 && isActiveGM()) {
+    domainActor(meta.actorUuid).then((owner) => {
+      if (getDomain(owner)?.openingId !== meta.openingId) return null;
+      return damageBarrier(owner, dmg, "outside");
+    }).catch((err) => reportError("barrier marker damage", err));
+  }
+  return false;
 }
 function barrierMarkerMeta(token){
   const doc=token?.document??token;
@@ -8014,33 +8129,7 @@ function openDomainHUD(actor) {
   return app.render({ force: true });
 }
 
-/* ---- Curse generator (stats by CR, manual rules for cursed spirits) ---- */
-
-const CR_AC = (cr) => (cr < 4 ? 13 : cr < 5 ? 14 : cr < 8 ? 15 : cr < 10 ? 16 : cr < 13 ? 17 : cr < 17 ? 18 : 19);
-const CR_ATK = (cr) => (cr < 3 ? 3 : cr < 4 ? 4 : cr < 5 ? 5 : cr < 8 ? 6 : cr < 11 ? 7 : cr < 16 ? 8 : cr < 17 ? 9 : cr < 21 ? 10 : cr < 24 ? 11 : 12);
-const CR_DC = (cr) => (cr < 4 ? 13 : cr < 5 ? 14 : cr < 8 ? 15 : cr < 11 ? 16 : cr < 13 ? 17 : cr < 17 ? 18 : cr < 21 ? 19 : 20);
-const CR_PROF = (cr) => (cr < 5 ? 2 : 2 + Math.ceil((cr - 4) / 4));
-const CR_HP = (cr) => (cr < 0.2 ? 9 : cr < 0.3 ? 14 : cr < 1 ? 22 : Math.round(15 * cr + 20));
-const CR_DPR = (cr) => (cr < 0.2 ? 3 : cr < 0.3 ? 5 : cr < 1 ? 7 : cr <= 3 ? 6 * cr + 5 : Math.round(6 * cr + 6));
-const GRADE_CR = { 4: [0.125, 0.25, 0.5], 3: [1, 2, 3], 2: [4, 5, 6, 7], 1: [8, 9, 10, 11, 12, 13, 14, 15, 16], special: [17, 18, 19, 20, 21, 22] };
-
-const CURSE_KINDS = {
-  vengeful: { name: { en: "Vengeful curse", es: "Maldición vengativa" }, dmg: "necrotic", stat: "str",
-    trait: { en: "Grudge. Once per day, when reduced to 0 hit points, it drops to 1 hit point instead.",
-      es: "Rencor. Una vez al día, cuando queda a 0 puntos de golpe, queda a 1 punto de golpe en su lugar." } },
-  imaginary: { name: { en: "Imaginary curse", es: "Maldición imaginaria" }, dmg: "psychic", stat: "cha",
-    trait: { en: "Frightful Presence (1/day). Creatures within 30 ft: [[/save wis {dc}]] or frightened for 1 minute.",
-      es: "Presencia aterradora (1/día). Criaturas a 30 pies: [[/save wis {dc}]] o asustadas 1 minuto." } },
-  disease: { name: { en: "Disease curse", es: "Maldición de enfermedad" }, dmg: "poison", stat: "con",
-    trait: { en: "Walking Sickness (1/day). Creatures within 30 ft: [[/save con {dc}]] or poisoned for 1 minute.",
-      es: "Enfermedad ambulante (1/día). Criaturas a 30 pies: [[/save con {dc}]] o envenenadas 1 minuto." } },
-  womb: { name: { en: "Cursed womb", es: "Útero maldito" }, dmg: "bludgeoning", stat: "con",
-    trait: { en: "Hard Shell. Its AC already includes a natural shell; it regains 5 HP at the start of its turn while above 0 HP.",
-      es: "Caparazón duro. Su CA ya incluye un caparazón natural; recupera 5 PG al inicio de su turno mientras tenga más de 0." } },
-  swarm: { name: { en: "Swarm of curses", es: "Enjambre de maldiciones" }, dmg: "piercing", stat: "dex",
-    trait: { en: "Swarm. It can occupy another creature's space; its attacks deal half damage below half HP.",
-      es: "Enjambre. Puede ocupar el espacio de otra criatura; sus ataques hacen la mitad de daño por debajo de la mitad de PG." } }
-};
+/* ---- Curse generator (stats by CR, manual rules for cursed spirits; numbers in jjk5e-generators.mjs) ---- */
 
 function curseData({ grade = "3", kind = "vengeful", cr = null, name = "" } = {}) {
   const k = CURSE_KINDS[kind] ?? CURSE_KINDS.vengeful;
@@ -8709,7 +8798,7 @@ async function withBarriers(scene, fn) {
 async function drawBarrier(scene, b) {
   if (!scene?.createEmbeddedDocuments) return null;
   const ppf = barrierPPF(scene), v14 = (Number(game.release?.generation) || 0) >= 14;
-  const color = b.kind === "curtain" ? "#120d1a" : b.kind === "pureBarrier" ? "#d8c27a" : b.kind === "glassBox" ? "#9fd7e6" : "#7a2030";
+  const color = b.kind === "curtain" ? "#120d1a" : b.kind === "pureBarrier" ? "#d8c27a" : b.kind === "glassBox" ? "#9fd7e6" : b.kind === "darkCube" ? "#050505" : "#7a2030";
   let shape;
   if (b.shape === "cube") { const s = b.size * ppf; shape = { type: "rectangle", x: b.x - s / 2, y: b.y - s / 2, width: s, height: s, rotation: 0, hole: false }; }
   else {
@@ -8753,11 +8842,12 @@ const BARRIER_OPS = {
     const actor = await fromUuid(msg.actorUuid).catch(() => null);
     const token = await fromUuid(msg.tokenUuid).catch(() => null);
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return { refused: true };
-    if (!["curtain", "glassBox"].includes(msg.kind)) return { refused: true };
+    if (!["curtain", "glassBox", "darkCube"].includes(msg.kind)) return { refused: true };
     // The barrier must come from a real use of the actor's own feature: the item is on the actor and its usage card is
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
-    if (item?.parent?.uuid !== actor.uuid || baseName(item) !== (msg.kind === "curtain" ? "Basic Curtain" : "Glass Box")) return { refused: true };
+    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube" }[msg.kind];
+    if (item?.parent?.uuid !== actor.uuid || baseName(item) !== itemName) return { refused: true };
     let paidScaling = Number(msg.extra) || 0;
     if (!user?.isGM) {
       const card = game.messages?.get?.(msg.messageId);
@@ -8777,8 +8867,9 @@ const BARRIER_OPS = {
     const extra = msg.kind === "curtain" ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
     const now = Number(game.time?.worldTime) || 0;
     const id = foundry.utils.randomID();
-    const at = msg.kind === "glassBox" && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
-    if (msg.kind === "glassBox" && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, msg.reaction ? 10 : 30) + 1) return null;
+    const placed = msg.kind === "glassBox" || msg.kind === "darkCube";
+    const at = placed && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
+    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, msg.reaction ? 10 : 30) + 1) return null;
     // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
@@ -8788,9 +8879,14 @@ const BARRIER_OPS = {
       if (want && (await spendCE(actor, 2 * want, "Glass Weakening")) !== false) weakenings = want;
       else if (want) await chat(actor, `<p>${t("Barrier.WeakeningsDropped", { n: want })}</p>`, privateTo(actor));
     }
+    // Dark Cube: reinforcements are what the usage card paid, capped by Black Box Reinforcement; the split is cleaned here.
+    const reinforce = msg.kind === "darkCube" ? cleanReinforcements(clamp(Math.floor(paidScaling), 0, reinforcementCap(ceMod(actor), characterLevel(actor),
+      actor.items.some((i) => baseName(i) === "Black Box Reinforcement"))), msg.split ?? {}) : null;
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
+      : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: domainSaveDC(actor), ...reinforce })
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: domainSaveDC(actor), weakenings });
-    const b = cleanBarrier({ id, kind: msg.kind, name: msg.kind === "curtain" ? t("Barrier.CurtainOf", { name: actor.name }) : t("Barrier.GlassBoxOf", { name: actor.name }),
+    const nameKey = { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
+    const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ?? 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
@@ -8799,8 +8895,8 @@ const BARRIER_OPS = {
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(msg.kind === "curtain" ? "Barrier.CurtainUp" : "Barrier.GlassBoxUp",
-      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size })}${weakenings
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t({ curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp" }[msg.kind],
+      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
     return { id };
@@ -9108,6 +9204,21 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     }
     request = { kind: "glassBox", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point,
       reaction: activity.activation?.type === "reaction", extra: 0, weakenings };
+  }
+  if (name === "Dark Cube" && cost > 0) {
+    const target = [...(game.user?.targets ?? [])][0];
+    const point = target ? tokenPoint(target.document ?? target) : null;
+    // Black Box Reinforcement: each extra CE is one reinforcement; the caster splits them (the rest is Persistence).
+    const extra = clamp(Math.floor(Number(usage?.scaling) || 0), 0, reinforcementCap(ceMod(actor), characterLevel(actor),
+      actor.items.some((i) => baseName(i) === "Black Box Reinforcement")));
+    let split = { toughness: 0, size: 0 };
+    if (extra > 0) {
+      const toughness = await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceToughness", { n: extra }), 0);
+      const left = Math.max(0, extra - (Math.floor(Number(toughness)) || 0));
+      const size = left > 1 ? await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceSize", { n: left }), 0) : 0;
+      split = cleanReinforcements(extra, { toughness, size });
+    }
+    request = { kind: "darkCube", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point, extra, split };
   }
   if (request) {
     request.requestId = foundry.utils.randomID();

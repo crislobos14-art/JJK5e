@@ -185,7 +185,7 @@
       "ProfileDC": "CD de la salvación",
       "MarkerUseAttack": "JJK 5e: para golpear un marcador de barrera seleccionado, usa el botón de atacar barrera.",
       "MarkerAttack": "Atacar la barrera seleccionada",
-      "MarkerCreate": "Crear marcador de barrera seleccionable (experimental)",
+      "MarkerCreate": "Crear marcador de barrera seleccionable",
       "MarkerName": "Barrera: {name}",
       "MultiClash": "Choque múltiple de dominios",
       "MultiClashHint": "Impacto garantizado suspendido hasta resolver. Los perdedores encogen 15 ft por ronda.",
@@ -470,7 +470,10 @@
       "CEAuthorizationFailed": "JJK 5e: no se pudo autorizar el gasto de energía maldita. Revisa el saldo y los gastos pendientes con el DJ.",
       "CombatActivityUnavailable": "La actividad no está disponible con tu estado o los recursos de acción de este turno.",
       "FullTurnUsed": "Acción de turno completo: ya usaste tu acción o tu acción adicional este turno.",
-      "CEAdapterMissing": "La EM transaccional necesita libWrapper, que no está activo en esta versión de Foundry. El módulo usa el gasto normal de EM: las técnicas y los dominios funcionan igual."
+      "CEAdapterMissing": "La EM transaccional necesita libWrapper, que no está activo en esta versión de Foundry. El módulo usa el gasto normal de EM: las técnicas y los dominios funcionan igual.",
+      "ActivityFeature": "JJK 5e: esta opción necesita el rasgo {name}.",
+      "SwapApplause": "JJK 5e: Round of Applause intercambia 2 o 4 criaturas seleccionadas por parejas (hasta {n}). Selecciona una sola criatura para intercambiarte con ella.",
+      "ApplauseAdvantage": "tu próxima tirada de ataque tiene ventaja."
     },
     "Settings": {
       "autoSpendCE": {
@@ -1865,6 +1868,22 @@
       "Foretelling": {
         "Title": "Future and Past",
         "Text": "dos tiradas de presagio tras un descanso largo; una más por 1 EM tras uno corto."
+      },
+      "Passives": {
+        "Title": "Rasgos pasivos",
+        "Text": "Grape Choux, Eternal Flames, Three is a Crowd, Iron Chords y Splurge ya cambian los números solos."
+      },
+      "DarkCube": {
+        "Title": "Cubo oscuro como barrera",
+        "Text": "el cubo es una barrera con PG y CA; Black Box Reinforcement reparte la EM extra entre Persistencia, Dureza y Tamaño."
+      },
+      "Applause": {
+        "Title": "Round of Applause",
+        "Text": "intercambia hasta cuatro criaturas por parejas; un intercambio útil te da ventaja en el siguiente ataque."
+      },
+      "Marker": {
+        "Title": "Marcador de barrera",
+        "Text": "ya no es experimental: el daño al marcador va a la barrera del dominio."
       }
     },
     "Bridge": {
@@ -2009,7 +2028,8 @@
         "pureBarrier": "Barrera Pura",
         "enclosure": "Cierre de Dominio Incompleto",
         "custom": "Barrera personalizada",
-        "domain": "Dominio"
+        "domain": "Dominio",
+        "darkCube": "Cubo oscuro"
       },
       "Log": {
         "damage": "−{n}",
@@ -2053,13 +2073,21 @@
         "glass": "Cristal"
       },
       "BlockedSummon": "{barrier} detiene a {name}: una invocación solo cruza con su propio acceso (añade una regla «Invocaciones de»).",
-      "WeakeningsDropped": "Glass Weakening: no se pudieron pagar los {n} debilitamientos (EM ocupada o insuficiente); la caja no tiene ninguno."
+      "WeakeningsDropped": "Glass Weakening: no se pudieron pagar los {n} debilitamientos (EM ocupada o insuficiente); la caja no tiene ninguno.",
+      "Reinforce": "Black Box Reinforcement",
+      "ReinforceToughness": "Tienes {n} refuerzos. ¿Cuántos van a Dureza (−1 al daño recibido cada uno)? El resto va a Tamaño o Persistencia.",
+      "ReinforceSize": "Quedan {n} refuerzos. ¿Cuántos van a Tamaño (+5 pies cada 2, hasta un cubo de 20 pies)? El resto va a Persistencia.",
+      "DarkCubeOf": "Cubo oscuro de {name}",
+      "DarkCubeUp": "{name} crea un Cubo oscuro ({size} pies): {hp} PG, CA {ac}, {minutes} min, reduce el daño recibido en {reduce}."
     },
     "Foretelling": {
       "Title": "Future and Past",
       "Long": "Tiradas de presagio del día: {a} y {b}.",
       "ShortAsk": "{name}: ¿gastar 1 EM por otra tirada de presagio?",
       "Short": "Nueva tirada de presagio: {v}."
+    },
+    "Passive": {
+      "EternalFlamesMiss": "fallo por {margin} o menos: mitad del daño de Ignition, {half} de fuego."
     }
   }
 }

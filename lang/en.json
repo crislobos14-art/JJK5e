@@ -185,7 +185,7 @@
       "ProfileDC": "Save DC",
       "MarkerUseAttack": "JJK 5e: to hit a selected barrier marker, use the barrier attack button.",
       "MarkerAttack": "Attack the selected barrier",
-      "MarkerCreate": "Create selectable barrier marker (experimental)",
+      "MarkerCreate": "Create selectable barrier marker",
       "MarkerName": "Barrier: {name}",
       "MultiClash": "Multiple domain clash",
       "MultiClashHint": "Sure-hit suspended until resolved. Losers shrink 15 ft per round.",
@@ -470,7 +470,10 @@
       "CEAuthorizationFailed": "JJK 5e: the energy payment could not be authorized. Check the pool and any pending payment with the GM.",
       "CombatActivityUnavailable": "This activity is unavailable given your condition or remaining actions.",
       "FullTurnUsed": "Full-Turn Action: you already used your action or bonus action this turn.",
-      "CEAdapterMissing": "Transactional CE needs libWrapper, which is not active on this Foundry version. The module uses ordinary CE spending: techniques and domains work the same."
+      "CEAdapterMissing": "Transactional CE needs libWrapper, which is not active on this Foundry version. The module uses ordinary CE spending: techniques and domains work the same.",
+      "ActivityFeature": "JJK 5e: this option needs the feature {name}.",
+      "SwapApplause": "JJK 5e: Round of Applause swaps 2 or 4 targeted creatures in pairs (up to {n}). Target one creature to swap with yourself.",
+      "ApplauseAdvantage": "your next attack roll has advantage."
     },
     "Settings": {
       "autoSpendCE": {
@@ -1865,6 +1868,22 @@
       "Foretelling": {
         "Title": "Future and Past",
         "Text": "two foretelling rolls after a long rest; one more for 1 CE after a short rest."
+      },
+      "Passives": {
+        "Title": "Technique passives",
+        "Text": "Grape Choux, Eternal Flames, Three is a Crowd, Iron Chords and Splurge now change the numbers on their own."
+      },
+      "DarkCube": {
+        "Title": "Dark Cube barrier",
+        "Text": "the cube is a barrier with HP and AC; Black Box Reinforcement splits extra CE between Persistence, Toughness and Size."
+      },
+      "Applause": {
+        "Title": "Round of Applause",
+        "Text": "swap up to four creatures in pairs; a useful swap gives advantage on your next attack."
+      },
+      "Marker": {
+        "Title": "Barrier marker",
+        "Text": "no longer experimental: damage dealt to the marker goes to the domain barrier."
       }
     },
     "Bridge": {
@@ -2009,7 +2028,8 @@
         "pureBarrier": "Pure Barrier",
         "enclosure": "Incomplete Domain enclosure",
         "custom": "Custom barrier",
-        "domain": "Domain"
+        "domain": "Domain",
+        "darkCube": "Dark Cube"
       },
       "Log": {
         "damage": "−{n}",
@@ -2053,13 +2073,21 @@
         "glass": "Glass"
       },
       "BlockedSummon": "{barrier} stops {name}: a summon crosses only by its own access (add a “Summons of” rule).",
-      "WeakeningsDropped": "Glass Weakening: the {n} weakening(s) could not be paid (CE busy or too low); the box has none."
+      "WeakeningsDropped": "Glass Weakening: the {n} weakening(s) could not be paid (CE busy or too low); the box has none.",
+      "Reinforce": "Black Box Reinforcement",
+      "ReinforceToughness": "You have {n} reinforcements. How many go to Toughness (−1 damage taken each)? The rest go to Size or Persistence.",
+      "ReinforceSize": "{n} reinforcements left. How many go to Size (+5 ft per 2, up to a 20-ft cube)? The rest go to Persistence.",
+      "DarkCubeOf": "Dark Cube of {name}",
+      "DarkCubeUp": "{name} creates a Dark Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, reduces damage taken by {reduce}."
     },
     "Foretelling": {
       "Title": "Future and Past",
       "Long": "Foretelling rolls for the day: {a} and {b}.",
       "ShortAsk": "{name}: spend 1 CE for another foretelling roll?",
       "Short": "New foretelling roll: {v}."
+    },
+    "Passive": {
+      "EternalFlamesMiss": "missed by {margin} or less: half Ignition damage, {half} fire."
     }
   }
 }

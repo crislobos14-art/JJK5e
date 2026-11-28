@@ -1,0 +1,63 @@
+# Live check in Foundry — 2.24.0 (about 20 minutes)
+
+The automated tests run against an in-memory mock of Foundry. This guide covers what only a real world can show. Write each result (ok, or fails plus what you saw) in Issue #23.
+
+First run the 2.23 guide ([live-2.23.md](live-2.23.md)): it has never been run in a real world.
+
+## Before you start
+
+You need:
+
+- Foundry v14, dnd5e 5 or 6, and JJK5e 2.24.0.
+- Two windows: the **GM**, and **player A** who owns a sorcerer.
+- Each block below is run once with Midi-QOL off. Where it says so, also run it once with Midi-QOL on.
+
+## 1. Domain barrier marker (3 min)
+
+1. Open a domain with a barrier. In the domain window, the GM presses **Create selectable barrier marker**.
+   - **Expect:** one token at the edge of the domain with the barrier's HP. The button no longer says "experimental".
+2. Player A targets the marker and uses **Attack the selected barrier**. Then the GM confirms.
+   - **Expect:** the barrier loses HP, and so does the marker.
+3. The GM applies 10 damage to the marker from a damage card.
+   - **Expect:** the barrier loses 10 HP (or 20 if its outside is the vulnerable side), and the marker shows the same value.
+4. The GM heals the marker.
+   - **Expect:** nothing changes.
+5. Close the domain.
+   - **Expect:** the marker disappears.
+
+## 2. Settings that are off by default (6 min)
+
+**A. CE transactions with GM authority.** Turn on *Settings → CE transactions with GM authority*, then reload.
+
+1. Player A uses a technique that costs CE.
+   - **Expect:** the CE goes down once, and the GM center shows no pending transactions.
+2. Repeat with Midi-QOL on.
+3. Close the player's window while a technique is being used, then reopen it.
+   - **Expect:** the GM's integration report lists the interrupted use, and the CE is not charged twice.
+
+**B. Binding vows need GM approval.** Turn on *Binding vows require GM approval*.
+
+1. Player A creates a vow.
+   - **Expect:** it is "pending", and its effects do not apply.
+2. The GM approves it.
+   - **Expect:** the effects apply.
+3. The GM revokes it.
+   - **Expect:** the effects are removed.
+
+## 3. Technique passives (10 min)
+
+| Feature | Steps | Expect |
+|---|---|---|
+| Grape Choux | Granite Blast → split blast, without the feature and then with it | Without the feature, a warning and no CE spent. With it, it works. |
+| Eternal Flames (level 6) | Ignition at 3 CE, then a melee weapon attack that misses by 1–2 | A roll card "Eternal Flames … half". A hit against a fire-resistant target deals full fire damage. |
+| Three is a Crowd | Create a clone, then reduce it to 0 HP | The creator regains 1 CE, and only once. |
+| Iron Chords | Look at Vocal cords in the JJK panel | Maximum = half your maximum HP, rounded up. |
+| Splurge (in combat) | Recreation, then Recreation again in the same turn | Allowed up to your proficiency bonus, then blocked. |
+| Black Box Reinforcement | Dark Cube with 3 extra CE, choosing 1 Toughness and 2 Size | A barrier of 15 ft with HP +0, AC +0 and damage −1. The Barrier Manager lists it. |
+| Round of Applause | Target 4 tokens and use Boogie Woogie | They swap in pairs. If an ally and an enemy end up adjacent, your next attack has advantage. |
+
+Repeat the Eternal Flames and Round of Applause rows with Midi-QOL on.
+
+## 4. Release title (1 min, GitHub)
+
+The v2.23.0 release on GitHub is still titled only "v2.23.0", and Claude's session cannot edit releases. Open the release, choose **Edit**, and set the title to **v2.23.0 - Breakthrough & Advanced Barrier Update**.

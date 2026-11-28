@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Cursed Cannon",
    "level": 3,
-   "rev": "88e32ec350"
+   "rev": "870ef63eb4",
+   "automationNotes": "Unlocks Granite Blast's split option (+1 CE); without this feature the module blocks it. Only two of the damage rolls add your CE modifier.",
+   "automation": "automated"
   }
  },
  "folder": "jTg0Bf76dJeyMkqJ",

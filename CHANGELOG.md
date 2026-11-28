@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.24.0 - Rasgos pasivos de técnicas
+
+- **Ocho rasgos pasivos de técnicas, automatizados:**
+  - **Grape Choux:** el disparo dividido de Granite Blast solo se puede usar si tienes el rasgo.
+  - **Eternal Flames:** con Ignition a 3 EM o más, un ataque cuerpo a cuerpo con arma que falla por 2 o menos (3 a nivel 11, 4 a nivel 18) tira y publica la mitad del daño de Ignition. Además, el daño de fuego del arma ignora la resistencia al fuego. El +10 pies de alcance sigue siendo manual.
+  - **Three is a Crowd:** cuando un clon cae a 0 PG, su creador recupera 1 EM, una sola vez por clon.
+  - **Iron Chords:** las cuerdas vocales tienen la mitad de tus PG máximos en vez de un tercio.
+  - **Splurge:** en combate sin Midi-QOL, la misma acción permite usar Recreation tantas veces como tu bonificador de competencia.
+  - **Black Box Reinforcement:** la EM extra del Cubo oscuro se convierte en refuerzos. Tú eliges cuántos van a Dureza y a Tamaño, y el resto va a Persistencia. El Cubo oscuro es ahora una barrera del Gestor de Barreras, con PG, CA, duración, tamaño y reducción de daño.
+  - **Round of Applause:** selecciona 2 o 4 criaturas para intercambiarlas por parejas. Si el intercambio deja a un aliado y a un enemigo cuerpo a cuerpo (o saca de ahí a un aliado), tu siguiente ataque tiene ventaja.
+  - **Tool Improvement:** es solo un encabezado; sus mejoras están en Combat Tool Improvement y Floating Tool Improvement.
+- **Marcador de barrera de dominio:** ya no es experimental. El daño que recibe el marcador se aplica a la barrera del dominio, que después actualiza los PG del marcador. Curar el marcador no hace nada.
+- **Pruebas más fieles.** La simulación de Foundry de las pruebas ahora suma los bonos fijos, entiende `kh`/`kl` y las fórmulas con `floor()`, y encuentra efectos activos por su UUID. Con eso aparecieron dos pruebas que daban por buenos números incorrectos; ya están corregidas.
+- **Primer paso para dividir `jjk5e.js`:** las tablas de misiones y los números de los generadores de maldiciones pasan a `scripts/jjk5e-generators.mjs`, y las reglas de los rasgos pasivos están en `scripts/jjk5e-technique-passives.mjs`.
+
 ## 2.23.4 - Revisión con la guía de desarrollo de Foundry v14
 
 - **Copia de seguridad antes de migrar.** La migración del mundo que reenlaza objetos con los compendios del módulo es irreversible. Ahora pide antes al DJ que haga una copia del mundo; si la rechaza, no escribe nada y lo vuelve a preguntar la próxima vez.

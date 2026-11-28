@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Boogie Woogie",
    "level": 11,
-   "rev": "550306d545"
+   "rev": "87aba15ad9",
+   "automationNotes": "Automated: Boogie range 60 ft; target 2 or 4 creatures to swap them in pairs (1↔2, 3↔4); a swap that leaves an ally and an enemy in melee (or moves an ally that was in melee) gives advantage on your next attack.",
+   "automation": "automated"
   }
  },
  "folder": "JUFxrHmgG8mOdlrV",

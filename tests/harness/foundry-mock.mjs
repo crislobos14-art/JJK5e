@@ -202,20 +202,71 @@ export function createEnv({ settings: overrides = {} } = {}) {
     *allApplicableEffects() { yield* this.effects; for (const i of this.items) yield* i.effects; }
   }
 
+  /**
+   * Scripted dice. Evaluates sums of dice terms (NdM, with kh/kl/khN/klN), flat numbers, parentheses and
+   * * / floor ceil round min max; [flavor] tags are ignored. Each die takes the next scripted value (env.dice), else
+   * the die's average rounded up. A formula it cannot read falls back to the dice only (the old behaviour).
+   */
   class Roll {
-    constructor(formula) { this.formula = formula; this.terms = []; }
-    async evaluate() {
-      const m = /(\d*)d(\d+)/.exec(this.formula);
-      const n = m ? Number(m[1] || 1) : 0;
+    constructor(formula, data = {}) { this.formula = String(formula ?? ""); this.data = data; this.terms = []; this.options = {}; }
+    async evaluate() { return this.evaluateSync(); }
+    evaluateSync() {
       const results = [];
-      const faces = m ? Number(m[2]) : 20;
-      for (let i = 0; i < n; i++) results.push({ result: dice.length ? dice.shift() : Math.ceil(faces / 2), active: true });
-      this.dice = [{ results }];
-      this.total = results.reduce((a, r) => a + r.result, 0) + (m ? 0 : Number(this.formula) || 0);
+      const groups = [];
+      const take = (faces) => (dice.length ? dice.shift() : Math.ceil(faces / 2));
+      const expr = this.formula.replace(/\[[^\]]*\]/g, "").replace(/@([\w.]+)/g, (_, k) => String(Number(getProperty(this.data, k)) || 0));
+      let parsed;
+      try {
+        let pos = 0;
+        const peek = () => expr.slice(pos).match(/^\s*/)[0].length + pos;
+        const eat = (re) => { const at = peek(); const m = expr.slice(at).match(re); if (!m) return null; pos = at + m[0].length; return m; };
+        const fns = { floor: Math.floor, ceil: Math.ceil, round: Math.round, abs: Math.abs, min: Math.min, max: Math.max };
+        const primary = () => {
+          if (eat(/^\(/)) { const v = sum(); if (!eat(/^\)/)) throw Error("paren"); return v; }
+          let m = eat(/^(floor|ceil|round|abs|min|max)\(/);
+          if (m) { const args = [sum()]; while (eat(/^,/)) args.push(sum()); if (!eat(/^\)/)) throw Error("fn"); return fns[m[1]](...args); }
+          m = eat(/^(\d*)d(\d+)(k[hl]\d*)?/i);
+          if (m) {
+            const n = Number(m[1] || 1), faces = Number(m[2]);
+            const rolled = Array.from({ length: n }, () => ({ result: take(faces), active: true }));
+            if (m[3]) {
+              const keep = Number(m[3].slice(2)) || 1, low = /kl/i.test(m[3]);
+              const order = [...rolled].sort((a, b) => (low ? a.result - b.result : b.result - a.result));
+              order.slice(keep).forEach((r) => { r.active = false; r.discarded = true; });
+            }
+            groups.push({ faces, number: n, results: rolled, get total() { return rolled.filter((r) => r.active).reduce((a, r) => a + r.result, 0); } });
+            results.push(...rolled);
+            return rolled.filter((r) => r.active).reduce((a, r) => a + r.result, 0);
+          }
+          m = eat(/^\d+(?:\.\d+)?/);
+          if (m) return Number(m[0]);
+          if (eat(/^-/)) return -primary();
+          if (eat(/^\+/)) return primary();
+          throw Error("token");
+        };
+        const product = () => { let v = primary(); for (;;) { if (eat(/^\*/)) v *= primary(); else if (eat(/^\//)) v /= primary(); else return v; } };
+        const sum = () => { let v = product(); for (;;) { if (eat(/^\+/)) v += product(); else if (eat(/^-/)) v -= product(); else return v; } };
+        const v = sum();
+        if (peek() !== expr.length) throw Error("trailing");
+        parsed = v;
+      } catch { parsed = null; }
+      if (parsed === null) {
+        // Unreadable formula: dice only, as before.
+        const m = /(\d*)d(\d+)/.exec(this.formula);
+        const n = m ? Number(m[1] || 1) : 0, faces = m ? Number(m[2]) : 20;
+        results.length = 0; groups.length = 0;
+        const rolled = Array.from({ length: n }, () => ({ result: take(faces), active: true }));
+        results.push(...rolled);
+        groups.push({ faces, number: n, results: rolled, get total() { return rolled.reduce((a, r) => a + r.result, 0); } });
+        parsed = rolled.reduce((a, r) => a + r.result, 0) + (m ? 0 : Number(this.formula) || 0);
+      }
+      this.dice = groups.length ? groups : [{ results: [], total: 0 }];
+      this.total = parsed;
       this._evaluated = true;
       return this;
     }
-    evaluateSync() { return this.evaluate(); }
+    get isCritical() { const d = this.dice?.[0]; return d?.faces === 20 && d.results.some((r) => r.active && r.result === 20); }
+    get isFumble() { const d = this.dice?.[0]; return d?.faces === 20 && d.results.some((r) => r.active && r.result === 1); }
     async toMessage(data) { chat.push({ roll: this, ...data }); return data; }
   }
   const ChatMessage = { create: async (d) => { chat.push(d); return d; }, getSpeaker: ({ actor } = {}) => ({ alias: actor?.name }) };
@@ -268,8 +319,13 @@ export function createEnv({ settings: overrides = {} } = {}) {
   function findByUuid(u) {
     for (const a of actors) {
       if (a.uuid === u) return a;
-      for (const i of a.items) if (i.uuid === u) return i;
+      for (const e of a.effects ?? []) if (e.uuid === u) return e;
+      for (const i of a.items) {
+        if (i.uuid === u) return i;
+        for (const e of i.effects ?? []) if (e.uuid === u) return e;
+      }
     }
+    for (const i of game.items ?? []) if (i.uuid === u) return i;
     for (const scene of game.scenes) for (const token of scene.tokens ?? []) if (token.uuid === u) return token;
     return null;
   }
@@ -290,7 +346,7 @@ export function createEnv({ settings: overrides = {} } = {}) {
   // Load the production modules into the same Foundry mock realm.
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:ce-engine|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine)\.mjs)";\r?$/gm,
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:ce-engine|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|generators)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {

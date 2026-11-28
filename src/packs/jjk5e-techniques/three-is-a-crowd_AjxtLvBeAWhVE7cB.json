@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Clone",
    "level": 6,
-   "rev": "3ad5cfec55"
+   "rev": "09b9a408e5",
+   "automationNotes": "Automated: clones have 1/2 of your hit points; when one drops to 0 HP you regain 1 CE (once per clone, written by the GM).",
+   "automation": "automated"
   }
  },
  "folder": "FD3rp7a4OW9fKrOc",

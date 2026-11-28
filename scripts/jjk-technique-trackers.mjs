@@ -9,6 +9,8 @@
  *   flags.jjk5e.trackerUse.<activityId>  = rule | [rules]  — { tracker, op: add|set|start|unit|rewind, n, need, perScaling, active }
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
+import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
+
 const ID = "jjk5e";
 const FLAG = "techTrackers";
 const L = (en, es) => (game.i18n?.lang?.startsWith?.("es") ? es : en);
@@ -39,7 +41,7 @@ export const TRACKERS = {
   }],
   "Cursed Speech": [{
     id: "vocal", kind: "meter", label: ["Vocal cords", "Cuerdas vocales"],
-    max: (s) => Math.ceil(s.hpMax / 3), reset: { sr: "fullIfAbove0", lr: "full" }, auto: { turnStart: +1 },
+    max: (s, a) => vocalCordsMax(s.hpMax, hasItem(a, /^Iron Chords$/i)), reset: { sr: "fullIfAbove0", lr: "full" }, auto: { turnStart: +1 },
     zero: ["You cannot use cursed words and suffer one level of exhaustion until they heal (RCT or long rest).",
       "No puedes usar palabras malditas y sufres un nivel de agotamiento hasta que sanen (TMI o descanso largo)."],
     hint: ["Lose 1 per cursed energy spent on a cursed word; regain 1 at the start of your turn unless at 0.",
