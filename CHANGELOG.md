@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.23.3 - Reglas opcionales verificadas
+
+- **Pruebas de comportamiento** para las 16 reglas opcionales que solo tenían revisión de código: Flanking, Clash, Execution Evasion, Soul Checks, Increased Hit Points, Increased Affinity, Tough Trials, Fight for your Life, Totality Alternative, Mythical Beast Accuracy, Techniqueless, Finding a Cursed Spirit, Cursed Upon Death, Yearly Progression, Ways to Make Money y Additional Actions.
+- **Corregido: Distract (Additional Actions).** El aumento de CD nunca se aplicaba, porque contaba efectos que el módulo no creaba. Ahora cada distracción añade +1 a la CD de concentración (como −1 a la salvación), hasta +3, hasta el inicio del turno de quien distrae.
+- **Corregido: Cursed Upon Death.** No aplicaba la regla de que la Fisiología Maldita sustituye al avance de la Técnica Maldita Inversa. Ahora el avance de RCT del registro pasa a Fisiología Maldita, con el mismo total.
+- **Clash:** lee las actividades del arma de forma segura.
+
 ## 2.23.2 - Pure Barrier (regla opcional)
 
 - **Barrera Pura.** Es una regla opcional de V.6 y ahora respeta el ajuste *Reglas opcionales → Pure Barrier*: sin él, la Cortina cuesta 5 EM también dentro de una Barrera Pura del Gestor de Barreras. Antes 2.23 aplicaba el descuento siempre.
