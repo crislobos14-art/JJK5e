@@ -17,7 +17,9 @@
       "ConfirmNew": "<p>Import the <strong>Jujutsu Kaisen 5e (V.6)</strong> content into world compendiums?</p><p>Classes, Innate Techniques, Races, Feats, Backgrounds, Equipment, Macros, Roll Tables and the full rules journal.</p>",
       "ConfirmUpdate": "<p>Re-import all <strong>JJK 5e V.6</strong> compendiums? Their current contents will be replaced. Items already on actors are not touched.</p>",
       "ModulePacks": "JJK 5e: compendiums are now built into the module (Compendium tab → \"JJK 5e V.6\"). No import needed.",
-      "RemoveOld": "<p>The JJK 5e compendiums now ship inside the module. This world still has <strong>{n}</strong> old imported copies.</p><p>Characters were re-linked to the new compendiums. Delete the old copies?</p>"
+      "RemoveOld": "<p>The JJK 5e compendiums now ship inside the module. This world still has <strong>{n}</strong> old imported copies.</p><p>Characters were re-linked to the new compendiums. Delete the old copies?</p>",
+      "BackupTitle": "Back up the world first",
+      "BackupFirst": "Updating will rewrite {n} item(s) in this world to point at the module compendiums. This cannot be undone: back up the world first (Setup screen → right-click the world → Take Backup). Continue now?"
     },
     "CE": {
       "Name": "Cursed Energy",

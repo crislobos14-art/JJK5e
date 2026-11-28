@@ -17,7 +17,9 @@
       "ConfirmNew": "<p>¿Importar el contenido de <strong>Jujutsu Kaisen 5e (V.6)</strong> a compendios del mundo?</p><p>Clases, Técnicas Innatas, Razas, Dotes, Trasfondos, Equipo, Macros, Tablas y el diario de reglas completo.</p>",
       "ConfirmUpdate": "<p>¿Reimportar todos los compendios de <strong>JJK 5e V.6</strong>? Se reemplaza su contenido. Los ítems que ya tienen los actores no se tocan.</p>",
       "ModulePacks": "JJK 5e: los compendios ahora vienen dentro del módulo (pestaña Compendios → \"JJK 5e V.6\"). No hace falta importar.",
-      "RemoveOld": "<p>Los compendios de JJK 5e ahora vienen dentro del módulo. Este mundo aún tiene <strong>{n}</strong> copias importadas antiguas.</p><p>Los personajes ya se re-vincularon a los compendios nuevos. ¿Borrar las copias antiguas?</p>"
+      "RemoveOld": "<p>Los compendios de JJK 5e ahora vienen dentro del módulo. Este mundo aún tiene <strong>{n}</strong> copias importadas antiguas.</p><p>Los personajes ya se re-vincularon a los compendios nuevos. ¿Borrar las copias antiguas?</p>",
+      "BackupTitle": "Haz antes una copia del mundo",
+      "BackupFirst": "La actualización reescribirá {n} objeto(s) de este mundo para que apunten a los compendios del módulo. No se puede deshacer: haz antes una copia del mundo (pantalla de configuración → clic derecho en el mundo → Take Backup). ¿Continuar ahora?"
     },
     "CE": {
       "Name": "Energía Maldita",
