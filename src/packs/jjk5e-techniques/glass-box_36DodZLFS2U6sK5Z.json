@@ -245,8 +245,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "d5f28646ca",
-   "automationNotes": "2.23: the Action and Reaction activities create the cube in the Barrier Engine at the first target (AC = CE DC − 5, HP = 2 × proficiency, 1 minute). At 0 HP it shatters once and the owner gets the Shatter activity button. Glass Weakening size: set in the Barrier Manager."
+   "rev": "43fd37f13a",
+   "automationNotes": "2.23.1: the Action and Reaction activities create the cube in the Barrier Engine at the first target (AC = CE DC − 5, HP = 2 × proficiency, 1 minute). With Glass Weakening you choose weakenings (2 CE each, the GM charges them): −1 HP, −1 AC, +5 ft each, +1 minute per 2. At 0 HP it shatters once and the owner gets the Shatter activity button."
   }
  },
  "folder": "sHDJB680OC5pd1by",

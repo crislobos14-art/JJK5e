@@ -128,6 +128,13 @@ export function barrierContains(b, p, ppf) {
 export function barrierCrossings(barrier, a, b, ppf, { teleport = false } = {}) {
   const inA = barrierContains(barrier, a, ppf), inB = barrierContains(barrier, b, ppf);
   if (teleport) return inA === inB ? [] : [inB ? "enter" : "exit"];
+  // Fast reject: both ends outside and the path never comes within the barrier's footprint (most barriers, most moves).
+  if (!inA && !inB) {
+    const reach = ((barrier.shape ?? BARRIER_PROFILES[barrier.kind]?.shape) === "cube" ? (Number(barrier.size) || 10) * Math.SQRT1_2 : barrier.radius) * ppf;
+    const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+    const t = len2 ? Math.max(0, Math.min(1, ((barrier.x - a.x) * dx + (barrier.y - a.y) * dy) / len2)) : 0;
+    if (Math.hypot(a.x + dx * t - barrier.x, a.y + dy * t - barrier.y) > reach + 1) return [];
+  }
   const dist = Math.hypot((b.x - a.x) / ppf, (b.y - a.y) / ppf, (Number(b.z) || 0) - (Number(a.z) || 0));
   const steps = Math.min(4000, Math.max(1, Math.ceil(dist * 2)));
   const out = [];
@@ -159,10 +166,15 @@ export function curtainStats({ ceMod, level, ceDC, extra = 0 }) {
   const hp = Math.max(1, Math.floor(Number(ceMod) || 0) * Math.max(1, Math.floor(Number(level) || 1)) + 10 * x);
   return { radius: 2165, minutes: 10 + x, hp, ac: Math.max(1, Math.floor(Number(ceDC) || 10)) };
 }
-/** V.6 Glass Box: 10-ft cube (+5 ft per Glass Weakening), AC = CE save DC − 5, HP = 2 × proficiency, 1 minute. */
+/**
+ * V.6 Glass Box: 10-ft cube, AC = CE save DC − 5, HP = 2 × proficiency, 1 minute. Glass Weakening (2 CE each, up to
+ * the CE modifier in weakenings): per weakening −1 HP, −1 AC and +5 ft; +1 minute per 2 weakenings.
+ */
+export function glassWeakeningCap(ceMod) { return Math.max(0, Math.floor(Number(ceMod) || 0)); }
 export function glassBoxStats({ prof, ceDC, weakenings = 0 }) {
   const w = Math.max(0, Math.floor(Number(weakenings) || 0));
-  return { size: 10 + 5 * w, minutes: 1, hp: Math.max(1, 2 * Math.floor(Number(prof) || 2)), ac: Math.max(1, Math.floor(Number(ceDC) || 10) - 5) };
+  return { size: 10 + 5 * w, minutes: 1 + Math.floor(w / 2), hp: Math.max(1, 2 * Math.floor(Number(prof) || 2) - w),
+    ac: Math.max(1, Math.floor(Number(ceDC) || 10) - 5 - w), weakenings: w };
 }
 /** V.6 Pure Barrier: those the holder authorised spend 1 CE (instead of 5) to cast a Curtain inside it. */
 export function curtainCost({ base = 5, pureBarriers = [], actorUuid, point, ppf }) {
@@ -323,6 +335,32 @@ export function simpleDomainAfter(shared, value, absorbedNow = 0) {
   if (v > s.damage) { s.absorbed += Math.max(0, Math.floor(Number(absorbedNow) || 0)); s.damage = v; }
   return { shared: s, overflow: Math.max(0, v - s.absorbed) };
 }
+
+/* ------------------------------------------------------------------ Incomplete Domain enclosure */
+
+/**
+ * V.6 (Incomplete Domains, Shortcuts): an incomplete domain can be closed with the structures around it (a room).
+ * Is a centre enclosed by movement-blocking walls within the radius? Casts `rays` rays and checks that each one hits a
+ * wall segment before `radiusPx`. walls: [[x1, y1, x2, y2], ...] (only walls that block movement). Pure, tested.
+ */
+export function wallEnclosure(center, radiusPx, walls, rays = 48) {
+  let open = 0, far = 0;
+  for (let i = 0; i < rays; i++) {
+    const ang = (2 * Math.PI * i) / rays, dx = Math.cos(ang), dy = Math.sin(ang);
+    let best = Infinity;
+    for (const [x1, y1, x2, y2] of walls ?? []) {
+      const ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((x1 - center.x) * ey - (y1 - center.y) * ex) / den;
+      const u = ((x1 - center.x) * dy - (y1 - center.y) * dx) / den;
+      if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
+    }
+    if (!(best <= radiusPx)) open++; else far = Math.max(far, best);
+  }
+  return { enclosed: open === 0, open, reach: far };
+}
+/** Object stats for the structure (DMG "Statistics for Objects": AC by material; a Large resilient object has 27 HP). */
+export const ENCLOSURE_MATERIALS = { wood: { ac: 15, hp: 27 }, stone: { ac: 17, hp: 27 }, iron: { ac: 19, hp: 27 }, glass: { ac: 13, hp: 5 } };
 
 /* ------------------------------------------------------------------ diagnostics */
 

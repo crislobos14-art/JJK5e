@@ -15,7 +15,7 @@ const setting = (key, fallback = null) => { try { return game.settings.get(ID, k
 export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
-  ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "modifierReminders", "autoTokenBar", "turnSummary",
+  ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoTokenBar", "turnSummary",
     "autoExpire", "enableSummoning"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainZones", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
@@ -92,7 +92,8 @@ export function compatibilityIssues(env) {
 
 /* ------------------------------------------------------------------ what's new (pure) */
 export const WHATS_NEW = {
-  "2.14.0": ["Setup", "Health", "Bridges", "Shake", "Countdown", "Seal"]
+  "2.14.0": ["Setup", "Health", "Bridges", "Shake", "Countdown", "Seal"],
+  "2.23.1": ["Breakthroughs", "Barriers", "CurtainAccess", "SimpleDomain", "Foretelling"]
 };
 /** The new-feature keys to show after updating from `seen` to `current` (only the current version's). */
 export function whatsNewFor(current, seen) {

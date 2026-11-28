@@ -12,8 +12,8 @@ import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blac
   blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, reducedOutputAfter, understandingStatus, understandingEfficiency,
   efficientCost, rctPoolMax, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, readBarrierRegistry, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
-  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, curtainCost, resolveBarrierDamage, endBarrier,
-  expiredBarriers, intruderOutcome, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
+  activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
+  expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
@@ -1957,8 +1957,11 @@ async function onAttackRoll(rolls, subject) {
   if (!actor?.isOwner) return;
   // A new attack always settles the previous Black Flash: a pending ×3 never carries over to another attack.
   if (actor.getFlag(MODULE_ID, "pendingBlackFlash")) await actor.unsetFlag(MODULE_ID, "pendingBlackFlash");
+  // V.6 gives Black Flash to sorcerers (player characters). The GM may extend it to summons (setting summonBlackFlash).
+  const summoned = !!(actor.flags?.dnd5e?.summon?.origin || actor.getActiveTokens?.()?.some((tk) => (tk.document ?? tk)?.flags?.[MODULE_ID]?.summon));
+  const actorType = actor.type === "character" || (summoned && setting("summonBlackFlash")) ? "character" : actor.type;
   if (!blackFlashEligible({ critical: roll.isCritical, attackType: activity?.attack?.type?.value, actionType: activity?.actionType,
-    actorType: actor.type, heavenlyOnly: isHeavenlyOnly(actor) })) return;
+    actorType, heavenlyOnly: isHeavenlyOnly(actor) })) return;
   const stacks = Number(zoneEffect(actor)?.flags?.jjk5e?.zone) || 0;
   // One value per item, however many effects the item carries (no feature counts twice).
   const target = blackFlashTarget({ zoneStacks: stacks, itemRanges: actor.items.map((i) => Number(i.flags?.jjk5e?.blackFlashRange) || 0) });
@@ -3938,6 +3941,7 @@ Hooks.once("init", () => {
   reg("blackFlashDamage", Boolean, true);
   reg("zoneAdvantage", Boolean, true);
   reg("zoneRefresh", Boolean, true);
+  reg("summonBlackFlash", Boolean, false);
   reg("domainTracking", Boolean, true);
   reg("autoBarrierMarker", Boolean, false);
   reg("domainSureHit", Boolean, true);
@@ -6194,6 +6198,7 @@ function installVowMonitor() {
     for (const id of effect.statuses ?? []) vowEvent(actor, "condition", { condition: { id } }, `${effect.id}:${id}`);
   });
   Hooks.on("dnd5e.restCompleted", (actor, result) => { if (actor) vowEvent(actor, "rest", { rest: { long: !!result?.longRest } }, `${Date.now()}`); });
+  Hooks.on("dnd5e.restCompleted", (actor, result) => { futureAndPastRest(actor, result).catch((err) => reportError("future and past", err)); });
   Hooks.on("jjk5e.summoned", (summoner, entry) => vowEvent(summoner, "summon", { summon: { name: entry?.name ?? "", count: 1 } }, entry?.id));
   Hooks.on("jjk5e.summonEnded", (summoner, entry) => vowEvent(summoner, "summonEnd", { summon: { name: entry?.name ?? "", count: 0 } }, `${entry?.id}:${entry?.state}`));
   Hooks.on("renderChatMessageHTML", (message, html) => {
@@ -6599,6 +6604,7 @@ Hooks.once("ready", () => {
   }
   Hooks.on("preUpdateActor", guardHPRecovery);
   Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+    if (simpleDomainIntercept(actor, amount, options) === false) return false;
     guardHPRecovery(actor, updates, options);
     captureSoulHit(actor, amount, updates, options);
   });
@@ -6767,6 +6773,89 @@ function simpleDomainAt(target){
   }
   candidates.sort((a,b)=>a.distance-b.distance||String(a.effect.uuid).localeCompare(String(b.effect.uuid)));
   return candidates[0]?.effect??null;
+}
+/**
+ * V.6 Simple Domain against any damaging cursed technique that targets an area (native or Midi damage application):
+ * the barrier takes the damage instead, once per effect (the largest share when several protected creatures are hit),
+ * and only what exceeds its hit points reaches the creature. Domain profiles already do this themselves
+ * (jjk5eSimpleDone). Returns false to replace the original damage application.
+ */
+const SIMPLE_SHARED=new Map();
+const SIMPLE_QUERY=`${MODULE_ID}.simpleDomain`;
+function simpleOrigin(options){
+  const origin=options?.originatingMessage;
+  const activity=origin?.getAssociatedActivity?.();
+  const item=activity?.item??origin?.getAssociatedItem?.();
+  if(!origin?.id||!item||!(item.flags?.jjk5e?.technique||item.type==="spell")||!activity?.target?.template?.type)return null;
+  return {origin,activity,item};
+}
+function simpleDomainIntercept(actor,amount,options){
+  if(!(amount>0)||!options||options.jjk5eSimpleDone||options.midiUndo)return true;
+  const src=simpleOrigin(options);
+  if(!src)return true;
+  const token=actor.getActiveTokens?.()?.[0],doc=token?.document??token;
+  const simple=doc?simpleDomainAt(doc):null;
+  if(!simple||!(Number(simple.flags.jjk5e.hp)>0))return true;
+  // The GM decides how much the barrier takes (one shared record per card and barrier, whoever applies the damage).
+  // Without a GM the damage goes through unchanged.
+  if(!isActiveGM()&&typeof game.users?.activeGM?.query!=="function")return true;
+  const payload={effectUuid:simple.uuid,messageId:src.origin.id,targetUuid:doc.uuid,amount:Math.floor(amount)};
+  (async()=>{
+    const res=isActiveGM()?await handleSimpleQuery(payload,{user:game.user})
+      :await Promise.resolve(game.users.activeGM.query(SIMPLE_QUERY,payload,{timeout:30000})).catch(()=>null);
+    const overflow=res&&Number.isFinite(Number(res.overflow))?Math.max(0,Number(res.overflow)):amount;
+    if(res?.took>0)await chat(actor,`<p><i class="fas fa-shield-halved"></i> ${t("Domain.SimpleAbsorbed",{name:esc(actor.name),dmg:res.took,left:overflow})}</p>`);
+    // amount already carries dnd5e's multiplier and damage modifications: apply the rest as plain damage.
+    if(overflow>0)await actor.applyDamage(overflow,{multiplier:1,ignore:true,isDelta:options.isDelta,originatingMessage:options.originatingMessage,jjk5eSimpleDone:true});
+  })().catch(err=>reportError("simple domain",err));
+  return false;
+}
+/**
+ * GM: one damage share of an area technique against a Simple Domain. Checks that the card is a real area technique,
+ * that the user wrote it or owns the target, that the target really stands in that Simple Domain and that the amount
+ * is not above twice the card's damage; then shares the absorption per card and barrier (simpleDomainAsk/After). A
+ * target asked about twice gets its first answer back.
+ */
+async function handleSimpleQuery(msg,{user}={}){
+  if(!isActiveGM()||!msg||typeof msg.effectUuid!=="string"||typeof msg.targetUuid!=="string"||typeof msg.messageId!=="string")return null;
+  const amount=Math.floor(Number(msg.amount));
+  // The barrier is the one the target really stands in (never a document the request merely names).
+  const target=await fromUuid(msg.targetUuid).catch(()=>null);
+  const message=game.messages?.get?.(msg.messageId);
+  // A barrier this card already broke no longer shows up around the target: its record for the card still counts.
+  const known=SIMPLE_SHARED.get(`${msg.messageId}:${msg.effectUuid}`);
+  const effect=(target?simpleDomainAt(target):null)??(known?{uuid:msg.effectUuid,broken:true}:null);
+  if(!effect||!target||!message||!user||!(amount>0)||amount>100000)return null;
+  if(!simpleOrigin({originatingMessage:message}))return null;
+  const author=message.author?.id??message.user?.id??message.user;
+  if(!user.isGM&&author!==user.id&&!target.actor?.testUserPermission?.(user,"OWNER"))return null;
+  if(effect.uuid!==msg.effectUuid)return null;
+  const rolled=(message.rolls??[]).reduce((n,r)=>n+(Number(r.total)||0),0);
+  if(rolled>0&&amount>2*rolled)return null;
+  const key=`${message.id}:${effect.uuid}`;
+  // Serialized per card and barrier: two clients applying the same card at once share one record.
+  const prev=SIMPLE_KEY_QUEUE.get(key)??Promise.resolve();
+  const run=prev.catch(()=>{}).then(()=>simpleShare(key,effect,target,amount));
+  SIMPLE_KEY_QUEUE.set(key,run);
+  try{return await run;}finally{if(SIMPLE_KEY_QUEUE.get(key)===run)SIMPLE_KEY_QUEUE.delete(key);}
+}
+const SIMPLE_KEY_QUEUE=new Map();
+async function simpleShare(key,effect,target,amount){
+  const entry=SIMPLE_SHARED.get(key)??{shared:null,targets:new Map(),at:Date.now()};
+  if(entry.targets.has(target.uuid))return entry.targets.get(target.uuid);
+  const ask=simpleDomainAsk(entry.shared,amount);
+  let took=0;
+  if(ask>0&&!effect.broken){
+    const r=await absorbSimpleDomain(effect,ask,`${key}:${amount}`);
+    took=r?r.absorbed:0;
+  }
+  const step=simpleDomainAfter(entry.shared,amount,took);
+  entry.shared=step.shared;
+  const out={took,overflow:step.overflow};
+  entry.targets.set(target.uuid,out);
+  SIMPLE_SHARED.set(key,entry);
+  for(const [k,v] of SIMPLE_SHARED) if(Date.now()-v.at>10*60*1000) SIMPLE_SHARED.delete(k);
+  return out;
 }
 async function absorbSimpleDomain(effect,damage,eventId){
   if(!isActiveGM()||effect?.flags?.jjk5e?.kind!=="simpleDomainBarrier"||
@@ -7736,7 +7825,7 @@ async function executeDomainProfile(actor, targets, requestId) {
       sharedSimple.set(simple.uuid,step.shared);
       value=step.overflow;
     }
-    if (value) await target.applyDamage([{ value, type: profile.damageType }]);
+    if (value) await target.applyDamage([{ value, type: profile.damageType }], { jjk5eSimpleDone: true });
     if (!success && profile.condition !== "none") {
       await target.createEmbeddedDocuments("ActiveEffect", [fxData({ name: profile.name, img: `${ICONS}/domain.svg`,
         statuses: [profile.condition], duration: { rounds: profile.rounds, seconds: profile.rounds*6 },
@@ -8310,6 +8399,33 @@ async function addBreakthrough(actor, n = 1, reason = "", opts = {}) {
   return { added: true, total };
 }
 
+/**
+ * Future and Past (Laplace's Demon, V.6): after a long rest roll two d20s (two foretelling rolls; unused ones are
+ * lost). After a short rest, 1 CE buys one more, and only one short-rest roll can be held at a time. The item keeps
+ * 3 uses (2 + 1); the rolls themselves are recorded on the item (flags.jjk5e.foretelling) and whispered.
+ */
+async function futureAndPastRest(actor, result) {
+  if (!actor?.isOwner) return;
+  const item = actor.items.find((i) => baseName(i) === "Future and Past");
+  if (!item) return;
+  if (result?.longRest) {
+    const roll = await new Roll("2d20").evaluate();
+    const faces = roll.dice[0].results.map((r) => r.result);
+    await item.update({ "system.uses.spent": 1, [`flags.${MODULE_ID}.foretelling`]: { rolls: faces.map((v) => ({ v, sr: false })) } });
+    await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Foretelling.Long", { a: faces[0], b: faces[1] }) }, { rollMode: "gmroll" });
+    return;
+  }
+  const held = item.flags?.[MODULE_ID]?.foretelling?.rolls ?? [];
+  if (held.some((r) => r.sr)) return; // one short-rest roll at a time
+  if (!(await confirmDialog(t("Foretelling.Title"), `<p>${t("Foretelling.ShortAsk", { name: esc(actor.name) })}</p>`))) return;
+  if ((await spendCE(actor, 1, item.name)) === false) return;
+  const roll = await new Roll("1d20").evaluate();
+  const v = roll.dice[0].results[0].result;
+  await item.update({ "system.uses.spent": Math.max(0, (Number(item.system?.uses?.spent) || 0) - 1),
+    [`flags.${MODULE_ID}.foretelling`]: { rolls: [...held, { v, sr: true }] } });
+  await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Foretelling.Short", { v }) }, { rollMode: "gmroll" });
+}
+
 /* ---- 2.23 Breakthrough Manager (Sealed Ink): totals, The Zone, RCT, Awakened Understanding, history, GM tools ---- */
 const BREAKTHROUGH_APPS = new Map();
 function breakthroughView(actor) {
@@ -8655,18 +8771,29 @@ const BARRIER_OPS = {
     const id = foundry.utils.randomID();
     const at = msg.kind === "glassBox" && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
     if (msg.kind === "glassBox" && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, msg.reaction ? 10 : 30) + 1) return null;
+    // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
+    let weakenings = 0;
+    if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
+      const want = clamp(Math.floor(Number(msg.weakenings) || 0), 0, glassWeakeningCap(ceMod(actor)));
+      // With transactional CE the Glass Box's own payment is still being committed: wait (up to 15 s) for it.
+      for (let i = 0; want && i < 60 && ceAuthorityEnabled() && cePending(findPool(actor)); i++) await new Promise((r) => setTimeout(r, 250));
+      if (want && (await spendCE(actor, 2 * want, "Glass Weakening")) !== false) weakenings = want;
+      else if (want) await chat(actor, `<p>${t("Barrier.WeakeningsDropped", { n: want })}</p>`, privateTo(actor));
+    }
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
-      : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: domainSaveDC(actor), weakenings: extra });
+      : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: domainSaveDC(actor), weakenings });
     const b = cleanBarrier({ id, kind: msg.kind, name: msg.kind === "curtain" ? t("Barrier.CurtainOf", { name: actor.name }) : t("Barrier.GlassBoxOf", { name: actor.name }),
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ?? 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
-      expiresAt: now + stats.minutes * 60, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null }, id);
+      expiresAt: now + stats.minutes * 60, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
+      rules: curtainRules(msg.kind === "curtain" ? msg.access : "sealed", token) }, id);
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
     await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(msg.kind === "curtain" ? "Barrier.CurtainUp" : "Barrier.GlassBoxUp",
-      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size })}</p>`);
+      { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size })}${weakenings
+      ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
     return { id };
   },
@@ -8786,6 +8913,13 @@ const BARRIER_OPS = {
   },
   async repair(scene, msg, user) { return user?.isGM ? repairBarriers(scene) : null; }
 };
+/** Curtain access presets: sealed (V.6 default: only the caster crosses), allies (same disposition), open. */
+function curtainRules(access, ownerToken) {
+  const both = (sel) => ({ enter: { allow: [sel], deny: [] }, exit: { allow: [sel], deny: [] } });
+  if (access === "open") return both({ by: "any" });
+  if (access === "allies") return both({ by: "disposition", value: clamp(Number(ownerToken?.disposition) || 0, -1, 1) });
+  return { enter: { allow: [], deny: [] }, exit: { allow: [], deny: [] } };
+}
 async function damageSceneBarrier(scene, barrierId, amount, type, eventId, by = "") {
   let result = null;
   await withBarriers(scene, (reg) => {
@@ -8886,11 +9020,41 @@ function barrierMoveCheck(doc, changes, options) {
   for (const b of list) {
     for (const dir of barrierCrossings(b, from, to, ppf, { teleport })) {
       const d = accessDecision(b, facts, dir);
-      if (!d.allowed) { ui.notifications.warn(t(dir === "enter" ? "Barrier.BlockedEnter" : "Barrier.BlockedExit", { barrier: b.name })); return false; }
+      if (!d.allowed) {
+        // A summon is judged by itself: say so, so its summoner knows why their own access does not carry over.
+        if (facts.summonerUuid) ui.notifications.warn(t("Barrier.BlockedSummon", { name: doc.name, barrier: b.name }));
+        else ui.notifications.warn(t(dir === "enter" ? "Barrier.BlockedEnter" : "Barrier.BlockedExit", { barrier: b.name }));
+        return false;
+      }
     }
   }
   return true;
 }
+/**
+ * GM check of every player move (the client check can be skipped by a modified client or a macro): the GM keeps
+ * each token's last accepted position and puts the token back if the move crossed a barrier that keeps it out or in.
+ */
+const BARRIER_LAST_POS = new Map();
+const rawPos = (doc) => ({ x: Number(doc.x) || 0, y: Number(doc.y) || 0, elevation: Number(doc.elevation) || 0 });
+function rememberTokens(scene) { for (const tk of scene?.tokens ?? []) BARRIER_LAST_POS.set(tk.uuid, rawPos(tk)); }
+async function enforceBarrierMove(doc, changes, options, userId) {
+  if (!isActiveGM() || !["x", "y", "elevation"].some((k) => Object.hasOwn(changes ?? {}, k))) return false;
+  const before = BARRIER_LAST_POS.get(doc.uuid);
+  const now = rawPos(doc);
+  const user = game.users?.get?.(userId);
+  if (!before || options?.jjk5eBarrierRevert || !user || user.isGM) { BARRIER_LAST_POS.set(doc.uuid, now); return false; }
+  const scene = doc.parent, list = activeBarriers(sceneBarriers(scene)).filter((b) => BARRIER_PROFILES[b.kind].physical);
+  const ppf = barrierPPF(scene), from = tokenPoint(doc, before), to = tokenPoint(doc, now);
+  const teleport = options?.teleport === true || options?.movement?.[doc.id]?.method === "teleport";
+  const facts = barrierFacts(doc);
+  const blocked = list.find((b) => barrierCrossings(b, from, to, ppf, { teleport }).some((dir) => !accessDecision(b, facts, dir).allowed));
+  if (!blocked) { BARRIER_LAST_POS.set(doc.uuid, now); return false; }
+  await doc.update(before, { jjk5eBarrierRevert: true, animate: false });
+  await chat(doc.actor, `<p><i class="fas fa-torii-gate"></i> ${t("Barrier.Reverted", { name: esc(doc.name), barrier: esc(blocked.name) })}</p>`,
+    { whisper: game.users.filter((u) => u.isGM || u.id === userId).map((u) => u.id) });
+  return true;
+}
+
 /** GM: a pass from Barrier Intruder is used once the creature is inside. */
 async function consumeBarrierPasses(doc, changes) {
   if (!isActiveGM() || !["x", "y", "elevation"].some((k) => Object.hasOwn(changes ?? {}, k))) return;
@@ -8913,18 +9077,40 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
   const sceneId = token.parent.id;
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[activity.id]);
   let request = null;
-  if (name === "Basic Curtain" && cost > 0)
-    request = { kind: "curtain", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, extra: Number(usage?.scaling) || 0 };
+  if (name === "Basic Curtain" && cost > 0) {
+    // Who may cross (V.6 seals a physical barrier; the caster chooses whether allies or everyone may pass).
+    const access = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { resizable: true, title: t("Barrier.CurtainAccess") }, content: `<p>${t("Barrier.CurtainAccessHint")}</p>`,
+      buttons: [{ action: "sealed", label: t("Barrier.AccessSealed"), default: true }, { action: "allies", label: t("Barrier.AccessAllies") },
+        { action: "open", label: t("Barrier.AccessOpen") }] }).catch(() => "sealed");
+    request = { kind: "curtain", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, extra: Number(usage?.scaling) || 0,
+      access: ["allies", "open"].includes(access) ? access : "sealed" };
+  }
   if (name === "Glass Box" && cost > 0) {
     const target = [...(game.user?.targets ?? [])][0];
     const point = target ? tokenPoint(target.document ?? target) : null;
-    // Glass Weakening enlarges the cube per weakening spent on its own activity; the GM sets the size in the Barrier Manager.
+    // Glass Weakening: choose how many weakenings (2 CE each); the GM charges and applies them.
+    let weakenings = 0;
+    if (actor.items.some((i) => baseName(i) === "Glass Weakening")) {
+      const cap = glassWeakeningCap(ceMod(actor));
+      const n = cap ? await promptNumber(t("Barrier.Weakenings"), t("Barrier.WeakeningsHint", { cap }), 0) : 0;
+      weakenings = clamp(Math.floor(Number(n) || 0), 0, cap);
+    }
     request = { kind: "glassBox", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point,
-      reaction: activity.activation?.type === "reaction", extra: 0 };
+      reaction: activity.activation?.type === "reaction", extra: 0, weakenings };
   }
   if (request) {
     request.requestId = foundry.utils.randomID();
     request.messageId = typeof messageId === "string" ? messageId : null;
+    // Glass Weakening is charged after the Glass Box's own payment commits, which happens after this hook returns:
+    // do not hold the activity up waiting for it.
+    if (request.weakenings > 0 && ceAuthorityEnabled()) { finishBarrierRequest(actor, item, activity, usage, request).catch((err) => reportError("barrier", err)); return null; }
+    return finishBarrierRequest(actor, item, activity, usage, request);
+  }
+  if (name === "Barrier Intruder") return promptBarrierIntruder(actor, token);
+}
+async function finishBarrierRequest(actor, item, activity, usage, request) {
+  {
     const out = await barrierRequest("create", request);
     if (out?.id) return out;
     // Refused by the GM or no GM connected: nothing was created, so the CE paid comes back. A lost answer (timeout)
@@ -8936,7 +9122,6 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     } else ui.notifications.warn(t("Barrier.Unknown", { name: item.name }));
     return null;
   }
-  if (name === "Barrier Intruder") return promptBarrierIntruder(actor, token);
 }
 function nearestBarrier(token, { physical = true } = {}) {
   const scene = token?.parent;
@@ -9038,6 +9223,7 @@ function makeBarrierManagerClass() {
         },
         toggle: async function (ev, el) { const b = this._barrier(el); if (b) await barrierRequest("gmEdit", { sceneId: canvas.scene.id, barrierId: b.id, enabled: !b.enabled }); },
         create: async function () { await promptGMBarrier(); },
+        enclose: async function () { await encloseIncompleteDomains(); },
         repair: async function () { const n = await barrierRequest("repair", { sceneId: canvas.scene.id }); ui.notifications.info(t("Barrier.Repaired", { n: n ?? 0 })); },
         inspect: async function () { this._inspect = !this._inspect; this.render(); }
       }
@@ -9082,6 +9268,7 @@ function makeBarrierManagerClass() {
         ${active.length || domainRows ? `<ul class="jjk-barrier-list">${active.map(row).join("")}${domainRows}</ul>` : `<p class="hint">${t("Barrier.None")}</p>`}
         ${gm ? `<footer class="jjk-barrier-gm"><p>${issues.length ? t("Barrier.Issues", { n: issues.length }) + ": " + issues.map((i) => t(`Barrier.Issue.${i.kind}`)).join(", ") : t("Barrier.NoIssues")}</p>
           <button type="button" data-action="create"><i class="fas fa-plus"></i> ${t("Barrier.New")}</button>
+          ${domains.some(([, st]) => st.incomplete) ? `<button type="button" data-action="enclose"><i class="fas fa-dungeon"></i> ${t("Barrier.Enclose")}</button>` : ""}
           <button type="button" data-action="inspect"><i class="fas fa-eye"></i> ${t(this._inspect ? "Barrier.InspectOff" : "Barrier.Inspect")}</button>
           ${issues.length ? `<button type="button" data-action="repair"><i class="fas fa-screwdriver-wrench"></i> ${t("Barrier.Repair")}</button>` : ""}</footer>` : ""}
       </section>`;
@@ -9097,6 +9284,44 @@ function openBarriers() {
   const app = [...BARRIER_APPS][0] ?? new JJKBarrierManagerClass();
   return app.render({ force: true });
 }
+/**
+ * GM: close each open Incomplete Domain on this scene with the walls around it (V.6 Shortcuts). The structure becomes
+ * an "enclosure" barrier with object stats; the domain itself stays incomplete (no sure hit, refinement 0).
+ */
+async function encloseIncompleteDomains() {
+  if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
+  const scene = canvas?.scene;
+  if (!scene) return;
+  // Walls that block movement; an open door is a gap.
+  const walls = [...(scene.walls ?? [])].filter((w) => Number(w.move ?? 1) !== 0 && Array.isArray(w.c) && !(Number(w.door) > 0 && Number(w.ds) === 1)).map((w) => w.c);
+  const ppf = barrierPPF(scene);
+  let made = 0;
+  for (const [actor, state] of engineActors().map((a) => [a, getDomain(a)]).filter(([, st]) => st?.open && st.incomplete && st.sceneId === scene.id)) {
+    // The domain's own centre (where it was opened), not where the caster stands now.
+    const token = actor.getActiveTokens?.()?.[0];
+    const center = Number.isFinite(state.x) && Number.isFinite(state.y) ? { x: state.x, y: state.y, z: 0 } : token ? tokenPoint(token.document ?? token) : null;
+    if (!center) continue;
+    if (activeBarriers(sceneBarriers(scene)).some((b) => b.kind === "enclosure" && b.linkedDomain === actor.uuid)) continue;
+    const found = wallEnclosure(center, (Number(state.radius) || 30) * ppf, walls);
+    if (!found.enclosed) { ui.notifications.warn(t("Barrier.NotEnclosed", { name: actor.name, n: found.open })); continue; }
+    const material = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { resizable: true, title: `${t("Barrier.Enclose")} — ${actor.name}` }, content: `<p>${t("Barrier.EncloseHint")}</p>`,
+      buttons: Object.keys(ENCLOSURE_MATERIALS).map((k, i) => ({ action: k, label: t(`Barrier.Material.${k}`), default: i === 1 })) }).catch(() => null);
+    const stats = ENCLOSURE_MATERIALS[material];
+    if (!stats) continue;
+    await barrierRequest("gmCreate", { sceneId: scene.id, kind: "enclosure", name: t("Barrier.EnclosureOf", { name: actor.name }), x: center.x, y: center.y,
+      radius: Math.max(5, Math.ceil(found.reach / ppf)), hp: stats.hp, ac: stats.ac, ownerUuid: actor.uuid, linkedDomain: actor.uuid, minutes: 0 });
+    made++;
+  }
+  if (!made) ui.notifications.info(t("Barrier.NoEnclosure"));
+}
+/** When a domain closes, the structure that closed it stops being a barrier. */
+async function endDomainEnclosures(actor) {
+  if (!isActiveGM() || getDomain(actor)?.open) return;
+  for (const scene of game.scenes ?? []) for (const b of activeBarriers(sceneBarriers(scene)).filter((x) => x.kind === "enclosure" && x.linkedDomain === actor.uuid))
+    await endSceneBarrier(scene, b.id, "closed");
+}
+
 /** Advanced Barrier Designer (GM): Pure Barrier, custom barrier or the enclosure of an Incomplete Domain. */
 async function promptGMBarrier() {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
@@ -9131,11 +9356,19 @@ async function promptGMBarrier() {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   if (CONFIG.queries) CONFIG.queries[BARRIER_QUERY] = (msg, ctx) => handleBarrierQuery(msg, ctx);
+  if (CONFIG.queries) CONFIG.queries[SIMPLE_QUERY] = (msg, ctx) => handleSimpleQuery(msg, ctx);
   Hooks.on("preUpdateToken", (doc, changes, options) => barrierMoveCheck(doc, changes, options));
-  Hooks.on("updateToken", (doc, changes) => { consumeBarrierPasses(doc, changes).catch((err) => reportError("barrier pass", err)); });
+  Hooks.on("updateToken", (doc, changes, options, userId) => {
+    enforceBarrierMove(doc, changes, options, userId).then((reverted) => { if (!reverted) return consumeBarrierPasses(doc, changes); })
+      .catch((err) => reportError("barrier move", err));
+  });
+  Hooks.on("createToken", (doc) => { if (isActiveGM()) BARRIER_LAST_POS.set(doc.uuid, rawPos(doc)); });
+  Hooks.on("deleteToken", (doc) => BARRIER_LAST_POS.delete(doc.uuid));
   Hooks.on("updateWorldTime", () => { expireBarriers().catch((err) => reportError("barrier expiry", err)); });
   Hooks.on("updateActor", (actor, changes) => {
     if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.vows`)) syncBarrierVows(actor).catch((err) => reportError("barrier vows", err));
+    const f = changes?.flags?.[MODULE_ID];
+    if (f && ("domainState" in f || "-=domainState" in f)) endDomainEnclosures(actor).catch((err) => reportError("domain enclosure", err));
   });
   Hooks.on("updateScene", (scene, changes) => { if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.${BARRIER_FLAG}`)) for (const app of BARRIER_APPS) app.render(); });
   // A GM approval lives in the world vowLedger setting: re-apply barrier vows of every barrier owner when it changes.
@@ -9144,7 +9377,7 @@ Hooks.once("ready", () => {
     const owners = new Set(game.scenes.contents?.flatMap?.((sc) => activeBarriers(sceneBarriers(sc)).map((b) => b.ownerUuid)) ?? []);
     for (const uuid of owners) { try { const a = uuid ? globalThis.fromUuidSync?.(uuid) : null; if (a) syncBarrierVows(a).catch((err) => reportError("barrier vows", err)); } catch { /* gone */ } }
   });
-  Hooks.on("canvasReady", () => { for (const app of BARRIER_APPS) app.render(); });
+  Hooks.on("canvasReady", () => { if (isActiveGM()) for (const sc of game.scenes ?? []) rememberTokens(sc); for (const app of BARRIER_APPS) app.render(); });
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-shatter]") ?? []) b.addEventListener("click", async (ev) => {
       ev.preventDefault();
@@ -9152,7 +9385,7 @@ Hooks.once("ready", () => {
       if (activity?.actor?.isOwner) { b.disabled = true; await activity.use?.(); }
     });
   });
-  if (isActiveGM()) expireBarriers().catch((err) => reportError("barrier expiry", err));
+  if (isActiveGM()) { for (const sc of game.scenes ?? []) rememberTokens(sc); expireBarriers().catch((err) => reportError("barrier expiry", err)); }
   Object.assign(game.modules.get(MODULE_ID).api, { openBarriers, barriers: { read: sceneBarriers, request: barrierRequest, repair: repairBarriers,
     issues: barrierIssues, facts: barrierFacts, profiles: BARRIER_PROFILES } });
 });

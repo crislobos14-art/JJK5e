@@ -296,14 +296,15 @@ The GM can:
 
 **Barrier Manager** (JJK panel → Barrier Manager):
 - **Basic Curtain.** Using the activity raises the Curtain: hit points, AC, immunities, duration, and extra CE for more minutes and hit points. A Curtain bigger than the map keeps its real 2165 ft radius; only its drawing is clipped.
-- **Glass Box.** The cube is created the same way. At 0 HP it shatters once and its owner gets the Shatter button.
-- **Physical barriers** are sealed by default: only their owner crosses until the GM adds rules. Rules let creatures in or keep them in or out. The check follows the whole path, the height of the dome and teleports. Zones such as Simple Domain and Hollow Wicker Basket never block movement.
+- **Glass Box.** The cube is created the same way; with Glass Weakening you choose weakenings (2 CE each). At 0 HP it shatters once and its owner gets the Shatter button.
+- **Physical barriers** are sealed by default: only their owner crosses until rules are added. Raising a Curtain asks who may cross (only you, your allies, everyone). The GM's client also checks every player move and puts back a token that crossed anyway. Rules let creatures in or keep them in or out. The check follows the whole path, the height of the dome and teleports. Zones such as Simple Domain and Hollow Wicker Basket never block movement.
 - **Barrier Intruder.** From outside, it opens one entry, and the creator is told. From inside, it changes who may enter or leave. The GM rolls.
 - **Attacks and damage.** The GM resolves them. Immunities apply, and a barrier is destroyed exactly once, even if two players hit it at the same moment.
+- **Incomplete Domain.** "Close incomplete domain with walls" checks that the walls surround it and creates the enclosure with the material's stats.
 - **GM designer.** It makes Pure Barriers (an authorised creature inside casts a Curtain for 1 CE), the structure that closes an Incomplete Domain, and custom barriers, marked homebrew.
 - **Binding vows** can carry barrier terms (HP, AC, radius, minutes). They apply while the vow is active and approved, and are removed when it ends.
 
-Details, rule sources and pending live checks: `docs/design/breakthrough-and-barrier-engines.md`.
+Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Live check guide: `docs/testing/live-2.23.md`.
 
 ## Creeps and Curses notes
 

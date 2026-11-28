@@ -53,10 +53,15 @@ jobs:
 
       - name: Release notes
         if: steps.v.outputs.exists != 'true'
+        id: notes
         run: |
           TAG="${{ steps.v.outputs.tag }}"
-          awk -v t="## ${TAG#v}" '$0 ~ "^## " { p = index($0, t) == 1 } p' CHANGELOG.md > notes.md
+          awk -v t="## ${TAG#v}" '$0 ~ "^## " { p = index($0, t) == 1 && substr($0, length(t) + 1, 1) !~ /[0-9.]/ } p' CHANGELOG.md > notes.md
           test -s notes.md || echo "Release $TAG" > notes.md
+          # Title: "v2.23.1 — <text after the version in the CHANGELOG heading>", or the tag alone.
+          VER="${TAG#v}"
+          NAME="$(head -1 notes.md | awk -v v="## $VER" 'index($0, v) == 1 && substr($0, length(v) + 1, 1) !~ /[0-9.]/ { s = substr($0, length(v) + 1); sub(/^ *(-|—|–) */, "", s); print s }' | tr -d '"`$\\')"
+          if [ -n "$NAME" ]; then echo "title=$TAG — $NAME" >> "$GITHUB_OUTPUT"; else echo "title=$TAG" >> "$GITHUB_OUTPUT"; fi
 
       - name: Back up the previous published release
         if: steps.v.outputs.exists != 'true'
@@ -75,4 +80,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ROLLBACK_ARCHIVE: ${{ steps.backup.outputs.archive }}
-        run: gh release create "${{ steps.v.outputs.tag }}" module.zip module.json "$ROLLBACK_ARCHIVE" --target "$GITHUB_SHA" --title "${{ steps.v.outputs.tag }}" --notes-file notes.md
+          TITLE: ${{ steps.notes.outputs.title }}
+        run: gh release create "${{ steps.v.outputs.tag }}" module.zip module.json "$ROLLBACK_ARCHIVE" --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md

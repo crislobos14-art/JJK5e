@@ -244,7 +244,8 @@
       "DurableImmune": "{name}'s durable barrier is immune to non-magical damage.",
       "MasteryFree": "Free (Total Mastery)",
       "Backdrop": "Domain backdrop",
-      "BackdropHint": "Choose the pattern that fills your barrier while the domain is open."
+      "BackdropHint": "Choose the pattern that fills your barrier while the domain is open.",
+      "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -701,6 +702,10 @@
       "zoneRefresh": {
         "Name": "The Zone restarts on each breakthrough",
         "Hint": "V.6 says each breakthrough grants The Zone for 1 minute but not whether a new stack restarts it. On: every breakthrough restarts the minute. Off: stacks keep the first expiry."
+      },
+      "summonBlackFlash": {
+        "Name": "Summons can Black Flash",
+        "Hint": "Off by default: V.6 gives Black Flash to sorcerers. On: a summon's melee critical also rolls for a Black Flash (and records its own breakthroughs)."
       }
     },
     "Feats": {
@@ -1835,6 +1840,26 @@
       "Seal": {
         "Title": "Automation seal",
         "Text": "a button on each JJK item sheet says whether it is up to date and updates it."
+      },
+      "Breakthroughs": {
+        "Title": "Breakthrough Manager",
+        "Text": "every breakthrough counted once, with history, The Zone, RCT and Awakened Understanding (JJK panel)."
+      },
+      "Barriers": {
+        "Title": "Barrier Manager",
+        "Text": "Curtains, Glass Boxes, Pure Barriers and Barrier Intruder; the GM checks every move through a barrier."
+      },
+      "CurtainAccess": {
+        "Title": "Curtain access",
+        "Text": "when you raise a Curtain, choose who may cross: only you, your allies or everyone."
+      },
+      "SimpleDomain": {
+        "Title": "Simple Domain",
+        "Text": "any area cursed technique now hits the barrier first, once per effect."
+      },
+      "Foretelling": {
+        "Title": "Future and Past",
+        "Text": "two foretelling rolls after a long rest; one more for 1 CE after a short rest."
       }
     },
     "Bridge": {
@@ -2001,7 +2026,35 @@
       "Unknown": "{name}: no answer from the GM yet. Check the Barrier Manager before using it again.",
       "FailsSaves": "fails saves",
       "Size": "Cube size",
-      "SizeHint": "Size in feet (Glass Weakening: +5 ft per weakening):"
+      "SizeHint": "Size in feet (Glass Weakening: +5 ft per weakening):",
+      "Reverted": "{name} was put back: {barrier} keeps it out or in.",
+      "CurtainAccess": "Curtain: who may cross?",
+      "CurtainAccessHint": "A Curtain blocks entry and exit (V.6). The GM can change this later in the Barrier Manager.",
+      "AccessSealed": "Only me",
+      "AccessAllies": "My allies",
+      "AccessOpen": "Everyone",
+      "Weakenings": "Glass Weakening",
+      "WeakeningsHint": "Weakenings to add (2 CE each, up to {cap}): −1 HP and −1 AC each, +5 ft each, +1 minute per 2.",
+      "Weakened": "{n} weakening(s): Shatter deals {dmg} extra slashing damage.",
+      "Enclose": "Close incomplete domain with walls",
+      "EncloseHint": "The walls around the domain close it (V.6 Shortcuts). Choose the material: it sets the structure's AC and HP.",
+      "NotEnclosed": "{name}: the walls do not close the domain ({n} gaps).",
+      "NoEnclosure": "No incomplete domain was closed.",
+      "EnclosureOf": "Enclosure — {name}",
+      "Material": {
+        "wood": "Wood",
+        "stone": "Stone",
+        "iron": "Iron",
+        "glass": "Glass"
+      },
+      "BlockedSummon": "{barrier} stops {name}: a summon crosses only by its own access (add a “Summons of” rule).",
+      "WeakeningsDropped": "Glass Weakening: the {n} weakening(s) could not be paid (CE busy or too low); the box has none."
+    },
+    "Foretelling": {
+      "Title": "Future and Past",
+      "Long": "Foretelling rolls for the day: {a} and {b}.",
+      "ShortAsk": "{name}: spend 1 CE for another foretelling roll?",
+      "Short": "New foretelling roll: {v}."
     }
   }
 }

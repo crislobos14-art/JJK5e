@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.23.1 - Breakthrough & Advanced Barrier Update
+
+Cierra los pendientes de 2.23.0.
+
+- **Simple Domain contra cualquier técnica de área.** Cualquier técnica maldita de área (nativa o con Midi-QOL) golpea primero la barrera, una vez por efecto y por la mayor parte, y solo el resto llega a cada criatura. Antes solo valía para el daño propio de los dominios.
+- **El DJ vigila el movimiento.** Si un jugador cruza una barrera que se lo impide (cliente modificado o macro), su ficha vuelve a la última posición aceptada y se avisa.
+- **Acceso a la Cortina.** Al levantarla eliges quién la cruza: solo tú, tus aliados (misma actitud) o todos.
+- **Glass Weakening automático.** Al crear la Glass Box eliges los debilitamientos. Cada uno cuesta 2 EM (lo cobra el DJ, hasta tu modificador de EM) y da −1 PG, −1 CA y +5 pies; cada dos suman +1 minuto. La tarjeta indica el daño extra del estallido.
+- **Cierre de un Dominio Incompleto con muros.** El DJ detecta si los muros que bloquean el movimiento rodean el dominio y crea el cierre con la CA y los PG del material (madera, piedra, hierro, cristal). El dominio sigue siendo incompleto y el cierre termina cuando el dominio se cierra.
+- **Efectos.**
+  - Cada nueva acumulación de The Zone muestra un anillo y suena; el despertar de la RCT muestra un destello dorado.
+  - Levantar una barrera también tiene su efecto.
+  - Los sonidos suenan en cada cliente y la imagen la reproduce el DJ. Nunca se repiten tras recargar ni controlan la mecánica.
+- **Invocaciones.**
+  - Una invocación detenida por una barrera explica que necesita su propio acceso (regla «Invocaciones de»).
+  - Ajuste nuevo *Las invocaciones pueden hacer Black Flash*, desactivado por defecto (V.6 lo da a los hechiceros).
+- **Energía maldita.**
+  - Un uso que dnd5e enlaza con su origen (`cause.activity`, actividades reenviadas o enlazadas) paga su propio coste vinculado al pago del origen, aunque dnd5e clone la configuración de uso.
+  - Un jugador que gasta EM de su propio actor ya no espera la aprobación del DJ. Lo que devuelve o da EM sí la necesita.
+- **Future and Past.** Tras un descanso largo, el módulo tira los dos d20 de presagio (quedan anotados en el objeto y se susurran) y deja 2 usos. Tras uno corto ofrece otra tirada por 1 EM, solo una a la vez.
+- **Rendimiento.** El cruce de barreras descarta antes los caminos que no se acercan (200 barreras × 300 movimientos en la prueba).
+- **Novedades.** 2.23.1 aparece en la tarjeta de novedades.
+- **Título de la release.** A partir de ahora el flujo de release toma el título del encabezado del CHANGELOG.
+- **Prueba en vivo.** Guion de 15 minutos en `docs/testing/live-2.23.md`.
+
 ## 2.23.0 - Breakthrough & Advanced Barrier Update
 
 ### Breakthrough Engine

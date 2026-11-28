@@ -244,7 +244,8 @@
       "DurableImmune": "La barrera duradera de {name} es inmune al daño no mágico.",
       "MasteryFree": "Gratuita (Total Mastery)",
       "Backdrop": "Fondo de dominio",
-      "BackdropHint": "Elige el patrón que rellena tu barrera mientras el dominio está abierto."
+      "BackdropHint": "Elige el patrón que rellena tu barrera mientras el dominio está abierto.",
+      "SimpleAbsorbed": "El Simple Domain protege a {name}: la barrera recibe {dmg} de daño y pasan {left}."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -701,6 +702,10 @@
       "zoneRefresh": {
         "Name": "The Zone se reinicia en cada avance",
         "Hint": "V.6 dice que cada avance da The Zone durante 1 minuto, pero no si una nueva acumulación lo reinicia. Activado: cada avance reinicia el minuto. Desactivado: las acumulaciones conservan el primer vencimiento."
+      },
+      "summonBlackFlash": {
+        "Name": "Las invocaciones pueden hacer Black Flash",
+        "Hint": "Desactivado por defecto: V.6 da el Black Flash a los hechiceros. Activado: el crítico cuerpo a cuerpo de una invocación también tira por Black Flash (y registra sus propios avances)."
       }
     },
     "Feats": {
@@ -1835,6 +1840,26 @@
       "Seal": {
         "Title": "Sello de automatización",
         "Text": "un botón en la ficha de cada objeto JJK dice si está al día y lo actualiza."
+      },
+      "Breakthroughs": {
+        "Title": "Gestor de Avances",
+        "Text": "cada avance cuenta una vez, con historial, The Zone, RCT y Comprensión despertada (panel JJK)."
+      },
+      "Barriers": {
+        "Title": "Gestor de Barreras",
+        "Text": "Cortinas, Cajas de Cristal, Barreras Puras e Intruso de Barreras; el DJ comprueba cada movimiento a través de una barrera."
+      },
+      "CurtainAccess": {
+        "Title": "Acceso a la Cortina",
+        "Text": "al levantar una Cortina eliges quién la cruza: solo tú, tus aliados o todos."
+      },
+      "SimpleDomain": {
+        "Title": "Simple Domain",
+        "Text": "cualquier técnica maldita de área golpea primero la barrera, una vez por efecto."
+      },
+      "Foretelling": {
+        "Title": "Future and Past",
+        "Text": "dos tiradas de presagio tras un descanso largo; una más por 1 EM tras uno corto."
       }
     },
     "Bridge": {
@@ -2001,7 +2026,35 @@
       "Unknown": "{name}: aún no hay respuesta del DJ. Revisa el Gestor de Barreras antes de volver a usarla.",
       "FailsSaves": "falla las salvaciones",
       "Size": "Tamaño del cubo",
-      "SizeHint": "Tamaño en pies (Glass Weakening: +5 pies por debilitamiento):"
+      "SizeHint": "Tamaño en pies (Glass Weakening: +5 pies por debilitamiento):",
+      "Reverted": "{name} vuelve a su sitio: {barrier} no le deja pasar.",
+      "CurtainAccess": "Cortina: ¿quién puede cruzar?",
+      "CurtainAccessHint": "Una Cortina impide entrar y salir (V.6). El DJ puede cambiarlo después en el Gestor de Barreras.",
+      "AccessSealed": "Solo yo",
+      "AccessAllies": "Mis aliados",
+      "AccessOpen": "Todos",
+      "Weakenings": "Glass Weakening",
+      "WeakeningsHint": "Debilitamientos que añadir (2 EM cada uno, hasta {cap}): −1 PG y −1 CA cada uno, +5 pies cada uno, +1 minuto por cada 2.",
+      "Weakened": "{n} debilitamiento(s): el estallido hace {dmg} de daño cortante extra.",
+      "Enclose": "Cerrar dominio incompleto con muros",
+      "EncloseHint": "Los muros alrededor del dominio lo cierran (V.6, Atajos). Elige el material: fija la CA y los PG de la estructura.",
+      "NotEnclosed": "{name}: los muros no cierran el dominio ({n} huecos).",
+      "NoEnclosure": "No se cerró ningún dominio incompleto.",
+      "EnclosureOf": "Cierre — {name}",
+      "Material": {
+        "wood": "Madera",
+        "stone": "Piedra",
+        "iron": "Hierro",
+        "glass": "Cristal"
+      },
+      "BlockedSummon": "{barrier} detiene a {name}: una invocación solo cruza con su propio acceso (añade una regla «Invocaciones de»).",
+      "WeakeningsDropped": "Glass Weakening: no se pudieron pagar los {n} debilitamientos (EM ocupada o insuficiente); la caja no tiene ninguno."
+    },
+    "Foretelling": {
+      "Title": "Future and Past",
+      "Long": "Tiradas de presagio del día: {a} y {b}.",
+      "ShortAsk": "{name}: ¿gastar 1 EM por otra tirada de presagio?",
+      "Short": "Nueva tirada de presagio: {v}."
     }
   }
 }

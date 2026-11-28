@@ -224,3 +224,23 @@ test("an interruption during authorization refunds an unstarted reservation once
   assert.equal(await act.consume({}, {}), false);
   assert.equal(ledger().length, 1);
 });
+
+test("a forwarded activity (dnd5e clones the usage config) links to its parent through cause.activity", async () => {
+  const { env, activity, balance, ledger } = await setup();
+  const parent = activity(), child = activity("b");
+  parent.relativeUUID = ".Item.x.Activity.a";
+  env.Hooks.call("midi-qol.preItemRollV2", { workflow: { activity: parent }, usage: {} });
+  parent.nativeUse = async () => {
+    const cloned = { cause: { activity: parent.relativeUUID } };
+    env.Hooks.call("midi-qol.preItemRollV2", { workflow: { activity: child }, usage: cloned });
+    assert.ok(await child.consume(cloned, {}), "named cause: linked, not blocked");
+    const stranger = { cause: { activity: ".Item.other.Activity.z" } };
+    env.Hooks.call("midi-qol.preItemRollV2", { workflow: { activity: child }, usage: stranger });
+    assert.equal(await child.consume(stranger, {}), false, "another cause: still waits");
+    return {};
+  };
+  assert.ok(await parent.consume({}, {}));
+  assert.equal(ledger().length, 2);
+  assert.ok(ledger().some((x) => x.parentId));
+  void balance;
+});
