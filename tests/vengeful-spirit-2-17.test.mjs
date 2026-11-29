@@ -69,3 +69,48 @@ test("2.18.1 · dnd5e summons: the summoner comes from flags.dnd5e.summon.origin
   assert.equal(summoned.getFlag("jjk5e", "summonerCEMod"), env.jjk.ceMod(user));
   assert.equal(env.jjk.ceMod(user), 4);
 });
+
+test("native placement uses the summoner proficiency for AC, HP and the CE pool", async () => {
+  const env = createEnv(); await env.boot();
+  const source = env.addActor(structuredClone(spirit));
+  const basePool = env.jjk.findPool(source);
+  for (const pb of [2, 4, 6]) {
+    const caster = env.addActor({ system: { attributes: { prof: pb } } });
+    const config = { actor: source, tokenUpdates: {}, actorUpdates: {
+      effects: [{ _id: "dnd5eHPBonus0000" }, { _id: "dnd5eMatchProfic" }],
+      items: [], "system.attributes.ac.override": 99
+    } };
+    env.Hooks.call("dnd5e.preSummonToken", { actor: caster }, {}, config);
+    const delta = config.actorUpdates;
+    assert.equal(config.tokenUpdates.actorLink, false);
+    assert.equal(delta["system.attributes.ac.override"], undefined);
+    assert.equal(delta["system.attributes.ac.flat"], 13 + pb);
+    assert.equal(delta["system.attributes.hp.max"], 80 + 10 * pb);
+    assert.equal(delta["system.attributes.hp.value"], 80 + 10 * pb);
+    assert.equal(delta.items[0]._id, basePool.id);
+    assert.equal(delta.items[0].system.uses.max, String(10 * pb));
+    assert.equal(delta.items[0].system.uses.spent, 0);
+    assert.deepEqual(Array.from(delta.effects, effect => effect._id), ["dnd5eMatchProfic"]);
+  }
+  assert.equal(source.system.attributes.ac.flat, 13);
+  assert.equal(source.system.attributes.hp.max, 80);
+  assert.equal(basePool.system.uses.max, "10 * @prof");
+});
+
+test("module fallback summons copy scaled stats without changing the actor template", async () => {
+  const env = createEnv(); await env.boot();
+  const caster = env.addActor({ system: { attributes: { prof: 5 } } });
+  const source = env.addActor(structuredClone(spirit));
+  source.getTokenDocument = async data => ({ toObject: () => data });
+  const tokens = [];
+  env.game.scenes.set("arena", { id: "arena", tokens,
+    async createEmbeddedDocuments(type, data) { assert.equal(type, "Token"); tokens.push(...data); return data; }
+  });
+  assert.equal(await env.jjk.gmSummon({ actorUuid: caster.uuid, sourceUuid: source.uuid, name: source.name, sceneId: "arena" }), true);
+  const token = tokens[0];
+  assert.equal(token.actorLink, false);
+  assert.equal(token.delta.system.attributes.ac.flat, 18);
+  assert.equal(token.delta.system.attributes.hp.max, 130);
+  assert.equal(token.delta.items[0].system.uses.max, "50");
+  assert.equal(source.system.attributes.hp.max, 80);
+});

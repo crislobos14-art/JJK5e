@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.2 - Espíritu Vengativo y avances del DJ
+
+- El Espíritu Vengativo usa la competencia de su invocador al aparecer. Su CA es 13 + competencia, sus PG son 80 + 10 × competencia y su EM es 10 × competencia.
+- El DJ puede añadir varios avances manuales con una nota desde el gestor o las herramientas de escena. Se registran en el historial sin activar The Zone.
+
 ## 2.24.1 - Carrera y reputación
 
 - El DJ puede ascender al personaje al grado siguiente por decisión propia. El ascenso pide confirmación y queda registrado en el historial.

@@ -46,3 +46,4 @@ En 2.21.0 el perfil de energía es común a la ficha y a ambos modos de consumo.
 
 
 Las facciones de reputación se configuran por mundo. Al quitar un grupo se conservan sus puntuaciones por personaje y se recuperan al volver a añadirlo con el mismo nombre. El ascenso por decisión del DJ queda registrado en el historial de carrera.
+El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al crear cada token. El registro manual de avances permite sumar varios con una nota y conserva la distinción entre registro histórico y avances que activan The Zone.
