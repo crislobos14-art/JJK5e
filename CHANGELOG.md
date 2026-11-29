@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.4 - Limpieza de plantillas de área
+
+- Cursed Energy Beam del Espíritu Vengativo y los demás ataques de área instantáneos compatibles retiran su plantilla seis segundos después de resolverse con Midi-QOL. En el flujo nativo, la plantilla creada al usar la habilidad se retira a los veinte segundos.
+- La limpieza verifica el origen de cada plantilla y conserva las áreas persistentes, las barreras y los dominios.
+
 ## 2.24.3 - Avisos de reacción al recibir daño
 
 - Reverse Cursed Technique (Healing Pool), Increased Affinity y Soul Alteration muestran un aviso al recibir daño si la reacción está disponible. El jugador que controla al personaje, o el DJ, puede usarla u omitirla.

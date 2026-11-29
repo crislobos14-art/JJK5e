@@ -1188,12 +1188,83 @@ function filterMidiDamageReactions(activities, _options, _trigger, references) {
   }
 }
 
+const AREA_CLEANUP_QUERY = `${MODULE_ID}.areaCleanup`;
+const pendingAreaCleanup = new Set();
+const AREA_ROLL_TYPES = new Set(["save", "damage", "attack", "heal"]);
+// These activities have an instant roll, but their area can still matter after that roll.
+const LINGERING_AREA_ROLLS = new Set([
+  "57bREGK9GUPPD9x7", "FTfDx7P9383cnbMR", // Spiderweb, Typhoon
+  "2UD59HgF24X60TJX", "lKkrGWN2fudFZv1s", // Areal Transmute: Slippery, Army of the Dictator
+  "G3dpZLmajvGLLBkj", "HYyYEzjQxtbFtOSu", "iekatqZz8ODvkP4j", // Collapse, Dark Vortex, Excavation
+  "9cSExV3daZJ4NcQJ", "Was3HiWmu550Xw12", "OWtsChYdrAVIgdA7", // Flash Flood, Gravity System, Impasto Canvas
+  "uQNUvgLUnErucYho", "8ixahN2Y5m7p7wWo", "5rKgXD7CCIyON09Q", // Mantles, Mass Disintegration
+  "Tw4vEm0vEsWaLLmv", "4LA53X4gsUOzmo1s", "cdUZnJ88N5QDCwP8", // Tsunami, Piercing Blood, Pseudo-Domain
+  "UvaaphKlwkGp9O6f", "nFOeof9kzI5eiJoZ" // Recreation: Structure, Sunny Day
+]);
+
+function instantAreaRoll(activity) {
+  const item = activity?.item;
+  const flags = item?.flags?.jjk5e;
+  return !!(flags && activity.uuid && activity.target?.template?.type && AREA_ROLL_TYPES.has(activity.type) &&
+    activity.duration?.units === "inst" && !activity.duration.concentration && !activity.regionBehavior?.enabled &&
+    !activity.applicableBehaviors?.length && !activity.applicableBehaviors?.size &&
+    !flags.domainActivity && !flags.keepAreaTemplate && !LINGERING_AREA_ROLLS.has(activity.id));
+}
+
+function matchesAreaPlacement(doc, activity, cardUuid) {
+  if (!["Region", "MeasuredTemplate"].includes(doc?.documentName) || doc.parent?.documentName !== "Scene" ||
+      (doc.behaviors?.size ?? doc.behaviors?.length ?? 0) > 0 || doc.flags?.jjk5e?.domain ||
+      doc.flags?.jjk5e?.barrier || doc.flags?.jjk5e?.keepAreaTemplate) return false;
+  const dnd = doc.flags?.dnd5e;
+  const midi = doc.flags?.["midi-qol"];
+  if (midi?.itemCardUuid && midi.itemCardUuid !== cardUuid) return false;
+  if (dnd?.activity) return dnd.activity === activity.uuid;
+  if (dnd?.origin === activity.uuid) return true;
+  return doc.documentName === "MeasuredTemplate" && (dnd?.origin === activity.item.uuid || dnd?.item === activity.item.uuid);
+}
+
+async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid } = {}, { user } = {}) {
+  if (!isActiveGM() || !user?.active || typeof uuid !== "string" || typeof activityUuid !== "string") return false;
+  const [doc, activity] = await Promise.all([fromUuid(uuid), fromUuid(activityUuid)]);
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
+      !matchesAreaPlacement(doc, activity, cardUuid)) return false;
+  await safeDelete(doc);
+  return true;
+}
+
+function scheduleInstantAreaCleanup(activity, uuids, delay, cardUuid) {
+  if (!instantAreaRoll(activity)) return;
+  for (const uuid of new Set(uuids)) {
+    if (!uuid || pendingAreaCleanup.has(uuid)) continue;
+    pendingAreaCleanup.add(uuid);
+    setTimeout(async () => {
+      try {
+        const doc = await fromUuid(uuid);
+        if (!matchesAreaPlacement(doc, activity, cardUuid) || !instantAreaRoll(activity)) return;
+        if (doc.canUserModify?.(game.user, "delete") !== false) await safeDelete(doc);
+        else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid });
+      } catch (err) {
+        console.warn(`${MODULE_ID} | instant area cleanup`, err);
+      } finally {
+        pendingAreaCleanup.delete(uuid);
+      }
+    }, delay);
+  }
+}
+
 function registerActivityHooks() {
   Hooks.on("dnd5e.preApplyDamage", captureDamageReaction);
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) =>
     dispatchDamageReaction(actor, amount, options).catch(err => reportError("damage reaction", err)));
   Hooks.on("midi-qol.ReactionFilter", filterMidiDamageReactions);
   Hooks.on("dnd5e.postCreateUsageMessage", linkUsageCard);
+  // Native targeting has no workflow-complete hook. Allow time for manual rolls after placement.
+  Hooks.on("dnd5e.postUseActivity", (activity, usage, results) => {
+    if (!usage?.workflow && !results?.message?.flags?.["midi-qol"]) {
+      scheduleInstantAreaCleanup(activity, (results?.templates ?? []).flat().map(doc => doc?.uuid), 20000);
+    }
+  });
   Hooks.on("deleteCombat", combat => {
     ACTION_TURNS.delete(combat.id);
     COMBAT_REACTIONS.delete(combat.id);
@@ -4277,6 +4348,7 @@ Hooks.once("init", () => {
     CONFIG.queries[GM_QUERY] = (msg) => handleGMRequest(msg);
     CONFIG.queries[DOMAIN_QUERY] = (msg, context) => handleDomainAuthority(msg, context);
     CONFIG.queries[CE_AUTH_QUERY] = (msg, context) => handleCEAuthority(msg, context);
+    CONFIG.queries[AREA_CLEANUP_QUERY] = removeInstantAreaForPlayer;
     CONFIG.queries[DAMAGE_REACTION_QUERY] = (msg, context) => {
       showDamageReaction(msg, context).catch(err => reportError("damage reaction", err));
       return true;
@@ -5252,6 +5324,11 @@ function registerMidiHooks() {
   });
   // Animations with Midi's real hit list.
   Hooks.on("midi-qol.RollComplete", (workflow) => {
+    if (!workflow?.aborted && !workflow?.damageOnly) {
+      // Keep geometry available to animations and let Midi's own cleanup run first if enabled.
+      const uuids = workflow?.templateUuids?.length ? workflow.templateUuids : [workflow?.templateUuid];
+      scheduleInstantAreaCleanup(workflow?.activity, uuids, 6000, workflow?.itemCardUuid);
+    }
     try {
       if (!animOn()||!midiCEGuard(workflow)) return;
       const item = workflow?.item;
