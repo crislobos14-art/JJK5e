@@ -34,3 +34,47 @@ test("module documents are detected through pack, source or flags", async () => 
   assert.equal(J.isModuleDoc({ parent: { flags: { jjk5e: { technique: "x" } } } }), true);
   assert.equal(J.isModuleDoc({ pack: "dnd5e.rules", flags: {} }), false);
 });
+
+test("the GM can approve an exceptional promotion while ordinary promotion requires trials", async () => {
+  const env = createEnv(); await env.boot(); const J = env.jjk;
+  const actor = env.addActor({ flags: { jjk5e: { career: { grade: 3, rep: { tokyo: 3 } } } } });
+  const Career = J.makeCareerClass(); const app = new Career({}); app.actor = actor;
+  assert.match(await app._renderHTML(), /data-action="overrideGrade"/);
+  assert.equal(await J.promote(actor), false);
+  env.game.user.isGM = false;
+  assert.doesNotMatch(await app._renderHTML(), /data-action="overrideGrade"/);
+  assert.equal(await J.overridePromotion(actor), false);
+  env.game.user.isGM = true;
+  env.context.foundry.applications.api.DialogV2.confirm = async () => false;
+  assert.equal(await J.overridePromotion(actor), false);
+  env.context.foundry.applications.api.DialogV2.confirm = async () => true;
+  assert.equal(await J.overridePromotion(actor), true);
+  const career = J.getCareer(actor);
+  assert.equal(career.grade, "2");
+  assert.equal(career.rep.tokyo, 3);
+  assert.match(career.history[0].text, /Career.OverridePromoted/);
+});
+
+test("world reputation groups keep separate scores on each actor and restore them after removal", async () => {
+  const env = createEnv(); await env.boot(); const J = env.jjk;
+  const first = env.addActor({}), second = env.addActor({});
+  assert.equal(await J.addReputationGroup("  Comité   <Sur>  "), true);
+  assert.equal(await J.addReputationGroup("comité <sur>"), false);
+  const { id } = J.reputationGroups().find(group => group.name === "Comité <Sur>");
+  assert.equal(await J.setReputation(first, id, 4), true);
+  assert.equal(await J.setReputation(second, id, -2), true);
+  const Career = J.makeCareerClass(); const app = new Career({}); app.actor = first; app.tab = "rep";
+  assert.match(await app._renderHTML(), /Comité &lt;Sur&gt;/);
+  assert.equal(await J.removeReputationGroup(id), true);
+  assert.doesNotMatch(await app._renderHTML(), /Comité/);
+  assert.equal(await J.setReputation(first, id, 1), false);
+  env.game.user.isGM = false;
+  assert.equal(await J.addReputationGroup("Otro grupo"), false);
+  assert.equal(await J.removeReputationGroup("tokyo"), false);
+  assert.doesNotMatch(await app._renderHTML(), /data-action="(?:addRepGroup|removeRepGroup)"/);
+  env.game.user.isGM = true;
+  assert.equal(await J.addReputationGroup("Comité <Sur>"), true);
+  assert.equal(J.reputationGroups().find(group => group.id === id).archived, undefined);
+  assert.equal(J.getCareer(first).rep[id], 4);
+  assert.equal(J.getCareer(second).rep[id], -2);
+});

@@ -5834,7 +5834,7 @@ const gradeLabel = (g) => t(`Career.Grade.${g}`);
 
 function getCareer(actor) {
   const c = foundry.utils.deepClone(actor?.getFlag?.(MODULE_ID, "career") ?? {});
-  c.grade ??= "4"; c.semi ??= false; c.recs ??= []; c.trials ??= []; c.missions ??= []; c.rep ??= {}; c.history ??= [];
+  c.grade = GRADES.includes(String(c.grade)) ? String(c.grade) : "4"; c.semi ??= false; c.recs ??= []; c.trials ??= []; c.missions ??= []; c.rep ??= {}; c.history ??= [];
   return c;
 }
 
@@ -5880,22 +5880,88 @@ async function setSemi(actor) {
   await chat(actor, `<p><i class="fas fa-medal"></i> <strong>${esc(actor.name)}</strong>: ${label}</p>`);
 }
 
-async function promote(actor, dir = 1) {
+async function promote(actor, dir = 1, { override = false, expectedGrade } = {}) {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
-  const c = getCareer(actor);
-  const i = clamp(GRADES.indexOf(c.grade) + dir, 0, GRADES.length - 1);
-  if (GRADES[i] === c.grade) return;
-  c.grade = GRADES[i]; c.semi = false; c.recs = []; c.trials = [];
-  const text = t(dir > 0 ? "Career.Promoted" : "Career.Demoted", { name: actor.name, grade: gradeLabel(c.grade) });
-  await saveCareer(actor, c, text);
-  await chat(actor, `<div class="jjk5e-card"><h3><i class="fas fa-${dir > 0 ? "angles-up" : "angles-down"}"></i> ${esc(text)}</h3></div>`);
+  if (!actor?.isOwner || ![1, -1].includes(dir)) return false;
+  return queueCE(actor, async () => {
+    const c = getCareer(actor);
+    if (expectedGrade !== undefined && c.grade !== expectedGrade) return false;
+    const grade = GRADES[GRADES.indexOf(c.grade) + dir];
+    if (!grade || (dir > 0 && !override && !promotionStatus(actor).ready)) return false;
+    c.grade = grade; c.semi = false; c.recs = []; c.trials = [];
+    const key = dir < 0 ? "Demoted" : override ? "OverridePromoted" : "Promoted";
+    const text = t(`Career.${key}`, { name: actor.name, grade: gradeLabel(grade) });
+    await saveCareer(actor, c, text);
+    await chat(actor, `<div class="jjk5e-card"><h3><i class="fas fa-${dir > 0 ? "angles-up" : "angles-down"}"></i> ${esc(text)}</h3></div>`);
+    return true;
+  });
+}
+
+async function overridePromotion(actor) {
+  if (!game.user.isGM || !actor?.isOwner) return false;
+  const grade = getCareer(actor).grade;
+  const target = nextGrade(grade);
+  if (target === grade) return false;
+  const message = t("Career.OverrideConfirm", { name: actor.name, grade: gradeLabel(target) });
+  if (!await confirmDialog(t("Career.Override"), `<p>${esc(message)}</p>`)) return false;
+  return promote(liveActor(actor), 1, { override: true, expectedGrade: grade });
+}
+
+const factionLabel = group => group.name ?? t(`Faction.${group.id}`);
+
+function reputationGroups() {
+  const saved = setting("reputationGroups");
+  return Array.isArray(saved) ? foundry.utils.deepClone(saved) : FACTIONS.map(id => ({ id }));
+}
+
+let reputationGroupQueue = Promise.resolve();
+function editReputationGroups(edit) {
+  const task = reputationGroupQueue.catch(() => {}).then(async () => {
+    if (!game.user.isGM) return false;
+    const groups = reputationGroups();
+    if (!edit(groups)) return false;
+    await game.settings.set(MODULE_ID, "reputationGroups", groups);
+    return true;
+  });
+  reputationGroupQueue = task;
+  return task;
+}
+
+function addReputationGroup(rawName) {
+  const name = typeof rawName === "string" ? rawName.trim().replace(/\s+/g, " ") : "";
+  if (!name || name.length > 80) return false;
+  return editReputationGroups(groups => {
+    const key = name.normalize("NFKC").toLowerCase();
+    const match = groups.find(group => factionLabel(group).normalize("NFKC").toLowerCase() === key);
+    if (match && !match.archived) {
+      ui.notifications.warn(t("Career.GroupExists"));
+      return false;
+    }
+    if (match) delete match.archived;
+    else groups.push({ id: newId(), name });
+    return true;
+  });
+}
+
+function removeReputationGroup(id) {
+  return editReputationGroups(groups => {
+    const group = groups.find(entry => entry.id === id && !entry.archived);
+    if (!group) return false;
+    group.archived = true;
+    return true;
+  });
 }
 
 async function setReputation(actor, faction, delta) {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
-  const c = getCareer(actor);
-  c.rep[faction] = clamp((Number(c.rep[faction]) || 0) + delta, -5, 5);
-  await saveCareer(actor, c);
+  if (!actor?.isOwner || !Number.isSafeInteger(delta)) return false;
+  return queueCE(actor, async () => {
+    if (!reputationGroups().some(group => group.id === faction && !group.archived)) return false;
+    const c = getCareer(actor);
+    c.rep[faction] = clamp((Number(c.rep[faction]) || 0) + delta, -5, 5);
+    await saveCareer(actor, c);
+    return true;
+  });
 }
 
 /* ---- Mission generator (original content) ---- */
@@ -6359,14 +6425,28 @@ function makeCareerClass() {
         careerTab: function (ev, el) { if (this.tab === el.dataset.tab) return; this.tab = el.dataset.tab; this._focusTab = true; this.render(); },
         rec: function () { addRecommendation(this.actor); },
         semi: function () { setSemi(this.actor); },
-        promote: function () { promote(this.actor, 1); },
+        promote: function () { return promote(this.actor, 1); },
+        overrideGrade: function () { return overridePromotion(this.actor); },
         demote: function () { promote(this.actor, -1); },
         mission: function () { generateMission({ actors: [this.actor], grade: getCareer(this.actor).grade, trial: getCareer(this.actor).semi }); },
         missionFull: function () { generateMission(); },
         pass: function (ev, el) { resolveMission(this.actor, el.closest("[data-id]").dataset.id, "pass"); },
         fail: function (ev, el) { resolveMission(this.actor, el.closest("[data-id]").dataset.id, "fail"); },
         open: async function (ev, el) { (await fromUuid(el.dataset.uuid))?.sheet?.render(true); },
-        rep: function (ev, el) { setReputation(this.actor, el.dataset.f, Number(el.dataset.d)); }
+        rep: function (ev, el) { return setReputation(this.actor, el.dataset.f, Number(el.dataset.d)); },
+        addRepGroup: async function () {
+          if (!game.user.isGM) return;
+          const name = await promptField(t("Career.AddGroup"),
+            `<label>${t("Career.Faction")} <input name="group" maxlength="80" required></label>`, "group");
+          return addReputationGroup(name);
+        },
+        removeRepGroup: async function (ev, el) {
+          if (!game.user.isGM) return;
+          const group = reputationGroups().find(entry => entry.id === el.dataset.f && !entry.archived);
+          if (!group || !await confirmDialog(t("Career.RemoveGroup"),
+            `<p>${esc(t("Career.RemoveGroupConfirm", { name: factionLabel(group) }))}</p>`)) return;
+          return removeReputationGroup(group.id);
+        }
       }
     };
     get title() { return `${t("Career.Title")} — ${this.actor?.name ?? ""}`; }
@@ -6389,6 +6469,7 @@ function makeCareerClass() {
           ${gm ? `<div class="btns">${st.steps.length ? `<button type="button" data-action="rec"><i class="fas fa-signature"></i> ${t("Career.AddRec")}</button>
             <button type="button" data-action="semi" ${c.recs.length >= 2 && !c.semi ? "" : "disabled"}>${t("Career.MakeSemi")}</button>` : ""}
             <button type="button" data-action="promote" ${st.ready ? "" : "disabled"}><i class="fas fa-angles-up"></i> ${t("Career.Promote")}</button>
+            ${st.target && !st.ready ? `<button type="button" data-action="overrideGrade"><i class="fas fa-medal"></i> ${t("Career.Override")}</button>` : ""}
             <button type="button" data-action="demote" data-tooltip="${t("Career.Demote")}" aria-label="${t("Career.Demote")}"><i class="fas fa-angles-down" aria-hidden="true"></i></button></div>` : ""}
           <h4>${t("Career.History")}</h4><ul class="jjk-history">${c.history.map((h) => `<li>${esc(h.text)}</li>`).join("") || "<li>—</li>"}</ul>`;
       } else if (tab === "missions") {
@@ -6402,13 +6483,16 @@ function makeCareerClass() {
             ${gm && m.status === "active" ? `<div class="btns"><button type="button" data-action="pass">${t("Mission.Pass")}</button>
               <button type="button" data-action="fail">${t("Mission.Fail")}</button></div>` : ""}</li>`).join("") || `<li class="hint">${t("Mission.None")}</li>`}</ul>`;
       } else {
-        body = `<table class="jjk-rep"><thead><tr><th>${t("Career.Faction")}</th><th class="num">${t("Career.Score")}</th><th>${t("Career.Standing")}</th>${gm ? "<th></th>" : ""}</tr></thead><tbody>${FACTIONS.map((f) => {
-          const v = clamp(Number(c.rep[f]) || 0, -5, 5);
+        const groups = reputationGroups().filter(group => !group.archived);
+        body = (gm ? `<div class="btns"><button type="button" data-action="addRepGroup"><i class="fas fa-plus"></i> ${t("Career.AddGroup")}</button></div>` : "")
+          + `<table class="jjk-rep"><thead><tr><th>${t("Career.Faction")}</th><th class="num">${t("Career.Score")}</th><th>${t("Career.Standing")}</th>${gm ? "<th></th>" : ""}</tr></thead><tbody>${groups.map(group => {
+          const f = esc(group.id), label = esc(factionLabel(group));
+          const v = clamp(Number(c.rep[group.id]) || 0, -5, 5);
           const tone = v >= 2 ? "pos" : v <= -2 ? "neg" : "mid";
           const meter = `<span class="jjk-rep-meter" aria-hidden="true"><span class="${v < 0 ? "neg" : "pos"}" style="${v < 0 ? `right:50%;width:${Math.abs(v) * 10}%` : `left:50%;width:${v * 10}%`}"></span></span>`;
-          return `<tr class="${tone}" data-f="${f}"><td class="name">${t(`Faction.${f}`)}</td><td class="num">${sgn(v)}</td><td><span class="jjk-rep-label">${t(`Rep.${REP_LABELS[v + 5]}`)}</span>${meter}</td>
-            ${gm ? `<td class="ctl"><button type="button" data-action="rep" data-f="${f}" data-d="-1" ${v <= -5 ? "disabled" : ""} aria-label="−1 ${t(`Faction.${f}`)}">−</button><button type="button" data-action="rep" data-f="${f}" data-d="1" ${v >= 5 ? "disabled" : ""} aria-label="+1 ${t(`Faction.${f}`)}">+</button></td>` : ""}</tr>`;
-        }).join("")}</tbody></table>`;
+          return `<tr class="${tone}" data-f="${f}"><td class="name">${label}</td><td class="num">${sgn(v)}</td><td><span class="jjk-rep-label">${t(`Rep.${REP_LABELS[v + 5]}`)}</span>${meter}</td>
+            ${gm ? `<td class="ctl"><button type="button" data-action="rep" data-f="${f}" data-d="-1" ${v <= -5 ? "disabled" : ""} aria-label="−1 ${label}">−</button><button type="button" data-action="rep" data-f="${f}" data-d="1" ${v >= 5 ? "disabled" : ""} aria-label="+1 ${label}">+</button><button type="button" data-action="removeRepGroup" data-f="${f}" aria-label="${t("Career.RemoveGroup")} ${label}" title="${t("Career.RemoveGroup")}"><i class="fas fa-trash" aria-hidden="true"></i></button></td>` : ""}</tr>`;
+        }).join("") || `<tr><td colspan="${gm ? 4 : 3}">${t("Career.NoGroups")}</td></tr>`}</tbody></table>`;
       }
       return `<section class="jjk-panel"><nav class="jjk-tabs" role="tablist" aria-label="${t("Career.Title")}">${tabs}</nav><div class="jjk-tab-body" role="tabpanel">${body}</div></section>`;
     }
@@ -6683,6 +6767,10 @@ const HOTBAR_TIMERS = new Map();
 Hooks.once("init", () => {
   const reg = (key, type, def, extra = {}) => game.settings.register(MODULE_ID, key, {
     name: `JJK5E.Settings.${key}.Name`, hint: `JJK5E.Settings.${key}.Hint`, scope: "client", config: true, type, default: def, ...extra
+  });
+  game.settings.register(MODULE_ID, "reputationGroups", {
+    scope: "world", config: false, type: Array, default: FACTIONS.map(id => ({ id })),
+    onChange: () => { for (const app of CAREER_APPS.values()) renderSoon(app); }
   });
   reg("sheetStrip", Boolean, true);
   reg("ceMeter", Boolean, true);
