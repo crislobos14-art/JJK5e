@@ -93,13 +93,6 @@ async function promptNumber(title, label, value = 1) {
   return Number(v) || 0;
 }
 
-/** Returns the text entered ("" allowed), or null when the dialog is cancelled. */
-async function promptText(title, label, value = "") {
-  const content = `<p>${label}</p><input type="text" name="text" value="${esc(value)}" maxlength="200" style="width:100%">`;
-  const v = await promptField(title, content, "text", false);
-  return v === null || v === undefined ? null : String(v).slice(0, 200);
-}
-
 async function fetchJSON(path) {
   const response = await fetch(`modules/${MODULE_ID}/${path}`);
   if (!response.ok) throw new Error(`Could not load ${path} (${response.status})`);
@@ -2749,6 +2742,34 @@ async function findSummonSource(name) {
   return null;
 }
 
+/** Apply the V.6 manifestation stats to an independent token, using the summoner's current proficiency. */
+function scaleVengefulSpirit(delta, spirit, summoner) {
+  const proficiency = Number(summoner?.system?.attributes?.prof);
+  if (!spirit?.flags?.jjk5e?.vengefulSpirit || !Number.isInteger(proficiency) || proficiency < 1) return false;
+  const base = spirit._source?.system?.attributes ?? spirit.system.attributes;
+  const hp = (Number(base?.hp?.max) || 80) + 10 * proficiency;
+  const ac = (Number(base?.ac?.flat) || 13) + proficiency;
+
+  // dnd5e already computed bonuses. Replace its prepared AC override and its bonus effects with source values.
+  delete delta["system.attributes.ac.override"];
+  delta.effects = (delta.effects ?? []).filter(effect => !["dnd5eACBonus0000", "dnd5eHPBonus0000"].includes(effect._id));
+  Object.assign(delta, {
+    "system.attributes.ac.calc": "flat", "system.attributes.ac.flat": ac,
+    "system.attributes.hp.max": hp, "system.attributes.hp.value": hp,
+    "flags.jjk5e.summonerCEMod": ceMod(summoner)
+  });
+  const pool = findPool(spirit);
+  if (pool?.id) {
+    delta.items ??= [];
+    let update = delta.items.find(item => item._id === pool.id);
+    if (!update) { update = { _id: pool.id }; delta.items.push(update); }
+    foundry.utils.setProperty(update, "system.uses.max", String(10 * proficiency));
+    foundry.utils.setProperty(update, "system.uses.spent", 0);
+    foundry.utils.setProperty(update, "flags.jjk5e.fractionalSpent", 0);
+  }
+  return true;
+}
+
 async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = null, sourceUuid = null, itemUuid = null, activityId = null }) {
   if(!game.user.isGM || !setting("enableSummoning") || typeof name!=="string" || !name.trim() || !Number.isSafeInteger(count) || count<1 || count>20)return false;
   const summoner=await domainActor(actorUuid);
@@ -2792,6 +2813,13 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
       extra.actorLink = false;
       extra.delta = { system: { attributes: {
         hp: { value: stats.hp, max: stats.hp }, ac: { calc: "flat", flat: stats.ac } } } };
+    }
+    if (actor.flags?.jjk5e?.vengefulSpirit) {
+      const delta = {};
+      if (scaleVengefulSpirit(delta, actor, summoner)) {
+        extra.actorLink = false;
+        extra.delta = foundry.utils.expandObject(delta);
+      }
     }
     const td = await actor.getTokenDocument(extra);
     tokens.push(td.toObject());
@@ -8561,6 +8589,9 @@ Hooks.once("ready", () => {
 async function addBreakthrough(actor, n = 1, reason = "", opts = {}) {
   if (!actor?.isOwner) return { added: false, total: 0 };
   const kind = opts.kind ?? (n < 0 ? "correction" : "manual");
+  if (["manual", "correction"].includes(kind) && !game.user.isGM) {
+    return { added: false, total: ledgerTotal(readLedger(actor.flags?.[MODULE_ID])) };
+  }
   const eventId = opts.eventId ?? `${kind}:${foundry.utils.randomID()}`;
   const result = await queueCE(actor, async () => {
     const ledger = readLedger(actor.flags?.[MODULE_ID]);
@@ -8613,6 +8644,33 @@ async function futureAndPastRest(actor, result) {
 
 /* ---- 2.23 Breakthrough Manager (Sealed Ink): totals, The Zone, RCT, Awakened Understanding, history, GM tools ---- */
 const BREAKTHROUGH_APPS = new Map();
+const BREAKTHROUGH_RECORDING = new Set();
+
+async function recordManualBreakthroughs(actor) {
+  if (!game.user.isGM || !actor?.isOwner || BREAKTHROUGH_RECORDING.has(actor.uuid)) return;
+  BREAKTHROUGH_RECORDING.add(actor.uuid);
+  try {
+    const input = await foundry.applications.api.DialogV2.prompt({
+      classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Breakthrough.Record") },
+      rejectClose: false,
+      content: `<p>${t("Breakthrough.RecordHint")}</p>
+        <label>${t("Breakthrough.RecordAmount")} <input name="amount" type="number" min="1" max="100" step="1" value="1" required></label>
+        <label>${t("Breakthrough.Note")} <input name="reason" type="text" maxlength="160"></label>`,
+      ok: { label: t("Breakthrough.Record"), callback: (_event, button) => ({
+        amount: button.form.elements.amount.valueAsNumber, reason: button.form.elements.reason.value
+      }) }
+    });
+    if (!input) return;
+    if (!Number.isSafeInteger(input.amount) || input.amount < 1 || input.amount > 100) {
+      return ui.notifications.warn(t("Breakthrough.InvalidAmount"));
+    }
+    return await addBreakthrough(liveActor(actor), input.amount, input.reason?.trim().slice(0, 160) || t("Breakthrough.Manual"),
+      { kind: "manual" });
+  } finally {
+    BREAKTHROUGH_RECORDING.delete(actor.uuid);
+  }
+}
+
 function breakthroughView(actor) {
   const flags = actor.flags?.[MODULE_ID] ?? {};
   const ledger = readLedger(flags);
@@ -8643,13 +8701,7 @@ function makeBreakthroughManagerClass() {
       classes: ["jjk5e-ui", "jjk5e-breakthroughs"], window: { icon: "fas fa-bolt-lightning", resizable: true },
       position: { width: 620, height: "auto" },
       actions: {
-        record: async function () {
-          if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
-          const why = await promptText(t("Breakthrough.Record"), t("Breakthrough.RecordHint"));
-          if (why === null) return;
-          await addBreakthrough(this.actor, 1, why || t("Breakthrough.Manual"), { kind: "manual" });
-          this.render();
-        },
+        record: function () { return recordManualBreakthroughs(this.actor); },
         correct: async function () {
           if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
           const n = await promptNumber(t("Breakthrough.Correct"), t("Breakthrough.CorrectHint"), ledgerTotal(readLedger(this.actor.flags?.[MODULE_ID])));
@@ -8820,10 +8872,7 @@ Hooks.once("ready", () => {
 
 MENU_ACTIONS.splice(MENU_ACTIONS.length - 1, 0,
   ["rct", "fa-solid fa-heart-pulse", "SceneTools.RCT", (a) => rollRCTAwakening(a)],
-  ["breakthrough", "fa-solid fa-bolt-lightning", "SceneTools.Breakthrough", async (a) => {
-    const n = await promptNumber(t("SceneTools.Breakthrough"), t("Breakthrough.Prompt"), 1);
-    if (n) addBreakthrough(a, n, t("Breakthrough.Manual"), { kind: n < 0 ? "correction" : "manual" });
-  }, true]);
+  ["breakthrough", "fa-solid fa-bolt-lightning", "SceneTools.Breakthrough", recordManualBreakthroughs, true]);
 
 /* -------------------------------------------- */
 /*  2.23 Advanced Barrier Engine (runtime)       */
@@ -10211,6 +10260,12 @@ Hooks.once("init", () => {
   Hooks.on("updateActiveEffect", (e, c, o, u) => auraHook(e, c, u));
   Hooks.on("deleteActiveEffect", (e, o, u) => auraHook(e, o, u));
   Hooks.on("createToken", (doc, o, userId) => { if (userId === game.user.id && doc.actor) setTimeout(() => syncTokenAuras(doc.actor), 200); });
+  Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => {
+    const { actor, actorUpdates, tokenUpdates } = config ?? {};
+    if (actorUpdates && tokenUpdates && scaleVengefulSpirit(actorUpdates, actor, activity?.actor ?? activity?.item?.actor)) {
+      tokenUpdates.actorLink = false;
+    }
+  });
   // Summons that use their summoner's cursed energy modifier (Vengeful Spirit's beam): the GM records it on the token.
   Hooks.on("createToken", async (doc) => {
     const actor = doc.actor;
@@ -10221,7 +10276,10 @@ Hooks.once("init", () => {
     if (origin) { const src = await fromUuid(origin).catch(() => null); summoner = src?.actor ?? src?.item?.actor ?? (src?.documentName === "Actor" ? src : null); }
     if (!summoner && doc.flags?.jjk5e?.summonedBy) summoner = await fromUuid(doc.flags.jjk5e.summonedBy).catch(() => null);
     if (summoner?.documentName !== "Actor") return;
-    await actor.setFlag(MODULE_ID, "summonerCEMod", ceMod(summoner)).catch((err) => reportError("summoner CE", err));
+    const mod = ceMod(summoner);
+    if (Number(actor.flags?.jjk5e?.summonerCEMod) !== mod) {
+      await actor.setFlag(MODULE_ID, "summonerCEMod", mod).catch((err) => reportError("summoner CE", err));
+    }
   });
   Hooks.on("visual-active-effects.createEffectButtons", (effect, buttons) => { try { vaeButtons(effect, buttons); } catch (err) { console.warn(`${MODULE_ID} | VAE`, err); } });
 });

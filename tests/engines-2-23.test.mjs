@@ -298,3 +298,25 @@ test("Scenario M: a Curtain the GM could not create returns its CE (no double be
   assert.ok(out?.id);
   assert.equal(pool.system.uses.spent, 5, "created: nothing refunded");
 });
+
+test("the GM can record several manual breakthroughs with a note from the manager", async () => {
+  const { actor, J, env } = await setup();
+  await actor.setFlag("jjk5e", "breakthroughs", 2);
+  const App = J.makeBreakthroughManagerClass();
+  const app = new App({});
+  app.actor = actor;
+  assert.match(await app._renderHTML(), /data-action="record"/);
+  env.prompts.push(null, { amount: 3.5, reason: "Invalid" }, { amount: 3, reason: " Previous sessions " });
+  await App.DEFAULT_OPTIONS.actions.record.call(app);
+  await App.DEFAULT_OPTIONS.actions.record.call(app);
+  assert.equal(total(actor), 2);
+  await App.DEFAULT_OPTIONS.actions.record.call(app);
+  assert.equal(total(actor), 5);
+  const entry = J.readLedger(actor.flags.jjk5e).events.at(-1);
+  assert.deepEqual([entry.kind, entry.delta, entry.reason, entry.approvedBy], ["manual", 3, "Previous sessions", env.game.user.id]);
+  assert.equal(fx(actor, "zone"), undefined);
+  env.game.user.isGM = false;
+  assert.doesNotMatch(await app._renderHTML(), /data-action="record"/);
+  assert.equal((await J.addBreakthrough(actor, 1)).added, false);
+  assert.equal(total(actor), 5);
+});
