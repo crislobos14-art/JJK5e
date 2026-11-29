@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.24.3 - Avisos de reacción al recibir daño
+
+- Reverse Cursed Technique (Healing Pool), Increased Affinity y Soul Alteration muestran un aviso al recibir daño si la reacción está disponible. El jugador que controla al personaje, o el DJ, puede usarla u omitirla.
+- El aviso verifica los recursos y el estado del personaje al aceptar. Midi-QOL delega estos tres avisos a JJK5e para evitar duplicados.
+- La curación reactiva de la reserva de RCT apunta al propio personaje.
+
 ## 2.24.2 - Espíritu Vengativo y avances del DJ
 
 - El Espíritu Vengativo usa la competencia de su invocador al aparecer. Su CA es 13 + competencia, sus PG son 80 + 10 × competencia y su EM es 10 × competencia.

@@ -946,6 +946,14 @@
         "time": "paso del tiempo"
       }
     },
+    "ReactionPrompt": {
+      "Title": "Reacción disponible",
+      "Damage": "{name} recibió {amount} de daño. ¿Usar una reacción?",
+      "Choose": "Reacción",
+      "Use": "Usar reacción",
+      "Skip": "Omitir",
+      "Expired": "Ya pasó el momento de usar esta reacción."
+    },
     "Career": {
       "Title": "Carrera del hechicero",
       "Grade": {
