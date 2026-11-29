@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.1 - Carrera y reputación
+
+- El DJ puede ascender al personaje al grado siguiente por decisión propia. El ascenso pide confirmación y queda registrado en el historial.
+- El DJ puede añadir y quitar grupos de reputación para el mundo. Cada personaje conserva sus puntuaciones y volver a añadir un grupo con el mismo nombre las restaura.
+
 ## 2.24.0 - Rasgos pasivos de técnicas
 
 - **Ocho rasgos pasivos de técnicas, automatizados:**
