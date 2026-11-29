@@ -83,6 +83,16 @@
      "condition": "When you take damage (once per round).",
      "override": true
     },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "consumption": {
      "targets": [
       {
@@ -129,7 +139,7 @@
     "BGwzqb2aPck3yZ7U": 1,
     "xn3NjuJcSAg2sDW9": 1
    },
-   "rev": "89363cc791"
+   "rev": "60f1198827"
   }
  },
  "_key": "!items!SOknojCOGZUNpqj8"

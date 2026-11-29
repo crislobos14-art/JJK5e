@@ -666,18 +666,18 @@ async function setExactCE(actor, value) {
     return doSpendCE(actor, poolValue(pool) - clamp(value, 0, poolMax(pool)), t("Panel.GMSetCE"), { exact: true });
   });
 }
-function validActivityCE(actor, activity, usageConfig, { checkPool = true } = {}) {
+function validActivityCE(actor, activity, usageConfig, { checkPool = true, silent = false } = {}) {
   const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
   if (blocked || (cost > 0 && restReview(actor))) return false;
   const ro = Number(actor?.getFlag(MODULE_ID,"reducedOutput")) || 0;
   if (RO_MAX[ro] && cost > RO_MAX[ro]) {
-    ui.notifications.warn(t("Notify.ROMax", { cost, max: RO_MAX[ro], level: ro }));
+    if (!silent) ui.notifications.warn(t("Notify.ROMax", { cost, max: RO_MAX[ro], level: ro }));
     return false;
   }
   if (checkPool && cost > 0) {
     const pool = findPool(actor);
     if (!pool || poolValue(pool) < cost) {
-      ui.notifications.warn(t("Notify.NotEnoughCE", { value: pool ? poolValue(pool) : 0, cost }));
+      if (!silent) ui.notifications.warn(t("Notify.NotEnoughCE", { value: pool ? poolValue(pool) : 0, cost }));
       return false;
     }
   }
@@ -996,8 +996,10 @@ function actionGate(actor,activity,{recheck=false}={}){
   if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
   if (!reversalFollowUpAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
+  if (game.combat?.started && (flags?.technique || isDamageReaction(activity)) && activityReaction(actor, activity)) {
+    return !reactionSpent(actor, { recheck });
+  }
   if (game.combat?.started && flags?.technique) {
-    if (activityReaction(actor, activity)) return !reactionSpent(actor, { recheck });
     if (attackReplacement(activity) || (!midiActive() && state && !isFullTurn(activity))) {
       if (attackReplacement(activity)) return !!state && !state.full &&
         ((!state.action && !globalThis.MidiQOL?.hasUsedAction?.(actor)) ||
@@ -1060,7 +1062,137 @@ async function startSunnyDay(actor, activity) {
   if (source) for (const effect of existing) await safeDelete(effect);
 }
 
+const DAMAGE_REACTION_QUERY = `${MODULE_ID}.damageReaction`;
+const DAMAGE_REACTION_IDS = new Map([
+  ["xn3NjuJcSAg2sDW9", "Reverse Cursed Technique (Healing Pool)"],
+  ["t3YJUoKTfGDcA66x", "Increased Affinity"],
+  ["sZQ9cxbXdyslRPl6", "Soul Alteration"]
+]);
+const damageReactionHits = new WeakMap();
+const damageReactionPrompts = new Set();
+
+function isDamageReaction(activity) {
+  return String(activity?.activation?.type ?? "").startsWith("reaction") &&
+    DAMAGE_REACTION_IDS.get(activity.id) === baseName(activity.item);
+}
+
+function availableDamageReactions(actor) {
+  const hp = actor?.system?.attributes?.hp;
+  if (!actor?.isOwner || !(Number(hp?.value) > 0) || Number(hp.value) >= Number(hp.max) + (Number(hp.tempmax) || 0) ||
+      techniqueIncapacitated(actor) || reactionSpent(actor) || healingProhibited(actor) || cePending(findPool(actor))) return [];
+  return [...actor.items].flatMap(item => [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))]
+    .filter(activity => {
+      if (!isDamageReaction(activity) || activity.canUse === false || activity.isHidden || typeof activity.use !== "function") return false;
+      if (activity.id === "xn3NjuJcSAg2sDW9" && poolValue(item) < 10) return false;
+      if (activity.id === "sZQ9cxbXdyslRPl6" && characterLevel(actor) < 11) return false;
+      return actionGate(actor, activity) && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE") });
+    }));
+}
+
+function reactionTurnKey() {
+  const combat = game.combat;
+  return combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : null;
+}
+
+function captureDamageReaction(actor, amount, updates, options) {
+  if (!actor?.uuid || !(amount > 0) || !updates || !options || options.midiUndo) return;
+  const hp = actor.system?.attributes?.hp;
+  const before = { value: Number(hp?.value) || 0, temp: Number(hp?.temp) || 0 };
+  const lost = ["value", "temp"].some(field => {
+    const key = `system.attributes.hp.${field}`;
+    return Number(updates[key] ?? foundry.utils.getProperty(updates, key)) < before[field];
+  });
+  if (!lost) return;
+  let hits = damageReactionHits.get(options);
+  if (!hits) damageReactionHits.set(options, hits = new Map());
+  hits.set(actor.uuid, before);
+}
+
+async function dispatchDamageReaction(actor, amount, options) {
+  if (!(amount > 0) || !options || options.midiUndo) return;
+  const hits = damageReactionHits.get(options);
+  const hit = hits?.get(actor?.uuid);
+  if (!hit) return;
+  hits.delete(actor.uuid);
+  const hp = actor.system?.attributes?.hp;
+  if (!hp) return;
+  const damage = Math.max(0, hit.value - Number(hp.value)) + Math.max(0, hit.temp - (Number(hp.temp) || 0));
+  if (!(damage > 0)) return;
+  const recipient = deciders(actor)[0];
+  if (!recipient) return;
+  const offer = { actorUuid: actor.uuid, damage, turn: reactionTurnKey(), expires: Date.now() + 30000 };
+  if (recipient === game.user.id) return showDamageReaction(offer, { user: game.user });
+  const user = game.users.get(recipient);
+  if (user?.query) await user.query(DAMAGE_REACTION_QUERY, offer);
+}
+
+async function showDamageReaction(offer, { user } = {}) {
+  if (!user?.active || !offer?.actorUuid || !Number.isFinite(offer.damage) || offer.damage <= 0 ||
+      !Number.isFinite(offer.expires) || offer.expires <= Date.now() || offer.expires > Date.now() + 35000) return false;
+  const actor = await fromUuid(offer.actorUuid).catch(() => null);
+  if (actor?.documentName !== "Actor" || (!user.isGM && !actor.testUserPermission?.(user, "OWNER")) ||
+      deciders(actor)[0] !== game.user.id || reactionTurnKey() !== offer.turn || damageReactionPrompts.has(actor.uuid)) return false;
+  const choices = availableDamageReactions(actor);
+  if (!choices.length) return false;
+  damageReactionPrompts.add(actor.uuid);
+  let timeout;
+  try {
+    const options = choices.map((activity, index) => `<option value="${index}">${esc(activity.item.name)} — ${esc(activity.name)}</option>`).join("");
+    const choice = await foundry.applications.api.DialogV2.wait({
+      classes: ["jjk5e-ui", "jjk5e-dialog"],
+      window: { resizable: true, title: t("ReactionPrompt.Title") },
+      content: `<p>${t("ReactionPrompt.Damage", { name: esc(actor.name), amount: offer.damage })}</p><label>${t("ReactionPrompt.Choose")}<select name="activity">${options}</select></label>`,
+      rejectClose: false,
+      render: (_event, dialog) => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => dialog.close().catch(err => reportError("close damage reaction", err)),
+          Math.max(0, offer.expires - Date.now()));
+      },
+      buttons: [
+        { action: "use", label: t("ReactionPrompt.Use"), callback: (_event, button) => button.form.elements.activity.value },
+        { action: "skip", label: t("ReactionPrompt.Skip"), default: true }
+      ]
+    });
+    if (choice == null || choice === "skip") return false;
+    if (Date.now() >= offer.expires || reactionTurnKey() !== offer.turn) {
+      ui.notifications.info(t("ReactionPrompt.Expired"));
+      return false;
+    }
+    const selected = choices[Number(choice)];
+    if (!selected) return false;
+    const owner = liveActor(actor);
+    const current = availableDamageReactions(owner)
+      .find(activity => activity.id === selected.id && activity.item.id === selected.item.id);
+    if (!current) return false;
+    // Keep older copies of the healing activity on their own target in Midi-QOL.
+    const token = midiActive() ? owner.token ?? owner.getActiveTokens?.(false, true)?.[0] : null;
+    const config = token ? { midiOptions: { targetsToUse: new Set([token]), workflowOptions: { targetConfirmation: "none" } } } : {};
+    return await current.use(config, { configure: true }, {});
+  } finally {
+    clearTimeout(timeout);
+    damageReactionPrompts.delete(actor.uuid);
+  }
+}
+
+function filterMidiDamageReactions(activities, _options, _trigger, references) {
+  if (!Array.isArray(activities) || !Array.isArray(references)) return;
+  const delegated = new Set();
+  for (let index = activities.length - 1; index >= 0; index--) {
+    const activity = activities[index];
+    if (!isDamageReaction(activity)) continue;
+    if (activity.uuid) delegated.add(activity.uuid);
+    activities.splice(index, 1);
+  }
+  for (let index = references.length - 1; index >= 0; index--) {
+    if (delegated.has(references[index]?.uuid ?? references[index])) references.splice(index, 1);
+  }
+}
+
 function registerActivityHooks() {
+  Hooks.on("dnd5e.preApplyDamage", captureDamageReaction);
+  Hooks.on("dnd5e.applyDamage", (actor, amount, options) =>
+    dispatchDamageReaction(actor, amount, options).catch(err => reportError("damage reaction", err)));
+  Hooks.on("midi-qol.ReactionFilter", filterMidiDamageReactions);
   Hooks.on("dnd5e.postCreateUsageMessage", linkUsageCard);
   Hooks.on("deleteCombat", combat => {
     ACTION_TURNS.delete(combat.id);
@@ -4145,6 +4277,10 @@ Hooks.once("init", () => {
     CONFIG.queries[GM_QUERY] = (msg) => handleGMRequest(msg);
     CONFIG.queries[DOMAIN_QUERY] = (msg, context) => handleDomainAuthority(msg, context);
     CONFIG.queries[CE_AUTH_QUERY] = (msg, context) => handleCEAuthority(msg, context);
+    CONFIG.queries[DAMAGE_REACTION_QUERY] = (msg, context) => {
+      showDamageReaction(msg, context).catch(err => reportError("damage reaction", err));
+      return true;
+    };
   }
   game.settings.register(MODULE_ID, "privateCE", {
     name: "JJK5E.Settings.privateCE.Name", hint: "JJK5E.Settings.privateCE.Hint",

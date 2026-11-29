@@ -4,6 +4,10 @@
 
 Cada tarea tiene un Issue, una rama y un PR cuando hay cambios que revisar. Los relevos van en el Issue o PR. Las decisiones duraderas van en este archivo con el enlace que explica su contexto.
 
+## Avisos de reacción al recibir daño
+
+El aviso de curación se abre tras confirmar el daño. Se aplica a las actividades con disparador de autocuración posterior al daño identificado en el reglamento. Las reacciones que reducen, redirigen o impiden el daño requieren su propio punto de intervención. [#75](https://github.com/crislobos14-art/JJK5e/issues/75)
+
 ## Reparto de trabajo
 
 Claude Code implementa, el Codex coordinador define pautas y verifica, y el ChatGPT del compañero apoya. Comparten la misma tarea y la misma base. Una persona decide los cambios de alcance y aprueba la fusión.

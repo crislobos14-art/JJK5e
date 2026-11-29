@@ -946,6 +946,14 @@
         "time": "time passed"
       }
     },
+    "ReactionPrompt": {
+      "Title": "Reaction available",
+      "Damage": "{name} took {amount} HP of damage. Use a reaction?",
+      "Choose": "Reaction",
+      "Use": "Use reaction",
+      "Skip": "Skip",
+      "Expired": "That reaction window has closed."
+    },
     "Career": {
       "Title": "Sorcerer Career",
       "Grade": {
