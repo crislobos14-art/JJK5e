@@ -12,6 +12,10 @@ El aviso de curación se abre tras confirmar el daño. Se aplica a las actividad
 
 Claude Code implementa, el Codex coordinador define pautas y verifica, y el ChatGPT del compañero apoya. Comparten la misma tarea y la misma base. Una persona decide los cambios de alcance y aprueba la fusión.
 
+## Plantillas de ataques de área
+
+Las plantillas de ataques instantáneos se retiran cuando termina Midi-QOL, dejando unos segundos para las animaciones. El uso nativo deja 20 segundos desde la colocación. Se verifica la procedencia de cada zona y se preservan las áreas de duración, concentración, terreno persistente y dominio. [#77](https://github.com/crislobos14-art/JJK5e/issues/77)
+
 ## Una entrada común para Codex y Claude Code
 
 `AGENTS.md` contiene las reglas comunes y `CLAUDE.md` las importa. El flujo y la memoria se versionan con el módulo para que ambos ordenadores puedan sincronizarlos junto con el código.
