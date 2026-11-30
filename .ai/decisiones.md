@@ -24,6 +24,10 @@ Scout, Shikigami User y Heavenly Restriction delegan la elección de Fuerza o De
 
 `AGENTS.md` contiene las reglas comunes y `CLAUDE.md` las importa. El flujo y la memoria se versionan con el módulo para que ambos ordenadores puedan sincronizarlos junto con el código.
 
+## Acceso a Reversals y Avances
+
+Sealed Ink ofrece los Reversals en Técnica y el gestor de Avances en Progresión. La sincronización de inversiones usa el compendio del módulo cuando falta una entrada traducida. El DJ puede conceder la dote a un personaje con RCT y registrar avances manuales en el historial. [#81](https://github.com/crislobos14-art/JJK5e/issues/81)
+
 ## Interpretaciones de reglas de dominio (V.6)
 
 Ver [#23](https://github.com/crislobos14-art/JJK5e/issues/23) y los PR #38–#42.

@@ -5,6 +5,17 @@ import { createEnv } from "./harness/foundry-mock.mjs";
 
 const documents = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url))).documents;
 const inversions = documents.filter(d => d.flags?.jjk5e?.reversal);
+const rct = { name: "Reverse Cursed Technique", type: "feat" };
+const reversalFeat = { name: "Cursed Technique Reversal", type: "feat" };
+function compendium(id, entries) {
+  return {
+    getIndex: async () => entries,
+    getDocument: async key => {
+      const item = entries.find(entry => entry._id === key);
+      return item ? { uuid: `Compendium.${id}.Item.${key}`, toObject: () => structuredClone(item) } : null;
+    }
+  };
+}
 test("the reversal pack retains its active skills, resource IDs and passive copy feature", () => {
   assert.equal(inversions.length, 95);
   for (const d of inversions) {
@@ -31,6 +42,94 @@ test("Shin gains the reversal of an owned copied spell once, even when RCT arriv
   await env.settle();
   for (const name of ["Duplicated Reversal", "Reversal Red"]) assert.equal(actor.items.filter(i => i.name === name).length, 1);
   assert.equal(await env.jjk.syncReversals(actor), 0);
+});
+
+test("a partial Spanish compendium uses translated entries and fills gaps from the module at the required level", async () => {
+  const env = createEnv();
+  await env.boot();
+  await env.game.settings.set("jjk5e", "dataLanguage", "es");
+  const earth = inversions.filter(doc => doc.flags.jjk5e.technique === "Earth Manipulation");
+  const translation = structuredClone(earth.find(doc => doc.name === "Disintegration"));
+  translation.flags.jjk5e.originalName = translation.name;
+  translation.name = "Desintegración";
+  env.game.packs.set("world.jjk5e-techniques", compendium("world.jjk5e-techniques", [translation]));
+  env.game.packs.set("jjk5e.jjk5e-techniques", compendium("jjk5e.jjk5e-techniques", earth));
+  const actor = env.addActor({ system: { details: { level: 1 } }, items: [rct, reversalFeat] });
+  await actor.setFlag("jjk5e", "technique", "earth manipulation");
+  await env.settle();
+  assert.deepEqual(actor.items.filter(i => i.flags?.jjk5e?.reversal).map(i => i.name), ["Desintegración"]);
+  await actor.update({ "system.details.level": 11 });
+  await env.settle();
+  assert.deepEqual(actor.items.filter(i => i.flags?.jjk5e?.reversal).map(i => i.name).sort(),
+    ["Desintegración", "Dustify", "Mass Disintegration"]);
+  assert.equal(await env.jjk.syncReversals(actor), 0);
+  assert.deepEqual(env.errors, []);
+});
+
+test("the Reversals dialog shows locked entries and the GM can grant the qualifying feat once", async () => {
+  const env = createEnv();
+  await env.boot();
+  const red = inversions.find(d => d.name === "Reversal Red");
+  env.game.packs.set("jjk5e.jjk5e-techniques", compendium("jjk5e.jjk5e-techniques", [red]));
+  env.game.packs.set("jjk5e.jjk5e-feats", compendium("jjk5e.jjk5e-feats", [{ ...reversalFeat, _id: "jKbTlrSmPH5djCQ4" }]));
+  const actor = env.addActor({ items: [{ name: "Limitless", type: "feat" }] });
+  let dialog;
+  const api = env.context.foundry.applications.api.DialogV2;
+  const wait = api.wait;
+  api.wait = config => { dialog = config; return wait(config); };
+  await env.jjk.openReversals(actor);
+  assert.match(dialog.content, /Reversal Red.*Reversal.NeedRCT/);
+  assert.ok(!dialog.buttons.some(b => b.action === "grant"));
+  await actor.createEmbeddedDocuments("Item", [rct]);
+  env.game.user.isGM = false;
+  await env.jjk.openReversals(actor);
+  assert.match(dialog.content, /Reversal Red.*Reversal.NeedFeat/);
+  assert.ok(!dialog.buttons.some(b => b.action === "grant"));
+  assert.equal(await env.jjk.grantReversalFeat(actor), false);
+  env.game.user.isGM = true;
+  env.prompts.push("grant");
+  await env.jjk.openReversals(actor);
+  assert.ok(dialog.buttons.some(b => b.action === "grant"));
+  await env.settle();
+  assert.equal(actor.items.filter(i => i.name === reversalFeat.name).length, 1);
+  assert.equal(actor.items.filter(i => i.name === "Reversal Red").length, 1);
+  assert.deepEqual(env.errors, []);
+});
+
+test("using a reversal requires RCT, the reversal feat and its minimum level", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { details: { level: 5 } }, items: [reversalFeat] });
+  const fist = inversions.find(d => d.name === "Fist of Absorbing Power");
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+  await actor.createEmbeddedDocuments("Item", [rct]);
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+  await actor.update({ "system.details.level": 6 });
+  assert.equal(env.jjk.reversalRequirements(actor, fist), true);
+  await actor.items.find(item => item.name === reversalFeat.name).delete();
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+});
+
+test("active GM synchronization checks the requesting player owns the actor", async () => {
+  const env = createEnv();
+  await env.boot();
+  const red = inversions.find(d => d.name === "Reversal Red");
+  env.game.packs.set("jjk5e.jjk5e-techniques", compendium("jjk5e.jjk5e-techniques", [red]));
+  const actor = env.addActor({ flags: { jjk5e: { technique: "Limitless" } }, items: [rct, reversalFeat] });
+  const gm = env.game.user;
+  const owner = { id: "owner", active: true };
+  actor.testUserPermission = user => user === owner;
+  const query = env.context.CONFIG.queries["jjk5e.syncReversals"];
+  assert.equal(await query({ uuid: actor.uuid }, { user: { id: "outsider", active: true } }), 0);
+  gm.query = async (_name, data) => {
+    env.game.user = gm;
+    try { return await query(data, { user: owner }); }
+    finally { env.game.user = owner; }
+  };
+  env.game.user = owner;
+  assert.equal(await env.jjk.syncReversals(actor), 1);
+  assert.equal(await env.jjk.syncReversals(actor), 0);
+  assert.deepEqual(env.errors, []);
 });
 
 test("Dark Vortex maintains one native concentration and scales both saves", async () => {

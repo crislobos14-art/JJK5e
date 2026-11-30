@@ -27,6 +27,7 @@ export function workspaceModel(actor,engine){
    pending:pool?!!engine.cePending?.(pool):false,ac:at.ac?.value??null,prof:at.prof??null,
    speed:at.movement?.walk??null,initiative:at.init?.total??at.init?.mod??null,
    level:actor?.system?.details?.level??null,cr:actor?.system?.details?.cr??null,
+   breakthroughs:engine?.breakthroughs?.total?.(actor)??null,
    technique:flag(actor,"technique"),ceAbility:flag(actor,"ceAbility"),limbs:flag(actor,"limbs")??{},soul:flag(actor,"soulAwareness")??0,
    abilities:Object.entries(actor?.system?.abilities??{}).filter(([k])=>["str","dex","con","int","wis","cha"].includes(k)).map(([key,a])=>({key,score:a.value??null,mod:a.mod??null,save:a.save??null})),
    effects:effects.map(e=>({id:e.id,name:e.name})),
@@ -263,10 +264,16 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
   });
   const content=el("div","jjk-workspace-content");content.setAttribute("aria-label",tabs.find(t=>t[0]===shown)?.[1]??"");
   if(shown==="combat"){addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]]]);drawActivities(content,app,actor,s);if(m.ce!==null)drawEnergyHistory(content,app,actor,s);}
-  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"]]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
+  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Reversals","Reversals"),"openReversals"]]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
-  else if(shown==="progression"){addCommands(content,app,actor.uuid,[[tr("Creation","Creación"),"createCharacterWizard"],[tr("Level up","Subir nivel"),"levelUp"],[tr("Career","Carrera"),"openCareer"]]);drawItems(content,app,actor,m.items.filter(i=>["class","race","background","feat"].includes(i.type)));}
+  else if(shown==="progression"){
+   const count=m.breakthroughs===null?"":` (${m.breakthroughs})`;
+   addCommands(content,app,actor.uuid,[[tr("Creation","Creación"),"createCharacterWizard"],[tr("Level up","Subir nivel"),"levelUp"],
+    [tr("Career","Carrera"),"openCareer"],[tr("Breakthroughs","Avances")+count,"openBreakthroughs"]]);
+   if(game.user.isGM)addCommands(content,app,actor.uuid,[[tr("Record breakthroughs","Registrar avances"),"recordManualBreakthroughs"]]);
+   drawItems(content,app,actor,m.items.filter(i=>["class","race","background","feat"].includes(i.type)));
+  }
   else if(shown==="body"){content.append(el("p","",tr("Soul awareness: ","Percepción del alma: ")+m.soul));const injured=Object.entries(m.limbs).filter(([,status])=>status&&status!=="ok");
   for(const [limb,status] of injured)content.append(el("p","",game.i18n.localize("JJK5E.Limb."+limb)+" · "+game.i18n.localize("JJK5E.Limb."+status)));
   if(!injured.length)content.append(el("p","jjk-workspace-muted",tr("No limb damage.","Sin daño en extremidades.")));addCommands(content,app,actor.uuid,[[tr("Body / RCT controls","Controles cuerpo / RCT"),"openPanel",["body"]]]);}

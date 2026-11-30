@@ -969,7 +969,7 @@ function isClaimedDomainReaction(actor,activity){
   return !!claim?.id && Number(claim.expires)>nowMs();
 }
 function reversalRequirements(actor, item) {
-  return hasRCT(actor) && actor.items.some(i => baseName(i) === "Cursed Technique Reversal") &&
+  return !reversalPrerequisite(actor) &&
     characterLevel(actor) >= (Number(item.flags.jjk5e.reversalLevel) || 1);
 }
 function reversalFollowUpAllowed(actor, activity) {
@@ -1721,7 +1721,7 @@ function missingPrereqs(actor, item) {
   }
   if (pre.level && characterLevel(actor) < pre.level) missing.push(t("Feats.Level", { need: pre.level }));
   if (pre.breakthroughs) {
-    const have = Number(actor.getFlag(MODULE_ID, "breakthroughs")) || 0;
+    const have = breakthroughTotal(actor);
     if (have < pre.breakthroughs) missing.push(t("Feats.Breakthroughs", { need: pre.breakthroughs, have }));
   }
   const pp = Number(item.flags?.jjk5e?.profaneCost) || 0;
@@ -3377,6 +3377,7 @@ function panelHTML(actor, tab = "combat") {
 
   const tools = `<fieldset><legend>${t("Panel.Character")}</legend><div class="jjk-grid">
       ${hr ? "" : pbtn("chooseTechnique", "fas fa-hand-sparkles", t("Panel.ChooseTechnique"))}
+      ${actor.type === "character" && !hr ? pbtn("reversals", "fas fa-rotate-left", t("Reversal.Manager")) : ""}
       ${hr ? "" : pbtn("ceAbility", "fas fa-brain", t("Panel.SetAbility"))}
       ${pbtn("techniqueBuilder", "fas fa-wand-magic-sparkles", t("Builder.Title"))}
       ${pbtn("pointBuy", "fas fa-dice-d20", t("PointBuy.Title"))}
@@ -3474,6 +3475,7 @@ const PANEL_ACTIONS = {
   vows: (actor) => openVows(actor),
   summons: (actor) => openSummons(actor),
   breakthroughs: (actor) => openBreakthroughs(actor),
+  reversals: (actor) => openReversals(actor),
   barriers: () => openBarriers(),
   exportJJK: (actor) => exportJJK(actor),
   importJJK: (actor) => importJJK(actor),
@@ -4365,7 +4367,7 @@ Hooks.once("init", () => {
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
-    summon, dismissSummons, openSummons, summons: SUMMONS, openVowManager, openBreakthroughs,
+    summon, dismissSummons, openSummons, summons: SUMMONS, openVowManager, openBreakthroughs, recordManualBreakthroughs,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
     openGMStart, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
@@ -8838,7 +8840,7 @@ async function addBreakthrough(actor, n = 1, reason = "", opts = {}) {
   if (total > before) await chat(actor, `<p><i class="fas fa-bolt"></i> ${t("Breakthrough.Gained", { name: esc(actor.name), total })}${reason ? ` <em>(${esc(reason)})</em>` : ""}</p>`);
   if (total > before) await offerAwakenedUnderstanding(actor, before, total).catch((err) => reportError("awakened understanding", err));
   if (BT_GRANTS_ZONE.has(kind)) await enterZone(actor, { kind, eventId }).catch((err) => reportError("the zone", err));
-  for (const app of BREAKTHROUGH_APPS.values()) if (app.actor?.uuid === actor.uuid) app.render();
+  refreshBreakthroughManager(actor);
   Hooks.callAll("jjk5e.breakthrough", actor, { kind, eventId, total, before });
   return { added: true, total };
 }
@@ -8873,6 +8875,17 @@ async function futureAndPastRest(actor, result) {
 /* ---- 2.23 Breakthrough Manager (Sealed Ink): totals, The Zone, RCT, Awakened Understanding, history, GM tools ---- */
 const BREAKTHROUGH_APPS = new Map();
 const BREAKTHROUGH_RECORDING = new Set();
+
+function breakthroughTotal(actor) {
+  return ledgerTotal(readLedger(actor?.flags?.[MODULE_ID]));
+}
+
+function refreshBreakthroughManager(actor) {
+  const app = BREAKTHROUGH_APPS.get(actor.uuid);
+  if (!app) return;
+  app.actor = liveActor(actor);
+  app.render();
+}
 
 async function recordManualBreakthroughs(actor) {
   if (!game.user.isGM || !actor?.isOwner || BREAKTHROUGH_RECORDING.has(actor.uuid)) return;
@@ -9006,7 +9019,7 @@ async function repairBreakthroughs(actor) {
 let JJKBreakthroughManagerClass = null;
 function openBreakthroughs(actor = null) {
   actor = requireActor(actor);
-  if (!actor) return;
+  if (!actor?.isOwner) return;
   JJKBreakthroughManagerClass ??= makeBreakthroughManagerClass();
   let app = BREAKTHROUGH_APPS.get(actor.uuid);
   if (!app) {
@@ -9085,9 +9098,16 @@ async function regenRCTPools(combat) {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   Object.assign(game.modules.get(MODULE_ID).api, { addBreakthrough, rollRCTAwakening, regenRCTPools, openBreakthroughs,
-    breakthroughs: { read: (actor) => readLedger(actor?.flags?.[MODULE_ID]), total: (actor) => ledgerTotal(readLedger(actor?.flags?.[MODULE_ID])),
+    breakthroughs: { read: (actor) => readLedger(actor?.flags?.[MODULE_ID]), total: breakthroughTotal,
       diagnose: (actor) => diagnoseBreakthroughs({ flags: actor?.flags?.[MODULE_ID], zoneStacks: Number(zoneEffect(actor)?.flags?.jjk5e?.zone) || 0 }),
       repair: repairBreakthroughs, view: breakthroughView } });
+  Hooks.on("updateActor", (actor, changes, options, userId) => {
+    const flags = changes?.flags?.[MODULE_ID];
+    if (flags && (userId !== game.user.id || !options?.jjk5eLedger) &&
+        [BT_FLAG, "breakthroughs", "-=" + BT_FLAG, "-=breakthroughs"].some(key => Object.hasOwn(flags, key))) {
+      refreshBreakthroughManager(actor);
+    }
+  });
   Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
     const rolls = options?.originatingMessage?.rolls ?? [];
     const midiCard = options?.midi?.itemCardUuid;
@@ -9878,68 +9898,195 @@ Hooks.once("ready", () => {
 
 /* ---- v1.18: Cursed Technique Reversals — added automatically once the actor has the feat ---- */
 
+const REVERSAL_FEAT = "Cursed Technique Reversal";
+const REVERSAL_FEAT_ID = "jKbTlrSmPH5djCQ4";
+const REVERSAL_QUERY = `${MODULE_ID}.syncReversals`;
 const reversalQueues = new Map();
-function syncReversals(actor) {
-  if (!actor?.isOwner || actor.type !== "character") return Promise.resolve(0);
+const reversalFeatGrants = new Set();
+
+function sourceItemId(item) {
+  const source = item?._stats?.compendiumSource ?? item?.flags?.core?.sourceId;
+  return typeof source === "string" && source.startsWith("Compendium.") ? source.split(".").at(-1) : null;
+}
+function isReversalFeat(item) {
+  return sourceItemId(item) === REVERSAL_FEAT_ID || normName(baseName(item)) === normName(REVERSAL_FEAT);
+}
+function reversalPrerequisite(actor) {
+  if (!actor || isHeavenlyOnly(actor) || isCursedSpiritPC(actor)) return "Unavailable";
+  if (!hasRCT(actor)) return "NeedRCT";
+  return actor.items.some(isReversalFeat) ? null : "NeedFeat";
+}
+
+function reversalPacks(name) {
+  return [...new Set([jjkPack(name), game.packs.get(`${MODULE_ID}.${name}`)].filter(Boolean))];
+}
+async function reversalCatalog() {
+  const catalog = new Map();
+  const names = new Set();
+  for (const pack of reversalPacks(TECH_PACK)) {
+    const index = await pack.getIndex({ fields: ["flags.jjk5e"] }).catch(err => {
+      console.warn(`${MODULE_ID} | reversal compendium`, err);
+      return [];
+    });
+    for (const doc of index) {
+      if (!doc.flags?.jjk5e?.reversal || !doc.flags.jjk5e.technique || catalog.has(doc._id)) continue;
+      const key = `${normName(doc.flags.jjk5e.technique)}:${normName(baseName(doc))}`;
+      if (names.has(key)) continue;
+      names.add(key);
+      catalog.set(doc._id, { doc, pack });
+    }
+  }
+  return catalog;
+}
+
+function reversalRows(actor, catalog) {
+  const items = [...actor.items];
+  const native = [actor.getFlag(MODULE_ID, "technique"), ...items.map(i => i.flags?.jjk5e?.techniqueRoot)];
+  const techs = new Set(native.filter(name => typeof name === "string" && name).map(normName));
+  const knownNames = new Set([...catalog.values()].map(({ doc }) => normName(doc.flags.jjk5e.technique)));
+  if (!techs.size) for (const item of items) {
+    const flags = item.flags?.jjk5e;
+    if (flags?.reversal) continue;
+    const inferred = normName(flags?.technique ?? (item.type === "feat" ? baseName(item) : ""));
+    if (knownNames.has(inferred)) techs.add(inferred);
+  }
+  const ownedIds = new Set(items.map(sourceItemId));
+  const owned = new Set(items.map(i => normName(baseName(i))));
+  // Vengeful Spirit Manipulation gains the reversal of a technique the character has copied.
+  if (techs.has(normName("Vengeful Spirit Manipulation")) && (ownedIds.has("XiKZVS9s2x5a8XL9") ||
+      owned.has(normName("Duplicated Reversal")) || catalog.has("XiKZVS9s2x5a8XL9"))) {
+    for (const item of items) {
+      const flags = item.flags?.jjk5e;
+      if (item.type === "spell" && flags?.technique && !flags.reversal) techs.add(normName(flags.technique));
+    }
+  }
+  const level = characterLevel(actor);
+  const prereq = reversalPrerequisite(actor);
+  return [...catalog.values()].filter(({ doc }) => techs.has(normName(doc.flags.jjk5e.technique)))
+    .map(({ doc, pack }) => {
+      const need = Number(doc.flags.jjk5e.reversalLevel) || 1;
+      const existing = ownedIds.has(doc._id) || owned.has(normName(baseName(doc)));
+      return { doc, pack, need, existing, blocked: prereq ?? (level < need ? "NeedLevel" : null) };
+    });
+}
+
+function syncReversals(actor, { notify = true } = {}) {
+  if (!actor?.isOwner || actor.type !== "character" || reversalPrerequisite(actor)) return Promise.resolve(0);
+  const gm = game.users?.activeGM;
+  if (gm && gm.id !== game.user.id && gm.query && CONFIG.queries?.[REVERSAL_QUERY]) {
+    return gm.query(REVERSAL_QUERY, { uuid: actor.uuid, notify });
+  }
   const previous = reversalQueues.get(actor.uuid) ?? Promise.resolve();
-  const current = previous.catch(() => {}).then(() => grantActorReversals(actor));
+  const current = previous.catch(() => {}).then(() => grantActorReversals(liveActor(actor), { notify }));
   reversalQueues.set(actor.uuid, current);
   return current.finally(() => {
     if (reversalQueues.get(actor.uuid) === current) reversalQueues.delete(actor.uuid);
   });
 }
-async function grantActorReversals(actor) {
-  if (!actor?.isOwner || actor.type !== "character") return 0;
-  if (!hasRCT(actor) || !actor.items.some((i) => baseName(i) === "Cursed Technique Reversal")) return 0;
-  const techs = new Set([actor.getFlag(MODULE_ID, "technique"), ...actor.items.map(i => i.flags?.jjk5e?.techniqueRoot)].filter(Boolean));
-  // Older characters may only have the taught activities, without a technique root.
-  if (!techs.size) for (const item of actor.items) {
-    if (item.flags?.jjk5e?.technique && !item.flags.jjk5e.reversal) techs.add(item.flags.jjk5e.technique);
-  }
-  if (!techs.size) return 0;
-  const pack = jjkPack(TECH_PACK);
-  if (!pack) return 0;
-  const index = await pack.getIndex({ fields: ["flags.jjk5e"] });
-  const lvl = characterLevel(actor);
-  const owned = new Set(actor.items.map(i => baseName(i)));
-  const ownedSources = new Set(actor.items.map(i => i._stats?.compendiumSource ?? i.flags?.core?.sourceId).filter(Boolean).map(uuid => uuid.split(".").pop()));
-  const eligible = e => e.flags?.jjk5e?.reversal && (Number(e.flags.jjk5e.reversalLevel) || 1) <= lvl;
-  // Duplicated Reversal is passive. An owned base spell identifies the copied technique.
-  const duplicationId = "XiKZVS9s2x5a8XL9";
-  if (techs.has("Vengeful Spirit Manipulation") && (ownedSources.has(duplicationId) || owned.has("Duplicated Reversal") ||
-      index.some(e => e._id === duplicationId && eligible(e)))) {
-    for (const item of actor.items) {
-      const flags = item.flags?.jjk5e;
-      if (item.type === "spell" && flags?.technique && !flags.reversal) techs.add(flags.technique);
-    }
-  }
-  const ids = index.filter(e => eligible(e) && techs.has(e.flags.jjk5e.technique) &&
-    !ownedSources.has(e._id) && !owned.has(baseName(e))).map(e => e._id);
-  if (!ids.length) return 0;
-  const docs = (await Promise.all(ids.map((id) => pack.getDocument(id)))).filter(Boolean).map((d) => {
-    const o = d.toObject();
-    foundry.utils.setProperty(o, "flags.core.sourceId", d.uuid);
-    foundry.utils.setProperty(o, "_stats.compendiumSource", d.uuid);
+async function grantActorReversals(actor, { notify } = {}) {
+  if (!actor?.isOwner || actor.type !== "character" || reversalPrerequisite(actor)) return 0;
+  const catalog = await reversalCatalog();
+  const rows = reversalRows(liveActor(actor), catalog).filter(r => !r.blocked && !r.existing);
+  const sources = new Map(await Promise.all(rows.map(async ({ doc, pack }) => {
+    const fallback = game.packs.get(`${MODULE_ID}.${TECH_PACK}`);
+    const load = source => source?.getDocument(doc._id).catch(err => {
+      console.warn(`${MODULE_ID} | reversal document`, err);
+      return null;
+    });
+    return [doc._id, await load(pack) ?? (fallback !== pack ? await load(fallback) : null)];
+  })));
+  actor = liveActor(actor);
+  if (!actor.isOwner) return 0;
+  const docs = reversalRows(actor, catalog).filter(r => !r.blocked && !r.existing).flatMap(({ doc }) => {
+    const source = sources.get(doc._id);
+    if (!source) return [];
+    const o = source.toObject();
+    foundry.utils.setProperty(o, "flags.core.sourceId", source.uuid);
+    foundry.utils.setProperty(o, "_stats.compendiumSource", source.uuid);
     return o;
   });
-  await actor.createEmbeddedDocuments("Item", docs);
-  if (docs.some(doc => doc.flags?.jjk5e?.dmgScale)) await applyScaling(actor);
-  await chat(actor, `<p><i class="fas fa-rotate-left"></i> ${t("Reversal.Added", { names: docs.map((d) => esc(d.name)).join(", ") })}</p>`);
-  return docs.length;
+  if (!docs.length) return 0;
+  const created = await actor.createEmbeddedDocuments("Item", docs);
+  if (created.some(doc => doc.flags?.jjk5e?.dmgScale)) await applyScaling(actor);
+  if (notify && created.length) await chat(actor, `<p><i class="fas fa-rotate-left"></i> ${t("Reversal.Added", { names: created.map(d => esc(d.name)).join(", ") })}</p>`);
+  return created.length;
+}
+
+async function grantReversalFeat(actor) {
+  if (!game.user.isGM || !actor?.isOwner || actor.type !== "character" || reversalPrerequisite(actor) !== "NeedFeat" ||
+      reversalFeatGrants.has(actor.uuid)) return false;
+  reversalFeatGrants.add(actor.uuid);
+  try {
+    let feat;
+    for (const pack of reversalPacks("jjk5e-feats")) {
+      feat = await pack.getDocument(REVERSAL_FEAT_ID);
+      if (feat) break;
+    }
+    actor = liveActor(actor);
+    if (!feat || !actor?.isOwner || reversalPrerequisite(actor) !== "NeedFeat") return false;
+    const [created] = await actor.createEmbeddedDocuments("Item", [game.items?.fromCompendium?.(feat) ?? feat.toObject()]);
+    if (!created) return false;
+    await syncReversals(actor);
+    return true;
+  } finally {
+    reversalFeatGrants.delete(actor.uuid);
+  }
+}
+
+async function openReversals(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner || actor.type !== "character") return;
+  const catalog = await reversalCatalog();
+  await syncReversals(actor, { notify: false });
+  actor = liveActor(actor);
+  if (!actor.isOwner) return;
+  const rows = reversalRows(actor, catalog);
+  const need = reversalPrerequisite(actor);
+  const canAssign = game.user.isGM && need === "NeedFeat" && rows.length > 0;
+  const list = rows.map(({ doc, blocked, existing, need: level }) =>
+    `<li><strong>${esc(doc.name)}</strong> - ${esc(t(`Reversal.${blocked ?? (existing ? "Learned" : "Ready")}`, { level }))}</li>`).join("");
+  const result = await foundry.applications.api.DialogV2.wait({
+    classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { title: t("Reversal.Manager"), resizable: true },
+    rejectClose: false,
+    content: `<p>${esc(t(`Reversal.${need ?? "Requirements"}`))}</p>` +
+      (list ? `<ul>${list}</ul>` : `<p>${esc(t(catalog.size ? "Reversal.None" : "Reversal.NoCatalog"))}</p>`),
+    buttons: [
+      ...(canAssign ? [{ action: "grant", label: t("Reversal.GrantFeat") }] : []),
+      { action: "close", label: t("Reversal.Close"), default: true }
+    ]
+  });
+  if (result === "grant" && await grantReversalFeat(actor)) refreshPanels(actor);
 }
 
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
-  game.modules.get(MODULE_ID).api.syncReversals = syncReversals;
-  const later = (actor) => setTimeout(() => syncReversals(actor).catch((err) => console.error(`${MODULE_ID} | reversals`, err)), 300);
-  if (isActiveGM()) for (const actor of game.actors ?? []) { if (hasRCT(actor)) later(actor); }
+  Object.assign(game.modules.get(MODULE_ID).api, { syncReversals, openReversals });
+  if (CONFIG.queries) CONFIG.queries[REVERSAL_QUERY] = async ({ uuid, notify } = {}, { user } = {}) => {
+    if (!isActiveGM() || !user?.active || typeof uuid !== "string") return 0;
+    const actor = await fromUuid(uuid).catch(() => null);
+    if (actor?.documentName !== "Actor" || (!user.isGM && !actor.testUserPermission?.(user, "OWNER"))) return 0;
+    return syncReversals(actor, { notify: notify === true });
+  };
+  const later = (actor) => {
+    if (actor?.type === "character" && !reversalPrerequisite(actor)) {
+      setTimeout(() => syncReversals(liveActor(actor)).catch(err => reportError("reversals", err)), 300);
+    }
+  };
+  if (isActiveGM()) for (const actor of engineActors()) later(actor);
   Hooks.on("createItem", (item, options, userId) => {
     if (userId !== game.user.id || item.parent?.documentName !== "Actor" || item.flags?.jjk5e?.reversal) return;
-    if (hasRCT(item.parent) && (baseName(item) === "Cursed Technique Reversal" || /^Reverse Cursed Technique(?: \(Healing Pool\))?$/.test(baseName(item)) || item.flags?.jjk5e?.technique)) later(item.parent);
+    if (isReversalFeat(item) || /^Reverse Cursed Technique(?: \(Healing Pool\))?$/i.test(baseName(item)) ||
+        item.flags?.jjk5e?.technique || item.flags?.jjk5e?.techniqueRoot) later(item.parent);
   });
   Hooks.on("updateItem", (item, changes, options, userId) => {
     if (userId === game.user.id && item.type === "class" && foundry.utils.hasProperty(changes, "system.levels")) later(item.parent);
   });
+  Hooks.on("updateActor", (actor, changes, options, userId) => {
+    if (userId === game.user.id && (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.technique`) ||
+        foundry.utils.hasProperty(changes, "system.details.level"))) later(actor);
+  });
+  Hooks.on("dnd5e.advancementManagerComplete", (manager) => later(manager?.actor));
 });
 
 /* -------------------------------------------- */
@@ -10658,7 +10805,7 @@ function optionalCost(activity, base, actor, { ignoreNext = false } = {}) {
 
 /* ---- RCT awakening ---- */
 
-const hasRCT = (actor) => hasItem(actor, /^Reverse Cursed Technique( \(Healing Pool\))?$/);
+const hasRCT = (actor) => hasItem(actor, /^Reverse Cursed Technique( \(Healing Pool\))?$/i);
 
 /** Awaken the Reverse Cursed Technique: grant its features and 1 Breakthrough (Awakened Understanding). */
 const isCursedSpiritPC = (actor) => !!actor?.items?.some((i) => i.type === "race" && /^Cursed Spirit \(/i.test(baseName(i)));
@@ -11657,7 +11804,7 @@ async function classUnderstanding(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return;
   if (actor.items.some((i) => i.flags?.jjk5e?.classUnderstanding)) return ui.notifications.warn(t("Opt.Understanding.Have"));
-  const bt = Number(actor.getFlag(MODULE_ID, "breakthroughs")) || 0;
+  const bt = breakthroughTotal(actor);
   if (bt < 2) return ui.notifications.warn(t("Feats.Breakthroughs", { need: 2, have: bt }));
   const pack = jjkPack("jjk5e-class-features");
   const docs = pack ? (await pack.getDocuments()).filter((d) => d.flags?.jjk5e?.classUnderstanding) : [];

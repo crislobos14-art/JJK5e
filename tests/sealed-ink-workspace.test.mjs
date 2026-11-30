@@ -46,6 +46,11 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
   append(...children) {
    for (const child of children) { child.parentElement = this; this.children.push(child); }
   }
+  replaceChildren(...children) {
+   for (const child of this.children) child.parentElement = null;
+   this.children = [];
+   this.append(...children);
+  }
   prepend(child) { child.parentElement = this; this.children.unshift(child); }
   replaceWith(child) {
    const parent = this.parentElement;
@@ -85,7 +90,13 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
   document: { activeElement: nativeTab, createElement: tag => new Element(tag) },
   game: {
    i18n: { lang: "es" }, world: { id: "test" }, user: { id: "owner", isGM: false },
-   modules: new Map([["jjk5e", { api: { openPanel: (actor, section) => enginesOpened.push([actor.uuid, section]) } }]]),
+   modules: new Map([["jjk5e", { api: {
+    openPanel: (actor, section) => enginesOpened.push([actor.uuid, section]),
+    openReversals: actor => enginesOpened.push([actor.uuid, "reversals"]),
+    openBreakthroughs: actor => enginesOpened.push([actor.uuid, "breakthroughs"]),
+    recordManualBreakthroughs: actor => enginesOpened.push([actor.uuid, "record"]),
+    breakthroughs: { total: () => 4 }
+   } }]]),
    settings: { get: () => [] }
   },
   window: { localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) } }
@@ -119,6 +130,15 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  await click(section("body"));
  await click(view().children[1].children.at(-1));
  assert.deepEqual(enginesOpened, [[actor.uuid, "body"]]);
+ await click(section("technique"));
+ await click(view().children[1].children.find(child => child.textContent === "Reversals"));
+ await click(section("progression"));
+ await click(view().children[1].children.find(child => child.textContent === "Avances (4)"));
+ assert.ok(!view().children[1].children.some(child => child.textContent === "Registrar avances"));
+ values.game.user.isGM = true;
+ enhanceActorWorkspace(app, root, true);
+ await click(view().children[1].children.find(child => child.textContent === "Registrar avances"));
+ assert.deepEqual(enginesOpened, [[actor.uuid, "body"], [actor.uuid, "reversals"], [actor.uuid, "breakthroughs"], [actor.uuid, "record"]]);
  view().keydown({ key: "Escape", target: section("body"), preventDefault() {}, stopPropagation() {} });
  assert.equal(section("native").attributes.get("aria-pressed"), "true");
  assert.equal(document.activeElement, section("native"));

@@ -277,7 +277,7 @@ Details: `docs/design/advanced-binding-vow-engine.md`.
 
 ## Breakthroughs and barriers (2.23)
 
-**Breakthrough Manager** (JJK panel → Breakthrough Manager). It shows:
+**Breakthrough Manager** (Sealed Ink → Progression → Breakthroughs, or JJK panel → Breakthrough Manager). It shows:
 - total breakthroughs and Black Flashes;
 - critical range and Black Flash range, and the chance per melee attack;
 - The Zone (stacks and time left);
@@ -312,7 +312,7 @@ Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Liv
 - Special Traits: add every tier you reach (Dormant 1, Stirring 6, Awakened 14); HP, ability, speed, senses and
   resistance bonuses are automated per tier.
 - *Unkillable* (+50 HP) and *Unending Cursed Energy Reserves* (+20 CE max, added to your CE pool) are automated.
-- Reversals are in the technique folders but are never added automatically (they need Reverse Cursed Technique).
+- Sealed Ink → Technique → Reversals lists the character's reversals and their requirements. The matching reversal items are added automatically once the character has Reverse Cursed Technique, the Cursed Technique Reversal feat and the required level. The GM can grant the feat from this window.
 - The Vairocana Chaos Table is not part of V.3.1. Curse stat blocks (Chapter 2) are not included.
 
 ## Known limits
