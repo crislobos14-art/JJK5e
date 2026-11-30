@@ -28,6 +28,8 @@ Scout, Shikigami User y Heavenly Restriction delegan la elección de Fuerza o De
 
 Sealed Ink ofrece los Reversals en Técnica y el gestor de Avances en Progresión. La sincronización de inversiones usa el compendio del módulo cuando falta una entrada traducida. El DJ puede conceder la dote a un personaje con RCT y registrar avances manuales en el historial. [#81](https://github.com/crislobos14-art/JJK5e/issues/81)
 
+Los rasgos conservan su tipo y sus actividades al mostrarse en Hechizos. La sincronización al añadir una técnica concede sus habilidades según el nivel y aplica por separado los requisitos de Reversals. La selección de dotes muestra los requisitos de RCT y agrupa el contenido de Creeps and Curses. [#83](https://github.com/crislobos14-art/JJK5e/issues/83)
+
 ## Interpretaciones de reglas de dominio (V.6)
 
 Ver [#23](https://github.com/crislobos14-art/JJK5e/issues/23) y los PR #38–#42.

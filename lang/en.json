@@ -764,7 +764,10 @@
       "NeedsAt": "{name} (technique level {level})",
       "FitTechniqueLocked": "Your technique: {name} — unlocked later",
       "Requires": "requires {list}",
-      "LockedHint": "{n} more feat(s) of your technique unlock with later features."
+      "LockedHint": "{n} more feats are listed with their requirements.",
+      "RCTGroup": "Reverse Cursed Technique (RCT)",
+      "CyCGroup": "Creeps and Curses (CyC)",
+      "RCTHint": "Base RCT has its own progression. The RCT feats here show their unlock requirements."
     },
     "SceneTools": {
       "Panel": "JJK: Open panel",

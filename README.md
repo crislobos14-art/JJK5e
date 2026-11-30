@@ -87,10 +87,18 @@ characters' items to the new built-in compendiums and offers to delete the old i
    1st, 3rd, 6th, 11th and 18th level. The macro **JJK: Choose Innate Technique** still works for existing characters.
    Technique abilities you can activate are **spells** (Spells tab, section *Innate Technique*, school *Cursed Technique*):
    they use no spell slots and spend Cursed Energy from your CE bar when cast. Passive technique features stay as features.
+   Dropping the technique's root feature onto a sheet also syncs the abilities for that level. Use **Sync technique**
+   under **Spells** to recover missing abilities on an existing sheet. Spells also has sections for **Reverse Cursed Technique
+   (RCT)** and **Reversals**, with links to their controls and the learned features.
 4. At every **Ability Score Improvement** the level-up dialog also lists the JJK feats you qualify for
    (prerequisites checked); pick one and press *Take feat*, or use the system's feat browser.
+   RCT feats have their own group and show the reason for a lock. Base RCT is awakened through its own progression.
+   **CyC** stands for *Creeps and Curses*, the supplement. Its feats have a separate group with the same prerequisite checks.
 5. Heavenly Restriction: no Cursed Energy pool; STR/DEX/CON bonuses (+2 at 1st, +1 at 5/9/13/17) and the
    unarmored AC are applied automatically; choose the Ideal (subclass) at level 3.
+
+In the compendia, **Innate Techniques** contains the Reversals folder and a subfolder for the CyC Reversals.
+**Feats** has folders for RCT and CyC, and **Class Features** holds the base RCT feature and its healing pool.
 
 ## Toolbar menu
 

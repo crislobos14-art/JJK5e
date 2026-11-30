@@ -432,11 +432,20 @@
           "color": "#3a1656",
           "packs": [
             "jjk5e-classes",
-            "jjk5e-class-features",
-            "jjk5e-techniques",
             "jjk5e-races",
-            "jjk5e-backgrounds",
-            "jjk5e-feats"
+            "jjk5e-backgrounds"
+          ],
+          "folders": [
+            {
+              "name": "Techniques, Feats & Progression",
+              "sorting": "m",
+              "color": "#4b1d6e",
+              "packs": [
+                "jjk5e-techniques",
+                "jjk5e-feats",
+                "jjk5e-class-features"
+              ]
+            }
           ]
         },
         {

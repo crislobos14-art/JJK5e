@@ -29,10 +29,11 @@ export async function invokeSealedActivity(actor, activity, event = null) {
  try { return await activity.use({event},{configure:true},{}); }
  finally { pendingActors.delete(key); }
 }
-export function combatRows(actor,api) {
+export function combatRows(actor,api,itemIds) {
  if(!actor?.isOwner||typeof api?.combatInteractionActivity!=="function")return [];
  const rows=[];
- for(const item of items(actor))for(const act of activities(item)){
+ const visible = itemIds ? items(actor).filter(item => itemIds.has(item.id)) : items(actor);
+ for(const item of visible)for(const act of activities(item)){
    if(!item.id||!act?.id||!isNativeActivityAvailable(act))continue;
    let meta;
    try{meta=api.combatInteractionActivity(actor,act);}catch{continue;}
