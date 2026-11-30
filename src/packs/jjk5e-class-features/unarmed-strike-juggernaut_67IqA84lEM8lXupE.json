@@ -6,7 +6,7 @@
  "folder": "1ipDZJ01igqpFdub",
  "system": {
   "description": {
-   "value": "<p>Unarmed strike using the <strong>Juggernaut</strong> damage die (<code>@scale.juggernaut.die</code>), which grows with your level.</p>"
+   "value": "<p>Unarmed strike using the <strong>Juggernaut</strong> damage die (<code>@scale.juggernaut.die</code>), which grows with your level. Use Strength for both the attack roll and the damage modifier.</p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -38,7 +38,7 @@
     ],
     "custom": {
      "enabled": true,
-     "formula": "@scale.juggernaut.die"
+     "formula": "@scale.juggernaut.die + @mod"
     }
    }
   },
@@ -66,7 +66,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "fc36c9a3c4"
+   "rev": "1285dd7a53"
   }
  },
  "_key": "!items!67IqA84lEM8lXupE"

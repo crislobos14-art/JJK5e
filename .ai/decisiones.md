@@ -16,6 +16,10 @@ Claude Code implementa, el Codex coordinador define pautas y verifica, y el Chat
 
 Las plantillas de ataques instantáneos se retiran cuando termina Midi-QOL, dejando unos segundos para las animaciones. El uso nativo deja 20 segundos desde la colocación. Se verifica la procedencia de cada zona y se preservan las áreas de duración, concentración, terreno persistente y dominio. [#77](https://github.com/crislobos14-art/JJK5e/issues/77)
 
+## Golpes sin armas de clase
+
+Scout, Shikigami User y Heavenly Restriction delegan la elección de Fuerza o Destreza a D&D 5e mediante el tipo de arma natural y la clasificación de ataque sin armas. Juggernaut y Warrior usan Fuerza. Cada fórmula suma al dado de clase el modificador seleccionado para el ataque. [#79](https://github.com/crislobos14-art/JJK5e/issues/79)
+
 ## Una entrada común para Codex y Claude Code
 
 `AGENTS.md` contiene las reglas comunes y `CLAUDE.md` las importa. El flujo y la memoria se versionan con el módulo para que ambos ordenadores puedan sincronizarlos junto con el código.

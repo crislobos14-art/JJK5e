@@ -6,7 +6,7 @@
  "folder": "hWqAX9TqrOvuq1FE",
  "system": {
   "description": {
-   "value": "<p>Unarmed strike using the <strong>Heavenly Restriction</strong> damage die (<code>@scale.heavenly-restriction.die</code>), which grows with your level. Uses DEX or STR (finesse).</p>"
+   "value": "<p>Unarmed strike using the <strong>Heavenly Restriction</strong> damage die (<code>@scale.heavenly-restriction.die</code>), which grows with your level. Use Strength or Dexterity for both the attack roll and the damage modifier.</p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -16,15 +16,13 @@
    "rules": "2014"
   },
   "type": {
-   "value": "simpleM",
+   "value": "natural",
    "baseItem": ""
   },
   "proficient": 1,
   "equipped": true,
   "quantity": 1,
-  "properties": [
-   "fin"
-  ],
+  "properties": [],
   "range": {
    "value": 5,
    "units": "ft",
@@ -40,7 +38,7 @@
     ],
     "custom": {
      "enabled": true,
-     "formula": "@scale.heavenly-restriction.die"
+     "formula": "@scale.heavenly-restriction.die + @mod"
     }
    }
   },
@@ -68,7 +66,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "013fb00788"
+   "rev": "0f198ea98d"
   }
  },
  "_key": "!items!y4xIe0N1toUfG6a1"

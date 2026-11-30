@@ -6,7 +6,7 @@
  "folder": "7ecbupybBLUFyYzw",
  "system": {
   "description": {
-   "value": "<p>Unarmed strike using the <strong>Warrior</strong> damage die (<code>@scale.warrior.die</code>), which grows with your level.</p>"
+   "value": "<p>Unarmed strike using the <strong>Warrior</strong> damage die (<code>@scale.warrior.die</code>), which grows with your level. Use Strength for both the attack roll and the damage modifier.</p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -38,7 +38,7 @@
     ],
     "custom": {
      "enabled": true,
-     "formula": "@scale.warrior.die"
+     "formula": "@scale.warrior.die + @mod"
     }
    }
   },
@@ -66,7 +66,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "7336af7e1d"
+   "rev": "ccac539937"
   }
  },
  "_key": "!items!ZUp11lbvSeXVpTPm"
