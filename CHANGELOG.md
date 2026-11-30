@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.24.6 - Reversals y Breakthroughs en Sealed Ink
+
+- Técnica → Reversals muestra las inversiones del personaje y sus requisitos. Se añaden al cumplir el nivel requerido y tener RCT y la dote Cursed Technique Reversal, que el DJ puede conceder desde esa ventana.
+- La sincronización recupera las inversiones que faltan en compendios traducidos anteriores y evita duplicados mediante el DJ activo.
+- Progresión → Avances muestra el total y abre el historial. El DJ puede registrar avances manuales desde la ficha.
+
 ## 2.24.5 - Atributos de los golpes sin armas
 
 - Los golpes sin armas de Scout, Shikigami User y Heavenly Restriction permiten elegir Fuerza o Destreza. Juggernaut y Warrior usan Fuerza.
