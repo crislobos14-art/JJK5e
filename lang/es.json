@@ -1159,6 +1159,17 @@
       }
     },
     "Reversal": {
+      "Manager": "Reversals de técnica",
+      "NeedRCT": "Falta despertar la Técnica Maldita Inversa (RCT).",
+      "NeedFeat": "Falta la dote Cursed Technique Reversal.",
+      "NeedLevel": "Se desbloquea al nivel {level}.",
+      "Unavailable": "El personaje no puede aprender inversiones de técnica.",
+      "Learned": "En la ficha",
+      "Ready": "Disponible para incorporar",
+      "None": "El compendio no tiene inversiones asociadas a la técnica del personaje.",
+      "NoCatalog": "El compendio de inversiones no está disponible.",
+      "GrantFeat": "Conceder dote de inversión",
+      "Close": "Cerrar",
       "SilencedAction": "Fallaste la salvación de Sabiduría contra Silencio Maldito y pierdes la acción.",
       "Inactive": "Activa la técnica principal y mantén su efecto para usar esta actividad.",
       "Requirements": "Para usar esta inversión necesitas RCT, Cursed Technique Reversal y el nivel indicado.",

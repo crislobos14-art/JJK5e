@@ -1159,6 +1159,17 @@
       }
     },
     "Reversal": {
+      "Manager": "Technique Reversals",
+      "NeedRCT": "Reverse Cursed Technique (RCT) is required.",
+      "NeedFeat": "The Cursed Technique Reversal feat is required.",
+      "NeedLevel": "Unlocks at level {level}.",
+      "Unavailable": "This character cannot learn technique reversals.",
+      "Learned": "On the sheet",
+      "Ready": "Available to add",
+      "None": "The compendium has no reversals for this character's technique.",
+      "NoCatalog": "The reversal compendium is unavailable.",
+      "GrantFeat": "Grant reversal feat",
+      "Close": "Close",
       "SilencedAction": "You failed the Wisdom save against Cursed Silence and lose the action.",
       "Inactive": "The main technique must still be active to use this activity.",
       "Requirements": "This reversal requires RCT, Cursed Technique Reversal and the listed level.",
