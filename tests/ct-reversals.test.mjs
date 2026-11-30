@@ -257,3 +257,26 @@ test("a full-turn technique spends action, bonus and movement only after resolut
   assert.equal(env.jjk.actionGate(actor, bonus), false);
   assert.equal(env.jjk.combatInteractionState(actor).lockMovement, true);
 });
+
+test("a GM can grant a compendium reversal to a character without RCT or the required level", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { details: { level: 1 } } });
+  const fist = inversions.find(d => d.name === "Fist of Absorbing Power");
+  const pack = "jjk5e.jjk5e-techniques";
+  const source = { ...fist, id: fist._id, documentName: "Item", pack,
+    uuid: `Compendium.${pack}.Item.${fist._id}`, toObject: () => structuredClone(fist) };
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+  env.game.user.isGM = false;
+  assert.equal(await env.jjk.grantCompendiumItem(actor, source), false);
+  assert.equal(actor.items.size, 0);
+  env.game.user.isGM = true;
+  assert.equal(await env.jjk.grantCompendiumItem(actor, source), true);
+  assert.equal(await env.jjk.grantCompendiumItem(actor, source), false);
+  const granted = actor.items.find(item => item.name === fist.name);
+  assert.equal(granted.flags.jjk5e.gmGranted, true);
+  assert.equal(granted._stats.compendiumSource, source.uuid);
+  env.game.user.isGM = false;
+  assert.equal(env.jjk.reversalRequirements(actor, granted), true);
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+});

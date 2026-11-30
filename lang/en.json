@@ -1161,6 +1161,10 @@
         "invalidEvents": "invalid entries"
       }
     },
+    "GMGrant": {
+      "Title": "Grant from compendium (GM)",
+      "Hint": "Choose an item to grant without its acquisition prerequisites."
+    },
     "Reversal": {
       "Manager": "Technique Reversals",
       "NeedRCT": "Reverse Cursed Technique (RCT) is required.",

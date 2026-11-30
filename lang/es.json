@@ -1161,6 +1161,10 @@
         "invalidEvents": "entradas no válidas"
       }
     },
+    "GMGrant": {
+      "Title": "Conceder desde compendio (DJ)",
+      "Hint": "Elige un objeto para concederlo sin sus requisitos de adquisición."
+    },
     "Reversal": {
       "Manager": "Reversals de técnica",
       "NeedRCT": "Falta despertar la Técnica Maldita Inversa (RCT).",

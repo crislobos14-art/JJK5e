@@ -99,6 +99,54 @@ export function spellbookSections(actor, engine) {
  return relevant || rct.length || reversals.length ? { rct, reversals } : null;
 }
 
+function moveFeatureRows(features, destination, items, sectionSelector, label, configure) {
+ const list = destination?.querySelector(".items-list");
+ if (!features || !list) return;
+ const ids = new Set(items.map(item => item.id));
+ const rows = Array.from(features.querySelectorAll("li.item[data-item-id]"))
+   .filter(row => ids.has(row.dataset.itemId));
+ if (!rows.length) return;
+ let section = list.querySelector(sectionSelector);
+ let target = section?.querySelector("ol.item-list");
+ if (!target) {
+  section = el("div", "items-section card");
+  configure(section);
+  const header = el("div", "items-header header");
+  header.append(el("h3", "item-name", label));
+  target = el("ol", "item-list unlist");
+  section.append(header, target);
+  list.prepend(section);
+ }
+ const oldSections = new Set(rows.map(row => row.closest(".items-section")).filter(Boolean));
+ for (const row of rows) target.append(row);
+ for (const previous of oldSections) {
+  if (!previous.querySelector("li.item[data-item-id]")) previous.hidden = true;
+ }
+}
+
+export function organizeNativeItems(app, root) {
+ const actor = liveActor(app);
+ const features = root.querySelector('.tab[data-tab="features"]');
+ const spells = root.querySelector('.tab[data-tab="spells"]');
+ const inventory = root.querySelector('.tab[data-tab="inventory"]');
+ const items = docs(actor?.items).filter(item => item.type === "feat");
+ if (actor?.isOwner && game.user?.isGM && features && !features.querySelector(".jjk-gm-grant")) {
+  const grant = command(app, actor.uuid, tr("Grant from compendium (GM)", "Conceder desde compendio (DJ)"), "openGMGrant");
+  if (grant) {
+   grant.classList.add("jjk-gm-grant");
+   features.prepend(grant);
+  }
+ }
+ moveFeatureRows(features, inventory, items.filter(item =>
+  (item._stats?.compendiumSource ?? item.flags?.core?.sourceId)?.endsWith(".F4uIuhtPqAIOpQvx") ||
+  (item.flags?.[ID] && (item.flags[ID].originalName ?? item.name) === "Cursed Strike")),
+  '.items-section[data-group-type="weapon"]', game.i18n.localize("TYPES.Item.weaponPl"),
+  section => { section.dataset.groupType = "weapon"; });
+ moveFeatureRows(features, spells, items.filter(item => item.flags?.[ID]?.reversal),
+  '.items-section[data-method="technique"]', game.i18n.localize("JJK5E.Spell.Method"),
+  section => { section.dataset.method = "technique"; });
+}
+
 export function enhanceNativeSpellbook(app, root) {
  const actor = liveActor(app);
  const spells = root.querySelector('.tab[data-tab="spells"]');
@@ -108,8 +156,11 @@ export function enhanceNativeSpellbook(app, root) {
   previous?.remove();
   return;
  }
+ const innate = spells.querySelector('.items-section[data-method="technique"]');
+ const visibleInnate = new Set(Array.from(innate?.querySelectorAll("li.item[data-item-id]") ?? [], row => row.dataset.itemId));
  const entries = Object.entries(sections)
-  .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length);
+  .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length)
+  .map(([key, items]) => [key, key === "reversals" ? items.filter(item => !visibleInnate.has(item.id)) : items]);
  const activities = combatRows(actor, api(), new Set(entries.flatMap(([, items]) => items.map(item => item.id))))
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
@@ -339,7 +390,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
   });
   const content=el("div","jjk-workspace-content");content.setAttribute("aria-label",tabs.find(t=>t[0]===shown)?.[1]??"");
   if(shown==="combat"){addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]]]);drawActivities(content,app,actor,s);if(m.ce!==null)drawEnergyHistory(content,app,actor,s);}
-  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncCharacterTechniques"],["Reversals","openReversals"]]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
+  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncCharacterTechniques"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
   else if(shown==="progression"){
