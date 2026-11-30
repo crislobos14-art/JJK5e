@@ -1,0 +1,23 @@
+{
+ "_id": "CyCCursedTools12",
+ "name": "3rd Grade",
+ "folder": "CyCCursedTools01",
+ "pages": [
+  {
+   "_id": "CyCCursedTools32",
+   "name": "3rd Grade",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.4xawfn7p8M2YpySr]{+1 Cursed Weapon}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.6uayf9Eyq12l14vK]{Garb of the Deep Swimmer}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.iE4bz6ZI6l5lDHUx]{Lesser Sealing Talisman}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.hjQesjqaSrmQJip1]{Lesser Warding Talisman}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.aLS3fhjV1CIZFW88]{Lesser Exorcism Talisman}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.aWy3dBCN6jAKpnzU]{Prayer Beads}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.mBC5iQ6ayKZ4ZAfn]{Wailing Bell}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.a2B6PiPfgBADGMlj]{Whistling Bullets}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.qrimLadLvVCCEv29]{Floating Armor}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.SRofjDO3VkcUAnTf]{Blood Spear}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.oPGUNi3OvYyUuLra]{Cursewrought Weapon}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.W24GkN4RCTH8y8Sj]{Cursed Battery}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.upveTsddpSNf6ytw]{Saturated Weapon}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.UDxxuxWPamlQMi8e]{Gauntlets of Oni Power}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.R1cFzU8JlxSDyFze]{Helm of Awareness}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.ux1SOShTMwAQLKH3]{Comprehensive Monocle}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.oqQgt5ShYJIhAt2S]{Repurposed Cursed Corpse (3rd Grade)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.AArfwiim6GSGHMPY]{Necklace of Adaptation}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.toFeShPgzqfklCMQ]{Drink of Pugilism}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.ub6suT6xgSVxYInl]{Cursed Soaked Kukri}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.lAZetBFEmT8tnNUm]{Returning Weapon}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.26VtgUwy20Ovro0l]{Saddle of the Cavalier}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.cZYtKPYoWqoXsK6z]{Shikigami Feed (3rd Grade)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.CeT2zqVZDqnMLHYs]{Spiked Shield}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.r5PjvtMsGJTOqe22]{Staff of the Python}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.ipsjySVLfaLqZMm8]{Purified Salt}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.CYIYdPsyDtmdrcrA]{Slaughter Demon}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.qEKbmtBtycEVm06x]{Collar of the Chained}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.Wn6qH4uh3iL6KVkz]{Mind Sharpener Ring}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.iVSTDndkLUGGJOwi]{Cursed Shot Ammunition}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCCursedTools12.CyCCursedTools32"
+  }
+ ],
+ "_key": "!journal!CyCCursedTools12"
+}

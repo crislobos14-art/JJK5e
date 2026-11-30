@@ -1,0 +1,23 @@
+{
+ "_id": "CyCTechniquesF11",
+ "name": "████ and Light",
+ "folder": "CyCTechniquesF01",
+ "pages": [
+  {
+   "_id": "CyCTechniquesF31",
+   "name": "████ and Light",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yGVI1LXlPXmIANZ7]{Innate Technique: ████ and Light}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.XX6Rnw19OtQjYBnb]{Light Constructs}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HTujAuWtwUzZQr2G]{Light Techniques}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.wgDtozCWclpmllfO]{Hyperspeed}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.CaaEcBGImDyI8hBg]{Maximum: Light Speed}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.YkSDOUb7CYJvTBFE]{Domain Expansion: Reverse Transcendence}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCTechniquesF11.CyCTechniquesF31"
+  }
+ ],
+ "_key": "!journal!CyCTechniquesF11"
+}

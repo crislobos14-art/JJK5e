@@ -1,0 +1,23 @@
+{
+ "_id": "CyCFeatOptions16",
+ "name": "Cursed Techniques (Minor / Major)",
+ "folder": "CyCFeatOptions01",
+ "pages": [
+  {
+   "_id": "CyCFeatOptions36",
+   "name": "Cursed Techniques (Minor / Major)",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.Nri73f4kgMjTimZZ]{Cursed Lotus}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.KyAqoXXWGTIXbp6H]{Flow Technique}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.dHdLie568agJB8YG]{Simple Domain (Minor Cursed Technique)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.FZAIndrkhfffpnws]{Voracity (Minor Innate Technique)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.SRR08wQ8km81jbAP]{Infinity (Minor Innate Technique)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.ZwxLfoV5OBcpSHTo]{Falling Blossom Emotion (Major Cursed Technique)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.jZnNIRzHDCSBUeCQ]{Blazing Courage (Major Innate Technique)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.qTRLGKbqTQR1zWL5]{Stone Cutting Style}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCFeatOptions16.CyCFeatOptions36"
+  }
+ ],
+ "_key": "!journal!CyCFeatOptions16"
+}

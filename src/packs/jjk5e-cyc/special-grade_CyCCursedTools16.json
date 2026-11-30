@@ -1,0 +1,23 @@
+{
+ "_id": "CyCCursedTools16",
+ "name": "Special Grade",
+ "folder": "CyCCursedTools01",
+ "pages": [
+  {
+   "_id": "CyCCursedTools36",
+   "name": "Special Grade",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.haXVAx3MCizMWfsn]{Kamutoke}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.xMHkqTgZNKLXpum3]{Hiten}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.dhj8CjuSUL36AMbj]{Chains of Heaven}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.idRH9Fu06o5H2f6S]{Eternal Peach}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCCursedTools16.CyCCursedTools36"
+  }
+ ],
+ "_key": "!journal!CyCCursedTools16"
+}

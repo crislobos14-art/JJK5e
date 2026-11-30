@@ -1,0 +1,23 @@
+{
+ "_id": "CyCFeatOptions12",
+ "name": "Special Grade Boons",
+ "folder": "CyCFeatOptions01",
+ "pages": [
+  {
+   "_id": "CyCFeatOptions32",
+   "name": "Special Grade Boons",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.AYLNwgkBx5qZJjwj]{Ultimate Cursed Energy Trait}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.v76wgBGXhhGqDcIR]{Shikigami Master}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.y1rdGN24EuzmTzTt]{Unkillable}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.zNfPi0mwLRJTU8GE]{Unending Cursed Energy Reserves}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.xkScBvAk66T02DMY]{Curse Resistance}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.z7zNBuXteH8JNy2X]{Peerless Accuracy}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.lCwdwLaKbYfzPLck]{Swift Techniques}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.YzRvIgjkn0JNqsvE]{Reverse Cursed Master}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.iAlQG6kOGL9vw3aG]{Survivor}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCFeatOptions12.CyCFeatOptions32"
+  }
+ ],
+ "_key": "!journal!CyCFeatOptions12"
+}

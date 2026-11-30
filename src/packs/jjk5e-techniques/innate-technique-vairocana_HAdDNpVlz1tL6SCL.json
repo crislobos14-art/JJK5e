@@ -3,7 +3,7 @@
  "name": "Innate Technique: Vairocana",
  "type": "feat",
  "img": "modules/jjk5e/icons/techniques/vairocana.svg",
- "folder": "8VOHImWMocnXgaTy",
+ "folder": "CpSgW3tLoueRa6XV",
  "system": {
   "description": {
    "value": "<p><em>Innate Technique</em></p><blockquote><p>Harmony and Chaos, the infinite universe that makes up all of creation.</p></blockquote><p>Your innate technique grants you the following features as you gain levels in a class with the Innate Technique feature:</p><ul><li><strong>1st level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.yFuudP4sVGA43MxC]{Harmony}</li><li><strong>3rd level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.5GIEPo1b6c1zyGl0]{Chaos}</li><li><strong>6th level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.UATRcguzxf0S7YgE]{Chaos Amplification}</li><li><strong>11th level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.paRshIeAw9opHQxu]{Balance}</li><li><strong>18th level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.yQ18DyR8axN13pwh]{Domain Expansion: Mandala of Mutual Paradox}</li></ul>",

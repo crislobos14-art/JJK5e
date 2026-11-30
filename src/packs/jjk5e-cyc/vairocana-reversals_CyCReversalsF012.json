@@ -1,0 +1,23 @@
+{
+ "_id": "CyCReversalsF012",
+ "name": "Vairocana Reversals",
+ "folder": "CyCReversalsF001",
+ "pages": [
+  {
+   "_id": "CyCReversalsF032",
+   "name": "Vairocana Reversals",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.bUI5DQpp7zvbRciW]{Cosmic Genesis (Reversal)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.ZvSOk5JO7MypjFsd]{Entropy (Reversal)}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCReversalsF012.CyCReversalsF032"
+  }
+ ],
+ "_key": "!journal!CyCReversalsF012"
+}

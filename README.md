@@ -97,8 +97,18 @@ characters' items to the new built-in compendiums and offers to delete the old i
 5. Heavenly Restriction: no Cursed Energy pool; STR/DEX/CON bonuses (+2 at 1st, +1 at 5/9/13/17) and the
    unarmored AC are applied automatically; choose the Ideal (subclass) at level 3.
 
-In the compendia, **Innate Techniques** contains the Reversals folder and a subfolder for the CyC Reversals.
-**Feats** has folders for RCT and CyC, and **Class Features** holds the base RCT feature and its healing pool.
+In the Compendium tab, open **JJK 5e V.6 → Creeps and Curses (CyC) → CyC: Creeps and Curses** to browse
+the supplement by techniques, Reversals, feats and character options, or cursed tool grade. The index links
+to the original entries in the module packs.
+
+| Content | Folder in the original compendium |
+|---|---|
+| CyC techniques and their starting features | **Innate Techniques → Innate Techniques (choose at 1st level) → Creeps and Curses (CyC)** |
+| All CT Reversals | **Innate Techniques → Cursed Technique Reversals**, with a **Creeps and Curses (CyC)** subfolder |
+| CyC feats, Special Traits, Special Grade Boons, Heavenly Pacts, and minor/major techniques | **Feats → Feats → Creeps and Curses (CyC)** |
+| CyC cursed tools | **Equipment & Cursed Tools → Creeps and Curses Tools** |
+| RCT and its healing pool | **Class Features → Reverse Cursed Technique (RCT)** |
+| RCT feats | **Feats → Feats → Reverse Cursed Technique (RCT) Feats** |
 
 ## Toolbar menu
 

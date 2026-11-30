@@ -1,0 +1,23 @@
+{
+ "_id": "CyCTechniquesF12",
+ "name": "Vairocana",
+ "folder": "CyCTechniquesF01",
+ "pages": [
+  {
+   "_id": "CyCTechniquesF32",
+   "name": "Vairocana",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HAdDNpVlz1tL6SCL]{Innate Technique: Vairocana}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yFuudP4sVGA43MxC]{Harmony}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.5GIEPo1b6c1zyGl0]{Chaos}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.UATRcguzxf0S7YgE]{Chaos Amplification}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.paRshIeAw9opHQxu]{Balance}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yQ18DyR8axN13pwh]{Domain Expansion: Mandala of Mutual Paradox}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCTechniquesF12.CyCTechniquesF32"
+  }
+ ],
+ "_key": "!journal!CyCTechniquesF12"
+}

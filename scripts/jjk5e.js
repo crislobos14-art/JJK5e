@@ -5563,7 +5563,12 @@ Hooks.once("ready", () => {
     if (userId === game.user.id && (bf === true || (bf && typeof bf === "object"))) animateBlackFlash(actor);
   });
   // Only edits inside the feats compendium change the picker; actor items (CE spends…) do not.
-  Hooks.on("updateItem", (item) => { if (item.pack && item.pack === jjkPack("jjk5e-feats")?.collection) featDocsCache = null; });
+  for (const event of ["createItem", "updateItem", "deleteItem"]) {
+    Hooks.on(event, (item) => {
+      if (item.parent || ![`${MODULE_ID}.jjk5e-feats`, "world.jjk5e-feats"].includes(item.pack)) return;
+      featDocsCache.delete(game.packs.get(item.pack));
+    });
+  }
   Hooks.on("createActiveEffect", (effect) => {
     if (!isActiveGM() || !(effect.flags?.jjk5e?.burnout || effect.flags?.jjk5e?.kind === "burnout")) return;
     const actor = effect.parent;

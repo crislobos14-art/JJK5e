@@ -1,0 +1,23 @@
+{
+ "_id": "CyCCursedTools15",
+ "name": "1st Grade",
+ "folder": "CyCCursedTools01",
+ "pages": [
+  {
+   "_id": "CyCCursedTools35",
+   "name": "1st Grade",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.6saiHqPvIY1YMOXW]{Demon-Culling Greatsword}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.IV8C8dEZMrB7Zj60]{Tempest Ring}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.MLUoaYoFtXjbRNNH]{Gauntlets of Life Catching}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.00svp0IVyb6hUUB9]{Gradient Armor of Curse Resistance}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.yMf8wQuycSMp1VuC]{Nyoi Staff}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.ipotsu3ZfbfCQcm1]{Shikigami Feed (1st Grade)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.iXnKt8BoaWd732aU]{Cursed Zipper}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.LMyOmZN0EyllkS3Y]{Seki}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.3FJJtpPZUyrZ2uP5]{Fuko}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCCursedTools15.CyCCursedTools35"
+  }
+ ],
+ "_key": "!journal!CyCCursedTools15"
+}

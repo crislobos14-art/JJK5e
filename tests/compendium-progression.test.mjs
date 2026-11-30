@@ -47,6 +47,43 @@ test("Reversals, CyC feats and RCT features point to their named compendium fold
   for (const doc of rctFeatures) assert.ok(hasFolder(features, doc, /Reverse Cursed Technique \(RCT\)/), doc.name);
 });
 
+test("the CyC index covers the canonical items in every section exactly once", () => {
+  const paths = [
+    [techniques, "CcTechniqueFld01"],
+    [techniques, "CcReversalFold01"],
+    [feats, "qkaD9DR0W1Kb83P0"],
+    [read("../data/jjk5e-equipment.json"), "9CctwW5fRxiomRXP"]
+  ];
+  const expected = new Set();
+  for (const [pack, folderId] of paths) {
+    const section = pack.folders.find(folder => folder._id === folderId);
+    assert.ok(section, folderId);
+    const folders = new Set([folderId, ...pack.folders.filter(folder => folder.folder === folderId).map(folder => folder._id)]);
+    for (const doc of pack.documents.filter(doc => folders.has(doc.folder))) {
+      expected.add(`Compendium.jjk5e.${pack.name}.Item.${doc._id}`);
+    }
+  }
+  const catalog = "../src/packs/jjk5e-cyc/";
+  const documents = readdirSync(new URL(catalog, import.meta.url))
+    .filter(name => name.endsWith(".json")).map(name => read(catalog + name));
+  const folders = new Set(documents.filter(doc => doc.type === "JournalEntry").map(doc => doc._id));
+  assert.equal(folders.size, paths.length);
+  const usedFolders = new Set();
+  const links = [];
+  for (const doc of documents.filter(doc => doc.pages)) {
+    assert.ok(folders.has(doc.folder), doc.name);
+    usedFolders.add(doc.folder);
+    for (const page of doc.pages) {
+      for (const match of page.text.content.matchAll(/@UUID\[([^\]]+)\]/g)) links.push(match[1]);
+    }
+  }
+  assert.deepEqual(usedFolders, folders);
+  assert.equal(links.length, expected.size);
+  assert.deepEqual(new Set(links), expected);
+  assert.equal(techniques.documents.filter(doc => doc.flags?.jjk5e?.techniqueRoot &&
+    hasFolder(techniques, doc, /Creeps and Curses/)).length, 2);
+});
+
 function compendium(id, docs) {
   return {
     getIndex: async () => docs,
