@@ -96,6 +96,20 @@ test("the Reversals dialog shows locked entries and the GM can grant the qualify
   assert.deepEqual(env.errors, []);
 });
 
+test("using a reversal requires RCT, the reversal feat and its minimum level", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { details: { level: 5 } }, items: [reversalFeat] });
+  const fist = inversions.find(d => d.name === "Fist of Absorbing Power");
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+  await actor.createEmbeddedDocuments("Item", [rct]);
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+  await actor.update({ "system.details.level": 6 });
+  assert.equal(env.jjk.reversalRequirements(actor, fist), true);
+  await actor.items.find(item => item.name === reversalFeat.name).delete();
+  assert.equal(env.jjk.reversalRequirements(actor, fist), false);
+});
+
 test("active GM synchronization checks the requesting player owns the actor", async () => {
   const env = createEnv();
   await env.boot();

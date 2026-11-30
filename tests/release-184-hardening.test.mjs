@@ -40,8 +40,7 @@ test("Simple Domain re-resolves the ward, prevents double absorption and rejects
   const b=await absorb(effect,9,"two");assert.equal(b.overflow,4);assert.equal(b.hp,0);
   wards.delete(effect.id);assert.equal(await absorb(effect,4,"three"),null);
 });
-test("authority checks and reversal prerequisites are present",()=>{
+test("authority checks are present",()=>{
   assert.ok(read("scripts/jjk5e-ce-engine.mjs").includes("commitRestExchange(actor,d.restId,d.amount,{requester:user})"));
   assert.ok(source.includes("actor.flags.jjk5e.personalFor!==summoner.uuid"));
-  assert.ok(source.includes('!hasRCT(actor) || !actor.items.some((i) => baseName(i) === "Cursed Technique Reversal")'));
 });
