@@ -973,8 +973,8 @@ function isClaimedDomainReaction(actor,activity){
   return !!claim?.id && Number(claim.expires)>nowMs();
 }
 function reversalRequirements(actor, item) {
-  return !reversalPrerequisite(actor) &&
-    characterLevel(actor) >= (Number(item.flags.jjk5e.reversalLevel) || 1);
+  return item.flags.jjk5e.gmGranted === true || (!reversalPrerequisite(actor) &&
+    characterLevel(actor) >= (Number(item.flags.jjk5e.reversalLevel) || 1));
 }
 function reversalFollowUpAllowed(actor, activity) {
   if (!activity?.item?.flags?.jjk5e?.reversal) return true;
@@ -1816,20 +1816,27 @@ async function dedupeMulticlass(actor) {
 }
 
 function onPreCreateItem(item, data, options, userId) {
-  if (userId !== game.user.id || !setting("checkPrereqs")) return;
+  if (userId !== game.user.id) return;
   const actor = item.parent;
-  if (actor?.documentName !== "Actor" || options?.jjk5eSkipPrereq) return;
+  if (actor?.documentName !== "Actor") return;
+  if (game.user.isGM) {
+    if (item.flags?.jjk5e?.reversal && !reversalRequirements(actor, item)) {
+      item.updateSource({ "flags.jjk5e.gmGranted": true });
+    }
+    return;
+  }
+  if (!setting("checkPrereqs") || options?.jjk5eSkipPrereq) return;
   const mc = multiclassProblems(actor, item);
   if (mc.length) {
     ui.notifications.warn(t("Multiclass.Blocked", { name: item.name, list: mc.join("; ") }), { permanent: false });
-    if (setting("strictPrereqs") && !game.user.isGM) return false;
+    if (setting("strictPrereqs")) return false;
   }
   const missing = missingPrereqs(actor, item);
   if (missing.length) {
     ui.notifications.warn(t("Feats.Missing", { name: item.name, list: missing.join("; ") }), { permanent: false });
     // dnd5e advancement creates a level's features and feats in one batch: prerequisites granted in the same
     // batch are not on the actor yet, so never block there (warning only).
-    if (setting("strictPrereqs") && !game.user.isGM && !options?.isAdvancement) return false;
+    if (setting("strictPrereqs") && !options?.isAdvancement) return false;
   }
 }
 
@@ -10010,6 +10017,7 @@ function reversalRows(actor, catalog) {
     const inferred = normName(flags?.technique ?? (item.type === "feat" ? baseName(item) : ""));
     if (knownNames.has(inferred)) techs.add(inferred);
   }
+  const granted = items.filter(item => item.flags?.jjk5e?.reversal && item.flags.jjk5e.gmGranted);
   const ownedIds = new Set(items.map(sourceItemId));
   const owned = new Set(items.map(i => normName(baseName(i))));
   // Vengeful Spirit Manipulation gains the reversal of a technique the character has copied.
@@ -10022,11 +10030,12 @@ function reversalRows(actor, catalog) {
   }
   const level = characterLevel(actor);
   const prereq = reversalPrerequisite(actor);
-  return [...catalog.values()].filter(({ doc }) => techs.has(normName(doc.flags.jjk5e.technique)))
+  const wasGranted = doc => granted.some(item => sourceItemId(item) === doc._id || baseName(item) === baseName(doc));
+  return [...catalog.values()].filter(({ doc }) => techs.has(normName(doc.flags.jjk5e.technique)) || wasGranted(doc))
     .map(({ doc, pack }) => {
       const need = Number(doc.flags.jjk5e.reversalLevel) || 1;
       const existing = ownedIds.has(doc._id) || owned.has(normName(baseName(doc)));
-      return { doc, pack, need, existing, blocked: prereq ?? (level < need ? "NeedLevel" : null) };
+      return { doc, pack, need, existing, blocked: wasGranted(doc) ? null : prereq ?? (level < need ? "NeedLevel" : null) };
     });
 }
 
@@ -10093,6 +10102,62 @@ async function grantReversalFeat(actor) {
   }
 }
 
+const gmGrantPending = new Set();
+
+async function grantCompendiumItem(actor, source) {
+  if (!game.user.isGM || !actor?.isOwner || source?.documentName !== "Item") return false;
+  if (!/^(?:jjk5e\.|world\.)jjk5e-/.test(String(source.pack ?? ""))) return false;
+  const key = `${actor.uuid}:${source.id}`;
+  if (gmGrantPending.has(key)) return false;
+  gmGrantPending.add(key);
+  try {
+    const existing = actor.items.find(item => (sourceItemId(item) === source.id ||
+      (item.type === source.type && normName(baseName(item)) === normName(baseName(source)))) &&
+      !source.system?.prerequisites?.repeatable);
+    if (existing) {
+      if (existing.flags?.jjk5e?.reversal && !existing.flags.jjk5e.gmGranted) {
+        await existing.setFlag(MODULE_ID, "gmGranted", true);
+        return true;
+      }
+      return false;
+    }
+    const data = game.items?.fromCompendium?.(source) ?? source.toObject();
+    foundry.utils.setProperty(data, "_stats.compendiumSource", source.uuid);
+    foundry.utils.setProperty(data, "flags.core.sourceId", source.uuid);
+    if (data.flags?.jjk5e?.reversal) foundry.utils.setProperty(data, "flags.jjk5e.gmGranted", true);
+    const created = await actor.createEmbeddedDocuments("Item", [data], { jjk5eSkipPrereq: true });
+    return created.length > 0;
+  } finally {
+    gmGrantPending.delete(key);
+  }
+}
+
+async function openGMGrant(actor) {
+  if (!game.user.isGM || !actor?.isOwner) return;
+  const packs = new Map();
+  for (const pack of game.packs.values()) {
+    if (pack.documentName !== "Item" || !/^(?:jjk5e\.|world\.)jjk5e-/.test(pack.collection)) continue;
+    const name = pack.collection.split(".").at(-1);
+    packs.set(name, jjkPack(name));
+  }
+  const title = t("GMGrant.Title");
+  const select = (field, options) => `<select name="${field}">${options}</select>`;
+  const option = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`;
+  const name = await promptField(title, select("pack", [...packs].map(([id, pack]) => option(id, pack.title ?? id)).join("")), "pack");
+  if (!packs.has(name)) return;
+  const byId = new Map();
+  for (const pack of preferredCompendia(name)) {
+    for (const entry of await pack.getIndex()) if (!byId.has(entry._id)) byId.set(entry._id, { entry, pack });
+  }
+  const choices = [...byId.values()].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
+  const id = await promptField(title, `<p>${esc(t("GMGrant.Hint"))}</p>` +
+    select("item", choices.map(({ entry }) => option(entry._id, entry.name)).join("")), "item");
+  const result = byId.get(id);
+  if (!result || !game.user.isGM || !actor.isOwner) return;
+  const item = await result.pack.getDocument(id);
+  if (await grantCompendiumItem(actor, item)) ui.notifications.info(t("ASI.Taken", { name: item.name }));
+}
+
 async function openReversals(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner || actor.type !== "character") return;
@@ -10113,15 +10178,17 @@ async function openReversals(actor) {
       (list ? `<ul>${list}</ul>` : `<p>${esc(t(catalog.size ? "Reversal.None" : "Reversal.NoCatalog"))}</p>`),
     buttons: [
       ...(canAssign ? [{ action: "grant", label: t("Reversal.GrantFeat") }] : []),
+      ...(game.user.isGM ? [{ action: "grantItem", label: t("GMGrant.Title") }] : []),
       { action: "close", label: t("Reversal.Close"), default: true }
     ]
   });
   if (result === "grant" && await grantReversalFeat(actor)) refreshPanels(actor);
+  if (result === "grantItem") await openGMGrant(actor);
 }
 
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
-  Object.assign(game.modules.get(MODULE_ID).api, { syncReversals, openReversals });
+  Object.assign(game.modules.get(MODULE_ID).api, { syncReversals, openReversals, openGMGrant, grantCompendiumItem });
   if (CONFIG.queries) CONFIG.queries[REVERSAL_QUERY] = async ({ uuid, notify } = {}, { user } = {}) => {
     if (!isActiveGM() || !user?.active || typeof uuid !== "string") return 0;
     const actor = await fromUuid(uuid).catch(() => null);

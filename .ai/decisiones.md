@@ -36,6 +36,10 @@ El compendio de consulta CyC enlaza a las entradas originales para que los objet
 
 Las tablas de consulta y tirada enlazan a los mismos objetos que las fichas. Las tiradas de catálogo sirven para consultar opciones de personaje con sus requisitos. Los pesos de los resultados de reglas coinciden con el ancho de sus rangos para que Foundry pueda normalizarlos sin modificar las probabilidades. [#85](https://github.com/crislobos14-art/JJK5e/issues/85)
 
+## Concesión de objetos por el DJ
+
+La concesión manual de una inversión guarda la excepción en el objeto del actor para que el propietario pueda usarla. La sincronización automática sigue aplicando los requisitos. La ficha recoloca las filas nativas de rasgos para conservar actividades, usos y datos en actores existentes. [#87](https://github.com/crislobos14-art/JJK5e/issues/87)
+
 ## Interpretaciones de reglas de dominio (V.6)
 
 Ver [#23](https://github.com/crislobos14-art/JJK5e/issues/23) y los PR #38–#42.

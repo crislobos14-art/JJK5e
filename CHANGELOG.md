@@ -1,4 +1,8 @@
 # Changelog
+## 2.24.9 - Concesiones del DJ y secciones en la ficha
+- El DJ puede conceder dotes, técnicas, Reversals y otros objetos de los compendios JJK desde la ficha, sin requisitos de adquisición. Una inversión concedida por el DJ conserva su permiso de uso al pasar el turno al jugador.
+- Cursed Strike aparece en **Inventario → Weapons**. Los Reversals aparecen en **Hechizos → Innate Technique**, incluidos los que se guardaron como rasgos en fichas anteriores.
+
 ## 2.24.8 - Tablas de CyC, Reversals y RCT
 - Las 16 secciones del catálogo de CyC tienen tablas con enlaces y datos de consulta como nivel, coste de EM registrado, requisitos y sintonización.
 - **Rules → Cursed Technique Reversals & RCT** reúne los 95 Reversals y los rasgos y dotes de RCT.

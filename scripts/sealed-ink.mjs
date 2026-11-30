@@ -1,4 +1,4 @@
-import { enhanceActorWorkspace, enhanceNativeSpellbook } from "./sealed-ink-workspace.mjs";
+import { enhanceActorWorkspace, enhanceNativeSpellbook, organizeNativeItems } from "./sealed-ink-workspace.mjs";
 import { enhanceCharacterCreation } from "./sealed-ink-creator.mjs";
 import { enhanceCombatInteraction } from "./sealed-ink-combat.mjs";
 /**
@@ -620,6 +620,7 @@ function apply(app, element) {
   root.dataset.jjkMotion = motion;
   if (actor) {
     renderLinks(app, root, actor, sealed);
+    organizeNativeItems(app, root);
     enhanceNativeSpellbook(app, root);
   }
   rememberNativeTab(app, root);
