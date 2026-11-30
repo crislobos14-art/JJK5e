@@ -109,8 +109,7 @@ export function enhanceNativeSpellbook(app, root) {
   return;
  }
  const entries = Object.entries(sections)
-  .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length)
-  .map(([key, items]) => [key, items.filter(item => item.type !== "spell")]);
+  .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length);
  const activities = combatRows(actor, api(), new Set(entries.flatMap(([, items]) => items.map(item => item.id))))
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));

@@ -163,6 +163,7 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  actor.items.push(
   { id: "regular", name: "Blue", type: "spell", flags: { jjk5e: { technique: "Limitless" } } },
   { id: "red", name: "Reversal Red", type: "feat", flags: { jjk5e: { reversal: true } } },
+  { id: "entropy", name: "Entropy (Reversal)", type: "spell", flags: { jjk5e: { reversal: true } } },
   { id: "heal", name: "Energía inversa", type: "feat", flags: { jjk5e: { originalName: "Reverse Cursed Technique" } } }
  );
  enhanceNativeSpellbook(app, root);
@@ -174,6 +175,7 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  assert.equal(rct.children[0].textContent, "Energía inversa (RCT)");
  assert.equal(rct.children[1].children[0].textContent, "Energía inversa");
  assert.equal(reversals.children[1].children[0].textContent, "Reversal Red");
+ assert.equal(reversals.children[2].children[0].textContent, "Entropy (Reversal)");
  await click(rct.children.find(child => child.textContent === "Controles de RCT"));
  assert.deepEqual(enginesOpened.at(-1), [actor.uuid, "body"]);
 });
