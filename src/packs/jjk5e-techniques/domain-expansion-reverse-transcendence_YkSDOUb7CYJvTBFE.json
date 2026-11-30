@@ -35,7 +35,7 @@
      "spellSlot": false
     },
     "range": {
-     "value": "5",
+     "value": "175",
      "units": "ft",
      "override": true
     },
@@ -64,9 +64,7 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
     }
@@ -268,7 +266,7 @@
    "domainActivity": "DczLnYNBf6SfDsgC",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "df5899f750"
+   "rev": "18f3443df5"
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",

@@ -41,7 +41,7 @@
     "target": {
      "template": {
       "type": "line",
-      "size": "120",
+      "size": "120 + 80 * floor(min(@details.level, 18) / 18) + 100 * floor(min(@details.level, 20) / 20)",
       "width": "5",
       "units": "ft",
       "count": "1",
@@ -80,9 +80,7 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
     },
@@ -144,7 +142,21 @@
     },
     "damage": {
      "onSave": "none",
-     "parts": []
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "20"
+       },
+       "scaling": {}
+      }
+     ]
     }
    }
   },
@@ -190,7 +202,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "9179d74645"
+   "rev": "517433da7c"
   }
  },
  "effects": [

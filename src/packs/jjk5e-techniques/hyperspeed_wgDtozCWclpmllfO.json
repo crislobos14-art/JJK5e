@@ -30,8 +30,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -141,7 +141,7 @@
    "spellFrom": "feat",
    "automationNotes": "Melee hit with the construct: teleport 10 ft.",
    "automation": "automated",
-   "rev": "7f6a02f243"
+   "rev": "929b89cd47"
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",
