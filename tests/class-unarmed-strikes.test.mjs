@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { createEnv } from "./harness/foundry-mock.mjs";
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 const all = read("data/jjk5e-class-features.json").documents;
@@ -29,4 +30,20 @@ test("class strikes let Foundry select the permitted attack ability and use it i
     assert.equal(strike.damage.includeBase, true, item.name);
     assert.deepEqual(system.damage.base.custom, { enabled: true, formula: `@scale.${slug}.die + @mod` }, item.name);
   }
+});
+
+test("Midi damage keeps the chosen attack ability, including a lower Strength modifier", async () => {
+  const env = createEnv();
+  await env.boot();
+  const item = all.find(entry => entry._id === "Yy62dZtJZ2whinnL");
+  const raw = Object.values(item.system.activities)[0];
+  const activity = { ...raw, id: raw._id, item };
+  const workflow = { attackRoll: { options: { ability: "str" } } };
+  const damage = {};
+  await env.Hooks.run("midi-qol.preDamageRoll", workflow, activity, damage);
+  assert.equal(damage.ability, "str");
+  const unrelated = {};
+  await env.Hooks.run("midi-qol.preDamageRoll", workflow, { ...activity, id: "unrelated" }, unrelated);
+  assert.deepEqual(unrelated, {});
+  assert.deepEqual(env.errors, []);
 });
