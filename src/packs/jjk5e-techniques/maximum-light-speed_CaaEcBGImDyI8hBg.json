@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/techniques/and-light.svg",
  "system": {
   "description": {
-   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>████ and Light — Innate Technique (11th level)</em></p><p>At 11th level, you have learned to imbue your body with killing intent to momentarily give it the properties of light. As an action for 8 CE, you instantaneously move in a 5 ft wide, 120 feet long line. All creatures in that line must make a Constitution saving throw or take 18d10 radiant damage and be knocked prone on a failed save or take half as much damage and not be knocked prone on a successful save. However, this technique risks tearing your body apart. For every creature, object, or structure you move through, you must make a Constitution saving throw against your Cursed Energy save DC. On a failed save, you take 20 bludgeoning damage. If used at Maximum Output, objects and structures take maximum damage and creatures with a Constitution score lower than your CE score automatically fail the saving throw. At 18th level, the length of the line increases to 200 ft and becomes 300 ft at 20th level.</p>",
+   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Dark and Light — Innate Technique (11th level)</em></p><p>At 11th level, you have learned to imbue your body with killing intent to momentarily give it the properties of light. As an action for 8 CE, you instantaneously move in a 5 ft wide, 120 feet long line. All creatures in that line must make a Constitution saving throw or take 18d10 radiant damage and be knocked prone on a failed save or take half as much damage and not be knocked prone on a successful save. However, this technique risks tearing your body apart. For every creature, object, or structure you move through, you must make a Constitution saving throw against your Cursed Energy save DC. On a failed save, you take 20 bludgeoning damage. If used at Maximum Output, objects and structures take maximum damage and creatures with a Constitution score lower than your CE score automatically fail the saving throw. At 18th level, the length of the line increases to 200 ft and becomes 300 ft at 20th level.</p>",
    "chat": ""
   },
   "source": {
@@ -198,11 +198,11 @@
    "ceCosts": {
     "tW4lM8f36bJueMrg": 8
    },
-   "technique": "████ and Light",
+   "technique": "Dark and Light",
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "517433da7c"
+   "rev": "9f4aba63a1"
   }
  },
  "effects": [
@@ -240,7 +240,7 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "████ and Light"
+     "technique": "Dark and Light"
     }
    },
    "_key": "!items.effects!CaaEcBGImDyI8hBg.bdyobhpKI0PKYbzv"

@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/techniques/and-light.svg",
  "system": {
   "description": {
-   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>████ and Light Reversal — requires Reverse Cursed Technique. Not added automatically.</em></p><p>As a bonus action for 4 cursed energy, you mold killing intent into a bar of darkness in a free hand. This weapon lasts for 1 minute and counts as a simple melee weapon with which you are proficient. It deals 4d8 necrotic damage on a hit and has the finesse, light, and thrown properties (range 20/60). Additionally, you can use your Cursed Energy modifier for attack and damage rolls using this weapon. If you drop the weapon or throw it, it dissipates and reappears in your hand. On a hit with this weapon, a creature’s speed is halved until the end of their next turn. This does not stack.</p>",
+   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Dark and Light Reversal — requires Reverse Cursed Technique. Not added automatically.</em></p><p>As a bonus action for 4 cursed energy, you mold killing intent into a bar of darkness in a free hand. This weapon lasts for 1 minute and counts as a simple melee weapon with which you are proficient. It deals 4d8 necrotic damage on a hit and has the finesse, light, and thrown properties (range 20/60). Additionally, you can use your Cursed Energy modifier for attack and damage rolls using this weapon. If you drop the weapon or throw it, it dissipates and reappears in your hand. On a hit with this weapon, a creature’s speed is halved until the end of their next turn. This does not stack.</p>",
    "chat": ""
   },
   "source": {
@@ -162,11 +162,11 @@
    "ceCosts": {
     "7B4chJWglItc6EQW": 4
    },
-   "technique": "████ and Light",
+   "technique": "Dark and Light",
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ad670abdfa"
+   "rev": "09178960a1"
   }
  },
  "folder": "CcReversalFold01",

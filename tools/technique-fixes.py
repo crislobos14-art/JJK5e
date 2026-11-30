@@ -6303,7 +6303,7 @@ def light(S):
     scale(lt, cone, RAIN)
     cost(lt, cone, 3, 1, f"3 + {CEMOD}")
     dw = a["dVjIsbJKfQ0R0yOC"]
-    dw["name"] = "████ of Dawn (2 CE): 30 ft"
+    dw["name"] = "Dark of Dawn (2 CE): 30 ft"
     dw["range"], dw["target"] = RANGE_SELF, sphere(30)
     dw["target"]["affects"]["type"] = "enemy"
     dw["damage"] = {"onSave": "half", "parts": [dice(2, 10, ["radiant"], bonus=CEMOD)]}
@@ -8156,7 +8156,7 @@ TECHNIQUES = {"Antigravity System": antigravity_system,
               "Vairocana": vairocana,
               "Vengeful Spirit Manipulation": vengeful_spirit,
               "Voracity": voracity,
-              "████ and Light": light,
+              "Dark and Light": light,
               "_leftovers": leftovers,
               "_sanitize": sanitize,
               "_feats": feat_fixes,

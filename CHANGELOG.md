@@ -969,7 +969,7 @@ Revisé las 81 técnicas rasgo por rasgo contra el manual (salvaciones, tipos de
 ## 1.53.0 — Análisis profundo: manual V.6 vs módulo
 Comparé el manual (V.6 + Creeps & Curses) con todos los compendios y revisé el código con ESLint.
 
-- **Cobertura**: las 79 técnicas del manual (+ Vairocana y ████ and Light de C&C) y sus rasgos están en el módulo; los 317 dotes del manual existen; textos de técnicas y dotes coinciden ≥85–90 % con el manual. Clases: dados de golpe, salvaciones, ASI y nivel de cada rasgo coinciden con las tablas. Armas: daño, tipo, propiedades y precio ($100 = 1 po) correctos; armaduras: CA, DES máx. y desventaja en Sigilo correctas.
+- **Cobertura**: las 79 técnicas del manual (+ Vairocana y Dark and Light de C&C) y sus rasgos están en el módulo; los 317 dotes del manual existen; textos de técnicas y dotes coinciden ≥85–90 % con el manual. Clases: dados de golpe, salvaciones, ASI y nivel de cada rasgo coinciden con las tablas. Armas: daño, tipo, propiedades y precio ($100 = 1 po) correctos; armaduras: CA, DES máx. y desventaja en Sigilo correctas.
 - **Dotes de técnica arreglados (43)**: salvaciones sin resultado (Aerokinesis, Air Bomber, Black Belt, Fox Fire, Funny Faces, Imbued Weapon, Improved Bindings, Black Hole, Hurricane, World Cutting Slash, Nail Volley, Shooting Star, Veil, Weapon Breaker, Weight of Judgment, Surprise Present, Shield Master…), ataques sin daño (Cadence, Block Strike, Elbow Blades, Minimum: Uzumaki, Sword of Michael, Spatial Shatter, Polearm Master, Charger, Sentinel, GWM con −5/+10…) y costes de CE del manual que faltaban (Flowing Red Scale: Stack 6/3, Crippling Neurotoxin +8, Immobilized Limbs +1, Tyrant Shikigami 1/2/4, Crippling Strikes +1, Blessing of Fortune 1, Maculation, Typhoon +2).
 - **Pure Energy Efficiency**: ahora también se aplica a quien recibe tu Circuit (antes solo al lanzador).
 - Equipo y rasgos de clase entran en la revisión automática: Comprehensive Monocle, Poison Jar, Cursed Tanto, Chains of Heaven, Fighting Style y Technique Creativity corregidos.
@@ -997,7 +997,7 @@ Comparé el manual (V.6 + Creeps & Curses) con todos los compendios y revisé el
 - **Ten Shadows**: Shadow Storage y prisión de sombra, Light Manipulation (ceguera, Light Ridge, Summon Dispelling), dominio Chimera Shadow Garden, Well’s Unknown Abyss. Las invocaciones de shikigami no se tocaron.
 - **Tool Manipulation**: imbuir herramienta (+2 ataque), Floating Tool, guardia de herramienta, Wind Scythe (3d10→6d10), dominio (armas ajenas fallan), Creature Manipulation.
 - **Triple Core**: Unblockable Blows, Energy Blast (2d6/CE), Defensive Form y Offensive Form (según CE actual, recurso terciario), Divebomb, mejoras, Core Exhaustion, Core Reversal.
-- **Vairocana**, **Vengeful Spirit Manipulation**, **Voracity**, **████ and Light**: Chaos Bolt escalable y tabla d100; garras del espíritu y Mimicry; devorar/regurgitar con efecto editable, Body of the Devourer, Indigestion; Light Constructs, Rain of Light (3d10→10d10), ████ of Dawn, Light Beam, Light Speed, dominio y reversiones oscuras.
+- **Vairocana**, **Vengeful Spirit Manipulation**, **Voracity**, **Dark and Light**: Chaos Bolt escalable y tabla d100; garras del espíritu y Mimicry; devorar/regurgitar con efecto editable, Body of the Devourer, Indigestion; Light Constructs, Rain of Light (3d10→10d10), Dark of Dawn, Light Beam, Light Speed, dominio y reversiones oscuras.
 - Repaso final: 19 salvaciones/ataques sin efecto ahora tienen efecto descriptivo o daño del arma.
 - **Automatizados a mano: 360/360.** Sin probar en Foundry real.
 

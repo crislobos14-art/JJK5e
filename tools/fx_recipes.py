@@ -586,7 +586,7 @@ def _():
     return rev(mix((chomp, 0, 1), (chomp, 0.18, 1), (chomp, 0.36, 1), (sweep_lp(noise(0.6, "brown", 73), 200, 800) * env_bell(0.6, 0.3), 0.4, 0.7)), 0.8, 0.2)
 
 
-@tech("████ and Light", "#fff6c8", "rise", "eden")
+@tech("Dark and Light", "#fff6c8", "rise", "eden")
 def _():
     beam = sum(osc(f, 1.0) for f in (880, 1320, 1760)) / 3 * env_bell(1.0, 0.15, 1)
     return rev(mix((beam * 0.5, 0, 1), (whoosh(0.3, 1000, 8000, 3, 74), 0, 0.6), (crack(0.15, 5000, 74), 0.1, 0.4)), 1.6, 0.35)

@@ -62,7 +62,7 @@ characters' items to the new built-in compendiums and offers to delete the old i
 |---|---|
 | JJK 5e: Classes | Juggernaut, Scout, Strategist, Shikigami User, Support Specialist, Warrior, Heavenly Restriction + Ideals (Prideful, Vengeful) |
 | JJK 5e: Class Features | All class features (granted automatically on level-up), Cursed Energy pools, Body Improvements |
-| JJK 5e: Innate Techniques | 81 techniques (incl. ████ and Light and Vairocana from Creeps and Curses, with their feats and Reversals), one folder each, features tagged with their level (1/3/6/11/18) |
+| JJK 5e: Innate Techniques | 81 techniques (incl. Dark and Light and Vairocana from Creeps and Curses, with their feats and Reversals), one folder each, features tagged with their level (1/3/6/11/18) |
 | JJK 5e: Races | 11 race/subrace options with their traits |
 | JJK 5e: Feats → Creeps and Curses | From *Creeps and Curses V.3.1*: 5 Heavenly Pacts, Evolutionary Constraint (+ True Rebirth), 9 Special Grade Boons, 4 Special Traits × 3 tiers (Six Eyes, Perfect Form, Cursed Lover, Living Prison), 8 example Minor/Major Cursed Techniques |
 | JJK 5e: Feats | Barrier, Cursed Energy, Physical, RCT, Skill and Innate Technique feats (with prerequisites), each with its own feat category (JJK: Physical, JJK: Cursed Energy, …) for the feat browser filter and the level-up list |

@@ -481,7 +481,7 @@ export const FX_TABLE = {
    "sound": "voracity",
    "backdrop": "shrine"
   },
-  "████ and Light": {
+  "Dark and Light": {
    "color": "#fff6c8",
    "shape": "rise",
    "sound": "xxxx-and-light",
