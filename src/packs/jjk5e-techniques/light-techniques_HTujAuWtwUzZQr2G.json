@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/techniques/and-light.svg",
  "system": {
   "description": {
-   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>████ and Light — Innate Technique (3rd level)</em></p><p>At 3rd level, you have learned two new ways to use your technique:</p>\n<p><strong>Rain of Light.</strong> As an action for 3 cursed energy, you manifest bars of light to devastate your enemies. In either a 15 ft cone or 10 ft radius around yourself, you force all creatures to make a Dexterity saving throw. On a failed save, they take 3d10 radiant damage and are restrained by bars of light piercing their body. A restrained creature can repeat the save at the end of their turn, escaping on a success. This damage increases to 5d10 at 6th level, 8d10 at 11th level, and 10d10 at 18th level. The range of the cone increases by 15 ft and the radius increases by 5 ft at 6th, 11th, and 18th level.</p>\n<p><strong>████ of Dawn.</strong> As an action for 2 cursed energy, any magical darkness within 30 feet of you is dispelled. Additionally, each hostile creature within 30 feet of you must make a Constitution saving throw. A creature takes radiant damage equal to 2d10 + your CE modifier and is blinded until the end of their turn on a failed saving throw, and half as much damage and not being blinded on a successful save. A creature behind total cover is unaffected. This increases to 3d10 at 6th level, 5d10 at 11th level and 8d10 at 18th level.</p>",
+   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Dark and Light — Innate Technique (3rd level)</em></p><p>At 3rd level, you have learned two new ways to use your technique:</p>\n<p><strong>Rain of Light.</strong> As an action for 3 cursed energy, you manifest bars of light to devastate your enemies. In either a 15 ft cone or 10 ft radius around yourself, you force all creatures to make a Dexterity saving throw. On a failed save, they take 3d10 radiant damage and are restrained by bars of light piercing their body. A restrained creature can repeat the save at the end of their turn, escaping on a success. This damage increases to 5d10 at 6th level, 8d10 at 11th level, and 10d10 at 18th level. The range of the cone increases by 15 ft and the radius increases by 5 ft at 6th, 11th, and 18th level.</p>\n<p><strong>Dark of Dawn.</strong> As an action for 2 cursed energy, any magical darkness within 30 feet of you is dispelled. Additionally, each hostile creature within 30 feet of you must make a Constitution saving throw. A creature takes radiant damage equal to 2d10 + your CE modifier and is blinded until the end of their turn on a failed saving throw, and half as much damage and not being blinded on a successful save. A creature behind total cover is unaffected. This increases to 3d10 at 6th level, 5d10 at 11th level and 8d10 at 18th level.</p>",
    "chat": ""
   },
   "source": {
@@ -30,7 +30,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "floor(min(@details.level, 6) / 6) * max(0, max(@abilities.wis.mod, @abilities.cha.mod))"
      },
      "spellSlot": false
     },
@@ -95,7 +96,7 @@
    "dVjIsbJKfQ0R0yOC": {
     "_id": "dVjIsbJKfQ0R0yOC",
     "type": "save",
-    "name": "████ of Dawn (2 CE): 30 ft",
+    "name": "Dark of Dawn (2 CE): 30 ft",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -106,7 +107,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "floor(min(@details.level, 6) / 6) * max(0, max(@abilities.wis.mod, @abilities.cha.mod))"
      },
      "spellSlot": false
     },
@@ -155,7 +157,9 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {}
+       "scaling": {
+        "number": 1
+       }
       }
      ]
     },
@@ -182,7 +186,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "3 + max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "floor(min(@details.level, 6) / 6) * max(0, max(@abilities.wis.mod, @abilities.cha.mod))"
      },
      "spellSlot": false
     },
@@ -237,7 +241,9 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {}
+       "scaling": {
+        "number": 1
+       }
       }
      ]
     }
@@ -352,15 +358,17 @@
     "dVjIsbJKfQ0R0yOC": 2,
     "OtKbgunrTjifi2uE": 3
    },
-   "technique": "████ and Light",
+   "technique": "Dark and Light",
    "level": 3,
    "spellFrom": "feat",
    "ceSteps": {
+    "DoKKYxnV31QiXUSk": 1,
+    "dVjIsbJKfQ0R0yOC": 1,
     "OtKbgunrTjifi2uE": 1
    },
    "automationNotes": "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend.",
    "automation": "automated",
-   "rev": "1fa733713c"
+   "rev": "0999ef6605"
   }
  },
  "effects": [
