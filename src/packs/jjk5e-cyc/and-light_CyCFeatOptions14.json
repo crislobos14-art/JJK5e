@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.euJVLRKa2f6GIAfI]{Dazzling Glare}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.mDJGntyz3F1HE8lu]{Irradiated Light}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.OhbXnwHnF5cqVVRN]{Defensive Constructs}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.9Dvohq65em23Hx0D]{Light Speed Versatility}</li></ul>"
+    "content": "<table><thead><tr><th scope=\"col\">Option</th><th scope=\"col\">Requirements</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.euJVLRKa2f6GIAfI]{Dazzling Glare}</td><td>Must have Light Constructs</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.mDJGntyz3F1HE8lu]{Irradiated Light}</td><td>Must have Light Techniques</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.OhbXnwHnF5cqVVRN]{Defensive Constructs}</td><td>Must have Hyperspeed</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.9Dvohq65em23Hx0D]{Light Speed Versatility}</td><td>Must have Maximum: Light Speed</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCFeatOptions14.CyCFeatOptions34"
   }

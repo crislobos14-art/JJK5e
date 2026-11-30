@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.haXVAx3MCizMWfsn]{Kamutoke}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.xMHkqTgZNKLXpum3]{Hiten}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.dhj8CjuSUL36AMbj]{Chains of Heaven}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.idRH9Fu06o5H2f6S]{Eternal Peach}</li></ul>"
+    "content": "<table><thead><tr><th scope=\"col\">Cursed tool</th><th scope=\"col\">Item type</th><th scope=\"col\">Attunement</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.haXVAx3MCizMWfsn]{Kamutoke}</td><td>Weapon</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.xMHkqTgZNKLXpum3]{Hiten}</td><td>Weapon</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.dhj8CjuSUL36AMbj]{Chains of Heaven}</td><td>Weapon</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.idRH9Fu06o5H2f6S]{Eternal Peach}</td><td>Consumable</td><td>—</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCCursedTools16.CyCCursedTools36"
   }

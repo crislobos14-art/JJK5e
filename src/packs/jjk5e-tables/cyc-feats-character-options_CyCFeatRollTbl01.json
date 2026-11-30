@@ -1,0 +1,686 @@
+{
+ "_id": "CyCFeatRollTbl01",
+ "name": "CyC: Feats & Character Options",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Optional draw for reference. Characters gain features only when the normal prerequisites are met.</p>",
+ "formula": "1d42",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "euJVLRKa2f6GIAfI",
+   "type": "document",
+   "name": "Dazzling Glare",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.euJVLRKa2f6GIAfI",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.euJVLRKa2f6GIAfI"
+  },
+  {
+   "_id": "mDJGntyz3F1HE8lu",
+   "type": "document",
+   "name": "Irradiated Light",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.mDJGntyz3F1HE8lu",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.mDJGntyz3F1HE8lu"
+  },
+  {
+   "_id": "OhbXnwHnF5cqVVRN",
+   "type": "document",
+   "name": "Defensive Constructs",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.OhbXnwHnF5cqVVRN",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.OhbXnwHnF5cqVVRN"
+  },
+  {
+   "_id": "9Dvohq65em23Hx0D",
+   "type": "document",
+   "name": "Light Speed Versatility",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.9Dvohq65em23Hx0D",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.9Dvohq65em23Hx0D"
+  },
+  {
+   "_id": "Nri73f4kgMjTimZZ",
+   "type": "document",
+   "name": "Cursed Lotus",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.Nri73f4kgMjTimZZ",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.Nri73f4kgMjTimZZ"
+  },
+  {
+   "_id": "KyAqoXXWGTIXbp6H",
+   "type": "document",
+   "name": "Flow Technique",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.KyAqoXXWGTIXbp6H",
+   "weight": 1,
+   "range": [
+    6,
+    6
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.KyAqoXXWGTIXbp6H"
+  },
+  {
+   "_id": "dHdLie568agJB8YG",
+   "type": "document",
+   "name": "Simple Domain (Minor Cursed Technique)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.dHdLie568agJB8YG",
+   "weight": 1,
+   "range": [
+    7,
+    7
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.dHdLie568agJB8YG"
+  },
+  {
+   "_id": "FZAIndrkhfffpnws",
+   "type": "document",
+   "name": "Voracity (Minor Innate Technique)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.FZAIndrkhfffpnws",
+   "weight": 1,
+   "range": [
+    8,
+    8
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.FZAIndrkhfffpnws"
+  },
+  {
+   "_id": "SRR08wQ8km81jbAP",
+   "type": "document",
+   "name": "Infinity (Minor Innate Technique)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.SRR08wQ8km81jbAP",
+   "weight": 1,
+   "range": [
+    9,
+    9
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.SRR08wQ8km81jbAP"
+  },
+  {
+   "_id": "ZwxLfoV5OBcpSHTo",
+   "type": "document",
+   "name": "Falling Blossom Emotion (Major Cursed Technique)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.ZwxLfoV5OBcpSHTo",
+   "weight": 1,
+   "range": [
+    10,
+    10
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.ZwxLfoV5OBcpSHTo"
+  },
+  {
+   "_id": "jZnNIRzHDCSBUeCQ",
+   "type": "document",
+   "name": "Blazing Courage (Major Innate Technique)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.jZnNIRzHDCSBUeCQ",
+   "weight": 1,
+   "range": [
+    11,
+    11
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.jZnNIRzHDCSBUeCQ"
+  },
+  {
+   "_id": "qTRLGKbqTQR1zWL5",
+   "type": "document",
+   "name": "Stone Cutting Style",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.qTRLGKbqTQR1zWL5",
+   "weight": 1,
+   "range": [
+    12,
+    12
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.qTRLGKbqTQR1zWL5"
+  },
+  {
+   "_id": "CT6YvP3As14jRLdu",
+   "type": "document",
+   "name": "Heavenly Pact: Reverse Cursed Energy Generation",
+   "img": "modules/jjk5e/icons/pact.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.CT6YvP3As14jRLdu",
+   "weight": 1,
+   "range": [
+    13,
+    13
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.CT6YvP3As14jRLdu"
+  },
+  {
+   "_id": "31aZL6puhEa6KUYF",
+   "type": "document",
+   "name": "Heavenly Pact: Limited Cursed Energy",
+   "img": "modules/jjk5e/icons/pact.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.31aZL6puhEa6KUYF",
+   "weight": 1,
+   "range": [
+    14,
+    14
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.31aZL6puhEa6KUYF"
+  },
+  {
+   "_id": "lp5JR4iUqXduHR6Y",
+   "type": "document",
+   "name": "Heavenly Pact: Limited Physical Potential",
+   "img": "modules/jjk5e/icons/pact.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.lp5JR4iUqXduHR6Y",
+   "weight": 1,
+   "range": [
+    15,
+    15
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.lp5JR4iUqXduHR6Y"
+  },
+  {
+   "_id": "zkTT7hUhdPJVGzMR",
+   "type": "document",
+   "name": "Heavenly Pact: Healing Incompatibility",
+   "img": "modules/jjk5e/icons/pact.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.zkTT7hUhdPJVGzMR",
+   "weight": 1,
+   "range": [
+    16,
+    16
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.zkTT7hUhdPJVGzMR"
+  },
+  {
+   "_id": "spV68sqJ9ADOZP65",
+   "type": "document",
+   "name": "Heavenly Pact: Overgeneration",
+   "img": "modules/jjk5e/icons/pact.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.spV68sqJ9ADOZP65",
+   "weight": 1,
+   "range": [
+    17,
+    17
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.spV68sqJ9ADOZP65"
+  },
+  {
+   "_id": "zaI7qhsnojZWYnd9",
+   "type": "document",
+   "name": "Evolutionary Constraint",
+   "img": "modules/jjk5e/icons/pact.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.zaI7qhsnojZWYnd9",
+   "weight": 1,
+   "range": [
+    18,
+    18
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.zaI7qhsnojZWYnd9"
+  },
+  {
+   "_id": "AYLNwgkBx5qZJjwj",
+   "type": "document",
+   "name": "Ultimate Cursed Energy Trait",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.AYLNwgkBx5qZJjwj",
+   "weight": 1,
+   "range": [
+    19,
+    19
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.AYLNwgkBx5qZJjwj"
+  },
+  {
+   "_id": "v76wgBGXhhGqDcIR",
+   "type": "document",
+   "name": "Shikigami Master",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.v76wgBGXhhGqDcIR",
+   "weight": 1,
+   "range": [
+    20,
+    20
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.v76wgBGXhhGqDcIR"
+  },
+  {
+   "_id": "y1rdGN24EuzmTzTt",
+   "type": "document",
+   "name": "Unkillable",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.y1rdGN24EuzmTzTt",
+   "weight": 1,
+   "range": [
+    21,
+    21
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.y1rdGN24EuzmTzTt"
+  },
+  {
+   "_id": "zNfPi0mwLRJTU8GE",
+   "type": "document",
+   "name": "Unending Cursed Energy Reserves",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.zNfPi0mwLRJTU8GE",
+   "weight": 1,
+   "range": [
+    22,
+    22
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.zNfPi0mwLRJTU8GE"
+  },
+  {
+   "_id": "xkScBvAk66T02DMY",
+   "type": "document",
+   "name": "Curse Resistance",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.xkScBvAk66T02DMY",
+   "weight": 1,
+   "range": [
+    23,
+    23
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.xkScBvAk66T02DMY"
+  },
+  {
+   "_id": "z7zNBuXteH8JNy2X",
+   "type": "document",
+   "name": "Peerless Accuracy",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.z7zNBuXteH8JNy2X",
+   "weight": 1,
+   "range": [
+    24,
+    24
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.z7zNBuXteH8JNy2X"
+  },
+  {
+   "_id": "lCwdwLaKbYfzPLck",
+   "type": "document",
+   "name": "Swift Techniques",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.lCwdwLaKbYfzPLck",
+   "weight": 1,
+   "range": [
+    25,
+    25
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.lCwdwLaKbYfzPLck"
+  },
+  {
+   "_id": "YzRvIgjkn0JNqsvE",
+   "type": "document",
+   "name": "Reverse Cursed Master",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.YzRvIgjkn0JNqsvE",
+   "weight": 1,
+   "range": [
+    26,
+    26
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.YzRvIgjkn0JNqsvE"
+  },
+  {
+   "_id": "iAlQG6kOGL9vw3aG",
+   "type": "document",
+   "name": "Survivor",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.iAlQG6kOGL9vw3aG",
+   "weight": 1,
+   "range": [
+    27,
+    27
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.iAlQG6kOGL9vw3aG"
+  },
+  {
+   "_id": "RKmO90Vx9GbVt1g9",
+   "type": "document",
+   "name": "Six Eyes (Dormant)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.RKmO90Vx9GbVt1g9",
+   "weight": 1,
+   "range": [
+    28,
+    28
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.RKmO90Vx9GbVt1g9"
+  },
+  {
+   "_id": "4hGI7LRJTPSwPiym",
+   "type": "document",
+   "name": "Six Eyes (Stirring)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.4hGI7LRJTPSwPiym",
+   "weight": 1,
+   "range": [
+    29,
+    29
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.4hGI7LRJTPSwPiym"
+  },
+  {
+   "_id": "n1qaKdaMGXtNg4KF",
+   "type": "document",
+   "name": "Six Eyes (Awakened)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.n1qaKdaMGXtNg4KF",
+   "weight": 1,
+   "range": [
+    30,
+    30
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.n1qaKdaMGXtNg4KF"
+  },
+  {
+   "_id": "z3YhM6mbdQxDGxRR",
+   "type": "document",
+   "name": "Perfect Form (Dormant)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.z3YhM6mbdQxDGxRR",
+   "weight": 1,
+   "range": [
+    31,
+    31
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.z3YhM6mbdQxDGxRR"
+  },
+  {
+   "_id": "yznn8zcWCHlqCJXb",
+   "type": "document",
+   "name": "Perfect Form (Stirring)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.yznn8zcWCHlqCJXb",
+   "weight": 1,
+   "range": [
+    32,
+    32
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.yznn8zcWCHlqCJXb"
+  },
+  {
+   "_id": "h3RDwRU9xu9RBCvH",
+   "type": "document",
+   "name": "Perfect Form (Awakened)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.h3RDwRU9xu9RBCvH",
+   "weight": 1,
+   "range": [
+    33,
+    33
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.h3RDwRU9xu9RBCvH"
+  },
+  {
+   "_id": "4FNDrJB7uqzqd91Y",
+   "type": "document",
+   "name": "Cursed Lover (Dormant)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.4FNDrJB7uqzqd91Y",
+   "weight": 1,
+   "range": [
+    34,
+    34
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.4FNDrJB7uqzqd91Y"
+  },
+  {
+   "_id": "DljWKM8pZBlvT0RX",
+   "type": "document",
+   "name": "Cursed Lover (Stirring)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.DljWKM8pZBlvT0RX",
+   "weight": 1,
+   "range": [
+    35,
+    35
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.DljWKM8pZBlvT0RX"
+  },
+  {
+   "_id": "3THduip9CRpwPfJe",
+   "type": "document",
+   "name": "Cursed Lover (Awakened)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.3THduip9CRpwPfJe",
+   "weight": 1,
+   "range": [
+    36,
+    36
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.3THduip9CRpwPfJe"
+  },
+  {
+   "_id": "lq1uZ50EsYt7AtsT",
+   "type": "document",
+   "name": "Living Prison (Dormant)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.lq1uZ50EsYt7AtsT",
+   "weight": 1,
+   "range": [
+    37,
+    37
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.lq1uZ50EsYt7AtsT"
+  },
+  {
+   "_id": "yIhIhHe6weCTDEVf",
+   "type": "document",
+   "name": "Living Prison (Stirring)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.yIhIhHe6weCTDEVf",
+   "weight": 1,
+   "range": [
+    38,
+    38
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.yIhIhHe6weCTDEVf"
+  },
+  {
+   "_id": "qewP7h69t2CALGbG",
+   "type": "document",
+   "name": "Living Prison (Awakened)",
+   "img": "modules/jjk5e/icons/trait.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.qewP7h69t2CALGbG",
+   "weight": 1,
+   "range": [
+    39,
+    39
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.qewP7h69t2CALGbG"
+  },
+  {
+   "_id": "rERYtOHpo5UG8BVc",
+   "type": "document",
+   "name": "Tides of Harmony",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.rERYtOHpo5UG8BVc",
+   "weight": 1,
+   "range": [
+    40,
+    40
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.rERYtOHpo5UG8BVc"
+  },
+  {
+   "_id": "q2F4G3zeaYKM637k",
+   "type": "document",
+   "name": "Chaos Control",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.q2F4G3zeaYKM637k",
+   "weight": 1,
+   "range": [
+    41,
+    41
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.q2F4G3zeaYKM637k"
+  },
+  {
+   "_id": "WWdGpM33SUUZ2u9q",
+   "type": "document",
+   "name": "Tides of Chaos",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-feats.Item.WWdGpM33SUUZ2u9q",
+   "weight": 1,
+   "range": [
+    42,
+    42
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCFeatRollTbl01.WWdGpM33SUUZ2u9q"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCFeatRollTbl01"
+}

@@ -34,6 +34,8 @@ Los rasgos conservan su tipo y sus actividades al mostrarse en Hechizos. La sinc
 
 El compendio de consulta CyC enlaza a las entradas originales para que los objetos conserven su UUID en las fichas, los avances y las referencias. Las carpetas de técnicas se aplican tanto al paquete del módulo como a su copia traducida. [#83](https://github.com/crislobos14-art/JJK5e/issues/83)
 
+Las tablas de consulta y tirada enlazan a los mismos objetos que las fichas. Las tiradas de catálogo sirven para consultar opciones de personaje con sus requisitos. Los pesos de los resultados de reglas coinciden con el ancho de sus rangos para que Foundry pueda normalizarlos sin modificar las probabilidades. [#85](https://github.com/crislobos14-art/JJK5e/issues/85)
+
 ## Interpretaciones de reglas de dominio (V.6)
 
 Ver [#23](https://github.com/crislobos14-art/JJK5e/issues/23) y los PR #38–#42.

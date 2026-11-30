@@ -1,0 +1,174 @@
+{
+ "_id": "CyCToolRollTbl02",
+ "name": "CyC: Cursed Tools (2nd Grade)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random cursed tool from the 2nd Grade section of the supplement.</p>",
+ "formula": "1d10",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "fZYNlmAMAVPCosrz",
+   "type": "document",
+   "name": "+2 Cursed Weapon",
+   "img": "modules/jjk5e/icons/items/2-cursed-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.fZYNlmAMAVPCosrz",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.fZYNlmAMAVPCosrz"
+  },
+  {
+   "_id": "G50exyEsovqssPJQ",
+   "type": "document",
+   "name": "Poison Jar",
+   "img": "modules/jjk5e/icons/items/poison-jar.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.G50exyEsovqssPJQ",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.G50exyEsovqssPJQ"
+  },
+  {
+   "_id": "YFNTF1b03QrNW8lK",
+   "type": "document",
+   "name": "Paper Fan",
+   "img": "modules/jjk5e/icons/items/paper-fan.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.YFNTF1b03QrNW8lK",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.YFNTF1b03QrNW8lK"
+  },
+  {
+   "_id": "A9XgEe7MCjeuMkwD",
+   "type": "document",
+   "name": "Dragonfly Knuckles",
+   "img": "modules/jjk5e/icons/items/dragonfly-knuckles.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.A9XgEe7MCjeuMkwD",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.A9XgEe7MCjeuMkwD"
+  },
+  {
+   "_id": "ylkcWZkjbaJguanL",
+   "type": "document",
+   "name": "Cursewrought Armor",
+   "img": "modules/jjk5e/icons/items/cursewrought-armor.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ylkcWZkjbaJguanL",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.ylkcWZkjbaJguanL"
+  },
+  {
+   "_id": "fHpQFMp5jK9RWgP4",
+   "type": "document",
+   "name": "Cursed Rope",
+   "img": "modules/jjk5e/icons/items/cursed-rope.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.fHpQFMp5jK9RWgP4",
+   "weight": 1,
+   "range": [
+    6,
+    6
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.fHpQFMp5jK9RWgP4"
+  },
+  {
+   "_id": "zj6Om1egV1DP9bA1",
+   "type": "document",
+   "name": "King of Rock",
+   "img": "modules/jjk5e/icons/items/king-of-rock.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.zj6Om1egV1DP9bA1",
+   "weight": 1,
+   "range": [
+    7,
+    7
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.zj6Om1egV1DP9bA1"
+  },
+  {
+   "_id": "ZVlLCVMlMdZnHdaD",
+   "type": "document",
+   "name": "Cursed Tanto",
+   "img": "modules/jjk5e/icons/items/cursed-tanto.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ZVlLCVMlMdZnHdaD",
+   "weight": 1,
+   "range": [
+    8,
+    8
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.ZVlLCVMlMdZnHdaD"
+  },
+  {
+   "_id": "IdDpcMNtXVKZGjTB",
+   "type": "document",
+   "name": "Repurposed Cursed Corpse (2nd Grade)",
+   "img": "modules/jjk5e/icons/items/repurposed-cursed-corpse-2nd-grade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.IdDpcMNtXVKZGjTB",
+   "weight": 1,
+   "range": [
+    9,
+    9
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.IdDpcMNtXVKZGjTB"
+  },
+  {
+   "_id": "aFsfxGZYY54ER2fb",
+   "type": "document",
+   "name": "Shikigami Feed (2nd Grade)",
+   "img": "modules/jjk5e/icons/items/shikigami-feed-2nd-grade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.aFsfxGZYY54ER2fb",
+   "weight": 1,
+   "range": [
+    10,
+    10
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl02.aFsfxGZYY54ER2fb"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCToolRollTbl02"
+}

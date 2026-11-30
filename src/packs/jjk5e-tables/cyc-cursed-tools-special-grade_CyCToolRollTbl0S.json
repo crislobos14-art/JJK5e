@@ -1,0 +1,78 @@
+{
+ "_id": "CyCToolRollTbl0S",
+ "name": "CyC: Cursed Tools (Special Grade)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random cursed tool from the Special Grade section of the supplement.</p>",
+ "formula": "1d4",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "haXVAx3MCizMWfsn",
+   "type": "document",
+   "name": "Kamutoke",
+   "img": "modules/jjk5e/icons/items/kamutoke.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.haXVAx3MCizMWfsn",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl0S.haXVAx3MCizMWfsn"
+  },
+  {
+   "_id": "xMHkqTgZNKLXpum3",
+   "type": "document",
+   "name": "Hiten",
+   "img": "modules/jjk5e/icons/items/hiten.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.xMHkqTgZNKLXpum3",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl0S.xMHkqTgZNKLXpum3"
+  },
+  {
+   "_id": "dhj8CjuSUL36AMbj",
+   "type": "document",
+   "name": "Chains of Heaven",
+   "img": "modules/jjk5e/icons/items/chains-of-heaven.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.dhj8CjuSUL36AMbj",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl0S.dhj8CjuSUL36AMbj"
+  },
+  {
+   "_id": "idRH9Fu06o5H2f6S",
+   "type": "document",
+   "name": "Eternal Peach",
+   "img": "modules/jjk5e/icons/items/eternal-peach.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.idRH9Fu06o5H2f6S",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl0S.idRH9Fu06o5H2f6S"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCToolRollTbl0S"
+}

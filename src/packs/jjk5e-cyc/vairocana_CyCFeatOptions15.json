@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.rERYtOHpo5UG8BVc]{Tides of Harmony}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.q2F4G3zeaYKM637k]{Chaos Control}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.WWdGpM33SUUZ2u9q]{Tides of Chaos}</li></ul>"
+    "content": "<table><thead><tr><th scope=\"col\">Option</th><th scope=\"col\">Requirements</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.rERYtOHpo5UG8BVc]{Tides of Harmony}</td><td>Must have Harmony</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.q2F4G3zeaYKM637k]{Chaos Control}</td><td>Must have Chaos</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-feats.Item.WWdGpM33SUUZ2u9q]{Tides of Chaos}</td><td>Must have Chaos Amplification</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCFeatOptions15.CyCFeatOptions35"
   }

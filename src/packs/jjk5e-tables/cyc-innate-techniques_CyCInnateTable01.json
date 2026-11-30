@@ -1,0 +1,46 @@
+{
+ "_id": "CyCInnateTable01",
+ "name": "CyC: Innate Techniques",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random innate technique from the supplement.</p>",
+ "formula": "1d2",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "yGVI1LXlPXmIANZ7",
+   "type": "document",
+   "name": "████ and Light",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.yGVI1LXlPXmIANZ7",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCInnateTable01.yGVI1LXlPXmIANZ7"
+  },
+  {
+   "_id": "HAdDNpVlz1tL6SCL",
+   "type": "document",
+   "name": "Vairocana",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.HAdDNpVlz1tL6SCL",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCInnateTable01.HAdDNpVlz1tL6SCL"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCInnateTable01"
+}

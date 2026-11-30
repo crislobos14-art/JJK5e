@@ -1,0 +1,494 @@
+{
+ "_id": "CyCToolRollTbl03",
+ "name": "CyC: Cursed Tools (3rd Grade)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random cursed tool from the 3rd Grade section of the supplement.</p>",
+ "formula": "1d30",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "4xawfn7p8M2YpySr",
+   "type": "document",
+   "name": "+1 Cursed Weapon",
+   "img": "modules/jjk5e/icons/items/1-cursed-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.4xawfn7p8M2YpySr",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.4xawfn7p8M2YpySr"
+  },
+  {
+   "_id": "6uayf9Eyq12l14vK",
+   "type": "document",
+   "name": "Garb of the Deep Swimmer",
+   "img": "modules/jjk5e/icons/items/garb-of-the-deep-swimmer.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.6uayf9Eyq12l14vK",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.6uayf9Eyq12l14vK"
+  },
+  {
+   "_id": "iE4bz6ZI6l5lDHUx",
+   "type": "document",
+   "name": "Lesser Sealing Talisman",
+   "img": "modules/jjk5e/icons/items/lesser-sealing-talisman.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.iE4bz6ZI6l5lDHUx",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.iE4bz6ZI6l5lDHUx"
+  },
+  {
+   "_id": "hjQesjqaSrmQJip1",
+   "type": "document",
+   "name": "Lesser Warding Talisman",
+   "img": "modules/jjk5e/icons/items/lesser-warding-talisman.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.hjQesjqaSrmQJip1",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.hjQesjqaSrmQJip1"
+  },
+  {
+   "_id": "aLS3fhjV1CIZFW88",
+   "type": "document",
+   "name": "Lesser Exorcism Talisman",
+   "img": "modules/jjk5e/icons/items/lesser-exorcism-talisman.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.aLS3fhjV1CIZFW88",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.aLS3fhjV1CIZFW88"
+  },
+  {
+   "_id": "aWy3dBCN6jAKpnzU",
+   "type": "document",
+   "name": "Prayer Beads",
+   "img": "modules/jjk5e/icons/items/prayer-beads.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.aWy3dBCN6jAKpnzU",
+   "weight": 1,
+   "range": [
+    6,
+    6
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.aWy3dBCN6jAKpnzU"
+  },
+  {
+   "_id": "mBC5iQ6ayKZ4ZAfn",
+   "type": "document",
+   "name": "Wailing Bell",
+   "img": "modules/jjk5e/icons/items/wailing-bell.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.mBC5iQ6ayKZ4ZAfn",
+   "weight": 1,
+   "range": [
+    7,
+    7
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.mBC5iQ6ayKZ4ZAfn"
+  },
+  {
+   "_id": "a2B6PiPfgBADGMlj",
+   "type": "document",
+   "name": "Whistling Bullets",
+   "img": "modules/jjk5e/icons/items/whistling-bullets.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.a2B6PiPfgBADGMlj",
+   "weight": 1,
+   "range": [
+    8,
+    8
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.a2B6PiPfgBADGMlj"
+  },
+  {
+   "_id": "qrimLadLvVCCEv29",
+   "type": "document",
+   "name": "Floating Armor",
+   "img": "modules/jjk5e/icons/items/floating-armor.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.qrimLadLvVCCEv29",
+   "weight": 1,
+   "range": [
+    9,
+    9
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.qrimLadLvVCCEv29"
+  },
+  {
+   "_id": "SRofjDO3VkcUAnTf",
+   "type": "document",
+   "name": "Blood Spear",
+   "img": "modules/jjk5e/icons/items/blood-spear.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.SRofjDO3VkcUAnTf",
+   "weight": 1,
+   "range": [
+    10,
+    10
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.SRofjDO3VkcUAnTf"
+  },
+  {
+   "_id": "oPGUNi3OvYyUuLra",
+   "type": "document",
+   "name": "Cursewrought Weapon",
+   "img": "modules/jjk5e/icons/items/cursewrought-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.oPGUNi3OvYyUuLra",
+   "weight": 1,
+   "range": [
+    11,
+    11
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.oPGUNi3OvYyUuLra"
+  },
+  {
+   "_id": "W24GkN4RCTH8y8Sj",
+   "type": "document",
+   "name": "Cursed Battery",
+   "img": "modules/jjk5e/icons/items/cursed-battery.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.W24GkN4RCTH8y8Sj",
+   "weight": 1,
+   "range": [
+    12,
+    12
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.W24GkN4RCTH8y8Sj"
+  },
+  {
+   "_id": "upveTsddpSNf6ytw",
+   "type": "document",
+   "name": "Saturated Weapon",
+   "img": "modules/jjk5e/icons/items/saturated-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.upveTsddpSNf6ytw",
+   "weight": 1,
+   "range": [
+    13,
+    13
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.upveTsddpSNf6ytw"
+  },
+  {
+   "_id": "UDxxuxWPamlQMi8e",
+   "type": "document",
+   "name": "Gauntlets of Oni Power",
+   "img": "modules/jjk5e/icons/items/gauntlets-of-oni-power.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.UDxxuxWPamlQMi8e",
+   "weight": 1,
+   "range": [
+    14,
+    14
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.UDxxuxWPamlQMi8e"
+  },
+  {
+   "_id": "R1cFzU8JlxSDyFze",
+   "type": "document",
+   "name": "Helm of Awareness",
+   "img": "modules/jjk5e/icons/items/helm-of-awareness.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.R1cFzU8JlxSDyFze",
+   "weight": 1,
+   "range": [
+    15,
+    15
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.R1cFzU8JlxSDyFze"
+  },
+  {
+   "_id": "ux1SOShTMwAQLKH3",
+   "type": "document",
+   "name": "Comprehensive Monocle",
+   "img": "modules/jjk5e/icons/items/comprehensive-monocle.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ux1SOShTMwAQLKH3",
+   "weight": 1,
+   "range": [
+    16,
+    16
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.ux1SOShTMwAQLKH3"
+  },
+  {
+   "_id": "oqQgt5ShYJIhAt2S",
+   "type": "document",
+   "name": "Repurposed Cursed Corpse (3rd Grade)",
+   "img": "modules/jjk5e/icons/items/repurposed-cursed-corpse-3rd-grade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.oqQgt5ShYJIhAt2S",
+   "weight": 1,
+   "range": [
+    17,
+    17
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.oqQgt5ShYJIhAt2S"
+  },
+  {
+   "_id": "AArfwiim6GSGHMPY",
+   "type": "document",
+   "name": "Necklace of Adaptation",
+   "img": "modules/jjk5e/icons/items/necklace-of-adaptation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.AArfwiim6GSGHMPY",
+   "weight": 1,
+   "range": [
+    18,
+    18
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.AArfwiim6GSGHMPY"
+  },
+  {
+   "_id": "toFeShPgzqfklCMQ",
+   "type": "document",
+   "name": "Drink of Pugilism",
+   "img": "modules/jjk5e/icons/items/drink-of-pugilism.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.toFeShPgzqfklCMQ",
+   "weight": 1,
+   "range": [
+    19,
+    19
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.toFeShPgzqfklCMQ"
+  },
+  {
+   "_id": "ub6suT6xgSVxYInl",
+   "type": "document",
+   "name": "Cursed Soaked Kukri",
+   "img": "modules/jjk5e/icons/items/cursed-soaked-kukri.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ub6suT6xgSVxYInl",
+   "weight": 1,
+   "range": [
+    20,
+    20
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.ub6suT6xgSVxYInl"
+  },
+  {
+   "_id": "lAZetBFEmT8tnNUm",
+   "type": "document",
+   "name": "Returning Weapon",
+   "img": "modules/jjk5e/icons/items/returning-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.lAZetBFEmT8tnNUm",
+   "weight": 1,
+   "range": [
+    21,
+    21
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.lAZetBFEmT8tnNUm"
+  },
+  {
+   "_id": "26VtgUwy20Ovro0l",
+   "type": "document",
+   "name": "Saddle of the Cavalier",
+   "img": "modules/jjk5e/icons/items/saddle-of-the-cavalier.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.26VtgUwy20Ovro0l",
+   "weight": 1,
+   "range": [
+    22,
+    22
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.26VtgUwy20Ovro0l"
+  },
+  {
+   "_id": "cZYtKPYoWqoXsK6z",
+   "type": "document",
+   "name": "Shikigami Feed (3rd Grade)",
+   "img": "modules/jjk5e/icons/items/shikigami-feed-3rd-grade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.cZYtKPYoWqoXsK6z",
+   "weight": 1,
+   "range": [
+    23,
+    23
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.cZYtKPYoWqoXsK6z"
+  },
+  {
+   "_id": "CeT2zqVZDqnMLHYs",
+   "type": "document",
+   "name": "Spiked Shield",
+   "img": "modules/jjk5e/icons/items/spiked-shield.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.CeT2zqVZDqnMLHYs",
+   "weight": 1,
+   "range": [
+    24,
+    24
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.CeT2zqVZDqnMLHYs"
+  },
+  {
+   "_id": "r5PjvtMsGJTOqe22",
+   "type": "document",
+   "name": "Staff of the Python",
+   "img": "modules/jjk5e/icons/items/staff-of-the-python.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.r5PjvtMsGJTOqe22",
+   "weight": 1,
+   "range": [
+    25,
+    25
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.r5PjvtMsGJTOqe22"
+  },
+  {
+   "_id": "ipsjySVLfaLqZMm8",
+   "type": "document",
+   "name": "Purified Salt",
+   "img": "modules/jjk5e/icons/items/purified-salt.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ipsjySVLfaLqZMm8",
+   "weight": 1,
+   "range": [
+    26,
+    26
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.ipsjySVLfaLqZMm8"
+  },
+  {
+   "_id": "CYIYdPsyDtmdrcrA",
+   "type": "document",
+   "name": "Slaughter Demon",
+   "img": "modules/jjk5e/icons/items/slaughter-demon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.CYIYdPsyDtmdrcrA",
+   "weight": 1,
+   "range": [
+    27,
+    27
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.CYIYdPsyDtmdrcrA"
+  },
+  {
+   "_id": "qEKbmtBtycEVm06x",
+   "type": "document",
+   "name": "Collar of the Chained",
+   "img": "modules/jjk5e/icons/items/collar-of-the-chained.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.qEKbmtBtycEVm06x",
+   "weight": 1,
+   "range": [
+    28,
+    28
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.qEKbmtBtycEVm06x"
+  },
+  {
+   "_id": "Wn6qH4uh3iL6KVkz",
+   "type": "document",
+   "name": "Mind Sharpener Ring",
+   "img": "icons/equipment/finger/ring-band-engraved-gold.webp",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.Wn6qH4uh3iL6KVkz",
+   "weight": 1,
+   "range": [
+    29,
+    29
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.Wn6qH4uh3iL6KVkz"
+  },
+  {
+   "_id": "iVSTDndkLUGGJOwi",
+   "type": "document",
+   "name": "Cursed Shot Ammunition",
+   "img": "icons/weapons/ammunition/bullets-cartridge-shell-gray.webp",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.iVSTDndkLUGGJOwi",
+   "weight": 1,
+   "range": [
+    30,
+    30
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl03.iVSTDndkLUGGJOwi"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCToolRollTbl03"
+}

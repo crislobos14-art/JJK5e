@@ -1,0 +1,94 @@
+{
+ "_id": "CyCReversalTbl01",
+ "name": "CyC: CT Reversals",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Optional draw for reference. Characters gain features only when the normal prerequisites are met.</p>",
+ "formula": "1d5",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "RyTWIhz0ek8SiIp7",
+   "type": "document",
+   "name": "████ and Dark",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.RyTWIhz0ek8SiIp7",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCReversalTbl01.RyTWIhz0ek8SiIp7"
+  },
+  {
+   "_id": "HXiFoYwsPXElvgDk",
+   "type": "document",
+   "name": "Dark Constructs (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.HXiFoYwsPXElvgDk",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCReversalTbl01.HXiFoYwsPXElvgDk"
+  },
+  {
+   "_id": "FbtpCHsWVTKGQ9Rk",
+   "type": "document",
+   "name": "Dark Vortex (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.FbtpCHsWVTKGQ9Rk",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCReversalTbl01.FbtpCHsWVTKGQ9Rk"
+  },
+  {
+   "_id": "bUI5DQpp7zvbRciW",
+   "type": "document",
+   "name": "Cosmic Genesis (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.bUI5DQpp7zvbRciW",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCReversalTbl01.bUI5DQpp7zvbRciW"
+  },
+  {
+   "_id": "ZvSOk5JO7MypjFsd",
+   "type": "document",
+   "name": "Entropy (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ZvSOk5JO7MypjFsd",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCReversalTbl01.ZvSOk5JO7MypjFsd"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCReversalTbl01"
+}

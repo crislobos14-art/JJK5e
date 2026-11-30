@@ -1,0 +1,30 @@
+{
+ "_id": "CyCToolRollTbl0V",
+ "name": "CyC: Cursed Tools (Varies)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random cursed tool from the Varies section of the supplement.</p>",
+ "formula": "1d1",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "UGc2qzjHbSEWHzax",
+   "type": "document",
+   "name": "Cursed Tattoo",
+   "img": "modules/jjk5e/icons/items/cursed-tattoo.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.UGc2qzjHbSEWHzax",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl0V.UGc2qzjHbSEWHzax"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCToolRollTbl0V"
+}
