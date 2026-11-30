@@ -1,0 +1,23 @@
+{
+ "_id": "CyCFeatOptions14",
+ "name": "████ and Light",
+ "folder": "CyCFeatOptions01",
+ "pages": [
+  {
+   "_id": "CyCFeatOptions34",
+   "name": "████ and Light",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.euJVLRKa2f6GIAfI]{Dazzling Glare}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.mDJGntyz3F1HE8lu]{Irradiated Light}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.OhbXnwHnF5cqVVRN]{Defensive Constructs}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.9Dvohq65em23Hx0D]{Light Speed Versatility}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCFeatOptions14.CyCFeatOptions34"
+  }
+ ],
+ "_key": "!journal!CyCFeatOptions14"
+}

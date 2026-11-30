@@ -3,7 +3,7 @@
  "name": "Innate Technique: ████ and Light",
  "type": "feat",
  "img": "modules/jjk5e/icons/techniques/and-light.svg",
- "folder": "8VOHImWMocnXgaTy",
+ "folder": "IGfpCBBJLQfBc6m2",
  "system": {
   "description": {
    "value": "<p><em>Innate Technique</em></p><blockquote><p>Your technique allows you to form killing intent into bars of light.</p></blockquote><p>Your innate technique grants you the following features as you gain levels in a class with the Innate Technique feature:</p><ul><li><strong>1st level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.XX6Rnw19OtQjYBnb]{Light Constructs}</li><li><strong>3rd level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.HTujAuWtwUzZQr2G]{Light Techniques}</li><li><strong>6th level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.wgDtozCWclpmllfO]{Hyperspeed}</li><li><strong>11th level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.CaaEcBGImDyI8hBg]{Maximum: Light Speed}</li><li><strong>18th level:</strong> @UUID[Compendium.jjk5e.jjk5e-techniques.Item.YkSDOUb7CYJvTBFE]{Domain Expansion: Reverse Transcendence}</li></ul>",

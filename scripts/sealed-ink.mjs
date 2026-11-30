@@ -1,4 +1,4 @@
-import { enhanceActorWorkspace } from "./sealed-ink-workspace.mjs";
+import { enhanceActorWorkspace, enhanceNativeSpellbook } from "./sealed-ink-workspace.mjs";
 import { enhanceCharacterCreation } from "./sealed-ink-creator.mjs";
 import { enhanceCombatInteraction } from "./sealed-ink-combat.mjs";
 /**
@@ -141,14 +141,14 @@ function enhanceFeats(root) {
     const take = box.querySelector("button[data-jjk-take]");
     if (!source || !take || box.querySelector(".jjk-sealed-feat-browser")) continue;
     const entries = [...source.options].filter(o => o.value && !o.parentElement?.disabled && (!o.disabled || o.dataset.locked)).map(o => ({
-      uuid: o.value, name: o.dataset.locked ? o.textContent.split(" — ")[0].trim() : o.textContent.trim(),
+      uuid: o.value, name: o.dataset.featName ?? o.textContent.trim(),
       category: o.parentElement?.tagName === "OPTGROUP" ? o.parentElement.label : local("General", "General"),
       locked: !!o.dataset.locked, reason: o.dataset.reason ?? ""
     }));
     const browser = make("section", "jjk-sealed-feat-browser");
     const search = make("input", "jjk-sealed-feat-search");
     search.type = "search";
-    search.placeholder = local("Search eligible feats", "Buscar dotes elegibles");
+    search.placeholder = local("Search feats", "Buscar dotes");
     search.setAttribute("aria-label", search.placeholder);
     const filter = make("select", "jjk-sealed-feat-filter");
     filter.setAttribute("aria-label", local("Feat category", "Categoría de dote"));
@@ -182,7 +182,7 @@ function enhanceFeats(root) {
         e.name.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()));
       const open = entries.filter(e => !e.locked).length, lockedCount = entries.length - open;
       status.textContent = shown.filter(e => !e.locked).length + "/" + open + " · " + local("eligible feats", "dotes elegibles")
-        + (lockedCount ? " · " + lockedCount + " " + local("locked until a later technique feature", "bloqueadas hasta un rasgo posterior de tu técnica") : "");
+        + (lockedCount ? " · " + lockedCount + " " + local("with unmet requirements", "con requisitos pendientes") : "");
       rows.replaceChildren();
       for (const e of shown) {
         const b = button(e.name, async () => {
@@ -618,7 +618,10 @@ function apply(app, element) {
   const motion = preference("sheetMotion");
   root.classList.toggle(MOTION, (sealed || surface) && motion !== "off");
   root.dataset.jjkMotion = motion;
-  if (actor) renderLinks(app, root, actor, sealed);
+  if (actor) {
+    renderLinks(app, root, actor, sealed);
+    enhanceNativeSpellbook(app, root);
+  }
   rememberNativeTab(app, root);
   const workspace = enhanceActorWorkspace(app, root, sealed, resourceItems) === true;
   // The workspace already carries Domain, vows, career and storage: the overview strip would repeat them.
@@ -808,6 +811,9 @@ Hooks.once("ready", () => {
       combatRefreshQueued = false;
       for (const [app,root] of live) {
         if (!root.isConnected || app._busy) continue;
+        if (nativeActor(app)) {
+          try { enhanceNativeSpellbook(app, root); } catch (err) { console.warn(ID + " | spellbook refresh", err); }
+        }
         if (root.classList.contains(ROOT)) { try { enhanceActorWorkspace(app,root,true,resourceItems); } catch (err) { console.warn(ID+" | workspace refresh",err); } }
         if (!root.classList.contains("jjk5e-panel-app")) continue;
         try { enhanceCombatInteraction(app,root,root.classList.contains(SURFACE)); }

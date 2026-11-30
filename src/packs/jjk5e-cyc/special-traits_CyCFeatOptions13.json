@@ -1,0 +1,23 @@
+{
+ "_id": "CyCFeatOptions13",
+ "name": "Special Traits",
+ "folder": "CyCFeatOptions01",
+ "pages": [
+  {
+   "_id": "CyCFeatOptions33",
+   "name": "Special Traits",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.RKmO90Vx9GbVt1g9]{Six Eyes (Dormant)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.4hGI7LRJTPSwPiym]{Six Eyes (Stirring)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.n1qaKdaMGXtNg4KF]{Six Eyes (Awakened)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.z3YhM6mbdQxDGxRR]{Perfect Form (Dormant)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.yznn8zcWCHlqCJXb]{Perfect Form (Stirring)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.h3RDwRU9xu9RBCvH]{Perfect Form (Awakened)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.4FNDrJB7uqzqd91Y]{Cursed Lover (Dormant)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.DljWKM8pZBlvT0RX]{Cursed Lover (Stirring)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.3THduip9CRpwPfJe]{Cursed Lover (Awakened)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.lq1uZ50EsYt7AtsT]{Living Prison (Dormant)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.yIhIhHe6weCTDEVf]{Living Prison (Stirring)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.qewP7h69t2CALGbG]{Living Prison (Awakened)}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCFeatOptions13.CyCFeatOptions33"
+  }
+ ],
+ "_key": "!journal!CyCFeatOptions13"
+}

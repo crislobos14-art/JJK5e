@@ -413,6 +413,10 @@
 .jjk-sealed-motion:not([data-jjk-motion=off],[data-jjk-motion=performance]) .jjk-workspace-tabs button{transition:background-color 130ms ease,border-color 130ms ease}
 @media(prefers-reduced-motion:reduce){.jjk-actor-workspace *{animation:none!important;transition:none!important}}
 .jjk-workspace-muted{color:var(--jjk-muted);font-size:10px;line-height:1.35;margin:0}
+.jjk-native-spellbook{display:grid;gap:6px;margin:0 0 8px;min-width:0}
+.jjk-native-spellbook details{border:1px solid var(--jjk-edge, currentColor);border-radius:4px;padding:4px 6px}
+.jjk-native-spellbook details > button{width:auto;margin-top:4px}
+.jjk-native-spellbook summary{cursor:pointer;font-weight:600}
 .jjk-actor-workspace .jjk-workspace-content{max-height:min(32vh,260px);overflow:auto;overscroll-behavior:contain;padding:3px}
 /* ------------------------------------------------------------------ */
 /* Sealed Ink 2 — native D&D5e sheet re-theme through system tokens.   */

@@ -1,0 +1,23 @@
+{
+ "_id": "CyCCursedTools11",
+ "name": "4th Grade",
+ "folder": "CyCCursedTools01",
+ "pages": [
+  {
+   "_id": "CyCCursedTools31",
+   "name": "4th Grade",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.5bryxK9UmOU9PGzH]{Basic Cursed Weapon}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.3KWSjEyabBpcrl8t]{Walloping Ammunition}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.CsLECmgDtwgTEDwc]{Crystal Bracelet}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.ee0a9omsWa6FiyGC]{Perfume of Bewitching}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.lnEORxAlD1owGWZn]{Dread Helm}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.r6hF9eblWjk2d0M4]{Clockwork Amulet}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.QiEjpzZtjjmqBldW]{Shikigami Feed (4th Grade)}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCCursedTools11.CyCCursedTools31"
+  }
+ ],
+ "_key": "!journal!CyCCursedTools11"
+}

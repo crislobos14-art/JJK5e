@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enhanceActorWorkspace,workspaceModel,orderActivities,moveActivity,linkedEntities } from "../scripts/sealed-ink-workspace.mjs";
+import { enhanceActorWorkspace,enhanceNativeSpellbook,workspaceModel,orderActivities,moveActivity,linkedEntities } from "../scripts/sealed-ink-workspace.mjs";
 test("workspace reads native and JJK values without modifying the actor",()=>{
  const actor={type:"npc",system:{attributes:{hp:{value:7,max:10,tempmax:-2,temp:1},ac:{value:13}},abilities:{str:{value:12,mod:1}}},items:[{id:"c",name:"Bag",type:"container"}],effects:[{id:"e",name:"Active"},{id:"x",disabled:true},{id:"y",duration:{remaining:0}}],flags:{jjk5e:{technique:"T"}}};
  const before=JSON.stringify(actor),model=workspaceModel(actor,{findPool:()=>({}),poolValue:()=>4,poolMax:()=>8,cePending:()=>true});
@@ -58,6 +58,10 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
    child.parentElement = parent;
    this.parentElement = null;
   }
+  remove() {
+   this.parentElement.children.splice(this.parentElement.children.indexOf(this), 1);
+   this.parentElement = null;
+  }
   get isConnected() { return this === root || !!this.parentElement?.isConnected; }
   setAttribute(name, value) { this.attributes.set(name, value); }
   contains(node) { return this === node || this.children.some(child => child.contains(node)); }
@@ -66,6 +70,7 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
   addEventListener(name, handler) { this[name] = handler; }
   querySelector(selector) {
    if (selector === ".sheet-body .main-content > .tab-body") return this.children.find(child => child === body) ?? null;
+   if (selector === '.tab[data-tab="spells"]') return spells;
    const tab = /\[data-section="([^"]+)"\]/.exec(selector)?.[1];
    for (const child of this.children) {
     if (tab ? child.dataset.section === tab : "." + child.className === selector) return child;
@@ -76,8 +81,9 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
   }
  }
  const root = new Element("form"), header = new Element("header"), body = new Element("main");
- const nativeTab = new Element("section");
+ const nativeTab = new Element("section"), spells = new Element("section");
  body.append(nativeTab);
+ nativeTab.append(spells);
  root.append(header, body);
  const storage = new Map(), enginesOpened = [];
  t.after(() => {
@@ -149,4 +155,27 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  assert.equal(view().children[0].children.length, 8);
  assert.equal(section("technique"), null);
  assert.equal(section("native").attributes.get("aria-pressed"), "true");
+ const nativeInventory = new Element("ol");
+ spells.append(nativeInventory);
+ enhanceNativeSpellbook({ actor: { ...actor, items: [] } }, root);
+ assert.deepEqual(spells.children, [nativeInventory]);
+
+ actor.items.push(
+  { id: "regular", name: "Blue", type: "spell", flags: { jjk5e: { technique: "Limitless" } } },
+  { id: "red", name: "Reversal Red", type: "feat", flags: { jjk5e: { reversal: true } } },
+  { id: "entropy", name: "Entropy (Reversal)", type: "spell", flags: { jjk5e: { reversal: true } } },
+  { id: "heal", name: "Energía inversa", type: "feat", flags: { jjk5e: { originalName: "Reverse Cursed Technique" } } }
+ );
+ enhanceNativeSpellbook(app, root);
+ const book = spells.querySelector(".jjk-native-spellbook");
+ enhanceNativeSpellbook(app, root);
+ assert.deepEqual(spells.children, [book, nativeInventory]);
+ const rct = book.querySelector('[data-section="rct"]');
+ const reversals = book.querySelector('[data-section="reversals"]');
+ assert.equal(rct.children[0].textContent, "Energía inversa (RCT)");
+ assert.equal(rct.children[1].children[0].textContent, "Energía inversa");
+ assert.equal(reversals.children[1].children[0].textContent, "Reversal Red");
+ assert.equal(reversals.children[2].children[0].textContent, "Entropy (Reversal)");
+ await click(rct.children.find(child => child.textContent === "Controles de RCT"));
+ assert.deepEqual(enginesOpened.at(-1), [actor.uuid, "body"]);
 });

@@ -47,9 +47,10 @@ test("technique sync serializes concurrent calls and rechecks current actor",asy
   const doc={name:"Test",uuid:"Compendium.jjk5e.test.Item.x",flags:{jjk5e:{technique:"Test",level:1}},toObject(){return {name:this.name,flags:this.flags};}};
   let creates=0;
   const actor={uuid:"A",isOwner:true,items:[],getFlag:()=>"Test",createEmbeddedDocuments:async(t,rows)=>{creates++;actor.items.push(...rows);return rows;}};
+  const pack={getDocument:async()=>doc};
   const fn=runInNewContext(extract("const TECHNIQUE_SYNC =","function isHeavenlyOnly")+";syncTechnique;",{
     MODULE_ID:"jjk5e",isHeavenlyOnly:()=>false,techniqueLevel:()=>1,baseName:d=>d.name,
-    techniqueIndex:async()=>({index:[{...doc,_id:"x"},{...doc,_id:"y"}],pack:{getDocument:async()=>doc}}),game:{items:[]},
+    techniqueIndex:async()=>["x","y"].map(_id=>({entry:{...doc,_id},pack})),game:{items:[]},
     foundry:{utils:{setProperty(){}}},ui:{notifications:{info(){}}},t:x=>x
   });
   const result=await Promise.all([fn(actor),fn(actor)]);

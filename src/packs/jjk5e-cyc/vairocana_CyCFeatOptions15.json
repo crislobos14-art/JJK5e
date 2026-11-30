@@ -1,0 +1,23 @@
+{
+ "_id": "CyCFeatOptions15",
+ "name": "Vairocana",
+ "folder": "CyCFeatOptions01",
+ "pages": [
+  {
+   "_id": "CyCFeatOptions35",
+   "name": "Vairocana",
+   "type": "text",
+   "sort": 0,
+   "title": {
+    "show": false,
+    "level": 1
+   },
+   "text": {
+    "format": 1,
+    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.rERYtOHpo5UG8BVc]{Tides of Harmony}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.q2F4G3zeaYKM637k]{Chaos Control}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-feats.Item.WWdGpM33SUUZ2u9q]{Tides of Chaos}</li></ul>"
+   },
+   "_key": "!journal.pages!CyCFeatOptions15.CyCFeatOptions35"
+  }
+ ],
+ "_key": "!journal!CyCFeatOptions15"
+}

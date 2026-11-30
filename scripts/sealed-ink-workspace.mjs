@@ -76,10 +76,85 @@ function command(app,uuid,label,method,extra){
  return button(label,()=>ownerAction(app,uuid,a=>api()[method](a,...(extra??[]))));
 }
 function addCommands(target,app,uuid,entries){for(const [label,method,args] of entries){const b=command(app,uuid,label,method,args);if(b)target.append(b);}}
-function drawItems(target,app,actor,items){
+function drawItems(target,app,actor,items,addActions){
  if(!items.length)target.append(el("p","jjk-workspace-muted",tr("No entries.","Sin entradas.")));
- for(const item of items){const row=el("div","jjk-workspace-entry");row.append(el("span","",item.name),el("small","",item.type??""),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));target.append(row);}
+ for(const item of items){
+  const row=el("div","jjk-workspace-entry");
+  row.append(el("span","",item.name),el("small","",item.type??""),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));
+  addActions?.(row, item);
+  target.append(row);
+ }
 }
+
+export function spellbookSections(actor, engine) {
+ const rct = [], reversals = [];
+ let relevant = Boolean(flag(actor, "technique") || engine?.findPool?.(actor));
+ for (const item of docs(actor?.items)) {
+  const jjk = item.flags?.[ID];
+  if (jjk?.technique || jjk?.techniqueRoot) relevant = true;
+  if (jjk?.reversal) reversals.push(item);
+  else if (item.system?.type?.subtype === "jjkRCT" ||
+           /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/i.test(jjk?.originalName ?? item.name)) rct.push(item);
+ }
+ return relevant || rct.length || reversals.length ? { rct, reversals } : null;
+}
+
+export function enhanceNativeSpellbook(app, root) {
+ const actor = liveActor(app);
+ const spells = root.querySelector('.tab[data-tab="spells"]');
+ const previous = spells?.querySelector(".jjk-native-spellbook");
+ const sections = actor?.isOwner && spells && spellbookSections(actor, api());
+ if (!sections) {
+  previous?.remove();
+  return;
+ }
+ const entries = Object.entries(sections)
+  .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length);
+ const activities = combatRows(actor, api(), new Set(entries.flatMap(([, items]) => items.map(item => item.id))))
+  .filter(row => row.direct);
+ const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
+ const signature = JSON.stringify([actor.uuid, canSync, activities, ...entries.map(([key, items]) =>
+  [key, sections[key].length, items.map(item => [item.id, item.name])])]);
+ if (previous?.dataset.signature === signature) return;
+ const panel = el("section", "jjk-native-spellbook");
+ panel.dataset.signature = signature;
+ if (canSync) {
+  const tools = el("div", "jjk-workspace-tools");
+  addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncCharacterTechniques"]]);
+  panel.append(tools);
+ }
+ const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals" };
+ const commands = {
+  rct: [tr("RCT controls", "Controles de RCT"), "openPanel", ["body"]],
+  reversals: [tr("Reversal catalog", "Catálogo de Reversals"), "openReversals"]
+ };
+ const hint = {
+  rct: tr("No RCT features learned yet.", "Este personaje aún no ha aprendido rasgos de RCT."),
+  reversals: tr("No Reversals learned yet.", "Este personaje aún no ha aprendido Reversals.")
+ };
+ for (const [key, items] of entries) {
+  const section = el("details", "jjk-workspace-list");
+  section.dataset.section = key;
+  section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? true;
+  section.append(el("summary", "", labels[key]));
+  if (items.length) drawItems(section, app, actor, items, (line, item) => {
+   for (const row of activities.filter(activity => activity.itemId === item.id)) {
+    const run = button(row.name, event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
+    run.disabled = !row.allowed;
+    line.append(run);
+   }
+  });
+  if (!sections[key].length) section.append(el("p", "jjk-workspace-muted", hint[key]));
+  if (key === "rct" || actor.type === "character") addCommands(section, app, actor.uuid, [commands[key]]);
+  if (key === "rct" && actor.type === "character") {
+   addCommands(section, app, actor.uuid, [[tr("Breakthroughs", "Avances"), "openBreakthroughs"]]);
+  }
+  panel.append(section);
+ }
+ if (previous) previous.replaceWith(panel);
+ else spells.prepend(panel);
+}
+
 function favoriteKey(actor,row){
  return [game.world.id,game.user.id,actor.uuid,row.itemId,row.id].join(":");
 }
@@ -264,7 +339,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
   });
   const content=el("div","jjk-workspace-content");content.setAttribute("aria-label",tabs.find(t=>t[0]===shown)?.[1]??"");
   if(shown==="combat"){addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]]]);drawActivities(content,app,actor,s);if(m.ce!==null)drawEnergyHistory(content,app,actor,s);}
-  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Reversals","Reversals"),"openReversals"]]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
+  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncCharacterTechniques"],["Reversals","openReversals"]]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
   else if(shown==="progression"){

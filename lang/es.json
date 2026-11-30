@@ -764,7 +764,10 @@
       "NeedsAt": "{name} (nivel {level} de técnica)",
       "FitTechniqueLocked": "Tu técnica: {name} — se desbloquean más adelante",
       "Requires": "requiere {list}",
-      "LockedHint": "{n} dote(s) más de tu técnica se desbloquean con rasgos posteriores."
+      "LockedHint": "Hay {n} dotes más con sus requisitos de desbloqueo.",
+      "RCTGroup": "Energía inversa (RCT)",
+      "CyCGroup": "Creeps and Curses (CyC)",
+      "RCTHint": "La RCT base se despierta con su propia progresión. Las dotes de RCT indican sus requisitos."
     },
     "SceneTools": {
       "Panel": "JJK: Abrir panel",

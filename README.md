@@ -87,10 +87,28 @@ characters' items to the new built-in compendiums and offers to delete the old i
    1st, 3rd, 6th, 11th and 18th level. The macro **JJK: Choose Innate Technique** still works for existing characters.
    Technique abilities you can activate are **spells** (Spells tab, section *Innate Technique*, school *Cursed Technique*):
    they use no spell slots and spend Cursed Energy from your CE bar when cast. Passive technique features stay as features.
+   Dropping the technique's root feature onto a sheet also syncs the abilities for that level. Use **Sync technique**
+   under **Spells** to recover missing abilities on an existing sheet. Spells also has sections for **Reverse Cursed Technique
+   (RCT)** and **Reversals**, with links to their controls and the learned features.
 4. At every **Ability Score Improvement** the level-up dialog also lists the JJK feats you qualify for
    (prerequisites checked); pick one and press *Take feat*, or use the system's feat browser.
+   RCT feats have their own group and show the reason for a lock. Base RCT is awakened through its own progression.
+   **CyC** stands for *Creeps and Curses*, the supplement. Its feats have a separate group with the same prerequisite checks.
 5. Heavenly Restriction: no Cursed Energy pool; STR/DEX/CON bonuses (+2 at 1st, +1 at 5/9/13/17) and the
    unarmored AC are applied automatically; choose the Ideal (subclass) at level 3.
+
+In the Compendium tab, open **JJK 5e V.6 → Creeps and Curses (CyC) → CyC: Creeps and Curses** to browse
+the supplement by techniques, Reversals, feats and character options, or cursed tool grade. The index links
+to the original entries in the module packs.
+
+| Content | Folder in the original compendium |
+|---|---|
+| CyC techniques and their starting features | **Innate Techniques → Innate Techniques (choose at 1st level) → Creeps and Curses (CyC)** |
+| All CT Reversals | **Innate Techniques → Cursed Technique Reversals**, with a **Creeps and Curses (CyC)** subfolder |
+| CyC feats, Special Traits, Special Grade Boons, Heavenly Pacts, and minor/major techniques | **Feats → Feats → Creeps and Curses (CyC)** |
+| CyC cursed tools | **Equipment & Cursed Tools → Creeps and Curses Tools** |
+| RCT and its healing pool | **Class Features → Reverse Cursed Technique (RCT)** |
+| RCT feats | **Feats → Feats → Reverse Cursed Technique (RCT) Feats** |
 
 ## Toolbar menu
 

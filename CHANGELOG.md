@@ -1,4 +1,10 @@
 # Changelog
+## 2.24.7 - Compendios de CyC y Reversals
+- El compendio **CyC: Creeps and Curses** reúne las técnicas, sus Reversals, las dotes y opciones de personaje y las herramientas malditas del suplemento. Sus enlaces abren las entradas originales.
+- Los 95 Reversals se encuentran en **Innate Techniques → Cursed Technique Reversals**. Los cinco de CyC tienen su propia carpeta. Las técnicas y dotes de CyC, y los rasgos y dotes de RCT, también quedan agrupados.
+- Al arrastrar el rasgo de una técnica, se añaden sus habilidades hasta el nivel actual. **Hechizos → Sincronizar técnica** permite reparar fichas existentes. La pestaña también muestra las secciones de RCT y Reversals.
+- La mejora de característica agrupa las dotes de RCT y CyC y muestra los requisitos pendientes.
+
 
 ## 2.24.6 - Reversals y Breakthroughs en Sealed Ink
 

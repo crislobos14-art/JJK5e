@@ -26,7 +26,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
 const MODULE_ID = "jjk5e";
-const DATA_VERSION = "1.25.0";
+const DATA_VERSION = "1.25.1";
 const FOLDER_NAME = "JJK 5e V.6";
 const ICONS = `modules/${MODULE_ID}/icons`;
 
@@ -156,6 +156,10 @@ function jjkPack(name) {
   const world = game.packs.get(`world.${name}`);
   if (mod && dataLanguage() === "en") return mod;
   return world ?? mod ?? null;
+}
+
+function preferredCompendia(name) {
+  return [...new Set([jjkPack(name), game.packs.get(`${MODULE_ID}.${name}`)].filter(Boolean))];
 }
 
 function toWorldUuidsIfImported(data) { return game.packs.get("world.jjk5e-techniques") ? toWorldUuids(data) : data; }
@@ -1876,13 +1880,20 @@ function characterLevel(actor) {
 }
 
 async function techniqueIndex() {
-  const pack = jjkPack(TECH_PACK);
-  if (!pack) {
+  const packs = preferredCompendia(TECH_PACK);
+  if (!packs.length) {
     ui.notifications.error(t("Notify.NoTechPack"));
     return null;
   }
-  const index = await pack.getIndex({ fields: ["flags.jjk5e"] });
-  return { pack, index };
+  const entries = new Map();
+  for (const pack of packs) {
+    const index = await pack.getIndex({ fields: ["flags.jjk5e"] }).catch(err => {
+      console.warn(`${MODULE_ID} | technique compendium`, err);
+      return [];
+    });
+    for (const entry of index) if (!entries.has(entry._id)) entries.set(entry._id, { entry, pack });
+  }
+  return [...entries.values()];
 }
 
 const TECHNIQUE_SYNC = new Map();
@@ -1899,20 +1910,20 @@ async function syncTechniqueOnce(actor, { notify = true } = {}) {
   if (!actor?.isOwner || isHeavenlyOnly(actor)) return 0;
   const name = actor?.getFlag(MODULE_ID, "technique");
   if (!name) return 0;
-  const lvl = techniqueLevel(actor);
+  const lvl = techniqueLevel(actor) || characterLevel(actor);
   const data = await techniqueIndex();
   if (!data) return 0;
   const owned = new Set(actor.items.filter((i) => i.flags?.jjk5e?.technique === name).map((i) => baseName(i)));
-  const ids = data.index
-    .filter((e) => e.flags?.jjk5e?.technique === name && (e.flags.jjk5e.level ?? 99) <= lvl && !owned.has(baseName(e)))
-    .map((e) => e._id);
+  const available = data.filter(({ entry }) => entry.flags?.jjk5e?.technique === name && !entry.flags.jjk5e.reversal &&
+    (entry.flags.jjk5e.level ?? 99) <= lvl && !owned.has(baseName(entry)));
   // Original techniques made with the builder live in the world Items directory.
   const customs = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom && i.flags.jjk5e.technique === name
     && (i.flags.jjk5e.level ?? 99) <= lvl && !owned.has(baseName(i)));
-  const docs = [...await Promise.all(ids.map((id) => data.pack.getDocument(id))), ...customs];
+  const docs = [...await Promise.all(available.map(({ entry, pack }) => pack.getDocument(entry._id))), ...customs];
   if (!actor.isOwner || actor.getFlag(MODULE_ID,"technique") !== name || isHeavenlyOnly(actor)) return 0;
   const latest = new Set(actor.items.filter(i=>i.flags?.jjk5e?.technique===name).map(i=>baseName(i)));
-  const toCreate = docs.filter(d=>{ if(!d || latest.has(baseName(d)) || (d.flags?.jjk5e?.level ?? 99) > techniqueLevel(actor)) return false; latest.add(baseName(d)); return true; }).map((d) => {
+  const level = techniqueLevel(actor) || characterLevel(actor);
+  const toCreate = docs.filter(d=>{ if(!d || latest.has(baseName(d)) || (d.flags?.jjk5e?.level ?? 99) > level) return false; latest.add(baseName(d)); return true; }).map((d) => {
     const obj = d.toObject();
     foundry.utils.setProperty(obj, "_stats.compendiumSource", d.uuid);
     foundry.utils.setProperty(obj, "flags.core.sourceId", d.uuid);
@@ -1922,6 +1933,18 @@ async function syncTechniqueOnce(actor, { notify = true } = {}) {
   const created = await actor.createEmbeddedDocuments("Item", toCreate, { jjk5eSkipPrereq: true });
   if (notify && created.length) ui.notifications.info(t("Notify.Gained", { name: actor.name, list: created.map((d) => d.name).join(", ") }));
   return created.length;
+}
+
+async function syncCharacterTechniques(actor) {
+  if (!actor?.isOwner) return 0;
+  if (!actor.getFlag(MODULE_ID, "technique") && !isHeavenlyOnly(actor)) {
+    const roots = new Set(actor.items.map(item => item.flags?.jjk5e?.techniqueRoot).filter(Boolean));
+    if (roots.size === 1) await actor.setFlag(MODULE_ID, "technique", roots.values().next().value);
+  }
+  const added = await syncTechnique(actor);
+  const reversals = await syncReversals(actor);
+  await applyScaling(actor);
+  return added + reversals;
 }
 
 function isHeavenlyOnly(actor) {
@@ -1937,14 +1960,15 @@ async function chooseTechnique(actor) {
   const data = await techniqueIndex();
   if (!data) return;
   const customNames = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom).map((i) => i.flags.jjk5e.technique);
-  const names = [...new Set([...data.index.map((e) => e.flags?.jjk5e?.technique), ...customNames].filter(Boolean))].sort();
+  const names = [...new Set([...data.map(({ entry }) => entry.flags?.jjk5e?.technique), ...customNames].filter(Boolean))].sort();
   const current = actor.getFlag(MODULE_ID, "technique");
   const options = names.map((n) => `<option value="${esc(n)}" ${n === current ? "selected" : ""}>${esc(n)}</option>`).join("");
   const content = `<p>${t("Technique.Prompt", { name: esc(actor.name), level: techniqueLevel(actor) })}</p>`
     + `<select name="technique" style="width:100%">${options}</select>`
     + (current ? `<p><em>${t("Technique.Current", { name: esc(current) })}</em></p>` : "");
   const choice = await promptField(t("Technique.Title"), content, "technique");
-  if (!choice || choice === current) return;
+  if (!choice) return;
+  if (choice === current) return syncCharacterTechniques(actor);
   if (current) {
     const old = actor.items.filter((item) => item.flags?.jjk5e?.technique === current);
     const approved = await confirmDialog(t("Technique.Title"),
@@ -1955,8 +1979,7 @@ async function chooseTechnique(actor) {
   }
   await actor.setFlag(MODULE_ID, "technique", choice);
   if (!actor.getFlag(MODULE_ID, "ceAbility")) await chooseCEAbility(actor);
-  const added = await syncTechnique(actor);
-  await applyScaling(actor);
+  const added = await syncCharacterTechniques(actor);
   if (!added) ui.notifications.info(t("Notify.TechniqueSet", { name: actor.name, technique: choice }));
 }
 
@@ -4365,7 +4388,7 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = {
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
-    combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openVowManager, openBreakthroughs, recordManualBreakthroughs,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
@@ -4558,6 +4581,7 @@ async function onTechniqueRootCreated(item) {
   const actor = item.actor;
   if (!name || !actor?.isOwner) return;
   if (actor.getFlag(MODULE_ID, "technique") !== name) await actor.setFlag(MODULE_ID, "technique", name);
+  await syncCharacterTechniques(actor);
 }
 
 async function onTechniqueRootDeleted(item) {
@@ -4713,12 +4737,21 @@ async function pointBuy(actor) {
 
 /* ---- JJK feats inside the Ability Score Improvement step ---- */
 
-let featDocsCache = null;
+const featDocsCache = new WeakMap();
 async function jjkFeatDocs() {
-  const pack = jjkPack("jjk5e-feats");
-  if (!pack) return [];
-  featDocsCache ??= pack.getDocuments();
-  return featDocsCache;
+  const docs = new Map();
+  for (const pack of preferredCompendia("jjk5e-feats")) {
+    if (!featDocsCache.has(pack)) featDocsCache.set(pack, pack.getDocuments().catch(err => {
+      featDocsCache.delete(pack);
+      console.warn(`${MODULE_ID} | feat compendium`, err);
+      return [];
+    }));
+    for (const doc of await featDocsCache.get(pack)) {
+      const key = doc.id ?? doc._id ?? normName(baseName(doc));
+      if (!docs.has(key)) docs.set(key, doc);
+    }
+  }
+  return [...docs.values()];
 }
 
 /** What an eligible feat builds on for this actor: its technique, its race, its class, or nothing in particular. */
@@ -4742,7 +4775,7 @@ function featFit(actor, doc) {
 /** Technique feats of the actor's technique that a later technique feature unlocks: shown locked, with what they need. */
 async function lockedTechniqueFeats(actor, docs, owned) {
   const locked = docs.filter((d) => d.system?.type?.value === "feat" && !owned.has(normName(baseName(d)))
-    && featFitsTechnique(actor, d) && featFit(actor, d) === "technique" && missingPrereqs(actor, d).length)
+    && !supplementFeatCategory(d) && featFitsTechnique(actor, d) && featFit(actor, d) === "technique" && missingPrereqs(actor, d).length)
     .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!locked.length) return [];
@@ -4756,18 +4789,40 @@ async function lockedTechniqueFeats(actor, docs, owned) {
     return level ? t("ASI.NeedsAt", { name: need, level }) : need;
   }).join("; ") }));
 }
+
+function supplementFeatCategory(doc) {
+  if (doc.system?.type?.subtype === "jjkRCT") return "ASI.RCTGroup";
+  if (/^creeps\s+(?:and|&)\s+curses\b/i.test(doc.system?.source?.book ?? "")) return "ASI.CyCGroup";
+  return null;
+}
+
+function lockedSupplementFeats(actor, docs, owned) {
+  return docs.filter(doc => doc.system?.type?.value === "feat" && supplementFeatCategory(doc) &&
+    !owned.has(normName(baseName(doc))) && featFitsTechnique(actor, doc)).flatMap(doc => {
+    const missing = missingPrereqs(actor, doc);
+    return missing.length ? [{ doc, reason: missing.join("; ") }] : [];
+  }).sort((a, b) => a.doc.name.localeCompare(b.doc.name));
+}
+
 function featGroupsHTML(actor, eligible, locked = []) {
   const race = actor.items.find((i) => i.type === "race");
   const cls = actor.items.filter((i) => i.type === "class").map((i) => i.name).join(" / ");
   const tech = actor.getFlag?.(MODULE_ID, "technique");
   const head = { technique: t("ASI.FitTechnique", { name: tech ?? "—" }), race: t("ASI.FitRace", { name: race?.name ?? "—" }), class: t("ASI.FitClass", { name: cls || "—" }) };
-  const option = (d) => `<option value="${d.uuid}" data-fit="${featFit(actor, d)}">${esc(d.name)}</option>`;
+  const option = (d) => `<option value="${esc(d.uuid)}" data-fit="${featFit(actor, d)}">${esc(d.name)}</option>`;
+  const unavailable = ({ doc, reason }) =>
+    `<option value="${esc(doc.uuid)}" disabled data-locked="1" data-reason="${esc(reason)}" data-feat-name="${esc(doc.name)}">${esc(doc.name)} — ${esc(t("ASI.Requires", { list: reason }))}</option>`;
   const out = [];
   const groupBy = (list, key) => list.reduce((acc, d) => ((acc[key(d)] ??= []).push(d), acc), {});
-  const fits = groupBy(eligible, (d) => featFit(actor, d));
+  const fits = groupBy(eligible.filter(d => !supplementFeatCategory(d)), (d) => featFit(actor, d));
   for (const k of ["technique", "race", "class"]) if (fits[k]?.length) out.push(`<optgroup label="${esc(head[k])}">${fits[k].map(option).join("")}</optgroup>`);
-  if (locked.length) out.push(`<optgroup label="${esc(t("ASI.FitTechniqueLocked", { name: tech ?? "—" }))}">${locked.map(({ doc, reason }) =>
-    `<option value="${doc.uuid}" disabled data-locked="1" data-reason="${esc(reason)}">${esc(doc.name)} — ${esc(t("ASI.Requires", { list: reason }))}</option>`).join("")}</optgroup>`);
+  const lockedTechnique = locked.filter(({ doc }) => !supplementFeatCategory(doc));
+  if (lockedTechnique.length) out.push(`<optgroup label="${esc(t("ASI.FitTechniqueLocked", { name: tech ?? "—" }))}">${lockedTechnique.map(unavailable).join("")}</optgroup>`);
+  for (const category of ["ASI.RCTGroup", "ASI.CyCGroup"]) {
+    const options = [...eligible.filter(doc => supplementFeatCategory(doc) === category).map(option),
+      ...locked.filter(({ doc }) => supplementFeatCategory(doc) === category).map(unavailable)];
+    if (options.length) out.push(`<optgroup label="${esc(t(category))}">${options.join("")}</optgroup>`);
+  }
   // General feats keep their JJK categories (Barrier, Cursed Energy, Physical…).
   for (const [sub, list] of Object.entries(groupBy(fits.general ?? [], (d) => d.system?.type?.subtype || "general"))
     .sort(([a], [b]) => featCategoryLabel(a).localeCompare(featCategoryLabel(b)))) {
@@ -4794,12 +4849,13 @@ async function injectASIFeats(app, element) {
     .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name
       && o.system?.description?.value === d.system?.description?.value) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
-  const locked = await lockedTechniqueFeats(actor, docs, owned);
+  const locked = [...await lockedTechniqueFeats(actor, docs, owned), ...lockedSupplementFeats(actor, docs, owned)];
   if (!root.isConnected || root.querySelector(".jjk5e-asi")) return;
   const box = document.createElement("fieldset");
   box.className = "jjk5e-asi";
   box.innerHTML = `<legend>${t("ASI.Legend")}</legend>
     <p class="hint">${t("ASI.Hint", { n: eligible.length })}${locked.length ? ` ${t("ASI.LockedHint", { n: locked.length })}` : ""}</p>
+    <p class="hint">${t("ASI.RCTHint")}</p>
     <div class="form-group"><select data-jjk-feat style="flex:1" aria-label="${esc(t("ASI.Legend"))}">
       <option value="">—</option>
       ${featGroupsHTML(actor, eligible, locked)}
@@ -5468,7 +5524,9 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   if (game.system.id !== "dnd5e") return;
   Hooks.on("createItem", (item, options, userId) => {
-    if (userId === game.user.id && item.flags?.jjk5e?.techniqueRoot) onTechniqueRootCreated(item);
+    if (userId === game.user.id && item.flags?.jjk5e?.techniqueRoot) {
+      return onTechniqueRootCreated(item).catch(err => reportError("innate technique", err));
+    }
   });
   Hooks.on("deleteItem", (item, options, userId) => {
     if (userId === game.user.id && item.flags?.jjk5e?.techniqueRoot) onTechniqueRootDeleted(item);
@@ -5505,7 +5563,12 @@ Hooks.once("ready", () => {
     if (userId === game.user.id && (bf === true || (bf && typeof bf === "object"))) animateBlackFlash(actor);
   });
   // Only edits inside the feats compendium change the picker; actor items (CE spends…) do not.
-  Hooks.on("updateItem", (item) => { if (item.pack && item.pack === jjkPack("jjk5e-feats")?.collection) featDocsCache = null; });
+  for (const event of ["createItem", "updateItem", "deleteItem"]) {
+    Hooks.on(event, (item) => {
+      if (item.parent || ![`${MODULE_ID}.jjk5e-feats`, "world.jjk5e-feats"].includes(item.pack)) return;
+      featDocsCache.delete(game.packs.get(item.pack));
+    });
+  }
   Hooks.on("createActiveEffect", (effect) => {
     if (!isActiveGM() || !(effect.flags?.jjk5e?.burnout || effect.flags?.jjk5e?.kind === "burnout")) return;
     const actor = effect.parent;
@@ -9917,13 +9980,10 @@ function reversalPrerequisite(actor) {
   return actor.items.some(isReversalFeat) ? null : "NeedFeat";
 }
 
-function reversalPacks(name) {
-  return [...new Set([jjkPack(name), game.packs.get(`${MODULE_ID}.${name}`)].filter(Boolean))];
-}
 async function reversalCatalog() {
   const catalog = new Map();
   const names = new Set();
-  for (const pack of reversalPacks(TECH_PACK)) {
+  for (const pack of preferredCompendia(TECH_PACK)) {
     const index = await pack.getIndex({ fields: ["flags.jjk5e"] }).catch(err => {
       console.warn(`${MODULE_ID} | reversal compendium`, err);
       return [];
@@ -10018,7 +10078,7 @@ async function grantReversalFeat(actor) {
   reversalFeatGrants.add(actor.uuid);
   try {
     let feat;
-    for (const pack of reversalPacks("jjk5e-feats")) {
+    for (const pack of preferredCompendia("jjk5e-feats")) {
       feat = await pack.getDocument(REVERSAL_FEAT_ID);
       if (feat) break;
     }
