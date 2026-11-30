@@ -1,4 +1,10 @@
 # Changelog
+## 2.24.8 - Tablas de CyC, Reversals y RCT
+- Las 16 secciones del catálogo de CyC tienen tablas con enlaces y datos de consulta como nivel, coste de EM registrado, requisitos y sintonización.
+- **Rules → Cursed Technique Reversals & RCT** reúne los 95 Reversals y los rasgos y dotes de RCT.
+- **Roll Tables** añade 10 tablas de tirada para CyC y el catálogo completo de Reversals. Cada resultado enlaza a su entrada del compendio.
+- Se corrigen los pesos de Deadly Sentencing, Finding a Cursed Spirit y Cursed Upon Death para conservar sus rangos al normalizar en Foundry.
+
 ## 2.24.7 - Compendios de CyC y Reversals
 - El compendio **CyC: Creeps and Curses** reúne las técnicas, sus Reversals, las dotes y opciones de personaje y las herramientas malditas del suplemento. Sus enlaces abren las entradas originales.
 - Los 95 Reversals se encuentran en **Innate Techniques → Cursed Technique Reversals**. Los cinco de CyC tienen su propia carpeta. Las técnicas y dotes de CyC, y los rasgos y dotes de RCT, también quedan agrupados.

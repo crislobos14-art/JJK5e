@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HAdDNpVlz1tL6SCL]{Innate Technique: Vairocana}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yFuudP4sVGA43MxC]{Harmony}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.5GIEPo1b6c1zyGl0]{Chaos}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.UATRcguzxf0S7YgE]{Chaos Amplification}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.paRshIeAw9opHQxu]{Balance}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yQ18DyR8axN13pwh]{Domain Expansion: Mandala of Mutual Paradox}</li></ul>"
+    "content": "<p>Recorded CE lists the costs defined in the item’s activities. A plus sign indicates a scalable cost. Open an entry for the full rules.</p><table><thead><tr><th scope=\"col\">Ability</th><th scope=\"col\">Level</th><th scope=\"col\">Recorded CE</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HAdDNpVlz1tL6SCL]{Innate Technique: Vairocana}</td><td>1 (technique selection)</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yFuudP4sVGA43MxC]{Harmony}</td><td>1</td><td>2 / 3</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.5GIEPo1b6c1zyGl0]{Chaos}</td><td>3</td><td>2</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.UATRcguzxf0S7YgE]{Chaos Amplification}</td><td>6</td><td>1+</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.paRshIeAw9opHQxu]{Balance}</td><td>11</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yQ18DyR8axN13pwh]{Domain Expansion: Mandala of Mutual Paradox}</td><td>18</td><td>20</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCTechniquesF12.CyCTechniquesF32"
   }

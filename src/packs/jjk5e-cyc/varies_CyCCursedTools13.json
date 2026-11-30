@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.UGc2qzjHbSEWHzax]{Cursed Tattoo}</li></ul>"
+    "content": "<table><thead><tr><th scope=\"col\">Cursed tool</th><th scope=\"col\">Item type</th><th scope=\"col\">Attunement</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-equipment.Item.UGc2qzjHbSEWHzax]{Cursed Tattoo}</td><td>Equipment</td><td>Required</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCCursedTools13.CyCCursedTools33"
   }

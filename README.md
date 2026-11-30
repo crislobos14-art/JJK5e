@@ -69,7 +69,7 @@ characters' items to the new built-in compendiums and offers to delete the old i
 | JJK 5e: Backgrounds & Mindsets | 5 backgrounds, mindsets |
 | JJK 5e: Equipment & Cursed Tools | Armor, melee/ranged weapons (dollar prices converted: $100 = 1 gp), packs, cursed tools by grade |
 | JJK 5e: Macros | Choose Innate Technique, Set CE Ability, Spend / Regain CE, Negative Emotion Recovery, Short Rest CE Recovery, Import / Update |
-| JJK 5e: Roll Tables | **Innate Techniques (d81)**, Limb Damage, Consequences of Breaking a Binding Vow, Deadly Sentencing evidence |
+| JJK 5e: Roll Tables | **Innate Techniques (d81)**, Limb Damage, Binding Vows, Deadly Sentencing, optional-rule tables, the full CT Reversal table and the CyC draw tables |
 | JJK 5e: Rules | The whole book as journals (Binding Vows, Domain Expansion, Black Flash, Limb Damage, The Zone, etc.) |
 
 ## How to build a character
@@ -99,7 +99,10 @@ characters' items to the new built-in compendiums and offers to delete the old i
 
 In the Compendium tab, open **JJK 5e V.6 → Creeps and Curses (CyC) → CyC: Creeps and Curses** to browse
 the supplement by techniques, Reversals, feats and character options, or cursed tool grade. The index links
-to the original entries in the module packs.
+to the original entries in the module packs and shows level, recorded CE, prerequisites, or attunement where applicable.
+**Rules → Cursed Technique Reversals & RCT** provides a reference table for all CT Reversals and separate tables for RCT features and feats.
+**Roll Tables → Creeps and Curses (CyC)** has random draws for the two CyC techniques, CyC Reversals, feats and tools by grade.
+You can also browse or draw from **Cursed Technique Reversals (All)**. Drawn results serve as references for choices that still require character prerequisites.
 
 | Content | Folder in the original compendium |
 |---|---|

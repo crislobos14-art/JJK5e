@@ -26,7 +26,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
 const MODULE_ID = "jjk5e";
-const DATA_VERSION = "1.25.1";
+const DATA_VERSION = "1.25.2";
 const FOLDER_NAME = "JJK 5e V.6";
 const ICONS = `modules/${MODULE_ID}/icons`;
 

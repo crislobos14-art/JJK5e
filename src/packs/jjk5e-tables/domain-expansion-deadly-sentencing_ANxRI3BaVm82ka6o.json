@@ -29,7 +29,7 @@
    "description": "<p><strong>Guilty: The person is guilty of a small crime with minimum evidence, your roll is normal. Confiscation</strong></p>",
    "name": "Guilty: The person is guilty of a small crime with minimum evidence, your roll is normal. Confiscation",
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 8,
    "range": [
     2,
     9
@@ -44,7 +44,7 @@
    "description": "<p><strong>Very Guilty: The person is guilty of a crime, and you have good evidence, your roll is at advantage. Confiscation</strong></p>",
    "name": "Very Guilty: The person is guilty of a crime, and you have good evidence, your roll is at advantage. Confiscation",
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 5,
    "range": [
     10,
     14
@@ -59,7 +59,7 @@
    "description": "<p><strong>Severely Guilty: The person is guilty of a severe crime, and you have decent evidence. Death Penalty</strong></p>",
    "name": "Severely Guilty: The person is guilty of a severe crime, and you have decent evidence. Death Penalty",
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 5,
    "range": [
     15,
     19

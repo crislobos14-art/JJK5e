@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<ul><li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.RyTWIhz0ek8SiIp7]{████ and Dark}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HXiFoYwsPXElvgDk]{Dark Constructs (Reversal)}</li>\n<li>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.FbtpCHsWVTKGQ9Rk]{Dark Vortex (Reversal)}</li></ul>"
+    "content": "<p>Requires Reverse Cursed Technique and the Cursed Technique Reversal feat. Recorded CE lists the costs defined in the item’s activities. A plus sign indicates a scalable cost. Open an entry for the full rules.</p><table><thead><tr><th scope=\"col\">Reversal</th><th scope=\"col\">Min. level</th><th scope=\"col\">Recorded CE</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.RyTWIhz0ek8SiIp7]{████ and Dark}</td><td>1</td><td>2</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HXiFoYwsPXElvgDk]{Dark Constructs (Reversal)}</td><td>1</td><td>4</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.FbtpCHsWVTKGQ9Rk]{Dark Vortex (Reversal)}</td><td>1</td><td>12</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCReversalsF011.CyCReversalsF031"
   }

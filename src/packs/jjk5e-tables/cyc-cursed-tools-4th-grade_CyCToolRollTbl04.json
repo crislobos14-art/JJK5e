@@ -1,0 +1,126 @@
+{
+ "_id": "CyCToolRollTbl04",
+ "name": "CyC: Cursed Tools (4th Grade)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random cursed tool from the 4th Grade section of the supplement.</p>",
+ "formula": "1d7",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "5bryxK9UmOU9PGzH",
+   "type": "document",
+   "name": "Basic Cursed Weapon",
+   "img": "modules/jjk5e/icons/items/basic-cursed-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.5bryxK9UmOU9PGzH",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.5bryxK9UmOU9PGzH"
+  },
+  {
+   "_id": "3KWSjEyabBpcrl8t",
+   "type": "document",
+   "name": "Walloping Ammunition",
+   "img": "modules/jjk5e/icons/items/walloping-ammunition.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.3KWSjEyabBpcrl8t",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.3KWSjEyabBpcrl8t"
+  },
+  {
+   "_id": "CsLECmgDtwgTEDwc",
+   "type": "document",
+   "name": "Crystal Bracelet",
+   "img": "modules/jjk5e/icons/items/crystal-bracelet.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.CsLECmgDtwgTEDwc",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.CsLECmgDtwgTEDwc"
+  },
+  {
+   "_id": "ee0a9omsWa6FiyGC",
+   "type": "document",
+   "name": "Perfume of Bewitching",
+   "img": "modules/jjk5e/icons/items/perfume-of-bewitching.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ee0a9omsWa6FiyGC",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.ee0a9omsWa6FiyGC"
+  },
+  {
+   "_id": "lnEORxAlD1owGWZn",
+   "type": "document",
+   "name": "Dread Helm",
+   "img": "modules/jjk5e/icons/items/dread-helm.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.lnEORxAlD1owGWZn",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.lnEORxAlD1owGWZn"
+  },
+  {
+   "_id": "r6hF9eblWjk2d0M4",
+   "type": "document",
+   "name": "Clockwork Amulet",
+   "img": "modules/jjk5e/icons/items/clockwork-amulet.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.r6hF9eblWjk2d0M4",
+   "weight": 1,
+   "range": [
+    6,
+    6
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.r6hF9eblWjk2d0M4"
+  },
+  {
+   "_id": "QiEjpzZtjjmqBldW",
+   "type": "document",
+   "name": "Shikigami Feed (4th Grade)",
+   "img": "modules/jjk5e/icons/items/shikigami-feed-4th-grade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.QiEjpzZtjjmqBldW",
+   "weight": 1,
+   "range": [
+    7,
+    7
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl04.QiEjpzZtjjmqBldW"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCToolRollTbl04"
+}

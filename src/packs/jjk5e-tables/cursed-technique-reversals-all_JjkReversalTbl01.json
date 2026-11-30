@@ -1,0 +1,1534 @@
+{
+ "_id": "JjkReversalTbl01",
+ "name": "Cursed Technique Reversals (All)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Optional draw for reference. Characters gain features only when the normal prerequisites are met.</p>",
+ "formula": "1d95",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "RyTWIhz0ek8SiIp7",
+   "type": "document",
+   "name": "████ and Dark",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.RyTWIhz0ek8SiIp7",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.RyTWIhz0ek8SiIp7"
+  },
+  {
+   "_id": "HXiFoYwsPXElvgDk",
+   "type": "document",
+   "name": "Dark Constructs (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.HXiFoYwsPXElvgDk",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.HXiFoYwsPXElvgDk"
+  },
+  {
+   "_id": "FbtpCHsWVTKGQ9Rk",
+   "type": "document",
+   "name": "Dark Vortex (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.FbtpCHsWVTKGQ9Rk",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.FbtpCHsWVTKGQ9Rk"
+  },
+  {
+   "_id": "hNWzqiXlOG6WoDDP",
+   "type": "document",
+   "name": "Gravity System",
+   "img": "modules/jjk5e/icons/techniques/antigravity-system.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.hNWzqiXlOG6WoDDP",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.hNWzqiXlOG6WoDDP"
+  },
+  {
+   "_id": "2IgdiucvpATGKxUq",
+   "type": "document",
+   "name": "Inauspicious Beast Banishment",
+   "img": "modules/jjk5e/icons/techniques/auspicious-beast-summon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.2IgdiucvpATGKxUq",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.2IgdiucvpATGKxUq"
+  },
+  {
+   "_id": "xG6XvZZwt1sMaYjz",
+   "type": "document",
+   "name": "White Bird Manipulation",
+   "img": "modules/jjk5e/icons/techniques/black-bird-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.xG6XvZZwt1sMaYjz",
+   "weight": 1,
+   "range": [
+    6,
+    6
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.xG6XvZZwt1sMaYjz"
+  },
+  {
+   "_id": "36DodZLFS2U6sK5Z",
+   "type": "document",
+   "name": "Glass Box",
+   "img": "modules/jjk5e/icons/techniques/black-box.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.36DodZLFS2U6sK5Z",
+   "weight": 1,
+   "range": [
+    7,
+    7
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.36DodZLFS2U6sK5Z"
+  },
+  {
+   "_id": "Om8PQArctHSaxHes",
+   "type": "document",
+   "name": "Glass Weakening",
+   "img": "modules/jjk5e/icons/techniques/black-box.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Om8PQArctHSaxHes",
+   "weight": 1,
+   "range": [
+    8,
+    8
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Om8PQArctHSaxHes"
+  },
+  {
+   "_id": "pwnKn6QaTymEsSYv",
+   "type": "document",
+   "name": "Freezing Resolve",
+   "img": "modules/jjk5e/icons/techniques/blazing-courage.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.pwnKn6QaTymEsSYv",
+   "weight": 1,
+   "range": [
+    9,
+    9
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.pwnKn6QaTymEsSYv"
+  },
+  {
+   "_id": "4b5KMI6lzVkZEZ0A",
+   "type": "document",
+   "name": "Mantle of Resolve",
+   "img": "modules/jjk5e/icons/techniques/blazing-courage.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.4b5KMI6lzVkZEZ0A",
+   "weight": 1,
+   "range": [
+    10,
+    10
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.4b5KMI6lzVkZEZ0A"
+  },
+  {
+   "_id": "edCyL9QtUDCgwJiI",
+   "type": "document",
+   "name": "Blood Puppet",
+   "img": "modules/jjk5e/icons/techniques/blood-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.edCyL9QtUDCgwJiI",
+   "weight": 1,
+   "range": [
+    11,
+    11
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.edCyL9QtUDCgwJiI"
+  },
+  {
+   "_id": "2KOOpcMW3gZLEZ4N",
+   "type": "document",
+   "name": "Brain Manipulation",
+   "img": "modules/jjk5e/icons/techniques/body-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.2KOOpcMW3gZLEZ4N",
+   "weight": 1,
+   "range": [
+    12,
+    12
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.2KOOpcMW3gZLEZ4N"
+  },
+  {
+   "_id": "w1EnYzqkcrHoxh4B",
+   "type": "document",
+   "name": "Slow Dance",
+   "img": "modules/jjk5e/icons/techniques/boogie-woogie.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.w1EnYzqkcrHoxh4B",
+   "weight": 1,
+   "range": [
+    13,
+    13
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.w1EnYzqkcrHoxh4B"
+  },
+  {
+   "_id": "4b2nNZYJdJX7Yi64",
+   "type": "document",
+   "name": "Millipede Spear",
+   "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.4b2nNZYJdJX7Yi64",
+   "weight": 1,
+   "range": [
+    14,
+    14
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.4b2nNZYJdJX7Yi64"
+  },
+  {
+   "_id": "vJwxI5HVbpi99l1k",
+   "type": "document",
+   "name": "Object Cloning",
+   "img": "modules/jjk5e/icons/techniques/clone.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.vJwxI5HVbpi99l1k",
+   "weight": 1,
+   "range": [
+    15,
+    15
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.vJwxI5HVbpi99l1k"
+  },
+  {
+   "_id": "ZZNBsMxbl5keP23k",
+   "type": "document",
+   "name": "Deadpan",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ZZNBsMxbl5keP23k",
+   "weight": 1,
+   "range": [
+    16,
+    16
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.ZZNBsMxbl5keP23k"
+  },
+  {
+   "_id": "kyuX2MVL2eJkB6xw",
+   "type": "document",
+   "name": "Straight Man",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.kyuX2MVL2eJkB6xw",
+   "weight": 1,
+   "range": [
+    17,
+    17
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.kyuX2MVL2eJkB6xw"
+  },
+  {
+   "_id": "UoPOlJfK3s0WTZIF",
+   "type": "document",
+   "name": "Deconstruction",
+   "img": "modules/jjk5e/icons/techniques/construction.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.UoPOlJfK3s0WTZIF",
+   "weight": 1,
+   "range": [
+    18,
+    18
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.UoPOlJfK3s0WTZIF"
+  },
+  {
+   "_id": "kaBaf4MxaQm8HbSA",
+   "type": "document",
+   "name": "Contractual Transformation",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.kaBaf4MxaQm8HbSA",
+   "weight": 1,
+   "range": [
+    19,
+    19
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.kaBaf4MxaQm8HbSA"
+  },
+  {
+   "_id": "B3ZTB9h279nC3ODp",
+   "type": "document",
+   "name": "Cursed Shield",
+   "img": "modules/jjk5e/icons/techniques/cursed-cannon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.B3ZTB9h279nC3ODp",
+   "weight": 1,
+   "range": [
+    20,
+    20
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.B3ZTB9h279nC3ODp"
+  },
+  {
+   "_id": "akVQMI0iyN5ahs7B",
+   "type": "document",
+   "name": "Open Circuit",
+   "img": "modules/jjk5e/icons/techniques/cursed-circuitry.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.akVQMI0iyN5ahs7B",
+   "weight": 1,
+   "range": [
+    21,
+    21
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.akVQMI0iyN5ahs7B"
+  },
+  {
+   "_id": "Sexxz4Zn7ek0a38D",
+   "type": "document",
+   "name": "Cursed Silence",
+   "img": "modules/jjk5e/icons/techniques/cursed-speech.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Sexxz4Zn7ek0a38D",
+   "weight": 1,
+   "range": [
+    22,
+    22
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Sexxz4Zn7ek0a38D"
+  },
+  {
+   "_id": "icww1NFgn03tUtsl",
+   "type": "document",
+   "name": "Cursed Spirit Annihilation",
+   "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.icww1NFgn03tUtsl",
+   "weight": 1,
+   "range": [
+    23,
+    23
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.icww1NFgn03tUtsl"
+  },
+  {
+   "_id": "9AwHd7nOpVqbOisO",
+   "type": "document",
+   "name": "Cursed Immutation",
+   "img": "modules/jjk5e/icons/techniques/cursed-transmutation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.9AwHd7nOpVqbOisO",
+   "weight": 1,
+   "range": [
+    24,
+    24
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.9AwHd7nOpVqbOisO"
+  },
+  {
+   "_id": "mSjFF9Qagzn8qrk9",
+   "type": "document",
+   "name": "Soft Beats Hard",
+   "img": "modules/jjk5e/icons/techniques/dark-claw.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.mSjFF9Qagzn8qrk9",
+   "weight": 1,
+   "range": [
+    25,
+    25
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.mSjFF9Qagzn8qrk9"
+  },
+  {
+   "_id": "h1viqHKe2iho5cSb",
+   "type": "document",
+   "name": "Proven Innocence",
+   "img": "modules/jjk5e/icons/techniques/deadly-sentencing.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.h1viqHKe2iho5cSb",
+   "weight": 1,
+   "range": [
+    26,
+    26
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.h1viqHKe2iho5cSb"
+  },
+  {
+   "_id": "p78k0JeYFtoXASUk",
+   "type": "document",
+   "name": "Heat Extinguishment",
+   "img": "modules/jjk5e/icons/techniques/disaster-flames.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.p78k0JeYFtoXASUk",
+   "weight": 1,
+   "range": [
+    27,
+    27
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.p78k0JeYFtoXASUk"
+  },
+  {
+   "_id": "JtzBatC6Xo3Km19m",
+   "type": "document",
+   "name": "Sunny Day",
+   "img": "modules/jjk5e/icons/techniques/disaster-storms.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.JtzBatC6Xo3Km19m",
+   "weight": 1,
+   "range": [
+    28,
+    28
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.JtzBatC6Xo3Km19m"
+  },
+  {
+   "_id": "ijm8Km0LORm2cGO8",
+   "type": "document",
+   "name": "Sunshine",
+   "img": "modules/jjk5e/icons/techniques/disaster-storms.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ijm8Km0LORm2cGO8",
+   "weight": 1,
+   "range": [
+    29,
+    29
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.ijm8Km0LORm2cGO8"
+  },
+  {
+   "_id": "JP0V3A2SfLlehDRP",
+   "type": "document",
+   "name": "Dehydration",
+   "img": "modules/jjk5e/icons/techniques/disaster-tides.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.JP0V3A2SfLlehDRP",
+   "weight": 1,
+   "range": [
+    30,
+    30
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.JP0V3A2SfLlehDRP"
+  },
+  {
+   "_id": "RlBxQMuiYL2bloYS",
+   "type": "document",
+   "name": "Decay",
+   "img": "modules/jjk5e/icons/techniques/disaster-verdure.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.RlBxQMuiYL2bloYS",
+   "weight": 1,
+   "range": [
+    31,
+    31
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.RlBxQMuiYL2bloYS"
+  },
+  {
+   "_id": "W8xwhz92QXdYxqd4",
+   "type": "document",
+   "name": "Stillbirth Colony",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.W8xwhz92QXdYxqd4",
+   "weight": 1,
+   "range": [
+    32,
+    32
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.W8xwhz92QXdYxqd4"
+  },
+  {
+   "_id": "zpBehrM0ojvM4ZHJ",
+   "type": "document",
+   "name": "Ascetic Void",
+   "img": "modules/jjk5e/icons/techniques/dragon-vein.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.zpBehrM0ojvM4ZHJ",
+   "weight": 1,
+   "range": [
+    33,
+    33
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.zpBehrM0ojvM4ZHJ"
+  },
+  {
+   "_id": "XzssGHwAVLvr9ed9",
+   "type": "document",
+   "name": "Disintegration",
+   "img": "modules/jjk5e/icons/techniques/earth-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.XzssGHwAVLvr9ed9",
+   "weight": 1,
+   "range": [
+    34,
+    34
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.XzssGHwAVLvr9ed9"
+  },
+  {
+   "_id": "dxcj65gyKmS1FDaM",
+   "type": "document",
+   "name": "Dustify",
+   "img": "modules/jjk5e/icons/techniques/earth-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.dxcj65gyKmS1FDaM",
+   "weight": 1,
+   "range": [
+    35,
+    35
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.dxcj65gyKmS1FDaM"
+  },
+  {
+   "_id": "u4btySeae1QOXECU",
+   "type": "document",
+   "name": "Mass Disintegration",
+   "img": "modules/jjk5e/icons/techniques/earth-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.u4btySeae1QOXECU",
+   "weight": 1,
+   "range": [
+    36,
+    36
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.u4btySeae1QOXECU"
+  },
+  {
+   "_id": "koHeg9ayCwa9gXtl",
+   "type": "document",
+   "name": "Reverse Scale",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.koHeg9ayCwa9gXtl",
+   "weight": 1,
+   "range": [
+    37,
+    37
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.koHeg9ayCwa9gXtl"
+  },
+  {
+   "_id": "UtWgEYBf2rMbXkRz",
+   "type": "document",
+   "name": "Artistic Vandalism",
+   "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.UtWgEYBf2rMbXkRz",
+   "weight": 1,
+   "range": [
+    38,
+    38
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.UtWgEYBf2rMbXkRz"
+  },
+  {
+   "_id": "GzQLc3pUFfwdeyNh",
+   "type": "document",
+   "name": "Sfumato",
+   "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.GzQLc3pUFfwdeyNh",
+   "weight": 1,
+   "range": [
+    39,
+    39
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.GzQLc3pUFfwdeyNh"
+  },
+  {
+   "_id": "cGViMJztBQmGolPs",
+   "type": "document",
+   "name": "Living Bomb",
+   "img": "modules/jjk5e/icons/techniques/explosive-flesh.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.cGViMJztBQmGolPs",
+   "weight": 1,
+   "range": [
+    40,
+    40
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.cGViMJztBQmGolPs"
+  },
+  {
+   "_id": "8M2beaenveq5TNhh",
+   "type": "document",
+   "name": "Fist of Absorbing Power",
+   "img": "modules/jjk5e/icons/techniques/fa-jin.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.8M2beaenveq5TNhh",
+   "weight": 1,
+   "range": [
+    41,
+    41
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.8M2beaenveq5TNhh"
+  },
+  {
+   "_id": "LyztajWyOpeblwfk",
+   "type": "document",
+   "name": "Negative Jin",
+   "img": "modules/jjk5e/icons/techniques/fa-jin.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.LyztajWyOpeblwfk",
+   "weight": 1,
+   "range": [
+    42,
+    42
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.LyztajWyOpeblwfk"
+  },
+  {
+   "_id": "QRoGPog0H3SKbGng",
+   "type": "document",
+   "name": "Face of Wisdom",
+   "img": "modules/jjk5e/icons/techniques/faceless-god.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.QRoGPog0H3SKbGng",
+   "weight": 1,
+   "range": [
+    43,
+    43
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.QRoGPog0H3SKbGng"
+  },
+  {
+   "_id": "T8WmjEnxsg55TuBB",
+   "type": "document",
+   "name": "Freedom",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.T8WmjEnxsg55TuBB",
+   "weight": 1,
+   "range": [
+    44,
+    44
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.T8WmjEnxsg55TuBB"
+  },
+  {
+   "_id": "wdKIQEHljDlYGPPu",
+   "type": "document",
+   "name": "Backstory Flashback",
+   "img": "modules/jjk5e/icons/techniques/g-warstaff.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.wdKIQEHljDlYGPPu",
+   "weight": 1,
+   "range": [
+    45,
+    45
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.wdKIQEHljDlYGPPu"
+  },
+  {
+   "_id": "PPFj206I5gCYs0IM",
+   "type": "document",
+   "name": "Blue Hour",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.PPFj206I5gCYs0IM",
+   "weight": 1,
+   "range": [
+    46,
+    46
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.PPFj206I5gCYs0IM"
+  },
+  {
+   "_id": "IbDMRrgRh2LabQeZ",
+   "type": "document",
+   "name": "Leisure Time",
+   "img": "modules/jjk5e/icons/techniques/golden-hour.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.IbDMRrgRh2LabQeZ",
+   "weight": 1,
+   "range": [
+    47,
+    47
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.IbDMRrgRh2LabQeZ"
+  },
+  {
+   "_id": "uBHyWMX3wH0q3JAU",
+   "type": "document",
+   "name": "Doll Hairs",
+   "img": "modules/jjk5e/icons/techniques/hair-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.uBHyWMX3wH0q3JAU",
+   "weight": 1,
+   "range": [
+    48,
+    48
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.uBHyWMX3wH0q3JAU"
+  },
+  {
+   "_id": "Ukt7cdYBqbyYiFk9",
+   "type": "document",
+   "name": "Fine Line",
+   "img": "modules/jjk5e/icons/techniques/heart-catch.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Ukt7cdYBqbyYiFk9",
+   "weight": 1,
+   "range": [
+    49,
+    49
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Ukt7cdYBqbyYiFk9"
+  },
+  {
+   "_id": "SV0fPOtAzhPpvVVh",
+   "type": "document",
+   "name": "Heat Dissociation",
+   "img": "modules/jjk5e/icons/techniques/ice-formation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.SV0fPOtAzhPpvVVh",
+   "weight": 1,
+   "range": [
+    50,
+    50
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.SV0fPOtAzhPpvVVh"
+  },
+  {
+   "_id": "xfJBKbdNqyCjifVU",
+   "type": "document",
+   "name": "Object Transfiguration",
+   "img": "modules/jjk5e/icons/techniques/idle-transfiguration.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.xfJBKbdNqyCjifVU",
+   "weight": 1,
+   "range": [
+    51,
+    51
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.xfJBKbdNqyCjifVU"
+  },
+  {
+   "_id": "h95j6GUOkYac5elZ",
+   "type": "document",
+   "name": "Materialization",
+   "img": "modules/jjk5e/icons/techniques/illusive-mirage.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.h95j6GUOkYac5elZ",
+   "weight": 1,
+   "range": [
+    52,
+    52
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.h95j6GUOkYac5elZ"
+  },
+  {
+   "_id": "lLUMGCpVd6ITfNHy",
+   "type": "document",
+   "name": "Power Inversion",
+   "img": "modules/jjk5e/icons/techniques/inverse.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.lLUMGCpVd6ITfNHy",
+   "weight": 1,
+   "range": [
+    53,
+    53
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.lLUMGCpVd6ITfNHy"
+  },
+  {
+   "_id": "Z3OTLUYD0x21qOZM",
+   "type": "document",
+   "name": "Butterfly Effect",
+   "img": "modules/jjk5e/icons/techniques/laplace-s-demon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Z3OTLUYD0x21qOZM",
+   "weight": 1,
+   "range": [
+    54,
+    54
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Z3OTLUYD0x21qOZM"
+  },
+  {
+   "_id": "ggPR3FOiCk2U0Tyl",
+   "type": "document",
+   "name": "Chaos Theory",
+   "img": "modules/jjk5e/icons/techniques/laplace-s-demon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ggPR3FOiCk2U0Tyl",
+   "weight": 1,
+   "range": [
+    55,
+    55
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.ggPR3FOiCk2U0Tyl"
+  },
+  {
+   "_id": "IQugMfusiFqQpVwY",
+   "type": "document",
+   "name": "Reversal Red",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.IQugMfusiFqQpVwY",
+   "weight": 1,
+   "range": [
+    56,
+    56
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.IQugMfusiFqQpVwY"
+  },
+  {
+   "_id": "XlgqwZ1yhNJYwLB8",
+   "type": "document",
+   "name": "Hate Separation",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.XlgqwZ1yhNJYwLB8",
+   "weight": 1,
+   "range": [
+    57,
+    57
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.XlgqwZ1yhNJYwLB8"
+  },
+  {
+   "_id": "ZeqDqPvAMwcd3JBe",
+   "type": "document",
+   "name": "Calamity",
+   "img": "modules/jjk5e/icons/techniques/miracle.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ZeqDqPvAMwcd3JBe",
+   "weight": 1,
+   "range": [
+    58,
+    58
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.ZeqDqPvAMwcd3JBe"
+  },
+  {
+   "_id": "WUlUvXIFO5zX8MG7",
+   "type": "document",
+   "name": "Leg Aegis",
+   "img": "modules/jjk5e/icons/techniques/missile-fist.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.WUlUvXIFO5zX8MG7",
+   "weight": 1,
+   "range": [
+    59,
+    59
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.WUlUvXIFO5zX8MG7"
+  },
+  {
+   "_id": "WaednEuwPPB94pIE",
+   "type": "document",
+   "name": "Anti-Venom Cursed Energy",
+   "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.WaednEuwPPB94pIE",
+   "weight": 1,
+   "range": [
+    60,
+    60
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.WaednEuwPPB94pIE"
+  },
+  {
+   "_id": "6wgOXihMeZICPi7n",
+   "type": "document",
+   "name": "Solar Jellyfish",
+   "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.6wgOXihMeZICPi7n",
+   "weight": 1,
+   "range": [
+    61,
+    61
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.6wgOXihMeZICPi7n"
+  },
+  {
+   "_id": "fGCggY73l4b2e4Wu",
+   "type": "document",
+   "name": "Mythical Beast Suppression",
+   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.fGCggY73l4b2e4Wu",
+   "weight": 1,
+   "range": [
+    62,
+    62
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.fGCggY73l4b2e4Wu"
+  },
+  {
+   "_id": "xiKWljveCKSkdeBd",
+   "type": "document",
+   "name": "Joint Bankruptcy",
+   "img": "modules/jjk5e/icons/techniques/pachinko-fever.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.xiKWljveCKSkdeBd",
+   "weight": 1,
+   "range": [
+    63,
+    63
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.xiKWljveCKSkdeBd"
+  },
+  {
+   "_id": "yzYSOexn4zFmK0Wh",
+   "type": "document",
+   "name": "Killer Pain",
+   "img": "modules/jjk5e/icons/techniques/pain-killer.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.yzYSOexn4zFmK0Wh",
+   "weight": 1,
+   "range": [
+    64,
+    64
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.yzYSOexn4zFmK0Wh"
+  },
+  {
+   "_id": "e7Msuz67LALkDuQG",
+   "type": "document",
+   "name": "Pain Maker",
+   "img": "modules/jjk5e/icons/techniques/pain-killer.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.e7Msuz67LALkDuQG",
+   "weight": 1,
+   "range": [
+    65,
+    65
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.e7Msuz67LALkDuQG"
+  },
+  {
+   "_id": "GSrogGM2X2paapnl",
+   "type": "document",
+   "name": "Energizing Gaze",
+   "img": "modules/jjk5e/icons/techniques/paralyzing-gaze.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.GSrogGM2X2paapnl",
+   "weight": 1,
+   "range": [
+    66,
+    66
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.GSrogGM2X2paapnl"
+  },
+  {
+   "_id": "W0LgWnn1s4pPVLDb",
+   "type": "document",
+   "name": "Sad Song",
+   "img": "modules/jjk5e/icons/techniques/prayer-song.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.W0LgWnn1s4pPVLDb",
+   "weight": 1,
+   "range": [
+    67,
+    67
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.W0LgWnn1s4pPVLDb"
+  },
+  {
+   "_id": "k7YECe6gRX3Lu5NM",
+   "type": "document",
+   "name": "Replay Sorcery",
+   "img": "modules/jjk5e/icons/techniques/projection-sorcery.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.k7YECe6gRX3Lu5NM",
+   "weight": 1,
+   "range": [
+    68,
+    68
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.k7YECe6gRX3Lu5NM"
+  },
+  {
+   "_id": "wa1BYTfYVfU3Rp0d",
+   "type": "document",
+   "name": "Severed Strings",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.wa1BYTfYVfU3Rp0d",
+   "weight": 1,
+   "range": [
+    69,
+    69
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.wa1BYTfYVfU3Rp0d"
+  },
+  {
+   "_id": "s45MAaWvcf5xkhJH",
+   "type": "document",
+   "name": "Inverse Ratio",
+   "img": "modules/jjk5e/icons/techniques/ratio.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.s45MAaWvcf5xkhJH",
+   "weight": 1,
+   "range": [
+    70,
+    70
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.s45MAaWvcf5xkhJH"
+  },
+  {
+   "_id": "I3XUxYftuX37SXtc",
+   "type": "document",
+   "name": "Riches to Rags",
+   "img": "modules/jjk5e/icons/techniques/regalia.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.I3XUxYftuX37SXtc",
+   "weight": 1,
+   "range": [
+    71,
+    71
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.I3XUxYftuX37SXtc"
+  },
+  {
+   "_id": "YbJkrXiiQXhlg5Xf",
+   "type": "document",
+   "name": "Prograde",
+   "img": "modules/jjk5e/icons/techniques/retrograde.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.YbJkrXiiQXhlg5Xf",
+   "weight": 1,
+   "range": [
+    72,
+    72
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.YbJkrXiiQXhlg5Xf"
+  },
+  {
+   "_id": "ud718TRdKbvD2gi2",
+   "type": "document",
+   "name": "Smooth Jazz",
+   "img": "modules/jjk5e/icons/techniques/rockstar.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ud718TRdKbvD2gi2",
+   "weight": 1,
+   "range": [
+    73,
+    73
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.ud718TRdKbvD2gi2"
+  },
+  {
+   "_id": "vqhhbnq823vGWNfF",
+   "type": "document",
+   "name": "Lifeblood",
+   "img": "modules/jjk5e/icons/techniques/rot.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.vqhhbnq823vGWNfF",
+   "weight": 1,
+   "range": [
+    74,
+    74
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.vqhhbnq823vGWNfF"
+  },
+  {
+   "_id": "eCKjj9iTaIKuyVZe",
+   "type": "document",
+   "name": "Schrift Y",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.eCKjj9iTaIKuyVZe",
+   "weight": 1,
+   "range": [
+    75,
+    75
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.eCKjj9iTaIKuyVZe"
+  },
+  {
+   "_id": "fVhYb6gBjezZlYtT",
+   "type": "document",
+   "name": "Y-Axis Block",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.fVhYb6gBjezZlYtT",
+   "weight": 1,
+   "range": [
+    76,
+    76
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.fVhYb6gBjezZlYtT"
+  },
+  {
+   "_id": "Ul7y20Csgiq19Dtw",
+   "type": "document",
+   "name": "Possession",
+   "img": "modules/jjk5e/icons/techniques/seance.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Ul7y20Csgiq19Dtw",
+   "weight": 1,
+   "range": [
+    77,
+    77
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Ul7y20Csgiq19Dtw"
+  },
+  {
+   "_id": "xpaNkQF24cBN58zB",
+   "type": "document",
+   "name": "Merciful Shadow",
+   "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.xpaNkQF24cBN58zB",
+   "weight": 1,
+   "range": [
+    78,
+    78
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.xpaNkQF24cBN58zB"
+  },
+  {
+   "_id": "jyEthjjltON9L3ig",
+   "type": "document",
+   "name": "Shadow Release",
+   "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.jyEthjjltON9L3ig",
+   "weight": 1,
+   "range": [
+    79,
+    79
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.jyEthjjltON9L3ig"
+  },
+  {
+   "_id": "33mkZ4KhWtcnQ0DB",
+   "type": "document",
+   "name": "Assemble",
+   "img": "modules/jjk5e/icons/techniques/shrine.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.33mkZ4KhWtcnQ0DB",
+   "weight": 1,
+   "range": [
+    80,
+    80
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.33mkZ4KhWtcnQ0DB"
+  },
+  {
+   "_id": "Ehg86vPvFosyCfr0",
+   "type": "document",
+   "name": "Sky Destruction",
+   "img": "modules/jjk5e/icons/techniques/sky-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Ehg86vPvFosyCfr0",
+   "weight": 1,
+   "range": [
+    81,
+    81
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Ehg86vPvFosyCfr0"
+  },
+  {
+   "_id": "a4rUm7E6pJQsmAow",
+   "type": "document",
+   "name": "Depletion Zone",
+   "img": "modules/jjk5e/icons/techniques/solo-forbidden-zone.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.a4rUm7E6pJQsmAow",
+   "weight": 1,
+   "range": [
+    82,
+    82
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.a4rUm7E6pJQsmAow"
+  },
+  {
+   "_id": "Du9ZHOp9Py9TNKDu",
+   "type": "document",
+   "name": "Star Guardian",
+   "img": "modules/jjk5e/icons/techniques/star-dictator.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.Du9ZHOp9Py9TNKDu",
+   "weight": 1,
+   "range": [
+    83,
+    83
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.Du9ZHOp9Py9TNKDu"
+  },
+  {
+   "_id": "UdVYnIUWtZ7jQTVa",
+   "type": "document",
+   "name": "Virtual Mass Decrease",
+   "img": "modules/jjk5e/icons/techniques/star-rage.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.UdVYnIUWtZ7jQTVa",
+   "weight": 1,
+   "range": [
+    84,
+    84
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.UdVYnIUWtZ7jQTVa"
+  },
+  {
+   "_id": "pAmeUGcvFrhgUKu9",
+   "type": "document",
+   "name": "Dark Fog",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.pAmeUGcvFrhgUKu9",
+   "weight": 1,
+   "range": [
+    85,
+    85
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.pAmeUGcvFrhgUKu9"
+  },
+  {
+   "_id": "JZoecMFIBcRK4CwN",
+   "type": "document",
+   "name": "Cursed Doll Transformation",
+   "img": "modules/jjk5e/icons/techniques/straw-doll-technique.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.JZoecMFIBcRK4CwN",
+   "weight": 1,
+   "range": [
+    86,
+    86
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.JZoecMFIBcRK4CwN"
+  },
+  {
+   "_id": "hXQf04BS416tXJhu",
+   "type": "document",
+   "name": "Technique Ignition",
+   "img": "modules/jjk5e/icons/techniques/technique-extermination.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.hXQf04BS416tXJhu",
+   "weight": 1,
+   "range": [
+    87,
+    87
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.hXQf04BS416tXJhu"
+  },
+  {
+   "_id": "4mMot7R0SsssxfGL",
+   "type": "document",
+   "name": "Grounding",
+   "img": "modules/jjk5e/icons/techniques/teleportation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.4mMot7R0SsssxfGL",
+   "weight": 1,
+   "range": [
+    88,
+    88
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.4mMot7R0SsssxfGL"
+  },
+  {
+   "_id": "eZdcFIDyCpbJWaD5",
+   "type": "document",
+   "name": "Light Manipulation",
+   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.eZdcFIDyCpbJWaD5",
+   "weight": 1,
+   "range": [
+    89,
+    89
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.eZdcFIDyCpbJWaD5"
+  },
+  {
+   "_id": "AKp0Zko3LvstPhVJ",
+   "type": "document",
+   "name": "Creature Manipulation",
+   "img": "modules/jjk5e/icons/techniques/tool-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.AKp0Zko3LvstPhVJ",
+   "weight": 1,
+   "range": [
+    90,
+    90
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.AKp0Zko3LvstPhVJ"
+  },
+  {
+   "_id": "c0gM1ewa1AsO1oJ7",
+   "type": "document",
+   "name": "Core Reversal",
+   "img": "modules/jjk5e/icons/techniques/triple-core.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.c0gM1ewa1AsO1oJ7",
+   "weight": 1,
+   "range": [
+    91,
+    91
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.c0gM1ewa1AsO1oJ7"
+  },
+  {
+   "_id": "bUI5DQpp7zvbRciW",
+   "type": "document",
+   "name": "Cosmic Genesis (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.bUI5DQpp7zvbRciW",
+   "weight": 1,
+   "range": [
+    92,
+    92
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.bUI5DQpp7zvbRciW"
+  },
+  {
+   "_id": "ZvSOk5JO7MypjFsd",
+   "type": "document",
+   "name": "Entropy (Reversal)",
+   "img": "modules/jjk5e/icons/techniques/vairocana.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.ZvSOk5JO7MypjFsd",
+   "weight": 1,
+   "range": [
+    93,
+    93
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.ZvSOk5JO7MypjFsd"
+  },
+  {
+   "_id": "XiKZVS9s2x5a8XL9",
+   "type": "document",
+   "name": "Duplicated Reversal",
+   "img": "modules/jjk5e/icons/techniques/vengeful-spirit-manipulation.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.XiKZVS9s2x5a8XL9",
+   "weight": 1,
+   "range": [
+    94,
+    94
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.XiKZVS9s2x5a8XL9"
+  },
+  {
+   "_id": "nRO9APloviRp5YHk",
+   "type": "document",
+   "name": "Indigestion",
+   "img": "modules/jjk5e/icons/techniques/voracity.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-techniques.Item.nRO9APloviRp5YHk",
+   "weight": 1,
+   "range": [
+    95,
+    95
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!JjkReversalTbl01.nRO9APloviRp5YHk"
+  }
+ ],
+ "flags": {},
+ "folder": null,
+ "_key": "!tables!JjkReversalTbl01"
+}

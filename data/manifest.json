@@ -53,14 +53,14 @@
     "label": "JJK 5e: Rules",
     "type": "JournalEntry",
     "file": "data/jjk5e-rules.json",
-    "count": 36
+    "count": 37
   },
   {
     "name": "jjk5e-tables",
     "label": "JJK 5e: Roll Tables",
     "type": "RollTable",
     "file": "data/jjk5e-tables.json",
-    "count": 10
+    "count": 20
   },
   {
     "name": "jjk5e-macros",

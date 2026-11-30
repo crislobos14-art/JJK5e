@@ -1,0 +1,158 @@
+{
+ "_id": "CyCToolRollTbl01",
+ "name": "CyC: Cursed Tools (1st Grade)",
+ "img": "icons/svg/d20-black.svg",
+ "description": "<p>Draw a random cursed tool from the 1st Grade section of the supplement.</p>",
+ "formula": "1d9",
+ "replacement": true,
+ "displayRoll": true,
+ "results": [
+  {
+   "_id": "6saiHqPvIY1YMOXW",
+   "type": "document",
+   "name": "Demon-Culling Greatsword",
+   "img": "modules/jjk5e/icons/items/demon-culling-greatsword.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.6saiHqPvIY1YMOXW",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.6saiHqPvIY1YMOXW"
+  },
+  {
+   "_id": "IV8C8dEZMrB7Zj60",
+   "type": "document",
+   "name": "Tempest Ring",
+   "img": "modules/jjk5e/icons/items/tempest-ring.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.IV8C8dEZMrB7Zj60",
+   "weight": 1,
+   "range": [
+    2,
+    2
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.IV8C8dEZMrB7Zj60"
+  },
+  {
+   "_id": "MLUoaYoFtXjbRNNH",
+   "type": "document",
+   "name": "Gauntlets of Life Catching",
+   "img": "modules/jjk5e/icons/items/gauntlets-of-life-catching.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.MLUoaYoFtXjbRNNH",
+   "weight": 1,
+   "range": [
+    3,
+    3
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.MLUoaYoFtXjbRNNH"
+  },
+  {
+   "_id": "00svp0IVyb6hUUB9",
+   "type": "document",
+   "name": "Gradient Armor of Curse Resistance",
+   "img": "modules/jjk5e/icons/items/gradient-armor-of-curse-resistance.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.00svp0IVyb6hUUB9",
+   "weight": 1,
+   "range": [
+    4,
+    4
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.00svp0IVyb6hUUB9"
+  },
+  {
+   "_id": "yMf8wQuycSMp1VuC",
+   "type": "document",
+   "name": "Nyoi Staff",
+   "img": "modules/jjk5e/icons/items/nyoi-staff.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.yMf8wQuycSMp1VuC",
+   "weight": 1,
+   "range": [
+    5,
+    5
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.yMf8wQuycSMp1VuC"
+  },
+  {
+   "_id": "ipotsu3ZfbfCQcm1",
+   "type": "document",
+   "name": "Shikigami Feed (1st Grade)",
+   "img": "modules/jjk5e/icons/items/shikigami-feed-1st-grade.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ipotsu3ZfbfCQcm1",
+   "weight": 1,
+   "range": [
+    6,
+    6
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.ipotsu3ZfbfCQcm1"
+  },
+  {
+   "_id": "iXnKt8BoaWd732aU",
+   "type": "document",
+   "name": "Cursed Zipper",
+   "img": "modules/jjk5e/icons/items/cursed-zipper.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.iXnKt8BoaWd732aU",
+   "weight": 1,
+   "range": [
+    7,
+    7
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.iXnKt8BoaWd732aU"
+  },
+  {
+   "_id": "LMyOmZN0EyllkS3Y",
+   "type": "document",
+   "name": "Seki",
+   "img": "modules/jjk5e/icons/items/seki.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.LMyOmZN0EyllkS3Y",
+   "weight": 1,
+   "range": [
+    8,
+    8
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.LMyOmZN0EyllkS3Y"
+  },
+  {
+   "_id": "3FJJtpPZUyrZ2uP5",
+   "type": "document",
+   "name": "Fuko",
+   "img": "modules/jjk5e/icons/items/fuko.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.3FJJtpPZUyrZ2uP5",
+   "weight": 1,
+   "range": [
+    9,
+    9
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.3FJJtpPZUyrZ2uP5"
+  }
+ ],
+ "flags": {},
+ "folder": "CyCRollTables001",
+ "_key": "!tables!CyCToolRollTbl01"
+}

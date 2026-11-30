@@ -15,7 +15,7 @@
    "documentUuid": null,
    "flags": {},
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 50,
    "range": [
     1,
     50
@@ -31,7 +31,7 @@
    "documentUuid": null,
    "flags": {},
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 25,
    "range": [
     51,
     75
@@ -47,7 +47,7 @@
    "documentUuid": null,
    "flags": {},
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 15,
    "range": [
     76,
     90
@@ -63,7 +63,7 @@
    "documentUuid": null,
    "flags": {},
    "img": "icons/svg/d20-black.svg",
-   "weight": 1,
+   "weight": 9,
    "range": [
     91,
     99
