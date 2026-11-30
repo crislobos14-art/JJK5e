@@ -6,7 +6,7 @@
  "folder": "Jrayu2BI11U3R1zF",
  "system": {
   "description": {
-   "value": "<p>Unarmed strike using the <strong>Scout</strong> damage die (<code>@scale.scout.die</code>), which grows with your level. Uses DEX or STR (finesse).</p>"
+   "value": "<p>Unarmed strike using the <strong>Scout</strong> damage die (<code>@scale.scout.die</code>), which grows with your level. Use Strength or Dexterity for both the attack roll and the damage modifier.</p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -16,15 +16,13 @@
    "rules": "2014"
   },
   "type": {
-   "value": "simpleM",
+   "value": "natural",
    "baseItem": ""
   },
   "proficient": 1,
   "equipped": true,
   "quantity": 1,
-  "properties": [
-   "fin"
-  ],
+  "properties": [],
   "range": {
    "value": 5,
    "units": "ft",
@@ -40,7 +38,7 @@
     ],
     "custom": {
      "enabled": true,
-     "formula": "@scale.scout.die"
+     "formula": "@scale.scout.die + @mod"
     }
    }
   },
@@ -68,7 +66,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "f066687b0f"
+   "rev": "53eda551cb"
   }
  },
  "_key": "!items!Yy62dZtJZ2whinnL"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.24.5 - Atributos de los golpes sin armas
+
+- Los golpes sin armas de Scout, Shikigami User y Heavenly Restriction permiten elegir Fuerza o Destreza. Juggernaut y Warrior usan Fuerza.
+- El daño suma al dado de clase el mismo modificador que se usó para atacar. Midi-QOL conserva la elección al pasar de la tirada de ataque a la de daño.
+
 ## 2.24.4 - Limpieza de plantillas de área
 
 - Cursed Energy Beam del Espíritu Vengativo y los demás ataques de área instantáneos compatibles retiran su plantilla seis segundos después de resolverse con Midi-QOL. En el flujo nativo, la plantilla creada al usar la habilidad se retira a los veinte segundos.

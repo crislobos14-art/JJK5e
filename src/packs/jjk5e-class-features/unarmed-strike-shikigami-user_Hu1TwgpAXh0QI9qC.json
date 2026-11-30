@@ -6,7 +6,7 @@
  "folder": "69XiiJo14iwd80Zo",
  "system": {
   "description": {
-   "value": "<p>Unarmed strike using the <strong>Shikigami User</strong> damage die (<code>@scale.shikigami-user.die</code>), which grows with your level. Uses DEX or STR (finesse).</p>"
+   "value": "<p>Unarmed strike using the <strong>Shikigami User</strong> damage die (<code>@scale.shikigami-user.die</code>), which grows with your level. Use Strength or Dexterity for both the attack roll and the damage modifier.</p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -16,15 +16,13 @@
    "rules": "2014"
   },
   "type": {
-   "value": "simpleM",
+   "value": "natural",
    "baseItem": ""
   },
   "proficient": 1,
   "equipped": true,
   "quantity": 1,
-  "properties": [
-   "fin"
-  ],
+  "properties": [],
   "range": {
    "value": 5,
    "units": "ft",
@@ -40,7 +38,7 @@
     ],
     "custom": {
      "enabled": true,
-     "formula": "@scale.shikigami-user.die"
+     "formula": "@scale.shikigami-user.die + @mod"
     }
    }
   },
@@ -68,7 +66,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "3cf1066e22"
+   "rev": "34d31806f6"
   }
  },
  "_key": "!items!Hu1TwgpAXh0QI9qC"

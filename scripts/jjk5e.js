@@ -5262,9 +5262,24 @@ async function guardCursedSilence({ workflow, usage } = {}) {
   }
 }
 
+const FLEXIBLE_UNARMED_IDS = new Set([
+  "fqJLFhg38ukeM9oC", // Heavenly Restriction
+  "TPa1n9yd5ZwYxzSy", // Scout
+  "PWobZpIXP8JCnYX7" // Shikigami User
+]);
+
+function carryUnarmedAttackAbility(workflow, activity, damageConfig) {
+  if (!damageConfig || !FLEXIBLE_UNARMED_IDS.has(activity?.id) || !activity.item?.flags?.jjk5e ||
+      activity.item.system?.type?.value !== "natural" || activity.attack?.type?.classification !== "unarmed") return;
+  const ability = workflow?.attackRoll?.options?.ability;
+  // Native chat cards pass the prior attack's ability. Midi can start damage in a separate workflow step.
+  if (ability === "str" || ability === "dex") damageConfig.ability ??= ability;
+}
+
 function registerMidiHooks() {
   if (!midiActive()) return;
   registerMidiCEBridge();
+  Hooks.on("midi-qol.preDamageRoll", carryUnarmedAttackAbility);
   Hooks.on("midi-qol.preItemRollV2", guardCursedSilence);
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
