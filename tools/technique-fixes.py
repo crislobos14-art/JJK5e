@@ -6160,7 +6160,9 @@ def vairocana(S):
     cg = S.get("Cosmic Genesis (Reversal)")
     a = cg["system"]["activities"]["V9CwF0Urv5nbWupG"]
     a["range"], a["target"] = RANGE_SELF, sphere(30)
-    apply(a, fx(cg, "rule", "Cosmic Genesis rule", rounds=10, desc="A new rule of reality applies here (describe it)."))
+    rule = fx(cg, "rule", "Cosmic Genesis rule", rounds=2, desc="A new rule of reality applies here (describe it).")
+    apply(a, rule)
+    next(e for e in cg["effects"] if e["_id"] == rule)["flags"]["jjk5e"]["cosmicGenesisDuration"] = True
     mark(cg)
     en = S.get("Entropy (Reversal)")
     a = en["system"]["activities"]["yEvqd8kYWry0gKIl"]
@@ -6308,6 +6310,9 @@ def light(S):
     dw["target"]["affects"]["type"] = "enemy"
     dw["damage"] = {"onSave": "half", "parts": [dice(2, 10, ["radiant"], bonus=CEMOD)]}
     scale(lt, dw, DAWN)
+    for activity in (r, cone, dw):
+        cost(lt, activity, 2 if activity is dw else 3, 1, f"floor(min(@details.level, 6) / 6) * max(0, {CEMOD})")
+    lt["flags"]["jjk5e"]["laserLightScaling"] = True
     for e in lt["effects"]:
         if e["_id"] == "NSo2T0ad2zKYwIpB":
             e["changes"] = []
@@ -6343,7 +6348,7 @@ def light(S):
 
     d = S.get("Domain Expansion: Reverse Transcendence")
     i = act(d, "init20", "damage", "Initiative 20: 6d12 radiant to all", "special", damage={"parts": [dice(6, 12, ["radiant"])]},
-            target={"affects": {"type": "enemy", "choice": False}, "override": True})
+            target={"affects": {"type": "creature", "choice": False}, "override": True})
     free(d, i)
     t = d["system"]["activities"]["uGMRYbw6JHekj9j3"]
     t["name"] = "Light-speed teleport: 4d12 to a creature at either end"

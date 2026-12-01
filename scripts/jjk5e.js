@@ -572,6 +572,8 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const cost = activityCECost({ base: adjusted, factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
+    (scaling > 0 && flags?.laserLightScaling && step &&
+      (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
   const blocked = invalidScaling || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
@@ -1659,7 +1661,8 @@ async function applySpellSelfBuff(actor, item, activity) {
 /*  Feat links: reminders & prerequisites        */
 /* -------------------------------------------- */
 
-const normName = (n) => String(n ?? "").toLowerCase().replace(/[’']/g, "").replace(/\s*:\s*/g, ":").replace(/[^a-z0-9#:]+/g, " ").trim();
+const canonicalTechnique = name => name === "████ and Light" ? "Dark and Light" : name;
+const normName = (n) => String(canonicalTechnique(n) ?? "").toLowerCase().replace(/[’']/g, "").replace(/\s*:\s*/g, ":").replace(/[^a-z0-9#:]+/g, " ").trim();
 const plainText = (htmlStr) => String(htmlStr ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 function modifiersFor(actor, item) {
@@ -1915,20 +1918,21 @@ async function syncTechnique(actor, options = {}) {
 }
 async function syncTechniqueOnce(actor, { notify = true } = {}) {
   if (!actor?.isOwner || isHeavenlyOnly(actor)) return 0;
-  const name = actor?.getFlag(MODULE_ID, "technique");
+  const name = canonicalTechnique(actor?.getFlag(MODULE_ID, "technique"));
   if (!name) return 0;
   const lvl = techniqueLevel(actor) || characterLevel(actor);
   const data = await techniqueIndex();
   if (!data) return 0;
-  const owned = new Set(actor.items.filter((i) => i.flags?.jjk5e?.technique === name).map((i) => baseName(i)));
-  const available = data.filter(({ entry }) => entry.flags?.jjk5e?.technique === name && !entry.flags.jjk5e.reversal &&
+  const belongs = item => canonicalTechnique(item.flags?.jjk5e?.technique) === name;
+  const owned = new Set(actor.items.filter(belongs).map(baseName));
+  const available = data.filter(({ entry }) => belongs(entry) && !entry.flags.jjk5e.reversal &&
     (entry.flags.jjk5e.level ?? 99) <= lvl && !owned.has(baseName(entry)));
   // Original techniques made with the builder live in the world Items directory.
   const customs = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom && i.flags.jjk5e.technique === name
     && (i.flags.jjk5e.level ?? 99) <= lvl && !owned.has(baseName(i)));
   const docs = [...await Promise.all(available.map(({ entry, pack }) => pack.getDocument(entry._id))), ...customs];
-  if (!actor.isOwner || actor.getFlag(MODULE_ID,"technique") !== name || isHeavenlyOnly(actor)) return 0;
-  const latest = new Set(actor.items.filter(i=>i.flags?.jjk5e?.technique===name).map(i=>baseName(i)));
+  if (!actor.isOwner || canonicalTechnique(actor.getFlag(MODULE_ID,"technique")) !== name || isHeavenlyOnly(actor)) return 0;
+  const latest = new Set(actor.items.filter(belongs).map(baseName));
   const level = techniqueLevel(actor) || characterLevel(actor);
   const toCreate = docs.filter(d=>{ if(!d || latest.has(baseName(d)) || (d.flags?.jjk5e?.level ?? 99) > level) return false; latest.add(baseName(d)); return true; }).map((d) => {
     const obj = d.toObject();
@@ -1968,7 +1972,7 @@ async function chooseTechnique(actor) {
   if (!data) return;
   const customNames = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom).map((i) => i.flags.jjk5e.technique);
   const names = [...new Set([...data.map(({ entry }) => entry.flags?.jjk5e?.technique), ...customNames].filter(Boolean))].sort();
-  const current = actor.getFlag(MODULE_ID, "technique");
+  const current = canonicalTechnique(actor.getFlag(MODULE_ID, "technique"));
   const options = names.map((n) => `<option value="${esc(n)}" ${n === current ? "selected" : ""}>${esc(n)}</option>`).join("");
   const content = `<p>${t("Technique.Prompt", { name: esc(actor.name), level: techniqueLevel(actor) })}</p>`
     + `<select name="technique" style="width:100%">${options}</select>`
@@ -1977,7 +1981,7 @@ async function chooseTechnique(actor) {
   if (!choice) return;
   if (choice === current) return syncCharacterTechniques(actor);
   if (current) {
-    const old = actor.items.filter((item) => item.flags?.jjk5e?.technique === current);
+    const old = actor.items.filter(item => canonicalTechnique(item.flags?.jjk5e?.technique) === current);
     const approved = await confirmDialog(t("Technique.Title"),
       `<p>${t("Technique.ChangeConfirm", { from: esc(current), to: esc(choice) })}</p>
        <p>${t("Technique.ChangeRemoves", { n: old.length })}</p>`);
@@ -2127,6 +2131,27 @@ GM_EXTRA_LATE.negEmotion = async ({ actorUuid }) => {
 
 const CE_TOKEN = "max(@abilities.wis.mod, @abilities.cha.mod)";
 
+function laserLightDicePerCE(level) {
+  if (level >= 18) return 3;
+  if (level >= 11) return 2;
+  return level >= 6 ? 1 : 0;
+}
+
+/** Return whether the item's first damage part changed at this level. */
+function setDamageTier(part, tiers, level, laserLight) {
+  const formula = tiers.filter(([minimum]) => minimum <= level).at(-1)?.[1];
+  const match = formula?.match(/^(\d+)d(\d+)$/);
+  if (!part || !match) return false;
+  const dice = Number(match[1]), die = Number(match[2]);
+  const perCE = laserLightDicePerCE(level);
+  const scalingChanged = laserLight && (part.scaling?.mode !== "whole" || part.scaling?.number !== perCE);
+  if (part.number === dice && part.denomination === die && !scalingChanged) return false;
+  part.number = dice;
+  part.denomination = die;
+  if (scalingChanged) part.scaling = { mode: "whole", number: perCE };
+  return true;
+}
+
 async function applyScaling(actor) {
   if (!actor?.isOwner) return;
   const lvl = techniqueLevel(actor) || characterLevel(actor);
@@ -2138,13 +2163,8 @@ async function applyScaling(actor) {
     for (const [aid, tiers] of Object.entries(table)) {
       const parts = src[aid]?.damage?.parts;
       if (!parts?.length) continue;
-      const tier = tiers.filter(([l]) => l <= lvl).pop();
-      const m = tier && /^(\d+)d(\d+)$/.exec(tier[1]);
-      if (!m) continue;
-      if (parts[0].number === Number(m[1]) && parts[0].denomination === Number(m[2])) continue;
-      parts[0].number = Number(m[1]);
-      parts[0].denomination = Number(m[2]);
-      update[`system.activities.${aid}.damage.parts`] = parts;
+      const laserLight = item.flags.jjk5e.laserLightScaling && item.flags.jjk5e.ceSteps?.[aid];
+      if (setDamageTier(parts[0], tiers, lvl, laserLight)) update[`system.activities.${aid}.damage.parts`] = parts;
     }
     if (Object.keys(update).length) await item.update(update);
   }
@@ -4121,6 +4141,13 @@ function freshData(item, fresh) {
 
 async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
   const { data, flags, old } = freshData(item, fresh);
+  if (item.actor && flags.jjk5e.laserLightScaling) {
+    const level = techniqueLevel(item.actor) || characterLevel(item.actor);
+    for (const [id, tiers] of Object.entries(flags.jjk5e.dmgScale ?? {})) {
+      const part = data.system?.activities?.[id]?.damage?.parts?.[0];
+      setDamageTier(part, tiers, level, flags.jjk5e.ceSteps?.[id]);
+    }
+  }
   const R = foundry.data.operators?.ForcedReplacement;
   const forced = (v) => (R ? R.create(v) : v);
   // Embedded effects: the compendium ones, keeping the on/off state of toggles the player set.
@@ -4584,7 +4611,7 @@ Hooks.once("ready", async () => {
 /* ---- Innate technique chosen through the class advancement ---- */
 
 async function onTechniqueRootCreated(item) {
-  const name = item.flags?.jjk5e?.techniqueRoot;
+  const name = canonicalTechnique(item.flags?.jjk5e?.techniqueRoot);
   const actor = item.actor;
   if (!name || !actor?.isOwner) return;
   if (actor.getFlag(MODULE_ID, "technique") !== name) await actor.setFlag(MODULE_ID, "technique", name);
@@ -4592,10 +4619,10 @@ async function onTechniqueRootCreated(item) {
 }
 
 async function onTechniqueRootDeleted(item) {
-  const name = item.flags?.jjk5e?.techniqueRoot;
+  const name = canonicalTechnique(item.flags?.jjk5e?.techniqueRoot);
   const actor = item.actor;
   if (!name || !actor?.isOwner) return;
-  if (actor.getFlag(MODULE_ID, "technique") === name) await actor.unsetFlag(MODULE_ID, "technique");
+  if (canonicalTechnique(actor.getFlag(MODULE_ID, "technique")) === name) await actor.unsetFlag(MODULE_ID, "technique");
 }
 
 /* ---- Point buy ---- */
@@ -10620,6 +10647,14 @@ function resolveOverTimeDC(effect, data) {
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  if (effect.flags?.jjk5e?.cosmicGenesisDuration) {
+    const caster = originItem(effect)?.actor;
+    const rounds = Math.max(2, caster ? 2 * ceMod(caster) : 2);
+    if (fxV14()) {
+      upd["duration.value"] = rounds;
+      upd["duration.units"] = "rounds";
+    } else upd["duration.rounds"] = rounds;
+  }
   const top = data?.changes ?? effect?._source?.changes;
   if (top?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd.changes = fix(top);
   const sys = data?.system?.changes ?? effect?._source?.system?.changes;

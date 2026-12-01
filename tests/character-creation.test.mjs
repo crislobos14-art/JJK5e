@@ -48,7 +48,8 @@ test("technique sync serializes concurrent calls and rechecks current actor",asy
   let creates=0;
   const actor={uuid:"A",isOwner:true,items:[],getFlag:()=>"Test",createEmbeddedDocuments:async(t,rows)=>{creates++;actor.items.push(...rows);return rows;}};
   const pack={getDocument:async()=>doc};
-  const fn=runInNewContext(extract("const TECHNIQUE_SYNC =","function isHeavenlyOnly")+";syncTechnique;",{
+  const fn=runInNewContext(extract("const canonicalTechnique =","const normName")
+    +extract("const TECHNIQUE_SYNC =","function isHeavenlyOnly")+";syncTechnique;",{
     MODULE_ID:"jjk5e",isHeavenlyOnly:()=>false,techniqueLevel:()=>1,baseName:d=>d.name,
     techniqueIndex:async()=>["x","y"].map(_id=>({entry:{...doc,_id},pack})),game:{items:[]},
     foundry:{utils:{setProperty(){}}},ui:{notifications:{info(){}}},t:x=>x

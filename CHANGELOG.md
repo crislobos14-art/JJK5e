@@ -1,4 +1,11 @@
 # Changelog
+## 2.24.10 - Correcciones de Dark and Light y Vairocana
+- Las dos formas de Rain of Light y Dark of Dawn añaden 1, 2 o 3 dados por punto adicional de EM desde los niveles 6, 11 y 18. El motor comprueba el nivel y el límite del modificador de EM elegido.
+- La progresión reconoce el nombre anterior de Dark and Light para conservar los rasgos y requisitos de personajes existentes.
+- Cosmic Genesis calcula la duración al aplicar el efecto, con el doble del modificador de EM del lanzador y un mínimo de dos asaltos. El DJ elige y valida la regla de realidad.
+- El selector del daño de Reverse Transcendence en iniciativa 20 admite criaturas de cualquier bando. La actividad de dominio conserva su ejecución desde el HUD.
+- La resolución de la tabla d100 de Caos y el inventario vinculado de Insect Storage siguen pendientes. La validación de esta versión es automatizada.
+
 ## 2.24.9 - Concesiones del DJ y secciones en la ficha
 - El DJ puede conceder dotes, técnicas, Reversals y otros objetos de los compendios JJK desde la ficha, sin requisitos de adquisición. Una inversión concedida por el DJ conserva su permiso de uso al pasar el turno al jugador.
 - Cursed Strike aparece en **Inventario → Weapons**. Los Reversals aparecen en **Hechizos → Innate Technique**, incluidos los que se guardaron como rasgos en fichas anteriores.
