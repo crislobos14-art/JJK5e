@@ -2137,6 +2137,21 @@ function laserLightDicePerCE(level) {
   return level >= 6 ? 1 : 0;
 }
 
+/** Return whether the item's first damage part changed at this level. */
+function setDamageTier(part, tiers, level, laserLight) {
+  const formula = tiers.filter(([minimum]) => minimum <= level).at(-1)?.[1];
+  const match = formula?.match(/^(\d+)d(\d+)$/);
+  if (!part || !match) return false;
+  const dice = Number(match[1]), die = Number(match[2]);
+  const perCE = laserLightDicePerCE(level);
+  const scalingChanged = laserLight && (part.scaling?.mode !== "whole" || part.scaling?.number !== perCE);
+  if (part.number === dice && part.denomination === die && !scalingChanged) return false;
+  part.number = dice;
+  part.denomination = die;
+  if (scalingChanged) part.scaling = { mode: "whole", number: perCE };
+  return true;
+}
+
 async function applyScaling(actor) {
   if (!actor?.isOwner) return;
   const lvl = techniqueLevel(actor) || characterLevel(actor);
@@ -2148,19 +2163,8 @@ async function applyScaling(actor) {
     for (const [aid, tiers] of Object.entries(table)) {
       const parts = src[aid]?.damage?.parts;
       if (!parts?.length) continue;
-      const tier = tiers.filter(([l]) => l <= lvl).pop();
-      const m = tier && /^(\d+)d(\d+)$/.exec(tier[1]);
-      if (!m) continue;
-      const part = parts[0];
-      const dice = Number(m[1]), die = Number(m[2]);
-      const perCE = item.flags.jjk5e.laserLightScaling && item.flags.jjk5e.ceSteps?.[aid]
-        ? laserLightDicePerCE(lvl) : null;
-      const scalingChanged = perCE !== null && (part.scaling?.mode !== "whole" || part.scaling?.number !== perCE);
-      if (part.number === dice && part.denomination === die && !scalingChanged) continue;
-      part.number = dice;
-      part.denomination = die;
-      if (scalingChanged) part.scaling = { mode: "whole", number: perCE };
-      update[`system.activities.${aid}.damage.parts`] = parts;
+      const laserLight = item.flags.jjk5e.laserLightScaling && item.flags.jjk5e.ceSteps?.[aid];
+      if (setDamageTier(parts[0], tiers, lvl, laserLight)) update[`system.activities.${aid}.damage.parts`] = parts;
     }
     if (Object.keys(update).length) await item.update(update);
   }
@@ -4137,6 +4141,13 @@ function freshData(item, fresh) {
 
 async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
   const { data, flags, old } = freshData(item, fresh);
+  if (item.actor && flags.jjk5e.laserLightScaling) {
+    const level = techniqueLevel(item.actor) || characterLevel(item.actor);
+    for (const [id, tiers] of Object.entries(flags.jjk5e.dmgScale ?? {})) {
+      const part = data.system?.activities?.[id]?.damage?.parts?.[0];
+      setDamageTier(part, tiers, level, flags.jjk5e.ceSteps?.[id]);
+    }
+  }
   const R = foundry.data.operators?.ForcedReplacement;
   const forced = (v) => (R ? R.create(v) : v);
   // Embedded effects: the compendium ones, keeping the on/off state of toggles the player set.
@@ -4204,7 +4215,6 @@ async function undoAutomation(actor) {
     }
     automationUndo.delete(actor.uuid);
   } finally { automationBusy.delete(actor.uuid); }
-  if (n) await applyScaling(actor);
   refreshPanels(actor);
   ui.notifications.info(`${qol("Restored","Restaurados")}: ${restored}/${batch.length}`);
 }
