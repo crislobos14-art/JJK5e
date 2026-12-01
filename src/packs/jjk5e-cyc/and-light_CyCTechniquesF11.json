@@ -1,11 +1,11 @@
 {
  "_id": "CyCTechniquesF11",
- "name": "████ and Light",
+ "name": "Dark and Light",
  "folder": "CyCTechniquesF01",
  "pages": [
   {
    "_id": "CyCTechniquesF31",
-   "name": "████ and Light",
+   "name": "Dark and Light",
    "type": "text",
    "sort": 0,
    "title": {
@@ -14,7 +14,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<p>Recorded CE lists the costs defined in the item’s activities. A plus sign indicates a scalable cost. Open an entry for the full rules.</p><table><thead><tr><th scope=\"col\">Ability</th><th scope=\"col\">Level</th><th scope=\"col\">Recorded CE</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yGVI1LXlPXmIANZ7]{Innate Technique: ████ and Light}</td><td>1 (technique selection)</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.XX6Rnw19OtQjYBnb]{Light Constructs}</td><td>1</td><td>2</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HTujAuWtwUzZQr2G]{Light Techniques}</td><td>3</td><td>2 / 3 / 3+</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.wgDtozCWclpmllfO]{Hyperspeed}</td><td>6</td><td>1</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.CaaEcBGImDyI8hBg]{Maximum: Light Speed}</td><td>11</td><td>8</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.YkSDOUb7CYJvTBFE]{Domain Expansion: Reverse Transcendence}</td><td>18</td><td>20</td></tr>\n</tbody></table>"
+    "content": "<p>Recorded CE lists the costs defined in the item’s activities. A plus sign indicates a scalable cost. Open an entry for the full rules.</p><table><thead><tr><th scope=\"col\">Ability</th><th scope=\"col\">Level</th><th scope=\"col\">Recorded CE</th></tr></thead><tbody>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.yGVI1LXlPXmIANZ7]{Innate Technique: Dark and Light}</td><td>1 (technique selection)</td><td>—</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.XX6Rnw19OtQjYBnb]{Light Constructs}</td><td>1</td><td>2</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.HTujAuWtwUzZQr2G]{Light Techniques}</td><td>3</td><td>2 / 3 / 3+</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.wgDtozCWclpmllfO]{Hyperspeed}</td><td>6</td><td>1</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.CaaEcBGImDyI8hBg]{Maximum: Light Speed}</td><td>11</td><td>8</td></tr>\n<tr><td>@UUID[Compendium.jjk5e.jjk5e-techniques.Item.YkSDOUb7CYJvTBFE]{Domain Expansion: Reverse Transcendence}</td><td>18</td><td>20</td></tr>\n</tbody></table>"
    },
    "_key": "!journal.pages!CyCTechniquesF11.CyCTechniquesF31"
   }

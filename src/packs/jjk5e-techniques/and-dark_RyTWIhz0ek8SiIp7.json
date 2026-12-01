@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/techniques/and-light.svg",
  "system": {
   "description": {
-   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>████ and Light Reversal — requires Reverse Cursed Technique. Not added automatically.</em></p><p>Through studying reverse cursed energy, you have learned your reversal, allowing you to instead create constructs of darkness from your killing intent. You learn the Darkness spell and cast it as an action for 2 CE.</p>",
+   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Dark and Light Reversal — requires Reverse Cursed Technique. Not added automatically.</em></p><p>Through studying reverse cursed energy, you have learned your reversal, allowing you to instead create constructs of darkness from your killing intent. You learn the Darkness spell and cast it as an action for 2 CE.</p>",
    "chat": ""
   },
   "source": {
@@ -98,11 +98,11 @@
    "ceCosts": {
     "8LJXdv7in6ukvTx8": 2
    },
-   "technique": "████ and Light",
+   "technique": "Dark and Light",
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "fa05c74a6d"
+   "rev": "ff36bd15da"
   }
  },
  "folder": "CcReversalFold01",

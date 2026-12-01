@@ -203,6 +203,19 @@
 | Maximum: Zenith Claw Option | 11 | utility:Crush a cursed tool (3/4/6/10 CE by grade) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-zenith-claw-option_RwJRQgb1vBORMJE1.json) |
 | Domain Expansion: Hall of the Five Clawed Dragon | 18 | utility:Expand Domain (20 CE); damage:Initiative 20: guaranteed critical claw; utility:Domain: claws always hit | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-hall-of-the-five-clawed_rccn9Z3zTunjKZM3.json) |
 
+### Dark and Light (8 spells)
+
+| Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
+|---|---:|---|---|---|
+| Light Constructs | 1 | utility:Form a bar of light (2 CE, 1 minute); attack:Light Construct strike / throw (20/60) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-constructs_XX6Rnw19OtQjYBnb.json) |
+| Light Techniques | 3 | save:Rain of Light (3 CE): 10-ft radius; save:Dark of Dawn (2 CE): 30 ft; save:Rain of Light (3 CE): 15-ft cone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-techniques_HTujAuWtwUzZQr2G.json) |
+| Hyperspeed | 6 | attack:Light Beam (1 CE): ranged construct attack at advantage | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hyperspeed_wgDtozCWclpmllfO.json) |
+| Maximum: Light Speed | 11 | save:Action (8 CE); save:Per thing passed through: CON vs your own DC | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-light-speed_CaaEcBGImDyI8hBg.json) |
+| Domain Expansion: Reverse Transcendence | 18 | damage:Light-speed teleport: 4d12 to a creature at either end; utility:Expand Domain (20 CE); damage:Initiative 20: 6d12 radiant to all; utility:Domain: double speed, movement can't be reacted to | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-reverse-transcendence_YkSDOUb7CYJvTBFE.json) |
+| ████ and Dark | — | utility:Darkness (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/and-dark_RyTWIhz0ek8SiIp7.json) |
+| Dark Constructs (Reversal) | — | utility:Form a bar of darkness (4 CE, 1 minute); attack:Dark Construct strike / throw (20/60) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-constructs-reversal_HXiFoYwsPXElvgDk.json) |
+| Dark Vortex (Reversal) | — | save:Action (12 CE); save:Maintain the vortex (action): repeat the save | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-vortex-reversal_FbtpCHsWVTKGQ9Rk.json) |
+
 ### Deadly Sentencing (4 spells)
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
@@ -771,17 +784,4 @@
 | Digestion | 6 | utility:Efficiency: stolen ability costs 1 less; utility:Output: spend more CE on a stolen ability | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/digestion_gigQp0SO5fgfeziK.json) |
 | Maximum: Body of the Devourer | 11 | heal:Transform into a devoured creature (2 × CR CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-body-of-the-devourer_eTQgHnQfLmlqyKNA.json) |
 | Domain Expansion: Tomb of the Devoured | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: regurgitate a devoured creature (ally) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-tomb-of-the-devoured_MVFoU6nfhwq857cp.json) |
-
-### ████ and Light (8 spells)
-
-| Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
-|---|---:|---|---|---|
-| Light Constructs | 1 | utility:Form a bar of light (2 CE, 1 minute); attack:Light Construct strike / throw (20/60) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-constructs_XX6Rnw19OtQjYBnb.json) |
-| Light Techniques | 3 | save:Rain of Light (3 CE): 10-ft radius; save:████ of Dawn (2 CE): 30 ft; save:Rain of Light (3 CE): 15-ft cone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-techniques_HTujAuWtwUzZQr2G.json) |
-| Hyperspeed | 6 | attack:Light Beam (1 CE): ranged construct attack at advantage | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hyperspeed_wgDtozCWclpmllfO.json) |
-| Maximum: Light Speed | 11 | save:Action (8 CE); save:Per thing passed through: CON vs your own DC | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-light-speed_CaaEcBGImDyI8hBg.json) |
-| Domain Expansion: Reverse Transcendence | 18 | damage:Light-speed teleport: 4d12 to a creature at either end; utility:Expand Domain (20 CE); damage:Initiative 20: 6d12 radiant to all; utility:Domain: double speed, movement can't be reacted to | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-reverse-transcendence_YkSDOUb7CYJvTBFE.json) |
-| ████ and Dark | — | utility:Darkness (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/and-dark_RyTWIhz0ek8SiIp7.json) |
-| Dark Constructs (Reversal) | — | utility:Form a bar of darkness (4 CE, 1 minute); attack:Dark Construct strike / throw (20/60) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-constructs-reversal_HXiFoYwsPXElvgDk.json) |
-| Dark Vortex (Reversal) | — | save:Action (12 CE); save:Maintain the vortex (action): repeat the save | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-vortex-reversal_FbtpCHsWVTKGQ9Rk.json) |
 

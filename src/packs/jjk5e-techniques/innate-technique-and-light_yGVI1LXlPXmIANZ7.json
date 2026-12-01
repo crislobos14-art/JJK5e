@@ -1,6 +1,6 @@
 {
  "_id": "yGVI1LXlPXmIANZ7",
- "name": "Innate Technique: ████ and Light",
+ "name": "Innate Technique: Dark and Light",
  "type": "feat",
  "img": "modules/jjk5e/icons/techniques/and-light.svg",
  "folder": "IGfpCBBJLQfBc6m2",
@@ -23,7 +23,7 @@
     "_id": "4Ix8SNktSBDwCKE8",
     "type": "ItemGrant",
     "level": 1,
-    "title": "████ and Light (1st level)",
+    "title": "Dark and Light (1st level)",
     "configuration": {
      "items": [
       {
@@ -39,7 +39,7 @@
     "_id": "IE8boRNfE2z3vdw2",
     "type": "ItemGrant",
     "level": 3,
-    "title": "████ and Light (3rd level)",
+    "title": "Dark and Light (3rd level)",
     "configuration": {
      "items": [
       {
@@ -55,7 +55,7 @@
     "_id": "a3Q6qXFjRKZegzHg",
     "type": "ItemGrant",
     "level": 6,
-    "title": "████ and Light (6th level)",
+    "title": "Dark and Light (6th level)",
     "configuration": {
      "items": [
       {
@@ -71,7 +71,7 @@
     "_id": "ajleaFGDR2gnASTZ",
     "type": "ItemGrant",
     "level": 11,
-    "title": "████ and Light (11th level)",
+    "title": "Dark and Light (11th level)",
     "configuration": {
      "items": [
       {
@@ -87,7 +87,7 @@
     "_id": "0EqPsxy7QFSMGcTB",
     "type": "ItemGrant",
     "level": 18,
-    "title": "████ and Light (18th level)",
+    "title": "Dark and Light (18th level)",
     "configuration": {
      "items": [
       {
@@ -111,8 +111,8 @@
  "effects": [],
  "flags": {
   "jjk5e": {
-   "techniqueRoot": "████ and Light",
-   "rev": "b0c11b4f47"
+   "techniqueRoot": "Dark and Light",
+   "rev": "621efa2a1c"
   }
  },
  "_key": "!items!yGVI1LXlPXmIANZ7"
