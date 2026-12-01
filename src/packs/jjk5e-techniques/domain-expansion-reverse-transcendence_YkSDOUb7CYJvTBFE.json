@@ -142,7 +142,7 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "choice": false
      },
      "override": true
@@ -266,7 +266,7 @@
    "domainActivity": "DczLnYNBf6SfDsgC",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ed72bfb2db"
+   "rev": "8a50388aea"
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",

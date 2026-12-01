@@ -361,6 +361,7 @@
    "technique": "Dark and Light",
    "level": 3,
    "spellFrom": "feat",
+   "laserLightScaling": true,
    "ceSteps": {
     "DoKKYxnV31QiXUSk": 1,
     "dVjIsbJKfQ0R0yOC": 1,
@@ -368,7 +369,7 @@
    },
    "automationNotes": "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend.",
    "automation": "automated",
-   "rev": "0999ef6605"
+   "rev": "472a30af28"
   }
  },
  "effects": [
