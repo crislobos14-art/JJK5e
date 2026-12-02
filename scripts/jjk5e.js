@@ -4936,6 +4936,7 @@ Hooks.once("ready", async () => {
   Hooks.on("dnd5e.advancementManagerComplete", async (manager) => {
     const actor = manager?.actor;
     if (!actor?.isOwner) return;
+    if (LEVEL_DOWN_PENDING.delete(actor.uuid)) await lowerExperience(actor, characterLevel(actor));
     await dedupeMulticlass(actor);
     if (actor.getFlag(MODULE_ID, "technique")) await syncTechnique(actor);
     await applyScaling(actor);
@@ -5967,6 +5968,54 @@ async function levelUp(actor) {
   return true;
 }
 
+/**
+ * Level down: dnd5e's own advancement manager removes one class level and undoes what that level granted (HP, features,
+ * choices). A class at its last level cannot go down here (that would delete the class). Experience above the new level's
+ * cap is lowered to that level's start, so the level-up button does not reappear at once.
+ */
+const LEVEL_DOWN_PENDING = new Set();
+async function levelDown(actor) {
+  actor = requireActor(actor);
+  if (!actor) return;
+  if (!actor.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
+  const classes = actor.items.filter((i) => i.type === "class" && (Number(i.system.levels) || 0) > 1);
+  if (!actor.items.some((i) => i.type === "class")) return ui.notifications.warn(t("LevelUp.NoClass"));
+  if (!classes.length) return ui.notifications.warn(t("LevelDown.Min"));
+  let cls = classes[0];
+  if (classes.length > 1) {
+    const options = classes.map((c) => `<option value="${c.id}">${esc(c.name)} (${c.system.levels})</option>`).join("");
+    const id = await promptField(t("LevelDown.Title"), `<p>${t("LevelDown.Which")}</p><select name="cls" style="width:100%">${options}</select>`, "cls");
+    if (!id) return false;
+    cls = actor.items.get(id);
+  }
+  if (!cls || cls.type !== "class" || (Number(cls.system.levels) || 0) <= 1) return false;
+  const AM = globalThis.dnd5e?.applications?.advancement?.AdvancementManager;
+  if (!AM || game.settings.get("dnd5e", "disableAdvancements")) {
+    ui.notifications.warn(t("LevelDown.NeedAdvancements"));
+    return false;
+  }
+  const ok = await confirmDialog(t("LevelDown.Title"), `<p>${t("LevelDown.Confirm", { name: esc(actor.name), cls: esc(cls.name),
+    from: cls.system.levels, to: cls.system.levels - 1 })}</p>`);
+  if (!ok) return false;
+  const manager = AM.forLevelChange(actor, cls.id, -1);
+  // XP is lowered only once dnd5e finishes the change (closing the manager cancels everything).
+  if (manager.steps.length) { LEVEL_DOWN_PENDING.add(actor.uuid); return manager.render({ force: true }); }
+  await cls.update({ "system.levels": cls.system.levels - 1 });
+  await lowerExperience(actor, characterLevel(actor));
+  await dedupeMulticlass(actor);
+  await syncTechnique(actor);
+  await applyScaling(actor);
+  return true;
+}
+/** Experience above the cap of `level` goes down to the start of that level (dnd5e's XP table). */
+async function lowerExperience(actor, level) {
+  const table = CONFIG.DND5E?.CHARACTER_EXP_LEVELS;
+  const xp = Number(actor.system.details?.xp?.value);
+  if (!Array.isArray(table) || !Number.isFinite(xp) || level < 1) return;
+  const start = Number(table[level - 1]) || 0, cap = Number(table[level]);
+  if (Number.isFinite(cap) && xp >= cap) await actor.update({ "system.details.xp.value": start });
+}
+
 function addLevelUpButton(app, element) {
   const actor = app?.actor ?? app?.document;
   if (!setting("levelUpButton") || actor?.type !== "character" || !actor.isOwner) return;
@@ -6040,7 +6089,7 @@ Hooks.once("init", () => {
   // 2.22: binding vows made by players wait for the GM; the approvals live where only GMs can write.
   reg("vowApproval", Boolean, false, { onChange: (on) => { if (on) seedVowLedger().catch((err) => reportError("vow ledger", err)); } });
   game.settings.register(MODULE_ID, "vowLedger", { scope: "world", config: false, type: Object, default: {} });
-  Object.assign(game.modules.get(MODULE_ID).api ?? {}, { pointBuy, pointCost, ANIM, ANIM_THEMES, itemTheme, levelUp });
+  Object.assign(game.modules.get(MODULE_ID).api ?? {}, { pointBuy, pointCost, ANIM, ANIM_THEMES, itemTheme, levelUp, levelDown });
 });
 
 Hooks.once("ready", () => {
@@ -6132,6 +6181,7 @@ const MENU_ACTIONS = [
   ["limb", "fa-solid fa-bone", "SceneTools.Limb", (a) => rollLimb(a)],
   ["pointBuy", "fa-solid fa-dice-d20", "SceneTools.PointBuy", (a) => pointBuy(a)],
   ["levelUp", "fa-solid fa-angles-up", "SceneTools.LevelUp", (a) => levelUp(a)],
+  ["levelDown", "fa-solid fa-angles-down", "SceneTools.LevelDown", (a) => levelDown(a)],
   ["import", "fa-solid fa-file-import", "SceneTools.Import", () => promptImport(true), true]
 ];
 
@@ -7399,6 +7449,7 @@ function addSheetStrip(app, element) {
       ${sb("pointbuy", "fas fa-dice-d20", t("PointBuy.Title"))}
       ${isHeavenlyOnly(actor) ? "" : sb("technique", "fas fa-hand-sparkles", t("Sheet.Technique"))}
       ${sb("levelup", "fas fa-angles-up", t("Sheet.LevelUp"))}
+      ${sb("leveldown", "fas fa-angles-down", t("Sheet.LevelDown"))}
       ${sb("rest", "fas fa-bed", t("Sheet.ShortRest"))}
       ${sb("hotbar", "fas fa-table-cells", t("Sheet.Hotbar"))}
     </div>`;
@@ -7409,7 +7460,7 @@ function addSheetStrip(app, element) {
     const fn = { "ce-": () => spendCE(actor, 1, t("CE.Name")), "ce+": () => spendCE(actor, -1, t("CE.Regained")),
       career: () => openCareer(actor), vows: () => openVows(actor), summons: () => openSummons(actor), panel: () => openPanel(actor),
       technique: () => chooseTechnique(actor), rest: () => shortRestCE(actor), hotbar: () => fillHotbar(actor),
-      create: () => createCharacterWizard(actor), school: () => editSchool(actor), pointbuy: () => pointBuy(actor), levelup: () => levelUp(actor) }[b.dataset.a];
+      create: () => createCharacterWizard(actor), school: () => editSchool(actor), pointbuy: () => pointBuy(actor), levelup: () => levelUp(actor), leveldown: () => levelDown(actor) }[b.dataset.a];
     if (fn) Promise.resolve(fn()).catch((err) => reportError(`sheet ${b.dataset.a}`, err));
   });
   strip.querySelectorAll("button").forEach((b) => b.classList.add("always-interactive"));

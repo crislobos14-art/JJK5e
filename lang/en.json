@@ -857,7 +857,8 @@
       "Create": "JJK: Create character",
       "Shikigami": "JJK: Customize shikigami",
       "Sorcerer": "JJK: Generate NPC sorcerer",
-      "Stats": "JJK: Session statistics"
+      "Stats": "JJK: Session statistics",
+      "LevelDown": "Level down"
     },
     "Spell": {
       "Method": "Innate Technique",
@@ -1645,7 +1646,8 @@
       "LevelUp": "Level up",
       "ShortRest": "Rest: CE",
       "Hotbar": "Hotbar",
-      "Tab": "Jujutsu (JJK)"
+      "Tab": "Jujutsu (JJK)",
+      "LevelDown": "Level down"
     },
     "Midi": {
       "Title": "Full Midi automation (JJK)",
@@ -2187,6 +2189,13 @@
     },
     "Passive": {
       "EternalFlamesMiss": "missed by {margin} or less: half Ignition damage, {half} fire."
+    },
+    "LevelDown": {
+      "Title": "Level down",
+      "Which": "Which class loses a level?",
+      "Min": "Every class is at level 1: removing it would delete the class.",
+      "NeedAdvancements": "Turn on D&D 5e advancements to level down and undo that level's HP, features and choices.",
+      "Confirm": "{name}: {cls} goes from level {from} to {to}. D&D 5e removes the HP, features and choices of that level, and experience above the new level drops to its start."
     }
   }
 }

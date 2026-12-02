@@ -857,7 +857,8 @@
       "Create": "JJK: Crear personaje",
       "Shikigami": "JJK: Personalizar shikigami",
       "Sorcerer": "JJK: Generar hechicero PNJ",
-      "Stats": "JJK: Estadísticas de sesión"
+      "Stats": "JJK: Estadísticas de sesión",
+      "LevelDown": "Bajar de nivel"
     },
     "Spell": {
       "Method": "Técnica Innata",
@@ -1645,7 +1646,8 @@
       "LevelUp": "Subir nivel",
       "ShortRest": "Descanso: EM",
       "Hotbar": "Barra JJK",
-      "Tab": "Jujutsu (JJK)"
+      "Tab": "Jujutsu (JJK)",
+      "LevelDown": "Bajar nivel"
     },
     "Midi": {
       "Title": "Automatización completa con Midi (JJK)",
@@ -2187,6 +2189,13 @@
     },
     "Passive": {
       "EternalFlamesMiss": "fallo por {margin} o menos: mitad del daño de Ignition, {half} de fuego."
+    },
+    "LevelDown": {
+      "Title": "Bajar de nivel",
+      "Which": "¿Qué clase baja de nivel?",
+      "Min": "Todas las clases están en nivel 1: bajar más borraría la clase.",
+      "NeedAdvancements": "Activa los avances de D&D 5e para bajar de nivel y deshacer los PG, rasgos y elecciones de ese nivel.",
+      "Confirm": "{name}: {cls} pasa de nivel {from} a {to}. D&D 5e quita los PG, rasgos y elecciones de ese nivel, y la experiencia que sobre baja al inicio del nuevo nivel."
     }
   }
 }
