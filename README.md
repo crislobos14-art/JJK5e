@@ -135,6 +135,8 @@ and hit points scaled by your proficiency bonus. Players without permission to c
 When the XP bar is full, a **Level up!** button appears under it; it opens the normal level-up dialog (it asks which class
 if you have more than one). The JJK menu also has *Level up*.
 
+**Level down** (JJK strip on the sheet, or the JJK menu) removes one class level through D&D 5e's advancement manager, which undoes that level's HP, features and choices. Experience above the new level drops to its start once the change is done. A class at level 1 cannot be lowered.
+
 ## Animations
 
 With **Sequencer** and **JB2A** active, every JJK item gets an animation theme from its technique, name and damage
