@@ -564,19 +564,21 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const base = activityCost(activity, actor);
   const step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
   const scaling = Number(usage.scaling ?? 0);
+  const maximumMode = maximumModeFor(activity, usage);
+  const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
   const costsCE = nominal > 0;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
   const adjusted = costsCE ? Math.max(1, nominal + vowDelta) : nominal;
-  const cost = activityCECost({ base: adjusted, factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+  const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
-  const blocked = invalidScaling || !Number.isFinite(cost) ? "invalid" :
+  const blocked = invalidScaling || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
     (positivePool && !positive && (costsCE || innateTechnique)) || (rct && isCursedSpiritPC(actor)) ? "restriction" :
     vowBlocksUsage(actor?.effects, { costsCE, innateTechnique }) ? "vow" : null;
@@ -864,6 +866,51 @@ function outputScalingLimit(actor, activity, output) {
     maximum = Math.min(maximum, Math.floor((output.max - base) / step));
   }
   return Math.max(0, Math.floor(maximum));
+}
+
+function maximumActivityCost(actor, activity) {
+  const item = activity?.item, flags = item?.flags?.jjk5e;
+  if (!flags?.technique || flags.rawCE || flags.domainActivity === activity.id || isQuickRecovery(activity)) return null;
+  const output = actorOutput(actor);
+  const base = Number(flags.ceCosts?.[activity.id]) || 0;
+  const step = Number(flags.ceSteps?.[activity.id]) || 0;
+  const scaling = step ? outputScalingLimit(actor, activity, output) : 0;
+  if (scaling === null) return null;
+  const cost = base + step * scaling;
+  const summon = activity.type === "summon";
+  return cost >= (summon ? 3 : 5) && (output.max === null || cost <= output.max) ? { cost, scaling, summon } : null;
+}
+
+function maximumModeFor(activity, usage) {
+  const data = usage?.jjk5eMaximum;
+  return data && data.itemId === activity?.item?.id && data.activityId === activity?.id ? data.benefit : null;
+}
+
+function maximumActivityPlan(actor, activity, usage) {
+  const benefit = maximumModeFor(activity, usage);
+  if (!["range", "duration"].includes(benefit) || !actor || !setting("autoSpendCE") ||
+      !(Number(actor.system.abilities?.[ceAbility(actor)]?.value) >= 20)) return null;
+  const highest = maximumActivityCost(actor, activity);
+  if (!highest || highest.summon || highest.scaling !== Number(usage.scaling ?? 0)) return null;
+  const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
+  const output = actorOutput(actor);
+  const units = original.duration?.units;
+  const unitRounds = { round: 1, minute: 10, hour: 600, day: 14400 }[units];
+  const originalRounds = outputNumber(original.duration?.value, actor) * unitRounds;
+  const rounds = originalRounds > 0 ? Math.max(1, originalRounds * output.duration) : 0;
+  if (benefit === "duration" && !rounds) return null;
+  const feet = outputNumber(original.range?.value, actor);
+  if (benefit === "range" && (original.range?.units !== "ft" || !(feet > 0))) return null;
+  const value = benefit === "range" ? feet : originalRounds;
+  const bonus = benefit === "range" ? Math.ceil(value / 10) * 5 : Math.ceil(value / 2);
+  const total = benefit === "range" ?
+    (output.distance < 1 ? reducedDistance(value + bonus, output.distance) : value + bonus) :
+    Math.max(1, (value + bonus) * output.duration);
+  const changes = benefit === "range" ? { "range.value": String(total) } :
+    { "duration.value": String(total), "duration.units": "round" };
+  return { changes, extra: Math.ceil(highest.cost / 2) + 2 * output.level, ro: output.level,
+    choice: { name: `${activity.item.name} · ${activity.name ?? activity.id}`, rounds: benefit === "duration" ? total : rounds,
+      result: t(`Output.NativeResult.${benefit}`, { total }) } };
 }
 
 function validReducedOutput(actor, activity, usage, silent = false) {
@@ -1435,8 +1482,15 @@ function registerActivityHooks() {
       return false;
     }
     if (!validReducedOutput(actor, activity, usageConfig)) return false;
+    const maximumMode = maximumModeFor(activity, usageConfig);
+    const maximum = maximumMode && maximumActivityPlan(actor, activity, usageConfig);
+    if (maximumMode && (!maximum || typeof activity.updateSource !== "function")) {
+      ui.notifications.warn(t("Output.InvalidBenefit"));
+      return false;
+    }
     if (!Number.isFinite(cost)) return false;
     prepareReducedOutput(actor, activity);
+    if (maximum) activity.updateSource(maximum.changes);
     if (!setting("autoSpendCE") || !cost) return;
     const pool = findPool(actor);
     if (!pool) {
@@ -1474,8 +1528,10 @@ function registerActivityHooks() {
     if (transactional && !cePostOnce(activity, usageConfig, "activity", results?.message)) return;
     if (!claimActivityResult(activity, usageConfig, results)) return;
     // Finish payment before opening domains or applying buffs.
+    const maximum = maximumActivityPlan(actor, activity, usageConfig);
     if (!transactional && setting("autoSpendCE") && actor && item &&
         !(await payActivityCE(actor, activity, usageConfig))) return;
+    if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
     if(isFullTurn(activity)&&actor?.isOwner&&!isClaimedDomainReaction(actor,activity))await spendFullTurn(actor,activity);
     await startSunnyDay(actor, activity);
@@ -2968,6 +3024,12 @@ async function maximumOutput(actor, guided = false) {
   try {
     const choice = guided ? await promptMaximumBenefit(actor) : null;
     if (guided && !choice) return false;
+    if (choice?.native) {
+      const plan = maximumActivityPlan(actor, choice.activity, choice.native);
+      if (!plan) { ui.notifications.warn(t("Output.InvalidBenefit")); return false; }
+      if (!validActivityCE(actor, choice.activity, choice.native)) return false;
+      return !!(await choice.activity.use(choice.native, { configure: true }, {}));
+    }
     const base = choice?.base ?? await promptNumber(t("Output.MaxTitle"), t("Output.MaxPrompt"), 5);
     if (base == null) return false;
     if (!Number.isSafeInteger(base) || base < (choice?.summon || !guided ? 3 : 5)) {
@@ -2986,34 +3048,35 @@ async function promptMaximumBenefit(actor) {
     const flags = item.flags?.jjk5e;
     if (!flags?.technique || flags.rawCE) continue;
     for (const activity of item.system?.activities?.contents ?? Object.values(item.system?.activities ?? {})) {
-      if (flags.domainActivity === activity.id || isQuickRecovery(activity)) continue;
-      const base = Number(flags.ceCosts?.[activity.id]) || 0;
-      const step = Number(flags.ceSteps?.[activity.id]) || 0;
-      const limit = step ? outputScalingLimit(actor, activity.item ? activity : { ...activity, item }, actorOutput(actor)) : 0;
-      const summon = activity.type === "summon";
-      if (limit === null || base + step * limit < (summon ? 3 : 5)) continue;
-      activities.push({ activity, name: `${item.name} · ${activity.name ?? activity.id}`, base: base + step * limit, summon });
+      const highest = maximumActivityCost(actor, activity.item ? activity : { ...activity, item });
+      if (highest) activities.push({ activity, name: `${item.name} · ${activity.name ?? activity.id}`, ...highest });
     }
   }
   const content = `<p>${t("Output.GuidedHint")}</p>
     <label>${t("Output.Activity")} <select name="activity"><option value="">${t("Output.ManualActivity")}</option>
-    ${activities.map(({ name, base }, i) => `<option value="${i}">${esc(name)} (${base} EM)</option>`).join("")}</select></label>
+    ${activities.map(({ name, cost }, i) => `<option value="${i}">${esc(name)} (${cost} CE)</option>`).join("")}</select></label>
     <label>${t("Output.BaseCost")} <input type="number" name="base" min="3" step="1" required value="5"></label>
     <label>${t("Output.Benefit")} <select name="benefit">${options.map(key => `<option value="${key}">${t(`Output.Choice.${key}`)}</option>`).join("")}</select></label>
     <label>${t("Output.OriginalValue")} <input type="number" name="value" min="0" step="1" value="0" required></label>
-    <label>${t("Output.ActiveRounds")} <input type="number" name="rounds" min="0" step="1" value="0" required></label>`;
+    <label>${t("Output.ActiveRounds")} <input type="number" name="rounds" min="0" step="1" value="0" required></label>
+    <label class="jjk-check"><input type="checkbox" name="native" checked> ${t("Output.NativeOption")}</label>`;
   const choice = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title: t("Output.MaxTitle") }, content, rejectClose: false,
     ok: { callback: (_event, button) => {
       const fields = button.form.elements;
       return { activity: fields.activity.value, base: fields.base.valueAsNumber, benefit: fields.benefit.value,
-        value: fields.value.valueAsNumber, rounds: fields.rounds.valueAsNumber };
+        value: fields.value.valueAsNumber, rounds: fields.rounds.valueAsNumber, native: fields.native.checked };
     } }
   });
   if (!choice || !options.includes(choice.benefit)) return null;
   const selected = choice.activity === "" || choice.activity == null ? null : activities[Number(choice.activity)];
   if (choice.activity && !selected) return null;
   const { rounds, benefit } = choice;
+  if (choice.native && selected && typeof selected.activity.use === "function" && setting("autoSpendCE") &&
+      ["range", "duration"].includes(benefit)) {
+    return { activity: selected.activity, native: { scaling: selected.scaling,
+      jjk5eMaximum: { benefit, itemId: selected.activity.item.id, activityId: selected.activity.id } } };
+  }
   const summon = ["size", "hp", "summonAttack"].includes(benefit);
   const range = selected?.activity.range;
   if (selected && (selected.summon !== summon || (benefit === "range" && range?.units !== "ft"))) {
@@ -3027,7 +3090,7 @@ async function promptMaximumBenefit(actor) {
   const proficiency = Number(actor.system?.attributes?.prof) || 0;
   const increase = benefit === "range" ? Math.ceil(value / 10) * 5 : Math.ceil(value / 2);
   const result = t(`Output.Result.${benefit}`, { bonus: increase, total: value + increase, dc: Math.ceil(proficiency / 2) });
-  return { ...choice, base: selected?.base ?? choice.base, result, summon, name: selected?.name };
+  return { base: selected?.cost ?? choice.base, result, rounds, summon, name: selected?.name };
 }
 
 async function resolveMaximumOutput(actor, base, choice) {
@@ -3038,6 +3101,10 @@ async function resolveMaximumOutput(actor, base, choice) {
   }
   const extra = Math.ceil(base / 2) + 2 * ro;
   if (!(await spendCE(actor, extra, t("Output.Max")))) return false;
+  return recordMaximumOutput(actor, ro, extra, choice);
+}
+
+async function recordMaximumOutput(actor, ro, extra, choice) {
   const combat = game.combat;
   const key = combat ? `${combat.id}:${combat.round}` : null;
   const last = actor.getFlag(MODULE_ID, "maxOutputRound");
@@ -13420,6 +13487,7 @@ const {
   setting,
   t,
   activityEnergyProfile,
+  maximumModeFor,
   validActivityCE,
   commitRestExchange,
   commitBodyTreatment

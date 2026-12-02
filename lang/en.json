@@ -274,6 +274,11 @@
       "SummonsStunned": "Summons fall inert"
     },
     "Output": {
+      "NativeOption": "Activate the selected technique automatically for range or duration",
+      "NativeResult": {
+        "range": "Modified range for this use: {total} ft.",
+        "duration": "Modified duration for this use: {total} rounds."
+      },
       "Activity": "Technique activity",
       "ManualActivity": "Enter cost manually",
       "InvalidBenefit": "This benefit is unavailable for the selected activity.",

@@ -274,6 +274,11 @@
       "SummonsStunned": "Las invocaciones quedan inertes"
     },
     "Output": {
+      "NativeOption": "Activar la técnica seleccionada con su alcance o duración modificados",
+      "NativeResult": {
+        "range": "Alcance modificado para este uso: {total} pies.",
+        "duration": "Duración modificada para este uso: {total} asaltos."
+      },
       "Activity": "Actividad de la técnica",
       "ManualActivity": "Introducir el costo a mano",
       "InvalidBenefit": "Ese beneficio no está disponible para la actividad seleccionada.",

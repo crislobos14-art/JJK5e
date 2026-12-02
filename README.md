@@ -254,9 +254,10 @@ Replaced: activities, effects, description and JJK flags.
 - **The Zone** gives advantage on attack rolls (setting) on top of the crit / Black Flash range.
 - **Domain sure-hit**: while your domain is open, technique attacks and saves post a sure-hit reminder.
 - **Maximum Output** (Sealed Ink Actions and JJK panel): select an activity or enter its highest CE cost before
-  reductions, then choose one benefit. The tool calculates the benefit and pays the surcharge. Apply the benefit to
-  the corresponding activity or shikigami. A second paid use in the same round, or a use while an amplified technique
-  remains active, checks CE against DC 15 + 2 per Reduced Output level.
+  reductions, then choose one benefit. With automatic CE enabled, the range and duration options can use a compatible
+  activity with the modified value and pay its CE cost and surcharge together. For other benefits the tool calculates
+  the adjustment and pays the surcharge, and the player applies the benefit. A second paid use in the same round, or a
+  use while an amplified technique remains active, checks CE against DC 15 + 2 per Reduced Output level.
 - **Reduced Output**: caps CE use before discounts, lowers formula-based CE scaling, reduces eligible damage dice,
   and shortens distances and durations where configured in the activity. The Sealed Ink sheet shows the current
   penalties. Black Flash removes one level.
@@ -453,7 +454,7 @@ This release corrects several critical V.6 / Creeps and Curses mismatches but **
 
 **Testing:** `node --test tests/*.test.mjs`. GitHub Actions validates source JSON and rebuilds compendiums. These tests do **not** replace live tests in Foundry V14 with two player clients and optional integrations.
 
-**Important outstanding work:** automatic application of Maximum Output benefits to native rolls and summons,
+**Important outstanding work:** automatic application of Maximum Output's dice, attack, save DC and summon benefits,
 duration and distance penalties for bespoke technique scripts, additional custom technique behaviors, and
 supplement-specific restrictions. Three-plus-domain countdowns and the expansion blast still require live Foundry
 testing.
