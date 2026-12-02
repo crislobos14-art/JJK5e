@@ -253,9 +253,17 @@ Replaced: activities, effects, description and JJK flags.
 - **Black Flash ×3**: after a successful Black Flash the next critical damage roll uses 3× dice automatically.
 - **The Zone** gives advantage on attack rolls (setting) on top of the crit / Black Flash range.
 - **Domain sure-hit**: while your domain is open, technique attacks and saves post a sure-hit reminder.
-- **Maximum Output** (panel / macro): spends half the base cost + 2 per Reduced Output level; a second use in the same
-  combat round rolls the CE check (DC 15 + 2 per level) and adds Reduced Output on a failure.
-- **Reduced Output**: techniques whose base CE cost exceeds the level's Max are blocked; Black Flash removes one level.
+- **Maximum Output** (Sealed Ink Actions and JJK panel): select an activity or enter its highest CE cost before
+  reductions, then choose one benefit. The tool calculates the benefit and pays the surcharge. Apply the benefit to
+  the corresponding activity or shikigami. A second paid use in the same round, or a use while an amplified technique
+  remains active, checks CE against DC 15 + 2 per Reduced Output level.
+- **Reduced Output**: caps CE use before discounts, lowers formula-based CE scaling, reduces eligible damage dice,
+  and shortens distances and durations where configured in the activity. The Sealed Ink sheet shows the current
+  penalties. Black Flash removes one level.
+- **Domain expansion blast**: from the opening card or Domain HUD, the GM targets the creatures in the opening area
+  that the caster did not trap. Enter objects struck and wall pins per creature. The module applies bludgeoning damage,
+  pushes tokens with a clear path to the barrier edge, and marks wall pins until shrink or closure. The GM places
+  creatures where the path is obstructed and tracks suffocation.
 - **Soul Awareness**: level tracker with an effect listing the unlocked abilities.
 - **Limb Damage**: thresholds (CON mod × level, ×2 for torso / head) and Broken / Lost effects (half speed for legs,
   half max HP for a broken torso, unconscious / dead for the head); *Roll limb* draws the Limb Damage table.
@@ -445,7 +453,10 @@ This release corrects several critical V.6 / Creeps and Curses mismatches but **
 
 **Testing:** `node --test tests/*.test.mjs`. GitHub Actions validates source JSON and rebuilds compendiums. These tests do **not** replace live tests in Foundry V14 with two player clients and optional integrations.
 
-**Important outstanding work:** all Maximum/Reduced Output modifiers, exterior damage and displacement when opening domains, many custom technique behaviors, and additional supplement-specific automatic restrictions remain incomplete. Three-plus-domain countdowns are automated as of v1.25.0, but their live Foundry behavior still requires testing. For unresolved mechanics use GM adjudication rather than assuming the automation is correct.
+**Important outstanding work:** automatic application of Maximum Output benefits to native rolls and summons,
+duration and distance penalties for bespoke technique scripts, additional custom technique behaviors, and
+supplement-specific restrictions. Three-plus-domain countdowns and the expansion blast still require live Foundry
+testing.
 
 ## v1.24.0 — Auditoría de los 360 spells innatos
 

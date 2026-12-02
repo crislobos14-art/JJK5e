@@ -170,3 +170,35 @@ export function buildTechniqueItems(spec) {
 function escHTML(v) {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+
+/** JJK 5e V.6, Reduced Output Table. Penalties persist until replaced at a higher level. */
+export function reducedOutputLimits(value) {
+  const level = Math.max(0, Math.min(9, Math.trunc(Number(value) || 0)));
+  return {
+    level, max: level >= 9 ? 3 : level >= 6 ? 6 : level >= 3 ? 8 : null,
+    tiers: [2, 4, 6, 9].filter(threshold => level >= threshold).length,
+    distance: level >= 8 ? 0.5 : level >= 5 ? 0.75 : 1,
+    duration: level >= 7 ? 0.5 : 1
+  };
+}
+
+export function reducedDamageDice(formula, tiers) {
+  const sizes = [12, 10, 8, 6, 4];
+  return typeof formula === "string" && tiers > 0 ? formula.replace(
+    /\[[^\]]*\]|(?<![\w@.])(\d*)d(12|10|8|6|4)(?!\d)/gi,
+    (term, count, faces) => faces ? `${count}d${sizes[Math.min(4, sizes.indexOf(Number(faces)) + tiers)]}` : term
+  ) : formula;
+}
+
+export function reducedDistance(value, factor) {
+  return Math.max(5, Math.floor(value * factor));
+}
+
+/** Return the revised duration, including a unit change when one round is the minimum. */
+export function reducedDuration(value, units, factor) {
+  const seconds = { round: 6, minute: 60, hour: 3600, day: 86400 }[units];
+  if (!seconds || !Number.isFinite(value) || value <= 0 || factor === 1) return null;
+  if (units === "round") return { value: Math.max(1, value * factor), units };
+  const rounds = value * factor * seconds / 6;
+  return { value: Math.max(1, rounds), units: "round" };
+}

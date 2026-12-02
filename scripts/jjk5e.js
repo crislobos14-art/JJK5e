@@ -14,7 +14,8 @@ import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blac
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, readBarrierRegistry, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
   activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
-import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS } from "./jjk5e-rules.mjs";
+import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
+  reducedOutputLimits, reducedDamageDice, reducedDistance, reducedDuration } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
@@ -675,11 +676,7 @@ async function setExactCE(actor, value) {
 function validActivityCE(actor, activity, usageConfig, { checkPool = true, silent = false } = {}) {
   const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
   if (blocked || (cost > 0 && restReview(actor))) return false;
-  const ro = Number(actor?.getFlag(MODULE_ID,"reducedOutput")) || 0;
-  if (RO_MAX[ro] && cost > RO_MAX[ro]) {
-    if (!silent) ui.notifications.warn(t("Notify.ROMax", { cost, max: RO_MAX[ro], level: ro }));
-    return false;
-  }
+  if (!validReducedOutput(actor, activity, usageConfig, silent)) return false;
   if (checkPool && cost > 0) {
     const pool = findPool(actor);
     if (!pool || poolValue(pool) < cost) {
@@ -830,12 +827,85 @@ const zoneEffect = (actor) => actor?.effects?.find((e) => e.flags?.jjk5e?.kind =
 /*  Activity hooks (CE, burnout, sure-hit)       */
 /* -------------------------------------------- */
 
-const RO_MAX = [null, null, null, 8, 8, 8, 6, 6, 6, 3];
 const RO_ROWS = [
   "", "-1 Output", "-2 Output, Die Tier (-1)", "-3 Output, 8 Max", "-4 Output, Die Tier (-2)",
   "-5 Output, AP (75%)", "-6 Output, 6 Max, Die Tier (-3)", "-7 Output, DR (50%)", "-8 Output, AP (50%)",
   "-9 Output, 3 Max, Die Tier (-4)"
 ];
+
+const actorOutput = actor => reducedOutputLimits(actor?.getFlag?.(MODULE_ID, "reducedOutput"));
+function outputStatus(actor) {
+  const { level, max, tiers, distance, duration } = actorOutput(actor);
+  return level ? t("Output.Summary", { level, max: max ?? "—", tiers, distance: 100 * distance, duration: 100 * duration }) : "";
+}
+const outputActivity = activity => !!(activity?.item?.flags?.jjk5e?.technique || activity?.item?.flags?.jjk5e?.rawCE ||
+  Number(activity?.item?.flags?.jjk5e?.ceCosts?.[activity.id]) > 0 ||
+  Number(activity?.item?.flags?.jjk5e?.ceSteps?.[activity.id]) > 0);
+
+function outputNumber(formula, actor) {
+  if (formula === "" || formula == null) return NaN;
+  if (Number.isFinite(Number(formula))) return Number(formula);
+  try { return Number(dnd5e.utils.simplifyBonus(formula, actor.getRollData())); }
+  catch { return NaN; }
+}
+
+function outputScalingLimit(actor, activity, output) {
+  const flags = activity?.item?.flags?.jjk5e;
+  const step = Number(flags?.ceSteps?.[activity.id]) || 0;
+  if (!(step > 0) || activity?.consumption?.scaling?.allowed === false) return null;
+  // The use dialog receives a clone with the reduced cap. Validate against the unchanged actor item.
+  const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
+  const raw = original.consumption?.scaling?.max;
+  let maximum = outputNumber(raw, actor);
+  if (!Number.isFinite(maximum)) return null;
+  if (String(raw).includes("@")) maximum -= Math.ceil(output.level / step);
+  if (output.max !== null) {
+    const base = Number(flags?.ceCosts?.[activity.id]) || 0;
+    maximum = Math.min(maximum, Math.floor((output.max - base) / step));
+  }
+  return Math.max(0, Math.floor(maximum));
+}
+
+function validReducedOutput(actor, activity, usage, silent = false) {
+  const output = actorOutput(actor);
+  if (!output.level || !outputActivity(activity)) return true;
+  const flags = activity.item.flags.jjk5e;
+  const scaling = Number(usage?.scaling ?? 0);
+  const base = Number(flags.ceCosts?.[activity.id]) || 0;
+  const step = Number(flags.ceSteps?.[activity.id]) || 0;
+  const cost = base + step * scaling;
+  if (output.max !== null && cost > output.max) {
+    if (!silent) ui.notifications.warn(t("Notify.ROMax", { cost, max: output.max, level: output.level }));
+    return false;
+  }
+  const limit = outputScalingLimit(actor, activity, output);
+  if (limit === null || scaling <= limit) return true;
+  if (!silent) ui.notifications.warn(t("Output.ScalingLimit", { limit }));
+  return false;
+}
+
+/** D&D5e gives preUseActivity a temporary copy. Never update the embedded item. */
+function prepareReducedOutput(actor, activity) {
+  const output = actorOutput(actor);
+  if (!output.level || !outputActivity(activity) || !activity.updateSource) return;
+  const changes = {};
+  const limit = outputScalingLimit(actor, activity, output);
+  if (limit !== null) changes["consumption.scaling.max"] = String(limit);
+  const lowerDistance = (path, value, units) => {
+    const feet = outputNumber(value, actor);
+    if (units === "ft" && feet > 0 && output.distance < 1) changes[path] = String(reducedDistance(feet, output.distance));
+  };
+  const template = activity.target?.template;
+  lowerDistance("range.value", activity.range?.value, activity.range?.units);
+  if (["radius", "sphere", "cylinder"].includes(template?.type))
+    lowerDistance("target.template.size", template.size, template.units);
+  const duration = reducedDuration(outputNumber(activity.duration?.value, actor), activity.duration?.units, output.duration);
+  if (duration) {
+    changes["duration.value"] = String(duration.value);
+    changes["duration.units"] = duration.units;
+  }
+  if (Object.keys(changes).length) activity.updateSource(changes);
+}
 
 /** Full-Turn Action: an activity whose activation condition says "Full turn" (e.g. Domain Expansion). */
 // Source-audited exceptions in bundled techniques where activation metadata omitted Full Turn/Free Action.
@@ -1364,12 +1434,9 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.DomainActive"));
       return false;
     }
-    const ro = Number(actor?.getFlag(MODULE_ID, "reducedOutput")) || 0;
-    if (cost && RO_MAX[ro] && cost > RO_MAX[ro]) {
-      ui.notifications.warn(t("Notify.ROMax", { cost, max: RO_MAX[ro], level: ro }));
-      return false;
-    }
+    if (!validReducedOutput(actor, activity, usageConfig)) return false;
     if (!Number.isFinite(cost)) return false;
+    prepareReducedOutput(actor, activity);
     if (!setting("autoSpendCE") || !cost) return;
     const pool = findPool(actor);
     if (!pool) {
@@ -2691,11 +2758,19 @@ function onPreRollDamage(config) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   // Technique counters (charges, Hair Pin dice, Tsunami) set the dice count first: crits and potency build on it.
   try { game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config); } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  const tiers = actorOutput(actor).tiers;
+  if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
+    for (const roll of config.rolls ?? []) {
+      const types = roll.options?.types ?? [roll.options?.type];
+      if (types.includes?.("healing") || types.has?.("healing")) continue;
+      if (Array.isArray(roll.parts)) roll.parts = roll.parts.map(part => reducedDamageDice(part, tiers));
+    }
+  }
   crunchyCrit(config, actor);
   const healing = config?.subject?.type === "heal" || (config?.rolls ?? []).some((r) => (r.options?.types ?? [r.options?.type]).includes?.("healing"));
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
-  if (potency) addPart(config, potency);
-  if (actor && config?.subject?.item?.flags?.jjk5e?.rawCE) rawCEDamageBonus(actor).forEach((p) => addPart(config, p));
+  if (potency) addPart(config, reducedDamageDice(potency, tiers));
+  if (actor && config?.subject?.item?.flags?.jjk5e?.rawCE) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
   if (!setting("blackFlashDamage")) return;
   const pending = actor?.getFlag?.(MODULE_ID, "pendingBlackFlash");
   if (!pending) return;
@@ -2751,9 +2826,10 @@ async function openDomain(actor, item) {
     const selected = [...(canvas?.tokens?.controlled ?? [])].filter((tk) => tk.actor?.uuid === actor.uuid);
     const active = actor.getActiveTokens?.() ?? [];
     const origin = selected.length === 1 ? selected[0] : active.length === 1 ? active[0] : null;
+    const rounds = Math.max(1, 10 * minutes * actorOutput(actor).duration);
     await setKindEffect(actor, "domain", {
       name: item?.name ?? t("Domain.Zone"), img: `${ICONS}/domain.svg`,
-      duration: barrierless ? {} : quick ? { rounds: 1, turns: 0, seconds: 6 } : { rounds: 10 * minutes, seconds: 60 * minutes },
+      duration: barrierless ? {} : quick ? { rounds: 1, turns: 0, seconds: 6 } : { rounds, seconds: 6 * rounds },
       description: `<p>${t(incomplete ? "Domain.IncompleteDescription" : barrierless ? "Domain.BarrierlessDescription" : quick ? "Domain.QuickDescription" : "Domain.Description")}</p>`,
       flags: { ...(quick ? { dae: { specialDuration: ["turnEnd"] } } : {}), jjk5e: { domainOpen: true, incomplete, barrierless, quick,
         domainItemUuid: item?.uuid ?? null, originTokenUuid: (origin?.document ?? origin)?.uuid ?? null } }
@@ -2849,8 +2925,11 @@ async function finishDomainNow(actor, openingId, incomplete) {
 /* -------------------------------------------- */
 
 async function setReducedOutput(actor, level) {
-  level = clamp(Number(level) || 0, 0, 9);
-  await actor.setFlag(MODULE_ID, "reducedOutput", level);
+  level = reducedOutputLimits(level).level;
+  const burnout = Number(actor.getFlag(MODULE_ID, "burnoutRO")) || 0;
+  const changes = { "flags.jjk5e.reducedOutput": level };
+  if (burnout > level) changes["flags.jjk5e.burnoutRO"] = level;
+  await actor.update(changes);
   await setKindEffect(actor, "reduced", level ? {
     name: `${t("Output.Reduced")} ${level}`, img: `${ICONS}/reduced.svg`,
     description: `<p><strong>${RO_ROWS[level]}</strong></p><p>${t("Output.ReducedDescription")}</p>`
@@ -2864,51 +2943,126 @@ async function decayReducedOutput(now = Number(game.time?.worldTime) || 0) {
   const scenes = [...new Set([game.scenes?.active, canvas?.scene].filter(Boolean))];
   const actors = [...(game.actors ?? []), ...scenes.flatMap((sc) => [...(sc.tokens ?? [])].filter((tk) => !tk.actorLink).map((tk) => tk.actor))];
   for (const actor of new Set(actors.filter(Boolean))) {
-    const ro = Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0;
-    if (ro <= 0) continue;
+    const ro = actorOutput(actor).level;
+    const overuse = ro - (Number(actor.getFlag(MODULE_ID, "burnoutRO")) || 0);
+    if (overuse <= 0) continue;
     const last = actor.getFlag(MODULE_ID, "lastCESpendTime");
     if (!Number.isFinite(last)) { await actor.setFlag(MODULE_ID, "lastCESpendTime", now); continue; }
     const minutes = Math.floor((now - last) / 60);
     if (minutes < 1) continue;
-    await setReducedOutput(actor, Math.max(0, ro - minutes));
+    await setReducedOutput(actor, ro - Math.min(minutes, overuse));
     await actor.setFlag(MODULE_ID, "lastCESpendTime", last + 60 * minutes);
   }
 }
 
-async function maximumOutput(actor) {
+const MAXIMUM_OUTPUT_PENDING = new Set();
+
+async function maximumOutput(actor, guided = false) {
   actor = requireActor(actor);
-  if (!actor) return;
-  const ro = Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0;
-  if (Number(actor.system.abilities?.[ceAbility(actor)]?.value) < 20) {
+  if (!actor?.isOwner || MAXIMUM_OUTPUT_PENDING.has(actor.uuid)) return false;
+  if (!(Number(actor.system.abilities?.[ceAbility(actor)]?.value) >= 20)) {
     ui.notifications.warn(t("Notify.MaxOutputScore"));
-    return;
+    return false;
   }
-  const base = await promptNumber(t("Output.MaxTitle"), t("Output.MaxPrompt"), 5);
-  if (!base) return;
-  if (base < 3) return ui.notifications.warn(t("Output.TooLow"));
-  if (base < 5) ui.notifications.info(t("Output.ShikigamiOnly"));
+  MAXIMUM_OUTPUT_PENDING.add(actor.uuid);
+  try {
+    const choice = guided ? await promptMaximumBenefit(actor) : null;
+    if (guided && !choice) return false;
+    const base = choice?.base ?? await promptNumber(t("Output.MaxTitle"), t("Output.MaxPrompt"), 5);
+    if (base == null) return false;
+    if (!Number.isSafeInteger(base) || base < (choice?.summon || !guided ? 3 : 5)) {
+      ui.notifications.warn(t("Output.TooLow"));
+      return false;
+    }
+    if (!guided && base < 5) ui.notifications.info(t("Output.ShikigamiOnly"));
+    return await resolveMaximumOutput(actor, base, choice);
+  } finally { MAXIMUM_OUTPUT_PENDING.delete(actor.uuid); }
+}
+
+async function promptMaximumBenefit(actor) {
+  const options = ["range", "damage", "attack", "duration", "other", "size", "hp", "summonAttack"];
+  const activities = [];
+  for (const item of actor.items ?? []) {
+    const flags = item.flags?.jjk5e;
+    if (!flags?.technique || flags.rawCE) continue;
+    for (const activity of item.system?.activities?.contents ?? Object.values(item.system?.activities ?? {})) {
+      if (flags.domainActivity === activity.id || isQuickRecovery(activity)) continue;
+      const base = Number(flags.ceCosts?.[activity.id]) || 0;
+      const step = Number(flags.ceSteps?.[activity.id]) || 0;
+      const limit = step ? outputScalingLimit(actor, activity.item ? activity : { ...activity, item }, actorOutput(actor)) : 0;
+      const summon = activity.type === "summon";
+      if (limit === null || base + step * limit < (summon ? 3 : 5)) continue;
+      activities.push({ activity, name: `${item.name} · ${activity.name ?? activity.id}`, base: base + step * limit, summon });
+    }
+  }
+  const content = `<p>${t("Output.GuidedHint")}</p>
+    <label>${t("Output.Activity")} <select name="activity"><option value="">${t("Output.ManualActivity")}</option>
+    ${activities.map(({ name, base }, i) => `<option value="${i}">${esc(name)} (${base} EM)</option>`).join("")}</select></label>
+    <label>${t("Output.BaseCost")} <input type="number" name="base" min="3" step="1" required value="5"></label>
+    <label>${t("Output.Benefit")} <select name="benefit">${options.map(key => `<option value="${key}">${t(`Output.Choice.${key}`)}</option>`).join("")}</select></label>
+    <label>${t("Output.OriginalValue")} <input type="number" name="value" min="0" step="1" value="0" required></label>
+    <label>${t("Output.ActiveRounds")} <input type="number" name="rounds" min="0" step="1" value="0" required></label>`;
+  const choice = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: t("Output.MaxTitle") }, content, rejectClose: false,
+    ok: { callback: (_event, button) => {
+      const fields = button.form.elements;
+      return { activity: fields.activity.value, base: fields.base.valueAsNumber, benefit: fields.benefit.value,
+        value: fields.value.valueAsNumber, rounds: fields.rounds.valueAsNumber };
+    } }
+  });
+  if (!choice || !options.includes(choice.benefit)) return null;
+  const selected = choice.activity === "" || choice.activity == null ? null : activities[Number(choice.activity)];
+  if (choice.activity && !selected) return null;
+  const { rounds, benefit } = choice;
+  const summon = ["size", "hp", "summonAttack"].includes(benefit);
+  const range = selected?.activity.range;
+  if (selected && (selected.summon !== summon || (benefit === "range" && range?.units !== "ft"))) {
+    ui.notifications.warn(t("Output.InvalidBenefit"));
+    return null;
+  }
+  const rangeValue = benefit === "range" && selected ? outputNumber(range?.value, actor) : NaN;
+  const value = Number.isFinite(rangeValue) ? rangeValue : choice.value;
+  if (![value, rounds].every(number => Number.isSafeInteger(number) && number >= 0) ||
+      (["range", "damage", "duration", "hp", "other"].includes(benefit) && !value)) return null;
+  const proficiency = Number(actor.system?.attributes?.prof) || 0;
+  const increase = benefit === "range" ? Math.ceil(value / 10) * 5 : Math.ceil(value / 2);
+  const result = t(`Output.Result.${benefit}`, { bonus: increase, total: value + increase, dc: Math.ceil(proficiency / 2) });
+  return { ...choice, base: selected?.base ?? choice.base, result, summon, name: selected?.name };
+}
+
+async function resolveMaximumOutput(actor, base, choice) {
+  const { level: ro, max } = actorOutput(actor);
+  if (max !== null && base > max) {
+    ui.notifications.warn(t("Notify.ROMax", { cost: base, max, level: ro }));
+    return false;
+  }
+  const extra = Math.ceil(base / 2) + 2 * ro;
+  if (!(await spendCE(actor, extra, t("Output.Max")))) return false;
   const combat = game.combat;
   const key = combat ? `${combat.id}:${combat.round}` : null;
   const last = actor.getFlag(MODULE_ID, "maxOutputRound");
+  if (key) await actor.setFlag(MODULE_ID, "maxOutputRound", key);
   // Also checked when a technique magnified by Maximum Output is still active (its effect is still on).
-  const stillActive = actor.effects?.some?.((e) => e.flags?.jjk5e?.maxOutputActive && !e.disabled);
+  const stillActive = actor.effects?.some?.((e) => e.flags?.jjk5e?.maxOutputActive && liveWard(e));
   if ((key && last === key) || stillActive) {
     const dc = 15 + 2 * ro;
     const r = await new Roll(`1d20 + ${ceMod(actor)}`).evaluate();
     await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Output.Check", { dc }) });
     if (r.total < dc) {
       await setReducedOutput(actor, ro + 1);
-      ui.notifications.warn(t("Output.GainedRO", { level: ro + 1 }));
+      await actor.setFlag(MODULE_ID, "lastCESpendTime", Number(game.time?.worldTime) || 0);
+      if (ro < 9) ui.notifications.warn(t("Output.GainedRO", { level: ro + 1 }));
     }
   }
-  if (key) await actor.setFlag(MODULE_ID, "maxOutputRound", key);
-  const extra = Math.ceil(base / 2) + 2 * ro;
-  if (!(await spendCE(actor, extra, t("Output.Max")))) return;
-  // Optional duration: a sustained technique keeps this marker so a second Maximum Output forces the check.
-  const sustain = await confirmDialog(t("Output.Max"), `<p>${t("Output.SustainPrompt")}</p>`).catch(() => false);
-  if (sustain) await setKindEffect(actor, "maxOutputActive", { name: t("Output.Sustained"), img: `${ICONS}/reduced.svg`,
-    duration: { rounds: 10, seconds: 60 }, flags: { jjk5e: { maxOutputActive: true } } });
-  await chat(actor, `<p><strong>${t("Output.Max")}</strong> (+${extra} CE)</p>${t("Output.Benefits")}`);
+  const rounds = choice ? choice.rounds : (await confirmDialog(t("Output.Max"),
+    `<p>${t("Output.SustainPrompt")}</p>`).catch(() => false) ? 10 : 0);
+  // Each sustained technique keeps its own expiry, including when several effects overlap.
+  if (rounds) await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: t("Output.Sustained"), img: `${ICONS}/reduced.svg`, duration: { rounds, seconds: 6 * rounds },
+    flags: { jjk5e: { kind: "maxOutputActive", maxOutputActive: true } }
+  }]);
+  await chat(actor, `<p><strong>${t("Output.Max")}</strong> (+${extra} CE)${choice?.name ? ` · ${esc(choice.name)}` : ""}</p>${choice ? `<p>${esc(choice.result)}</p>` : t("Output.Benefits")}`);
+  return true;
 }
 
 /* -------------------------------------------- */
@@ -3588,7 +3742,7 @@ const PANEL_ACTIONS = {
   clearZone: async (actor) => { const z = zoneEffect(actor); if (z) await safeDelete(z); },
   clearBF: (actor) => actor.unsetFlag(MODULE_ID, "pendingBlackFlash"),
   endGroup: (actor, target) => endGroup(actor, target.dataset.group),
-  maxOutput: (actor) => maximumOutput(actor),
+  maxOutput: (actor) => maximumOutput(actor, true),
   roDown: (actor) => setReducedOutput(actor, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) - 1),
   roUp: (actor) => setReducedOutput(actor, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) + 1),
   soulDown: (actor) => setSoulAwareness(actor, (Number(actor.getFlag(MODULE_ID, "soulAwareness")) || 0) - 1),
@@ -4442,7 +4596,8 @@ Hooks.once("init", () => {
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
-    activityEnergyProfile, applyScaling, openPanel, maximumOutput, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
+    activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
+    outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openVowManager, openBreakthroughs, recordManualBreakthroughs,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
@@ -4556,17 +4711,18 @@ Hooks.once("ready", async () => {
     const n = actor.items.reduce((tot, i) => tot + (Number(i.flags?.jjk5e?.srRegainCE) || 0), 0);
     if (n > 0 && findPool(actor)) await spendCE(actor, -n, t("CE.ShortRestRestore", { n }));
   });
-  // V.6 Reduced Output: not using Cursed Energy for 1 minute lowers Reduced Output by 1 level.
+  // V.6 Reduced Output: a minute without using CE decays overuse. Fractional payments count too.
   Hooks.on("preUpdateItem", (item, changes, options) => {
-    if (item.flags?.jjk5e?.cePool && foundry.utils.hasProperty(changes, "system.uses.spent")) options.jjk5eSpentBefore = Number(item.system?.uses?.spent) || 0;
+    if (item.flags?.jjk5e?.cePool && ["system.uses.spent", "flags.jjk5e.fractionalSpent"].some(path =>
+      Object.hasOwn(changes, path) || foundry.utils.hasProperty(changes, path))) options.jjk5eSpentBefore = poolValue(item);
   });
   Hooks.on("updateItem", (item, changes, options) => {
     if (!isActiveGM() || options?.jjk5eSpentBefore === undefined) return;
     const actor = item.parent;
-    const delta = (Number(item.system?.uses?.spent) || 0) - options.jjk5eSpentBefore;
+    const delta = options.jjk5eSpentBefore - poolValue(item);
     if (actor?.documentName === "Actor" && delta > 0) bumpStat(actor, "ce", delta).catch((err) => reportError("session stats", err));
     if (actor?.documentName !== "Actor" || !(Number(actor.getFlag(MODULE_ID, "reducedOutput")) > 0)) return;
-    if ((Number(item.system?.uses?.spent) || 0) > options.jjk5eSpentBefore) actor.setFlag(MODULE_ID, "lastCESpendTime", Number(game.time?.worldTime) || 0);
+    if (delta > 0) actor.setFlag(MODULE_ID, "lastCESpendTime", Number(game.time?.worldTime) || 0);
   });
   Hooks.on("updateWorldTime", async () => {
     expireEffects(); expireVowExhaustion();
@@ -5659,7 +5815,7 @@ const MENU_ACTIONS = [
   ["ceAbility", "fa-solid fa-brain", "SceneTools.CEAbility", (a) => chooseCEAbility(a)],
   ["negEmotion", "fa-solid fa-face-angry", "SceneTools.NegEmotion", (a) => negativeEmotion(a)],
   ["shortRest", "fa-solid fa-bed", "SceneTools.ShortRest", (a) => shortRestCE(a)],
-  ["maxOutput", "fa-solid fa-burst", "SceneTools.MaxOutput", (a) => maximumOutput(a)],
+  ["maxOutput", "fa-solid fa-burst", "SceneTools.MaxOutput", (a) => maximumOutput(a, true)],
   ["limb", "fa-solid fa-bone", "SceneTools.Limb", (a) => rollLimb(a)],
   ["pointBuy", "fa-solid fa-dice-d20", "SceneTools.PointBuy", (a) => pointBuy(a)],
   ["levelUp", "fa-solid fa-angles-up", "SceneTools.LevelUp", (a) => levelUp(a)],
@@ -7253,7 +7409,7 @@ async function handleDomainAuthority(msg, { user } = {}) {
   if (!actor) return false;
   const cross = ["attack", "weakSpot", "weakHole"].includes(operation);
   const source = cross ? await domainActor(data.seekerUuid) : actor;
-  if (!canDirectDomain(user, source)) return false;
+  if (!canDirectDomain(user, source) || (operation === "outsideBlast" && !user.isGM)) return false;
   if (cross && !user.isGM) {
     if (!setting("playerGMRequests")) return false;
     const detail = operation === "attack" ? `+ ${esc(String(data.bonus))} / ${esc(String(data.formula))} / ${esc(String(data.range))} ft` : esc(String(data.total));
@@ -7718,6 +7874,14 @@ async function setDomain(actor, state) {
   else await actor.setFlag(MODULE_ID, "domainState", state);
   if (state?.openingId && previous?.openingId === state.openingId && previous.radius !== state.radius) {
     const scene = game.scenes?.get(state.sceneId);
+    if (state.radius < previous.radius) {
+      for (const uuid of previous.blastTargets ?? []) {
+        const token = await fromUuid(uuid).catch(() => null);
+        const effects = token?.actor?.effects?.filter(effect => effect.flags?.jjk5e?.kind === "domainWallPin" &&
+          effect.flags.jjk5e.openingId === state.openingId) ?? [];
+        for (const effect of effects) await safeDelete(effect);
+      }
+    }
     const moves = [...(scene?.tokens ?? [])].filter(token => {
       const marker = barrierMarkerMeta(token);
       return marker?.actorUuid === actor.uuid && marker.openingId === state.openingId;
@@ -7953,40 +8117,98 @@ async function formWeakHole(caster, seeker, data) {
  * V.6 expansion blast: creatures caught by the expansion but not chosen take Xd6 bludgeoning (X = CE modifier)
  * and are pushed to the edge of the barrier. The GM targets them and presses the card button.
  */
-async function promptOutsideBlast(caster) {
-  const state = getDomain(caster);
-  if (!state?.open) return;
-  const tokens = [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk).filter((d) => d?.actor && d.actor.uuid !== caster.uuid);
-  if (!tokens.length) return ui.notifications.warn(t("Domain.OutsideSelect"));
-  return requestDomainAuthority("outsideBlast", { actorUuid: caster.uuid, openingId: state.openingId, tokenUuids: tokens.map((d) => d.uuid).slice(0, 50) });
+const canResolveOutsideBlast = state => !!(state?.open && !state.noBarrier && !state.incomplete && !state.barrierless &&
+  state.sceneId && Number.isFinite(state.x) && Number.isFinite(state.y) && !state.blastDone &&
+  (state.openingRadius == null || state.radius === state.openingRadius));
+
+function outsideBlastTarget(caster, state, token) {
+  return !!(token?.actor && token.actor.uuid !== caster.uuid && !barrierMarkerMeta(token) &&
+    !state.blastTargets?.includes(token.uuid) && insideDomain(state, token));
 }
+
+async function promptOutsideBlast(caster, openingId) {
+  const state = getDomain(caster);
+  if (!game.user.isGM || !canResolveOutsideBlast(state) || state.openingId !== openingId) return false;
+  const tokens = [...(game.user?.targets ?? [])].map(tk => tk.document ?? tk)
+    .filter(token => outsideBlastTarget(caster, state, token)).slice(0, 50);
+  if (!tokens.length) { ui.notifications.warn(t("Domain.OutsideSelect")); return false; }
+  const content = `<p>${t("Domain.OutsideGMHint")}</p>${tokens.map((token, i) => `<fieldset>
+    <legend>${esc(token.name ?? token.actor.name)}</legend>
+    <label>${t("Domain.OutsideObjects")} <input type="number" name="objects${i}" value="0" min="0" max="99" step="1"></label>
+    <label class="jjk-check"><input type="checkbox" name="wall${i}"> ${t("Domain.OutsideWall")}</label>
+    </fieldset>`).join("")}`;
+  const entries = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: t("Domain.OutsideTitle") }, content, rejectClose: false,
+    ok: { callback: (_event, button) => tokens.map((token, i) => ({ uuid: token.uuid,
+      objects: button.form.elements[`objects${i}`].valueAsNumber, wall: button.form.elements[`wall${i}`].checked })) }
+  });
+  if (!entries) return false;
+  return requestDomainAuthority("outsideBlast", { actorUuid: caster.uuid, openingId, entries });
+}
+
+function outsideBlastDestination(scene, state, token) {
+  const center = tokenCenter(token);
+  const dx = center.x - state.x, dy = center.y - state.y;
+  const distance = Math.hypot(dx, dy);
+  // No unique push direction at the center. Scene boundaries and walls require a GM decision.
+  if (distance <= 0.5 || typeof token.object?.checkCollision !== "function") return null;
+  const size = scene.grid?.size ?? 100;
+  const width = (Number(token.width) || 1) * size, height = (Number(token.height) || 1) * size;
+  const edge = ftToPx(scene, state.radius) + Math.hypot(width, height) / 2 + 1;
+  const destination = { x: state.x + dx * edge / distance, y: state.y + dy * edge / distance };
+  const x = Math.round(destination.x - width / 2), y = Math.round(destination.y - height / 2);
+  const r = scene.dimensions?.sceneRect;
+  if (!r || x < r.x || y < r.y || x + width > r.x + r.width || y + height > r.y + r.height ||
+      token.object.checkCollision({ x: x + width / 2, y: y + height / 2 }, { origin: center, type: "move", mode: "any" })) return null;
+  return { x, y };
+}
+
 async function outsideBlast(caster, data) {
   const state = getDomain(caster);
-  if (!game.user.isGM || !state?.open || state.openingId !== data.openingId || !Array.isArray(data.tokenUuids)) return false;
-  if (state.blastDone) { ui.notifications.warn(t("Domain.OutsideDone")); return false; }
+  if (!isActiveGM() || !canResolveOutsideBlast(state) || state.openingId !== data.openingId ||
+      !Array.isArray(data.entries) || data.entries.length > 50) return false;
   const scene = game.scenes.get(state.sceneId);
-  if (!scene || !Number.isFinite(state.x)) return false;
-  const n = Math.max(1, ceMod(caster));
-  const roll = await new Roll(`${n}d6`).evaluate();
-  await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor: caster }), flavor: t("Domain.OutsideRoll", { n }) });
-  const edge = ftToPx(scene, state.radius);
-  for (const uuid of data.tokenUuids) {
+  if (!scene) return false;
+  const targets = new Map();
+  for (const entry of data.entries) {
+    const { uuid, objects, wall } = entry ?? {};
+    if (typeof uuid !== "string" || !Number.isSafeInteger(objects) || objects < 0 || objects > 99 || typeof wall !== "boolean") return false;
     const doc = await fromUuid(uuid).catch(() => null);
-    if (!doc?.actor || doc.parent?.id !== scene.id) continue;
-    await doc.actor.applyDamage?.([{ value: roll.total, type: "bludgeoning" }]);
-    // Pushed to the edge: straight away from the centre, just outside the barrier.
-    const size = (Number(doc.width) || 1) * (scene.grid?.size ?? 100);
-    const cx = doc.x + size / 2, cy = doc.y + size / 2;
-    const d = Math.hypot(cx - state.x, cy - state.y);
-    if (d >= edge) continue;
-    const [ux, uy] = d > 0.5 ? [(cx - state.x) / d, (cy - state.y) / d] : [1, 0];
-    const to = edge + size / 2 + 1;
-    const rect = scene.dimensions?.sceneRect;
-    let nx = state.x + ux * to - size / 2, ny = state.y + uy * to - size / 2;
-    if (rect) { nx = clamp(nx, rect.x, rect.x + rect.width - size); ny = clamp(ny, rect.y, rect.y + rect.height - size); }
-    await doc.update({ x: Math.round(nx), y: Math.round(ny) });
+    if (outsideBlastTarget(caster, state, doc) && typeof doc.actor.applyDamage === "function" && !targets.has(doc.actor.uuid))
+      targets.set(doc.actor.uuid, { doc, objects, wall });
   }
-  await setDomain(caster, { ...getDomain(caster), blastDone: true });
+  if (!targets.size) return false;
+  const n = Math.max(0, state.openingModifier ?? ceMod(caster));
+  const base = n ? await new Roll(reducedDamageDice(`${n}d6`, actorOutput(caster).tiers)).evaluate() : null;
+  if (base) await base.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor: caster }), flavor: t("Domain.OutsideBase") });
+  for (const { doc, objects, wall } of targets.values()) {
+    const latest = getDomain(caster);
+    if (!canResolveOutsideBlast(latest) || latest.openingId !== state.openingId) return false;
+    if (!outsideBlastTarget(caster, latest, doc)) continue;
+    const roll = objects ? await new Roll(`${objects}d4`).evaluate() : null;
+    const name = esc(doc.name ?? doc.actor.name);
+    if (roll) await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor: caster }), flavor: t("Domain.OutsideCollision", { name }) });
+    const destination = wall ? null : outsideBlastDestination(scene, state, doc);
+    // Record before the non-transactional native HP write so retrying cannot deal damage twice.
+    if (!(await setDomain(caster, { ...latest, blastTargets: [...(latest.blastTargets ?? []), doc.uuid] }))) return false;
+    try {
+      const damage = (base?.total ?? 0) + (roll?.total ?? 0);
+      if (damage > 0) await doc.actor.applyDamage([{ value: damage, type: "bludgeoning" }]);
+      if (destination) await doc.update(destination);
+      if (wall) await doc.actor.createEmbeddedDocuments("ActiveEffect", [{
+        name: t("Domain.OutsideBreath"), img: `${ICONS}/domain.svg`,
+        description: `<p>${t("Domain.OutsideBreathHint")}</p>`,
+        flags: { jjk5e: { kind: "domainWallPin", openingId: state.openingId } }
+      }]);
+      if (!destination) await chat(caster, `<p>${t("Domain.OutsidePlace", { name })}</p>`);
+    } catch (err) {
+      reportError("domain expansion target", err);
+      ui.notifications.error(t("Domain.OutsideReview", { name: doc.name ?? doc.actor.name }));
+    }
+  }
+  const latest = getDomain(caster);
+  if (latest?.openingId !== state.openingId) return false;
+  await setDomain(caster, { ...latest, blastDone: true });
   return true;
 }
 
@@ -8455,6 +8677,7 @@ function domainHudDetails(actor, state) {
     <p>${t("Domain.ProfileRemaining")}: ${state.barrierless ? "∞" : Number.isFinite(remaining) ? Math.max(0,remaining) : "—"}</p>${progress}
     ${rows ? `<p><strong>${t("Domain.ProfileParticipants")}</strong></p><ul>${rows}</ul>` : ""}
     ${buttons ? `<p><strong>${t("Domain.ProfileActivities")}</strong></p><div class="btns">${buttons}</div>` : ""}
+    ${game.user.isGM && canResolveOutsideBlast(state) ? `<button type="button" data-action="outside" data-opening-id="${esc(state.openingId)}">${t("Domain.OutsideTitle")}</button>` : ""}
     ${state.customProfile && isActiveGM() ? `<button type="button" data-action="applyProfile">${t("Domain.ProfileRun")}: ${esc(state.customProfile.name)}</button>` : ""}`;
 }
 async function toggleDomainAmplification(actor) {
@@ -8519,6 +8742,10 @@ function makeDomainClass() {
           this.render();
         },
         attack: function () { return promptBarrierAttack(this.actor); },
+        outside: async function (_ev, el) {
+          await promptOutsideBlast(this.actor, el.dataset.openingId);
+          this.render();
+        },
         marker: async function(){if(!isActiveGM())return false;const result=await createBarrierMarker(this.actor);this.render();return result;},
         weak: function () { return findWeakSpot(this.actor); },
         ref: async function () {
@@ -8832,7 +9059,7 @@ const KEY_ACTIONS = [
   ["mission", "KeyM", ["Alt"], () => generateMission(), true],
   ["curse", "KeyK", ["Alt"], () => createCurse(), true],
   ["shortRest", "KeyR", ["Alt"], () => shortRestCE()],
-  ["maxOutput", "KeyX", ["Alt"], () => maximumOutput()],
+  ["maxOutput", "KeyX", ["Alt"], () => maximumOutput(undefined, true)],
   ["negEmotion", "KeyN", ["Alt"], () => negativeEmotion()],
   ["limbRoll", "KeyL", ["Alt"], () => rollLimb(requireActor())],
   ["builder", "KeyI", ["Alt"], () => techniqueBuilder(pickActor())],
@@ -12194,8 +12421,11 @@ Hooks.once("ready", () => {
     if (userId !== game.user.id || !isBurnoutFx(effect) || !optOn("outputBurnout")) return;
     const actor = effect.parent;
     if (actor?.documentName !== "Actor" || actor.getFlag(MODULE_ID, "burnoutRO")) return;
-    await actor.setFlag(MODULE_ID, "burnoutRO", 2);
-    await setReducedOutput(actor, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) + 2);
+    const level = actorOutput(actor).level;
+    const added = Math.min(2, 9 - level);
+    if (!added) return;
+    await actor.setFlag(MODULE_ID, "burnoutRO", added);
+    await setReducedOutput(actor, level + added);
   });
   Hooks.on("deleteActiveEffect", async (effect, options, userId) => {
     if (userId !== game.user.id || !isBurnoutFx(effect) || options?.jjk5eZone) return;
@@ -13020,7 +13250,7 @@ Hooks.once("ready", () => {
     button.addEventListener("click", async (ev) => {
       ev.preventDefault();
       const caster = await domainActor(button.dataset.actor);
-      if (caster) await promptOutsideBlast(caster).catch((err) => reportError("domain blast", err));
+      if (caster) await promptOutsideBlast(caster, button.dataset.openingId).catch((err) => reportError("domain blast", err));
     });
   });
   // Quicker Expansion (200) and Total Mastery (1000): the domain activity's activation follows the refinement.
@@ -13238,6 +13468,7 @@ const {
   MODULE_ID,
   ICONS,
   DOMAIN_RADIUS,
+  domainOutputRadius: (actor, radius) => reducedDistance(radius, actorOutput(actor).distance),
   GM_EXTRA,
   actorToken,
   animateDomainOpening,
