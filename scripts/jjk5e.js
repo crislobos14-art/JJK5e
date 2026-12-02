@@ -906,8 +906,9 @@ function maximumActivityPlan(actor, activity, usage) {
   const total = benefit === "range" ?
     (output.distance < 1 ? reducedDistance(value + bonus, output.distance) : value + bonus) :
     Math.max(1, (value + bonus) * output.duration);
-  const changes = benefit === "range" ? { "range.value": String(total) } :
-    { "duration.value": String(total), "duration.units": "round" };
+  const changes = {};
+  if (benefit === "range") outputActivityField(changes, "range", original.range, { value: String(total) });
+  else outputActivityField(changes, "duration", original.duration, { value: String(total), units: "round" });
   return { changes, extra: Math.ceil(highest.cost / 2) + 2 * output.level, ro: output.level,
     choice: { name: `${activity.item.name} · ${activity.name ?? activity.id}`, rounds: benefit === "duration" ? total : rounds,
       result: t(`Output.NativeResult.${benefit}`, { total }) } };
@@ -931,27 +932,56 @@ function validReducedOutput(actor, activity, usage, silent = false) {
   return false;
 }
 
+function outputActivityField(changes, key, data, values) {
+  if (data.canOverride && !data.override) {
+    changes[key] = { ...data, ...values, override: true };
+    return;
+  }
+  for (const [name, value] of Object.entries(values)) changes[`${key}.${name}`] = value;
+}
+
+/** Preserve updates through native scaling, which prepares the temporary item again. */
+function updateOutputActivity(actor, activity, changes) {
+  if (!Object.keys(changes).length) return;
+  activity.updateSource(changes);
+  const item = activity.item;
+  const embedded = actor.items?.get?.(item?.id);
+  if (item?.updateSource && embedded && embedded !== item) {
+    const source = Object.fromEntries(Object.entries(changes).map(([key, value]) => [`system.activities.${activity.id}.${key}`, value]));
+    item.updateSource(source);
+  }
+}
+
 /** D&D5e gives preUseActivity a temporary copy. Never update the embedded item. */
-function prepareReducedOutput(actor, activity) {
+function prepareReducedOutput(actor, activity, maximumChanges) {
   const output = actorOutput(actor);
-  if (!output.level || !outputActivity(activity) || !activity.updateSource) return;
-  const changes = {};
+  if (!outputActivity(activity) || !activity.updateSource) return;
+  if (!output.level) {
+    if (maximumChanges) updateOutputActivity(actor, activity, maximumChanges);
+    return;
+  }
+  const changes = { ...maximumChanges };
   const limit = outputScalingLimit(actor, activity, output);
   if (limit !== null) changes["consumption.scaling.max"] = String(limit);
-  const lowerDistance = (path, value, units) => {
-    const feet = outputNumber(value, actor);
-    if (units === "ft" && feet > 0 && output.distance < 1) changes[path] = String(reducedDistance(feet, output.distance));
-  };
+  const range = activity.range;
   const template = activity.target?.template;
-  lowerDistance("range.value", activity.range?.value, activity.range?.units);
-  if (["radius", "sphere", "cylinder"].includes(template?.type))
-    lowerDistance("target.template.size", template.size, template.units);
-  const duration = reducedDuration(outputNumber(activity.duration?.value, actor), activity.duration?.units, output.duration);
-  if (duration) {
-    changes["duration.value"] = String(duration.value);
-    changes["duration.units"] = duration.units;
+  if (output.distance < 1) {
+    const reach = outputNumber(range?.value, actor);
+    if (!changes.range && !changes["range.value"] && range?.units === "ft" && reach > 0)
+      outputActivityField(changes, "range", range, { value: String(reducedDistance(reach, output.distance)) });
+    const size = outputNumber(template?.size, actor);
+    if (template?.units === "ft" && size > 0 && ["radius", "sphere", "cylinder"].includes(template.type)) {
+      const value = String(reducedDistance(size, output.distance));
+      if (activity.target.canOverride && !activity.target.override)
+        outputActivityField(changes, "target", activity.target, { template: { ...template, size: value } });
+      else changes["target.template.size"] = value;
+    }
   }
-  if (Object.keys(changes).length) activity.updateSource(changes);
+  if (!changes.duration && !changes["duration.value"]) {
+    const duration = reducedDuration(outputNumber(activity.duration?.value, actor), activity.duration?.units, output.duration);
+    if (duration) outputActivityField(changes, "duration", activity.duration, { ...duration, value: String(duration.value) });
+  }
+  updateOutputActivity(actor, activity, changes);
 }
 
 /** Full-Turn Action: an activity whose activation condition says "Full turn" (e.g. Domain Expansion). */
@@ -1489,8 +1519,7 @@ function registerActivityHooks() {
       return false;
     }
     if (!Number.isFinite(cost)) return false;
-    prepareReducedOutput(actor, activity);
-    if (maximum) activity.updateSource(maximum.changes);
+    prepareReducedOutput(actor, activity, maximum?.changes);
     if (!setting("autoSpendCE") || !cost) return;
     const pool = findPool(actor);
     if (!pool) {

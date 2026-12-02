@@ -294,6 +294,16 @@ test("Maximum Output range and duration launch the chosen native activity with a
   const rangeUsage = { ...usage, jjk5eMaximum: { ...usage.jjk5eMaximum, benefit: "range" } };
   assert.equal(J.maximumActivityPlan(actor, original, rangeUsage).changes["range.value"], "25");
   assert.equal(J.validActivityCE(actor, original, rangeUsage), false, "the insufficient combined price blocks the use");
+  Object.assign(original.duration, { concentration: true, override: false });
+  Object.defineProperty(original.duration, "canOverride", { value: true });
+  const inherited = J.maximumActivityPlan(actor, original, usage).changes;
+  assert.deepEqual({ ...inherited.duration }, { value: "15", units: "round", override: true, concentration: true });
+  const clonedSource = {};
+  const temp = { ...original, item: { id: item.id, updateSource: source => Object.assign(clonedSource, source) },
+    updateSource: changes => Object.assign(updates, changes) };
+  J.updateOutputActivity(actor, temp, inherited);
+  assert.deepEqual({ ...clonedSource["system.activities.beam.duration"] }, { ...inherited.duration });
+  assert.equal(original.duration.override, false, "the inherited original stays intact");
 });
 
 test("The transactional CE authority verifies Maximum Output scaling and refunds a canceled reservation", async () => {
