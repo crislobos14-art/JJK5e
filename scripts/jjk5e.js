@@ -15,9 +15,10 @@ import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, readBarrierRegist
   activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
-  reducedOutputLimits, reducedDamageDice, reducedDistance, reducedDuration } from "./jjk5e-rules.mjs";
+  reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
+import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
@@ -887,12 +888,16 @@ function maximumModeFor(activity, usage) {
   return data && data.itemId === activity?.item?.id && data.activityId === activity?.id ? data.benefit : null;
 }
 
+const MAXIMUM_NATIVE_BENEFITS = ["range", "duration", "damage", "attack", "size", "hp", "summonAttack"];
+const MAXIMUM_SUMMON_BENEFITS = ["size", "hp", "summonAttack"];
+
 function maximumActivityPlan(actor, activity, usage) {
   const benefit = maximumModeFor(activity, usage);
-  if (!["range", "duration"].includes(benefit) || !actor || !setting("autoSpendCE") ||
+  if (!MAXIMUM_NATIVE_BENEFITS.includes(benefit) || !actor || !setting("autoSpendCE") ||
       !(Number(actor.system.abilities?.[ceAbility(actor)]?.value) >= 20)) return null;
   const highest = maximumActivityCost(actor, activity);
-  if (!highest || highest.summon || highest.scaling !== Number(usage.scaling ?? 0)) return null;
+  if (!highest || highest.summon !== MAXIMUM_SUMMON_BENEFITS.includes(benefit) ||
+      highest.scaling !== Number(usage.scaling ?? 0)) return null;
   const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
   const output = actorOutput(actor);
   const units = original.duration?.units;
@@ -902,17 +907,134 @@ function maximumActivityPlan(actor, activity, usage) {
   if (benefit === "duration" && !rounds) return null;
   const feet = outputNumber(original.range?.value, actor);
   if (benefit === "range" && (original.range?.units !== "ft" || !(feet > 0))) return null;
-  const value = benefit === "range" ? feet : originalRounds;
-  const bonus = benefit === "range" ? Math.ceil(value / 10) * 5 : Math.ceil(value / 2);
-  const total = benefit === "range" ?
-    (output.distance < 1 ? reducedDistance(value + bonus, output.distance) : value + bonus) :
-    Math.max(1, (value + bonus) * output.duration);
+  if (benefit === "damage" && (original.type === "heal" || !original.damage?.parts?.length)) return null;
+  const dc = Number(original.save?.dc?.value);
+  if (benefit === "attack" && !original.attack && !(dc > 0)) return null;
+  const halfProf = Math.max(0, Math.ceil((Number(actor.system?.attributes?.prof) || 0) / 2));
+  const cast = { benefit, actorUuid: actor.uuid, itemId: activity.item.id, activityId: activity.id, halfProf,
+    dc: benefit === "attack" && dc > 0 ? dc + halfProf : null };
   const changes = {};
-  if (benefit === "range") outputActivityField(changes, "range", original.range, { value: String(total) });
-  else outputActivityField(changes, "duration", original.duration, { value: String(total), units: "round" });
+  let total;
+  if (benefit === "range") {
+    const amplified = feet + Math.ceil(feet / 10) * 5;
+    total = output.distance < 1 ? reducedDistance(amplified, output.distance) : amplified;
+    outputActivityField(changes, "range", original.range, { value: String(total) });
+  } else if (benefit === "duration") {
+    total = Math.max(1, (originalRounds + Math.ceil(originalRounds / 2)) * output.duration);
+    outputActivityField(changes, "duration", original.duration, { value: String(total), units: "round" });
+  } else {
+    changes[`flags.${MODULE_ID}.maximumCast`] = cast;
+    if (cast.dc !== null) {
+      const bonus = outputNumber(original.save.dc.bonus, actor) || 0;
+      changes["save.dc.calculation"] = "";
+      changes["save.dc.formula"] = String(cast.dc - bonus);
+    }
+  }
   return { changes, extra: Math.ceil(highest.cost / 2) + 2 * output.level, ro: output.level,
+    cast: ["range", "duration"].includes(benefit) ? null : cast,
     choice: { name: `${activity.item.name} · ${activity.name ?? activity.id}`, rounds: benefit === "duration" ? total : rounds,
-      result: t(`Output.NativeResult.${benefit}`, { total }) } };
+      result: t(`Output.NativeResult.${cast.dc !== null ? "saveDC" : benefit}`, { total, dc: cast.dc ?? halfProf }) } };
+}
+
+function matchesMaximumCast(cast, activity) {
+  return !!cast && cast.actorUuid === (activity?.actor ?? activity?.item?.actor)?.uuid &&
+    cast.itemId === activity?.item?.id && cast.activityId === activity?.id;
+}
+
+function maximumCastForRoll(config, message) {
+  const id = message?.data?.system?.origin;
+  const origin = id ? game.messages?.get?.(id) : null;
+  const activity = config?.subject;
+  const cast = origin?.getFlag?.(MODULE_ID, "maximumCast") ?? activity?.flags?.jjk5e?.maximumCast;
+  return matchesMaximumCast(cast, activity) ? { cast, origin } : null;
+}
+
+function maximumNativeAttack(config, message) {
+  const activity = config?.subject;
+  const cast = maximumCastForRoll(config, message)?.cast;
+  if (cast?.benefit !== "attack") return;
+  const ordinary = activity.getAttackData?.({ ability: config.ability, ammunition: config.ammunition, attackMode: config.attackMode });
+  const numeric = (ordinary?.parts ?? []).reduce((bonus, part) => {
+    try {
+      const roll = new Roll(String(part), ordinary.data);
+      if (roll.isDeterministic === false) return bonus;
+      const value = Number(dnd5e.utils.simplifyBonus(String(part), ordinary.data));
+      return Number.isFinite(value) ? bonus + value : bonus;
+    } catch { return bonus; }
+  }, 0);
+  if (numeric > 0) addPart(config, String(Math.ceil(numeric / 2)));
+}
+
+function maximumDamagePart(config, message) {
+  const loaded = maximumCastForRoll(config, message);
+  if (loaded?.cast?.benefit !== "damage") return;
+  const id = loaded.origin?.id;
+  if (id && game.messages?.some?.(card => card.getFlag?.(MODULE_ID, "maximumDamageOrigin") === id)) return;
+  for (const roll of config.rolls ?? []) {
+    const term = roll.parts?.[0];
+    if (typeof term !== "string") continue;
+    const amended = maximumDamageDice(term);
+    if (amended === term) continue;
+    roll.parts[0] = amended;
+    if (id && message?.data) foundry.utils.setProperty(message.data, `flags.${MODULE_ID}.maximumDamageOrigin`, id);
+    break;
+  }
+}
+
+function prepareMaximumSummon(activity, config) {
+  const cast = activity?.flags?.jjk5e?.maximumCast;
+  if (!matchesMaximumCast(cast, activity) || !MAXIMUM_SUMMON_BENEFITS.includes(cast.benefit)) return;
+  const { actor, actorUpdates, tokenUpdates, placement } = config ?? {};
+  if (!actor || !actorUpdates || !tokenUpdates) return;
+  tokenUpdates.actorLink = false;
+  if (cast.benefit === "hp") {
+    const getHP = name => actorUpdates[`system.attributes.hp.${name}`] ??
+      foundry.utils.getProperty(actorUpdates, `system.attributes.hp.${name}`) ?? actor.system?.attributes?.hp?.[name];
+    const max = Number(getHP("max"));
+    if (!(max > 0)) return;
+    const extra = Math.ceil(max / 2);
+    const hp = { max: max + extra, value: Math.min(max + extra, (Number(getHP("value")) || max) + extra) };
+    for (const [name, value] of Object.entries(hp)) {
+      const path = `system.attributes.hp.${name}`;
+      delete actorUpdates[path];
+      foundry.utils.setProperty(actorUpdates, path, value);
+    }
+    return;
+  }
+  if (cast.benefit === "size") {
+    const order = ["tiny", "sm", "med", "lg", "huge", "grg"];
+    const current = actorUpdates["system.traits.size"] ?? foundry.utils.getProperty(actorUpdates, "system.traits.size") ?? actor.system?.traits?.size;
+    const index = order.indexOf(current);
+    if (index >= 0 && index < order.length - 1) {
+      const next = order[index + 1];
+      delete actorUpdates["system.traits.size"];
+      foundry.utils.setProperty(actorUpdates, "system.traits.size", next);
+      const squares = Number(CONFIG.DND5E.actorSizes?.[next]?.token) || [0.5, 1, 1, 2, 3, 4][index + 1];
+      tokenUpdates.width = squares;
+      tokenUpdates.height = squares;
+      if (placement) { placement.width = squares; placement.height = squares; }
+    }
+  }
+  foundry.utils.setProperty(tokenUpdates, `flags.${MODULE_ID}.maximumSummon`,
+    { attack: cast.benefit === "summonAttack" ? cast.halfProf : 0, necrotic: cast.benefit === "size" });
+}
+
+function maximumSummonDamage(config, actor) {
+  if (config?.subject?.type !== "attack" || !actor?.token?.flags?.jjk5e?.maximumSummon?.necrotic) return;
+  const main = config.rolls?.[0];
+  const faces = /(?:^|[^\w.])\d*d(\d+)/i.exec(main?.parts?.[0] ?? "")?.[1];
+  if (!faces) return;
+  config.rolls.push({ ...main, parts: [`1d${faces}`],
+    options: { ...main.options, type: "necrotic", types: ["necrotic"] } });
+}
+
+function outputDistance(actor, feet) {
+  const factor = actorOutput(actor).distance;
+  return factor < 1 ? reducedDistance(feet, factor) : feet;
+}
+
+function outputRounds(actor, rounds) {
+  return Math.max(1, rounds * actorOutput(actor).duration);
 }
 
 function validReducedOutput(actor, activity, usage, silent = false) {
@@ -1413,6 +1535,14 @@ function registerActivityHooks() {
     dispatchDamageReaction(actor, amount, options).catch(err => reportError("damage reaction", err)));
   Hooks.on("midi-qol.ReactionFilter", filterMidiDamageReactions);
   Hooks.on("dnd5e.postCreateUsageMessage", linkUsageCard);
+  Hooks.on("dnd5e.preCreateUsageMessage", (activity, message) => {
+    if (chaosActivity(activity) === "roll" && Array.isArray(message?.data?.system?.buttons)) {
+      message.data.system.buttons = message.data.system.buttons.filter(button => button.action !== "rollFormula");
+    }
+  });
+  Hooks.on("updateCombat", (combat, changes) => {
+    if ("round" in changes || "turn" in changes) return tickRecurringChaos(combat).catch(err => reportError("recurring chaos", err));
+  });
   // Native targeting has no workflow-complete hook. Allow time for manual rolls after placement.
   Hooks.on("dnd5e.postUseActivity", (activity, usage, results) => {
     if (!usage?.workflow && !results?.message?.flags?.["midi-qol"]) {
@@ -1434,7 +1564,7 @@ function registerActivityHooks() {
     const state=actionTurn(token.actor);
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
-  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, _dialog, messageConfig) => {
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
     // the module gates them itself (flags.jjk5e.activityLevel.<activityId> = level). NPCs have no level: no gate.
     const need = Number(activity.item?.flags?.jjk5e?.activityLevel?.[activity.id]) || 0;
@@ -1521,6 +1651,10 @@ function registerActivityHooks() {
     }
     if (!Number.isFinite(cost)) return false;
     prepareReducedOutput(actor, activity, maximum?.changes);
+    if (maximum?.cast && messageConfig && MAXIMUM_SUMMON_BENEFITS.includes(maximum.cast.benefit) === false) {
+      messageConfig.data ??= {};
+      foundry.utils.setProperty(messageConfig.data, `flags.${MODULE_ID}.maximumCast`, maximum.cast);
+    }
     if (!setting("autoSpendCE") || !cost) return;
     const pool = findPool(actor);
     if (!pool) {
@@ -1563,6 +1697,7 @@ function registerActivityHooks() {
         !(await payActivityCE(actor, activity, usageConfig))) return;
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (chaosActivity(activity)) await resolveChaosUse(actor, activity).catch(err => reportError("chaos", err));
     if(isFullTurn(activity)&&actor?.isOwner&&!isClaimedDomainReaction(actor,activity))await spendFullTurn(actor,activity);
     await startSunnyDay(actor, activity);
     if(isQuickRecovery(activity)){
@@ -2016,7 +2151,8 @@ function activeGroups(actor) {
 
 async function activateGroup(actor, group) {
   const endless = group === "focus" && actor.items.some((i) => baseName(i) === "Endless Focus");
-  const duration = group === "reckless" ? { rounds: 1, turns: 0 } : (endless ? {} : { seconds: 60, rounds: 10 });
+  const rounds = outputRounds(actor, 10);
+  const duration = group === "reckless" ? { rounds: 1, turns: 0 } : (endless ? {} : { seconds: 6 * rounds, rounds });
   const start = { startTime: game.time?.worldTime ?? 0, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null };
   for (const e of groupEffects(actor, group)) {
     await e.update({ disabled: false, duration: { ...duration, ...(Object.keys(duration).length ? start : {}) } });
@@ -2580,9 +2716,12 @@ function addPart(config, part) {
   roll.parts.push(part);
 }
 
-function onPreRollAttack(config) {
+function onPreRollAttack(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   if (!actor) return;
+  maximumNativeAttack(config, message);
+  const summonBonus = Number(actor.token?.flags?.jjk5e?.maximumSummon?.attack);
+  if (summonBonus > 0) addPart(config, String(summonBonus));
   const outer = !!config.advantage;
   let sources = 0;
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
@@ -2840,10 +2979,11 @@ function domainPotencyPart(actor, item, parts) {
   return die ? `${mod}d${die}` : null;
 }
 
-function onPreRollDamage(config) {
+function onPreRollDamage(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   // Technique counters (charges, Hair Pin dice, Tsunami) set the dice count first: crits and potency build on it.
   try { game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config); } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  maximumDamagePart(config, message);
   const tiers = actorOutput(actor).tiers;
   if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
     for (const roll of config.rolls ?? []) {
@@ -2852,6 +2992,7 @@ function onPreRollDamage(config) {
       if (Array.isArray(roll.parts)) roll.parts = roll.parts.map(part => reducedDamageDice(part, tiers));
     }
   }
+  maximumSummonDamage(config, actor);
   crunchyCrit(config, actor);
   const healing = config?.subject?.type === "heal" || (config?.rolls ?? []).some((r) => (r.options?.types ?? [r.options?.type]).includes?.("healing"));
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
@@ -3058,7 +3199,9 @@ async function maximumOutput(actor, guided = false) {
       const plan = maximumActivityPlan(actor, choice.activity, choice.native);
       if (!plan) { ui.notifications.warn(t("Output.InvalidBenefit")); return false; }
       if (!validActivityCE(actor, choice.activity, choice.native)) return false;
-      return !!(await choice.activity.use(choice.native, { configure: true }, {}));
+      const config = MAXIMUM_SUMMON_BENEFITS.includes(choice.native.jjk5eMaximum.benefit)
+        ? { ...choice.native, create: { summons: true } } : choice.native;
+      return !!(await choice.activity.use(config, { configure: true }, {}));
     }
     const base = choice?.base ?? await promptNumber(t("Output.MaxTitle"), t("Output.MaxPrompt"), 5);
     if (base == null) return false;
@@ -3103,7 +3246,7 @@ async function promptMaximumBenefit(actor) {
   if (choice.activity && !selected) return null;
   const { rounds, benefit } = choice;
   if (choice.native && selected && typeof selected.activity.use === "function" && setting("autoSpendCE") &&
-      ["range", "duration"].includes(benefit)) {
+      MAXIMUM_NATIVE_BENEFITS.includes(benefit)) {
     return { activity: selected.activity, native: { scaling: selected.scaling,
       jjk5eMaximum: { benefit, itemId: selected.activity.item.id, activityId: selected.activity.id } } };
   }
@@ -4837,9 +4980,9 @@ Hooks.once("ready", async () => {
     if (Array.isArray(a)) return onAttackRoll(a, b?.subject);
     if (b && typeof b === "object" && "isCritical" in b) return onAttackRoll(b, a?.system?.activities?.contents?.[0] ?? a);
   });
-  Hooks.on("dnd5e.preRollAttackV2", (config) => onPreRollAttack(config));
+  Hooks.on("dnd5e.preRollAttackV2", (config, _dialog, message) => onPreRollAttack(config, message));
   Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => { try { incompleteDomainSave(config, message); } catch (err) { reportError("incomplete domain save", err); } });
-  Hooks.on("dnd5e.preRollDamageV2", (config) => onPreRollDamage(config));
+  Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
 
   Hooks.on("updateCombat", () => expireEffects());
   for(const hook of ["dnd5e.preShortRest","dnd5e.preLongRest","dnd5e.preRestCompleted"]) {
@@ -7657,7 +7800,7 @@ function simpleDomainAt(target){
     const origin=tokenCenter(source),point=tokenCenter(doc);
     if(origin.x!==f.x||origin.y!==f.y||tokenLevelId(source)!==(f.levelId??null)||Number(source.elevation??0)!==Number(f.elevation??0)) continue;
     const distance=Math.hypot(origin.x-point.x,origin.y-point.y);
-    if(distance<=ftToPx(scene,10)+1) candidates.push({effect,distance});
+    if(distance<=ftToPx(scene,f.radius??10)+1) candidates.push({effect,distance});
   }
   candidates.sort((a,b)=>a.distance-b.distance||String(a.effect.uuid).localeCompare(String(b.effect.uuid)));
   return candidates[0]?.effect??null;
@@ -7810,7 +7953,7 @@ function domainWard(target) {
     if (!meta || meta.originTokenUuid !== source.uuid || !meta.chosenTokens?.includes(doc.uuid)) continue;
     if (tokenLevelId(source) !== tokenLevelId(doc)) continue;
     const center = tokenCenter(source), point = tokenCenter(doc);
-    if (Math.hypot(center.x - point.x, center.y - point.y) <= ftToPx(scene, 15) + 1) return "Hollow Wicker Basket";
+    if (Math.hypot(center.x - point.x, center.y - point.y) <= ftToPx(scene, meta.radius ?? 15) + 1) return "Hollow Wicker Basket";
   }
   return null;
 }
@@ -7818,13 +7961,15 @@ async function activateDomainProtection(actor, item, activity) {
   if (!actor?.isOwner || !item || !activity) return;
   const name = baseName(item);
   const cost = Number(item.flags?.jjk5e?.ceCosts?.[activity.id]);
+  const rounds = outputRounds(actor, 10);
+  const duration = { rounds, seconds: 6 * rounds };
   if (name === "Falling Blossom Emotion" && cost === 5) {
-    return setKindEffect(actor, "fallingBlossomDefense", { name, img: `${ICONS}/domain.svg`, duration: { rounds: 10, seconds: 60 },
+    return setKindEffect(actor, "fallingBlossomDefense", { name, img: `${ICONS}/domain.svg`, duration,
       description: `<p>${t("Domain.Ward.FallingBlossom")}</p>` });
   }
   if(name==="Falling Blossom Emotion"&&cost===4){
     return setKindEffect(actor,"fallingBlossomOffense",{name:"Falling Blossom Emotion (Offense)",img:`${ICONS}/domain.svg`,
-      duration:{rounds:10,seconds:60},description:`<p>${t("Domain.Ward.FallingBlossomOffense")}</p>`});
+      duration,description:`<p>${t("Domain.Ward.FallingBlossomOffense")}</p>`});
   }
   const simple=name==="Simple Domain"&&item.flags?.jjk5e?.simpleDomainBarrier===true&&cost===4;
   if (!simple&&(name !== "Hollow Wicker Basket" || cost !== 4)) return;
@@ -7837,18 +7982,20 @@ async function activateDomainProtection(actor, item, activity) {
   if(simple){
     const hp=simpleDomainHP(actor),center=tokenCenter(origin);
     if(!(hp>0))return false;
-    return setKindEffect(actor,"simpleDomainBarrier",{name:"Simple Domain (10 ft)",img:`${ICONS}/domain.svg`,
-      disabled:false,duration:{rounds:10,seconds:60},
+    const radius=outputDistance(actor,10);
+    return setKindEffect(actor,"simpleDomainBarrier",{name:`Simple Domain (${radius} ft)`,img:`${ICONS}/domain.svg`,
+      disabled:false,duration,
       description:`<p>${t("Domain.Ward.SimpleDomain",{hp})}</p>`,
-      flags:{jjk5e:{hp,max:hp,events:[],originTokenUuid:origin.uuid,x:center.x,y:center.y,levelId:tokenLevelId(origin),elevation:Number(origin.elevation??0)}}});
+      flags:{jjk5e:{hp,max:hp,events:[],radius,originTokenUuid:origin.uuid,x:center.x,y:center.y,levelId:tokenLevelId(origin),elevation:Number(origin.elevation??0)}}});
   }
+  const radius = outputDistance(actor, 15);
   const chosen = [origin, ...[...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk)]
     .filter((tk) => tk?.parent?.id === scene.id && tokenLevelId(tk) === tokenLevelId(origin))
-    .filter((tk) => { const a = tokenCenter(origin), b = tokenCenter(tk); return Math.hypot(a.x-b.x,a.y-b.y) <= ftToPx(scene,15)+1; })
+    .filter((tk) => { const a = tokenCenter(origin), b = tokenCenter(tk); return Math.hypot(a.x-b.x,a.y-b.y) <= ftToPx(scene,radius)+1; })
     .map((tk) => tk.uuid).filter(Boolean);
-  return setKindEffect(actor, "hollowWickerProtection", { name, img: `${ICONS}/domain.svg`, duration: { rounds: 10, seconds: 60 },
+  return setKindEffect(actor, "hollowWickerProtection", { name, img: `${ICONS}/domain.svg`, duration,
     description: `<p>${t("Domain.Ward.HollowWicker")}</p>`,
-    flags: { jjk5e: { originTokenUuid: origin.uuid, chosenTokens: [...new Set(chosen)] } } });
+    flags: { jjk5e: { originTokenUuid: origin.uuid, radius, chosenTokens: [...new Set(chosen)] } } });
 }
 function domainGuaranteedTarget(workflow, target) {
   return !!workflow?.actor && setting("domainSureHit") && domainOpen(workflow.actor)
@@ -8745,6 +8892,152 @@ function domainProfileTargets(actor, targets) {
   return [...new Map([...targets].filter((tk) => insideDomain(state,tk) && !domainWard(tk) &&
     (tk?.actor ?? tk?.document?.actor)?.uuid && !barrierMarkerMeta(tk)).map((tk) => [(tk?.actor ?? tk?.document?.actor).uuid, tk])).values()];
 }
+
+const CHAOS_USE_PENDING = new Set();
+
+function chaosText(number) {
+  return chaosEffect(number, String(game.i18n?.lang ?? "").startsWith("es"));
+}
+
+async function chooseChaosEffects(maximum, count = 1, choices = null) {
+  const list = choices ?? Array.from({ length: maximum }, (_, index) => index + 1);
+  const options = list.map(number => `<option value="${number}">${number} · ${esc(chaosText(number))}</option>`).join("");
+  const fields = Array.from({ length: count }, (_, index) => `<label>${t("Chaos.Choice", { n: index + 1 })}
+    <select name="chaos${index}" required><option value=""></option>${options}</select></label>`).join("");
+  const values = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: t("Chaos.Title") }, content: fields,
+    ok: { callback: (_event, button) => Array.from({ length: count }, (_, index) => Number(button.form.elements[`chaos${index}`].value)) }
+  });
+  if (!Array.isArray(values) || values.length !== count || new Set(values).size !== count || !values.every(value => list.includes(value))) {
+    if (values) ui.notifications.warn(t("Chaos.Invalid"));
+    return null;
+  }
+  return values;
+}
+
+async function rollChaosNumber(actor, ignoreOne = false) {
+  const speaker = docClass("ChatMessage").getSpeaker({ actor });
+  const formula = ignoreOne ? "1d100rr1" : "1d100";
+  const dice = await new Roll(formula).evaluate();
+  await dice.toMessage({ speaker, flavor: t("Chaos.Title") });
+  const tides = actor.items.some(item => baseName(item) === "Tides of Chaos" && item.flags?.jjk5e);
+  if (!tides) return dice.total;
+  const other = await new Roll(formula).evaluate();
+  await other.toMessage({ speaker, flavor: t("Chaos.Tides") });
+  if (other.total === dice.total) return dice.total;
+  const picked = await chooseChaosEffects(100, 1, [dice.total, other.total]);
+  return picked?.[0] ?? null;
+}
+
+async function announceChaos(actor, number, openingId) {
+  const effect = chaosText(number);
+  if (!effect) return false;
+  const state = getDomain(actor);
+  const inMandala = openingId && state?.openingId === openingId && domainOpen(actor);
+  if (openingId && !inMandala) return false;
+  const targets = inMandala ? domainProfileTargets(actor, game.user?.targets ?? []) : [];
+  const names = targets.map(token => esc(token?.document?.name ?? token?.name ?? token?.actor?.name)).filter(Boolean);
+  const mod = ceMod(actor);
+  await chat(actor, `<article class="jjk5e-card"><h3>${t("Chaos.Result", { n: number })}</h3>
+    <p>${esc(effect)}</p><p class="hint">${t("Chaos.Modifier", { mod })}</p>
+    ${inMandala ? `<p>${t("Chaos.MandalaTargets", { targets: names.join(", ") || "—" })}</p>` : ""}</article>`);
+  const damage = chaosImmediateDamage(number);
+  if (damage && mod > 0) {
+    const [faces, type] = damage;
+    const knowsAmplification = actor.items.some(item => baseName(item) === "Chaos Amplification" && item.flags?.jjk5e);
+    const amplify = knowsAmplification && await confirmDialog(t("Chaos.Title"), `<p>${t("Chaos.AmplifyDamage", { mod })}</p>`);
+    const count = amplify && await spendCE(actor, 1, t("Chaos.Title")) ? 2 * mod : mod;
+    const roll = await new Roll(reducedDamageDice(`${count}d${faces}`, actorOutput(actor).tiers)).evaluate();
+    const label = CONFIG.DND5E.damageTypes?.[type]?.label ?? type;
+    await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Chaos.Damage", { type: esc(label) }) });
+  }
+  // Both results affect the caster only and use existing HP/CE rules. Other effects may require a GM choice.
+  if (number === 58) {
+    const temp = Math.max(Number(actor.system?.attributes?.hp?.temp) || 0, characterLevel(actor));
+    await actor.update({ "system.attributes.hp.temp": temp });
+  }
+  if (number === 96) {
+    const pool = findPool(actor);
+    const spent = pool ? poolMax(pool) - poolValue(pool) : 0;
+    if (spent > 0) await spendCE(actor, -spent, t("Chaos.Title"));
+  }
+  if (number === 1 && game.combat?.started) {
+    const { id, round } = game.combat;
+    const end = round + outputRounds(actor, 10);
+    await actor.setFlag(MODULE_ID, "chaosRecurring", { combatId: id, lastRound: round, end });
+  }
+  return true;
+}
+
+function chaosOpening(actor) {
+  const state = getDomain(actor);
+  if (!state?.open || !domainOpen(actor) || sureHitBlocked(actor) || state.lethal === false) return null;
+  const domain = actor.items.find(item => item.uuid === state.domainItemUuid && item.flags?.jjk5e?.technique === "Vairocana");
+  const activities = domain?.system?.activities;
+  return activities?.has?.(MANDALA_CHAOS_ACTIVITY) || activities?.[MANDALA_CHAOS_ACTIVITY] ? state.openingId : null;
+}
+
+async function finishChaosChain(actor, queued, openingId, recurring = false) {
+  for (let i = 0; i < queued.length; i++) {
+    const number = queued[i];
+    if (!(await announceChaos(actor, number, openingId))) return false;
+    if (number >= 97 && number <= 99) {
+      const choices = recurring ? Array.from({ length: 93 }, (_, index) => index + 2) : null;
+      queued.push(...(await chooseChaosEffects(94, number - 96, choices) ?? []));
+    }
+    const rerolls = number === 62 ? 2 : number === 95 ? 3 : 0;
+    if (rerolls && queued.length + rerolls > 30) {
+      await chat(actor, `<p>${t("Chaos.RerollManually", { n: rerolls })}</p>`);
+      continue;
+    }
+    for (let j = 0; j < rerolls; j++) {
+      const next = await rollChaosNumber(actor, recurring);
+      if (next) queued.push(next);
+    }
+  }
+  return true;
+}
+
+async function tickRecurringChaos(combat) {
+  const actor = combat?.combatant?.actor, state = actor?.getFlag?.(MODULE_ID, "chaosRecurring");
+  if (!actor?.isOwner || !state || !combat.started || state.combatId !== combat.id ||
+      state.lastRound >= combat.round || CHAOS_USE_PENDING.has(actor.uuid)) return;
+  const owner = game.users?.find?.(user => user.active && !user.isGM && actor.testUserPermission?.(user, "OWNER"));
+  if (owner ? owner.id !== game.user.id : !isActiveGM()) return;
+  CHAOS_USE_PENDING.add(actor.uuid);
+  try {
+    if (combat.round > state.end) return await actor.unsetFlag(MODULE_ID, "chaosRecurring");
+    await actor.setFlag(MODULE_ID, "chaosRecurring", { ...state, lastRound: combat.round });
+    const rolled = await rollChaosNumber(actor, true);
+    if (rolled > 1) return await finishChaosChain(actor, [rolled], chaosOpening(actor), true);
+  } finally { CHAOS_USE_PENDING.delete(actor.uuid); }
+}
+
+async function resolveChaosUse(actor, activity) {
+  const mode = chaosActivity(activity);
+  if (!mode || !actor?.isOwner || CHAOS_USE_PENDING.has(actor.uuid)) return false;
+  CHAOS_USE_PENDING.add(actor.uuid);
+  try {
+    const openingId = chaosOpening(actor);
+    const combat = game.combat;
+    const roundNumber = combat?.round;
+    const round = combat?.started && openingId ? `${openingId}:${combat.id}:${roundNumber}` : null;
+    let queued;
+    if (mode === "mandala") {
+      if (!openingId || !canUseDomainActivity(actor, activity) || (round && actor.getFlag(MODULE_ID, "chaosMandalaRound") === round)) return false;
+      queued = await chooseChaosEffects(90);
+      if (!queued || chaosOpening(actor) !== openingId || !canUseDomainActivity(actor, activity) ||
+          (round && (combat.id !== game.combat?.id || roundNumber !== game.combat?.round))) return false;
+      if (round) await actor.setFlag(MODULE_ID, "chaosMandalaRound", round);
+    } else {
+      const number = await rollChaosNumber(actor);
+      if (!number) return false;
+      queued = [number];
+    }
+    return await finishChaosChain(actor, queued, openingId);
+  } finally { CHAOS_USE_PENDING.delete(actor.uuid); }
+}
+
 async function executeDomainProfile(actor, targets, requestId) {
   if (!isActiveGM() || typeof requestId !== "string" || requestId.length > 80) return false;
   const state = getDomain(actor), stored = validateDomainProfile(state?.customProfile);
@@ -8777,7 +9070,7 @@ async function executeDomainProfile(actor, targets, requestId) {
     // Increased Potency (300): domain damage gets extra dice equal to the CE modifier.
     const die = profile.damage.match(/d(\d+)/)?.[1];
     const potency = !state.incomplete && (Number(state.refinement) || 0) >= 300 && ceMod(actor) > 0 && die ? ` + ${ceMod(actor)}d${die}` : "";
-    const roll = await new Roll(profile.damage + potency).evaluate();
+    const roll = await new Roll(reducedDamageDice(profile.damage + potency, actorOutput(actor).tiers)).evaluate();
     await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({actor}), flavor: esc(profile.name) + (profile.halved ? ` (${t("Domain.ProfileHalved")})` : "") });
     if (getDomain(actor)?.openingId !== state.openingId || !domainProfileTargets(actor,[tk]).length) continue;
     let value = Math.max(0, Math.floor(roll.total * (success ? ({half:0.5,none:0,full:1})[profile.onSave] : 1) * (profile.halved ? 0.5 : 1)));
@@ -8801,8 +9094,9 @@ async function executeDomainProfile(actor, targets, requestId) {
     }
     if (value) await target.applyDamage([{ value, type: profile.damageType }], { jjk5eSimpleDone: true });
     if (!success && profile.condition !== "none") {
+      const rounds = outputRounds(actor, profile.rounds);
       await target.createEmbeddedDocuments("ActiveEffect", [fxData({ name: profile.name, img: `${ICONS}/domain.svg`,
-        statuses: [profile.condition], duration: { rounds: profile.rounds, seconds: profile.rounds*6 },
+        statuses: [profile.condition], duration: { rounds, seconds: rounds*6 },
         flags: { jjk5e: { kind: "domainProfileCondition", openingId: state.openingId } } })]);
     }
   }
@@ -8858,7 +9152,7 @@ async function toggleDomainAmplification(actor) {
   if (until <= now) {
     const cost = Math.ceil(activityCost(dom.activity) / 2);
     if (cost <= 0 || !(await spendCE(actor, cost, "Domain Amplification"))) return false;
-    await actor.setFlag(MODULE_ID, "amplificationUntil", now + 60);
+    await actor.setFlag(MODULE_ID, "amplificationUntil", now + 6 * outputRounds(actor, 10));
   }
   const remaining = Math.min(60, Math.max(1, (Number(actor.getFlag(MODULE_ID,"amplificationUntil")) || now) - now));
   await setKindEffect(actor, "domainAmplification", { name: "Domain Amplification", img: `${ICONS}/domain.svg`,
@@ -9764,7 +10058,7 @@ const BARRIER_OPS = {
     const id = foundry.utils.randomID();
     const placed = msg.kind === "glassBox" || msg.kind === "darkCube";
     const at = placed && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
-    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, msg.reaction ? 10 : 30) + 1) return null;
+    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.reaction ? 10 : 30)) + 1) return null;
     // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
@@ -9783,9 +10077,9 @@ const BARRIER_OPS = {
     const nameKey = { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
     const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
-      x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ?? 0, size: stats.size ?? 10,
+      x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
-      expiresAt: now + stats.minutes * 60, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
+      expiresAt: now + outputRounds(actor, stats.minutes * 10) * 6, origin: msg.requestId, usage: typeof msg.messageId === "string" ? msg.messageId : null,
       rules: curtainRules(msg.kind === "curtain" ? msg.access : "sealed", token) }, id);
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
@@ -11216,6 +11510,7 @@ Hooks.once("init", () => {
       tokenUpdates.actorLink = false;
     }
   });
+  Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareMaximumSummon(activity, config));
   // Summons that use their summoner's cursed energy modifier (Vengeful Spirit's beam): the GM records it on the token.
   Hooks.on("createToken", async (doc) => {
     const actor = doc.actor;

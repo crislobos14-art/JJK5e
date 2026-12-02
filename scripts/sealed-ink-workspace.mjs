@@ -8,6 +8,7 @@ const finite=n=>typeof n==="number"&&Number.isFinite(n);
 const api=()=>game.modules.get(ID)?.api;
 const liveActor=app=>app.actor??app.document;
 const states=new WeakMap();
+const workspaceOwners=new WeakMap();
 function el(tag,cls,label){const n=document.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=String(label);return n;}
 function button(label,fn){
  const b=el("button","",label);b.type="button";
@@ -76,6 +77,24 @@ function command(app,uuid,label,method,extra){
  return button(label,()=>ownerAction(app,uuid,a=>api()[method](a,...(extra??[]))));
 }
 function addCommands(target,app,uuid,entries){for(const [label,method,args] of entries){const b=command(app,uuid,label,method,args);if(b)target.append(b);}}
+function drawEnergyControls(target,app,actor,model,engine){
+ if(model.ce===null||typeof engine.promptCE!=="function")return;
+ const row=el("div","jjk-workspace-entry jjk-workspace-energy");
+ const status=el("span","",tr("Cursed Energy","Energía maldita")+" "+model.ce+" / "+model.ceMax);
+ status.setAttribute("role","status");
+ if(model.pending)status.append(el("small","",tr("CE transaction pending","Operación de EM pendiente")));
+ row.append(status);
+ for(const [mode,label] of [["spend",tr("Spend CE","Gastar EM")],["regain",tr("Regain CE","Recuperar EM")]]){
+  const control=button(label,()=>ownerAction(app,actor.uuid,current=>{
+   const pool=engine.findPool?.(current);
+   if(pool&&!engine.cePending?.(pool))return engine.promptCE(mode,current);
+  }));
+  control.dataset.energyAction=mode;
+  control.disabled=model.pending;
+  row.append(control);
+ }
+ target.append(row);
+}
 function drawItems(target,app,actor,items,addActions){
  if(!items.length)target.append(el("p","jjk-workspace-muted",tr("No entries.","Sin entradas.")));
  for(const item of items){
@@ -335,12 +354,13 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
  const links=shown==="summon"?linkedEntities(actor,canvas?.scene?.tokens,game.user).map(t=>[t.id,t.name,t.actor?.isOwner]):[];
  const list=shown==="combat"||shown==="technique"?combatRows(actor,engine):null;
  const signature=JSON.stringify([actor.uuid,inTab,shown,m,list,shown==="combat"?engine.ceHistory?.(actor):null,links,game.user.isGM]);
- if(old?.parentElement===host&&old.dataset.signature===signature)return true;
+ const sameApp=workspaceOwners.get(old)===app;
+ if(sameApp&&old?.parentElement===host&&old.dataset.signature===signature)return true;
  const focused=document.activeElement;
  const sameWorkspace=old?.parentElement===host&&old.dataset.actorUuid===actor.uuid;
  const hasFocus=sameWorkspace&&old.contains(focused);
  // Don't replace a search field or select that is in use during a live actor update.
- if(hasFocus&&focused.matches("input,select")){
+ if(sameApp&&hasFocus&&focused.matches("input,select")){
   if(!old.dataset.refreshPending){
    old.dataset.refreshPending="true";
    old.addEventListener("focusout",()=>{
@@ -351,6 +371,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
   return true;
  }
  const shell=el("section","jjk-actor-workspace");
+ workspaceOwners.set(shell,app);
  shell.dataset.signature=signature;
  shell.dataset.actorUuid=actor.uuid;
  shell.dataset.mode=inTab?"tab":"strip";
@@ -380,6 +401,16 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
   if(id===null&&inTab)b.classList.add("jjk-workspace-back");
   nav.append(b);
  }
+ nav.addEventListener("keydown",event=>{
+  const keys={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1};
+  if(!(event.key in keys)&&event.key!=="Home"&&event.key!=="End")return;
+  const buttons=[...nav.children],index=buttons.indexOf(event.target);
+  if(index<0)return;
+  const next=event.key==="Home"?0:event.key==="End"?buttons.length-1:(index+keys[event.key]+buttons.length)%buttons.length;
+  event.preventDefault();
+  event.stopPropagation();
+  buttons[next].focus();
+ });
  shell.append(nav);
  if(shown){
   shell.addEventListener("keydown",event=>{
@@ -390,6 +421,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
   });
   const content=el("div","jjk-workspace-content");content.setAttribute("aria-label",tabs.find(t=>t[0]===shown)?.[1]??"");
   if(shown==="combat"){
+   drawEnergyControls(content,app,actor,m,engine);
    addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]],
     ...(m.ce!==null?[[tr("Maximum Output","Máxima potencia"),"configureMaximumOutput"]]:[])]);
    const output=api()?.outputStatus?.(actor);
@@ -421,7 +453,9 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
  else {old?.remove();host.prepend(shell);}
  if(hasFocus){
   const section=focused.dataset.section??(s.tab??"native");
-  nav.querySelector('[data-section="'+section+'"]')?.focus({preventScroll:true});
+  const energy=focused.dataset.energyAction;
+  const sameControl=energy?shell.querySelector('[data-energy-action="'+energy+'"]:not(:disabled)'):null;
+  (sameControl??nav.querySelector('[data-section="'+section+'"]'))?.focus({preventScroll:true});
  }
  return true;
 }

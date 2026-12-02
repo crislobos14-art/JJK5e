@@ -114,7 +114,7 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
   constructor(actor) { this.actor = actor; }
  }
  const actor = { uuid: "Actor.pj", type: "character", isOwner: true, items: [] };
- const app = new SealedSheet(actor);
+ let app = new SealedSheet(actor);
  const view = () => root.querySelector(".jjk-actor-workspace");
  const section = id => view().querySelector('[data-section="' + id + '"]');
  const click = node => node.click({ preventDefault() {}, stopPropagation() {} });
@@ -131,7 +131,10 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  await click(section("inventory"));
  assert.equal(document.activeElement, section("inventory"), "reactivating the current section restores keyboard focus");
  assert.equal(view().children[1].children[0].textContent, "Sin entradas.");
- assert.equal(enhanceActorWorkspace(new SealedSheet(actor), root, true), true);
+ const previousView = view();
+ app = new SealedSheet(actor);
+ assert.equal(enhanceActorWorkspace(app, root, true), true);
+ assert.notEqual(view(), previousView, "a reopened sheet must bind its own section and edit handlers");
  assert.equal(section("inventory").attributes.get("aria-pressed"), "true");
  await click(section("body"));
  await click(view().children[1].children.at(-1));

@@ -739,6 +739,8 @@
 .jjk-actor-workspace[data-mode=tab] .jjk-workspace-content{max-height:none;overflow:visible;padding:12px;gap:8px;border:1px solid var(--jjk-edge);background:var(--jjk-card);min-height:180px}
 .jjk-actor-workspace[data-mode=tab] .jjk-workspace-list{max-height:none}
 .jjk-actor-workspace[data-mode=tab] .jjk-workspace-entry{padding:8px;gap:6px}
+.jjk-workspace-energy span{display:flex;flex-direction:column;min-width:0}
+.jjk-workspace-energy button{max-width:100%;overflow-wrap:anywhere}
 .jjk-actor-workspace[data-mode=tab] :is(button,input,select):focus-visible{outline:2px solid var(--jjk-bone);outline-offset:1px}
 @container (max-width:460px){
   .jjk-actor-workspace[data-mode=tab]{grid-template-columns:minmax(0,1fr)}

@@ -273,9 +273,27 @@
       "FormsEnded": "Forms and magical effects of the technique end",
       "SummonsStunned": "Summons fall inert"
     },
+    "Chaos": {
+      "AmplifyDamage": "Spend 1 CE on Chaos Amplification to add {mod} damage dice?",
+      "Title": "Chaos Table",
+      "Tides": "Tides of Chaos · second result",
+      "Choice": "Effect {n}",
+      "Invalid": "Choose distinct results from the list.",
+      "Result": "Chaos · result {n}",
+      "Modifier": "X is your Cursed Energy modifier ({mod}).",
+      "MandalaTargets": "Eligible selected creatures in Mandala: {targets}. Apply the outcome to the creatures the rule allows.",
+      "Damage": "Chaos · {type} damage",
+      "RerollManually": "Finish the remaining {n} table rolls at the table."
+    },
     "Output": {
-      "NativeOption": "Activate the selected technique automatically for range or duration",
+      "NativeOption": "Activate the selected activity with the applicable Maximum Output benefit",
       "NativeResult": {
+        "damage": "The first eligible damage roll gains half its original dice.",
+        "attack": "The attack gains half its fixed bonus.",
+        "saveDC": "The amplified saving throw uses DC {dc}.",
+        "size": "The summoned shikigami grows one size category and adds a necrotic die on a hit.",
+        "hp": "The summoned shikigami gains half its original hit points.",
+        "summonAttack": "The summoned shikigami gains +{dc} to hit.",
         "range": "Modified range for this use: {total} ft.",
         "duration": "Modified duration for this use: {total} rounds."
       },

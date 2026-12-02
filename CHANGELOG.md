@@ -1,4 +1,10 @@
 # Changelog
+## 2.24.13 - Maximum Output, Chaos y fichas Sealed Ink
+- Maximum Output aplica dados de daño, bonificador de ataque, CD y beneficios de shikigami en actividades compatibles. Reduced Output también ajusta protecciones y barreras que calculan su alcance y duración durante el uso.
+- Chaos consulta los 100 resultados de la tabla de Creeps and Curses. Mandala of Mutual Paradox permite elegir entre los resultados 1 a 90 en iniciativa 20. Los efectos que dependen de la escena o de una decisión narrativa quedan para el DJ.
+- Las fichas Sealed Ink de PJ y PNJ permiten gastar y recuperar EM, muestran las reservas pendientes y conservan la sección al reabrir. Las flechas permiten recorrer los controles de navegación.
+- Pasaron las pruebas automatizadas y las comprobaciones de las fichas en Chrome con actores simulados. Quedan pendientes las pruebas en Foundry con Midi-QOL y DAE.
+
 ## 2.24.12 - Almacén del ciempiés, Output y apertura de dominios
 - Insect Storage permite guardar y retirar un objeto por interacción desde Invocaciones o desde la ficha Sealed Ink. El ciempiés debe estar invocado. La capacidad es el doble de la puntuación de EM por el bonificador de competencia, en libras.
 - El objeto conserva su ID y sus usos al entrar en el almacén. Al disipar el Manto queda guardado. Al morir el invocador, regresa al inventario y el chat lista los objetos expulsados para que el DJ decida dónde colocarlos.

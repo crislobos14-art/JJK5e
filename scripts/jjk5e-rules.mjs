@@ -190,6 +190,38 @@ export function reducedDamageDice(formula, tiers) {
   ) : formula;
 }
 
+/** Amplify literal dice and Foundry's parenthesized scaling counts within one damage roll. */
+export function maximumDamageDice(formula) {
+  if (typeof formula !== "string") return formula;
+  const dice = /\[[^\]]*\]|(?<![\w@.])(\d*)d(\d+)(?!\d)/gi;
+  let result = "", start = 0, prior = 0;
+  for (const match of formula.matchAll(dice)) {
+    const [term, count, faces] = match;
+    if (!faces) continue;
+    let offset = match.index, number = Number(count || 1);
+    if (!count && formula[offset - 1] === ")") {
+      let depth = 1, open = offset - 2;
+      while (open >= 0 && depth) {
+        if (formula[open] === ")") depth++;
+        if (formula[open] === "(") depth--;
+        if (depth) open--;
+      }
+      if (depth || open < start) continue;
+      const expression = formula.slice(open + 1, offset - 1);
+      offset = open;
+      number = `(${expression})`;
+    }
+    // Use the total dice count for rounding, including mixed die sizes in the same roll.
+    const next = typeof prior === "number" && typeof number === "number" ? prior + number : `${prior} + ${number}`;
+    const increased = typeof next === "number" ? number + Math.ceil(next / 2) - Math.ceil(prior / 2) :
+      `(${number} + ceil((${next}) / 2) - ceil((${prior}) / 2))`;
+    result += formula.slice(start, offset) + `${increased}d${faces}`;
+    start = match.index + term.length;
+    prior = next;
+  }
+  return result + formula.slice(start);
+}
+
 export function reducedDistance(value, factor) {
   return Math.max(5, Math.floor(value * factor));
 }
