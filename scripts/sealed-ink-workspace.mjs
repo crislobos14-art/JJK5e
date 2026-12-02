@@ -353,7 +353,8 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
  const m=shown?workspaceModel(actor,engine):null;
  const links=shown==="summon"?linkedEntities(actor,canvas?.scene?.tokens,game.user).map(t=>[t.id,t.name,t.actor?.isOwner]):[];
  const list=shown==="combat"||shown==="technique"?combatRows(actor,engine):null;
- const signature=JSON.stringify([actor.uuid,inTab,shown,m,list,shown==="combat"?engine.ceHistory?.(actor):null,links,game.user.isGM]);
+ const output=shown==="combat"?engine.outputStatus?.(actor):null;
+ const signature=JSON.stringify([actor.uuid,inTab,shown,m,list,shown==="combat"?engine.ceHistory?.(actor):null,output,links,game.user.isGM]);
  const sameApp=workspaceOwners.get(old)===app;
  if(sameApp&&old?.parentElement===host&&old.dataset.signature===signature)return true;
  const focused=document.activeElement;
@@ -424,7 +425,6 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
    drawEnergyControls(content,app,actor,m,engine);
    addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]],
     ...(m.ce!==null?[[tr("Maximum Output","Máxima potencia"),"configureMaximumOutput"]]:[])]);
-   const output=api()?.outputStatus?.(actor);
    if(output)content.append(el("p","jjk-workspace-muted",output));
    drawActivities(content,app,actor,s);
    if(m.ce!==null)drawEnergyHistory(content,app,actor,s);
