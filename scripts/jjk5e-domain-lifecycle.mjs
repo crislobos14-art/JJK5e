@@ -29,6 +29,7 @@ export function createDomainLifecycle({
   openDomainsOn,
   reactionWindow,
   refinementOf,
+  domainOutputRadius,
   refreshDomainApps,
   reportError,
   requestDomainAuthority,
@@ -57,10 +58,10 @@ export function createDomainLifecycle({
     const levelId = typeof tokenDoc?.level === "string" ? tokenDoc.level : tokenDoc?.level?.id ?? null;
     // Domain Durability: +1 HP per refinement point; Durable Barrier (800+) doubles it.
     const max = Math.max(1, 10 * mod + (ref >= 800 ? 2 * ref : ref));
-    const radius = incomplete ? 100 : barrierless ? 655 : DOMAIN_RADIUS;
+    const radius = domainOutputRadius(actor, incomplete ? 100 : barrierless ? 655 : DOMAIN_RADIUS);
     const state = { open: true, openingId: effect?.uuid ?? foundry.utils.randomID(),
       hp: max, max, ac: 10 + mod + Math.floor(ref / 100), refinement: ref,
-      radius, lethal: actor.getFlag(MODULE_ID, "domainLethal") !== false,
+      radius, openingRadius: radius, openingModifier: mod, lethal: actor.getFlag(MODULE_ID, "domainLethal") !== false,
       noBarrier: incomplete || barrierless, noSureHit: incomplete, incomplete, barrierless,
       sceneId: sourceScene?.id ?? null, tokenUuid: tokenDoc?.uuid ?? null, levelId,
       domainItemUuid: kind.domainItemUuid ?? null,
@@ -78,8 +79,8 @@ export function createDomainLifecycle({
     await chat(actor, `<div class="jjk5e-card"><h3><i class="fas fa-circle-half-stroke"></i> ${t("Domain.Opened", { name: esc(actor.name) })}</h3>`
       + `<p>${state.noBarrier ? t(incomplete ? "Domain.IncompleteStats" : "Domain.BarrierlessStats", { radius }) : t("Domain.BarrierStats", { hp: max, ac: state.ac, ref, radius })}</p>${state.customProfile?.environment ? `<p class="jjk-domain-env"><i class="fas fa-mountain-sun"></i> ${esc(state.customProfile.environment)}</p>` : ""}`
       + `${state.customProfile?.improvement ? `<p class="jjk-domain-env"><i class="fas fa-arrow-up-right-dots"></i> ${esc(state.customProfile.improvement)}${incomplete ? ` (${t("Domain.ProfileHalved")})` : ""}</p>` : ""}`
-      + `<p class="hint">${t("Domain.OutsideHint", { n: Math.max(mod, 1) })}</p>`
-      + `<button type="button" data-jjk-domain-card="outside" data-actor="${esc(actor.uuid)}"><i class="fas fa-burst"></i> ${t("Domain.OutsideButton", { n: Math.max(mod, 1) })}</button></div>`)
+      + (!state.noBarrier && c ? `<button type="button" data-jjk-domain-card="outside" data-actor="${esc(actor.uuid)}" data-opening-id="${esc(state.openingId)}"><i class="fas fa-burst"></i> ${t("Domain.OutsideTitle")}</button>` : "")
+      + "</div>")
       .catch((err) => reportError("domain opening chat", err));
     // Clashes change the rival's domain too, which only the GM can always write: the active GM resolves them.
     const claim = actor.getFlag(MODULE_ID, "domainReactionClaim");
@@ -135,7 +136,7 @@ export function createDomainLifecycle({
     const actors = [...new Map([...(game.actors?.contents ?? []), ...[...(scene?.tokens ?? [])].map((tk)=>tk.actor)]
       .filter((a)=>a?.uuid).map((a)=>[a.uuid,a])).values()];
     for (const target of actors) {
-      const ids = target.effects?.filter((e)=>["domainProfileCondition", "domainWeakHole"].includes(e.flags?.jjk5e?.kind) && e.flags.jjk5e.openingId === state.openingId).map((e)=>e.id) ?? [];
+      const ids = target.effects?.filter((e)=>["domainProfileCondition", "domainWeakHole", "domainWallPin"].includes(e.flags?.jjk5e?.kind) && e.flags.jjk5e.openingId === state.openingId).map((e)=>e.id) ?? [];
       for (const id of ids) await safeDelete(target.effects.get(id));
     }
     });

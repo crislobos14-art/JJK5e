@@ -69,6 +69,16 @@
       "Description": "The Zone (1 minuto): ventaja en ataques, +1 al rango de crítico y de Black Flash por nivel, recuperas el Technique Burnout y la reserva de RCT, y bajas 1 nivel de Reduced Output."
     },
     "Domain": {
+      "OutsideTitle": "Resolver el golpe de expansión",
+      "OutsideGMHint": "Confirma que el lanzador no atrapó a estas criaturas del área de apertura. Indica con cuántos objetos choca cada una y si un muro la detiene.",
+      "OutsideObjects": "Objetos golpeados",
+      "OutsideWall": "Atrapado contra un muro",
+      "OutsideBase": "Expansión de dominio · Daño contundente",
+      "OutsideCollision": "{name} · Daño contundente por chocar con objetos",
+      "OutsideBreath": "Contener la respiración contra la barrera",
+      "OutsideBreathHint": "Contén la respiración hasta que el dominio se cierre o se encoja. El DJ lleva la cuenta de la asfixia.",
+      "OutsidePlace": "El DJ debe colocar a {name} en el borde de la barrera o junto al muro que lo detiene.",
+      "OutsideReview": "Revisa el daño y la posición de {name}. El golpe no se repetirá automáticamente.",
       "Open": "Dominio abierto",
       "SureHit": "Acierto seguro (Dominio)",
       "SureHitAttack": "este ataque de técnica cuenta como impacto contra los objetivos que elijas dentro de tu dominio.",
@@ -264,6 +274,41 @@
       "SummonsStunned": "Las invocaciones quedan inertes"
     },
     "Output": {
+      "NativeOption": "Activar la técnica seleccionada con su alcance o duración modificados",
+      "NativeResult": {
+        "range": "Alcance modificado para este uso: {total} pies.",
+        "duration": "Duración modificada para este uso: {total} asaltos."
+      },
+      "Activity": "Actividad de la técnica",
+      "ManualActivity": "Introducir el costo a mano",
+      "InvalidBenefit": "Ese beneficio no está disponible para la actividad seleccionada.",
+      "GuidedHint": "Usa el costo de EM más alto que pueda alcanzar la técnica antes de aplicar reducciones. Elige un beneficio. Introduce el alcance en pies (excluye técnicas de toque) o la duración en asaltos. Aplica el resultado a la actividad o invocación.",
+      "BaseCost": "Costo máximo de EM antes de reducciones",
+      "Benefit": "Beneficio",
+      "OriginalValue": "Valor original (si corresponde)",
+      "ActiveRounds": "Asaltos que dura la técnica amplificada (0 si es instantánea)",
+      "ScalingLimit": "Reduced Output limita esta actividad a {limit} pasos adicionales de escalado.",
+      "Summary": "Reduced Output {level} · Máx. EM {max} · Dados de daño −{tiers} grados · Distancia {distance}% · Duración {duration}%",
+      "Choice": {
+        "range": "Alcance",
+        "damage": "Dados de una tirada de daño",
+        "attack": "Bonificador de ataque y CD",
+        "duration": "Duración en asaltos",
+        "other": "Otro valor de la técnica",
+        "size": "Shikigami · Tamaño y daño necrótico",
+        "hp": "Shikigami · Puntos de golpe",
+        "summonAttack": "Shikigami · Bonificador de ataque"
+      },
+      "Result": {
+        "range": "El alcance aumenta {bonus} pies, hasta {total} pies.",
+        "damage": "Añade {bonus} dados a una tirada de daño ({total} dados de ese tamaño).",
+        "attack": "Aumenta el bonificador de ataque en {bonus} y la CD en {dc}.",
+        "duration": "La duración aumenta {bonus} asaltos, hasta {total} asaltos.",
+        "other": "El valor elegido aumenta {bonus}, hasta {total}.",
+        "size": "Aumenta el tamaño del shikigami en una categoría y añade un dado de daño necrótico cuando impacte.",
+        "hp": "Aumenta los PG del shikigami en {bonus}, hasta {total}.",
+        "summonAttack": "Aumenta el bonificador de ataque del shikigami en {dc}."
+      },
       "Title": "Output",
       "Max": "Maximum Output",
       "Reduced": "Reduced Output",

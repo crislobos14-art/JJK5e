@@ -24,6 +24,7 @@ export function createCEEngine({
   setting,
   t,
   activityEnergyProfile,
+  maximumModeFor,
   validActivityCE,
   commitRestExchange,
   commitBodyTreatment,
@@ -170,11 +171,13 @@ export function createCEEngine({
         const act=a.item ? a : {...a,item,actor,id:d.activityId};
         const scale=act.consumption?.scaling;
         if(d.scaling>0 && scale?.allowed===false) return false;
-        if(!managedCE(act) || !validActivityCE(actor,act,{scaling:d.scaling})) return false;
+        const usage = { scaling: d.scaling, jjk5eMaximum: d.maximumBenefit ?
+          { itemId: d.itemId, activityId: d.activityId, benefit: d.maximumBenefit } : null };
+        if(!managedCE(act) || !validActivityCE(actor,act,usage)) return false;
         if(act.item?.flags?.jjk5e?.technique && (inBurnout(actor)||hasKind(actor,"domainAmplification"))) return false;
         if(item.flags?.jjk5e?.domainActivity===act.id && domainOpen(actor)) return false;
         if(item.flags?.jjk5e?.domainActivity && item.flags.jjk5e.domainActivity!==act.id && !canUseDomainActivity(actor,act)) return false;
-        const { cost, sixEyes, minusNext } = activityEnergyProfile(actor, act, { scaling: d.scaling });
+        const { cost, sixEyes, minusNext } = activityEnergyProfile(actor, act, usage);
         const tx=ceTransaction(poolValue(pool),poolMax(pool),cost);
         if(!tx || cost<0) return false;
         const rec={id:d.id,userId:user.id,actorUuid:actor.uuid,itemId:d.itemId,activityId:d.activityId,
@@ -289,7 +292,7 @@ export function createCEEngine({
     if (!bindNativeWorkflow(activity, usageConfig)) return false;
     contexts.set(key, ctx);
     const reserve=await ceAuthorityRequest("reserve",{actorUuid:actor.uuid,itemId:activity.item.id,activityId:activity.id,
-      scaling:Number(usageConfig.scaling??0),id,parentId:parent?.id});
+      scaling:Number(usageConfig.scaling??0), maximumBenefit:maximumModeFor(activity,usageConfig), id,parentId:parent?.id});
     if (reserve?.id && !actionGate(actor, activity, { recheck: true })) {
       await ceAuthorityRequest("cancel", { actorUuid: actor.uuid, id });
       ctx.state = "cancelled";

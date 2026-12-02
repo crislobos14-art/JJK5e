@@ -1,8 +1,12 @@
 # Changelog
-## 2.24.12 - Almacén del ciempiés
+## 2.24.12 - Almacén del ciempiés, Output y apertura de dominios
 - Insect Storage permite guardar y retirar un objeto por interacción desde Invocaciones o desde la ficha Sealed Ink. El ciempiés debe estar invocado. La capacidad es el doble de la puntuación de EM por el bonificador de competencia, en libras.
 - El objeto conserva su ID y sus usos al entrar en el almacén. Al disipar el Manto queda guardado. Al morir el invocador, regresa al inventario y el chat lista los objetos expulsados para que el DJ decida dónde colocarlos.
 - Quien guarda el objeto confirma el límite de tamaño de un escudo o un arma de asta. Para guardar objetos equipados o apilados, primero se desequipan o se separan.
+- Maximum Output aplica alcance o duración en actividades compatibles y cobra la técnica y el recargo juntos. El asistente de Sealed Ink calcula los demás beneficios para aplicarlos en mesa.
+- Reduced Output muestra el estado en las fichas de PJ y PNJ y aplica los límites de EM, escalado, dados, alcance, áreas y duración cuando están definidos en la actividad.
+- En una barrera cerrada, el DJ puede resolver el daño de apertura y los choques. Las criaturas con trayectoria libre se desplazan al borde. Si quedan contra un muro, se marca la contención de la respiración hasta que el dominio se encoja o cierre.
+- La verificación de esta versión es automatizada. Quedan pendientes las pruebas en mesa con Foundry, Midi-QOL y DAE.
 
 ## 2.24.11 - Actualización segura de técnicas existentes
 - Actualizar automatización JJK incluye las técnicas guardadas como conjuros y conserva sus usos y las concesiones del DJ. Si falta la entrada de origen, el actualizador comprueba la referencia alternativa registrada.

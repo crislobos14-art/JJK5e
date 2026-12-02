@@ -69,6 +69,16 @@
       "Description": "The Zone (1 minute): advantage on attack rolls, +1 critical range and +1 Black Flash range per stack, recover Technique Burnout and RCT pool, lower Reduced Output by 1."
     },
     "Domain": {
+      "OutsideTitle": "Resolve expansion blast",
+      "OutsideGMHint": "Confirm these are creatures in the opening area that the caster did not trap. Enter the objects each creature strikes and whether a wall stops it.",
+      "OutsideObjects": "Objects struck",
+      "OutsideWall": "Pinned against a wall",
+      "OutsideBase": "Domain expansion · Bludgeoning damage",
+      "OutsideCollision": "{name} · Bludgeoning damage from objects struck",
+      "OutsideBreath": "Hold breath against the domain barrier",
+      "OutsideBreathHint": "Hold your breath until the domain closes or shrinks. The GM tracks suffocation.",
+      "OutsidePlace": "GM placement required for {name}. Move the token to the barrier edge or the wall that stops it.",
+      "OutsideReview": "Review damage and position for {name}. The blast will not be repeated automatically.",
       "Open": "Domain open",
       "SureHit": "Sure-hit (Domain)",
       "SureHitAttack": "this technique attack counts as a hit against targets you choose inside your domain.",
@@ -264,6 +274,41 @@
       "SummonsStunned": "Summons fall inert"
     },
     "Output": {
+      "NativeOption": "Activate the selected technique automatically for range or duration",
+      "NativeResult": {
+        "range": "Modified range for this use: {total} ft.",
+        "duration": "Modified duration for this use: {total} rounds."
+      },
+      "Activity": "Technique activity",
+      "ManualActivity": "Enter cost manually",
+      "InvalidBenefit": "This benefit is unavailable for the selected activity.",
+      "GuidedHint": "Use the highest CE cost the technique can reach before reductions. Choose one benefit. Enter range in feet (touch is ineligible) or duration in rounds. Apply the result to the activity or summon.",
+      "BaseCost": "Highest CE cost before reductions",
+      "Benefit": "Benefit",
+      "OriginalValue": "Original value (when applicable)",
+      "ActiveRounds": "Rounds the amplified technique stays active (0 if instantaneous)",
+      "ScalingLimit": "Reduced Output limits this activity to {limit} additional scaling steps.",
+      "Summary": "Reduced Output {level} · CE max {max} · Damage dice −{tiers} tiers · Distance {distance}% · Duration {duration}%",
+      "Choice": {
+        "range": "Range",
+        "damage": "Dice in one damage roll",
+        "attack": "Attack bonus and save DC",
+        "duration": "Duration in rounds",
+        "other": "Other technique value",
+        "size": "Shikigami · Size and necrotic damage",
+        "hp": "Shikigami · Hit points",
+        "summonAttack": "Shikigami · Attack bonus"
+      },
+      "Result": {
+        "range": "Range increases by {bonus} ft to {total} ft.",
+        "damage": "Add {bonus} dice to one damage roll ({total} dice of that size).",
+        "attack": "Increase the attack bonus by {bonus} and the save DC by {dc}.",
+        "duration": "Duration increases by {bonus} rounds to {total} rounds.",
+        "other": "Increase the selected value by {bonus} to {total}.",
+        "size": "Increase the shikigami’s size by one category and add one necrotic die on a hit.",
+        "hp": "Increase the shikigami’s hit points by {bonus} to {total}.",
+        "summonAttack": "Increase the shikigami’s attack bonus by {dc}."
+      },
       "Title": "Output",
       "Max": "Maximum Output",
       "Reduced": "Reduced Output",

@@ -240,6 +240,115 @@ test("Maximum Output: needs CE 20; costs half the base + 2 per Reduced Output; 2
   assert.equal(J.poolValue(J.findPool(actor)), 14, "cost uses the RO level before the failed check");
 });
 
+test("Maximum Output validates an eligible activity and does not penalize failed payments", async () => {
+  const { env, actor, J } = await setup();
+  await actor.update({ "system.abilities.wis.value": 20, "system.abilities.wis.mod": 5 });
+  await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
+    flags: { jjk5e: { technique: "Test", ceCosts: { beam: 4 }, ceSteps: { beam: 1 } } },
+    system: { activities: { beam: { id: "beam", name: "Beam", type: "attack", range: { units: "ft", value: "15" },
+      consumption: { scaling: { allowed: true, max: "@abilities.wis.mod" } } } } }
+  }]);
+  env.game.combat = { id: "C", round: 1 };
+  env.prompts.push({ activity: "0", base: 5, benefit: "range", value: 0, rounds: 2 });
+  assert.equal(await J.maximumOutput(actor, true), true);
+  assert.equal(J.poolValue(J.findPool(actor)), 15, "9 maximum base + 5 surcharge");
+  assert.equal(fx(actor, "maxOutputActive").duration.rounds, 2);
+  await J.spendCE(actor, 15);
+  env.dice.push(1);
+  env.prompts.push({ activity: "0", base: 5, benefit: "range", value: 0, rounds: 0 });
+  assert.equal(await J.maximumOutput(actor, true), false);
+  assert.equal(J.actorOutput(actor).level, 0);
+  assert.equal(env.dice.length, 1, "no check for an unpaid amplification");
+});
+
+test("Maximum Output range and duration launch the chosen native activity with a single combined charge", async () => {
+  const { env, actor, J } = await setup();
+  await actor.update({ "system.abilities.wis.value": 20 });
+  const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
+    flags: { jjk5e: { technique: "Test", ceCosts: { beam: 5 }, ceSteps: { beam: 1 } } },
+    system: { activities: { beam: { id: "beam", type: "attack", range: { units: "ft", value: "15" },
+      duration: { units: "minute", value: "1" }, consumption: { scaling: { allowed: true, max: "2" } } } } }
+  }]);
+  const original = item.system.activities.beam;
+  const updates = {};
+  original.item = item;
+  original.actor = actor;
+  original.use = async (usage, _dialog, _message) => {
+    const clone = { ...original, updateSource: changes => Object.assign(updates, changes) };
+    assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", clone, usage), false);
+    assert.notEqual(env.Hooks.call("dnd5e.preActivityConsumption", clone, usage), false);
+    const results = {};
+    await env.Hooks.run("dnd5e.postUseActivity", clone, usage, results);
+    await env.Hooks.run("dnd5e.postUseActivity", clone, usage, results);
+    return results;
+  };
+  const usage = { scaling: 2, jjk5eMaximum: { benefit: "duration", itemId: item.id, activityId: original.id } };
+  assert.equal(J.activityEnergyProfile(actor, original, { ...usage, scaling: 1 }).blocked, "invalid");
+  assert.equal(J.activityEnergyProfile(actor, original, { ...usage, jjk5eMaximum: { ...usage.jjk5eMaximum, activityId: "other" } }).cost, 7);
+  env.prompts.push({ activity: "0", benefit: "duration", native: true, value: 0, rounds: 0 });
+  assert.equal(await J.maximumOutput(actor, true), true);
+  assert.deepEqual(updates, { "duration.value": "15", "duration.units": "round" });
+  assert.equal(J.poolValue(J.findPool(actor)), 9, "7 base and 4 surcharge, once");
+  assert.equal(fx(actor, "maxOutputActive").duration.rounds, 15);
+  assert.equal(original.duration.value, "1");
+  const rangeUsage = { ...usage, jjk5eMaximum: { ...usage.jjk5eMaximum, benefit: "range" } };
+  assert.equal(J.maximumActivityPlan(actor, original, rangeUsage).changes["range.value"], "25");
+  assert.equal(J.validActivityCE(actor, original, rangeUsage), false, "the insufficient combined price blocks the use");
+  Object.assign(original.duration, { concentration: true, override: false });
+  Object.defineProperty(original.duration, "canOverride", { value: true });
+  const inherited = J.maximumActivityPlan(actor, original, usage).changes;
+  assert.deepEqual({ ...inherited.duration }, { value: "15", units: "round", override: true, concentration: true });
+  const clonedSource = {};
+  const temp = { ...original, item: { id: item.id, updateSource: source => Object.assign(clonedSource, source) },
+    updateSource: changes => Object.assign(updates, changes) };
+  J.updateOutputActivity(actor, temp, inherited);
+  assert.deepEqual({ ...clonedSource["system.activities.beam.duration"] }, { ...inherited.duration });
+  assert.equal(original.duration.override, false, "the inherited original stays intact");
+});
+
+test("The transactional CE authority verifies Maximum Output scaling and refunds a canceled reservation", async () => {
+  const { actor, J, env } = await setup({ settings: { transactionalCE: true } });
+  await actor.update({ "system.abilities.wis.value": 20 });
+  const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
+    flags: { jjk5e: { technique: "Test", ceCosts: { beam: 5 }, ceSteps: { beam: 1 } } },
+    system: { activities: { beam: { id: "beam", type: "attack", range: { units: "ft", value: "15" },
+      consumption: { scaling: { allowed: true, max: "2" } } } } }
+  }]);
+  const payload = { id: "max1", actorUuid: actor.uuid, itemId: item.id, activityId: "beam", scaling: 1, maximumBenefit: "range" };
+  const send = (operation, data) => J.handleCEAuthority({ operation, payload: data }, { user: env.game.user });
+  assert.equal(await send("reserve", payload), false);
+  const reservation = await send("reserve", { ...payload, scaling: 2 });
+  assert.equal(reservation.cost, 11);
+  assert.equal(J.poolValue(J.findPool(actor)), 9);
+  assert.equal(await send("cancel", payload), true);
+  assert.equal(J.poolValue(J.findPool(actor)), 20);
+});
+
+test("Reduced Output applies tier, reach, duration and variable-cost limits to technique copies", async () => {
+  const { actor, J } = await setup();
+  await actor.update({ "system.abilities.wis.value": 20 });
+  const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
+    flags: { jjk5e: { technique: "Test", ceCosts: { blast: 2 }, ceSteps: { blast: 2 } } },
+    system: { activities: { blast: { id: "blast", consumption: { scaling: { allowed: true, max: "@abilities.wis.mod" } } } } }
+  }]);
+  const changes = {};
+  const subject = { id: "blast", item, actor, type: "attack", consumption: { scaling: { allowed: true, max: "@abilities.wis.mod" } },
+    range: { value: "15", units: "ft" }, target: { template: { size: "25", units: "ft", type: "radius" } },
+    duration: { value: "1", units: "minute" }, updateSource: value => Object.assign(changes, value) };
+  await J.setReducedOutput(actor, 8);
+  J.prepareReducedOutput(actor, subject);
+  assert.deepEqual(changes, { "consumption.scaling.max": "1", "range.value": "7", "target.template.size": "12",
+    "duration.value": "5", "duration.units": "round" });
+  assert.equal(J.validActivityCE(actor, subject, { scaling: 1 }), true);
+  assert.equal(J.validActivityCE(actor, subject, { scaling: 2 }), false, "within spend cap, but exceeds variable range");
+  const config = { subject, rolls: [{ parts: ["2d12[force] + 1d4", "1d10"] }] };
+  J.onPreRollDamage(config);
+  assert.deepEqual([...config.rolls[0].parts], ["2d6[force] + 1d4", "1d4"]);
+  const mundane = { subject: { actor, item: { flags: {} } }, rolls: [{ parts: ["1d12"] }] };
+  J.onPreRollDamage(mundane);
+  assert.deepEqual(mundane.rolls[0].parts, ["1d12"]);
+});
+
 test("Short rest: 1 CE per Hit Die spent, up to half the total level", async () => {
   const { env, actor, J } = await setup();
   await actor.createEmbeddedDocuments("Item", [{ name: "Sorcerer", type: "class", system: { levels: 6, hd: { spent: 1 } } }]);

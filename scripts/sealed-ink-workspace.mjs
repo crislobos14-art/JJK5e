@@ -389,7 +389,14 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
    pick(null);
   });
   const content=el("div","jjk-workspace-content");content.setAttribute("aria-label",tabs.find(t=>t[0]===shown)?.[1]??"");
-  if(shown==="combat"){addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]]]);drawActivities(content,app,actor,s);if(m.ce!==null)drawEnergyHistory(content,app,actor,s);}
+  if(shown==="combat"){
+   addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]],
+    ...(m.ce!==null?[[tr("Maximum Output","Máxima potencia"),"configureMaximumOutput"]]:[])]);
+   const output=api()?.outputStatus?.(actor);
+   if(output)content.append(el("p","jjk-workspace-muted",output));
+   drawActivities(content,app,actor,s);
+   if(m.ce!==null)drawEnergyHistory(content,app,actor,s);
+  }
   else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncCharacterTechniques"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
