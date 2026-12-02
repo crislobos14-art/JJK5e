@@ -42,6 +42,10 @@ La concesión manual de una inversión guarda la excepción en el objeto del act
 
 El actualizador incluye las técnicas de tipo conjuro cuando su procedencia corresponde a una entrada de un compendio JJK. Si el origen principal ya no existe, consulta el origen alternativo registrado. Al actualizar una inversión, conserva su concesión del DJ y los usos del actor. El selector trata el nombre anterior de Dark and Light como un alias y vuelve a comprobar la elección y los objetos antes de retirar una técnica. [#92](https://github.com/crislobos14-art/JJK5e/issues/92)
 
+## Insect Storage
+
+El almacén es un contenedor sin peso añadido en la ficha del invocador. Depositar y retirar mueve el objeto original dentro de la misma ficha. El Manto activo y una invocación vinculada con identidad válida habilitan el acceso. La interfaz solicita confirmación humana del tamaño porque el inventario de dnd5e no ofrece dimensiones uniformes. En muerte confirmada se vacía el contenedor y se avisa al DJ para que coloque el botín. [#94](https://github.com/crislobos14-art/JJK5e/issues/94)
+
 ## Interpretaciones de reglas de dominio (V.6)
 
 Ver [#23](https://github.com/crislobos14-art/JJK5e/issues/23) y los PR #38–#42.

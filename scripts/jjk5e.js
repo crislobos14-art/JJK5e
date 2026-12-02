@@ -19,7 +19,8 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
-import { createSummonEngine, activeEntries } from "./jjk5e-summon-engine.mjs";
+import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
+import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
@@ -3405,6 +3406,73 @@ async function applauseAfterSwap(actor, scene, source, before) {
 const SUMMONS = createSummonEngine({ MODULE_ID, t, L: (en, es) => L({ en, es }), esc, isActiveGM, chat: (a, html) => chat(a, html),
   spendCE: (a, n, label) => spendCE(a, n, label), reportError: (w, e) => reportError(w, e),
   canPay: (a, n) => { const pool = findPool(a); return !!pool && !cePending(pool) && poolValue(pool) >= n; } });
+
+function hasInsectStorage(actor) {
+  return actor?.items?.some(item => sourceItemId(item) === "T2Ct1LdagWzoKjCR" ||
+    (item.flags?.jjk5e?.technique === "Centipede Shroud" && baseName(item) === "Insect Storage"));
+}
+
+function hasCursedCentipede(actor) {
+  const isCentipedeItem = item => item?.flags?.jjk5e?.technique === "Centipede Shroud" && baseName(item) === "Cursed Centipede";
+  // Existing Centipede activities represent the summoned shroud as an ActiveEffect.
+  if (actor.effects?.some(effect => {
+    if (effect.flags?.jjk5e?.technique !== "Centipede Shroud" || effect.transfer || !liveWard(effect)) return false;
+    const origin = originItem(effect);
+    return origin ? origin.actor?.uuid === actor.uuid && isCentipedeItem(origin) : baseName(effect) === "Centipede Shroud";
+  })) return true;
+  return activeEntries(SUMMONS.readRegistry(actor)).some(entry => {
+    if (!isCentipedeItem(actor.items.get(entry.itemId))) return false;
+    const token = game.scenes?.get(entry.sceneId)?.tokens?.get(entry.tokenId);
+    if (!token || token.uuid !== entry.tokenUuid) return false;
+    const bound = token?.flags?.jjk5e?.summon;
+    return bound?.id === entry.id && bound.summonerUuid === actor.uuid && Number(token.actor?.system?.attributes?.hp?.value) > 0;
+  });
+}
+
+const INSECT_STORAGE = createInsectStorage({
+  MODULE_ID, hasFeature: hasInsectStorage, isSummoned: hasCursedCentipede, isDead: summonerDead, ceAbility, isActiveGM,
+  label: (en, es) => qol(en, es), reportError,
+  onSpill: (actor, items) => chat(actor, `<p>${qol("The centipede's contents spill out. The GM can place the items in the scene.", "El contenido del ciempiés sale despedido. El DJ puede colocar los objetos en la escena.")}</p>
+    <ul>${items.map(item => `<li>${esc(item.name)}</li>`).join("")}</ul>`)
+});
+
+async function openInsectStorage(actor) {
+  const current = liveActor(actor);
+  if (!current?.isOwner || !hasInsectStorage(current)) return false;
+  const state = INSECT_STORAGE.summary(current);
+  const title = qol("Insect Storage", "Almacén del ciempiés");
+  if (!state.summoned) {
+    ui.notifications.warn(qol("Summon your Cursed Centipede before accessing its storage.", "Invoca a tu ciempiés maldito para acceder al almacén."));
+    return false;
+  }
+  const option = (mode, item) => `<option value="${mode}:${esc(item.id)}">${esc(item.name)} (${insectWeightLb(item).toFixed(2)} lb)</option>`;
+  const groups = [
+    ["withdraw", qol("Withdraw", "Retirar"), state.items],
+    ["deposit", qol("Store", "Guardar"), state.available]
+  ].filter(([, , items]) => items.length)
+    .map(([mode, label, items]) => `<optgroup label="${esc(label)}">${items.map(item => option(mode, item)).join("")}</optgroup>`);
+  if (!groups.length) {
+    ui.notifications.info(qol("No items are available. Split stacks and unequip a single item first.", "No hay objetos disponibles. Separa la pila y desequipa un objeto primero."));
+    return false;
+  }
+  const choice = await promptField(title,
+    `<p>${qol("Stored weight", "Peso guardado")}: ${state.weight.toFixed(2)} / ${state.capacity} lb</p>
+     <p>${qol("Each transfer counts as one object interaction.", "Cada movimiento cuenta como una interacción con objeto.")}</p>
+     <select name="insectItem" aria-label="${esc(title)}">${groups.join("")}</select>`, "insectItem");
+  if (typeof choice !== "string") return false;
+  const [operation, id] = choice.split(":");
+  if (operation === "deposit") {
+    if (!state.available.some(item => item.id === id) || !await confirmDialog(title,
+      `<p>${qol("Confirm that this item is no larger than a shield or polearm.", "Confirma que el objeto no es más grande que un escudo o un arma de asta.")}</p>`)) return false;
+  } else if (operation !== "withdraw" || !state.items.some(item => item.id === id)) return false;
+  const result = await INSECT_STORAGE.move(liveActor(current), operation, id);
+  if (result === "ok") ui.notifications.info(qol("Insect Storage updated.", "Almacén del ciempiés actualizado."));
+  else ui.notifications.warn(result === "capacity"
+    ? qol("This item would exceed the centipede's storage capacity.", "El objeto supera la capacidad del ciempiés.")
+    : qol("The transfer could not be confirmed. Check the inventory before retrying.", "No se pudo confirmar el movimiento. Revisa el inventario antes de reintentar."));
+  return result === "ok";
+}
+
 const SUMMON_APPS = new Map();
 function refreshSummonApps() { for (const app of SUMMON_APPS.values()) renderSoon(app); }
 function makeSummonManagerClass() {
@@ -3688,6 +3756,7 @@ function panelHTML(actor, tab = "combat") {
         <input type="number" name="summonCount" value="1" min="1" max="20" class="jjk-count" aria-label="${t("Summon.Count")}">
         ${pbtn("summon", "fas fa-paw", t("Summon.Do"), { cls: "jjk-primary" })}
         ${pbtn("dismiss", "fas fa-ghost", t("Summon.Dismiss"))}
+        ${hasInsectStorage(actor) ? pbtn("insectStorage", "fas fa-box-archive", qol("Insect Storage", "Almacén del ciempiés")) : ""}
       </div>
       <p class="jjk-note">${t("Summon.Hint")}</p></fieldset>`;
 
@@ -3773,6 +3842,7 @@ async function showShortcuts() {
 
 const panelAmount = (root) => Math.max(1, Math.floor(Number(root?.querySelector?.("[name=ceAmount]")?.value) || 1));
 const PANEL_ACTIONS = {
+  insectStorage: actor => openInsectStorage(actor),
   jjkTab: (actor, target, root, app) => { if (app) { app._tab = target.dataset.tab; app._focusTab = true; } },
   ceMinus: (actor) => spendCE(actor, 1, t("CE.Spent")),
   cePlus: (actor) => spendCE(actor, -1, t("CE.Regained")),
@@ -4669,6 +4739,7 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.updateMenu.Hint", icon: "fas fa-arrows-rotate", type: JJKUpdateMenu, restricted: true
   });
   SUMMONS.install();
+  INSECT_STORAGE.install();
   installVowMonitor();
   Hooks.once("ready", () => { seedVowLedger().catch((err) => reportError("vow ledger", err)); });
   Hooks.on("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${MODULE_ID}.summonRegistry`)) { refreshSummonApps(); refreshPanels(actor); } });
@@ -4694,7 +4765,7 @@ Hooks.once("init", () => {
     combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
-    summon, dismissSummons, openSummons, summons: SUMMONS, openVowManager, openBreakthroughs, recordManualBreakthroughs,
+    summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
     openGMStart, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
