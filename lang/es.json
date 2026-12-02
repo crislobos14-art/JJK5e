@@ -273,9 +273,27 @@
       "FormsEnded": "Terminan las formas y efectos mágicos de la técnica",
       "SummonsStunned": "Las invocaciones quedan inertes"
     },
+    "Chaos": {
+      "AmplifyDamage": "¿Gastar 1 EM en Chaos Amplification para añadir {mod} dados de daño?",
+      "Title": "Tabla de Chaos",
+      "Tides": "Tides of Chaos · segundo resultado",
+      "Choice": "Efecto {n}",
+      "Invalid": "Elige resultados distintos de la lista.",
+      "Result": "Chaos · resultado {n}",
+      "Modifier": "X es tu modificador de Energía Maldita ({mod}).",
+      "MandalaTargets": "Criaturas seleccionadas y elegibles en Mandala: {targets}. Aplica el resultado a las criaturas que permita la regla.",
+      "Damage": "Chaos · daño de tipo {type}",
+      "RerollManually": "Completa en mesa las {n} tiradas restantes."
+    },
     "Output": {
-      "NativeOption": "Activar la técnica seleccionada con su alcance o duración modificados",
+      "NativeOption": "Activar la actividad seleccionada con el beneficio de Maximum Output",
       "NativeResult": {
+        "damage": "La primera tirada de daño compatible añade la mitad de sus dados originales.",
+        "attack": "El ataque añade la mitad de su bonificador fijo.",
+        "saveDC": "La salvación amplificada tiene CD {dc}.",
+        "size": "El shikigami sube una categoría de tamaño y añade un dado necrótico al impactar.",
+        "hp": "El shikigami gana la mitad de sus puntos de golpe originales.",
+        "summonAttack": "El shikigami gana +{dc} al ataque.",
         "range": "Alcance modificado para este uso: {total} pies.",
         "duration": "Duración modificada para este uso: {total} asaltos."
       },

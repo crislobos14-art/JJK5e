@@ -61,3 +61,24 @@ Repeat the Eternal Flames and Round of Applause rows with Midi-QOL on.
 ## 4. Release title (1 min, GitHub)
 
 The v2.23.0 release on GitHub is still titled only "v2.23.0", and Claude's session cannot edit releases. Open the release, choose **Edit**, and set the title to **v2.23.0 - Breakthrough & Advanced Barrier Update**.
+
+## 5. Output, Chaos and Sealed Ink after 2.24.12
+
+The Sealed Ink workspace was tested in Chrome with simulated actor documents and the module's actual JavaScript and CSS.
+Character and NPC views used 360 px and 920 px widths with reduced motion. The checks covered long names, keyboard
+navigation, saved sections, native tab focus, spending and recovering CE, pending reservations and an actor without CE.
+
+Run the following in Foundry before closing issue #23:
+
+- Repeat the sheet checks with an existing owned PJ, an owned PNJ and a player without ownership. Open and close the
+  sheet after committing one CE change and while a second change is pending.
+- Use Maximum Output on a damage activity with several damage parts, and on an attack and a save. Roll from the
+  usage card, cancel a roll, then finish it. Verify one combined debit and that an unrelated roll or summon is unaffected.
+- Summon each Maximum Output shikigami variant from the native use dialog. Verify HP, size and typed damage or
+  attack bonus on the token. Compare the underlying actor template and a later ordinary summoning.
+- Use Reduced Output 8 with Simple Domain or Hollow Wicker Basket. Verify expiry and compare one token inside the
+  shrunken radius with another inside the original radius only.
+- Use Chaos with Tides of Chaos and Chaos Amplification. Verify the extra rolls and choices. In an active Mandala,
+  resolve an initiative 20 result and repeat in the same round. Compare creatures inside, protected and outside the domain.
+
+Repeat the damage, save and summoning scenarios with Midi-QOL and DAE enabled.

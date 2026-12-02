@@ -254,13 +254,18 @@ Replaced: activities, effects, description and JJK flags.
 - **The Zone** gives advantage on attack rolls (setting) on top of the crit / Black Flash range.
 - **Domain sure-hit**: while your domain is open, technique attacks and saves post a sure-hit reminder.
 - **Maximum Output** (Sealed Ink Actions and JJK panel): select an activity or enter its highest CE cost before
-  reductions, then choose one benefit. With automatic CE enabled, the range and duration options can use a compatible
-  activity with the modified value and pay its CE cost and surcharge together. For other benefits the tool calculates
-  the adjustment and pays the surcharge, and the player applies the benefit. A second paid use in the same round, or a
-  use while an amplified technique remains active, checks CE against DC 15 + 2 per Reduced Output level.
+  reductions, then choose one benefit. Compatible D&D5e activities apply range, duration, damage dice, attack bonus
+  and save DC benefits and pay the CE cost and surcharge together. Shikigami created during the native activity use can
+  gain HP, size with a necrotic die, or an attack bonus. The assisted mode covers other values, activities without native
+  support and placement from an existing chat card. A second paid use in the same round, or a use while an amplified
+  technique remains active, checks CE against DC 15 + 2 per Reduced Output level.
 - **Reduced Output**: caps CE use before discounts, lowers formula-based CE scaling, reduces eligible damage dice,
-  and shortens distances and durations where configured in the activity. The Sealed Ink sheet shows the current
-  penalties. Black Flash removes one level.
+  and shortens distances and durations in activities and scripted effects such as Curtains, Glass Box and the
+  anti-domain wards. The Sealed Ink sheet shows the current penalties. Black Flash removes one level.
+- **Vairocana:** Chaos resolves the original 100-entry table in chat. Mandala chooses a result up to 90 at initiative
+  20 and lists eligible selected creatures. The module handles bonus rolls, table choices, immediate damage rolls and
+  compatible self effects. The GM resolves outcomes that depend on terrain, random targets, spell variants or
+  narrative decisions. [Chaos Table](https://docs.google.com/document/d/1qVSMINzxhL8WHGkR7Mp3D1XgI6o7Xnps1-t0R2NYmeY/edit)
 - **Domain expansion blast**: from the opening card or Domain HUD, the GM targets the creatures in the opening area
   that the caster did not trap. Enter objects struck and wall pins per creature. The module applies bludgeoning damage,
   pushes tokens with a clear path to the barrier edge, and marks wall pins until shrink or closure. The GM places
@@ -454,10 +459,9 @@ This release corrects several critical V.6 / Creeps and Curses mismatches but **
 
 **Testing:** `node --test tests/*.test.mjs`. GitHub Actions validates source JSON and rebuilds compendiums. These tests do **not** replace live tests in Foundry V14 with two player clients and optional integrations.
 
-**Important outstanding work:** automatic application of Maximum Output's dice, attack, save DC and summon benefits,
-duration and distance penalties for bespoke technique scripts, additional custom technique behaviors, and
-supplement-specific restrictions. Three-plus-domain countdowns and the expansion blast still require live Foundry
-testing.
+**Important outstanding work:** tests with Foundry and optional integrations for Maximum Output, Chaos, three-plus
+domain countdowns and the expansion blast. Other bespoke technique behaviors and supplement-specific effects need
+individual rule verification and may use GM adjudication.
 
 ## v1.24.0 — Auditoría de los 360 spells innatos
 
