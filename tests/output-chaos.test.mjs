@@ -28,6 +28,11 @@ test("Maximum Output attaches to the originating damage roll and uses only one d
   env.jjk.onPreRollDamage(config, message);
   assert.deepEqual(config.rolls.map(r => r.parts), [["5d10", "1d6"], ["2d8"]]);
   assert.equal(message.data.flags.jjk5e.maximumDamageOrigin, "used");
+  env.jjk.maximumDamagePart(config, message);
+  assert.deepEqual(config.rolls[0].parts, ["5d10", "1d6"], "a repeated callback cannot amplify the same roll twice");
+  const fromButton = { subject, event: { target: { closest: () => ({ dataset: { messageId: "used" } }) } }, rolls: [{ parts: ["2d8"] }] };
+  env.jjk.maximumDamagePart(fromButton, { data: {} });
+  assert.equal(fromButton.rolls[0].parts[0], "3d8", "native buttons can identify their originating card through the event");
   const unrelated = { subject: { ...subject, id: "other" }, rolls: [{ parts: ["3d10"] }] };
   env.jjk.onPreRollDamage(unrelated, message);
   assert.equal(unrelated.rolls[0].parts[0], "3d10");
@@ -121,4 +126,7 @@ test("Mandala accepts only effects 1–90 and the initiative action can resolve 
   assert.equal(await env.jjk.resolveChaosUse(actor, activity), true);
   assert.equal(await env.jjk.resolveChaosUse(actor, activity), false);
   assert.equal(env.chat.filter(card => card.content?.includes(chaosEffect(30))).length, 1);
+  await env.jjk.setDomain(actor, null);
+  assert.equal(await env.jjk.finishChaosChain(actor, [30], effect.uuid), true, "paid Chaos resolves after the domain closes");
+  assert.equal(await env.jjk.finishChaosChain(actor, [30], effect.uuid, false, true), false, "Mandala requires an eligible opening");
 });

@@ -942,7 +942,8 @@ function matchesMaximumCast(cast, activity) {
 }
 
 function maximumCastForRoll(config, message) {
-  const id = message?.data?.system?.origin;
+  const id = message?.data?.system?.origin ??
+    config?.event?.target?.closest?.("[data-message-id]")?.dataset?.messageId;
   const origin = id ? game.messages?.get?.(id) : null;
   const activity = config?.subject;
   const cast = origin?.getFlag?.(MODULE_ID, "maximumCast") ?? activity?.flags?.jjk5e?.maximumCast;
@@ -965,9 +966,10 @@ function maximumNativeAttack(config, message) {
   if (numeric > 0) addPart(config, String(Math.ceil(numeric / 2)));
 }
 
+const MAXIMUM_DAMAGE_ROLLS = new WeakSet();
 function maximumDamagePart(config, message) {
   const loaded = maximumCastForRoll(config, message);
-  if (loaded?.cast?.benefit !== "damage") return;
+  if (loaded?.cast?.benefit !== "damage" || MAXIMUM_DAMAGE_ROLLS.has(config)) return;
   const id = loaded.origin?.id;
   if (id && game.messages?.some?.(card => card.getFlag?.(MODULE_ID, "maximumDamageOrigin") === id)) return;
   for (const roll of config.rolls ?? []) {
@@ -976,6 +978,7 @@ function maximumDamagePart(config, message) {
     const amended = maximumDamageDice(term);
     if (amended === term) continue;
     roll.parts[0] = amended;
+    MAXIMUM_DAMAGE_ROLLS.add(config);
     if (id && message?.data) foundry.utils.setProperty(message.data, `flags.${MODULE_ID}.maximumDamageOrigin`, id);
     break;
   }
@@ -8932,8 +8935,7 @@ async function rollChaosNumber(actor, ignoreOne = false) {
 async function announceChaos(actor, number, openingId) {
   const effect = chaosText(number);
   if (!effect) return false;
-  const state = getDomain(actor);
-  const inMandala = openingId && state?.openingId === openingId && domainOpen(actor);
+  const inMandala = openingId && chaosOpening(actor) === openingId;
   if (openingId && !inMandala) return false;
   const targets = inMandala ? domainProfileTargets(actor, game.user?.targets ?? []) : [];
   const names = targets.map(token => esc(token?.document?.name ?? token?.name ?? token?.actor?.name)).filter(Boolean);
@@ -8977,10 +8979,11 @@ function chaosOpening(actor) {
   return activities?.has?.(MANDALA_CHAOS_ACTIVITY) || activities?.[MANDALA_CHAOS_ACTIVITY] ? state.openingId : null;
 }
 
-async function finishChaosChain(actor, queued, openingId, recurring = false) {
+async function finishChaosChain(actor, queued, openingId, recurring = false, requireMandala = false) {
   for (let i = 0; i < queued.length; i++) {
     const number = queued[i];
-    if (!(await announceChaos(actor, number, openingId))) return false;
+    const activeOpening = requireMandala || chaosOpening(actor) === openingId ? openingId : null;
+    if (!(await announceChaos(actor, number, activeOpening))) return false;
     if (number >= 97 && number <= 99) {
       const choices = recurring ? Array.from({ length: 93 }, (_, index) => index + 2) : null;
       queued.push(...(await chooseChaosEffects(94, number - 96, choices) ?? []));
@@ -9034,7 +9037,7 @@ async function resolveChaosUse(actor, activity) {
       if (!number) return false;
       queued = [number];
     }
-    return await finishChaosChain(actor, queued, openingId);
+    return await finishChaosChain(actor, queued, openingId, false, mode === "mandala");
   } finally { CHAOS_USE_PENDING.delete(actor.uuid); }
 }
 

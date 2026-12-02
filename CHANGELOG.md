@@ -1,4 +1,10 @@
 # Changelog
+## 2.24.14 - Correcciones de Output, Chaos y Sealed Ink
+- Maximum Output reconoce el uso al tirar desde el botón nativo de la tarjeta e impide amplificar dos veces la misma tirada.
+- Un uso pagado de Chaos sigue resolviéndose aunque Mandala se cierre mientras se elige el resultado. La opción de iniciativa 20 sigue requiriendo una apertura válida.
+- La ficha Sealed Ink actualiza el indicador cuando cambia el nivel de Output.
+- Las pruebas automatizadas cubren las regresiones de Maximum Output y Chaos. Queda pendiente la prueba en Foundry con Midi-QOL y DAE.
+
 ## 2.24.13 - Maximum Output, Chaos y fichas Sealed Ink
 - Maximum Output aplica dados de daño, bonificador de ataque, CD y beneficios de shikigami en actividades compatibles. Reduced Output también ajusta protecciones y barreras que calculan su alcance y duración durante el uso.
 - Chaos consulta los 100 resultados de la tabla de Creeps and Curses. Mandala of Mutual Paradox permite elegir entre los resultados 1 a 90 en iniciativa 20. Los efectos que dependen de la escena o de una decisión narrativa quedan para el DJ.
