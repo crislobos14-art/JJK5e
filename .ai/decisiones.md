@@ -40,6 +40,8 @@ Las tablas de consulta y tirada enlazan a los mismos objetos que las fichas. Las
 
 La concesión manual de una inversión guarda la excepción en el objeto del actor para que el propietario pueda usarla. La sincronización automática sigue aplicando los requisitos. La ficha recoloca las filas nativas de rasgos para conservar actividades, usos y datos en actores existentes. [#87](https://github.com/crislobos14-art/JJK5e/issues/87)
 
+El actualizador incluye las técnicas de tipo conjuro cuando su procedencia corresponde a una entrada de un compendio JJK. Si el origen principal ya no existe, consulta el origen alternativo registrado. Al actualizar una inversión, conserva su concesión del DJ y los usos del actor. El selector trata el nombre anterior de Dark and Light como un alias y vuelve a comprobar la elección y los objetos antes de retirar una técnica. [#92](https://github.com/crislobos14-art/JJK5e/issues/92)
+
 ## Interpretaciones de reglas de dominio (V.6)
 
 Ver [#23](https://github.com/crislobos14-art/JJK5e/issues/23) y los PR #38–#42.

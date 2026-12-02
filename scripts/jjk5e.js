@@ -1963,29 +1963,45 @@ function isHeavenlyOnly(actor) {
   return classes.length > 0 && classes.every((c) => c.system.identifier === "heavenly-restriction");
 }
 
+const TECHNIQUE_CHOOSERS = new Set();
 async function chooseTechnique(actor) {
   actor = requireActor(actor);
   if (!actor) return;
   if (!actor.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
   if (isHeavenlyOnly(actor)) return ui.notifications.warn(t("Notify.HRNoTechnique"));
+  const key = actor.uuid;
+  if (TECHNIQUE_CHOOSERS.has(key)) return;
+  TECHNIQUE_CHOOSERS.add(key);
+  try { return await promptTechniqueChoice(actor); }
+  finally { TECHNIQUE_CHOOSERS.delete(key); }
+}
+
+async function promptTechniqueChoice(actor) {
   const data = await techniqueIndex();
   if (!data) return;
   const customNames = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom).map((i) => i.flags.jjk5e.technique);
-  const names = [...new Set([...data.map(({ entry }) => entry.flags?.jjk5e?.technique), ...customNames].filter(Boolean))].sort();
+  const names = [...new Set([...data.map(({ entry }) => entry.flags?.jjk5e?.technique), ...customNames]
+    .filter(Boolean).map(canonicalTechnique))].sort();
+  if (!names.length) return;
   const current = canonicalTechnique(actor.getFlag(MODULE_ID, "technique"));
+  const stillCurrent = () => actor.isOwner && !isHeavenlyOnly(actor)
+    && canonicalTechnique(actor.getFlag(MODULE_ID, "technique")) === current;
   const options = names.map((n) => `<option value="${esc(n)}" ${n === current ? "selected" : ""}>${esc(n)}</option>`).join("");
   const content = `<p>${t("Technique.Prompt", { name: esc(actor.name), level: techniqueLevel(actor) })}</p>`
     + `<select name="technique" style="width:100%">${options}</select>`
     + (current ? `<p><em>${t("Technique.Current", { name: esc(current) })}</em></p>` : "");
-  const choice = await promptField(t("Technique.Title"), content, "technique");
-  if (!choice) return;
+  const choice = canonicalTechnique(await promptField(t("Technique.Title"), content, "technique"));
+  if (!names.includes(choice) || !stillCurrent()) return;
   if (choice === current) return syncCharacterTechniques(actor);
   if (current) {
-    const old = actor.items.filter(item => canonicalTechnique(item.flags?.jjk5e?.technique) === current);
+    const belongs = item => canonicalTechnique(item.flags?.jjk5e?.technique) === current;
+    const old = actor.items.filter(belongs);
     const approved = await confirmDialog(t("Technique.Title"),
       `<p>${t("Technique.ChangeConfirm", { from: esc(current), to: esc(choice) })}</p>
        <p>${t("Technique.ChangeRemoves", { n: old.length })}</p>`);
-    if (!approved) return;
+    if (!approved || !stillCurrent()) return;
+    const currentItems = actor.items.filter(belongs);
+    if (currentItems.length !== old.length || currentItems.some(item => !old.includes(item))) return;
     if (old.length) await actor.deleteEmbeddedDocuments("Item", old.map((i) => i.id));
   }
   await actor.setFlag(MODULE_ID, "technique", choice);
@@ -4056,14 +4072,16 @@ async function techniqueBuilder(actor = null) {
 // Each pack item carries flags.jjk5e.rev (a hash of its automation, stamped by tools/stamp-rev.py).
 // The updater swaps an outdated item's automation for the compendium version while keeping its
 // per-character state (uses spent, equipped, quantity, advancement choices, personal summons, CE ability).
-const UPDATABLE_TYPES = new Set(["feat", "weapon", "equipment", "consumable", "tool", "loot", "container"]);
+const UPDATABLE_TYPES = new Set(["feat", "spell", "weapon", "equipment", "consumable", "tool", "loot", "container"]);
 // Translated worlds import the packs as world.jjk5e-*; those items update from the world copy.
 const SOURCE_RE = new RegExp(`^Compendium\\.((?:${MODULE_ID}|world)\\.jjk5e-[\\w-]+)\\.Item\\.(\\w+)$`);
 
-function itemSource(item) {
-  const uuid = item._stats?.compendiumSource ?? item.flags?.core?.sourceId;
-  const m = typeof uuid === "string" ? SOURCE_RE.exec(uuid) : null;
-  return m && game.packs.get(m[1]) ? { uuid, pack: m[1], id: m[2] } : null;
+async function itemSource(item) {
+  for (const uuid of new Set([item._stats?.compendiumSource, item.flags?.core?.sourceId])) {
+    const m = typeof uuid === "string" ? SOURCE_RE.exec(uuid) : null;
+    if (m && game.packs.get(m[1]) && (await packRevs(m[1])).has(m[2])) return { uuid, pack: m[1], id: m[2] };
+  }
+  return null;
 }
 
 const revCache = new Map();
@@ -4081,7 +4099,7 @@ async function outdatedItems(actor) {
   const out = [];
   for (const item of actor?.items ?? []) {
     if (!UPDATABLE_TYPES.has(item.type)) continue;
-    const src = itemSource(item);
+    const src = await itemSource(item);
     if (!src) continue;
     const rev = (await packRevs(src.pack)).get(src.id);
     if (rev && rev !== item.flags?.jjk5e?.rev) out.push({ item, src });
@@ -4092,7 +4110,7 @@ async function outdatedItems(actor) {
 /** Whether an item's JJK automation matches its compendium entry: "current", "outdated", "custom" (JJK, no source) or "none". */
 async function itemAutomationStatus(item) {
   if (!item || !UPDATABLE_TYPES.has(item.type)) return { state: item?.flags?.jjk5e ? "custom" : "none" };
-  const src = itemSource(item);
+  const src = await itemSource(item);
   if (!src) return { state: item.flags?.jjk5e ? "custom" : "none" };
   const rev = (await packRevs(src.pack)).get(src.id);
   return { state: rev && rev !== item.flags?.jjk5e?.rev ? "outdated" : "current", src };
@@ -4136,6 +4154,7 @@ function freshData(item, fresh) {
   const flags = foundry.utils.deepClone(old.flags ?? {});
   flags.jjk5e = foundry.utils.deepClone(data.flags?.jjk5e ?? {});
   for (const k of KEEP_JJK) if (old.flags?.jjk5e?.[k] !== undefined) flags.jjk5e[k] = old.flags.jjk5e[k];
+  if (flags.jjk5e.reversal && old.flags?.jjk5e?.reversal && old.flags.jjk5e.gmGranted === true) flags.jjk5e.gmGranted = true;
   return { data, flags, old };
 }
 
