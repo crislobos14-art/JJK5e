@@ -524,6 +524,12 @@ function renderActorOverview(root, actor, app) {
     const manuals = make("div", "jjk-overview-controls");
     manuals.setAttribute("role", "group");
     manuals.setAttribute("aria-label", local("Storage and energy items","Objetos de almacenamiento y energía"));
+    if (api?.hasInsectStorage?.(actor)) {
+      manuals.append(button(local("Open Insect Storage", "Abrir almacén del ciempiés"), () => {
+        const current = app.document;
+        if (overview.isConnected && current?.isOwner) api.openInsectStorage?.(current);
+      }));
+    }
     for (const item of resources) {
       manuals.append(button(item.name, () => {
         const current = app.document;

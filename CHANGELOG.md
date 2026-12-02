@@ -1,4 +1,9 @@
 # Changelog
+## 2.24.12 - Almacén del ciempiés
+- Insect Storage permite guardar y retirar un objeto por interacción desde Invocaciones o desde la ficha Sealed Ink. El ciempiés debe estar invocado. La capacidad es el doble de la puntuación de EM por el bonificador de competencia, en libras.
+- El objeto conserva su ID y sus usos al entrar en el almacén. Al disipar el Manto queda guardado. Al morir el invocador, regresa al inventario y el chat lista los objetos expulsados para que el DJ decida dónde colocarlos.
+- Quien guarda el objeto confirma el límite de tamaño de un escudo o un arma de asta. Para guardar objetos equipados o apilados, primero se desequipan o se separan.
+
 ## 2.24.11 - Actualización segura de técnicas existentes
 - Actualizar automatización JJK incluye las técnicas guardadas como conjuros y conserva sus usos y las concesiones del DJ. Si falta la entrada de origen, el actualizador comprueba la referencia alternativa registrada.
 - Dark and Light aparece una sola vez aunque haya un compendio traducido con el nombre anterior. Se impide abrir dos selectores para el mismo actor y se descartan confirmaciones si cambió la ficha.
