@@ -1,4 +1,9 @@
 # Changelog
+## 2.24.11 - Actualización segura de técnicas existentes
+- Actualizar automatización JJK incluye las técnicas guardadas como conjuros y conserva sus usos y las concesiones del DJ. Si falta la entrada de origen, el actualizador comprueba la referencia alternativa registrada.
+- Dark and Light aparece una sola vez aunque haya un compendio traducido con el nombre anterior. Se impide abrir dos selectores para el mismo actor y se descartan confirmaciones si cambió la ficha.
+- El validador de compendios lee los archivos JSON UTF-8 correctamente en Windows.
+
 ## 2.24.10 - Correcciones de Dark and Light y Vairocana
 - Las dos formas de Rain of Light y Dark of Dawn añaden 1, 2 o 3 dados por punto adicional de EM desde los niveles 6, 11 y 18. El motor comprueba el nivel y el límite del modificador de EM elegido.
 - La progresión reconoce el nombre anterior de Dark and Light para conservar los rasgos y requisitos de personajes existentes.

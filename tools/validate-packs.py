@@ -22,7 +22,9 @@ def chkf(item,where,f):
     for r in re.findall(r'@([a-zA-Z]+)',f):
         if r not in ROOTS: bad(item,f"root:{where}:@{r}")
 for fn in glob.glob('src/packs/jjk5e-*/*.json'):
-    d=json.load(open(fn)); n=d.get('name'); sysd=d.get('system',{})
+    with open(fn, encoding="utf-8") as source:
+        d = json.load(source)
+    n=d.get('name'); sysd=d.get('system',{})
     effs={e['_id']:e for e in d.get('effects',[])}
     acts=sysd.get('activities',{}) or {}
     for e in effs.values():
