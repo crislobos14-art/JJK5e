@@ -813,6 +813,10 @@
       "domainFloorFX": {
         "Name": "Suelo animado del dominio",
         "Hint": "Con Sequencer, un dominio abierto dibuja bajo las fichas un sello que gira, un muro que respira y una onda interior, y los dominios en choque colisionan en su punto medio."
+      },
+      "techniqueFeatsAsSpells": {
+        "Name": "Dotes de técnica en Conjuros",
+        "Hint": "Las dotes de técnica que se usan como la técnica (por ejemplo Irradiated Light) pasan a ser conjuros de Técnica innata en la ficha, con la etiqueta «Dote de técnica». Conservan el id, las actividades y el coste de EM."
       }
     },
     "Feats": {
@@ -901,7 +905,8 @@
     },
     "Spell": {
       "Method": "Técnica Innata",
-      "School": "Técnica Maldita"
+      "School": "Técnica Maldita",
+      "TechniqueFeat": "Dote de técnica · {technique}"
     },
     "FeatType": {
       "Physical": "JJK: Físicas",

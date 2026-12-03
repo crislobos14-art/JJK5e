@@ -127,3 +127,42 @@ export function applausePairs(ids = []) {
   for (let i = 0; i < list.length; i += 2) pairs.push([list[i], list[i + 1]]);
   return pairs;
 }
+
+/**
+ * Technique feats shown in the Spells tab (2.29.1). A feat flagged `asSpell` (or listed here) becomes a spell of the
+ * Innate Technique method on the actor: same id, name, activities, uses, effects and flags, marked `techniqueFeat` so
+ * the sheet labels it as the technique's feat. Pure: returns new item data.
+ */
+export const FEATS_AS_SPELLS = new Set(["Irradiated Light"]);
+export function featShownAsSpell(item) {
+  return item?.type === "feat" && (item.flags?.jjk5e?.asSpell === true || FEATS_AS_SPELLS.has(item.name));
+}
+export function featAsSpell(feat, level = null) {
+  const src = JSON.parse(JSON.stringify(feat ?? {}));
+  const sys = src.system ?? {};
+  const acts = Object.values(sys.activities ?? {});
+  const first = acts[0] ?? {};
+  const jjk = { ...(src.flags?.jjk5e ?? {}) };
+  const lvl = Math.max(1, Math.min(9, Math.floor(Number(level ?? jjk.spellLevel) || 1)));
+  jjk.techniqueFeat = true;
+  jjk.spellFrom = "feat";
+  jjk.technique ??= jjk.forTechniques?.[0];
+  delete jjk.asSpell;
+  const out = {
+    name: src.name, type: "spell", img: src.img, effects: src.effects ?? [], sort: src.sort, folder: src.folder,
+    flags: { ...(src.flags ?? {}), jjk5e: jjk },
+    system: {
+      description: sys.description ?? { value: "" }, source: sys.source ?? {}, identifier: sys.identifier,
+      activities: sys.activities ?? {}, uses: sys.uses ?? { max: "", recovery: [], spent: 0 },
+      level: lvl, school: "jjk", method: "technique", prepared: 1, properties: [],
+      activation: first.activation ? { ...first.activation, override: false } : { type: "action", value: 1 },
+      range: first.range ? { ...first.range, override: false } : { units: "self" },
+      target: first.target ? { ...first.target, override: false } : {},
+      duration: first.duration ? { ...first.duration, override: false } : { units: "inst" }
+    }
+  };
+  if (src._id) out._id = src._id;
+  if (src._stats) out._stats = src._stats;
+  if (out.system.identifier === undefined) delete out.system.identifier;
+  return out;
+}

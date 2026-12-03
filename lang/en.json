@@ -813,6 +813,10 @@
       "domainFloorFX": {
         "Name": "Animated domain floor",
         "Hint": "With Sequencer, an open domain draws a turning sigil, a breathing wall and an inner wave under the tokens, and clashing domains collide at their midpoint."
+      },
+      "techniqueFeatsAsSpells": {
+        "Name": "Technique feats in the Spells tab",
+        "Hint": "Technique feats that are used like the technique (for example Irradiated Light) become Innate Technique spells on the sheet, tagged \"Technique feat\". They keep the same id, activities and CE cost."
       }
     },
     "Feats": {
@@ -901,7 +905,8 @@
     },
     "Spell": {
       "Method": "Innate Technique",
-      "School": "Cursed Technique"
+      "School": "Cursed Technique",
+      "TechniqueFeat": "Technique feat · {technique}"
     },
     "FeatType": {
       "Physical": "JJK: Physical",

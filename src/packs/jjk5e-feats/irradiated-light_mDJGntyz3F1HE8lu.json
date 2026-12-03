@@ -81,9 +81,11 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "8ee71ec29e",
+   "rev": "25bca81c94",
    "automation": "automated",
-   "automationNotes": "After a creature fails a save against one of your technique features: 1 CE. Poisoned; radiant damage equal to your CE modifier at the start of each of its turns; Constitution save at the end of its turns ends it. Lasts rounds equal to your CE modifier. The damage and save run with Midi-QOL; without it apply them at the table."
+   "automationNotes": "After a creature fails a save against one of your technique features: 1 CE. Poisoned; radiant damage equal to your CE modifier at the start of each of its turns; Constitution save at the end of its turns ends it. Lasts rounds equal to your CE modifier. The damage and save run with Midi-QOL; without it apply them at the table. On the sheet it appears in Spells (Innate Technique) tagged as the technique's feat.",
+   "asSpell": true,
+   "spellLevel": 2
   }
  },
  "effects": [

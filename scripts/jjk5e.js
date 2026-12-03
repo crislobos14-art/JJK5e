@@ -23,7 +23,7 @@ import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
-  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES } from "./jjk5e-technique-passives.mjs";
+  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -4673,6 +4673,44 @@ for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "de
 }
 
 /* -------------------------------------------- */
+/*  Technique feats in the Spells tab (2.29.1)    */
+/* -------------------------------------------- */
+
+// Some technique feats are used like the technique's spells (Irradiated Light spends CE after a failed save): on the
+// actor they become Innate Technique spells with the same id, so advancement and references keep working, and the
+// sheet tags them "Technique feat".
+const FEAT_SPELL_BUSY = new Set();
+async function convertTechniqueFeats(actor) {
+  if (!actor?.isOwner || actor.documentName !== "Actor" || !setting("techniqueFeatsAsSpells") || FEAT_SPELL_BUSY.has(actor.uuid)) return 0;
+  const feats = actor.items.filter(featShownAsSpell);
+  if (!feats.length) return 0;
+  FEAT_SPELL_BUSY.add(actor.uuid);
+  try {
+    const data = feats.map((f) => featAsSpell(f.toObject()));
+    await actor.deleteEmbeddedDocuments("Item", feats.map((f) => f.id), { jjk5eSync: true, jjk5eAsSpell: true });
+    await actor.createEmbeddedDocuments("Item", data, { keepId: true, jjk5eSync: true, jjk5eAsSpell: true, jjk5eSkipPrereq: true });
+    return data.length;
+  } finally { FEAT_SPELL_BUSY.delete(actor.uuid); }
+}
+function tagTechniqueFeats(app, element) {
+  const actor = app?.actor ?? app?.document;
+  const root = element instanceof HTMLElement ? element : element?.[0];
+  if (!actor?.items || !root) return;
+  for (const item of actor.items) {
+    if (!item.flags?.jjk5e?.techniqueFeat) continue;
+    for (const row of root.querySelectorAll(`[data-item-id="${item.id}"]`)) {
+      if (row.querySelector(".jjk-feat-tag")) continue;
+      const host = row.querySelector(".subtitle") ?? row.querySelector(".item-name, .name");
+      if (!host) continue;
+      const tag = document.createElement("span");
+      tag.className = "jjk-feat-tag";
+      tag.textContent = t("Spell.TechniqueFeat", { technique: item.flags.jjk5e.technique ?? "" });
+      host.append(tag);
+    }
+  }
+}
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -4996,7 +5034,10 @@ async function updateAutomation(actor, { prompt = true } = {}) {
   for (const {item, src} of list) {
     const doc = await game.packs.get(src.pack)?.getDocument(src.id);
     if (!doc) continue;
-    const fresh = doc.toObject(), before = automationSnapshot(item);
+    let fresh = doc.toObject();
+    const before = automationSnapshot(item);
+    // A technique feat shown as a spell keeps updating from its feat entry, converted the same way.
+    if (item.type === "spell" && fresh.type === "feat" && item.flags?.jjk5e?.techniqueFeat) fresh = featAsSpell(fresh, item.system?.level);
     const oldActivities = before.system.activities ?? {}, nextActivities = fresh.system.activities ?? {};
     const oldEffects = before.effects ?? [], nextEffects = fresh.effects ?? [];
     const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities)).map(id => oldActivities[id].name ?? id);
@@ -8526,6 +8567,19 @@ Hooks.once("ready", () => {
   }
   Hooks.on("preUpdateActor", guardHPRecovery);
   Hooks.on("preUpdateActor", (actor, changes) => clampNegativeHP(actor, changes));
+  Hooks.on("createItem", (item, options, userId) => {
+    if (userId !== game.user.id || options?.jjk5eAsSpell || options?.isAdvancement || !featShownAsSpell(item) || item.parent?.documentName !== "Actor") return;
+    setTimeout(() => convertTechniqueFeats(item.parent).catch((err) => reportError("technique feat", err)), 0);
+  });
+  Hooks.on("dnd5e.advancementManagerComplete", (manager) => {
+    const a = manager?.actor;
+    if (a?.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
+  });
+  Hooks.on("renderActorSheetV2", (app, element) => tagTechniqueFeats(app, element));
+  Hooks.once("ready", () => {
+    if (!isActiveGM()) return;
+    for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
+  });
   Hooks.on("updateActor", (actor, changes) => {
     if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !foundry.utils.hasProperty(changes ?? {}, "system.attributes.death")) return;
     applyDowned(actor).catch((err) => reportError("downed status", err));
@@ -10352,6 +10406,8 @@ Hooks.once("init", () => {
   // the map, the tokens and the animated floor stay visible.
   game.settings.register(MODULE_ID, "transfiguredCreatures", { name: "JJK5E.Settings.transfiguredCreatures.Name",
     hint: "JJK5E.Settings.transfiguredCreatures.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "techniqueFeatsAsSpells", { name: "JJK5E.Settings.techniqueFeatsAsSpells.Name",
+    hint: "JJK5E.Settings.techniqueFeatsAsSpells.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
