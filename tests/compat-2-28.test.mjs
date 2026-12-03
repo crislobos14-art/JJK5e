@@ -9,7 +9,10 @@ test("Automated Animations: JJK items defer unless customized; plain weapons kee
   const tech = { flags: { jjk5e: { technique: "Cursed Speech", rev: "x" } } };
   assert.equal(X.aaShouldDefer({ item: tech }), true);
   assert.equal(X.aaShouldDefer({ item: tech, enabled: false }), false);
-  assert.equal(X.aaShouldDefer({ item: { flags: { ...tech.flags, autoanimations: { isEnabled: true, isCustomized: true } } } }), false);
+  assert.equal(X.aaShouldDefer({ item: { flags: { ...tech.flags, autoanimations: { isEnabled: true, isCustomized: true, version: 5 } } } }), false);
+  assert.equal(X.aaShouldDefer({ item: { flags: { ...tech.flags, autoanimations: { isCustomized: true, version: 5 } } } }), false, "isEnabled defaults to on");
+  assert.equal(X.aaShouldDefer({ item: { flags: { ...tech.flags, autoanimations: { isEnabled: true, isCustomized: true, version: 3 } } } }), true,
+    "outdated flags are ignored by Automated Animations, so its presets would apply");
   const katana = { flags: { jjk5e: { rawCEActivities: ["jjkCursedStrike1"], ceCosts: {} } } };
   assert.equal(X.aaShouldDefer({ item: katana, activity: { id: "jjkCursedStrike1" } }), true);
   assert.equal(X.aaShouldDefer({ item: katana, activity: { id: "atk" } }), false, "the sword's own attack keeps its preset");
@@ -35,7 +38,7 @@ test("Splatter colours", () => {
 });
 
 test("Calendaria: one clock advance per group rest; vow notes diff", () => {
-  assert.equal(X.groupRestOptions(0, "long").advanceTime, true);
+  assert.equal(X.groupRestOptions(0, "long").advanceTime, undefined, "first rest: default behaviour");
   assert.equal(X.groupRestOptions(1, "long").advanceTime, false);
   assert.equal(X.groupRestOptions(2, "short").newDay, undefined);
   const vows = [{ id: "a", name: "Silence", active: true, duration: { seconds: 3600, since: 100 } },
@@ -67,7 +70,7 @@ test("runtime: the AA workflow is stopped for JJK items; group rest advances tim
   }
   env.prompts.push("long");
   await env.jjk.groupRest();
-  assert.deepEqual(opts, [true, false, false]);
+  assert.deepEqual(opts, [undefined, false, false]);
 });
 
 test("runtime: Calendaria notes are created for a timed vow and removed when it ends", async () => {
@@ -100,4 +103,20 @@ test("module.json lists the modules as optional, never required", () => {
     assert.ok(rec.includes(id), `${id} recommended`);
     assert.ok(!req.includes(id), `${id} not required`);
   }
+});
+
+test("2.28.1: active effects from JJK items defer; others keep Automated Animations", () => {
+  const jjkItem = { documentName: "Item", flags: { jjk5e: { technique: "Cursed Buds", rev: "1" } } };
+  assert.equal(X.aaShouldDefer({ activeEffect: true, item: { flags: { jjk5e: { kind: "zone" } } } }), true, "a JJK effect");
+  assert.equal(X.aaShouldDefer({ activeEffect: true, item: { flags: {}, parent: jjkItem } }), true, "carried by a JJK item");
+  assert.equal(X.aaShouldDefer({ activeEffect: true, item: { flags: {} }, originItem: jjkItem }), true, "applied by a JJK item");
+  assert.equal(X.aaShouldDefer({ activeEffect: true, item: { flags: {} }, originItem: { flags: {} } }), false, "a Bless spell keeps its preset");
+  assert.equal(X.splatterColor({ tokenFlags: { jjk5e: { summon: { id: "x" } } } }), X.SPLATTER_COLORS.shikigami);
+});
+
+test("2.28.1: a GM-only vow gets a GM-only (secret) Calendaria note", () => {
+  const [e] = X.jjkCalendarEvents({ vows: [{ id: "s", active: true, visibility: "gm", duration: { seconds: 60, since: 0 } }] });
+  assert.equal(e.visibility, "secret");
+  const [p] = X.jjkCalendarEvents({ vows: [{ id: "p", active: true, visibility: "public", duration: { seconds: 60, since: 0 } }] });
+  assert.equal(p.visibility, "visible");
 });
