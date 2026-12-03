@@ -452,7 +452,7 @@ async function syncBackdrop(zone, deleted = false) {
   const existing = ownBackdrops(scene, zone.id);
   const name = !deleted && setting("domainBackdrops", true) ? backdropFor(zone) : null;
   const data = name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.35)) : null;
-  syncDomainFloor(zone, deleted);
+  syncDomainFloor(zone, deleted).catch((err) => console.warn(`${ID} | domain floor`, err));
   try {
     if (!data) { if (existing.length) await scene.deleteEmbeddedDocuments("Drawing", existing.map((d) => d.id)); return; }
     await writeBackdrop(scene, data, existing);
@@ -498,20 +498,21 @@ export function domainFloorLayers(zone, entry = null) {
 const effectManager = () => globalThis.Sequencer?.EffectManager ?? null;
 function endNamed(names) {
   const mgr = effectManager();
-  if (!mgr?.endEffects) return;
-  for (const name of names) { try { Promise.resolve(mgr.endEffects({ name })).catch(() => null); } catch { /* */ } }
+  if (!mgr?.endEffects) return Promise.resolve();
+  return Promise.all(names.map((name) => { try { return Promise.resolve(mgr.endEffects({ name })).catch(() => null); } catch { return null; } }));
 }
 function hasNamed(name) {
   try { return (effectManager()?.getEffects?.({ name }) ?? []).length > 0; } catch { return false; }
 }
 const viewing = (sceneId) => !!sceneId && globalThis.canvas?.scene?.id === sceneId;
-function syncDomainFloor(zone, deleted = false, { keep = false } = {}) {
+async function syncDomainFloor(zone, deleted = false, { keep = false } = {}) {
   if (!isActiveGM() || !zone?.id || zone.flags?.[ID]?.clashZone || !zone.flags?.[ID]?.domain) return;
   // Sequencer draws on the scene being viewed: another scene's floor is drawn when the GM opens it (canvasReady).
   if (!viewing(zone.parent?.id)) return;
   const layers = ["core", "wall", "wave"].map((l) => floorName(zone.id, l));
   if (keep && !deleted && hasNamed(layers[0])) return;
-  endNamed(layers.filter(hasNamed));
+  // Wait for the old layers to end, or the new ones (same names) could be ended with them.
+  await endNamed(layers.filter(hasNamed));
   if (deleted || !sequencerOn() || visualMode() === "off" || !setting("domainFloorFX", true)) return;
   const entry = domainTechniqueOf(zoneActor(zone));
   const motion = !reducedMotion();
@@ -683,7 +684,7 @@ Hooks.once("ready", () => {
     setTimeout(() => {
       try {
         sweepFloors(cv.scene);
-        for (const zone of [...(cv.scene.regions ?? []), ...(cv.scene.templates ?? [])]) syncDomainFloor(zone, false, { keep: true });
+        for (const zone of [...(cv.scene.regions ?? []), ...(cv.scene.templates ?? [])]) syncDomainFloor(zone, false, { keep: true }).catch(() => null);
         for (const a of game.actors ?? []) { const st = a.getFlag?.(ID, "domainState"); if (st?.open && st.clash && !st.clash.resolved) playClash(a, st); }
       } catch (err) { console.warn(`${ID} | floor sync`, err); }
     }, 1500);

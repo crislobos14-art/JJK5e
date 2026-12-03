@@ -4485,6 +4485,7 @@ const pendingTransfig = new WeakMap();
 /** Soul Multiplicity: Body Repel and Polymorphic Soul Isomer spend 2+ transfigured creatures. */
 const SOUL_FUSION = new Set(["Qa1Z5K8PGagni1yp", "DkMPUGZUeB2uIync"]);
 const TRANSFIG_SEEN = new Set();
+const TRANSFIG_BUSY = new Set();
 
 function transfigOrigin(options) {
   const origin = options?.originatingMessage ?? options?.origin;
@@ -4551,7 +4552,13 @@ async function syncSoulsTracker(caster) {
   if (current !== count && caster?.isOwner) await caster.setFlag(MODULE_ID, "techTrackers", { souls: { value: count } });
 }
 
-GM_EXTRA.transfigure = async ({ targetUuid, casterUuid, eventId }) => {
+GM_EXTRA.transfigure = async (payload) => {
+  // One creation at a time per target: dnd5e and Midi-QOL can both report the same hit.
+  if (!payload?.targetUuid || TRANSFIG_BUSY.has(payload.targetUuid)) return false;
+  TRANSFIG_BUSY.add(payload.targetUuid);
+  try { return await transfigureNow(payload); } finally { TRANSFIG_BUSY.delete(payload.targetUuid); }
+};
+async function transfigureNow({ targetUuid, casterUuid, eventId }) {
   if (!game.user.isGM || !eventId || TRANSFIG_SEEN.has(eventId)) return false;
   TRANSFIG_SEEN.add(eventId);
   const target = await fromUuid(targetUuid).catch(() => null);
@@ -4582,9 +4589,9 @@ GM_EXTRA.transfigure = async ({ targetUuid, casterUuid, eventId }) => {
   await syncSoulsTracker(caster).catch(() => null);
   await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Created", { name: esc(target.name), count: count + 1, cap })}</p>
     <button type="button" data-jjk5e-transfig="${esc(caster.uuid)}"><i class="fas fa-users"></i> ${t("Transfig.Reserve")}</button>`);
-  TRANSFIG_APP.app?.rendered && renderSoon(TRANSFIG_APP.app);
+  if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app);
   return true;
-};
+}
 
 GM_EXTRA.storeTransfigured = async ({ sceneId, actorUuid, id }) => {
   if (!game.user.isGM) return false;
@@ -4645,6 +4652,7 @@ function makeTransfigClass() {
         deploy: run(async (caster, copy) => {
           if (!canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
           if (transfigReserveOf(caster).find((r) => r.id === copy.id)?.deployed) return;
+          if (!setting("enableSummoning")) return ui.notifications.warn(t("Transfig.SummonOff"));
           return viaGM("summon", { actorUuid: caster.uuid, name: copy.name, count: 1, userId: game.user.id, sceneId: canvas.scene.id, sourceUuid: copy.uuid });
         }),
         store: run(async (caster, copy) => (game.user.isGM ? GM_EXTRA.storeTransfigured : (p) => viaGM("storeTransfigured", p))(
@@ -4880,7 +4888,7 @@ async function applyDowned(actor) {
     failures: Number(actor.system?.attributes?.death?.failure) || 0, statuses });
   if (!plan) return;
   if (plan.remove) {
-    const ours = actor.effects.filter((e) => e.flags?.jjk5e?.autoDowned);
+    const ours = actor.effects.filter((e) => e.flags?.jjk5e?.autoDowned && [...(e.statuses ?? [])].some((st) => plan.remove.includes(st)));
     if (ours.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ours.map((e) => e.id));
     return;
   }

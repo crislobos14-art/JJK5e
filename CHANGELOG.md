@@ -1,4 +1,8 @@
 # Changelog
+## 2.29.3 - Revisión del código de la 2.29
+- **Transfiguración:** si dnd5e y Midi-QOL avisaban del mismo golpe a la vez, se podían crear dos copias. Ahora solo se crea una. Sacar una criatura al mapa con las invocaciones desactivadas avisa del motivo, en lugar de no hacer nada.
+- **Estado a 0 PG:** curar a un personaje o PNJ importante muerto ya no le quita el estado Muerto; solo despierta al inconsciente. Un PNJ normal marcado como muerto sí vuelve al curarlo.
+- **Suelo del dominio:** al cambiar el tamaño del dominio, el suelo nuevo podía borrarse junto con el viejo. Ahora se espera a que termine el viejo.
 ## 2.29.2 - Limpiar efectos de técnicas
 - **Botón *Limpiar efectos de técnicas*** (escoba) en el menú JJK y en la franja de la ficha (aparece cuando hay efectos, con su número). Quita los efectos que dejaron las técnicas, dotes y rasgos JJK (Restrained de Rain of Light, escudos, Maximum Output, condiciones de dominio, etc.). Antes de quitarlos, enseña la lista para confirmar.
   - **Jugador:** limpia su personaje y sus invocaciones.

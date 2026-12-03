@@ -59,6 +59,8 @@ test("downed: ordinary NPC dies, important NPC and PC fall unconscious, three fa
   assert.equal(T.downedStatus({ type: "npc", hp: 0, statuses: ["dead"] }), null);
   assert.deepEqual(T.downedStatus({ type: "character", hp: 4, statuses: ["unconscious"] }), { remove: ["unconscious"] });
   assert.equal(T.downedStatus({ type: "vehicle", hp: 0 }), null);
+  assert.equal(T.downedStatus({ type: "character", hp: 5, statuses: ["dead"] }), null, "a dead PC stays dead when healed");
+  assert.deepEqual(T.downedStatus({ type: "npc", hp: 5, statuses: ["dead"] }), { remove: ["dead"] });
 });
 
 async function setup() {
@@ -75,7 +77,10 @@ test("GM creates one transfigured copy per event; duplicates, constructs and a f
   const { env, sorcerer, victim, J } = await setup();
   const cap = J.transfigCapOf(sorcerer);
   assert.equal(cap, 3 * 2);
-  assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: sorcerer.uuid, eventId: "m1:a" }), true);
+  const [first, twin] = await Promise.all([
+    J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: sorcerer.uuid, eventId: "m1:a" }),
+    J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: sorcerer.uuid, eventId: "midi:a" })]);
+  assert.deepEqual([first, twin], [true, false], "dnd5e and Midi reporting the same hit at once make one copy");
   assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: sorcerer.uuid, eventId: "m1:a" }), false, "same event");
   assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: sorcerer.uuid, eventId: "m2:a" }), false, "already transfigured");
   const copies = [...env.game.actors].filter((a) => a.flags?.jjk5e?.transfigured);
