@@ -3606,6 +3606,11 @@ async function gmDismiss({ actorUuid, sceneId }) {
 /** Extra GM-side handlers registered by later systems (domains, curses...). */
 const GM_EXTRA = GM_EXTRA_LATE;
 GM_EXTRA.createClone = gmCreateClone;
+GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid }) => {
+  const caster = await fromUuid(actorUuid).catch(() => null);
+  if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return false;
+  return GM_EXTRA.transfigure({ targetUuid, casterUuid: actorUuid, eventId: `manual:${targetUuid}` });
+};
 GM_EXTRA.rejoinClone = gmRejoinClone;
 const GM_QUERY = `${MODULE_ID}.gmRequest`;
 /**
@@ -3614,7 +3619,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone"]);
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -4619,7 +4624,7 @@ function requestTransfiguration(payload) {
  * HP then drops from above 0 to 0, the newest matching card names the caster.
  */
 const TRANSFIG_HITS = new Map();
-const TRANSFIG_WINDOW = 30000;
+const TRANSFIG_WINDOW = 120000;
 function noteTransfigCard(message) {
   if (!isActiveGM() || !setting("transfiguredCreatures") || !message) return;
   let activity = null, item = null;
@@ -4649,10 +4654,13 @@ function transfigTargetMatch(targets, actor) {
 function transfigHpDrop(actor, changes, options) {
   if (!isActiveGM() || !setting("transfiguredCreatures") || actor?.type !== "npc") return;
   const after = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  const known = options?.jjk5eHpBefore !== undefined;
   const before = Number(options?.jjk5eHpBefore);
-  if (after === undefined || !(before > 0) || !(Number(after) <= 0)) return;
+  if (after === undefined || !(Number(after) <= 0) || (known && !(before > 0))) return;
   const now = Date.now();
-  const hit = [...TRANSFIG_HITS.entries()].filter(([, v]) => now - v.at <= TRANSFIG_WINDOW && transfigTargetMatch(v.targets, actor))
+  // Without the HP before the hit (another module's write path), only a card that names this creature counts.
+  const hit = [...TRANSFIG_HITS.entries()].filter(([, v]) => now - v.at <= TRANSFIG_WINDOW
+      && (known ? transfigTargetMatch(v.targets, actor) : v.targets.size > 0 && transfigTargetMatch(v.targets, actor)))
     .sort((a, b) => b[1].at - a[1].at)[0];
   if (!hit) return;
   GM_EXTRA.transfigure({ targetUuid: actor.uuid, casterUuid: hit[1].casterUuid, eventId: `${hit[0]}:${actor.uuid}` })
@@ -4706,6 +4714,7 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }) {
   const check = transfigEligible({ target, caster, before: 1, after: Number(target.system?.attributes?.hp?.value) });
   if (!check.ok) {
     if (check.reason === "construct") await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Construct", { name: esc(target.name) })}</p>`);
+    else ui.notifications.warn(t(`Transfig.Why.${check.reason}`, { name: target.name }));
     return false;
   }
   const cap = transfigCapOf(caster);
@@ -4770,6 +4779,7 @@ function transfigHTML(caster) {
     </li>`).join("");
   return `<div class="jjk-transfig">
     <p class="jjk-transfig-cap"><strong>${rows.length}</strong> / ${cap} <span>${t("Transfig.CapHint")}</span></p>
+    <p><button type="button" data-action="manual"><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Manual")}</button></p>
     ${rows.length ? `<ul class="jjk-transfig-list">${list}</ul>` : `<p class="hint">${t("Transfig.Empty")}</p>`}
   </div>`;
 }
@@ -4785,6 +4795,20 @@ function makeTransfigClass() {
     static DEFAULT_OPTIONS = { id: "jjk5e-transfig-reserve", classes: ["jjk5e-ui", "jjk5e-transfig-app"],
       window: { title: "JJK 5e", icon: "fas fa-users", resizable: true }, position: { width: 420, height: "auto" },
       actions: {
+        // Manual path: the targeted creatures at 0 HP (the GM still checks NPC, not a Construct, room in the reserve).
+        manual: async function () {
+          const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
+          const targets = [...(game.user.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
+          if (!caster?.isOwner) return;
+          if (!targets.length) return ui.notifications.warn(t("Transfig.NeedTarget"));
+          let made = 0;
+          for (const target of targets) {
+            if ((Number(target.system?.attributes?.hp?.value) || 0) > 0) { ui.notifications.warn(t("Transfig.NotDown", { name: target.name })); continue; }
+            if (await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: target.uuid })) made++;
+          }
+          if (!made) ui.notifications.warn(t("Transfig.NoneMade"));
+          renderSoon(this);
+        },
         open: run(async (caster, copy) => copy.sheet?.render({ force: true })),
         deploy: run(async (caster, copy) => {
           if (!canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
@@ -5466,6 +5490,25 @@ async function updateAutomation(actor, { prompt = true } = {}) {
   } finally { automationBusy.delete(actor.uuid); }
   refreshPanels(actor);
   if (prompt) ui.notifications.info(t("Update.Done", { name: actor.name, n }));
+  return n;
+}
+
+/**
+ * 2.29.6: after a module update the GM's client brings every sheet's JJK automation up to date once, silently (only
+ * items without local additions; others still ask in the update window). Before, a fixed feature such as Undaunted
+ * stayed broken on existing sheets until someone pressed "Update automation".
+ */
+async function autoUpdateAutomation() {
+  if (!isActiveGM() || !setting("autoUpdateAutomation")) return 0;
+  const version = game.modules.get(MODULE_ID)?.version ?? "";
+  if (!version || game.settings.get(MODULE_ID, "automationUpdatedFor") === version) return 0;
+  let n = 0;
+  for (const a of game.actors ?? []) {
+    try { if ((await outdatedItems(a)).length) n += await updateAutomation(a, { prompt: false }); }
+    catch (err) { reportError("automation update", err); }
+  }
+  await game.settings.set(MODULE_ID, "automationUpdatedFor", version);
+  if (n) ui.notifications.info(t("Update.Auto", { n, version }));
   return n;
 }
 
@@ -9047,7 +9090,10 @@ Hooks.once("ready", () => {
   Hooks.on("midi-qol.preambleComplete", (workflow) => { try { midiDropCaster(workflow); } catch (err) { reportError("area targets", err); } });
   Hooks.once("ready", () => {
     if (!isActiveGM()) return;
-    for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
+    (async () => {
+      for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) await convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
+      setTimeout(() => autoUpdateAutomation().catch((err) => reportError("automation update", err)), 4000);
+    })();
   });
   Hooks.on("updateActor", (actor, changes) => {
     if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !foundry.utils.hasProperty(changes ?? {}, "system.attributes.death")) return;
@@ -10885,6 +10931,9 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.cleanupAfterCombat.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "selfHealAuto", { name: "JJK5E.Settings.selfHealAuto.Name",
     hint: "JJK5E.Settings.selfHealAuto.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "autoUpdateAutomation", { name: "JJK5E.Settings.autoUpdateAutomation.Name",
+    hint: "JJK5E.Settings.autoUpdateAutomation.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "automationUpdatedFor", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",

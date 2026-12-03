@@ -833,6 +833,10 @@
       "selfHealAuto": {
         "Name": "Aplicar curaciones propias JJK",
         "Hint": "Sin Midi-QOL, un rasgo JJK que te cura a ti mismo (Undaunted…) te cura al tirarlo, sin esperar al botón de la tarjeta."
+      },
+      "autoUpdateAutomation": {
+        "Name": "Actualizar la automatización de las fichas al actualizar el módulo",
+        "Hint": "Una vez por versión del módulo, el cliente del DJ actualiza la automatización JJK de todas las fichas (solo objetos sin añadidos locales). Sin esto, los arreglos solo llegan a una ficha al pulsar Actualizar automatización."
       }
     },
     "Feats": {
@@ -1375,7 +1379,8 @@
       "Done": "{name}: {n} objeto(s) actualizado(s).",
       "DoneWorld": "{n} objeto(s) actualizado(s) en {actors} actor(es).",
       "Notice": "JJK 5e {version}: {n} actor(es) tienen objetos con automatización desactualizada.",
-      "AllActors": "Actualizar automatización de todos los actores"
+      "AllActors": "Actualizar automatización de todos los actores",
+      "Auto": "JJK {version}: automatización actualizada en {n} objeto(s)."
     },
     "Multiclass": {
       "PureBody": "Heavenly Restriction (Pure Body) no puede hacer multiclase",
@@ -2375,7 +2380,18 @@
       "NoScene": "Abre una escena para sacar una criatura transfigurada.",
       "NeedTwo": "Soul Multiplicity necesita al menos dos Criaturas Transfiguradas en tu reserva.",
       "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más).",
-      "SummonOff": "Las invocaciones están desactivadas en este mundo: el DJ debe activarlas para sacar criaturas transfiguradas."
+      "SummonOff": "Las invocaciones están desactivadas en este mundo: el DJ debe activarlas para sacar criaturas transfiguradas.",
+      "Manual": "Transfigurar a la criatura seleccionada (0 PG)",
+      "NeedTarget": "Selecciona primero como objetivo a la criatura a 0 PG.",
+      "NotDown": "{name} no está a 0 PG.",
+      "NoneMade": "No se creó ninguna criatura transfigurada (mira el aviso del DJ).",
+      "Why": {
+        "notNpc": "{name} no es un PNJ: transfigurar a un personaje jugador lo decide la mesa.",
+        "already": "{name} ya es una criatura transfigurada.",
+        "notDown": "{name} no está a 0 PG.",
+        "none": "Transfiguración: falta el lanzador o el objetivo.",
+        "self": "No puedes transfigurarte a ti mismo."
+      }
     },
     "Cleanup": {
       "Title": "Limpiar efectos de técnicas",

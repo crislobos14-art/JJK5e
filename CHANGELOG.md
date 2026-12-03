@@ -1,4 +1,11 @@
 # Changelog
+## 2.29.6 - Los arreglos llegan a las fichas existentes
+- **Causa de que Undaunted siguiera sin curar:** los arreglos de un rasgo solo llegaban a una ficha al pulsar *Actualizar automatización*, así que el Undaunted del Warrior seguía siendo el antiguo, sin curación. Ahora, al entrar el DJ tras actualizar el módulo, se actualiza una vez y en silencio la automatización JJK de todas las fichas (solo los objetos sin añadidos locales). Ajuste *Actualizar la automatización de las fichas al actualizar el módulo*.
+- **Idle Transfiguration:**
+  - La ventana para detectar la muerte pasa de 30 s a 2 minutos, porque entre la salvación, el daño y su aplicación puede pasar más tiempo.
+  - Si otro módulo escribe los PG sin el valor anterior, solo cuenta una tarjeta que nombre a esa criatura.
+  - Nueva vía manual en la reserva: *Transfigurar a la criatura seleccionada (0 PG)*. Selecciona al PNJ caído como objetivo y pulsa el botón. El DJ lo crea sin diálogo, tras comprobar que es un PNJ, que no es un Constructo y que queda hueco en la reserva.
+  - Si el DJ rechaza una transfiguración, avisa del motivo.
 ## 2.29.5 - Pachinko Fever
 - **Expectativa automática.** Las bolas verdes (+10 %), la vara roja (+25 %) y la puerta del tren dorado (+50 %) suben la expectativa sola, hasta 190 %. Se ve en el contador de la técnica. La tirada de apuesta y la de multiplicador suman +1 por cada 10 % sin pedirte el escalado, y la de multiplicador gasta la expectativa. Un 20 avisa del arcoíris.
 - **Jackpot.** Los dados de jackpot detectan el triple y aplican *Jackpot*: la EM se rellena al empezar cada turno y no puedes bajar de 1 PG. Dura 4 rondas, o tu mod. de EM en minutos con Luckiest Sorcerer Alive. On a Roll da ventaja en la siguiente apuesta o multiplicador. The Fever suma un punto de fiebre la primera vez por ronda que el Jackpot te deja en 1 PG.

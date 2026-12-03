@@ -833,6 +833,10 @@
       "selfHealAuto": {
         "Name": "Apply self-healing JJK features",
         "Hint": "Without Midi-QOL, a JJK healing feature that targets yourself (Undaunted…) heals you when you roll it, instead of waiting for the card button."
+      },
+      "autoUpdateAutomation": {
+        "Name": "Update sheet automation after a module update",
+        "Hint": "Once per module version, the GM's client updates the JJK automation of every sheet (only items without local additions). Without it, fixes reach a sheet only when someone presses Update automation."
       }
     },
     "Feats": {
@@ -1375,7 +1379,8 @@
       "Done": "{name}: {n} item(s) updated.",
       "DoneWorld": "{n} item(s) updated on {actors} actor(s).",
       "Notice": "JJK 5e {version}: {n} actor(s) have items with outdated automation.",
-      "AllActors": "Update automation of all actors"
+      "AllActors": "Update automation of all actors",
+      "Auto": "JJK {version}: automation updated on {n} item(s)."
     },
     "Multiclass": {
       "PureBody": "Heavenly Restriction (Pure Body) cannot multiclass",
@@ -2375,7 +2380,18 @@
       "NoScene": "Open a scene to extract a transfigured creature.",
       "NeedTwo": "Soul Multiplicity needs at least two Transfigured Creatures in your reserve.",
       "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve.",
-      "SummonOff": "Summoning is off in this world: the GM must enable it to extract transfigured creatures."
+      "SummonOff": "Summoning is off in this world: the GM must enable it to extract transfigured creatures.",
+      "Manual": "Transfigure the targeted creature (0 HP)",
+      "NeedTarget": "Target the creature at 0 HP first.",
+      "NotDown": "{name} is not at 0 HP.",
+      "NoneMade": "No transfigured creature was made (see the GM's notice).",
+      "Why": {
+        "notNpc": "{name} is not an NPC: transfiguring a player character is the table's call.",
+        "already": "{name} is already a transfigured creature.",
+        "notDown": "{name} is not at 0 HP.",
+        "none": "Transfiguration: missing caster or target.",
+        "self": "You cannot transfigure yourself."
+      }
     },
     "Cleanup": {
       "Title": "Clear technique effects",
