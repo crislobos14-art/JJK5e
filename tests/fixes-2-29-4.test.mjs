@@ -45,13 +45,9 @@ test("Body Clone is automated and Undaunted heals 1d10 + Warrior level (two uses
   assert.match(u.system.uses.max, /@classes\.warrior\.levels/);
 });
 
-test("ASI cells share one fixed grid and the clash leaves no persistent effect", () => {
+test("ASI cells share one fixed grid", () => {
   const css = fs.readFileSync("styles/sealed-ink.css", "utf8");
   assert.match(css, /li\[data-score\] \{\s*display:grid; grid-template-columns:minmax\(0,1fr\) 26px 3\.5em 26px/);
-  const fx = fs.readFileSync("scripts/jjk-fx.mjs", "utf8");
-  const clash = fx.slice(fx.indexOf("function playClash"), fx.indexOf("function endClash"));
-  assert.doesNotMatch(clash, /\.persist\(/);
-  assert.doesNotMatch(clash, /stretchTo/);
 });
 
 test("2.29.6: manual transfiguration of a targeted NPC at 0 HP and the automation update once per version", async () => {

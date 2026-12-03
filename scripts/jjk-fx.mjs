@@ -295,16 +295,23 @@ export function onActorUpdate(actor, changes) {
   if ("domainState" in flags || "-=domainState" in flags) {
     const before = domainMemory.get(actor.uuid) ?? null;
     const now = actor.getFlag?.(ID, "domainState") ?? null;
-    domainMemory.set(actor.uuid, now ? { open: !!now.open, openingId: now.openingId, clash: !!(now.clash && !now.clash.resolved), with: now.clash?.with ?? null } : null);
-    if (now?.open && now.clash && !now.clash.resolved) playClash(actor, now);
-    else if (before?.clash) endClash(actor, before);
-    if (now?.open && now.openingId && now.openingId !== before?.openingId) { playSound(eventSound("domain-open"), { volume: 1 }); shakeScreen("domain", actor, now.sceneId); }
-    else if (before?.open && !now?.open) { playSound(eventSound("domain-close")); lastClose.set(actor.uuid, Date.now()); }
-    if (now?.open && now.clash && !now.clash.resolved && !before?.clash) { playSound(eventSound("domain-clash")); shakeScreen("clash", actor, now.sceneId); }
+    if (now) domainMemory.set(actor.uuid, domainSnapshot(now)); else domainMemory.delete(actor.uuid);
+    if (now?.open && now.openingId && now.openingId !== before?.openingId && hearsDomain(now)) {
+      playSound(eventSound("domain-open"));
+      shakeScreen("domain", actor, now.sceneId);
+    } else if (before?.open && !now?.open && hearsDomain(before)) {
+      playSound(eventSound("domain-close"));
+      lastClose.set(actor.uuid, Date.now());
+    }
+    if (now?.open && now.clash && !now.clash.resolved && !before?.clash) cueDomainClash(actor, now);
   }
 }
 const domainMemory = new Map();
 const lastClose = new Map();
+const domainSnapshot = (state) => ({
+  open: !!state.open, openingId: state.openingId, sceneId: state.sceneId, levelId: state.levelId, tokenUuid: state.tokenUuid,
+  clash: !!state.clash && !state.clash.resolved
+});
 
 /* ------------------------------------------------------------------ 2.23.1: breakthroughs and barriers */
 const seenFx = new Set();
@@ -343,14 +350,21 @@ export function onLedgerUpdate(actor, changes) {
 }
 export function onBarrierRegion(region) {
   const id = region?.flags?.[ID]?.barrierId;
-  if (!id || !remember(`barrier:${id}`)) return;
-  playSound(eventSound("domain-close"), { volume: 0.6 });
-  const shape = region.shapes?.[0];
-  const pts = shape?.type === "polygon" && Array.isArray(shape.points) ? shape.points : null;
-  const centroid = pts?.length >= 2 ? { x: pts.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0) / (pts.length / 2),
-    y: pts.filter((_, i) => i % 2 === 1).reduce((a, b) => a + b, 0) / (pts.length / 2) } : null;
-  const at = shape?.type === "rectangle" ? { x: shape.x + shape.width / 2, y: shape.y + shape.height / 2 } : pts ? centroid : shape ? { x: shape.x, y: shape.y } : null;
-  if (isActiveGM() && at) play("frames", at, { color: "#120d1a", size: 6, below: true });
+  const scene = region?.parent;
+  if (!id || !viewing(scene?.id) || !remember(`barrier:${scene.id}:${id}`)) return;
+  const levels = [...(region.levels ?? [])];
+  if (viewingLevel(levels)) playSound(eventSound("domain-open"), { volume: 0.46 });
+  if (!isActiveGM() || !domainVisualsOn()) return;
+  const area = zoneCircle(region);
+  if (!area) return;
+  const seq = new globalThis.Sequence();
+  const at = { x: area.x, y: area.y };
+  const eff = seq.effect().file(effectFile("frames")).atLocation(at).size(area.r * 2).tint(region.color ?? "#a77fe0")
+    .name(`jjk5e-barrier-raise-${id}`).opacity(0.68).belowTokens().fadeIn(140).fadeOut(400).duration(1250);
+  eff.mask?.(region);
+  if (levels.length) eff.onLevels?.(levels);
+  if (region.uuid) eff.tieToDocuments?.(region);
+  runDomainSequence(seq, "barrier");
 }
 
 export function onEffectCreated(effect) {
@@ -413,21 +427,23 @@ function zoneActor(zone) {
   try { return actorUuid ? globalThis.fromUuidSync?.(actorUuid) ?? null : null; } catch { return null; }
 }
 /** The table entry of the technique behind an actor's domain (its colour and ink shape). */
-function domainTechniqueOf(actor) {
-  const tech = actor?.getFlag?.(ID, "technique") ?? actor?.items?.find?.((i) => i.flags?.[ID]?.technique)?.flags?.[ID]?.technique;
-  const domainItem = actor?.items?.find?.((i) => i.flags?.[ID]?.domainActivity);
-  const resolved = FX_TABLE.techniques[tech] ? tech : domainItem ? techniqueOf(domainItem) : null;
-  return FX_TABLE.techniques[resolved] ?? null;
+function domainTechniqueOf(actor, state) {
+  const castItem = state?.domainItemUuid && actor?.items?.find?.((item) => item.uuid === state.domainItemUuid);
+  const castTechnique = castItem && techniqueOf(castItem);
+  const active = actor?.getFlag?.(ID, "technique");
+  const fallback = actor?.items?.find?.((item) => item.flags?.[ID]?.domainActivity);
+  return FX_TABLE.techniques[castTechnique] ?? FX_TABLE.techniques[active] ?? (fallback && FX_TABLE.techniques[techniqueOf(fallback)]) ?? null;
 }
 function backdropFor(zone) {
   const actor = zoneActor(zone);
   const chosen = actor?.getFlag?.(ID, "domainBackdrop");
   if (chosen === "none") return null;
   if (chosen && FX_TABLE.backdrops.includes(chosen)) return chosen;
-  return domainTechniqueOf(actor)?.backdrop ?? "void";
+  return domainTechniqueOf(actor, actor?.getFlag?.(ID, "domainState"))?.backdrop ?? "void";
 }
 
 const ownBackdrops = (scene, zoneId) => [...(scene?.drawings ?? [])].filter((d) => d.flags?.[ID]?.domainBackdrop && (!zoneId || d.flags[ID].domainBackdrop === zoneId));
+const zoneExists = (scene, id) => !!(scene.regions?.get?.(id) || scene.templates?.get?.(id));
 
 async function writeBackdrop(scene, data, existing) {
   const create = async (d) => {
@@ -450,7 +466,8 @@ async function syncBackdrop(zone, deleted = false) {
   if (!isActiveGM() || !zone?.flags?.[ID]?.domain || zone.flags[ID].clashZone) return;
   const scene = zone.parent;
   const existing = ownBackdrops(scene, zone.id);
-  const name = !deleted && setting("domainBackdrops", true) ? backdropFor(zone) : null;
+  const state = zoneActor(zone)?.getFlag?.(ID, "domainState");
+  const name = !deleted && visibleCaster(scene, state) && setting("domainBackdrops", true) ? backdropFor(zone) : null;
   const data = name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.35)) : null;
   syncDomainFloor(zone, deleted).catch((err) => console.warn(`${ID} | domain floor`, err));
   try {
@@ -458,8 +475,10 @@ async function syncBackdrop(zone, deleted = false) {
     await writeBackdrop(scene, data, existing);
     // The zone can be deleted while the drawing was being written (a domain closed right after opening):
     // a backdrop whose zone is gone is removed at once instead of staying on the map.
-    const zoneGone = !scene.regions?.get?.(zone.id) && !scene.templates?.get?.(zone.id);
-    if (zoneGone) { const late = ownBackdrops(scene, zone.id); if (late.length) await scene.deleteEmbeddedDocuments("Drawing", late.map((d) => d.id)); }
+    if (!zoneExists(scene, zone.id)) {
+      const late = ownBackdrops(scene, zone.id);
+      if (late.length) await scene.deleteEmbeddedDocuments("Drawing", late.map((d) => d.id));
+    }
   } catch (err) { console.warn(`${ID} | domain backdrop`, err); }
 }
 
@@ -473,6 +492,11 @@ export function zoneCircle(zone) {
     if (!xs.length) return null;
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.max(x1 - x0, y1 - y0) / 2 };
+  }
+  if (shape.type === "rectangle") {
+    const { x, y, width, height } = shape;
+    return [x, y, width, height].every(Number.isFinite) && width > 0 && height > 0
+      ? { x: x + width / 2, y: y + height / 2, r: Math.max(width, height) / 2 } : null;
   }
   const r = Math.max(Number(shape.radiusX ?? shape.radius) || 0, Number(shape.radiusY ?? shape.radius) || 0);
   return [shape.x, shape.y, r].every(Number.isFinite) && r > 0 ? { x: shape.x, y: shape.y, r } : null;
@@ -491,43 +515,58 @@ export function domainFloorLayers(zone, entry = null) {
   const at = { x: c.x, y: c.y };
   return [
     { layer: "core", file: effectFile(entry?.shape === "sigil" || !entry?.shape ? "sigil" : entry.shape), at, size: d * 0.92, color, opacity: 0.32, spin: 90000 },
-    { layer: "wall", file: effectFile("ring"), at, size: d * 1.04, color, opacity: 0.55, pulse: 2600 },
-    { layer: "wave", file: effectFile("wave"), at, size: d * 0.6, color, opacity: 0.22, spin: -140000 }
+    { layer: "wall", file: effectFile("ring"), at, size: d * 0.98, color, opacity: 0.46, pulse: 2600 },
+    { layer: "wave", file: effectFile(entry?.shape === "wave" ? "drops" : "wave"), at, size: d * 0.66, color, opacity: 0.24, spin: -140000 }
   ];
 }
 const effectManager = () => globalThis.Sequencer?.EffectManager ?? null;
-function endNamed(names) {
+function endNamed(names, sceneId) {
   const mgr = effectManager();
   if (!mgr?.endEffects) return Promise.resolve();
-  return Promise.all(names.map((name) => { try { return Promise.resolve(mgr.endEffects({ name })).catch(() => null); } catch { return null; } }));
+  return Promise.all(names.map((name) => { try { return Promise.resolve(mgr.endEffects({ name, sceneId })).catch(() => null); } catch { return null; } }));
 }
-function hasNamed(name) {
-  try { return (effectManager()?.getEffects?.({ name }) ?? []).length > 0; } catch { return false; }
+function hasNamed(name, sceneId) {
+  try { return (effectManager()?.getEffects?.({ name, sceneId }) ?? []).length > 0; } catch { return false; }
 }
 const viewing = (sceneId) => !!sceneId && globalThis.canvas?.scene?.id === sceneId;
-async function syncDomainFloor(zone, deleted = false, { keep = false } = {}) {
-  if (!isActiveGM() || !zone?.id || zone.flags?.[ID]?.clashZone || !zone.flags?.[ID]?.domain) return;
-  // Sequencer draws on the scene being viewed: another scene's floor is drawn when the GM opens it (canvasReady).
-  if (!viewing(zone.parent?.id)) return;
+const viewingLevel = (levels) => !levels.length || !globalThis.canvas?.level?.id || levels.includes(globalThis.canvas.level.id);
+const domainVisualsOn = () => sequencerOn() && visualMode() !== "off" && setting("animations", true);
+const floorWrites = new Map();
+export function syncDomainFloor(zone, deleted = false, options = {}) {
+  if (!isActiveGM() || !zone?.id || !zone.parent?.id || zone.flags?.[ID]?.clashZone || !zone.flags?.[ID]?.domain) return Promise.resolve();
+  const key = `${zone.parent.id}:${zone.id}`;
+  const pending = (floorWrites.get(key) ?? Promise.resolve()).catch(() => null).then(() => writeDomainFloor(zone, deleted, options));
+  floorWrites.set(key, pending);
+  return pending.finally(() => { if (floorWrites.get(key) === pending) floorWrites.delete(key); });
+}
+async function writeDomainFloor(zone, deleted, { keep = false }) {
+  const sceneId = zone.parent.id;
+  // Redraw another scene when its canvas is ready. Closures can end its persistent effects remotely.
+  if (!deleted && !viewing(sceneId)) return;
   const layers = ["core", "wall", "wave"].map((l) => floorName(zone.id, l));
-  if (keep && !deleted && hasNamed(layers[0])) return;
+  const actor = zoneActor(zone);
+  const state = actor?.getFlag?.(ID, "domainState");
+  const visible = domainVisualsOn() && setting("domainFloorFX", true) && visibleCaster(zone.parent, state);
+  if (keep && !deleted && visible && layers.every((name) => hasNamed(name, sceneId))) return;
   // Wait for the old layers to end, or the new ones (same names) could be ended with them.
-  await endNamed(layers.filter(hasNamed));
-  if (deleted || !sequencerOn() || visualMode() === "off" || !setting("domainFloorFX", true)) return;
-  const entry = domainTechniqueOf(zoneActor(zone));
+  await endNamed(layers, sceneId);
+  if (deleted || !visible || !viewing(sceneId) || !zoneExists(zone.parent, zone.id)) return;
+  const entry = domainTechniqueOf(actor, state);
   const motion = !reducedMotion();
   try {
     const seq = new globalThis.Sequence();
+    const levels = [...(zone.levels ?? [])];
     for (const l of domainFloorLayers(zone, entry)) {
       const eff = seq.effect().file(l.file).atLocation(l.at).size(l.size).tint(l.color).opacity(l.opacity)
         .belowTokens().persist().name(floorName(zone.id, l.layer)).fadeIn(900).fadeOut(700);
-      const levels = zone.levels ? [...zone.levels] : [];
-      if (levels.length) eff.onLevels?.(levels[0]);
+      eff.mask?.(zone);
+      if (zone.uuid) eff.tieToDocuments?.(zone);
+      if (levels.length) eff.onLevels?.(levels);
       if (motion && l.spin) eff.loopProperty?.("sprite", "rotation", { from: 0, to: l.spin > 0 ? 360 : -360, duration: Math.abs(l.spin) });
       if (motion && l.pulse) { eff.loopProperty?.("sprite", "scale.x", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true });
         eff.loopProperty?.("sprite", "scale.y", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true }); }
     }
-    seq.play();
+    await seq.play();
   } catch (err) { console.warn(`${ID} | domain floor`, err); }
 }
 
@@ -539,45 +578,109 @@ export function clashGeometry(a, b) {
   return { mid, dist, a: { x: a.x, y: a.y, color: a.color ?? "#4b1d6e" }, b: { x: b.x, y: b.y, color: b.color ?? "#c41e3a" } };
 }
 export const clashName = (uuids) => `jjk5e-domain-clash-${[...uuids].sort().join("_").replace(/[^A-Za-z0-9_-]/g, "")}`;
-function domainStateOf(uuid) {
-  try { const a = globalThis.fromUuidSync?.(uuid); return a ? { actor: a, state: a.getFlag?.(ID, "domainState") ?? null } : null; } catch { return null; }
+function domainToken(scene, state) {
+  return state?.tokenUuid ? scene?.tokens?.find?.((token) => token.uuid === state.tokenUuid) : null;
 }
-/**
- * Anime-style clash, played once when the clash starts: both domains surge from their casters with their colours and
- * collide at the midpoint with a flash. 2.29.4: no persistent crack and no stretched arcs (they could stay on the map
- * small and jittering); a mark per clash avoids replaying it on every actor update.
- */
-const CLASH_PLAYED = new Set();
-function playClash(actor, state) {
-  if (!isActiveGM() || !sequencerOn() || visualMode() === "off" || !state?.clash || !viewing(state.sceneId)) return;
-  const peers = [state.clash.with].flat().filter(Boolean);
-  for (const peerUuid of peers) {
-    const peer = domainStateOf(peerUuid);
-    if (!peer?.state?.open || peer.state.sceneId !== state.sceneId) continue;
-    const key = `${clashName([actor.uuid, peerUuid])}:${state.openingId ?? ""}:${peer.state.openingId ?? ""}`;
-    if (CLASH_PLAYED.has(key)) continue;
-    CLASH_PLAYED.add(key);
-    const geo = clashGeometry({ ...state, color: domainTechniqueOf(actor)?.color }, { ...peer.state, color: domainTechniqueOf(peer.actor)?.color });
-    if (!geo) continue;
-    const span = Math.max(Math.min(geo.dist, 2400), 300);
-    try {
-      const seq = new globalThis.Sequence();
-      for (const side of [geo.a, geo.b]) {
-        seq.effect().file(effectFile("vortex")).atLocation({ x: side.x, y: side.y }).size(span * 0.9).tint(side.color)
-          .opacity(0.85).belowTokens().fadeIn(200).fadeOut(500).duration(1800);
-      }
-      seq.wait(900);
-      seq.effect().file(effectFile("burst")).atLocation(geo.mid).size(span * 0.8).tint("#f4efe3").duration(900).fadeOut(400);
-      seq.effect().file(effectFile("wave")).atLocation(geo.mid).size(span * 1.1).tint(geo.a.color).opacity(0.6).belowTokens().duration(1400).fadeOut(600);
-      seq.play();
-    } catch (err) { console.warn(`${ID} | clash`, err); }
+function visibleCaster(scene, state) {
+  const token = domainToken(scene, state);
+  return !state?.tokenUuid || !!token && !token.hidden;
+}
+function hearsDomain(state) {
+  if (!state.sceneId) return true;
+  if (!viewing(state.sceneId) || !viewingLevel(state.levelId ? [state.levelId] : [])) return false;
+  return visibleCaster(globalThis.canvas.scene, state);
+}
+const CLASH_IMPACT_MS = 640;
+function cueDomainClash(actor, state) {
+  if (!state.sceneId || !hearsDomain(state)) return;
+  const scene = globalThis.canvas.scene;
+  const actorIds = [actor.uuid, ...[state.clash.with].flat().filter(Boolean)];
+  const peers = actorIds.filter((uuid) => uuid !== actor.uuid).map((uuid) => {
+    try { return globalThis.fromUuidSync?.(uuid)?.getFlag?.(ID, "domainState"); } catch { return null; }
+  });
+  const states = [state, ...peers];
+  if (states.some((s) => !s?.open || s.sceneId !== scene.id || !hearsDomain(s) || !domainToken(scene, s))) return;
+  const openings = states.map((s) => s.openingId ?? "").sort().join(":");
+  if (!remember(`clash-sound:${state.clash.id ?? clashName(actorIds)}:${openings}`)) return;
+  setTimeout(() => {
+    if (!states.every(hearsDomain)) return;
+    playSound(eventSound("domain-clash"));
+    shakeScreen("clash", actor, scene.id);
+  }, CLASH_IMPACT_MS);
+}
+function runDomainSequence(seq, kind) {
+  Promise.resolve(seq.play()).catch((err) => console.warn(`${ID} | ${kind}`, err));
+}
+
+/** Place the impact in both rules radii, even when one domain is much smaller. */
+export function clashPoint(sides, pixelsPerFoot) {
+  const [a, b] = sides;
+  if (sides.length > 2) {
+    return {
+      x: sides.reduce((total, side) => total + side.x, 0) / sides.length,
+      y: sides.reduce((total, side) => total + side.y, 0) / sides.length
+    };
   }
+  const geo = clashGeometry(a, b);
+  if (!geo?.dist) return geo?.mid ?? null;
+  const min = Math.max(0, 1 - b.radius * pixelsPerFoot / geo.dist);
+  const max = Math.min(1, a.radius * pixelsPerFoot / geo.dist);
+  const t = Number.isFinite(min) && Number.isFinite(max) && max >= min ? (min + max) / 2 : 0.5;
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
-function endClash(actor, before) {
-  for (const k of [...CLASH_PLAYED]) if (k.includes(String(actor.uuid).replace(/[^A-Za-z0-9_-]/g, ""))) CLASH_PLAYED.delete(k);
-  if (!isActiveGM()) return;
-  const peers = [before?.with ?? []].flat();
-  endNamed(peers.map((p) => clashName([actor.uuid, p])).filter(hasNamed));
+
+/** The rules call this once per new clash. A bounded burst, followed by both colours fading into the map. */
+export function animateDomainClash(scene, actors) {
+  if (!isActiveGM() || !domainVisualsOn() || !scene?.id || actors?.length < 2) return;
+  const rect = scene.dimensions?.sceneRect;
+  const grid = Number(scene.grid?.size) || 100;
+  if (!rect || ![rect.x, rect.y, rect.width, rect.height].every(Number.isFinite)) return;
+  const sides = actors.map((actor) => {
+    const state = actor.getFlag?.(ID, "domainState");
+    const entry = domainTechniqueOf(actor, state);
+    return { ...state, token: domainToken(scene, state), color: entry?.color ?? "#a77fe0", shape: entry?.shape ?? "vortex" };
+  });
+  const level = sides[0].levelId ?? null;
+  if (sides.some((s) => s.sceneId !== scene.id || !s.open || !s.token || s.token.hidden || (s.levelId ?? null) !== level
+    || ![s.x, s.y].every(Number.isFinite))) return;
+  const impact = clashPoint(sides, grid / (Number(scene.grid?.distance) || 5));
+  const screenSize = Math.min(rect.width, rect.height);
+  const fit = (point, desired) => Math.max(0, Math.min(desired, 2 * Math.min(point.x - rect.x, rect.x + rect.width - point.x,
+    point.y - rect.y, rect.y + rect.height - point.y)));
+  const motion = !reducedMotion();
+  try {
+    const seq = new globalThis.Sequence();
+    const add = (point, token, shape, color, desired, opacity, duration, destination = null) => {
+      const size = destination ? Math.min(fit(point, desired), fit(destination, desired)) : fit(point, desired);
+      if (size < 1) return null;
+      const fx = seq.effect().file(effectFile(shape));
+      if (viewing(scene.id)) fx.atLocation({ x: point.x, y: point.y });
+      else fx.atLocation(token.uuid, { offset: {
+        x: point.x - token.x - (token.width ?? 1) * grid / 2,
+        y: point.y - token.y - (token.height ?? 1) * grid / 2
+      } });
+      if (level) fx.onLevels?.(level);
+      if (Number.isFinite(token.elevation)) fx.elevation?.(token.elevation, { absolute: true });
+      if (destination && Math.hypot(point.x - destination.x, point.y - destination.y) > 1)
+        fx.moveTowards?.(destination, { ease: "easeInOutCubic", rotate: false });
+      return fx.belowTokens().size(size).tint(color).opacity(opacity).duration(duration).fadeIn(110).fadeOut(360);
+    };
+    if (motion) for (const side of sides) {
+      const surge = { x: side.x + (impact.x - side.x) * 0.15, y: side.y + (impact.y - side.y) * 0.15 };
+      add(surge, side.token, side.shape, side.color, Math.min(3 * grid, screenSize * 0.34), 0.8, CLASH_IMPACT_MS, impact)
+        ?.scaleIn?.(0.35, 560, { ease: "easeOutCubic" });
+    }
+    seq.wait(CLASH_IMPACT_MS);
+    const anchor = sides[0].token;
+    add(impact, anchor, motion ? "burst" : "sigil", "#f4efe3", 2.6 * grid, motion ? 0.78 : 0.5, 800);
+    const after = sides.find((s) => s.clash?.role === "winner") ?? sides[0];
+    if (motion) {
+      add(impact, anchor, "wave", after.color, 4.8 * grid, 0.57, 1340)?.scaleIn?.(0.38, 720, { ease: "easeOutCubic" });
+      const rival = sides.find((s) => s !== after);
+      add(impact, anchor, "ring", rival.color, 3.8 * grid, 0.42, 900);
+    }
+    runDomainSequence(seq, "clash");
+  } catch (err) { console.warn(`${ID} | clash`, err); }
 }
 
 /** Drawings left behind by a lost close (their zone is gone): removed at ready and by the domain cleanup. */
@@ -585,7 +688,7 @@ export async function sweepBackdrops(scenes = game.scenes ?? []) {
   if (!isActiveGM()) return 0;
   let n = 0;
   for (const scene of scenes) {
-    const orphans = ownBackdrops(scene).filter((d) => !scene.regions?.get?.(d.flags[ID].domainBackdrop) && !scene.templates?.get?.(d.flags[ID].domainBackdrop));
+    const orphans = ownBackdrops(scene).filter((d) => !zoneExists(scene, d.flags[ID].domainBackdrop));
     sweepFloors(scene);
     if (!orphans.length) continue;
     try { await scene.deleteEmbeddedDocuments("Drawing", orphans.map((d) => d.id)); n += orphans.length; } catch { /* */ }
@@ -603,10 +706,10 @@ function sweepFloors(scene) {
   for (const e of effects) {
     const name = String(e?.data?.name ?? e?.name ?? "");
     const floor = /^jjk5e-domain-floor-([^-]+)-/.exec(name);
-    if (floor && !scene.regions?.get?.(floor[1]) && !scene.templates?.get?.(floor[1])) stale.push(name);
+    if (floor && !zoneExists(scene, floor[1])) stale.push(name);
     else if (name.startsWith("jjk5e-domain-clash-")) stale.push(name); // 2.29.0–2.29.3 left a persistent crack
   }
-  endNamed([...new Set(stale)]);
+  endNamed([...new Set(stale)], scene.id);
 }
 
 /* ------------------------------------------------------------------ backdrop picker (panel button) */
@@ -656,17 +759,20 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const mod = game.modules.get(ID)?.api;
-  if (mod) mod.fx = { fxFor, playSound, shakeScreen, eventSound, chooseBackdrop, sweepBackdrops, ownImpacts, visualMode, techniqueOf, table: FX_TABLE };
+  if (mod) mod.fx = { fxFor, playSound, shakeScreen, eventSound, chooseBackdrop, sweepBackdrops, ownImpacts, visualMode, techniqueOf,
+    animateDomainClash, table: FX_TABLE };
   for (const actor of game.actors ?? []) {
     const s = actor.getFlag?.(ID, "domainState");
-    if (s) domainMemory.set(actor.uuid, { open: !!s.open, openingId: s.openingId, clash: !!(s.clash && !s.clash.resolved), with: s.clash?.with ?? null });
+    if (s) domainMemory.set(actor.uuid, domainSnapshot(s));
   }
   Hooks.on("createChatMessage", (message) => { try { onChatMessage(message); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("updateActor", (actor, changes) => { try { onActorUpdate(actor, changes); onLedgerUpdate(actor, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("createActiveEffect", (effect) => { try { onEffectCreated(effect); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("createRegion", (region) => { syncBackdrop(region); try { onBarrierRegion(region); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("updateActiveEffect", (effect, changes) => { try { onEffectUpdated(effect, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
-  Hooks.on("updateRegion", (region, changes) => { if ("shapes" in (changes ?? {})) syncBackdrop(region); });
+  Hooks.on("updateRegion", (region, changes) => {
+    if (["shapes", "levels", "elevation"].some((key) => key in (changes ?? {}))) syncBackdrop(region);
+  });
   Hooks.on("deleteRegion", (region) => syncBackdrop(region, true));
   Hooks.on("createMeasuredTemplate", (tpl) => syncBackdrop(tpl));
   Hooks.on("updateMeasuredTemplate", (tpl, changes) => { if (["x", "y", "distance"].some((k) => k in (changes ?? {}))) syncBackdrop(tpl); });
@@ -678,15 +784,22 @@ Hooks.once("ready", () => {
     if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`) || !("domainBackdrop" in (changes.flags[ID] ?? {}) || "-=domainBackdrop" in (changes.flags[ID] ?? {}))) return;
     for (const scene of game.scenes ?? []) for (const zone of [...(scene.regions ?? []), ...(scene.templates ?? [])]) if (zone.flags?.[ID]?.domain === actor.uuid) syncBackdrop(zone);
   });
+  Hooks.on("updateToken", (token, changes) => {
+    if (!isActiveGM() || !Object.hasOwn(changes ?? {}, "hidden")) return;
+    const state = token.actor?.getFlag?.(ID, "domainState");
+    const scene = token.parent;
+    if (state?.tokenUuid !== token.uuid || !state.zone) return;
+    const zone = scene?.getEmbeddedDocument?.(state.zone.kind, state.zone.id);
+    if (zone) syncBackdrop(zone);
+  });
   if (isActiveGM()) setTimeout(() => sweepBackdrops().catch(() => null), 2500);
-  // Floors and clashes live on the viewed scene: redraw the missing ones and end stale ones when the GM opens a scene.
+  // Redraw existing floors on entry. A clash cinematic only plays at the moment the rules register the clash.
   Hooks.on("canvasReady", (cv) => {
     if (!isActiveGM() || !cv?.scene) return;
     setTimeout(() => {
       try {
         sweepFloors(cv.scene);
         for (const zone of [...(cv.scene.regions ?? []), ...(cv.scene.templates ?? [])]) syncDomainFloor(zone, false, { keep: true }).catch(() => null);
-        for (const a of game.actors ?? []) { const st = a.getFlag?.(ID, "domainState"); if (st?.open && st.clash && !st.clash.resolved) playClash(a, st); }
       } catch (err) { console.warn(`${ID} | floor sync`, err); }
     }, 1500);
   });

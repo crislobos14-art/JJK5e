@@ -1,6 +1,20 @@
-# Prueba en vivo 2.29.0
+# Pruebas en vivo de técnicas y dominios
 
-Rama `fix/transfiguracion-dominios-estado-en-mesa`. Hace falta un DJ y un jugador conectados. Anotad en el PR la versión de Foundry, dnd5e, Sequencer y Midi-QOL (si está activo), el commit probado y, en cada fallo, los pasos exactos.
+Usad una escena de prueba con un DJ y un jugador conectados. Anotad en el PR el commit, la versión del módulo, Foundry, dnd5e, Midi-QOL, DAE y Sequencer, y si cada dependencia estaba activa. Repetid los casos de combate con Midi-QOL y DAE activos y en una copia del mundo con la resolución nativa. En modo nativo, el DJ usa los botones de la tarjeta para resolver salvaciones, daño y efectos que requieren confirmación.
+
+## Qué comprobar por actividad
+
+Para cada actividad, registrad el pasaje de V.6, el nombre y el identificador de actividad, el resultado esperado, el observado y una captura o el enlace a la evidencia. Anotad si hay una decisión del DJ prevista. El [inventario de hechizos](../INNATE_SPELL_AUDIT.md) sirve para localizar los datos. La ejecución se comprueba por separado en esta matriz.
+
+| Flujo | Ejemplo | Resultado que se puede comprobar |
+| --- | --- | --- |
+| Lanzamiento y EM | Granite Blast, base y con EM adicional | La ficha refleja el coste base y escalado una vez por lanzamiento. Cancelar el diálogo o carecer de EM deja el saldo intacto. |
+| Ataque y daño | Granite Blast contra una CA conocida | Comparar acierto y fallo. En el acierto, comprobar dados, tipo de daño, resistencia e impacto final en los PG. |
+| Salvación y estado | Rain of Light con un objetivo que supera y otro que falla | Revisar la CD del lanzador, el estado Restringido donde corresponda, su retirada al finalizar y la exclusión del propio lanzador. |
+| Curación y usos | Undaunted en un Warrior con PG perdidos | Recupera `1d10 + nivel de Warrior` dentro de su máximo y gasta un uso. Probar restauración tras descanso y dos usos desde nivel 10. |
+| Contador y recuperación | Power of Words con Cursed Speech | Con gasto automático, registrar EM y PG de cuerdas antes y después de una palabra con escalado y otra con descuento. A 0 cuerdas, intentar otra palabra y comprobar el rechazo antes del cobro. Probar inicio de turno, descanso corto y largo. |
+| Invocación y retirada | Clone, Body Clone y Divine Dogs | Verificar cantidad, dueño, ficha y posición de los tokens. Probar retirada, límite de invocaciones y actualización de recursos. |
+| Área persistente y reacción | Dos expansiones de dominio enfrentadas | Verificar reacción, resolución por refinamiento, visibilidad del área y limpieza de suelo y fondo tras el cierre o cambio de escena. |
 
 ## 1. Idle Transfiguration
 
@@ -22,8 +36,8 @@ Rama `fix/transfiguracion-dominios-estado-en-mesa`. Hace falta un DJ y un jugado
 ## 2. Dominios
 
 1. Abrid un dominio junto al borde del mapa. La Región no debe verse fuera de la capa de Regiones. Con Sequencer debe verse el suelo animado bajo las fichas, y debe poder hacerse clic en las fichas.
-2. Un segundo lanzador defiende con su dominio (reacción). Debe verse el choque en el punto medio y una grieta hasta resolverlo.
-3. Resolved el choque por refinamiento y cerrad el dominio. El suelo, la grieta y el fondo deben desaparecer.
+2. Un segundo lanzador defiende con su dominio (reacción). Ambos clientes deben ver un choque breve en la zona de encuentro. Confirmad que los tokens siguen siendo seleccionables durante la animación.
+3. Resolved el choque por refinamiento y cerrad los dominios. Comprobad que desaparecen las capas del suelo y el fondo asociados a cada cierre y que el choque deja de verse por sí solo.
 4. Cambiad el alcance (encoger el dominio). El suelo debe ajustarse al nuevo tamaño.
 5. Cambiad de escena y volved. No deben quedar capas sueltas.
 6. Cambiad *Área del dominio en el mapa* a «Visible para todos» y comprobad que los dominios abiertos se actualizan.
@@ -32,6 +46,20 @@ Rama `fix/transfiguracion-dominios-estado-en-mesa`. Hace falta un DJ y un jugado
 
 1. PNJ normal a 0 PG fuera de combate: estado Muerto con icono grande. En combate: además queda derrotado.
 2. PNJ importante (casilla *Importante* en la ficha): queda inconsciente y hace tiradas de muerte.
-3. Personaje: queda inconsciente. Con tres fallos de salvación de muerte, pasa a muerto. Al curarlo se quita el estado.
+3. Un personaje a 0 PG queda inconsciente y al recuperar PG se despierta. Repetid hasta tres fallos de salvación de muerte. Ahora la curación ordinaria debe conservar el estado Muerto.
 4. Escribid `-2` en los PG del token o de la ficha. dnd5e lo toma como «restar 2». El valor nunca debe quedar por debajo de 0.
 5. Si se reproduce el «−2 PG» original, anotad cómo se aplicó el daño (tarjeta, Midi, barra del token o macro).
+
+## 4. Clone y Body Clone
+
+1. Con un personaje que ya tenía la técnica antes de actualizar y otro recién creado, lanzad *Clone* como jugador con permiso para controlar al personaje. Anotad cantidad solicitada y creada, EM antes y después, PG y propiedad de los clones. Repetid con escalado.
+2. Lanzad *Body Clone* por 6 EM. Verificad un solo clon adyacente, el reparto de PG y EM, y que solo puede usar Self-Alteration. Intentad crear otro mientras sigue activo.
+3. Usad *Reunirse con el clon* y comprobad que se retira el token y vuelven los PG máximos del lanzador y la EM que le quedaba al clon. Repetid terminando el clon por daño o borrado y comprobad la recuperación de PG máximos.
+4. Probad como jugador sin permiso para crear tokens con DJ activo y después sin DJ activo. Contrastad el aviso y el saldo de EM de cada intento. Repetid desde la ficha y desde la tarjeta de uso, con y sin Midi-QOL.
+
+## 5. Cursed Speech
+
+1. Partid con 10 PG de cuerdas y usad *Run Away* con 2 EM adicionales. El saldo de EM y las cuerdas deben bajar en 4. Probad con Six Eyes y contrastad el coste reducido del recibo con la pérdida de cuerdas.
+2. Cancelad el diálogo, intentad usar la palabra con la reserva de EM vacía y repetid con una transacción de EM rechazada. Comprobad que las cuerdas quedan intactas. Si hay una reserva en revisión, registrad su saldo por separado.
+3. Consumid las últimas cuerdas y verificad que la siguiente palabra se bloquea antes del gasto. A 0 las cuerdas no se recuperan con un turno ni un descanso corto y se restauran con un descanso largo. Anotad aparte el agotamiento, la recuperación por curación y la resolución de cada palabra. Estas reglas requieren revisión individual.
+4. Con gasto de EM manual, registrad la pérdida de cuerdas con el control de su contador. El bloqueo a 0 debe seguir activo.

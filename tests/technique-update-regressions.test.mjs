@@ -64,6 +64,56 @@ test("refreshing a reversal preserves a GM grant already attached to that revers
   assert.equal(item.flags.jjk5e.rev, fresh.flags.jjk5e.rev);
 });
 
+test("the version update repairs existing techniques on an unlinked token from an old Spanish compendium", async () => {
+  const env = createEnv();
+  await env.boot();
+  env.game.modules.get("jjk5e").version = "next";
+  await env.game.settings.set("jjk5e", "dataLanguage", "es");
+
+  const fresh = technique("Body Clone");
+  const old = structuredClone(fresh);
+  const world = "world.jjk5e-techniques";
+  old.flags.jjk5e.rev = "previous-version";
+  delete old.flags.jjk5e.cloneSpawn;
+  delete old.flags.jjk5e.bodyClone;
+  setPack(env, packId, [fresh]);
+  setPack(env, world, [old]);
+  env.context.fetch = async () => ({
+    ok: true, json: async () => ({ "jjk5e-techniques": { [old._id]: { name: "Clon corporal" } } })
+  });
+
+  const data = structuredClone(old);
+  data._stats = { compendiumSource: `Compendium.${world}.Item.${old._id}` };
+  const actor = env.addActor({ type: "npc", items: [data] });
+  const synthetic = env.addActor({ type: "npc", items: [data] });
+  env.game.actors.delete(synthetic.id);
+  env.game.scenes.set("previous-scene", { tokens: [{ actorLink: true, actor }, { actorLink: false, actor: synthetic }] });
+  const local = structuredClone(data);
+  local.system.activities.local = { name: "Personal action", type: "utility" };
+  const customActor = env.addActor({ type: "npc", items: [local] });
+
+  assert.equal(await env.jjk.autoUpdateAutomation(), 2);
+  for (const owner of [actor, synthetic]) {
+    const item = owner.items.get(old._id);
+    assert.equal(item.name, "Clon corporal");
+    assert.equal(item.flags.jjk5e.rev, fresh.flags.jjk5e.rev);
+    assert.deepEqual(item.flags.jjk5e.cloneSpawn, fresh.flags.jjk5e.cloneSpawn);
+  }
+  assert.equal(customActor.items.get(old._id).system.activities.local.name, "Personal action");
+  assert.equal(customActor.items.get(old._id).flags.jjk5e.rev, "previous-version");
+  assert.equal(await env.jjk.autoUpdateAutomation(), 0);
+
+  const newCaster = env.addActor({
+    type: "character", system: { details: { level: 20 } },
+    flags: { jjk5e: { technique: fresh.flags.jjk5e.technique } }
+  });
+  assert.equal(await env.jjk.syncTechnique(newCaster, { notify: false }), 1);
+  const granted = newCaster.items.find(item => item.name === "Clon corporal");
+  assert.equal(granted.flags.jjk5e.rev, fresh.flags.jjk5e.rev);
+  assert.deepEqual(granted.flags.jjk5e.cloneSpawn, fresh.flags.jjk5e.cloneSpawn);
+  assert.deepEqual(env.errors, []);
+});
+
 test("choosing Dark and Light across old and new compendia keeps the existing technique items", async () => {
   const env = createEnv();
   await env.boot();
