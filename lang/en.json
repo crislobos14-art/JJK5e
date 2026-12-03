@@ -817,6 +817,10 @@
       "techniqueFeatsAsSpells": {
         "Name": "Technique feats in the Spells tab",
         "Hint": "Technique feats that are used like the technique (for example Irradiated Light) become Innate Technique spells on the sheet, tagged \"Technique feat\". They keep the same id, activities and CE cost."
+      },
+      "selfAreaTargets": {
+        "Name": "Area techniques never hit the caster",
+        "Hint": "A JJK technique centred on you (Rain of Light, Dark of Dawn…) targets the creatures inside its area when you place it, and never you. With Midi-QOL the caster is removed from the targets."
       }
     },
     "Feats": {

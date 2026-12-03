@@ -4711,6 +4711,59 @@ function tagTechniqueFeats(app, element) {
 }
 
 /* -------------------------------------------- */
+/*  Area techniques around yourself (2.29)        */
+/* -------------------------------------------- */
+
+// A JJK save technique centred on the caster ("in a 10 ft radius around yourself") targets the creatures inside its
+// area, never the caster. Without targets dnd5e applies the card's effects to the controlled token, so the caster
+// ended up Restrained by their own Rain of Light. With Midi-QOL the caster is removed from the workflow targets.
+function selfAreaActivity(activity) {
+  if (!activity?.item?.flags?.jjk5e?.technique) return false;
+  if (!["save", "damage", "attack"].includes(activity.type)) return false;
+  const units = activity.range?.units ?? activity.item?.system?.range?.units;
+  return units === "self" && !!activity.target?.template?.type && activity.target?.affects?.type !== "self";
+}
+function pointInArea(doc, x, y, elevation = 0) {
+  try {
+    if (typeof doc?.testPoint === "function") return !!doc.testPoint({ x, y, elevation }, elevation);
+    if (typeof doc?.object?.testPoint === "function") return !!doc.object.testPoint({ x, y, elevation }, elevation);
+    const shape = doc?.object?.shape;
+    if (shape?.contains) return shape.contains(x - doc.x, y - doc.y);
+  } catch { /* */ }
+  return false;
+}
+function areaTargets(activity, areas) {
+  const caster = activity.actor;
+  const own = caster?.getActiveTokens?.() ?? [];
+  const hostileOnly = activity.target?.affects?.type === "enemy";
+  const allyOnly = activity.target?.affects?.type === "ally";
+  const mine = own[0]?.document?.disposition ?? 0;
+  return (canvas?.tokens?.placeables ?? []).filter((tk) => {
+    if (!tk.actor || own.includes(tk) || tk.actor === caster || tk.document.hidden) return false;
+    if (hostileOnly && tk.document.disposition === mine) return false;
+    if (allyOnly && tk.document.disposition !== mine) return false;
+    const c = tk.center;
+    return areas.some((a) => pointInArea(a, c.x, c.y, tk.document.elevation ?? 0));
+  });
+}
+function targetSelfArea(activity, created) {
+  if (!setting("selfAreaTargets") || !selfAreaActivity(activity) || game.modules.get("midi-qol")?.active) return;
+  const areas = [created].flat().map((c) => c?.document ?? c).filter(Boolean);
+  if (!areas.length) return;
+  const ids = areaTargets(activity, areas).map((tk) => tk.id);
+  if (typeof canvas?.tokens?.setTargets === "function") canvas.tokens.setTargets(ids);
+  else game.user?.updateTokenTargets?.(ids);
+}
+function midiDropCaster(workflow) {
+  if (!setting("selfAreaTargets") || !selfAreaActivity(workflow?.activity)) return;
+  const own = new Set((workflow.actor?.getActiveTokens?.() ?? []).flatMap((tk) => [tk, tk.document]));
+  for (const set of [workflow.targets, workflow.hitTargets, workflow.saveTargets]) {
+    if (!set?.delete) continue;
+    for (const tk of [...set]) if (own.has(tk) || tk?.actor === workflow.actor) set.delete(tk);
+  }
+}
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -8576,6 +8629,19 @@ Hooks.once("ready", () => {
     if (a?.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
   });
   Hooks.on("renderActorSheetV2", (app, element) => tagTechniqueFeats(app, element));
+  // Placed regions (Foundry v14) and the older measured templates: target the creatures inside, never the caster.
+  Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => { try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); } });
+  Hooks.on("dnd5e.createActivityTemplate", (activity) => {
+    // Old templates are previews until placed: target once the template of this activity exists.
+    if (!selfAreaActivity(activity)) return;
+    const id = Hooks.on("createMeasuredTemplate", (doc, _options, userId) => {
+      if (userId !== game.user.id || doc.flags?.dnd5e?.origin !== activity.uuid) return;
+      Hooks.off("createMeasuredTemplate", id);
+      setTimeout(() => { try { targetSelfArea(activity, [doc]); } catch (err) { reportError("area targets", err); } }, 50);
+    });
+    setTimeout(() => Hooks.off("createMeasuredTemplate", id), 120000);
+  });
+  Hooks.on("midi-qol.preambleComplete", (workflow) => { try { midiDropCaster(workflow); } catch (err) { reportError("area targets", err); } });
   Hooks.once("ready", () => {
     if (!isActiveGM()) return;
     for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
@@ -10408,6 +10474,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.transfiguredCreatures.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "techniqueFeatsAsSpells", { name: "JJK5E.Settings.techniqueFeatsAsSpells.Name",
     hint: "JJK5E.Settings.techniqueFeatsAsSpells.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "selfAreaTargets", { name: "JJK5E.Settings.selfAreaTargets.Name",
+    hint: "JJK5E.Settings.selfAreaTargets.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",

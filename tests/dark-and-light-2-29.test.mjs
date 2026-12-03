@@ -38,3 +38,28 @@ test("Irradiated Light becomes an Innate Technique spell with the same id, activ
   assert.equal(s.flags.jjk5e.asSpell, undefined);
   assert.equal(featShownAsSpell({ type: "feat", name: "Other", flags: {} }), false);
 });
+
+test("Rain of Light around yourself targets the creatures inside, never the caster (and only enemies for Dark of Dawn)", async () => {
+  const { createEnv } = await import("./harness/foundry-mock.mjs");
+  const env = createEnv();
+  await env.boot();
+  const J = env.jjk;
+  const casterActor = { id: "c" };
+  const me = { id: "t0", actor: casterActor, center: { x: 0, y: 0 }, document: { disposition: 1, hidden: false, elevation: 0 } };
+  const foe = { id: "t1", actor: { id: "f" }, center: { x: 50, y: 0 }, document: { disposition: -1, hidden: false, elevation: 0 } };
+  const ally = { id: "t2", actor: { id: "a" }, center: { x: 0, y: 50 }, document: { disposition: 1, hidden: false, elevation: 0 } };
+  const far = { id: "t3", actor: { id: "x" }, center: { x: 900, y: 0 }, document: { disposition: -1, hidden: false, elevation: 0 } };
+  casterActor.getActiveTokens = () => [me];
+  env.context.canvas = { tokens: { placeables: [me, foe, ally, far] } };
+  globalThis.canvas = env.context.canvas;
+  const area = { testPoint: ({ x, y }) => Math.hypot(x, y) <= 100 };
+  const rain = { type: "save", actor: casterActor, item: { flags: { jjk5e: { technique: "Dark and Light" } } }, range: { units: "self" }, target: { template: { type: "radius" }, affects: { type: "creature" } } };
+  assert.equal(J.selfAreaActivity(rain), true);
+  assert.deepEqual(J.areaTargets(rain, [area]).map((t) => t.id), ["t1", "t2"]);
+  const dawn = { ...rain, target: { template: { type: "radius" }, affects: { type: "enemy" } } };
+  assert.deepEqual(J.areaTargets(dawn, [area]).map((t) => t.id), ["t1"]);
+  const workflow = { activity: rain, actor: casterActor, targets: new Set([me, foe]), saveTargets: new Set([me]) };
+  J.midiDropCaster(workflow);
+  assert.deepEqual([...workflow.targets].map((t) => t.id), ["t1"]);
+  assert.equal(workflow.saveTargets.size, 0);
+});
