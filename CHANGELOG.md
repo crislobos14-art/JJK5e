@@ -1,4 +1,6 @@
 # Changelog
+## 2.29.8 - Las áreas de Dark and Light no afectan al lanzador con Midi-QOL
+- **Rain of Light, Dark of Dawn y demás técnicas centradas en ti.** Con Midi-QOL, el lanzador aparecía en la lista de salvaciones y recibía daño y efectos. Midi añade los tokens del área al colocar la plantilla, después del primer filtro del módulo. Ahora el lanzador se quita de los objetivos, salvaciones, impactos y efectos en cada paso del flujo de Midi, y también de la selección de objetivos. Las técnicas de área que dicen «hostiles» solo afectan a enemigos, y las de aliados, solo a aliados.
 ## 2.29.7 - Técnicas en mesa y choque de dominios
 - **Fichas existentes y compendios en español.** La actualización incluye los tokens desvinculados de todas las escenas. Si una copia traducida se quedó atrás, las fichas reciben la automatización del módulo con la traducción disponible. También se usa al conceder una técnica desde esa copia.
 - **Clone y Body Clone.** El DJ crea los clones en la escena del lanzador, en casillas distintas y dentro del mapa. Un intento fallido devuelve la EM que la actividad hubiera cobrado. Body Clone reparte PG y EM cuando aparece el token.

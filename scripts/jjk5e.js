@@ -5188,10 +5188,29 @@ function targetSelfArea(activity, created) {
 }
 function midiDropCaster(workflow) {
   if (!setting("selfAreaTargets") || !selfAreaActivity(workflow?.activity)) return;
-  const own = new Set((workflow.actor?.getActiveTokens?.() ?? []).flatMap((tk) => [tk, tk.document]));
-  for (const set of [workflow.targets, workflow.hitTargets, workflow.saveTargets]) {
+  const caster = workflow.actor;
+  const ownTokens = caster?.getActiveTokens?.() ?? [];
+  const mine = (ownTokens[0]?.document ?? workflow.token?.document ?? workflow.token)?.disposition ?? 0;
+  const affects = workflow.activity?.target?.affects?.type;
+  const drop = (tk) => {
+    const doc = tk?.document ?? tk;
+    const actor = tk?.actor ?? doc?.actor;
+    if (!doc) return false;
+    // Never the caster (any of its tokens); "enemy"/"ally" areas also respect disposition.
+    const casterTokenUuid = (workflow.token?.document ?? workflow.token)?.uuid;
+    if (actor === caster || ownTokens.some((own) => own === tk || own.document === doc) || (casterTokenUuid && doc.uuid === casterTokenUuid)) return true;
+    if (affects === "enemy" && doc.disposition === mine) return true;
+    if (affects === "ally" && doc.disposition !== mine) return true;
+    return false;
+  };
+  for (const key of ["targets", "hitTargets", "hitTargetsEC", "saveTargets", "saves", "failedSaves", "applicationTargets", "effectTargets"]) {
+    const set = workflow[key];
     if (!set?.delete) continue;
-    for (const tk of [...set]) if (own.has(tk) || tk?.actor === workflow.actor) set.delete(tk);
+    for (const tk of [...(set.documents ?? []), ...set]) if (drop(tk)) set.delete(tk);
+  }
+  // Midi selects the template's tokens as the user's targets too: keep the selection consistent.
+  if (game.user?.targets?.size && [...game.user.targets].some(drop) && typeof canvas?.tokens?.setTargets === "function") {
+    canvas.tokens.setTargets([...game.user.targets].filter((tk) => !drop(tk)).map((tk) => tk.id));
   }
 }
 
@@ -9491,7 +9510,10 @@ Hooks.once("ready", () => {
     });
     setTimeout(() => Hooks.off("createMeasuredTemplate", id), 120000);
   });
-  Hooks.on("midi-qol.preambleComplete", (workflow) => { try { midiDropCaster(workflow); } catch (err) { reportError("area targets", err); } });
+  // Midi adds the template's tokens after the preamble (template placement), so filter at every stage that reads targets.
+  for (const stage of ["preambleComplete", "templatePlaced", "preValidateRoll", "preCheckSaves", "postCheckSaves", "preDamageRoll", "preApplyDynamicEffects"]) {
+    Hooks.on(`midi-qol.${stage}`, (workflow) => { try { midiDropCaster(workflow); } catch (err) { reportError("area targets", err); } });
+  }
   Hooks.once("ready", () => {
     if (!isActiveGM()) return;
     (async () => {
