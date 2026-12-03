@@ -2,6 +2,8 @@
 ## 2.29.7 - Técnicas en mesa y choque de dominios
 - **Fichas existentes y compendios en español.** La actualización incluye los tokens desvinculados de todas las escenas. Si una copia traducida se quedó atrás, las fichas reciben la automatización del módulo con la traducción disponible. También se usa al conceder una técnica desde esa copia.
 - **Clone y Body Clone.** El DJ crea los clones en la escena del lanzador, en casillas distintas y dentro del mapa. Un intento fallido devuelve la EM que la actividad hubiera cobrado. Body Clone reparte PG y EM cuando aparece el token.
+- **Clone en combate (V.6).** Los clones gastan la EM y los usos de rasgos de su creador. En combate solo actúan en su turno (las reacciones quedan libres) y hacen un único ataque por turno, aunque tengas Ataque adicional. Los Body Clone conservan su propia EM y sus PG.
+- **Four is a Party.** El intercambio (acción adicional, 1 EM) cambia la posición y los PG actuales con el clon seleccionado, o con el único clon de la escena. Si caes a 0 PG con un clon activo, recibes una tarjeta para pasar a uno de ellos, que te da sus PG actuales y desaparece. Desde el nivel 11, un clon puede crear clones desde su casilla con tu EM, y cuentan contra tu límite.
 - **Cursed Speech.** Power of Words resta de las cuerdas vocales la EM gastada, incluidos el escalado y los descuentos. A 0 PG de cuerdas, bloquea el uso de palabras y añade un nivel de agotamiento hasta recuperar la voz. Al aplicar el efecto de Return tras fallar la salvación, el DJ retira la invocación.
 - **Barreras y dominios.** Las capas animadas quedan bajo los tokens y se recortan al área del dominio. En un choque, se ven los colores de ambos lanzadores y un impacto con sonido. La animación termina por sí sola.
 

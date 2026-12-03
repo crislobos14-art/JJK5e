@@ -32,6 +32,7 @@ import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToA
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect } from "./jjk5e-character-tools.mjs";
 import { TRANSFIG_FOLDER, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   downedStatus } from "./jjk5e-transfiguration.mjs";
+import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
@@ -390,8 +391,18 @@ class JJKImportMenu extends (AppV2 ?? FormApplication) {
 /*  Cursed Energy pool                           */
 /* -------------------------------------------- */
 
+/** The creator of a combat clone (Clone technique), or null. Body Clones keep their own resources. */
+function combatCloneCreator(actor) {
+  const flags = actor?.isToken ? actor.token?.flags?.[MODULE_ID] : null;
+  if (!isCombatClone(flags)) return null;
+  try { const creator = fromUuidSync(flags.cloneOrigin); return creator?.documentName === "Actor" && creator !== actor ? creator : null; }
+  catch { return null; }
+}
 function findPool(actor) {
   if (!actor) return null;
+  // V.6 Clone: "Any cursed energy or features used is treated as if you spent it" — a clone uses its creator's pool.
+  const creator = combatCloneCreator(actor);
+  if (creator) return findPool(creator);
   const pools = actor.items.filter((i) => i.flags?.jjk5e?.cePool);
   if (!pools.length) return null;
   return pools.sort((a, b) => (Number(b.system.uses?.max) || 0) - (Number(a.system.uses?.max) || 0))[0];
@@ -1613,11 +1624,15 @@ function registerActivityHooks() {
     const cloneTok = activity.item?.actor?.token?.flags?.jjk5e;
     // A Body Clone (Idle Transfiguration) keeps Self-Alteration; every other technique feature stays blocked.
     const selfAlteration = cloneTok?.bodyClone && baseName(activity.item) === "Alteration" && /Self-Alteration/i.test(activity.name ?? "");
-    if (cloneTok?.cloneOrigin && activity.item.flags?.jjk5e?.technique && !selfAlteration) {
+    if (cloneTok?.bodyClone && activity.item.flags?.jjk5e?.technique && !selfAlteration) {
       ui.notifications.warn(t("Notify.CloneNoTech"));
       return false;
     }
-    if (isCloneCreation(activity) && !canCreateClone(activity.actor ?? activity.item.actor, 1, { body: isBodyClone(activity) })) return false;
+    if (isCombatClone(cloneTok) && cloneUseRefused(activity)) return false;
+    if (isCloneCreation(activity)) {
+      const user = activity.actor ?? activity.item.actor;
+      if (!canCreateClone(combatCloneCreator(user) ?? user, 1, { body: isBodyClone(activity), source: cloneSourceToken(user, canvas?.scene) })) return false;
+    }
     if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
@@ -1713,6 +1728,7 @@ function registerActivityHooks() {
   Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
+    noteCloneAttack(activity);
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
     const swapping = item?.flags?.jjk5e?.tokenSwap?.[activity.id];
     const selection = swapping && (SWAP_SELECTIONS.get(usageConfig) ?? selectedSwap(activity));
@@ -1732,7 +1748,8 @@ function registerActivityHooks() {
       const selected = CLONE_SELECTIONS.get(usageConfig);
       const sceneId = selected?.sceneId ?? canvas?.scene?.id;
       const sourceId = selected?.sourceId ?? cloneSourceToken(actor, canvas?.scene)?.id;
-      const made = await Promise.resolve().then(() => viaTech("createClone", { actorUuid: actor.uuid, sceneId, sourceId,
+      // A clone creating a clone (Four is a Party) creates it for its creator, from the clone's space.
+      const made = await Promise.resolve().then(() => viaTech("createClone", { actorUuid: (combatCloneCreator(actor) ?? actor).uuid, sceneId, sourceId,
         itemId: item.id, activityId: activity.id, scaling: Number(usageConfig?.scaling ?? 0),
         maximumBenefit: maximumModeFor(activity, usageConfig),
         receipt: transactional ? results?.message?.getFlag?.(MODULE_ID, "ceReceipt") ?? ceContext(activity, usageConfig)?.id : null }))
@@ -1943,7 +1960,9 @@ function cloneSourceToken(actor, scene, sourceId = null) {
   const matches = (tk) => tk && (actor.isToken ? tk.uuid === actor.token?.uuid : tk.actorLink && tk.actorId === actor.id);
   if (sourceId) {
     const selected = scene.tokens.get(sourceId);
-    return matches(selected) ? selected : null;
+    // Four is a Party: a clone of this actor can be the source of a new clone.
+    const ownClone = selected && isCombatClone(selected.flags?.[MODULE_ID]) && selected.flags[MODULE_ID].cloneOrigin === actor.uuid;
+    return matches(selected) || ownClone ? selected : null;
   }
   const controlled = canvas?.scene?.id === scene.id && canvas.tokens?.controlled?.find(tk => matches(tk.document));
   return controlled?.document ?? scene.tokens.find(matches) ?? null;
@@ -3394,8 +3413,9 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (activity.item?.flags?.jjk5e?.domainActivity && activity.item.flags.jjk5e.domainActivity !== activity.id &&
       !canUseDomainActivity(activity.actor ?? activity.item.actor, activity)) return false;
   if (isCloneCreation(activity)) {
-    const actor = activity.actor ?? activity.item.actor;
-    const scene = canvas?.scene, source = cloneSourceToken(actor, scene);
+    const user = activity.actor ?? activity.item.actor;
+    const scene = canvas?.scene, source = cloneSourceToken(user, scene);
+    const actor = combatCloneCreator(user) ?? user;
     if (!canCreateClone(actor, cloneQuantity(activity, usageConfig), { body: isBodyClone(activity), scene, source })) return false;
     if (usageConfig) CLONE_SELECTIONS.set(usageConfig, { sceneId: scene.id, sourceId: source.id });
   }
@@ -3788,6 +3808,7 @@ async function gmDismiss({ actorUuid, sceneId }) {
 /** Extra GM-side handlers registered by later systems (domains, curses...). */
 const GM_EXTRA = GM_EXTRA_LATE;
 GM_EXTRA.createClone = gmCreateClone;
+GM_EXTRA.cloneSwap = gmCloneSwap;
 GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid }) => {
   const caster = await fromUuid(actorUuid).catch(() => null);
   if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return false;
@@ -3801,7 +3822,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget"]);
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -5357,6 +5378,114 @@ async function feverPoint(actor) {
   const max = Number(actor.system?.attributes?.prof) || 2;
   await actor.setFlag(MODULE_ID, "techTrackers", { fever: { value: Math.min(max, (Number(tr.value) || 0) + 1), round } });
   await chat(actor, `<p>🔥 ${t("Pachinko.Fever")}</p>`);
+}
+
+/* -------------------------------------------- */
+/*  Clone: turns, attacks, shared resources (2.29.8) */
+/* -------------------------------------------- */
+
+// Attacks made by each combat clone in its creator's current turn: token uuid -> { key, n }.
+const CLONE_ATTACKS = new Map();
+const isAttackActivity = (activity) => activity?.type === "attack" || !!activity?.attack?.type?.value;
+function creatorsTurnNow(creator) {
+  const c = game.combat?.combatant;
+  if (!c) return true;
+  return c.actor === creator || c.actorId === creator?.id || c.token?.actor === creator || c.actor?.uuid === creator?.uuid;
+}
+function cloneUseRefused(activity) {
+  const actor = activity.actor ?? activity.item?.actor;
+  const token = actor?.token;
+  const creator = combatCloneCreator(actor);
+  if (!token || !creator) return false;
+  const key = cloneTurnKey(game.combat);
+  const seen = CLONE_ATTACKS.get(token.uuid);
+  const gate = cloneActivityGate({
+    inCombat: !!key, creatorsTurn: creatorsTurnNow(creator), isReaction: activity.activation?.type === "reaction",
+    isAttack: isAttackActivity(activity), attacksThisTurn: key && seen?.key === key ? seen.n : 0,
+    isTechnique: !!activity.item?.flags?.jjk5e?.technique,
+    createsClone: CLONE_CREATORS.has(baseName(activity.item)), fourIsAParty: creator.items.some((i) => baseName(i) === "Four is a Party")
+  });
+  if (!gate.ok) {
+    ui.notifications.warn(t(gate.reason === "technique" ? "Notify.CloneNoTech" : `Clone.${gate.reason === "oneAttack" ? "OneAttack" : "NotYourTurn"}`));
+    return true;
+  }
+  // Uses are shared: a feature the creator has used up is used up for the clone too.
+  const own = creator.items.get(activity.item?.id);
+  const uses = own?.system?.uses;
+  if (own && Number(uses?.max) > 0 && Number(uses?.value ?? (Number(uses.max) - Number(uses.spent || 0))) <= 0) {
+    ui.notifications.warn(t("Clone.NoUses", { name: own.name }));
+    return true;
+  }
+  return false;
+}
+function noteCloneAttack(activity) {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const key = cloneTurnKey(game.combat);
+  if (!key || !actor?.token || !combatCloneCreator(actor) || !isAttackActivity(activity)) return;
+  const seen = CLONE_ATTACKS.get(actor.token.uuid);
+  CLONE_ATTACKS.set(actor.token.uuid, { key, n: seen?.key === key ? seen.n + 1 : 1 });
+}
+/** Feature uses spent by a clone are spent by its creator (same item id on the base actor). */
+function cloneUsesBefore(item, changes, options) {
+  if (!foundry.utils.hasProperty(changes ?? {}, "system.uses.spent") || item.flags?.jjk5e?.cePool) return;
+  if (!combatCloneCreator(item.parent)) return;
+  options.jjk5eCloneUses = Number(item.system?.uses?.spent) || 0;
+}
+async function cloneUsesAfter(item, changes, options, userId) {
+  if (userId !== game.user.id || options?.jjk5eCloneUses === undefined) return;
+  const creator = combatCloneCreator(item.parent);
+  const own = creator?.items?.get(item.id);
+  const delta = (Number(foundry.utils.getProperty(changes, "system.uses.spent")) || 0) - options.jjk5eCloneUses;
+  if (!own?.isOwner || !delta) return;
+  const max = Number(own.system?.uses?.max) || 0;
+  const next = Math.max(0, Math.min(max || Infinity, (Number(own.system.uses.spent) || 0) + delta));
+  await own.update({ "system.uses.spent": next }, { jjk5eCloneShare: true });
+}
+
+/* Four is a Party: swap bodies with a clone (bonus action, 1 CE), or move into one at 0 HP. */
+function ownClonesOnScene(creator, scene = canvas?.scene) {
+  return [...(scene?.tokens ?? [])].filter((tk) => isCombatClone(tk.flags?.[MODULE_ID]) && tk.flags[MODULE_ID].cloneOrigin === creator.uuid
+    && (Number(tk.actor?.system?.attributes?.hp?.value) || 0) > 0);
+}
+function chosenClone(creator) {
+  const clones = ownClonesOnScene(creator);
+  const targeted = [...(game.user.targets ?? [])].map((tk) => tk.document ?? tk).filter((d) => clones.includes(d));
+  if (targeted.length === 1) return targeted[0];
+  return clones.length === 1 ? clones[0] : null;
+}
+async function gmCloneSwap({ actorUuid, cloneUuid, transfer = false }) {
+  const creator = await fromUuid(actorUuid).catch(() => null);
+  const clone = await fromUuid(cloneUuid).catch(() => null);
+  const scene = clone?.parent;
+  if (!creator || !clone || !scene || clone.flags?.[MODULE_ID]?.cloneOrigin !== creator.uuid || !isCombatClone(clone.flags[MODULE_ID])) return false;
+  const body = cloneSourceToken(creator, scene);
+  if (!body || !clone.actor) return false;
+  const ch = creator.system.attributes.hp, kh = clone.actor.system.attributes.hp;
+  const hp = cloneSwapHP({ casterHP: ch.value, casterMax: ch.effectiveMax ?? ch.max, cloneHP: kh.value, cloneMax: kh.effectiveMax ?? kh.max });
+  const a = { x: body.x, y: body.y }, b = { x: clone.x, y: clone.y };
+  await scene.updateEmbeddedDocuments("Token", [{ _id: body.id, ...b }, ...(transfer ? [] : [{ _id: clone.id, ...a }])], { animate: false, teleport: true });
+  await creator.update({ "system.attributes.hp.value": hp.caster }, { jjk5eCloneSwap: true });
+  if (transfer) await clone.delete();
+  else await clone.actor.update({ "system.attributes.hp.value": hp.clone }, { jjk5eCloneSwap: true });
+  return true;
+}
+async function fourIsAPartyUse(activity) {
+  if (activity?.id !== FOUR_IS_A_PARTY_SWAP || baseName(activity.item) !== "Four is a Party") return;
+  const creator = combatCloneCreator(activity.actor) ?? activity.actor ?? activity.item?.actor;
+  const clone = chosenClone(creator);
+  if (!clone) return ui.notifications.warn(t("Clone.ChooseClone"));
+  const done = await viaTech("cloneSwap", { actorUuid: creator.uuid, cloneUuid: clone.uuid });
+  if (done) await chat(creator, `<p><i class="fas fa-people-arrows"></i> ${t("Clone.Swapped", { name: esc(clone.name) })}</p>`);
+}
+/** At 0 HP with Four is a Party and a clone active, offer to move into a clone. */
+function offerCloneTransfer(actor, changes) {
+  if (!isActiveGM() || actor?.isToken || !actor?.items?.some?.((i) => baseName(i) === "Four is a Party")) return;
+  const hp = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  if (hp === undefined || Number(hp) > 0) return;
+  const clones = ownClonesOnScene(actor, game.scenes.find((s) => s.tokens.some((tk) => tk.actorLink && tk.actorId === actor.id)) ?? canvas?.scene);
+  if (!clones.length) return;
+  const buttons = clones.map((tk) => `<button type="button" data-jjk5e-clone-transfer="${esc(tk.uuid)}" data-actor="${esc(actor.uuid)}">${esc(tk.name)} · ${Number(tk.actor?.system?.attributes?.hp?.value) || 0} ${t("Clone.HP")}</button>`).join("");
+  chat(actor, `<p><i class="fas fa-ghost"></i> ${t("Clone.TransferOffer")}</p>${buttons}`, privateTo(actor)).catch((err) => reportError("four is a party", err));
 }
 
 /* -------------------------------------------- */
@@ -9277,6 +9406,17 @@ Hooks.once("ready", () => {
     if (!isActiveGM()) return;
     const actor = combat?.combatant?.actor;
     if (actor && jackpotEffectOf(actor)) refillJackpotCE(actor).catch((err) => reportError("jackpot", err));
+  });
+  Hooks.on("preUpdateItem", (item, changes, options) => { try { cloneUsesBefore(item, changes, options); } catch (err) { reportError("clone uses", err); } });
+  Hooks.on("updateItem", (item, changes, options, userId) => { cloneUsesAfter(item, changes, options, userId).catch((err) => reportError("clone uses", err)); });
+  Hooks.on("dnd5e.postUseActivity", (activity) => { fourIsAPartyUse(activity).catch((err) => reportError("four is a party", err)); });
+  Hooks.on("updateActor", (actor, changes) => { try { offerCloneTransfer(actor, changes); } catch (err) { reportError("four is a party", err); } });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-clone-transfer]") ?? []) b.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const done = await viaTech("cloneSwap", { actorUuid: b.dataset.actor, cloneUuid: b.dataset.jjk5eCloneTransfer, transfer: true });
+      if (done) b.closest(".message-content")?.querySelectorAll("[data-jjk5e-clone-transfer]").forEach((x) => { x.disabled = true; });
+    });
   });
   Hooks.on("createChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("updateChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
