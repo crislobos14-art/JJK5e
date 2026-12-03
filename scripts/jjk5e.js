@@ -637,13 +637,13 @@ async function doSpendCE(actor, amount, label = "", { exact = false } = {}) {
   if (actual !== 0) update["flags.jjk5e.ceHistory"] = [...(Array.isArray(previousHistory) ? previousHistory.slice(-29) : []),
     {label:String(label || t("CE.Name")).slice(0,160),amount:actual,balance:result.remaining,state:"adjusted",time:Date.now()}];
   await pool.update(update, { jjk5eCE: true });
-  if (actual !== 0) recordCEUndo(actor, previous, result.remaining, label || t("CE.Name"));
+  const undoId = actual !== 0 ? recordCEUndo(actor, previous, result.remaining, label || t("CE.Name")) : null;
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
   if (setting("ceChat")) {
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
     await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} CE `
       + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
-      + ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" title="${esc(t("Tools.UndoCE"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left"></i></button></p>`,
+      + (undoId ? ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" data-undo-id="${undoId}" title="${esc(t("Tools.UndoCE"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left"></i></button>` : "") + `</p>`,
     privateTo(actor));
   }
   return true;
@@ -4952,7 +4952,12 @@ Hooks.once("ready", async () => {
   Hooks.on("dnd5e.advancementManagerComplete", async (manager) => {
     const actor = manager?.actor;
     if (!actor?.isOwner) return;
-    if (LEVEL_DOWN_PENDING.delete(actor.uuid)) await lowerExperience(actor, characterLevel(actor));
+    // Only when this completion is the level-down itself (a closed manager leaves the entry; it is checked here).
+    const wanted = LEVEL_DOWN_PENDING.get(actor.uuid);
+    if (wanted !== undefined) {
+      LEVEL_DOWN_PENDING.delete(actor.uuid);
+      if (characterLevel(actor) === wanted) await lowerExperience(actor, wanted);
+    }
     await dedupeMulticlass(actor);
     if (actor.getFlag(MODULE_ID, "technique")) await syncTechnique(actor);
     await applyScaling(actor);
@@ -5989,7 +5994,7 @@ async function levelUp(actor) {
  * choices). A class at its last level cannot go down here (that would delete the class). Experience above the new level's
  * cap is lowered to that level's start, so the level-up button does not reappear at once.
  */
-const LEVEL_DOWN_PENDING = new Set();
+const LEVEL_DOWN_PENDING = new Map();
 async function levelDown(actor) {
   actor = requireActor(actor);
   if (!actor) return;
@@ -6015,7 +6020,7 @@ async function levelDown(actor) {
   if (!ok) return false;
   const manager = AM.forLevelChange(actor, cls.id, -1);
   // XP is lowered only once dnd5e finishes the change (closing the manager cancels everything).
-  if (manager.steps.length) { LEVEL_DOWN_PENDING.add(actor.uuid); return manager.render({ force: true }); }
+  if (manager.steps.length) { LEVEL_DOWN_PENDING.set(actor.uuid, characterLevel(actor) - 1); return manager.render({ force: true }); }
   await cls.update({ "system.levels": cls.system.levels - 1 });
   await lowerExperience(actor, characterLevel(actor));
   await dedupeMulticlass(actor);
@@ -7657,7 +7662,7 @@ async function setNpcMultiattack(actor, input = null) {
   if (!input) return null;
   const count = clamp(Math.floor(Number(input.count) || 0), 2, 8);
   const item = input.itemId ? choices.find((i) => i.id === input.itemId) ?? null : null;
-  const data = { name: t("NpcQuick.MultiName"), type: "feat", img: "icons/skills/melee/strike-sword-steel-yellow.webp",
+  const data = { name: t("NpcQuick.MultiName"), type: "feat", img: "icons/svg/sword.svg",
     system: { description: { value: `<p>${esc(multiattackText(count, item))}</p>` }, type: { value: "monster", subtype: "" },
       activities: { jjkMultiattack00: { _id: "jjkMultiattack00", type: "utility", name: t("NpcQuick.MultiName"),
         activation: { type: "action", value: 1 } } } },
@@ -7732,8 +7737,15 @@ async function applyArchetype(actor, id = null) {
 async function levelToTarget(actor, target = null) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
-  const cls = actor.items.find((i) => i.type === "class");
-  if (!cls) { ui.notifications.warn(t("LevelUp.NoClass")); return false; }
+  const classes = actor.items.filter((i) => i.type === "class");
+  if (!classes.length) { ui.notifications.warn(t("LevelUp.NoClass")); return false; }
+  let cls = classes[0];
+  if (classes.length > 1) {
+    const id = await promptField(t("Tools.LevelTo"), `<p>${t("LevelUp.Which")}</p><select name="cls" style="width:100%">${
+      classes.map((c) => `<option value="${c.id}">${esc(c.name)} (${c.system.levels})</option>`).join("")}</select>`, "cls");
+    cls = actor.items.get(id);
+    if (!cls) return false;
+  }
   target ??= await promptNumber(t("Tools.LevelTo"), t("Tools.LevelToHint", { level: characterLevel(actor) }), Math.min(20, characterLevel(actor) + 1));
   const delta = levelsToAdd(characterLevel(actor), target);
   if (!delta) return false;
@@ -7752,16 +7764,18 @@ function reviewSnapshot(actor) {
   const pool = findPool(actor);
   const tech = canonicalTechnique(actor.getFlag(MODULE_ID, "technique"));
   return {
-    type: actor.type, level: characterLevel(actor), technique: tech || null,
+    type: actor.type, technique: tech || null,
     heavenly: isHeavenlyOnly(actor) || actor.items.some((i) => i.type === "class" && i.system?.identifier === "heavenly-restriction"),
     classes: actor.items.filter((i) => i.type === "class").map((c) => ({ name: c.name, levels: Number(c.system.levels) || 0 })),
     ceAbility: actor.getFlag(MODULE_ID, "ceAbility") ?? null, hasPool: !!pool, poolMax: pool ? poolMax(pool) : 0,
     abilities: Object.fromEntries(ABILITY_ORDER.map((k) => [k, Number(actor.system.abilities?.[k]?.value) || 10])),
     hpMax: Number(actor.system.attributes?.hp?.max) || 0,
-    items: actor.items.map((i) => ({ name: i.name, type: i.type, level: Number(i.flags?.jjk5e?.level) || 0,
+    level: techniqueLevel(actor) || characterLevel(actor),
+    items: actor.items.map((i) => ({ name: i.name, type: i.type,
+      level: Number(i.flags?.jjk5e?.reversal ? i.flags.jjk5e.reversalLevel ?? i.flags.jjk5e.level : i.flags?.jjk5e?.level) || 0,
       technique: i.flags?.jjk5e?.technique ? canonicalTechnique(i.flags.jjk5e.technique) : null,
       foreignOk: !!(i.flags?.jjk5e?.reversal || i.flags?.jjk5e?.custom || i.flags?.jjk5e?.borrowed),
-      duplicateOk: !!i.flags?.jjk5e?.cePool || i.type === "feat" && !i.flags?.jjk5e }))
+      duplicateOk: !!i.flags?.jjk5e?.cePool || (i.type === "feat" && !i.flags?.jjk5e?.technique) }))
   };
 }
 function reviewHTML(actor, problems) {
@@ -7782,15 +7796,19 @@ async function reviewActor(actor) {
 /** Undo of the last cursed energy change (doSpendCE records it) and of the last breakthrough event (GM). */
 const CE_UNDO = new Map();
 function recordCEUndo(actor, before, after, label) {
-  if (actor?.uuid) CE_UNDO.set(actor.uuid, { before, after, label: String(label ?? ""), at: Date.now() });
+  if (!actor?.uuid) return null;
+  const id = foundry.utils.randomID();
+  CE_UNDO.set(actor.uuid, { id, before, after, label: String(label ?? ""), at: Date.now() });
+  return id;
 }
-async function undoLastCE(actor) {
+async function undoLastCE(actor, id = null) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
   if (ceAuthorityEnabled() && !game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
   const record = CE_UNDO.get(actor.uuid);
   const pool = findPool(actor);
-  if (!pool || !canUndo(record, poolValue(pool))) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
+  // A chat card undoes only its own change, and only while it is still the latest one.
+  if (!pool || (id && record?.id !== id) || !canUndo(record, poolValue(pool))) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
   CE_UNDO.delete(actor.uuid);
   return queueCE(actor, () => doSpendCE(actor, poolValue(pool) - record.before, t("Tools.UndoLabel", { label: record.label }), { exact: true }));
 }
@@ -7798,7 +7816,9 @@ async function undoLastBreakthrough(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
   if (!game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
-  const ev = [...(readLedger(actor.flags?.[MODULE_ID]).events ?? [])].reverse().find((e) => e.delta && !String(e.id).startsWith("undo:"));
+  const events = readLedger(actor.flags?.[MODULE_ID]).events ?? [];
+  const undone = new Set(events.filter((e) => String(e.id).startsWith("undo:")).map((e) => String(e.id).slice(5)));
+  const ev = [...events].reverse().find((e) => e.delta && !String(e.id).startsWith("undo:") && !undone.has(String(e.id)));
   if (!ev) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
   return addBreakthrough(actor, -ev.delta, t("Tools.UndoLabel", { label: ev.reason ?? ev.kind }), { kind: "correction", eventId: `undo:${ev.id}` });
 }
@@ -7872,7 +7892,7 @@ function makeGMTableClass() {
         hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
         hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(Number(a.system.attributes.hp.max) || 0, (Number(a.system.attributes.hp.value) || 0) + 1) })),
         ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
-        open: act((a) => a.sheet?.render(true))
+        open: act((a) => a.sheet?.render({ force: true }))
       } };
     get title() { return t("Tools.GMTable"); }
     async _renderHTML() { return gmTableHTML(); }
@@ -8003,7 +8023,7 @@ async function openReference(query = null) {
     <select name="p" size="${Math.min(12, hits.length)}" style="width:100%">${hits.map((h, i) =>
       `<option value="${i}" title="${esc(referenceExcerpt(h.text, query))}">${esc(h.name)} — ${esc(h.journal)}</option>`).join("")}</select>`, "p");
   const hit = hits[Number(pick)];
-  if (hit) hit.page?.parent?.sheet?.render(true, { pageId: hit.page.id });
+  if (hit) hit.page?.parent?.sheet?.render({ force: true, pageId: hit.page.id });
   return hits;
 }
 
@@ -13474,11 +13494,16 @@ Hooks.once("ready", () => {
     });
   }
   Hooks.on("renderChatMessageHTML", (message, html) => {
-    for (const b of html?.querySelectorAll?.("[data-jjk5e-ce-undo]") ?? []) b.addEventListener("click", async (ev) => {
-      ev.preventDefault();
-      const actor = await fromUuid(b.dataset.jjk5eCeUndo).catch(() => null);
-      if (actor?.isOwner && await undoLastCE(actor)) b.disabled = true;
-    });
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-ce-undo]") ?? []) {
+      // Only the client that made the change keeps its undo record; elsewhere, or once superseded, the button is hidden.
+      let actor = null;
+      try { actor = fromUuidSync(b.dataset.jjk5eCeUndo); } catch { actor = null; }
+      if (!actor?.isOwner || CE_UNDO.get(actor.uuid)?.id !== b.dataset.undoId) { b.remove(); continue; }
+      b.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        if (await undoLastCE(actor, b.dataset.undoId)) b.remove();
+      });
+    }
     for (const b of html?.querySelectorAll?.("[data-jjk5e-rct]") ?? []) b.addEventListener("click", async (ev) => {
       ev.preventDefault();
       const doc = await fromUuid(b.dataset.jjk5eRct).catch(() => null);
