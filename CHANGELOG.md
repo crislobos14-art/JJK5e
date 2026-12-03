@@ -1,4 +1,10 @@
 # Changelog
+## 2.29.2 - Limpiar efectos de técnicas
+- **Botón *Limpiar efectos de técnicas*** (escoba) en el menú JJK y en la franja de la ficha (aparece cuando hay efectos, con su número). Quita los efectos que dejaron las técnicas, dotes y rasgos JJK (Restrained de Rain of Light, escudos, Maximum Output, condiciones de dominio, etc.). Antes de quitarlos, enseña la lista para confirmar.
+  - **Jugador:** limpia su personaje y sus invocaciones.
+  - **DJ:** elige entre toda la escena (todos los tokens y los combatientes) o solo un personaje.
+  - **Se conservan** los votos y sus castigos, el daño al alma, el agotamiento (burnout), las mejoras de puntuación de EM, el estado a 0 PG y los efectos que no son de JJK.
+- Al terminar un combate, el DJ recibe una tarjeta privada con el botón, si quedan efectos de técnicas. Ajuste *Ofrecer limpiar efectos al terminar el combate*.
 ## 2.29.1 - Fuerza o Destreza según la clase
 - **Ataques con el mejor modificador permitido.** dnd5e usaba Fuerza en las armas cuerpo a cuerpo aunque un rasgo permitiera otra característica. Ahora elige el modificador más alto que permitan tus rasgos, tanto para el ataque como para el daño:
   - **Martial Arts (Heavenly Restriction):** Destreza en los golpes sin armas y las armas marciales.

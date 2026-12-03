@@ -825,6 +825,10 @@
       "featureAttackAbilities": {
         "Name": "Característica de ataque según rasgos",
         "Hint": "Martial Arts y Quick Strikes permiten usar Destreza en los golpes sin armas y en sus armas; Cursed Imbuement y Curse Enhanced Body, tu característica de EM. dnd5e usa el modificador más alto. Los golpes sin armas de Warrior y Juggernaut siguen con Fuerza."
+      },
+      "cleanupAfterCombat": {
+        "Name": "Ofrecer limpiar efectos al terminar el combate",
+        "Hint": "Al terminar un combate, el DJ recibe una tarjeta privada con un botón para limpiar los efectos de técnicas que queden en la escena. Los jugadores limpian los suyos desde el menú JJK o la ficha."
       }
     },
     "Feats": {
@@ -2367,6 +2371,15 @@
       "NoScene": "Abre una escena para sacar una criatura transfigurada.",
       "NeedTwo": "Soul Multiplicity necesita al menos dos Criaturas Transfiguradas en tu reserva.",
       "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más)."
+    },
+    "Cleanup": {
+      "Title": "Limpiar efectos de técnicas",
+      "Scope": "¿Limpiar los efectos de técnicas de todos los tokens de la escena y del combate, o solo de este personaje?",
+      "AllScene": "Toda la escena",
+      "None": "No hay efectos de técnicas que limpiar.",
+      "Confirm": "¿Quitar {count} efecto(s) de técnicas? Se conservan los votos, el daño al alma, el agotamiento, las mejoras de puntuación de EM y el estado a 0 PG.",
+      "Done": "Efectos de técnicas quitados: {count}.",
+      "CombatEnded": "Terminó el combate. Quedan efectos de técnicas en la escena."
     }
   }
 }
