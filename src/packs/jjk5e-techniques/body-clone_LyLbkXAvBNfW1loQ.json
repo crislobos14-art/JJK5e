@@ -88,9 +88,15 @@
    "technique": "Idle Transfiguration",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Duplicate your actor with half current/max HP and CE; it acts after you and can only use Self-Alteration.",
+   "automationNotes": "Action (6 CE): the GM places a clone token next to you with half your current and max HP and half your CE (you lose them while it exists). One at a time. It can only use Self-Alteration. The chat card has Rejoin: you get back the max HP and its remaining CE.",
    "automation": "automated",
-   "rev": "b14638dfaf"
+   "rev": "57167446c2",
+   "cloneSpawn": {
+    "mnV7x8492brd81Dd": true
+   },
+   "bodyClone": {
+    "mnV7x8492brd81Dd": true
+   }
   }
  },
  "folder": "sz7xFTLSgxx5bxtq",

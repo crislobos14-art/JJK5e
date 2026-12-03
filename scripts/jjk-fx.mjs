@@ -542,35 +542,39 @@ export const clashName = (uuids) => `jjk5e-domain-clash-${[...uuids].sort().join
 function domainStateOf(uuid) {
   try { const a = globalThis.fromUuidSync?.(uuid); return a ? { actor: a, state: a.getFlag?.(ID, "domainState") ?? null } : null; } catch { return null; }
 }
-/** Anime-style clash: both domains surge from their casters, collide at the midpoint and a crack holds there until it resolves. */
+/**
+ * Anime-style clash, played once when the clash starts: both domains surge from their casters with their colours and
+ * collide at the midpoint with a flash. 2.29.4: no persistent crack and no stretched arcs (they could stay on the map
+ * small and jittering); a mark per clash avoids replaying it on every actor update.
+ */
+const CLASH_PLAYED = new Set();
 function playClash(actor, state) {
   if (!isActiveGM() || !sequencerOn() || visualMode() === "off" || !state?.clash || !viewing(state.sceneId)) return;
   const peers = [state.clash.with].flat().filter(Boolean);
   for (const peerUuid of peers) {
     const peer = domainStateOf(peerUuid);
     if (!peer?.state?.open || peer.state.sceneId !== state.sceneId) continue;
-    const name = clashName([actor.uuid, peerUuid]);
-    if (hasNamed(name)) continue;
+    const key = `${clashName([actor.uuid, peerUuid])}:${state.openingId ?? ""}:${peer.state.openingId ?? ""}`;
+    if (CLASH_PLAYED.has(key)) continue;
+    CLASH_PLAYED.add(key);
     const geo = clashGeometry({ ...state, color: domainTechniqueOf(actor)?.color }, { ...peer.state, color: domainTechniqueOf(peer.actor)?.color });
     if (!geo) continue;
-    const span = Math.max(geo.dist, 300);
+    const span = Math.max(Math.min(geo.dist, 2400), 300);
     try {
       const seq = new globalThis.Sequence();
       for (const side of [geo.a, geo.b]) {
-        seq.effect().file(effectFile("vortex")).atLocation({ x: side.x, y: side.y }).size(span * 0.9).tint(side.color).opacity(0.85)
-          .belowTokens().fadeIn(200).fadeOut(500).duration(1800);
-        seq.effect().file(effectFile("arcs")).atLocation({ x: side.x, y: side.y }).stretchTo?.(geo.mid).tint(side.color).duration(1400).fadeOut(300);
+        seq.effect().file(effectFile("vortex")).atLocation({ x: side.x, y: side.y }).size(span * 0.9).tint(side.color)
+          .opacity(0.85).belowTokens().fadeIn(200).fadeOut(500).duration(1800);
       }
       seq.wait(900);
       seq.effect().file(effectFile("burst")).atLocation(geo.mid).size(span * 0.8).tint("#f4efe3").duration(900).fadeOut(400);
-      seq.effect().file(effectFile("crack")).atLocation(geo.mid).size(span * 0.55).tint(geo.a.color).opacity(0.8)
-        .belowTokens().persist().name(name).fadeIn(400).fadeOut(600)
-        .loopProperty?.("sprite", "rotation", { from: -4, to: 4, duration: 900, pingPong: true });
+      seq.effect().file(effectFile("wave")).atLocation(geo.mid).size(span * 1.1).tint(geo.a.color).opacity(0.6).belowTokens().duration(1400).fadeOut(600);
       seq.play();
     } catch (err) { console.warn(`${ID} | clash`, err); }
   }
 }
 function endClash(actor, before) {
+  for (const k of [...CLASH_PLAYED]) if (k.includes(String(actor.uuid).replace(/[^A-Za-z0-9_-]/g, ""))) CLASH_PLAYED.delete(k);
   if (!isActiveGM()) return;
   const peers = [before?.with ?? []].flat();
   endNamed(peers.map((p) => clashName([actor.uuid, p])).filter(hasNamed));
@@ -600,12 +604,9 @@ function sweepFloors(scene) {
     const name = String(e?.data?.name ?? e?.name ?? "");
     const floor = /^jjk5e-domain-floor-([^-]+)-/.exec(name);
     if (floor && !scene.regions?.get?.(floor[1]) && !scene.templates?.get?.(floor[1])) stale.push(name);
-    else if (name.startsWith("jjk5e-domain-clash-") && !engineClashOpen(scene)) stale.push(name);
+    else if (name.startsWith("jjk5e-domain-clash-")) stale.push(name); // 2.29.0–2.29.3 left a persistent crack
   }
   endNamed([...new Set(stale)]);
-}
-function engineClashOpen(scene) {
-  return [...(game.actors ?? [])].some((a) => { const s = a.getFlag?.(ID, "domainState"); return s?.open && s.sceneId === scene.id && s.clash && !s.clash.resolved; });
 }
 
 /* ------------------------------------------------------------------ backdrop picker (panel button) */

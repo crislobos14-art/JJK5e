@@ -1,4 +1,11 @@
 # Changelog
+## 2.29.4 - Transfiguración, Body Clone, Undaunted y choque de dominios
+- **Idle Transfiguration funciona aunque tire el jugador o use Midi-QOL.** Antes la copia se pedía desde el cliente del jugador y necesitaba el ajuste de peticiones al DJ y su aprobación, así que no pasaba nada. Ahora el DJ lo detecta solo. Ve la tarjeta de la técnica con daño necrótico y, si un PNJ objetivo baja a 0 PG en los 30 s siguientes, crea el transfigurado. Un PNJ que muere por otra causa no se transfigura.
+- **Body Clone automatizado.** Por 6 EM, el DJ coloca el clon junto a ti con la mitad de tus PG actuales y máximos y la mitad de tu EM, que pierdes mientras exista. Solo puede haber uno, y solo puede usar Self-Alteration. La tarjeta tiene *Reunirse con el clon*, que te devuelve los PG máximos y su EM restante. Si el clon muere o se borra, recuperas los PG máximos. Los clones (también los de Clone) ya no fallan cuando el jugador no puede crear tokens: los crea el DJ.
+- **Undaunted cura.** Ahora es una curación de 1d10 + nivel de Warrior, con un uso por descanso (dos desde el nivel 10). Sin Midi-QOL, las curaciones JJK sobre ti mismo se aplican al tirarlas. Ajuste *Aplicar curaciones propias JJK*.
+- **Choque de dominios.** Se quitó la grieta persistente y los arcos estirados, que se quedaban en el mapa pequeños y temblando. El choque se reproduce una vez, sin dejar restos, y se limpian los que dejaron las versiones 2.29.0–2.29.3.
+- **Tabla de subida de características.** Todas las casillas tienen la misma rejilla (nombre, −, valor, +). Ya no se descolocan según el ancho del nombre.
+- **Midi-QOL más ágil.** Tras un Black Flash, el ataque ya no espera a la animación de Dice So Nice ni a The Zone (el ×3 sigue listo antes del daño). Además, la característica de ataque guarda en caché los rasgos del actor, y la franja de la ficha calcula los efectos una sola vez.
 ## 2.29.3 - Revisión del código de la 2.29
 - **Transfiguración:** si dnd5e y Midi-QOL avisaban del mismo golpe a la vez, se podían crear dos copias. Ahora solo se crea una. Sacar una criatura al mapa con las invocaciones desactivadas avisa del motivo, en lugar de no hacer nada.
 - **Estado a 0 PG:** curar a un personaje o PNJ importante muerto ya no le quita el estado Muerto; solo despierta al inconsciente. Un PNJ normal marcado como muerto sí vuelve al curarlo.

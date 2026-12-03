@@ -136,16 +136,21 @@
   color:var(--jjk-bone); padding:9px; border-left:3px solid var(--jjk-seal); background:var(--jjk-card);
   font-weight:700;
 }
+/* 2.29.4: every score cell has the same fixed grid (name | − | value | +), so no cell wraps differently. */
+.jjk-sealed-surface .ability-scores > label, .jjk-sealed-surface .ability-scores > .jjk-sealed-asi-points { grid-column:1 / -1; }
 .jjk-sealed-surface .ability-scores li[data-score] {
-  display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:7px; margin:0;
-  border:1px solid var(--jjk-edge); background:var(--jjk-card); min-width:0;
+  display:grid; grid-template-columns:minmax(0,1fr) 26px 3.5em 26px; align-items:center; column-gap:5px; row-gap:2px;
+  padding:7px; margin:0; border:1px solid var(--jjk-edge); background:var(--jjk-card); min-width:0;
 }
-.jjk-sealed-surface .ability-scores li[data-score] > label:first-child { flex:1 1 100px; min-width:0; }
+.jjk-sealed-surface .ability-scores li[data-score] > label:first-child { grid-column:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.jjk-sealed-surface .ability-scores li[data-score] > .minus { grid-column:2; }
 .jjk-sealed-surface .ability-scores li[data-score] > input[type=number] {
-  flex:0 0 3.5em; width:3.5em; text-align:center; font-variant-numeric:tabular-nums; font-weight:700;
+  grid-column:3; width:100%; text-align:center; font-variant-numeric:tabular-nums; font-weight:700;
 }
-.jjk-sealed-surface .ability-scores li[data-score] > button { flex:0 0 26px; min-height:26px; }
-.jjk-sealed-surface .jjk-sealed-asi-summary { flex:1 1 100%; text-align:end; font-size:11px; font-variant-numeric:tabular-nums; }
+.jjk-sealed-surface .ability-scores li[data-score] > .plus { grid-column:4; }
+.jjk-sealed-surface .ability-scores li[data-score] > button { width:26px; min-height:26px; justify-self:center; }
+.jjk-sealed-surface .ability-scores li[data-score] > :is(.delta,.locked) { grid-column:1 / -1; justify-self:end; }
+.jjk-sealed-surface .jjk-sealed-asi-summary { grid-column:1 / -1; text-align:end; font-size:11px; font-variant-numeric:tabular-nums; }
 .jjk-sealed-surface .jjk5e-asi { border-color:var(--jjk-edge); border-radius:0; }
 .jjk-sealed-surface .jjk5e-asi-buttons button.active { background:var(--jjk-bone); color:var(--jjk-ink); border-color:var(--jjk-bone); box-shadow:inset 3px 0 var(--jjk-seal); }
 .jjk-sealed-feat-browser { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; margin-top:8px; }
@@ -188,7 +193,11 @@
 @keyframes jjk-sealed-reveal { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
 @container (max-width:420px) {
   .jjk-sealed-surface .jjk-sealed-feat-browser { grid-template-columns:minmax(0,1fr); }
-  .jjk-sealed-surface .ability-scores li[data-score] > label:first-child { flex-basis:100%; }
+  .jjk-sealed-surface .ability-scores li[data-score] { grid-template-columns:26px minmax(0,1fr) 26px; }
+  .jjk-sealed-surface .ability-scores li[data-score] > label:first-child { grid-column:1 / -1; }
+  .jjk-sealed-surface .ability-scores li[data-score] > .minus { grid-column:1; }
+  .jjk-sealed-surface .ability-scores li[data-score] > input[type=number] { grid-column:2; }
+  .jjk-sealed-surface .ability-scores li[data-score] > .plus { grid-column:3; }
   .jjk-sealed-surface :is(.items-header,.item-controls,nav.flexrow) { flex-wrap:wrap; }
 }
 @media(prefers-reduced-motion:reduce) {

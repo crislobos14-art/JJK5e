@@ -829,6 +829,10 @@
       "cleanupAfterCombat": {
         "Name": "Offer to clear technique effects after combat",
         "Hint": "When a combat ends, the GM gets a whispered card with a button to clear the technique effects left on the scene. Players clear their own from the JJK menu or the sheet."
+      },
+      "selfHealAuto": {
+        "Name": "Apply self-healing JJK features",
+        "Hint": "Without Midi-QOL, a JJK healing feature that targets yourself (Undaunted…) heals you when you roll it, instead of waiting for the card button."
       }
     },
     "Feats": {
@@ -2381,6 +2385,13 @@
       "Confirm": "Remove {count} technique effect(s)? Vows, soul damage, burnout, CE score bonuses and the 0 HP state are kept.",
       "Done": "Technique effects removed: {count}.",
       "CombatEnded": "Combat ended. Technique effects are still on the scene."
+    },
+    "Clone": {
+      "BodyOne": "You already have a Body Clone: it must die or rejoin you first.",
+      "BodyLabel": "Body Clone",
+      "BodyMade": "Body Clone created with {hp}/{max} HP and half your CE. It can only use Self-Alteration.",
+      "Rejoin": "Rejoin the clone",
+      "Gone": "That clone is no longer on the map."
     }
   }
 }
