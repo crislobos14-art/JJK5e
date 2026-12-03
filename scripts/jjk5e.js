@@ -1608,11 +1608,14 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Domain.MarkerUseAttack"));
       return false;
     }
-    if (activity.item?.actor?.token?.flags?.jjk5e?.cloneOrigin && activity.item.flags?.jjk5e?.technique) {
+    const cloneTok = activity.item?.actor?.token?.flags?.jjk5e;
+    // A Body Clone (Idle Transfiguration) keeps Self-Alteration; every other technique feature stays blocked.
+    const selfAlteration = cloneTok?.bodyClone && baseName(activity.item) === "Alteration" && /Self-Alteration/i.test(activity.name ?? "");
+    if (cloneTok?.cloneOrigin && activity.item.flags?.jjk5e?.technique && !selfAlteration) {
       ui.notifications.warn(t("Notify.CloneNoTech"));
       return false;
     }
-    if (isCloneCreation(activity) && !canCreateClone(activity.item.actor)) return false;
+    if (isCloneCreation(activity) && !canCreateClone(activity.item.actor, 1, { body: isBodyClone(activity) })) return false;
     if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
@@ -1709,7 +1712,8 @@ function registerActivityHooks() {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
-    if (isCloneCreation(activity) && !canCreateClone(actor, quantity)) return;
+    const bodyClone = isBodyClone(activity);
+    if (isCloneCreation(activity) && !canCreateClone(actor, quantity, { body: bodyClone })) return;
     const swapping = item?.flags?.jjk5e?.tokenSwap?.[activity.id];
     const selection = swapping && (SWAP_SELECTIONS.get(usageConfig) ?? selectedSwap(activity));
     if (swapping && !selection) return;
@@ -1738,7 +1742,7 @@ function registerActivityHooks() {
         /Perfect CE Manipulation/i.test(activity.name ?? "")) {
       await actor.setFlag(MODULE_ID, "sixEyesNext", true);
     }
-    if (quantity) await createCombatClone(actor, quantity);
+    if (quantity) await viaTech("createClone", { actorUuid: actor.uuid, quantity, body: bodyClone, sceneId: canvas?.scene?.id });
     const ids = item?.flags?.jjk5e?.costMinusNext;
     if (actor?.isOwner && Array.isArray(ids) && ids.includes(activity.id)) await actor.setFlag(MODULE_ID,"costMinusNext",true);
     const rawRegain = item?.flags?.jjk5e?.ceRegain?.[activity.id] ?? 0;
@@ -1912,13 +1916,23 @@ function cloneQuantity(activity, config) {
   return baseName(activity.item) === "Twice the Fun" ? 1 + Number(config?.scaling ?? 0) : 1;
 }
 
-function canCreateClone(actor, quantity = 1) {
+function isBodyClone(activity) {
+  return !!activity?.item?.flags?.jjk5e?.bodyClone?.[activity.id];
+}
+function canCreateClone(actor, quantity = 1, { body = false } = {}) {
   if (!Number.isSafeInteger(quantity) || quantity < 1) return false;
   const scene = canvas?.scene;
   const source = actorToken(actor);
-  if (!source || !scene || !game.user.can("TOKEN_CREATE")) {
+  // Players usually cannot create tokens: the GM creates the clone (createClone), so only an active GM is needed.
+  if (!source || !scene || (!game.user.can("TOKEN_CREATE") && !game.users.activeGM)) {
     ui.notifications.warn(t("Notify.CloneScene"));
     return false;
+  }
+  if (body) {
+    // Body Clone: one at a time, until it dies or rejoins you.
+    const alive = scene.tokens.some((tk) => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && tk.flags?.jjk5e?.bodyClone && (tk.actor?.system?.attributes?.hp?.value ?? 0) > 0);
+    if (alive) { ui.notifications.warn(t("Clone.BodyOne")); return false; }
+    return true;
   }
   const count = scene.tokens.filter(token => token.flags?.jjk5e?.cloneOrigin === actor.uuid).length;
   if (!domainOpen(actor) && count + quantity > actor.system.attributes.prof) {
@@ -1928,15 +1942,32 @@ function canCreateClone(actor, quantity = 1) {
   return true;
 }
 
-async function createCombatClone(actor, quantity) {
-  const source = actorToken(actor).document;
-  const level = techniqueLevel(actor);
-  const hp = Math.ceil(actor.system.attributes.hp.max / (level >= 11 ? 1 : level >= 6 ? 2 : 4));
+async function createCombatClone(actor, quantity, { scene = canvas?.scene, body = false } = {}) {
+  const sTok = actor.isToken ? actor.token : scene?.tokens?.find((tk) => tk.actorId === actor.id && tk.actorLink);
+  const source = sTok ?? actorToken(actor)?.document;
+  if (!source || !scene) return false;
+  const grid = scene.grid?.size ?? 100;
+  const hpNow = Number(actor.system.attributes.hp.value) || 0, hpMax = Number(actor.system.attributes.hp.max) || 1;
+  let hp, max, extra = {}, delta = {};
+  if (body) {
+    // Body Clone (V.6): the clone takes half of your current and max HP and of your CE; you get them back on rejoin.
+    hp = Math.max(1, Math.ceil(hpNow / 2)); max = Math.max(1, Math.ceil(hpMax / 2));
+    const pool = findPool(actor);
+    const half = pool ? Math.floor(poolValue(pool) / 2) : 0;
+    if (pool) delta.items = [{ _id: pool.id, system: { uses: { spent: Math.max(0, poolMax(pool) - half) } }, flags: { jjk5e: { fractionalSpent: 0 } } }];
+    extra = { bodyClone: { hpMax: max, ce: half } };
+    await actor.update({ "system.attributes.hp.value": Math.max(1, hpNow - hp),
+      "system.attributes.hp.tempmax": (Number(actor.system._source?.attributes?.hp?.tempmax) || 0) - max }, { jjk5eBodyClone: true });
+    if (half > 0) await spendCE(actor, half, t("Clone.BodyLabel"));
+  } else {
+    const level = techniqueLevel(actor);
+    hp = max = Math.ceil(hpMax / (level >= 11 ? 1 : level >= 6 ? 2 : 4));
+  }
   const doc = await actor.getTokenDocument({
-    actorLink: false, x: source.x + source.width * canvas.scene.grid.size, y: source.y,
+    actorLink: false, x: source.x + source.width * grid, y: source.y,
     elevation: source.elevation, disposition: source.disposition,
-    flags: { jjk5e: { cloneOrigin: actor.uuid, cloneExpiry: game.time.worldTime + 28800 } },
-    delta: { system: { attributes: { hp: { value: hp, max: hp, temp: 0, tempmax: 0 },
+    flags: { jjk5e: { cloneOrigin: actor.uuid, cloneExpiry: game.time.worldTime + 28800, ...extra } },
+    delta: { ...delta, system: { attributes: { hp: { value: hp, max, temp: 0, tempmax: 0 },
       ac: { calc: "flat", flat: actor.system.attributes.ac.value } } } }
   });
   const tokens = Array.from({ length: quantity }, () => {
@@ -1944,7 +1975,33 @@ async function createCombatClone(actor, quantity) {
     delete token._id;
     return token;
   });
-  await canvas.scene.createEmbeddedDocuments("Token", tokens);
+  const created = await scene.createEmbeddedDocuments("Token", tokens);
+  if (body && created?.length) {
+    await chat(actor, `<p><i class="fas fa-people-arrows"></i> ${t("Clone.BodyMade", { hp, max })}</p>
+      <button type="button" data-jjk5e-rejoin="${esc(created[0].uuid)}"><i class="fas fa-hand-holding-heart"></i> ${t("Clone.Rejoin")}</button>`);
+  }
+  return true;
+}
+async function gmCreateClone({ actorUuid, quantity = 1, body = false, sceneId }) {
+  const actor = await fromUuid(actorUuid).catch(() => null);
+  const scene = game.scenes.get(sceneId) ?? canvas?.scene;
+  const q = Math.max(1, Math.min(20, Math.floor(Number(quantity) || 1)));
+  if (!actor || !scene) return false;
+  if (body && scene.tokens.some((tk) => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && tk.flags?.jjk5e?.bodyClone && (tk.actor?.system?.attributes?.hp?.value ?? 0) > 0)) return false;
+  return createCombatClone(actor, body ? 1 : q, { scene, body: !!body });
+}
+/** Rejoin a Body Clone: you get back its share of your max HP and its remaining CE; the clone leaves the map. */
+async function gmRejoinClone({ actorUuid, tokenUuid }) {
+  const tok = await fromUuid(tokenUuid).catch(() => null);
+  const actor = await fromUuid(actorUuid).catch(() => null);
+  const info = tok?.flags?.jjk5e?.bodyClone;
+  if (!tok || !actor || !info || tok.flags.jjk5e.cloneOrigin !== actor.uuid || tok.flags.jjk5e.rejoined) return false;
+  await tok.setFlag(MODULE_ID, "rejoined", true);
+  const ce = tok.actor ? Math.floor(poolValue(findPool(tok.actor))) : 0;
+  await actor.update({ "system.attributes.hp.tempmax": Math.min(0, (Number(actor.system._source?.attributes?.hp?.tempmax) || 0) + (Number(info.hpMax) || 0)) });
+  if (ce > 0) await spendCE(actor, -ce, t("Clone.Rejoin"));
+  await tok.delete();
+  return true;
 }
 
 /** Apply narrowly defined, verifiable self buffs. Unknown effects remain GM decisions. */
@@ -2672,14 +2729,23 @@ async function onAttackRoll(rolls, subject) {
       + (success ? `<h3 class="jjk-bf-title">⚡ BLACK FLASH ⚡</h3><p>${t("BlackFlash.Success")}</p>` : "")
   });
   if (!success) return;
-  // With Dice So Nice, the flash (sound, shake, animation) lands when the die stops, not while it is still rolling.
-  await waitForDice(checkMsg);
   const eventId = `bf:${checkMsg?.id ?? foundry.utils.randomID()}`;
+  // The ×3 damage must be armed before the damage roll; the rest (waiting for Dice So Nice, the breakthrough and
+  // The Zone) runs without holding Midi-QOL's workflow, which awaits this hook (2.29.4: faster Midi attacks).
   if (setting("blackFlashDamage")) await actor.setFlag(MODULE_ID, "pendingBlackFlash", { activityUuid: activity?.uuid ?? null, eventId, at: Date.now() });
-  const done = await addBreakthrough(actor, 1, "Black Flash", { kind: "blackFlash", eventId, item: activity?.item?.name,
-    technique: activity?.item?.flags?.jjk5e?.technique });
-  if (done?.added && isActiveGM()) await bumpStat(actor, "bf").catch(() => null);
+  const finish = (async () => {
+    // With Dice So Nice, the flash (sound, shake, animation) lands when the die stops, not while it is still rolling.
+    await waitForDice(checkMsg);
+    const done = await addBreakthrough(actor, 1, "Black Flash", { kind: "blackFlash", eventId, item: activity?.item?.name,
+      technique: activity?.item?.flags?.jjk5e?.technique });
+    if (done?.added && isActiveGM()) await bumpStat(actor, "bf").catch(() => null);
+  })();
+  finish.catch((err) => reportError("black flash", err));
+  BF_PENDING.add(finish);
+  finish.finally(() => BF_PENDING.delete(finish));
 }
+/** Black Flash follow-ups still running (tests and the hotkey wait on them; Midi-QOL does not). */
+const BF_PENDING = new Set();
 
 /**
  * The Zone (V.6): gained after a breakthrough for 1 minute; its benefits stack every Black Flash. Recoveries
@@ -3149,7 +3215,7 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (activity.item?.flags?.jjk5e?.domainActivity && activity.item.flags.jjk5e.domainActivity !== activity.id &&
       !canUseDomainActivity(activity.actor ?? activity.item.actor, activity)) return false;
-  if (isCloneCreation(activity) && !canCreateClone(activity.item.actor, cloneQuantity(activity, usageConfig))) return false;
+  if (isCloneCreation(activity) && !canCreateClone(activity.item.actor, cloneQuantity(activity, usageConfig), { body: isBodyClone(activity) })) return false;
   if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
     const selection = selectedSwap(activity);
     if (!selection) return false;
@@ -3538,7 +3604,29 @@ async function gmDismiss({ actorUuid, sceneId }) {
 
 /** Extra GM-side handlers registered by later systems (domains, curses...). */
 const GM_EXTRA = GM_EXTRA_LATE;
+GM_EXTRA.createClone = gmCreateClone;
+GM_EXTRA.rejoinClone = gmRejoinClone;
 const GM_QUERY = `${MODULE_ID}.gmRequest`;
+/**
+ * 2.29.4: technique automation a player triggers but only the GM may write (create a transfigured NPC, a clone token).
+ * The GM validates every request against the documents (the sender comes from Foundry's query context, not the
+ * payload), so no approval dialog and no "player requests" setting are needed.
+ */
+const TECH_QUERY = `${MODULE_ID}.technique`;
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone"]);
+async function handleTechQuery(msg, { user } = {}) {
+  if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
+  const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
+  if (!actor?.testUserPermission?.(user, "OWNER")) return false;
+  try { return !!(await GM_EXTRA[msg.action]({ ...msg.payload, userId: user.id })); }
+  catch (err) { reportError(`technique ${msg.action}`, err); return false; }
+}
+function viaTech(action, payload) {
+  if (game.user.isGM) return GM_EXTRA[action](payload);
+  const gm = game.users.activeGM;
+  if (!gm || typeof gm.query !== "function") return ui.notifications.warn(t("Notify.NoGM"));
+  return gm.query(TECH_QUERY, { action, payload }, { timeout: 30000 }).catch((err) => { console.warn(`${MODULE_ID} | technique query`, err); return false; });
+}
 
 GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid }) => {
   const scene = game.scenes.get(sceneId);
@@ -4518,8 +4606,56 @@ async function resolveTransfiguration(actor, amount, options) {
 }
 
 function requestTransfiguration(payload) {
+  // Only a GM client writes; on player clients the GM sees the same HP drop (transfigHpDrop) and acts on it.
   if (game.user.isGM) return GM_EXTRA.transfigure(payload);
-  return viaGM("transfigure", payload);
+  return null;
+}
+
+/**
+ * 2.29.4: the GM recognises a Transfiguration kill by itself, whoever rolled and whichever module applied the damage
+ * (dnd5e card buttons, Midi-QOL, a manual edit right after the roll). Every client sees the usage and damage cards of
+ * an Idle Transfiguration feature with necrotic damage; the GM keeps them for 30 s with their targets. When an NPC's
+ * HP then drops from above 0 to 0, the newest matching card names the caster.
+ */
+const TRANSFIG_HITS = new Map();
+const TRANSFIG_WINDOW = 30000;
+function noteTransfigCard(message) {
+  if (!isActiveGM() || !setting("transfiguredCreatures") || !message) return;
+  let activity = null, item = null;
+  try { activity = message.getAssociatedActivity?.() ?? null; item = activity?.item ?? message.getAssociatedItem?.() ?? null; } catch { /* */ }
+  if (item?.flags?.jjk5e?.technique !== "Idle Transfiguration") return;
+  const caster = activity?.actor ?? item.actor;
+  const types = new Set();
+  for (const r of message.rolls ?? []) for (const ty of [r?.options?.type, ...(r?.options?.types ?? [])]) if (ty) types.add(ty);
+  for (const part of activity?.damage?.parts ?? []) for (const ty of part?.types ?? []) types.add(ty);
+  if (!caster || !types.has("necrotic")) return;
+  const targets = new Set();
+  for (const tgt of message.flags?.dnd5e?.targets ?? message.system?.targets ?? []) if (tgt?.uuid) targets.add(tgt.uuid);
+  const midi = message.flags?.["midi-qol"] ?? {};
+  for (const u of [...(midi.targetUuids ?? []), ...(midi.hitTargetUuids ?? []), ...(midi.failedSaveUuids ?? [])]) if (u) targets.add(u);
+  const now = Date.now();
+  for (const [k, v] of TRANSFIG_HITS) if (now - v.at > TRANSFIG_WINDOW) TRANSFIG_HITS.delete(k);
+  const prev = TRANSFIG_HITS.get(message.id);
+  TRANSFIG_HITS.set(message.id, { casterUuid: caster.uuid, at: now, targets: new Set([...(prev?.targets ?? []), ...targets]) });
+}
+/** Does a recorded target uuid name this actor (actor uuid, its token's uuid or the token actor's)? Pure-ish helper. */
+function transfigTargetMatch(targets, actor) {
+  if (!targets?.size) return true;
+  const ids = new Set([actor.uuid, actor.token?.uuid, ...(actor.getActiveTokens?.() ?? []).map((tk) => tk.document?.uuid)].filter(Boolean));
+  for (const u of targets) if (ids.has(u) || [...ids].some((id) => u.startsWith(`${id}.`) || id.startsWith(`${u}.`))) return true;
+  return false;
+}
+function transfigHpDrop(actor, changes, options) {
+  if (!isActiveGM() || !setting("transfiguredCreatures") || actor?.type !== "npc") return;
+  const after = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  const before = Number(options?.jjk5eHpBefore);
+  if (after === undefined || !(before > 0) || !(Number(after) <= 0)) return;
+  const now = Date.now();
+  const hit = [...TRANSFIG_HITS.entries()].filter(([, v]) => now - v.at <= TRANSFIG_WINDOW && transfigTargetMatch(v.targets, actor))
+    .sort((a, b) => b[1].at - a[1].at)[0];
+  if (!hit) return;
+  GM_EXTRA.transfigure({ targetUuid: actor.uuid, casterUuid: hit[1].casterUuid, eventId: `${hit[0]}:${actor.uuid}` })
+    .catch((err) => reportError("transfiguration", err));
 }
 
 /** Midi-QOL applies damage outside dnd5e.applyDamage: read its damage list (oldHP → newHP per target). */
@@ -4777,12 +4913,24 @@ function midiDropCaster(workflow) {
 
 // dnd5e picks the best of the abilities an attack may use. Martial Arts, Quick Strikes, Cursed Imbuement and Curse
 // Enhanced Body widen that set (Dex or the CE ability), so the attack and damage use the higher modifier.
+// Feat names per actor, kept until the actor's items change: the getter runs for every attack on every data preparation.
+const FEAT_NAMES = new WeakMap();
+function featNamesOf(actor) {
+  const items = actor.items;
+  const key = items?.size ?? 0;
+  const hit = FEAT_NAMES.get(actor);
+  if (hit && hit.items === items && hit.key === key) return hit.names;
+  const names = items.filter((i) => i.type === "feat").map((i) => baseName(i));
+  FEAT_NAMES.set(actor, { items, key, names });
+  return names;
+}
+for (const h of ["createItem", "deleteItem", "updateItem"]) Hooks.on(h, (item) => { if (item?.parent) FEAT_NAMES.delete(item.parent); });
 function featureAttackExtras(activity) {
   const item = activity?.item, actor = activity?.actor ?? item?.actor;
   if (!actor?.items || item?.type !== "weapon" || (activity.attack?.type?.value !== "melee" && !/unarmed/i.test(item.name))) return [];
   const sys = item.system ?? {};
   const unarmed = activity.attack?.type?.classification === "unarmed" || sys.type?.baseItem === "unarmed" || /^unarmed strike/i.test(item.name);
-  const features = actor.items.filter((i) => i.type === "feat").map((i) => baseName(i));
+  const features = featNamesOf(actor);
   return attackAbilityExtras({ unarmed, features, classes: Object.keys(actor.classes ?? {}),
     weapon: unarmed ? null : { type: sys.type?.value, baseItem: sys.type?.baseItem, properties: [...(sys.properties ?? [])] },
     proficient: Number(sys.prof?.multiplier ?? sys.proficient ?? 0) > 0, ceAbility: actor.type === "character" ? ceAbility(actor) : null });
@@ -5360,6 +5508,7 @@ Hooks.once("init", () => {
   Hooks.on("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${MODULE_ID}.summonRegistry`)) { refreshSummonApps(); refreshPanels(actor); } });
   if (CONFIG.queries) {
     CONFIG.queries[GM_QUERY] = (msg) => handleGMRequest(msg);
+    CONFIG.queries[TECH_QUERY] = (msg, context) => handleTechQuery(msg, context);
     CONFIG.queries[DOMAIN_QUERY] = (msg, context) => handleDomainAuthority(msg, context);
     CONFIG.queries[CE_AUTH_QUERY] = (msg, context) => handleCEAuthority(msg, context);
     CONFIG.queries[AREA_CLEANUP_QUERY] = removeInstantAreaForPlayer;
@@ -7923,7 +8072,7 @@ function addSheetStrip(app, element) {
       <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}">${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>
       <button type="button" data-a="school" class="jjk-sc-school ${getSchool(actor).role || "none"}" title="${esc(schoolLabel(actor) || t("School.Title"))}"><i class="fas fa-${getSchool(actor).role === "teacher" ? "chalkboard-user" : "graduation-cap"}"></i> ${esc(schoolLabel(actor) || t("School.Set"))}</button>
       <button type="button" data-a="vows" title="${t("Vow.Title")}"><i class="fas fa-handshake"></i> ${vows.length}/${vowLimit(actor)}</button>
-      ${techniqueEffectsOf(actor).length ? `<button type="button" data-a="cleanup" title="${t("Cleanup.Title")}"><i class="fas fa-broom"></i> ${techniqueEffectsOf(actor).length}</button>` : ""}
+      ${((n) => n ? `<button type="button" data-a="cleanup" title="${t("Cleanup.Title")}"><i class="fas fa-broom"></i> ${n}</button>` : "")(techniqueEffectsOf(actor).length)}
       ${hasTransfiguration(actor) ? `<button type="button" data-a="transfig" title="${t("Transfig.Reserve")}"><i class="fas fa-users"></i> ${transfigReserveOf(actor).length}/${transfigCapOf(actor)}</button>` : ""}
       ${activeEntries(SUMMONS.readRegistry(actor)).length ? `<button type="button" data-a="summons" title="${t("Summon.Manager")}"><i class="fas fa-ghost"></i> ${activeEntries(SUMMONS.readRegistry(actor)).length}</button>` : ""}
       <span title="${t("Breakthrough.Name")}"><i class="fas fa-bolt-lightning"></i> ${bt}</span>
@@ -8718,7 +8867,14 @@ Hooks.once("ready", () => {
     });
   }
   Hooks.on("preUpdateActor", guardHPRecovery);
-  Hooks.on("preUpdateActor", (actor, changes) => clampNegativeHP(actor, changes));
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    clampNegativeHP(actor, changes);
+    // Update options reach every client: the GM reads the HP before the hit in updateActor (Transfiguration).
+    if (foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) options.jjk5eHpBefore ??= Number(actor.system?.attributes?.hp?.value) || 0;
+  });
+  Hooks.on("createChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
+  Hooks.on("updateChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
+  Hooks.on("updateActor", (actor, changes, options) => { try { transfigHpDrop(actor, changes, options); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("createItem", (item, options, userId) => {
     if (userId !== game.user.id || options?.jjk5eAsSpell || options?.isAdvancement || !featShownAsSpell(item) || item.parent?.documentName !== "Actor") return;
     setTimeout(() => convertTechniqueFeats(item.parent).catch((err) => reportError("technique feat", err)), 0);
@@ -8728,6 +8884,15 @@ Hooks.once("ready", () => {
     if (a?.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
   });
   Hooks.on("renderActorSheetV2", (app, element) => tagTechniqueFeats(app, element));
+  // Self-healing JJK features (Undaunted…): without Midi-QOL, dnd5e leaves the roll on the card; apply it to yourself.
+  Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+    const activity = data?.subject;
+    if (activity?.type !== "heal" || activity.target?.affects?.type !== "self" || !activity.item?.flags?.jjk5e) return;
+    const actor = activity.actor ?? activity.item?.actor;
+    if (!actor?.isOwner || midiActive() || !setting("selfHealAuto")) return;
+    const damages = [rolls].flat().filter(Boolean).map((r) => ({ value: Number(r.total) || 0, type: r.options?.type ?? "healing" }));
+    if (damages.some((d) => d.value > 0)) actor.applyDamage(damages).catch((err) => reportError("self heal", err));
+  });
   // When a combat ends, the GM gets a whispered card to clear the technique effects left on the scene.
   Hooks.on("deleteCombat", (combat, _options, userId) => {
     if (!isActiveGM() || !setting("cleanupAfterCombat")) return;
@@ -8736,6 +8901,24 @@ Hooks.once("ready", () => {
     ChatMessage.implementation.create({ whisper: game.users.filter((u) => u.isGM).map((u) => u.id), speaker: { alias: "JJK 5e" },
       content: `<div class="jjk5e-card"><p><i class="fas fa-broom"></i> ${t("Cleanup.CombatEnded")}</p>
         <button type="button" data-jjk5e-cleanup="all"><i class="fas fa-broom"></i> ${t("Cleanup.Title")}</button></div>` }).catch(() => null);
+  });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-rejoin]") ?? []) b.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const tok = await fromUuid(b.dataset.jjk5eRejoin).catch(() => null);
+      const origin = tok?.flags?.jjk5e?.cloneOrigin;
+      if (!origin) return ui.notifications.warn(t("Clone.Gone"));
+      const done = await viaTech("rejoinClone", { actorUuid: origin, tokenUuid: tok.uuid });
+      if (done) b.disabled = true;
+    });
+  });
+  // A Body Clone removed without rejoining (it died or the GM deleted it) gives back the max HP it took.
+  Hooks.on("deleteToken", (tok) => {
+    const info = tok.flags?.jjk5e?.bodyClone;
+    if (!isActiveGM() || !info || tok.flags.jjk5e.rejoined) return;
+    fromUuid(tok.flags.jjk5e.cloneOrigin).then((actor) => actor && actor.update({
+      "system.attributes.hp.tempmax": Math.min(0, (Number(actor.system._source?.attributes?.hp?.tempmax) || 0) + (Number(info.hpMax) || 0)) }))
+      .catch((err) => reportError("body clone", err));
   });
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-cleanup]") ?? []) b.addEventListener("click", (ev) => {
@@ -10595,6 +10778,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.featureAttackAbilities.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "cleanupAfterCombat", { name: "JJK5E.Settings.cleanupAfterCombat.Name",
     hint: "JJK5E.Settings.cleanupAfterCombat.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "selfHealAuto", { name: "JJK5E.Settings.selfHealAuto.Name",
+    hint: "JJK5E.Settings.selfHealAuto.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
