@@ -82,7 +82,7 @@
      "override": true
     },
     "range": {
-     "value": "5",
+     "value": "20",
      "long": "60",
      "units": "ft",
      "override": true
@@ -170,9 +170,9 @@
    "technique": "Dark and Light",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Finesse, light, thrown (20/60); reappears in your hand. You know the Light cantrip.",
-   "automation": "automated",
-   "rev": "b60c1c0ecb"
+   "automationNotes": "Bonus action: form the bar (2 CE, 1 minute) and attack with it; finesse, light, thrown 20/60, reappears in your hand. Not automatic: learning the Light cantrip (add it from the spell compendium).",
+   "automation": "partial",
+   "rev": "90abbd95d0"
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",

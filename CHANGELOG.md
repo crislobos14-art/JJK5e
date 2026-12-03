@@ -1,4 +1,17 @@
 # Changelog
+## 2.26.2 - Dark and Light (CyC) revisada
+Revisión contra *Creeps and Curses: 5e Expansion V.3.1*.
+- **Light Beam (Hyperspeed):** el ataque se tira con ventaja. Antes aplicaba un efecto que daba ventaja al **objetivo**.
+- **Irradiated Light:** ya no pide una salvación nueva para aplicarse. Se usa después de que la criatura falle una salvación, no gasta acción y cuesta 1 EM. Envenena, hace daño radiante igual a tu modificador de EM al inicio de cada turno de la criatura y permite una salvación de Constitución al final para terminarlo. Dura tantas rondas como tu modificador de EM. El daño y la salvación se automatizan con Midi-QOL.
+- **Dazzling Glare:** sin daño antes del nivel 6. Desde el 6 hay una opción con daño: 2d8, y 4d8 desde el 11.
+- **Dark Constructs:** un impacto reduce a la mitad la velocidad del objetivo hasta el final de su siguiente turno, sin acumularse. El arma también tiene su efecto de 1 minuto.
+- **Dark of Dawn:** la ceguera dura hasta el final del turno del objetivo.
+- **████ and Dark:** Oscuridad requiere concentración.
+- **Construcciones de luz y oscuridad:** el alcance arrojadizo es 20/60.
+- **Dark Vortex:** nueva reacción *Absorber*, que tira el daño del vórtice para reducir el daño recibido.
+- **Light Speed Versatility:** Light Speed como acción adicional, con la mitad de longitud y 9d10. Opción de 10 de daño al desgarrarse el cuerpo.
+- **Defensive Constructs:** el escudo de luz da +2 a la CA de forma automática. Opción para el panel de luz.
+- **Notas en los objetos:** dicen qué falta hacer a mano. Por ejemplo: el truco *Luz*, disipar la oscuridad mágica, el teletransporte de 10 pies, la atracción del vórtice y los efectos de Maximum Output.
 ## 2.26.1 - Revisión de las herramientas nuevas
 - **Deshacer EM:** el botón ↶ de una tarjeta antigua deshacía el último cambio, no el de esa tarjeta. Ahora cada tarjeta deshace solo su propio cambio, y el botón desaparece cuando ya no es el último cambio o cuando no eres el dueño.
 - **Deshacer avance:** al pulsarlo dos veces se revertía dos veces el mismo avance. Ahora cada avance se deshace una sola vez.

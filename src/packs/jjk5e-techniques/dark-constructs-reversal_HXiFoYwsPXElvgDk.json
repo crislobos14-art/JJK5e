@@ -50,7 +50,12 @@
      },
      "override": true
     },
-    "effects": []
+    "effects": [
+     {
+      "_id": "DarkConstructFx1",
+      "onSave": false
+     }
+    ]
    },
    "2gksxrFeEWdqmcnT": {
     "_id": "2gksxrFeEWdqmcnT",
@@ -77,7 +82,7 @@
      "override": true
     },
     "range": {
-     "value": "5",
+     "value": "20",
      "long": "60",
      "units": "ft",
      "override": true
@@ -90,7 +95,12 @@
      },
      "override": true
     },
-    "effects": [],
+    "effects": [
+     {
+      "_id": "DarkSlowEffect01",
+      "onSave": false
+     }
+    ],
     "attack": {
      "ability": "spellcasting",
      "bonus": "",
@@ -166,9 +176,71 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "09178960a1"
+   "rev": "b826e368cf",
+   "automationNotes": "Bonus action (4 CE, 1 minute); 4d8 necrotic + CE mod, thrown 20/60. On a hit the target's speed is halved until the end of its next turn (does not stack)."
   }
  },
  "folder": "CcReversalFold01",
- "_key": "!items!HXiFoYwsPXElvgDk"
+ "_key": "!items!HXiFoYwsPXElvgDk",
+ "effects": [
+  {
+   "_id": "DarkConstructFx1",
+   "name": "Dark Construct",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "type": "base",
+   "changes": [],
+   "statuses": [],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Dark and Light"
+    }
+   },
+   "description": "",
+   "origin": null,
+   "tint": "#ffffff",
+   "sort": 0,
+   "system": {}
+  },
+  {
+   "_id": "DarkSlowEffect01",
+   "name": "Slowed (Dark Construct)",
+   "img": "icons/svg/downgrade.svg",
+   "type": "base",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "0.5",
+     "priority": 20
+    }
+   ],
+   "statuses": [],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Dark and Light"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ],
+     "stackable": "noneName"
+    }
+   },
+   "description": "",
+   "origin": null,
+   "tint": "#ffffff",
+   "sort": 0,
+   "system": {}
+  }
+ ]
 }

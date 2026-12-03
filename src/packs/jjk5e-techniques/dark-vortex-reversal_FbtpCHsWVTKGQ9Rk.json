@@ -158,6 +158,60 @@
       }
      ]
     }
+   },
+   "DarkVortexAbsorb": {
+    "_id": "DarkVortexAbsorb",
+    "type": "utility",
+    "name": "Absorb (reaction): reduce the damage by this roll",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "While maintaining the vortex, when you take damage",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "roll": {
+     "formula": "(6 + 4 * floor(min(@details.level, 6) / 6) + 4 * floor(min(@details.level, 11) / 11) + 4 * floor(min(@details.level, 18) / 18))d10",
+     "name": "Damage absorbed",
+     "prompt": false,
+     "visible": true
+    },
+    "effects": [],
+    "img": null,
+    "description": {
+     "chatFlavor": ""
+    },
+    "visibility": {
+     "identifier": "",
+     "level": {
+      "min": null,
+      "max": null
+     },
+     "requireAttunement": false,
+     "requireIdentification": false,
+     "requireMagic": false
+    }
    }
   },
   "uses": {
@@ -210,9 +264,9 @@
    "technique": "Dark and Light",
    "reversal": true,
    "spellFrom": "feat",
-   "automationNotes": "Concentration; failed save: pulled 10 ft closer.",
-   "automation": "automated",
-   "rev": "5c9c123b58",
+   "automationNotes": "Concentration, 1 minute. Maintain: repeat the save as an action. Absorb (reaction): rolls the vortex dice; reduce the damage by that much (0 nullifies it; a melee weapon below Grade 1 is destroyed). Not automatic: the 10-ft pull on a failed save, and the Limb Removing Effect at Maximum Output.",
+   "automation": "partial",
+   "rev": "9d6e26f738",
    "dmgScale": {
     "z0ZuXBlsQJj8QDH1": [
      [

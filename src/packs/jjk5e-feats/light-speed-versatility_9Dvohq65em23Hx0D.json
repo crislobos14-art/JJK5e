@@ -23,8 +23,8 @@
   "activities": {
    "OA3Xx0b7iRQsgfhr": {
     "_id": "OA3Xx0b7iRQsgfhr",
-    "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "type": "save",
+    "name": "Light Speed as a bonus action (3 CE): half length and dice",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -40,9 +40,131 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "template": {
+      "type": "line",
+      "size": "60 + 40 * floor(min(@details.level, 18) / 18) + 50 * floor(min(@details.level, 20) / 20)",
+      "width": "5",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 9,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
+        "radiant"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "effects": [
+     {
+      "_id": "LsvProneEffect01",
+      "onSave": false
+     }
+    ]
+   },
+   "LsvSelfDamage001": {
+    "_id": "LsvSelfDamage001",
+    "type": "save",
+    "name": "Per thing passed through: CON vs your own DC (10 damage)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "effects": [],
+    "img": null,
+    "description": {
+     "chatFlavor": ""
+    },
+    "visibility": {
+     "identifier": "",
+     "level": {
+      "min": null,
+      "max": null
+     },
+     "requireAttunement": false,
+     "requireIdentification": false,
+     "requireMagic": false
     }
    }
   },
@@ -66,10 +188,33 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "bc800becff"
+   "rev": "dc71478887",
+   "automation": "partial",
+   "automationNotes": "Bonus action (3 CE): a Light Speed line of half length (60/100/150 ft) and 9d10 radiant. With this feature, a failed body-tearing save deals 10 instead of 20: use the 10-damage activity. Cannot be used with Maximum Output."
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",
  "sort": 400,
- "_key": "!items!9Dvohq65em23Hx0D"
+ "_key": "!items!9Dvohq65em23Hx0D",
+ "effects": [
+  {
+   "_id": "LsvProneEffect01",
+   "name": "Prone (Light Speed)",
+   "img": "icons/svg/falling.svg",
+   "type": "base",
+   "changes": [],
+   "statuses": [
+    "prone"
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {},
+   "flags": {},
+   "description": "",
+   "origin": null,
+   "tint": "#ffffff",
+   "sort": 0,
+   "system": {}
+  }
+ ]
 }

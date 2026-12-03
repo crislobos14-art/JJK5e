@@ -8,8 +8,8 @@
 - Dominio genérico: resolver propiedades particulares: **0**.
 - Salvación sin daño/efecto automático: **0**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **0**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **360**.
+- Mecánica configurada; falta prueba Foundry: **5**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **355**.
 
 ## Interpretación
 
@@ -207,14 +207,14 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Light Constructs | 1 | utility:Form a bar of light (2 CE, 1 minute); attack:Light Construct strike / throw (20/60) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-constructs_XX6Rnw19OtQjYBnb.json) |
-| Light Techniques | 3 | save:Rain of Light (3 CE): 10-ft radius; save:Dark of Dawn (2 CE): 30 ft; save:Rain of Light (3 CE): 15-ft cone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-techniques_HTujAuWtwUzZQr2G.json) |
-| Hyperspeed | 6 | attack:Light Beam (1 CE): ranged construct attack at advantage | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hyperspeed_wgDtozCWclpmllfO.json) |
-| Maximum: Light Speed | 11 | save:Action (8 CE); save:Per thing passed through: CON vs your own DC | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-light-speed_CaaEcBGImDyI8hBg.json) |
+| Light Constructs | 1 | utility:Form a bar of light (2 CE, 1 minute); attack:Light Construct strike / throw (20/60) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-constructs_XX6Rnw19OtQjYBnb.json) |
+| Light Techniques | 3 | save:Rain of Light (3 CE): 10-ft radius; save:Dark of Dawn (2 CE): 30 ft; save:Rain of Light (3 CE): 15-ft cone | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/light-techniques_HTujAuWtwUzZQr2G.json) |
+| Hyperspeed | 6 | attack:Light Beam (1 CE): ranged construct attack at advantage | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hyperspeed_wgDtozCWclpmllfO.json) |
+| Maximum: Light Speed | 11 | save:Action (8 CE); save:Per thing passed through: CON vs your own DC | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-light-speed_CaaEcBGImDyI8hBg.json) |
 | Domain Expansion: Reverse Transcendence | 18 | damage:Light-speed teleport: 4d12 to a creature at either end; utility:Expand Domain (20 CE); damage:Initiative 20: 6d12 radiant to all; utility:Domain: double speed, movement can't be reacted to | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-reverse-transcendence_YkSDOUb7CYJvTBFE.json) |
 | ████ and Dark | — | utility:Darkness (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/and-dark_RyTWIhz0ek8SiIp7.json) |
 | Dark Constructs (Reversal) | — | utility:Form a bar of darkness (4 CE, 1 minute); attack:Dark Construct strike / throw (20/60) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-constructs-reversal_HXiFoYwsPXElvgDk.json) |
-| Dark Vortex (Reversal) | — | save:Action (12 CE); save:Maintain the vortex (action): repeat the save | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-vortex-reversal_FbtpCHsWVTKGQ9Rk.json) |
+| Dark Vortex (Reversal) | — | save:Action (12 CE); save:Maintain the vortex (action): repeat the save; utility:Absorb (reaction): reduce the damage by this roll | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-vortex-reversal_FbtpCHsWVTKGQ9Rk.json) |
 
 ### Deadly Sentencing (4 spells)
 

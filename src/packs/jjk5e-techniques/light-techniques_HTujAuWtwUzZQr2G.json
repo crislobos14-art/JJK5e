@@ -367,9 +367,9 @@
     "dVjIsbJKfQ0R0yOC": 1,
     "OtKbgunrTjifi2uE": 1
    },
-   "automationNotes": "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend.",
-   "automation": "automated",
-   "rev": "472a30af28"
+   "automationNotes": "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend. Dark of Dawn: blinded until the end of the target's turn. Not automatic: dispelling magical darkness within 30 ft.",
+   "automation": "partial",
+   "rev": "cf0aba4ff8"
   }
  },
  "effects": [
@@ -409,7 +409,9 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {},
+   "duration": {
+    "rounds": 1
+   },
    "description": "",
    "flags": {
     "jjk5e": {
