@@ -126,6 +126,74 @@
       }
      ]
     }
+   },
+   "LightBeamAct0001": {
+    "_id": "LightBeamAct0001",
+    "type": "attack",
+    "name": "Light Beam (1 CE, 6th level): launch the bar at advantage, 60 ft",
+    "sort": 200000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "ranged",
+      "classification": "spell"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 8,
+       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
+       "types": [
+        "radiant"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -165,14 +233,24 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "S6EdYAtrPkgs1rHd": 2
+    "S6EdYAtrPkgs1rHd": 2,
+    "LightBeamAct0001": 1
    },
    "technique": "Dark and Light",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Bonus action: form the bar (2 CE, 1 minute) and attack with it; finesse, light, thrown 20/60, reappears in your hand. Not automatic: learning the Light cantrip (add it from the spell compendium).",
+   "automationNotes": "Bonus action: form the bar (2 CE, 1 minute) and attack with it; finesse, light, thrown 20/60, reappears in your hand. Not automatic: learning the Light cantrip (add it from the spell compendium). Light Beam (Hyperspeed, 6th level): 1 CE, ranged spell attack at advantage within 60 ft from this item.",
    "automation": "partial",
-   "rev": "90abbd95d0"
+   "rev": "cb60d3642d",
+   "attackAdvantage": [
+    "LightBeamAct0001"
+   ],
+   "activityFeature": {
+    "LightBeamAct0001": "Hyperspeed"
+   },
+   "activityMinLevel": {
+    "LightBeamAct0001": 6
+   }
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",

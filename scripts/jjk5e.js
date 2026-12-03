@@ -23,12 +23,14 @@ import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
-  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES } from "./jjk5e-technique-passives.mjs";
+  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity } from "./jjk5e-character-tools.mjs";
+import { TRANSFIG_FOLDER, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
+  downedStatus } from "./jjk5e-transfiguration.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
@@ -1588,6 +1590,12 @@ function registerActivityHooks() {
       [...((activity.actor ?? activity.item?.actor)?.items ?? [])].map((i) => baseName(i)));
     if (lacks) {
       ui.notifications.warn(t("Notify.ActivityFeature", { name: lacks }));
+      return false;
+    }
+    // Soul Multiplicity fuses two or more Transfigured Creatures: with the reserve automated, check it has them.
+    const fuser = activity.actor ?? activity.item?.actor;
+    if (SOUL_FUSION.has(activity.id) && fuser?.type === "character" && setting("transfiguredCreatures") && transfigReserveOf(fuser).length < 2) {
+      ui.notifications.warn(t("Transfig.NeedTwo"));
       return false;
     }
     const minLevel = Number(activity.item?.flags?.jjk5e?.activityMinLevel?.[activity.id]) || 0;
@@ -3733,7 +3741,7 @@ async function handleGMRequest(msg) {
   if (!game.user.isGM || !setting("playerGMRequests") || !msg?.requestedBy) return false;
   const requester = game.users.get(msg.requestedBy);
   const action = String(msg.action ?? "");
-  const allowed = new Set(["summon", "dismiss", "tokenSwap", "customizeShikigami", "negEmotion"]);
+  const allowed = new Set(["summon", "dismiss", "tokenSwap", "customizeShikigami", "negEmotion", "transfigure", "storeTransfigured", "releaseTransfigured"]);
   if (!requester?.active || requester.isGM || !allowed.has(action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
   // GM approval is explicit: client-provided user IDs are NOT a trusted identity.
@@ -4467,6 +4475,339 @@ async function resolveSoulHit(actor, amount, options) {
 }
 
 /* -------------------------------------------- */
+/*  Idle Transfiguration: Transfigured Creatures  */
+/* -------------------------------------------- */
+
+// V.6: necrotic damage from an Idle Transfiguration feature that drops a creature to 0 HP turns it into one of the
+// caster's Transfigured Creatures (not Constructs; at most level × CE mod). The GM client creates a world NPC copy in
+// the "JJK: Transfigured" folder owned by the caster's players; the reserve window opens, deploys and stores them.
+const pendingTransfig = new WeakMap();
+/** Soul Multiplicity: Body Repel and Polymorphic Soul Isomer spend 2+ transfigured creatures. */
+const SOUL_FUSION = new Set(["Qa1Z5K8PGagni1yp", "DkMPUGZUeB2uIync"]);
+const TRANSFIG_SEEN = new Set();
+
+function transfigOrigin(options) {
+  const origin = options?.originatingMessage ?? options?.origin;
+  const activity = origin?.getAssociatedActivity?.();
+  const item = activity?.item ?? origin?.getAssociatedItem?.();
+  const caster = activity?.actor ?? item?.actor ?? origin?.getAssociatedActor?.();
+  return { origin, item, caster, rolls: origin?.rolls };
+}
+
+function captureTransfiguration(actor, amount, updates, options) {
+  if (!actor || !options || options.midiUndo || !setting("transfiguredCreatures")) return;
+  const { origin, item, caster, rolls } = transfigOrigin(options);
+  if (!caster || !transfigSource(item, rolls)) return;
+  const key = "system.attributes.hp.value";
+  const before = Number(actor.system?.attributes?.hp?.value);
+  const after = Number(updates?.[key] ?? foundry.utils.getProperty(updates ?? {}, key));
+  if (!transfigEligible({ target: actor, caster, before, after }).ok) return;
+  let map = pendingTransfig.get(options);
+  if (!map) pendingTransfig.set(options, map = new Map());
+  map.set(actor.uuid, { casterUuid: caster.uuid, eventId: `${origin?.id ?? "x"}:${actor.uuid}` });
+}
+
+async function resolveTransfiguration(actor, amount, options) {
+  const map = options ? pendingTransfig.get(options) : null;
+  const pending = map?.get(actor?.uuid);
+  if (!pending) return;
+  map.delete(actor.uuid);
+  if (Number(actor.system?.attributes?.hp?.value) > 0) return;
+  return requestTransfiguration({ targetUuid: actor.uuid, ...pending });
+}
+
+function requestTransfiguration(payload) {
+  if (game.user.isGM) return GM_EXTRA.transfigure(payload);
+  return viaGM("transfigure", payload);
+}
+
+/** Midi-QOL applies damage outside dnd5e.applyDamage: read its damage list (oldHP → newHP per target). */
+function midiTransfiguration(workflow) {
+  if (!setting("transfiguredCreatures") || !workflow?.item || !workflow.actor) return;
+  if (!transfigSource(workflow.item, workflow.damageRolls ?? null)) return;
+  for (const entry of workflow.damageList ?? []) {
+    const uuid = entry?.actorUuid ?? entry?.targetUuid ?? null;
+    let target = null;
+    try { target = uuid ? fromUuidSync(uuid) : null; } catch { target = null; }
+    target = target?.actor ?? target;
+    const before = Number(entry?.oldHP), after = Number(entry?.newHP);
+    if (!target || !transfigEligible({ target, caster: workflow.actor, before, after }).ok) continue;
+    requestTransfiguration({ targetUuid: target.uuid, casterUuid: workflow.actor.uuid,
+      eventId: `${workflow.itemCardId ?? workflow.id ?? "midi"}:${target.uuid}` })?.catch?.((err) => reportError("transfiguration", err));
+  }
+}
+
+function transfigReserveOf(caster) {
+  return transfigReserve(game.actors ?? [], caster?.uuid, canvas?.scene?.tokens ?? []);
+}
+function transfigCapOf(caster) {
+  return transfigCap(characterLevel(caster), ceMod(caster));
+}
+
+/** Keep the Soul Multiplicity tracker in step with the reserve. */
+async function syncSoulsTracker(caster) {
+  const count = transfigReserveOf(caster).length;
+  const current = caster?.getFlag?.(MODULE_ID, "techTrackers")?.souls?.value;
+  if (current !== count && caster?.isOwner) await caster.setFlag(MODULE_ID, "techTrackers", { souls: { value: count } });
+}
+
+GM_EXTRA.transfigure = async ({ targetUuid, casterUuid, eventId }) => {
+  if (!game.user.isGM || !eventId || TRANSFIG_SEEN.has(eventId)) return false;
+  TRANSFIG_SEEN.add(eventId);
+  const target = await fromUuid(targetUuid).catch(() => null);
+  const caster = await fromUuid(casterUuid).catch(() => null);
+  if (!target || !caster) return false;
+  // Duplicate requests (two damage paths, a reload, a second click) find the copy already made.
+  if (target.getFlag?.(MODULE_ID, "transfiguredInto") || (game.actors ?? []).some((a) => a.flags?.jjk5e?.transfigured?.eventId === eventId)) return false;
+  const check = transfigEligible({ target, caster, before: 1, after: Number(target.system?.attributes?.hp?.value) });
+  if (!check.ok) {
+    if (check.reason === "construct") await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Construct", { name: esc(target.name) })}</p>`);
+    return false;
+  }
+  const cap = transfigCapOf(caster);
+  const count = transfigReserveOf(caster).length;
+  if (!transfigRoom(count, cap)) {
+    await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Full", { name: esc(target.name), cap })}</p>`);
+    return false;
+  }
+  let folder = game.folders.find((f) => f.type === "Actor" && f.name === TRANSFIG_FOLDER);
+  if (!folder) folder = await docClass("Folder").create({ name: TRANSFIG_FOLDER, type: "Actor" });
+  const data = transfiguredActorData(target.toObject(), { caster: caster.uuid, casterName: caster.name, eventId, folder: folder.id,
+    strikeName: t("Transfig.Strike"), prefix: t("Transfig.Prefix") });
+  const owners = Object.entries(caster.ownership ?? {}).filter(([id, lvl]) => id !== "default" && lvl >= 3);
+  data.ownership = { default: 0, ...Object.fromEntries(owners.map(([id]) => [id, 3])) };
+  const created = await docClass("Actor").create(data);
+  if (!created) return false;
+  await target.setFlag(MODULE_ID, "transfiguredInto", created.uuid).catch(() => null);
+  await syncSoulsTracker(caster).catch(() => null);
+  await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Created", { name: esc(target.name), count: count + 1, cap })}</p>
+    <button type="button" data-jjk5e-transfig="${esc(caster.uuid)}"><i class="fas fa-users"></i> ${t("Transfig.Reserve")}</button>`);
+  TRANSFIG_APP.app?.rendered && renderSoon(TRANSFIG_APP.app);
+  return true;
+};
+
+GM_EXTRA.storeTransfigured = async ({ sceneId, actorUuid, id }) => {
+  if (!game.user.isGM) return false;
+  const scene = game.scenes.get(sceneId);
+  const copy = game.actors.get(id);
+  if (!scene || copy?.flags?.jjk5e?.transfigured?.caster !== actorUuid) return false;
+  const ids = scene.tokens.filter((tk) => tk.actorId === id).map((tk) => tk.id);
+  if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
+  return true;
+};
+
+GM_EXTRA.releaseTransfigured = async ({ actorUuid, id }) => {
+  if (!game.user.isGM) return false;
+  const copy = game.actors.get(id);
+  if (copy?.flags?.jjk5e?.transfigured?.caster !== actorUuid) return false;
+  for (const scene of game.scenes ?? []) {
+    const ids = scene.tokens.filter((tk) => tk.actorId === id).map((tk) => tk.id);
+    if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
+  }
+  await copy.delete();
+  const caster = await fromUuid(actorUuid).catch(() => null);
+  if (caster) await syncSoulsTracker(caster).catch(() => null);
+  return true;
+};
+
+const TRANSFIG_APP = { app: null, uuid: null };
+function transfigHTML(caster) {
+  const rows = transfigReserveOf(caster);
+  const cap = transfigCapOf(caster);
+  const onMap = !!canvas?.scene;
+  const list = rows.map((r) => `<li class="jjk-transfig-row ${r.deployed ? "out" : ""}" data-id="${r.id}">
+      <img src="${esc(r.img)}" alt="">
+      <span class="name">${esc(r.name)}<small>${t("Transfig.HP", { hp: r.hp, max: r.max })} · ${r.deployed ? t("Transfig.OnMap") : t("Transfig.Stored")}</small></span>
+      <button type="button" data-action="open" data-id="${r.id}" title="${t("Transfig.Open")}" aria-label="${t("Transfig.Open")}"><i class="fas fa-id-card"></i></button>
+      ${r.deployed
+        ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Transfig.Store")}" aria-label="${t("Transfig.Store")}"><i class="fas fa-box-archive"></i></button>`
+        : `<button type="button" data-action="deploy" data-id="${r.id}" ${onMap ? "" : "disabled"} title="${t("Transfig.Deploy")}" aria-label="${t("Transfig.Deploy")}"><i class="fas fa-person-walking-arrow-right"></i></button>`}
+      <button type="button" data-action="release" data-id="${r.id}" title="${t("Transfig.Release")}" aria-label="${t("Transfig.Release")}"><i class="fas fa-skull"></i></button>
+    </li>`).join("");
+  return `<div class="jjk-transfig">
+    <p class="jjk-transfig-cap"><strong>${rows.length}</strong> / ${cap} <span>${t("Transfig.CapHint")}</span></p>
+    ${rows.length ? `<ul class="jjk-transfig-list">${list}</ul>` : `<p class="hint">${t("Transfig.Empty")}</p>`}
+  </div>`;
+}
+function makeTransfigClass() {
+  const run = (fn) => async function (ev, el) {
+    const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
+    const copy = game.actors.get(el.dataset.id);
+    if (!caster?.isOwner || !copy) return;
+    try { await fn(caster, copy); } catch (err) { reportError("transfigured reserve", err); }
+    renderSoon(this);
+  };
+  return class JJKTransfigReserve extends foundry.applications.api.ApplicationV2 {
+    static DEFAULT_OPTIONS = { id: "jjk5e-transfig-reserve", classes: ["jjk5e-ui", "jjk5e-transfig-app"],
+      window: { title: "JJK 5e", icon: "fas fa-users", resizable: true }, position: { width: 420, height: "auto" },
+      actions: {
+        open: run(async (caster, copy) => copy.sheet?.render({ force: true })),
+        deploy: run(async (caster, copy) => {
+          if (!canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
+          if (transfigReserveOf(caster).find((r) => r.id === copy.id)?.deployed) return;
+          return viaGM("summon", { actorUuid: caster.uuid, name: copy.name, count: 1, userId: game.user.id, sceneId: canvas.scene.id, sourceUuid: copy.uuid });
+        }),
+        store: run(async (caster, copy) => (game.user.isGM ? GM_EXTRA.storeTransfigured : (p) => viaGM("storeTransfigured", p))(
+          { sceneId: canvas?.scene?.id, actorUuid: caster.uuid, id: copy.id })),
+        release: run(async (caster, copy) => {
+          if (!await confirmDialog(t("Transfig.Release"), `<p>${t("Transfig.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
+          return (game.user.isGM ? GM_EXTRA.releaseTransfigured : (p) => viaGM("releaseTransfigured", p))({ actorUuid: caster.uuid, id: copy.id });
+        })
+      } };
+    get title() { const c = fromUuidSync(TRANSFIG_APP.uuid); return `${t("Transfig.Reserve")}${c ? ` — ${c.name}` : ""}`; }
+    async _renderHTML() { const c = await fromUuid(TRANSFIG_APP.uuid).catch(() => null); return c ? transfigHTML(c) : ""; }
+    _replaceHTML(result, content) { content.innerHTML = result; }
+  };
+}
+async function openTransfigReserve(actor) {
+  actor = requireActor(actor);
+  if (!actor) return null;
+  if (!actor.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
+  TRANSFIG_APP.uuid = actor.uuid;
+  TRANSFIG_APP.app ??= new (makeTransfigClass())();
+  return TRANSFIG_APP.app.render({ force: true });
+}
+const hasTransfiguration = (actor) => !!actor?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration");
+for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "deleteToken", "canvasReady"]) {
+  Hooks.on(h, () => { if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app); });
+}
+
+/* -------------------------------------------- */
+/*  Technique feats in the Spells tab (2.29.1)    */
+/* -------------------------------------------- */
+
+// Some technique feats are used like the technique's spells (Irradiated Light spends CE after a failed save): on the
+// actor they become Innate Technique spells with the same id, so advancement and references keep working, and the
+// sheet tags them "Technique feat".
+const FEAT_SPELL_BUSY = new Set();
+async function convertTechniqueFeats(actor) {
+  if (!actor?.isOwner || actor.documentName !== "Actor" || !setting("techniqueFeatsAsSpells") || FEAT_SPELL_BUSY.has(actor.uuid)) return 0;
+  const feats = actor.items.filter(featShownAsSpell);
+  if (!feats.length) return 0;
+  FEAT_SPELL_BUSY.add(actor.uuid);
+  try {
+    const data = feats.map((f) => featAsSpell(f.toObject()));
+    await actor.deleteEmbeddedDocuments("Item", feats.map((f) => f.id), { jjk5eSync: true, jjk5eAsSpell: true });
+    await actor.createEmbeddedDocuments("Item", data, { keepId: true, jjk5eSync: true, jjk5eAsSpell: true, jjk5eSkipPrereq: true });
+    return data.length;
+  } finally { FEAT_SPELL_BUSY.delete(actor.uuid); }
+}
+function tagTechniqueFeats(app, element) {
+  const actor = app?.actor ?? app?.document;
+  const root = element instanceof HTMLElement ? element : element?.[0];
+  if (!actor?.items || !root) return;
+  for (const item of actor.items) {
+    if (!item.flags?.jjk5e?.techniqueFeat) continue;
+    for (const row of root.querySelectorAll(`[data-item-id="${item.id}"]`)) {
+      if (row.querySelector(".jjk-feat-tag")) continue;
+      const host = row.querySelector(".subtitle") ?? row.querySelector(".item-name, .name");
+      if (!host) continue;
+      const tag = document.createElement("span");
+      tag.className = "jjk-feat-tag";
+      tag.textContent = t("Spell.TechniqueFeat", { technique: item.flags.jjk5e.technique ?? "" });
+      host.append(tag);
+    }
+  }
+}
+
+/* -------------------------------------------- */
+/*  Area techniques around yourself (2.29)        */
+/* -------------------------------------------- */
+
+// A JJK save technique centred on the caster ("in a 10 ft radius around yourself") targets the creatures inside its
+// area, never the caster. Without targets dnd5e applies the card's effects to the controlled token, so the caster
+// ended up Restrained by their own Rain of Light. With Midi-QOL the caster is removed from the workflow targets.
+function selfAreaActivity(activity) {
+  if (!activity?.item?.flags?.jjk5e?.technique) return false;
+  if (!["save", "damage", "attack"].includes(activity.type)) return false;
+  const units = activity.range?.units ?? activity.item?.system?.range?.units;
+  return units === "self" && !!activity.target?.template?.type && activity.target?.affects?.type !== "self";
+}
+function pointInArea(doc, x, y, elevation = 0) {
+  try {
+    if (typeof doc?.testPoint === "function") return !!doc.testPoint({ x, y, elevation }, elevation);
+    if (typeof doc?.object?.testPoint === "function") return !!doc.object.testPoint({ x, y, elevation }, elevation);
+    const shape = doc?.object?.shape;
+    if (shape?.contains) return shape.contains(x - doc.x, y - doc.y);
+  } catch { /* */ }
+  return false;
+}
+function areaTargets(activity, areas) {
+  const caster = activity.actor;
+  const own = caster?.getActiveTokens?.() ?? [];
+  const hostileOnly = activity.target?.affects?.type === "enemy";
+  const allyOnly = activity.target?.affects?.type === "ally";
+  const mine = own[0]?.document?.disposition ?? 0;
+  return (canvas?.tokens?.placeables ?? []).filter((tk) => {
+    if (!tk.actor || own.includes(tk) || tk.actor === caster || tk.document.hidden) return false;
+    if (hostileOnly && tk.document.disposition === mine) return false;
+    if (allyOnly && tk.document.disposition !== mine) return false;
+    const c = tk.center;
+    return areas.some((a) => pointInArea(a, c.x, c.y, tk.document.elevation ?? 0));
+  });
+}
+function targetSelfArea(activity, created) {
+  if (!setting("selfAreaTargets") || !selfAreaActivity(activity) || game.modules.get("midi-qol")?.active) return;
+  const areas = [created].flat().map((c) => c?.document ?? c).filter(Boolean);
+  if (!areas.length) return;
+  const ids = areaTargets(activity, areas).map((tk) => tk.id);
+  if (typeof canvas?.tokens?.setTargets === "function") canvas.tokens.setTargets(ids);
+  else game.user?.updateTokenTargets?.(ids);
+}
+function midiDropCaster(workflow) {
+  if (!setting("selfAreaTargets") || !selfAreaActivity(workflow?.activity)) return;
+  const own = new Set((workflow.actor?.getActiveTokens?.() ?? []).flatMap((tk) => [tk, tk.document]));
+  for (const set of [workflow.targets, workflow.hitTargets, workflow.saveTargets]) {
+    if (!set?.delete) continue;
+    for (const tk of [...set]) if (own.has(tk) || tk?.actor === workflow.actor) set.delete(tk);
+  }
+}
+
+/* -------------------------------------------- */
+/*  Downed status at 0 HP (2.29)                  */
+/* -------------------------------------------- */
+
+// dnd5e only marks the dead/unconscious status in combat and when its hidden "autoApplyDowned" setting is on (it
+// ships "none"), so a token at 0 HP stayed alive on the map. The module marks it on the active GM: ordinary NPCs die,
+// important NPCs and characters fall unconscious and make death saves (dead after three failures).
+function clampNegativeHP(actor, changes) {
+  const key = "system.attributes.hp.value";
+  const flat = Object.hasOwn(changes ?? {}, key);
+  const next = flat ? changes[key] : foundry.utils.getProperty(changes ?? {}, key);
+  if (next == null || !(Number(next) < 0)) return;
+  if (flat) changes[key] = 0; else foundry.utils.setProperty(changes, key, 0);
+}
+
+async function applyDowned(actor) {
+  if (!isActiveGM() || !actor || !setting("autoDowned")) return;
+  const hp = actor.system?.attributes?.hp;
+  if (!hp || !["npc", "character"].includes(actor.type)) return;
+  // dnd5e's own automation already runs in combat when its setting is on: do not stack a second status.
+  let dnd = "none";
+  try { dnd = game.settings.get("dnd5e", "autoApplyDowned") ?? "none"; } catch { /* */ }
+  if (dnd !== "none" && actor.inCombat) return;
+  const statuses = [...(actor.statuses ?? [])];
+  const plan = downedStatus({ type: actor.type, important: !!actor.system?.traits?.important, hp: hp.value,
+    failures: Number(actor.system?.attributes?.death?.failure) || 0, statuses });
+  if (!plan) return;
+  if (plan.remove) {
+    const ours = actor.effects.filter((e) => e.flags?.jjk5e?.autoDowned);
+    if (ours.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ours.map((e) => e.id));
+    return;
+  }
+  const AE = CONFIG.ActiveEffect.documentClass;
+  if (typeof AE?.fromStatusEffect !== "function") return;
+  const effect = await AE.fromStatusEffect(plan.apply);
+  effect.updateSource({ flags: { jjk5e: { autoDowned: true }, dnd5e: { autoDowned: true }, ...(plan.apply === "dead" ? { core: { overlay: true } } : {}) } });
+  await AE.create(effect.toObject(), { parent: actor, keepId: true });
+  if (plan.apply === "dead") {
+    for (const combat of game.combats ?? []) for (const c of combat.combatants ?? []) {
+      if (c.actor === actor && !c.defeated) await c.update({ defeated: true }).catch(() => null);
+    }
+  }
+}
+
+/* -------------------------------------------- */
 /*  Original Innate Technique builder            */
 /* -------------------------------------------- */
 
@@ -4746,7 +5087,10 @@ async function updateAutomation(actor, { prompt = true } = {}) {
   for (const {item, src} of list) {
     const doc = await game.packs.get(src.pack)?.getDocument(src.id);
     if (!doc) continue;
-    const fresh = doc.toObject(), before = automationSnapshot(item);
+    let fresh = doc.toObject();
+    const before = automationSnapshot(item);
+    // A technique feat shown as a spell keeps updating from its feat entry, converted the same way.
+    if (item.type === "spell" && fresh.type === "feat" && item.flags?.jjk5e?.techniqueFeat) fresh = featAsSpell(fresh, item.system?.level);
     const oldActivities = before.system.activities ?? {}, nextActivities = fresh.system.activities ?? {};
     const oldEffects = before.effects ?? [], nextEffects = fresh.effects ?? [];
     const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities)).map(id => oldActivities[id].name ?? id);
@@ -7481,6 +7825,7 @@ function addSheetStrip(app, element) {
       <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}">${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>
       <button type="button" data-a="school" class="jjk-sc-school ${getSchool(actor).role || "none"}" title="${esc(schoolLabel(actor) || t("School.Title"))}"><i class="fas fa-${getSchool(actor).role === "teacher" ? "chalkboard-user" : "graduation-cap"}"></i> ${esc(schoolLabel(actor) || t("School.Set"))}</button>
       <button type="button" data-a="vows" title="${t("Vow.Title")}"><i class="fas fa-handshake"></i> ${vows.length}/${vowLimit(actor)}</button>
+      ${hasTransfiguration(actor) ? `<button type="button" data-a="transfig" title="${t("Transfig.Reserve")}"><i class="fas fa-users"></i> ${transfigReserveOf(actor).length}/${transfigCapOf(actor)}</button>` : ""}
       ${activeEntries(SUMMONS.readRegistry(actor)).length ? `<button type="button" data-a="summons" title="${t("Summon.Manager")}"><i class="fas fa-ghost"></i> ${activeEntries(SUMMONS.readRegistry(actor)).length}</button>` : ""}
       <span title="${t("Breakthrough.Name")}"><i class="fas fa-bolt-lightning"></i> ${bt}</span>
       ${ro ? `<span class="warn" title="${t("Output.Reduced")}">RO ${ro}</span>` : ""}
@@ -7502,7 +7847,8 @@ function addSheetStrip(app, element) {
     const fn = { "ce-": () => spendCE(actor, 1, t("CE.Name")), "ce+": () => spendCE(actor, -1, t("CE.Regained")),
       career: () => openCareer(actor), vows: () => openVows(actor), summons: () => openSummons(actor), panel: () => openPanel(actor),
       technique: () => chooseTechnique(actor), rest: () => shortRestCE(actor), hotbar: () => fillHotbar(actor),
-      create: () => createCharacterWizard(actor), school: () => editSchool(actor), pointbuy: () => pointBuy(actor), levelup: () => levelUp(actor), leveldown: () => levelDown(actor) }[b.dataset.a];
+      create: () => createCharacterWizard(actor), school: () => editSchool(actor), pointbuy: () => pointBuy(actor), levelup: () => levelUp(actor), leveldown: () => levelDown(actor),
+      transfig: () => openTransfigReserve(actor) }[b.dataset.a];
     if (fn) Promise.resolve(fn()).catch((err) => reportError(`sheet ${b.dataset.a}`, err));
   });
   strip.querySelectorAll("button").forEach((b) => b.classList.add("always-interactive"));
@@ -8263,7 +8609,7 @@ Hooks.once("ready", () => {
   Object.assign(game.modules.get(MODULE_ID).api ?? {}, {
     createVow, openVows, toggleVow, breakVow, getVows, syncVowEffects,
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
-    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack
+    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve
   });
   for (const hook of ["renderCharacterActorSheet", "renderActorSheetV2", "renderActorSheet"]) {
     Hooks.on(hook, (app, element) => {
@@ -8273,13 +8619,61 @@ Hooks.once("ready", () => {
     });
   }
   Hooks.on("preUpdateActor", guardHPRecovery);
+  Hooks.on("preUpdateActor", (actor, changes) => clampNegativeHP(actor, changes));
+  Hooks.on("createItem", (item, options, userId) => {
+    if (userId !== game.user.id || options?.jjk5eAsSpell || options?.isAdvancement || !featShownAsSpell(item) || item.parent?.documentName !== "Actor") return;
+    setTimeout(() => convertTechniqueFeats(item.parent).catch((err) => reportError("technique feat", err)), 0);
+  });
+  Hooks.on("dnd5e.advancementManagerComplete", (manager) => {
+    const a = manager?.actor;
+    if (a?.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
+  });
+  Hooks.on("renderActorSheetV2", (app, element) => tagTechniqueFeats(app, element));
+  // Placed regions (Foundry v14) and the older measured templates: target the creatures inside, never the caster.
+  Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => { try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); } });
+  Hooks.on("dnd5e.createActivityTemplate", (activity) => {
+    // Old templates are previews until placed: target once the template of this activity exists.
+    if (!selfAreaActivity(activity)) return;
+    const id = Hooks.on("createMeasuredTemplate", (doc, _options, userId) => {
+      if (userId !== game.user.id || doc.flags?.dnd5e?.origin !== activity.uuid) return;
+      Hooks.off("createMeasuredTemplate", id);
+      setTimeout(() => { try { targetSelfArea(activity, [doc]); } catch (err) { reportError("area targets", err); } }, 50);
+    });
+    setTimeout(() => Hooks.off("createMeasuredTemplate", id), 120000);
+  });
+  Hooks.on("midi-qol.preambleComplete", (workflow) => { try { midiDropCaster(workflow); } catch (err) { reportError("area targets", err); } });
+  Hooks.once("ready", () => {
+    if (!isActiveGM()) return;
+    for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
+  });
+  Hooks.on("updateActor", (actor, changes) => {
+    if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !foundry.utils.hasProperty(changes ?? {}, "system.attributes.death")) return;
+    applyDowned(actor).catch((err) => reportError("downed status", err));
+  });
   Hooks.on("preUpdateActor", guardBarrierMarker);
   Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     if (simpleDomainIntercept(actor, amount, options) === false) return false;
     guardHPRecovery(actor, updates, options);
     captureSoulHit(actor, amount, updates, options);
+    captureTransfiguration(actor, amount, updates, options);
   });
-  Hooks.on("dnd5e.applyDamage", (actor, amount, options) => resolveSoulHit(actor, amount, options).catch(err => reportError("soul damage", err)));
+  Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+    resolveSoulHit(actor, amount, options).catch(err => reportError("soul damage", err));
+    resolveTransfiguration(actor, amount, options)?.catch?.(err => reportError("transfiguration", err));
+  });
+  Hooks.on("dnd5e.postUseActivity", (activity) => {
+    const a = activity?.actor ?? activity?.item?.actor;
+    if (!SOUL_FUSION.has(activity?.id) || !a?.isOwner || a.type !== "character" || !setting("transfiguredCreatures")) return;
+    ui.notifications.info(t("Transfig.FuseHint"));
+    openTransfigReserve(a)?.catch?.((err) => reportError("transfigured reserve", err));
+  });
+  Hooks.on("midi-qol.RollComplete", (workflow) => { try { midiTransfiguration(workflow); } catch (err) { reportError("transfiguration", err); } });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-transfig]") ?? []) b.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      fromUuid(b.dataset.jjk5eTransfig).then((a) => a?.isOwner && openTransfigReserve(a)).catch((err) => reportError("transfigured reserve", err));
+    });
+  });
   Hooks.on("dnd5e.preRestCompleted", trackBodyRest);
   Hooks.on("dnd5e.restCompleted", (actor, result, config) => {
     if ((result?.longRest ?? config?.type === "long") && actor?.isOwner) {
@@ -8699,6 +9093,18 @@ function clippedDomainPolygon(scene, x, y, r, steps = 72) {
   }
   return { type: "polygon", points, hole: false };
 }
+/** Region visibility for domain and clash zones (pure). Unknown values fall back to "layer". */
+function zoneVisibility(choice = setting("domainZoneVisibility")) {
+  const V = globalThis.CONST?.REGION_VISIBILITY ?? { LAYER: 0, GAMEMASTER: 1, ALWAYS: 2 };
+  return choice === "always" ? V.ALWAYS ?? 2 : choice === "gm" ? V.GAMEMASTER ?? 1 : V.LAYER ?? 0;
+}
+async function restyleDomainZones() {
+  const visibility = zoneVisibility();
+  for (const scene of game.scenes ?? []) {
+    const ids = [...(scene.regions ?? [])].filter((r) => (r.flags?.jjk5e?.domain || r.flags?.jjk5e?.clashZone) && r.visibility !== visibility).map((r) => ({ _id: r.id, visibility }));
+    if (ids.length) await scene.updateEmbeddedDocuments("Region", ids);
+  }
+}
 function domainZoneShape(scene, type, x, y, r) {
   return type === "polygon" ? clippedDomainPolygon(scene, x, y, r) : regionShape(type, x, y, r);
 }
@@ -8729,7 +9135,7 @@ GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, op
     if (zone) break;
     try {
       const data = { name, color, shapes: [domainZoneShape(scene, shape, x, y, r)],
-        visibility: globalThis.CONST?.REGION_VISIBILITY?.ALWAYS ?? 2, flags: { jjk5e: { domain: actorUuid, openingId } } };
+        visibility: zoneVisibility(), flags: { jjk5e: { domain: actorUuid, openingId } } };
       if (v14 && state.levelId) data.levels = [state.levelId];
       const [region] = await scene.createEmbeddedDocuments("Region", [data]);
       if (region) zone = { kind: "Region", id: region.id, shape };
@@ -8790,7 +9196,7 @@ async function syncClashZones(scene) {
     const r = ftToPx(scene, g.radius);
     const shape = domainFits(scene, g.x, g.y, r) ? (v14 ? "circle" : "ellipse") : "polygon";
     const data = { name: t("Domain.ClashZone"), color: CLASH_ZONE_COLOR, shapes: [domainZoneShape(scene, shape, g.x, g.y, r)],
-      visibility: globalThis.CONST?.REGION_VISIBILITY?.ALWAYS ?? 2, flags: { jjk5e: { clashZone: g.key } } };
+      visibility: zoneVisibility(), flags: { jjk5e: { clashZone: g.key } } };
     if (v14 && g.levelId) data.levels = [g.levelId];
     try { await scene.createEmbeddedDocuments("Region", [data]); } catch (err) { log("clash region failed", err); }
   }
@@ -10062,6 +10468,21 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZones", { name: "JJK5E.Settings.domainZones.Name", hint: "JJK5E.Settings.domainZones.Hint",
     scope: "world", config: true, type: Boolean, default: true });
+  // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
+  // the map, the tokens and the animated floor stay visible.
+  game.settings.register(MODULE_ID, "transfiguredCreatures", { name: "JJK5E.Settings.transfiguredCreatures.Name",
+    hint: "JJK5E.Settings.transfiguredCreatures.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "techniqueFeatsAsSpells", { name: "JJK5E.Settings.techniqueFeatsAsSpells.Name",
+    hint: "JJK5E.Settings.techniqueFeatsAsSpells.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "selfAreaTargets", { name: "JJK5E.Settings.selfAreaTargets.Name",
+    hint: "JJK5E.Settings.selfAreaTargets.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
+    hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
+    hint: "JJK5E.Settings.domainZoneVisibility.Hint", scope: "world", config: true, type: String, default: "layer",
+    choices: { layer: "JJK5E.Settings.domainZoneVisibility.layer", gm: "JJK5E.Settings.domainZoneVisibility.gm",
+      always: "JJK5E.Settings.domainZoneVisibility.always" },
+    onChange: () => { if (isActiveGM()) restyleDomainZones().catch((err) => reportError("domain zones", err)); } });
 });
 
 Hooks.once("ready", () => {

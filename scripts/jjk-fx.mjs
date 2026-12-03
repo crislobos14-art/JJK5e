@@ -295,7 +295,9 @@ export function onActorUpdate(actor, changes) {
   if ("domainState" in flags || "-=domainState" in flags) {
     const before = domainMemory.get(actor.uuid) ?? null;
     const now = actor.getFlag?.(ID, "domainState") ?? null;
-    domainMemory.set(actor.uuid, now ? { open: !!now.open, openingId: now.openingId, clash: !!(now.clash && !now.clash.resolved) } : null);
+    domainMemory.set(actor.uuid, now ? { open: !!now.open, openingId: now.openingId, clash: !!(now.clash && !now.clash.resolved), with: now.clash?.with ?? null } : null);
+    if (now?.open && now.clash && !now.clash.resolved) playClash(actor, now);
+    else if (before?.clash) endClash(actor, before);
     if (now?.open && now.openingId && now.openingId !== before?.openingId) { playSound(eventSound("domain-open"), { volume: 1 }); shakeScreen("domain", actor, now.sceneId); }
     else if (before?.open && !now?.open) { playSound(eventSound("domain-close")); lastClose.set(actor.uuid, Date.now()); }
     if (now?.open && now.clash && !now.clash.resolved && !before?.clash) { playSound(eventSound("domain-clash")); shakeScreen("clash", actor, now.sceneId); }
@@ -380,7 +382,7 @@ export function zoneShape(zone) {
 }
 
 /** Drawing data that fills a domain zone's shape with the backdrop texture (pure, tested). */
-export function backdropDrawing(zone, texture) {
+export function backdropDrawing(zone, texture, alpha = 0.86) {
   const shape = zoneShape(zone);
   if (!shape) return null;
   let x, y, w, h, s;
@@ -395,8 +397,8 @@ export function backdropDrawing(zone, texture) {
     s = { type: "e", width: w, height: h };
   }
   const data = {
-    x, y, shape: s, texture, fillType: globalThis.CONST?.DRAWING_FILL_TYPES?.PATTERN ?? 2, fillColor: "#ffffff", fillAlpha: 0.86,
-    strokeWidth: 6, strokeColor: "#0d0a0e", strokeAlpha: 0.85, locked: true, hidden: false,
+    x, y, shape: s, texture, fillType: globalThis.CONST?.DRAWING_FILL_TYPES?.PATTERN ?? 2, fillColor: "#ffffff", fillAlpha: Math.max(0, Math.min(1, Number(alpha))),
+    strokeWidth: 4, strokeColor: "#0d0a0e", strokeAlpha: Math.max(0.2, Math.min(0.85, Number(alpha) + 0.2)), locked: true, hidden: false,
     elevation: Number.isFinite(zone.elevation?.bottom) ? zone.elevation.bottom : Number.isFinite(zone.elevation) ? zone.elevation : 0, sort: -1000,
     flags: { [ID]: { domainBackdrop: zone.id, zoneKind: zone.documentName ?? "Region", domain: zone.flags?.[ID]?.domain, openingId: zone.flags?.[ID]?.openingId } }
   };
@@ -406,17 +408,23 @@ export function backdropDrawing(zone, texture) {
   return data;
 }
 
-function backdropFor(zone) {
+function zoneActor(zone) {
   const actorUuid = zone?.flags?.[ID]?.domain;
-  let actor = null;
-  try { actor = actorUuid ? globalThis.fromUuidSync?.(actorUuid) : null; } catch { /* */ }
-  const chosen = actor?.getFlag?.(ID, "domainBackdrop");
-  if (chosen === "none") return null;
-  if (chosen && FX_TABLE.backdrops.includes(chosen)) return chosen;
+  try { return actorUuid ? globalThis.fromUuidSync?.(actorUuid) ?? null : null; } catch { return null; }
+}
+/** The table entry of the technique behind an actor's domain (its colour and ink shape). */
+function domainTechniqueOf(actor) {
   const tech = actor?.getFlag?.(ID, "technique") ?? actor?.items?.find?.((i) => i.flags?.[ID]?.technique)?.flags?.[ID]?.technique;
   const domainItem = actor?.items?.find?.((i) => i.flags?.[ID]?.domainActivity);
   const resolved = FX_TABLE.techniques[tech] ? tech : domainItem ? techniqueOf(domainItem) : null;
-  return FX_TABLE.techniques[resolved]?.backdrop ?? "void";
+  return FX_TABLE.techniques[resolved] ?? null;
+}
+function backdropFor(zone) {
+  const actor = zoneActor(zone);
+  const chosen = actor?.getFlag?.(ID, "domainBackdrop");
+  if (chosen === "none") return null;
+  if (chosen && FX_TABLE.backdrops.includes(chosen)) return chosen;
+  return domainTechniqueOf(actor)?.backdrop ?? "void";
 }
 
 const ownBackdrops = (scene, zoneId) => [...(scene?.drawings ?? [])].filter((d) => d.flags?.[ID]?.domainBackdrop && (!zoneId || d.flags[ID].domainBackdrop === zoneId));
@@ -443,7 +451,8 @@ async function syncBackdrop(zone, deleted = false) {
   const scene = zone.parent;
   const existing = ownBackdrops(scene, zone.id);
   const name = !deleted && setting("domainBackdrops", true) ? backdropFor(zone) : null;
-  const data = name ? backdropDrawing(zone, backdropFile(name)) : null;
+  const data = name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.35)) : null;
+  syncDomainFloor(zone, deleted);
   try {
     if (!data) { if (existing.length) await scene.deleteEmbeddedDocuments("Drawing", existing.map((d) => d.id)); return; }
     await writeBackdrop(scene, data, existing);
@@ -454,16 +463,148 @@ async function syncBackdrop(zone, deleted = false) {
   } catch (err) { console.warn(`${ID} | domain backdrop`, err); }
 }
 
+/* ------------------------------------------------------------------ 2.29: animated domain floor and clash */
+/** Centre and radius (px) of a zone's shape (pure). Polygons use the bounding box. */
+export function zoneCircle(zone) {
+  const shape = zoneShape(zone);
+  if (!shape) return null;
+  if (shape.type === "polygon") {
+    const xs = shape.points.filter((_, i) => i % 2 === 0), ys = shape.points.filter((_, i) => i % 2 === 1);
+    if (!xs.length) return null;
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.max(x1 - x0, y1 - y0) / 2 };
+  }
+  const r = Math.max(Number(shape.radiusX ?? shape.radius) || 0, Number(shape.radiusY ?? shape.radius) || 0);
+  return [shape.x, shape.y, r].every(Number.isFinite) && r > 0 ? { x: shape.x, y: shape.y, r } : null;
+}
+export const floorName = (zoneId, layer) => `jjk5e-domain-floor-${zoneId}-${layer}`;
+/**
+ * The persistent floor layers drawn under the tokens while a domain is open (pure, tested): a slow sigil of the
+ * technique turning across the whole area, a breathing ring at the barrier wall and an inner wave, so the 2D map reads
+ * as "inside the domain" without hiding it. Sizes are in pixels.
+ */
+export function domainFloorLayers(zone, entry = null) {
+  const c = zoneCircle(zone);
+  if (!c) return [];
+  const color = entry?.color ?? "#4b1d6e";
+  const d = c.r * 2;
+  const at = { x: c.x, y: c.y };
+  return [
+    { layer: "core", file: effectFile(entry?.shape === "sigil" || !entry?.shape ? "sigil" : entry.shape), at, size: d * 0.92, color, opacity: 0.32, spin: 90000 },
+    { layer: "wall", file: effectFile("ring"), at, size: d * 1.04, color, opacity: 0.55, pulse: 2600 },
+    { layer: "wave", file: effectFile("wave"), at, size: d * 0.6, color, opacity: 0.22, spin: -140000 }
+  ];
+}
+const effectManager = () => globalThis.Sequencer?.EffectManager ?? null;
+function endNamed(names) {
+  const mgr = effectManager();
+  if (!mgr?.endEffects) return;
+  for (const name of names) { try { Promise.resolve(mgr.endEffects({ name })).catch(() => null); } catch { /* */ } }
+}
+function hasNamed(name) {
+  try { return (effectManager()?.getEffects?.({ name }) ?? []).length > 0; } catch { return false; }
+}
+const viewing = (sceneId) => !!sceneId && globalThis.canvas?.scene?.id === sceneId;
+function syncDomainFloor(zone, deleted = false, { keep = false } = {}) {
+  if (!isActiveGM() || !zone?.id || zone.flags?.[ID]?.clashZone || !zone.flags?.[ID]?.domain) return;
+  // Sequencer draws on the scene being viewed: another scene's floor is drawn when the GM opens it (canvasReady).
+  if (!viewing(zone.parent?.id)) return;
+  const layers = ["core", "wall", "wave"].map((l) => floorName(zone.id, l));
+  if (keep && !deleted && hasNamed(layers[0])) return;
+  endNamed(layers.filter(hasNamed));
+  if (deleted || !sequencerOn() || visualMode() === "off" || !setting("domainFloorFX", true)) return;
+  const entry = domainTechniqueOf(zoneActor(zone));
+  const motion = !reducedMotion();
+  try {
+    const seq = new globalThis.Sequence();
+    for (const l of domainFloorLayers(zone, entry)) {
+      const eff = seq.effect().file(l.file).atLocation(l.at).size(l.size).tint(l.color).opacity(l.opacity)
+        .belowTokens().persist().name(floorName(zone.id, l.layer)).fadeIn(900).fadeOut(700);
+      const levels = zone.levels ? [...zone.levels] : [];
+      if (levels.length) eff.onLevels?.(levels[0]);
+      if (motion && l.spin) eff.loopProperty?.("sprite", "rotation", { from: 0, to: l.spin > 0 ? 360 : -360, duration: Math.abs(l.spin) });
+      if (motion && l.pulse) { eff.loopProperty?.("sprite", "scale.x", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true });
+        eff.loopProperty?.("sprite", "scale.y", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true }); }
+    }
+    seq.play();
+  } catch (err) { console.warn(`${ID} | domain floor`, err); }
+}
+
+/** Where two clashing domains meet and the colour of each side (pure, tested). */
+export function clashGeometry(a, b) {
+  if (![a?.x, a?.y, b?.x, b?.y].every(Number.isFinite)) return null;
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  return { mid, dist, a: { x: a.x, y: a.y, color: a.color ?? "#4b1d6e" }, b: { x: b.x, y: b.y, color: b.color ?? "#c41e3a" } };
+}
+export const clashName = (uuids) => `jjk5e-domain-clash-${[...uuids].sort().join("_").replace(/[^A-Za-z0-9_-]/g, "")}`;
+function domainStateOf(uuid) {
+  try { const a = globalThis.fromUuidSync?.(uuid); return a ? { actor: a, state: a.getFlag?.(ID, "domainState") ?? null } : null; } catch { return null; }
+}
+/** Anime-style clash: both domains surge from their casters, collide at the midpoint and a crack holds there until it resolves. */
+function playClash(actor, state) {
+  if (!isActiveGM() || !sequencerOn() || visualMode() === "off" || !state?.clash || !viewing(state.sceneId)) return;
+  const peers = [state.clash.with].flat().filter(Boolean);
+  for (const peerUuid of peers) {
+    const peer = domainStateOf(peerUuid);
+    if (!peer?.state?.open || peer.state.sceneId !== state.sceneId) continue;
+    const name = clashName([actor.uuid, peerUuid]);
+    if (hasNamed(name)) continue;
+    const geo = clashGeometry({ ...state, color: domainTechniqueOf(actor)?.color }, { ...peer.state, color: domainTechniqueOf(peer.actor)?.color });
+    if (!geo) continue;
+    const span = Math.max(geo.dist, 300);
+    try {
+      const seq = new globalThis.Sequence();
+      for (const side of [geo.a, geo.b]) {
+        seq.effect().file(effectFile("vortex")).atLocation({ x: side.x, y: side.y }).size(span * 0.9).tint(side.color).opacity(0.85)
+          .belowTokens().fadeIn(200).fadeOut(500).duration(1800);
+        seq.effect().file(effectFile("arcs")).atLocation({ x: side.x, y: side.y }).stretchTo?.(geo.mid).tint(side.color).duration(1400).fadeOut(300);
+      }
+      seq.wait(900);
+      seq.effect().file(effectFile("burst")).atLocation(geo.mid).size(span * 0.8).tint("#f4efe3").duration(900).fadeOut(400);
+      seq.effect().file(effectFile("crack")).atLocation(geo.mid).size(span * 0.55).tint(geo.a.color).opacity(0.8)
+        .belowTokens().persist().name(name).fadeIn(400).fadeOut(600)
+        .loopProperty?.("sprite", "rotation", { from: -4, to: 4, duration: 900, pingPong: true });
+      seq.play();
+    } catch (err) { console.warn(`${ID} | clash`, err); }
+  }
+}
+function endClash(actor, before) {
+  if (!isActiveGM()) return;
+  const peers = [before?.with ?? []].flat();
+  endNamed(peers.map((p) => clashName([actor.uuid, p])).filter(hasNamed));
+}
+
 /** Drawings left behind by a lost close (their zone is gone): removed at ready and by the domain cleanup. */
 export async function sweepBackdrops(scenes = game.scenes ?? []) {
   if (!isActiveGM()) return 0;
   let n = 0;
   for (const scene of scenes) {
     const orphans = ownBackdrops(scene).filter((d) => !scene.regions?.get?.(d.flags[ID].domainBackdrop) && !scene.templates?.get?.(d.flags[ID].domainBackdrop));
+    sweepFloors(scene);
     if (!orphans.length) continue;
     try { await scene.deleteEmbeddedDocuments("Drawing", orphans.map((d) => d.id)); n += orphans.length; } catch { /* */ }
   }
   return n;
+}
+
+/** Persistent floor/clash animations whose zone or clash is gone (a close lost while the GM was offline). */
+function sweepFloors(scene) {
+  const mgr = effectManager();
+  if (!mgr?.getEffects) return;
+  let effects = [];
+  try { effects = mgr.getEffects({ sceneId: scene.id }) ?? []; } catch { return; }
+  const stale = [];
+  for (const e of effects) {
+    const name = String(e?.data?.name ?? e?.name ?? "");
+    const floor = /^jjk5e-domain-floor-([^-]+)-/.exec(name);
+    if (floor && !scene.regions?.get?.(floor[1]) && !scene.templates?.get?.(floor[1])) stale.push(name);
+    else if (name.startsWith("jjk5e-domain-clash-") && !engineClashOpen(scene)) stale.push(name);
+  }
+  endNamed([...new Set(stale)]);
+}
+function engineClashOpen(scene) {
+  return [...(game.actors ?? [])].some((a) => { const s = a.getFlag?.(ID, "domainState"); return s?.open && s.sceneId === scene.id && s.clash && !s.clash.resolved; });
 }
 
 /* ------------------------------------------------------------------ backdrop picker (panel button) */
@@ -505,6 +646,8 @@ Hooks.once("init", () => {
   reg("techniqueFX", { scope: "client", type: String, default: "auto",
     choices: { auto: "JJK5E.Settings.techniqueFX.auto", own: "JJK5E.Settings.techniqueFX.own", off: "JJK5E.Settings.techniqueFX.off" } });
   reg("domainBackdrops", { scope: "world", type: Boolean, default: true });
+  reg("domainBackdropAlpha", { scope: "world", type: Number, default: 0.35, range: { min: 0, max: 1, step: 0.05 } });
+  reg("domainFloorFX", { scope: "world", type: Boolean, default: true });
   reg("screenShake", { scope: "client", type: Boolean, default: true });
 });
 
@@ -514,7 +657,7 @@ Hooks.once("ready", () => {
   if (mod) mod.fx = { fxFor, playSound, shakeScreen, eventSound, chooseBackdrop, sweepBackdrops, ownImpacts, visualMode, techniqueOf, table: FX_TABLE };
   for (const actor of game.actors ?? []) {
     const s = actor.getFlag?.(ID, "domainState");
-    if (s) domainMemory.set(actor.uuid, { open: !!s.open, openingId: s.openingId, clash: !!(s.clash && !s.clash.resolved) });
+    if (s) domainMemory.set(actor.uuid, { open: !!s.open, openingId: s.openingId, clash: !!(s.clash && !s.clash.resolved), with: s.clash?.with ?? null });
   }
   Hooks.on("createChatMessage", (message) => { try { onChatMessage(message); } catch (err) { console.warn(`${ID} | fx`, err); } });
   Hooks.on("updateActor", (actor, changes) => { try { onActorUpdate(actor, changes); onLedgerUpdate(actor, changes); } catch (err) { console.warn(`${ID} | fx`, err); } });
@@ -534,4 +677,15 @@ Hooks.once("ready", () => {
     for (const scene of game.scenes ?? []) for (const zone of [...(scene.regions ?? []), ...(scene.templates ?? [])]) if (zone.flags?.[ID]?.domain === actor.uuid) syncBackdrop(zone);
   });
   if (isActiveGM()) setTimeout(() => sweepBackdrops().catch(() => null), 2500);
+  // Floors and clashes live on the viewed scene: redraw the missing ones and end stale ones when the GM opens a scene.
+  Hooks.on("canvasReady", (cv) => {
+    if (!isActiveGM() || !cv?.scene) return;
+    setTimeout(() => {
+      try {
+        sweepFloors(cv.scene);
+        for (const zone of [...(cv.scene.regions ?? []), ...(cv.scene.templates ?? [])]) syncDomainFloor(zone, false, { keep: true });
+        for (const a of game.actors ?? []) { const st = a.getFlag?.(ID, "domainState"); if (st?.open && st.clash && !st.clash.resolved) playClash(a, st); }
+      } catch (err) { console.warn(`${ID} | floor sync`, err); }
+    }, 1500);
+  });
 });

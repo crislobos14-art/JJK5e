@@ -790,6 +790,37 @@
       "calendariaNotes": {
         "Name": "Calendaria: notas JJK",
         "Hint": "Añade una nota al calendario cuando termina un voto con duración y cuando termina el agotamiento del voto mutuo; la quita si el voto termina antes."
+      },
+      "transfiguredCreatures": {
+        "Name": "Idle Transfiguration: crear Criaturas Transfiguradas",
+        "Hint": "Cuando el daño necrótico de una aptitud de Idle Transfiguration deja a 0 PG a un PNJ que no es Constructo, el cliente del DJ crea una copia no muerta en la carpeta «JJK: Transfigured» (propiedad de los jugadores del lanzador) y la añade a su reserva (máximo nivel × mod. de EM)."
+      },
+      "autoDowned": {
+        "Name": "Marcar fichas a 0 PG",
+        "Hint": "A 0 PG los PNJ normales reciben el estado Muerto (y quedan derrotados en combate); los PNJ importantes y los personajes caen Inconscientes y hacen tiradas de muerte. Funciona fuera de combate. Los PG negativos se suben a 0."
+      },
+      "domainZoneVisibility": {
+        "Name": "Área del dominio en el mapa",
+        "Hint": "Las Regiones de dominio y de choque miden el área de reglas. «Solo capa de Regiones» las oculta durante la partida para que se vean el mapa, las fichas y el suelo animado.",
+        "layer": "Solo capa de Regiones (recomendado)",
+        "gm": "Visible para el DJ",
+        "always": "Visible para todos"
+      },
+      "domainBackdropAlpha": {
+        "Name": "Opacidad del fondo de dominio",
+        "Hint": "Opacidad del patrón dentro de un dominio abierto (0 = solo el suelo animado)."
+      },
+      "domainFloorFX": {
+        "Name": "Suelo animado del dominio",
+        "Hint": "Con Sequencer, un dominio abierto dibuja bajo las fichas un sello que gira, un muro que respira y una onda interior, y los dominios en choque colisionan en su punto medio."
+      },
+      "techniqueFeatsAsSpells": {
+        "Name": "Dotes de técnica en Conjuros",
+        "Hint": "Las dotes de técnica que se usan como la técnica (por ejemplo Irradiated Light) pasan a ser conjuros de Técnica innata en la ficha, con la etiqueta «Dote de técnica». Conservan el id, las actividades y el coste de EM."
+      },
+      "selfAreaTargets": {
+        "Name": "Las técnicas de área no afectan al lanzador",
+        "Hint": "Una técnica JJK centrada en ti (Rain of Light, Dark of Dawn…) apunta a las criaturas dentro del área al colocarla, y nunca a ti. Con Midi-QOL se quita al lanzador de los objetivos."
       }
     },
     "Feats": {
@@ -878,7 +909,8 @@
     },
     "Spell": {
       "Method": "Técnica Innata",
-      "School": "Técnica Maldita"
+      "School": "Técnica Maldita",
+      "TechniqueFeat": "Dote de técnica · {technique}"
     },
     "FeatType": {
       "Physical": "JJK: Físicas",
@@ -2310,6 +2342,27 @@
     "Compat": {
       "VowEnds": "{actor}: termina el voto «{vow}»",
       "ExhaustionEnds": "{actor}: termina el agotamiento del voto mutuo"
+    },
+    "Transfig": {
+      "Construct": "{name} es un Constructo: Transfiguración no puede tomar su alma.",
+      "Full": "{name} no se transfiguró: la reserva está llena ({cap} = nivel × mod. de EM).",
+      "Strike": "Golpe transfigurado",
+      "Prefix": "Transfigurado",
+      "Created": "{name} se convierte en Criatura Transfigurada ({count}/{cap}). Queda guardada en tu reserva.",
+      "Reserve": "Reserva de transfigurados",
+      "HP": "PG {hp}/{max}",
+      "OnMap": "en el mapa",
+      "Stored": "guardada",
+      "Open": "Abrir ficha",
+      "Store": "Guardar (retirar del mapa)",
+      "Deploy": "Sacar al mapa (acción)",
+      "Release": "Liberar",
+      "ReleaseConfirm": "¿Liberar a {name}? Se borran su ficha y sus fichas de mapa.",
+      "CapHint": "transfigurados (máximo = nivel × mod. de EM)",
+      "Empty": "Aún no hay criaturas transfiguradas. El daño necrótico de Idle Transfiguration que deja a una criatura a 0 PG la añade aquí.",
+      "NoScene": "Abre una escena para sacar una criatura transfigurada.",
+      "NeedTwo": "Soul Multiplicity necesita al menos dos Criaturas Transfiguradas en tu reserva.",
+      "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más)."
     }
   }
 }

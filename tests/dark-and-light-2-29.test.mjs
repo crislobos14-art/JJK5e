@@ -1,0 +1,65 @@
+// 2.29: Light Beam on the Light Construct and Irradiated Light shown in the Spells tab.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { featShownAsSpell, featAsSpell } from "../scripts/jjk5e-technique-passives.mjs";
+
+const read = (dir, prefix) => JSON.parse(fs.readFileSync(`src/packs/${dir}/${fs.readdirSync(`src/packs/${dir}`).find((f) => f.startsWith(prefix))}`, "utf8"));
+
+test("Light Construct offers Light Beam from Hyperspeed (6th level, 1 CE, advantage)", () => {
+  const lc = read("jjk5e-techniques", "light-constructs_");
+  const id = "LightBeamAct0001";
+  const a = lc.system.activities[id];
+  assert.match(id, /^[A-Za-z0-9]{16}$/);
+  assert.equal(a.type, "attack");
+  assert.equal(a.attack.type.value, "ranged");
+  assert.equal(a.range.value, "60");
+  const f = lc.flags.jjk5e;
+  assert.equal(f.ceCosts[id], 1);
+  assert.ok(f.attackAdvantage.includes(id));
+  assert.equal(f.activityFeature[id], "Hyperspeed");
+  assert.equal(f.activityMinLevel[id], 6);
+});
+
+test("Irradiated Light becomes an Innate Technique spell with the same id, activity, effect and CE cost", () => {
+  const feat = read("jjk5e-feats", "irradiated-light_");
+  assert.equal(featShownAsSpell(feat), true);
+  assert.equal(featShownAsSpell({ ...feat, type: "spell" }), false);
+  const s = featAsSpell(feat);
+  assert.equal(s.type, "spell");
+  assert.equal(s._id, feat._id);
+  assert.equal(s.system.method, "technique");
+  assert.equal(s.system.level, 2);
+  assert.deepEqual(Object.keys(s.system.activities), Object.keys(feat.system.activities));
+  assert.equal(s.effects.length, feat.effects.length);
+  assert.equal(s.flags.jjk5e.techniqueFeat, true);
+  assert.equal(s.flags.jjk5e.technique, "Dark and Light");
+  assert.equal(s.flags.jjk5e.ceCosts.W7hC5ELSyxOqFha5, 1);
+  assert.equal(s.flags.jjk5e.asSpell, undefined);
+  assert.equal(featShownAsSpell({ type: "feat", name: "Other", flags: {} }), false);
+});
+
+test("Rain of Light around yourself targets the creatures inside, never the caster (and only enemies for Dark of Dawn)", async () => {
+  const { createEnv } = await import("./harness/foundry-mock.mjs");
+  const env = createEnv();
+  await env.boot();
+  const J = env.jjk;
+  const casterActor = { id: "c" };
+  const me = { id: "t0", actor: casterActor, center: { x: 0, y: 0 }, document: { disposition: 1, hidden: false, elevation: 0 } };
+  const foe = { id: "t1", actor: { id: "f" }, center: { x: 50, y: 0 }, document: { disposition: -1, hidden: false, elevation: 0 } };
+  const ally = { id: "t2", actor: { id: "a" }, center: { x: 0, y: 50 }, document: { disposition: 1, hidden: false, elevation: 0 } };
+  const far = { id: "t3", actor: { id: "x" }, center: { x: 900, y: 0 }, document: { disposition: -1, hidden: false, elevation: 0 } };
+  casterActor.getActiveTokens = () => [me];
+  env.context.canvas = { tokens: { placeables: [me, foe, ally, far] } };
+  globalThis.canvas = env.context.canvas;
+  const area = { testPoint: ({ x, y }) => Math.hypot(x, y) <= 100 };
+  const rain = { type: "save", actor: casterActor, item: { flags: { jjk5e: { technique: "Dark and Light" } } }, range: { units: "self" }, target: { template: { type: "radius" }, affects: { type: "creature" } } };
+  assert.equal(J.selfAreaActivity(rain), true);
+  assert.deepEqual(J.areaTargets(rain, [area]).map((t) => t.id), ["t1", "t2"]);
+  const dawn = { ...rain, target: { template: { type: "radius" }, affects: { type: "enemy" } } };
+  assert.deepEqual(J.areaTargets(dawn, [area]).map((t) => t.id), ["t1"]);
+  const workflow = { activity: rain, actor: casterActor, targets: new Set([me, foe]), saveTargets: new Set([me]) };
+  J.midiDropCaster(workflow);
+  assert.deepEqual([...workflow.targets].map((t) => t.id), ["t1"]);
+  assert.equal(workflow.saveTargets.size, 0);
+});
