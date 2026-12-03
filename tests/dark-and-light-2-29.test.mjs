@@ -63,3 +63,21 @@ test("Rain of Light around yourself targets the creatures inside, never the cast
   assert.deepEqual([...workflow.targets].map((t) => t.id), ["t1"]);
   assert.equal(workflow.saveTargets.size, 0);
 });
+
+test("Midi: the caster added by template placement is removed from targets and saves at every stage", async () => {
+  const { createEnv } = await import("./harness/foundry-mock.mjs");
+  const env = createEnv();
+  await env.boot();
+  const J = env.jjk;
+  const casterActor = { id: "c" };
+  const me = { id: "t0", actor: casterActor, document: { uuid: "Scene.s.Token.t0", disposition: 1 } };
+  me.document.actor = casterActor;
+  casterActor.getActiveTokens = () => [me];
+  const ally = { id: "t2", actor: { id: "a" }, document: { uuid: "Scene.s.Token.t2", disposition: 1 } };
+  const rain = { type: "save", actor: casterActor, item: { flags: { jjk5e: { technique: "Dark and Light" } } }, range: { units: "self" }, target: { template: { type: "radius" }, affects: { type: "creature" } } };
+  const wf = { activity: rain, actor: casterActor, token: me, targets: new Set([me.document, ally.document]), failedSaves: new Set([me.document]), saves: new Set([ally.document]) };
+  J.midiDropCaster(wf);
+  assert.deepEqual([...wf.targets].map((d) => d.uuid), ["Scene.s.Token.t2"]);
+  assert.equal(wf.failedSaves.size, 0);
+  assert.equal(wf.saves.size, 1, "allies stay for an area that affects every creature");
+});
