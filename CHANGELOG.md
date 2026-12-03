@@ -1,4 +1,12 @@
 # Changelog
+## 2.29.1 - Fuerza o Destreza según la clase
+- **Ataques con el mejor modificador permitido.** dnd5e usaba Fuerza en las armas cuerpo a cuerpo aunque un rasgo permitiera otra característica. Ahora elige el modificador más alto que permitan tus rasgos, tanto para el ataque como para el daño:
+  - **Martial Arts (Heavenly Restriction):** Destreza en los golpes sin armas y las armas marciales.
+  - **Martial Arts (Shikigami User)** y **Quick Strikes (Scout):** Destreza en los golpes sin armas, las espadas cortas y las armas sencillas cuerpo a cuerpo sin las propiedades a dos manos ni pesada.
+  - **Cursed Imbuement:** tu característica de EM en los golpes sin armas y en las armas con las que eres competente.
+  - **Curse Enhanced Body:** tu característica de EM en los golpes sin armas.
+  - Los golpes sin armas de **Warrior** y **Juggernaut** siguen usando Fuerza, como dice su rasgo. Los de Heavenly Restriction, Shikigami User y Scout ya usaban Fuerza o Destreza.
+- Ajuste *Característica de ataque según rasgos* (activado por defecto).
 ## 2.29.0 - Transfigurados, suelo de dominio y estado a 0 PG
 Rama compartida `fix/transfiguracion-dominios-estado-en-mesa`. Falta la prueba en vivo con DJ y jugador (guía en `docs/testing/live-2.29.md`).
 - **Dark and Light: Light Beam en el Light Construct.** La construcción de luz tiene ahora la opción *Light Beam* (1 EM, desde el nivel 6 y con Hyperspeed): ataque de conjuro a distancia con ventaja a 60 pies. Laser Light Techniques ya funcionaba: al usar Light Techniques desde nivel 6, el campo de escalado del diálogo gasta EM extra (hasta tu mod. de EM) y añade 1 dado por EM (2 en el nivel 11 y 3 en el 18).

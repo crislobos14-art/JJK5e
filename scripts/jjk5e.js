@@ -28,7 +28,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
-  cursedStrikeActivity } from "./jjk5e-character-tools.mjs";
+  cursedStrikeActivity, attackAbilityExtras } from "./jjk5e-character-tools.mjs";
 import { TRANSFIG_FOLDER, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   downedStatus } from "./jjk5e-transfiguration.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
@@ -4764,6 +4764,40 @@ function midiDropCaster(workflow) {
 }
 
 /* -------------------------------------------- */
+/*  Attack ability from class features (2.29.1)   */
+/* -------------------------------------------- */
+
+// dnd5e picks the best of the abilities an attack may use. Martial Arts, Quick Strikes, Cursed Imbuement and Curse
+// Enhanced Body widen that set (Dex or the CE ability), so the attack and damage use the higher modifier.
+function featureAttackExtras(activity) {
+  const item = activity?.item, actor = activity?.actor ?? item?.actor;
+  if (!actor?.items || item?.type !== "weapon" || (activity.attack?.type?.value !== "melee" && !/unarmed/i.test(item.name))) return [];
+  const sys = item.system ?? {};
+  const unarmed = activity.attack?.type?.classification === "unarmed" || sys.type?.baseItem === "unarmed" || /^unarmed strike/i.test(item.name);
+  const features = actor.items.filter((i) => i.type === "feat").map((i) => baseName(i));
+  return attackAbilityExtras({ unarmed, features, classes: Object.keys(actor.classes ?? {}),
+    weapon: unarmed ? null : { type: sys.type?.value, baseItem: sys.type?.baseItem, properties: [...(sys.properties ?? [])] },
+    proficient: Number(sys.prof?.multiplier ?? sys.proficient ?? 0) > 0, ceAbility: actor.type === "character" ? ceAbility(actor) : null });
+}
+Hooks.once("setup", () => { try { wrapAttackAbilities(); } catch (err) { console.warn(`${MODULE_ID} | attack abilities`, err); } });
+function wrapAttackAbilities() {
+  const cls = CONFIG.DND5E?.activityTypes?.attack?.documentClass;
+  if (!cls || cls.prototype.__jjk5eAbilities) return;
+  let proto = cls.prototype, desc = null;
+  while (proto && !(desc = Object.getOwnPropertyDescriptor(proto, "availableAbilities"))) proto = Object.getPrototypeOf(proto);
+  if (!desc?.get) return;
+  const original = desc.get;
+  Object.defineProperty(cls.prototype, "availableAbilities", { configurable: true, get() {
+    const base = original.call(this);
+    let extra = [];
+    try { extra = setting("featureAttackAbilities") ? featureAttackExtras(this) : []; } catch { extra = []; }
+    if (!extra.length || !base) return base;
+    return new Set([...base, ...extra]);
+  } });
+  Object.defineProperty(cls.prototype, "__jjk5eAbilities", { value: true });
+}
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -8629,6 +8663,7 @@ Hooks.once("ready", () => {
     if (a?.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
   });
   Hooks.on("renderActorSheetV2", (app, element) => tagTechniqueFeats(app, element));
+
   // Placed regions (Foundry v14) and the older measured templates: target the creatures inside, never the caster.
   Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => { try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); } });
   Hooks.on("dnd5e.createActivityTemplate", (activity) => {
@@ -10476,6 +10511,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.techniqueFeatsAsSpells.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "selfAreaTargets", { name: "JJK5E.Settings.selfAreaTargets.Name",
     hint: "JJK5E.Settings.selfAreaTargets.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "featureAttackAbilities", { name: "JJK5E.Settings.featureAttackAbilities.Name",
+    hint: "JJK5E.Settings.featureAttackAbilities.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",

@@ -179,3 +179,28 @@ export function cursedStrikeActivity(tier, label) {
     effects: [], description: { chatFlavor: "" }
   };
 }
+
+/* ------------------------------------------------------------------ 2.29.1: attack ability by class feature */
+/**
+ * Extra abilities an attack may use because of a class feature or feat (V.6), the best one being used by dnd5e:
+ * - Martial Arts (Heavenly Restriction): Dex for unarmed strikes and martial weapons.
+ * - Martial Arts (Shikigami User) / Quick Strikes (Scout): Dex for unarmed strikes, shortswords and simple melee
+ *   weapons without the two-handed or heavy property.
+ * - Cursed Imbuement: CE ability for unarmed strikes and proficient weapons. Curse Enhanced Body: for unarmed strikes.
+ * Warrior and Juggernaut unarmed strikes stay Strength only. Pure: pass plain facts.
+ */
+export function scoutWeapon({ type = "", baseItem = "", properties = [] } = {}) {
+  const props = new Set(properties);
+  return baseItem === "shortsword" || (type === "simpleM" && !props.has("two") && !props.has("hvy"));
+}
+export function attackAbilityExtras({ unarmed = false, weapon = null, proficient = false, features = [], classes = [], ceAbility = null }) {
+  const f = new Set(features), c = new Set(classes), out = new Set();
+  const martial = weapon && /^martial/.test(weapon.type ?? "");
+  const scout = weapon && scoutWeapon(weapon);
+  if (f.has("Martial Arts") && c.has("heavenly-restriction") && (unarmed || martial)) out.add("dex");
+  if (f.has("Martial Arts") && c.has("shikigami-user") && (unarmed || scout)) out.add("dex");
+  if (f.has("Quick Strikes") && (unarmed || scout)) out.add("dex");
+  if (ceAbility && f.has("Cursed Imbuement") && (unarmed || (weapon && proficient))) out.add(ceAbility);
+  if (ceAbility && f.has("Curse Enhanced Body") && unarmed) out.add(ceAbility);
+  return [...out];
+}

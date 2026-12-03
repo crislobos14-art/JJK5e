@@ -821,6 +821,10 @@
       "selfAreaTargets": {
         "Name": "Area techniques never hit the caster",
         "Hint": "A JJK technique centred on you (Rain of Light, Dark of Dawn…) targets the creatures inside its area when you place it, and never you. With Midi-QOL the caster is removed from the targets."
+      },
+      "featureAttackAbilities": {
+        "Name": "Attack ability from class features",
+        "Hint": "Martial Arts and Quick Strikes let unarmed strikes and their weapons use Dexterity; Cursed Imbuement and Curse Enhanced Body let them use your CE ability. dnd5e uses the highest modifier. Warrior and Juggernaut unarmed strikes stay Strength."
       }
     },
     "Feats": {
