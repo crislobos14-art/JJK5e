@@ -821,6 +821,10 @@
       "selfAreaTargets": {
         "Name": "Las técnicas de área no afectan al lanzador",
         "Hint": "Una técnica JJK centrada en ti (Rain of Light, Dark of Dawn…) apunta a las criaturas dentro del área al colocarla, y nunca a ti. Con Midi-QOL se quita al lanzador de los objetivos."
+      },
+      "featureAttackAbilities": {
+        "Name": "Característica de ataque según rasgos",
+        "Hint": "Martial Arts y Quick Strikes permiten usar Destreza en los golpes sin armas y en sus armas; Cursed Imbuement y Curse Enhanced Body, tu característica de EM. dnd5e usa el modificador más alto. Los golpes sin armas de Warrior y Juggernaut siguen con Fuerza."
       }
     },
     "Feats": {
