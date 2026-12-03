@@ -2392,6 +2392,12 @@
       "BodyMade": "Body Clone creado con {hp}/{max} PG y la mitad de tu EM. Solo puede usar Self-Alteration.",
       "Rejoin": "Reunirse con el clon",
       "Gone": "Ese clon ya no está en el mapa."
+    },
+    "Pachinko": {
+      "Rainbow": "¡Arcoíris! Este evento es un jackpot automático.",
+      "NoJackpot": "Sin jackpot ({dice}).",
+      "Jackpot": "EM infinita: se rellena al empezar cada uno de tus turnos y no puedes bajar de 1 PG. El dominio termina sin agotamiento de técnica y recuperas un uso gratis de Idle Death Gamble (cierra el dominio desde el panel).",
+      "Fever": "The Fever: +1 punto de fiebre (bajaste a 1 PG esta ronda)."
     }
   }
 }

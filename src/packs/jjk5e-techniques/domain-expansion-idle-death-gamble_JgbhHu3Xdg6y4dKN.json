@@ -360,8 +360,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "20"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -381,9 +381,9 @@
     },
     "effects": [],
     "roll": {
-     "formula": "1d20 + @scaling - 1",
+     "formula": "1d20",
      "name": "Event: 1–9 d12 · 10–14 d10 · 15–18 d8 · 19–20 d6",
-     "prompt": true,
+     "prompt": false,
      "visible": true
     }
    },
@@ -444,8 +444,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "20"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -465,9 +465,9 @@
     },
     "effects": [],
     "roll": {
-     "formula": "1d20 + @scaling - 1",
+     "formula": "1d20",
      "name": "1–12 ×3 · 13–15 ×4 · 16–17 ×5 · 18–19 ×10 · 20 Rainbow",
-     "prompt": true,
+     "prompt": false,
      "visible": true
     }
    },
@@ -746,9 +746,9 @@
    "domain": true,
    "domainActivity": "kspW9PPSA9yKZuyu",
    "spellFrom": "feat",
-   "automationNotes": "Expectation: enter it as the scale (+1 per 10%, max +19) when rolling. Non-lethal domain with Anti-Domain Clash.",
+   "automationNotes": "Expectation is tracked: Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 % (max 190 %). The bet and multiplier rolls add +1 per 10 % automatically; the multiplier roll spends it. Jackpot dice detect triples and apply Jackpot (CE refills each turn, minimum 1 HP). Non-lethal domain with Anti-Domain Clash.",
    "automation": "automated",
-   "rev": "d7dbc5ac8c"
+   "rev": "d550215979"
   }
  },
  "effects": [

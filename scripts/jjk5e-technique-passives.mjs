@@ -166,3 +166,24 @@ export function featAsSpell(feat, level = null) {
   if (out.system.identifier === undefined) delete out.system.identifier;
   return out;
 }
+
+/* ------------------------------------------------------------------ 2.29.5: Pachinko Fever (Idle Death Gamble) */
+/** Expectation each domain attack adds (Green Balls 10 %, Red Rod 25 %, Golden Train Door 50 %). */
+export const PACHINKO_GAIN = { TXwXx9fXzICCIwJX: 10, "2YBYxZ5VY36SuFOh": 25, "9tZPXV2hWCQnKAV3": 50 };
+export const PACHINKO_BET = "XqirC5HlyduiZnUJ";
+export const PACHINKO_MULTIPLIER = new Set(["lCJvMV7ilsXNpeYs", "1Vzkeb3xIOtzq6y4"]);
+export const PACHINKO_JACKPOT_DICE = new Set(["SJauT0beJfqGoXwS", "JfyV0rpkejrL2IBd", "lXMK1RskNkp5PhpW", "3kdkGNbt0P3vooG1"]);
+export const PACHINKO_JACKPOT_EFFECT = "MSLu7K7JzfmbZ2tk";
+export const PACHINKO_MAX = 190;
+/** +1 per 10 % of expectation, at most +19 (190 %). */
+export function pachinkoBonus(expectation) {
+  return Math.max(0, Math.min(19, Math.floor((Number(expectation) || 0) / 10)));
+}
+export function pachinkoAdd(expectation, activityId) {
+  return Math.min(PACHINKO_MAX, Math.max(0, Number(expectation) || 0) + (PACHINKO_GAIN[activityId] ?? 0));
+}
+/** Three equal jackpot dice win (pure). */
+export function jackpotTriple(values = []) {
+  const v = [...values].map(Number).filter(Number.isFinite);
+  return v.length === 3 && v[0] === v[1] && v[1] === v[2];
+}
