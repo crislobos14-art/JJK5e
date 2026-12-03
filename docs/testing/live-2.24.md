@@ -82,3 +82,19 @@ Run the following in Foundry before closing issue #23:
   resolve an initiative 20 result and repeat in the same round. Compare creatures inside, protected and outside the domain.
 
 Repeat the damage, save and summoning scenarios with Midi-QOL and DAE enabled.
+
+## 5. Character tools (2.26, 10 min)
+
+| Tool | Steps | Expect |
+|---|---|---|
+| Quick archetype | New character → JJK creator → Quick archetype → Shikigami | CHA 15, CE ability Charisma, the Shikigami User class added with its level-1 advancement |
+| Start at a higher level | Creator → Start at a higher level → 5 | One D&D 5e advancement window for levels 2–5 |
+| Technique preview | Choose a technique | The confirmation lists features by level with CE costs |
+| Check character | Delete the CE pool, then Check character | "No cursed energy pool" |
+| Undo | Spend 3 CE, click ↶ on the chat card | CE returns; a second click does nothing |
+| Group rest (GM) | JJK menu → Group rest → Long | Every player character rests, CE recovers |
+| JJK table (GM) | Start a combat, open JJK table | HP/CE rows; − and + change the sheets |
+| Sorcerer NPC with technique | Grade 1, random technique | NPC with technique items, multiattack, 2 breakthroughs, RCT |
+| Multiattack | Target a token, use the NPC's Multiattack | One card with each roll, hits and total damage |
+| Rules reference | Search "black flash" | The Black Flashes page opens |
+| Import from file | Export a character, import the file on another | Flags copied |

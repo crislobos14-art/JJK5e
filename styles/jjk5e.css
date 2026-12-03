@@ -827,3 +827,17 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
 .dnd5e2.npc button.jjk-npc-chip:is(:hover, :focus-visible) { color: var(--jjk-energy, #ad98ff); border-color: var(--jjk-energy, #ad98ff); }
 .dnd5e2.npc .jjk-npc-chip.on { color: var(--jjk-energy, #ad98ff); }
 .dnd5e2.npc .jjk-npc-chip button { width: 16px; height: 16px; display: grid; place-content: center; font-size: 9px; }
+
+/* v2.26 — character tools: creator summary, review list, GM table, technique preview, CE undo button. */
+.jjk5e-creator .jjk-summary { margin: 6px 0; }
+.jjk5e-creator .jjk-summary dl, .jjk5e-ui .jjk-tech-preview { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 6px 0; }
+.jjk5e-creator .jjk-summary dt, .jjk5e-ui .jjk-tech-preview dt { color: var(--jjk-muted, #b1a69a); }
+.jjk5e-ui .jjk-review { list-style: none; padding: 0; margin: 4px 0; }
+.jjk5e-ui .jjk-review li { padding: 2px 0; }
+.jjk5e-ui .jjk-review li.error i { color: var(--jjk-seal, #ce1032); }
+.jjk5e-ui .jjk-review li.warn i { color: #d8a64a; }
+.jjk5e-gm-table-app table { width: 100%; border-collapse: collapse; }
+.jjk5e-gm-table-app th, .jjk5e-gm-table-app td { padding: 3px 6px; border-bottom: 1px solid var(--jjk-edge, #443b45); text-align: left; white-space: nowrap; }
+.jjk5e-gm-table-app td button { width: 20px; height: 20px; padding: 0; line-height: 1; font-size: 10px; }
+.jjk-undo-ce { width: 20px; height: 20px; padding: 0; line-height: 1; font-size: 10px; margin-left: 4px; }
+.jjk-multi { margin: 4px 0; padding-left: 18px; }

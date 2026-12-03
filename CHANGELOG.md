@@ -1,4 +1,19 @@
 # Changelog
+## 2.26.0 - Creación de personajes y calidad de vida
+**Creación de personajes (asistente JJK)**
+- **Arquetipo rápido.** Siete arquetipos (cuerpo a cuerpo, tanque, ágil, táctico, apoyo, shikigami y Restricción Celestial). Cada uno pone las características con el conjunto estándar, la característica de EM y la clase en un clic.
+- **Empezar a más nivel.** Sube la clase hasta el nivel elegido en un solo paso del gestor de avances de D&D 5e.
+- **Vista previa de técnica.** Antes de confirmar una técnica muestra sus rasgos por nivel y sus costes de EM.
+- **Resumen y revisión.** El asistente muestra un resumen del personaje (clase, técnica, especie, trasfondo, PG, EM, habilidades y rasgos). El botón **Revisar personaje** (también en el menú JJK) avisa de lo que falta o está mal: sin clase, técnica o reserva de EM, características por defecto, rasgos duplicados, rasgos de nivel superior o de otra técnica.
+
+**En partida**
+- **PNJ hechicero con técnica (DJ).** Según su grado, crea un hechicero con los rasgos de una técnica hasta el nivel de su VD, ataque múltiple estructurado, avances y RCT (grado 1 y especial).
+- **Descanso de grupo (DJ).** Aplica el descanso corto o largo de D&D 5e a todos los personajes de jugadores.
+- **Mesa JJK (DJ).** Una ventana con PG, EM, avances y estados de los combatientes (o del grupo fuera de combate), con − y + y acceso a cada ficha.
+- **El ataque múltiple tira solo.** Al usar el rasgo, tira cada ataque contra la CA del objetivo, tira el daño de los impactos y publica un resumen.
+- **Exportar e importar.** Ahora se puede importar desde un archivo `.json`. La exportación incluye también la escuela.
+- **Referencia de reglas.** Busca en el compendio de reglas del módulo en tu idioma y abre la página.
+- **Deshacer.** Botón ↶ en la tarjeta de cada cambio de EM y opción en el menú JJK. Solo deshace si el valor no ha cambiado desde entonces. El DJ también puede deshacer el último avance.
 ## 2.25.0 - Herramientas rápidas de PNJ
 - **Energía maldita en cualquier PNJ.** Las fichas de PNJ sin reserva de EM muestran el botón **Dar energía maldita** bajo los PG. Crea la reserva con un máximo sugerido según el VD (3 × VD + 4, como mínimo 4), que puedes cambiar. Después aparece el medidor de EM normal.
 - **Fila rápida en la ficha de PNJ:**

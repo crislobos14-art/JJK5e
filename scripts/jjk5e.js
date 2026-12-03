@@ -26,6 +26,8 @@ import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDo
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
+import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
+  multiattackResult, searchReference, referenceExcerpt, canUndo } from "./jjk5e-character-tools.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
 const MODULE_ID = "jjk5e";
@@ -635,11 +637,13 @@ async function doSpendCE(actor, amount, label = "", { exact = false } = {}) {
   if (actual !== 0) update["flags.jjk5e.ceHistory"] = [...(Array.isArray(previousHistory) ? previousHistory.slice(-29) : []),
     {label:String(label || t("CE.Name")).slice(0,160),amount:actual,balance:result.remaining,state:"adjusted",time:Date.now()}];
   await pool.update(update, { jjk5eCE: true });
+  if (actual !== 0) recordCEUndo(actor, previous, result.remaining, label || t("CE.Name"));
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
   if (setting("ceChat")) {
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
     await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} CE `
-      + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span></p>`,
+      + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
+      + ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" title="${esc(t("Tools.UndoCE"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left"></i></button></p>`,
     privateTo(actor));
   }
   return true;
@@ -2285,6 +2289,13 @@ async function promptTechniqueChoice(actor) {
   const choice = canonicalTechnique(await promptField(t("Technique.Title"), content, "technique"));
   if (!names.includes(choice) || !stillCurrent()) return;
   if (choice === current) return syncCharacterTechniques(actor);
+  // Preview: the technique's features by level and their CE costs, before anything changes.
+  const preview = techniquePreview(data.map(({ entry }) => ({ ...entry, flags: { jjk5e: { ...(entry.flags?.jjk5e ?? {}),
+    technique: canonicalTechnique(entry.flags?.jjk5e?.technique) } } })), choice);
+  if (preview.length && !(await confirmDialog(t("Technique.Title"), `<p>${t("Tools.TechniquePreview", { name: esc(choice) })}</p>
+    <dl class="jjk-tech-preview">${preview.map((row) => `<dt>${t("Tools.Level")} ${row.level}</dt><dd>${row.items.map((i) =>
+      `${esc(i.name)}${i.ce ? ` <small>(${i.ce} ${t("CE.Short")})</small>` : ""}`).join(", ")}</dd>`).join("")}</dl>`))) return;
+  if (!stillCurrent()) return;
   if (current) {
     const belongs = item => canonicalTechnique(item.flags?.jjk5e?.technique) === current;
     const old = actor.items.filter(belongs);
@@ -2820,7 +2831,7 @@ function openSessionStats() {
 
 /* ---- Export / import of an actor's JJK data (refinement, vows, diary, domain profile…) ---- */
 const JJK_EXPORT_KEYS = ["refinement", "breakthroughs", "breakthroughLog", "ceAbility", "domainLethal", "customDomainProfile", "vows", "refinementLog",
-  "domainSuperiority", "career", "reputation", "missions", "soulAwareness", "limbs"];
+  "domainSuperiority", "career", "reputation", "missions", "soulAwareness", "limbs", "school"];
 async function exportJJK(actor) {
   if (!actor?.isOwner) return;
   const data = { module: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? "", actor: actor.name,
@@ -2833,8 +2844,12 @@ async function exportJJK(actor) {
 async function importJJK(actor, text = null) {
   if (!actor?.isOwner) return false;
   text ??= await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Transfer.Import") }, rejectClose: false,
-    content: `<p>${t("Transfer.ImportHint")}</p><textarea name="json" rows="12" style="width:100%"></textarea>`,
-    ok: { label: t("Transfer.Import"), callback: (e, b) => b.form.elements.json.value } });
+    content: `<p>${t("Transfer.ImportHint")}</p><input type="file" name="file" accept=".json,application/json" style="width:100%">
+      <p><em>${t("Tools.ImportOrPaste")}</em></p><textarea name="json" rows="10" style="width:100%"></textarea>`,
+    ok: { label: t("Transfer.Import"), callback: async (e, b) => {
+      const file = b.form.elements.file?.files?.[0];
+      return file ? await file.text() : b.form.elements.json.value;
+    } } });
   if (!text) return false;
   let data;
   try { data = JSON.parse(text); } catch { ui.notifications.warn(t("Transfer.Invalid")); return false; }
@@ -2850,6 +2865,7 @@ async function importJJK(actor, text = null) {
   }
   if ("customDomainProfile" in clean && !validateDomainProfile(clean.customDomainProfile)) delete clean.customDomainProfile;
   for (const k of ["vows", "refinementLog", "domainSuperiority"]) if (k in clean && !Array.isArray(clean[k])) delete clean[k];
+  if ("school" in clean && (!clean.school || typeof clean.school !== "object" || Array.isArray(clean.school))) delete clean.school;
   if (!Object.keys(clean).length) { ui.notifications.warn(t("Transfer.Invalid")); return false; }
   if (!(await confirmDialog(t("Transfer.Import"), `<p>${t("Transfer.Confirm", { name: esc(actor.name), keys: Object.keys(clean).join(", ") })}</p>`))) return false;
   await actor.update({ [`flags.${MODULE_ID}`]: clean });
@@ -6182,6 +6198,13 @@ const MENU_ACTIONS = [
   ["pointBuy", "fa-solid fa-dice-d20", "SceneTools.PointBuy", (a) => pointBuy(a)],
   ["levelUp", "fa-solid fa-angles-up", "SceneTools.LevelUp", (a) => levelUp(a)],
   ["levelDown", "fa-solid fa-angles-down", "SceneTools.LevelDown", (a) => levelDown(a)],
+  ["levelTo", "fa-solid fa-stairs", "Tools.LevelTo", (a) => levelToTarget(a)],
+  ["review", "fa-solid fa-clipboard-check", "Tools.Review", (a) => reviewActor(a)],
+  ["undo", "fa-solid fa-rotate-left", "Tools.Undo", (a) => undoMenu(a)],
+  ["reference", "fa-solid fa-book-open", "Tools.Reference", () => openReference(), false, true],
+  ["groupRest", "fa-solid fa-campground", "Tools.GroupRest", () => groupRest(), true, true],
+  ["gmTable", "fa-solid fa-table-list", "Tools.GMTable", () => openGMTable(), true, true],
+  ["sorcererBuild", "fa-solid fa-user-ninja", "Tools.SorcererBuild", () => createSorcererBuild(), true, true],
   ["import", "fa-solid fa-file-import", "SceneTools.Import", () => promptImport(true), true]
 ];
 
@@ -6229,7 +6252,7 @@ function makeMenuClass() {
       const entry = MENU_ACTIONS.find(([key]) => key === target.dataset.key);
       if (!entry) return;
       const actor = game.actors.get(this.element.querySelector("select[name=actor]")?.value ?? this.actorId) ?? null;
-      if (!actor && entry[0] !== "import") return ui.notifications.warn(t("Notify.NoActor"));
+      if (!actor && entry[0] !== "import" && !entry[5]) return ui.notifications.warn(t("Notify.NoActor"));
       try { await entry[3](actor); } catch (err) {
         console.error(`${MODULE_ID} |`, err);
         ui.notifications.error(`JJK 5e: ${err.message ?? err}`);
@@ -7682,6 +7705,306 @@ function addNpcQuick(app, element) {
       multi: () => setNpcMultiattack(actor) }[b.dataset.jjkNpc];
     if (run) Promise.resolve(run()).catch((err) => reportError("NPC quick", err));
   });
+}
+
+/* ---- 2.26 character tools (scripts/jjk5e-character-tools.mjs): archetypes, level target, review, undo,
+        group rest, GM table panel, sorcerer builds, multiattack rolls, rules reference ---- */
+const archetypeLabel = (a) => t(`Tools.Archetype.${a.id}`);
+
+/** Apply an archetype to a character with no class yet: standard-array abilities, CE ability, then its class. */
+async function applyArchetype(actor, id = null) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner || actor.type !== "character") return false;
+  if (hasType(actor, "class")) { ui.notifications.warn(t("Tools.ArchetypeHasClass")); return false; }
+  id ??= await promptField(t("Tools.ArchetypeTitle"), `<p>${t("Tools.ArchetypeHint")}</p><select name="a" style="width:100%">${
+    ARCHETYPES.map((a) => `<option value="${a.id}">${esc(archetypeLabel(a))} — ${esc(a.className)}</option>`).join("")}</select>`, "a");
+  const a = archetype(id);
+  if (!a || !actor.isOwner || hasType(actor, "class")) return false;
+  await actor.update({ ...archetypeAbilityUpdate(a), [`flags.${MODULE_ID}.pointBuyDone`]: true,
+    ...(a.ceAbility ? { "system.attributes.spellcasting": a.ceAbility, [`flags.${MODULE_ID}.ceAbility`]: a.ceAbility } : {}) });
+  const pack = jjkPack("jjk5e-classes");
+  const doc = pack ? (await pack.getDocuments()).find((d) => d.type === "class" && d.name === a.className) : null;
+  if (!doc) { ui.notifications.warn(t("Tools.ArchetypeNoClass", { name: a.className })); return true; }
+  return addWithAdvancement(actor, doc);
+}
+
+/** Raise the first class to a target level in one dnd5e level change (its manager walks every level). */
+async function levelToTarget(actor, target = null) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return false;
+  const cls = actor.items.find((i) => i.type === "class");
+  if (!cls) { ui.notifications.warn(t("LevelUp.NoClass")); return false; }
+  target ??= await promptNumber(t("Tools.LevelTo"), t("Tools.LevelToHint", { level: characterLevel(actor) }), Math.min(20, characterLevel(actor) + 1));
+  const delta = levelsToAdd(characterLevel(actor), target);
+  if (!delta) return false;
+  const AM = globalThis.dnd5e?.applications?.advancement?.AdvancementManager;
+  if (!AM || game.settings.get("dnd5e", "disableAdvancements")) { ui.notifications.warn(t("LevelUp.NeedAdvancements")); return false; }
+  const manager = AM.forLevelChange(actor, cls.id, delta);
+  if (manager.steps.length) return manager.render({ force: true });
+  await cls.update({ "system.levels": cls.system.levels + delta });
+  await syncTechnique(actor);
+  await applyScaling(actor);
+  return true;
+}
+
+/** Plain snapshot of an actor for reviewCharacter. */
+function reviewSnapshot(actor) {
+  const pool = findPool(actor);
+  const tech = canonicalTechnique(actor.getFlag(MODULE_ID, "technique"));
+  return {
+    type: actor.type, level: characterLevel(actor), technique: tech || null,
+    heavenly: isHeavenlyOnly(actor) || actor.items.some((i) => i.type === "class" && i.system?.identifier === "heavenly-restriction"),
+    classes: actor.items.filter((i) => i.type === "class").map((c) => ({ name: c.name, levels: Number(c.system.levels) || 0 })),
+    ceAbility: actor.getFlag(MODULE_ID, "ceAbility") ?? null, hasPool: !!pool, poolMax: pool ? poolMax(pool) : 0,
+    abilities: Object.fromEntries(ABILITY_ORDER.map((k) => [k, Number(actor.system.abilities?.[k]?.value) || 10])),
+    hpMax: Number(actor.system.attributes?.hp?.max) || 0,
+    items: actor.items.map((i) => ({ name: i.name, type: i.type, level: Number(i.flags?.jjk5e?.level) || 0,
+      technique: i.flags?.jjk5e?.technique ? canonicalTechnique(i.flags.jjk5e.technique) : null,
+      foreignOk: !!(i.flags?.jjk5e?.reversal || i.flags?.jjk5e?.custom || i.flags?.jjk5e?.borrowed),
+      duplicateOk: !!i.flags?.jjk5e?.cePool || i.type === "feat" && !i.flags?.jjk5e }))
+  };
+}
+function reviewHTML(actor, problems) {
+  if (!problems.length) return `<p><i class="fas fa-circle-check"></i> ${t("Tools.ReviewOk", { name: esc(actor.name) })}</p>`;
+  return `<p>${t("Tools.ReviewFound", { name: esc(actor.name), n: problems.length })}</p><ul class="jjk-review">${problems.map((p) =>
+    `<li class="${p.severity}"><i class="fas fa-${p.severity === "error" ? "circle-xmark" : "triangle-exclamation"}"></i> ${t(`Tools.Issue.${p.id}`,
+      Object.fromEntries(Object.entries(p.data).map(([k, v]) => [k, esc(String(v))])))}</li>`).join("")}</ul>`;
+}
+async function reviewActor(actor) {
+  actor = requireActor(actor);
+  if (!actor) return null;
+  const problems = reviewCharacter(reviewSnapshot(actor));
+  await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: t("Tools.Review") }, content: reviewHTML(actor, problems), ok: { label: t("Common.OK") } });
+  return problems;
+}
+
+/** Undo of the last cursed energy change (doSpendCE records it) and of the last breakthrough event (GM). */
+const CE_UNDO = new Map();
+function recordCEUndo(actor, before, after, label) {
+  if (actor?.uuid) CE_UNDO.set(actor.uuid, { before, after, label: String(label ?? ""), at: Date.now() });
+}
+async function undoLastCE(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return false;
+  if (ceAuthorityEnabled() && !game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
+  const record = CE_UNDO.get(actor.uuid);
+  const pool = findPool(actor);
+  if (!pool || !canUndo(record, poolValue(pool))) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
+  CE_UNDO.delete(actor.uuid);
+  return queueCE(actor, () => doSpendCE(actor, poolValue(pool) - record.before, t("Tools.UndoLabel", { label: record.label }), { exact: true }));
+}
+async function undoLastBreakthrough(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return false;
+  if (!game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
+  const ev = [...(readLedger(actor.flags?.[MODULE_ID]).events ?? [])].reverse().find((e) => e.delta && !String(e.id).startsWith("undo:"));
+  if (!ev) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
+  return addBreakthrough(actor, -ev.delta, t("Tools.UndoLabel", { label: ev.reason ?? ev.kind }), { kind: "correction", eventId: `undo:${ev.id}` });
+}
+async function undoMenu(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return false;
+  const ce = CE_UNDO.get(actor.uuid);
+  const pick = await promptField(t("Tools.Undo"), `<select name="u" style="width:100%">
+    <option value="ce">${t("Tools.UndoCE")}${ce ? ` — ${esc(ce.label)} (${ce.before} → ${ce.after})` : ""}</option>
+    ${game.user.isGM ? `<option value="bt">${t("Tools.UndoBT")}</option>` : ""}</select>`, "u");
+  if (pick === "ce") return undoLastCE(actor);
+  if (pick === "bt") return undoLastBreakthrough(actor);
+  return false;
+}
+
+/** Player characters of the world: each user's assigned character, plus characters a player owns. */
+function partyActors() {
+  const out = new Set(game.users.filter((u) => !u.isGM && u.character).map((u) => u.character));
+  for (const a of game.actors ?? []) if (a.type === "character" && a.hasPlayerOwner) out.add(a);
+  return [...out];
+}
+/** GM: short or long rest for the whole party with dnd5e's own rest (the module's rest hooks run as usual). */
+async function groupRest(kind = null) {
+  if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
+  const party = partyActors();
+  if (!party.length) return ui.notifications.warn(t("Tools.NoParty"));
+  kind ??= await promptField(t("Tools.GroupRest"), `<p>${t("Tools.GroupRestHint", { names: party.map((a) => esc(a.name)).join(", ") })}</p>
+    <select name="k" style="width:100%"><option value="short">${t("Tools.ShortRest")}</option><option value="long">${t("Tools.LongRest")}</option></select>`, "k");
+  if (!["short", "long"].includes(kind)) return false;
+  let done = 0;
+  for (const a of party) {
+    try {
+      const ok = kind === "long" ? await a.longRest?.({ dialog: false, chat: true, newDay: true }) : await a.shortRest?.({ dialog: false, chat: true });
+      if (ok !== false) done++;
+    } catch (err) { reportError(`group rest ${a.name}`, err); }
+  }
+  ui.notifications.info(t("Tools.GroupRestDone", { n: done }));
+  return done;
+}
+
+/** GM table panel: HP, CE and breakthroughs of the combatants (or the party), editable in place. */
+const GM_TABLE = { app: null };
+function gmTableActors() {
+  const fromCombat = [...(game.combat?.combatants ?? [])].map((c) => c.actor).filter(Boolean);
+  return fromCombat.length ? [...new Set(fromCombat)] : partyActors();
+}
+function gmTableHTML() {
+  const rows = gmTableActors().map((a) => {
+    const hp = a.system?.attributes?.hp ?? {}, pool = findPool(a);
+    const statuses = [...(a.statuses ?? [])].length;
+    const bt = ledgerTotal(readLedger(a.flags?.[MODULE_ID]));
+    const b = (act, icon, label) => `<button type="button" data-action="${act}" data-uuid="${esc(a.uuid)}" aria-label="${esc(label)}" title="${esc(label)}"><i class="${icon}"></i></button>`;
+    return `<tr><th scope="row">${esc(a.name)}</th>
+      <td>${b("hpDown", "fas fa-minus", t("Tools.HPDown"))} <span>${Number(hp.value) || 0} / ${Number(hp.max) || 0}</span> ${b("hpUp", "fas fa-plus", t("Tools.HPUp"))}</td>
+      <td>${pool ? `${b("ceDown", "fas fa-minus", t("CE.SpendOne"))} <span>${poolValue(pool)} / ${poolMax(pool)}</span> ${b("ceUp", "fas fa-plus", t("CE.RegainOne"))}` : "—"}</td>
+      <td>${bt}</td><td>${statuses || ""}</td><td>${b("open", "fas fa-id-card", t("Tools.OpenSheet"))}</td></tr>`;
+  }).join("");
+  return `<section class="jjk-panel jjk-gm-table"><table><thead><tr><th>${t("Tools.Name")}</th><th>${t("Tools.HP")}</th><th>${t("CE.Short")}</th>
+    <th title="${esc(t("Breakthrough.Name"))}"><i class="fas fa-bolt-lightning"></i></th><th>${t("Tools.Conditions")}</th><th></th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="6">${t("Tools.NoParty")}</td></tr>`}</tbody></table></section>`;
+}
+function makeGMTableClass() {
+  const act = (fn) => async function (ev, el) {
+    const actor = await fromUuid(el.dataset.uuid).catch(() => null);
+    if (actor && game.user.isGM) await fn(actor);
+  };
+  return class JJKGMTable extends foundry.applications.api.ApplicationV2 {
+    static DEFAULT_OPTIONS = { id: "jjk5e-gm-table", classes: ["jjk5e-ui", "jjk5e-gm-table-app"],
+      window: { title: "JJK 5e", icon: "fas fa-table-list", resizable: true }, position: { width: 560, height: "auto" },
+      actions: {
+        hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
+        hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(Number(a.system.attributes.hp.max) || 0, (Number(a.system.attributes.hp.value) || 0) + 1) })),
+        ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
+        open: act((a) => a.sheet?.render(true))
+      } };
+    get title() { return t("Tools.GMTable"); }
+    async _renderHTML() { return gmTableHTML(); }
+    _replaceHTML(result, content) { content.innerHTML = result; }
+  };
+}
+async function openGMTable() {
+  if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
+  GM_TABLE.app ??= new (makeGMTableClass())();
+  return GM_TABLE.app.render({ force: true });
+}
+for (const h of ["updateActor", "updateItem", "updateCombat", "createCombatant", "deleteCombatant", "deleteCombat"]) {
+  Hooks.on(h, () => { if (GM_TABLE.app?.rendered) renderSoon(GM_TABLE.app); });
+}
+
+/** Sorcerer NPC with its technique (features up to its CR-level), multiattack, breakthroughs and RCT by grade. */
+async function createSorcererBuild() {
+  if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
+  const data = await techniqueIndex();
+  const names = [...new Set((data ?? []).map(({ entry }) => entry.flags?.jjk5e?.technique).filter(Boolean).map(canonicalTechnique))].sort();
+  const input = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: t("Tools.SorcererBuild") },
+    content: `<label>${t("Mission.Grade")}<select name="grade">${GRADES.map((g) => `<option value="${g}">${esc(gradeLabel(g))}</option>`).join("")}</select></label>
+      <label>${t("Technique.Title")}<select name="technique"><option value="">${t("Tools.RandomTechnique")}</option><option value="-">${t("Tools.NoTechnique")}</option>
+      ${names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select></label>`,
+    ok: { label: t("Mission.Roll"), callback: (e, b) => ({ grade: b.form.elements.grade.value, technique: b.form.elements.technique.value }) } });
+  if (!input) return null;
+  return buildSorcerer(input.grade, input.technique === "" ? names[Math.floor(Math.random() * names.length)] ?? null : input.technique === "-" ? null : input.technique, data);
+}
+async function buildSorcerer(grade, technique, index = null) {
+  const actor = await createSorcerer(grade);
+  if (!actor) return null;
+  const cr = Number(actor.system?.details?.cr) || 1;
+  const extra = sorcererExtras(grade, cr);
+  // The generator's text multiattack is replaced by the structured one.
+  const textMulti = actor.items.filter((i) => /^(Multiattack|Ataque múltiple)$/i.test(i.name) && !i.flags?.jjk5e?.multiattack);
+  if (textMulti.length) await actor.deleteEmbeddedDocuments("Item", textMulti.map((i) => i.id));
+  if (extra.attacks > 1) {
+    const weapon = multiattackChoices(actor)[0];
+    await setNpcMultiattack(actor, { count: extra.attacks, itemId: weapon?.id ?? "" });
+  }
+  if (technique) {
+    index ??= await techniqueIndex();
+    const wanted = (index ?? []).filter(({ entry }) => canonicalTechnique(entry.flags?.jjk5e?.technique) === technique
+      && (Number(entry.flags?.jjk5e?.reversal ? entry.flags.jjk5e.reversalLevel ?? entry.flags.jjk5e.level : entry.flags?.jjk5e?.level) || 1) <= extra.techniqueLevel);
+    const docs = [];
+    for (const { entry, pack } of wanted) { const d = await pack.getDocument(entry._id).catch(() => null); if (d) docs.push(d.toObject()); }
+    if (docs.length) await actor.createEmbeddedDocuments("Item", docs);
+    await actor.setFlag(MODULE_ID, "technique", technique);
+  }
+  if (extra.breakthroughs) await addBreakthrough(actor, extra.breakthroughs, t("Tools.SorcererBuild"));
+  if (extra.rct) await unlockRCT(actor, t("Tools.SorcererBuild"));
+  return actor;
+}
+
+/** Roll a multiattack: every attack against the first target's AC (if any), damage for each hit, one summary card. */
+async function rollMultiattack(actor, feature) {
+  const m = feature?.flags?.jjk5e?.multiattack;
+  if (!actor?.isOwner || !m) return null;
+  let item = m.itemId ? actor.items.get(m.itemId) : null;
+  if (!item) {
+    const choices = multiattackChoices(actor).filter((i) => attackActivity(i));
+    if (!choices.length) { ui.notifications.warn(t("Tools.MultiNoAttack")); return null; }
+    const id = choices.length === 1 ? choices[0].id : await promptField(t("NpcQuick.Multi"), `<select name="i" style="width:100%">${
+      choices.map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join("")}</select>`, "i");
+    item = actor.items.get(id);
+  }
+  const act = attackActivity(item);
+  if (!act) { ui.notifications.warn(t("Tools.MultiNoAttack")); return null; }
+  const target = [...(game.user?.targets ?? [])][0];
+  const ac = Number(target?.actor?.system?.attributes?.ac?.value);
+  const rolls = [];
+  for (let i = 0; i < m.count; i++) {
+    const atk = await act.rollAttack?.({}, { configure: false }, { create: false });
+    const r = Array.isArray(atk) ? atk[0] : atk;
+    if (!r) break;
+    const natural = r.dice?.[0]?.results?.find((x) => x.active !== false)?.result;
+    const crit = natural === 20 || r.isCritical === true;
+    let damage = 0;
+    if (crit || !Number.isFinite(ac) || Number(r.total) >= ac) {
+      if (natural !== 1) {
+        const dmg = await act.rollDamage?.({ isCritical: crit }, { configure: false }, { create: false });
+        damage = (Array.isArray(dmg) ? dmg : [dmg]).reduce((s, d) => s + (Number(d?.total) || 0), 0);
+      }
+    }
+    rolls.push({ total: Number(r.total) || 0, natural, damage });
+  }
+  const res = multiattackResult(rolls, Number.isFinite(ac) ? ac : NaN);
+  if (!res.known) res.rows.forEach((row, i) => { row.hit = row.natural !== 1; row.damage = row.hit ? rolls[i].damage : 0; });
+  const total = res.rows.reduce((s, r) => s + r.damage, 0);
+  const lines = res.rows.map((r, i) => `<li>${i + 1}. ${r.total}${r.crit ? " ★" : ""} — ${r.hit ? `${r.damage}` : t("Tools.Miss")}</li>`).join("");
+  await chat(actor, `<p><strong>${esc(feature.name)}</strong> — ${esc(item.name)} ×${m.count}${target ? ` → ${esc(target.name)} (${t("Tools.AC")} ${ac})` : ""}</p>
+    <ul class="jjk-multi">${lines}</ul><p>${res.known ? t("Tools.MultiHits", { hits: res.rows.filter((r) => r.hit).length, n: m.count, damage: total })
+      : t("Tools.MultiNoTarget", { damage: total })}</p>`);
+  return { ...res, damage: total };
+}
+function attackActivity(item) {
+  const acts = item?.system?.activities;
+  return [...(acts?.values?.() ?? Object.values(acts ?? {}))].find((a) => a?.type === "attack") ?? null;
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== "jjkMultiattack00" || !activity.item?.flags?.jjk5e?.multiattack) return;
+  const actor = activity.actor ?? activity.item.actor;
+  rollMultiattack(actor, activity.item).catch((err) => reportError("multiattack", err));
+});
+
+/** Rules reference: search the rules compendium in the world's language and open the page. */
+async function referencePages() {
+  const pack = jjkPack("jjk5e-rules") ?? game.packs.get(`${MODULE_ID}.jjk5e-rules`);
+  if (!pack) return [];
+  const lang = game.i18n?.lang?.startsWith("es") ? "es" : "en";
+  const out = [];
+  for (const j of await pack.getDocuments()) {
+    const jl = j.flags?.jjk5e?.lang;
+    if (jl && jl !== lang) continue;
+    for (const p of j.pages ?? []) out.push({ name: p.name, text: p.text?.content ?? "", journal: j.name, uuid: p.uuid, page: p });
+  }
+  return out;
+}
+async function openReference(query = null) {
+  const pages = await referencePages();
+  if (!pages.length) return ui.notifications.warn(t("Tools.ReferenceNone"));
+  query ??= await promptField(t("Tools.Reference"), `<p>${t("Tools.ReferenceHint")}</p><input type="search" name="q" style="width:100%" autofocus>`, "q");
+  if (!query) return null;
+  const hits = searchReference(pages, query).slice(0, 12);
+  if (!hits.length) { ui.notifications.info(t("Tools.ReferenceEmpty", { q: query })); return []; }
+  const pick = hits.length === 1 ? "0" : await promptField(t("Tools.Reference"), `<p>${t("Tools.ReferenceFound", { n: hits.length, q: esc(query) })}</p>
+    <select name="p" size="${Math.min(12, hits.length)}" style="width:100%">${hits.map((h, i) =>
+      `<option value="${i}" title="${esc(referenceExcerpt(h.text, query))}">${esc(h.name)} — ${esc(h.journal)}</option>`).join("")}</select>`, "p");
+  const hit = hits[Number(pick)];
+  if (hit) hit.page?.parent?.sheet?.render(true, { pageId: hit.page.id });
+  return hits;
 }
 
 /* ---- Hotbar automation --------------------------------------------------------------------- */
@@ -11242,6 +11565,8 @@ function creatorSteps(actor) {
     return d && !actor.items.some(i=>i.flags?.jjk5e?.mindset) ? addWithAdvancement(actor,d) : false;
   };
   return [
+    { key: "archetype", icon: "fas fa-user-astronaut", optional: true, done: hasType(actor, "class"), locked: hasType(actor, "class"),
+      run: () => applyArchetype(actor) },
     { key: "abilities", icon: "fas fa-dice-d20", done: !!(actor.getFlag(MODULE_ID, "pointBuyDone") || actor.getFlag(MODULE_ID, "creatorAbilitiesReviewed")),
       locked: !!(actor.getFlag(MODULE_ID, "pointBuyDone") || actor.getFlag(MODULE_ID, "creatorAbilitiesReviewed")),
       run: async () => {
@@ -11266,8 +11591,27 @@ function creatorSteps(actor) {
       if(!await confirmDialog(t("Create.Feat"),`<p>${t("Create.FeatConfirm")}</p>`)) return false;
       return pickFeat(actor,t("Create.Feat"));
     } },
+    { key: "levelTo", icon: "fas fa-stairs", optional: true, done: false, locked: !hasType(actor, "class"), run: () => levelToTarget(actor) },
     { key: "hotbar", icon: "fas fa-table-cells", optional: true, done: false, run: () => fillHotbar(actor) }
   ];
+}
+/** Final check before play: what the character has, with a link back to each step (Redo). */
+function creatorSummary(actor) {
+  const pool = findPool(actor);
+  const tech = canonicalTechnique(actor.getFlag(MODULE_ID, "technique"));
+  const names = (type) => actor.items.filter((i) => i.type === type).map((i) => esc(i.name)).join(", ") || "—";
+  const skills = Object.entries(actor.system.skills ?? {}).filter(([, v]) => Number(v?.value) >= 1)
+    .map(([k]) => esc(CONFIG.DND5E?.skills?.[k]?.label ?? k)).join(", ") || "—";
+  const feats = actor.items.filter((i) => i.type === "feat" && !i.flags?.jjk5e?.cePool).length;
+  const problems = reviewCharacter(reviewSnapshot(actor));
+  return `<details class="jjk-summary" ${problems.length ? "" : "open"}><summary>${t("Tools.Summary")}</summary><dl>
+    <dt>${t("Create.Steps.class")}</dt><dd>${names("class")} (${t("Tools.Level")} ${characterLevel(actor)})</dd>
+    <dt>${t("Create.Steps.technique")}</dt><dd>${esc(tech || "—")}</dd>
+    <dt>${t("Create.Steps.race")}</dt><dd>${names("race")}</dd><dt>${t("Create.Steps.background")}</dt><dd>${names("background")}</dd>
+    <dt>${t("Tools.HP")}</dt><dd>${Number(actor.system.attributes?.hp?.max) || 0}</dd>
+    <dt>${t("CE.Short")}</dt><dd>${pool ? poolMax(pool) : "—"}</dd>
+    <dt>${t("Tools.Skills")}</dt><dd>${skills}</dd><dt>${t("Tools.Features")}</dt><dd>${feats}</dd></dl>
+    ${problems.length ? reviewHTML(actor, problems) : ""}</details>`;
 }
 
 function creatorHTML(actor) {
@@ -11288,7 +11632,8 @@ function creatorHTML(actor) {
     <div class="jjk-bar" role="meter" aria-valuenow="${done}" aria-valuemax="${req.length}"><div class="fill" style="width:${Math.round((done / Math.max(1, req.length)) * 100)}%"></div></div>
     <ol class="jjk-steps">${rows}</ol>
     <div class="jjk-chips">${ab}</div>
-    <footer class="btns">${next ? `<button type="button" class="jjk-primary" data-action="next"><i class="fas fa-forward"></i> ${t("Create.Next")}: ${t(`Create.Steps.${next.key}`)}</button>`
+    ${creatorSummary(actor)}
+    <footer class="btns"><button type="button" data-action="review"><i class="fas fa-clipboard-check"></i> ${t("Tools.Review")}</button>${next ? `<button type="button" class="jjk-primary" data-action="next"><i class="fas fa-forward"></i> ${t("Create.Next")}: ${t(`Create.Steps.${next.key}`)}</button>`
       : `<p class="jjk-note">${t("Create.Done", { name: esc(actor.name) })}</p>`}</footer></section>`;
 }
 
@@ -11311,7 +11656,8 @@ function makeCreatorClass() {
       position: { width: 520, height: "auto" },
       actions: {
         step: function (ev, el) { return run.call(this, el.dataset.step); },
-        next: function () { return run.call(this, null); }
+        next: function () { return run.call(this, null); },
+        review: function () { return reviewActor(this.actor); }
       }
     };
     get title() { return `${t("Create.Title")} — ${this.actor?.name ?? ""}`; }
@@ -13128,6 +13474,11 @@ Hooks.once("ready", () => {
     });
   }
   Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-ce-undo]") ?? []) b.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const actor = await fromUuid(b.dataset.jjk5eCeUndo).catch(() => null);
+      if (actor?.isOwner && await undoLastCE(actor)) b.disabled = true;
+    });
     for (const b of html?.querySelectorAll?.("[data-jjk5e-rct]") ?? []) b.addEventListener("click", async (ev) => {
       ev.preventDefault();
       const doc = await fromUuid(b.dataset.jjk5eRct).catch(() => null);
