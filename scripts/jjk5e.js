@@ -27,7 +27,8 @@ import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDo
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
-  multiattackResult, searchReference, referenceExcerpt, canUndo } from "./jjk5e-character-tools.mjs";
+  multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
+  cursedStrikeActivity } from "./jjk5e-character-tools.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
 const MODULE_ID = "jjk5e";
@@ -846,7 +847,9 @@ function outputStatus(actor) {
   const { level, max, tiers, distance, duration } = actorOutput(actor);
   return level ? t("Output.Summary", { level, max: max ?? "—", tiers, distance: 100 * distance, duration: 100 * duration }) : "";
 }
-const outputActivity = activity => !!(activity?.item?.flags?.jjk5e?.technique || activity?.item?.flags?.jjk5e?.rawCE ||
+/** Raw cursed energy (not a technique): the whole item, or only the listed activities (Cursed Strike on a weapon). */
+const isRawCE = (item, activityId) => !!(item?.flags?.jjk5e?.rawCE || (activityId && (item?.flags?.jjk5e?.rawCEActivities ?? []).includes(activityId)));
+const outputActivity = activity => !!(activity?.item?.flags?.jjk5e?.technique || isRawCE(activity?.item, activity?.id) ||
   Number(activity?.item?.flags?.jjk5e?.ceCosts?.[activity.id]) > 0 ||
   Number(activity?.item?.flags?.jjk5e?.ceSteps?.[activity.id]) > 0);
 
@@ -2754,7 +2757,7 @@ function onPreRollAttack(config, message) {
   const melee = (config?.subject?.attack?.type?.value ?? config?.subject?.actionType) === "melee"
     || ["mwak", "msak"].includes(config?.subject?.actionType);
   if (melee && activeGroups(actor).includes("reckless")) { config.advantage = true; sources++; }
-  if (config?.subject?.item?.flags?.jjk5e?.rawCE && traitChoice(actor, "ceTrait") === "rough") addPart(config, "1");
+  if (isRawCE(config?.subject?.item, config?.subject?.id) && traitChoice(actor, "ceTrait") === "rough") addPart(config, "1");
   // Lance: disadvantage against a target within 5 ft.
   if (config?.subject?.item?.flags?.jjk5e?.closeDisadvantage) {
     const me = actor.getActiveTokens?.()?.[0];
@@ -3024,7 +3027,7 @@ function onPreRollDamage(config, message) {
   const healing = config?.subject?.type === "heal" || (config?.rolls ?? []).some((r) => (r.options?.types ?? [r.options?.type]).includes?.("healing"));
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
   if (potency) addPart(config, reducedDamageDice(potency, tiers));
-  if (actor && config?.subject?.item?.flags?.jjk5e?.rawCE) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
+  if (actor && isRawCE(config?.subject?.item, config?.subject?.id)) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
   if (!setting("blackFlashDamage")) return;
   const pending = actor?.getFlag?.(MODULE_ID, "pendingBlackFlash");
   if (!pending) return;
@@ -8035,6 +8038,73 @@ async function openReference(query = null) {
   if (hit) hit.page?.parent?.sheet?.render({ force: true, pageId: hit.page.id });
   return hits;
 }
+
+/* ---- 2.27: Cursed Strike on every melee weapon (weapon row → its activities) ---- */
+/**
+ * Adds (or updates, or removes) the Cursed Strike damage activity on the actor's melee weapons and unarmed strikes,
+ * using the best tier it knows. The CE cost (1 per CE step, up to the proficiency bonus) is charged like any module item.
+ */
+async function syncCursedStrikes(actor) {
+  if (!actor?.isOwner || !["character", "npc"].includes(actor.type)) return 0;
+  const tier = cursedStrikeTier(actor.items.map((i) => baseName(i)));
+  const label = tier ? t("CursedStrike.Activity", { dice: `${tier.number}d${tier.denomination}` }) : "";
+  let changed = 0;
+  for (const item of actor.items) {
+    if (item.type !== "weapon") continue;
+    const acts = item.system?.activities;
+    const current = acts?.get?.(CURSED_STRIKE_ACTIVITY) ?? acts?.[CURSED_STRIKE_ACTIVITY];
+    const want = tier && isMeleeWeaponData(item);
+    if (!want) {
+      if (current) {
+        // Replace whole objects (Foundry v14 ForcedReplacement) instead of the deprecated "-=" deletion keys.
+        const src = item.toObject();
+        const activities = { ...(src.system?.activities ?? {}) };
+        delete activities[CURSED_STRIKE_ACTIVITY];
+        const jjk = foundry.utils.deepClone(src.flags?.jjk5e ?? {});
+        delete jjk.ceCosts?.[CURSED_STRIKE_ACTIVITY];
+        delete jjk.ceSteps?.[CURSED_STRIKE_ACTIVITY];
+        jjk.rawCEActivities = (jjk.rawCEActivities ?? []).filter((id) => id !== CURSED_STRIKE_ACTIVITY);
+        const R = foundry.data?.operators?.ForcedReplacement;
+        if (R) await item.update({ "system.activities": R.create(activities), "flags.jjk5e": R.create(jjk) }, { jjk5eCursedStrike: true });
+        else await item.update({ [`system.activities.-=${CURSED_STRIKE_ACTIVITY}`]: null, [`flags.jjk5e.ceCosts.-=${CURSED_STRIKE_ACTIVITY}`]: null,
+          [`flags.jjk5e.ceSteps.-=${CURSED_STRIKE_ACTIVITY}`]: null, "flags.jjk5e.rawCEActivities": jjk.rawCEActivities }, { jjk5eCursedStrike: true });
+        changed++;
+      }
+      continue;
+    }
+    const part = current?.damage?.parts?.[0];
+    const same = current && current.name === label && part?.number === tier.number && part?.denomination === tier.denomination
+      && Number(item.flags?.jjk5e?.ceCosts?.[CURSED_STRIKE_ACTIVITY]) === 1;
+    if (same) continue;
+    await item.update({ [`system.activities.${CURSED_STRIKE_ACTIVITY}`]: cursedStrikeActivity(tier, label),
+      [`flags.jjk5e.ceCosts.${CURSED_STRIKE_ACTIVITY}`]: 1, [`flags.jjk5e.ceSteps.${CURSED_STRIKE_ACTIVITY}`]: 1,
+      "flags.jjk5e.rawCEActivities": [...new Set([...(item.flags?.jjk5e?.rawCEActivities ?? []), CURSED_STRIKE_ACTIVITY])] },
+    { jjk5eCursedStrike: true });
+    changed++;
+  }
+  return changed;
+}
+const CURSED_STRIKE_SYNC = new Map();
+function syncCursedStrikesSoon(actor) {
+  if (!actor?.isOwner || !actor.uuid) return;
+  clearTimeout(CURSED_STRIKE_SYNC.get(actor.uuid));
+  CURSED_STRIKE_SYNC.set(actor.uuid, setTimeout(() => {
+    CURSED_STRIKE_SYNC.delete(actor.uuid);
+    syncCursedStrikes(actor).catch((err) => reportError("cursed strike weapons", err));
+  }, 300));
+}
+const cursedStrikeRelevant = (item) => item?.type === "weapon" || !!cursedStrikeTier([baseName(item)]);
+for (const h of ["createItem", "deleteItem"]) Hooks.on(h, (item, options, userId) => {
+  if (userId === game.user?.id && item?.parent?.documentName === "Actor" && cursedStrikeRelevant(item)) syncCursedStrikesSoon(item.parent);
+});
+Hooks.on("updateItem", (item, changes, options, userId) => {
+  if (options?.jjk5eCursedStrike || userId !== game.user?.id || item?.type !== "weapon" || item.parent?.documentName !== "Actor") return;
+  if (foundry.utils.hasProperty(changes, "system.activities") || foundry.utils.hasProperty(changes, "system.type")) syncCursedStrikesSoon(item.parent);
+});
+Hooks.once("ready", () => {
+  if (!game.user?.isGM) return;
+  for (const a of game.actors ?? []) if (a.items.some((i) => cursedStrikeTier([baseName(i)]))) syncCursedStrikesSoon(a);
+});
 
 /* ---- Hotbar automation --------------------------------------------------------------------- */
 

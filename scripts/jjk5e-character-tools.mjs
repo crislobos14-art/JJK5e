@@ -142,3 +142,40 @@ export function referenceExcerpt(text, query, size = 160) {
 export function canUndo(record, currentValue) {
   return !!record && Number.isFinite(toNum(record.after, NaN)) && toNum(currentValue, NaN) === toNum(record.after);
 }
+
+/* ------------------------------------------------------------------ Cursed Strike on weapons */
+/** The weapon activity added to every melee weapon and unarmed strike of an actor with Cursed Strike. */
+export const CURSED_STRIKE_ACTIVITY = "jjkCursedStrike1";
+/**
+ * Best Cursed Strike the actor knows, by feature name: base d6, Skilled d8, Advanced d12, Mastered 2d8 per CE
+ * (CE spent up to the proficiency bonus). Null without any of them.
+ */
+export function cursedStrikeTier(names = []) {
+  const has = new Set(names);
+  if (has.has("Mastered Cursed Energy Manipulation")) return { source: "Mastered Cursed Energy Manipulation", number: 2, denomination: 8 };
+  if (has.has("Advanced Cursed Energy Manipulation")) return { source: "Advanced Cursed Energy Manipulation", number: 1, denomination: 12 };
+  if (has.has("Skilled Cursed Energy Manipulation")) return { source: "Skilled Cursed Energy Manipulation", number: 1, denomination: 8 };
+  if (has.has("Cursed Strike")) return { source: "Cursed Strike", number: 1, denomination: 6 };
+  return null;
+}
+/** Melee weapons and unarmed strikes: a weapon item with a melee attack activity. */
+export function isMeleeWeaponData(item) {
+  if (item?.type !== "weapon") return false;
+  const acts = item.system?.activities;
+  const list = [...(acts?.values?.() ?? Object.values(acts ?? {}))];
+  if (list.some((a) => a?.type === "attack" && a.attack?.type?.value === "melee")) return true;
+  return !list.some((a) => a?.type === "attack") && /M$|^natural$/.test(String(item.system?.type?.value ?? ""));
+}
+/** The activity data for a tier (dnd5e damage activity; CE is charged by the module from the item's ceCosts). */
+export function cursedStrikeActivity(tier, label) {
+  return {
+    _id: CURSED_STRIKE_ACTIVITY, type: "damage", name: label, sort: 900000,
+    activation: { type: "special", value: null, condition: "On a hit with this weapon", override: true },
+    consumption: { targets: [], scaling: { allowed: true, max: "@prof" }, spellSlot: false },
+    range: { units: "self", override: true }, target: { affects: { type: "creature", count: "1" }, override: true },
+    duration: { units: "inst", override: true },
+    damage: { critical: { allow: true }, parts: [{ number: tier.number, denomination: tier.denomination, bonus: "", types: ["necrotic"],
+      custom: { enabled: false, formula: "" }, scaling: { mode: "whole", number: tier.number } }] },
+    effects: [], description: { chatFlavor: "" }
+  };
+}

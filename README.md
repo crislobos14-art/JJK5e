@@ -137,6 +137,8 @@ if you have more than one). The JJK menu also has *Level up*.
 
 **Character tools (2.26).** In the creator: *Quick archetype* (standard array + CE ability + class), *Start at a higher level*, a technique preview and a summary with *Check character*. In the JJK menu: *Check character*, *Undo last change* (also ↶ on CE chat cards), *Rules reference* (search), and for the GM *Group rest*, *JJK table* (HP/CE/breakthroughs of the combatants) and *Sorcerer NPC with technique*. A structured multiattack rolls every attack and posts the hits and damage.
 
+**Cursed Strike on weapons.** Characters with Cursed Strike (or Skilled / Advanced / Mastered Cursed Energy Manipulation) get a *Cursed Strike (1+ CE)* option on every melee weapon and unarmed strike: roll it after a hit and choose the CE in the scaling field (up to the proficiency bonus).
+
 **NPC quick tools.** Under an NPC's HP: *Give cursed energy* (creates its CE pool, suggested max 3 × CR + 4), breakthroughs −/+ (GM), *RCT* (unlocks Reverse Cursed Technique) and *Multiattack* (2–8 attacks with one attack or any). Setting: *NPC quick tools*.
 
 **Level down** (JJK strip on the sheet, or the JJK menu) removes one class level through D&D 5e's advancement manager, which undoes that level's HP, features and choices. Experience above the new level drops to its start once the change is done. A class at level 1 cannot be lowered.

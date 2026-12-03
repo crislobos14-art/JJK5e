@@ -1,4 +1,7 @@
 # Changelog
+## 2.27.0 - Golpe maldito en las armas
+- **Cursed Strike en Armas.** Cada arma cuerpo a cuerpo y golpe sin armas de un personaje con Cursed Strike tiene la opción **Golpe maldito (1+ EM)**. Aparece en la lista de armas, al lado de su ataque. Gasta 1 EM por dado, hasta tu bonificador de competencia (campo de escalado), y hace daño necrótico. Usa el mejor nivel que tengas: d6 (Cursed Strike), d8 (Skilled), d12 (Advanced) o 2d8 (Mastered Cursed Energy Manipulation). La opción se añade, se actualiza o se quita sola al ganar o perder estos rasgos o armas. Las armas a distancia no la reciben.
+- Los rasgos de EM bruta (por ejemplo, el rasgo de EM «rough») se aplican solo a esa opción, no al ataque normal del arma.
 ## 2.26.2 - Dark and Light (CyC) revisada
 Revisión contra *Creeps and Curses: 5e Expansion V.3.1*.
 - **Light Beam (Hyperspeed):** el ataque se tira con ventaja. Antes aplicaba un efecto que daba ventaja al **objetivo**.

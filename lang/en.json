@@ -2291,6 +2291,9 @@
       "ReferenceEmpty": "Nothing found for “{q}”.",
       "ReferenceFound": "{n} page(s) for “{q}”:",
       "ImportOrPaste": "…or paste the JSON:"
+    },
+    "CursedStrike": {
+      "Activity": "Cursed Strike (1+ CE): +{dice} necrotic per CE"
     }
   }
 }
