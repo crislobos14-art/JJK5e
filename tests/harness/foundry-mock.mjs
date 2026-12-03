@@ -86,7 +86,7 @@ export function createEnv({ settings: overrides = {} } = {}) {
     get documentName() { return this.constructor.documentName; }
     get uuid() { return this.parent ? `${this.parent.uuid}.${this.documentName}.${this.id}` : `${this.documentName}.${this.id}`; }
     get isOwner() { return true; }
-    get collection() { return this.parent?.[this.constructor.metadata.collection]; }
+    get collection() { return this.parent ? this.parent[this.constructor.metadata.collection] : (this.documentName === "Actor" ? game.actors : undefined); }
     static get metadata() { return { collection: this.documentName === "Item" ? "items" : "effects" }; }
     getFlag(s, k) { return getProperty(this.flags, `${s}.${k}`); }
     setFlag(s, k, v) { return this.update({ [`flags.${s}.${k}`]: v }); }
@@ -314,6 +314,7 @@ export function createEnv({ settings: overrides = {} } = {}) {
     fetch: async () => ({ ok: false }), CONST: {}, Dialog: class {}, FormApplication: class {}, Application: class {}
   };
   CONFIG.Folder.documentClass = Folder;
+  Actor.create = async (data) => { const a = new Actor(deepClone(data)); actors.set(a.id, a); return a; };
   game.packs.set("jjk5e.jjk5e-techniques", { getIndex: async () => [], getDocument: async () => null });
   context.globalThis = context;
   function findByUuid(u) {
@@ -346,7 +347,7 @@ export function createEnv({ settings: overrides = {} } = {}) {
   // Load the production modules into the same Foundry mock realm.
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:ce-engine|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat)\.mjs)";\r?$/gm,
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:ce-engine|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {

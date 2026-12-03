@@ -790,6 +790,29 @@
       "calendariaNotes": {
         "Name": "Calendaria: JJK notes",
         "Hint": "Adds a calendar note when a timed binding vow ends and when the mutual-vow exhaustion ends; removes it when the vow ends early."
+      },
+      "transfiguredCreatures": {
+        "Name": "Idle Transfiguration: create Transfigured Creatures",
+        "Hint": "When necrotic damage from an Idle Transfiguration feature drops a non-Construct NPC to 0 HP, the GM client makes an undead copy in the 'JJK: Transfigured' folder (owned by the caster's players) and adds it to the caster's reserve (maximum level × CE modifier)."
+      },
+      "autoDowned": {
+        "Name": "Mark tokens at 0 HP",
+        "Hint": "At 0 HP ordinary NPCs get the Dead status (and are defeated in combat); important NPCs and characters fall Unconscious and make death saves. Works outside combat. Negative HP values are raised to 0."
+      },
+      "domainZoneVisibility": {
+        "Name": "Domain area on the map",
+        "Hint": "The domain and clash Regions measure the rules area. 'Regions layer only' keeps them invisible during play so the map, tokens and the animated floor stay visible.",
+        "layer": "Regions layer only (recommended)",
+        "gm": "Visible to the GM",
+        "always": "Visible to everyone"
+      },
+      "domainBackdropAlpha": {
+        "Name": "Domain backdrop opacity",
+        "Hint": "Opacity of the pattern drawn inside an open domain (0 = only the animated floor)."
+      },
+      "domainFloorFX": {
+        "Name": "Animated domain floor",
+        "Hint": "With Sequencer, an open domain draws a turning sigil, a breathing wall and an inner wave under the tokens, and clashing domains collide at their midpoint."
       }
     },
     "Feats": {
@@ -2310,6 +2333,27 @@
     "Compat": {
       "VowEnds": "{actor}: binding vow “{vow}” ends",
       "ExhaustionEnds": "{actor}: mutual-vow exhaustion ends"
+    },
+    "Transfig": {
+      "Construct": "{name} is a Construct: Transfiguration cannot take its soul.",
+      "Full": "{name} was not transfigured: the reserve is full ({cap} = level × CE modifier).",
+      "Strike": "Transfigured Strike",
+      "Prefix": "Transfigured",
+      "Created": "{name} becomes a Transfigured Creature ({count}/{cap}). It is stored in your reserve.",
+      "Reserve": "Transfigured reserve",
+      "HP": "HP {hp}/{max}",
+      "OnMap": "on the map",
+      "Stored": "stored",
+      "Open": "Open sheet",
+      "Store": "Store (remove from the map)",
+      "Deploy": "Extract to the map (action)",
+      "Release": "Release",
+      "ReleaseConfirm": "Release {name}? Its sheet and tokens are deleted.",
+      "CapHint": "transfigured (maximum = level × CE modifier)",
+      "Empty": "No transfigured creatures yet. Necrotic damage from Idle Transfiguration that drops a creature to 0 HP adds it here.",
+      "NoScene": "Open a scene to extract a transfigured creature.",
+      "NeedTwo": "Soul Multiplicity needs at least two Transfigured Creatures in your reserve.",
+      "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve."
     }
   }
 }
