@@ -856,3 +856,5 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
 .jjk5e-transfig-app .jjk-transfig-row button { width: 28px; height: 28px; padding: 0; line-height: 1; }
 /* 2.29.1 technique feat shown in the Spells tab */
 .jjk-feat-tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--jjk-seal, #ce1032); border-radius: 3px; font-size: .8em; white-space: nowrap; }
+/* 2.29.2 clear technique effects */
+.jjk-cleanup-list { max-height: 260px; overflow: auto; margin: 4px 0; padding-left: 18px; }

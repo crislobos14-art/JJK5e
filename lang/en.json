@@ -825,6 +825,10 @@
       "featureAttackAbilities": {
         "Name": "Attack ability from class features",
         "Hint": "Martial Arts and Quick Strikes let unarmed strikes and their weapons use Dexterity; Cursed Imbuement and Curse Enhanced Body let them use your CE ability. dnd5e uses the highest modifier. Warrior and Juggernaut unarmed strikes stay Strength."
+      },
+      "cleanupAfterCombat": {
+        "Name": "Offer to clear technique effects after combat",
+        "Hint": "When a combat ends, the GM gets a whispered card with a button to clear the technique effects left on the scene. Players clear their own from the JJK menu or the sheet."
       }
     },
     "Feats": {
@@ -2367,6 +2371,15 @@
       "NoScene": "Open a scene to extract a transfigured creature.",
       "NeedTwo": "Soul Multiplicity needs at least two Transfigured Creatures in your reserve.",
       "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve."
+    },
+    "Cleanup": {
+      "Title": "Clear technique effects",
+      "Scope": "Clear the technique effects of every token on this scene and in combat, or only of this character?",
+      "AllScene": "Whole scene",
+      "None": "No technique effects to clear.",
+      "Confirm": "Remove {count} technique effect(s)? Vows, soul damage, burnout, CE score bonuses and the 0 HP state are kept.",
+      "Done": "Technique effects removed: {count}.",
+      "CombatEnded": "Combat ended. Technique effects are still on the scene."
     }
   }
 }

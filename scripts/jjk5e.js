@@ -28,7 +28,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
-  cursedStrikeActivity, attackAbilityExtras } from "./jjk5e-character-tools.mjs";
+  cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect } from "./jjk5e-character-tools.mjs";
 import { TRANSFIG_FOLDER, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   downedStatus } from "./jjk5e-transfiguration.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
@@ -4798,6 +4798,61 @@ function wrapAttackAbilities() {
 }
 
 /* -------------------------------------------- */
+/*  Clear technique effects after a battle (2.29.2) */
+/* -------------------------------------------- */
+
+function effectOriginFlags(effect) {
+  const origin = effect?.origin;
+  if (!origin) return null;
+  try { const doc = fromUuidSync(origin, { strict: false }); return (doc?.documentName === "Item" ? doc : doc?.item ?? doc?.parent)?.flags ?? null; }
+  catch { return null; }
+}
+function techniqueEffectsOf(actor) {
+  return [...(actor?.effects ?? [])].filter((e) => clearableTechniqueEffect(e, effectOriginFlags(e)));
+}
+/** Actors a user may clean: the GM gets every token on the scene and every combatant; a player, the chosen actor. */
+function cleanupActors(actor, everyone) {
+  const list = new Set();
+  if (everyone && game.user.isGM) {
+    for (const tk of canvas?.scene?.tokens ?? []) if (tk.actor) list.add(tk.actor);
+    for (const combat of game.combats ?? []) for (const c of combat.combatants ?? []) if (c.actor) list.add(c.actor);
+  } else if (actor?.isOwner) {
+    list.add(actor);
+    for (const tk of canvas?.scene?.tokens ?? []) {
+      const by = tk.actor?.getFlag?.(MODULE_ID, "summonedBy") ?? tk.flags?.jjk5e?.summonedBy;
+      if (by === actor.uuid && tk.actor?.isOwner) list.add(tk.actor);
+    }
+  }
+  return [...list].filter((a) => a?.isOwner);
+}
+async function clearTechniqueEffects(actor, { everyone = null, confirm = true } = {}) {
+  if (everyone === null && game.user.isGM) {
+    everyone = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { title: t("Cleanup.Title"), resizable: true }, content: `<p>${t("Cleanup.Scope")}</p>`,
+      buttons: [{ action: "all", label: t("Cleanup.AllScene"), icon: "fas fa-users", default: true, callback: () => true },
+        ...(actor ? [{ action: "one", label: esc(actor.name), icon: "fas fa-user", callback: () => false }] : [])] });
+    if (everyone === null || everyone === undefined) return 0;
+  }
+  const actors = cleanupActors(actor, !!everyone);
+  const plan = actors.map((a) => ({ actor: a, effects: techniqueEffectsOf(a) })).filter((p) => p.effects.length);
+  const total = plan.reduce((n, p) => n + p.effects.length, 0);
+  if (!total) { ui.notifications.info(t("Cleanup.None")); return 0; }
+  if (confirm) {
+    const rows = plan.map((p) => `<li><strong>${esc(p.actor.name)}</strong>: ${p.effects.map((e) => esc(e.name)).join(", ")}</li>`).join("");
+    if (!await confirmDialog(t("Cleanup.Title"), `<p>${t("Cleanup.Confirm", { count: total })}</p><ul class="jjk-cleanup-list">${rows}</ul>`)) return 0;
+  }
+  let removed = 0;
+  for (const p of plan) {
+    const ids = p.effects.map((e) => e.id).filter((id) => p.actor.effects.has(id));
+    if (!ids.length) continue;
+    try { await p.actor.deleteEmbeddedDocuments("ActiveEffect", ids); removed += ids.length; }
+    catch (err) { reportError("clear technique effects", err); }
+  }
+  ui.notifications.info(t("Cleanup.Done", { count: removed }));
+  return removed;
+}
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -6598,6 +6653,7 @@ const MENU_ACTIONS = [
   ["levelTo", "fa-solid fa-stairs", "Tools.LevelTo", (a) => levelToTarget(a)],
   ["review", "fa-solid fa-clipboard-check", "Tools.Review", (a) => reviewActor(a)],
   ["undo", "fa-solid fa-rotate-left", "Tools.Undo", (a) => undoMenu(a)],
+  ["cleanup", "fa-solid fa-broom", "Cleanup.Title", (a) => clearTechniqueEffects(a)],
   ["reference", "fa-solid fa-book-open", "Tools.Reference", () => openReference(), false, true],
   ["groupRest", "fa-solid fa-campground", "Tools.GroupRest", () => groupRest(), true, true],
   ["gmTable", "fa-solid fa-table-list", "Tools.GMTable", () => openGMTable(), true, true],
@@ -7859,6 +7915,7 @@ function addSheetStrip(app, element) {
       <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}">${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>
       <button type="button" data-a="school" class="jjk-sc-school ${getSchool(actor).role || "none"}" title="${esc(schoolLabel(actor) || t("School.Title"))}"><i class="fas fa-${getSchool(actor).role === "teacher" ? "chalkboard-user" : "graduation-cap"}"></i> ${esc(schoolLabel(actor) || t("School.Set"))}</button>
       <button type="button" data-a="vows" title="${t("Vow.Title")}"><i class="fas fa-handshake"></i> ${vows.length}/${vowLimit(actor)}</button>
+      ${techniqueEffectsOf(actor).length ? `<button type="button" data-a="cleanup" title="${t("Cleanup.Title")}"><i class="fas fa-broom"></i> ${techniqueEffectsOf(actor).length}</button>` : ""}
       ${hasTransfiguration(actor) ? `<button type="button" data-a="transfig" title="${t("Transfig.Reserve")}"><i class="fas fa-users"></i> ${transfigReserveOf(actor).length}/${transfigCapOf(actor)}</button>` : ""}
       ${activeEntries(SUMMONS.readRegistry(actor)).length ? `<button type="button" data-a="summons" title="${t("Summon.Manager")}"><i class="fas fa-ghost"></i> ${activeEntries(SUMMONS.readRegistry(actor)).length}</button>` : ""}
       <span title="${t("Breakthrough.Name")}"><i class="fas fa-bolt-lightning"></i> ${bt}</span>
@@ -7882,7 +7939,7 @@ function addSheetStrip(app, element) {
       career: () => openCareer(actor), vows: () => openVows(actor), summons: () => openSummons(actor), panel: () => openPanel(actor),
       technique: () => chooseTechnique(actor), rest: () => shortRestCE(actor), hotbar: () => fillHotbar(actor),
       create: () => createCharacterWizard(actor), school: () => editSchool(actor), pointbuy: () => pointBuy(actor), levelup: () => levelUp(actor), leveldown: () => levelDown(actor),
-      transfig: () => openTransfigReserve(actor) }[b.dataset.a];
+      transfig: () => openTransfigReserve(actor), cleanup: () => clearTechniqueEffects(actor) }[b.dataset.a];
     if (fn) Promise.resolve(fn()).catch((err) => reportError(`sheet ${b.dataset.a}`, err));
   });
   strip.querySelectorAll("button").forEach((b) => b.classList.add("always-interactive"));
@@ -8643,7 +8700,7 @@ Hooks.once("ready", () => {
   Object.assign(game.modules.get(MODULE_ID).api ?? {}, {
     createVow, openVows, toggleVow, breakVow, getVows, syncVowEffects,
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
-    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve
+    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, clearTechniqueEffects
   });
   for (const hook of ["renderCharacterActorSheet", "renderActorSheetV2", "renderActorSheet"]) {
     Hooks.on(hook, (app, element) => {
@@ -8663,6 +8720,21 @@ Hooks.once("ready", () => {
     if (a?.items?.some?.(featShownAsSpell)) convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
   });
   Hooks.on("renderActorSheetV2", (app, element) => tagTechniqueFeats(app, element));
+  // When a combat ends, the GM gets a whispered card to clear the technique effects left on the scene.
+  Hooks.on("deleteCombat", (combat, _options, userId) => {
+    if (!isActiveGM() || !setting("cleanupAfterCombat")) return;
+    const any = [...(combat.combatants ?? [])].some((c) => c.actor && techniqueEffectsOf(c.actor).length);
+    if (!any) return;
+    ChatMessage.implementation.create({ whisper: game.users.filter((u) => u.isGM).map((u) => u.id), speaker: { alias: "JJK 5e" },
+      content: `<div class="jjk5e-card"><p><i class="fas fa-broom"></i> ${t("Cleanup.CombatEnded")}</p>
+        <button type="button" data-jjk5e-cleanup="all"><i class="fas fa-broom"></i> ${t("Cleanup.Title")}</button></div>` }).catch(() => null);
+  });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-cleanup]") ?? []) b.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      clearTechniqueEffects(null, { everyone: game.user.isGM }).catch((err) => reportError("clear technique effects", err));
+    });
+  });
 
   // Placed regions (Foundry v14) and the older measured templates: target the creatures inside, never the caster.
   Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => { try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); } });
@@ -10513,6 +10585,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.selfAreaTargets.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "featureAttackAbilities", { name: "JJK5E.Settings.featureAttackAbilities.Name",
     hint: "JJK5E.Settings.featureAttackAbilities.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "cleanupAfterCombat", { name: "JJK5E.Settings.cleanupAfterCombat.Name",
+    hint: "JJK5E.Settings.cleanupAfterCombat.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",

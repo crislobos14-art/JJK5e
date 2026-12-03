@@ -204,3 +204,19 @@ export function attackAbilityExtras({ unarmed = false, weapon = null, proficient
   if (ceAbility && f.has("Curse Enhanced Body") && unarmed) out.add(ceAbility);
   return [...out];
 }
+
+/* ------------------------------------------------------------------ 2.29.2: clear technique effects after a battle */
+/** Module effects that are not battle effects: score bonuses, vows, soul damage, burnout, 0 HP state, missions… */
+export const KEEP_EFFECT_KINDS = new Set(["ceScore", "vow", "vowPunishment", "soulDamage", "burnout", "autoDowned",
+  "mission", "cePool", "curse", "hp", "multiattack", "hotbar"]);
+/**
+ * Is this actor effect a technique effect to clear after a battle? `effect` is plain data (flags, transfer);
+ * `originFlags` the flags of the item named by its origin (null when unknown). An effect counts when its origin is a
+ * JJK item (technique, technique feat or module feature) or it carries a module flag that is not in the keep list.
+ */
+export function clearableTechniqueEffect(effect, originFlags = null) {
+  const own = effect?.flags?.jjk5e ?? null;
+  if (own && Object.keys(own).some((k) => KEEP_EFFECT_KINDS.has(k) || KEEP_EFFECT_KINDS.has(own.kind))) return false;
+  const jjkOrigin = !!originFlags?.jjk5e && Object.keys(originFlags.jjk5e).length > 0;
+  return jjkOrigin || (!!own && Object.keys(own).length > 0);
+}
