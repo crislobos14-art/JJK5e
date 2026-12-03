@@ -1,4 +1,13 @@
 # Changelog
+## 2.28.0 - Compatibilidad con otros módulos
+Revisado contra el código de cada módulo, en las versiones que usa la mesa.
+- **D&D5e Animations 3.3.0 / Automated Animations.** Los presets de D&D5e Animations reconocen partes de nombres (por ejemplo «Curse», «Lash», «Lance» o «Bless») y alcanzaban **416 rasgos JJK**. Esos rasgos tomaban una animación equivocada y se quedaban sin la del módulo. Ahora los objetos JJK usan los efectos de energía maldita del módulo, salvo que les hayas personalizado la animación en Automated Animations. Las armas normales (como una katana) siguen con su preset; solo la opción Golpe maldito usa el efecto JJK. Se puede desactivar en el ajuste *Animaciones JJK antes que los presets de Automated Animations*.
+- **Splatter 7.1.2.** En los tokens nuevos, las maldiciones sangran violeta, los shikigami e invocaciones sangran tinta y los marcadores de barrera no sangran. Un color puesto a mano en el token siempre manda. Ajuste: *Splatter: colores de sangre JJK*.
+- **Calendaria 1.4.11.** El *Descanso de grupo* avanzaba el reloj una vez por personaje (con 4 personajes, un descanso largo eran 32 horas). Ahora lo avanza una sola vez. Además, aparece una nota en el calendario cuando termina un voto vinculante con duración y cuando termina el agotamiento del voto mutuo; si el voto termina antes, la nota se quita. Ajuste: *Calendaria: notas JJK*.
+- **Dice So Nice 6.4.5.** Los dados de Golpe maldito y de la EM bruta también usan los colores JJK.
+- **Vision 5e 3.2.3.** No hacía falta cambiar nada: los sentidos JJK (vista ciega, visión verdadera y visión en la oscuridad) pasan por la compatibilidad de D&D 5e y Vision 5e los lee.
+- **Carousel Combat Tracker 5.0.5.** No hacía falta cambiar nada: la barra de EM en los retratos sigue funcionando con la versión 5.
+- Los seis módulos aparecen como recomendados (nunca obligatorios) en `module.json`, con la versión comprobada.
 ## 2.27.0 - Golpe maldito en las armas
 - **Cursed Strike en Armas.** Cada arma cuerpo a cuerpo y golpe sin armas de un personaje con Cursed Strike tiene la opción **Golpe maldito (1+ EM)**. Aparece en la lista de armas, al lado de su ataque. Gasta 1 EM por dado, hasta tu bonificador de competencia (campo de escalado), y hace daño necrótico. Usa el mejor nivel que tengas: d6 (Cursed Strike), d8 (Skilled), d12 (Advanced) o 2d8 (Mastered Cursed Energy Manipulation). La opción se añade, se actualiza o se quita sola al ganar o perder estos rasgos o armas. Las armas a distancia no la reciben.
 - Los rasgos de EM bruta (por ejemplo, el rasgo de EM «rough») se aplican solo a esa opción, no al ataque normal del arma.

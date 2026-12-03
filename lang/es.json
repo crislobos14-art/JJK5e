@@ -778,6 +778,18 @@
       "npcQuick": {
         "Name": "Herramientas rápidas de PNJ",
         "Hint": "Bajo los PG de las fichas de PNJ: dar energía maldita, añadir o quitar avances (DJ), desbloquear la RCT y definir un ataque múltiple."
+      },
+      "jjkAnimationsFirst": {
+        "Name": "Animaciones JJK antes que los presets de Automated Animations",
+        "Hint": "D&D5e Animations reconoce partes de nombres («Curse», «Lash»…) y atrapa cientos de rasgos JJK. Los objetos JJK usan los efectos de energía maldita del módulo salvo que hayas personalizado su animación en Automated Animations."
+      },
+      "splatterColors": {
+        "Name": "Splatter: colores de sangre JJK",
+        "Hint": "Tokens nuevos: las maldiciones sangran violeta, los shikigami e invocaciones tinta, los marcadores de barrera nada. Un color puesto en el token siempre manda."
+      },
+      "calendariaNotes": {
+        "Name": "Calendaria: notas JJK",
+        "Hint": "Añade una nota al calendario cuando termina un voto con duración y cuando termina el agotamiento del voto mutuo; la quita si el voto termina antes."
       }
     },
     "Feats": {
@@ -2294,6 +2306,10 @@
     },
     "CursedStrike": {
       "Activity": "Golpe maldito (1+ EM): +{dice} necrótico por EM"
+    },
+    "Compat": {
+      "VowEnds": "{actor}: termina el voto «{vow}»",
+      "ExhaustionEnds": "{actor}: termina el agotamiento del voto mutuo"
     }
   }
 }
