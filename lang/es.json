@@ -774,6 +774,10 @@
       "summonBlackFlash": {
         "Name": "Las invocaciones pueden hacer Black Flash",
         "Hint": "Desactivado por defecto: V.6 da el Black Flash a los hechiceros. Activado: el crítico cuerpo a cuerpo de una invocación también tira por Black Flash (y registra sus propios avances)."
+      },
+      "npcQuick": {
+        "Name": "Herramientas rápidas de PNJ",
+        "Hint": "Bajo los PG de las fichas de PNJ: dar energía maldita, añadir o quitar avances (DJ), desbloquear la RCT y definir un ataque múltiple."
       }
     },
     "Feats": {
@@ -2196,6 +2200,23 @@
       "Min": "Todas las clases están en nivel 1: bajar más borraría la clase.",
       "NeedAdvancements": "Activa los avances de D&D 5e para bajar de nivel y deshacer los PG, rasgos y elecciones de ese nivel.",
       "Confirm": "{name}: {cls} pasa de nivel {from} a {to}. D&D 5e quita los PG, rasgos y elecciones de ese nivel, y la experiencia que sobre baja al inicio del nuevo nivel."
+    },
+    "NpcQuick": {
+      "CE": "Dar energía maldita",
+      "CEHow": "Energía maldita máxima de este PNJ (sugerida por su VD: {n}).",
+      "BTMore": "Añadir un avance",
+      "BTLess": "Quitar un avance",
+      "RCT": "Desbloquear la Técnica Maldita Inversa",
+      "Reason": "Herramientas rápidas de PNJ",
+      "Multi": "Definir ataque múltiple",
+      "MultiShort": "Ataque múltiple",
+      "MultiName": "Ataque múltiple",
+      "MultiCount": "Ataques por acción",
+      "MultiWith": "Con",
+      "MultiAnyOption": "Cualquiera de sus ataques",
+      "MultiText": "El PNJ hace {n} ataques con {name}.",
+      "MultiAny": "El PNJ hace {n} ataques.",
+      "Save": "Guardar"
     }
   }
 }

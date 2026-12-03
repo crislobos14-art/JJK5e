@@ -7596,6 +7596,94 @@ function addCEMeter(app, element) {
   });
 }
 
+/* ---- NPC quick tools: cursed energy, breakthroughs, RCT, multiattack (NPC sheet header) ---- */
+/** Default CE pool for an NPC: the same band as generated sorcerers (3 × CR + 4, at least 4). */
+const npcCEDefault = (actor) => Math.max(4, Math.round((Number(actor?.system?.details?.cr) || 0) * 3 + 4));
+async function addNpcCE(actor, max = null) {
+  if (!actor?.isOwner || findPool(actor)) return null;
+  max ??= await promptNumber(t("NpcQuick.CE"), t("NpcQuick.CEHow", { n: npcCEDefault(actor) }), npcCEDefault(actor));
+  max = Math.floor(Number(max));
+  if (!Number.isFinite(max) || max < 1) return null;
+  const [pool] = await actor.createEmbeddedDocuments("Item", [{ name: "Cursed Energy (NPC)", type: "feat", img: `${ICONS}/ce.svg`,
+    system: { description: { value: `<p>${t("Sorcerer.Pool")}</p>` }, type: { value: "monster", subtype: "" }, activities: {},
+      uses: { max: String(max), spent: 0, recovery: [{ period: "lr", type: "recoverAll" }] } },
+    flags: { jjk5e: { cePool: true } } }]);
+  if (!actor.getFlag(MODULE_ID, "ceAbility")) await actor.setFlag(MODULE_ID, "ceAbility", "wis");
+  return pool ?? null;
+}
+/** Things a multiattack can repeat: weapons and features with an attack or save activity. */
+function multiattackChoices(actor) {
+  const acts = (i) => [...(i.system?.activities?.values?.() ?? Object.values(i.system?.activities ?? {}))];
+  return actor.items.filter((i) => !i.flags?.jjk5e?.multiattack && ["weapon", "feat"].includes(i.type)
+    && acts(i).some((a) => ["attack", "save"].includes(a.type)));
+}
+/** Text of a multiattack: N uses of one attack, or N attacks in any mix. */
+function multiattackText(count, item) {
+  return item ? t("NpcQuick.MultiText", { n: count, name: item.name }) : t("NpcQuick.MultiAny", { n: count });
+}
+async function setNpcMultiattack(actor, input = null) {
+  if (!actor?.isOwner) return null;
+  const existing = actor.items.find((i) => i.flags?.jjk5e?.multiattack);
+  const choices = multiattackChoices(actor);
+  input ??= await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: t("NpcQuick.Multi") },
+    content: `<label>${t("NpcQuick.MultiCount")}<input type="number" name="count" min="2" max="8" step="1" value="${existing?.flags.jjk5e.multiattack.count ?? 2}"></label>
+      <label>${t("NpcQuick.MultiWith")}<select name="item"><option value="">${t("NpcQuick.MultiAnyOption")}</option>
+      ${choices.map((i) => `<option value="${i.id}" ${existing?.flags.jjk5e.multiattack.itemId === i.id ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select></label>`,
+    ok: { label: t("NpcQuick.Save"), callback: (e, b) => ({ count: b.form.elements.count.value, itemId: b.form.elements.item.value }) } });
+  if (!input) return null;
+  const count = clamp(Math.floor(Number(input.count) || 0), 2, 8);
+  const item = input.itemId ? choices.find((i) => i.id === input.itemId) ?? null : null;
+  const data = { name: t("NpcQuick.MultiName"), type: "feat", img: "icons/skills/melee/strike-sword-steel-yellow.webp",
+    system: { description: { value: `<p>${esc(multiattackText(count, item))}</p>` }, type: { value: "monster", subtype: "" },
+      activities: { jjkMultiattack00: { _id: "jjkMultiattack00", type: "utility", name: t("NpcQuick.MultiName"),
+        activation: { type: "action", value: 1 } } } },
+    flags: { jjk5e: { multiattack: { count, itemId: item?.id ?? null } } } };
+  if (existing) { await existing.update({ name: data.name, "system.description.value": data.system.description.value, "flags.jjk5e.multiattack": data.flags.jjk5e.multiattack }); return existing; }
+  const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+  return created ?? null;
+}
+/** Quick row in the NPC header (owners only): give CE, breakthroughs −/+ (GM), unlock RCT, set multiattack. */
+function addNpcQuick(app, element) {
+  const actor = app?.actor ?? app?.document;
+  if (actor?.documentName !== "Actor" || actor.type !== "npc" || !actor.isOwner) return;
+  let enabled = true;
+  try { enabled = setting("npcQuick") !== false; } catch { /* */ }
+  const root = element instanceof HTMLElement ? element : (element?.[0] ?? app.element);
+  if (!root?.querySelector) return;
+  root.querySelector(".jjk-npc-quick")?.remove();
+  if (!enabled) return;
+  const anchor = root.querySelector(".jjk-ce-group") ?? root.querySelector(".sheet-header .right .meter.split")
+    ?? root.querySelector(".sheet-header .meter.hit-points");
+  if (!anchor) return;
+  const pool = findPool(actor);
+  const bt = ledgerTotal(readLedger(actor.flags?.[MODULE_ID]));
+  const rct = hasCompleteRCT(actor) || !!actor.getFlag(MODULE_ID, "rctUnlocked");
+  const multi = actor.items.find((i) => i.flags?.jjk5e?.multiattack);
+  const gm = game.user?.isGM;
+  const btn = (a, icon, label, extra = "") => `<button type="button" class="unbutton always-interactive" data-jjk-npc="${a}" data-tooltip="${esc(label)}" aria-label="${esc(label)}" ${extra}><i class="${icon}" inert></i></button>`;
+  const row = document.createElement("div");
+  row.className = "jjk-npc-quick";
+  row.innerHTML = `
+    ${pool ? "" : `<button type="button" class="jjk-npc-chip always-interactive" data-jjk-npc="ce"><i class="fas fa-fire-flame-curved" inert></i> ${esc(t("NpcQuick.CE"))}</button>`}
+    <span class="jjk-npc-chip" data-tooltip="${esc(t("Breakthrough.Name"))}"><i class="fas fa-bolt-lightning" inert></i> ${bt}
+      ${gm ? btn("bt-", "fas fa-minus", t("NpcQuick.BTLess")) + btn("bt+", "fas fa-plus", t("NpcQuick.BTMore")) : ""}</span>
+    ${rct ? `<span class="jjk-npc-chip on"><i class="fas fa-heart-pulse" inert></i> RCT</span>`
+      : `<button type="button" class="jjk-npc-chip always-interactive" data-jjk-npc="rct" data-tooltip="${esc(t("NpcQuick.RCT"))}"><i class="fas fa-heart-pulse" inert></i> RCT</button>`}
+    <button type="button" class="jjk-npc-chip always-interactive ${multi ? "on" : ""}" data-jjk-npc="multi" data-tooltip="${esc(multi ? multi.system?.description?.value?.replace(/<[^>]+>/g, "") ?? "" : t("NpcQuick.Multi"))}">
+      <i class="fas fa-hand-fist" inert></i> ${multi ? `×${multi.flags.jjk5e.multiattack.count}` : esc(t("NpcQuick.MultiShort"))}</button>`;
+  anchor.after(row);
+  row.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-jjk-npc]");
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const run = { ce: () => addNpcCE(actor), "bt+": () => addBreakthrough(actor, 1, t("NpcQuick.Reason")),
+      "bt-": () => addBreakthrough(actor, -1, t("NpcQuick.Reason")), rct: () => unlockRCT(actor, t("NpcQuick.Reason")),
+      multi: () => setNpcMultiattack(actor) }[b.dataset.jjkNpc];
+    if (run) Promise.resolve(run()).catch((err) => reportError("NPC quick", err));
+  });
+}
+
 /* ---- Hotbar automation --------------------------------------------------------------------- */
 
 function hotbarItems(actor) {
@@ -7668,6 +7756,7 @@ Hooks.once("init", () => {
   });
   reg("sheetStrip", Boolean, true);
   reg("ceMeter", Boolean, true);
+  reg("npcQuick", Boolean, true);
   reg("turnSummary", Boolean, true);
   reg("autoHotbar", Boolean, false);
   reg("hotbarPage", Number, 5, { range: { min: 1, max: 5, step: 1 } });
@@ -7678,12 +7767,13 @@ Hooks.once("ready", () => {
   Object.assign(game.modules.get(MODULE_ID).api ?? {}, {
     createVow, openVows, toggleVow, breakVow, getVows, syncVowEffects,
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
-    fillHotbar, addSheetStrip, addCEMeter
+    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack
   });
   for (const hook of ["renderCharacterActorSheet", "renderActorSheetV2", "renderActorSheet"]) {
     Hooks.on(hook, (app, element) => {
       try { addSheetStrip(app, element); } catch (err) { console.error(`${MODULE_ID} | strip`, err); }
       try { addCEMeter(app, element); } catch (err) { console.error(`${MODULE_ID} | CE meter`, err); }
+      try { addNpcQuick(app, element); } catch (err) { console.error(`${MODULE_ID} | NPC quick`, err); }
     });
   }
   Hooks.on("preUpdateActor", guardHPRecovery);
