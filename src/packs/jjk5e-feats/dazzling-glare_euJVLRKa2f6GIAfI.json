@@ -23,8 +23,8 @@
   "activities": {
    "SKpJVsos3ZgxNpZu": {
     "_id": "SKpJVsos3ZgxNpZu",
-    "type": "damage",
-    "name": "Reaction (2 CE)",
+    "type": "utility",
+    "name": "Reaction (2 CE): disadvantage on the attack",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -50,6 +50,38 @@
     "duration": {
      "units": "inst"
     },
+    "useConditionText": "reaction === \"isAttacked\""
+   },
+   "DazzlingGlareDmg": {
+    "_id": "DazzlingGlareDmg",
+    "type": "damage",
+    "name": "Reaction (2 CE) + radiant damage (6th level)",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "30",
+     "units": "ft"
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     }
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "useConditionText": "reaction === \"isAttacked\"",
     "damage": {
      "parts": [
       {
@@ -63,13 +95,10 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
-    },
-    "useConditionText": "reaction === \"isAttacked\""
+    }
    }
   },
   "prerequisites": {
@@ -80,7 +109,8 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "SKpJVsos3ZgxNpZu": 2
+    "SKpJVsos3ZgxNpZu": 2,
+    "DazzlingGlareDmg": 2
    },
    "prereq": {
     "features": [
@@ -92,7 +122,24 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "4433ea4aea"
+   "rev": "039a64d0ac",
+   "dmgScale": {
+    "DazzlingGlareDmg": [
+     [
+      1,
+      "2d8"
+     ],
+     [
+      11,
+      "4d8"
+     ]
+    ]
+   },
+   "activityMinLevel": {
+    "DazzlingGlareDmg": 6
+   },
+   "automation": "partial",
+   "automationNotes": "Use it when a creature within 30 ft attacks you. From 6th level use the damage option (2d8, 4d8 at 11th). Apply the disadvantage to the attack yourself; a creature that can't be blinded is immune."
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",

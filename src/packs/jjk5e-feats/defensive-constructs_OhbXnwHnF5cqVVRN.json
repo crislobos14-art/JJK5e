@@ -24,7 +24,7 @@
    "V7nPaQEVLbt2dL1a": {
     "_id": "V7nPaQEVLbt2dL1a",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus action: make the panel solid or not",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -43,6 +43,105 @@
     "target": {},
     "duration": {
      "units": "inst"
+    }
+   },
+   "LightShieldAct01": {
+    "_id": "LightShieldAct01",
+    "type": "utility",
+    "name": "Shield of light (2 CE, 1 minute): +2 AC",
+    "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "Instead of a Light Construct",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "effects": [],
+    "img": null,
+    "description": {
+     "chatFlavor": ""
+    },
+    "visibility": {
+     "identifier": "",
+     "level": {
+      "min": null,
+      "max": null
+     },
+     "requireAttunement": false,
+     "requireIdentification": false,
+     "requireMagic": false
+    }
+   },
+   "LightPanelAct001": {
+    "_id": "LightPanelAct001",
+    "type": "utility",
+    "name": "Panel of light (2 CE, 1 minute)",
+    "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "Instead of a Light Construct; a 5 x 5 ft panel within 20 ft",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "value": "20",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "space"
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "effects": [],
+    "img": null,
+    "description": {
+     "chatFlavor": ""
+    },
+    "visibility": {
+     "identifier": "",
+     "level": {
+      "min": null,
+      "max": null
+     },
+     "requireAttunement": false,
+     "requireIdentification": false,
+     "requireMagic": false
     }
    }
   },
@@ -63,7 +162,25 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "1c5918dbaf"
+   "rev": "73b1e0744e",
+   "ceCosts": {
+    "LightShieldAct01": 2,
+    "LightPanelAct001": 2
+   },
+   "selfBuffs": {
+    "LightShieldAct01": {
+     "changes": [
+      {
+       "key": "system.attributes.ac.bonus",
+       "type": "add",
+       "value": 2
+      }
+     ],
+     "rounds": 10
+    }
+   },
+   "automation": "partial",
+   "automationNotes": "Shield of light: +2 AC for 1 minute (applied automatically). Panel of light: AC = your CE save DC, HP = your level × CE modifier, immune to radiant, poison and psychic; place it as a wall or token yourself."
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",

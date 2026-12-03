@@ -82,12 +82,7 @@
       }
      ]
     },
-    "effects": [
-     {
-      "_id": "Av0545br1XcGYJQd",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -139,9 +134,12 @@
    "technique": "Dark and Light",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Melee hit with the construct: teleport 10 ft.",
-   "automation": "automated",
-   "rev": "3313d96901"
+   "automationNotes": "Radiant resistance is passive. Light Beam (1 CE) rolls the ranged construct attack with advantage. Not automatic: the 10-ft teleport after a melee hit with the construct.",
+   "automation": "partial",
+   "rev": "ac44b68fd6",
+   "attackAdvantage": [
+    "IF6ShpMab1LGYOdF"
+   ]
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",
@@ -170,38 +168,6 @@
     }
    },
    "_key": "!items.effects!wgDtozCWclpmllfO.TvibN8UWbzTfldAP"
-  },
-  {
-   "_id": "Av0545br1XcGYJQd",
-   "name": "Light Beam",
-   "img": "modules/jjk5e/icons/techniques/and-light.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "flags.midi-qol.advantage.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": 1
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Dark and Light"
-    },
-    "dae": {
-     "specialDuration": [
-      "1Attack"
-     ]
-    }
-   },
-   "_key": "!items.effects!wgDtozCWclpmllfO.Av0545br1XcGYJQd"
   }
  ],
  "_key": "!items!wgDtozCWclpmllfO"

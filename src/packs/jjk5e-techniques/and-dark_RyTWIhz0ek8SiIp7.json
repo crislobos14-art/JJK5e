@@ -56,6 +56,7 @@
     "duration": {
      "value": "10",
      "units": "minute",
+     "concentration": true,
      "override": true
     }
    }
@@ -70,7 +71,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "concentration"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -102,7 +105,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ff36bd15da"
+   "rev": "0688f0cc45"
   }
  },
  "folder": "CcReversalFold01",

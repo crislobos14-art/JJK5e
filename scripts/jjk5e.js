@@ -1586,6 +1586,12 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.ActivityFeature", { name: lacks }));
       return false;
     }
+    const minLevel = Number(activity.item?.flags?.jjk5e?.activityMinLevel?.[activity.id]) || 0;
+    const user = activity.actor ?? activity.item?.actor;
+    if (minLevel && user?.type === "character" && (techniqueLevel(user) || characterLevel(user)) < minLevel) {
+      ui.notifications.warn(t("Notify.ActivityLevel", { level: minLevel }));
+      return false;
+    }
     if([...game.user?.targets??[]].some(tk=>barrierMarkerMeta(tk))){
       ui.notifications.warn(t("Domain.MarkerUseAttack"));
       return false;
@@ -2739,6 +2745,8 @@ function onPreRollAttack(config, message) {
   const outer = !!config.advantage;
   let sources = 0;
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
+  // Activities whose attack is always made with advantage (Hyperspeed: Light Beam).
+  if ((config?.subject?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(config?.subject?.id)) { config.advantage = true; sources++; }
   if (actor.getFlag?.(MODULE_ID, "applauseAdvantage")) {
     config.advantage = true; sources++;
     if (actor.isOwner) actor.unsetFlag(MODULE_ID, "applauseAdvantage").catch((err) => reportError("round of applause", err));
@@ -5886,6 +5894,7 @@ function registerMidiHooks() {
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
     const actor = workflow.actor;
+    if ((workflow?.activity?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(workflow?.activity?.id)) workflow.advantage = true;
     if (actor?.getFlag?.(MODULE_ID, "applauseAdvantage")) {
       workflow.advantage = true;
       if (actor.isOwner) actor.unsetFlag(MODULE_ID, "applauseAdvantage").catch((err) => reportError("round of applause", err));
@@ -11864,6 +11873,13 @@ function resolveOverTimeDC(effect, data) {
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  if (effect.flags?.jjk5e?.durationCEModRounds) {
+    // Lasts rounds equal to the caster's CE modifier (Irradiated Light).
+    const caster = originItem(effect)?.actor;
+    const rounds = Math.max(1, caster ? ceMod(caster) : 1);
+    if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
+    else upd["duration.rounds"] = rounds;
+  }
   if (effect.flags?.jjk5e?.cosmicGenesisDuration) {
     const caster = originItem(effect)?.actor;
     const rounds = Math.max(2, caster ? 2 * ceMod(caster) : 2);

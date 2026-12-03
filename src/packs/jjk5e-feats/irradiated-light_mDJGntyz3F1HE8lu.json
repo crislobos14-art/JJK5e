@@ -23,13 +23,14 @@
   "activities": {
    "W7hC5ELSyxOqFha5": {
     "_id": "W7hC5ELSyxOqFha5",
-    "type": "save",
-    "name": "Action (1 CE)",
+    "type": "utility",
+    "name": "After a failed save (1 CE)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "A creature fails a save against one of your innate technique features",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -41,22 +42,16 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    },
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
     },
     "effects": [
      {
@@ -86,25 +81,43 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "e599beeaa2"
+   "rev": "8ee71ec29e",
+   "automation": "automated",
+   "automationNotes": "After a creature fails a save against one of your technique features: 1 CE. Poisoned; radiant damage equal to your CE modifier at the start of each of its turns; Constitution save at the end of its turns ends it. Lasts rounds equal to your CE modifier. The damage and save run with Midi-QOL; without it apply them at the table."
   }
  },
  "effects": [
   {
    "_id": "l5XcEaFQsIqP4Pq2",
-   "name": "Poisoned (Irradiated Light)",
+   "name": "Irradiated Light",
    "img": "modules/jjk5e/icons/techniques/and-light.svg",
    "statuses": [
     "poisoned"
    ],
-   "changes": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, damageRoll=JJKORIGINCEMOD, damageType=radiant, label=Irradiated Light (damage)",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=con, saveDC=JJKORIGINDC, label=Irradiated Light",
+     "priority": 20
+    }
+   ],
    "transfer": false,
    "disabled": false,
-   "duration": {},
+   "duration": {
+    "rounds": 1
+   },
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "poisoned",
+     "durationCEModRounds": true
     }
    },
    "_key": "!items.effects!mDJGntyz3F1HE8lu.l5XcEaFQsIqP4Pq2"
