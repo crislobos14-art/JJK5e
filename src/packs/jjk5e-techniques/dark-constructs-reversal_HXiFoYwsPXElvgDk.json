@@ -176,7 +176,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b826e368cf",
+   "rev": "f6271cfeb1",
    "automationNotes": "Bonus action (4 CE, 1 minute); 4d8 necrotic + CE mod, thrown 20/60. On a hit the target's speed is halved until the end of its next turn (does not stack)."
   }
  },
@@ -201,10 +201,7 @@
     }
    },
    "description": "",
-   "origin": null,
-   "tint": "#ffffff",
-   "sort": 0,
-   "system": {}
+   "_key": "!items.effects!HXiFoYwsPXElvgDk.DarkConstructFx1"
   },
   {
    "_id": "DarkSlowEffect01",
@@ -237,10 +234,7 @@
     }
    },
    "description": "",
-   "origin": null,
-   "tint": "#ffffff",
-   "sort": 0,
-   "system": {}
+   "_key": "!items.effects!HXiFoYwsPXElvgDk.DarkSlowEffect01"
   }
  ]
 }

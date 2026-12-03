@@ -188,7 +188,7 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "dc71478887",
+   "rev": "f4c479d554",
    "automation": "partial",
    "automationNotes": "Bonus action (3 CE): a Light Speed line of half length (60/100/150 ft) and 9d10 radiant. With this feature, a failed body-tearing save deals 10 instead of 20: use the 10-damage activity. Cannot be used with Maximum Output."
   }
@@ -211,10 +211,7 @@
    "duration": {},
    "flags": {},
    "description": "",
-   "origin": null,
-   "tint": "#ffffff",
-   "sort": 0,
-   "system": {}
+   "_key": "!items.effects!9Dvohq65em23Hx0D.LsvProneEffect01"
   }
  ]
 }

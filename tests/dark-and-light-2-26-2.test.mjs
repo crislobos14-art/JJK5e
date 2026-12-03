@@ -88,3 +88,13 @@ test("runtime: flagged attacks roll with advantage; the level gate blocks low le
   assert.equal(env.Hooks.call("dnd5e.preUseActivity", { id: "dmg", item, actor, type: "damage" }, {}), false);
   assert.match(env.notes.at(-1)[1], /ActivityLevel/);
 });
+
+test("every embedded effect in the source packs has its LevelDB _key (the pack build needs it)", () => {
+  for (const dir of fs.readdirSync("src/packs")) {
+    for (const f of fs.readdirSync(`src/packs/${dir}`)) {
+      if (!f.endsWith(".json")) continue;
+      const d = JSON.parse(fs.readFileSync(path.join("src/packs", dir, f)));
+      for (const e of d.effects ?? []) assert.equal(e._key, `!items.effects!${d._id}.${e._id}`, `${dir}/${f} ${e._id}`);
+    }
+  }
+});
