@@ -407,6 +407,8 @@
       "Title": "Invocaciones",
       "Placeholder": "Nombre de criatura o shikigami",
       "Dismiss": "Retirar todas mis invocaciones de la escena",
+      "Returned": "Return retira a {name} de la escena.",
+      "ReturnNoTarget": "Return necesita una invocación identificable. Se conserva el token de {name}.",
       "NotFound": "JJK 5e: no hay ningún actor llamado \"{name}\" en el mundo ni en los compendios.",
       "Hint": "Busca en tus actores (carpeta \"JJK Shikigami\") y luego en los compendios (SRD). Los tokens aparecen junto al tuyo; el GM debe estar conectado.",
       "Count": "Cantidad",

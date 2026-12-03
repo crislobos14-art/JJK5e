@@ -102,3 +102,28 @@ test("manual CE mode preserves manual tracking and still blocks words with empty
   assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}), false);
   assert.deepEqual(env.errors, []);
 });
+
+test("losing the voice adds one exhaustion level until the cords are restored", async () => {
+  const { env, actor, activityFor, cords, setCords, postUse } = await setup();
+  await actor.update({ "system.attributes.exhaustion": 2 });
+  await setCords(1);
+  await postUse(activityFor("Run Away"), {}, {});
+  assert.deepEqual([cords(), actor.system.attributes.exhaustion], [0, 3]);
+  await trackers.act(actor, { tracker: "vocal", op: "dec" });
+  await env.Hooks.run("dnd5e.restCompleted", actor, { longRest: false });
+  await env.settle();
+  assert.deepEqual([cords(), actor.system.attributes.exhaustion], [0, 3]);
+  await env.Hooks.run("dnd5e.restCompleted", actor, { longRest: true });
+  await env.settle();
+  assert.deepEqual([cords(), actor.system.attributes.exhaustion], [10, 2]);
+});
+
+test("manual cord restoration keeps exhaustion that the tracker could not add past the cap", async () => {
+  const { actor, cords, setCords } = await setup();
+  await actor.update({ "system.attributes.exhaustion": 6 });
+  await setCords(1);
+  await trackers.act(actor, { tracker: "vocal", op: "dec" });
+  assert.deepEqual([cords(), actor.system.attributes.exhaustion], [0, 6]);
+  await trackers.act(actor, { tracker: "vocal", op: "full" });
+  assert.deepEqual([cords(), actor.system.attributes.exhaustion], [10, 6]);
+});

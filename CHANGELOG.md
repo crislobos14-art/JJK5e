@@ -2,7 +2,7 @@
 ## 2.29.7 - Técnicas en mesa y choque de dominios
 - **Fichas existentes y compendios en español.** La actualización incluye los tokens desvinculados de todas las escenas. Si una copia traducida se quedó atrás, las fichas reciben la automatización del módulo con la traducción disponible. También se usa al conceder una técnica desde esa copia.
 - **Clone y Body Clone.** El DJ crea los clones en la escena del lanzador, en casillas distintas y dentro del mapa. Un intento fallido devuelve la EM que la actividad hubiera cobrado. Body Clone reparte PG y EM cuando aparece el token.
-- **Cursed Speech.** Power of Words resta de las cuerdas vocales la EM gastada, incluidos el escalado y los descuentos. A 0 PG de cuerdas, bloquea el uso de palabras.
+- **Cursed Speech.** Power of Words resta de las cuerdas vocales la EM gastada, incluidos el escalado y los descuentos. A 0 PG de cuerdas, bloquea el uso de palabras y añade un nivel de agotamiento hasta recuperar la voz. Al aplicar el efecto de Return tras fallar la salvación, el DJ retira la invocación.
 - **Barreras y dominios.** Las capas animadas quedan bajo los tokens y se recortan al área del dominio. En un choque, se ven los colores de ambos lanzadores y un impacto con sonido. La animación termina por sí sola.
 
 ## 2.29.6 - Los arreglos llegan a las fichas existentes

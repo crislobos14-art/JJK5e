@@ -4069,6 +4069,65 @@ async function dismissSummons(actor) {
   return viaGM("dismiss", { actorUuid: actor.uuid, sceneId: canvas.scene.id });
 }
 
+// Existing Power of Words items in worlds already reference this effect.
+const RETURN_WORD = "7oQehAPpiUeAQzXx";
+const RETURN_EFFECT = "OdAilrDba32JCp7e";
+const returningSummons = new Set();
+
+async function returnWordItem(effect) {
+  const origin = effect.origin && await fromUuid(effect.origin).catch(() => null);
+  const template = origin?.documentName === "ActiveEffect" && origin.parent?.documentName === "Item" ? origin : null;
+  const activityUuid = effect.flags?.dae?.activity;
+  const activity = activityUuid && await fromUuid(activityUuid).catch(() => null);
+  const item = template?.parent ?? activity?.item ?? origin?.item ?? origin;
+  if (item?.documentName !== "Item" || item.flags?.jjk5e?.technique !== "Cursed Speech" || baseName(item) !== "Power of Words") return null;
+  const source = item.effects?.get(RETURN_EFFECT);
+  if (!source || (template ? source.uuid !== template.uuid : source.name !== effect.name)) return null;
+  if (activityUuid && activityUuid !== `${item.uuid}.Activity.${RETURN_WORD}`) return null;
+  return item;
+}
+
+function returnTargetToken(actor) {
+  if (actor.isToken) return actor.token;
+  // An actor effect cannot tell which linked token was selected. Only resolve a unique match.
+  const matches = [];
+  for (const scene of game.scenes ?? []) {
+    for (const token of scene.tokens ?? []) {
+      if (token.actorLink && token.actorId === actor.id) matches.push(token);
+      if (matches.length > 1) return null;
+    }
+  }
+  return matches[0] ?? null;
+}
+
+async function resolveReturnWord(effect, userId) {
+  if (!isActiveGM() || effect.disabled || effect.transfer || effect.flags?.jjk5e?.technique !== "Cursed Speech") return;
+  const actor = effect.parent;
+  if (actor?.documentName !== "Actor") return;
+  const item = await returnWordItem(effect);
+  const user = game.users.get(userId);
+  if (!item?.actor || !user || (!user.isGM && !(item.actor.testUserPermission?.(user, "OWNER") &&
+    actor.testUserPermission?.(user, "OWNER")))) return;
+
+  const token = returnTargetToken(actor);
+  const nativeOrigin = token?.flags?.dnd5e?.summon?.origin ?? (actor.isToken ? actor.flags?.dnd5e?.summon?.origin : null);
+  const summon = token?.flags?.jjk5e;
+  if (!token || !(summon?.summon?.summonerUuid || summon?.summonedBy || nativeOrigin)) {
+    await safeDelete(effect);
+    ui.notifications.warn(t("Summon.ReturnNoTarget", { name: actor.name }));
+    return;
+  }
+  if (returningSummons.has(token.uuid) || !token.parent?.tokens?.has(token.id)) return;
+  returningSummons.add(token.uuid);
+  try {
+    // The summon engine observes deleteToken and closes its registry entry.
+    await token.delete({ jjk5eSummon: true });
+    if (token.parent?.tokens?.has(token.id)) throw new Error("Return did not remove the summoned token");
+    if (!actor.isToken) await safeDelete(effect);
+    await chat(item.actor, `<p>${t("Summon.Returned", { name: esc(token.name) })}</p>`);
+  } finally { returningSummons.delete(token.uuid); }
+}
+
 /* -------------------------------------------- */
 /*  Effect expiry (when Times Up is not active)  */
 /* -------------------------------------------- */
@@ -9322,6 +9381,10 @@ Hooks.once("ready", () => {
     openTransfigReserve(a)?.catch?.((err) => reportError("transfigured reserve", err));
   });
   Hooks.on("midi-qol.RollComplete", (workflow) => { try { midiTransfiguration(workflow); } catch (err) { reportError("transfiguration", err); } });
+  Hooks.on("createActiveEffect", (effect, _options, userId) => resolveReturnWord(effect, userId).catch(err => reportError("Return", err)));
+  Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
+    if (changes.disabled === false) return resolveReturnWord(effect, userId).catch(err => reportError("Return", err));
+  });
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-transfig]") ?? []) b.addEventListener("click", (ev) => {
       ev.preventDefault();

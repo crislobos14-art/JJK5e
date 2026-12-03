@@ -407,6 +407,8 @@
       "Title": "Summons",
       "Placeholder": "Creature or shikigami name",
       "Dismiss": "Dismiss all my summons in this scene",
+      "Returned": "Return removes {name} from the scene.",
+      "ReturnNoTarget": "Return needs an identifiable summon. {name}'s token stays on the scene.",
       "NotFound": "JJK 5e: no actor named \"{name}\" in the world or compendiums.",
       "Hint": "Searches your actors (folder \"JJK Shikigami\") and then the compendiums (SRD). Tokens appear next to yours; the GM must be online.",
       "Count": "How many",
