@@ -97,6 +97,11 @@ export const TRACKERS = {
       hint: ["Unlucky…, Opposite Numbers…, Trash… or Failing with Ease…: gain one.", "Mala suerte…, Números opuestos…, Basura… o Fallar con facilidad…: ganas una."] }
   ],
   "Pachinko Fever": [{
+    id: "expectation", kind: "count", label: ["Expectation %", "Expectativa %"], max: () => 190, requires: /Idle Death Gamble/i,
+    derived: (n) => [L(`Bet and multiplier +${Math.min(19, Math.floor(n / 10))}`, `Apuesta y multiplicador +${Math.min(19, Math.floor(n / 10))}`)],
+    hint: ["Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 % (added automatically). Spent by the multiplier roll.",
+      "Bolas verdes +10 %, Vara roja +25 %, Puerta del tren dorado +50 % (se suman solas). La tirada de multiplicador la gasta."]
+  }, {
     id: "fever", kind: "pips", label: ["Fever points", "Puntos de fiebre"], max: (s) => s.prof, requires: /The Fever/i, reset: { combatEnd: "zero" },
     hint: ["Once per round when you drop to 1 hit point. Spend one: a chosen critical hit, an extra action or +10 to a save or check. Lost when combat ends.",
       "Una vez por ronda al quedar a 1 punto de golpe. Gasta uno: crítico elegido, una acción extra o +10 a una salvación o prueba. Se pierden al terminar el combate."]

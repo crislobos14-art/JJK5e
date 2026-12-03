@@ -2392,6 +2392,12 @@
       "BodyMade": "Body Clone created with {hp}/{max} HP and half your CE. It can only use Self-Alteration.",
       "Rejoin": "Rejoin the clone",
       "Gone": "That clone is no longer on the map."
+    },
+    "Pachinko": {
+      "Rainbow": "Rainbow! This event is an automatic jackpot.",
+      "NoJackpot": "No jackpot ({dice}).",
+      "Jackpot": "Infinite CE: it refills at the start of each of your turns, and you cannot drop below 1 HP. The domain ends without Technique Burnout and you regain a free use of Idle Death Gamble (close the domain from the panel).",
+      "Fever": "The Fever: +1 fever point (dropped to 1 HP this round)."
     }
   }
 }

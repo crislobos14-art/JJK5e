@@ -23,7 +23,8 @@ import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
-  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell } from "./jjk5e-technique-passives.mjs";
+  darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -5009,6 +5010,90 @@ async function clearTechniqueEffects(actor, { everyone = null, confirm = true } 
 }
 
 /* -------------------------------------------- */
+/*  Pachinko Fever: expectation and jackpot (2.29.5) */
+/* -------------------------------------------- */
+
+const pachinkoItem = (activity) => activity?.item?.flags?.jjk5e?.technique === "Pachinko Fever";
+const expectationOf = (actor) => Number(actor?.getFlag?.(MODULE_ID, "techTrackers")?.expectation?.value) || 0;
+async function setExpectation(actor, value) {
+  if (!actor?.isOwner) return;
+  await actor.setFlag(MODULE_ID, "techTrackers", { expectation: { value: Math.max(0, Math.min(190, Math.round(value))) } });
+}
+const jackpotEffectOf = (actor) => [...(actor?.effects ?? [])].find((e) => e.flags?.jjk5e?.jackpot && !e.disabled);
+/** Bet and multiplier rolls add +1 per 10 % expectation; On a Roll gives advantage after a jackpot. */
+function pachinkoPreRoll(config) {
+  const activity = config?.subject;
+  if (!pachinkoItem(activity) || !(activity.id === PACHINKO_BET || PACHINKO_MULTIPLIER.has(activity.id))) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const roll = config.rolls?.[0];
+  if (!actor || !roll?.parts?.length) return;
+  // The packs used the scaling field as a manual expectation: drop it, the module adds the tracked value.
+  roll.parts[0] = String(roll.parts[0]).replace(/\s*\+\s*@scaling\s*-\s*1/, "");
+  if (actor.getFlag(MODULE_ID, "pachinkoOnARoll") && actor.items.some((i) => baseName(i) === "On a Roll")) {
+    roll.parts[0] = roll.parts[0].replace(/^1d20/, "2d20kh");
+  }
+  const bonus = pachinkoBonus(expectationOf(actor));
+  if (bonus) roll.parts.push(String(bonus));
+}
+async function pachinkoAfterRoll(rolls, activity) {
+  if (!pachinkoItem(activity)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  const roll = [rolls].flat()[0];
+  if (PACHINKO_MULTIPLIER.has(activity.id)) {
+    // The event is over: the expectation is spent, On a Roll's advantage too.
+    await setExpectation(actor, 0);
+    if (actor.getFlag(MODULE_ID, "pachinkoOnARoll")) await actor.unsetFlag(MODULE_ID, "pachinkoOnARoll");
+    const natural = roll?.dice?.[0]?.results?.filter((r) => r.active !== false).map((r) => r.result) ?? [];
+    if (natural.includes(20) || Number(roll?.total) >= 20) await chat(actor, `<p>🌈 <strong>${t("Pachinko.Rainbow")}</strong></p>`);
+    return;
+  }
+  if (!PACHINKO_JACKPOT_DICE.has(activity.id)) return;
+  const values = roll?.dice?.[0]?.results?.filter((r) => r.active !== false).map((r) => r.result) ?? [];
+  if (!jackpotTriple(values)) return chat(actor, `<p>${t("Pachinko.NoJackpot", { dice: values.join(" · ") })}</p>`);
+  await grantJackpot(actor, activity.item);
+}
+/** JACKPOT: the item's Jackpot effect on yourself (4 rounds, or CE-mod minutes with Luckiest Sorcerer Alive). */
+async function grantJackpot(actor, item) {
+  if (jackpotEffectOf(actor)) return;
+  const src = item?.effects?.get?.(PACHINKO_JACKPOT_EFFECT)?.toObject?.() ?? null;
+  const luckiest = actor.items.some((i) => baseName(i) === "Luckiest Sorcerer Alive");
+  const duration = luckiest ? { seconds: 60 * Math.max(1, ceMod(actor)) } : { rounds: 4 };
+  const data = { ...(src ?? { name: "Jackpot", img: item?.img, description: "" }), origin: item?.uuid, transfer: false, disabled: false,
+    duration: { ...duration, startTime: game.time.worldTime, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null },
+    flags: { ...(src?.flags ?? {}), jjk5e: { ...(src?.flags?.jjk5e ?? {}), jackpot: true } } };
+  delete data._id;
+  await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+  if (actor.items.some((i) => baseName(i) === "On a Roll")) await actor.setFlag(MODULE_ID, "pachinkoOnARoll", true);
+  await refillJackpotCE(actor);
+  await chat(actor, `<h3 class="jjk-bf-title">🎰 JACKPOT 🎰</h3><p>${t("Pachinko.Jackpot")}</p>`);
+}
+async function refillJackpotCE(actor) {
+  const pool = findPool(actor);
+  const missing = pool ? poolMax(pool) - poolValue(pool) : 0;
+  if (missing > 0) await spendCE(actor, -missing, "Jackpot");
+}
+/** While the Jackpot lasts you cannot drop below 1 HP; with The Fever, the first drop to 1 each round gives a fever point. */
+function jackpotFloor(actor, changes, options) {
+  const key = "system.attributes.hp.value";
+  const flat = Object.hasOwn(changes ?? {}, key);
+  const next = flat ? changes[key] : foundry.utils.getProperty(changes ?? {}, key);
+  if (next == null || !(Number(next) < 1) || !jackpotEffectOf(actor)) return;
+  if (flat) changes[key] = 1; else foundry.utils.setProperty(changes, key, 1);
+  options.jjk5eJackpotFloor = true;
+  options.jjk5eJackpotUser = game.user.id;
+}
+async function feverPoint(actor) {
+  if (!actor?.isOwner || !actor.items.some((i) => baseName(i) === "The Fever")) return;
+  const round = `${game.combat?.id ?? "none"}:${game.combat?.round ?? 0}`;
+  const tr = actor.getFlag(MODULE_ID, "techTrackers")?.fever ?? {};
+  if (tr.round === round) return;
+  const max = Number(actor.system?.attributes?.prof) || 2;
+  await actor.setFlag(MODULE_ID, "techTrackers", { fever: { value: Math.min(max, (Number(tr.value) || 0) + 1), round } });
+  await chat(actor, `<p>🔥 ${t("Pachinko.Fever")}</p>`);
+}
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -6306,7 +6391,11 @@ function animateDomainClash(scene, actors) {
 
 function playBetween(file, source, target, missed = false, tint = null) {
   if (!file || !source || !target) return;
-  const seq = new Sequence().effect().file(file).atLocation(source).stretchTo(target).missed(missed);
+  // Self-targeted or stacked tokens: Sequencer cannot stretch over 0 px (it posts an error), so play on the target.
+  const a = source.center ?? source.object?.center ?? source, b = target.center ?? target.object?.center ?? target;
+  const same = source === target || (Number.isFinite(a?.x) && Number.isFinite(b?.x) && Math.hypot(a.x - b.x, a.y - b.y) < 1);
+  const seq = same ? new Sequence().effect().file(file).atLocation(target).missed(missed)
+    : new Sequence().effect().file(file).atLocation(source).stretchTo(target).missed(missed);
   if (tint && typeof seq.tint === "function") seq.tint(tint);
   const level = tokenLevelId(source);
   if (level) seq.onLevels?.(level);
@@ -8869,8 +8958,24 @@ Hooks.once("ready", () => {
   Hooks.on("preUpdateActor", guardHPRecovery);
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     clampNegativeHP(actor, changes);
+    jackpotFloor(actor, changes, options);
     // Update options reach every client: the GM reads the HP before the hit in updateActor (Transfiguration).
     if (foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) options.jjk5eHpBefore ??= Number(actor.system?.attributes?.hp?.value) || 0;
+  });
+  Hooks.on("dnd5e.preRollFormulaV2", (config) => { try { pachinkoPreRoll(config); } catch (err) { reportError("pachinko", err); } });
+  Hooks.on("dnd5e.rollFormulaV2", (rolls, data) => { pachinkoAfterRoll(rolls, data?.subject).catch((err) => reportError("pachinko", err)); });
+  Hooks.on("dnd5e.postUseActivity", (activity) => {
+    if (!pachinkoItem(activity) || !(activity.id in PACHINKO_GAIN)) return;
+    const actor = activity.actor ?? activity.item?.actor;
+    if (actor?.isOwner) setExpectation(actor, pachinkoAdd(expectationOf(actor), activity.id)).catch((err) => reportError("pachinko", err));
+  });
+  Hooks.on("updateActor", (actor, changes, options) => {
+    if (options?.jjk5eJackpotFloor && actor.isOwner && game.user.id === options?.jjk5eJackpotUser) feverPoint(actor).catch((err) => reportError("the fever", err));
+  });
+  Hooks.on("combatTurnChange", (combat) => {
+    if (!isActiveGM()) return;
+    const actor = combat?.combatant?.actor;
+    if (actor && jackpotEffectOf(actor)) refillJackpotCE(actor).catch((err) => reportError("jackpot", err));
   });
   Hooks.on("createChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("updateChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
