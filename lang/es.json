@@ -407,6 +407,8 @@
       "Title": "Invocaciones",
       "Placeholder": "Nombre de criatura o shikigami",
       "Dismiss": "Retirar todas mis invocaciones de la escena",
+      "Returned": "Return retira a {name} de la escena.",
+      "ReturnNoTarget": "Return necesita una invocación identificable. Se conserva el token de {name}.",
       "NotFound": "JJK 5e: no hay ningún actor llamado \"{name}\" en el mundo ni en los compendios.",
       "Hint": "Busca en tus actores (carpeta \"JJK Shikigami\") y luego en los compendios (SRD). Los tokens aparecen junto al tuyo; el GM debe estar conectado.",
       "Count": "Cantidad",
@@ -517,7 +519,7 @@
       "SwapRange": "El objetivo está fuera del alcance del intercambio.",
       "GoldenWeekTimeStop": "No puedes detener el tiempo mientras Golden Week está activa.",
       "SwapOwner": "JJK 5e: El token seleccionado debe ser tuyo; pide al GM los demás intercambios.",
-      "CloneScene": "JJK 5e: Clon: coloca al lanzador en la escena y usa una cuenta con permiso para crear tokens.",
+      "CloneScene": "JJK 5e: Coloca el token del lanzador en la escena y comprueba que haya un DJ conectado.",
       "CloneLimit": "JJK 5e: Clon: límite por competencia alcanzado.",
       "VowBlocksRegain": "JJK 5e: Una penalización de voto impide recuperar EM.",
       "NoHitDice": "JJK 5e: No hay Dados de Golpe usables o falta la reserva de Energía Maldita.",
@@ -2403,11 +2405,22 @@
       "CombatEnded": "Terminó el combate. Quedan efectos de técnicas en la escena."
     },
     "Clone": {
+      "CreationFailed": "No se pudo crear el clon. Comprueba el espacio y pide al DJ que revise la tirada si se reservó EM.",
+      "NoSpace": "No hay suficientes espacios libres junto al lanzador para esos clones.",
+      "BodyNeedsResources": "Body Clone requiere al menos 2 PG actuales y máximos y una reserva de energía maldita.",
       "BodyOne": "Ya tienes un Body Clone: tiene que morir o volver contigo antes.",
       "BodyLabel": "Body Clone",
       "BodyMade": "Body Clone creado con {hp}/{max} PG y la mitad de tu EM. Solo puede usar Self-Alteration.",
       "Rejoin": "Reunirse con el clon",
-      "Gone": "Ese clon ya no está en el mapa."
+      "RejoinFailed": "El clon no pudo reunirse contigo. Acércate a 5 pies del clon vivo y comprueba tu reserva de energía maldita.",
+      "Gone": "Ese clon ya no está en el mapa.",
+      "OneAttack": "Un clon solo hace un ataque en su turno (aunque tengas Ataque adicional).",
+      "NotYourTurn": "Los clones actúan en el turno de su creador.",
+      "NoUses": "{name} no tiene usos: un clon gasta los usos de su creador.",
+      "ChooseClone": "Selecciona como objetivo el clon con el que intercambiarte (o deja un solo clon en la escena).",
+      "Swapped": "Four is a Party: cuerpo y puntos de golpe intercambiados con {name}.",
+      "HP": "PG",
+      "TransferOffer": "Four is a Party: caíste a 0 PG con un clon activo. ¿Pasar a un clon (tomas sus PG actuales)?"
     },
     "Pachinko": {
       "Rainbow": "¡Arcoíris! Este evento es un jackpot automático.",

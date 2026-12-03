@@ -305,8 +305,21 @@ async function write(actor, def, data) {
     if (over !== was) await actor.update({ [`flags.${ID}.${FLAG}.${def.id}Over`]: over });
     return true;
   }
-  await actor.update({ [`flags.${ID}.${FLAG}.${def.id}`]: data });
+  const updates = {};
+  trackerUpdate(actor, def, data, updates);
+  await actor.update(updates);
   return true;
+}
+
+function trackerUpdate(actor, def, data, updates) {
+  const key = `flags.${ID}.${FLAG}.${def.id}`;
+  updates[key] = data;
+  if (def.id !== "vocal") return;
+  const current = Number(actor.system?.attributes?.exhaustion) || 0;
+  const previous = actor.getFlag(ID, FLAG)?.vocal?.exhaustion === 1 ? 1 : 0;
+  const exhaustion = data.value <= 0 && (previous || current < 6) ? 1 : 0;
+  updates[key] = { ...data, exhaustion };
+  if (previous !== exhaustion) updates["system.attributes.exhaustion"] = clamp(current + exhaustion - previous, 0, 6);
 }
 
 /* ------------------------------------------------------------------ panel markup (Sealed Ink) */
@@ -435,7 +448,7 @@ async function resetAll(actor, when) {
     if (how === "zero") next = applyOp(actor, def, "zero");
     else if (how === "full") next = applyOp(actor, def, "full");
     else if (how === "fullIfAbove0" && st.value > 0) next = applyOp(actor, def, "full");
-    if (next) updates[`flags.${ID}.${FLAG}.${def.id}`] = next;
+    if (next) trackerUpdate(actor, def, next, updates);
   }
   if (Object.keys(updates).length) await actor.update(updates);
 }
@@ -542,6 +555,29 @@ const rulesOf = (activity) => {
 const diceRuleOf = (activity) => activity?.item?.flags?.[ID]?.trackerDice?.[activity?.id] ?? null;
 const defOf = (actor, id) => trackersFor(actor).find((d) => d.id === id) ?? null;
 
+export function isCursedWord(activity) {
+  const { item } = activity ?? {};
+  const flags = item?.flags?.[ID];
+  if (flags?.technique !== "Cursed Speech" || !Object.hasOwn(flags.ceCosts ?? {}, activity.id)) return false;
+  return (game.modules.get(ID)?.api?.baseName?.(item) ?? flags.originalName ?? item.name) === "Power of Words";
+}
+
+export function cursedWordBlockReason(actor, activity) {
+  if (!actor || !isCursedWord(activity)) return "";
+  const [vocal] = TRACKERS["Cursed Speech"];
+  return readState(actor, vocal).value <= 0 ? L(...vocal.zero) : "";
+}
+
+/** Use the verified CE debit, including discounts, after JJK claims this use. */
+export async function onCursedWordPaid(activity, cost) {
+  const actor = ownerOf(activity);
+  if (!actor?.isOwner || !isCursedWord(activity) || !Number.isFinite(cost) || cost <= 0) return false;
+  const [vocal] = TRACKERS["Cursed Speech"];
+  const next = applyOp(actor, vocal, "add", -cost);
+  next.value = Math.round(next.value * 1000) / 1000;
+  return write(actor, vocal, next);
+}
+
 /** Why this activity cannot be used now (missing charges, nails, Miracles…), or "" (pure, tested). */
 export function blockReason(actor, activity) {
   for (const rule of [...rulesOf(activity), diceRuleOf(activity)].filter(Boolean)) {
@@ -554,7 +590,7 @@ export function blockReason(actor, activity) {
     if (need && st.value < need) return L(`${name}: ${st.value} of ${need} needed.`, `${name}: tienes ${st.value} y necesitas ${need}.`);
     if (rule.op === "add" && rule.cap !== false && Number(rule.n) > 0 && st.max !== null && st.max < 99 && st.value >= st.max) return L(`${name}: already at the maximum (${st.max}).`, `${name}: ya está al máximo (${st.max}).`);
   }
-  return "";
+  return cursedWordBlockReason(actor, activity);
 }
 
 /** Apply the activity's declared tracker rules after a use. Exported for tests. */
@@ -763,7 +799,8 @@ export async function applyRewind(message) {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed, applyRewind, preRollDamage: onPreRollDamage };
+  if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
+    isCursedWord, cursedWordBlockReason, onCursedWordPaid, applyRewind, preRollDamage: onPreRollDamage };
   Hooks.on("dnd5e.preUseActivity", (activity) => {
     const actor = ownerOf(activity);
     const why = actor && blockReason(actor, activity);

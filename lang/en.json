@@ -407,6 +407,8 @@
       "Title": "Summons",
       "Placeholder": "Creature or shikigami name",
       "Dismiss": "Dismiss all my summons in this scene",
+      "Returned": "Return removes {name} from the scene.",
+      "ReturnNoTarget": "Return needs an identifiable summon. {name}'s token stays on the scene.",
       "NotFound": "JJK 5e: no actor named \"{name}\" in the world or compendiums.",
       "Hint": "Searches your actors (folder \"JJK Shikigami\") and then the compendiums (SRD). Tokens appear next to yours; the GM must be online.",
       "Count": "How many",
@@ -517,7 +519,7 @@
       "SwapRange": "The target is outside the swap range.",
       "GoldenWeekTimeStop": "You cannot stop time while Golden Week is active.",
       "SwapOwner": "JJK 5e: The selected token must be yours; ask the GM for other swaps.",
-      "CloneScene": "JJK 5e: Clone: place the caster on the scene and use an account that can create tokens.",
+      "CloneScene": "JJK 5e: Place the caster's token on the scene and make sure a GM is connected.",
       "CloneLimit": "JJK 5e: Clone: proficiency limit reached.",
       "VowBlocksRegain": "JJK 5e: A vow penalty prohibits CE recovery.",
       "NoHitDice": "JJK 5e: No usable Hit Dice or no Cursed Energy pool.",
@@ -2403,11 +2405,22 @@
       "CombatEnded": "Combat ended. Technique effects are still on the scene."
     },
     "Clone": {
+      "CreationFailed": "The clone could not be created. Check its placement and ask the GM to review the roll if CE was reserved.",
+      "NoSpace": "There aren't enough free spaces next to the caster for those clones.",
+      "BodyNeedsResources": "Body Clone requires at least 2 current and maximum HP and a Cursed Energy pool.",
       "BodyOne": "You already have a Body Clone: it must die or rejoin you first.",
       "BodyLabel": "Body Clone",
       "BodyMade": "Body Clone created with {hp}/{max} HP and half your CE. It can only use Self-Alteration.",
       "Rejoin": "Rejoin the clone",
-      "Gone": "That clone is no longer on the map."
+      "RejoinFailed": "The clone could not rejoin you. Move within 5 feet of the living clone and check your Cursed Energy pool.",
+      "Gone": "That clone is no longer on the map.",
+      "OneAttack": "A clone makes only one attack on its turn (even with Extra Attack).",
+      "NotYourTurn": "Clones act on their creator's turn.",
+      "NoUses": "{name} has no uses left: a clone spends its creator's uses.",
+      "ChooseClone": "Target the clone to swap with (or keep only one clone on the scene).",
+      "Swapped": "Four is a Party: body and hit points swapped with {name}.",
+      "HP": "HP",
+      "TransferOffer": "Four is a Party: you dropped to 0 HP with a clone active. Move into a clone (you take its current HP)?"
     },
     "Pachinko": {
       "Rainbow": "Rainbow! This event is an automatic jackpot.",

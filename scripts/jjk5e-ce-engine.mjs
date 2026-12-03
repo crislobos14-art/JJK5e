@@ -48,6 +48,10 @@ export function createCEEngine({
     const ctx = postContext(activity, usage, card);
     return ctx ? ctx.state === "committed" : !ceTransactional(activity);
   }
+  function cePostCost(activity, usage, card) {
+    const ctx = postContext(activity, usage, card);
+    return ctx?.state === "committed" ? ctx.cost : null;
+  }
   function cePostOnce(activity, usage, phase, card) {
     if (!cePostAllowed(activity, usage, card)) return false;
     const ctx = postContext(activity, usage, card);
@@ -381,6 +385,7 @@ export function createCEEngine({
 
   return {
     cePostAllowed,
+    cePostCost,
     cePostOnce,
     ceCardRecord,
     linkUsageCard,

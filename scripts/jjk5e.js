@@ -32,6 +32,7 @@ import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToA
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect } from "./jjk5e-character-tools.mjs";
 import { TRANSFIG_FOLDER, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   downedStatus } from "./jjk5e-transfiguration.mjs";
+import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
@@ -390,8 +391,18 @@ class JJKImportMenu extends (AppV2 ?? FormApplication) {
 /*  Cursed Energy pool                           */
 /* -------------------------------------------- */
 
+/** The creator of a combat clone (Clone technique), or null. Body Clones keep their own resources. */
+function combatCloneCreator(actor) {
+  const flags = actor?.isToken ? actor.token?.flags?.[MODULE_ID] : null;
+  if (!isCombatClone(flags)) return null;
+  try { const creator = fromUuidSync(flags.cloneOrigin); return creator?.documentName === "Actor" && creator !== actor ? creator : null; }
+  catch { return null; }
+}
 function findPool(actor) {
   if (!actor) return null;
+  // V.6 Clone: "Any cursed energy or features used is treated as if you spent it" — a clone uses its creator's pool.
+  const creator = combatCloneCreator(actor);
+  if (creator) return findPool(creator);
   const pools = actor.items.filter((i) => i.flags?.jjk5e?.cePool);
   if (!pools.length) return null;
   return pools.sort((a, b) => (Number(b.system.uses?.max) || 0) - (Number(a.system.uses?.max) || 0))[0];
@@ -611,7 +622,7 @@ function ceHistory(actor) {
   })].sort((a,b) => b.time - a.time).slice(0,30);
 }
 
-async function doSpendCE(actor, amount, label = "", { exact = false } = {}) {
+async function doSpendCE(actor, amount, label = "", { exact = false, quiet = false } = {}) {
   if (!actor?.isOwner || !Number.isFinite(amount) || restReview(actor)) return false;
   const pool = findPool(actor);
   if (!pool) {
@@ -642,9 +653,9 @@ async function doSpendCE(actor, amount, label = "", { exact = false } = {}) {
   if (actual !== 0) update["flags.jjk5e.ceHistory"] = [...(Array.isArray(previousHistory) ? previousHistory.slice(-29) : []),
     {label:String(label || t("CE.Name")).slice(0,160),amount:actual,balance:result.remaining,state:"adjusted",time:Date.now()}];
   await pool.update(update, { jjk5eCE: true });
-  const undoId = actual !== 0 ? recordCEUndo(actor, previous, result.remaining, label || t("CE.Name")) : null;
+  const undoId = !quiet && actual !== 0 ? recordCEUndo(actor, previous, result.remaining, label || t("CE.Name")) : null;
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
-  if (setting("ceChat")) {
+  if (!quiet && setting("ceChat")) {
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
     await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} CE `
       + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
@@ -699,13 +710,14 @@ function validActivityCE(actor, activity, usageConfig, { checkPool = true, silen
   }
   return true;
 }
-async function payActivityCE(actor, activity, usageConfig = {}) {
+async function payActivityCE(actor, activity, usageConfig = {}, afterPayment) {
   return queueCE(actor, async () => {
     if (!validActivityCE(actor,activity,usageConfig)) return false;
     const { cost, sixEyes, minusNext } = activityEnergyProfile(actor, activity, usageConfig);
     if (cost > 0 && !(await doSpendCE(actor,cost,`${activity.item?.name ?? ""}${activity.name ? ` — ${activity.name}` : ""}`, { exact: true }))) return false;
     if (sixEyes) await actor.unsetFlag(MODULE_ID,"sixEyesNext");
     if (minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
+    await afterPayment?.(cost);
     return true;
   });
 }
@@ -1612,11 +1624,15 @@ function registerActivityHooks() {
     const cloneTok = activity.item?.actor?.token?.flags?.jjk5e;
     // A Body Clone (Idle Transfiguration) keeps Self-Alteration; every other technique feature stays blocked.
     const selfAlteration = cloneTok?.bodyClone && baseName(activity.item) === "Alteration" && /Self-Alteration/i.test(activity.name ?? "");
-    if (cloneTok?.cloneOrigin && activity.item.flags?.jjk5e?.technique && !selfAlteration) {
+    if (cloneTok?.bodyClone && activity.item.flags?.jjk5e?.technique && !selfAlteration) {
       ui.notifications.warn(t("Notify.CloneNoTech"));
       return false;
     }
-    if (isCloneCreation(activity) && !canCreateClone(activity.item.actor, 1, { body: isBodyClone(activity) })) return false;
+    if (isCombatClone(cloneTok) && cloneUseRefused(activity)) return false;
+    if (isCloneCreation(activity)) {
+      const user = activity.actor ?? activity.item.actor;
+      if (!canCreateClone(combatCloneCreator(user) ?? user, 1, { body: isBodyClone(activity), source: cloneSourceToken(user, canvas?.scene) })) return false;
+    }
     if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
@@ -1712,9 +1728,8 @@ function registerActivityHooks() {
   Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
+    noteCloneAttack(activity);
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
-    const bodyClone = isBodyClone(activity);
-    if (isCloneCreation(activity) && !canCreateClone(actor, quantity, { body: bodyClone })) return;
     const swapping = item?.flags?.jjk5e?.tokenSwap?.[activity.id];
     const selection = swapping && (SWAP_SELECTIONS.get(usageConfig) ?? selectedSwap(activity));
     if (swapping && !selection) return;
@@ -1723,8 +1738,24 @@ function registerActivityHooks() {
     if (!claimActivityResult(activity, usageConfig, results)) return;
     // Finish payment before opening domains or applying buffs.
     const maximum = maximumActivityPlan(actor, activity, usageConfig);
-    if (!transactional && setting("autoSpendCE") && actor && item &&
-        !(await payActivityCE(actor, activity, usageConfig))) return;
+    const trackers = game.modules.get(MODULE_ID)?.api?.trackers;
+    const vocalStrain = trackers?.isCursedWord?.(activity) ? (cost) =>
+      trackers.onCursedWordPaid(activity, cost).catch(err => reportError("vocal strain", err)) : undefined;
+    if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
+        !(await payActivityCE(actor, activity, usageConfig, vocalStrain))) return;
+    if (transactional && vocalStrain) await queueCE(actor, () => vocalStrain(cePostCost(activity, usageConfig, results?.message)));
+    if (quantity) {
+      const selected = CLONE_SELECTIONS.get(usageConfig);
+      const sceneId = selected?.sceneId ?? canvas?.scene?.id;
+      const sourceId = selected?.sourceId ?? cloneSourceToken(actor, canvas?.scene)?.id;
+      // A clone creating a clone (Four is a Party) creates it for its creator, from the clone's space.
+      const made = await Promise.resolve().then(() => viaTech("createClone", { actorUuid: (combatCloneCreator(actor) ?? actor).uuid, sceneId, sourceId,
+        itemId: item.id, activityId: activity.id, scaling: Number(usageConfig?.scaling ?? 0),
+        maximumBenefit: maximumModeFor(activity, usageConfig),
+        receipt: transactional ? results?.message?.getFlag?.(MODULE_ID, "ceReceipt") ?? ceContext(activity, usageConfig)?.id : null }))
+        .catch(err => { reportError("create clone", err); return false; });
+      if (made !== true) { ui.notifications.warn(t("Clone.CreationFailed")); return; }
+    }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
     if (chaosActivity(activity)) await resolveChaosUse(actor, activity).catch(err => reportError("chaos", err));
@@ -1743,7 +1774,6 @@ function registerActivityHooks() {
         /Perfect CE Manipulation/i.test(activity.name ?? "")) {
       await actor.setFlag(MODULE_ID, "sixEyesNext", true);
     }
-    if (quantity) await viaTech("createClone", { actorUuid: actor.uuid, quantity, body: bodyClone, sceneId: canvas?.scene?.id });
     const ids = item?.flags?.jjk5e?.costMinusNext;
     if (actor?.isOwner && Array.isArray(ids) && ids.includes(activity.id)) await actor.setFlag(MODULE_ID,"costMinusNext",true);
     const rawRegain = item?.flags?.jjk5e?.ceRegain?.[activity.id] ?? 0;
@@ -1907,8 +1937,10 @@ function selectedSwap(activity) {
   return { sceneId: source.parent.id, sourceId: source.id, targetId: target.id };
 }
 
+const CLONE_SELECTIONS = new WeakMap();
+
 function isCloneCreation(activity) {
-  if (activity?.item?.flags?.jjk5e?.cloneSpawn?.[activity.id]) return true;
+  if (isBodyClone(activity) || activity?.item?.flags?.jjk5e?.cloneSpawn?.[activity.id]) return true;
   return activity?.item?.flags?.jjk5e?.technique === "Clone" &&
     ["One Man Army", "Twice the Fun"].includes(baseName(activity.item));
 }
@@ -1918,24 +1950,66 @@ function cloneQuantity(activity, config) {
 }
 
 function isBodyClone(activity) {
-  return !!activity?.item?.flags?.jjk5e?.bodyClone?.[activity.id];
+  const item = activity?.item;
+  return !!item?.flags?.jjk5e?.bodyClone?.[activity.id] ||
+    (activity?.id === "mnV7x8492brd81Dd" && (sourceItemId(item) === "LyLbkXAvBNfW1loQ" ||
+      (item?.flags?.jjk5e?.technique === "Idle Transfiguration" && baseName(item) === "Body Clone")));
 }
-function canCreateClone(actor, quantity = 1, { body = false } = {}) {
+function cloneSourceToken(actor, scene, sourceId = null) {
+  if (!actor || !scene) return null;
+  const matches = (tk) => tk && (actor.isToken ? tk.uuid === actor.token?.uuid : tk.actorLink && tk.actorId === actor.id);
+  if (sourceId) {
+    const selected = scene.tokens.get(sourceId);
+    // Four is a Party: a clone of this actor can be the source of a new clone.
+    const ownClone = selected && isCombatClone(selected.flags?.[MODULE_ID]) && selected.flags[MODULE_ID].cloneOrigin === actor.uuid;
+    return matches(selected) || ownClone ? selected : null;
+  }
+  const controlled = canvas?.scene?.id === scene.id && canvas.tokens?.controlled?.find(tk => matches(tk.document));
+  return controlled?.document ?? scene.tokens.find(matches) ?? null;
+}
+
+function clonePositions(scene, source, quantity) {
+  const grid = scene.grid?.size ?? 100;
+  const width = (Number(source.width) || 1) * grid, height = (Number(source.height) || 1) * grid;
+  const rect = scene.dimensions?.sceneRect;
+  const candidates = scene.grid?.isHexagonal && source.width === 1 && source.height === 1
+    ? scene.grid.getAdjacentOffsets(scene.grid.getOffset({ x: source.x + width / 2, y: source.y + height / 2 }))
+      .map(offset => scene.grid.getTopLeftPoint(offset))
+    : [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]
+      .map(([dx, dy]) => ({ x: source.x + dx * width, y: source.y + dy * height }));
+  return candidates.filter(({ x, y }) => {
+    if (rect && (x < rect.x || y < rect.y || x + width > rect.x + rect.width || y + height > rect.y + rect.height)) return false;
+    return !scene.tokens.some(tk => {
+      if (tk.id === source.id || (tk.levels?.size && source.levels?.size && ![...source.levels].some(level => tk.levels.has(level)))) return false;
+      if (scene.grid?.isHexagonal) return Math.hypot(x - tk.x, y - tk.y) < grid / 2;
+      return x < tk.x + (Number(tk.width) || 1) * grid && x + width > tk.x &&
+        y < tk.y + (Number(tk.height) || 1) * grid && y + height > tk.y;
+    });
+  }).slice(0, quantity);
+}
+
+function canCreateClone(actor, quantity = 1, { body = false, scene = canvas?.scene, source = cloneSourceToken(actor, scene) } = {}) {
   if (!Number.isSafeInteger(quantity) || quantity < 1) return false;
-  const scene = canvas?.scene;
-  const source = actorToken(actor);
-  // Players usually cannot create tokens: the GM creates the clone (createClone), so only an active GM is needed.
-  if (!source || !scene || (!game.user.can("TOKEN_CREATE") && !game.users.activeGM)) {
+  if (!source || !scene || (!game.user.isGM && typeof game.users.activeGM?.query !== "function")) {
     ui.notifications.warn(t("Notify.CloneScene"));
     return false;
   }
+  if (clonePositions(scene, source, quantity).length < quantity) {
+    ui.notifications.warn(t("Clone.NoSpace"));
+    return false;
+  }
   if (body) {
-    // Body Clone: one at a time, until it dies or rejoins you.
-    const alive = scene.tokens.some((tk) => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && tk.flags?.jjk5e?.bodyClone && (tk.actor?.system?.attributes?.hp?.value ?? 0) > 0);
+    const alive = [...game.scenes].some((s) => s.tokens.some((tk) => tk.flags?.jjk5e?.cloneOrigin === actor.uuid &&
+      tk.flags?.jjk5e?.bodyClone && (tk.actor?.system?.attributes?.hp?.value ?? 0) > 0));
     if (alive) { ui.notifications.warn(t("Clone.BodyOne")); return false; }
+    const hp = actor.system?.attributes?.hp;
+    if (Number(hp?.value) < 2 || Number(hp?.effectiveMax ?? hp?.max) < 2 || !findPool(actor)) {
+      ui.notifications.warn(t("Clone.BodyNeedsResources"));
+      return false;
+    }
     return true;
   }
-  const count = scene.tokens.filter(token => token.flags?.jjk5e?.cloneOrigin === actor.uuid).length;
+  const count = [...game.scenes].reduce((n, s) => n + s.tokens.filter(tk => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && !tk.flags?.jjk5e?.bodyClone).length, 0);
   if (!domainOpen(actor) && count + quantity > actor.system.attributes.prof) {
     ui.notifications.warn(t("Notify.CloneLimit"));
     return false;
@@ -1943,66 +2017,172 @@ function canCreateClone(actor, quantity = 1, { body = false } = {}) {
   return true;
 }
 
-async function createCombatClone(actor, quantity, { scene = canvas?.scene, body = false } = {}) {
-  const sTok = actor.isToken ? actor.token : scene?.tokens?.find((tk) => tk.actorId === actor.id && tk.actorLink);
-  const source = sTok ?? actorToken(actor)?.document;
-  if (!source || !scene) return false;
-  const grid = scene.grid?.size ?? 100;
-  const hpNow = Number(actor.system.attributes.hp.value) || 0, hpMax = Number(actor.system.attributes.hp.max) || 1;
-  let hp, max, extra = {}, delta = {};
+async function createCombatClone(actor, quantity, { scene, source, body, energy, receipt }) {
+  const health = actor.system.attributes.hp;
+  const hpNow = Number(health.value) || 0, hpMax = Number(health.effectiveMax ?? health.max) || 1;
+  const pool = findPool(actor);
+  const baseActor = source.baseActor ?? actor;
+  const baseHp = Number(baseActor.system.attributes.hp.max) || 1;
+  let hp, max, half = 0, extra = {}, delta = {};
   if (body) {
     // Body Clone (V.6): the clone takes half of your current and max HP and of your CE; you get them back on rejoin.
-    hp = Math.max(1, Math.ceil(hpNow / 2)); max = Math.max(1, Math.ceil(hpMax / 2));
-    const pool = findPool(actor);
-    const half = pool ? Math.floor(poolValue(pool) / 2) : 0;
-    if (pool) delta.items = [{ _id: pool.id, system: { uses: { spent: Math.max(0, poolMax(pool) - half) } }, flags: { jjk5e: { fractionalSpent: 0 } } }];
-    extra = { bodyClone: { hpMax: max, ce: half } };
-    await actor.update({ "system.attributes.hp.value": Math.max(1, hpNow - hp),
-      "system.attributes.hp.tempmax": (Number(actor.system._source?.attributes?.hp?.tempmax) || 0) - max }, { jjk5eBodyClone: true });
-    if (half > 0) await spendCE(actor, half, t("Clone.BodyLabel"));
+    hp = Math.ceil(hpNow / 2); max = Math.ceil(hpMax / 2);
+    half = Math.floor((poolValue(pool) - energy.cost) / 2);
+    const spent = Math.round((poolMax(pool) - half) * 1000) / 1000;
+    delta.items = [{ _id: pool.id, system: { uses: { spent: Math.floor(spent) } }, flags: { jjk5e: { fractionalSpent: spent % 1 } } }];
+    extra = { bodyClone: { hpMax: max, ce: half, pending: true } };
   } else {
     const level = techniqueLevel(actor);
     hp = max = Math.ceil(hpMax / (level >= 11 ? 1 : level >= 6 ? 2 : 4));
   }
-  const doc = await actor.getTokenDocument({
-    actorLink: false, x: source.x + source.width * grid, y: source.y,
-    elevation: source.elevation, disposition: source.disposition,
-    flags: { jjk5e: { cloneOrigin: actor.uuid, cloneExpiry: game.time.worldTime + 28800, ...extra } },
-    delta: { ...delta, system: { attributes: { hp: { value: hp, max, temp: 0, tempmax: 0 },
-      ac: { calc: "flat", flat: actor.system.attributes.ac.value } } } }
-  });
-  const tokens = Array.from({ length: quantity }, () => {
-    const token = doc.toObject();
-    delete token._id;
-    return token;
-  });
-  const created = await scene.createEmbeddedDocuments("Token", tokens);
-  if (body && created?.length) {
-    await chat(actor, `<p><i class="fas fa-people-arrows"></i> ${t("Clone.BodyMade", { hp, max })}</p>
-      <button type="button" data-jjk5e-rejoin="${esc(created[0].uuid)}"><i class="fas fa-hand-holding-heart"></i> ${t("Clone.Rejoin")}</button>`);
+  const castId = foundry.utils.randomID();
+  const tokenData = {
+    actorLink: false, width: source.width, height: source.height, rotation: source.rotation,
+    elevation: source.elevation, disposition: source.disposition, hidden: source.hidden,
+    ...(source.levels?.size ? { levels: [...source.levels] } : {}),
+    flags: { jjk5e: { cloneOrigin: actor.uuid, cloneCastId: castId, ...(receipt ? { cloneReceipt: receipt } : {}),
+      ...(!body && { cloneExpiry: (Number(game.time?.worldTime) || 0) + 28800 }), ...extra } },
+    // dnd5e adds class advancement HP to the source max, so adjust its effective maximum.
+    delta: { ...delta, system: { attributes: { hp: { value: hp, temp: 0, tempmax: max - baseHp },
+      ac: { calc: "flat", flat: actor.system.attributes.ac.value } } } } };
+  let created;
+  try {
+    const doc = await baseActor.getTokenDocument(tokenData, { parent: scene });
+    const { _id, ...data } = doc.toObject();
+    const tokens = clonePositions(scene, source, quantity).map(point => ({ ...data, ...point }));
+    if (tokens.length !== quantity) return false;
+    created = await scene.createEmbeddedDocuments("Token", tokens);
+  } catch (err) {
+    // Foundry may reject before producing documents, or report an error after creating some of them.
+    const partial = scene.tokens.filter(tk => tk.flags?.jjk5e?.cloneCastId === castId);
+    if (partial.length) await scene.deleteEmbeddedDocuments("Token", partial.map(tk => tk.id));
+    reportError("clone placement", err);
+    return false;
   }
+  if (created.length !== quantity) {
+    if (created.length) await scene.deleteEmbeddedDocuments("Token", created.map(tk => tk.id));
+    return false;
+  }
+  const charge = energy.cost + half;
+  const label = body ? t("Clone.BodyLabel") : energy.label;
+  let completed = false;
+  const ceBefore = poolValue(pool);
+  const oldTempMax = bodyCloneTempMax(actor);
+  try {
+    if (charge > 0 && !(await doSpendCE(actor, charge, label, { exact: true, quiet: true }))) return false;
+    if (body) {
+      await actor.update({ "system.attributes.hp.value": hpNow - hp,
+        "system.attributes.hp.tempmax": oldTempMax - max }, { jjk5eBodyClone: true });
+      if (bodyCloneTempMax(actor) !== oldTempMax - max) return false;
+      await created[0].setFlag(MODULE_ID, "bodyClone", { hpMax: max, ce: half, pending: false });
+    }
+    completed = true;
+  } catch (err) {
+    reportError("clone resource split", err);
+    return false;
+  } finally {
+    if (!completed) {
+      if (body && (bodyCloneTempMax(actor) !== oldTempMax || actor.system.attributes.hp.value !== hpNow)) {
+        await actor.update({ "system.attributes.hp.value": hpNow, "system.attributes.hp.tempmax": oldTempMax }, { jjk5eBodyClone: true });
+      }
+      const taken = ceBefore - poolValue(pool);
+      if (taken > 0) await doSpendCE(actor, -taken, label, { exact: true, quiet: true });
+      await scene.deleteEmbeddedDocuments("Token", created.map(tk => tk.id));
+    }
+  }
+  if (energy.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
+  if (energy.minusNext) await actor.unsetFlag(MODULE_ID, "costMinusNext");
+  if (body) chat(actor, `<p><i class="fas fa-people-arrows"></i> ${t("Clone.BodyMade", { hp, max })}</p>
+    <button type="button" data-jjk5e-rejoin="${esc(created[0].uuid)}"><i class="fas fa-hand-holding-heart"></i> ${t("Clone.Rejoin")}</button>`)
+    .catch(err => reportError("body clone card", err));
   return true;
 }
-async function gmCreateClone({ actorUuid, quantity = 1, body = false, sceneId }) {
+async function gmCreateClone({ actorUuid, sceneId, sourceId, itemId, activityId, scaling = 0, maximumBenefit, receipt,
+  userId = game.user.id, cloneSceneAllowed = true }) {
   const actor = await fromUuid(actorUuid).catch(() => null);
-  const scene = game.scenes.get(sceneId) ?? canvas?.scene;
-  const q = Math.max(1, Math.min(20, Math.floor(Number(quantity) || 1)));
-  if (!actor || !scene) return false;
-  if (body && scene.tokens.some((tk) => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && tk.flags?.jjk5e?.bodyClone && (tk.actor?.system?.attributes?.hp?.value ?? 0) > 0)) return false;
-  return createCombatClone(actor, body ? 1 : q, { scene, body: !!body });
+  const scene = game.scenes.get(sceneId);
+  const activity = ceFromItem(actor, itemId, activityId);
+  if (!isCloneCreation(activity) || !Number.isSafeInteger(scaling) || scaling < 0) return false;
+  return queueCE(actor, async () => {
+    const pool = findPool(actor);
+    const transactional = ceTransactional(activity);
+    const record = transactional && ceLedger(pool).find(rec => rec.id === receipt && rec.state === "committed" &&
+      rec.userId === userId && rec.actorUuid === actor.uuid && rec.itemId === itemId && rec.activityId === activityId && rec.scaling === scaling);
+    if (transactional && !record) return false;
+    if (record?.cloneResolved || (record && [...game.scenes].some(s => s.tokens.some(tk =>
+      tk.flags?.jjk5e?.cloneReceipt === receipt && tk.flags?.jjk5e?.cloneOrigin === actor.uuid)))) return true;
+    const source = cloneSourceToken(actor, scene, sourceId);
+    const body = isBodyClone(activity), quantity = cloneQuantity(activity, { scaling });
+    const usage = { scaling, jjk5eMaximum: { itemId, activityId, benefit: maximumBenefit } };
+    const energy = setting("autoSpendCE") && !transactional ? activityEnergyProfile(actor, activity, usage) : { cost: 0 };
+    energy.label = activity.item.name;
+    const allowed = !!scene && !!sourceId && cloneSceneAllowed && !inBurnout(actor) && !energy.blocked &&
+      !(energy.cost && (!pool || poolValue(pool) < energy.cost)) &&
+      !cePending(pool) && canCreateClone(actor, quantity, { body, scene, source }) &&
+      (!activity.item.flags?.jjk5e?.domainActivity || canUseDomainActivity(actor, activity));
+    const made = allowed && await createCombatClone(actor, quantity, { scene, source, body, energy, receipt: record?.id });
+    if (record) await settleCloneReceipt(pool, record, made);
+    return made;
+  });
+}
+
+async function settleCloneReceipt(pool, record, made) {
+  const balance = !made && ceTransaction(poolValue(pool), poolMax(pool), -record.cost);
+  const update = { "flags.jjk5e.ceLedger": ceLedger(pool).map(entry => entry.id !== record.id ? entry :
+    { ...entry, cloneResolved: made, ...(balance && { state: "refunded", recovery: "clone-not-created", ended: Date.now() }) }) };
+  if (balance) {
+    const whole = Math.floor(balance.spent + 1e-6);
+    update["system.uses.spent"] = whole;
+    update["flags.jjk5e.fractionalSpent"] = Math.round((balance.spent - whole) * 1000) / 1000;
+  }
+  await pool.update(update, { jjk5eCE: true });
 }
 /** Rejoin a Body Clone: you get back its share of your max HP and its remaining CE; the clone leaves the map. */
 async function gmRejoinClone({ actorUuid, tokenUuid }) {
   const tok = await fromUuid(tokenUuid).catch(() => null);
   const actor = await fromUuid(actorUuid).catch(() => null);
   const info = tok?.flags?.jjk5e?.bodyClone;
-  if (!tok || !actor || !info || tok.flags.jjk5e.cloneOrigin !== actor.uuid || tok.flags.jjk5e.rejoined) return false;
-  await tok.setFlag(MODULE_ID, "rejoined", true);
-  const ce = tok.actor ? Math.floor(poolValue(findPool(tok.actor))) : 0;
-  await actor.update({ "system.attributes.hp.tempmax": Math.min(0, (Number(actor.system._source?.attributes?.hp?.tempmax) || 0) + (Number(info.hpMax) || 0)) });
-  if (ce > 0) await spendCE(actor, -ce, t("Clone.Rejoin"));
-  await tok.delete();
-  return true;
+  if (!tok || !actor || !info || info.pending || tok.flags.jjk5e.cloneOrigin !== actor.uuid) return false;
+  return queueCE(actor, async () => {
+    if (!tok.parent?.tokens?.get(tok.id)) return false;
+    if (tok.flags.jjk5e.rejoined) return finishCloneRejoin(tok);
+    const pool = findPool(actor);
+    if (cePending(pool)) return false;
+    const source = cloneSourceToken(actor, tok.parent);
+    const from = source && tokenCenter(source), to = tokenCenter(tok);
+    const distance = from && Math.hypot(from.x - to.x, from.y - to.y) / ftToPx(tok.parent, 1);
+    if (distance == null || distance > 5.001 || !(tok.actor?.system?.attributes?.hp?.value > 0)) return false;
+    const ce = Math.min(Number(info.ce) || 0, poolValue(findPool(tok.actor)));
+    const before = poolValue(pool), oldTempMax = bodyCloneTempMax(actor);
+    await tok.setFlag(MODULE_ID, "rejoined", true);
+    try {
+      await restoreBodyCloneMaximum(actor, info);
+      if (ce > 0 && !(await doSpendCE(actor, -ce, t("Clone.Rejoin"), { exact: true, quiet: true }))) throw new Error(t("Clone.RejoinFailed"));
+    } catch (err) {
+      if (bodyCloneTempMax(actor) !== oldTempMax) await actor.update({ "system.attributes.hp.tempmax": oldTempMax }, { jjk5eBodyClone: true });
+      const restored = poolValue(pool) - before;
+      if (restored > 0) await doSpendCE(actor, restored, t("Clone.Rejoin"), { exact: true, quiet: true });
+      await tok.setFlag(MODULE_ID, "rejoined", false);
+      reportError("rejoin clone", err);
+      return false;
+    }
+    return finishCloneRejoin(tok);
+  });
+}
+
+async function finishCloneRejoin(token) {
+  try { await token.delete(); return true; }
+  catch (err) { reportError("remove rejoined clone", err); return false; }
+}
+
+function bodyCloneTempMax(actor) {
+  const hp = actor.system.attributes.hp;
+  return Number(hp._source?.tempmax ?? hp.tempmax) || 0;
+}
+
+function restoreBodyCloneMaximum(actor, info) {
+  return actor.update({ "system.attributes.hp.tempmax": bodyCloneTempMax(actor) + (Number(info.hpMax) || 0) },
+    { jjk5eBodyClone: true });
 }
 
 /** Apply narrowly defined, verifiable self buffs. Unknown effects remain GM decisions. */
@@ -2302,7 +2482,18 @@ async function syncTechniqueOnce(actor, { notify = true } = {}) {
   // Original techniques made with the builder live in the world Items directory.
   const customs = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom && i.flags.jjk5e.technique === name
     && (i.flags.jjk5e.level ?? 99) <= lvl && !owned.has(baseName(i)));
-  const docs = [...await Promise.all(available.map(({ entry, pack }) => pack.getDocument(entry._id))), ...customs];
+  let langData;
+  const docs = [...await Promise.all(available.map(async ({ entry, pack }) => {
+    const doc = await pack.getDocument(entry._id);
+    if (!doc?.uuid?.startsWith("Compendium.world.")) return doc;
+    const src = await itemSource({ _stats: { compendiumSource: doc.uuid } });
+    if (!src?.localize) return doc;
+    const fresh = await game.packs.get(src.pack)?.getDocument(src.id);
+    if (!fresh) return doc;
+    langData ??= loadDataLanguage();
+    const data = await localizeAutomationSource(fresh.toObject(), src.pack, langData);
+    return { flags: data.flags, name: data.name, uuid: doc.uuid, toObject: () => data };
+  })), ...customs];
   if (!actor.isOwner || canonicalTechnique(actor.getFlag(MODULE_ID,"technique")) !== name || isHeavenlyOnly(actor)) return 0;
   const latest = new Set(actor.items.filter(belongs).map(baseName));
   const level = techniqueLevel(actor) || characterLevel(actor);
@@ -3214,9 +3405,20 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
+  if (trackerReason) {
+    ui.notifications.warn(trackerReason);
+    return false;
+  }
   if (activity.item?.flags?.jjk5e?.domainActivity && activity.item.flags.jjk5e.domainActivity !== activity.id &&
       !canUseDomainActivity(activity.actor ?? activity.item.actor, activity)) return false;
-  if (isCloneCreation(activity) && !canCreateClone(activity.item.actor, cloneQuantity(activity, usageConfig), { body: isBodyClone(activity) })) return false;
+  if (isCloneCreation(activity)) {
+    const user = activity.actor ?? activity.item.actor;
+    const scene = canvas?.scene, source = cloneSourceToken(user, scene);
+    const actor = combatCloneCreator(user) ?? user;
+    if (!canCreateClone(actor, cloneQuantity(activity, usageConfig), { body: isBodyClone(activity), scene, source })) return false;
+    if (usageConfig) CLONE_SELECTIONS.set(usageConfig, { sceneId: scene.id, sourceId: source.id });
+  }
   if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
     const selection = selectedSwap(activity);
     if (!selection) return false;
@@ -3606,6 +3808,7 @@ async function gmDismiss({ actorUuid, sceneId }) {
 /** Extra GM-side handlers registered by later systems (domains, curses...). */
 const GM_EXTRA = GM_EXTRA_LATE;
 GM_EXTRA.createClone = gmCreateClone;
+GM_EXTRA.cloneSwap = gmCloneSwap;
 GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid }) => {
   const caster = await fromUuid(actorUuid).catch(() => null);
   if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return false;
@@ -3619,12 +3822,13 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget"]);
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
   if (!actor?.testUserPermission?.(user, "OWNER")) return false;
-  try { return !!(await GM_EXTRA[msg.action]({ ...msg.payload, userId: user.id })); }
+  const cloneSceneAllowed = !user.viewedScene || msg.payload.sceneId === user.viewedScene;
+  try { return !!(await GM_EXTRA[msg.action]({ ...msg.payload, userId: user.id, cloneSceneAllowed })); }
   catch (err) { reportError(`technique ${msg.action}`, err); return false; }
 }
 function viaTech(action, payload) {
@@ -3884,6 +4088,65 @@ async function dismissSummons(actor) {
   if (!actor) return;
   if (!canvas?.scene) return ui.notifications.warn(t("Notify.NoScene"));
   return viaGM("dismiss", { actorUuid: actor.uuid, sceneId: canvas.scene.id });
+}
+
+// Existing Power of Words items in worlds already reference this effect.
+const RETURN_WORD = "7oQehAPpiUeAQzXx";
+const RETURN_EFFECT = "OdAilrDba32JCp7e";
+const returningSummons = new Set();
+
+async function returnWordItem(effect) {
+  const origin = effect.origin && await fromUuid(effect.origin).catch(() => null);
+  const template = origin?.documentName === "ActiveEffect" && origin.parent?.documentName === "Item" ? origin : null;
+  const activityUuid = effect.flags?.dae?.activity;
+  const activity = activityUuid && await fromUuid(activityUuid).catch(() => null);
+  const item = template?.parent ?? activity?.item ?? origin?.item ?? origin;
+  if (item?.documentName !== "Item" || item.flags?.jjk5e?.technique !== "Cursed Speech" || baseName(item) !== "Power of Words") return null;
+  const source = item.effects?.get(RETURN_EFFECT);
+  if (!source || (template ? source.uuid !== template.uuid : source.name !== effect.name)) return null;
+  if (activityUuid && activityUuid !== `${item.uuid}.Activity.${RETURN_WORD}`) return null;
+  return item;
+}
+
+function returnTargetToken(actor) {
+  if (actor.isToken) return actor.token;
+  // An actor effect cannot tell which linked token was selected. Only resolve a unique match.
+  const matches = [];
+  for (const scene of game.scenes ?? []) {
+    for (const token of scene.tokens ?? []) {
+      if (token.actorLink && token.actorId === actor.id) matches.push(token);
+      if (matches.length > 1) return null;
+    }
+  }
+  return matches[0] ?? null;
+}
+
+async function resolveReturnWord(effect, userId) {
+  if (!isActiveGM() || effect.disabled || effect.transfer || effect.flags?.jjk5e?.technique !== "Cursed Speech") return;
+  const actor = effect.parent;
+  if (actor?.documentName !== "Actor") return;
+  const item = await returnWordItem(effect);
+  const user = game.users.get(userId);
+  if (!item?.actor || !user || (!user.isGM && !(item.actor.testUserPermission?.(user, "OWNER") &&
+    actor.testUserPermission?.(user, "OWNER")))) return;
+
+  const token = returnTargetToken(actor);
+  const nativeOrigin = token?.flags?.dnd5e?.summon?.origin ?? (actor.isToken ? actor.flags?.dnd5e?.summon?.origin : null);
+  const summon = token?.flags?.jjk5e;
+  if (!token || !(summon?.summon?.summonerUuid || summon?.summonedBy || nativeOrigin)) {
+    await safeDelete(effect);
+    ui.notifications.warn(t("Summon.ReturnNoTarget", { name: actor.name }));
+    return;
+  }
+  if (returningSummons.has(token.uuid) || !token.parent?.tokens?.has(token.id)) return;
+  returningSummons.add(token.uuid);
+  try {
+    // The summon engine observes deleteToken and closes its registry entry.
+    await token.delete({ jjk5eSummon: true });
+    if (token.parent?.tokens?.has(token.id)) throw new Error("Return did not remove the summoned token");
+    if (!actor.isToken) await safeDelete(effect);
+    await chat(item.actor, `<p>${t("Summon.Returned", { name: esc(token.name) })}</p>`);
+  } finally { returningSummons.delete(token.uuid); }
 }
 
 /* -------------------------------------------- */
@@ -5118,6 +5381,114 @@ async function feverPoint(actor) {
 }
 
 /* -------------------------------------------- */
+/*  Clone: turns, attacks, shared resources (2.29.8) */
+/* -------------------------------------------- */
+
+// Attacks made by each combat clone in its creator's current turn: token uuid -> { key, n }.
+const CLONE_ATTACKS = new Map();
+const isAttackActivity = (activity) => activity?.type === "attack" || !!activity?.attack?.type?.value;
+function creatorsTurnNow(creator) {
+  const c = game.combat?.combatant;
+  if (!c) return true;
+  return c.actor === creator || c.actorId === creator?.id || c.token?.actor === creator || c.actor?.uuid === creator?.uuid;
+}
+function cloneUseRefused(activity) {
+  const actor = activity.actor ?? activity.item?.actor;
+  const token = actor?.token;
+  const creator = combatCloneCreator(actor);
+  if (!token || !creator) return false;
+  const key = cloneTurnKey(game.combat);
+  const seen = CLONE_ATTACKS.get(token.uuid);
+  const gate = cloneActivityGate({
+    inCombat: !!key, creatorsTurn: creatorsTurnNow(creator), isReaction: activity.activation?.type === "reaction",
+    isAttack: isAttackActivity(activity), attacksThisTurn: key && seen?.key === key ? seen.n : 0,
+    isTechnique: !!activity.item?.flags?.jjk5e?.technique,
+    createsClone: CLONE_CREATORS.has(baseName(activity.item)), fourIsAParty: creator.items.some((i) => baseName(i) === "Four is a Party")
+  });
+  if (!gate.ok) {
+    ui.notifications.warn(t(gate.reason === "technique" ? "Notify.CloneNoTech" : `Clone.${gate.reason === "oneAttack" ? "OneAttack" : "NotYourTurn"}`));
+    return true;
+  }
+  // Uses are shared: a feature the creator has used up is used up for the clone too.
+  const own = creator.items.get(activity.item?.id);
+  const uses = own?.system?.uses;
+  if (own && Number(uses?.max) > 0 && Number(uses?.value ?? (Number(uses.max) - Number(uses.spent || 0))) <= 0) {
+    ui.notifications.warn(t("Clone.NoUses", { name: own.name }));
+    return true;
+  }
+  return false;
+}
+function noteCloneAttack(activity) {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const key = cloneTurnKey(game.combat);
+  if (!key || !actor?.token || !combatCloneCreator(actor) || !isAttackActivity(activity)) return;
+  const seen = CLONE_ATTACKS.get(actor.token.uuid);
+  CLONE_ATTACKS.set(actor.token.uuid, { key, n: seen?.key === key ? seen.n + 1 : 1 });
+}
+/** Feature uses spent by a clone are spent by its creator (same item id on the base actor). */
+function cloneUsesBefore(item, changes, options) {
+  if (!foundry.utils.hasProperty(changes ?? {}, "system.uses.spent") || item.flags?.jjk5e?.cePool) return;
+  if (!combatCloneCreator(item.parent)) return;
+  options.jjk5eCloneUses = Number(item.system?.uses?.spent) || 0;
+}
+async function cloneUsesAfter(item, changes, options, userId) {
+  if (userId !== game.user.id || options?.jjk5eCloneUses === undefined) return;
+  const creator = combatCloneCreator(item.parent);
+  const own = creator?.items?.get(item.id);
+  const delta = (Number(foundry.utils.getProperty(changes, "system.uses.spent")) || 0) - options.jjk5eCloneUses;
+  if (!own?.isOwner || !delta) return;
+  const max = Number(own.system?.uses?.max) || 0;
+  const next = Math.max(0, Math.min(max || Infinity, (Number(own.system.uses.spent) || 0) + delta));
+  await own.update({ "system.uses.spent": next }, { jjk5eCloneShare: true });
+}
+
+/* Four is a Party: swap bodies with a clone (bonus action, 1 CE), or move into one at 0 HP. */
+function ownClonesOnScene(creator, scene = canvas?.scene) {
+  return [...(scene?.tokens ?? [])].filter((tk) => isCombatClone(tk.flags?.[MODULE_ID]) && tk.flags[MODULE_ID].cloneOrigin === creator.uuid
+    && (Number(tk.actor?.system?.attributes?.hp?.value) || 0) > 0);
+}
+function chosenClone(creator) {
+  const clones = ownClonesOnScene(creator);
+  const targeted = [...(game.user.targets ?? [])].map((tk) => tk.document ?? tk).filter((d) => clones.includes(d));
+  if (targeted.length === 1) return targeted[0];
+  return clones.length === 1 ? clones[0] : null;
+}
+async function gmCloneSwap({ actorUuid, cloneUuid, transfer = false }) {
+  const creator = await fromUuid(actorUuid).catch(() => null);
+  const clone = await fromUuid(cloneUuid).catch(() => null);
+  const scene = clone?.parent;
+  if (!creator || !clone || !scene || clone.flags?.[MODULE_ID]?.cloneOrigin !== creator.uuid || !isCombatClone(clone.flags[MODULE_ID])) return false;
+  const body = cloneSourceToken(creator, scene);
+  if (!body || !clone.actor) return false;
+  const ch = creator.system.attributes.hp, kh = clone.actor.system.attributes.hp;
+  const hp = cloneSwapHP({ casterHP: ch.value, casterMax: ch.effectiveMax ?? ch.max, cloneHP: kh.value, cloneMax: kh.effectiveMax ?? kh.max });
+  const a = { x: body.x, y: body.y }, b = { x: clone.x, y: clone.y };
+  await scene.updateEmbeddedDocuments("Token", [{ _id: body.id, ...b }, ...(transfer ? [] : [{ _id: clone.id, ...a }])], { animate: false, teleport: true });
+  await creator.update({ "system.attributes.hp.value": hp.caster }, { jjk5eCloneSwap: true });
+  if (transfer) await clone.delete();
+  else await clone.actor.update({ "system.attributes.hp.value": hp.clone }, { jjk5eCloneSwap: true });
+  return true;
+}
+async function fourIsAPartyUse(activity) {
+  if (activity?.id !== FOUR_IS_A_PARTY_SWAP || baseName(activity.item) !== "Four is a Party") return;
+  const creator = combatCloneCreator(activity.actor) ?? activity.actor ?? activity.item?.actor;
+  const clone = chosenClone(creator);
+  if (!clone) return ui.notifications.warn(t("Clone.ChooseClone"));
+  const done = await viaTech("cloneSwap", { actorUuid: creator.uuid, cloneUuid: clone.uuid });
+  if (done) await chat(creator, `<p><i class="fas fa-people-arrows"></i> ${t("Clone.Swapped", { name: esc(clone.name) })}</p>`);
+}
+/** At 0 HP with Four is a Party and a clone active, offer to move into a clone. */
+function offerCloneTransfer(actor, changes) {
+  if (!isActiveGM() || actor?.isToken || !actor?.items?.some?.((i) => baseName(i) === "Four is a Party")) return;
+  const hp = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  if (hp === undefined || Number(hp) > 0) return;
+  const clones = ownClonesOnScene(actor, game.scenes.find((s) => s.tokens.some((tk) => tk.actorLink && tk.actorId === actor.id)) ?? canvas?.scene);
+  if (!clones.length) return;
+  const buttons = clones.map((tk) => `<button type="button" data-jjk5e-clone-transfer="${esc(tk.uuid)}" data-actor="${esc(actor.uuid)}">${esc(tk.name)} · ${Number(tk.actor?.system?.attributes?.hp?.value) || 0} ${t("Clone.HP")}</button>`).join("");
+  chat(actor, `<p><i class="fas fa-ghost"></i> ${t("Clone.TransferOffer")}</p>${buttons}`, privateTo(actor)).catch((err) => reportError("four is a party", err));
+}
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -5262,15 +5633,29 @@ async function techniqueBuilder(actor = null) {
 // The updater swaps an outdated item's automation for the compendium version while keeping its
 // per-character state (uses spent, equipped, quantity, advancement choices, personal summons, CE ability).
 const UPDATABLE_TYPES = new Set(["feat", "spell", "weapon", "equipment", "consumable", "tool", "loot", "container"]);
-// Translated worlds import the packs as world.jjk5e-*; those items update from the world copy.
 const SOURCE_RE = new RegExp(`^Compendium\\.((?:${MODULE_ID}|world)\\.jjk5e-[\\w-]+)\\.Item\\.(\\w+)$`);
 
 async function itemSource(item) {
   for (const uuid of new Set([item._stats?.compendiumSource, item.flags?.core?.sourceId])) {
     const m = typeof uuid === "string" ? SOURCE_RE.exec(uuid) : null;
-    if (m && game.packs.get(m[1]) && (await packRevs(m[1])).has(m[2])) return { uuid, pack: m[1], id: m[2] };
+    if (!m) continue;
+    const [, pack, id] = m;
+    if (pack.startsWith("world.")) {
+      // Imported translations can stay at the same revision even after a module update.
+      const shippedPack = pack.replace(/^world\./, `${MODULE_ID}.`);
+      const shippedRev = (await packRevs(shippedPack)).get(id);
+      if (shippedRev && shippedRev !== (await packRevs(pack)).get(id)) {
+        return { uuid, pack: shippedPack, id, localize: true };
+      }
+    }
+    if (game.packs.get(pack) && (await packRevs(pack)).has(id)) return { uuid, pack, id };
   }
   return null;
+}
+
+async function localizeAutomationSource(data, pack, langData) {
+  applyDataLanguage({ documents: [data] }, pack.slice(MODULE_ID.length + 1), await langData);
+  return data;
 }
 
 const revCache = new Map();
@@ -5438,10 +5823,15 @@ async function updateAutomation(actor, { prompt = true } = {}) {
   }
   if (automationBusy.has(actor.uuid)) return 0;
   const plans = [];
+  let langData;
   for (const {item, src} of list) {
     const doc = await game.packs.get(src.pack)?.getDocument(src.id);
     if (!doc) continue;
     let fresh = doc.toObject();
+    if (src.localize) {
+      langData ??= loadDataLanguage();
+      fresh = await localizeAutomationSource(fresh, src.pack, langData);
+    }
     const before = automationSnapshot(item);
     // A technique feat shown as a spell keeps updating from its feat entry, converted the same way.
     if (item.type === "spell" && fresh.type === "feat" && item.flags?.jjk5e?.techniqueFeat) fresh = featAsSpell(fresh, item.system?.level);
@@ -5493,18 +5883,13 @@ async function updateAutomation(actor, { prompt = true } = {}) {
   return n;
 }
 
-/**
- * 2.29.6: after a module update the GM's client brings every sheet's JJK automation up to date once, silently (only
- * items without local additions; others still ask in the update window). Before, a fixed feature such as Undaunted
- * stayed broken on existing sheets until someone pressed "Update automation".
- */
 async function autoUpdateAutomation() {
   if (!isActiveGM() || !setting("autoUpdateAutomation")) return 0;
   const version = game.modules.get(MODULE_ID)?.version ?? "";
   if (!version || game.settings.get(MODULE_ID, "automationUpdatedFor") === version) return 0;
   let n = 0;
-  for (const a of game.actors ?? []) {
-    try { if ((await outdatedItems(a)).length) n += await updateAutomation(a, { prompt: false }); }
+  for (const a of engineActors()) {
+    try { n += await updateAutomation(a, { prompt: false }); }
     catch (err) { reportError("automation update", err); }
   }
   await game.settings.set(MODULE_ID, "automationUpdatedFor", version);
@@ -5512,11 +5897,11 @@ async function autoUpdateAutomation() {
   return n;
 }
 
-/** GM: update every owned character/NPC in the world. */
+/** GM: update every owned character/NPC and unlinked token in the world. */
 async function updateAllAutomation() {
   if (!game.user.isGM) return 0;
   const actors = [];
-  for (const a of game.actors ?? []) if ((await outdatedItems(a)).length) actors.push(a);
+  for (const a of engineActors()) if ((await outdatedItems(a)).length) actors.push(a);
   if (!actors.length) { ui.notifications.info(t("Update.NoneWorld")); return 0; }
   const ok = await confirmDialog(t("Update.Title"), `<p>${t("Update.PromptWorld", { n: actors.length })}</p><ul class="jjk-update-list">${actors.map((a) => `<li>${esc(a.name)}</li>`).join("")}</ul><p class="notes">${t("Update.Keeps")}</p>`);
   if (!ok) return 0;
@@ -5794,7 +6179,7 @@ Hooks.once("ready", async () => {
     if (!isActiveGM()) return;
     await decayReducedOutput().catch((err) => reportError("reduced output", err));
     for (const scene of game.scenes) {
-      const expired = scene.tokens.filter(token => token.flags?.jjk5e?.cloneOrigin &&
+      const expired = scene.tokens.filter(token => token.flags?.jjk5e?.cloneOrigin && !token.flags.jjk5e.bodyClone &&
         token.flags.jjk5e.cloneExpiry <= game.time.worldTime);
       if (expired.length) await scene.deleteEmbeddedDocuments("Token", expired.map(token => token.id));
     }
@@ -5828,7 +6213,7 @@ Hooks.once("ready", async () => {
     await game.settings.set(MODULE_ID, "lastSeenVersion", modVersion);
     setTimeout(async () => {
       let stale = 0;
-      for (const actor of game.actors ?? []) if ((await outdatedItems(actor)).length) stale++;
+      for (const actor of engineActors()) if ((await outdatedItems(actor)).length) stale++;
       if (!stale) return;
       ChatMessage.create({
         whisper: [game.user.id], speaker: { alias: "JJK 5e" },
@@ -6420,6 +6805,8 @@ function animateDomainOpening(actor, state, token) {
 
 function animateDomainClash(scene, actors) {
   if (!animOn() || !scene || !actors.length) return;
+  const animate = game.modules.get(MODULE_ID)?.api?.fx?.animateDomainClash;
+  if (animate) return animate(scene, actors);
   const states = actors.map(getDomain);
   // A table-visible animation must not reveal a concealed combatant.
   const tokens = states.map(state => scene.tokens?.find(t => t.uuid === state?.tokenUuid));
@@ -9020,6 +9407,17 @@ Hooks.once("ready", () => {
     const actor = combat?.combatant?.actor;
     if (actor && jackpotEffectOf(actor)) refillJackpotCE(actor).catch((err) => reportError("jackpot", err));
   });
+  Hooks.on("preUpdateItem", (item, changes, options) => { try { cloneUsesBefore(item, changes, options); } catch (err) { reportError("clone uses", err); } });
+  Hooks.on("updateItem", (item, changes, options, userId) => { cloneUsesAfter(item, changes, options, userId).catch((err) => reportError("clone uses", err)); });
+  Hooks.on("dnd5e.postUseActivity", (activity) => { fourIsAPartyUse(activity).catch((err) => reportError("four is a party", err)); });
+  Hooks.on("updateActor", (actor, changes) => { try { offerCloneTransfer(actor, changes); } catch (err) { reportError("four is a party", err); } });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-clone-transfer]") ?? []) b.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const done = await viaTech("cloneSwap", { actorUuid: b.dataset.actor, cloneUuid: b.dataset.jjk5eCloneTransfer, transfer: true });
+      if (done) b.closest(".message-content")?.querySelectorAll("[data-jjk5e-clone-transfer]").forEach((x) => { x.disabled = true; });
+    });
+  });
   Hooks.on("createChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("updateChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("updateActor", (actor, changes, options) => { try { transfigHpDrop(actor, changes, options); } catch (err) { reportError("transfiguration", err); } });
@@ -9058,14 +9456,20 @@ Hooks.once("ready", () => {
       if (!origin) return ui.notifications.warn(t("Clone.Gone"));
       const done = await viaTech("rejoinClone", { actorUuid: origin, tokenUuid: tok.uuid });
       if (done) b.disabled = true;
+      else ui.notifications.warn(t("Clone.RejoinFailed"));
     });
   });
   // A Body Clone removed without rejoining (it died or the GM deleted it) gives back the max HP it took.
+  Hooks.on("updateActor", (actor, changes) => {
+    const tk = actor.token, marker = tk?.flags?.jjk5e;
+    if (!isActiveGM() || !marker?.bodyClone || marker.bodyClone.pending || marker.rejoined ||
+        Number(foundry.utils.getProperty(changes, "system.attributes.hp.value")) !== 0) return;
+    return safeDelete(tk);
+  });
   Hooks.on("deleteToken", (tok) => {
     const info = tok.flags?.jjk5e?.bodyClone;
-    if (!isActiveGM() || !info || tok.flags.jjk5e.rejoined) return;
-    fromUuid(tok.flags.jjk5e.cloneOrigin).then((actor) => actor && actor.update({
-      "system.attributes.hp.tempmax": Math.min(0, (Number(actor.system._source?.attributes?.hp?.tempmax) || 0) + (Number(info.hpMax) || 0)) }))
+    if (!isActiveGM() || !info || info.pending || tok.flags.jjk5e.rejoined) return;
+    return fromUuid(tok.flags.jjk5e.cloneOrigin).then((actor) => actor && queueCE(actor, () => restoreBodyCloneMaximum(actor, info)))
       .catch((err) => reportError("body clone", err));
   });
   Hooks.on("renderChatMessageHTML", (message, html) => {
@@ -9117,6 +9521,10 @@ Hooks.once("ready", () => {
     openTransfigReserve(a)?.catch?.((err) => reportError("transfigured reserve", err));
   });
   Hooks.on("midi-qol.RollComplete", (workflow) => { try { midiTransfiguration(workflow); } catch (err) { reportError("transfiguration", err); } });
+  Hooks.on("createActiveEffect", (effect, _options, userId) => resolveReturnWord(effect, userId).catch(err => reportError("Return", err)));
+  Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
+    if (changes.disabled === false) return resolveReturnWord(effect, userId).catch(err => reportError("Return", err));
+  });
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-transfig]") ?? []) b.addEventListener("click", (ev) => {
       ev.preventDefault();
@@ -15396,6 +15804,7 @@ function bindNativeWorkflow(activity, usageConfig) {
 
 const {
   cePostAllowed,
+  cePostCost,
   cePostOnce,
   ceCardRecord,
   linkUsageCard,
