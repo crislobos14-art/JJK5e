@@ -98,3 +98,15 @@ Repeat the damage, save and summoning scenarios with Midi-QOL and DAE enabled.
 | Multiattack | Target a token, use the NPC's Multiattack | One card with each roll, hits and total damage |
 | Rules reference | Search "black flash" | The Black Flashes page opens |
 | Import from file | Export a character, import the file on another | Flags copied |
+
+## 6. Other modules (2.28, 10 min)
+
+| Module | Steps | Expect |
+|---|---|---|
+| D&D5e Animations + Automated Animations | Use Cursed Speech, then a plain Katana attack | Cursed Speech plays the JJK effect, not the "Curse" preset. The Katana plays its sword preset. |
+| Splatter | Create a curse with the generator, damage it | Violet blood. A domain barrier marker: no blood. |
+| Calendaria | Group rest (long) with 3 characters | The clock advances 8 hours once. |
+| Calendaria | Create a binding vow with a 1-day duration | A calendar note at its end; breaking the vow removes it. |
+| Dice So Nice | Roll Cursed Strike on a weapon | Violet JJK dice. |
+| Vision 5e | A character with Blind Fighting in darkness | Blindsight 10 ft shows nearby tokens. |
+| Carousel | Start a combat | CE bar under the portraits. |

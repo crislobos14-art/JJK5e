@@ -778,6 +778,18 @@
       "npcQuick": {
         "Name": "NPC quick tools",
         "Hint": "Under the HP of NPC sheets: give cursed energy, add or remove breakthroughs (GM), unlock RCT and set a multiattack."
+      },
+      "jjkAnimationsFirst": {
+        "Name": "JJK animations before Automated Animations presets",
+        "Hint": "D&D5e Animations matches parts of names (\"Curse\", \"Lash\"…) and catches hundreds of JJK features. JJK items use the module's cursed-energy effects unless you customized their animation in Automated Animations."
+      },
+      "splatterColors": {
+        "Name": "Splatter: JJK blood colours",
+        "Hint": "New tokens: cursed spirits bleed violet, shikigami and summons ink, barrier markers nothing. A colour set on the token always wins."
+      },
+      "calendariaNotes": {
+        "Name": "Calendaria: JJK notes",
+        "Hint": "Adds a calendar note when a timed binding vow ends and when the mutual-vow exhaustion ends; removes it when the vow ends early."
       }
     },
     "Feats": {
@@ -2294,6 +2306,10 @@
     },
     "CursedStrike": {
       "Activity": "Cursed Strike (1+ CE): +{dice} necrotic per CE"
+    },
+    "Compat": {
+      "VowEnds": "{actor}: binding vow “{vow}” ends",
+      "ExhaustionEnds": "{actor}: mutual-vow exhaustion ends"
     }
   }
 }

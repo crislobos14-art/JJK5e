@@ -29,6 +29,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity } from "./jjk5e-character-tools.mjs";
+import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 
 const MODULE_ID = "jjk5e";
@@ -5590,8 +5591,9 @@ function themeFile(theme, slot, item) {
 }
 
 /** Automated Animations will animate this item: its own flags, or a Global Automatic Recognition match by name. */
-function aaHandles(item) {
+function aaHandles(item, activity = null) {
   if (!game.modules.get("autoanimations")?.active || !item) return false;
+  if (aaShouldDefer({ item, activity, enabled: setting("jjkAnimationsFirst") !== false })) return false;
   const flags = item.flags?.autoanimations;
   if (flags?.killAnim || flags?.isEnabled === false) return false;
   if (flags?.isEnabled && flags?.isCustomized) return true;
@@ -7861,9 +7863,11 @@ async function groupRest(kind = null) {
     <select name="k" style="width:100%"><option value="short">${t("Tools.ShortRest")}</option><option value="long">${t("Tools.LongRest")}</option></select>`, "k");
   if (!["short", "long"].includes(kind)) return false;
   let done = 0;
-  for (const a of party) {
+  for (const [i, a] of party.entries()) {
     try {
-      const ok = kind === "long" ? await a.longRest?.({ dialog: false, chat: true, newDay: true }) : await a.shortRest?.({ dialog: false, chat: true });
+      // Only the first rest advances the clock (Calendaria and dnd5e would otherwise add the rest time once per character).
+      const opts = groupRestOptions(i, kind);
+      const ok = kind === "long" ? await a.longRest?.(opts) : await a.shortRest?.(opts);
       if (ok !== false) done++;
     } catch (err) { reportError(`group rest ${a.name}`, err); }
   }
@@ -8106,6 +8110,64 @@ Hooks.once("ready", () => {
   for (const a of game.actors ?? []) if (a.items.some((i) => cursedStrikeTier([baseName(i)]))) syncCursedStrikesSoon(a);
 });
 
+/* ---- 2.28: other modules (scripts/jjk5e-compat.mjs) ---- */
+// Automated Animations (and the D&D5e Animations presets it loads): JJK items keep the module's own effects.
+Hooks.on("AutomatedAnimations-WorkflowStart", (data) => {
+  try {
+    if (aaShouldDefer({ item: data?.item, activity: data?.activity, enabled: setting("jjkAnimationsFirst") !== false })) data.stopWorkflow = true;
+  } catch (err) { reportError("automated animations", err); }
+});
+// Splatter: barrier markers do not bleed, cursed spirits bleed violet, shikigami and summons bleed ink.
+Hooks.on("preCreateToken", (doc, data) => {
+  try {
+    if (!game.modules?.get?.("splatter")?.active || setting("splatterColors") === false) return;
+    const actor = doc.actor ?? game.actors?.get?.(data?.actorId);
+    const color = splatterColor({ tokenFlags: data?.flags ?? {}, actorFlags: actor?.flags ?? {},
+      itemNames: [...(actor?.items ?? [])].map((i) => i.name) });
+    if (color) doc.updateSource({ "flags.splatter.bloodColor": color });
+  } catch (err) { reportError("splatter", err); }
+});
+// Calendaria: notes for the end of timed vows and of the mutual-vow exhaustion (GM, setting calendariaNotes).
+const CALENDAR_QUEUE = new Map();
+/** One sync at a time per actor, so two quick updates never create the same note twice. */
+function syncCalendarNotes(actor) {
+  const key = actor?.uuid ?? "";
+  const next = (CALENDAR_QUEUE.get(key) ?? Promise.resolve()).catch(() => 0).then(() => syncCalendarNotesOnce(actor));
+  CALENDAR_QUEUE.set(key, next);
+  next.finally(() => { if (CALENDAR_QUEUE.get(key) === next) CALENDAR_QUEUE.delete(key); }).catch(() => {});
+  return next;
+}
+async function syncCalendarNotesOnce(actor) {
+  const api = globalThis.CALENDARIA?.api;
+  if (!api || !isActiveGM() || !actor || setting("calendariaNotes") === false) return 0;
+  const wanted = jjkCalendarEvents({ vows: getVows(actor), exhaustion: actor.getFlag(MODULE_ID, "mutualVowExhaustion") });
+  const existing = actor.getFlag(MODULE_ID, "calendarNotes") ?? {};
+  const { create, remove } = calendarDiff(existing, wanted);
+  if (!create.length && !remove.length) return 0;
+  const next = { ...existing };
+  for (const r of remove) {
+    try { await api.deleteNote?.(r.id); } catch { /* already gone */ }
+    delete next[r.key];
+  }
+  for (const e of create) {
+    const date = api.timestampToDate?.(e.at);
+    if (!date) continue;
+    const name = e.kind === "vow" ? t("Compat.VowEnds", { actor: actor.name, vow: e.name }) : t("Compat.ExhaustionEnds", { actor: actor.name });
+    const note = await api.createNote({ name, content: "", startDate: date, allDay: false, icon: "fas fa-handshake", color: "#7952e7",
+      subjects: [actor.uuid], openSheet: false }).catch((err) => { reportError("calendaria note", err); return null; });
+    if (note?.id) next[e.key] = { id: note.id, at: e.at };
+  }
+  const R = foundry.data?.operators?.ForcedReplacement;
+  await actor.update({ [`flags.${MODULE_ID}.calendarNotes`]: R ? R.create(next) : next });
+  return create.length + remove.length;
+}
+Hooks.on("updateActor", (actor, changes) => {
+  if (!globalThis.CALENDARIA?.api || !isActiveGM()) return;
+  const f = changes?.flags?.[MODULE_ID];
+  if (!f || !Object.keys(f).some((k) => /^(-=)?(vows|mutualVowExhaustion)$/.test(k))) return;
+  syncCalendarNotes(actor).catch((err) => reportError("calendaria", err));
+});
+
 /* ---- Hotbar automation --------------------------------------------------------------------- */
 
 function hotbarItems(actor) {
@@ -8179,6 +8241,12 @@ Hooks.once("init", () => {
   reg("sheetStrip", Boolean, true);
   reg("ceMeter", Boolean, true);
   reg("npcQuick", Boolean, true);
+  game.settings.register(MODULE_ID, "jjkAnimationsFirst", { name: "JJK5E.Settings.jjkAnimationsFirst.Name", hint: "JJK5E.Settings.jjkAnimationsFirst.Hint",
+    scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "splatterColors", { name: "JJK5E.Settings.splatterColors.Name", hint: "JJK5E.Settings.splatterColors.Hint",
+    scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "calendariaNotes", { name: "JJK5E.Settings.calendariaNotes.Name", hint: "JJK5E.Settings.calendariaNotes.Hint",
+    scope: "world", config: true, type: Boolean, default: true });
   reg("turnSummary", Boolean, true);
   reg("autoHotbar", Boolean, false);
   reg("hotbarPage", Number, 5, { range: { min: 1, max: 5, step: 1 } });
@@ -9974,7 +10042,8 @@ Hooks.on("diceSoNiceRollStart", (messageId, context) => {
     const uuid = msg?.system?.item?.uuid ?? msg?.flags?.dnd5e?.item?.uuid ?? msg?.flags?.dnd5e?.use?.itemUuid;
     let item = null;
     try { item = uuid ? fromUuidSync(uuid) : null; } catch { /* */ }
-    if (item?.flags?.jjk5e?.technique) colorset = domainOpen(item.actor) ? "jjk-domain" : "jjk-ce";
+    const activityId = msg?.flags?.dnd5e?.activity?.id ?? msg?.system?.activity?.id ?? String(msg?.flags?.dnd5e?.activity?.uuid ?? "").split(".").pop();
+    if (item?.flags?.jjk5e?.technique || isRawCE(item, activityId)) colorset = domainOpen(item.actor) ? "jjk-domain" : "jjk-ce";
   }
   if (!colorset) return;
   for (const die of roll.dice ?? []) die.options = { ...(die.options ?? {}), colorset };
