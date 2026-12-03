@@ -140,7 +140,12 @@ export function transfigReserve(actors = [], casterUuid, tokens = []) {
  */
 export function downedStatus({ type, important = false, hp, failures = 0, statuses = [] }) {
   const has = new Set(statuses);
-  if (Number(hp) > 0) return has.size ? { remove: ["dead", "unconscious"].filter((s) => has.has(s)) } : null;
+  if (Number(hp) > 0) {
+    // Healing wakes an unconscious creature; only an ordinary NPC marked dead by mistake comes back (a dead PC stays dead).
+    const ordinary = type === "npc" && !important;
+    const remove = (ordinary ? ["dead", "unconscious"] : ["unconscious"]).filter((st) => has.has(st));
+    return remove.length ? { remove } : null;
+  }
   if (has.has("dead")) return null;
   if (type === "npc" && !important) return { apply: "dead" };
   if (type === "npc" || type === "character") {

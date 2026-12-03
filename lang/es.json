@@ -2370,7 +2370,8 @@
       "Empty": "Aún no hay criaturas transfiguradas. El daño necrótico de Idle Transfiguration que deja a una criatura a 0 PG la añade aquí.",
       "NoScene": "Abre una escena para sacar una criatura transfigurada.",
       "NeedTwo": "Soul Multiplicity necesita al menos dos Criaturas Transfiguradas en tu reserva.",
-      "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más)."
+      "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más).",
+      "SummonOff": "Las invocaciones están desactivadas en este mundo: el DJ debe activarlas para sacar criaturas transfiguradas."
     },
     "Cleanup": {
       "Title": "Limpiar efectos de técnicas",
