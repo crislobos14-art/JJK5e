@@ -1,4 +1,12 @@
 # Changelog
+## 2.26.1 - Revisión de las herramientas nuevas
+- **Deshacer EM:** el botón ↶ de una tarjeta antigua deshacía el último cambio, no el de esa tarjeta. Ahora cada tarjeta deshace solo su propio cambio, y el botón desaparece cuando ya no es el último cambio o cuando no eres el dueño.
+- **Deshacer avance:** al pulsarlo dos veces se revertía dos veces el mismo avance. Ahora cada avance se deshace una sola vez.
+- **Bajar de nivel:** si se cerraba el gestor sin terminar, la siguiente subida de nivel podía bajar la experiencia. Ahora solo se ajusta cuando el nivel bajó de verdad.
+- **Subir hasta nivel:** con varias clases, pregunta cuál subir.
+- **Revisar personaje:** ya no avisa de rasgos genéricos repetidos (como la Mejora de característica). El nivel de los rasgos de técnica se compara con el nivel de técnica, y las reversiones con su propio nivel.
+- **Referencia de reglas y Mesa JJK:** las páginas y las fichas se abren con la forma de `render` de Foundry v14.
+- **Ataque múltiple:** usa un icono que viene con Foundry.
 ## 2.26.0 - Creación de personajes y calidad de vida
 **Creación de personajes (asistente JJK)**
 - **Arquetipo rápido.** Siete arquetipos (cuerpo a cuerpo, tanque, ágil, táctico, apoyo, shikigami y Restricción Celestial). Cada uno pone las características con el conjunto estándar, la característica de EM y la clase en un clic.

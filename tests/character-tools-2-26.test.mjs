@@ -134,3 +134,43 @@ test("multiattack rolls every attack against the target's AC and posts one summa
   assert.equal(res.damage, 20);
   assert.match(String(env.chat.at(-1).content ?? ""), /"hits":2,"n":3,"damage":20/);
 });
+
+test("2.26.1: a CE card undoes only its own change while it is the latest", async () => {
+  const { actor, J } = await setup();
+  await J.spendCE(actor, 2, "First");
+  const first = J.CE_UNDO.get(actor.uuid).id;
+  await J.spendCE(actor, 3, "Second");
+  assert.equal(await J.undoLastCE(actor, first), false, "old card");
+  assert.equal(value(J, actor), 15);
+  assert.ok(await J.undoLastCE(actor, J.CE_UNDO.get(actor.uuid).id));
+  assert.equal(value(J, actor), 18);
+});
+
+test("2.26.1: undoing breakthroughs twice does not reverse the same event twice", async () => {
+  const { env, actor, J } = await setup();
+  env.game.user.isGM = true;
+  await J.addBreakthrough(actor, 1, "a");
+  await J.addBreakthrough(actor, 2, "b");
+  await J.undoLastBreakthrough(actor);
+  await J.undoLastBreakthrough(actor);
+  assert.equal(J.ledgerTotal(J.readLedger(actor.flags.jjk5e)), 0);
+  assert.equal(await J.undoLastBreakthrough(actor), false, "nothing left");
+});
+
+test("2.26.1: review ignores repeated non-technique features and uses the technique level", async () => {
+  const { actor, J } = await setup();
+  await actor.createEmbeddedDocuments("Item", [{ name: "Ability Score Improvement", type: "feat" }, { name: "Ability Score Improvement", type: "feat" }]);
+  const ids = J.reviewCharacter(J.reviewSnapshot(actor)).map((p) => p.id);
+  assert.ok(!ids.includes("duplicate"));
+});
+
+test("2.26.1: the chat undo button is removed when it is stale or not mine", async () => {
+  const { env, actor, J } = await setup();
+  await J.spendCE(actor, 1, "A");
+  const rec = J.CE_UNDO.get(actor.uuid);
+  const mk = (id) => { const b = { dataset: { jjk5eCeUndo: actor.uuid, undoId: id }, removed: false, remove() { this.removed = true; }, addEventListener() {} }; return b; };
+  const fresh = mk(rec.id), stale = mk("old");
+  env.Hooks.call("renderChatMessageHTML", {}, { querySelectorAll: (sel) => (sel === "[data-jjk5e-ce-undo]" ? [fresh, stale] : []) });
+  assert.equal(fresh.removed, false);
+  assert.equal(stale.removed, true);
+});

@@ -39,3 +39,11 @@ test("cancel does nothing; level 1 is refused", async () => {
   assert.equal(low.calls.length, 0);
   assert.match(low.env.notes.at(-1)[1], /LevelDown\.Min|nivel 1|level 1/);
 });
+
+test("2.26.1: a closed level-down manager does not lower XP on a later level-up", async () => {
+  const { env, actor, J } = await setup(5, 14000);
+  env.prompts.push(true);
+  await J.levelDown(actor);               // manager closed without finishing: level stays 5
+  env.Hooks.call("dnd5e.advancementManagerComplete", { actor }); await env.settle();
+  assert.equal(actor.system.details.xp.value, 14000);
+});
