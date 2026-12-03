@@ -1,4 +1,12 @@
 # Changelog
+## 2.28.1 - Revisión de la compatibilidad
+Segunda revisión contra el código de Automated Animations 4, Calendaria, Splatter y Carousel 5.
+- **Calendaria:** las notas de votos se creaban visibles para todos los jugadores, incluso las de votos privados (solo para el DJ). Ahora esos votos tienen notas solo para el DJ, y los votos públicos siguen visibles.
+- **Descanso de grupo:** sin Calendaria, la 2.28.0 hacía que dnd5e avanzara 8 horas el reloj. Ahora el primer descanso se comporta como siempre (Calendaria lo avanza si está configurado así; dnd5e solo, no), y el resto no lo avanza.
+- **Automated Animations:**
+  - Los efectos activos de rasgos JJK (por ejemplo, los aplicados por Cursed Buds) también usan los efectos del módulo, en lugar de las coincidencias de D&D5e Animations como «Curse».
+  - Una animación personalizada solo cuenta si Automated Animations la usaría: activada, no desactivada y con su esquema actual (versión 5).
+- **Splatter:** las invocaciones de técnicas JJK también sangran tinta.
 ## 2.28.0 - Compatibilidad con otros módulos
 Revisado contra el código de cada módulo, en las versiones que usa la mesa.
 - **D&D5e Animations 3.3.0 / Automated Animations.** Los presets de D&D5e Animations reconocen partes de nombres (por ejemplo «Curse», «Lash», «Lance» o «Bless») y alcanzaban **416 rasgos JJK**. Esos rasgos tomaban una animación equivocada y se quedaban sin la del módulo. Ahora los objetos JJK usan los efectos de energía maldita del módulo, salvo que les hayas personalizado la animación en Automated Animations. Las armas normales (como una katana) siguen con su preset; solo la opción Golpe maldito usa el efecto JJK. Se puede desactivar en el ajuste *Animaciones JJK antes que los presets de Automated Animations*.

@@ -8114,7 +8114,12 @@ Hooks.once("ready", () => {
 // Automated Animations (and the D&D5e Animations presets it loads): JJK items keep the module's own effects.
 Hooks.on("AutomatedAnimations-WorkflowStart", (data) => {
   try {
-    if (aaShouldDefer({ item: data?.item, activity: data?.activity, enabled: setting("jjkAnimationsFirst") !== false })) data.stopWorkflow = true;
+    let originItem = null;
+    if (data?.activeEffect && data.item?.origin) {
+      try { const o = fromUuidSync(data.item.origin); originItem = o?.documentName === "Item" ? o : (o?.item ?? null); } catch { originItem = null; }
+    }
+    if (aaShouldDefer({ item: data?.item, activity: data?.activity, activeEffect: !!data?.activeEffect, originItem,
+      enabled: setting("jjkAnimationsFirst") !== false })) data.stopWorkflow = true;
   } catch (err) { reportError("automated animations", err); }
 });
 // Splatter: barrier markers do not bleed, cursed spirits bleed violet, shikigami and summons bleed ink.
@@ -8154,6 +8159,7 @@ async function syncCalendarNotesOnce(actor) {
     if (!date) continue;
     const name = e.kind === "vow" ? t("Compat.VowEnds", { actor: actor.name, vow: e.name }) : t("Compat.ExhaustionEnds", { actor: actor.name });
     const note = await api.createNote({ name, content: "", startDate: date, allDay: false, icon: "fas fa-handshake", color: "#7952e7",
+      visibility: e.visibility ?? "visible",
       subjects: [actor.uuid], openSheet: false }).catch((err) => { reportError("calendaria note", err); return null; });
     if (note?.id) next[e.key] = { id: note.id, at: e.at };
   }

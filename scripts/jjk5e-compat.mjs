@@ -9,11 +9,21 @@
  * global list with partial-name matches ("Curse", "Lash", "Lance"…) that catch hundreds of JJK names, so a JJK item
  * only uses Automated Animations when the item or activity has its own customized animation there.
  */
-export function aaShouldDefer({ item, activity, enabled = true } = {}) {
+export function aaShouldDefer({ item, activity, enabled = true, activeEffect = false, originItem = null } = {}) {
   if (!enabled || !item) return false;
-  const aa = item.flags?.autoanimations, aaAct = activity?.flags?.autoanimations;
-  if ((aa?.isEnabled && aa?.isCustomized) || (aaAct?.isEnabled && aaAct?.isCustomized)) return false;
+  if (aaCustomized(item.flags?.autoanimations) || aaCustomized(activity?.flags?.autoanimations)) return false;
+  if (activeEffect) {
+    // Active effects: JJK's own effects, effects carried by a JJK item, or applied by one (origin).
+    const parent = item.parent?.documentName === "Item" ? item.parent : null;
+    return !!item.flags?.jjk5e || isJJKAnimated(parent) || isJJKAnimated(originItem);
+  }
   return isJJKAnimated(item, activity);
+}
+/** Automated Animations uses an item's own animation only when it is customized, enabled and in its current schema (5). */
+export const AA_SCHEMA_VERSION = 5;
+export function aaCustomized(flags) {
+  return !!flags && flags.isCustomized === true && flags.isEnabled !== false && !flags.killAnim
+    && Number(flags.version) >= AA_SCHEMA_VERSION;
 }
 /** Module items (compendium revision or technique), and the Cursed Strike activity added to any weapon. */
 export function isJJKAnimated(item, activity) {
@@ -33,14 +43,17 @@ export function splatterColor({ tokenFlags = {}, actorFlags = {}, creatureType =
   if (tokenFlags.splatter?.bloodColor) return null;
   if (actorFlags.jjk5e?.barrierMarker || tokenFlags.jjk5e?.barrierMarker) return SPLATTER_COLORS.none;
   if (actorFlags.jjk5e?.curse || itemNames.includes("Spiritual Nature") || itemNames.includes("Naturaleza espiritual")) return SPLATTER_COLORS.curse;
-  if (tokenFlags.jjk5e?.summonedBy || actorFlags.jjk5e?.personalFor || actorFlags.jjk5e?.shikigami) return SPLATTER_COLORS.shikigami;
+  if (tokenFlags.jjk5e?.summonedBy || tokenFlags.jjk5e?.summon || actorFlags.jjk5e?.personalFor || actorFlags.jjk5e?.shikigami) return SPLATTER_COLORS.shikigami;
   return null;
 }
 
 /* ------------------------------------------------------------------ Calendaria */
-/** Rest options per actor of a group rest: only the first one advances the world clock. */
+/**
+ * Rest options per actor of a group rest. The first rest keeps the default (Calendaria advances the clock when it is
+ * set to; plain dnd5e does not); every other one says advanceTime: false, which both dnd5e and Calendaria respect.
+ */
 export function groupRestOptions(index, kind) {
-  return { dialog: false, chat: true, advanceTime: index === 0, ...(kind === "long" ? { newDay: true } : {}) };
+  return { dialog: false, chat: true, ...(index > 0 ? { advanceTime: false } : {}), ...(kind === "long" ? { newDay: true } : {}) };
 }
 /**
  * Calendar notes the JJK data needs: the end of each active vow with a time duration and the end of the mutual-vow
@@ -51,9 +64,11 @@ export function jjkCalendarEvents({ vows = [], exhaustion = null } = {}) {
   for (const v of vows) {
     const d = v?.duration;
     if (!v?.id || !v.active || v.broken || !(Number(d?.seconds) > 0) || !Number.isFinite(Number(d?.since))) continue;
-    out.push({ key: `vow:${v.id}`, kind: "vow", name: v.name || v.title || "Binding Vow", at: Number(d.since) + Number(d.seconds) });
+    // A vow only the GM sees ("gm" visibility) gets a GM-only note; Calendaria's "visible" notes are open to every player.
+    out.push({ key: `vow:${v.id}`, kind: "vow", name: v.name || v.title || "Binding Vow", at: Number(d.since) + Number(d.seconds),
+      visibility: v.visibility === "gm" ? "secret" : "visible" });
   }
-  if (exhaustion && Number.isFinite(Number(exhaustion.expiry))) out.push({ key: "mutualVowExhaustion", kind: "exhaustion", at: Number(exhaustion.expiry) });
+  if (exhaustion && Number.isFinite(Number(exhaustion.expiry))) out.push({ key: "mutualVowExhaustion", kind: "exhaustion", at: Number(exhaustion.expiry), visibility: "visible" });
   return out;
 }
 /** What to create and delete to go from the notes we made (key → note id) to the events we want. */
