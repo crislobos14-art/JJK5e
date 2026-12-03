@@ -2291,6 +2291,9 @@
       "ReferenceEmpty": "No se encontró nada para «{q}».",
       "ReferenceFound": "{n} página(s) para «{q}»:",
       "ImportOrPaste": "…o pega el JSON:"
+    },
+    "CursedStrike": {
+      "Activity": "Golpe maldito (1+ EM): +{dice} necrótico por EM"
     }
   }
 }
