@@ -1,4 +1,11 @@
 # Changelog
+## 2.25.0 - Herramientas rápidas de PNJ
+- **Energía maldita en cualquier PNJ.** Las fichas de PNJ sin reserva de EM muestran el botón **Dar energía maldita** bajo los PG. Crea la reserva con un máximo sugerido según el VD (3 × VD + 4, como mínimo 4), que puedes cambiar. Después aparece el medidor de EM normal.
+- **Fila rápida en la ficha de PNJ:**
+  - **Avances:** el DJ los suma o resta con − y +. Quedan en el registro de avances.
+  - **RCT:** desbloquea la Técnica Maldita Inversa con un clic.
+  - **Ataque múltiple:** elige cuántos ataques (de 2 a 8) y con qué arma o rasgo, o con cualquiera de sus ataques. Crea o actualiza un único rasgo *Ataque múltiple*.
+- **Ajuste nuevo:** *Herramientas rápidas de PNJ* (activado por defecto). API: `addNpcCE`, `setNpcMultiattack` y `addNpcQuick`.
 ## 2.24.15 - Bajar de nivel
 - **Bajar de nivel.** Nuevo botón en la franja JJK de la ficha y en el menú JJK. Pregunta qué clase baja (si hay varias) y pide confirmación. Después usa el gestor de avances de D&D 5e para quitar un nivel y deshacer sus PG, rasgos y elecciones. Al terminar, la experiencia que sobra baja al inicio del nuevo nivel. Si cierras el gestor sin terminar, no cambia nada. Una clase en nivel 1 no se puede bajar, porque se borraría la clase. API: `game.modules.get("jjk5e").api.levelDown(actor)`.
 ## 2.24.14 - Correcciones de Output, Chaos y Sealed Ink

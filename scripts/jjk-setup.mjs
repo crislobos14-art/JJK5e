@@ -13,7 +13,7 @@ const setting = (key, fallback = null) => { try { return game.settings.get(ID, k
 
 /* ------------------------------------------------------------------ settings by feature (pure) */
 export const FEATURE_GROUPS = [
-  ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter",
+  ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoTokenBar", "turnSummary",
     "autoExpire", "enableSummoning"]],

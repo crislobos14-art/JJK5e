@@ -774,6 +774,10 @@
       "summonBlackFlash": {
         "Name": "Summons can Black Flash",
         "Hint": "Off by default: V.6 gives Black Flash to sorcerers. On: a summon's melee critical also rolls for a Black Flash (and records its own breakthroughs)."
+      },
+      "npcQuick": {
+        "Name": "NPC quick tools",
+        "Hint": "Under the HP of NPC sheets: give cursed energy, add or remove breakthroughs (GM), unlock RCT and set a multiattack."
       }
     },
     "Feats": {
@@ -2196,6 +2200,23 @@
       "Min": "Every class is at level 1: removing it would delete the class.",
       "NeedAdvancements": "Turn on D&D 5e advancements to level down and undo that level's HP, features and choices.",
       "Confirm": "{name}: {cls} goes from level {from} to {to}. D&D 5e removes the HP, features and choices of that level, and experience above the new level drops to its start."
+    },
+    "NpcQuick": {
+      "CE": "Give cursed energy",
+      "CEHow": "Maximum cursed energy for this NPC (suggested for its CR: {n}).",
+      "BTMore": "Add a breakthrough",
+      "BTLess": "Remove a breakthrough",
+      "RCT": "Unlock Reverse Cursed Technique",
+      "Reason": "NPC quick tools",
+      "Multi": "Set multiattack",
+      "MultiShort": "Multiattack",
+      "MultiName": "Multiattack",
+      "MultiCount": "Attacks per action",
+      "MultiWith": "With",
+      "MultiAnyOption": "Any of its attacks",
+      "MultiText": "The NPC makes {n} attacks with {name}.",
+      "MultiAny": "The NPC makes {n} attacks.",
+      "Save": "Save"
     }
   }
 }
