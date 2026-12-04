@@ -23,6 +23,65 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "CF1p2QLls1qVEIHf": {
+    "_id": "CF1p2QLls1qVEIHf",
+    "type": "heal",
+    "name": "Defensive Form as Fortress: temporary HP = 4 × your current CE",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "K4E9t1G1jNWSNvAh",
+      "onSave": false
+     }
+    ],
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "temphp"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "4 * @jjk.ce"
+     },
+     "scaling": {
+      "number": 1
+     }
+    }
+   }
   }
  },
  "flags": {
@@ -41,10 +100,49 @@
    "forTechniques": [
     "Triple Core"
    ],
-   "rev": "d58a9efd38"
+   "rev": "31a04cddc7",
+   "automationNotes": "The resistance ends when the temporary hit points are gone (automatic)."
   }
  },
  "folder": "82rPUBoGJ4IokyPC",
  "sort": 300,
- "_key": "!items!pG10aClodKwGc3Mu"
+ "_key": "!items!pG10aClodKwGc3Mu",
+ "effects": [
+  {
+   "_id": "K4E9t1G1jNWSNvAh",
+   "name": "Fortress: resistant to bludgeoning, piercing, slashing",
+   "img": "modules/jjk5e/icons/techniques/triple-core.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "bludgeoning"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "piercing"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "slashing"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "endsWithTempHP": true
+    }
+   },
+   "_key": "!items.effects!pG10aClodKwGc3Mu.K4E9t1G1jNWSNvAh"
+  }
+ ]
 }

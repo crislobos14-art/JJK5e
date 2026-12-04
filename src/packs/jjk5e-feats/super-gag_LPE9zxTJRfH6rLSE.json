@@ -51,7 +51,13 @@
      "value": "1",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "OX6xWlRwdfooWae5",
+      "onSave": false
+     }
+    ]
    },
    "w5K5QTjL35xhH2GJ": {
     "_id": "w5K5QTjL35xhH2GJ",
@@ -105,10 +111,35 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "9e7d987840"
+   "rev": "8291b07737"
   }
  },
  "folder": "ofzydWsjnAAHHzU3",
  "sort": 200,
- "_key": "!items!LPE9zxTJRfH6rLSE"
+ "_key": "!items!LPE9zxTJRfH6rLSE",
+ "effects": [
+  {
+   "_id": "OX6xWlRwdfooWae5",
+   "name": "Written on your Face",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.disadvantage.attack.all",
+     "mode": 0,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "description": "<p>Disadvantage on attack rolls against anyone who can see its face; its intentions show as doodles.</p>",
+   "flags": {},
+   "_key": "!items.effects!LPE9zxTJRfH6rLSE.OX6xWlRwdfooWae5"
+  }
+ ]
 }

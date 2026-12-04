@@ -54,8 +54,8 @@
    },
    "W2RKS4D4JHU27dIM": {
     "_id": "W2RKS4D4JHU27dIM",
-    "type": "utility",
-    "name": "Special (1 CE)",
+    "type": "damage",
+    "name": "Transfer the pain (1 CE): 2 × CE modifier force or necrotic",
     "sort": 100000,
     "activation": {
      "type": "special",
@@ -80,6 +80,29 @@
     },
     "duration": {
      "units": "inst"
+    },
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force",
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "2 * @jjk.cemod"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     }
    }
   },
@@ -104,7 +127,7 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "792f4d47e9"
+   "rev": "13db462e78"
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

@@ -190,7 +190,17 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "644ad19179"
+   "rev": "13285a886e",
+   "failBy": {
+    "PjW4MhuJXtZcWTEL": [
+     {
+      "by": 5,
+      "effects": [
+       "9ATjKQTt50dNppjs"
+      ]
+     }
+    ]
+   }
   }
  },
  "effects": [

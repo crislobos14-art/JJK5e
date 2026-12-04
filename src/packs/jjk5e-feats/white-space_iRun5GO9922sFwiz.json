@@ -67,7 +67,12 @@
    "forTechniques": [
     "Projection Sorcery"
    ],
-   "rev": "50eab3f2e0"
+   "rev": "33353f8814",
+   "damageReaction": {
+    "activity": "wULP20V5Tn2w6el5",
+    "formula": "(2 + @jjk.cemod)d10",
+    "label": "White Space"
+   }
   }
  },
  "folder": "CFoGNkravs7kgdkV",

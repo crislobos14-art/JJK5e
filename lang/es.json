@@ -839,6 +839,14 @@
       "autoUpdateAutomation": {
         "Name": "Actualizar la automatización de las fichas al actualizar el módulo",
         "Hint": "Una vez por versión del módulo, el cliente del DJ actualiza la automatización JJK de todas las fichas (solo objetos sin añadidos locales). Sin esto, los arreglos solo llegan a una ficha al pulsar Actualizar automatización."
+      },
+      "nativeOverTime": {
+        "Name": "Efectos por turno sin Midi-QOL",
+        "Hint": "Sin Midi-QOL, al inicio o al final del turno de una criatura el DJ publica una tarjeta con sus efectos que repiten una salvación o hacen daño cada turno (apresado por hielo, Rain of Light, Irradiated Light, sangrado…), con un botón para tirar. Una salvación superada termina el efecto."
+      },
+      "damageReactions": {
+        "Name": "Reacciones contra el daño",
+        "Hint": "Cuando una criatura con una reacción que reduce daño (Kinetic Absorption, Titan's Grasp, White Space, Absorb de Dark Vortex…) recibe daño, su dueño ve una tarjeta para usarla: gasta el coste, tira la reducción y devuelve los puntos de golpe."
       }
     },
     "Feats": {
@@ -2437,6 +2445,29 @@
     },
     "Exhaustion": {
       "Added": "gana {n} nivel(es) de agotamiento (ahora {total})."
+    },
+    "FailBy": {
+      "Applied": "falló la salvación por {n}: {effects}."
+    },
+    "OverTime": {
+      "TitleStart": "Inicio del turno",
+      "TitleEnd": "Final del turno",
+      "Save": "Salvación de {ability}, CD {dc}",
+      "Damage": "{formula} {type}",
+      "Roll": "Tirar",
+      "RollDamage": "Tirar daño",
+      "Ended": "{name} termina."
+    },
+    "Corruption": {
+      "Name": "Corrupción Mental",
+      "Hint": "Faceless God: Corrupción Mental. −5/+5 la ajustan.",
+      "Up": "Subir la Corrupción Mental un 5 %",
+      "Down": "Bajar la Corrupción Mental un 5 %"
+    },
+    "DamageReaction": {
+      "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",
+      "Used": "Esta criatura ya usó su reacción este asalto.",
+      "Result": "{label}: {n} de daño evitado"
     }
   }
 }

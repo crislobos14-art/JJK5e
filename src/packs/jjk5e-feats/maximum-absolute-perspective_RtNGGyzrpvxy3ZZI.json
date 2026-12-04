@@ -23,8 +23,8 @@
   "activities": {
    "hNxdeIY6wB70pybA": {
     "_id": "hNxdeIY6wB70pybA",
-    "type": "utility",
-    "name": "Action (10 CE)",
+    "type": "save",
+    "name": "Action (10 CE): CE save at disadvantage or fooled for 1 minute",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -45,6 +45,85 @@
      "value": "1",
      "units": "minute",
      "concentration": false
+    },
+    "save": {
+     "ability": [
+      "wis",
+      "cha"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "BPqhSsKkgneWhCXN",
+      "onSave": false
+     }
+    ]
+   },
+   "5eTNqTjccswcW8MH": {
+    "_id": "5eTNqTjccswcW8MH",
+    "type": "damage",
+    "name": "Harmful illusion (once per turn): (proficiency)d6 psychic",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "psychic"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(@prof)d6"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     }
    }
   },
@@ -68,10 +147,28 @@
    "forTechniques": [
     "Illusive Mirage"
    ],
-   "rev": "d2aa891d93"
+   "rev": "46f65b50bb"
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",
  "sort": 300,
- "_key": "!items!RtNGGyzrpvxy3ZZI"
+ "_key": "!items!RtNGGyzrpvxy3ZZI",
+ "effects": [
+  {
+   "_id": "BPqhSsKkgneWhCXN",
+   "name": "Fooled senses (Absolute Perspective)",
+   "img": "modules/jjk5e/icons/techniques/illusive-mirage.svg",
+   "statuses": [],
+   "changes": [],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "description": "<p>Automatically fails checks to see through your illusions; harmful illusions can deal (proficiency)d6 psychic once per turn.</p>",
+   "flags": {},
+   "_key": "!items.effects!RtNGGyzrpvxy3ZZI.BPqhSsKkgneWhCXN"
+  }
+ ]
 }

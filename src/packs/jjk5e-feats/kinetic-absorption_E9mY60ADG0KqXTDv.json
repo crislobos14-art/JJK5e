@@ -67,7 +67,17 @@
    "forTechniques": [
     "Fa Jin"
    ],
-   "rev": "01184c2361"
+   "rev": "0023cb0822",
+   "damageReaction": {
+    "activity": "onP8BwiFSEOWGej5",
+    "formula": "@jjk.cescore",
+    "types": [
+     "bludgeoning",
+     "piercing",
+     "slashing"
+    ],
+    "label": "Kinetic Absorption"
+   }
   }
  },
  "folder": "qac6h84zrmqbsWnq",

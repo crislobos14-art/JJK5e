@@ -222,7 +222,17 @@
    },
    "automationNotes": "Reaction: reduce the triggering damage by a Gravity System damage roll (GM applies). Perfect Gravity (18th) disadvantage/exhaustion is GM-ruled.",
    "automation": "automated",
-   "rev": "5586d45c6a"
+   "rev": "b2c6fdfdda",
+   "failBy": {
+    "Was3HiWmu550Xw12": [
+     {
+      "by": 5,
+      "effects": [
+       "sgmin0zXG0pa5Mm7"
+      ]
+     }
+    ]
+   }
   }
  },
  "effects": [

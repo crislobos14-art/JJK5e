@@ -119,3 +119,20 @@ export function stepsFor(activity, moment) {
   const c = choreoFor(activity);
   return (c?.[moment] ?? []).map((s) => ({ ...s, delay: Math.max(0, Math.min(3000, Number(s.delay) || 0)) }));
 }
+
+/** The sound a staged step makes (pure, tested): light shapes have their own, the dark folds in. One per shape and moment. */
+export const STEP_SOUNDS = ["beam", "rain", "streak", "flare", "dark"];
+export function soundFor(step) {
+  if (!step) return null;
+  if (["beam", "rain", "streak", "flare"].includes(step.shape)) return step.shape;
+  if (["smoke", "vortex"].includes(step.shape) && [DARK, DUSK].includes(step.color)) return "dark";
+  return null;
+}
+export function soundSteps(steps = []) {
+  const seen = new Set(), out = [];
+  for (const s of steps) {
+    const name = soundFor(s);
+    if (name && !seen.has(name)) { seen.add(name); out.push({ name, delay: Math.max(0, Number(s.delay) || 0) }); }
+  }
+  return out;
+}

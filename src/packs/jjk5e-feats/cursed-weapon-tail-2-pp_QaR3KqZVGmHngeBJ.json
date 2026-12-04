@@ -24,7 +24,7 @@
    "EWOYocikkp7cWCvj": {
     "_id": "EWOYocikkp7cWCvj",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Tail swipe with CE (reaction, 1 CE): +1d6 +2 (+4 at 10th) AC",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -43,6 +43,55 @@
     "target": {},
     "duration": {
      "units": "inst"
+    },
+    "roll": {
+     "formula": "1d6 + 2 + 2 * floor(min(@details.level, 10) / 10)",
+     "name": "Add to your AC against this attack",
+     "prompt": false,
+     "visible": true
+    }
+   },
+   "KqoXuKpxpW0nmvyc": {
+    "_id": "KqoXuKpxpW0nmvyc",
+    "type": "utility",
+    "name": "Tail swipe (reaction): +1d6 AC against this attack",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "roll": {
+     "formula": "1d6",
+     "name": "Add to your AC against this attack",
+     "prompt": false,
+     "visible": true
     }
    }
   },
@@ -64,7 +113,7 @@
      ]
     ]
    },
-   "rev": "f481ec8e67"
+   "rev": "daab71f868"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

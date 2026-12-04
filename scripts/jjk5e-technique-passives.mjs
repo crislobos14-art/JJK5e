@@ -233,3 +233,45 @@ export function frostbiteChanges() {
     { key: "system.bonuses.abilities.check", mode: 2, value: "-2" }
   ];
 }
+
+/* ---- "If it fails the save by 5 or more" ---- */
+/**
+ * The effects a failed save earns by its margin (pure, tested). `tiers` = [{ by: 5, effects: [...] }, …]; every tier
+ * the margin reaches applies, so tiers stack (Cursed Spirit Absorption: +1 at 5, +1 more at 10).
+ */
+export function marginOutcomes(tiers, total, dc) {
+  const t = Number(total), d = Number(dc);
+  if (!Array.isArray(tiers) || !Number.isFinite(t) || !Number.isFinite(d) || t >= d) return [];
+  const margin = d - t;
+  return tiers.filter((x) => Number(x?.by) > 0 && margin >= Number(x.by)).flatMap((x) => x.effects ?? []);
+}
+
+/* ---- Midi-QOL OverTime without Midi ---- */
+/** Parses a flags.midi-qol.OverTime value into the fields the module resolves natively (pure, tested). */
+export function parseOverTime(value) {
+  const out = {};
+  for (const part of String(value ?? "").split(/,\s*(?=[A-Za-z]+\s*=)/)) {
+    const m = part.match(/^\s*([A-Za-z]+)\s*=\s*([\s\S]*?)\s*$/);
+    if (m) out[m[1]] = m[2].replace(/^"(.*)"$/, "$1");
+  }
+  const dc = Number(out.saveDC);
+  return {
+    turn: out.turn === "end" ? "end" : "start",
+    label: out.label ?? "",
+    rollType: ["skill", "check"].includes(out.rollType) ? out.rollType : "save",
+    ability: out.saveAbility && !/^JJK/.test(out.saveAbility) ? out.saveAbility.split("|")[0] : null,
+    dc: Number.isFinite(dc) ? dc : null,
+    damageRoll: out.damageRoll ?? null,
+    damageType: out.damageType ?? null,
+    saveDamage: ["halfdamage", "fulldamage"].includes(out.saveDamage) ? out.saveDamage : "nodamage",
+    saveRemove: out.saveRemove !== "false",
+    removeAfter: out.removeCondition === "true"
+  };
+}
+/** Damage after the roll: full on a failure, by saveDamage on a success (pure, tested). */
+export function overTimeDamage(spec, rolled, saved) {
+  const n = Math.max(0, Math.floor(Number(rolled) || 0));
+  if (!spec?.damageRoll) return 0;
+  if (!spec.ability || saved === null || saved === undefined || !saved) return n;
+  return spec.saveDamage === "fulldamage" ? n : spec.saveDamage === "halfdamage" ? Math.floor(n / 2) : 0;
+}

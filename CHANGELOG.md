@@ -1,4 +1,27 @@
 # Changelog
+## 2.30.0 - Automatización de mesa: márgenes, turnos sin Midi, reacciones y sonidos
+- **«Si falla por 5 o más» automático:** el módulo resta la tirada de la CD y aplica el resultado extra. Funciona con Midi-QOL y con las salvaciones nativas de la tarjeta. Afecta a:
+  - Gravity System y Dehydration: 1 nivel de agotamiento.
+  - Cursed Spirit Absorption: +1 nivel al fallar por 5 o más y otro +1 al fallar por 10 o más.
+  - Sky Destruction: aturdido.
+  - Maximum: Conflagration: quemaduras graves.
+  - Heat Extinguishment: velocidad 0 hasta el final de su turno. Es nuevo y también tiene botón manual.
+- **Efectos de cada turno sin Midi-QOL** (ajuste «Efectos por turno sin Midi-QOL»):
+  - Al inicio o al final del turno, el DJ publica una tarjeta con los efectos que repiten salvación o hacen daño, como el apresado por hielo, Rain of Light, Irradiated Light, el sangrado o 1000 Needles.
+  - El dueño o el DJ pulsan «Tirar»: el módulo tira la salvación o la prueba, aplica el daño según el resultado y termina el efecto si la salvación se supera.
+- **Corrupción Mental en el panel JJK:** muestra el porcentaje con botones −5 y +5. Bajarla a 0 la limpia. El efecto resumen ya sale traducido.
+- **Reacciones contra el daño** (ajuste «Reacciones contra el daño»):
+  - Al recibir daño, su dueño ve una tarjeta para usar la reacción: Defensive Form, Absorb de Dark Vortex, Kinetic Absorption (solo contundente, perforante o cortante), White Space o Flow.
+  - El botón gasta la EM, tira la reducción y devuelve los PG. Solo se puede una vez por asalto.
+- **Sonidos por momento de la animación**, generados por código: rayo, lluvia, estela, destello y oscuridad. Suenan junto a las animaciones de Dark and Light, para el mismo público.
+- **Dotes automatizadas:**
+  - Blessing of the Hydra: una resistencia o inmunidad a elegir durante 1 hora.
+  - Maximum: Fortress: PG temporales = 4 × EM actual, con resistencia contundente, perforante y cortante que se quita sola al acabarse esos PG.
+  - Maximum: Absolute Perspective: salvación de EM, engañado 1 minuto y (competencia)d6 psíquico.
+  - Super Gag, Written on your Face: desventaja en los ataques.
+  - Cursed Weapon: Tail: tirada para sumar a la CA, con y sin EM.
+  - Tides of Harmony: la reacción de 1d6.
+  - Maximum: Antithesis: daño de fuerza o necrótico igual a 2 × mod. EM.
 ## 2.29.23 - Verificación de los últimos cambios
 Revisión de las versiones 2.29.13 a 2.29.22, con pruebas de punta a punta que crean y borran efectos y objetos y disparan los hooks reales:
 - La Corrupción Mental se acumula y se limpia.

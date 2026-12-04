@@ -839,6 +839,14 @@
       "autoUpdateAutomation": {
         "Name": "Update sheet automation after a module update",
         "Hint": "Once per module version, the GM's client updates the JJK automation of every sheet (only items without local additions). Without it, fixes reach a sheet only when someone presses Update automation."
+      },
+      "nativeOverTime": {
+        "Name": "Turn effects without Midi-QOL",
+        "Hint": "Without Midi-QOL, at the start or end of a creature's turn the GM posts a card for its effects that repeat a save or deal damage every turn (restrained by ice, Rain of Light, Irradiated Light, bleeding…), with a button to roll. A successful save ends the effect."
+      },
+      "damageReactions": {
+        "Name": "Damage reactions",
+        "Hint": "After a creature with a damage-reducing reaction (Kinetic Absorption, Titan's Grasp, White Space, Dark Vortex Absorb…) takes damage, its owner gets a card to use it: it spends the cost, rolls the reduction and gives back the hit points."
       }
     },
     "Feats": {
@@ -2437,6 +2445,29 @@
     },
     "Exhaustion": {
       "Added": "gains {n} level(s) of exhaustion (now {total})."
+    },
+    "FailBy": {
+      "Applied": "failed the save by {n}: {effects}."
+    },
+    "OverTime": {
+      "TitleStart": "Start of turn",
+      "TitleEnd": "End of turn",
+      "Save": "{ability} save, DC {dc}",
+      "Damage": "{formula} {type}",
+      "Roll": "Roll",
+      "RollDamage": "Roll damage",
+      "Ended": "{name} ends."
+    },
+    "Corruption": {
+      "Name": "Mental Corruption",
+      "Hint": "Faceless God: Mental Corruption. −5/+5 adjust it.",
+      "Up": "Raise Mental Corruption by 5%",
+      "Down": "Lower Mental Corruption by 5%"
+    },
+    "DamageReaction": {
+      "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",
+      "Used": "This creature already used its reaction this round.",
+      "Result": "{label}: {n} damage prevented"
     }
   }
 }

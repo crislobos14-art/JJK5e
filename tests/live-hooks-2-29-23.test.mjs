@@ -22,7 +22,7 @@ test("Mental Corruption: two +25% markers stack to 50%, markers vanish, deleting
   const summary = target.effects.find((e) => e.flags?.jjk5e?.mentalCorruptionState !== undefined);
   assert.ok(summary, "summary exists");
   assert.equal(summary.flags.jjk5e.mentalCorruptionState, 50);
-  assert.equal(summary.name, "Mental Corruption 50%");
+  assert.match(summary.name, / 50%$/);
   assert.ok(!target.effects.some((e) => e.flags?.jjk5e?.mentalCorruption), "markers removed");
   assert.deepEqual(target.getFlag("jjk5e", "mentalCorruption"), { up: 50, down: 0, mania: false });
   await summary.delete();
@@ -75,4 +75,42 @@ test("Frostbite: the ice's restrained brings −2 and 1 temporary exhaustion, an
   await r.delete();
   await settle();
   assert.ok(!target.effects.some((e) => e.flags?.jjk5e?.frostbiteOf), "Frostbite removed");
+});
+
+test("2.30.0: the panel's ±5 moves the corruption and back to zero clears it", async () => {
+  const { env, J } = await setup();
+  const a = env.addActor({ type: "character", name: "PC" });
+  assert.equal(await J.adjustCorruption(a, 5), 5);
+  assert.equal(await J.adjustCorruption(a, 5), 10);
+  assert.ok(a.effects.some((e) => e.flags?.jjk5e?.mentalCorruptionState === 10));
+  assert.equal(await J.adjustCorruption(a, -5), 5);
+  assert.equal(await J.adjustCorruption(a, -5), 0);
+  assert.equal(a.getFlag("jjk5e", "mentalCorruption"), undefined);
+  assert.ok(!a.effects.some((e) => e.flags?.jjk5e?.mentalCorruptionState !== undefined));
+});
+
+test("2.30.0: a damage reaction spends its CE, rolls the reduction and gives the HP back", async () => {
+  const { env, J } = await setup();
+  const a = env.addActor({ type: "character", name: "PC", system: { attributes: { hp: { value: 10, max: 40 } }, abilities: { wis: { value: 16, mod: 3 }, cha: { value: 10, mod: 0 } } },
+    items: [
+      { name: "Cursed Energy", type: "feat", system: { uses: { max: "10", spent: 0 } }, flags: { jjk5e: { cePool: true } } },
+      { name: "Kinetic Absorption", type: "feat", system: { activities: { onP8BwiFSEOWGej5: { _id: "onP8BwiFSEOWGej5", type: "utility", name: "Reaction (1 CE)" } } },
+        flags: { jjk5e: { ceCosts: { onP8BwiFSEOWGej5: 1 }, damageReaction: { activity: "onP8BwiFSEOWGej5", formula: "5", label: "Kinetic Absorption" } } } }] });
+  const item = a.items.find((i) => i.name === "Kinetic Absorption");
+  assert.equal(await J.useDamageReaction(a.uuid, item.id, 12), true);
+  assert.equal(a.system.attributes.hp.value, 15);
+  const pool = a.items.find((i) => i.flags?.jjk5e?.cePool);
+  assert.equal(Number(pool.system.uses.spent), 1);
+});
+
+test("2.30.0: Fortress's resistance ends with its temporary hit points", async () => {
+  const { env } = await setup();
+  const a = env.addActor({ type: "character", name: "PC", system: { attributes: { hp: { value: 20, max: 20, temp: 12 } } } });
+  await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Fortress", flags: { jjk5e: { endsWithTempHP: true } } }]);
+  await a.update({ "system.attributes.hp.temp": 4 });
+  await settle();
+  assert.ok(a.effects.some((e) => e.flags?.jjk5e?.endsWithTempHP));
+  await a.update({ "system.attributes.hp.temp": 0 });
+  await settle();
+  assert.ok(!a.effects.some((e) => e.flags?.jjk5e?.endsWithTempHP));
 });
