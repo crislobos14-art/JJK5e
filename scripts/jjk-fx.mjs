@@ -170,6 +170,7 @@ export const hasChoreo = (item, activity) => choreoOn() && !!choreoFor(activity)
  * Plays one moment of a choreography. The audience follows the caster (a hidden caster stays GM-only),
  * every effect stays on the caster's level, and a stretch over 0 px plays at the target instead.
  */
+const CHOREO_SOUND_AT = new Map();
 export function runChoreo(steps, { source = null, target = null, area = null } = {}) {
   if (!steps?.length || !choreoOn()) return 0;
   const anchor = source ?? target;
@@ -208,7 +209,12 @@ export function runChoreo(steps, { source = null, target = null, area = null } =
     // Each staged moment has its sound, heard by the same audience as the effect.
     if (played && setting("sfxEnabled", true)) {
       const vol = Math.max(0, Math.min(1, Number(setting("sfxVolume", 0.7))));
+      const now = Date.now();
       for (const snd of soundSteps(steps)) {
+        // One cast hitting six targets runs six choreographies: the same sound at the same moment plays once.
+        const key = `${snd.name}@${snd.delay}`;
+        if (now - (CHOREO_SOUND_AT.get(key) ?? -Infinity) < 300) continue;
+        CHOREO_SOUND_AT.set(key, now);
         const s = seq.sound?.()?.file?.(`${ROOT}/sounds/fx/${snd.name}.ogg`);
         if (!s) continue;
         s.volume?.(vol * 0.8);

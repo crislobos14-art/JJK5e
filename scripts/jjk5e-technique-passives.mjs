@@ -261,7 +261,8 @@ export function parseOverTime(value) {
     rollType: ["skill", "check"].includes(out.rollType) ? out.rollType : "save",
     ability: out.saveAbility && !/^JJK/.test(out.saveAbility) ? out.saveAbility.split("|")[0] : null,
     dc: Number.isFinite(dc) ? dc : null,
-    damageRoll: out.damageRoll ?? null,
+    // A JJK placeholder still in the formula (an effect that did not land through the module) is never rolled.
+    damageRoll: out.damageRoll && !/JJK/.test(out.damageRoll) ? out.damageRoll : null,
     damageType: out.damageType ?? null,
     saveDamage: ["halfdamage", "fulldamage"].includes(out.saveDamage) ? out.saveDamage : "nodamage",
     saveRemove: out.saveRemove !== "false",

@@ -118,3 +118,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **Reacciones contra el daño:** se declaran en `flags.jjk5e.damageReaction = { activity, formula, types?, label }`. Los tipos de daño se guardan en las opciones de `dnd5e.calculateDamage` y se leen en `dnd5e.applyDamage`. Hay una por asalto (`flags.jjk5e.reactionRound`) y el coste se toma de `ceCosts`.
   - **Sonidos:** `soundFor` y `soundSteps` dan un sonido por forma y momento. Se añaden a la misma secuencia de Sequencer con el mismo público. Los genera `SHAPE_SOUNDS` en `build-fx.py`, con `SFX_ONLY` para generar solo algunos.
   - **Efectos ligados a PG temporales:** `flags.jjk5e.endsWithTempHP`. El DJ los borra cuando los PG temporales llegan a 0.
+- **2.30.1:**
+  - **Márgenes de fallo:** se aplican una sola vez por uso y objetivo, con la clave `msg:<origen>` o `midi:<workflow>`.
+  - **OverTime nativo:** se marca como resuelto con `flags.jjk5e.overTimeDone` en el propio efecto, porque los jugadores no pueden editar la tarjeta del DJ. `safeFormula` cambia las referencias que faltan por 0.
+  - **Reacciones contra el daño:** cuentan la pérdida separada en PG y PG temporales (`dnd5e.preApplyDamage`). Admiten `whileConcentrating` y `applyEffects`.
