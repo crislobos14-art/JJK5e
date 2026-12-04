@@ -154,7 +154,17 @@
    },
    "automationNotes": "Damage: 2 × CE mod per creature/size it collides with (shown once — multiply).",
    "automation": "automated",
-   "rev": "48acf9a757"
+   "rev": "b524d68d5d",
+   "failBy": {
+    "VpOKyQ5a2t0ycPpz": [
+     {
+      "by": 5,
+      "effects": [
+       "qfUAwcHPjmpXMQzb"
+      ]
+     }
+    ]
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

@@ -24,7 +24,7 @@ import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -4260,6 +4260,7 @@ function panelHTML(actor, tab = "combat") {
         ${statusRow(!!zone, zone ? `${t("Zone.Name")} ×${zoneStacks}` : t("Zone.Name"), "clearZone", "gold")}
         ${statusRow(!!actor.getFlag(MODULE_ID, "pendingBlackFlash"), "Black Flash ×3", "clearBF", "gold")}
         ${sd ? statusRow(true, `<i class="fas fa-ghost"></i> ${t("Soul.Name")} −${sd}`, "clearSoul", "danger") : ""}
+        ${corruptionChip(actor)}
         ${activeGroups(actor).map((g) => `<span class="jjk-chip on">${t(`Group.${g}`)} <a data-action="endGroup" data-group="${g}" role="button" tabindex="0" data-tooltip="${t("Common.End")}" aria-label="${t("Common.End")}"><i class="fas fa-times"></i></a></span>`).join("")}
       </div>
       <div class="jjk-row">
@@ -4467,6 +4468,8 @@ const PANEL_ACTIONS = {
   updateAutomation: (actor) => updateAutomation(actor),
   burnoutRecovery: (actor) => burnoutRecovery(actor),
   clearSoul: (actor) => clearSoulDamage(actor),
+  corruptionUp: (actor) => adjustCorruption(actor, 5),
+  corruptionDown: (actor) => adjustCorruption(actor, -5),
   soulRCT: (actor) => healSoulWithRCT(actor),
   limbRCT: (actor) => healLimbWithRCT(actor),
   techniqueBuilder: (actor) => techniqueBuilder(actor),
@@ -11580,6 +11583,10 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "autoUpdateAutomation", { name: "JJK5E.Settings.autoUpdateAutomation.Name",
     hint: "JJK5E.Settings.autoUpdateAutomation.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "automationUpdatedFor", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(MODULE_ID, "nativeOverTime", { name: "JJK5E.Settings.nativeOverTime.Name",
+    hint: "JJK5E.Settings.nativeOverTime.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "damageReactions", { name: "JJK5E.Settings.damageReactions.Name",
+    hint: "JJK5E.Settings.damageReactions.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoDowned", { name: "JJK5E.Settings.autoDowned.Name",
     hint: "JJK5E.Settings.autoDowned.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZoneVisibility", { name: "JJK5E.Settings.domainZoneVisibility.Name",
@@ -16219,7 +16226,7 @@ async function writeCorruptionSummary(actor, led) {
   // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
   const exhaustion = led.mania ? corruptionExhaustion(total) : 0;
   const data = fxData({
-    name: `Mental Corruption ${total}%`, img: "icons/svg/daze.svg", changes: stage.changes, statuses: stage.statuses,
+    name: `${t("Corruption.Name")} ${total}%`, img: "icons/svg/daze.svg", changes: stage.changes, statuses: stage.statuses,
     description: stage.notes.length ? `<ul>${stage.notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "",
     flags: { [MODULE_ID]: { mentalCorruptionState: total, tempExhaustion: exhaustion || null } }
   });
@@ -16273,3 +16280,249 @@ async function addExhaustionOutcome(effect) {
   await chat(actor, `<p><strong>${esc(effect.name)}</strong>: ${t("Exhaustion.Added", { n, total: Math.min(6, cur + n) })}</p>`);
 }
 Hooks.on("createActiveEffect", (effect) => { addExhaustionOutcome(effect).catch((err) => console.warn(`${MODULE_ID} | exhaustion`, err)); });
+
+/* ---- "If it fails the save by 5 or more" (2.30.0) ----
+ * Items map a save activity to the extra effects a big failure earns: flags.jjk5e.failBy = { [activityId]: [{ by, effects }] }.
+ * Native dnd5e: the active GM reads each save message (type "save", system.activity, the roll's target DC).
+ * Midi-QOL: the workflow's client reads the failed saves at postCheckSaves and asks the GM to apply them. */
+async function applyMarginOutcome({ activityUuid, targetUuid, total }) {
+  if (!isActiveGM()) return false;
+  const activity = await fromUuid(activityUuid).catch(() => null);
+  const item = activity?.item;
+  const tiers = item?.flags?.[MODULE_ID]?.failBy?.[activity?.id];
+  const dc = Number(activity?.save?.dc?.value);
+  if (!tiers || !Number.isFinite(dc)) return false;
+  const ids = marginOutcomes(tiers, total, dc);
+  if (!ids.length) return false;
+  let target = await fromUuid(targetUuid).catch(() => null);
+  target = target?.actor ?? target;
+  if (target?.documentName !== "Actor") return false;
+  const data = ids.map((id) => item.effects.get(id)).filter(Boolean).map((e) => {
+    const d = e.toObject();
+    delete d._id;
+    Object.assign(d, { transfer: false, disabled: false, origin: item.uuid });
+    return fxData(d);
+  });
+  if (!data.length) return false;
+  await target.createEmbeddedDocuments("ActiveEffect", data);
+  await chat(target, `<p><strong>${esc(item.name)}</strong>: ${t("FailBy.Applied", { n: dc - Number(total), effects: esc(data.map((d) => d.name).join(", ")) })}</p>`);
+  return true;
+}
+GM_EXTRA.marginOutcome = async ({ actorUuid, activityUuid, targetUuid, total }) => {
+  const activity = await fromUuid(activityUuid).catch(() => null);
+  if (!activity?.item?.actor || activity.item.actor.uuid !== actorUuid) return false;   // only the caster's own activity
+  return applyMarginOutcome({ activityUuid, targetUuid, total });
+};
+TECH_ACTIONS.add("marginOutcome");
+Hooks.on("createChatMessage", (message) => {
+  // With Midi-QOL the workflow hook below owns it (Midi may also post save cards: never count a save twice).
+  if (!isActiveGM() || message?.type !== "save" || game.modules.get("midi-qol")?.active) return;
+  const activityUuid = message.system?.activity?.uuid;
+  const roll = message.rolls?.[0];
+  if (!activityUuid || !roll || !Number.isFinite(Number(roll.options?.target))) return;
+  const actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker);
+  if (!actor) return;
+  applyMarginOutcome({ activityUuid, targetUuid: actor.uuid, total: roll.total })
+    .catch((err) => reportError("fail by 5", err));
+});
+Hooks.on("midi-qol.postCheckSaves", (workflow) => {
+  try {
+    const activity = workflow?.activity;
+    if (!activity?.item?.flags?.[MODULE_ID]?.failBy?.[activity.id] || !activity.item.actor?.isOwner) return;
+    const failed = workflow.failedSaves ?? new Set();
+    for (const row of workflow.saveDisplayData ?? []) {
+      const token = row?.target ?? row?.token;
+      const total = Number(row?.rollTotal ?? row?.total);
+      if (!token || !Number.isFinite(total) || !failed.has?.(token)) continue;
+      const targetUuid = token.actor?.uuid ?? token.document?.actor?.uuid;
+      if (targetUuid) viaTech("marginOutcome", { actorUuid: activity.item.actor.uuid, activityUuid: activity.uuid, targetUuid, total });
+    }
+  } catch (err) { reportError("fail by 5", err); }
+});
+
+/* ---- Effects that tick every turn, without Midi-QOL (2.30.0) ----
+ * Technique effects carry Midi's flags.midi-qol.OverTime ("turn=end, saveAbility=con, saveDC=15, label=…").
+ * Without Midi nothing reads them, so the active GM posts one card at the start or end of the creature's turn with a
+ * button per effect: roll the save (a success ends the effect), the damage, or both. Owners and the GM can press it. */
+const OT_KEY = "flags.midi-qol.OverTime";
+function overTimeEntries(actor, turn) {
+  const out = [];
+  for (const effect of actor?.effects ?? []) {
+    if (effect.disabled || effect.isSuppressed) continue;
+    for (const c of effChanges(effect)) {
+      if (c.key !== OT_KEY) continue;
+      const spec = parseOverTime(c.value);
+      if (spec.turn === turn && (spec.ability || spec.damageRoll || spec.label)) out.push({ effect, spec });
+    }
+  }
+  return out;
+}
+const abilityLabel = (spec) => {
+  const key = spec.ability ?? "";
+  const cfg = spec.rollType === "skill" ? CONFIG.DND5E?.skills?.[key] : CONFIG.DND5E?.abilities?.[key];
+  return cfg?.label ?? key.toUpperCase();
+};
+async function postOverTime(actor, turn) {
+  const entries = overTimeEntries(actor, turn);
+  if (!entries.length) return;
+  const rows = entries.map(({ effect, spec }) => {
+    const what = [spec.ability ? t("OverTime.Save", { ability: esc(abilityLabel(spec)), dc: spec.dc ?? "?" }) : "",
+      spec.damageRoll ? t("OverTime.Damage", { formula: esc(spec.damageRoll), type: esc(spec.damageType ?? "") }) : ""].filter(Boolean).join(" · ");
+    const button = (spec.ability || spec.damageRoll)
+      ? `<button type="button" data-jjk5e-overtime="${esc(effect.uuid)}" data-turn="${turn}">${spec.ability ? t("OverTime.Roll") : t("OverTime.RollDamage")}</button>` : "";
+    return `<li><strong>${esc(spec.label || effect.name)}</strong>${what ? `<br><small>${what}</small>` : ""}${button}</li>`;
+  }).join("");
+  await chat(actor, `<div class="jjk5e-overtime"><h4>${t(turn === "end" ? "OverTime.TitleEnd" : "OverTime.TitleStart")}</h4><ul>${rows}</ul></div>`);
+}
+async function resolveOverTime(effectUuid, turn) {
+  const effect = await fromUuid(effectUuid).catch(() => null);
+  const actor = effect?.parent;
+  if (!effect || actor?.documentName !== "Actor" || !(actor.isOwner || game.user.isGM)) return false;
+  const entry = overTimeEntries(actor, turn).find((e) => e.effect.id === effect.id);
+  if (!entry) return false;
+  const { spec } = entry;
+  let saved = null;
+  if (spec.ability) {
+    const cfg = { target: spec.dc ?? undefined };
+    const rolls = spec.rollType === "skill" ? await actor.rollSkill?.({ ...cfg, skill: spec.ability })
+      : spec.rollType === "check" ? await actor.rollAbilityCheck?.({ ...cfg, ability: spec.ability })
+      : await actor.rollSavingThrow?.({ ...cfg, ability: spec.ability });
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    if (!roll) return false;
+    saved = spec.dc == null ? null : roll.total >= spec.dc;
+  }
+  if (spec.damageRoll) {
+    const r = await new Roll(String(spec.damageRoll), actor.getRollData?.() ?? {}).evaluate();
+    await r.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: `${esc(spec.label || effect.name)}${spec.damageType ? ` (${esc(spec.damageType)})` : ""}` });
+    const amount = overTimeDamage(spec, r.total, saved);
+    if (amount > 0 && typeof actor.applyDamage === "function") await actor.applyDamage([{ value: amount, type: spec.damageType ?? undefined }]);
+  }
+  if ((saved === true && spec.saveRemove) || spec.removeAfter) {
+    if (actor.effects.has(effect.id)) await effect.delete();
+    if (saved === true) await chat(actor, `<p>${t("OverTime.Ended", { name: esc(spec.label || effect.name) })}</p>`);
+  }
+  return true;
+}
+const otLastTurn = new Map();
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !setting("nativeOverTime") || game.modules.get("midi-qol")?.active) return;
+  if (!combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = otLastTurn.get(combat.id);
+  const now = { key: `${combat.round}:${combat.turn}`, actor: combat.combatant?.actor ?? null };
+  if (prev?.key === now.key) return;
+  otLastTurn.set(combat.id, now);
+  (async () => {
+    if (prev?.actor) await postOverTime(prev.actor, "end");
+    if (now.actor) await postOverTime(now.actor, "start");
+  })().catch((err) => reportError("over time", err));
+});
+Hooks.on("deleteCombat", (combat) => otLastTurn.delete(combat.id));
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-overtime]") ?? []) b.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    b.disabled = true;
+    resolveOverTime(b.dataset.jjk5eOvertime, b.dataset.turn).then((ok) => { if (!ok) b.disabled = false; })
+      .catch((err) => { b.disabled = false; reportError("over time", err); });
+  });
+});
+
+/* ---- Mental Corruption in the JJK panel (2.30.0) ---- */
+function corruptionTotalOf(actor) {
+  const led = actor?.getFlag?.(MODULE_ID, "mentalCorruption");
+  return led ? corruptionTotal([led.up, -led.down]) : 0;
+}
+/** The panel chip: the percentage with −5 / +5. Shown while the creature has corruption, or to the GM when someone has Madness Inducement. */
+function corruptionChip(actor) {
+  const led = actor?.getFlag?.(MODULE_ID, "mentalCorruption");
+  const gmCanStart = game.user.isGM && (game.actors ?? []).some((a) => a.items?.some?.((i) => baseName(i) === "Madness Inducement"));
+  if (!led && !gmCanStart) return "";
+  const total = corruptionTotalOf(actor);
+  return `<span class="jjk-chip ${total ? "on danger" : ""}" data-tooltip="${esc(corruptionStage(total).notes.join(" · ") || t("Corruption.Hint"))}">
+    <i class="fas fa-brain"></i> ${t("Corruption.Name")} ${total}%
+    <a data-action="corruptionDown" role="button" tabindex="0" aria-label="${t("Corruption.Down")}">−5</a>
+    <a data-action="corruptionUp" role="button" tabindex="0" aria-label="${t("Corruption.Up")}">+5</a></span>`;
+}
+/** Owner or GM: move the corruption ledger by ±5 and rewrite the summary effect. */
+async function adjustCorruption(actor, delta) {
+  if (!actor?.isOwner || !delta) return null;
+  return queueCorruption(actor, async () => {
+    const led = { up: 0, down: 0, mania: false, ...(actor.getFlag(MODULE_ID, "mentalCorruption") ?? {}) };
+    if (delta > 0) led.up = Math.min(100, led.up + delta); else led.down += -delta;
+    if (corruptionTotal([led.up, -led.down]) === 0 && led.up <= 25) {
+      // Back to zero: no ledger, no summary.
+      const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState !== undefined);
+      await actor.unsetFlag(MODULE_ID, "mentalCorruption");
+      if (summary) await summary.delete({ jjk5eCorruption: true });
+      return 0;
+    }
+    await actor.setFlag(MODULE_ID, "mentalCorruption", led);
+    await writeCorruptionSummary(actor, led);
+    return corruptionTotal([led.up, -led.down]);
+  });
+}
+
+/* ---- Reactions that reduce damage you take (2.30.0) ----
+ * Items declare flags.jjk5e.damageReaction = { activity, formula, types?, label }. After dnd5e applies damage to a
+ * creature that has one (Midi-QOL applies through dnd5e too), its owners and the GM get a card: the button spends the
+ * activity's CE, rolls the reduction and gives the hit points back, once per round. */
+function damageReactionsOf(actor) {
+  return [...(actor?.items ?? [])].filter((i) => i.flags?.[MODULE_ID]?.damageReaction?.formula && i.system?.activities?.get?.(i.flags[MODULE_ID].damageReaction.activity));
+}
+Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
+  try { if (options && Array.isArray(damages)) options.jjk5eDamageTypes = [...new Set(damages.filter((d) => Number(d.value) > 0).map((d) => d.type).filter(Boolean))]; } catch { /* */ }
+});
+Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+  if (!setting("damageReactions") || !(Number(amount) > 0) || options?.jjk5eReaction) return;
+  const types = options?.jjk5eDamageTypes ?? [];
+  const usable = damageReactionsOf(actor).filter((i) => {
+    const need = i.flags[MODULE_ID].damageReaction.types;
+    return !need?.length || !types.length || types.some((x) => need.includes(x));
+  });
+  if (!usable.length) return;
+  const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
+  if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) return;
+  const owners = game.users.filter((u) => u.isGM || actor.testUserPermission?.(u, "OWNER")).map((u) => u.id);
+  const buttons = usable.map((i) => {
+    const r = i.flags[MODULE_ID].damageReaction;
+    const cost = Number(i.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
+    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-item="${i.id}" data-amount="${Math.floor(amount)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
+  }).join("");
+  docClass("ChatMessage").create?.({ whisper: owners, speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
+    content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
+    ?.catch?.((err) => reportError("damage reaction", err));
+});
+async function useDamageReaction(actorUuid, itemId, amount) {
+  const actor = await fromUuid(actorUuid).catch(() => null);
+  const item = actor?.items?.get(itemId);
+  const r = item?.flags?.[MODULE_ID]?.damageReaction;
+  if (!r || !(actor.isOwner || game.user.isGM)) return false;
+  const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
+  if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
+  const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
+  if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
+  const roll = await new Roll(String(r.formula), actor.getRollData?.() ?? {}).evaluate();
+  const back = Math.max(0, Math.min(Math.floor(Number(amount) || 0), Math.floor(roll.total)));
+  const hp = actor.system?.attributes?.hp ?? {};
+  if (back > 0) await actor.update({ "system.attributes.hp.value": Math.min(Number(hp.max) || Infinity, (Number(hp.value) || 0) + back) }, { jjk5eReaction: true });
+  if (round) await actor.setFlag(MODULE_ID, "reactionRound", round);
+  await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
+    flavor: t("DamageReaction.Result", { label: esc(r.label ?? item.name), n: back }) });
+  return true;
+}
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? []) b.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    for (const x of b.parentElement?.querySelectorAll?.("button") ?? [b]) x.disabled = true;
+    useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, Number(b.dataset.amount))
+      .then((ok) => { if (!ok) for (const x of b.parentElement?.querySelectorAll?.("button") ?? [b]) x.disabled = false; })
+      .catch((err) => reportError("damage reaction", err));
+  });
+});
+
+/* Effects that last while temporary hit points do (Maximum: Fortress): gone when the temporary HP reach 0. */
+Hooks.on("updateActor", (actor, changes) => {
+  if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.temp")) return;
+  if ((Number(actor.system?.attributes?.hp?.temp) || 0) > 0) return;
+  const ids = actor.effects.filter((e) => e.flags?.[MODULE_ID]?.endsWithTempHP).map((e) => e.id);
+  if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("temporary HP effects", err));
+});

@@ -23,6 +23,135 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "AUSU1ZqtwJnHxnLD": {
+    "_id": "AUSU1ZqtwJnHxnLD",
+    "type": "utility",
+    "name": "After Eight Lives: apply ONE resistance or condition immunity (1 hour)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "hour",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "zI5h6jOeiuQXLFf2",
+      "onSave": false
+     },
+     {
+      "_id": "89t9NlXGkN4BzYK7",
+      "onSave": false
+     },
+     {
+      "_id": "2U17AwuCSk2CfmT2",
+      "onSave": false
+     },
+     {
+      "_id": "sg2ZNdT8WMNToywz",
+      "onSave": false
+     },
+     {
+      "_id": "8w3VILFkBX5gsC6L",
+      "onSave": false
+     },
+     {
+      "_id": "O6OTYPks7mAOn60b",
+      "onSave": false
+     },
+     {
+      "_id": "ydjWNjOAnER8ySid",
+      "onSave": false
+     },
+     {
+      "_id": "0I4jNGODqE1gQ7RE",
+      "onSave": false
+     },
+     {
+      "_id": "isFnKl2JyFj0ChOv",
+      "onSave": false
+     },
+     {
+      "_id": "0PZnAaEo41Cw4oJQ",
+      "onSave": false
+     },
+     {
+      "_id": "qZenooRQMnz594Lo",
+      "onSave": false
+     },
+     {
+      "_id": "r0iUw6VJf6m8Ib4e",
+      "onSave": false
+     },
+     {
+      "_id": "DSlKXYjKDZqjrXBl",
+      "onSave": false
+     },
+     {
+      "_id": "9kmGZP2U8iazL9gE",
+      "onSave": false
+     },
+     {
+      "_id": "MHAl9z2saJNrOrJo",
+      "onSave": false
+     },
+     {
+      "_id": "p3uaDRUJoxMqIKMw",
+      "onSave": false
+     },
+     {
+      "_id": "bxCJrkFMo3gx3hvN",
+      "onSave": false
+     },
+     {
+      "_id": "Cxu8vs3CU31XKqvv",
+      "onSave": false
+     },
+     {
+      "_id": "qyWXdXYpBV8FpLQ1",
+      "onSave": false
+     },
+     {
+      "_id": "6z8Ve1YAzeejNqUh",
+      "onSave": false
+     },
+     {
+      "_id": "xjEeAmiNxOvmrppu",
+      "onSave": false
+     },
+     {
+      "_id": "NRXQuCtc5AlsWCWy",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +166,498 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "rev": "79d0409969",
-   "automationNotes": "After Eight Lives: add the chosen resistance or condition immunity for 1 hour.",
+   "rev": "21c57ebbd0",
+   "automationNotes": "Apply only the one effect you chose (damage type that dropped you, or a harmful condition you had).",
    "automation": "manual"
   }
  },
  "folder": "ScNBVqds1jNrXfTg",
  "sort": 200,
- "_key": "!items!uyP2Oqc2zwrrHjgj"
+ "_key": "!items!uyP2Oqc2zwrrHjgj",
+ "effects": [
+  {
+   "_id": "zI5h6jOeiuQXLFf2",
+   "name": "Hydra: resistance to acid",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "acid"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.zI5h6jOeiuQXLFf2"
+  },
+  {
+   "_id": "89t9NlXGkN4BzYK7",
+   "name": "Hydra: resistance to bludgeoning",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "bludgeoning"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.89t9NlXGkN4BzYK7"
+  },
+  {
+   "_id": "2U17AwuCSk2CfmT2",
+   "name": "Hydra: resistance to cold",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "cold"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.2U17AwuCSk2CfmT2"
+  },
+  {
+   "_id": "sg2ZNdT8WMNToywz",
+   "name": "Hydra: resistance to fire",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "fire"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.sg2ZNdT8WMNToywz"
+  },
+  {
+   "_id": "8w3VILFkBX5gsC6L",
+   "name": "Hydra: resistance to force",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "force"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.8w3VILFkBX5gsC6L"
+  },
+  {
+   "_id": "O6OTYPks7mAOn60b",
+   "name": "Hydra: resistance to lightning",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "lightning"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.O6OTYPks7mAOn60b"
+  },
+  {
+   "_id": "ydjWNjOAnER8ySid",
+   "name": "Hydra: resistance to necrotic",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "necrotic"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.ydjWNjOAnER8ySid"
+  },
+  {
+   "_id": "0I4jNGODqE1gQ7RE",
+   "name": "Hydra: resistance to piercing",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "piercing"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.0I4jNGODqE1gQ7RE"
+  },
+  {
+   "_id": "isFnKl2JyFj0ChOv",
+   "name": "Hydra: resistance to poison",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "poison"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.isFnKl2JyFj0ChOv"
+  },
+  {
+   "_id": "0PZnAaEo41Cw4oJQ",
+   "name": "Hydra: resistance to psychic",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "psychic"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.0PZnAaEo41Cw4oJQ"
+  },
+  {
+   "_id": "qZenooRQMnz594Lo",
+   "name": "Hydra: resistance to radiant",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "radiant"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.qZenooRQMnz594Lo"
+  },
+  {
+   "_id": "r0iUw6VJf6m8Ib4e",
+   "name": "Hydra: resistance to slashing",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "slashing"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.r0iUw6VJf6m8Ib4e"
+  },
+  {
+   "_id": "DSlKXYjKDZqjrXBl",
+   "name": "Hydra: resistance to thunder",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "thunder"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.DSlKXYjKDZqjrXBl"
+  },
+  {
+   "_id": "9kmGZP2U8iazL9gE",
+   "name": "Hydra: immune to blinded",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "blinded"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.9kmGZP2U8iazL9gE"
+  },
+  {
+   "_id": "MHAl9z2saJNrOrJo",
+   "name": "Hydra: immune to charmed",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "charmed"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.MHAl9z2saJNrOrJo"
+  },
+  {
+   "_id": "p3uaDRUJoxMqIKMw",
+   "name": "Hydra: immune to frightened",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "frightened"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.p3uaDRUJoxMqIKMw"
+  },
+  {
+   "_id": "bxCJrkFMo3gx3hvN",
+   "name": "Hydra: immune to grappled",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "grappled"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.bxCJrkFMo3gx3hvN"
+  },
+  {
+   "_id": "Cxu8vs3CU31XKqvv",
+   "name": "Hydra: immune to paralyzed",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "paralyzed"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.Cxu8vs3CU31XKqvv"
+  },
+  {
+   "_id": "qyWXdXYpBV8FpLQ1",
+   "name": "Hydra: immune to poisoned",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "poisoned"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.qyWXdXYpBV8FpLQ1"
+  },
+  {
+   "_id": "6z8Ve1YAzeejNqUh",
+   "name": "Hydra: immune to prone",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "prone"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.6z8Ve1YAzeejNqUh"
+  },
+  {
+   "_id": "xjEeAmiNxOvmrppu",
+   "name": "Hydra: immune to restrained",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "restrained"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.xjEeAmiNxOvmrppu"
+  },
+  {
+   "_id": "NRXQuCtc5AlsWCWy",
+   "name": "Hydra: immune to stunned",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "stunned"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!uyP2Oqc2zwrrHjgj.NRXQuCtc5AlsWCWy"
+  }
+ ]
 }

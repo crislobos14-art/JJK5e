@@ -74,8 +74,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "12e0ec6155",
-   "automation": "automated"
+   "rev": "c8b81a760f",
+   "automation": "automated",
+   "damageReaction": {
+    "activity": "OgRFQIbZgSehiDlX",
+    "formula": "2 * @prof",
+    "label": "Flow"
+   }
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

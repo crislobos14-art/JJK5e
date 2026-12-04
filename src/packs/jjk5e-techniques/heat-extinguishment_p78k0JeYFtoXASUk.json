@@ -232,6 +232,48 @@
      },
      "scaling": {}
     }
+   },
+   "HeatFrozenAct001": {
+    "_id": "HeatFrozenAct001",
+    "type": "utility",
+    "name": "Failed by 5+: speed 0 until the end of its turn",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "HeatFrozenStill1",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -261,10 +303,45 @@
    },
    "automationNotes": "Fail by 5+: speed 0 until end of its turn (GM). Fire reduction shows as temp HP soaking the hit.",
    "automation": "automated",
-   "rev": "6c3847fdeb"
+   "rev": "03d5de5cca",
+   "failBy": {
+    "TwHrX3jWHk1dqtBs": [
+     {
+      "by": 5,
+      "effects": [
+       "HeatFrozenStill1"
+      ]
+     }
+    ]
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",
  "sort": 0,
- "_key": "!items!p78k0JeYFtoXASUk"
+ "_key": "!items!p78k0JeYFtoXASUk",
+ "effects": [
+  {
+   "_id": "HeatFrozenStill1",
+   "name": "Frozen still (Heat Extinguishment)",
+   "img": "modules/jjk5e/icons/techniques/disaster-flames.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "priority": 30,
+     "value": "0"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 1,
+    "turns": 1
+   },
+   "description": "<p>Failed the save by 5 or more: speed 0 until the end of its turn.</p>",
+   "flags": {},
+   "_key": "!items.effects!p78k0JeYFtoXASUk.HeatFrozenStill1"
+  }
+ ]
 }

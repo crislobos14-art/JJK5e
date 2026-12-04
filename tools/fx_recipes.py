@@ -650,6 +650,21 @@ EVENTS = {
                                   (impact(1.2, 206, 2200), 0.65, 1)), 1.2, 0.25),
 }
 
+# ------------------------------------------------------------------ choreography sounds (one per staged moment)
+SHAPE_SOUNDS = {
+    # Rising charge, then a bright sustained hum that rings out: a beam of light.
+    "beam": lambda: rev(mix((zap(0.45, 3400, 420, 301), 0, 0.7), (osc(glide(220, 880, 0.5), 0.5, "saw") * env_bell(0.5, 0.6) * 0.22, 0, 1),
+                            (bell(1568, 0.8, 0.6) * 0.25, 0.32, 1)), 1.3, 0.3),
+    # Many small bright strikes falling together.
+    "rain": lambda: rev(mix((crackle(1.0, 70, 5200, 302), 0, 0.8), (shing(2600, 0.8, 302) * 0.3, 0.1, 1), (thump(140, 70, 0.25, 14), 0.55, 0.5)), 1.4, 0.35),
+    # A fast swish with a snap at the end.
+    "streak": lambda: rev(mix((whoosh(0.22, 1500, 9000, 2, 303), 0, 1), (crack(0.12, 4200, 303), 0.18, 0.6)), 0.8, 0.2),
+    # A swelling chord that blooms into a bell: a blinding flash.
+    "flare": lambda: rev(mix((ce_swell(0.35, 300, 900, 304), 0, 0.6), (bell(1046, 1.0, 0.6) * 0.35, 0.3, 1), (bell(1568, 1.0, 0.7) * 0.25, 0.32, 1)), 1.6, 0.4),
+    # The dark folding in: a low pull with a reversed crack.
+    "dark": lambda: rev(mix((reverse(thump(110, 40, 0.35, 9)), 0, 1), (thump(62, 28, 0.6, 5), 0.32, 1), (reverse(crack(0.15, 1600, 305)), 0.1, 0.4)), 1.5, 0.4, 2200),
+}
+
 # ------------------------------------------------------------------ visual shapes and domain backdrops
 SHAPES = ["burst", "slash", "ring", "vortex", "rise", "crack", "arcs", "drops", "petals", "stars", "sigil", "smoke", "frames", "wave",
           "beam", "rain", "streak", "flare"]

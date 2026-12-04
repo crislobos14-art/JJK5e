@@ -74,6 +74,10 @@ def build_sounds():
     jobs = [(f"sounds/techniques/{slug(n)}.ogg", n, d["sound"]) for n, d in R.TECHNIQUES.items()]
     jobs += [(f"sounds/impact/{f}.ogg", f"impact:{f}", fn) for f, fn in R.FAMILY_IMPACT.items()]
     jobs += [(f"sounds/events/{e}.ogg", f"event:{e}", fn) for e, fn in R.EVENTS.items()]
+    jobs += [(f"sounds/fx/{k}.ogg", f"fx:{k}", fn) for k, fn in R.SHAPE_SOUNDS.items()]
+    only = set(filter(None, os.environ.get("SFX_ONLY", "").split(",")))
+    if only: jobs = [j for j in jobs if j[1] in only]
+    os.makedirs(os.path.join(ROOT, "sounds/fx"), exist_ok=True)
     for rel, name, fn in jobs:
         x = loudness_match(finish(fn()), -15.0 if name.startswith("event:") else -16.0)
         dur, rms = check_audio(name, x)

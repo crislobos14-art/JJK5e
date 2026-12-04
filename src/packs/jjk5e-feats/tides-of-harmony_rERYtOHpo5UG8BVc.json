@@ -68,7 +68,13 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "roll": {
+     "formula": "1d6",
+     "name": "Bonus or penalty to the creature's roll (your choice)",
+     "prompt": false,
+     "visible": true
+    }
    }
   },
   "prerequisites": {
@@ -92,7 +98,7 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "521f6ebd72"
+   "rev": "b5ef840bd1"
   }
  },
  "folder": "pzOq88uXswZY9vPv",
