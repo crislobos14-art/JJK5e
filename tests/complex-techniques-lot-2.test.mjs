@@ -178,3 +178,55 @@ test("Amber checks stage before payment and scales the beam only up to four extr
   assert.equal(env.jjk.amberUseAllowed(actor, beam), false);
   assert.equal(env.jjk.freshData(item, amber).data.system.uses.spent, 1);
 });
+
+test("Unlimited Void separates one minute of unconsciousness from Intelligence saves to end the impairment", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Domain Expansion: Unlimited Void");
+  const caster = env.addActor({ items: [structuredClone(source)], system: { attributes: { prof: 5 },
+    abilities: { wis: { value: 18 }, cha: { value: 10 } } } });
+  const item = caster.items.find(value => value.name === source.name);
+  const target = env.addActor({ name: "Target" });
+  const ability = source.system.activities.YFTe31UdxKjUNspy;
+  const impairment = source.effects.find(effect => effect.flags.jjk5e.unlimitedVoidSave);
+  const sleep = source.effects.find(effect => effect.statuses.includes("unconscious"));
+  assert.deepEqual(ability.effects.map(effect => effect.onSave), [false, false]);
+  assert.equal(ability.save.dc.formula, "@jjk.cedc");
+  assert.deepEqual(impairment.duration, {});
+  assert.deepEqual(sleep.duration, { seconds: 60, rounds: 10 });
+  assert.equal(impairment.statuses.length, 0);
+
+  env.game.time = { worldTime: 100 };
+  const draft = { ...structuredClone(impairment), origin: item.uuid, parent: target,
+    updateSource(updates) { this.flags.jjk5e.unlimitedVoidSave = updates["flags.jjk5e.unlimitedVoidSave"]; } };
+  env.jjk.resolveOverTimeDC(draft, draft);
+  assert.deepEqual({ ...draft.flags.jjk5e.unlimitedVoidSave }, { dc: 17, next: 160 });
+  const [effect] = await target.createEmbeddedDocuments("ActiveEffect", [{ ...impairment, flags: draft.flags, origin: item.uuid }]);
+  await env.settle();
+  assert.ok(env.chat.some(message => message.content?.includes(effect.uuid)));
+  let click;
+  const button = { dataset: { jjk5eOvertime: effect.uuid, turn: "minute", key: "" },
+    addEventListener(_name, callback) { click = callback; } };
+  await env.Hooks.run("renderChatMessageHTML", {}, { querySelectorAll: selector => selector === "[data-jjk5e-overtime]" ? [button] : [] });
+  const rolls = [];
+  let total;
+  target.rollSavingThrow = async data => { rolls.push(data); return total == null ? [] : [{ total }]; };
+  const press = () => click({ preventDefault() {} });
+  await press();
+  assert.equal(rolls.length, 0);
+  env.game.time.worldTime = 160;
+  await press();
+  assert.equal(effect.getFlag("jjk5e", "unlimitedVoidSave").next, 160, "cancelling leaves the minute available");
+  total = 16;
+  await press();
+  assert.equal(button.disabled, false, "a failure keeps the repeatable card usable");
+  assert.equal(effect.getFlag("jjk5e", "unlimitedVoidSave").next, 220);
+  env.game.time.worldTime = 219;
+  await press();
+  assert.equal(rolls.length, 2);
+  env.game.time.worldTime = 220;
+  total = 17;
+  await press();
+  assert.equal(target.effects.has(effect.id), false);
+  assert.deepEqual(rolls.map(roll => [roll.ability, roll.target]), [["int", 17], ["int", 17], ["int", 17]]);
+});

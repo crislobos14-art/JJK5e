@@ -8394,6 +8394,24 @@ def amber_target_charges(S):
 TECHNIQUES["_amber-target-charges"] = amber_target_charges
 
 
+def unlimited_void_repeat_save(S):
+    item = S.get("Domain Expansion: Unlimited Void", technique="Limitless")
+    activity = item["system"]["activities"]["YFTe31UdxKjUNspy"]
+    activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    impairment = next(effect for effect in item["effects"] if effect["_id"] == "v6mp8UNvQDEABiC3")
+    impairment["name"] = "Unlimited Void: information overload"
+    impairment["statuses"] = []
+    impairment["flags"]["jjk5e"].pop("condition", None)
+    impairment["flags"]["jjk5e"]["unlimitedVoidSave"] = True
+    unconscious = fx(item, "one-minute-unconscious", "Unlimited Void: unconscious (1 minute)", statuses=["unconscious"], rounds=10)
+    next(effect for effect in item["effects"] if effect["_id"] == unconscious)["duration"] = {"seconds": 60, "rounds": 10}
+    activity["effects"] = [{"_id": effect, "onSave": False} for effect in (impairment["_id"], unconscious)]
+    note(item, "Select creatures in the domain not touching the caster. A failed save causes 1 minute of unconsciousness and a separate lasting impairment. Use the chat card to attempt an Intelligence save every minute. The GM adjudicates other restrictions while impaired and removes both effects for Greater Restoration or Wish.")
+
+
+TECHNIQUES["_unlimited-void-repeat-save"] = unlimited_void_repeat_save
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

@@ -2482,6 +2482,8 @@
     "OverTime": {
       "TitleStart": "Start of turn",
       "TitleEnd": "End of turn",
+      "TitleMinute": "Repeat the save after one minute",
+      "MinuteWaiting": "Wait until the minute has elapsed before repeating the save.",
       "Save": "{ability} save, DC {dc}",
       "Damage": "{formula} {type}",
       "Roll": "Roll",

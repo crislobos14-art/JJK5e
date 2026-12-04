@@ -2482,6 +2482,8 @@
     "OverTime": {
       "TitleStart": "Inicio del turno",
       "TitleEnd": "Final del turno",
+      "TitleMinute": "Repetir la salvación al cabo de un minuto",
+      "MinuteWaiting": "Espera a que transcurra el minuto para repetir la salvación.",
       "Save": "Salvación de {ability}, CD {dc}",
       "Damage": "{formula} {type}",
       "Roll": "Tirar",

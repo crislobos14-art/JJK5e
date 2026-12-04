@@ -13769,6 +13769,9 @@ function resolveOverTimeDC(effect, data) {
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  if (effect.flags?.jjk5e?.unlimitedVoidSave === true) {
+    upd["flags.jjk5e.unlimitedVoidSave"] = { dc: originSaveDC(effect), next: (Number(game.time?.worldTime) || 0) + 60 };
+  }
   if (effect.flags?.jjk5e?.durationCEModRounds) {
     // Lasts rounds equal to the caster's CE modifier (Irradiated Light).
     const caster = originItem(effect)?.actor;
@@ -16627,6 +16630,13 @@ function overTimeEntries(actor, turn) {
   const out = [];
   for (const effect of actor?.effects ?? []) {
     if (effect.disabled || effect.isSuppressed) continue;
+    if (turn === "minute") {
+      const repeat = effect.flags?.jjk5e?.unlimitedVoidSave;
+      if (Number.isFinite(repeat?.dc) && Number.isFinite(repeat.next)) {
+        out.push({ effect, spec: { ability: "int", dc: repeat.dc, rollType: "save", saveRemove: true } });
+      }
+      continue;
+    }
     for (const c of effChanges(effect)) {
       if (c.key !== OT_KEY) continue;
       const spec = parseOverTime(c.value);
@@ -16641,8 +16651,8 @@ const abilityLabel = (spec) => {
   const cfg = spec.rollType === "skill" ? CONFIG.DND5E?.skills?.[key] : CONFIG.DND5E?.abilities?.[key];
   return cfg?.label ?? key.toUpperCase();
 };
-async function postOverTime(actor, turn, key) {
-  const entries = overTimeEntries(actor, turn);
+async function postOverTime(actor, turn, key, effectId) {
+  const entries = overTimeEntries(actor, turn).filter(entry => !effectId || entry.effect.id === effectId);
   if (!entries.length) return;
   const rows = entries.map(({ effect, spec }) => {
     const what = [spec.ability ? t("OverTime.Save", { ability: esc(abilityLabel(spec)), dc: spec.dc ?? "?" }) : "",
@@ -16651,7 +16661,8 @@ async function postOverTime(actor, turn, key) {
       ? `<button type="button" data-jjk5e-overtime="${esc(effect.uuid)}" data-turn="${turn}" data-key="${esc(key ?? "")}">${spec.ability ? t("OverTime.Roll") : t("OverTime.RollDamage")}</button>` : "";
     return `<li><strong>${esc(spec.label || effect.name)}</strong>${what ? `<br><small>${what}</small>` : ""}${button}</li>`;
   }).join("");
-  await chat(actor, `<div class="jjk5e-overtime"><h4>${t(turn === "end" ? "OverTime.TitleEnd" : "OverTime.TitleStart")}</h4><ul>${rows}</ul></div>`);
+  const title = turn === "minute" ? "OverTime.TitleMinute" : turn === "end" ? "OverTime.TitleEnd" : "OverTime.TitleStart";
+  await chat(actor, `<div class="jjk5e-overtime"><h4>${t(title)}</h4><ul>${rows}</ul></div>`);
 }
 /** Formula data with unknown references as 0 (an NPC has no @details.level), so a roll never fails to parse. */
 function safeFormula(formula, data) {
@@ -16659,6 +16670,7 @@ function safeFormula(formula, data) {
   try { return R?.replaceFormulaData ? R.replaceFormulaData(String(formula), data ?? {}, { missing: "0" }) : String(formula); }
   catch { return String(formula); }
 }
+const minuteSaveInFlight = new WeakSet();
 async function resolveOverTime(effectUuid, turn, key = "") {
   const effect = await fromUuid(effectUuid).catch(() => null);
   const actor = effect?.parent;
@@ -16669,6 +16681,27 @@ async function resolveOverTime(effectUuid, turn, key = "") {
   const doneKey = key ? `${key}:${turn}` : "";
   if (doneKey && effect.getFlag?.(MODULE_ID, "overTimeDone") === doneKey) return "done";
   const { spec } = entry;
+  if (turn === "minute") {
+    if (minuteSaveInFlight.has(effect)) return false;
+    const repeat = effect.flags.jjk5e.unlimitedVoidSave;
+    if ((Number(game.time?.worldTime) || 0) < repeat.next) {
+      ui.notifications?.info?.(t("OverTime.MinuteWaiting"));
+      return false;
+    }
+    minuteSaveInFlight.add(effect);
+    try {
+      const rolls = await actor.rollSavingThrow?.({ ability: spec.ability, target: spec.dc });
+      const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+      if (!roll || !actor.effects.has(effect.id)) return false;
+      if (roll.total >= spec.dc) {
+        await effect.delete();
+        await chat(actor, `<p>${t("OverTime.Ended", { name: esc(effect.name) })}</p>`);
+        return true;
+      }
+      await effect.setFlag(MODULE_ID, "unlimitedVoidSave", { ...repeat, next: (Number(game.time?.worldTime) || 0) + 60 });
+      return "retry";
+    } finally { minuteSaveInFlight.delete(effect); }
+  }
   let saved = null;
   if (spec.ability) {
     const cfg = { target: spec.dc ?? undefined };
@@ -16715,6 +16748,10 @@ Hooks.on("updateCombat", (combat, changes) => {
   })().catch((err) => reportError("over time", err));
 });
 Hooks.on("deleteCombat", (combat) => otLastTurn.delete(combat.id));
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  if (game.user.id !== userId || !effect.flags?.jjk5e?.unlimitedVoidSave || effect.parent?.documentName !== "Actor") return;
+  return postOverTime(effect.parent, "minute", "", effect.id).catch(err => reportError("Unlimited Void", err));
+});
 Hooks.on("renderChatMessageHTML", (message, html) => {
   for (const b of html?.querySelectorAll?.("[data-jjk5e-overtime]") ?? []) {
     // Already resolved, or the effect is gone: the button stays off after a reload.
@@ -16724,7 +16761,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       b.disabled = true;
-      resolveOverTime(b.dataset.jjk5eOvertime, b.dataset.turn, b.dataset.key).then((ok) => { if (!ok) b.disabled = false; })
+      return resolveOverTime(b.dataset.jjk5eOvertime, b.dataset.turn, b.dataset.key).then((ok) => { if (!ok || ok === "retry") b.disabled = false; })
         .catch((err) => { b.disabled = false; reportError("over time", err); });
     });
   }
