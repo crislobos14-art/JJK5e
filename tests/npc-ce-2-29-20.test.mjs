@@ -54,3 +54,13 @@ test("every shikigami of the compendium has its own cursed energy pool", () => {
     assert.ok(Number(p[0].system.uses.max) >= 4 || /@prof/.test(p[0].system.uses.max), d.name);
   }
 });
+
+test("2.29.21: an unlinked token gives the pool to its base actor, never a second one to the token", async () => {
+  const { env, J } = await setup();
+  const base = env.addActor({ type: "npc", name: "Base", system: { details: { cr: 1 } }, flags: { jjk5e: { shikigami: true } } });
+  const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+  assert.match(src, /ensureNpcCE\(token\.baseActor \?\? token\.actor\)/);
+  assert.match(src, /!tk\.actorLink && tk\.actor && !tk\.baseActor/);
+  Object.defineProperty(base, "pack", { value: "jjk5e.jjk5e-shikigami", configurable: true });
+  assert.equal(await J.ensureNpcCE(base), null, "a compendium actor is left alone");
+});
