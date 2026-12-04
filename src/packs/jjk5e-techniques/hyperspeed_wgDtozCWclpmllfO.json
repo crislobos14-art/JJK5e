@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
-   "page": "",
+   "page": "34",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -136,7 +136,7 @@
    "spellFrom": "feat",
    "automationNotes": "Radiant resistance is passive. Light Beam (1 CE) rolls the ranged construct attack with advantage. Not automatic: the 10-ft teleport after a melee hit with the construct.",
    "automation": "partial",
-   "rev": "ac44b68fd6",
+   "rev": "c2fbd04378",
    "attackAdvantage": [
     "IF6ShpMab1LGYOdF"
    ]

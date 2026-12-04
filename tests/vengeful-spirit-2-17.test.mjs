@@ -33,6 +33,27 @@ test("the Vengeful Spirit follows its V.6 stat block", () => {
   assert.ok(fs.existsSync(new URL("../icons/shikigami/vengeful-spirit.svg", import.meta.url)));
 });
 
+test("Partial Manifestation is exactly 1d12: V.6 does not add the user's CE modifier", () => {
+  const partial = read("data/jjk5e-techniques.json").documents.find((d) => d._id === "uBsOHGjgsss8QfcX");
+  const attack = Object.values(partial.system.activities)[0];
+  assert.deepEqual(attack.damage.parts[0], {
+    number: 1, denomination: 12, bonus: "", types: ["slashing"], custom: { enabled: false, formula: "" }, scaling: {}
+  });
+  assert.equal(partial.flags.jjk5e.automation, "partial", "attack-count and manifestation exclusion are still table-managed");
+});
+
+test("Mimicry commands the manifested spirit's real Claw instead of inventing a user attack", () => {
+  const mimicry = read("data/jjk5e-techniques.json").documents.find((d) => d._id === "PxLYScnzwfsspeiN");
+  const command = mimicry.system.activities.XevAb7ioZnXN3hOR;
+  assert.equal(command.type, "utility");
+  assert.equal(command.activation.type, "bonus");
+  assert.equal(command.range.units, "spec");
+  assert.equal(command.attack, undefined);
+  assert.equal(command.damage, undefined);
+  assert.match(mimicry.flags.jjk5e.automationNotes, /spirit token's Claw/);
+  assert.equal(mimicry.flags.jjk5e.automation, "partial");
+});
+
 test("Vengeful Spirit Manifestation summons it: on a failed save, and at will from 11th level", () => {
   const summons = Object.values(manifestation.system.activities).filter((a) => a.type === "summon");
   assert.equal(summons.length, 2);
@@ -95,6 +116,17 @@ test("native placement uses the summoner proficiency for AC, HP and the CE pool"
   assert.equal(source.system.attributes.ac.flat, 13);
   assert.equal(source.system.attributes.hp.max, 80);
   assert.equal(basePool.system.uses.max, "10 * @prof");
+});
+
+test("Stronger Bond adds half the summoner's current HP as temp HP without editing the spirit template", async () => {
+  const env = createEnv(); await env.boot();
+  const source = env.addActor(structuredClone(spirit));
+  const caster = env.addActor({ system: { attributes: { prof: 4, hp: { value: 37, max: 60 } } },
+    items: [{ name: "Stronger Bond", type: "spell" }] });
+  const config = { actor: source, tokenUpdates: {}, actorUpdates: { effects: [], items: [] } };
+  env.Hooks.call("dnd5e.preSummonToken", { actor: caster }, {}, config);
+  assert.equal(config.actorUpdates["system.attributes.hp.temp"], 18);
+  assert.equal(source.system.attributes.hp.temp ?? 0, 0);
 });
 
 test("module fallback summons copy scaled stats without changing the actor template", async () => {

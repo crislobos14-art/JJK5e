@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "172",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(0, @jjk.cemod - 1)"
      },
      "spellSlot": false
     },
@@ -43,7 +43,7 @@
     "target": {
      "template": {
       "type": "radius",
-      "size": "5",
+      "size": "5 * max(1, @scaling)",
       "units": "ft",
       "count": "1",
       "contiguous": false
@@ -95,6 +95,7 @@
         "formula": ""
        },
        "scaling": {
+        "mode": "whole",
         "number": 1
        }
       }
@@ -201,9 +202,9 @@
    "ceSteps": {
     "0XCLedJf9yzGwtvr": 1
    },
-   "automationNotes": "5+ CE: Maximum Output (concentration, 1 minute; save at turn start inside). At 11th: fail by 5+ = max damage and restrained.",
-   "automation": "automated",
-   "rev": "eacfb8607e"
+   "automationNotes": "The pull radius is 5 ft per CE before discounts. Place its centre within 30 ft. Resolve the pull, failure by 5+ from level 11, and the concentration variant with the GM.",
+   "automation": "partial",
+   "rev": "029f80cabf"
   }
  },
  "effects": [

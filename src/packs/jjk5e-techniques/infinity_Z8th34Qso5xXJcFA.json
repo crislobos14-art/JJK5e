@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "171",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -88,7 +88,7 @@
    "bnixF7T8xqXctZ5h": {
     "_id": "bnixF7T8xqXctZ5h",
     "type": "utility",
-    "name": "Auto-6 for the round / reactive Infinity (2 CE, 11th)",
+    "name": "Activate Infinity when targeted (reaction, 1 CE, level 11)",
     "sort": 200000,
     "activation": {
      "type": "reaction",
@@ -108,13 +108,22 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
     },
-    "useConditionText": "reaction === \"isAttacked\""
+    "useConditionText": "reaction === \"isAttacked\" || reaction === \"isSave\"",
+    "effects": [
+     {
+      "_id": "OAwVcDggZso6u7GY",
+      "onSave": false
+     }
+    ]
    },
    "nh6GR34DTNeMkjI8": {
     "_id": "nh6GR34DTNeMkjI8",
@@ -158,6 +167,42 @@
      "visible": true
     },
     "useConditionText": "reaction === \"isAttacked\" || reaction === \"isSave\""
+   },
+   "ZJCylOjU0rD0bJAx": {
+    "_id": "ZJCylOjU0rD0bJAx",
+    "type": "utility",
+    "name": "Sustain Infinity with automatic 6s (2 CE, level 11)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "At the start of your turn, while Infinity is active",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -198,16 +243,18 @@
    "ceCosts": {
     "57UvuIahfVf5dojK": 1,
     "5U2nqwCaRX6vM4sS": 1,
-    "bnixF7T8xqXctZ5h": 2
+    "bnixF7T8xqXctZ5h": 1,
+    "ZJCylOjU0rD0bJAx": 2
    },
    "technique": "Limitless",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Dodge with Infinity: advantage on the d6 and share it within reach. No effect vs poison or unseen attacks before 6th.",
-   "automation": "automated",
-   "rev": "e5b137b683",
+   "automationNotes": "Track the automatic 6s for the turn after paying 2 CE instead of the normal 1 CE upkeep. The 1 CE choice also covers a single automatic 6. Resolve Dodge, eligible incoming effects and negation with the GM.",
+   "automation": "partial",
+   "rev": "a41842c1e6",
    "activityLevel": {
-    "bnixF7T8xqXctZ5h": 11
+    "bnixF7T8xqXctZ5h": 11,
+    "ZJCylOjU0rD0bJAx": 11
    }
   }
  },

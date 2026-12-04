@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "248-249",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -91,7 +91,7 @@
    },
    "GQu9YEvPfIvJ2hPT": {
     "_id": "GQu9YEvPfIvJ2hPT",
-    "type": "save",
+    "type": "check",
     "name": "End of turn in the domain: Acrobatics or sink",
     "sort": 0,
     "img": null,
@@ -130,18 +130,20 @@
       "onSave": false
      }
     ],
-    "save": {
-     "ability": [
-      "dex"
+    "check": {
+     "ability": "dex",
+     "associated": [
+      "acr"
      ],
+     "bonus": "",
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     },
+     "visible": true
     },
-    "damage": {
-     "onSave": "none",
-     "parts": []
+    "description": {
+     "chatFlavor": "Roll Acrobatics. Apply the linked effect only on failure."
     }
    },
    "4pfZK36dg4JNDHIE": {
@@ -280,8 +282,9 @@
    },
    "domainActivity": "54DcdQU6TiXml8lI",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "a832a3d220"
+   "automation": "partial",
+   "rev": "da105ec767",
+   "automationNotes": "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. Adjudicate difficult terrain, movement, and clone choices with the GM."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",
@@ -302,7 +305,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, label=Escape the shadows (Athletics)",
+     "value": "turn=start, rollType=skill, saveAbility=ath, saveDC=JJKORIGINDC, label=Escape the shadows (Athletics)",
      "priority": 20
     }
    ],

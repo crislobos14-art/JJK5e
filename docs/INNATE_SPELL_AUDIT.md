@@ -3,13 +3,13 @@
 > Generado desde el compendio y las fuentes. **No certifica ejecución en Foundry ni fidelidad semántica a cada regla**.
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
-- Utilidad sin efecto configurado: revisar lógica: **0**.
-- Utilidad con efecto: comprobar activación: **0**.
-- Dominio genérico: resolver propiedades particulares: **0**.
+- Utilidad sin efecto configurado: revisar lógica: **3**.
+- Utilidad con efecto: comprobar activación: **1**.
+- Dominio genérico: resolver propiedades particulares: **1**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **5**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **353**.
+- Mecánica configurada; falta prueba Foundry: **18**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **335**.
 
 ## Interpretación
 
@@ -17,6 +17,29 @@
 - **Utilidad sin efecto** puede ser una decisión manual, una habilidad pasiva o una función incompleta. No se rellena con efectos inventados.
 - **Dominio** puede usar el motor genérico de expansión, que no implementa necesariamente las peculiaridades de cada dominio.
 - **Ataque sin daño propio** puede ser válido cuando su efecto depende del arma u otra actividad; requiere revisión individual.
+
+## Cursed Technique Overhaul — lote 1
+
+Validación realizada contra los PDF del proyecto, no contra una partida real de Foundry:
+
+| Técnica | Fuente revisada | Resultado de este lote | Validación |
+|---|---|---|---|
+| Dark and Light | *Creeps and Curses: 5e Expansion V.3.1*, pp. 33-35 | Se confirmaron costes, acciones, escalado, áreas, condiciones, duración, Maximum y dominio. Se conservaron las automatizaciones existentes y se fijaron sus referencias de página. Las partes que el propio compendio marca como manuales siguen sin presentarse como automáticas. | Estática + pruebas simuladas de actividades/Midi; sin Foundry real. |
+| Vengeful Spirit Manipulation | *JJK 5e V.6*, pp. 255-257; *CT Reversals*, p. 45 | Partial Manifestation deja de sumar incorrectamente el modificador de CE a su 1d12. Mimicry ahora ordena usar la Garra del espíritu manifestado, en vez de crear un ataque del usuario con daño inventado. Stronger Bond añade al token invocado PG temporales iguales a la mitad de los PG actuales del invocador sin modificar la plantilla ni su copia personalizada. | Estática + simulación del hook de invocación; sin IA de berserk ni Foundry real. |
+
+Queda pendiente el disparador de daño y la salvación obligatoria de Vengeful Spirit Manifestation. La resolución actual requiere intervención de mesa.
+
+## Cursed Technique Overhaul — lote 2
+
+Páginas contadas desde la primera hoja de cada PDF. Creeps and Curses V.3.1 (p. 61) aporta el Nyoi Staff, un objeto aparte de las cargas de Lightning Discharge. Los tres grupos conservan automatizaciones parciales.
+
+| Técnica y fuente | Comprobado en datos o simulación | Pendiente de automatizar o comprobar en mesa |
+|---|---|---|
+| Limitless · V.6 pp. 171-174, CT Reversals p. 29 | Infinity separa activación reactiva y mantenimiento de 2 EM. Lapse Blue escala el radio y los dados. Offensive Infinity incluye criaturas de cualquier disposición. Unlimited Void permite elegir las criaturas y conserva el efecto para resolver la repetición. | Infinity requiere adjudicar la negación, Dodge y el mantenimiento. Faltan arrastre, márgenes y concentración de Blue, destinos y coste del segundo viajero, empujes y choques de Offensive Infinity y Red, exclusión por contacto y salvaciones posteriores de Unlimited Void. |
+| Ten Shadows · V.6 pp. 244-249, CT Reversals p. 44 | Se contrastaron costes de invocación y duración. Shadow Manipulation y Chimera Shadow Garden piden Acrobatics. Sinking usa Athletics para escapar. Light Manipulation tiene el destello de nivel 11. | Confirmación de rituales, elecciones de Totality y fusiones, inventario y respiración en sombra, condiciones del escenario para las pruebas, aplicación del efecto tras fallar Acrobatics, clones y excepciones del dominio. Summon Dispelling aún requiere arbitraje del coste y la retirada. |
+| Mythical Beast Amber · V.6 pp. 185-187, CT Reversals p. 34 | Release consume un uso sin recuperación por descanso. Se validan las etapas de Blast, Beam y deactivación. El Beam admite 0-4 EM adicionales. Suppression requiere Release activo y concentración. | Registro por objetivo y expiración de cargas, aplicación del dominio sin tope, Cursed Claw, posición y área de Loud Blast, secuelas en salvación superada, acciones extra y duración/resolución de Suppression. Un Release anterior a este cambio no deja historial de uso recuperable. |
+
+Las comprobaciones con dnd5e, Midi-QOL y DAE conectados en Foundry quedan pendientes. La matriz de mesa incluye los casos de este lote.
 
 ## Inventario por técnica
 
@@ -445,11 +468,11 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Infinity | 1 | utility:Activate Infinity (1 CE, +1 CE per turn); utility:Upkeep / auto-6 (1 CE); utility:Auto-6 for the round / reactive Infinity (2 CE, 11th); utility:Infinity roll (d6) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/infinity_Z8th34Qso5xXJcFA.json) |
-| Lapse Blue | 3 | save:Lapse Blue (1+ CE): 5-ft pull radius per CE; utility:Maximum Output: move the sphere 30 ft | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/lapse-blue_kKlEBs83oZmc1GgC.json) |
-| Teleportation | 6 | utility:Teleport (10 ft per CE; ×2 for another creature); utility:Teleport to a prepared circle (5 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/teleportation_Udk2fPMDLwKx7fER.json) |
-| Offensive Infinity | 11 | save:Repel (CE up to mod): 10-ft burst, 2d8 per CE; save:Crush against a wall (CE up to mod): 3d8 per CE | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/offensive-infinity_EMDjz5QEQDEucr5I.json) |
-| Domain Expansion: Unlimited Void | 18 | save:Initiative 20: Unlimited Void (INT); utility:Expand Domain (20 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-unlimited-void_pKNgqGZiGhI1CjxQ.json) |
+| Infinity | 1 | utility:Activate Infinity (1 CE, +1 CE per turn); utility:Upkeep / auto-6 (1 CE); utility:Activate Infinity when targeted (reaction, 1 CE, level 11); utility:Infinity roll (d6); utility:Sustain Infinity with automatic 6s (2 CE, level 11) | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/infinity_Z8th34Qso5xXJcFA.json) |
+| Lapse Blue | 3 | save:Lapse Blue (1+ CE): 5-ft pull radius per CE; utility:Maximum Output: move the sphere 30 ft | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/lapse-blue_kKlEBs83oZmc1GgC.json) |
+| Teleportation | 6 | utility:Teleport (10 ft per CE; ×2 for another creature); utility:Teleport to a prepared circle (5 CE) | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/teleportation_Udk2fPMDLwKx7fER.json) |
+| Offensive Infinity | 11 | save:Repel (CE up to mod): 10-ft burst, 2d8 per CE; save:Crush against a wall (CE up to mod): 3d8 per CE | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/offensive-infinity_EMDjz5QEQDEucr5I.json) |
+| Domain Expansion: Unlimited Void | 18 | save:Initiative 20: Unlimited Void (INT); utility:Expand Domain (20 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-unlimited-void_pKNgqGZiGhI1CjxQ.json) |
 
 ### Love Rendezvous (3 spells)
 
@@ -490,10 +513,10 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Electric Energy | 1 | damage:Electric Energy (on melee damage, 1 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/electric-energy_Cd0MIDnKJNY1E74w.json) |
-| Lightning Discharge | 6 | damage:Discharge bolt (1d12 per charge); utility:Positive charge (on Electric Energy hit) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/lightning-discharge_6uqGLAdNxT5G3Tfw.json) |
-| Mythical Beast Amber Release | 11 | utility:Release (8 CE): enter Stage 1; save:Cursed Beam (Stage 5, 6 CE): 30-ft line; save:Loud Blast area (Stage 2+): 6d6 thunder + deafened; save:Deactivate at Stage 1 (DC 10 CON); utility:Advance to Stage 2; save:Deactivate at Stage 2 (DC 15 CON); utility:Advance to Stage 3; save:Deactivate at Stage 3 (DC 20 CON); utility:Advance to Stage 4; save:Deactivate at Stage 4 (DC 25 CON); utility:Advance to Stage 5; save:Deactivate at Stage 5 (DC 30 CON); utility:Expedite: 1 round per 2 CE; attack:Loud Blast (Stage 2+): 6d10 lightning | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mythical-beast-amber-release_rxvUmHNbggsQeh3C.json) |
-| Domain Expansion: Lightning God’s Realm | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: 3 positive charges on all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-lightning-god-s-realm_Pz1PAtJv8qsrJIGZ.json) |
+| Electric Energy | 1 | damage:Electric Energy (on melee damage, 1 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/electric-energy_Cd0MIDnKJNY1E74w.json) |
+| Lightning Discharge | 6 | damage:Discharge bolt (1d12 per charge); utility:Positive charge (on Electric Energy hit) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/lightning-discharge_6uqGLAdNxT5G3Tfw.json) |
+| Mythical Beast Amber Release | 11 | utility:Release (8 CE): enter Stage 1; save:Cursed Beam (Stage 5, 6 CE): 30-ft line; save:Loud Blast area (Stage 2+): 6d6 thunder + deafened; save:Deactivate at Stage 1 (DC 10 CON); utility:Advance to Stage 2; save:Deactivate at Stage 2 (DC 15 CON); utility:Advance to Stage 3; save:Deactivate at Stage 3 (DC 20 CON); utility:Advance to Stage 4; save:Deactivate at Stage 4 (DC 25 CON); utility:Advance to Stage 5; save:Deactivate at Stage 5 (DC 30 CON); utility:Expedite: 1 round per 2 CE; attack:Loud Blast (Stage 2+): 6d10 lightning | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mythical-beast-amber-release_rxvUmHNbggsQeh3C.json) |
+| Domain Expansion: Lightning God’s Realm | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: 3 positive charges on all | Dominio genérico: resolver propiedades particulares | [JSON](../src/packs/jjk5e-techniques/domain-expansion-lightning-god-s-realm_Pz1PAtJv8qsrJIGZ.json) |
 
 ### New Shadow Style (4 spells)
 
@@ -728,12 +751,12 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Divine Dogs | 1 | summon:Summon 1 Divine Dog (1 CE); summon:Summon 2 Divine Dogs (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/divine-dogs_x65tUSq8GjFrdeNz.json) |
-| Trial | 3 | utility:Action; summon:Summon Gama (1 CE); summon:Summon Nue (2 CE); summon:Summon Great Serpent (4 CE); summon:Summon Rabbit Escape (6 CE); summon:Summon Mourning Tiger (7 CE); summon:Summon Max Elephant (8 CE); summon:Summon Round Deer (9 CE); summon:Summon Piercing Ox (10 CE); summon:Summon Mahoraga (20 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/trial_qRCrItVBtBcRJpaC.json) |
-| Totality | 3 | summon:Summon Divine Dog Totality (2 CE); summon:Summon Chimera Agito (16 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/totality_z1mJ0orAc2rvKGlW.json) |
-| Shadow Manipulation | 6 | utility:Shadow Storage: interact (1 CE); save:Trap in your shadow (2 CE): Acrobatics vs DC | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/shadow-manipulation_Msi6iz1TGSA7DnZl.json) |
-| Well’s Unknown Abyss | 11 | utility:Combine shikigami (½ base CE each, up to prof) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/well-s-unknown-abyss_9LQ4u1eh0eGQileG.json) |
-| Domain Expansion: Chimera Shadow Garden | 18 | utility:Shadow Clones (bonus action, CE); utility:Expand Domain (20 CE); save:End of turn in the domain: Acrobatics or sink; utility:Domain: Freedom of Movement; utility:Swap places with a Shadow Clone when hit (reaction) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-chimera-shadow-garden_ico8O7Iw5bcSqC7e.json) |
+| Divine Dogs | 1 | summon:Summon 1 Divine Dog (1 CE); summon:Summon 2 Divine Dogs (2 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/divine-dogs_x65tUSq8GjFrdeNz.json) |
+| Trial | 3 | utility:Action; summon:Summon Gama (1 CE); summon:Summon Nue (2 CE); summon:Summon Great Serpent (4 CE); summon:Summon Rabbit Escape (6 CE); summon:Summon Mourning Tiger (7 CE); summon:Summon Max Elephant (8 CE); summon:Summon Round Deer (9 CE); summon:Summon Piercing Ox (10 CE); summon:Summon Mahoraga (20 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/trial_qRCrItVBtBcRJpaC.json) |
+| Totality | 3 | summon:Summon Divine Dog Totality (2 CE); summon:Summon Chimera Agito (16 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/totality_z1mJ0orAc2rvKGlW.json) |
+| Shadow Manipulation | 6 | utility:Shadow Storage: interact (1 CE); check:Trap in your shadow (2 CE): Acrobatics vs DC | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/shadow-manipulation_Msi6iz1TGSA7DnZl.json) |
+| Well’s Unknown Abyss | 11 | utility:Combine shikigami (½ base CE each, up to prof) | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/well-s-unknown-abyss_9LQ4u1eh0eGQileG.json) |
+| Domain Expansion: Chimera Shadow Garden | 18 | utility:Shadow Clones (bonus action, CE); utility:Expand Domain (20 CE); check:End of turn in the domain: Acrobatics or sink; utility:Domain: Freedom of Movement; utility:Swap places with a Shadow Clone when hit (reaction) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-chimera-shadow-garden_ico8O7Iw5bcSqC7e.json) |
 
 ### Tool Manipulation (6 spells)
 
@@ -770,9 +793,9 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
-| Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit: DC 20 Persuasion (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
-| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); attack:Spirit claw: extract DNA (bonus action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
+| Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
+| Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit: DC 20 Persuasion (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
+| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
 | Domain Expansion: True Mutual Love | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: extra action for a copied technique (all hostiles) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-true-mutual-love_wXbGY4lU6MeFrIOc.json) |
 
 ### Voracity (5 spells)

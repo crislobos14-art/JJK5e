@@ -44,7 +44,7 @@ test("Expedite: 1 round per 2 CE (base plus scaling steps)", async () => {
   const { env, J, actor } = await kashimo();
   await J.setAmberStage(actor, 1); await env.settle();
   const item = actor.items.find((i) => i.name.startsWith("Mythical"));
-  await J.amberActivity({ name: "Expedite: 1 round per 2 CE", item, actor }, { scaling: 5 }); await env.settle();
+  await J.amberActivity({ id: "cVKrpaZ3MezN66DU", name: "Acelerar", item, actor }, { scaling: 5 }); await env.settle();
   assert.equal(stageOf(J, actor), 2);
   assert.equal(Number(J.amberCurrent(actor).flags.jjk5e.amberRounds), 1);
 });
@@ -53,7 +53,9 @@ test("deactivating ends the form; five rounds in Stage 5 kill", async () => {
   const { env, J, actor } = await kashimo();
   const item = actor.items.find((i) => i.name.startsWith("Mythical"));
   await J.setAmberStage(actor, 3); await env.settle();
-  await J.amberActivity({ name: "Deactivate at Stage 3 (DC 20 CON)", item, actor }, {}); await env.settle();
+  await J.amberActivity({ id: "VqSBK13O6BXb6dY3", item, actor }, {});
+  assert.equal(stageOf(J, actor), 3, "a stale stage 1 card cannot end stage 3");
+  await J.amberActivity({ id: "vGFkGvgrLsRDAU0T", name: "Desactivar", item, actor }, {}); await env.settle();
   assert.equal(J.amberEffects(actor).length, 0);
   await J.setAmberStage(actor, 5, 4); await env.settle();
   await J.amberAddRounds(actor, 1); await env.settle();

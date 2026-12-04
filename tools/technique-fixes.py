@@ -6174,47 +6174,59 @@ def vairocana(S):
 
 def vengeful_spirit(S):
     pm = S.get("Partial Manifestation")
+    pm["system"]["source"]["page"] = "255"
     a = pm["system"]["activities"]["Mxbd9ukf5kpkbMqD"]
     a["range"], a["target"] = _r(5), one_creature()
     a["attack"] = _atk("melee")
-    a["damage"] = {"includeBase": False, "parts": [dice(1, 12, ["slashing"], bonus=CEMOD)]}
+    a["damage"] = {"includeBase": False, "parts": [dice(1, 12, ["slashing"])]}
     note(pm, "Once per turn: 1 claw (2 at 6th, 3 at 11th), 1 CE each.")
     mark(pm)
+    pm["flags"]["jjk5e"]["automation"] = "partial"
 
     vm = S.get("Vengeful Spirit Manifestation")
+    vm["system"]["source"]["page"] = "255-256"
     a = vm["system"]["activities"]["gmSJPcsVfWBCCoiy"]
     act(vm, "gmSJPcsVfWBCCoiy", "save", "Big hit: DC 20 WIS or the spirit manifests", "special",
         save={"ability": ["wis"], "dc": {"calculation": "", "formula": "20"}}, damage={"onSave": "none", "parts": []},
         range=RANGE_SELF, target=SELF)
     vm["system"]["activities"]["gmSJPcsVfWBCCoiy"]["useConditionText"] = 'reaction === "isDamaged"'
-    note(vm, "Trigger: damage above your level + CE mod. Spirit acts berserk on your turn, charmed by you, within 200 ft.")
+    apply(vm["system"]["activities"]["gmSJPcsVfWBCCoiy"], "nMrdRLBFn8u6YbM9")
+    note(vm, "Big hit (damage above your level + CE mod): DC 20 WIS; on a failure use 'Manifest (failed save)' — the Vengeful Spirit appears berserk, charmed by you, within 200 ft (AC 13 + PB, HP 80 + 10×PB). Calm it with the DC 20 Persuasion activity (15 at 6th). At 11th: 'Manifest at will' as a bonus action for 1 minute, uses = half your CE modifier (rounded up) per long rest. The Summoning Manager tracks the spirit: at will it lasts 1 minute (10 rounds) and only one at a time.")
     mark(vm)
+    vm["flags"]["jjk5e"]["automation"] = "partial"
 
     mi = S.get("Mimicry")
+    mi["system"]["source"]["page"] = "256-257"
     a = mi["system"]["activities"]["4fgZQbTNRVg0yeXw"]
     a["name"] = "Replicate a technique feature (3 CE, CE check)"
     a["roll"] = {"formula": f"1d20 + {CEMOD}", "name": "CE check vs replication DC", "prompt": False, "visible": True}
-    claw = act(mi, "claw", "attack", "Spirit claw: extract DNA (bonus action)", "bonus", range=_r(10), target=one_creature(),
-               attack=_atk("melee"), damage={"includeBase": False, "parts": [dice(1, 12, ["slashing"], bonus=CEMOD)]})
+    claw = act(mi, "claw", "utility", "Command manifested spirit: Claw and extract DNA", "bonus",
+               range={"units": "spec", "override": True}, target=one_creature())
     free(mi, claw)
+    note(mi, "The Vengeful Spirit must be manifested. Use the spirit token's Claw; on a hit, this command records the DNA extraction. Copy limits and prerequisites remain manual.")
     mark(mi)
+    mi["flags"]["jjk5e"]["automation"] = "partial"
 
     sb = S.get("Stronger Bond")
+    sb["system"]["source"]["page"] = "257"
     sb.setdefault("system", {}).setdefault("activities", {})
     x = act(sb, "thp", "heal", "Spirit summoned: temp HP = half your current HP", "special", target=one_creature(),
             healing={"number": None, "denomination": None, "bonus": "", "types": ["temphp"],
                      "custom": {"enabled": True, "formula": "floor(@attributes.hp.value / 2)"}, "scaling": {}})
     free(sb, x)
-    note(sb, "Spirit: +2 to two abilities (and max). You: +2 CE score while it's summoned (edit the actor).")
+    note(sb, "On summon, the spirit automatically gains temporary HP equal to half your current HP. Spirit: +2 to two abilities (and max). You: +2 CE score while it's summoned (edit the actor).")
     mark(sb)
+    sb["flags"]["jjk5e"]["automation"] = "partial"
 
     d = S.get("Domain Expansion: True Mutual Love")
+    d["system"]["source"]["page"] = "257"
     x = act(d, "init20", "utility", "Initiative 20: extra action for a copied technique (all hostiles)", "special", range=RANGE_SELF, target=SELF)
     free(d, x)
     note(d, "Copied techniques cost no CE inside the domain.")
     mark(d)
 
     dr = S.get("Duplicated Reversal")
+    dr["system"]["source"]["page"] = "45"
     note(dr, "You can copy the reversal features of techniques you've copied.")
     mark(dr)
 
@@ -6280,17 +6292,20 @@ DAWN = [[1, "2d10"], [6, "3d10"], [11, "5d10"], [18, "8d10"]]
 
 def light(S):
     lc = S.get("Light Constructs")
+    lc["system"]["source"]["page"] = "33"
     a = lc["system"]["activities"]["S6EdYAtrPkgs1rHd"]
     act(lc, "S6EdYAtrPkgs1rHd", "utility", "Form a bar of light (2 CE, 1 minute)", "bonus", range=RANGE_SELF, target=SELF)
     apply(lc["system"]["activities"]["S6EdYAtrPkgs1rHd"], fx(lc, "bar", "Light Construct", rounds=10))
     st = act(lc, "strike", "attack", "Light Construct strike / throw (20/60)", "action",
-             range={"value": "5", "long": "60", "units": "ft", "override": True}, target=one_creature(),
+             range={"value": "20", "long": "60", "units": "ft", "override": True}, target=one_creature(),
              attack=_atk("melee"), damage={"includeBase": False, "parts": [dice(2, 8, ["radiant"], bonus=CEMOD)]})
     free(lc, st)
-    note(lc, "Finesse, light, thrown (20/60); reappears in your hand. You know the Light cantrip.")
+    note(lc, "Bonus action: form the bar (2 CE, 1 minute) and attack with it; finesse, light, thrown 20/60, reappears in your hand. Not automatic: learning the Light cantrip (add it from the spell compendium). Light Beam (Hyperspeed, 6th level): 1 CE, ranged spell attack at advantage within 60 ft from this item.")
     mark(lc)
+    lc["flags"]["jjk5e"]["automation"] = "partial"
 
     lt = S.get("Light Techniques")
+    lt["system"]["source"]["page"] = "34"
     a = lt["system"]["activities"]
     r = a["DoKKYxnV31QiXUSk"]
     r["name"] = "Rain of Light (3 CE): 10-ft radius"
@@ -6312,15 +6327,19 @@ def light(S):
     scale(lt, dw, DAWN)
     for activity in (r, cone, dw):
         cost(lt, activity, 2 if activity is dw else 3, 1, f"floor(min(@details.level, 6) / 6) * max(0, {CEMOD})")
+        activity["damage"]["parts"][0]["scaling"] = {"number": 1}
     lt["flags"]["jjk5e"]["laserLightScaling"] = True
     for e in lt["effects"]:
         if e["_id"] == "NSo2T0ad2zKYwIpB":
             e["changes"] = []
             e.setdefault("flags", {}).setdefault("dae", {})["specialDuration"] = ["turnEnd"]
-    note(lt, "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend.")
+    note(lt, "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend. Dark of Dawn: blinded until the end of the target's turn. Not automatic: dispelling magical darkness within 30 ft.")
     mark(lt)
+    lt["flags"]["jjk5e"]["automation"] = "partial"
 
     hs = S.get("Hyperspeed")
+    hs["system"]["source"]["page"] = "34"
+    _drop_fx(hs, "Av0545br1XcGYJQd")
     _drop_fx(hs, "0ReZlkxUw6lTDcep")
     _passive(hs, "res", "Radiant resistance", [("system.traits.dr.value", 2, "radiant")])
     a = hs["system"]["activities"]["IF6ShpMab1LGYOdF"]
@@ -6329,24 +6348,33 @@ def light(S):
     a["attack"] = _atk()
     a["attack"]["type"]["value"] = "ranged"
     a["damage"] = {"includeBase": False, "parts": [dice(2, 8, ["radiant"], bonus=CEMOD)]}
+    apply(a)
     hs["flags"]["jjk5e"].get("ceSteps", {}).pop("IF6ShpMab1LGYOdF", None)
-    apply(a, fx(hs, "adv", "Light Beam", rounds=1, special=["1Attack"], changes=[("flags.midi-qol.advantage.attack.all", 0, "1")]))
-    note(hs, "Melee hit with the construct: teleport 10 ft.")
+    hs["flags"]["jjk5e"]["attackAdvantage"] = [a["_id"]]
+    note(hs, "Radiant resistance is passive. Light Beam (1 CE) rolls the ranged construct attack with advantage. Not automatic: the 10-ft teleport after a melee hit with the construct.")
     mark(hs)
+    hs["flags"]["jjk5e"]["automation"] = "partial"
 
     ls = S.get("Maximum: Light Speed")
+    ls["system"]["source"]["page"] = "35"
     a = ls["system"]["activities"]["tW4lM8f36bJueMrg"]
     a["range"] = RANGE_SELF
     a["target"] = {"template": {"type": "line", "size": "120", "width": "5", "units": "ft", "count": "1", "contiguous": False},
                    "affects": {"type": "creature", "choice": False}, "override": True}
+    a["target"]["template"]["size"] = "120 + 80 * floor(min(@details.level, 18) / 18) + 100 * floor(min(@details.level, 20) / 20)"
     a["damage"]["onSave"] = "half"
     risk = act(ls, "risk", "save", "Per thing passed through: CON vs your own DC", "special",
-               save={"ability": ["con"], "dc": {"calculation": "spellcasting", "formula": ""}}, damage={"onSave": "none", "parts": []},
+               save={"ability": ["con"], "dc": {"calculation": "spellcasting", "formula": ""}},
+               damage={"onSave": "none", "parts": [{"number": None, "denomination": None, "bonus": "", "types": ["bludgeoning"],
+                       "custom": {"enabled": True, "formula": "20"}, "scaling": {}}]},
                range=RANGE_SELF, target=SELF)
+    apply(risk, "bdyobhpKI0PKYbzv")
     free(ls, risk)
     mark(ls)
+    ls["flags"]["jjk5e"]["automation"] = "partial"
 
     d = S.get("Domain Expansion: Reverse Transcendence")
+    d["system"]["source"]["page"] = "35"
     i = act(d, "init20", "damage", "Initiative 20: 6d12 radiant to all", "special", damage={"parts": [dice(6, 12, ["radiant"])]},
             target={"affects": {"type": "creature", "choice": False}, "override": True})
     free(d, i)
@@ -6363,14 +6391,16 @@ def light(S):
     a = dk["system"]["activities"]["8LJXdv7in6ukvTx8"]
     a["name"] = "Darkness (2 CE)"
     a["range"], a["target"] = _r(60), sphere(15)
-    a["duration"] = {"value": "10", "units": "minute", "override": True}
+    a["duration"] = {"value": "10", "units": "minute", "concentration": True, "override": True}
     mark(dk)
     dc = S.get("Dark Constructs (Reversal)")
     a = dc["system"]["activities"]["7B4chJWglItc6EQW"]
     act(dc, "7B4chJWglItc6EQW", "utility", "Form a bar of darkness (4 CE, 1 minute)", "bonus", range=RANGE_SELF, target=SELF)
+    apply(dc["system"]["activities"]["7B4chJWglItc6EQW"], "DarkConstructFx1")
     st = act(dc, "strike", "attack", "Dark Construct strike / throw (20/60)", "action",
-             range={"value": "5", "long": "60", "units": "ft", "override": True}, target=one_creature(),
+             range={"value": "20", "long": "60", "units": "ft", "override": True}, target=one_creature(),
              attack=_atk("melee"), damage={"includeBase": False, "parts": [dice(4, 8, ["necrotic"], bonus=CEMOD)]})
+    apply(st, "DarkSlowEffect01")
     free(dc, st)
     mark(dc)
     dv = S.get("Dark Vortex (Reversal)")
@@ -6381,8 +6411,9 @@ def light(S):
     keep = act(dv, "keep", "save", "Maintain the vortex (action): repeat the save", "action", save=_sv("str"),
                damage={"onSave": "half", "parts": [dice(6, 10, ["necrotic"])]}, range=RANGE_SELF, target=sphere(60))
     free(dv, keep)
-    note(dv, "Concentration; failed save: pulled 10 ft closer.")
+    note(dv, "Concentration, 1 minute. Maintain: repeat the save as an action. Absorb (reaction): rolls the vortex dice; reduce the damage by that much (0 nullifies it; a melee weapon below Grade 1 is destroyed). Not automatic: the 10-ft pull on a failed save, and the Limb Removing Effect at Maximum Output.")
     mark(dv)
+    dv["flags"]["jjk5e"]["automation"] = "partial"
 
 
 LEFTOVER_FX = {
@@ -8173,6 +8204,101 @@ TECHNIQUES = {"Antigravity System": antigravity_system,
               "_optional": optional_rules,
               "_review": review_fixes,
               "_prereqs": prereq_fixes}
+
+
+def complex_techniques_lot2(S):
+    # Apply these corrections to the current sources without rebuilding their other activities.
+    for technique, pages in (
+        ("Limitless", {"Infinity": "171", "Lapse Blue": "172", "Teleportation": "172-173",
+                       "Offensive Infinity": "174", "Domain Expansion: Unlimited Void": "174", "Reversal Red": "29"}),
+        ("Ten Shadows", {"Divine Dogs": "244", "Trial": "245", "Totality": "246", "Shadow Manipulation": "247",
+                         "Well’s Unknown Abyss": "248", "Domain Expansion: Chimera Shadow Garden": "248-249",
+                         "Light Manipulation": "44"}),
+        ("Mythical Beast Amber", {"Electric Energy": "185", "Lightning Body": "185", "Lightning Discharge": "185",
+                                  "Mythical Beast Amber Release": "186-187", "Domain Expansion: Lightning God’s Realm": "187",
+                                  "Mythical Beast Suppression": "34"}),
+    ):
+        for name, page in pages.items():
+            item = S.get(name, technique=technique)
+            source = item["system"]["source"]
+            source["page"] = page
+            if item["flags"]["jjk5e"].get("reversal"):
+                source["book"] = "CT Reversals"
+            mark(item, "partial")
+
+    infinity = S.get("Infinity", technique="Limitless")
+    infinity_activities = infinity["system"]["activities"]
+    reaction = infinity_activities["bnixF7T8xqXctZ5h"]
+    reaction["name"] = "Activate Infinity when targeted (reaction, 1 CE, level 11)"
+    reaction["target"] = SELF
+    reaction["useConditionText"] = 'reaction === "isAttacked" || reaction === "isSave"'
+    apply(reaction, "OAwVcDggZso6u7GY")
+    cost(infinity, reaction, 1)
+    auto_six = act(infinity, "sustain-infinity-auto-six", "utility", "Sustain Infinity with automatic 6s (2 CE, level 11)",
+                   range=RANGE_SELF, target=SELF)
+    auto_six["activation"]["condition"] = "At the start of your turn, while Infinity is active"
+    cost(infinity, auto_six, 2)
+    infinity["flags"]["jjk5e"].setdefault("activityLevel", {})[auto_six["_id"]] = 11
+    note(infinity, "Track the automatic 6s for the turn after paying 2 CE instead of the normal 1 CE upkeep. The 1 CE choice also covers a single automatic 6. Resolve Dodge, eligible incoming effects and negation with the GM.")
+
+    blue = S.get("Lapse Blue", technique="Limitless")
+    blue_cast = blue["system"]["activities"]["0XCLedJf9yzGwtvr"]
+    blue_cast["consumption"]["scaling"]["max"] = "max(0, @jjk.cemod - 1)"
+    blue_cast["target"]["template"]["size"] = "5 * max(1, @scaling)"
+    blue_cast["damage"]["parts"][1]["scaling"] = {"mode": "whole", "number": 1}
+    note(blue, "The pull radius is 5 ft per CE before discounts. Place its centre within 30 ft. Resolve the pull, failure by 5+ from level 11, and the concentration variant with the GM.")
+    repel = S.get("Offensive Infinity", technique="Limitless")
+    repel["system"]["activities"]["080Ss5xCYIYFDac7"]["target"]["affects"]["type"] = "creature"
+    void = S.get("Domain Expansion: Unlimited Void", technique="Limitless")
+    void["system"]["activities"]["YFTe31UdxKjUNspy"]["target"]["affects"] = {"type": "creature", "choice": True}
+    note(void, "Select all creatures in the domain except those touching the caster. Roll a repeat Intelligence save at the end of each minute and remove the effect on a success, or remove it with Greater Restoration or Wish.")
+    # The manual calls for another save each minute instead of automatic expiry.
+    void_effect = next(e for e in void["effects"] if e["_id"] == "v6mp8UNvQDEABiC3")
+    void_effect["duration"] = {}
+
+    light = S.get("Light Manipulation", technique="Ten Shadows")
+    flash = act(light, "shadow-flash", "save", "Shadow flash (6 CE, level 11)", "bonus",
+                target=sphere(20), save=_sv("con"), damage={"onSave": "none", "parts": []})
+    flash["activation"]["condition"] = "Centre on your shadow or a visible shadow you are connected to"
+    apply(flash, fx(light, "shadow-flash", "Blinded (Shadow flash)", statuses=["blinded"], rounds=10,
+                    changes=[("flags.midi-qol.OverTime", 0, "turn=start, saveAbility=con, saveDC=JJKORIGINDC, label=Shadow flash")]))
+    cost(light, flash, 6)
+    light["flags"]["jjk5e"].setdefault("activityMinLevel", {})[flash["_id"]] = 11
+    note(light, "At level 11 centre Shadow flash on your shadow or a connected visible shadow. Eject the contents of Shadow Storage manually. Resolve Summon Dispelling's cost from the summon and adjudicate connected shadows and concentration with the GM.")
+
+    shadow = S.get("Shadow Manipulation", technique="Ten Shadows")
+    garden = S.get("Domain Expansion: Chimera Shadow Garden", technique="Ten Shadows")
+    for item, aid in ((shadow, "mHQIg1Nb1IHki6pW"), (garden, "GQu9YEvPfIvJ2hPT")):
+        activity = item["system"]["activities"][aid]
+        activity["type"] = "check"
+        activity["check"] = {"ability": "dex", "associated": ["acr"], "bonus": "",
+                             "dc": {"calculation": "", "formula": "@jjk.cedc"}, "visible": True}
+        activity.pop("save", None)
+        activity.pop("damage", None)
+        activity["description"] = {"chatFlavor": "Roll Acrobatics. Apply the linked effect only on failure."}
+    garden_effect = next(e for e in garden["effects"] if e["_id"] == "cUDNZ2wp51caZGDA")
+    garden_effect["changes"][0]["value"] = "turn=start, rollType=skill, saveAbility=ath, saveDC=JJKORIGINDC, label=Escape the shadows (Athletics)"
+    note(garden, "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. Adjudicate difficult terrain, movement, and clone choices with the GM.")
+    note(shadow, "Apply the trap on a failed Acrobatics check. Use disadvantage in darkness or inside a veil, and skip the check for targets inside your domain. Track carrying capacity, breath and reappearance with the GM.")
+
+    amber = S.get("Mythical Beast Amber Release")
+    release = amber["system"]["activities"]["KCuyWY0C4k6wvr81"]
+    amber["system"]["uses"] = {"max": "1", "spent": 0, "recovery": []}
+    release["consumption"]["targets"] = [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}]
+    beam = amber["system"]["activities"]["mF6qqggdpt7QB4d9"]
+    beam["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc + max(0, @scaling - 1)"}
+    beam["damage"]["parts"][0]["scaling"] = {"mode": "whole", "number": 1}
+    cost(amber, beam, 6, 1, "4")
+    suppression = S.get("Mythical Beast Suppression")
+    suppression["system"]["activities"]["4X6RNuHFao1ebYqd"]["duration"] = {
+        "units": "spec", "special": "Number of rounds the Release would have taken to reach its current stage",
+        "concentration": True, "override": True,
+    }
+    note(suppression, "Start while Amber is active. Track the reversal duration and resolve loss of concentration or safe completion with the GM.")
+    note(amber, "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. Use the manual table for exhaustion on success and the stage's extra actions. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four.")
+
+
+TECHNIQUES["_complex-lot-2"] = complex_techniques_lot2
 
 
 if __name__ == "__main__":

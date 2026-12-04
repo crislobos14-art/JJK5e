@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "172-173",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -136,8 +136,8 @@
    "ceSteps": {
     "JwvU7XUNyvApOkhe": 1
    },
-   "automation": "automated",
-   "rev": "e7a74ca8dc"
+   "automation": "partial",
+   "rev": "35a7c02501"
   }
  },
  "folder": "9dzjvEM8kgWba7oJ",

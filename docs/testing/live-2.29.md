@@ -16,6 +16,17 @@ Para cada actividad, registrad el pasaje de V.6, el nombre y el identificador de
 | Invocación y retirada | Clone, Body Clone y Divine Dogs | Verificar cantidad, dueño, ficha y posición de los tokens. Probar retirada, límite de invocaciones y actualización de recursos. |
 | Área persistente y reacción | Dos expansiones de dominio enfrentadas | Verificar reacción, resolución por refinamiento, visibilidad del área y limpieza de suelo y fondo tras el cierre o cambio de escena. |
 
+## Técnicas complejas del segundo lote
+
+| Caso | Resultado esperado en Foundry |
+|---|---|
+| Lapse Blue con 1, 3 y 5 EM, y un aliado junto al objetivo de Offensive Infinity | Blue coloca radios de 5, 15 y 25 pies, tira 3d8, 5d8 y 7d8 y cobra la EM una vez. Offensive Infinity incluye al aliado. |
+| Infinity a nivel 10 y 11. Unlimited Void con un aliado dentro y una criatura tocando al lanzador | A nivel 11 la reacción cuesta 1 EM y activa el efecto. El mantenimiento con seises cuesta 2 EM. Selecciona al aliado para Void, excluye a quien toca al lanzador y retira el efecto tras la primera salvación posterior superada. |
+| Acrobatics de Shadow Manipulation y Chimera Shadow Garden con un objetivo competente y otro sin competencia | La tarjeta tira Acrobacias, incluidos los modificadores de habilidad. El DJ aplica el efecto tras fallar. Sinking pide Atletismo al inicio del turno y desaparece tras superar la prueba. |
+| Destello de Light Manipulation a nivel 10 y 11 | El intento de nivel 10 queda bloqueado. A nivel 11, gasta 6 EM como acción adicional, traza un radio de 20 pies alrededor de la sombra elegida y solo aplica Cegado a quienes fallan Constitución. Se repite al inicio de cada turno, durante un máximo de un minuto. |
+| Amber en etapas 1, 2 y 5. Segundo intento de Release después de desactivar y descansar | Blast queda disponible en etapa 2. Beam queda disponible en etapa 5. Compara Beam de 6 y 10 EM, con 10d10 y 14d10 y CD base y base +4. Desactivar solo funciona con la actividad de la etapa actual. El descanso conserva el uso vitalicio gastado y el nuevo intento no debita EM. |
+| Amber Suppression con y sin Release activo | Solo se puede iniciar con Release activo. La mesa comprueba el gasto de 6 EM y resuelve manualmente la duración, la interrupción o el cierre seguro. |
+
 ## 1. Idle Transfiguration
 
 1. El jugador tiene un personaje con *Transfiguration*. El DJ pone un PNJ humanoide con pocos PG.

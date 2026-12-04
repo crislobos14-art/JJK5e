@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "255",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -69,7 +69,7 @@
       {
        "number": 1,
        "denomination": 12,
-       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
+       "bonus": "",
        "types": [
         "slashing"
        ],
@@ -125,8 +125,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automationNotes": "Once per turn: 1 claw (2 at 6th, 3 at 11th), 1 CE each.",
-   "automation": "automated",
-   "rev": "836ae62f49"
+   "automation": "partial",
+   "rev": "710b397ebf"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

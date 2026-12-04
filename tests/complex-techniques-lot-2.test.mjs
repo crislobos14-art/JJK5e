@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { parseOverTime } from "../scripts/jjk5e-technique-passives.mjs";
+import { createEnv } from "./harness/foundry-mock.mjs";
+
+const { documents } = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url), "utf8"));
+const technique = name => documents.find(item => item.name === name);
+const activities = item => Object.values(item.system.activities);
+
+test("Limitless distinguishes the reaction from the 2 CE upkeep and scales the pull radius and damage", async () => {
+  const infinity = technique("Infinity");
+  const reaction = activities(infinity).find(activity => activity.activation.type === "reaction");
+  const upkeep = activities(infinity).find(activity => activity.name.startsWith("Sustain"));
+  assert.deepEqual([infinity.flags.jjk5e.ceCosts[reaction._id], infinity.flags.jjk5e.ceCosts[upkeep._id]], [1, 2]);
+  assert.equal(infinity.flags.jjk5e.activityLevel[reaction._id], 11);
+  assert.equal(infinity.flags.jjk5e.activityLevel[upkeep._id], 11);
+  assert.equal(reaction.effects[0]._id, infinity.system.activities["57UvuIahfVf5dojK"].effects[0]._id);
+
+  const env = createEnv();
+  await env.boot();
+  const cast = activities(technique("Lapse Blue")).find(activity => activity.type === "save");
+  for (const ce of [1, 3, 5]) {
+    const radius = await new env.context.Roll(cast.target.template.size, { scaling: ce }).evaluate();
+    assert.equal(radius.total, 5 * ce);
+  }
+  assert.deepEqual(cast.damage.parts[1].scaling, { mode: "whole", number: 1 });
+  assert.equal(cast.consumption.scaling.max, "max(0, @jjk.cemod - 1)");
+  assert.equal(activities(technique("Offensive Infinity"))[0].target.affects.type, "creature");
+  const voidItem = technique("Domain Expansion: Unlimited Void");
+  assert.deepEqual(activities(voidItem).find(activity => activity.type === "save").target.affects, { type: "creature", choice: true });
+  assert.equal(voidItem.effects[0].duration.rounds, undefined);
+});
+
+test("Ten Shadows uses Acrobatics and Athletics checks and a distinct level-11 reversal", async () => {
+  const trap = technique("Shadow Manipulation").system.activities.mHQIg1Nb1IHki6pW;
+  const garden = technique("Domain Expansion: Chimera Shadow Garden");
+  const sink = garden.system.activities.GQu9YEvPfIvJ2hPT;
+  for (const check of [trap, sink]) {
+    assert.equal(check.type, "check");
+    assert.equal(check.save, undefined);
+    assert.deepEqual(check.check.associated, ["acr"]);
+    assert.equal(check.check.dc.formula, "@jjk.cedc");
+  }
+  const sinking = garden.effects.find(effect => effect._id === sink.effects[0]._id);
+  const escape = parseOverTime(sinking.changes[0].value.replace("JJKORIGINDC", "17"));
+  assert.deepEqual([escape.turn, escape.rollType, escape.ability, escape.dc], ["start", "skill", "ath", 17]);
+
+  const light = technique("Light Manipulation");
+  const flash = activities(light).find(activity => activity.name.startsWith("Shadow flash"));
+  assert.equal(light.flags.jjk5e.ceCosts[flash._id], 6);
+  assert.equal(light.flags.jjk5e.activityMinLevel[flash._id], 11);
+  assert.equal(flash.activation.type, "bonus");
+  assert.equal(flash.target.template.size, "20");
+  assert.deepEqual(flash.save.ability, ["con"]);
+  const effect = light.effects.find(effect => effect._id === flash.effects[0]._id);
+  assert.deepEqual(effect.statuses, ["blinded"]);
+  assert.equal(effect.duration.rounds, 10);
+  assert.match(effect.changes[0].value, /turn=start, saveAbility=con/);
+
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ type: "character", system: { details: { level: 10 } } });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", { ...flash, id: flash._id, item: light, actor }, {}), false);
+  assert.match(env.notes.at(-1)[1], /ActivityLevel/);
+});
+
+test("Amber checks stage before payment and scales the beam only up to four extra CE", async () => {
+  const env = createEnv();
+  await env.boot();
+  const amber = technique("Mythical Beast Amber Release");
+  const actor = env.addActor({ items: [structuredClone(amber)] });
+  const item = actor.items.find(i => i.name === amber.name);
+  const activity = id => ({ ...amber.system.activities[id], id, item, actor });
+  const release = activity("KCuyWY0C4k6wvr81");
+  const beam = activity("mF6qqggdpt7QB4d9");
+  const blast = activity("nnPZ4RpD5UlygSib");
+  const deactivate = activity("u4ueAdiBFfCqe6X5");
+  const manualAdvance = activity("yDAYfXhIIUeV17oo");
+  assert.deepEqual(item.system.uses.recovery, []);
+  assert.equal(release.consumption.targets[0].type, "itemUses");
+  assert.equal(env.jjk.amberUseAllowed(actor, release), true);
+  assert.equal(env.jjk.amberUseAllowed(actor, manualAdvance), true);
+  env.game.user.isGM = false;
+  assert.equal(env.jjk.amberUseAllowed(actor, manualAdvance), false);
+  env.game.user.isGM = true;
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", beam, {}), false);
+  await env.jjk.setAmberStage(actor, 2);
+  assert.equal(env.jjk.amberUseAllowed(actor, release), false);
+  assert.equal(env.jjk.amberUseAllowed(actor, blast), true);
+  assert.equal(env.jjk.amberUseAllowed(actor, deactivate), false);
+  await env.jjk.setAmberStage(actor, 5);
+  assert.equal(env.jjk.amberUseAllowed(actor, beam), true);
+  assert.equal(env.jjk.amberUseAllowed(actor, deactivate), true);
+  assert.equal(env.jjk.activityEnergyProfile(actor, beam, { scaling: 4 }).cost, 10);
+  assert.equal(env.jjk.activityEnergyProfile(actor, beam, { scaling: 5 }).blocked, "invalid");
+  assert.deepEqual(beam.damage.parts[0].scaling, { mode: "whole", number: 1 });
+  assert.equal(beam.save.dc.formula, "@jjk.cedc + max(0, @scaling - 1)");
+  await env.jjk.amberActivity(deactivate, {});
+  await item.update({ "system.uses.spent": 1 });
+  assert.equal(env.jjk.amberUseAllowed(actor, release), false);
+  assert.equal(env.jjk.amberUseAllowed(actor, beam), false);
+  assert.equal(env.jjk.freshData(item, amber).data.system.uses.spent, 1);
+});

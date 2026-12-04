@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "29",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -148,8 +148,8 @@
     ]
    },
    "automationNotes": "Launch 20 ft per 2 CE, half on a success. Resolve any remaining-distance fall damage at the collision and use the collision activity to apply prone.",
-   "automation": "automated",
-   "rev": "b32439f30e"
+   "automation": "partial",
+   "rev": "8886bcc424"
   }
  },
  "effects": [

@@ -1,4 +1,13 @@
 # Changelog
+## 2.30.2 - Correcciones de técnicas malditas complejas
+
+- **Dark and Light.** Se documentó la revisión de costes, áreas, escalado y dominio contra Creeps and Curses V.3.1.
+- **Vengeful Spirit Manipulation.** Partial Manifestation inflige 1d12. Mimicry remite a la Garra del espíritu. Stronger Bond concede al token invocado la mitad de los PG actuales del invocador como PG temporales.
+- **Limitless.** Infinity separa la reacción del mantenimiento. Lapse Blue escala su área y su daño. Offensive Infinity y Unlimited Void ajustan la selección de objetivos.
+- **Ten Shadows.** Las actividades de sombras usan Acrobacias y el escape del dominio usa Atletismo. Light Manipulation incorpora el destello de nivel 11.
+- **Mythical Beast Amber.** Release consume un uso vitalicio. Las actividades respetan su etapa y Cursed Beam escala hasta 4 EM adicionales. Suppression requiere Release activo y concentración.
+- Se actualizaron la auditoría de reglas y los casos de prueba. La verificación en una mesa real de Foundry con Midi-QOL y DAE queda pendiente.
+
 ## 2.30.1 - Correcciones de la automatización de mesa
 - **«Falla por 5 o más»:**
   - El resultado extra ya no se aplica dos veces si se repite la salvación o la tarjeta.

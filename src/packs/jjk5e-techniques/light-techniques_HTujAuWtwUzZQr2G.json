@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
-   "page": "",
+   "page": "34",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -369,7 +369,7 @@
    },
    "automationNotes": "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend. Dark of Dawn: blinded until the end of the target's turn. Not automatic: dispelling magical darkness within 30 ft.",
    "automation": "partial",
-   "rev": "cf0aba4ff8"
+   "rev": "20616aa656"
   }
  },
  "effects": [

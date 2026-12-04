@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "247",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -51,7 +51,7 @@
    },
    "mHQIg1Nb1IHki6pW": {
     "_id": "mHQIg1Nb1IHki6pW",
-    "type": "save",
+    "type": "check",
     "name": "Trap in your shadow (2 CE): Acrobatics vs DC",
     "sort": 100000,
     "activation": {
@@ -84,25 +84,27 @@
      "units": "inst",
      "override": true
     },
-    "save": {
-     "ability": [
-      "dex"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    },
     "effects": [
      {
       "_id": "ox7U9rokaQeYgWdN",
       "onSave": false
      }
-    ]
+    ],
+    "check": {
+     "ability": "dex",
+     "associated": [
+      "acr"
+     ],
+     "bonus": "",
+     "dc": {
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     },
+     "visible": true
+    },
+    "description": {
+     "chatFlavor": "Roll Acrobatics. Apply the linked effect only on failure."
+    }
    }
   },
   "uses": {
@@ -147,8 +149,9 @@
    "technique": "Ten Shadows",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "5cd966faac"
+   "automation": "partial",
+   "rev": "177e8593c0",
+   "automationNotes": "Apply the trap on a failed Acrobatics check. Use disadvantage in darkness or inside a veil, and skip the check for targets inside your domain. Track carrying capacity, breath and reappearance with the GM."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",
