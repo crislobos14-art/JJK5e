@@ -8412,6 +8412,32 @@ def unlimited_void_repeat_save(S):
 TECHNIQUES["_unlimited-void-repeat-save"] = unlimited_void_repeat_save
 
 
+def summon_dispelling_followup(S):
+    light = S.get("Light Manipulation", technique="Ten Shadows")
+    activities = light["system"]["activities"]
+    invert = activities["Yvnov7vqStqVLRed"]
+    invert["name"] = "Summon Dispelling (half CR or level, rounded down)"
+    invert["type"] = "utility"
+    invert["activation"]["condition"] = "Select a summon whose shadow you are connected to"
+    invert["description"] = {"chatFlavor": "The summoner rolls a CE save. The summon is affected only if that save fails."}
+    invert.pop("save", None)
+    invert.pop("damage", None)
+    invert["effects"] = []
+    light["flags"]["jjk5e"]["summonDispelling"] = invert["_id"]
+    cost(light, invert, 0, 1)
+    effect_id = "MBG1RGiFimhYF2gC"
+    outcome = act(light, "summon-inverted", "utility", "Apply Summon Inverted (failed save)", range=invert["range"], target=one_creature())
+    outcome["activation"]["condition"] = "After the summoner fails by less than 5; apply this to the summon"
+    apply(outcome, effect_id)
+    effect = next(effect for effect in light["effects"] if effect["_id"] == effect_id)
+    effect["changes"] = [{"key": f"system.attributes.movement.{mode}", "mode": 5, "value": "0", "priority": 30}
+                         for mode in ("walk", "burrow", "climb", "fly", "swim")]
+    note(light, "At level 11, centre Shadow flash on your shadow or a connected visible shadow. Summon Dispelling uses half of the selected summon's CR or level, rounded down. The summoner uses their CE ability against your CE DC. Apply Summon Inverted to the summon on a failure by less than 5. On a failure by 5 or more, the GM dismisses the summon and tracks the recall lock for your CE modifier in rounds. Adjudicate the shadow connection, storage and concentration with the GM.")
+
+
+TECHNIQUES["_summon-dispelling-followup"] = summon_dispelling_followup
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

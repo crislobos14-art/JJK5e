@@ -230,3 +230,58 @@ test("Unlimited Void separates one minute of unconsciousness from Intelligence s
   assert.equal(target.effects.has(effect.id), false);
   assert.deepEqual(rolls.map(roll => [roll.ability, roll.target]), [["int", 17], ["int", 17], ["int", 17]]);
 });
+
+test("Summon Dispelling charges half the summon rating and asks its summoner to make the save", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  await env.boot();
+  const source = structuredClone(technique("Light Manipulation"));
+  source.flags.jjk5e.gmGranted = true;
+  const caster = env.addActor({ system: { attributes: { prof: 5 }, abilities: { wis: { value: 18 } } }, items: [source,
+    { name: "Cursed Energy", type: "feat", system: { uses: { max: "12", spent: 0 } }, flags: { jjk5e: { cePool: true } } }] });
+  const summoner = env.addActor({ name: "Summoner", system: { abilities: { wis: { value: 20 }, cha: { value: 14 } } },
+    flags: { jjk5e: { ceAbility: "cha" } } });
+  const summoned = env.addActor({ type: "npc", system: { details: { cr: 5 } } });
+  const item = caster.items.find(value => value.name === source.name);
+  const activity = { ...source.system.activities.Yvnov7vqStqVLRed, id: "Yvnov7vqStqVLRed", actor: caster, item };
+  const token = { uuid: "Scene.scene.Token.summon", name: "Summoned creature", actor: summoned,
+    flags: { jjk5e: { summon: { summonerUuid: summoner.uuid } } } };
+  const lookup = env.context.fromUuidSync;
+  env.context.fromUuidSync = uuid => uuid === token.uuid ? token : lookup(uuid);
+  env.context.fromUuid = async uuid => env.context.fromUuidSync(uuid);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}, {}), false, "select a summon first");
+  env.game.user.targets = new Set([{ document: token }]);
+  const cfg = { scaling: 9 };
+  const dialog = { configure: true };
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, cfg, dialog), true);
+  assert.equal(dialog.configure, false);
+  assert.equal(cfg.scaling, 2, "CR 5 rounds down to 2 CE");
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, { ...cfg, scaling: 1 }), false);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, cfg), true);
+  await env.Hooks.run("dnd5e.postUseActivity", activity, cfg, {});
+  assert.equal(env.jjk.poolValue(env.jjk.findPool(caster)), 10);
+  const card = env.chat.find(message => message.flags?.jjk5e?.summonDispelling);
+  assert.ok(card, "a save request was published");
+  card.uuid = "ChatMessage.dispelling";
+  env.game.messages = env.chat;
+  let click;
+  const button = { addEventListener(_name, callback) { click = callback; } };
+  const request = card.flags.jjk5e.summonDispelling;
+  assert.equal(request.summonerUuid, summoner.uuid);
+  assert.equal(request.targetUuid, token.uuid);
+  const saves = [];
+  summoner.rollSavingThrow = async config => { saves.push(config); return [{ total: 12 }]; };
+  await env.Hooks.run("renderChatMessageHTML", card, { querySelector: selector => selector === "[data-jjk5e-summon-dispelling]" ? button : null });
+  await click({ preventDefault() {} });
+  await click({ preventDefault() {} });
+  assert.deepEqual(saves.map(save => [save.ability, save.target]), [["cha", 17]]);
+  assert.match(env.chat.at(-1).content, /SummonDispelling.Dismiss/);
+  summoned.system.details.cr = 0.5;
+  const free = {};
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, free, {}), true);
+  assert.equal(env.jjk.activityEnergyProfile(caster, activity, free).cost, 0);
+  assert.deepEqual(activity.effects, [], "initial use cannot apply an effect to the wrong creature");
+  const effect = source.effects.find(entry => entry._id === "MBG1RGiFimhYF2gC");
+  assert.deepEqual(effect.statuses, ["incapacitated"]);
+  assert.equal(effect.changes.length, 5);
+  assert.ok(effect.changes.every(change => change.mode === 5 && change.value === "0"));
+});

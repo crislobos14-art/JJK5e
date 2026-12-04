@@ -2479,6 +2479,15 @@
     "FailBy": {
       "Applied": "falló la salvación por {n}: {effects}."
     },
+    "SummonDispelling": {
+      "Target": "Selecciona una invocación a 120 pies o menos con VD o nivel válido.",
+      "Request": "{name} hace una salvación de energía maldita (CD {dc}) por {summon}.",
+      "Manual": "El DJ identifica a quien invocó a {summon} y resuelve su salvación de energía maldita (CD {dc}).",
+      "Roll": "Tirar la salvación del invocador",
+      "Saved": "{name} resiste la inversión.",
+      "Invert": "Usa Apply Summon Inverted en {name}. La invocación no puede moverse ni actuar hasta el final del siguiente turno del lanzador.",
+      "Dismiss": "Retira a {name} e impide volver a invocarla durante {rounds} rondas."
+    },
     "OverTime": {
       "TitleStart": "Inicio del turno",
       "TitleEnd": "Final del turno",

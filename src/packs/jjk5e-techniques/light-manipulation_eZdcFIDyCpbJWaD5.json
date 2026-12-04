@@ -132,18 +132,19 @@
    },
    "Yvnov7vqStqVLRed": {
     "_id": "Yvnov7vqStqVLRed",
-    "type": "save",
-    "name": "Summon Dispelling (½ CR CE): summoner's CE save",
+    "type": "utility",
+    "name": "Summon Dispelling (half CR or level, rounded down)",
     "sort": 200000,
     "activation": {
      "type": "bonus",
      "value": 1,
-     "condition": ""
+     "condition": "Select a summon whose shadow you are connected to"
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": ""
      }
     },
     "range": {
@@ -162,26 +163,10 @@
     "duration": {
      "units": "inst"
     },
-    "save": {
-     "ability": [
-      "wis",
-      "cha"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    },
-    "effects": [
-     {
-      "_id": "MBG1RGiFimhYF2gC",
-      "onSave": false
-     }
-    ]
+    "effects": [],
+    "description": {
+     "chatFlavor": "The summoner rolls a CE save. The summon is affected only if that save fails."
+    }
    },
    "fgxXZQ4ZSv8P6Qef": {
     "_id": "fgxXZQ4ZSv8P6Qef",
@@ -244,6 +229,50 @@
      "onSave": "none",
      "parts": []
     }
+   },
+   "vFXbsgqmDCdGt1us": {
+    "_id": "vFXbsgqmDCdGt1us",
+    "type": "utility",
+    "name": "Apply Summon Inverted (failed save)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "After the summoner fails by less than 5; apply this to the summon",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "120",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "MBG1RGiFimhYF2gC",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -252,7 +281,7 @@
    "ceCosts": {
     "owERaLJRp4nQCRC0": 4,
     "9RB9GWZCe7RgRGt9": 2,
-    "Yvnov7vqStqVLRed": 6,
+    "Yvnov7vqStqVLRed": 0,
     "fgxXZQ4ZSv8P6Qef": 6
    },
    "technique": "Ten Shadows",
@@ -271,11 +300,15 @@
     ]
    },
    "automation": "partial",
-   "rev": "8789486f2b",
+   "rev": "4eb405fbd6",
    "activityMinLevel": {
     "fgxXZQ4ZSv8P6Qef": 11
    },
-   "automationNotes": "At level 11 centre Shadow flash on your shadow or a connected visible shadow. Eject the contents of Shadow Storage manually. Resolve Summon Dispelling's cost from the summon and adjudicate connected shadows and concentration with the GM."
+   "automationNotes": "At level 11, centre Shadow flash on your shadow or a connected visible shadow. Summon Dispelling uses half of the selected summon's CR or level, rounded down. The summoner uses their CE ability against your CE DC. Apply Summon Inverted to the summon on a failure by less than 5. On a failure by 5 or more, the GM dismisses the summon and tracks the recall lock for your CE modifier in rounds. Adjudicate the shadow connection, storage and concentration with the GM.",
+   "summonDispelling": "Yvnov7vqStqVLRed",
+   "ceSteps": {
+    "Yvnov7vqStqVLRed": 1
+   }
   }
  },
  "effects": [
@@ -372,10 +405,34 @@
    "description": "<p>Fail by 5+: unsummoned for CE mod rounds.</p>",
    "changes": [
     {
-     "key": "system.attributes.movement.all",
-     "mode": 0,
+     "key": "system.attributes.movement.walk",
+     "mode": 5,
      "value": "0",
-     "priority": 20
+     "priority": 30
+    },
+    {
+     "key": "system.attributes.movement.burrow",
+     "mode": 5,
+     "value": "0",
+     "priority": 30
+    },
+    {
+     "key": "system.attributes.movement.climb",
+     "mode": 5,
+     "value": "0",
+     "priority": 30
+    },
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 5,
+     "value": "0",
+     "priority": 30
+    },
+    {
+     "key": "system.attributes.movement.swim",
+     "mode": 5,
+     "value": "0",
+     "priority": 30
     }
    ],
    "duration": {

@@ -2479,6 +2479,15 @@
     "FailBy": {
       "Applied": "failed the save by {n}: {effects}."
     },
+    "SummonDispelling": {
+      "Target": "Select one summon within 120 feet with a valid CR or level.",
+      "Request": "{name} makes a cursed energy saving throw (DC {dc}) for {summon}.",
+      "Manual": "The GM identifies the summoner of {summon} and resolves their cursed energy saving throw (DC {dc}).",
+      "Roll": "Roll the summoner's save",
+      "Saved": "{name} is unaffected.",
+      "Invert": "Use Apply Summon Inverted on {name}. It cannot move or act until the end of the caster's next turn.",
+      "Dismiss": "Dismiss {name} and prevent it from being summoned again for {rounds} rounds."
+    },
     "OverTime": {
       "TitleStart": "Start of turn",
       "TitleEnd": "End of turn",

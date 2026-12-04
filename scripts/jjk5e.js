@@ -1625,7 +1625,7 @@ function registerActivityHooks() {
     const state=actionTurn(token.actor);
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
-  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, _dialog, messageConfig) => {
+  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
     // the module gates them itself (flags.jjk5e.activityLevel.<activityId> = level). NPCs have no level: no gate.
     const need = Number(activity.item?.flags?.jjk5e?.activityLevel?.[activity.id]) || 0;
@@ -1712,6 +1712,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
       return false;
     }
+    if (isSummonDispelling(activity) && !prepareSummonDispelling(activity, usageConfig, dialog)) return false;
     const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
     if (blocked === "restriction") { ui.notifications.warn(t("Notify.EnergyRestriction")); return false; }
     if (blocked === "invalid") return false;
@@ -1804,6 +1805,7 @@ function registerActivityHooks() {
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (isSummonDispelling(activity)) await postSummonDispelling(activity, usageConfig);
     if (chaosActivity(activity)) await resolveChaosUse(actor, activity).catch(err => reportError("chaos", err));
     if(isFullTurn(activity)&&actor?.isOwner&&!isClaimedDomainReaction(actor,activity))await spendFullTurn(actor,activity);
     await startSunnyDay(actor, activity);
@@ -3486,6 +3488,7 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  if (isSummonDispelling(activity) && !dispellingTarget(usageConfig)) return false;
   const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
   if (trackerReason) {
     ui.notifications.warn(trackerReason);
@@ -14795,6 +14798,97 @@ async function summonerOf(actor) {
   const item = await fromUuid(origin).catch(() => null);
   return item?.actor ?? null;
 }
+
+const isSummonDispelling = activity => !!activity?.id && activity.item?.flags?.jjk5e?.summonDispelling === activity.id;
+const summonDispellingCost = actor => {
+  const details = actor?.system?.details;
+  const rating = actor?.type === "character" ? details?.level : details?.cr ?? details?.level;
+  if (rating == null || rating === "" || !Number.isFinite(Number(rating)) || Number(rating) < 0) return null;
+  return Math.floor(Number(rating) / 2);
+};
+
+function dispellingSummoner(token) {
+  const own = token.flags?.jjk5e?.summon?.summonerUuid ?? token.flags?.jjk5e?.summonedBy;
+  const origin = token.flags?.dnd5e?.summon?.origin ?? (token.actor?.isToken ? token.actor.flags?.dnd5e?.summon?.origin : null);
+  try {
+    const doc = own ? fromUuidSync(own) : origin ? fromUuidSync(origin) : null;
+    return own ? doc : doc?.actor ?? doc?.item?.actor ?? null;
+  } catch { return null; }
+}
+
+function prepareSummonDispelling(activity, usage, dialog) {
+  const targets = [...(game.user.targets ?? [])];
+  const caster = activity.actor ?? activity.item.actor;
+  const token = targets.length === 1 ? targets[0].document ?? targets[0] : null;
+  const source = caster.token?.object ?? actorToken(caster);
+  const cost = summonDispellingCost(token?.actor);
+  const summon = token && (game.user.isGM || dispellingSummoner(token));
+  if (!usage || !summon || cost == null || (source && targets[0]?.center && tokenDistance(source, targets[0]) > 120)) {
+    ui.notifications.warn(t("SummonDispelling.Target"));
+    return false;
+  }
+  usage.jjkSummonDispellingTarget = token.uuid;
+  usage.scaling = cost;
+  if (dialog) dialog.configure = false;
+  return true;
+}
+
+function dispellingTarget(usage) {
+  if (!usage?.jjkSummonDispellingTarget) return null;
+  try {
+    const token = fromUuidSync(usage.jjkSummonDispellingTarget);
+    if (!token?.actor || summonDispellingCost(token.actor) !== Number(usage.scaling ?? 0) ||
+        (!game.user.isGM && !dispellingSummoner(token))) return null;
+    return token;
+  } catch { return null; }
+}
+
+async function postSummonDispelling(activity, usage) {
+  const token = dispellingTarget(usage);
+  if (!token) return;
+  const caster = activity.actor ?? activity.item.actor;
+  const dc = jjkRollData(caster).cedc;
+  const summoner = dispellingSummoner(token);
+  const rounds = Math.max(0, ceMod(caster));
+  const button = summoner ? `<button type="button" data-jjk5e-summon-dispelling>${t("SummonDispelling.Roll")}</button>` : "";
+  const notice = summoner ? t("SummonDispelling.Request", { name: esc(summoner.name), summon: esc(token.name), dc }) :
+    t("SummonDispelling.Manual", { summon: esc(token.name), dc });
+  await chat(caster, `<div class="jjk5e-card"><p>${notice}</p>${button}</div>`, {
+    flags: { jjk5e: { summonDispelling: { summonerUuid: summoner?.uuid, targetUuid: token.uuid, dc, rounds } } }
+  });
+}
+
+function dispellingResolved(message) {
+  return game.messages?.some?.(reply => reply.flags?.jjk5e?.dispellingReply === message.uuid) ?? false;
+}
+
+async function rollSummonDispelling(message) {
+  const request = message.flags?.jjk5e?.summonDispelling;
+  if (!request?.summonerUuid || !Number.isFinite(request.dc) || dispellingResolved(message)) return false;
+  const token = await fromUuid(request.targetUuid).catch(() => null);
+  const summoner = token && dispellingSummoner(token);
+  if (!summoner?.isOwner || summoner.uuid !== request.summonerUuid) return false;
+  const result = await summoner.rollSavingThrow?.({ ability: ceAbility(summoner), target: request.dc });
+  const roll = Array.isArray(result) ? result[0] : result;
+  if (!Number.isFinite(roll?.total)) return false;
+  const margin = request.dc - roll.total;
+  const key = margin >= 5 ? "Dismiss" : margin > 0 ? "Invert" : "Saved";
+  await chat(summoner, `<p>${t(`SummonDispelling.${key}`, { name: esc(token.name), rounds: request.rounds })}</p>`,
+    { flags: { jjk5e: { dispellingReply: message.uuid } } });
+  return true;
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const b = html?.querySelector?.("[data-jjk5e-summon-dispelling]");
+  if (!b || !message.flags?.jjk5e?.summonDispelling) return;
+  b.disabled = dispellingResolved(message);
+  b.addEventListener("click", event => {
+    event.preventDefault();
+    b.disabled = true;
+    return rollSummonDispelling(message).then(ok => { if (!ok) b.disabled = false; })
+      .catch(err => { b.disabled = false; reportError("Summon Dispelling", err); });
+  });
+});
 
 const SHIKIGAMI_DECISIONS=new Set();
 function recallBlocked(actor,name){
