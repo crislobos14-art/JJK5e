@@ -518,7 +518,7 @@
       "SwapDomain": "Both tokens must be inside Standing Ovation.",
       "SwapRange": "The target is outside the swap range.",
       "GoldenWeekTimeStop": "You cannot stop time while Golden Week is active.",
-      "SwapOwner": "JJK 5e: The selected token must be yours; ask the GM for other swaps.",
+      "SwapOwner": "JJK 5e: Use Boogie Woogie from your own token.",
       "CloneScene": "JJK 5e: Place the caster's token on the scene and make sure a GM is connected.",
       "CloneLimit": "JJK 5e: Clone: proficiency limit reached.",
       "VowBlocksRegain": "JJK 5e: A vow penalty prohibits CE recovery.",
@@ -538,7 +538,9 @@
       "CEAdapterMissing": "Transactional CE needs libWrapper, which is not active on this Foundry version. The module uses ordinary CE spending: techniques and domains work the same.",
       "ActivityFeature": "JJK 5e: this option needs the feature {name}.",
       "SwapApplause": "JJK 5e: Round of Applause swaps 2 or 4 targeted creatures in pairs (up to {n}). Target one creature to swap with yourself.",
-      "ApplauseAdvantage": "your next attack roll has advantage."
+      "ApplauseAdvantage": "your next attack roll has advantage.",
+      "SwapWoogie": "JJK 5e: Woogie swaps two targeted creatures with each other (target exactly two). Target one creature to swap with yourself.",
+      "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones."
     },
     "Settings": {
       "autoSpendCE": {
@@ -2111,7 +2113,14 @@
         "very": "Very guilty, good evidence: you roll with advantage. Confiscation.",
         "severe": "Severely guilty: Death Penalty.",
         "unforgivable": "Guilty beyond doubt: instant success. Death Penalty and Confiscation."
-      }
+      },
+      "BetterEvidence": "Better Evidence: {n} evidence rolls, the best is {best}.",
+      "Confiscate": {
+        "items": "Magic items are taken first: {items}. The GM removes them for 1 minute.",
+        "technique": "No magic items: their innate technique is taken for 1 minute (technique features cannot be used).",
+        "ce": "No magic items and no innate technique: they lose their CE for 1 minute (nothing that costs CE can be used)."
+      },
+      "Confiscated": "JJK 5e: Confiscation (Deadly Sentencing): this cannot be used while the sentence lasts."
     },
     "Barrier": {
       "Manager": "Barrier Manager",
@@ -2404,7 +2413,8 @@
         "notDown": "{name} is not at 0 HP.",
         "none": "Transfiguration: missing caster or target.",
         "self": "You cannot transfigure yourself."
-      }
+      },
+      "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first."
     },
     "Cleanup": {
       "Title": "Clear technique effects",
@@ -2437,7 +2447,19 @@
       "Rainbow": "Rainbow! This event is an automatic jackpot.",
       "NoJackpot": "No jackpot ({dice}).",
       "Jackpot": "Infinite CE: it refills at the start of each of your turns, and you cannot drop below 1 HP. The domain ends without Technique Burnout and you regain a free use of Idle Death Gamble (close the domain from the panel).",
-      "Fever": "The Fever: +1 fever point (dropped to 1 HP this round)."
+      "Fever": "The Fever: +1 fever point (dropped to 1 HP this round).",
+      "Event": {
+        "transport": "Transport Gate",
+        "seat": "Seat Argument",
+        "squeeze": "Tight Squeeze",
+        "lastTrain": "Last Train"
+      },
+      "EventHint": "Event of Idle Death Gamble. When it ends, roll the Multiplier: the jackpot dice are d{die}.",
+      "EventStart": "bet {total}: the event lasts {rounds} rounds; jackpot dice d{die}. Roll the Multiplier when it ends.",
+      "Multiplier": "Multiplier roll {total}: ×{multiplier} (re-rolls of the 3d{die} jackpot dice).",
+      "Reroll": "Re-roll",
+      "FirstRoll": "Jackpot dice",
+      "JackpotHeal": "Jackpot: Reverse Cursed Technique heals {heal} HP."
     },
     "WeaponProperty": {
       "Defensive": "Defensive",
@@ -2469,6 +2491,53 @@
       "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",
       "Used": "This creature already used its reaction this round.",
       "Result": "{label}: {n} damage prevented"
+    },
+    "CursedSpeech": {
+      "TooTough": "{name} has {hp} HP: above the limit of this word ({limit}). Nothing happens.",
+      "Twisted": "Get Twisted: {name}'s limb breaks and they lose {loss} HP.",
+      "CrushName": "Imploded",
+      "CrushHint": "Maximum HP lowered by {total} (Get Crushed). Back after a long rest.",
+      "Crushed": "{name} loses {n} maximum HP (total {total})."
+    },
+    "Mimicry": {
+      "NeedTarget": "JJK 5e: Target the creature the spirit's claw hit.",
+      "DNA": "Mimicry: DNA extracted from {names}.",
+      "Nothing": "JJK 5e: No technique you can copy: extract DNA first (Command the spirit) from a creature with technique features of your level.",
+      "Pick": "Technique feature to copy",
+      "Limb": "I have a limb or body part of its user (uses doubled)",
+      "Title": "Mimicry: replicate a technique",
+      "Check": "Mimicry: CE check to copy {name} (DC {dc})",
+      "Failed": "Mimicry: you could not replicate {name} (DC {dc}).",
+      "Tag": "Mimicry",
+      "Copied": "Mimicry: {name} copied from {from}, {uses} uses (base form only).",
+      "BaseOnly": "JJK 5e: A copied technique is used only in its base form (no Maximum, no extra CE).",
+      "WornOut": "Mimicry: {name} has no uses left and disappears."
+    },
+    "Spirits": {
+      "Reserve": "Cursed spirits",
+      "Why": {
+        "notSpirit": "{name} is not a cursed spirit.",
+        "tooStrong": "{name} must be at 0 HP, or its CR must be below your proficiency bonus."
+      },
+      "NeedTarget": "JJK 5e: Target the cursed spirit to absorb.",
+      "Indigestion": "Failed to eat {name}: 2 exhaustion levels and necrotic damage.",
+      "Absorbed": "{name} becomes an orb: it is in your reserve.",
+      "AbsorbedLater": "{name} becomes an orb: you can use it after a short or long rest.",
+      "Glut": "Too many spirits eaten: {n} exhaustion level(s).",
+      "NotYet": "JJK 5e: {name} can be used after a short or long rest.",
+      "Summon": "Summon",
+      "Refund": "CE returned (summon failed)",
+      "Cost": "{cost} CE",
+      "AfterRest": "after a rest",
+      "Unsummon": "Unsummon",
+      "Release": "Release (exorcise)",
+      "Eaten": "Spirits eaten: {n} (Wisdom save every {step}).",
+      "AbsorbTargets": "Absorb targeted spirits",
+      "Empty": "No cursed spirits yet. Target one at 0 HP (or with CR below your proficiency bonus) and absorb it.",
+      "ReleaseConfirm": "Exorcise {name}? It is gone for good.",
+      "Exorcised": "Your cursed spirit {name} was exorcised.",
+      "UzumakiNeed": "JJK 5e: Uzumaki needs at least 2 stored (not summoned) cursed spirits.",
+      "UzumakiPick": "Choose the spirits for the spiral (at least 2). They are destroyed."
     }
   }
 }

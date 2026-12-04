@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Projection Sorcery",
    "level": 11,
-   "automationNotes": "Toggle the effect while Projection is active. +20 ft more at the start of each turn (Acceleration stacks).",
+   "automationNotes": "Automated: the passive effect turns on while Projection is active; each consecutive turn adds +20 ft more.",
    "automation": "automated",
-   "rev": "5f941031bb"
+   "rev": "8d29a66142"
   }
  },
  "folder": "RqqBayaXFFZrEuE3",

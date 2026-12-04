@@ -124,3 +124,17 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **Reacciones contra el daño:** cuentan la pérdida separada en PG y PG temporales (`dnd5e.preApplyDamage`). Admiten `whileConcentrating` y `applyEffects`.
 
 - **Técnicas complejas:** los perfiles de invocación personalizados y el gasto de usos pertenecen al actor. El uso vitalicio de Amber consume un uso nativo sin recuperación. El selector de etapa usa los identificadores de actividad, válidos también con nombres traducidos. El DJ conserva el avance manual. Las pruebas de Acrobatics de Ten Shadows se resuelven con la actividad nativa de característica y el DJ confirma los efectos en los fallos. En las fórmulas de actividad, `@scaling` empieza en 1 y el escalado adicional empieza en 0.
+- **2.31.0 (técnicas complejas, lote 3):**
+  - **Mimicry:** una copia es el objeto original con `flags.jjk5e.copied = { from, uses, max, at }`. El ADN se guarda en `flags.jjk5e.mimicryDNA` y lo ya copiado en `mimicryHistory`.
+  - **Espíritus malditos:** cada espíritu es un actor del mundo en la carpeta «JJK: Cursed Spirits», con `flags.jjk5e.cursedSpirit = { caster, afterRest, infused }`, igual que los Transfigured.
+  - **Acciones del DJ:** pasan por la consulta de técnicas (`viaTech`), que identifica al usuario con el contexto de Foundry: `absorbSpirit`, `deploySpirit`, `storeSpirit`, `releaseSpirits` y ahora también `tokenSwap`.
+  - **Flags genéricos nuevos:**
+    - `dcSteps` (+CD por cada EM extra, aplicado a la copia escalada en `preActivityConsumption`).
+    - `stepsRequire` (EM extra solo con un rasgo).
+    - `maxHpOnly` (el daño baja los PG máximos).
+    - `hpLimit` (`stun` o `die`).
+    - `twisted` (`arm` o `leg`).
+    - `crushed`.
+    - En efectos: `projection`, `extraAttack` y `upkeep`.
+  - **Interpretación de Fastest Sorcerer Alive:** su +20 pies por turno se acumula con Acceleration, igual que las notas anteriores del compendio.
+  - **Reglas puras:** están en `scripts/jjk5e-hard-rules.mjs`, que el arnés de tests ya incluye.

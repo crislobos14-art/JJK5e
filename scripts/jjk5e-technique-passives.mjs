@@ -182,6 +182,21 @@ export function pachinkoBonus(expectation) {
 export function pachinkoAdd(expectation, activityId) {
   return Math.min(PACHINKO_MAX, Math.max(0, Number(expectation) || 0) + (PACHINKO_GAIN[activityId] ?? 0));
 }
+/** Idle Death Gamble event from the bet roll (d20 + expectation): 1-9 · 10-14 · 15-18 · 19+ and its jackpot die. */
+export const PACHINKO_EVENTS = [
+  { key: "transport", max: 9, die: 12 }, { key: "seat", max: 14, die: 10 },
+  { key: "squeeze", max: 18, die: 8 }, { key: "lastTrain", max: Infinity, die: 6 }
+];
+export function pachinkoEvent(total) {
+  const n = Math.floor(Number(total) || 0);
+  return PACHINKO_EVENTS.find((e) => n <= e.max) ?? PACHINKO_EVENTS[0];
+}
+/** Multiplier from the end-of-event roll: 1-12 ×3 · 13-15 ×4 · 16-17 ×5 · 18-19 ×10 · 20+ Rainbow (automatic jackpot). */
+export function pachinkoMultiplier(total) {
+  const n = Math.floor(Number(total) || 0);
+  if (n >= 20) return { rainbow: true, multiplier: 0 };
+  return { rainbow: false, multiplier: n >= 18 ? 10 : n >= 16 ? 5 : n >= 13 ? 4 : 3 };
+}
 /** Three equal jackpot dice win (pure). */
 export function jackpotTriple(values = []) {
   const v = [...values].map(Number).filter(Number.isFinite);

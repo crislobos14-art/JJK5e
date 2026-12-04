@@ -530,9 +530,9 @@
    "technique": "Idle Transfiguration",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Restrictions: Sword Arms ✗ Spike Hands/Wings; Spike Hands ✗ Sword Arms/Wings; Arm Shields and Long Arms ✗ Wings.",
+   "automationNotes": "Restrictions are enforced: Sword Arms ✗ Spike Hands/Wings; Spike Hands ✗ Sword Arms/Wings; Arm Shields and Long Arms ✗ Wings. Size Change: enlarging ends reducing and vice versa.",
    "automation": "automated",
-   "rev": "84ee6489ab",
+   "rev": "23986413da",
    "activityLevel": {
     "KX2SOjmPjmXhT8V9": 6,
     "a57xcFIjWLuq4Uoj": 6

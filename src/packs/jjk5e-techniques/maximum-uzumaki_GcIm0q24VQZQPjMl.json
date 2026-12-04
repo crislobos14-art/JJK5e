@@ -140,7 +140,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "7b7c180c04"
+   "rev": "7f872e9275",
+   "automationNotes": "Automated: choose 2+ stored spirits; +1d12 and +5 ft of cone per spirit above 2; the spirits are destroyed. Extracting their actions (3/4/5/10 CE) stays with the GM."
   }
  },
  "folder": "f8ljC8WN5acnKcA4",

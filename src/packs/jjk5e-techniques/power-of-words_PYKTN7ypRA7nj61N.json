@@ -66,7 +66,7 @@
      }
     ],
     "roll": {
-     "formula": "5d8",
+     "formula": "(5 + 3 * @scaling.increase)d8",
      "name": "Sleep HP",
      "prompt": false,
      "visible": true
@@ -235,7 +235,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -355,6 +356,10 @@
     "effects": [
      {
       "_id": "E0gy6mHdYOAOdxKE",
+      "onSave": false
+     },
+     {
+      "_id": "TwistedLegEff001",
       "onSave": false
      }
     ],
@@ -558,7 +563,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       },
       {
@@ -704,9 +710,18 @@
    "technique": "Cursed Speech",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Every word also damages your vocal cords (1 HP per CE). Extra CE: +1 DC where the word says so (GM).",
+   "automationNotes": "Every word also damages your vocal cords (1 HP per CE). Extra CE: the module adds +1 DC (Return, Run Away, Get Twisted, Die), dice (Sleep, Blast Away, Plummet, Get Crushed, Explode) and the HP limits of Don't Move and Die. Get Twisted: apply the arm or the leg effect; the HP loss and the broken limb are automatic. Get Crushed lowers maximum HP (back on a long rest) and repeats at the start of the target's turns.",
    "automation": "automated",
-   "rev": "aabf3de032"
+   "rev": "406ee8a42e",
+   "dcSteps": {
+    "7oQehAPpiUeAQzXx": 1,
+    "2k2T3rPBNDGM0Tcw": 1,
+    "3O7fpounYrWD2x7S": 1,
+    "RT1IKhbXFrFVRm4K": 1
+   },
+   "maxHpOnly": [
+    "ghUeItNZ4mADHcrQ"
+   ]
   }
  },
  "effects": [
@@ -807,26 +822,6 @@
    "_key": "!items.effects!PYKTN7ypRA7nj61N.Obilj5hKYR7ys71X"
   },
   {
-   "_id": "E0gy6mHdYOAOdxKE",
-   "name": "Twisted limb",
-   "img": "modules/jjk5e/icons/techniques/cursed-speech.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>One limb broken: an arm cannot be used and −2 Strength, or a leg halves speed and −2 Dexterity. Loses HP = its Constitution score × half your proficiency bonus (GM).</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 0
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Cursed Speech"
-    }
-   },
-   "_key": "!items.effects!PYKTN7ypRA7nj61N.E0gy6mHdYOAOdxKE"
-  },
-  {
    "_id": "YC8myvefYFg2kBk1",
    "name": "Imploding",
    "img": "modules/jjk5e/icons/techniques/cursed-speech.svg",
@@ -850,7 +845,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Speech"
+     "technique": "Cursed Speech",
+     "crushed": true
     }
    },
    "_key": "!items.effects!PYKTN7ypRA7nj61N.YC8myvefYFg2kBk1"
@@ -879,7 +875,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Speech"
+     "technique": "Cursed Speech",
+     "hpLimit": "stun"
     }
    },
    "_key": "!items.effects!PYKTN7ypRA7nj61N.ckTou6q56eAyw2fp"
@@ -901,10 +898,67 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Speech"
+     "technique": "Cursed Speech",
+     "hpLimit": "die"
     }
    },
    "_key": "!items.effects!PYKTN7ypRA7nj61N.Cb1A5aFE9w7IPmFE"
+  },
+  {
+   "_id": "E0gy6mHdYOAOdxKE",
+   "name": "Twisted arm",
+   "img": "modules/jjk5e/icons/techniques/cursed-speech.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>The arm is broken and cannot be used; −2 Strength. Loses HP = its Constitution score × half your proficiency bonus (rounded down).</p>",
+   "changes": [
+    {
+     "key": "system.abilities.str.value",
+     "mode": 2,
+     "value": "-2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 0
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Cursed Speech",
+     "twisted": "arm"
+    }
+   },
+   "_key": "!items.effects!PYKTN7ypRA7nj61N.E0gy6mHdYOAOdxKE"
+  },
+  {
+   "_id": "TwistedLegEff001",
+   "name": "Twisted leg",
+   "img": "modules/jjk5e/icons/techniques/cursed-speech.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>The leg is broken: speed halved; −2 Dexterity. Loses HP = its Constitution score × half your proficiency bonus (rounded down).</p>",
+   "changes": [
+    {
+     "key": "system.abilities.dex.value",
+     "mode": 2,
+     "value": "-2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 0
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Cursed Speech",
+     "twisted": "leg"
+    }
+   },
+   "_key": "!items.effects!PYKTN7ypRA7nj61N.TwistedLegEff001"
   }
  ],
  "folder": "hKdstL12BA2dMsHA",

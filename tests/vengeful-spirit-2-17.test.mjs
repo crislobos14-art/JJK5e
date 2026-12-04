@@ -50,8 +50,9 @@ test("Mimicry commands the manifested spirit's real Claw instead of inventing a 
   assert.equal(command.range.units, "spec");
   assert.equal(command.attack, undefined);
   assert.equal(command.damage, undefined);
-  assert.match(mimicry.flags.jjk5e.automationNotes, /spirit token's Claw/);
-  assert.equal(mimicry.flags.jjk5e.automation, "partial");
+  // 2.31.0: the command keeps the targeted creature's DNA; Replicate makes the copy (see hard-techniques tests).
+  assert.match(mimicry.flags.jjk5e.automationNotes, /DNA/);
+  assert.equal(mimicry.flags.jjk5e.automation, "automated");
 });
 
 test("Vengeful Spirit Manifestation summons it: on a failed save, and at will from 11th level", () => {
