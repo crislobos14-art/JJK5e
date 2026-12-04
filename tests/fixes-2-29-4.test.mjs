@@ -5,7 +5,7 @@ import test from "node:test";
 import { createEnv } from "./harness/foundry-mock.mjs";
 
 test("the GM transfigures an NPC dropped to 0 right after an Idle Transfiguration necrotic card, whoever rolled", async () => {
-  const env = createEnv();
+  const env = createEnv({ settings: { transfigOffer: false } });
   await env.boot();
   env.game.user.isGM = true;
   const J = env.jjk;

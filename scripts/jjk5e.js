@@ -3905,7 +3905,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "tokenSwap"]);
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -4967,6 +4967,7 @@ const pendingTransfig = new WeakMap();
 /** Soul Multiplicity: Body Repel and Polymorphic Soul Isomer spend 2+ transfigured creatures. */
 const SOUL_FUSION = new Set(["Qa1Z5K8PGagni1yp", "DkMPUGZUeB2uIync"]);
 const TRANSFIG_SEEN = new Set();
+const TRANSFIG_OFFERED = new Map();   // "<caster>|<target>" → when the choice was offered
 const TRANSFIG_BUSY = new Set();
 
 function transfigOrigin(options) {
@@ -5116,6 +5117,18 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }) {
     await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Full", { name: esc(target.name), cap })}</p>`);
     return false;
   }
+  // 2.31.3: a kill the module detects is an offer, not a decision. The caster's player (or the GM for an NPC) decides
+  // from the chat card; the button goes through the manual path ("manual:" events), which makes the creature.
+  if (!String(eventId).startsWith("manual:") && setting("transfigOffer") !== false) {
+    const key = `${caster.uuid}|${target.uuid}`;
+    const now = Date.now();
+    if (now - (TRANSFIG_OFFERED.get(key) ?? 0) < 60000) return false;
+    TRANSFIG_OFFERED.set(key, now);
+    await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Offer", { name: esc(target.name), count, cap })}</p>
+      <button type="button" data-jjk5e-transfig-take="${esc(caster.uuid)}" data-target="${esc(target.uuid)}"><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Take")}</button>`,
+      privateTo(caster));
+    return true;
+  }
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === TRANSFIG_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: TRANSFIG_FOLDER, type: "Actor" });
   const data = transfiguredActorData(target.toObject(), { caster: caster.uuid, casterName: caster.name, eventId, folder: folder.id,
@@ -5245,7 +5258,7 @@ function makeTransfigClass() {
           { sceneId: canvas?.scene?.id, actorUuid: caster.uuid, id: copy.id })),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Transfig.Release"), `<p>${t("Transfig.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
-          return (game.user.isGM ? GM_EXTRA.releaseTransfigured : (p) => viaGM("releaseTransfigured", p))({ actorUuid: caster.uuid, id: copy.id });
+          return viaTech("releaseTransfigured", { actorUuid: caster.uuid, id: copy.id });
         })
       } };
     get title() { const c = fromUuidSync(TRANSFIG_APP.uuid); return `${t("Transfig.Reserve")}${c ? ` — ${c.name}` : ""}`; }
@@ -9764,7 +9777,15 @@ Hooks.once("ready", () => {
   Object.assign(game.modules.get(MODULE_ID).api ?? {}, {
     createVow, openVows, toggleVow, breakVow, getVows, syncVowEffects,
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
-    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, clearTechniqueEffects
+    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, clearTechniqueEffects,
+    // Spellbook (Sealed Ink): the storages a technique keeps, shown in its spells section.
+    techniqueStorages: (actor) => {
+      const out = [];
+      if (hasTransfiguration(actor)) out.push({ key: "transfig", count: transfigReserveOf(actor).length, cap: transfigCapOf(actor), method: "openTransfigReserve" });
+      if (hasSpiritManipulation(actor)) out.push({ key: "spirits", count: spiritReserveOf(actor).length, cap: null, method: "openSpiritReserve" });
+      return out;
+    },
+    openSpiritReserve: (actor) => openSpiritReserve(actor)
   });
   for (const hook of ["renderCharacterActorSheet", "renderActorSheetV2", "renderActorSheet"]) {
     Hooks.on(hook, (app, element) => {
@@ -11736,6 +11757,8 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: true });
   // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
   // the map, the tokens and the animated floor stay visible.
+  game.settings.register(MODULE_ID, "transfigOffer", { name: "JJK5E.Settings.transfigOffer.Name",
+    hint: "JJK5E.Settings.transfigOffer.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfiguredCreatures", { name: "JJK5E.Settings.transfiguredCreatures.Name",
     hint: "JJK5E.Settings.transfiguredCreatures.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "techniqueFeatsAsSpells", { name: "JJK5E.Settings.techniqueFeatsAsSpells.Name",
@@ -17383,4 +17406,21 @@ Hooks.on("createToken", (token) => {
     }
     if (stale.length) actor.deleteEmbeddedDocuments("ActiveEffect", stale.map((e) => e.id)).catch((err) => reportError("downed status", err));
   }, 250);
+});
+
+/* ---- Transfiguration offer: the caster's player decides from the chat card ---- */
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-transfig-take]") ?? []) {
+    let target = null;
+    try { target = globalThis.fromUuidSync?.(b.dataset.target) ?? null; } catch { target = null; }
+    if (target?.getFlag?.(MODULE_ID, "transfiguredInto")) b.disabled = true;
+    b.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const caster = await fromUuid(b.dataset.jjk5eTransfigTake).catch(() => null);
+      if (!caster?.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
+      b.disabled = true;
+      const ok = await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: b.dataset.target }).catch(() => false);
+      if (!ok) b.disabled = false;
+    });
+  }
 });

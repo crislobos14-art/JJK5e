@@ -1,4 +1,8 @@
 # Changelog
+## 2.31.3 - La transfiguración la decide el jugador
+- **Decisión del jugador:** cuando una criatura cae a 0 PG por daño necrótico de Idle Transfiguration, el jugador del lanzador recibe una tarjeta privada con el botón «Transfigurar». El DJ ya no tiene que aprobar nada; el módulo solo comprueba la técnica, los 0 PG, que no sea un constructo y que quede espacio. El ajuste «Preguntar antes de transfigurar» (activado por defecto) permite volver a la transfiguración inmediata.
+- **Almacenamiento en la pestaña de conjuros:** la sección de la técnica muestra «Criaturas transfiguradas · N / máx.» con el botón «Abrir almacenamiento». Los espíritus malditos de Cursed Spirit Manipulation también aparecen ahí.
+- **Liberar una criatura** ya no pide la aprobación del DJ.
 ## 2.31.2 - Panel de características y tokens sin estados heredados
 - **Panel para subir características:**
   - dnd5e 6 coloca cada característica en una cuadrícula con áreas propias. Por eso el nombre quedaba arriba, separado de sus controles, y cada fila ocupaba mucho alto.

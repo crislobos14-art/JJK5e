@@ -67,7 +67,8 @@ test("downed: ordinary NPC dies, important NPC and PC fall unconscious, three fa
 });
 
 async function setup() {
-  const env = createEnv();
+  // 2.31.3: these tests check the creation itself; the default asks the caster first (see clones-transfig-2-31-1).
+  const env = createEnv({ settings: { transfigOffer: false } });
   await env.boot();
   env.game.user.isGM = true;
   const sorcerer = env.addActor({ type: "character", name: "Mahito", system: { details: { level: 3 }, abilities: { wis: { value: 14 } } },

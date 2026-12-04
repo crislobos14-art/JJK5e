@@ -146,3 +146,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **Panel de característica (ASI):** las reglas de `sealed-ink.css` usan selectores duplicados (`.jjk-sealed-surface.jjk-sealed-surface … li[data-score][data-score]`) para superar en especificidad a `.advancement.flow[data-type="AbilityScoreImprovement"]` de dnd5e. Anulan su `grid-template` con áreas.
   - **Estados de 0 PG al crear un token:** el DJ activo borra en `createToken` los efectos `autoDowned` (nuestros o de dnd5e) si el actor tiene más de 0 PG. A los clones les quita todos los efectos con estados.
   - **`applyDowned`:** no actúa si el actor no tiene PG máximos.
+- **2.31.3:**
+  - **Transfiguraciones detectadas** (cualquier evento que no empiece por `manual:`): con el ajuste `transfigOffer` activado se envía al dueño del lanzador una tarjeta `data-jjk5e-transfig-take`, una vez por lanzador y objetivo en 60 s. El botón usa `viaTech("transfigureTarget")`, la vía manual que crea la copia.
+  - **`releaseTransfigured`:** pasa a `TECH_ACTIONS`, así que ya no usa el `viaGM` con confirmación.
+  - **API `techniqueStorages(actor)`:** alimenta las secciones de almacenamiento de la pestaña de conjuros (Sealed Ink).

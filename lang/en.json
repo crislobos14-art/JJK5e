@@ -849,6 +849,10 @@
       "damageReactions": {
         "Name": "Damage reactions",
         "Hint": "After a creature with a damage-reducing reaction (Kinetic Absorption, Titan's Grasp, White Space, Dark Vortex Absorb…) takes damage, its owner gets a card to use it: it spends the cost, rolls the reduction and gives back the hit points."
+      },
+      "transfigOffer": {
+        "Name": "Ask before transfiguring",
+        "Hint": "When Idle Transfiguration drops a creature to 0 HP, the caster's player gets a chat card to transfigure it (instead of it happening at once)."
       }
     },
     "Feats": {
@@ -2414,7 +2418,9 @@
         "none": "Transfiguration: missing caster or target.",
         "self": "You cannot transfigure yourself."
       },
-      "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first."
+      "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first.",
+      "Offer": "{name} dropped to 0 HP from your Idle Transfiguration. Transfigure it? (reserve {count}/{cap})",
+      "Take": "Transfigure"
     },
     "Cleanup": {
       "Title": "Clear technique effects",
