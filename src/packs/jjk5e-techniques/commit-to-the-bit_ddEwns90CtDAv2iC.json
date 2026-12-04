@@ -146,7 +146,7 @@
      }
     },
     "damage": {
-     "onSave": "none",
+     "onSave": "half",
      "parts": [
       {
        "number": null,
@@ -223,7 +223,7 @@
      }
     },
     "damage": {
-     "onSave": "none",
+     "onSave": "half",
      "parts": [
       {
        "number": null,
@@ -299,7 +299,7 @@
      }
     },
     "damage": {
-     "onSave": "none",
+     "onSave": "half",
      "parts": [
       {
        "number": null,
@@ -368,7 +368,7 @@
    "spellFrom": "feat",
    "automationNotes": "Punchline damage can't kill (stop at 1 HP).",
    "automation": "automated",
-   "rev": "cab320d630"
+   "rev": "0e213bc109"
   }
  },
  "effects": [

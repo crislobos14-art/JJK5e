@@ -187,3 +187,36 @@ export function jackpotTriple(values = []) {
   const v = [...values].map(Number).filter(Number.isFinite);
   return v.length === 3 && v[0] === v[1] && v[1] === v[2];
 }
+
+/* ---- Faceless God: Mental Corruption (V.6 table) ---- */
+/**
+ * Total Mental Corruption from the "+X%" and "−X%" effects on a creature (pure, tested).
+ * Above 25% the madness takes root: reductions cannot bring it under 25% (a long-rest save, GM-ruled, lifts that).
+ */
+export function corruptionTotal(deltas = []) {
+  let up = 0, down = 0;
+  for (const raw of deltas) { const d = Math.trunc(Number(raw)) || 0; if (d > 0) up += d; else down -= d; }
+  up = Math.min(up, 100);
+  const floor = up > 25 ? 25 : 0;
+  return Math.max(floor, Math.min(100, up - down));
+}
+/** The table rows reached at a corruption total: changes, statuses and reminders (pure, tested). */
+export function corruptionStage(total) {
+  const t = Number(total) || 0;
+  const ac = t >= 80 ? 4 : t >= 40 ? 2 : t >= 10 ? 1 : 0;
+  const save = t >= 80 ? 4 : t >= 40 ? 2 : t >= 20 ? 1 : 0;
+  const changes = [];
+  if (ac) changes.push({ key: "system.attributes.ac.bonus", mode: 2, value: `-${ac}` });
+  if (save) changes.push({ key: "system.bonuses.abilities.save", mode: 2, value: `-${save}` });
+  if (t >= 30) changes.push({ key: "system.skills.prc.bonuses.passive", mode: 2, value: "-4" });
+  if (t >= 60) changes.push({ key: "flags.midi-qol.disadvantage.skill.all", mode: 0, value: "1" });
+  const statuses = t >= 70 ? ["charmed"] : [];
+  const notes = [];
+  if (t >= 25) notes.push(t >= 75 ? "Roll a d4 at the start of each turn" : t >= 50 ? "Roll a d6 at the start of each turn" : "Roll a d10 at the start of each turn (1–2: attack the nearest creature)");
+  if (t >= 50) notes.push("Can't maintain concentration");
+  if (t >= 60) notes.push("Disadvantage on skill checks");
+  if (t >= 70) notes.push("Charmed by the Faceless God");
+  if (t >= 90) notes.push("Moves in a random direction");
+  if (t >= 100) notes.push("Can't talk, only scream");
+  return { changes, statuses, notes };
+}

@@ -123,6 +123,48 @@
       }
      ]
     }
+   },
+   "AbOVGLozpANjEP3z": {
+    "_id": "AbOVGLozpANjEP3z",
+    "type": "utility",
+    "name": "Failed the save by 5+: 1 exhaustion level",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "nLdualRoPXBSSrTN",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -153,10 +195,32 @@
    },
    "automationNotes": "Fail by 5+: gain 1 exhaustion level (GM). No effect on creatures without water.",
    "automation": "automated",
-   "rev": "952049f4be"
+   "rev": "574f6501ba"
   }
  },
  "folder": "sHDJB680OC5pd1by",
  "sort": 0,
- "_key": "!items!JP0V3A2SfLlehDRP"
+ "_key": "!items!JP0V3A2SfLlehDRP",
+ "effects": [
+  {
+   "_id": "nLdualRoPXBSSrTN",
+   "name": "Dehydrated (+1 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/disaster-tides.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!JP0V3A2SfLlehDRP.nLdualRoPXBSSrTN"
+  }
+ ]
 }

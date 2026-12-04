@@ -134,6 +134,48 @@
     },
     "effects": [],
     "useConditionText": "reaction === \"isAttacked\" || reaction === \"isSave\""
+   },
+   "PcBxViPA2tVid6uc": {
+    "_id": "PcBxViPA2tVid6uc",
+    "type": "utility",
+    "name": "Failed the save by 5+: 1 exhaustion level",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "sgmin0zXG0pa5Mm7",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -180,7 +222,7 @@
    },
    "automationNotes": "Reaction: reduce the triggering damage by a Gravity System damage roll (GM applies). Perfect Gravity (18th) disadvantage/exhaustion is GM-ruled.",
    "automation": "automated",
-   "rev": "16fa51a2c9"
+   "rev": "3d98bc1a1b"
   }
  },
  "effects": [
@@ -262,6 +304,26 @@
     }
    },
    "_key": "!items.effects!hNWzqiXlOG6WoDDP.MqpXlLic1pXlUrLS"
+  },
+  {
+   "_id": "sgmin0zXG0pa5Mm7",
+   "name": "Exhausted by gravity (+1 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/antigravity-system.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!hNWzqiXlOG6WoDDP.sgmin0zXG0pa5Mm7"
   }
  ],
  "folder": "sHDJB680OC5pd1by",

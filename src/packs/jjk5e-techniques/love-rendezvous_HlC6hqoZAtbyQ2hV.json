@@ -292,6 +292,48 @@
       }
      ]
     }
+   },
+   "UF3TzYEVmXb38fQ0": {
+    "_id": "UF3TzYEVmXb38fQ0",
+    "type": "utility",
+    "name": "Moved out of star order: restrained until its next turn",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "pdQCbyRTegxcy0kw",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -342,7 +384,7 @@
    "spellFrom": "feat",
    "automationNotes": "Marks per star = CE mod (2× at 11th). Collision die by size: edit (d6 assumed). Scale +1 per extra 10 ft.",
    "automation": "automated",
-   "rev": "febabe37a8"
+   "rev": "b889625697"
   }
  },
  "folder": "wSkJnhi22IbLpEbi",
@@ -447,6 +489,27 @@
     }
    },
    "_key": "!items.effects!HlC6hqoZAtbyQ2hV.dvMCcGmDm49rnscN"
+  },
+  {
+   "_id": "pdQCbyRTegxcy0kw",
+   "name": "Restrained (out of star order)",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "statuses": [
+    "restrained"
+   ],
+   "changes": [],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "restrained"
+    }
+   },
+   "_key": "!items.effects!HlC6hqoZAtbyQ2hV.pdQCbyRTegxcy0kw"
   }
  ]
 }

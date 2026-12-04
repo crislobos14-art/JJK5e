@@ -248,7 +248,7 @@
    "nv0GCDZBAV6BOylh": {
     "_id": "nv0GCDZBAV6BOylh",
     "type": "save",
-    "name": "Out of sight: WIS save to reduce corruption by 5%",
+    "name": "Out of sight: WIS save (success: use “Reduce by 5%”)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -279,12 +279,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "i7XFc9zU1P6Sqr90",
-      "onSave": false
-     }
-    ],
+    "effects": [],
     "save": {
      "ability": [
       "wis"
@@ -298,6 +293,49 @@
      "onSave": "none",
      "parts": []
     }
+   },
+   "McReduceAct00001": {
+    "_id": "McReduceAct00001",
+    "type": "utility",
+    "name": "Reduce Mental Corruption by 5% (after a successful save)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "McReduce5pct0001",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -352,8 +390,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "automationNotes": "Madness Removal: use the WIS save activity (DC = caster's CE DC; roll it from the caster's sheet or set the DC by hand).",
-   "rev": "feab6b168f"
+   "automationNotes": "Mental Corruption stacks: the module keeps a “Mental Corruption N%” effect with the table rows reached (AC, saves, passive Perception, skill checks, charmed at 70%). Above 25% it cannot drop under 25% until a long-rest save (GM). Madness Removal: WIS save, DC = caster's CE DC.",
+   "rev": "bcfb916550"
   }
  },
  "folder": "TxiITYXHPOTbqkOW",
@@ -401,7 +439,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "technique": "Faceless God",
+     "mentalCorruption": 5
     }
    },
    "_key": "!items.effects!KdemmuLMMISHWRIP.oR2sPOMAWdelYYRZ"
@@ -421,7 +460,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "technique": "Faceless God",
+     "mentalCorruption": 10
     }
    },
    "_key": "!items.effects!KdemmuLMMISHWRIP.uhjkIOnMv11O74Y8"
@@ -441,30 +481,31 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "technique": "Faceless God",
+     "mentalCorruption": 25
     }
    },
    "_key": "!items.effects!KdemmuLMMISHWRIP.bWwpHvHXZw3EqLGK"
   },
   {
-   "_id": "i7XFc9zU1P6Sqr90",
-   "name": "Failed save: Out of sight: WIS save to reduce corruption by 5%",
+   "_id": "McReduce5pct0001",
+   "name": "Mental Corruption −5%",
    "img": "modules/jjk5e/icons/techniques/faceless-god.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Failed save: apply the result described in the feature.</p>",
+   "description": "<p>+5% Mental Corruption. Track the total on the creature (10% −1 AC · 20% −1 saves · 40% −2 AC/saves · 50% no concentration · 60% disadv. skills · 70% charmed · 80% −4 AC/saves).</p>",
    "changes": [],
    "duration": {
-    "rounds": 1
+    "rounds": null
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "mentalCorruption": -5
     }
    },
-   "_key": "!items.effects!KdemmuLMMISHWRIP.i7XFc9zU1P6Sqr90"
+   "_key": "!items.effects!KdemmuLMMISHWRIP.McReduce5pct0001"
   }
  ]
 }

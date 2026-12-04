@@ -1,4 +1,17 @@
 # Changelog
+## 2.29.14 - Técnicas revisadas contra el manual V.6
+Revisión de los 360 hechizos de técnica contra el manual V.6: condiciones que imponen, tiradas de salvación, tipos de daño y daño a la mitad. Se corrige lo que faltaba:
+- **Faceless God — Madness Inducement:** la Corrupción Mental ahora se acumula y aplica la tabla del manual: −1/−2/−4 a la CA y a las salvaciones, −4 a la Percepción pasiva, desventaja en habilidades y hechizado al 70 %. Un efecto «Mental Corruption N %» resume el total y lista lo que toca tirar. Por encima del 25 % no baja de ese mínimo. Hay una actividad nueva para reducirla un 5 % tras superar la salvación.
+- **Cursed Spirit Absorption:** comerse una maldición de nivel superior es una salvación de CON propia (CD 5 + su VD). Si falla, recibe 2 niveles de agotamiento y Xd12 necrótico. Cada 10 espíritus comidos, salvación de SAB CD 10, con 1, 2 o 3 niveles de agotamiento según por cuánto falle.
+- **Gravity System y Dehydration:** fallar la salvación por 5 o más da un nivel de agotamiento real.
+- **Love Rendezvous:** romper el orden de las estrellas deja apresado hasta el inicio de su siguiente turno.
+- **Fate — Magnetic:** quedar a 5 pies deja enredado y derribado, con salvación de FUE para soltarse.
+- **Peripheral Vision:** la mirada sobre varias criaturas pide la salvación de DES y aplica los efectos de Immobilizing Eyes.
+- **Shadow Strike:** salvación de DES para la criatura que conoce tu técnica.
+- **Ley Line Command:** a nivel 11, inmunidad a agarrado, apresado y derribado mientras dura.
+- **Commit to the Bit — Powerful Punchline:** media daño con la salvación superada, como en el ejemplo del manual.
+- **Claws of Calamity:** con las garras equipadas, el daño necesario para arrancar un brazo sube en 40.
+- **Textos actualizados a la última revisión del manual:** Object Distortion (Inteligencia (Investigación)), Demonic Intellect, la tabla de partes del cuerpo de Resonance, Dragon Bone, Claws of Calamity, One In A Billion, Chanting y Maximum: Soul Swap.
 ## 2.29.13 - Efectos visuales de Dark and Light
 - **Cada actividad de Dark and Light tiene su propia animación.** Las técnicas de luz usan tinta dorada y las de oscuridad, violeta oscuro.
   - **Light Construct (golpe o lanzamiento):** corte, destello y estrellas al acertar. Si falla, una estela pasa de largo.

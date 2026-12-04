@@ -39,16 +39,27 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "creature",
+      "count": "max(@abilities.wis.mod, @abilities.cha.mod)",
+      "choice": true
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "wEVUbdbs9VXQncK7",
+      "onSave": false
+     }
+    ]
    },
    "By1iifz3o9klqhw7": {
     "_id": "By1iifz3o9klqhw7",
-    "type": "utility",
+    "type": "save",
     "name": "Gaze at several (full turn, +1 CE per extra creature)",
     "sort": 100000,
     "activation": {
@@ -81,7 +92,26 @@
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "wEVUbdbs9VXQncK7",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -131,9 +161,63 @@
    },
    "automationNotes": "Use Immobilizing Eyes' save for each target.",
    "automation": "automated",
-   "rev": "d0f1dfd260"
+   "rev": "ec5a36fe33"
   }
  },
  "folder": "NgfqZW5WmZKy5Fbs",
- "_key": "!items!tUu7Y7Fpc26s97zh"
+ "_key": "!items!tUu7Y7Fpc26s97zh",
+ "effects": [
+  {
+   "_id": "wEVUbdbs9VXQncK7",
+   "name": "Immobilized (gaze)",
+   "img": "modules/jjk5e/icons/techniques/paralyzing-gaze.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "priority": 20,
+     "value": "0.5"
+    },
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "priority": 20,
+     "value": "-JJKORIGINCEMOD"
+    },
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "priority": 20,
+     "value": "-JJKORIGINCEMOD"
+    },
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "priority": 20,
+     "value": "-JJKORIGINCEMOD"
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "priority": 20,
+     "value": "-JJKORIGINCEMOD"
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "priority": 20,
+     "value": "-JJKORIGINCEMOD"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!tUu7Y7Fpc26s97zh.wEVUbdbs9VXQncK7"
+  }
+ ]
 }

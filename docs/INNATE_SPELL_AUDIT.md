@@ -6,10 +6,10 @@
 - Utilidad sin efecto configurado: revisar lógica: **0**.
 - Utilidad con efecto: comprobar activación: **0**.
 - Dominio genérico: resolver propiedades particulares: **0**.
-- Salvación sin daño/efecto automático: **0**.
+- Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
 - Mecánica configurada; falta prueba Foundry: **5**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **355**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **353**.
 
 ## Interpretación
 
@@ -177,7 +177,7 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Cursed Spirit Absorption | 1 | utility:Absorb a cursed spirit (1 CE, action/reaction); save:Bonus Action | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-spirit-absorption_xSoW2QmMDoKA0mY2.json) |
+| Cursed Spirit Absorption | 1 | utility:Absorb a cursed spirit (1 CE, action/reaction); save:Eat a curse above your level: CON save, DC 5 + its CR (set the DC); damage:Failed to eat it: 2 exhaustion levels and Xd12 necrotic (X = its CR); save:Every 10 spirits eaten: DC 10 WIS save; utility:Failed the WIS save by 5+: 2 exhaustion levels; utility:Failed the WIS save by 10+: 3 exhaustion levels | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-spirit-absorption_xSoW2QmMDoKA0mY2.json) |
 | Curse Infused Spirits | 3 | heal:Sacrifice a spirit: reduce damage (X CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/curse-infused-spirits_sJ7cTapmdLmiABwi.json) |
 | Perfect Control | 6 | utility:Summon cursed spirit (bonus action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/perfect-control_W0HmlfoJxTJqDsPv.json) |
 | Maximum: Uzumaki | 11 | save:Uzumaki (2+ spirits) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-uzumaki_GcIm0q24VQZQPjMl.json) |
@@ -286,7 +286,7 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Ley Line Command | 3 | utility:Ley Line (3 CE, 1 minute); utility:Reinforce: resist triggering damage (1 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/ley-line-command_qTsOx6OCHUpYLbgX.json) |
+| Ley Line Command | 3 | utility:Ley Line (3 CE, 1 minute); utility:Reinforce: resist triggering damage (1 CE); utility:Ley Line (3 CE, 1 minute) — 11th level: also immune to grappled, restrained and prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/ley-line-command_qTsOx6OCHUpYLbgX.json) |
 | Earth Dragon Soul | 6 | utility:Lock resistance until Ley Line ends (3 CE); damage:Earth Dragon Soul (once per turn on melee hit) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/earth-dragon-soul_XDoCAxQgRPhFISef.json) |
 | World Anchor | 11 | utility:Resist all damage (≤ half HP, 3 CE); heal:Start of turn: temp HP (grounded) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/world-anchor_h8SxUENKo3mSge4y.json) |
 | Domain Expansion: Of Primordial World | 18 | damage:Crushed: teleport or fly >10 ft (5d10 force, once per turn); utility:Expand Domain (20 CE); utility:Domain: permanent Ley Line | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-of-primordial-world_BOWeUicZygm9sbIU.json) |
@@ -344,7 +344,7 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Madness Inducement | 1 | utility:Activate madness (3 CE, 1 minute); utility:Add 5% Mental Corruption; utility:Add 10% Mental Corruption; utility:Add 25% Mental Corruption; utility:Paranoia roll (d10; 1–2 attacks nearest); save:Out of sight: WIS save to reduce corruption by 5% | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/madness-inducement_KdemmuLMMISHWRIP.json) |
+| Madness Inducement | 1 | utility:Activate madness (3 CE, 1 minute); utility:Add 5% Mental Corruption; utility:Add 10% Mental Corruption; utility:Add 25% Mental Corruption; utility:Paranoia roll (d10; 1–2 attacks nearest); save:Out of sight: WIS save (success: use “Reduce by 5%”); utility:Reduce Mental Corruption by 5% (after a successful save) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/madness-inducement_KdemmuLMMISHWRIP.json) |
 | Maximum: Rumination | 11 | save:Rumination (6 CE): 1d10 per 10% corruption | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-rumination_Rf5Hd5OWeGdCdMU0.json) |
 | Domain Expansion: Theia Mania | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: +5% corruption to all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-theia-mania_zSGeI3ieeQad8lzW.json) |
 
@@ -352,7 +352,7 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Fate Manipulation | 1 | utility:Bind two creatures (2 CE, +1 Fate per 2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/fate-manipulation_745MVTDDNhtfctQQ.json) |
+| Fate Manipulation | 1 | utility:Bind two creatures (2 CE, +1 Fate per 2 CE); save:Magnetic: pulled within 5 ft → tangled and prone (STR to pull away) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/fate-manipulation_745MVTDDNhtfctQQ.json) |
 | Cursed Eyes of Fate | 3 | utility:Bonus Action (1 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-eyes-of-fate_dpjaBTyscou71Drz.json) |
 | Strong Destiny | 6 | save:Unlucky phenomena (reaction at its turn start, 2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/strong-destiny_0cwUM0MVo8t1hBck.json) |
 | Karmic Entanglement | 11 | utility:Karmic Entanglement (1 week ritual, 8 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/karmic-entanglement_iHFQdjB7DhXF1CEU.json) |
@@ -455,7 +455,7 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Love Rendezvous | 1 | utility:Mark ★Imai (1 CE, touch or unarmed hit); utility:Mark ★Acrux (1 CE, touch or unarmed hit); utility:Mark ★Mimosa (1 CE, touch or unarmed hit); utility:Mark ★Ginan (1 CE, touch or unarmed hit); utility:Mark ★Gacrux (1 CE, touch or unarmed hit); damage:Star collision (2 dice per 10 ft) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/love-rendezvous_HlC6hqoZAtbyQ2hV.json) |
+| Love Rendezvous | 1 | utility:Mark ★Imai (1 CE, touch or unarmed hit); utility:Mark ★Acrux (1 CE, touch or unarmed hit); utility:Mark ★Mimosa (1 CE, touch or unarmed hit); utility:Mark ★Ginan (1 CE, touch or unarmed hit); utility:Mark ★Gacrux (1 CE, touch or unarmed hit); damage:Star collision (2 dice per 10 ft); utility:Moved out of star order: restrained until its next turn | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/love-rendezvous_HlC6hqoZAtbyQ2hV.json) |
 | Effective Marking | 3 | utility:Mark as a reaction (+CE mod extra mark-only reactions) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/effective-marking_WabghuPJeXcFn395.json) |
 | Domain Expansion: Star Crossed Lovers | 18 | utility:Pull a marked creature 30 ft toward another (guaranteed hit); utility:Expand Domain (20 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-star-crossed-lovers_Z9I5KdkmVysGWEBn.json) |
 
@@ -526,7 +526,7 @@
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Immobilizing Eyes | 1 | save:Action (2 CE); utility:Maintain gaze (1 CE, bonus action); utility:Eyes at 0 HP: blinded | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/immobilizing-eyes_hVxwa4zAWjFsDhiB.json) |
-| Peripheral Vision | 3 | utility:Maintain on each extra creature (1 CE each); utility:Gaze at several (full turn, +1 CE per extra creature) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/peripheral-vision_tUu7Y7Fpc26s97zh.json) |
+| Peripheral Vision | 3 | utility:Maintain on each extra creature (1 CE each); save:Gaze at several (full turn, +1 CE per extra creature) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/peripheral-vision_tUu7Y7Fpc26s97zh.json) |
 | Reactive Eye Movement | 6 | save:Reactive gaze (2 CE): DEX or disadvantage on its attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/reactive-eye-movement_aRhLqFgvq7Kx3qQ2.json) |
 | Maximum: Paralyzing Gaze | 11 | save:Action (6 CE); utility:Maintain paralysis (2 CE, bonus action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-paralyzing-gaze_L9RcJelTKo86oVLG.json) |
 | Domain Expansion: Chamber of Fractured Reflections | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: gaze on 3 creatures | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-chamber-of-fractured-re_wvTri5uUZ3FfDuPH.json) |
@@ -630,7 +630,7 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Shadow Strike | 1 | damage:Shadow Strike (on attack, 1 CE): necrotic + CE mod | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/shadow-strike_STzACDlhuJvyy7Il.json) |
+| Shadow Strike | 1 | damage:Shadow Strike (on attack, 1 CE): necrotic + CE mod; save:Aware target: DEX save (failure: automatic hit; success: roll vs AC) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/shadow-strike_STzACDlhuJvyy7Il.json) |
 | Dark Binding | 3 | utility:Pin the shadow (on hit, 3 CE, no damage) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-binding_k99PoGAn3z4E5y6l.json) |
 | Void Steps | 6 | utility:Pass Without Trace (2 CE); utility:Hide in dim light: invisible | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/void-steps_56DoYOAjvHn5LVtK.json) |
 | Shadows of Mortality | 11 | utility:Free Shadow Strike (1 CE, once per turn) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/shadows-of-mortality_waS7WxGlqH3cHO7I.json) |

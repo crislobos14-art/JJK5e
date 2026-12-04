@@ -96,6 +96,51 @@
       "onSave": false
      }
     ]
+   },
+   "AISsm5g9NCJ3hV7v": {
+    "_id": "AISsm5g9NCJ3hV7v",
+    "type": "utility",
+    "name": "Ley Line (3 CE, 1 minute) — 11th level: also immune to grappled, restrained and prone",
+    "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "Z56rhjuOzcHxcl0X",
+      "onSave": false
+     },
+     {
+      "_id": "bH4k1a07ANVCviS9",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -136,13 +181,14 @@
   "jjk5e": {
    "ceCosts": {
     "vIv57Pz5aTC7XNQu": 3,
-    "e6DAqsMKaDe7MZSY": 1
+    "e6DAqsMKaDe7MZSY": 1,
+    "AISsm5g9NCJ3hV7v": 3
    },
    "technique": "Dragon Vein",
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "fe740cb909"
+   "rev": "fc6909d83d"
   }
  },
  "folder": "xkcQZ0iOxpoEyfI2",
@@ -199,6 +245,40 @@
     }
    },
    "_key": "!items.effects!qTsOx6OCHUpYLbgX.V0T4lIY91iXzfq4H"
+  },
+  {
+   "_id": "bH4k1a07ANVCviS9",
+   "name": "Ley Line — anchored (11th)",
+   "img": "modules/jjk5e/icons/techniques/dragon-vein.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "grappled"
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "restrained"
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "prone"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!qTsOx6OCHUpYLbgX.bH4k1a07ANVCviS9"
   }
  ]
 }

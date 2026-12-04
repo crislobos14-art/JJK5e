@@ -58,7 +58,7 @@
    "0SCVuTK5YT7V07aX": {
     "_id": "0SCVuTK5YT7V07aX",
     "type": "save",
-    "name": "Bonus Action",
+    "name": "Eat a curse above your level: CON save, DC 5 + its CR (set the DC)",
     "sort": 100000,
     "activation": {
      "type": "bonus",
@@ -74,11 +74,15 @@
      "spellSlot": false
     },
     "range": {
-     "value": "120",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
      "override": true
     },
     "duration": {
@@ -90,8 +94,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "5"
      }
     },
     "damage": {
@@ -101,6 +105,209 @@
     "effects": [
      {
       "_id": "D5IGxZf83bpLttsV",
+      "onSave": true
+     }
+    ]
+   },
+   "hVtSWBChI2PhbnpS": {
+    "_id": "hVtSWBChI2PhbnpS",
+    "type": "damage",
+    "name": "Failed to eat it: 2 exhaustion levels and Xd12 necrotic (X = its CR)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "30"
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "jNBrP4KE5BoxniXH"
+     }
+    ],
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 12,
+       "bonus": "",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "number": 1
+       }
+      }
+     ]
+    }
+   },
+   "yKFbVQCowOIuMszh": {
+    "_id": "yKFbVQCowOIuMszh",
+    "type": "save",
+    "name": "Every 10 spirits eaten: DC 10 WIS save",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "1Sw1mfha1ebCrjdR",
+      "onSave": false
+     }
+    ],
+    "save": {
+     "ability": [
+      "wis"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "10"
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
+   },
+   "OUIpJYcxQ4QWEAPn": {
+    "_id": "OUIpJYcxQ4QWEAPn",
+    "type": "utility",
+    "name": "Failed the WIS save by 5+: 2 exhaustion levels",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "buBDHXyiYxJE6dAg",
+      "onSave": false
+     }
+    ]
+   },
+   "l79CKDtsjIEzySBo": {
+    "_id": "l79CKDtsjIEzySBo",
+    "type": "utility",
+    "name": "Failed the WIS save by 10+: 3 exhaustion levels",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "K3OzerkAbn5sUNjR",
       "onSave": false
      }
     ]
@@ -154,9 +361,9 @@
    "technique": "Cursed Spirit Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Summon a stored spirit: action, CE = its CR. The CON save activity is the eating save.",
+   "automationNotes": "Summon a stored spirit: action, CE = its CR. Eating a curse above your level: CON save, DC 5 + CR (raise the DC in the dialog by the CR). Failure: use the indigestion activity (scale = the curse's CR). Every 10 spirits eaten: WIS DC 10.",
    "automation": "automated",
-   "rev": "43b931080d"
+   "rev": "8219c19f0b"
   }
  },
  "folder": "f8ljC8WN5acnKcA4",
@@ -181,6 +388,86 @@
     }
    },
    "_key": "!items.effects!xSoW2QmMDoKA0mY2.D5IGxZf83bpLttsV"
+  },
+  {
+   "_id": "1Sw1mfha1ebCrjdR",
+   "name": "Spirit glut (+1 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!xSoW2QmMDoKA0mY2.1Sw1mfha1ebCrjdR"
+  },
+  {
+   "_id": "jNBrP4KE5BoxniXH",
+   "name": "Indigestion (+2 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "2"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!xSoW2QmMDoKA0mY2.jNBrP4KE5BoxniXH"
+  },
+  {
+   "_id": "buBDHXyiYxJE6dAg",
+   "name": "Spirit glut (+2 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "2"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!xSoW2QmMDoKA0mY2.buBDHXyiYxJE6dAg"
+  },
+  {
+   "_id": "K3OzerkAbn5sUNjR",
+   "name": "Spirit glut (+3 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "3"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!xSoW2QmMDoKA0mY2.K3OzerkAbn5sUNjR"
   }
  ]
 }

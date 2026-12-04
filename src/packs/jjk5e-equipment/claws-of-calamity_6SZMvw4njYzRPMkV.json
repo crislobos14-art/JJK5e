@@ -6,7 +6,7 @@
  "folder": "5URJFab0BietcWnO",
  "system": {
   "description": {
-   "value": "<p>Weapon(Gauntlets), Grade 1</p>\n<p>When attacking with the Claws of Calamity you gain a +3 to attack and damage rolls, and deal 1d12 bludgeoning, slashing or piercing damage. The damage required for Limb Removal for arms increases by 20.</p>"
+   "value": "<p>Weapon(Gauntlets), Grade 1</p>\n<p>When attacking with the Claws of Calamity you gain a +3 to attack and damage rolls, and deal 1d12 bludgeoning, slashing or piercing damage. The damage required for Limb Removal for arms increases by 40.</p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -71,7 +71,7 @@
   "jjk5e": {
    "grade": "1st Grade",
    "fist": true,
-   "rev": "6300fefcba"
+   "rev": "77c11d5dd0"
   }
  },
  "_key": "!items!6SZMvw4njYzRPMkV"
