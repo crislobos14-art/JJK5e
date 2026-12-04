@@ -2938,7 +2938,7 @@ async function onAttackRoll(rolls, subject) {
   })();
   finish.catch((err) => reportError("black flash", err));
   BF_PENDING.add(finish);
-  finish.finally(() => BF_PENDING.delete(finish));
+  finish.finally(() => BF_PENDING.delete(finish)).catch(() => null);
 }
 /** Black Flash follow-ups still running (tests and the hotkey wait on them; Midi-QOL does not). */
 const BF_PENDING = new Set();
@@ -16242,7 +16242,7 @@ function originActor(effect) { return originItem(effect)?.actor ?? null; }
 
 /* ---- Frostbite (Ice Formation feat): while restrained by your ice, +1 temporary exhaustion and −2 to attacks and ability checks ---- */
 async function frostbiteOn(effect) {
-  if (!isActiveGM() || !effect?.statuses?.has?.("restrained") || effect.parent?.documentName !== "Actor") return;
+  if (!isActiveGM() || ![...(effect?.statuses ?? [])].includes("restrained") || effect.parent?.documentName !== "Actor") return;
   const item = originItem(effect);
   if (item?.flags?.[MODULE_ID]?.technique !== "Ice Formation") return;
   if (!item.actor?.items?.some?.((i) => /^frostbite$/i.test(baseName(i)))) return;

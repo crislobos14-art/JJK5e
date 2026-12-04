@@ -1,4 +1,19 @@
 # Changelog
+## 2.29.23 - Verificación de los últimos cambios
+Revisión de las versiones 2.29.13 a 2.29.22, con pruebas de punta a punta que crean y borran efectos y objetos y disparan los hooks reales:
+- La Corrupción Mental se acumula y se limpia.
+- El agotamiento suma niveles reales y se detiene en 6.
+- Solo escribe el DJ activo.
+- Un PNJ hechicero recibe su barra de EM al añadirle una técnica.
+- Frostbite aparece y desaparece con el apresado.
+
+También se comprobó:
+- **Bloqueos de técnica:** se liberan siempre, también si algo falla, así que ninguna técnica se queda trabada.
+- **Botones y pestañas:** todos los botones y pestañas del panel JJK y de las ventanas tienen su acción.
+
+Se corrige:
+- **Frostbite:** no se activaba si el estado llegaba como lista en vez de conjunto.
+- **Black Flash:** un fallo en sus efectos posteriores dejaba un error sin capturar en la consola.
 ## 2.29.22 - Auditoría general del código
 Revisión de todo el módulo:
 - **Hooks:** que solo escriba un cliente, por propietario o DJ activo, y sin `pre*` asíncronos.
