@@ -53,6 +53,9 @@ async function setup({ item, midi = false, reject = false, canvasOnGM = true, se
   env.context.canvas = { scene, tokens: { controlled: [{ document: origin }] } };
   caster.getTokenDocument = async (data, options) => {
     assert.equal(options.parent, scene);
+    for (const [index, entry] of (data.delta.items ?? []).entries()) {
+      assert.ok(entry._id && entry.name && entry.type, `items[${index}]: missing Item fields`);
+    }
     return { toObject: () => ({ ...data, actorId: caster.id }) };
   };
   const owner = { id: "player", active: true, viewedScene: scene.id };

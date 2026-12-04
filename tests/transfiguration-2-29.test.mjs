@@ -17,6 +17,7 @@ test("eligibility: necrotic from the technique, NPC dropped to 0, never a Constr
   const item = { flags: { jjk5e: { technique: "Idle Transfiguration" } } };
   assert.equal(T.transfigSource(item, [{ options: { type: "necrotic" } }]), true);
   assert.equal(T.transfigSource(item, [{ options: { type: "slashing" } }]), false, "foreign damage type");
+  assert.equal(T.transfigSource(item, [{ options: { type: "fire", types: ["fire", "necrotic"] } }]), false, "the chosen damage type takes precedence");
   assert.equal(T.transfigSource({ flags: { jjk5e: { technique: "Shrine" } } }, [{ options: { type: "necrotic" } }]), false, "foreign technique");
 });
 
@@ -44,7 +45,9 @@ test("transfigured data: undead, AC 10 + Dex, no techniques or proficiencies, a 
   assert.equal(d.system.abilities.str.proficient, 0);
   assert.equal(d.system.traits.important, false);
   assert.deepEqual(d.items.map((i) => i.name), ["Bite", "Transfigured Strike"]);
-  assert.equal(d.items[0].system.damage.base.denomination, 6, "natural weapons roll a d6");
+  assert.equal(d.items[0].system.damage.base.denomination, 8, "the existing natural weapon keeps its damage");
+  assert.equal(d.items[1].system.damage.base.denomination, 6, "the unarmed strike rolls a d6");
+  assert.equal(d.items[1].system.proficient, 0);
   assert.equal(d.flags.jjk5e.transfigured.caster, "Actor.c");
   assert.equal(d.flags.jjk5e.personalFor, "Actor.c");
   assert.equal(d.flags.jjk5e.ceCurrent, undefined);
@@ -112,6 +115,47 @@ test("damage path: only necrotic from the technique that drops an NPC to 0 queue
   const foreign = { originatingMessage: { id: "m2", rolls: [{ options: { type: "fire" } }], getAssociatedActivity: () => ({ item, actor: sorcerer }) } };
   J.captureTransfiguration(target, 6, { "system.attributes.hp.value": 0 }, foreign);
   assert.equal(J.pendingTransfig.get(foreign), undefined);
+});
+
+test("the owner can deploy and store a linked NPC without resetting its HP or duplicating it across scenes", async () => {
+  const { env, sorcerer, victim, J } = await setup();
+  const player = { id: "player", active: true, viewedScene: "table", isGM: false };
+  sorcerer.ownership = { [player.id]: 3 };
+  sorcerer.testUserPermission = (u, level) => u.id === player.id && level === "OWNER";
+  assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: sorcerer.uuid, eventId: "test-deploy" }), true);
+  const copy = [...env.game.actors].find(actor => actor.flags?.jjk5e?.transfigured?.caster === sorcerer.uuid);
+  assert.equal(copy.ownership[player.id], 3);
+  assert.equal(copy.items.find(item => item.flags?.jjk5e?.transfiguredStrike).system.activities[T.TRANSFIG_STRIKE_ID].attack.ability, "str");
+  const scene = {
+    id: "table", grid: { size: 100 }, dimensions: { sceneRect: { x: 0, y: 0, width: 600, height: 600 } },
+    tokens: [{ id: "source", actorId: sorcerer.id, actorLink: true, x: 200, y: 200, width: 1, height: 1 }],
+    async createEmbeddedDocuments(kind, entries) {
+      assert.equal(kind, "Token");
+      const tokens = entries.map(entry => ({ ...entry, id: "npc-token", actor: copy }));
+      this.tokens.push(...tokens);
+      return tokens;
+    },
+    async deleteEmbeddedDocuments(kind, ids) {
+      assert.equal(kind, "Token");
+      this.tokens = this.tokens.filter(token => !ids.includes(token.id));
+    }
+  };
+  const second = { ...scene, id: "other", tokens: [...scene.tokens] };
+  env.game.scenes.set(scene.id, scene);
+  env.game.scenes.set(second.id, second);
+  copy.getTokenDocument = async (data, { parent }) => ({ toObject: () => ({ ...data, actorId: copy.id, sceneId: parent.id }) });
+  const payload = { sceneId: scene.id, actorUuid: sorcerer.uuid, id: copy.id };
+  const request = (action, args, user = player) => J.handleTechQuery({ action, payload: args }, { user });
+  assert.equal(await request("deployTransfigured", payload, { ...player, id: "bystander" }), false);
+  assert.equal(await request("deployTransfigured", { ...payload, sceneId: second.id }), false);
+  assert.equal(await request("deployTransfigured", payload), true);
+  assert.equal(scene.tokens[1].actorLink, true);
+  assert.equal(await request("deployTransfigured", { ...payload, sceneId: second.id }, { ...player, viewedScene: second.id }), false);
+  await copy.update({ "system.attributes.hp.value": 6 });
+  assert.equal(await request("storeTransfigured", payload), true);
+  assert.equal(J.transfigReserveOf(sorcerer)[0].deployed, 0);
+  assert.equal(await request("deployTransfigured", payload), true);
+  assert.equal(scene.tokens[1].actor.system.attributes.hp.value, 6);
 });
 
 test("negative HP is raised to 0 before it is written", async () => {

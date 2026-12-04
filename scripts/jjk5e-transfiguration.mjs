@@ -15,7 +15,7 @@ const TRANSFIG_PHYSICAL = ["str", "con", "dex"];
 
 /** Damage types of a list of rolls (dnd5e DamageRoll options.type / options.types). */
 export function transfigDamageTypes(rolls = []) {
-  return new Set([...(rolls ?? [])].flatMap((r) => [r?.options?.type, ...(r?.options?.types ?? [])]).filter(Boolean));
+  return new Set([...(rolls ?? [])].flatMap(r => r?.options?.type ? [r.options.type] : [...(r?.options?.types ?? [])]).filter(Boolean));
 }
 
 /** Is this item an Idle Transfiguration feature dealing necrotic damage (with these rolls, when known)? */
@@ -76,7 +76,7 @@ export function transfigStrike(name = "Transfigured Strike") {
   return {
     name, type: "weapon", img: "icons/skills/melee/unarmed-punch-fist.webp",
     system: {
-      type: { value: "natural", baseItem: "" }, proficient: 1, equipped: true,
+      type: { value: "natural", baseItem: "" }, proficient: 0, equipped: true,
       damage: { base: { number: 1, denomination: 6, bonus: "", types: ["bludgeoning"] } },
       range: { value: 5, units: "ft" },
       activities: {
@@ -109,7 +109,7 @@ export function transfiguredActorData(source, { caster, casterName = "", eventId
   if (sys.attributes.spellcasting !== undefined) sys.attributes.spellcasting = "";
   if (sys.traits) { sys.traits.important = false; if (sys.traits.weaponProf) sys.traits.weaponProf = { value: [], custom: "" }; if (sys.traits.armorProf) sys.traits.armorProf = { value: [], custom: "" }; }
   const kept = (source?.items ?? []).filter((i) => i?.type === "weapon" && i.system?.type?.value === "natural" && !i.flags?.jjk5e?.technique)
-    .map((i) => { const c = transfigClone(i); delete c._id; c.system.damage = { ...(c.system.damage ?? {}), base: { ...(c.system.damage?.base ?? {}), number: 1, denomination: 6, bonus: "" } }; return c; });
+    .map((i) => { const c = transfigClone(i); delete c._id; c.system.proficient = 0; return c; });
   const name = `${prefix}: ${source?.name ?? "?"}`;
   const flags = transfigClone(source?.flags ?? {});
   flags.jjk5e = { ...(flags.jjk5e ?? {}), worldCopy: true, personalFor: caster, ceMax: 0,
