@@ -8438,6 +8438,40 @@ def summon_dispelling_followup(S):
 TECHNIQUES["_summon-dispelling-followup"] = summon_dispelling_followup
 
 
+def amber_deactivation_save(S):
+    item = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    item["flags"]["jjk5e"]["amberDeactivationSave"] = True
+    ids = ("VqSBK13O6BXb6dY3", "O7Lv9UqDYo0UTJHp", "vGFkGvgrLsRDAU0T", "lIlK6GmUg64vx8Cd", "u4ueAdiBFfCqe6X5")
+    obsolete = set()
+    for aid in ids:
+        activity = item["system"]["activities"][aid]
+        obsolete.update(e["_id"] for e in activity["effects"])
+        activity["type"] = "utility"
+        activity["effects"] = []
+        activity.pop("save", None)
+        activity.pop("damage", None)
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] not in obsolete]
+    description = item["flags"]["jjk5e"]["automationNotes"].replace(
+        "Use the manual table for exhaustion on success and the stage's extra actions.",
+        "The save applies the stage's real exhaustion levels. Adjudicate extra actions at the table.")
+    note(item, description)
+
+
+TECHNIQUES["_amber-deactivation-save"] = amber_deactivation_save
+
+
+def amber_suppression_concentration(S):
+    item = S.get("Mythical Beast Suppression", technique="Mythical Beast Amber")
+    activity = item["system"]["activities"]["4X6RNuHFao1ebYqd"]
+    item["flags"]["jjk5e"]["amberSuppression"] = True
+    activity["effects"] = []
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] != "Uxa7XiiVYaZ2hXkd"]
+    note(item, "Start while Amber is active. Keep concentration for the number of rounds equivalent to your current stage and progress, including any rounds gained through Expedite. Stage advancement pauses during reversal. Completion ends Release without backlash. Losing concentration forces the current stage's Constitution save.")
+
+
+TECHNIQUES["_amber-suppression-concentration"] = amber_suppression_concentration
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

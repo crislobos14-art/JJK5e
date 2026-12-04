@@ -172,11 +172,91 @@ test("Amber checks stage before payment and scales the beam only up to four extr
   assert.equal(env.jjk.activityEnergyProfile(actor, beam, { scaling: 5 }).blocked, "invalid");
   assert.deepEqual(beam.damage.parts[0].scaling, { mode: "whole", number: 1 });
   assert.equal(beam.save.dc.formula, "@jjk.cedc + max(0, @scaling - 1)");
+  actor.rollSavingThrow = async () => [{ total: 30 }];
   await env.jjk.amberActivity(deactivate, {});
   await item.update({ "system.uses.spent": 1 });
   assert.equal(env.jjk.amberUseAllowed(actor, release), false);
   assert.equal(env.jjk.amberUseAllowed(actor, beam), false);
   assert.equal(env.jjk.freshData(item, amber).data.system.uses.spent, 1);
+});
+
+test("Amber saves while transformed and applies lasting exhaustion for success and failure", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Mythical Beast Amber Release");
+  const actor = env.addActor({ items: [structuredClone(source)], system: { attributes: { exhaustion: 1 } } });
+  const item = actor.items.find(value => value.name === source.name);
+  const stage2 = { ...source.system.activities.O7Lv9UqDYo0UTJHp, id: "O7Lv9UqDYo0UTJHp", item, actor };
+  await env.jjk.setAmberStage(actor, 2);
+  const saves = [];
+  let total;
+  actor.rollSavingThrow = async data => {
+    saves.push([data.ability, data.target, env.jjk.amberStageOf(env.jjk.amberCurrent(actor))]);
+    return total == null ? [] : [{ total }];
+  };
+  assert.equal(await env.jjk.amberActivity(stage2, {}), false);
+  assert.equal(actor.system.attributes.exhaustion, 1);
+  assert.ok(env.jjk.amberCurrent(actor));
+  total = 15;
+  assert.equal(await env.jjk.amberActivity(stage2, {}), true);
+  assert.equal(actor.system.attributes.exhaustion, 2);
+  assert.equal(env.jjk.amberCurrent(actor), null);
+  await env.jjk.setAmberStage(actor, 5);
+  const stage5 = { ...source.system.activities.u4ueAdiBFfCqe6X5, id: "u4ueAdiBFfCqe6X5", item, actor };
+  total = 29;
+  assert.equal(await env.jjk.amberActivity(stage5, {}), true);
+  assert.equal(actor.system.attributes.exhaustion, 6);
+  assert.equal(stage5.type, "utility");
+  assert.deepEqual(stage5.effects, []);
+  assert.deepEqual(saves, [["con", 15, 2], ["con", 15, 2], ["con", 30, 5]]);
+});
+
+test("Mythical Beast Suppression uses ordinary-equivalent rounds and relies on native concentration", async () => {
+  const env = createEnv();
+  await env.boot();
+  const release = technique("Mythical Beast Amber Release");
+  const source = technique("Mythical Beast Suppression");
+  const actor = env.addActor({ items: [structuredClone(release), structuredClone(source)], system: { attributes: { exhaustion: 0 } } });
+  const item = actor.items.find(value => value.name === source.name);
+  const activity = { ...source.system.activities["4X6RNuHFao1ebYqd"], id: "4X6RNuHFao1ebYqd", item, actor };
+  env.game.combat = { started: true, id: "combat", round: 1, combatant: { actor } };
+  const concentration = async expected => {
+    const data = { name: "Concentrating", statuses: ["concentrating"] };
+    assert.equal(env.Hooks.call("dnd5e.preBeginConcentrating", actor, item, data, activity), true);
+    assert.equal(data.flags.jjk5e.amberSuppression.left, expected);
+    const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+    return effect;
+  };
+  await env.jjk.setAmberStage(actor, 2, 2);
+  const saves = [];
+  actor.rollSavingThrow = async data => { saves.push(data); return [{ total: 30 }]; };
+  const effect = await concentration(7);
+  assert.equal(env.jjk.amberUseAllowed(actor, activity), false, "a reversal is already underway");
+  const tick = async round => {
+    env.game.combat.round = round;
+    await env.jjk.advanceAmber(env.game.combat);
+  };
+  await tick(1);
+  await tick(2);
+  await tick(2);
+  assert.equal(effect.flags.jjk5e.amberSuppression.left, 6, "one tick per caster turn");
+  for (let round = 3; round <= 7; round++) await tick(round);
+  assert.equal(env.jjk.amberStageOf(env.jjk.amberCurrent(actor)), 2, "the stage does not advance during the reversal");
+  await tick(8);
+  assert.equal(env.jjk.amberCurrent(actor), null);
+  assert.equal(actor.effects.has(effect.id), false);
+  assert.equal(actor.system.attributes.exhaustion, 0);
+  assert.equal(saves.length, 0, "successful reversal is not a deactivation save");
+  await env.jjk.setAmberStage(actor, 5);
+  const early = await concentration(20);
+  await early.update({ disabled: true });
+  await env.settle();
+  assert.equal(env.jjk.amberCurrent(actor), null);
+  assert.equal(actor.system.attributes.exhaustion, 5);
+  assert.deepEqual(saves.map(save => [save.ability, save.target]), [["con", 30]]);
+  await early.delete();
+  await env.settle();
+  assert.equal(saves.length, 1, "expiry after disabling does not trigger a second save");
 });
 
 test("Unlimited Void separates one minute of unconsciousness from Intelligence saves to end the impairment", async () => {

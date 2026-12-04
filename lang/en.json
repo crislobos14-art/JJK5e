@@ -2098,7 +2098,11 @@
       "Last": "Stage 5: when its fifth round ends, the form ends and its user dies.",
       "Death": "{name} completed five rounds in Stage 5: the form ends and they die instantly.",
       "Unavailable": "The current stage or the lifetime use of Mythical Beast Amber prevents this activity.",
-      "Ended": "{name} deactivates Mythical Beast Amber. Roll the stage's Constitution save for the backlash."
+      "Ended": "{name} deactivates Mythical Beast Amber. Roll the stage's Constitution save for the backlash.",
+      "Backlash": "{name} deactivates Mythical Beast Amber and gains {levels} levels of exhaustion.",
+      "SuppressionStarted": "Keep concentrating for {rounds} rounds to end Mythical Beast Amber.",
+      "SuppressionComplete": "{name} ends Mythical Beast Amber without backlash.",
+      "SuppressionNeedsConcentration": "Mythical Beast Suppression needs an active concentration effect."
     },
     "Trial": {
       "Title": "Trial: {name}",

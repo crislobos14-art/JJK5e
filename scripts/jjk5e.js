@@ -1806,6 +1806,9 @@ function registerActivityHooks() {
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
     if (isSummonDispelling(activity)) await postSummonDispelling(activity, usageConfig);
+    if (item?.flags?.jjk5e?.technique === "Mythical Beast Amber") {
+      await amberActivity(activity, usageConfig).catch(err => reportError("amber", err));
+    }
     if (chaosActivity(activity)) await resolveChaosUse(actor, activity).catch(err => reportError("chaos", err));
     if(isFullTurn(activity)&&actor?.isOwner&&!isClaimedDomainReaction(actor,activity))await spendFullTurn(actor,activity);
     await startSunnyDay(actor, activity);
@@ -15083,6 +15086,10 @@ const amberStageOf = (effect) => Number(effect?.flags?.jjk5e?.amberStage) || 0;
 const amberEffects = (actor) => actor?.effects?.filter?.((e) => amberStageOf(e) > 0) ?? [];
 const amberCurrent = (actor) => amberEffects(actor).filter((e) => !e.disabled).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
 const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
+const amberDeactivating = new WeakSet();
+const amberSuppressionEffect = (actor) => actor?.effects?.find?.(effect => !effect.disabled && !effect.isSuppressed &&
+  Number.isSafeInteger(effect.flags?.jjk5e?.amberSuppression?.left));
+const isAmberSuppression = activity => activity?.id === AMBER_SUPPRESSION && activity.item?.flags?.jjk5e?.amberSuppression === true;
 
 function amberUseAllowed(actor, activity) {
   if (activity?.item?.flags?.jjk5e?.technique !== "Mythical Beast Amber") return true;
@@ -15092,12 +15099,12 @@ function amberUseAllowed(actor, activity) {
     const item = actor?.items?.get?.(activity.item.id) ?? activity.item;
     return stage === 0 && !(Number(item.system?.uses?.spent) > 0);
   }
-  if (id === AMBER_EXPEDITE || id === AMBER_SUPPRESSION) return stage > 0;
+  if (id === AMBER_EXPEDITE || id === AMBER_SUPPRESSION) return stage > 0 && !amberSuppressionEffect(actor);
   if (id === AMBER_BEAM) return stage === 5;
   if (AMBER_LOUD_BLAST.has(id)) return stage >= 2;
   if (AMBER_MANUAL_ADVANCE.has(id)) return !!game.user.isGM;
   const deactivateStage = AMBER_DEACTIVATE.indexOf(id) + 1;
-  return !deactivateStage || stage === deactivateStage;
+  return !deactivateStage || (stage === deactivateStage && !amberDeactivating.has(actor));
 }
 
 /** Pure: where a transformation stands after `rounds` more rounds (stage up every 5; Stage 5 ends after 5). */
@@ -15131,7 +15138,7 @@ async function setAmberStage(actor, stage, rounds = 0, round = Number(game.comba
 
 async function amberAddRounds(actor, rounds, round = Number(game.combat?.round) || 0) {
   const cur = amberCurrent(actor);
-  if (!cur || !(rounds > 0)) return null;
+  if (!cur || !(rounds > 0) || amberSuppressionEffect(actor)) return null;
   const st = amberStageOf(cur), spent = Number(cur.flags?.jjk5e?.amberRounds) || 0;
   const next = amberProgress(st, spent, rounds);
   if (next.dead) return amberDeath(actor);
@@ -15153,8 +15160,11 @@ async function amberDeath(actor) {
 async function advanceAmber(combat) {
   if (!isActiveGM()) return;
   const actor = combat?.combatant?.actor;
+  if (amberDeactivating.has(actor)) return;
   const cur = amberCurrent(actor);
   if (!cur) return;
+  const suppression = amberSuppressionEffect(actor);
+  if (suppression) return tickAmberSuppression(actor, suppression, combat);
   // Counted once per round, on the user's own turn; the round the stage started in does not count.
   const round = Number(combat.round) || 0;
   if (Number(cur.flags?.jjk5e?.amberRound) === round) return;
@@ -15166,13 +15176,78 @@ async function advanceAmber(combat) {
   return amberAddRounds(actor, 1, round);
 }
 
-/** Owner side: Expedite adds 1 round per 2 CE; deactivating ends the form; a stage applied by hand replaces the last. */
+function captureAmberSuppression(actor, data, activity) {
+  if (!isAmberSuppression(activity)) return;
+  const current = amberCurrent(actor);
+  if (!current || amberSuppressionEffect(actor)) return false;
+  const left = (amberStageOf(current) - 1) * AMBER_ROUNDS + (Number(current.flags?.jjk5e?.amberRounds) || 0);
+  const lastTurn = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
+  foundry.utils.setProperty(data, "flags.jjk5e.amberSuppression", { left, lastTurn });
+}
+
+const amberSuppressionTicking = new WeakSet();
+async function tickAmberSuppression(actor, effect, combat) {
+  if (amberSuppressionTicking.has(effect)) return;
+  const state = effect.flags.jjk5e.amberSuppression;
+  const lastTurn = combat ? `${combat.id}:${combat.round}` : null;
+  if (lastTurn === state.lastTurn && state.left > 0) return;
+  amberSuppressionTicking.add(effect);
+  try {
+    if (state.left <= 1) {
+      for (const stage of amberEffects(actor)) await safeDelete(stage);
+      await safeDelete(effect);
+      await chat(actor, `<p>${t("Amber.SuppressionComplete", { name: esc(actor.name) })}</p>`);
+    } else {
+      await effect.setFlag(MODULE_ID, "amberSuppression", { left: state.left - 1, lastTurn });
+    }
+  } finally { amberSuppressionTicking.delete(effect); }
+}
+
+function loseAmberSuppression(effect, userId) {
+  if (!Number.isSafeInteger(effect.flags?.jjk5e?.amberSuppression?.left)) return;
+  const actor = effect.parent;
+  if (actor?.documentName !== "Actor" || (game.users.activeGM ? !isActiveGM() : game.user.id !== userId)) return;
+  const current = amberCurrent(actor);
+  if (current) return resolveAmberDeactivation(actor, current).catch(err => reportError("amber suppression", err));
+}
+
+async function resolveAmberDeactivation(actor, current) {
+  if (!current || amberDeactivating.has(actor)) return false;
+  amberDeactivating.add(actor);
+  try {
+    const stage = amberStageOf(current);
+    const target = 5 * stage + 5;
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target }, { configure: false });
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    if (!Number.isFinite(roll?.total) || amberCurrent(actor)?.id !== current.id) return false;
+    const levels = (stage === 5 ? 6 : stage) - (roll.total >= target ? 1 : 0);
+    if (levels > 0) {
+      const exhaustion = Number(actor.system?.attributes?.exhaustion) || 0;
+      await actor.update({ "system.attributes.exhaustion": Math.min(6, exhaustion + levels) });
+    }
+    for (const e of amberEffects(actor)) await safeDelete(e);
+    await safeDelete(amberSuppressionEffect(actor));
+    await chat(actor, `<p>${t("Amber.Backlash", { name: esc(actor.name), levels })}</p>`);
+    return true;
+  } finally { amberDeactivating.delete(actor); }
+}
+
+/** Owner side: Expedite adds one round per 2 CE; deactivation resolves the backlash before ending the form. */
 async function amberActivity(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (actor?.isOwner && isAmberSuppression(activity)) {
+    const effect = amberSuppressionEffect(actor);
+    const rounds = effect?.flags.jjk5e.amberSuppression.left;
+    if (rounds === 0) return tickAmberSuppression(actor, effect, null);
+    if (rounds > 0) return chat(actor, `<p>${t("Amber.SuppressionStarted", { rounds })}</p>`);
+    return ui.notifications.warn(t("Amber.SuppressionNeedsConcentration"));
+  }
   if (!actor?.isOwner || !/^Mythical Beast Amber Release/i.test(baseName(activity?.item))) return;
   if (activity.id === AMBER_EXPEDITE) return amberAddRounds(actor, 1 + Math.max(0, Number(usageConfig?.scaling) || 0));
   const stage = AMBER_DEACTIVATE.indexOf(activity.id) + 1;
-  if (stage && stage === amberStageOf(amberCurrent(actor))) {
+  const current = amberCurrent(actor);
+  if (stage && stage === amberStageOf(current)) {
+    if (activity.item.flags?.jjk5e?.amberDeactivationSave) return resolveAmberDeactivation(actor, current);
     for (const e of amberEffects(actor)) await safeDelete(e);
     await chat(actor, `<p><i class="fas fa-bolt-lightning"></i> ${t("Amber.Ended", { name: esc(actor.name) })}</p>`);
   }
@@ -15503,7 +15578,11 @@ Hooks.once("ready", () => {
   Hooks.on("updateCombat", (combat, changes) => {
     if ("turn" in (changes ?? {}) || "round" in (changes ?? {})) advanceAmber(combat).catch((err) => reportError("amber", err));
   });
-  Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => { amberActivity(activity, usageConfig).catch((err) => reportError("amber", err)); });
+  Hooks.on("dnd5e.preBeginConcentrating", (actor, _item, data, activity) => captureAmberSuppression(actor, data, activity));
+  Hooks.on("deleteActiveEffect", (effect, _options, userId) => loseAmberSuppression(effect, userId));
+  Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
+    if (changes.disabled === true) return loseAmberSuppression(effect, userId);
+  });
   Hooks.on("dnd5e.postUseActivity", (activity) => { trialActivity(activity).catch((err) => reportError("trial", err)); });
   // "Advance to Stage N" applies the new stage through its activity: the GM removes the previous one and starts its count.
   Hooks.on("createActiveEffect", async (effect, options) => {

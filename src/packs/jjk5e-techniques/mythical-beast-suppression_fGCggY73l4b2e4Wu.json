@@ -53,12 +53,7 @@
      "concentration": true,
      "override": true
     },
-    "effects": [
-     {
-      "_id": "Uxa7XiiVYaZ2hXkd",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   }
  },
@@ -83,33 +78,13 @@
     ]
    },
    "automation": "partial",
-   "rev": "de8e72cccf",
-   "automationNotes": "Start while Amber is active. Track the reversal duration and resolve loss of concentration or safe completion with the GM."
+   "rev": "a95cfd5ac0",
+   "automationNotes": "Start while Amber is active. Keep concentration for the number of rounds equivalent to your current stage and progress, including any rounds gained through Expedite. Stage advancement pauses during reversal. Completion ends Release without backlash. Losing concentration forces the current stage's Constitution save.",
+   "amberSuppression": true
   }
  },
  "folder": "sHDJB680OC5pd1by",
  "sort": 0,
  "_key": "!items!fGCggY73l4b2e4Wu",
- "effects": [
-  {
-   "_id": "Uxa7XiiVYaZ2hXkd",
-   "name": "Reversing Amber",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Concentration; wait as long as the Release lasted to end it safely.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!fGCggY73l4b2e4Wu.Uxa7XiiVYaZ2hXkd"
-  }
- ]
+ "effects": []
 }

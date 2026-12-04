@@ -2098,7 +2098,11 @@
       "Last": "Etapa 5: al terminar su quinta ronda la forma acaba y el usuario muere.",
       "Death": "{name} completó cinco rondas en la Etapa 5: la forma termina y muere al instante.",
       "Unavailable": "La etapa actual o el uso vitalicio de Mythical Beast Amber impide usar esta actividad.",
-      "Ended": "{name} desactiva Mythical Beast Amber. Tira la salvación de Constitución de su etapa para la secuela."
+      "Ended": "{name} desactiva Mythical Beast Amber. Tira la salvación de Constitución de su etapa para la secuela.",
+      "Backlash": "{name} desactiva Mythical Beast Amber y gana {levels} niveles de agotamiento.",
+      "SuppressionStarted": "Mantén la concentración durante {rounds} rondas para terminar Mythical Beast Amber.",
+      "SuppressionComplete": "{name} termina Mythical Beast Amber sin secuelas.",
+      "SuppressionNeedsConcentration": "Mythical Beast Suppression requiere un efecto activo de concentración."
     },
     "Trial": {
       "Title": "Juicio: {name}",
