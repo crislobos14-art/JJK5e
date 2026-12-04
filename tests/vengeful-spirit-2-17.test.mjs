@@ -50,9 +50,8 @@ test("Mimicry commands the manifested spirit's real Claw instead of inventing a 
   assert.equal(command.range.units, "spec");
   assert.equal(command.attack, undefined);
   assert.equal(command.damage, undefined);
-  // 2.31.0: the command keeps the targeted creature's DNA; Replicate makes the copy (see hard-techniques tests).
-  assert.match(mimicry.flags.jjk5e.automationNotes, /DNA/);
-  assert.equal(mimicry.flags.jjk5e.automation, "automated");
+  assert.match(mimicry.flags.jjk5e.automationNotes, /Confirm its Claw hit/);
+  assert.equal(mimicry.flags.jjk5e.automation, "partial");
 });
 
 test("Vengeful Spirit Manifestation summons it: on a failed save, and at will from 11th level", () => {
@@ -65,8 +64,79 @@ test("Vengeful Spirit Manifestation summons it: on a failed save, and at will fr
   }
   const atWill = summons.find((a) => a.activation.type === "bonus");
   assert.equal(manifestation.flags.jjk5e.activityLevel[atWill._id], 11, "gated by character level (visibility.level reads the spell level)");
-  assert.match(atWill.uses.max, /ceil\(@attributes\.spell\.mod \/ 2\)/);
+  assert.equal(atWill.uses.max, "max(0, ceil(@jjk.cemod / 2))");
+  for (const a of summons) assert.equal(manifestation.flags.jjk5e.summonRules[a._id].limit, 1);
   assert.equal(atWill.duration.units, "minute");
+});
+
+const activeSpirit = { id: "spirit1", state: "active", activityId: "oCCxKr1vIWc7C6QN",
+  technique: "Vengeful Spirit Manipulation" };
+
+test("actual damage above level + CE modifier requests a DC 20 Wisdom save once, including temp HP damage", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { details: { level: 6 }, abilities: { wis: { value: 16 } },
+    attributes: { hp: { value: 30, max: 30, temp: 25 } } }, items: [structuredClone(manifestation)] });
+  const saves = [];
+  let total = 20;
+  actor.rollSavingThrow = async config => { saves.push(config); return [{ total }]; };
+  const hit = async (amount, options = {}, apply = true) => {
+    const hp = actor.system.attributes.hp;
+    const temp = Math.min(hp.temp, amount);
+    const update = { "system.attributes.hp.temp": hp.temp - temp, "system.attributes.hp.value": hp.value - (amount - temp) };
+    env.Hooks.call("dnd5e.preApplyDamage", actor, amount, update, options);
+    if (apply) await actor.update(update);
+    await env.Hooks.run("dnd5e.applyDamage", actor, amount, options);
+    await env.Hooks.run("dnd5e.applyDamage", actor, amount, options);
+    await env.settle();
+  };
+  await hit(9);
+  assert.equal(saves.length, 0, "equal to the threshold still does nothing");
+  await hit(10, { midiUndo: true });
+  await hit(10, {}, false);
+  assert.equal(saves.length, 0, "undo and an update with no damage applied do nothing");
+  await hit(10);
+  assert.equal(saves.length, 1);
+  assert.deepEqual({ ...saves[0] }, { ability: "wis", target: 20 });
+  assert.equal(env.chat.some(msg => msg.content?.includes("VengefulSpirit.Failed")), false);
+  total = 19;
+  await actor.update({ "system.attributes.hp.value": 30, "system.attributes.hp.temp": 0 });
+  await hit(10, { midi: true });
+  assert.equal(saves.length, 2);
+  assert.ok(env.chat.some(msg => msg.content?.includes("VengefulSpirit.Failed") && msg.content?.includes("VengefulSpirit.Control")));
+  await actor.setFlag("jjk5e", "summonRegistry", { entries: { spirit1: activeSpirit } });
+  await hit(10);
+  assert.equal(saves.length, 2, "a currently manifested spirit does not trigger another summon");
+});
+
+test("the full spirit blocks Partial Manifestation and enables Mimicry's confirmed Claw hit", async () => {
+  const env = createEnv();
+  await env.boot();
+  const caster = env.addActor({ items: [{ name: "Mimicry", type: "spell" }] });
+  const target = env.addActor({ name: "Target" });
+  const second = env.addActor({ name: "Second" });
+  const command = { id: "XevAb7ioZnXN3hOR", actor: caster, item: caster.items.find(i => i.name === "Mimicry") };
+  const partial = { id: "Mxbd9ukf5kpkbMqD", actor: caster, item: { flags: { jjk5e: { technique: "Vengeful Spirit Manipulation" } } } };
+  env.game.user.targets = new Set([{ actor: target }]);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", command, {}), false);
+  await caster.setFlag("jjk5e", "summonRegistry", { entries: { spirit1: activeSpirit } });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", partial, {}), false);
+  assert.match(env.notes.at(-1)[1], /AlreadyManifested/);
+  env.game.user.targets.add({ actor: second });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", command, {}), false);
+  env.game.user.targets = new Set([{ actor: target }]);
+  assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", command, {}), false);
+  env.prompts.push(false);
+  await env.jjk.recordMimicryDNA(caster);
+  assert.equal(caster.getFlag("jjk5e", "mimicryDNA"), undefined);
+  env.prompts.push(true, true);
+  await env.jjk.recordMimicryDNA(caster);
+  await env.jjk.recordMimicryDNA(caster);
+  const recorded = caster.getFlag("jjk5e", "mimicryDNA");
+  assert.equal(recorded.length, 1);
+  assert.equal(recorded[0].uuid, target.uuid);
+  await caster.setFlag("jjk5e", "summonRegistry", { entries: { spirit1: { ...activeSpirit, state: "dismissed" } } });
+  assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", partial, {}), false);
 });
 
 test("a summoned spirit records its user's CE modifier for the beam", async () => {

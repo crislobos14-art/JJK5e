@@ -74,7 +74,7 @@
    "T9ncbeSRuf9g99Ja": {
     "_id": "T9ncbeSRuf9g99Ja",
     "type": "utility",
-    "name": "Calm the spirit: DC 20 Persuasion (free, once per round)",
+    "name": "Calm the spirit (free, once per round)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -108,7 +108,7 @@
     "effects": [],
     "roll": {
      "formula": "1d20 + @skills.per.total",
-     "name": "Persuasion vs DC 20",
+     "name": "Persuasion vs DC 20 (DC 15 at 6th level)",
      "prompt": false,
      "visible": true
     }
@@ -263,7 +263,7 @@
     },
     "tempHP": "",
     "uses": {
-     "max": "max(1, ceil(@attributes.spell.mod / 2))",
+     "max": "max(0, ceil(@jjk.cemod / 2))",
      "recovery": [
       {
        "period": "lr",
@@ -324,9 +324,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Big hit (damage above your level + CE mod): DC 20 WIS; on a failure use 'Manifest (failed save)' — the Vengeful Spirit appears berserk, charmed by you, within 200 ft (AC 13 + PB, HP 80 + 10×PB). Calm it with the DC 20 Persuasion activity (15 at 6th). At 11th: 'Manifest at will' as a bonus action for 1 minute, uses = half your CE modifier (rounded up) per long rest. The Summoning Manager tracks the spirit: at will it lasts 1 minute (10 rounds) and only one at a time.",
+   "automationNotes": "Applied damage above your level + CE mod automatically rolls a DC 20 Wisdom save. On failure, place the spirit with the existing failed-save summon activity. At level 6, count controlled rounds equal to your CE modifier and use DC 15 to calm it. At-will uses are half your CE modifier, rounded up, per long rest. The GM handles berserk targeting, calming and recovery after death.",
    "automation": "partial",
-   "rev": "1ec5fc2fc1",
+   "rev": "da0331ef4d",
    "summons": {
     "oCCxKr1vIWc7C6QN": {
      "name": "Vengeful Spirit",
@@ -346,7 +346,11 @@
      "unique": true,
      "ends": {
       "rest": true
-     }
+     },
+     "limit": 1
+    },
+    "oCCxKr1vIWc7C6QN": {
+     "limit": 1
     }
    }
   }

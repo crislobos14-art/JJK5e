@@ -65,6 +65,17 @@ test("Ten Shadows uses Acrobatics and Athletics checks and a distinct level-11 r
   assert.match(env.notes.at(-1)[1], /ActivityLevel/);
 });
 
+test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
+  const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
+  const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { abilities: { wis: { value: 14 }, cha: { value: 20 } } },
+    flags: { jjk5e: { ceAbility: "wis" } } });
+  const roll = await new env.context.Roll(`0 ${bonus.value}`, { jjk: env.jjk.jjkRollData(actor) }).evaluate();
+  assert.equal(roll.total, 2);
+});
+
 test("Amber checks stage before payment and scales the beam only up to four extra CE", async () => {
   const env = createEnv();
   await env.boot();

@@ -8301,6 +8301,38 @@ def complex_techniques_lot2(S):
 TECHNIQUES["_complex-lot-2"] = complex_techniques_lot2
 
 
+def vengeful_damage_workflow(S):
+    manifestation = S.get("Vengeful Spirit Manifestation", technique="Vengeful Spirit Manipulation")
+    activities = manifestation["system"]["activities"]
+    activities["6a1PKvsLrgOQ3ntG"]["uses"]["max"] = "max(0, ceil(@jjk.cemod / 2))"
+    calm = activities["T9ncbeSRuf9g99Ja"]
+    calm["name"] = "Calm the spirit (free, once per round)"
+    calm["roll"]["name"] = "Persuasion vs DC 20 (DC 15 at 6th level)"
+    rules = manifestation["flags"]["jjk5e"]["summonRules"]
+    rules.setdefault("oCCxKr1vIWc7C6QN", {})["limit"] = 1
+    rules["6a1PKvsLrgOQ3ntG"]["limit"] = 1
+    note(manifestation, "Applied damage above your level + CE mod automatically rolls a DC 20 Wisdom save. On failure, place the spirit with the existing failed-save summon activity. At level 6, count controlled rounds equal to your CE modifier and use DC 15 to calm it. At-will uses are half your CE modifier, rounded up, per long rest. The GM handles berserk targeting, calming and recovery after death.")
+    partial = S.get("Partial Manifestation", technique="Vengeful Spirit Manipulation")
+    note(partial, "This activity is unavailable while your spirit is manifested. Use it as part of the Attack action once per turn and track the additional claws from levels 6 and 11 at the table.")
+    mimicry = S.get("Mimicry", technique="Vengeful Spirit Manipulation")
+    note(mimicry, "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen.")
+    mark(mimicry, "partial")
+
+
+TECHNIQUES["_vengeful-damage-workflow"] = vengeful_damage_workflow
+
+
+def amber_initiative(S):
+    body = S.get("Lightning Body", technique="Mythical Beast Amber")
+    for effect in body["effects"]:
+        for change in effect["changes"]:
+            if change["key"] == "system.attributes.init.bonus":
+                change["value"] = "+ @jjk.cemod"
+
+
+TECHNIQUES["_amber-initiative"] = amber_initiative
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

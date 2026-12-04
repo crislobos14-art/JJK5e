@@ -1449,6 +1449,7 @@ async function dispatchDamageReaction(actor, amount, options) {
   if (!hp) return;
   const damage = Math.max(0, hit.value - Number(hp.value)) + Math.max(0, hit.temp - (Number(hp.temp) || 0));
   if (!(damage > 0)) return;
+  resolveVengefulDamage(actor, Number(amount)).catch(err => reportError("Vengeful Spirit manifestation", err));
   const recipient = deciders(actor)[0];
   if (!recipient) return;
   const offer = { actorUuid: actor.uuid, damage, turn: reactionTurnKey(), expires: Date.now() + 30000 };
@@ -17014,19 +17015,71 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
   if (other.length) effect.parent.deleteEmbeddedDocuments("ActiveEffect", other.map((e) => e.id)).catch((err) => reportError("size change", err));
 });
 
-/* ---- Mimicry (Vengeful Spirit Manipulation, 6th): copy a technique feature you have seen ---- */
+/* ---- Vengeful Spirit Manifestation and Mimicry ---- */
+const VENGEFUL_SUMMONS = new Set(["oCCxKr1vIWc7C6QN", "6a1PKvsLrgOQ3ntG"]);
+const VENGEFUL_TECHNIQUE = "Vengeful Spirit Manipulation";
+function hasManifestedSpirit(actor) {
+  return activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.technique === VENGEFUL_TECHNIQUE &&
+    VENGEFUL_SUMMONS.has(entry.activityId));
+}
+
+async function resolveVengefulDamage(actor, damage) {
+  // This hook runs on the client that applied the damage. The damage snapshot was already consumed.
+  if (!actor?.isOwner || typeof actor.rollSavingThrow !== "function" || actor.statuses?.has?.("dead")) return;
+  const manifestation = actor.items?.find?.(item => item.flags?.[MODULE_ID]?.technique === VENGEFUL_TECHNIQUE &&
+    baseName(item) === "Vengeful Spirit Manifestation");
+  if (!manifestation) return;
+  const level = characterLevel(actor);
+  if (level < 3 || damage <= level + ceMod(actor) || hasManifestedSpirit(actor)) return;
+  const dc = 20;
+  const rolls = await actor.rollSavingThrow({ ability: "wis", target: dc }, { configure: false },
+    { data: { flavor: t("VengefulSpirit.Save", { damage, dc }) } });
+  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+  if (!Number.isFinite(roll?.total) || roll.total >= dc || hasManifestedSpirit(actor)) return;
+  const control = level >= 6 ? Math.max(0, ceMod(actor)) : 0;
+  await chat(actor, `<p>${t("VengefulSpirit.Failed")}</p>` +
+    (control > 0 ? `<p>${t("VengefulSpirit.Control", { rounds: control })}</p>` : ""), privateTo(actor));
+}
+
 const MIMICRY_DNA = "XevAb7ioZnXN3hOR";
 const MIMICRY_REPLICATE = "4fgZQbTNRVg0yeXw";
 const copiedItems = (actor) => [...(actor?.items ?? [])].filter((i) => i.flags?.[MODULE_ID]?.copied)
   .sort((a, b) => (Number(a.flags[MODULE_ID].copied.at) || 0) - (Number(b.flags[MODULE_ID].copied.at) || 0));
-/** The spirit's claw hit: the targeted creature's DNA is kept (the creature's uuid and name). */
+function mimicryClawTarget(actor) {
+  if (!hasManifestedSpirit(actor)) {
+    ui.notifications.warn(t("Mimicry.NeedSpirit"));
+    return null;
+  }
+  const targets = [...(game.user?.targets ?? [])];
+  if (targets.length !== 1 || !targets[0].actor?.uuid) {
+    ui.notifications.warn(t("Mimicry.NeedTarget"));
+    return null;
+  }
+  return targets[0].actor;
+}
+
+Hooks.on("dnd5e.preUseActivity", activity => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id === "Mxbd9ukf5kpkbMqD" && activity.item?.flags?.[MODULE_ID]?.technique === VENGEFUL_TECHNIQUE &&
+      hasManifestedSpirit(actor)) {
+    ui.notifications.warn(t("VengefulSpirit.AlreadyManifested"));
+    return false;
+  }
+  if (activity?.id === MIMICRY_DNA && baseName(activity.item) === "Mimicry" && !mimicryClawTarget(actor)) return false;
+});
+
+/** The owner confirms the actual Claw hit before keeping the selected creature's DNA. */
 async function recordMimicryDNA(actor) {
-  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
-  if (!targets.length) return ui.notifications.warn(t("Mimicry.NeedTarget"));
+  const target = mimicryClawTarget(actor);
+  if (!target) return false;
+  const confirmed = await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
+  if (!confirmed || !hasManifestedSpirit(actor)) return false;
   const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
-  for (const tg of targets) if (!dna.some((d) => d.uuid === tg.uuid)) dna.push({ uuid: tg.uuid, name: tg.name });
+  if (dna.some(d => d.uuid === target.uuid)) return false;
+  dna.push({ uuid: target.uuid, name: target.name });
   await actor.setFlag(MODULE_ID, "mimicryDNA", dna.slice(-20));
-  await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: targets.map((x) => esc(x.name)).join(", ") })}</p>`);
+  await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: esc(target.name) })}</p>`);
+  return true;
 }
 /** Replicate: pick a seen technique feature, make the CE check (DC = its user's CE DC + 2) and add the copy. */
 async function replicateTechnique(actor) {

@@ -2506,7 +2506,16 @@
       "CrushHint": "PG máximos reducidos en {total} (Get Crushed). Se recuperan con un descanso largo.",
       "Crushed": "{name} pierde {n} PG máximos (en total {total})."
     },
+    "VengefulSpirit": {
+      "Save": "Manifestación involuntaria por {damage} de daño (Sabiduría, CD {dc})",
+      "Failed": "Fallaste la salvación. Usa «Manifest (failed save)» de Vengeful Spirit Manifestation para colocar el espíritu.",
+      "Control": "Controlas al espíritu durante {rounds} ronda(s) antes de que entre en frenesí.",
+      "AlreadyManifested": "Mientras el Espíritu Vengativo está manifestado, no puedes usar Manifestación Parcial."
+    },
     "Mimicry": {
+      "NeedSpirit": "Para usar Mimicry, tu Espíritu Vengativo debe estar manifestado.",
+      "ClawTitle": "Mimicry: confirmar impacto de Garra",
+      "ClawHit": "Confirma solo si la Garra del espíritu golpeó a {name}.",
       "NeedTarget": "JJK 5e: Selecciona a la criatura que golpeó la garra del espíritu.",
       "DNA": "Mimicry: ADN extraído de {names}.",
       "Nothing": "JJK 5e: No hay técnicas que puedas copiar: primero extrae ADN (ordena al espíritu) de una criatura con rasgos de técnica de tu nivel.",

@@ -153,3 +153,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **2.31.4:**
   - **Oferta de transfiguración:** se envía con la consulta `jjk5e.transfigOffer` al jugador activo dueño del lanzador (sin esperar respuesta). Si no hay ninguno, se muestra al DJ. Al aceptar se llama a `viaTech("transfigureTarget")`.
   - **Almacenamientos de técnica:** solo en la pestaña de conjuros.
+- **Manifestación involuntaria y Mimicry:** el hook de aplicación de daño reutiliza la captura de PG de las reacciones y consume la captura una vez. La salvación se tira en el cliente que aplicó el daño. Los modos de Manifestación comparten el límite de una invocación por rasgo. El registro de invocaciones determina si están disponibles Manifestación Parcial y la orden de Garra de Mimicry. El dueño confirma el impacto y el DJ conserva la colocación y el control en mesa.

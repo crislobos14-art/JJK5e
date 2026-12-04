@@ -3,13 +3,13 @@
 > Generado desde el compendio y las fuentes. **No certifica ejecución en Foundry ni fidelidad semántica a cada regla**.
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
-- Utilidad sin efecto configurado: revisar lógica: **2**.
+- Utilidad sin efecto configurado: revisar lógica: **3**.
 - Utilidad con efecto: comprobar activación: **1**.
 - Dominio genérico: resolver propiedades particulares: **1**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
 - Mecánica configurada; falta prueba Foundry: **18**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **336**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **335**.
 
 ## Interpretación
 
@@ -27,7 +27,7 @@ Validación realizada contra los PDF del proyecto, no contra una partida real de
 | Dark and Light | *Creeps and Curses: 5e Expansion V.3.1*, pp. 33-35 | Se confirmaron costes, acciones, escalado, áreas, condiciones, duración, Maximum y dominio. Se conservaron las automatizaciones existentes y se fijaron sus referencias de página. Las partes que el propio compendio marca como manuales siguen sin presentarse como automáticas. | Estática + pruebas simuladas de actividades/Midi; sin Foundry real. |
 | Vengeful Spirit Manipulation | *JJK 5e V.6*, pp. 255-257; *CT Reversals*, p. 45 | Partial Manifestation deja de sumar incorrectamente el modificador de CE a su 1d12. Mimicry ahora ordena usar la Garra del espíritu manifestado, en vez de crear un ataque del usuario con daño inventado. Stronger Bond añade al token invocado PG temporales iguales a la mitad de los PG actuales del invocador sin modificar la plantilla ni su copia personalizada. | Estática + simulación del hook de invocación; sin IA de berserk ni Foundry real. |
 
-Queda pendiente el disparador de daño y la salvación obligatoria de Vengeful Spirit Manifestation. La resolución actual requiere intervención de mesa.
+Seguimiento de Vengeful Spirit (V.6 pp. 255-256). Tras aplicar daño que supera nivel + modificador de EM, se tira Sabiduría CD 20 una vez por aplicación. El flujo cuenta el daño absorbido por PG temporales, comprueba el registro de invocación e indica la colocación en caso de fallo. Manifestación Parcial queda bloqueada mientras el espíritu está activo. Mimicry requiere el espíritu, un objetivo y confirmar el impacto de Garra. El DJ coloca el token y resuelve control, frenesí, Persuasión y recuperación tras morir.
 
 ## Cursed Technique Overhaul — lote 2
 
@@ -38,6 +38,8 @@ Páginas contadas desde la primera hoja de cada PDF. Creeps and Curses V.3.1 (p.
 | Limitless · V.6 pp. 171-174, CT Reversals p. 29 | Infinity separa activación reactiva y mantenimiento de 2 EM. Lapse Blue escala el radio y los dados. Offensive Infinity incluye criaturas de cualquier disposición. Unlimited Void permite elegir las criaturas y conserva el efecto para resolver la repetición. | Infinity requiere adjudicar la negación, Dodge y el mantenimiento. Faltan arrastre, márgenes y concentración de Blue, destinos y coste del segundo viajero, empujes y choques de Offensive Infinity y Red, exclusión por contacto y salvaciones posteriores de Unlimited Void. |
 | Ten Shadows · V.6 pp. 244-249, CT Reversals p. 44 | Se contrastaron costes de invocación y duración. Shadow Manipulation y Chimera Shadow Garden piden Acrobatics. Sinking usa Athletics para escapar. Light Manipulation tiene el destello de nivel 11. | Confirmación de rituales, elecciones de Totality y fusiones, inventario y respiración en sombra, condiciones del escenario para las pruebas, aplicación del efecto tras fallar Acrobatics, clones y excepciones del dominio. Summon Dispelling aún requiere arbitraje del coste y la retirada. |
 | Mythical Beast Amber · V.6 pp. 185-187, CT Reversals p. 34 | Release consume un uso sin recuperación por descanso. Se validan las etapas de Blast, Beam y deactivación. El Beam admite 0-4 EM adicionales. Suppression requiere Release activo y concentración. | Registro por objetivo y expiración de cargas, aplicación del dominio sin tope, Cursed Claw, posición y área de Loud Blast, secuelas en salvación superada, acciones extra y duración/resolución de Suppression. Un Release anterior a este cambio no deja historial de uso recuperable. |
+
+Seguimiento de Amber (V.6 p. 185). Lightning Body usa la característica de EM elegida al calcular la iniciativa. Las cargas por objetivo y su caducidad siguen pendientes.
 
 Las comprobaciones con dnd5e, Midi-QOL y DAE conectados en Foundry quedan pendientes. La matriz de mesa incluye los casos de este lote.
 
@@ -794,8 +796,8 @@ Las comprobaciones con dnd5e, Midi-QOL y DAE conectados en Foundry quedan pendie
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
-| Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit: DC 20 Persuasion (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
-| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
+| Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
+| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
 | Domain Expansion: True Mutual Love | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: extra action for a copied technique (all hostiles) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-true-mutual-love_wXbGY4lU6MeFrIOc.json) |
 
 ### Voracity (5 spells)

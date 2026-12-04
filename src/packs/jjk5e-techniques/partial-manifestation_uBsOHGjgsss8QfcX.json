@@ -124,9 +124,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Once per turn: 1 claw (2 at 6th, 3 at 11th), 1 CE each.",
+   "automationNotes": "This activity is unavailable while your spirit is manifested. Use it as part of the Attack action once per turn and track the additional claws from levels 6 and 11 at the table.",
    "automation": "partial",
-   "rev": "710b397ebf"
+   "rev": "d31f710de0"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

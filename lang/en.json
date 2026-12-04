@@ -2506,7 +2506,16 @@
       "CrushHint": "Maximum HP lowered by {total} (Get Crushed). Back after a long rest.",
       "Crushed": "{name} loses {n} maximum HP (total {total})."
     },
+    "VengefulSpirit": {
+      "Save": "Involuntary manifestation from {damage} damage (Wisdom, DC {dc})",
+      "Failed": "You failed the save. Use “Manifest (failed save)” on Vengeful Spirit Manifestation to place the spirit.",
+      "Control": "You control the spirit for {rounds} round(s) before it goes berserk.",
+      "AlreadyManifested": "You cannot use Partial Manifestation while your Vengeful Spirit is manifested."
+    },
     "Mimicry": {
+      "NeedSpirit": "Your Vengeful Spirit must be manifested to use Mimicry.",
+      "ClawTitle": "Mimicry: confirm the Claw hit",
+      "ClawHit": "Confirm only if the spirit's Claw hit {name}.",
       "NeedTarget": "JJK 5e: Target the creature the spirit's claw hit.",
       "DNA": "Mimicry: DNA extracted from {names}.",
       "Nothing": "JJK 5e: No technique you can copy: extract DNA first (Command the spirit) from a creature with technique features of your level.",
