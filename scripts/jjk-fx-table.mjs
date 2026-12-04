@@ -558,7 +558,11 @@ export const FX_TABLE = {
   "sigil",
   "smoke",
   "frames",
-  "wave"
+  "wave",
+  "beam",
+  "rain",
+  "streak",
+  "flare"
  ],
  "backdrops": [
   "void",

@@ -651,7 +651,8 @@ EVENTS = {
 }
 
 # ------------------------------------------------------------------ visual shapes and domain backdrops
-SHAPES = ["burst", "slash", "ring", "vortex", "rise", "crack", "arcs", "drops", "petals", "stars", "sigil", "smoke", "frames", "wave"]
+SHAPES = ["burst", "slash", "ring", "vortex", "rise", "crack", "arcs", "drops", "petals", "stars", "sigil", "smoke", "frames", "wave",
+          "beam", "rain", "streak", "flare"]
 FAMILY_SHAPE = {"ce": "burst", "physical": "burst", "fist": "burst", "blade": "slash", "fire": "rise", "cold": "crack",
                 "lightning": "arcs", "water": "wave", "earth": "crack", "blood": "drops", "shadow": "smoke", "void": "vortex",
                 "nature": "petals", "wind": "wave", "sound": "ring", "star": "stars", "gun": "burst", "mind": "frames",
