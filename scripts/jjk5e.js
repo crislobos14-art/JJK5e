@@ -30,7 +30,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect } from "./jjk5e-character-tools.mjs";
-import { TRANSFIG_FOLDER, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
+import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
@@ -2029,7 +2029,11 @@ async function createCombatClone(actor, quantity, { scene, source, body, energy,
     hp = Math.ceil(hpNow / 2); max = Math.ceil(hpMax / 2);
     half = Math.floor((poolValue(pool) - energy.cost) / 2);
     const spent = Math.round((poolMax(pool) - half) * 1000) / 1000;
-    delta.items = [{ _id: pool.id, system: { uses: { spent: Math.floor(spent) } }, flags: { jjk5e: { fractionalSpent: spent % 1 } } }];
+    // Foundry validates ActorDelta items as documents before applying the delta.
+    const clonePool = pool.toObject();
+    clonePool.system.uses.spent = Math.floor(spent);
+    clonePool.flags.jjk5e.fractionalSpent = Math.round((spent % 1) * 1000) / 1000;
+    delta.items = [clonePool];
     extra = { bodyClone: { hpMax: max, ce: half, pending: true } };
   } else {
     const level = techniqueLevel(actor);
@@ -3822,7 +3826,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap"]);
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -4906,10 +4910,10 @@ function noteTransfigCard(message) {
   try { activity = message.getAssociatedActivity?.() ?? null; item = activity?.item ?? message.getAssociatedItem?.() ?? null; } catch { /* */ }
   if (item?.flags?.jjk5e?.technique !== "Idle Transfiguration") return;
   const caster = activity?.actor ?? item.actor;
-  const types = new Set();
-  for (const r of message.rolls ?? []) for (const ty of [r?.options?.type, ...(r?.options?.types ?? [])]) if (ty) types.add(ty);
-  for (const part of activity?.damage?.parts ?? []) for (const ty of part?.types ?? []) types.add(ty);
-  if (!caster || !types.has("necrotic")) return;
+  const types = transfigDamageTypes(message.rolls);
+  // Prefer the actual damage types when a roll has resolved its type.
+  if (!types.size) for (const part of activity?.damage?.parts ?? []) for (const ty of part?.types ?? []) types.add(ty);
+  if (!caster || !types.has("necrotic")) { TRANSFIG_HITS.delete(message.id); return; }
   const targets = new Set();
   for (const tgt of message.flags?.dnd5e?.targets ?? message.system?.targets ?? []) if (tgt?.uuid) targets.add(tgt.uuid);
   const midi = message.flags?.["midi-qol"] ?? {};
@@ -4927,15 +4931,16 @@ function transfigTargetMatch(targets, actor) {
   return false;
 }
 function transfigHpDrop(actor, changes, options) {
-  if (!isActiveGM() || !setting("transfiguredCreatures") || actor?.type !== "npc") return;
+  if (!isActiveGM() || !setting("transfiguredCreatures") || options?.midiUndo || actor?.type !== "npc") return;
   const after = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
-  const known = options?.jjk5eHpBefore !== undefined;
-  const before = Number(options?.jjk5eHpBefore);
+  const snapshot = options?.jjk5eHpBefore;
+  const known = snapshot != null;
+  const before = Number(snapshot?.value ?? snapshot);
   if (after === undefined || !(Number(after) <= 0) || (known && !(before > 0))) return;
   const now = Date.now();
-  // Without the HP before the hit (another module's write path), only a card that names this creature counts.
+  // The chat fallback needs a card that names this creature. Native damage carries its own origin.
   const hit = [...TRANSFIG_HITS.entries()].filter(([, v]) => now - v.at <= TRANSFIG_WINDOW
-      && (known ? transfigTargetMatch(v.targets, actor) : v.targets.size > 0 && transfigTargetMatch(v.targets, actor)))
+      && v.targets.size > 0 && transfigTargetMatch(v.targets, actor))
     .sort((a, b) => b[1].at - a[1].at)[0];
   if (!hit) return;
   GM_EXTRA.transfigure({ targetUuid: actor.uuid, casterUuid: hit[1].casterUuid, eventId: `${hit[0]}:${actor.uuid}` })
@@ -4959,7 +4964,7 @@ function midiTransfiguration(workflow) {
 }
 
 function transfigReserveOf(caster) {
-  return transfigReserve(game.actors ?? [], caster?.uuid, canvas?.scene?.tokens ?? []);
+  return transfigReserve(game.actors ?? [], caster?.uuid, [...(game.scenes ?? [])].flatMap(scene => [...(scene.tokens ?? [])]));
 }
 function transfigCapOf(caster) {
   return transfigCap(characterLevel(caster), ceMod(caster));
@@ -4980,7 +4985,6 @@ GM_EXTRA.transfigure = async (payload) => {
 };
 async function transfigureNow({ targetUuid, casterUuid, eventId }) {
   if (!game.user.isGM || !eventId || TRANSFIG_SEEN.has(eventId)) return false;
-  TRANSFIG_SEEN.add(eventId);
   const target = await fromUuid(targetUuid).catch(() => null);
   const caster = await fromUuid(casterUuid).catch(() => null);
   if (!target || !caster) return false;
@@ -5006,6 +5010,7 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }) {
   data.ownership = { default: 0, ...Object.fromEntries(owners.map(([id]) => [id, 3])) };
   const created = await docClass("Actor").create(data);
   if (!created) return false;
+  TRANSFIG_SEEN.add(eventId);
   await target.setFlag(MODULE_ID, "transfiguredInto", created.uuid).catch(() => null);
   await syncSoulsTracker(caster).catch(() => null);
   await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Created", { name: esc(target.name), count: count + 1, cap })}</p>
@@ -5014,28 +5019,59 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }) {
   return true;
 }
 
-GM_EXTRA.storeTransfigured = async ({ sceneId, actorUuid, id }) => {
+const TRANSFIG_TOKEN_BUSY = new Set();
+GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, cloneSceneAllowed = true }) => {
+  if (!game.user.isGM || !cloneSceneAllowed || !setting("enableSummoning") || TRANSFIG_TOKEN_BUSY.has(id)) return false;
+  const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
+  if (!scene || !copy || copy.flags?.jjk5e?.transfigured?.caster !== actorUuid) return false;
+  TRANSFIG_TOKEN_BUSY.add(id);
+  try {
+    const caster = await fromUuid(actorUuid).catch(() => null);
+    const source = cloneSourceToken(caster, scene);
+    if (!source || transfigReserveOf(caster).find(row => row.id === id)?.deployed) return false;
+    const point = clonePositions(scene, { x: source.x, y: source.y, levels: source.levels,
+      width: Math.max(1, source.width ?? 1, copy.prototypeToken?.width ?? 1),
+      height: Math.max(1, source.height ?? 1, copy.prototypeToken?.height ?? 1) }, 1)[0];
+    if (!point) { ui.notifications.warn(t("Clone.NoSpace")); return false; }
+    const token = await copy.getTokenDocument({ ...point, actorLink: true, hidden: false,
+      disposition: source.disposition, elevation: source.elevation,
+      ...(source.levels?.size ? { levels: [...source.levels] } : {}) }, { parent: scene });
+    const { _id, ...data } = token.toObject();
+    return (await scene.createEmbeddedDocuments("Token", [data])).length === 1;
+  } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
+};
+
+GM_EXTRA.storeTransfigured = async ({ actorUuid, id }) => {
   if (!game.user.isGM) return false;
-  const scene = game.scenes.get(sceneId);
   const copy = game.actors.get(id);
-  if (!scene || copy?.flags?.jjk5e?.transfigured?.caster !== actorUuid) return false;
-  const ids = scene.tokens.filter((tk) => tk.actorId === id).map((tk) => tk.id);
-  if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
-  return true;
+  if (!copy || copy.flags?.jjk5e?.transfigured?.caster !== actorUuid || TRANSFIG_TOKEN_BUSY.has(id)) return false;
+  TRANSFIG_TOKEN_BUSY.add(id);
+  try {
+    for (const scene of game.scenes ?? []) {
+      const tokens = (scene.tokens ?? []).filter(tk => tk.actorId === id);
+      const old = tokens.length === 1 && !tokens[0].actorLink ? tokens[0].actor?.system?.attributes?.hp : null;
+      if (Number.isFinite(old?.value)) await copy.update({ "system.attributes.hp.value": old.value, "system.attributes.hp.temp": old.temp ?? 0 });
+      if (tokens.length) await scene.deleteEmbeddedDocuments("Token", tokens.map(tk => tk.id));
+    }
+    return true;
+  } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
 
 GM_EXTRA.releaseTransfigured = async ({ actorUuid, id }) => {
   if (!game.user.isGM) return false;
   const copy = game.actors.get(id);
-  if (copy?.flags?.jjk5e?.transfigured?.caster !== actorUuid) return false;
-  for (const scene of game.scenes ?? []) {
-    const ids = scene.tokens.filter((tk) => tk.actorId === id).map((tk) => tk.id);
-    if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
-  }
-  await copy.delete();
-  const caster = await fromUuid(actorUuid).catch(() => null);
-  if (caster) await syncSoulsTracker(caster).catch(() => null);
-  return true;
+  if (!copy || copy.flags?.jjk5e?.transfigured?.caster !== actorUuid || TRANSFIG_TOKEN_BUSY.has(id)) return false;
+  TRANSFIG_TOKEN_BUSY.add(id);
+  try {
+    for (const scene of game.scenes ?? []) {
+      const ids = (scene.tokens ?? []).filter((tk) => tk.actorId === id).map((tk) => tk.id);
+      if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
+    }
+    await copy.delete();
+    const caster = await fromUuid(actorUuid).catch(() => null);
+    if (caster) await syncSoulsTracker(caster).catch(() => null);
+    return true;
+  } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
 
 const TRANSFIG_APP = { app: null, uuid: null };
@@ -5062,7 +5098,7 @@ function makeTransfigClass() {
   const run = (fn) => async function (ev, el) {
     const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
     const copy = game.actors.get(el.dataset.id);
-    if (!caster?.isOwner || !copy) return;
+    if (!caster?.isOwner || copy?.flags?.jjk5e?.transfigured?.caster !== caster.uuid || !copy.isOwner) return;
     try { await fn(caster, copy); } catch (err) { reportError("transfigured reserve", err); }
     renderSoon(this);
   };
@@ -5089,9 +5125,9 @@ function makeTransfigClass() {
           if (!canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
           if (transfigReserveOf(caster).find((r) => r.id === copy.id)?.deployed) return;
           if (!setting("enableSummoning")) return ui.notifications.warn(t("Transfig.SummonOff"));
-          return viaGM("summon", { actorUuid: caster.uuid, name: copy.name, count: 1, userId: game.user.id, sceneId: canvas.scene.id, sourceUuid: copy.uuid });
+          return viaTech("deployTransfigured", { actorUuid: caster.uuid, sceneId: canvas.scene.id, id: copy.id });
         }),
-        store: run(async (caster, copy) => (game.user.isGM ? GM_EXTRA.storeTransfigured : (p) => viaGM("storeTransfigured", p))(
+        store: run(async (caster, copy) => viaTech("storeTransfigured",
           { sceneId: canvas?.scene?.id, actorUuid: caster.uuid, id: copy.id })),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Transfig.Release"), `<p>${t("Transfig.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;

@@ -15,7 +15,7 @@ test("the GM transfigures an NPC dropped to 0 right after an Idle Transfiguratio
   const item = caster.items.find((i) => i.name === "Transfiguration");
   const activity = { item, actor: caster, damage: { parts: [{ types: ["necrotic"] }] } };
   J.noteTransfigCard({ id: "card1", rolls: [], flags: { dnd5e: { targets: [{ uuid: victim.uuid }] } }, getAssociatedActivity: () => activity });
-  J.transfigHpDrop(victim, { system: { attributes: { hp: { value: 0 } } } }, { jjk5eHpBefore: 7 });
+  J.transfigHpDrop(victim, { system: { attributes: { hp: { value: 0 } } } }, { jjk5eHpBefore: { value: 7, max: 12, temp: 0 } });
   await env.settle();
   assert.equal([...env.game.actors].filter((a) => a.flags?.jjk5e?.transfigured?.caster === caster.uuid).length, 1);
   // A foreign kill (no matching card for that target) is ignored.
