@@ -111,6 +111,17 @@ const lines = [
   "- **Dominio** puede usar el motor genérico de expansión, que no implementa necesariamente las peculiaridades de cada dominio.",
   "- **Ataque sin daño propio** puede ser válido cuando su efecto depende del arma u otra actividad; requiere revisión individual.",
   "",
+  "## Cursed Technique Overhaul — lote 1",
+  "",
+  "Validación realizada contra los PDF del proyecto, no contra una partida real de Foundry:",
+  "",
+  "| Técnica | Fuente revisada | Resultado de este lote | Validación |",
+  "|---|---|---|---|",
+  "| Dark and Light | *Creeps and Curses: 5e Expansion V.3.1*, pp. 33-35 | Se confirmaron costes, acciones, escalado, áreas, condiciones, duración, Maximum y dominio. Se conservaron las automatizaciones existentes y se fijaron sus referencias de página. Las partes que el propio compendio marca como manuales siguen sin presentarse como automáticas. | Estática + pruebas simuladas de actividades/Midi; sin Foundry real. |",
+  "| Vengeful Spirit Manipulation | *JJK 5e V.6*, pp. 255-257; *CT Reversals*, p. 45 | Partial Manifestation deja de sumar incorrectamente el modificador de CE a su 1d12. Mimicry ahora ordena usar la Garra del espíritu manifestado, en vez de crear un ataque del usuario con daño inventado. Stronger Bond añade al token invocado PG temporales iguales a la mitad de los PG actuales del invocador sin modificar la plantilla ni su copia personalizada. | Estática + simulación del hook de invocación; sin IA de berserk ni Foundry real. |",
+  "",
+  "Pendientes del mismo roadmap: Limitless, Ten Shadows y Mythical Beast Amber. También queda convertir en flujo guiado el umbral de daño y la salvación obligatoria de Vengeful Spirit Manifestation; por ahora su actividad sigue siendo manual y no debe contarse como automatización integral.",
+  "",
   "## Inventario por técnica",
   ""
 ];

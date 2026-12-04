@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "257",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -155,7 +155,7 @@
    "spellFrom": "feat",
    "automationNotes": "Copied techniques cost no CE inside the domain.",
    "automation": "automated",
-   "rev": "4ea33b720e"
+   "rev": "d8bbcfcd4c"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

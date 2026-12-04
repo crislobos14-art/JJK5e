@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
-   "page": "",
+   "page": "35",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -266,7 +266,7 @@
    "domainActivity": "DczLnYNBf6SfDsgC",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "8a50388aea"
+   "rev": "946c6fa4a4"
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",

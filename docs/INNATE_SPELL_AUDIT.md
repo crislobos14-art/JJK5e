@@ -3,13 +3,13 @@
 > Generado desde el compendio y las fuentes. **No certifica ejecución en Foundry ni fidelidad semántica a cada regla**.
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
-- Utilidad sin efecto configurado: revisar lógica: **0**.
+- Utilidad sin efecto configurado: revisar lógica: **1**.
 - Utilidad con efecto: comprobar activación: **0**.
 - Dominio genérico: resolver propiedades particulares: **0**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **5**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **353**.
+- Mecánica configurada; falta prueba Foundry: **7**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **350**.
 
 ## Interpretación
 
@@ -17,6 +17,17 @@
 - **Utilidad sin efecto** puede ser una decisión manual, una habilidad pasiva o una función incompleta. No se rellena con efectos inventados.
 - **Dominio** puede usar el motor genérico de expansión, que no implementa necesariamente las peculiaridades de cada dominio.
 - **Ataque sin daño propio** puede ser válido cuando su efecto depende del arma u otra actividad; requiere revisión individual.
+
+## Cursed Technique Overhaul — lote 1
+
+Validación realizada contra los PDF del proyecto, no contra una partida real de Foundry:
+
+| Técnica | Fuente revisada | Resultado de este lote | Validación |
+|---|---|---|---|
+| Dark and Light | *Creeps and Curses: 5e Expansion V.3.1*, pp. 33-35 | Se confirmaron costes, acciones, escalado, áreas, condiciones, duración, Maximum y dominio. Se conservaron las automatizaciones existentes y se fijaron sus referencias de página. Las partes que el propio compendio marca como manuales siguen sin presentarse como automáticas. | Estática + pruebas simuladas de actividades/Midi; sin Foundry real. |
+| Vengeful Spirit Manipulation | *JJK 5e V.6*, pp. 255-257; *CT Reversals*, p. 45 | Partial Manifestation deja de sumar incorrectamente el modificador de CE a su 1d12. Mimicry ahora ordena usar la Garra del espíritu manifestado, en vez de crear un ataque del usuario con daño inventado. Stronger Bond añade al token invocado PG temporales iguales a la mitad de los PG actuales del invocador sin modificar la plantilla ni su copia personalizada. | Estática + simulación del hook de invocación; sin IA de berserk ni Foundry real. |
+
+Pendientes del mismo roadmap: Limitless, Ten Shadows y Mythical Beast Amber. También queda convertir en flujo guiado el umbral de daño y la salvación obligatoria de Vengeful Spirit Manifestation; por ahora su actividad sigue siendo manual y no debe contarse como automatización integral.
 
 ## Inventario por técnica
 
@@ -770,9 +781,9 @@
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
-| Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit: DC 20 Persuasion (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
-| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); attack:Spirit claw: extract DNA (bonus action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
+| Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
+| Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit: DC 20 Persuasion (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
+| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
 | Domain Expansion: True Mutual Love | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: extra action for a copied technique (all hostiles) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-true-mutual-love_wXbGY4lU6MeFrIOc.json) |
 
 ### Voracity (5 spells)

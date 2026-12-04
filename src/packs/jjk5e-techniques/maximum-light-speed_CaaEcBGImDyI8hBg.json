@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
-   "page": "",
+   "page": "35",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -202,7 +202,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "b473d36ee0",
+   "rev": "a3ca81724c",
    "automationNotes": "Line 120 ft (200 at 18th, 300 at 20th), CON save, 18d10 radiant and prone. Roll the self-damage activity once per creature, object or structure passed through (10 damage with Light Speed Versatility). Not automatic: at Maximum Output, objects take maximum damage and creatures with a lower Constitution score than your CE score fail automatically."
   }
  },

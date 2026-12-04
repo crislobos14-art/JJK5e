@@ -3736,6 +3736,13 @@ function scaleVengefulSpirit(delta, spirit, summoner) {
     "system.attributes.hp.max": hp, "system.attributes.hp.value": hp,
     "flags.jjk5e.summonerCEMod": ceMod(summoner)
   });
+  // V.6, Stronger Bond: every manifestation receives temporary HP equal to half
+  // the summoner's current HP. Keep it on the unlinked token delta so neither the
+  // compendium actor nor a player's customised spirit actor is changed.
+  if (summoner?.items?.some?.((item) => baseName(item) === "Stronger Bond")) {
+    delta["system.attributes.hp.temp"] = Math.max(0,
+      Math.floor((Number(summoner.system?.attributes?.hp?.value) || 0) / 2));
+  }
   const pool = findPool(spirit);
   if (pool?.id) {
     delta.items ??= [];

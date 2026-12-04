@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
-   "page": "",
+   "page": "33",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -241,7 +241,7 @@
    "spellFrom": "feat",
    "automationNotes": "Bonus action: form the bar (2 CE, 1 minute) and attack with it; finesse, light, thrown 20/60, reappears in your hand. Not automatic: learning the Light cantrip (add it from the spell compendium). Light Beam (Hyperspeed, 6th level): 1 CE, ranged spell attack at advantage within 60 ft from this item.",
    "automation": "partial",
-   "rev": "cb60d3642d",
+   "rev": "76cdbd87bc",
    "attackAdvantage": [
     "LightBeamAct0001"
    ],
