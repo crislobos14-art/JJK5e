@@ -38,7 +38,7 @@ test("damage the manual describes is rolled", () => {
 
 test("exhaustion and passive bonuses", () => {
   for (const id of ["LMOXAAoH42D7H9GN", "c2JA0xohKR192xc4", "sjyaBBHVXLM1HL5k"]) {
-    assert.ok(feat(id).effects.some((e) => e.changes.some((c) => c.key === "system.attributes.exhaustion" && c.mode === 2)), id);
+    assert.ok(feat(id).effects.some((e) => e.flags?.jjk5e?.addExhaustion === 1), id);
   }
   const iq = feat("5btxwzaRUvTUxvM6").effects.find((e) => e.transfer);
   assert.equal(iq.changes[0].key, "system.attributes.init.bonus");

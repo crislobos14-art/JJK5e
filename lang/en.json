@@ -2432,6 +2432,9 @@
       "Defensive": "Defensive",
       "Fist": "Fist",
       "DefensiveEffect": "Defensive weapon (+1 AC)"
+    },
+    "Exhaustion": {
+      "Added": "gains {n} level(s) of exhaustion (now {total})."
     }
   }
 }

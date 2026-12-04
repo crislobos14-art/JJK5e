@@ -120,7 +120,7 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "ecbe4a1238"
+   "rev": "1968f76192"
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",
@@ -152,19 +152,16 @@
    "name": "Severed thread: +1 exhaustion",
    "img": "modules/jjk5e/icons/techniques/fate.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "1"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 1
+    }
+   },
    "_key": "!items.effects!sjyaBBHVXLM1HL5k.LijWti3RaVXJVjkD"
   }
  ]

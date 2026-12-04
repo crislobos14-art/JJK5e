@@ -129,7 +129,7 @@
    },
    "automationNotes": "Soul Damage: the HP this deals also lowers the target's maximum HP (Midi-QOL; otherwise use the JJK panel). RCT and regeneration cannot restore it.",
    "automation": "automated",
-   "rev": "fb4847470c",
+   "rev": "ed614cd61d",
    "soulDamage": true,
    "soulLasting": true
   }
@@ -147,20 +147,12 @@
    "disabled": false,
    "statuses": [],
    "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "1",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
+   "changes": [],
+   "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": "Ice Formation"
+     "technique": "Ice Formation",
+     "addExhaustion": 1
     }
    },
    "_key": "!items.effects!SV0fPOtAzhPpvVVh.nLGrf3qzY8ggVLKl"

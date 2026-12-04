@@ -1,4 +1,16 @@
 # Changelog
+## 2.29.16 - Auditoría del código para Foundry 14 y dnd5e 6
+Revisión completa del módulo: manifiesto, compendios (enlaces, actividades, efectos y costes), traducciones, ajustes, plantillas y recursos. Todo está en orden. Se corrigieron estos fallos:
+- **Efectos aplicados desde la tarjeta sin Midi-QOL:** dnd5e 6 en Foundry 14 guarda el origen en `system.origin`, y el módulo solo miraba `origin`. Se arregla:
+  - la CD, el modificador de EM y el nivel del lanzador en los efectos (por ejemplo, Immobilizing Eyes no restaba nada);
+  - el botón de limpiar efectos de técnica;
+  - el fin de los efectos de técnica con el Technique Burnout;
+  - Frostbite y True Mania.
+- **Efectos creados por el módulo en Foundry 14:** Máxima potencia sostenida, el Jackpot de Pachinko, el +1 de CA de las armas defensivas, la Corrupción Mental y Frostbite usan ya el formato de Foundry 14. Antes podían no caducar o no aplicar el cambio.
+- **Agotamiento que se acumula:** dnd5e y Midi-QOL refrescan un efecto que ya está, así que aplicar dos veces «+1 agotamiento» solo contaba uno. Ahora estos resultados suman niveles reales de agotamiento, que se recuperan con el descanso. Afecta a Gravity System, Dehydration, Heat Dissociation, Cursed Spirit Absorption, Hollow Purple, Star Crossed, Shears of Three Fates y Blackened Blood.
+- **Corrupción Mental que se acumula:** por la misma razón, el +5 % repetido no sumaba. Ahora cada aplicación se anota en la criatura. Borrar el efecto «Mental Corruption» la limpia.
+- **Improved Body:** +4 a FUE, DES y CON, competencia en salvaciones de DES, inmunidad a envenenado y enfermedad, como dice el manual. Si alguien ya lo había sumado a mano, conviene quitarlo.
+- **Living Prison (Stirring):** resistencia a veneno.
 ## 2.29.15 - Dotes revisadas contra el manual V.6
 Revisión de las 397 dotes contra el manual: condiciones, salvaciones, daño y agotamiento. Se corrige lo que faltaba:
 - **Condiciones:** Parfait Singulier y Maximum: Dragon Pulse también aturden. Beguiling Tactics tiene su salvación de INT o aturdido. 1000 Needles apresa, con prueba de Atletismo y 1d8 perforante en cada fallo. Cloak of Invisibility vuelve invisible durante 1 hora.

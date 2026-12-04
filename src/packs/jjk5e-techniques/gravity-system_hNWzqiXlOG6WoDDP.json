@@ -222,7 +222,7 @@
    },
    "automationNotes": "Reaction: reduce the triggering damage by a Gravity System damage roll (GM applies). Perfect Gravity (18th) disadvantage/exhaustion is GM-ruled.",
    "automation": "automated",
-   "rev": "3d98bc1a1b"
+   "rev": "5586d45c6a"
   }
  },
  "effects": [
@@ -310,19 +310,16 @@
    "name": "Exhausted by gravity (+1 exhaustion)",
    "img": "modules/jjk5e/icons/techniques/antigravity-system.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "1"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 1
+    }
+   },
    "_key": "!items.effects!hNWzqiXlOG6WoDDP.sgmin0zXG0pa5Mm7"
   }
  ],

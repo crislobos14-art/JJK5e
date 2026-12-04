@@ -116,7 +116,7 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "1c49a4c3f0"
+   "rev": "0c012caa80"
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",
@@ -128,19 +128,16 @@
    "name": "Hollow Purple: +1 exhaustion",
    "img": "modules/jjk5e/icons/techniques/limitless.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "1"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 1
+    }
+   },
    "_key": "!items.effects!LMOXAAoH42D7H9GN.zrJOUDf58ui8vLKt"
   }
  ]

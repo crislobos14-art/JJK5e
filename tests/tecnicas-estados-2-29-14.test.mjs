@@ -44,10 +44,9 @@ test("conditions the manual inflicts now have their status", () => {
   assert.deepEqual(ci.sort(), ["grappled", "prone", "restrained"]);
 });
 
-test("exhaustion outcomes add real levels (system.attributes.exhaustion ADD)", () => {
+test("exhaustion outcomes add real levels (flags.jjk5e.addExhaustion)", () => {
   for (const [id, n] of [["hNWzqiXlOG6WoDDP", 1], ["JP0V3A2SfLlehDRP", 1], ["xSoW2QmMDoKA0mY2", 2]]) {
-    const ex = item(id).effects.flatMap((e) => e.changes).filter((c) => c.key === "system.attributes.exhaustion" && c.mode === 2);
-    assert.ok(ex.some((c) => Number(c.value) === n), id);
+    assert.ok(item(id).effects.some((e) => e.flags?.jjk5e?.addExhaustion === n), id);
   }
   const csa = item("xSoW2QmMDoKA0mY2").system.activities;
   assert.deepEqual(csa["0SCVuTK5YT7V07aX"].save.ability, ["con"]);

@@ -85,7 +85,7 @@
    ],
    "automationNotes": "Apply it once per qualifying failed save; it stacks up to 3 effects.",
    "automation": "automated",
-   "rev": "4f4ee057d3"
+   "rev": "9356b8ac5c"
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",
@@ -101,20 +101,12 @@
    "disabled": false,
    "statuses": [],
    "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "1",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
+   "changes": [],
+   "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "addExhaustion": 1
     }
    },
    "_key": "!items.effects!g6vXNF5knJQ3YoZC.8wICxrfga73Os7BD"
