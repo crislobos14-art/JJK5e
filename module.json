@@ -2,7 +2,7 @@
   "id": "jjk5e",
   "title": "Jujutsu Kaisen 5e (V.6) — Compendium",
   "description": "Unofficial, non-commercial fan conversion of the Jujutsu Kaisen 5e homebrew (V.6) by I watch Anime for the D&D 5e system: 7 classes with level advancement, 79 Innate Techniques, races, feats, backgrounds, mindsets, equipment, cursed tools and the full rules journal. Includes Cursed Energy pool automation. Also includes feats and options from Creeps and Curses V.3.1 (Special Grade Boons, Special Traits, Heavenly Pacts, new techniques). Licensed CC BY-NC-SA 4.0.",
-  "version": "2.29.16",
+  "version": "2.29.17",
   "authors": [
     {
       "name": "I watch Anime",
@@ -181,6 +181,11 @@
           "verified": "3.2.3"
         },
         "reason": "JJK senses (blindsight, truesight, darkvision) feed its detection modes."
+      },
+      {
+        "id": "quench",
+        "type": "module",
+        "reason": "Runs the JJK 5e in-world tests (GM): applied effects, exhaustion, Mental Corruption, Frostbite, defensive weapons, compendium integrity. Without it, use GM tools → Module self-test."
       }
     ]
   },
@@ -195,7 +200,8 @@
     "scripts/jjk-combat-ce.mjs",
     "scripts/jjk-technique-trackers.mjs",
     "scripts/jjk-setup.mjs",
-    "scripts/jjk-bridges.mjs"
+    "scripts/jjk-bridges.mjs",
+    "scripts/jjk5e-selftest.mjs"
   ],
   "license": "LICENSE.txt",
   "readme": "README.md",
@@ -239,7 +245,7 @@
   "socket": true,
   "url": "https://github.com/crislobos14-art/jjk5e",
   "manifest": "https://raw.githubusercontent.com/crislobos14-art/jjk5e/main/module.json",
-  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v2.29.16/module.zip",
+  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v2.29.17/module.zip",
   "packs": [
     {
       "name": "jjk5e-classes",

@@ -1,4 +1,16 @@
 # Changelog
+## 2.29.17 - Pruebas dentro de Foundry
+- **Autoprueba del módulo (DJ):** está en Herramientas del DJ → «Autoprueba del módulo». Ejecuta pruebas dentro del mundo con actores temporales, que se borran al terminar, y envía el resultado al DJ por el chat. Comprueba:
+  - los compendios;
+  - los efectos aplicados sin Midi-QOL;
+  - el agotamiento acumulable;
+  - la Corrupción Mental;
+  - Frostbite;
+  - el botón de limpieza;
+  - las armas defensivas;
+  - las coreografías de Dark and Light.
+- **Quench:** si el módulo [Quench](https://foundryvtt.com/packages/quench) está activo, las mismas pruebas aparecen en su ventana como tres lotes `JJK5e: …`. Queda como módulo recomendado.
+- La guía está en `docs/testing/en-foundry.md`.
 ## 2.29.16 - Auditoría del código para Foundry 14 y dnd5e 6
 Revisión completa del módulo: manifiesto, compendios (enlaces, actividades, efectos y costes), traducciones, ajustes, plantillas y recursos. Todo está en orden. Se corrigieron estos fallos:
 - **Efectos aplicados desde la tarjeta sin Midi-QOL:** dnd5e 6 en Foundry 14 guarda el origen en `system.origin`, y el módulo solo miraba `origin`. Se arregla:

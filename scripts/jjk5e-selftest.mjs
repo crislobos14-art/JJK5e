@@ -1,0 +1,281 @@
+/**
+ * JJK5e — tests that run inside a live Foundry world.
+ *
+ * The Node tests (tests/*.test.mjs) check the module against a mock of Foundry. These check what the mock cannot:
+ * real documents, real hooks, dnd5e's effect application and the Foundry 14 data shapes.
+ *
+ * Two ways to run them, both GM-only and both cleaning up after themselves:
+ *  - Quench (module "quench"): the batches appear in its test runner as "JJK5e: …".
+ *  - Without Quench: GM tools → "Module self-test", or `game.modules.get("jjk5e").api.selfTest()`. A small runner
+ *    with the same describe/it/assert shape posts a report to the GM in chat.
+ * Every test creates its own temporary actors (named "[JJK5e test] …") and deletes them at the end.
+ */
+
+const ID = "jjk5e";
+const PREFIX = "[JJK5e test]";
+const PACK = (name) => game.packs.get(`${ID}.${ID}-${name}`);
+const api = () => game.modules.get(ID)?.api ?? {};
+const IDS = {
+  immobilizingEyes: "hVxwa4zAWjFsDhiB", gazeEffect: "Ndd2hq3mgyimlDpF", gazeActivity: "hHZRC41mn5brBCkQ",
+  iceCreation: "6d05GBnkO9d2vAY9", iceRestrained: "9dgt9hnF33yz3Uyu",
+  madness: "KdemmuLMMISHWRIP", corruption25: "bWwpHvHXZw3EqLGK",
+  lightConstructs: "XX6Rnw19OtQjYBnb", lightBeam: "LightBeamAct0001",
+  frostbite: "zliBMhDvTF5VnDGP", tonfa: "yYIdNAPlc2dcgiJe"
+};
+
+/* ------------------------------------------------------------------ helpers */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Waits until fn() is truthy (hooks run after the document call returns). */
+export async function waitFor(fn, { timeout = 4000, step = 50 } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    let v = null;
+    try { v = await fn(); } catch { v = null; }
+    if (v) return v;
+    if (Date.now() > end) return v;
+    await sleep(step);
+  }
+}
+const v14 = () => (Number(game.release?.generation) || 0) >= 14;
+const changesOf = (e) => [...(e?.system?.changes ?? e?.changes ?? [])];
+async function packItem(pack, id) {
+  const doc = await PACK(pack)?.getDocument(id);
+  if (!doc) throw new Error(`${pack}.${id} not found`);
+  const data = doc.toObject();
+  delete data._id;
+  return data;
+}
+async function makeActor(name, items = []) {
+  const actor = await Actor.implementation.create({ name: `${PREFIX} ${name}`, type: "character" });
+  if (items.length) await actor.createEmbeddedDocuments("Item", items);
+  return actor;
+}
+/** An effect applied from a caster's item the way dnd5e 6 on Foundry 14 does it (system.origin, no origin). */
+function appliedEffectData(item, effectId, activityId = null) {
+  const src = item.effects.get(effectId);
+  const data = src.toObject();
+  delete data._id;
+  Object.assign(data, { transfer: false, disabled: false });
+  if (v14()) {
+    data.origin = null;
+    data.system ??= {};
+    data.system.origin = activityId ? { activity: item.system.activities.get(activityId)?.uuid } : { item: item.uuid };
+  } else data.origin = item.uuid;
+  return data;
+}
+const exhaustion = (actor) => Number(actor.system?.attributes?.exhaustion) || 0;
+export function isActiveGM() {
+  return !!game.user?.isGM && (game.users?.activeGM ? game.users.activeGM.id === game.user.id : true);
+}
+
+/* ------------------------------------------------------------------ the tests */
+/**
+ * Registers the tests on any describe/it/assert/before/after (Mocha + Chai in Quench, or the built-in runner).
+ * Each batch is a function so Quench can register them separately.
+ */
+export const BATCHES = {
+  "jjk5e.module": {
+    name: "JJK5e: module and compendiums",
+    run({ describe, it, assert }) {
+      describe("Module", () => {
+        it("is active and exposes its API", () => {
+          assert.ok(game.modules.get(ID)?.active, "module active");
+          assert.ok(typeof api().findPool === "function", "api.findPool");
+          assert.ok(api().fx && typeof api().fx.fxFor === "function", "api.fx");
+        });
+        it("has every compendium of its manifest", () => {
+          for (const p of game.modules.get(ID).packs ?? []) assert.ok(game.packs.get(`${ID}.${p.name}`), p.name);
+        });
+      });
+      describe("Compendium integrity in this world", () => {
+        for (const name of ["techniques", "feats", "class-features", "equipment"]) {
+          it(`${name}: every activity points to effects that exist`, async () => {
+            const docs = await PACK(name).getDocuments();
+            assert.isAtLeast(docs.length, 1);
+            const broken = [];
+            for (const item of docs) for (const act of item.system?.activities ?? []) {
+              for (const ref of act.effects ?? []) {
+                const id = ref._id ?? ref.effect?.id;
+                if (!item.effects.get(id)) broken.push(`${item.name} → ${act.name}`);
+              }
+            }
+            assert.equal(broken.length, 0, broken.slice(0, 5).join("; "));
+          });
+        }
+      });
+    }
+  },
+
+  "jjk5e.effects": {
+    name: "JJK5e: applied effects (Foundry 14, without Midi)",
+    run({ describe, it, assert, before, after }) {
+      describe("Effects applied to a target", () => {
+        let caster, target, eyes, ice;
+        before(async () => {
+          caster = await makeActor("Caster", [
+            await packItem("techniques", IDS.immobilizingEyes), await packItem("techniques", IDS.iceCreation),
+            await packItem("techniques", IDS.madness), await packItem("feats", IDS.frostbite)]);
+          target = await makeActor("Target");
+          eyes = caster.items.find((i) => i.flags?.[ID]?.technique && i.name === "Immobilizing Eyes");
+          ice = caster.items.find((i) => i.name === "Ice Creation");
+        });
+        after(async () => { for (const a of [caster, target]) await a?.delete().catch(() => null); });
+
+        it("JJKORIGIN placeholders resolve from system.origin (caster CE modifier)", async () => {
+          const [eff] = await target.createEmbeddedDocuments("ActiveEffect", [appliedEffectData(eyes, IDS.gazeEffect, IDS.gazeActivity)]);
+          const values = changesOf(eff).map((c) => String(c.value));
+          assert.ok(values.every((v) => !v.includes("JJKORIGIN")), values.join(", "));
+          const ac = changesOf(eff).find((c) => c.key === "system.attributes.ac.bonus");
+          assert.ok(/^-\d+$/.test(String(ac?.value)), `AC change ${ac?.value}`);
+          const mod = Number(api().testing?.ceMod?.(caster));
+          if (Number.isFinite(mod)) assert.equal(String(ac.value), `-${Math.max(1, mod)}`);
+          await eff.delete();
+        });
+
+        it("exhaustion outcomes stack as real levels and the marker goes away", async () => {
+          const start = exhaustion(target);
+          const marker = { name: `${PREFIX} exhaustion`, img: "icons/svg/downgrade.svg", flags: { [ID]: { addExhaustion: 1 } } };
+          await target.createEmbeddedDocuments("ActiveEffect", [marker]);
+          await waitFor(() => exhaustion(target) === start + 1);
+          await target.createEmbeddedDocuments("ActiveEffect", [marker]);
+          await waitFor(() => exhaustion(target) === start + 2);
+          assert.equal(exhaustion(target), start + 2);
+          assert.ok(await waitFor(() => !target.effects.some((e) => e.flags?.[ID]?.addExhaustion)), "markers removed");
+          await target.update({ "system.attributes.exhaustion": start });
+        });
+
+        it("Mental Corruption stacks when the same effect is applied twice, and clears with its summary", async () => {
+          const madness = caster.items.find((i) => i.name === "Madness Inducement");
+          await target.createEmbeddedDocuments("ActiveEffect", [appliedEffectData(madness, IDS.corruption25)]);
+          await waitFor(() => target.effects.find((e) => e.flags?.[ID]?.mentalCorruptionState === 25));
+          await target.createEmbeddedDocuments("ActiveEffect", [appliedEffectData(madness, IDS.corruption25)]);
+          const summary = await waitFor(() => target.effects.find((e) => e.flags?.[ID]?.mentalCorruptionState === 50));
+          assert.ok(summary, "summary at 50%");
+          assert.ok(changesOf(summary).some((c) => c.key === "system.attributes.ac.bonus" && String(c.value) === "-2"), "−2 AC at 50%");
+          await summary.delete();
+          assert.ok(await waitFor(() => !target.getFlag(ID, "mentalCorruption")), "ledger cleared");
+        });
+
+        it("Frostbite rides along with the ice's restrained and leaves with it", async () => {
+          const [restrained] = await target.createEmbeddedDocuments("ActiveEffect", [appliedEffectData(ice, IDS.iceRestrained)]);
+          const frost = await waitFor(() => target.effects.find((e) => e.flags?.[ID]?.frostbiteOf === restrained.id));
+          assert.ok(frost, "Frostbite created");
+          assert.ok(changesOf(frost).some((c) => c.key === "system.bonuses.abilities.check" && String(c.value) === "-2"), "−2 checks");
+          await restrained.delete();
+          assert.ok(await waitFor(() => !target.effects.some((e) => e.flags?.[ID]?.frostbiteOf)), "Frostbite removed");
+        });
+
+        it("the cleanup button recognises a technique effect applied through system.origin", async () => {
+          const [eff] = await target.createEmbeddedDocuments("ActiveEffect", [appliedEffectData(eyes, IDS.gazeEffect, IDS.gazeActivity)]);
+          const list = api().testing?.techniqueEffectsOf?.(target) ?? [];
+          assert.ok(list.some((e) => e.id === eff.id), "listed for cleanup");
+          await eff.delete();
+        });
+      });
+    }
+  },
+
+  "jjk5e.items": {
+    name: "JJK5e: item automation",
+    run({ describe, it, assert, before, after }) {
+      describe("Weapons and effects on the sheet", () => {
+        let actor;
+        before(async () => { actor = await makeActor("Wielder"); });
+        after(async () => { await actor?.delete().catch(() => null); });
+
+        it("an equipped defensive weapon gives one +1 AC effect, removed when unequipped", async () => {
+          const data = await packItem("equipment", IDS.tonfa);
+          data.system.equipped = true;
+          const [tonfa] = await actor.createEmbeddedDocuments("Item", [data]);
+          const eff = await waitFor(() => actor.effects.find((e) => e.flags?.[ID]?.defensiveWeapon));
+          assert.ok(eff, "defensive effect");
+          assert.ok(changesOf(eff).some((c) => c.key === "system.attributes.ac.bonus"), "AC change");
+          await tonfa.update({ "system.equipped": false });
+          assert.ok(await waitFor(() => !actor.effects.some((e) => e.flags?.[ID]?.defensiveWeapon)), "removed");
+        });
+
+        it("Light Beam has its own choreography when Sequencer is active", async function () {
+          if (!game.modules.get("sequencer")?.active) { this?.skip?.(); return; }
+          const [item] = await actor.createEmbeddedDocuments("Item", [await packItem("techniques", IDS.lightConstructs)]);
+          const act = item.system.activities.get(IDS.lightBeam);
+          assert.ok(act, "Light Beam activity");
+          assert.ok(api().fx?.hasChoreo?.(item, act) || api().fx?.visualMode?.() === "off", "choreographed");
+        });
+      });
+    }
+  }
+};
+
+/* ------------------------------------------------------------------ built-in runner (no Quench) */
+class AssertionError extends Error {}
+const fail = (msg) => { throw new AssertionError(msg); };
+/** The subset of Chai's assert the batches use. */
+export const miniAssert = {
+  ok: (v, m) => { if (!v) fail(m ?? `expected truthy, got ${v}`); },
+  notOk: (v, m) => { if (v) fail(m ?? `expected falsy, got ${v}`); },
+  equal: (a, b, m) => { if (a != b) fail(`${m ? `${m}: ` : ""}${a} ≠ ${b}`); },
+  isAtLeast: (a, b, m) => { if (!(a >= b)) fail(`${m ? `${m}: ` : ""}${a} < ${b}`); },
+  include: (h, n, m) => { if (!h?.includes?.(n)) fail(m ?? `${n} not in ${h}`); }
+};
+
+/** Runs batches with describe/it/before/after semantics; returns [{title, ok, skipped, error}] (pure apart from the tests). */
+export async function runBatches(batches = BATCHES) {
+  const results = [];
+  for (const batch of Object.values(batches)) {
+    const suites = [];
+    let current = null;
+    const describe = (title, fn) => { const s = { title, tests: [], before: [], after: [] }; suites.push(s); const prev = current; current = s; fn(); current = prev; };
+    const it = (title, fn) => current?.tests.push({ title, fn });
+    const before = (fn) => current?.before.push(fn);
+    const after = (fn) => current?.after.push(fn);
+    batch.run({ describe, it, assert: miniAssert, before, after });
+    for (const s of suites) {
+      let setupError = null;
+      for (const fn of s.before) { try { await fn(); } catch (err) { setupError = err; break; } }
+      for (const t of s.tests) {
+        const title = `${batch.name} › ${s.title} › ${t.title}`;
+        if (setupError) { results.push({ title, ok: false, error: `setup: ${setupError.message}` }); continue; }
+        let skipped = false;
+        const ctx = { skip: () => { skipped = true; } };
+        try { await t.fn.call(ctx); results.push({ title, ok: true, skipped }); }
+        catch (err) { results.push({ title, ok: false, error: err?.message ?? String(err) }); }
+      }
+      for (const fn of s.after) { try { await fn(); } catch { /* cleanup is best effort */ } }
+    }
+  }
+  return results;
+}
+
+const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** Formats a report (pure, tested). */
+export function reportHtml(results) {
+  const failed = results.filter((r) => !r.ok);
+  const passed = results.length - failed.length;
+  const rows = results.map((r) => `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? (r.skipped ? "–" : "✔") : "✘"} ${escHtml(r.title)}`
+    + `${r.ok ? "" : `<br><small>${escHtml(r.error)}</small>`}</li>`).join("");
+  return `<h3>JJK5e self-test: ${passed}/${results.length}</h3><ul class="jjk5e-selftest">${rows}</ul>`;
+}
+
+/** GM entry point: runs every batch in this world and whispers the report to the GMs. */
+export async function selfTest() {
+  if (!isActiveGM()) { ui.notifications?.warn?.("JJK5e: the self-test runs on the active GM."); return null; }
+  ui.notifications?.info?.("JJK5e: running the self-test…");
+  const results = await runBatches();
+  const failed = results.filter((r) => !r.ok).length;
+  await ChatMessage.implementation.create({ content: reportHtml(results), whisper: ChatMessage.getWhisperRecipients?.("GM")?.map((u) => u.id) ?? [] });
+  ui.notifications?.[failed ? "error" : "info"]?.(`JJK5e self-test: ${results.length - failed}/${results.length} passed.`);
+  // Leftovers from an interrupted run.
+  for (const a of game.actors?.filter((x) => x.name?.startsWith(PREFIX)) ?? []) await a.delete().catch(() => null);
+  return results;
+}
+
+/* ------------------------------------------------------------------ wiring */
+Hooks.on("quenchReady", (quench) => {
+  for (const [key, batch] of Object.entries(BATCHES)) {
+    quench.registerBatch(key, (context) => batch.run(context), { displayName: batch.name, preSelected: true });
+  }
+});
+Hooks.once("ready", () => {
+  const mod = game.modules.get(ID);
+  if (mod?.api) mod.api.selfTest = selfTest;
+});

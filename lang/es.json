@@ -2353,7 +2353,8 @@
       "ReferenceNone": "El compendio de reglas no está disponible.",
       "ReferenceEmpty": "No se encontró nada para «{q}».",
       "ReferenceFound": "{n} página(s) para «{q}»:",
-      "ImportOrPaste": "…o pega el JSON:"
+      "ImportOrPaste": "…o pega el JSON:",
+      "SelfTest": "Autoprueba del módulo"
     },
     "CursedStrike": {
       "Activity": "Golpe maldito (1+ EM): +{dice} necrótico por EM"

@@ -6203,6 +6203,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "lastSeenVersion", { scope: "world", config: false, type: String, default: "" });
 
   game.modules.get(MODULE_ID).api = {
+    testing: { effectOriginUuid, techniqueEffectsOf, ceMod },
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
@@ -7500,6 +7501,7 @@ const MENU_ACTIONS = [
   ["review", "fa-solid fa-clipboard-check", "Tools.Review", (a) => reviewActor(a)],
   ["undo", "fa-solid fa-rotate-left", "Tools.Undo", (a) => undoMenu(a)],
   ["cleanup", "fa-solid fa-broom", "Cleanup.Title", (a) => clearTechniqueEffects(a)],
+  ["selfTest", "fa-solid fa-vial-circle-check", "Tools.SelfTest", () => game.modules.get(MODULE_ID)?.api?.selfTest?.(), true, true],
   ["reference", "fa-solid fa-book-open", "Tools.Reference", () => openReference(), false, true],
   ["groupRest", "fa-solid fa-campground", "Tools.GroupRest", () => groupRest(), true, true],
   ["gmTable", "fa-solid fa-table-list", "Tools.GMTable", () => openGMTable(), true, true],
