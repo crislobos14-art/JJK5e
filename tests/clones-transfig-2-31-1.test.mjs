@@ -51,3 +51,29 @@ test("2.31.2: a standing creature's leftover 0-HP statuses are found for removal
   a.system.attributes.hp.value = 0;
   assert.equal(env.jjk.staleDownedEffects(a).length, 0, "still down: kept");
 });
+
+test("2.31.3: a detected kill offers the transfiguration to the caster; the button makes it", async () => {
+  const env = createEnv();
+  await env.boot();
+  env.game.user.isGM = true;
+  const J = env.jjk;
+  const caster = env.addActor({ type: "character", name: "Mahito", system: { details: { level: 3 }, abilities: { wis: { value: 14 } } },
+    items: [{ name: "Transfiguration", type: "spell", flags: { jjk5e: { technique: "Idle Transfiguration" } } }] });
+  const victim = env.addActor({ type: "npc", name: "Thug", system: { details: { type: { value: "humanoid" } }, attributes: { hp: { value: 0, max: 20 } } } });
+  assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: caster.uuid, eventId: "msg:x" }), true);
+  assert.equal(J.transfigReserveOf(caster).length, 0, "nothing made yet");
+  assert.ok(env.chat.some((m) => /data-jjk5e-transfig-take/.test(m.content ?? "")), "the card with the button");
+  assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: caster.uuid, eventId: "midi:x" }), false, "offered once");
+  assert.equal(await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: victim.uuid }), true);
+  assert.equal(J.transfigReserveOf(caster).length, 1);
+});
+
+test("2.31.3: the spells tab lists the technique storages", async () => {
+  const env = createEnv();
+  await env.boot();
+  const caster = env.addActor({ type: "character", name: "Mahito", system: { details: { level: 3 }, abilities: { wis: { value: 14 } } },
+    items: [{ name: "Transfiguration", type: "spell", flags: { jjk5e: { technique: "Idle Transfiguration" } } }] });
+  const list = env.game.modules.get("jjk5e").api.techniqueStorages(caster);
+  assert.equal(list[0].key, "transfig");
+  assert.equal(list[0].method, "openTransfigReserve");
+});

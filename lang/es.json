@@ -849,6 +849,10 @@
       "damageReactions": {
         "Name": "Reacciones contra el daño",
         "Hint": "Cuando una criatura con una reacción que reduce daño (Kinetic Absorption, Titan's Grasp, White Space, Absorb de Dark Vortex…) recibe daño, su dueño ve una tarjeta para usarla: gasta el coste, tira la reducción y devuelve los puntos de golpe."
+      },
+      "transfigOffer": {
+        "Name": "Preguntar antes de transfigurar",
+        "Hint": "Cuando Idle Transfiguration deja a una criatura a 0 PG, el jugador del lanzador recibe una tarjeta en el chat para transfigurarla (en lugar de que ocurra al instante)."
       }
     },
     "Feats": {
@@ -2414,7 +2418,9 @@
         "none": "Transfiguración: falta el lanzador o el objetivo.",
         "self": "No puedes transfigurarte a ti mismo."
       },
-      "AlterationClash": "JJK 5e: {name} no puede combinarse con {other} (restricciones de Self-Alteration). Termina {other} antes."
+      "AlterationClash": "JJK 5e: {name} no puede combinarse con {other} (restricciones de Self-Alteration). Termina {other} antes.",
+      "Offer": "{name} cayó a 0 PG por tu Idle Transfiguration. ¿Transfigurarlo? (reserva {count}/{cap})",
+      "Take": "Transfigurar"
     },
     "Cleanup": {
       "Title": "Limpiar efectos de técnicas",

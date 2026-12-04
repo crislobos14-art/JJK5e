@@ -183,7 +183,8 @@ export function enhanceNativeSpellbook(app, root) {
  const activities = combatRows(actor, api(), new Set(entries.flatMap(([, items]) => items.map(item => item.id))))
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
- const signature = JSON.stringify([actor.uuid, canSync, activities, ...entries.map(([key, items]) =>
+ const storages = api()?.techniqueStorages?.(actor) ?? [];
+ const signature = JSON.stringify([actor.uuid, canSync, activities, storages, ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
  if (previous?.dataset.signature === signature) return;
  const panel = el("section", "jjk-native-spellbook");
@@ -219,6 +220,19 @@ export function enhanceNativeSpellbook(app, root) {
   if (key === "rct" && actor.type === "character") {
    addCommands(section, app, actor.uuid, [[tr("Breakthroughs", "Avances"), "openBreakthroughs"]]);
   }
+  panel.append(section);
+ }
+ // Storages kept by a technique (Transfigured Creatures, cursed spirits): in the spells tab, next to its spells.
+ for (const store of storages) {
+  const section = el("details", "jjk-workspace-list jjk-technique-storage");
+  section.dataset.section = store.key;
+  section.open = previous?.querySelector(`[data-section="${store.key}"]`)?.open ?? true;
+  const title = store.key === "transfig" ? tr("Transfigured creatures", "Criaturas transfiguradas") : tr("Cursed spirits", "Espíritus malditos");
+  section.append(el("summary", "", `${title} · ${store.count}${store.cap !== null ? ` / ${store.cap}` : ""}`));
+  section.append(el("p", "jjk-workspace-muted", store.key === "transfig"
+   ? tr("Extract, store or release them. A creature your Idle Transfiguration drops to 0 HP can be transfigured from the chat card.", "Sácalas, guárdalas o libéralas. Una criatura que tu Idle Transfiguration deja a 0 PG se puede transfigurar desde la tarjeta del chat.")
+   : tr("Absorb, summon, unsummon or exorcise your cursed spirits.", "Absorbe, invoca, retira o exorciza tus espíritus malditos.")));
+  addCommands(section, app, actor.uuid, [[tr("Open storage", "Abrir almacenamiento"), store.method]]);
   panel.append(section);
  }
  if (previous) previous.replaceWith(panel);
