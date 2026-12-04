@@ -340,8 +340,20 @@ function onMidiAttack(workflow) {
 
 /** An area an activity placed (Region or MeasuredTemplate) gets that activity's "area" moment, on its author's client. */
 export function areaOrigin(zone) {
+  // dnd5e 6 Regions (Foundry 14): flags.dnd5e.activity is the activity, flags.dnd5e.origin the caster's token.
+  // Older MeasuredTemplates: flags.dnd5e.origin is the activity.
+  const d5 = zone?.flags?.dnd5e ?? {};
+  const pick = [d5.activity, d5.origin].find((u) => typeof u === "string" && /\.Activity\./.test(u));
+  return pick ?? null;
+}
+/** The caster's token of a placed area: dnd5e 6 Regions carry it in flags.dnd5e.origin (pure apart from the lookup). */
+function areaSourceToken(zone, activityUuid) {
   const origin = zone?.flags?.dnd5e?.origin;
-  return typeof origin === "string" && origin ? origin : null;
+  try {
+    if (typeof origin === "string" && /\.Token\./.test(origin)) { const tk = globalThis.fromUuidSync?.(origin); if (tk) return tk.object ?? tk; }
+    const act = globalThis.fromUuidSync?.(activityUuid);
+    return act?.item?.actor?.getActiveTokens?.()?.[0] ?? null;
+  } catch { return null; }
 }
 function onAreaPlaced(zone, userId) {
   if (userId && userId !== game.user?.id) return;
@@ -349,9 +361,7 @@ function onAreaPlaced(zone, userId) {
   if (!origin || !hasMoment(origin, "area")) return;
   const area = zoneCircle(zone);
   if (!area) return;
-  let source = null;
-  try { const act = globalThis.fromUuidSync?.(origin); source = act?.item?.actor?.getActiveTokens?.()?.[0] ?? null; } catch { /* */ }
-  runChoreo(stepsFor(origin, "area"), { source, area });
+  runChoreo(stepsFor(origin, "area"), { source: areaSourceToken(zone, origin), area });
 }
 
 /* ------------------------------------------------------------------ screen shake (Foundry 14 core) */

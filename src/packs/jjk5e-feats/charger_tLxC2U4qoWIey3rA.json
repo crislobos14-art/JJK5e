@@ -69,7 +69,11 @@
        "number": null,
        "denomination": null,
        "bonus": "",
-       "types": [],
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
        "custom": {
         "enabled": true,
         "formula": "5"
@@ -89,7 +93,7 @@
   "jjk5e": {
    "automation": "automated",
    "automationNotes": "+5 damage only after a 10-ft straight-line move (remove the +5 otherwise).",
-   "rev": "8f3c870787"
+   "rev": "8b6b6b1fba"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

@@ -128,4 +128,7 @@ test("nothing plays with effects off, animations off or without Sequencer", () =
 test("an area remembers the activity that placed it", () => {
   assert.equal(fx.areaOrigin({ flags: { dnd5e: { origin: "Item.x.Activity.DoKKYxnV31QiXUSk" } } }), "Item.x.Activity.DoKKYxnV31QiXUSk");
   assert.equal(fx.areaOrigin({ flags: {} }), null);
+  // dnd5e 6 Regions: the activity is in flags.dnd5e.activity and origin is the caster's token.
+  assert.equal(fx.areaOrigin({ flags: { dnd5e: { activity: "Actor.a.Item.b.Activity.DoKKYxnV31QiXUSk", origin: "Scene.s.Token.t" } } }), "Actor.a.Item.b.Activity.DoKKYxnV31QiXUSk");
+  assert.equal(fx.areaOrigin({ flags: { dnd5e: { origin: "Scene.s.Token.t" } } }), null);
 });

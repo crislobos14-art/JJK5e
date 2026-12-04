@@ -1,4 +1,21 @@
 # Changelog
+## 2.29.22 - Auditoría general del código
+Revisión de todo el módulo:
+- **Hooks:** que solo escriba un cliente, por propietario o DJ activo, y sin `pre*` asíncronos.
+- **Efectos creados por código:** todos usan el formato de Foundry 14 (`fxData`, `effChanges`).
+- **Compendios:**
+  - salvaciones sin habilidad o sin CD;
+  - daño vacío o sin tipo;
+  - curaciones vacías;
+  - plantillas sin tamaño;
+  - fórmulas con paréntesis rotos;
+  - claves de efecto vacías;
+  - modos inválidos.
+- **Interfaz:** variables CSS sin definir, macros que llaman a funciones de la API que no existen y textos sin escapar.
+
+Se corrige:
+- **Animaciones de área con Foundry 14:** en las Regions de dnd5e 6, el origen es el token y la actividad va aparte. Por eso la lluvia de Rain of Light, el remolino de Dark Vortex y los demás efectos de área no se reproducían al colocar la plantilla. Ahora se leen bien, y la animación sale desde el token del lanzador.
+- **Charger y Unstoppable Legion:** su daño extra no tenía tipo. Ahora deja elegir contundente, perforante o cortante, como el arma.
 ## 2.29.21 - Revisión de errores y colisiones
 Revisión de las versiones 2.29.13 a 2.29.20:
 - análisis estático con reglas de errores, variables sin definir y claves duplicadas;
