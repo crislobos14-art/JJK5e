@@ -4658,16 +4658,28 @@ function healingProhibited(actor, { natural = false } = {}) {
     (!natural && !!findItemByName(actor, "Heavenly Pact: Healing Incompatibility"));
 }
 
+function rctHealingItem(item) {
+  return /^(Reverse Cursed Technique(?: \(Healing Pool\))?|Positive Energy Master)$/.test(baseName(item));
+}
+
+function healingItem(options) {
+  const origin = options.originatingMessage ?? options.origin;
+  const item = origin?.getAssociatedActivity?.()?.item ?? origin?.getAssociatedItem?.();
+  if (item) return item;
+  const uuid = options.jjk5eHealingItemUuid ?? options.midi?.jjk5eHealingItemUuid;
+  if (uuid) {
+    try { return fromUuidSync(uuid); } catch { return null; }
+  }
+  return null;
+}
+
 function guardHPRecovery(actor, changes, options = {}) {
   const key = "system.attributes.hp.value";
   const flat = Object.hasOwn(changes, key);
   const next = flat ? changes[key] : foundry.utils.getProperty(changes, key);
   const hp = Number(actor.system?.attributes?.hp?.value) || 0;
-  const origin = options.originatingMessage ?? options.origin;
-  const source = origin?.getAssociatedActivity?.()?.item ?? origin?.getAssociatedItem?.();
-  const positive = /^(Reverse Cursed Technique(?: \(Healing Pool\))?|Positive Energy Master)$/.test(baseName(source));
-  if (options.midiUndo || next == null || Number(next) <= hp ||
-      (!healingProhibited(actor, { natural: options.isRest === true }) && !(positive && isCursedSpiritPC(actor)))) return;
+  if (options.midiUndo || next == null || Number(next) <= hp) return;
+  if (!healingProhibited(actor, { natural: options.isRest === true }) && !(rctHealingItem(healingItem(options)) && isCursedSpiritPC(actor))) return;
   if (flat) changes[key] = hp;
   else foundry.utils.setProperty(changes, key, hp);
 }
@@ -9464,7 +9476,9 @@ Hooks.once("ready", () => {
     const actor = activity.actor ?? activity.item?.actor;
     if (!actor?.isOwner || midiActive() || !setting("selfHealAuto")) return;
     const damages = [rolls].flat().filter(Boolean).map((r) => ({ value: Number(r.total) || 0, type: r.options?.type ?? "healing" }));
-    if (damages.some((d) => d.value > 0)) actor.applyDamage(damages).catch((err) => reportError("self heal", err));
+    if (damages.some((d) => d.value > 0)) {
+      actor.applyDamage(damages, { jjk5eHealingItemUuid: activity.item.uuid }).catch((err) => reportError("self heal", err));
+    }
   });
   // When a combat ends, the GM gets a whispered card to clear the technique effects left on the scene.
   Hooks.on("deleteCombat", (combat, _options, userId) => {
@@ -9537,8 +9551,22 @@ Hooks.once("ready", () => {
   Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     if (simpleDomainIntercept(actor, amount, options) === false) return false;
     guardHPRecovery(actor, updates, options);
+    if (!options?.midiUndo) {
+      const key = "system.attributes.hp.value";
+      const next = updates[key] ?? foundry.utils.getProperty(updates, key);
+      const gained = Number(next) - Number(actor.system?.attributes?.hp?.value);
+      if (gained > 0) {
+        const rct = rctHealingItem(healingItem(options ?? {}));
+        game.modules.get(MODULE_ID)?.api?.trackers?.healVocalCords?.(actor, updates, gained, { rct });
+      }
+    }
     captureSoulHit(actor, amount, updates, options);
     captureTransfiguration(actor, amount, updates, options);
+  });
+  Hooks.on("midi-qol.preTargetDamageApplication", (_target, { item, damageItem } = {}) => {
+    // Keep the source in the Midi damage options passed to the applying GM and to its damage card.
+    const midi = damageItem?.calcDamageOptions?.midi;
+    if (midi && item?.uuid && rctHealingItem(item)) midi.jjk5eHealingItemUuid = item.uuid;
   });
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     resolveSoulHit(actor, amount, options).catch(err => reportError("soul damage", err));
