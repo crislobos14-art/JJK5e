@@ -1,4 +1,14 @@
 # Changelog
+## 2.29.21 - Revisión de errores y colisiones
+Revisión de las versiones 2.29.13 a 2.29.20:
+- análisis estático con reglas de errores, variables sin definir y claves duplicadas;
+- ajustes, menús, atajos y herramientas registrados dos veces;
+- IDs de compendio, actividades y efectos duplicados;
+- choques entre los hooks nuevos de efectos (Corrupción Mental, agotamiento, Frostbite y agotamiento temporal).
+
+Se corrigen dos fallos de la 2.29.20:
+- **Tokens no vinculados:** al poner un token de un PNJ hechicero sin EM, la barra podía crearse dos veces: una en el token y otra en su actor base. Ahora se crea solo en el actor base y el token la hereda.
+- **Compendios:** editar un PNJ dentro de un compendio ya no intenta crearle la reserva de EM.
 ## 2.29.20 - Barra de EM en todos los PNJ hechiceros y shikigami
 - **Shikigami del compendio:** los 12 de Ten Shadows traen ya su reserva de energía maldita, de 3 × VD + 4 (mínimo 4): Divine Dogs 5, Nue 7, Mahoraga 79, etc. Vengeful Spirit ya tenía la suya.
 - **Barra automática:** el DJ activo da la barra de EM a todo PNJ que la use y no la tenga:

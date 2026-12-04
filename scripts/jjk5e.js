@@ -8960,7 +8960,7 @@ function npcUsesCE(actor) {
 const npcCEBusy = new Set();
 /** Active GM: give a cursed energy pool (3 × CR + 4) to a sorcerer or shikigami NPC that has none. */
 async function ensureNpcCE(actor) {
-  if (!actor || !isActiveGM() || !npcUsesCE(actor) || findPool(actor) || npcCEBusy.has(actor.uuid)) return null;
+  if (!actor || actor.pack || !isActiveGM() || !npcUsesCE(actor) || findPool(actor) || npcCEBusy.has(actor.uuid)) return null;
   npcCEBusy.add(actor.uuid);
   try { return await addNpcCE(actor, npcCEDefault(actor)); }
   catch (err) { reportError("NPC cursed energy", err); return null; }
@@ -8971,14 +8971,17 @@ async function ensureAllNpcCE() {
   if (!isActiveGM()) return 0;
   const seen = new Map();
   for (const a of game.actors ?? []) seen.set(a.uuid, a);
-  for (const scene of game.scenes ?? []) for (const tk of scene.tokens ?? []) if (!tk.actorLink && tk.actor) seen.set(tk.actor.uuid, tk.actor);
+  // An unlinked token inherits its base actor's items: give the pool to the base, so a token never ends up with two.
+  for (const scene of game.scenes ?? []) for (const tk of scene.tokens ?? []) {
+    if (!tk.actorLink && tk.actor && !tk.baseActor) seen.set(tk.actor.uuid, tk.actor);
+  }
   let n = 0;
   for (const a of seen.values()) if (await ensureNpcCE(a)) n++;
   return n;
 }
 Hooks.on("createActor", (actor) => { ensureNpcCE(actor); });
 Hooks.on("createItem", (item) => { if (item.parent?.documentName === "Actor") ensureNpcCE(item.parent); });
-Hooks.on("createToken", (token) => { if (!token.actorLink) ensureNpcCE(token.actor); });
+Hooks.on("createToken", (token) => { if (!token.actorLink) ensureNpcCE(token.baseActor ?? token.actor); });
 
 /** Things a multiattack can repeat: weapons and features with an attack or save activity. */
 function multiattackChoices(actor) {
