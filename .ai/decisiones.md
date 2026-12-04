@@ -138,3 +138,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
     - En efectos: `projection`, `extraAttack` y `upkeep`.
   - **Interpretación de Fastest Sorcerer Alive:** su +20 pies por turno se acumula con Acceleration, igual que las notas anteriores del compendio.
   - **Reglas puras:** están en `scripts/jjk5e-hard-rules.mjs`, que el arnés de tests ya incluye.
+- **2.31.1:**
+  - **Tokens de clones de combate:** `sight.enabled: false`, sin luz y `detectionModes: []`, porque cada fuente de visión repite el cálculo de muros y niebla de su dueño en cada fotograma. Body Clone conserva la visión (V.6: ves por sus sentidos).
+  - **Auras de Token Magic FX:** se omiten en los tokens con `cloneOrigin`.
+  - **Transfiguración vista en un jugador:** el aviso va al DJ con `viaTech("transfigureTarget")`. El bloqueo de `GM_EXTRA.transfigure` usa el uuid del actor, así el token y el actor no crean dos copias.
