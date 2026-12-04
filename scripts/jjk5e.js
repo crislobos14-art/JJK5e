@@ -5841,6 +5841,8 @@ async function applyDowned(actor) {
   if (!isActiveGM() || !actor || !setting("autoDowned")) return;
   const hp = actor.system?.attributes?.hp;
   if (!hp || !["npc", "character"].includes(actor.type)) return;
+  // A sheet still being filled in (no maximum yet) is not a creature at 0 HP.
+  if (!(Number(hp.effectiveMax ?? hp.max) > 0)) return;
   // dnd5e's own automation already runs in combat when its setting is on: do not stack a second status.
   let dnd = "none";
   try { dnd = game.settings.get("dnd5e", "autoApplyDowned") ?? "none"; } catch { /* */ }
@@ -5850,7 +5852,7 @@ async function applyDowned(actor) {
     failures: Number(actor.system?.attributes?.death?.failure) || 0, statuses });
   if (!plan) return;
   if (plan.remove) {
-    const ours = actor.effects.filter((e) => e.flags?.jjk5e?.autoDowned && [...(e.statuses ?? [])].some((st) => plan.remove.includes(st)));
+    const ours = actor.effects.filter((e) => (e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) && [...(e.statuses ?? [])].some((st) => plan.remove.includes(st)));
     if (ours.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ours.map((e) => e.id));
     return;
   }
@@ -17103,7 +17105,9 @@ function spiritCopyData(source, caster, { folder = null, afterRest = false, infu
     const ci = data.system?.traits?.ci;
     if (ci) ci.value = [...new Set([...(ci.value ?? []), "charmed", "frightened"])];
   }
-  data.effects = (data.effects ?? []).filter((e) => !e.statuses?.includes?.("dead"));
+  const downed = ["dead", "unconscious", "prone", "incapacitated", "stunned", "paralyzed"];
+  data.effects = (data.effects ?? []).filter((e) => !e.flags?.jjk5e?.autoDowned && !e.flags?.dnd5e?.autoDowned &&
+    !(e.statuses ?? []).some((st) => downed.includes(st)));
   foundry.utils.setProperty(data, "flags.jjk5e.cursedSpirit", { caster: caster.uuid, casterName: caster.name, afterRest, infused, at: Date.now() });
   foundry.utils.setProperty(data, "flags.jjk5e.worldCopy", true);
   data.prototypeToken = { ...(data.prototypeToken ?? {}), actorLink: true, disposition: 1 };
@@ -17357,4 +17361,26 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (activity?.id !== "TransfigStore001" || !actor?.isOwner) return;
   openTransfigReserve(actor)?.catch?.((err) => reportError("transfigured reserve", err));
+});
+
+/* ---- New tokens never start knocked out: 0-HP statuses left on the actor by an earlier fight are cleared ---- */
+/** Pure: the automatic downed effects to remove from a creature that is standing again (HP above 0). */
+function staleDownedEffects(actor) {
+  const hp = actor?.system?.attributes?.hp;
+  if (!(Number(hp?.value) > 0)) return [];
+  const st = new Set(["dead", "unconscious", "prone", "incapacitated"]);
+  return [...(actor.effects ?? [])].filter((e) => (e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) &&
+    [...(e.statuses ?? [])].some((s) => st.has(s)));
+}
+Hooks.on("createToken", (token) => {
+  if (!isActiveGM()) return;
+  setTimeout(() => {
+    const actor = token.actor;
+    const stale = staleDownedEffects(actor);
+    // A clone is a fresh body: conditions its creator carries (prone, grappled, restrained…) do not come with it.
+    if (token.flags?.[MODULE_ID]?.cloneOrigin) for (const e of actor?.effects ?? []) {
+      if ([...(e.statuses ?? [])].length && !stale.includes(e)) stale.push(e);
+    }
+    if (stale.length) actor.deleteEmbeddedDocuments("ActiveEffect", stale.map((e) => e.id)).catch((err) => reportError("downed status", err));
+  }, 250);
 });

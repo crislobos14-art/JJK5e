@@ -47,7 +47,8 @@ test("Body Clone is automated and Undaunted heals 1d10 + Warrior level (two uses
 
 test("ASI cells share one fixed grid", () => {
   const css = fs.readFileSync("styles/sealed-ink.css", "utf8");
-  assert.match(css, /li\[data-score\] \{\s*display:grid; grid-template-columns:minmax\(0,1fr\) 26px 3\.5em 26px/);
+  // 2.31.2: one row (name | − | value | +) with dnd5e's named grid areas cleared, so the name stays beside its controls.
+  assert.match(css, /li\[data-score\]\[data-score\] \{\s*display:grid; grid-template-areas:none;[^}]*grid-template-columns:minmax\(0,1fr\) 28px 3\.2em 28px/);
 });
 
 test("2.29.6: manual transfiguration of a targeted NPC at 0 HP and the automation update once per version", async () => {

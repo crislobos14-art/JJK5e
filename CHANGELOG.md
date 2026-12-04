@@ -1,4 +1,14 @@
 # Changelog
+## 2.31.2 - Panel de características y tokens sin estados heredados
+- **Panel para subir características:**
+  - dnd5e 6 coloca cada característica en una cuadrícula con áreas propias. Por eso el nombre quedaba arriba, separado de sus controles, y cada fila ocupaba mucho alto.
+  - Ahora cada característica es una tarjeta compacta (nombre | − | valor | +), con el modificador debajo, en 3 columnas (1 en ventanas estrechas).
+  - El contador de puntos ya no sale repetido.
+- **Tokens nuevos:**
+  - Un token que se crea con PG por encima de 0 ya no arrastra los estados automáticos de 0 PG (derribado, inconsciente, muerto) que el actor tenía de una pelea anterior.
+  - Los clones no heredan las condiciones de su creador.
+  - Los espíritus absorbidos se guardan sin esos estados.
+  - Una hoja sin PG máximos todavía no cuenta como «a 0 PG».
 ## 2.31.1 - Clones más ligeros y criaturas transfiguradas
 - **Rendimiento de Clone y Body Clone:**
   - Los clones de combate ya no tienen visión, luz ni modos de detección propios. Cada token con visión obligaba a Foundry a recalcular muros y niebla para su dueño.
