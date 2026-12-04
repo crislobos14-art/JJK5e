@@ -102,7 +102,7 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "b7ad12a779"
+   "rev": "d8605b9046"
   }
  },
  "folder": "pD3ZDzAduni2nSWL",
@@ -114,19 +114,16 @@
    "name": "Star Crossed: +1 exhaustion",
    "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "1"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 1
+    }
+   },
    "_key": "!items.effects!c2JA0xohKR192xc4.65j0sV4BIl61nbAD"
   }
  ]

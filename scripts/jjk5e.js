@@ -1277,13 +1277,13 @@ function reversalRequirements(actor, item) {
 function reversalFollowUpAllowed(actor, activity) {
   if (!activity?.item?.flags?.jjk5e?.reversal) return true;
   if (activity.id === "HYyYEzjQxtbFtOSu") {
-    return !!actor?.effects?.some(effect => effect.origin === activity.item.uuid &&
+    return !!actor?.effects?.some(effect => effectOriginUuid(effect) === activity.item.uuid &&
       (effect.system?.type === "concentrating" || effect.statuses?.has?.("concentrating")) && liveWard(effect));
   }
   if (["vvg0y1Ga9QXl6bXU", "nFOeof9kzI5eiJoZ"].includes(activity.id)) {
     const sunnyDay = actor?.items?.find(item => item.flags?.jjk5e?.reversal && baseName(item) === "Sunny Day");
     return !!sunnyDay && !!actor.effects?.some(effect => liveWard(effect) &&
-      (effect.origin === sunnyDay.uuid || effect.origin === sunnyDay.uuid + ".Activity.OM31HL66a1JtFZY2") &&
+      [sunnyDay.uuid, sunnyDay.uuid + ".Activity.OM31HL66a1JtFZY2"].includes(effectOriginUuid(effect)) &&
       (effect.flags?.jjk5e?.kind === "sunnyDaySource" || baseName(effect) === "Sunny Day"));
   }
   return true;
@@ -3609,10 +3609,10 @@ async function recordMaximumOutput(actor, ro, extra, choice) {
   const rounds = choice ? choice.rounds : (await confirmDialog(t("Output.Max"),
     `<p>${t("Output.SustainPrompt")}</p>`).catch(() => false) ? 10 : 0);
   // Each sustained technique keeps its own expiry, including when several effects overlap.
-  if (rounds) await actor.createEmbeddedDocuments("ActiveEffect", [{
+  if (rounds) await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
     name: t("Output.Sustained"), img: `${ICONS}/reduced.svg`, duration: { rounds, seconds: 6 * rounds },
     flags: { jjk5e: { kind: "maxOutputActive", maxOutputActive: true } }
-  }]);
+  })]);
   await chat(actor, `<p><strong>${t("Output.Max")}</strong> (+${extra} CE)${choice?.name ? ` · ${esc(choice.name)}` : ""}</p>${choice ? `<p>${esc(choice.result)}</p>` : t("Output.Benefits")}`);
   return true;
 }
@@ -4103,7 +4103,7 @@ const RETURN_EFFECT = "OdAilrDba32JCp7e";
 const returningSummons = new Set();
 
 async function returnWordItem(effect) {
-  const origin = effect.origin && await fromUuid(effect.origin).catch(() => null);
+  const origin = effectOriginUuid(effect) && await fromUuid(effectOriginUuid(effect)).catch(() => null);
   const template = origin?.documentName === "ActiveEffect" && origin.parent?.documentName === "Item" ? origin : null;
   const activityUuid = effect.flags?.dae?.activity;
   const activity = activityUuid && await fromUuid(activityUuid).catch(() => null);
@@ -5327,7 +5327,7 @@ function wrapAttackAbilities() {
 /* -------------------------------------------- */
 
 function effectOriginFlags(effect) {
-  const origin = effect?.origin;
+  const origin = effectOriginUuid(effect);
   if (!origin) return null;
   try { const doc = fromUuidSync(origin, { strict: false }); return (doc?.documentName === "Item" ? doc : doc?.item ?? doc?.parent)?.flags ?? null; }
   catch { return null; }
@@ -5431,7 +5431,7 @@ async function grantJackpot(actor, item) {
     duration: { ...duration, startTime: game.time.worldTime, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null },
     flags: { ...(src?.flags ?? {}), jjk5e: { ...(src?.flags?.jjk5e ?? {}), jackpot: true } } };
   delete data._id;
-  await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+  await actor.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
   if (actor.items.some((i) => baseName(i) === "On a Roll")) await actor.setFlag(MODULE_ID, "pachinkoOnARoll", true);
   await refillJackpotCE(actor);
   await chat(actor, `<h3 class="jjk-bf-title">🎰 JACKPOT 🎰</h3><p>${t("Pachinko.Jackpot")}</p>`);
@@ -5638,8 +5638,8 @@ async function syncDefensiveWeapon(actor) {
   const want = defensiveBonus(actor.items.filter((i) => i.type === "weapon").map((i) => ({ equipped: !!i.system?.equipped, properties: [...(i.system?.properties ?? [])] })));
   const have = actor.effects.filter((e) => e.flags?.jjk5e?.defensiveWeapon);
   if (want && !have.length) {
-    await actor.createEmbeddedDocuments("ActiveEffect", [{ name: t("WeaponProperty.DefensiveEffect"), img: "icons/svg/shield.svg",
-      changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+1", priority: 20 }], flags: { jjk5e: { defensiveWeapon: true } } }]);
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("WeaponProperty.DefensiveEffect"), img: "icons/svg/shield.svg",
+      changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+1", priority: 20 }], flags: { jjk5e: { defensiveWeapon: true } } })]);
   } else if (!want && have.length) {
     await actor.deleteEmbeddedDocuments("ActiveEffect", have.map((e) => e.id));
   } else if (have.length > 1) {
@@ -13416,9 +13416,18 @@ Hooks.once("ready", () => {
 const midiBlackFlashCards = new Set();
 
 /** Save DC of the creature that applied an effect (for OverTime repeat saves baked into the compendium data). */
+/**
+ * Where an applied effect came from. Midi-QOL and older dnd5e fill `origin`; dnd5e 6 on Foundry 14 applies effects
+ * from the chat card with `system.origin.{activity|item|actor}` and may leave `origin` empty.
+ */
+function effectOriginUuid(effect) {
+  const o = effect?.system?.origin ?? {};
+  return effect?.origin || o.activity || o.item || o.actor || null;
+}
+
 function originSaveDC(effect) {
   let origin = null;
-  try { origin = effect?.origin ? fromUuidSync(effect.origin) : null; } catch { origin = null; }
+  try { origin = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; } catch { origin = null; }
   const item=origin?.documentName==="Item"?origin:origin?.item;
   const actor = item?.actor ?? origin?.actor ?? (origin?.documentName === "Actor" ? origin : null);
   const dc = Number(actor?.system?.attributes?.spell?.dc) || Number(actor?.system?.attributes?.spelldc);
@@ -13431,14 +13440,14 @@ function originSaveDC(effect) {
 /** CE modifier of the effect's origin actor (JJKORIGINCEMOD placeholder, e.g. Cursed Buds drain). */
 function originCEMod(effect) {
   let item = null;
-  try { item = effect?.origin ? fromUuidSync(effect.origin) : null; } catch { item = null; }
+  try { item = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; } catch { item = null; }
   const actor = item?.actor ?? (item?.documentName === "Actor" ? item : null);
   return Math.max(1, Number(actor?.system?.abilities?.[actor ? ceAbility(actor) : "wis"]?.mod) || 1);
 }
 
 function originLevel(effect) {
   let item = null;
-  try { item = effect?.origin ? fromUuidSync(effect.origin) : null; } catch { item = null; }
+  try { item = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; } catch { item = null; }
   const actor = item?.actor ?? (item?.documentName === "Actor" ? item : null);
   return Math.max(1, Number(actor?.system?.details?.level) || Number(actor?.system?.details?.cr) || 1);
 }
@@ -13447,7 +13456,7 @@ function originLevel(effect) {
 const LAST_SCALING = new Map();
 function originItem(effect) {
   let doc = null;
-  try { doc = effect?.origin ? fromUuidSync(effect.origin) : null; } catch { doc = null; }
+  try { doc = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; } catch { doc = null; }
   return doc?.documentName === "Item" ? doc : (doc?.item ?? null);
 }
 function originScaling(effect) {
@@ -14174,7 +14183,7 @@ async function executionEvasion(actor) {
   const dmg = 2 * limbThreshold(actor, limb);
   const hp = Number(actor.system.attributes?.hp?.value) || 0;
   await actor.update({ "system.attributes.hp.value": Math.max(0, hp - dmg) });
-  const executed = actor.effects.filter((e) => /Executed|Ejecutad/i.test(e.name) || (e.statuses?.has?.("dead") && /Sentencing|Sentencia/i.test(String(e.origin ?? "") + e.name)));
+  const executed = actor.effects.filter((e) => /Executed|Ejecutad/i.test(e.name) || (e.statuses?.has?.("dead") && /Sentencing|Sentencia/i.test(String(effectOriginUuid(e) ?? "") + e.name)));
   if (executed.length) await actor.deleteEmbeddedDocuments("ActiveEffect", executed.map((e) => e.id));
   await setLimb(actor, limb.key, "lost");
   await chat(actor, `<p><strong>${t("Opt.executionEvasion.Name")}</strong>: ${t("Opt.Evasion.Done", { name: esc(actor.name), limb: t(`Limb.${limb.key}`), n: dmg })}</p>`);
@@ -16131,39 +16140,55 @@ const {
 });
 
 /* ---- Faceless God: Mental Corruption ----
- * The "+5% / +10% / +25% / −5%" effects of Madness Inducement stack on the creature. The active GM keeps one
- * summary effect ("Mental Corruption N%") with the table rows reached: AC, saves, passive Perception, skill checks, charmed. */
+ * Each "+5% / +10% / +25% / −5%" effect of Madness Inducement is a one-off marker: the active GM adds it to a ledger on
+ * the creature (flags.jjk5e.mentalCorruption = {up, down, mania}) and deletes it, so applying the same effect again
+ * (dnd5e and Midi-QOL refresh an effect that is already there) still stacks. One summary effect ("Mental Corruption N%")
+ * carries the table rows reached; deleting it clears the corruption. */
 const corruptionDelta = (effect) => Number(effect?.flags?.[MODULE_ID]?.mentalCorruption) || 0;
-const corruptionBusy = new Set();
-async function syncMentalCorruption(actor) {
-  if (!actor || actor.documentName !== "Actor" || !isActiveGM() || corruptionBusy.has(actor.uuid)) return;
-  corruptionBusy.add(actor.uuid);
-  try {
-    const deltas = actor.effects.filter((e) => corruptionDelta(e)).map(corruptionDelta);
-    const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState);
-    if (!deltas.length) { if (summary) await summary.delete(); return; }
-    const total = corruptionTotal(deltas);
-    const stage = corruptionStage(total);
-    // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
-    const mania = actor.effects.some((e) => corruptionDelta(e) > 0 && originActor(e)?.items?.some?.((i) => /^true mania$/i.test(baseName(i))));
-    const exhaustion = mania ? corruptionExhaustion(total) : 0;
-    const data = {
-      name: `Mental Corruption ${total}%`, img: "icons/svg/daze.svg",
-      changes: stage.changes, statuses: stage.statuses,
-      description: stage.notes.length ? `<ul>${stage.notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "",
-      [`flags.${MODULE_ID}.mentalCorruptionState`]: total,
-      [`flags.${MODULE_ID}.tempExhaustion`]: exhaustion || null
-    };
-    const prevExhaustion = Number(summary?.flags?.[MODULE_ID]?.tempExhaustion) || 0;
-    // Temporary exhaustion is added when the effect is created and removed when it is deleted: a new level means a new effect.
-    if (summary && prevExhaustion !== exhaustion) { await summary.delete(); }
-    else if (summary) { if (summary.flags[MODULE_ID].mentalCorruptionState !== total) await summary.update(data); return; }
-    await actor.createEmbeddedDocuments("ActiveEffect", [foundry.utils.expandObject(data)]);
-  } catch (err) { console.warn(`${MODULE_ID} | mental corruption`, err); }
-  finally { corruptionBusy.delete(actor.uuid); }
+const corruptionQueue = new Map();
+function queueCorruption(actor, fn) {
+  const prev = corruptionQueue.get(actor.uuid) ?? Promise.resolve();
+  const next = prev.then(fn).catch((err) => console.warn(`${MODULE_ID} | mental corruption`, err));
+  corruptionQueue.set(actor.uuid, next);
+  return next;
 }
-Hooks.on("createActiveEffect", (effect) => { if (corruptionDelta(effect)) syncMentalCorruption(effect.parent); });
-Hooks.on("deleteActiveEffect", (effect) => { if (corruptionDelta(effect)) syncMentalCorruption(effect.parent); });
+async function addMentalCorruption(effect) {
+  const actor = effect.parent, delta = corruptionDelta(effect);
+  if (!delta || actor?.documentName !== "Actor" || !isActiveGM()) return;
+  const mania = delta > 0 && !!originActor(effect)?.items?.some?.((i) => /^true mania$/i.test(baseName(i)));
+  await queueCorruption(actor, async () => {
+    const led = { up: 0, down: 0, mania: false, ...(actor.getFlag(MODULE_ID, "mentalCorruption") ?? {}) };
+    if (delta > 0) led.up = Math.min(100, led.up + delta); else led.down += -delta;
+    led.mania ||= mania;
+    await actor.setFlag(MODULE_ID, "mentalCorruption", led);
+    if (actor.effects.has(effect.id)) await effect.delete({ jjk5eCorruption: true });
+    await writeCorruptionSummary(actor, led);
+  });
+}
+async function writeCorruptionSummary(actor, led) {
+  const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState !== undefined);
+  const total = corruptionTotal([led.up, -led.down]);
+  const stage = corruptionStage(total);
+  // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
+  const exhaustion = led.mania ? corruptionExhaustion(total) : 0;
+  const data = fxData({
+    name: `Mental Corruption ${total}%`, img: "icons/svg/daze.svg", changes: stage.changes, statuses: stage.statuses,
+    description: stage.notes.length ? `<ul>${stage.notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "",
+    flags: { [MODULE_ID]: { mentalCorruptionState: total, tempExhaustion: exhaustion || null } }
+  });
+  const prevExhaustion = Number(summary?.flags?.[MODULE_ID]?.tempExhaustion) || 0;
+  // Temporary exhaustion is added when the effect is created and removed when it is deleted: a new level means a new effect.
+  if (summary && prevExhaustion === exhaustion) return summary.update(data);
+  if (summary) await summary.delete({ jjk5eCorruption: true });
+  return actor.createEmbeddedDocuments("ActiveEffect", [data]);
+}
+Hooks.on("createActiveEffect", (effect) => { if (corruptionDelta(effect)) addMentalCorruption(effect); });
+Hooks.on("deleteActiveEffect", (effect, options) => {
+  // Deleting the summary by hand (or a long-rest cleanse) clears the corruption.
+  if (options?.jjk5eCorruption || effect.flags?.[MODULE_ID]?.mentalCorruptionState === undefined || !isActiveGM()) return;
+  const actor = effect.parent;
+  if (actor?.documentName === "Actor") queueCorruption(actor, () => actor.unsetFlag(MODULE_ID, "mentalCorruption"));
+});
 
 /** The actor behind an applied effect's origin (item or activity uuid). */
 function originActor(effect) { return originItem(effect)?.actor ?? null; }
@@ -16174,11 +16199,11 @@ async function frostbiteOn(effect) {
   const item = originItem(effect);
   if (item?.flags?.[MODULE_ID]?.technique !== "Ice Formation") return;
   if (!item.actor?.items?.some?.((i) => /^frostbite$/i.test(baseName(i)))) return;
-  await effect.parent.createEmbeddedDocuments("ActiveEffect", [{
+  await effect.parent.createEmbeddedDocuments("ActiveEffect", [fxData({
     name: "Frostbite", img: item.img, origin: effect.origin, changes: frostbiteChanges(),
     description: "<p>Restrained by the ice: 1 temporary level of exhaustion and −2 to attack rolls and ability checks.</p>",
     flags: { [MODULE_ID]: { frostbiteOf: effect.id, tempExhaustion: 1 } }
-  }]);
+  })]);
 }
 async function frostbiteOff(effect) {
   if (!isActiveGM() || effect.parent?.documentName !== "Actor") return;
@@ -16187,3 +16212,17 @@ async function frostbiteOff(effect) {
 }
 Hooks.on("createActiveEffect", (effect) => { frostbiteOn(effect).catch((err) => console.warn(`${MODULE_ID} | frostbite`, err)); });
 Hooks.on("deleteActiveEffect", (effect) => { frostbiteOff(effect).catch((err) => console.warn(`${MODULE_ID} | frostbite`, err)); });
+
+/* ---- Exhaustion levels as an outcome (failed saves of Gravity System, Hollow Purple, Shears of Three Fates…) ----
+ * An effect with flags.jjk5e.addExhaustion is a one-off: the active GM adds real levels and removes the marker, so
+ * applying it again stacks (dnd5e and Midi-QOL refresh an effect that is already there) and a long rest recovers them. */
+async function addExhaustionOutcome(effect) {
+  const n = Math.trunc(Number(effect?.flags?.[MODULE_ID]?.addExhaustion)) || 0;
+  const actor = effect?.parent;
+  if (n <= 0 || actor?.documentName !== "Actor" || !isActiveGM()) return;
+  const cur = Number(actor.system?.attributes?.exhaustion) || 0;
+  await actor.update({ "system.attributes.exhaustion": Math.min(6, cur + n) });
+  if (actor.effects.has(effect.id)) await effect.delete();
+  await chat(actor, `<p><strong>${esc(effect.name)}</strong>: ${t("Exhaustion.Added", { n, total: Math.min(6, cur + n) })}</p>`);
+}
+Hooks.on("createActiveEffect", (effect) => { addExhaustionOutcome(effect).catch((err) => console.warn(`${MODULE_ID} | exhaustion`, err)); });

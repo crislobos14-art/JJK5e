@@ -240,7 +240,8 @@ export function createDomainLifecycle({
   }
 
   function fromTechnique(effect, origins) {
-    const origin = String(effect?.origin ?? "");
+    const o = effect?.system?.origin ?? {};
+    const origin = String(effect?.origin || o.activity || o.item || "");
     return !!origin && origins.some((uuid) => origin === uuid || origin.startsWith(`${uuid}.`));
   }
 

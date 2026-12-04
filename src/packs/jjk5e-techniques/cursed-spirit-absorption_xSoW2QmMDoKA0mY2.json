@@ -363,7 +363,7 @@
    "spellFrom": "feat",
    "automationNotes": "Summon a stored spirit: action, CE = its CR. Eating a curse above your level: CON save, DC 5 + CR (raise the DC in the dialog by the CR). Failure: use the indigestion activity (scale = the curse's CR). Every 10 spirits eaten: WIS DC 10.",
    "automation": "automated",
-   "rev": "8219c19f0b"
+   "rev": "cb70a1f315"
   }
  },
  "folder": "f8ljC8WN5acnKcA4",
@@ -394,19 +394,16 @@
    "name": "Spirit glut (+1 exhaustion)",
    "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "1"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 1
+    }
+   },
    "_key": "!items.effects!xSoW2QmMDoKA0mY2.1Sw1mfha1ebCrjdR"
   },
   {
@@ -414,19 +411,16 @@
    "name": "Indigestion (+2 exhaustion)",
    "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "2"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 2
+    }
+   },
    "_key": "!items.effects!xSoW2QmMDoKA0mY2.jNBrP4KE5BoxniXH"
   },
   {
@@ -434,19 +428,16 @@
    "name": "Spirit glut (+2 exhaustion)",
    "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "2"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 2
+    }
+   },
    "_key": "!items.effects!xSoW2QmMDoKA0mY2.buBDHXyiYxJE6dAg"
   },
   {
@@ -454,19 +445,16 @@
    "name": "Spirit glut (+3 exhaustion)",
    "img": "modules/jjk5e/icons/techniques/cursed-spirit-manipulation.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "3"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 3
+    }
+   },
    "_key": "!items.effects!xSoW2QmMDoKA0mY2.K3OzerkAbn5sUNjR"
   }
  ]

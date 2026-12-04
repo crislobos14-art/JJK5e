@@ -56,7 +56,7 @@
    "prereq": {
     "level": 6
    },
-   "rev": "ec872b8449"
+   "rev": "bae10ca5eb"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -113,6 +113,12 @@
      "mode": 4,
      "value": "24",
      "priority": null
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "poison"
     }
    ],
    "disabled": false,

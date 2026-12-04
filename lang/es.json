@@ -2432,6 +2432,9 @@
       "Defensive": "Defensiva",
       "Fist": "Puño",
       "DefensiveEffect": "Arma defensiva (+1 CA)"
+    },
+    "Exhaustion": {
+      "Added": "gana {n} nivel(es) de agotamiento (ahora {total})."
     }
   }
 }

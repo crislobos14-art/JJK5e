@@ -195,7 +195,7 @@
    },
    "automationNotes": "Fail by 5+: gain 1 exhaustion level (GM). No effect on creatures without water.",
    "automation": "automated",
-   "rev": "574f6501ba"
+   "rev": "0d1191597c"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -207,19 +207,16 @@
    "name": "Dehydrated (+1 exhaustion)",
    "img": "modules/jjk5e/icons/techniques/disaster-tides.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "priority": 20,
-     "value": "1"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "addExhaustion": 1
+    }
+   },
    "_key": "!items.effects!JP0V3A2SfLlehDRP.nLdualRoPXBSSrTN"
   }
  ]
