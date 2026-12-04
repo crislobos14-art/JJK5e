@@ -3358,7 +3358,9 @@ function domainPotencyPart(actor, item, parts) {
 function onPreRollDamage(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   // Technique counters (charges, Hair Pin dice, Tsunami) set the dice count first: crits and potency build on it.
-  try { game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config); } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  try {
+    if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
+  } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
   maximumDamagePart(config, message);
   const tiers = actorOutput(actor).tiers;
   if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
@@ -6405,6 +6407,7 @@ Hooks.once("init", () => {
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
+    amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
     openGMStart, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
@@ -11456,6 +11459,15 @@ function canUseDomainActivity(actor, activity) {
   if (!domainActivities(actor).some((a) => a.id === activity.id)) return false;
   if (/initiative\s*20/i.test(activity.name ?? "") && sureHitBlocked(actor)) return false;
   return true;
+}
+function amberDomainTick(actor, activity) {
+  if (activity?.item?.flags?.jjk5e?.amberCharges?.[activity.id] !== "domain" || !canUseDomainActivity(actor, activity)) return null;
+  const state = getDomain(actor);
+  const scene = game.scenes?.get?.(state.sceneId);
+  const combat = game.combat;
+  const tick = combat?.started ? `${combat.id}:${combat.round}` : Math.floor((Number(game.time?.worldTime) || 0) / 6);
+  return { key: `${state.openingId}:${tick}`,
+    tokens: [...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token)) };
 }
 async function runDomainActivity(actor, id) {
   if (!actor?.isOwner || !getDomain(actor)?.open || !domainOpen(actor)) return false;

@@ -8371,6 +8371,29 @@ def complex_technique_followup(S):
 TECHNIQUES["_complex-followup"] = complex_technique_followup
 
 
+def amber_target_charges(S):
+    ld = S.get("Lightning Discharge", technique="Mythical Beast Amber")
+    flags = ld["flags"]["jjk5e"]
+    flags.pop("trackerUse", None)
+    flags.pop("trackerDice", None)
+    flags["amberCharges"] = {"nLT3My6KdTKAjUHm": "mark", "ixdRf2qdEBTsV0aX": "bolt"}
+    mark_activity = ld["system"]["activities"]["nLT3My6KdTKAjUHm"]
+    mark_activity["effects"] = []
+    ld["effects"] = [effect for effect in ld["effects"] if effect["_id"] != "keuOZh487XpNQEGh"]
+    note(ld, "After an Electric Energy hit, select the creature and use Positive charge. Charge stacks expire individually after 1 minute. Select the same target when rolling the bolt from an older dnd5e chat card. At 11th level, resolve Limb Damage at the table.")
+
+    domain = S.get("Domain Expansion: Lightning God’s Realm", technique="Mythical Beast Amber")
+    domain["flags"]["jjk5e"]["amberCharges"] = {"nwtK0vlUy47TnaAw": "domain"}
+    tick = domain["system"]["activities"]["nwtK0vlUy47TnaAw"]
+    tick["target"] = SELF
+    tick["effects"] = []
+    domain["effects"] = [effect for effect in domain["effects"] if effect["_id"] != "mawsJijJeqhGKIip"]
+    note(domain, "Use the initiative 20 activity once per round. It adds three charges to each eligible token in the active domain, without the normal per-target cap.")
+
+
+TECHNIQUES["_amber-target-charges"] = amber_target_charges
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

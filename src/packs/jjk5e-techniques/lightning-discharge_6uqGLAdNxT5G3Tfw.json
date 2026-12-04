@@ -108,12 +108,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "keuOZh487XpNQEGh",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -161,48 +156,16 @@
    "technique": "Mythical Beast Amber",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Charges are counted in the JJK panel (max 2 × CE modifier, cleared when combat ends). Positive charge adds one; the bolt rolls 1d12 per charge and clears them. At 11th: roll on the Limb Damage table.",
+   "automationNotes": "After an Electric Energy hit, select the creature and use Positive charge. Charge stacks expire individually after 1 minute. Select the same target when rolling the bolt from an older dnd5e chat card. At 11th level, resolve Limb Damage at the table.",
    "automation": "partial",
-   "rev": "b647622ead",
-   "trackerUse": {
-    "nLT3My6KdTKAjUHm": {
-     "tracker": "charges",
-     "op": "add",
-     "n": 1
-    }
-   },
-   "trackerDice": {
-    "ixdRf2qdEBTsV0aX": {
-     "tracker": "charges",
-     "die": "d12",
-     "after": "zero",
-     "need": 1
-    }
+   "rev": "6cb53b8211",
+   "amberCharges": {
+    "nLT3My6KdTKAjUHm": "mark",
+    "ixdRf2qdEBTsV0aX": "bolt"
    }
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",
  "_key": "!items!6uqGLAdNxT5G3Tfw",
- "effects": [
-  {
-   "_id": "keuOZh487XpNQEGh",
-   "name": "Positive charge",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>One charge (stack one effect per charge, max 2 × CE mod).</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 10
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!6uqGLAdNxT5G3Tfw.keuOZh487XpNQEGh"
-  }
- ]
+ "effects": []
 }

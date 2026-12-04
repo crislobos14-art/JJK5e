@@ -9,7 +9,9 @@ globalThis.Hooks ??= { once() {}, on() {} };
 const chats = [];
 globalThis.ChatMessage = { create: async (d) => { chats.push(d); return d; }, getSpeaker: ({ actor }) => ({ alias: actor?.name }) };
 globalThis.game = { i18n: { lang: "en" }, user: { id: "p1", isGM: false }, users: [], modules: { get: () => ({ active: false }) } };
-globalThis.foundry = { utils: { hasProperty: () => false } };
+let nextChargeId = 0;
+globalThis.foundry = { utils: { hasProperty: () => false, randomID: () => String(++nextChargeId) } };
+globalThis.ui = { notifications: { warn() {} } };
 const tt = await import("../scripts/jjk-technique-trackers.mjs");
 
 const pack = JSON.parse(fs.readFileSync(path.join(ROOT, "data/jjk5e-techniques.json"), "utf8")).documents;
@@ -48,9 +50,13 @@ const act = (a, itemName, activityName) => {
 const def = (a, id) => tt.trackersFor(a).find((d) => d.id === id);
 const val = (a, id) => tt.readState(a, def(a, id)).value;
 
-test("2.18 · Lightning Discharge: charges come from Positive charge and the bolt rolls one d12 each", async () => {
+test("Legacy Lightning Discharge copies still support their global charge counter", async () => {
   const a = actor("Mythical Beast Amber", ["Lightning Discharge"]);
   const bolt = act(a, "Lightning Discharge", /Discharge bolt/), charge = act(a, "Lightning Discharge", /Positive charge/);
+  const flags = bolt.item.flags.jjk5e;
+  delete flags.amberCharges;
+  flags.trackerUse = { [charge.id]: { tracker: "charges", op: "add", n: 1 } };
+  flags.trackerDice = { [bolt.id]: { tracker: "charges", die: "d12", after: "zero", need: 1 } };
   assert.match(tt.blockReason(a, bolt), /0 of 1/);
   for (let i = 0; i < 6; i++) await tt.onActivityUsed(charge);
   assert.equal(val(a, "charges"), 6);
@@ -58,6 +64,56 @@ test("2.18 · Lightning Discharge: charges come from Positive charge and the bol
   assert.equal(tt.diceFormula(a, bolt, "1d12"), "6d12");
   await tt.onDamageRolled([], { subject: bolt });
   assert.equal(val(a, "charges"), 0);
+});
+
+test("Lightning Discharge keeps separate caps, per-charge expiry and the damage card's original target", async () => {
+  const a = actor("Mythical Beast Amber", ["Lightning Discharge"], { ce: 1 });
+  const bolt = act(a, "Lightning Discharge", /Discharge bolt/), mark = act(a, "Lightning Discharge", /Positive charge/);
+  const target = (id, name) => ({ document: { uuid: `Scene.s.Token.${id}`, name }, actor: {} });
+  const first = target("first", "First Creature"), second = target("second", "Second Creature");
+  const add = token => tt.onActivityUsed(mark, { jjkAmberMark: { uuid: token.document.uuid, name: token.document.name } });
+  game.time = { worldTime: 100 };
+  assert.match(tt.blockReason(a, mark, [first, second]), /exactly one/);
+  assert.match(tt.blockReason(a, bolt, [first]), /no positive charges/);
+  assert.equal(await add(first), true);
+  game.time.worldTime = 125;
+  assert.deepEqual(await Promise.all([add(first), add(second), add(first)]), [true, true, false]);
+  assert.match(tt.blockReason(a, mark, [first]), /limit \(2\)/);
+  assert.equal(tt.blockReason(a, mark, [second]), "");
+  assert.match(tt.panelSection(a), /First Creature · 2d12/);
+  game.time.worldTime = 160;
+  game.user.targets = new Set([second]);
+  game.messages = new Map([["card", { flags: { jjk5e: { amberChargeTarget: first.document.uuid } } }]]);
+  const config = { subject: bolt, rolls: [{ parts: ["1d12", "2"] }] };
+  tt.onPreRollDamage(config, { data: { "flags.dnd5e.originatingMessage": "card" } });
+  assert.deepEqual(config.rolls[0].parts, ["1d12", "2"], "the first charge expired after exactly one minute");
+  assert.equal(config.rolls[0].options.jjkAmberDischarge.uuid, first.document.uuid);
+  assert.equal(await add(first), true, "a new charge arrives while the damage dialog is open");
+  assert.equal(await tt.onDamageRolled(config.rolls, { subject: bolt }), true);
+  assert.equal(await tt.onDamageRolled(config.rolls, { subject: bolt }), false, "duplicate result cannot clear new charges");
+  assert.match(tt.panelSection(a), /First Creature · 1d12/);
+  assert.match(tt.panelSection(a), /Second Creature · 1d12/);
+  game.time.worldTime = 200;
+  assert.equal(tt.onPreRollDamage({ subject: bolt, rolls: [{ parts: ["1d12"] }] }, {
+    data: { system: { targets: [second.document] } }
+  }), false, "expired targets cannot roll a bolt");
+});
+
+test("Lightning God's Realm applies three charges per creature without the normal cap or a duplicate tick", async () => {
+  const a = actor("Mythical Beast Amber", ["Lightning Discharge", "Domain Expansion: Lightning God’s Realm"], { ce: 1 });
+  const tick = act(a, "Domain Expansion: Lightning God’s Realm", /Initiative 20/);
+  const tokens = [{ uuid: "Scene.s.Token.one", name: "One" }, { uuid: "Scene.s.Token.two", name: "Two" }];
+  game.time = { worldTime: 4 };
+  const oldModules = game.modules;
+  let key = "domain:1";
+  game.modules = { get: () => ({ api: { amberDomainTick: () => ({ key, tokens }) } }) };
+  try {
+    assert.deepEqual(await Promise.all([tt.onActivityUsed(tick), tt.onActivityUsed(tick)]), [true, false]);
+    key = "domain:2";
+    assert.equal(await tt.onActivityUsed(tick), true);
+    assert.match(tt.panelSection(a), /One · 6d12/);
+    assert.match(tt.panelSection(a), /Two · 6d12/);
+  } finally { game.modules = oldModules; }
 });
 
 test("2.18 · Tsunami: the wall loses 50 ft and 1d10 each turn and ends at 0 ft", async () => {
