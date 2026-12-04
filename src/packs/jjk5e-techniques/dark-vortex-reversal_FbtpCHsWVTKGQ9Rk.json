@@ -266,7 +266,7 @@
    "spellFrom": "feat",
    "automationNotes": "Concentration, 1 minute. Maintain: repeat the save as an action. Absorb (reaction): rolls the vortex dice; reduce the damage by that much (0 nullifies it; a melee weapon below Grade 1 is destroyed). Not automatic: the 10-ft pull on a failed save, and the Limb Removing Effect at Maximum Output.",
    "automation": "partial",
-   "rev": "f8f9d9b32a",
+   "rev": "ee7d879814",
    "dmgScale": {
     "z0ZuXBlsQJj8QDH1": [
      [
@@ -308,7 +308,8 @@
    "damageReaction": {
     "activity": "DarkVortexAbsorb",
     "formula": "(6 + 4 * floor(min(@details.level, 6) / 6) + 4 * floor(min(@details.level, 11) / 11) + 4 * floor(min(@details.level, 18) / 18))d10",
-    "label": "Absorb (while maintaining the vortex)"
+    "label": "Absorb (while maintaining the vortex)",
+    "whileConcentrating": true
    }
   }
  },

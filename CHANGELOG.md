@@ -1,4 +1,23 @@
 # Changelog
+## 2.30.1 - Correcciones de la automatización de mesa
+- **«Falla por 5 o más»:**
+  - El resultado extra ya no se aplica dos veces si se repite la salvación o la tarjeta.
+  - Sin Midi se usa la CD real de la salvación.
+  - Con Midi se reconoce al objetivo aunque Midi lo guarde como ficha o como documento.
+  - Funciona con varios DJ conectados.
+- **Efectos de cada turno sin Midi:**
+  - Cada tarjeta se resuelve una sola vez, aunque otro dueño la pulse o la página se recargue. Si se cancela la tirada, el botón sigue disponible.
+  - Si el DJ vuelve atrás un turno, ya no se repiten las tarjetas.
+  - Después de recargar se avisa también del final del turno anterior.
+  - Las fórmulas con datos que un PNJ no tiene cuentan como 0 en lugar de fallar.
+  - El robo de EM de Cursed Bud ya no quita PG.
+  - Ya no salen tarjetas de solo recordatorio (Jackpot y Corrupción ya se gestionan aparte).
+- **Corrupción Mental:** bajar no pasa del mínimo (0, o 25 % por encima de 25 %), así que al volver a subir se nota de inmediato.
+- **Reacciones contra el daño:**
+  - Se devuelven primero los PG y después los PG temporales que absorbió el golpe, respetando el máximo efectivo.
+  - Absorb de Dark Vortex solo se ofrece mientras se mantiene la concentración en el vórtice.
+  - Flow aplica además su bono de daño residual.
+- **Sonidos:** una técnica que alcanza a varios objetivos hace sonar cada sonido una sola vez.
 ## 2.30.0 - Automatización de mesa: márgenes, turnos sin Midi, reacciones y sonidos
 - **«Si falla por 5 o más» automático:** el módulo resta la tirada de la CD y aplica el resultado extra. Funciona con Midi-QOL y con las salvaciones nativas de la tarjeta. Afecta a:
   - Gravity System y Dehydration: 1 nivel de agotamiento.

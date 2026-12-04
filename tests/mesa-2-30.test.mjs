@@ -83,3 +83,8 @@ test("damage reactions are declared with a formula and an existing activity", ()
     assert.ok(r.formula, d.name);
   }
 });
+
+test("2.30.1: an OverTime formula still holding a JJK placeholder is never rolled", () => {
+  assert.equal(parseOverTime("turn=start, damageRoll=2 * JJKORIGINLEVEL, damageType=necrotic, label=Sfumato").damageRoll, null);
+  assert.equal(parseOverTime("turn=start, damageRoll=2d6, damageType=slashing, label=Bleeding").damageRoll, "2d6");
+});

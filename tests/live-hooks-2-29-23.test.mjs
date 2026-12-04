@@ -97,7 +97,7 @@ test("2.30.0: a damage reaction spends its CE, rolls the reduction and gives the
       { name: "Kinetic Absorption", type: "feat", system: { activities: { onP8BwiFSEOWGej5: { _id: "onP8BwiFSEOWGej5", type: "utility", name: "Reaction (1 CE)" } } },
         flags: { jjk5e: { ceCosts: { onP8BwiFSEOWGej5: 1 }, damageReaction: { activity: "onP8BwiFSEOWGej5", formula: "5", label: "Kinetic Absorption" } } } }] });
   const item = a.items.find((i) => i.name === "Kinetic Absorption");
-  assert.equal(await J.useDamageReaction(a.uuid, item.id, 12), true);
+  assert.equal(await J.useDamageReaction(a.uuid, item.id, { hp: 12, temp: 0 }), true);
   assert.equal(a.system.attributes.hp.value, 15);
   const pool = a.items.find((i) => i.flags?.jjk5e?.cePool);
   assert.equal(Number(pool.system.uses.spent), 1);
@@ -113,4 +113,27 @@ test("2.30.0: Fortress's resistance ends with its temporary hit points", async (
   await a.update({ "system.attributes.hp.temp": 0 });
   await settle();
   assert.ok(!a.effects.some((e) => e.flags?.jjk5e?.endsWithTempHP));
+});
+
+test("2.30.1: the reduction gives back hit points first, then the temporary ones the hit ate", async () => {
+  const { env, J } = await setup();
+  const a = env.addActor({ type: "character", name: "PC", system: { attributes: { hp: { value: 18, max: 40, temp: 0 } } },
+    items: [{ name: "Flow Technique", type: "feat", system: { activities: { F1: { _id: "F1", type: "utility", name: "Flow" } } },
+      effects: [{ _id: "Resid", name: "Flow: residual damage", transfer: false }],
+      flags: { jjk5e: { damageReaction: { activity: "F1", formula: "6", label: "Flow", applyEffects: ["Resid"] } } } }] });
+  const item = a.items.find((i) => i.name === "Flow Technique");
+  assert.equal(await J.useDamageReaction(a.uuid, item.id, { hp: 2, temp: 3 }), true);
+  assert.equal(a.system.attributes.hp.value, 20);
+  assert.equal(a.system.attributes.hp.temp, 3);
+  assert.ok(a.effects.some((e) => e.name === "Flow: residual damage"));
+});
+
+test("2.30.1: lowering Mental Corruption stops at its floor, so a later rise shows", async () => {
+  const { env, J } = await setup();
+  const a = env.addActor({ type: "character", name: "PC", flags: { jjk5e: { mentalCorruption: { up: 30, down: 0, mania: false } } } });
+  await J.adjustCorruption(a, -5);
+  await J.adjustCorruption(a, -5);
+  assert.equal(a.getFlag("jjk5e", "mentalCorruption").down, 5);
+  await J.adjustCorruption(a, 5);
+  assert.equal(J.corruptionTotalOf(a), 30);
 });
