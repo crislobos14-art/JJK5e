@@ -1,4 +1,9 @@
 # Changelog
+## 2.29.18 - Dark and Light revisado contra Creeps and Curses
+Revisión de todas las actividades de Dark and Light y sus dotes. Daño, escalado, salvaciones, estados, costes, ventaja y Laser Light estaban bien. Se corrige:
+- **Defensive Constructs:** el escudo de luz no daba el +2 a la CA. Ahora la actividad lo aplica durante 1 minuto.
+- **Dark Vortex (Absorb):** la reacción tira el daño del vórtice (6d10, 10d10, 14d10 o 18d10 según nivel) para saber cuánto daño se reduce.
+- **Animaciones:** Dazzling Glare, el escudo y el panel de luz y el Light Speed como acción adicional tienen ya su propia animación.
 ## 2.29.17 - Pruebas dentro de Foundry
 - **Autoprueba del módulo (DJ):** está en Herramientas del DJ → «Autoprueba del módulo». Ejecuta pruebas dentro del mundo con actores temporales, que se borran al terminar, y envía el resultado al DJ por el chat. Comprueba:
   - los compendios;
