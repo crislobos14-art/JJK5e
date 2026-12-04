@@ -51,7 +51,11 @@
        "number": null,
        "denomination": null,
        "bonus": "",
-       "types": [],
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
        "custom": {
         "enabled": true,
         "formula": "@prof"
@@ -81,7 +85,7 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "3a29808304"
+   "rev": "0e3ef62755"
   }
  },
  "folder": "PMUUoKMzebFsTMdN",
