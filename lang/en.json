@@ -2353,7 +2353,8 @@
       "ReferenceNone": "The rules compendium is not available.",
       "ReferenceEmpty": "Nothing found for “{q}”.",
       "ReferenceFound": "{n} page(s) for “{q}”:",
-      "ImportOrPaste": "…or paste the JSON:"
+      "ImportOrPaste": "…or paste the JSON:",
+      "SelfTest": "Module self-test"
     },
     "CursedStrike": {
       "Activity": "Cursed Strike (1+ CE): +{dice} necrotic per CE"
