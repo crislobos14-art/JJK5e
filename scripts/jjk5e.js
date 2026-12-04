@@ -5564,6 +5564,52 @@ function offerCloneTransfer(actor, changes) {
 }
 
 /* -------------------------------------------- */
+/*  2.29.10: Unarmored Movement and @jjk roll data */
+/* -------------------------------------------- */
+
+// Unarmored Movement (Heavenly Restriction) only applies "while you are not wearing armor or wielding a shield".
+const isArmor = (i) => i?.type === "equipment" && ["light", "medium", "heavy", "shield"].includes(i.system?.type?.value);
+async function syncUnarmoredMovement(actor) {
+  if (!actor?.isOwner || actor.documentName !== "Actor") return;
+  const feature = actor.items.find((i) => baseName(i) === "Unarmored Movement");
+  const effect = feature?.effects?.find?.((e) => e.flags?.jjk5e?.scaleKey === "heavenly-restriction.unarmored-movement");
+  if (!effect) return;
+  const armored = actor.items.some((i) => isArmor(i) && i.system?.equipped);
+  if (effect.disabled !== armored) await effect.update({ disabled: armored });
+}
+for (const h of ["createItem", "updateItem", "deleteItem"]) {
+  Hooks.on(h, (item, changes, options, userId) => {
+    const uid = typeof options === "string" ? options : typeof changes === "string" ? changes : userId;
+    if (uid !== game.user.id || !isArmor(item) || item.parent?.documentName !== "Actor") return;
+    syncUnarmoredMovement(item.parent).catch((err) => reportError("unarmored movement", err));
+  });
+}
+
+/**
+ * Formula shortcuts: @jjk.cemod, @jjk.cedc, @jjk.ceattack, @jjk.ce, @jjk.cemax, @jjk.ability. Macros, other modules and
+ * homebrew items can use them instead of max(@abilities.wis.mod, @abilities.cha.mod).
+ */
+function jjkRollData(actor) {
+  const ability = ceAbility(actor);
+  const cemod = ceMod(actor);
+  const prof = Number(actor.system?.attributes?.prof) || 0;
+  const pool = findPool(actor);
+  return { ability, cemod, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0, cemax: pool ? poolMax(pool) : 0 };
+}
+Hooks.once("setup", () => {
+  const proto = CONFIG.Actor?.documentClass?.prototype;
+  if (!proto || proto.__jjk5eRollData || typeof proto.getRollData !== "function") return;
+  const original = proto.getRollData;
+  proto.getRollData = function (...args) {
+    const data = original.apply(this, args);
+    try { if (data && typeof data === "object" && this.system?.abilities && data.jjk === undefined) data.jjk = jjkRollData(this); }
+    catch (err) { console.warn(`${MODULE_ID} | roll data`, err); }
+    return data;
+  };
+  Object.defineProperty(proto, "__jjk5eRollData", { value: true });
+});
+
+/* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
 /* -------------------------------------------- */
 
@@ -9577,6 +9623,7 @@ Hooks.once("ready", () => {
     (async () => {
       for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) await convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
       setTimeout(() => autoUpdateAutomation().catch((err) => reportError("automation update", err)), 4000);
+      for (const a of game.actors ?? []) if (a.items?.some?.((i) => baseName(i) === "Unarmored Movement")) await syncUnarmoredMovement(a).catch(() => null);
     })();
   });
   Hooks.on("updateActor", (actor, changes) => {

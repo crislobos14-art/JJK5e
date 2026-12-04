@@ -50,7 +50,7 @@
  "flags": {
   "jjk5e": {
    "hrAbilityMax": true,
-   "rev": "774142e72c"
+   "rev": "de5a1e06e9"
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",
@@ -88,8 +88,85 @@
    "disabled": false,
    "transfer": true,
    "duration": {},
-   "description": "",
-   "flags": {},
+   "description": "<p>Ability score limit 25 at 1st level, +1 per level after 1st, up to 40 (updated by the module on level-up).</p>",
+   "flags": {
+    "jjk5e": {
+     "levelTable": {
+      "class": "*",
+      "keys": [
+       "system.abilities.str.max",
+       "system.abilities.dex.max",
+       "system.abilities.con.max"
+      ],
+      "table": [
+       [
+        1,
+        25
+       ],
+       [
+        2,
+        26
+       ],
+       [
+        3,
+        27
+       ],
+       [
+        4,
+        28
+       ],
+       [
+        5,
+        29
+       ],
+       [
+        6,
+        30
+       ],
+       [
+        7,
+        31
+       ],
+       [
+        8,
+        32
+       ],
+       [
+        9,
+        33
+       ],
+       [
+        10,
+        34
+       ],
+       [
+        11,
+        35
+       ],
+       [
+        12,
+        36
+       ],
+       [
+        13,
+        37
+       ],
+       [
+        14,
+        38
+       ],
+       [
+        15,
+        39
+       ],
+       [
+        16,
+        40
+       ]
+      ]
+     }
+    }
+   },
    "_key": "!items.effects!lAHOwbqmrsFjIdFx.QjyIsRFNM2eyGeZR"
   }
  ],
