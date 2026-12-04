@@ -574,6 +574,7 @@ function ceDiscountFactor(actor) {
   return actor.getFlag(MODULE_ID, "sixEyesNext") ? 0.1 : 1;
 }
 const hasReverseEnergyPact = actor => !!findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
+const SIX_EYES_DOUBLE_COST = new Set(["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"]);
 
 function activityEnergyProfile(actor, activity, usage = {}) {
   const flags = activity?.item?.flags?.jjk5e;
@@ -584,7 +585,7 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const innateTechnique = !!flags?.technique;
   const base = activityCost(activity, actor);
   let step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
-  if (step && flags?.technique === "Limitless" && name === "Teleportation") {
+  if (step && flags?.technique === "Limitless" && SIX_EYES_DOUBLE_COST.has(name)) {
     step = optionalCost(activity, step, actor, { ignoreNext: true });
   }
   const scaling = Number(usage.scaling ?? 0);
@@ -597,8 +598,11 @@ function activityEnergyProfile(actor, activity, usage = {}) {
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
   const adjusted = costsCE ? Math.max(1, nominal + vowDelta) : nominal;
   const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+  const blue = flags?.lapseBlue;
+  const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
+    (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
     (flags?.technique === "Ten Shadows" && activity.id === "sRX9BbTTQJ3Dyvq3" && step && actor &&
       1 + scaling > ceMod(actor)) ||
@@ -1325,13 +1329,23 @@ function goldenWeekBlocks(actor, activity) {
   return activity?.id === "kZc1uthKYagtyfvi" && activity.item?.flags?.jjk5e?.technique === "Golden Hour" &&
     !!actor?.effects?.some(effect => effect.flags?.jjk5e?.spellBuffActivity === "egehxj5u7W8TYE5K" && liveWard(effect));
 }
+function lapseBlueMoveAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.jjk5e?.lapseBlue?.move !== activity.id) return true;
+  return !!actor?.effects?.some(effect => {
+    if (!liveWard(effect) || !(effect.system?.type === "concentrating" || [...(effect.statuses ?? [])].includes("concentrating"))) return false;
+    const item = activity.item;
+    const origin = effectOriginUuid(effect);
+    return origin === item.uuid || origin === `${item.uuid}.Activity.${item.flags.jjk5e.lapseBlue.maximum}` ||
+      effect.flags?.dnd5e?.item?.id === item.id;
+  });
+}
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
   const flags = activity?.item?.flags?.jjk5e;
   if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
-  if (!reversalFollowUpAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
+  if (!reversalFollowUpAllowed(actor, activity) || !lapseBlueMoveAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
   if (game.combat?.started && (flags?.technique || isDamageReaction(activity)) && activityReaction(actor, activity)) {
     return !reactionSpent(actor, { recheck });
   }
@@ -1710,6 +1724,10 @@ function registerActivityHooks() {
     }
     if (!actionGate(actor,activity)) {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
+      return false;
+    }
+    if (!shadowTrapDomainAllowed(actor, activity)) {
+      ui.notifications.warn(t("Domain.ShadowTrapTarget"));
       return false;
     }
     if (isSummonDispelling(activity) && !prepareSummonDispelling(activity, usageConfig, dialog)) return false;
@@ -3366,6 +3384,7 @@ function onPreRollDamage(config, message) {
   try {
     if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
   } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  amberClawDamage(config, actor);
   maximumDamagePart(config, message);
   const tiers = actorOutput(actor).tiers;
   if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
@@ -3492,6 +3511,7 @@ const FINISHING_DOMAINS = new Set();
  */
 function jjkConsumptionGate(activity, usageConfig) {
   if (isSummonDispelling(activity) && !dispellingTarget(usageConfig)) return false;
+  if (!shadowTrapDomainAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
   const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
   if (trackerReason) {
     ui.notifications.warn(trackerReason);
@@ -11475,6 +11495,11 @@ function amberDomainTick(actor, activity) {
   return { key: `${state.openingId}:${tick}`,
     tokens: [...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token)) };
 }
+function shadowTrapDomainAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.jjk5e?.shadowTrapDomain !== activity.id) return true;
+  const targets = [...(game.user.targets ?? [])];
+  return targets.length === 1 && !!targets[0]?.actor && domainOpen(actor) && insideDomain(getDomain(actor), targets[0]);
+}
 async function runDomainActivity(actor, id) {
   if (!actor?.isOwner || !getDomain(actor)?.open || !domainOpen(actor)) return false;
   const activity = domainActivities(actor).find((a) => a.id === id);
@@ -14099,7 +14124,7 @@ function optionalCost(activity, base, actor, { ignoreNext = false } = {}) {
     if (/Hollow Purple/i.test(`${name} ${activity?.name ?? ""}`)) base += 5;
     else if (item?.flags?.jjk5e?.technique === "Limitless") {
       if (name === "Infinity") base = Math.max(base, 3);
-      else if (["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"].includes(name)) base *= 2;
+      else if (SIX_EYES_DOUBLE_COST.has(name)) base *= 2;
     }
   }
   if (!ignoreNext && item?.flags?.jjk5e?.technique && actor.getFlag?.(MODULE_ID, "costMinusNext")) base = Math.max(1, base - 1);
@@ -15087,9 +15112,26 @@ const amberEffects = (actor) => actor?.effects?.filter?.((e) => amberStageOf(e) 
 const amberCurrent = (actor) => amberEffects(actor).filter((e) => !e.disabled).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
 const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
 const amberDeactivating = new WeakSet();
+const AMBER_CLAW_TYPES = ["thunder", "lightning", "fire", "force", "cold"];
 const amberSuppressionEffect = (actor) => actor?.effects?.find?.(effect => !effect.disabled && !effect.isSuppressed &&
   Number.isSafeInteger(effect.flags?.jjk5e?.amberSuppression?.left));
 const isAmberSuppression = activity => activity?.id === AMBER_SUPPRESSION && activity.item?.flags?.jjk5e?.amberSuppression === true;
+
+function amberClawDamage(config, actor) {
+  const activity = config?.subject;
+  const attackType = activity?.attack?.type;
+  const roll = config?.rolls?.[0];
+  if (!roll || roll.options?.jjkAmberClaw || activity.type !== "attack" || attackType?.value === "ranged" ||
+      !amberCurrent(actor) || !amberItem(actor)?.flags?.jjk5e?.amberClaw) return;
+  const item = activity.item;
+  if (!countsAsUnarmed({ classification: attackType?.classification, name: baseName(item),
+    baseItem: item?.system?.type?.baseItem, properties: item?.system?.properties })) return;
+  const faces = /(?:^|[^\w.])\d*d(\d+)/i.exec(roll.parts?.[0] ?? "")?.[1];
+  if (faces) roll.parts.push(`1d${faces}`);
+  const type = AMBER_CLAW_TYPES.includes(roll.options?.type) ? roll.options.type : "lightning";
+  roll.options = { ...roll.options, type, types: [...AMBER_CLAW_TYPES], jjkAmberClaw: true };
+  config.rolls.push({ ...roll, parts: ["1d10"], options: { ...roll.options, type: "lightning", types: ["lightning"] } });
+}
 
 function amberUseAllowed(actor, activity) {
   if (activity?.item?.flags?.jjk5e?.technique !== "Mythical Beast Amber") return true;

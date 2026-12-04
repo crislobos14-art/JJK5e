@@ -162,6 +162,7 @@
       "ProfileRounds": "Condition rounds",
       "ProfileInvalid": "Invalid domain profile; nothing was changed.",
       "ProfileInside": "Inside",
+      "ShadowTrapTarget": "Select one eligible creature inside your active domain to skip the Acrobatics check.",
       "ProfileResponses": "Reaction responses",
       "ProfileSureHit": "Sure hit",
       "ProfileBlocked": "Blocked",

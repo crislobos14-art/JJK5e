@@ -7,6 +7,7 @@ Each technique has a function below, written from its manual text. The script ed
   python3 tools/technique-fixes.py --all
 """
 import hashlib, json, os, re, sys
+from copy import deepcopy
 
 ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 PACKS = {"jjk5e-techniques": "data/jjk5e-techniques.json", "jjk5e-feats": "data/jjk5e-feats.json",
@@ -8470,6 +8471,67 @@ def amber_suppression_concentration(S):
 
 
 TECHNIQUES["_amber-suppression-concentration"] = amber_suppression_concentration
+
+
+def lapse_blue_maximum(S):
+    item = S.get("Lapse Blue", technique="Limitless")
+    activity = item["system"]["activities"]["0XCLedJf9yzGwtvr"]
+    activity["duration"] = {"units": "round", "value": "1", "override": True}
+    activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    activity["description"] = {"chatFlavor": "Place the centre in a visible unoccupied space. Drag failed saves into Blue. At level 11, a failure by 5 or more takes maximum damage and is restrained."}
+    grapple = next(effect for effect in item["effects"] if effect["_id"] == "YaBVmd9NLkY17soF")
+    grapple["flags"]["jjk5e"]["condition"] = "grappled"
+    grapple["flags"].setdefault("dae", {})["specialDuration"] = ["turnStartSource"]
+    grapple["changes"][0]["value"] = "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Escape Lapse Blue"
+
+    sustained = act(item, "maximum-blue", "save", "Lapse Blue: Maximum Output (5+ CE)", "action",
+                    target=sphere("5 * (4 + max(1, @scaling))"), range=_r(30),
+                    save=deepcopy(activity["save"]),
+                    damage={"onSave": "half", "parts": [dice(2, 8, ["force"]), dice(5, 8, ["force"], scale=1)]},
+                    duration={"units": "minute", "value": "1", "concentration": True, "override": True})
+    sustained["damage"]["parts"][1]["scaling"]["mode"] = "whole"
+    sustained["description"] = {"chatFlavor": "Centre on a visible unoccupied space. Creatures that start a turn inside also save. The GM moves the creatures pulled into the sphere and clears their effects when concentration ends."}
+    maximum_grapple = fx(item, "maximum-blue-grapple", "Grappled (Maximum Output: Lapse Blue)", statuses=["grappled"], rounds=10,
+                         changes=[("flags.midi-qol.OverTime", 0, "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Escape Lapse Blue")])
+    apply(sustained, maximum_grapple)
+    cost(item, sustained, 5, 1, "max(0, @jjk.cemod - 5)")
+
+    move = item["system"]["activities"]["7ViH07o10Fb0QsyT"]
+    move["activation"]["condition"] = "While concentrating on Maximum Output: Lapse Blue"
+    move["description"] = {"chatFlavor": "Move the sphere up to 30 ft, along with the creatures stuck in it."}
+    item["flags"]["jjk5e"]["lapseBlue"] = {"cast": activity["_id"], "maximum": sustained["_id"], "move": move["_id"]}
+    note(item, "The pull radius is 5 ft per selected CE step, before discounts. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The GM resolves placement, pulling and moving creatures, repeat saves for creatures starting inside, and the maximum-damage and restraint result from level 11.")
+
+
+TECHNIQUES["_lapse-blue-maximum"] = lapse_blue_maximum
+
+
+def amber_cursed_claw(S):
+    item = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    item["flags"]["jjk5e"]["amberClaw"] = True
+    note(item, item["flags"]["jjk5e"]["automationNotes"] + " While Release is active, unarmed damage offers the five Cursed Claw types, one extra copy of its base damage die when present, and a separate 1d10 lightning.")
+
+
+TECHNIQUES["_amber-cursed-claw"] = amber_cursed_claw
+
+
+def shadow_manipulation_escape(S):
+    item = S.get("Shadow Manipulation", technique="Ten Shadows")
+    check = item["system"]["activities"]["mHQIg1Nb1IHki6pW"]
+    check["activation"]["condition"] = "Disadvantage in complete darkness or inside a veil"
+    trapped = next(effect for effect in item["effects"] if effect["_id"] == "ox7U9rokaQeYgWdN")
+    trapped["changes"] = [{"key": "flags.midi-qol.OverTime", "mode": 0,
+                           "value": "turn=end, saveAbility=JJKBEST_str_dex, saveDC=JJKORIGINDC, label=Escape the shadow", "priority": 20}]
+    domain = act(item, "trap-in-domain", "utility", "Trap in your shadow (2 CE): target inside your domain", "bonus",
+                 range=deepcopy(check["range"]), target=one_creature())
+    apply(domain, trapped["_id"])
+    domain["description"] = {"chatFlavor": "The target automatically fails the Acrobatics check inside your domain. Apply the linked effect to the target."}
+    cost(item, domain, 2)
+    item["flags"]["jjk5e"]["shadowTrapDomain"] = domain["_id"]
+    note(item, "Apply the trap on a failed Acrobatics check. Roll with disadvantage in darkness or a veil. Use the domain activity to skip that check for a target inside your domain. The escape reminder defaults to the stronger Strength or Dexterity save; the creature can opt to roll the other manually. Track load, breath and reappearance prone within 5 ft with the GM.")
+
+
+TECHNIQUES["_shadow-manipulation-escape"] = shadow_manipulation_escape
 
 
 if __name__ == "__main__":

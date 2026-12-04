@@ -65,6 +65,39 @@ test("Ten Shadows uses Acrobatics and Athletics checks and a distinct level-11 r
   assert.match(env.notes.at(-1)[1], /ActivityLevel/);
 });
 
+test("Shadow Manipulation skips Acrobatics in the user's domain and attaches an end-of-turn escape save", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Shadow Manipulation");
+  const caster = env.addActor({ items: [structuredClone(source),
+    { name: "Cursed Energy", type: "feat", system: { uses: { max: "10", spent: 0 } }, flags: { jjk5e: { cePool: true } } }] });
+  const victim = env.addActor();
+  victim.system.abilities.str.save = 2;
+  victim.system.abilities.dex.save = { value: 5 };
+  const item = caster.items.find(value => value.name === source.name);
+  const id = source.flags.jjk5e.shadowTrapDomain;
+  const trap = { ...source.system.activities[id], id, item, actor: caster };
+  assert.equal(trap.activation.type, "bonus");
+  assert.equal(env.jjk.activityEnergyProfile(caster, trap).cost, 2);
+  const scene = { id: "S", grid: { size: 100, distance: 5 }, tokens: [] };
+  env.game.scenes.set(scene.id, scene);
+  const target = { actor: victim, parent: scene, x: 100, y: 100, width: 1, height: 1 };
+  scene.tokens.push(target);
+  env.game.user.targets = new Set([target]);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", trap, {}), false);
+  await env.jjk.setKindEffect(caster, "domain", { name: "Domain", flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  await env.jjk.setDomain(caster, { open: true, openingId: "active", sceneId: scene.id, x: 0, y: 0, radius: 30 });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", trap, {}), true, JSON.stringify(env.notes.at(-1)));
+  target.x = 1000;
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", trap, {}), false);
+  const effect = { ...structuredClone(source.effects.find(entry => entry._id === trap.effects[0]._id)),
+    origin: item.uuid, parent: victim, updateSource(updates) { Object.assign(this, updates); } };
+  env.jjk.resolveOverTimeDC(effect, effect);
+  const escape = parseOverTime(effect.changes[0].value);
+  assert.deepEqual([escape.turn, escape.rollType, escape.ability, escape.saveRemove], ["end", "save", "dex", true]);
+});
+
 test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
   const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
   const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");
@@ -90,6 +123,39 @@ test("Limitless charges per range step for one or two travelers and preserves th
   assert.deepEqual([price(single, 6), price(pair, 6), price(circle)], [14, 28, 10]);
   await actor.createEmbeddedDocuments("Item", [{ name: "Six Eyes (Dormant)", type: "feat" }]);
   assert.deepEqual([price(single), price(pair), price(single, 6), price(pair, 6), price(circle)], [1, 2, 7, 14, 5]);
+});
+
+test("Maximum Output: Lapse Blue starts at 5 CE and permits moving only while concentrating", async () => {
+  const env = createEnv({ settings: { optionalRules: { sixEyesDependency: true } } });
+  await env.boot();
+  const source = technique("Lapse Blue");
+  const actor = env.addActor({ items: [structuredClone(source)], system: { abilities: { wis: { value: 24 } } } });
+  const item = actor.items.find(value => value.name === source.name);
+  const config = source.flags.jjk5e.lapseBlue;
+  const resolve = id => ({ ...source.system.activities[id], id, item, actor });
+  const normal = resolve(config.cast), maximum = resolve(config.maximum), move = resolve(config.move);
+  assert.equal(normal.duration.units, "round");
+  assert.deepEqual(maximum.duration, { units: "minute", value: "1", concentration: true, override: true });
+  assert.deepEqual(maximum.damage.parts.map(part => part.number), [2, 5]);
+  assert.equal(maximum.damage.parts[1].scaling.number, 1);
+  assert.equal(maximum.consumption.scaling.max, "max(0, @jjk.cemod - 5)");
+  const width = await new env.context.Roll(maximum.target.template.size, { scaling: 3 }).evaluate();
+  assert.equal(width.total, 35);
+  const profile = (activity, scaling) => env.jjk.activityEnergyProfile(actor, activity, { scaling });
+  assert.equal(profile(maximum, 2).cost, 14, "Six Eyes dependency also doubles the scaling CE");
+  assert.equal(profile(maximum, 3).blocked, "invalid");
+  assert.equal(profile(normal, 6).cost, 14);
+  await actor.update({ "system.abilities.wis.value": 18 });
+  assert.equal(profile(maximum, 0).blocked, "invalid", "the five-CE minimum also requires a sufficient modifier");
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", move, {}), false);
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ statuses: ["concentrating"], origin: "Item.other" }]);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", move, {}), false);
+  const [concentration] = await actor.createEmbeddedDocuments("ActiveEffect", [{
+    statuses: ["concentrating"], origin: `${item.uuid}.Activity.${config.maximum}`
+  }]);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", move, {}), true);
+  await concentration.update({ disabled: true });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", move, {}), false);
 });
 
 test("Shadow Clones spends CE on a bonus action and caps the count at the chosen CE modifier", async () => {
@@ -209,6 +275,39 @@ test("Amber saves while transformed and applies lasting exhaustion for success a
   assert.equal(stage5.type, "utility");
   assert.deepEqual(stage5.effects, []);
   assert.deepEqual(saves, [["con", 15, 2], ["con", 15, 2], ["con", 30, 5]]);
+});
+
+test("Cursed Claw modifies unarmed strikes and Fist weapons only while Amber is active", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ items: [structuredClone(technique("Mythical Beast Amber Release"))] });
+  const damage = (classification, properties = [], range = "melee", parts = ["2d6", "4"]) => {
+    const item = { name: "Attack item", type: "weapon", system: { properties } };
+    return { subject: { type: "attack", attack: { type: { classification, value: range } }, item, actor },
+      rolls: [{ parts, options: { type: "bludgeoning" } }] };
+  };
+  const ordinary = damage("unarmed");
+  env.Hooks.call("dnd5e.preRollDamageV2", ordinary, {}, {});
+  assert.equal(ordinary.rolls.length, 1);
+  await env.jjk.setAmberStage(actor, 1);
+  for (const config of [damage("unarmed"), damage("weapon", ["fist"])]) {
+    env.Hooks.call("dnd5e.preRollDamageV2", config, {}, {});
+    env.Hooks.call("dnd5e.preRollDamageV2", config, {}, {});
+    assert.deepEqual(config.rolls[0].parts, ["2d6", "4", "1d6"]);
+    assert.deepEqual([...config.rolls[0].options.types], ["thunder", "lightning", "fire", "force", "cold"]);
+    assert.equal(config.rolls[1].options.type, "lightning");
+    assert.deepEqual([...config.rolls[1].parts], ["1d10"]);
+    assert.equal(config.rolls.length, 2);
+  }
+  for (const config of [damage("weapon"), damage("unarmed", [], "ranged")]) {
+    env.Hooks.call("dnd5e.preRollDamageV2", config, {}, {});
+    assert.deepEqual(config.rolls[0].parts, ["2d6", "4"]);
+    assert.equal(config.rolls.length, 1);
+  }
+  const flat = damage("unarmed", [], "melee", ["1", "4"]);
+  env.Hooks.call("dnd5e.preRollDamageV2", flat, {}, {});
+  assert.deepEqual(flat.rolls[0].parts, ["1", "4"], "a flat damage formula has no die to double");
+  assert.deepEqual([...flat.rolls[1].parts], ["1d10"]);
 });
 
 test("Mythical Beast Suppression uses ordinary-equivalent rounds and relies on native concentration", async () => {
