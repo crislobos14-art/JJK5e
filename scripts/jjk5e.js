@@ -583,7 +583,10 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
   const base = activityCost(activity, actor);
-  const step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
+  let step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
+  if (step && flags?.technique === "Limitless" && name === "Teleportation") {
+    step = optionalCost(activity, step, actor, { ignoreNext: true });
+  }
   const scaling = Number(usage.scaling ?? 0);
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
@@ -597,6 +600,8 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
+    (flags?.technique === "Ten Shadows" && activity.id === "sRX9BbTTQJ3Dyvq3" && step && actor &&
+      1 + scaling > ceMod(actor)) ||
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));

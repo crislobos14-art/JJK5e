@@ -149,12 +149,12 @@
    "v32k7Qixy55vE2b9": {
     "_id": "v32k7Qixy55vE2b9",
     "type": "save",
-    "name": "Loud Blast area (Stage 2+): 6d6 thunder + deafened",
+    "name": "Loud Blast: thunder follow-up (no second action)",
     "sort": 300000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "After Loud Blast, hit or miss; center on the original target",
      "override": true
     },
     "consumption": {
@@ -192,8 +192,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -766,6 +766,9 @@
      "triggeredActivityConsume": false,
      "triggeredActivityConfigure": false,
      "triggeredActivityConditionText": ""
+    },
+    "description": {
+     "chatFlavor": "After the attack, hit or miss, resolve Loud Blast's thunder follow-up centered on the attack's target."
     }
    }
   },
@@ -816,9 +819,9 @@
     "cVKrpaZ3MezN66DU": 2,
     "mF6qqggdpt7QB4d9": 1
    },
-   "automationNotes": "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. Use the manual table for exhaustion on success and the stage's extra actions. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four.",
+   "automationNotes": "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. Use the manual table for exhaustion on success and the stage's extra actions. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four. After the Loud Blast attack, run its separate thunder follow-up even on a miss. Place the area on the attack's target.",
    "automation": "partial",
-   "rev": "d95c9ac4bf"
+   "rev": "bc5831e4d1"
   }
  },
  "effects": [

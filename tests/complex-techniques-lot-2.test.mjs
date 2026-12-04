@@ -76,6 +76,71 @@ test("Lightning Body adds the chosen CE ability to initiative, even when it is t
   assert.equal(roll.total, 2);
 });
 
+test("Limitless charges per range step for one or two travelers and preserves the prepared-circle price", async () => {
+  const env = createEnv({ settings: { optionalRules: { sixEyesDependency: true } } });
+  await env.boot();
+  const item = technique("Teleportation");
+  const actor = env.addActor();
+  const single = item.system.activities.JwvU7XUNyvApOkhe;
+  const pair = activities(item).find(activity => activity.target.affects.count === "2");
+  const circle = item.system.activities.At7bjdMzlox5qjrP;
+  const price = (activity, scaling = 0) => env.jjk.activityEnergyProfile(actor, { ...activity, id: activity._id, item }, { scaling }).cost;
+  assert.deepEqual([single.target.affects.type, single.target.affects.count, pair.activation.type], ["creature", "1", "action"]);
+  for (const activity of [single, pair]) assert.deepEqual(activity.consumption.scaling, { allowed: true, max: "" });
+  assert.deepEqual([price(single, 6), price(pair, 6), price(circle)], [14, 28, 10]);
+  await actor.createEmbeddedDocuments("Item", [{ name: "Six Eyes (Dormant)", type: "feat" }]);
+  assert.deepEqual([price(single), price(pair), price(single, 6), price(pair, 6), price(circle)], [1, 2, 7, 14, 5]);
+});
+
+test("Shadow Clones spends CE on a bonus action and caps the count at the chosen CE modifier", async () => {
+  const env = createEnv();
+  await env.boot();
+  const item = technique("Domain Expansion: Chimera Shadow Garden");
+  const actor = env.addActor({ system: { abilities: { wis: { value: 16 }, cha: { value: 20 } } },
+    flags: { jjk5e: { ceAbility: "wis" } } });
+  const clones = item.system.activities.sRX9BbTTQJ3Dyvq3;
+  const activity = { ...clones, id: clones._id, item, actor };
+  const profile = scaling => env.jjk.activityEnergyProfile(actor, activity, { scaling });
+  for (const scaling of [0, 1, 2]) {
+    assert.deepEqual([profile(scaling).cost, profile(scaling).blocked], [1 + scaling, null]);
+    const count = await new env.context.Roll(clones.roll.formula, { scaling: 1 + scaling }).evaluate();
+    assert.equal(count.total, 1 + scaling);
+  }
+  assert.equal(profile(3).blocked, "invalid");
+  assert.equal(activity.activation.type, "bonus");
+  assert.equal(activity.consumption.scaling.max, "max(0, @jjk.cemod - 1)");
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}), false, "requires the user's domain");
+  await actor.update({ "system.abilities.wis.value": 10 });
+  assert.equal(profile(0).blocked, "invalid", "no clones at a CE modifier of zero");
+});
+
+test("Loud Blast has an action for the lightning attack and a separate thunder save without another action", async () => {
+  const env = createEnv();
+  await env.boot();
+  const item = technique("Mythical Beast Amber Release");
+  const attack = item.system.activities.nnPZ4RpD5UlygSib;
+  const blast = item.system.activities.v32k7Qixy55vE2b9;
+  const actor = env.addActor({ items: [structuredClone(item)] });
+  const child = { ...blast, id: blast._id, item, actor };
+  assert.equal(attack.activation.type, "action");
+  assert.match(attack.description.chatFlavor, /hit or miss/);
+  assert.deepEqual([blast.activation.type, blast.activation.value], ["special", null]);
+  assert.deepEqual(blast.save.ability, ["con"]);
+  assert.equal(blast.save.dc.formula, "@jjk.cedc");
+  assert.equal(blast.target.template.size, "15");
+  assert.equal(blast.damage.onSave, "half");
+  assert.deepEqual([blast.damage.parts[0].number, blast.damage.parts[0].denomination, ...blast.damage.parts[0].types], [6, 6, "thunder"]);
+  const effect = item.effects.find(effect => effect._id === blast.effects[0]._id);
+  assert.equal(blast.effects[0].onSave, false);
+  assert.deepEqual(effect.statuses, ["deafened"]);
+  assert.deepEqual(effect.flags.dae.specialDuration, ["turnStartSource"]);
+  await env.jjk.setAmberStage(actor, 1);
+  assert.equal(env.jjk.amberUseAllowed(actor, child), false);
+  await env.jjk.setAmberStage(actor, 2);
+  assert.equal(env.jjk.amberUseAllowed(actor, child), true);
+  assert.equal(env.jjk.activityEnergyProfile(actor, child).cost, 0);
+});
+
 test("Amber checks stage before payment and scales the beam only up to four extra CE", async () => {
   const env = createEnv();
   await env.boot();

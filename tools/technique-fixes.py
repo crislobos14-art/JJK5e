@@ -8333,6 +8333,44 @@ def amber_initiative(S):
 TECHNIQUES["_amber-initiative"] = amber_initiative
 
 
+def complex_technique_followup(S):
+    teleport = S.get("Teleportation", technique="Limitless")
+    single = teleport["system"]["activities"]["JwvU7XUNyvApOkhe"]
+    single["name"] = "Teleport one creature (1 CE per 10 ft)"
+    single["target"] = one_creature()
+    single["activation"]["condition"] = "Yourself or one willing creature you touch"
+    cost(teleport, single, 1, 1)
+    pair = act(teleport, "paired-teleport", "utility", "Teleport two creatures (2 CE per 10 ft)", "action",
+               range=single["range"], target={"affects": {"type": "creature", "count": "2", "choice": True}, "override": True})
+    pair["activation"]["condition"] = "Two willing travelers, including yourself if desired; touch each other traveler"
+    cost(teleport, pair, 2, 2)
+    circle = teleport["system"]["activities"]["At7bjdMzlox5qjrP"]
+    circle["activation"]["condition"] = "One willing creature you touch; requires the binding vow and a prepared circle"
+    note(teleport, "Use the one- or two-traveler activity and set the number of 10-ft steps. The GM verifies touch, consent, destination and any prepared circle, then moves the tokens.")
+
+    garden = S.get("Domain Expansion: Chimera Shadow Garden", technique="Ten Shadows")
+    clones = garden["system"]["activities"]["sRX9BbTTQJ3Dyvq3"]
+    clones["name"] = "Shadow Clones (1+ CE; one clone per CE)"
+    clones["target"] = SELF
+    clones["activation"]["condition"] = "While inside your Chimera Shadow Garden"
+    clones["roll"] = {"formula": "max(1, @scaling)", "name": "Shadow clones to place", "prompt": False, "visible": True}
+    clones["description"] = {"chatFlavor": "Place the clones manually. Each has HP equal to your CE modifier and cannot spend CE or use your weapons."}
+    cost(garden, clones, 1, 1, "max(0, @jjk.cemod - 1)")
+    note(garden, garden["flags"]["jjk5e"]["automationNotes"] + " Pay for personal clones through Shadow Clones, then place them manually. The CE modifier caps the number created per use and sets each clone's HP.")
+
+    amber = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    attack = amber["system"]["activities"]["nnPZ4RpD5UlygSib"]
+    attack["description"] = {"chatFlavor": "After the attack, hit or miss, resolve Loud Blast's thunder follow-up centered on the attack's target."}
+    blast = amber["system"]["activities"]["v32k7Qixy55vE2b9"]
+    blast["name"] = "Loud Blast: thunder follow-up (no second action)"
+    blast["activation"].update(type="special", value=None, condition="After Loud Blast, hit or miss; center on the original target")
+    blast["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    note(amber, amber["flags"]["jjk5e"]["automationNotes"] + " After the Loud Blast attack, run its separate thunder follow-up even on a miss. Place the area on the attack's target.")
+
+
+TECHNIQUES["_complex-followup"] = complex_technique_followup
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args
