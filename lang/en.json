@@ -2283,7 +2283,8 @@
       "MultiAnyOption": "Any of its attacks",
       "MultiText": "The NPC makes {n} attacks with {name}.",
       "MultiAny": "The NPC makes {n} attacks.",
-      "Save": "Save"
+      "Save": "Save",
+      "CEGiven": "{n} sorcerer or shikigami NPC(s) got their cursed energy bar."
     },
     "Tools": {
       "Archetype": {

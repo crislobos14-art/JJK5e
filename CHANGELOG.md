@@ -1,4 +1,15 @@
 # Changelog
+## 2.29.20 - Barra de EM en todos los PNJ hechiceros y shikigami
+- **Shikigami del compendio:** los 12 de Ten Shadows traen ya su reserva de energía maldita, de 3 × VD + 4 (mínimo 4): Divine Dogs 5, Nue 7, Mahoraga 79, etc. Vengeful Spirit ya tenía la suya.
+- **Barra automática:** el DJ activo da la barra de EM a todo PNJ que la use y no la tenga:
+  - shikigami;
+  - hechiceros generados;
+  - PNJ con una técnica JJK o con una clase JJK;
+  - PNJ con habilidad de EM elegida.
+  
+  Ocurre al crear el PNJ, al añadirle una técnica o al poner un token suyo no vinculado en la escena.
+- **PNJ que ya estaban en el mundo:** reciben la barra al cargar esta versión, y también con «Actualizar automatización de todos los actores».
+- **Sin cambios:** las maldiciones generadas, que usan técnicas de recarga, y los monstruos normales. A esos se les puede dar la barra con «Dar energía maldita» en la cabecera de su hoja.
 ## 2.29.19 - Actualizar todas las hojas desde la barra del DJ
 - Botón nuevo en Herramientas del DJ: «Actualizar automatización de todos los actores». Trae a todas las hojas los cambios de técnicas, dotes, rasgos y equipo del compendio. Antes enseña qué actores están desactualizados y pide confirmación. Conserva usos gastados, equipo, elecciones y la habilidad de EM.
 - Sigue estando en el panel JJK de cada hoja, para un solo actor; en la sección del DJ del panel, para todos; y en los ajustes del módulo. Al cambiar de versión se ejecuta solo, salvo que lo desactives en los ajustes.

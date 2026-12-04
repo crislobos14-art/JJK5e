@@ -484,6 +484,45 @@
     "jjk5e": {}
    },
    "_key": "!actors.items!tFnezTx8wJQF4GQG.NKdO7XVJ27m92Z1f"
+  },
+  {
+   "_id": "XiyoXqkwtSx34iIp",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Cursed energy of this shikigami (3 × CR + 4, at least 4). Recovers on a long rest.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "JJK 5e"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "28",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "_key": "!actors.items!tFnezTx8wJQF4GQG.XiyoXqkwtSx34iIp"
   }
  ],
  "effects": [],
@@ -510,7 +549,8 @@
    "shikigami": true,
    "ceCost": 9,
    "hpPerProf": 4,
-   "dmgProf": false
+   "dmgProf": false,
+   "ceAbility": "wis"
   }
  },
  "folder": null,
