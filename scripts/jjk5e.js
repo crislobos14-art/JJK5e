@@ -2107,6 +2107,9 @@ async function createCombatClone(actor, quantity, { scene, source, body, energy,
   }
   const castId = foundry.utils.randomID();
   const tokenData = {
+    // Performance: every token with vision is a vision source for its owners (walls, fog, Levels) and every light
+    // is redrawn with them. A combat clone sees with you and gives no light; only the Body Clone keeps its senses.
+    sight: { enabled: !!body }, light: { dim: 0, bright: 0 }, ...(!body && { detectionModes: [] }),
     actorLink: false, width: source.width, height: source.height, rotation: source.rotation,
     elevation: source.elevation, disposition: source.disposition, hidden: source.hidden,
     ...(source.levels?.size ? { levels: [...source.levels] } : {}),
@@ -4997,9 +5000,10 @@ async function resolveTransfiguration(actor, amount, options) {
 }
 
 function requestTransfiguration(payload) {
-  // Only a GM client writes; on player clients the GM sees the same HP drop (transfigHpDrop) and acts on it.
   if (game.user.isGM) return GM_EXTRA.transfigure(payload);
-  return null;
+  // A player's client saw the kill (Midi-QOL runs the workflow there): ask the GM, who checks the caster has
+  // Idle Transfiguration and that the target is down (the GM's own HP-drop watch may also catch it; one copy is made).
+  return viaTech("transfigureTarget", { actorUuid: payload.casterUuid, targetUuid: payload.targetUuid });
 }
 
 /**
@@ -5084,10 +5088,14 @@ async function syncSoulsTracker(caster) {
 }
 
 GM_EXTRA.transfigure = async (payload) => {
-  // One creation at a time per target: dnd5e and Midi-QOL can both report the same hit.
-  if (!payload?.targetUuid || TRANSFIG_BUSY.has(payload.targetUuid)) return false;
-  TRANSFIG_BUSY.add(payload.targetUuid);
-  try { return await transfigureNow(payload); } finally { TRANSFIG_BUSY.delete(payload.targetUuid); }
+  // One creation at a time per creature: dnd5e, Midi-QOL and a player's report can all name the same kill,
+  // by the token's uuid or by its actor's, so the lock uses the actor's.
+  if (!payload?.targetUuid) return false;
+  const doc = await fromUuid(payload.targetUuid).catch(() => null);
+  const key = (doc?.actor ?? doc)?.uuid ?? payload.targetUuid;
+  if (TRANSFIG_BUSY.has(key)) return false;
+  TRANSFIG_BUSY.add(key);
+  try { return await transfigureNow({ ...payload, targetUuid: key }); } finally { TRANSFIG_BUSY.delete(key); }
 };
 async function transfigureNow({ targetUuid, casterUuid, eventId }) {
   if (!game.user.isGM || !eventId || TRANSFIG_SEEN.has(eventId)) return false;
@@ -13836,11 +13844,13 @@ async function syncTokenAuras(actor) {
   if (!modActive("tokenmagic") || !globalThis.TokenMagic || !setting("tmfxAuras") || !actor?.isOwner) return;
   const active = new Set(actor.effects.filter((e) => !e.disabled).map(auraKind).filter(Boolean));
   for (const token of actor.getActiveTokens?.() ?? []) {
+    // Clones inherit their creator's effects: a glow filter on every clone costs frames and shows nothing new.
+    const clone = !!token.document?.flags?.[MODULE_ID]?.cloneOrigin;
     for (const [kind, params] of Object.entries(TMFX_AURAS)) {
       try {
         const has = globalThis.TokenMagic.hasFilterId?.(token, params.filterId);
-        if (active.has(kind) && !has) await globalThis.TokenMagic.addUpdateFilters(token, [foundry.utils.deepClone(params)]);
-        if (!active.has(kind) && has) await globalThis.TokenMagic.deleteFilters(token, params.filterId);
+        if (active.has(kind) && !has && !clone) await globalThis.TokenMagic.addUpdateFilters(token, [foundry.utils.deepClone(params)]);
+        if ((!active.has(kind) || clone) && has) await globalThis.TokenMagic.deleteFilters(token, params.filterId);
       } catch (err) { console.warn(`${MODULE_ID} | Token Magic FX`, err); }
     }
   }
@@ -17340,4 +17350,11 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
   if (part) changes["damage.parts"] = [{ ...(part.toObject?.() ?? part), number: dice }];
   if (activity.target?.template) changes["target.template.size"] = String(cone);
   updateOutputActivity(actor, activity, changes);
+});
+
+/* ---- Idle Transfiguration: the storage of Transfigured Creatures opens from the Transfiguration item ---- */
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id !== "TransfigStore001" || !actor?.isOwner) return;
+  openTransfigReserve(actor)?.catch?.((err) => reportError("transfigured reserve", err));
 });

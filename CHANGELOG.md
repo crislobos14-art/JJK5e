@@ -1,4 +1,13 @@
 # Changelog
+## 2.31.1 - Clones más ligeros y criaturas transfiguradas
+- **Rendimiento de Clone y Body Clone:**
+  - Los clones de combate ya no tienen visión, luz ni modos de detección propios. Cada token con visión obligaba a Foundry a recalcular muros y niebla para su dueño.
+  - Los clones tampoco reciben los brillos de Token Magic FX de su creador.
+  - Body Clone conserva su visión, porque ves a través de sus sentidos.
+- **Criaturas transfiguradas:**
+  - Una criatura que llega a 0 PG por daño necrótico de Idle Transfiguration se transforma también cuando la tirada se hizo en el cliente de un jugador (Midi-QOL): el DJ recibe el aviso y crea la criatura.
+  - Una misma muerte ya no puede crear dos copias.
+- **Almacenamiento:** nueva actividad «Transfigured creatures (storage)» en Transfiguration. Abre tu reserva para sacar, guardar o liberar a las criaturas. También está en el panel JJK.
 ## 2.31.0 - Técnicas complejas, lote 3
 - **Copy (Mimicry):**
   - Al ordenar al espíritu con una criatura seleccionada, el módulo guarda su ADN.
