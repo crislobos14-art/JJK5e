@@ -62,10 +62,27 @@ test("2.31.3: a detected kill offers the transfiguration to the caster; the butt
   const victim = env.addActor({ type: "npc", name: "Thug", system: { details: { type: { value: "humanoid" } }, attributes: { hp: { value: 0, max: 20 } } } });
   assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: caster.uuid, eventId: "msg:x" }), true);
   assert.equal(J.transfigReserveOf(caster).length, 0, "nothing made yet");
-  assert.ok(env.chat.some((m) => /data-jjk5e-transfig-take/.test(m.content ?? "")), "the card with the button");
+  // 2.31.4: an online player who owns the caster gets the pop-up; with none online, the GM decides (no chat card).
+  assert.ok(!env.chat.some((m) => /data-jjk5e-transfig-take/.test(m.content ?? "")), "an announcement, not a chat card");
   assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: caster.uuid, eventId: "midi:x" }), false, "offered once");
   assert.equal(await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: victim.uuid }), true);
   assert.equal(J.transfigReserveOf(caster).length, 1);
+});
+
+test("2.31.4: the pop-up goes to the online player who owns the caster", async () => {
+  const env = createEnv();
+  await env.boot();
+  env.game.user.isGM = true;
+  const asked = [];
+  const player = { id: "p1", active: true, isGM: false, query: async (name, data) => { asked.push([name, data]); return true; } };
+  env.game.users.set?.("p1", player);
+  if (!env.game.users.get?.("p1")) env.game.users.push?.(player);
+  const caster = env.addActor({ type: "character", name: "Mahito" });
+  caster.testUserPermission = (u, level) => u.id === "p1" && level === "OWNER";
+  const sent = await env.jjk.announceTransfiguration(caster, { uuid: "Actor.t", name: "Thug" }, 0, 6);
+  assert.equal(sent, true);
+  assert.equal(asked[0]?.[0], "jjk5e.transfigOffer");
+  assert.equal(asked[0]?.[1].targetUuid, "Actor.t");
 });
 
 test("2.31.3: the spells tab lists the technique storages", async () => {

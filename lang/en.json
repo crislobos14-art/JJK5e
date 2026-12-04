@@ -2420,7 +2420,8 @@
       },
       "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first.",
       "Offer": "{name} dropped to 0 HP from your Idle Transfiguration. Transfigure it? (reserve {count}/{cap})",
-      "Take": "Transfigure"
+      "Take": "Transfigure",
+      "Leave": "Leave it"
     },
     "Cleanup": {
       "Title": "Clear technique effects",
