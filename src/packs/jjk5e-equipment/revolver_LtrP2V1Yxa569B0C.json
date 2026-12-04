@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialR",
-   "baseItem": ""
+   "baseItem": "revolver"
   },
   "damage": {
    "base": {
@@ -124,7 +124,7 @@
    "reload": {
     "AJtjquYggoHgKqet": true
    },
-   "rev": "390cbdbab0"
+   "rev": "78f0168f70"
   }
  },
  "_key": "!items!LtrP2V1Yxa569B0C"

@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialR",
-   "baseItem": ""
+   "baseItem": "handgun"
   },
   "damage": {
    "base": {
@@ -124,7 +124,7 @@
    "reload": {
     "U3HpjQIjKWMvUqem": true
    },
-   "rev": "ec4b503657"
+   "rev": "9261af640b"
   }
  },
  "_key": "!items!6hXUNOX2sEtZkQBn"

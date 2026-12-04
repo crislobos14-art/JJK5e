@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "katana"
   },
   "damage": {
    "base": {
@@ -75,7 +75,7 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$2,000",
-   "rev": "dbe253dc55"
+   "rev": "cecb5b6fd4"
   }
  },
  "_key": "!items!PgVGn8OFHGDwAqQc"

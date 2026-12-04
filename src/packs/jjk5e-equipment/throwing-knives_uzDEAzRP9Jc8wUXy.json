@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "simpleR",
-   "baseItem": ""
+   "baseItem": "throwingknives"
   },
   "damage": {
    "base": {
@@ -68,7 +68,7 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$5",
-   "rev": "f582a52d67"
+   "rev": "9cc48b04c0"
   }
  },
  "_key": "!items!uzDEAzRP9Jc8wUXy"

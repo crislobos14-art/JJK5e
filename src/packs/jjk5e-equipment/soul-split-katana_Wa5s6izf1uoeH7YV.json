@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "katana"
   },
   "damage": {
    "base": {
@@ -74,7 +74,7 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "a54ae3472f",
+   "rev": "b24bc4509d",
    "soulDamage": true,
    "automationNotes": "Soul Damage: the HP this deals also lowers the target's maximum HP (Midi-QOL; otherwise use the JJK panel). RCT and regeneration cannot restore it. Ends on a long rest.",
    "automation": "automated"

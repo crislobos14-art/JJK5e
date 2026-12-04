@@ -29,7 +29,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
-  cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect } from "./jjk5e-character-tools.mjs";
+  cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
@@ -5292,10 +5292,13 @@ function featureAttackExtras(activity) {
   const item = activity?.item, actor = activity?.actor ?? item?.actor;
   if (!actor?.items || item?.type !== "weapon" || (activity.attack?.type?.value !== "melee" && !/unarmed/i.test(item.name))) return [];
   const sys = item.system ?? {};
-  const unarmed = activity.attack?.type?.classification === "unarmed" || sys.type?.baseItem === "unarmed" || /^unarmed strike/i.test(item.name);
+  const properties = [...(sys.properties ?? [])];
+  // Fist weapons count as unarmed strikes and as weapons (V.6), so they keep both sets of options.
+  const unarmed = countsAsUnarmed({ classification: activity.attack?.type?.classification, baseItem: sys.type?.baseItem, name: item.name, properties });
+  const fist = properties.includes("fist");
   const features = featNamesOf(actor);
   return attackAbilityExtras({ unarmed, features, classes: Object.keys(actor.classes ?? {}),
-    weapon: unarmed ? null : { type: sys.type?.value, baseItem: sys.type?.baseItem, properties: [...(sys.properties ?? [])] },
+    weapon: unarmed && !fist ? null : { type: sys.type?.value, baseItem: sys.type?.baseItem, properties },
     proficient: Number(sys.prof?.multiplier ?? sys.proficient ?? 0) > 0, ceAbility: actor.type === "character" ? ceAbility(actor) : null });
 }
 Hooks.once("setup", () => { try { wrapAttackAbilities(); } catch (err) { console.warn(`${MODULE_ID} | attack abilities`, err); } });
@@ -5608,6 +5611,44 @@ Hooks.once("setup", () => {
   };
   Object.defineProperty(proto, "__jjk5eRollData", { value: true });
 });
+
+/* -------------------------------------------- */
+/*  2.29.12: V.6 weapon properties                */
+/* -------------------------------------------- */
+
+Hooks.once("init", () => {
+  const D = CONFIG.DND5E;
+  if (!D) return;
+  // Defensive (+1 AC) and Fist (counts as an unarmed strike) from the V.6 equipment rules.
+  for (const [key, label] of [["def", "JJK5E.WeaponProperty.Defensive"], ["fist", "JJK5E.WeaponProperty.Fist"]]) {
+    if (D.itemProperties) D.itemProperties[key] ??= { label };
+    if (D.validProperties?.weapon instanceof Set) D.validProperties.weapon.add(key);
+  }
+  // V.6 weapon types as dnd5e base weapons (proficiency lists, filters and the Base Weapon field).
+  if (D.weaponIds) for (const [key, id] of Object.entries(JJK_BASE_WEAPONS)) D.weaponIds[key] ??= `Compendium.${MODULE_ID}.jjk5e-equipment.Item.${id}`;
+});
+
+/** One "+1 AC" effect on the actor while it wields a defensive weapon (never two, whatever it equips). */
+async function syncDefensiveWeapon(actor) {
+  if (!actor?.isOwner || actor.documentName !== "Actor") return;
+  const want = defensiveBonus(actor.items.filter((i) => i.type === "weapon").map((i) => ({ equipped: !!i.system?.equipped, properties: [...(i.system?.properties ?? [])] })));
+  const have = actor.effects.filter((e) => e.flags?.jjk5e?.defensiveWeapon);
+  if (want && !have.length) {
+    await actor.createEmbeddedDocuments("ActiveEffect", [{ name: t("WeaponProperty.DefensiveEffect"), img: "icons/svg/shield.svg",
+      changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+1", priority: 20 }], flags: { jjk5e: { defensiveWeapon: true } } }]);
+  } else if (!want && have.length) {
+    await actor.deleteEmbeddedDocuments("ActiveEffect", have.map((e) => e.id));
+  } else if (have.length > 1) {
+    await actor.deleteEmbeddedDocuments("ActiveEffect", have.slice(1).map((e) => e.id));
+  }
+}
+for (const h of ["createItem", "updateItem", "deleteItem"]) {
+  Hooks.on(h, (item, changes, options, userId) => {
+    const uid = typeof options === "string" ? options : typeof changes === "string" ? changes : userId;
+    if (uid !== game.user.id || item?.type !== "weapon" || item.parent?.documentName !== "Actor") return;
+    syncDefensiveWeapon(item.parent).catch((err) => reportError("defensive weapon", err));
+  });
+}
 
 /* -------------------------------------------- */
 /*  Downed status at 0 HP (2.29)                  */
@@ -9624,6 +9665,7 @@ Hooks.once("ready", () => {
       for (const a of game.actors ?? []) if (a.items?.some?.(featShownAsSpell)) await convertTechniqueFeats(a).catch((err) => reportError("technique feat", err));
       setTimeout(() => autoUpdateAutomation().catch((err) => reportError("automation update", err)), 4000);
       for (const a of game.actors ?? []) if (a.items?.some?.((i) => baseName(i) === "Unarmored Movement")) await syncUnarmoredMovement(a).catch(() => null);
+      for (const a of game.actors ?? []) if (a.items?.some?.((i) => i.type === "weapon")) await syncDefensiveWeapon(a).catch(() => null);
     })();
   });
   Hooks.on("updateActor", (actor, changes) => {

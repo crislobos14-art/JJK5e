@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "simpleM",
-   "baseItem": ""
+   "baseItem": "knuckledusters"
   },
   "damage": {
    "base": {
@@ -34,7 +34,9 @@
    "units": "ft",
    "reach": 5
   },
-  "properties": [],
+  "properties": [
+   "fist"
+  ],
   "proficient": null,
   "price": {
    "value": 0.1,
@@ -67,7 +69,7 @@
   "jjk5e": {
    "priceUSD": "$10",
    "fist": true,
-   "rev": "68ec4d00dc"
+   "rev": "746c189caf"
   }
  },
  "_key": "!items!AuxWpqHkU3eB1Ri4"

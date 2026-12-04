@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "simpleM",
-   "baseItem": ""
+   "baseItem": "warfan"
   },
   "damage": {
    "base": {
@@ -36,7 +36,8 @@
   },
   "properties": [
    "lgt",
-   "mgc"
+   "mgc",
+   "def"
   ],
   "proficient": null,
   "quantity": 1,
@@ -120,7 +121,7 @@
    "ceCosts": {
     "Upgg7wDfCaglC07r": 2
    },
-   "rev": "6ad59d6fee"
+   "rev": "f8f0460355"
   }
  },
  "_key": "!items!YFNTF1b03QrNW8lK"

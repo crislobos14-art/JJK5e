@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "gauntlets"
   },
   "damage": {
    "base": {
@@ -34,7 +34,10 @@
    "units": "ft",
    "reach": 5
   },
-  "properties": [],
+  "properties": [
+   "def",
+   "fist"
+  ],
   "proficient": null,
   "price": {
    "value": 5,
@@ -67,7 +70,7 @@
   "jjk5e": {
    "priceUSD": "$500",
    "fist": true,
-   "rev": "ffc3527938"
+   "rev": "ecc790f492"
   }
  },
  "effects": [

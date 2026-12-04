@@ -207,7 +207,7 @@ export function attackAbilityExtras({ unarmed = false, weapon = null, proficient
 
 /* ------------------------------------------------------------------ 2.29.2: clear technique effects after a battle */
 /** Module effects that are not battle effects: score bonuses, vows, soul damage, burnout, 0 HP state, missions… */
-export const KEEP_EFFECT_KINDS = new Set(["ceScore", "vow", "vowPunishment", "soulDamage", "burnout", "autoDowned",
+export const KEEP_EFFECT_KINDS = new Set(["defensiveWeapon", "ceScore", "vow", "vowPunishment", "soulDamage", "burnout", "autoDowned",
   "mission", "cePool", "curse", "hp", "multiattack", "hotbar"]);
 /**
  * Is this actor effect a technique effect to clear after a battle? `effect` is plain data (flags, transfer);
@@ -219,4 +219,19 @@ export function clearableTechniqueEffect(effect, originFlags = null) {
   if (own && Object.keys(own).some((k) => KEEP_EFFECT_KINDS.has(k) || KEEP_EFFECT_KINDS.has(own.kind))) return false;
   const jjkOrigin = !!originFlags?.jjk5e && Object.keys(originFlags.jjk5e).length > 0;
   return jjkOrigin || (!!own && Object.keys(own).length > 0);
+}
+
+/* ------------------------------------------------------------------ 2.29.12: V.6 weapon properties */
+/** Module weapon types (V.6 equipment table), registered as dnd5e base weapons: key -> item id in jjk5e-equipment. */
+export const JJK_BASE_WEAPONS = { tonfa: "yYIdNAPlc2dcgiJe", warfan: "TpKg4ls569h9NlGs", gauntlets: "hWEJShflMtfS98WD",
+  knuckledusters: "AuxWpqHkU3eB1Ri4", katana: "PgVGn8OFHGDwAqQc", threesegmentstaff: "4aVfIq83lTFGmOw6",
+  weightedchain: "WbToRkqrrG7j5Ifd", throwingknives: "uzDEAzRP9Jc8wUXy", rifle: "8sQ9UIMTfqwBmi99", handgun: "6hXUNOX2sEtZkQBn",
+  revolver: "LtrP2V1Yxa569B0C" };
+/** Defensive: +1 AC while wielding a defensive weapon, from one weapon at a time (pure). */
+export function defensiveBonus(weapons = []) {
+  return [...weapons].some((w) => w?.equipped && new Set(w.properties ?? []).has("def")) ? 1 : 0;
+}
+/** Fist: the weapon counts as an unarmed strike (and as a weapon) for features and techniques (pure). */
+export function countsAsUnarmed({ classification = "", baseItem = "", name = "", properties = [] } = {}) {
+  return classification === "unarmed" || baseItem === "unarmed" || /^unarmed strike/i.test(name) || new Set(properties).has("fist");
 }

@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "threesegmentstaff"
   },
   "damage": {
    "base": {
@@ -68,7 +68,7 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "345af91398"
+   "rev": "872047ebf9"
   }
  },
  "_key": "!items!M41SkChkor3Pepj3"

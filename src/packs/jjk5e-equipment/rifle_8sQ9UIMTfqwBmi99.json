@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialR",
-   "baseItem": ""
+   "baseItem": "rifle"
   },
   "damage": {
    "base": {
@@ -125,7 +125,7 @@
    "reload": {
     "FLcE4ViCb0tZ9PnP": true
    },
-   "rev": "34363aa90f"
+   "rev": "84a6b1aa7a"
   }
  },
  "_key": "!items!8sQ9UIMTfqwBmi99"
