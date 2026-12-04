@@ -595,6 +595,7 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
+    (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
@@ -1296,6 +1297,7 @@ function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
   const flags = activity?.item?.flags?.jjk5e;
   if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
+  if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
   if (!reversalFollowUpAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
   if (game.combat?.started && (flags?.technique || isDamageReaction(activity)) && activityReaction(actor, activity)) {
@@ -1660,6 +1662,10 @@ function registerActivityHooks() {
     // Full-Turn Action (Rules of Thumb): needs the action, bonus action and all movement still unused.
     if (!reversalFollowUpAllowed(actor, activity)) {
       ui.notifications.warn(t("Reversal.Inactive"));
+      return false;
+    }
+    if (!amberUseAllowed(actor, activity)) {
+      ui.notifications.warn(t("Amber.Unavailable"));
       return false;
     }
     if (!actionGate(actor,activity)) {
@@ -14742,11 +14748,34 @@ async function trialActivity(activity) {
 
 /* ---- Mythical Beast Amber: stages advance on their own (V.6: every 5 rounds; 1 round per 2 CE spent on Expedite) ---- */
 const AMBER_ROUNDS = 5;
+const AMBER_RELEASE = "KCuyWY0C4k6wvr81";
+const AMBER_BEAM = "mF6qqggdpt7QB4d9";
+const AMBER_EXPEDITE = "cVKrpaZ3MezN66DU";
+const AMBER_SUPPRESSION = "4X6RNuHFao1ebYqd";
+const AMBER_LOUD_BLAST = new Set(["nnPZ4RpD5UlygSib", "v32k7Qixy55vE2b9"]);
+const AMBER_DEACTIVATE = ["VqSBK13O6BXb6dY3", "O7Lv9UqDYo0UTJHp", "vGFkGvgrLsRDAU0T", "lIlK6GmUg64vx8Cd", "u4ueAdiBFfCqe6X5"];
+const AMBER_MANUAL_ADVANCE = new Set(["yDAYfXhIIUeV17oo", "BtAE354yGN6DR0DO", "DWkghWsO7Aofqjp5", "EuYPQw3iqdd8vFRa"]);
 const AMBER_EXTRA = [null, "", "+1 Attack", "+1 Attack, +1 Bonus Action", "+1 Action, +1 Bonus Action", "+2 Actions, +1 Bonus Action"];
 const amberStageOf = (effect) => Number(effect?.flags?.jjk5e?.amberStage) || 0;
 const amberEffects = (actor) => actor?.effects?.filter?.((e) => amberStageOf(e) > 0) ?? [];
 const amberCurrent = (actor) => amberEffects(actor).filter((e) => !e.disabled).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
 const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
+
+function amberUseAllowed(actor, activity) {
+  if (activity?.item?.flags?.jjk5e?.technique !== "Mythical Beast Amber") return true;
+  const id = activity.id;
+  const stage = amberStageOf(amberCurrent(actor));
+  if (id === AMBER_RELEASE) {
+    const item = actor?.items?.get?.(activity.item.id) ?? activity.item;
+    return stage === 0 && !(Number(item.system?.uses?.spent) > 0);
+  }
+  if (id === AMBER_EXPEDITE || id === AMBER_SUPPRESSION) return stage > 0;
+  if (id === AMBER_BEAM) return stage === 5;
+  if (AMBER_LOUD_BLAST.has(id)) return stage >= 2;
+  if (AMBER_MANUAL_ADVANCE.has(id)) return !!game.user.isGM;
+  const deactivateStage = AMBER_DEACTIVATE.indexOf(id) + 1;
+  return !deactivateStage || stage === deactivateStage;
+}
 
 /** Pure: where a transformation stands after `rounds` more rounds (stage up every 5; Stage 5 ends after 5). */
 function amberProgress(stage, spent, rounds) {
@@ -14818,9 +14847,9 @@ async function advanceAmber(combat) {
 async function amberActivity(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || !/^Mythical Beast Amber Release/i.test(baseName(activity?.item))) return;
-  const name = String(activity.name ?? "");
-  if (/^Expedite/i.test(name)) return amberAddRounds(actor, 1 + Math.max(0, Number(usageConfig?.scaling) || 0));
-  if (/^Deactivate/i.test(name)) {
+  if (activity.id === AMBER_EXPEDITE) return amberAddRounds(actor, 1 + Math.max(0, Number(usageConfig?.scaling) || 0));
+  const stage = AMBER_DEACTIVATE.indexOf(activity.id) + 1;
+  if (stage && stage === amberStageOf(amberCurrent(actor))) {
     for (const e of amberEffects(actor)) await safeDelete(e);
     await chat(actor, `<p><i class="fas fa-bolt-lightning"></i> ${t("Amber.Ended", { name: esc(actor.name) })}</p>`);
   }

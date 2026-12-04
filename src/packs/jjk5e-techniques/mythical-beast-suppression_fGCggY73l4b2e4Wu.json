@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "34",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -48,7 +48,10 @@
      "override": true
     },
     "duration": {
-     "units": "inst"
+     "units": "spec",
+     "special": "Number of rounds the Release would have taken to reach its current stage",
+     "concentration": true,
+     "override": true
     },
     "effects": [
      {
@@ -79,8 +82,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "854c033112"
+   "automation": "partial",
+   "rev": "de8e72cccf",
+   "automationNotes": "Start while Amber is active. Track the reversal duration and resolve loss of concentration or safe completion with the GM."
   }
  },
  "folder": "sHDJB680OC5pd1by",

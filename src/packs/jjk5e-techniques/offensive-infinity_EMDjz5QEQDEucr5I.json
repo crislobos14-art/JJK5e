@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "174",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -48,7 +48,7 @@
       "contiguous": false
      },
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "choice": false
      },
      "override": true
@@ -215,8 +215,8 @@
    "technique": "Limitless",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "6838cc3704"
+   "automation": "partial",
+   "rev": "27d6aaa125"
   }
  },
  "effects": [

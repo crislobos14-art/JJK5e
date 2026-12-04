@@ -8206,6 +8206,101 @@ TECHNIQUES = {"Antigravity System": antigravity_system,
               "_prereqs": prereq_fixes}
 
 
+def complex_techniques_lot2(S):
+    # Apply these corrections to the current sources without rebuilding their other activities.
+    for technique, pages in (
+        ("Limitless", {"Infinity": "171", "Lapse Blue": "172", "Teleportation": "172-173",
+                       "Offensive Infinity": "174", "Domain Expansion: Unlimited Void": "174", "Reversal Red": "29"}),
+        ("Ten Shadows", {"Divine Dogs": "244", "Trial": "245", "Totality": "246", "Shadow Manipulation": "247",
+                         "Well’s Unknown Abyss": "248", "Domain Expansion: Chimera Shadow Garden": "248-249",
+                         "Light Manipulation": "44"}),
+        ("Mythical Beast Amber", {"Electric Energy": "185", "Lightning Body": "185", "Lightning Discharge": "185",
+                                  "Mythical Beast Amber Release": "186-187", "Domain Expansion: Lightning God’s Realm": "187",
+                                  "Mythical Beast Suppression": "34"}),
+    ):
+        for name, page in pages.items():
+            item = S.get(name, technique=technique)
+            source = item["system"]["source"]
+            source["page"] = page
+            if item["flags"]["jjk5e"].get("reversal"):
+                source["book"] = "CT Reversals"
+            mark(item, "partial")
+
+    infinity = S.get("Infinity", technique="Limitless")
+    infinity_activities = infinity["system"]["activities"]
+    reaction = infinity_activities["bnixF7T8xqXctZ5h"]
+    reaction["name"] = "Activate Infinity when targeted (reaction, 1 CE, level 11)"
+    reaction["target"] = SELF
+    reaction["useConditionText"] = 'reaction === "isAttacked" || reaction === "isSave"'
+    apply(reaction, "OAwVcDggZso6u7GY")
+    cost(infinity, reaction, 1)
+    auto_six = act(infinity, "sustain-infinity-auto-six", "utility", "Sustain Infinity with automatic 6s (2 CE, level 11)",
+                   range=RANGE_SELF, target=SELF)
+    auto_six["activation"]["condition"] = "At the start of your turn, while Infinity is active"
+    cost(infinity, auto_six, 2)
+    infinity["flags"]["jjk5e"].setdefault("activityLevel", {})[auto_six["_id"]] = 11
+    note(infinity, "Track the automatic 6s for the turn after paying 2 CE instead of the normal 1 CE upkeep. The 1 CE choice also covers a single automatic 6. Resolve Dodge, eligible incoming effects and negation with the GM.")
+
+    blue = S.get("Lapse Blue", technique="Limitless")
+    blue_cast = blue["system"]["activities"]["0XCLedJf9yzGwtvr"]
+    blue_cast["consumption"]["scaling"]["max"] = "max(0, @jjk.cemod - 1)"
+    blue_cast["target"]["template"]["size"] = "5 * max(1, @scaling)"
+    blue_cast["damage"]["parts"][1]["scaling"] = {"mode": "whole", "number": 1}
+    note(blue, "The pull radius is 5 ft per CE before discounts. Place its centre within 30 ft. Resolve the pull, failure by 5+ from level 11, and the concentration variant with the GM.")
+    repel = S.get("Offensive Infinity", technique="Limitless")
+    repel["system"]["activities"]["080Ss5xCYIYFDac7"]["target"]["affects"]["type"] = "creature"
+    void = S.get("Domain Expansion: Unlimited Void", technique="Limitless")
+    void["system"]["activities"]["YFTe31UdxKjUNspy"]["target"]["affects"] = {"type": "creature", "choice": True}
+    note(void, "Select all creatures in the domain except those touching the caster. Roll a repeat Intelligence save at the end of each minute and remove the effect on a success, or remove it with Greater Restoration or Wish.")
+    # The manual calls for another save each minute instead of automatic expiry.
+    void_effect = next(e for e in void["effects"] if e["_id"] == "v6mp8UNvQDEABiC3")
+    void_effect["duration"] = {}
+
+    light = S.get("Light Manipulation", technique="Ten Shadows")
+    flash = act(light, "shadow-flash", "save", "Shadow flash (6 CE, level 11)", "bonus",
+                target=sphere(20), save=_sv("con"), damage={"onSave": "none", "parts": []})
+    flash["activation"]["condition"] = "Centre on your shadow or a visible shadow you are connected to"
+    apply(flash, fx(light, "shadow-flash", "Blinded (Shadow flash)", statuses=["blinded"], rounds=10,
+                    changes=[("flags.midi-qol.OverTime", 0, "turn=start, saveAbility=con, saveDC=JJKORIGINDC, label=Shadow flash")]))
+    cost(light, flash, 6)
+    light["flags"]["jjk5e"].setdefault("activityMinLevel", {})[flash["_id"]] = 11
+    note(light, "At level 11 centre Shadow flash on your shadow or a connected visible shadow. Eject the contents of Shadow Storage manually. Resolve Summon Dispelling's cost from the summon and adjudicate connected shadows and concentration with the GM.")
+
+    shadow = S.get("Shadow Manipulation", technique="Ten Shadows")
+    garden = S.get("Domain Expansion: Chimera Shadow Garden", technique="Ten Shadows")
+    for item, aid in ((shadow, "mHQIg1Nb1IHki6pW"), (garden, "GQu9YEvPfIvJ2hPT")):
+        activity = item["system"]["activities"][aid]
+        activity["type"] = "check"
+        activity["check"] = {"ability": "dex", "associated": ["acr"], "bonus": "",
+                             "dc": {"calculation": "", "formula": "@jjk.cedc"}, "visible": True}
+        activity.pop("save", None)
+        activity.pop("damage", None)
+        activity["description"] = {"chatFlavor": "Roll Acrobatics. Apply the linked effect only on failure."}
+    garden_effect = next(e for e in garden["effects"] if e["_id"] == "cUDNZ2wp51caZGDA")
+    garden_effect["changes"][0]["value"] = "turn=start, rollType=skill, saveAbility=ath, saveDC=JJKORIGINDC, label=Escape the shadows (Athletics)"
+    note(garden, "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. Adjudicate difficult terrain, movement, and clone choices with the GM.")
+    note(shadow, "Apply the trap on a failed Acrobatics check. Use disadvantage in darkness or inside a veil, and skip the check for targets inside your domain. Track carrying capacity, breath and reappearance with the GM.")
+
+    amber = S.get("Mythical Beast Amber Release")
+    release = amber["system"]["activities"]["KCuyWY0C4k6wvr81"]
+    amber["system"]["uses"] = {"max": "1", "spent": 0, "recovery": []}
+    release["consumption"]["targets"] = [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}]
+    beam = amber["system"]["activities"]["mF6qqggdpt7QB4d9"]
+    beam["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc + max(0, @scaling - 1)"}
+    beam["damage"]["parts"][0]["scaling"] = {"mode": "whole", "number": 1}
+    cost(amber, beam, 6, 1, "4")
+    suppression = S.get("Mythical Beast Suppression")
+    suppression["system"]["activities"]["4X6RNuHFao1ebYqd"]["duration"] = {
+        "units": "spec", "special": "Number of rounds the Release would have taken to reach its current stage",
+        "concentration": True, "override": True,
+    }
+    note(suppression, "Start while Amber is active. Track the reversal duration and resolve loss of concentration or safe completion with the GM.")
+    note(amber, "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. Use the manual table for exhaustion on success and the stage's extra actions. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four.")
+
+
+TECHNIQUES["_complex-lot-2"] = complex_techniques_lot2
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

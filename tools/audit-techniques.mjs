@@ -52,7 +52,7 @@ for (const item of pack.documents) {
     if (!sourceActivity) continue;
     if (activity.type !== sourceActivity.type || activity.activation?.type !== sourceActivity.activation?.type)
       errors.push(`Source activity differs: ${item.name} (${aid})`);
-    if (!["attack","damage","save","heal","summon","utility"].includes(activity.type))
+    if (!["attack","check","damage","save","heal","summon","utility"].includes(activity.type))
       errors.push(`Unsupported activity type: ${item.name} (${aid})`);
     for (const fx of activity.effects ?? []) {
       if (!(item.effects ?? []).some(e => e._id === fx._id)) errors.push(`Missing referenced effect: ${item.name} (${aid})`);
@@ -120,7 +120,19 @@ const lines = [
   "| Dark and Light | *Creeps and Curses: 5e Expansion V.3.1*, pp. 33-35 | Se confirmaron costes, acciones, escalado, áreas, condiciones, duración, Maximum y dominio. Se conservaron las automatizaciones existentes y se fijaron sus referencias de página. Las partes que el propio compendio marca como manuales siguen sin presentarse como automáticas. | Estática + pruebas simuladas de actividades/Midi; sin Foundry real. |",
   "| Vengeful Spirit Manipulation | *JJK 5e V.6*, pp. 255-257; *CT Reversals*, p. 45 | Partial Manifestation deja de sumar incorrectamente el modificador de CE a su 1d12. Mimicry ahora ordena usar la Garra del espíritu manifestado, en vez de crear un ataque del usuario con daño inventado. Stronger Bond añade al token invocado PG temporales iguales a la mitad de los PG actuales del invocador sin modificar la plantilla ni su copia personalizada. | Estática + simulación del hook de invocación; sin IA de berserk ni Foundry real. |",
   "",
-  "Pendientes del mismo roadmap: Limitless, Ten Shadows y Mythical Beast Amber. También queda convertir en flujo guiado el umbral de daño y la salvación obligatoria de Vengeful Spirit Manifestation; por ahora su actividad sigue siendo manual y no debe contarse como automatización integral.",
+  "Queda pendiente el disparador de daño y la salvación obligatoria de Vengeful Spirit Manifestation. La resolución actual requiere intervención de mesa.",
+  "",
+  "## Cursed Technique Overhaul — lote 2",
+  "",
+  "Páginas contadas desde la primera hoja de cada PDF. Creeps and Curses V.3.1 (p. 61) aporta el Nyoi Staff, un objeto aparte de las cargas de Lightning Discharge. Los tres grupos conservan automatizaciones parciales.",
+  "",
+  "| Técnica y fuente | Comprobado en datos o simulación | Pendiente de automatizar o comprobar en mesa |",
+  "|---|---|---|",
+  "| Limitless · V.6 pp. 171-174, CT Reversals p. 29 | Infinity separa activación reactiva y mantenimiento de 2 EM. Lapse Blue escala el radio y los dados. Offensive Infinity incluye criaturas de cualquier disposición. Unlimited Void permite elegir las criaturas y conserva el efecto para resolver la repetición. | Infinity requiere adjudicar la negación, Dodge y el mantenimiento. Faltan arrastre, márgenes y concentración de Blue, destinos y coste del segundo viajero, empujes y choques de Offensive Infinity y Red, exclusión por contacto y salvaciones posteriores de Unlimited Void. |",
+  "| Ten Shadows · V.6 pp. 244-249, CT Reversals p. 44 | Se contrastaron costes de invocación y duración. Shadow Manipulation y Chimera Shadow Garden piden Acrobatics. Sinking usa Athletics para escapar. Light Manipulation tiene el destello de nivel 11. | Confirmación de rituales, elecciones de Totality y fusiones, inventario y respiración en sombra, condiciones del escenario para las pruebas, aplicación del efecto tras fallar Acrobatics, clones y excepciones del dominio. Summon Dispelling aún requiere arbitraje del coste y la retirada. |",
+  "| Mythical Beast Amber · V.6 pp. 185-187, CT Reversals p. 34 | Release consume un uso sin recuperación por descanso. Se validan las etapas de Blast, Beam y deactivación. El Beam admite 0-4 EM adicionales. Suppression requiere Release activo y concentración. | Registro por objetivo y expiración de cargas, aplicación del dominio sin tope, Cursed Claw, posición y área de Loud Blast, secuelas en salvación superada, acciones extra y duración/resolución de Suppression. Un Release anterior a este cambio no deja historial de uso recuperable. |",
+  "",
+  "Las comprobaciones con dnd5e, Midi-QOL y DAE conectados en Foundry quedan pendientes. La matriz de mesa incluye los casos de este lote.",
   "",
   "## Inventario por técnica",
   ""

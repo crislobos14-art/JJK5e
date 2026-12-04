@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "185",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -25,8 +25,8 @@
   "jjk5e": {
    "technique": "Mythical Beast Amber",
    "level": 3,
-   "automation": "automated",
-   "rev": "a1a8c97ff1"
+   "automation": "partial",
+   "rev": "6be598c044"
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",

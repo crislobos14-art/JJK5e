@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "186-187",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -28,7 +28,14 @@
      "override": true
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
      "scaling": {
       "allowed": false
      },
@@ -53,7 +60,12 @@
       "_id": "suQwUhLhKWfQA6ch",
       "onSave": false
      }
-    ]
+    ],
+    "uses": {
+     "max": "1",
+     "spent": 0,
+     "recovery": []
+    }
    },
    "mF6qqggdpt7QB4d9": {
     "_id": "mF6qqggdpt7QB4d9",
@@ -69,7 +81,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "4"
      },
      "spellSlot": false
     },
@@ -101,8 +114,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc + max(0, @scaling - 1)"
      }
     },
     "damage": {
@@ -120,6 +133,7 @@
         "formula": ""
        },
        "scaling": {
+        "mode": "whole",
         "number": 1
        }
       }
@@ -756,9 +770,9 @@
    }
   },
   "uses": {
-   "max": "",
-   "recovery": [],
-   "spent": 0
+   "max": "1",
+   "spent": 0,
+   "recovery": []
   },
   "level": 6,
   "school": "jjk",
@@ -799,11 +813,12 @@
    "level": 11,
    "spellFrom": "feat",
    "ceSteps": {
-    "cVKrpaZ3MezN66DU": 2
+    "cVKrpaZ3MezN66DU": 2,
+    "mF6qqggdpt7QB4d9": 1
    },
-   "automationNotes": "Stages run themselves: a new stage every 5 rounds at the start of your turn (Expedite adds 1 round per 2 CE), one stage effect at a time, deactivating removes the form, and after 5 rounds in Stage 5 you die. Extra attacks/actions per stage are listed in chat. Usable once in your life.",
-   "automation": "automated",
-   "rev": "22f841d263"
+   "automationNotes": "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. Use the manual table for exhaustion on success and the stage's extra actions. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four.",
+   "automation": "partial",
+   "rev": "d95c9ac4bf"
   }
  },
  "effects": [

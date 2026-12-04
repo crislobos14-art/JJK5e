@@ -122,3 +122,5 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **Márgenes de fallo:** se aplican una sola vez por uso y objetivo, con la clave `msg:<origen>` o `midi:<workflow>`.
   - **OverTime nativo:** se marca como resuelto con `flags.jjk5e.overTimeDone` en el propio efecto, porque los jugadores no pueden editar la tarjeta del DJ. `safeFormula` cambia las referencias que faltan por 0.
   - **Reacciones contra el daño:** cuentan la pérdida separada en PG y PG temporales (`dnd5e.preApplyDamage`). Admiten `whileConcentrating` y `applyEffects`.
+
+- **Técnicas complejas:** los perfiles de invocación personalizados y el gasto de usos pertenecen al actor. El uso vitalicio de Amber consume un uso nativo sin recuperación. El selector de etapa usa los identificadores de actividad, válidos también con nombres traducidos. El DJ conserva el avance manual. Las pruebas de Acrobatics de Ten Shadows se resuelven con la actividad nativa de característica y el DJ confirma los efectos en los fallos. En las fórmulas de actividad, `@scaling` empieza en 1 y el escalado adicional empieza en 0.

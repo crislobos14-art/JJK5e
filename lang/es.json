@@ -2091,6 +2091,7 @@
       "Stage": "Etapa {stage}. Extra por etapa: {extra}. Faltan {n} ronda(s) para la siguiente.",
       "Last": "Etapa 5: al terminar su quinta ronda la forma acaba y el usuario muere.",
       "Death": "{name} completó cinco rondas en la Etapa 5: la forma termina y muere al instante.",
+      "Unavailable": "La etapa actual o el uso vitalicio de Mythical Beast Amber impide usar esta actividad.",
       "Ended": "{name} desactiva Mythical Beast Amber. Tira la salvación de Constitución de su etapa para la secuela."
     },
     "Trial": {

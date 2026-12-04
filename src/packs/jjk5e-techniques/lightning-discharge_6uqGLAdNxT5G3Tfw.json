@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "185",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -162,8 +162,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automationNotes": "Charges are counted in the JJK panel (max 2 × CE modifier, cleared when combat ends). Positive charge adds one; the bolt rolls 1d12 per charge and clears them. At 11th: roll on the Limb Damage table.",
-   "automation": "automated",
-   "rev": "0c249677f7",
+   "automation": "partial",
+   "rev": "b647622ead",
    "trackerUse": {
     "nLT3My6KdTKAjUHm": {
      "tracker": "charges",

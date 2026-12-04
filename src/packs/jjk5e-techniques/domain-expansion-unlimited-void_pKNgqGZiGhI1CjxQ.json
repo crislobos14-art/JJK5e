@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "174",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -40,8 +40,8 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
-      "choice": false
+      "type": "creature",
+      "choice": true
      },
      "override": true
     },
@@ -188,9 +188,9 @@
    },
    "domainActivity": "NZiRylxnq6mO5VYi",
    "spellFrom": "feat",
-   "automationNotes": "Repeat the save every minute; Greater Restoration or Wish ends it. Creatures touching you are excluded.",
-   "automation": "automated",
-   "rev": "808f8c9102"
+   "automationNotes": "Select all creatures in the domain except those touching the caster. Roll a repeat Intelligence save at the end of each minute and remove the effect on a success, or remove it with Greater Restoration or Wish.",
+   "automation": "partial",
+   "rev": "fbe344a3a8"
   }
  },
  "effects": [
@@ -223,9 +223,7 @@
    ],
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "description": "",
    "flags": {
     "jjk5e": {

@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "244",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -215,8 +215,8 @@
     }
    },
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "7461b0a2e1"
+   "automation": "partial",
+   "rev": "8731710829"
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

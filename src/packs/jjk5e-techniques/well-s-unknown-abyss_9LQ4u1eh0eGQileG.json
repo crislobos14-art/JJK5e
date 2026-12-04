@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "248",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -93,8 +93,8 @@
     "hNJjLKYxQtIoCxkj": 1
    },
    "automationNotes": "Altered shikigami: half the base's HP; −1 CE per size step down. Shikigami summons stay on Divine Dogs / Trial / Totality.",
-   "automation": "automated",
-   "rev": "f15832c2f9"
+   "automation": "partial",
+   "rev": "872b63d5aa"
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

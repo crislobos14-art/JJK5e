@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "185",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -141,8 +141,8 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "78708c84ad"
+   "automation": "partial",
+   "rev": "8eb4e1888f"
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",

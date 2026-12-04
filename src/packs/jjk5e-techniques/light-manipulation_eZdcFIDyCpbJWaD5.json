@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "44",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -182,6 +182,68 @@
       "onSave": false
      }
     ]
+   },
+   "fgxXZQ4ZSv8P6Qef": {
+    "_id": "fgxXZQ4ZSv8P6Qef",
+    "type": "save",
+    "name": "Shadow flash (6 CE, level 11)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "Centre on your shadow or a visible shadow you are connected to",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "20",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "KT7wGvg7Kgm0b1IU",
+      "onSave": false
+     }
+    ],
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
    }
   }
  },
@@ -190,7 +252,8 @@
    "ceCosts": {
     "owERaLJRp4nQCRC0": 4,
     "9RB9GWZCe7RgRGt9": 2,
-    "Yvnov7vqStqVLRed": 6
+    "Yvnov7vqStqVLRed": 6,
+    "fgxXZQ4ZSv8P6Qef": 6
    },
    "technique": "Ten Shadows",
    "reversal": true,
@@ -207,8 +270,12 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "2256d9308a"
+   "automation": "partial",
+   "rev": "8789486f2b",
+   "activityMinLevel": {
+    "fgxXZQ4ZSv8P6Qef": 11
+   },
+   "automationNotes": "At level 11 centre Shadow flash on your shadow or a connected visible shadow. Eject the contents of Shadow Storage manually. Resolve Summon Dispelling's cost from the summon and adjudicate connected shadows and concentration with the GM."
   }
  },
  "effects": [
@@ -325,6 +392,35 @@
     }
    },
    "_key": "!items.effects!eZdcFIDyCpbJWaD5.MBG1RGiFimhYF2gC"
+  },
+  {
+   "_id": "KT7wGvg7Kgm0b1IU",
+   "name": "Blinded (Shadow flash)",
+   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "blinded"
+   ],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, saveAbility=con, saveDC=JJKORIGINDC, label=Shadow flash",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Ten Shadows"
+    }
+   },
+   "_key": "!items.effects!eZdcFIDyCpbJWaD5.KT7wGvg7Kgm0b1IU"
   }
  ],
  "folder": "sHDJB680OC5pd1by",
