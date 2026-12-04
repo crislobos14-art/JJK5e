@@ -1,4 +1,7 @@
 # Changelog
+## 2.29.19 - Actualizar todas las hojas desde la barra del DJ
+- Botón nuevo en Herramientas del DJ: «Actualizar automatización de todos los actores». Trae a todas las hojas los cambios de técnicas, dotes, rasgos y equipo del compendio. Antes enseña qué actores están desactualizados y pide confirmación. Conserva usos gastados, equipo, elecciones y la habilidad de EM.
+- Sigue estando en el panel JJK de cada hoja, para un solo actor; en la sección del DJ del panel, para todos; y en los ajustes del módulo. Al cambiar de versión se ejecuta solo, salvo que lo desactives en los ajustes.
 ## 2.29.18 - Dark and Light revisado contra Creeps and Curses
 Revisión de todas las actividades de Dark and Light y sus dotes. Daño, escalado, salvaciones, estados, costes, ventaja y Laser Light estaban bien. Se corrige:
 - **Defensive Constructs:** el escudo de luz no daba el +2 a la CA. Ahora la actividad lo aplica durante 1 minuto.
