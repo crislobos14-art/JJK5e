@@ -1,5 +1,5 @@
 # Changelog
-## 2.29.10 - Heavenly Restriction y atajos de fórmula
+## 2.29.11 - Heavenly Restriction y atajos de fórmula
 Ideas tomadas de otra conversión del manual (jjk5e v1.0.0, CC BY-NC-SA 4.0), implementadas con código propio.
 - **Restrained Body:** el límite de Fuerza, Destreza y Constitución ya no queda fijo en 25: sube 1 por nivel a partir del 1.º, hasta 40, como dice V.6. Se actualiza al subir de nivel.
 - **Unarmored Movement:** la velocidad extra se desactiva sola al equipar armadura o escudo y vuelve al quitarlos. Ya no hay que apagarla a mano. La cifra sigue la tabla de Heavenly Restriction, igual que la de Unparalleled Movement del Scout.

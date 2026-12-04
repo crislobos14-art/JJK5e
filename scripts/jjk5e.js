@@ -5564,7 +5564,7 @@ function offerCloneTransfer(actor, changes) {
 }
 
 /* -------------------------------------------- */
-/*  2.29.10: Unarmored Movement and @jjk roll data */
+/*  2.29.11: Unarmored Movement and @jjk roll data */
 /* -------------------------------------------- */
 
 // Unarmored Movement (Heavenly Restriction) only applies "while you are not wearing armor or wielding a shield".
