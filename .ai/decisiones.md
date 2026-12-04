@@ -142,3 +142,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **Tokens de clones de combate:** `sight.enabled: false`, sin luz y `detectionModes: []`, porque cada fuente de visión repite el cálculo de muros y niebla de su dueño en cada fotograma. Body Clone conserva la visión (V.6: ves por sus sentidos).
   - **Auras de Token Magic FX:** se omiten en los tokens con `cloneOrigin`.
   - **Transfiguración vista en un jugador:** el aviso va al DJ con `viaTech("transfigureTarget")`. El bloqueo de `GM_EXTRA.transfigure` usa el uuid del actor, así el token y el actor no crean dos copias.
+- **2.31.2:**
+  - **Panel de característica (ASI):** las reglas de `sealed-ink.css` usan selectores duplicados (`.jjk-sealed-surface.jjk-sealed-surface … li[data-score][data-score]`) para superar en especificidad a `.advancement.flow[data-type="AbilityScoreImprovement"]` de dnd5e. Anulan su `grid-template` con áreas.
+  - **Estados de 0 PG al crear un token:** el DJ activo borra en `createToken` los efectos `autoDowned` (nuestros o de dnd5e) si el actor tiene más de 0 PG. A los clones les quita todos los efectos con estados.
+  - **`applyDowned`:** no actúa si el actor no tiene PG máximos.

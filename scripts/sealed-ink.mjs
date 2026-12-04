@@ -111,7 +111,10 @@ function enhanceASI(root, app) {
   const adv = flow?.advancement;
   const list = root.querySelector(".ability-scores");
   const points = flow?.points;
-  if (list && Number.isFinite(points?.available) && Number.isFinite(points?.total)) {
+  // dnd5e already shows "N points remaining" when the points can be moved: the extra counter only when it does not.
+  const native = list?.querySelector(":scope > label");
+  if (native) list.querySelector(".jjk-sealed-asi-points")?.remove();
+  if (list && !native && Number.isFinite(points?.available) && Number.isFinite(points?.total)) {
     let counter = list.querySelector(".jjk-sealed-asi-points");
     if (!counter) { counter = make("li", "jjk-sealed-asi-points"); list.prepend(counter); }
     const label = local("Available points: ", "Puntos disponibles: ") + points.available + " / " + points.total;

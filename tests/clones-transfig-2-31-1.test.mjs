@@ -40,3 +40,14 @@ test("Transfiguration has a storage activity for the Transfigured Creatures", ()
   const tr = techs.find((d) => d._id === "D6lKzdMZxIzyGlg6");
   assert.equal(tr.system.activities.TransfigStore001.type, "utility");
 });
+
+test("2.31.2: a standing creature's leftover 0-HP statuses are found for removal", async () => {
+  const env = createEnv();
+  await env.boot();
+  const a = env.addActor({ type: "npc", name: "Grunt", system: { attributes: { hp: { value: 5, max: 10 } } } });
+  await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Unconscious", statuses: ["unconscious"], flags: { jjk5e: { autoDowned: true } } },
+    { name: "Blessed", statuses: [], flags: {} }]);
+  assert.equal(env.jjk.staleDownedEffects(a).map((e) => e.name).join(), "Unconscious");
+  a.system.attributes.hp.value = 0;
+  assert.equal(env.jjk.staleDownedEffects(a).length, 0, "still down: kept");
+});
