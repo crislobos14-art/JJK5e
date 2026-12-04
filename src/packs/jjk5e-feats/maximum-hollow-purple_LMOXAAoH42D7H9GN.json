@@ -84,7 +84,13 @@
        }
       }
      ]
-    }
+    },
+    "effects": [
+     {
+      "_id": "zrJOUDf58ui8vLKt",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -110,10 +116,32 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "799b96b235"
+   "rev": "1c49a4c3f0"
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",
  "sort": 200,
- "_key": "!items!LMOXAAoH42D7H9GN"
+ "_key": "!items!LMOXAAoH42D7H9GN",
+ "effects": [
+  {
+   "_id": "zrJOUDf58ui8vLKt",
+   "name": "Hollow Purple: +1 exhaustion",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!LMOXAAoH42D7H9GN.zrJOUDf58ui8vLKt"
+  }
+ ]
 }

@@ -220,3 +220,16 @@ export function corruptionStage(total) {
   if (t >= 100) notes.push("Can't talk, only scream");
   return { changes, statuses, notes };
 }
+
+/** True Mania: temporary exhaustion levels at a corruption total (pure, tested). */
+export function corruptionExhaustion(total) {
+  const t = Number(total) || 0;
+  return t >= 100 ? 2 : t >= 50 ? 1 : 0;
+}
+/** Frostbite's −2 to attack rolls and ability checks (pure, tested). */
+export function frostbiteChanges() {
+  return [
+    ...["mwak", "rwak", "msak", "rsak"].map((k) => ({ key: `system.bonuses.${k}.attack`, mode: 2, value: "-2" })),
+    { key: "system.bonuses.abilities.check", mode: 2, value: "-2" }
+  ];
+}

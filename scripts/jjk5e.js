@@ -24,7 +24,7 @@ import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, corruptionTotal, corruptionStage } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -5592,7 +5592,7 @@ for (const h of ["createItem", "updateItem", "deleteItem"]) {
 }
 
 /**
- * Formula shortcuts: @jjk.cemod, @jjk.cedc, @jjk.ceattack, @jjk.ce, @jjk.cemax, @jjk.ability. Macros, other modules and
+ * Formula shortcuts: @jjk.cemod, @jjk.cedc, @jjk.ceattack, @jjk.ce, @jjk.cemax, @jjk.cescore, @jjk.ability. Macros, other modules and
  * homebrew items can use them instead of max(@abilities.wis.mod, @abilities.cha.mod).
  */
 function jjkRollData(actor) {
@@ -5600,7 +5600,8 @@ function jjkRollData(actor) {
   const cemod = ceMod(actor);
   const prof = Number(actor.system?.attributes?.prof) || 0;
   const pool = findPool(actor);
-  return { ability, cemod, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0, cemax: pool ? poolMax(pool) : 0 };
+  const cescore = Number(actor.system?.abilities?.[ability]?.value) || 0;
+  return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0, cemax: pool ? poolMax(pool) : 0 };
 }
 Hooks.once("setup", () => {
   const proto = CONFIG.Actor?.documentClass?.prototype;
@@ -16143,16 +16144,46 @@ async function syncMentalCorruption(actor) {
     if (!deltas.length) { if (summary) await summary.delete(); return; }
     const total = corruptionTotal(deltas);
     const stage = corruptionStage(total);
+    // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
+    const mania = actor.effects.some((e) => corruptionDelta(e) > 0 && originActor(e)?.items?.some?.((i) => /^true mania$/i.test(baseName(i))));
+    const exhaustion = mania ? corruptionExhaustion(total) : 0;
     const data = {
       name: `Mental Corruption ${total}%`, img: "icons/svg/daze.svg",
       changes: stage.changes, statuses: stage.statuses,
       description: stage.notes.length ? `<ul>${stage.notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "",
-      [`flags.${MODULE_ID}.mentalCorruptionState`]: total
+      [`flags.${MODULE_ID}.mentalCorruptionState`]: total,
+      [`flags.${MODULE_ID}.tempExhaustion`]: exhaustion || null
     };
-    if (summary) { if (summary.flags[MODULE_ID].mentalCorruptionState !== total) await summary.update(data); }
-    else await actor.createEmbeddedDocuments("ActiveEffect", [foundry.utils.expandObject(data)]);
+    const prevExhaustion = Number(summary?.flags?.[MODULE_ID]?.tempExhaustion) || 0;
+    // Temporary exhaustion is added when the effect is created and removed when it is deleted: a new level means a new effect.
+    if (summary && prevExhaustion !== exhaustion) { await summary.delete(); }
+    else if (summary) { if (summary.flags[MODULE_ID].mentalCorruptionState !== total) await summary.update(data); return; }
+    await actor.createEmbeddedDocuments("ActiveEffect", [foundry.utils.expandObject(data)]);
   } catch (err) { console.warn(`${MODULE_ID} | mental corruption`, err); }
   finally { corruptionBusy.delete(actor.uuid); }
 }
 Hooks.on("createActiveEffect", (effect) => { if (corruptionDelta(effect)) syncMentalCorruption(effect.parent); });
 Hooks.on("deleteActiveEffect", (effect) => { if (corruptionDelta(effect)) syncMentalCorruption(effect.parent); });
+
+/** The actor behind an applied effect's origin (item or activity uuid). */
+function originActor(effect) { return originItem(effect)?.actor ?? null; }
+
+/* ---- Frostbite (Ice Formation feat): while restrained by your ice, +1 temporary exhaustion and −2 to attacks and ability checks ---- */
+async function frostbiteOn(effect) {
+  if (!isActiveGM() || !effect?.statuses?.has?.("restrained") || effect.parent?.documentName !== "Actor") return;
+  const item = originItem(effect);
+  if (item?.flags?.[MODULE_ID]?.technique !== "Ice Formation") return;
+  if (!item.actor?.items?.some?.((i) => /^frostbite$/i.test(baseName(i)))) return;
+  await effect.parent.createEmbeddedDocuments("ActiveEffect", [{
+    name: "Frostbite", img: item.img, origin: effect.origin, changes: frostbiteChanges(),
+    description: "<p>Restrained by the ice: 1 temporary level of exhaustion and −2 to attack rolls and ability checks.</p>",
+    flags: { [MODULE_ID]: { frostbiteOf: effect.id, tempExhaustion: 1 } }
+  }]);
+}
+async function frostbiteOff(effect) {
+  if (!isActiveGM() || effect.parent?.documentName !== "Actor") return;
+  const ids = effect.parent.effects.filter((e) => e.flags?.[MODULE_ID]?.frostbiteOf === effect.id).map((e) => e.id);
+  if (ids.length) await effect.parent.deleteEmbeddedDocuments("ActiveEffect", ids);
+}
+Hooks.on("createActiveEffect", (effect) => { frostbiteOn(effect).catch((err) => console.warn(`${MODULE_ID} | frostbite`, err)); });
+Hooks.on("deleteActiveEffect", (effect) => { frostbiteOff(effect).catch((err) => console.warn(`${MODULE_ID} | frostbite`, err)); });

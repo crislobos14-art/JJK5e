@@ -41,7 +41,21 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "template": {
+      "type": "line",
+      "size": "30",
+      "width": "5",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -56,7 +70,23 @@
     },
     "damage": {
      "onSave": "half",
-     "parts": []
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(@jjk.cemod)d10"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     },
     "effects": [
      {
@@ -86,7 +116,7 @@
    "forTechniques": [
     "Projection Sorcery"
    ],
-   "rev": "f131ea46d2"
+   "rev": "d60b9d6c0e"
   }
  },
  "effects": [

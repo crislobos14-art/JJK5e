@@ -38,14 +38,26 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "hour",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "FftCz8aojyLPPFN3",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -68,10 +80,46 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "rev": "352946985e"
+   "rev": "097c43a56c"
   }
  },
  "folder": "ScNBVqds1jNrXfTg",
  "sort": 100,
- "_key": "!items!LECwUVuqHERu3YYU"
+ "_key": "!items!LECwUVuqHERu3YYU",
+ "effects": [
+  {
+   "_id": "FftCz8aojyLPPFN3",
+   "name": "Snake Scales",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.ac.min",
+     "mode": 4,
+     "priority": 20,
+     "value": "14 + @prof"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "poison"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "slashing"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!LECwUVuqHERu3YYU.FftCz8aojyLPPFN3"
+  }
+ ]
 }

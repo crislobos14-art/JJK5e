@@ -10,7 +10,7 @@ DUR={"inst","turn","round","minute","hour","day","week","month","year","perm","s
 ONS={"none","half","full"}
 AB={"str","dex","con","int","wis","cha"}
 STAT=set("blinded charmed deafened frightened grappled incapacitated invisible paralyzed petrified poisoned prone restrained stunned unconscious exhaustion dead bleeding burning concentrating cursed dehydration diseased encumbered falling flying hiding malnutrition marked silenced sleeping stable surprised suffocation transformed".split())
-ROOTS={"scale","abilities","details","prof","attributes","scaling","mod","skills","resources","item","flags","classes","activity","bonuses","spell","traits"}
+ROOTS={"jjk","scale","abilities","details","prof","attributes","scaling","mod","skills","resources","item","flags","classes","activity","bonuses","spell","traits"}
 issues=collections.Counter(); out=[]
 def bad(item,msg):
     issues[msg.split(':')[0]]+=1; out.append(f"{item}: {msg}")

@@ -53,13 +53,138 @@
      "units": "hour",
      "concentration": false
     },
+    "effects": []
+   },
+   "vdU0XZAf3XHIB94q": {
+    "_id": "vdU0XZAf3XHIB94q",
+    "type": "utility",
+    "name": "Failed the Noxious Poison save: stunned until the end of its next turn, poisoned 8 hours",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
     "effects": [
      {
-      "_id": "8yy5AOFvcAveSblt",
+      "_id": "xcoMh3YhkugwYaFK",
       "onSave": false
      },
      {
-      "_id": "K7Swo9Qmg7RhgCvN",
+      "_id": "7iHSAxPa3XW2WgiQ",
+      "onSave": false
+     }
+    ]
+   },
+   "4cvgZA2yhnr1v4Rm": {
+    "_id": "4cvgZA2yhnr1v4Rm",
+    "type": "utility",
+    "name": "Succeeded: poisoned 1 minute",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "MsTqXb0M28n3kdnq",
+      "onSave": false
+     }
+    ]
+   },
+   "fUsYxCpuxEMAYjD9": {
+    "_id": "fUsYxCpuxEMAYjD9",
+    "type": "utility",
+    "name": "Failed by 5 or more: paralyzed until the end of its next turn, poisoned 24 hours",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "wUFfZ3W1a9LLMV3E",
+      "onSave": false
+     },
+     {
+      "_id": "Iu4YoQFvkNJnGgge",
       "onSave": false
      }
     ]
@@ -86,35 +211,35 @@
     "3cba2pcNizaydYT7": 8
    },
    "automation": "automated",
-   "rev": "d27a9811d6"
+   "rev": "aa46724aaf",
+   "automationNotes": "Spend the +8 CE when you use Poisonous Cursed Energy, then apply the outcome of the Noxious Poison save. The poison counts as 3 levels of exhaustion while it lasts."
   }
  },
  "effects": [
   {
-   "_id": "8yy5AOFvcAveSblt",
-   "name": "Poisoned (Maximum: Crippling Neurotoxin)",
+   "_id": "xcoMh3YhkugwYaFK",
+   "name": "Stunned (Crippling Neurotoxin)",
    "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
    "statuses": [
-    "poisoned"
+    "stunned"
    ],
    "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {
-    "seconds": 60,
-    "rounds": 10
+    "rounds": 1
    },
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "stunned"
     }
    },
-   "_key": "!items.effects!HpNz9JDqjejv7kjA.8yy5AOFvcAveSblt"
+   "_key": "!items.effects!HpNz9JDqjejv7kjA.xcoMh3YhkugwYaFK"
   },
   {
-   "_id": "K7Swo9Qmg7RhgCvN",
-   "name": "Paralyzed (Maximum: Crippling Neurotoxin)",
+   "_id": "wUFfZ3W1a9LLMV3E",
+   "name": "Paralyzed (Crippling Neurotoxin)",
    "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
    "statuses": [
     "paralyzed"
@@ -123,8 +248,7 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "seconds": 60,
-    "rounds": 10
+    "rounds": 1
    },
    "description": "",
    "flags": {
@@ -132,7 +256,92 @@
      "condition": "paralyzed"
     }
    },
-   "_key": "!items.effects!HpNz9JDqjejv7kjA.K7Swo9Qmg7RhgCvN"
+   "_key": "!items.effects!HpNz9JDqjejv7kjA.wUFfZ3W1a9LLMV3E"
+  },
+  {
+   "_id": "7iHSAxPa3XW2WgiQ",
+   "name": "Neurotoxin: poisoned 8 hours (3 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+   "statuses": [
+    "poisoned"
+   ],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "3"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 28800
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "poisoned"
+    }
+   },
+   "_key": "!items.effects!HpNz9JDqjejv7kjA.7iHSAxPa3XW2WgiQ"
+  },
+  {
+   "_id": "MsTqXb0M28n3kdnq",
+   "name": "Neurotoxin: poisoned 1 minute (3 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+   "statuses": [
+    "poisoned"
+   ],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "3"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "poisoned"
+    }
+   },
+   "_key": "!items.effects!HpNz9JDqjejv7kjA.MsTqXb0M28n3kdnq"
+  },
+  {
+   "_id": "Iu4YoQFvkNJnGgge",
+   "name": "Neurotoxin: poisoned 24 hours (3 exhaustion)",
+   "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+   "statuses": [
+    "poisoned"
+   ],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "3"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 86400
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "poisoned"
+    }
+   },
+   "_key": "!items.effects!HpNz9JDqjejv7kjA.Iu4YoQFvkNJnGgge"
   }
  ],
  "folder": "xS0EmCX82T9CW9Eg",

@@ -24,7 +24,7 @@
    "KRULZNv6QUFIGLWo": {
     "_id": "KRULZNv6QUFIGLWo",
     "type": "save",
-    "name": "Action (1 CE)",
+    "name": "Melee hit (1 CE): CON save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -56,7 +56,23 @@
     },
     "damage": {
      "onSave": "none",
-     "parts": []
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "poison"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(@prof)d6"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     },
     "effects": [
      {
@@ -86,7 +102,7 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "e481c73693"
+   "rev": "7d2244fada"
   }
  },
  "effects": [

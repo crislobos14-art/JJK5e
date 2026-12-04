@@ -62,23 +62,30 @@
     },
     "damage": {
      "onSave": "none",
-     "parts": []
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(@prof)d(min(12, 6 + 2 * (@scaling - 1)))"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     },
-    "effects": [
-     {
-      "_id": "xHMkpMWXUqAhfb8R",
-      "onSave": false
-     },
-     {
-      "_id": "zjtzRoaZx1ZQkwkk",
-      "onSave": false
-     }
-    ]
+    "effects": []
    },
    "ZK50KyqXn7mbKz6M": {
     "_id": "ZK50KyqXn7mbKz6M",
     "type": "utility",
-    "name": "Extra (6 CE)",
+    "name": "Into a Large object or structure (11th, +6 CE): restrained in it",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -90,7 +97,55 @@
      "scaling": {
       "allowed": false
      }
-    }
+    },
+    "effects": [
+     {
+      "_id": "zjtzRoaZx1ZQkwkk",
+      "onSave": false
+     }
+    ]
+   },
+   "KDIVoIFBM9QvxKQO": {
+    "_id": "KDIVoIFBM9QvxKQO",
+    "type": "utility",
+    "name": "The object or structure is destroyed: the creature falls prone",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "xHMkpMWXUqAhfb8R",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -117,7 +172,8 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "252c990d91"
+   "rev": "d6ba73a047",
+   "automationNotes": "Damage ignores resistance (GM). 6th level: each extra CE raises the die one step, up to d12. Double damage when teleported into a structure."
   }
  },
  "effects": [

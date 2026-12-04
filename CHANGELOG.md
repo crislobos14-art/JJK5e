@@ -1,4 +1,19 @@
 # Changelog
+## 2.29.15 - Dotes revisadas contra el manual V.6
+Revisión de las 397 dotes contra el manual: condiciones, salvaciones, daño y agotamiento. Se corrige lo que faltaba:
+- **Condiciones:** Parfait Singulier y Maximum: Dragon Pulse también aturden. Beguiling Tactics tiene su salvación de INT o aturdido. 1000 Needles apresa, con prueba de Atletismo y 1d8 perforante en cada fallo. Cloak of Invisibility vuelve invisible durante 1 hora.
+- **Maximum: Crippling Neurotoxin:** tres resultados, según la salvación de Noxious Poison:
+  - **Fallo:** aturdido y envenenado 8 horas.
+  - **Éxito:** envenenado 1 minuto.
+  - **Fallo por 5 o más:** paralizado y envenenado 24 horas.
+  
+  El veneno cuenta como 3 niveles de agotamiento mientras dura. Antes paralizaba siempre.
+- **Daño que no se tiraba:** Wu Gong (competencia d6 de veneno), Air Shatter (mod. EM d10 de fuerza), Maximum: Bites the Dust (mod. EM × usos d12), Offensive Shunt (competencia d6 de fuerza, con el dado que sube por EM), Exploding Fighting Spirit (onda de trueno) y Parfait Singulier (necrótico igual a la puntuación de EM).
+- **Agotamiento:** Maximum: Hollow Purple y Maximum: Star Crossed dan 1 nivel con la salvación fallada. Maximum: Shears of Three Fates marca al objetivo y da 1 nivel por cada salvación de muerte fallada.
+- **True Mania:** la Corrupción Mental da 1 nivel de agotamiento temporal al 50 % y 2 al 100 %.
+- **Frostbite:** mientras tu hielo apresa a alguien, tiene 1 nivel de agotamiento temporal y −2 a los ataques y pruebas de característica. Se quita al soltarse.
+- **Otros:** Snake Scales (CA mínima 14 + competencia y resistencia a veneno y cortante durante 1 hora), Combat IQ (INT a la iniciativa), Cursed Weapon: Claw (salvación de CON y sangrado), Maximum: Sancrosanct (Intangibility con resistencia a todo menos psíquico).
+- Nuevo atajo de fórmula `@jjk.cescore`: la puntuación de Energía Maldita.
 ## 2.29.14 - Técnicas revisadas contra el manual V.6
 Revisión de los 360 hechizos de técnica contra el manual V.6: condiciones que imponen, tiradas de salvación, tipos de daño y daño a la mitad. Se corrige lo que faltaba:
 - **Faceless God — Madness Inducement:** la Corrupción Mental ahora se acumula y aplica la tabla del manual: −1/−2/−4 a la CA y a las salvaciones, −4 a la Percepción pasiva, desventaja en habilidades y hechizado al 70 %. Un efecto «Mental Corruption N %» resume el total y lista lo que toca tirar. Por encima del 25 % no baja de ese mínimo. Hay una actividad nueva para reducirla un 5 % tras superar la salvación.

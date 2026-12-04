@@ -68,7 +68,7 @@
    "xAZvAACK8i2aLIWD": {
     "_id": "xAZvAACK8i2aLIWD",
     "type": "utility",
-    "name": "Extra (1 CE)",
+    "name": "Extra nail (1 CE): failed save → restrained",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -80,7 +80,13 @@
      "scaling": {
       "allowed": false
      }
-    }
+    },
+    "effects": [
+     {
+      "_id": "IBq73M6sYDTNYOWv",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -103,10 +109,40 @@
    "forTechniques": [
     "Straw Doll Technique"
    ],
-   "rev": "f318b79d1a"
+   "rev": "a521e2b94f"
   }
  },
  "folder": "Z9rCGnehs0OjjdOk",
  "sort": 200,
- "_key": "!items!zxs9MWNjgO0B3bA5"
+ "_key": "!items!zxs9MWNjgO0B3bA5",
+ "effects": [
+  {
+   "_id": "IBq73M6sYDTNYOWv",
+   "name": "Restrained (1000 Needles)",
+   "img": "modules/jjk5e/icons/techniques/straw-doll-technique.svg",
+   "statuses": [
+    "restrained"
+   ],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=end, rollType=skill, saveAbility=ath, saveDC=JJKORIGINDC, saveDamage=nodamage, damageRoll=1d8, damageType=piercing, label=Cursed needles (Athletics or Acrobatics)"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "restrained"
+    }
+   },
+   "_key": "!items.effects!zxs9MWNjgO0B3bA5.IBq73M6sYDTNYOWv"
+  }
+ ]
 }
