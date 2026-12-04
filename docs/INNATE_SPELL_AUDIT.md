@@ -3,13 +3,13 @@
 > Generado desde el compendio y las fuentes. **No certifica ejecución en Foundry ni fidelidad semántica a cada regla**.
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
-- Utilidad sin efecto configurado: revisar lógica: **3**.
+- Utilidad sin efecto configurado: revisar lógica: **2**.
 - Utilidad con efecto: comprobar activación: **1**.
 - Dominio genérico: resolver propiedades particulares: **1**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
 - Mecánica configurada; falta prueba Foundry: **18**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **335**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **336**.
 
 ## Interpretación
 
@@ -795,7 +795,7 @@ Las comprobaciones con dnd5e, Midi-QOL y DAE conectados en Foundry quedan pendie
 |---|---:|---|---|---|
 | Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
 | Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit: DC 20 Persuasion (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
-| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
+| Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
 | Domain Expansion: True Mutual Love | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: extra action for a copied technique (all hostiles) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-true-mutual-love_wXbGY4lU6MeFrIOc.json) |
 
 ### Voracity (5 spells)

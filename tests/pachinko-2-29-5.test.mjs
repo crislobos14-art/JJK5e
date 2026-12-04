@@ -29,6 +29,8 @@ test("bet roll: the old manual scaling is dropped and the tracked bonus added", 
   assert.deepEqual(config.rolls[0].parts, ["1d20", "7"]);
   await J.pachinkoAfterRoll([{ total: 12, dice: [{ results: [{ result: 5 }] }] }], { ...subject, id: "lCJvMV7ilsXNpeYs" });
   assert.equal(hakari.getFlag("jjk5e", "techTrackers").expectation.value, 0, "the multiplier spends the expectation");
+  // 2.31.0: the multiplier now rolls the jackpot dice itself; clear any jackpot before checking the floor.
+  for (const e of [...hakari.effects].filter((x) => x.flags?.jjk5e?.jackpot)) await e.delete();
   const changes = { "system.attributes.hp.value": -4 };
   J.jackpotFloor(hakari, changes, {});
   assert.equal(changes["system.attributes.hp.value"], -4, "no jackpot, no floor");

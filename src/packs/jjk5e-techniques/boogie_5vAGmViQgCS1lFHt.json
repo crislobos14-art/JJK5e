@@ -184,9 +184,9 @@
     "bwBonusAction001": true,
     "bwReaction002CEa": true
    },
-   "automationNotes": "The token swap is done by the module (range from the activity). Woogie (3rd): unwilling creatures, swap two others; enemies lose their reaction (Woogie item). Round of Applause (11th): 60 ft, up to four creatures, advantage on the next attack after a favourable swap (GM).",
+   "automationNotes": "The GM moves the tokens. Boogie: one willing creature (yours, another player's or an ally). Woogie (3rd): unwilling creatures, or two targeted creatures swap with each other; swapped enemies lose their reaction. Clap Back: 45 ft and −1 CE. Round of Applause: 60 ft, up to four creatures in pairs, advantage after a favourable swap.",
    "automation": "automated",
-   "rev": "f4d900b34e"
+   "rev": "baf8fe841a"
   }
  },
  "folder": "JUFxrHmgG8mOdlrV",

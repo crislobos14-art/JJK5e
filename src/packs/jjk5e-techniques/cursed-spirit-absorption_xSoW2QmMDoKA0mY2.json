@@ -361,9 +361,9 @@
    "technique": "Cursed Spirit Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Summon a stored spirit: action, CE = its CR. Eating a curse above your level: CON save, DC 5 + CR (raise the DC in the dialog by the CR). Failure: use the indigestion activity (scale = the curse's CR). Every 10 spirits eaten: WIS DC 10.",
+   "automationNotes": "Absorb (target the spirit): the module checks 0 HP or CR below your proficiency bonus, rolls the CON save when its CR is above your level (DC 5 + CR, −CE mod with Perfect Control; failure: 2 exhaustion and CR d12 necrotic), keeps the orb in your Cursed spirits reserve (JJK panel) and makes the Wisdom save every 10 spirits (20 with Perfect Control). Summon from the reserve: CE = its CR, within 10 ft. A spirit at 0 HP is exorcised for good.",
    "automation": "automated",
-   "rev": "8f78ec00da",
+   "rev": "b66e96de2d",
    "failBy": {
     "yKFbVQCowOIuMszh": [
      {

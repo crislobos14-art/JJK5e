@@ -351,9 +351,9 @@
    },
    "domainActivity": "MGIi4U05pEvEsoP9",
    "spellFrom": "feat",
-   "automationNotes": "Target the defendant and use Trial: the module draws the Evidence table (1 innocent · 2–9 guilty · 10–14 advantage · 15–19 Death Penalty · 20 instant), rolls both contested Persuasion checks, applies Confiscation and ends the domain; Death Penalty unlocks the Executioner's Sword. A conviction with Confiscation or Death Penalty spares Technique Burnout.",
+   "automationNotes": "Target the defendant and use Trial: the module draws the Evidence table (best of 2 with Better Evidence, 3 at 18th), rolls both contested Persuasion checks and applies the sentence. Confiscation lists the magic items for the GM to take; without them it blocks the innate technique, and without one, the creature's CE, for 1 minute. Death Penalty unlocks the Executioner's Sword. A conviction with Confiscation or Death Penalty spares you Technique Burnout.",
    "automation": "automated",
-   "rev": "931991e572",
+   "rev": "e8364f88db",
    "trialActivity": "ZrZLCkaELzSTs9w3",
    "evidenceActivity": "ntA78JqzibjeNcT8"
   }

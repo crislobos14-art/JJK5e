@@ -92,9 +92,9 @@
    "technique": "Cursed Spirit Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Spirit summon cost is reduced by your CE modifier (min 1); 20 spirits before the WIS save.",
+   "automationNotes": "Automated: summon cost − CE modifier (min 1), 20 spirits between Wisdom saves, lower DC to eat. This activity opens the Cursed spirits reserve.",
    "automation": "automated",
-   "rev": "76ed1ede1c"
+   "rev": "4e8c3a5c8d"
   }
  },
  "folder": "f8ljC8WN5acnKcA4",

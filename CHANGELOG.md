@@ -1,4 +1,36 @@
 # Changelog
+## 2.31.0 - Técnicas complejas, lote 3
+- **Copy (Mimicry):**
+  - Al ordenar al espíritu con una criatura seleccionada, el módulo guarda su ADN.
+  - Replicate deja elegir una técnica vista y hace la prueba de EM (CD del usuario + 2, sin tirada si ya la copiaste antes). Añade la copia con tantos usos como tu competencia, el doble si tienes una extremidad del usuario.
+  - Puedes tener tantas copias como tu modificador de EM; si te pasas, se pierde la más antigua.
+  - Las copias solo se usan en su forma base y desaparecen al gastar los usos.
+- **Cursed Spirit Manipulation:** nueva reserva de espíritus malditos en el panel JJK.
+  - **Absorber:** a 0 PG o con VD menor que tu competencia. Por encima de tu nivel hay que superar una salvación de CON; si fallas, recibes 2 niveles de agotamiento y daño necrótico.
+  - **Comer muchos:** cada 10 espíritus (20 con Perfect Control) haces una salvación de SAB.
+  - **Invocar:** cuesta EM igual a su VD; Perfect Control lo reduce y en Womb Profusion es gratis. También se pueden retirar y exorcizar. Si un espíritu llega a 0 PG, se pierde.
+  - **Curse Infused Spirits:** mejora los atributos de tus espíritus, les da inmunidades y les devuelve los PG al descansar.
+  - **Uzumaki:** gasta 2 o más espíritus y aumenta su área y su daño.
+- **Cursed Speech:**
+  - +1 CD por cada EM extra en Return, Run Away, Get Twisted y Die. Sleep, Blast Away y Explode escalan con la EM extra.
+  - Don't Move y Die solo funcionan si el objetivo no supera su límite de PG.
+  - Get Twisted rompe un brazo o una pierna y quita PG.
+  - Get Crushed reduce los PG máximos y vuelve a hacerlo al inicio de cada turno del objetivo.
+- **Boogie Woogie:**
+  - El DJ mueve las fichas, así que ya puedes intercambiarte con criaturas que no son tuyas.
+  - Antes de Woogie solo se intercambian criaturas dispuestas. Con Woogie, dos criaturas pueden intercambiarse entre sí y las enemigas pierden la reacción.
+- **Projection Sorcery:**
+  - El mantenimiento de 1 EM por turno se cobra solo, y la técnica da un ataque adicional.
+  - Acceleration suma velocidad cada turno seguido, y Fastest Sorcerer Alive se activa con Projection.
+- **Clone:** solo cuentan los clones vivos, y cada clon muerto resta 1 al límite durante 1 minuto.
+- **Private Pure Love Train (Pachinko Fever):**
+  - La apuesta elige el evento y su duración. El multiplicador repite solo los dados del jackpot, y el arcoíris da jackpot directo.
+  - El Jackpot cura al inicio de cada turno, devuelve un uso gratis del dominio y lo cierra sin quemadura.
+- **Deadly Sentencing:**
+  - Better Evidence tira 2 pruebas (3 a nivel 18) y se queda con la mejor.
+  - La confiscación quita primero los objetos mágicos (los retira el DJ). Si no hay, bloquea la técnica innata, y si tampoco hay técnica, la EM.
+- **Blood Manipulation:** Quick Convergence se paga con EM extra al usar Blood Techniques, solo si tienes Convergence.
+- **Idle Transfiguration:** se aplican las restricciones de Self-Alteration, y Size Change no se acumula.
 ## 2.30.2 - Correcciones de técnicas malditas complejas
 
 - **Dark and Light.** Se documentó la revisión de costes, áreas, escalado y dominio contra Creeps and Curses V.3.1.

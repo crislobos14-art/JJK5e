@@ -518,7 +518,7 @@
       "SwapDomain": "Ambas fichas deben estar dentro de Standing Ovation.",
       "SwapRange": "El objetivo está fuera del alcance del intercambio.",
       "GoldenWeekTimeStop": "No puedes detener el tiempo mientras Golden Week está activa.",
-      "SwapOwner": "JJK 5e: El token seleccionado debe ser tuyo; pide al GM los demás intercambios.",
+      "SwapOwner": "JJK 5e: Usa Boogie Woogie desde tu propio token.",
       "CloneScene": "JJK 5e: Coloca el token del lanzador en la escena y comprueba que haya un DJ conectado.",
       "CloneLimit": "JJK 5e: Clon: límite por competencia alcanzado.",
       "VowBlocksRegain": "JJK 5e: Una penalización de voto impide recuperar EM.",
@@ -538,7 +538,9 @@
       "CEAdapterMissing": "La EM transaccional necesita libWrapper, que no está activo en esta versión de Foundry. El módulo usa el gasto normal de EM: las técnicas y los dominios funcionan igual.",
       "ActivityFeature": "JJK 5e: esta opción necesita el rasgo {name}.",
       "SwapApplause": "JJK 5e: Round of Applause intercambia 2 o 4 criaturas seleccionadas por parejas (hasta {n}). Selecciona una sola criatura para intercambiarte con ella.",
-      "ApplauseAdvantage": "tu próxima tirada de ataque tiene ventaja."
+      "ApplauseAdvantage": "tu próxima tirada de ataque tiene ventaja.",
+      "SwapWoogie": "JJK 5e: Woogie intercambia entre sí a dos criaturas seleccionadas (selecciona exactamente dos). Selecciona una sola para intercambiarte con ella.",
+      "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están."
     },
     "Settings": {
       "autoSpendCE": {
@@ -2111,7 +2113,14 @@
         "very": "Muy culpable, buenas pruebas: tiras con ventaja. Confiscación.",
         "severe": "Gravemente culpable: Pena de muerte.",
         "unforgivable": "Culpable sin duda: éxito inmediato. Pena de muerte y Confiscación."
-      }
+      },
+      "BetterEvidence": "Better Evidence: {n} tiradas de pruebas, la mejor es {best}.",
+      "Confiscate": {
+        "items": "Primero se le quitan los objetos mágicos: {items}. El DJ los retira durante 1 minuto.",
+        "technique": "Sin objetos mágicos: pierde su técnica innata durante 1 minuto (no puede usar rasgos de técnica).",
+        "ce": "Sin objetos mágicos ni técnica innata: pierde su EM durante 1 minuto (no puede usar nada que cueste EM)."
+      },
+      "Confiscated": "JJK 5e: Confiscación (Deadly Sentencing): no puedes usar esto mientras dure la condena."
     },
     "Barrier": {
       "Manager": "Gestor de Barreras",
@@ -2404,7 +2413,8 @@
         "notDown": "{name} no está a 0 PG.",
         "none": "Transfiguración: falta el lanzador o el objetivo.",
         "self": "No puedes transfigurarte a ti mismo."
-      }
+      },
+      "AlterationClash": "JJK 5e: {name} no puede combinarse con {other} (restricciones de Self-Alteration). Termina {other} antes."
     },
     "Cleanup": {
       "Title": "Limpiar efectos de técnicas",
@@ -2437,7 +2447,19 @@
       "Rainbow": "¡Arcoíris! Este evento es un jackpot automático.",
       "NoJackpot": "Sin jackpot ({dice}).",
       "Jackpot": "EM infinita: se rellena al empezar cada uno de tus turnos y no puedes bajar de 1 PG. El dominio termina sin agotamiento de técnica y recuperas un uso gratis de Idle Death Gamble (cierra el dominio desde el panel).",
-      "Fever": "The Fever: +1 punto de fiebre (bajaste a 1 PG esta ronda)."
+      "Fever": "The Fever: +1 punto de fiebre (bajaste a 1 PG esta ronda).",
+      "Event": {
+        "transport": "Transport Gate",
+        "seat": "Seat Argument",
+        "squeeze": "Tight Squeeze",
+        "lastTrain": "Last Train"
+      },
+      "EventHint": "Evento de Idle Death Gamble. Cuando termine, tira el multiplicador: los dados del jackpot son d{die}.",
+      "EventStart": "apuesta {total}: el evento dura {rounds} asaltos; dados del jackpot d{die}. Tira el multiplicador cuando termine.",
+      "Multiplier": "Tirada de multiplicador {total}: ×{multiplier} (repeticiones de los 3d{die} del jackpot).",
+      "Reroll": "Repetición",
+      "FirstRoll": "Dados del jackpot",
+      "JackpotHeal": "Jackpot: la técnica maldita inversa cura {heal} PG."
     },
     "WeaponProperty": {
       "Defensive": "Defensiva",
@@ -2469,6 +2491,53 @@
       "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",
       "Used": "Esta criatura ya usó su reacción este asalto.",
       "Result": "{label}: {n} de daño evitado"
+    },
+    "CursedSpeech": {
+      "TooTough": "{name} tiene {hp} PG: supera el límite de esta palabra ({limit}). No pasa nada.",
+      "Twisted": "Get Twisted: a {name} se le rompe una extremidad y pierde {loss} PG.",
+      "CrushName": "Implosión",
+      "CrushHint": "PG máximos reducidos en {total} (Get Crushed). Se recuperan con un descanso largo.",
+      "Crushed": "{name} pierde {n} PG máximos (en total {total})."
+    },
+    "Mimicry": {
+      "NeedTarget": "JJK 5e: Selecciona a la criatura que golpeó la garra del espíritu.",
+      "DNA": "Mimicry: ADN extraído de {names}.",
+      "Nothing": "JJK 5e: No hay técnicas que puedas copiar: primero extrae ADN (ordena al espíritu) de una criatura con rasgos de técnica de tu nivel.",
+      "Pick": "Rasgo de técnica a copiar",
+      "Limb": "Tengo una extremidad o parte del cuerpo de su usuario (usos dobles)",
+      "Title": "Mimicry: replicar una técnica",
+      "Check": "Mimicry: prueba de EM para copiar {name} (CD {dc})",
+      "Failed": "Mimicry: no consigues replicar {name} (CD {dc}).",
+      "Tag": "Mimicry",
+      "Copied": "Mimicry: {name} copiada de {from}, {uses} usos (solo en su forma base).",
+      "BaseOnly": "JJK 5e: Una técnica copiada solo se usa en su forma base (sin Maximum ni EM extra).",
+      "WornOut": "Mimicry: {name} se queda sin usos y desaparece."
+    },
+    "Spirits": {
+      "Reserve": "Espíritus malditos",
+      "Why": {
+        "notSpirit": "{name} no es un espíritu maldito.",
+        "tooStrong": "{name} debe estar a 0 PG o tener un VD menor que tu bonificador de competencia."
+      },
+      "NeedTarget": "JJK 5e: Selecciona al espíritu maldito que quieres absorber.",
+      "Indigestion": "No consigues comerte a {name}: 2 niveles de agotamiento y daño necrótico.",
+      "Absorbed": "{name} se convierte en un orbe: ya está en tu reserva.",
+      "AbsorbedLater": "{name} se convierte en un orbe: podrás usarlo tras un descanso corto o largo.",
+      "Glut": "Demasiados espíritus comidos: {n} nivel(es) de agotamiento.",
+      "NotYet": "JJK 5e: Podrás usar a {name} tras un descanso corto o largo.",
+      "Summon": "Invocar",
+      "Refund": "EM devuelta (la invocación falló)",
+      "Cost": "{cost} EM",
+      "AfterRest": "tras un descanso",
+      "Unsummon": "Retirar",
+      "Release": "Liberar (exorcizar)",
+      "Eaten": "Espíritus comidos: {n} (salvación de Sabiduría cada {step}).",
+      "AbsorbTargets": "Absorber los espíritus seleccionados",
+      "Empty": "Aún no tienes espíritus malditos. Selecciona uno a 0 PG (o con VD menor que tu competencia) y absórbelo.",
+      "ReleaseConfirm": "¿Exorcizar a {name}? Desaparece para siempre.",
+      "Exorcised": "Tu espíritu maldito {name} fue exorcizado.",
+      "UzumakiNeed": "JJK 5e: Uzumaki necesita al menos 2 espíritus malditos guardados (no invocados).",
+      "UzumakiPick": "Elige los espíritus de la espiral (al menos 2). Se destruyen."
     }
   }
 }

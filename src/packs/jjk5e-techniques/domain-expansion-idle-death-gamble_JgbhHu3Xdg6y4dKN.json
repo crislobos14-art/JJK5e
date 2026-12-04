@@ -746,9 +746,9 @@
    "domain": true,
    "domainActivity": "kspW9PPSA9yKZuyu",
    "spellFrom": "feat",
-   "automationNotes": "Expectation is tracked: Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 % (max 190 %). The bet and multiplier rolls add +1 per 10 % automatically; the multiplier roll spends it. Jackpot dice detect triples and apply Jackpot (CE refills each turn, minimum 1 HP). Non-lethal domain with Anti-Domain Clash.",
+   "automationNotes": "Expectation is tracked (Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 %, max 190 %). Bet: the module picks the event (and its jackpot die) and rolls its length. Multiplier (when the event ends): ×3/×4/×5/×10 re-rolls of the jackpot dice are made automatically; Rainbow is an automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain back, and the domain ends without Technique Burnout.",
    "automation": "automated",
-   "rev": "d550215979"
+   "rev": "f702f250c4"
   }
  },
  "effects": [

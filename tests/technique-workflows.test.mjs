@@ -51,7 +51,10 @@ test("a swap uses the controlled caster, locks the target before payment and res
   assert.equal(selection.sourceId, source.id);
   assert.equal(selection.targetId, target.id);
   env.game.user.targets.clear();
+  // 2.31.0: the GM moves the tokens (a player's request goes through the technique query).
+  env.game.user.isGM = true;
   await env.jjk.applyTokenSwap(actor, selection);
+  env.game.user.isGM = false;
   assert.deepEqual(moved.map(m => [m._id, m.x]), [["caster", 900], ["target", 0]]);
   env.game.user.targets.add({ document: target });
   target.x = 901;

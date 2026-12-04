@@ -44,12 +44,6 @@
     "duration": {
      "units": "inst",
      "override": true
-    },
-    "roll": {
-     "formula": "1d20 + max(@abilities.wis.mod, @abilities.cha.mod)",
-     "name": "CE check vs replication DC",
-     "prompt": false,
-     "visible": true
     }
    },
    "XevAb7ioZnXN3hOR": {
@@ -132,9 +126,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "The Vengeful Spirit must be manifested. Use the spirit token's Claw; on a hit, this command records the DNA extraction. Copy limits and prerequisites remain manual.",
-   "automation": "partial",
-   "rev": "c5ca52f185"
+   "automationNotes": "Command the spirit with a creature targeted: its DNA is kept. Replicate (3 CE) opens a list of the technique features you saw (your level or lower, no Domain Expansions); the module makes the CE check (DC = the user's CE save DC + 2, automatic if you copied it before), adds the copy with proficiency bonus uses (doubled with a limb) and drops the oldest copy beyond your CE modifier. Copies are used in their base form only.",
+   "automation": "automated",
+   "rev": "da9be79e74"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

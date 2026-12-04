@@ -24,7 +24,7 @@ import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -35,6 +35,7 @@ import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible,
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryOverflow, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
 
 const MODULE_ID = "jjk5e";
 const DATA_VERSION = "1.25.2";
@@ -670,10 +671,36 @@ async function chargeUpkeep(actor) {
   for (const effect of [...(actor?.effects ?? [])]) {
     const cost = Number(effect.flags?.jjk5e?.upkeep) || 0;
     if (cost <= 0 || effect.disabled) continue;
-    if (await spendCE(actor, cost, `${effect.name} (${t("CE.Upkeep")})`)) continue;
+    if (await spendCE(actor, cost, `${effect.name} (${t("CE.Upkeep")})`)) {
+      if (effect.flags?.jjk5e?.projection) await projectionAccelerate(actor, effect).catch((err) => reportError("acceleration", err));
+      continue;
+    }
     await safeDelete(effect);
     await chat(actor, `<p><i class="fas fa-battery-empty" aria-hidden="true"></i> ${t("CE.UpkeepEnded", { name: esc(effect.name) })}</p>`);
   }
+}
+/**
+ * Projection Sorcery (V.6): every consecutive turn with Projection kept up adds +10 ft (Acceleration, 3rd) and
+ * +20 ft more with Fastest Sorcerer Alive (11th). The bonus lives on the Projection effect itself, so it ends with it.
+ */
+async function projectionAccelerate(actor, effect) {
+  const acceleration = actor.items?.some?.((i) => baseName(i) === "Acceleration" && i.flags?.jjk5e?.technique === "Projection Sorcery");
+  if (!acceleration) return;
+  const fastest = actor.items?.some?.((i) => baseName(i) === "Fastest Sorcerer Alive");
+  const turns = (Number(effect.flags?.jjk5e?.accelTurns) || 0) + 1;
+  const changes = effChanges(effect).map((c) => c.key === "system.attributes.movement.walk" ? { ...c, value: `+${projectionWalk(turns, { acceleration, fastest })}` } : c);
+  await effect.update({ ...fxChanges(changes), "flags.jjk5e.accelTurns": turns });
+  await actor.setFlag(MODULE_ID, "techTrackers", { accel: { value: turns } }).catch(() => null);
+}
+/** Fastest Sorcerer Alive's benefits are on while Projection is active (its passive effect follows the Projection effect). */
+async function syncFastestSorcerer(actor) {
+  if (!actor?.isOwner) return;
+  const on = !!actor.effects?.some?.((e) => e.flags?.jjk5e?.projection && !e.disabled);
+  for (const item of actor.items ?? []) {
+    if (baseName(item) !== "Fastest Sorcerer Alive") continue;
+    for (const e of item.effects ?? []) if (e.transfer && e.disabled === on) await e.update({ disabled: !on });
+  }
+  if (!on && actor.getFlag?.(MODULE_ID, "techTrackers")?.accel?.value) await actor.setFlag(MODULE_ID, "techTrackers", { accel: { value: 0 } }).catch(() => null);
 }
 async function queueCE(actor, fn) {
   const key = actor?.uuid ?? "unknown";
@@ -1646,6 +1673,13 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.NoInspiration", { name: actor.name }));
       return false;
     }
+    // Deadly Sentencing's Confiscation: the innate technique (or, for a creature without one, its CE) is taken.
+    const confiscated = confiscationOf(actor);
+    if ((confiscated === "technique" && activity.item?.flags?.jjk5e?.technique) ||
+        (confiscated === "ce" && (Number(activity.item?.flags?.jjk5e?.ceCosts?.[activity.id]) || 0) > 0)) {
+      ui.notifications.warn(t("Trial.Confiscated"));
+      return false;
+    }
     if (activity.item?.flags?.jjk5e?.technique && hasKind(actor, "domainAmplification")) {
       ui.notifications.warn(t("Domain.AmplificationBlocks"));
       return false;
@@ -1873,6 +1907,13 @@ function registerPassiveHooks() {
     if (!origin || !isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) return;
     (async () => {
       const creator = await fromUuid(origin).catch(() => null);
+      // One Man Army: a clone that dies lowers how many clones you can have by 1 for 1 minute.
+      const after = Number(foundry.utils.getProperty(changes, "system.attributes.hp.value"));
+      if (creator && Number(options?.jjk5eCloneHp) > 0 && after <= 0 && !token.flags?.[MODULE_ID]?.bodyClone) {
+        const now = Number(game.time?.worldTime) || 0;
+        const deaths = (creator.getFlag(MODULE_ID, "cloneDeaths") ?? []).filter((at) => now - Number(at) < 60);
+        await creator.setFlag(MODULE_ID, "cloneDeaths", [...deaths, now]);
+      }
       const n = cloneDownRegain({ before: options?.jjk5eCloneHp, after: foundry.utils.getProperty(changes, "system.attributes.hp.value"),
         hasFeature: hasFeature(creator, "Three is a Crowd"), claimed: !!token.flags?.[MODULE_ID]?.cloneRegained });
       if (!n || !creator) return;
@@ -1888,7 +1929,17 @@ const SWAP_SELECTIONS = new WeakMap();
 
 async function applyTokenSwap(actor, selection) {
   if (!selection) return;
-  await GM_EXTRA.tokenSwap({ ...selection, actorUuid: actor.uuid });
+  // The GM moves the tokens: a player may swap with creatures it does not own (Woogie: unwilling ones too).
+  await viaTech("tokenSwap", { ...selection, actorUuid: actor.uuid });
+}
+/** Boogie (1st level) moves only willing creatures: yours, another player's, or one on your side. Woogie lifts it. */
+function boogieWilling(source, target, { gm = false } = {}) {
+  // The GM owns everything: on the GM side only "another player's" or "same side" count as willing.
+  return !!((!gm && target?.isOwner) || target?.actor?.hasPlayerOwner || (Number(target?.disposition) === Number(source?.disposition) && Number(source?.disposition) !== 0));
+}
+/** Boogie range in feet for this actor: 30, 45 with Clap Back, 60 with Round of Applause. */
+function boogieRange(actor) {
+  return hasBoogieFeature(actor, "Round of Applause") ? 60 : hasBoogieFeature(actor, "Clap Back") ? 45 : 30;
 }
 
 function hasBoogieFeature(actor, name) {
@@ -1915,12 +1966,13 @@ function selectedSwap(activity) {
   const source = swapSource(actor);
   const targets = [...(game.user?.targets ?? [])];
   const fail = (message) => { ui.notifications.warn(message); return false; };
-  // Round of Applause: up to four creatures at once, swapped in pairs in the order they were targeted (1↔2, 3↔4).
-  if (targets.length > 1 && hasBoogieFeature(actor, "Round of Applause") && !unlimitedDomainSwap(activity)) {
+  // Woogie: two creatures other than yourself swap. Round of Applause: up to four, in pairs (1↔2, 3↔4).
+  const applause = hasBoogieFeature(actor, "Round of Applause"), woogie = applause || hasBoogieFeature(actor, "Woogie");
+  if (targets.length > 1 && woogie && !unlimitedDomainSwap(activity)) {
     const docs = targets.map((tk) => tk.document);
-    const pairs = applausePairs(docs.map((d) => d.id));
-    if (!source || !pairs || docs.some((d) => d.parent !== source.parent)) return fail(t("Notify.SwapApplause", { n: APPLAUSE_MAX_CREATURES }));
-    if (!source.isOwner || docs.some((d) => !d.isOwner)) return fail(t("Notify.SwapOwner"));
+    const pairs = docs.length <= (applause ? APPLAUSE_MAX_CREATURES : 2) ? applausePairs(docs.map((d) => d.id)) : null;
+    if (!source || !pairs || docs.some((d) => d.parent !== source.parent)) return fail(t(applause ? "Notify.SwapApplause" : "Notify.SwapWoogie", { n: APPLAUSE_MAX_CREATURES }));
+    if (!source.isOwner) return fail(t("Notify.SwapOwner"));
     const range = Number(swapRange(actor, activity)), a = tokenCenter(source);
     if (!Number.isFinite(range) || docs.some((d) => { const b = tokenCenter(d);
       return Math.hypot(a.x - b.x, a.y - b.y) / ftToPx(source.parent, 1) > range + 0.001; })) return fail(t("Notify.SwapRange"));
@@ -1929,8 +1981,8 @@ function selectedSwap(activity) {
   const target = targets.length === 1 ? targets[0].document : null;
   if (!source || !target || source.id === target.id || source.parent !== target.parent)
     return fail(t("Notify.SwapSelect"));
-  if (!source.isOwner || !target.isOwner)
-    return fail(t("Notify.SwapOwner"));
+  if (!source.isOwner) return fail(t("Notify.SwapOwner"));
+  if (!woogie && !boogieWilling(source, target)) return fail(t("Notify.SwapUnwilling"));
   if (unlimitedDomainSwap(activity)) {
     const domain = getDomain(actor);
     if (!insideDomain(domain, source) || !insideDomain(domain, target)) return fail(t("Notify.SwapDomain"));
@@ -1994,6 +2046,12 @@ function clonePositions(scene, source, quantity) {
   }).slice(0, quantity);
 }
 
+/** Clones allowed at once: proficiency bonus, minus 1 for every clone that died within the last minute (60 s of game time). */
+function cloneLimit(actor) {
+  const now = Number(game.time?.worldTime) || 0;
+  const recent = (actor?.getFlag?.(MODULE_ID, "cloneDeaths") ?? []).filter((at) => now - Number(at) < 60).length;
+  return Math.max(0, (Number(actor?.system?.attributes?.prof) || 0) - recent);
+}
 function canCreateClone(actor, quantity = 1, { body = false, scene = canvas?.scene, source = cloneSourceToken(actor, scene) } = {}) {
   if (!Number.isSafeInteger(quantity) || quantity < 1) return false;
   if (!source || !scene || (!game.user.isGM && typeof game.users.activeGM?.query !== "function")) {
@@ -2015,8 +2073,10 @@ function canCreateClone(actor, quantity = 1, { body = false, scene = canvas?.sce
     }
     return true;
   }
-  const count = [...game.scenes].reduce((n, s) => n + s.tokens.filter(tk => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && !tk.flags?.jjk5e?.bodyClone).length, 0);
-  if (!domainOpen(actor) && count + quantity > actor.system.attributes.prof) {
+  // Living clones only; each clone that died in the last minute lowers the limit by 1.
+  const count = [...game.scenes].reduce((n, s) => n + s.tokens.filter(tk => tk.flags?.jjk5e?.cloneOrigin === actor.uuid && !tk.flags?.jjk5e?.bodyClone &&
+    (Number(tk.actor?.system?.attributes?.hp?.value) || 0) > 0).length, 0);
+  if (!domainOpen(actor) && count + quantity > cloneLimit(actor)) {
     ui.notifications.warn(t("Notify.CloneLimit"));
     return false;
   }
@@ -3842,7 +3902,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured"]);
+const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "tokenSwap"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -3858,32 +3918,59 @@ function viaTech(action, payload) {
   return gm.query(TECH_QUERY, { action, payload }, { timeout: 30000 }).catch((err) => { console.warn(`${MODULE_ID} | technique query`, err); return false; });
 }
 
-GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid }) => {
+GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid, userId }) => {
   const scene = game.scenes.get(sceneId);
   const source = scene?.tokens.get(sourceId);
   const actor = actorUuid ? await fromUuid(actorUuid).catch(() => null) : null;
   if (!scene || !source) return;
   if (!actor || (actor.isToken ? actor.token?.uuid !== source.uuid : source.actorId !== actor.id)) return;
-  // Pairs only with Round of Applause, at most four distinct creatures, each within 60 ft of the caster (rechecked here).
+  // Pairs: two creatures with Woogie, up to four with Round of Applause. Range and willingness are rechecked here.
+  const applause = hasBoogieFeature(actor, "Round of Applause"), woogie = applause || hasBoogieFeature(actor, "Woogie");
+  const domain = getDomain(actor);
+  const free = !!(domain?.open && actor.items?.some?.((i) => i.flags?.jjk5e?.technique === "Boogie Woogie" && i.flags?.jjk5e?.domainActivity));
+  const at = tokenCenter(source), ppf = ftToPx(scene, 1);
+  const near = (d) => Math.hypot(tokenCenter(d).x - at.x, tokenCenter(d).y - at.y) / ppf <= boogieRange(actor) + 0.001;
+  const reach = (d) => near(d) || (free && insideDomain(domain, d));
   let swaps;
   if (Array.isArray(pairs)) {
     const ids = pairs.flat();
-    if (!hasBoogieFeature(actor, "Round of Applause") || ids.length > APPLAUSE_MAX_CREATURES || new Set(ids).size !== ids.length ||
+    if (!woogie || ids.length > (applause ? APPLAUSE_MAX_CREATURES : 2) || new Set(ids).size !== ids.length ||
         pairs.some((p) => !Array.isArray(p) || p.length !== 2)) return;
     swaps = pairs.map(([a, b]) => [scene.tokens.get(a), scene.tokens.get(b)]);
-    const at = tokenCenter(source);
-    if (swaps.flat().some((d) => !d || Math.hypot(tokenCenter(d).x - at.x, tokenCenter(d).y - at.y) / ftToPx(scene, 1) > 60.001)) return;
+    if (swaps.flat().some((d) => !d || !reach(d))) return;
   } else {
     const target = scene.tokens.get(targetId);
-    if (!target || source.id === target.id) return;
+    if (!target || source.id === target.id || !reach(target)) return;
+    // Willing: the requesting user owns it (the query context names the user), another player's, or on the caster's side.
+    const requester = userId ? game.users.get(userId) : game.user;
+    const owns = !!(requester?.isGM || target.actor?.testUserPermission?.(requester, "OWNER"));
+    if (!woogie && !owns && !boogieWilling(source, target, { gm: true })) return;
     swaps = [[source, target]];
   }
   const before = new Map(swaps.flat().map((d) => [d.id, { x: d.x, y: d.y, elevation: d.elevation }]));
   const updates = swaps.flatMap(([a, b]) => [{ _id: a.id, ...before.get(b.id) }, { _id: b.id, ...before.get(a.id) }]);
   await scene.updateEmbeddedDocuments("Token", updates, { animate: false, jjk5eTokenSwap: true });
+  // Woogie: an enemy teleported is disoriented and loses its reaction.
+  if (woogie) await woogieDisorient(actor, source, swaps.flat().filter((d) => d.id !== source.id)).catch((err) => reportError("woogie", err));
   if (hasBoogieFeature(actor, "Round of Applause")) await applauseAfterSwap(actor, scene, source, before).catch((err) => reportError("round of applause", err));
 };
 
+/** Woogie: swapped enemies get the item's Disoriented effect (1 round) and, with Midi-QOL, their reaction is spent. */
+async function woogieDisorient(actor, source, moved) {
+  const item = actor.items?.find?.((i) => i.flags?.jjk5e?.technique === "Boogie Woogie" && baseName(i) === "Woogie");
+  const src = item?.effects?.find?.((e) => /disorient/i.test(e.name));
+  const mine = Number(source.disposition);
+  for (const d of moved) {
+    const enemy = mine !== 0 && Number(d.disposition) === -mine;
+    if (!enemy || !d.actor) continue;
+    const data = src ? src.toObject() : { name: "Disoriented (Boogie Woogie)", img: "icons/svg/daze.svg", duration: { rounds: 1 } };
+    delete data._id;
+    Object.assign(data, { transfer: false, disabled: false, origin: item?.uuid ?? null });
+    foundry.utils.setProperty(data, "flags.jjk5e.noReaction", true);
+    await d.actor.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+    if (game.modules.get("midi-qol")?.active) await d.actor.setFlag("midi-qol", "actions.reaction", true).catch(() => null);
+  }
+}
 /** Round of Applause: a swap that brings allies and enemies into (or out of) melee grants advantage on the next attack. */
 async function applauseAfterSwap(actor, scene, source, before) {
   const ppf = ftToPx(scene, 1), mine = Number(source.disposition);
@@ -5424,18 +5511,51 @@ async function pachinkoAfterRoll(rolls, activity) {
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner) return;
   const roll = [rolls].flat()[0];
+  if (activity.id === PACHINKO_BET) return startPachinkoEvent(actor, Number(roll?.total));
   if (PACHINKO_MULTIPLIER.has(activity.id)) {
     // The event is over: the expectation is spent, On a Roll's advantage too.
     await setExpectation(actor, 0);
     if (actor.getFlag(MODULE_ID, "pachinkoOnARoll")) await actor.unsetFlag(MODULE_ID, "pachinkoOnARoll");
-    const natural = roll?.dice?.[0]?.results?.filter((r) => r.active !== false).map((r) => r.result) ?? [];
-    if (natural.includes(20) || Number(roll?.total) >= 20) await chat(actor, `<p>🌈 <strong>${t("Pachinko.Rainbow")}</strong></p>`);
-    return;
+    return finishPachinkoEvent(actor, activity.item, Number(roll?.total));
   }
   if (!PACHINKO_JACKPOT_DICE.has(activity.id)) return;
   const values = roll?.dice?.[0]?.results?.filter((r) => r.active !== false).map((r) => r.result) ?? [];
   if (!jackpotTriple(values)) return chat(actor, `<p>${t("Pachinko.NoJackpot", { dice: values.join(" · ") })}</p>`);
   await grantJackpot(actor, activity.item);
+}
+/** The bet: the event type (and its jackpot die) from the roll, and how many rounds it lasts (d10). */
+async function startPachinkoEvent(actor, total) {
+  const ev = pachinkoEvent(total);
+  const length = await new Roll("1d10").evaluate();
+  const rounds = Number(length.total) || 1;
+  for (const e of actor.effects.filter((x) => x.flags?.jjk5e?.pachinkoEvent)) await safeDelete(e);
+  await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t(`Pachinko.Event.${ev.key}`)} (${rounds})`, img: "icons/svg/clockwork.svg",
+    duration: { rounds, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null, startTime: game.time?.worldTime ?? 0 },
+    description: `<p>${t("Pachinko.EventHint", { die: ev.die })}</p>`, flags: { jjk5e: { pachinkoEvent: { key: ev.key, die: ev.die } } } })]);
+  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die });
+  await chat(actor, `<p>🎰 <strong>${t(`Pachinko.Event.${ev.key}`)}</strong> — ${t("Pachinko.EventStart", { total, rounds, die: ev.die })}</p>`);
+}
+/** End of the event: the multiplier, then the jackpot dice re-rolled up to the multiplier (Rainbow: an automatic jackpot). */
+async function finishPachinkoEvent(actor, item, total) {
+  const result = pachinkoMultiplier(total);
+  const die = Number(actor.getFlag(MODULE_ID, "pachinkoEvent")?.die) || 12;
+  for (const e of actor.effects.filter((x) => x.flags?.jjk5e?.pachinkoEvent)) await safeDelete(e);
+  await actor.unsetFlag(MODULE_ID, "pachinkoEvent").catch(() => null);
+  if (result.rainbow) {
+    await chat(actor, `<p>🌈 <strong>${t("Pachinko.Rainbow")}</strong></p>`);
+    return grantJackpot(actor, item);
+  }
+  const tries = [];
+  let won = false;
+  for (let i = 0; i <= result.multiplier && !won; i++) {
+    const r = await new Roll(`3d${die}`).evaluate();
+    const values = r.dice?.[0]?.results?.map((x) => x.result) ?? [];
+    tries.push(values.join("·"));
+    won = jackpotTriple(values);
+  }
+  await chat(actor, `<p>🎲 ${t("Pachinko.Multiplier", { total, multiplier: result.multiplier, die })}</p><p class="hint">${tries.map((v, i) => `${i ? `${t("Pachinko.Reroll")} ${i}` : t("Pachinko.FirstRoll")}: ${v}`).join("<br>")}</p>`);
+  if (won) return grantJackpot(actor, item);
+  return chat(actor, `<p>${t("Pachinko.NoJackpot", { dice: tries.at(-1) ?? "" })}</p>`);
 }
 /** JACKPOT: the item's Jackpot effect on yourself (4 rounds, or CE-mod minutes with Luckiest Sorcerer Alive). */
 async function grantJackpot(actor, item) {
@@ -5444,18 +5564,42 @@ async function grantJackpot(actor, item) {
   const luckiest = actor.items.some((i) => baseName(i) === "Luckiest Sorcerer Alive");
   const duration = luckiest ? { seconds: 60 * Math.max(1, ceMod(actor)) } : { rounds: 4 };
   const data = { ...(src ?? { name: "Jackpot", img: item?.img, description: "" }), origin: item?.uuid, transfer: false, disabled: false,
-    duration: { ...duration, startTime: game.time.worldTime, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null },
+    duration: { ...duration, startTime: game.time?.worldTime ?? 0, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null },
     flags: { ...(src?.flags ?? {}), jjk5e: { ...(src?.flags?.jjk5e ?? {}), jackpot: true } } };
   delete data._id;
   await actor.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
   if (actor.items.some((i) => baseName(i) === "On a Roll")) await actor.setFlag(MODULE_ID, "pachinkoOnARoll", true);
   await refillJackpotCE(actor);
+  // V.6: one free use of Idle Death Gamble back, and the domain is undone without Technique Burnout.
+  const gamble = actor.items.find((i) => i.flags?.jjk5e?.technique === "Pachinko Fever" && i.flags?.jjk5e?.domainActivity);
+  const spent = Number(gamble?.system?.uses?.spent) || 0;
+  if (gamble && spent > 0) await gamble.update({ "system.uses.spent": spent - 1 });
+  const state = getDomain(actor);
+  if (state?.open && gamble) {
+    await actor.setFlag(MODULE_ID, "burnoutSpared", state.openingId);
+    await requestDomainAuthority("close", { actorUuid: actor.uuid, openingId: state.openingId });
+  }
   await chat(actor, `<h3 class="jjk-bf-title">🎰 JACKPOT 🎰</h3><p>${t("Pachinko.Jackpot")}</p>`);
 }
 async function refillJackpotCE(actor) {
   const pool = findPool(actor);
   const missing = pool ? poolMax(pool) - poolValue(pool) : 0;
   if (missing > 0) await spendCE(actor, -missing, "Jackpot");
+}
+/** Jackpot, start of turn: RCT healing as if CE modifier CE were spent (twice that with Luckiest Sorcerer Alive), 10 HP per CE. */
+function jackpotHealAmount(actor) {
+  const luckiest = actor?.items?.some?.((i) => baseName(i) === "Luckiest Sorcerer Alive");
+  return 10 * Math.max(1, ceMod(actor)) * (luckiest ? 2 : 1);
+}
+async function jackpotTurnStart(actor) {
+  await refillJackpotCE(actor);
+  const hp = actor.system?.attributes?.hp ?? {};
+  const max = Number(hp.effectiveMax ?? hp.max) || 0;
+  const heal = Math.min(jackpotHealAmount(actor), Math.max(0, max - (Number(hp.value) || 0)));
+  if (heal > 0 && !healingProhibited(actor)) {
+    await actor.update({ "system.attributes.hp.value": (Number(hp.value) || 0) + heal });
+    await chat(actor, `<p>🎰 ${t("Pachinko.JackpotHeal", { heal })}</p>`);
+  }
 }
 /** While the Jackpot lasts you cannot drop below 1 HP; with The Fever, the first drop to 1 each round gives a fever point. */
 function jackpotFloor(actor, changes, options) {
@@ -8786,6 +8930,7 @@ function addSheetStrip(app, element) {
       <button type="button" data-a="vows" title="${t("Vow.Title")}"><i class="fas fa-handshake"></i> ${vows.length}/${vowLimit(actor)}</button>
       ${((n) => n ? `<button type="button" data-a="cleanup" title="${t("Cleanup.Title")}"><i class="fas fa-broom"></i> ${n}</button>` : "")(techniqueEffectsOf(actor).length)}
       ${hasTransfiguration(actor) ? `<button type="button" data-a="transfig" title="${t("Transfig.Reserve")}"><i class="fas fa-users"></i> ${transfigReserveOf(actor).length}/${transfigCapOf(actor)}</button>` : ""}
+      ${hasSpiritManipulation(actor) ? `<button type="button" data-a="spirits" title="${t("Spirits.Reserve")}"><i class="fas fa-ghost"></i> ${spiritReserveOf(actor).length}</button>` : ""}
       ${activeEntries(SUMMONS.readRegistry(actor)).length ? `<button type="button" data-a="summons" title="${t("Summon.Manager")}"><i class="fas fa-ghost"></i> ${activeEntries(SUMMONS.readRegistry(actor)).length}</button>` : ""}
       <span title="${t("Breakthrough.Name")}"><i class="fas fa-bolt-lightning"></i> ${bt}</span>
       ${ro ? `<span class="warn" title="${t("Output.Reduced")}">RO ${ro}</span>` : ""}
@@ -8808,7 +8953,7 @@ function addSheetStrip(app, element) {
       career: () => openCareer(actor), vows: () => openVows(actor), summons: () => openSummons(actor), panel: () => openPanel(actor),
       technique: () => chooseTechnique(actor), rest: () => shortRestCE(actor), hotbar: () => fillHotbar(actor),
       create: () => createCharacterWizard(actor), school: () => editSchool(actor), pointbuy: () => pointBuy(actor), levelup: () => levelUp(actor), leveldown: () => levelDown(actor),
-      transfig: () => openTransfigReserve(actor), cleanup: () => clearTechniqueEffects(actor) }[b.dataset.a];
+      transfig: () => openTransfigReserve(actor), spirits: () => openSpiritReserve(actor), cleanup: () => clearTechniqueEffects(actor) }[b.dataset.a];
     if (fn) Promise.resolve(fn()).catch((err) => reportError(`sheet ${b.dataset.a}`, err));
   });
   strip.querySelectorAll("button").forEach((b) => b.classList.add("always-interactive"));
@@ -9638,7 +9783,7 @@ Hooks.once("ready", () => {
   Hooks.on("combatTurnChange", (combat) => {
     if (!isActiveGM()) return;
     const actor = combat?.combatant?.actor;
-    if (actor && jackpotEffectOf(actor)) refillJackpotCE(actor).catch((err) => reportError("jackpot", err));
+    if (actor && jackpotEffectOf(actor)) jackpotTurnStart(actor).catch((err) => reportError("jackpot", err));
   });
   Hooks.on("preUpdateItem", (item, changes, options) => { try { cloneUsesBefore(item, changes, options); } catch (err) { reportError("clone uses", err); } });
   Hooks.on("updateItem", (item, changes, options, userId) => { cloneUsesAfter(item, changes, options, userId).catch((err) => reportError("clone uses", err)); });
@@ -14661,6 +14806,16 @@ function trialVerdict(tier, judge, defendant) {
   const convicted = Number(judge) > Number(defendant);
   return { convicted, punish: convicted ? tier.punish : [] };
 }
+/** What Confiscation takes (V.6): magic items first, else the innate technique, else the creature's CE. */
+function confiscationPlan(actor) {
+  const magic = [...(actor?.items ?? [])].filter((i) => i.system?.properties?.has?.("mgc") ||
+    (i.system?.rarity && !["", "mundane"].includes(String(i.system.rarity))));
+  if (magic.length) return { mode: "items", items: magic.map((i) => i.name) };
+  if (actor?.items?.some?.((i) => i.flags?.jjk5e?.technique)) return { mode: "technique", items: [] };
+  return { mode: "ce", items: [] };
+}
+/** The Confiscation sentence on this actor, if any ("items" | "technique" | "ce"). */
+const confiscationOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.jjk5e?.confiscation)?.flags?.jjk5e?.confiscation ?? null;
 const isTrialItem = (item) => item?.flags?.jjk5e?.technique === "Deadly Sentencing" && !!item?.flags?.jjk5e?.domainActivity;
 const trialKind = (activity) => {
   const f = activity?.item?.flags?.jjk5e ?? {};
@@ -14669,8 +14824,23 @@ const trialKind = (activity) => {
   return /^Trial/i.test(String(activity?.name ?? "")) ? "trial" : /^Evidence/i.test(String(activity?.name ?? "")) ? "evidence" : null;
 };
 
-/** The evidence roll: drawn from the "Domain Expansion: Deadly Sentencing" table when it exists, else a d20. */
+/** Better Evidence: 2 evidence rolls at 11th level, 3 at 18th; the judge keeps the best. */
+function evidenceDice(judge) {
+  if (!judge?.items?.some?.((i) => baseName(i) === "Better Evidence")) return 1;
+  return (techniqueLevel(judge) || characterLevel(judge)) >= 18 ? 3 : 2;
+}
 async function drawEvidence(judge) {
+  const n = evidenceDice(judge);
+  let best = null;
+  for (let i = 0; i < n; i++) {
+    const total = await drawEvidenceOnce(judge);
+    if (best === null || total > best) best = total;
+  }
+  if (n > 1) await chat(judge, `<p><i class="fas fa-magnifying-glass"></i> ${t("Trial.BetterEvidence", { n, best })}</p>`);
+  return best;
+}
+/** One evidence roll: drawn from the "Domain Expansion: Deadly Sentencing" table when it exists, else a d20. */
+async function drawEvidenceOnce(judge) {
   const name = "Domain Expansion: Deadly Sentencing";
   let table = game.tables?.getName?.(name) ?? null;
   if (!table) {
@@ -14718,14 +14888,16 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
   lines.push(`<p><strong>${verdict.convicted ? t("Trial.Guilty", { name: esc(defendant.name) }) : t("Trial.NotGuilty", { name: esc(defendant.name) })}</strong></p>`);
   if (verdict.convicted) {
     if (verdict.punish.includes("confiscation")) {
+      // V.6: magic items first; without them the innate technique; a creature without either loses its CE.
+      const plan = confiscationPlan(defendant);
       const src = item?.effects?.find?.((e) => /confiscation/i.test(e.name));
-      if (src) {
-        const data = src.toObject(); delete data._id;
-        Object.assign(data, { transfer: false, disabled: false, origin: item.uuid });
-        foundry.utils.setProperty(data, "flags.jjk5e.trialOf", judge.uuid);
-        await defendant.createEmbeddedDocuments("ActiveEffect", [data]).catch((err) => reportError("trial confiscation", err));
-      }
-      lines.push(`<p>${t("Trial.Confiscation")}</p>`);
+      const data = src ? src.toObject() : { name: "Confiscation", img: "icons/svg/padlock.svg", duration: { rounds: 10 } };
+      delete data._id;
+      Object.assign(data, { transfer: false, disabled: false, origin: item?.uuid ?? null });
+      foundry.utils.setProperty(data, "flags.jjk5e.trialOf", judge.uuid);
+      foundry.utils.setProperty(data, "flags.jjk5e.confiscation", plan.mode);
+      await defendant.createEmbeddedDocuments("ActiveEffect", [fxData(data)]).catch((err) => reportError("trial confiscation", err));
+      lines.push(`<p>${t("Trial.Confiscation")}</p><p>${t(`Trial.Confiscate.${plan.mode}`, { items: plan.items.map(esc).join(", ") })}</p>`);
     }
     if (verdict.punish.includes("death")) lines.push(`<p>${t("Trial.Death")}</p>`);
     // V.6: a conviction with Confiscation or Death Penalty spares the judge Technique Burnout; the domain then ends.
@@ -14863,6 +15035,8 @@ function extraAttacks(actor) {
     const m = baseName(i).match(/^Extra Attack(?: \((\d)\))?/);
     if (m) n = Math.max(n, Number(m[1] ?? 1));
   }
+  // Effects that add an attack to the Attack action (Projection Sorcery: +1 while active).
+  for (const e of actor?.effects ?? []) if (!e.disabled) n += Math.max(0, Number(e.flags?.jjk5e?.extraAttack) || 0);
   return n;
 }
 
@@ -16643,4 +16817,527 @@ Hooks.on("updateActor", (actor, changes) => {
   if ((Number(actor.system?.attributes?.hp?.temp) || 0) > 0) return;
   const ids = actor.effects.filter((e) => e.flags?.[MODULE_ID]?.endsWithTempHP).map((e) => e.id);
   if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("temporary HP effects", err));
+});
+
+/* ======================================================================================================== */
+/*  2.31.0 — Complex techniques, batch 3 (Cursed Speech, Projection Sorcery)                                  */
+/* ======================================================================================================== */
+
+/** Extra CE steps behind an applied effect: dnd5e stamps the card's scaling; otherwise the caster's last use. */
+function effectSteps(effect) {
+  const stamped = Number(effect?.flags?.dnd5e?.scaling);
+  if (Number.isFinite(stamped) && stamped >= 0) return Math.floor(stamped);
+  return Math.max(0, originScaling(effect) - 1);
+}
+
+/* ---- +1 DC per extra CE (flags.jjk5e.dcSteps: Return, Run Away, Get Twisted, Die, Crimson Binding) ---- */
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  try {
+    const per = Number(activity?.item?.flags?.[MODULE_ID]?.dcSteps?.[activity.id]) || 0;
+    const steps = Math.max(0, Math.floor(Number(usageConfig?.scaling) || 0));
+    if (!per || !steps || !activity.save?.dc) return;
+    // dnd5e hands this hook the scaled copy that builds the chat card: its DC is what the save buttons show.
+    activity.save.dc.value = (Number(activity.save.dc.value) || 0) + per * steps;
+  } catch (err) { reportError("DC steps", err); }
+});
+
+/* ---- HP limits: Don't Move (Power Word Stun, 150 HP +25 per extra CE) and Die (30 × CE mod HP, +10 per extra CE) ---- */
+function cursedSpeechHpLimit(kind, caster, steps) {
+  if (kind === "stun") return 150 + 25 * steps;
+  if (kind === "die") return 30 * Math.max(0, ceMod(caster)) + 10 * steps;
+  return Infinity;
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const kind = effect.flags?.[MODULE_ID]?.hpLimit;
+  const target = effect.parent;
+  if (!kind || target?.documentName !== "Actor") return;
+  const limit = cursedSpeechHpLimit(kind, originActor(effect), effectSteps(effect));
+  const hp = Number(target.system?.attributes?.hp?.value) || 0;
+  if (hp <= limit) return;
+  ui.notifications.info(t("CursedSpeech.TooTough", { name: target.name, hp, limit }));
+  return false;
+});
+
+/* ---- Get Twisted: the limb breaks and the target loses HP = its Constitution score × half your proficiency bonus ---- */
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  const twisted = effect.flags?.[MODULE_ID]?.twisted;
+  const target = effect.parent;
+  if (!twisted || userId !== game.user.id || target?.documentName !== "Actor" || !target.isOwner) return;
+  (async () => {
+    const caster = originActor(effect);
+    const loss = (Number(target.system?.abilities?.con?.value) || 10) * Math.floor((Number(caster?.system?.attributes?.prof) || 2) / 2);
+    const limbs = target.getFlag(MODULE_ID, "limbs") ?? {};
+    const pick = twisted === "leg" ? (limbs.rleg && limbs.rleg !== "ok" ? "lleg" : "rleg") : (limbs.rarm && limbs.rarm !== "ok" ? "larm" : "rarm");
+    if (limbs[pick] !== "lost") await setLimb(target, pick, "broken");
+    const hp = Number(target.system?.attributes?.hp?.value) || 0;
+    if (loss > 0) await target.update({ "system.attributes.hp.value": Math.max(0, hp - loss) });
+    await chat(target, `<p><i class="fas fa-bone"></i> ${t("CursedSpeech.Twisted", { name: esc(target.name), loss })}</p>`);
+  })().catch((err) => reportError("get twisted", err));
+});
+
+/* ---- Get Crushed: the damage is lost maximum HP (back on a long rest), again at the start of each of its turns ---- */
+const crushEffect = (actor) => actor?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.kind === "crushLoss");
+async function applyCrushLoss(actor, amount) {
+  const n = Math.floor(Number(amount));
+  if (!actor?.isOwner || !(n > 0)) return 0;
+  const total = (Number(crushEffect(actor)?.flags?.[MODULE_ID]?.crushTotal) || 0) + n;
+  await setKindEffect(actor, "crushLoss", { name: `${t("CursedSpeech.CrushName")} (-${total})`, img: "icons/svg/downgrade.svg",
+    changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
+    description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total } } });
+  const hp = actor.system?.attributes?.hp ?? {};
+  const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+  if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
+  await chat(actor, `<p><i class="fas fa-compress"></i> ${t("CursedSpeech.Crushed", { name: esc(actor.name), n, total })}</p>`);
+  return total;
+}
+/** Damage from an activity listed in flags.jjk5e.maxHpOnly lowers maximum HP instead of current HP. */
+function maxHpOnlySource(options) {
+  const origin = options?.originatingMessage ?? options?.origin;
+  const activity = origin?.getAssociatedActivity?.();
+  const list = activity?.item?.flags?.[MODULE_ID]?.maxHpOnly;
+  return Array.isArray(list) && list.includes(activity.id) ? activity : null;
+}
+Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+  try {
+    if (!(amount > 0) || !updates || !options || !maxHpOnlySource(options)) return;
+    const hp = actor.system?.attributes?.hp ?? {};
+    updates["system.attributes.hp.value"] = Number(hp.value) || 0;
+    updates["system.attributes.hp.temp"] = Number(hp.temp) || 0;
+    options.jjk5eMaxLoss = amount;
+    options.jjk5eLoss = { hp: 0, temp: 0 };
+  } catch (err) { reportError("get crushed", err); }
+});
+Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+  if (!(Number(options?.jjk5eMaxLoss) > 0)) return;
+  applyCrushLoss(actor, options.jjk5eMaxLoss).catch((err) => reportError("get crushed", err));
+});
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const actor = combat.combatant?.actor;
+  const effect = actor?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.crushed && !e.disabled);
+  if (!effect) return;
+  (async () => {
+    const x = Math.max(1, ceMod(originActor(effect))) + effectSteps(effect);
+    const r = await new Roll(`${x}d12`).evaluate();
+    await r.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: effect.name });
+    await applyCrushLoss(actor, r.total);
+  })().catch((err) => reportError("get crushed", err));
+});
+Hooks.on("dnd5e.restCompleted", (actor, result) => {
+  if (!result?.longRest || !actor?.isOwner) return;
+  const e = crushEffect(actor);
+  if (e) safeDelete(e).catch((err) => reportError("get crushed", err));
+});
+
+/* ---- Projection Sorcery: Fastest Sorcerer Alive follows the Projection effect ---- */
+for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {
+  Hooks.on(hook, (effect, _a, _b, userId) => {
+    const uid = typeof _b === "string" ? _b : userId;
+    if (!effect.flags?.[MODULE_ID]?.projection || effect.parent?.documentName !== "Actor") return;
+    if (uid && uid !== game.user.id) return;
+    syncFastestSorcerer(effect.parent).catch((err) => reportError("fastest sorcerer alive", err));
+  });
+}
+
+/* ---- Extra CE that needs a feature (flags.jjk5e.stepsRequire: Quick Convergence needs Convergence) ---- */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  try {
+    const need = activity?.item?.flags?.[MODULE_ID]?.stepsRequire?.[activity.id];
+    const actor = activity?.actor ?? activity?.item?.actor;
+    if (!need || !actor || actor.items?.some?.((i) => baseName(i) === need)) return;
+    if (activity.consumption?.scaling?.allowed) updateOutputActivity(actor, activity, { "consumption.scaling.allowed": false });
+  } catch (err) { reportError("extra CE", err); }
+});
+
+/* ---- Idle Transfiguration: Self-Alteration restrictions (V.6 table) and Size Change does not stack ---- */
+const ALTERATION_CONFLICTS = {
+  "Sword Arms": ["Spike Hands", "Wings"], "Spike Hands": ["Sword Arms", "Wings"], "Arm Shields": ["Wings"],
+  "Long Arms": ["Wings"], "Wings": ["Spike Hands", "Sword Arms", "Arm Shields", "Long Arms"]
+};
+/** Pure: the alteration already on you that forbids this one (or null). */
+function alterationConflict(name, active = []) {
+  const blocked = ALTERATION_CONFLICTS[name] ?? [];
+  return active.find((n) => blocked.includes(n)) ?? null;
+}
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const item = activity?.item;
+  if (item?.flags?.[MODULE_ID]?.technique !== "Idle Transfiguration" || baseName(item) !== "Alteration") return;
+  const m = String(activity.name ?? "").match(/^Self-Alteration: ([^(]+?)\s*(?:\(|$)/);
+  const actor = activity.actor ?? item.actor;
+  if (!m || !actor) return;
+  const active = [...(actor.effects ?? [])].filter((e) => !e.disabled && baseName(e) in ALTERATION_CONFLICTS).map((e) => baseName(e));
+  const clash = alterationConflict(m[1].trim(), active);
+  if (!clash) return;
+  ui.notifications.warn(t("Transfig.AlterationClash", { name: m[1].trim(), other: clash }));
+  return false;
+});
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  const name = baseName(effect);
+  if (userId !== game.user.id || !/^Size Change: (enlarge|reduce)$/.test(name) || effect.parent?.documentName !== "Actor") return;
+  const other = effect.parent.effects.filter((e) => e.id !== effect.id && /^Size Change: (enlarge|reduce)$/.test(baseName(e)));
+  if (other.length) effect.parent.deleteEmbeddedDocuments("ActiveEffect", other.map((e) => e.id)).catch((err) => reportError("size change", err));
+});
+
+/* ---- Mimicry (Vengeful Spirit Manipulation, 6th): copy a technique feature you have seen ---- */
+const MIMICRY_DNA = "XevAb7ioZnXN3hOR";
+const MIMICRY_REPLICATE = "4fgZQbTNRVg0yeXw";
+const copiedItems = (actor) => [...(actor?.items ?? [])].filter((i) => i.flags?.[MODULE_ID]?.copied)
+  .sort((a, b) => (Number(a.flags[MODULE_ID].copied.at) || 0) - (Number(b.flags[MODULE_ID].copied.at) || 0));
+/** The spirit's claw hit: the targeted creature's DNA is kept (the creature's uuid and name). */
+async function recordMimicryDNA(actor) {
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
+  if (!targets.length) return ui.notifications.warn(t("Mimicry.NeedTarget"));
+  const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
+  for (const tg of targets) if (!dna.some((d) => d.uuid === tg.uuid)) dna.push({ uuid: tg.uuid, name: tg.name });
+  await actor.setFlag(MODULE_ID, "mimicryDNA", dna.slice(-20));
+  await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: targets.map((x) => esc(x.name)).join(", ") })}</p>`);
+}
+/** Replicate: pick a seen technique feature, make the CE check (DC = its user's CE DC + 2) and add the copy. */
+async function replicateTechnique(actor) {
+  const level = techniqueLevel(actor) || characterLevel(actor);
+  const sources = [];
+  for (const d of actor.getFlag(MODULE_ID, "mimicryDNA") ?? []) {
+    const src = await fromUuid(d.uuid).catch(() => null);
+    if (src?.items) sources.push(src);
+  }
+  const options = [];
+  for (const src of sources) for (const item of src.items) {
+    const ok = mimicryEligible(item, { level, reversalOk: !item.flags?.jjk5e?.reversal || reversalRequirements(actor, item) });
+    if (ok.ok) options.push({ src, item });
+  }
+  if (!options.length) return ui.notifications.warn(t("Mimicry.Nothing"));
+  const html = `<label>${t("Mimicry.Pick")}<select name="pick" style="width:100%">${options.map((o, i) =>
+    `<option value="${i}">${esc(o.item.name)} — ${esc(o.src.name)}</option>`).join("")}</select></label>
+    <label class="jjk-check"><input type="checkbox" name="limb"> ${t("Mimicry.Limb")}</label>`;
+  const answer = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Mimicry.Title") },
+    content: html, rejectClose: false, ok: { callback: (e, b) => ({ pick: Number(b.form.elements.pick.value), limb: b.form.elements.limb.checked }) } });
+  if (!answer) return null;
+  const { src, item } = options[answer.pick] ?? {};
+  if (!item) return null;
+  const key = `${src.name}::${baseName(item)}`;
+  const history = actor.getFlag(MODULE_ID, "mimicryHistory") ?? [];
+  let success = history.includes(key);
+  const dc = mimicryDC(jjkRollData(src).cedc);
+  if (!success) {
+    const roll = await new Roll(`1d20 + ${ceMod(actor)}`).evaluate();
+    await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Mimicry.Check", { name: esc(item.name), dc }) });
+    success = roll.total >= dc;
+  }
+  if (!success) return chat(actor, `<p><i class="fas fa-xmark"></i> ${t("Mimicry.Failed", { name: esc(item.name), dc })}</p>`);
+  // Space: at most CE modifier copies; the oldest go first.
+  for (const old of mimicryOverflow(copiedItems(actor), mimicryCap(ceMod(actor)), 1)) await old.delete();
+  const uses = mimicryUses(actor.system?.attributes?.prof, answer.limb);
+  const data = item.toObject();
+  delete data._id;
+  data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
+  foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
+  foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
+  await actor.createEmbeddedDocuments("Item", [data]);
+  if (!history.includes(key)) await actor.setFlag(MODULE_ID, "mimicryHistory", [...history, key]);
+  return chat(actor, `<p><i class="fas fa-clone"></i> ${t("Mimicry.Copied", { name: esc(item.name), from: esc(src.name), uses })}</p>`);
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || baseName(activity?.item) !== "Mimicry") return;
+  if (activity.id === MIMICRY_DNA) recordMimicryDNA(actor).catch((err) => reportError("mimicry", err));
+  else if (activity.id === MIMICRY_REPLICATE) replicateTechnique(actor).catch((err) => reportError("mimicry", err));
+});
+/** A copy is used in its base form only (no extra CE, no Maximum) and wears out after its uses. */
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
+  if (!copy) return;
+  if (maximumModeFor(activity, usageConfig)) { ui.notifications.warn(t("Mimicry.BaseOnly")); return false; }
+  const actor = activity.actor ?? activity.item.actor;
+  if (activity.consumption?.scaling?.allowed && actor) updateOutputActivity(actor, activity, { "consumption.scaling.allowed": false });
+});
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const item = activity?.item, copy = item?.flags?.[MODULE_ID]?.copied;
+  const actor = activity?.actor ?? item?.actor;
+  if (!copy || !actor?.isOwner) return;
+  const embedded = actor.items.get(item.id);
+  if (!embedded) return;
+  const left = Math.max(0, (Number(copy.uses) || 0) - 1);
+  (async () => {
+    if (left <= 0) {
+      await embedded.delete();
+      return chat(actor, `<p><i class="fas fa-hourglass-end"></i> ${t("Mimicry.WornOut", { name: esc(baseName(embedded)) })}</p>`);
+    }
+    await embedded.update({ name: `${baseName(embedded)} (${t("Mimicry.Tag")} ${left}/${copy.max})`, "flags.jjk5e.copied.uses": left });
+  })().catch((err) => reportError("mimicry", err));
+});
+
+/* ---- Cursed Spirit Manipulation: absorb, keep, summon and spend cursed spirits ---- */
+const SPIRIT_FOLDER = "JJK: Cursed Spirits";
+const SPIRIT_ABSORB = "5vgr5IVvwIXwGnMd";
+const SPIRIT_SUMMON_BONUS = "oBmcLc9J65fFoJg4";
+const UZUMAKI = "21BCJjjeljm7BkO9";
+const hasSpiritManipulation = (actor) => !!actor?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Cursed Spirit Manipulation");
+const hasFeatureNamed = (actor, name) => !!actor?.items?.some?.((i) => baseName(i) === name);
+function spiritReserveOf(caster) {
+  const tokens = [...(game.scenes ?? [])].flatMap((scene) => [...(scene.tokens ?? [])]);
+  return [...(game.actors ?? [])].filter((a) => a?.flags?.jjk5e?.cursedSpirit?.caster === caster?.uuid)
+    .map((a) => ({ id: a.id, name: a.name, img: a.img, cr: crValue(a.system?.details?.cr), ready: !a.flags.jjk5e.cursedSpirit.afterRest,
+      deployed: tokens.filter((tk) => tk.actorId === a.id).length, hp: Number(a.system?.attributes?.hp?.value) || 0,
+      max: Number(a.system?.attributes?.hp?.max) || 0 }))
+    .sort((a, b) => b.cr - a.cr || a.name.localeCompare(b.name));
+}
+/** Actor data of the orb: a full-HP copy of the spirit that obeys the caster (Curse Infused Spirits: +CE mod STR/DEX/CON). */
+function spiritCopyData(source, caster, { folder = null, afterRest = false, infused = false, cemod = 0 } = {}) {
+  const data = foundry.utils.deepClone(source);
+  delete data._id;
+  data.folder = folder;
+  const hp = data.system?.attributes?.hp;
+  if (hp) { hp.value = Number(hp.max) || hp.value; hp.temp = 0; }
+  if (infused) {
+    for (const k of ["str", "dex", "con"]) if (data.system?.abilities?.[k]) data.system.abilities[k].value = (Number(data.system.abilities[k].value) || 10) + cemod;
+    const ci = data.system?.traits?.ci;
+    if (ci) ci.value = [...new Set([...(ci.value ?? []), "charmed", "frightened"])];
+  }
+  data.effects = (data.effects ?? []).filter((e) => !e.statuses?.includes?.("dead"));
+  foundry.utils.setProperty(data, "flags.jjk5e.cursedSpirit", { caster: caster.uuid, casterName: caster.name, afterRest, infused, at: Date.now() });
+  foundry.utils.setProperty(data, "flags.jjk5e.worldCopy", true);
+  data.prototypeToken = { ...(data.prototypeToken ?? {}), actorLink: true, disposition: 1 };
+  const owners = Object.entries(caster.ownership ?? {}).filter(([id, lvl]) => id !== "default" && lvl >= 3);
+  data.ownership = { default: 0, ...Object.fromEntries(owners.map(([id]) => [id, 3])) };
+  return data;
+}
+/** GM: turn the spirit into an orb — its copy goes to the caster's reserve and its token leaves the scene. */
+GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => {
+  if (!game.user.isGM) return false;
+  const caster = await fromUuid(actorUuid).catch(() => null);
+  let target = await fromUuid(targetUuid).catch(() => null);
+  const token = target?.documentName === "Token" ? target : target?.token ?? null;
+  target = target?.actor ?? target;
+  if (!hasSpiritManipulation(caster) || target?.documentName !== "Actor" || target.flags?.jjk5e?.cursedSpirit?.caster === caster.uuid) return false;
+  const check = spiritAbsorbable({ cr: target.system?.details?.cr, hp: target.system?.attributes?.hp?.value,
+    prof: caster.system?.attributes?.prof, level: characterLevel(caster), isSpirit: isCursedSpiritData(target) });
+  if (!check.ok) { ui.notifications.warn(t(`Spirits.Why.${check.reason}`, { name: target.name })); return false; }
+  let folder = game.folders.find((f) => f.type === "Actor" && f.name === SPIRIT_FOLDER);
+  if (!folder) folder = await docClass("Folder").create({ name: SPIRIT_FOLDER, type: "Actor", color: "#3b1f4a" });
+  const data = spiritCopyData(target.toObject(), caster, { folder: folder.id, afterRest,
+    infused: hasFeatureNamed(caster, "Curse Infused Spirits"), cemod: Math.max(0, ceMod(caster)) });
+  const created = await docClass("Actor").create(data);
+  if (!created) return false;
+  const tokens = token ? [token] : [...(game.scenes ?? [])].flatMap((s) => s.tokens.filter((tk) => tk.actorId === target.id && !tk.actorLink));
+  for (const tk of tokens) await tk.delete().catch(() => null);
+  return true;
+};
+GM_EXTRA.deploySpirit = async ({ actorUuid, id, sceneId }) => {
+  if (!game.user.isGM) return false;
+  const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
+  const caster = await fromUuid(actorUuid).catch(() => null);
+  if (!scene || !copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest) return false;
+  if (scene.tokens.some((tk) => tk.actorId === id)) return false;
+  const source = cloneSourceToken(caster, scene);
+  if (!source) return false;
+  const point = clonePositions(scene, { x: source.x, y: source.y, levels: source.levels,
+    width: Math.max(1, copy.prototypeToken?.width ?? 1), height: Math.max(1, copy.prototypeToken?.height ?? 1) }, 1)[0];
+  if (!point) { ui.notifications.warn(t("Clone.NoSpace")); return false; }
+  const token = await copy.getTokenDocument({ ...point, actorLink: true, hidden: false, disposition: source.disposition, elevation: source.elevation }, { parent: scene });
+  const { _id, ...tokenData } = token.toObject();
+  foundry.utils.setProperty(tokenData, "flags.jjk5e.summonedBy", actorUuid);
+  return (await scene.createEmbeddedDocuments("Token", [tokenData])).length === 1;
+};
+GM_EXTRA.storeSpirit = async ({ actorUuid, id }) => {
+  if (!game.user.isGM) return false;
+  const copy = game.actors.get(id);
+  if (!copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid) return false;
+  for (const scene of game.scenes ?? []) {
+    const ids = scene.tokens.filter((tk) => tk.actorId === id).map((tk) => tk.id);
+    if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
+  }
+  return true;
+};
+GM_EXTRA.releaseSpirits = async ({ actorUuid, ids = [] }) => {
+  if (!game.user.isGM || !Array.isArray(ids)) return false;
+  let n = 0;
+  for (const id of ids.slice(0, 50)) {
+    const copy = game.actors.get(id);
+    if (!copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid) continue;
+    await GM_EXTRA.storeSpirit({ actorUuid, id });
+    await copy.delete();
+    n++;
+  }
+  return n;
+};
+for (const a of ["absorbSpirit", "deploySpirit", "storeSpirit", "releaseSpirits"]) TECH_ACTIONS.add(a);
+
+/** Absorb the targeted spirits: eat above your level with a CON save; a failure costs 2 exhaustion and CR d12 necrotic. */
+async function absorbTargets(caster) {
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk).filter((d) => d?.actor);
+  if (!targets.length) return ui.notifications.warn(t("Spirits.NeedTarget"));
+  const perfect = hasFeatureNamed(caster, "Perfect Control");
+  for (const tk of targets) {
+    const target = tk.actor;
+    const check = spiritAbsorbable({ cr: target.system?.details?.cr, hp: target.system?.attributes?.hp?.value,
+      prof: caster.system?.attributes?.prof, level: characterLevel(caster), isSpirit: isCursedSpiritData(target), perfectControl: perfect, ceModifier: ceMod(caster) });
+    if (!check.ok) { ui.notifications.warn(t(`Spirits.Why.${check.reason}`, { name: target.name })); continue; }
+    let afterRest = false;
+    if (check.eatDC) {
+      const rolls = await caster.rollSavingThrow?.({ ability: "con", target: check.eatDC });
+      const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+      if (!(total >= check.eatDC)) {
+        const cr = Math.max(1, Math.ceil(crValue(target.system?.details?.cr)));
+        const r = await new Roll(`${cr}d12`).evaluate();
+        await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor: caster }), flavor: t("Spirits.Indigestion", { name: esc(target.name) }) });
+        await caster.applyDamage?.([{ value: r.total, type: "necrotic" }]);
+        await caster.update({ "system.attributes.exhaustion": Math.min(6, (Number(caster.system?.attributes?.exhaustion) || 0) + 2) });
+        continue;
+      }
+      afterRest = true;
+    }
+    if (!(await viaTech("absorbSpirit", { actorUuid: caster.uuid, targetUuid: tk.uuid ?? target.uuid, afterRest }))) continue;
+    await chat(caster, `<p><i class="fas fa-circle"></i> ${t(afterRest ? "Spirits.AbsorbedLater" : "Spirits.Absorbed", { name: esc(target.name) })}</p>`);
+    await spiritMeal(caster, perfect);
+  }
+  if (SPIRIT_APP.app?.rendered) renderSoon(SPIRIT_APP.app);
+}
+/** Count the meal; every 10 (20 with Perfect Control) a DC 10 Wisdom save: 1, 2 or 3 exhaustion levels on a failure. */
+async function spiritMeal(caster, perfect) {
+  const before = Number(caster.getFlag(MODULE_ID, "spiritsEaten")) || 0;
+  await caster.setFlag(MODULE_ID, "spiritsEaten", before + 1);
+  if (!spiritGlutDue(before, before + 1, perfect)) return;
+  const rolls = await caster.rollSavingThrow?.({ ability: "wis", target: 10 });
+  const n = spiritGlutExhaustion(Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total), 10);
+  if (!n) return;
+  await caster.update({ "system.attributes.exhaustion": Math.min(6, (Number(caster.system?.attributes?.exhaustion) || 0) + n) });
+  await chat(caster, `<p>${t("Spirits.Glut", { n })}</p>`);
+}
+/** Summon a stored spirit within 10 ft: CE = its CR (Perfect Control: − CE mod, min 1; free inside Womb Profusion). */
+async function summonSpirit(caster, id) {
+  const copy = game.actors.get(id);
+  if (!copy || !canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
+  if (copy.flags?.jjk5e?.cursedSpirit?.afterRest) return ui.notifications.warn(t("Spirits.NotYet", { name: copy.name }));
+  const domain = domainOpen(caster) && caster.items.some((i) => baseName(i) === "Domain Expansion: Womb Profusion");
+  const cost = spiritSummonCost(copy.system?.details?.cr, { perfectControl: hasFeatureNamed(caster, "Perfect Control"), ceModifier: ceMod(caster), domain });
+  if (cost > 0) {
+    const pool = findPool(caster);
+    if (!pool || poolValue(pool) < cost) return ui.notifications.warn(t("Notify.NotEnoughCE", { value: pool ? poolValue(pool) : 0, cost }));
+    if (!(await spendCE(caster, cost, `${t("Spirits.Summon")}: ${copy.name}`))) return false;
+  }
+  const ok = await viaTech("deploySpirit", { actorUuid: caster.uuid, id, sceneId: canvas.scene.id });
+  if (!ok && cost > 0) await spendCE(caster, -cost, t("Spirits.Refund"));
+  return ok;
+}
+
+const SPIRIT_APP = { app: null, uuid: null };
+function spiritHTML(caster) {
+  const rows = spiritReserveOf(caster);
+  const perfect = hasFeatureNamed(caster, "Perfect Control");
+  const domain = domainOpen(caster) && caster.items.some((i) => baseName(i) === "Domain Expansion: Womb Profusion");
+  const list = rows.map((r) => {
+    const cost = spiritSummonCost(r.cr, { perfectControl: perfect, ceModifier: ceMod(caster), domain });
+    return `<li class="jjk-transfig-row ${r.deployed ? "out" : ""}" data-id="${r.id}">
+      <img src="${esc(r.img)}" alt="">
+      <span class="name">${esc(r.name)}<small>CR ${r.cr} · ${t("Transfig.HP", { hp: r.hp, max: r.max })} · ${r.deployed ? t("Transfig.OnMap") : r.ready ? t("Spirits.Cost", { cost }) : t("Spirits.AfterRest")}</small></span>
+      <button type="button" data-action="open" data-id="${r.id}" title="${t("Transfig.Open")}" aria-label="${t("Transfig.Open")}"><i class="fas fa-id-card"></i></button>
+      ${r.deployed
+        ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Spirits.Unsummon")}" aria-label="${t("Spirits.Unsummon")}"><i class="fas fa-box-archive"></i></button>`
+        : `<button type="button" data-action="deploy" data-id="${r.id}" ${r.ready && canvas?.scene ? "" : "disabled"} title="${t("Spirits.Summon")}" aria-label="${t("Spirits.Summon")}"><i class="fas fa-person-walking-arrow-right"></i></button>`}
+      <button type="button" data-action="release" data-id="${r.id}" title="${t("Spirits.Release")}" aria-label="${t("Spirits.Release")}"><i class="fas fa-skull"></i></button>
+    </li>`;
+  }).join("");
+  return `<div class="jjk-transfig">
+    <p class="jjk-transfig-cap"><strong>${rows.length}</strong> <span>${t("Spirits.Eaten", { n: Number(caster.getFlag(MODULE_ID, "spiritsEaten")) || 0, step: perfect ? 20 : 10 })}</span></p>
+    <p><button type="button" data-action="absorb"><i class="fas fa-circle"></i> ${t("Spirits.AbsorbTargets")}</button></p>
+    ${rows.length ? `<ul class="jjk-transfig-list">${list}</ul>` : `<p class="hint">${t("Spirits.Empty")}</p>`}
+  </div>`;
+}
+function makeSpiritClass() {
+  const run = (fn) => async function (ev, el) {
+    const caster = await fromUuid(SPIRIT_APP.uuid).catch(() => null);
+    const copy = el?.dataset?.id ? game.actors.get(el.dataset.id) : null;
+    if (!caster?.isOwner || (el?.dataset?.id && copy?.flags?.jjk5e?.cursedSpirit?.caster !== caster.uuid)) return;
+    try { await fn(caster, copy); } catch (err) { reportError("cursed spirits", err); }
+    renderSoon(this);
+  };
+  return class JJKSpiritReserve extends foundry.applications.api.ApplicationV2 {
+    static DEFAULT_OPTIONS = { id: "jjk5e-spirit-reserve", classes: ["jjk5e-ui", "jjk5e-transfig-app"],
+      window: { title: "JJK 5e", icon: "fas fa-ghost", resizable: true }, position: { width: 440, height: "auto" },
+      actions: {
+        absorb: run(async (caster) => absorbTargets(caster)),
+        open: run(async (caster, copy) => copy?.sheet?.render({ force: true })),
+        deploy: run(async (caster, copy) => summonSpirit(caster, copy.id)),
+        store: run(async (caster, copy) => viaTech("storeSpirit", { actorUuid: caster.uuid, id: copy.id })),
+        release: run(async (caster, copy) => {
+          if (!await confirmDialog(t("Spirits.Release"), `<p>${t("Spirits.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
+          return viaTech("releaseSpirits", { actorUuid: caster.uuid, ids: [copy.id] });
+        })
+      } };
+    get title() { const c = fromUuidSync(SPIRIT_APP.uuid); return `${t("Spirits.Reserve")}${c ? ` — ${c.name}` : ""}`; }
+    async _renderHTML() { const c = await fromUuid(SPIRIT_APP.uuid).catch(() => null); return c ? spiritHTML(c) : ""; }
+    _replaceHTML(result, content) { content.innerHTML = result; }
+  };
+}
+async function openSpiritReserve(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
+  SPIRIT_APP.uuid = actor.uuid;
+  SPIRIT_APP.app ??= new (makeSpiritClass())();
+  return SPIRIT_APP.app.render({ force: true });
+}
+for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "deleteToken"]) {
+  Hooks.on(h, () => { if (SPIRIT_APP.app?.rendered) renderSoon(SPIRIT_APP.app); });
+}
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || activity?.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
+  if (activity.id === SPIRIT_ABSORB) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
+  else if (activity.id === SPIRIT_SUMMON_BONUS) openSpiritReserve(actor)?.catch?.((err) => reportError("cursed spirits", err));
+  else if (activity.id === UZUMAKI && usageConfig?.jjk5eUzumaki?.length) {
+    viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: usageConfig.jjk5eUzumaki }).catch((err) => reportError("uzumaki", err));
+  }
+});
+/** A summoned spirit at 0 HP dies for good (Curse Infused Spirits: you know it, wherever you are). */
+Hooks.on("updateActor", (actor, changes) => {
+  const link = actor?.flags?.jjk5e?.cursedSpirit;
+  if (!link || !isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) return;
+  if ((Number(actor.system?.attributes?.hp?.value) || 0) > 0) return;
+  (async () => {
+    const caster = await fromUuid(link.caster).catch(() => null);
+    await GM_EXTRA.releaseSpirits({ actorUuid: link.caster, ids: [actor.id] });
+    if (caster) await chat(caster, `<p><i class="fas fa-skull"></i> ${t("Spirits.Exorcised", { name: esc(actor.name) })}</p>`);
+  })().catch((err) => reportError("cursed spirits", err));
+});
+/** A rest: spirits eaten above your level become usable; with Curse Infused Spirits they recover all HP. */
+Hooks.on("dnd5e.restCompleted", (actor) => {
+  if (!actor?.isOwner || !hasSpiritManipulation(actor)) return;
+  const infused = hasFeatureNamed(actor, "Curse Infused Spirits");
+  (async () => {
+    for (const a of game.actors ?? []) {
+      const link = a.flags?.jjk5e?.cursedSpirit;
+      if (link?.caster !== actor.uuid || !a.isOwner) continue;
+      const upd = {};
+      if (link.afterRest) upd["flags.jjk5e.cursedSpirit.afterRest"] = false;
+      if (infused) upd["system.attributes.hp.value"] = Number(a.system?.attributes?.hp?.max) || 0;
+      if (Object.keys(upd).length) await a.update(upd);
+    }
+  })().catch((err) => reportError("cursed spirits", err));
+});
+/** Maximum: Uzumaki spends 2+ stored spirits: 2d12 + 1d12 and +5 ft of cone per spirit above 2. */
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  if (activity?.id !== UZUMAKI || activity.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
+  const actor = activity.actor ?? activity.item.actor;
+  if (!actor || actor.type !== "character") return;
+  const chosen = usageConfig?.jjk5eUzumaki;
+  if (!Array.isArray(chosen)) {
+    const rows = spiritReserveOf(actor).filter((r) => !r.deployed);
+    if (rows.length < 2) { ui.notifications.warn(t("Spirits.UzumakiNeed")); return false; }
+    const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
+    (async () => {
+      const html = `<p>${t("Spirits.UzumakiPick")}</p>${rows.map((r) => `<label class="jjk-check"><input type="checkbox" name="s" value="${r.id}"> ${esc(r.name)} (CR ${r.cr})</label>`).join("")}`;
+      const ids = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Maximum: Uzumaki" }, content: html, rejectClose: false,
+        ok: { callback: (e, b) => [...b.form.querySelectorAll('input[name="s"]:checked')].map((x) => x.value) } });
+      if (!ids) return;
+      if (ids.length < 2) return ui.notifications.warn(t("Spirits.UzumakiNeed"));
+      await original?.use?.({ ...(usageConfig ?? {}), jjk5eUzumaki: ids });
+    })().catch((err) => reportError("uzumaki", err));
+    return false;
+  }
+  const { dice, cone } = uzumakiScale(chosen.length);
+  const part = activity.damage?.parts?.[0];
+  const changes = {};
+  if (part) changes["damage.parts"] = [{ ...(part.toObject?.() ?? part), number: dice }];
+  if (activity.target?.template) changes["target.template.size"] = String(cone);
+  updateOutputActivity(actor, activity, changes);
 });
