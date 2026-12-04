@@ -2283,7 +2283,8 @@
       "MultiAnyOption": "Cualquiera de sus ataques",
       "MultiText": "El PNJ hace {n} ataques con {name}.",
       "MultiAny": "El PNJ hace {n} ataques.",
-      "Save": "Guardar"
+      "Save": "Guardar",
+      "CEGiven": "{n} PNJ hechicero(s) o shikigami recibieron su barra de energía maldita."
     },
     "Tools": {
       "Archetype": {
