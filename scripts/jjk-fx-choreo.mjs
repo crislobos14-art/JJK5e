@@ -82,6 +82,15 @@ export const CHOREO = {
   "4wGVlzePJGLw8ttL": { cast: [S("flare", "source", { color: LIGHT, scale: 3 }), S("wave", "source", { color: DAWN, scale: 3, delay: 150 })], target: [S("burst", "target", { color: LIGHT, scale: 1.3, delay: 400 })] },
   // ████ and Dark: Darkness.
   "8LJXdv7in6ukvTx8": { cast: [S("smoke", "source", { color: DARK, scale: 1.4, below: true })], area: [S("smoke", "area", { color: DARK, below: true })] },
+  // Feats of the technique.
+  SKpJVsos3ZgxNpZu: { cast: [S("flare", "source", { color: LIGHT, scale: 1.3 })], target: [S("flare", "target", { color: DAWN, scale: 1.1, delay: 80 })] },   // Dazzling Glare
+  DazzlingGlareDmg: { cast: [S("flare", "source", { color: LIGHT, scale: 1.3 })], target: [S("burst", "target", { color: DAWN, scale: 1.2, delay: 120 })] },
+  LightShieldAct01: { cast: [S("rise", "source", { color: LIGHT, scale: 1.4 }), S("ring", "source", { color: DAWN, scale: 1.3, below: true, delay: 150 })] },    // Defensive Constructs
+  LightPanelAct001: { cast: [S("rise", "source", { color: LIGHT, scale: 1.2 })], area: [S("frames", "area", { color: LIGHT })] },
+  OA3Xx0b7iRQsgfhr: {                                            // Light Speed Versatility: the bonus-action Light Speed
+    cast: [S("flare", "source", { color: LIGHT, scale: 1.4 })],
+    target: [S("streak", "between", { color: LIGHT, delay: 100 }), S("burst", "target", { color: DAWN, scale: 1.2, delay: 330 })]
+  },
   // Irradiated Light: the target glows a sickly yellow.
   W7hC5ELSyxOqFha5: { cast: [], target: [S("rise", "target", { color: SICK, scale: 1.3 }), S("stars", "target", { color: SICK, scale: 1.1, delay: 220 })] }
 };

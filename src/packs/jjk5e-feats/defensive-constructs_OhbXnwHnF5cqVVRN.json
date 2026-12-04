@@ -78,7 +78,12 @@
      "units": "minute",
      "override": true
     },
-    "effects": [],
+    "effects": [
+     {
+      "_id": "LightShieldEff01",
+      "onSave": false
+     }
+    ],
     "img": null,
     "description": {
      "chatFlavor": ""
@@ -162,7 +167,7 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "73b1e0744e",
+   "rev": "09ba996efc",
    "ceCosts": {
     "LightShieldAct01": 2,
     "LightPanelAct001": 2
@@ -180,10 +185,39 @@
     }
    },
    "automation": "partial",
-   "automationNotes": "Shield of light: +2 AC for 1 minute (applied automatically). Panel of light: AC = your CE save DC, HP = your level × CE modifier, immune to radiant, poison and psychic; place it as a wall or token yourself."
+   "automationNotes": "Shield of light: +2 AC for 1 minute (the activity applies it). Panel of light: AC = your CE save DC, HP = your level × CE modifier, immune to radiant, poison and psychic; place it as a wall or token yourself."
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",
  "sort": 300,
- "_key": "!items!OhbXnwHnF5cqVVRN"
+ "_key": "!items!OhbXnwHnF5cqVVRN",
+ "effects": [
+  {
+   "_id": "LightShieldEff01",
+   "name": "Shield of light",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "priority": 20,
+     "value": "+2"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "description": "<p>A shield of light in a free hand: +2 AC for 1 minute.</p>",
+   "flags": {
+    "jjk5e": {
+     "technique": "Dark and Light"
+    }
+   },
+   "_key": "!items.effects!OhbXnwHnF5cqVVRN.LightShieldEff01"
+  }
+ ]
 }
