@@ -150,3 +150,6 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **Transfiguraciones detectadas** (cualquier evento que no empiece por `manual:`): con el ajuste `transfigOffer` activado se envía al dueño del lanzador una tarjeta `data-jjk5e-transfig-take`, una vez por lanzador y objetivo en 60 s. El botón usa `viaTech("transfigureTarget")`, la vía manual que crea la copia.
   - **`releaseTransfigured`:** pasa a `TECH_ACTIONS`, así que ya no usa el `viaGM` con confirmación.
   - **API `techniqueStorages(actor)`:** alimenta las secciones de almacenamiento de la pestaña de conjuros (Sealed Ink).
+- **2.31.4:**
+  - **Oferta de transfiguración:** se envía con la consulta `jjk5e.transfigOffer` al jugador activo dueño del lanzador (sin esperar respuesta). Si no hay ninguno, se muestra al DJ. Al aceptar se llama a `viaTech("transfigureTarget")`.
+  - **Almacenamientos de técnica:** solo en la pestaña de conjuros.

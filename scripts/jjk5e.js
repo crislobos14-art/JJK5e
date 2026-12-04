@@ -5124,7 +5124,9 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }) {
     const now = Date.now();
     if (now - (TRANSFIG_OFFERED.get(key) ?? 0) < 60000) return false;
     TRANSFIG_OFFERED.set(key, now);
-    await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Offer", { name: esc(target.name), count, cap })}</p>
+    // An announcement on the screen of whoever plays the caster (the GM for an NPC or when no owner is online).
+    const asked = await announceTransfiguration(caster, target, count, cap);
+    if (!asked) await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Offer", { name: esc(target.name), count, cap })}</p>
       <button type="button" data-jjk5e-transfig-take="${esc(caster.uuid)}" data-target="${esc(target.uuid)}"><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Take")}</button>`,
       privateTo(caster));
     return true;
@@ -8952,8 +8954,7 @@ function addSheetStrip(app, element) {
       <button type="button" data-a="school" class="jjk-sc-school ${getSchool(actor).role || "none"}" title="${esc(schoolLabel(actor) || t("School.Title"))}"><i class="fas fa-${getSchool(actor).role === "teacher" ? "chalkboard-user" : "graduation-cap"}"></i> ${esc(schoolLabel(actor) || t("School.Set"))}</button>
       <button type="button" data-a="vows" title="${t("Vow.Title")}"><i class="fas fa-handshake"></i> ${vows.length}/${vowLimit(actor)}</button>
       ${((n) => n ? `<button type="button" data-a="cleanup" title="${t("Cleanup.Title")}"><i class="fas fa-broom"></i> ${n}</button>` : "")(techniqueEffectsOf(actor).length)}
-      ${hasTransfiguration(actor) ? `<button type="button" data-a="transfig" title="${t("Transfig.Reserve")}"><i class="fas fa-users"></i> ${transfigReserveOf(actor).length}/${transfigCapOf(actor)}</button>` : ""}
-      ${hasSpiritManipulation(actor) ? `<button type="button" data-a="spirits" title="${t("Spirits.Reserve")}"><i class="fas fa-ghost"></i> ${spiritReserveOf(actor).length}</button>` : ""}
+
       ${activeEntries(SUMMONS.readRegistry(actor)).length ? `<button type="button" data-a="summons" title="${t("Summon.Manager")}"><i class="fas fa-ghost"></i> ${activeEntries(SUMMONS.readRegistry(actor)).length}</button>` : ""}
       <span title="${t("Breakthrough.Name")}"><i class="fas fa-bolt-lightning"></i> ${bt}</span>
       ${ro ? `<span class="warn" title="${t("Output.Reduced")}">RO ${ro}</span>` : ""}
@@ -17423,4 +17424,31 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
       if (!ok) b.disabled = false;
     });
   }
+});
+
+/* ---- Transfiguration announcement: a pop-up for the caster's player (or the GM) to decide ---- */
+const TRANSFIG_OFFER_QUERY = `${MODULE_ID}.transfigOffer`;
+/** GM: who decides — an online player who owns the caster, else the GM. Returns true when the pop-up was sent. */
+async function announceTransfiguration(caster, target, count, cap) {
+  const offer = { casterUuid: caster.uuid, targetUuid: target.uuid, name: target.name, count, cap };
+  const player = (game.users ?? []).find((u) => u.active && !u.isGM && caster.testUserPermission?.(u, "OWNER"));
+  if (player?.query) {
+    player.query(TRANSFIG_OFFER_QUERY, offer, { timeout: 600000 }).catch(() => null);
+    return true;
+  }
+  showTransfigOffer(offer).catch((err) => reportError("transfiguration", err));
+  return true;
+}
+async function showTransfigOffer({ casterUuid, targetUuid, name, count, cap } = {}) {
+  const caster = await fromUuid(casterUuid).catch(() => null);
+  if (!caster?.isOwner) return false;
+  const yes = await foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: `${t("Transfig.Take")} — ${caster.name}`, icon: "fas fa-hand-sparkles" },
+    content: `<p>${t("Transfig.Offer", { name: esc(name ?? "?"), count, cap })}</p>`,
+    yes: { label: t("Transfig.Take") }, no: { label: t("Transfig.Leave") }, rejectClose: false });
+  if (!yes) return false;
+  return viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid });
+}
+Hooks.once("setup", () => {
+  if (CONFIG.queries) CONFIG.queries[TRANSFIG_OFFER_QUERY] = (msg) => { showTransfigOffer(msg).catch((err) => reportError("transfiguration", err)); return true; };
 });

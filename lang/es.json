@@ -2420,7 +2420,8 @@
       },
       "AlterationClash": "JJK 5e: {name} no puede combinarse con {other} (restricciones de Self-Alteration). Termina {other} antes.",
       "Offer": "{name} cayó a 0 PG por tu Idle Transfiguration. ¿Transfigurarlo? (reserva {count}/{cap})",
-      "Take": "Transfigurar"
+      "Take": "Transfigurar",
+      "Leave": "Dejarlo"
     },
     "Cleanup": {
       "Title": "Limpiar efectos de técnicas",

@@ -1,4 +1,7 @@
 # Changelog
+## 2.31.4 - Aviso emergente de transfiguración y almacenamiento solo en la técnica
+- **Aviso emergente:** cuando una criatura cae a 0 PG por Idle Transfiguration, al jugador conectado que controla al lanzador le aparece un aviso en pantalla, «Transfigurar» / «Dejarlo». Si no hay ningún jugador conectado (o el lanzador es un PNJ), el aviso le aparece al DJ. La tarjeta del chat solo se usa si no se puede mostrar el aviso.
+- **Almacenamiento:** se quitaron del panel JJK los botones de criaturas transfiguradas y de espíritus. El almacenamiento está solo en la pestaña de conjuros de la técnica, para quien la tiene.
 ## 2.31.3 - La transfiguración la decide el jugador
 - **Decisión del jugador:** cuando una criatura cae a 0 PG por daño necrótico de Idle Transfiguration, el jugador del lanzador recibe una tarjeta privada con el botón «Transfigurar». El DJ ya no tiene que aprobar nada; el módulo solo comprueba la técnica, los 0 PG, que no sea un constructo y que quede espacio. El ajuste «Preguntar antes de transfigurar» (activado por defecto) permite volver a la transfiguración inmediata.
 - **Almacenamiento en la pestaña de conjuros:** la sección de la técnica muestra «Criaturas transfiguradas · N / máx.» con el botón «Abrir almacenamiento». Los espíritus malditos de Cursed Spirit Manipulation también aparecen ahí.
