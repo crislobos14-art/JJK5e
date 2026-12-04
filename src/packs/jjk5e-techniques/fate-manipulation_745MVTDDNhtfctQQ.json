@@ -83,6 +83,61 @@
       "onSave": false
      }
     ]
+   },
+   "USf5hohC6x77pG3F": {
+    "_id": "USf5hohC6x77pG3F",
+    "type": "save",
+    "name": "Magnetic: pulled within 5 ft → tangled and prone (STR to pull away)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "WHT94lP5BNVkRv7g",
+      "onSave": false
+     }
+    ],
+    "save": {
+     "ability": [
+      "str"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
    }
   },
   "uses": {
@@ -139,7 +194,7 @@
    },
    "automationNotes": "Pick the Fate effects in the usage dialog (one per 2 CE above the base, up to prof). Soul damage cuts the thread; no effect on creatures without CE.",
    "automation": "automated",
-   "rev": "6a383f5de5"
+   "rev": "29dece2a30"
   }
  },
  "folder": "UdYh82jLla1edrDf",
@@ -290,6 +345,34 @@
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.JJB2wGO9jx7kdehn"
+  },
+  {
+   "_id": "WHT94lP5BNVkRv7g",
+   "name": "Tangled (Fate — Magnetic)",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "statuses": [
+    "prone"
+   ],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, label=Pull away (Magnetic)"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "prone"
+    }
+   },
+   "_key": "!items.effects!745MVTDDNhtfctQQ.WHT94lP5BNVkRv7g"
   }
  ],
  "_key": "!items!745MVTDDNhtfctQQ"

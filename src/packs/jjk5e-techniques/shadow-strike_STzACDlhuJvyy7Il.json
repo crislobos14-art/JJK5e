@@ -71,6 +71,56 @@
      ]
     },
     "useConditionText": "reaction === \"isHit\""
+   },
+   "48ScpBXiNZWdB6O3": {
+    "_id": "48ScpBXiNZWdB6O3",
+    "type": "save",
+    "name": "Aware target: DEX save (failure: automatic hit; success: roll vs AC)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
    }
   },
   "uses": {
@@ -116,7 +166,7 @@
    "spellFrom": "feat",
    "automationNotes": "Bonus necrotic = CE mod (×2/×3/×4 at 3rd/6th/11th); the attack's own damage becomes necrotic. Unaware target: automatic hit. Attack roll > its passive Perception: it doesn't know how it was hurt.",
    "automation": "automated",
-   "rev": "1a5c7df1dd"
+   "rev": "d7cbbc2f77"
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

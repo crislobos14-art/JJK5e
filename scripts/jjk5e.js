@@ -24,7 +24,7 @@ import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, corruptionTotal, corruptionStage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -3648,7 +3648,10 @@ const LIMBS = [
 
 function limbThreshold(actor, limb) {
   const con = Math.max(1, Number(actor.system.abilities?.con?.mod) || 0);
-  return con * characterLevel(actor) * limb.mult;
+  // Claws of Calamity (V.6): the damage needed to remove an arm rises by 40 while they are equipped.
+  const claws = (limb.key === "rarm" || limb.key === "larm")
+    && (actor.items ?? []).some((i) => i.type === "weapon" && i.system?.equipped && /^claws of calamity$/i.test(String(i.name ?? "").trim()));
+  return con * characterLevel(actor) * limb.mult + (claws ? 40 : 0);
 }
 
 async function setLimb(actor, key, status) {
@@ -16125,3 +16128,31 @@ const {
   tokenCenter,
   validateDomainProfile
 });
+
+/* ---- Faceless God: Mental Corruption ----
+ * The "+5% / +10% / +25% / −5%" effects of Madness Inducement stack on the creature. The active GM keeps one
+ * summary effect ("Mental Corruption N%") with the table rows reached: AC, saves, passive Perception, skill checks, charmed. */
+const corruptionDelta = (effect) => Number(effect?.flags?.[MODULE_ID]?.mentalCorruption) || 0;
+const corruptionBusy = new Set();
+async function syncMentalCorruption(actor) {
+  if (!actor || actor.documentName !== "Actor" || !isActiveGM() || corruptionBusy.has(actor.uuid)) return;
+  corruptionBusy.add(actor.uuid);
+  try {
+    const deltas = actor.effects.filter((e) => corruptionDelta(e)).map(corruptionDelta);
+    const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState);
+    if (!deltas.length) { if (summary) await summary.delete(); return; }
+    const total = corruptionTotal(deltas);
+    const stage = corruptionStage(total);
+    const data = {
+      name: `Mental Corruption ${total}%`, img: "icons/svg/daze.svg",
+      changes: stage.changes, statuses: stage.statuses,
+      description: stage.notes.length ? `<ul>${stage.notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "",
+      [`flags.${MODULE_ID}.mentalCorruptionState`]: total
+    };
+    if (summary) { if (summary.flags[MODULE_ID].mentalCorruptionState !== total) await summary.update(data); }
+    else await actor.createEmbeddedDocuments("ActiveEffect", [foundry.utils.expandObject(data)]);
+  } catch (err) { console.warn(`${MODULE_ID} | mental corruption`, err); }
+  finally { corruptionBusy.delete(actor.uuid); }
+}
+Hooks.on("createActiveEffect", (effect) => { if (corruptionDelta(effect)) syncMentalCorruption(effect.parent); });
+Hooks.on("deleteActiveEffect", (effect) => { if (corruptionDelta(effect)) syncMentalCorruption(effect.parent); });
