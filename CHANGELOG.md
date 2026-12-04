@@ -1,4 +1,7 @@
 # Changelog
+## 2.29.9 - Ninguna área centrada en ti te afecta
+- La protección de la 2.29.8 se amplía a todas las áreas centradas en el lanzador de objetos JJK, no solo a las técnicas. Cubre 72 actividades, entre ellas dotes de técnica como Maximum: Hurricane, Veil of the Faceless God, Transmute Aether y Spiderweb, y rasgos de clase. Funciona con Midi-QOL y con la resolución nativa.
+- Las cortinas, barreras y curaciones o mejoras de aliados no cambian: siguen sus propias reglas. Una utilidad dirigida a enemigos tampoco afecta al lanzador.
 ## 2.29.8 - Las áreas de Dark and Light no afectan al lanzador con Midi-QOL
 - **Rain of Light, Dark of Dawn y demás técnicas centradas en ti.** Con Midi-QOL, el lanzador aparecía en la lista de salvaciones y recibía daño y efectos. Midi añade los tokens del área al colocar la plantilla, después del primer filtro del módulo. Ahora el lanzador se quita de los objetivos, salvaciones, impactos y efectos en cada paso del flujo de Midi, y también de la selección de objetivos. Las técnicas de área que dicen «hostiles» solo afectan a enemigos, y las de aliados, solo a aliados.
 ## 2.29.7 - Técnicas en mesa y choque de dominios

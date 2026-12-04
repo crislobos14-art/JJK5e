@@ -5149,11 +5149,19 @@ function tagTechniqueFeats(app, element) {
 // A JJK save technique centred on the caster ("in a 10 ft radius around yourself") targets the creatures inside its
 // area, never the caster. Without targets dnd5e applies the card's effects to the controlled token, so the caster
 // ended up Restrained by their own Rain of Light. With Midi-QOL the caster is removed from the workflow targets.
+/**
+ * An area centred on the user ("around yourself") of any JJK item: techniques, technique feats (Maximum: Hurricane,
+ * Veil of the Faceless God, Spiderweb…) and class features. Harmful activities (save, damage, attack) never include
+ * the user; a utility only when it is aimed at enemies, so curtains, barriers and ally buffs keep their own rules.
+ */
 function selfAreaActivity(activity) {
-  if (!activity?.item?.flags?.jjk5e?.technique) return false;
-  if (!["save", "damage", "attack"].includes(activity.type)) return false;
+  const jjk = activity?.item?.flags?.jjk5e;
+  if (!jjk || !(jjk.technique || jjk.forTechniques || jjk.rev || jjk.spellFrom)) return false;
+  const affects = activity.target?.affects?.type;
+  const harmful = ["save", "damage", "attack"].includes(activity.type) || (activity.type === "utility" && affects === "enemy");
+  if (!harmful) return false;
   const units = activity.range?.units ?? activity.item?.system?.range?.units;
-  return units === "self" && !!activity.target?.template?.type && activity.target?.affects?.type !== "self";
+  return units === "self" && !!activity.target?.template?.type && affects !== "self" && affects !== "ally";
 }
 function pointInArea(doc, x, y, elevation = 0) {
   try {

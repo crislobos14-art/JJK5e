@@ -81,3 +81,18 @@ test("Midi: the caster added by template placement is removed from targets and s
   assert.equal(wf.failedSaves.size, 0);
   assert.equal(wf.saves.size, 1, "allies stay for an area that affects every creature");
 });
+
+test("every JJK item's area around the user is covered: technique feats and class features too; barriers and ally buffs are not", async () => {
+  const { createEnv } = await import("./harness/foundry-mock.mjs");
+  const env = createEnv();
+  await env.boot();
+  const J = env.jjk;
+  const area = (type, affects, flags) => ({ type, item: { flags: { jjk5e: flags } }, range: { units: "self" }, target: { template: { type: "radius" }, affects: { type: affects } } });
+  assert.equal(J.selfAreaActivity(area("save", "creature", { forTechniques: ["Hurricane"] })), true, "Maximum: Hurricane (feat)");
+  assert.equal(J.selfAreaActivity(area("save", "enemy", { rev: "x" })), true, "Veil of the Faceless God");
+  assert.equal(J.selfAreaActivity(area("utility", "enemy", { technique: "X" })), true, "utility aimed at enemies");
+  assert.equal(J.selfAreaActivity(area("utility", "creature", { rev: "x" })), false, "Curtain / barrier");
+  assert.equal(J.selfAreaActivity(area("heal", "ally", { technique: "X" })), false, "ally healing");
+  assert.equal(J.selfAreaActivity(area("save", "creature", {})), false, "not a JJK item");
+  assert.equal(J.selfAreaActivity({ ...area("save", "creature", { technique: "X" }), range: { units: "ft" } }), false, "area placed at range");
+});
