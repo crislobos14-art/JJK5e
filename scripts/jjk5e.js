@@ -7016,7 +7016,7 @@ function animateAttack(rolls, subject) {
   if (!animOn() || midiActive()) return;
   const activity = subject?.activity ?? subject;
   const item = activity?.item;
-  if (!item?.flags?.jjk5e || aaHandles(item) || ownFXOnly(item)) return;
+  if (!item?.flags?.jjk5e || aaHandles(item) || ownFXOnly(item, activity)) return;
   const source = tokenOf(item.actor);
   const roll = Array.isArray(rolls) ? rolls[0] : rolls;
   if (!source) return;
@@ -7028,13 +7028,17 @@ function animateAttack(rolls, subject) {
 }
 
 /** "Only the module's ink effects": jjk-fx.mjs draws technique items, so the JB2A layer stays out of the way. */
-const ownFXOnly = (item) => !!item?.flags?.jjk5e?.technique && (() => { try { return game.settings.get(MODULE_ID, "techniqueFX") === "own"; } catch { return false; } })();
+const ownFXOnly = (item, activity = null) => {
+  // Activities with their own choreography (jjk-fx-choreo.mjs) are drawn by jjk-fx.mjs only.
+  try { if (activity && game.modules.get(MODULE_ID)?.api?.fx?.hasChoreo?.(item, activity)) return true; } catch { /* */ }
+  return !!item?.flags?.jjk5e?.technique && (() => { try { return game.settings.get(MODULE_ID, "techniqueFX") === "own"; } catch { return false; } })();
+};
 
 function animateActivity(activity, targets = null) {
   if (!animOn() || !activity || activity.type === "attack") return;
   targets ??= [...(game.user.targets ?? [])];
   const item = activity.item;
-  if (!item?.flags?.jjk5e || aaHandles(item) || ownFXOnly(item)) return;
+  if (!item?.flags?.jjk5e || aaHandles(item) || ownFXOnly(item, activity)) return;
   const source = tokenOf(item.actor);
   if (!source) return;
   const theme = itemTheme(item, activity);
@@ -7235,7 +7239,7 @@ function registerMidiHooks() {
       if (!animOn()||!midiCEGuard(workflow)) return;
       const item = workflow?.item;
       const activity = workflow?.activity;
-      if (!item?.flags?.jjk5e || aaHandles(item) || activity?.type !== "attack") return;
+      if (!item?.flags?.jjk5e || aaHandles(item) || activity?.type !== "attack" || ownFXOnly(item, activity)) return;
       const source = workflow.token ?? tokenOf(item.actor);
       for (const target of workflow.targets ?? []) animateHit(item, activity, asToken(source), asToken(target), !workflow.hitTargets?.has(target));
     } catch (err) { console.error(`${MODULE_ID} | midi animation`, err); }

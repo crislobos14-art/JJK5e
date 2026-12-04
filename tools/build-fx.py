@@ -286,6 +286,69 @@ def frame_shape(shape, f, rnd):
                 y = c + math.sin(s * math.pi * 2 + t * 6 + k) * R_ * 0.25 * (1 - k * 0.25) + (k - 1) * 36 * SS
                 if s <= sweep: pts.append((x, y))
             if len(pts) > 2: _stroke(d, pts, 3, (20 - k * 5) * SS, _white(A * (1 - k * 0.2)))
+    elif shape == "beam":
+        # Horizontal ray from the left edge to the right (Sequencer stretches it between two points): a hard core,
+        # a soft sheath and light motes running along it; it fires, holds and thins out.
+        grow = _ease(min(1, t * 3.5))
+        thin = 1 - 0.75 * max(0, (t - 0.55) / 0.45)
+        x0, x1 = c - R_ * 1.05, c - R_ * 1.05 + 2.1 * R_ * grow
+        for w, a in ((46, 0.35), (26, 0.7), (10, 1.0)):
+            ww = w * SS * thin
+            d.rounded_rectangle([x0, c - ww / 2, x1, c + ww / 2], radius=ww / 2, fill=_white(A * a))
+        for k in range(10):
+            x = x0 + ((rnd[k] + t * 2.2) % 1) * (x1 - x0)
+            r = (2 + 2.5 * rnd[k + 10]) * SS * thin
+            yy = c + (rnd[k + 20] - 0.5) * 34 * SS * thin
+            d.ellipse([x - r * 4, yy - r, x + r * 4, yy + r], fill=_white(A))
+        if t < 0.3:
+            rr = R_ * 0.22 * (1 - t / 0.3)
+            d.ellipse([x0 - rr, c - rr, x0 + rr, c + rr], fill=_white(1))
+    elif shape == "rain":
+        # Bars of light falling from above and piercing the ground, each leaving a short flash where it lands.
+        for k in range(16):
+            start = rnd[k] * 0.45
+            tk = (t - start) / 0.35
+            if tk <= 0: continue
+            x = c + (rnd[k + 16] - 0.5) * R_ * 1.7
+            ground = c + (rnd[k + 32] - 0.5) * R_ * 0.9 + R_ * 0.25
+            y = ground - R_ * 1.3 * (1 - min(1, tk))
+            length = R_ * (0.35 + 0.25 * rnd[k + 48]) * (1 - 0.6 * max(0, tk - 1))
+            a = A * (1 if tk <= 1 else max(0, 1 - (tk - 1) * 1.4))
+            if a <= 0: continue
+            _stroke(d, [(x, y - length * (1 - q)) for q in np.linspace(0, 1, 10)], 5 * SS, 9 * SS, _white(a))
+            if tk >= 1:
+                rr = (18 + 10 * rnd[k + 60]) * SS * min(1, (tk - 1) * 3)
+                d.ellipse([x - rr * 1.6, ground - rr * 0.45, x + rr * 1.6, ground + rr * 0.45], outline=_white(a), width=3 * SS)
+    elif shape == "streak":
+        # Speed lines left behind by something crossing at light speed (left to right), with an after-image flash.
+        head = _ease(min(1, t * 2.4))
+        for k in range(9):
+            yy = c + (k - 4) * R_ * 0.11 + (rnd[k] - 0.5) * 12 * SS
+            x1 = c - R_ + 2 * R_ * head
+            x0 = x1 - R_ * (0.6 + 0.9 * rnd[k + 9]) * head
+            fade = A * (1 - 0.6 * abs(k - 4) / 4) * (1 - max(0, t - 0.5) * 1.6)
+            if fade > 0: _stroke(d, [(x0 + (x1 - x0) * q, yy) for q in np.linspace(0, 1, 12)], 1, (7 + 9 * (1 - abs(k - 4) / 4)) * SS, _white(fade))
+        if 0.25 < t < 0.7:
+            rr = R_ * 0.09 * math.sin(math.pi * (t - 0.25) / 0.45)
+            hx = c - R_ + 2 * R_ * head
+            d.ellipse([hx - rr, c - rr, hx + rr, c + rr], fill=_white(A))
+    elif shape == "flare":
+        # A lens flare: four long rays and four short ones around a white core, opening and closing like a camera flash.
+        open_ = math.sin(math.pi * min(1, t * 1.25))
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ld = ImageDraw.Draw(lay)
+        for k in range(8):
+            ang = k / 8 * 2 * math.pi + t * 0.6
+            length = R_ * (0.95 if k % 2 == 0 else 0.5) * open_
+            w = (9 if k % 2 == 0 else 5) * SS
+            tip = (c + math.cos(ang) * length, c + math.sin(ang) * length)
+            side = (math.cos(ang + math.pi / 2) * w, math.sin(ang + math.pi / 2) * w)
+            ld.polygon([(c + side[0], c + side[1]), tip, (c - side[0], c - side[1])], fill=_white(A))
+        rr = R_ * 0.2 * open_
+        ld.ellipse([c - rr, c - rr, c + rr, c + rr], fill=_white(A))
+        ring = R_ * 0.45 * _ease(t)
+        ld.ellipse([c - ring, c - ring, c + ring, c + ring], outline=_white(A * (1 - t)), width=4 * SS)
+        img.alpha_composite(lay)
     return ink_finish(img).resize((S, S), Image.LANCZOS)
 
 
@@ -306,7 +369,9 @@ def ink_finish(img):
 
 def build_effects():
     total = 0
+    only = set(filter(None, os.environ.get("FX_ONLY", "").split(",")))
     for i, shape in enumerate(R.SHAPES):
+        if only and shape not in only: continue
         rnd = np.random.default_rng(500 + i).uniform(0, 1, 80)
         tmp = tempfile.mkdtemp()
         try:

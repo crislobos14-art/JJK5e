@@ -1,4 +1,14 @@
 # Changelog
+## 2.29.13 - Efectos visuales de Dark and Light
+- **Cada actividad de Dark and Light tiene su propia animación.** Las técnicas de luz usan tinta dorada y las de oscuridad, violeta oscuro.
+  - **Light Construct (golpe o lanzamiento):** corte, destello y estrellas al acertar. Si falla, una estela pasa de largo.
+  - **Light Beam** (Light Constructs y Hyperspeed): un rayo va del lanzador al objetivo y estalla en un destello. Si falla, el rayo se desvía.
+  - **Rain of Light:** lluvia de luz sobre la plantilla y un anillo en el suelo, y un destello en cada objetivo.
+  - **Dark of Dawn:** un destello que ciega alrededor del lanzador y, después, oscuridad sobre los objetivos.
+  - **Dark Construct:** el mismo golpe en tinta oscura, con humo al acertar. **Dark Vortex:** remolino oscuro en el área y grietas en los objetivos. Mantener y Absorb tienen su propio remolino.
+  - **Maximum: Light Speed y Reverse Transcendence:** estelas de luz del lanzador a cada objetivo, con impacto. **Darkness:** humo oscuro en el área. **Irradiated Light:** brillo amarillo enfermizo sobre el objetivo.
+- Cuatro efectos nuevos generados con código, sin recursos de terceros: rayo, lluvia, estela y destello.
+- Funciona con Midi-QOL y con la resolución nativa. Las animaciones de JB2A no se duplican en estas actividades. Las animaciones de un lanzador oculto solo las ve el DJ, y se respetan el ajuste de efectos de técnica, el de animaciones y la preferencia de movimiento reducido.
 ## 2.29.12 - Propiedades de armas de V.6
 - **Defensiva:** mientras empuñas un arma defensiva tienes +1 a la CA, y solo cuenta un arma aunque equipes dos. La ficha lo aplica sola al equipar o quitar el arma. Armas: Tonfa, War Fan y Paper Fan, Gauntlets y los guanteletes malditos (Claws of Calamity, Gauntlets of Oni Power, Gauntlets of Life Catching).
 - **Puño:** el arma cuenta como golpe sin armas y como arma. Recibe Martial Arts, Quick Strikes, Cursed Imbuement y Curse Enhanced Body. Armas: Knuckle Dusters, Dragonfly Knuckles y todos los guanteletes.
