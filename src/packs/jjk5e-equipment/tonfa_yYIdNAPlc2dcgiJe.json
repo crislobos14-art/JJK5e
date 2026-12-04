@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "simpleM",
-   "baseItem": ""
+   "baseItem": "tonfa"
   },
   "damage": {
    "base": {
@@ -35,7 +35,8 @@
    "reach": 5
   },
   "properties": [
-   "lgt"
+   "lgt",
+   "def"
   ],
   "proficient": null,
   "price": {
@@ -68,7 +69,7 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$400",
-   "rev": "75055e3fba"
+   "rev": "5eb6b80a0b"
   }
  },
  "effects": [

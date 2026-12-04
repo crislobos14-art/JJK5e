@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "weightedchain"
   },
   "damage": {
    "base": {
@@ -117,7 +117,7 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "3c6d62af4c"
+   "rev": "eafc36cc00"
   }
  },
  "_key": "!items!dhj8CjuSUL36AMbj",

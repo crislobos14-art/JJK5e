@@ -2427,6 +2427,11 @@
       "NoJackpot": "No jackpot ({dice}).",
       "Jackpot": "Infinite CE: it refills at the start of each of your turns, and you cannot drop below 1 HP. The domain ends without Technique Burnout and you regain a free use of Idle Death Gamble (close the domain from the panel).",
       "Fever": "The Fever: +1 fever point (dropped to 1 HP this round)."
+    },
+    "WeaponProperty": {
+      "Defensive": "Defensive",
+      "Fist": "Fist",
+      "DefensiveEffect": "Defensive weapon (+1 AC)"
     }
   }
 }

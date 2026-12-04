@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "katana"
   },
   "damage": {
    "base": {
@@ -85,7 +85,7 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "a9d81348a2"
+   "rev": "77ebfd6640"
   }
  },
  "_key": "!items!3FJJtpPZUyrZ2uP5"

@@ -1,4 +1,9 @@
 # Changelog
+## 2.29.12 - Propiedades de armas de V.6
+- **Defensiva:** mientras empuñas un arma defensiva tienes +1 a la CA, y solo cuenta un arma aunque equipes dos. La ficha lo aplica sola al equipar o quitar el arma. Armas: Tonfa, War Fan y Paper Fan, Gauntlets y los guanteletes malditos (Claws of Calamity, Gauntlets of Oni Power, Gauntlets of Life Catching).
+- **Puño:** el arma cuenta como golpe sin armas y como arma. Recibe Martial Arts, Quick Strikes, Cursed Imbuement y Curse Enhanced Body. Armas: Knuckle Dusters, Dragonfly Knuckles y todos los guanteletes.
+- **Tipos de arma de V.6 en dnd5e:** katana, tonfa, abanico de guerra, guanteletes, nudilleras, bastón de tres secciones, cadena con peso, cuchillos arrojadizos, rifle, pistola y revólver aparecen como armas base. Las herramientas malditas usan su tipo (Soul Split Katana y Fuko son katanas; Playful Cloud, bastón de tres secciones; Chain of 1000 Miles y Chains of Heaven, cadenas).
+- Ideas tomadas de jjk5e v1.0.0 (CC BY-NC-SA 4.0) e implementadas con código propio. La Greatclub ya estaba; la Warhammer no aparece en la tabla de armas de V.6.
 ## 2.29.11 - Heavenly Restriction y atajos de fórmula
 Ideas tomadas de otra conversión del manual (jjk5e v1.0.0, CC BY-NC-SA 4.0), implementadas con código propio.
 - **Restrained Body:** el límite de Fuerza, Destreza y Constitución ya no queda fijo en 25: sube 1 por nivel a partir del 1.º, hasta 40, como dice V.6. Se actualiza al subir de nivel.

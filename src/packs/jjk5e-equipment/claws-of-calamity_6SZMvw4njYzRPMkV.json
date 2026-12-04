@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "martialM",
-   "baseItem": ""
+   "baseItem": "gauntlets"
   },
   "damage": {
    "base": {
@@ -37,7 +37,9 @@
    "reach": 5
   },
   "properties": [
-   "mgc"
+   "mgc",
+   "def",
+   "fist"
   ],
   "proficient": null,
   "quantity": 1,
@@ -69,7 +71,7 @@
   "jjk5e": {
    "grade": "1st Grade",
    "fist": true,
-   "rev": "96e1510778"
+   "rev": "6300fefcba"
   }
  },
  "_key": "!items!6SZMvw4njYzRPMkV"

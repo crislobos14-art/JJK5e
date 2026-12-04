@@ -17,7 +17,7 @@
   },
   "type": {
    "value": "simpleM",
-   "baseItem": ""
+   "baseItem": "knuckledusters"
   },
   "damage": {
    "base": {
@@ -35,7 +35,8 @@
    "reach": 5
   },
   "properties": [
-   "mgc"
+   "mgc",
+   "fist"
   ],
   "proficient": null,
   "quantity": 1,
@@ -121,7 +122,7 @@
   "jjk5e": {
    "grade": "2nd Grade",
    "fist": true,
-   "rev": "e89373bf1d"
+   "rev": "6cb5932934"
   }
  },
  "_key": "!items!A9XgEe7MCjeuMkwD"
