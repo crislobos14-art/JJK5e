@@ -23,8 +23,8 @@
   "activities": {
    "vXJ7VUUI2HuWUNSd": {
     "_id": "vXJ7VUUI2HuWUNSd",
-    "type": "utility",
-    "name": "Action (1 CE)",
+    "type": "save",
+    "name": "Claw hit: CON save or bleed (1 CE makes it necrotic)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -43,6 +43,84 @@
     "target": {},
     "duration": {
      "units": "inst"
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "8 + @prof + max(@abilities.str.mod, @abilities.dex.mod)"
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "0uqj4ka1XU5JPuwd",
+      "onSave": false
+     }
+    ]
+   },
+   "nGnKnOEznGkCUWxw": {
+    "_id": "nGnKnOEznGkCUWxw",
+    "type": "damage",
+    "name": "Bleeding (start of its turn): 1d4 slashing, 1d6 at 10th",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "1d(4 + 2 * floor(min(@details.level, 10) / 10))"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     }
    }
   },
@@ -64,10 +142,34 @@
      ]
     ]
    },
-   "rev": "07e17f540c"
+   "rev": "32e4ca9427"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",
  "sort": 700,
- "_key": "!items!dzvX6d0x9krnLHTN"
+ "_key": "!items!dzvX6d0x9krnLHTN",
+ "effects": [
+  {
+   "_id": "0uqj4ka1XU5JPuwd",
+   "name": "Bleeding (cursed claw)",
+   "img": "modules/jjk5e/icons/items/curse-weapon-claw-2-pp.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=start, damageRoll=1d(4 + 2 * floor(min(JJKORIGINLEVEL, 10) / 10)), damageType=slashing, label=Bleeding, removeCondition=true"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!dzvX6d0x9krnLHTN.0uqj4ka1XU5JPuwd"
+  }
+ ]
 }

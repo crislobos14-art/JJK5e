@@ -67,10 +67,32 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "c4aa6b9bb1"
+   "rev": "261e3cbf89"
   }
  },
  "folder": "LY5kMspFULfnXfB0",
  "sort": 100,
- "_key": "!items!5btxwzaRUvTUxvM6"
+ "_key": "!items!5btxwzaRUvTUxvM6",
+ "effects": [
+  {
+   "_id": "uivnKJZ1q0IPmIJi",
+   "name": "Combat IQ: Intelligence to initiative",
+   "img": "modules/jjk5e/icons/techniques/laplace-s-demon.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.init.bonus",
+     "mode": 2,
+     "priority": 20,
+     "value": "@abilities.int.mod"
+    }
+   ],
+   "transfer": true,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!5btxwzaRUvTUxvM6.uivnKJZ1q0IPmIJi"
+  }
+ ]
 }

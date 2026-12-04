@@ -23,6 +23,67 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "TbSTMSTYGLg1xgiG": {
+    "_id": "TbSTMSTYGLg1xgiG",
+    "type": "damage",
+    "name": "Shockwave: thunder equal to your CE modifier to each creature within 5 ft",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "thunder"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "@jjk.cemod"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
@@ -37,7 +98,7 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "fc3e66831d"
+   "rev": "d18d14f56d"
   }
  },
  "effects": [

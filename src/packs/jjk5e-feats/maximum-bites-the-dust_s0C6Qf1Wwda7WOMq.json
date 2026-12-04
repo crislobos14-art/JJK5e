@@ -62,7 +62,23 @@
     },
     "damage": {
      "onSave": "half",
-     "parts": []
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(@jjk.cemod * @scaling)d12"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
     },
     "effects": [
      {
@@ -95,7 +111,7 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "63a7624c31"
+   "rev": "420b9bd303"
   }
  },
  "effects": [

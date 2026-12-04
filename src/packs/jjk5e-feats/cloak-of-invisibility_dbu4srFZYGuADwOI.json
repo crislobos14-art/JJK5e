@@ -38,12 +38,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
-     "units": "inst"
-    }
+     "value": "1",
+     "units": "hour",
+     "concentration": true,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "vPbkFZQtWnZMsPTM",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -66,10 +81,33 @@
    "forTechniques": [
     "Sky Manipulation"
    ],
-   "rev": "2002717748"
+   "rev": "e239a01fa0"
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",
  "sort": 100,
- "_key": "!items!dbu4srFZYGuADwOI"
+ "_key": "!items!dbu4srFZYGuADwOI",
+ "effects": [
+  {
+   "_id": "vPbkFZQtWnZMsPTM",
+   "name": "Invisible (Cloak of Invisibility)",
+   "img": "modules/jjk5e/icons/techniques/sky-manipulation.svg",
+   "statuses": [
+    "invisible"
+   ],
+   "changes": [],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "seconds": 3600
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "invisible"
+    }
+   },
+   "_key": "!items.effects!dbu4srFZYGuADwOI.vPbkFZQtWnZMsPTM"
+  }
+ ]
 }

@@ -23,8 +23,8 @@
   "activities": {
    "W8rxb2g9jdsquUH6": {
     "_id": "W8rxb2g9jdsquUH6",
-    "type": "utility",
-    "name": "Action (1 CE)",
+    "type": "damage",
+    "name": "Extra necrotic (1 CE per creature): your Cursed Energy score",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -43,6 +43,65 @@
     "target": {},
     "duration": {
      "units": "inst"
+    },
+    "effects": [],
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "@jjk.cescore"
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
+   },
+   "FhH4zDsffNKkVRZz": {
+    "_id": "FhH4zDsffNKkVRZz",
+    "type": "utility",
+    "name": "Failed the Granita Lusso save: prone and stunned until the end of its next turn",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
     },
     "effects": [
      {
@@ -72,16 +131,17 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "50257c946f"
+   "rev": "2cb4c53cc4"
   }
  },
  "effects": [
   {
    "_id": "FUuVcaDmlUU6YuB1",
-   "name": "Prone (Parfait Singulier)",
+   "name": "Prone and stunned (Parfait Singulier)",
    "img": "modules/jjk5e/icons/techniques/cursed-cannon.svg",
    "statuses": [
-    "prone"
+    "prone",
+    "stunned"
    ],
    "changes": [],
    "transfer": false,

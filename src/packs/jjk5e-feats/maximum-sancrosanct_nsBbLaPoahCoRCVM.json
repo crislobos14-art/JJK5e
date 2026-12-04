@@ -23,6 +23,51 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "2QT3KaSjEpi2lbx4": {
+    "_id": "2QT3KaSjEpi2lbx4",
+    "type": "utility",
+    "name": "Intangibility (6 CE, bonus action): resistant to all damage but psychic",
+    "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": "",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "c0pHz27AkdFcnH7Q",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,10 +82,103 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "619e7babd6"
+   "rev": "073066cbba",
+   "ceCosts": {
+    "2QT3KaSjEpi2lbx4": 6
+   }
   }
  },
  "folder": "udJs5rzXyPeZN5uV",
  "sort": 300,
- "_key": "!items!nsBbLaPoahCoRCVM"
+ "_key": "!items!nsBbLaPoahCoRCVM",
+ "effects": [
+  {
+   "_id": "c0pHz27AkdFcnH7Q",
+   "name": "Intangible (Sancrosanct)",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "acid"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "bludgeoning"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "cold"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "fire"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "force"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "lightning"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "necrotic"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "piercing"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "poison"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "radiant"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "slashing"
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "priority": 20,
+     "value": "thunder"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10
+   },
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!nsBbLaPoahCoRCVM.c0pHz27AkdFcnH7Q"
+  }
+ ]
 }

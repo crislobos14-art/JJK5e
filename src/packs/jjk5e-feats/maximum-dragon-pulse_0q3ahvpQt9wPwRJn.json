@@ -24,7 +24,7 @@
    "xzilpwLBafTSWovb": {
     "_id": "xzilpwLBafTSWovb",
     "type": "save",
-    "name": "Bonus Action (8 CE)",
+    "name": "Full-turn action (8 CE)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -107,16 +107,17 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "f08fe27bcb"
+   "rev": "54ca3901d6"
   }
  },
  "effects": [
   {
    "_id": "LIeRwnC60l1mPkNZ",
-   "name": "Prone (Maximum: Dragon Pulse)",
+   "name": "Prone and stunned (Maximum: Dragon Pulse)",
    "img": "modules/jjk5e/icons/techniques/dragon-vein.svg",
    "statuses": [
-    "prone"
+    "prone",
+    "stunned"
    ],
    "changes": [],
    "transfer": false,

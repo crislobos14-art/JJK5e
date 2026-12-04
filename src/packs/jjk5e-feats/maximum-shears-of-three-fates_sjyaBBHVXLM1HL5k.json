@@ -49,7 +49,55 @@
     },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "A3mlU801MzoijiKz",
+      "onSave": false
+     }
+    ]
+   },
+   "d3HvLwf3dCYRYgxY": {
+    "_id": "d3HvLwf3dCYRYgxY",
+    "type": "utility",
+    "name": "Failed death save: 1 level of exhaustion",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "LijWti3RaVXJVjkD",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -72,10 +120,52 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "700db5f86f"
+   "rev": "ecbe4a1238"
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",
  "sort": 300,
- "_key": "!items!sjyaBBHVXLM1HL5k"
+ "_key": "!items!sjyaBBHVXLM1HL5k",
+ "effects": [
+  {
+   "_id": "A3mlU801MzoijiKz",
+   "name": "Severed thread of fate",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=start, label=Death saving throw (no advantage, bonuses or penalties)"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "<p>At the start of each of its turns it makes a death saving throw. Each failure: 1 level of exhaustion. Three failures: it dies and cannot be revived by cursed techniques. Three successes: the technique ends and it is immune for 3 days.</p>",
+   "flags": {},
+   "_key": "!items.effects!sjyaBBHVXLM1HL5k.A3mlU801MzoijiKz"
+  },
+  {
+   "_id": "LijWti3RaVXJVjkD",
+   "name": "Severed thread: +1 exhaustion",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!sjyaBBHVXLM1HL5k.LijWti3RaVXJVjkD"
+  }
+ ]
 }

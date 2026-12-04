@@ -73,7 +73,13 @@
        }
       }
      ]
-    }
+    },
+    "effects": [
+     {
+      "_id": "65j0sV4BIl61nbAD",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -96,10 +102,32 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "4066231cea"
+   "rev": "b7ad12a779"
   }
  },
  "folder": "pD3ZDzAduni2nSWL",
  "sort": 300,
- "_key": "!items!c2JA0xohKR192xc4"
+ "_key": "!items!c2JA0xohKR192xc4",
+ "effects": [
+  {
+   "_id": "65j0sV4BIl61nbAD",
+   "name": "Star Crossed: +1 exhaustion",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "statuses": [],
+   "changes": [
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 2,
+     "priority": 20,
+     "value": "1"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!c2JA0xohKR192xc4.65j0sV4BIl61nbAD"
+  }
+ ]
 }
