@@ -7501,6 +7501,7 @@ const MENU_ACTIONS = [
   ["review", "fa-solid fa-clipboard-check", "Tools.Review", (a) => reviewActor(a)],
   ["undo", "fa-solid fa-rotate-left", "Tools.Undo", (a) => undoMenu(a)],
   ["cleanup", "fa-solid fa-broom", "Cleanup.Title", (a) => clearTechniqueEffects(a)],
+  ["updateAll", "fa-solid fa-arrows-rotate", "Update.AllActors", () => updateAllAutomation(), true, true],
   ["selfTest", "fa-solid fa-vial-circle-check", "Tools.SelfTest", () => game.modules.get(MODULE_ID)?.api?.selfTest?.(), true, true],
   ["reference", "fa-solid fa-book-open", "Tools.Reference", () => openReference(), false, true],
   ["groupRest", "fa-solid fa-campground", "Tools.GroupRest", () => groupRest(), true, true],
