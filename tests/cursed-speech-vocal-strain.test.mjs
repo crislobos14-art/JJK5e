@@ -8,6 +8,7 @@ globalThis.Hooks = { once: (_name, callback) => { registerTrackers = callback; }
 const trackers = await import("../scripts/jjk-technique-trackers.mjs");
 const pack = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url), "utf8"));
 const powerOfWords = pack.documents.find(item => item.name === "Power of Words");
+const healingPool = JSON.parse(fs.readFileSync(new URL("../src/packs/jjk5e-class-features/reverse-cursed-technique-healing-pool_SOknojCOGZUNpqj8.json", import.meta.url), "utf8"));
 const poolItem = { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } },
   system: { uses: { max: "30", spent: 0 } } };
 
@@ -126,4 +127,80 @@ test("manual cord restoration keeps exhaustion that the tracker could not add pa
   assert.deepEqual([cords(), actor.system.attributes.exhaustion], [0, 6]);
   await trackers.act(actor, { tracker: "vocal", op: "full" });
   assert.deepEqual([cords(), actor.system.attributes.exhaustion], [10, 6]);
+});
+
+async function applyHealing(env, actor, hp, options = {}) {
+  const updates = { "system.attributes.hp.value": hp };
+  const amount = Number(actor.system.attributes.hp.value) - hp;
+  assert.equal(env.Hooks.call("dnd5e.preApplyDamage", actor, amount, updates, options), true);
+  await actor.update(updates, options);
+  await env.settle();
+}
+
+test("the native healing card restores the voice only with Reverse Cursed Technique at zero", async () => {
+  const { env, actor, cords, setCords } = await setup();
+  const healer = env.addActor({ name: "Healer", items: [healingPool] });
+  const rct = healer.items.get(healingPool._id);
+  await rct.update({ name: "Reserva de curación", "flags.jjk5e.originalName": healingPool.name });
+  await actor.update({ "system.attributes.hp.value": 10, "system.attributes.exhaustion": 2 });
+  await setCords(1);
+  await trackers.act(actor, { tracker: "vocal", op: "dec" });
+
+  await applyHealing(env, actor, 14);
+  assert.deepEqual([actor.system.attributes.hp.value, cords(), actor.system.attributes.exhaustion], [14, 0, 3]);
+  await applyHealing(env, actor, 20, { originatingMessage: { getAssociatedActivity: () => ({ item: rct }) } });
+  assert.deepEqual([actor.system.attributes.hp.value, cords(), actor.system.attributes.exhaustion], [20, 6, 2]);
+  await applyHealing(env, actor, 30);
+  assert.equal(cords(), 10, "ordinary healing also restores active cords up to their max");
+  assert.deepEqual(env.errors, []);
+});
+
+test("Midi carries the actual healing item's UUID to the GM without treating other heals as RCT", async () => {
+  const { env, actor, cords, setCords } = await setup();
+  const healer = env.addActor({ items: [healingPool] });
+  const rct = healer.items.get(healingPool._id);
+  await actor.update({ "system.attributes.hp.value": 10 });
+  await setCords(0);
+  const damageItem = { calcDamageOptions: { midi: { sourceActorUuid: healer.uuid } } };
+  await env.Hooks.run("midi-qol.preTargetDamageApplication", { actor }, { item: { name: "Cure Wounds" }, damageItem });
+  await applyHealing(env, actor, 12, structuredClone(damageItem.calcDamageOptions));
+  assert.equal(cords(), 0);
+
+  await env.Hooks.run("midi-qol.preTargetDamageApplication", { actor }, { item: rct, damageItem });
+  assert.equal(damageItem.calcDamageOptions.midi.jjk5eHealingItemUuid, rct.uuid);
+  const options = structuredClone(damageItem.calcDamageOptions);
+  await applyHealing(env, actor, 16, { ...options, midiUndo: true });
+  assert.equal(cords(), 0);
+  await applyHealing(env, actor, 20, options);
+  assert.equal(cords(), 4);
+  assert.deepEqual(env.errors, []);
+});
+
+test("native self-healing preserves its source when there is no Apply button click", async () => {
+  const { env, actor, cords, setCords } = await setup();
+  env.game.modules.get("midi-qol").active = false;
+  const [item] = await actor.createEmbeddedDocuments("Item", [healingPool]);
+  const heal = Object.values(item.system.activities).find(entry => entry.target?.affects?.type === "self");
+  await actor.update({ "system.attributes.hp.value": 10 });
+  await setCords(0);
+  actor.applyDamage = async ([damage], options) => {
+    assert.equal(damage.type, "healing");
+    await applyHealing(env, actor, 10 + damage.value, options);
+  };
+  await env.Hooks.run("dnd5e.rollDamageV2", [{ total: 10 }], { subject: { ...heal, item, actor } });
+  await env.settle();
+  assert.deepEqual([actor.system.attributes.hp.value, cords()], [20, 10]);
+  assert.deepEqual(env.errors, []);
+});
+
+test("when a rule blocks HP recovery, the same healing cannot restore the voice", async () => {
+  const { env, actor, cords, setCords } = await setup();
+  const healer = env.addActor({ items: [healingPool] });
+  const rct = healer.items.get(healingPool._id);
+  await actor.update({ "system.attributes.hp.value": 10 });
+  await setCords(0);
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: "Mortal", flags: { jjk5e: { noHealing: true } } }]);
+  await applyHealing(env, actor, 20, { jjk5eHealingItemUuid: rct.uuid });
+  assert.deepEqual([actor.system.attributes.hp.value, cords()], [10, 0]);
+  assert.deepEqual(env.errors, []);
 });

@@ -322,6 +322,15 @@ function trackerUpdate(actor, def, data, updates) {
   if (previous !== exhaustion) updates["system.attributes.exhaustion"] = clamp(current + exhaustion - previous, 0, 6);
 }
 
+/** Add recovery to the same update as the applied healing. */
+function healVocalCords(actor, updates, healed, { rct = false } = {}) {
+  const vocal = defOf(actor, "vocal");
+  if (!vocal || !Number.isFinite(healed) || healed <= 0) return;
+  const { value, max } = readState(actor, vocal);
+  if (value >= max || (value <= 0 && !rct)) return;
+  trackerUpdate(actor, vocal, applyOp(actor, vocal, "add", healed), updates);
+}
+
 /* ------------------------------------------------------------------ panel markup (Sealed Ink) */
 const btn = (op, def, icon, label, extra = "") => `<button type="button" data-action="techTracker" data-tracker="${def.id}" data-op="${op}" ${extra}
   aria-label="${esc(label)}" data-tooltip="${esc(label)}"><i class="fas ${icon}" aria-hidden="true"></i></button>`;
@@ -800,7 +809,7 @@ Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
-    isCursedWord, cursedWordBlockReason, onCursedWordPaid, applyRewind, preRollDamage: onPreRollDamage };
+    isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage };
   Hooks.on("dnd5e.preUseActivity", (activity) => {
     const actor = ownerOf(activity);
     const why = actor && blockReason(actor, activity);

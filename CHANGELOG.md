@@ -1,4 +1,7 @@
 # Changelog
+## 2.29.10 - Recuperación de Cursed Speech
+- La curación aplicada recupera cuerdas vocales en la misma cantidad de PG que recibe el personaje, hasta el máximo del contador. A 0 cuerdas, la Técnica Maldita Inversa permite recuperar la voz y retira el agotamiento que añadió perderla. La curación ordinaria solo recupera cuerdas mientras quede voz. Funciona con tarjetas de dnd5e y con Midi-QOL.
+
 ## 2.29.9 - Ninguna área centrada en ti te afecta
 - La protección de la 2.29.8 se amplía a todas las áreas centradas en el lanzador de objetos JJK, no solo a las técnicas. Cubre 72 actividades, entre ellas dotes de técnica como Maximum: Hurricane, Veil of the Faceless God, Transmute Aether y Spiderweb, y rasgos de clase. Funciona con Midi-QOL y con la resolución nativa.
 - Las cortinas, barreras y curaciones o mejoras de aliados no cambian: siguen sus propias reglas. Una utilidad dirigida a enemigos tampoco afecta al lanzador.
