@@ -228,3 +228,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Hair Manipulation:** las dotes de técnica (pack `jjk5e-feats`, `forTechniques`) se revisan con su técnica. Hair Spray suma alcance con `range.value` + `range.override` en `updateOutputActivity`.
 - **Overhaul Heart Catch:** ids nuevos de actividad/efecto deterministas (16 caracteres legibles) cuando se crean con packedit.
 - **Overhaul Illusive Mirage:** escalado por nivel con fórmula `1 + min(1, floor(@details.level / 6)) * (mod - 1)` y `target.affects.count = @scaling`.
+- **Overhaul Inverse:** `invertDamage` en `dnd5e.calculateDamage` reescala `damages` (sin curación) según los efectos «Inverse»/«Inverse (quick)» del objetivo y «Power Inversion» del actor asociado al mensaje.

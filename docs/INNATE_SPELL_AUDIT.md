@@ -212,18 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Illusive Mirage (relevo de Claude)
+## Cursed Technique Overhaul — Inverse (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Illusive Mirage» (Cursed Illusion, Self Distortion, Object Distortion, Illusive Terrain, House of Mirrors) y sus dotes (Funny Faces, Cursed Tracking); *CT Reversals*, «Materialization».
+Fuentes: *JJK 5e V.6*, «Inverse» (Inversion, Extreme Opposites, Break the Strong, Quick Inversion, Synesthesia); *CT Reversals*, «Power Inversion». No tiene dotes propias en V.6.
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Cursed Illusion · «At 6th level, you can target a number of creatures up to your Cursed Energy modifier … spending 2 CE for each» | El valor de escalado llegaba a 2 × modificador desde el nivel 1 y siempre había 1 objetivo | Un objetivo antes del nivel 6; desde el 6, hasta el modificador; el número de objetivos sigue al valor de escalado | Test de la fórmula |
-| Materialization · «disadvantage on Intelligence, Wisdom, and Charisma checks and saves» | Faltaba la desventaja en salvaciones de CAR | Añadida (Midi-QOL) | Datos y test |
+| Inversion · «damage limit equals your proficiency bonus times your Cursed Energy score, and the threshold … times your Cursed Energy modifier» | El efecto Inverse estaba vacío: el daño recibido no se invertía | En `dnd5e.calculateDamage`, con Inverse activo el daño por encima del umbral pierde el umbral y el de debajo pasa a límite − daño (sin cambios si sale negativo). Se reparte entre los tipos de daño | Ejemplos del manual (90 → 70, 10 → 90) y simulación |
+| Power Inversion · «when you deal damage, it is modified based on a set damage limit and a threshold» | El efecto estaba vacío | La misma aritmética sobre el daño que aplica el usuario desde su tarjeta | Ejemplo del manual (100 → 80) |
 
-Sigue en manos del DJ: el rasgo de nivel 6 de Cursed Illusion (desventaja en salvaciones mentales y perder concentración), la repetición de la salvación de Materialization, Phase Fist, el tamaño en Object Distortion y las dotes Funny Faces y Cursed Tracking.
+Sigue en manos del DJ: Extreme Opposites (el manual no dice si va antes o después de la inversión), las ventajas de Break the Strong, las reacciones extra de Quick Inversion y los sentidos del dominio. Con daño que no pasa por `calculateDamage` (escrito directo en la hoja) no hay inversión.
 
-Pendiente en Foundry real: a nivel 6 con modificador +3, comprobar que el diálogo ofrece hasta 3 objetivos (6 EM).
+Pendiente en Foundry real: activar Inverse y aplicar un golpe pequeño y otro grande desde la tarjeta. Con Power Inversion, golpear a un PNJ y comprobar el daño final.
 
 ## Inventario por técnica
 

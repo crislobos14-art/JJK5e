@@ -20418,3 +20418,53 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   const reach = Number(activity.range?.value) || 5;
   updateOutputActivity(actor, activity, { "range.value": String(reach + 5), "range.override": true });
 });
+
+/* ======================================================================================================== */
+/*  Inverse — Inversion (taken) and Power Inversion (dealt): damage around a threshold                       */
+/* ======================================================================================================== */
+/**
+ * V.6 Inversion: limit = prof × CE score, threshold = prof × CE modifier. Damage over the threshold loses the
+ * threshold; damage under it becomes limit − damage («If the calculation results in a negative number, the damage
+ * remains unchanged»). Extreme Opposites (3rd): under the threshold it is doubled (vulnerable), over it halved.
+ * CT Reversals Power Inversion uses the same arithmetic on the damage you deal.
+ */
+function invertDamage(dmg, { limit, threshold, extreme = false }) {
+  const d = Math.max(0, Number(dmg) || 0);
+  if (!(d > 0) || !(threshold > 0)) return d;
+  if (d > threshold) return extreme ? Math.floor((d - threshold) / 2) : d - threshold;
+  const flipped = limit - d;
+  if (flipped < 0) return d;
+  return extreme ? flipped * 2 : flipped;
+}
+function inversionNumbers(actor) {
+  const prof = Number(actor?.system?.attributes?.prof) || 0;
+  const abil = actor?.system?.abilities ?? {};
+  const score = Math.max(Number(abil.wis?.value) || 0, Number(abil.cha?.value) || 0);
+  return { limit: prof * score, threshold: prof * Math.max(0, ceMod(actor)) };
+}
+const activeEffectNamed = (actor, name) => actor?.effects?.some?.((e) => !e.disabled && !e.isSuppressed && e.name === name);
+const HEALING_TYPES = new Set(["healing", "temphp"]);
+function rescaleDamages(damages, next) {
+  const hurt = damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0);
+  const total = hurt.reduce((s, d) => s + Number(d.value), 0);
+  if (!(total > 0) || next === total) return;
+  let left = next;
+  hurt.forEach((d, i) => {
+    const v = i === hurt.length - 1 ? left : Math.floor(Number(d.value) * next / total);
+    d.value = v; left -= v;
+  });
+}
+Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
+  if (!Array.isArray(damages) || options?.isHealing) return;
+  const total = () => damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0).reduce((s, d) => s + Number(d.value), 0);
+  try {
+    // Power Inversion on the attacker.
+    const source = options?.originatingMessage?.getAssociatedActor?.() ?? options?.originatingMessage?.getAssociatedActivity?.()?.actor;
+    if (source && activeEffectNamed(source, "Power Inversion")) rescaleDamages(damages, invertDamage(total(), inversionNumbers(source)));
+    // Inversion on the target.
+    if (activeEffectNamed(actor, "Inverse") || activeEffectNamed(actor, "Inverse (quick)")) {
+      // Extreme Opposites is left to the GM: the manual does not say whether it applies before or after the inversion.
+      rescaleDamages(damages, invertDamage(total(), inversionNumbers(actor)));
+    }
+  } catch (err) { reportError("inverse", err); }
+});
