@@ -212,17 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Construction (relevo de Claude)
+## Cursed Technique Overhaul — Contractual Recreation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Construction» (Construct, Cursed Creation, Liquid Metal, Insectoid Armor, Threefold Affliction); *CT Reversals*, «Construction Reversal: Deconstruction».
+Fuentes: *JJK 5e V.6*, «Contractual Recreation» (Recreation, Quick Spender, Splurge, Contractual Control, Black Friday) y «Construction» (Threefold Affliction); *CT Reversals*, «Contractual Transformation».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Insectoid Armor · «resistance to non-magical bludgeoning, piercing and slashing damage. This becomes immunity at 18th level» | A nivel 18 seguía dando resistencia | Flag genérico `levelSwap` en el efecto: desde el nivel 18 las claves `system.traits.dr.*` pasan a `system.traits.di.*` (con el mismo bypass de mágico) | Test de la función pura |
+| Black Friday · «You can use *Recreation* and *Contractual Control* at no cursed energy cost within your domain» | El coste se cobraba; la nota pedía al jugador omitir la EM a mano | Flag genérico de dominio `freeInDomain` (nombres de objeto): `activityCost` devuelve 0 mientras el dominio del usuario está abierto | Simulación (`activityCost`) |
+| Threefold Affliction · «create any of your items by spending no cursed energy» | Igual: solo una actividad aparte, sin coste 0 en Construct | `freeInDomain`: Construct, Cursed Creation, Liquid Metal | Datos |
 
-El resto de los datos coincide con el manual. Construct, Cursed Creation y la Deconstrucción tienen costes escalables y efectos sobre objetos que el DJ crea a mano. Liquid Metal (alcance +10 pies y dado mayor por EM) depende del arma concreta y sigue siendo manual.
+El daño de los recibos coincide con la tabla (2d6 por tamaño por encima de Diminuto; mitad, derribado y apresado desde Enorme). Sigue en manos del DJ: la naturaleza de cada recibo, los recibos mojados, el recibo aleatorio de la iniciativa 20 y los +2 dados y aciertos seguros de Threefold Affliction.
 
-Pendiente en Foundry real: activar Insectoid Armor con un personaje de nivel 18 y comprobar las inmunidades en la hoja.
+Pendiente en Foundry real: abrir Black Friday y usar un recibo Grande; el diálogo de uso no debe descontar EM.
 
 ## Inventario por técnica
 

@@ -203,3 +203,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Centipede Shroud:** `flags.jjk5e.centipedeShroud` (`centipede`/`millipede`) limita los shrouds con `shroudConflict` en `preCreateActiveEffect`. Earthquake (`LvZX5Mfz0UdFWmOa`) exige `hasCursedCentipede`.
 - **Overhaul Comedian:** puertas genéricas de objeto `flags.jjk5e.needsEffect` / `blockedBy` (`{names, activities?}`) por nombre de efecto activo; `flags.jjk5e.nonLethal` (ids de actividad o true) deja el daño en 1 PG; efecto con `negateNext` anula un golpe y se borra.
 - **Overhaul Construction:** flag de efecto `levelSwap {level, from, to}` reescribe claves de cambios al crear el efecto según el nivel del actor (Insectoid Armor: dr → di a nivel 18).
+- **Overhaul Contractual Recreation:** flag de objeto de dominio `freeInDomain` (nombres base de objetos de técnica) → `activityCost` 0 mientras `domainOpen(actor)` (salvo `outsideDomain`).

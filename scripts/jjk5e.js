@@ -456,6 +456,8 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
       && actor.items.some((i) => i.effects?.some((e) => e.flags?.jjk5e?.refinedCostHalf && !e.disabled))) {
     base = Math.ceil(base / 2);
   }
+  // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
+  if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity.item)) return 0;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -894,6 +896,11 @@ async function setKindEffect(actor, kind, data) {
 }
 
 const hasKind = (actor, kind) => !!actor?.effects?.some((e) => e.flags?.jjk5e?.kind === kind && liveWard(e));
+function freeInOwnDomain(actor, item) {
+  if (!item?.flags?.jjk5e?.technique || !domainOpen(actor)) return false;
+  const name = baseName(item);
+  return actor.items.some((i) => i.flags?.jjk5e?.domain && i.flags.jjk5e.freeInDomain?.includes?.(name));
+}
 const domainOpen = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "domain" || e.flags?.jjk5e?.domainOpen) && liveWard(e));
 const inBurnout = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e));
 const zoneEffect = (actor) => actor?.effects?.find((e) => e.flags?.jjk5e?.kind === "zone" || e.flags?.jjk5e?.zone);
