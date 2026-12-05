@@ -1,4 +1,12 @@
 # Changelog
+## 2.31.6 - Auditoría de técnicas malditas complejas
+- **Dark and Light, Faceless God y Shadow Killer:** correcciones en duración, corrupción, pulsos de dominio y resolución de ataques desde sus actividades nativas.
+- **Vengeful Spirit Manipulation y Mimicry:** manifestación involuntaria, límites de copia y de invocación, última utilización de una copia y lanzamiento desde True Mutual Love.
+- **Limitless, Ten Shadows y Mythical Beast Amber:** salvaciones de Unlimited Void, escalado, rituales, copias de shikigamis, cargas por objetivo y reversión.
+- **Antigravity System:** correcciones para Lasting Field, Zero Gravity, Antigravity Shield, Sweeping Gravity y Light Fall.
+- **Auspicious Beast Summon, Black Bird Manipulation y Black Box:** correcciones de tiempos, CD de EM, contadores, costes de reversión y límites de refuerzo y tamaño de las barreras.
+- La [auditoría técnica](docs/INNATE_SPELL_AUDIT.md) registra las reglas contrastadas, las comprobaciones simuladas y los casos pendientes en Foundry con dnd5e, Midi-QOL y DAE.
+
 ## 2.31.5 - Revisión de la 2.31
 - **Mimicry:** al pulsar «Actualizar todos», una técnica copiada ya no se convertía en técnica propia y permanente: ahora conserva su marca de copia y sus usos.
 - **Cursed Spirit Manipulation:** absorber un espíritu ya no borra del mapa otras copias del mismo PNJ; solo desaparece la ficha absorbida.
