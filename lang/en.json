@@ -2693,6 +2693,14 @@
       "Exorcised": "Your cursed spirit {name} was exorcised.",
       "UzumakiNeed": "JJK 5e: Uzumaki needs at least 2 stored (not summoned) cursed spirits.",
       "UzumakiPick": "Choose the spirits for the spiral (at least 2). They are destroyed."
+    },
+    "Blood": {
+      "Charged": "Convergence charged ×{n}: your next Blood technique with a casting time of one action gets +proficiency damage dice, a larger die and +30 ft range (×{n}).",
+      "TooLarge": "{name} is too large for {effect}: nothing happens."
+    },
+    "Brain": {
+      "Wasted": "Neural disruption: {name} wasted",
+      "Failed": "Neural disruption: the Constitution save (DC {dc}) failed — {name} does nothing and its {cost} CE is wasted."
     }
   }
 }

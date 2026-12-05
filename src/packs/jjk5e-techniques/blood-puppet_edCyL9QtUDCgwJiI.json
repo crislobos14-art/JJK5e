@@ -136,7 +136,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "5fd3257b82"
+   "rev": "7456cab317"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -167,7 +167,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blood Manipulation"
+     "technique": "Blood Manipulation",
+     "noTechnique": true
     }
    },
    "_key": "!items.effects!edCyL9QtUDCgwJiI.zdO8zRf3oVPsCmM5"

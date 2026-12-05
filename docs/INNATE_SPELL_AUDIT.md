@@ -212,6 +212,16 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
+## Cursed Technique Overhaul — Body Manipulation (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Body Manipulation» (Graverobber, Skill Theft, Immortality); *CT Reversals*, «Body Manipulation Reversal: Brain Manipulation».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Brain Manipulation · «must make another Constitution saving throw when they attempt to use an innate technique feature. On a failure their cursed energy will be shot out in a useless form» | El efecto solo repetía la salvación al final del turno; la víctima usaba su técnica sin tirar | Flag `neuralDisruption` y CD del lanzador guardada al crear el efecto. Antes de cada rasgo de técnica: salvación de CON; si falla, se gasta la EM del uso sin efecto; si pasa, el uso sigue | Simulación de hooks (fallo y éxito) |
+
+Graverobber y Skill Theft son cambios de hoja (cuerpo, puntuaciones, rasgos): siguen en manos del DJ. Pendiente en Foundry real: aplicar Brain Manipulation a un PNJ con técnica y comprobar la tirada, el gasto de EM y que la cancelación no cobra dos veces.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)

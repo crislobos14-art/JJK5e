@@ -35,7 +35,7 @@ import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible,
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
-import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds } from "./jjk5e-hard-rules.mjs";
 
 const MODULE_ID = "jjk5e";
 const DATA_VERSION = "1.25.2";
@@ -19755,4 +19755,92 @@ async function showTransfigOffer({ casterUuid, targetUuid, name, count, cap } = 
 }
 Hooks.once("setup", () => {
   if (CONFIG.queries) CONFIG.queries[TRANSFIG_OFFER_QUERY] = (msg) => { showTransfigOffer(msg).catch((err) => reportError("transfiguration", err)); return true; };
+});
+
+/* ======================================================================================================== */
+/*  Blood Manipulation (V.6 "Blood Manipulation"; CT Reversals "Blood Puppet")                                */
+/* ======================================================================================================== */
+const CONVERGENCE_CHARGE = "qNvp8X1IeGQJn56M";
+/** Charges of Convergence waiting for the next action technique: 1, or 2 after charging an additional turn. */
+const convergenceCharges = (actor) => Math.min(2, Math.max(0, Number(actor?.getFlag?.(MODULE_ID, "convergence")?.n) || 0));
+/** Blood Manipulation techniques Convergence can enhance: those with a casting time of one action (V.6). */
+function convergenceTarget(activity) {
+  const f = activity?.item?.flags?.[MODULE_ID];
+  return f?.technique === "Blood Manipulation" && !f.reversal && activity?.activation?.type === "action" &&
+    ["attack", "save", "damage"].includes(activity.type);
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id !== CONVERGENCE_CHARGE || !actor?.isOwner) return;
+  // Charging again before spending it is "an additional turn" of charging: the benefits apply twice.
+  const n = Math.min(2, convergenceCharges(actor) + 1);
+  actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now() })
+    .then(() => chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`))
+    .catch((err) => reportError("convergence", err));
+});
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  try {
+    const actor = activity?.actor ?? activity?.item?.actor;
+    const n = convergenceCharges(actor);
+    if (!n || !convergenceTarget(activity)) return;
+    const prof = Number(actor.system?.attributes?.prof) || 2;
+    const changes = {};
+    const parts = activity.damage?.parts ?? [];
+    if (parts.length) changes["damage.parts"] = convergeDamageParts(parts.map((p) => p.toObject?.() ?? { ...p }), { prof, times: n });
+    const range = Number(activity.range?.value);
+    if (Number.isFinite(range) && range > 0) changes["range.value"] = String(range + 30 * n);
+    // "You cannot use both methods of Convergence on the same technique": no extra CE on a charged use.
+    if (activity.consumption?.scaling?.allowed) changes["consumption.scaling.allowed"] = false;
+    updateOutputActivity(actor, activity, changes);
+    if (usageConfig) usageConfig.jjk5eConverged = n;
+  } catch (err) { reportError("convergence", err); }
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!usageConfig?.jjk5eConverged || !actor?.isOwner) return;
+  (async () => {
+    await actor.unsetFlag(MODULE_ID, "convergence");
+    for (const e of actor.effects.filter((x) => x.flags?.[MODULE_ID]?.convergence)) await safeDelete(e);
+  })().catch((err) => reportError("convergence", err));
+});
+
+/* ---- Size limits on applied effects (flags.jjk5e.maxSize: Crimson Binding holds Large or smaller) ---- */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const max = effect.flags?.[MODULE_ID]?.maxSize;
+  const target = effect.parent;
+  if (!max || target?.documentName !== "Actor") return;
+  const size = target.system?.traits?.size;
+  if (!sizeExceeds(size, max)) return;
+  ui.notifications.info(t("Blood.TooLarge", { name: target.name, effect: effect.name }));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Body Manipulation reversal: Brain Manipulation (CT Reversals) — neural disruption                         */
+/* ======================================================================================================== */
+const neuralDisruptionOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.neuralDisruption);
+/** The caster's CE save DC is kept on the effect when it lands (the caster may leave the scene later). */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.neuralDisruption || Number(effect.flags[MODULE_ID].neuralDC) > 0) return;
+  try { effect.updateSource?.({ "flags.jjk5e.neuralDC": originSaveDC(effect) }); } catch (err) { reportError("brain manipulation", err); }
+});
+/**
+ * While disrupted, using an innate technique feature needs a Constitution save first; on a failure its CE is
+ * shot out uselessly (spent) and nothing happens (CT Reversals, Brain Manipulation).
+ */
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const effect = neuralDisruptionOf(actor);
+  if (!effect || !activity?.item?.flags?.[MODULE_ID]?.technique || usageConfig?.jjk5eNeuralOk) return;
+  const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
+  const dc = Number(effect.flags[MODULE_ID].neuralDC) || originSaveDC(effect);
+  (async () => {
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+    const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+    if (total >= dc) return original?.use?.({ ...(usageConfig ?? {}), jjk5eNeuralOk: true });
+    const cost = Math.max(0, activityCost(activity, actor));
+    if (cost > 0) await spendCE(actor, cost, t("Brain.Wasted", { name: activity.item.name }));
+    return chat(actor, `<p><i class="fas fa-brain"></i> ${t("Brain.Failed", { name: esc(activity.item.name), cost, dc })}</p>`);
+  })().catch((err) => reportError("brain manipulation", err));
+  return false;
 });

@@ -2693,6 +2693,14 @@
       "Exorcised": "Tu espíritu maldito {name} fue exorcizado.",
       "UzumakiNeed": "JJK 5e: Uzumaki necesita al menos 2 espíritus malditos guardados (no invocados).",
       "UzumakiPick": "Elige los espíritus de la espiral (al menos 2). Se destruyen."
+    },
+    "Blood": {
+      "Charged": "Convergence cargada ×{n}: tu próxima técnica de sangre de una acción gana +competencia dados de daño, un dado mayor y +30 pies de alcance (×{n}).",
+      "TooLarge": "{name} es demasiado grande para {effect}: no le afecta."
+    },
+    "Brain": {
+      "Wasted": "Disrupción neural: {name} desperdiciada",
+      "Failed": "Disrupción neural: falla la salvación de Constitución (CD {dc}); {name} no tiene efecto y se desperdician {cost} de EM."
     }
   }
 }

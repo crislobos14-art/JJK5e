@@ -137,8 +137,8 @@
     "h3d4d8d2PL0h3abv": 1
    },
    "automation": "automated",
-   "rev": "458fae6c32",
-   "automationNotes": "Charge: use it the turn before (bonus action, reaction and movement). Quick Convergence is now spent in the Blood Techniques use dialog (extra CE); this activity is kept only as a reminder."
+   "rev": "58bd5585dd",
+   "automationNotes": "Charge (bonus action, reaction and movement): the module keeps the charge (×2 if you charge again) and applies it to your next Blood technique with a casting time of one action: +proficiency damage dice, damage die one step larger, +30 ft range; the charge is then spent. It cannot be combined with Quick Convergence. Quick Convergence is spent in the Blood Techniques use dialog (extra CE). Manual: the second charge's advantage/disadvantage and Slicing Exorcism's damage on a near miss."
   }
  },
  "folder": "WIi7n6E644owqihn",
@@ -152,33 +152,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Your next Blood technique this turn: +proficiency damage dice, damage die one step larger, +30 ft range (Midi offers the extra dice as an optional bonus).</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.optional.Convergence.damage.all",
-     "mode": 0,
-     "value": "(@prof)d10",
-     "priority": 20
-    },
-    {
-     "key": "flags.midi-qol.optional.Convergence.count",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    },
-    {
-     "key": "flags.midi-qol.optional.Convergence.label",
-     "mode": 0,
-     "value": "Convergence: +prof damage dice",
-     "priority": 20
-    }
-   ],
+   "description": "<p>Charged (V.6): your next Blood Manipulation technique with a casting time of one action gains +proficiency bonus damage dice, a damage die one step larger (d10 → d12 → 2d8) and +30 ft range. Charging an additional turn gives these benefits again (the advantage or disadvantage of the second charge stays with the GM).</p>",
+   "changes": [],
    "duration": {
     "rounds": 1
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blood Manipulation"
+     "technique": "Blood Manipulation",
+     "convergence": true
     },
     "dae": {
      "specialDuration": [
