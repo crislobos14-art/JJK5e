@@ -94,7 +94,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod) - 1"
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -282,7 +282,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "6e0ca9e7c0"
+   "rev": "04ab0730c5"
   }
  },
  "folder": "mZ3PzIRAkGl7SSou",

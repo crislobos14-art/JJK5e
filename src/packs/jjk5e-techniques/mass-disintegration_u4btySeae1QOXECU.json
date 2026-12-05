@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
      }
     },
     "range": {
@@ -141,7 +141,7 @@
     "5rKgXD7CCIyON09Q": 2
    },
    "automation": "automated",
-   "rev": "1e46cd3ff1"
+   "rev": "6371b93005"
   }
  },
  "folder": "sHDJB680OC5pd1by",

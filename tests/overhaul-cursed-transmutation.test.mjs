@@ -14,7 +14,7 @@ test("Shell: 5 temporary HP per CE, from 1 CE up to the CE modifier", () => {
   assert.equal(chem.flags.jjk5e.ceCosts.vXAXQp4RV4HyCbqB, 1);
   assert.equal(shell.healing.bonus, "5");
   assert.equal(shell.healing.scaling.formula, "5");
-  assert.match(shell.consumption.scaling.max, /mod\) - 1$/);
+  assert.equal(shell.consumption.scaling.max, "max(@abilities.wis.mod, @abilities.cha.mod)", "dnd5e scaling.max is the highest scaling value, not the extra steps");
 });
 
 test("Areal Transmute: every option costs 6 CE; detonation needs primed ground and spends it", async () => {

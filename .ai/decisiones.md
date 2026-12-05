@@ -216,3 +216,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Disaster Vermin:** Stillbirth Colony usa `rejectHealing`/`rejectDC`; `preApplyDamage` devuelve false para curación/PG temporales, tira CON y reaplica con `actor.update(updates, {jjk5eHealingAccepted})` si pasa. Invocaciones de enjambre bloqueadas por falta de actores.
 - **Overhaul Divergent Fist:** `flags.jjk5e.lastHitDamage` en el atacante (solo si tiene Divergent Flow); el efecto `divergentFlow` copia daño, lanzador y CD; `resolveDivergentFlow` en el inicio de turno (GM). Sin `specialDuration` de DAE.
 - **Overhaul Dragon Vein:** World Anchor da PG temporales (prof + mod EM) al inicio de turno (GM) si el token tiene elevación 0.
+- **Escalado dnd5e:** `consumption.scaling.max` es el valor máximo (pasos extra + 1), no los pasos. Con `ceSteps` > 1, "hasta N EM a K por unidad" se traduce en máximo N/K.

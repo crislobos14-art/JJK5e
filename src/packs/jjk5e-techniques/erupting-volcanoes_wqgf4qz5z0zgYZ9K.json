@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod) - 1"
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -196,7 +196,7 @@
     "3Z7NwylVtsjnbOEp": 2
    },
    "automation": "automated",
-   "rev": "ba6228e259",
+   "rev": "abf72d8405",
    "needsVolcano": true,
    "automationNotes": "Automated: creating volcanoes counts them (1 + extra steps, up to your CE modifier); each Erupt needs a volcano left and spends one. The magma area becomes difficult terrain (GM)."
   }
