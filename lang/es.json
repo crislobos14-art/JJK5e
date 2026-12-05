@@ -2577,6 +2577,9 @@
         "NW": "noroeste"
       }
     },
+    "AntigravityShield": {
+      "ChooseAlly": "Mientras esquivas, selecciona a otra criatura atacada a 5 pies o menos. El DJ puede confirmar Esquivar si no hay un efecto activo."
+    },
     "ZeroGravity": {
       "Outside": "Selecciona criaturas elegibles dentro de tu Zero Gravity activo. Usa el pulso una vez por asalto en iniciativa 20.",
       "Apply": "Aplicar Antigravity",

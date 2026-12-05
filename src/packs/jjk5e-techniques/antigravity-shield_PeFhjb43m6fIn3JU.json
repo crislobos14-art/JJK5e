@@ -24,7 +24,7 @@
     "activation": {
      "type": "reaction",
      "value": 1,
-     "condition": "When you are attacked (Dodge: a creature within 5 ft)",
+     "condition": "When you are attacked",
      "override": true
     },
     "consumption": {
@@ -55,6 +55,53 @@
       "onSave": false
      }
     ]
+   },
+   "t7LJ1kATAFwWTpMQ": {
+    "_id": "t7LJ1kATAFwWTpMQ",
+    "type": "utility",
+    "name": "Shield another creature while dodging (2 CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "While dodging, when another creature within 5 ft is attacked",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "5P7AuD74LypsHJor",
+      "onSave": false
+     }
+    ],
+    "description": {
+     "chatFlavor": "Select the attacked creature within 5 ft. Use while taking the Dodge action. The protected creature uses the caster's CE modifier and level for the reduction."
+    }
    }
   },
   "uses": {
@@ -93,13 +140,16 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "HHt4hG5MQzCTafuK": 2
+    "HHt4hG5MQzCTafuK": 2,
+    "t7LJ1kATAFwWTpMQ": 2
    },
    "technique": "Antigravity System",
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "ac431cca86"
+   "rev": "894aed1ca7",
+   "antigravityShieldAlly": "t7LJ1kATAFwWTpMQ",
+   "automationNotes": "Use the self reaction when attacked. While dodging, target another attacked creature within 5 ft with the separate reaction. Damage reduction uses the caster's CE modifier and level and excludes psychic damage. Attacks against the protected creature have disadvantage until the start of the caster's next turn."
   }
  },
  "folder": "h8faxx3TSM5qAlx3",
@@ -124,73 +174,73 @@
     {
      "key": "system.traits.dm.amount.acid",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.bludgeoning",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.cold",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.fire",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.force",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.lightning",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.necrotic",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.piercing",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.poison",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.radiant",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.slashing",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.thunder",
      "mode": 2,
-     "value": "-(@jjk.cemod + @details.level)",
+     "value": "-(JJKORIGINCEMOD + JJKORIGINLEVEL)",
      "priority": 20
     }
    ],
@@ -199,7 +249,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "antigravityShield": true
     },
     "dae": {
      "specialDuration": [

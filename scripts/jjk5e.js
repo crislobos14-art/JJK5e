@@ -1748,6 +1748,10 @@ function registerActivityHooks() {
       return false;
     }
     if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
+    if (!antigravityShieldAllyAllowed(actor, activity)) {
+      ui.notifications.warn(t("AntigravityShield.ChooseAlly"));
+      return false;
+    }
     if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) {
       ui.notifications.warn(t("ZeroGravity.Outside"));
       return false;
@@ -3202,6 +3206,11 @@ function onPreRollAttack(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   if (!actor) return;
   if (!midiActive() && zeroGravityDisoriented(actor)) config.disadvantage = true;
+  if (!midiActive()) {
+    const targets = [...(game.user?.targets ?? [])];
+    if (targets.length === 1 && targets[0].actor?.effects?.some(effect => effect.flags?.[MODULE_ID]?.antigravityShield && liveWard(effect)))
+      config.disadvantage = true;
+  }
   maximumNativeAttack(config, message);
   const summonBonus = Number(actor.token?.flags?.jjk5e?.maximumSummon?.attack);
   if (summonBonus > 0) addPart(config, String(summonBonus));
@@ -3618,6 +3627,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
   if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
+  if (!antigravityShieldAllyAllowed(actor, activity)) return false;
   if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) return false;
   if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
@@ -7512,6 +7522,22 @@ function tokenDistance(a, b) {
     const extra = ((Math.max(a.document.width, a.document.height) - 1) + (Math.max(b.document.width, b.document.height) - 1)) / 2 * size;
     return Math.max(0, path.distance - extra);
   } catch { return NaN; }
+}
+
+function antigravityShieldAllyAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityShieldAlly !== activity.id) return true;
+  const targets = [...(game.user?.targets ?? [])];
+  const source = actor?.token?.object ?? actorToken(actor);
+  const target = targets[0];
+  const from = source?.document ?? source;
+  const to = target?.document ?? target;
+  if (targets.length !== 1 || !from?.parent?.id || from.parent.id !== to?.parent?.id ||
+      !to.actor || to.actor.uuid === actor?.uuid || tokenLevelId(from) !== tokenLevelId(to)) return false;
+  const dodging = ["dodge", "dodging"].some(status => actor.statuses?.has?.(status)) || actor.effects?.some(effect =>
+    liveWard(effect) && (/^(?:dodge|dodge action|esquivar)$/i.test(baseName(effect)) ||
+      [...(effect.statuses ?? [])].some(status => ["dodge", "dodging"].includes(status))));
+  const limit = /^m(?:eters?|etres?|etros?)?$/i.test(from.parent.grid?.units ?? "") ? 1.524 : 5;
+  return (game.user.isGM || dodging) && tokenDistance(source, target) <= limit;
 }
 
 const CURSED_SILENCE_ROLLS = new Set();
@@ -11650,17 +11676,13 @@ function zeroGravityLift(actor, opening, token) {
     effect.flags[MODULE_ID].openingId === opening && liveWard(effect));
 }
 
-function zeroGravityTargets(actor, targets) {
-  return domainProfileTargets(actor, targets).filter(token => !simpleDomainAt(token));
-}
-
 function zeroGravityUseAllowed(actor, activity) {
   if (!canUseDomainActivity(actor, activity)) return false;
   if (zeroGravityMode(activity) === "release") return true;
   const stamp = domainPulseStamp(actor);
   const selected = [...(game.user?.targets ?? [])].map(token => token.document ?? token);
   return !!stamp && actor.getFlag(MODULE_ID, "zeroGravityPulse") !== stamp && selected.length > 0 &&
-    zeroGravityTargets(actor, selected).length === selected.length;
+    domainProfileTargets(actor, selected).length === selected.length;
 }
 
 async function postZeroGravity(actor, activity) {
@@ -11746,14 +11768,14 @@ async function applyZeroGravityCard(message) {
     const lift = request.mode === "pulse";
     if (lift && (domainPulseStamp(caster) !== request.stamp || caster.getFlag(MODULE_ID, "zeroGravityPulse") !== request.stamp ||
         caster.getFlag(MODULE_ID, "zeroGravityApplied") === request.stamp)) return false;
-    const targets = lift ? zeroGravityTargets(caster, selected) : selected.filter(token => zeroGravityLift(token.actor, request.opening, token.uuid));
+    const targets = lift ? domainProfileTargets(caster, selected) : selected.filter(token => zeroGravityLift(token.actor, request.opening, token.uuid));
     if (!targets.length) return false;
     await message.setFlag(MODULE_ID, "zeroGravityStatus", "pending");
     if (lift) await caster.setFlag(MODULE_ID, "zeroGravityApplied", request.stamp);
     for (const token of targets) {
       if (!domainOpen(caster) || getDomain(caster)?.openingId !== request.opening) break;
       if (!lift) await safeDelete(zeroGravityLift(token.actor, request.opening, token.uuid));
-      else if (zeroGravityTargets(caster, [token]).length) await applyZeroGravityToTarget(caster, item, token, request.opening);
+      else if (domainProfileTargets(caster, [token]).length) await applyZeroGravityToTarget(caster, item, token, request.opening);
     }
     await message.setFlag(MODULE_ID, "zeroGravityStatus", "applied");
     return true;
@@ -14358,9 +14380,10 @@ function resolveOverTimeDC(effect, data) {
       && originItem(effect)?.actor?.items?.some((i) => baseName(i) === "Pure Energy Efficiency")) {
     effect.updateSource({ "flags.jjk5e.circuitPEE": true });
   }
+  const shieldCaster = effect.flags?.[MODULE_ID]?.antigravityShield ? originItem(effect)?.actor : null;
   const sub = (v) => v.replaceAll("JJKORIGINDC", String(originSaveDC(effect)))
-    .replaceAll("JJKORIGINCEMOD", String(originCEMod(effect)))
-    .replaceAll("JJKORIGINLEVEL", String(originLevel(effect)))
+    .replaceAll("JJKORIGINCEMOD", String(shieldCaster ? ceMod(shieldCaster) : originCEMod(effect)))
+    .replaceAll("JJKORIGINLEVEL", String(shieldCaster ? characterLevel(shieldCaster) || originLevel(effect) : originLevel(effect)))
     .replaceAll("JJKSCALING", String(originScaling(effect)))
     .replaceAll("JJKCESAVE", ceSaveAbility(effect))
     .replace(/JJKBEST_([a-z]{3})_([a-z]{3})/g, (m, a, b) => bestSaveAbility(effect, a, b));
@@ -14368,6 +14391,10 @@ function resolveOverTimeDC(effect, data) {
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
   const combat = game.combat;
+  const shieldTurn = shieldCaster && combat?.started ? combat.turns?.findIndex(spot => spot.actor?.uuid === shieldCaster.uuid) ?? -1 : -1;
+  if (shieldTurn >= 0) {
+    upd["flags.jjk5e.antigravityShieldTurn"] = { combatId: combat.id, round: combat.round + Number(combat.turn >= shieldTurn), turn: shieldTurn };
+  }
   if (effect.flags?.jjk5e?.lightRidgeTurn === true && combat?.started && combat.id &&
       Number.isInteger(combat.round) && Number.isInteger(combat.turn)) {
     upd["flags.jjk5e.lightRidgeTurn"] = { combatId: combat.id, round: combat.round, turn: combat.turn };
@@ -14412,9 +14439,10 @@ async function expireTurnBoundConditions(combat, closed = false) {
     ...(combat.scene?.tokens ?? game.scenes?.get?.(combat.sceneId)?.tokens ?? [])
   ].map(entry => entry.actor).filter(Boolean));
   for (const actor of actors) for (const effect of actor.effects ?? []) {
-    const applied = effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn;
+    const shield = effect.flags?.jjk5e?.antigravityShieldTurn;
+    const applied = shield ?? effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn;
     if (applied?.combatId === combat.id && (closed || combat.round > applied.round ||
-        (combat.round === applied.round && combat.turn > applied.turn))) await safeDelete(effect);
+        (combat.round === applied.round && (combat.turn > applied.turn || (shield && combat.turn === applied.turn))))) await safeDelete(effect);
   }
 }
 

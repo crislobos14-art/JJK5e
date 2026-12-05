@@ -2577,6 +2577,9 @@
         "NW": "northwest"
       }
     },
+    "AntigravityShield": {
+      "ChooseAlly": "While dodging, select one other attacked creature within 5 feet. The GM can confirm Dodge when it has no active effect."
+    },
     "ZeroGravity": {
       "Outside": "Select eligible creatures in your active Zero Gravity. Use the pulse once per round at initiative 20.",
       "Apply": "Apply Antigravity",

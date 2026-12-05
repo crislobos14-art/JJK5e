@@ -80,7 +80,7 @@ for (const item of pack.documents) {
     if (mode === "binding" && ((acts[aid]?.effects?.length ?? 0) || !src.doc.effects?.some(effect => effect.flags?.jjk5e?.darkBinding)))
       errors.push(`Dark Binding must apply its own pin effect through the GM card: ${item.name}`);
   }
-  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig"]
+  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig", "antigravityShieldAlly"]
     .filter(key => item.flags?.jjk5e?.[key] || src.doc.flags?.jjk5e?.[key]);
   for (const key of activityHandlers) {
     const aid = item.flags?.jjk5e?.[key];
@@ -287,6 +287,7 @@ const lines = [
   "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
   "|---|---|---|",
   "| Zero Gravity · V.6 pp. 53–54 | El DJ aplica el pulso una vez por asalto a las criaturas elegidas y elegibles sin tirar las salvaciones de Antigravity. Gravity Field interrumpe la concentración e impone desventaja de ataque y Boosted System aplica aturdimiento hasta el final del siguiente turno. Se puede liberar a criaturas elegidas, o a todas sin selección. El cierre retira los efectos ligados a la apertura y respeta las otras salvaciones y condiciones. | Confirmar la altura, los objetos de agarre, los choques y las caídas en mesa. Usar la tarjeta en iniciativa 20 y verificar la desventaja, la salida de la barrera y las duraciones con y sin Midi-QOL y DAE. |",
+  "| Antigravity Shield · V.6 p. 54 | La reacción alternativa conserva los 2 EM y exige una criatura distinta a 5 pies y constancia de Esquivar, o adjudicación del DJ. La reducción excluye psíquico y toma el nivel y el modificador de EM del lanzador. En simulación, la desventaja afecta al ataque contra la ficha protegida y el escudo vence al inicio del próximo turno del lanzador. | Confirmar el ataque detonante, la aplicación de la reacción al objetivo ajeno y la expiración en Foundry con y sin Midi-QOL y DAE. |",
   "",
   "## Inventario por técnica",
   ""

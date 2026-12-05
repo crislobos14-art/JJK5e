@@ -4,11 +4,11 @@
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
 - Utilidad sin efecto configurado: revisar lógica: **2**.
-- Utilidad con efecto: comprobar activación: **4**.
+- Utilidad con efecto: comprobar activación: **3**.
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **27**.
+- Mecánica configurada; falta prueba Foundry: **28**.
 - Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **323**.
 
 ## Interpretación
@@ -171,6 +171,7 @@ La acción extra usa los objetivos explícitos de Midi-QOL, y dnd5e recibe la se
 | Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
 |---|---|---|
 | Zero Gravity · V.6 pp. 53–54 | El DJ aplica el pulso una vez por asalto a las criaturas elegidas y elegibles sin tirar las salvaciones de Antigravity. Gravity Field interrumpe la concentración e impone desventaja de ataque y Boosted System aplica aturdimiento hasta el final del siguiente turno. Se puede liberar a criaturas elegidas, o a todas sin selección. El cierre retira los efectos ligados a la apertura y respeta las otras salvaciones y condiciones. | Confirmar la altura, los objetos de agarre, los choques y las caídas en mesa. Usar la tarjeta en iniciativa 20 y verificar la desventaja, la salida de la barrera y las duraciones con y sin Midi-QOL y DAE. |
+| Antigravity Shield · V.6 p. 54 | La reacción alternativa conserva los 2 EM y exige una criatura distinta a 5 pies y constancia de Esquivar, o adjudicación del DJ. La reducción excluye psíquico y toma el nivel y el modificador de EM del lanzador. En simulación, la desventaja afecta al ataque contra la ficha protegida y el escudo vence al inicio del próximo turno del lanzador. | Confirmar el ataque detonante, la aplicación de la reacción al objetivo ajeno y la expiración en Foundry con y sin Midi-QOL y DAE. |
 
 ## Inventario por técnica
 
@@ -180,7 +181,7 @@ La acción extra usa los objetivos explícitos de Midi-QOL, y dnd5e recibe la se
 |---|---:|---|---|---|
 | Antigravity | 1 | save:Antigravity (3 CE; add CE with Lasting Field); damage:Fall damage (field ends); save:Disorienting Gravity (Gravity Field); utility:Nauseating Gravity (Boosted System) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/antigravity_YYIXcaNXo5YH89Yp.json) |
 | Gravity Field | 3 | utility:Light Fall — Reaction (1 CE); save:Disorienting Gravity: lifted creature (CON) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/gravity-field_XJWuaIPUC0PQuyZ1.json) |
-| Antigravity Shield | 6 | utility:Reaction (2 CE) | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/antigravity-shield_PeFhjb43m6fIn3JU.json) |
+| Antigravity Shield | 6 | utility:Reaction (2 CE); utility:Shield another creature while dodging (2 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/antigravity-shield_PeFhjb43m6fIn3JU.json) |
 | Boosted System | 11 | utility:Lasting Field (scale the Antigravity cast); utility:Nauseating Gravity: failed Disorienting save → stunned | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/boosted-system_7QrXKBBmTXN0jBGO.json) |
 | Domain Expansion: Zero Gravity | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: Antigravity (sure-hit); utility:Release Antigravity | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-zero-gravity_PMfC5O2A8EvH721k.json) |
 

@@ -9086,6 +9086,29 @@ def zero_gravity_pulse(S):
 TECHNIQUES["_zero-gravity-pulse"] = zero_gravity_pulse
 
 
+def antigravity_shield_ally(S):
+    item = S.get("Antigravity Shield", technique="Antigravity System")
+    own = item["system"]["activities"]["HHt4hG5MQzCTafuK"]
+    own["activation"]["condition"] = "When you are attacked"
+    other = act(item, "shield-other-creature", "utility", "Shield another creature while dodging (2 CE)", "reaction",
+                range=_r(5), target=one_creature())
+    other["activation"]["condition"] = "While dodging, when another creature within 5 ft is attacked"
+    other["description"] = {"chatFlavor": "Select the attacked creature within 5 ft. Use while taking the Dodge action. The protected creature uses the caster's CE modifier and level for the reduction."}
+    effect_id = "5P7AuD74LypsHJor"
+    apply(other, effect_id)
+    cost(item, other, 2)
+    item["flags"]["jjk5e"]["antigravityShieldAlly"] = other["_id"]
+    shield = next(effect for effect in item["effects"] if effect["_id"] == effect_id)
+    shield["flags"]["jjk5e"]["antigravityShield"] = True
+    for change in shield["changes"]:
+        if change["key"].startswith("system.traits.dm.amount."):
+            change["value"] = "-(JJKORIGINCEMOD + JJKORIGINLEVEL)"
+    note(item, "Use the self reaction when attacked. While dodging, target another attacked creature within 5 ft with the separate reaction. Damage reduction uses the caster's CE modifier and level and excludes psychic damage. Attacks against the protected creature have disadvantage until the start of the caster's next turn.")
+
+
+TECHNIQUES["_antigravity-shield-ally"] = antigravity_shield_ally
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

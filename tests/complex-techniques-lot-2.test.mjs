@@ -306,6 +306,72 @@ test("Zero Gravity applies only its own failed saves and releases the selected l
   assert.deepEqual(env.errors, []);
 });
 
+test("Antigravity Shield can protect another creature while dodging and uses the caster's damage reduction", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  env.game.modules.get("midi-qol").active = false;
+  await env.boot();
+  const source = structuredClone(technique("Antigravity Shield"));
+  source.flags.jjk5e.gmGranted = true;
+  const caster = env.addActor({ system: { details: { level: 9 }, abilities: { cha: { value: 18 } } }, items: [source,
+    { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "10", spent: 0 } } }] });
+  const actor = env.addActor({ system: { details: { level: 1 } } });
+  const attacker = env.addActor();
+  const item = caster.items.find(owned => owned.name === source.name);
+  const id = item.flags.jjk5e.antigravityShieldAlly;
+  const activity = { ...item.system.activities[id], id, item, actor: caster };
+  assert.equal(activity.activation.type, "reaction");
+  assert.equal(env.jjk.activityEnergyProfile(caster, activity).cost, 2);
+  const scene = { id: "shield-test", grid: { size: 100, distance: 5, units: "ft" }, tokens: [] };
+  const make = (tokenActor, id, x) => {
+    const doc = { id, actor: tokenActor, parent: scene, width: 1, height: 1 };
+    const token = { id, actor: tokenActor, document: doc, center: { x, y: 0 } };
+    doc.object = token;
+    scene.tokens.push(doc);
+    return token;
+  };
+  const origin = make(caster, "Caster", 0), recipient = make(actor, "Recipient", 100), distant = make(attacker, "Far", 200);
+  caster.getActiveTokens = () => [origin];
+  env.game.scenes.set(scene.id, scene);
+  env.context.canvas = { scene, grid: { measurePath: ([a, b]) => ({ distance: Math.abs(b.x - a.x) / 20 }) } };
+  env.game.combat = { id: "shield-combat", sceneId: scene.id, started: true, round: 1, turn: 0,
+    combatant: { id: "attacker", actor: attacker }, turns: [{ actor: attacker }, { actor: caster }] };
+  env.game.user.isGM = false;
+  env.game.user.targets = new Set([recipient]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, {}, {}), false);
+  await caster.createEmbeddedDocuments("ActiveEffect", [{ name: "Dodge", statuses: ["dodging"] }]);
+  env.game.user.targets = new Set([distant]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, {}, {}), false);
+  env.game.user.targets = new Set([origin]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, {}, {}), false);
+  env.game.user.targets = new Set([recipient]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, {}, {}), true);
+  await env.Hooks.run("dnd5e.postUseActivity", activity, {}, {});
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 2);
+
+  const template = source.effects.find(effect => effect.flags?.jjk5e?.antigravityShield);
+  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [{ ...structuredClone(template), origin: item.uuid }]);
+  let update;
+  effect.updateSource = changes => { update = changes; };
+  env.jjk.resolveOverTimeDC(effect, effect);
+  await effect.update(update);
+  assert.equal(effect.changes.find(change => change.key === "system.traits.dm.amount.fire").value, "-(4 + 9)");
+  assert.equal(effect.changes.some(change => change.key === "system.traits.dm.amount.psychic"), false);
+  const attack = { subject: { actor: attacker } };
+  env.jjk.onPreRollAttack(attack, {});
+  assert.equal(attack.disadvantage, true);
+  env.game.user.targets = new Set([distant]);
+  const anotherAttack = { subject: { actor: attacker } };
+  env.jjk.onPreRollAttack(anotherAttack, {});
+  assert.equal(anotherAttack.disadvantage, undefined);
+  env.game.user.isGM = true;
+  await env.jjk.expireTurnBoundConditions(env.game.combat);
+  assert.ok(actor.effects.has(effect.id));
+  env.game.combat.turn = 1;
+  await env.jjk.expireTurnBoundConditions(env.game.combat);
+  assert.equal(actor.effects.has(effect.id), false);
+  assert.deepEqual(env.errors, []);
+});
+
 test("True Mutual Love casts one eligible copy against the current domain hostiles and keeps its last-use card usable", async () => {
   const env = createEnv({ settings: { autoSpendCE: true } });
   env.game.modules.get("midi-qol").active = false;
