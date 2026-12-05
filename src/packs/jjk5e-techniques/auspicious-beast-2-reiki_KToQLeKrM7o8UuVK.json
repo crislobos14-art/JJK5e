@@ -139,7 +139,8 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a937cd5b2c"
+   "rev": "b9a67561e9",
+   "automationNotes": "Spend 1 CE as a bonus action to double movement until the end of your next turn, or 2 CE as a reaction for +5 AC until the start of your next turn."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",
@@ -177,19 +178,21 @@
      "mode": 1,
      "value": "2",
      "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.burrow",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
     }
    ],
    "duration": {
-    "rounds": 1
+    "rounds": 2
    },
    "flags": {
     "jjk5e": {
-     "technique": "Auspicious Beast Summon"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnEndSource"
-     ]
+     "technique": "Auspicious Beast Summon",
+     "auspiciousTurnExpiry": "end"
     }
    },
    "_key": "!items.effects!KToQLeKrM7o8UuVK.Ab7dRegtMAborneb"
@@ -216,12 +219,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Auspicious Beast Summon"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnStartSource"
-     ]
+     "technique": "Auspicious Beast Summon",
+     "auspiciousTurnExpiry": "start"
     }
    },
    "_key": "!items.effects!KToQLeKrM7o8UuVK.Q3CGcJx8QVdaAzhk"

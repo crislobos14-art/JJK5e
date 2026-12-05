@@ -8,8 +8,8 @@
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **28**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **323**.
+- Mecánica configurada; falta prueba Foundry: **32**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **319**.
 
 ## Interpretación
 
@@ -182,6 +182,18 @@ La acción extra usa los objetivos explícitos de Midi-QOL, y dnd5e recibe la se
 
 Los hooks se contrastaron con [Midi-QOL](https://raw.githubusercontent.com/tposney/midi-qol/dnd6/src/module/Workflow.ts) y la [guía de efectos activos de dnd5e](https://github.com/foundryvtt/dnd5e/wiki/Active-Effect-Guide).
 
+## Cursed Technique Overhaul — lote 16
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Kaichi · V.6 p. 55 | El ataque cuerpo a cuerpo de 30 pies usa la bonificación de la característica elegida para EM. Conserva los dados por nivel y el coste de 1 EM para invocar. | Confirmar la tirada nativa y adjudicar el ataque adicional en cada turno del usuario mientras dure el cuerno. |
+| Reiki · V.6 p. 55 | La bonificación de CA de +5 termina al inicio del próximo turno. El doble movimiento incluye excavar, dura hasta el final del próximo turno y se renueva sin acumularse. | Confirmar aplicación de efectos, retroceso del turno y la reacción con y sin Midi-QOL y DAE. |
+| Kirin y Auspicious Beasts’ Realm · V.6 pp. 55–56 | Kirin conserva 5 PG temporales por EM e inmoviliza hasta el inicio del siguiente turno. El pulso gratuito calcula los PG temporales con el modificador de EM elegido y deja intacto el movimiento. | El DJ controla el pulso en iniciativa 20, las demás bestias activas en el dominio y la supresión del agotamiento mientras queden los PG temporales de Kirin. |
+| Ryu · V.6 p. 56 | El aterrizaje cuesta 10 EM y usa 8d10 perforante con salvación de Fuerza contra la CD de EM. La orden es una acción adicional separada y el marcador de diez minutos se aplica al colocar a Ryu. | El manual consultado no ofrece ficha de Ryu. El DJ coloca su ficha, determina quién ocupa el punto y aplica Esquivar, inconsciencia y el bloqueo de diez minutos tras su destrucción. Probar también el aterrizaje sin objetivo. |
+| Inauspicious Beast Banishment · CT Reversals p. 2 | La reversión ofrece acción y reacción, ambas de 5 EM. La tarjeta usa la CD de EM y selecciona manualmente hasta 60 pies. | Confirmar las dos activaciones. El DJ elige a los invocadores, resuelve la salvación de EM y retira las invocaciones de quienes fallen. |
+
+El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/data/activity/attack-data.mjs) y [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/data/activity/attack-data.mjs).
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
@@ -198,11 +210,11 @@ Los hooks se contrastaron con [Midi-QOL](https://raw.githubusercontent.com/tposn
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Auspicious Beast #1: Kaichi | 1 | utility:Summon Kaichi — Action (1 CE); attack:Kaichi Horn (extra attack) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-1-kaichi_YljWeNwIC8We2aY4.json) |
+| Auspicious Beast #1: Kaichi | 1 | utility:Summon Kaichi — Action (1 CE); attack:Kaichi Horn (extra attack) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-1-kaichi_YljWeNwIC8We2aY4.json) |
 | Auspicious Beast #2: Reiki | 3 | utility:Bonus Action (1 CE); utility:Reaction (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-2-reiki_KToQLeKrM7o8UuVK.json) |
-| Auspicious Beast #3: Kirin | 6 | heal:Bonus Action (1+ CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-3-kirin_1rOPHbR5sjBm2zKZ.json) |
-| Auspicious Beast #4: Ryu | 11 | save:Action (10 CE); utility:Ryu: command (bonus action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-4-ryu_NcFMNwa5YsVhp9y3.json) |
-| Domain Expansion: Auspicious Beasts’ Realm | 18 | utility:Expand Domain (20 CE); heal:Initiative 20: Kirin refresh | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-auspicious-beasts-realm_1YkXcsbuzkLSjva5.json) |
+| Auspicious Beast #3: Kirin | 6 | heal:Bonus Action (1+ CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-3-kirin_1rOPHbR5sjBm2zKZ.json) |
+| Auspicious Beast #4: Ryu | 11 | save:Action (10 CE); utility:Ryu: command (bonus action); utility:Track Ryu after placing it | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/auspicious-beast-4-ryu_NcFMNwa5YsVhp9y3.json) |
+| Domain Expansion: Auspicious Beasts’ Realm | 18 | utility:Expand Domain (20 CE); heal:Initiative 20: Kirin refresh | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-auspicious-beasts-realm_1YkXcsbuzkLSjva5.json) |
 
 ### Black Bird Manipulation (5 spells)
 

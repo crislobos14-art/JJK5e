@@ -96,12 +96,12 @@
     },
     "effects": [],
     "attack": {
-     "ability": "",
-     "bonus": "",
+     "ability": "none",
+     "bonus": "@jjk.ceattack",
      "critical": {
       "threshold": null
      },
-     "flat": false,
+     "flat": true,
      "type": {
       "value": "melee",
       "classification": "spell"
@@ -200,8 +200,9 @@
    "technique": "Auspicious Beast Summon",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "003004211c"
+   "automation": "partial",
+   "rev": "b6bf54d3d8",
+   "automationNotes": "Summon Kaichi for 1 CE and use the extra melee CE attack while the horn is active. Resolve its once-per-turn limit at the table."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",

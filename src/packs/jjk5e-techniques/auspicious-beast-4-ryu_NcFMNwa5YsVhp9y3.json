@@ -55,8 +55,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -80,13 +80,8 @@
      ]
     },
     "effects": [],
-    "midiProperties": {
-     "triggeredActivityId": "xoaiDU0QadRwhNOW",
-     "triggeredActivityTargets": "self",
-     "triggeredActivityRollAs": "self",
-     "triggeredActivityConsume": false,
-     "triggeredActivityConfigure": false,
-     "triggeredActivityConditionText": ""
+    "description": {
+     "chatFlavor": "Place Ryu within 30 feet. If a creature occupies the landing spot, resolve its Strength save against your CE save DC. Ryu lasts up to 10 minutes or until you fall unconscious, and defends itself unless commanded. After destruction, Ryu is unavailable for 10 minutes."
     }
    },
    "xoaiDU0QadRwhNOW": {
@@ -123,12 +118,54 @@
      },
      "override": true
     },
+    "effects": [],
+    "description": {
+     "chatFlavor": "Use only while your previously summoned Ryu remains active. Order Ryu to act. This command does not extend its duration."
+    }
+   },
+   "HnPWofQwaz5yhyZX": {
+    "_id": "HnPWofQwaz5yhyZX",
+    "type": "utility",
+    "name": "Track Ryu after placing it",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "effects": [
      {
       "_id": "yNPPUiOLQN7dVIro",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "After placing Ryu, apply this tracker once to the caster. Remove it if Ryu is destroyed or its caster becomes unconscious."
+    }
    }
   },
   "uses": {
@@ -179,8 +216,9 @@
    "technique": "Auspicious Beast Summon",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "d6304d31bf"
+   "automation": "partial",
+   "rev": "77fb467eb7",
+   "automationNotes": "The action uses 10 CE and rolls 8d10 piercing on a failed Strength save. The separate bonus action issues an order without summoning Ryu again. The GM places Ryu and starts its tracker. The GM handles Dodging, unconsciousness and the ten-minute lockout after destruction."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",

@@ -97,7 +97,7 @@ test("Sweeping Gravity skips only lower Dexterity scores for this cast and resto
   assert.equal(card.data.flags.jjk5e.sweepingGravity.dc, 14);
   env.game.messages = new Map([["field", card.data]]);
   const rollMessage = { data: { system: { origin: "ChatMessage.field" } } };
-  caster.system.abilities.wis.value = 8;
+  caster.system.abilities.wis.mod = -1;
   const workflow = { activity, item, actor: caster, itemCardId: "field", hitTargets: new Set([low, equal]),
     hitTargetsEC: new Set([low, high]), saves: new Set([equal]), failedSaves: new Set([high]) };
   await env.Hooks.run("midi-qol.preCheckSaves", workflow);
@@ -175,6 +175,121 @@ test("Light Fall gates the reaction's recipients and ends protection only on app
   await env.Hooks.run("dnd5e.applyDamage", actor, 0, options);
   assert.equal(actor.effects.has(effect.id), false);
   assert.deepEqual(env.errors, []);
+});
+
+test("Reiki movement lasts through the next turn, while the Reiki ward and Kirin rooting end at its start", async () => {
+  const env = createEnv();
+  await env.boot();
+  const reiki = technique("Auspicious Beast #2: Reiki"), kirin = technique("Auspicious Beast #3: Kirin");
+  const actor = env.addActor({ items: [structuredClone(kirin)] });
+  const opponent = env.addActor();
+  const combat = { id: "auspicious", started: true, round: 3, turn: 1, turns: [{ actor }, { actor: opponent }],
+    combatants: [{ actor }, { actor: opponent }] };
+  env.game.combat = combat;
+  const draftEffect = async (source, expiry) => {
+    const draft = { ...structuredClone(source), parent: actor, updateSource(updates) {
+      this.flags.jjk5e.auspiciousTurnExpiry = updates["flags.jjk5e.auspiciousTurnExpiry"];
+    } };
+    assert.equal(draft.flags.jjk5e.auspiciousTurnExpiry, expiry);
+    assert.equal(draft.flags.dae, undefined);
+    env.jjk.resolveOverTimeDC(draft, draft);
+    const { parent: _parent, updateSource: _updateSource, ...data } = draft;
+    const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+    return effect;
+  };
+  const ward = await draftEffect(reiki.effects.find(effect => effect.flags.jjk5e.auspiciousTurnExpiry === "start"), "start");
+  combat.round = 4;
+  combat.turn = 0;
+  await env.Hooks.run("updateCombat", combat, { round: 4, turn: 0 });
+  assert.equal(actor.effects.has(ward.id), false);
+  const speed = await draftEffect(reiki.effects.find(effect => effect.flags.jjk5e.auspiciousTurnExpiry === "end"), "end");
+  const rooted = await draftEffect(kirin.effects[0], "start");
+  const item = actor.items.find(owned => owned.name === kirin.name);
+  const kirinUse = { ...activities(item)[0], item, actor, id: activities(item)[0]._id };
+  assert.equal(reiki.flags.jjk5e.ceCosts.TOiqVr1p4VytfTdo, 1);
+  assert.equal(reiki.flags.jjk5e.ceCosts.b2gex8XcWCXeP4G3, 2);
+  assert.ok(speed.changes.some(change => change.key.endsWith("burrow") && change.value === "2"));
+  assert.ok(ward.changes.some(change => change.key === "system.attributes.ac.bonus" && change.value === "+5"));
+  assert.equal(env.jjk.activityEnergyProfile(actor, kirinUse, { scaling: 3 }).cost, 4);
+  assert.equal(kirinUse.healing.bonus, "5");
+  assert.equal(kirinUse.healing.scaling.formula, "5");
+  assert.deepEqual(kirinUse.healing.types, ["temphp"]);
+  combat.turn = 1;
+  await env.Hooks.run("updateCombat", combat, { turn: 1 });
+  assert.equal(actor.effects.has(rooted.id), true);
+  assert.equal(actor.effects.has(speed.id), true);
+  combat.round = 5;
+  combat.turn = 0;
+  await env.Hooks.run("updateCombat", combat, { round: 5, turn: 0 });
+  assert.equal(actor.effects.has(rooted.id), false);
+  assert.equal(actor.effects.has(speed.id), true);
+  combat.turn = 1;
+  await env.Hooks.run("updateCombat", combat, { turn: 1 });
+  assert.equal(actor.effects.has(speed.id), false);
+  assert.deepEqual(env.errors, []);
+});
+
+test("Kaichi and the realm's Kirin refresh use the chosen CE ability", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ flags: { jjk5e: { ceAbility: "wis" } },
+    system: { abilities: { wis: { value: 14 }, cha: { value: 20 } }, attributes: { prof: 3 } } });
+  const kaichi = technique("Auspicious Beast #1: Kaichi"), horn = activities(kaichi).find(activity => activity.type === "attack");
+  const realm = technique("Domain Expansion: Auspicious Beasts’ Realm"), pulse = activities(realm).find(activity => activity.type === "heal");
+  const formula = async (text) => (await new env.context.Roll(text, actor.getRollData()).evaluate()).total;
+  assert.equal(horn.attack.flat, true);
+  assert.equal(horn.attack.type.value, "melee");
+  assert.equal(horn.range.value, "30");
+  assert.equal(await formula(horn.attack.bonus), 5);
+  assert.deepEqual(kaichi.flags.jjk5e.dmgScale[horn._id].at(-1), [18, "3d6"]);
+  assert.equal(Object.hasOwn(realm.flags.jjk5e.ceCosts, pulse._id), false);
+  assert.equal(await formula(pulse.healing.custom.formula), 10);
+  assert.deepEqual(pulse.effects, []);
+  actor.system.abilities.wis.mod = -1;
+  assert.equal(await formula(pulse.healing.custom.formula), 0);
+});
+
+test("Reiki recasting replaces its movement effect while leaving other speed effects intact", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor();
+  const template = technique("Auspicious Beast #2: Reiki").effects.find(effect => effect.flags.jjk5e.auspiciousTurnExpiry === "end");
+  const [old, unrelated, latest] = await actor.createEmbeddedDocuments("ActiveEffect", [
+    { ...structuredClone(template), _id: "oldReiki", origin: "Actor.caster.Item.reiki" },
+    { name: "Other speed effect", origin: "Actor.caster.Item.other" },
+    { ...structuredClone(template), _id: "newReiki", origin: "Actor.caster.Item.reiki" }
+  ]);
+  await env.Hooks.run("createActiveEffect", latest, {}, env.game.user.id);
+  assert.equal(actor.effects.has(old.id), false);
+  assert.equal(actor.effects.has(latest.id), true);
+  assert.equal(actor.effects.has(unrelated.id), true);
+});
+
+test("Ryu separates its landing and command, and Banishment offers both paid activation types", () => {
+  const ryu = technique("Auspicious Beast #4: Ryu");
+  const [landing, command, marker] = ["save", "bonus", "special"].map(key =>
+    activities(ryu).find(activity => activity.type === key || activity.activation.type === key));
+  assert.equal(ryu.flags.jjk5e.ceCosts[landing._id], 10);
+  assert.equal(landing.range.value, "30");
+  assert.deepEqual(landing.save.ability, ["str"]);
+  assert.equal(landing.save.dc.formula, "@jjk.cedc");
+  assert.equal(landing.damage.onSave, "none");
+  const [damage] = landing.damage.parts;
+  assert.deepEqual([damage.number, damage.denomination, ...damage.types], [8, 10, "piercing"]);
+  assert.equal(landing.midiProperties?.triggeredActivityId, undefined);
+  assert.deepEqual(command.effects, []);
+  assert.equal(ryu.effects.find(effect => effect._id === marker.effects[0]._id).duration.rounds, 100);
+
+  const reversal = technique("Inauspicious Beast Banishment");
+  assert.equal(reversal.system.source.book, "CT Reversals");
+  assert.deepEqual(activities(reversal).map(activity => activity.activation.type).sort(), ["action", "reaction"]);
+  for (const activity of activities(reversal)) {
+    assert.equal(reversal.flags.jjk5e.ceCosts[activity._id], 5);
+    assert.equal(activity.range.value, "60");
+    assert.equal(activity.target.template, undefined);
+    assert.equal(activity.save.dc.formula, "@jjk.cedc");
+    assert.equal(activity.effects[0].onSave, false);
+  }
 });
 
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {

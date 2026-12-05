@@ -9130,6 +9130,73 @@ def antigravity_sweeping_and_light_fall(S):
 TECHNIQUES["_antigravity-sweeping-and-light-fall"] = antigravity_sweeping_and_light_fall
 
 
+def auspicious_beast_rule_fixes(S):
+    kaichi = S.get("Auspicious Beast #1: Kaichi")
+    horn = kaichi["system"]["activities"]["hWdEU61tFCDYEOJ5"]
+    horn["attack"].update({"ability": "none", "flat": True, "bonus": "@jjk.ceattack"})
+    note(kaichi, "Summon Kaichi for 1 CE and use the extra melee CE attack while the horn is active. Resolve its once-per-turn limit at the table.")
+    mark(kaichi, "partial")
+
+    reiki = S.get("Auspicious Beast #2: Reiki")
+    kirin = S.get("Auspicious Beast #3: Kirin")
+    speed, ward = (next(e for e in reiki["effects"] if e["_id"] == eid)
+                   for eid in ("Ab7dRegtMAborneb", "Q3CGcJx8QVdaAzhk"))
+    root = next(e for e in kirin["effects"] if e["_id"] == "jWIWCXpbf7sIHGKE")
+    for effect, expiry, rounds in [(speed, "end", 2), (ward, "start", 1), (root, "start", 1)]:
+        effect["flags"]["jjk5e"]["auspiciousTurnExpiry"] = expiry
+        effect["flags"].pop("dae", None)
+        effect["duration"] = {"rounds": rounds}
+    if not any(change["key"] == "system.attributes.movement.burrow" for change in speed["changes"]):
+        speed["changes"].append({"key": "system.attributes.movement.burrow", "mode": 1, "value": "2", "priority": 20})
+    note(reiki, "Spend 1 CE as a bonus action to double movement until the end of your next turn, or 2 CE as a reaction for +5 AC until the start of your next turn.")
+    note(kirin, "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn. The GM ignores exhaustion while you still have temporary HP from this Kirin use.")
+    mark(kirin, "partial")
+
+    ryu = S.get("Auspicious Beast #4: Ryu")
+    landing = ryu["system"]["activities"]["bNBcgNDbBlDvJeU3"]
+    landing["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    landing["description"] = {"chatFlavor": "Place Ryu within 30 feet. If a creature occupies the landing spot, resolve its Strength save against your CE save DC. Ryu lasts up to 10 minutes or until you fall unconscious, and defends itself unless commanded. After destruction, Ryu is unavailable for 10 minutes."}
+    # The bonus action is a separate player choice. Midi must not invoke it on summon.
+    landing.pop("midiProperties", None)
+    command = ryu["system"]["activities"]["xoaiDU0QadRwhNOW"]
+    command["effects"] = []
+    command["description"] = {"chatFlavor": "Use only while your previously summoned Ryu remains active. Order Ryu to act. This command does not extend its duration."}
+    marker = act(ryu, "track-ryu-manifestation", "utility", "Track Ryu after placing it", "special",
+                 range=RANGE_SELF, target=SELF)
+    apply(marker, "yNPPUiOLQN7dVIro")
+    marker["description"] = {"chatFlavor": "After placing Ryu, apply this tracker once to the caster. Remove it if Ryu is destroyed or its caster becomes unconscious."}
+    free(ryu, marker)
+    note(ryu, "The action uses 10 CE and rolls 8d10 piercing on a failed Strength save. The separate bonus action issues an order without summoning Ryu again. The GM places Ryu and starts its tracker. The GM handles Dodging, unconsciousness and the ten-minute lockout after destruction.")
+    mark(ryu, "partial")
+
+    domain = S.get("Domain Expansion: Auspicious Beasts’ Realm")
+    pulse = domain["system"]["activities"]["wMjZLY9zkXdFKZ0h"]
+    pulse["healing"]["custom"]["formula"] = "5 * max(0, @jjk.cemod)"
+    pulse["effects"] = []
+    pulse["description"] = {"chatFlavor": "At initiative 20, refresh your Kirin temporary HP as if you spent CE equal to your CE modifier. This refresh does not root you."}
+    note(domain, "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks.")
+    mark(domain, "partial")
+
+    reversal = S.get("Inauspicious Beast Banishment")
+    reversal["system"]["source"].update({"book": "CT Reversals", "page": "2"})
+    react = reversal["system"]["activities"]["eGBc09FV9WqJ83U1"]
+    react["name"] = "Banish summons (reaction, 5 CE)"
+    react["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    react["description"] = {"chatFlavor": "Select only the other summoners within 60 feet. On a failed CE save, the GM undoes that summoner's summons."}
+    react["range"] = _r(60)
+    react["target"] = {"affects": {"type": "creature", "choice": True}, "override": True}
+    react.pop("useConditionText", None)
+    action = act(reversal, "banish-as-action", "save", "Banish summons (action, 5 CE)", "action",
+                 description=react["description"], range=react["range"], target=react["target"],
+                 save=react["save"], damage=react["damage"], effects=react["effects"])
+    cost(reversal, action, 5)
+    note(reversal, "Use either an action or a reaction and pay 5 CE. Select the other summoners within 60 feet and resolve their CE saves. On failure the GM undoes their summons.")
+    mark(reversal, "partial")
+
+
+TECHNIQUES["_auspicious-beast-rule-fixes"] = auspicious_beast_rule_fixes
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

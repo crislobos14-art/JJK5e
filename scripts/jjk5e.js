@@ -14521,6 +14521,14 @@ function resolveOverTimeDC(effect, data) {
   if (shieldTurn >= 0) {
     upd["flags.jjk5e.antigravityShieldTurn"] = { combatId: combat.id, round: combat.round + Number(combat.turn >= shieldTurn), turn: shieldTurn };
   }
+  const auspiciousExpiry = effect.flags?.[MODULE_ID]?.auspiciousTurnExpiry;
+  if ((auspiciousExpiry === "start" || auspiciousExpiry === "end") && combat?.started && combat.id) {
+    const turn = combat.turns?.findIndex(spot => spot.actor?.uuid === effect.parent.uuid) ?? -1;
+    if (turn >= 0) {
+      const round = combat.round + Number(combat.turn >= turn);
+      upd["flags.jjk5e.auspiciousTurnExpiry"] = { combatId: combat.id, round, turn, atStart: auspiciousExpiry === "start" };
+    }
+  }
   if (effect.flags?.jjk5e?.lightRidgeTurn === true && combat?.started && combat.id &&
       Number.isInteger(combat.round) && Number.isInteger(combat.turn)) {
     upd["flags.jjk5e.lightRidgeTurn"] = { combatId: combat.id, round: combat.round, turn: combat.turn };
@@ -14566,12 +14574,23 @@ async function expireTurnBoundConditions(combat, closed = false) {
   ].map(entry => entry.actor).filter(Boolean));
   for (const actor of actors) for (const effect of actor.effects ?? []) {
     const shield = effect.flags?.jjk5e?.antigravityShieldTurn;
-    const applied = shield ?? effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn;
+    const applied = shield ?? effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn ?? effect.flags?.jjk5e?.auspiciousTurnExpiry;
     if (applied?.combatId === combat.id && (closed || combat.round > applied.round ||
-        (combat.round === applied.round && (combat.turn > applied.turn || (shield && combat.turn === applied.turn))))) await safeDelete(effect);
+        (combat.round === applied.round && (combat.turn > applied.turn || ((shield || applied.atStart) && combat.turn === applied.turn))))) await safeDelete(effect);
   }
 }
 
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  const actor = effect.parent;
+  const endsWithTurn = entry => {
+    const expiry = entry.flags?.[MODULE_ID]?.auspiciousTurnExpiry;
+    return expiry === "end" || expiry?.atStart === false;
+  };
+  if (actor?.documentName !== "Actor" || !actor.isOwner || !endsWithTurn(effect) ||
+      (!isActiveGM() && (game.users?.activeGM || userId !== game.user.id))) return;
+  const related = actor.effects.filter(entry => endsWithTurn(entry) && effectOriginUuid(entry) === effectOriginUuid(effect));
+  return Promise.all(related.slice(0, -1).map(entry => safeDelete(entry))).catch(err => reportError("Reiki movement", err));
+});
 Hooks.on("updateCombat", (combat, changes) => {
   if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) {
     return expireTurnBoundConditions(combat).catch(err => reportError("expire turn-bound condition", err));
