@@ -310,7 +310,14 @@ export function createEnv({ settings: overrides = {} } = {}) {
     structuredClone, Hooks, game, ui, foundry, CONFIG, Roll, ChatMessage, Actor, Item, ActiveEffect,
     canvas: null, document: { createElement: () => ({ addEventListener() {}, classList: { add() {} } }), querySelector: () => null },
     fromUuid: async (u) => findByUuid(u), fromUuidSync: (u) => findByUuid(u),
-    dnd5e: { utils: { simplifyBonus: (f, d) => Number(String(f).replace(/@([\w.]+)/g, (_, p) => getProperty(d, p) ?? 0)) || 0 } },
+    dnd5e: { utils: { simplifyBonus: (f, d) => {
+      const text = String(f).replace(/@([\w.]+)/g, (_, p) => getProperty(d, p) ?? 0);
+      if (Number.isFinite(Number(text))) return Number(text);
+      // Plain arithmetic with floor/ceil/min/max, like the deterministic formulas dnd5e simplifies.
+      if (!/^[\d\s+\-*/().,]*(?:(?:floor|ceil|min|max)[\d\s+\-*/().,]*)*$/.test(text)) return 0;
+      try { return Number(Function("floor", "ceil", "min", "max", `return (${text});`)(Math.floor, Math.ceil, Math.min, Math.max)) || 0; }
+      catch { return 0; }
+    } } },
     fetch: async () => ({ ok: false }), CONST: {}, Dialog: class {}, FormApplication: class {}, Application: class {}
   };
   CONFIG.Folder.documentClass = Folder;

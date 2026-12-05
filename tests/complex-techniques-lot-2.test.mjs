@@ -950,7 +950,7 @@ test("Offensive Infinity and Reversal Red obey the chosen CE cap and use the cor
       [[dice, 8, "whole", extra]]);
     assert.equal(activity.damage.onSave, "half");
     assert.deepEqual(activity.save.dc, { calculation: "", formula: "@jjk.cedc" });
-    assert.equal(activity.consumption.scaling.max, "max(0, @jjk.cemod - 1)");
+    assert.equal(activity.consumption.scaling.max, "max(1, @jjk.cemod)");
     const profile = scaling => env.jjk.activityEnergyProfile(actor, activity, { scaling });
     assert.equal(profile(0).cost, cap === 6 ? 2 : 1);
     assert.equal(profile(2).cost, cap);
@@ -1039,7 +1039,7 @@ test("Limitless distinguishes the reaction from the 2 CE upkeep and scales the p
     assert.equal(radius.total, 5 * ce);
   }
   assert.deepEqual(cast.damage.parts[1].scaling, { mode: "whole", number: 1 });
-  assert.equal(cast.consumption.scaling.max, "max(0, @jjk.cemod - 1)");
+  assert.equal(cast.consumption.scaling.max, "max(1, @jjk.cemod)");
   assert.equal(activities(technique("Offensive Infinity"))[0].target.affects.type, "creature");
   const voidItem = technique("Domain Expansion: Unlimited Void");
   assert.deepEqual(activities(voidItem).find(activity => activity.type === "save").target.affects, { type: "creature", choice: true });
@@ -1816,7 +1816,7 @@ test("Maximum Output: Lapse Blue starts at 5 CE and permits moving only while co
   assert.deepEqual(maximum.duration, { units: "minute", value: "1", concentration: true, override: true });
   assert.deepEqual(maximum.damage.parts.map(part => part.number), [2, 5]);
   assert.equal(maximum.damage.parts[1].scaling.number, 1);
-  assert.equal(maximum.consumption.scaling.max, "max(0, @jjk.cemod - 5)");
+  assert.equal(maximum.consumption.scaling.max, "max(1, @jjk.cemod - 4)");
   const width = await new env.context.Roll(maximum.target.template.size, { scaling: 3 }).evaluate();
   assert.equal(width.total, 35);
   const profile = (activity, scaling) => env.jjk.activityEnergyProfile(actor, activity, { scaling });
@@ -1852,7 +1852,7 @@ test("Shadow Clones spends CE on a bonus action and caps the count at the chosen
   }
   assert.equal(profile(3).blocked, "invalid");
   assert.equal(activity.activation.type, "bonus");
-  assert.equal(activity.consumption.scaling.max, "max(0, @jjk.cemod - 1)");
+  assert.equal(activity.consumption.scaling.max, "max(1, @jjk.cemod)");
   assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}), false, "requires the user's domain");
   await actor.update({ "system.abilities.wis.value": 10 });
   assert.equal(profile(0).blocked, "invalid", "no clones at a CE modifier of zero");

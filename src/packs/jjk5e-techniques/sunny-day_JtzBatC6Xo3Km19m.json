@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "6 + 2 * @prof"
+      "max": "1 + 2 * @prof"
      }
     },
     "range": {
@@ -151,7 +151,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "61b248521f",
+   "rev": "02ccfafbb8",
    "blockedBy": {
     "names": [
      "Storm Creation (caster)"

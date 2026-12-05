@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "max": "1 + max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -171,7 +171,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "53abb73e8f"
+   "rev": "58bf5ac400"
   }
  },
  "folder": "epKj1Q5Dq7LYHOJd",

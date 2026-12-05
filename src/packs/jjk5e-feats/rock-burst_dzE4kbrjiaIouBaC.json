@@ -24,7 +24,7 @@
    "jvkk6ead1wg8O3b8": {
     "_id": "jvkk6ead1wg8O3b8",
     "type": "save",
-    "name": "Reaction (1+ CE)",
+    "name": "Reaction (free; +1d12 per CE, up to half prof)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(1, floor(@prof / 2))"
+      "max": "1 + floor(@prof / 2)"
      }
     },
     "range": {
@@ -101,7 +101,7 @@
     "jvkk6ead1wg8O3b8": 1
    },
    "ceCosts": {
-    "jvkk6ead1wg8O3b8": 1
+    "jvkk6ead1wg8O3b8": 0
    },
    "prereq": {
     "features": [
@@ -113,7 +113,7 @@
    "forTechniques": [
     "Earth Manipulation"
    ],
-   "rev": "b4d0cae667"
+   "rev": "f5c5554c8a"
   }
  },
  "effects": [

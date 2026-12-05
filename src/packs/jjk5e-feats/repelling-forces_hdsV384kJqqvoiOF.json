@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2"
+      "max": "3"
      }
     },
     "range": {
@@ -91,7 +91,7 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "6aef26a545"
+   "rev": "9f5d3da46b"
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

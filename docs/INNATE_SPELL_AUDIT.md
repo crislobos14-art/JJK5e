@@ -212,23 +212,29 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Auditoría global de técnicas — lote 3 (Claude)
+## Auditoría global de técnicas — lote 4: semántica del tope de escalado (Claude)
 
-Barridos de costes, duraciones, alcances y topes de escalado contra *JJK 5e V.6*. En dnd5e, `consumption.scaling.max` es el **valor** máximo del escalado (1 + EM extra), así que «EM adicional hasta N» se escribe `1 + N`.
+En el diálogo de uso de dnd5e 6.1 (`ActivityUsageDialog`), `consumption.scaling.max` es el **valor** de escalado más alto (1 + EM extra) y `usageConfig.scaling` guarda solo los pasos extra. Si el tope vale 1 o menos, el diálogo oculta el escalado. Varias fórmulas y `outputScalingLimit` (Reduced/Maximum Output) contaban el tope como pasos extra. Con eso, el diálogo no dejaba alcanzar la EM total del manual, y Reduced Output devolvía al diálogo un tope con un paso de menos.
 
-| Técnica | Fallo | Arreglo |
-|---|---|---|
-| Cursed Cannon | Granite Blast, Grape Choux y Granita Lusso permitían 1 EM extra menos que el mod. de EM. | Tope `1 + mod. de EM`. |
-| Faceless God | Madness Enhancement permitía 1 EM extra menos que la competencia. | Tope `1 + competencia`. |
-| Mythical Beast Amber | Cursed Beam permitía 3 EM extra en vez de 4. | Tope 5. |
-| Teleportation (dote Offensive Shunt) | Tope de un paso menos y escalado disponible antes del 6.º. | `1 + competencia` desde el 6.º. |
-| Disaster Storms | Storm Creation dejaba gastar 2 EM de más y el radio no crecía. | Tope `1 + competencia`; `radiusPerStep` acepta `{ base, per }` (10 pies + 5 por EM extra). |
-| Tool Manipulation | Wind Scythe desde una Floating Tool (+1 EM) no existía. | Actividad de 4 EM con los mismos dados por nivel. |
-| Voracity | Las habilidades devoradas duraban 1 hora siempre; el manual da 24 horas desde el 6.º. | Nuevo `flags.jjk5e.durationByLevel` (`[[nivel, rondas], …]`). |
-| Blood Manipulation (dote Supernova) | La esfera tenía alcance 10 pies y sin plantilla. | Alcance 30 pies y explosión de 10 pies de radio. |
-| Explosive Flesh (dote Bites the Dust) | Sin plantilla de 20 pies y tope `floor(competencia / 2)` en vez de 1 + mitad redondeada hacia arriba. | Plantilla de 20 pies y tope `1 + ceil(competencia / 2)`. |
+- **`outputScalingLimit`:** convierte el tope en pasos extra (`max − 1`) y devuelve `límite + 1` al diálogo. Pruebas de `runtime.test.mjs` adaptadas (`max: "3"` / `"1 + @abilities.wis.mod"` para el mismo escenario).
+- **Simulador de pruebas:** `simplifyBonus` evalúa aritmética con `floor`, `ceil`, `min` y `max`, como el de dnd5e.
 
-Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrage (total hasta el mod.), Epic Solo y Fate Manipulation (redacción ambigua). Glass Weakening y Midnight Armor son de Black Box, en manos de Codex.
+| Técnica | Actividad | Tope anterior | Tope nuevo |
+|---|---|---|---|
+| Limitless | Lapse Blue / Maximum Output | `mod − 1` / `mod − 5` | `max(1, mod)` / `max(1, mod − 4)` |
+| Limitless | Offensive Infinity (Repel y Crush) | `mod − 1` | `max(1, mod)` |
+| Limitless | Reversal Red (2 EM por paso, hasta 2 × mod) | `mod − 1` | `max(1, mod)` |
+| Ten Shadows | Shadow Clones (Chimera Shadow Garden) | `mod − 1` | `max(1, mod)` |
+| Antigravity System | dote Repelling Forces (hasta 3 EM) | 2 | 3 |
+| Missile Fist | Brutal Bombardment (6 + hasta mod) | `mod` | `1 + mod` |
+| Disaster Storms | Sunny Day (6 + hasta 2 × competencia) | `6 + 2 × comp.` (4 de más) | `1 + 2 × comp.` |
+| Projection Sorcery | Replay (2 EM por paso, hasta 2 × mod) | `2 × mod` (el doble) | `mod` |
+| Disaster Vermin | Earthen Insect Trance (hasta 2 insectos) | 4 | 2 |
+| Construction | Liquid Metal (hasta 4 EM) | 3 | 4 |
+| Earth Manipulation | dote Rock Burst | base 1 y `floor(comp. / 2)` | reacción gratis y `1 + floor(comp. / 2)` |
+| Esoteric Art | Cursed Painting (EM extra hasta el mod.) | `2 × mod` | `1 + mod` |
+
+Pendiente para Codex (Black Box): Dark Cube, Maximum: Midnight Armor y Glass Weakening siguen con topes contados como pasos extra.
 
 ## Inventario por técnica
 
