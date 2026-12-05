@@ -8316,7 +8316,7 @@ def vengeful_damage_workflow(S):
     partial = S.get("Partial Manifestation", technique="Vengeful Spirit Manipulation")
     note(partial, "This activity is unavailable while your spirit is manifested. Use it as part of the Attack action once per turn and track the additional claws from levels 6 and 11 at the table.")
     mimicry = S.get("Mimicry", technique="Vengeful Spirit Manipulation")
-    note(mimicry, "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen.")
+    note(mimicry, "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. At capacity, choose which copies to remove. Only a successful check replaces them.")
     mark(mimicry, "partial")
 
 

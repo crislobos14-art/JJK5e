@@ -35,7 +35,7 @@ import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible,
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
-import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryOverflow, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
 
 const MODULE_ID = "jjk5e";
 const DATA_VERSION = "1.25.2";
@@ -1751,6 +1751,10 @@ function registerActivityHooks() {
       else promptShadowAttack(actor, activity, usageConfig, messageConfig).catch(err => reportError("Shadow Killer", err));
       return false;
     }
+    if (isMimicryReplication(activity) && !mimicryPlan(actor, activity, usageConfig)) {
+      if (!usageConfig?.jjk5eMimicryUse) promptMimicry(actor, activity, usageConfig, messageConfig).catch(err => reportError("Mimicry", err));
+      return false;
+    }
     if (!shadowTrapDomainAllowed(actor, activity)) {
       ui.notifications.warn(t("Domain.ShadowTrapTarget"));
       return false;
@@ -1824,6 +1828,7 @@ function registerActivityHooks() {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
     const shadowAttack = shadowAttackPlan(actor, activity, usageConfig);
+    const mimicry = isMimicryReplication(activity) ? mimicryPlan(actor, activity, usageConfig) : null;
     const abyss = isAbyssFusion(activity) ? abyssUsePlan(actor, activity, usageConfig) : null;
     noteCloneAttack(activity);
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
@@ -1861,6 +1866,8 @@ function registerActivityHooks() {
     if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
     if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
     if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
+    if (mimicry) await replicateTechnique(actor, mimicry).catch(err => reportError("Mimicry", err));
+    if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id).catch(err => reportError("Mimicry", err));
     if (abyss) await postAbyssPlan(actor, activity, abyss);
     if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
       await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
@@ -3575,6 +3582,8 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) return false;
+  if (isMimicryReplication(activity) && !mimicryPlan(actor, activity, usageConfig)) return false;
+  if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
   if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
@@ -18334,6 +18343,8 @@ async function resolveVengefulDamage(actor, damage) {
 
 const MIMICRY_DNA = "XevAb7ioZnXN3hOR";
 const MIMICRY_REPLICATE = "4fgZQbTNRVg0yeXw";
+const MIMICRY_USES = new Map();
+const isMimicryReplication = activity => activity?.id === MIMICRY_REPLICATE && baseName(activity.item) === "Mimicry";
 const copiedItems = (actor) => [...(actor?.items ?? [])].filter((i) => i.flags?.[MODULE_ID]?.copied)
   .sort((a, b) => (Number(a.flags[MODULE_ID].copied.at) || 0) - (Number(b.flags[MODULE_ID].copied.at) || 0));
 function mimicryClawTarget(actor) {
@@ -18372,8 +18383,39 @@ async function recordMimicryDNA(actor) {
   await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: esc(target.name) })}</p>`);
   return true;
 }
-/** Replicate: pick a seen technique feature, make the CE check (DC = its user's CE DC + 2) and add the copy. */
-async function replicateTechnique(actor) {
+function validMimicrySelection(actor, plan) {
+  const cap = mimicryCap(ceMod(actor));
+  if (!cap || !plan?.item || plan.src.items.get(plan.item.id) !== plan.item) return false;
+  const copies = copiedItems(actor);
+  return plan.replace.length === mimicryReplacementCount(copies.length, cap) &&
+    plan.replace.every(id => copies.some(item => item.id === id));
+}
+
+function mimicryPlan(actor, activity, usage) {
+  const plan = MIMICRY_USES.get(actor?.uuid);
+  if (!plan || !actor.isOwner || plan.id !== usage?.jjk5eMimicryUse || plan.activityUuid !== activity.uuid) return null;
+  return validMimicrySelection(actor, plan) ? plan : null;
+}
+
+async function promptMimicry(actor, activity, usage, message) {
+  if (!actor?.isOwner || typeof activity.use !== "function" || MIMICRY_USES.has(actor.uuid)) return false;
+  const cap = mimicryCap(ceMod(actor));
+  if (!cap) { ui.notifications.warn(t("Mimicry.NoCapacity")); return false; }
+  const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid };
+  MIMICRY_USES.set(actor.uuid, plan);
+  try {
+    const choice = await chooseMimicryCopy(actor, cap);
+    if (!choice) return false;
+    Object.assign(plan, choice);
+    if (!validMimicrySelection(actor, plan)) { ui.notifications.warn(t("Mimicry.CopySelectionChanged")); return false; }
+    return await activity.use({ ...usage, jjk5eMimicryUse: plan.id }, { configure: false }, message ?? {});
+  } finally {
+    MIMICRY_USES.delete(actor.uuid);
+  }
+}
+
+/** The table confirms the feature was seen and whether the user has a body part. */
+async function chooseMimicryCopy(actor, cap) {
   const level = techniqueLevel(actor) || characterLevel(actor);
   const sources = [];
   for (const d of actor.getFlag(MODULE_ID, "mimicryDNA") ?? []) {
@@ -18385,15 +18427,24 @@ async function replicateTechnique(actor) {
     const ok = mimicryEligible(item, { level, reversalOk: !item.flags?.jjk5e?.reversal || reversalRequirements(actor, item) });
     if (ok.ok) options.push({ src, item });
   }
-  if (!options.length) return ui.notifications.warn(t("Mimicry.Nothing"));
+  if (!options.length) { ui.notifications.warn(t("Mimicry.Nothing")); return null; }
+  const copies = copiedItems(actor);
+  const count = mimicryReplacementCount(copies.length, cap);
+  const replacementChoices = count ? `<fieldset><legend>${t("Mimicry.ReplaceCopies", { count })}</legend>${copies.map(item =>
+    `<label class="jjk-check"><input type="checkbox" name="replace" value="${esc(item.id)}"> ${esc(item.name)}</label>`).join("")}</fieldset>` : "";
   const html = `<label>${t("Mimicry.Pick")}<select name="pick" style="width:100%">${options.map((o, i) =>
     `<option value="${i}">${esc(o.item.name)} — ${esc(o.src.name)}</option>`).join("")}</select></label>
-    <label class="jjk-check"><input type="checkbox" name="limb"> ${t("Mimicry.Limb")}</label>`;
+    <label class="jjk-check"><input type="checkbox" name="limb"> ${t("Mimicry.Limb")}</label>${replacementChoices}`;
   const answer = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Mimicry.Title") },
-    content: html, rejectClose: false, ok: { callback: (e, b) => ({ pick: Number(b.form.elements.pick.value), limb: b.form.elements.limb.checked }) } });
-  if (!answer) return null;
-  const { src, item } = options[answer.pick] ?? {};
-  if (!item) return null;
+    content: html, rejectClose: false, ok: { callback: (_event, button) => ({ pick: Number(button.form.elements.pick.value),
+      limb: button.form.elements.limb.checked, replace: [...button.form.querySelectorAll('[name="replace"]:checked')].map(input => input.value) }) } });
+  const source = options[answer?.pick];
+  return source ? { ...source, limb: answer.limb, replace: [...new Set(answer.replace ?? [])] } : null;
+}
+
+/** A successful CE check replaces only the selected copies. */
+async function replicateTechnique(actor, plan) {
+  const { src, item, limb, replace } = plan;
   const key = `${src.name}::${baseName(item)}`;
   const history = actor.getFlag(MODULE_ID, "mimicryHistory") ?? [];
   let success = history.includes(key);
@@ -18404,47 +18455,60 @@ async function replicateTechnique(actor) {
     success = roll.total >= dc;
   }
   if (!success) return chat(actor, `<p><i class="fas fa-xmark"></i> ${t("Mimicry.Failed", { name: esc(item.name), dc })}</p>`);
-  // Space: at most CE modifier copies; the oldest go first.
-  for (const old of mimicryOverflow(copiedItems(actor), mimicryCap(ceMod(actor)), 1)) await old.delete();
-  const uses = mimicryUses(actor.system?.attributes?.prof, answer.limb);
-  const data = item.toObject();
-  delete data._id;
-  data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
-  foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
-  foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
-  await actor.createEmbeddedDocuments("Item", [data]);
-  if (!history.includes(key)) await actor.setFlag(MODULE_ID, "mimicryHistory", [...history, key]);
-  return chat(actor, `<p><i class="fas fa-clone"></i> ${t("Mimicry.Copied", { name: esc(item.name), from: esc(src.name), uses })}</p>`);
+  return queueCE(actor, async () => {
+    if (!validMimicrySelection(actor, plan)) { ui.notifications.warn(t("Mimicry.CopySelectionChanged")); return false; }
+    const uses = mimicryUses(actor.system?.attributes?.prof, limb);
+    const data = item.toObject();
+    delete data._id;
+    data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
+    foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
+    foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
+    const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+    if (!created) return false;
+    if (replace.length) {
+      try { await actor.deleteEmbeddedDocuments("Item", replace); }
+      catch (error) { await created.delete(); throw error; }
+    }
+    const latest = actor.getFlag(MODULE_ID, "mimicryHistory") ?? [];
+    if (!latest.includes(key)) await actor.setFlag(MODULE_ID, "mimicryHistory", [...latest, key]);
+    return chat(actor, `<p><i class="fas fa-clone"></i> ${t("Mimicry.Copied", { name: esc(item.name), from: esc(src.name), uses })}</p>`);
+  });
 }
 Hooks.on("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || baseName(activity?.item) !== "Mimicry") return;
   if (activity.id === MIMICRY_DNA) recordMimicryDNA(actor).catch((err) => reportError("mimicry", err));
-  else if (activity.id === MIMICRY_REPLICATE) replicateTechnique(actor).catch((err) => reportError("mimicry", err));
 });
-/** A copy is used in its base form only (no extra CE, no Maximum) and wears out after its uses. */
+function mimicryBaseUseAllowed(activity, usage) {
+  const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
+  if (!copy) return true;
+  if (maximumModeFor(activity, usage) || Number(usage?.scaling ?? 0) > 0) {
+    ui.notifications.warn(t("Mimicry.BaseOnly"));
+    return false;
+  }
+  return Number(copy.uses) > 0;
+}
+
 Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
   const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
   if (!copy) return;
-  if (maximumModeFor(activity, usageConfig)) { ui.notifications.warn(t("Mimicry.BaseOnly")); return false; }
+  if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
   const actor = activity.actor ?? activity.item.actor;
   if (activity.consumption?.scaling?.allowed && actor) updateOutputActivity(actor, activity, { "consumption.scaling.allowed": false });
 });
-Hooks.on("dnd5e.postUseActivity", (activity) => {
-  const item = activity?.item, copy = item?.flags?.[MODULE_ID]?.copied;
-  const actor = activity?.actor ?? item?.actor;
-  if (!copy || !actor?.isOwner) return;
-  const embedded = actor.items.get(item.id);
-  if (!embedded) return;
-  const left = Math.max(0, (Number(copy.uses) || 0) - 1);
-  (async () => {
-    if (left <= 0) {
+async function spendMimicryUse(actor, itemId) {
+  return queueCE(actor, async () => {
+    const embedded = actor.items.get(itemId);
+    const copy = embedded?.flags?.[MODULE_ID]?.copied;
+    if (!copy) return;
+    const left = Number(copy.uses) - 1;
+    if (!(left > 0)) {
       await embedded.delete();
       return chat(actor, `<p><i class="fas fa-hourglass-end"></i> ${t("Mimicry.WornOut", { name: esc(baseName(embedded)) })}</p>`);
     }
     await embedded.update({ name: `${baseName(embedded)} (${t("Mimicry.Tag")} ${left}/${copy.max})`, "flags.jjk5e.copied.uses": left });
-  })().catch((err) => reportError("mimicry", err));
-});
+  });
+}
 
 /* ---- Cursed Spirit Manipulation: absorb, keep, summon and spend cursed spirits ---- */
 const SPIRIT_FOLDER = "JJK: Cursed Spirits";

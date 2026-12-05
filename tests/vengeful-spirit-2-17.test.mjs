@@ -150,6 +150,55 @@ test("a summoned spirit records its user's CE modifier for the beam", async () =
   assert.ok(env.jjk.ceMod(user) > 0);
 });
 
+test("Mimicry pays for a confirmed attempt and replaces only the chosen copy on success", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  await env.boot();
+  const source = read("data/jjk5e-techniques.json").documents.find(doc => doc.name === "Mimicry");
+  source.flags.jjk5e.gmGranted = true;
+  const donor = env.addActor({ name: "Donor", items: [{ name: "Seen feature", type: "spell", flags: { jjk5e: { technique: "Limitless" } } }] });
+  const copy = (name, at) => ({ name, type: "spell", flags: { jjk5e: { copied: { uses: 2, max: 2, at } } } });
+  const caster = env.addActor({ items: [source, copy("Old copy", 1), copy("Newer copy", 2),
+    { name: "Cursed Energy", type: "feat", system: { uses: { max: "12", spent: 0 } }, flags: { jjk5e: { cePool: true } } }],
+  system: { details: { level: 6 }, abilities: { wis: { value: 14 } } },
+  flags: { jjk5e: { mimicryDNA: [{ uuid: donor.uuid }] } } });
+  const old = caster.items.find(owned => owned.name === "Old copy");
+  const newer = caster.items.find(owned => owned.name === "Newer copy");
+  const item = caster.items.find(owned => owned.name === "Mimicry");
+  const config = item.system.activities["4fgZQbTNRVg0yeXw"];
+  const activity = { ...config, id: config._id, uuid: `${item.uuid}.Activity.${config._id}`, item, actor: caster, use: async usage => {
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, usage, {}, {}), true);
+    assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, usage, {}), true);
+    await env.Hooks.run("dnd5e.postUseActivity", activity, usage, {});
+    return true;
+  } };
+  const choice = { pick: 0, limb: true, replace: [newer.id] };
+  const pool = env.jjk.findPool(caster);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, {}, {}), false);
+  env.prompts.push(null, { ...choice, replace: [] }, choice, choice);
+  assert.equal(await env.jjk.promptMimicry(caster, activity), false);
+  assert.equal(await env.jjk.promptMimicry(caster, activity), false);
+  assert.equal(pool.system.uses.spent, 0);
+  env.dice.push(1, 20);
+  assert.equal(await env.jjk.promptMimicry(caster, activity), true);
+  assert.equal(pool.system.uses.spent, 3);
+  assert.ok(caster.items.has(newer.id));
+  assert.equal(await env.jjk.promptMimicry(caster, activity), true);
+  assert.equal(pool.system.uses.spent, 6);
+  assert.ok(caster.items.has(old.id));
+  assert.equal(caster.items.has(newer.id), false);
+  const copied = caster.items.find(owned => owned.flags?.jjk5e?.originalName === "Seen feature");
+  assert.equal(copied.flags.jjk5e.copied.uses, 4);
+  const useCopy = { id: "copied-use", item: copied, actor: caster, type: "utility" };
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", useCopy, { scaling: 2 }, {}), false);
+  assert.match(env.notes.at(-1)[1], /Mimicry.BaseOnly/);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", useCopy, {}, {}), true);
+  const useResult = {};
+  await env.Hooks.run("dnd5e.postUseActivity", useCopy, {}, useResult);
+  await env.Hooks.run("dnd5e.postUseActivity", useCopy, {}, useResult);
+  assert.equal(copied.flags.jjk5e.copied.uses, 3);
+  assert.deepEqual(env.errors, []);
+});
+
 test("2.18.1 · dnd5e summons: the summoner comes from flags.dnd5e.summon.origin on the summoned actor", async () => {
   const env = createEnv(); await env.boot();
   const user = env.addActor({ name: "Yuta", system: { abilities: { cha: { value: 18 } } } });
