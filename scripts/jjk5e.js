@@ -20239,3 +20239,24 @@ async function resolveDivergentFlow(actor, flows) {
     await safeDelete(flow);
   }
 }
+
+/* ======================================================================================================== */
+/*  Dragon Vein — World Anchor: temporary hit points at the start of your turn while grounded                 */
+/* ======================================================================================================== */
+/** V.6 World Anchor: «temporary hit points equal to your proficiency bonus + your Cursed Energy modifier». */
+function worldAnchorTemp(actor) {
+  return Math.max(0, (Number(actor?.system?.attributes?.prof) || 0) + Math.max(0, ceMod(actor)));
+}
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  const actor = combat.combatant?.actor;
+  if (!actor?.items?.some?.((i) => baseName(i) === "World Anchor" && i.flags?.[MODULE_ID]?.technique === "Dragon Vein")) return;
+  // «while your feet are touching the ground»: a token raised above the ground does not anchor.
+  if ((Number(combat.combatant?.token?.elevation) || 0) > 0) return;
+  const temp = worldAnchorTemp(actor);
+  const cur = Number(actor.system?.attributes?.hp?.temp) || 0;
+  if (temp > cur) actor.update({ "system.attributes.hp.temp": temp }).catch((err) => reportError("world anchor", err));
+});

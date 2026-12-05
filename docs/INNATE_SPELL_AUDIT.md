@@ -212,18 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Divergent Fist (relevo de Claude)
+## Cursed Technique Overhaul — Dragon Vein (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Divergent Fist» (Divergent Flow, Martial Prowess, Extreme Divergent Flow, Stance of the Sparks, Chosen by the Sparks). No tiene reversión en *CT Reversals*.
+Fuentes: *JJK 5e V.6*, «Dragon Vein» (Flow of the Dragon, Ley Line Command, Earth Dragon Soul, World Anchor, Of Primordial World); *CT Reversals*, «Dragon Vein Reversal: Ascetic Void».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Divergent Flow · «you cause the creature to take the attack's damage in necrotic damage at the beginning of their turn» | La actividad tiraba `0` de daño necrótico y su efecto caducaba (DAE `turnStart`) sin hacer nada | Cada daño de ataque del usuario se guarda en `lastHitDamage`. El efecto lo copia al crearse y, al empezar el turno del objetivo (avance real), el DJ aplica ese daño como necrótico y borra el efecto | Simulación (daño guardado, aplicación) |
-| Extreme Divergent Flow · «When a creature is damaged by your Divergent Flow, they must make a Constitution saving throw. On a failure they become disoriented» | La salvación era una actividad aparte | Se tira al aplicar el daño diferido; si falla, recibe el efecto Disoriented | Simulación |
+| World Anchor · «you gain temporary hit points equal to your proficiency bonus + your Cursed Energy modifier at the beginning of your turn while your feet are touching the ground» | Había que pulsar una actividad en cada turno | Al empezar el turno en combate, si el token está a elevación 0, el DJ le da esos PG temporales (sin acumular) | Test de la cantidad; hook de turno revisado |
 
-Sigue en manos del DJ: el límite de una vez por turno (dos desde el nivel 6), el «no puede ser Black Flash», Martial Prowess y Stance of the Sparks.
+Datos revisados sin cambios: el +competencia al daño cuerpo a cuerpo, la variante de nivel 11 de Ley Line, el escalado de Earth Dragon Soul y la Ley Line permanente del dominio. La reducción de daño de Ley Line usa `flags.midi-qol.DR.all`, así que sin Midi-QOL no reduce: no se duplicó con `system.traits.dm`, que restaría por cada tipo de daño. Sigue en manos del DJ: perder la Ley Line al despegarse del suelo, las ventajas contra el desplazamiento forzado y el aplastamiento del dominio al volar.
 
-Pendiente en Foundry real: golpear, usar Divergent Flow sobre el objetivo y avanzar a su turno. Comprobar el daño, el efecto Disoriented con Extreme y que un jugador puede aplicar el efecto a un PNJ (si no, lo aplica el DJ desde la tarjeta).
+Pendiente en Foundry real: empezar el turno a ras de suelo y elevado (sin PG temporales), y comprobar que con PG temporales mayores no se sustituyen.
 
 ## Inventario por técnica
 
