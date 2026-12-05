@@ -153,3 +153,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **2.31.4:**
   - **Oferta de transfiguración:** se envía con la consulta `jjk5e.transfigOffer` al jugador activo dueño del lanzador (sin esperar respuesta). Si no hay ninguno, se muestra al DJ. Al aceptar se llama a `viaTech("transfigureTarget")`.
   - **Almacenamientos de técnica:** solo en la pestaña de conjuros.
+- **2.31.5:**
+  - **`KEEP_JJK`:** incluye `copied` y `originalName`, para que las copias de Mimicry sobrevivan a una actualización desde el compendio.
+  - **Muertes de clones:** se guardan como `{ t: worldTime, at: Date.now() }`; cada una caduca a los 60 s de juego o a los 60 s reales.
+  - **Oferta de transfiguración:** el cliente evita duplicados con `TRANSFIG_ASKED` (60 s por lanzador y objetivo).

@@ -1,4 +1,10 @@
 # Changelog
+## 2.31.5 - Revisión de la 2.31
+- **Mimicry:** al pulsar «Actualizar todos», una técnica copiada ya no se convertía en técnica propia y permanente: ahora conserva su marca de copia y sus usos.
+- **Cursed Spirit Manipulation:** absorber un espíritu ya no borra del mapa otras copias del mismo PNJ; solo desaparece la ficha absorbida.
+- **Transfiguración con Midi-QOL:** cuando el jugador hace la tirada, ahora también recibe el aviso «Transfigurar / Dejarlo». Antes se transformaba sin preguntar. Si el DJ y el jugador detectan la misma muerte, el aviso sale una sola vez.
+- **Clone:** la penalización por clon muerto también termina al pasar un minuto real, porque fuera de combate el tiempo de juego no avanza.
+- **Get Crushed:** si el DJ retrocede un turno, ya no vuelve a quitar PG máximos.
 ## 2.31.4 - Aviso emergente de transfiguración y almacenamiento solo en la técnica
 - **Aviso emergente:** cuando una criatura cae a 0 PG por Idle Transfiguration, al jugador conectado que controla al lanzador le aparece un aviso en pantalla, «Transfigurar» / «Dejarlo». Si no hay ningún jugador conectado (o el lanzador es un PNJ), el aviso le aparece al DJ. La tarjeta del chat solo se usa si no se puede mostrar el aviso.
 - **Almacenamiento:** se quitaron del panel JJK los botones de criaturas transfiguradas y de espíritus. El almacenamiento está solo en la pestaña de conjuros de la técnica, para quien la tiene.
