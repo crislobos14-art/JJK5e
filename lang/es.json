@@ -2315,6 +2315,8 @@
       "ReinforceToughness": "Tienes {n} refuerzos. ¿Cuántos van a Dureza (−1 al daño recibido cada uno)? El resto va a Tamaño o Persistencia.",
       "ReinforceSize": "Quedan {n} refuerzos. ¿Cuántos van a Tamaño (+5 pies cada 2, hasta un cubo de 20 pies)? El resto va a Persistencia.",
       "DarkCubeOf": "Cubo oscuro de {name}",
+      "PerfectCubeOf": "Cubo perfecto de {name}",
+      "PerfectCubeUp": "{name} crea un Cubo perfecto ({size} pies): {hp} PG, CA {ac}, {minutes} min, resiste todo el daño y reduce el daño recibido en {reduce}.",
       "DarkCubeUp": "{name} crea un Cubo oscuro ({size} pies): {hp} PG, CA {ac}, {minutes} min, reduce el daño recibido en {reduce}."
     },
     "Foretelling": {
@@ -2585,6 +2587,11 @@
     },
     "AntigravityShield": {
       "ChooseAlly": "Mientras esquivas, selecciona a otra criatura atacada a 5 pies o menos. El DJ puede confirmar Esquivar si no hay un efecto activo."
+    },
+    "FireHeart": {
+      "Select": "Selecciona criaturas elegibles dentro de tu Fire of the Heart activo en iniciativa 20, una vez por asalto.",
+      "Hint": "Aplica la misma tirada de fuego a las {count} criaturas elegidas. El DJ resuelve el pulso.",
+      "Apply": "Resolver Fire of the Heart"
     },
     "ZeroGravity": {
       "Outside": "Selecciona criaturas elegibles dentro de tu Zero Gravity activo. Usa el pulso una vez por asalto en iniciativa 20.",

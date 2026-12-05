@@ -377,6 +377,8 @@ test("Black Box rejects excess reinforcements before payment and uses the chosen
   assert.equal(quote(armor, 5).blocked, "invalid");
   assert.equal(strike.attack.flat, true);
   const roll = async expression => (await new env.context.Roll(expression, { ...actor.getRollData(), prof: actor.system.attributes.prof }).evaluate()).total;
+  assert.equal(await roll(dark.consumption.scaling.max) - 1, 4);
+  assert.equal(await roll(armor.consumption.scaling.max) - 1, 4);
   assert.equal(await roll(dark.save.dc.formula), 14);
   assert.equal(await roll(armor.healing.custom.formula), 16);
   assert.equal(await roll(strike.attack.bonus), 6);
@@ -386,6 +388,236 @@ test("Black Box rejects excess reinforcements before payment and uses the chosen
   assert.ok(saves.every(activity => activity.save.dc.formula === "@jjk.cedc"));
   const shatter = saves.find(activity => activity.activation.type === "special");
   assert.equal(shatter.damage.parts[0].custom.formula, "(@jjk.cemod + @prof)d8");
+});
+
+test("Perfect Cube uses a single seven-CE action with the Dark Cube saving throw", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = structuredClone(technique("Perfect Cube"));
+  const actor = env.addActor({ items: [source], flags: { jjk5e: { ceAbility: "wis" } },
+    system: { details: { level: 6 }, abilities: { wis: { value: 12 } } } });
+  const item = actor.items.find(owned => owned.name === source.name);
+  const id = item.flags.jjk5e.perfectCubeCast;
+  const cast = { ...item.system.activities[id], actor, item, id };
+  assert.equal(cast.activation.type, "action");
+  assert.equal(cast.save.dc.formula, "@jjk.cedc");
+  assert.equal(cast.effects[0].onSave, false);
+  assert.equal(env.jjk.activityEnergyProfile(actor, cast).cost, 7);
+  assert.equal(env.jjk.activityEnergyProfile(actor, cast, { scaling: 1 }).blocked, "invalid");
+  await actor.createEmbeddedDocuments("Item", [{ name: "Black Box Reinforcement", type: "feat" }]);
+  const max = await new env.context.Roll(cast.consumption.scaling.max, actor.getRollData()).evaluate();
+  assert.equal(max.total - 1, 1);
+  assert.equal(env.jjk.activityEnergyProfile(actor, cast, { scaling: 1 }).cost, 8);
+});
+
+test("Conflagration burns use the caster's proficiency and expire on the target's long rest", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = structuredClone(technique("Maximum: Conflagration"));
+  const caster = env.addActor({ items: [source], system: { attributes: { prof: 5 } } });
+  const target = env.addActor({ system: { attributes: { prof: 2 } } });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const cone = activities(item).find(entry => entry.type === "save");
+  assert.equal(cone.save.dc.formula, "@jjk.cedc");
+  assert.equal(cone.damage.onSave, "half");
+  const template = source.effects.find(effect => effect.flags?.jjk5e?.conflagrationBurns);
+  const [burn, other] = await target.createEmbeddedDocuments("ActiveEffect", [{ ...template, origin: item.uuid }, { name: "Other burns" }]);
+  let updates;
+  burn.updateSource = changes => { updates = changes; };
+  env.jjk.resolveOverTimeDC(burn, burn);
+  assert.equal(updates.changes[0].value, "+5");
+  assert.equal(updates.changes[0].key, "system.traits.dm.amount.fire");
+  await env.Hooks.run("dnd5e.restCompleted", target, { longRest: false });
+  assert.equal(target.effects.has(burn.id), true);
+  await env.Hooks.run("dnd5e.restCompleted", target, { longRest: true });
+  assert.equal(target.effects.has(burn.id), false);
+  assert.equal(target.effects.has(other.id), true);
+});
+
+test("Blazing Courage checks the Ignition proficiency cap and requires active Ignition for Mantle", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { attributes: { prof: 3 } },
+    items: [structuredClone(technique("Ignition")), structuredClone(technique("Mantle of Courage"))] });
+  const [ignition, mantle] = ["Ignition", "Mantle of Courage"].map(name => actor.items.find(owned => owned.name === name));
+  const quote = (item, id) => env.jjk.activityEnergyProfile(actor, { ...item.system.activities[id], item, actor, id });
+  const atCap = Object.keys(ignition.flags.jjk5e.ceCosts).find(id => ignition.flags.jjk5e.ceCosts[id] === 3);
+  const aboveCap = Object.keys(ignition.flags.jjk5e.ceCosts).find(id => ignition.flags.jjk5e.ceCosts[id] === 4);
+  assert.equal(quote(ignition, atCap).blocked, null);
+  assert.equal(quote(ignition, aboveCap).blocked, "invalid");
+  assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").blocked, "invalid");
+  await actor.setFlag("jjk5e", "ignition", 3);
+  assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").cost, 3);
+  assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").blocked, null);
+});
+
+test("Freezing Resolve uses the chosen CE cap and Mantle preserves the activation's cold dice", async () => {
+  const env = createEnv();
+  await env.boot();
+  const mantleSource = structuredClone(technique("Mantle of Resolve"));
+  mantleSource.flags.jjk5e.gmGranted = true;
+  const actor = env.addActor({ flags: { jjk5e: { ceAbility: "wis" } },
+    system: { details: { level: 6 }, abilities: { wis: { value: 14 }, cha: { value: 20 } } },
+    items: [structuredClone(technique("Freezing Resolve")), mantleSource,
+      { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "10", spent: 0 } } }] });
+  const [weapon, mantle] = ["Freezing Resolve", "Mantle of Resolve"].map(name => actor.items.find(item => item.name === name));
+  const activity = (item, id) => ({ ...item.system.activities[id], actor, item, id });
+  const quote = ce => env.jjk.activityEnergyProfile(actor, activity(weapon,
+    Object.keys(weapon.flags.jjk5e.ceCosts).find(id => weapon.flags.jjk5e.ceCosts[id] === ce)));
+  assert.equal(quote(4).blocked, null);
+  assert.equal(quote(6).blocked, "invalid");
+  actor.system.abilities.wis.mod = 0;
+  assert.equal(quote(2).blocked, null);
+  assert.equal(quote(4).blocked, "invalid");
+  const { activate, pulse } = mantle.flags.jjk5e.mantleOfResolve;
+  const aura = activity(mantle, activate), cold = activity(mantle, pulse);
+  assert.equal(aura.activation.type, "action");
+  assert.equal(mantle.flags.jjk5e.ceCosts[activate], 6);
+  const gate = subject => env.Hooks.call("dnd5e.preActivityConsumption", subject, {}, {});
+  assert.equal(gate(aura), false);
+  await actor.setFlag("jjk5e", "freezing", 4);
+  assert.equal(gate(aura), true);
+  assert.equal(gate(cold), false);
+  const source = technique("Mantle of Resolve").effects.find(effect => effect.flags.jjk5e.mantleOfResolveDice);
+  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [structuredClone(source)]);
+  let updates;
+  effect.updateSource = data => { updates = data; };
+  env.jjk.resolveOverTimeDC(effect, effect);
+  await effect.update(updates);
+  assert.equal(actor.getRollData().jjk.resolveDice, 8);
+  await actor.unsetFlag("jjk5e", "freezing");
+  assert.equal(actor.getRollData().jjk.resolveDice, 8);
+  assert.equal(gate(cold), true);
+  assert.equal(cold.target.affects.type, "creature");
+  assert.equal(cold.save.dc.formula, "@jjk.cedc");
+  assert.equal(cold.damage.onSave, "half");
+  assert.equal(cold.effects[0].onSave, false);
+  await effect.delete();
+  assert.equal(actor.getRollData().jjk.resolveDice, 0);
+  assert.equal(env.jjk.onPreRollDamage({ subject: cold }, {}), false);
+});
+
+test("Fire of the Heart shares one fire roll, without saves, for eligible creatures in the current opening", async () => {
+  const env = createEnv();
+  env.game.modules.get("midi-qol").active = false;
+  await env.boot();
+  const source = structuredClone(technique("Domain Expansion: Fire of the Heart"));
+  const caster = env.addActor({ items: [source], system: { details: { level: 18 }, attributes: { prof: 6 } } });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const id = item.flags.jjk5e.fireHeartPulse;
+  const pulse = Object.assign(item.system.activities[id], { id, item, actor: caster });
+  const scene = { id: "heart", grid: { size: 100, distance: 5 }, tokens: [] };
+  env.game.scenes.set(scene.id, scene);
+  const make = (name, x, disposition) => {
+    const actor = env.addActor(), damage = [];
+    actor.applyDamage = async parts => damage.push(...parts);
+    actor.rollSavingThrow = async () => assert.fail("the domain pulse does not request a save");
+    const token = { actor, parent: scene, uuid: `Scene.heart.Token.${name}`, x, y: 0, disposition, damage };
+    scene.tokens.push(token);
+    return token;
+  };
+  const enemy = make("enemy", 100, -1), ally = make("ally", 200, 1), warded = make("warded", 200, -1), outside = make("outside", 4000, -1);
+  env.game.combat = { id: "heart-combat", started: true, round: 1, turn: 0 };
+  await env.jjk.setKindEffect(caster, "domain", { name: item.name, flags: { jjk5e: { domainOpen: true } } });
+  await env.jjk.setDomain(caster, { open: true, openingId: "heart-1", domainItemUuid: item.uuid, sceneId: scene.id, x: 50, y: 50, radius: 30 });
+  await env.jjk.setKindEffect(warded.actor, "fallingBlossomDefense", { name: "Defense" });
+  const gate = (...targets) => {
+    env.game.user.targets = new Set(targets);
+    return env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {});
+  };
+  assert.equal(pulse.type, "utility");
+  assert.equal(pulse.target.affects.type, "creature");
+  assert.equal(gate(enemy, outside), false);
+  assert.equal(gate(enemy, warded), false);
+  assert.equal(gate(enemy, ally), true);
+  const chatClass = env.context.CONFIG.ChatMessage.documentClass;
+  const create = chatClass.create;
+  chatClass.create = async () => { throw new Error("temporary chat failure"); };
+  await assert.rejects(env.jjk.postFireHeartPulse(caster, pulse), /temporary chat failure/);
+  chatClass.create = create;
+  assert.equal(gate(enemy, ally), true);
+  await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
+  assert.equal(gate(enemy, ally), false);
+  const request = env.chat.find(record => record.flags?.jjk5e?.fireHeartRequest).flags.jjk5e.fireHeartRequest;
+  const card = (id, data = request) => {
+    const flags = new Map([["fireHeartRequest", data]]);
+    return { id, getFlag: (_scope, key) => flags.get(key), setFlag: async (_scope, key, value) => flags.set(key, value) };
+  };
+  env.dice.push(1, 2, 3, 4, 5, 12);
+  assert.deepEqual(await Promise.all([env.jjk.applyFireHeartCard(card("heartCard")), env.jjk.applyFireHeartCard(card("duplicate"))]), [true, false]);
+  assert.equal(enemy.damage[0]?.type, "fire");
+  assert.equal(enemy.damage[0]?.value, 27);
+  assert.equal(ally.damage[0]?.value, 27);
+  assert.equal(enemy.damage.length, 1);
+  assert.equal(warded.damage.length, 0);
+  assert.equal(outside.damage.length, 0);
+  env.game.combat.round = 2;
+  assert.equal(await env.jjk.applyFireHeartCard(card("stale")), false);
+  assert.equal(gate(ally), true);
+  await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
+  const next = env.chat.filter(record => record.flags?.jjk5e?.fireHeartRequest).at(-1).flags.jjk5e.fireHeartRequest;
+  ally.x = 4000;
+  assert.equal(await env.jjk.applyFireHeartCard(card("moved", next)), false);
+  env.game.combat.round = 3;
+  ally.x = 200;
+  assert.equal(gate(enemy, ally), true);
+  await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
+  const delayed = env.chat.filter(record => record.flags?.jjk5e?.fireHeartRequest).at(-1).flags.jjk5e.fireHeartRequest;
+  enemy.actor.applyDamage = async parts => {
+    enemy.damage.push(...parts);
+    env.game.combat.round++;
+  };
+  assert.equal(await env.jjk.applyFireHeartCard(card("advanced-round", delayed)), true);
+  assert.equal(enemy.damage.length, 2);
+  assert.equal(ally.damage.length, 1);
+  assert.deepEqual(env.errors, []);
+});
+
+test("Fire of the Heart imbues only equipped melee weapons and honors domain wards in native and Midi attacks", async () => {
+  for (const midi of [false, true]) {
+    const env = createEnv({ settings: { domainSureHit: true, transactionalCE: false } });
+    env.game.modules.get("midi-qol").active = midi;
+    await env.boot();
+    const domain = structuredClone(technique("Domain Expansion: Fire of the Heart"));
+    const caster = env.addActor({ items: [domain, { name: "Sword", type: "weapon", system: { equipped: true } }] });
+    const [item, sword] = [domain.name, "Sword"].map(name => caster.items.find(owned => owned.name === name));
+    const scene = { id: "weapons", grid: { size: 100, distance: 5 }, tokens: [] };
+    const token = (id, actor, x) => {
+      const doc = { actor, parent: scene, uuid: `Scene.weapons.Token.${id}`, x, y: 0 };
+      scene.tokens.push(doc);
+      return doc;
+    };
+    env.game.scenes.set(scene.id, scene);
+    const origin = token("caster", caster, 0), target = token("target", env.addActor(), 100);
+    await env.jjk.setKindEffect(caster, "domain", { name: item.name, flags: { jjk5e: { domainOpen: true } } });
+    await env.settle();
+    await env.jjk.setDomain(caster, { open: true, openingId: "weapons-1", domainItemUuid: item.uuid, tokenUuid: origin.uuid,
+      sceneId: scene.id, x: 50, y: 50, radius: 30 });
+    assert.equal(env.jjk.ownDomainSource(caster, domain.name), origin);
+    const hits = async kind => {
+      const subject = { type: "attack", actor: caster, item: sword, attack: { type: { value: kind } } };
+      if (midi) {
+        const hit = { workflow: { actor: caster, item: sword, activity: subject }, target, isHit: false };
+        await env.Hooks.run("midi-qol.premades.checkHitTarget", hit);
+        return hit.isHit;
+      }
+      const config = { subject, rolls: [{ parts: [], options: {} }] };
+      env.game.user.targets = new Set([target]);
+      env.jjk.applySureHit(caster, config);
+      return config.rolls[0].options.criticalFailure === -1;
+    };
+    assert.equal(await hits("melee"), true, midi ? "Midi attack" : "native attack");
+    assert.equal(await hits("ranged"), false);
+    await env.jjk.setDomain(caster, { ...env.jjk.getDomain(caster), incomplete: true });
+    assert.equal(await hits("melee"), false);
+    await env.jjk.setDomain(caster, { ...env.jjk.getDomain(caster), incomplete: false });
+    sword.system.equipped = false;
+    assert.equal(await hits("melee"), false);
+    sword.system.equipped = true;
+    await env.jjk.setKindEffect(target.actor, "fallingBlossomDefense", { name: "Defense" });
+    assert.equal(await hits("melee"), false);
+    assert.deepEqual(env.errors, []);
+  }
 });
 
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {

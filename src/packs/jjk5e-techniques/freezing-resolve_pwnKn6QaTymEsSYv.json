@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "5",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -258,8 +258,9 @@
     "hI2EdUBF5AJj2rxp": 10
    },
    "ceSteps": {},
-   "automation": "automated",
-   "rev": "a2949828e3"
+   "automation": "partial",
+   "rev": "f04d0c6917",
+   "automationNotes": "Spend an even number of CE between 2 and twice your chosen CE modifier, with a minimum cap of 2. The GM chooses the held melee weapon and adjudicates the temporary repair."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -274,12 +275,12 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Your melee weapon freezes for 1 minute: +2 cold damage dice on a hit (2 dice per 2 CE).</p>",
+   "description": "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>",
    "changes": [
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ 2d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
+     "value": "+ (2 * (1 + min(1, floor(@details.level / 6))))d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
      "priority": 20
     },
     {
@@ -307,12 +308,12 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Your melee weapon freezes for 1 minute: +4 cold damage dice on a hit (2 dice per 2 CE).</p>",
+   "description": "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>",
    "changes": [
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ 4d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
+     "value": "+ (4 * (1 + min(1, floor(@details.level / 6))))d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
      "priority": 20
     },
     {
@@ -340,12 +341,12 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Your melee weapon freezes for 1 minute: +6 cold damage dice on a hit (2 dice per 2 CE).</p>",
+   "description": "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>",
    "changes": [
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ 6d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
+     "value": "+ (6 * (1 + min(1, floor(@details.level / 6))))d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
      "priority": 20
     },
     {
@@ -373,12 +374,12 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Your melee weapon freezes for 1 minute: +8 cold damage dice on a hit (2 dice per 2 CE).</p>",
+   "description": "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>",
    "changes": [
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ 8d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
+     "value": "+ (8 * (1 + min(1, floor(@details.level / 6))))d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
      "priority": 20
     },
     {
@@ -406,12 +407,12 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Your melee weapon freezes for 1 minute: +10 cold damage dice on a hit (2 dice per 2 CE).</p>",
+   "description": "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>",
    "changes": [
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ 10d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
+     "value": "+ (10 * (1 + min(1, floor(@details.level / 6))))d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))[cold]",
      "priority": 20
     },
     {

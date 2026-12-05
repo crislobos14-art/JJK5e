@@ -202,7 +202,7 @@ export function cleanBarrier(raw, id) {
     reduce: Math.max(0, Math.min(60, Math.floor(num(raw.reduce)))),
     rules: cleanAccessRules(raw.rules), passes: (Array.isArray(raw.passes) ? raw.passes : []).filter((p) => p && typeof p.actorUuid === "string").slice(-20),
     authorized: (Array.isArray(raw.authorized) ? raw.authorized : []).filter((u) => typeof u === "string").slice(0, 60),
-    enabled: raw.enabled !== false, homebrew: raw.homebrew === true,
+    enabled: raw.enabled !== false, homebrew: raw.homebrew === true, perfect: raw.kind === "darkCube" && raw.perfect === true,
     started: { worldTime: num(raw.started?.worldTime), combatId: str(raw.started?.combatId, 40), round: num(raw.started?.round) },
     expiresAt: raw.expiresAt == null ? null : num(raw.expiresAt, null), regionId: str(raw.regionId, 40), linkedDomain: str(raw.linkedDomain),
     vows: (Array.isArray(raw.vows) ? raw.vows : []).filter((v) => v && typeof v.vowId === "string").slice(0, 10),
@@ -245,7 +245,7 @@ export function resolveBarrierDamage(b, { amount, type = "", eventId }) {
   else {
     // Flat reduction (Black Box Reinforcement: Toughness) comes before resistance and vulnerability.
     dmg = Math.max(0, dmg - (Number(b.reduce) || 0));
-    const r = t && (b.resist ?? []).includes(t), v = t && (b.vuln ?? []).includes(t);
+    const r = b.perfect === true || (t && (b.resist ?? []).includes(t)), v = t && (b.vuln ?? []).includes(t);
     if (r && !v) dmg = Math.floor(dmg / 2);
     else if (v && !r) dmg *= 2;
   }

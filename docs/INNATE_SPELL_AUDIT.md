@@ -8,8 +8,8 @@
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **35**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **316**.
+- Mecánica configurada; falta prueba Foundry: **38**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **313**.
 
 ## Interpretación
 
@@ -210,25 +210,30 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Dark Cube y Black Box Reinforcement · V.6 p. 59 | El tope se comprueba antes del cobro y continúa aplicándose al registrar el cubo. Exige Black Box Reinforcement para gastar más EM. El límite es el modificador de EM y se duplica a nivel 11. La CA del cubo y la salvación usan la CD de EM elegida. | Confirmar el escalado en el diálogo nativo, el tamaño Grande o inferior, la luz dentro del cubo y la cobertura. |
 | Maximum: Midnight Armor · V.6 p. 60 | El coste adicional se limita a dos veces el modificador de EM. Los PG temporales base y la CA del cubo usan la característica de EM elegida. El ataque desarmado usa la bonificación de ataque de EM y 3d8 + modificador de EM necrótico. | La tarjeta calcula el gasto adicional como Persistence. El DJ adjudica la distribución sin Size, la vigencia de la armadura y su fin al agotar los PG temporales. |
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
-| Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
+| Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. El lote 19 cubre el lanzamiento de Perfect Cube y los Dark Cubes creados dentro de Primordial Gap. | Queda el pulso de iniciativa 20 y sus tres cubos ligados al dominio. |
 
-## Auditoría global de técnicas — lote 3 (Claude)
+## Cursed Technique Overhaul — lote 19
 
-Barridos de costes, duraciones, alcances y topes de escalado contra *JJK 5e V.6*. En dnd5e, `consumption.scaling.max` es el **valor** máximo del escalado (1 + EM extra), así que «EM adicional hasta N» se escribe `1 + N`.
-
-| Técnica | Fallo | Arreglo |
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
 |---|---|---|
-| Cursed Cannon | Granite Blast, Grape Choux y Granita Lusso permitían 1 EM extra menos que el mod. de EM. | Tope `1 + mod. de EM`. |
-| Faceless God | Madness Enhancement permitía 1 EM extra menos que la competencia. | Tope `1 + competencia`. |
-| Mythical Beast Amber | Cursed Beam permitía 3 EM extra en vez de 4. | Tope 5. |
-| Teleportation (dote Offensive Shunt) | Tope de un paso menos y escalado disponible antes del 6.º. | `1 + competencia` desde el 6.º. |
-| Disaster Storms | Storm Creation dejaba gastar 2 EM de más y el radio no crecía. | Tope `1 + competencia`; `radiusPerStep` acepta `{ base, per }` (10 pies + 5 por EM extra). |
-| Tool Manipulation | Wind Scythe desde una Floating Tool (+1 EM) no existía. | Actividad de 4 EM con los mismos dados por nivel. |
-| Voracity | Las habilidades devoradas duraban 1 hora siempre; el manual da 24 horas desde el 6.º. | Nuevo `flags.jjk5e.durationByLevel` (`[[nivel, rondas], …]`). |
-| Blood Manipulation (dote Supernova) | La esfera tenía alcance 10 pies y sin plantilla. | Alcance 30 pies y explosión de 10 pies de radio. |
-| Explosive Flesh (dote Bites the Dust) | Sin plantilla de 20 pies y tope `floor(competencia / 2)` en vez de 1 + mitad redondeada hacia arriba. | Plantilla de 20 pies y tope `1 + ceil(competencia / 2)`. |
+| Perfect Cube · V.6 p. 60 | Una acción cuesta 7 EM e incluye los cinco refuerzos del suplemento de 5 EM. Los demás refuerzos conservan el tope habitual. El cubo resiste el daño tipado y sin tipo y rechaza Barrier Intruder. | Probar colocación, aplicación de la salvación y recarga de escena. El DJ adjudica visión y las habilidades especiales contra objetos, estructuras o barreras. |
+| Primordial Gap · V.6 p. 60 | Los Dark Cubes que el lanzador coloca dentro de su propio dominio activo se registran como Perfect Cubes sin cobrar el suplemento. | Queda registrar el pulso de iniciativa 20 con hasta tres cubos y retirarlos al cerrar el dominio. |
+| Ignition y Mantle of Courage · V.6 p. 61 | Se impide gastar sobre la competencia al usar Ignition. La activación de Mantle comprueba que Ignition esté activo antes de gastar 3 EM. | Probar el efecto activo en Foundry, las entradas al aura, la aplicación al arma elegida y los ataques desarmados. |
+| Maximum: Conflagration · V.6 p. 62 | El cono usa la CD de EM. La tarjeta de quemaduras graves registra la competencia del lanzador al aplicar el efecto y se retira cuando la víctima completa un descanso largo. | El DJ aplica la tarjeta solo si la salvación falla por 5 o más. Comprobar daño de fuego y expiración con dnd5e, Midi-QOL y DAE. La variante de Blazing Courage de Creeps and Curses V.3.1 p. 112 tiene su propia progresión. |
 
-Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrage (total hasta el mod.), Epic Solo y Fate Manipulation (redacción ambigua). Glass Weakening y Midnight Armor son de Black Box, en manos de Codex.
+## Cursed Technique Overhaul — lote 20
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Freezing Resolve · CT Reversals p. 5 | El gasto usa la característica de EM elegida, con un máximo de dos veces el modificador y un mínimo de 2 EM para ese máximo. El texto cambia la unidad al nivel 6. Aplica 2d6 por cada 2 EM en el tramo base, 2d8 por EM a nivel 6 y 2d10 por EM a nivel 11. | Comprobar los dados en la tirada de arma. El DJ identifica el arma sostenida y aplica la reparación temporal de la hoja. |
+| Mantle of Resolve · CT Reversals p. 5 | La acción cuesta 6 EM y requiere Freezing Resolve. El aura conserva el número de dados registrado al aplicarse, permite elegir cualquier criatura y usa la CD de EM. La mitad de daño y el efecto de velocidad 0 se separan según el resultado de la salvación. | El DJ comprueba entrada e inicio de turno en el aura y adjudica cuánto dura la inmovilización. Probar el flujo con y sin Midi-QOL y DAE. |
+
+## Cursed Technique Overhaul — lote 21
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Fire of the Heart · V.6 p. 62 | El pulso gratuito admite criaturas elegidas dentro del dominio. El DJ aplica una tirada compartida con el máximo de Ignition, sin salvación. La tarjeta queda vinculada a la apertura y al asalto y respeta las defensas de dominio. Con el ajuste de impacto garantizado activado, las armas cuerpo a cuerpo equipadas lo reciben contra objetivos elegibles. | Probar el flujo en iniciativa 20 con dnd5e, Midi-QOL y DAE. El DJ aplica el daño de Ignition máximo del arma sostenida e identifica qué armas se llevan realmente en la mano. |
+| Regresiones de v2.32.1 · V.6 pp. 59–62 | El selector de Dark Cube, Perfect Cube y Midnight Armor admite el último refuerzo permitido. La colocación fuera de alcance se rechaza con devolución de EM. Fire of the Heart libera el pulso si falla la creación de su tarjeta y detiene el daño restante si avanza el asalto. Un dominio incompleto no da impacto garantizado al arma. | Verificar el diálogo, el reembolso y la tarjeta del DJ en una partida real. |
 
 ## Inventario por técnica
 
@@ -267,7 +272,7 @@ Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrag
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Dark Cube | 1 | save:Action (2+ CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-cube_gniQgtH4HauRqvgz.json) |
-| Perfect Cube | 6 | utility:Extra (5 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/perfect-cube_0VcTooXJ3pi9MX0A.json) |
+| Perfect Cube | 6 | save:Create Perfect Cube (7+ CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/perfect-cube_0VcTooXJ3pi9MX0A.json) |
 | Maximum: Midnight Armor | 11 | heal:Action (6+ CE); attack:Midnight Armor strike (unarmed) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-midnight-armor_LUVi8jTFaORAG7eK.json) |
 | Domain Expansion: Primordial Gap | 18 | utility:Expand Domain (20 CE); save:Initiative 20: three Perfect Cubes | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-primordial-gap_eaPQms8jfUQLLGOl.json) |
 
@@ -277,8 +282,8 @@ Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrag
 |---|---:|---|---|---|
 | Ignition | 1 | utility:Ignition — 1 CE; utility:Ignition — 2 CE; utility:Ignition — 3 CE; utility:Ignition — 4 CE; utility:Ignition — 5 CE; utility:Ignition — 6 CE | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/ignition_frIRVKvBDYwCRUVj.json) |
 | Mantle of Courage | 3 | utility:Mantle on — free action (3 CE); save:Mantle: burn (enters / starts turn) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mantle-of-courage_zPJOSM22ueBIRL4q.json) |
-| Maximum: Conflagration | 11 | save:Action (10 CE); utility:Severe burns (failed by 5+) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-conflagration_aUswLfL2rRp0CXOG.json) |
-| Domain Expansion: Fire of the Heart | 18 | utility:Expand Domain (20 CE); save:Initiative 20: Mantle of Courage | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-fire-of-the-heart_vGPxt14AJTLy0Gyu.json) |
+| Maximum: Conflagration | 11 | save:Action (10 CE); utility:Severe burns (failed by 5+) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-conflagration_aUswLfL2rRp0CXOG.json) |
+| Domain Expansion: Fire of the Heart | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: Mantle of Courage | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-fire-of-the-heart_vGPxt14AJTLy0Gyu.json) |
 
 ### Blood Manipulation (6 spells)
 

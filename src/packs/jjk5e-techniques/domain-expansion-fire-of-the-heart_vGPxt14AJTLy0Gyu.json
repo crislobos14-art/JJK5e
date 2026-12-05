@@ -61,7 +61,7 @@
    },
    "XvOjzGkK9xeig97f": {
     "_id": "XvOjzGkK9xeig97f",
-    "type": "save",
+    "type": "utility",
     "name": "Initiative 20: Mantle of Courage",
     "sort": 0,
     "img": null,
@@ -89,38 +89,14 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "choice": true
      },
      "override": true
     },
     "effects": [],
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "half",
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "fire"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "(@prof)d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18)))"
-       },
-       "scaling": {}
-      }
-     ]
+    "description": {
+     "chatFlavor": "Choose creatures inside this domain. The GM uses one Mantle of Courage damage roll against all eligible targets without a saving throw."
     }
    }
   },
@@ -181,9 +157,10 @@
    },
    "domainActivity": "xNYX0YBHrZTeoFYZ",
    "spellFrom": "feat",
-   "automationNotes": "Your held melee weapon counts as Ignition at maximum CE and gets the domain's sure-hit.",
-   "automation": "automated",
-   "rev": "0563133692"
+   "automationNotes": "At initiative 20 select creatures in your domain and use the GM card. The pulse uses maximum Ignition and honors domain wards. The sure-hit setting covers equipped melee weapons for eligible targets. The GM adjudicates maximum Ignition weapon damage.",
+   "automation": "partial",
+   "rev": "649ec4e2b4",
+   "fireHeartPulse": "XvOjzGkK9xeig97f"
   }
  },
  "folder": "VITDORKyY9It9TdZ",

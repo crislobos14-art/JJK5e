@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "5",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -99,8 +99,8 @@
       "contiguous": false
      },
      "affects": {
-      "type": "enemy",
-      "choice": false
+      "type": "creature",
+      "choice": true
      },
      "override": true
     },
@@ -115,8 +115,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -131,11 +131,14 @@
        ],
        "custom": {
         "enabled": true,
-        "formula": "(@flags.jjk5e.freezing)d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))"
+        "formula": "(@jjk.resolveDice)d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))"
        },
        "scaling": {}
       }
      ]
+    },
+    "description": {
+     "chatFlavor": "Resolve the pulse for creatures that enter the ring or start their turn there. A failed Constitution save also reduces speed to 0. The table tracks when creatures enter and how long they stay frozen."
     }
    }
   }
@@ -160,8 +163,13 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "6083b454b9"
+   "automation": "partial",
+   "rev": "3a7655a432",
+   "mantleOfResolve": {
+    "activate": "xROz3gAcBRYclR9H",
+    "pulse": "8ixahN2Y5m7p7wWo"
+   },
+   "automationNotes": "The 6 CE activation requires Freezing Resolve. The aura records the cold dice when it is applied and offers the same damage after the weapon effect ends, while the aura remains active."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -196,7 +204,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blazing Courage"
+     "technique": "Blazing Courage",
+     "mantleOfResolveDice": true
     }
    },
    "_key": "!items.effects!4b5KMI6lzVkZEZ0A.DgZz2dENgm7MyXcs"

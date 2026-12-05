@@ -9241,12 +9241,12 @@ def black_box_rule_fixes(S):
     cube = S.get("Dark Cube")
     create = cube["system"]["activities"]["UNgkJB1hNYCx1HyF"]
     create["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
-    create["consumption"]["scaling"]["max"] = "max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
+    create["consumption"]["scaling"]["max"] = "1 + max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
     create["description"] = {"chatFlavor": "Dark Cube traps Large or smaller creatures on a failed Dexterity save. Allocate paid reinforcements with the barrier placement controls."}
 
     armor = S.get("Maximum: Midnight Armor")
     armor_use = armor["system"]["activities"]["nRKiEvk8BGn2WkHh"]
-    armor_use["consumption"]["scaling"]["max"] = "max(0, 2 * @jjk.cemod)"
+    armor_use["consumption"]["scaling"]["max"] = "1 + max(0, 2 * @jjk.cemod)"
     armor_use["healing"]["custom"]["formula"] = "@prof * 2 * max(0, @jjk.cemod)"
     strike = next(a for a in armor["system"]["activities"].values() if a["type"] == "attack")
     strike["attack"].update({"ability": "none", "flat": True, "bonus": "@jjk.ceattack"})
@@ -9271,6 +9271,82 @@ def black_box_rule_fixes(S):
 
 
 TECHNIQUES["_black-box-rule-fixes"] = black_box_rule_fixes
+
+
+def perfect_cube_cast(S):
+    dark = S.get("Dark Cube")
+    perfect = S.get("Perfect Cube")
+    cast_id = "suUDV5DHvN6DKUim"
+    cast = deepcopy(dark["system"]["activities"]["UNgkJB1hNYCx1HyF"])
+    cast.update({"_id": cast_id, "name": "Create Perfect Cube (7+ CE)"})
+    cast["description"] = {"chatFlavor": "Create a Perfect Cube as an action. Its 7 CE cost includes 5 reinforcements. Allocate those and any extra reinforcements in the barrier controls."}
+    trap = fx(perfect, "perfect-cube-trap", "Trapped in a Perfect Cube", rounds=10,
+              desc="The cube grants full cover against attacks from outside. Resolve darkness, appropriate size, and special barrier interactions at the table.")
+    apply(cast, trap)
+    perfect["system"]["activities"][cast_id] = cast
+    perfect["flags"]["jjk5e"]["perfectCubeCast"] = cast_id
+    cost(perfect, cast, 7, 1, cast["consumption"]["scaling"]["max"])
+    note(perfect, "A single 7 CE action creates the cube and includes five reinforcements. Allocate them with any extra reinforcements. The registered cube resists damage and rejects Barrier Intruder. The GM adjudicates other effects that would destroy, see into, or invade the cube.")
+    mark(perfect, "partial")
+
+
+TECHNIQUES["_perfect-cube-cast"] = perfect_cube_cast
+
+
+def blazing_courage_conflagration(S):
+    item = S.get("Maximum: Conflagration", technique="Blazing Courage")
+    cone = item["system"]["activities"]["PjW4MhuJXtZcWTEL"]
+    cone["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    effect = next(e for e in item["effects"] if e["_id"] == "9ATjKQTt50dNppjs")
+    effect["flags"]["jjk5e"]["conflagrationBurns"] = True
+    effect["duration"] = {}
+    effect["changes"][0]["value"] = "+JJKORIGINPROF"
+    note(item, "Use a melee weapon to emit the cone. A failed save knocks the target prone. If the result is at least 5 below the CE DC, apply Severe Burns from the follow-up card. Fire damage gains the caster's proficiency bonus until the target completes a long rest.")
+    mark(item, "partial")
+
+
+TECHNIQUES["_blazing-courage-conflagration"] = blazing_courage_conflagration
+
+
+def blazing_courage_reversal(S):
+    weapon = S.get("Freezing Resolve", technique="Blazing Courage")
+    aura = S.get("Mantle of Resolve", technique="Blazing Courage")
+    for item in (weapon, aura):
+        item["system"]["source"].update({"book": "CT Reversals", "page": "5"})
+        mark(item, "partial")
+    for effect in weapon["effects"]:
+        spent = next(c["value"] for c in effect["changes"] if c["key"] == "flags.jjk5e.freezing")
+        damage = next(c for c in effect["changes"] if c["key"] == "system.bonuses.mwak.damage")
+        damage["value"] = f"+ ({spent} * (1 + min(1, floor(@details.level / 6))))d{DIE_BY_LEVEL_3}[cold]"
+        effect["description"] = "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>"
+    note(weapon, "Spend an even number of CE between 2 and twice your chosen CE modifier, with a minimum cap of 2. The GM chooses the held melee weapon and adjudicates the temporary repair.")
+    activate = aura["system"]["activities"]["xROz3gAcBRYclR9H"]
+    pulse = aura["system"]["activities"]["8ixahN2Y5m7p7wWo"]
+    aura["flags"]["jjk5e"]["mantleOfResolve"] = {"activate": activate["_id"], "pulse": pulse["_id"]}
+    effect = next(e for e in aura["effects"] if e["_id"] == activate["effects"][0]["_id"])
+    effect["flags"]["jjk5e"]["mantleOfResolveDice"] = True
+    pulse["target"]["affects"].update({"type": "creature", "choice": True})
+    pulse["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    pulse["damage"]["parts"][0]["custom"]["formula"] = f"(@jjk.resolveDice)d{DIE_BY_LEVEL_3}"
+    pulse["description"] = {"chatFlavor": "Resolve the pulse for creatures that enter the ring or start their turn there. A failed Constitution save also reduces speed to 0. The table tracks when creatures enter and how long they stay frozen."}
+    note(aura, "The 6 CE activation requires Freezing Resolve. The aura records the cold dice when it is applied and offers the same damage after the weapon effect ends, while the aura remains active.")
+
+
+TECHNIQUES["_blazing-courage-reversal"] = blazing_courage_reversal
+
+
+def fire_of_the_heart_pulse(S):
+    item = S.get("Domain Expansion: Fire of the Heart", technique="Blazing Courage")
+    pulse = act(item, "XvOjzGkK9xeig97f", "utility", "Initiative 20: Mantle of Courage", "special",
+                target={"affects": {"type": "creature", "choice": True}, "override": True})
+    pulse["description"] = {"chatFlavor": "Choose creatures inside this domain. The GM uses one Mantle of Courage damage roll against all eligible targets without a saving throw."}
+    item["flags"]["jjk5e"]["fireHeartPulse"] = pulse["_id"]
+    free(item, pulse)
+    note(item, "At initiative 20 select creatures in your domain and use the GM card. The pulse uses maximum Ignition and honors domain wards. The sure-hit setting covers equipped melee weapons for eligible targets. The GM adjudicates maximum Ignition weapon damage.")
+    mark(item, "partial")
+
+
+TECHNIQUES["_fire-of-the-heart-pulse"] = fire_of_the_heart_pulse
 
 
 if __name__ == "__main__":
