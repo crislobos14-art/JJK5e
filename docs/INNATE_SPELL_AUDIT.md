@@ -212,13 +212,23 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Voracity (relevo de Claude)
+## Auditoría global de técnicas — lote 3 (Claude)
 
-Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Digestion, Maximum: Body of the Devourer, dominio) y sus dotes de técnica; *CT Reversals*, «Indigestion».
+Barridos de costes, duraciones, alcances y topes de escalado contra *JJK 5e V.6*. En dnd5e, `consumption.scaling.max` es el **valor** máximo del escalado (1 + EM extra), así que «EM adicional hasta N» se escribe `1 + N`.
 
-- **Digestion (6.º):** Hunger of the Accursed y Regurgitation cuestan 1 EM menos. Antes había que ajustarlo a mano; ahora lo aplica `costWithItem` (3 → 2 y 4 → 3) mientras tengas Digestion.
-- Sigue en manos del DJ: qué habilidad se roba y su forma, las 24 horas y el límite de criaturas desde el 6.º, las ventajas de Digestion (Efficiency, Output, Speed, Reinforcement, Instinct), la hoja de Body of the Devourer y los PG temporales de Gourmand.
-- Revisado sin cambios: Body of the Devourer (2 × VD en EM, con escalado), Indigestion (velocidad a la mitad y salvación de CON al final del turno), Cannibalism y Necrophage.
+| Técnica | Fallo | Arreglo |
+|---|---|---|
+| Cursed Cannon | Granite Blast, Grape Choux y Granita Lusso permitían 1 EM extra menos que el mod. de EM. | Tope `1 + mod. de EM`. |
+| Faceless God | Madness Enhancement permitía 1 EM extra menos que la competencia. | Tope `1 + competencia`. |
+| Mythical Beast Amber | Cursed Beam permitía 3 EM extra en vez de 4. | Tope 5. |
+| Teleportation (dote Offensive Shunt) | Tope de un paso menos y escalado disponible antes del 6.º. | `1 + competencia` desde el 6.º. |
+| Disaster Storms | Storm Creation dejaba gastar 2 EM de más y el radio no crecía. | Tope `1 + competencia`; `radiusPerStep` acepta `{ base, per }` (10 pies + 5 por EM extra). |
+| Tool Manipulation | Wind Scythe desde una Floating Tool (+1 EM) no existía. | Actividad de 4 EM con los mismos dados por nivel. |
+| Voracity | Las habilidades devoradas duraban 1 hora siempre; el manual da 24 horas desde el 6.º. | Nuevo `flags.jjk5e.durationByLevel` (`[[nivel, rondas], …]`). |
+| Blood Manipulation (dote Supernova) | La esfera tenía alcance 10 pies y sin plantilla. | Alcance 30 pies y explosión de 10 pies de radio. |
+| Explosive Flesh (dote Bites the Dust) | Sin plantilla de 20 pies y tope `floor(competencia / 2)` en vez de 1 + mitad redondeada hacia arriba. | Plantilla de 20 pies y tope `1 + ceil(competencia / 2)`. |
+
+Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrage (total hasta el mod.), Epic Solo y Fate Manipulation (redacción ambigua). Glass Weakening y Midnight Armor son de Black Box, en manos de Codex.
 
 ## Inventario por técnica
 
@@ -302,7 +312,7 @@ Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Dige
 | Cursed Centipede | 1 | utility:Bonus Action (3 CE); utility:Bonus Action (free once per long rest) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-centipede_21lnu8kbAphhST0q.json) |
 | Earthquake | 6 | save:Action (3 CE); save:Bonus Action with centipede summoned (3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/earthquake_DkEVmnT5xCcHJWzN.json) |
 | Hundred Leg Catastrophe | 11 | attack:Action (8 CE); save:Pushed or pulled 30 ft and prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hundred-leg-catastrophe_k2z0gWagLw0keUWh.json) |
-| Domain Expansion: Oomukade Banzai | 18 | utility:Initiative 20: centipedes restrain everyone; utility:Expand Domain (20 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-oomukade-banzai_AL362dkbXUfLAD8r.json) |
+| Domain Expansion: Oomukade Banzai | 18 | utility:Initiative 20: centipedes restrain everyone; utility:Expand Domain (20 CE); damage:Centipedes assist: +2d10 on an attack vs a restrained creature | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-oomukade-banzai_AL362dkbXUfLAD8r.json) |
 
 ### Clone (4 spells)
 
@@ -537,7 +547,7 @@ Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Dige
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Instantaneous Movement | 3 | utility:Gain a Jin charge (start of turn, 1 CE or forgo movement); utility:Spend a charge: +10 ft speed, triple jump; utility:Spend charges: move 10 ft each (reaction, no OA) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/instantaneous-movement_Wk2tHOObH8Up9ocX.json) |
+| Instantaneous Movement | 3 | utility:Gain a Jin charge (start of turn, 1 CE or forgo movement); utility:Spend a charge: +10 ft speed, triple jump; utility:Spend charges: move 10 ft each (reaction, no OA; scale = extra charges) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/instantaneous-movement_Wk2tHOObH8Up9ocX.json) |
 | Fist of Explosive Power | 6 | save:Blunt blast: 15-ft cone, CON (3 CE); save:Edged blast: 30-ft line, DEX (3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/fist-of-explosive-power_Qg7EnOsToGuy1kOy.json) |
 | Maximize Potential Energy | 11 | utility:Give Jin charges by touch (up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximize-potential-energy_9mtD8EPd3LMxJE3R.json) |
 | Domain Expansion: Hall of Divine Bagua | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: negative Jin on all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-hall-of-divine-bagua_WwelZoITRpIds1NY.json) |
@@ -943,7 +953,7 @@ Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Dige
 |---|---:|---|---|---|
 | Guided Control | 1 | utility:Imbue held tool (1 CE per hour, up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/guided-control_st3cozIWTsDaaE5B.json) |
 | Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE with Floating Tool Improvement); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
-| Wind Scythe | 6 | save:Action (3 CE); utility:11th: knocked prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
+| Wind Scythe | 6 | save:From an imbued tool you hold (3 CE); utility:11th: knocked prone; save:From a Floating Tool within 60 ft (4 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
 | Combat Tool Improvement | 6 | utility:Tool guard (reaction): +AC by size; heal:Tool guard: reduce damage (2d6 medium) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/combat-tool-improvement_tqugDcnrPlxkDgBx.json) |
 | Tool Mastery | 11 | utility:Command two Floating Tools (bonus action); utility:Grant advantage to an attack with your imbued tool (reaction) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/tool-mastery_c2w7ELQ8oGbTnvyF.json) |
 | Domain Expansion: Tsukumogami Spirit World | 18 | utility:Expand Domain (20 CE); utility:Domain: others' weapon attacks miss; utility:Initiative 20: all Floating Tools attack (or Wind Scythe) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-tsukumogami-spirit-worl_zZKvJON3anKgwIvl.json) |

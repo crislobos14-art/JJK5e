@@ -125,7 +125,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f2b2950659",
+   "rev": "1532a192a7",
    "costWithItem": {
     "nCXaUY7ZzL3xGLo4": {
      "items": [
@@ -160,7 +160,17 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Voracity"
+     "technique": "Voracity",
+     "durationByLevel": [
+      [
+       1,
+       600
+      ],
+      [
+       6,
+       14400
+      ]
+     ]
     }
    },
    "_key": "!items.effects!i2elcnfEM3PqD4Xu.ymdyNrrD7kg8pKma"

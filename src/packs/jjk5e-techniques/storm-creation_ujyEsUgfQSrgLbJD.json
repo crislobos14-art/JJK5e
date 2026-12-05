@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "3 + @prof"
+      "max": "1 + @prof"
      },
      "spellSlot": false
     },
@@ -71,10 +71,6 @@
     "effects": [
      {
       "_id": "xb6NIuuTd01v8ftr",
-      "onSave": false
-     },
-     {
-      "_id": "u4oWmeI1HnqO2pfa",
       "onSave": false
      }
     ],
@@ -143,11 +139,22 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "7a8075ea8b",
+   "rev": "6b8e7758d5",
    "blockedBy": {
     "names": [
      "Sunny Day"
     ]
+   },
+   "selfEffects": {
+    "r4vulKLiD0Z95JXC": [
+     "u4oWmeI1HnqO2pfa"
+    ]
+   },
+   "radiusPerStep": {
+    "r4vulKLiD0Z95JXC": {
+     "base": 10,
+     "per": 5
+    }
    }
   }
  },

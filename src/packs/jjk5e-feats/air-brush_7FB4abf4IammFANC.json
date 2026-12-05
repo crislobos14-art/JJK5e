@@ -49,12 +49,13 @@
    "ahsdDDLy7vI1nanY": {
     "_id": "ahsdDDLy7vI1nanY",
     "type": "attack",
-    "name": "Action (1 CE)",
+    "name": "Giant Ink Shikigami (1 CE, replaces an attack)",
     "sort": 100000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "Replaces one attack of the Attack action (once per turn)",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -127,7 +128,23 @@
    "forTechniques": [
     "Esoteric Art"
    ],
-   "rev": "285e2cc471"
+   "rev": "3d8b36a688",
+   "dmgScale": {
+    "ahsdDDLy7vI1nanY": [
+     [
+      1,
+      "3d10"
+     ],
+     [
+      6,
+      "4d10"
+     ],
+     [
+      11,
+      "5d10"
+     ]
+    ]
+   }
   }
  },
  "folder": "0WVL6in6ehAyEIQ5",

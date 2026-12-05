@@ -14609,6 +14609,15 @@ function resolveOverTimeDC(effect, data) {
       upd["duration.units"] = "rounds";
     } else upd["duration.rounds"] = rounds;
   }
+  if (Array.isArray(effect.flags?.jjk5e?.durationByLevel)) {
+    // [[level, rounds], …]: the highest tier the caster has reached (Hunger of the Accursed: 1 hour, 24 hours at 6th).
+    const level = Number(originLevel(effect)) || 0;
+    const tier = effect.flags.jjk5e.durationByLevel.filter(([lv]) => level >= Number(lv)).at(-1);
+    if (tier) {
+      if (fxV14()) { upd["duration.value"] = Number(tier[1]); upd["duration.units"] = "rounds"; }
+      else upd["duration.rounds"] = Number(tier[1]);
+    }
+  }
   if (effect.flags?.jjk5e?.durationPerScaling) {
     // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
     const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
@@ -20580,8 +20589,58 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 
 /* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */
 Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
-  const per = Number(activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id]);
+  // A number: feet per scaling value (Cursed Fog). { base, per }: base feet + per feet for each extra step (Storm Creation).
+  const rule = activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id];
+  const per = Number(typeof rule === "object" ? rule?.per : rule);
   if (!(per > 0) || !activity.target?.template?.type) return;
-  const value = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
-  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(per * value) });
+  const extra = Math.max(0, Number(usageConfig?.scaling) || 0);
+  const size = typeof rule === "object" ? (Number(rule.base) || 0) + per * extra : per * (1 + extra);
+  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(size) });
+});
+
+/* ======================================================================================================== */
+/*  Effects for the user only (flags.jjk5e.selfEffects = { activityId: [effectId] }): a template or targeted   */
+/*  activity grants them to its caster, never to the creatures it hits (V.6 Storm Creation)                   */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const ids = activity?.item?.flags?.[MODULE_ID]?.selfEffects?.[activity?.id];
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!Array.isArray(ids) || !ids.length || !actor?.isOwner) return;
+  const sources = ids.map((id) => activity.item.effects?.get?.(id) ?? activity.item.effects?.find?.((e) => e.id === id)).filter(Boolean);
+  if (!sources.length) return;
+  const names = new Set(sources.map((e) => e.name));
+  const stale = actor.effects.filter((e) => e.origin === activity.item.uuid && names.has(e.name)).map((e) => e.id);
+  const data = sources.map((source) => {
+    const d = source.toObject?.() ?? structuredClone(source);
+    delete d._id;
+    return { ...d, origin: activity.item.uuid, transfer: false, disabled: false };
+  });
+  Promise.resolve(stale.length ? actor.deleteEmbeddedDocuments("ActiveEffect", stale) : null)
+    .then(() => actor.createEmbeddedDocuments("ActiveEffect", data))
+    .catch((err) => reportError("self effects", err));
+});
+
+/* ======================================================================================================== */
+/*  Fa Jin — Instantaneous Movement gains and spends Jin charges (flags.jjk5e.jinUse = { activityId: n })      */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  const n = Number(activity?.item?.flags?.[MODULE_ID]?.jinUse?.[activity?.id]);
+  if (!n) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!jinItemOf(actor)) return;
+  const delta = n * (1 + Math.max(0, Number(usageConfig?.scaling) || 0));
+  if (delta < 0 && jinCharges(actor) < -delta) {
+    ui.notifications?.warn?.(t("Jin.NotEnough", { need: -delta, have: jinCharges(actor) }));
+    return false;
+  }
+  usageConfig.jjk5eJinDelta = delta;
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const delta = Number(usageConfig?.jjk5eJinDelta) || 0;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const item = jinItemOf(actor);
+  if (!delta || !item || !actor.isOwner) return;
+  const max = Number(item.system?.uses?.max) || 0;
+  const spent = Math.min(max, Math.max(0, (Number(item.system.uses.spent) || 0) - delta));
+  item.update({ "system.uses.spent": spent }).catch((err) => reportError("fa jin", err));
 });
