@@ -9308,6 +9308,33 @@ def blazing_courage_conflagration(S):
 TECHNIQUES["_blazing-courage-conflagration"] = blazing_courage_conflagration
 
 
+def blazing_courage_reversal(S):
+    weapon = S.get("Freezing Resolve", technique="Blazing Courage")
+    aura = S.get("Mantle of Resolve", technique="Blazing Courage")
+    for item in (weapon, aura):
+        item["system"]["source"].update({"book": "CT Reversals", "page": "5"})
+        mark(item, "partial")
+    for effect in weapon["effects"]:
+        spent = next(c["value"] for c in effect["changes"] if c["key"] == "flags.jjk5e.freezing")
+        damage = next(c for c in effect["changes"] if c["key"] == "system.bonuses.mwak.damage")
+        damage["value"] = f"+ ({spent} * (1 + min(1, floor(@details.level / 6))))d{DIE_BY_LEVEL_3}[cold]"
+        effect["description"] = "<p>At the base tier, add 2d6 per 2 CE spent. At 6th level add 2d8 per CE spent, and at 11th level add 2d10 per CE spent.</p>"
+    note(weapon, "Spend an even number of CE between 2 and twice your chosen CE modifier, with a minimum cap of 2. The GM chooses the held melee weapon and adjudicates the temporary repair.")
+    activate = aura["system"]["activities"]["xROz3gAcBRYclR9H"]
+    pulse = aura["system"]["activities"]["8ixahN2Y5m7p7wWo"]
+    aura["flags"]["jjk5e"]["mantleOfResolve"] = {"activate": activate["_id"], "pulse": pulse["_id"]}
+    effect = next(e for e in aura["effects"] if e["_id"] == activate["effects"][0]["_id"])
+    effect["flags"]["jjk5e"]["mantleOfResolveDice"] = True
+    pulse["target"]["affects"].update({"type": "creature", "choice": True})
+    pulse["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    pulse["damage"]["parts"][0]["custom"]["formula"] = f"(@jjk.resolveDice)d{DIE_BY_LEVEL_3}"
+    pulse["description"] = {"chatFlavor": "Resolve the pulse for creatures that enter the ring or start their turn there. A failed Constitution save also reduces speed to 0. The table tracks when creatures enter and how long they stay frozen."}
+    note(aura, "The 6 CE activation requires Freezing Resolve. The aura records the cold dice when it is applied and offers the same damage after the weapon effect ends, while the aura remains active.")
+
+
+TECHNIQUES["_blazing-courage-reversal"] = blazing_courage_reversal
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

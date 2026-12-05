@@ -615,6 +615,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.technique === "Black Box" && (activity.id === "UNgkJB1hNYCx1HyF" || flags.perfectCubeCast === activity.id) && scaling > darkCubeReinforcementCap(actor)) ||
     (scaling > 0 && flags?.technique === "Black Box" && activity.id === "nRKiEvk8BGn2WkHh" && scaling > Math.max(0, 2 * (actor ? ceMod(actor) : 0))) ||
     (flags?.technique === "Blazing Courage" && name === "Ignition" && Number(flags.ceCosts?.[activity.id]) > (Number(actor?.system?.attributes?.prof) || 0)) ||
+    (flags?.technique === "Blazing Courage" && name === "Freezing Resolve" && actor && Number(flags.ceCosts?.[activity.id]) > Math.max(2, 2 * ceMod(actor))) ||
     (flags?.technique === "Blazing Courage" && activity.id === "tOmjfZVwLHC54lbH" && !(Number(actor?.getFlag?.(MODULE_ID, "ignition")) > 0)) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
@@ -1330,6 +1331,9 @@ function reversalRequirements(actor, item) {
 }
 function reversalFollowUpAllowed(actor, activity) {
   if (!activity?.item?.flags?.jjk5e?.reversal) return true;
+  const mantle = activity.item.flags[MODULE_ID].mantleOfResolve;
+  if (mantle && activity.id === mantle.activate) return Number(actor?.getFlag?.(MODULE_ID, "freezing")) > 0;
+  if (mantle && activity.id === mantle.pulse) return mantleOfResolveDice(actor) > 0;
   if (activity.id === "HYyYEzjQxtbFtOSu") {
     return !!actor?.effects?.some(effect => effectOriginUuid(effect) === activity.item.uuid &&
       (effect.system?.type === "concentrating" || effect.statuses?.has?.("concentrating")) && liveWard(effect));
@@ -3492,7 +3496,10 @@ function domainPotencyPart(actor, item, parts) {
 }
 
 function onPreRollDamage(config, message) {
-  const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
+  const activity = config?.subject;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id && activity.item?.flags?.[MODULE_ID]?.mantleOfResolve?.pulse === activity.id &&
+      !reversalFollowUpAllowed(actor, activity)) return false;
   if (isZeroHourPulse(config?.subject)) {
     const opening = originatingActivityCard(message)?.flags?.[MODULE_ID]?.zeroHourOpening ??
       message?.data?.flags?.[MODULE_ID]?.zeroHourOpening;
@@ -3634,6 +3641,7 @@ const FINISHING_DOMAINS = new Set();
  */
 function jjkConsumptionGate(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.item?.flags?.[MODULE_ID]?.mantleOfResolve && !reversalFollowUpAllowed(actor, activity)) return false;
   if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
   if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) return false;
   if (isMimicryReplication(activity) && !mimicryPlan(actor, activity, usageConfig)) return false;
@@ -5980,7 +5988,15 @@ function jjkRollData(actor) {
   const prof = Number(actor.system?.attributes?.prof) || 0;
   const pool = findPool(actor);
   const cescore = Number(actor.system?.abilities?.[ability]?.value) || 0;
-  return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0, cemax: pool ? poolMax(pool) : 0 };
+  return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0,
+    cemax: pool ? poolMax(pool) : 0, resolveDice: mantleOfResolveDice(actor) };
+}
+
+function mantleOfResolveDice(actor) {
+  return actor?.effects?.reduce((dice, effect) => {
+    const recorded = effect.flags?.[MODULE_ID]?.mantleOfResolveDice;
+    return Number.isSafeInteger(recorded) && recorded > 0 && liveWard(effect) ? recorded : dice;
+  }, 0) ?? 0;
 }
 Hooks.once("setup", () => {
   const proto = CONFIG.Actor?.documentClass?.prototype;
@@ -14533,6 +14549,11 @@ function resolveOverTimeDC(effect, data) {
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  if (effect.flags?.[MODULE_ID]?.mantleOfResolveDice === true) {
+    const spent = Number(effect.parent.getFlag(MODULE_ID, "freezing"));
+    upd["flags.jjk5e.mantleOfResolveDice"] = Number.isSafeInteger(spent) && spent > 0 ?
+      spent * (characterLevel(effect.parent) >= 6 ? 2 : 1) : 0;
+  }
   if (effect.flags?.[MODULE_ID]?.lightFall && CONFIG.DND5E?.damageTypes?.falling) {
     const changes = effChanges(effect);
     if (!changes.some(change => change.key === "system.traits.di.value" && change.value === "falling")) {

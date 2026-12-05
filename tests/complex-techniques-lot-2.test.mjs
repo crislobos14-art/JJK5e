@@ -444,6 +444,52 @@ test("Blazing Courage checks the Ignition proficiency cap and requires active Ig
   assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").blocked, null);
 });
 
+test("Freezing Resolve uses the chosen CE cap and Mantle preserves the activation's cold dice", async () => {
+  const env = createEnv();
+  await env.boot();
+  const mantleSource = structuredClone(technique("Mantle of Resolve"));
+  mantleSource.flags.jjk5e.gmGranted = true;
+  const actor = env.addActor({ flags: { jjk5e: { ceAbility: "wis" } },
+    system: { details: { level: 6 }, abilities: { wis: { value: 14 }, cha: { value: 20 } } },
+    items: [structuredClone(technique("Freezing Resolve")), mantleSource,
+      { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "10", spent: 0 } } }] });
+  const [weapon, mantle] = ["Freezing Resolve", "Mantle of Resolve"].map(name => actor.items.find(item => item.name === name));
+  const activity = (item, id) => ({ ...item.system.activities[id], actor, item, id });
+  const quote = ce => env.jjk.activityEnergyProfile(actor, activity(weapon,
+    Object.keys(weapon.flags.jjk5e.ceCosts).find(id => weapon.flags.jjk5e.ceCosts[id] === ce)));
+  assert.equal(quote(4).blocked, null);
+  assert.equal(quote(6).blocked, "invalid");
+  actor.system.abilities.wis.mod = 0;
+  assert.equal(quote(2).blocked, null);
+  assert.equal(quote(4).blocked, "invalid");
+  const { activate, pulse } = mantle.flags.jjk5e.mantleOfResolve;
+  const aura = activity(mantle, activate), cold = activity(mantle, pulse);
+  assert.equal(aura.activation.type, "action");
+  assert.equal(mantle.flags.jjk5e.ceCosts[activate], 6);
+  const gate = subject => env.Hooks.call("dnd5e.preActivityConsumption", subject, {}, {});
+  assert.equal(gate(aura), false);
+  await actor.setFlag("jjk5e", "freezing", 4);
+  assert.equal(gate(aura), true);
+  assert.equal(gate(cold), false);
+  const source = technique("Mantle of Resolve").effects.find(effect => effect.flags.jjk5e.mantleOfResolveDice);
+  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [structuredClone(source)]);
+  let updates;
+  effect.updateSource = data => { updates = data; };
+  env.jjk.resolveOverTimeDC(effect, effect);
+  await effect.update(updates);
+  assert.equal(actor.getRollData().jjk.resolveDice, 8);
+  await actor.unsetFlag("jjk5e", "freezing");
+  assert.equal(actor.getRollData().jjk.resolveDice, 8);
+  assert.equal(gate(cold), true);
+  assert.equal(cold.target.affects.type, "creature");
+  assert.equal(cold.save.dc.formula, "@jjk.cedc");
+  assert.equal(cold.damage.onSave, "half");
+  assert.equal(cold.effects[0].onSave, false);
+  await effect.delete();
+  assert.equal(actor.getRollData().jjk.resolveDice, 0);
+  assert.equal(env.jjk.onPreRollDamage({ subject: cold }, {}), false);
+});
+
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
   const env = createEnv();
   await env.boot();

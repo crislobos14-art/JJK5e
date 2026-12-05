@@ -219,7 +219,14 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Perfect Cube · V.6 p. 60 | Una acción cuesta 7 EM e incluye los cinco refuerzos del suplemento de 5 EM. Los demás refuerzos conservan el tope habitual. El cubo resiste el daño tipado y sin tipo y rechaza Barrier Intruder. | Probar colocación, aplicación de la salvación y recarga de escena. El DJ adjudica visión y las habilidades especiales contra objetos, estructuras o barreras. |
 | Primordial Gap · V.6 p. 60 | Los Dark Cubes que el lanzador coloca dentro de su propio dominio activo se registran como Perfect Cubes sin cobrar el suplemento. | Queda registrar el pulso de iniciativa 20 con hasta tres cubos y retirarlos al cerrar el dominio. |
 | Ignition y Mantle of Courage · V.6 p. 61 | Se impide gastar sobre la competencia al usar Ignition. La activación de Mantle comprueba que Ignition esté activo antes de gastar 3 EM. | Probar el efecto activo en Foundry, las entradas al aura, la aplicación al arma elegida y los ataques desarmados. |
-| Maximum: Conflagration · V.6 p. 62 | El cono usa la CD de EM. La tarjeta de quemaduras graves registra la competencia del lanzador al aplicar el efecto y se retira cuando la víctima completa un descanso largo. | El DJ aplica la tarjeta solo si la salvación falla por 5 o más. Comprobar daño de fuego y expiración con dnd5e, Midi-QOL y DAE. La variante de Blazing Courage de Creeps and Curses V.3.1 p. 112 y Freezing Resolve de CT Reversals p. 5 se revisan por separado. |
+| Maximum: Conflagration · V.6 p. 62 | El cono usa la CD de EM. La tarjeta de quemaduras graves registra la competencia del lanzador al aplicar el efecto y se retira cuando la víctima completa un descanso largo. | El DJ aplica la tarjeta solo si la salvación falla por 5 o más. Comprobar daño de fuego y expiración con dnd5e, Midi-QOL y DAE. La variante de Blazing Courage de Creeps and Curses V.3.1 p. 112 tiene su propia progresión. |
+
+## Cursed Technique Overhaul — lote 20
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Freezing Resolve · CT Reversals p. 5 | El gasto usa la característica de EM elegida, con un máximo de dos veces el modificador y un mínimo de 2 EM para ese máximo. El texto cambia la unidad al nivel 6. Aplica 2d6 por cada 2 EM en el tramo base, 2d8 por EM a nivel 6 y 2d10 por EM a nivel 11. | Comprobar los dados en la tirada de arma. El DJ identifica el arma sostenida y aplica la reparación temporal de la hoja. |
+| Mantle of Resolve · CT Reversals p. 5 | La acción cuesta 6 EM y requiere Freezing Resolve. El aura conserva el número de dados registrado al aplicarse, permite elegir cualquier criatura y usa la CD de EM. La mitad de daño y el efecto de velocidad 0 se separan según el resultado de la salvación. | El DJ comprueba entrada e inicio de turno en el aura y adjudica cuánto dura la inmovilización. Probar el flujo con y sin Midi-QOL y DAE. |
 
 ## Inventario por técnica
 
