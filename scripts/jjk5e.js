@@ -1739,7 +1739,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Amber.Unavailable"));
       return false;
     }
-    if (!facelessActivityAllowed(actor, activity)) return false;
+    if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
     if (facelessActivity(activity, "rumination") && !prepareRumination(actor, messageConfig, activity)) return false;
     if (!actionGate(actor,activity)) {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
@@ -1852,6 +1852,7 @@ function registerActivityHooks() {
       await endVoidStepsInvisibility(actor);
     }
     if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
+    if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
     if (abyss) await postAbyssPlan(actor, activity, abyss);
     if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
       await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
@@ -3424,6 +3425,11 @@ function domainPotencyPart(actor, item, parts) {
 
 function onPreRollDamage(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
+  if (isZeroHourPulse(config?.subject)) {
+    const opening = originatingActivityCard(message)?.flags?.[MODULE_ID]?.zeroHourOpening ??
+      message?.data?.flags?.[MODULE_ID]?.zeroHourOpening;
+    if (!canUseDomainActivity(actor, config.subject) || (opening && opening !== getDomain(actor)?.openingId)) return false;
+  }
   // Technique counters (charges, Hair Pin dice, Tsunami) set the dice count first: crits and potency build on it.
   try {
     if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
@@ -3555,9 +3561,9 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
-  if (!facelessActivityAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
-    const actor = activity.actor ?? activity.item?.actor;
     const plan = abyssUsePlan(actor, activity, usageConfig);
     if (!plan || plan.count > abyssAvailable(actor, plan.limited)) return false;
   }
@@ -6592,6 +6598,8 @@ Hooks.once("ready", async () => {
       incompleteDomainSave(config, message);
       const rumination = ruminationFromRoll(message);
       if (rumination?.disadvantage && config?.subject?.uuid === rumination.target) config.disadvantage = true;
+      if (["int", "wis", "cha"].includes(config?.ability) && config?.subject?.effects?.some(effect =>
+        effect.flags?.[MODULE_ID]?.faceOfWisdom && liveWard(effect))) config.advantage = true;
     } catch (err) { reportError("technique save", err); }
   });
   Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
@@ -11349,6 +11357,39 @@ function domainProfileTargets(actor, targets) {
   if (!state?.open || state.lethal === false || (!state.incomplete && sureHitBlocked(actor))) return [];
   return [...new Map([...targets].filter((tk) => insideDomain(state,tk) && !domainWard(tk) &&
     (tk?.actor ?? tk?.document?.actor)?.uuid && !barrierMarkerMeta(tk)).map((tk) => [(tk?.actor ?? tk?.document?.actor).uuid, tk])).values()];
+}
+
+function domainPulseStamp(actor) {
+  const combat = game.combat;
+  return combat?.started ? `${getDomain(actor)?.openingId}:${combat.id}:${combat.round}` : null;
+}
+
+function domainPulseAllowed(actor, activity, flag, maxTargets = Infinity) {
+  if (!canUseDomainActivity(actor, activity)) return false;
+  const stamp = domainPulseStamp(actor);
+  if (stamp && actor.getFlag(MODULE_ID, flag) === stamp) return false;
+  const targets = [...(game.user?.targets ?? [])];
+  return targets.length > 0 && targets.length <= maxTargets && domainProfileTargets(actor, targets).length === targets.length;
+}
+
+async function recordDomainPulse(actor, flag) {
+  const stamp = domainPulseStamp(actor);
+  if (stamp) await actor.setFlag(MODULE_ID, flag, stamp);
+}
+
+const isZeroHourPulse = (activity) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.zeroHourPulse === activity.id;
+
+function zeroHourUseAllowed(actor, activity, messageConfig) {
+  if (!isZeroHourPulse(activity)) return true;
+  if (!domainPulseAllowed(actor, activity, "zeroHourPulse", 3)) {
+    ui.notifications.warn(t("ShadowKiller.ZeroHourTargets"));
+    return false;
+  }
+  if (messageConfig) {
+    messageConfig.data ??= {};
+    foundry.utils.setProperty(messageConfig.data, `flags.${MODULE_ID}.zeroHourOpening`, getDomain(actor)?.openingId);
+  }
+  return true;
 }
 
 const CHAOS_USE_PENDING = new Set();
@@ -17166,37 +17207,112 @@ function originActor(effect) { return originItem(effect)?.actor ?? null; }
 
 const facelessActivity = (activity, key) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.facelessActivities?.[key] === activity.id;
 
-function facelessTurn(perRound = false) {
+function facelessTurn() {
   const combat = game.combat;
   if (!combat?.started) return null;
-  return perRound ? `${combat.id}:${combat.round}` : `${combat.id}:${combat.round}:${combat.turn}`;
+  return `${combat.id}:${combat.round}:${combat.turn}`;
 }
 
 function facelessActivityAllowed(actor, activity) {
-  const enhancement = facelessActivity(activity, "enhancement");
-  if (!enhancement && !facelessActivity(activity, "theia")) return true;
-  const targets = [...(game.user?.targets ?? [])];
-  if (enhancement) {
+  if (facelessActivity(activity, "wisdom") && activeMadnessInducement(actor) ||
+      facelessActivity(activity, "madness") && activeFaceOfWisdom(actor)) {
+    ui.notifications.warn(t("Corruption.WisdomConflict"));
+    return false;
+  }
+  if (facelessActivity(activity, "shareWisdom")) {
+    const targets = [...(game.user?.targets ?? [])];
+    if (activeFaceOfWisdom(actor) && targets.length && targets.every(token => wisdomRecipientAllowed(actor, token))) return true;
+    ui.notifications.warn(t("Corruption.WisdomTargets"));
+    return false;
+  }
+  if (facelessActivity(activity, "aura") && !activeMadnessInducement(actor)) {
+    ui.notifications.warn(t("Corruption.AuraInactive"));
+    return false;
+  }
+  if (facelessActivity(activity, "enhancement")) {
     const turn = facelessTurn();
-    const active = actor?.effects?.some(effect => liveWard(effect) && effect.flags?.[MODULE_ID]?.madnessInducement);
-    if (active && targets.length === 1 && targets[0]?.actor && (!turn || actor.getFlag(MODULE_ID, "madnessHitTurn") !== turn)) return true;
+    const targets = [...(game.user?.targets ?? [])];
+    if (activeMadnessInducement(actor) && targets.length === 1 && targets[0]?.actor && (!turn || actor.getFlag(MODULE_ID, "madnessHitTurn") !== turn)) return true;
     ui.notifications.warn(t("Corruption.EnhancementUnavailable"));
     return false;
   }
-  const state = getDomain(actor);
-  const round = facelessTurn(true);
-  const used = round && actor?.getFlag?.(MODULE_ID, "theiaPulse") === `${state?.openingId}:${round}`;
-  if (!used && canUseDomainActivity(actor, activity) && targets.length && domainProfileTargets(actor, targets).length === targets.length) return true;
-  ui.notifications.warn(t("Corruption.TheiaUnavailable"));
-  return false;
+  if (facelessActivity(activity, "theia") && !domainPulseAllowed(actor, activity, "theiaPulse")) {
+    ui.notifications.warn(t("Corruption.TheiaUnavailable"));
+    return false;
+  }
+  return true;
 }
 
 async function recordFacelessActivity(actor, activity) {
+  if (facelessActivity(activity, "wisdom")) return startFaceOfWisdom(actor, activity);
+  if (facelessActivity(activity, "theia")) return recordDomainPulse(actor, "theiaPulse");
   const turn = facelessTurn();
-  if (!turn) return;
-  if (facelessActivity(activity, "enhancement")) await actor.setFlag(MODULE_ID, "madnessHitTurn", turn);
-  if (facelessActivity(activity, "theia")) await actor.setFlag(MODULE_ID, "theiaPulse", `${getDomain(actor)?.openingId}:${facelessTurn(true)}`);
+  if (turn && facelessActivity(activity, "enhancement")) await actor.setFlag(MODULE_ID, "madnessHitTurn", turn);
 }
+
+const activeMadnessInducement = (actor) => actor?.effects?.some(effect => liveWard(effect) && (
+  effect.flags?.[MODULE_ID]?.madnessInducement ||
+  (baseName(effect) === "Madness Inducement" && originActor(effect)?.uuid === actor.uuid)));
+
+const wisdomTime = () => Number(game.time?.worldTime) || 0;
+const activeFaceOfWisdom = (actor) => actor?.effects?.find(effect =>
+  liveWard(effect) && Number(effect.flags?.[MODULE_ID]?.faceOfWisdomUntil) > wisdomTime());
+
+function wisdomRecipientAllowed(actor, token) {
+  const target = token?.actor ?? token?.document?.actor;
+  if (!actor || !target || target.uuid === actor.uuid) return false;
+  const source = actor.token?.object ?? actorToken(actor);
+  return !source?.center || !token.center || tokenDistance(source, token) <= 30;
+}
+
+async function startFaceOfWisdom(actor, activity) {
+  if (!actor?.isOwner || activeMadnessInducement(actor)) return;
+  const template = activity.item.effects.find(effect => effect.flags?.[MODULE_ID]?.faceOfWisdom);
+  if (!template) return;
+  const previous = activeFaceOfWisdom(actor);
+  const data = template.toObject();
+  const secondsPerUnit = { round: 6, minute: 60, hour: 3600, day: 86400 };
+  const seconds = Number(activity.duration?.value) * (secondsPerUnit[activity.duration?.units] ?? 1) || 120;
+  delete data._id;
+  data.origin = activity.item.uuid;
+  data.duration = { seconds };
+  data.flags[MODULE_ID].faceOfWisdomUntil = wisdomTime() + seconds;
+  const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+  if (created && previous) await safeDelete(previous);
+}
+
+function prepareFaceOfWisdomEffect(effect) {
+  const flags = effect.flags?.[MODULE_ID];
+  const target = effect.parent;
+  if (!flags?.faceOfWisdom || target?.documentName !== "Actor") return;
+  const caster = originActor(effect);
+  if (flags.faceOfWisdomUntil) {
+    if (activeMadnessInducement(target)) return false;
+    return;
+  }
+  const source = activeFaceOfWisdom(caster);
+  if (!source || target.uuid === caster.uuid) return false;
+  const token = target.token?.object ?? actorToken(target);
+  if (token && !wisdomRecipientAllowed(caster, token)) return false;
+  const duration = fxData({ duration: { seconds: source.flags[MODULE_ID].faceOfWisdomUntil - wisdomTime() } }).duration;
+  effect.updateSource({ duration, "flags.dnd5e.dependentOn": source.uuid });
+}
+
+Hooks.on("preCreateActiveEffect", effect => {
+  const flags = effect.flags?.[MODULE_ID];
+  if (flags?.madnessInducement && activeFaceOfWisdom(effect.parent)) return false;
+  if (flags?.madnessCap && !flags.madnessPerStep) {
+    const item = originItem(effect);
+    if (item?.flags?.[MODULE_ID]?.facelessActivities?.aura && !activeMadnessInducement(item.actor)) return false;
+  }
+  return prepareFaceOfWisdomEffect(effect);
+});
+
+Hooks.on("updateActiveEffect", (effect, changes) => {
+  if (changes?.disabled !== true || !effect.flags?.[MODULE_ID]?.faceOfWisdomUntil || !isActiveGM()) return;
+  const dependents = (effect.getDependents?.() ?? []).filter(entry => entry.flags?.[MODULE_ID]?.faceOfWisdom);
+  return Promise.all(dependents.map(safeDelete));
+});
 
 function prepareRumination(actor, messageConfig, activity) {
   const targets = [...(game.user?.targets ?? [])];
@@ -17222,10 +17338,14 @@ function prepareRumination(actor, messageConfig, activity) {
   return true;
 }
 
-function ruminationFromRoll(message) {
+function originatingActivityCard(message) {
   const data = message?.data;
   const origin = data?.system?.origin ?? data?.flags?.dnd5e?.originatingMessage ?? data?.["flags.dnd5e.originatingMessage"];
-  return game.messages?.get?.(origin)?.flags?.[MODULE_ID]?.rumination ?? data?.flags?.[MODULE_ID]?.rumination;
+  return origin ? game.messages?.get?.(origin) : null;
+}
+
+function ruminationFromRoll(message) {
+  return originatingActivityCard(message)?.flags?.[MODULE_ID]?.rumination ?? message?.data?.flags?.[MODULE_ID]?.rumination;
 }
 
 const ruminationFormula = (dice) => dice ? `${dice}d10` : "0";
@@ -17239,7 +17359,8 @@ function ruminationDamage(config, message) {
 }
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
-  if (!message.flags?.[MODULE_ID]?.rumination || game.modules.get("midi-qol")?.active || !String(game.system?.version).startsWith("5.")) return;
+  const jjk = message.flags?.[MODULE_ID];
+  if (!(jjk?.rumination || jjk?.zeroHourOpening) || midiActive() || !String(game.system?.version).startsWith("5.")) return;
   const flags = message.flags.dnd5e;
   let activity;
   try {
@@ -17247,12 +17368,12 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     activity = item?.system?.activities?.get?.(flags?.activity?.id) ??
       (flags?.activity?.uuid && fromUuidSync(flags.activity.uuid));
   } catch { return; }
-  if (!activity?.item?.isOwner || !facelessActivity(activity, "rumination")) return;
+  if (!activity?.item?.isOwner || !(facelessActivity(activity, "rumination") || isZeroHourPulse(activity))) return;
   html?.querySelector?.("[data-action=rollDamage]")?.addEventListener("click", event => {
     event.preventDefault();
     event.stopImmediatePropagation();
     activity.rollDamage({ event }, {}, { data: { "flags.dnd5e.originatingMessage": message.id, "flags.dnd5e.targets": flags.targets } })
-      .catch(err => reportError("rumination damage", err));
+      .catch(err => reportError("technique card damage", err));
   }, { capture: true });
 });
 

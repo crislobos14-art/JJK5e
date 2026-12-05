@@ -572,6 +572,139 @@ test("Shadow Strike can cast Minor Illusion as an action within 5 feet without s
   assert.equal(illusion.consumption.spellSlot, false);
 });
 
+test("Zero Hour checks the opening, eligible creatures, and once-per-round use", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Domain Expansion: Zero Hour");
+  const caster = env.addActor({ items: [structuredClone(source)] });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const id = source.flags.jjk5e.zeroHourPulse;
+  const activity = item.system.activities[id];
+  activity.id = id;
+  const pulse = { ...activity, item, actor: caster };
+  const scene = { id: "zero-hour", grid: { size: 100, distance: 5 }, tokens: [] };
+  env.game.scenes.set(scene.id, scene);
+  const targets = [0, 1, 2, 3].map(n => ({
+    actor: env.addActor(), parent: scene, x: n * 100, y: 0, width: 1, height: 1
+  }));
+  scene.tokens.push(...targets);
+  env.game.user.targets = new Set(targets.slice(0, 3));
+  env.game.combat = { id: "fight", started: true, round: 1 };
+
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), false);
+  assert.equal(env.jjk.onPreRollDamage({ subject: pulse }, {}), false);
+  const ward = await env.jjk.setKindEffect(caster, "domain", { name: "Zero Hour", flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  const opening = { open: true, openingId: "zero-1", domainItemUuid: item.uuid, sceneId: scene.id, x: 0, y: 0, radius: 30 };
+  await env.jjk.setDomain(caster, opening);
+  const activation = {};
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse, activation), true);
+  env.game.messages = new Map([["zero-card", { flags: activation.data.flags }]]);
+  const damage = { data: { system: { origin: "zero-card" } } };
+  env.game.user.targets.add(targets[3]);
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), false);
+  env.game.user.targets.delete(targets[3]);
+  targets[0].x = 1000;
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), false);
+  targets[0].x = 0;
+  const defense = await env.jjk.setKindEffect(targets[0].actor, "fallingBlossomDefense", { name: "Falling Blossom" });
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), false);
+  await defense.delete();
+  await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), false);
+  env.game.combat.round++;
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), true);
+  await env.jjk.recordDomainPulse(caster, "zeroHourPulse");
+  await env.jjk.setDomain(caster, { ...opening, openingId: "zero-2" });
+  assert.equal(env.jjk.zeroHourUseAllowed(caster, pulse), true);
+  assert.equal(env.jjk.onPreRollDamage({ subject: pulse }, damage), false);
+  await ward.delete();
+  assert.equal(env.jjk.onPreRollDamage({ subject: pulse }, {}), false);
+});
+
+test("Face of Wisdom protects its caster and blocks their own Madness Inducement in both directions", async () => {
+  const env = createEnv();
+  await env.boot();
+  const face = technique("Face of Wisdom"), madness = technique("Madness Inducement");
+  const caster = env.addActor({ items: [structuredClone(face), structuredClone(madness)] });
+  const [faceItem, madnessItem] = [face, madness].map(source => caster.items.find(item => item.name === source.name));
+  const faceId = face.flags.jjk5e.facelessActivities.wisdom, madnessId = madness.flags.jjk5e.facelessActivities.madness;
+  const activate = { ...face.system.activities[faceId], id: faceId, item: faceItem, actor: caster };
+  const induce = { ...madness.system.activities[madnessId], id: madnessId, item: madnessItem, actor: caster };
+  const auraId = madness.flags.jjk5e.facelessActivities.aura;
+  const aura = { ...madness.system.activities[auraId], id: auraId, item: madnessItem, actor: caster };
+  env.game.time = { worldTime: 100 };
+  assert.equal(env.jjk.activityEnergyProfile(caster, activate).cost, 6);
+  assert.equal(activate.target.affects.type, "self");
+  assert.equal(env.jjk.facelessActivityAllowed(caster, aura), false);
+  const [timer] = await caster.createEmbeddedDocuments("ActiveEffect", [madness.effects.find(effect => effect.flags.jjk5e.madnessInducement)]);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, aura), true);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, activate), false);
+  await env.jjk.recordFacelessActivity(caster, activate);
+  assert.equal(env.jjk.activeFaceOfWisdom(caster), undefined);
+  await timer.delete();
+
+  assert.equal(env.jjk.facelessActivityAllowed(caster, activate), true);
+  await env.jjk.recordFacelessActivity(caster, activate);
+  const protection = env.jjk.activeFaceOfWisdom(caster);
+  assert.equal(protection.flags.jjk5e.faceOfWisdomUntil, 220);
+  assert.equal(protection.duration.seconds, 120);
+  assert.ok(protection.changes.some(change => change.key === "system.traits.dr.value" && change.value === "psychic"));
+  assert.equal(env.jjk.jjkConsumptionGate(induce, {}), false);
+  const blockedTimer = new env.ActiveEffect({ flags: { jjk5e: { madnessInducement: true } } }, caster);
+  assert.equal(env.Hooks.call("preCreateActiveEffect", blockedTimer, {}), false);
+  const oldAuraCard = new env.ActiveEffect({ flags: { jjk5e: { madnessCap: true, mentalCorruption: 5 } },
+    origin: madnessItem.uuid }, env.addActor());
+  assert.equal(env.Hooks.call("preCreateActiveEffect", oldAuraCard, {}), false);
+  for (const ability of ["int", "wis", "cha", "dex"]) {
+    const config = { subject: caster, ability };
+    env.Hooks.call("dnd5e.preRollSavingThrowV2", config, {}, {});
+    assert.equal(!!config.advantage, ability !== "dex");
+  }
+  env.game.time.worldTime = 220;
+  assert.equal(env.jjk.facelessActivityAllowed(caster, induce), true);
+  await env.jjk.recordFacelessActivity(caster, { ...activate, duration: { units: "round", value: "10" } });
+  assert.equal(env.jjk.activeFaceOfWisdom(caster).flags.jjk5e.faceOfWisdomUntil, 280);
+});
+
+test("shared Face of Wisdom depends on the caster effect and lasts only for its remaining time", async () => {
+  const env = createEnv();
+  await env.boot();
+  env.game.time = { worldTime: 10 };
+  const source = technique("Face of Wisdom");
+  const caster = env.addActor({ items: [structuredClone(source)] });
+  const target = env.addActor();
+  const item = caster.items.find(owned => owned.name === source.name);
+  const { wisdom, shareWisdom } = source.flags.jjk5e.facelessActivities;
+  const activate = { ...source.system.activities[wisdom], id: wisdom, item, actor: caster };
+  const share = { ...source.system.activities[shareWisdom], id: shareWisdom, item, actor: caster };
+  const template = source.effects.find(effect => effect._id === share.effects[0]._id);
+  const recipient = new env.ActiveEffect({ ...structuredClone(template), origin: item.uuid }, target);
+  const updates = {};
+  recipient.updateSource = changes => Object.assign(updates, changes);
+  assert.equal(env.jjk.prepareFaceOfWisdomEffect(recipient), false);
+  await env.jjk.recordFacelessActivity(caster, activate);
+  const active = env.jjk.activeFaceOfWisdom(caster);
+  env.game.time.worldTime = 40;
+  env.game.user.targets = new Set([{ actor: caster }]);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, share), false);
+  env.game.user.targets = new Set([{ actor: target }]);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, share), true);
+  env.jjk.prepareFaceOfWisdomEffect(recipient);
+  assert.equal(updates.duration.seconds, 90);
+  assert.equal(updates["flags.dnd5e.dependentOn"], active.uuid);
+  const [shared] = await target.createEmbeddedDocuments("ActiveEffect", [structuredClone(template)]);
+  assert.equal(env.jjk.activeFaceOfWisdom(target), undefined);
+  const targetSave = { subject: target, ability: "wis" };
+  env.Hooks.call("dnd5e.preRollSavingThrowV2", targetSave, {}, {});
+  assert.equal(targetSave.advantage, true);
+  active.getDependents = () => [shared];
+  await active.update({ disabled: true });
+  assert.ok(!target.effects.has(shared.id));
+  await active.delete();
+  assert.equal(env.jjk.prepareFaceOfWisdomEffect(recipient), false);
+});
+
 test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
   const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
   const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");

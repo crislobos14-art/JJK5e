@@ -114,7 +114,7 @@
      ]
     },
     "description": {
-     "chatFlavor": "At initiative 20 choose three creatures in the domain. Resolve the full Shadow Strike for each creature with the actual attack's necrotic damage and this bonus."
+     "chatFlavor": "At initiative 20 choose up to three creatures within the active domain. Their shadows are visible from anywhere inside it. Resolve the triggering attack damage as necrotic and add this Shadow Strike bonus."
     }
    }
   },
@@ -175,9 +175,10 @@
    },
    "domainActivity": "fPubgLUpyoTaZNyf",
    "spellFrom": "feat",
-   "automationNotes": "The GM chooses the three creatures, checks the domain and resolves the original attack damage. The pulse rolls the Shadow Strike bonus.",
+   "automationNotes": "The initiative-20 pulse accepts up to three eligible creatures in this opening. The GM resolves the complete Shadow Strike, including the damage of the chosen attack, and applies the domain's shadow visibility.",
    "automation": "partial",
-   "rev": "7827efb507"
+   "rev": "013dfe6d40",
+   "zeroHourPulse": "uNcUpSwyi7pjPVQy"
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

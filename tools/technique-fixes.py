@@ -8913,6 +8913,44 @@ def shadow_killer_binding_and_stealth(S):
 TECHNIQUES["_shadow-killer-binding-and-stealth"] = shadow_killer_binding_and_stealth
 
 
+def wisdom_and_zero_hour(S):
+    face = S.get("Face of Wisdom", technique="Faceless God")
+    active = face["system"]["activities"]["3O1JYTxWlbNuFZgX"]
+    active["name"] = "Activate Face of Wisdom (6 CE)"
+    active["range"], active["target"] = RANGE_SELF, SELF
+    active["duration"] = {"value": "2", "units": "minute", "concentration": False, "override": True}
+    active["effects"] = []
+    active["description"] = {"chatFlavor": "Gain protection for two minutes. Use Share Face of Wisdom to select other creatures within 30 ft who can see you."}
+    share = act(face, "share-wisdom", "utility", "Share Face of Wisdom", range=_r(30),
+                target={"affects": {"type": "creature", "choice": True}, "override": True})
+    share["description"] = {"chatFlavor": "Select creatures within 30 ft who can see you. They gain the protection for the remaining duration of your Face of Wisdom."}
+    share["activation"]["condition"] = "While your Face of Wisdom is active"
+    benefit = "Cye6hEK4uNQzlRcI"
+    apply(share, benefit)
+    face["flags"]["jjk5e"]["facelessActivities"] = {"wisdom": active["_id"], "shareWisdom": share["_id"]}
+    for effect in face["effects"]:
+        if effect["_id"] == benefit:
+            effect["duration"] = {"seconds": 120}
+            effect["flags"]["jjk5e"]["faceOfWisdom"] = True
+    note(face, "Face of Wisdom and Madness Inducement are mutually exclusive. The caster is protected on activation. Use Share Face of Wisdom for the chosen creatures, and confirm that each can see the caster.")
+    mark(face, "partial")
+
+    madness = S.get("Madness Inducement", technique="Faceless God")
+    madness["flags"]["jjk5e"]["facelessActivities"] = {
+        "madness": "bNsokXCoOhCb9NUg", "aura": "J2PhiePWYSQxYhfD"
+    }
+
+    zero = S.get("Domain Expansion: Zero Hour", technique="Shadow Killer")
+    pulse = zero["system"]["activities"]["uNcUpSwyi7pjPVQy"]
+    zero["flags"]["jjk5e"]["zeroHourPulse"] = pulse["_id"]
+    pulse["description"] = {"chatFlavor": "At initiative 20 choose up to three creatures within the active domain. Their shadows are visible from anywhere inside it. Resolve the triggering attack damage as necrotic and add this Shadow Strike bonus."}
+    note(zero, "The initiative-20 pulse accepts up to three eligible creatures in this opening. The GM resolves the complete Shadow Strike, including the damage of the chosen attack, and applies the domain's shadow visibility.")
+    mark(zero, "partial")
+
+
+TECHNIQUES["_wisdom-and-zero-hour"] = wisdom_and_zero_hour
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args
