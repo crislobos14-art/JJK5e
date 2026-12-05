@@ -40,4 +40,8 @@ test("Circuit Breaker: circuits last 8 hours", async () => {
   const other = { ...structuredClone(fx), parent: b, updateSource(u) { for (const [k, v] of Object.entries(u)) { const p = k.split("."); let o = this; while (p.length > 1) { const x = p.shift(); o = o[x] ??= {}; } o[p[0]] = v; } } };
   env.Hooks.call("preCreateActiveEffect", other);
   assert.equal(other.duration.rounds, 10, "without Circuit Breaker the minute stays");
+  env.game.release.generation = 14;
+  const modern = { ...doc, flags: structuredClone(fx.flags), duration: { value: 10, units: "rounds" } };
+  env.Hooks.call("preCreateActiveEffect", modern);
+  assert.deepEqual(modern.duration, { value: 28800, units: "seconds" });
 });

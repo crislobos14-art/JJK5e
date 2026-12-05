@@ -1,4 +1,9 @@
 # Changelog
+## 2.32.2 - Revisión de la auditoría de técnicas
+- **Inverse y Power Inversion.** El daño recalculado se aplica a los PG usando la característica de EM elegida. Los componentes de curación, PG temporales y máximo de PG se conservan.
+- **Fate, Star Rage y Cursed Circuitry.** Strong Destiny, Virtual Mass y Circuit Breaker actualizan la duración con los campos de Foundry 14. Los efectos caducados dejan de contar como requisitos o bloqueos para las actividades.
+- Se recuperaron los [relevos de auditoría de Claude](https://github.com/crislobos14-art/JJK5e/blob/v2.32.2/docs/INNATE_SPELL_AUDIT_HANDOFFS.md) y sus casos pendientes de prueba en Foundry.
+
 ## 2.32.1 - Correcciones de técnicas y dominios
 - **Black Box.** Dark Cube, Perfect Cube y Midnight Armor permiten elegir todos los refuerzos válidos. Si el DJ rechaza la colocación de un cubo por alcance, el módulo devuelve la EM gastada. Perfect Cube registra sus cinco refuerzos iniciales y la resistencia al daño. Primordial Gap mejora los Dark Cubes creados dentro de su apertura.
 - **Blazing Courage.** Se comprueban el tope de Ignition y el requisito de activación de Mantle of Courage. Las quemaduras de Conflagration usan la competencia del lanzador y se retiran al acabar el descanso largo de la víctima. Freezing Resolve respeta su límite de EM y Mantle of Resolve conserva los dados de frío al activarse.

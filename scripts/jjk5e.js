@@ -880,6 +880,12 @@ function fxChanges(changes) {
   return fxV14() ? { "system.changes": toTypedChanges(changes) } : { changes };
 }
 
+function setTechniqueDuration(effect, value, units) {
+  const changes = fxV14() ? { "duration.value": value, "duration.units": units } :
+    { "duration.rounds": units === "rounds" ? value : null, "duration.seconds": units === "seconds" ? value : value * 6, "duration.turns": null };
+  effect.updateSource(changes);
+}
+
 /** Convert every embedded effect of an item (compendium import). */
 function fxItem(doc) {
   if (!fxV14() || !Array.isArray(doc?.effects)) return doc;
@@ -20062,7 +20068,7 @@ function effectGateRefusal(activity) {
   const f = activity?.item?.flags?.[MODULE_ID];
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!f || !actor?.effects) return null;
-  const names = actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name);
+  const names = actor.effects.filter(liveWard).map((e) => e.name);
   // «Simple Domain» also matches «Simple Domain (15 ft)»: a parenthesised suffix is a variant of the same effect.
   const live = { has: (n) => names.some((x) => x === n || String(x).startsWith(`${n} (`)) };
   const applies = (gate) => !gate?.activities?.length || gate.activities.includes(activity.id);
@@ -20150,7 +20156,8 @@ Hooks.on("preCreateActiveEffect", (effect) => {
     try { const o = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; owner = o?.actor ?? (o?.documentName === "Actor" ? o : null); } catch { owner = null; }
     owner ??= effect.parent?.documentName === "Actor" ? effect.parent : null;
     if (owner?.items?.some?.((i) => baseName(i) === "Circuit Breaker" && i.flags?.[MODULE_ID]?.technique === "Cursed Circuitry")) {
-      effect.updateSource?.({ "duration.seconds": 28800, "duration.rounds": null, "duration.turns": null, "flags.jjk5e.circuitBreaker": true });
+      setTechniqueDuration(effect, 28800, "seconds");
+      effect.updateSource({ "flags.jjk5e.circuitBreaker": true });
     }
   }
 });
@@ -20524,7 +20531,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   }
   // V.6 Strong Destiny: «At 11th level, your Fate Manipulation now lasts for 1 hour».
   if (f.fate && level >= 11 && caster?.items?.some?.((i) => baseName(i) === "Strong Destiny")) {
-    effect.updateSource?.({ "duration.seconds": 3600, "duration.rounds": null, "duration.turns": null });
+    setTechniqueDuration(effect, 3600, "seconds");
   }
 });
 
@@ -20585,14 +20592,14 @@ function invertDamage(dmg, { limit, threshold, extreme = false }) {
 }
 function inversionNumbers(actor) {
   const prof = Number(actor?.system?.attributes?.prof) || 0;
-  const abil = actor?.system?.abilities ?? {};
-  const score = Math.max(Number(abil.wis?.value) || 0, Number(abil.cha?.value) || 0);
+  const score = Number(actor?.system?.abilities?.[ceAbility(actor)]?.value) || 0;
   return { limit: prof * score, threshold: prof * Math.max(0, ceMod(actor)) };
 }
-const activeEffectNamed = (actor, name) => actor?.effects?.some?.((e) => !e.disabled && !e.isSuppressed && e.name === name);
+const activeEffectNamed = (actor, name) => actor?.effects?.some?.((e) => liveWard(e) && e.name === name);
 const HEALING_TYPES = new Set(["healing", "temphp"]);
+const inversionParts = damages => damages.filter(d => !HEALING_TYPES.has(d.type) && d.type !== "maximum" && Number(d.value) > 0);
 function rescaleDamages(damages, next) {
-  const hurt = damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0);
+  const hurt = inversionParts(damages);
   const total = hurt.reduce((s, d) => s + Number(d.value), 0);
   if (!(total > 0) || next === total) return;
   let left = next;
@@ -20600,13 +20607,16 @@ function rescaleDamages(damages, next) {
     const v = i === hurt.length - 1 ? left : Math.floor(Number(d.value) * next / total);
     d.value = v; left -= v;
   });
+  // dnd5e applies this summary to HP after the calculateDamage hook.
+  if (Number.isFinite(damages.amount)) damages.amount = Math.trunc(damages.amount + next - total);
 }
 Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
-  if (!Array.isArray(damages) || options?.isHealing) return;
-  const total = () => damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0).reduce((s, d) => s + Number(d.value), 0);
+  if (!Array.isArray(damages) || options?.isHealing || options?.only === "healing") return;
+  const total = () => inversionParts(damages).reduce((s, d) => s + Number(d.value), 0);
   try {
     // Power Inversion on the attacker.
-    const source = options?.originatingMessage?.getAssociatedActor?.() ?? options?.originatingMessage?.getAssociatedActivity?.()?.actor;
+    const card = options?.originatingMessage;
+    const source = card?.getAssociatedActor?.() ?? card?.getAssociatedActivity?.()?.actor ?? damageCardSource(card)?.actor;
     if (source && activeEffectNamed(source, "Power Inversion")) rescaleDamages(damages, invertDamage(total(), inversionNumbers(source)));
     // Inversion on the target.
     if (activeEffectNamed(actor, "Inverse") || activeEffectNamed(actor, "Inverse (quick)")) {
@@ -20694,7 +20704,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   const actor = effect.parent;
   if (!factor || actor?.documentName !== "Actor") return;
   const rounds = virtualMassRounds(actor, factor);
-  effect.updateSource?.({ "duration.rounds": rounds, "duration.seconds": rounds * 6 });
+  setTechniqueDuration(effect, rounds, "rounds");
 });
 
 /* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */

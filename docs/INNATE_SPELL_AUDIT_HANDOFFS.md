@@ -1,0 +1,398 @@
+# Relevos de la auditoría de Claude
+
+Estas notas históricas proceden de las revisiones integradas en los PR [#148](https://github.com/crislobos14-art/JJK5e/pull/148), [#149](https://github.com/crislobos14-art/JJK5e/pull/149) y [#150](https://github.com/crislobos14-art/JJK5e/pull/150). La [auditoría generada](INNATE_SPELL_AUDIT.md) contiene el inventario y las verificaciones posteriores. Los casos indicados como pendientes se conservan tal como se registraron.
+
+## Cursed Technique Overhaul — Hair Manipulation (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Hair Manipulation» (Scorpion Hair, Drill Hair, Aircraft Hair, Hair Spray, Silken Strand Execution Ground) y sus dotes (Scorpion Tactics, Mega-Drill, Air Bomber); *CT Reversals*, «Doll Hairs».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Drill Hair · «This attack deals 1d6 + your CE modifier» | El disparo usaba la tabla de la explosión: 5d6 a nivel 6, 8d6 a 11 y 10d6 a 18 | Sin `dmgScale` en el disparo; solo escala la explosión | Datos y test |
+| Hair Spray · «The melee reach of your techniques increases by 5 ft» | Solo una nota | Los ataques cuerpo a cuerpo de Hair Manipulation suman 5 pies de alcance si el usuario tiene Hair Spray | Simulación |
+| Dote Mega-Drill · «5 ft wide, 80 ft long line … half … 8d10 at 6th level and becomes 10d10 at 11th» | Sin plantilla, sin mitad con éxito explícita y sin escalado | Línea de 80 × 5 pies, mitad con éxito y `dmgScale` 6d10 / 8d10 / 10d10 | Datos y test |
+
+Datos revisados sin cambios: Scorpion Hair (+1 por nivel), Aircraft Hair (6d8 → 10d8; Jet: X = modificador), la dote Air Bomber (Copter Frenzy de 5 EM) y el dominio. Sigue en manos del DJ: Scorpion Tactics (reacción, agarre, +mod una vez por turno), el daño por impacto de Jet Crash, el daño por ataques de oportunidad de Helicopter, los usos de Doll Hairs (2 × modificador a través del pelo implantado) y el daño por movimiento del dominio.
+
+Pendiente en Foundry real: a nivel 11, comprobar el alcance de 15 pies de Scorpion Hair en la tarjeta y la plantilla de Mega-Drill.
+
+## Cursed Technique Overhaul — Heart Catch (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Heart Catch» (Hands of Love, Handy, Hand Shield, Cutie Honey, Lover's Grasp) y sus dotes (Lover's Embrace, Handy Dandy, Maximum: Love at First Sight); *CT Reversals*, «Fine Line».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Hands of Love · «you create a pair of translucent hands … You can replace any attacks … with an attack from your Love Hands» | Los golpes y agarres con las manos se usaban sin crearlas | `needsEffect: Love Hands` en el golpe y el agarre | Simulación |
+| Hand Shield · «Alternatively, you can have each hand guard a different target to grant them half cover» | Solo existía la cobertura de tres cuartos | Nueva actividad para dos criaturas con +2 a CA y a salvaciones de DES | Datos y test |
+| Dote Maximum: Love at First Sight · «instantly put a creature you can see under the effects of Cutie Honey» | La actividad (8 EM) no aplicaba nada | Aplica el hechizo de Cutie Honey (salvación de SAB al inicio de cada turno), sin golpe ni restricción | Datos y test |
+
+Datos revisados sin cambios: Fine Line (5d6, cono de 30 pies, asustado), Cutie Honey, Handy y el dominio. Sigue en manos del DJ: el dado desarmado de las manos, la CA y los PG de las manos, el 1d6 por turno de Lover's Embrace a criaturas agarradas, la plataforma de Handy Dandy y el impacto seguro del dominio.
+
+Pendiente en Foundry real: crear las manos y golpear; probar la cobertura de ½ en dos aliados y Love at First Sight sobre un PNJ.
+
+## Cursed Technique Overhaul — Illusive Mirage (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Illusive Mirage» (Cursed Illusion, Self Distortion, Object Distortion, Illusive Terrain, House of Mirrors) y sus dotes (Funny Faces, Cursed Tracking); *CT Reversals*, «Materialization».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Cursed Illusion · «At 6th level, you can target a number of creatures up to your Cursed Energy modifier … spending 2 CE for each» | El valor de escalado llegaba a 2 × modificador desde el nivel 1 y siempre había 1 objetivo | Un objetivo antes del nivel 6; desde el 6, hasta el modificador; el número de objetivos sigue al valor de escalado | Test de la fórmula |
+| Materialization · «disadvantage on Intelligence, Wisdom, and Charisma checks and saves» | Faltaba la desventaja en salvaciones de CAR | Añadida (Midi-QOL) | Datos y test |
+
+Sigue en manos del DJ: el rasgo de nivel 6 de Cursed Illusion (desventaja en salvaciones mentales y perder concentración), la repetición de la salvación de Materialization, Phase Fist, el tamaño en Object Distortion y las dotes Funny Faces y Cursed Tracking.
+
+Pendiente en Foundry real: a nivel 6 con modificador +3, comprobar que el diálogo ofrece hasta 3 objetivos (6 EM).
+
+## Cursed Technique Overhaul — Inverse (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Inverse» (Inversion, Extreme Opposites, Break the Strong, Quick Inversion, Synesthesia); *CT Reversals*, «Power Inversion». No tiene dotes propias en V.6.
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Inversion · «damage limit equals your proficiency bonus times your Cursed Energy score, and the threshold … times your Cursed Energy modifier» | El efecto Inverse estaba vacío: el daño recibido no se invertía | En `dnd5e.calculateDamage`, con Inverse activo el daño por encima del umbral pierde el umbral y el de debajo pasa a límite − daño (sin cambios si sale negativo). Se reparte entre los tipos de daño | Ejemplos del manual (90 → 70, 10 → 90) y simulación |
+| Power Inversion · «when you deal damage, it is modified based on a set damage limit and a threshold» | El efecto estaba vacío | La misma aritmética sobre el daño que aplica el usuario desde su tarjeta | Ejemplo del manual (100 → 80) |
+
+Sigue en manos del DJ: Extreme Opposites (el manual no dice si va antes o después de la inversión), las ventajas de Break the Strong, las reacciones extra de Quick Inversion y los sentidos del dominio. Con daño que no pasa por `calculateDamage` (escrito directo en la hoja) no hay inversión.
+
+Pendiente en Foundry real: activar Inverse y aplicar un golpe pequeño y otro grande desde la tarjeta. Con Power Inversion, golpear a un PNJ y comprobar el daño final.
+
+## Cursed Technique Overhaul — Laplace's Demon (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Laplace's Demon» (Demonic Intellect, Future and Past, Overload, Imaginary Demon Brain, Laplace Threshold) y sus dotes (Combat IQ, Hyper-Intellect, Calculate Scenario); *CT Reversals*, «Chaos Theory» y «Butterfly Effect».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Demonic Intellect · «You can spend 2 CE to take an action as a reaction» (mientras dura el overclock) | La reacción se usaba sin activar Demonic Intellect | `needsEffect: Overclocked` | Simulación |
+| Dote Combat IQ · «when using Demonic Intellect … You can spend 1 CE to gain an additional reaction» | Igual | `needsEffect: Overclocked` | Simulación |
+
+Datos revisados sin cambios: Future and Past (tiradas de adivinación automáticas desde la 2.23.1), Overload, Imaginary Demon Brain, el −2 acumulable del dominio, Chaos Theory (INT al ataque en vez de bajar la CA) y Butterfly Effect. Sigue en manos del DJ: la dote 2000 IQ de Demonic Intellect, los +1 de INT de Hyper-Intellect a niveles 6, 11 y 18 (hoy solo suma +3), y el resto de Combat IQ y Calculate Scenario.
+
+Pendiente en Foundry real: intentar la reacción sin y con Demonic Intellect activo.
+
+## Cursed Technique Overhaul — Miracle (relevo de Claude, revisión sin cambios)
+
+Fuentes: *JJK 5e V.6*, «Miracle» (Little Miracles, Blind Luck, Miraculous Outcome, Deadly Miracle, Fated for Fortune, Luck of the Draw); *CT Reversals*, «Calamity».
+
+Revisado contra el manual sin cambios: el contador de Milagros (máximo 6; +1/+2/+3 por nivel), Blind Luck (Xd4 + competencia o Xd6 + 2 × competencia con reacción), los dados de Miraculous Outcome (d6/d8/d10), el coste de 2 Milagros + 2 EM y la ventaja en salvaciones de muerte de Deadly Miracle, y las marcas de Calamity. Sigue en manos del DJ: detectar cuándo se presencia un milagro, el umbral de nivel 11 de Deadly Miracle, el crítico de Fated for Fortune y el coste de 2d20 y el límite infinito del dominio.
+
+## Cursed Technique Overhaul — Missile Fist (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Missile Fist» (Missile Impact, Devastating Barrage, Unrelenting Fury, Maximum: Brutal Bombardment, Unrelenting Ring of Spirit) y sus dotes (Armored Missile Fist, Titan's Grasp, Exploding Fighting Spirit); *CT Reversals*, «Leg Aegis».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Missile Impact · «spend 1 cursed energy as a bonus action … Until the end of your turn, you can replace any of your attacks with a Missile Fist» | La versión gratuita se usaba sin activar los puños | Al activar se crea «Missile Fists (active)», que se borra cuando pasa el turno; la versión gratuita lo exige | Simulación |
+| Brutal Bombardment · «spend cursed energy up to your CE modifier to increase the damage by 3d8 per CE spent» | La EM extra estaba en la actividad de salpicadura, sin coste (`ceSteps` vacío): el escalado era gratis | La ola principal escala hasta el modificador con 1 EM por paso y +3d8; la salpicadura copia el valor sin cobrar | Datos y test |
+
+Datos revisados sin cambios: el escalado y alcance de Missile Fist, Devastating Barrage (hasta el modificador), Unrelenting Fury, Leg Aegis (hasta 2 × modificador, 10 PG por EM), Armored Missile Fist (+2 CA), Titan's Grasp y Exploding Fighting Spirit. Sigue en manos del DJ: agarrar o apresar en vez de dañar, los ataques por acción de Unrelenting Fury, los PG del Leg Aegis al empezar el turno y el daño de Missile Fist en golpes desarmados de Armored Missile Fist.
+
+Pendiente en Foundry real: activar Missile Impact en combate, usar la versión gratuita, pasar el turno y comprobar que deja de estar disponible.
+
+## Cursed Technique Overhaul — Moon Dregs (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Moon Dregs» (Lunar Jellyfish, Poisonous Cursed Energy, Noxious Poison, Cleansing of Purity, Liberation Rite of Water and Land) y sus dotes (Adorable Poison Jar, Maximum: Crippling Neurotoxin, Immortal Jellyfish); *CT Reversals*, «Sun Dregs: Solar Jellyfish / Anti-Venom Cursed Energy».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Lunar Jellyfish · «summon a Jellyfish shikigami, which lasts for 8 hours» | La invocación con EM duraba 1 minuto y la gratuita no tenía duración | Ambas duran 8 horas | Datos y test |
+
+Datos revisados sin cambios: el escalado de Poisonous Cursed Energy (2d6 → 6d10), Noxious Poison (envenenado y agotamiento temporal), las dotes Adorable Poison Jar y Crippling Neurotoxin, y Anti-Venom (4d6 radiante). Sigue en manos del DJ: el actor de Moon Dregs y Sun Dregs (no hay actividad `summon`), no tener ambos invocados antes del nivel 18, el tiempo de espera tras su destrucción, la cobertura de Noxious Poison y las mejoras de Cleansing of Purity.
+
+## Cursed Technique Overhaul — New Shadow Style (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «New Shadow Style» (Simple Domain, Batto Sword Draw, Evening Moon Sword Drawing, Moonlight Veil, Perfect Shadow Style) y sus dotes (First Strike, Maculation, True New Shadow Style, Instantaneous Attack). No tiene reversión.
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Perfect Shadow Style · «Simple Domain costs no cursed energy» | El Simple Domain seguía costando 4 EM | Flag genérico `freeItems` en el rasgo: los objetos listados cuestan 0 EM (`activityCost` y `activityEnergyProfile`) | Simulación |
+| Evening Moon Sword Drawing · «When a creature willingly moves in or out of your Simple Domain» | La interceptación se usaba sin Simple Domain activo | `needsEffect: Simple Domain`; las puertas por nombre aceptan variantes como «Simple Domain (15 ft)» | Simulación |
+
+Datos revisados sin cambios: los usos gratis y el área de 15 pies del Simple Domain de la técnica, Batto, el escalado de Evening Moon (hasta el modificador), Moonlight Veil y Maculation. Sigue en manos del DJ: mover el Simple Domain, el alcance de 60 pies, los ataques libres de Perfect Shadow Style y los PG extra de True New Shadow Style.
+
+Pendiente en Foundry real: con Perfect Shadow Style, activar Simple Domain y comprobar que no descuenta EM y que la barrera se crea igual.
+
+## Cursed Technique Overhaul — Pain Killer (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Pain Killer» (Pain Killer, Practiced Hands, Pain Breaker, Analgesic, Medical Clinic) y sus dotes (Long Lasting Medicine, Maximum: Panacea, Dull Pain); *CT Reversals*, «Killer Pain / Pain Maker».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Killer Pain · «spend CE up to your CE modifier to cause them to take 5 additional psychic damage from any source of damage for every 2 CE spent» | El efecto estaba vacío; el valor de escalado llegaba al modificador entero (hasta 2 × modificador de EM) | Valor máximo ⌊modificador / 2⌋. El efecto `killerPain` añade 5 psíquico por paso a cada daño, en `preCalculateDamage` (así cuentan las resistencias) | Simulación |
+
+Datos revisados sin cambios: Pain Killer, Practiced Hands, Analgesic, el dominio y las dotes Long Lasting Medicine y Dull Pain. Sigue en manos del DJ: detener el daño continuo, quitar condiciones con Pain Breaker, Panacea (quedarse a 10 PG) y los extras de Pain Maker.
+
+Pendiente en Foundry real: aplicar Killer Pain con valor 2 y golpear al objetivo desde una tarjeta: debe sumar 10 psíquico.
+
+## Cursed Technique Overhaul — Paralyzing Gaze (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Paralyzing Gaze» (Immobilizing Eyes, Peripheral Vision, Reactive Eye Movement, Maximum: Paralyzing Gaze, Chamber of Fractured Reflections) y sus dotes (Destructive Gaze, Immobilized Limbs, Eye Drops); *CT Reversals*, «Energizing Gaze».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Peripheral Vision · «you instead spend a Full-Turn Action … to affect a number of creatures up to your Cursed Energy modifier, spending 1 CE for every creature beyond the first» | Era una acción normal de 1 EM con tantos objetivos como el modificador, aunque se pagara menos | Acción de turno completo; 2 EM por la primera criatura (el coste de Immobilizing Eyes) + 1 por cada extra; un objetivo por valor de escalado | Datos y test |
+
+Datos revisados sin cambios: Immobilizing Eyes (los usos del objeto son los PG de los ojos), Reactive Eye Movement, el Máximo, Energizing Gaze y las dotes Destructive Gaze, Immobilized Limbs y Eye Drops. Sigue en manos del DJ: el daño a los ojos según cuánto supere la salvación y el cambio de objetivo del dominio.
+
+Pendiente en Foundry real: usar Peripheral Vision con valor 3 en combate: 4 EM, 3 objetivos y que gaste la acción, la acción adicional y el movimiento.
+
+## Cursed Technique Overhaul — Prayer Song (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Prayer Song» (Prayer, Marcado, Caesura, Crescendo, Dance Dance Revolution) y sus dotes (Fortissimo, Cadence, Maximum: Double Time); *CT Reversals*, «Sad Song».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Caesura · «As a reaction while dancing» | Se usaba sin Prayer activo | `needsEffect: Prayer` (acepta «Prayer (turn N)») | Simulación |
+| Sad Song · «you can stop using your technique … to enter this new sad form» | Se podía empezar Prayer durante Sad Song | `blockedBy: Sad Song` en el inicio de Prayer | Simulación |
+| Dote Fortissimo · «Once per turn, when you hit … while Prayer is active, you can spend 3 CE to deal maximum damage» | Era una acción de 3 EM sin requisito | Opción al golpear (activación especial) que exige Prayer | Datos y test |
+
+Datos revisados sin cambios: el contador de compases de Prayer (efecto por turno aplicado por el módulo), Marcado, Crescendo, Cadence y la dote Double Time. Sigue en manos del DJ: el daño máximo de Fortissimo, la repetición de Caesura, los efectos de Crescendo sobre el rival y la EM recuperada con Sad Song.
+
+## Cursed Technique Overhaul — Puppet Manipulation (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Puppet Manipulation» (Ultimate Mechamaru y los rasgos de marioneta, Lesser/Advanced/Absolute Puppet, Puppet Show) y sus dotes (Puppet Armor, Communication Puppets, Maximum: Ultimate Puppet); *CT Reversals*, «Severed Strings».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Dote Puppet Armor · «you can wear one of your puppets … and also increases your AC by 2» | La actividad no aplicaba nada | Efecto propio de +2 a la CA | Datos y test |
+
+Datos revisados sin cambios: los costes de invocación (1/3/6/10 EM), Energy Cannon y Volley, Deflect Missiles y Severed Strings (salvación de EM al final de cada turno). Sigue en manos del DJ: crear los actores de marioneta con sus rasgos (no hay actividad `summon`), los PG temporales de Puppet Armor, Communication Puppets, Ultimate Puppet y las acciones forzadas del dominio.
+
+## Cursed Technique Overhaul — Ratio (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Ratio» (Critical Focus, Ratio, Collapse, Improved Ratio, Golden Ratio) y sus dotes (Focused Attacks, Weapon Breaker, Maximum: Deadly Ratio); *CT Reversals*, «Inverse Ratio».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Critical Focus / Ratio / Collapse / Improved Ratio · «an additional damage dice on a critical hit» … «2 / 3 / 4 additional damage dice» | La nota pedía escribir los dados extra en cada arma a mano | Cada rasgo suma +1 a `flags.dnd5e.meleeCriticalDamageDice` (1, 2, 3 y 4 dados en total) | Datos y test |
+| Improved Ratio · «you now roll 2d10 … spend additional CE up to your Cursed Energy modifier to roll an additional d10» | Ratio escalaba hasta modificador + 1 desde el nivel 3 | Antes del nivel 11, un solo d10; desde el 11, 2d10 + 1 por EM hasta el modificador | Test de la fórmula |
+
+Datos revisados sin cambios: el rango crítico (19) de Critical Focus y Focused Attacks, Collapse, Inverse Ratio, Weapon Breaker y Deadly Ratio. Sigue en manos del DJ: los dados extra en ataques a distancia o de técnica (el flag de dnd5e solo cubre armas cuerpo a cuerpo), convertir en crítico con 3 o 7, los +5 dados del dominio y las extremidades de Deadly Ratio.
+
+Pendiente en Foundry real: con un personaje de nivel 6, hacer un crítico cuerpo a cuerpo y comprobar 3 dados extra.
+
+## Cursed Technique Overhaul — Regalia (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Regalia» (Regalia, Cursed Wave, Divine Protection, Soul Bound Treasure, Cursed Soul Armory) y sus dotes (Celestial Raiment, Maximum: Instrumentalization, Regalia Versatility); *CT Reversals*, «Riches to Rags».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Regalia / Cursed Wave · ataques con la Regalia manifestada | El daño necrótico y Cursed Wave se usaban sin manifestarla | `needsEffect: Regalia` | Simulación |
+
+Datos revisados sin cambios: el bonus +1/+2/+3/+4 por nivel, el escalado del daño necrótico, la reserva de PG de Divine Protection, Soul Bound Treasure, Celestial Raiment e Instrumentalization (daño al alma). Sigue en manos del DJ: el arma concreta de la Regalia (el bonus se aplica a todo ataque cuerpo a cuerpo con arma), Riches to Rags (inutilizar un arma maldita), el retorno tras flotar y el dominio.
+
+## Cursed Technique Overhaul — Retrograde (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Retrograde» (Reversion, Regression, Enhanced Reversion, Invert Causality, Requiem of Retrograde); *CT Reversals*, «Prograde».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Prograde, Certain Defeat · «The first time the creature takes damage … each round, they take a number of d10s in necrotic damage equal to your proficiency bonus» | El daño había que tirarlo a mano | La primera vez por asalto que recibe daño, el DJ tira (competencia)d10 necrótico y lo aplica (sin encadenarse) | Simulación |
+| Prograde, Certain Victory | La actividad no aplicaba ningún efecto | Efecto «Certain Victory» de 1 minuto que marca a la criatura | Datos y test |
+
+Datos revisados sin cambios: Reversion, Regression, Enhanced Reversion, Invert Causality y el dominio. Sigue en manos del DJ: el disparo de Certain Defeat al fallar una salvación, las reglas de ventaja de Certain Victory, una sola declaración a la vez, los +2…+5 de Reversion y el daño al atravesar en Regression.
+
+Pendiente en Foundry real: declarar Certain Defeat sobre un PNJ y golpearlo dos veces en el mismo asalto: solo el primero añade necrótico.
+
+## Cursed Technique Overhaul — Rockstar (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Rockstar» (Sound Amplification, Jacked Audio, Resonating Music, Maximum: Epic Solo, Hall of Fame) y sus dotes (Emotional Melodies, Musical Climax, Rock Squad); *CT Reversals*, «Smooth Jazz».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Epic Solo · «additional 2d10 thunder … spend additional cursed energy up to half your proficiency bonus to deal an additional 2d10 thunder per CE» | Con `JJKSCALING` = 1 + pasos, sin EM extra daba 4d10; el valor de escalado llegaba a 8 + ⌈competencia / 2⌉ | Bonus `(2 × JJKSCALING)d10` (2d10 base) y valor máximo 1 + ⌊competencia / 2⌋ | Datos y test |
+| Dote Emotional Melodies · «They can repeat the save at the beginning of their turn»; Sad Vibes · «fall prone and their speed becomes 0» | La salvación se repetía al final del turno; Sad Vibes no dejaba la velocidad a 0 ni se podía repetir | OverTime al inicio del turno; Sad Vibes con velocidad × 0 y su propia salvación | Datos y test |
+
+Datos revisados sin cambios: el escalado de Sound Blast, el alcance, Jacked Audio, Resonating Music, Smooth Jazz (ensordecido e inmune al trueno), Musical Climax y el dominio. Sigue en manos del DJ: Angry Vibes (berserk), una sola vibra a la vez, el daño de aura del solo, Rock Squad y la concentración de Smooth Jazz.
+
+## Cursed Technique Overhaul — Rot (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Rot» (Rotten Blood, Rot Techniques, Decay, Scarlet Rot, Maximum: Wing King, Mind Palace of Corrupted Ego) y sus dotes (Blood Production, Condensed Decay, Wing King Improvement, Blackened Blood); *CT Reversals*, «Lifeblood».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Rotten Blood · «When you have less than your hit point maximum … an additional 1d8 acid damage once per turn» | Consumía un uso del objeto (1 por descanso largo): solo funcionaba una vez al día, también con los PG al máximo | Sin uso por descanso; nuevo flag `needsHurt` la rechaza con los PG al máximo | Simulación |
+| Rot Techniques, Crimson Rain · «taking 1d10 piercing and 2d10 acid damage» | Solo 1d10 de ácido | 1d10 perforante + 2d10 ácido | Datos y test |
+
+Datos revisados sin cambios: el resto de Rot Techniques (costes de EM y PG, nivel de desbloqueo), Blood Shield (2 PG por EM), Decay, Scarlet Rot, Wing King y las dotes. Sigue en manos del DJ: las bolsas de sangre como fuente alternativa, Lifeblood (curar en vez de dañar), la reducción de PG máximos de Decay y los PG ajenos del dominio.
+
+## Cursed Technique Overhaul — Schrift X (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Schrift X» (Piercing Schrift, X-Axis Shot, Cursed Mark, Intangibility, Divine Sight) y sus dotes (Piercing Burst, Cursed Seal Expert, Maximum: Sancrosanct); *CT Reversals*, «Schrift Y / Y-Axis Block».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Schrift Y · «attacks as if all creatures are behind half cover. At 11th level … three quarters cover» | La penalización usaba `@details.level` del objetivo, no el nivel del lanzador | `JJKORIGINLEVEL` (nivel del lanzador) | Datos y test |
+| Intangibility · «While Intangibility is active, you cannot use your innate technique features» | Se podían usar | `noTechnique` en el efecto; Sancrosanct mantiene su propio efecto sin ese bloqueo | Datos y test |
+
+Barrido general: entre los efectos que se aplican a otras criaturas solo hay otro que lee datos del objetivo (`@prof` en Severe burns de Maximum: Conflagration), y queda fuera porque Conflagration está en la rama `codex/black-box-followup`. Sigue en manos del DJ: X-Axis Shot (impacto automático), las marcas de Cursed Mark, Crippling Mark de Cursed Seal Expert, Piercing Burst y Y-Axis Block.
+
+## Cursed Technique Overhaul — Seance (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Seance» (Seance, Blessing of the Grateful Dead, Ritual of Resurrection, Maximum: Black Seance, Seance Parlor) y sus dotes (Bestial Seance, Perfect Ritual, Cling to Life); *CT Reversals*, «Possession».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Seance · «As a Full Turn Action»; Ritual of Resurrection · «a Full Turn Action … every turn»; Possession · «As a full turn action» | Eran acciones normales: dejaban libres la acción adicional y el movimiento | Activación especial «Full-turn action», que el módulo reconoce (`isFullTurn`) | Datos y test |
+
+Datos revisados sin cambios: 2 EM por información, el mantenimiento de 1 EM, los PG temporales de Blessing of the Grateful Dead, la sobrecarga de Black Seance, el dominio y la dote Perfect Ritual. Sigue en manos del DJ: copiar rasgos y puntuaciones del muerto, la salvación de alma, la Bestial Seance y Cling to Life.
+
+## Cursed Technique Overhaul — Shrine (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Shrine» (Dismantle, Cleave, Divine Flame Open, Slicing and Severing, Malevolent Shrine) y sus dotes (Spiderweb, Chainsaw Dismantle, Disassembly, Maximum: World Cutting Slash); *CT Reversals*, «Assemble».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Assemble · «spend cursed energy up to twice your CE modifier … regain 2d8 hit points per 2 cursed energy» | El valor de escalado llegaba a 2 × modificador (hasta 4 × modificador de EM) | Valor máximo = modificador; el aumento de nivel 18 conserva su proporción | Test de la fórmula |
+
+Datos revisados sin cambios: Dismantle (hasta competencia EM), Cleave (hasta 10), Divine Flame Open (hasta 2 × competencia, 1d12 por EM), Slicing and Severing, el dominio y las dotes. Sigue en manos del DJ: la ventaja contra quien no ve Dismantle, el rango crítico por nivel, la adaptación de Cleave a la resistencia, la reacción de Chainsaw Dismantle y los miembros heridos de Assemble.
+
+## Cursed Technique Overhaul — Sky Manipulation (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Sky Manipulation» (Sky Shape, Sky Armor, Sky Shape Improvement, Thin Ice Breaker, Heaven's Gate) y sus dotes (Cloak of Invisibility, Spatial Shatter, Maximum: Hurricane); *CT Reversals*, «Sky Destruction».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Dote Spatial Shatter · «make an attack on your turn into a melee cursed energy attack roll» | Gastaba la acción entera | Sustituye un ataque (activación especial) | Datos y test |
+
+Datos revisados sin cambios: Sky Shape (+4 CA), Sky Armor (CA 11 + mod + competencia y vuelo), Thin Ice Breaker (2 × mod d10), Sky Destruction (falla por 5: aturdido), Cloak of Invisibility y Hurricane. Sigue en manos del DJ: redirigir ataques, el miembro atascado, la desventaja de Thin Ice Breaker en vuelo, el daño por choque de Sky Destruction y la caída del dominio.
+
+## Cursed Technique Overhaul — Solo Forbidden Zone (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Solo Forbidden Zone» (Forbidden Zone, Bless, Ritual Dance, Maximize Output, Hallowed Zone) y sus dotes (Blessing of Combat, Blessing of Resilience, Maximum: Shrine of The Gods); *CT Reversals*, «Depletion Zone».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Ritual Dance · «as a Full Turn Action (Action + Bonus Action + Movement)» | Era una acción normal | Activación de turno completo | Datos y test |
+
+Datos revisados sin cambios: Forbidden Zone, Bless, el +5 por EM de la Ritual Zone (`5 × JJKSCALING`, el valor es la EM gastada), el límite de modificador + competencia, Maximize Output y Depletion Zone. Sigue en manos del DJ: la EM temporal de los aliados, el límite extra de EM, el sellado de la zona y la EM perdida en Depletion Zone.
+
+## Cursed Technique Overhaul — Star Dictator (relevo de Claude, revisión sin cambios)
+
+Fuentes: *JJK 5e V.6*, «Star Dictator» (Minor Star Shikigami, Pseudo-Domain Constitution, Major Star Shikigami, Army of the Dictator, Divine Mandate) y sus dotes (Judicial Amputation, Tyrant Shikigami, Domineering Shikigami); *CT Reversals*, «Star Guardian».
+
+Revisado contra el manual sin cambios: 1 EM por estrella menor hasta la competencia, el dado del pseudo-dominio por estrella (d6 → d8 → d10) con salvación de DES a mitad, la estrella mayor (6 EM), Judicial Amputation (tabla de extremidades automática) y los tamaños de Tyrant Shikigami. Sigue en manos del DJ: los actores de las estrellas (no hay actividad `summon`), el radio según las estrellas en órbita, el pseudo-dominio especial, el anti-dominio de Star Guardian y el dominio.
+
+## Cursed Technique Overhaul — Star Rage (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Star Rage» (Virtual Mass Increase, Improved Duration, Virtual Mass Improvement, Virtual Mass Mastery, Event Horizon) y sus dotes; *CT Reversals*, «Virtual Mass Decrease».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Virtual Mass Increase · «for a number of rounds equal to your Cursed Energy modifier»; Improved Duration · «twice … three times at 11th level and four at 18th» | El efecto no tenía duración: duraba para siempre | Flag `virtualMass`: duración = modificador × (1/2/3/4 por nivel) asaltos | Función y simulación |
+| Virtual Mass Increase · «You can only activate this technique again after the full duration has passed»; Decrease · «cannot be used with Virtual Mass Increase» | Se podía renovar y combinar | `blockedBy` con «Virtual Mass» y «Mass Decrease» | Simulación |
+| Virtual Mass Decrease · «spend twice as much Cursed energy … lasts double your current time limit» | Escalado hasta 99 y sin duración | Valor máximo = 2 × el de Increase; duración doble | Datos y test |
+
+Datos revisados sin cambios: los límites por nivel de Increase (2/3/4 × modificador) y el +1 al daño por masa. Sigue en manos del DJ: el dado desarmado por masa, Mass Impact, el tamaño para agarrar, la ventaja de Increased Strength y los críticos de Mastery.
+
+## Cursed Technique Overhaul — Starlight Symphony (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Starlight Symphony» (Cursed Fog, Kitsune Creation, Living Fog, Inari, Heaven and Earth) y sus dotes (Fox Fire, Maximum: Fog of Exorcism, Enduring Shikigami); *CT Reversals*, «Dark Fog».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Cursed Fog · «You create 10 feet of fog around yourself for each cursed energy» | La plantilla era siempre de 10 pies; había que agrandarla a mano | Flag genérico `radiusPerStep`: el radio = 10 pies × valor de escalado (en `preActivityConsumption`) | Simulación |
+| Dark Fog · «up to twice your Cursed Energy modifier … 10 feet of fog for every 2 cursed energy … four times at 6th level» | El valor llegaba a 2 × modificador (el doble de EM) y el radio no crecía | Valor máximo = modificador (2 × desde el nivel 6) y radio por paso | Test de la fórmula |
+| Inari · «as a full turn action … Inari disappears after 1 minute» | Acción normal sin duración | Turno completo y 1 minuto | Datos y test |
+
+Datos revisados sin cambios: Kitsune Creation (2 EM, hasta competencia), Living Fog, el dominio y las dotes Fox Fire y Fog of Exorcism. Sigue en manos del DJ: los zorros e Inari como actores, la invisibilidad extra de Living Fog y Enduring Shikigami.
+
+Nota de rama: el PR #148 se fusionó antes de sus 5 últimos commits (Sky Manipulation, Solo Forbidden Zone, Star Dictator y Star Rage); esta rama los incluye. El agregado `data/` ya no lleva `_key` en los efectos.
+
+## Cursed Technique Overhaul — Straw Doll Technique (relevo de Claude, revisión sin cambios)
+
+Fuentes: *JJK 5e V.6*, «Straw Doll Technique» (Nail Projectile, Resonance, Hair Pin, Improved Resonance, dominio); *CT Reversals*, «Cursed Doll Transformation».
+
+Revisado contra el manual sin cambios: los clavos (contador del panel, 24 al empezar), las tres piezas de Resonance con sus dados, el aturdimiento de la pieza mayor (el daño se aplica aunque salve), Hair Pin (dados de detonación en el panel) e Improved Resonance. Sigue en manos del DJ: el umbral de daño de cada pieza, perder las reacciones con la pieza mediana, el alcance largo de 60 pies y el ¼ de daño compartido de Cursed Doll Transformation (el módulo no sabe qué criatura está vinculada).
+
+## Cursed Technique Overhaul — Technique Extermination (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Technique Extermination» (Extinguishment, Angel's Blessing, Improved Extinguishment, Maximum: Jacob's Ladder); *CT Reversals*, «Technique Ignition».
+
+- **Extinguishment / Jacob's Ladder:** el manual dice que el objetivo que falla «pierde la capacidad de usar energía maldita» durante 1 minuto. El efecto solo llevaba la repetición de la salvación. Ahora lleva `noCE`, el mismo bloqueo que ya usan otros efectos del módulo, y se cancelan las actividades que cuestan EM mientras dure.
+- Sigue en manos del DJ: suprimir las herramientas malditas (6.º), la desventaja de no muertos y espíritus en Jacob's Ladder y la subida de un tramo del dado de daño de Technique Ignition (el efecto solo suma el modificador de EM a los ataques de técnica).
+- Revisado sin cambios: Angel's Blessing (vuelo y resistencia radiante).
+
+## Cursed Technique Overhaul — Teleportation (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Teleportation» (Teleport, Improved Teleport, Mastered Teleport, Improved Marking, dominio); *CT Reversals*, «Grounding».
+
+- **Improved Marking (11.º):** el manual sube las marcas a 3 × mod. de EM, pero los usos de Teleport (que cuentan las marcas) se quedaban en 2 × y la nota pedía subirlos a mano. Ahora el máximo es `(2 + floor(min(@details.level, 11) / 11)) × mod. de EM`.
+- Sigue en manos del DJ: marcar como acción gratuita desde el 11.º, la duración de una semana de las marcas desde el 6.º (el efecto dura 12 horas) y comprobar que nadie te ve antes de teletransportarte.
+- Revisado sin cambios: el alcance de 500 pies que pasa a (mod. de EM + competencia + nivel) × 100 en el 3.º, la reacción, Mastered Teleport y Grounding (velocidad 0 con salvación de EM al final de cada turno).
+
+## Cursed Technique Overhaul — Tool Manipulation (relevo de Claude), y dotes de Teleportation y Technique Extermination
+
+Fuentes: *JJK 5e V.6*, «Tool Manipulation» (Guided Control, Floating Tool, Wind Scythe, Tool Improvement) y las dotes de técnica de Teleportation y Technique Extermination; *CT Reversals*, «Creature Manipulation».
+
+- **Nuevo `flags.jjk5e.costWithItem`:** `{ actividad: { items: [nombres], cost?, minusCEMod? } }`. Si el actor tiene uno de esos rasgos, el coste base baja a `cost` o se reduce en el mod. de EM (mínimo 1).
+- **Floating Tool:** cuesta 1 EM con Floating Tool Improvement (antes siempre 2; el nombre decía «1 CE at 6th»).
+- **Perfected Teleport (dote):** teletransportarse cuesta 1 EM (Teleport, la reacción de Improved Teleport y el teletransporte forzado de Mastered Teleport) y lanzar Teleport cuesta 8 − mod. de EM. Antes había que ajustarlo a mano.
+- **Blessed Blow (dote):** era una acción sin escalado. Ahora es un añadido «al impactar» (activación especial) que sube 1d12 por cada EM extra, hasta gastar en total tu mod. de EM.
+- **Sword of Michael (dote):** su efecto «Extinguished» también lleva `noCE`, igual que Extinguishment.
+- Sigue en manos del DJ: la duración de 1 hora por EM de Guided Control (el efecto dura 1 hora), el +1 EM de Wind Scythe lanzado desde una Floating Tool y el empuje.
+- Revisado sin cambios: Wind Scythe (3d10, 6d10 y derribo en el 11.º), Creature Manipulation, Eyes in the Skies, Tools of the Craft, Tsukumogami, Offensive Shunt, Soul Swap y las dotes de Straw Doll Technique.
+
+## Cursed Technique Overhaul — Triple Core (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Triple Core» (First Core, Triple Threat, Upgraded Form, Core Exhaustion, dominio) y sus dotes de técnica; *CT Reversals*, «Core Reversal».
+
+- **Divebomb:** el manual da +10 pies de velocidad por EM gastada. El efecto usaba `10 × (JJKSCALING + 1)`, pero `JJKSCALING` ya es la EM gastada (1 + pasos extra), así que daba 10 pies de más. Ahora es `10 × JJKSCALING`.
+- **Maximum: Blitz (dote):** «en su lugar» +15 pies por EM y +4 a la CA. Antes era un interruptor de +4 CA que se sumaba al +2 de Divebomb (+6) y dejaba la velocidad igual. Ahora el efecto de Divebomb lleva `flags.jjk5e.itemSwap`: si tienes la dote, sus valores pasan a `15 × JJKSCALING` y `+4`. Se quitó el interruptor.
+- **Unblockable Blows:** cuesta 1 EM fija; tenía el escalado activado sin coste por paso.
+- **Nuevo `flags.jjk5e.itemSwap`** `{ item, values: { clave: valor } }`: un rasgo propio cambia esos valores al crear el efecto.
+- **Nuevo `flags.jjk5e.durationPerScaling`** (rondas por EM gastada). Lo usa **Guided Control** (Tool Manipulation): el imbuido dura 1 hora por EM gastada (antes siempre 1 hora).
+- Sigue en manos del DJ: el daño extra por moverse en línea recta (Divebomb y Blitz), una sola forma activa a la vez y perder la forma una semana con Core Exhaustion.
+- Revisado sin cambios: Energy Blast (2d6 por EM hasta el mod.), Defensive Form (PG temporales = 2 × EM actual), Upgraded Form, Core Reversal, Fortress, Blast Away y Crippling Strikes.
+
+## Cursed Technique Overhaul — Voracity (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Digestion, Maximum: Body of the Devourer, dominio) y sus dotes de técnica; *CT Reversals*, «Indigestion».
+
+- **Digestion (6.º):** Hunger of the Accursed y Regurgitation cuestan 1 EM menos. Antes había que ajustarlo a mano; ahora lo aplica `costWithItem` (3 → 2 y 4 → 3) mientras tengas Digestion.
+- Sigue en manos del DJ: qué habilidad se roba y su forma, las 24 horas y el límite de criaturas desde el 6.º, las ventajas de Digestion (Efficiency, Output, Speed, Reinforcement, Instinct), la hoja de Body of the Devourer y los PG temporales de Gourmand.
+- Revisado sin cambios: Body of the Devourer (2 × VD en EM, con escalado), Indigestion (velocidad a la mitad y salvación de CON al final del turno), Cannibalism y Necrophage.
+
+## Auditoría global de técnicas — lote 1 (Claude)
+
+Barrido automático de las 81 técnicas y sus dotes (`jjk5e-techniques` y `jjk5e-feats` con `forTechniques`). Se comprobó: coste del nombre frente a `ceCosts`, escalado sin coste por paso, pasos sin escalado, referencias de efectos rotas, salvaciones sin CD ni característica, plantillas sin tamaño, ataques sin daño, `JJKSCALING + 1`, claves de cambio y estados inexistentes, banderas con actividades obsoletas, requisitos de dotes con nombres que no existen y efectos aplicados a otros que leen los datos del objetivo. Cada hallazgo se contrastó con *JJK 5e V.6* y *CT Reversals*.
+
+| Técnica | Fallo | Arreglo |
+|---|---|---|
+| Disaster Storms | El efecto «Storm Creation (caster)» (+mod. de EM al daño) se aplicaba a todas las criaturas de la tormenta, con su propio modificador. | Nuevo `flags.jjk5e.selfEffects`: el efecto se aplica solo a quien lanza. |
+| Fa Jin | Store and Release recuperaba todas las cargas de Jin con un descanso largo; el manual dice que se pierden. | Recuperación `loseAll`. |
+| Fa Jin | Instantaneous Movement no ganaba ni gastaba cargas («ajústalas a mano»). | Nuevo `flags.jjk5e.jinUse`: ganar suma una carga y gastar las resta (bloquea si faltan). |
+| Idle Transfiguration | La dote Soul Alteration dejaba escalar hasta el mod. de EM sin cobrar la EM extra; no subía a 10 PG por EM en el 11.º y la reacción estaba disponible antes. | `ceSteps`, curación `5 × (1 + floor(min(nivel, 11) / 11))` y reacción desde el 11.º. |
+| Cursed Spirit Manipulation | La dote Curse Restoration no subía a 10 PG por EM en el 11.º. | Misma fórmula por nivel. |
+| Triple Core | La nota de Core Reversal decía que el DJ cobraba el mantenimiento de Offensive Form, pero ya se cobra solo. | Nota corregida. |
+
+Sin hallazgos en: claves de cambio, estados, salvaciones, plantillas, referencias de efectos, banderas obsoletas y requisitos de dotes.
+
+## Auditoría global de técnicas — lote 2 (Claude)
+
+Barrido de dados y alcances: se compararon los dados y los «aumenta a … en el nivel N» de cada descripción (*JJK 5e V.6*) con las actividades, `dmgScale` y fórmulas por nivel del pack. Las tablas de grado de dado (d10 → d12 → 2d8) y los ejemplos se descartaron.
+
+| Técnica | Fallo | Arreglo |
+|---|---|---|
+| Disaster Flames (dote Hellscape) | La salvación de la lava hacía 10d8 y no existían los dos ataques de lava. | La salvación pasa a 8d8 (al entrar o empezar el turno en la lava); nueva actividad de ataque de 10d8 a 60 pies. |
+| Cursed Transmutation (dote Transmute Aether) | Faltaba el daño de los cubos pequeños. | Nueva actividad de 10d4 necrótico. |
+| Esoteric Art (dote Air Brush) | El ataque no subía a 4d10 en el 6.º ni a 5d10 en el 11.º, y figuraba como acción. | `dmgScale` y activación especial (sustituye un ataque). |
+| Centipede Shroud (Oomukade Banzai) | Faltaba el +2d10 a los ataques contra criaturas apresadas por los ciempiés. | Nueva actividad de daño adicional (perforante, el manual no da el tipo). |
+| Centipede Shroud (dote Dowsing Vibrations) | El efecto daba el +2 al ataque pero no la percepción de temblores. | Percepción de temblores de 100, 150, 200 y 300 pies según nivel. |
+
+## Auditoría global de técnicas — lote 3 (Claude)
+
+Barridos de costes, duraciones, alcances y topes de escalado contra *JJK 5e V.6*. En dnd5e, `consumption.scaling.max` es el **valor** máximo del escalado (1 + EM extra), así que «EM adicional hasta N» se escribe `1 + N`.
+
+| Técnica | Fallo | Arreglo |
+|---|---|---|
+| Cursed Cannon | Granite Blast, Grape Choux y Granita Lusso permitían 1 EM extra menos que el mod. de EM. | Tope `1 + mod. de EM`. |
+| Faceless God | Madness Enhancement permitía 1 EM extra menos que la competencia. | Tope `1 + competencia`. |
+| Mythical Beast Amber | Cursed Beam permitía 3 EM extra en vez de 4. | Tope 5. |
+| Teleportation (dote Offensive Shunt) | Tope de un paso menos y escalado disponible antes del 6.º. | `1 + competencia` desde el 6.º. |
+| Disaster Storms | Storm Creation dejaba gastar 2 EM de más y el radio no crecía. | Tope `1 + competencia`; `radiusPerStep` acepta `{ base, per }` (10 pies + 5 por EM extra). |
+| Tool Manipulation | Wind Scythe desde una Floating Tool (+1 EM) no existía. | Actividad de 4 EM con los mismos dados por nivel. |
+| Voracity | Las habilidades devoradas duraban 1 hora siempre; el manual da 24 horas desde el 6.º. | Nuevo `flags.jjk5e.durationByLevel` (`[[nivel, rondas], …]`). |
+| Blood Manipulation (dote Supernova) | La esfera tenía alcance 10 pies y sin plantilla. | Alcance 30 pies y explosión de 10 pies de radio. |
+| Explosive Flesh (dote Bites the Dust) | Sin plantilla de 20 pies y tope `floor(competencia / 2)` en vez de 1 + mitad redondeada hacia arriba. | Plantilla de 20 pies y tope `1 + ceil(competencia / 2)`. |
+
+Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrage (total hasta el mod.), Epic Solo y Fate Manipulation (redacción ambigua). Glass Weakening y Midnight Armor son de Black Box, en manos de Codex.

@@ -265,3 +265,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Auditoría global, lote 1:** `selfEffects` (Storm Creation), `jinUse` y `loseAll` (Fa Jin), escalado de Soul Alteration y Curse Restoration.
 - **Auditoría global, lote 2:** dados de Hellscape, Transmute Aether, Air Brush y Oomukade Banzai; percepción de temblores de Dowsing Vibrations.
 - **Auditoría global, lote 3:** topes de escalado como valor (1 + EM extra); `radiusPerStep` con base; `durationByLevel`; Wind Scythe desde Floating Tool; plantillas de Supernova y Bites the Dust.
+- **Revisión posterior a los PR #147–150:** Inverse actualiza tanto el desglose como el total de daño de dnd5e. Las extensiones de Strong Destiny, Virtual Mass y Circuit Breaker escriben la duración compatible con la versión de Foundry. Los relevos se mantienen en un [documento separado](../docs/INNATE_SPELL_AUDIT_HANDOFFS.md) para que al regenerar el inventario se conserven sus pruebas pendientes.

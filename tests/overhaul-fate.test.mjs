@@ -36,4 +36,9 @@ test("Strong Destiny at 11th level: Fates last an hour", async () => {
   const d = doc("Bonds");
   env.Hooks.call("preCreateActiveEffect", d);
   assert.equal(d.duration.seconds, 3600);
+  env.game.release.generation = 14;
+  const modern = doc("Bonds");
+  modern.duration = { value: 10, units: "rounds" };
+  env.Hooks.call("preCreateActiveEffect", modern);
+  assert.deepEqual(modern.duration, { value: 3600, units: "seconds" });
 });
