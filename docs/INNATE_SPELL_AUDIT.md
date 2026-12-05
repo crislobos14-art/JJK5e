@@ -212,15 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Moon Dregs (relevo de Claude)
+## Cursed Technique Overhaul — New Shadow Style (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Moon Dregs» (Lunar Jellyfish, Poisonous Cursed Energy, Noxious Poison, Cleansing of Purity, Liberation Rite of Water and Land) y sus dotes (Adorable Poison Jar, Maximum: Crippling Neurotoxin, Immortal Jellyfish); *CT Reversals*, «Sun Dregs: Solar Jellyfish / Anti-Venom Cursed Energy».
+Fuentes: *JJK 5e V.6*, «New Shadow Style» (Simple Domain, Batto Sword Draw, Evening Moon Sword Drawing, Moonlight Veil, Perfect Shadow Style) y sus dotes (First Strike, Maculation, True New Shadow Style, Instantaneous Attack). No tiene reversión.
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Lunar Jellyfish · «summon a Jellyfish shikigami, which lasts for 8 hours» | La invocación con EM duraba 1 minuto y la gratuita no tenía duración | Ambas duran 8 horas | Datos y test |
+| Perfect Shadow Style · «Simple Domain costs no cursed energy» | El Simple Domain seguía costando 4 EM | Flag genérico `freeItems` en el rasgo: los objetos listados cuestan 0 EM (`activityCost` y `activityEnergyProfile`) | Simulación |
+| Evening Moon Sword Drawing · «When a creature willingly moves in or out of your Simple Domain» | La interceptación se usaba sin Simple Domain activo | `needsEffect: Simple Domain`; las puertas por nombre aceptan variantes como «Simple Domain (15 ft)» | Simulación |
 
-Datos revisados sin cambios: el escalado de Poisonous Cursed Energy (2d6 → 6d10), Noxious Poison (envenenado y agotamiento temporal), las dotes Adorable Poison Jar y Crippling Neurotoxin, y Anti-Venom (4d6 radiante). Sigue en manos del DJ: el actor de Moon Dregs y Sun Dregs (no hay actividad `summon`), no tener ambos invocados antes del nivel 18, el tiempo de espera tras su destrucción, la cobertura de Noxious Poison y las mejoras de Cleansing of Purity.
+Datos revisados sin cambios: los usos gratis y el área de 15 pies del Simple Domain de la técnica, Batto, el escalado de Evening Moon (hasta el modificador), Moonlight Veil y Maculation. Sigue en manos del DJ: mover el Simple Domain, el alcance de 60 pies, los ataques libres de Perfect Shadow Style y los PG extra de True New Shadow Style.
+
+Pendiente en Foundry real: con Perfect Shadow Style, activar Simple Domain y comprobar que no descuenta EM y que la barrera se crea igual.
 
 ## Inventario por técnica
 

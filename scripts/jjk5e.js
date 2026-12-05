@@ -458,6 +458,7 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
   }
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
   if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
+  if (base > 0 && actor && freeByOwnedItem(actor, activity?.item)) return 0;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -594,7 +595,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   const costsCE = nominal > 0 && !domainWaivesCE;
@@ -897,6 +898,11 @@ async function setKindEffect(actor, kind, data) {
 }
 
 const hasKind = (actor, kind) => !!actor?.effects?.some((e) => e.flags?.jjk5e?.kind === kind && liveWard(e));
+/** flags.jjk5e.freeItems on an owned item: those items cost no CE at all (V.6 Perfect Shadow Style: «Simple Domain costs no cursed energy»). */
+function freeByOwnedItem(actor, item) {
+  const name = baseName(item);
+  return !!name && !!actor?.items?.some?.((i) => i.flags?.jjk5e?.freeItems?.includes?.(name));
+}
 function freeInOwnDomain(actor, item) {
   if (!item?.flags?.jjk5e?.technique || !domainOpen(actor)) return false;
   const name = baseName(item);
@@ -19917,7 +19923,9 @@ function effectGateRefusal(activity) {
   const f = activity?.item?.flags?.[MODULE_ID];
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!f || !actor?.effects) return null;
-  const live = new Set(actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name));
+  const names = actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name);
+  // «Simple Domain» also matches «Simple Domain (15 ft)»: a parenthesised suffix is a variant of the same effect.
+  const live = { has: (n) => names.some((x) => x === n || String(x).startsWith(`${n} (`)) };
   const applies = (gate) => !gate?.activities?.length || gate.activities.includes(activity.id);
   const need = f.needsEffect;
   if (need?.names?.length && applies(need) && !need.names.some((n) => live.has(n))) return t("Gate.Needs", { names: need.names.join(" / ") });

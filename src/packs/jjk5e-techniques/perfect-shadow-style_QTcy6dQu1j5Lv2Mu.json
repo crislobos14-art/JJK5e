@@ -139,9 +139,13 @@
    "technique": "New Shadow Style",
    "level": 18,
    "spellFrom": "feat",
-   "automationNotes": "Simple Domain costs no CE and moves with you.",
+   "automationNotes": "Automated: Simple Domain costs no CE. It moves with you and New Shadow Style ranges up to 60 ft (GM).",
    "automation": "automated",
-   "rev": "6df36ed37a"
+   "rev": "9eedcb18f2",
+   "freeItems": [
+    "Simple Domain",
+    "New Shadow Style: Simple Domain"
+   ]
   }
  },
  "folder": "afNhLz8cb88QgbyD",

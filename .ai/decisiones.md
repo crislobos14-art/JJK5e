@@ -233,3 +233,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Miracle:** revisado sin cambios; los contadores ya usan `trackerUse`.
 - **Overhaul Missile Fist:** ventana de turno con efecto `missileFists` creado por `fxData` y borrado por el GM al cambiar de combatiente.
 - **Moon Dregs:** solo duración de la invocación.
+- **Overhaul New Shadow Style:** `freeItems` (objetos gratis por poseer un rasgo). Las puertas `needsEffect`/`blockedBy` aceptan el sufijo «Nombre (…)».
