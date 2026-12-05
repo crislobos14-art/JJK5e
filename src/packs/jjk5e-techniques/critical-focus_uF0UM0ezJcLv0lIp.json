@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Ratio",
    "level": 1,
-   "automationNotes": "Extra critical dice: add them on the weapon (Extra Critical Damage field), e.g. 1 at 1st, 3 at 3rd, 4 at 6th, 5 at 11th.",
+   "automationNotes": "Automated: +1 critical range; each Ratio feature (Critical Focus, Ratio, Collapse, Improved Ratio) adds one extra critical damage die to melee weapon attacks (dnd5e's melee critical dice). Ranged and technique attacks: add them by hand.",
    "automation": "automated",
-   "rev": "6fe7fb6616"
+   "rev": "e9c63b7c6c"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",
@@ -53,6 +53,12 @@
      "key": "flags.dnd5e.spellCriticalThreshold",
      "mode": 3,
      "value": "19",
+     "priority": 20
+    },
+    {
+     "key": "flags.dnd5e.meleeCriticalDamageDice",
+     "mode": 2,
+     "value": "1",
      "priority": 20
     }
    ],

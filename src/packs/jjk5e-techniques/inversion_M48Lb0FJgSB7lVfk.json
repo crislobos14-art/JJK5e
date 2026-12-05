@@ -174,7 +174,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "44e55bbcc6"
+   "rev": "5ab4abbdd0",
+   "automationNotes": "Automated while Inverse is active: damage you take is inverted around your threshold (prof × CE mod) and limit (prof × CE score) when it is applied from a chat card."
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

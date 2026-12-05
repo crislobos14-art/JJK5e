@@ -225,3 +225,24 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul G Warstaff:** `mangaPanel` cuenta segundos por lanzador (`secondsMarked`, límite prof). Las visiones exigen los segundos en los objetivos marcados.
 - **Overhaul Golden Hour:** límites de escalado de Majestic Pose y Blue Hour.
 - **Revisión de código (PR #147):** `freeInDomain` se aplica en `activityEnergyProfile` (`domainWaivesCE`) para que tampoco se cobren los pasos de escalado; Negative Jin ignora tiradas de curación; los hooks de reserva leen `system.uses.spent` también como clave plana.
+- **Overhaul Hair Manipulation:** las dotes de técnica (pack `jjk5e-feats`, `forTechniques`) se revisan con su técnica. Hair Spray suma alcance con `range.value` + `range.override` en `updateOutputActivity`.
+- **Overhaul Heart Catch:** ids nuevos de actividad/efecto deterministas (16 caracteres legibles) cuando se crean con packedit.
+- **Overhaul Illusive Mirage:** escalado por nivel con fórmula `1 + min(1, floor(@details.level / 6)) * (mod - 1)` y `target.affects.count = @scaling`.
+- **Overhaul Inverse:** `invertDamage` en `dnd5e.calculateDamage` reescala `damages` (sin curación) según los efectos «Inverse»/«Inverse (quick)» del objetivo y «Power Inversion» del actor asociado al mensaje.
+- **Overhaul Laplace's Demon:** las dotes también usan `needsEffect` para beneficios que dependen de un estado de la técnica.
+- **Miracle:** revisado sin cambios; los contadores ya usan `trackerUse`.
+- **Overhaul Missile Fist:** ventana de turno con efecto `missileFists` creado por `fxData` y borrado por el GM al cambiar de combatiente.
+- **Moon Dregs:** solo duración de la invocación.
+- **Overhaul New Shadow Style:** `freeItems` (objetos gratis por poseer un rasgo). Las puertas `needsEffect`/`blockedBy` aceptan el sufijo «Nombre (…)».
+- **Overhaul Pain Killer:** Killer Pain suma daño en `dnd5e.preCalculateDamage` con `effectSteps` del efecto.
+- **Paralyzing Gaze:** turno completo por `activation.type = special` + condición «Full-turn …» (lo detecta `isFullTurn`).
+- **Prayer Song:** puertas con los efectos de compás «Prayer (turn N)».
+- **Puppet Manipulation:** solo Puppet Armor (+2 CA).
+- **Ratio:** dados críticos extra con `flags.dnd5e.meleeCriticalDamageDice` (ADD 1 por rasgo, efectos transferidos).
+- **Regalia:** puertas con el efecto «Regalia».
+- **Retrograde:** Certain Defeat en `dnd5e.applyDamage` (GM), una vez por asalto con `certainDefeatRound` en el efecto y `options.jjk5eCertainDefeat` contra la recursión.
+- **Rockstar:** `JJKSCALING` vale 1 + pasos extra; las fórmulas «base + k × pasos» deben usar `(JJKSCALING - 1)`.
+- **Rot:** flag `needsHurt` (ids de actividad) para rasgos que exigen PG por debajo del máximo.
+- **Schrift X:** en efectos aplicados a otros, el nivel del lanzador va con `JJKORIGINLEVEL`, nunca `@details.level`.
+- **Seance:** turnos completos marcados en la activación.
+- **Shrine:** límite de Assemble.

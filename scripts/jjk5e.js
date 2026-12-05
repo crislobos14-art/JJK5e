@@ -458,6 +458,7 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
   }
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
   if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
+  if (base > 0 && actor && freeByOwnedItem(actor, activity?.item)) return 0;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -594,7 +595,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   const costsCE = nominal > 0 && !domainWaivesCE;
@@ -897,6 +898,11 @@ async function setKindEffect(actor, kind, data) {
 }
 
 const hasKind = (actor, kind) => !!actor?.effects?.some((e) => e.flags?.jjk5e?.kind === kind && liveWard(e));
+/** flags.jjk5e.freeItems on an owned item: those items cost no CE at all (V.6 Perfect Shadow Style: «Simple Domain costs no cursed energy»). */
+function freeByOwnedItem(actor, item) {
+  const name = baseName(item);
+  return !!name && !!actor?.items?.some?.((i) => i.flags?.jjk5e?.freeItems?.includes?.(name));
+}
 function freeInOwnDomain(actor, item) {
   if (!item?.flags?.jjk5e?.technique || !domainOpen(actor)) return false;
   const name = baseName(item);
@@ -19917,7 +19923,9 @@ function effectGateRefusal(activity) {
   const f = activity?.item?.flags?.[MODULE_ID];
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!f || !actor?.effects) return null;
-  const live = new Set(actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name));
+  const names = actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name);
+  // «Simple Domain» also matches «Simple Domain (15 ft)»: a parenthesised suffix is a variant of the same effect.
+  const live = { has: (n) => names.some((x) => x === n || String(x).startsWith(`${n} (`)) };
   const applies = (gate) => !gate?.activities?.length || gate.activities.includes(activity.id);
   const need = f.needsEffect;
   if (need?.names?.length && applies(need) && !need.names.some((n) => live.has(n))) return t("Gate.Needs", { names: need.names.join(" / ") });
@@ -20405,5 +20413,131 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
   if (targets.length && targets.every((tgt) => secondsMarked(tgt, caster) >= need)) return;
   ui.notifications?.warn?.(t("Warstaff.NeedSeconds", { need }));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Hair Manipulation — Hair Spray: +5 ft reach on hair melee techniques                                     */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.item?.flags?.[MODULE_ID]?.technique !== "Hair Manipulation" || activity.type !== "attack") return;
+  if (activity.attack?.type?.value !== "melee" || !actor?.items?.some?.((i) => baseName(i) === "Hair Spray")) return;
+  const reach = Number(activity.range?.value) || 5;
+  updateOutputActivity(actor, activity, { "range.value": String(reach + 5), "range.override": true });
+});
+
+/* ======================================================================================================== */
+/*  Inverse — Inversion (taken) and Power Inversion (dealt): damage around a threshold                       */
+/* ======================================================================================================== */
+/**
+ * V.6 Inversion: limit = prof × CE score, threshold = prof × CE modifier. Damage over the threshold loses the
+ * threshold; damage under it becomes limit − damage («If the calculation results in a negative number, the damage
+ * remains unchanged»). Extreme Opposites (3rd): under the threshold it is doubled (vulnerable), over it halved.
+ * CT Reversals Power Inversion uses the same arithmetic on the damage you deal.
+ */
+function invertDamage(dmg, { limit, threshold, extreme = false }) {
+  const d = Math.max(0, Number(dmg) || 0);
+  if (!(d > 0) || !(threshold > 0)) return d;
+  if (d > threshold) return extreme ? Math.floor((d - threshold) / 2) : d - threshold;
+  const flipped = limit - d;
+  if (flipped < 0) return d;
+  return extreme ? flipped * 2 : flipped;
+}
+function inversionNumbers(actor) {
+  const prof = Number(actor?.system?.attributes?.prof) || 0;
+  const abil = actor?.system?.abilities ?? {};
+  const score = Math.max(Number(abil.wis?.value) || 0, Number(abil.cha?.value) || 0);
+  return { limit: prof * score, threshold: prof * Math.max(0, ceMod(actor)) };
+}
+const activeEffectNamed = (actor, name) => actor?.effects?.some?.((e) => !e.disabled && !e.isSuppressed && e.name === name);
+const HEALING_TYPES = new Set(["healing", "temphp"]);
+function rescaleDamages(damages, next) {
+  const hurt = damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0);
+  const total = hurt.reduce((s, d) => s + Number(d.value), 0);
+  if (!(total > 0) || next === total) return;
+  let left = next;
+  hurt.forEach((d, i) => {
+    const v = i === hurt.length - 1 ? left : Math.floor(Number(d.value) * next / total);
+    d.value = v; left -= v;
+  });
+}
+Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
+  if (!Array.isArray(damages) || options?.isHealing) return;
+  const total = () => damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0).reduce((s, d) => s + Number(d.value), 0);
+  try {
+    // Power Inversion on the attacker.
+    const source = options?.originatingMessage?.getAssociatedActor?.() ?? options?.originatingMessage?.getAssociatedActivity?.()?.actor;
+    if (source && activeEffectNamed(source, "Power Inversion")) rescaleDamages(damages, invertDamage(total(), inversionNumbers(source)));
+    // Inversion on the target.
+    if (activeEffectNamed(actor, "Inverse") || activeEffectNamed(actor, "Inverse (quick)")) {
+      // Extreme Opposites is left to the GM: the manual does not say whether it applies before or after the inversion.
+      rescaleDamages(damages, invertDamage(total(), inversionNumbers(actor)));
+    }
+  } catch (err) { reportError("inverse", err); }
+});
+
+/* ======================================================================================================== */
+/*  Missile Fist — the bonus-action activation opens the free Missile Fist replacements until the turn ends  */
+/* ======================================================================================================== */
+const MISSILE_ACTIVATE = "euBB1jHwDj5pSPJe";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== MISSILE_ACTIVATE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner || actor.effects.some((e) => e.name === "Missile Fists (active)" && !e.disabled)) return;
+  actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: "Missile Fists (active)", img: activity.item?.img,
+    origin: activity.item?.uuid, duration: { turns: 1 }, flags: { [MODULE_ID]: { missileFists: true } } })])
+    .catch((err) => reportError("missile fist", err));
+});
+/** «Until the end of your turn»: the window closes when the combat turn moves on. */
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  for (const c of combat.combatants ?? []) {
+    const ids = c.actor?.effects?.filter?.((e) => e.flags?.[MODULE_ID]?.missileFists).map((e) => e.id) ?? [];
+    if (ids.length && c.id !== combat.combatant?.id) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("missile fist", err));
+  }
+});
+
+/* ======================================================================================================== */
+/*  Pain Killer reversal: Killer Pain — +5 psychic per 2 CE on every damage the target takes                 */
+/* ======================================================================================================== */
+/** CT Reversals Killer Pain: «take 5 additional psychic damage from any source of damage for every 2 CE spent». */
+function killerPainBonus(actor) {
+  return (actor?.effects ?? []).filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.killerPain)
+    .reduce((sum, e) => sum + 5 * (effectSteps(e) + 1), 0);
+}
+Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+  if (!Array.isArray(damages) || options?.isHealing) return;
+  if (!damages.some((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0)) return;
+  const extra = killerPainBonus(actor);
+  if (extra > 0) damages.push({ value: extra, type: "psychic", properties: new Set() });
+});
+
+/* ======================================================================================================== */
+/*  Retrograde reversal: Prograde (CT Reversals) — Certain Defeat bites once per round                       */
+/* ======================================================================================================== */
+const roundKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
+Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+  if (!(Number(amount) > 0) || options?.jjk5eCertainDefeat || !isActiveGM()) return;
+  const effect = actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.certainDefeat);
+  if (!effect) return;
+  const key = roundKey();
+  if (effect.getFlag?.(MODULE_ID, "certainDefeatRound") === key) return;
+  (async () => {
+    await effect.setFlag(MODULE_ID, "certainDefeatRound", key);
+    const prof = Number(originActor(effect)?.system?.attributes?.prof) || 2;
+    const roll = await new Roll(`${prof}d10`).evaluate();
+    await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: effect.name });
+    await actor.applyDamage([{ value: roll.total, type: "necrotic" }], { jjk5eCertainDefeat: true });
+  })().catch((err) => reportError("certain defeat", err));
+});
+
+/* ---- flags.jjk5e.needsHurt = [activity ids]: only while below the hit point maximum (V.6 Rotten Blood) ---- */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const ids = activity?.item?.flags?.[MODULE_ID]?.needsHurt;
+  if (!Array.isArray(ids) || !ids.includes(activity.id)) return;
+  const hp = (activity.actor ?? activity.item?.actor)?.system?.attributes?.hp;
+  if (!hp || Number(hp.value) < Number(hp.max)) return;
+  ui.notifications?.warn?.(t("Gate.NeedsHurt"));
   return false;
 });

@@ -598,6 +598,19 @@
        "denomination": 10,
        "bonus": "",
        "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      },
+      {
+       "number": 2,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
         "acid"
        ],
        "custom": {
@@ -731,7 +744,7 @@
    },
    "automationNotes": "HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Crimson Rain damage: check the full text (1d10 shown). Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
    "automation": "automated",
-   "rev": "318679cb3f",
+   "rev": "99fc9c6a76",
    "activityLevel": {
     "M4koMpds2bkyDNdV": 6,
     "79Ig7qRY4aiwWyWO": 6,

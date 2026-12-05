@@ -37,7 +37,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(1, floor(max(@abilities.wis.mod, @abilities.cha.mod) / 2))"
      },
      "spellSlot": false
     },
@@ -97,7 +97,8 @@
     "3drv7wD2oocnfAsX": 2
    },
    "automation": "automated",
-   "rev": "fbf534d6b4"
+   "rev": "2fc7914adc",
+   "automationNotes": "Automated: apply the effect after a successful touch; every damage applied to the creature gains +5 psychic per 2 CE (scaling value). Pain Maker's extras are handled by its own item/GM."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -112,14 +113,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>+5 psychic damage per 2 CE spent from every damage source for 1 hour (add by hand).</p>",
+   "description": "<p>For 1 hour this creature takes 5 extra psychic damage, per 2 CE spent, whenever it takes damage.</p>",
    "changes": [],
    "duration": {
     "rounds": 600
    },
    "flags": {
     "jjk5e": {
-     "technique": "Pain Killer"
+     "technique": "Pain Killer",
+     "killerPain": true
     }
    },
    "_key": "!items.effects!yzYSOexn4zFmK0Wh.DlcO6kmsKoCIcvrw"

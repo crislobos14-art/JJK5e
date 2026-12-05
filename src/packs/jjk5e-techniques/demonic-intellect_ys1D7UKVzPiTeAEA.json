@@ -138,7 +138,15 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "be47ed97f2"
+   "rev": "f2ec7cf847",
+   "needsEffect": {
+    "names": [
+     "Overclocked"
+    ],
+    "activities": [
+     "N3pi3RIALBo5knuc"
+    ]
+   }
   }
  },
  "folder": "uhouPoPESjs6aBsz",

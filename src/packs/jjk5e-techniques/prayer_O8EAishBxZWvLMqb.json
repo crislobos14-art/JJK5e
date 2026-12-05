@@ -281,7 +281,7 @@
    "spellFrom": "feat",
    "automationNotes": "The JJK panel counts the beat: +1 at the start of your turn, and it ends if you are stunned, paralyzed, grappled, restrained or knocked prone. Your effect for the current turn is applied for you. \"Advance\" corrects the count by hand. The opponent −2 AC is applied to targets.",
    "automation": "automated",
-   "rev": "f4a7e54fc4",
+   "rev": "45cd7e8e71",
    "trackerUse": {
     "JFf7uuFbevBJos36": {
      "tracker": "beat",
@@ -308,6 +308,14 @@
      "op": "set",
      "n": 5
     }
+   },
+   "blockedBy": {
+    "names": [
+     "Sad Song"
+    ],
+    "activities": [
+     "JFf7uuFbevBJos36"
+    ]
    }
   }
  },

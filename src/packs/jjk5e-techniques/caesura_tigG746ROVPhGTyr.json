@@ -93,7 +93,12 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b09c2ddfcd"
+   "rev": "3261e19933",
+   "needsEffect": {
+    "names": [
+     "Prayer"
+    ]
+   }
   }
  },
  "folder": "LeKt9DxatfKKBe3c",

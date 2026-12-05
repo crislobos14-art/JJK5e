@@ -67,7 +67,15 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "261e3cbf89"
+   "rev": "aeda4b5522",
+   "needsEffect": {
+    "names": [
+     "Overclocked"
+    ],
+    "activities": [
+     "SiejWGgxs13QdBxS"
+    ]
+   }
   }
  },
  "folder": "LY5kMspFULfnXfB0",

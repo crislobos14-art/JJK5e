@@ -206,24 +206,6 @@
  "flags": {
   "jjk5e": {
    "dmgScale": {
-    "BiUJjyUJ5oqD5tRp": [
-     [
-      0,
-      "1d6"
-     ],
-     [
-      6,
-      "5d6"
-     ],
-     [
-      11,
-      "8d6"
-     ],
-     [
-      18,
-      "10d6"
-     ]
-    ],
     "1QKHOQ1KZ49cbcxr": [
      [
       1,
@@ -251,7 +233,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "e5a0af2e4a"
+   "rev": "96e14032b0"
   }
  },
  "folder": "gqEhAM7a9IFAzEwy",

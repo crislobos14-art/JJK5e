@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "1 + max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "1 + min(1, floor(@details.level / 11)) * max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -104,9 +104,34 @@
    },
    "automationNotes": "At 11th: 2d10 plus one more per extra CE. On 3/7 re-roll damage as a critical.",
    "automation": "automated",
-   "rev": "b300a95f7c"
+   "rev": "5930034df9"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",
- "_key": "!items!2n2TueL9H08LTHZ5"
+ "_key": "!items!2n2TueL9H08LTHZ5",
+ "effects": [
+  {
+   "_id": "ratioCritDice001",
+   "name": "Ratio (critical dice)",
+   "img": "modules/jjk5e/icons/techniques/ratio.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>One more damage die on critical hits with melee weapons.</p>",
+   "changes": [
+    {
+     "key": "flags.dnd5e.meleeCriticalDamageDice",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!items.effects!2n2TueL9H08LTHZ5.ratioCritDice001"
+  }
+ ]
 }

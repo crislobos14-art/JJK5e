@@ -103,7 +103,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "94257b9334"
+   "rev": "6b28bd04db"
   }
  },
  "folder": "sHIaW6mkEHmwduDu",
@@ -149,7 +149,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Schrift X"
+     "technique": "Schrift X",
+     "noTechnique": true
     }
    },
    "_key": "!items.effects!djiYzCUqNqKK4eqo.Bila1qoJTx1GrWOR"

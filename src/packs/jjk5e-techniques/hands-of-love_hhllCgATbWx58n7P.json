@@ -219,7 +219,16 @@
    "spellFrom": "feat",
    "automationNotes": "Hand damage uses 1d4 + STR; replace with your unarmed/martial die. At 3rd: +CE mod damage, grappled = restrained.",
    "automation": "automated",
-   "rev": "0d445bac63"
+   "rev": "e7245cbf87",
+   "needsEffect": {
+    "names": [
+     "Love Hands"
+    ],
+    "activities": [
+     "ssu5l7lhT2ECtBRs",
+     "LAGWVrYpr18ncZqd"
+    ]
+   }
   }
  },
  "folder": "AAtWazy4xXecJci4",
