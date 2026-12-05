@@ -212,19 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Heart Catch (relevo de Claude)
+## Cursed Technique Overhaul — Illusive Mirage (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Heart Catch» (Hands of Love, Handy, Hand Shield, Cutie Honey, Lover's Grasp) y sus dotes (Lover's Embrace, Handy Dandy, Maximum: Love at First Sight); *CT Reversals*, «Fine Line».
+Fuentes: *JJK 5e V.6*, «Illusive Mirage» (Cursed Illusion, Self Distortion, Object Distortion, Illusive Terrain, House of Mirrors) y sus dotes (Funny Faces, Cursed Tracking); *CT Reversals*, «Materialization».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Hands of Love · «you create a pair of translucent hands … You can replace any attacks … with an attack from your Love Hands» | Los golpes y agarres con las manos se usaban sin crearlas | `needsEffect: Love Hands` en el golpe y el agarre | Simulación |
-| Hand Shield · «Alternatively, you can have each hand guard a different target to grant them half cover» | Solo existía la cobertura de tres cuartos | Nueva actividad para dos criaturas con +2 a CA y a salvaciones de DES | Datos y test |
-| Dote Maximum: Love at First Sight · «instantly put a creature you can see under the effects of Cutie Honey» | La actividad (8 EM) no aplicaba nada | Aplica el hechizo de Cutie Honey (salvación de SAB al inicio de cada turno), sin golpe ni restricción | Datos y test |
+| Cursed Illusion · «At 6th level, you can target a number of creatures up to your Cursed Energy modifier … spending 2 CE for each» | El valor de escalado llegaba a 2 × modificador desde el nivel 1 y siempre había 1 objetivo | Un objetivo antes del nivel 6; desde el 6, hasta el modificador; el número de objetivos sigue al valor de escalado | Test de la fórmula |
+| Materialization · «disadvantage on Intelligence, Wisdom, and Charisma checks and saves» | Faltaba la desventaja en salvaciones de CAR | Añadida (Midi-QOL) | Datos y test |
 
-Datos revisados sin cambios: Fine Line (5d6, cono de 30 pies, asustado), Cutie Honey, Handy y el dominio. Sigue en manos del DJ: el dado desarmado de las manos, la CA y los PG de las manos, el 1d6 por turno de Lover's Embrace a criaturas agarradas, la plataforma de Handy Dandy y el impacto seguro del dominio.
+Sigue en manos del DJ: el rasgo de nivel 6 de Cursed Illusion (desventaja en salvaciones mentales y perder concentración), la repetición de la salvación de Materialization, Phase Fist, el tamaño en Object Distortion y las dotes Funny Faces y Cursed Tracking.
 
-Pendiente en Foundry real: crear las manos y golpear; probar la cobertura de ½ en dos aliados y Love at First Sight sobre un PNJ.
+Pendiente en Foundry real: a nivel 6 con modificador +3, comprobar que el diálogo ofrece hasta 3 objetivos (6 EM).
 
 ## Inventario por técnica
 
