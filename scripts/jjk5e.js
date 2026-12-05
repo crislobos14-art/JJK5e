@@ -1648,6 +1648,7 @@ function registerActivityHooks() {
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
   Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
+    if (!corruptionAllowsActivity(activity)) return false;
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
     // the module gates them itself (flags.jjk5e.activityLevel.<activityId> = level). NPCs have no level: no gate.
     const need = Number(activity.item?.flags?.jjk5e?.activityLevel?.[activity.id]) || 0;
@@ -3562,6 +3563,7 @@ const FINISHING_DOMAINS = new Set();
  */
 function jjkConsumptionGate(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
     const plan = abyssUsePlan(actor, activity, usageConfig);
@@ -4677,6 +4679,7 @@ const PANEL_ACTIONS = {
     }
   },
   corruptionParanoia: (actor) => rollCorruptionParanoia(actor),
+  corruptionDirection: (actor) => rollCorruptionDirection(actor),
   soulRCT: (actor) => healSoulWithRCT(actor),
   limbRCT: (actor) => healLimbWithRCT(actor),
   techniqueBuilder: (actor) => techniqueBuilder(actor),
@@ -6609,6 +6612,8 @@ Hooks.once("ready", async () => {
   });
   Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
   Hooks.on("dnd5e.preRollV2", (config, _dialog, message) => applyTheiaRollPenalty(config, message));
+  Hooks.on("dnd5e.preBeginConcentrating", (actor) => corruptionAllowsConcentration(actor));
+  enforceCorruptionConcentrationFor(game.actors);
   Hooks.on("dnd5e.restCompleted", (actor, result) => {
     return cleanseCorruptionOnLongRest(actor, result).catch(err => reportError("Madness Removal", err));
   });
@@ -7497,7 +7502,10 @@ function registerMidiHooks() {
   if (!midiActive()) return;
   registerMidiCEBridge();
   Hooks.on("midi-qol.preDamageRoll", carryUnarmedAttackAbility);
-  Hooks.on("midi-qol.preItemRollV2", guardCursedSilence);
+  Hooks.on("midi-qol.preItemRollV2", (context) => {
+    if (!corruptionAllowsActivity(context?.workflow?.activity)) return false;
+    return guardCursedSilence(context);
+  });
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
     const actor = workflow.actor;
@@ -9883,6 +9891,7 @@ async function turnSummary(combat) {
   if (pool) parts.push(`<i class="fas fa-bolt"></i> ${t("CE.Short")} ${poolValue(pool)}/${poolMax(pool)}`);
   if (vows.length) parts.push(`<i class="fas fa-handshake"></i> ${vows.map((v) => esc(v.name)).join(", ")}`);
   if (groups.length) parts.push(`<i class="fas fa-fire"></i> ${groups.map(esc).join(", ")}`);
+  if (corruptionTotalOf(actor) >= 90) parts.push(`<i class="fas fa-compass"></i> ${t("Corruption.DirectionReminder")}`);
   if (!parts.length) return;
   await docClass("ChatMessage").create({ content: `<div class="jjk5e-turn"><strong>${esc(actor.name)}</strong> — ${parts.join(" · ")}</div>`,
     whisper: [game.user.id] });
@@ -17226,6 +17235,7 @@ async function writeCorruptionSummary(actor, led) {
     return;
   }
   await actor.setFlag(MODULE_ID, "mentalCorruption", led);
+  await endCorruptedConcentration(actor).catch(err => reportError("corruption concentration", err));
   const stage = corruptionStage(total);
   // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
   const exhaustion = led.mania ? corruptionExhaustion(total) : 0;
@@ -17682,6 +17692,41 @@ const corruptionCanCleanse = (state) => state.rooted && state.total === 25;
 function corruptionTotalOf(actor) {
   return corruptionStateOf(actor).total;
 }
+
+function corruptionAllowsConcentration(actor) {
+  if (corruptionTotalOf(actor) < 50) return true;
+  ui.notifications.warn(t("Corruption.NoConcentration"));
+  return false;
+}
+
+function corruptionAllowsActivity(activity) {
+  if (!activity?.requiresConcentration && !activity?.duration?.concentration) return true;
+  return corruptionAllowsConcentration(activity.actor ?? activity.item?.actor);
+}
+
+async function endCorruptedConcentration(actor) {
+  if (actor?.isOwner && actor.concentration?.effects?.size && corruptionTotalOf(actor) >= 50) {
+    await actor.endConcentration?.();
+  }
+}
+
+function enforceCorruptionConcentrationFor(actors) {
+  if (!isActiveGM()) return;
+  for (const actor of new Set(actors ?? [])) {
+    endCorruptedConcentration(actor).catch(err => reportError("corruption concentration", err));
+  }
+}
+
+Hooks.on("canvasReady", (canvas) => enforceCorruptionConcentrationFor(
+  Array.from(canvas.scene?.tokens ?? [], token => token.actor)
+));
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (effect.parent?.documentName !== "Actor") return;
+  const status = CONFIG.specialStatusEffects?.CONCENTRATING ?? "concentrating";
+  if (effect.system?.type === "concentrating" || effect.statuses?.has?.(status)) {
+    return corruptionAllowsConcentration(effect.parent);
+  }
+});
 /** Whether any actor has Madness Inducement: read once and kept until an item or actor is added or removed. */
 let MADNESS_KNOWN = null;
 function madnessInWorld() {
@@ -17700,6 +17745,7 @@ function corruptionChip(actor) {
   return `<span class="jjk-chip ${total ? "on danger" : ""}" data-tooltip="${esc(corruptionStage(total).notes.join(" · ") || t("Corruption.Hint"))}">
     <i class="fas fa-brain"></i> ${t("Corruption.Name")} ${total}%
     ${paranoia ? `<a data-action="corruptionParanoia" role="button" tabindex="0" aria-label="${t("Corruption.Paranoia")}"><i class="fas fa-dice"></i></a>` : ""}
+    ${total >= 90 ? `<a data-action="corruptionDirection" role="button" tabindex="0" aria-label="${t("Corruption.DirectionReminder")}"><i class="fas fa-compass"></i></a>` : ""}
     ${game.user.isGM && corruptionCanCleanse(state) ? `<a data-action="corruptionCleanse" role="button" tabindex="0" aria-label="${t("Corruption.Cleanse")}"><i class="fas fa-bed"></i></a>` : ""}
     <a data-action="corruptionDown" role="button" tabindex="0" aria-label="${t("Corruption.Down")}">−5</a>
     <a data-action="corruptionUp" role="button" tabindex="0" aria-label="${t("Corruption.Up")}">+5</a></span>`;
@@ -17762,6 +17808,42 @@ async function rollCorruptionParanoia(actor) {
     speaker: docClass("ChatMessage").getSpeaker({ actor }),
     flavor: t(roll.total <= 2 ? "Corruption.AttackNearest" : "Corruption.NoAttack")
   });
+}
+
+const CORRUPTION_DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const PENDING_CORRUPTION_DIRECTIONS = new Set();
+async function rollCorruptionDirection(actor) {
+  if (!actor?.isOwner || corruptionTotalOf(actor) < 90 || PENDING_CORRUPTION_DIRECTIONS.has(actor.uuid)) return false;
+  const turn = facelessTurn();
+  const combatant = game.combat?.combatant;
+  if (!turn || combatant?.actor?.uuid !== actor.uuid) {
+    ui.notifications.warn(t("Corruption.DirectionTurn"));
+    return false;
+  }
+  if (actor.getFlag(MODULE_ID, "corruptionDirectionTurns")?.includes(turn)) return false;
+  PENDING_CORRUPTION_DIRECTIONS.add(actor.uuid);
+  try {
+    let dc = corruptionStateOf(actor).recoveryDC;
+    if (!dc && game.user.isGM) dc = await promptNumber(t("Corruption.DirectionReminder"), t("Corruption.RecoveryDC"), "");
+    if (!Number.isInteger(dc) || dc <= 0) {
+      if (!game.user.isGM) ui.notifications.warn(t("Corruption.DirectionMissingDC"));
+      return false;
+    }
+    const speaker = docClass("ChatMessage").getSpeaker({ actor, token: combatant.token });
+    const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc }, { configure: true }, { data: { speaker } });
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    if (!Number.isFinite(roll?.total) || facelessTurn() !== turn || corruptionTotalOf(actor) < 90) return false;
+    const resolved = actor.getFlag(MODULE_ID, "corruptionDirectionTurns") ?? [];
+    if (resolved.includes(turn)) return false;
+    await actor.setFlag(MODULE_ID, "corruptionDirectionTurns", [...resolved.slice(-15), turn]);
+    if (roll.total >= dc) return true;
+    const direction = await new Roll("1d8").evaluate();
+    const key = CORRUPTION_DIRECTIONS[direction.total - 1];
+    await direction.toMessage({ speaker, flavor: t("Corruption.DirectionResult", { direction: t(`Corruption.Direction.${key}`) }) });
+    return true;
+  } finally {
+    PENDING_CORRUPTION_DIRECTIONS.delete(actor.uuid);
+  }
 }
 
 /* ---- Reactions that reduce damage you take (2.30.0) ----

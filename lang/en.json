@@ -2552,7 +2552,22 @@
       "ConfirmCleanse": "Confirm this creature succeeded on its Wisdom save during a long rest. Further recovery saves can reduce its corruption below 25%.",
       "RecoveryDC": "Enter the source's Cursed Energy save DC.",
       "MissingRecoveryDC": "The corruption record has no source DC. The GM can resolve the long-rest save and confirm its success in the JJK panel.",
-      "Cleansed": "Your corruption is still at 25%. Successful recovery saves can now reduce it to 0%."
+      "Cleansed": "Your corruption is still at 25%. Successful recovery saves can now reduce it to 0%.",
+      "NoConcentration": "At 50% Mental Corruption or higher, this creature cannot concentrate.",
+      "DirectionReminder": "Obsession and Insanity: roll the Wisdom save from the JJK panel.",
+      "DirectionTurn": "Resolve the random direction save on this creature's turn.",
+      "DirectionMissingDC": "The corruption record has no source DC. Ask the GM to roll from the JJK panel.",
+      "DirectionResult": "Failed Wisdom save. Move {direction}. The GM resolves distance and obstacles.",
+      "Direction": {
+        "N": "north",
+        "NE": "northeast",
+        "E": "east",
+        "SE": "southeast",
+        "S": "south",
+        "SW": "southwest",
+        "W": "west",
+        "NW": "northwest"
+      }
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding pins this creature in place until the weapon is removed.",

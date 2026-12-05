@@ -253,7 +253,7 @@ export function corruptionStage(total) {
   if (t >= 50) notes.push("Can't maintain concentration");
   if (t >= 60) notes.push("Disadvantage on skill checks");
   if (t >= 70) notes.push("Charmed by the Faceless God");
-  if (t >= 90) notes.push("Moves in a random direction");
+  if (t >= 90) notes.push("Make a Wisdom save at the start of your turn. On failure, move in a random direction.");
   if (t >= 100) notes.push("Can't talk, only scream");
   return { changes, statuses, notes };
 }

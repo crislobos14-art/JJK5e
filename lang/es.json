@@ -2552,7 +2552,22 @@
       "ConfirmCleanse": "Confirma que la criatura superó la salvación de Sabiduría durante un descanso largo. Ahora podrá reducir su corrupción por debajo del 25 % mediante las salvaciones de recuperación.",
       "RecoveryDC": "Introduce la CD de Energía Maldita de la fuente de corrupción.",
       "MissingRecoveryDC": "El registro de corrupción carece de CD de origen. El DJ puede resolver la salvación del descanso largo y confirmar el éxito en el panel JJK.",
-      "Cleansed": "Tu corrupción sigue al 25 %. Ahora puedes reducirla al 0 % si superas las salvaciones de recuperación."
+      "Cleansed": "Tu corrupción sigue al 25 %. Ahora puedes reducirla al 0 % si superas las salvaciones de recuperación.",
+      "NoConcentration": "Con 50 % de Corrupción Mental o más, esta criatura no puede concentrarse.",
+      "DirectionReminder": "Obsession and Insanity. Tira la salvación de Sabiduría desde el panel JJK.",
+      "DirectionTurn": "Resuelve la salvación de dirección aleatoria en el turno de esta criatura.",
+      "DirectionMissingDC": "El registro de corrupción carece de CD de origen. El DJ puede tirar desde el panel JJK.",
+      "DirectionResult": "Salvación de Sabiduría fallida. Muévete hacia el {direction}. El DJ resuelve la distancia y los obstáculos.",
+      "Direction": {
+        "N": "norte",
+        "NE": "noreste",
+        "E": "este",
+        "SE": "sureste",
+        "S": "sur",
+        "SW": "suroeste",
+        "W": "oeste",
+        "NW": "noroeste"
+      }
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding inmoviliza a esta criatura hasta que se retire el arma.",

@@ -8971,6 +8971,20 @@ def madness_removal_and_theia(S):
 TECHNIQUES["_madness-removal-and-theia"] = madness_removal_and_theia
 
 
+def obsession_and_insanity(S):
+    item = S.get("Obsession and Insanity", technique="Faceless God")
+    reminder = act(item, "NGTqV07N53HHPuSf", "utility", "90%: roll from the affected creature's JJK panel",
+                   range=RANGE_SELF, target=SELF)
+    reminder["description"] = {"chatFlavor": "The affected creature makes one Wisdom save at the start of its turn. On a failure the JJK panel rolls a random direction. The GM determines how far the creature moves and resolves obstacles."}
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] != "247FOb1o9G9vRCYX"]
+    item["system"]["source"]["page"] = "140–141"
+    note(item, "At 50% corruption, concentration ends and activities that require it are blocked. At 90%, use the affected creature's JJK panel to roll its Wisdom save and, on a failure, a direction. The GM adjudicates the movement.")
+    mark(item, "partial")
+
+
+TECHNIQUES["_obsession-and-insanity"] = obsession_and_insanity
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

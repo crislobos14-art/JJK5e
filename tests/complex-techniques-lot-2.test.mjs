@@ -801,6 +801,71 @@ test("the GM supplies the source DC when an older corruption ledger has none", a
   assert.equal(env.jjk.corruptionStateOf(actor).rooted, false);
 });
 
+test("50% corruption ends native concentration and blocks concentration activities before use", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ flags: { jjk5e: { mentalCorruption: { total: 49, rooted: true } } } });
+  actor.concentration = { effects: new Set(["current-concentration"]) };
+  let ended = 0;
+  actor.endConcentration = async () => { ended++; actor.concentration.effects.clear(); };
+  const activity = { id: "spell", actor, item: {}, duration: { concentration: true } };
+  assert.equal(env.Hooks.call("dnd5e.preBeginConcentrating", actor), true);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}), true);
+  assert.equal(await env.jjk.adjustCorruption(actor, 1), 50);
+  assert.equal(ended, 1);
+  assert.equal(env.Hooks.call("dnd5e.preBeginConcentrating", actor), false);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}), false);
+  assert.equal(env.Hooks.call("midi-qol.preItemRollV2", { workflow: { activity } }), false);
+  const effect = { parent: actor, statuses: new Set(["concentrating"]) };
+  assert.equal(env.Hooks.call("preCreateActiveEffect", effect, {}), false);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", { ...activity, duration: { concentration: false } }, {}), true);
+  await env.jjk.adjustCorruption(actor, -5);
+  assert.equal(env.Hooks.call("dnd5e.preBeginConcentrating", actor), true);
+  assert.equal(ended, 1);
+  assert.deepEqual(env.errors, []);
+});
+
+test("saved corruption at 50% also ends lingering concentration on load", async () => {
+  const env = createEnv();
+  const actor = env.addActor({ flags: { jjk5e: { mentalCorruption: { up: 55, down: 5 } } } });
+  actor.concentration = { effects: new Set(["old-concentration"]) };
+  actor.endConcentration = async () => actor.concentration.effects.clear();
+  await env.boot();
+  assert.equal(actor.concentration.effects.size, 0);
+  assert.deepEqual(env.errors, []);
+});
+
+test("Obsession and Insanity rolls a direction on a failed Wisdom save once per affected turn", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Obsession and Insanity");
+  assert.match(source.system.activities.NGTqV07N53HHPuSf.name, /affected creature's JJK panel/);
+  const actor = env.addActor({ flags: { jjk5e: { mentalCorruption: { total: 90, rooted: true, recoveryDC: 17 } } } });
+  const other = env.addActor();
+  const saves = [];
+  let result = null;
+  actor.rollSavingThrow = async config => { saves.push(config); return result == null ? [] : [{ total: result }]; };
+  env.game.combat = { id: "fight", started: true, round: 1, turn: 0, combatant: { actor: other } };
+  assert.equal(await env.jjk.rollCorruptionDirection(actor), false);
+  assert.equal(saves.length, 0);
+  env.game.combat.combatant = { actor };
+  assert.equal(await env.jjk.rollCorruptionDirection(actor), false);
+  result = 16;
+  env.dice.push(6);
+  assert.equal(await env.jjk.rollCorruptionDirection(actor), true);
+  assert.deepEqual(saves.map(({ ability, target }) => [ability, target]), [["wis", 17], ["wis", 17]]);
+  const direction = env.chat.find(entry => entry.roll?.formula === "1d8");
+  assert.equal(direction.roll.total, 6);
+  assert.match(direction.flavor, /Corruption.Direction.SW/);
+  assert.equal(await env.jjk.rollCorruptionDirection(actor), false);
+  env.game.combat.round++;
+  result = 17;
+  assert.equal(await env.jjk.rollCorruptionDirection(actor), true);
+  assert.equal(env.chat.filter(entry => entry.roll?.formula === "1d8").length, 1);
+  env.game.combat.round--;
+  assert.equal(await env.jjk.rollCorruptionDirection(actor), false);
+});
+
 test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
   const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
   const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");
