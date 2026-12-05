@@ -1748,6 +1748,10 @@ function registerActivityHooks() {
       return false;
     }
     if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
+    if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) {
+      ui.notifications.warn(t("ZeroGravity.Outside"));
+      return false;
+    }
     if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
     if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) {
       ui.notifications.warn(t("TrueMutualLove.Unavailable"));
@@ -1890,6 +1894,7 @@ function registerActivityHooks() {
     if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
     if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
     if (actor?.isOwner && isTrueMutualLovePulse(activity)) await postTrueMutualLovePulse(actor, activity).catch(err => reportError("True Mutual Love", err));
+    if (actor?.isOwner && zeroGravityMode(activity)) await postZeroGravity(actor, activity).catch(err => reportError("Zero Gravity", err));
     if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
     if (mimicry) await replicateTechnique(actor, mimicry).catch(err => reportError("Mimicry", err));
     if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id, results?.message, item).catch(err => reportError("Mimicry", err));
@@ -3196,6 +3201,7 @@ async function endVoidStepsInvisibility(actor) {
 function onPreRollAttack(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   if (!actor) return;
+  if (!midiActive() && zeroGravityDisoriented(actor)) config.disadvantage = true;
   maximumNativeAttack(config, message);
   const summonBonus = Number(actor.token?.flags?.jjk5e?.maximumSummon?.attack);
   if (summonBonus > 0) addPart(config, String(summonBonus));
@@ -3612,6 +3618,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
   if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
+  if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) return false;
   if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
     const plan = abyssUsePlan(actor, activity, usageConfig);
@@ -6666,7 +6673,7 @@ Hooks.once("ready", async () => {
   });
   Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
   Hooks.on("dnd5e.preRollV2", (config, _dialog, message) => applyTheiaRollPenalty(config, message));
-  Hooks.on("dnd5e.preBeginConcentrating", (actor) => corruptionAllowsConcentration(actor));
+  Hooks.on("dnd5e.preBeginConcentrating", (actor) => zeroGravityAllowsConcentration(actor) && corruptionAllowsConcentration(actor));
   enforceCorruptionConcentrationFor(game.actors);
   Hooks.on("dnd5e.restCompleted", (actor, result) => {
     return cleanseCorruptionOnLongRest(actor, result).catch(err => reportError("Madness Removal", err));
@@ -11630,6 +11637,153 @@ function zeroHourUseAllowed(actor, activity, messageConfig) {
   return true;
 }
 
+const zeroGravityMode = activity => activity?.item?.flags?.[MODULE_ID]?.zeroGravityActivities?.[activity.id];
+const zeroGravityDisoriented = actor => actor?.effects?.some(effect => effect.flags?.[MODULE_ID]?.zeroGravityLift?.disoriented && liveWard(effect));
+function zeroGravityAllowsConcentration(actor) {
+  if (!zeroGravityDisoriented(actor)) return true;
+  ui.notifications.warn(t("ZeroGravity.NoConcentration"));
+  return false;
+}
+
+function zeroGravityLift(actor, opening, token) {
+  return actor?.effects?.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityLift?.token === token &&
+    effect.flags[MODULE_ID].openingId === opening && liveWard(effect));
+}
+
+function zeroGravityTargets(actor, targets) {
+  return domainProfileTargets(actor, targets).filter(token => !simpleDomainAt(token));
+}
+
+function zeroGravityUseAllowed(actor, activity) {
+  if (!canUseDomainActivity(actor, activity)) return false;
+  if (zeroGravityMode(activity) === "release") return true;
+  const stamp = domainPulseStamp(actor);
+  const selected = [...(game.user?.targets ?? [])].map(token => token.document ?? token);
+  return !!stamp && actor.getFlag(MODULE_ID, "zeroGravityPulse") !== stamp && selected.length > 0 &&
+    zeroGravityTargets(actor, selected).length === selected.length;
+}
+
+async function postZeroGravity(actor, activity) {
+  const request = await queueCE(actor, async () => {
+    if (!zeroGravityUseAllowed(actor, activity)) return null;
+    const mode = zeroGravityMode(activity);
+    const state = getDomain(actor);
+    let selected = [...(game.user?.targets ?? [])].map(token => token.document ?? token);
+    const stamp = domainPulseStamp(actor);
+    if (mode === "pulse") await actor.setFlag(MODULE_ID, "zeroGravityPulse", stamp);
+    else {
+      if (!selected.length) selected = [...(game.scenes.get(state.sceneId)?.tokens ?? [])];
+      selected = selected.filter(token => zeroGravityLift(token.actor, state.openingId, token.uuid));
+    }
+    if (!selected.length) return null;
+    return { caster: actor.uuid, item: activity.item.id, mode, opening: state.openingId, stamp,
+      targets: selected.map(token => token.uuid) };
+  });
+  if (!request) return false;
+  const label = request.mode === "pulse" ? "Apply" : "Release";
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>
+    <p>${t(`ZeroGravity.${label}Hint`, { count: request.targets.length })}</p>
+    <button type="button" data-jjk5e-zero-gravity>${t(`ZeroGravity.${label}`)}</button></div>`, {
+    ...privateTo(actor), flags: { [MODULE_ID]: { zeroGravityRequest: request } }
+  });
+  return true;
+}
+
+function zeroGravityEndTurn(token) {
+  const combat = game.combat;
+  const turn = combat?.turns?.findIndex(spot => spot.tokenId === token.id) ?? -1;
+  if (!combat?.started || turn < 0 || (combat.scene?.id ?? combat.sceneId ?? token.parent?.id) !== token.parent?.id) return null;
+  return { combatId: combat.id, round: combat.round + Number(combat.turn >= turn), turn };
+}
+
+async function applyZeroGravityToTarget(caster, item, token, opening) {
+  const target = token.actor;
+  const templates = [...item.effects];
+  const lift = templates.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "lift");
+  if (!lift) return false;
+  const disoriented = !!findItemByName(caster, "Gravity Field");
+  if (!zeroGravityLift(target, opening, token.uuid)) {
+    const { _id, ...data } = lift.toObject();
+    data.origin = item.uuid;
+    Object.assign(data.flags[MODULE_ID], { kind: "domainProfileCondition", openingId: opening,
+      zeroGravityLift: { caster: caster.uuid, token: token.uuid, disoriented } });
+    if (!disoriented) { data.changes = []; if (data.system?.changes) data.system.changes = []; }
+    await target.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+  }
+  if (disoriented && target.concentration?.effects?.size) await target.endConcentration?.();
+  const stun = templates.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "stun");
+  if (!stun || !disoriented || !findItemByName(caster, "Boosted System") ||
+      [...(target.system?.traits?.ci?.value ?? [])].includes("stunned")) return true;
+  const { _id, ...data } = stun.toObject();
+  data.origin = item.uuid;
+  const end = zeroGravityEndTurn(token);
+  if (end) {
+    data.flags[MODULE_ID].zeroGravityStunTurn = end;
+    delete data.flags.dae;
+    data.duration = {};
+  }
+  const prior = target.effects.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "stun" && effect.origin === item.uuid);
+  if (prior) await safeDelete(prior);
+  await target.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+  return true;
+}
+
+const ZERO_GRAVITY_RESOLVING = new Set();
+async function applyZeroGravityCard(message) {
+  const request = message.getFlag?.(MODULE_ID, "zeroGravityRequest");
+  if (!isActiveGM() || !Array.isArray(request?.targets) || !["pulse", "release"].includes(request.mode) ||
+      !message.uuid || ZERO_GRAVITY_RESOLVING.has(request.caster) || message.getFlag(MODULE_ID, "zeroGravityStatus")) return false;
+  ZERO_GRAVITY_RESOLVING.add(request.caster);
+  try {
+    const caster = await fromUuid(request.caster).catch(() => null);
+    if (!caster || (message.author && !canDirectDomain(message.author, caster))) return false;
+    const state = getDomain(caster);
+    const item = caster.items.get(request.item);
+    if (!item?.flags?.[MODULE_ID]?.zeroGravityActivities || !domainOpen(caster) || state?.openingId !== request.opening ||
+        state?.domainItemUuid !== item.uuid) return false;
+    const scene = game.scenes.get(state.sceneId);
+    const selected = [...(scene?.tokens ?? [])].filter(token => request.targets.includes(token.uuid));
+    const lift = request.mode === "pulse";
+    if (lift && (domainPulseStamp(caster) !== request.stamp || caster.getFlag(MODULE_ID, "zeroGravityPulse") !== request.stamp ||
+        caster.getFlag(MODULE_ID, "zeroGravityApplied") === request.stamp)) return false;
+    const targets = lift ? zeroGravityTargets(caster, selected) : selected.filter(token => zeroGravityLift(token.actor, request.opening, token.uuid));
+    if (!targets.length) return false;
+    await message.setFlag(MODULE_ID, "zeroGravityStatus", "pending");
+    if (lift) await caster.setFlag(MODULE_ID, "zeroGravityApplied", request.stamp);
+    for (const token of targets) {
+      if (!domainOpen(caster) || getDomain(caster)?.openingId !== request.opening) break;
+      if (!lift) await safeDelete(zeroGravityLift(token.actor, request.opening, token.uuid));
+      else if (zeroGravityTargets(caster, [token]).length) await applyZeroGravityToTarget(caster, item, token, request.opening);
+    }
+    await message.setFlag(MODULE_ID, "zeroGravityStatus", "applied");
+    return true;
+  } finally { ZERO_GRAVITY_RESOLVING.delete(request.caster); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-zero-gravity]");
+  if (!button) return;
+  if (!isActiveGM()) { button.hidden = true; return; }
+  button.disabled = !!message.getFlag(MODULE_ID, "zeroGravityStatus");
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    button.disabled = true;
+    return applyZeroGravityCard(message).then(ok => { if (!ok) button.disabled = !!message.getFlag(MODULE_ID, "zeroGravityStatus"); })
+      .catch(err => { button.disabled = !!message.getFlag(MODULE_ID, "zeroGravityStatus"); reportError("Zero Gravity", err); });
+  });
+});
+
+Hooks.on("updateToken", async (token, changes) => {
+  if (!isActiveGM() || !["x", "y", "level"].some(key => Object.hasOwn(changes ?? {}, key))) return;
+  for (const effect of [...(token.actor?.effects ?? [])]) {
+    const lift = effect.flags?.[MODULE_ID]?.zeroGravityLift;
+    if (lift?.token !== token.uuid) continue;
+    const caster = await fromUuid(lift.caster).catch(() => null);
+    const state = getDomain(caster);
+    if (state?.openingId !== effect.flags[MODULE_ID].openingId || !insideDomain(state, token)) await safeDelete(effect);
+  }
+});
+
 function theiaRollPenalty(actor, token) {
   const penalty = Math.floor(corruptionTotalOf(actor) / 10);
   const doc = token?.document ?? token;
@@ -14251,14 +14405,14 @@ function resolveOverTimeDC(effect, data) {
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
 
-async function expireLightRidge(combat, closed = false) {
+async function expireTurnBoundConditions(combat, closed = false) {
   if (!isActiveGM() || !combat?.id) return;
   const actors = new Set([
     ...(combat.combatants ?? []),
     ...(combat.scene?.tokens ?? game.scenes?.get?.(combat.sceneId)?.tokens ?? [])
   ].map(entry => entry.actor).filter(Boolean));
   for (const actor of actors) for (const effect of actor.effects ?? []) {
-    const applied = effect.flags?.jjk5e?.lightRidgeTurn;
+    const applied = effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn;
     if (applied?.combatId === combat.id && (closed || combat.round > applied.round ||
         (combat.round === applied.round && combat.turn > applied.turn))) await safeDelete(effect);
   }
@@ -14266,10 +14420,10 @@ async function expireLightRidge(combat, closed = false) {
 
 Hooks.on("updateCombat", (combat, changes) => {
   if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) {
-    return expireLightRidge(combat).catch(err => reportError("Light Ridge", err));
+    return expireTurnBoundConditions(combat).catch(err => reportError("expire turn-bound condition", err));
   }
 });
-Hooks.on("deleteCombat", combat => expireLightRidge(combat, true).catch(err => reportError("Light Ridge", err)));
+Hooks.on("deleteCombat", combat => expireTurnBoundConditions(combat, true).catch(err => reportError("expire turn-bound condition", err)));
 
 function registerMidiAutomation() {
   if (!midiActive()) return;
@@ -18348,7 +18502,8 @@ function corruptionAllowsConcentration(actor) {
 
 function corruptionAllowsActivity(activity) {
   if (!activity?.requiresConcentration && !activity?.duration?.concentration) return true;
-  return corruptionAllowsConcentration(activity.actor ?? activity.item?.actor);
+  const actor = activity.actor ?? activity.item?.actor;
+  return zeroGravityAllowsConcentration(actor) && corruptionAllowsConcentration(actor);
 }
 
 async function endCorruptedConcentration(actor) {
@@ -18371,7 +18526,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   if (effect.parent?.documentName !== "Actor") return;
   const status = CONFIG.specialStatusEffects?.CONCENTRATING ?? "concentrating";
   if (effect.system?.type === "concentrating" || effect.statuses?.has?.(status)) {
-    return corruptionAllowsConcentration(effect.parent);
+    return zeroGravityAllowsConcentration(effect.parent) && corruptionAllowsConcentration(effect.parent);
   }
 });
 /** Whether any actor has Madness Inducement: read once and kept until an item or actor is added or removed. */

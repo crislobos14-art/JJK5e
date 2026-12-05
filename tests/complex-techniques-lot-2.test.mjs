@@ -227,6 +227,85 @@ test("True Mutual Love waives CE only inside its own opening and records one pul
   assert.deepEqual(env.errors, []);
 });
 
+test("Zero Gravity applies only its own failed saves and releases the selected lift before other effects expire", async () => {
+  const env = createEnv();
+  env.game.modules.get("midi-qol").active = false;
+  await env.boot();
+  const source = structuredClone(technique("Domain Expansion: Zero Gravity"));
+  const caster = env.addActor({ items: [source, { name: "Gravity Field" }, { name: "Boosted System" }] });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const [pulse, release] = ["pulse", "release"].map(mode => {
+    const [id] = Object.entries(item.flags.jjk5e.zeroGravityActivities).find(([, key]) => key === mode);
+    return Object.assign(item.system.activities[id], { id, item, actor: caster });
+  });
+  const scene = { id: "zero-gravity", grid: { size: 100, distance: 5 }, tokens: [] };
+  const make = (id, x) => {
+    const token = { id, uuid: `Scene.${scene.id}.Token.${id}`, name: id, parent: scene, actor: env.addActor(), x, y: 0 };
+    scene.tokens.push(token);
+    return token;
+  };
+  const first = make("First", 100), second = make("Second", 200), outsider = make("Outsider", 4000);
+  const warded = make("Warded", 100);
+  env.game.scenes.set(scene.id, scene);
+  const fight = { id: "gravity-combat", sceneId: scene.id, started: true, round: 1, turn: 0,
+    turns: [first, second].map(token => ({ tokenId: token.id, actor: token.actor })) };
+  env.game.combat = fight;
+  await env.jjk.setKindEffect(caster, "domain", { name: item.name, flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  await env.jjk.setDomain(caster, { open: true, openingId: "gravity-opening", domainItemUuid: item.uuid,
+    sceneId: scene.id, x: 50, y: 50, radius: 30 });
+  await env.jjk.setKindEffect(warded.actor, "fallingBlossomDefense", { name: "Defense" });
+  first.actor.concentration = { effects: new Set(["original"]) };
+  first.actor.endConcentration = async () => first.actor.concentration.effects.clear();
+  first.actor.rollSavingThrow = async () => { throw new Error("the domain pulse must not ask for a saving throw"); };
+  const [unrelated] = await first.actor.createEmbeddedDocuments("ActiveEffect", [{ name: "Other effect", statuses: ["restrained"] }]);
+  env.game.user.targets = new Set([first, outsider]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {}), false);
+  env.game.user.targets = new Set([first, warded]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {}), false);
+  env.game.user.targets = new Set([first, second]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {}), true);
+  await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {}), false);
+  const makeCard = (request, id) => {
+    const flags = new Map([["zeroGravityRequest", request]]);
+    return { uuid: `ChatMessage.${id}`, getFlag: (_scope, key) => flags.get(key), setFlag: async (_scope, key, value) => flags.set(key, value) };
+  };
+  const req = env.chat.find(entry => entry.flags?.jjk5e?.zeroGravityRequest?.mode === "pulse").flags.jjk5e.zeroGravityRequest;
+  const card = makeCard(req, "pulse");
+  assert.deepEqual(await Promise.all([env.jjk.applyZeroGravityCard(card), env.jjk.applyZeroGravityCard(makeCard(req, "repeat"))]), [true, false]);
+  assert.equal(first.actor.concentration.effects.size, 0);
+  assert.equal(env.Hooks.call("dnd5e.preBeginConcentrating", first.actor), false);
+  const attack = { subject: { actor: first.actor } };
+  env.jjk.onPreRollAttack(attack, {});
+  assert.equal(attack.disadvantage, true);
+  const save = { ability: "con", subject: first.actor };
+  assert.equal(env.Hooks.call("dnd5e.preRollSavingThrowV2", save, {}, {}), true);
+  assert.equal(save.disadvantage, undefined);
+  assert.ok(first.actor.effects.some(effect => effect.statuses.includes("stunned")));
+  assert.ok(env.jjk.zeroGravityDisoriented(second.actor));
+
+  env.game.user.targets = new Set([first]);
+  await env.Hooks.run("dnd5e.postUseActivity", release, {}, {});
+  const releaseRequest = env.chat.find(entry => entry.flags?.jjk5e?.zeroGravityRequest?.mode === "release").flags.jjk5e.zeroGravityRequest;
+  assert.equal(await env.jjk.applyZeroGravityCard(makeCard(releaseRequest, "release")), true);
+  assert.equal(env.jjk.zeroGravityDisoriented(first.actor), false);
+  assert.equal(env.Hooks.call("dnd5e.preBeginConcentrating", first.actor), true);
+  assert.ok(first.actor.effects.some(effect => effect.statuses.includes("stunned")));
+  assert.ok(first.actor.effects.has(unrelated.id));
+  fight.turn = 2;
+  await env.jjk.expireTurnBoundConditions(fight);
+  assert.equal(second.actor.effects.some(effect => effect.statuses.includes("stunned")), false);
+  assert.ok(env.jjk.zeroGravityDisoriented(second.actor));
+  await env.jjk.domainClosed(caster);
+  assert.equal(env.jjk.zeroGravityDisoriented(second.actor), false);
+  assert.ok(first.actor.effects.some(effect => effect.statuses.includes("stunned")));
+  await env.jjk.expireTurnBoundConditions(fight, true);
+  assert.equal(first.actor.effects.some(effect => effect.statuses.includes("stunned")), false);
+  assert.ok(first.actor.effects.has(unrelated.id));
+  assert.deepEqual(env.errors, []);
+});
+
 test("True Mutual Love casts one eligible copy against the current domain hostiles and keeps its last-use card usable", async () => {
   const env = createEnv({ settings: { autoSpendCE: true } });
   env.game.modules.get("midi-qol").active = false;

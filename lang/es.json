@@ -2577,6 +2577,14 @@
         "NW": "noroeste"
       }
     },
+    "ZeroGravity": {
+      "Outside": "Selecciona criaturas elegibles dentro de tu Zero Gravity activo. Usa el pulso una vez por asalto en iniciativa 20.",
+      "Apply": "Aplicar Antigravity",
+      "Release": "Liberar Antigravity",
+      "ApplyHint": "Aplica Antigravity a las {count} criaturas seleccionadas que puedan ser elevadas. Resuelve la elevación y las colisiones en mesa.",
+      "ReleaseHint": "Libera a {count} criaturas de esta apertura. Resuelve sus caídas en mesa.",
+      "NoConcentration": "Esta criatura no puede concentrarse mientras esté desorientada por Zero Gravity."
+    },
     "TrueMutualLove": {
       "Unavailable": "El pulso exige el dominio activo, una copia disponible y objetivos hostiles elegibles. Puedes usarlo una vez por asalto.",
       "Resolve": "En iniciativa 20, usa una acción adicional para una de estas copias ({copies}). Hostiles visibles elegibles ({targets}). El DJ confirma los objetivos y adjudica los efectos especiales.",

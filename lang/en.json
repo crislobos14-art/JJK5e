@@ -2577,6 +2577,14 @@
         "NW": "northwest"
       }
     },
+    "ZeroGravity": {
+      "Outside": "Select eligible creatures in your active Zero Gravity. Use the pulse once per round at initiative 20.",
+      "Apply": "Apply Antigravity",
+      "Release": "Release Antigravity",
+      "ApplyHint": "Apply Antigravity to {count} selected creatures that can be lifted. Resolve elevation and collisions at the table.",
+      "ReleaseHint": "Release {count} creatures from this opening. Resolve their falls at the table.",
+      "NoConcentration": "This creature cannot concentrate while disoriented by Zero Gravity."
+    },
     "TrueMutualLove": {
       "Unavailable": "This pulse requires the active domain, an available copy and eligible hostiles. It can be used once per round.",
       "Resolve": "At initiative 20, use an extra action for one of these copies ({copies}). Visible eligible hostiles ({targets}). The GM handles targeting and any effects that need a ruling.",

@@ -86,6 +86,13 @@ for (const item of pack.documents) {
     const aid = item.flags?.jjk5e?.[key];
     if (aid !== src.doc.flags?.jjk5e?.[key] || acts[aid]?.type !== "utility") errors.push(`Invalid ${key} reference: ${item.name}`);
   }
+  const zeroGravity = item.flags?.jjk5e?.zeroGravityActivities ?? {};
+  if (JSON.stringify(zeroGravity) !== JSON.stringify(src.doc.flags?.jjk5e?.zeroGravityActivities ?? {}))
+    errors.push(`Zero Gravity source differs: ${item.name}`);
+  for (const [aid, mode] of Object.entries(zeroGravity)) {
+    if (acts[aid]?.type !== "utility" || !["pulse", "release"].includes(mode) || acts[aid].effects?.length)
+      errors.push(`Invalid Zero Gravity card activity: ${item.name} (${aid})`);
+  }
   if (item.type !== "spell") continue;
   const activityList = Object.values(acts);
   const isOnlyUtility = activityList.length > 0 && activityList.every(a => a.type === "utility");
@@ -97,7 +104,7 @@ for (const item of pack.documents) {
   const handAutomated = item.flags?.jjk5e?.automation === "automated";
   const status = handAutomated && !unresolvedSave && !unresolvedAttack ? "hand-automated"
     : unresolvedSave ? "save-unresolved" : unresolvedAttack ? "attack-no-damage"
-    : Object.keys(shadowAttacks).length || activityHandlers.length ? "mechanics-present"
+    : Object.keys(shadowAttacks).length || activityHandlers.length || Object.keys(zeroGravity).length ? "mechanics-present"
     : item.flags?.jjk5e?.domain && isOnlyUtility ? "domain-generic"
     : unresolvedUtility ? "utility-unresolved" : isOnlyUtility ? "utility-with-effect" : "mechanics-present";
   rows.push({ item, src: src.file, status, actIds, costs });
@@ -274,6 +281,12 @@ const lines = [
   "| Mimicry · V.6 pp. 256–257 | Las copias nuevas omiten invocaciones y perfiles de VD 5 o superior. Una comprobación en la colocación nativa cubre copias anteriores. La tarjeta conserva los datos de la copia al consumir su último uso y puede terminar la tirada. | Comprobar las tarjetas nativas 5.3 y 6.1, los permisos de compendio y los perfiles personalizados. En una copia antigua, el rechazo en la colocación puede ocurrir después de consumir la actividad. |",
   "",
   "La acción extra usa los objetivos explícitos de Midi-QOL, y dnd5e recibe la selección de la escena. Las tarjetas de uso conservan la copia con los datos que reconocen ambos sistemas. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/chat-message.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/chat-message.mjs) · [Midi-QOL](https://github.com/tposney/midi-qol/blob/dnd6/MACROS.md)",
+  "",
+  "## Cursed Technique Overhaul — lote 14",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Zero Gravity · V.6 pp. 53–54 | El DJ aplica el pulso una vez por asalto a las criaturas elegidas y elegibles sin tirar las salvaciones de Antigravity. Gravity Field interrumpe la concentración e impone desventaja de ataque y Boosted System aplica aturdimiento hasta el final del siguiente turno. Se puede liberar a criaturas elegidas, o a todas sin selección. El cierre retira los efectos ligados a la apertura y respeta las otras salvaciones y condiciones. | Confirmar la altura, los objetos de agarre, los choques y las caídas en mesa. Usar la tarjeta en iniciativa 20 y verificar la desventaja, la salida de la barrera y las duraciones con y sin Midi-QOL y DAE. |",
   "",
   "## Inventario por técnica",
   ""

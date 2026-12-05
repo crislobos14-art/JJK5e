@@ -9058,6 +9058,34 @@ def garden_shikigami_copies(S):
 TECHNIQUES["_garden-shikigami-copies"] = garden_shikigami_copies
 
 
+def zero_gravity_pulse(S):
+    domain = S.get("Domain Expansion: Zero Gravity", technique="Antigravity System")
+    pulse = domain["system"]["activities"]["G9mWyVQedGmr7fiN"]
+    pulse["effects"] = []
+    pulse["description"] = {"chatFlavor": "At initiative 20 choose creatures within Zero Gravity. The GM applies Antigravity without rolling its saves for those creatures. Adjudicate movement, collisions and falls at the table."}
+    release = act(domain, "release-zero-gravity", "utility", "Release Antigravity", "special",
+                  range={"units": "spec", "override": True},
+                  target={"affects": {"type": "creature", "choice": True}, "override": True})
+    release["description"] = {"chatFlavor": "Select any creatures lifted by this opening, or clear your selection to release all. The GM resolves the falls."}
+    free(domain, release)
+    domain["flags"]["jjk5e"]["zeroGravityActivities"] = {pulse["_id"]: "pulse", release["_id"]: "release"}
+    domain["effects"] = [effect for effect in domain["effects"] if effect["_id"] != "QkxEcQk4xnYaz5kg"]
+    lift = next(effect for effect in domain["effects"] if effect["_id"] == "oxRG3NiWrZZJXKQN")
+    lift["duration"] = {}
+    lift["changes"] = [{"key": "flags.midi-qol.disadvantage.attack.all", "mode": 0, "value": "1", "priority": 20}]
+    lift["description"] = "<p>Zero Gravity lifts the creature until released or the effect ends. If disoriented, it attacks with disadvantage and cannot concentrate.</p>"
+    lift["flags"].pop("dae", None)
+    lift["flags"]["jjk5e"]["zeroGravityRole"] = "lift"
+    stun_id = fx(domain, "zero-nausea", "Nauseated (Zero Gravity)", rounds=1, statuses=["stunned"], special=["turnEnd"],
+                 desc="Stunned until the end of the creature's next turn if the caster has Boosted System.")
+    stun = next(effect for effect in domain["effects"] if effect["_id"] == stun_id)
+    stun["flags"]["jjk5e"]["zeroGravityRole"] = "stun"
+    note(domain, "At initiative 20, select creatures inside the active domain. The GM card applies Antigravity without its saves. Gravity Field adds disorientation and Boosted System adds nausea. Release selected creatures at will, or release all without a selection. Adjudicate movement and fall damage at the table.")
+
+
+TECHNIQUES["_zero-gravity-pulse"] = zero_gravity_pulse
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args
