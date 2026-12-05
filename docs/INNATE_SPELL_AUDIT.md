@@ -212,19 +212,6 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Eight Heads (relevo de Claude)
-
-Fuentes: *JJK 5e V.6*, «Eight Heads» (Eight Lives, Collective Will, Fangs of Orochi, Maximum: Sacrifice, Ama ga Fuchi); *CT Reversals*, «Reverse Scale».
-
-| Habilidad y regla | Fallo reproducido | Corrección | Validación |
-|---|---|---|---|
-| Eight Lives · «You have 8 lives … You regain one expended life after eight days» | Solo se contaban los usos por descanso largo (3/4/8); las 8 vidas totales no existían | El actor guarda `eightLives { n, last }`: cada uso gasta una vida, vuelve una cada 8 días de tiempo del mundo y sin vidas el uso se bloquea | Función pura y simulación |
-| Eight Lives · «harmful conditions other than exhaustion are removed» | Solo curaba la mitad de los PG | Al revivir se borran los efectos con condiciones de dnd5e, `dead`, `unconscious` o `bleeding`, salvo el agotamiento | Simulación |
-
-Sigue en manos del DJ: la invocación de Fangs of Orochi (no hay acción `summon`; se arrastra el actor), Collective Will (repetir con la tirada nueva), recuperar una vida con Sacrifice, la barrera de Sacrifice y las mordeduras del dominio.
-
-Pendiente en Foundry real: dejar al personaje a 0 PG con derribado y envenenado, gastar una vida y comprobar los PG, las condiciones borradas y el contador. Adelantar 8 días el tiempo del mundo y comprobar que vuelve una vida.
-
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
