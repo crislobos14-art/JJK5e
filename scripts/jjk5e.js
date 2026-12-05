@@ -19814,3 +19814,33 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   ui.notifications.info(t("Blood.TooLarge", { name: target.name, effect: effect.name }));
   return false;
 });
+
+/* ======================================================================================================== */
+/*  Body Manipulation reversal: Brain Manipulation (CT Reversals) — neural disruption                         */
+/* ======================================================================================================== */
+const neuralDisruptionOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.neuralDisruption);
+/** The caster's CE save DC is kept on the effect when it lands (the caster may leave the scene later). */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.neuralDisruption || Number(effect.flags[MODULE_ID].neuralDC) > 0) return;
+  try { effect.updateSource?.({ "flags.jjk5e.neuralDC": originSaveDC(effect) }); } catch (err) { reportError("brain manipulation", err); }
+});
+/**
+ * While disrupted, using an innate technique feature needs a Constitution save first; on a failure its CE is
+ * shot out uselessly (spent) and nothing happens (CT Reversals, Brain Manipulation).
+ */
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const effect = neuralDisruptionOf(actor);
+  if (!effect || !activity?.item?.flags?.[MODULE_ID]?.technique || usageConfig?.jjk5eNeuralOk) return;
+  const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
+  const dc = Number(effect.flags[MODULE_ID].neuralDC) || originSaveDC(effect);
+  (async () => {
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+    const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+    if (total >= dc) return original?.use?.({ ...(usageConfig ?? {}), jjk5eNeuralOk: true });
+    const cost = Math.max(0, activityCost(activity, actor));
+    if (cost > 0) await spendCE(actor, cost, t("Brain.Wasted", { name: activity.item.name }));
+    return chat(actor, `<p><i class="fas fa-brain"></i> ${t("Brain.Failed", { name: esc(activity.item.name), cost, dc })}</p>`);
+  })().catch((err) => reportError("brain manipulation", err));
+  return false;
+});

@@ -62,3 +62,21 @@ test("Blood Puppet stops its target from using its cursed technique", () => {
   const fx = byId("edCyL9QtUDCgwJiI").effects.find((e) => e._id === "zdO8zRf3oVPsCmM5");
   assert.equal(fx.flags.jjk5e.noTechnique, true);
 });
+
+test("Brain Manipulation: a disrupted creature saves before its technique; a failure wastes the CE", async () => {
+  const fx = byId("2KOOpcMW3gZLEZ4N").effects[0];
+  assert.equal(fx.flags.jjk5e.neuralDisruption, true);
+  const env = createEnv();
+  await env.boot();
+  const a = env.addActor({ type: "character", name: "Victim",
+    items: [{ name: "Cursed Energy", type: "feat", system: { uses: { max: "10", spent: 0 } }, flags: { jjk5e: { cePool: true } } },
+      { name: "Lapse Blue", type: "spell", system: { activities: { A1: { _id: "A1", type: "save", name: "Blue" } } }, flags: { jjk5e: { technique: "Limitless", ceCosts: { A1: 3 } } } }] });
+  await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Neural disruption", flags: { jjk5e: { neuralDisruption: true, neuralDC: 99 } } }]);
+  a.rollSavingThrow = async () => [{ total: 5 }];
+  const item = [...a.items].find((i) => i.name === "Lapse Blue");
+  const activity = { id: "A1", type: "save", actor: a, item };
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}, {}, {}), false);
+  await env.settle();
+  assert.equal(Number([...a.items].find((i) => i.flags?.jjk5e?.cePool).system.uses.spent), 3, "the CE is wasted");
+  assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", activity, { jjk5eNeuralOk: true }, {}, {}), false, "after a success the use goes ahead");
+});

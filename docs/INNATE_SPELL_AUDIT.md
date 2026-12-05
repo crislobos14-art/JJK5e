@@ -212,19 +212,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Blood Manipulation (relevo de Claude)
+## Cursed Technique Overhaul — Body Manipulation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, sección «Blood Manipulation». Se usó la exportación de texto del manual, sin números de página; falta confirmar las páginas con el PDF. *CT Reversals*, «Blood Manipulation Reversal: Blood Puppet». *Creeps and Curses V.3.1* no tiene variantes de esta técnica.
+Fuentes: *JJK 5e V.6*, «Body Manipulation» (Graverobber, Skill Theft, Immortality); *CT Reversals*, «Body Manipulation Reversal: Brain Manipulation».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Convergence (cargada) · «+proficiency damage dice, damage die +1 level (d10→d12→2d8), +30 ft range; another turn of charging gives them again; cannot combine with the CE method» | El efecto solo ofrecía con Midi-QOL `(@prof)d10`, sin importar la técnica. Blood Burst (4d6) recibía d10, el dado no subía, el alcance no cambiaba y sin Midi no ocurría nada | La carga se guarda en el actor (×2 al cargar otra vez) y se aplica a la siguiente técnica de sangre de una acción: dados de su mismo tipo, un paso de dado y +30 pies. Bloquea el método de EM en ese uso y se gasta al usarla. El efecto ya no tiene cambios de Midi | Pura (`convergeDamageParts`) y simulación de hooks |
-| Crimson Binding · «a target Large or smaller» | Una criatura Enorme o Gargantuesca quedaba apresada | Flag `maxSize: "lg"` en el efecto y un `preCreateActiveEffect` genérico que lo rechaza | Simulación del hook |
-| Blood Puppet (CT Reversals) · «cannot use their cursed technique» | El efecto solo aplicaba incapacitado; el objetivo podía usar su técnica | `noTechnique` en el efecto: lo bloquea la misma regla que los votos (`vowBlocksUsage`) | Datos y test |
+| Brain Manipulation · «must make another Constitution saving throw when they attempt to use an innate technique feature. On a failure their cursed energy will be shot out in a useless form» | El efecto solo repetía la salvación al final del turno; la víctima usaba su técnica sin tirar | Flag `neuralDisruption` y CD del lanzador guardada al crear el efecto. Antes de cada rasgo de técnica: salvación de CON; si falla, se gasta la EM del uso sin efecto; si pasa, el uso sigue | Simulación de hooks (fallo y éxito) |
 
-Pendiente en Foundry real: cargar Convergence, usar Blood Burst con competencia +3 (7d8) y Slicing Exorcism tras dos cargas, y comprobar el alcance en la tarjeta. Comprobar también que una cancelación del diálogo no gasta la carga, y que con Midi-QOL no aparece el antiguo bonus opcional.
-
-Sigue en manos del DJ: la ventaja o desventaja de la segunda carga; el daño de Slicing Exorcism al fallar por 5 o menos; Blood Geyser como trampa (se activa al empezar el turno o entrar); bolsas de sangre y PG de otras criaturas en Bloodbath como fuente de sangre; y en Blood Puppet, la herida abierta, la ventaja contra usuarios de Blood Manipulation y la inmunidad sin fluidos.
+Graverobber y Skill Theft son cambios de hoja (cuerpo, puntuaciones, rasgos): siguen en manos del DJ. Pendiente en Foundry real: aplicar Brain Manipulation a un PNJ con técnica y comprobar la tirada, el gasto de EM y que la cancelación no cobra dos veces.
 
 ## Inventario por técnica
 

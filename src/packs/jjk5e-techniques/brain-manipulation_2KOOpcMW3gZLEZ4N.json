@@ -114,7 +114,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "ebde0aedac"
+   "rev": "38e49f6a92",
+   "automationNotes": "Automated: the save before each innate technique feature (failure: its CE is spent with no effect) and the end-of-turn save. Touching the head is a melee reach of 5 ft (GM)."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -129,7 +130,7 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>For 1 minute: each time it uses an innate technique it makes a CON save or the CE is wasted. Repeats the save at the end of its turns.</p>",
+   "description": "<p>Neural network disrupted for 1 minute: before using an innate technique feature the creature makes a Constitution save (the caster's CE save DC); on a failure the feature's CE is wasted and nothing happens. At the end of its turns it repeats the initial save, ending the disruption on a success.</p>",
    "changes": [
     {
      "key": "flags.midi-qol.OverTime",
@@ -143,7 +144,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Body Manipulation"
+     "technique": "Body Manipulation",
+     "neuralDisruption": true
     }
    },
    "_key": "!items.effects!2KOOpcMW3gZLEZ4N.7twIdGCf4UHOt6ib"

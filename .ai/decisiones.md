@@ -199,3 +199,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - Convergence cargada se guarda en `flags.jjk5e.convergence = { n }` (como máximo 2) y se aplica en `preUseActivity` a la copia de uso con `updateOutputActivity`. Se gasta en `postUseActivity` con `usageConfig.jjk5eConverged`.
   - El flag genérico de efecto `maxSize` (tamaño de dnd5e) rechaza aplicar el efecto a objetivos mayores.
   - Los efectos que quitan la técnica usan `noTechnique` (ya aplicado por `vowBlocksUsage`).
+- **Overhaul Body Manipulation:** Brain Manipulation usa `flags.jjk5e.neuralDisruption` + `neuralDC` (CD fijada al crear). `preUseActivity` cancela, tira CON y vuelve a llamar `use({jjk5eNeuralOk})` si pasa; si falla, `spendCE` del coste del uso.
