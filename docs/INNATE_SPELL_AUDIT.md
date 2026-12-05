@@ -212,17 +212,13 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Triple Core (relevo de Claude)
+## Cursed Technique Overhaul — Voracity (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Triple Core» (First Core, Triple Threat, Upgraded Form, Core Exhaustion, dominio) y sus dotes de técnica; *CT Reversals*, «Core Reversal».
+Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Digestion, Maximum: Body of the Devourer, dominio) y sus dotes de técnica; *CT Reversals*, «Indigestion».
 
-- **Divebomb:** el manual da +10 pies de velocidad por EM gastada. El efecto usaba `10 × (JJKSCALING + 1)`, pero `JJKSCALING` ya es la EM gastada (1 + pasos extra), así que daba 10 pies de más. Ahora es `10 × JJKSCALING`.
-- **Maximum: Blitz (dote):** «en su lugar» +15 pies por EM y +4 a la CA. Antes era un interruptor de +4 CA que se sumaba al +2 de Divebomb (+6) y dejaba la velocidad igual. Ahora el efecto de Divebomb lleva `flags.jjk5e.itemSwap`: si tienes la dote, sus valores pasan a `15 × JJKSCALING` y `+4`. Se quitó el interruptor.
-- **Unblockable Blows:** cuesta 1 EM fija; tenía el escalado activado sin coste por paso.
-- **Nuevo `flags.jjk5e.itemSwap`** `{ item, values: { clave: valor } }`: un rasgo propio cambia esos valores al crear el efecto.
-- **Nuevo `flags.jjk5e.durationPerScaling`** (rondas por EM gastada). Lo usa **Guided Control** (Tool Manipulation): el imbuido dura 1 hora por EM gastada (antes siempre 1 hora).
-- Sigue en manos del DJ: el daño extra por moverse en línea recta (Divebomb y Blitz), una sola forma activa a la vez y perder la forma una semana con Core Exhaustion.
-- Revisado sin cambios: Energy Blast (2d6 por EM hasta el mod.), Defensive Form (PG temporales = 2 × EM actual), Upgraded Form, Core Reversal, Fortress, Blast Away y Crippling Strikes.
+- **Digestion (6.º):** Hunger of the Accursed y Regurgitation cuestan 1 EM menos. Antes había que ajustarlo a mano; ahora lo aplica `costWithItem` (3 → 2 y 4 → 3) mientras tengas Digestion.
+- Sigue en manos del DJ: qué habilidad se roba y su forma, las 24 horas y el límite de criaturas desde el 6.º, las ventajas de Digestion (Efficiency, Output, Speed, Reinforcement, Instinct), la hoja de Body of the Devourer y los PG temporales de Gourmand.
+- Revisado sin cambios: Body of the Devourer (2 × VD en EM, con escalado), Indigestion (velocidad a la mitad y salvación de CON al final del turno), Cannibalism y Necrophage.
 
 ## Inventario por técnica
 
@@ -985,7 +981,7 @@ Fuentes: *JJK 5e V.6*, «Triple Core» (First Core, Triple Threat, Upgraded Form
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Hunger of the Accursed | 1 | utility:Devour a corpse (reaction, 3 CE; 2 at 6th); utility:Steal another ability (+3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hunger-of-the-accursed_i2elcnfEM3PqD4Xu.json) |
+| Hunger of the Accursed | 1 | utility:Devour a corpse (reaction, 3 CE; 2 at 6th); utility:Steal another ability (+3 CE; 2 with Digestion) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hunger-of-the-accursed_i2elcnfEM3PqD4Xu.json) |
 | Regurgitation | 3 | utility:Regurgitate a past ability (4 CE; 3 at 6th, 1 hour) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/regurgitation_r1eIkRbHNYcdzsvl.json) |
 | Digestion | 6 | utility:Efficiency: stolen ability costs 1 less; utility:Output: spend more CE on a stolen ability | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/digestion_gigQp0SO5fgfeziK.json) |
 | Maximum: Body of the Devourer | 11 | heal:Transform into a devoured creature (2 × CR CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-body-of-the-devourer_eTQgHnQfLmlqyKNA.json) |

@@ -256,3 +256,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Teleportation:** los usos de Teleport (marcas) suben a 3 × mod. de EM en el 11.º.
 - **Tool Manipulation y dotes:** `costWithItem` (Floating Tool 1 EM con la mejora; Perfected Teleport 1 EM y Teleport 8 − mod.); Blessed Blow escala al impactar; Sword of Michael bloquea la EM.
 - **Triple Core:** Divebomb +10 pies por EM (no +10 de más); Blitz cambia Divebomb a +15 pies/EM y +4 CA (`itemSwap`); Guided Control dura 1 hora por EM (`durationPerScaling`).
+- **Voracity:** Digestion abarata Hunger of the Accursed y Regurgitation (`costWithItem`).

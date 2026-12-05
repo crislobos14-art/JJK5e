@@ -64,7 +64,7 @@
    "RLvJZSjxqfsF9Swz": {
     "_id": "RLvJZSjxqfsF9Swz",
     "type": "utility",
-    "name": "Steal another ability (+3 CE)",
+    "name": "Steal another ability (+3 CE; 2 with Digestion)",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -125,7 +125,21 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "1b47ffd1da"
+   "rev": "f2b2950659",
+   "costWithItem": {
+    "nCXaUY7ZzL3xGLo4": {
+     "items": [
+      "Digestion"
+     ],
+     "cost": 2
+    },
+    "RLvJZSjxqfsF9Swz": {
+     "items": [
+      "Digestion"
+     ],
+     "cost": 2
+    }
+   }
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

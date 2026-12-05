@@ -119,9 +119,9 @@
    "technique": "Voracity",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Hunger of the Accursed and Regurgitation cost 1 less (min 1): adjust when using them.",
+   "automationNotes": "Hunger of the Accursed and Regurgitation already cost 1 less while you have this feature.",
    "automation": "automated",
-   "rev": "43265e727e"
+   "rev": "9840e37da7"
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",
