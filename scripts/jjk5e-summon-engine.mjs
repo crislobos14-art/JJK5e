@@ -104,7 +104,7 @@ export function totalityPlan(base, donor) {
 
 /** Why a new summon of this activity is refused (limit / unique), or "" (pure). */
 export function limitReason(reg, { itemId, activityId, profileUuid, rules }, L = (en) => en) {
-  const live = activeEntries(reg);
+  const live = activeEntries(reg).filter(entry => !entry.gardenCopy);
   if (rules?.limit) {
     const same = live.filter((e) => e.itemId === itemId).length;
     if (same >= rules.limit) return L(`Limit reached: ${same} of ${rules.limit} out.`, `Límite alcanzado: ${same} de ${rules.limit} invocadas.`);
@@ -242,7 +242,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
         state: "active", tokenUuid: tokenDoc.uuid, tokenId: tokenDoc.id, sceneId: tokenDoc.parent?.id ?? null,
         actorUuid: tokenDoc.actor?.uuid ?? null, name: String(tokenDoc.name ?? ""), img: tokenDoc.texture?.src ?? tokenDoc.actor?.img ?? null,
         created: Date.now(), worldTime: game.time?.worldTime ?? 0, combat: combat ? { id: combat.id, round: combat.round } : null,
-        ...(abyss ? { abyss } : {}) };
+        ...(abyss ? { abyss } : {}), ...(meta.gardenCopy ? { gardenCopy: meta.gardenCopy } : {}) };
       return reg;
     });
     if (added) Hooks.callAll?.("jjk5e.summoned", summoner, readRegistry(summoner, ID).entries[s.id]);
@@ -384,7 +384,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
         ui.notifications.warn(L("That creature is already summoned.", "Esa criatura ya está invocada."));
         return false;
       }
-      placing.set(activity.uuid ?? activity.id, activeEntries(reg).filter((e) => e.itemId === activity.item?.id).length);
+      placing.set(activity.uuid ?? activity.id, activeEntries(reg).filter((e) => e.itemId === activity.item?.id && !e.gardenCopy).length);
     });
     Hooks.on("dnd5e.preSummonToken", (activity) => {
       const rules = summonRules(activity?.item, activity);

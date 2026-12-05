@@ -80,7 +80,8 @@ for (const item of pack.documents) {
     if (mode === "binding" && ((acts[aid]?.effects?.length ?? 0) || !src.doc.effects?.some(effect => effect.flags?.jjk5e?.darkBinding)))
       errors.push(`Dark Binding must apply its own pin effect through the GM card: ${item.name}`);
   }
-  const activityHandlers = ["abyssFusion", "trueMutualLovePulse"].filter(key => item.flags?.jjk5e?.[key] || src.doc.flags?.jjk5e?.[key]);
+  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig"]
+    .filter(key => item.flags?.jjk5e?.[key] || src.doc.flags?.jjk5e?.[key]);
   for (const key of activityHandlers) {
     const aid = item.flags?.jjk5e?.[key];
     if (aid !== src.doc.flags?.jjk5e?.[key] || acts[aid]?.type !== "utility") errors.push(`Invalid ${key} reference: ${item.name}`);
@@ -254,7 +255,16 @@ const lines = [
   "|---|---|---|",
   "| True Mutual Love · V.6 p. 257 | El gasto de EM de los rasgos de técnica, incluidas las copias, es cero mientras el lanzador permanezca dentro de su propia apertura. Se conservan los usos de la copia y el coste de expansión. La tarjeta registra un pulso por asalto y lista las copias disponibles y los hostiles elegibles. | El DJ usa el pulso en iniciativa 20, adjudica criaturas ocultas o disposiciones ambiguas y resuelve la acción adicional de la copia elegida contra los hostiles. Comprobar el consumo con Midi-QOL. |",
   "| Well’s Unknown Abyss · V.6 p. 248 | Tras pagar, el DJ puede crear una ficha separada con los PG y tamaño cotizados, la velocidad de vuelo de Nue o el objeto del donante. Se preserva la plantilla personalizada. Si se prepara un borrador, la tarjeta solo registra sus propios tokens sin vínculo. | El DJ coloca las fichas y registra la cantidad pagada. Probar las ocho alteraciones, los efectos de cada objeto copiado y el final de la invocación en Foundry. La preparación manual sigue disponible si cambió el perfil. |",
-  "| Chimera Shadow Garden · V.6 p. 249 | Los shikigamis normales cuestan 0 EM mientras el invocador permanezca dentro de su propio dominio. Se conservan sus requisitos de doma y cupo, y se cobra Abyss y Shadow Clones como antes. | Verificar la colocación de fichas con dnd5e y Midi-QOL. La opción de crear y pagar copias de los shikigamis sigue pendiente, con el veto de Mahoraga y el límite del turno. |",
+  "| Chimera Shadow Garden · V.6 p. 249 | Los shikigamis normales cuestan 0 EM mientras el invocador permanezca dentro de su propio dominio. Se conservan sus requisitos de doma y cupo, y se cobra Abyss y Shadow Clones como antes. | Verificar la colocación de fichas con dnd5e y Midi-QOL. Las copias de shikigamis se detallan en el lote 12. |",
+  "",
+  "## Cursed Technique Overhaul — lote 12",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Shikigami Clones · V.6 p. 249 | Durante el turno del invocador, la tarjeta cotiza el perfil domado elegido a su precio fuera del dominio. El DJ puede colocar hasta el modificador de EM en copias sin vínculo. El flujo comprueba Mahoraga, la posición, el gasto y la acción del perfil. El registro distingue cada copia de su original. | Probar la colocación nativa en dnd5e 5.3 y 6.1, el gasto con Midi-QOL y los efectos del perfil personalizado. Si Foundry interrumpe la escritura tras el cobro, el DJ revisa la tarjeta pendiente y los tokens de la escena. |",
+  "| Stronger Bond · V.6 p. 257 | La actividad guarda dos características distintas. Las manifestaciones posteriores ganan +2 a ambas puntuaciones y sus máximos en el token, más los PG temporales existentes. Un efecto de +2 a la puntuación de EM y su máximo del invocador dura mientras el registro conserve una manifestación completa. | Comprobar el máximo y los modificadores derivados en la ficha real. Cambiar la selección se aplica a la siguiente manifestación. Verificar el cierre al morir, retirar o expirar la última manifestación. |",
+  "",
+  "Las copias reutilizan la preparación del token de la actividad de invocación. Midi-QOL registra la acción tras crear las fichas cuando su API está disponible. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/activity/summon.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/activity/summon.mjs) · [Midi-QOL](https://github.com/tposney/midi-qol/blob/dnd6/MACROS.md)",
   "",
   "## Inventario por técnica",
   ""

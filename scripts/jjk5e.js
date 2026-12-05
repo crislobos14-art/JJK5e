@@ -431,7 +431,7 @@ function ceMod(actor) {
   return Number(actor.system.abilities?.[ceAbility(actor)]?.mod) || 0;
 }
 
-function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor, { ignoreNext = false } = {}) {
+function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor, { ignoreNext = false, outsideDomain = false } = {}) {
   if(isQuickRecovery(activity)) return 0;
   const costs = activity?.item?.flags?.jjk5e?.ceCosts;
   let base = Number(costs?.[activity.id] ?? 0);
@@ -452,7 +452,7 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
     base = efficientCost(base, understandingEfficiency(actor.items.map((i) => i.flags?.jjk5e?.ceEfficiency)));
   }
   // Refined Domain (Cost Reduction): innate technique costs are halved, rounded up, while your domain is open.
-  if (base > 0 && actor && activity?.item?.flags?.jjk5e?.technique && domainOpen(actor)
+  if (base > 0 && actor && !outsideDomain && activity?.item?.flags?.jjk5e?.technique && domainOpen(actor)
       && actor.items.some((i) => i.effects?.some((e) => e.flags?.jjk5e?.refinedCostHalf && !e.disabled))) {
     base = Math.ceil(base / 2);
   }
@@ -576,14 +576,14 @@ function ceDiscountFactor(actor) {
 const hasReverseEnergyPact = actor => !!findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
 const SIX_EYES_DOUBLE_COST = new Set(["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"]);
 
-function activityEnergyProfile(actor, activity, usage = {}) {
+function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = false } = {}) {
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
   const rct = /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
   const positive = rct || flags?.reversal === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
-  const base = activityCost(activity, actor);
+  const base = activityCost(activity, actor, { outsideDomain });
   let step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
   if (step && flags?.technique === "Limitless" && SIX_EYES_DOUBLE_COST.has(name)) {
     step = optionalCost(activity, step, actor, { ignoreNext: true });
@@ -592,7 +592,7 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const domainWaivesCE = innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity)));
   const costsCE = nominal > 0 && !domainWaivesCE;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
@@ -627,7 +627,7 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   return { base, step, cost, blocked, energy: positivePool ? "reverseCE" : "CE",
     sixEyes: costsCE && !!actor?.getFlag(MODULE_ID, "sixEyesNext") && !findItemByName(actor, "Six Eyes (Awakened)"),
     minusNext: costsCE && innateTechnique && !!actor?.getFlag(MODULE_ID, "costMinusNext") &&
-      base < activityCost(activity, actor, { ignoreNext: true }) };
+      base < activityCost(activity, actor, { ignoreNext: true, outsideDomain }) };
 }
 function totalActivityCECost(actor, activity, usageConfig = {}) {
   return activityEnergyProfile(actor, activity, usageConfig).cost;
@@ -1245,6 +1245,8 @@ function actionTurn(actor){
   const c=game.combat, key=[c.id,c.round,c.turn,c.combatant.id].join(":");
   let state=ACTION_TURNS.get(c.id);
   if(state?.key!==key){state={key,action:false,bonus:false,free:false,moved:false,full:false,lockMovement:false,attacks:0};ACTION_TURNS.set(c.id,state);}
+  const garden = actor.getFlag?.(MODULE_ID, "gardenCopyTurn");
+  state.gardenAction = garden?.turn === key && ["action", "bonus"].includes(garden.activation) ? garden.activation : null;
   return state;
 }
 function unlimitedDomainSwap(activity) {
@@ -1353,6 +1355,8 @@ function lapseBlueMoveAllowed(actor, activity) {
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
   const flags = activity?.item?.flags?.jjk5e;
+  if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
+      (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
   if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
@@ -1390,8 +1394,8 @@ function combatInteractionState(actor) {
   };
   const pool = findPool(actor);
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
-    action: state?.action || state?.full ? true : used("hasUsedAction"),
-    bonus: state?.bonus || state?.full ? true : used("hasUsedBonusAction"),
+    action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
+    bonus: state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
     moved: state ? !!state.moved : null, full: state ? !!state.full : null,
     lockMovement: state ? !!state.lockMovement : null,
@@ -1867,6 +1871,12 @@ function registerActivityHooks() {
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
+      await chooseStrongerBond(actor).catch(err => reportError("Stronger Bond", err));
+    }
+    if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.gardenCopies) {
+      await promptGardenCopies(actor, activity).catch(err => reportError("Chimera Shadow Garden", err));
+    }
     if (activity.type !== "attack" && item?.flags?.jjk5e?.technique && activity.id !== item.flags.jjk5e.voidStepsHide) {
       await endVoidStepsInvisibility(actor);
     }
@@ -3928,14 +3938,20 @@ function scaleVengefulSpirit(delta, spirit, summoner) {
   Object.assign(delta, {
     "system.attributes.ac.calc": "flat", "system.attributes.ac.flat": ac,
     "system.attributes.hp.max": hp, "system.attributes.hp.value": hp,
-    "flags.jjk5e.summonerCEMod": ceMod(summoner)
+    "flags.jjk5e.summonerCEMod": manifestationCEMod(summoner)
   });
   // V.6, Stronger Bond: every manifestation receives temporary HP equal to half
   // the summoner's current HP. Keep it on the unlinked token delta so neither the
   // compendium actor nor a player's customised spirit actor is changed.
-  if (summoner?.items?.some?.((item) => baseName(item) === "Stronger Bond")) {
+  if (hasStrongerBond(summoner)) {
     delta["system.attributes.hp.temp"] = Math.max(0,
       Math.floor((Number(summoner.system?.attributes?.hp?.value) || 0) / 2));
+    for (const key of strongerBondChoices(summoner)) {
+      const ability = spirit._source?.system?.abilities?.[key] ?? spirit.system?.abilities?.[key];
+      if (!Number.isFinite(Number(ability?.value))) continue;
+      delta[`system.abilities.${key}.value`] = Number(ability.value) + 2;
+      delta[`system.abilities.${key}.max`] = Math.max(Number(ability.max) || 20, Number(ability.value)) + 2;
+    }
   }
   const pool = findPool(spirit);
   if (pool?.id) {
@@ -14276,7 +14292,7 @@ Hooks.once("init", () => {
     if (origin) { const src = await fromUuid(origin).catch(() => null); summoner = src?.actor ?? src?.item?.actor ?? (src?.documentName === "Actor" ? src : null); }
     if (!summoner && doc.flags?.jjk5e?.summonedBy) summoner = await fromUuid(doc.flags.jjk5e.summonedBy).catch(() => null);
     if (summoner?.documentName !== "Actor") return;
-    const mod = ceMod(summoner);
+    const mod = actor.flags?.[MODULE_ID]?.vengefulSpirit ? manifestationCEMod(summoner) : ceMod(summoner);
     if (Number(actor.flags?.jjk5e?.summonerCEMod) !== mod) {
       await actor.setFlag(MODULE_ID, "summonerCEMod", mod).catch((err) => reportError("summoner CE", err));
     }
@@ -15124,11 +15140,163 @@ function gardenSummonFree(actor, activity) {
     !!ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
 }
 
+function gardenCopyProfiles(actor) {
+  return summonProfiles(actor).filter(({ act, item, prof }) => {
+    const flags = item.flags?.[MODULE_ID];
+    const source = flags?.summons?.[act.id];
+    return flags?.technique === "Ten Shadows" && TEN_SHADOWS_HOUR_ITEMS.includes(baseName(item)) &&
+      Number(source?.count) === 1 && Number(prof.count || 1) === 1 && !isTenShadowsRitual(act) &&
+      ![source.name, prof.name].some(name => /mahoraga/i.test(name ?? "") || (name && recallBlocked(actor, name))) &&
+      !(source.name && fallen(actor).includes(source.name.toLowerCase())) && tenShadowsTrialAllowed(actor, act, prof, false);
+  });
+}
+
+function gardenCopyWindow(actor) {
+  const token = ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
+  const turn = token && actionTurn(actor);
+  if (!turn || activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return null;
+  const last = actor.getFlag(MODULE_ID, "gardenCopyTurn");
+  const opening = getDomain(actor).openingId;
+  return { token, turn: turn.key, opening, available: Math.max(0, ceMod(actor) - (last?.turn === turn.key ? last.count : 0)) };
+}
+
+function gardenCopyPrice(actor, source) {
+  const energy = activityEnergyProfile(actor, source, {}, { outsideDomain: true });
+  return energy.blocked || !Number.isFinite(energy.cost) || energy.cost <= 0 ? null : energy;
+}
+
+async function promptGardenCopies(actor, activity) {
+  const window = gardenCopyWindow(actor);
+  if (!window?.available || !canUseDomainActivity(actor, activity)) { ui.notifications.warn(t("Shikigami.CopyUnavailable")); return false; }
+  const choices = gardenCopyProfiles(actor).map(source => ({ ...source, energy: gardenCopyPrice(actor, source.act) })).filter(entry => entry.energy);
+  if (!choices.length) { ui.notifications.warn(t("Shikigami.CopyUnavailable")); return false; }
+  const options = choices.map(({ prof, energy }, index) => `<option value="${index}">${esc(prof.name)} (${energy.cost} CE)</option>`).join("");
+  const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: activity.item.name }, rejectClose: false,
+    content: `<label>${t("Shikigami.CopyProfile")} <select name="source">${options}</select></label>
+      <label>${t("Shikigami.FusionCount")} <input name="count" type="number" min="1" max="${window.available}" value="1" required></label>`,
+    ok: { callback: (_event, button) => ({ index: Number(button.form.elements.source.value), count: button.form.elements.count.valueAsNumber }) } });
+  const choice = choices[picked?.index];
+  if (!choice || !Number.isInteger(picked.count) || picked.count < 1 || picked.count > window.available) return false;
+  const cost = activityCECost({ base: choice.energy.cost * picked.count });
+  const request = { actor: actor.uuid, item: choice.item.id, activity: choice.act.id, profile: choice.prof._id,
+    source: choice.prof.uuid, count: picked.count, cost, opening: window.opening, turn: window.turn };
+  await chat(actor, `<div class="jjk5e-card"><p>${t("Shikigami.CopyQuote", { name: esc(choice.prof.name), count: picked.count, cost })}</p>
+    <button type="button" data-jjk5e-garden-copy>${t("Shikigami.CopyPlace")}</button></div>`,
+  { ...privateTo(actor), flags: { [MODULE_ID]: { gardenCopyRequest: request } } });
+  return true;
+}
+
+function gardenCopyRequest(actor, request) {
+  const window = gardenCopyWindow(actor);
+  if (!window || window.turn !== request.turn || window.opening !== request.opening ||
+      !Number.isSafeInteger(request.count) || request.count < 1 || request.count > window.available) return null;
+  const profile = gardenCopyProfiles(actor).find(({ item, act, prof }) => item.id === request.item &&
+    act.id === request.activity && prof._id === request.profile && prof.uuid === request.source);
+  if (!profile) return null;
+  if (!actionGate(actor, profile.act) || (profile.act.activation?.type === "action" && combatInteractionState(actor)?.action) ||
+      (profile.act.activation?.type === "bonus" && combatInteractionState(actor)?.bonus)) return null;
+  const energy = gardenCopyPrice(actor, profile.act);
+  if (!energy || activityCECost({ base: energy.cost * request.count }) !== request.cost) return null;
+  return { profile, window, energy };
+}
+
+const GARDEN_COPY_PLACING = new Set();
+async function placeGardenCopies(message) {
+  const request = message.getFlag?.(MODULE_ID, "gardenCopyRequest");
+  if (!isActiveGM() || !request || !message.uuid || message.getFlag(MODULE_ID, "gardenCopyStatus") || GARDEN_COPY_PLACING.has(request.actor)) return false;
+  GARDEN_COPY_PLACING.add(request.actor);
+  try {
+    const actor = await fromUuid(request.actor).catch(() => null);
+    if (!actor || (message.author && !canDirectDomain(message.author, actor))) return false;
+    const plan = gardenCopyRequest(actor, request);
+    const scene = plan?.window.token.parent;
+    if (!plan || scene.id !== canvas?.scene?.id) { ui.notifications.warn(t("Shikigami.CopyUnavailable")); return false; }
+    const pool = findPool(actor);
+    const availableCE = pool ? poolValue(pool) : 0;
+    if (setting("autoSpendCE") && availableCE < request.cost) {
+      ui.notifications.warn(t("Notify.NotEnoughCE", { value: availableCE, cost: request.cost }));
+      return false;
+    }
+    const { act, prof, item } = plan.profile;
+    const options = {};
+    const source = await docClass("Actor").fetchExisting(prof.uuid, { folderId: actor.folder?.id ?? null,
+      origin: { key: "flags.dnd5e.summon.origin", value: item.uuid } });
+    if (!source?.prototypeToken || source.type !== "npc") return false;
+    const positions = await act.getPlacement(source.prototypeToken, { ...prof, count: String(request.count) }, options);
+    if (positions?.length !== request.count) return false;
+    const domain = getDomain(actor);
+    const tokens = [];
+    for (const placement of positions) {
+      const updates = await act.getChanges(source, prof, options);
+      if (domain?.levelId && !placement.level && !updates.tokenUpdates.level) updates.tokenUpdates.level = domain.levelId;
+      const size = { width: source.prototypeToken.width, height: source.prototypeToken.height, ...placement, ...updates.tokenUpdates };
+      if (!insideDomain(domain, { ...size, parent: scene })) { ui.notifications.warn(t("Shikigami.CopyOutside")); return false; }
+      updates.tokenUpdates.actorLink = false;
+      updates.tokenUpdates.disposition = plan.window.token.disposition;
+      const token = await act.getTokenData({ actor: source, placement, ...updates });
+      SUMMONS.stamp(token, { summoner: actor, item, activity: act, profile: prof });
+      foundry.utils.setProperty(token, `flags.${MODULE_ID}.gardenCopy`, request.opening);
+      tokens.push(token);
+    }
+    return await queueCE(actor, async () => {
+      const current = gardenCopyRequest(actor, request);
+      if (!current || (setting("autoSpendCE") && cePending(findPool(actor)))) return false;
+      await message.setFlag(MODULE_ID, "gardenCopyStatus", "pending");
+      const auto = setting("autoSpendCE");
+      if (auto && !await doSpendCE(actor, request.cost, item.name, { exact: true, quiet: true })) {
+        await message.unsetFlag(MODULE_ID, "gardenCopyStatus");
+        return false;
+      }
+      const previous = actor.getFlag(MODULE_ID, "gardenCopyTurn");
+      const previousCount = ceMod(actor) - current.window.available;
+      const activation = act.activation?.type;
+      // Keep the reservation if Foundry cannot confirm whether token creation took effect.
+      await actor.setFlag(MODULE_ID, "gardenCopyTurn", { turn: request.turn, count: previousCount + tokens.length, activation });
+      const created = await scene.createEmbeddedDocuments("Token", tokens, { dnd5e: { autoRollNPCHP: "no" } });
+      if (auto && created.length < tokens.length) {
+        const refund = activityCECost({ base: current.energy.cost * (tokens.length - created.length) });
+        await doSpendCE(actor, -refund, item.name, { exact: true, quiet: true });
+      }
+      if (!created.length) {
+        if (previous) await actor.setFlag(MODULE_ID, "gardenCopyTurn", previous);
+        else await actor.unsetFlag(MODULE_ID, "gardenCopyTurn");
+        await message.unsetFlag(MODULE_ID, "gardenCopyStatus");
+        return false;
+      }
+      if (created.length < tokens.length) await actor.setFlag(MODULE_ID, "gardenCopyTurn", { turn: request.turn, count: previousCount + created.length, activation });
+      if (auto && current.energy.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
+      if (auto && current.energy.minusNext) await actor.unsetFlag(MODULE_ID, "costMinusNext");
+      recordTurnActivity(act, {});
+      await message.setFlag(MODULE_ID, "gardenCopyStatus", "placed");
+      try {
+        if (activation === "action") await globalThis.MidiQOL?.setActionUsed?.(actor);
+        if (activation === "bonus") await globalThis.MidiQOL?.setBonusActionUsed?.(actor);
+      } catch (err) { reportError("Shikigami Clones action", err); }
+      return true;
+    });
+  } finally { GARDEN_COPY_PLACING.delete(request.actor); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-garden-copy]");
+  if (!button) return;
+  button.disabled = !isActiveGM() || !!message.getFlag(MODULE_ID, "gardenCopyStatus");
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    button.disabled = true;
+    return placeGardenCopies(message).then(ok => { if (!ok) button.disabled = false; }).catch(err => {
+      button.disabled = !!message.getFlag(MODULE_ID, "gardenCopyStatus");
+      reportError("place shikigami copies", err);
+    });
+  });
+});
+
 function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requestedCount) {
   if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
       !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item))) return "";
   const live = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
-    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL);
+    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL && !entry.gardenCopy);
   if (live.some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return "Summon.AbyssActive";
   const level = characterLevel(actor);
   if (!level || isTenShadowsRitual(activity)) return "";
@@ -15772,7 +15940,7 @@ async function recordFallenShikigami(actor) {
   // Do not guess which linked token fell, or treat unrelated summons as Ten Shadows.
   if(tokens.length!==1)return;
   const token=tokens[0], key=token.uuid;
-  if (token.flags?.jjk5e?.tenShadowsRitual || token.flags?.jjk5e?.abyssAltered) return;
+  if (token.flags?.jjk5e?.tenShadowsRitual || token.flags?.jjk5e?.abyssAltered || token.flags?.jjk5e?.gardenCopy) return;
   if(SHIKIGAMI_DECISIONS.has(key))return;
   SHIKIGAMI_DECISIONS.add(key);
   try{
@@ -18452,10 +18620,79 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
 /* ---- Vengeful Spirit Manifestation and Mimicry ---- */
 const VENGEFUL_SUMMONS = new Set(["oCCxKr1vIWc7C6QN", "6a1PKvsLrgOQ3ntG"]);
 const VENGEFUL_TECHNIQUE = "Vengeful Spirit Manipulation";
+const STRONGER_BOND_ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
+const hasStrongerBond = actor => !!actor?.items?.some(item => baseName(item) === "Stronger Bond");
+
+function manifestationCEMod(actor) {
+  // The token is prepared before its registry entry switches on the summoner's effect.
+  return ceMod(actor) + Number(hasStrongerBond(actor) && !liveWard(kindEffect(actor, "strongerBondCE")));
+}
+
 function hasManifestedSpirit(actor) {
   return activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.technique === VENGEFUL_TECHNIQUE &&
     VENGEFUL_SUMMONS.has(entry.activityId));
 }
+
+function strongerBondChoices(actor) {
+  const saved = actor?.getFlag(MODULE_ID, "strongerBondAbilities");
+  const keys = Array.isArray(saved) ? [...new Set(saved)] : [];
+  return keys.length === 2 && keys.every(key => STRONGER_BOND_ABILITIES.includes(key)) ? keys : [];
+}
+
+async function chooseStrongerBond(actor) {
+  if (!actor?.isOwner || !hasStrongerBond(actor)) return false;
+  const saved = strongerBondChoices(actor);
+  const options = (index) => STRONGER_BOND_ABILITIES.map((key, pos) =>
+    `<option value="${key}"${key === (saved[index] ?? STRONGER_BOND_ABILITIES[index]) ? " selected" : ""}>${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase())}</option>`).join("");
+  const selection = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: t("VengefulSpirit.BondAbilities") }, rejectClose: false,
+    content: `<p>${t("VengefulSpirit.BondHint")}</p><label>${t("VengefulSpirit.FirstAbility")} <select name="first">${options(0)}</select></label>
+      <label>${t("VengefulSpirit.SecondAbility")} <select name="second">${options(1)}</select></label>`,
+    ok: { callback: (_event, button) => [button.form.elements.first.value, button.form.elements.second.value] } });
+  if (!selection) return false;
+  if (new Set(selection).size !== 2 || !selection.every(key => STRONGER_BOND_ABILITIES.includes(key))) {
+    ui.notifications.warn(t("VengefulSpirit.BondDistinct"));
+    return false;
+  }
+  await actor.setFlag(MODULE_ID, "strongerBondAbilities", selection);
+  return true;
+}
+
+function syncStrongerBond(actor) {
+  if (!isActiveGM() || !actor) return;
+  return queueCE(actor, async () => {
+    const effect = kindEffect(actor, "strongerBondCE");
+    if (!hasStrongerBond(actor) || !hasManifestedSpirit(actor)) {
+      if (effect) await safeDelete(effect);
+      return;
+    }
+    const ability = actor.getFlag(MODULE_ID, "ceAbility") ?? effect?.flags?.[MODULE_ID]?.bondAbility ?? ceAbility(actor);
+    if (!STRONGER_BOND_ABILITIES.includes(ability) || (effect?.flags?.[MODULE_ID]?.bondAbility === ability && !effect.disabled)) return;
+    const changes = ["value", "max"].map(field => ({ key: `system.abilities.${ability}.${field}`, mode: 2, value: "2" }));
+    await setKindEffect(actor, "strongerBondCE", { name: "Stronger Bond", img: "modules/jjk5e/icons/techniques/vengeful-spirit-manipulation.svg",
+      disabled: false, changes, flags: { [MODULE_ID]: { bondAbility: ability } } });
+  });
+}
+
+function refreshStrongerBond(actor) {
+  return syncStrongerBond(actor)?.catch(err => reportError("Stronger Bond", err));
+}
+
+Hooks.on("jjk5e.summoned", (actor, entry) => { if (VENGEFUL_SUMMONS.has(entry?.activityId)) return refreshStrongerBond(actor); });
+Hooks.on("jjk5e.summonEnded", (actor, entry) => { if (VENGEFUL_SUMMONS.has(entry?.activityId)) return refreshStrongerBond(actor); });
+for (const event of ["createItem", "deleteItem"]) Hooks.on(event, item => {
+  if (baseName(item) === "Stronger Bond") return refreshStrongerBond(item.actor);
+});
+Hooks.on("updateActor", (actor, changes) => {
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.ceAbility`) ||
+      foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.-=ceAbility`)) return refreshStrongerBond(actor);
+});
+Hooks.once("ready", () => {
+  if (!isActiveGM()) return;
+  for (const actor of engineActors()) {
+    if (hasStrongerBond(actor) || kindEffect(actor, "strongerBondCE")) refreshStrongerBond(actor);
+  }
+});
 
 async function resolveVengefulDamage(actor, damage) {
   // This hook runs on the client that applied the damage. The damage snapshot was already consumed.

@@ -1400,6 +1400,11 @@
       "AbyssSummary": "{count} × {name}, {hp} PG por copia, tamaño {size}. Coste base de {cost} EM. Alteración: {alteration}.",
       "AbyssPlacement": "El DJ puede preparar la ficha del shikigami alterado, colocar los tokens sin vínculo, seleccionarlos y registrarlos con esta tarjeta.",
       "AbyssDraft": "Preparar la ficha del shikigami alterado",
+      "CopyUnavailable": "Elige una invocación elegible en tu turno dentro de Chimera Shadow Garden. El DJ debe estar en la escena del dominio para colocarla.",
+      "CopyProfile": "Shikigami que quieres copiar",
+      "CopyQuote": "Coloca {count} copias de {name}. Coste total de {cost} EM.",
+      "CopyPlace": "Colocar las copias y pagar su coste",
+      "CopyOutside": "Coloca todas las copias de shikigami dentro del dominio.",
       "AbyssDraftName": "{name} alterado ({donor})",
       "AbyssDraftChanged": "El plan pagado ya no coincide con los perfiles de origen. El DJ puede preparar y registrar las fichas manualmente.",
       "AbyssRegister": "Registrar shikigamis alterados",
@@ -2611,6 +2616,11 @@
       "Crushed": "{name} pierde {n} PG máximos (en total {total})."
     },
     "VengefulSpirit": {
+      "BondAbilities": "Stronger Bond",
+      "BondHint": "Elige dos características. La próxima manifestación aumenta en 2 cada puntuación y su máximo.",
+      "FirstAbility": "Primera característica",
+      "SecondAbility": "Segunda característica",
+      "BondDistinct": "Elige dos características distintas para el espíritu.",
       "Save": "Manifestación involuntaria por {damage} de daño (Sabiduría, CD {dc})",
       "Failed": "Fallaste la salvación. Usa «Manifest (failed save)» de Vengeful Spirit Manifestation para colocar el espíritu.",
       "Control": "Controlas al espíritu durante {rounds} ronda(s) antes de que entre en frenesí.",

@@ -1400,6 +1400,11 @@
       "AbyssSummary": "{count} × {name}, {hp} HP each, size {size}. Base cost {cost} CE. Alteration: {alteration}.",
       "AbyssPlacement": "The GM can prepare the draft sheet, place the unlinked tokens, then select and register them with this card.",
       "AbyssDraft": "Prepare the altered shikigami sheet",
+      "CopyUnavailable": "Choose an eligible summon during your turn in Chimera Shadow Garden. The GM must be on the domain's scene to place it.",
+      "CopyProfile": "Shikigami to copy",
+      "CopyQuote": "Place {count} copies of {name}. Total cost {cost} CE.",
+      "CopyPlace": "Place the copies and pay their cost",
+      "CopyOutside": "Place all the shikigami copies inside the domain.",
       "AbyssDraftName": "Altered {name} ({donor})",
       "AbyssDraftChanged": "The paid plan no longer matches the source profiles. The GM can prepare and register the tokens manually.",
       "AbyssRegister": "Register altered shikigami",
@@ -2611,6 +2616,11 @@
       "Crushed": "{name} loses {n} maximum HP (total {total})."
     },
     "VengefulSpirit": {
+      "BondAbilities": "Stronger Bond",
+      "BondHint": "Choose two abilities. The next manifestation increases each score and its maximum by 2.",
+      "FirstAbility": "First ability",
+      "SecondAbility": "Second ability",
+      "BondDistinct": "Choose two different abilities for the spirit.",
       "Save": "Involuntary manifestation from {damage} damage (Wisdom, DC {dc})",
       "Failed": "You failed the save. Use “Manifest (failed save)” on Vengeful Spirit Manifestation to place the spirit.",
       "Control": "You control the spirit for {rounds} round(s) before it goes berserk.",

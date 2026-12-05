@@ -252,6 +252,87 @@ test("Chimera Shadow Garden makes regular shikigami free inside the opening and 
   assert.equal(env.jjk.activityEnergyProfile(caster, summon).cost, 1);
 });
 
+test("Chimera places paid unlinked copies from the customized native profile inside its opening", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  await env.boot();
+  const garden = structuredClone(technique("Domain Expansion: Chimera Shadow Garden"));
+  const dogs = structuredClone(technique("Divine Dogs"));
+  const caster = env.addActor({ items: [garden, dogs,
+    { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "20", spent: 0 } } }],
+  system: { details: { level: 18 }, abilities: { wis: { value: 14 } } } });
+  const [domain, item] = [garden, dogs].map(source => caster.items.find(owned => owned.name === source.name));
+  const base = item.system.activities.mcfefVYZhnhS45Sw;
+  const profile = base.profiles[0];
+  const source = env.addActor({ name: "Personal Divine Dog", type: "npc", system: { attributes: { hp: { max: 42 } } },
+    prototypeToken: { width: 1, height: 1 } });
+  profile.uuid = source.uuid;
+  profile.name = source.name;
+  env.Actor.fetchExisting = async uuid => uuid === source.uuid ? source : null;
+  let outside = true;
+  Object.assign(base, { id: base._id, item, actor: caster,
+    async getPlacement(_token, chosen) { return Array.from({ length: Number(chosen.count) }, (_, index) => ({ x: outside ? 4000 : 100 + index * 100, y: 0 })); },
+    async getChanges(template) { return { actorUpdates: { hp: template.system.attributes.hp.max }, tokenUpdates: { actorLink: true } }; },
+    async getTokenData({ actor, placement, actorUpdates, tokenUpdates }) { return { actorId: actor.id, ...placement, ...tokenUpdates, delta: actorUpdates }; }
+  });
+  const placed = [];
+  let cancelCreation = true;
+  const scene = { id: "garden-copy", grid: { size: 100, distance: 5 }, tokens: [],
+    async createEmbeddedDocuments(type, data) { assert.equal(type, "Token"); if (cancelCreation) return []; placed.push(...data); return data; } };
+  const token = { uuid: "Scene.garden-copy.Token.caster", parent: scene, actor: caster, x: 0, y: 0, disposition: 1 };
+  scene.tokens.push(token);
+  env.game.scenes.set(scene.id, scene);
+  env.context.canvas = { scene };
+  env.game.combat = { id: "garden-combat", started: true, round: 1, turn: 0, combatant: { id: "caster-turn", actor: caster } };
+  await env.jjk.setKindEffect(caster, "domain", { name: domain.name, flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  await env.jjk.setDomain(caster, { open: true, openingId: "garden", domainItemUuid: domain.uuid, sceneId: scene.id,
+    tokenUuid: token.uuid, x: 50, y: 50, radius: 30 });
+  const price = env.jjk.activityEnergyProfile(caster, base, {}, { outsideDomain: true }).cost;
+  assert.equal(price, 1);
+  const id = garden.flags.jjk5e.gardenCopies;
+  const launcher = domain.system.activities[id];
+  Object.assign(launcher, { id, item: domain, actor: caster });
+  profile.name = "Mahoraga (custom)";
+  assert.equal(env.jjk.gardenCopyProfiles(caster).some(entry => entry.prof === profile), false);
+  profile.name = source.name;
+  env.prompts.push({ index: env.jjk.gardenCopyProfiles(caster).findIndex(entry => entry.prof === profile), count: 2 });
+  assert.equal(await env.jjk.promptGardenCopies(caster, launcher), true);
+  const request = env.chat.find(entry => entry.flags?.jjk5e?.gardenCopyRequest).flags.jjk5e.gardenCopyRequest;
+  assert.equal(request.cost, price * 2);
+  assert.equal(request.source, source.uuid);
+  const flags = new Map([["gardenCopyRequest", request]]);
+  const card = { uuid: "ChatMessage.garden-copies", getFlag: (_scope, key) => flags.get(key),
+    setFlag: async (_scope, key, value) => flags.set(key, value), unsetFlag: async (_scope, key) => flags.delete(key) };
+  const pool = env.jjk.findPool(caster);
+  assert.equal(await env.jjk.placeGardenCopies(card), false);
+  assert.equal(pool.system.uses.spent, 0);
+  outside = false;
+  assert.equal(env.jjk.gardenCopyRequest(caster, { ...request, count: 3, cost: 3 }), null);
+  assert.equal(await env.jjk.placeGardenCopies(card), false);
+  assert.equal(pool.system.uses.spent, 0);
+  assert.equal(flags.has("gardenCopyStatus"), false);
+  cancelCreation = false;
+  assert.deepEqual(await Promise.all([env.jjk.placeGardenCopies(card), env.jjk.placeGardenCopies(card)]), [true, false]);
+  assert.equal(placed.length, 2);
+  assert.equal(pool.system.uses.spent, 2);
+  assert.equal(flags.get("gardenCopyStatus"), "placed");
+  assert.equal(env.jjk.gardenCopyWindow(caster).available, 0);
+  for (const copy of placed) {
+    assert.equal(copy.actorId, source.id);
+    assert.equal(copy.actorLink, false);
+    assert.equal(copy.delta.hp, 42);
+    assert.equal(copy.flags.jjk5e.gardenCopy, "garden");
+    assert.equal(copy.flags.jjk5e.summon.activityId, base.id);
+  }
+  const engine = env.game.modules.get("jjk5e").api.summons;
+  const registered = { ...placed[0], parent: scene, uuid: "Scene.garden-copy.Token.first-copy", id: "first-copy", actor: source };
+  assert.equal(await engine.register(registered, env.game.user.id), true);
+  assert.equal(engine.readRegistry(caster).entries[placed[0].flags.jjk5e.summon.id].gardenCopy, "garden");
+  assert.equal(profile.count, "1");
+  assert.equal(await env.jjk.placeGardenCopies(card), false);
+  assert.deepEqual(env.errors, []);
+});
+
 test("A Totality plan uses a recorded fallen profile and leaves CE, the profiles and losses intact", async () => {
   const env = createEnv();
   await env.boot();

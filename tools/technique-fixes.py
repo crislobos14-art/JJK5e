@@ -9032,6 +9032,32 @@ def true_mutual_love(S):
 TECHNIQUES["_true-mutual-love"] = true_mutual_love
 
 
+def stronger_bond_updates(S):
+    item = S.get("Stronger Bond", technique="Vengeful Spirit Manipulation")
+    config = act(item, "choose-bond-abilities", "utility", "Choose two spirit abilities for Stronger Bond", "special",
+                 range=RANGE_SELF, target=SELF)
+    free(item, config)
+    item["flags"]["jjk5e"]["strongerBondConfig"] = config["_id"]
+    note(item, "Choose two different abilities. Future manifestations add 2 to those scores and their maximums and gain temporary HP equal to half your current HP. Your CE ability score and maximum gain 2 while a full manifestation is registered.")
+
+
+TECHNIQUES["_stronger-bond-updates"] = stronger_bond_updates
+
+
+def garden_shikigami_copies(S):
+    item = S.get("Domain Expansion: Chimera Shadow Garden", technique="Ten Shadows")
+    copies = act(item, "garden-shikigami-copies", "utility", "Shikigami Clones: quote and request placement", "special",
+                 range=RANGE_SELF, target=SELF)
+    free(item, copies)
+    item["flags"]["jjk5e"]["gardenCopies"] = copies["_id"]
+    copies["description"] = {"chatFlavor": "Within the active domain, choose a tamed shikigami and pay its normal CE cost per copy. The GM places the tokens on your turn. The number you create this turn cannot exceed your CE modifier. Mahoraga is unavailable."}
+    text = item["flags"]["jjk5e"]["automationNotes"].split(" Normal shikigami cost no CE", 1)[0]
+    note(item, text + " Normal shikigami cost no CE in this domain. Use Shikigami Clones to quote the original price per copy and have the GM place the requested copies inside the domain. Copies use the selected native summon profile and do not mark the original as lost.")
+
+
+TECHNIQUES["_garden-shikigami-copies"] = garden_shikigami_copies
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

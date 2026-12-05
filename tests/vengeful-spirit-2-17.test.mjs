@@ -238,15 +238,49 @@ test("native placement uses the summoner proficiency for AC, HP and the CE pool"
   assert.equal(basePool.system.uses.max, "10 * @prof");
 });
 
-test("Stronger Bond adds half the summoner's current HP as temp HP without editing the spirit template", async () => {
+test("Stronger Bond applies the chosen abilities and temp HP only to the spirit token", async () => {
   const env = createEnv(); await env.boot();
   const source = env.addActor(structuredClone(spirit));
   const caster = env.addActor({ system: { attributes: { prof: 4, hp: { value: 37, max: 60 } } },
     items: [{ name: "Stronger Bond", type: "spell" }] });
+  env.prompts.push(["str", "str"], ["str", "wis"]);
+  assert.equal(await env.jjk.chooseStrongerBond(caster), false);
+  assert.equal(await env.jjk.chooseStrongerBond(caster), true);
   const config = { actor: source, tokenUpdates: {}, actorUpdates: { effects: [], items: [] } };
   env.Hooks.call("dnd5e.preSummonToken", { actor: caster }, {}, config);
   assert.equal(config.actorUpdates["system.attributes.hp.temp"], 18);
+  assert.equal(config.actorUpdates["flags.jjk5e.summonerCEMod"], env.jjk.ceMod(caster) + 1);
+  assert.equal(config.actorUpdates["system.abilities.str.value"], 32);
+  assert.equal(config.actorUpdates["system.abilities.str.max"], 32);
+  assert.equal(config.actorUpdates["system.abilities.wis.value"], source.system.abilities.wis.value + 2);
+  assert.equal(config.actorUpdates["system.abilities.wis.max"], 22);
+  assert.equal(config.actorUpdates["system.abilities.dex.value"], undefined);
+  assert.equal(source.system.abilities.str.value, 30);
   assert.equal(source.system.attributes.hp.temp ?? 0, 0);
+});
+
+test("Stronger Bond boosts the summoner's CE ability only while a full spirit remains active", async () => {
+  const env = createEnv(); await env.boot();
+  const caster = env.addActor({ items: [{ name: "Stronger Bond", type: "feat" }],
+    flags: { jjk5e: { ceAbility: "cha" } } });
+  const effect = () => caster.effects.find(entry => entry.flags?.jjk5e?.kind === "strongerBondCE");
+  await env.jjk.syncStrongerBond(caster);
+  assert.equal(effect(), undefined);
+  await caster.setFlag("jjk5e", "summonRegistry", { entries: { spirit1: activeSpirit, spirit2: { ...activeSpirit, id: "spirit2" } } });
+  await Promise.all([env.Hooks.run("jjk5e.summoned", caster, activeSpirit), env.Hooks.run("jjk5e.summoned", caster, activeSpirit)]);
+  const id = effect().id;
+  assert.deepEqual(env.jjk.effChanges(effect()).map(change => change.key), ["system.abilities.cha.value", "system.abilities.cha.max"]);
+  await caster.setFlag("jjk5e", "ceAbility", "wis");
+  await env.settle();
+  assert.equal(effect().id, id);
+  assert.deepEqual(env.jjk.effChanges(effect()).map(change => change.key), ["system.abilities.wis.value", "system.abilities.wis.max"]);
+  await caster.setFlag("jjk5e", "summonRegistry", { entries: { spirit1: { ...activeSpirit, state: "dismissed" }, spirit2: { ...activeSpirit, id: "spirit2" } } });
+  await env.Hooks.run("jjk5e.summonEnded", caster, activeSpirit);
+  assert.equal(effect().id, id);
+  await caster.setFlag("jjk5e", "summonRegistry", { entries: { spirit2: { ...activeSpirit, id: "spirit2", state: "dismissed" } } });
+  await env.Hooks.run("jjk5e.summonEnded", caster, activeSpirit);
+  assert.equal(effect(), undefined);
+  assert.deepEqual(env.errors, []);
 });
 
 test("module fallback summons copy scaled stats without changing the actor template", async () => {
