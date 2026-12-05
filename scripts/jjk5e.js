@@ -1911,8 +1911,8 @@ function registerPassiveHooks() {
       const after = Number(foundry.utils.getProperty(changes, "system.attributes.hp.value"));
       if (creator && Number(options?.jjk5eCloneHp) > 0 && after <= 0 && !token.flags?.[MODULE_ID]?.bodyClone) {
         const now = Number(game.time?.worldTime) || 0;
-        const deaths = (creator.getFlag(MODULE_ID, "cloneDeaths") ?? []).filter((at) => now - Number(at) < 60);
-        await creator.setFlag(MODULE_ID, "cloneDeaths", [...deaths, now]);
+        const deaths = (creator.getFlag(MODULE_ID, "cloneDeaths") ?? []).filter((d) => now - Number(typeof d === "object" ? d?.t : d) < 60);
+        await creator.setFlag(MODULE_ID, "cloneDeaths", [...deaths, { t: now, at: Date.now() }]);
       }
       const n = cloneDownRegain({ before: options?.jjk5eCloneHp, after: foundry.utils.getProperty(changes, "system.attributes.hp.value"),
         hasFeature: hasFeature(creator, "Three is a Crowd"), claimed: !!token.flags?.[MODULE_ID]?.cloneRegained });
@@ -2049,7 +2049,12 @@ function clonePositions(scene, source, quantity) {
 /** Clones allowed at once: proficiency bonus, minus 1 for every clone that died within the last minute (60 s of game time). */
 function cloneLimit(actor) {
   const now = Number(game.time?.worldTime) || 0;
-  const recent = (actor?.getFlag?.(MODULE_ID, "cloneDeaths") ?? []).filter((at) => now - Number(at) < 60).length;
+  // Each death: game time (seconds) and real time. Out of combat game time may stand still: a real minute also ends it.
+  const recent = (actor?.getFlag?.(MODULE_ID, "cloneDeaths") ?? []).filter((d) => {
+    const at = typeof d === "object" ? Number(d?.t) : Number(d);
+    const real = typeof d === "object" ? Number(d?.at) : NaN;
+    return now - at < 60 && !(Date.now() - real >= 60000);
+  }).length;
   return Math.max(0, (Number(actor?.system?.attributes?.prof) || 0) - recent);
 }
 function canCreateClone(actor, quantity = 1, { body = false, scene = canvas?.scene, source = cloneSourceToken(actor, scene) } = {}) {
@@ -5004,6 +5009,10 @@ function requestTransfiguration(payload) {
   if (game.user.isGM) return GM_EXTRA.transfigure(payload);
   // A player's client saw the kill (Midi-QOL runs the workflow there): ask the GM, who checks the caster has
   // Idle Transfiguration and that the target is down (the GM's own HP-drop watch may also catch it; one copy is made).
+  // With "Ask before transfiguring" the player decides here (the same pop-up the GM would send; shown once).
+  if (setting("transfigOffer") !== false) {
+    return showTransfigOffer({ casterUuid: payload.casterUuid, targetUuid: payload.targetUuid, name: payload.targetName }).catch(() => false);
+  }
   return viaTech("transfigureTarget", { actorUuid: payload.casterUuid, targetUuid: payload.targetUuid });
 }
 
@@ -6042,7 +6051,8 @@ async function itemAutomationStatus(item) {
 }
 
 const KEEP_SYSTEM = ["quantity", "equipped", "attuned", "attunement", "prepared", "identified", "container", "uses.spent"];
-const KEEP_JJK = ["lastScaling", "fractionalSpent"];
+// "copied": a Mimicry copy stays a copy (with its uses) when its source technique is updated from the compendium.
+const KEEP_JJK = ["lastScaling", "fractionalSpent", "copied", "originalName"];
 
 function freshData(item, fresh) {
   const old = item.toObject();
@@ -16949,6 +16959,10 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
 });
 Hooks.on("updateCombat", (combat, changes) => {
   if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  // Only a real start of turn: the GM stepping back does not crush again.
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
   const actor = combat.combatant?.actor;
   const effect = actor?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.crushed && !e.disabled);
   if (!effect) return;
@@ -17156,7 +17170,8 @@ GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => 
     infused: hasFeatureNamed(caster, "Curse Infused Spirits"), cemod: Math.max(0, ceMod(caster)) });
   const created = await docClass("Actor").create(data);
   if (!created) return false;
-  const tokens = token ? [token] : [...(game.scenes ?? [])].flatMap((s) => s.tokens.filter((tk) => tk.actorId === target.id && !tk.actorLink));
+  // Only this creature's token: the one named, or (a world actor) its linked tokens. Other copies of the same NPC stay.
+  const tokens = token ? [token] : [...(game.scenes ?? [])].flatMap((s) => s.tokens.filter((tk) => tk.actorId === target.id && tk.actorLink));
   for (const tk of tokens) await tk.delete().catch(() => null);
   return true;
 };
@@ -17439,9 +17454,18 @@ async function announceTransfiguration(caster, target, count, cap) {
   showTransfigOffer(offer).catch((err) => reportError("transfiguration", err));
   return true;
 }
+const TRANSFIG_ASKED = new Map();   // client side: "<caster>|<target>" → when this client showed the pop-up
 async function showTransfigOffer({ casterUuid, targetUuid, name, count, cap } = {}) {
   const caster = await fromUuid(casterUuid).catch(() => null);
   if (!caster?.isOwner) return false;
+  // The GM's watch and this client's own workflow can both report the same kill: one pop-up.
+  const key = `${casterUuid}|${targetUuid}`;
+  if (Date.now() - (TRANSFIG_ASKED.get(key) ?? 0) < 60000) return false;
+  TRANSFIG_ASKED.set(key, Date.now());
+  const target = await fromUuid(targetUuid).catch(() => null);
+  name ??= (target?.actor ?? target)?.name;
+  count ??= transfigReserveOf(caster).length;
+  cap ??= transfigCapOf(caster);
   const yes = await foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title: `${t("Transfig.Take")} — ${caster.name}`, icon: "fas fa-hand-sparkles" },
     content: `<p>${t("Transfig.Offer", { name: esc(name ?? "?"), count, cap })}</p>`,
