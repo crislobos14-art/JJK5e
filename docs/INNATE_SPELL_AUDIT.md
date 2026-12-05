@@ -212,15 +212,20 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Body Manipulation (relevo de Claude)
+## Cursed Technique Overhaul — Centipede Shroud (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Body Manipulation» (Graverobber, Skill Theft, Immortality); *CT Reversals*, «Body Manipulation Reversal: Brain Manipulation».
+Fuentes: *JJK 5e V.6*, «Centipede Shroud» (Cursed Centipede, Insect Storage, Earthquake, Hundred Leg Catastrophe, Oomukade Banzai); *CT Reversals*, «Centipede Shroud Reversal: Millipede Spear».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Brain Manipulation · «must make another Constitution saving throw when they attempt to use an innate technique feature. On a failure their cursed energy will be shot out in a useless form» | El efecto solo repetía la salvación al final del turno; la víctima usaba su técnica sin tirar | Flag `neuralDisruption` y CD del lanzador guardada al crear el efecto. Antes de cada rasgo de técnica: salvación de CON; si falla, se gasta la EM del uso sin efecto; si pasa, el uso sigue | Simulación de hooks (fallo y éxito) |
+| Cursed Centipede · «On a hit with a melee attack, you deal an additional 1d10» | El bonus solo se aplicaba a ataques con arma (`mwak`); los ataques cuerpo a cuerpo de energía maldita no recibían el 1d10 | Se añade `msak` | Datos y test |
+| Cursed Centipede · «You can only have one Cursed Centipede summoned at a time» · Millipede Spear · «cannot have your centipede and millipede summoned at the same time until you reach level 11» | Podían coexistir ciempiés y milpiés antes del nivel 11, con bonus de CA y daño acumulados | Flag `centipedeShroud` y un `preCreateActiveEffect` que rechaza el duplicado y la mezcla antes del nivel 11 | Simulación del hook |
+| Millipede Spear · «On a hit with a melee or ranged attack… 2d10» | Faltaban los ataques de energía maldita (`msak`, `rsak`) | Se añaden | Datos y test |
+| Earthquake · «If your cursed centipede is summoned, you can instead do this as a bonus action» | La versión de acción adicional se usaba sin el ciempiés | Se bloquea en `preUseActivity` si no está invocado | Simulación del hook |
 
-Graverobber y Skill Theft son cambios de hoja (cuerpo, puntuaciones, rasgos): siguen en manos del DJ. Pendiente en Foundry real: aplicar Brain Manipulation a un PNJ con técnica y comprobar la tirada, el gasto de EM y que la cancelación no cobra dos veces.
+Sigue en manos del DJ: el ataque cuerpo a cuerpo adicional como acción adicional; el traspaso de daño entre el usuario y el shikigami; el segundo ciempiés del nivel 11 (3 + competencia a la CA y dos ataques), porque dnd5e refresca el efecto existente en vez de crear otro; solo criaturas en el suelo en Earthquake; el +2d10 contra criaturas apresadas en Oomukade Banzai y el reemplazo de ataque del milpiés.
+
+Pendiente en Foundry real: invocar el ciempiés dos veces (tanto con el botón de dnd5e como con Midi) y comprobar que no se duplica la CA. Probar Earthquake como acción adicional con y sin el ciempiés invocado.
 
 ## Inventario por técnica
 

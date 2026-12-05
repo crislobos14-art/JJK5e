@@ -2701,6 +2701,11 @@
     "Brain": {
       "Wasted": "Neural disruption: {name} wasted",
       "Failed": "Neural disruption: the Constitution save (DC {dc}) failed — {name} does nothing and its {cost} CE is wasted."
+    },
+    "Centipede": {
+      "AlreadySummoned": "That shikigami is already summoned.",
+      "OneOnly": "Until level 11 you cannot have your centipede and millipede summoned at the same time.",
+      "NeedSummoned": "Earthquake as a bonus action needs your Cursed Centipede summoned."
     }
   }
 }

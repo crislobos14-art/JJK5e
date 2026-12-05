@@ -2701,6 +2701,11 @@
     "Brain": {
       "Wasted": "Disrupción neural: {name} desperdiciada",
       "Failed": "Disrupción neural: falla la salvación de Constitución (CD {dc}); {name} no tiene efecto y se desperdician {cost} de EM."
+    },
+    "Centipede": {
+      "AlreadySummoned": "Ese shikigami ya está invocado.",
+      "OneOnly": "Hasta el nivel 11 no puedes tener invocados a la vez el ciempiés y el milpiés.",
+      "NeedSummoned": "Earthquake como acción adicional requiere tener invocado tu ciempiés maldito."
     }
   }
 }

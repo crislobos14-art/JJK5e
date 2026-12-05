@@ -143,7 +143,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "23a207a5f4"
+   "rev": "f29efc4637"
   }
  },
  "folder": "CxDLBZfVDaXb8XWS",
@@ -170,12 +170,19 @@
      "mode": 2,
      "value": "+@prof",
      "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "+ 1d10",
+     "priority": 20
     }
    ],
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": "Centipede Shroud"
+     "technique": "Centipede Shroud",
+     "centipedeShroud": "centipede"
     }
    },
    "_key": "!items.effects!21lnu8kbAphhST0q.e0apTBbr935Fb4p4"

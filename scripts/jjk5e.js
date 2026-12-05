@@ -19844,3 +19844,37 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
   })().catch((err) => reportError("brain manipulation", err));
   return false;
 });
+
+/* ======================================================================================================== */
+/*  Centipede Shroud — one shroud at a time, Earthquake as a bonus action only with the centipede out          */
+/* ======================================================================================================== */
+const EARTHQUAKE_BONUS = "LvZX5Mfz0UdFWmOa";
+const shroudKind = (effect) => effect?.flags?.[MODULE_ID]?.centipedeShroud ?? null;
+/**
+ * V.6 Cursed Centipede: «You can only have one Cursed Centipede summoned at a time». CT Reversals Millipede Spear:
+ * «You cannot have your centipede and millipede summoned at the same time until you reach level 11».
+ * Returns a notification key when the new shroud is not allowed, or null.
+ */
+function shroudConflict(kind, existing = [], level = 1) {
+  if (!kind) return null;
+  if (existing.includes(kind)) return "Centipede.AlreadySummoned";
+  if (existing.length && Number(level) < 11) return "Centipede.OneOnly";
+  return null;
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const kind = shroudKind(effect);
+  const actor = effect.parent;
+  if (!kind || actor?.documentName !== "Actor") return;
+  const existing = actor.effects.filter((e) => !e.disabled && shroudKind(e)).map(shroudKind);
+  const key = shroudConflict(kind, existing, actor.system?.details?.level ?? actor.system?.details?.cr);
+  if (!key) return;
+  ui.notifications?.warn?.(t(key));
+  return false;
+});
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  if (activity?.id !== EARTHQUAKE_BONUS) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor || hasCursedCentipede(actor)) return;
+  ui.notifications?.warn?.(t("Centipede.NeedSummoned"));
+  return false;
+});
