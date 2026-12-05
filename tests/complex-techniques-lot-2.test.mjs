@@ -8,6 +8,131 @@ const { documents } = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.
 const technique = name => documents.find(item => item.name === name);
 const activities = item => Object.values(item.system.activities);
 
+test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
+  const env = createEnv();
+  await env.boot();
+  const dogItem = technique("Divine Dogs"), trial = technique("Trial"), well = technique("Well’s Unknown Abyss");
+  const dogActivity = dogItem.system.activities.mcfefVYZhnhS45Sw;
+  const gamaActivity = trial.system.activities.CgMIB2UA7oyD1B7b;
+  const makeProfile = (source, name) => env.addActor({ _id: source.profiles[0].uuid.split(".").at(-1),
+    name, type: "npc", system: { details: { cr: 1 }, attributes: { hp: { max: 20, value: 20 } }, traits: { size: "med" } } });
+  const dog = makeProfile(dogActivity, "Personal Divine Dogs");
+  const gama = makeProfile(gamaActivity, "Gama");
+  gama.system.details.cr = 4;
+  const caster = env.addActor({ system: { attributes: { prof: 3 }, details: { level: 11 } },
+    items: [structuredClone(dogItem), structuredClone(trial), structuredClone(well),
+      { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "20", spent: 0 } } }] });
+  const [dogs, rituals, item] = [dogItem, trial, well].map(source => caster.items.find(record => record.name === source.name));
+  const id = well.flags.jjk5e.abyssFusion;
+  let finish;
+  const native = new Promise(resolve => { finish = resolve; });
+  const activity = { ...well.system.activities[id], id, uuid: `${item.uuid}.Activity.${id}`, item, actor: caster };
+  item.system.activities.get = key => key === id ? activity : null;
+  let nativeUses = 0;
+  activity.use = async (usage, dialog, message) => {
+    nativeUses += 1;
+    const checks = [env.Hooks.call("dnd5e.preUseActivity", activity, usage, dialog, message),
+      env.Hooks.call("dnd5e.preActivityConsumption", activity, { ...usage, scaling: 0 }),
+      env.Hooks.call("dnd5e.preActivityConsumption", activity, usage)];
+    await env.Hooks.run("dnd5e.postUseActivity", activity, usage, {});
+    finish({ usage, checks });
+    return true;
+  };
+  env.prompts.push({ base: `${dogs.id}:${dogActivity._id}:${dogActivity.profiles[0]._id}`,
+    donor: `${rituals.id}:${gamaActivity._id}:${gamaActivity.profiles[0]._id}`, count: 1, shrink: false }, true);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}, {}, {}), false, "the first call only opens the plan");
+  const { usage, checks } = await native;
+  assert.deepEqual(checks, [true, false, true]);
+  assert.equal(usage.scaling, 1);
+  assert.equal(env.jjk.poolValue(env.jjk.findPool(caster)), 19.5);
+  const card = env.chat.find(entry => /AbyssSummary.*Personal Divine Dogs/.test(entry.content));
+  assert.ok(card);
+  assert.equal(dog.system.attributes.hp.max, 20);
+  assert.equal(gama.system.attributes.hp.max, 20);
+
+  card.uuid = "ChatMessage.abyss";
+  card.setFlag = async (_scope, key, val) => { card.flags.jjk5e[key] = val; };
+  const altered = env.addActor({ name: "Altered Dog", type: "npc" });
+  Object.defineProperty(altered, "isToken", { value: true });
+  const token = { uuid: "Scene.s.Token.altered", id: "altered", name: altered.name, parent: { id: "s" }, actor: altered, flags: {},
+    async update(updates) { Object.assign(this.flags, updates.flags); }, async delete() {} };
+  altered.token = token;
+  const lookup = env.context.fromUuid;
+  env.context.fromUuid = async uuid => uuid === token.uuid ? token : lookup(uuid);
+  env.context.canvas = { tokens: { controlled: [{ document: token }] } };
+  let click;
+  const button = { addEventListener(_type, callback) { click = callback; } };
+  await env.Hooks.run("renderChatMessageHTML", card, { querySelector: selector => selector === "[data-jjk5e-abyss-register]" ? button : null });
+  await click({ preventDefault() {} });
+  assert.equal(card.flags.jjk5e.abyssRegistration.done, true);
+  const engine = env.game.modules.get("jjk5e").api.summons;
+  const entry = engine.readRegistry(caster).entries[token.flags.jjk5e.summon.id];
+  assert.equal(entry.state, "active");
+  assert.equal(entry.abyss.use, card.uuid);
+  assert.deepEqual([...entry.abyss.sources], ["Divine Dogs", "Gama"]);
+  env.prompts.push({ base: `${dogs.id}:${dogActivity._id}:${dogActivity.profiles[0]._id}`,
+    donor: `${rituals.id}:${gamaActivity._id}:${gamaActivity.profiles[0]._id}`, count: 2, shrink: false });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, {}, {}, {}), false);
+  await env.settle();
+  assert.equal(nativeUses, 1, "one registered copy leaves only one slot for a CR 4 donor");
+  assert.match(env.notes.at(-1)[1], /AbyssInvalid/);
+  assert.equal(token.flags.jjk5e.abyssAltered, card.uuid);
+  env.game.user.isGM = false;
+  const normal = { ...dogActivity, id: dogActivity._id, item: dogs, actor: caster };
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", normal, {}), false);
+  assert.match(env.notes.at(-1)[1], /AbyssActive/);
+  env.game.user.isGM = true;
+  await engine.end(caster, entry.id);
+  env.game.user.isGM = false;
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", normal, {}), true);
+});
+
+test("A Totality plan uses a recorded fallen profile and leaves CE, the profiles and losses intact", async () => {
+  const env = createEnv();
+  await env.boot();
+  const templates = [technique("Divine Dogs"), technique("Trial"), technique("Totality")];
+  const [dogAct, gamaAct] = [templates[0].system.activities.mcfefVYZhnhS45Sw, templates[1].system.activities.CgMIB2UA7oyD1B7b];
+  const makeProfile = (activity, name, hp, cr) => env.addActor({ _id: activity.profiles[0].uuid.split(".").at(-1),
+    name, type: "npc", system: { details: { cr }, traits: { size: "med" },
+      attributes: { hp: { max: hp, value: hp }, ac: { flat: 13 }, movement: { walk: 30 } },
+      abilities: { str: { value: 15 }, dex: { value: 12 }, con: { value: 14 }, wis: { value: 10 }, cha: { value: 8 } } } });
+  const dog = makeProfile(dogAct, "Divine Dogs", 25, 2);
+  const gama = makeProfile(gamaAct, "Gama", 21, 1);
+  const caster = env.addActor({ flags: { jjk5e: { fallenShikigami: ["Gama"] } },
+    items: [...templates.map(source => structuredClone(source)), { name: "Cursed Energy", type: "feat",
+      flags: { jjk5e: { cePool: true } }, system: { uses: { max: "20", spent: 0 } } }] });
+  const [dogs, trial, item] = templates.map(source => caster.items.find(record => record.name === source.name));
+  const id = templates[2].flags.jjk5e.totalityPlan;
+  const activity = { ...templates[2].system.activities[id], id, item, actor: caster };
+  env.prompts.push({ base: `${dogs.id}:${dogAct._id}:${dogAct.profiles[0]._id}`,
+    donor: `${trial.id}:${gamaAct._id}:${gamaAct.profiles[0]._id}` });
+  await env.Hooks.run("dnd5e.postUseActivity", activity, {}, {});
+  const card = env.chat.find(entry => /TotalityStats/.test(entry.content));
+  assert.match(card.content, /Divine Dogs \+ Gama/);
+  assert.match(card.content, /"cost":1\.5/);
+  assert.match(card.content, /"hp":46/);
+  assert.equal(env.jjk.poolValue(env.jjk.findPool(caster)), 20);
+  assert.deepEqual(caster.getFlag("jjk5e", "fallenShikigami"), ["Gama"]);
+  assert.equal(dog.system.attributes.hp.max, 25);
+  assert.equal(gama.system.attributes.hp.max, 21);
+  card.uuid = "ChatMessage.totality";
+  card.setFlag = async (_scope, key, value) => { card.flags.jjk5e[key] = value; };
+  let click;
+  const button = { addEventListener(_name, callback) { click = callback; } };
+  await env.Hooks.run("renderChatMessageHTML", card, { querySelector: selector => selector === "[data-jjk5e-totality-draft]" ? button : null });
+  await click({ preventDefault() {} });
+  const draft = env.game.actors.find(record => record.flags.jjk5e?.totalityDraft?.use === card.uuid);
+  assert.ok(draft);
+  assert.equal(draft.flags.jjk5e.personalFor, caster.uuid);
+  assert.equal(draft.flags.jjk5e.totalityDraft.cost, 1.5);
+  assert.equal(draft.system.attributes.hp.max, 46);
+  assert.equal(draft.system.attributes.movement.walk, 60);
+  assert.equal(draft.system.details.cr, 3);
+  assert.equal(card.flags.jjk5e.totalityDraft.actor, draft.uuid);
+  await click({ preventDefault() {} });
+  assert.equal(env.game.actors.filter(record => record.flags.jjk5e?.totalityDraft?.use === card.uuid).length, 1);
+});
+
 test("Offensive Infinity and Reversal Red obey the chosen CE cap and use the correct damage at base and scaled cost", async () => {
   const env = createEnv();
   await env.boot();

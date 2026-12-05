@@ -8595,6 +8595,24 @@ def ten_shadows_trial_ritual(S):
 TECHNIQUES["_ten-shadows-trial-ritual"] = ten_shadows_trial_ritual
 
 
+def ten_shadows_fusion_plans(S):
+    well = S.get("Well’s Unknown Abyss", technique="Ten Shadows")
+    abyss = well["system"]["activities"]["hNJjLKYxQtIoCxkj"]
+    abyss["name"] = "Prepare altered shikigami (variable CE)"
+    abyss["activation"]["condition"] = "Select the base, alteration, size and quantity first"
+    cost(well, abyss, 0, 0.5)
+    well["flags"]["jjk5e"]["abyssFusion"] = abyss["_id"]
+    note(well, "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. The GM places the configured unlinked tokens and registers them from the card. While any remain registered and active, unaltered shikigami are unavailable to the player.")
+
+    totality = S.get("Totality", technique="Ten Shadows")
+    plan = act(totality, "plan-totality", "utility", "Plan a Totality during a rest", range=RANGE_SELF, target=SELF)
+    totality["flags"]["jjk5e"]["totalityPlan"] = plan["_id"]
+    note(totality, "Choose a surviving non-Totality and one recorded fallen shikigami. Rabbit Escape and Mahoraga are ineligible. The preview calculates base statistics and future summoning cost. The GM may create a separate draft sheet, then confirms the one-hour rest ritual, applies the remaining features and damaging dice, and prepares the permanent profile. The two prebuilt summon activities keep their profiles.")
+
+
+TECHNIQUES["_ten-shadows-fusion-plans"] = ten_shadows_fusion_plans
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

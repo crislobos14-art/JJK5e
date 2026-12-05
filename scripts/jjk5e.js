@@ -20,7 +20,7 @@ import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
-import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
+import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
@@ -596,7 +596,8 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
-  const adjusted = costsCE ? Math.max(1, nominal + vowDelta) : nominal;
+  const minCE = isAbyssFusion(activity) ? Math.min(1, nominal) : 1;
+  const adjusted = costsCE ? Math.max(minCE, nominal + vowDelta) : nominal;
   const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
@@ -1698,8 +1699,9 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Summon.TrialUntamed"));
       return false;
     }
-    if (!tenShadowsCapacityAllows(actor, activity)) {
-      ui.notifications.warn(t("Summon.TrialCapacity"));
+    const capacity = tenShadowsCapacityReason(actor, activity);
+    if (capacity) {
+      ui.notifications.warn(t(capacity));
       return false;
     }
     if (activity.item?.flags?.jjk5e?.mindset && actor && !actor.system.attributes?.inspiration) {
@@ -1743,6 +1745,11 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Domain.ShadowTrapTarget"));
       return false;
     }
+    if (isAbyssFusion(activity) && !abyssUsePlan(actor, activity, usageConfig)) {
+      promptAbyssFusion(actor, activity, usageConfig, messageConfig).catch(err => reportError("Well’s Unknown Abyss", err));
+      return false;
+    }
+    if (isAbyssFusion(activity) && dialog) dialog.configure = false;
     if (isSummonDispelling(activity) && !prepareSummonDispelling(activity, usageConfig, dialog)) return false;
     const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
     if (blocked === "restriction") { ui.notifications.warn(t("Notify.EnergyRestriction")); return false; }
@@ -1806,6 +1813,7 @@ function registerActivityHooks() {
   Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
+    const abyss = isAbyssFusion(activity) ? abyssUsePlan(actor, activity, usageConfig) : null;
     noteCloneAttack(activity);
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
     const swapping = item?.flags?.jjk5e?.tokenSwap?.[activity.id];
@@ -1836,6 +1844,10 @@ function registerActivityHooks() {
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (abyss) await postAbyssPlan(actor, activity, abyss);
+    if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
+      await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
+    }
     if (isSummonDispelling(activity)) await postSummonDispelling(activity, usageConfig);
     if (item?.flags?.jjk5e?.technique === "Mythical Beast Amber") {
       await amberActivity(activity, usageConfig).catch(err => reportError("amber", err));
@@ -3523,10 +3535,15 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  if (isAbyssFusion(activity)) {
+    const actor = activity.actor ?? activity.item?.actor;
+    const plan = abyssUsePlan(actor, activity, usageConfig);
+    if (!plan || plan.count > abyssAvailable(actor, plan.limited)) return false;
+  }
   if (isSummonDispelling(activity) && !dispellingTarget(usageConfig)) return false;
   if (!shadowTrapDomainAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
   if (!tenShadowsTrialAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
-  if (!tenShadowsCapacityAllows(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  if (tenShadowsCapacityReason(activity?.actor ?? activity?.item?.actor, activity)) return false;
   const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
   if (trackerReason) {
     ui.notifications.warn(trackerReason);
@@ -3885,7 +3902,7 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
   const ritual = isTenShadowsRitual(srcAct);
   const profile = srcAct?.profiles?.find?.(candidate => candidate.uuid === sourceUuid || candidate.name === name);
   if ((ritual && (!profile || count !== 1)) || !tenShadowsTrialAllowed(summoner, srcAct, profile, requester?.isGM) ||
-      !tenShadowsCapacityAllows(summoner, srcAct, requester?.isGM, count)) return false;
+      tenShadowsCapacityReason(summoner, srcAct, requester?.isGM, count)) return false;
   if(stats&&(!Number.isFinite(stats.hp)||stats.hp<=0||!Number.isFinite(stats.ac)||stats.ac<0))return false;
   const byUuid = sourceUuid ? await fromUuid(sourceUuid) : null;
   const src = (byUuid?.documentName === "Actor" && !byUuid.pack) ? { actor: byUuid } : await findSummonSource(name);
@@ -13675,18 +13692,12 @@ function summonProfiles(actor) {
   return out;
 }
 
-GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId, userId }) => {
-  const actor = await fromUuid(actorUuid);
-  const item = actor?.items.get(itemId);
-  const act = item?.system?.activities?.get?.(activityId) ?? item?.system?.activities?.[activityId];
-  const prof = act?.profiles?.find((p) => p._id === profileId);
-  const src = prof?.uuid ? await fromUuid(prof.uuid) : null;
-  if (!src) return ui.notifications.warn(t("Summon.NotFound", { name: prof?.name ?? "?" }));
+async function personalShikigamiData(actor, src, userId, name) {
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === SUMMON_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: SUMMON_FOLDER, type: "Actor" });
   const data = src.toObject();
   delete data._id;
-  data.name = `${src.name} (${actor.name})`;
+  data.name = name;
   data.folder = folder.id;
   data.ownership = { default: 0, ...Object.fromEntries(Object.entries(actor.ownership ?? {}).filter(([k]) => k !== "default")) };
   if (userId) data.ownership[userId] = 3;
@@ -13694,7 +13705,17 @@ GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId,
   foundry.utils.setProperty(data, "flags.jjk5e.personalFor", actor.uuid);
   foundry.utils.setProperty(data, "flags.jjk5e.baseActor", src.uuid);
   if (data.prototypeToken) data.prototypeToken.name = data.name;
-  const copy = await docClass("Actor").create(data);
+  return data;
+}
+
+GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId, userId }) => {
+  const actor = await fromUuid(actorUuid);
+  const item = actor?.items.get(itemId);
+  const act = item?.system?.activities?.get?.(activityId) ?? item?.system?.activities?.[activityId];
+  const prof = act?.profiles?.find((p) => p._id === profileId);
+  const src = prof?.uuid ? await fromUuid(prof.uuid) : null;
+  if (!src) return ui.notifications.warn(t("Summon.NotFound", { name: prof?.name ?? "?" }));
+  const copy = await docClass("Actor").create(await personalShikigamiData(actor, src, userId, `${src.name} (${actor.name})`));
   const profiles = act.toObject ? act.toObject().profiles : foundry.utils.deepClone(act.profiles);
   for (const p of profiles) if (p._id === profileId) { p.uuid = copy.uuid; p.name = copy.name; }
   await item.update({ [`system.activities.${activityId}.profiles`]: profiles });
@@ -14848,23 +14869,25 @@ const TEN_SHADOWS_HOUR_ITEMS = ["Divine Dogs", "Trial", "Totality"];
 const TEN_SHADOWS_DOGS = new Set(["mcfefVYZhnhS45Sw", "ajQ0RdpMMz5EBr4j"]);
 const TEN_SHADOWS_RABBITS = "y1WkAUYBMEjnrzyj";
 const TEN_SHADOWS_RITUAL = "GIb9Yt3s4aeTqp4K";
+const TEN_SHADOWS_ABYSS = "hNJjLKYxQtIoCxkj";
 
-function tenShadowsCapacityAllows(actor, activity, gm = game.user.isGM, requestedCount) {
+function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requestedCount) {
   if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
-      !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item)) || isTenShadowsRitual(activity)) return true;
-  const level = characterLevel(actor);
-  if (!level) return true;
+      !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item))) return "";
   const live = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
     entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL);
+  if (live.some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return "Summon.AbyssActive";
+  const level = characterLevel(actor);
+  if (!level || isTenShadowsRitual(activity)) return "";
   const groups = new Set(live.map(entry => TEN_SHADOWS_DOGS.has(entry.activityId) ? "dogs" :
     entry.activityId === TEN_SHADOWS_RABBITS ? "rabbits" : entry.id));
   const count = requestedCount ?? (Number(activity.item.flags.jjk5e.summons?.[activity.id]?.count) || 1);
   if (TEN_SHADOWS_DOGS.has(activity.id)) {
     const dogs = live.filter(entry => TEN_SHADOWS_DOGS.has(entry.activityId)).length;
-    return dogs + count <= 2 && (groups.has("dogs") || groups.size + 1 <= Math.ceil(level / 2));
+    return dogs + count <= 2 && (groups.has("dogs") || groups.size + 1 <= Math.ceil(level / 2)) ? "" : "Summon.TrialCapacity";
   }
-  if (activity.id === TEN_SHADOWS_RABBITS && groups.has("rabbits")) return false;
-  return groups.size + count <= Math.ceil(level / 2);
+  if (activity.id === TEN_SHADOWS_RABBITS && groups.has("rabbits")) return "Summon.TrialCapacity";
+  return groups.size + count <= Math.ceil(level / 2) ? "" : "Summon.TrialCapacity";
 }
 
 function tenShadowsTrialAllowed(actor, activity, profile = null, gm = game.user.isGM) {
@@ -14885,6 +14908,237 @@ function prepareTenShadowsRitualToken(activity, data) {
   foundry.utils.setProperty(data, "flags.jjk5e.tenShadowsRitual", true);
 }
 
+
+const ABYSS_ALTERATIONS = {
+  "Divine Dogs": ["PackTactics"], Gama: ["StandingLeap"], "Great Serpent": ["Constrict", 15],
+  Nue: ["Flight"], "Round Deer": ["Antler"], "Piercing Ox": ["Charge"],
+  "Mourn Tiger": ["Roar"], "Max Elephant": ["HitPoints", 50]
+};
+const isAbyssFusion = activity => !!activity?.id && activity.item?.flags?.jjk5e?.abyssFusion === activity.id;
+const ABYSS_USES = new Map();
+
+async function shikigamiFusionProfiles(actor) {
+  const lost = new Set(fallen(actor));
+  const roster = actor.getFlag(MODULE_ID, "techTrackers")?.shadows?.list ?? {};
+  const profiles = [];
+  for (const item of actor.items ?? []) {
+    const book = baseName(item);
+    const flags = item.flags?.jjk5e;
+    if (flags?.technique !== "Ten Shadows" || !TEN_SHADOWS_HOUR_ITEMS.includes(book)) continue;
+    for (const activity of item.system?.activities?.contents ?? Object.values(item.system?.activities ?? {})) {
+      const id = activity.id ?? activity._id;
+      const source = flags.summons?.[id];
+      if (activity.type !== "summon" || !source || Number(source.count) !== 1) continue;
+      const key = flags.tenShadowsTrial?.paid?.[id] ??
+        ({ "Mourning Tiger": "Mourn Tiger", Mahoraga: "Divine General Mahoraga" })[source.name] ?? source.name;
+      for (const profile of activity.profiles ?? []) {
+        const doc = await fromUuid(profile.uuid).catch(() => null);
+        if (doc?.documentName !== "Actor" || doc.type !== "npc") continue;
+        const system = doc.system;
+        const names = [key, source.name, profile.name, baseName(doc)].filter(Boolean).map(name => name.toLowerCase());
+        const dead = names.some(name => lost.has(name)) || roster[key] === "lost";
+        const known = book === "Divine Dogs" || book === "Totality" || ["tamed", "out"].includes(roster[key]) || game.user.isGM;
+        const [alteration, bonusHP] = ABYSS_ALTERATIONS[key] ?? [];
+        profiles.push({ id: `${item.id}:${id}:${profile._id}`, key, name: doc.name, uuid: doc.uuid,
+          living: known && !dead && !names.some(name => recallBlocked(actor, name)),
+          fallen: dead, totality: book === "Totality", excluded: ["Rabbit Escape", "Divine General Mahoraga"].includes(key),
+          alteration, bonusHP, ce: Number(flags.ceCosts?.[id]), cr: Number(system.details?.cr),
+          hp: Number(system.attributes?.hp?.max), ac: Number(system.attributes?.ac?.value ?? system.attributes?.ac?.flat),
+          size: system.traits?.size, speeds: system.attributes?.movement,
+          abilities: Object.fromEntries(Object.entries(system.abilities ?? {}).map(([name, ability]) => [name, Number(ability.value)])) });
+      }
+    }
+  }
+  return profiles;
+}
+
+async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
+  if (!bases.length || !donors.length) {
+    ui.notifications.warn(t("Shikigami.NoFusionProfiles"));
+    return null;
+  }
+  const options = entries => entries.map(entry => `<option value="${esc(entry.id)}">${esc(entry.name)}</option>`).join("");
+  const quantity = proficiency === null ? "" :
+    `<label>${t("Shikigami.FusionCount")} <input type="number" name="count" min="1" max="${proficiency}" value="1" step="1" required></label>
+      <label><input name="shrink" type="checkbox"> ${t("Shikigami.FusionShrink")}</label>`;
+  const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases)}</select></label>
+    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors)}</select></label>${quantity}`;
+  const pick = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title }, content: form, rejectClose: false,
+    ok: { callback: (_event, button) => {
+      const fields = button.form.elements;
+      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked };
+    } }
+  });
+  if (!pick) return null;
+  return { ...pick, base: bases.find(entry => entry.id === pick.base), donor: donors.find(entry => entry.id === pick.donor) };
+}
+
+function abyssSummary(plan) {
+  return t("Shikigami.AbyssSummary", { name: esc(plan.name), count: plan.count, hp: plan.hp, cost: plan.cost,
+    size: esc(CONFIG.DND5E?.actorSizes?.[plan.size]?.label ?? plan.size),
+    alteration: t(`Shikigami.Alteration.${plan.alteration}`) });
+}
+
+function abyssUsePlan(actor, activity, usage) {
+  const pending = ABYSS_USES.get(actor?.uuid);
+  if (pending?.plan && pending.id === usage?.jjk5eAbyssId && pending.activityUuid === activity.uuid &&
+      pending.plan.cost * 2 === Number(usage.scaling ?? 0)) return pending.plan;
+  return null;
+}
+
+function abyssAvailable(actor, limited = [], ownRegistration = null) {
+  const active = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
+    entry.activityId === TEN_SHADOWS_ABYSS && (!ownRegistration || entry.abyss?.use !== ownRegistration));
+  const remaining = (Number(actor.system?.attributes?.prof) || 0) - active.length;
+  return Math.max(0, Math.min(remaining, ...limited.map(key =>
+    2 - active.filter(entry => entry.abyss?.sources?.includes(key)).length)));
+}
+
+async function promptAbyssFusion(actor, activity, usage, message) {
+  if (!actor?.isOwner || typeof activity.use !== "function" || ABYSS_USES.has(actor.uuid)) return;
+  const pending = { activityUuid: activity.uuid, id: foundry.utils.randomID() };
+  ABYSS_USES.set(actor.uuid, pending);
+  try {
+    const available = abyssAvailable(actor);
+    if (!available) { ui.notifications.warn(t("Shikigami.AbyssCapacity")); return false; }
+    const living = (await shikigamiFusionProfiles(actor)).filter(entry => entry.living);
+    const picked = await chooseShikigamiFusion(activity.item.name, living, living.filter(entry => entry.alteration), available);
+    if (!picked) return false;
+    const profiles = [picked.base, picked.donor].filter(Boolean);
+    const sources = profiles.map(entry => entry.key);
+    const limited = profiles.filter(entry => entry.cr >= 4).map(entry => entry.key);
+    const plan = abyssPlan(picked.base, picked.donor, { ...picked, proficiency: abyssAvailable(actor, limited) });
+    if (!plan) { ui.notifications.warn(t("Shikigami.AbyssInvalid")); return false; }
+    pending.plan = { ...plan, sources, limited, name: picked.base.name };
+    if (!await confirmDialog(activity.item.name, `<p>${abyssSummary(pending.plan)}</p>`)) return false;
+    const config = { ...usage, scaling: plan.cost * 2, jjk5eAbyssId: pending.id };
+    return await activity.use(config, { configure: false }, message ?? {});
+  } finally { ABYSS_USES.delete(actor.uuid); }
+}
+
+async function postAbyssPlan(actor, activity, plan) {
+  await chat(actor, `<div class="jjk5e-card"><p>${abyssSummary(plan)}</p><p>${t("Shikigami.AbyssPlacement")}</p>
+    <button type="button" data-jjk5e-abyss-register>${t("Shikigami.AbyssRegister")}</button></div>`, {
+    flags: { jjk5e: { abyssRegistration: { actorUuid: actor.uuid, itemId: activity.item.id, count: plan.count,
+      sources: plan.sources, limited: plan.limited } } }
+  });
+}
+
+const abyssRegistrations = new WeakSet();
+async function registerAbyssTokens(message) {
+  const data = message.flags?.jjk5e?.abyssRegistration;
+  if (!isActiveGM() || !data || data.done || abyssRegistrations.has(message)) return false;
+  const caster = await fromUuid(data.actorUuid).catch(() => null);
+  const item = caster?.items?.get?.(data.itemId);
+  const activity = item?.system?.activities?.get?.(TEN_SHADOWS_ABYSS);
+  if (!isAbyssFusion(activity) || !Number.isSafeInteger(data.count) || data.count < 1 || data.count > 20) return false;
+  if (abyssRegistrations.has(message)) return false;
+  abyssRegistrations.add(message);
+  try {
+    if (data.count > abyssAvailable(caster, data.limited, message.uuid)) {
+      ui.notifications.warn(t("Shikigami.AbyssCapacity"));
+      return false;
+    }
+    const tokens = data.tokens ? await Promise.all(data.tokens.map(uuid => fromUuid(uuid).catch(() => null))) :
+      [...(canvas?.tokens?.controlled ?? [])].map(token => token.document);
+    if (tokens.length !== data.count || tokens.some(token => !token?.actor?.isToken || token.actor.type !== "npc" ||
+        (token.flags?.jjk5e?.summon && token.flags?.jjk5e?.abyssAltered !== message.uuid))) {
+      ui.notifications.warn(t("Shikigami.AbyssSelectTokens", { count: data.count }));
+      return false;
+    }
+    if (!data.tokens) await message.setFlag(MODULE_ID, "abyssRegistration", { ...data, tokens: tokens.map(token => token.uuid) });
+    for (const token of tokens) {
+      if (token.flags?.jjk5e?.abyssAltered !== message.uuid) {
+        const updates = {};
+        SUMMONS.stamp(updates, { summoner: caster, item, activity });
+        foundry.utils.setProperty(updates, "flags.jjk5e.abyssAltered", message.uuid);
+        foundry.utils.setProperty(updates, "flags.jjk5e.abyssSources", data.sources);
+        await token.update(updates);
+      }
+      await SUMMONS.register(token, game.user.id);
+      if (SUMMONS.readRegistry(caster).entries[token.flags?.jjk5e?.summon?.id]?.tokenUuid !== token.uuid) return false;
+    }
+    await message.setFlag(MODULE_ID, "abyssRegistration", { ...data, tokens: tokens.map(token => token.uuid), done: true });
+    return true;
+  } finally { abyssRegistrations.delete(message); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const b = html?.querySelector?.("[data-jjk5e-abyss-register]");
+  if (!b) return;
+  b.disabled = !isActiveGM() || !!message.flags?.jjk5e?.abyssRegistration?.done;
+  b.addEventListener("click", event => {
+    event.preventDefault();
+    b.disabled = true;
+    return registerAbyssTokens(message).then(ok => { if (!ok) b.disabled = false; })
+      .catch(err => { b.disabled = false; reportError("register altered shikigami", err); });
+  });
+});
+
+async function promptTotalityPlan(actor) {
+  if (!actor?.isOwner || optOn("totalityAlt")) return;
+  const profiles = (await shikigamiFusionProfiles(actor)).filter(entry => !entry.excluded);
+  const picked = await chooseShikigamiFusion("Totality", profiles.filter(entry => entry.living && !entry.totality),
+    profiles.filter(entry => entry.fallen));
+  if (!picked) return;
+  const plan = totalityPlan(picked.base, picked.donor);
+  if (!plan) { ui.notifications.warn(t("Shikigami.NoFusionProfiles")); return; }
+  const abilities = Object.entries(plan.abilities).map(([key, value]) => `${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase())} ${value}`);
+  const speeds = Object.entries(plan.speeds).filter(([, speed]) => speed > 0).map(([key, speed]) =>
+    `${esc(CONFIG.DND5E?.movementTypes?.[key]?.label ?? key)} ${speed} ft`);
+  const sizes = plan.sizes.map(size => esc(CONFIG.DND5E?.actorSizes?.[size]?.label ?? size));
+  await chat(actor, `<div class="jjk5e-card"><h4>${esc(picked.base.name)} + ${esc(picked.donor.name)}</h4>
+    <p>${t("Shikigami.TotalityStats", plan)}</p><p>${[...abilities, ...speeds, ...sizes].join(" · ")}</p>
+    <p>${t("Shikigami.TotalityManual")}</p>
+    <button type="button" data-jjk5e-totality-draft>${t("Shikigami.TotalityDraft")}</button></div>`, {
+    flags: { jjk5e: { totalityDraft: { actorUuid: actor.uuid, baseId: picked.base.id, donorId: picked.donor.id } } }
+  });
+}
+
+const totalityDrafts = new WeakSet();
+async function createTotalityDraft(message) {
+  const request = message.flags?.jjk5e?.totalityDraft;
+  if (!isActiveGM() || optOn("totalityAlt") || !request || request.actor || totalityDrafts.has(message)) return false;
+  totalityDrafts.add(message);
+  try {
+    const owner = await fromUuid(request.actorUuid).catch(() => null);
+    if (!owner?.items?.some(item => item.flags?.jjk5e?.totalityPlan)) return false;
+    const profiles = await shikigamiFusionProfiles(owner);
+    const base = profiles.find(entry => entry.id === request.baseId);
+    const donor = profiles.find(entry => entry.id === request.donorId);
+    const plan = totalityPlan(base, donor);
+    if (!plan) return false;
+    const source = await fromUuid(base.uuid).catch(() => null);
+    if (!source) return false;
+    const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donor.name });
+    const draft = await personalShikigamiData(owner, source, null, name);
+    for (const [key, value] of Object.entries(plan.abilities)) draft.system.abilities[key].value = value;
+    draft.system.attributes.hp = { ...draft.system.attributes.hp, max: plan.hp, value: plan.hp };
+    draft.system.attributes.ac = { ...draft.system.attributes.ac, calc: "flat", flat: plan.ac };
+    draft.system.attributes.movement = { ...draft.system.attributes.movement, ...plan.speeds, units: "ft" };
+    draft.system.details.cr = plan.cr;
+    foundry.utils.setProperty(draft, "flags.jjk5e.totalityDraft", { use: message.uuid, donor: donor.uuid, cost: plan.cost });
+    const existing = game.actors?.find?.(actor => actor.flags?.jjk5e?.totalityDraft?.use === message.uuid &&
+      actor.flags?.jjk5e?.personalFor === owner.uuid);
+    const doc = existing ?? await docClass("Actor").create(draft);
+    await message.setFlag(MODULE_ID, "totalityDraft", { ...request, actor: doc.uuid });
+    doc.sheet?.render(true);
+    return true;
+  } finally { totalityDrafts.delete(message); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const b = html?.querySelector?.("[data-jjk5e-totality-draft]");
+  if (!b) return;
+  b.disabled = !isActiveGM() || !!message.flags?.jjk5e?.totalityDraft?.actor;
+  b.addEventListener("click", event => {
+    event.preventDefault();
+    b.disabled = true;
+    return createTotalityDraft(message).then(ok => { if (!ok) b.disabled = false; })
+      .catch(err => { b.disabled = false; reportError("create Totality draft", err); });
+  });
+});
 
 const fallen = (actor) => (actor?.getFlag?.(MODULE_ID, "fallenShikigami") ?? []).map((n) => String(n).toLowerCase());
 /** The actor who summoned this token: the module's own summon flag or dnd5e's summon activity origin (item UUID). */
@@ -15000,7 +15254,7 @@ async function recordFallenShikigami(actor) {
   // Do not guess which linked token fell, or treat unrelated summons as Ten Shadows.
   if(tokens.length!==1)return;
   const token=tokens[0], key=token.uuid;
-  if (token.flags?.jjk5e?.tenShadowsRitual) return;
+  if (token.flags?.jjk5e?.tenShadowsRitual || token.flags?.jjk5e?.abyssAltered) return;
   if(SHIKIGAMI_DECISIONS.has(key))return;
   SHIKIGAMI_DECISIONS.add(key);
   try{
@@ -15725,8 +15979,9 @@ Hooks.once("ready", () => {
       ui.notifications.warn(t("Summon.TrialRoster"));
       return false;
     }
-    if (!tenShadowsCapacityAllows(actor, activity)) {
-      ui.notifications.warn(t("Summon.TrialCapacity"));
+    const capacity = tenShadowsCapacityReason(actor, activity);
+    if (capacity) {
+      ui.notifications.warn(t(capacity));
       return false;
     }
     let name = profile?.name;

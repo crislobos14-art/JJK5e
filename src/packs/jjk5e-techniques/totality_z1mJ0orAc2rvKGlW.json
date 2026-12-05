@@ -155,6 +155,42 @@
      "prompt": true
     },
     "tempHP": ""
+   },
+   "kxGtVQWQQgj5VEpo": {
+    "_id": "kxGtVQWQQgj5VEpo",
+    "type": "utility",
+    "name": "Plan a Totality during a rest",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -216,7 +252,9 @@
    },
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "87bbb6b623"
+   "rev": "594ee17ab0",
+   "totalityPlan": "kxGtVQWQQgj5VEpo",
+   "automationNotes": "Choose a surviving non-Totality and one recorded fallen shikigami. Rabbit Escape and Mahoraga are ineligible. The preview calculates base statistics and future summoning cost. The GM may create a separate draft sheet, then confirms the one-hour rest ritual, applies the remaining features and damaging dice, and prepares the permanent profile. The two prebuilt summon activities keep their profiles."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

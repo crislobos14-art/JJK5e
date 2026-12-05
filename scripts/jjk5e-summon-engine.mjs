@@ -60,6 +60,48 @@ export function summonRules(item, activity) {
 /** Entries that still count as out (active). */
 export const activeEntries = (reg) => Object.values(reg?.entries ?? {}).filter((e) => e.state === "active");
 
+const SHIKIGAMI_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
+const TOTALITY_ABILITIES = ["str", "dex", "con", "wis", "cha"];
+const MOVEMENT_TYPES = ["walk", "burrow", "climb", "fly", "swim"];
+
+/** V.6 p. 248: price and limits for the temporary alteration. */
+export function abyssPlan(base, donor, { count, shrink = false, proficiency } = {}) {
+  if (!base || !donor || base.id === donor.id || (base.key && base.key === donor.key) ||
+      !base.living || !donor.living || !donor.alteration) return null;
+  if (![base.cr, donor.cr, base.ce, base.hp].every(Number.isFinite) ||
+      Math.min(base.cr, donor.cr, base.ce) < 0 || base.hp <= 0) return null;
+  const size = SHIKIGAMI_SIZES.indexOf(base.size);
+  const cap = Math.min(proficiency, base.cr >= 4 || donor.cr >= 4 ? 2 : proficiency);
+  if (size < 0 || (shrink && size === 0) || !Number.isSafeInteger(count) || count < 1 ||
+      !Number.isSafeInteger(cap) || count > cap) return null;
+  const unitCE = Math.max(0, base.ce / 2 - Number(shrink));
+  return { count, cap, unitCE, cost: unitCE * count, hp: Math.floor(base.hp / 2) + (donor.bonusHP ?? 0),
+    size: SHIKIGAMI_SIZES[size - Number(shrink)], alteration: donor.alteration };
+}
+
+/** V.6 p. 246: values shared by a newly calculated Totality. */
+export function totalityPlan(base, donor) {
+  if (!base || !donor || base.id === donor.id || (base.key && base.key === donor.key) || !base.living || !donor.fallen ||
+      base.excluded || donor.excluded || base.totality) return null;
+  if (![base.hp, donor.hp, base.ac, donor.ac, base.ce, donor.ce, base.cr, donor.cr].every(Number.isFinite) ||
+      Math.min(base.hp, donor.hp) <= 0 || Math.min(base.ce, donor.ce, base.cr, donor.cr) < 0) return null;
+  const abilities = {};
+  for (const key of TOTALITY_ABILITIES) {
+    const a = base.abilities?.[key], b = donor.abilities?.[key];
+    if (![a, b].every(Number.isFinite)) return null;
+    abilities[key] = Math.max(a, b) + Math.floor((Math.min(a, b) - 10) / 2);
+  }
+  const speedFeet = (profile, key) => {
+    const value = n0(profile.speeds?.[key]);
+    return profile.speeds?.units === "m" ? value / 0.3048 : value;
+  };
+  const speeds = Object.fromEntries(MOVEMENT_TYPES.map(key => [key, Math.round(100 * (speedFeet(base, key) + speedFeet(donor, key))) / 100]));
+  return { abilities, speeds, ac: Math.max(base.ac, donor.ac), hp: base.hp + donor.hp,
+    cost: Math.max(base.ce, donor.ce) + Math.min(base.ce, donor.ce) / 2,
+    cr: Math.max(base.cr, donor.cr) + Math.ceil(Math.min(base.cr, donor.cr) / 2),
+    sizes: [...new Set([base.size, donor.size].filter(size => SHIKIGAMI_SIZES.includes(size)))] };
+}
+
 /** Why a new summon of this activity is refused (limit / unique), or "" (pure). */
 export function limitReason(reg, { itemId, activityId, profileUuid, rules }, L = (en) => en) {
   const live = activeEntries(reg);
@@ -187,6 +229,9 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     const item = s.itemId ? summoner.items?.get?.(s.itemId) : null;
     const activity = item && s.activityId ? item.system?.activities?.get?.(s.activityId) : null;
     const rules = item && activity ? summonRules(item, activity) : cleanRules(s.rules);
+    const meta = tokenDoc.flags[ID];
+    const abyss = item?.flags?.[ID]?.abyssFusion === s.activityId && meta.abyssAltered
+      ? { use: meta.abyssAltered, sources: Array.isArray(meta.abyssSources) ? meta.abyssSources : [] } : null;
     const combat = game.combats?.find?.((c) => c.started && (c.scene?.id ?? c.sceneId) === tokenDoc.parent?.id) ?? null;
     let added = false;
     await update(summoner, (reg) => {
@@ -196,7 +241,8 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
         profileId: s.profileId ?? null, sourceUuid: s.sourceUuid ?? null, technique: s.technique ?? null, techniqueName: s.techniqueName ?? null, rules,
         state: "active", tokenUuid: tokenDoc.uuid, tokenId: tokenDoc.id, sceneId: tokenDoc.parent?.id ?? null,
         actorUuid: tokenDoc.actor?.uuid ?? null, name: String(tokenDoc.name ?? ""), img: tokenDoc.texture?.src ?? tokenDoc.actor?.img ?? null,
-        created: Date.now(), worldTime: game.time?.worldTime ?? 0, combat: combat ? { id: combat.id, round: combat.round } : null };
+        created: Date.now(), worldTime: game.time?.worldTime ?? 0, combat: combat ? { id: combat.id, round: combat.round } : null,
+        ...(abyss ? { abyss } : {}) };
       return reg;
     });
     if (added) Hooks.callAll?.("jjk5e.summoned", summoner, readRegistry(summoner, ID).entries[s.id]);
