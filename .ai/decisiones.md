@@ -220,3 +220,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Eight Heads:** `flags.jjk5e.eightLives {n, last}` con `livesState(saved, worldTime)` (8 vidas, +1 cada 8 días). Al revivir se borran efectos con estados de `CONFIG.DND5E.conditionTypes` + dead/unconscious/bleeding, salvo exhaustion.
 - **Overhaul Esoteric Art:** `flags.jjk5e.maxSizeByLevel [[nivel, tamaño]]` usa el nivel del actor de origen (`sizeForLevel`) en el mismo hook de `maxSize`.
 - **Overhaul Explosive Flesh:** radio +5 pies de Stronger Explosions con `updateOutputActivity` sobre `target.template.size`.
+- **Overhaul Fa Jin:** Fist of Explosive Power valida y gasta cargas de Store and Release en `preActivityConsumption`/`postUseActivity` (`usageConfig.jjk5eJin`). Negative Jin se borra en el siguiente `rollDamageV2` del portador.

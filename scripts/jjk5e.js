@@ -20317,3 +20317,44 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   const size = Number(activity.target?.template?.size) || 0;
   if (size > 0) updateOutputActivity(actor, activity, { "target.template.size": String(size + 5) });
 });
+
+/* ======================================================================================================== */
+/*  Fa Jin — Fist of Explosive Power spends the Jin charges it uses                                          */
+/* ======================================================================================================== */
+const FIST_BLASTS = new Set(["fZFMhutSZEES7qco", "5bGgr3ZlxuYKmqhs"]);
+const jinItemOf = (actor) => actor?.items?.find?.((i) => baseName(i) === "Store and Release" && i.flags?.[MODULE_ID]?.technique === "Fa Jin");
+function jinCharges(actor) {
+  const item = jinItemOf(actor);
+  const max = Number(item?.system?.uses?.max) || 0;
+  return item ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : 0;
+}
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  if (!FIST_BLASTS.has(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const need = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
+  if (jinCharges(actor) < need) {
+    ui.notifications?.warn?.(t("Jin.NotEnough", { need, have: jinCharges(actor) }));
+    return false;
+  }
+  usageConfig.jjk5eJin = need;
+  // V.6 Maximize Potential Energy: 3+ charges push the blast 30 ft further and it deals thunder damage.
+  if (need >= 3 && actor.items.some((i) => baseName(i) === "Maximize Potential Energy")) {
+    const size = Number(activity.target?.template?.size) || 0;
+    const parts = (activity.damage?.parts ?? []).map((p) => ({ ...(p.toObject?.() ?? p), types: ["thunder"] }));
+    updateOutputActivity(actor, activity, { "target.template.size": String(size + 30), "damage.parts": parts });
+  }
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const n = Number(usageConfig?.jjk5eJin) || 0;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const item = jinItemOf(actor);
+  if (!n || !FIST_BLASTS.has(activity?.id) || !item || !actor.isOwner) return;
+  item.update({ "system.uses.spent": (Number(item.system.uses.spent) || 0) + n }).catch((err) => reportError("fa jin", err));
+});
+/** CT Reversals Negative Jin: the 3 negative charges are spent on the bearer's next damaging attack or technique. */
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const actor = data?.subject?.actor ?? data?.subject?.item?.actor;
+  const spent = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negativeJin).map((e) => e.id) ?? [];
+  if (!spent.length || !actor.isOwner) return;
+  actor.deleteEmbeddedDocuments("ActiveEffect", spent).catch((err) => reportError("negative jin", err));
+});

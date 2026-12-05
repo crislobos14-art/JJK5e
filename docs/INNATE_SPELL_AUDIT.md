@@ -212,19 +212,19 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Explosive Flesh (relevo de Claude)
+## Cursed Technique Overhaul — Fa Jin (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Explosive Flesh» (Self-Destruction, Faster Throws, Guerilla Tactics, Stronger Explosions, True Art); *CT Reversals*, «Living Bomb».
+Fuentes: *JJK 5e V.6*, «Fa Jin» (Store and Release, Instantaneous Movement, Fist of Explosive Power, Maximize Potential Energy, Hall of Divine Bagua); *CT Reversals*, «Fa Jin Reversal: Negative Jin / Fist of Absorbing Power».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Self-Destruction · «Con mod is treated as min of 1» | El lanzamiento Diminuto costaba `@abilities.con.mod` PG: 0 o negativo (curaba) con CON baja | `max(1, @abilities.con.mod)` | Datos |
-| Stronger Explosions · «their explosion range is increased by 5ft» | Solo una nota | En `preUseActivity`, las explosiones de Self-Destruction y Guerilla Tactics suman 5 pies a la plantilla si el usuario tiene el rasgo | Simulación |
-| True Art · «You can detonate any of your body parts for no CE cost» | Había que omitir la EM a mano | `freeInDomain`: Self-Destruction y Guerilla Tactics | Datos |
+| Fist of Explosive Power · «launch a blast … using Jin charges … 2D6/2D10 … per Jin charge» | Escalaba (hasta 20) sin gastar cargas Jin; la versión con filo no escalaba | El valor de escalado es el número de cargas (máximo competencia + nivel); se exigen y se descuentan de Store and Release | Simulación (rechazo y gasto) |
+| Maximize Potential Energy · «When you spend at least 3 Jin charges for Explosive Power … range by 30 feet, which now deals thunder damage» | Solo una nota | Con 3 o más cargas, la plantilla crece 30 pies y el daño pasa a trueno | Simulación |
+| Negative Jin · «you can spend any number of their negative Jin charges to deal 1d6 less damage» | −3d6 permanente en todos los ataques del objetivo | `negativeJin`: el efecto se gasta en la siguiente tirada de daño de quien lo lleva (los 3 dados a la vez) | Simulación |
 
-Sigue en manos del DJ: quitar la parte del cuerpo, la acción de turno completo del lanzamiento Grande antes del nivel 3, la desventaja de Guerilla Tactics, el daño a objetos y la detonación de extremidades ajenas en el dominio.
+Sigue en manos del DJ: ganar cargas al fallar y al empezar el turno, el máximo de cargas por ataque, conservar cargas al fallar (nivel 11), ceder cargas por contacto y las cargas negativas del dominio.
 
-Pendiente en Foundry real: con Stronger Explosions, lanzar una mano y comprobar el radio de 20 pies en la plantilla.
+Pendiente en Foundry real: con 4 cargas, intentar un Blunt blast de valor 5 (rechazado) y de valor 3 (gasta 3; con Maximize, cono de 45 pies de trueno).
 
 ## Inventario por técnica
 
