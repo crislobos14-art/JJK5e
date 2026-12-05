@@ -33,7 +33,7 @@
       {
        "type": "attribute",
        "target": "attributes.hp.value",
-       "value": "@abilities.con.mod",
+       "value": "max(1, @abilities.con.mod)",
        "scaling": {}
       }
      ],
@@ -401,7 +401,7 @@
    },
    "automationNotes": "The body part is removed (regrow with RCT). Double damage to objects.",
    "automation": "automated",
-   "rev": "0a64d9b0d3"
+   "rev": "45673e2800"
   }
  },
  "effects": [

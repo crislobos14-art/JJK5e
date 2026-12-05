@@ -189,7 +189,11 @@
    "spellFrom": "feat",
    "automationNotes": "Your own body parts cost no CE inside the domain.",
    "automation": "automated",
-   "rev": "08414db740"
+   "rev": "4ac764d5da",
+   "freeInDomain": [
+    "Self-Destruction",
+    "Guerilla Tactics"
+   ]
   }
  },
  "folder": "g4gimERTa06iViza",

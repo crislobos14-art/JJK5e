@@ -20305,3 +20305,15 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
     await chat(actor, `<p>🐍 ${t("Lives.Left", { name: esc(actor.name), n: next.n })}</p>`);
   })().catch((err) => reportError("eight lives", err));
 });
+
+/* ======================================================================================================== */
+/*  Explosive Flesh — Stronger Explosions widen every explosion by 5 ft                                       */
+/* ======================================================================================================== */
+const EXPLOSION_ACTIVITIES = new Set(["NLcCKxIkkfcTz8Aw", "lEBikCWWNICLhYT8", "NU0xajTEMJzTa0in", "c0cqZN6p0L2MLGKd"]);
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const own = EXPLOSION_ACTIVITIES.has(activity?.id) || baseName(activity?.item) === "Guerilla Tactics";
+  if (!own || !actor?.items?.some?.((i) => baseName(i) === "Stronger Explosions")) return;
+  const size = Number(activity.target?.template?.size) || 0;
+  if (size > 0) updateOutputActivity(actor, activity, { "target.template.size": String(size + 5) });
+});
