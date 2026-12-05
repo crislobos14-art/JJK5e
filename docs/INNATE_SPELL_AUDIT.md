@@ -212,18 +212,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Missile Fist (relevo de Claude)
+## Cursed Technique Overhaul — Moon Dregs (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Missile Fist» (Missile Impact, Devastating Barrage, Unrelenting Fury, Maximum: Brutal Bombardment, Unrelenting Ring of Spirit) y sus dotes (Armored Missile Fist, Titan's Grasp, Exploding Fighting Spirit); *CT Reversals*, «Leg Aegis».
+Fuentes: *JJK 5e V.6*, «Moon Dregs» (Lunar Jellyfish, Poisonous Cursed Energy, Noxious Poison, Cleansing of Purity, Liberation Rite of Water and Land) y sus dotes (Adorable Poison Jar, Maximum: Crippling Neurotoxin, Immortal Jellyfish); *CT Reversals*, «Sun Dregs: Solar Jellyfish / Anti-Venom Cursed Energy».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Missile Impact · «spend 1 cursed energy as a bonus action … Until the end of your turn, you can replace any of your attacks with a Missile Fist» | La versión gratuita se usaba sin activar los puños | Al activar se crea «Missile Fists (active)», que se borra cuando pasa el turno; la versión gratuita lo exige | Simulación |
-| Brutal Bombardment · «spend cursed energy up to your CE modifier to increase the damage by 3d8 per CE spent» | La EM extra estaba en la actividad de salpicadura, sin coste (`ceSteps` vacío): el escalado era gratis | La ola principal escala hasta el modificador con 1 EM por paso y +3d8; la salpicadura copia el valor sin cobrar | Datos y test |
+| Lunar Jellyfish · «summon a Jellyfish shikigami, which lasts for 8 hours» | La invocación con EM duraba 1 minuto y la gratuita no tenía duración | Ambas duran 8 horas | Datos y test |
 
-Datos revisados sin cambios: el escalado y alcance de Missile Fist, Devastating Barrage (hasta el modificador), Unrelenting Fury, Leg Aegis (hasta 2 × modificador, 10 PG por EM), Armored Missile Fist (+2 CA), Titan's Grasp y Exploding Fighting Spirit. Sigue en manos del DJ: agarrar o apresar en vez de dañar, los ataques por acción de Unrelenting Fury, los PG del Leg Aegis al empezar el turno y el daño de Missile Fist en golpes desarmados de Armored Missile Fist.
-
-Pendiente en Foundry real: activar Missile Impact en combate, usar la versión gratuita, pasar el turno y comprobar que deja de estar disponible.
+Datos revisados sin cambios: el escalado de Poisonous Cursed Energy (2d6 → 6d10), Noxious Poison (envenenado y agotamiento temporal), las dotes Adorable Poison Jar y Crippling Neurotoxin, y Anti-Venom (4d6 radiante). Sigue en manos del DJ: el actor de Moon Dregs y Sun Dregs (no hay actividad `summon`), no tener ambos invocados antes del nivel 18, el tiempo de espera tras su destrucción, la cobertura de Noxious Poison y las mejoras de Cleansing of Purity.
 
 ## Inventario por técnica
 

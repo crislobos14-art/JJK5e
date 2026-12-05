@@ -42,9 +42,8 @@
      "override": true
     },
     "duration": {
-     "value": "1",
-     "units": "minute",
-     "concentration": false,
+     "value": "8",
+     "units": "hour",
      "override": true
     }
    },
@@ -69,6 +68,11 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "duration": {
+     "value": "8",
+     "units": "hour",
+     "override": true
     }
    },
    "lbjhKTFXWzgbE8FW": {
@@ -159,7 +163,7 @@
    "spellFrom": "feat",
    "automationNotes": "Drag the Moon Dregs actor; it Dodges unless commanded (bonus action). Destroyed: 1 minute before resummoning.",
    "automation": "automated",
-   "rev": "4923f5550f"
+   "rev": "fafb52c87a"
   }
  },
  "folder": "z6mgJlgIkKDRJURh",
