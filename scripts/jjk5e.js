@@ -1739,6 +1739,8 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Amber.Unavailable"));
       return false;
     }
+    if (!facelessActivityAllowed(actor, activity)) return false;
+    if (facelessActivity(activity, "rumination") && !prepareRumination(actor, messageConfig, activity)) return false;
     if (!actionGate(actor,activity)) {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
       return false;
@@ -1846,6 +1848,7 @@ function registerActivityHooks() {
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
     if (abyss) await postAbyssPlan(actor, activity, abyss);
     if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
       await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
@@ -3416,6 +3419,7 @@ function onPreRollDamage(config, message) {
   try {
     if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
   } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  ruminationDamage(config, message);
   amberClawDamage(config, actor);
   maximumDamagePart(config, message);
   const tiers = actorOutput(actor).tiers;
@@ -3542,6 +3546,7 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  if (!facelessActivityAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
   if (isAbyssFusion(activity)) {
     const actor = activity.actor ?? activity.item?.actor;
     const plan = abyssUsePlan(actor, activity, usageConfig);
@@ -6562,7 +6567,13 @@ Hooks.once("ready", async () => {
     if (b && typeof b === "object" && "isCritical" in b) return onAttackRoll(b, a?.system?.activities?.contents?.[0] ?? a);
   });
   Hooks.on("dnd5e.preRollAttackV2", (config, _dialog, message) => onPreRollAttack(config, message));
-  Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => { try { incompleteDomainSave(config, message); } catch (err) { reportError("incomplete domain save", err); } });
+  Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => {
+    try {
+      incompleteDomainSave(config, message);
+      const rumination = ruminationFromRoll(message);
+      if (rumination?.disadvantage && config?.subject?.uuid === rumination.target) config.disadvantage = true;
+    } catch (err) { reportError("technique save", err); }
+  });
   Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
 
   Hooks.on("updateCombat", () => expireEffects());
@@ -13825,7 +13836,7 @@ function usesScalingToken(activity) {
   if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && effChanges(e).some((c) => String(c.value).includes("JJKSCALING")));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -17062,7 +17073,14 @@ const {
  * the creature's corruption ledger and deletes it, so applying the same effect again
  * (dnd5e and Midi-QOL refresh an effect that is already there) still stacks. One summary effect ("Mental Corruption N%")
  * carries the table rows reached; deleting it clears the corruption. */
-const corruptionDelta = (effect) => Number(effect?.flags?.[MODULE_ID]?.mentalCorruption) || 0;
+function corruptionDelta(effect) {
+  const flags = effect?.flags?.[MODULE_ID];
+  const base = Number(flags?.mentalCorruption) || 0;
+  const perStep = Number(flags?.madnessPerStep) || 0;
+  const source = perStep && originActor(effect);
+  const limit = Math.max(0, Number(source?.system?.attributes?.prof) || 0);
+  return base + (source ? perStep * Math.min(limit, effectSteps(effect)) : 0);
+}
 const corruptionQueue = new Map();
 function queueCorruption(actor, fn) {
   const prev = corruptionQueue.get(actor.uuid) ?? Promise.resolve();
@@ -17120,6 +17138,98 @@ Hooks.on("deleteActiveEffect", (effect, options) => {
 
 /** The actor behind an applied effect's origin (item or activity uuid). */
 function originActor(effect) { return originItem(effect)?.actor ?? null; }
+
+const facelessActivity = (activity, key) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.facelessActivities?.[key] === activity.id;
+
+function facelessTurn(perRound = false) {
+  const combat = game.combat;
+  if (!combat?.started) return null;
+  return perRound ? `${combat.id}:${combat.round}` : `${combat.id}:${combat.round}:${combat.turn}`;
+}
+
+function facelessActivityAllowed(actor, activity) {
+  const enhancement = facelessActivity(activity, "enhancement");
+  if (!enhancement && !facelessActivity(activity, "theia")) return true;
+  const targets = [...(game.user?.targets ?? [])];
+  if (enhancement) {
+    const turn = facelessTurn();
+    const active = actor?.effects?.some(effect => liveWard(effect) && effect.flags?.[MODULE_ID]?.madnessInducement);
+    if (active && targets.length === 1 && targets[0]?.actor && (!turn || actor.getFlag(MODULE_ID, "madnessHitTurn") !== turn)) return true;
+    ui.notifications.warn(t("Corruption.EnhancementUnavailable"));
+    return false;
+  }
+  const state = getDomain(actor);
+  const round = facelessTurn(true);
+  const used = round && actor?.getFlag?.(MODULE_ID, "theiaPulse") === `${state?.openingId}:${round}`;
+  if (!used && canUseDomainActivity(actor, activity) && targets.length && domainProfileTargets(actor, targets).length === targets.length) return true;
+  ui.notifications.warn(t("Corruption.TheiaUnavailable"));
+  return false;
+}
+
+async function recordFacelessActivity(actor, activity) {
+  const turn = facelessTurn();
+  if (!turn) return;
+  if (facelessActivity(activity, "enhancement")) await actor.setFlag(MODULE_ID, "madnessHitTurn", turn);
+  if (facelessActivity(activity, "theia")) await actor.setFlag(MODULE_ID, "theiaPulse", `${getDomain(actor)?.openingId}:${facelessTurn(true)}`);
+}
+
+function prepareRumination(actor, messageConfig, activity) {
+  const targets = [...(game.user?.targets ?? [])];
+  const target = targets.length === 1 && targets[0];
+  const total = target ? corruptionTotalOf(target.actor) : 0;
+  const source = actorToken(actor);
+  if (!target?.actor || !total || (source?.center && target.center && tokenDistance(source, target) > 30)) {
+    ui.notifications.warn(t("Corruption.RuminationTarget"));
+    return false;
+  }
+  const dice = Math.floor(total / 10);
+  const embedded = actor.items.get(activity?.item?.id);
+  const parts = activity?.item !== embedded && activity?.toObject?.().damage?.parts;
+  if (embedded && parts?.[0] && activity.updateSource) {
+    parts[0].custom = { enabled: true, formula: ruminationFormula(dice) };
+    updateOutputActivity(actor, activity, { "damage.parts": parts });
+  }
+  if (messageConfig) {
+    messageConfig.data ??= {};
+    foundry.utils.setProperty(messageConfig.data, `flags.${MODULE_ID}.rumination`,
+      { target: target.actor.uuid, dice, disadvantage: total > 50 });
+  }
+  return true;
+}
+
+function ruminationFromRoll(message) {
+  const data = message?.data;
+  const origin = data?.system?.origin ?? data?.flags?.dnd5e?.originatingMessage ?? data?.["flags.dnd5e.originatingMessage"];
+  return game.messages?.get?.(origin)?.flags?.[MODULE_ID]?.rumination ?? data?.flags?.[MODULE_ID]?.rumination;
+}
+
+const ruminationFormula = (dice) => dice ? `${dice}d10` : "0";
+
+function ruminationDamage(config, message) {
+  if (!facelessActivity(config?.subject, "rumination")) return;
+  const roll = config.rolls?.[0];
+  const snapshot = ruminationFromRoll(message);
+  if (!roll || !snapshot) return;
+  roll.parts = [ruminationFormula(snapshot.dice), ...(roll.parts ?? []).slice(1)];
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  if (!message.flags?.[MODULE_ID]?.rumination || game.modules.get("midi-qol")?.active || !String(game.system?.version).startsWith("5.")) return;
+  const flags = message.flags.dnd5e;
+  let activity;
+  try {
+    const item = flags?.item?.uuid && fromUuidSync(flags.item.uuid);
+    activity = item?.system?.activities?.get?.(flags?.activity?.id) ??
+      (flags?.activity?.uuid && fromUuidSync(flags.activity.uuid));
+  } catch { return; }
+  if (!activity?.item?.isOwner || !facelessActivity(activity, "rumination")) return;
+  html?.querySelector?.("[data-action=rollDamage]")?.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    activity.rollDamage({ event }, {}, { data: { "flags.dnd5e.originatingMessage": message.id, "flags.dnd5e.targets": flags.targets } })
+      .catch(err => reportError("rumination damage", err));
+  }, { capture: true });
+});
 
 /* ---- Frostbite (Ice Formation feat): while restrained by your ice, +1 temporary exhaustion and −2 to attacks and ability checks ---- */
 async function frostbiteOn(effect) {

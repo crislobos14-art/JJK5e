@@ -2541,7 +2541,10 @@
       "Down": "Lower Mental Corruption by 5%",
       "Paranoia": "Resolve Paranoia at the start of your turn",
       "AttackNearest": "Paranoia: spend your action attacking the nearest creature.",
-      "NoAttack": "Paranoia: take your turn as usual."
+      "NoAttack": "Paranoia: take your turn as usual.",
+      "EnhancementUnavailable": "Activate Madness Inducement, choose one creature you hit in melee and use Madness Enhancement once per turn.",
+      "RuminationTarget": "Choose one creature with Mental Corruption within 30 feet.",
+      "TheiaUnavailable": "Choose eligible creatures inside your active Theia Mania. Use the pulse once per round."
     },
     "DamageReaction": {
       "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",

@@ -8711,6 +8711,7 @@ def faceless_god_corruption(S):
         if effect["_id"] == "M8VgNOXmtFhtfene":
             effect["changes"] = []
             effect["duration"] = {"rounds": 10, "seconds": 60}
+            effect["flags"]["jjk5e"]["madnessInducement"] = True
         elif effect["_id"] == "oR2sPOMAWdelYYRZ":
             effect["flags"]["jjk5e"]["madnessCap"] = True
     activities["J2PhiePWYSQxYhfD"]["name"] = "Aura: add 5% Mental Corruption"
@@ -8807,6 +8808,49 @@ def shadow_killer_resolution(S):
 
 
 TECHNIQUES["_shadow-killer-resolution"] = shadow_killer_resolution
+
+
+def faceless_god_followups(S):
+    technique = "Faceless God"
+    enhancement = S.get("Madness Enhancement", technique=technique)
+    hit = enhancement["system"]["activities"]["G0keUGeOLwqn2zt8"]
+    hit.pop("useConditionText", None)
+    hit["description"] = {"chatFlavor": "Confirm a melee hit while Madness Inducement is active. Apply 5% corruption plus 5% per additional CE spent, up to your proficiency bonus in additional CE."}
+    hit["activation"]["condition"] = "Once per turn after a confirmed melee hit"
+    enhancement["flags"]["jjk5e"]["facelessActivities"] = {"enhancement": hit["_id"]}
+    for effect in enhancement["effects"]:
+        if effect["_id"] == "mIzA0FWfaVdVE6cE":
+            effect["flags"]["jjk5e"].update(mentalCorruption=5, madnessCap=True, madnessPerStep=5)
+    enhancement["system"]["source"]["page"] = "141"
+    note(enhancement, "Use after a confirmed melee hit while Madness Inducement is active. CE scaling increases the corruption applied to the chosen target. The normal cap still applies.")
+    mark(enhancement, "partial")
+
+    rumination = S.get("Maximum: Rumination", technique=technique)
+    save = rumination["system"]["activities"]["jKkmtNfACcxkLF9P"]
+    save["activation"]["condition"] = "One visible creature already afflicted by your madness"
+    save["range"], save["target"] = _r(30), one_creature()
+    save["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    save["damage"]["parts"] = [dice(1, 10, ["psychic"])]
+    save["consumption"]["scaling"] = {"allowed": False, "max": ""}
+    cost(rumination, save, 6)
+    rumination["flags"]["jjk5e"]["facelessActivities"] = {"rumination": save["_id"]}
+    save["description"] = {"chatFlavor": "Use the chosen target's corruption percentage at casting. On a failed Intelligence save, deal 1d10 psychic per full 10%. A target above 50% rolls this save with disadvantage."}
+    rumination["system"]["source"]["page"] = "141"
+    note(rumination, "Choose one visible creature afflicted by your madness. The activity card records its corruption at casting and supplies the damage and disadvantage to its linked rolls.")
+    mark(rumination, "partial")
+
+    theia = S.get("Domain Expansion: Theia Mania", technique=technique)
+    pulse = theia["system"]["activities"]["GmskdMZJdpCHmFhL"]
+    pulse["name"] = "Initiative 20: +5% corruption to chosen creatures"
+    pulse["target"]["affects"]["type"] = "creature"
+    pulse["description"] = {"chatFlavor": "Choose any creatures within this domain. At initiative 20 they gain 5% corruption. While inside the domain, apply a −1 penalty to rolls per full 10% corruption."}
+    theia["flags"]["jjk5e"]["facelessActivities"] = {"theia": pulse["_id"]}
+    theia["system"]["source"]["page"] = "142"
+    note(theia, "Use the pulse at initiative 20 on selected creatures inside Theia Mania. The GM applies the roll penalty while affected creatures remain inside.")
+    mark(theia, "partial")
+
+
+TECHNIQUES["_faceless-god-followups"] = faceless_god_followups
 
 
 if __name__ == "__main__":

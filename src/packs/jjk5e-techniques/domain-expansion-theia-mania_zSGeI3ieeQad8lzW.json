@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "142",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -62,7 +62,7 @@
    "GmskdMZJdpCHmFhL": {
     "_id": "GmskdMZJdpCHmFhL",
     "type": "utility",
-    "name": "Initiative 20: +5% corruption to all",
+    "name": "Initiative 20: +5% corruption to chosen creatures",
     "sort": 0,
     "img": null,
     "activation": {
@@ -89,7 +89,7 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "choice": true
      },
      "override": true
@@ -99,7 +99,10 @@
       "_id": "I4QnEBH2hYN5Ebnl",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Choose any creatures within this domain. At initiative 20 they gain 5% corruption. While inside the domain, apply a −1 penalty to rolls per full 10% corruption."
+    }
    }
   },
   "uses": {
@@ -159,8 +162,12 @@
    },
    "domainActivity": "WMrGABaFz6gY8oyS",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "e920f937be"
+   "automation": "partial",
+   "rev": "b5f3e4307e",
+   "facelessActivities": {
+    "theia": "GmskdMZJdpCHmFhL"
+   },
+   "automationNotes": "Use the pulse at initiative 20 on selected creatures inside Theia Mania. The GM applies the roll penalty while affected creatures remain inside."
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

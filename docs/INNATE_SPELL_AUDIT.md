@@ -5,11 +5,11 @@
 - Spells examinados: **360**; técnicas agrupadas: **81**.
 - Utilidad sin efecto configurado: revisar lógica: **4**.
 - Utilidad con efecto: comprobar activación: **3**.
-- Dominio genérico: resolver propiedades particulares: **2**.
+- Dominio genérico: resolver propiedades particulares: **3**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **21**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **328**.
+- Mecánica configurada; falta prueba Foundry: **22**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **326**.
 
 ## Interpretación
 
@@ -75,11 +75,19 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 
 | Técnica y fuente | Comprobado en datos o simulación | Pendiente en mesa |
 |---|---|---|
-| Faceless God · V.6 pp. 140–141 y CT Reversals p. 21 | Madness Inducement aplica un temporizador personal de un minuto por 3 EM. El seguimiento del aura limita al 25/50/75/100% con Obsession and Insanity según nivel. La corrupción puede volver a subir tras bajar, conserva el suelo de 25% al haberlo superado y lee registros anteriores. Desde el panel se resuelve Paranoia con d10, d6, d4 o ataque automático al 100%. Madness Removal usa la CD de EM del lanzador y la salvación de la criatura objetivo. | Confirmar visión e inmunidades al activar, aplicar el +5% al final del turno elegible y el −5% tras superar la salvación. Quedan limpieza por descanso largo, control de concentración, movimiento aleatorio, escalado de Madness Enhancement, Rumination, Theia Mania y exclusión mutua con Face of Wisdom. |
+| Faceless God · V.6 pp. 140–141 y CT Reversals p. 21 | Madness Inducement aplica un temporizador personal de un minuto por 3 EM. El seguimiento del aura limita al 25/50/75/100% con Obsession and Insanity según nivel. La corrupción puede volver a subir tras bajar, conserva el suelo de 25% al haberlo superado y lee registros anteriores. Desde el panel se resuelve Paranoia con d10, d6, d4 o ataque automático al 100%. Madness Removal usa la CD de EM del lanzador y la salvación de la criatura objetivo. | Confirmar visión e inmunidades al activar, aplicar el +5% al final del turno elegible y el −5% tras superar la salvación. Quedan limpieza por descanso largo, control de concentración, movimiento aleatorio y exclusión mutua con Face of Wisdom. |
 | Shadow Killer · V.6 pp. 222–223 y CT Reversals p. 39 | Shadow Strike usa la CD y el modificador de EM elegidos. Shadows of Mortality conserva el coste de 1 EM y la acción gratuita sin conceder un crítico persistente. Zero Hour y Merciful Shadow calculan solo el complemento de EM. Shadow Release ofrece el chequeo normal como acción adicional y con ventaja como turno completo, ambos por 2 EM. | Adjudicar sombras visibles, conocimiento del objetivo, impacto automático y empate de Percepción. Resolver el ataque original, sus dados, el crítico y la excepción de Black Flash. El DJ retira el arma que inmoviliza con Dark Binding y verifica las salidas de Void Steps y el pulso de Zero Hour. |
 
 - **Faceless God.** Probar un lanzador y una criatura aliada visible y no exenta. Confirmar los límites al cambiar de nivel y el ajuste manual del DJ. Reducir de 100% a 95% y volver a subir. Desde la ficha afectada, probar los cuatro tramos de Paranoia. Desde la ficha del lanzador, seleccionar a quien se oculta para tirar la salvación de Sabiduría con la CD correcta. Comprobar Face of Wisdom y las exclusiones con dnd5e y con Midi-QOL/DAE.
 - **Shadow Killer.** Elegir una característica de EM con menor modificador. Probar Shadow Strike con un objetivo que conoce la técnica y otro que la desconoce. Comparar el daño con el arma real en Zero Hour y Merciful Shadow. Usar una vez Shadows of Mortality, intentar repetir en el mismo turno y verificar que un ataque posterior conserva su crítico normal. Probar Shadow Release con las dos activaciones y confirmar 2 EM y el bloqueo de acción, acción adicional y movimiento tras el turno completo.
+
+## Cursed Technique Overhaul — lote 5
+
+| Habilidad V.6 | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Madness Enhancement · p. 141 | Exige el temporizador activo y un objetivo. Registra un uso por turno en combate. El marcador aplica 5% más 5% por EM adicional, hasta competencia, y respeta el límite de corrupción del lanzador. | Confirmar el impacto cuerpo a cuerpo antes de usarla. Revisar el escalado registrado por la tarjeta y la aplicación de efectos con dnd5e y Midi-QOL. |
+| Maximum: Rumination · p. 141 | Cuesta 6 EM. La tarjeta conserva la corrupción del objetivo al lanzar. Los rolls vinculados aplican 1d10 psíquico por cada 10% completo en fallo de Inteligencia, con desventaja estrictamente por encima de 50%. Usa la CD de EM elegida. | Confirmar visibilidad y que la corrupción procede del lanzador. Probar la tarjeta nativa y el flujo de Midi-QOL con 50%, 55% y 65%, cambiando la selección antes de pulsar daño. |
+| Domain Expansion: Theia Mania · p. 142 | El pulso selecciona criaturas sin distinguir bandos, comprueba que estén dentro de la apertura activa y registra una activación por asalto en combate. | El DJ pulsa en iniciativa 20, comprueba las defensas contra el impacto garantizado y aplica −1 a las tiradas por cada 10% completo mientras la criatura permanezca dentro. |
 
 ## Inventario por técnica
 
@@ -408,8 +416,8 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Madness Inducement | 1 | utility:Activate madness (3 CE, 1 minute); utility:Aura: add 5% Mental Corruption; utility:Add 10% Mental Corruption (manual adjustment); utility:Add 25% Mental Corruption (manual adjustment); utility:Paranoia: use the affected creature's JJK panel; save:Out of sight: WIS save (success: use “Reduce by 5%”); utility:Reduce Mental Corruption by 5% (after a successful save) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/madness-inducement_KdemmuLMMISHWRIP.json) |
-| Maximum: Rumination | 11 | save:Rumination (6 CE): 1d10 per 10% corruption | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-rumination_Rf5Hd5OWeGdCdMU0.json) |
-| Domain Expansion: Theia Mania | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: +5% corruption to all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-theia-mania_zSGeI3ieeQad8lzW.json) |
+| Maximum: Rumination | 11 | save:Rumination (6 CE): 1d10 per 10% corruption | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-rumination_Rf5Hd5OWeGdCdMU0.json) |
+| Domain Expansion: Theia Mania | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: +5% corruption to chosen creatures | Dominio genérico: resolver propiedades particulares | [JSON](../src/packs/jjk5e-techniques/domain-expansion-theia-mania_zSGeI3ieeQad8lzW.json) |
 
 ### Fate (5 spells)
 

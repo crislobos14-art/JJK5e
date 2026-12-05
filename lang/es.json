@@ -2541,7 +2541,10 @@
       "Down": "Bajar la Corrupción Mental un 5 %",
       "Paranoia": "Resolver Paranoia al inicio de tu turno",
       "AttackNearest": "Paranoia: usa tu acción para atacar a la criatura más cercana.",
-      "NoAttack": "Paranoia: juega tu turno con normalidad."
+      "NoAttack": "Paranoia: juega tu turno con normalidad.",
+      "EnhancementUnavailable": "Activa Madness Inducement, elige una criatura a la que golpeaste cuerpo a cuerpo y usa Madness Enhancement una vez por turno.",
+      "RuminationTarget": "Elige una criatura con Corrupción Mental dentro de 30 pies.",
+      "TheiaUnavailable": "Elige criaturas elegibles dentro de tu Theia Mania activo. Usa el pulso una vez por asalto."
     },
     "DamageReaction": {
       "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",

@@ -382,6 +382,105 @@ test("Shadow Manipulation skips Acrobatics in the user's domain and attaches an 
   assert.deepEqual([escape.turn, escape.rollType, escape.ability, escape.saveRemove], ["end", "save", "dex", true]);
 });
 
+test("Madness Enhancement uses the confirmed hit's scaling and locks after use on the same turn", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Madness Enhancement");
+  const caster = env.addActor({ items: [structuredClone(source), structuredClone(technique("Obsession and Insanity"))] });
+  caster.system.details.level = 11;
+  caster.system.attributes.prof = 4;
+  const victim = env.addActor();
+  const item = caster.items.find(value => value.name === source.name);
+  const id = source.flags.jjk5e.facelessActivities.enhancement;
+  const hit = { ...source.system.activities[id], id, item, actor: caster };
+  assert.equal(hit.useConditionText, undefined);
+  env.game.user.targets = new Set([{ actor: victim }]);
+  env.game.combat = { id: "fight", started: true, round: 1, turn: 0 };
+  assert.equal(env.jjk.facelessActivityAllowed(caster, hit), false);
+  await caster.createEmbeddedDocuments("ActiveEffect", [{ flags: { jjk5e: { madnessInducement: true } } }]);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, hit), true);
+  assert.equal(env.jjk.activityEnergyProfile(caster, hit, { scaling: 3 }).cost, 3);
+  await env.jjk.recordFacelessActivity(caster, hit);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, hit), false);
+  env.game.combat.turn++;
+  assert.equal(env.jjk.facelessActivityAllowed(caster, hit), true);
+  const marker = structuredClone(source.effects.find(effect => effect._id === hit.effects[0]._id));
+  marker.origin = item.uuid;
+  marker.flags.dnd5e = { scaling: 3 };
+  await victim.createEmbeddedDocuments("ActiveEffect", [marker]);
+  await env.settle();
+  assert.equal(env.jjk.corruptionTotalOf(victim), 20);
+});
+
+test("Rumination snapshots the selected creature's dice and gives disadvantage only to its linked save above 50%", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Maximum: Rumination");
+  const caster = env.addActor({ items: [structuredClone(source)] });
+  const victim = env.addActor();
+  const other = env.addActor();
+  const item = caster.items.find(value => value.name === source.name);
+  const id = source.flags.jjk5e.facelessActivities.rumination;
+  const activity = { ...source.system.activities[id], id, item, actor: caster };
+  assert.equal(env.jjk.activityEnergyProfile(caster, activity).cost, 6);
+  env.game.user.targets = new Set([{ actor: victim }]);
+  const card = { data: {} };
+  assert.equal(env.jjk.prepareRumination(caster, card), false);
+  await victim.setFlag("jjk5e", "mentalCorruption", { total: 50, rooted: true });
+  assert.equal(env.jjk.prepareRumination(caster, card), true);
+  assert.equal(card.data.flags.jjk5e.rumination.disadvantage, false);
+  await victim.setFlag("jjk5e", "mentalCorruption", { total: 65, rooted: true });
+  const update = {};
+  const temporary = { ...activity, item: { id: item.id }, toObject: () => structuredClone(source.system.activities[id]),
+    updateSource: changes => Object.assign(update, changes) };
+  assert.equal(env.jjk.prepareRumination(caster, card, temporary), true);
+  assert.equal(update["damage.parts"][0].custom.formula, "6d10");
+  assert.equal(item.system.activities[id].damage.parts[0].number, 1);
+  env.game.messages = new Map([["rumination", { flags: card.data.flags }]]);
+  const rollMessage = { data: { system: { origin: "rumination" } } };
+  await victim.setFlag("jjk5e", "mentalCorruption", { total: 25, rooted: true });
+  env.game.user.targets = new Set([{ actor: other }]);
+  const damage = { subject: activity, rolls: [{ parts: ["1d10", "2"] }] };
+  env.jjk.ruminationDamage(damage, rollMessage);
+  assert.deepEqual([...damage.rolls[0].parts], ["6d10", "2"]);
+  const chosenSave = { subject: victim }, unrelatedSave = { subject: other };
+  env.Hooks.call("dnd5e.preRollSavingThrowV2", chosenSave, {}, rollMessage);
+  env.Hooks.call("dnd5e.preRollSavingThrowV2", unrelatedSave, {}, rollMessage);
+  assert.equal(chosenSave.disadvantage, true);
+  assert.equal(unrelatedSave.disadvantage, undefined);
+});
+
+test("Theia Mania requires selected creatures inside its domain and records one pulse per round", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Domain Expansion: Theia Mania");
+  const caster = env.addActor({ items: [structuredClone(source)] });
+  const item = caster.items.find(value => value.name === source.name);
+  const id = source.flags.jjk5e.facelessActivities.theia;
+  item.system.activities[id].id = id;
+  const pulse = { ...item.system.activities[id], item, actor: caster };
+  const scene = { id: "theia", grid: { size: 100, distance: 5 }, tokens: [] };
+  env.game.scenes.set(scene.id, scene);
+  const target = { actor: env.addActor(), parent: scene, x: 0, y: 0, width: 1, height: 1, disposition: 1 };
+  scene.tokens.push(target);
+  env.game.user.targets = new Set([target]);
+  env.game.combat = { id: "fight", started: true, round: 1, turn: 0 };
+  assert.equal(env.jjk.facelessActivityAllowed(caster, pulse), false);
+  await env.jjk.setKindEffect(caster, "domain", { name: "Theia Mania", flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  await env.jjk.setDomain(caster, { open: true, openingId: "theia-1", domainItemUuid: item.uuid, sceneId: scene.id, x: 0, y: 0, radius: 30 });
+  assert.equal(env.jjk.domainOpen(caster), true);
+  assert.equal(env.jjk.canUseDomainActivity(caster, pulse), true);
+  target.x = 1000;
+  assert.equal(env.jjk.facelessActivityAllowed(caster, pulse), false);
+  target.x = 0;
+  assert.equal(env.jjk.facelessActivityAllowed(caster, pulse), true);
+  await env.jjk.recordFacelessActivity(caster, pulse);
+  assert.equal(env.jjk.facelessActivityAllowed(caster, pulse), false);
+  env.game.combat.round++;
+  assert.equal(env.jjk.facelessActivityAllowed(caster, pulse), true);
+});
+
 test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
   const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
   const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");
