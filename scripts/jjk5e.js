@@ -457,7 +457,7 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
     base = Math.ceil(base / 2);
   }
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
-  if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity.item)) return 0;
+  if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -595,7 +595,8 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
   const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
-    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity)));
+    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
+      || freeInOwnDomain(actor, activity?.item));
   const costsCE = nominal > 0 && !domainWaivesCE;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
@@ -20008,7 +20009,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 });
 Hooks.on("preUpdateItem", (item, changes, options) => {
   if (!item?.flags?.[MODULE_ID]?.cePool || !openCircuitOf(item.parent)) return;
-  if (foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eOpenCircuitBefore = Number(item.system?.uses?.spent) || 0;
+  if (Object.hasOwn(changes ?? {}, "system.uses.spent") || foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eOpenCircuitBefore = Number(item.system?.uses?.spent) || 0;
 });
 Hooks.on("updateItem", (item, changes, options, userId) => {
   if (userId !== game.user?.id || !("jjk5eOpenCircuitBefore" in (options ?? {}))) return;
@@ -20154,7 +20155,7 @@ Hooks.on("updateCombat", (combat, changes) => {
 /** «If an affected creature uses cursed energy while infected with a cursed bud, they lose hit points equal to your proficiency bonus.» */
 Hooks.on("preUpdateItem", (item, changes, options) => {
   if (!item?.flags?.[MODULE_ID]?.cePool || !cursedBudsOf(item.parent).length || BUD_DRAINING.has(item.parent?.uuid)) return;
-  if (foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eBudBefore = Number(item.system?.uses?.spent) || 0;
+  if (Object.hasOwn(changes ?? {}, "system.uses.spent") || foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eBudBefore = Number(item.system?.uses?.spent) || 0;
 });
 Hooks.on("updateItem", (item, changes, options, userId) => {
   if (userId !== game.user?.id || !("jjk5eBudBefore" in (options ?? {}))) return;
@@ -20354,6 +20355,8 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
 /** CT Reversals Negative Jin: the 3 negative charges are spent on the bearer's next damaging attack or technique. */
 Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
   const actor = data?.subject?.actor ?? data?.subject?.item?.actor;
+  // Healing rolls also fire this hook: only damage counts.
+  if (data?.subject?.type === "heal" || [rolls].flat().every((r) => ["healing", "temphp"].includes(r?.options?.type))) return;
   const spent = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negativeJin).map((e) => e.id) ?? [];
   if (!spent.length || !actor.isOwner) return;
   actor.deleteEmbeddedDocuments("ActiveEffect", spent).catch((err) => reportError("negative jin", err));

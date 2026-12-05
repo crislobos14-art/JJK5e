@@ -224,3 +224,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Fate:** flag de efecto `minLevel` (nivel del actor de origen) y `fate` (1 h con Strong Destiny a nivel 11).
 - **Overhaul G Warstaff:** `mangaPanel` cuenta segundos por lanzador (`secondsMarked`, límite prof). Las visiones exigen los segundos en los objetivos marcados.
 - **Overhaul Golden Hour:** límites de escalado de Majestic Pose y Blue Hour.
+- **Revisión de código (PR #147):** `freeInDomain` se aplica en `activityEnergyProfile` (`domainWaivesCE`) para que tampoco se cobren los pasos de escalado; Negative Jin ignora tiradas de curación; los hooks de reserva leen `system.uses.spent` también como clave plana.

@@ -46,3 +46,13 @@ test("Negative Jin is spent on the bearer's next damage roll", async () => {
   await env.settle();
   assert.equal([...foe.effects].length, 0);
 });
+
+test("Negative Jin is not spent by a healing roll", async () => {
+  const env = createEnv();
+  await env.boot();
+  const foe = env.addActor({ type: "npc", name: "Healer" });
+  await foe.createEmbeddedDocuments("ActiveEffect", [structuredClone(byId("LyztajWyOpeblwfk").effects[0])]);
+  env.Hooks.callAll("dnd5e.rollDamageV2", [{ total: 5, options: { type: "healing" } }], { subject: { type: "heal", actor: foe, item: {} } });
+  await env.settle();
+  assert.equal([...foe.effects].length, 1);
+});

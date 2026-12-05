@@ -30,3 +30,16 @@ test("Black Friday: Recreation costs no CE while the domain is open, other techn
 test("Threefold Affliction lists its free creation features", () => {
   assert.deepEqual(byId("Z4nVb185TCkskJ4R").flags.jjk5e.freeInDomain, ["Construct", "Cursed Creation", "Liquid Metal"]);
 });
+
+test("A free-in-domain feature also waives its scaling steps", async () => {
+  const env = createEnv();
+  await env.boot();
+  const tf = byId("Z4nVb185TCkskJ4R");
+  const a = env.addActor({ type: "character", name: "Builder", items: [
+    { name: tf.name, type: "feat", flags: tf.flags },
+    { name: "Construct", type: "feat", flags: { jjk5e: { technique: "Construction", ceCosts: { C: 2 }, ceSteps: { C: 1 } } } }] });
+  await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Domain", flags: { jjk5e: { kind: "domain" } } }]);
+  const item = [...a.items].find((i) => i.name === "Construct");
+  const profile = env.jjk.activityEnergyProfile(a, { id: "C", actor: a, item, consumption: { scaling: { allowed: true } } }, { scaling: 3 });
+  assert.equal(profile.cost, 0);
+});

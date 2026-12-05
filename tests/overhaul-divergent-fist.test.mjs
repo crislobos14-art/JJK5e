@@ -27,7 +27,7 @@ test("Divergent Flow stores the last hit and deals it again as necrotic; Extreme
   const doc = { ...fx, updateSource(u) { for (const [k, v] of Object.entries(u)) { const p = k.split("."); let o = this; while (p.length > 1) { const x = p.shift(); o = o[x] ??= {}; } o[p[0]] = v; } } };
   env.Hooks.call("preCreateActiveEffect", doc);
   assert.equal(doc.flags.jjk5e.divergentDamage, 13);
-  const { updateSource, ...data } = doc;
+  const { updateSource: _updateSource, ...data } = doc;
   await foe.createEmbeddedDocuments("ActiveEffect", [data]);
   await env.jjk.resolveDivergentFlow(foe, [...foe.effects]);
   assert.equal(JSON.stringify(hits), JSON.stringify([[{ value: 13, type: "necrotic" }]]));
