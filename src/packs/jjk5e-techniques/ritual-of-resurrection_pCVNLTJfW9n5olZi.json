@@ -28,9 +28,9 @@
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement)",
      "override": true
     },
     "consumption": {
@@ -72,7 +72,7 @@
    "technique": "Seance",
    "level": 6,
    "automation": "automated",
-   "rev": "c6c2668c5a"
+   "rev": "4720218ed2"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

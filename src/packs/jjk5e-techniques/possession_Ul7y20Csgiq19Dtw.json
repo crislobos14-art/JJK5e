@@ -27,9 +27,10 @@
     "name": "Possess (full turn, 8 CE)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement)",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -145,7 +146,7 @@
    },
    "automationNotes": "Willing or helpless target. Control its token; you keep your stats except its technique features and CE.",
    "automation": "automated",
-   "rev": "352329475c"
+   "rev": "1c36fd114b"
   }
  },
  "effects": [
