@@ -212,18 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — G Warstaff (relevo de Claude)
+## Cursed Technique Overhaul — Golden Hour (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «G Warstaff» (Warstaff, Highlighted Panels, Predictable Strikes, Precognition, Storyboard Dominion); *CT Reversals*, «G Warstaff Reversal: Backstory Flashback».
+Fuentes: *JJK 5e V.6*, «Golden Hour» (Golden Hour, Majestic Pose, Golden Week, Samsara Rewind, The World); *CT Reversals*, «Blue Hour / Leisure Time».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Warstaff · «Hitting a target more than once adds another 1 second … You can only see … equal to your proficiency bonus» | Los paneles se acumulaban sin límite | `mangaPanel`: un segundo por panel del mismo lanzador, con el límite de su competencia; el panel sobrante no se crea | Simulación |
-| Tabla de visiones · 1 s y 3 s | Las visiones se usaban sin segundos marcados | Las actividades de visión de 1 s y 3 s exigen objetivos con esos segundos del lanzador | Simulación |
+| Majestic Pose · «spend up to twice your proficiency bonus in cursed energy … one turn per three CE» | El valor de escalado llegaba a 2 × competencia turnos (hasta 6 × competencia EM) | Valor máximo = ⌊2 × competencia / 3⌋ (mínimo 1) | Test de la fórmula |
+| Blue Hour · «spend cursed energy up to twice your CE modifier … slowed for a turn for every 2 cursed energy» | El valor llegaba a 2 × modificador (hasta 4 × modificador de EM) | Valor máximo = modificador | Test de la fórmula |
 
-Sigue en manos del DJ: las ventajas y desventajas de las visiones (con Midi-QOL se aplican a todos, no solo al lanzador), la salvación de 2 s, las visiones de 4–6 s, Highlighted Panels, el crítico de Predictable Strikes, el rango crítico de Precognition, el límite de criaturas y el dominio.
+El resto de Golden Hour ya estaba automatizado: tiempo detenido, Golden Week y el turno completo. Sigue en manos del DJ: la duración de Blue Hour según los turnos pagados y su CD creciente, y Samsara Rewind.
 
-Pendiente en Foundry real: golpear dos veces a un objetivo con competencia +2, aplicar Ink tres veces (solo dos paneles) y probar la visión de 1 s (permitida) y la de 3 s (rechazada).
+Pendiente en Foundry real: con competencia +4, abrir Majestic Pose y comprobar que el diálogo ofrece como máximo 2 (6 EM).
 
 ## Inventario por técnica
 
