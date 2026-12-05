@@ -2709,7 +2709,8 @@
     },
     "Gate": {
       "Needs": "Needs an active effect: {names}.",
-      "Blocked": "Cannot be used while {name} is active."
+      "Blocked": "Cannot be used while {name} is active.",
+      "NeedsHurt": "Only while you are below your hit point maximum."
     },
     "Circuit": {
       "OpenBurn": "Open Circuit: {name} takes {dmg} necrotic damage for the cursed energy used."

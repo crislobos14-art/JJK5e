@@ -20531,3 +20531,13 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     await actor.applyDamage([{ value: roll.total, type: "necrotic" }], { jjk5eCertainDefeat: true });
   })().catch((err) => reportError("certain defeat", err));
 });
+
+/* ---- flags.jjk5e.needsHurt = [activity ids]: only while below the hit point maximum (V.6 Rotten Blood) ---- */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const ids = activity?.item?.flags?.[MODULE_ID]?.needsHurt;
+  if (!Array.isArray(ids) || !ids.includes(activity.id)) return;
+  const hp = (activity.actor ?? activity.item?.actor)?.system?.attributes?.hp;
+  if (!hp || Number(hp.value) < Number(hp.max)) return;
+  ui.notifications?.warn?.(t("Gate.NeedsHurt"));
+  return false;
+});

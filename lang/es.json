@@ -2709,7 +2709,8 @@
     },
     "Gate": {
       "Needs": "Requiere un efecto activo: {names}.",
-      "Blocked": "No se puede usar mientras {name} esté activo."
+      "Blocked": "No se puede usar mientras {name} esté activo.",
+      "NeedsHurt": "Solo mientras tengas menos PG que tu máximo."
     },
     "Circuit": {
       "OpenBurn": "Circuito abierto: {name} recibe {dmg} de daño necrótico por la energía maldita usada."
