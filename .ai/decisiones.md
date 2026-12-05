@@ -249,3 +249,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Sky Manipulation:** solo la activación de Spatial Shatter.
 - **Solo Forbidden Zone:** turno completo de Ritual Dance.
 - **Star Dictator:** revisado sin cambios.
+- **Star Rage:** duración de Virtual Mass en `preCreateActiveEffect` según el nivel del actor (flag `virtualMass` = factor).
