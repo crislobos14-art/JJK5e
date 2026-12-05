@@ -222,6 +222,12 @@ Fuentes: *JJK 5e V.6*, «Solo Forbidden Zone» (Forbidden Zone, Bless, Ritual Da
 
 Datos revisados sin cambios: Forbidden Zone, Bless, el +5 por EM de la Ritual Zone (`5 × JJKSCALING`, el valor es la EM gastada), el límite de modificador + competencia, Maximize Output y Depletion Zone. Sigue en manos del DJ: la EM temporal de los aliados, el límite extra de EM, el sellado de la zona y la EM perdida en Depletion Zone.
 
+## Cursed Technique Overhaul — Star Dictator (relevo de Claude, revisión sin cambios)
+
+Fuentes: *JJK 5e V.6*, «Star Dictator» (Minor Star Shikigami, Pseudo-Domain Constitution, Major Star Shikigami, Army of the Dictator, Divine Mandate) y sus dotes (Judicial Amputation, Tyrant Shikigami, Domineering Shikigami); *CT Reversals*, «Star Guardian».
+
+Revisado contra el manual sin cambios: 1 EM por estrella menor hasta la competencia, el dado del pseudo-dominio por estrella (d6 → d8 → d10) con salvación de DES a mitad, la estrella mayor (6 EM), Judicial Amputation (tabla de extremidades automática) y los tamaños de Tyrant Shikigami. Sigue en manos del DJ: los actores de las estrellas (no hay actividad `summon`), el radio según las estrellas en órbita, el pseudo-dominio especial, el anti-dominio de Star Guardian y el dominio.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)

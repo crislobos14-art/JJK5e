@@ -248,3 +248,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Shrine:** límite de Assemble.
 - **Sky Manipulation:** solo la activación de Spatial Shatter.
 - **Solo Forbidden Zone:** turno completo de Ritual Dance.
+- **Star Dictator:** revisado sin cambios.
