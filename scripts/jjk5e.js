@@ -20012,3 +20012,37 @@ Hooks.on("updateItem", (item, changes, options, userId) => {
     .then(() => chat(actor, `<p><i class="fas fa-bolt"></i> ${t("Circuit.OpenBurn", { name: esc(actor.name), dmg })}</p>`))
     .catch((err) => reportError("open circuit", err));
 });
+
+/* ======================================================================================================== */
+/*  Cursed Corpse Creation — Imbuement moves your cursed energy into a corpse's core                          */
+/* ======================================================================================================== */
+const IMBUE_CORE = "KqygVhuTM4tZcTPS";
+/** V.6 Imbuement: «grant it any amount of your cursed energy», capped by what the core can still hold. */
+function imbueAmount(want, available, coreFree) {
+  return Math.max(0, Math.min(Math.floor(Number(want) || 0), Math.floor(Number(available) || 0), Math.floor(Number(coreFree) || 0)));
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== IMBUE_CORE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  (async () => {
+    const target = [...(game.user?.targets ?? [])][0]?.actor;
+    const corePool = findPool(target);
+    if (!target || target === actor || !corePool) return ui.notifications?.warn?.(t("Corpse.NoCore"));
+    if (!target.isOwner) return ui.notifications?.warn?.(t("Corpse.NotYours"));
+    const free = poolMax(corePool) - poolValue(corePool);
+    const have = poolValue(findPool(actor));
+    const want = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { resizable: true, title: t("Corpse.Title") },
+      content: `<p>${t("Corpse.Prompt", { name: esc(target.name), free, have })}</p><input type="number" name="amount" min="1" max="${Math.min(free, have)}" value="${Math.min(free, have)}">`,
+      ok: { label: t("Corpse.Imbue"), callback: (_ev, button) => Number(button.form?.elements?.amount?.value) || 0 } });
+    const n = imbueAmount(want, have, free);
+    if (!n) return;
+    const before = poolValue(findPool(actor));
+    if ((await spendCE(actor, n, t("Corpse.Imbued", { name: target.name, n }))) === false) return;
+    // The core receives what was actually paid (a discount such as Six Eyes does not create energy).
+    const paid = Math.round((before - poolValue(findPool(actor))) * 1000) / 1000;
+    const given = paid > 0 ? Math.min(n, Math.floor(paid + 1e-6)) : n;
+    if (given > 0) await spendCE(target, -given, t("Corpse.Imbued", { name: target.name, n: given }));
+  })().catch((err) => reportError("imbue core", err));
+});

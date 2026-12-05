@@ -2713,6 +2713,14 @@
     },
     "Circuit": {
       "OpenBurn": "Circuito abierto: {name} recibe {dmg} de daño necrótico por la energía maldita usada."
+    },
+    "Corpse": {
+      "NoCore": "Selecciona como objetivo un cadáver maldito con reserva de energía maldita (su núcleo) para imbuirlo.",
+      "NotYours": "Solo puedes imbuir un cadáver maldito que controles.",
+      "Title": "Imbuir un núcleo maldito",
+      "Prompt": "Energía maldita para {name} (su núcleo admite {free}; tienes {have}):",
+      "Imbue": "Imbuir",
+      "Imbued": "{n} de EM imbuida en {name}"
     }
   }
 }

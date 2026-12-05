@@ -212,18 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Cursed Circuitry (relevo de Claude)
+## Cursed Technique Overhaul — Cursed Corpse Creation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Cursed Circuitry» (Circuit, Pure Energy Efficiency, High Performance Circuit, Circuit Breaker, Deus ex Machina); *CT Reversals*, «Cursed Circuitry Reversal: Open Circuit».
+Fuentes: *JJK 5e V.6*, «Cursed Corpse Creation» (Core, Imbuement, Body, Corpse Tactics, Mutation, Prized Creation, Perfect Creations). No tiene reversión en *CT Reversals*.
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Open Circuit · «the target takes your CE modifier in necrotic damage for every cursed energy they use for 1 hour» | El efecto estaba vacío: el objetivo gastaba EM sin recibir daño | El efecto lleva `openCircuit` y guarda el modificador de EM del lanzador. Cada aumento de `uses.spent` en la reserva del objetivo le aplica ese daño necrótico por EM | Simulación de `updateItem` (gasto y recuperación) |
-| Circuit Breaker · «your Circuit now lasts for 8 hours» | La nota pedía cambiar la duración a mano | Al crear un efecto `circuit` de un usuario con Circuit Breaker, la duración pasa a 8 horas | Simulación de `preCreateActiveEffect` |
+| Imbuement · «grant it any amount of your cursed energy. However … it has a maximum amount it can handle» | La actividad no hacía nada; la nota pedía descontar la EM a mano | Al usarla con un cadáver maldito propio como objetivo (un actor con su reserva de EM como núcleo), un diálogo pide la cantidad. Se descuenta del creador y se suma al núcleo, con el límite de su espacio libre; el núcleo recibe lo realmente pagado | Simulación (con y sin objetivo) |
 
-Datos revisados sin cambios: la reducción de coste y el ahorro de 1 EM por cada 5 (ya en `circuitCost`), las mejoras de objeto de High Performance y el Circuit permanente de Deus ex Machina. Sigue en manos del DJ: el doble efecto por EM en rasgos que escalan, el +5d10 de Circuit Breaker en el siguiente golpe y el drenaje de Deus ex Machina en la iniciativa 20.
+Sigue en manos del DJ: la construcción (costes, tiempos, puntuaciones), el gasto diario, las tácticas, las mutaciones y Prized Creation, porque son creación de hoja.
 
-Pendiente en Foundry real: aplicar Open Circuit a un PNJ con reserva de EM, gastar 3 de EM y comprobar el daño (y que recuperar EM no hace daño). Con la autoridad de EM activa, el daño debe aplicarse una sola vez.
+Pendiente en Foundry real: marcar como objetivo un cadáver con reserva de 25 y 10 de EM gastados, imbuir 30 y comprobar que recibe 10 y que el creador paga 10. Comprobar también con la autoridad de EM activa.
 
 ## Inventario por técnica
 

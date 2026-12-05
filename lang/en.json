@@ -2713,6 +2713,14 @@
     },
     "Circuit": {
       "OpenBurn": "Open Circuit: {name} takes {dmg} necrotic damage for the cursed energy used."
+    },
+    "Corpse": {
+      "NoCore": "Target one cursed corpse with a cursed energy pool (its core) to imbue it.",
+      "NotYours": "You can only imbue a cursed corpse you control.",
+      "Title": "Imbue a cursed core",
+      "Prompt": "Cursed energy to give {name} (its core can take {free}; you have {have}):",
+      "Imbue": "Imbue",
+      "Imbued": "Imbued {n} CE into {name}"
     }
   }
 }
