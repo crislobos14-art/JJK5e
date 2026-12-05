@@ -212,6 +212,20 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
+## Cursed Technique Overhaul — Starlight Symphony (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Starlight Symphony» (Cursed Fog, Kitsune Creation, Living Fog, Inari, Heaven and Earth) y sus dotes (Fox Fire, Maximum: Fog of Exorcism, Enduring Shikigami); *CT Reversals*, «Dark Fog».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Cursed Fog · «You create 10 feet of fog around yourself for each cursed energy» | La plantilla era siempre de 10 pies; había que agrandarla a mano | Flag genérico `radiusPerStep`: el radio = 10 pies × valor de escalado (en `preActivityConsumption`) | Simulación |
+| Dark Fog · «up to twice your Cursed Energy modifier … 10 feet of fog for every 2 cursed energy … four times at 6th level» | El valor llegaba a 2 × modificador (el doble de EM) y el radio no crecía | Valor máximo = modificador (2 × desde el nivel 6) y radio por paso | Test de la fórmula |
+| Inari · «as a full turn action … Inari disappears after 1 minute» | Acción normal sin duración | Turno completo y 1 minuto | Datos y test |
+
+Datos revisados sin cambios: Kitsune Creation (2 EM, hasta competencia), Living Fog, el dominio y las dotes Fox Fire y Fog of Exorcism. Sigue en manos del DJ: los zorros e Inari como actores, la invisibilidad extra de Living Fog y Enduring Shikigami.
+
+Nota de rama: el PR #148 se fusionó antes de sus 5 últimos commits (Sky Manipulation, Solo Forbidden Zone, Star Dictator y Star Rage); esta rama los incluye. El agregado `data/` ya no lleva `_key` en los efectos.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)

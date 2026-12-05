@@ -20557,3 +20557,11 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   const rounds = virtualMassRounds(actor, factor);
   effect.updateSource?.({ "duration.rounds": rounds, "duration.seconds": rounds * 6 });
 });
+
+/* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  const per = Number(activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id]);
+  if (!(per > 0) || !activity.target?.template?.type) return;
+  const value = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
+  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(per * value) });
+});

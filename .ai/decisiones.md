@@ -250,3 +250,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Solo Forbidden Zone:** turno completo de Ritual Dance.
 - **Star Dictator:** revisado sin cambios.
 - **Star Rage:** duración de Virtual Mass en `preCreateActiveEffect` según el nivel del actor (flag `virtualMass` = factor).
+- **Starlight Symphony:** flag `radiusPerStep` para plantillas que crecen con el valor de escalado. El agregado `data/*.json` no guarda `_key` en efectos (`/home/claude/audit/sync.py` sincroniza desde `src`).
