@@ -14515,7 +14515,7 @@ function usesScalingToken(activity) {
   if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && (e.flags?.[MODULE_ID]?.madnessPerStep || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -14551,8 +14551,14 @@ function resolveOverTimeDC(effect, data) {
     .replaceAll("JJKSCALING", String(originScaling(effect)))
     .replaceAll("JJKCESAVE", ceSaveAbility(effect))
     .replace(/JJKBEST_([a-z]{3})_([a-z]{3})/g, (m, a, b) => bestSaveAbility(effect, a, b));
-  const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
-    ? { ...c, value: sub(c.value) } : c));
+  // flags.jjk5e.itemSwap = { item, values: { changeKey: value } }: an owned feature replaces those values (V.6 Maximum: Blitz).
+  const swap = effect.flags?.[MODULE_ID]?.itemSwap;
+  const swapVals = swap?.item && swap.values && effect.parent.items?.some?.((i) => baseName(i) === swap.item) ? swap.values : null;
+  const fix = (list) => (list ?? []).map((c) => {
+    const value = swapVals && c?.key in swapVals ? swapVals[c.key] : c?.value;
+    if (typeof value === "string" && ORIGIN_TOKENS.test(value)) return { ...c, value: sub(value) };
+    return value === c?.value ? c : { ...c, value };
+  });
   const upd = {};
   if (effect.flags?.[MODULE_ID]?.lightFall && CONFIG.DND5E?.damageTypes?.falling) {
     const changes = effChanges(effect);
@@ -14603,10 +14609,17 @@ function resolveOverTimeDC(effect, data) {
       upd["duration.units"] = "rounds";
     } else upd["duration.rounds"] = rounds;
   }
+  if (effect.flags?.jjk5e?.durationPerScaling) {
+    // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
+    const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
+    if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
+    else upd["duration.rounds"] = rounds;
+  }
+  const needsFix = (list) => list?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)) || (swapVals && c?.key in swapVals));
   const top = data?.changes ?? effect?._source?.changes;
-  if (top?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd.changes = fix(top);
+  if (needsFix(top)) upd.changes = fix(top);
   const sys = data?.system?.changes ?? effect?._source?.system?.changes;
-  if (sys?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd["system.changes"] = fix(sys);
+  if (needsFix(sys)) upd["system.changes"] = fix(sys);
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
 

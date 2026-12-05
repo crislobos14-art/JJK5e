@@ -212,17 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Tool Manipulation (relevo de Claude), y dotes de Teleportation y Technique Extermination
+## Cursed Technique Overhaul — Triple Core (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Tool Manipulation» (Guided Control, Floating Tool, Wind Scythe, Tool Improvement) y las dotes de técnica de Teleportation y Technique Extermination; *CT Reversals*, «Creature Manipulation».
+Fuentes: *JJK 5e V.6*, «Triple Core» (First Core, Triple Threat, Upgraded Form, Core Exhaustion, dominio) y sus dotes de técnica; *CT Reversals*, «Core Reversal».
 
-- **Nuevo `flags.jjk5e.costWithItem`:** `{ actividad: { items: [nombres], cost?, minusCEMod? } }`. Si el actor tiene uno de esos rasgos, el coste base baja a `cost` o se reduce en el mod. de EM (mínimo 1).
-- **Floating Tool:** cuesta 1 EM con Floating Tool Improvement (antes siempre 2; el nombre decía «1 CE at 6th»).
-- **Perfected Teleport (dote):** teletransportarse cuesta 1 EM (Teleport, la reacción de Improved Teleport y el teletransporte forzado de Mastered Teleport) y lanzar Teleport cuesta 8 − mod. de EM. Antes había que ajustarlo a mano.
-- **Blessed Blow (dote):** era una acción sin escalado. Ahora es un añadido «al impactar» (activación especial) que sube 1d12 por cada EM extra, hasta gastar en total tu mod. de EM.
-- **Sword of Michael (dote):** su efecto «Extinguished» también lleva `noCE`, igual que Extinguishment.
-- Sigue en manos del DJ: la duración de 1 hora por EM de Guided Control (el efecto dura 1 hora), el +1 EM de Wind Scythe lanzado desde una Floating Tool y el empuje.
-- Revisado sin cambios: Wind Scythe (3d10, 6d10 y derribo en el 11.º), Creature Manipulation, Eyes in the Skies, Tools of the Craft, Tsukumogami, Offensive Shunt, Soul Swap y las dotes de Straw Doll Technique.
+- **Divebomb:** el manual da +10 pies de velocidad por EM gastada. El efecto usaba `10 × (JJKSCALING + 1)`, pero `JJKSCALING` ya es la EM gastada (1 + pasos extra), así que daba 10 pies de más. Ahora es `10 × JJKSCALING`.
+- **Maximum: Blitz (dote):** «en su lugar» +15 pies por EM y +4 a la CA. Antes era un interruptor de +4 CA que se sumaba al +2 de Divebomb (+6) y dejaba la velocidad igual. Ahora el efecto de Divebomb lleva `flags.jjk5e.itemSwap`: si tienes la dote, sus valores pasan a `15 × JJKSCALING` y `+4`. Se quitó el interruptor.
+- **Unblockable Blows:** cuesta 1 EM fija; tenía el escalado activado sin coste por paso.
+- **Nuevo `flags.jjk5e.itemSwap`** `{ item, values: { clave: valor } }`: un rasgo propio cambia esos valores al crear el efecto.
+- **Nuevo `flags.jjk5e.durationPerScaling`** (rondas por EM gastada). Lo usa **Guided Control** (Tool Manipulation): el imbuido dura 1 hora por EM gastada (antes siempre 1 hora).
+- Sigue en manos del DJ: el daño extra por moverse en línea recta (Divebomb y Blitz), una sola forma activa a la vez y perder la forma una semana con Core Exhaustion.
+- Revisado sin cambios: Energy Blast (2d6 por EM hasta el mod.), Defensive Form (PG temporales = 2 × EM actual), Upgraded Form, Core Reversal, Fortress, Blast Away y Crippling Strikes.
 
 ## Inventario por técnica
 

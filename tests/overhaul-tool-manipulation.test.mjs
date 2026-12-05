@@ -17,3 +17,15 @@ test("Floating Tool costs 1 CE with Floating Tool Improvement, 2 without", async
   const better = env.addActor({ type: "npc", name: "Better", items: [item(doc("mSD3lm8nPAmP6Uez")), item(doc("dODAFTjp3chNe4Qs"))] });
   assert.equal(env.jjk.activityCost(act(better), better), 1);
 });
+
+test("Guided Control: the imbuement lasts 1 hour per CE spent", async () => {
+  const env = createEnv();
+  await env.boot();
+  const gc = doc("st3cozIWTsDaaE5B");
+  const a = env.addActor({ type: "npc", name: "Imbuer", items: [{ name: gc.name, type: "feat", flags: { ...gc.flags, jjk5e: { ...gc.flags.jjk5e, lastScaling: 3 } } }] });
+  const item = [...a.items].find((i) => i.name === "Guided Control");
+  const fx = gc.effects.find((e) => e.name === "Imbued tool");
+  let out = {};
+  env.jjk.resolveOverTimeDC({ parent: a, flags: fx.flags, origin: item.uuid, changes: fx.changes, _source: { changes: fx.changes }, updateSource: (u) => { out = u; } }, { changes: fx.changes });
+  assert.equal(out["duration.value"] ?? out["duration.rounds"], 1800);
+});
