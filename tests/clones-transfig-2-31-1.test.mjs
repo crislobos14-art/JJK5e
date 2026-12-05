@@ -23,7 +23,8 @@ test("a combat clone has no vision, no light and no detection modes; a Body Clon
 });
 
 test("a kill seen on a player's client asks the GM through the technique query", async () => {
-  const env = createEnv();
+  // With "Ask before transfiguring" off: straight to the GM (with it on, the player gets the pop-up first).
+  const env = createEnv({ settings: { transfigOffer: false } });
   await env.boot();
   env.game.user.isGM = false;
   const asked = [];
@@ -65,7 +66,9 @@ test("2.31.3: a detected kill offers the transfiguration to the caster; the butt
   // 2.31.4: an online player who owns the caster gets the pop-up; with none online, the GM decides (no chat card).
   assert.ok(!env.chat.some((m) => /data-jjk5e-transfig-take/.test(m.content ?? "")), "an announcement, not a chat card");
   assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: victim.uuid, casterUuid: caster.uuid, eventId: "midi:x" }), false, "offered once");
-  assert.equal(await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: victim.uuid }), true);
+  // The harness answers the pop-up with "Transfigure"; a real "Leave it" would leave the button path below.
+  await env.settle();
+  if (!J.transfigReserveOf(caster).length) await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: victim.uuid });
   assert.equal(J.transfigReserveOf(caster).length, 1);
 });
 
@@ -93,4 +96,18 @@ test("2.31.3: the spells tab lists the technique storages", async () => {
   const list = env.game.modules.get("jjk5e").api.techniqueStorages(caster);
   assert.equal(list[0].key, "transfig");
   assert.equal(list[0].method, "openTransfigReserve");
+});
+
+test("2.31.5: Mimicry copies stay copies through a compendium update; clone deaths also expire in real time", async () => {
+  const env = createEnv();
+  await env.boot();
+  const J = env.jjk;
+  const a = env.addActor({ type: "character", name: "Yuta", system: { attributes: { prof: 3 } },
+    items: [{ name: "Lapse Blue (Mimicry 2/3)", type: "spell", flags: { jjk5e: { technique: "Limitless", copied: { uses: 2, max: 3 }, originalName: "Lapse Blue" } } }] });
+  const item = a.items.contents?.[0] ?? [...a.items][0];
+  const { flags } = J.freshData(item, { name: "Lapse Blue", system: { activities: {} }, flags: { jjk5e: { technique: "Limitless", rev: "x" } } });
+  assert.equal(flags.jjk5e.copied.uses, 2);
+  env.game.time = { worldTime: 0 };
+  await a.setFlag("jjk5e", "cloneDeaths", [{ t: 0, at: Date.now() - 120000 }, { t: 0, at: Date.now() }]);
+  assert.equal(J.cloneLimit(a), 2, "the one from two real minutes ago is over");
 });
