@@ -24,12 +24,13 @@
    "g0crIV5HS69T5PLs": {
     "_id": "g0crIV5HS69T5PLs",
     "type": "attack",
-    "name": "Action (6 CE)",
+    "name": "Spatial Shatter (6 CE, replaces an attack)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "Replaces one attack on your turn",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -170,7 +171,7 @@
     "Sky Manipulation"
    ],
    "automation": "automated",
-   "rev": "357a76f26c"
+   "rev": "97a1f1d611"
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",

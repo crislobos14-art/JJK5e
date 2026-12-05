@@ -167,7 +167,16 @@
    },
    "automationNotes": "Mass 2+: a creature within 5 ft also saves or takes half; 3: speed halved; 4: speed 0. Can't reactivate until the duration ends.",
    "automation": "automated",
-   "rev": "c97f1ba8f7"
+   "rev": "509c9f399c",
+   "blockedBy": {
+    "names": [
+     "Virtual Mass",
+     "Mass Decrease"
+    ],
+    "activities": [
+     "cuxPRyAQGDEgB5Up"
+    ]
+   }
   }
  },
  "effects": [
@@ -214,7 +223,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Star Rage"
+     "technique": "Star Rage",
+     "virtualMass": 1
     }
    },
    "_key": "!items.effects!IqCosBDfGxvNyaCw.Y1hWTrM6ggWQfonk"

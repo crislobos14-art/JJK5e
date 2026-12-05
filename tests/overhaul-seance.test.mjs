@@ -13,3 +13,9 @@ test("Seance, the resurrection ritual and Possession are full-turn actions", () 
     assert.match(a.activation.condition, /^Full-turn/);
   }
 });
+
+test("Ritual Dance (Solo Forbidden Zone) is a full-turn action", () => {
+  const a = act("uhroQuF4Rbd2kMyx", "3OANy2KyMvwhz2io");
+  assert.equal(a.activation.type, "special");
+  assert.match(a.activation.condition, /^Full-turn/);
+});

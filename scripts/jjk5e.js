@@ -20541,3 +20541,19 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   ui.notifications?.warn?.(t("Gate.NeedsHurt"));
   return false;
 });
+
+/* ======================================================================================================== */
+/*  Star Rage — Virtual Mass lasts CE-mod rounds (×2 at 3rd, ×3 at 11th, ×4 at 18th); Decrease lasts double  */
+/* ======================================================================================================== */
+function virtualMassRounds(actor, factor = 1) {
+  const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  const mult = level >= 18 ? 4 : level >= 11 ? 3 : level >= 3 ? 2 : 1;
+  return Math.max(1, mult * Math.max(1, ceMod(actor))) * Math.max(1, Number(factor) || 1);
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const factor = effect.flags?.[MODULE_ID]?.virtualMass;
+  const actor = effect.parent;
+  if (!factor || actor?.documentName !== "Actor") return;
+  const rounds = virtualMassRounds(actor, factor);
+  effect.updateSource?.({ "duration.rounds": rounds, "duration.seconds": rounds * 6 });
+});
