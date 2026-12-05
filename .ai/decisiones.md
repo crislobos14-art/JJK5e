@@ -195,3 +195,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Ryu e Inauspicious Beast Banishment:** marcar el tiempo de Ryu por separado de la orden de acción adicional. La reversión ofrece las dos activaciones del manual y el DJ elige a los invocadores que hacen la salvación.
 - **Black Bird Manipulation:** el contador inicial de tres cuervos respeta valores anteriores del actor. Omen of Death comprueba si el objetivo seleccionado está asustado en el flujo de ataque. La protección de White Bird marca a los aliados elegidos y el DJ aplica el beneficio a las salvaciones pertinentes.
 - **Black Box:** validar el tope de refuerzos antes de cobrar y volver a usarlo al registrar el cubo. Las barreras Dark Cube y Glass Box toman la CD de EM. Glass Weakening conserva las debilidades de la barrera cuando el tamaño alcanza su máximo de 20 pies.
+- **Overhaul Blood Manipulation (rama `claude/overhaul-blood-manipulation`):**
+  - Convergence cargada se guarda en `flags.jjk5e.convergence = { n }` (como máximo 2) y se aplica en `preUseActivity` a la copia de uso con `updateOutputActivity`. Se gasta en `postUseActivity` con `usageConfig.jjk5eConverged`.
+  - El flag genérico de efecto `maxSize` (tamaño de dnd5e) rechaza aplicar el efecto a objetivos mayores.
+  - Los efectos que quitan la técnica usan `noTechnique` (ya aplicado por `vowBlocksUsage`).
