@@ -74,6 +74,24 @@ test("2.22 · rules: duration gives rounds, declared limit and uniqueness refuse
   assert.match(S.limitReason(w.engine.readRegistry(yuta), { itemId: "x", profileUuid: "Actor.src", rules: S.summonRules(u, activity(u)) }), /already/);
 });
 
+test("Ten Shadows summons expire after one world hour even if their initial encounter is over", async () => {
+  const w = world();
+  const summoner = w.actor("Megumi");
+  const it = item();
+  it.flags.jjk5e.technique = "Ten Shadows";
+  game.time.worldTime = 1200;
+  game.combats.push({ id: "C", started: true, round: 2, scene: { id: "S" } });
+  const dog = await summonOne(w, summoner, it, activity(it, { units: "hour", value: "1" }));
+  const ritual = await summonOne(w, summoner, it, activity(it, { units: "spec", special: "Until the ritual ends" }));
+  game.combats.length = 0;
+  await w.run("updateWorldTime", 4799);
+  assert.ok(w.scene.tokens.includes(dog));
+  await w.run("updateWorldTime", 4800);
+  assert.equal(w.engine.readRegistry(summoner).entries[dog.flags.jjk5e.summon.id].state, "expired");
+  assert.equal(w.scene.tokens.includes(dog), false);
+  assert.ok(w.scene.tokens.includes(ritual));
+});
+
 test("2.22 · lifecycle: deleted token = dismissed, 0 HP = destroyed, expiry in rounds, combat end, summoner death, rest", async () => {
   const w = world(); const yuta = w.actor("Yuta");
   const a = await summonOne(w, yuta, item(), activity(item()));

@@ -8,6 +8,94 @@ const { documents } = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.
 const technique = name => documents.find(item => item.name === name);
 const activities = item => Object.values(item.system.activities);
 
+test("Offensive Infinity and Reversal Red obey the chosen CE cap and use the correct damage at base and scaled cost", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { abilities: { wis: { value: 16 }, cha: { value: 20 } } },
+    flags: { jjk5e: { ceAbility: "wis" } } });
+  const offensive = technique("Offensive Infinity");
+  const red = technique("Reversal Red");
+  const plans = [[offensive, "080Ss5xCYIYFDac7", 2, 2, 3], [offensive, "hmDEOeOosWC6PZ1p", 3, 3, 3],
+    [red, "douy3a4rcRjk6FVc", 4, 2, 6]];
+  for (const [item, id, dice, extra, cap] of plans) {
+    const activity = { ...item.system.activities[id], id, item };
+    const parts = activity.damage.parts;
+    assert.deepEqual(parts.map(part => [part.number, part.denomination, part.scaling.mode, part.scaling.number]),
+      [[dice, 8, "whole", extra]]);
+    assert.equal(activity.damage.onSave, "half");
+    assert.deepEqual(activity.save.dc, { calculation: "", formula: "@jjk.cedc" });
+    assert.equal(activity.consumption.scaling.max, "max(0, @jjk.cemod - 1)");
+    const profile = scaling => env.jjk.activityEnergyProfile(actor, activity, { scaling });
+    assert.equal(profile(0).cost, cap === 6 ? 2 : 1);
+    assert.equal(profile(2).cost, cap);
+    assert.equal(profile(2).blocked, null);
+    assert.equal(profile(3).blocked, "invalid");
+  }
+});
+
+test("Ten Shadows has a free hostile ritual, a tamed paid path, and a GM override", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Trial");
+  const actor = env.addActor({ items: [structuredClone(source),
+    { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "30", spent: 0 } } }] });
+  const item = actor.items.find(value => value.name === source.name);
+  const rules = source.flags.jjk5e.tenShadowsTrial;
+  const first = "CgMIB2UA7oyD1B7b";
+  const ritual = { ...source.system.activities[rules.ritual], id: rules.ritual, actor, item };
+  const paid = { ...source.system.activities[first], id: first, actor, item };
+  const profile = ritual.profiles.find(entry => rules.profiles[entry._id] === "Gama");
+  assert.equal(ritual.profiles.length, 9);
+  for (const name of Object.values(rules.paid)) assert.ok(Object.values(rules.profiles).includes(name));
+  assert.equal(ritual.range.value, "30");
+  assert.equal(env.jjk.activityEnergyProfile(actor, ritual).cost, 0);
+  assert.equal(env.jjk.activityEnergyProfile(actor, paid).cost, 1);
+  env.game.user.isGM = false;
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", paid, {}), false);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", paid, {}), false);
+  assert.equal(env.Hooks.call("dnd5e.preSummon", ritual, profile), true);
+  const opts = { tokenUpdates: { disposition: 1, actorLink: true } };
+  assert.equal(env.Hooks.call("dnd5e.preSummonToken", ritual, profile, opts), true);
+  assert.equal(opts.tokenUpdates.disposition, -1);
+  assert.equal(opts.tokenUpdates.actorLink, false);
+  assert.equal(opts.tokenUpdates.flags.jjk5e.tenShadowsRitual, true);
+  await actor.setFlag("jjk5e", "techTrackers", { shadows: { list: { Gama: "tamed" } } });
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", paid, {}), true);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", paid, {}), true);
+  assert.equal(env.Hooks.call("dnd5e.preSummon", ritual, profile), false);
+  env.game.user.isGM = true;
+  assert.equal(env.Hooks.call("dnd5e.preSummon", ritual, profile), true);
+});
+
+test("Ten Shadows counts two Divine Dogs and the rabbit swarm as groups across different items", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { details: { level: 3 } } });
+  const dogs = technique("Divine Dogs"), trial = technique("Trial");
+  const activity = (item, id) => ({ ...item.system.activities[id], id, item, actor });
+  const oneDog = activity(dogs, "mcfefVYZhnhS45Sw");
+  const twoDogs = activity(dogs, "ajQ0RdpMMz5EBr4j");
+  const gama = activity(trial, "CgMIB2UA7oyD1B7b");
+  const rabbit = activity(trial, "y1WkAUYBMEjnrzyj");
+  await actor.setFlag("jjk5e", "techTrackers", { shadows: { list: { Gama: "tamed", "Rabbit Escape": "tamed" } } });
+  const entry = (id, activityId, state = "active") => ({ id, state, activityId, technique: "Ten Shadows" });
+  const live = {
+    dog1: entry("dog1", oneDog.id),
+    rabbit1: entry("rabbit1", rabbit.id),
+    opposed: entry("opposed", trial.flags.jjk5e.tenShadowsTrial.ritual),
+    gone: entry("gone", gama.id, "dismissed")
+  };
+  await actor.setFlag("jjk5e", "summonRegistry", { entries: live });
+  env.game.user.isGM = false;
+  assert.equal(env.Hooks.call("dnd5e.preSummon", oneDog, oneDog.profiles[0]), true, "the second dog does not take a third slot");
+  assert.equal(env.Hooks.call("dnd5e.preSummon", twoDogs, twoDogs.profiles[0]), false, "only two dogs total");
+  assert.equal(env.Hooks.call("dnd5e.preSummon", gama, gama.profiles[0]), false);
+  assert.equal(env.Hooks.call("dnd5e.preSummon", rabbit, rabbit.profiles[0]), false, "one rabbit swarm");
+  live.rabbit1.state = "dismissed";
+  await actor.setFlag("jjk5e", "summonRegistry", { entries: live });
+  assert.equal(env.Hooks.call("dnd5e.preSummon", gama, gama.profiles[0]), true, "ritual opponents and dismissed summons do not count");
+});
+
 test("Limitless distinguishes the reaction from the 2 CE upkeep and scales the pull radius and damage", async () => {
   const infinity = technique("Infinity");
   const reaction = activities(infinity).find(activity => activity.activation.type === "reaction");

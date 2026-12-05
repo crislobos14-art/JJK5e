@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(0, @jjk.cemod - 1)"
      }
     },
     "range": {
@@ -64,8 +64,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -83,12 +83,16 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
     },
-    "effects": []
+    "effects": [],
+    "description": {
+     "chatFlavor": "Launch on a failure: 20 ft per 2 CE. Launch on a success: 10 ft per 2 CE. On collision, resolve the remaining distance as falling damage and apply prone."
+    }
    },
    "ZiuBeW7MdsFDONgb": {
     "_id": "ZiuBeW7MdsFDONgb",
@@ -147,9 +151,12 @@
      ]
     ]
    },
-   "automationNotes": "Launch 20 ft per 2 CE, half on a success. Resolve any remaining-distance fall damage at the collision and use the collision activity to apply prone.",
+   "automationNotes": "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The GM resolves launch distance and collision damage. Use Collision to apply prone.",
    "automation": "partial",
-   "rev": "8886bcc424"
+   "rev": "52a60d2b87",
+   "ceModCaps": {
+    "douy3a4rcRjk6FVc": 2
+   }
   }
  },
  "effects": [

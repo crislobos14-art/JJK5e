@@ -18,8 +18,8 @@
   "activities": {
    "GIb9Yt3s4aeTqp4K": {
     "_id": "GIb9Yt3s4aeTqp4K",
-    "type": "utility",
-    "name": "Action",
+    "type": "summon",
+    "name": "Begin a solo taming ritual (free)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -34,21 +34,147 @@
      },
      "spellSlot": false
     },
+    "duration": {
+     "units": "spec",
+     "special": "Until the ritual ends",
+     "override": true
+    },
     "range": {
      "value": "30",
      "units": "ft",
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
-    "duration": {
-     "units": "inst",
-     "override": true
+    "bonuses": {},
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": false,
+     "disposition": false,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "ZEXgV6ASImVHifZX",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Gama",
+      "types": [],
+      "uuid": "Actor.tMGu9BVVfpcFPwvD"
+     },
+     {
+      "_id": "ruFxpEYOfAODpAia",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Nue",
+      "types": [],
+      "uuid": "Actor.3Jt1pYK8alAAf0yK"
+     },
+     {
+      "_id": "brsLeeQSXJO7CNe9",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Great Serpent",
+      "types": [],
+      "uuid": "Actor.WoDYZcWCNnDrfqf8"
+     },
+     {
+      "_id": "AlCEWAJ4EFA9H6mn",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Rabbit Escape",
+      "types": [],
+      "uuid": "Actor.7rW9n8RAYixAqSVJ"
+     },
+     {
+      "_id": "TJ2OTU5Bi3KSWb2M",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Mourning Tiger",
+      "types": [],
+      "uuid": "Actor.WnMpN5dDtG00cBTw"
+     },
+     {
+      "_id": "B9oiHKNeNYwHVtQN",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Max Elephant",
+      "types": [],
+      "uuid": "Actor.bv2qBx43QBnd9WJO"
+     },
+     {
+      "_id": "5wWL7P4FOZb1fAbo",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Round Deer",
+      "types": [],
+      "uuid": "Actor.tFnezTx8wJQF4GQG"
+     },
+     {
+      "_id": "aQs21974dWwFjcid",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Piercing Ox",
+      "types": [],
+      "uuid": "Actor.dRIwM0QpPx7T4MeY"
+     },
+     {
+      "_id": "oiuFSKVwu1YsOEav",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Mahoraga",
+      "types": [],
+      "uuid": "Actor.gw1DJ3muC7MAuA4S"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": "",
+    "description": {
+     "chatFlavor": "Place the untamed shikigami within 30 ft. Creatures within 50 ft of you participate. It attacks the nearest creature. Mark it tamed in the Ten Shadows roster only after a solo victory."
     }
    },
    "CgMIB2UA7oyD1B7b": {
@@ -777,7 +903,33 @@
    },
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "8ab1a16514"
+   "rev": "c11867d599",
+   "tenShadowsTrial": {
+    "ritual": "GIb9Yt3s4aeTqp4K",
+    "paid": {
+     "CgMIB2UA7oyD1B7b": "Gama",
+     "WiGe14HGuDNFK3oT": "Nue",
+     "EYNXif8dlmqnAGSU": "Great Serpent",
+     "y1WkAUYBMEjnrzyj": "Rabbit Escape",
+     "mZEglaN8EEboJKdr": "Mourn Tiger",
+     "SuazGsEn6RwAuSlo": "Max Elephant",
+     "ZOCLEJjcHkbpPPJH": "Round Deer",
+     "IRTS95BmUOD4S1x2": "Piercing Ox",
+     "EEmAyNxjNLkLCRhI": "Divine General Mahoraga"
+    },
+    "profiles": {
+     "ZEXgV6ASImVHifZX": "Gama",
+     "ruFxpEYOfAODpAia": "Nue",
+     "brsLeeQSXJO7CNe9": "Great Serpent",
+     "AlCEWAJ4EFA9H6mn": "Rabbit Escape",
+     "TJ2OTU5Bi3KSWb2M": "Mourn Tiger",
+     "B9oiHKNeNYwHVtQN": "Max Elephant",
+     "5wWL7P4FOZb1fAbo": "Round Deer",
+     "aQs21974dWwFjcid": "Piercing Ox",
+     "oiuFSKVwu1YsOEav": "Divine General Mahoraga"
+    }
+   },
+   "automationNotes": "Use the free ritual to place a hostile untamed shikigami. The GM judges participation and solo victory. Mark the chosen shikigami tamed in the roster before using the corresponding paid summon. The GM can override the roster for existing campaigns."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

@@ -8534,6 +8534,67 @@ def shadow_manipulation_escape(S):
 TECHNIQUES["_shadow-manipulation-escape"] = shadow_manipulation_escape
 
 
+def limitless_force_scaling(S):
+    infinity = S.get("Offensive Infinity", technique="Limitless")
+    limits = infinity["flags"]["jjk5e"]["ceModCaps"] = {}
+    for aid, dice_per_ce in (("080Ss5xCYIYFDac7", 2), ("hmDEOeOosWC6PZ1p", 3)):
+        activity = infinity["system"]["activities"][aid]
+        activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+        part = dice(dice_per_ce, 8, ["force"], scale=dice_per_ce)
+        part["scaling"]["mode"] = "whole"
+        activity["damage"]["parts"] = [part]
+        cost(infinity, activity, 1, 1, "max(0, @jjk.cemod - 1)")
+        limits[aid] = 1
+    infinity["system"]["activities"]["080Ss5xCYIYFDac7"]["description"] = {
+        "chatFlavor": "On a failed save, push the creature 10 ft directly away. On a success it takes half damage and stays in place."}
+    infinity["system"]["activities"]["hmDEOeOosWC6PZ1p"]["description"] = {
+        "chatFlavor": "Choose a creature within 5 ft and within 10 ft of a wall. Push it against that wall on a failure or 5 ft back on a success. End the restraint early if you move more than 10 ft away."}
+    note(infinity, "Both attacks spend at most your chosen CE modifier before discounts. Repel deals 2d8 per CE. Crush deals 3d8 per CE and applies restrained on failure. The GM resolves forced movement, solid surfaces and Maximum Output riders.")
+
+    red = S.get("Reversal Red", technique="Limitless")
+    blast = red["system"]["activities"]["douy3a4rcRjk6FVc"]
+    blast["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    part = dice(4, 8, ["force"], scale=2)
+    part["scaling"]["mode"] = "whole"
+    blast["damage"]["parts"] = [part]
+    cost(red, blast, 2, 2, "max(0, @jjk.cemod - 1)")
+    red["flags"]["jjk5e"]["ceModCaps"] = {blast["_id"]: 2}
+    blast["description"] = {"chatFlavor": "Launch on a failure: 20 ft per 2 CE. Launch on a success: 10 ft per 2 CE. On collision, resolve the remaining distance as falling damage and apply prone."}
+    note(red, "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The GM resolves launch distance and collision damage. Use Collision to apply prone.")
+
+
+TECHNIQUES["_limitless-force-scaling"] = limitless_force_scaling
+
+
+def ten_shadows_trial_ritual(S):
+    item = S.get("Trial", technique="Ten Shadows")
+    flags = item["flags"]["jjk5e"]
+    activities = item["system"]["activities"]
+    ritual_id = "GIb9Yt3s4aeTqp4K"
+    profiles = []
+    paid = {}
+    by_profile = {}
+    aliases = {"Mourning Tiger": "Mourn Tiger", "Mahoraga": "Divine General Mahoraga"}
+    for aid, source in flags["summons"].items():
+        name = source["name"]
+        roster_name = aliases.get(name, name)
+        paid[aid] = roster_name
+        profile = deepcopy(activities[aid]["profiles"][0])
+        profiles.append(profile)
+        by_profile[profile["_id"]] = roster_name
+    ritual = deepcopy(activities[next(iter(paid))])
+    ritual.update(_id=ritual_id, name="Begin a solo taming ritual (free)", sort=0, profiles=profiles, bonuses={},
+                  duration={"units": "spec", "special": "Until the ritual ends", "override": True},
+                  match={"proficiency": False, "disposition": False, "attacks": False, "saves": False, "ability": ""},
+                  description={"chatFlavor": "Place the untamed shikigami within 30 ft. Creatures within 50 ft of you participate. It attacks the nearest creature. Mark it tamed in the Ten Shadows roster only after a solo victory."})
+    activities[ritual_id] = ritual
+    flags["tenShadowsTrial"] = {"ritual": ritual_id, "paid": paid, "profiles": by_profile}
+    note(item, "Use the free ritual to place a hostile untamed shikigami. The GM judges participation and solo victory. Mark the chosen shikigami tamed in the roster before using the corresponding paid summon. The GM can override the roster for existing campaigns.")
+
+
+TECHNIQUES["_ten-shadows-trial-ritual"] = ten_shadows_trial_ritual
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

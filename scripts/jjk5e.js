@@ -600,9 +600,14 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
+  const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
+  const unadjusted = modCap
+    ? activityCECost({ base: Number(flags.ceCosts?.[activity.id] ?? 0), step: Number(flags.ceSteps?.[activity.id] ?? 0), scaling })
+    : 0;
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
+    (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
     (flags?.technique === "Ten Shadows" && activity.id === "sRX9BbTTQJ3Dyvq3" && step && actor &&
       1 + scaling > ceMod(actor)) ||
@@ -1689,6 +1694,14 @@ function registerActivityHooks() {
       if (caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
     }
     const actor = activity.actor ?? activity.item?.actor;
+    if (!tenShadowsTrialAllowed(actor, activity)) {
+      ui.notifications.warn(t("Summon.TrialUntamed"));
+      return false;
+    }
+    if (!tenShadowsCapacityAllows(actor, activity)) {
+      ui.notifications.warn(t("Summon.TrialCapacity"));
+      return false;
+    }
     if (activity.item?.flags?.jjk5e?.mindset && actor && !actor.system.attributes?.inspiration) {
       ui.notifications.warn(t("Notify.NoInspiration", { name: actor.name }));
       return false;
@@ -3512,6 +3525,8 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (isSummonDispelling(activity) && !dispellingTarget(usageConfig)) return false;
   if (!shadowTrapDomainAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  if (!tenShadowsTrialAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  if (!tenShadowsCapacityAllows(activity?.actor ?? activity?.item?.actor, activity)) return false;
   const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
   if (trackerReason) {
     ui.notifications.warn(trackerReason);
@@ -3864,6 +3879,13 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
   const scene=game.scenes.get(sceneId);
   const requester=userId?game.users.get(userId):game.user;
   if(!summoner||!scene||!canDirectDomain(requester,summoner)||recallBlocked(summoner,name))return false;
+  const srcItem = itemUuid ? await fromUuid(itemUuid).catch(() => null) : null;
+  const controlledItem = srcItem?.parent === summoner ? srcItem : null;
+  const srcAct = controlledItem?.system?.activities?.get?.(activityId) ?? null;
+  const ritual = isTenShadowsRitual(srcAct);
+  const profile = srcAct?.profiles?.find?.(candidate => candidate.uuid === sourceUuid || candidate.name === name);
+  if ((ritual && (!profile || count !== 1)) || !tenShadowsTrialAllowed(summoner, srcAct, profile, requester?.isGM) ||
+      !tenShadowsCapacityAllows(summoner, srcAct, requester?.isGM, count)) return false;
   if(stats&&(!Number.isFinite(stats.hp)||stats.hp<=0||!Number.isFinite(stats.ac)||stats.ac<0))return false;
   const byUuid = sourceUuid ? await fromUuid(sourceUuid) : null;
   const src = (byUuid?.documentName === "Actor" && !byUuid.pack) ? { actor: byUuid } : await findSummonSource(name);
@@ -3883,7 +3905,7 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
   }
   if(actor.flags?.jjk5e?.personalFor&&actor.flags.jjk5e.personalFor!==summoner.uuid)return false;
   if(recallBlocked(summoner,baseName(actor)))return false;
-  if (userId && actor.ownership?.[userId] !== 3) await actor.update({ [`ownership.${userId}`]: 3 });
+  if (!ritual && userId && actor.ownership?.[userId] !== 3) await actor.update({ [`ownership.${userId}`]: 3 });
   const baseId = summoner?.isToken ? summoner.token?.actorId : summoner?.id;
   const sTok = scene.tokens.find((tk) => (summoner?.isToken && tk.id === summoner.token?.id) || tk.actorId === baseId);
   const grid = scene.grid?.size ?? 100;
@@ -3893,10 +3915,8 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
     const y = sTok ? sTok.y : grid;
     const extra = { x, y, disposition: sTok?.disposition ?? 1, flags: { jjk5e: { summonedBy: actorUuid } } };
     // Same identity as dnd5e summons, so the Summoning Manager tracks module summons too.
-    const srcItem = itemUuid ? await fromUuid(itemUuid).catch(() => null) : null;
-    const srcAct = srcItem?.system?.activities?.get?.(activityId) ?? null;
-    SUMMONS.stamp(extra, { summoner, item: srcItem?.parent === summoner ? srcItem : null, activity: srcItem?.parent === summoner ? srcAct : null,
-      profile: sourceUuid ? { uuid: sourceUuid } : null });
+    SUMMONS.stamp(extra, { summoner, item: controlledItem, activity: srcAct, profile: profile ?? (sourceUuid ? { uuid: sourceUuid } : null) });
+    if (ritual) prepareTenShadowsRitualToken(srcAct, extra);
     if (stats) {
       extra.actorLink = false;
       extra.delta = { system: { attributes: {
@@ -7578,7 +7598,15 @@ function addLevelUpButton(app, element) {
 async function summonFallback(activity) {
   if (activity?.type !== "summon" || activity.canSummon) return;
   const info = activity.item?.flags?.jjk5e?.summons?.[activity.id];
-  const profile = activity.profiles?.[0];
+  let profile = activity.profiles?.[0];
+  if (isTenShadowsRitual(activity)) {
+    const profiles = (activity.profiles ?? []).filter(candidate => tenShadowsTrialAllowed(activity.actor, activity, candidate));
+    if (!profiles.length) return;
+    const entries = profiles.map(candidate => `<option value="${esc(candidate._id)}">${esc(candidate.name)}</option>`).join("");
+    const selected = await promptField(t("Summon.TrialSelect"), `<select name="profile">${entries}</select>`, "profile");
+    profile = profiles.find(candidate => candidate._id === selected);
+    if (!profile) return;
+  }
   const name = info?.name ?? profile?.name;
   if (!name) return;
   const actor = activity.actor;
@@ -13969,6 +13997,7 @@ Hooks.once("init", () => {
     }
   });
   Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareMaximumSummon(activity, config));
+  Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareTenShadowsRitualToken(activity, config?.tokenUpdates));
   // Summons that use their summoner's cursed energy modifier (Vengeful Spirit's beam): the GM records it on the token.
   Hooks.on("createToken", async (doc) => {
     const actor = doc.actor;
@@ -14814,6 +14843,48 @@ async function toughTrial(actor) {
 }
 
 /* ---- Totality: dead shikigami, Mythical Beast Accuracy ---- */
+const isTenShadowsRitual = activity => !!activity?.id && activity.item?.flags?.jjk5e?.tenShadowsTrial?.ritual === activity.id;
+const TEN_SHADOWS_HOUR_ITEMS = ["Divine Dogs", "Trial", "Totality"];
+const TEN_SHADOWS_DOGS = new Set(["mcfefVYZhnhS45Sw", "ajQ0RdpMMz5EBr4j"]);
+const TEN_SHADOWS_RABBITS = "y1WkAUYBMEjnrzyj";
+const TEN_SHADOWS_RITUAL = "GIb9Yt3s4aeTqp4K";
+
+function tenShadowsCapacityAllows(actor, activity, gm = game.user.isGM, requestedCount) {
+  if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
+      !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item)) || isTenShadowsRitual(activity)) return true;
+  const level = characterLevel(actor);
+  if (!level) return true;
+  const live = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
+    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL);
+  const groups = new Set(live.map(entry => TEN_SHADOWS_DOGS.has(entry.activityId) ? "dogs" :
+    entry.activityId === TEN_SHADOWS_RABBITS ? "rabbits" : entry.id));
+  const count = requestedCount ?? (Number(activity.item.flags.jjk5e.summons?.[activity.id]?.count) || 1);
+  if (TEN_SHADOWS_DOGS.has(activity.id)) {
+    const dogs = live.filter(entry => TEN_SHADOWS_DOGS.has(entry.activityId)).length;
+    return dogs + count <= 2 && (groups.has("dogs") || groups.size + 1 <= Math.ceil(level / 2));
+  }
+  if (activity.id === TEN_SHADOWS_RABBITS && groups.has("rabbits")) return false;
+  return groups.size + count <= Math.ceil(level / 2);
+}
+
+function tenShadowsTrialAllowed(actor, activity, profile = null, gm = game.user.isGM) {
+  const rules = activity?.item?.flags?.jjk5e?.tenShadowsTrial;
+  if (!rules || !actor || gm) return true;
+  const ritual = isTenShadowsRitual(activity);
+  if (ritual && !profile) return true; // the choice is made in the summon dialog
+  const name = ritual ? rules.profiles?.[profile._id] : rules.paid?.[activity.id];
+  if (!name) return !ritual;
+  const state = actor.getFlag(MODULE_ID, "techTrackers")?.shadows?.list?.[name] ?? "untamed";
+  return ritual ? state === "untamed" : state === "tamed" || state === "out";
+}
+
+function prepareTenShadowsRitualToken(activity, data) {
+  if (!data || !isTenShadowsRitual(activity)) return;
+  data.disposition = CONST.TOKEN_DISPOSITIONS?.HOSTILE ?? -1;
+  data.actorLink = false;
+  foundry.utils.setProperty(data, "flags.jjk5e.tenShadowsRitual", true);
+}
+
 
 const fallen = (actor) => (actor?.getFlag?.(MODULE_ID, "fallenShikigami") ?? []).map((n) => String(n).toLowerCase());
 /** The actor who summoned this token: the module's own summon flag or dnd5e's summon activity origin (item UUID). */
@@ -14929,6 +15000,7 @@ async function recordFallenShikigami(actor) {
   // Do not guess which linked token fell, or treat unrelated summons as Ten Shadows.
   if(tokens.length!==1)return;
   const token=tokens[0], key=token.uuid;
+  if (token.flags?.jjk5e?.tenShadowsRitual) return;
   if(SHIKIGAMI_DECISIONS.has(key))return;
   SHIKIGAMI_DECISIONS.add(key);
   try{
@@ -15649,6 +15721,14 @@ Hooks.once("ready", () => {
   // Totality: dead shikigami cannot come back through the dnd5e summon activity either.
   Hooks.on("dnd5e.preSummon", (activity, profile) => {
     const actor = activity?.actor ?? activity?.item?.actor;
+    if (!tenShadowsTrialAllowed(actor, activity, profile)) {
+      ui.notifications.warn(t("Summon.TrialRoster"));
+      return false;
+    }
+    if (!tenShadowsCapacityAllows(actor, activity)) {
+      ui.notifications.warn(t("Summon.TrialCapacity"));
+      return false;
+    }
     let name = profile?.name;
     try { name ||= globalThis.fromUuidSync?.(profile?.uuid)?.name; } catch { /* compendium not indexed */ }
     if (!actor || !name || !recallBlocked(actor,name)) return;

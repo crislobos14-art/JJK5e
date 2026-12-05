@@ -43,7 +43,7 @@ const SUMMON_ID = /^[A-Za-z0-9]{1,32}$/;
 const n0 = (v) => Math.max(0, Math.floor(Number(v) || 0));
 /** Rules as numbers and booleans only (records come from a flag players can write). */
 export function cleanRules(r = {}) {
-  return { limit: n0(r?.limit), unique: !!r?.unique, upkeep: n0(r?.upkeep), rounds: n0(r?.rounds),
+  return { limit: n0(r?.limit), unique: !!r?.unique, upkeep: n0(r?.upkeep), rounds: n0(r?.rounds), seconds: n0(r?.seconds),
     ends: { combatEnd: !!r?.ends?.combatEnd, rest: !!r?.ends?.rest, summonerDeath: r?.ends?.summonerDeath !== false } };
 }
 
@@ -53,7 +53,8 @@ export function summonRules(item, activity) {
   const dur = activity?.duration ?? {};
   const value = Number(dur.value) || 0;
   const fromDuration = dur.concentration ? 0 : dur.units === "round" ? value : dur.units === "minute" ? value * 10 : 0;
-  return cleanRules({ ...declared, rounds: declared.rounds ?? fromDuration });
+  const tenShadowsHours = !dur.concentration && dur.units === "hour" && item?.flags?.jjk5e?.technique === "Ten Shadows" ? value * 3600 : 0;
+  return cleanRules({ ...declared, rounds: declared.rounds ?? fromDuration, seconds: declared.seconds ?? tenShadowsHours });
 }
 
 /** Entries that still count as out (active). */
@@ -92,6 +93,7 @@ export function pruneSummons(reg) {
  */
 export function expiringSummons(reg, combatId, round, worldTime = null) {
   return activeEntries(reg).filter((e) => {
+    if (e.rules?.seconds) return worldTime !== null && Number.isFinite(e.worldTime) && worldTime >= e.worldTime + e.rules.seconds;
     if (!e.rules?.rounds) return false;
     if (e.combat?.id) return e.combat.id === combatId && round >= (e.combat.round ?? 0) + e.rules.rounds;
     return worldTime !== null && Number.isFinite(e.worldTime) && worldTime >= e.worldTime + e.rules.rounds * 6;
