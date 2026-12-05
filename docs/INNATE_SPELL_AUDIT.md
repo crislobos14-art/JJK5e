@@ -8,8 +8,8 @@
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **34**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **317**.
+- Mecánica configurada; falta prueba Foundry: **35**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **316**.
 
 ## Interpretación
 
@@ -203,6 +203,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Bird Strike y Black Mahakala · V.6 p. 58 | Las actividades usan la CD de EM. Bird Strike conserva 8 EM, 10d10 necrótico en fallo, mitad en éxito y la extremidad en fallo. El pulso gratuito conserva tres objetivos como máximo. | El DJ valida el alcance de vuelo desde el cuervo, la pérdida del cuervo y el pulso del dominio en iniciativa 20. Verificar el daño y las extremidades en Foundry. |
 | White Bird Manipulation · CT Reversals p. 3 | La conversión cuesta 2 EM por cuervo y la curación usa 1d8 por EM con el tope del manual. La protección es un marcador sin ventaja general. La curación y la protección toman a la paloma como referencia. | El DJ confirma las cantidades, el consumo de la paloma, las distancias, las salvaciones contra miedo y encanto, la estabilización y la supresión temporal. |
 
+## Cursed Technique Overhaul — lote 18
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Dark Cube y Black Box Reinforcement · V.6 p. 59 | El tope se comprueba antes del cobro y continúa aplicándose al registrar el cubo. Exige Black Box Reinforcement para gastar más EM. El límite es el modificador de EM y se duplica a nivel 11. La CA del cubo y la salvación usan la CD de EM elegida. | Confirmar el escalado en el diálogo nativo, el tamaño Grande o inferior, la luz dentro del cubo y la cobertura. |
+| Maximum: Midnight Armor · V.6 p. 60 | El coste adicional se limita a dos veces el modificador de EM. Los PG temporales base y la CA del cubo usan la característica de EM elegida. El ataque desarmado usa la bonificación de ataque de EM y 3d8 + modificador de EM necrótico. | La tarjeta calcula el gasto adicional como Persistence. El DJ adjudica la distribución sin Size, la vigencia de la armadura y su fin al agotar los PG temporales. |
+| Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
+| Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
@@ -241,7 +250,7 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 |---|---:|---|---|---|
 | Dark Cube | 1 | save:Action (2+ CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-cube_gniQgtH4HauRqvgz.json) |
 | Perfect Cube | 6 | utility:Extra (5 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/perfect-cube_0VcTooXJ3pi9MX0A.json) |
-| Maximum: Midnight Armor | 11 | heal:Action (6+ CE); attack:Midnight Armor strike (unarmed) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-midnight-armor_LUVi8jTFaORAG7eK.json) |
+| Maximum: Midnight Armor | 11 | heal:Action (6+ CE); attack:Midnight Armor strike (unarmed) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-midnight-armor_LUVi8jTFaORAG7eK.json) |
 | Domain Expansion: Primordial Gap | 18 | utility:Expand Domain (20 CE); save:Initiative 20: three Perfect Cubes | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-primordial-gap_eaPQms8jfUQLLGOl.json) |
 
 ### Blazing Courage (4 spells)

@@ -612,6 +612,8 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
     (scaling > 0 && flags?.antigravityField && flags.antigravityField === activity.id &&
       (!actor || !findItemByName(actor, "Boosted System") || scaling > Math.max(0, ceMod(actor)))) ||
+    (scaling > 0 && flags?.technique === "Black Box" && activity.id === "UNgkJB1hNYCx1HyF" && scaling > darkCubeReinforcementCap(actor)) ||
+    (scaling > 0 && flags?.technique === "Black Box" && activity.id === "nRKiEvk8BGn2WkHh" && scaling > Math.max(0, 2 * (actor ? ceMod(actor) : 0))) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
@@ -11088,6 +11090,10 @@ async function promptBarrierAttack(actor) {
 function domainSaveDC(actor) {
   return Number(actor?.system?.attributes?.spell?.dc) || 8 + (Number(actor?.system?.attributes?.prof) || 2) + ceMod(actor);
 }
+
+function darkCubeReinforcementCap(actor) {
+  return actor ? reinforcementCap(ceMod(actor), characterLevel(actor), !!findItemByName(actor, "Black Box Reinforcement")) : 0;
+}
 /**
  * V.6 Forming a Weak Spot: once the barrier has lost at least 1/3 of its maximum HP, a creature outside can take an
  * action and make a STR, CHA or WIS save (against the caster's CE DC) to open a 10 × 10 ft hole while concentrating.
@@ -13191,11 +13197,10 @@ const BARRIER_OPS = {
       else if (want) await chat(actor, `<p>${t("Barrier.WeakeningsDropped", { n: want })}</p>`, privateTo(actor));
     }
     // Dark Cube: reinforcements are what the usage card paid, capped by Black Box Reinforcement; the split is cleaned here.
-    const reinforce = msg.kind === "darkCube" ? cleanReinforcements(clamp(Math.floor(paidScaling), 0, reinforcementCap(ceMod(actor), characterLevel(actor),
-      actor.items.some((i) => baseName(i) === "Black Box Reinforcement"))), msg.split ?? {}) : null;
+    const reinforce = msg.kind === "darkCube" ? cleanReinforcements(clamp(Math.floor(paidScaling), 0, darkCubeReinforcementCap(actor)), msg.split ?? {}) : null;
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
-      : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: domainSaveDC(actor), ...reinforce })
-      : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: domainSaveDC(actor), weakenings });
+      : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
+      : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
     const nameKey = { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
     const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
@@ -13524,8 +13529,7 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     const target = [...(game.user?.targets ?? [])][0];
     const point = target ? tokenPoint(target.document ?? target) : null;
     // Black Box Reinforcement: each extra CE is one reinforcement; the caster splits them (the rest is Persistence).
-    const extra = clamp(Math.floor(Number(usage?.scaling) || 0), 0, reinforcementCap(ceMod(actor), characterLevel(actor),
-      actor.items.some((i) => baseName(i) === "Black Box Reinforcement")));
+    const extra = clamp(Math.floor(Number(usage?.scaling) || 0), 0, darkCubeReinforcementCap(actor));
     let split = { toughness: 0, size: 0 };
     if (extra > 0) {
       const toughness = await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceToughness", { n: extra }), 0);

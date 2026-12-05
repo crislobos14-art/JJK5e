@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "3–4",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -76,8 +76,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -140,15 +140,14 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
      "onSave": "none",
      "parts": []
-    },
-    "useConditionText": "false"
+    }
    },
    "WSyccYV2PApVVRW2": {
     "_id": "WSyccYV2PApVVRW2",
@@ -198,8 +197,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -214,11 +213,14 @@
        ],
        "custom": {
         "enabled": true,
-        "formula": "(max(@abilities.wis.mod, @abilities.cha.mod) + @prof)d8"
+        "formula": "(@jjk.cemod + @prof)d8"
        },
        "scaling": {}
       }
      ]
+    },
+    "description": {
+     "chatFlavor": "Center the shards on the destroyed cube. Creatures within 5 feet save, and those inside the cube roll with disadvantage. Apply the extra slashing damage from its paid weakenings."
     }
    }
   }
@@ -244,9 +246,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "43fd37f13a",
-   "automationNotes": "2.23.1: the Action and Reaction activities create the cube in the Barrier Engine at the first target (AC = CE DC − 5, HP = 2 × proficiency, 1 minute). With Glass Weakening you choose weakenings (2 CE each, the GM charges them): −1 HP, −1 AC, +5 ft each, +1 minute per 2. At 0 HP it shatters once and the owner gets the Shatter activity button."
+   "automation": "partial",
+   "rev": "41f985ade3",
+   "automationNotes": "The action and reaction use your CE save DC. Size is capped at 20 feet. When the cube shatters, the GM confirms targets, disadvantage for occupants, and extra slashing from weakenings."
   }
  },
  "folder": "sHDJB680OC5pd1by",

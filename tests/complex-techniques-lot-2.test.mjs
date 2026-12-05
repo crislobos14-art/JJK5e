@@ -352,6 +352,42 @@ test("White Bird charges two CE per crow, caps both abilities, and grants no bla
   }
 });
 
+test("Black Box rejects excess reinforcements before payment and uses the chosen CE ability", async () => {
+  const env = createEnv();
+  await env.boot();
+  const sources = ["Dark Cube", "Maximum: Midnight Armor"].map(name => structuredClone(technique(name)));
+  const actor = env.addActor({ items: sources, flags: { jjk5e: { ceAbility: "wis" } },
+    system: { details: { level: 10 }, attributes: { prof: 4, spell: { dc: 18 } }, abilities: { wis: { value: 14 }, cha: { value: 20 } } } });
+  const ownedActivity = (name, type) => {
+    const item = actor.items.find(entry => entry.name === name);
+    const activity = activities(item).find(entry => entry.type === type);
+    return { ...activity, item, actor, id: activity._id };
+  };
+  const dark = ownedActivity("Dark Cube", "save"), armor = ownedActivity("Maximum: Midnight Armor", "heal"),
+    strike = ownedActivity("Maximum: Midnight Armor", "attack");
+  const quote = (activity, scaling) => env.jjk.activityEnergyProfile(actor, activity, { scaling });
+  assert.equal(quote(dark, 1).blocked, "invalid");
+  await actor.createEmbeddedDocuments("Item", [{ name: "Black Box Reinforcement", type: "feat" }]);
+  assert.equal(quote(dark, 2).cost, 4);
+  assert.equal(quote(dark, 3).blocked, "invalid");
+  actor.system.details.level = 11;
+  assert.equal(quote(dark, 4).cost, 6);
+  assert.equal(quote(dark, 5).blocked, "invalid");
+  assert.equal(quote(armor, 4).cost, 10);
+  assert.equal(quote(armor, 5).blocked, "invalid");
+  assert.equal(strike.attack.flat, true);
+  const roll = async expression => (await new env.context.Roll(expression, { ...actor.getRollData(), prof: actor.system.attributes.prof }).evaluate()).total;
+  assert.equal(await roll(dark.save.dc.formula), 14);
+  assert.equal(await roll(armor.healing.custom.formula), 16);
+  assert.equal(await roll(strike.attack.bonus), 6);
+  assert.equal(await roll(strike.damage.parts[0].bonus), 2);
+  const glass = technique("Glass Box");
+  const saves = activities(glass).filter(activity => activity.type === "save");
+  assert.ok(saves.every(activity => activity.save.dc.formula === "@jjk.cedc"));
+  const shatter = saves.find(activity => activity.activation.type === "special");
+  assert.equal(shatter.damage.parts[0].custom.formula, "(@jjk.cemod + @prof)d8");
+});
+
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
   const env = createEnv();
   await env.boot();

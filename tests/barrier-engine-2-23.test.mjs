@@ -11,7 +11,7 @@ test("Basic Curtain stats follow V.6", () => {
   assert.deepEqual(E.curtainStats({ ceMod: 3, level: 5, ceDC: 14, extra: 4 }), { radius: 2165, minutes: 14, hp: 55, ac: 14 });
   assert.equal(E.curtainStats({ ceMod: 0, level: 1, ceDC: 10 }).hp, 1);
   assert.deepEqual(E.glassBoxStats({ prof: 3, ceDC: 15 }), { size: 10, minutes: 1, hp: 6, ac: 10, weakenings: 0 });
-  assert.deepEqual(E.glassBoxStats({ prof: 3, ceDC: 15, weakenings: 3 }), { size: 25, minutes: 2, hp: 3, ac: 7, weakenings: 3 });
+  assert.deepEqual(E.glassBoxStats({ prof: 3, ceDC: 15, weakenings: 3 }), { size: 20, minutes: 2, hp: 3, ac: 7, weakenings: 3 });
   assert.equal(E.glassWeakeningCap(4), 4);
 });
 

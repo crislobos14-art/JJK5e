@@ -32,7 +32,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(0, 2 * @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -66,7 +66,7 @@
      ],
      "custom": {
       "enabled": true,
-      "formula": "@prof * 2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "formula": "@prof * 2 * max(0, @jjk.cemod)"
      },
      "scaling": {
       "mode": "whole",
@@ -112,12 +112,12 @@
     },
     "effects": [],
     "attack": {
-     "ability": "",
-     "bonus": "",
+     "ability": "none",
+     "bonus": "@jjk.ceattack",
      "critical": {
       "threshold": null
      },
-     "flat": false,
+     "flat": true,
      "type": {
       "value": "melee",
       "classification": "spell"
@@ -129,7 +129,7 @@
       {
        "number": 3,
        "denomination": 8,
-       "bonus": "@mod",
+       "bonus": "@jjk.cemod",
        "types": [
         "necrotic"
        ],
@@ -188,8 +188,9 @@
    "ceSteps": {
     "nRKiEvk8BGn2WkHh": 1
    },
-   "automation": "automated",
-   "rev": "659e09116a"
+   "automation": "partial",
+   "rev": "9874dc5d24",
+   "automationNotes": "The card rolls the base cube's HP, plus 10 per extra CE shown as Persistence. The unarmed strike uses your chosen CE ability for its attack and damage. The GM allocates Persistence or Toughness, adjudicates their effect on armor and removes the armor when its temporary HP are gone."
   }
  },
  "folder": "h65v183tFsULjQrb",
@@ -214,7 +215,7 @@
     {
      "key": "system.attributes.ac.formula",
      "mode": 5,
-     "value": "@attributes.spell.dc + 5",
+     "value": "JJKORIGINDC + 5",
      "priority": 20
     }
    ],

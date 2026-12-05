@@ -9237,6 +9237,42 @@ def black_bird_rule_fixes(S):
 TECHNIQUES["_black-bird-rule-fixes"] = black_bird_rule_fixes
 
 
+def black_box_rule_fixes(S):
+    cube = S.get("Dark Cube")
+    create = cube["system"]["activities"]["UNgkJB1hNYCx1HyF"]
+    create["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    create["consumption"]["scaling"]["max"] = "max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
+    create["description"] = {"chatFlavor": "Dark Cube traps Large or smaller creatures on a failed Dexterity save. Allocate paid reinforcements with the barrier placement controls."}
+
+    armor = S.get("Maximum: Midnight Armor")
+    armor_use = armor["system"]["activities"]["nRKiEvk8BGn2WkHh"]
+    armor_use["consumption"]["scaling"]["max"] = "max(0, 2 * @jjk.cemod)"
+    armor_use["healing"]["custom"]["formula"] = "@prof * 2 * max(0, @jjk.cemod)"
+    strike = next(a for a in armor["system"]["activities"].values() if a["type"] == "attack")
+    strike["attack"].update({"ability": "none", "flat": True, "bonus": "@jjk.ceattack"})
+    strike["damage"]["parts"][0]["bonus"] = "@jjk.cemod"
+    next(change for effect in armor["effects"] for change in effect["changes"]
+         if change["key"] == "system.attributes.ac.formula")["value"] = "JJKORIGINDC + 5"
+    note(armor, "The card rolls the base cube's HP, plus 10 per extra CE shown as Persistence. The unarmed strike uses your chosen CE ability for its attack and damage. The GM allocates Persistence or Toughness, adjudicates their effect on armor and removes the armor when its temporary HP are gone.")
+    mark(armor, "partial")
+
+    glass = S.get("Glass Box")
+    glass["system"]["source"].update({"book": "CT Reversals", "page": "3–4"})
+    for activity in glass["system"]["activities"].values():
+        if activity["type"] != "save":
+            continue
+        activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+        activity.pop("useConditionText", None)
+        if activity["activation"]["type"] == "special":
+            activity["damage"]["parts"][0]["custom"]["formula"] = "(@jjk.cemod + @prof)d8"
+            activity["description"] = {"chatFlavor": "Center the shards on the destroyed cube. Creatures within 5 feet save, and those inside the cube roll with disadvantage. Apply the extra slashing damage from its paid weakenings."}
+    note(glass, "The action and reaction use your CE save DC. Size is capped at 20 feet. When the cube shatters, the GM confirms targets, disadvantage for occupants, and extra slashing from weakenings.")
+    mark(glass, "partial")
+
+
+TECHNIQUES["_black-box-rule-fixes"] = black_box_rule_fixes
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

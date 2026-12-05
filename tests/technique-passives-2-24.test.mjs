@@ -189,6 +189,7 @@ test("runtime: Dark Cube with reinforcements becomes a barrier with the split ap
   const scene = addScene(env);
   const tk = addToken(scene, actor);
   const item = actor.items.find((i) => i.name === "Dark Cube");
+  actor.system.attributes.spell.dc = 26;
   const out = await J.handleBarrierQuery({ op: "create", requestId: "d", kind: "darkCube", sceneId: scene.id, actorUuid: actor.uuid,
     tokenUuid: tk.uuid, itemUuid: item.uuid, extra: 9, split: { toughness: 1, size: 2 } }, { user: env.game.user });
   const b = J.sceneBarriers(scene).entries[out.id];
