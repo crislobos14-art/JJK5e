@@ -375,8 +375,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "partial",
-   "automationNotes": "Activate the one-minute timer on yourself. The GM and players adjudicate sight and exemptions. Use the aura's +5% follow-up for eligible targets. Roll Paranoia from the affected creature's JJK panel. From the source's sheet, target that creature with the Wisdom save for recovery. Long-rest cleansing is adjudicated by the GM.",
-   "rev": "f1f6e65eb3",
+   "automationNotes": "Activate the one-minute timer on yourself. The GM and players adjudicate sight and exemptions. Use the aura's +5% follow-up for eligible targets. Roll Paranoia from the affected creature's JJK panel. From the source's sheet, target that creature with the Wisdom save for recovery. At 25% rooted corruption, completing a long rest offers a Wisdom save to let normal recovery reach 0%. Use the source's recorded CE DC or have the GM set it for older effects.",
+   "rev": "5b9f2df76a",
    "facelessActivities": {
     "madness": "bNsokXCoOhCb9NUg",
     "aura": "J2PhiePWYSQxYhfD"

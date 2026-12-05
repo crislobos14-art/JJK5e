@@ -8951,6 +8951,26 @@ def wisdom_and_zero_hour(S):
 TECHNIQUES["_wisdom-and-zero-hour"] = wisdom_and_zero_hour
 
 
+def madness_removal_and_theia(S):
+    technique = "Faceless God"
+    madness = S.get("Madness Inducement", technique=technique)
+    info = madness["flags"]["jjk5e"]["automationNotes"]
+    madness["flags"]["jjk5e"]["automationNotes"] = info.split(" Long-rest cleansing")[0].split(" At 25% rooted corruption")[0] + (
+        " At 25% rooted corruption, completing a long rest offers a Wisdom save to let normal recovery reach 0%. "
+        "Use the source's recorded CE DC or have the GM set it for older effects.")
+
+    theia = S.get("Domain Expansion: Theia Mania", technique=technique)
+    for effect in theia["effects"]:
+        if effect["_id"] == "I4QnEBH2hYN5Ebnl":
+            effect["flags"]["jjk5e"]["mentalCorruption"] = 5
+    pulse = theia["system"]["activities"]["GmskdMZJdpCHmFhL"]
+    pulse["description"] = {"chatFlavor": "At initiative 20, choose creatures inside Theia Mania to add 5% corruption. Native rolls made within the domain suffer −1 per full 10% corruption."}
+    note(theia, "Use the pulse at initiative 20. Native dnd5e rolls made inside this domain apply the corruption penalty. The GM adjudicates raw rolls outside that workflow.")
+
+
+TECHNIQUES["_madness-removal-and-theia"] = madness_removal_and_theia
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

@@ -217,11 +217,14 @@ export function corruptionTotal(deltas = []) {
 }
 
 /** Keep the current percentage separate from whether corruption has ever taken root. */
-export function corruptionLedger(ledger = {}, delta = 0, { cap = 100, mania = false } = {}) {
+export function corruptionLedger(ledger = {}, delta = 0, { cap = 100, mania = false, recoveryDC } = {}) {
   const total = ledger.total ?? corruptionTotal([ledger.up, -ledger.down]);
   const rooted = ledger.rooted ?? (Number(ledger.up) > 25);
   const next = Math.max(rooted ? 25 : 0, Math.min(Math.max(total, cap), total + delta));
-  return { total: next, rooted: rooted || next > 25, mania: !!ledger.mania || (mania && next > total) };
+  const state = { total: next, rooted: rooted || next > 25, mania: !!ledger.mania || (mania && next > total) };
+  const dc = next > total && recoveryDC ? recoveryDC : ledger.recoveryDC;
+  if (Number.isInteger(dc) && dc > 0) state.recoveryDC = dc;
+  return state;
 }
 
 export function corruptionParanoia(total) {

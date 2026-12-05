@@ -2547,7 +2547,12 @@
       "TheiaUnavailable": "Choose eligible creatures inside your active Theia Mania. Use the pulse once per round.",
       "WisdomConflict": "End your active Madness Inducement or Face of Wisdom before activating the other.",
       "WisdomTargets": "Activate Face of Wisdom and select other creatures within 30 feet who can see you.",
-      "AuraInactive": "Activate Madness Inducement before applying its aura."
+      "AuraInactive": "Activate Madness Inducement before applying its aura.",
+      "Cleanse": "Madness Removal after a long rest",
+      "ConfirmCleanse": "Confirm this creature succeeded on its Wisdom save during a long rest. Further recovery saves can reduce its corruption below 25%.",
+      "RecoveryDC": "Enter the source's Cursed Energy save DC.",
+      "MissingRecoveryDC": "The corruption record has no source DC. The GM can resolve the long-rest save and confirm its success in the JJK panel.",
+      "Cleansed": "Your corruption is still at 25%. Successful recovery saves can now reduce it to 0%."
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding pins this creature in place until the weapon is removed.",

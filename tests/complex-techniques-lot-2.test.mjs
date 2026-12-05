@@ -705,6 +705,102 @@ test("shared Face of Wisdom depends on the caster effect and lasts only for its 
   assert.equal(env.jjk.prepareFaceOfWisdomEffect(recipient), false);
 });
 
+test("Theia Mania's initiative pulse increases corruption and remembers its source DC", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Domain Expansion: Theia Mania");
+  const caster = env.addActor({ items: [structuredClone(source)] });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const pulse = source.system.activities[source.flags.jjk5e.facelessActivities.theia];
+  const marker = source.effects.find(effect => effect._id === pulse.effects[0]._id);
+  const victim = env.addActor({ flags: { jjk5e: { mentalCorruption: { total: 20, rooted: false } } } });
+  await victim.createEmbeddedDocuments("ActiveEffect", [{ ...structuredClone(marker), origin: item.uuid }]);
+  await env.settle();
+  assert.equal(env.jjk.corruptionTotalOf(victim), 25);
+  assert.equal(victim.getFlag("jjk5e", "mentalCorruption").recoveryDC, env.jjk.jjkRollData(caster).cedc);
+  assert.ok(!victim.effects.some(effect => effect.flags?.jjk5e?.mentalCorruption === 5));
+});
+
+test("Theia Mania lowers native rolls only for a token inside its active domain", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Domain Expansion: Theia Mania");
+  const caster = env.addActor({ items: [structuredClone(source)] });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const scene = { id: "scene", grid: { size: 100, distance: 5 }, tokens: [] };
+  scene.tokens.get = id => scene.tokens.find(token => token.id === id);
+  env.game.scenes.set(scene.id, scene);
+  const affected = env.addActor({ flags: { jjk5e: { mentalCorruption: { total: 39, rooted: true } } } });
+  const makeToken = (id, x) => ({ id, actor: affected, parent: scene, x, y: 0, width: 1, height: 1 });
+  const inside = makeToken("inside", 25), outside = makeToken("outside", 900);
+  scene.tokens.push(inside, outside);
+  affected.getActiveTokens = () => [inside, outside];
+  const open = { open: true, openingId: "theia-1", domainItemUuid: item.uuid, sceneId: scene.id, x: 0, y: 0, radius: 20 };
+  const roll = (type, subject = affected) => ({ subject, hookNames: [type], rolls: [{ parts: ["4"] }, { parts: ["2"] }] });
+  const speaker = token => ({ data: { speaker: { scene: scene.id, token } } });
+  const check = roll("skill");
+  const ward = await env.jjk.setKindEffect(caster, "domain", { name: "Theia Mania", flags: { jjk5e: { domainOpen: true } } });
+  await env.jjk.setDomain(caster, open);
+  env.Hooks.call("dnd5e.preRollV2", check, {}, speaker("inside"));
+  env.Hooks.call("dnd5e.preRollV2", check, {}, speaker("inside"));
+  assert.deepEqual(check.rolls.map(roll => roll.parts), [["4", "-3"], ["2", "-3"]]);
+  const damage = roll("damage", { item: { actor: affected } });
+  env.Hooks.call("dnd5e.preRollV2", damage, {}, speaker("inside"));
+  assert.deepEqual(damage.rolls.map(roll => roll.parts), [["4", "-3"], ["2"]]);
+  const save = roll("savingThrow");
+  env.Hooks.call("dnd5e.preRollV2", save, {}, speaker("outside"));
+  env.Hooks.call("dnd5e.preRollV2", save, {}, {});
+  assert.deepEqual(save.rolls.map(roll => roll.parts), [["4"], ["2"]]);
+  await ward.delete();
+  env.Hooks.call("dnd5e.preRollV2", save, {}, speaker("inside"));
+  assert.deepEqual(save.rolls.map(roll => roll.parts), [["4"], ["2"]]);
+});
+
+test("Madness Removal unlocks but does not reduce corruption on a successful long-rest save", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ flags: { jjk5e: { mentalCorruption: { total: 30, rooted: true, recoveryDC: 17 } } } });
+  const requests = [];
+  let total = 16;
+  actor.rollSavingThrow = async config => { requests.push(config); return total == null ? [] : [{ total }]; };
+  await env.Hooks.run("dnd5e.restCompleted", actor, { longRest: true });
+  await env.jjk.adjustCorruption(actor, -5);
+  await env.Hooks.run("dnd5e.restCompleted", actor, { longRest: false });
+  assert.deepEqual(requests, []);
+  const failedRest = { longRest: true };
+  await env.Hooks.run("dnd5e.restCompleted", actor, failedRest);
+  assert.equal(env.jjk.corruptionStateOf(actor).rooted, true);
+  total = 17;
+  await env.Hooks.run("dnd5e.restCompleted", actor, failedRest);
+  assert.equal(requests.length, 1);
+  total = null;
+  await env.Hooks.run("dnd5e.restCompleted", actor, { longRest: true });
+  assert.equal(env.jjk.corruptionStateOf(actor).rooted, true);
+  total = 17;
+  await env.Hooks.run("dnd5e.restCompleted", actor, { longRest: true });
+  assert.deepEqual(requests.map(config => [config.ability, config.target]), [["wis", 17], ["wis", 17], ["wis", 17]]);
+  assert.equal(env.jjk.corruptionStateOf(actor).rooted, false);
+  assert.equal(env.jjk.corruptionTotalOf(actor), 25);
+  assert.equal(await env.jjk.adjustCorruption(actor, -5), 20);
+  assert.equal(await env.jjk.adjustCorruption(actor, -20), 0);
+});
+
+test("the GM supplies the source DC when an older corruption ledger has none", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ flags: { jjk5e: { mentalCorruption: { up: 30, down: 5 } } } });
+  const saves = [];
+  actor.rollSavingThrow = async config => { saves.push(config); return [{ total: 22 }]; };
+  env.game.user.isGM = false;
+  assert.equal(await env.jjk.cleanseCorruptionOnLongRest(actor, { longRest: true }), false);
+  assert.equal(saves.length, 0);
+  env.game.user.isGM = true;
+  env.prompts.push(18);
+  assert.equal(await env.jjk.cleanseCorruptionOnLongRest(actor, { longRest: true }), true);
+  assert.equal(saves[0].target, 18);
+  assert.equal(env.jjk.corruptionStateOf(actor).rooted, false);
+});
+
 test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
   const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
   const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");

@@ -101,7 +101,7 @@
      }
     ],
     "description": {
-     "chatFlavor": "Choose any creatures within this domain. At initiative 20 they gain 5% corruption. While inside the domain, apply a −1 penalty to rolls per full 10% corruption."
+     "chatFlavor": "At initiative 20, choose creatures inside Theia Mania to add 5% corruption. Native rolls made within the domain suffer −1 per full 10% corruption."
     }
    }
   },
@@ -163,11 +163,11 @@
    "domainActivity": "WMrGABaFz6gY8oyS",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "b5f3e4307e",
+   "rev": "b53dd1077d",
    "facelessActivities": {
     "theia": "GmskdMZJdpCHmFhL"
    },
-   "automationNotes": "Use the pulse at initiative 20 on selected creatures inside Theia Mania. The GM applies the roll penalty while affected creatures remain inside."
+   "automationNotes": "Use the pulse at initiative 20. Native dnd5e rolls made inside this domain apply the corruption penalty. The GM adjudicates raw rolls outside that workflow."
   }
  },
  "folder": "TxiITYXHPOTbqkOW",
@@ -188,7 +188,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "technique": "Faceless God",
+     "mentalCorruption": 5
     }
    },
    "_key": "!items.effects!zSGeI3ieeQad8lzW.I4QnEBH2hYN5Ebnl"

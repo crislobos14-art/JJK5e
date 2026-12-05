@@ -2547,7 +2547,12 @@
       "TheiaUnavailable": "Elige criaturas elegibles dentro de tu Theia Mania activo. Usa el pulso una vez por asalto.",
       "WisdomConflict": "Termina Madness Inducement o Face of Wisdom antes de activar la otra técnica.",
       "WisdomTargets": "Activa Face of Wisdom y elige a otras criaturas a 30 pies o menos que puedan verte.",
-      "AuraInactive": "Activa Madness Inducement antes de aplicar su aura."
+      "AuraInactive": "Activa Madness Inducement antes de aplicar su aura.",
+      "Cleanse": "Madness Removal tras un descanso largo",
+      "ConfirmCleanse": "Confirma que la criatura superó la salvación de Sabiduría durante un descanso largo. Ahora podrá reducir su corrupción por debajo del 25 % mediante las salvaciones de recuperación.",
+      "RecoveryDC": "Introduce la CD de Energía Maldita de la fuente de corrupción.",
+      "MissingRecoveryDC": "El registro de corrupción carece de CD de origen. El DJ puede resolver la salvación del descanso largo y confirmar el éxito en el panel JJK.",
+      "Cleansed": "Tu corrupción sigue al 25 %. Ahora puedes reducirla al 0 % si superas las salvaciones de recuperación."
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding inmoviliza a esta criatura hasta que se retire el arma.",

@@ -4671,6 +4671,11 @@ const PANEL_ACTIONS = {
   clearSoul: (actor) => clearSoulDamage(actor),
   corruptionUp: (actor) => adjustCorruption(actor, 5),
   corruptionDown: (actor) => adjustCorruption(actor, -5),
+  corruptionCleanse: async (actor) => {
+    if (game.user.isGM && await confirmDialog(t("Corruption.Cleanse"), `<p>${t("Corruption.ConfirmCleanse")}</p>`)) {
+      await unlockCorruptionRecovery(actor);
+    }
+  },
   corruptionParanoia: (actor) => rollCorruptionParanoia(actor),
   soulRCT: (actor) => healSoulWithRCT(actor),
   limbRCT: (actor) => healLimbWithRCT(actor),
@@ -6603,6 +6608,10 @@ Hooks.once("ready", async () => {
     } catch (err) { reportError("technique save", err); }
   });
   Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
+  Hooks.on("dnd5e.preRollV2", (config, _dialog, message) => applyTheiaRollPenalty(config, message));
+  Hooks.on("dnd5e.restCompleted", (actor, result) => {
+    return cleanseCorruptionOnLongRest(actor, result).catch(err => reportError("Madness Removal", err));
+  });
 
   Hooks.on("updateCombat", () => expireEffects());
   for(const hook of ["dnd5e.preShortRest","dnd5e.preLongRest","dnd5e.preRestCompleted"]) {
@@ -11390,6 +11399,42 @@ function zeroHourUseAllowed(actor, activity, messageConfig) {
     foundry.utils.setProperty(messageConfig.data, `flags.${MODULE_ID}.zeroHourOpening`, getDomain(actor)?.openingId);
   }
   return true;
+}
+
+function theiaRollPenalty(actor, token) {
+  const penalty = Math.floor(corruptionTotalOf(actor) / 10);
+  const doc = token?.document ?? token;
+  const scene = doc?.parent;
+  if (!penalty || !scene?.id) return 0;
+  const casters = new Set([...(game.actors ?? []), ...Array.from(scene.tokens ?? [], token => token.actor)]);
+  for (const caster of casters) {
+    const domain = caster?.getFlag?.(MODULE_ID, "domainState");
+    if (!domain?.open || domain.sceneId !== scene.id || !domainOpen(caster)) continue;
+    const item = caster.items.find(owned => owned.uuid === domain.domainItemUuid);
+    if (item && baseName(item) === "Domain Expansion: Theia Mania" && insideDomain(domain, doc)) return penalty;
+  }
+  return 0;
+}
+
+const THEIA_PENALIZED_ROLLS = new WeakSet();
+function applyTheiaRollPenalty(config, message) {
+  if (!config?.rolls?.length || THEIA_PENALIZED_ROLLS.has(config)) return;
+  const subject = config.subject;
+  const actor = subject?.documentName === "Actor" ? subject : subject?.actor ?? subject?.item?.actor;
+  if (!actor) return;
+  const speaker = message?.data?.speaker;
+  const spoken = speaker?.scene && speaker.token ? game.scenes?.get(speaker.scene)?.tokens?.get?.(speaker.token) : null;
+  let token = spoken?.actor?.uuid === actor.uuid ? spoken : subject.token ?? actor.token;
+  if (!token) {
+    const active = actor.getActiveTokens?.() ?? [];
+    if (active.length === 1) [token] = active;
+  }
+  const penalty = theiaRollPenalty(actor, token);
+  if (!penalty) return;
+  const rolls = config.rolls.filter(roll => Array.isArray(roll.parts) && roll.parts.length);
+  if (config.hookNames?.some(name => /^(damage|healing)$/i.test(name))) rolls.splice(1);
+  for (const roll of rolls) roll.parts.push(String(-penalty));
+  if (rolls.length) THEIA_PENALIZED_ROLLS.add(config);
 }
 
 const CHAOS_USE_PENDING = new Set();
@@ -17166,7 +17211,8 @@ async function addMentalCorruption(effect) {
     cap = 25 + 25 * [6, 11, 18].filter((threshold) => level >= threshold).length;
   }
   await queueCorruption(actor, async () => {
-    const next = corruptionLedger(actor.getFlag(MODULE_ID, "mentalCorruption"), delta, { cap, mania });
+    const recoveryDC = delta > 0 && source ? jjkRollData(source).cedc : undefined;
+    const next = corruptionLedger(actor.getFlag(MODULE_ID, "mentalCorruption"), delta, { cap, mania, recoveryDC });
     await writeCorruptionSummary(actor, next);
     if (actor.effects.has(effect.id)) await effect.delete({ jjk5eCorruption: true });
   });
@@ -17196,7 +17242,7 @@ async function writeCorruptionSummary(actor, led) {
 }
 Hooks.on("createActiveEffect", (effect) => { if (corruptionDelta(effect)) addMentalCorruption(effect); });
 Hooks.on("deleteActiveEffect", (effect, options) => {
-  // Deleting the summary by hand (or a long-rest cleanse) clears the corruption.
+  // Deleting the summary by hand clears the corruption.
   if (options?.jjk5eCorruption || effect.flags?.[MODULE_ID]?.mentalCorruptionState === undefined || !isActiveGM()) return;
   const actor = effect.parent;
   if (actor?.documentName === "Actor") queueCorruption(actor, () => actor.unsetFlag(MODULE_ID, "mentalCorruption"));
@@ -17630,8 +17676,11 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 });
 
 /* ---- Mental Corruption in the JJK panel (2.30.0) ---- */
+const corruptionStateOf = (actor) => corruptionLedger(actor?.getFlag?.(MODULE_ID, "mentalCorruption"));
+const corruptionCanCleanse = (state) => state.rooted && state.total === 25;
+
 function corruptionTotalOf(actor) {
-  return corruptionLedger(actor?.getFlag?.(MODULE_ID, "mentalCorruption")).total;
+  return corruptionStateOf(actor).total;
 }
 /** Whether any actor has Madness Inducement: read once and kept until an item or actor is added or removed. */
 let MADNESS_KNOWN = null;
@@ -17645,11 +17694,13 @@ function corruptionChip(actor) {
   const led = actor?.getFlag?.(MODULE_ID, "mentalCorruption");
   const gmCanStart = game.user.isGM && madnessInWorld();
   if (!led && !gmCanStart) return "";
-  const total = corruptionTotalOf(actor);
+  const state = corruptionStateOf(actor);
+  const { total } = state;
   const paranoia = corruptionParanoia(total);
   return `<span class="jjk-chip ${total ? "on danger" : ""}" data-tooltip="${esc(corruptionStage(total).notes.join(" · ") || t("Corruption.Hint"))}">
     <i class="fas fa-brain"></i> ${t("Corruption.Name")} ${total}%
     ${paranoia ? `<a data-action="corruptionParanoia" role="button" tabindex="0" aria-label="${t("Corruption.Paranoia")}"><i class="fas fa-dice"></i></a>` : ""}
+    ${game.user.isGM && corruptionCanCleanse(state) ? `<a data-action="corruptionCleanse" role="button" tabindex="0" aria-label="${t("Corruption.Cleanse")}"><i class="fas fa-bed"></i></a>` : ""}
     <a data-action="corruptionDown" role="button" tabindex="0" aria-label="${t("Corruption.Down")}">−5</a>
     <a data-action="corruptionUp" role="button" tabindex="0" aria-label="${t("Corruption.Up")}">+5</a></span>`;
 }
@@ -17661,6 +17712,44 @@ async function adjustCorruption(actor, delta) {
     await writeCorruptionSummary(actor, next);
     return next.total;
   });
+}
+
+async function unlockCorruptionRecovery(actor, expectedDC) {
+  if (!actor?.isOwner) return false;
+  return queueCorruption(actor, async () => {
+    const state = corruptionStateOf(actor);
+    if (!corruptionCanCleanse(state) || (expectedDC !== undefined && (state.recoveryDC ?? null) !== expectedDC)) return false;
+    await writeCorruptionSummary(actor, { ...state, rooted: false });
+    return true;
+  });
+}
+
+const CLEANSING_RESTS = new WeakMap();
+async function cleanseCorruptionOnLongRest(actor, result) {
+  if (!actor?.isOwner || !result?.longRest) return false;
+  const state = corruptionStateOf(actor);
+  if (!corruptionCanCleanse(state)) return false;
+  const attempted = CLEANSING_RESTS.get(result) ?? new Set();
+  if (attempted.has(actor.uuid)) return false;
+  attempted.add(actor.uuid);
+  CLEANSING_RESTS.set(result, attempted);
+
+  let dc = state.recoveryDC;
+  if (!dc) {
+    if (!game.user.isGM) {
+      await chat(actor, `<p>${t("Corruption.MissingRecoveryDC")}</p>`, privateTo(actor));
+      return false;
+    }
+    dc = await promptNumber(t("Corruption.Cleanse"), t("Corruption.RecoveryDC"), "");
+  }
+  if (!Number.isInteger(dc) || dc <= 0) return false;
+  const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc }, { configure: true },
+    { data: { flavor: t("Corruption.Cleanse") } });
+  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+  if (!Number.isFinite(roll?.total) || roll.total < dc) return false;
+  const unlocked = await unlockCorruptionRecovery(actor, state.recoveryDC ?? null);
+  if (unlocked) await chat(actor, `<p>${t("Corruption.Cleansed")}</p>`, privateTo(actor));
+  return unlocked;
 }
 
 async function rollCorruptionParanoia(actor) {
