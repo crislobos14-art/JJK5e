@@ -1748,6 +1748,7 @@ function registerActivityHooks() {
       return false;
     }
     if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
+    if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
     if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) {
       ui.notifications.warn(t("TrueMutualLove.Unavailable"));
       return false;
@@ -1835,9 +1836,15 @@ function registerActivityHooks() {
     }
     if (!validActivityCE(actor, activity, usageConfig, { checkPool: setting("autoSpendCE") })) return false;
   });
+  Hooks.on("dnd5e.postActivityConsumption", (activity, usageConfig) => {
+    const cast = mutualLoveCastPlan(activity.actor ?? activity.item?.actor, activity, usageConfig);
+    if (cast) cast.consumed = true;
+  });
   Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
+    const loveCast = mutualLoveCastPlan(actor, activity, usageConfig);
+    if (loveCast) loveCast.consumed = true;
     const shadowAttack = shadowAttackPlan(actor, activity, usageConfig);
     const mimicry = isMimicryReplication(activity) ? mimicryPlan(actor, activity, usageConfig) : null;
     const abyss = isAbyssFusion(activity) ? abyssUsePlan(actor, activity, usageConfig) : null;
@@ -1885,7 +1892,7 @@ function registerActivityHooks() {
     if (actor?.isOwner && isTrueMutualLovePulse(activity)) await postTrueMutualLovePulse(actor, activity).catch(err => reportError("True Mutual Love", err));
     if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
     if (mimicry) await replicateTechnique(actor, mimicry).catch(err => reportError("Mimicry", err));
-    if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id).catch(err => reportError("Mimicry", err));
+    if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id, results?.message, item).catch(err => reportError("Mimicry", err));
     if (abyss) await postAbyssPlan(actor, activity, abyss);
     if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
       await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
@@ -3599,6 +3606,7 @@ const FINISHING_DOMAINS = new Set();
  */
 function jjkConsumptionGate(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
   if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) return false;
   if (isMimicryReplication(activity) && !mimicryPlan(actor, activity, usageConfig)) return false;
   if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
@@ -11453,16 +11461,21 @@ function ownDomainSource(actor, name) {
 }
 
 const isTrueMutualLovePulse = activity => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.trueMutualLovePulse === activity.id;
+const MUTUAL_LOVE_CASTS = new Map();
+
+function mutualLoveTargets(actor, token) {
+  const enemy = Number(token.disposition) === -1 ? 1 : -1;
+  return domainProfileTargets(actor, [...token.parent.tokens].filter(doc => doc.actor?.uuid !== actor.uuid &&
+    Number(doc.disposition) === enemy && (game.user.isGM || !doc.hidden) && (doc.actor?.system?.attributes?.hp?.value ?? 1) > 0));
+}
 
 function trueMutualLovePulse(actor, activity) {
   const token = ownDomainSource(actor, "Domain Expansion: True Mutual Love");
   const stamp = token && domainPulseStamp(actor);
   if (!stamp || !canUseDomainActivity(actor, activity) || actor.getFlag(MODULE_ID, "trueMutualLovePulse") === stamp) return null;
   const copies = copiedItems(actor).filter(item => Number(item.flags[MODULE_ID].copied.uses) > 0);
-  const enemy = Number(token.disposition) === -1 ? 1 : -1;
-  const targets = domainProfileTargets(actor, [...token.parent.tokens].filter(doc => doc.actor?.uuid !== actor.uuid &&
-    Number(doc.disposition) === enemy && (game.user.isGM || !doc.hidden) && (doc.actor?.system?.attributes?.hp?.value ?? 1) > 0));
-  if (!copies.length || !targets.length) return null;
+  const targets = mutualLoveTargets(actor, token);
+  if (!copies.length || (!targets.length && game.user.isGM)) return null;
   return { stamp, copies, targets };
 }
 
@@ -11475,10 +11488,132 @@ async function postTrueMutualLovePulse(actor, activity) {
   });
   if (!result) return false;
   const copies = result.copies.map(item => esc(item.name)).join(", ");
-  const targets = result.targets.map(token => esc(token.name ?? token.actor.name)).join(", ");
-  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p><p>${t("TrueMutualLove.Resolve", { copies, targets })}</p></div>`, privateTo(actor));
+  const targets = result.targets.map(token => esc(token.name ?? token.actor.name)).join(", ") || t("TrueMutualLove.NoVisibleTargets");
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p><p>${t("TrueMutualLove.Resolve", { copies, targets })}</p>
+    <button type="button" data-jjk5e-mutual-love>${t("TrueMutualLove.Cast")}</button></div>`, {
+    ...privateTo(actor), flags: { [MODULE_ID]: { mutualLoveRequest: { actor: actor.uuid, stamp: result.stamp } } }
+  });
   return true;
 }
+
+function mutualLoveChoices(actor) {
+  const choices = [];
+  for (const item of copiedItems(actor)) {
+    if (!(Number(item.flags[MODULE_ID].copied.uses) > 0)) continue;
+    const activities = item.system?.activities;
+    for (const activity of activities?.contents ?? Object.values(activities ?? {})) {
+      if (!activity.id || activity.canUse === false || activity.isRider ||
+          !["attack", "save", "damage"].includes(activity.type) || typeof activity.use !== "function" ||
+          !["action", "bonus"].includes(activity.activation?.type) || isFullTurn(activity) || attackReplacement(activity)) continue;
+      const duration = activity.duration?.override ? activity.duration : item.system.duration;
+      if (duration?.units && duration.units !== "inst") continue;
+      const affects = activity.target?.affects?.type ?? item.system.target?.affects?.type;
+      if (["self", "ally", "object", "space"].includes(affects)) continue;
+      // Activities that only ask for a check may have a separate adjudication or follow-up.
+      if (activity.type === "save" && !activity.damage?.parts?.length && !activity.effects?.length && !activity.effects?.size) continue;
+      choices.push({ item, activity });
+    }
+  }
+  return choices;
+}
+
+function mutualLoveCastPlan(actor, activity, usage) {
+  const plan = usage?.jjk5eMutualLoveCast && MUTUAL_LOVE_CASTS.get(actor?.uuid);
+  return plan?.id === usage?.jjk5eMutualLoveCast && plan?.item === activity.item?.id && plan?.activity === activity.id ? plan : null;
+}
+
+const mutualLoveTargetKey = targets => targets.map(token => token.uuid).sort().join("|");
+function mutualLoveCastAllowed(actor, activity, usage) {
+  const plan = mutualLoveCastPlan(actor, activity, usage);
+  const source = plan && ownDomainSource(actor, "Domain Expansion: True Mutual Love");
+  if (!source || !isActiveGM() || sureHitBlocked(actor) || getDomain(actor)?.lethal === false ||
+      domainPulseStamp(actor) !== plan.stamp || actor.getFlag(MODULE_ID, "trueMutualLovePulse") !== plan.stamp) return false;
+  return mutualLoveTargetKey(mutualLoveTargets(actor, source)) === plan.targetKey &&
+    Number(actor.items.get(plan.item)?.flags?.[MODULE_ID]?.copied?.uses) > 0;
+}
+
+async function castMutualLove(message) {
+  const request = message.getFlag?.(MODULE_ID, "mutualLoveRequest");
+  if (!isActiveGM() || !request || MUTUAL_LOVE_CASTS.has(request.actor) || message.getFlag(MODULE_ID, "mutualLoveStatus")) return false;
+  const plan = { id: foundry.utils.randomID(), stamp: request.stamp };
+  MUTUAL_LOVE_CASTS.set(request.actor, plan);
+  try {
+    const actor = await fromUuid(request.actor).catch(() => null);
+    if (!actor || (message.author && !canDirectDomain(message.author, actor))) return false;
+    const token = ownDomainSource(actor, "Domain Expansion: True Mutual Love");
+    const previous = actor.getFlag(MODULE_ID, "mutualLoveCast");
+    if (!token || token.parent.id !== canvas?.scene?.id || domainPulseStamp(actor) !== request.stamp ||
+        actor.getFlag(MODULE_ID, "trueMutualLovePulse") !== request.stamp || previous?.stamp === request.stamp) {
+      ui.notifications.warn(t("TrueMutualLove.Unavailable"));
+      return false;
+    }
+    const choices = mutualLoveChoices(actor);
+    if (!choices.length) { ui.notifications.warn(t("TrueMutualLove.ManualOnly")); return false; }
+    const options = choices.map(({ item, activity }, index) => `<option value="${index}">${esc(item.name)} · ${esc(activity.name)}</option>`).join("");
+    const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+      window: { resizable: true, title: t("TrueMutualLove.Cast") }, rejectClose: false,
+      content: `<label>${t("TrueMutualLove.Choose")} <select name="copy">${options}</select></label>`,
+      ok: { callback: (_event, button) => Number(button.form.elements.copy.value) } });
+    const choice = choices[picked];
+    if (!choice || !mutualLoveChoices(actor).some(candidate => candidate.item === choice.item && candidate.activity === choice.activity)) return false;
+    const targets = mutualLoveTargets(actor, token);
+    const placeables = targets.map(doc => doc.object ?? canvas.tokens?.get?.(doc.id));
+    if (!targets.length || placeables.some(target => !target)) return false;
+    Object.assign(plan, { item: choice.item.id, activity: choice.activity.id, targetKey: mutualLoveTargetKey(targets) });
+    const usage = { jjk5eMutualLoveCast: plan.id, consume: { action: false, spellSlot: false },
+      scaling: 0, create: { measuredTemplate: false },
+      midiOptions: { targetsToUse: new Set(placeables), workflowOptions: { targetConfirmation: "none" } } };
+    const copy = await choice.item.clone({}, { keepId: true, parent: actor });
+    const activity = copy.system.activities.get(plan.activity);
+    if (!activity || !mutualLoveCastAllowed(actor, activity, usage)) return false;
+    activity.updateSource({ "activation.type": "special", "activation.override": true,
+      "range.units": "spec", "range.override": true,
+      "target.template.type": "", "target.affects.type": "creature", "target.affects.count": String(targets.length),
+      "target.affects.choice": true, "target.override": true });
+    await message.setFlag(MODULE_ID, "mutualLoveStatus", "pending");
+    await actor.setFlag(MODULE_ID, "mutualLoveCast", { stamp: plan.stamp, state: "pending" });
+    const selected = [...(game.user.targets ?? [])].map(target => target.id);
+    const ids = placeables.map(target => target.id);
+    let result;
+    try {
+      // Native dnd5e reads the current targets. Midi-QOL also receives the same explicit target set.
+      if (!midiActive()) await game.user.updateTokenTargets(ids);
+      result = await activity.use(usage, { configure: false }, {
+        ...(targets.some(doc => doc.hidden) ? { rollMode: "gm" } : {}),
+        data: { speaker: docClass("ChatMessage").getSpeaker({ actor, token }) }
+      });
+    } finally {
+      if (!midiActive() && [...(game.user.targets ?? [])].map(target => target.id).sort().join("|") === ids.slice().sort().join("|")) {
+        await game.user.updateTokenTargets(selected);
+      }
+    }
+    if (!result) {
+      if (plan.consumed) return false;
+      if (previous) await actor.setFlag(MODULE_ID, "mutualLoveCast", previous);
+      else await actor.unsetFlag(MODULE_ID, "mutualLoveCast");
+      await message.unsetFlag(MODULE_ID, "mutualLoveStatus");
+      return false;
+    }
+    await actor.setFlag(MODULE_ID, "mutualLoveCast", { stamp: plan.stamp, state: "cast" });
+    await message.setFlag(MODULE_ID, "mutualLoveStatus", "cast");
+    return true;
+  } finally { MUTUAL_LOVE_CASTS.delete(request.actor); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-mutual-love]");
+  if (!button) return;
+  if (!isActiveGM()) { button.hidden = true; return; }
+  button.disabled = !!message.getFlag(MODULE_ID, "mutualLoveStatus");
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    button.disabled = true;
+    return castMutualLove(message).then(ok => { if (!ok) button.disabled = !!message.getFlag(MODULE_ID, "mutualLoveStatus"); }).catch(err => {
+      button.disabled = !!message.getFlag(MODULE_ID, "mutualLoveStatus");
+      reportError("True Mutual Love", err);
+    });
+  });
+});
 
 const isZeroHourPulse = (activity) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.zeroHourPulse === activity.id;
 
@@ -14276,6 +14411,10 @@ Hooks.once("init", () => {
   Hooks.on("createToken", (doc, o, userId) => { if (userId === game.user.id && doc.actor) setTimeout(() => syncTokenAuras(doc.actor), 200); });
   Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => {
     const { actor, actorUpdates, tokenUpdates } = config ?? {};
+    if (activity?.item?.flags?.[MODULE_ID]?.copied && !mimicrySummonCRAllowed(actor?.system?.details?.cr)) {
+      ui.notifications.warn(t("Mimicry.SummonLimit"));
+      return false;
+    }
     if (actorUpdates && tokenUpdates && scaleVengefulSpirit(actorUpdates, actor, activity?.actor ?? activity?.item?.actor)) {
       tokenUpdates.actorLink = false;
     }
@@ -18785,6 +18924,31 @@ async function promptMimicry(actor, activity, usage, message) {
   }
 }
 
+function mimicrySummonCRAllowed(value) {
+  const rating = String(value ?? "").trim();
+  return /^(?:\d+(?:\.\d+)?|\d+\/[1-9]\d*)$/.test(rating) && crValue(rating) < 5;
+}
+
+async function mimicryCopyData(item) {
+  const data = item.toObject();
+  const activities = data.system?.activities ?? {};
+  const summons = Object.entries(activities).filter(([, activity]) => activity.type === "summon");
+  for (const [id, activity] of summons) {
+    const profiles = [];
+    for (const profile of activity.profiles ?? []) {
+      if (activity.summon?.mode === "cr") {
+        if (mimicrySummonCRAllowed(profile.cr)) profiles.push(profile);
+      } else if (profile.uuid) {
+        const actor = await fromUuid(profile.uuid).catch(() => null);
+        if (actor?.type === "npc" && mimicrySummonCRAllowed(actor.system?.details?.cr)) profiles.push(profile);
+      }
+    }
+    if (profiles.length) activity.profiles = profiles;
+    else delete activities[id];
+  }
+  return summons.length && !Object.keys(activities).length ? null : data;
+}
+
 /** The table confirms the feature was seen and whether the user has a body part. */
 async function chooseMimicryCopy(actor, cap) {
   const level = techniqueLevel(actor) || characterLevel(actor);
@@ -18796,7 +18960,9 @@ async function chooseMimicryCopy(actor, cap) {
   const options = [];
   for (const src of sources) for (const item of src.items) {
     const ok = mimicryEligible(item, { level, reversalOk: !item.flags?.jjk5e?.reversal || reversalRequirements(actor, item) });
-    if (ok.ok) options.push({ src, item });
+    if (!ok.ok) continue;
+    const data = await mimicryCopyData(item);
+    if (data) options.push({ src, item, data });
   }
   if (!options.length) { ui.notifications.warn(t("Mimicry.Nothing")); return null; }
   const copies = copiedItems(actor);
@@ -18829,7 +18995,7 @@ async function replicateTechnique(actor, plan) {
   return queueCE(actor, async () => {
     if (!validMimicrySelection(actor, plan)) { ui.notifications.warn(t("Mimicry.CopySelectionChanged")); return false; }
     const uses = mimicryUses(actor.system?.attributes?.prof, limb);
-    const data = item.toObject();
+    const data = foundry.utils.deepClone(plan.data);
     delete data._id;
     data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
     foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
@@ -18857,7 +19023,8 @@ function mimicryBaseUseAllowed(activity, usage) {
     ui.notifications.warn(t("Mimicry.BaseOnly"));
     return false;
   }
-  return Number(copy.uses) > 0;
+  const actor = activity.actor ?? activity.item.actor;
+  return Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses) > 0;
 }
 
 Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
@@ -18867,13 +19034,20 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
   const actor = activity.actor ?? activity.item.actor;
   if (activity.consumption?.scaling?.allowed && actor) updateOutputActivity(actor, activity, { "consumption.scaling.allowed": false });
 });
-async function spendMimicryUse(actor, itemId) {
+async function spendMimicryUse(actor, itemId, message, usedItem) {
   return queueCE(actor, async () => {
     const embedded = actor.items.get(itemId);
     const copy = embedded?.flags?.[MODULE_ID]?.copied;
     if (!copy) return;
     const left = Number(copy.uses) - 1;
     if (!(left > 0)) {
+      if (typeof message?.update === "function") {
+        try { await message.update({ "flags.dnd5e.item.data": (usedItem ?? embedded).toObject() }); }
+        catch (error) {
+          await embedded.update({ "flags.jjk5e.copied.uses": 0 });
+          throw error;
+        }
+      }
       await embedded.delete();
       return chat(actor, `<p><i class="fas fa-hourglass-end"></i> ${t("Mimicry.WornOut", { name: esc(baseName(embedded)) })}</p>`);
     }

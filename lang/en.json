@@ -2579,7 +2579,11 @@
     },
     "TrueMutualLove": {
       "Unavailable": "This pulse requires the active domain, an available copy and eligible hostiles. It can be used once per round.",
-      "Resolve": "At initiative 20, use the extra action to resolve one of these copies ({copies}) against these eligible hostiles ({targets}). The GM checks hidden enemies and resolves the effect."
+      "Resolve": "At initiative 20, use an extra action for one of these copies ({copies}). Visible eligible hostiles ({targets}). The GM handles targeting and any effects that need a ruling.",
+      "Cast": "Use the extra action",
+      "Choose": "Copied feature to use",
+      "NoVisibleTargets": "none visible",
+      "ManualOnly": "No copied attack, saving throw or damage activity can be launched automatically. Resolve the chosen copy at the table."
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding pins this creature in place until the weapon is removed.",
@@ -2635,6 +2639,7 @@
       "Nothing": "JJK 5e: No technique you can copy: extract DNA first (Command the spirit) from a creature with technique features of your level.",
       "Pick": "Technique feature to copy",
       "NoCapacity": "Mimicry requires a positive Cursed Energy modifier to keep a copy.",
+      "SummonLimit": "Mimicry can only summon a creature with a verified challenge rating below 5.",
       "ReplaceCopies": "Choose which copies to remove if the check succeeds ({count} required)",
       "CopySelectionChanged": "Choose the required number of existing copies to replace. Reopen Mimicry if the list has changed.",
       "Limb": "I have a limb or body part of its user (uses doubled)",

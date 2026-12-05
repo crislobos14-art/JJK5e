@@ -227,6 +227,107 @@ test("True Mutual Love waives CE only inside its own opening and records one pul
   assert.deepEqual(env.errors, []);
 });
 
+test("True Mutual Love casts one eligible copy against the current domain hostiles and keeps its last-use card usable", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  env.game.modules.get("midi-qol").active = false;
+  await env.boot();
+  const source = structuredClone(technique("Domain Expansion: True Mutual Love"));
+  const caster = env.addActor({ items: [source,
+    { name: "Copied flash", type: "spell", flags: { jjk5e: { technique: "Limitless", ceCosts: { flash: 4 }, copied: { uses: 1, max: 1 }, gmGranted: true } } },
+    { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "24", spent: 0 } } }] });
+  const [domain, item] = [source.name, "Copied flash"].map(name => caster.items.find(owned => owned.name === name));
+  const flash = { id: "flash", name: "Flash", item, actor: caster, type: "damage", activation: { type: "action" },
+    target: { affects: { type: "creature", count: "1" } }, use() {} };
+  const utility = { ...flash, id: "utility", type: "utility" };
+  item.system.activities = { contents: [utility, flash] };
+  const pulseId = source.flags.jjk5e.trueMutualLovePulse;
+  const pulse = Object.assign(domain.system.activities[pulseId], { id: pulseId, item: domain, actor: caster });
+  const scene = { id: "mutual-action", grid: { size: 100, distance: 5 }, tokens: [] };
+  const addToken = (actor, id, disposition, x, hidden = false) => {
+    const token = { id, uuid: `Scene.${scene.id}.Token.${id}`, parent: scene, actor, name: id, disposition, x, y: 0, hidden };
+    token.object = { id, document: token, actor };
+    scene.tokens.push(token);
+    return token;
+  };
+  const casterToken = addToken(caster, "Caster", 1, 0);
+  const hostile = addToken(env.addActor(), "Hostile", -1, 100);
+  const hidden = addToken(env.addActor(), "Hidden", -1, 100, true);
+  const ally = addToken(env.addActor(), "Ally", 1, 100);
+  addToken(env.addActor(), "Far", -1, 2000);
+  env.game.scenes.set(scene.id, scene);
+  env.context.canvas = { scene };
+  env.game.user.targets = new Set([ally.object]);
+  env.game.user.updateTokenTargets = async ids => { env.game.user.targets = new Set(scene.tokens.filter(doc => ids.includes(doc.id)).map(doc => doc.object)); };
+  env.game.combat = { id: "combat", started: true, round: 1, turn: 0, combatant: { id: "caster-turn", actor: caster } };
+  await env.jjk.setKindEffect(caster, "domain", { name: domain.name, flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  const state = { open: true, openingId: "love", domainItemUuid: domain.uuid, sceneId: scene.id, tokenUuid: casterToken.uuid, x: 50, y: 50, radius: 30 };
+  await env.jjk.setDomain(caster, state);
+  assert.equal(await env.jjk.postTrueMutualLovePulse(caster, pulse), true);
+  const request = env.chat.find(entry => entry.flags?.jjk5e?.mutualLoveRequest).flags.jjk5e.mutualLoveRequest;
+  const flags = new Map([["mutualLoveRequest", request]]);
+  const card = { getFlag: (_scope, key) => flags.get(key), setFlag: async (_scope, key, value) => flags.set(key, value),
+    unsetFlag: async (_scope, key) => flags.delete(key) };
+  let cancel = true;
+  let launches = 0;
+  const nativeSnapshots = [];
+  item.clone = async (_data, context) => {
+    assert.equal(context.parent, caster);
+    assert.equal(context.keepId, true);
+    const copy = { id: item.id, actor: caster, name: item.name, type: item.type, flags: item.flags,
+      toObject: () => ({ _id: item.id, name: item.name, system: { activities: { flash: { ...changes } } } }) };
+    let changes;
+    const activity = { ...flash, item: copy, activation: { ...flash.activation }, updateSource(data) {
+      changes = data;
+      this.activation.type = data["activation.type"];
+    }, async use(usage, dialog, message) {
+      assert.equal(this.activation.type, "special");
+      assert.equal(changes["target.affects.count"], "2");
+      assert.equal(changes["range.units"], "spec");
+      assert.equal(usage.consume.action, false);
+      assert.equal(dialog.configure, false);
+      assert.equal(message.rollMode, "gm");
+      assert.deepEqual([...usage.midiOptions.targetsToUse], [hostile.object, hidden.object]);
+      assert.deepEqual([...env.game.user.targets], env.game.modules.get("midi-qol").active ? [ally.object] : [hostile.object, hidden.object]);
+      assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, usage, dialog, message), true);
+      assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, usage, message), true);
+      if (cancel) return undefined;
+      launches++;
+      const result = { message: { update: async update => { assert.ok(caster.items.has(item.id)); nativeSnapshots.push(update); } } };
+      await env.Hooks.run("dnd5e.postActivityConsumption", activity, usage, message);
+      await env.Hooks.run("dnd5e.postUseActivity", activity, usage, result);
+      await env.Hooks.run("dnd5e.postUseActivity", activity, usage, result);
+      return result;
+    } };
+    copy.system = { activities: new Map([[flash.id, activity]]) };
+    return copy;
+  };
+  assert.equal(env.jjk.mutualLoveChoices(caster).length, 1);
+  env.jjk.actionTurn(caster).action = true;
+  env.game.combat.round = 2;
+  assert.equal(await env.jjk.castMutualLove(card), false);
+  env.game.combat.round = 1;
+  env.prompts.push(0, 0);
+  assert.equal(await env.jjk.castMutualLove(card), false);
+  assert.equal(flags.has("mutualLoveStatus"), false);
+  assert.equal(item.flags.jjk5e.copied.uses, 1);
+  assert.deepEqual([...env.game.user.targets], [ally.object]);
+  cancel = false;
+  env.game.modules.get("midi-qol").active = true;
+  assert.deepEqual(await Promise.all([env.jjk.castMutualLove(card), env.jjk.castMutualLove(card)]), [true, false]);
+  assert.equal(launches, 1);
+  assert.equal(flags.get("mutualLoveStatus"), "cast");
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 0);
+  assert.equal(!!env.jjk.actionTurn(caster).action, true);
+  assert.equal(caster.items.has(item.id), false);
+  assert.equal(env.jjk.mimicryBaseUseAllowed(flash, {}), false);
+  assert.equal(nativeSnapshots.length, 1);
+  assert.equal(nativeSnapshots[0]["flags.dnd5e.item.data"]._id, item.id);
+  assert.equal(flash.activation.type, "action");
+  assert.deepEqual([...env.game.user.targets], [ally.object]);
+  assert.deepEqual(env.errors, []);
+});
+
 test("Chimera Shadow Garden makes regular shikigami free inside the opening and keeps other costs", async () => {
   const env = createEnv({ settings: { autoSpendCE: true } });
   await env.boot();

@@ -8316,7 +8316,7 @@ def vengeful_damage_workflow(S):
     partial = S.get("Partial Manifestation", technique="Vengeful Spirit Manipulation")
     note(partial, "This activity is unavailable while your spirit is manifested. Use it as part of the Attack action once per turn and track the additional claws from levels 6 and 11 at the table.")
     mimicry = S.get("Mimicry", technique="Vengeful Spirit Manipulation")
-    note(mimicry, "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. At capacity, choose which copies to remove. Only a successful check replaces them.")
+    note(mimicry, "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. The copy retains eligible summon profiles below CR 5. At capacity, choose which copies to remove. Only a successful check replaces them.")
     mark(mimicry, "partial")
 
 
@@ -9024,8 +9024,8 @@ def true_mutual_love(S):
     domain = S.get("Domain Expansion: True Mutual Love", technique="Vengeful Spirit Manipulation")
     pulse = domain["system"]["activities"]["yoaWIwKA6Doz07c7"]
     domain["flags"]["jjk5e"]["trueMutualLovePulse"] = pulse["_id"]
-    pulse["description"] = {"chatFlavor": "At initiative 20, choose one available copied technique. Its extra action affects all hostile creatures inside the barrier. The GM resolves the chosen feature against the eligible targets."}
-    note(domain, "Innate technique activities cost no CE while the caster is inside this active domain. The pulse lists usable copies and eligible hostiles once per round. The GM resolves the extra action at initiative 20.")
+    pulse["description"] = {"chatFlavor": "At initiative 20, choose one available copied technique. Its extra action affects all hostile creatures inside the barrier. Use the GM button for supported instantaneous attacks, saves or damage. Resolve other copies at the table."}
+    note(domain, "Innate technique activities cost no CE while the caster is inside this active domain. The pulse grants one extra activation at initiative 20. The GM card casts a supported instantaneous copy against eligible hostiles and deducts one use of it. Resolve other copies at the table.")
     mark(domain, "partial")
 
 

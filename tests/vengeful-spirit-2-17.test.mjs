@@ -139,6 +139,30 @@ test("the full spirit blocks Partial Manifestation and enables Mimicry's confirm
   assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", partial, {}), false);
 });
 
+test("Mimicry preserves sub-CR-5 summon choices and rejects stronger creatures from older copies", async () => {
+  const env = createEnv();
+  await env.boot();
+  const eligible = env.addActor({ name: "Low CR", type: "npc", system: { details: { cr: 4 } } });
+  const ineligible = env.addActor({ name: "High CR", type: "npc", system: { details: { cr: 5 } } });
+  const caster = env.addActor({ items: [{ name: "Mixed copied summon", type: "spell", flags: { jjk5e: { copied: { uses: 2 } } },
+    system: { activities: {
+      mixed: { type: "summon", profiles: [{ uuid: eligible.uuid }, { uuid: ineligible.uuid }, { uuid: "Actor.missing" }] },
+      high: { type: "summon", profiles: [{ uuid: ineligible.uuid }] },
+      byCR: { type: "summon", summon: { mode: "cr" }, profiles: [{ cr: "1/2" }, { cr: "5" }, { cr: "@prof" }] }
+    } } }, { name: "High-only summon", type: "spell",
+    system: { activities: { high: { type: "summon", profiles: [{ uuid: ineligible.uuid }] } } } }] });
+  const [mixed, high] = ["Mixed copied summon", "High-only summon"].map(name => caster.items.find(item => item.name === name));
+  const data = await env.jjk.mimicryCopyData(mixed);
+  assert.deepEqual(Array.from(data.system.activities.mixed.profiles, profile => profile.uuid), [eligible.uuid]);
+  assert.deepEqual(Array.from(data.system.activities.byCR.profiles, profile => profile.cr), ["1/2"]);
+  assert.equal(data.system.activities.high, undefined);
+  assert.equal(mixed.system.activities.mixed.profiles.length, 3);
+  assert.equal(await env.jjk.mimicryCopyData(high), null);
+  assert.equal(env.Hooks.call("dnd5e.preSummonToken", { item: mixed }, {}, { actor: ineligible }), false);
+  assert.equal(env.Hooks.call("dnd5e.preSummonToken", { item: mixed }, {}, { actor: eligible }), true);
+  assert.equal(env.Hooks.call("dnd5e.preSummonToken", { item: high }, {}, { actor: ineligible }), true);
+});
+
 test("a summoned spirit records its user's CE modifier for the beam", async () => {
   const env = createEnv(); await env.boot();
   const user = env.addActor({ name: "Yuta", system: { abilities: { cha: { value: 20 } } } });

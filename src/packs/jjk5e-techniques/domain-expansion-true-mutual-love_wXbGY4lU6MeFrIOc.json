@@ -95,7 +95,7 @@
     },
     "effects": [],
     "description": {
-     "chatFlavor": "At initiative 20, choose one available copied technique. Its extra action affects all hostile creatures inside the barrier. The GM resolves the chosen feature against the eligible targets."
+     "chatFlavor": "At initiative 20, choose one available copied technique. Its extra action affects all hostile creatures inside the barrier. Use the GM button for supported instantaneous attacks, saves or damage. Resolve other copies at the table."
     }
    }
   },
@@ -156,9 +156,9 @@
    },
    "domainActivity": "0vPM0TTqHOBPGPlY",
    "spellFrom": "feat",
-   "automationNotes": "Innate technique activities cost no CE while the caster is inside this active domain. The pulse lists usable copies and eligible hostiles once per round. The GM resolves the extra action at initiative 20.",
+   "automationNotes": "Innate technique activities cost no CE while the caster is inside this active domain. The pulse grants one extra activation at initiative 20. The GM card casts a supported instantaneous copy against eligible hostiles and deducts one use of it. Resolve other copies at the table.",
    "automation": "partial",
-   "rev": "4dbaed1788",
+   "rev": "c3eb22c292",
    "trueMutualLovePulse": "yoaWIwKA6Doz07c7"
   }
  },

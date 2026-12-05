@@ -126,9 +126,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. At capacity, choose which copies to remove. Only a successful check replaces them.",
+   "automationNotes": "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. The copy retains eligible summon profiles below CR 5. At capacity, choose which copies to remove. Only a successful check replaces them.",
    "automation": "partial",
-   "rev": "3418f717c4"
+   "rev": "2619075bf7"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

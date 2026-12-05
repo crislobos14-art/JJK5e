@@ -2579,7 +2579,11 @@
     },
     "TrueMutualLove": {
       "Unavailable": "El pulso exige el dominio activo, una copia disponible y objetivos hostiles elegibles. Puedes usarlo una vez por asalto.",
-      "Resolve": "En iniciativa 20, usa la acción adicional para resolver una de estas copias ({copies}) contra estos hostiles elegibles ({targets}). El DJ comprueba los enemigos ocultos y resuelve el efecto."
+      "Resolve": "En iniciativa 20, usa una acción adicional para una de estas copias ({copies}). Hostiles visibles elegibles ({targets}). El DJ confirma los objetivos y adjudica los efectos especiales.",
+      "Cast": "Usar la acción adicional",
+      "Choose": "Rasgo copiado que quieres usar",
+      "NoVisibleTargets": "ninguno visible",
+      "ManualOnly": "No hay una copia de ataque, salvación o daño que puedas lanzar automáticamente. Resuelve la copia elegida en mesa."
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding inmoviliza a esta criatura hasta que se retire el arma.",
@@ -2635,6 +2639,7 @@
       "Nothing": "JJK 5e: No hay técnicas que puedas copiar: primero extrae ADN (ordena al espíritu) de una criatura con rasgos de técnica de tu nivel.",
       "Pick": "Rasgo de técnica a copiar",
       "NoCapacity": "Mimicry requiere un modificador de Energía Maldita positivo para conservar una copia.",
+      "SummonLimit": "Mimicry solo puede invocar criaturas con un valor de desafío verificado inferior a 5.",
       "ReplaceCopies": "Elige qué copias retirar si tienes éxito (debes elegir {count})",
       "CopySelectionChanged": "Elige la cantidad indicada de copias para reemplazar. Vuelve a abrir Mimicry si la lista cambió.",
       "Limb": "Tengo una extremidad o parte del cuerpo de su usuario (usos dobles)",
