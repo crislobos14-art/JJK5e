@@ -23,9 +23,24 @@ test("Increase and Decrease cannot run together or be renewed early", async () =
   const a = env.addActor({ type: "npc", name: "Mass", items: [{ name: "Cursed Energy", type: "feat", system: { uses: { max: "30", spent: 0 } }, flags: { jjk5e: { cePool: true } } }] });
   const use = (doc, id) => env.Hooks.call("dnd5e.preUseActivity", { id, actor: a, item: { flags: doc.flags } }, {}, {}, {});
   assert.notEqual(use(inc, "cuxPRyAQGDEgB5Up"), false);
-  await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Virtual Mass" }]);
+  const [active] = await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Virtual Mass" }]);
   assert.equal(use(inc, "cuxPRyAQGDEgB5Up"), false);
   assert.equal(use(dec, "MBFVtqxWvJil5f3W"), false);
+  await active.update({ "duration.expired": true });
+  assert.notEqual(use(inc, "cuxPRyAQGDEgB5Up"), false);
+});
+
+test("Virtual Mass updates the typed duration in Foundry 14", async () => {
+  const env = createEnv();
+  env.game.release.generation = 14;
+  await env.boot();
+  const actor = env.addActor({ system: { details: { level: 3 }, abilities: { wis: { value: 16 } } } });
+  let updated;
+  const effect = { parent: actor, flags: { jjk5e: { virtualMass: 2 } }, updateSource: changes => { updated = changes; } };
+  env.Hooks.call("preCreateActiveEffect", effect);
+  assert.equal(updated["duration.value"], 12);
+  assert.equal(updated["duration.units"], "rounds");
+  assert.equal(Object.hasOwn(updated, "duration.rounds"), false);
 });
 
 test("Shooting Star needs the mass increased", () => {

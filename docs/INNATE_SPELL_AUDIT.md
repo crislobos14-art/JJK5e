@@ -235,6 +235,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Fire of the Heart · V.6 p. 62 | El pulso gratuito admite criaturas elegidas dentro del dominio. El DJ aplica una tirada compartida con el máximo de Ignition, sin salvación. La tarjeta queda vinculada a la apertura y al asalto y respeta las defensas de dominio. Con el ajuste de impacto garantizado activado, las armas cuerpo a cuerpo equipadas lo reciben contra objetivos elegibles. | Probar el flujo en iniciativa 20 con dnd5e, Midi-QOL y DAE. El DJ aplica el daño de Ignition máximo del arma sostenida e identifica qué armas se llevan realmente en la mano. |
 | Regresiones de v2.32.1 · V.6 pp. 59–62 | El selector de Dark Cube, Perfect Cube y Midnight Armor admite el último refuerzo permitido. La colocación fuera de alcance se rechaza con devolución de EM. Fire of the Heart libera el pulso si falla la creación de su tarjeta y detiene el daño restante si avanza el asalto. Un dominio incompleto no da impacto garantizado al arma. | Verificar el diálogo, el reembolso y la tarjeta del DJ en una partida real. |
 
+## Revisión de los PR 147 a 150
+
+Se recuperaron los [relevos de auditoría](INNATE_SPELL_AUDIT_HANDOFFS.md) de las ramas de Claude. El inventario de este archivo se sigue generando a partir de los compendios.
+
+| Habilidad | Comprobado en simulación | Pendiente en Foundry |
+|---|---|---|
+| Inverse y Power Inversion · PR #148 | Cambian el total que descuenta PG y usan la característica de EM elegida. Conservan la curación, los PG temporales y sus máximos. | Probar un daño mixto con la tarjeta de combate nativa y con Midi-QOL. |
+| Strong Destiny, Virtual Mass y Circuit Breaker · PR #145, #147 y #149 | Los temporizadores escriben el formato de duración de Foundry 14. Los efectos caducados se excluyen al comprobar las actividades que los requieren o que los bloquean. | Comprobar activación y cambio de asalto o de tiempo de mundo con dnd5e y DAE. |
+
+El total de daño que se aplica a PG se contrastó con el código de [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/actor/actor.mjs) y [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/actor/actor.mjs).
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
