@@ -20187,3 +20187,55 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   })().catch((err) => reportError("stillbirth colony", err));
   return false;
 });
+
+/* ======================================================================================================== */
+/*  Divergent Fist — Divergent Flow: the hit's damage lands again as necrotic at the start of the target's turn */
+/* ======================================================================================================== */
+const divergentUser = (actor) => !!actor?.items?.some?.((i) => baseName(i) === "Divergent Flow" && i.flags?.[MODULE_ID]?.technique === "Divergent Fist");
+/** The last weapon / unarmed hit's damage, kept on the attacker so whoever applies the effect can read it. */
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const activity = data?.subject;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || activity?.type !== "attack" || !divergentUser(actor) || baseName(activity.item) === "Divergent Flow") return;
+  const total = [rolls].flat().reduce((s, r) => s + Math.max(0, Number(r?.total) || 0), 0);
+  if (total > 0) actor.setFlag(MODULE_ID, "lastHitDamage", total).catch((err) => reportError("divergent flow", err));
+});
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.divergentFlow || Number(f.divergentDamage) > 0) return;
+  const caster = originActor(effect);
+  const dmg = Number(caster?.getFlag?.(MODULE_ID, "lastHitDamage")) || 0;
+  effect.updateSource?.({ "flags.jjk5e.divergentDamage": dmg, "flags.jjk5e.divergentCaster": caster?.uuid ?? null,
+    "flags.jjk5e.divergentDC": originSaveDC(effect) });
+});
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  const actor = combat.combatant?.actor;
+  const flows = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.divergentFlow) ?? [];
+  if (flows.length) resolveDivergentFlow(actor, flows).catch((err) => reportError("divergent flow", err));
+});
+async function resolveDivergentFlow(actor, flows) {
+  for (const flow of flows) {
+    const f = flow.flags[MODULE_ID];
+    const dmg = Number(f.divergentDamage) || 0;
+    if (dmg > 0) await actor.applyDamage?.([{ value: dmg, type: "necrotic" }]);
+    // V.6 Extreme Divergent Flow: a creature damaged by it saves (CON) or is disoriented.
+    const caster = f.divergentCaster ? await fromUuid(f.divergentCaster).catch(() => null) : null;
+    const extreme = caster?.items?.find?.((i) => baseName(i) === "Extreme Divergent Flow");
+    if (dmg > 0 && extreme) {
+      const dc = Number(f.divergentDC) || 10;
+      const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+      const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+      const source = extreme.effects?.find?.((e) => e.name === "Disoriented");
+      if (!(total >= dc) && source) {
+        const data = source.toObject?.() ?? structuredClone(source);
+        delete data._id;
+        await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: extreme.uuid, transfer: false }]);
+      }
+    }
+    await safeDelete(flow);
+  }
+}

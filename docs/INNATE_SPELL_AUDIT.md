@@ -212,17 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Disaster Vermin (relevo de Claude)
+## Cursed Technique Overhaul — Divergent Fist (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Disaster Vermin» (Vermin of Disaster, Earthen Insect Trance, Almighty Swarm, Parthenogenesis, Brood Cathedral of the Crawling God); *CT Reversals*, «Stillbirth Colony».
+Fuentes: *JJK 5e V.6*, «Divergent Fist» (Divergent Flow, Martial Prowess, Extreme Divergent Flow, Stance of the Sparks, Chosen by the Sparks). No tiene reversión en *CT Reversals*.
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Stillbirth Colony · «must make a Constitution saving throw whenever they attempt to gain temporary hit points or regain hit points. On a failed save … wasted» | El efecto estaba vacío: la curación entraba siempre | Flag `rejectHealing` con la CD del lanzador. Toda curación o PG temporales que pasan por `applyDamage` se retienen, se tira CON y solo entran con éxito | Simulación (fallo, éxito, daño normal y PG temporales) |
+| Divergent Flow · «you cause the creature to take the attack's damage in necrotic damage at the beginning of their turn» | La actividad tiraba `0` de daño necrótico y su efecto caducaba (DAE `turnStart`) sin hacer nada | Cada daño de ataque del usuario se guarda en `lastHitDamage`. El efecto lo copia al crearse y, al empezar el turno del objetivo (avance real), el DJ aplica ese daño como necrótico y borra el efecto | Simulación (daño guardado, aplicación) |
+| Extreme Divergent Flow · «When a creature is damaged by your Divergent Flow, they must make a Constitution saving throw. On a failure they become disoriented» | La salvación era una actividad aparte | Se tira al aplicar el daño diferido; si falla, recibe el efecto Disoriented | Simulación |
 
-Bloqueado: las invocaciones de Vermin of Disaster y Earthen Insect Trance siguen siendo manuales porque el módulo no incluye actores de enjambre ni del insecto bolsa para una actividad `summon`. Hay que crear esos actores antes de automatizarlas. También siguen manuales la fusión de Almighty Swarm, el descuento de Parthenogenesis por criaturas devoradas, el renacer y la conversión en enjambre del dominio.
+Sigue en manos del DJ: el límite de una vez por turno (dos desde el nivel 6), el «no puede ser Black Flash», Martial Prowess y Stance of the Sparks.
 
-Pendiente en Foundry real: curar a un PNJ dentro del aura (RCT, poción y PG temporales) y comprobar la tirada. La curación escrita directamente en la hoja no se comprueba.
+Pendiente en Foundry real: golpear, usar Divergent Flow sobre el objetivo y avanzar a su turno. Comprobar el daño, el efecto Disoriented con Extreme y que un jugador puede aplicar el efecto a un PNJ (si no, lo aplica el DJ desde la tarjeta).
 
 ## Inventario por técnica
 
