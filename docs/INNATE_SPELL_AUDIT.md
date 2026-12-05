@@ -212,15 +212,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Seance (relevo de Claude)
+## Cursed Technique Overhaul — Shrine (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Seance» (Seance, Blessing of the Grateful Dead, Ritual of Resurrection, Maximum: Black Seance, Seance Parlor) y sus dotes (Bestial Seance, Perfect Ritual, Cling to Life); *CT Reversals*, «Possession».
+Fuentes: *JJK 5e V.6*, «Shrine» (Dismantle, Cleave, Divine Flame Open, Slicing and Severing, Malevolent Shrine) y sus dotes (Spiderweb, Chainsaw Dismantle, Disassembly, Maximum: World Cutting Slash); *CT Reversals*, «Assemble».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Seance · «As a Full Turn Action»; Ritual of Resurrection · «a Full Turn Action … every turn»; Possession · «As a full turn action» | Eran acciones normales: dejaban libres la acción adicional y el movimiento | Activación especial «Full-turn action», que el módulo reconoce (`isFullTurn`) | Datos y test |
+| Assemble · «spend cursed energy up to twice your CE modifier … regain 2d8 hit points per 2 cursed energy» | El valor de escalado llegaba a 2 × modificador (hasta 4 × modificador de EM) | Valor máximo = modificador; el aumento de nivel 18 conserva su proporción | Test de la fórmula |
 
-Datos revisados sin cambios: 2 EM por información, el mantenimiento de 1 EM, los PG temporales de Blessing of the Grateful Dead, la sobrecarga de Black Seance, el dominio y la dote Perfect Ritual. Sigue en manos del DJ: copiar rasgos y puntuaciones del muerto, la salvación de alma, la Bestial Seance y Cling to Life.
+Datos revisados sin cambios: Dismantle (hasta competencia EM), Cleave (hasta 10), Divine Flame Open (hasta 2 × competencia, 1d12 por EM), Slicing and Severing, el dominio y las dotes. Sigue en manos del DJ: la ventaja contra quien no ve Dismantle, el rango crítico por nivel, la adaptación de Cleave a la resistencia, la reacción de Chainsaw Dismantle y los miembros heridos de Assemble.
 
 ## Inventario por técnica
 

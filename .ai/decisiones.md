@@ -245,3 +245,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Rot:** flag `needsHurt` (ids de actividad) para rasgos que exigen PG por debajo del máximo.
 - **Schrift X:** en efectos aplicados a otros, el nivel del lanzador va con `JJKORIGINLEVEL`, nunca `@details.level`.
 - **Seance:** turnos completos marcados en la activación.
+- **Shrine:** límite de Assemble.
