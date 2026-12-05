@@ -212,17 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Disaster Tides (relevo de Claude)
+## Cursed Technique Overhaul — Disaster Verdure (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Disaster Tides» (Tides of Disaster, Horizon of Captivating Skhanda, Water Defensive Ring, Flash Flood, Maximum: Tsunami); *CT Reversals*, «Dehydration».
+Fuentes: *JJK 5e V.6*, «Disaster Verdure» (Forests of Disaster, Root Bundle, Flower Field, Cursed Buds, Ceremonial Sea of Light); *CT Reversals*, «Disaster Verdure Reversal: Decay / Withering Plant».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Water Defensive Ring · «You can only use this cursed technique again after the current ring is over» | Se podía renovar el anillo (también como reacción) con otro anillo activo | `blockedBy: Water Defensive Ring` en ambas actividades | Simulación |
+| Cursed Buds · «At the beginning of the creature's turns it loses an amount of Hit Points equal to your CE modifier and you steal 1 CE from the target» | El OverTime usaba el tipo `none`, que el módulo trata como un recuento: no quitaba PG ni robaba EM | El efecto lleva `cursedBud` y guarda el modificador, la competencia y el lanzador. Al empezar el turno del afectado (solo avance real), el DJ le quita PG y pasa 1 EM al lanzador | Revisión del hook de turno (el mock no tiene combatientes) |
+| Cursed Buds · «If an affected creature uses cursed energy … they lose hit points equal to your proficiency bonus» | No existía | Cada gasto de la reserva del afectado le quita PG igual a la competencia del lanzador; el robo del brote no cuenta como uso | Simulación de `updateItem` |
 
-Datos revisados sin cambios: el escalado de Tides of Disaster, Flash Flood (10d8 / 8d12) y el contador de Tsunami. Sigue en manos del DJ: el número de shikigami de Death Swarm (puntuación de EM), los ataques seguros de los shikigami y la duración indefinida de Skhanda sin hostiles.
+Sigue en manos del DJ: arrancar el brote (Fuerza contra la CD), el árbol de brotes, la desventaja de Flower Field en otras salvaciones, las bolas de Root Bundle y la EM temporal del dominio.
 
-Pendiente en Foundry real: activar el anillo y comprobar que la reacción de 8 EM queda bloqueada hasta que termine.
+Pendiente en Foundry real: iniciar combate con un PNJ afectado con reserva de EM y avanzar a su turno. Comprobar la pérdida de PG, el robo de 1 EM al lanzador, que volver atrás un turno no repite el robo, y que gastar EM le quita PG.
 
 ## Inventario por técnica
 

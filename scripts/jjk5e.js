@@ -20105,3 +20105,52 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
     .then(() => chat(actor, `<p>🌋 ${t("Volcano.Left", { n: Math.max(0, next) })}</p>`))
     .catch((err) => reportError("volcanoes", err));
 });
+
+/* ======================================================================================================== */
+/*  Disaster Verdure — Cursed Buds drain hit points and cursed energy                                        */
+/* ======================================================================================================== */
+const BUD_DRAINING = new Set();
+const cursedBudsOf = (actor) => actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.cursedBud) ?? [];
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.cursedBud || Number(f.budMod) > 0) return;
+  try {
+    const caster = originActor(effect);
+    effect.updateSource?.({ "flags.jjk5e.budMod": originCEMod(effect), "flags.jjk5e.budProf": Number(caster?.system?.attributes?.prof) || 2,
+      "flags.jjk5e.budCaster": caster?.uuid ?? null });
+  } catch (err) { reportError("cursed bud", err); }
+});
+/** V.6 Cursed Buds: «At the beginning of the creature's turns it loses … your CE modifier and you steal 1 CE from the target». */
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  const actor = combat.combatant?.actor;
+  const buds = cursedBudsOf(actor);
+  if (!buds.length) return;
+  (async () => {
+    for (const bud of buds) {
+      const f = bud.flags[MODULE_ID];
+      await actor.applyDamage?.(Math.max(1, Number(f.budMod) || 1));
+      const pool = findPool(actor);
+      const caster = f.budCaster ? await fromUuid(f.budCaster).catch(() => null) : null;
+      if (pool && poolValue(pool) >= 1) {
+        BUD_DRAINING.add(actor.uuid);
+        try { await spendCE(actor, 1, bud.name); } finally { BUD_DRAINING.delete(actor.uuid); }
+        if (caster && findPool(caster)) await spendCE(caster, -1, bud.name);
+      }
+    }
+  })().catch((err) => reportError("cursed bud", err));
+});
+/** «If an affected creature uses cursed energy while infected with a cursed bud, they lose hit points equal to your proficiency bonus.» */
+Hooks.on("preUpdateItem", (item, changes, options) => {
+  if (!item?.flags?.[MODULE_ID]?.cePool || !cursedBudsOf(item.parent).length || BUD_DRAINING.has(item.parent?.uuid)) return;
+  if (foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eBudBefore = Number(item.system?.uses?.spent) || 0;
+});
+Hooks.on("updateItem", (item, changes, options, userId) => {
+  if (userId !== game.user?.id || !("jjk5eBudBefore" in (options ?? {}))) return;
+  if (!((Number(item.system?.uses?.spent) || 0) > options.jjk5eBudBefore)) return;
+  const loss = cursedBudsOf(item.parent).reduce((sum, b) => sum + (Number(b.flags[MODULE_ID].budProf) || 2), 0);
+  if (loss > 0) Promise.resolve(item.parent.applyDamage?.(loss)).catch((err) => reportError("cursed bud", err));
+});
