@@ -38,12 +38,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "special": "A creature you can see",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": false
+     }
+    },
     "duration": {
-     "units": "inst"
-    }
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "lafsCharmEff0001"
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -66,10 +81,42 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "ae34dc962c"
+   "rev": "932c90c4a7",
+   "automationNotes": "Applies Cutie Honey's charm (WIS save at the start of each of its turns ends it) to a creature you can see, no hit or restraint needed."
   }
  },
  "folder": "KjinDnRWPvOPNN3Z",
  "sort": 300,
- "_key": "!items!2w1h3Fzi9gRqiPoF"
+ "_key": "!items!2w1h3Fzi9gRqiPoF",
+ "effects": [
+  {
+   "_id": "lafsCharmEff0001",
+   "name": "Charmed (Love at First Sight)",
+   "img": "modules/jjk5e/icons/techniques/heart-catch.svg",
+   "statuses": [
+    "charmed"
+   ],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=start, saveAbility=wis, saveDC=JJKORIGINDC, label=Cutie Honey"
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "charmed"
+    }
+   },
+   "_key": "!items.effects!2w1h3Fzi9gRqiPoF.lafsCharmEff0001",
+   "origin": null
+  }
+ ]
 }

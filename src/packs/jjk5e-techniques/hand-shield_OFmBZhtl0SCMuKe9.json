@@ -64,6 +64,49 @@
       "onSave": false
      }
     ]
+   },
+   "handShieldHalfAc": {
+    "_id": "handShieldHalfAc",
+    "type": "utility",
+    "name": "Guard two creatures, one hand each (½ cover)",
+    "sort": 100,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "15",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "2",
+      "choice": false
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "handShieldHalf01"
+     }
+    ]
    }
   }
  },
@@ -72,7 +115,7 @@
    "technique": "Heart Catch",
    "level": 6,
    "automation": "automated",
-   "rev": "0c9c0018f6"
+   "rev": "8ef4c1f2e7"
   }
  },
  "folder": "AAtWazy4xXecJci4",
@@ -110,6 +153,39 @@
     }
    },
    "_key": "!items.effects!OFmBZhtl0SCMuKe9.ELKRtzBcgPJAK1j0"
+  },
+  {
+   "_id": "handShieldHalf01",
+   "name": "Hand Shield (½ cover)",
+   "img": "modules/jjk5e/icons/techniques/heart-catch.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Three-quarters cover (+5 AC/DEX saves). Half cover if each hand guards someone (edit to +2).</p>",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.dex.bonuses.save",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Heart Catch"
+    }
+   },
+   "_key": "!items.effects!OFmBZhtl0SCMuKe9.handShieldHalf01"
   }
  ]
 }

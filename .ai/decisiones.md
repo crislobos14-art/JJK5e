@@ -226,3 +226,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Golden Hour:** límites de escalado de Majestic Pose y Blue Hour.
 - **Revisión de código (PR #147):** `freeInDomain` se aplica en `activityEnergyProfile` (`domainWaivesCE`) para que tampoco se cobren los pasos de escalado; Negative Jin ignora tiradas de curación; los hooks de reserva leen `system.uses.spent` también como clave plana.
 - **Overhaul Hair Manipulation:** las dotes de técnica (pack `jjk5e-feats`, `forTechniques`) se revisan con su técnica. Hair Spray suma alcance con `range.value` + `range.override` en `updateOutputActivity`.
+- **Overhaul Heart Catch:** ids nuevos de actividad/efecto deterministas (16 caracteres legibles) cuando se crean con packedit.
