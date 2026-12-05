@@ -481,6 +481,97 @@ test("Theia Mania requires selected creatures inside its domain and records one 
   assert.equal(env.jjk.facelessActivityAllowed(caster, pulse), true);
 });
 
+test("Dark Binding pins a selected shadow until the shared effect is removed and preserves GM movement", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Dark Binding");
+  const pin = source.system.activities.Zcv5CmDFLDrHq7ee;
+  assert.equal(source.flags.jjk5e.ceCosts[pin._id], 3);
+  assert.equal(pin.range.units, "spec");
+  assert.equal(pin.target.affects.type, "creature");
+  assert.equal(pin.useConditionText, undefined);
+  assert.equal(pin.effects.length, 1);
+  const binding = source.effects.find(effect => effect._id === pin.effects[0]._id);
+  assert.deepEqual(binding.statuses, ["grappled", "restrained"]);
+  const victim = env.addActor();
+  const [pinEffect, other] = await victim.createEmbeddedDocuments("ActiveEffect", [binding, { statuses: ["restrained"] }]);
+  const token = { actor: victim, x: 100, y: 100, elevation: 0 };
+  assert.equal(env.Hooks.call("preUpdateToken", token, { x: 200 }, {}), true);
+  env.game.user.isGM = false;
+  assert.equal(env.Hooks.call("preUpdateToken", token, { x: 200 }, {}), false);
+  assert.equal(env.Hooks.call("preUpdateToken", token, { elevation: 5 }, {}), false);
+  assert.equal(env.Hooks.call("preUpdateToken", token, { x: 100, rotation: 90 }, {}), true);
+  await pinEffect.delete();
+  assert.equal(env.Hooks.call("preUpdateToken", token, { y: 200 }, {}), true);
+  assert.ok(victim.effects.has(other.id));
+});
+
+test("Void Steps preserves other invisibility and ends on attacks or using another technique", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Void Steps");
+  const actor = env.addActor({ items: [structuredClone(source)] });
+  const item = actor.items.find(owned => owned.name === source.name);
+  const id = source.flags.jjk5e.voidStepsHide;
+  const hide = { ...source.system.activities[id], id, item, actor };
+  const invisible = source.effects.find(effect => effect._id === hide.effects[0]._id);
+  assert.equal(invisible.flags.dae?.specialDuration, undefined);
+  const addInvisibility = async () => (await actor.createEmbeddedDocuments("ActiveEffect", [invisible]))[0];
+  const voidSteps = await addInvisibility();
+  const [other] = await actor.createEmbeddedDocuments("ActiveEffect", [{ name: "Other invisibility", statuses: ["invisible"] }]);
+
+  await env.Hooks.run("dnd5e.postUseActivity", hide, {}, {});
+  assert.ok(actor.effects.has(voidSteps.id));
+  await env.Hooks.run("dnd5e.postUseActivity", { id: "spell", type: "utility", actor, item: { type: "spell", actor } }, {}, {});
+  assert.ok(actor.effects.has(voidSteps.id));
+  await env.Hooks.run("dnd5e.rollAttackV2", [], { subject: { actor } });
+  assert.ok(actor.effects.has(voidSteps.id));
+  await env.Hooks.run("dnd5e.rollAttackV2", [{ total: 12 }], { subject: { actor } });
+  await env.settle();
+  assert.ok(!actor.effects.has(voidSteps.id));
+  assert.ok(actor.effects.has(other.id));
+
+  const midiAttack = await addInvisibility();
+  await env.Hooks.run("midi-qol.AttackRollComplete", { actor, attackRoll: { total: 17 } });
+  assert.ok(!actor.effects.has(midiAttack.id));
+
+  const afterAttack = await addInvisibility();
+  const followup = { id: "technique", type: "utility", actor, item: { type: "feat", actor, flags: { jjk5e: { technique: "Fate" } } } };
+  await env.Hooks.run("dnd5e.postUseActivity", followup, {}, {});
+  assert.ok(!actor.effects.has(afterAttack.id));
+
+  const brightLight = await addInvisibility();
+  const end = activities(source).find(activity => activity.name === "End Void Steps invisibility");
+  await env.Hooks.run("dnd5e.postUseActivity", { ...end, id: end._id, item, actor }, {}, {});
+  assert.ok(!actor.effects.has(brightLight.id));
+  assert.ok(actor.effects.has(other.id));
+});
+
+test("Void Steps casts Pass Without Trace for 2 CE with one-hour concentration and chosen creatures", () => {
+  const source = technique("Void Steps");
+  const trail = source.system.activities.fGhCrm4JNr846uYP;
+  assert.equal(source.flags.jjk5e.ceCosts[trail._id], 2);
+  assert.deepEqual(trail.duration, { value: "1", units: "hour", concentration: true, override: true });
+  assert.equal(trail.target.template.size, "30");
+  assert.deepEqual(trail.target.affects, { type: "creature", choice: true });
+  const effect = source.effects.find(entry => entry._id === trail.effects[0]._id);
+  assert.equal(effect.duration.seconds, 3600);
+  assert.equal(effect.changes[0].key, "system.skills.ste.bonuses.check");
+  assert.equal(effect.changes[0].value, "+10");
+  const vision = source.effects.find(entry => entry.transfer);
+  assert.deepEqual(vision.changes.map(({ key, value, mode }) => [key, value, mode]), [["system.attributes.senses.darkvision", "200", 4]]);
+});
+
+test("Shadow Strike can cast Minor Illusion as an action within 5 feet without spending CE", () => {
+  const source = technique("Shadow Strike");
+  const illusion = activities(source).find(activity => activity.name === "Minor Illusion through your shadow");
+  assert.equal(illusion.activation.type, "action");
+  assert.deepEqual(illusion.range, { value: "5", units: "ft", override: true });
+  assert.deepEqual(illusion.duration, { value: "1", units: "minute", override: true });
+  assert.equal(source.flags.jjk5e.ceCosts[illusion._id], undefined);
+  assert.equal(illusion.consumption.spellSlot, false);
+});
+
 test("Lightning Body adds the chosen CE ability to initiative, even when it is the lower modifier", async () => {
   const effect = technique("Lightning Body").effects.find(effect => effect.transfer);
   const bonus = effect.changes.find(change => change.key === "system.attributes.init.bonus");

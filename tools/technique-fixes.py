@@ -8853,6 +8853,66 @@ def faceless_god_followups(S):
 TECHNIQUES["_faceless-god-followups"] = faceless_god_followups
 
 
+def shadow_killer_binding_and_stealth(S):
+    technique = "Shadow Killer"
+    strike = S.get("Shadow Strike", technique=technique)
+    illusion = act(strike, "minor-illusion", "utility", "Minor Illusion through your shadow", "action",
+                   range=_r(5), duration={"value": "1", "units": "minute", "override": True},
+                   target={"override": True})
+    illusion["description"] = {"chatFlavor": "Create a sound or an image of an object through your shadow within 5 ft. The image fits in a 5-ft cube. The illusion ends after one minute, when dismissed as an action, or when you cast it again."}
+    free(strike, illusion)
+
+    binding = S.get("Dark Binding", technique=technique)
+    pin = binding["system"]["activities"]["Zcv5CmDFLDrHq7ee"]
+    pin.pop("useConditionText", None)
+    pin["name"] = "Pin a shadow (3 CE): replace weapon damage"
+    pin["range"] = {"units": "spec", "override": True}
+    pin["activation"]["condition"] = "A weapon attack hits the selected creature's shadow"
+    pin["description"] = {"chatFlavor": "Replace the damage of the triggering attack with pinning the creature's shadow. Leave the weapon in place. The pin ends when a creature uses an attack to remove the weapon."}
+    grappled, restrained = "sGr1hR1sx7T8Er5y", "hsZouxHB9LTtRdUX"
+    apply(pin, restrained)
+    binding["effects"] = [effect for effect in binding["effects"] if effect["_id"] != grappled]
+    for effect in binding["effects"]:
+        if effect["_id"] == restrained:
+            effect["name"] = "Dark Binding (shadow pinned)"
+            effect["statuses"] = ["grappled", "restrained"]
+            effect["flags"]["jjk5e"]["darkBinding"] = True
+            effect["description"] = "<p>The weapon holds the target in place. Remove this effect after the weapon is removed as an attack.</p>"
+    binding["system"]["source"]["page"] = "223"
+    note(binding, "On a confirmed weapon hit, leave the weapon in place and replace damage with the pin. One effect applies both conditions and prevents player movement. When an attack removes the weapon, the GM deletes that effect.")
+    mark(binding, "partial")
+
+    steps = S.get("Void Steps", technique=technique)
+    activities = steps["system"]["activities"]
+    trail = activities["fGhCrm4JNr846uYP"]
+    trail["duration"] = {"value": "1", "units": "hour", "concentration": True, "override": True}
+    trail["target"]["affects"] = {"type": "creature", "choice": True}
+    trail["description"] = {"chatFlavor": "Choose creatures within 30 ft, including yourself if desired. Each gains +10 to Dexterity (Stealth) and leaves no nonmagical trail while affected."}
+    hide = activities["YgXQZUcwA6N7kZuc"]
+    hide["name"] = "After Hide in dim light or darkness: become invisible"
+    hide["activation"]["condition"] = "After taking the Hide action in dim light or darkness"
+    hide["description"] = {"chatFlavor": "The effect ends when you attack or use a technique. Remove it if you enter bright light."}
+    end = act(steps, "end-invisibility", "utility", "End Void Steps invisibility", range=RANGE_SELF, target=SELF)
+    free(steps, end)
+    steps["flags"]["jjk5e"]["voidStepsHide"] = hide["_id"]
+    for effect in steps["effects"]:
+        if effect["_id"] == "7iV76RQuDuBBE9qM":
+            effect["flags"].pop("dae", None)
+            effect["flags"]["jjk5e"]["voidStepsInvisible"] = True
+            effect["description"] = "<p>Ends after an attack, after using a technique, or upon entering bright light.</p>"
+        elif effect["_id"] == "LQOpXmQkMQA0kGRj":
+            effect["name"] = "Void Steps (200 ft darkvision)"
+            effect["description"] = "<p>Within 200 ft, you can also see through magical darkness. The GM adjudicates that exception for the scene.</p>"
+        elif effect["_id"] == "Ex5W8tUvIJ5ie3eG":
+            effect["duration"] = {"rounds": 600, "seconds": 3600}
+    steps["system"]["source"]["page"] = "223"
+    note(steps, "Pass Without Trace requires concentration for up to one hour. Confirm lighting and that you took Hide before applying Void Steps invisibility. Use End Void Steps invisibility when entering bright light. The GM adjudicates vision through magical darkness and tracking.")
+    mark(steps, "partial")
+
+
+TECHNIQUES["_shadow-killer-binding-and-stealth"] = shadow_killer_binding_and_stealth
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

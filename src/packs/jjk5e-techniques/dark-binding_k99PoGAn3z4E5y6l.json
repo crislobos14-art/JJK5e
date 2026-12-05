@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "223",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -19,12 +19,12 @@
    "Zcv5CmDFLDrHq7ee": {
     "_id": "Zcv5CmDFLDrHq7ee",
     "type": "utility",
-    "name": "Pin the shadow (on hit, 3 CE, no damage)",
+    "name": "Pin a shadow (3 CE): replace weapon damage",
     "sort": 0,
     "activation": {
      "type": "special",
      "value": 1,
-     "condition": "",
+     "condition": "A weapon attack hits the selected creature's shadow",
      "override": true
     },
     "consumption": {
@@ -35,7 +35,7 @@
      "spellSlot": false
     },
     "range": {
-     "units": "self",
+     "units": "spec",
      "override": true
     },
     "target": {
@@ -52,15 +52,13 @@
     },
     "effects": [
      {
-      "_id": "sGr1hR1sx7T8Er5y",
-      "onSave": false
-     },
-     {
       "_id": "hsZouxHB9LTtRdUX",
       "onSave": false
      }
     ],
-    "useConditionText": "reaction === \"isHit\""
+    "description": {
+     "chatFlavor": "Replace the damage of the triggering attack with pinning the creature's shadow. Leave the weapon in place. The pin ends when a creature uses an attack to remove the weapon."
+    }
    }
   },
   "uses": {
@@ -104,48 +102,32 @@
    "technique": "Shadow Killer",
    "level": 3,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "77b99fca5a"
+   "automation": "partial",
+   "rev": "f50c858007",
+   "automationNotes": "On a confirmed weapon hit, leave the weapon in place and replace damage with the pin. One effect applies both conditions and prevents player movement. When an attack removes the weapon, the GM deletes that effect."
   }
  },
  "effects": [
   {
-   "_id": "sGr1hR1sx7T8Er5y",
-   "name": "Grappled (Dark Binding)",
-   "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
-   "statuses": [
-    "grappled"
-   ],
-   "changes": [],
-   "transfer": false,
-   "disabled": false,
-   "duration": {},
-   "description": "",
-   "flags": {
-    "jjk5e": {
-     "condition": "grappled"
-    }
-   },
-   "_key": "!items.effects!k99PoGAn3z4E5y6l.sGr1hR1sx7T8Er5y"
-  },
-  {
    "_id": "hsZouxHB9LTtRdUX",
-   "name": "Restrained (shadow pinned)",
+   "name": "Dark Binding (shadow pinned)",
    "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,
    "statuses": [
+    "grappled",
     "restrained"
    ],
-   "description": "",
+   "description": "<p>The weapon holds the target in place. Remove this effect after the weapon is removed as an attack.</p>",
    "changes": [],
    "duration": {
     "rounds": null
    },
    "flags": {
     "jjk5e": {
-     "technique": "Shadow Killer"
+     "technique": "Shadow Killer",
+     "darkBinding": true
     }
    },
    "_key": "!items.effects!k99PoGAn3z4E5y6l.hsZouxHB9LTtRdUX"

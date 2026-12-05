@@ -123,6 +123,44 @@
      "onSave": "none",
      "parts": []
     }
+   },
+   "rEIortfx9pZtMfhH": {
+    "_id": "rEIortfx9pZtMfhH",
+    "type": "utility",
+    "name": "Minor Illusion through your shadow",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true
+    },
+    "effects": [],
+    "description": {
+     "chatFlavor": "Create a sound or an image of an object through your shadow within 5 ft. The image fits in a 5-ft cube. The illusion ends after one minute, when dismissed as an action, or when you cast it again."
+    }
    }
   },
   "uses": {
@@ -168,7 +206,7 @@
    "spellFrom": "feat",
    "automationNotes": "The GM adjudicates shadow visibility, awareness, automatic hits and conversion of the original attack's damage. The separate damage roll is only the necrotic bonus, using the chosen CE ability.",
    "automation": "partial",
-   "rev": "da3d281861"
+   "rev": "9e21922c8f"
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

@@ -2546,6 +2546,9 @@
       "RuminationTarget": "Choose one creature with Mental Corruption within 30 feet.",
       "TheiaUnavailable": "Choose eligible creatures inside your active Theia Mania. Use the pulse once per round."
     },
+    "ShadowKiller": {
+      "Pinned": "Dark Binding pins this creature in place until the weapon is removed."
+    },
     "DamageReaction": {
       "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",
       "Used": "This creature already used its reaction this round.",

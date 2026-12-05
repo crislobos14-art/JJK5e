@@ -1848,6 +1848,9 @@ function registerActivityHooks() {
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (activity.type !== "attack" && item?.flags?.jjk5e?.technique && activity.id !== item.flags.jjk5e.voidStepsHide) {
+      await endVoidStepsInvisibility(actor);
+    }
     if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
     if (abyss) await postAbyssPlan(actor, activity, abyss);
     if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
@@ -3141,6 +3144,12 @@ function addPart(config, part) {
   if (!roll) return;
   roll.parts ??= [];
   roll.parts.push(part);
+}
+
+async function endVoidStepsInvisibility(actor) {
+  if (!actor?.isOwner) return;
+  const effects = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.voidStepsInvisible && liveWard(effect));
+  await Promise.all(effects.map(safeDelete));
 }
 
 function onPreRollAttack(config, message) {
@@ -6560,11 +6569,22 @@ Hooks.once("ready", async () => {
   Hooks.on("preCreateItem", onPreCreateItem);
 
   // With Midi-QOL the Black Flash check runs inside its workflow (awaited), see registerMidiAutomation.
-  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { if (!midiActive()) onAttackRoll(rolls, data?.subject); });
+  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => {
+    const activity = data?.subject;
+    if (rolls?.length) endVoidStepsInvisibility(activity?.actor ?? activity?.item?.actor);
+    if (!midiActive()) onAttackRoll(rolls, activity);
+  });
   Hooks.on("dnd5e.rollAttack", (a, b) => {
     if (midiActive()) return;
-    if (Array.isArray(a)) return onAttackRoll(a, b?.subject);
-    if (b && typeof b === "object" && "isCritical" in b) return onAttackRoll(b, a?.system?.activities?.contents?.[0] ?? a);
+    if (Array.isArray(a)) {
+      const activity = b?.subject;
+      if (a.length) endVoidStepsInvisibility(activity?.actor ?? activity?.item?.actor);
+      return onAttackRoll(a, activity);
+    }
+    if (b && typeof b === "object" && "isCritical" in b) {
+      endVoidStepsInvisibility(a?.actor);
+      return onAttackRoll(b, a?.system?.activities?.contents?.[0] ?? a);
+    }
   });
   Hooks.on("dnd5e.preRollAttackV2", (config, _dialog, message) => onPreRollAttack(config, message));
   Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => {
@@ -12788,10 +12808,14 @@ function pureBarrierCurtainBase(actor, base) {
 }
 /** Movement: physical barriers stop creatures their rules keep in or out (the GM moves freely). */
 function barrierMoveCheck(doc, changes, options) {
-  if (!["x", "y", "elevation"].some((k) => Object.hasOwn(changes ?? {}, k))) return true;
+  if (game.user?.isGM || !["x", "y", "elevation"].some(key => Object.hasOwn(changes ?? {}, key) && changes[key] !== doc?.[key])) return true;
+  if (doc?.actor?.effects?.some(effect => effect.flags?.[MODULE_ID]?.darkBinding && liveWard(effect))) {
+    ui.notifications.warn(t("ShadowKiller.Pinned"));
+    return false;
+  }
   const scene = doc?.parent;
   const list = activeBarriers(sceneBarriers(scene)).filter((b) => BARRIER_PROFILES[b.kind].physical);
-  if (!list.length || game.user?.isGM) return true;
+  if (!list.length) return true;
   const ppf = barrierPPF(scene), from = tokenPoint(doc), to = tokenPoint(doc, changes);
   const teleport = options?.teleport === true || options?.movement?.[doc.id]?.method === "teleport";
   const facts = barrierFacts(doc);
@@ -13937,6 +13961,7 @@ function registerMidiAutomation() {
   // Black Flash: check after Midi's attack roll, before its damage roll (Midi awaits these hooks).
   Hooks.on("midi-qol.AttackRollComplete", async (workflow) => {
     try {
+      if (workflow?.attackRoll) await endVoidStepsInvisibility(workflow.actor);
       if(!midiCEGuard(workflow)) return;
       const roll = workflow?.attackRoll;
       if (!roll || typeof roll!=="object" || CE_MIDI_ATTACKS.has(roll)) return;

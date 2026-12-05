@@ -2546,6 +2546,9 @@
       "RuminationTarget": "Elige una criatura con Corrupción Mental dentro de 30 pies.",
       "TheiaUnavailable": "Elige criaturas elegibles dentro de tu Theia Mania activo. Usa el pulso una vez por asalto."
     },
+    "ShadowKiller": {
+      "Pinned": "Dark Binding inmoviliza a esta criatura hasta que se retire el arma."
+    },
     "DamageReaction": {
       "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",
       "Used": "Esta criatura ya usó su reacción este asalto.",

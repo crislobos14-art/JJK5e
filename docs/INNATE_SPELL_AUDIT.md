@@ -4,12 +4,12 @@
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
 - Utilidad sin efecto configurado: revisar lógica: **4**.
-- Utilidad con efecto: comprobar activación: **3**.
+- Utilidad con efecto: comprobar activación: **5**.
 - Dominio genérico: resolver propiedades particulares: **3**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
 - Mecánica configurada; falta prueba Foundry: **22**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **326**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **324**.
 
 ## Interpretación
 
@@ -88,6 +88,16 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 | Madness Enhancement · p. 141 | Exige el temporizador activo y un objetivo. Registra un uso por turno en combate. El marcador aplica 5% más 5% por EM adicional, hasta competencia, y respeta el límite de corrupción del lanzador. | Confirmar el impacto cuerpo a cuerpo antes de usarla. Revisar el escalado registrado por la tarjeta y la aplicación de efectos con dnd5e y Midi-QOL. |
 | Maximum: Rumination · p. 141 | Cuesta 6 EM. La tarjeta conserva la corrupción del objetivo al lanzar. Los rolls vinculados aplican 1d10 psíquico por cada 10% completo en fallo de Inteligencia, con desventaja estrictamente por encima de 50%. Usa la CD de EM elegida. | Confirmar visibilidad y que la corrupción procede del lanzador. Probar la tarjeta nativa y el flujo de Midi-QOL con 50%, 55% y 65%, cambiando la selección antes de pulsar daño. |
 | Domain Expansion: Theia Mania · p. 142 | El pulso selecciona criaturas sin distinguir bandos, comprueba que estén dentro de la apertura activa y registra una activación por asalto en combate. | El DJ pulsa en iniciativa 20, comprueba las defensas contra el impacto garantizado y aplica −1 a las tiradas por cada 10% completo mientras la criatura permanezca dentro. |
+
+## Cursed Technique Overhaul — lote 6
+
+| Habilidad V.6 | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Shadow Strike · p. 222 | Minor Illusion tiene una actividad de una acción, 5 pies de alcance y un minuto, sin coste de EM. | El DJ adjudica el sonido o imagen, su ubicación y el examen de la ilusión. |
+| Dark Binding · p. 223 | El ataque con arma se confirma en mesa. Una sola aplicación por 3 EM inflige agarrado y apresado con duración abierta. Bloquea los desplazamientos solicitados por jugadores, incluidos los cambios de elevación, y el DJ conserva el control. Se eliminan ambas condiciones al retirar ese efecto. | Resolver el ataque que retira el arma, su inventario y la sustitución del daño inicial. Comprobar en mesa la aplicación y retirada con dnd5e y Midi-QOL y el movimiento que el DJ autorice. Una inmovilización de versiones anteriores puede tener dos efectos separados. |
+| Void Steps · p. 223 | Tras Esconderse, un ataque tirado o usar una técnica elimina el efecto propio y respeta otras invisibilidades. Hay una actividad para terminarlo al entrar en luz plena. Pass Without Trace cuesta 2 EM y configura concentración de hasta una hora, +10 a Sigilo y selección en 30 pies. Conserva la visión en la oscuridad de 200 pies. | Comprobar luz tenue y luz plena, visibilidad en oscuridad mágica y comprobaciones de rastreo. Al perder concentración, comprobar que se retiren los beneficios en todos los receptores. |
+
+Minor Illusion y Pass Without Trace se contrastaron con las [reglas básicas de D&D 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells). Se comprobó en código fuente cómo leen el campo de concentración [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/data/activity/base-activity.mjs) y [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/data/activity/base-activity.mjs).
 
 ## Inventario por técnica
 
@@ -701,9 +711,9 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Shadow Strike | 1 | damage:Shadow Strike (1 CE): necrotic bonus on hit; save:Aware target: DEX save (failure: automatic hit; success: roll vs AC) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/shadow-strike_STzACDlhuJvyy7Il.json) |
-| Dark Binding | 3 | utility:Pin the shadow (on hit, 3 CE, no damage) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-binding_k99PoGAn3z4E5y6l.json) |
-| Void Steps | 6 | utility:Pass Without Trace (2 CE); utility:Hide in dim light: invisible | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/void-steps_56DoYOAjvHn5LVtK.json) |
+| Shadow Strike | 1 | damage:Shadow Strike (1 CE): necrotic bonus on hit; save:Aware target: DEX save (failure: automatic hit; success: roll vs AC); utility:Minor Illusion through your shadow | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/shadow-strike_STzACDlhuJvyy7Il.json) |
+| Dark Binding | 3 | utility:Pin a shadow (3 CE): replace weapon damage | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/dark-binding_k99PoGAn3z4E5y6l.json) |
+| Void Steps | 6 | utility:Pass Without Trace (2 CE); utility:After Hide in dim light or darkness: become invisible; utility:End Void Steps invisibility | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/void-steps_56DoYOAjvHn5LVtK.json) |
 | Shadows of Mortality | 11 | utility:Free Shadow Strike (1 CE, once per turn) | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/shadows-of-mortality_waS7WxGlqH3cHO7I.json) |
 | Domain Expansion: Zero Hour | 18 | utility:Expand Domain (20 CE); damage:Initiative 20: Shadow Strike bonus for three creatures | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-zero-hour_dK1MasxExSPNNJSp.json) |
 

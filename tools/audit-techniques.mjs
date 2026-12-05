@@ -182,6 +182,16 @@ const lines = [
   "| Maximum: Rumination · p. 141 | Cuesta 6 EM. La tarjeta conserva la corrupción del objetivo al lanzar. Los rolls vinculados aplican 1d10 psíquico por cada 10% completo en fallo de Inteligencia, con desventaja estrictamente por encima de 50%. Usa la CD de EM elegida. | Confirmar visibilidad y que la corrupción procede del lanzador. Probar la tarjeta nativa y el flujo de Midi-QOL con 50%, 55% y 65%, cambiando la selección antes de pulsar daño. |",
   "| Domain Expansion: Theia Mania · p. 142 | El pulso selecciona criaturas sin distinguir bandos, comprueba que estén dentro de la apertura activa y registra una activación por asalto en combate. | El DJ pulsa en iniciativa 20, comprueba las defensas contra el impacto garantizado y aplica −1 a las tiradas por cada 10% completo mientras la criatura permanezca dentro. |",
   "",
+  "## Cursed Technique Overhaul — lote 6",
+  "",
+  "| Habilidad V.6 | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Shadow Strike · p. 222 | Minor Illusion tiene una actividad de una acción, 5 pies de alcance y un minuto, sin coste de EM. | El DJ adjudica el sonido o imagen, su ubicación y el examen de la ilusión. |",
+  "| Dark Binding · p. 223 | El ataque con arma se confirma en mesa. Una sola aplicación por 3 EM inflige agarrado y apresado con duración abierta. Bloquea los desplazamientos solicitados por jugadores, incluidos los cambios de elevación, y el DJ conserva el control. Se eliminan ambas condiciones al retirar ese efecto. | Resolver el ataque que retira el arma, su inventario y la sustitución del daño inicial. Comprobar en mesa la aplicación y retirada con dnd5e y Midi-QOL y el movimiento que el DJ autorice. Una inmovilización de versiones anteriores puede tener dos efectos separados. |",
+  "| Void Steps · p. 223 | Tras Esconderse, un ataque tirado o usar una técnica elimina el efecto propio y respeta otras invisibilidades. Hay una actividad para terminarlo al entrar en luz plena. Pass Without Trace cuesta 2 EM y configura concentración de hasta una hora, +10 a Sigilo y selección en 30 pies. Conserva la visión en la oscuridad de 200 pies. | Comprobar luz tenue y luz plena, visibilidad en oscuridad mágica y comprobaciones de rastreo. Al perder concentración, comprobar que se retiren los beneficios en todos los receptores. |",
+  "",
+  "Minor Illusion y Pass Without Trace se contrastaron con las [reglas básicas de D&D 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells). Se comprobó en código fuente cómo leen el campo de concentración [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/data/activity/base-activity.mjs) y [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/data/activity/base-activity.mjs).",
+  "",
   "## Inventario por técnica",
   ""
 ];
