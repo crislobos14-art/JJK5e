@@ -212,17 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Cursed Corpse Creation (relevo de Claude)
+## Cursed Technique Overhaul — Cursed Transmutation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Cursed Corpse Creation» (Core, Imbuement, Body, Corpse Tactics, Mutation, Prized Creation, Perfect Creations). No tiene reversión en *CT Reversals*.
+Fuentes: *JJK 5e V.6*, «Cursed Transmutation» (Basic Transmutation, Chemical Formulae, Areal Transmute, Maximum: Railgun, Mandala of Dependant Origination); *CT Reversals*, «Cursed Transmutation Reversal: Cursed Immutation».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Imbuement · «grant it any amount of your cursed energy. However … it has a maximum amount it can handle» | La actividad no hacía nada; la nota pedía descontar la EM a mano | Al usarla con un cadáver maldito propio como objetivo (un actor con su reserva de EM como núcleo), un diálogo pide la cantidad. Se descuenta del creador y se suma al núcleo, con el límite de su espacio libre; el núcleo recibe lo realmente pagado | Simulación (con y sin objetivo) |
+| Transmute Self: Shell · «(X CE) … gain 5 temporary hit points per cursed energy spent» (X = modificador de EM) | El coste base era 2 EM y daba 5 PG temporales; el máximo de escalado era 20 | Coste 1 EM por 5 PG temporales; el escalado llega hasta el modificador de EM | Datos y test |
+| Areal Transmute · «As an action for 6 cursed energy … Slippery / Explosive / Spikey / Shifting» | Solo Slippery cobraba los 6 EM; Explosive, Spikey y Shifting se usaban gratis. La detonación no pedía haber preparado el terreno | Nuevas actividades de 6 EM: preparar Explosive (efecto «Primed ground»), Spikey y Shifting. La detonación exige el terreno preparado (`needsEffect`) y lo gasta | Simulación de `preUseActivity` y `postUseActivity` |
 
-Sigue en manos del DJ: la construcción (costes, tiempos, puntuaciones), el gasto diario, las tácticas, las mutaciones y Prized Creation, porque son creación de hoja.
+Datos revisados sin cambios: Transmute Explosion (2d6 → 6d6), Harden y Slick, y los daños de Railgun. Sigue en manos del DJ: el volumen de material de Basic Transmutation, la mitad de daño de Railgun al fallar, los objetos atravesados, el terreno difícil de Shifting y Transmute Self sobre aliados dentro de Mandala.
 
-Pendiente en Foundry real: marcar como objetivo un cadáver con reserva de 25 y 10 de EM gastados, imbuir 30 y comprobar que recibe 10 y que el creador paga 10. Comprobar también con la autoridad de EM activa.
+Pendiente en Foundry real: preparar Explosive, comprobar que la detonación queda bloqueada hasta tener el efecto y que lo consume. Usar Shell con 3 EM y comprobar que da 15 PG temporales.
 
 ## Inventario por técnica
 
@@ -394,8 +395,8 @@ Pendiente en Foundry real: marcar como objetivo un cadáver con reserva de 25 y 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Basic Transmutation | 1 | utility:Action (1+ CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/basic-transmutation_JE38jRZe07KGrjZx.json) |
-| Chemical Formulae | 3 | save:Transmute Explosion (on hit, 2 CE); heal:Shell (X CE): 5 temp HP per CE; utility:Harden (2 CE); utility:Slick (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/chemical-formulae_EK3gaDikW90ogzkX.json) |
-| Areal Transmute | 6 | save:Slippery (6 CE); save:Explosive: detonate (next turn); damage:Spikey: 2d4 per 5 ft walked | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/areal-transmute_639LoXhgerK4Iwgw.json) |
+| Chemical Formulae | 3 | save:Transmute Explosion (on hit, 2 CE); heal:Shell (1 CE per 5 temp HP, up to your CE modifier); utility:Harden (2 CE); utility:Slick (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/chemical-formulae_EK3gaDikW90ogzkX.json) |
+| Areal Transmute | 6 | save:Slippery (6 CE); save:Explosive: detonate (next turn); damage:Spikey: 2d4 per 5 ft walked; utility:Explosive: prime the ground (6 CE); utility:Spikey: form spikes (6 CE); utility:Shifting: difficult terrain (6 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/areal-transmute_639LoXhgerK4Iwgw.json) |
 | Maximum: Railgun | 11 | attack:Action (8 CE); save:Action — save; damage:Impact with object: 2d12; save:Creatures in the path (DEX) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-railgun_7e1MLm2DCQtxl0qA.json) |
 | Domain Expansion: Mandala of Dependant Origination | 18 | utility:Expand Domain (20 CE); save:Initiative 20: domain-wide Slippery | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-mandala-of-dependant-or_Y4dv3CGqUaPgeAZk.json) |
 

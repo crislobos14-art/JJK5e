@@ -20046,3 +20046,14 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
     if (given > 0) await spendCE(target, -given, t("Corpse.Imbued", { name: target.name, n: given }));
   })().catch((err) => reportError("imbue core", err));
 });
+
+/* ======================================================================================================== */
+/*  Cursed Transmutation — Areal Transmute: the explosive detonation spends the primed ground                 */
+/* ======================================================================================================== */
+const AREAL_DETONATE = "AtIu9kGGzCe2w3Fr";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== AREAL_DETONATE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const ids = actor?.isOwner ? actor.effects.filter((e) => e.flags?.[MODULE_ID]?.primedGround).map((e) => e.id) : [];
+  if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("areal transmute", err));
+});

@@ -198,6 +198,136 @@
       }
      ]
     }
+   },
+   "JPRe7O8RqjJbzBz5": {
+    "_id": "JPRe7O8RqjJbzBz5",
+    "type": "utility",
+    "name": "Explosive: prime the ground (6 CE)",
+    "sort": 300,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "self",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "aUANbbO0zC6KlgH0"
+     }
+    ]
+   },
+   "AvYovgcm1rVuH24K": {
+    "_id": "AvYovgcm1rVuH24K",
+    "type": "utility",
+    "name": "Spikey: form spikes (6 CE)",
+    "sort": 400,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
+   },
+   "m6QGRy9fEBfMKaGV": {
+    "_id": "m6QGRy9fEBfMKaGV",
+    "type": "utility",
+    "name": "Shifting: difficult terrain (6 CE)",
+    "sort": 500,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -236,7 +366,10 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "2UD59HgF24X60TJX": 6
+    "2UD59HgF24X60TJX": 6,
+    "JPRe7O8RqjJbzBz5": 6,
+    "AvYovgcm1rVuH24K": 6,
+    "m6QGRy9fEBfMKaGV": 6
    },
    "technique": "Cursed Transmutation",
    "level": 6,
@@ -257,9 +390,17 @@
      ]
     ]
    },
-   "automationNotes": "Pick one: Slippery (DEX or prone), Explosive (set now with the 6 CE, detonate next turn), Spikey, or Shifting (difficult terrain). The 6 CE is charged on Slippery; use it for the others too.",
+   "automationNotes": "Each option is its own activity and costs 6 CE. Explosive: prime the ground, then detonate it as an action on your next turn (the detonation needs the primed ground and spends it). Spikey damage (2d4 per 5 ft walked) is rolled with its activity.",
    "automation": "automated",
-   "rev": "5933c2b752"
+   "rev": "fb0138b325",
+   "needsEffect": {
+    "names": [
+     "Primed ground (Explosive)"
+    ],
+    "activities": [
+     "AtIu9kGGzCe2w3Fr"
+    ]
+   }
   }
  },
  "effects": [
@@ -281,6 +422,27 @@
     }
    },
    "_key": "!items.effects!639LoXhgerK4Iwgw.nc4oGLTB73uhXvpq"
+  },
+  {
+   "_id": "aUANbbO0zC6KlgH0",
+   "name": "Primed ground (Explosive)",
+   "img": "modules/jjk5e/icons/techniques/cursed-transmutation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>The ground is destabilised: release the explosion as an action on your next turn.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 2
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Cursed Transmutation",
+     "primedGround": true
+    }
+   },
+   "_key": "!items.effects!639LoXhgerK4Iwgw.aUANbbO0zC6KlgH0"
   }
  ],
  "folder": "mZ3PzIRAkGl7SSou",
