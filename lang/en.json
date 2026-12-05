@@ -2738,6 +2738,9 @@
     },
     "Jin": {
       "NotEnough": "Not enough Jin charges: {need} needed, {have} stored."
+    },
+    "Fate": {
+      "Level": "{name} needs the caster to be level {level}."
     }
   }
 }

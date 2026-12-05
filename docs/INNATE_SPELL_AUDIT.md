@@ -212,19 +212,19 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Fa Jin (relevo de Claude)
+## Cursed Technique Overhaul — Fate (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Fa Jin» (Store and Release, Instantaneous Movement, Fist of Explosive Power, Maximize Potential Energy, Hall of Divine Bagua); *CT Reversals*, «Fa Jin Reversal: Negative Jin / Fist of Absorbing Power».
+Fuentes: *JJK 5e V.6*, «Fate» (Fate Manipulation, Cursed Eyes of Fate, Strong Destiny, Karmic Entanglement, Road of Karma); *CT Reversals*, «Freedom».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Fist of Explosive Power · «launch a blast … using Jin charges … 2D6/2D10 … per Jin charge» | Escalaba (hasta 20) sin gastar cargas Jin; la versión con filo no escalaba | El valor de escalado es el número de cargas (máximo competencia + nivel); se exigen y se descuentan de Store and Release | Simulación (rechazo y gasto) |
-| Maximize Potential Energy · «When you spend at least 3 Jin charges for Explosive Power … range by 30 feet, which now deals thunder damage» | Solo una nota | Con 3 o más cargas, la plantilla crece 30 pies y el daño pasa a trueno | Simulación |
-| Negative Jin · «you can spend any number of their negative Jin charges to deal 1d6 less damage» | −3d6 permanente en todos los ataques del objetivo | `negativeJin`: el efecto se gasta en la siguiente tirada de daño de quien lo lleva (los 3 dados a la vez) | Simulación |
+| Fate Manipulation · «+1 Fate per 2 additional CE, up to your proficiency bonus» | El valor de escalado llegaba a 2 × competencia | Valor máximo = competencia | Datos |
+| Tabla de destinos · Shared Strengths y Linked Suffering «6th level»; Destined Death «11th level» | Se podían aplicar a cualquier nivel | Flag genérico `minLevel` en el efecto (nivel del lanzador); si no lo alcanza, el efecto no se crea | Simulación |
+| Strong Destiny · «At 11th level, your Fate Manipulation now lasts for 1 hour» | Siempre 1 minuto | Efectos `fate` de un lanzador de nivel 11 o más con Strong Destiny: 1 hora | Simulación |
 
-Sigue en manos del DJ: ganar cargas al fallar y al empezar el turno, el máximo de cargas por ataque, conservar cargas al fallar (nivel 11), ceder cargas por contacto y las cargas negativas del dominio.
+Sigue en manos del DJ: elegir qué destinos aplicar (uno por cada 2 EM), los requisitos de toque, el reparto de daño de Linked Suffering, Magnetic al empezar el turno, la duración extra por EM, Fate Control y Destined Foe.
 
-Pendiente en Foundry real: con 4 cargas, intentar un Blunt blast de valor 5 (rechazado) y de valor 3 (gasta 3; con Maximize, cono de 45 pies de trueno).
+Pendiente en Foundry real: con un personaje de nivel 5, aplicar Linked Suffering desde la tarjeta (debe rechazarse) y, a nivel 11 con Strong Destiny, comprobar la duración de 1 hora.
 
 ## Inventario por técnica
 

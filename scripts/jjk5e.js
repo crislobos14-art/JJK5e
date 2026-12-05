@@ -20358,3 +20358,22 @@ Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
   if (!spent.length || !actor.isOwner) return;
   actor.deleteEmbeddedDocuments("ActiveEffect", spent).catch((err) => reportError("negative jin", err));
 });
+
+/* ======================================================================================================== */
+/*  Fate — level-gated Fates and Strong Destiny's hour-long threads                                          */
+/* ======================================================================================================== */
+/** flags.jjk5e.minLevel on an applied effect: the caster must have reached that level (V.6 Fate table requirements). */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.minLevel && !f?.fate) return;
+  const caster = originActor(effect);
+  const level = Number(caster?.system?.details?.level ?? caster?.system?.details?.cr) || 0;
+  if (f.minLevel && caster && level < Number(f.minLevel)) {
+    ui.notifications?.warn?.(t("Fate.Level", { name: effect.name, level: f.minLevel }));
+    return false;
+  }
+  // V.6 Strong Destiny: «At 11th level, your Fate Manipulation now lasts for 1 hour».
+  if (f.fate && level >= 11 && caster?.items?.some?.((i) => baseName(i) === "Strong Destiny")) {
+    effect.updateSource?.({ "duration.seconds": 3600, "duration.rounds": null, "duration.turns": null });
+  }
+});

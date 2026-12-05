@@ -2738,6 +2738,9 @@
     },
     "Jin": {
       "NotEnough": "No hay cargas Jin suficientes: hacen falta {need} y tienes {have}."
+    },
+    "Fate": {
+      "Level": "{name} requiere que el lanzador sea de nivel {level}."
     }
   }
 }
