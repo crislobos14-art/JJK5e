@@ -159,9 +159,14 @@
    },
    "domainActivity": "ZdNzm5fOHviM36fA",
    "spellFrom": "feat",
-   "automationNotes": "Recreation and Contractual Control cost no CE inside the domain (skip the CE in the usage dialog).",
+   "automationNotes": "Automated: Recreation and Contractual Control cost no CE while your domain is open.",
    "automation": "automated",
-   "rev": "0dc9808869"
+   "rev": "fa5e22c41a",
+   "freeInDomain": [
+    "Recreation",
+    "Contractual Control",
+    "Quick Spender"
+   ]
   }
  },
  "folder": "1Ch8dLVYSEvwWjZr",

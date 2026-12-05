@@ -22,9 +22,9 @@
     "name": "Summon Inari (full turn, 8 CE, 1 minute)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement)",
      "override": true
     },
     "consumption": {
@@ -46,7 +46,8 @@
      "override": true
     },
     "duration": {
-     "units": "inst",
+     "value": "1",
+     "units": "minute",
      "override": true
     }
    }
@@ -100,7 +101,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "0d2942d7bb"
+   "rev": "6a21865d58"
   }
  },
  "folder": "MxqACO3emHCjwL5R",

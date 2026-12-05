@@ -101,7 +101,15 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b88a20d16d"
+   "rev": "56eaa4136d",
+   "costWithItem": {
+    "Ve8rA5LYWi4pxv0v": {
+     "items": [
+      "Digestion"
+     ],
+     "cost": 3
+    }
+   }
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

@@ -2700,6 +2700,58 @@
       "Exorcised": "Tu espíritu maldito {name} fue exorcizado.",
       "UzumakiNeed": "JJK 5e: Uzumaki necesita al menos 2 espíritus malditos guardados (no invocados).",
       "UzumakiPick": "Elige los espíritus de la espiral (al menos 2). Se destruyen."
+    },
+    "Blood": {
+      "Charged": "Convergence cargada ×{n}: tu próxima técnica de sangre de una acción gana +competencia dados de daño, un dado mayor y +30 pies de alcance (×{n}).",
+      "TooLarge": "{name} es demasiado grande para {effect}: no le afecta."
+    },
+    "Brain": {
+      "Wasted": "Disrupción neural: {name} desperdiciada",
+      "Failed": "Disrupción neural: falla la salvación de Constitución (CD {dc}); {name} no tiene efecto y se desperdician {cost} de EM."
+    },
+    "Centipede": {
+      "AlreadySummoned": "Ese shikigami ya está invocado.",
+      "OneOnly": "Hasta el nivel 11 no puedes tener invocados a la vez el ciempiés y el milpiés.",
+      "NeedSummoned": "Earthquake como acción adicional requiere tener invocado tu ciempiés maldito."
+    },
+    "Gate": {
+      "Needs": "Requiere un efecto activo: {names}.",
+      "Blocked": "No se puede usar mientras {name} esté activo.",
+      "NeedsHurt": "Solo mientras tengas menos PG que tu máximo."
+    },
+    "Circuit": {
+      "OpenBurn": "Circuito abierto: {name} recibe {dmg} de daño necrótico por la energía maldita usada."
+    },
+    "Corpse": {
+      "NoCore": "Selecciona como objetivo un cadáver maldito con reserva de energía maldita (su núcleo) para imbuirlo.",
+      "NotYours": "Solo puedes imbuir un cadáver maldito que controles.",
+      "Title": "Imbuir un núcleo maldito",
+      "Prompt": "Energía maldita para {name} (su núcleo admite {free}; tienes {have}):",
+      "Imbue": "Imbuir",
+      "Imbued": "{n} de EM imbuida en {name}"
+    },
+    "Claw": {
+      "Absorbed": "Garras absorbentes: {name} recupera {heal} PG."
+    },
+    "Volcano": {
+      "None": "No queda ningún volcán para entrar en erupción: crea volcanes primero.",
+      "Left": "Volcanes en pie: {n}"
+    },
+    "Stillbirth": {
+      "Rejected": "Colonia mortinata: {name} falla la salvación de Constitución (CD {dc}); el cuerpo rechaza la curación."
+    },
+    "Lives": {
+      "None": "Ocho vidas: no quedan vidas (vuelve una cada ocho días).",
+      "Left": "{name} vuelve a la vida. Vidas restantes: {n}/8."
+    },
+    "Jin": {
+      "NotEnough": "No hay cargas Jin suficientes: hacen falta {need} y tienes {have}."
+    },
+    "Fate": {
+      "Level": "{name} requiere que el lanzador sea de nivel {level}."
+    },
+    "Warstaff": {
+      "NeedSeconds": "Selecciona una criatura de la que veas al menos {need} s de futuro (paneles de manga de tus golpes con el Warstaff)."
     }
   }
 }

@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
      }
     },
     "range": {
@@ -195,7 +195,7 @@
    },
    "automationNotes": "Fail by 5+: gain 1 exhaustion level (GM). No effect on creatures without water.",
    "automation": "automated",
-   "rev": "fa2c09972b",
+   "rev": "2142cd4c02",
    "failBy": {
     "xAteEEccbxv1k3ub": [
      {

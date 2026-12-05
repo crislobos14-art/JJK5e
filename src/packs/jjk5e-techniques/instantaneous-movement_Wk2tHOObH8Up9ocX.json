@@ -93,7 +93,7 @@
    "uYNLpYVeMNEcRGOe": {
     "_id": "uYNLpYVeMNEcRGOe",
     "type": "utility",
-    "name": "Spend charges: move 10 ft each (reaction, no OA)",
+    "name": "Spend charges: move 10 ft each (reaction, no OA; scale = extra charges)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -105,8 +105,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false,
-      "max": ""
+      "allowed": true,
+      "max": "@prof"
      },
      "spellSlot": false
     },
@@ -168,9 +168,14 @@
    "technique": "Fa Jin",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Adjust Jin charges on Store and Release's uses.",
+   "automationNotes": "Gaining or spending a charge updates Store and Release's Jin charges automatically.",
    "automation": "automated",
-   "rev": "83f06240fe"
+   "rev": "847ed70815",
+   "jinUse": {
+    "cbOplIjiLd2Rj3Iu": 1,
+    "aQlY9v16dDN0jPM5": -1,
+    "uYNLpYVeMNEcRGOe": -1
+   }
   }
  },
  "folder": "F6im2Ck5LFiG7ZIX",

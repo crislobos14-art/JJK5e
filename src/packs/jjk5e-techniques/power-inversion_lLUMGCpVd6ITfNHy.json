@@ -107,7 +107,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "12a72ab3ca"
+   "rev": "54a96cf136",
+   "automationNotes": "Automated while active: damage you deal is inverted around your threshold and limit when it is applied from your chat card."
   }
  },
  "folder": "sHDJB680OC5pd1by",

@@ -60,12 +60,13 @@
    "JGTPSWbBbVbL0qXu": {
     "_id": "JGTPSWbBbVbL0qXu",
     "type": "save",
-    "name": "Action",
+    "name": "Lava: enter or start your turn in it (CON, 8d8)",
     "sort": 100000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "A creature enters the lava or starts its turn touching it",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -99,6 +100,64 @@
      "onSave": "half",
      "parts": [
       {
+       "number": 8,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "fire"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
+   },
+   "HellscapeStrike1": {
+    "_id": "HellscapeStrike1",
+    "type": "attack",
+    "name": "Lava strike (action): two CE attacks, 10d8 fire",
+    "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "count": "1",
+      "type": "creature"
+     },
+     "template": {},
+     "override": true,
+     "prompt": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "damage": {
+     "critical": {
+      "bonus": ""
+     },
+     "includeBase": false,
+     "parts": [
+      {
        "number": 10,
        "denomination": 8,
        "bonus": "",
@@ -114,6 +173,18 @@
        }
       }
      ]
+    },
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "ranged",
+      "classification": "spell"
+     }
     }
    }
   },
@@ -137,7 +208,7 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "6b628dc706"
+   "rev": "a7f9bd5aa1"
   }
  },
  "folder": "4qq7EY8SFVGjnL4g",

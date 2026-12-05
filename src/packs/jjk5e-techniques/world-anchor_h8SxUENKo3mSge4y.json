@@ -147,7 +147,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "79addb5db9"
+   "rev": "23375ad03d",
+   "automationNotes": "Automated in combat: at the start of your turn, if your token is on the ground (elevation 0), you gain prof + CE modifier temporary hit points (they do not stack). The resistance at half HP or less is the 3 CE activity."
   }
  },
  "folder": "xkcQZ0iOxpoEyfI2",

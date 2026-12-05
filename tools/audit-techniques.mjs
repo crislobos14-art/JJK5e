@@ -353,6 +353,7 @@ const lines = [
   "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
   "|---|---|---|",
   "| Fire of the Heart · V.6 p. 62 | El pulso gratuito admite criaturas elegidas dentro del dominio. El DJ aplica una tirada compartida con el máximo de Ignition, sin salvación. La tarjeta queda vinculada a la apertura y al asalto y respeta las defensas de dominio. Con el ajuste de impacto garantizado activado, las armas cuerpo a cuerpo equipadas lo reciben contra objetivos elegibles. | Probar el flujo en iniciativa 20 con dnd5e, Midi-QOL y DAE. El DJ aplica el daño de Ignition máximo del arma sostenida e identifica qué armas se llevan realmente en la mano. |",
+  "| Regresiones de v2.32.1 · V.6 pp. 59–62 | El selector de Dark Cube, Perfect Cube y Midnight Armor admite el último refuerzo permitido. La colocación fuera de alcance se rechaza con devolución de EM. Fire of the Heart libera el pulso si falla la creación de su tarjeta y detiene el daño restante si avanza el asalto. Un dominio incompleto no da impacto garantizado al arma. | Verificar el diálogo, el reembolso y la tarjeta del DJ en una partida real. |",
   "",
   "## Inventario por técnica",
   ""

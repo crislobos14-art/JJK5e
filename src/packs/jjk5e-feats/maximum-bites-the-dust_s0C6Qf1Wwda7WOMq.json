@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(1, floor(@prof / 2))"
+      "max": "1 + ceil(@prof / 2)"
      }
     },
     "range": {
@@ -45,8 +45,17 @@
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": ""
+     },
+     "template": {
+      "type": "radius",
+      "size": "20",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "override": true,
+     "prompt": true
     },
     "duration": {
      "units": "inst"
@@ -111,7 +120,8 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "420b9bd303"
+   "rev": "2e8975e75b",
+   "automationNotes": "Base cost = the body part's CE (adjust the base in the dialog); each extra CE (up to half prof, rounded up) adds Xd12 (X = CE mod). The save is at disadvantage."
   }
  },
  "effects": [

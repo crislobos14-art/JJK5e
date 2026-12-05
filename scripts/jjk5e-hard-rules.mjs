@@ -108,3 +108,40 @@ export function projectionWalk(turns, { acceleration = false, fastest = false } 
   const n = acceleration ? Math.max(0, Math.floor(Number(turns) || 0)) : 0;
   return 10 + n * (10 + (fastest ? 20 : 0));
 }
+
+/* ------------------------------------------------------------------ Blood Manipulation */
+
+/** Damage die steps of Convergence (V.6): d4 → d6 → d8 → d10 → d12 → 2d8. */
+function stepDie(number, denomination) {
+  const steps = [4, 6, 8, 10, 12];
+  const i = steps.indexOf(Number(denomination));
+  if (i >= 0 && i < steps.length - 1) return { number, denomination: steps[i + 1] };
+  if (Number(denomination) === 12) return { number: number * 2, denomination: 8 };
+  return { number, denomination };
+}
+
+/**
+ * Convergence (V.6, Blood Manipulation, 6th): each charge adds proficiency bonus damage dice and raises the die one
+ * step; a second turn of charging gives the benefits again. Returns new plain damage parts (inputs are not changed).
+ */
+export function convergeDamageParts(parts = [], { prof = 2, times = 1 } = {}) {
+  const n = Math.max(0, Math.floor(Number(times) || 0));
+  return parts.map((part) => {
+    const p = { ...part };
+    if (!Number(p.number) || !Number(p.denomination)) return p;
+    let number = Number(p.number), denomination = Number(p.denomination);
+    for (let i = 0; i < n; i++) {
+      number += Math.max(0, Math.floor(Number(prof) || 0));
+      ({ number, denomination } = stepDie(number, denomination));
+    }
+    return { ...p, number, denomination };
+  });
+}
+
+/** Creature sizes in dnd5e order, for "Large or smaller" style limits. */
+export const SIZE_ORDER = ["tiny", "sm", "med", "lg", "huge", "grg"];
+/** True when `size` is above the `max` size (unknown sizes never exceed). */
+export function sizeExceeds(size, max) {
+  const a = SIZE_ORDER.indexOf(String(size)), b = SIZE_ORDER.indexOf(String(max));
+  return a >= 0 && b >= 0 && a > b;
+}

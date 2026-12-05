@@ -37,7 +37,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "@prof"
+      "max": "1 + @prof"
      },
      "spellSlot": false
     },
@@ -80,7 +80,7 @@
     "G0keUGeOLwqn2zt8": 1
    },
    "automation": "partial",
-   "rev": "f27f729114",
+   "rev": "76897f410e",
    "facelessActivities": {
     "enhancement": "G0keUGeOLwqn2zt8"
    },

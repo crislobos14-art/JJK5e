@@ -92,7 +92,7 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "rev": "92ae09ca51"
+   "rev": "90c0a25ef7"
   }
  },
  "effects": [
@@ -107,7 +107,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=end, saveAbility=cha, saveDC=JJKORIGINDC, saveCount=1-, label=\"Charmed (Emotional Melodies)\"",
+     "value": "turn=start, saveAbility=cha, saveDC=JJKORIGINDC, saveCount=1-, label=\"Charmed (Emotional Melodies)\"",
      "priority": 20
     }
    ],
@@ -132,7 +132,20 @@
    "statuses": [
     "prone"
    ],
-   "changes": [],
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=start, saveAbility=cha, saveDC=JJKORIGINDC, saveCount=1-, label=\"Sad Vibes\""
+    }
+   ],
    "transfer": false,
    "disabled": false,
    "duration": {

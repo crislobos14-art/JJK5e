@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Inverse",
    "level": 3,
-   "automationNotes": "Below threshold: vulnerable; above: resistant (even vs bypass). Resolve while Inverse is active.",
+   "automationNotes": "Below threshold: vulnerable; above: resistant (even vs bypass). Applied by the GM (the order with Inverse's inversion is not defined in the manual).",
    "automation": "automated",
-   "rev": "1c80fccccf"
+   "rev": "96360282ab"
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

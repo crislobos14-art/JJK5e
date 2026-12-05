@@ -78,9 +78,9 @@
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement)",
      "override": true
     },
     "consumption": {
@@ -181,7 +181,7 @@
    },
    "automationNotes": "Concentration; move ≤ 10 ft; maintain with a bonus action.",
    "automation": "automated",
-   "rev": "c75faafe40"
+   "rev": "69b81ddbda"
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",

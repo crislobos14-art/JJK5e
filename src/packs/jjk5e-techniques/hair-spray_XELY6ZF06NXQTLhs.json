@@ -139,9 +139,9 @@
    "technique": "Hair Manipulation",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "+5 ft reach on hair techniques; hair = Grade 1 tool (Special Grade at 18th).",
+   "automationNotes": "Automated: +5 ft reach on Hair Manipulation melee attacks. Hair = Grade 1 tool (Special Grade at 18th).",
    "automation": "automated",
-   "rev": "cc143c019c"
+   "rev": "a8462c0f9a"
   }
  },
  "folder": "gqEhAM7a9IFAzEwy",

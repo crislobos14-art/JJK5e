@@ -2700,6 +2700,58 @@
       "Exorcised": "Your cursed spirit {name} was exorcised.",
       "UzumakiNeed": "JJK 5e: Uzumaki needs at least 2 stored (not summoned) cursed spirits.",
       "UzumakiPick": "Choose the spirits for the spiral (at least 2). They are destroyed."
+    },
+    "Blood": {
+      "Charged": "Convergence charged ×{n}: your next Blood technique with a casting time of one action gets +proficiency damage dice, a larger die and +30 ft range (×{n}).",
+      "TooLarge": "{name} is too large for {effect}: nothing happens."
+    },
+    "Brain": {
+      "Wasted": "Neural disruption: {name} wasted",
+      "Failed": "Neural disruption: the Constitution save (DC {dc}) failed — {name} does nothing and its {cost} CE is wasted."
+    },
+    "Centipede": {
+      "AlreadySummoned": "That shikigami is already summoned.",
+      "OneOnly": "Until level 11 you cannot have your centipede and millipede summoned at the same time.",
+      "NeedSummoned": "Earthquake as a bonus action needs your Cursed Centipede summoned."
+    },
+    "Gate": {
+      "Needs": "Needs an active effect: {names}.",
+      "Blocked": "Cannot be used while {name} is active.",
+      "NeedsHurt": "Only while you are below your hit point maximum."
+    },
+    "Circuit": {
+      "OpenBurn": "Open Circuit: {name} takes {dmg} necrotic damage for the cursed energy used."
+    },
+    "Corpse": {
+      "NoCore": "Target one cursed corpse with a cursed energy pool (its core) to imbue it.",
+      "NotYours": "You can only imbue a cursed corpse you control.",
+      "Title": "Imbue a cursed core",
+      "Prompt": "Cursed energy to give {name} (its core can take {free}; you have {have}):",
+      "Imbue": "Imbue",
+      "Imbued": "Imbued {n} CE into {name}"
+    },
+    "Claw": {
+      "Absorbed": "Absorbing Claws: {name} regains {heal} HP."
+    },
+    "Volcano": {
+      "None": "No volcano left to erupt: create volcanoes first.",
+      "Left": "Volcanoes standing: {n}"
+    },
+    "Stillbirth": {
+      "Rejected": "Stillbirth Colony: {name} fails the Constitution save (DC {dc}); the body rejects the healing."
+    },
+    "Lives": {
+      "None": "Eight Lives: no life left (one returns every eight days).",
+      "Left": "{name} comes back to life. Lives left: {n}/8."
+    },
+    "Jin": {
+      "NotEnough": "Not enough Jin charges: {need} needed, {have} stored."
+    },
+    "Fate": {
+      "Level": "{name} needs the caster to be level {level}."
+    },
+    "Warstaff": {
+      "NeedSeconds": "Target a creature you can see at least {need} s into the future (manga panels from your Warstaff hits)."
     }
   }
 }

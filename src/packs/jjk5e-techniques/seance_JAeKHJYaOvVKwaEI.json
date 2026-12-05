@@ -22,9 +22,9 @@
     "name": "Seance (full turn, 2 CE per information)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement)",
      "override": true
     },
     "consumption": {
@@ -182,7 +182,7 @@
    },
    "automationNotes": "Soul save DC should use the dead humanoid's prof + CHA: edit the formula.",
    "automation": "automated",
-   "rev": "5b937b3e6a"
+   "rev": "00287c033a"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

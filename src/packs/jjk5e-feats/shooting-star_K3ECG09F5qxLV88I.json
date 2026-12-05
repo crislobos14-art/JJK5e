@@ -110,7 +110,12 @@
    ],
    "automationNotes": "Damage = twice your unarmed strike (d8 + STR shown: use your mass-increased die). Limb damaging on a failed save.",
    "automation": "automated",
-   "rev": "5e0be0f5b9"
+   "rev": "34f6118cc7",
+   "needsEffect": {
+    "names": [
+     "Virtual Mass"
+    ]
+   }
   }
  },
  "folder": "8WZAgQOeGTbPipxv",

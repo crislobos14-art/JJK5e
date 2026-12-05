@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * @prof"
+      "max": "@prof"
      },
      "spellSlot": false
     },
@@ -194,7 +194,7 @@
    },
    "automationNotes": "Pick the Fate effects in the usage dialog (one per 2 CE above the base, up to prof). Soul damage cuts the thread; no effect on creatures without CE.",
    "automation": "automated",
-   "rev": "29dece2a30"
+   "rev": "fe5ffa5815"
   }
  },
  "folder": "UdYh82jLla1edrDf",
@@ -221,7 +221,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.LxMNAzwPNMGFLhXf"
@@ -241,7 +242,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.AZKB9fcgXkjZZ3On"
@@ -261,7 +263,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.yEA2ycR0B6m2Yv2X"
@@ -281,7 +284,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.OgLtvDfHxz0wnhqc"
@@ -301,7 +305,9 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true,
+     "minLevel": 6
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.oY4X6nsq7vtnQXmo"
@@ -321,7 +327,9 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true,
+     "minLevel": 6
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.CbQsT3RfFaklmwO2"
@@ -341,7 +349,9 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fate"
+     "technique": "Fate",
+     "fate": true,
+     "minLevel": 11
     }
    },
    "_key": "!items.effects!745MVTDDNhtfctQQ.JJB2wGO9jx7kdehn"

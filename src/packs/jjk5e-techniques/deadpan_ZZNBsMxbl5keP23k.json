@@ -112,7 +112,12 @@
     ]
    },
    "automation": "automated",
-   "rev": "5e38588b2a"
+   "rev": "36733694c9",
+   "needsEffect": {
+    "names": [
+     "Straight Man"
+    ]
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

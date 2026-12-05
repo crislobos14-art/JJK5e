@@ -37,7 +37,8 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "48a0f36ad4"
+   "rev": "adbb219c19",
+   "automationNotes": "Toggle it while your centipede is summoned: tremorsense 100/150/200/300 ft by level and +2 to attacks (only against creatures in your tremorsense)."
   }
  },
  "effects": [
@@ -56,6 +57,12 @@
      "key": "system.bonuses.rwak.attack",
      "mode": 2,
      "value": "+2",
+     "priority": null
+    },
+    {
+     "key": "system.attributes.senses.tremorsense",
+     "mode": 4,
+     "value": "100 + 50 * floor(min(@details.level, 6) / 6) + 50 * floor(min(@details.level, 11) / 11) + 100 * floor(min(@details.level, 18) / 18)",
      "priority": null
     }
    ],

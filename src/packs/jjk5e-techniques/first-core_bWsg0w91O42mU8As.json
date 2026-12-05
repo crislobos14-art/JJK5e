@@ -30,8 +30,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -274,7 +274,7 @@
    "spellFrom": "feat",
    "automationNotes": "One core form at a time (1 minute). Defensive temp HP uses your CE resource: uses the CE resource slot (tertiary by default).",
    "automation": "automated",
-   "rev": "ac8f57211b"
+   "rev": "e47a502ef5"
   }
  },
  "folder": "IyJg53UICeEoqtxa",
@@ -337,7 +337,7 @@
     {
      "key": "system.attributes.movement.walk",
      "mode": 2,
-     "value": "+ (10 * (JJKSCALING + 1))",
+     "value": "+ (10 * JJKSCALING)",
      "priority": 20
     },
     {
@@ -352,7 +352,14 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Triple Core"
+     "technique": "Triple Core",
+     "itemSwap": {
+      "item": "Maximum: Blitz",
+      "values": {
+       "system.attributes.movement.walk": "+ (15 * JJKSCALING)",
+       "system.attributes.ac.bonus": "+4"
+      }
+     }
     }
    },
    "_key": "!items.effects!bWsg0w91O42mU8As.ROz6pRc4EUZL60aF"

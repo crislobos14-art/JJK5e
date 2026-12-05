@@ -19,7 +19,7 @@
    "FFSv2ilzd3aMzoWD": {
     "_id": "FFSv2ilzd3aMzoWD",
     "type": "save",
-    "name": "Action (3 CE)",
+    "name": "From an imbued tool you hold (3 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -130,6 +130,78 @@
       "onSave": false
      }
     ]
+   },
+   "WindScytheFloat1": {
+    "_id": "WindScytheFloat1",
+    "type": "save",
+    "name": "From a Floating Tool within 60 ft (4 CE)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "line",
+      "size": "60",
+      "width": "10",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "str"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 3,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -175,7 +247,8 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "FFSv2ilzd3aMzoWD": 3
+    "FFSv2ilzd3aMzoWD": 3,
+    "WindScytheFloat1": 4
    },
    "technique": "Tool Manipulation",
    "level": 6,
@@ -190,11 +263,21 @@
       11,
       "6d10"
      ]
+    ],
+    "WindScytheFloat1": [
+     [
+      1,
+      "3d10"
+     ],
+     [
+      11,
+      "6d10"
+     ]
     ]
    },
    "automationNotes": "Pushed 10 ft (20 ft and prone at 11th: apply the prone effect then).",
    "automation": "automated",
-   "rev": "2feb7fbcc4",
+   "rev": "a1794b1f51",
    "activityLevel": {
     "JipRCf1FWhws3exh": 11
    }

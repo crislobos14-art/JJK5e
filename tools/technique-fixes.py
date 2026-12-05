@@ -9241,12 +9241,12 @@ def black_box_rule_fixes(S):
     cube = S.get("Dark Cube")
     create = cube["system"]["activities"]["UNgkJB1hNYCx1HyF"]
     create["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
-    create["consumption"]["scaling"]["max"] = "max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
+    create["consumption"]["scaling"]["max"] = "1 + max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
     create["description"] = {"chatFlavor": "Dark Cube traps Large or smaller creatures on a failed Dexterity save. Allocate paid reinforcements with the barrier placement controls."}
 
     armor = S.get("Maximum: Midnight Armor")
     armor_use = armor["system"]["activities"]["nRKiEvk8BGn2WkHh"]
-    armor_use["consumption"]["scaling"]["max"] = "max(0, 2 * @jjk.cemod)"
+    armor_use["consumption"]["scaling"]["max"] = "1 + max(0, 2 * @jjk.cemod)"
     armor_use["healing"]["custom"]["formula"] = "@prof * 2 * max(0, @jjk.cemod)"
     strike = next(a for a in armor["system"]["activities"].values() if a["type"] == "attack")
     strike["attack"].update({"ability": "none", "flat": True, "bonus": "@jjk.ceattack"})

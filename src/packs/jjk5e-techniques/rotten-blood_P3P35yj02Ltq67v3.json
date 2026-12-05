@@ -28,13 +28,7 @@
      "override": true
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1"
-      }
-     ],
+     "targets": [],
      "scaling": {
       "allowed": false
      },
@@ -79,14 +73,9 @@
    }
   },
   "uses": {
-   "max": "1",
+   "max": "",
    "spent": 0,
-   "recovery": [
-    {
-     "period": "lr",
-     "type": "recoverAll"
-    }
-   ]
+   "recovery": []
   },
   "level": 1,
   "school": "jjk",
@@ -141,9 +130,12 @@
      ]
     ]
    },
-   "automationNotes": "Advantage on saves vs poisoned (GM). Blood Bags: alternate HP source for Rot costs (untick the HP cost).",
+   "automationNotes": "Once per turn on a hit while below your hit point maximum (refused at full HP). Advantage on saves vs poisoned (GM). Blood Bags: alternate HP source for Rot costs (untick the HP cost).",
    "automation": "automated",
-   "rev": "9f6fbbfa99"
+   "rev": "6faa4b3cfd",
+   "needsHurt": [
+    "qxwr7MCLQF64tLOc"
+   ]
   }
  },
  "folder": "TOdSvSBhuENKcEJX",

@@ -171,7 +171,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5fc4c85335"
+   "rev": "53abb73e8f"
   }
  },
  "folder": "epKj1Q5Dq7LYHOJd",
@@ -192,7 +192,21 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Esoteric Art"
+     "technique": "Esoteric Art",
+     "maxSizeByLevel": [
+      [
+       1,
+       "med"
+      ],
+      [
+       6,
+       "lg"
+      ],
+      [
+       11,
+       "huge"
+      ]
+     ]
     }
    },
    "_key": "!items.effects!uTkKYysExKqyTfA0.ZiNiMVsW3lLfBOKf"

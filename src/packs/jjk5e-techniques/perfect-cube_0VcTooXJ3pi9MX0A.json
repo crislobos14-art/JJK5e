@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
+      "max": "1 + max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
      },
      "spellSlot": false
     },
@@ -125,7 +125,7 @@
    "spellFrom": "feat",
    "automationNotes": "A single 7 CE action creates the cube and includes five reinforcements. Allocate them with any extra reinforcements. The registered cube resists damage and rejects Barrier Intruder. The GM adjudicates other effects that would destroy, see into, or invade the cube.",
    "automation": "partial",
-   "rev": "8d235305ee",
+   "rev": "bd767dfd15",
    "perfectCubeCast": "suUDV5DHvN6DKUim",
    "ceSteps": {
     "suUDV5DHvN6DKUim": 1

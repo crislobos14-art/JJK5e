@@ -246,8 +246,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "3fbe1ec89a",
-   "automationNotes": "Offensive Form: +2 × your current CE to melee damage; the GM charges 2 CE at the start of each of your turns and ends the form when you cannot pay."
+   "rev": "7e9762185d",
+   "automationNotes": "Offensive Form: +2 × your current CE to melee damage; it charges 2 CE at the start of each of your turns and ends when you cannot pay."
   }
  },
  "effects": [

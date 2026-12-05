@@ -41,7 +41,21 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "template": {
+      "type": "line",
+      "size": "80",
+      "width": "5",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "count": "",
+      "choice": false
+     }
+    },
     "duration": {
      "units": "inst"
     },
@@ -96,7 +110,24 @@
    "forTechniques": [
     "Hair Manipulation"
    ],
-   "rev": "f2654c08b8"
+   "rev": "c895a4f350",
+   "dmgScale": {
+    "UE65tqQSh7vdAcpJ": [
+     [
+      1,
+      "6d10"
+     ],
+     [
+      6,
+      "8d10"
+     ],
+     [
+      11,
+      "10d10"
+     ]
+    ]
+   },
+   "automationNotes": "80-ft line, DEX save for half; damage 6d10/8d10/10d10 by level. Maximum damage to objects and ignoring half and three-quarters cover are applied by the GM."
   }
  },
  "folder": "vK6vTr2zkjipQvME",

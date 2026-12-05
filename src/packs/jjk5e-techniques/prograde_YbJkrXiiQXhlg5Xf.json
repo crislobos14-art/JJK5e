@@ -156,8 +156,7 @@
     },
     "effects": [
      {
-      "_id": "wJjSDV5lUIZsSV2Y",
-      "onSave": false
+      "_id": "certainVictory01"
      }
     ]
    }
@@ -185,7 +184,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "a535ac7521"
+   "rev": "c7e872d851",
+   "automationNotes": "Certain Defeat: the first damage the creature takes each round adds (prof)d10 necrotic automatically. Certain Victory: the effect marks the creature; the rerolls rules are applied by the GM."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -207,7 +207,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Retrograde"
+     "technique": "Retrograde",
+     "certainDefeat": true
     }
    },
    "_key": "!items.effects!YbJkrXiiQXhlg5Xf.njz6PYa1eG6NmV4x"
@@ -231,6 +232,24 @@
     }
    },
    "_key": "!items.effects!YbJkrXiiQXhlg5Xf.wJjSDV5lUIZsSV2Y"
+  },
+  {
+   "_id": "certainVictory01",
+   "name": "Certain Victory",
+   "img": "modules/jjk5e/icons/techniques/retrograde.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Cannot gain disadvantage; when it has advantage it rolls 3 dice and keeps the best (GM).</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!items.effects!YbJkrXiiQXhlg5Xf.certainVictory01"
   }
  ]
 }

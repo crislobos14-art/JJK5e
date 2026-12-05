@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * @prof"
+      "max": "max(1, floor(2 * @prof / 3))"
      },
      "spellSlot": false
     },
@@ -143,7 +143,7 @@
     "8vWFnEg9QnfiwtPh": 3
    },
    "automation": "automated",
-   "rev": "49d3b88d15"
+   "rev": "f73501510f"
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",

@@ -158,9 +158,9 @@
    "technique": "Disaster Verdure",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Tree: AC = your CE DC, HP = prof × level, 1 minute; use the bud attack against each hostile at your turn start.",
+   "automationNotes": "Automated: the turn-start hit point loss and 1 CE stolen for the caster, and the hit point loss when the infected creature spends CE. Tree: AC = your CE DC, HP = prof × level, 1 minute; use the bud attack against each hostile at your turn start. Removing a bud (Strength check) is done by the GM.",
    "automation": "automated",
-   "rev": "621a3e3ef4"
+   "rev": "5087d19e02"
   }
  },
  "folder": "iWhpioZs4gSAxzA7",
@@ -174,21 +174,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Loses HP = caster's CE mod at turn start; caster steals 1 CE; using CE costs it HP = prof. Remove: action, STR check vs your DC.</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "value": "turn=start, damageRoll=JJKORIGINCEMOD, damageType=none, label=Cursed Bud (caster steals 1 CE)",
-     "priority": 20
-    }
-   ],
+   "description": "<p>A cursed bud feeds on this creature: at the start of each of its turns it loses hit points equal to the caster's CE modifier and the caster steals 1 CE. Each time it uses cursed energy it loses hit points equal to the caster's proficiency bonus. A Strength check as an action against the caster's CE save DC removes it.</p>",
+   "changes": [],
    "duration": {
     "rounds": null
    },
    "flags": {
     "jjk5e": {
-     "technique": "Disaster Verdure"
+     "technique": "Disaster Verdure",
+     "cursedBud": true
     }
    },
    "_key": "!items.effects!rAbsflTzfT1qFbq4.X80FejAdRDvOf8Ne"

@@ -35,7 +35,7 @@ import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible,
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
-import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds } from "./jjk5e-hard-rules.mjs";
 
 const MODULE_ID = "jjk5e";
 const DATA_VERSION = "1.25.2";
@@ -437,6 +437,13 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
   let base = Number(costs?.[activity.id] ?? 0);
   // V.6 Domain Refinement: Efficient Expansions (700) −CE mod, Total Mastery (1000) −proficiency bonus.
   if (base > 1 && activity.item.flags?.jjk5e?.technique === "Boogie Woogie" && hasBoogieFeature(actor, "Clap Back")) base -= 1;
+  // flags.jjk5e.costWithItem = { activityId: { items: [names], cost?, minusCEMod? } }: an owned feature lowers the base cost
+  // to `cost`, or by your CE modifier (minimum 1) (V.6 Floating Tool Improvement, Perfected Teleport).
+  const withItem = activity?.item?.flags?.jjk5e?.costWithItem?.[activity.id];
+  if (withItem && actor && base > 1 && actor.items?.some((i) => withItem.items?.includes(baseName(i)))) {
+    if (withItem.cost != null) base = Math.min(base, Math.max(0, Number(withItem.cost) || 0));
+    if (withItem.minusCEMod) base = Math.max(1, base - Math.max(0, ceMod(actor)));
+  }
   // V.6 Pure Barrier: an authorised creature inside it casts a Curtain for 1 CE.
   if (base > 1 && actor && baseName(activity.item) === "Basic Curtain") base = pureBarrierCurtainBase(actor, base);
   if (base > 0 && actor && activity?.item?.flags?.jjk5e?.domainActivity === activity.id) {
@@ -456,6 +463,9 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
       && actor.items.some((i) => i.effects?.some((e) => e.flags?.jjk5e?.refinedCostHalf && !e.disabled))) {
     base = Math.ceil(base / 2);
   }
+  // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
+  if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
+  if (base > 0 && actor && freeByOwnedItem(actor, activity?.item)) return 0;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -592,8 +602,9 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
-    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity)));
+  const domainWaivesCE = (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
+      || freeInOwnDomain(actor, activity?.item));
   const costsCE = nominal > 0 && !domainWaivesCE;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
@@ -897,8 +908,29 @@ async function setKindEffect(actor, kind, data) {
 }
 
 const hasKind = (actor, kind) => !!actor?.effects?.some((e) => e.flags?.jjk5e?.kind === kind && liveWard(e));
+/** flags.jjk5e.freeItems on an owned item: those items cost no CE at all (V.6 Perfect Shadow Style: «Simple Domain costs no cursed energy»). */
+function freeByOwnedItem(actor, item) {
+  const name = baseName(item);
+  return !!name && !!actor?.items?.some?.((i) => i.flags?.jjk5e?.freeItems?.includes?.(name));
+}
+function freeInOwnDomain(actor, item) {
+  if (!item?.flags?.jjk5e?.technique || !domainOpen(actor)) return false;
+  const name = baseName(item);
+  return actor.items.some((i) => i.flags?.jjk5e?.domain && i.flags.jjk5e.freeInDomain?.includes?.(name));
+}
 const domainOpen = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "domain" || e.flags?.jjk5e?.domainOpen) && liveWard(e));
 const inBurnout = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e));
+/**
+ * Technique Burnout blocks this item, unless the burnout comes only from a domain whose item lists it in
+ * flags.jjk5e.burnoutAllows (V.6 Il Gran Dolce: «you cannot use any Innate Technique features other than Granite Blast»).
+ */
+function burnoutBlocks(actor, item) {
+  const live = actor?.effects?.filter?.((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e)) ?? [];
+  if (!live.length) return false;
+  if (live.some((e) => e.flags?.jjk5e?.kind !== "burnout")) return true;
+  const name = baseName(item);
+  return !actor.items.some((i) => i.flags?.jjk5e?.domain && i.flags.jjk5e.burnoutAllows?.includes?.(name));
+}
 const zoneEffect = (actor) => actor?.effects?.find((e) => e.flags?.jjk5e?.kind === "zone" || e.flags?.jjk5e?.zone);
 
 /* -------------------------------------------- */
@@ -1365,7 +1397,7 @@ function actionGate(actor,activity,{recheck=false}={}){
   const flags = activity?.item?.flags?.jjk5e;
   if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
       (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
-  if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
+  if (flags?.technique && (techniqueIncapacitated(actor) || burnoutBlocks(actor, activity.item) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
   if (!reversalFollowUpAllowed(actor, activity) || !lapseBlueMoveAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
@@ -1741,7 +1773,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Domain.AmplificationBlocks"));
       return false;
     }
-    if ((activity.item?.flags?.jjk5e?.technique || activity.item?.flags?.jjk5e?.domainActivity === activity.id) && inBurnout(actor)) {
+    if ((activity.item?.flags?.jjk5e?.technique || activity.item?.flags?.jjk5e?.domainActivity === activity.id) && (activity.item?.flags?.jjk5e?.domainActivity === activity.id ? inBurnout(actor) : burnoutBlocks(actor, activity.item))) {
       ui.notifications.warn(t("Notify.Burnout"));
       return false;
     }
@@ -7165,7 +7197,8 @@ function featCategoryLabel(sub) {
 /* ---- Domain sure-hit ---- */
 
 function domainAttackImbued(actor, activity) {
-  return isMeleeWeapon(activity) && activity.item.system?.equipped && !!ownDomainSource(actor, "Domain Expansion: Fire of the Heart");
+  return isMeleeWeapon(activity) && activity.item.system?.equipped && !getDomain(actor)?.incomplete &&
+    !!ownDomainSource(actor, "Domain Expansion: Fire of the Heart");
 }
 
 function applySureHit(actor, config) {
@@ -11822,18 +11855,24 @@ function fireHeartPulseAllowed(actor, activity) {
 }
 
 async function postFireHeartPulse(actor, activity) {
-  const request = await queueCE(actor, async () => {
-    if (!fireHeartPulseAllowed(actor, activity)) return null;
+  return queueCE(actor, async () => {
+    if (!fireHeartPulseAllowed(actor, activity)) return false;
     const stamp = domainPulseStamp(actor);
     const targets = [...game.user.targets].map(token => (token.document ?? token).uuid);
-    if (targets.some(uuid => !uuid)) return null;
+    if (targets.some(uuid => !uuid)) return false;
+    const request = { caster: actor.uuid, opening: getDomain(actor).openingId, stamp, targets };
     await actor.setFlag(MODULE_ID, "fireHeartPulse", stamp);
-    return { caster: actor.uuid, opening: getDomain(actor).openingId, stamp, targets };
+    try {
+      const card = await chat(actor, `<p><strong>${esc(activity.item.name)}</strong></p><p>${t("FireHeart.Hint", { count: targets.length })}</p>
+        <button type="button" data-jjk5e-fire-heart>${t("FireHeart.Apply")}</button>`,
+        { ...privateTo(actor), flags: { [MODULE_ID]: { fireHeartRequest: request } } });
+      if (!card) throw new Error("Fire of the Heart could not create its chat card");
+      return true;
+    } catch (err) {
+      if (actor.getFlag(MODULE_ID, "fireHeartPulse") === stamp) await actor.unsetFlag(MODULE_ID, "fireHeartPulse");
+      throw err;
+    }
   });
-  if (!request) return;
-  await chat(actor, `<p><strong>${esc(activity.item.name)}</strong></p><p>${t("FireHeart.Hint", { count: request.targets.length })}</p>
-    <button type="button" data-jjk5e-fire-heart>${t("FireHeart.Apply")}</button>`,
-    { ...privateTo(actor), flags: { [MODULE_ID]: { fireHeartRequest: request } } });
 }
 
 async function applyFireHeartCard(message) {
@@ -11853,7 +11892,8 @@ async function applyFireHeartCard(message) {
     await message.setFlag(MODULE_ID, "fireHeartStatus", "pending");
     await caster.setFlag(MODULE_ID, "fireHeartApplied", request.stamp);
     const profile = { name: item.name, damage: `${count}d${ignitionDie(characterLevel(caster))}`, damageType: "fire", save: "none", condition: "none" };
-    const applied = await executeDomainProfile(caster, targets, message.id, profile);
+    const pulseCurrent = () => isActiveGM() && domainOpen(caster) && domainPulseStamp(caster) === request.stamp;
+    const applied = await executeDomainProfile(caster, targets, message.id, { sharedDamageProfile: profile, pulseCurrent });
     if (applied) await message.setFlag(MODULE_ID, "fireHeartStatus", "applied");
     return applied;
   });
@@ -12209,8 +12249,8 @@ async function resolveChaosUse(actor, activity) {
   } finally { CHAOS_USE_PENDING.delete(actor.uuid); }
 }
 
-async function executeDomainProfile(actor, targets, requestId, sharedDamageProfile = null) {
-  if (!isActiveGM() || typeof requestId !== "string" || requestId.length > 80) return false;
+async function executeDomainProfile(actor, targets, requestId, { sharedDamageProfile, pulseCurrent } = {}) {
+  if (!isActiveGM() || pulseCurrent?.() === false || typeof requestId !== "string" || requestId.length > 80) return false;
   const state = getDomain(actor), stored = validateDomainProfile(state?.customProfile);
   const profile = sharedDamageProfile ?? (stored && state.incomplete ? incompleteProfile(stored) : stored);
   const eligible = domainProfileTargets(actor,targets);
@@ -12220,7 +12260,7 @@ async function executeDomainProfile(actor, targets, requestId, sharedDamageProfi
   const sharedSimple=new Map();
   let sharedRoll = null;
   for (const tk of eligible) {
-    if (getDomain(actor)?.openingId !== state.openingId) break;
+    if (getDomain(actor)?.openingId !== state.openingId || pulseCurrent?.() === false) break;
     const target = tk.actor ?? tk.document?.actor;
     // Simple Domain uses a finite barrier; leave it to its existing adjudication rather than bypassing it.
     if (target.effects?.some((fx) => liveWard(fx) && fx.flags?.jjk5e?.kind!=="simpleDomainBarrier" && /^Simple Domain(?: \(10 ft\))?$/.test(fx.name))) {
@@ -12245,7 +12285,7 @@ async function executeDomainProfile(actor, targets, requestId, sharedDamageProfi
     const roll = sharedRoll ?? await new Roll(reducedDamageDice(profile.damage + potency, actorOutput(actor).tiers)).evaluate();
     if (!sharedRoll) await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({actor}), flavor: esc(profile.name) + (profile.halved ? ` (${t("Domain.ProfileHalved")})` : "") });
     if (sharedDamageProfile) sharedRoll = roll;
-    if (getDomain(actor)?.openingId !== state.openingId || !domainProfileTargets(actor,[tk]).length) continue;
+    if (getDomain(actor)?.openingId !== state.openingId || pulseCurrent?.() === false || !domainProfileTargets(actor,[tk]).length) continue;
     let value = Math.max(0, Math.floor(roll.total * (success ? ({half:0.5,none:0,full:1})[profile.onSave] : 1) * (profile.halved ? 0.5 : 1)));
     // V.6: several creatures inside one Simple Domain hit by one area effect: the barrier takes the damage once, and the
     // overflow (if it breaks) reaches each of them. The event id is the barrier's, not the target's.
@@ -12265,6 +12305,7 @@ async function executeDomainProfile(actor, targets, requestId, sharedDamageProfi
       sharedSimple.set(simple.uuid,step.shared);
       value=step.overflow;
     }
+    if (pulseCurrent?.() === false) break;
     if (value) await target.applyDamage([{ value, type: profile.damageType }], { jjk5eSimpleDone: true });
     if (!success && profile.condition !== "none") {
       const rounds = outputRounds(actor, profile.rounds);
@@ -13277,7 +13318,7 @@ const BARRIER_OPS = {
     const id = foundry.utils.randomID();
     const placed = msg.kind === "glassBox" || msg.kind === "darkCube";
     const at = placed && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
-    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.reaction ? 10 : 30)) + 1) return null;
+    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.reaction ? 10 : 30)) + 1) return { refused: true };
     // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
@@ -14578,7 +14619,7 @@ function usesScalingToken(activity) {
   if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && (e.flags?.[MODULE_ID]?.madnessPerStep || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -14615,8 +14656,14 @@ function resolveOverTimeDC(effect, data) {
     .replaceAll("JJKSCALING", String(originScaling(effect)))
     .replaceAll("JJKCESAVE", ceSaveAbility(effect))
     .replace(/JJKBEST_([a-z]{3})_([a-z]{3})/g, (m, a, b) => bestSaveAbility(effect, a, b));
-  const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
-    ? { ...c, value: sub(c.value) } : c));
+  // flags.jjk5e.itemSwap = { item, values: { changeKey: value } }: an owned feature replaces those values (V.6 Maximum: Blitz).
+  const swap = effect.flags?.[MODULE_ID]?.itemSwap;
+  const swapVals = swap?.item && swap.values && effect.parent.items?.some?.((i) => baseName(i) === swap.item) ? swap.values : null;
+  const fix = (list) => (list ?? []).map((c) => {
+    const value = swapVals && c?.key in swapVals ? swapVals[c.key] : c?.value;
+    if (typeof value === "string" && ORIGIN_TOKENS.test(value)) return { ...c, value: sub(value) };
+    return value === c?.value ? c : { ...c, value };
+  });
   const upd = {};
   if (effect.flags?.[MODULE_ID]?.mantleOfResolveDice === true) {
     const spent = Number(effect.parent.getFlag(MODULE_ID, "freezing"));
@@ -14672,10 +14719,26 @@ function resolveOverTimeDC(effect, data) {
       upd["duration.units"] = "rounds";
     } else upd["duration.rounds"] = rounds;
   }
+  if (Array.isArray(effect.flags?.jjk5e?.durationByLevel)) {
+    // [[level, rounds], …]: the highest tier the caster has reached (Hunger of the Accursed: 1 hour, 24 hours at 6th).
+    const level = Number(originLevel(effect)) || 0;
+    const tier = effect.flags.jjk5e.durationByLevel.filter(([lv]) => level >= Number(lv)).at(-1);
+    if (tier) {
+      if (fxV14()) { upd["duration.value"] = Number(tier[1]); upd["duration.units"] = "rounds"; }
+      else upd["duration.rounds"] = Number(tier[1]);
+    }
+  }
+  if (effect.flags?.jjk5e?.durationPerScaling) {
+    // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
+    const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
+    if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
+    else upd["duration.rounds"] = rounds;
+  }
+  const needsFix = (list) => list?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)) || (swapVals && c?.key in swapVals));
   const top = data?.changes ?? effect?._source?.changes;
-  if (top?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd.changes = fix(top);
+  if (needsFix(top)) upd.changes = fix(top);
   const sys = data?.system?.changes ?? effect?._source?.system?.changes;
-  if (sys?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd["system.changes"] = fix(sys);
+  if (needsFix(sys)) upd["system.changes"] = fix(sys);
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
 
@@ -19856,4 +19919,838 @@ async function showTransfigOffer({ casterUuid, targetUuid, name, count, cap } = 
 }
 Hooks.once("setup", () => {
   if (CONFIG.queries) CONFIG.queries[TRANSFIG_OFFER_QUERY] = (msg) => { showTransfigOffer(msg).catch((err) => reportError("transfiguration", err)); return true; };
+});
+
+/* ======================================================================================================== */
+/*  Blood Manipulation (V.6 "Blood Manipulation"; CT Reversals "Blood Puppet")                                */
+/* ======================================================================================================== */
+const CONVERGENCE_CHARGE = "qNvp8X1IeGQJn56M";
+/** Charges of Convergence waiting for the next action technique: 1, or 2 after charging an additional turn. */
+const convergenceCharges = (actor) => Math.min(2, Math.max(0, Number(actor?.getFlag?.(MODULE_ID, "convergence")?.n) || 0));
+/** Blood Manipulation techniques Convergence can enhance: those with a casting time of one action (V.6). */
+function convergenceTarget(activity) {
+  const f = activity?.item?.flags?.[MODULE_ID];
+  return f?.technique === "Blood Manipulation" && !f.reversal && activity?.activation?.type === "action" &&
+    ["attack", "save", "damage"].includes(activity.type);
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id !== CONVERGENCE_CHARGE || !actor?.isOwner) return;
+  // Charging again before spending it is "an additional turn" of charging: the benefits apply twice.
+  const n = Math.min(2, convergenceCharges(actor) + 1);
+  actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now() })
+    .then(() => chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`))
+    .catch((err) => reportError("convergence", err));
+});
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  try {
+    const actor = activity?.actor ?? activity?.item?.actor;
+    const n = convergenceCharges(actor);
+    if (!n || !convergenceTarget(activity)) return;
+    const prof = Number(actor.system?.attributes?.prof) || 2;
+    const changes = {};
+    const parts = activity.damage?.parts ?? [];
+    if (parts.length) changes["damage.parts"] = convergeDamageParts(parts.map((p) => p.toObject?.() ?? { ...p }), { prof, times: n });
+    const range = Number(activity.range?.value);
+    if (Number.isFinite(range) && range > 0) changes["range.value"] = String(range + 30 * n);
+    // "You cannot use both methods of Convergence on the same technique": no extra CE on a charged use.
+    if (activity.consumption?.scaling?.allowed) changes["consumption.scaling.allowed"] = false;
+    updateOutputActivity(actor, activity, changes);
+    if (usageConfig) usageConfig.jjk5eConverged = n;
+  } catch (err) { reportError("convergence", err); }
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!usageConfig?.jjk5eConverged || !actor?.isOwner) return;
+  (async () => {
+    await actor.unsetFlag(MODULE_ID, "convergence");
+    for (const e of actor.effects.filter((x) => x.flags?.[MODULE_ID]?.convergence)) await safeDelete(e);
+  })().catch((err) => reportError("convergence", err));
+});
+
+function sizeForLevel(steps, actor) {
+  const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  let size = null;
+  for (const [min, value] of steps) if (level >= Number(min)) size = value;
+  return size;
+}
+/* ---- Size limits on applied effects (flags.jjk5e.maxSize: Crimson Binding holds Large or smaller) ---- */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const target = effect.parent;
+  // flags.jjk5e.maxSizeByLevel = [[level, size], …]: the limit grows with the caster's level (Esoteric Art: Larger Frames).
+  const byLevel = effect.flags?.[MODULE_ID]?.maxSizeByLevel;
+  const max = Array.isArray(byLevel) ? sizeForLevel(byLevel, originActor(effect)) : effect.flags?.[MODULE_ID]?.maxSize;
+  if (!max || target?.documentName !== "Actor") return;
+  const size = target.system?.traits?.size;
+  if (!sizeExceeds(size, max)) return;
+  ui.notifications.info(t("Blood.TooLarge", { name: target.name, effect: effect.name }));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Body Manipulation reversal: Brain Manipulation (CT Reversals) — neural disruption                         */
+/* ======================================================================================================== */
+const neuralDisruptionOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.neuralDisruption);
+/** The caster's CE save DC is kept on the effect when it lands (the caster may leave the scene later). */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.neuralDisruption || Number(effect.flags[MODULE_ID].neuralDC) > 0) return;
+  try { effect.updateSource?.({ "flags.jjk5e.neuralDC": originSaveDC(effect) }); } catch (err) { reportError("brain manipulation", err); }
+});
+/**
+ * While disrupted, using an innate technique feature needs a Constitution save first; on a failure its CE is
+ * shot out uselessly (spent) and nothing happens (CT Reversals, Brain Manipulation).
+ */
+Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const effect = neuralDisruptionOf(actor);
+  if (!effect || !activity?.item?.flags?.[MODULE_ID]?.technique || usageConfig?.jjk5eNeuralOk) return;
+  const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
+  const dc = Number(effect.flags[MODULE_ID].neuralDC) || originSaveDC(effect);
+  (async () => {
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+    const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+    if (total >= dc) return original?.use?.({ ...(usageConfig ?? {}), jjk5eNeuralOk: true });
+    const cost = Math.max(0, activityCost(activity, actor));
+    if (cost > 0) await spendCE(actor, cost, t("Brain.Wasted", { name: activity.item.name }));
+    return chat(actor, `<p><i class="fas fa-brain"></i> ${t("Brain.Failed", { name: esc(activity.item.name), cost, dc })}</p>`);
+  })().catch((err) => reportError("brain manipulation", err));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Centipede Shroud — one shroud at a time, Earthquake as a bonus action only with the centipede out          */
+/* ======================================================================================================== */
+const EARTHQUAKE_BONUS = "LvZX5Mfz0UdFWmOa";
+const shroudKind = (effect) => effect?.flags?.[MODULE_ID]?.centipedeShroud ?? null;
+/**
+ * V.6 Cursed Centipede: «You can only have one Cursed Centipede summoned at a time». CT Reversals Millipede Spear:
+ * «You cannot have your centipede and millipede summoned at the same time until you reach level 11».
+ * Returns a notification key when the new shroud is not allowed, or null.
+ */
+function shroudConflict(kind, existing = [], level = 1) {
+  if (!kind) return null;
+  if (existing.includes(kind)) return "Centipede.AlreadySummoned";
+  if (existing.length && Number(level) < 11) return "Centipede.OneOnly";
+  return null;
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const kind = shroudKind(effect);
+  const actor = effect.parent;
+  if (!kind || actor?.documentName !== "Actor") return;
+  const existing = actor.effects.filter((e) => !e.disabled && shroudKind(e)).map(shroudKind);
+  const key = shroudConflict(kind, existing, actor.system?.details?.level ?? actor.system?.details?.cr);
+  if (!key) return;
+  ui.notifications?.warn?.(t(key));
+  return false;
+});
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  if (activity?.id !== EARTHQUAKE_BONUS) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor || hasCursedCentipede(actor)) return;
+  ui.notifications?.warn?.(t("Centipede.NeedSummoned"));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Comedian — gags only while Comedy is active, a gag dodge negates one hit, punchlines never kill            */
+/* ======================================================================================================== */
+/**
+ * Generic item gates: flags.jjk5e.needsEffect = [effect names] (one of them must be active on the user) and
+ * flags.jjk5e.blockedBy = [effect names] (none of them may be active). Optional ".activities" restricts the gate.
+ */
+function effectGateRefusal(activity) {
+  const f = activity?.item?.flags?.[MODULE_ID];
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!f || !actor?.effects) return null;
+  const names = actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name);
+  // «Simple Domain» also matches «Simple Domain (15 ft)»: a parenthesised suffix is a variant of the same effect.
+  const live = { has: (n) => names.some((x) => x === n || String(x).startsWith(`${n} (`)) };
+  const applies = (gate) => !gate?.activities?.length || gate.activities.includes(activity.id);
+  const need = f.needsEffect;
+  if (need?.names?.length && applies(need) && !need.names.some((n) => live.has(n))) return t("Gate.Needs", { names: need.names.join(" / ") });
+  const block = f.blockedBy;
+  if (block?.names?.length && applies(block)) { const hit = block.names.find((n) => live.has(n)); if (hit) return t("Gate.Blocked", { name: hit }); }
+  return null;
+}
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const why = effectGateRefusal(activity);
+  if (!why) return;
+  ui.notifications?.warn?.(why);
+  return false;
+});
+/** Damage that cannot kill (Powerful Punchline: «comedy isn't funny if someone dies»): stop at 1 HP. */
+function nonLethalSource(options) {
+  try {
+    const activity = options?.originatingMessage?.getAssociatedActivity?.();
+    const ids = activity?.item?.flags?.[MODULE_ID]?.nonLethal;
+    return Array.isArray(ids) ? ids.includes(activity.id) : !!ids;
+  } catch { return false; }
+}
+Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+  if (!updates || !(Number(amount) > 0)) return;
+  const key = "system.attributes.hp.value";
+  // Gag dodge: the next damage is avoided entirely, then the effect is spent.
+  const dodge = actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negateNext);
+  if (dodge) {
+    delete updates[key]; delete updates["system.attributes.hp.temp"]; delete updates["system.attributes.hp.tempmax"];
+    Promise.resolve(dodge.delete()).catch((err) => reportError("gag dodge", err));
+    return;
+  }
+  if (key in updates && Number(updates[key]) < 1 && nonLethalSource(options)) updates[key] = Math.min(1, Number(actor.system?.attributes?.hp?.value) || 0) || 1;
+});
+
+/* ======================================================================================================== */
+/*  Level upgrades of self effects (Insectoid Armor: resistance becomes immunity at 18th level)               */
+/* ======================================================================================================== */
+/** flags.jjk5e.levelSwap = { level, from, to }: change keys starting with `from` use `to` once the actor reaches `level`. */
+function levelSwapChanges(changes = [], swap, level) {
+  if (!swap?.from || !swap?.to || !(Number(level) >= Number(swap.level))) return null;
+  return changes.map((c) => (String(c.key).startsWith(swap.from) ? { ...c, key: swap.to + String(c.key).slice(swap.from.length) } : c));
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const swap = effect.flags?.[MODULE_ID]?.levelSwap;
+  const actor = effect.parent;
+  if (!swap || actor?.documentName !== "Actor") return;
+  const next = levelSwapChanges(effect.changes ?? [], swap, actor.system?.details?.level ?? actor.system?.details?.cr);
+  if (next) effect.updateSource?.({ changes: next });
+});
+
+/* ======================================================================================================== */
+/*  Cursed Cannon — Granita Lusso leaves you in Technique Burnout                                            */
+/* ======================================================================================================== */
+const GRANITA_LUSSO = "K5tMSDrkCbisKcMD";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== GRANITA_LUSSO) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const source = activity.item?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.burnout);
+  if (!actor?.isOwner || !source || actor.effects.some((e) => e.flags?.[MODULE_ID]?.burnout && e.origin === activity.item.uuid)) return;
+  const data = source.toObject?.() ?? structuredClone(source);
+  delete data._id;
+  actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }])
+    .catch((err) => reportError("granita lusso", err));
+});
+
+/* ======================================================================================================== */
+/*  Cursed Circuitry — Open Circuit burns its target per CE used; Circuit Breaker circuits last 8 hours        */
+/* ======================================================================================================== */
+/** CT Reversals Open Circuit: «takes your CE modifier in necrotic damage for every cursed energy they use». */
+function openCircuitDamage(spentBefore, spentAfter, perCE) {
+  const used = Math.floor((Number(spentAfter) || 0) - (Number(spentBefore) || 0));
+  return used > 0 ? used * Math.max(1, Number(perCE) || 1) : 0;
+}
+const openCircuitOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.openCircuit);
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (f?.openCircuit && !(Number(f.openCircuitMod) > 0)) {
+    try { effect.updateSource?.({ "flags.jjk5e.openCircuitMod": originCEMod(effect) }); } catch (err) { reportError("open circuit", err); }
+  }
+  // V.6 Circuit Breaker: «your Circuit now lasts for 8 hours».
+  if (f?.circuit && !f.circuitBreaker) {
+    let owner = null;
+    try { const o = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; owner = o?.actor ?? (o?.documentName === "Actor" ? o : null); } catch { owner = null; }
+    owner ??= effect.parent?.documentName === "Actor" ? effect.parent : null;
+    if (owner?.items?.some?.((i) => baseName(i) === "Circuit Breaker" && i.flags?.[MODULE_ID]?.technique === "Cursed Circuitry")) {
+      effect.updateSource?.({ "duration.seconds": 28800, "duration.rounds": null, "duration.turns": null, "flags.jjk5e.circuitBreaker": true });
+    }
+  }
+});
+Hooks.on("preUpdateItem", (item, changes, options) => {
+  if (!item?.flags?.[MODULE_ID]?.cePool || !openCircuitOf(item.parent)) return;
+  if (Object.hasOwn(changes ?? {}, "system.uses.spent") || foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eOpenCircuitBefore = Number(item.system?.uses?.spent) || 0;
+});
+Hooks.on("updateItem", (item, changes, options, userId) => {
+  if (userId !== game.user?.id || !("jjk5eOpenCircuitBefore" in (options ?? {}))) return;
+  const effect = openCircuitOf(item.parent);
+  const dmg = openCircuitDamage(options.jjk5eOpenCircuitBefore, item.system?.uses?.spent, effect?.flags?.[MODULE_ID]?.openCircuitMod);
+  if (!dmg) return;
+  const actor = item.parent;
+  Promise.resolve(actor.applyDamage?.([{ value: dmg, type: "necrotic" }]))
+    .then(() => chat(actor, `<p><i class="fas fa-bolt"></i> ${t("Circuit.OpenBurn", { name: esc(actor.name), dmg })}</p>`))
+    .catch((err) => reportError("open circuit", err));
+});
+
+/* ======================================================================================================== */
+/*  Cursed Corpse Creation — Imbuement moves your cursed energy into a corpse's core                          */
+/* ======================================================================================================== */
+const IMBUE_CORE = "KqygVhuTM4tZcTPS";
+/** V.6 Imbuement: «grant it any amount of your cursed energy», capped by what the core can still hold. */
+function imbueAmount(want, available, coreFree) {
+  return Math.max(0, Math.min(Math.floor(Number(want) || 0), Math.floor(Number(available) || 0), Math.floor(Number(coreFree) || 0)));
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== IMBUE_CORE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  (async () => {
+    const target = [...(game.user?.targets ?? [])][0]?.actor;
+    const corePool = findPool(target);
+    if (!target || target === actor || !corePool) return ui.notifications?.warn?.(t("Corpse.NoCore"));
+    if (!target.isOwner) return ui.notifications?.warn?.(t("Corpse.NotYours"));
+    const free = poolMax(corePool) - poolValue(corePool);
+    const have = poolValue(findPool(actor));
+    const want = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { resizable: true, title: t("Corpse.Title") },
+      content: `<p>${t("Corpse.Prompt", { name: esc(target.name), free, have })}</p><input type="number" name="amount" min="1" max="${Math.min(free, have)}" value="${Math.min(free, have)}">`,
+      ok: { label: t("Corpse.Imbue"), callback: (_ev, button) => Number(button.form?.elements?.amount?.value) || 0 } });
+    const n = imbueAmount(want, have, free);
+    if (!n) return;
+    const before = poolValue(findPool(actor));
+    if ((await spendCE(actor, n, t("Corpse.Imbued", { name: target.name, n }))) === false) return;
+    // The core receives what was actually paid (a discount such as Six Eyes does not create energy).
+    const paid = Math.round((before - poolValue(findPool(actor))) * 1000) / 1000;
+    const given = paid > 0 ? Math.min(n, Math.floor(paid + 1e-6)) : n;
+    if (given > 0) await spendCE(target, -given, t("Corpse.Imbued", { name: target.name, n: given }));
+  })().catch((err) => reportError("imbue core", err));
+});
+
+/* ======================================================================================================== */
+/*  Cursed Transmutation — Areal Transmute: the explosive detonation spends the primed ground                 */
+/* ======================================================================================================== */
+const AREAL_DETONATE = "AtIu9kGGzCe2w3Fr";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== AREAL_DETONATE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const ids = actor?.isOwner ? actor.effects.filter((e) => e.flags?.[MODULE_ID]?.primedGround).map((e) => e.id) : [];
+  if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("areal transmute", err));
+});
+
+/* ======================================================================================================== */
+/*  Dark Claw — Absorbing Claws heals what its necrotic damage deals                                         */
+/* ======================================================================================================== */
+const ABSORBING_CLAWS = new Set(["55NndOxWTSkPhqhE", "ESTS1iLHgsGqA5o2"]);
+/** V.6 Absorbing Claws: «You regain hit points equal to the necrotic damage dealt» (the rolled total). */
+function absorbingHeal(rolls = []) {
+  return rolls.reduce((sum, r) => sum + Math.max(0, Number(r?.total) || 0), 0);
+}
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const activity = data?.subject;
+  if (!ABSORBING_CLAWS.has(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const heal = absorbingHeal(Array.isArray(rolls) ? rolls : [rolls]);
+  if (!actor?.isOwner || !heal || healingProhibited(actor)) return;
+  const hp = actor.system?.attributes?.hp ?? {};
+  const next = Math.min(Number(hp.max) || 0, (Number(hp.value) || 0) + heal);
+  if (next <= (Number(hp.value) || 0)) return;
+  actor.update({ "system.attributes.hp.value": next })
+    .then(() => chat(actor, `<p><i class="fas fa-hand-holding-heart"></i> ${t("Claw.Absorbed", { name: esc(actor.name), heal })}</p>`))
+    .catch((err) => reportError("absorbing claws", err));
+});
+
+/* ======================================================================================================== */
+/*  Disaster Flames — Erupting Volcanoes: each eruption spends one of the volcanoes created                   */
+/* ======================================================================================================== */
+const VOLCANO_CREATE = "3Z7NwylVtsjnbOEp", VOLCANO_ERUPT = "AuEcnTkTPSeA0KJa";
+const volcanoesLeft = (actor) => Math.max(0, Number(actor?.getFlag?.(MODULE_ID, "volcanoes")) || 0);
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  if (activity?.id !== VOLCANO_ERUPT) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor || volcanoesLeft(actor) > 0) return;
+  ui.notifications?.warn?.(t("Volcano.None"));
+  return false;
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  if (![VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  // V.6: «a number of volcanoes up to your Cursed Energy modifier»; new volcanoes join the ones still standing.
+  const cap = Math.max(1, ceMod(actor));
+  const next = activity.id === VOLCANO_CREATE
+    ? Math.min(cap, volcanoesLeft(actor) + 1 + Math.max(0, Number(usageConfig?.scaling) || 0))
+    : volcanoesLeft(actor) - 1;
+  Promise.resolve(next > 0 ? actor.setFlag(MODULE_ID, "volcanoes", next) : actor.unsetFlag(MODULE_ID, "volcanoes"))
+    .then(() => chat(actor, `<p>🌋 ${t("Volcano.Left", { n: Math.max(0, next) })}</p>`))
+    .catch((err) => reportError("volcanoes", err));
+});
+
+/* ======================================================================================================== */
+/*  Disaster Verdure — Cursed Buds drain hit points and cursed energy                                        */
+/* ======================================================================================================== */
+const BUD_DRAINING = new Set();
+const cursedBudsOf = (actor) => actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.cursedBud) ?? [];
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.cursedBud || Number(f.budMod) > 0) return;
+  try {
+    const caster = originActor(effect);
+    effect.updateSource?.({ "flags.jjk5e.budMod": originCEMod(effect), "flags.jjk5e.budProf": Number(caster?.system?.attributes?.prof) || 2,
+      "flags.jjk5e.budCaster": caster?.uuid ?? null });
+  } catch (err) { reportError("cursed bud", err); }
+});
+/** V.6 Cursed Buds: «At the beginning of the creature's turns it loses … your CE modifier and you steal 1 CE from the target». */
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  const actor = combat.combatant?.actor;
+  const buds = cursedBudsOf(actor);
+  if (!buds.length) return;
+  (async () => {
+    for (const bud of buds) {
+      const f = bud.flags[MODULE_ID];
+      await actor.applyDamage?.(Math.max(1, Number(f.budMod) || 1));
+      const pool = findPool(actor);
+      const caster = f.budCaster ? await fromUuid(f.budCaster).catch(() => null) : null;
+      if (pool && poolValue(pool) >= 1) {
+        BUD_DRAINING.add(actor.uuid);
+        try { await spendCE(actor, 1, bud.name); } finally { BUD_DRAINING.delete(actor.uuid); }
+        if (caster && findPool(caster)) await spendCE(caster, -1, bud.name);
+      }
+    }
+  })().catch((err) => reportError("cursed bud", err));
+});
+/** «If an affected creature uses cursed energy while infected with a cursed bud, they lose hit points equal to your proficiency bonus.» */
+Hooks.on("preUpdateItem", (item, changes, options) => {
+  if (!item?.flags?.[MODULE_ID]?.cePool || !cursedBudsOf(item.parent).length || BUD_DRAINING.has(item.parent?.uuid)) return;
+  if (Object.hasOwn(changes ?? {}, "system.uses.spent") || foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eBudBefore = Number(item.system?.uses?.spent) || 0;
+});
+Hooks.on("updateItem", (item, changes, options, userId) => {
+  if (userId !== game.user?.id || !("jjk5eBudBefore" in (options ?? {}))) return;
+  if (!((Number(item.system?.uses?.spent) || 0) > options.jjk5eBudBefore)) return;
+  const loss = cursedBudsOf(item.parent).reduce((sum, b) => sum + (Number(b.flags[MODULE_ID].budProf) || 2), 0);
+  if (loss > 0) Promise.resolve(item.parent.applyDamage?.(loss)).catch((err) => reportError("cursed bud", err));
+});
+
+/* ======================================================================================================== */
+/*  Disaster Vermin reversal: Stillbirth Colony (CT Reversals) — the body rejects healing                     */
+/* ======================================================================================================== */
+const rejectHealingOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.rejectHealing);
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.rejectHealing || Number(effect.flags[MODULE_ID].rejectDC) > 0) return;
+  try { effect.updateSource?.({ "flags.jjk5e.rejectDC": originSaveDC(effect) }); } catch (err) { reportError("stillbirth colony", err); }
+});
+/** True when this applyDamage call heals or grants temporary hit points. */
+function isHealingUpdate(actor, amount, updates) {
+  const hp = actor?.system?.attributes?.hp ?? {};
+  const val = "system.attributes.hp.value" in (updates ?? {}) ? Number(updates["system.attributes.hp.value"]) : Number(hp.value) || 0;
+  const tmp = "system.attributes.hp.temp" in (updates ?? {}) ? Number(updates["system.attributes.hp.temp"]) || 0 : Number(hp.temp) || 0;
+  return Number(amount) < 0 || val > (Number(hp.value) || 0) || tmp > (Number(hp.temp) || 0);
+}
+/**
+ * «must make a Constitution saving throw whenever they attempt to gain temporary hit points or regain hit points.
+ * On a failed save, their body rejects the effect». The hit is held, the save rolled, and only a success lets it in.
+ */
+Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+  const effect = rejectHealingOf(actor);
+  if (!effect || options?.jjk5eHealingAccepted || !isHealingUpdate(actor, amount, updates)) return;
+  const held = { ...updates };
+  const dc = Number(effect.flags[MODULE_ID].rejectDC) || originSaveDC(effect);
+  (async () => {
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+    const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+    if (total >= dc) return actor.update(held, { jjk5eHealingAccepted: true });
+    await chat(actor, `<p><i class="fas fa-bug"></i> ${t("Stillbirth.Rejected", { name: esc(actor.name), dc })}</p>`);
+  })().catch((err) => reportError("stillbirth colony", err));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Divergent Fist — Divergent Flow: the hit's damage lands again as necrotic at the start of the target's turn */
+/* ======================================================================================================== */
+const divergentUser = (actor) => !!actor?.items?.some?.((i) => baseName(i) === "Divergent Flow" && i.flags?.[MODULE_ID]?.technique === "Divergent Fist");
+/** The last weapon / unarmed hit's damage, kept on the attacker so whoever applies the effect can read it. */
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const activity = data?.subject;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || activity?.type !== "attack" || !divergentUser(actor) || baseName(activity.item) === "Divergent Flow") return;
+  const total = [rolls].flat().reduce((s, r) => s + Math.max(0, Number(r?.total) || 0), 0);
+  if (total > 0) actor.setFlag(MODULE_ID, "lastHitDamage", total).catch((err) => reportError("divergent flow", err));
+});
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.divergentFlow || Number(f.divergentDamage) > 0) return;
+  const caster = originActor(effect);
+  const dmg = Number(caster?.getFlag?.(MODULE_ID, "lastHitDamage")) || 0;
+  effect.updateSource?.({ "flags.jjk5e.divergentDamage": dmg, "flags.jjk5e.divergentCaster": caster?.uuid ?? null,
+    "flags.jjk5e.divergentDC": originSaveDC(effect) });
+});
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  const actor = combat.combatant?.actor;
+  const flows = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.divergentFlow) ?? [];
+  if (flows.length) resolveDivergentFlow(actor, flows).catch((err) => reportError("divergent flow", err));
+});
+async function resolveDivergentFlow(actor, flows) {
+  for (const flow of flows) {
+    const f = flow.flags[MODULE_ID];
+    const dmg = Number(f.divergentDamage) || 0;
+    if (dmg > 0) await actor.applyDamage?.([{ value: dmg, type: "necrotic" }]);
+    // V.6 Extreme Divergent Flow: a creature damaged by it saves (CON) or is disoriented.
+    const caster = f.divergentCaster ? await fromUuid(f.divergentCaster).catch(() => null) : null;
+    const extreme = caster?.items?.find?.((i) => baseName(i) === "Extreme Divergent Flow");
+    if (dmg > 0 && extreme) {
+      const dc = Number(f.divergentDC) || 10;
+      const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+      const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+      const source = extreme.effects?.find?.((e) => e.name === "Disoriented");
+      if (!(total >= dc) && source) {
+        const data = source.toObject?.() ?? structuredClone(source);
+        delete data._id;
+        await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: extreme.uuid, transfer: false }]);
+      }
+    }
+    await safeDelete(flow);
+  }
+}
+
+/* ======================================================================================================== */
+/*  Dragon Vein — World Anchor: temporary hit points at the start of your turn while grounded                 */
+/* ======================================================================================================== */
+/** V.6 World Anchor: «temporary hit points equal to your proficiency bonus + your Cursed Energy modifier». */
+function worldAnchorTemp(actor) {
+  return Math.max(0, (Number(actor?.system?.attributes?.prof) || 0) + Math.max(0, ceMod(actor)));
+}
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  const prev = combat.previous;
+  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
+      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  const actor = combat.combatant?.actor;
+  if (!actor?.items?.some?.((i) => baseName(i) === "World Anchor" && i.flags?.[MODULE_ID]?.technique === "Dragon Vein")) return;
+  // «while your feet are touching the ground»: a token raised above the ground does not anchor.
+  if ((Number(combat.combatant?.token?.elevation) || 0) > 0) return;
+  const temp = worldAnchorTemp(actor);
+  const cur = Number(actor.system?.attributes?.hp?.temp) || 0;
+  if (temp > cur) actor.update({ "system.attributes.hp.temp": temp }).catch((err) => reportError("world anchor", err));
+});
+
+/* ======================================================================================================== */
+/*  Eight Heads — Eight Lives: eight lives in all, one back every eight days, conditions cleared on revival  */
+/* ======================================================================================================== */
+const EIGHT_LIVES = "5SmXcppT0Hr5HzUQ";
+const EIGHT_DAYS = 8 * 86400;
+/** V.6 Eight Lives: 8 lives; «You regain one expended life after eight days». */
+function livesState(saved, now) {
+  const n = Number.isFinite(Number(saved?.n)) ? Math.max(0, Math.min(8, Number(saved.n))) : 8;
+  if (n >= 8 || !Number.isFinite(Number(saved?.last))) return { n, last: Number(saved?.last) || now };
+  const back = Math.max(0, Math.floor((now - Number(saved.last)) / EIGHT_DAYS));
+  return { n: Math.min(8, n + back), last: Number(saved.last) + back * EIGHT_DAYS };
+}
+const worldNow = () => Number(game.time?.worldTime) || 0;
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  if (activity?.id !== EIGHT_LIVES) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor || livesState(actor.getFlag?.(MODULE_ID, "eightLives"), worldNow()).n > 0) return;
+  ui.notifications?.warn?.(t("Lives.None"));
+  return false;
+});
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== EIGHT_LIVES) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  (async () => {
+    const state = livesState(actor.getFlag(MODULE_ID, "eightLives"), worldNow());
+    const next = { n: Math.max(0, state.n - 1), last: state.n >= 8 ? worldNow() : state.last };
+    await actor.setFlag(MODULE_ID, "eightLives", next);
+    // «harmful conditions other than exhaustion are removed»
+    const harmful = new Set([...Object.keys(CONFIG.DND5E?.conditionTypes ?? {}), "dead", "unconscious", "bleeding"]);
+    harmful.delete("exhaustion"); harmful.delete("concentrating");
+    const ids = actor.effects.filter((e) => [...(e.statuses ?? [])].some((s) => harmful.has(s))).map((e) => e.id);
+    if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+    await chat(actor, `<p>🐍 ${t("Lives.Left", { name: esc(actor.name), n: next.n })}</p>`);
+  })().catch((err) => reportError("eight lives", err));
+});
+
+/* ======================================================================================================== */
+/*  Explosive Flesh — Stronger Explosions widen every explosion by 5 ft                                       */
+/* ======================================================================================================== */
+const EXPLOSION_ACTIVITIES = new Set(["NLcCKxIkkfcTz8Aw", "lEBikCWWNICLhYT8", "NU0xajTEMJzTa0in", "c0cqZN6p0L2MLGKd"]);
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const own = EXPLOSION_ACTIVITIES.has(activity?.id) || baseName(activity?.item) === "Guerilla Tactics";
+  if (!own || !actor?.items?.some?.((i) => baseName(i) === "Stronger Explosions")) return;
+  const size = Number(activity.target?.template?.size) || 0;
+  if (size > 0) updateOutputActivity(actor, activity, { "target.template.size": String(size + 5) });
+});
+
+/* ======================================================================================================== */
+/*  Fa Jin — Fist of Explosive Power spends the Jin charges it uses                                          */
+/* ======================================================================================================== */
+const FIST_BLASTS = new Set(["fZFMhutSZEES7qco", "5bGgr3ZlxuYKmqhs"]);
+const jinItemOf = (actor) => actor?.items?.find?.((i) => baseName(i) === "Store and Release" && i.flags?.[MODULE_ID]?.technique === "Fa Jin");
+function jinCharges(actor) {
+  const item = jinItemOf(actor);
+  const max = Number(item?.system?.uses?.max) || 0;
+  return item ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : 0;
+}
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  if (!FIST_BLASTS.has(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const need = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
+  if (jinCharges(actor) < need) {
+    ui.notifications?.warn?.(t("Jin.NotEnough", { need, have: jinCharges(actor) }));
+    return false;
+  }
+  usageConfig.jjk5eJin = need;
+  // V.6 Maximize Potential Energy: 3+ charges push the blast 30 ft further and it deals thunder damage.
+  if (need >= 3 && actor.items.some((i) => baseName(i) === "Maximize Potential Energy")) {
+    const size = Number(activity.target?.template?.size) || 0;
+    const parts = (activity.damage?.parts ?? []).map((p) => ({ ...(p.toObject?.() ?? p), types: ["thunder"] }));
+    updateOutputActivity(actor, activity, { "target.template.size": String(size + 30), "damage.parts": parts });
+  }
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const n = Number(usageConfig?.jjk5eJin) || 0;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const item = jinItemOf(actor);
+  if (!n || !FIST_BLASTS.has(activity?.id) || !item || !actor.isOwner) return;
+  item.update({ "system.uses.spent": (Number(item.system.uses.spent) || 0) + n }).catch((err) => reportError("fa jin", err));
+});
+/** CT Reversals Negative Jin: the 3 negative charges are spent on the bearer's next damaging attack or technique. */
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const actor = data?.subject?.actor ?? data?.subject?.item?.actor;
+  // Healing rolls also fire this hook: only damage counts.
+  if (data?.subject?.type === "heal" || [rolls].flat().every((r) => ["healing", "temphp"].includes(r?.options?.type))) return;
+  const spent = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negativeJin).map((e) => e.id) ?? [];
+  if (!spent.length || !actor.isOwner) return;
+  actor.deleteEmbeddedDocuments("ActiveEffect", spent).catch((err) => reportError("negative jin", err));
+});
+
+/* ======================================================================================================== */
+/*  Fate — level-gated Fates and Strong Destiny's hour-long threads                                          */
+/* ======================================================================================================== */
+/** flags.jjk5e.minLevel on an applied effect: the caster must have reached that level (V.6 Fate table requirements). */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.minLevel && !f?.fate) return;
+  const caster = originActor(effect);
+  const level = Number(caster?.system?.details?.level ?? caster?.system?.details?.cr) || 0;
+  if (f.minLevel && caster && level < Number(f.minLevel)) {
+    ui.notifications?.warn?.(t("Fate.Level", { name: effect.name, level: f.minLevel }));
+    return false;
+  }
+  // V.6 Strong Destiny: «At 11th level, your Fate Manipulation now lasts for 1 hour».
+  if (f.fate && level >= 11 && caster?.items?.some?.((i) => baseName(i) === "Strong Destiny")) {
+    effect.updateSource?.({ "duration.seconds": 3600, "duration.rounds": null, "duration.turns": null });
+  }
+});
+
+/* ======================================================================================================== */
+/*  G Warstaff — manga panels: seconds marked per caster, capped by proficiency; foresight needs them         */
+/* ======================================================================================================== */
+const FORESIGHT_SECONDS = { goNV077dC7CKHtnH: 1, eZpx6XSp6yxWOe7X: 1, U7F4yTcIZ447z471: 3, h3AOjB7J7vTbtnKY: 3 };
+/** Seconds of the target's future the caster can see: one per manga panel the caster attached, up to the proficiency bonus. */
+function secondsMarked(target, caster) {
+  const panels = target?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster?.uuid).length ?? 0;
+  return Math.min(panels, Number(caster?.system?.attributes?.prof) || 2);
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.mangaPanel || effect.parent?.documentName !== "Actor") return;
+  const caster = originActor(effect);
+  if (!caster) return;
+  // «You can only see into a number of seconds into a creature's future equal to your proficiency bonus.»
+  const have = effect.parent.effects.filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster.uuid).length;
+  if (have >= (Number(caster.system?.attributes?.prof) || 2)) return false;
+});
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const need = FORESIGHT_SECONDS[activity?.id];
+  if (!need) return;
+  const caster = activity.actor ?? activity.item?.actor;
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
+  if (targets.length && targets.every((tgt) => secondsMarked(tgt, caster) >= need)) return;
+  ui.notifications?.warn?.(t("Warstaff.NeedSeconds", { need }));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Hair Manipulation — Hair Spray: +5 ft reach on hair melee techniques                                     */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.item?.flags?.[MODULE_ID]?.technique !== "Hair Manipulation" || activity.type !== "attack") return;
+  if (activity.attack?.type?.value !== "melee" || !actor?.items?.some?.((i) => baseName(i) === "Hair Spray")) return;
+  const reach = Number(activity.range?.value) || 5;
+  updateOutputActivity(actor, activity, { "range.value": String(reach + 5), "range.override": true });
+});
+
+/* ======================================================================================================== */
+/*  Inverse — Inversion (taken) and Power Inversion (dealt): damage around a threshold                       */
+/* ======================================================================================================== */
+/**
+ * V.6 Inversion: limit = prof × CE score, threshold = prof × CE modifier. Damage over the threshold loses the
+ * threshold; damage under it becomes limit − damage («If the calculation results in a negative number, the damage
+ * remains unchanged»). Extreme Opposites (3rd): under the threshold it is doubled (vulnerable), over it halved.
+ * CT Reversals Power Inversion uses the same arithmetic on the damage you deal.
+ */
+function invertDamage(dmg, { limit, threshold, extreme = false }) {
+  const d = Math.max(0, Number(dmg) || 0);
+  if (!(d > 0) || !(threshold > 0)) return d;
+  if (d > threshold) return extreme ? Math.floor((d - threshold) / 2) : d - threshold;
+  const flipped = limit - d;
+  if (flipped < 0) return d;
+  return extreme ? flipped * 2 : flipped;
+}
+function inversionNumbers(actor) {
+  const prof = Number(actor?.system?.attributes?.prof) || 0;
+  const abil = actor?.system?.abilities ?? {};
+  const score = Math.max(Number(abil.wis?.value) || 0, Number(abil.cha?.value) || 0);
+  return { limit: prof * score, threshold: prof * Math.max(0, ceMod(actor)) };
+}
+const activeEffectNamed = (actor, name) => actor?.effects?.some?.((e) => !e.disabled && !e.isSuppressed && e.name === name);
+const HEALING_TYPES = new Set(["healing", "temphp"]);
+function rescaleDamages(damages, next) {
+  const hurt = damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0);
+  const total = hurt.reduce((s, d) => s + Number(d.value), 0);
+  if (!(total > 0) || next === total) return;
+  let left = next;
+  hurt.forEach((d, i) => {
+    const v = i === hurt.length - 1 ? left : Math.floor(Number(d.value) * next / total);
+    d.value = v; left -= v;
+  });
+}
+Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
+  if (!Array.isArray(damages) || options?.isHealing) return;
+  const total = () => damages.filter((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0).reduce((s, d) => s + Number(d.value), 0);
+  try {
+    // Power Inversion on the attacker.
+    const source = options?.originatingMessage?.getAssociatedActor?.() ?? options?.originatingMessage?.getAssociatedActivity?.()?.actor;
+    if (source && activeEffectNamed(source, "Power Inversion")) rescaleDamages(damages, invertDamage(total(), inversionNumbers(source)));
+    // Inversion on the target.
+    if (activeEffectNamed(actor, "Inverse") || activeEffectNamed(actor, "Inverse (quick)")) {
+      // Extreme Opposites is left to the GM: the manual does not say whether it applies before or after the inversion.
+      rescaleDamages(damages, invertDamage(total(), inversionNumbers(actor)));
+    }
+  } catch (err) { reportError("inverse", err); }
+});
+
+/* ======================================================================================================== */
+/*  Missile Fist — the bonus-action activation opens the free Missile Fist replacements until the turn ends  */
+/* ======================================================================================================== */
+const MISSILE_ACTIVATE = "euBB1jHwDj5pSPJe";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== MISSILE_ACTIVATE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner || actor.effects.some((e) => e.name === "Missile Fists (active)" && !e.disabled)) return;
+  actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: "Missile Fists (active)", img: activity.item?.img,
+    origin: activity.item?.uuid, duration: { turns: 1 }, flags: { [MODULE_ID]: { missileFists: true } } })])
+    .catch((err) => reportError("missile fist", err));
+});
+/** «Until the end of your turn»: the window closes when the combat turn moves on. */
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  for (const c of combat.combatants ?? []) {
+    const ids = c.actor?.effects?.filter?.((e) => e.flags?.[MODULE_ID]?.missileFists).map((e) => e.id) ?? [];
+    if (ids.length && c.id !== combat.combatant?.id) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("missile fist", err));
+  }
+});
+
+/* ======================================================================================================== */
+/*  Pain Killer reversal: Killer Pain — +5 psychic per 2 CE on every damage the target takes                 */
+/* ======================================================================================================== */
+/** CT Reversals Killer Pain: «take 5 additional psychic damage from any source of damage for every 2 CE spent». */
+function killerPainBonus(actor) {
+  return (actor?.effects ?? []).filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.killerPain)
+    .reduce((sum, e) => sum + 5 * (effectSteps(e) + 1), 0);
+}
+Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+  if (!Array.isArray(damages) || options?.isHealing) return;
+  if (!damages.some((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0)) return;
+  const extra = killerPainBonus(actor);
+  if (extra > 0) damages.push({ value: extra, type: "psychic", properties: new Set() });
+});
+
+/* ======================================================================================================== */
+/*  Retrograde reversal: Prograde (CT Reversals) — Certain Defeat bites once per round                       */
+/* ======================================================================================================== */
+const roundKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
+Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+  if (!(Number(amount) > 0) || options?.jjk5eCertainDefeat || !isActiveGM()) return;
+  const effect = actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.certainDefeat);
+  if (!effect) return;
+  const key = roundKey();
+  if (effect.getFlag?.(MODULE_ID, "certainDefeatRound") === key) return;
+  (async () => {
+    await effect.setFlag(MODULE_ID, "certainDefeatRound", key);
+    const prof = Number(originActor(effect)?.system?.attributes?.prof) || 2;
+    const roll = await new Roll(`${prof}d10`).evaluate();
+    await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: effect.name });
+    await actor.applyDamage([{ value: roll.total, type: "necrotic" }], { jjk5eCertainDefeat: true });
+  })().catch((err) => reportError("certain defeat", err));
+});
+
+/* ---- flags.jjk5e.needsHurt = [activity ids]: only while below the hit point maximum (V.6 Rotten Blood) ---- */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const ids = activity?.item?.flags?.[MODULE_ID]?.needsHurt;
+  if (!Array.isArray(ids) || !ids.includes(activity.id)) return;
+  const hp = (activity.actor ?? activity.item?.actor)?.system?.attributes?.hp;
+  if (!hp || Number(hp.value) < Number(hp.max)) return;
+  ui.notifications?.warn?.(t("Gate.NeedsHurt"));
+  return false;
+});
+
+/* ======================================================================================================== */
+/*  Star Rage — Virtual Mass lasts CE-mod rounds (×2 at 3rd, ×3 at 11th, ×4 at 18th); Decrease lasts double  */
+/* ======================================================================================================== */
+function virtualMassRounds(actor, factor = 1) {
+  const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  const mult = level >= 18 ? 4 : level >= 11 ? 3 : level >= 3 ? 2 : 1;
+  return Math.max(1, mult * Math.max(1, ceMod(actor))) * Math.max(1, Number(factor) || 1);
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const factor = effect.flags?.[MODULE_ID]?.virtualMass;
+  const actor = effect.parent;
+  if (!factor || actor?.documentName !== "Actor") return;
+  const rounds = virtualMassRounds(actor, factor);
+  effect.updateSource?.({ "duration.rounds": rounds, "duration.seconds": rounds * 6 });
+});
+
+/* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  // A number: feet per scaling value (Cursed Fog). { base, per }: base feet + per feet for each extra step (Storm Creation).
+  const rule = activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id];
+  const per = Number(typeof rule === "object" ? rule?.per : rule);
+  if (!(per > 0) || !activity.target?.template?.type) return;
+  const extra = Math.max(0, Number(usageConfig?.scaling) || 0);
+  const size = typeof rule === "object" ? (Number(rule.base) || 0) + per * extra : per * (1 + extra);
+  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(size) });
+});
+
+/* ======================================================================================================== */
+/*  Effects for the user only (flags.jjk5e.selfEffects = { activityId: [effectId] }): a template or targeted   */
+/*  activity grants them to its caster, never to the creatures it hits (V.6 Storm Creation)                   */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const ids = activity?.item?.flags?.[MODULE_ID]?.selfEffects?.[activity?.id];
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!Array.isArray(ids) || !ids.length || !actor?.isOwner) return;
+  const sources = ids.map((id) => activity.item.effects?.get?.(id) ?? activity.item.effects?.find?.((e) => e.id === id)).filter(Boolean);
+  if (!sources.length) return;
+  const names = new Set(sources.map((e) => e.name));
+  const stale = actor.effects.filter((e) => e.origin === activity.item.uuid && names.has(e.name)).map((e) => e.id);
+  const data = sources.map((source) => {
+    const d = source.toObject?.() ?? structuredClone(source);
+    delete d._id;
+    return { ...d, origin: activity.item.uuid, transfer: false, disabled: false };
+  });
+  Promise.resolve(stale.length ? actor.deleteEmbeddedDocuments("ActiveEffect", stale) : null)
+    .then(() => actor.createEmbeddedDocuments("ActiveEffect", data))
+    .catch((err) => reportError("self effects", err));
+});
+
+/* ======================================================================================================== */
+/*  Fa Jin — Instantaneous Movement gains and spends Jin charges (flags.jjk5e.jinUse = { activityId: n })      */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  const n = Number(activity?.item?.flags?.[MODULE_ID]?.jinUse?.[activity?.id]);
+  if (!n) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!jinItemOf(actor)) return;
+  const delta = n * (1 + Math.max(0, Number(usageConfig?.scaling) || 0));
+  if (delta < 0 && jinCharges(actor) < -delta) {
+    ui.notifications?.warn?.(t("Jin.NotEnough", { need: -delta, have: jinCharges(actor) }));
+    return false;
+  }
+  usageConfig.jjk5eJinDelta = delta;
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const delta = Number(usageConfig?.jjk5eJinDelta) || 0;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const item = jinItemOf(actor);
+  if (!delta || !item || !actor.isOwner) return;
+  const max = Number(item.system?.uses?.max) || 0;
+  const spent = Math.min(max, Math.max(0, (Number(item.system.uses.spent) || 0) - delta));
+  item.update({ "system.uses.spent": spent }).catch((err) => reportError("fa jin", err));
 });

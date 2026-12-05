@@ -32,7 +32,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, 2 * @jjk.cemod)"
+      "max": "1 + max(0, 2 * @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -189,7 +189,7 @@
     "nRKiEvk8BGn2WkHh": 1
    },
    "automation": "partial",
-   "rev": "9874dc5d24",
+   "rev": "db52294b53",
    "automationNotes": "The card rolls the base cube's HP, plus 10 per extra CE shown as Persistence. The unarmed strike uses your chosen CE ability for its attack and damage. The GM allocates Persistence or Toughness, adjudicates their effect on armor and removes the armor when its temporary HP are gone."
   }
  },

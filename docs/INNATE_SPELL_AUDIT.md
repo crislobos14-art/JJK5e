@@ -233,6 +233,7 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
 |---|---|---|
 | Fire of the Heart · V.6 p. 62 | El pulso gratuito admite criaturas elegidas dentro del dominio. El DJ aplica una tirada compartida con el máximo de Ignition, sin salvación. La tarjeta queda vinculada a la apertura y al asalto y respeta las defensas de dominio. Con el ajuste de impacto garantizado activado, las armas cuerpo a cuerpo equipadas lo reciben contra objetivos elegibles. | Probar el flujo en iniciativa 20 con dnd5e, Midi-QOL y DAE. El DJ aplica el daño de Ignition máximo del arma sostenida e identifica qué armas se llevan realmente en la mano. |
+| Regresiones de v2.32.1 · V.6 pp. 59–62 | El selector de Dark Cube, Perfect Cube y Midnight Armor admite el último refuerzo permitido. La colocación fuera de alcance se rechaza con devolución de EM. Fire of the Heart libera el pulso si falla la creación de su tarjeta y detiene el daño restante si avanza el asalto. Un dominio incompleto no da impacto garantizado al arma. | Verificar el diálogo, el reembolso y la tarjeta del DJ en una partida real. |
 
 ## Inventario por técnica
 
@@ -316,7 +317,7 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Cursed Centipede | 1 | utility:Bonus Action (3 CE); utility:Bonus Action (free once per long rest) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-centipede_21lnu8kbAphhST0q.json) |
 | Earthquake | 6 | save:Action (3 CE); save:Bonus Action with centipede summoned (3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/earthquake_DkEVmnT5xCcHJWzN.json) |
 | Hundred Leg Catastrophe | 11 | attack:Action (8 CE); save:Pushed or pulled 30 ft and prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hundred-leg-catastrophe_k2z0gWagLw0keUWh.json) |
-| Domain Expansion: Oomukade Banzai | 18 | utility:Initiative 20: centipedes restrain everyone; utility:Expand Domain (20 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-oomukade-banzai_AL362dkbXUfLAD8r.json) |
+| Domain Expansion: Oomukade Banzai | 18 | utility:Initiative 20: centipedes restrain everyone; utility:Expand Domain (20 CE); damage:Centipedes assist: +2d10 on an attack vs a restrained creature | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-oomukade-banzai_AL362dkbXUfLAD8r.json) |
 
 ### Clone (4 spells)
 
@@ -404,8 +405,8 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Basic Transmutation | 1 | utility:Action (1+ CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/basic-transmutation_JE38jRZe07KGrjZx.json) |
-| Chemical Formulae | 3 | save:Transmute Explosion (on hit, 2 CE); heal:Shell (X CE): 5 temp HP per CE; utility:Harden (2 CE); utility:Slick (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/chemical-formulae_EK3gaDikW90ogzkX.json) |
-| Areal Transmute | 6 | save:Slippery (6 CE); save:Explosive: detonate (next turn); damage:Spikey: 2d4 per 5 ft walked | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/areal-transmute_639LoXhgerK4Iwgw.json) |
+| Chemical Formulae | 3 | save:Transmute Explosion (on hit, 2 CE); heal:Shell (1 CE per 5 temp HP, up to your CE modifier); utility:Harden (2 CE); utility:Slick (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/chemical-formulae_EK3gaDikW90ogzkX.json) |
+| Areal Transmute | 6 | save:Slippery (6 CE); save:Explosive: detonate (next turn); damage:Spikey: 2d4 per 5 ft walked; utility:Explosive: prime the ground (6 CE); utility:Spikey: form spikes (6 CE); utility:Shifting: difficult terrain (6 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/areal-transmute_639LoXhgerK4Iwgw.json) |
 | Maximum: Railgun | 11 | attack:Action (8 CE); save:Action — save; damage:Impact with object: 2d12; save:Creatures in the path (DEX) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-railgun_7e1MLm2DCQtxl0qA.json) |
 | Domain Expansion: Mandala of Dependant Origination | 18 | utility:Expand Domain (20 CE); save:Initiative 20: domain-wide Slippery | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-mandala-of-dependant-or_Y4dv3CGqUaPgeAZk.json) |
 
@@ -551,7 +552,7 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Instantaneous Movement | 3 | utility:Gain a Jin charge (start of turn, 1 CE or forgo movement); utility:Spend a charge: +10 ft speed, triple jump; utility:Spend charges: move 10 ft each (reaction, no OA) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/instantaneous-movement_Wk2tHOObH8Up9ocX.json) |
+| Instantaneous Movement | 3 | utility:Gain a Jin charge (start of turn, 1 CE or forgo movement); utility:Spend a charge: +10 ft speed, triple jump; utility:Spend charges: move 10 ft each (reaction, no OA; scale = extra charges) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/instantaneous-movement_Wk2tHOObH8Up9ocX.json) |
 | Fist of Explosive Power | 6 | save:Blunt blast: 15-ft cone, CON (3 CE); save:Edged blast: 30-ft line, DEX (3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/fist-of-explosive-power_Qg7EnOsToGuy1kOy.json) |
 | Maximize Potential Energy | 11 | utility:Give Jin charges by touch (up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximize-potential-energy_9mtD8EPd3LMxJE3R.json) |
 | Domain Expansion: Hall of Divine Bagua | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: negative Jin on all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-hall-of-divine-bagua_WwelZoITRpIds1NY.json) |
@@ -956,8 +957,8 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Guided Control | 1 | utility:Imbue held tool (1 CE per hour, up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/guided-control_st3cozIWTsDaaE5B.json) |
-| Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE at 6th); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
-| Wind Scythe | 6 | save:Action (3 CE); utility:11th: knocked prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
+| Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE with Floating Tool Improvement); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
+| Wind Scythe | 6 | save:From an imbued tool you hold (3 CE); utility:11th: knocked prone; save:From a Floating Tool within 60 ft (4 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
 | Combat Tool Improvement | 6 | utility:Tool guard (reaction): +AC by size; heal:Tool guard: reduce damage (2d6 medium) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/combat-tool-improvement_tqugDcnrPlxkDgBx.json) |
 | Tool Mastery | 11 | utility:Command two Floating Tools (bonus action); utility:Grant advantage to an attack with your imbued tool (reaction) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/tool-mastery_c2w7ELQ8oGbTnvyF.json) |
 | Domain Expansion: Tsukumogami Spirit World | 18 | utility:Expand Domain (20 CE); utility:Domain: others' weapon attacks miss; utility:Initiative 20: all Floating Tools attack (or Wind Scythe) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-tsukumogami-spirit-worl_zZKvJON3anKgwIvl.json) |
@@ -995,7 +996,7 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Hunger of the Accursed | 1 | utility:Devour a corpse (reaction, 3 CE; 2 at 6th); utility:Steal another ability (+3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hunger-of-the-accursed_i2elcnfEM3PqD4Xu.json) |
+| Hunger of the Accursed | 1 | utility:Devour a corpse (reaction, 3 CE; 2 at 6th); utility:Steal another ability (+3 CE; 2 with Digestion) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hunger-of-the-accursed_i2elcnfEM3PqD4Xu.json) |
 | Regurgitation | 3 | utility:Regurgitate a past ability (4 CE; 3 at 6th, 1 hour) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/regurgitation_r1eIkRbHNYcdzsvl.json) |
 | Digestion | 6 | utility:Efficiency: stolen ability costs 1 less; utility:Output: spend more CE on a stolen ability | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/digestion_gigQp0SO5fgfeziK.json) |
 | Maximum: Body of the Devourer | 11 | heal:Transform into a devoured creature (2 × CR CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-body-of-the-devourer_eTQgHnQfLmlqyKNA.json) |

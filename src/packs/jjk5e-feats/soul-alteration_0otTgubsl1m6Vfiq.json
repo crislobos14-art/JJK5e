@@ -61,7 +61,7 @@
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "5",
+     "bonus": "5 * (1 + floor(min(@details.level, 11) / 11))",
      "types": [
       "healing"
      ],
@@ -71,14 +71,14 @@
      },
      "scaling": {
       "mode": "whole",
-      "formula": "5"
+      "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
    },
    "4TlcXjYSMnEVpSam": {
     "_id": "4TlcXjYSMnEVpSam",
     "type": "heal",
-    "name": "Self-Alteration: 5 HP per CE",
+    "name": "Self-Alteration: 5 HP per CE (10 at 11th)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -111,7 +111,7 @@
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "5",
+     "bonus": "5 * (1 + floor(min(@details.level, 11) / 11))",
      "types": [
       "healing"
      ],
@@ -121,7 +121,7 @@
      },
      "scaling": {
       "mode": "whole",
-      "formula": "5"
+      "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
    }
@@ -147,11 +147,15 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "automationNotes": "At 11th level: 10 HP per CE (double the heal), usable as a reaction. Limb: 2 CE (1 CE at 11th).",
+   "automationNotes": "Spend up to your CE modifier (scaling): 5 HP per CE, 10 at 11th; the reaction unlocks at 11th. Limb: 2 CE (1 CE at 11th).",
    "automation": "automated",
-   "rev": "14ba6a2543",
+   "rev": "1a4a756ee1",
    "activityLevel": {
     "sZQ9cxbXdyslRPl6": 11
+   },
+   "ceSteps": {
+    "sZQ9cxbXdyslRPl6": 1,
+    "4TlcXjYSMnEVpSam": 1
    }
   }
  },

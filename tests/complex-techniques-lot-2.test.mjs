@@ -377,6 +377,8 @@ test("Black Box rejects excess reinforcements before payment and uses the chosen
   assert.equal(quote(armor, 5).blocked, "invalid");
   assert.equal(strike.attack.flat, true);
   const roll = async expression => (await new env.context.Roll(expression, { ...actor.getRollData(), prof: actor.system.attributes.prof }).evaluate()).total;
+  assert.equal(await roll(dark.consumption.scaling.max) - 1, 4);
+  assert.equal(await roll(armor.consumption.scaling.max) - 1, 4);
   assert.equal(await roll(dark.save.dc.formula), 14);
   assert.equal(await roll(armor.healing.custom.formula), 16);
   assert.equal(await roll(strike.attack.bonus), 6);
@@ -392,7 +394,8 @@ test("Perfect Cube uses a single seven-CE action with the Dark Cube saving throw
   const env = createEnv();
   await env.boot();
   const source = structuredClone(technique("Perfect Cube"));
-  const actor = env.addActor({ items: [source] });
+  const actor = env.addActor({ items: [source], flags: { jjk5e: { ceAbility: "wis" } },
+    system: { details: { level: 6 }, abilities: { wis: { value: 12 } } } });
   const item = actor.items.find(owned => owned.name === source.name);
   const id = item.flags.jjk5e.perfectCubeCast;
   const cast = { ...item.system.activities[id], actor, item, id };
@@ -401,6 +404,10 @@ test("Perfect Cube uses a single seven-CE action with the Dark Cube saving throw
   assert.equal(cast.effects[0].onSave, false);
   assert.equal(env.jjk.activityEnergyProfile(actor, cast).cost, 7);
   assert.equal(env.jjk.activityEnergyProfile(actor, cast, { scaling: 1 }).blocked, "invalid");
+  await actor.createEmbeddedDocuments("Item", [{ name: "Black Box Reinforcement", type: "feat" }]);
+  const max = await new env.context.Roll(cast.consumption.scaling.max, actor.getRollData()).evaluate();
+  assert.equal(max.total - 1, 1);
+  assert.equal(env.jjk.activityEnergyProfile(actor, cast, { scaling: 1 }).cost, 8);
 });
 
 test("Conflagration burns use the caster's proficiency and expire on the target's long rest", async () => {
@@ -523,6 +530,12 @@ test("Fire of the Heart shares one fire roll, without saves, for eligible creatu
   assert.equal(gate(enemy, outside), false);
   assert.equal(gate(enemy, warded), false);
   assert.equal(gate(enemy, ally), true);
+  const chatClass = env.context.CONFIG.ChatMessage.documentClass;
+  const create = chatClass.create;
+  chatClass.create = async () => { throw new Error("temporary chat failure"); };
+  await assert.rejects(env.jjk.postFireHeartPulse(caster, pulse), /temporary chat failure/);
+  chatClass.create = create;
+  assert.equal(gate(enemy, ally), true);
   await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
   assert.equal(gate(enemy, ally), false);
   const request = env.chat.find(record => record.flags?.jjk5e?.fireHeartRequest).flags.jjk5e.fireHeartRequest;
@@ -545,6 +558,18 @@ test("Fire of the Heart shares one fire roll, without saves, for eligible creatu
   const next = env.chat.filter(record => record.flags?.jjk5e?.fireHeartRequest).at(-1).flags.jjk5e.fireHeartRequest;
   ally.x = 4000;
   assert.equal(await env.jjk.applyFireHeartCard(card("moved", next)), false);
+  env.game.combat.round = 3;
+  ally.x = 200;
+  assert.equal(gate(enemy, ally), true);
+  await env.Hooks.run("dnd5e.postUseActivity", pulse, {}, {});
+  const delayed = env.chat.filter(record => record.flags?.jjk5e?.fireHeartRequest).at(-1).flags.jjk5e.fireHeartRequest;
+  enemy.actor.applyDamage = async parts => {
+    enemy.damage.push(...parts);
+    env.game.combat.round++;
+  };
+  assert.equal(await env.jjk.applyFireHeartCard(card("advanced-round", delayed)), true);
+  assert.equal(enemy.damage.length, 2);
+  assert.equal(ally.damage.length, 1);
   assert.deepEqual(env.errors, []);
 });
 
@@ -583,6 +608,9 @@ test("Fire of the Heart imbues only equipped melee weapons and honors domain war
     };
     assert.equal(await hits("melee"), true, midi ? "Midi attack" : "native attack");
     assert.equal(await hits("ranged"), false);
+    await env.jjk.setDomain(caster, { ...env.jjk.getDomain(caster), incomplete: true });
+    assert.equal(await hits("melee"), false);
+    await env.jjk.setDomain(caster, { ...env.jjk.getDomain(caster), incomplete: false });
     sword.system.equipped = false;
     assert.equal(await hits("melee"), false);
     sword.system.equipped = true;

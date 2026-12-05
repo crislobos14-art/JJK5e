@@ -618,7 +618,7 @@
    },
    "automationNotes": "You know three techniques (+2 at 6th and 11th): use only the ones you chose. Quick Convergence (6th, with the Convergence feature): spend extra CE in the use dialog (1, 2 at 11th, 3 at 18th): +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone (GM).",
    "automation": "automated",
-   "rev": "d77cceaa22",
+   "rev": "f53859bbc8",
    "stepsRequire": {
     "LQwCsS5mLRIqnXs9": "Convergence",
     "PmibjlGyLJHcNUUJ": "Convergence",
@@ -657,7 +657,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blood Manipulation"
+     "technique": "Blood Manipulation",
+     "maxSize": "lg"
     }
    },
    "_key": "!items.effects!s8hzPznLcMB8vsLg.9zLwpNM0fmH2zrDV"

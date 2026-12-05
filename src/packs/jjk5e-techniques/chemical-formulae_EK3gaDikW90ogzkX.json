@@ -82,7 +82,7 @@
    "vXAXQp4RV4HyCbqB": {
     "_id": "vXAXQp4RV4HyCbqB",
     "type": "heal",
-    "name": "Shell (X CE): 5 temp HP per CE",
+    "name": "Shell (1 CE per 5 temp HP, up to your CE modifier)",
     "sort": 100000,
     "activation": {
      "type": "reaction",
@@ -94,7 +94,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "20"
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -254,7 +254,7 @@
    },
    "ceCosts": {
     "71OpcvHoIIoXxl4s": 2,
-    "vXAXQp4RV4HyCbqB": 2,
+    "vXAXQp4RV4HyCbqB": 1,
     "Ey0Oqh6SLzT1rcMR": 2,
     "hu5HV6g6tZYBf8Vu": 2
    },
@@ -282,7 +282,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "f4e92a253b"
+   "rev": "04ab0730c5"
   }
  },
  "folder": "mZ3PzIRAkGl7SSou",

@@ -90,7 +90,15 @@
     "ZYDoOOjcalF9uP1m": 2
    },
    "automation": "automated",
-   "rev": "935026c644"
+   "rev": "608f4070ad",
+   "costWithItem": {
+    "ZYDoOOjcalF9uP1m": {
+     "items": [
+      "Perfected Teleport"
+     ],
+     "cost": 1
+    }
+   }
   }
  },
  "folder": "1SK1DEKKg87PUQf6",

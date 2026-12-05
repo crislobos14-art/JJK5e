@@ -98,6 +98,64 @@
      "concentration": false,
      "override": true
     }
+   },
+   "OomukadeAssist01": {
+    "_id": "OomukadeAssist01",
+    "type": "damage",
+    "name": "Centipedes assist: +2d10 on an attack vs a restrained creature",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "An attack hits a creature the centipedes restrain",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "count": "1",
+      "type": "creature"
+     },
+     "template": {},
+     "override": true,
+     "prompt": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "concentration": false
+    },
+    "damage": {
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -158,7 +216,7 @@
    "domainActivity": "vrBtWoQkyKsrjjDL",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ea3bff597f"
+   "rev": "b4aa9004c4"
   }
  },
  "effects": [

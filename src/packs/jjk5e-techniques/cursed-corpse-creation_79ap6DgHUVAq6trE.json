@@ -94,9 +94,9 @@
    "technique": "Cursed Corpse Creation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Imbue: transfer any CE to the core (deduct it manually; core max by size table).",
+   "automationNotes": "Automated: target your cursed corpse (an actor with its own CE pool as the core) and choose how much CE to transfer; the core's free capacity is the limit. Daily upkeep, construction costs and mutations are handled by the GM.",
    "automation": "automated",
-   "rev": "531c829d19"
+   "rev": "d7bd0dc121"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",

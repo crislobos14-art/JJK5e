@@ -120,7 +120,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "32cde73569"
+   "rev": "990a20a825",
+   "automationNotes": "Automated: use it on a creature you just hit; the damage of your last weapon or unarmed hit is stored and dealt as necrotic at the start of the target's turn (with Extreme Divergent Flow, the CON save against disorientation follows). The once-per-turn limit and the no-Black-Flash rule are checked by the GM."
   }
  },
  "folder": "z0OBRtMvDoArKlLl",
@@ -134,19 +135,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Takes the stored hit's damage as necrotic at the start of its turn.</p>",
+   "description": "<p>At the start of this creature's next turn it takes the stored hit's damage again as necrotic damage.</p>",
    "changes": [],
    "duration": {
-    "rounds": 1
+    "rounds": 2
    },
    "flags": {
     "jjk5e": {
-     "technique": "Divergent Fist"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnStart"
-     ]
+     "technique": "Divergent Fist",
+     "divergentFlow": true
     }
    },
    "_key": "!items.effects!WwsOi9d6vXukT6rB.cv4MmzHiz7vLCyuS"

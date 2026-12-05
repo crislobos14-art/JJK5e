@@ -159,7 +159,21 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "fe512a069d"
+   "rev": "05062763f2",
+   "costWithItem": {
+    "Lu6UGCZdxpVaSSdR": {
+     "items": [
+      "Perfected Teleport"
+     ],
+     "minusCEMod": true
+    },
+    "dAzQeggwaJmbasVJ": {
+     "items": [
+      "Perfected Teleport"
+     ],
+     "cost": 1
+    }
+   }
   }
  },
  "folder": "1SK1DEKKg87PUQf6",

@@ -1,4 +1,29 @@
 # Changelog
+## 2.32.1 - Correcciones de técnicas y dominios
+- **Black Box.** Dark Cube, Perfect Cube y Midnight Armor permiten elegir todos los refuerzos válidos. Si el DJ rechaza la colocación de un cubo por alcance, el módulo devuelve la EM gastada. Perfect Cube registra sus cinco refuerzos iniciales y la resistencia al daño. Primordial Gap mejora los Dark Cubes creados dentro de su apertura.
+- **Blazing Courage.** Se comprueban el tope de Ignition y el requisito de activación de Mantle of Courage. Las quemaduras de Conflagration usan la competencia del lanzador y se retiran al acabar el descanso largo de la víctima. Freezing Resolve respeta su límite de EM y Mantle of Resolve conserva los dados de frío al activarse.
+- **Fire of the Heart.** El DJ aplica una sola tirada de fuego a las criaturas elegidas del dominio. Si falla la creación de la tarjeta, se puede volver a intentar. El pulso se detiene al avanzar de asalto. El impacto garantizado de armas cuerpo a cuerpo equipadas exige un dominio completo.
+- **Auditoría desde v2.32.0.** Incluye las correcciones ya integradas de Esoteric Art a Voracity y tres lotes de ajustes globales de dados, alcances, duraciones y escalado. La [auditoría](docs/INNATE_SPELL_AUDIT.md) identifica las comprobaciones que quedan pendientes en Foundry.
+
+## 2.32.0 - Overhaul de técnicas: Blood Manipulation a Eight Heads
+- **Blood Manipulation:** Convergence cargada suma dados de competencia, sube el dado un paso y +30 pies (×2 si se carga otro turno). Crimson Binding solo apresa hasta tamaño Grande. Blood Puppet impide usar la técnica.
+- **Body Manipulation:** con Brain Manipulation, el objetivo tira CON antes de cada rasgo de técnica; si falla, pierde la EM.
+- **Centipede Shroud:** un solo shroud a la vez (ciempiés y milpiés juntos desde nivel 11) y +1d10 también en golpes cuerpo a cuerpo de EM. Earthquake como acción adicional exige el ciempiés invocado.
+- **Comedian:** los gags exigen Comedy activa, el esquive anula un solo golpe y Powerful Punchline no mata. Straight Man y Comedy no se pueden combinar.
+- **Construction:** Insectoid Armor da inmunidad desde el nivel 18.
+- **Contractual Recreation y Construction:** Black Friday y Threefold Affliction hacen gratis sus rasgos con el dominio abierto.
+- **Cursed Cannon:** Granita Lusso deja en Technique Burnout; tras Il Gran Dolce se puede seguir usando Granite Blast.
+- **Cursed Circuitry:** Open Circuit hace daño por cada EM gastada; con Circuit Breaker los circuitos duran 8 horas.
+- **Cursed Corpse Creation:** Imbuement pasa la EM del creador al núcleo del cadáver.
+- **Cursed Transmutation:** Shell da 5 PG temporales por EM; todas las opciones de Areal Transmute cuestan 6 EM y la detonación exige preparar el terreno.
+- **Dark Claw:** el golpe exige la garra formada, Brutal suma un dado del tamaño actual y Absorbing Claws cura sola.
+- **Disaster Flames, Storms, Tides, Verdure y Vermin:** las erupciones gastan volcanes; Sunny Day y las tormentas se excluyen; el anillo de agua no se renueva activo; Cursed Buds quita PG y roba EM; Stillbirth Colony exige salvación para curarse.
+- **Divergent Fist:** Divergent Flow repite el daño como necrótico al inicio del turno del objetivo (con Extreme, salvación o Disoriented).
+- **Dragon Vein:** World Anchor da PG temporales al empezar el turno en el suelo.
+- **Earth Manipulation y Dehydration:** límites de escalado corregidos.
+- **Eight Heads:** Eight Lives cuenta 8 vidas (vuelve una cada 8 días) y limpia condiciones salvo el agotamiento.
+- Detalle, fuentes y pruebas pendientes en Foundry: [auditoría técnica](docs/INNATE_SPELL_AUDIT.md).
+
 ## 2.31.6 - Auditoría de técnicas malditas complejas
 - **Dark and Light, Faceless God y Shadow Killer:** correcciones en duración, corrupción, pulsos de dominio y resolución de ataques desde sus actividades nativas.
 - **Vengeful Spirit Manipulation y Mimicry:** manifestación involuntaria, límites de copia y de invocación, última utilización de una copia y lanzamiento desde True Mutual Love.

@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "@prof"
+      "max": "1 + @prof * floor(min(@details.level, 6) / 6)"
      }
     },
     "range": {
@@ -172,7 +172,7 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "d6ba73a047",
+   "rev": "92b46fb458",
    "automationNotes": "Damage ignores resistance (GM). 6th level: each extra CE raises the die one step, up to d12. Double damage when teleported into a structure."
   }
  },

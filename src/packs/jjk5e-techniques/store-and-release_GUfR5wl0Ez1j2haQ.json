@@ -26,7 +26,7 @@
    "recovery": [
     {
      "period": "lr",
-     "type": "recoverAll"
+     "type": "loseAll"
     }
    ]
   },
@@ -181,7 +181,7 @@
    "level": 1,
    "automationNotes": "Item uses = Jin charges (max prof + level, empty after a long rest). Paying 1 CE instead of a charge: use the CE spend in the dialog. Damage die shown as d6; swap for your weapon die.",
    "automation": "automated",
-   "rev": "1dbe1f0c6f"
+   "rev": "aa9a98cfa0"
   }
  },
  "folder": "F6im2Ck5LFiG7ZIX",

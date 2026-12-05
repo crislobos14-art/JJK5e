@@ -24,17 +24,18 @@
    "CoDekGZ15uizp6rY": {
     "_id": "CoDekGZ15uizp6rY",
     "type": "damage",
-    "name": "Action (2 CE)",
+    "name": "On a hit (2 CE, +1d12 per extra CE up to CE mod)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "On a hit"
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod) - 1"
      }
     },
     "range": {
@@ -86,7 +87,10 @@
    "forTechniques": [
     "Technique Extermination"
    ],
-   "rev": "50091cefec"
+   "rev": "21654660d4",
+   "ceSteps": {
+    "CoDekGZ15uizp6rY": 1
+   }
   }
  },
  "folder": "gjva3zbKGp06jB9X",

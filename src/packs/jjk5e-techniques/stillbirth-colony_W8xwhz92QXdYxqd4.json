@@ -103,7 +103,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "2b5f793e25"
+   "rev": "9808070e75",
+   "automationNotes": "Automated: affected creatures save before any healing or temporary hit points applied through the damage/healing workflow; a failure wastes it. Failing by 5 or more (disadvantage on CON saves, no bonus action or reaction) is applied by the GM. Healing written straight to the sheet bypasses the check."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -118,14 +119,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>CON save whenever it would gain HP or temp HP (DC = caster's CE DC): fail wastes the healing; fail by 5+: disadvantage on CON saves, no bonus action or reaction until end of its next turn.</p>",
+   "description": "<p>While in the aura, whenever this creature would regain hit points or gain temporary hit points it makes a Constitution saving throw against the caster's CE save DC; on a failure the healing is rejected and wasted.</p>",
    "changes": [],
    "duration": {
     "rounds": 10
    },
    "flags": {
     "jjk5e": {
-     "technique": "Disaster Vermin"
+     "technique": "Disaster Vermin",
+     "rejectHealing": true
     }
    },
    "_key": "!items.effects!W8xwhz92QXdYxqd4.SOltSAoZ7OZtyqmP"

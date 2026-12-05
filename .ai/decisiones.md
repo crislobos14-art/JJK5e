@@ -199,3 +199,69 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Maximum: Conflagration:** la tarjeta de quemaduras toma la competencia del lanzador al aplicar el efecto. Las quemaduras duran hasta el descanso largo de la víctima y el DJ confirma el margen de fallo.
 - **Freezing Resolve y Mantle of Resolve:** se aplica literalmente la unidad de gasto de CT Reversals p. 5 para el cambio a nivel 6. El aura conserva el número de dados al activarse y puede resolverlos mientras siga activa, aunque termine primero el efecto del arma.
 - **Fire of the Heart:** el DJ activa el pulso en iniciativa 20. La tarjeta se vincula a la apertura y al asalto y comparte una sola tirada de fuego sin salvaciones. El impacto garantizado usa equipamiento cuerpo a cuerpo como indicador de arma sostenida.
+- **Regresiones de v2.32.1:** el máximo del diálogo cuenta el valor base como 1. Una colocación conocida fuera de alcance se considera rechazo recuperable. Fire of the Heart libera la marca de asalto si falla la tarjeta y vuelve a validar el asalto antes de resolver cada objetivo.
+- **Overhaul Blood Manipulation (rama `claude/overhaul-blood-manipulation`):**
+  - Convergence cargada se guarda en `flags.jjk5e.convergence = { n }` (como máximo 2) y se aplica en `preUseActivity` a la copia de uso con `updateOutputActivity`. Se gasta en `postUseActivity` con `usageConfig.jjk5eConverged`.
+  - El flag genérico de efecto `maxSize` (tamaño de dnd5e) rechaza aplicar el efecto a objetivos mayores.
+  - Los efectos que quitan la técnica usan `noTechnique` (ya aplicado por `vowBlocksUsage`).
+- **Overhaul Body Manipulation:** Brain Manipulation usa `flags.jjk5e.neuralDisruption` + `neuralDC` (CD fijada al crear). `preUseActivity` cancela, tira CON y vuelve a llamar `use({jjk5eNeuralOk})` si pasa; si falla, `spendCE` del coste del uso.
+- **Overhaul Centipede Shroud:** `flags.jjk5e.centipedeShroud` (`centipede`/`millipede`) limita los shrouds con `shroudConflict` en `preCreateActiveEffect`. Earthquake (`LvZX5Mfz0UdFWmOa`) exige `hasCursedCentipede`.
+- **Overhaul Comedian:** puertas genéricas de objeto `flags.jjk5e.needsEffect` / `blockedBy` (`{names, activities?}`) por nombre de efecto activo; `flags.jjk5e.nonLethal` (ids de actividad o true) deja el daño en 1 PG; efecto con `negateNext` anula un golpe y se borra.
+- **Overhaul Construction:** flag de efecto `levelSwap {level, from, to}` reescribe claves de cambios al crear el efecto según el nivel del actor (Insectoid Armor: dr → di a nivel 18).
+- **Overhaul Contractual Recreation:** flag de objeto de dominio `freeInDomain` (nombres base de objetos de técnica) → `activityCost` 0 mientras `domainOpen(actor)` (salvo `outsideDomain`).
+- **Overhaul Cursed Cannon:** `burnoutBlocks(actor, item)` sustituye a `inBurnout` en las puertas de rasgos de técnica (la apertura de dominio sigue con `inBurnout`). Un agotamiento `kind: burnout` (dominio) permite los objetos de `burnoutAllows` del dominio; un efecto con `burnout: true` lo bloquea todo.
+- **Overhaul Cursed Circuitry:** Open Circuit usa `openCircuit` + `openCircuitMod` y lee el gasto con `options.jjk5eOpenCircuitBefore` (no reutilizar `jjk5eSpentBefore`, que ya guarda el valor de la reserva para Reduced Output). Circuit Breaker fija 8 h en efectos `circuit` del usuario.
+- **Overhaul Cursed Corpse Creation:** Imbuement (`KqygVhuTM4tZcTPS`) transfiere EM al objetivo propio con reserva (núcleo) por `spendCE` en ambos actores; el núcleo recibe lo realmente descontado al creador.
+- **Overhaul Cursed Transmutation:** con `packedit`, no generar ids aleatorios dentro de la función de edición (se aplica dos veces, a la fuente y al agregado). Generar fuera o copiar `system/flags/effects` de la fuente al agregado.
+- **Overhaul Dark Claw:** el dado extra de Brutal Claws es una fórmula por nivel en el bonus `mwak`; Absorbing Claws cura en `dnd5e.rollDamageV2` el total tirado.
+- **Overhaul Disaster Flames:** `flags.jjk5e.volcanoes` en el actor cuenta volcanes (crear: 1 + `usageConfig.scaling`, límite `ceMod`; erupción: −1, bloqueada a 0).
+- **Overhaul Disaster Storms:** exclusión Sunny Day ↔ Storm Creation/Divine Storm Sovereign con `blockedBy` (nombres de efecto `Sunny Day` y `Storm Creation (caster)`).
+- **Overhaul Disaster Tides:** Water Defensive Ring con `blockedBy` sobre su propio efecto.
+- **Overhaul Disaster Verdure:** Cursed Bud se resuelve en el módulo (`flags.jjk5e.cursedBud`, `budMod/budProf/budCaster`), no en OverTime: turno (GM, sin retroceso) y gasto de reserva (`options.jjk5eBudBefore`, excluido el robo con `BUD_DRAINING`).
+- **Overhaul Disaster Vermin:** Stillbirth Colony usa `rejectHealing`/`rejectDC`; `preApplyDamage` devuelve false para curación/PG temporales, tira CON y reaplica con `actor.update(updates, {jjk5eHealingAccepted})` si pasa. Invocaciones de enjambre bloqueadas por falta de actores.
+- **Overhaul Divergent Fist:** `flags.jjk5e.lastHitDamage` en el atacante (solo si tiene Divergent Flow); el efecto `divergentFlow` copia daño, lanzador y CD; `resolveDivergentFlow` en el inicio de turno (GM). Sin `specialDuration` de DAE.
+- **Overhaul Dragon Vein:** World Anchor da PG temporales (prof + mod EM) al inicio de turno (GM) si el token tiene elevación 0.
+- **Escalado dnd5e:** `consumption.scaling.max` es el valor máximo (pasos extra + 1), no los pasos. Con `ceSteps` > 1, "hasta N EM a K por unidad" se traduce en máximo N/K.
+- **Overhaul Eight Heads:** `flags.jjk5e.eightLives {n, last}` con `livesState(saved, worldTime)` (8 vidas, +1 cada 8 días). Al revivir se borran efectos con estados de `CONFIG.DND5E.conditionTypes` + dead/unconscious/bleeding, salvo exhaustion.
+- **Overhaul Esoteric Art:** `flags.jjk5e.maxSizeByLevel [[nivel, tamaño]]` usa el nivel del actor de origen (`sizeForLevel`) en el mismo hook de `maxSize`.
+- **Overhaul Explosive Flesh:** radio +5 pies de Stronger Explosions con `updateOutputActivity` sobre `target.template.size`.
+- **Overhaul Fa Jin:** Fist of Explosive Power valida y gasta cargas de Store and Release en `preActivityConsumption`/`postUseActivity` (`usageConfig.jjk5eJin`). Negative Jin se borra en el siguiente `rollDamageV2` del portador.
+- **Overhaul Fate:** flag de efecto `minLevel` (nivel del actor de origen) y `fate` (1 h con Strong Destiny a nivel 11).
+- **Overhaul G Warstaff:** `mangaPanel` cuenta segundos por lanzador (`secondsMarked`, límite prof). Las visiones exigen los segundos en los objetivos marcados.
+- **Overhaul Golden Hour:** límites de escalado de Majestic Pose y Blue Hour.
+- **Revisión de código (PR #147):** `freeInDomain` se aplica en `activityEnergyProfile` (`domainWaivesCE`) para que tampoco se cobren los pasos de escalado; Negative Jin ignora tiradas de curación; los hooks de reserva leen `system.uses.spent` también como clave plana.
+- **Overhaul Hair Manipulation:** las dotes de técnica (pack `jjk5e-feats`, `forTechniques`) se revisan con su técnica. Hair Spray suma alcance con `range.value` + `range.override` en `updateOutputActivity`.
+- **Overhaul Heart Catch:** ids nuevos de actividad/efecto deterministas (16 caracteres legibles) cuando se crean con packedit.
+- **Overhaul Illusive Mirage:** escalado por nivel con fórmula `1 + min(1, floor(@details.level / 6)) * (mod - 1)` y `target.affects.count = @scaling`.
+- **Overhaul Inverse:** `invertDamage` en `dnd5e.calculateDamage` reescala `damages` (sin curación) según los efectos «Inverse»/«Inverse (quick)» del objetivo y «Power Inversion» del actor asociado al mensaje.
+- **Overhaul Laplace's Demon:** las dotes también usan `needsEffect` para beneficios que dependen de un estado de la técnica.
+- **Miracle:** revisado sin cambios; los contadores ya usan `trackerUse`.
+- **Overhaul Missile Fist:** ventana de turno con efecto `missileFists` creado por `fxData` y borrado por el GM al cambiar de combatiente.
+- **Moon Dregs:** solo duración de la invocación.
+- **Overhaul New Shadow Style:** `freeItems` (objetos gratis por poseer un rasgo). Las puertas `needsEffect`/`blockedBy` aceptan el sufijo «Nombre (…)».
+- **Overhaul Pain Killer:** Killer Pain suma daño en `dnd5e.preCalculateDamage` con `effectSteps` del efecto.
+- **Paralyzing Gaze:** turno completo por `activation.type = special` + condición «Full-turn …» (lo detecta `isFullTurn`).
+- **Prayer Song:** puertas con los efectos de compás «Prayer (turn N)».
+- **Puppet Manipulation:** solo Puppet Armor (+2 CA).
+- **Ratio:** dados críticos extra con `flags.dnd5e.meleeCriticalDamageDice` (ADD 1 por rasgo, efectos transferidos).
+- **Regalia:** puertas con el efecto «Regalia».
+- **Retrograde:** Certain Defeat en `dnd5e.applyDamage` (GM), una vez por asalto con `certainDefeatRound` en el efecto y `options.jjk5eCertainDefeat` contra la recursión.
+- **Rockstar:** `JJKSCALING` vale 1 + pasos extra; las fórmulas «base + k × pasos» deben usar `(JJKSCALING - 1)`.
+- **Rot:** flag `needsHurt` (ids de actividad) para rasgos que exigen PG por debajo del máximo.
+- **Schrift X:** en efectos aplicados a otros, el nivel del lanzador va con `JJKORIGINLEVEL`, nunca `@details.level`.
+- **Seance:** turnos completos marcados en la activación.
+- **Shrine:** límite de Assemble.
+- **Sky Manipulation:** solo la activación de Spatial Shatter.
+- **Solo Forbidden Zone:** turno completo de Ritual Dance.
+- **Star Dictator:** revisado sin cambios.
+- **Star Rage:** duración de Virtual Mass en `preCreateActiveEffect` según el nivel del actor (flag `virtualMass` = factor).
+- **Starlight Symphony:** flag `radiusPerStep` para plantillas que crecen con el valor de escalado. El agregado `data/*.json` no guarda `_key` en efectos (`/home/claude/audit/sync.py` sincroniza desde `src`).
+- **Straw Doll Technique:** revisado sin cambios.
+- **Technique Extermination:** Extinguishment y Jacob's Ladder bloquean la EM del objetivo (`noCE`).
+- **Teleportation:** los usos de Teleport (marcas) suben a 3 × mod. de EM en el 11.º.
+- **Tool Manipulation y dotes:** `costWithItem` (Floating Tool 1 EM con la mejora; Perfected Teleport 1 EM y Teleport 8 − mod.); Blessed Blow escala al impactar; Sword of Michael bloquea la EM.
+- **Triple Core:** Divebomb +10 pies por EM (no +10 de más); Blitz cambia Divebomb a +15 pies/EM y +4 CA (`itemSwap`); Guided Control dura 1 hora por EM (`durationPerScaling`).
+- **Voracity:** Digestion abarata Hunger of the Accursed y Regurgitation (`costWithItem`).
+- **Auditoría global, lote 1:** `selfEffects` (Storm Creation), `jinUse` y `loseAll` (Fa Jin), escalado de Soul Alteration y Curse Restoration.
+- **Auditoría global, lote 2:** dados de Hellscape, Transmute Aether, Air Brush y Oomukade Banzai; percepción de temblores de Dowsing Vibrations.
+- **Auditoría global, lote 3:** topes de escalado como valor (1 + EM extra); `radiusPerStep` con base; `durationByLevel`; Wind Scythe desde Floating Tool; plantillas de Supernova y Bites the Dust.

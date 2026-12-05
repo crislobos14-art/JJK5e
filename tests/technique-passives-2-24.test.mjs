@@ -218,6 +218,15 @@ test("runtime: Perfect Cube registers five paid reinforcements and resists typed
   const intrusion = await J.handleBarrierQuery({ op: "intrude", requestId: "try", sceneId: scene.id, barrierId: cube.id,
     actorUuid: actor.uuid, tokenUuid: token.uuid }, { user: env.game.user });
   assert.equal(intrusion, null);
+  token.update = async () => token;
+  const pool = actor.items.find(owned => owned.name === "Cursed Energy");
+  await pool.update({ "system.uses.spent": 7 });
+  const activity = { id: "cast", type: "save", item, actor };
+  const placement = { kind: "darkCube", requestId: "out-of-range", sceneId: scene.id, actorUuid: actor.uuid,
+    tokenUuid: token.uuid, itemUuid: item.uuid, point: { x: 2000, y: 1050 } };
+  assert.equal(await J.finishBarrierRequest(actor, item, activity, {}, placement), null);
+  assert.equal(spent(actor), 0, "the refused cast reimburses the paid CE");
+  assert.equal(Object.keys(J.sceneBarriers(scene).entries).length, 1);
 });
 
 test("runtime: Primordial Gap upgrades a Dark Cube placed inside the caster's own domain", async () => {
