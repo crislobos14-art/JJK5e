@@ -112,7 +112,7 @@
     "Technique Extermination"
    ],
    "automation": "automated",
-   "rev": "8a84aa698a"
+   "rev": "cc114341cb"
   }
  },
  "folder": "gjva3zbKGp06jB9X",
@@ -141,7 +141,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "noCE": true
     }
    },
    "_key": "!items.effects!kP7O0eTDhfNUku5J.YJfI7rab999RoSoz"

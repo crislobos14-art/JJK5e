@@ -212,15 +212,13 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Shrine (relevo de Claude)
+## Cursed Technique Overhaul — Voracity (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Shrine» (Dismantle, Cleave, Divine Flame Open, Slicing and Severing, Malevolent Shrine) y sus dotes (Spiderweb, Chainsaw Dismantle, Disassembly, Maximum: World Cutting Slash); *CT Reversals*, «Assemble».
+Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Digestion, Maximum: Body of the Devourer, dominio) y sus dotes de técnica; *CT Reversals*, «Indigestion».
 
-| Habilidad y regla | Fallo reproducido | Corrección | Validación |
-|---|---|---|---|
-| Assemble · «spend cursed energy up to twice your CE modifier … regain 2d8 hit points per 2 cursed energy» | El valor de escalado llegaba a 2 × modificador (hasta 4 × modificador de EM) | Valor máximo = modificador; el aumento de nivel 18 conserva su proporción | Test de la fórmula |
-
-Datos revisados sin cambios: Dismantle (hasta competencia EM), Cleave (hasta 10), Divine Flame Open (hasta 2 × competencia, 1d12 por EM), Slicing and Severing, el dominio y las dotes. Sigue en manos del DJ: la ventaja contra quien no ve Dismantle, el rango crítico por nivel, la adaptación de Cleave a la resistencia, la reacción de Chainsaw Dismantle y los miembros heridos de Assemble.
+- **Digestion (6.º):** Hunger of the Accursed y Regurgitation cuestan 1 EM menos. Antes había que ajustarlo a mano; ahora lo aplica `costWithItem` (3 → 2 y 4 → 3) mientras tengas Digestion.
+- Sigue en manos del DJ: qué habilidad se roba y su forma, las 24 horas y el límite de criaturas desde el 6.º, las ventajas de Digestion (Efficiency, Output, Speed, Reinforcement, Instinct), la hoja de Body of the Devourer y los PG temporales de Gourmand.
+- Revisado sin cambios: Body of the Devourer (2 × VD en EM, con escalado), Indigestion (velocidad a la mitad y salvación de CON al final del turno), Cannibalism y Necrophage.
 
 ## Inventario por técnica
 
@@ -944,7 +942,7 @@ Datos revisados sin cambios: Dismantle (hasta competencia EM), Cleave (hasta 10)
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Guided Control | 1 | utility:Imbue held tool (1 CE per hour, up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/guided-control_st3cozIWTsDaaE5B.json) |
-| Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE at 6th); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
+| Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE with Floating Tool Improvement); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
 | Wind Scythe | 6 | save:Action (3 CE); utility:11th: knocked prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
 | Combat Tool Improvement | 6 | utility:Tool guard (reaction): +AC by size; heal:Tool guard: reduce damage (2d6 medium) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/combat-tool-improvement_tqugDcnrPlxkDgBx.json) |
 | Tool Mastery | 11 | utility:Command two Floating Tools (bonus action); utility:Grant advantage to an attack with your imbued tool (reaction) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/tool-mastery_c2w7ELQ8oGbTnvyF.json) |
@@ -983,7 +981,7 @@ Datos revisados sin cambios: Dismantle (hasta competencia EM), Cleave (hasta 10)
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Hunger of the Accursed | 1 | utility:Devour a corpse (reaction, 3 CE; 2 at 6th); utility:Steal another ability (+3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hunger-of-the-accursed_i2elcnfEM3PqD4Xu.json) |
+| Hunger of the Accursed | 1 | utility:Devour a corpse (reaction, 3 CE; 2 at 6th); utility:Steal another ability (+3 CE; 2 with Digestion) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hunger-of-the-accursed_i2elcnfEM3PqD4Xu.json) |
 | Regurgitation | 3 | utility:Regurgitate a past ability (4 CE; 3 at 6th, 1 hour) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/regurgitation_r1eIkRbHNYcdzsvl.json) |
 | Digestion | 6 | utility:Efficiency: stolen ability costs 1 less; utility:Output: spend more CE on a stolen ability | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/digestion_gigQp0SO5fgfeziK.json) |
 | Maximum: Body of the Devourer | 11 | heal:Transform into a devoured creature (2 × CR CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-body-of-the-devourer_eTQgHnQfLmlqyKNA.json) |

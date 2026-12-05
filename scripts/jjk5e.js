@@ -437,6 +437,13 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
   let base = Number(costs?.[activity.id] ?? 0);
   // V.6 Domain Refinement: Efficient Expansions (700) −CE mod, Total Mastery (1000) −proficiency bonus.
   if (base > 1 && activity.item.flags?.jjk5e?.technique === "Boogie Woogie" && hasBoogieFeature(actor, "Clap Back")) base -= 1;
+  // flags.jjk5e.costWithItem = { activityId: { items: [names], cost?, minusCEMod? } }: an owned feature lowers the base cost
+  // to `cost`, or by your CE modifier (minimum 1) (V.6 Floating Tool Improvement, Perfected Teleport).
+  const withItem = activity?.item?.flags?.jjk5e?.costWithItem?.[activity.id];
+  if (withItem && actor && base > 1 && actor.items?.some((i) => withItem.items?.includes(baseName(i)))) {
+    if (withItem.cost != null) base = Math.min(base, Math.max(0, Number(withItem.cost) || 0));
+    if (withItem.minusCEMod) base = Math.max(1, base - Math.max(0, ceMod(actor)));
+  }
   // V.6 Pure Barrier: an authorised creature inside it casts a Curtain for 1 CE.
   if (base > 1 && actor && baseName(activity.item) === "Basic Curtain") base = pureBarrierCurtainBase(actor, base);
   if (base > 0 && actor && activity?.item?.flags?.jjk5e?.domainActivity === activity.id) {
@@ -14508,7 +14515,7 @@ function usesScalingToken(activity) {
   if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && (e.flags?.[MODULE_ID]?.madnessPerStep || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || e.flags?.[MODULE_ID]?.durationPerScaling || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -14544,8 +14551,14 @@ function resolveOverTimeDC(effect, data) {
     .replaceAll("JJKSCALING", String(originScaling(effect)))
     .replaceAll("JJKCESAVE", ceSaveAbility(effect))
     .replace(/JJKBEST_([a-z]{3})_([a-z]{3})/g, (m, a, b) => bestSaveAbility(effect, a, b));
-  const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
-    ? { ...c, value: sub(c.value) } : c));
+  // flags.jjk5e.itemSwap = { item, values: { changeKey: value } }: an owned feature replaces those values (V.6 Maximum: Blitz).
+  const swap = effect.flags?.[MODULE_ID]?.itemSwap;
+  const swapVals = swap?.item && swap.values && effect.parent.items?.some?.((i) => baseName(i) === swap.item) ? swap.values : null;
+  const fix = (list) => (list ?? []).map((c) => {
+    const value = swapVals && c?.key in swapVals ? swapVals[c.key] : c?.value;
+    if (typeof value === "string" && ORIGIN_TOKENS.test(value)) return { ...c, value: sub(value) };
+    return value === c?.value ? c : { ...c, value };
+  });
   const upd = {};
   if (effect.flags?.[MODULE_ID]?.lightFall && CONFIG.DND5E?.damageTypes?.falling) {
     const changes = effChanges(effect);
@@ -14596,10 +14609,17 @@ function resolveOverTimeDC(effect, data) {
       upd["duration.units"] = "rounds";
     } else upd["duration.rounds"] = rounds;
   }
+  if (effect.flags?.jjk5e?.durationPerScaling) {
+    // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
+    const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
+    if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
+    else upd["duration.rounds"] = rounds;
+  }
+  const needsFix = (list) => list?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)) || (swapVals && c?.key in swapVals));
   const top = data?.changes ?? effect?._source?.changes;
-  if (top?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd.changes = fix(top);
+  if (needsFix(top)) upd.changes = fix(top);
   const sys = data?.system?.changes ?? effect?._source?.system?.changes;
-  if (sys?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd["system.changes"] = fix(sys);
+  if (needsFix(sys)) upd["system.changes"] = fix(sys);
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
 
@@ -20540,4 +20560,28 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   if (!hp || Number(hp.value) < Number(hp.max)) return;
   ui.notifications?.warn?.(t("Gate.NeedsHurt"));
   return false;
+});
+
+/* ======================================================================================================== */
+/*  Star Rage — Virtual Mass lasts CE-mod rounds (×2 at 3rd, ×3 at 11th, ×4 at 18th); Decrease lasts double  */
+/* ======================================================================================================== */
+function virtualMassRounds(actor, factor = 1) {
+  const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  const mult = level >= 18 ? 4 : level >= 11 ? 3 : level >= 3 ? 2 : 1;
+  return Math.max(1, mult * Math.max(1, ceMod(actor))) * Math.max(1, Number(factor) || 1);
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const factor = effect.flags?.[MODULE_ID]?.virtualMass;
+  const actor = effect.parent;
+  if (!factor || actor?.documentName !== "Actor") return;
+  const rounds = virtualMassRounds(actor, factor);
+  effect.updateSource?.({ "duration.rounds": rounds, "duration.seconds": rounds * 6 });
+});
+
+/* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  const per = Number(activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id]);
+  if (!(per > 0) || !activity.target?.template?.type) return;
+  const value = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
+  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(per * value) });
 });

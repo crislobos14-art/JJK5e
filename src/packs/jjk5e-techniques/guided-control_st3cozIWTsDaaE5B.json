@@ -102,7 +102,7 @@
     "gC0eBQ0A4zsYoz5F": 1
    },
    "automation": "automated",
-   "rev": "87fce763ce"
+   "rev": "a1192dd2ca"
   }
  },
  "folder": "7tmhlm7tDflRZlKD",
@@ -135,7 +135,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Tool Manipulation"
+     "technique": "Tool Manipulation",
+     "durationPerScaling": 600
     }
    },
    "_key": "!items.effects!st3cozIWTsDaaE5B.V49ECG9s1pXj3vVP"

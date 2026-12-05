@@ -246,3 +246,14 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Schrift X:** en efectos aplicados a otros, el nivel del lanzador va con `JJKORIGINLEVEL`, nunca `@details.level`.
 - **Seance:** turnos completos marcados en la activación.
 - **Shrine:** límite de Assemble.
+- **Sky Manipulation:** solo la activación de Spatial Shatter.
+- **Solo Forbidden Zone:** turno completo de Ritual Dance.
+- **Star Dictator:** revisado sin cambios.
+- **Star Rage:** duración de Virtual Mass en `preCreateActiveEffect` según el nivel del actor (flag `virtualMass` = factor).
+- **Starlight Symphony:** flag `radiusPerStep` para plantillas que crecen con el valor de escalado. El agregado `data/*.json` no guarda `_key` en efectos (`/home/claude/audit/sync.py` sincroniza desde `src`).
+- **Straw Doll Technique:** revisado sin cambios.
+- **Technique Extermination:** Extinguishment y Jacob's Ladder bloquean la EM del objetivo (`noCE`).
+- **Teleportation:** los usos de Teleport (marcas) suben a 3 × mod. de EM en el 11.º.
+- **Tool Manipulation y dotes:** `costWithItem` (Floating Tool 1 EM con la mejora; Perfected Teleport 1 EM y Teleport 8 − mod.); Blessed Blow escala al impactar; Sword of Michael bloquea la EM.
+- **Triple Core:** Divebomb +10 pies por EM (no +10 de más); Blitz cambia Divebomb a +15 pies/EM y +4 CA (`itemSwap`); Guided Control dura 1 hora por EM (`durationPerScaling`).
+- **Voracity:** Digestion abarata Hunger of the Accursed y Regurgitation (`costWithItem`).

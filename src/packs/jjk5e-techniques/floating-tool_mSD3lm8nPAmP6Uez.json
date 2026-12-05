@@ -19,7 +19,7 @@
    "U55lRROmCeODfjoZ": {
     "_id": "U55lRROmCeODfjoZ",
     "type": "utility",
-    "name": "Create Floating Tool (+2 CE; 1 CE at 6th)",
+    "name": "Create Floating Tool (+2 CE; 1 CE with Floating Tool Improvement)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -156,7 +156,15 @@
    "spellFrom": "feat",
    "automationNotes": "Weapon tools use their own damage (1d4 improvised shown). Tool AC = your CE DC, HP 5 × prof (+10 per cursed grade above 4th).",
    "automation": "automated",
-   "rev": "f44de15d67"
+   "rev": "3c946733d8",
+   "costWithItem": {
+    "U55lRROmCeODfjoZ": {
+     "items": [
+      "Floating Tool Improvement"
+     ],
+     "cost": 1
+    }
+   }
   }
  },
  "folder": "7tmhlm7tDflRZlKD",

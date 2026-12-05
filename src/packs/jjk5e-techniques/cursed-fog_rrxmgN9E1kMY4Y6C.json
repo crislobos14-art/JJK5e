@@ -151,11 +151,14 @@
    "ceSteps": {
     "B59JyS0jgQ8whyQG": 1
    },
-   "automationNotes": "Radius = 10 ft per CE (enlarge the template).",
+   "automationNotes": "Automated: the fog radius is 10 ft per CE spent (template sized from the scaling value).",
    "automation": "automated",
-   "rev": "be47013490",
+   "rev": "91e392afe4",
    "activityLevel": {
     "o85XZjwW0XVmbNRR": 6
+   },
+   "radiusPerStep": {
+    "B59JyS0jgQ8whyQG": 10
    }
   }
  },
