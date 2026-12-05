@@ -8870,7 +8870,7 @@ def shadow_killer_binding_and_stealth(S):
     pin["activation"]["condition"] = "A weapon attack hits the selected creature's shadow"
     pin["description"] = {"chatFlavor": "Replace the damage of the triggering attack with pinning the creature's shadow. Leave the weapon in place. The pin ends when a creature uses an attack to remove the weapon."}
     grappled, restrained = "sGr1hR1sx7T8Er5y", "hsZouxHB9LTtRdUX"
-    apply(pin, restrained)
+    pin["effects"] = []
     binding["effects"] = [effect for effect in binding["effects"] if effect["_id"] != grappled]
     for effect in binding["effects"]:
         if effect["_id"] == restrained:
@@ -8879,7 +8879,8 @@ def shadow_killer_binding_and_stealth(S):
             effect["flags"]["jjk5e"]["darkBinding"] = True
             effect["description"] = "<p>The weapon holds the target in place. Remove this effect after the weapon is removed as an attack.</p>"
     binding["system"]["source"]["page"] = "223"
-    note(binding, "On a confirmed weapon hit, leave the weapon in place and replace damage with the pin. One effect applies both conditions and prevents player movement. When an attack removes the weapon, the GM deletes that effect.")
+    binding["flags"]["jjk5e"]["shadowAttack"] = {pin["_id"]: "binding"}
+    note(binding, "Declare Dark Binding with a weapon attack against a shadow. Before resolving damage, confirm the outcome and exact weapon. On a hit the GM applies the pin from the card. Leave the weapon in place and have the GM delete the effect after an attack removes it.")
     mark(binding, "partial")
 
     steps = S.get("Void Steps", technique=technique)

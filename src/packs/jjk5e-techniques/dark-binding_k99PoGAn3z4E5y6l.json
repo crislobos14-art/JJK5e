@@ -50,12 +50,7 @@
      "units": "inst",
      "override": true
     },
-    "effects": [
-     {
-      "_id": "hsZouxHB9LTtRdUX",
-      "onSave": false
-     }
-    ],
+    "effects": [],
     "description": {
      "chatFlavor": "Replace the damage of the triggering attack with pinning the creature's shadow. Leave the weapon in place. The pin ends when a creature uses an attack to remove the weapon."
     }
@@ -103,8 +98,11 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "f50c858007",
-   "automationNotes": "On a confirmed weapon hit, leave the weapon in place and replace damage with the pin. One effect applies both conditions and prevents player movement. When an attack removes the weapon, the GM deletes that effect."
+   "rev": "bfb9f8d1ba",
+   "automationNotes": "Declare Dark Binding with a weapon attack against a shadow. Before resolving damage, confirm the outcome and exact weapon. On a hit the GM applies the pin from the card. Leave the weapon in place and have the GM delete the effect after an attack removes it.",
+   "shadowAttack": {
+    "Zcv5CmDFLDrHq7ee": "binding"
+   }
   }
  },
  "effects": [

@@ -482,20 +482,51 @@ test("Theia Mania requires selected creatures inside its domain and records one 
 });
 
 test("Dark Binding pins a selected shadow until the shared effect is removed and preserves GM movement", async () => {
-  const env = createEnv();
+  const env = createEnv({ settings: { autoSpendCE: true } });
   await env.boot();
-  const source = technique("Dark Binding");
+  const source = structuredClone(technique("Dark Binding"));
+  source.flags.jjk5e.gmGranted = true;
   const pin = source.system.activities.Zcv5CmDFLDrHq7ee;
   assert.equal(source.flags.jjk5e.ceCosts[pin._id], 3);
   assert.equal(pin.range.units, "spec");
   assert.equal(pin.target.affects.type, "creature");
   assert.equal(pin.useConditionText, undefined);
-  assert.equal(pin.effects.length, 1);
-  const binding = source.effects.find(effect => effect._id === pin.effects[0]._id);
+  assert.equal(pin.effects.length, 0);
+  const binding = source.effects.find(effect => effect.flags?.jjk5e?.darkBinding);
   assert.deepEqual(binding.statuses, ["grappled", "restrained"]);
+  const caster = env.addActor({ items: [source, { name: "Fist", type: "weapon" }, { name: "Sword", type: "weapon" },
+    { name: "Cursed Energy", type: "feat", system: { uses: { max: "10", spent: 0 } }, flags: { jjk5e: { cePool: true } } }] });
+  const [item, fist, sword] = [source.name, "Fist", "Sword"].map(name => caster.items.find(owned => owned.name === name));
+  fist.system.activities = { unarmed: { type: "attack", item: fist, attack: { type: { classification: "unarmed" } } } };
+  sword.system.activities = { sword: { type: "attack", item: sword, name: "Slash" } };
   const victim = env.addActor();
-  const [pinEffect, other] = await victim.createEmbeddedDocuments("ActiveEffect", [binding, { statuses: ["restrained"] }]);
   const token = { actor: victim, x: 100, y: 100, elevation: 0 };
+  env.game.user.targets = new Set([token]);
+  const activity = { ...pin, id: pin._id, uuid: `${item.uuid}.Activity.${pin._id}`, item, actor: caster, use: async usage => {
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, usage, {}, {}), true);
+    assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, usage, {}), true);
+    await env.Hooks.run("dnd5e.postUseActivity", activity, usage, {});
+    return true;
+  } };
+  env.prompts.push({ index: "1", outcome: "hit" }, { index: "0", outcome: "miss" }, { index: "0", outcome: "hit" });
+  assert.equal(await env.jjk.promptShadowAttack(caster, activity), false);
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 0);
+  assert.equal(await env.jjk.promptShadowAttack(caster, activity), true);
+  assert.equal(env.chat.at(-1).flags.jjk5e.shadowResult, undefined);
+  assert.equal(await env.jjk.promptShadowAttack(caster, activity), true);
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 6);
+  assert.deepEqual(env.errors, []);
+  const result = env.chat.find(entry => entry.flags?.jjk5e?.shadowResult)?.flags.jjk5e.shadowResult;
+  assert.ok(result);
+  assert.equal(result.weapon, sword.uuid);
+  const flags = new Map([["shadowResult", result]]);
+  const card = { id: "binding-result", getFlag: (_scope, key) => flags.get(key), setFlag: async (_scope, key, value) => flags.set(key, value) };
+  assert.equal(await env.jjk.applyShadowResult(card, 0), true);
+  assert.equal(await env.jjk.applyShadowResult(card, 0), false);
+  const pinEffect = victim.effects.find(effect => effect.flags?.jjk5e?.darkBinding);
+  assert.equal(pinEffect.flags.jjk5e.shadowPinWeapon, sword.uuid);
+  assert.equal(victim.system.attributes.hp.value, 50);
+  const [other] = await victim.createEmbeddedDocuments("ActiveEffect", [{ statuses: ["restrained"] }]);
   assert.equal(env.Hooks.call("preUpdateToken", token, { x: 200 }, {}), true);
   env.game.user.isGM = false;
   assert.equal(env.Hooks.call("preUpdateToken", token, { x: 200 }, {}), false);
@@ -504,6 +535,7 @@ test("Dark Binding pins a selected shadow until the shared effect is removed and
   await pinEffect.delete();
   assert.equal(env.Hooks.call("preUpdateToken", token, { y: 200 }, {}), true);
   assert.ok(victim.effects.has(other.id));
+  assert.deepEqual(env.errors, []);
 });
 
 test("Void Steps preserves other invisibility and ends on attacks or using another technique", async () => {

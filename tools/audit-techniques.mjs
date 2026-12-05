@@ -75,8 +75,10 @@ for (const item of pack.documents) {
   if (JSON.stringify(shadowAttacks) !== JSON.stringify(src.doc.flags?.jjk5e?.shadowAttack ?? {}))
     errors.push(`Shadow attack source differs: ${item.name}`);
   for (const [aid, mode] of Object.entries(shadowAttacks)) {
-    if (acts[aid]?.type !== "utility" || !["strike", "mortality", "merciful", "zero"].includes(mode))
+    if (acts[aid]?.type !== "utility" || !["strike", "mortality", "merciful", "zero", "binding"].includes(mode))
       errors.push(`Invalid shadow attack activity: ${item.name} (${aid})`);
+    if (mode === "binding" && ((acts[aid]?.effects?.length ?? 0) || !src.doc.effects?.some(effect => effect.flags?.jjk5e?.darkBinding)))
+      errors.push(`Dark Binding must apply its own pin effect through the GM card: ${item.name}`);
   }
   if (item.type !== "spell") continue;
   const activityList = Object.values(acts);
@@ -234,8 +236,9 @@ const lines = [
   "| Shadows of Mortality · V.6 p. 223 | Conserva la acción gratuita por 1 EM. Un objetivo sorprendido o que aún espera turno en la primera ronda causa crítico en la tirada seleccionada. La tirada especial omite Black Flash sin consumir una marca ajena. | Verificar el gasto, el crítico y la selección del ataque con dnd5e y Midi-QOL. El DJ puede confirmar un crítico que no se deduzca de la iniciativa, por ejemplo al incorporar un combatiente tarde. |",
   "| Merciful Shadow · CT Reversals p. 39 | Conserva 2 EM. Ante un impacto, obtiene la tirada del arma o ataque desarmado elegido sin crear una tarjeta de daño del ataque. Presenta la curación resultante con el bono de EM y admite daño a dos manos de arma versátil. Ante un fallo registra el lanzamiento sin tirar daño. | Confirmar que el objetivo esté al alcance y que el ataque se elija antes de aplicar daño. Los ataques que requieren munición o bonificaciones situacionales pueden necesitar adjudicación. |",
   "| Zero Hour · V.6 p. 223 | El pulso calcula una sola tirada completa del arma o ataque desarmado, añade cuatro veces el modificador de EM y presenta el total necrótico para cada criatura elegible. Mantiene el límite de tres y un uso por asalto por apertura. | Pulsar en iniciativa 20, confirmar visibilidad y aplicar el daño en mesa. Probar con defensas del dominio y armas con más de un componente. |",
+  "| Dark Binding · V.6 p. 223 | Cobra 3 EM por ataque declarado. El jugador registra el arma y el resultado antes del daño. En un impacto el DJ aplica desde la tarjeta un único efecto que registra el arma, impide el movimiento y aplica agarrado y apresado. | Adjudicar el impacto, omitir el daño del arma al acertar y retirar el efecto al sacar el arma como ataque. Comprobar el flujo con Midi-QOL y gestionar el arma en inventario. |",
   "",
-  "El DJ activo puede aplicar el resultado nativo desde la tarjeta, una vez por objetivo registrado. Si Foundry interrumpe la escritura, la tarjeta conserva el estado pendiente para evitar aplicar otra vez un cambio de PG incierto. En la prueba en vivo, comprobar inmunidades al daño necrótico, límites de curación y retirada de objetivos.",
+  "El DJ activo puede aplicar el resultado desde la tarjeta, una vez por objetivo registrado. Si Foundry interrumpe la escritura, la tarjeta conserva el estado pendiente para evitar repetir un cambio incierto. En la prueba en vivo, comprobar inmunidades al daño necrótico, límites de curación y retirada de objetivos.",
   "",
   "La tirada base reutiliza la configuración y el constructor de daño de dnd5e con creación de tarjeta desactivada. La técnica presenta un solo resultado. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/activity/mixin.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/activity/mixin.mjs)",
   "",
