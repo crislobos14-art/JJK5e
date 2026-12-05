@@ -194,7 +194,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "7b326e3695"
+   "rev": "ff02603096",
+   "automationNotes": "Automated: after the line the user falls into Technique Burnout until the end of the next turn (innate technique features are blocked). Objects and structures take maximum damage (GM)."
   }
  },
  "folder": "jTg0Bf76dJeyMkqJ",
@@ -215,7 +216,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Cannon"
+     "technique": "Cursed Cannon",
+     "burnout": true
     },
     "dae": {
      "specialDuration": [

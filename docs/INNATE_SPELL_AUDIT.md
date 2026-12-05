@@ -212,18 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Contractual Recreation (relevo de Claude)
+## Cursed Technique Overhaul — Cursed Cannon (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Contractual Recreation» (Recreation, Quick Spender, Splurge, Contractual Control, Black Friday) y «Construction» (Threefold Affliction); *CT Reversals*, «Contractual Transformation».
+Fuentes: *JJK 5e V.6*, «Cursed Cannon» (Granite Blast, Grape Choux, Dessert Deluge, Maximum: Granita Lusso, Il Gran Dolce); *CT Reversals*, «Cursed Shield».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Black Friday · «You can use *Recreation* and *Contractual Control* at no cursed energy cost within your domain» | El coste se cobraba; la nota pedía al jugador omitir la EM a mano | Flag genérico de dominio `freeInDomain` (nombres de objeto): `activityCost` devuelve 0 mientras el dominio del usuario está abierto | Simulación (`activityCost`) |
-| Threefold Affliction · «create any of your items by spending no cursed energy» | Igual: solo una actividad aparte, sin coste 0 en Construct | `freeInDomain`: Construct, Cursed Creation, Liquid Metal | Datos |
+| Granita Lusso · «After using this, you fall under the effects of Technique Burnout until the end of your next turn» | El efecto de agotamiento no tenía el flag de agotamiento: no bloqueaba nada. Además había que aplicarlo con una segunda actividad | `burnout: true` en el efecto, y se aplica solo al usar la línea (una vez) | Simulación de `postUseActivity` |
+| Il Gran Dolce · «While in Technique Burnout after your domain ends, you cannot use any Innate Technique features other than Granite Blast» | El agotamiento del dominio bloqueaba también Granite Blast | Flag de dominio `burnoutAllows` y `burnoutBlocks(actor, item)` en las puertas de uso: solo vale si el único agotamiento es el del dominio | Simulación |
 
-El daño de los recibos coincide con la tabla (2d6 por tamaño por encima de Diminuto; mitad, derribado y apresado desde Enorme). Sigue en manos del DJ: la naturaleza de cada recibo, los recibos mojados, el recibo aleatorio de la iniciativa 20 y los +2 dados y aciertos seguros de Threefold Affliction.
+Datos revisados sin cambios: el escalado de Granite Blast (2d6 → 6d12), el límite de dados extra (modificador de EM) y el doble de daño de Granita Lusso. Sigue en manos del DJ: el reparto de dados de Grape Choux, el daño máximo a objetos y la CD variable de Cursed Shield.
 
-Pendiente en Foundry real: abrir Black Friday y usar un recibo Grande; el diálogo de uso no debe descontar EM.
+Pendiente en Foundry real: usar Granita Lusso e intentar otra técnica en el mismo turno (debe bloquearse), y comprobar que el efecto expira al final del siguiente turno. Cerrar Il Gran Dolce y comprobar que Granite Blast sigue disponible.
 
 ## Inventario por técnica
 

@@ -903,6 +903,17 @@ function freeInOwnDomain(actor, item) {
 }
 const domainOpen = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "domain" || e.flags?.jjk5e?.domainOpen) && liveWard(e));
 const inBurnout = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e));
+/**
+ * Technique Burnout blocks this item, unless the burnout comes only from a domain whose item lists it in
+ * flags.jjk5e.burnoutAllows (V.6 Il Gran Dolce: «you cannot use any Innate Technique features other than Granite Blast»).
+ */
+function burnoutBlocks(actor, item) {
+  const live = actor?.effects?.filter?.((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e)) ?? [];
+  if (!live.length) return false;
+  if (live.some((e) => e.flags?.jjk5e?.kind !== "burnout")) return true;
+  const name = baseName(item);
+  return !actor.items.some((i) => i.flags?.jjk5e?.domain && i.flags.jjk5e.burnoutAllows?.includes?.(name));
+}
 const zoneEffect = (actor) => actor?.effects?.find((e) => e.flags?.jjk5e?.kind === "zone" || e.flags?.jjk5e?.zone);
 
 /* -------------------------------------------- */
@@ -1366,7 +1377,7 @@ function actionGate(actor,activity,{recheck=false}={}){
   const flags = activity?.item?.flags?.jjk5e;
   if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
       (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
-  if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
+  if (flags?.technique && (techniqueIncapacitated(actor) || burnoutBlocks(actor, activity.item) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
   if (!reversalFollowUpAllowed(actor, activity) || !lapseBlueMoveAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
@@ -1742,7 +1753,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Domain.AmplificationBlocks"));
       return false;
     }
-    if ((activity.item?.flags?.jjk5e?.technique || activity.item?.flags?.jjk5e?.domainActivity === activity.id) && inBurnout(actor)) {
+    if ((activity.item?.flags?.jjk5e?.technique || activity.item?.flags?.jjk5e?.domainActivity === activity.id) && (activity.item?.flags?.jjk5e?.domainActivity === activity.id ? inBurnout(actor) : burnoutBlocks(actor, activity.item))) {
       ui.notifications.warn(t("Notify.Burnout"));
       return false;
     }
@@ -19946,4 +19957,19 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   if (!swap || actor?.documentName !== "Actor") return;
   const next = levelSwapChanges(effect.changes ?? [], swap, actor.system?.details?.level ?? actor.system?.details?.cr);
   if (next) effect.updateSource?.({ changes: next });
+});
+
+/* ======================================================================================================== */
+/*  Cursed Cannon — Granita Lusso leaves you in Technique Burnout                                            */
+/* ======================================================================================================== */
+const GRANITA_LUSSO = "K5tMSDrkCbisKcMD";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== GRANITA_LUSSO) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const source = activity.item?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.burnout);
+  if (!actor?.isOwner || !source || actor.effects.some((e) => e.flags?.[MODULE_ID]?.burnout && e.origin === activity.item.uuid)) return;
+  const data = source.toObject?.() ?? structuredClone(source);
+  delete data._id;
+  actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }])
+    .catch((err) => reportError("granita lusso", err));
 });
