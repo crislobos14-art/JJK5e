@@ -22,7 +22,7 @@ import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVIT
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
-import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
+import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
   PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
@@ -1772,6 +1772,10 @@ function registerActivityHooks() {
       ui.notifications.warn(t("ZeroGravity.Outside"));
       return false;
     }
+    if (isFireHeartPulse(activity) && !fireHeartPulseAllowed(actor, activity)) {
+      ui.notifications.warn(t("FireHeart.Select"));
+      return false;
+    }
     if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
     if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) {
       ui.notifications.warn(t("TrueMutualLove.Unavailable"));
@@ -1915,6 +1919,7 @@ function registerActivityHooks() {
     if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
     if (actor?.isOwner && isTrueMutualLovePulse(activity)) await postTrueMutualLovePulse(actor, activity).catch(err => reportError("True Mutual Love", err));
     if (actor?.isOwner && zeroGravityMode(activity)) await postZeroGravity(actor, activity).catch(err => reportError("Zero Gravity", err));
+    if (actor?.isOwner && isFireHeartPulse(activity)) await postFireHeartPulse(actor, activity).catch(err => reportError("Fire of the Heart", err));
     if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
     if (mimicry) await replicateTechnique(actor, mimicry).catch(err => reportError("Mimicry", err));
     if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id, results?.message, item).catch(err => reportError("Mimicry", err));
@@ -3651,6 +3656,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (!antigravityShieldAllyAllowed(actor, activity)) return false;
   if (!lightFallAllowed(actor, activity)) return false;
   if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) return false;
+  if (isFireHeartPulse(activity) && !fireHeartPulseAllowed(actor, activity)) return false;
   if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
     const plan = abyssUsePlan(actor, activity, usageConfig);
@@ -7158,10 +7164,14 @@ function featCategoryLabel(sub) {
 
 /* ---- Domain sure-hit ---- */
 
+function domainAttackImbued(actor, activity) {
+  return isMeleeWeapon(activity) && activity.item.system?.equipped && !!ownDomainSource(actor, "Domain Expansion: Fire of the Heart");
+}
+
 function applySureHit(actor, config) {
   if (!setting("domainSureHit") || !domainOpen(actor) || game.modules.get("midi-qol")?.active) return;
   const item = config?.subject?.item;
-  if (!item?.flags?.jjk5e?.technique) return;
+  if (!item?.flags?.jjk5e?.technique && !domainAttackImbued(actor, config?.subject)) return;
   if (sureHitBlocked(actor)) return;
   const targets = [...(game.user?.targets ?? [])];
   const state = getDomain(actor);
@@ -7762,7 +7772,7 @@ function registerMidiHooks() {
   // Domain sure-hit: every target of an innate-technique attack is hit.
   const sureHit = (workflow, target) => {
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
-      && workflow.item?.flags?.jjk5e?.technique && !sureHitBlocked(workflow.actor))) return false;
+      && (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity)) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
     if (domainWard(target)) return false;
     return !!state && !!target && insideDomain(state, target);
@@ -11805,6 +11815,63 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 
 const isZeroHourPulse = (activity) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.zeroHourPulse === activity.id;
 
+const isFireHeartPulse = activity => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.fireHeartPulse === activity.id;
+
+function fireHeartPulseAllowed(actor, activity) {
+  return !getDomain(actor)?.incomplete && !!domainPulseStamp(actor) && domainPulseAllowed(actor, activity, "fireHeartPulse");
+}
+
+async function postFireHeartPulse(actor, activity) {
+  const request = await queueCE(actor, async () => {
+    if (!fireHeartPulseAllowed(actor, activity)) return null;
+    const stamp = domainPulseStamp(actor);
+    const targets = [...game.user.targets].map(token => (token.document ?? token).uuid);
+    if (targets.some(uuid => !uuid)) return null;
+    await actor.setFlag(MODULE_ID, "fireHeartPulse", stamp);
+    return { caster: actor.uuid, opening: getDomain(actor).openingId, stamp, targets };
+  });
+  if (!request) return;
+  await chat(actor, `<p><strong>${esc(activity.item.name)}</strong></p><p>${t("FireHeart.Hint", { count: request.targets.length })}</p>
+    <button type="button" data-jjk5e-fire-heart>${t("FireHeart.Apply")}</button>`,
+    { ...privateTo(actor), flags: { [MODULE_ID]: { fireHeartRequest: request } } });
+}
+
+async function applyFireHeartCard(message) {
+  const request = message?.getFlag?.(MODULE_ID, "fireHeartRequest");
+  if (!isActiveGM() || !message.id || !Array.isArray(request?.targets)) return false;
+  return queueDomainWork(async () => {
+    if (message.getFlag(MODULE_ID, "fireHeartStatus")) return false;
+    const caster = await fromUuid(request.caster).catch(() => null);
+    if (!caster || (message.author && !canDirectDomain(message.author, caster))) return false;
+    const state = getDomain(caster);
+    const item = caster.items.find(owned => owned.uuid === state?.domainItemUuid && owned.flags?.[MODULE_ID]?.fireHeartPulse);
+    if (!item || state.incomplete || !domainOpen(caster) || state.openingId !== request.opening || domainPulseStamp(caster) !== request.stamp ||
+        caster.getFlag(MODULE_ID, "fireHeartPulse") !== request.stamp || caster.getFlag(MODULE_ID, "fireHeartApplied") === request.stamp) return false;
+    const targets = domainProfileTargets(caster, [...(game.scenes.get(state.sceneId)?.tokens ?? [])].filter(token => request.targets.includes(token.uuid)));
+    const count = Number(caster.system?.attributes?.prof);
+    if (!targets.length || !Number.isSafeInteger(count) || count < 1) return false;
+    await message.setFlag(MODULE_ID, "fireHeartStatus", "pending");
+    await caster.setFlag(MODULE_ID, "fireHeartApplied", request.stamp);
+    const profile = { name: item.name, damage: `${count}d${ignitionDie(characterLevel(caster))}`, damageType: "fire", save: "none", condition: "none" };
+    const applied = await executeDomainProfile(caster, targets, message.id, profile);
+    if (applied) await message.setFlag(MODULE_ID, "fireHeartStatus", "applied");
+    return applied;
+  });
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-fire-heart]");
+  if (!button) return;
+  if (!isActiveGM()) { button.hidden = true; return; }
+  button.disabled = !!message.getFlag(MODULE_ID, "fireHeartStatus");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await applyFireHeartCard(message); }
+    catch (err) { reportError("Fire of the Heart", err); }
+    finally { button.disabled = !!message.getFlag(MODULE_ID, "fireHeartStatus"); }
+  });
+});
+
 function zeroHourUseAllowed(actor, activity, messageConfig) {
   if (!isZeroHourPulse(activity)) return true;
   if (!domainPulseAllowed(actor, activity, "zeroHourPulse", 3)) {
@@ -12142,15 +12209,16 @@ async function resolveChaosUse(actor, activity) {
   } finally { CHAOS_USE_PENDING.delete(actor.uuid); }
 }
 
-async function executeDomainProfile(actor, targets, requestId) {
+async function executeDomainProfile(actor, targets, requestId, sharedDamageProfile = null) {
   if (!isActiveGM() || typeof requestId !== "string" || requestId.length > 80) return false;
   const state = getDomain(actor), stored = validateDomainProfile(state?.customProfile);
-  const profile = stored && state.incomplete ? incompleteProfile(stored) : stored;
+  const profile = sharedDamageProfile ?? (stored && state.incomplete ? incompleteProfile(stored) : stored);
   const eligible = domainProfileTargets(actor,targets);
   if (!profile || !eligible.length || (state.profileRequests ?? []).includes(requestId)) return false;
   state.profileRequests = [...(state.profileRequests ?? []).slice(-99),requestId];
   await setDomain(actor,state);
   const sharedSimple=new Map();
+  let sharedRoll = null;
   for (const tk of eligible) {
     if (getDomain(actor)?.openingId !== state.openingId) break;
     const target = tk.actor ?? tk.document?.actor;
@@ -12174,8 +12242,9 @@ async function executeDomainProfile(actor, targets, requestId) {
     // Increased Potency (300): domain damage gets extra dice equal to the CE modifier.
     const die = profile.damage.match(/d(\d+)/)?.[1];
     const potency = !state.incomplete && (Number(state.refinement) || 0) >= 300 && ceMod(actor) > 0 && die ? ` + ${ceMod(actor)}d${die}` : "";
-    const roll = await new Roll(reducedDamageDice(profile.damage + potency, actorOutput(actor).tiers)).evaluate();
-    await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({actor}), flavor: esc(profile.name) + (profile.halved ? ` (${t("Domain.ProfileHalved")})` : "") });
+    const roll = sharedRoll ?? await new Roll(reducedDamageDice(profile.damage + potency, actorOutput(actor).tiers)).evaluate();
+    if (!sharedRoll) await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({actor}), flavor: esc(profile.name) + (profile.halved ? ` (${t("Domain.ProfileHalved")})` : "") });
+    if (sharedDamageProfile) sharedRoll = roll;
     if (getDomain(actor)?.openingId !== state.openingId || !domainProfileTargets(actor,[tk]).length) continue;
     let value = Math.max(0, Math.floor(roll.total * (success ? ({half:0.5,none:0,full:1})[profile.onSave] : 1) * (profile.halved ? 0.5 : 1)));
     // V.6: several creatures inside one Simple Domain hit by one area effect: the barrier takes the damage once, and the

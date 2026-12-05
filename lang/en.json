@@ -2588,6 +2588,11 @@
     "AntigravityShield": {
       "ChooseAlly": "While dodging, select one other attacked creature within 5 feet. The GM can confirm Dodge when it has no active effect."
     },
+    "FireHeart": {
+      "Select": "Select eligible creatures inside your active Fire of the Heart at initiative 20, once per round.",
+      "Hint": "Apply the same fire roll to {count} selected creatures. The GM resolves the pulse.",
+      "Apply": "Resolve Fire of the Heart"
+    },
     "ZeroGravity": {
       "Outside": "Select eligible creatures in your active Zero Gravity. Use the pulse once per round at initiative 20.",
       "Apply": "Apply Antigravity",

@@ -2588,6 +2588,11 @@
     "AntigravityShield": {
       "ChooseAlly": "Mientras esquivas, selecciona a otra criatura atacada a 5 pies o menos. El DJ puede confirmar Esquivar si no hay un efecto activo."
     },
+    "FireHeart": {
+      "Select": "Selecciona criaturas elegibles dentro de tu Fire of the Heart activo en iniciativa 20, una vez por asalto.",
+      "Hint": "Aplica la misma tirada de fuego a las {count} criaturas elegidas. El DJ resuelve el pulso.",
+      "Apply": "Resolver Fire of the Heart"
+    },
     "ZeroGravity": {
       "Outside": "Selecciona criaturas elegibles dentro de tu Zero Gravity activo. Usa el pulso una vez por asalto en iniciativa 20.",
       "Apply": "Aplicar Antigravity",

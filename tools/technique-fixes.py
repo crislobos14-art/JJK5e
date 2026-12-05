@@ -9335,6 +9335,20 @@ def blazing_courage_reversal(S):
 TECHNIQUES["_blazing-courage-reversal"] = blazing_courage_reversal
 
 
+def fire_of_the_heart_pulse(S):
+    item = S.get("Domain Expansion: Fire of the Heart", technique="Blazing Courage")
+    pulse = act(item, "XvOjzGkK9xeig97f", "utility", "Initiative 20: Mantle of Courage", "special",
+                target={"affects": {"type": "creature", "choice": True}, "override": True})
+    pulse["description"] = {"chatFlavor": "Choose creatures inside this domain. The GM uses one Mantle of Courage damage roll against all eligible targets without a saving throw."}
+    item["flags"]["jjk5e"]["fireHeartPulse"] = pulse["_id"]
+    free(item, pulse)
+    note(item, "At initiative 20 select creatures in your domain and use the GM card. The pulse uses maximum Ignition and honors domain wards. The sure-hit setting covers equipped melee weapons for eligible targets. The GM adjudicates maximum Ignition weapon damage.")
+    mark(item, "partial")
+
+
+TECHNIQUES["_fire-of-the-heart-pulse"] = fire_of_the_heart_pulse
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

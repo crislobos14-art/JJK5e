@@ -80,7 +80,7 @@ for (const item of pack.documents) {
     if (mode === "binding" && ((acts[aid]?.effects?.length ?? 0) || !src.doc.effects?.some(effect => effect.flags?.jjk5e?.darkBinding)))
       errors.push(`Dark Binding must apply its own pin effect through the GM card: ${item.name}`);
   }
-  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig", "antigravityShieldAlly", "lightFallActivity"]
+  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig", "antigravityShieldAlly", "lightFallActivity", "fireHeartPulse"]
     .filter(key => item.flags?.jjk5e?.[key] || src.doc.flags?.jjk5e?.[key]);
   for (const key of activityHandlers) {
     const aid = item.flags?.jjk5e?.[key];
@@ -347,6 +347,12 @@ const lines = [
   "|---|---|---|",
   "| Freezing Resolve · CT Reversals p. 5 | El gasto usa la característica de EM elegida, con un máximo de dos veces el modificador y un mínimo de 2 EM para ese máximo. El texto cambia la unidad al nivel 6. Aplica 2d6 por cada 2 EM en el tramo base, 2d8 por EM a nivel 6 y 2d10 por EM a nivel 11. | Comprobar los dados en la tirada de arma. El DJ identifica el arma sostenida y aplica la reparación temporal de la hoja. |",
   "| Mantle of Resolve · CT Reversals p. 5 | La acción cuesta 6 EM y requiere Freezing Resolve. El aura conserva el número de dados registrado al aplicarse, permite elegir cualquier criatura y usa la CD de EM. La mitad de daño y el efecto de velocidad 0 se separan según el resultado de la salvación. | El DJ comprueba entrada e inicio de turno en el aura y adjudica cuánto dura la inmovilización. Probar el flujo con y sin Midi-QOL y DAE. |",
+  "",
+  "## Cursed Technique Overhaul — lote 21",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Fire of the Heart · V.6 p. 62 | El pulso gratuito admite criaturas elegidas dentro del dominio. El DJ aplica una tirada compartida con el máximo de Ignition, sin salvación. La tarjeta queda vinculada a la apertura y al asalto y respeta las defensas de dominio. Con el ajuste de impacto garantizado activado, las armas cuerpo a cuerpo equipadas lo reciben contra objetivos elegibles. | Probar el flujo en iniciativa 20 con dnd5e, Midi-QOL y DAE. El DJ aplica el daño de Ignition máximo del arma sostenida e identifica qué armas se llevan realmente en la mano. |",
   "",
   "## Inventario por técnica",
   ""

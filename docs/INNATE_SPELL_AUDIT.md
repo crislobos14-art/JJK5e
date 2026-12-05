@@ -8,8 +8,8 @@
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **37**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **314**.
+- Mecánica configurada; falta prueba Foundry: **38**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **313**.
 
 ## Interpretación
 
@@ -228,6 +228,12 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Freezing Resolve · CT Reversals p. 5 | El gasto usa la característica de EM elegida, con un máximo de dos veces el modificador y un mínimo de 2 EM para ese máximo. El texto cambia la unidad al nivel 6. Aplica 2d6 por cada 2 EM en el tramo base, 2d8 por EM a nivel 6 y 2d10 por EM a nivel 11. | Comprobar los dados en la tirada de arma. El DJ identifica el arma sostenida y aplica la reparación temporal de la hoja. |
 | Mantle of Resolve · CT Reversals p. 5 | La acción cuesta 6 EM y requiere Freezing Resolve. El aura conserva el número de dados registrado al aplicarse, permite elegir cualquier criatura y usa la CD de EM. La mitad de daño y el efecto de velocidad 0 se separan según el resultado de la salvación. | El DJ comprueba entrada e inicio de turno en el aura y adjudica cuánto dura la inmovilización. Probar el flujo con y sin Midi-QOL y DAE. |
 
+## Cursed Technique Overhaul — lote 21
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Fire of the Heart · V.6 p. 62 | El pulso gratuito admite criaturas elegidas dentro del dominio. El DJ aplica una tirada compartida con el máximo de Ignition, sin salvación. La tarjeta queda vinculada a la apertura y al asalto y respeta las defensas de dominio. Con el ajuste de impacto garantizado activado, las armas cuerpo a cuerpo equipadas lo reciben contra objetivos elegibles. | Probar el flujo en iniciativa 20 con dnd5e, Midi-QOL y DAE. El DJ aplica el daño de Ignition máximo del arma sostenida e identifica qué armas se llevan realmente en la mano. |
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
@@ -276,7 +282,7 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Ignition | 1 | utility:Ignition — 1 CE; utility:Ignition — 2 CE; utility:Ignition — 3 CE; utility:Ignition — 4 CE; utility:Ignition — 5 CE; utility:Ignition — 6 CE | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/ignition_frIRVKvBDYwCRUVj.json) |
 | Mantle of Courage | 3 | utility:Mantle on — free action (3 CE); save:Mantle: burn (enters / starts turn) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/mantle-of-courage_zPJOSM22ueBIRL4q.json) |
 | Maximum: Conflagration | 11 | save:Action (10 CE); utility:Severe burns (failed by 5+) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-conflagration_aUswLfL2rRp0CXOG.json) |
-| Domain Expansion: Fire of the Heart | 18 | utility:Expand Domain (20 CE); save:Initiative 20: Mantle of Courage | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-fire-of-the-heart_vGPxt14AJTLy0Gyu.json) |
+| Domain Expansion: Fire of the Heart | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: Mantle of Courage | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-fire-of-the-heart_vGPxt14AJTLy0Gyu.json) |
 
 ### Blood Manipulation (6 spells)
 
