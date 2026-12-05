@@ -3224,6 +3224,7 @@ function onPreRollAttack(config, message) {
   if (summonBonus > 0) addPart(config, String(summonBonus));
   const outer = !!config.advantage;
   let sources = 0;
+  if (!midiActive() && omenAttackAdvantage(actor, game.user?.targets)) { config.advantage = true; sources++; }
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
   // Activities whose attack is always made with advantage (Hyperspeed: Light Beam).
   if ((config?.subject?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(config?.subject?.id)) { config.advantage = true; sources++; }
@@ -7514,6 +7515,12 @@ function midiActive() {
   return !!game.modules.get("midi-qol")?.active;
 }
 
+function omenAttackAdvantage(actor, targets) {
+  const selected = [...(targets?.documents ?? targets ?? [])];
+  return selected.length === 1 && selected[0]?.actor?.statuses?.has?.("frightened") &&
+    actor?.items?.some(item => item.flags?.[MODULE_ID]?.omenFrightenedAttack);
+}
+
 /** Midi 14.7+ hands workflows TokenDocuments (14.8+ always); older builds hand Token placeables. */
 function asToken(t) { return t?.object ?? t ?? null; }
 
@@ -7712,6 +7719,7 @@ function registerMidiHooks() {
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
     const actor = workflow.actor;
+    if (omenAttackAdvantage(actor, workflow.targets)) workflow.advantage = true;
     if ((workflow?.activity?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(workflow?.activity?.id)) workflow.advantage = true;
     if (actor?.getFlag?.(MODULE_ID, "applauseAdvantage")) {
       workflow.advantage = true;

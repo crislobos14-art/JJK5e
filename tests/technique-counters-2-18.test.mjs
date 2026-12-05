@@ -50,6 +50,19 @@ const act = (a, itemName, activityName) => {
 const def = (a, id) => tt.trackersFor(a).find((d) => d.id === id);
 const val = (a, id) => tt.readState(a, def(a, id)).value;
 
+test("Cursed Crows starts at three and preserves both legacy and current counts", () => {
+  const a = actor("Black Bird Manipulation", ["Cursed Crows"]);
+  assert.equal(val(a, "crows"), 3);
+  a.flags.jjk5e.crows = 2;
+  assert.equal(val(a, "crows"), 2);
+  a.flags.jjk5e.crows = 0;
+  assert.equal(val(a, "crows"), 0);
+  a.flags.jjk5e.techTrackers.crows = { value: 5 };
+  assert.equal(val(a, "crows"), 5);
+  a.flags.jjk5e.techTrackers.crows.value = 0;
+  assert.equal(val(a, "crows"), 0);
+});
+
 test("Legacy Lightning Discharge copies still support their global charge counter", async () => {
   const a = actor("Mythical Beast Amber", ["Lightning Discharge"]);
   const bolt = act(a, "Lightning Discharge", /Discharge bolt/), charge = act(a, "Lightning Discharge", /Positive charge/);

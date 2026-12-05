@@ -292,6 +292,66 @@ test("Ryu separates its landing and command, and Banishment offers both paid act
   }
 });
 
+test("Omen of Death grants advantage only against the selected frightened target in native and Midi attacks", async () => {
+  const source = technique("Omen of Death");
+  const [omen] = activities(source);
+  assert.equal(omen.range.value, "30");
+  assert.equal(omen.save.dc.formula, "@jjk.cedc");
+  assert.equal(omen.target.template, undefined);
+  assert.ok(source.effects.every(effect => effect.changes.every(change => !change.key.includes("advantage.attack"))));
+  for (const midi of [false, true]) {
+    const env = createEnv({ settings: { transactionalCE: false } });
+    env.game.modules.get("midi-qol").active = midi;
+    await env.boot();
+    const defender = env.addActor(), other = env.addActor();
+    defender.statuses = new Set(["frightened"]);
+    const actor = env.addActor({ items: [structuredClone(source)] });
+    const attack = async (attacker, ...tokens) => {
+      const targets = new Set(tokens.map(target => ({ actor: target })));
+      if (midi) {
+        const workflow = { actor: attacker, activity: { type: "attack" }, targets };
+        await env.Hooks.run("midi-qol.preAttackRoll", workflow);
+        return workflow.advantage === true;
+      }
+      env.game.user.targets = targets;
+      const config = { subject: { actor: attacker } };
+      env.jjk.onPreRollAttack(config, {});
+      return config.advantage === true;
+    };
+    assert.equal(await attack(actor, defender), true);
+    assert.equal(await attack(actor, other), false);
+    assert.equal(await attack(actor, defender, other), false);
+    assert.equal(await attack(other, defender), false);
+    assert.deepEqual(env.errors, []);
+  }
+});
+
+test("White Bird charges two CE per crow, caps both abilities, and grants no blanket save advantage", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("White Bird Manipulation");
+  const actor = env.addActor({ items: [structuredClone(source)], flags: { jjk5e: { ceAbility: "wis" } },
+    system: { abilities: { wis: { value: 16 }, cha: { value: 20 } } } });
+  const item = actor.items.find(owned => owned.name === source.name);
+  const activity = id => ({ ...item.system.activities[id], id, item, actor });
+  const conversion = activity("xX0DRqjTwBBubzWs"), heal = activity("R0kHEutSLm5A1lhi"), ward = activity("5gTuY25jFc5kAy7E");
+  const quote = (subject, scaling) => env.jjk.activityEnergyProfile(actor, subject, { scaling });
+  assert.equal(quote(conversion, 2).cost, 6);
+  assert.equal(quote(conversion, 3).blocked, "invalid");
+  assert.equal(quote(heal, 5).cost, 6);
+  assert.equal(quote(heal, 6).blocked, "invalid");
+  assert.deepEqual([heal.healing.number, heal.healing.denomination, heal.healing.scaling.number], [1, 8, 1]);
+  assert.equal(heal.range.units, "spec");
+  assert.equal(ward.target.template, undefined);
+  assert.deepEqual(source.effects.find(effect => effect._id === ward.effects[0]._id).changes, []);
+  for (const name of ["Bird Strike", "Domain Expansion: Black Mahakala"]) {
+    const save = activities(technique(name)).find(entry => entry.type === "save");
+    assert.equal(save.save.dc.formula, "@jjk.cedc");
+    assert.equal(save.damage.onSave, "half");
+    assert.equal(save.effects[0].onSave, false);
+  }
+});
+
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
   const env = createEnv();
   await env.boot();

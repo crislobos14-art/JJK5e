@@ -8,8 +8,8 @@
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **32**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **319**.
+- Mecánica configurada; falta prueba Foundry: **34**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **317**.
 
 ## Interpretación
 
@@ -194,6 +194,15 @@ Los hooks se contrastaron con [Midi-QOL](https://raw.githubusercontent.com/tposn
 
 El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/data/activity/attack-data.mjs) y [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/data/activity/attack-data.mjs).
 
+## Cursed Technique Overhaul — lote 17
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| Cursed Crows y Raven’s Eye · V.6 pp. 57–58 | El contador empieza con tres cuervos y conserva los valores previos, incluido cero. Raven’s Eye sigue leyendo el contador para la Percepción pasiva. | El DJ identifica a los cuervos disponibles y adjudica su control, la visión a través de ellos y la ceguera. Comprobar la preparación de Percepción al importar fichas antiguas. |
+| Omen of Death · V.6 p. 57 | La salvación inicial usa la CD de EM y se dirige a criaturas elegidas a 30 pies. Los ataques contra un único objetivo asustado reciben ventaja nativa y con Midi-QOL. | Probar la selección de objetivos visibles y la repetición de la salvación al final del turno. Resolver ataques con varios objetivos según la condición de cada uno. |
+| Bird Strike y Black Mahakala · V.6 p. 58 | Las actividades usan la CD de EM. Bird Strike conserva 8 EM, 10d10 necrótico en fallo, mitad en éxito y la extremidad en fallo. El pulso gratuito conserva tres objetivos como máximo. | El DJ valida el alcance de vuelo desde el cuervo, la pérdida del cuervo y el pulso del dominio en iniciativa 20. Verificar el daño y las extremidades en Foundry. |
+| White Bird Manipulation · CT Reversals p. 3 | La conversión cuesta 2 EM por cuervo y la curación usa 1d8 por EM con el tope del manual. La protección es un marcador sin ventaja general. La curación y la protección toman a la paloma como referencia. | El DJ confirma las cantidades, el consumo de la paloma, las distancias, las salvaciones contra miedo y encanto, la estabilización y la supresión temporal. |
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
@@ -223,8 +232,8 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Cursed Crows | 1 | utility:Action (1 CE); utility:See through a crow (Action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-crows_y3LBulYKMnbDwSNs.json) |
 | Omen of Death | 3 | save:Bonus Action | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/omen-of-death_aCWMUrg04UP5kxwC.json) |
 | Raven’s Eye | 6 | utility:Bonus Action | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/raven-s-eye_VRx1ByQ8bVhRmbdx.json) |
-| Bird Strike | 11 | save:Action (8 CE); utility:Damaged limb (d6) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/bird-strike_9Q2ddIFWSmNrpEH8.json) |
-| Domain Expansion: Black Mahakala | 18 | utility:Expand Domain (20 CE); save:Initiative 20: Bird Strike ×3 (free) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-black-mahakala_Ao4mm1RP1nEiYzPS.json) |
+| Bird Strike | 11 | save:Action (8 CE); utility:Damaged limb (d6) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/bird-strike_9Q2ddIFWSmNrpEH8.json) |
+| Domain Expansion: Black Mahakala | 18 | utility:Expand Domain (20 CE); save:Initiative 20: Bird Strike ×3 (free) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-black-mahakala_Ao4mm1RP1nEiYzPS.json) |
 
 ### Black Box (4 spells)
 

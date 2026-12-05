@@ -9197,6 +9197,46 @@ def auspicious_beast_rule_fixes(S):
 TECHNIQUES["_auspicious-beast-rule-fixes"] = auspicious_beast_rule_fixes
 
 
+def black_bird_rule_fixes(S):
+    omen = S.get("Omen of Death")
+    aura = omen["system"]["activities"]["7iJWff7wrgkdEqqV"]
+    aura["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    aura["range"] = _r(30)
+    aura["target"] = {"affects": {"type": "creature", "choice": True}, "override": True}
+    aura["description"] = {"chatFlavor": "Select the creatures you choose and can see within 30 feet. Repeat the Wisdom save at the end of each frightened creature's turn."}
+    omen["flags"]["jjk5e"]["omenFrightenedAttack"] = True
+    omen["effects"] = [effect for effect in omen["effects"] if effect["_id"] != "OKxju1r5JOULV0H9"]
+    note(omen, "Use your CE save DC to frighten the chosen visible creatures. When exactly one frightened target is selected, your attack has advantage regardless of who caused the condition.")
+
+    for name, activity_id in [("Bird Strike", "QwWYu4v3lWvMwTb9"), ("Domain Expansion: Black Mahakala", "iMFF4Zfh88cqKlZ3")]:
+        strike = S.get(name)
+        strike["system"]["activities"][activity_id]["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+        note(strike, "Resolve the Dexterity save and apply the limb roll only on failure. The GM confirms the crow's flying range and records its death after the strike. In Black Mahakala, use up to three targets at initiative 20 with no CE cost.")
+        mark(strike, "partial")
+
+    white = S.get("White Bird Manipulation")
+    white["system"]["source"].update({"book": "CT Reversals", "page": "3"})
+    conversion = white["system"]["activities"]["xX0DRqjTwBBubzWs"]
+    heal = white["system"]["activities"]["R0kHEutSLm5A1lhi"]
+    cost(white, conversion, 2, 2, "max(0, @jjk.cemod)")
+    cost(white, heal, 1, 1, "max(0, 2 * @jjk.cemod)")
+    white["flags"]["jjk5e"]["ceModCaps"] = {conversion["_id"]: 2, heal["_id"]: 2}
+    conversion["description"] = {"chatFlavor": "Choose up to your CE modifier in crows at 2 CE each. Record the converted birds as doves. They cannot be used for Bird Strike."}
+    heal["range"] = {"units": "spec", "override": True}
+    heal["description"] = {"chatFlavor": "Choose a creature within 5 feet of the sacrificed dove. Roll 1d8 healing per CE spent, up to twice your CE modifier in CE."}
+    ward = white["system"]["activities"]["5gTuY25jFc5kAy7E"]
+    ward["range"] = {"units": "spec", "override": True}
+    ward["target"] = {"affects": {"type": "ally", "choice": True}, "override": True}
+    ward["description"] = {"chatFlavor": "Mark allies within 30 feet of the dove. Apply advantage only against being charmed or frightened. Adjudicate stabilization and suppression at the table."}
+    effect = next(e for e in white["effects"] if e["_id"] == "1DOcTG47upVk4RHo")
+    effect["changes"] = []
+    note(white, "Track crows and doves separately. Measure healing and ward distances from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.")
+    mark(white, "partial")
+
+
+TECHNIQUES["_black-bird-rule-fixes"] = black_bird_rule_fixes
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

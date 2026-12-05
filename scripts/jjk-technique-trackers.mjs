@@ -55,7 +55,7 @@ export const TRACKERS = {
       "Reciben 1 de daño por cada punto que una criatura saque por encima de tu CD; recuperan 1 al empezar tu turno salvo a 0."]
   }],
   "Black Bird Manipulation": [{
-    id: "crows", kind: "count", label: ["Crows", "Cuervos"], max: () => 99,
+    id: "crows", kind: "count", label: ["Crows", "Cuervos"], max: () => 99, start: 3,
     hint: ["Crows you currently have. Raven's Eye (6th) adds +1 passive Perception per crow.",
       "Cuervos que tienes ahora. Raven's Eye (nivel 6) suma +1 a Percepción pasiva por cuervo."]
   }],
@@ -229,7 +229,9 @@ export function readState(actor, def) {
   }
   if (def.kind === "stars") return { counts: Object.fromEntries(def.names.map((n) => [n, clamp(Number(raw.counts?.[n]) || 0, 0, max)])), max, s };
   if (def.kind === "toggles") return { on: def.names.map((_, i) => raw.on?.[i] !== false), s };
-  const fallback = Number.isFinite(def.start) ? def.start : def.start === "full" || def.kind === "meter" ? max : 0;
+  const legacyCrows = def.id === "crows" ? actor?.getFlag?.(ID, "crows") : undefined;
+  const fallback = typeof legacyCrows === "number" && Number.isFinite(legacyCrows) ? legacyCrows :
+    Number.isFinite(def.start) ? def.start : def.start === "full" || def.kind === "meter" ? max : 0;
   const value = clamp(Number.isFinite(Number(raw.value)) && raw.value !== undefined ? Number(raw.value) : fallback, 0, max ?? 99);
   return { value, max, active: !!raw.active, s };
 }
@@ -309,6 +311,13 @@ async function write(actor, def, data) {
   trackerUpdate(actor, def, data, updates);
   await actor.update(updates);
   return true;
+}
+
+function initializeCrows(actor) {
+  const def = defOf(actor, "crows");
+  if (def && writer(actor) && actor.getFlag(ID, FLAG)?.crows?.value == null) {
+    return write(actor, def, { ...(actor.getFlag(ID, FLAG)?.crows ?? {}), value: readState(actor, def).value });
+  }
 }
 
 function trackerUpdate(actor, def, data, updates) {
@@ -950,15 +959,20 @@ Hooks.once("ready", () => {
   Hooks.on("createActiveEffect", (effect) => { onCondition(effect).catch(() => null); });
   Hooks.on("deleteActiveEffect", (effect) => { onConcentrationEnded(effect).catch(() => null); });
   for (const actor of game.actors ?? []) {
+    Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err));
     if (!writer(actor) || !trackersFor(actor).some((d) => d.itemUses)) continue;
     migrateItemCounters(actor).then(() => syncDeadlyMiracle(actor)).catch(() => null);
   }
   Hooks.on("createItem", (item) => {
     const actor = item?.parent;
     if (actor?.documentName !== "Actor" || !writer(actor)) return;
+    if (item.flags?.[ID]?.technique === "Black Bird Manipulation") {
+      Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err));
+    }
     const miracles = defOf(actor, "miracles");
     if (item.effects?.get?.(DEADLY_MIRACLE_FX) || (miracles && usesItem(actor, miracles) === item)) syncDeadlyMiracle(actor).catch(() => null);
   });
+  Hooks.on("createActor", actor => Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err)));
   Hooks.on("updateItem", (item, changes) => {
     const actor = item?.parent;
     if (!actor || !foundry.utils.hasProperty(changes ?? {}, "system.uses") || !writer(actor)) return;
