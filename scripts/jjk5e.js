@@ -14609,6 +14609,15 @@ function resolveOverTimeDC(effect, data) {
       upd["duration.units"] = "rounds";
     } else upd["duration.rounds"] = rounds;
   }
+  if (Array.isArray(effect.flags?.jjk5e?.durationByLevel)) {
+    // [[level, rounds], …]: the highest tier the caster has reached (Hunger of the Accursed: 1 hour, 24 hours at 6th).
+    const level = Number(originLevel(effect)) || 0;
+    const tier = effect.flags.jjk5e.durationByLevel.filter(([lv]) => level >= Number(lv)).at(-1);
+    if (tier) {
+      if (fxV14()) { upd["duration.value"] = Number(tier[1]); upd["duration.units"] = "rounds"; }
+      else upd["duration.rounds"] = Number(tier[1]);
+    }
+  }
   if (effect.flags?.jjk5e?.durationPerScaling) {
     // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
     const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
@@ -20580,10 +20589,13 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 
 /* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */
 Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
-  const per = Number(activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id]);
+  // A number: feet per scaling value (Cursed Fog). { base, per }: base feet + per feet for each extra step (Storm Creation).
+  const rule = activity?.item?.flags?.[MODULE_ID]?.radiusPerStep?.[activity?.id];
+  const per = Number(typeof rule === "object" ? rule?.per : rule);
   if (!(per > 0) || !activity.target?.template?.type) return;
-  const value = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
-  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(per * value) });
+  const extra = Math.max(0, Number(usageConfig?.scaling) || 0);
+  const size = typeof rule === "object" ? (Number(rule.base) || 0) + per * extra : per * (1 + extra);
+  updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(size) });
 });
 
 /* ======================================================================================================== */

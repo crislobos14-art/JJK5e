@@ -259,3 +259,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Voracity:** Digestion abarata Hunger of the Accursed y Regurgitation (`costWithItem`).
 - **Auditoría global, lote 1:** `selfEffects` (Storm Creation), `jinUse` y `loseAll` (Fa Jin), escalado de Soul Alteration y Curse Restoration.
 - **Auditoría global, lote 2:** dados de Hellscape, Transmute Aether, Air Brush y Oomukade Banzai; percepción de temblores de Dowsing Vibrations.
+- **Auditoría global, lote 3:** topes de escalado como valor (1 + EM extra); `radiusPerStep` con base; `durationByLevel`; Wind Scythe desde Floating Tool; plantillas de Supernova y Bites the Dust.

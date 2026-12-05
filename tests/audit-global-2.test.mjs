@@ -34,3 +34,60 @@ test("Dowsing Vibrations: tremorsense 100/150/200/300 ft by level", () => {
   const at = (lvl) => Function("floor", "min", `return ${ch.value.replaceAll("@details.level", lvl)}`)(Math.floor, Math.min);
   assert.deepEqual([1, 6, 11, 18].map(at), [100, 150, 200, 300]);
 });
+
+test("Wind Scythe from a Floating Tool costs 1 more CE and keeps the level dice", () => {
+  const d = byName(techs, "Wind Scythe");
+  assert.equal(d.flags.jjk5e.ceCosts.WindScytheFloat1, 4);
+  assert.deepEqual(d.flags.jjk5e.dmgScale.WindScytheFloat1, d.flags.jjk5e.dmgScale.FFSv2ilzd3aMzoWD);
+});
+
+import { createEnv } from "./harness/foundry-mock.mjs";
+test("Hunger of the Accursed: devoured abilities last 1 hour, 24 hours from 6th level", async () => {
+  const env = createEnv();
+  await env.boot();
+  const d = byName(techs, "Hunger of the Accursed");
+  const fx = d.effects.find((e) => e.name === "Devoured ability");
+  const rounds = (level) => {
+    const a = env.addActor({ type: "character", name: `V${level}`, system: { details: { level } }, items: [{ name: d.name, type: "feat", flags: d.flags }] });
+    const item = [...a.items].find((i) => i.name === d.name);
+    let out = {};
+    env.jjk.resolveOverTimeDC({ parent: a, flags: fx.flags, origin: item.uuid, changes: fx.changes, _source: { changes: fx.changes }, updateSource: (u) => { out = u; } }, { changes: fx.changes });
+    return out["duration.value"] ?? out["duration.rounds"];
+  };
+  assert.equal(rounds(5), 600);
+  assert.equal(rounds(6), 14400);
+});
+
+test("Supernova: orb within 30 ft, 10-ft explosion; Bites the Dust: 20-ft blast, up to ⌈prof/2⌉ extra CE", () => {
+  for (const a of Object.values(byName(feats, "Supernova").system.activities)) {
+    assert.equal(a.range.value, "30");
+    assert.equal(a.target.template.size, "10");
+  }
+  const bd = byName(feats, "Maximum: Bites the Dust").system.activities["3uRL0UCei479AbzW"];
+  assert.equal(bd.target.template.size, "20");
+  assert.equal(bd.consumption.scaling.max, "1 + ceil(@prof / 2)");
+});
+
+test("Scaling max is the scaling value (1 + extra CE) where the manual says «additional CE up to N»", () => {
+  const max = (list, name, id) => byName(list, name).system.activities[id].consumption.scaling.max;
+  const M = "1 + max(@abilities.wis.mod, @abilities.cha.mod)";
+  assert.equal(max(techs, "Granite Blast", "GRtFwNVKyLM2wqbq"), M);
+  assert.equal(max(techs, "Granite Blast", "awxsvgBcsMNap7x9"), M);
+  assert.equal(max(techs, "Maximum: Granita Lusso", "K5tMSDrkCbisKcMD"), M);
+  assert.equal(max(techs, "Madness Enhancement", "G0keUGeOLwqn2zt8"), "1 + @prof");
+  assert.equal(max(techs, "Mythical Beast Amber Release", "mF6qqggdpt7QB4d9"), "5");
+  assert.equal(max(techs, "Storm Creation", "r4vulKLiD0Z95JXC"), "1 + @prof");
+  assert.equal(max(feats, "Offensive Shunt", "acmaIpHw7Z4eipIV"), "1 + @prof * floor(min(@details.level, 6) / 6)");
+});
+
+test("Storm Creation radius: 10 ft + 5 ft per extra CE", async () => {
+  const env = createEnv();
+  await env.boot();
+  const d = byName(techs, "Storm Creation");
+  const a = env.addActor({ type: "npc", name: "Storm", items: [{ name: d.name, type: "feat", flags: d.flags }] });
+  const item = [...a.items].find((i) => i.name === d.name);
+  let changes = null;
+  const act = { id: "r4vulKLiD0Z95JXC", item, actor: a, target: { template: { type: "radius", size: "10" } }, updateSource: (c) => { changes = c; } };
+  env.Hooks.call("dnd5e.preActivityConsumption", act, { scaling: 2 }, {});
+  assert.equal(changes?.["target.template.size"], "20");
+});

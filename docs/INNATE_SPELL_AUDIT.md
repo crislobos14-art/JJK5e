@@ -212,17 +212,23 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Auditoría global de técnicas — lote 2 (Claude)
+## Auditoría global de técnicas — lote 3 (Claude)
 
-Barrido de dados y alcances: se compararon los dados y los «aumenta a … en el nivel N» de cada descripción (*JJK 5e V.6*) con las actividades, `dmgScale` y fórmulas por nivel del pack. Las tablas de grado de dado (d10 → d12 → 2d8) y los ejemplos se descartaron.
+Barridos de costes, duraciones, alcances y topes de escalado contra *JJK 5e V.6*. En dnd5e, `consumption.scaling.max` es el **valor** máximo del escalado (1 + EM extra), así que «EM adicional hasta N» se escribe `1 + N`.
 
 | Técnica | Fallo | Arreglo |
 |---|---|---|
-| Disaster Flames (dote Hellscape) | La salvación de la lava hacía 10d8 y no existían los dos ataques de lava. | La salvación pasa a 8d8 (al entrar o empezar el turno en la lava); nueva actividad de ataque de 10d8 a 60 pies. |
-| Cursed Transmutation (dote Transmute Aether) | Faltaba el daño de los cubos pequeños. | Nueva actividad de 10d4 necrótico. |
-| Esoteric Art (dote Air Brush) | El ataque no subía a 4d10 en el 6.º ni a 5d10 en el 11.º, y figuraba como acción. | `dmgScale` y activación especial (sustituye un ataque). |
-| Centipede Shroud (Oomukade Banzai) | Faltaba el +2d10 a los ataques contra criaturas apresadas por los ciempiés. | Nueva actividad de daño adicional (perforante, el manual no da el tipo). |
-| Centipede Shroud (dote Dowsing Vibrations) | El efecto daba el +2 al ataque pero no la percepción de temblores. | Percepción de temblores de 100, 150, 200 y 300 pies según nivel. |
+| Cursed Cannon | Granite Blast, Grape Choux y Granita Lusso permitían 1 EM extra menos que el mod. de EM. | Tope `1 + mod. de EM`. |
+| Faceless God | Madness Enhancement permitía 1 EM extra menos que la competencia. | Tope `1 + competencia`. |
+| Mythical Beast Amber | Cursed Beam permitía 3 EM extra en vez de 4. | Tope 5. |
+| Teleportation (dote Offensive Shunt) | Tope de un paso menos y escalado disponible antes del 6.º. | `1 + competencia` desde el 6.º. |
+| Disaster Storms | Storm Creation dejaba gastar 2 EM de más y el radio no crecía. | Tope `1 + competencia`; `radiusPerStep` acepta `{ base, per }` (10 pies + 5 por EM extra). |
+| Tool Manipulation | Wind Scythe desde una Floating Tool (+1 EM) no existía. | Actividad de 4 EM con los mismos dados por nivel. |
+| Voracity | Las habilidades devoradas duraban 1 hora siempre; el manual da 24 horas desde el 6.º. | Nuevo `flags.jjk5e.durationByLevel` (`[[nivel, rondas], …]`). |
+| Blood Manipulation (dote Supernova) | La esfera tenía alcance 10 pies y sin plantilla. | Alcance 30 pies y explosión de 10 pies de radio. |
+| Explosive Flesh (dote Bites the Dust) | Sin plantilla de 20 pies y tope `floor(competencia / 2)` en vez de 1 + mitad redondeada hacia arriba. | Plantilla de 20 pies y tope `1 + ceil(competencia / 2)`. |
+
+Revisado sin cambio: Ritual Dance (el manual da la EM total), Devastating Barrage (total hasta el mod.), Epic Solo y Fate Manipulation (redacción ambigua). Glass Weakening y Midnight Armor son de Black Box, en manos de Codex.
 
 ## Inventario por técnica
 
@@ -947,7 +953,7 @@ Barrido de dados y alcances: se compararon los dados y los «aumenta a … en el
 |---|---:|---|---|---|
 | Guided Control | 1 | utility:Imbue held tool (1 CE per hour, up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/guided-control_st3cozIWTsDaaE5B.json) |
 | Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE with Floating Tool Improvement); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
-| Wind Scythe | 6 | save:Action (3 CE); utility:11th: knocked prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
+| Wind Scythe | 6 | save:From an imbued tool you hold (3 CE); utility:11th: knocked prone; save:From a Floating Tool within 60 ft (4 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
 | Combat Tool Improvement | 6 | utility:Tool guard (reaction): +AC by size; heal:Tool guard: reduce damage (2d6 medium) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/combat-tool-improvement_tqugDcnrPlxkDgBx.json) |
 | Tool Mastery | 11 | utility:Command two Floating Tools (bonus action); utility:Grant advantage to an attack with your imbued tool (reaction) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/tool-mastery_c2w7ELQ8oGbTnvyF.json) |
 | Domain Expansion: Tsukumogami Spirit World | 18 | utility:Expand Domain (20 CE); utility:Domain: others' weapon attacks miss; utility:Initiative 20: all Floating Tools attack (or Wind Scythe) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-tsukumogami-spirit-worl_zZKvJON3anKgwIvl.json) |

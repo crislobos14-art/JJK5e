@@ -38,14 +38,24 @@
      }
     },
     "range": {
-     "value": "10",
-     "units": "ft"
+     "value": "30",
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": ""
+     },
+     "template": {
+      "type": "radius",
+      "size": "10",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "override": true,
+     "prompt": true
     },
     "duration": {
      "units": "inst"
@@ -105,14 +115,24 @@
      }
     },
     "range": {
-     "value": "10",
-     "units": "ft"
+     "value": "30",
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": ""
+     },
+     "template": {
+      "type": "radius",
+      "size": "10",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "override": true,
+     "prompt": true
     },
     "duration": {
      "units": "inst"
@@ -178,7 +198,7 @@
    ],
    "automationNotes": "Each orb costs 5 CE and 5 HP (up to prof orbs); use once per orb.",
    "automation": "automated",
-   "rev": "295e6a0777"
+   "rev": "897911cd7a"
   }
  },
  "effects": [

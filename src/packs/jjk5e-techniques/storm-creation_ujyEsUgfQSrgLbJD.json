@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "3 + @prof"
+      "max": "1 + @prof"
      },
      "spellSlot": false
     },
@@ -139,7 +139,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "80a5537828",
+   "rev": "6b8e7758d5",
    "blockedBy": {
     "names": [
      "Sunny Day"
@@ -149,6 +149,12 @@
     "r4vulKLiD0Z95JXC": [
      "u4oWmeI1HnqO2pfa"
     ]
+   },
+   "radiusPerStep": {
+    "r4vulKLiD0Z95JXC": {
+     "base": 10,
+     "per": 5
+    }
    }
   }
  },

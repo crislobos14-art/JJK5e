@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "1 + max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -92,7 +92,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "1 + max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -218,7 +218,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "08dc3c42ef",
+   "rev": "b77563edaa",
    "activityFeature": {
     "awxsvgBcsMNap7x9": "Grape Choux"
    }
