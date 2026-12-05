@@ -229,3 +229,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Heart Catch:** ids nuevos de actividad/efecto deterministas (16 caracteres legibles) cuando se crean con packedit.
 - **Overhaul Illusive Mirage:** escalado por nivel con fórmula `1 + min(1, floor(@details.level / 6)) * (mod - 1)` y `target.affects.count = @scaling`.
 - **Overhaul Inverse:** `invertDamage` en `dnd5e.calculateDamage` reescala `damages` (sin curación) según los efectos «Inverse»/«Inverse (quick)» del objetivo y «Power Inversion» del actor asociado al mensaje.
+- **Overhaul Laplace's Demon:** las dotes también usan `needsEffect` para beneficios que dependen de un estado de la técnica.

@@ -212,18 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Inverse (relevo de Claude)
+## Cursed Technique Overhaul — Laplace's Demon (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Inverse» (Inversion, Extreme Opposites, Break the Strong, Quick Inversion, Synesthesia); *CT Reversals*, «Power Inversion». No tiene dotes propias en V.6.
+Fuentes: *JJK 5e V.6*, «Laplace's Demon» (Demonic Intellect, Future and Past, Overload, Imaginary Demon Brain, Laplace Threshold) y sus dotes (Combat IQ, Hyper-Intellect, Calculate Scenario); *CT Reversals*, «Chaos Theory» y «Butterfly Effect».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Inversion · «damage limit equals your proficiency bonus times your Cursed Energy score, and the threshold … times your Cursed Energy modifier» | El efecto Inverse estaba vacío: el daño recibido no se invertía | En `dnd5e.calculateDamage`, con Inverse activo el daño por encima del umbral pierde el umbral y el de debajo pasa a límite − daño (sin cambios si sale negativo). Se reparte entre los tipos de daño | Ejemplos del manual (90 → 70, 10 → 90) y simulación |
-| Power Inversion · «when you deal damage, it is modified based on a set damage limit and a threshold» | El efecto estaba vacío | La misma aritmética sobre el daño que aplica el usuario desde su tarjeta | Ejemplo del manual (100 → 80) |
+| Demonic Intellect · «You can spend 2 CE to take an action as a reaction» (mientras dura el overclock) | La reacción se usaba sin activar Demonic Intellect | `needsEffect: Overclocked` | Simulación |
+| Dote Combat IQ · «when using Demonic Intellect … You can spend 1 CE to gain an additional reaction» | Igual | `needsEffect: Overclocked` | Simulación |
 
-Sigue en manos del DJ: Extreme Opposites (el manual no dice si va antes o después de la inversión), las ventajas de Break the Strong, las reacciones extra de Quick Inversion y los sentidos del dominio. Con daño que no pasa por `calculateDamage` (escrito directo en la hoja) no hay inversión.
+Datos revisados sin cambios: Future and Past (tiradas de adivinación automáticas desde la 2.23.1), Overload, Imaginary Demon Brain, el −2 acumulable del dominio, Chaos Theory (INT al ataque en vez de bajar la CA) y Butterfly Effect. Sigue en manos del DJ: la dote 2000 IQ de Demonic Intellect, los +1 de INT de Hyper-Intellect a niveles 6, 11 y 18 (hoy solo suma +3), y el resto de Combat IQ y Calculate Scenario.
 
-Pendiente en Foundry real: activar Inverse y aplicar un golpe pequeño y otro grande desde la tarjeta. Con Power Inversion, golpear a un PNJ y comprobar el daño final.
+Pendiente en Foundry real: intentar la reacción sin y con Demonic Intellect activo.
 
 ## Inventario por técnica
 
