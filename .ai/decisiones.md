@@ -211,3 +211,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Dark Claw:** el dado extra de Brutal Claws es una fórmula por nivel en el bonus `mwak`; Absorbing Claws cura en `dnd5e.rollDamageV2` el total tirado.
 - **Overhaul Disaster Flames:** `flags.jjk5e.volcanoes` en el actor cuenta volcanes (crear: 1 + `usageConfig.scaling`, límite `ceMod`; erupción: −1, bloqueada a 0).
 - **Overhaul Disaster Storms:** exclusión Sunny Day ↔ Storm Creation/Divine Storm Sovereign con `blockedBy` (nombres de efecto `Sunny Day` y `Storm Creation (caster)`).
+- **Overhaul Disaster Tides:** Water Defensive Ring con `blockedBy` sobre su propio efecto.
