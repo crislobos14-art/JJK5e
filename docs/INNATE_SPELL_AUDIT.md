@@ -212,17 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Pain Killer (relevo de Claude)
+## Cursed Technique Overhaul — Paralyzing Gaze (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Pain Killer» (Pain Killer, Practiced Hands, Pain Breaker, Analgesic, Medical Clinic) y sus dotes (Long Lasting Medicine, Maximum: Panacea, Dull Pain); *CT Reversals*, «Killer Pain / Pain Maker».
+Fuentes: *JJK 5e V.6*, «Paralyzing Gaze» (Immobilizing Eyes, Peripheral Vision, Reactive Eye Movement, Maximum: Paralyzing Gaze, Chamber of Fractured Reflections) y sus dotes (Destructive Gaze, Immobilized Limbs, Eye Drops); *CT Reversals*, «Energizing Gaze».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Killer Pain · «spend CE up to your CE modifier to cause them to take 5 additional psychic damage from any source of damage for every 2 CE spent» | El efecto estaba vacío; el valor de escalado llegaba al modificador entero (hasta 2 × modificador de EM) | Valor máximo ⌊modificador / 2⌋. El efecto `killerPain` añade 5 psíquico por paso a cada daño, en `preCalculateDamage` (así cuentan las resistencias) | Simulación |
+| Peripheral Vision · «you instead spend a Full-Turn Action … to affect a number of creatures up to your Cursed Energy modifier, spending 1 CE for every creature beyond the first» | Era una acción normal de 1 EM con tantos objetivos como el modificador, aunque se pagara menos | Acción de turno completo; 2 EM por la primera criatura (el coste de Immobilizing Eyes) + 1 por cada extra; un objetivo por valor de escalado | Datos y test |
 
-Datos revisados sin cambios: Pain Killer, Practiced Hands, Analgesic, el dominio y las dotes Long Lasting Medicine y Dull Pain. Sigue en manos del DJ: detener el daño continuo, quitar condiciones con Pain Breaker, Panacea (quedarse a 10 PG) y los extras de Pain Maker.
+Datos revisados sin cambios: Immobilizing Eyes (los usos del objeto son los PG de los ojos), Reactive Eye Movement, el Máximo, Energizing Gaze y las dotes Destructive Gaze, Immobilized Limbs y Eye Drops. Sigue en manos del DJ: el daño a los ojos según cuánto supere la salvación y el cambio de objetivo del dominio.
 
-Pendiente en Foundry real: aplicar Killer Pain con valor 2 y golpear al objetivo desde una tarjeta: debe sumar 10 psíquico.
+Pendiente en Foundry real: usar Peripheral Vision con valor 3 en combate: 4 EM, 3 objetivos y que gaste la acción, la acción adicional y el movimiento.
 
 ## Inventario por técnica
 

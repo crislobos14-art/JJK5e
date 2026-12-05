@@ -63,9 +63,9 @@
     "name": "Gaze at several (full turn, +1 CE per extra creature)",
     "sort": 100000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement)",
      "override": true
     },
     "consumption": {
@@ -84,7 +84,7 @@
     "target": {
      "affects": {
       "type": "creature",
-      "count": "max(@abilities.wis.mod, @abilities.cha.mod)",
+      "count": "@scaling",
       "choice": true
      },
      "override": true
@@ -151,7 +151,7 @@
   "jjk5e": {
    "ceCosts": {
     "DTINx1WfX2xsnk4f": 1,
-    "By1iifz3o9klqhw7": 1
+    "By1iifz3o9klqhw7": 2
    },
    "technique": "Paralyzing Gaze",
    "level": 3,
@@ -161,7 +161,7 @@
    },
    "automationNotes": "Use Immobilizing Eyes' save for each target.",
    "automation": "automated",
-   "rev": "ec5a36fe33"
+   "rev": "6e4c51c265"
   }
  },
  "folder": "NgfqZW5WmZKy5Fbs",
