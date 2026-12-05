@@ -8698,6 +8698,117 @@ def antigravity_field_timing(S):
 TECHNIQUES["_antigravity-field-timing"] = antigravity_field_timing
 
 
+def faceless_god_corruption(S):
+    technique = "Faceless God"
+    madness = S.get("Madness Inducement", technique=technique)
+    activities = madness["system"]["activities"]
+    aura = activities["bNsokXCoOhCb9NUg"]
+    aura.pop("save", None)
+    aura["range"], aura["target"] = RANGE_SELF, SELF
+    aura["duration"] = {"value": "1", "units": "minute", "override": True}
+    aura["description"] = {"chatFlavor": "Choose any creatures immune to this activation. At the end of each eligible creature's turn, use the +5% activity if it is within 60 ft and can see you."}
+    for effect in madness["effects"]:
+        if effect["_id"] == "M8VgNOXmtFhtfene":
+            effect["changes"] = []
+            effect["duration"] = {"rounds": 10, "seconds": 60}
+        elif effect["_id"] == "oR2sPOMAWdelYYRZ":
+            effect["flags"]["jjk5e"]["madnessCap"] = True
+    activities["J2PhiePWYSQxYhfD"]["name"] = "Aura: add 5% Mental Corruption"
+    activities["J2PhiePWYSQxYhfD"]["range"] = _r(60)
+    for aid, percentage in (("vdJyba9ehdAgjzig", 10), ("NQxJYTUo9OjM62fr", 25)):
+        activities[aid]["name"] = f"Add {percentage}% Mental Corruption (manual adjustment)"
+    paranoia = activities["iV8twkqhTFXX2huT"]
+    paranoia["name"] = "Paranoia: use the affected creature's JJK panel"
+    paranoia.pop("roll", None)
+    recovery = activities["nv0GCDZBAV6BOylh"]
+    recovery["range"], recovery["target"] = {"units": "spec", "override": True}, one_creature()
+    recovery["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    recovery["activation"]["condition"] = "Confirm the affected creature has no line of sight to you"
+    recovery["description"] = {"chatFlavor": "At the start of the affected creature's turn, roll its Wisdom save. On a success, use Reduce Mental Corruption by 5%."}
+    note(madness, "Activate the one-minute timer on yourself. The GM and players adjudicate sight and exemptions. Use the aura's +5% follow-up for eligible targets. Roll Paranoia from the affected creature's JJK panel. From the source's sheet, target that creature with the Wisdom save for recovery. Long-rest cleansing is adjudicated by the GM.")
+    madness["system"]["source"]["page"] = "140–141"
+    mark(madness, "partial")
+
+    obsession = S.get("Obsession and Insanity", technique=technique)
+    random_move = obsession["system"]["activities"]["NGTqV07N53HHPuSf"]
+    random_move["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    random_move["description"] = {"chatFlavor": "When the affected creature starts its turn with at least 90% corruption, it makes the save. The GM resolves movement in a random direction on a failure."}
+    obsession["system"]["source"]["page"] = "141"
+    mark(obsession, "partial")
+
+    face = S.get("Face of Wisdom", technique=technique)
+    face["system"]["source"].update(book="CT Reversals", page="21")
+    face["system"]["activities"]["3O1JYTxWlbNuFZgX"]["description"] = {
+        "chatFlavor": "Include yourself and select creatures within 30 ft that can see you. End your Madness Inducement before activating the reversal."
+    }
+    note(face, "Select yourself and creatures that can see you. The GM resolves sight and prevents overlap with Madness Inducement.")
+    mark(face, "partial")
+
+
+TECHNIQUES["_faceless-god-corruption"] = faceless_god_corruption
+
+
+def shadow_killer_resolution(S):
+    technique = "Shadow Killer"
+    strike = S.get("Shadow Strike", technique=technique)
+    activities = strike["system"]["activities"]
+    damage = activities["HlmIkdzNN0hw6cen"]
+    damage["name"] = "Shadow Strike (1 CE): necrotic bonus on hit"
+    damage.pop("useConditionText", None)
+    damage["damage"]["parts"][0]["custom"]["formula"] = damage["damage"]["parts"][0]["custom"]["formula"].replace(CEMOD, "@jjk.cemod")
+    damage["description"] = {"chatFlavor": "Use with one attack against a visible shadow. Unaware targets are hit automatically. An aware target first makes the Dexterity save. On a hit, change the original attack's damage to necrotic and add this bonus. Compare the attack roll to passive Perception to resolve awareness."}
+    aware = activities["48ScpBXiNZWdB6O3"]
+    aware["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    note(strike, "The GM adjudicates shadow visibility, awareness, automatic hits and conversion of the original attack's damage. The separate damage roll is only the necrotic bonus, using the chosen CE ability.")
+    strike["system"]["source"]["page"] = "222"
+    mark(strike, "partial")
+
+    mortality = S.get("Shadows of Mortality", technique=technique)
+    activity = mortality["system"]["activities"]["11e01xD5dgvWWq2W"]
+    activity["effects"] = []
+    activity["description"] = {"chatFlavor": "Resolve one free Shadow Strike. Its hit is critical if the target has yet to take a turn in this combat or is surprised. Do not roll Black Flash. This activation pays for the strike; do not spend CE on Shadow Strike again."}
+    mortality["effects"] = [effect for effect in mortality["effects"] if effect["_id"] != "N20wjUD8IsMXPcvh"]
+    mortality["system"]["source"]["page"] = "223"
+    note(mortality, "The usual JJK free-action limit applies in combat. Resolve the original attack, the Shadow Strike bonus, the conditional critical and the Black Flash exception at the table.")
+    mark(mortality, "partial")
+
+    domain = S.get("Domain Expansion: Zero Hour", technique=technique)
+    pulse = domain["system"]["activities"]["uNcUpSwyi7pjPVQy"]
+    pulse["name"] = "Initiative 20: Shadow Strike bonus for three creatures"
+    pulse["target"]["affects"]["type"] = "creature"
+    pulse["damage"]["parts"][0] = dice(None, None, ["necrotic"])
+    pulse["damage"]["parts"][0]["custom"] = {"enabled": True, "formula": "4 * @jjk.cemod"}
+    pulse["description"] = {"chatFlavor": "At initiative 20 choose three creatures in the domain. Resolve the full Shadow Strike for each creature with the actual attack's necrotic damage and this bonus."}
+    domain["system"]["source"]["page"] = "223"
+    note(domain, "The GM chooses the three creatures, checks the domain and resolves the original attack damage. The pulse rolls the Shadow Strike bonus.")
+    mark(domain, "partial")
+
+    merciful = S.get("Merciful Shadow", technique=technique)
+    heal = merciful["system"]["activities"]["4GIP7jlbxOCUYosw"]
+    heal["name"] = "Merciful Shadow (on hit, 2 CE): bonus healing"
+    heal["healing"]["custom"]["formula"] = "(1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * @jjk.cemod"
+    heal["description"] = {"chatFlavor": "On a hit against a shadow within reach, heal the target with the actual attack damage roll plus this bonus."}
+    merciful["system"]["source"].update(book="CT Reversals", page="39")
+    note(merciful, "Replace the damage of the triggering attack with healing equal to its actual roll plus this CE modifier bonus.")
+    mark(merciful, "partial")
+
+    release = S.get("Shadow Release", technique=technique)
+    bonus = release["system"]["activities"]["jwGAvYjpOP58OqlB"]
+    bonus["roll"]["formula"] = "1d20 + @jjk.cemod + @prof"
+    full = act(release, "advantage", "utility", "Shadow Release (2 CE): CE check with advantage",
+               range=_r(10), target=one_creature(),
+               roll={**bonus["roll"], "formula": "2d20kh + @jjk.cemod + @prof"})
+    full["activation"]["condition"] = "Full turn: Action + Bonus Action + Movement"
+    full["description"] = bonus["description"] = {"chatFlavor": "Roll against the DC of the selected creature's bindings. On a success the GM removes the bindings."}
+    cost(release, full, 2)
+    release["system"]["source"].update(book="CT Reversals", page="39")
+    note(release, "Use the bonus action for a normal CE check, or spend your full turn for advantage. Resolve binding DC and removal at the table.")
+    mark(release, "partial")
+
+
+TECHNIQUES["_shadow-killer-resolution"] = shadow_killer_resolution
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

@@ -215,6 +215,22 @@ export function corruptionTotal(deltas = []) {
   const floor = up > 25 ? 25 : 0;
   return Math.max(floor, Math.min(100, up - down));
 }
+
+/** Keep the current percentage separate from whether corruption has ever taken root. */
+export function corruptionLedger(ledger = {}, delta = 0, { cap = 100, mania = false } = {}) {
+  const total = ledger.total ?? corruptionTotal([ledger.up, -ledger.down]);
+  const rooted = ledger.rooted ?? (Number(ledger.up) > 25);
+  const next = Math.max(rooted ? 25 : 0, Math.min(Math.max(total, cap), total + delta));
+  return { total: next, rooted: rooted || next > 25, mania: !!ledger.mania || (mania && next > total) };
+}
+
+export function corruptionParanoia(total) {
+  if (total >= 100) return { die: null };
+  if (total >= 75) return { die: 4 };
+  if (total >= 50) return { die: 6 };
+  if (total >= 25) return { die: 10 };
+  return null;
+}
 /** The table rows reached at a corruption total: changes, statuses and reminders (pure, tested). */
 export function corruptionStage(total) {
   const t = Number(total) || 0;
@@ -227,7 +243,10 @@ export function corruptionStage(total) {
   if (t >= 60) changes.push({ key: "flags.midi-qol.disadvantage.skill.all", mode: 0, value: "1" });
   const statuses = t >= 70 ? ["charmed"] : [];
   const notes = [];
-  if (t >= 25) notes.push(t >= 75 ? "Roll a d4 at the start of each turn" : t >= 50 ? "Roll a d6 at the start of each turn" : "Roll a d10 at the start of each turn (1–2: attack the nearest creature)");
+  const paranoia = corruptionParanoia(t);
+  if (paranoia) notes.push(paranoia.die
+    ? `Roll a d${paranoia.die} at the start of each turn (1–2: attack the nearest creature)`
+    : "At the start of each turn, spend your action attacking the nearest creature");
   if (t >= 50) notes.push("Can't maintain concentration");
   if (t >= 60) notes.push("Disadvantage on skill checks");
   if (t >= 70) notes.push("Charmed by the Faceless God");

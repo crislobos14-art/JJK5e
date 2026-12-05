@@ -24,7 +24,7 @@ import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPla
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -4651,6 +4651,7 @@ const PANEL_ACTIONS = {
   clearSoul: (actor) => clearSoulDamage(actor),
   corruptionUp: (actor) => adjustCorruption(actor, 5),
   corruptionDown: (actor) => adjustCorruption(actor, -5),
+  corruptionParanoia: (actor) => rollCorruptionParanoia(actor),
   soulRCT: (actor) => healSoulWithRCT(actor),
   limbRCT: (actor) => healLimbWithRCT(actor),
   techniqueBuilder: (actor) => techniqueBuilder(actor),
@@ -17058,7 +17059,7 @@ const {
 
 /* ---- Faceless God: Mental Corruption ----
  * Each "+5% / +10% / +25% / −5%" effect of Madness Inducement is a one-off marker: the active GM adds it to a ledger on
- * the creature (flags.jjk5e.mentalCorruption = {up, down, mania}) and deletes it, so applying the same effect again
+ * the creature's corruption ledger and deletes it, so applying the same effect again
  * (dnd5e and Midi-QOL refresh an effect that is already there) still stacks. One summary effect ("Mental Corruption N%")
  * carries the table rows reached; deleting it clears the corruption. */
 const corruptionDelta = (effect) => Number(effect?.flags?.[MODULE_ID]?.mentalCorruption) || 0;
@@ -17072,20 +17073,29 @@ function queueCorruption(actor, fn) {
 async function addMentalCorruption(effect) {
   const actor = effect.parent, delta = corruptionDelta(effect);
   if (!delta || actor?.documentName !== "Actor" || !isActiveGM()) return;
-  const mania = delta > 0 && !!originActor(effect)?.items?.some?.((i) => /^true mania$/i.test(baseName(i)));
+  const source = originActor(effect);
+  const mania = delta > 0 && !!source?.items?.some?.((i) => /^true mania$/i.test(baseName(i)));
+  let cap = 100;
+  if (source && effect.flags?.[MODULE_ID]?.madnessCap) {
+    const hasObsession = source.items.some((item) => baseName(item) === "Obsession and Insanity");
+    const level = hasObsession ? characterLevel(source) : 0;
+    cap = 25 + 25 * [6, 11, 18].filter((threshold) => level >= threshold).length;
+  }
   await queueCorruption(actor, async () => {
-    const led = { up: 0, down: 0, mania: false, ...(actor.getFlag(MODULE_ID, "mentalCorruption") ?? {}) };
-    // Lowering stops at the floor (0, or 25 once past 25%), so a later rise always shows instead of being swallowed.
-    if (delta > 0) led.up = Math.min(100, led.up + delta); else led.down = Math.min(Math.max(0, led.up - (led.up > 25 ? 25 : 0)), led.down - delta);
-    led.mania ||= mania;
-    await actor.setFlag(MODULE_ID, "mentalCorruption", led);
+    const next = corruptionLedger(actor.getFlag(MODULE_ID, "mentalCorruption"), delta, { cap, mania });
+    await writeCorruptionSummary(actor, next);
     if (actor.effects.has(effect.id)) await effect.delete({ jjk5eCorruption: true });
-    await writeCorruptionSummary(actor, led);
   });
 }
 async function writeCorruptionSummary(actor, led) {
   const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState !== undefined);
-  const total = corruptionTotal([led.up, -led.down]);
+  const { total } = led;
+  if (!total) {
+    if (actor.getFlag(MODULE_ID, "mentalCorruption")) await actor.unsetFlag(MODULE_ID, "mentalCorruption");
+    if (summary) await summary.delete({ jjk5eCorruption: true });
+    return;
+  }
+  await actor.setFlag(MODULE_ID, "mentalCorruption", led);
   const stage = corruptionStage(total);
   // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
   const exhaustion = led.mania ? corruptionExhaustion(total) : 0;
@@ -17365,8 +17375,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 
 /* ---- Mental Corruption in the JJK panel (2.30.0) ---- */
 function corruptionTotalOf(actor) {
-  const led = actor?.getFlag?.(MODULE_ID, "mentalCorruption");
-  return led ? corruptionTotal([led.up, -led.down]) : 0;
+  return corruptionLedger(actor?.getFlag?.(MODULE_ID, "mentalCorruption")).total;
 }
 /** Whether any actor has Madness Inducement: read once and kept until an item or actor is added or removed. */
 let MADNESS_KNOWN = null;
@@ -17381,8 +17390,10 @@ function corruptionChip(actor) {
   const gmCanStart = game.user.isGM && madnessInWorld();
   if (!led && !gmCanStart) return "";
   const total = corruptionTotalOf(actor);
+  const paranoia = corruptionParanoia(total);
   return `<span class="jjk-chip ${total ? "on danger" : ""}" data-tooltip="${esc(corruptionStage(total).notes.join(" · ") || t("Corruption.Hint"))}">
     <i class="fas fa-brain"></i> ${t("Corruption.Name")} ${total}%
+    ${paranoia ? `<a data-action="corruptionParanoia" role="button" tabindex="0" aria-label="${t("Corruption.Paranoia")}"><i class="fas fa-dice"></i></a>` : ""}
     <a data-action="corruptionDown" role="button" tabindex="0" aria-label="${t("Corruption.Down")}">−5</a>
     <a data-action="corruptionUp" role="button" tabindex="0" aria-label="${t("Corruption.Up")}">+5</a></span>`;
 }
@@ -17390,19 +17401,21 @@ function corruptionChip(actor) {
 async function adjustCorruption(actor, delta) {
   if (!actor?.isOwner || !delta) return null;
   return queueCorruption(actor, async () => {
-    const led = { up: 0, down: 0, mania: false, ...(actor.getFlag(MODULE_ID, "mentalCorruption") ?? {}) };
-    // Lowering stops at the floor (0, or 25 once past 25%), so a later rise always shows instead of being swallowed.
-    if (delta > 0) led.up = Math.min(100, led.up + delta); else led.down = Math.min(Math.max(0, led.up - (led.up > 25 ? 25 : 0)), led.down - delta);
-    if (corruptionTotal([led.up, -led.down]) === 0 && led.up <= 25) {
-      // Back to zero: no ledger, no summary.
-      const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState !== undefined);
-      await actor.unsetFlag(MODULE_ID, "mentalCorruption");
-      if (summary) await summary.delete({ jjk5eCorruption: true });
-      return 0;
-    }
-    await actor.setFlag(MODULE_ID, "mentalCorruption", led);
-    await writeCorruptionSummary(actor, led);
-    return corruptionTotal([led.up, -led.down]);
+    const next = corruptionLedger(actor.getFlag(MODULE_ID, "mentalCorruption"), delta);
+    await writeCorruptionSummary(actor, next);
+    return next.total;
+  });
+}
+
+async function rollCorruptionParanoia(actor) {
+  if (!actor?.isOwner) return;
+  const paranoia = corruptionParanoia(corruptionTotalOf(actor));
+  if (!paranoia) return;
+  if (!paranoia.die) return chat(actor, `<p>${t("Corruption.AttackNearest")}</p>`);
+  const roll = await new Roll(`1d${paranoia.die}`).evaluate();
+  await roll.toMessage({
+    speaker: docClass("ChatMessage").getSpeaker({ actor }),
+    flavor: t(roll.total <= 2 ? "Corruption.AttackNearest" : "Corruption.NoAttack")
   });
 }
 

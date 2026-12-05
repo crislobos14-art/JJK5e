@@ -2538,7 +2538,10 @@
       "Name": "Corrupción Mental",
       "Hint": "Faceless God: Corrupción Mental. −5/+5 la ajustan.",
       "Up": "Subir la Corrupción Mental un 5 %",
-      "Down": "Bajar la Corrupción Mental un 5 %"
+      "Down": "Bajar la Corrupción Mental un 5 %",
+      "Paranoia": "Resolver Paranoia al inicio de tu turno",
+      "AttackNearest": "Paranoia: usa tu acción para atacar a la criatura más cercana.",
+      "NoAttack": "Paranoia: juega tu turno con normalidad."
     },
     "DamageReaction": {
       "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",

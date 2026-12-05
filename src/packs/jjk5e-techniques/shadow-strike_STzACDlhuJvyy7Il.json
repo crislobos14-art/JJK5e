@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "222",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -19,7 +19,7 @@
    "HlmIkdzNN0hw6cen": {
     "_id": "HlmIkdzNN0hw6cen",
     "type": "damage",
-    "name": "Shadow Strike (on attack, 1 CE): necrotic + CE mod",
+    "name": "Shadow Strike (1 CE): necrotic bonus on hit",
     "sort": 0,
     "img": null,
     "activation": {
@@ -64,13 +64,15 @@
        ],
        "custom": {
         "enabled": true,
-        "formula": "(1 + floor(min(@details.level, 3) / 3) + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * max(@abilities.wis.mod, @abilities.cha.mod)"
+        "formula": "(1 + floor(min(@details.level, 3) / 3) + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * @jjk.cemod"
        },
        "scaling": {}
       }
      ]
     },
-    "useConditionText": "reaction === \"isHit\""
+    "description": {
+     "chatFlavor": "Use with one attack against a visible shadow. Unaware targets are hit automatically. An aware target first makes the Dexterity save. On a hit, change the original attack's damage to necrotic and add this bonus. Compare the attack roll to passive Perception to resolve awareness."
+    }
    },
    "48ScpBXiNZWdB6O3": {
     "_id": "48ScpBXiNZWdB6O3",
@@ -113,8 +115,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -164,9 +166,9 @@
    "technique": "Shadow Killer",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Bonus necrotic = CE mod (×2/×3/×4 at 3rd/6th/11th); the attack's own damage becomes necrotic. Unaware target: automatic hit. Attack roll > its passive Perception: it doesn't know how it was hurt.",
-   "automation": "automated",
-   "rev": "d7cbbc2f77"
+   "automationNotes": "The GM adjudicates shadow visibility, awareness, automatic hits and conversion of the original attack's damage. The separate damage roll is only the necrotic bonus, using the chosen CE ability.",
+   "automation": "partial",
+   "rev": "da3d281861"
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

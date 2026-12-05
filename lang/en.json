@@ -2538,7 +2538,10 @@
       "Name": "Mental Corruption",
       "Hint": "Faceless God: Mental Corruption. −5/+5 adjust it.",
       "Up": "Raise Mental Corruption by 5%",
-      "Down": "Lower Mental Corruption by 5%"
+      "Down": "Lower Mental Corruption by 5%",
+      "Paranoia": "Resolve Paranoia at the start of your turn",
+      "AttackNearest": "Paranoia: spend your action attacking the nearest creature.",
+      "NoAttack": "Paranoia: take your turn as usual."
     },
     "DamageReaction": {
       "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",

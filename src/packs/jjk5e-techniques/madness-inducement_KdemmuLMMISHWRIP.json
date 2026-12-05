@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "140–141",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -39,45 +39,30 @@
      "override": true
     },
     "target": {
-     "template": {
-      "type": "radius",
-      "size": "60",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
-      "type": "enemy",
-      "choice": false
+      "type": "self"
      },
      "override": true
     },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false,
      "override": true
-    },
-    "save": {
-     "ability": [
-      "wis"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
     },
     "effects": [
      {
       "_id": "M8VgNOXmtFhtfene",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Choose any creatures immune to this activation. At the end of each eligible creature's turn, use the +5% activity if it is within 60 ft and can see you."
+    }
    },
    "J2PhiePWYSQxYhfD": {
     "_id": "J2PhiePWYSQxYhfD",
     "type": "utility",
-    "name": "Add 5% Mental Corruption",
+    "name": "Aura: add 5% Mental Corruption",
     "sort": 0,
     "img": null,
     "activation": {
@@ -99,7 +84,8 @@
      "override": true
     },
     "range": {
-     "units": "spec",
+     "value": "60",
+     "units": "ft",
      "override": true
     },
     "target": {
@@ -120,7 +106,7 @@
    "vdJyba9ehdAgjzig": {
     "_id": "vdJyba9ehdAgjzig",
     "type": "utility",
-    "name": "Add 10% Mental Corruption",
+    "name": "Add 10% Mental Corruption (manual adjustment)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -163,7 +149,7 @@
    "NQxJYTUo9OjM62fr": {
     "_id": "NQxJYTUo9OjM62fr",
     "type": "utility",
-    "name": "Add 25% Mental Corruption",
+    "name": "Add 25% Mental Corruption (manual adjustment)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -206,7 +192,7 @@
    "iV8twkqhTFXX2huT": {
     "_id": "iV8twkqhTFXX2huT",
     "type": "utility",
-    "name": "Paranoia roll (d10; 1–2 attacks nearest)",
+    "name": "Paranoia: use the affected creature's JJK panel",
     "sort": 0,
     "img": null,
     "activation": {
@@ -237,13 +223,7 @@
      },
      "override": true
     },
-    "effects": [],
-    "roll": {
-     "formula": "1d10",
-     "name": "Paranoia",
-     "prompt": false,
-     "visible": true
-    }
+    "effects": []
    },
    "nv0GCDZBAV6BOylh": {
     "_id": "nv0GCDZBAV6BOylh",
@@ -254,7 +234,7 @@
     "activation": {
      "type": "special",
      "value": null,
-     "condition": "Repeat at the start of each turn without line of sight to the caster; on a success remove 5% (down to 25%).",
+     "condition": "Confirm the affected creature has no line of sight to you",
      "override": true
     },
     "consumption": {
@@ -270,12 +250,14 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "units": "spec",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "self"
+      "type": "creature",
+      "count": "1",
+      "choice": true
      },
      "override": true
     },
@@ -285,13 +267,16 @@
       "wis"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
      "onSave": "none",
      "parts": []
+    },
+    "description": {
+     "chatFlavor": "At the start of the affected creature's turn, roll its Wisdom save. On a success, use Reduce Mental Corruption by 5%."
     }
    },
    "McReduceAct00001": {
@@ -389,9 +374,9 @@
    "technique": "Faceless God",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "automated",
-   "automationNotes": "Mental Corruption stacks: the module keeps a “Mental Corruption N%” effect with the table rows reached (AC, saves, passive Perception, skill checks, charmed at 70%). Above 25% it cannot drop under 25% until a long-rest save (GM). Madness Removal: WIS save, DC = caster's CE DC.",
-   "rev": "bcfb916550"
+   "automation": "partial",
+   "automationNotes": "Activate the one-minute timer on yourself. The GM and players adjudicate sight and exemptions. Use the aura's +5% follow-up for eligible targets. Roll Paranoia from the affected creature's JJK panel. From the source's sheet, target that creature with the Wisdom save for recovery. Long-rest cleansing is adjudicated by the GM.",
+   "rev": "cee0b2d55a"
   }
  },
  "folder": "TxiITYXHPOTbqkOW",
@@ -406,16 +391,10 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>Ends its turn within 60 ft seeing you: +5% Mental Corruption.</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "value": "turn=end, label=Mental Corruption +5% (sees the caster)",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
-    "rounds": 10
+    "rounds": 10,
+    "seconds": 60
    },
    "flags": {
     "jjk5e": {
@@ -440,7 +419,8 @@
    "flags": {
     "jjk5e": {
      "technique": "Faceless God",
-     "mentalCorruption": 5
+     "mentalCorruption": 5,
+     "madnessCap": true
     }
    },
    "_key": "!items.effects!KdemmuLMMISHWRIP.oR2sPOMAWdelYYRZ"

@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "223",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -62,7 +62,7 @@
    "uNcUpSwyi7pjPVQy": {
     "_id": "uNcUpSwyi7pjPVQy",
     "type": "damage",
-    "name": "Initiative 20: full Shadow Strike on 3 creatures",
+    "name": "Initiative 20: Shadow Strike bonus for three creatures",
     "sort": 0,
     "img": null,
     "activation": {
@@ -89,7 +89,7 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "count": "3",
       "choice": true
      },
@@ -99,19 +99,22 @@
     "damage": {
      "parts": [
       {
-       "number": 1,
-       "denomination": 8,
+       "number": null,
+       "denomination": null,
        "bonus": "",
        "types": [
         "necrotic"
        ],
        "custom": {
         "enabled": true,
-        "formula": "1d8 + max(@abilities.str.mod, @abilities.dex.mod) + 4 * max(@abilities.wis.mod, @abilities.cha.mod)"
+        "formula": "4 * @jjk.cemod"
        },
        "scaling": {}
       }
      ]
+    },
+    "description": {
+     "chatFlavor": "At initiative 20 choose three creatures in the domain. Resolve the full Shadow Strike for each creature with the actual attack's necrotic damage and this bonus."
     }
    }
   },
@@ -172,9 +175,9 @@
    },
    "domainActivity": "fPubgLUpyoTaZNyf",
    "spellFrom": "feat",
-   "automationNotes": "Weapon die shown as d8. Every shadow can be targeted inside the domain.",
-   "automation": "automated",
-   "rev": "87ed8cf99f"
+   "automationNotes": "The GM chooses the three creatures, checks the domain and resolves the original attack damage. The pulse rolls the Shadow Strike bonus.",
+   "automation": "partial",
+   "rev": "7827efb507"
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

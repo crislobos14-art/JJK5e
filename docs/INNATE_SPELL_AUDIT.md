@@ -3,13 +3,13 @@
 > Generado desde el compendio y las fuentes. **No certifica ejecución en Foundry ni fidelidad semántica a cada regla**.
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
-- Utilidad sin efecto configurado: revisar lógica: **3**.
+- Utilidad sin efecto configurado: revisar lógica: **4**.
 - Utilidad con efecto: comprobar activación: **3**.
 - Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **20**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **330**.
+- Mecánica configurada; falta prueba Foundry: **21**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **328**.
 
 ## Interpretación
 
@@ -70,6 +70,16 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 
 - **Light Ridge.** Aplicar ceguera tras un fallo durante el turno de una tercera criatura. Pasar al turno siguiente y comprobar que se elimina. Repetir tras mover la iniciativa hacia atrás. Confirmar que un éxito conserva el ataque y que cualquier ataque posterior se resuelve sin el antiguo efecto de fallo.
 - **Antigravity.** Con Boosted System y modificador de EM +3 elegido, gastar 3 EM adicionales y comprobar 6 EM de coste total, 40 pies de radio, 100 pies de altura a nivel 11 y cuatro rondas. Lanzar los seguimientos con y sin Midi-QOL y comprobar su duración. Usar Zero Gravity y comprobar que se resuelve normalmente una salvación de Constitución ajena a Antigravity.
+
+## Cursed Technique Overhaul — lote 4
+
+| Técnica y fuente | Comprobado en datos o simulación | Pendiente en mesa |
+|---|---|---|
+| Faceless God · V.6 pp. 140–141 y CT Reversals p. 21 | Madness Inducement aplica un temporizador personal de un minuto por 3 EM. El seguimiento del aura limita al 25/50/75/100% con Obsession and Insanity según nivel. La corrupción puede volver a subir tras bajar, conserva el suelo de 25% al haberlo superado y lee registros anteriores. Desde el panel se resuelve Paranoia con d10, d6, d4 o ataque automático al 100%. Madness Removal usa la CD de EM del lanzador y la salvación de la criatura objetivo. | Confirmar visión e inmunidades al activar, aplicar el +5% al final del turno elegible y el −5% tras superar la salvación. Quedan limpieza por descanso largo, control de concentración, movimiento aleatorio, escalado de Madness Enhancement, Rumination, Theia Mania y exclusión mutua con Face of Wisdom. |
+| Shadow Killer · V.6 pp. 222–223 y CT Reversals p. 39 | Shadow Strike usa la CD y el modificador de EM elegidos. Shadows of Mortality conserva el coste de 1 EM y la acción gratuita sin conceder un crítico persistente. Zero Hour y Merciful Shadow calculan solo el complemento de EM. Shadow Release ofrece el chequeo normal como acción adicional y con ventaja como turno completo, ambos por 2 EM. | Adjudicar sombras visibles, conocimiento del objetivo, impacto automático y empate de Percepción. Resolver el ataque original, sus dados, el crítico y la excepción de Black Flash. El DJ retira el arma que inmoviliza con Dark Binding y verifica las salidas de Void Steps y el pulso de Zero Hour. |
+
+- **Faceless God.** Probar un lanzador y una criatura aliada visible y no exenta. Confirmar los límites al cambiar de nivel y el ajuste manual del DJ. Reducir de 100% a 95% y volver a subir. Desde la ficha afectada, probar los cuatro tramos de Paranoia. Desde la ficha del lanzador, seleccionar a quien se oculta para tirar la salvación de Sabiduría con la CD correcta. Comprobar Face of Wisdom y las exclusiones con dnd5e y con Midi-QOL/DAE.
+- **Shadow Killer.** Elegir una característica de EM con menor modificador. Probar Shadow Strike con un objetivo que conoce la técnica y otro que la desconoce. Comparar el daño con el arma real en Zero Hour y Merciful Shadow. Usar una vez Shadows of Mortality, intentar repetir en el mismo turno y verificar que un ataque posterior conserva su crítico normal. Probar Shadow Release con las dos activaciones y confirmar 2 EM y el bloqueo de acción, acción adicional y movimiento tras el turno completo.
 
 ## Inventario por técnica
 
@@ -397,7 +407,7 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Madness Inducement | 1 | utility:Activate madness (3 CE, 1 minute); utility:Add 5% Mental Corruption; utility:Add 10% Mental Corruption; utility:Add 25% Mental Corruption; utility:Paranoia roll (d10; 1–2 attacks nearest); save:Out of sight: WIS save (success: use “Reduce by 5%”); utility:Reduce Mental Corruption by 5% (after a successful save) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/madness-inducement_KdemmuLMMISHWRIP.json) |
+| Madness Inducement | 1 | utility:Activate madness (3 CE, 1 minute); utility:Aura: add 5% Mental Corruption; utility:Add 10% Mental Corruption (manual adjustment); utility:Add 25% Mental Corruption (manual adjustment); utility:Paranoia: use the affected creature's JJK panel; save:Out of sight: WIS save (success: use “Reduce by 5%”); utility:Reduce Mental Corruption by 5% (after a successful save) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/madness-inducement_KdemmuLMMISHWRIP.json) |
 | Maximum: Rumination | 11 | save:Rumination (6 CE): 1d10 per 10% corruption | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-rumination_Rf5Hd5OWeGdCdMU0.json) |
 | Domain Expansion: Theia Mania | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: +5% corruption to all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-theia-mania_zSGeI3ieeQad8lzW.json) |
 
@@ -683,11 +693,11 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Shadow Strike | 1 | damage:Shadow Strike (on attack, 1 CE): necrotic + CE mod; save:Aware target: DEX save (failure: automatic hit; success: roll vs AC) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/shadow-strike_STzACDlhuJvyy7Il.json) |
+| Shadow Strike | 1 | damage:Shadow Strike (1 CE): necrotic bonus on hit; save:Aware target: DEX save (failure: automatic hit; success: roll vs AC) | Salvación sin daño/efecto automático | [JSON](../src/packs/jjk5e-techniques/shadow-strike_STzACDlhuJvyy7Il.json) |
 | Dark Binding | 3 | utility:Pin the shadow (on hit, 3 CE, no damage) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/dark-binding_k99PoGAn3z4E5y6l.json) |
 | Void Steps | 6 | utility:Pass Without Trace (2 CE); utility:Hide in dim light: invisible | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/void-steps_56DoYOAjvHn5LVtK.json) |
-| Shadows of Mortality | 11 | utility:Free Shadow Strike (1 CE, once per turn) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/shadows-of-mortality_waS7WxGlqH3cHO7I.json) |
-| Domain Expansion: Zero Hour | 18 | utility:Expand Domain (20 CE); damage:Initiative 20: full Shadow Strike on 3 creatures | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-zero-hour_dK1MasxExSPNNJSp.json) |
+| Shadows of Mortality | 11 | utility:Free Shadow Strike (1 CE, once per turn) | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/shadows-of-mortality_waS7WxGlqH3cHO7I.json) |
+| Domain Expansion: Zero Hour | 18 | utility:Expand Domain (20 CE); damage:Initiative 20: Shadow Strike bonus for three creatures | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-zero-hour_dK1MasxExSPNNJSp.json) |
 
 ### Shrine (5 spells)
 

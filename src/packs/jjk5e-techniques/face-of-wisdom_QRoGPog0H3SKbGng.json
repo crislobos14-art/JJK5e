@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "21",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -65,7 +65,10 @@
       "_id": "Cye6hEK4uNQzlRcI",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Include yourself and select creatures within 30 ft that can see you. End your Madness Inducement before activating the reversal."
+    }
    }
   }
  },
@@ -89,8 +92,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "ba0e509f1d"
+   "automation": "partial",
+   "rev": "4fbc87711e",
+   "automationNotes": "Select yourself and creatures that can see you. The GM resolves sight and prevents overlap with Madness Inducement."
   }
  },
  "folder": "sHDJB680OC5pd1by",

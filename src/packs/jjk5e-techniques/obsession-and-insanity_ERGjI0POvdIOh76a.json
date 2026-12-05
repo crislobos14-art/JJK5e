@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "141",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -68,13 +68,16 @@
       "wis"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
      "onSave": "none",
      "parts": []
+    },
+    "description": {
+     "chatFlavor": "When the affected creature starts its turn with at least 90% corruption, it makes the save. The GM resolves movement in a random direction on a failure."
     }
    }
   }
@@ -84,8 +87,8 @@
    "technique": "Faceless God",
    "level": 6,
    "automationNotes": "Corruption cap 50% (75% at 11th, 100% at 18th). Paranoia die: d10 → d6 (50%) → d4 (75%) → automatic (100%). 90%: WIS save or random movement.",
-   "automation": "automated",
-   "rev": "86c38377c7"
+   "automation": "partial",
+   "rev": "df7dfabe33"
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

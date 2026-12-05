@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "39",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -24,7 +24,7 @@
    "4GIP7jlbxOCUYosw": {
     "_id": "4GIP7jlbxOCUYosw",
     "type": "heal",
-    "name": "Merciful Shadow (on hit, 2 CE): heal",
+    "name": "Merciful Shadow (on hit, 2 CE): bonus healing",
     "sort": 0,
     "img": null,
     "activation": {
@@ -67,9 +67,12 @@
      ],
      "custom": {
       "enabled": true,
-      "formula": "1d8 + max(@abilities.str.mod, @abilities.dex.mod) + (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "formula": "(1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * @jjk.cemod"
      },
      "scaling": {}
+    },
+    "description": {
+     "chatFlavor": "On a hit against a shadow within reach, heal the target with the actual attack damage roll plus this bonus."
     }
    }
   }
@@ -94,9 +97,9 @@
      ]
     ]
    },
-   "automationNotes": "Healing = your attack's damage (weapon die d8 shown) + CE mod (×2 at 6th, ×3 at 11th).",
-   "automation": "automated",
-   "rev": "cb712fadb6"
+   "automationNotes": "Replace the damage of the triggering attack with healing equal to its actual roll plus this CE modifier bonus.",
+   "automation": "partial",
+   "rev": "0091f0ba17"
   }
  },
  "folder": "sHDJB680OC5pd1by",
