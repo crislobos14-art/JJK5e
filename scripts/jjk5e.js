@@ -20377,3 +20377,30 @@ Hooks.on("preCreateActiveEffect", (effect) => {
     effect.updateSource?.({ "duration.seconds": 3600, "duration.rounds": null, "duration.turns": null });
   }
 });
+
+/* ======================================================================================================== */
+/*  G Warstaff — manga panels: seconds marked per caster, capped by proficiency; foresight needs them         */
+/* ======================================================================================================== */
+const FORESIGHT_SECONDS = { goNV077dC7CKHtnH: 1, eZpx6XSp6yxWOe7X: 1, U7F4yTcIZ447z471: 3, h3AOjB7J7vTbtnKY: 3 };
+/** Seconds of the target's future the caster can see: one per manga panel the caster attached, up to the proficiency bonus. */
+function secondsMarked(target, caster) {
+  const panels = target?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster?.uuid).length ?? 0;
+  return Math.min(panels, Number(caster?.system?.attributes?.prof) || 2);
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.mangaPanel || effect.parent?.documentName !== "Actor") return;
+  const caster = originActor(effect);
+  if (!caster) return;
+  // «You can only see into a number of seconds into a creature's future equal to your proficiency bonus.»
+  const have = effect.parent.effects.filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster.uuid).length;
+  if (have >= (Number(caster.system?.attributes?.prof) || 2)) return false;
+});
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const need = FORESIGHT_SECONDS[activity?.id];
+  if (!need) return;
+  const caster = activity.actor ?? activity.item?.actor;
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
+  if (targets.length && targets.every((tgt) => secondsMarked(tgt, caster) >= need)) return;
+  ui.notifications?.warn?.(t("Warstaff.NeedSeconds", { need }));
+  return false;
+});

@@ -222,3 +222,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Explosive Flesh:** radio +5 pies de Stronger Explosions con `updateOutputActivity` sobre `target.template.size`.
 - **Overhaul Fa Jin:** Fist of Explosive Power valida y gasta cargas de Store and Release en `preActivityConsumption`/`postUseActivity` (`usageConfig.jjk5eJin`). Negative Jin se borra en el siguiente `rollDamageV2` del portador.
 - **Overhaul Fate:** flag de efecto `minLevel` (nivel del actor de origen) y `fate` (1 h con Strong Destiny a nivel 11).
+- **Overhaul G Warstaff:** `mangaPanel` cuenta segundos por lanzador (`secondsMarked`, límite prof). Las visiones exigen los segundos en los objetivos marcados.

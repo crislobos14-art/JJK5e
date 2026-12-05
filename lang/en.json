@@ -2741,6 +2741,9 @@
     },
     "Fate": {
       "Level": "{name} needs the caster to be level {level}."
+    },
+    "Warstaff": {
+      "NeedSeconds": "Target a creature you can see at least {need} s into the future (manga panels from your Warstaff hits)."
     }
   }
 }

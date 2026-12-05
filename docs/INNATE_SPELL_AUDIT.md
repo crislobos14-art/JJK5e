@@ -212,19 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Fate (relevo de Claude)
+## Cursed Technique Overhaul — G Warstaff (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Fate» (Fate Manipulation, Cursed Eyes of Fate, Strong Destiny, Karmic Entanglement, Road of Karma); *CT Reversals*, «Freedom».
+Fuentes: *JJK 5e V.6*, «G Warstaff» (Warstaff, Highlighted Panels, Predictable Strikes, Precognition, Storyboard Dominion); *CT Reversals*, «G Warstaff Reversal: Backstory Flashback».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Fate Manipulation · «+1 Fate per 2 additional CE, up to your proficiency bonus» | El valor de escalado llegaba a 2 × competencia | Valor máximo = competencia | Datos |
-| Tabla de destinos · Shared Strengths y Linked Suffering «6th level»; Destined Death «11th level» | Se podían aplicar a cualquier nivel | Flag genérico `minLevel` en el efecto (nivel del lanzador); si no lo alcanza, el efecto no se crea | Simulación |
-| Strong Destiny · «At 11th level, your Fate Manipulation now lasts for 1 hour» | Siempre 1 minuto | Efectos `fate` de un lanzador de nivel 11 o más con Strong Destiny: 1 hora | Simulación |
+| Warstaff · «Hitting a target more than once adds another 1 second … You can only see … equal to your proficiency bonus» | Los paneles se acumulaban sin límite | `mangaPanel`: un segundo por panel del mismo lanzador, con el límite de su competencia; el panel sobrante no se crea | Simulación |
+| Tabla de visiones · 1 s y 3 s | Las visiones se usaban sin segundos marcados | Las actividades de visión de 1 s y 3 s exigen objetivos con esos segundos del lanzador | Simulación |
 
-Sigue en manos del DJ: elegir qué destinos aplicar (uno por cada 2 EM), los requisitos de toque, el reparto de daño de Linked Suffering, Magnetic al empezar el turno, la duración extra por EM, Fate Control y Destined Foe.
+Sigue en manos del DJ: las ventajas y desventajas de las visiones (con Midi-QOL se aplican a todos, no solo al lanzador), la salvación de 2 s, las visiones de 4–6 s, Highlighted Panels, el crítico de Predictable Strikes, el rango crítico de Precognition, el límite de criaturas y el dominio.
 
-Pendiente en Foundry real: con un personaje de nivel 5, aplicar Linked Suffering desde la tarjeta (debe rechazarse) y, a nivel 11 con Strong Destiny, comprobar la duración de 1 hora.
+Pendiente en Foundry real: golpear dos veces a un objetivo con competencia +2, aplicar Ink tres veces (solo dos paneles) y probar la visión de 1 s (permitida) y la de 3 s (rechazada).
 
 ## Inventario por técnica
 

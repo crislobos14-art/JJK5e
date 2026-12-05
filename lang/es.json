@@ -2741,6 +2741,9 @@
     },
     "Fate": {
       "Level": "{name} requiere que el lanzador sea de nivel {level}."
+    },
+    "Warstaff": {
+      "NeedSeconds": "Selecciona una criatura de la que veas al menos {need} s de futuro (paneles de manga de tus golpes con el Warstaff)."
     }
   }
 }
