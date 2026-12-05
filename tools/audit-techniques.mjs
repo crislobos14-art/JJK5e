@@ -154,6 +154,16 @@ const lines = [
   "- **Well’s Unknown Abyss (V.6 p. 248).** Probar la mitad de un coste impar, reducir una categoría de tamaño y usar un donante de VD 4 o superior con una copia ya activa. Confirmar el gasto de EM con el consumo automático y cancelar otra cotización para comprobar que conserva el saldo. El DJ coloca fichas de PNJ sin vínculo y las registra desde el chat. Mientras quede una activa, una invocación normal debe quedar bloqueada para el jugador. Al retirar la última, la invocación vuelve a estar disponible. Los PG del plan se calculan sobre la ficha base seleccionada.",
   "- **Totality (V.6 p. 246).** Elegir un superviviente y un donante marcado como baja y comprobar la combinación de características, PG, CA, movimiento, VD y coste. Rabbit Escape y Mahoraga deben quedar fuera. Crear un borrador como DJ, revisar los perfiles originales y volver a pulsar el botón para comprobar que no duplica la ficha. La transferencia de rasgos, los dados, el ritual y la vinculación final quedan a cargo del DJ.",
   "",
+  "## Cursed Technique Overhaul — lote 3",
+  "",
+  "| Técnica y fuente | Comprobado en datos o simulación | Pendiente en mesa |",
+  "|---|---|---|",
+  "| Light Manipulation · CT Reversals p. 44 | Los tres destellos usan la CD de EM. El destello básico elige una sombra visible. Light Ridge aplica ceguera hasta el final del turno en el que se aplicó y reserva el fallo para el ataque que provocó la reacción. Shadow Flash conserva la salvación repetida y dura hasta un minuto. | El DJ comprueba si el ataque original era cuerpo a cuerpo, la distancia de 10 pies y si la criatura depende de la vista. Resuelve el resultado del ataque tras la salvación y la concentración CD 15 para los objetos guardados. |",
+  "| Antigravity System · V.6 pp. 53–54 | Lasting Field se paga en el propio lanzamiento. Cada EM adicional añade 10 pies al radio y una ronda al campo. La altura escala con el nivel. Light Fall admite al lanzador y hasta su competencia en otras criaturas. Antigravity Shield usa el modificador de EM elegido. Zero Gravity conserva el fallo de las salvaciones como instrucción específica del pulso, con salvaciones normales para otros efectos. | El aumento de alcance de Lasting Field se interpreta como radio porque el campo se centra en el lanzador. El DJ verifica exclusiones, objetos de agarre, elevación, choque y caída, Sweeping Gravity, la aplicación de Zero Gravity y el uso de Antigravity Shield sobre otra criatura al Esquivar. |",
+  "",
+  "- **Light Ridge.** Aplicar ceguera tras un fallo durante el turno de una tercera criatura. Pasar al turno siguiente y comprobar que se elimina. Repetir tras mover la iniciativa hacia atrás. Confirmar que un éxito conserva el ataque y que cualquier ataque posterior se resuelve sin el antiguo efecto de fallo.",
+  "- **Antigravity.** Con Boosted System y modificador de EM +3 elegido, gastar 3 EM adicionales y comprobar 6 EM de coste total, 40 pies de radio, 100 pies de altura a nivel 11 y cuatro rondas. Lanzar los seguimientos con y sin Midi-QOL y comprobar su duración. Usar Zero Gravity y comprobar que se resuelve normalmente una salvación de Constitución ajena a Antigravity.",
+  "",
   "## Inventario por técnica",
   ""
 ];

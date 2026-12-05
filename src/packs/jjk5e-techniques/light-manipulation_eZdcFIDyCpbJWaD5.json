@@ -24,12 +24,12 @@
    "owERaLJRp4nQCRC0": {
     "_id": "owERaLJRp4nQCRC0",
     "type": "save",
-    "name": "Bonus Action (4 CE)",
+    "name": "Illuminate a visible shadow (4 CE)",
     "sort": 0,
     "activation": {
      "type": "bonus",
      "value": 1,
-     "condition": ""
+     "condition": "Choose a creature whose shadow you can see"
     },
     "consumption": {
      "targets": [],
@@ -38,8 +38,7 @@
      }
     },
     "range": {
-     "value": "120",
-     "units": "ft",
+     "units": "spec",
      "override": true
     },
     "target": {
@@ -58,8 +57,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -71,17 +70,20 @@
       "_id": "YFaDKHCHPR8uZuoE",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "On a failed save, the creature is blinded until the end of your turn. Resolve the DC 15 concentration check for Shadow Storage."
+    }
    },
    "9RB9GWZCe7RgRGt9": {
     "_id": "9RB9GWZCe7RgRGt9",
     "type": "save",
-    "name": "Light Ridge (2 CE): attacker misses and is blinded",
+    "name": "Light Ridge (2 CE): against a melee attack",
     "sort": 100000,
     "activation": {
      "type": "reaction",
      "value": 1,
-     "condition": ""
+     "condition": "A melee attacker relying on sight within 10 ft makes an attack roll"
     },
     "consumption": {
      "targets": [],
@@ -110,8 +112,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -122,13 +124,12 @@
      {
       "_id": "DP2DF3UP2G9hCl20",
       "onSave": false
-     },
-     {
-      "_id": "1pbcRJjj4RUqqeng",
-      "onSave": false
      }
     ],
-    "useConditionText": "reaction === \"isAttacked\""
+    "useConditionText": "reaction === \"isAttacked\"",
+    "description": {
+     "chatFlavor": "On a failed save, resolve the triggering attack as a miss and blind its attacker until this turn ends. Resolve the DC 15 concentration check for Shadow Storage."
+    }
    },
    "Yvnov7vqStqVLRed": {
     "_id": "Yvnov7vqStqVLRed",
@@ -221,13 +222,16 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
      "onSave": "none",
      "parts": []
+    },
+    "description": {
+     "chatFlavor": "Eject all Shadow Storage contents within 5 ft of the lit shadow. A blinded creature repeats its save at the start of each of its turns."
     }
    },
    "vFXbsgqmDCdGt1us": {
@@ -300,11 +304,11 @@
     ]
    },
    "automation": "partial",
-   "rev": "4eb405fbd6",
+   "rev": "c0b47656f9",
    "activityMinLevel": {
     "fgxXZQ4ZSv8P6Qef": 11
    },
-   "automationNotes": "At level 11, centre Shadow flash on your shadow or a connected visible shadow. Summon Dispelling uses half of the selected summon's CR or level, rounded down. The summoner uses their CE ability against your CE DC. Apply Summon Inverted to the summon on a failure by less than 5. On a failure by 5 or more, the GM dismisses the summon and tracks the recall lock for your CE modifier in rounds. Adjudicate the shadow connection, storage and concentration with the GM.",
+   "automationNotes": "At level 11, centre Shadow flash on your shadow or a connected visible shadow. Summon Dispelling uses half of the selected summon's CR or level, rounded down. The summoner uses their CE ability against your CE DC. Apply Summon Inverted to the summon on a failure by less than 5. On a failure by 5 or more, the GM dismisses the summon and tracks the recall lock for your CE modifier in rounds. Adjudicate the shadow connection, storage and concentration with the GM. For Light Ridge, the GM resolves the triggering attack as a miss on a failed save. The blindness expires when the combat turn in which it was applied ends. The basic flash targets a visible shadow.",
    "summonDispelling": "Yvnov7vqStqVLRed",
    "ceSteps": {
     "Yvnov7vqStqVLRed": 1
@@ -338,7 +342,7 @@
   },
   {
    "_id": "DP2DF3UP2G9hCl20",
-   "name": "Blinded (Light Manipulation)",
+   "name": "Blinded (Light Ridge)",
    "img": "systems/dnd5e/icons/svg/statuses/blinded.svg",
    "statuses": [
     "blinded"
@@ -346,51 +350,17 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {},
-   "description": "",
-   "flags": {
-    "jjk5e": {
-     "condition": "blinded"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnEndSource"
-     ]
-    }
-   },
-   "_key": "!items.effects!eZdcFIDyCpbJWaD5.DP2DF3UP2G9hCl20"
-  },
-  {
-   "_id": "1pbcRJjj4RUqqeng",
-   "name": "Light Ridge: attack misses",
-   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "flags.midi-qol.fail.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
    "duration": {
     "rounds": 1
    },
+   "description": "",
    "flags": {
     "jjk5e": {
-     "technique": "Ten Shadows"
-    },
-    "dae": {
-     "specialDuration": [
-      "1Attack"
-     ]
+     "condition": "blinded",
+     "lightRidgeTurn": true
     }
    },
-   "_key": "!items.effects!eZdcFIDyCpbJWaD5.1pbcRJjj4RUqqeng"
+   "_key": "!items.effects!eZdcFIDyCpbJWaD5.DP2DF3UP2G9hCl20"
   },
   {
    "_id": "MBG1RGiFimhYF2gC",
@@ -470,7 +440,8 @@
     }
    ],
    "duration": {
-    "rounds": 10
+    "rounds": 10,
+    "seconds": 60
    },
    "flags": {
     "jjk5e": {

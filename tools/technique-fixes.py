@@ -8613,6 +8613,91 @@ def ten_shadows_fusion_plans(S):
 TECHNIQUES["_ten-shadows-fusion-plans"] = ten_shadows_fusion_plans
 
 
+def light_manipulation_timing(S):
+    item = S.get("Light Manipulation", technique="Ten Shadows")
+    activities = item["system"]["activities"]
+    basic = activities["owERaLJRp4nQCRC0"]
+    basic["name"] = "Illuminate a visible shadow (4 CE)"
+    basic["range"] = {"units": "spec", "override": True}
+    basic["activation"]["condition"] = "Choose a creature whose shadow you can see"
+    basic["description"] = {"chatFlavor": "On a failed save, the creature is blinded until the end of your turn. Resolve the DC 15 concentration check for Shadow Storage."}
+    ridge = activities["9RB9GWZCe7RgRGt9"]
+    ridge["name"] = "Light Ridge (2 CE): against a melee attack"
+    ridge["activation"]["condition"] = "A melee attacker relying on sight within 10 ft makes an attack roll"
+    ridge["description"] = {"chatFlavor": "On a failed save, resolve the triggering attack as a miss and blind its attacker until this turn ends. Resolve the DC 15 concentration check for Shadow Storage."}
+    apply(ridge, "DP2DF3UP2G9hCl20")
+    flash = activities["fgxXZQ4ZSv8P6Qef"]
+    flash["description"] = {"chatFlavor": "Eject all Shadow Storage contents within 5 ft of the lit shadow. A blinded creature repeats its save at the start of each of its turns."}
+    for activity in (basic, ridge, flash):
+        activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] != "1pbcRJjj4RUqqeng"]
+    for effect in item["effects"]:
+        if effect["_id"] == "DP2DF3UP2G9hCl20":
+            effect["name"] = "Blinded (Light Ridge)"
+            effect["duration"] = {"rounds": 1}
+            effect["flags"].pop("dae", None)
+            effect["flags"]["jjk5e"]["lightRidgeTurn"] = True
+        elif effect["_id"] == "KT7wGvg7Kgm0b1IU":
+            effect["duration"] = {"rounds": 10, "seconds": 60}
+    note(item, item["flags"]["jjk5e"]["automationNotes"] + " For Light Ridge, the GM resolves the triggering attack as a miss on a failed save. The blindness expires when the combat turn in which it was applied ends. The basic flash targets a visible shadow.")
+
+
+TECHNIQUES["_light-manipulation-timing"] = light_manipulation_timing
+
+
+def antigravity_field_timing(S):
+    field = S.get("Antigravity", technique="Antigravity System")
+    main = field["system"]["activities"]["MMpYKCffDsrJ2Qfk"]
+    main["name"] = "Antigravity (3 CE; add CE with Lasting Field)"
+    main["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    main["target"]["template"].update(size="10 + 10 * max(0, @scaling - 1)",
+                                     height="30 + 20 * floor(min(@details.level, 3) / 3) + 50 * floor(min(@details.level, 11) / 11) + 100 * floor(min(@details.level, 18) / 18)")
+    main["duration"]["value"] = "max(1, @scaling)"
+    main["description"] = {"chatFlavor": "Centre on yourself and exclude yourself. A target can save only if there is a fixed object within reach. With Boosted System, creatures below your CE DC in Dexterity cannot make that save."}
+    cost(field, main, 3, 1, "max(0, @jjk.cemod * floor(min(@details.level, 11) / 11))")
+    field["flags"]["jjk5e"]["antigravityField"] = main["_id"]
+    for effect in field["effects"]:
+        if effect["_id"] in ("efK8Ra4MD7gaP9TE", "FBfJWDmE7rhnrQPH"):
+            effect["flags"]["jjk5e"]["antigravityFieldDuration"] = True
+    note(field, "Lasting Field scales the radius and duration on this cast. The GM selects eligible creatures, checks fixed objects and Sweeping Gravity, and adjudicates lifting, collisions and fall damage. Apply Disorienting Gravity and Nauseating Gravity to the lifted targets through their follow-ups or Midi-QOL.")
+
+    boosted = S.get("Boosted System", technique="Antigravity System")
+    lasting = boosted["system"]["activities"]["Yqj6r63O9Ffq54ux"]
+    lasting["name"] = "Lasting Field (scale the Antigravity cast)"
+    lasting["activation"]["condition"] = "Choose extra CE when casting Antigravity"
+    lasting["consumption"]["scaling"] = {"allowed": False, "max": ""}
+    free(boosted, lasting)
+    note(boosted, "Lasting Field adds 10 ft to the radius and one round per extra CE on the Antigravity activity. Sweeping Gravity and the falling trajectory are GM adjudication. Hard Fall uses d12.")
+
+    gravity = S.get("Gravity Field", technique="Antigravity System")
+    fall = gravity["system"]["activities"]["OuJ0Q9ywU3SspZxe"]
+    fall["target"]["affects"]["count"] = "1 + @prof"
+    fall["description"] = {"chatFlavor": "Select yourself and up to your proficiency bonus of falling creatures within 120 ft. Their descent is 60 ft per round and landing deals no fall damage."}
+
+    shield = S.get("Antigravity Shield", technique="Antigravity System")
+    for effect in shield["effects"]:
+        for change in effect["changes"]:
+            if change["key"].startswith("system.traits.dm.amount."):
+                change["value"] = "-(@jjk.cemod + @details.level)"
+
+    zero = S.get("Domain Expansion: Zero Gravity", technique="Antigravity System")
+    pulse = next(activity for activity in zero["system"]["activities"].values() if activity["name"].startswith("Initiative 20:"))
+    pulse["target"]["affects"]["type"] = "creature"
+    pulse["description"] = {"chatFlavor": "Choose affected targets. They fail the saves from Antigravity. The GM resolves this pulse without rolling those saves."}
+    for effect in zero["effects"]:
+        if effect["name"].startswith("Zero Gravity: fails saves"):
+            effect["changes"] = []
+    note(zero, "At initiative 20 choose creatures in the domain. Resolve Antigravity without rolling its saves for those creatures. Other Dexterity and Constitution saves are rolled normally.")
+    for name, page in (("Antigravity", "53"), ("Gravity Field", "54"), ("Antigravity Shield", "54"),
+                       ("Boosted System", "54"), ("Domain Expansion: Zero Gravity", "54")):
+        item = S.get(name, technique="Antigravity System")
+        item["system"]["source"]["page"] = page
+        mark(item, "partial")
+
+
+TECHNIQUES["_antigravity-field-timing"] = antigravity_field_timing
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "54",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -19,20 +19,20 @@
    "Yqj6r63O9Ffq54ux": {
     "_id": "Yqj6r63O9Ffq54ux",
     "type": "utility",
-    "name": "Lasting Field (1+ CE)",
+    "name": "Lasting Field (scale the Antigravity cast)",
     "sort": 0,
     "img": null,
     "activation": {
      "type": "special",
      "value": null,
-     "condition": "When you use Antigravity: +10 ft and +1 round per extra CE",
+     "condition": "Choose extra CE when casting Antigravity",
      "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -131,18 +131,14 @@
  },
  "flags": {
   "jjk5e": {
-   "ceSteps": {
-    "Yqj6r63O9Ffq54ux": 1
-   },
-   "ceCosts": {
-    "Yqj6r63O9Ffq54ux": 1
-   },
+   "ceSteps": {},
+   "ceCosts": {},
    "technique": "Antigravity System",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Sweeping Gravity: creatures with DEX score below your DC can't make DEX saves vs your technique. Hard Fall: fall damage d12.",
-   "automation": "automated",
-   "rev": "1405612b22"
+   "automationNotes": "Lasting Field adds 10 ft to the radius and one round per extra CE on the Antigravity activity. Sweeping Gravity and the falling trajectory are GM adjudication. Hard Fall uses d12.",
+   "automation": "partial",
+   "rev": "9886e5c25d"
   }
  },
  "folder": "h8faxx3TSM5qAlx3",

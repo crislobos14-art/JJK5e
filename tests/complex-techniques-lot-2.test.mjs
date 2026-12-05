@@ -8,6 +8,77 @@ const { documents } = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.
 const technique = name => documents.find(item => item.name === name);
 const activities = item => Object.values(item.system.activities);
 
+test("Light Ridge expires at the end of the actual reaction turn and never adds a future attack failure", async () => {
+  const env = createEnv();
+  await env.boot();
+  const light = technique("Light Manipulation");
+  const ridge = light.system.activities["9RB9GWZCe7RgRGt9"];
+  const source = light.effects.find(effect => effect._id === ridge.effects[0]._id);
+  assert.equal(ridge.effects.length, 1);
+  assert.equal(ridge.activation.type, "reaction");
+  assert.equal(ridge.range.value, "10");
+  assert.equal(light.flags.jjk5e.ceCosts[ridge._id], 2);
+  assert.equal(ridge.save.dc.formula, "@jjk.cedc");
+  assert.equal(ridge.effects[0].onSave, false);
+  assert.deepEqual(source.statuses, ["blinded"]);
+  assert.deepEqual(source.changes, []);
+  assert.match(ridge.description.chatFlavor, /triggering attack/);
+  const attacker = env.addActor();
+  const combat = { id: "fight", started: true, round: 2, turn: 1, combatants: [{ actor: attacker }] };
+  env.game.combat = combat;
+  const draft = { ...structuredClone(source), parent: attacker,
+    updateSource(updates) { this.flags.jjk5e.lightRidgeTurn = updates["flags.jjk5e.lightRidgeTurn"]; } };
+  env.jjk.resolveOverTimeDC(draft, draft);
+  assert.deepEqual({ ...draft.flags.jjk5e.lightRidgeTurn }, { combatId: "fight", round: 2, turn: 1 });
+  const [effect] = await attacker.createEmbeddedDocuments("ActiveEffect", [{ ...source, flags: draft.flags }]);
+  await env.Hooks.run("updateCombat", { ...combat, turn: 0 }, { turn: 0 });
+  await env.Hooks.run("updateCombat", combat, { turn: 1 });
+  assert.ok(attacker.effects.has(effect.id));
+  await env.Hooks.run("updateCombat", { ...combat, turn: 2 }, { turn: 2 });
+  assert.equal(attacker.effects.has(effect.id), false);
+  const normal = light.system.activities.owERaLJRp4nQCRC0;
+  assert.equal(normal.range.units, "spec");
+  assert.match(normal.activation.condition, /shadow you can see/);
+});
+
+test("Lasting Field pays once, and its dimensions and follow-up effects keep the cast's scaling", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Antigravity"), boosted = technique("Boosted System");
+  const actor = env.addActor({ items: [structuredClone(source)], flags: { jjk5e: { ceAbility: "wis" } },
+    system: { abilities: { wis: { value: 16 }, cha: { value: 20 } }, details: { level: 11 } } });
+  const item = actor.items.find(value => value.name === source.name);
+  const id = source.flags.jjk5e.antigravityField;
+  const field = { ...source.system.activities[id], id, item, actor };
+  const extra = { scaling: 3 };
+  assert.equal(env.jjk.activityEnergyProfile(actor, field, extra).blocked, "invalid");
+  await actor.createEmbeddedDocuments("Item", [structuredClone(boosted)]);
+  assert.equal(env.jjk.activityEnergyProfile(actor, field, extra).cost, 6);
+  assert.equal(env.jjk.activityEnergyProfile(actor, field, extra).blocked, null);
+  assert.equal(env.jjk.activityEnergyProfile(actor, field, { scaling: 4 }).blocked, "invalid");
+  const value = async (formula, level, scaling) => (await new env.context.Roll(formula, { scaling, details: { level } }).evaluate()).total;
+  for (const [level, height] of [[1, 30], [3, 50], [11, 100], [18, 200]]) {
+    assert.equal(await value(field.target.template.height, level, 1), height);
+  }
+  assert.equal(await value(field.target.template.size, 11, 4), 40);
+  assert.equal(await value(field.duration.value, 11, 4), 4);
+  assert.equal(Object.hasOwn(boosted.flags.jjk5e.ceCosts ?? {}, "Yqj6r63O9Ffq54ux"), false);
+  await env.Hooks.run("dnd5e.preActivityConsumption", field, extra);
+  const followup = source.system.activities.kdSpkE5ZRvDzJZI9;
+  await env.Hooks.run("dnd5e.preActivityConsumption", { ...followup, id: followup._id, item, actor }, {});
+  let updates;
+  const affected = env.addActor();
+  const effect = { ...structuredClone(source.effects.find(entry => entry._id === followup.effects[0]._id)),
+    parent: affected, origin: item.uuid, updateSource(data) { updates = data; } };
+  env.jjk.resolveOverTimeDC(effect, effect);
+  assert.equal(updates["duration.rounds"] ?? updates["duration.value"], 4);
+  assert.deepEqual([...updates["flags.dae.specialDuration"]], []);
+  const zero = technique("Domain Expansion: Zero Gravity");
+  assert.ok(zero.effects.every(entry => !entry.changes.some(change => change.key.includes("fail.ability.save"))));
+  const lightFall = technique("Gravity Field").system.activities.OuJ0Q9ywU3SspZxe;
+  assert.equal(lightFall.target.affects.count, "1 + @prof");
+});
+
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
   const env = createEnv();
   await env.boot();

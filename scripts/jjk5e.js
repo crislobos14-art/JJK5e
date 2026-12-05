@@ -607,6 +607,8 @@ function activityEnergyProfile(actor, activity, usage = {}) {
     : 0;
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
+    (scaling > 0 && flags?.antigravityField && flags.antigravityField === activity.id &&
+      (!actor || !findItemByName(actor, "Boosted System") || scaling > Math.max(0, ceMod(actor)))) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
@@ -13819,6 +13821,7 @@ function originScaling(effect) {
   return Number(LAST_SCALING.get(item.uuid) ?? item.getFlag?.(MODULE_ID, "lastScaling")) || 1;
 }
 function usesScalingToken(activity) {
+  if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
     && effChanges(e).some((c) => String(c.value).includes("JJKSCALING")));
@@ -13859,8 +13862,21 @@ function resolveOverTimeDC(effect, data) {
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  const combat = game.combat;
+  if (effect.flags?.jjk5e?.lightRidgeTurn === true && combat?.started && combat.id &&
+      Number.isInteger(combat.round) && Number.isInteger(combat.turn)) {
+    upd["flags.jjk5e.lightRidgeTurn"] = { combatId: combat.id, round: combat.round, turn: combat.turn };
+  }
   if (effect.flags?.jjk5e?.unlimitedVoidSave === true) {
     upd["flags.jjk5e.unlimitedVoidSave"] = { dc: originSaveDC(effect), next: (Number(game.time?.worldTime) || 0) + 60 };
+  }
+  if (effect.flags?.jjk5e?.antigravityFieldDuration) {
+    const rounds = Math.max(1, originScaling(effect));
+    if (fxV14()) {
+      upd["duration.value"] = rounds;
+      upd["duration.units"] = "rounds";
+    } else upd["duration.rounds"] = rounds;
+    if (rounds > 1) upd["flags.dae.specialDuration"] = [];
   }
   if (effect.flags?.jjk5e?.durationCEModRounds) {
     // Lasts rounds equal to the caster's CE modifier (Irradiated Light).
@@ -13883,6 +13899,26 @@ function resolveOverTimeDC(effect, data) {
   if (sys?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)))) upd["system.changes"] = fix(sys);
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
+
+async function expireLightRidge(combat, closed = false) {
+  if (!isActiveGM() || !combat?.id) return;
+  const actors = new Set([
+    ...(combat.combatants ?? []),
+    ...(combat.scene?.tokens ?? game.scenes?.get?.(combat.sceneId)?.tokens ?? [])
+  ].map(entry => entry.actor).filter(Boolean));
+  for (const actor of actors) for (const effect of actor.effects ?? []) {
+    const applied = effect.flags?.jjk5e?.lightRidgeTurn;
+    if (applied?.combatId === combat.id && (closed || combat.round > applied.round ||
+        (combat.round === applied.round && combat.turn > applied.turn))) await safeDelete(effect);
+  }
+}
+
+Hooks.on("updateCombat", (combat, changes) => {
+  if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) {
+    return expireLightRidge(combat).catch(err => reportError("Light Ridge", err));
+  }
+});
+Hooks.on("deleteCombat", combat => expireLightRidge(combat, true).catch(err => reportError("Light Ridge", err)));
 
 function registerMidiAutomation() {
   if (!midiActive()) return;

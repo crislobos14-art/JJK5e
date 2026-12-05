@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "53",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -19,7 +19,7 @@
    "MMpYKCffDsrJ2Qfk": {
     "_id": "MMpYKCffDsrJ2Qfk",
     "type": "save",
-    "name": "Action (3 CE)",
+    "name": "Antigravity (3 CE; add CE with Lasting Field)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -30,7 +30,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "max(0, @jjk.cemod * floor(min(@details.level, 11) / 11))"
      },
      "spellSlot": false
     },
@@ -41,10 +42,11 @@
     "target": {
      "template": {
       "type": "cylinder",
-      "size": "10",
+      "size": "10 + 10 * max(0, @scaling - 1)",
       "units": "ft",
       "count": "1",
-      "contiguous": false
+      "contiguous": false,
+      "height": "30 + 20 * floor(min(@details.level, 3) / 3) + 50 * floor(min(@details.level, 11) / 11) + 100 * floor(min(@details.level, 18) / 18)"
      },
      "affects": {
       "type": "creature",
@@ -53,7 +55,7 @@
      "override": true
     },
     "duration": {
-     "value": "1",
+     "value": "max(1, @scaling)",
      "units": "round",
      "override": true
     },
@@ -62,8 +64,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -83,6 +85,9 @@
      "triggeredActivityConsume": false,
      "triggeredActivityConfigure": false,
      "triggeredActivityConditionText": "items.some(i => i.name === \"Gravity Field\")"
+    },
+    "description": {
+     "chatFlavor": "Centre on yourself and exclude yourself. A target can save only if there is a fixed object within reach. With Boosted System, creatures below your CE DC in Dexterity cannot make that save."
     }
    },
    "jDNfLl7r9cf5Sn48": {
@@ -323,9 +328,13 @@
      ]
     ]
    },
-   "automationNotes": "Midi-QOL: failed Dexterity save applies Lifted; with Gravity Field the lifted creatures roll the Disorienting Gravity save; with Boosted System a failure there also stuns. Fall damage scales with level and is applied with 'Fall damage (field ends)'. Sweeping Gravity (no save below the DC) is GM-ruled.",
-   "automation": "automated",
-   "rev": "496e4be133"
+   "automationNotes": "Lasting Field scales the radius and duration on this cast. The GM selects eligible creatures, checks fixed objects and Sweeping Gravity, and adjudicates lifting, collisions and fall damage. Apply Disorienting Gravity and Nauseating Gravity to the lifted targets through their follow-ups or Midi-QOL.",
+   "automation": "partial",
+   "rev": "6008d17367",
+   "ceSteps": {
+    "MMpYKCffDsrJ2Qfk": 1
+   },
+   "antigravityField": "MMpYKCffDsrJ2Qfk"
   }
  },
  "folder": "h8faxx3TSM5qAlx3",
@@ -346,7 +355,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "antigravityFieldDuration": true
     },
     "dae": {
      "specialDuration": [
@@ -378,7 +388,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "antigravityFieldDuration": true
     },
     "dae": {
      "specialDuration": [

@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "54",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -98,8 +98,8 @@
    "technique": "Antigravity System",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "20164e285a"
+   "automation": "partial",
+   "rev": "ac431cca86"
   }
  },
  "folder": "h8faxx3TSM5qAlx3",
@@ -124,73 +124,73 @@
     {
      "key": "system.traits.dm.amount.acid",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.bludgeoning",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.cold",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.fire",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.force",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.lightning",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.necrotic",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.piercing",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.poison",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.radiant",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.slashing",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     },
     {
      "key": "system.traits.dm.amount.thunder",
      "mode": 2,
-     "value": "-(max(@abilities.wis.mod, @abilities.cha.mod) + @details.level)",
+     "value": "-(@jjk.cemod + @details.level)",
      "priority": 20
     }
    ],

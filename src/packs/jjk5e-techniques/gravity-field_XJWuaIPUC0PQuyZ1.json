@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "54",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -48,7 +48,7 @@
     "target": {
      "affects": {
       "type": "creature",
-      "count": "@prof",
+      "count": "1 + @prof",
       "choice": true
      },
      "override": true
@@ -58,7 +58,10 @@
       "_id": "Slsf0rVjotCHyxD3",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Select yourself and up to your proficiency bonus of falling creatures within 120 ft. Their descent is 60 ft per round and landing deals no fall damage."
+    }
    },
    "6MtgOQz1pBVIbLLw": {
     "_id": "6MtgOQz1pBVIbLLw",
@@ -168,8 +171,8 @@
    "level": 3,
    "spellFrom": "feat",
    "automationNotes": "Focused System: exclude up to CE mod + prof creatures from your technique (don't target them).",
-   "automation": "automated",
-   "rev": "3137b2c5eb"
+   "automation": "partial",
+   "rev": "2f6a78ea5c"
   }
  },
  "folder": "h8faxx3TSM5qAlx3",

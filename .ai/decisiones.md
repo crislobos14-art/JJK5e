@@ -168,3 +168,5 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - **`KEEP_JJK`:** incluye `copied` y `originalName`, para que las copias de Mimicry sobrevivan a una actualización desde el compendio.
   - **Muertes de clones:** se guardan como `{ t: worldTime, at: Date.now() }`; cada una caduca a los 60 s de juego o a los 60 s reales.
   - **Oferta de transfiguración:** el cliente evita duplicados con `TRANSFIG_ASKED` (60 s por lanzador y objetivo).
+- **Light Ridge:** la ceguera se vincula al turno de combate activo cuando se aplica, incluso si quien atacó lo hizo fuera de su turno. El fallo pertenece al ataque que provocó la reacción y se adjudica en mesa. El efecto de ceguera no fuerza el fallo de un ataque posterior.
+- **Antigravity:** Lasting Field escala el radio y las rondas del mismo lanzamiento, con el modificador de EM elegido y Boosted System. Los seguimientos del campo conservan el escalado registrado al aplicarse. Zero Gravity indica en el pulso qué salvaciones de Antigravity se omiten. No modifica salvaciones de otros efectos.

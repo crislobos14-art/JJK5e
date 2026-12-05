@@ -4,12 +4,12 @@
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
 - Utilidad sin efecto configurado: revisar lógica: **3**.
-- Utilidad con efecto: comprobar activación: **1**.
-- Dominio genérico: resolver propiedades particulares: **1**.
+- Utilidad con efecto: comprobar activación: **3**.
+- Dominio genérico: resolver propiedades particulares: **2**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **18**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **335**.
+- Mecánica configurada; falta prueba Foundry: **20**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **330**.
 
 ## Interpretación
 
@@ -61,17 +61,27 @@ Repetir estas pruebas como jugador y DJ desde Innate Technique, primero con dnd5
 - **Well’s Unknown Abyss (V.6 p. 248).** Probar la mitad de un coste impar, reducir una categoría de tamaño y usar un donante de VD 4 o superior con una copia ya activa. Confirmar el gasto de EM con el consumo automático y cancelar otra cotización para comprobar que conserva el saldo. El DJ coloca fichas de PNJ sin vínculo y las registra desde el chat. Mientras quede una activa, una invocación normal debe quedar bloqueada para el jugador. Al retirar la última, la invocación vuelve a estar disponible. Los PG del plan se calculan sobre la ficha base seleccionada.
 - **Totality (V.6 p. 246).** Elegir un superviviente y un donante marcado como baja y comprobar la combinación de características, PG, CA, movimiento, VD y coste. Rabbit Escape y Mahoraga deben quedar fuera. Crear un borrador como DJ, revisar los perfiles originales y volver a pulsar el botón para comprobar que no duplica la ficha. La transferencia de rasgos, los dados, el ritual y la vinculación final quedan a cargo del DJ.
 
+## Cursed Technique Overhaul — lote 3
+
+| Técnica y fuente | Comprobado en datos o simulación | Pendiente en mesa |
+|---|---|---|
+| Light Manipulation · CT Reversals p. 44 | Los tres destellos usan la CD de EM. El destello básico elige una sombra visible. Light Ridge aplica ceguera hasta el final del turno en el que se aplicó y reserva el fallo para el ataque que provocó la reacción. Shadow Flash conserva la salvación repetida y dura hasta un minuto. | El DJ comprueba si el ataque original era cuerpo a cuerpo, la distancia de 10 pies y si la criatura depende de la vista. Resuelve el resultado del ataque tras la salvación y la concentración CD 15 para los objetos guardados. |
+| Antigravity System · V.6 pp. 53–54 | Lasting Field se paga en el propio lanzamiento. Cada EM adicional añade 10 pies al radio y una ronda al campo. La altura escala con el nivel. Light Fall admite al lanzador y hasta su competencia en otras criaturas. Antigravity Shield usa el modificador de EM elegido. Zero Gravity conserva el fallo de las salvaciones como instrucción específica del pulso, con salvaciones normales para otros efectos. | El aumento de alcance de Lasting Field se interpreta como radio porque el campo se centra en el lanzador. El DJ verifica exclusiones, objetos de agarre, elevación, choque y caída, Sweeping Gravity, la aplicación de Zero Gravity y el uso de Antigravity Shield sobre otra criatura al Esquivar. |
+
+- **Light Ridge.** Aplicar ceguera tras un fallo durante el turno de una tercera criatura. Pasar al turno siguiente y comprobar que se elimina. Repetir tras mover la iniciativa hacia atrás. Confirmar que un éxito conserva el ataque y que cualquier ataque posterior se resuelve sin el antiguo efecto de fallo.
+- **Antigravity.** Con Boosted System y modificador de EM +3 elegido, gastar 3 EM adicionales y comprobar 6 EM de coste total, 40 pies de radio, 100 pies de altura a nivel 11 y cuatro rondas. Lanzar los seguimientos con y sin Midi-QOL y comprobar su duración. Usar Zero Gravity y comprobar que se resuelve normalmente una salvación de Constitución ajena a Antigravity.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Antigravity | 1 | save:Action (3 CE); damage:Fall damage (field ends); save:Disorienting Gravity (Gravity Field); utility:Nauseating Gravity (Boosted System) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/antigravity_YYIXcaNXo5YH89Yp.json) |
-| Gravity Field | 3 | utility:Light Fall — Reaction (1 CE); save:Disorienting Gravity: lifted creature (CON) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/gravity-field_XJWuaIPUC0PQuyZ1.json) |
-| Antigravity Shield | 6 | utility:Reaction (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/antigravity-shield_PeFhjb43m6fIn3JU.json) |
-| Boosted System | 11 | utility:Lasting Field (1+ CE); utility:Nauseating Gravity: failed Disorienting save → stunned | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/boosted-system_7QrXKBBmTXN0jBGO.json) |
-| Domain Expansion: Zero Gravity | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: Antigravity (sure-hit) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-zero-gravity_PMfC5O2A8EvH721k.json) |
+| Antigravity | 1 | save:Antigravity (3 CE; add CE with Lasting Field); damage:Fall damage (field ends); save:Disorienting Gravity (Gravity Field); utility:Nauseating Gravity (Boosted System) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/antigravity_YYIXcaNXo5YH89Yp.json) |
+| Gravity Field | 3 | utility:Light Fall — Reaction (1 CE); save:Disorienting Gravity: lifted creature (CON) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/gravity-field_XJWuaIPUC0PQuyZ1.json) |
+| Antigravity Shield | 6 | utility:Reaction (2 CE) | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/antigravity-shield_PeFhjb43m6fIn3JU.json) |
+| Boosted System | 11 | utility:Lasting Field (scale the Antigravity cast); utility:Nauseating Gravity: failed Disorienting save → stunned | Utilidad con efecto: comprobar activación | [JSON](../src/packs/jjk5e-techniques/boosted-system_7QrXKBBmTXN0jBGO.json) |
+| Domain Expansion: Zero Gravity | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: Antigravity (sure-hit) | Dominio genérico: resolver propiedades particulares | [JSON](../src/packs/jjk5e-techniques/domain-expansion-zero-gravity_PMfC5O2A8EvH721k.json) |
 
 ### Auspicious Beast Summon (5 spells)
 
