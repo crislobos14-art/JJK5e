@@ -212,6 +212,21 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
+## Cursed Technique Overhaul — Esoteric Art (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Esoteric Art» (Cursed Painting, Impasto Canvas, Sgraffito, Panoramic Composition, Magnum Opus); *CT Reversals*, «Esoteric Art Reversal: Artistic Vandalism / Sfumato».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Cursed Painting · «under a Medium or smaller creature»; Sgraffito, Larger Frames · «Large or smaller … Huge at 11th level» | Cualquier tamaño quedaba atrapado | Nuevo flag `maxSizeByLevel` en los efectos de pintura y de Panoramic Composition: Mediano, Grande desde el nivel 6 y Enorme desde el 11, según el nivel del lanzador | Simulación |
+| Impasto Canvas, Spike Trap · «must succeed on a Dexterity saving throw or fall … taking 2d10» | Hacía la mitad de daño con éxito | Sin daño con éxito | Datos |
+| Sgraffito, Trap Creation · «additional 2 damage dice. This increases to an additional 4 … at 11th level» | Las trampas no escalaban | `dmgScale` para Pit (2d6, 4d6, 6d6), Spike (2d10, 4d10, 6d10) y Boulder (4d10, 6d10, 8d10) | Datos |
+| Panoramic Composition · «spend cursed energy up to twice your CE modifier, forcing that number of creatures» | Solo admitía un objetivo | El número de objetivos sigue al valor de escalado (`@scaling`) | Datos |
+
+Sigue en manos del DJ: mantener a las criaturas pintadas (1 EM por subespacio), las salidas, las invocaciones de tinta (no hay actores), las estructuras y el impacto seguro del dominio.
+
+Pendiente en Foundry real: con un personaje de nivel 5, intentar pintar a un Grande (debe rechazarse) y, a nivel 6, aceptarlo. Comprobar que Panoramic con valor 3 permite 3 objetivos.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)

@@ -19822,10 +19822,18 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   })().catch((err) => reportError("convergence", err));
 });
 
+function sizeForLevel(steps, actor) {
+  const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  let size = null;
+  for (const [min, value] of steps) if (level >= Number(min)) size = value;
+  return size;
+}
 /* ---- Size limits on applied effects (flags.jjk5e.maxSize: Crimson Binding holds Large or smaller) ---- */
 Hooks.on("preCreateActiveEffect", (effect) => {
-  const max = effect.flags?.[MODULE_ID]?.maxSize;
   const target = effect.parent;
+  // flags.jjk5e.maxSizeByLevel = [[level, size], …]: the limit grows with the caster's level (Esoteric Art: Larger Frames).
+  const byLevel = effect.flags?.[MODULE_ID]?.maxSizeByLevel;
+  const max = Array.isArray(byLevel) ? sizeForLevel(byLevel, originActor(effect)) : effect.flags?.[MODULE_ID]?.maxSize;
   if (!max || target?.documentName !== "Actor") return;
   const size = target.system?.traits?.size;
   if (!sizeExceeds(size, max)) return;
