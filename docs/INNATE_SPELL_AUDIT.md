@@ -212,6 +212,20 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
+## Cursed Technique Overhaul — Hair Manipulation (relevo de Claude)
+
+Fuentes: *JJK 5e V.6*, «Hair Manipulation» (Scorpion Hair, Drill Hair, Aircraft Hair, Hair Spray, Silken Strand Execution Ground) y sus dotes (Scorpion Tactics, Mega-Drill, Air Bomber); *CT Reversals*, «Doll Hairs».
+
+| Habilidad y regla | Fallo reproducido | Corrección | Validación |
+|---|---|---|---|
+| Drill Hair · «This attack deals 1d6 + your CE modifier» | El disparo usaba la tabla de la explosión: 5d6 a nivel 6, 8d6 a 11 y 10d6 a 18 | Sin `dmgScale` en el disparo; solo escala la explosión | Datos y test |
+| Hair Spray · «The melee reach of your techniques increases by 5 ft» | Solo una nota | Los ataques cuerpo a cuerpo de Hair Manipulation suman 5 pies de alcance si el usuario tiene Hair Spray | Simulación |
+| Dote Mega-Drill · «5 ft wide, 80 ft long line … half … 8d10 at 6th level and becomes 10d10 at 11th» | Sin plantilla, sin mitad con éxito explícita y sin escalado | Línea de 80 × 5 pies, mitad con éxito y `dmgScale` 6d10 / 8d10 / 10d10 | Datos y test |
+
+Datos revisados sin cambios: Scorpion Hair (+1 por nivel), Aircraft Hair (6d8 → 10d8; Jet: X = modificador), la dote Air Bomber (Copter Frenzy de 5 EM) y el dominio. Sigue en manos del DJ: Scorpion Tactics (reacción, agarre, +mod una vez por turno), el daño por impacto de Jet Crash, el daño por ataques de oportunidad de Helicopter, los usos de Doll Hairs (2 × modificador a través del pelo implantado) y el daño por movimiento del dominio.
+
+Pendiente en Foundry real: a nivel 11, comprobar el alcance de 15 pies de Scorpion Hair en la tarjeta y la plantilla de Mega-Drill.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)

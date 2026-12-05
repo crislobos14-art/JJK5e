@@ -20407,3 +20407,14 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   ui.notifications?.warn?.(t("Warstaff.NeedSeconds", { need }));
   return false;
 });
+
+/* ======================================================================================================== */
+/*  Hair Manipulation — Hair Spray: +5 ft reach on hair melee techniques                                     */
+/* ======================================================================================================== */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.item?.flags?.[MODULE_ID]?.technique !== "Hair Manipulation" || activity.type !== "attack") return;
+  if (activity.attack?.type?.value !== "melee" || !actor?.items?.some?.((i) => baseName(i) === "Hair Spray")) return;
+  const reach = Number(activity.range?.value) || 5;
+  updateOutputActivity(actor, activity, { "range.value": String(reach + 5), "range.override": true });
+});
