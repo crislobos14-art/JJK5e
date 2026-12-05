@@ -2577,6 +2577,12 @@
         "NW": "noroeste"
       }
     },
+    "SweepingGravity": {
+      "Failure": "Sweeping Gravity hace fallar esta salvación de Destreza (CD {dc}). Usa la tarjeta de Antigravity para aplicar la elevación."
+    },
+    "LightFall": {
+      "Select": "Para Light Fall, selecciona tu ficha y hasta {count} criaturas más a 120 pies o menos."
+    },
     "AntigravityShield": {
       "ChooseAlly": "Mientras esquivas, selecciona a otra criatura atacada a 5 pies o menos. El DJ puede confirmar Esquivar si no hay un efecto activo."
     },

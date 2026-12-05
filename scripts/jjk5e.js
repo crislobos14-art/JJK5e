@@ -1621,6 +1621,8 @@ function scheduleInstantAreaCleanup(activity, uuids, delay, cardUuid) {
 
 function registerActivityHooks() {
   Hooks.on("dnd5e.preApplyDamage", captureDamageReaction);
+  Hooks.on("dnd5e.preCalculateDamage", rememberLightFallLanding);
+  Hooks.on("dnd5e.applyDamage", (actor, _amount, options) => finishLightFallLanding(actor, options).catch(err => reportError("Light Fall", err)));
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) =>
     dispatchDamageReaction(actor, amount, options).catch(err => reportError("damage reaction", err)));
   Hooks.on("midi-qol.ReactionFilter", filterMidiDamageReactions);
@@ -1629,6 +1631,8 @@ function registerActivityHooks() {
     if (chaosActivity(activity) === "roll" && Array.isArray(message?.data?.system?.buttons)) {
       message.data.system.buttons = message.data.system.buttons.filter(button => button.action !== "rollFormula");
     }
+    const sweeping = sweepingGravityProfile(activity);
+    if (sweeping && message?.data) foundry.utils.setProperty(message.data, `flags.${MODULE_ID}.sweepingGravity`, sweeping);
   });
   Hooks.on("updateCombat", (combat, changes) => {
     if ("round" in changes || "turn" in changes) return tickRecurringChaos(combat).catch(err => reportError("recurring chaos", err));
@@ -1750,6 +1754,10 @@ function registerActivityHooks() {
     if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
     if (!antigravityShieldAllyAllowed(actor, activity)) {
       ui.notifications.warn(t("AntigravityShield.ChooseAlly"));
+      return false;
+    }
+    if (!lightFallAllowed(actor, activity)) {
+      ui.notifications.warn(t("LightFall.Select", { count: Number(actor?.system?.attributes?.prof) || 0 }));
       return false;
     }
     if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) {
@@ -3628,6 +3636,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
   if (!antigravityShieldAllyAllowed(actor, activity)) return false;
+  if (!lightFallAllowed(actor, activity)) return false;
   if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) return false;
   if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
@@ -6674,6 +6683,7 @@ Hooks.once("ready", async () => {
   Hooks.on("dnd5e.preRollAttackV2", (config, _dialog, message) => onPreRollAttack(config, message));
   Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => {
     try {
+      if (nativeSweepingGravitySave(config, message)) return false;
       incompleteDomainSave(config, message);
       const rumination = ruminationFromRoll(message);
       if (rumination?.disadvantage && config?.subject?.uuid === rumination.target) config.disadvantage = true;
@@ -7524,20 +7534,126 @@ function tokenDistance(a, b) {
   } catch { return NaN; }
 }
 
+function tokenWithinFeet(source, target, feet) {
+  const from = source?.document ?? source;
+  const to = target?.document ?? target;
+  if (!from?.parent?.id || from.parent.id !== to?.parent?.id || tokenLevelId(from) !== tokenLevelId(to)) return false;
+  const metric = /^m(?:eters?|etres?|etros?)?$/i.test(from.parent.grid?.units ?? "");
+  return tokenDistance(source, target) <= feet * (metric ? 0.3048 : 1);
+}
+
+function lightFallAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.lightFallActivity !== activity.id) return true;
+  const source = actor?.token?.object ?? actorToken(actor);
+  const targets = [...(game.user?.targets ?? [])];
+  const actors = targets.map(token => (token.document ?? token).actor?.uuid);
+  const limit = Math.max(0, Number(actor?.system?.attributes?.prof) || 0) + 1;
+  return targets.length <= limit && actors.includes(actor?.uuid) && actors.every(Boolean) && new Set(actors).size === actors.length &&
+    targets.every(token => (token.document ?? token).actor?.uuid === actor.uuid ?
+      (token.document ?? token).uuid === (source?.document ?? source)?.uuid : tokenWithinFeet(source, token, 120));
+}
+
+const LIGHT_FALL_LANDINGS = new WeakMap();
+function rememberLightFallLanding(actor, damages, options) {
+  if (!CONFIG.DND5E?.damageTypes?.falling || !options || !actor?.uuid) return;
+  const pending = LIGHT_FALL_LANDINGS.get(options) ?? new Map();
+  pending.delete(actor.uuid);
+  if (options.only === "healing" || options.originatingMessage?.system?.isHealing || !(Number(options.multiplier ?? 1) > 0) ||
+      !damages?.some(damage => damage.type === "falling" && Number(damage.value) > 0)) return;
+  const ids = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect)).map(effect => effect.id);
+  if (!ids.length) return;
+  pending.set(actor.uuid, ids);
+  LIGHT_FALL_LANDINGS.set(options, pending);
+}
+
+async function finishLightFallLanding(actor, options) {
+  if (!actor?.isOwner) return;
+  const pending = LIGHT_FALL_LANDINGS.get(options);
+  const ids = pending?.get(actor.uuid);
+  if (!ids) return;
+  pending.delete(actor.uuid);
+  for (const id of ids) {
+    const effect = actor.effects.get(id);
+    if (effect?.flags?.[MODULE_ID]?.lightFall) await safeDelete(effect);
+  }
+}
+
 function antigravityShieldAllyAllowed(actor, activity) {
   if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityShieldAlly !== activity.id) return true;
   const targets = [...(game.user?.targets ?? [])];
   const source = actor?.token?.object ?? actorToken(actor);
   const target = targets[0];
-  const from = source?.document ?? source;
   const to = target?.document ?? target;
-  if (targets.length !== 1 || !from?.parent?.id || from.parent.id !== to?.parent?.id ||
-      !to.actor || to.actor.uuid === actor?.uuid || tokenLevelId(from) !== tokenLevelId(to)) return false;
+  if (targets.length !== 1 || !to?.actor || to.actor.uuid === actor?.uuid) return false;
   const dodging = ["dodge", "dodging"].some(status => actor.statuses?.has?.(status)) || actor.effects?.some(effect =>
     liveWard(effect) && (/^(?:dodge|dodge action|esquivar)$/i.test(baseName(effect)) ||
       [...(effect.statuses ?? [])].some(status => ["dodge", "dodging"].includes(status))));
-  const limit = /^m(?:eters?|etres?|etros?)?$/i.test(from.parent.grid?.units ?? "") ? 1.524 : 5;
-  return (game.user.isGM || dodging) && tokenDistance(source, target) <= limit;
+  return (game.user.isGM || dodging) && tokenWithinFeet(source, target, 5);
+}
+
+function sweepingGravityProfile(activity) {
+  const caster = activity?.actor ?? activity?.item?.actor;
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityField !== activity.id || !findItemByName(caster, "Boosted System")) return null;
+  return { dc: jjkRollData(caster).cedc };
+}
+
+function sweepingGravityFails(profile, actor) {
+  const dex = actor?.system?.abilities?.dex?.value;
+  return Number.isFinite(profile?.dc) && Number.isFinite(dex) && dex < profile.dc;
+}
+
+function nativeSweepingGravitySave(config, message) {
+  const profile = originatingActivityCard(message)?.flags?.[MODULE_ID]?.sweepingGravity;
+  if (config?.ability !== "dex" || !sweepingGravityFails(profile, config.subject)) return false;
+  ui.notifications.info(t("SweepingGravity.Failure", { dc: profile.dc }));
+  return true;
+}
+
+function midiSweepingGravityProfile(workflow) {
+  const activity = workflow?.saveActivity ?? workflow?.activity;
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityField !== activity.id) return null;
+  const cardId = workflow.itemCardId ?? workflow.itemCardUuid?.replace(/^ChatMessage\./, "");
+  const card = cardId && game.messages?.get?.(cardId);
+  return card ? card.flags?.[MODULE_ID]?.sweepingGravity : sweepingGravityProfile(activity);
+}
+
+const SWEEPING_GRAVITY_SAVES = new WeakMap();
+function beginSweepingGravitySaves(workflow) {
+  const profile = midiSweepingGravityProfile(workflow);
+  if (!profile || !midiCEGuard(workflow) || SWEEPING_GRAVITY_SAVES.has(workflow)) return;
+  const skipped = [];
+  for (const targets of [workflow.hitTargets, workflow.hitTargetsEC]) {
+    if (!targets) continue;
+    for (const token of [...(targets.documents ?? targets)]) {
+      if (sweepingGravityFails(profile, token.actor)) {
+        targets.delete(token);
+        skipped.push({ targets, token });
+      }
+    }
+  }
+  SWEEPING_GRAVITY_SAVES.set(workflow, { profile, skipped });
+}
+
+function restoreSweepingGravityTargets(workflow) {
+  const state = SWEEPING_GRAVITY_SAVES.get(workflow);
+  if (!state) return null;
+  SWEEPING_GRAVITY_SAVES.delete(workflow);
+  for (const { targets, token } of state.skipped) targets.add(token);
+  return state;
+}
+
+function finishSweepingGravitySaves(workflow) {
+  const state = restoreSweepingGravityTargets(workflow);
+  const profile = state?.profile ?? midiSweepingGravityProfile(workflow);
+  if (!profile || !midiCEGuard(workflow)) return;
+  const skipped = state ? state.skipped.map(entry => entry.token) :
+    [...(workflow.saves?.documents ?? workflow.saves ?? [])].filter(token => sweepingGravityFails(profile, token.actor));
+  if (!skipped.length) return;
+  workflow.failedSaves ??= new Set();
+  for (const token of skipped) {
+    workflow.saves?.delete(token);
+    workflow.failedSaves.add(token);
+  }
 }
 
 const CURSED_SILENCE_ROLLS = new Set();
@@ -7639,8 +7755,11 @@ function registerMidiHooks() {
     catch (err) { console.error(`${MODULE_ID} | midi sure-hit`, err); }
   });
   // Domain sure-hit: targets automatically fail the saving throws of your innate technique.
+  Hooks.on("midi-qol.preCheckSaves", beginSweepingGravitySaves);
+  Hooks.on("midi-qol.preAbort", restoreSweepingGravityTargets);
   Hooks.on("midi-qol.postCheckSaves", (workflow) => {
     try {
+      finishSweepingGravitySaves(workflow);
       const item = workflow?.item;
       if (!midiCEGuard(workflow)||!setting("domainSureHit") || !domainOpen(workflow?.actor) || !item?.flags?.jjk5e?.technique || sureHitBlocked(workflow?.actor)) return;
       excludeDomainWardedTargets(workflow);
@@ -7652,6 +7771,7 @@ function registerMidiHooks() {
   });
   // Animations with Midi's real hit list.
   Hooks.on("midi-qol.RollComplete", (workflow) => {
+    restoreSweepingGravityTargets(workflow);
     if (!workflow?.aborted && !workflow?.damageOnly) {
       // Keep geometry available to animations and let Midi's own cleanup run first if enabled.
       const uuids = workflow?.templateUuids?.length ? workflow.templateUuids : [workflow?.templateUuid];
@@ -14390,6 +14510,12 @@ function resolveOverTimeDC(effect, data) {
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  if (effect.flags?.[MODULE_ID]?.lightFall && CONFIG.DND5E?.damageTypes?.falling) {
+    const changes = effChanges(effect);
+    if (!changes.some(change => change.key === "system.traits.di.value" && change.value === "falling")) {
+      Object.assign(upd, fxChanges([...changes, { key: "system.traits.di.value", mode: 2, value: "falling" }]));
+    }
+  }
   const combat = game.combat;
   const shieldTurn = shieldCaster && combat?.started ? combat.turns?.findIndex(spot => spot.actor?.uuid === shieldCaster.uuid) ?? -1 : -1;
   if (shieldTurn >= 0) {
@@ -18226,7 +18352,8 @@ function prepareRumination(actor, messageConfig, activity) {
 function originatingActivityCard(message) {
   const data = message?.data;
   const origin = data?.system?.origin ?? data?.flags?.dnd5e?.originatingMessage ?? data?.["flags.dnd5e.originatingMessage"];
-  return origin ? game.messages?.get?.(origin) : null;
+  if (typeof origin === "string") return game.messages?.get?.(origin.replace(/^ChatMessage\./, ""));
+  return origin?.documentName === "ChatMessage" ? origin : null;
 }
 
 function ruminationFromRoll(message) {

@@ -80,7 +80,7 @@ for (const item of pack.documents) {
     if (mode === "binding" && ((acts[aid]?.effects?.length ?? 0) || !src.doc.effects?.some(effect => effect.flags?.jjk5e?.darkBinding)))
       errors.push(`Dark Binding must apply its own pin effect through the GM card: ${item.name}`);
   }
-  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig", "antigravityShieldAlly"]
+  const activityHandlers = ["abyssFusion", "trueMutualLovePulse", "gardenCopies", "strongerBondConfig", "antigravityShieldAlly", "lightFallActivity"]
     .filter(key => item.flags?.jjk5e?.[key] || src.doc.flags?.jjk5e?.[key]);
   for (const key of activityHandlers) {
     const aid = item.flags?.jjk5e?.[key];
@@ -182,7 +182,7 @@ const lines = [
   "| Técnica y fuente | Comprobado en datos o simulación | Pendiente en mesa |",
   "|---|---|---|",
   "| Light Manipulation · CT Reversals p. 44 | Los tres destellos usan la CD de EM. El destello básico elige una sombra visible. Light Ridge aplica ceguera hasta el final del turno en el que se aplicó y reserva el fallo para el ataque que provocó la reacción. Shadow Flash conserva la salvación repetida y dura hasta un minuto. | El DJ comprueba si el ataque original era cuerpo a cuerpo, la distancia de 10 pies y si la criatura depende de la vista. Resuelve el resultado del ataque tras la salvación y la concentración CD 15 para los objetos guardados. |",
-  "| Antigravity System · V.6 pp. 53–54 | Lasting Field se paga en el propio lanzamiento. Cada EM adicional añade 10 pies al radio y una ronda al campo. La altura escala con el nivel. Light Fall admite al lanzador y hasta su competencia en otras criaturas. Antigravity Shield usa el modificador de EM elegido. Zero Gravity conserva el fallo de las salvaciones como instrucción específica del pulso, con salvaciones normales para otros efectos. | El aumento de alcance de Lasting Field se interpreta como radio porque el campo se centra en el lanzador. El DJ verifica exclusiones, objetos de agarre, elevación, choque y caída, Sweeping Gravity, la aplicación de Zero Gravity y el uso de Antigravity Shield sobre otra criatura al Esquivar. |",
+  "| Antigravity System · V.6 pp. 53–54 | Lasting Field se paga en el propio lanzamiento. Cada EM adicional añade 10 pies al radio y una ronda al campo. La altura escala con el nivel. | El aumento de alcance se interpreta como radio porque el campo se centra en el lanzador. El DJ verifica exclusiones, objetos de agarre, elevación, choque y caída. Los lotes 14 y 15 amplían la cobertura de Zero Gravity, Antigravity Shield, Light Fall y Sweeping Gravity. |",
   "",
   "- **Light Ridge.** Aplicar ceguera tras un fallo durante el turno de una tercera criatura. Pasar al turno siguiente y comprobar que se elimina. Repetir tras mover la iniciativa hacia atrás. Confirmar que un éxito conserva el ataque y que cualquier ataque posterior se resuelve sin el antiguo efecto de fallo.",
   "- **Antigravity.** Con Boosted System y modificador de EM +3 elegido, gastar 3 EM adicionales y comprobar 6 EM de coste total, 40 pies de radio, 100 pies de altura a nivel 11 y cuatro rondas. Lanzar los seguimientos con y sin Midi-QOL y comprobar su duración. Usar Zero Gravity y comprobar que se resuelve normalmente una salvación de Constitución ajena a Antigravity.",
@@ -288,6 +288,15 @@ const lines = [
   "|---|---|---|",
   "| Zero Gravity · V.6 pp. 53–54 | El DJ aplica el pulso una vez por asalto a las criaturas elegidas y elegibles sin tirar las salvaciones de Antigravity. Gravity Field interrumpe la concentración e impone desventaja de ataque y Boosted System aplica aturdimiento hasta el final del siguiente turno. Se puede liberar a criaturas elegidas, o a todas sin selección. El cierre retira los efectos ligados a la apertura y respeta las otras salvaciones y condiciones. | Confirmar la altura, los objetos de agarre, los choques y las caídas en mesa. Usar la tarjeta en iniciativa 20 y verificar la desventaja, la salida de la barrera y las duraciones con y sin Midi-QOL y DAE. |",
   "| Antigravity Shield · V.6 p. 54 | La reacción alternativa conserva los 2 EM y exige una criatura distinta a 5 pies y constancia de Esquivar, o adjudicación del DJ. La reducción excluye psíquico y toma el nivel y el modificador de EM del lanzador. En simulación, la desventaja afecta al ataque contra la ficha protegida y el escudo vence al inicio del próximo turno del lanzador. | Confirmar el ataque detonante, la aplicación de la reacción al objetivo ajeno y la expiración en Foundry con y sin Midi-QOL y DAE. |",
+  "",
+  "## Cursed Technique Overhaul — lote 15",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Sweeping Gravity · V.6 p. 54 | La tarjeta registra la CD de EM del lanzamiento con Boosted System. Midi-QOL omite la tirada solo para objetivos con puntuación de Destreza inferior a la CD y los incluye entre los fallos. dnd5e bloquea únicamente la salvación de Destreza vinculada a esa tarjeta y avisa que se aplique Lifted desde ella. | Probar el flujo en dnd5e 5.3 y 6.1 con y sin Midi-QOL y DAE. El DJ determina si hay un objeto fijo al alcance y resuelve la elevación y el choque. |",
+  "| Light Fall · V.6 p. 54 | Reacción de 1 EM con el lanzador y hasta competencia en otras criaturas a 120 pies. La inmunidad se limita al tipo `falling` en versiones que lo tienen. El efecto dura hasta aterrizar y se retira al aplicar ese daño. | El DJ verifica la caída y el descenso de 60 pies por asalto. También retira el efecto si el aterrizaje no genera daño tipado o la versión carece de ese tipo. Confirmar selección, caída y expiración en Foundry. |",
+  "",
+  "Los hooks se contrastaron con [Midi-QOL](https://raw.githubusercontent.com/tposney/midi-qol/dnd6/src/module/Workflow.ts) y la [guía de efectos activos de dnd5e](https://github.com/foundryvtt/dnd5e/wiki/Active-Effect-Guide).",
   "",
   "## Inventario por técnica",
   ""

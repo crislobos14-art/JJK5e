@@ -328,9 +328,9 @@
      ]
     ]
    },
-   "automationNotes": "Lasting Field scales the radius and duration on this cast. The GM selects eligible creatures, checks fixed objects and Sweeping Gravity, and adjudicates lifting, collisions and fall damage. Apply Disorienting Gravity and Nauseating Gravity to the lifted targets through their follow-ups or Midi-QOL.",
+   "automationNotes": "Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below the caster's CE save DC automatically fail the field's Dexterity save. The GM handles fixed objects, targets, elevation, collisions and falls. Resolve Disorienting Gravity and Nauseating Gravity through their existing activities.",
    "automation": "partial",
-   "rev": "6008d17367",
+   "rev": "142bc3a84a",
    "ceSteps": {
     "MMpYKCffDsrJ2Qfk": 1
    },

@@ -79,6 +79,104 @@ test("Lasting Field pays once, and its dimensions and follow-up effects keep the
   assert.equal(lightFall.target.affects.count, "1 + @prof");
 });
 
+test("Sweeping Gravity skips only lower Dexterity scores for this cast and restores Midi target sets", async () => {
+  const env = createEnv({ settings: { transactionalCE: false } });
+  await env.boot();
+  const caster = env.addActor({
+    flags: { jjk5e: { ceAbility: "wis" } },
+    system: { attributes: { prof: 3 }, abilities: { wis: { value: 16 } } },
+    items: [structuredClone(technique("Antigravity")), structuredClone(technique("Boosted System"))]
+  });
+  const item = caster.items.find(owned => owned.name === "Antigravity");
+  const id = item.flags.jjk5e.antigravityField;
+  const activity = { ...item.system.activities[id], id, item, actor: caster };
+  const token = dex => ({ actor: env.addActor({ system: { abilities: { dex: { value: dex } } } }) });
+  const low = token(13), equal = token(14), high = token(15);
+  const card = { data: { system: {} } };
+  await env.Hooks.run("dnd5e.preCreateUsageMessage", activity, card);
+  assert.equal(card.data.flags.jjk5e.sweepingGravity.dc, 14);
+  env.game.messages = new Map([["field", card.data]]);
+  const rollMessage = { data: { system: { origin: "ChatMessage.field" } } };
+  caster.system.abilities.wis.value = 8;
+  const workflow = { activity, item, actor: caster, itemCardId: "field", hitTargets: new Set([low, equal]),
+    hitTargetsEC: new Set([low, high]), saves: new Set([equal]), failedSaves: new Set([high]) };
+  await env.Hooks.run("midi-qol.preCheckSaves", workflow);
+  assert.deepEqual([...workflow.hitTargets], [equal]);
+  assert.deepEqual([...workflow.hitTargetsEC], [high]);
+  await env.Hooks.run("midi-qol.postCheckSaves", workflow);
+  assert.deepEqual(workflow.hitTargets, new Set([low, equal]));
+  assert.deepEqual(workflow.hitTargetsEC, new Set([low, high]));
+  assert.deepEqual(workflow.saves, new Set([equal]));
+  assert.deepEqual(workflow.failedSaves, new Set([high, low]));
+  await env.Hooks.run("midi-qol.preCheckSaves", workflow);
+  await env.Hooks.run("midi-qol.preAbort", workflow);
+  assert.equal(workflow.hitTargets.has(low), true);
+  assert.equal(workflow.hitTargetsEC.has(low), true);
+
+  const save = (ability, subject, message) => env.Hooks.call("dnd5e.preRollSavingThrowV2", { ability, subject }, {}, message);
+  assert.equal(save("dex", low.actor, rollMessage), false);
+  assert.equal(save("dex", equal.actor, rollMessage), true);
+  assert.equal(save("con", low.actor, rollMessage), true);
+  assert.equal(save("dex", low.actor, {}), true);
+  const other = { data: { system: {} } };
+  await env.Hooks.run("dnd5e.preCreateUsageMessage", { ...activity, id: "other" }, other);
+  assert.equal(other.data.flags, undefined);
+  assert.deepEqual(env.errors, []);
+});
+
+test("Light Fall gates the reaction's recipients and ends protection only on applied falling damage", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  env.game.modules.get("midi-qol").active = false;
+  await env.boot();
+  const source = structuredClone(technique("Gravity Field"));
+  source.flags.jjk5e.gmGranted = true;
+  const caster = env.addActor({ system: { attributes: { prof: 2 } }, items: [source,
+    { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "10", spent: 0 } } }] });
+  const item = caster.items.find(owned => owned.name === source.name), id = item.flags.jjk5e.lightFallActivity;
+  const activity = { ...item.system.activities[id], id, item, actor: caster };
+  const scene = { id: "fall", grid: { size: 100, distance: 5, units: "ft" } };
+  const token = (actor, id, x) => ({ actor, center: { x, y: 0 },
+    document: { actor, uuid: `Scene.fall.Token.${id}`, parent: scene, width: 1, height: 1 } });
+  const origin = token(caster, "caster", 0), near = token(env.addActor(), "near", 100),
+    edge = token(env.addActor(), "edge", 2400), far = token(env.addActor(), "far", 2420), extra = token(env.addActor(), "extra", 200);
+  caster.getActiveTokens = () => [origin];
+  env.context.canvas = { scene, grid: { measurePath: ([a, b]) => ({ distance: Math.abs(b.x - a.x) / 20 }) } };
+  const gate = (...targets) => {
+    env.game.user.targets = new Set(targets);
+    return env.Hooks.call("dnd5e.preActivityConsumption", activity, {}, {});
+  };
+  assert.equal(activity.activation.type, "reaction");
+  assert.equal(gate(near), false);
+  assert.equal(gate(origin, near, edge, extra), false);
+  assert.equal(gate(origin, far), false);
+  assert.equal(gate(origin, near, edge), true);
+  await env.Hooks.run("dnd5e.postUseActivity", activity, {}, {});
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 1);
+
+  const actor = near.actor;
+  const template = source.effects.find(effect => effect.flags?.jjk5e?.lightFall);
+  assert.deepEqual(template.duration, {});
+  const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [structuredClone(template)]);
+  let updates;
+  effect.updateSource = changes => { updates = changes; };
+  env.context.CONFIG.DND5E.damageTypes = { bludgeoning: {} };
+  env.jjk.resolveOverTimeDC(effect, effect);
+  assert.equal(updates?.changes, undefined);
+  env.context.CONFIG.DND5E.damageTypes.falling = {};
+  env.jjk.resolveOverTimeDC(effect, effect);
+  assert.ok(updates.changes.some(change => change.key === "system.traits.di.value" && change.value === "falling"));
+  assert.equal(updates.changes.some(change => change.value === "bludgeoning"), false);
+  const options = {};
+  await env.Hooks.run("dnd5e.preCalculateDamage", actor, [{ type: "bludgeoning", value: 10 }], options);
+  await env.Hooks.run("dnd5e.applyDamage", actor, 10, options);
+  assert.equal(actor.effects.has(effect.id), true);
+  await env.Hooks.run("dnd5e.preCalculateDamage", actor, [{ type: "falling", value: 10 }], options);
+  assert.equal(actor.effects.has(effect.id), true);
+  await env.Hooks.run("dnd5e.applyDamage", actor, 0, options);
+  assert.equal(actor.effects.has(effect.id), false);
+  assert.deepEqual(env.errors, []);
+});
+
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
   const env = createEnv();
   await env.boot();

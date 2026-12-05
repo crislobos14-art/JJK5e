@@ -9109,6 +9109,27 @@ def antigravity_shield_ally(S):
 TECHNIQUES["_antigravity-shield-ally"] = antigravity_shield_ally
 
 
+def antigravity_sweeping_and_light_fall(S):
+    field = S.get("Antigravity", technique="Antigravity System")
+    note(field, "Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below the caster's CE save DC automatically fail the field's Dexterity save. The GM handles fixed objects, targets, elevation, collisions and falls. Resolve Disorienting Gravity and Nauseating Gravity through their existing activities.")
+    boosted = S.get("Boosted System", technique="Antigravity System")
+    note(boosted, "Sweeping Gravity applies to the Antigravity field. Dexterity scores below your CE save DC fail automatically. Lasting Field scales the radius and duration of the cast, and Hard Fall uses d12s.")
+    gravity = S.get("Gravity Field", technique="Antigravity System")
+    fall = gravity["system"]["activities"]["OuJ0Q9ywU3SspZxe"]
+    gravity["flags"]["jjk5e"]["lightFallActivity"] = fall["_id"]
+    fall["description"] = {"chatFlavor": "Select yourself and up to your proficiency bonus in other falling creatures within 120 ft. They fall at 60 feet per round and take no falling damage when they land."}
+    effect_id = fall["effects"][0]["_id"]
+    effect = next(effect for effect in gravity["effects"] if effect["_id"] == effect_id)
+    fall["duration"] = {"units": "spec", "override": True}
+    effect["duration"] = {}
+    effect["description"] = "<p>Fall at 60 feet per round and take no fall damage when you land. Remove this effect after landing.</p>"
+    effect["flags"]["jjk5e"]["lightFall"] = True
+    note(gravity, "Light Fall validates the caster and up to their proficiency bonus in other creatures within 120 feet. Move falling creatures at 60 feet per round. In dnd5e versions with typed falling damage, applying that damage honors the effect's immunity and ends the effect. For other landings, the GM removes it after landing.")
+
+
+TECHNIQUES["_antigravity-sweeping-and-light-fall"] = antigravity_sweeping_and_light_fall
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

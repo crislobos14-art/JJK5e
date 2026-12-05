@@ -2577,6 +2577,12 @@
         "NW": "northwest"
       }
     },
+    "SweepingGravity": {
+      "Failure": "Sweeping Gravity automatically fails this Dexterity save (DC {dc}). Use the Antigravity card to apply Lifted."
+    },
+    "LightFall": {
+      "Select": "For Light Fall, target your own token and up to {count} other creatures within 120 feet."
+    },
     "AntigravityShield": {
       "ChooseAlly": "While dodging, select one other attacked creature within 5 feet. The GM can confirm Dodge when it has no active effect."
     },

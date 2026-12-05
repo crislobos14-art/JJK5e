@@ -136,9 +136,9 @@
    "technique": "Antigravity System",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Lasting Field adds 10 ft to the radius and one round per extra CE on the Antigravity activity. Sweeping Gravity and the falling trajectory are GM adjudication. Hard Fall uses d12.",
+   "automationNotes": "Sweeping Gravity applies to the Antigravity field. Dexterity scores below your CE save DC fail automatically. Lasting Field scales the radius and duration of the cast, and Hard Fall uses d12s.",
    "automation": "partial",
-   "rev": "9886e5c25d"
+   "rev": "16c03c9345"
   }
  },
  "folder": "h8faxx3TSM5qAlx3",
