@@ -32,7 +32,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "8 + ceil(@prof / 2)"
+      "max": "1 + floor(@prof / 2)"
      },
      "spellSlot": false
     },
@@ -166,7 +166,7 @@
    "spellFrom": "feat",
    "automationNotes": "@scaling in the effect is fixed when applied: re-apply if you change the extra CE.",
    "automation": "automated",
-   "rev": "a66850f7bd"
+   "rev": "b9b490ddaa"
   }
  },
  "folder": "vosb36eMO9PhuX42",
@@ -185,25 +185,25 @@
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ (2 + 2 * JJKSCALING)d10[thunder]",
+     "value": "+ (2 * JJKSCALING)d10[thunder]",
      "priority": 20
     },
     {
      "key": "system.bonuses.rwak.damage",
      "mode": 2,
-     "value": "+ (2 + 2 * JJKSCALING)d10[thunder]",
+     "value": "+ (2 * JJKSCALING)d10[thunder]",
      "priority": 20
     },
     {
      "key": "system.bonuses.msak.damage",
      "mode": 2,
-     "value": "+ (2 + 2 * JJKSCALING)d10[thunder]",
+     "value": "+ (2 * JJKSCALING)d10[thunder]",
      "priority": 20
     },
     {
      "key": "system.bonuses.rsak.damage",
      "mode": 2,
-     "value": "+ (2 + 2 * JJKSCALING)d10[thunder]",
+     "value": "+ (2 * JJKSCALING)d10[thunder]",
      "priority": 20
     }
    ],

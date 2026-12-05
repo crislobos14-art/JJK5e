@@ -212,18 +212,16 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Retrograde (relevo de Claude)
+## Cursed Technique Overhaul — Rockstar (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Retrograde» (Reversion, Regression, Enhanced Reversion, Invert Causality, Requiem of Retrograde); *CT Reversals*, «Prograde».
+Fuentes: *JJK 5e V.6*, «Rockstar» (Sound Amplification, Jacked Audio, Resonating Music, Maximum: Epic Solo, Hall of Fame) y sus dotes (Emotional Melodies, Musical Climax, Rock Squad); *CT Reversals*, «Smooth Jazz».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Prograde, Certain Defeat · «The first time the creature takes damage … each round, they take a number of d10s in necrotic damage equal to your proficiency bonus» | El daño había que tirarlo a mano | La primera vez por asalto que recibe daño, el DJ tira (competencia)d10 necrótico y lo aplica (sin encadenarse) | Simulación |
-| Prograde, Certain Victory | La actividad no aplicaba ningún efecto | Efecto «Certain Victory» de 1 minuto que marca a la criatura | Datos y test |
+| Epic Solo · «additional 2d10 thunder … spend additional cursed energy up to half your proficiency bonus to deal an additional 2d10 thunder per CE» | Con `JJKSCALING` = 1 + pasos, sin EM extra daba 4d10; el valor de escalado llegaba a 8 + ⌈competencia / 2⌉ | Bonus `(2 × JJKSCALING)d10` (2d10 base) y valor máximo 1 + ⌊competencia / 2⌋ | Datos y test |
+| Dote Emotional Melodies · «They can repeat the save at the beginning of their turn»; Sad Vibes · «fall prone and their speed becomes 0» | La salvación se repetía al final del turno; Sad Vibes no dejaba la velocidad a 0 ni se podía repetir | OverTime al inicio del turno; Sad Vibes con velocidad × 0 y su propia salvación | Datos y test |
 
-Datos revisados sin cambios: Reversion, Regression, Enhanced Reversion, Invert Causality y el dominio. Sigue en manos del DJ: el disparo de Certain Defeat al fallar una salvación, las reglas de ventaja de Certain Victory, una sola declaración a la vez, los +2…+5 de Reversion y el daño al atravesar en Regression.
-
-Pendiente en Foundry real: declarar Certain Defeat sobre un PNJ y golpearlo dos veces en el mismo asalto: solo el primero añade necrótico.
+Datos revisados sin cambios: el escalado de Sound Blast, el alcance, Jacked Audio, Resonating Music, Smooth Jazz (ensordecido e inmune al trueno), Musical Climax y el dominio. Sigue en manos del DJ: Angry Vibes (berserk), una sola vibra a la vez, el daño de aura del solo, Rock Squad y la concentración de Smooth Jazz.
 
 ## Inventario por técnica
 
