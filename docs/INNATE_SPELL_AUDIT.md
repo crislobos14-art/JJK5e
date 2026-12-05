@@ -212,18 +212,6 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Star Rage (relevo de Claude)
-
-Fuentes: *JJK 5e V.6*, «Star Rage» (Virtual Mass Increase, Improved Duration, Virtual Mass Improvement, Virtual Mass Mastery, Event Horizon) y sus dotes; *CT Reversals*, «Virtual Mass Decrease».
-
-| Habilidad y regla | Fallo reproducido | Corrección | Validación |
-|---|---|---|---|
-| Virtual Mass Increase · «for a number of rounds equal to your Cursed Energy modifier»; Improved Duration · «twice … three times at 11th level and four at 18th» | El efecto no tenía duración: duraba para siempre | Flag `virtualMass`: duración = modificador × (1/2/3/4 por nivel) asaltos | Función y simulación |
-| Virtual Mass Increase · «You can only activate this technique again after the full duration has passed»; Decrease · «cannot be used with Virtual Mass Increase» | Se podía renovar y combinar | `blockedBy` con «Virtual Mass» y «Mass Decrease» | Simulación |
-| Virtual Mass Decrease · «spend twice as much Cursed energy … lasts double your current time limit» | Escalado hasta 99 y sin duración | Valor máximo = 2 × el de Increase; duración doble | Datos y test |
-
-Datos revisados sin cambios: los límites por nivel de Increase (2/3/4 × modificador) y el +1 al daño por masa. Sigue en manos del DJ: el dado desarmado por masa, Mass Impact, el tamaño para agarrar, la ventaja de Increased Strength y los críticos de Mastery.
-
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)

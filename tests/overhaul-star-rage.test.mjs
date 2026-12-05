@@ -27,3 +27,8 @@ test("Increase and Decrease cannot run together or be renewed early", async () =
   assert.equal(use(inc, "cuxPRyAQGDEgB5Up"), false);
   assert.equal(use(dec, "MBFVtqxWvJil5f3W"), false);
 });
+
+test("Shooting Star needs the mass increased", () => {
+  const ss = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-feats.json", import.meta.url), "utf8")).documents.find((d) => d._id === "K3ECG09F5qxLV88I");
+  assert.deepEqual(ss.flags.jjk5e.needsEffect.names, ["Virtual Mass"]);
+});
