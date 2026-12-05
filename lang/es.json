@@ -2724,6 +2724,10 @@
     },
     "Claw": {
       "Absorbed": "Garras absorbentes: {name} recupera {heal} PG."
+    },
+    "Volcano": {
+      "None": "No queda ningún volcán para entrar en erupción: crea volcanes primero.",
+      "Left": "Volcanes en pie: {n}"
     }
   }
 }

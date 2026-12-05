@@ -212,19 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Dark Claw (relevo de Claude)
+## Cursed Technique Overhaul — Disaster Flames (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Dark Claw» (Claw, Claws Modifications, Ultimate Claws, Maximum: Zenith Claw Option, Hall of the Five Clawed Dragon); *CT Reversals*, «Dark Claw Reversal: Soft Beats Hard».
+Fuentes: *JJK 5e V.6*, «Disaster Flames» (Flames of Disaster, Erupting Volcanoes, Ember Insects, Maximum: Meteor, Coffin of the Iron Mountain); *CT Reversals*, «Disaster Flames Reversal: Heat Extinguishment».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Claw · «As a bonus action for 1 cursed energy, you form your claw for 1 hour» | El golpe de garra se usaba sin formar la garra | `needsEffect: Dark Claw` en el golpe | Simulación |
-| Brutal Claws · «Your claws deal an additional damage dice» | Sumaba siempre 1d6, aunque la garra fuese 1d8–2d8 | El dado extra sigue al tamaño del dado de la garra por nivel (d6, d8, d10, d12, d8 a nivel 18); aplica en Claws Modifications y Ultimate Claws | Test de la fórmula |
-| Absorbing Claws · «You regain hit points equal to the necrotic damage dealt» | La curación se introducía a mano | Al tirar el daño necrótico, el usuario se cura esa cantidad (con el límite de PG máximos y de `healingProhibited`) | Simulación de `rollDamageV2` |
+| Erupting Volcanoes · «2 Cursed Energy per volcano … up to your Cursed Energy modifier» y «As a bonus action … from each volcano» | El escalado permitía hasta 2 × modificador pasos (más volcanes que el límite), y la erupción se podía usar sin volcanes y repetir sin fin | Escalado hasta modificador − 1. El actor guarda los volcanes en pie (con el límite del modificador); cada erupción exige uno y lo gasta | Simulación (creación, tres erupciones y bloqueo) |
 
-Hall of the Five Clawed Dragon ya usa el impacto seguro genérico de dominio para ataques de técnica (Midi-QOL). Sigue en manos del DJ: Elemental y Pure Claws, Zenith Claw y Soft Beats Hard. El bonus de Brutal se aplica a todos los ataques cuerpo a cuerpo con arma mientras esté activo.
+Datos revisados sin cambios: el escalado de Flames of Disaster (2d8 → 5d8), Meteor (10d4 + 10d6, derribo) y el dominio (10d8). Heat Extinguishment ya aplica «falla por 5» con `failBy`. Sigue en manos del DJ: el terreno difícil del magma, el vuelo y descenso de Meteor y la invocación del enjambre de Ember Insects.
 
-Pendiente en Foundry real: usar Absorbing Claws contra un objetivo resistente a necrótico (se cura lo tirado, no lo recibido) y comprobar el dado de Brutal a nivel 6.
+Pendiente en Foundry real: crear 2 volcanes (4 EM), hacer dos erupciones y comprobar que la tercera queda bloqueada.
 
 ## Inventario por técnica
 

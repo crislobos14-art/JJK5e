@@ -20079,3 +20079,29 @@ Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
     .then(() => chat(actor, `<p><i class="fas fa-hand-holding-heart"></i> ${t("Claw.Absorbed", { name: esc(actor.name), heal })}</p>`))
     .catch((err) => reportError("absorbing claws", err));
 });
+
+/* ======================================================================================================== */
+/*  Disaster Flames — Erupting Volcanoes: each eruption spends one of the volcanoes created                   */
+/* ======================================================================================================== */
+const VOLCANO_CREATE = "3Z7NwylVtsjnbOEp", VOLCANO_ERUPT = "AuEcnTkTPSeA0KJa";
+const volcanoesLeft = (actor) => Math.max(0, Number(actor?.getFlag?.(MODULE_ID, "volcanoes")) || 0);
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  if (activity?.id !== VOLCANO_ERUPT) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor || volcanoesLeft(actor) > 0) return;
+  ui.notifications?.warn?.(t("Volcano.None"));
+  return false;
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  if (![VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  // V.6: «a number of volcanoes up to your Cursed Energy modifier»; new volcanoes join the ones still standing.
+  const cap = Math.max(1, ceMod(actor));
+  const next = activity.id === VOLCANO_CREATE
+    ? Math.min(cap, volcanoesLeft(actor) + 1 + Math.max(0, Number(usageConfig?.scaling) || 0))
+    : volcanoesLeft(actor) - 1;
+  Promise.resolve(next > 0 ? actor.setFlag(MODULE_ID, "volcanoes", next) : actor.unsetFlag(MODULE_ID, "volcanoes"))
+    .then(() => chat(actor, `<p>🌋 ${t("Volcano.Left", { n: Math.max(0, next) })}</p>`))
+    .catch((err) => reportError("volcanoes", err));
+});
