@@ -212,13 +212,20 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Voracity (relevo de Claude)
+## Auditoría global de técnicas — lote 1 (Claude)
 
-Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Digestion, Maximum: Body of the Devourer, dominio) y sus dotes de técnica; *CT Reversals*, «Indigestion».
+Barrido automático de las 81 técnicas y sus dotes (`jjk5e-techniques` y `jjk5e-feats` con `forTechniques`). Se comprobó: coste del nombre frente a `ceCosts`, escalado sin coste por paso, pasos sin escalado, referencias de efectos rotas, salvaciones sin CD ni característica, plantillas sin tamaño, ataques sin daño, `JJKSCALING + 1`, claves de cambio y estados inexistentes, banderas con actividades obsoletas, requisitos de dotes con nombres que no existen y efectos aplicados a otros que leen los datos del objetivo. Cada hallazgo se contrastó con *JJK 5e V.6* y *CT Reversals*.
 
-- **Digestion (6.º):** Hunger of the Accursed y Regurgitation cuestan 1 EM menos. Antes había que ajustarlo a mano; ahora lo aplica `costWithItem` (3 → 2 y 4 → 3) mientras tengas Digestion.
-- Sigue en manos del DJ: qué habilidad se roba y su forma, las 24 horas y el límite de criaturas desde el 6.º, las ventajas de Digestion (Efficiency, Output, Speed, Reinforcement, Instinct), la hoja de Body of the Devourer y los PG temporales de Gourmand.
-- Revisado sin cambios: Body of the Devourer (2 × VD en EM, con escalado), Indigestion (velocidad a la mitad y salvación de CON al final del turno), Cannibalism y Necrophage.
+| Técnica | Fallo | Arreglo |
+|---|---|---|
+| Disaster Storms | El efecto «Storm Creation (caster)» (+mod. de EM al daño) se aplicaba a todas las criaturas de la tormenta, con su propio modificador. | Nuevo `flags.jjk5e.selfEffects`: el efecto se aplica solo a quien lanza. |
+| Fa Jin | Store and Release recuperaba todas las cargas de Jin con un descanso largo; el manual dice que se pierden. | Recuperación `loseAll`. |
+| Fa Jin | Instantaneous Movement no ganaba ni gastaba cargas («ajústalas a mano»). | Nuevo `flags.jjk5e.jinUse`: ganar suma una carga y gastar las resta (bloquea si faltan). |
+| Idle Transfiguration | La dote Soul Alteration dejaba escalar hasta el mod. de EM sin cobrar la EM extra; no subía a 10 PG por EM en el 11.º y la reacción estaba disponible antes. | `ceSteps`, curación `5 × (1 + floor(min(nivel, 11) / 11))` y reacción desde el 11.º. |
+| Cursed Spirit Manipulation | La dote Curse Restoration no subía a 10 PG por EM en el 11.º. | Misma fórmula por nivel. |
+| Triple Core | La nota de Core Reversal decía que el DJ cobraba el mantenimiento de Offensive Form, pero ya se cobra solo. | Nota corregida. |
+
+Sin hallazgos en: claves de cambio, estados, salvaciones, plantillas, referencias de efectos, banderas obsoletas y requisitos de dotes.
 
 ## Inventario por técnica
 
@@ -537,7 +544,7 @@ Fuentes: *JJK 5e V.6*, «Voracity» (Hunger of the Accursed, Regurgitation, Dige
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Instantaneous Movement | 3 | utility:Gain a Jin charge (start of turn, 1 CE or forgo movement); utility:Spend a charge: +10 ft speed, triple jump; utility:Spend charges: move 10 ft each (reaction, no OA) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/instantaneous-movement_Wk2tHOObH8Up9ocX.json) |
+| Instantaneous Movement | 3 | utility:Gain a Jin charge (start of turn, 1 CE or forgo movement); utility:Spend a charge: +10 ft speed, triple jump; utility:Spend charges: move 10 ft each (reaction, no OA; scale = extra charges) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/instantaneous-movement_Wk2tHOObH8Up9ocX.json) |
 | Fist of Explosive Power | 6 | save:Blunt blast: 15-ft cone, CON (3 CE); save:Edged blast: 30-ft line, DEX (3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/fist-of-explosive-power_Qg7EnOsToGuy1kOy.json) |
 | Maximize Potential Energy | 11 | utility:Give Jin charges by touch (up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximize-potential-energy_9mtD8EPd3LMxJE3R.json) |
 | Domain Expansion: Hall of Divine Bagua | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: negative Jin on all | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-hall-of-divine-bagua_WwelZoITRpIds1NY.json) |

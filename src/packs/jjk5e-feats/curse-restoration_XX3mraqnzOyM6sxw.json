@@ -24,7 +24,7 @@
    "E2691k5Yf4n2s6Mo": {
     "_id": "E2691k5Yf4n2s6Mo",
     "type": "heal",
-    "name": "Bonus Action (1+ CE): 5 HP per CE",
+    "name": "Bonus Action (1+ CE): 5 HP per CE (10 at 11th)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -57,7 +57,7 @@
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "5",
+     "bonus": "5 * (1 + floor(min(@details.level, 11) / 11))",
      "types": [
       "healing"
      ],
@@ -67,14 +67,14 @@
      },
      "scaling": {
       "mode": "whole",
-      "formula": "5"
+      "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
    },
    "goucRF7q8lO8Eqfq": {
     "_id": "goucRF7q8lO8Eqfq",
     "type": "heal",
-    "name": "Action (1+ CE): 5 HP per CE",
+    "name": "Action (1+ CE): 5 HP per CE (10 at 11th)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -108,7 +108,7 @@
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "5",
+     "bonus": "5 * (1 + floor(min(@details.level, 11) / 11))",
      "types": [
       "healing"
      ],
@@ -118,14 +118,14 @@
      },
      "scaling": {
       "mode": "whole",
-      "formula": "5"
+      "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
    },
    "LgfKAKNtRpT2rQAi": {
     "_id": "LgfKAKNtRpT2rQAi",
     "type": "heal",
-    "name": "Reaction (1+ CE): 5 HP per CE",
+    "name": "Reaction (1+ CE): 5 HP per CE (10 at 11th)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -159,7 +159,7 @@
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "5",
+     "bonus": "5 * (1 + floor(min(@details.level, 11) / 11))",
      "types": [
       "healing"
      ],
@@ -169,7 +169,7 @@
      },
      "scaling": {
       "mode": "whole",
-      "formula": "5"
+      "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
    }
@@ -201,9 +201,9 @@
    "forTechniques": [
     "Cursed Spirit Manipulation"
    ],
-   "automationNotes": "Once per turn. At 11th level: 10 HP per CE (double the heal).",
+   "automationNotes": "Once per turn. 5 HP per CE, 10 at 11th (applied automatically).",
    "automation": "automated",
-   "rev": "54dd60d93b"
+   "rev": "43f6fb0709"
   }
  },
  "folder": "808kDeN1ffx0XP3c",

@@ -72,10 +72,6 @@
      {
       "_id": "xb6NIuuTd01v8ftr",
       "onSave": false
-     },
-     {
-      "_id": "u4oWmeI1HnqO2pfa",
-      "onSave": false
      }
     ],
     "damage": {
@@ -143,10 +139,15 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "7a8075ea8b",
+   "rev": "80a5537828",
    "blockedBy": {
     "names": [
      "Sunny Day"
+    ]
+   },
+   "selfEffects": {
+    "r4vulKLiD0Z95JXC": [
+     "u4oWmeI1HnqO2pfa"
     ]
    }
   }
