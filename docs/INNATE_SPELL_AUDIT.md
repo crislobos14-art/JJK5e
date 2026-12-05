@@ -212,18 +212,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Ratio (relevo de Claude)
+## Cursed Technique Overhaul — Regalia (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Ratio» (Critical Focus, Ratio, Collapse, Improved Ratio, Golden Ratio) y sus dotes (Focused Attacks, Weapon Breaker, Maximum: Deadly Ratio); *CT Reversals*, «Inverse Ratio».
+Fuentes: *JJK 5e V.6*, «Regalia» (Regalia, Cursed Wave, Divine Protection, Soul Bound Treasure, Cursed Soul Armory) y sus dotes (Celestial Raiment, Maximum: Instrumentalization, Regalia Versatility); *CT Reversals*, «Riches to Rags».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Critical Focus / Ratio / Collapse / Improved Ratio · «an additional damage dice on a critical hit» … «2 / 3 / 4 additional damage dice» | La nota pedía escribir los dados extra en cada arma a mano | Cada rasgo suma +1 a `flags.dnd5e.meleeCriticalDamageDice` (1, 2, 3 y 4 dados en total) | Datos y test |
-| Improved Ratio · «you now roll 2d10 … spend additional CE up to your Cursed Energy modifier to roll an additional d10» | Ratio escalaba hasta modificador + 1 desde el nivel 3 | Antes del nivel 11, un solo d10; desde el 11, 2d10 + 1 por EM hasta el modificador | Test de la fórmula |
+| Regalia / Cursed Wave · ataques con la Regalia manifestada | El daño necrótico y Cursed Wave se usaban sin manifestarla | `needsEffect: Regalia` | Simulación |
 
-Datos revisados sin cambios: el rango crítico (19) de Critical Focus y Focused Attacks, Collapse, Inverse Ratio, Weapon Breaker y Deadly Ratio. Sigue en manos del DJ: los dados extra en ataques a distancia o de técnica (el flag de dnd5e solo cubre armas cuerpo a cuerpo), convertir en crítico con 3 o 7, los +5 dados del dominio y las extremidades de Deadly Ratio.
-
-Pendiente en Foundry real: con un personaje de nivel 6, hacer un crítico cuerpo a cuerpo y comprobar 3 dados extra.
+Datos revisados sin cambios: el bonus +1/+2/+3/+4 por nivel, el escalado del daño necrótico, la reserva de PG de Divine Protection, Soul Bound Treasure, Celestial Raiment e Instrumentalization (daño al alma). Sigue en manos del DJ: el arma concreta de la Regalia (el bonus se aplica a todo ataque cuerpo a cuerpo con arma), Riches to Rags (inutilizar un arma maldita), el retorno tras flotar y el dominio.
 
 ## Inventario por técnica
 

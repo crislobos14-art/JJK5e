@@ -178,7 +178,15 @@
     ]
    },
    "automation": "automated",
-   "rev": "bb1c70440a"
+   "rev": "0d2cae78d5",
+   "needsEffect": {
+    "names": [
+     "Regalia"
+    ],
+    "activities": [
+     "6n7ztqbNWA03K4hw"
+    ]
+   }
   }
  },
  "folder": "jfP5e1LgOxgMmS1g",

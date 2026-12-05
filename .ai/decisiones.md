@@ -239,3 +239,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Prayer Song:** puertas con los efectos de compás «Prayer (turn N)».
 - **Puppet Manipulation:** solo Puppet Armor (+2 CA).
 - **Ratio:** dados críticos extra con `flags.dnd5e.meleeCriticalDamageDice` (ADD 1 por rasgo, efectos transferidos).
+- **Regalia:** puertas con el efecto «Regalia».
