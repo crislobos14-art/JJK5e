@@ -9273,6 +9273,41 @@ def black_box_rule_fixes(S):
 TECHNIQUES["_black-box-rule-fixes"] = black_box_rule_fixes
 
 
+def perfect_cube_cast(S):
+    dark = S.get("Dark Cube")
+    perfect = S.get("Perfect Cube")
+    cast_id = "suUDV5DHvN6DKUim"
+    cast = deepcopy(dark["system"]["activities"]["UNgkJB1hNYCx1HyF"])
+    cast.update({"_id": cast_id, "name": "Create Perfect Cube (7+ CE)"})
+    cast["description"] = {"chatFlavor": "Create a Perfect Cube as an action. Its 7 CE cost includes 5 reinforcements. Allocate those and any extra reinforcements in the barrier controls."}
+    trap = fx(perfect, "perfect-cube-trap", "Trapped in a Perfect Cube", rounds=10,
+              desc="The cube grants full cover against attacks from outside. Resolve darkness, appropriate size, and special barrier interactions at the table.")
+    apply(cast, trap)
+    perfect["system"]["activities"][cast_id] = cast
+    perfect["flags"]["jjk5e"]["perfectCubeCast"] = cast_id
+    cost(perfect, cast, 7, 1, cast["consumption"]["scaling"]["max"])
+    note(perfect, "A single 7 CE action creates the cube and includes five reinforcements. Allocate them with any extra reinforcements. The registered cube resists damage and rejects Barrier Intruder. The GM adjudicates other effects that would destroy, see into, or invade the cube.")
+    mark(perfect, "partial")
+
+
+TECHNIQUES["_perfect-cube-cast"] = perfect_cube_cast
+
+
+def blazing_courage_conflagration(S):
+    item = S.get("Maximum: Conflagration", technique="Blazing Courage")
+    cone = item["system"]["activities"]["PjW4MhuJXtZcWTEL"]
+    cone["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    effect = next(e for e in item["effects"] if e["_id"] == "9ATjKQTt50dNppjs")
+    effect["flags"]["jjk5e"]["conflagrationBurns"] = True
+    effect["duration"] = {}
+    effect["changes"][0]["value"] = "+JJKORIGINPROF"
+    note(item, "Use a melee weapon to emit the cone. A failed save knocks the target prone. If the result is at least 5 below the CE DC, apply Severe Burns from the follow-up card. Fire damage gains the caster's proficiency bonus until the target completes a long rest.")
+    mark(item, "partial")
+
+
+TECHNIQUES["_blazing-courage-conflagration"] = blazing_courage_conflagration
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

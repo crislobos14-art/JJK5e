@@ -2315,6 +2315,8 @@
       "ReinforceToughness": "You have {n} reinforcements. How many go to Toughness (−1 damage taken each)? The rest go to Size or Persistence.",
       "ReinforceSize": "{n} reinforcements left. How many go to Size (+5 ft per 2, up to a 20-ft cube)? The rest go to Persistence.",
       "DarkCubeOf": "Dark Cube of {name}",
+      "PerfectCubeOf": "Perfect Cube of {name}",
+      "PerfectCubeUp": "{name} creates a Perfect Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, resists all damage and reduces damage taken by {reduce}.",
       "DarkCubeUp": "{name} creates a Dark Cube ({size} ft): {hp} HP, AC {ac}, {minutes} min, reduces damage taken by {reduce}."
     },
     "Foretelling": {

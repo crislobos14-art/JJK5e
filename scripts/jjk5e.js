@@ -608,12 +608,14 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const unadjusted = modCap
     ? activityCECost({ base: Number(flags.ceCosts?.[activity.id] ?? 0), step: Number(flags.ceSteps?.[activity.id] ?? 0), scaling })
     : 0;
-  const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
+  const invalidUsage = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
     (scaling > 0 && flags?.antigravityField && flags.antigravityField === activity.id &&
       (!actor || !findItemByName(actor, "Boosted System") || scaling > Math.max(0, ceMod(actor)))) ||
-    (scaling > 0 && flags?.technique === "Black Box" && activity.id === "UNgkJB1hNYCx1HyF" && scaling > darkCubeReinforcementCap(actor)) ||
+    (scaling > 0 && flags?.technique === "Black Box" && (activity.id === "UNgkJB1hNYCx1HyF" || flags.perfectCubeCast === activity.id) && scaling > darkCubeReinforcementCap(actor)) ||
     (scaling > 0 && flags?.technique === "Black Box" && activity.id === "nRKiEvk8BGn2WkHh" && scaling > Math.max(0, 2 * (actor ? ceMod(actor) : 0))) ||
+    (flags?.technique === "Blazing Courage" && name === "Ignition" && Number(flags.ceCosts?.[activity.id]) > (Number(actor?.system?.attributes?.prof) || 0)) ||
+    (flags?.technique === "Blazing Courage" && activity.id === "tOmjfZVwLHC54lbH" && !(Number(actor?.getFlag?.(MODULE_ID, "ignition")) > 0)) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
@@ -622,7 +624,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
-  const blocked = invalidScaling || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
+  const blocked = invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
     (positivePool && !positive && (costsCE || innateTechnique)) || (rct && isCursedSpiritPC(actor)) ? "restriction" :
     vowBlocksUsage(actor?.effects, { costsCE, innateTechnique }) ? "vow" : null;
@@ -6729,6 +6731,9 @@ Hooks.once("ready", async () => {
       else if(result)await actor.setFlag(MODULE_ID,"shortRestExchange",{id:foundry.utils.randomID(),state:"open"});
     }
     if (result?.longRest) {
+      for (const effect of actor.effects ?? []) {
+        if (effect.flags?.[MODULE_ID]?.conflagrationBurns) await safeDelete(effect);
+      }
       const pool = findPool(actor);
       if (pool && !Array.isArray(result.updateItems)) await queueCE(actor, () => {
         if (ceAuthorityEnabled() && (!isActiveGM() || cePending(pool))) return false;
@@ -13164,7 +13169,8 @@ const BARRIER_OPS = {
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
     const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube" }[msg.kind];
-    if (item?.parent?.uuid !== actor.uuid || baseName(item) !== itemName) return { refused: true };
+    const perfectCast = msg.kind === "darkCube" && baseName(item) === "Perfect Cube" && item?.flags?.[MODULE_ID]?.perfectCubeCast;
+    if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast)) return { refused: true };
     let paidScaling = Number(msg.extra) || 0;
     if (!user?.isGM) {
       const card = game.messages?.get?.(msg.messageId);
@@ -13197,12 +13203,14 @@ const BARRIER_OPS = {
       else if (want) await chat(actor, `<p>${t("Barrier.WeakeningsDropped", { n: want })}</p>`, privateTo(actor));
     }
     // Dark Cube: reinforcements are what the usage card paid, capped by Black Box Reinforcement; the split is cleaned here.
-    const reinforce = msg.kind === "darkCube" ? cleanReinforcements(clamp(Math.floor(paidScaling), 0, darkCubeReinforcementCap(actor)), msg.split ?? {}) : null;
+    const reinforce = msg.kind === "darkCube" ? cleanReinforcements((perfectCast ? 5 : 0) + clamp(Math.floor(paidScaling), 0, darkCubeReinforcementCap(actor)), msg.split ?? {}) : null;
+    const domain = msg.kind === "darkCube" && ownDomainSource(actor, "Domain Expansion: Primordial Gap") ? getDomain(actor) : null;
+    const perfect = !!perfectCast || !!(domain?.sceneId === scene.id && insideDomain(domain, { parent: scene, level: token.level, center: at }));
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
-    const nameKey = { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
-    const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0,
+    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
+    const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
       hp: stats.hp, max: stats.hp, ac: stats.ac, started: { worldTime: now, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 },
@@ -13211,7 +13219,7 @@ const BARRIER_OPS = {
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t({ curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp" }[msg.kind],
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp" }[msg.kind],
       { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
@@ -13258,7 +13266,7 @@ const BARRIER_OPS = {
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return null;
     if (!actor.items.some((i) => baseName(i) === "Barrier Intruder")) return null;
     const b = sceneBarriers(scene).entries[msg.barrierId];
-    if (!b || b.state !== "active" || !BARRIER_PROFILES[b.kind].physical) return null;
+    if (!b || b.state !== "active" || b.perfect || !BARRIER_PROFILES[b.kind].physical) return null;
     const inside = barrierContains(b, tokenPoint(token), barrierPPF(scene));
     const change = inside ? msg.change : null;
     if (inside && !alterBarrier(b, change)) return null;
@@ -13276,7 +13284,7 @@ const BARRIER_OPS = {
     if (!out.success) return { success: false };
     await withBarriers(scene, (reg) => {
       const cur = reg.entries[b.id];
-      if (!cur || cur.state !== "active") return;
+      if (!cur || cur.state !== "active" || cur.perfect) return;
       let next = out.mode === "enter" ? { ...cur, passes: [...cur.passes, { actorUuid: actor.uuid, at: Date.now() }] } : alterBarrier(cur, change);
       next.log = barrierLog(cur, { at: Date.now(), kind: out.mode === "enter" ? "intruded" : "altered", by: actor.uuid, change: change ?? null });
       reg.entries[b.id] = next;
@@ -13525,17 +13533,19 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     request = { kind: "glassBox", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point,
       reaction: activity.activation?.type === "reaction", extra: 0, weakenings };
   }
-  if (name === "Dark Cube" && cost > 0) {
+  const perfectCast = name === "Perfect Cube" && item.flags?.[MODULE_ID]?.perfectCubeCast === activity.id;
+  if ((name === "Dark Cube" || perfectCast) && cost > 0) {
     const target = [...(game.user?.targets ?? [])][0];
     const point = target ? tokenPoint(target.document ?? target) : null;
     // Black Box Reinforcement: each extra CE is one reinforcement; the caster splits them (the rest is Persistence).
     const extra = clamp(Math.floor(Number(usage?.scaling) || 0), 0, darkCubeReinforcementCap(actor));
+    const reinforcements = extra + (perfectCast ? 5 : 0);
     let split = { toughness: 0, size: 0 };
-    if (extra > 0) {
-      const toughness = await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceToughness", { n: extra }), 0);
-      const left = Math.max(0, extra - (Math.floor(Number(toughness)) || 0));
+    if (reinforcements > 0) {
+      const toughness = await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceToughness", { n: reinforcements }), 0);
+      const left = Math.max(0, reinforcements - (Math.floor(Number(toughness)) || 0));
       const size = left > 1 ? await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceSize", { n: left }), 0) : 0;
-      split = cleanReinforcements(extra, { toughness, size });
+      split = cleanReinforcements(reinforcements, { toughness, size });
     }
     request = { kind: "darkCube", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point, extra, split };
   }
@@ -14503,7 +14513,7 @@ function bestSaveAbility(effect, a, b) {
 }
 function ceSaveAbility(effect) { return bestSaveAbility(effect, "wis", "cha"); }
 
-const ORIGIN_TOKENS = /JJKORIGINDC|JJKORIGINCEMOD|JJKORIGINLEVEL|JJKSCALING|JJKCESAVE|JJKBEST_/;
+const ORIGIN_TOKENS = /JJKORIGINDC|JJKORIGINCEMOD|JJKORIGINLEVEL|JJKORIGINPROF|JJKSCALING|JJKCESAVE|JJKBEST_/;
 function resolveOverTimeDC(effect, data) {
   // Only effects landing on an actor: an item's own effect templates must keep their placeholders.
   if (effect?.parent?.documentName !== "Actor") return;
@@ -14516,6 +14526,7 @@ function resolveOverTimeDC(effect, data) {
   const sub = (v) => v.replaceAll("JJKORIGINDC", String(originSaveDC(effect)))
     .replaceAll("JJKORIGINCEMOD", String(shieldCaster ? ceMod(shieldCaster) : originCEMod(effect)))
     .replaceAll("JJKORIGINLEVEL", String(shieldCaster ? characterLevel(shieldCaster) || originLevel(effect) : originLevel(effect)))
+    .replaceAll("JJKORIGINPROF", String(Number(originItem(effect)?.actor?.system?.attributes?.prof) || 0))
     .replaceAll("JJKSCALING", String(originScaling(effect)))
     .replaceAll("JJKCESAVE", ceSaveAbility(effect))
     .replace(/JJKBEST_([a-z]{3})_([a-z]{3})/g, (m, a, b) => bestSaveAbility(effect, a, b));

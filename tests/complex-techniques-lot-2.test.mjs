@@ -388,6 +388,62 @@ test("Black Box rejects excess reinforcements before payment and uses the chosen
   assert.equal(shatter.damage.parts[0].custom.formula, "(@jjk.cemod + @prof)d8");
 });
 
+test("Perfect Cube uses a single seven-CE action with the Dark Cube saving throw", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = structuredClone(technique("Perfect Cube"));
+  const actor = env.addActor({ items: [source] });
+  const item = actor.items.find(owned => owned.name === source.name);
+  const id = item.flags.jjk5e.perfectCubeCast;
+  const cast = { ...item.system.activities[id], actor, item, id };
+  assert.equal(cast.activation.type, "action");
+  assert.equal(cast.save.dc.formula, "@jjk.cedc");
+  assert.equal(cast.effects[0].onSave, false);
+  assert.equal(env.jjk.activityEnergyProfile(actor, cast).cost, 7);
+  assert.equal(env.jjk.activityEnergyProfile(actor, cast, { scaling: 1 }).blocked, "invalid");
+});
+
+test("Conflagration burns use the caster's proficiency and expire on the target's long rest", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = structuredClone(technique("Maximum: Conflagration"));
+  const caster = env.addActor({ items: [source], system: { attributes: { prof: 5 } } });
+  const target = env.addActor({ system: { attributes: { prof: 2 } } });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const cone = activities(item).find(entry => entry.type === "save");
+  assert.equal(cone.save.dc.formula, "@jjk.cedc");
+  assert.equal(cone.damage.onSave, "half");
+  const template = source.effects.find(effect => effect.flags?.jjk5e?.conflagrationBurns);
+  const [burn, other] = await target.createEmbeddedDocuments("ActiveEffect", [{ ...template, origin: item.uuid }, { name: "Other burns" }]);
+  let updates;
+  burn.updateSource = changes => { updates = changes; };
+  env.jjk.resolveOverTimeDC(burn, burn);
+  assert.equal(updates.changes[0].value, "+5");
+  assert.equal(updates.changes[0].key, "system.traits.dm.amount.fire");
+  await env.Hooks.run("dnd5e.restCompleted", target, { longRest: false });
+  assert.equal(target.effects.has(burn.id), true);
+  await env.Hooks.run("dnd5e.restCompleted", target, { longRest: true });
+  assert.equal(target.effects.has(burn.id), false);
+  assert.equal(target.effects.has(other.id), true);
+});
+
+test("Blazing Courage checks the Ignition proficiency cap and requires active Ignition for Mantle", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({ system: { attributes: { prof: 3 } },
+    items: [structuredClone(technique("Ignition")), structuredClone(technique("Mantle of Courage"))] });
+  const [ignition, mantle] = ["Ignition", "Mantle of Courage"].map(name => actor.items.find(owned => owned.name === name));
+  const quote = (item, id) => env.jjk.activityEnergyProfile(actor, { ...item.system.activities[id], item, actor, id });
+  const atCap = Object.keys(ignition.flags.jjk5e.ceCosts).find(id => ignition.flags.jjk5e.ceCosts[id] === 3);
+  const aboveCap = Object.keys(ignition.flags.jjk5e.ceCosts).find(id => ignition.flags.jjk5e.ceCosts[id] === 4);
+  assert.equal(quote(ignition, atCap).blocked, null);
+  assert.equal(quote(ignition, aboveCap).blocked, "invalid");
+  assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").blocked, "invalid");
+  await actor.setFlag("jjk5e", "ignition", 3);
+  assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").cost, 3);
+  assert.equal(quote(mantle, "tOmjfZVwLHC54lbH").blocked, null);
+});
+
 test("The Abyss activity approves its quote before passing an exact fractional spend to native consumption", async () => {
   const env = createEnv();
   await env.boot();

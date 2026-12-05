@@ -86,6 +86,10 @@ for (const item of pack.documents) {
     const aid = item.flags?.jjk5e?.[key];
     if (aid !== src.doc.flags?.jjk5e?.[key] || acts[aid]?.type !== "utility") errors.push(`Invalid ${key} reference: ${item.name}`);
   }
+  const perfectCubeCast = item.flags?.jjk5e?.perfectCubeCast;
+  if (perfectCubeCast !== src.doc.flags?.jjk5e?.perfectCubeCast ||
+      (perfectCubeCast && (acts[perfectCubeCast]?.type !== "save" || item.flags.jjk5e.ceCosts?.[perfectCubeCast] !== 7)))
+    errors.push(`Invalid Perfect Cube cast: ${item.name}`);
   const zeroGravity = item.flags?.jjk5e?.zeroGravityActivities ?? {};
   if (JSON.stringify(zeroGravity) !== JSON.stringify(src.doc.flags?.jjk5e?.zeroGravityActivities ?? {}))
     errors.push(`Zero Gravity source differs: ${item.name}`);
@@ -326,7 +330,16 @@ const lines = [
   "| Dark Cube y Black Box Reinforcement · V.6 p. 59 | El tope se comprueba antes del cobro y continúa aplicándose al registrar el cubo. Exige Black Box Reinforcement para gastar más EM. El límite es el modificador de EM y se duplica a nivel 11. La CA del cubo y la salvación usan la CD de EM elegida. | Confirmar el escalado en el diálogo nativo, el tamaño Grande o inferior, la luz dentro del cubo y la cobertura. |",
   "| Maximum: Midnight Armor · V.6 p. 60 | El coste adicional se limita a dos veces el modificador de EM. Los PG temporales base y la CA del cubo usan la característica de EM elegida. El ataque desarmado usa la bonificación de ataque de EM y 3d8 + modificador de EM necrótico. | La tarjeta calcula el gasto adicional como Persistence. El DJ adjudica la distribución sin Size, la vigencia de la armadura y su fin al agotar los PG temporales. |",
   "| Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |",
-  "| Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |",
+  "| Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. El lote 19 cubre el lanzamiento de Perfect Cube y los Dark Cubes creados dentro de Primordial Gap. | Queda el pulso de iniciativa 20 y sus tres cubos ligados al dominio. |",
+  "",
+  "## Cursed Technique Overhaul — lote 19",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Perfect Cube · V.6 p. 60 | Una acción cuesta 7 EM e incluye los cinco refuerzos del suplemento de 5 EM. Los demás refuerzos conservan el tope habitual. El cubo resiste el daño tipado y sin tipo y rechaza Barrier Intruder. | Probar colocación, aplicación de la salvación y recarga de escena. El DJ adjudica visión y las habilidades especiales contra objetos, estructuras o barreras. |",
+  "| Primordial Gap · V.6 p. 60 | Los Dark Cubes que el lanzador coloca dentro de su propio dominio activo se registran como Perfect Cubes sin cobrar el suplemento. | Queda registrar el pulso de iniciativa 20 con hasta tres cubos y retirarlos al cerrar el dominio. |",
+  "| Ignition y Mantle of Courage · V.6 p. 61 | Se impide gastar sobre la competencia al usar Ignition. La activación de Mantle comprueba que Ignition esté activo antes de gastar 3 EM. | Probar el efecto activo en Foundry, las entradas al aura, la aplicación al arma elegida y los ataques desarmados. |",
+  "| Maximum: Conflagration · V.6 p. 62 | El cono usa la CD de EM. La tarjeta de quemaduras graves registra la competencia del lanzador al aplicar el efecto y se retira cuando la víctima completa un descanso largo. | El DJ aplica la tarjeta solo si la salvación falla por 5 o más. Comprobar daño de fuego y expiración con dnd5e, Midi-QOL y DAE. La variante de Blazing Courage de Creeps and Curses V.3.1 p. 112 y Freezing Resolve de CT Reversals p. 5 se revisan por separado. |",
   "",
   "## Inventario por técnica",
   ""

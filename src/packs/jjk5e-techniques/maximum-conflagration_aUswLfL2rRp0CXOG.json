@@ -60,8 +60,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -189,8 +189,8 @@
    "technique": "Blazing Courage",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "13285a886e",
+   "automation": "partial",
+   "rev": "fa40627638",
    "failBy": {
     "PjW4MhuJXtZcWTEL": [
      {
@@ -200,7 +200,8 @@
       ]
      }
     ]
-   }
+   },
+   "automationNotes": "Use a melee weapon to emit the cone. A failed save knocks the target prone. If the result is at least 5 below the CE DC, apply Severe Burns from the follow-up card. Fire damage gains the caster's proficiency bonus until the target completes a long rest."
   }
  },
  "effects": [
@@ -236,16 +237,15 @@
     {
      "key": "system.traits.dm.amount.fire",
      "mode": 2,
-     "value": "+@prof",
+     "value": "+JJKORIGINPROF",
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 0
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": "Blazing Courage"
+     "technique": "Blazing Courage",
+     "conflagrationBurns": true
     }
    },
    "_key": "!items.effects!aUswLfL2rRp0CXOG.9ATjKQTt50dNppjs"

@@ -200,6 +200,47 @@ test("runtime: Dark Cube with reinforcements becomes a barrier with the split ap
   assert.equal(J.resolveBarrierDamage(b, { amount: 40, type: "poison", eventId: "p" }).applied, 0, "profile immunity");
 });
 
+test("runtime: Perfect Cube registers five paid reinforcements and resists typed and untyped damage", async () => {
+  const { env, actor, J } = await setup([{ name: "Perfect Cube", type: "spell", flags: { jjk5e: { technique: "Black Box", perfectCubeCast: "cast", ceCosts: { cast: 7 } } } },
+    { name: "Barrier Intruder", type: "feat" }]);
+  const scene = addScene(env), token = addToken(scene, actor);
+  const item = actor.items.find(owned => owned.name === "Perfect Cube");
+  const out = await J.handleBarrierQuery({ op: "create", requestId: "pc", kind: "darkCube", sceneId: scene.id,
+    actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, split: { toughness: 1, size: 2 } }, { user: env.game.user });
+  const cube = J.sceneBarriers(scene).entries[out.id];
+  assert.equal(cube.perfect, true);
+  assert.equal(cube.reduce, 1);
+  assert.equal(cube.size, 15);
+  assert.equal(cube.max, 44);
+  assert.equal(cube.ac, 21);
+  for (const type of ["", "fire"]) assert.equal(J.resolveBarrierDamage(cube, { amount: 10, type, eventId: type || "none" }).applied, 4);
+  assert.equal(J.resolveBarrierDamage(cube, { amount: 10, type: "psychic", eventId: "immune" }).applied, 0);
+  const intrusion = await J.handleBarrierQuery({ op: "intrude", requestId: "try", sceneId: scene.id, barrierId: cube.id,
+    actorUuid: actor.uuid, tokenUuid: token.uuid }, { user: env.game.user });
+  assert.equal(intrusion, null);
+});
+
+test("runtime: Primordial Gap upgrades a Dark Cube placed inside the caster's own domain", async () => {
+  const { env, actor, J } = await setup([
+    { name: "Dark Cube", type: "spell" },
+    { name: "Domain Expansion: Primordial Gap", type: "spell", flags: { jjk5e: { domainActivity: "open" } } }
+  ]);
+  const scene = addScene(env), token = addToken(scene, actor);
+  const item = actor.items.find(owned => owned.name === "Dark Cube");
+  const domain = actor.items.find(owned => owned.name === "Domain Expansion: Primordial Gap");
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: "Primordial Gap", flags: { jjk5e: { domainOpen: true } } }]);
+  await J.setDomain(actor, { open: true, domainItemUuid: domain.uuid, sceneId: scene.id, tokenUuid: token.uuid, x: 1050, y: 1050, radius: 10 });
+  const placed = async (requestId, x) => {
+    const out = await J.handleBarrierQuery({ op: "create", requestId, kind: "darkCube", sceneId: scene.id,
+      actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point: { x, y: 1050 } }, { user: env.game.user });
+    return J.sceneBarriers(scene).entries[out.id];
+  };
+  const inside = await placed("inside", 1100), outside = await placed("outside", 1450);
+  assert.equal(inside.perfect, true);
+  assert.equal(inside.max, 24, "the domain upgrade adds no paid reinforcements");
+  assert.equal(outside.perfect, false);
+});
+
 test("runtime: Round of Applause swaps two pairs and grants advantage on the next attack", async () => {
   const { env, actor, J } = await setup([{ name: "Round of Applause", type: "feat", flags: { jjk5e: { technique: "Boogie Woogie" } } }]);
   const scene = addScene(env);

@@ -2315,6 +2315,8 @@
       "ReinforceToughness": "Tienes {n} refuerzos. ¿Cuántos van a Dureza (−1 al daño recibido cada uno)? El resto va a Tamaño o Persistencia.",
       "ReinforceSize": "Quedan {n} refuerzos. ¿Cuántos van a Tamaño (+5 pies cada 2, hasta un cubo de 20 pies)? El resto va a Persistencia.",
       "DarkCubeOf": "Cubo oscuro de {name}",
+      "PerfectCubeOf": "Cubo perfecto de {name}",
+      "PerfectCubeUp": "{name} crea un Cubo perfecto ({size} pies): {hp} PG, CA {ac}, {minutes} min, resiste todo el daño y reduce el daño recibido en {reduce}.",
       "DarkCubeUp": "{name} crea un Cubo oscuro ({size} pies): {hp} PG, CA {ac}, {minutes} min, reduce el daño recibido en {reduce}."
     },
     "Foretelling": {
