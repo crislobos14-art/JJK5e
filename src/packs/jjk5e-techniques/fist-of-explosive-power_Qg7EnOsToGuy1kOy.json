@@ -32,7 +32,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "20"
+      "max": "@prof + @details.level"
      },
      "spellSlot": false
     },
@@ -109,8 +109,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false,
-      "max": ""
+      "allowed": true,
+      "max": "@prof + @details.level"
      },
      "spellSlot": false
     },
@@ -225,10 +225,12 @@
    "level": 6,
    "spellFrom": "feat",
    "ceSteps": {
-    "fZFMhutSZEES7qco": 0
+    "fZFMhutSZEES7qco": 0,
+    "5bGgr3ZlxuYKmqhs": 0
    },
    "automation": "automated",
-   "rev": "5b3ba9371a"
+   "rev": "012c3c213d",
+   "automationNotes": "Automated: the scaling value is the number of Jin charges used (2 dice each); they are taken from Store and Release and the blast is refused without enough charges. With Maximize Potential Energy, 3+ charges add 30 ft and turn the damage to thunder."
   }
  },
  "effects": [

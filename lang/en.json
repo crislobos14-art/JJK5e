@@ -2735,6 +2735,15 @@
     "Lives": {
       "None": "Eight Lives: no life left (one returns every eight days).",
       "Left": "{name} comes back to life. Lives left: {n}/8."
+    },
+    "Jin": {
+      "NotEnough": "Not enough Jin charges: {need} needed, {have} stored."
+    },
+    "Fate": {
+      "Level": "{name} needs the caster to be level {level}."
+    },
+    "Warstaff": {
+      "NeedSeconds": "Target a creature you can see at least {need} s into the future (manga panels from your Warstaff hits)."
     }
   }
 }

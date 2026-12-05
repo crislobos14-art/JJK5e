@@ -218,3 +218,10 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Dragon Vein:** World Anchor da PG temporales (prof + mod EM) al inicio de turno (GM) si el token tiene elevación 0.
 - **Escalado dnd5e:** `consumption.scaling.max` es el valor máximo (pasos extra + 1), no los pasos. Con `ceSteps` > 1, "hasta N EM a K por unidad" se traduce en máximo N/K.
 - **Overhaul Eight Heads:** `flags.jjk5e.eightLives {n, last}` con `livesState(saved, worldTime)` (8 vidas, +1 cada 8 días). Al revivir se borran efectos con estados de `CONFIG.DND5E.conditionTypes` + dead/unconscious/bleeding, salvo exhaustion.
+- **Overhaul Esoteric Art:** `flags.jjk5e.maxSizeByLevel [[nivel, tamaño]]` usa el nivel del actor de origen (`sizeForLevel`) en el mismo hook de `maxSize`.
+- **Overhaul Explosive Flesh:** radio +5 pies de Stronger Explosions con `updateOutputActivity` sobre `target.template.size`.
+- **Overhaul Fa Jin:** Fist of Explosive Power valida y gasta cargas de Store and Release en `preActivityConsumption`/`postUseActivity` (`usageConfig.jjk5eJin`). Negative Jin se borra en el siguiente `rollDamageV2` del portador.
+- **Overhaul Fate:** flag de efecto `minLevel` (nivel del actor de origen) y `fate` (1 h con Strong Destiny a nivel 11).
+- **Overhaul G Warstaff:** `mangaPanel` cuenta segundos por lanzador (`secondsMarked`, límite prof). Las visiones exigen los segundos en los objetivos marcados.
+- **Overhaul Golden Hour:** límites de escalado de Majestic Pose y Blue Hour.
+- **Revisión de código (PR #147):** `freeInDomain` se aplica en `activityEnergyProfile` (`domainWaivesCE`) para que tampoco se cobren los pasos de escalado; Negative Jin ignora tiradas de curación; los hooks de reserva leen `system.uses.spent` también como clave plana.

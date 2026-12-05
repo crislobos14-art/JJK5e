@@ -282,7 +282,7 @@
      }
     },
     "damage": {
-     "onSave": "half",
+     "onSave": "none",
      "parts": [
       {
        "number": 2,
@@ -492,7 +492,51 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "43f9b465ff"
+   "rev": "0962d91dc1",
+   "dmgScale": {
+    "OCUpf0dX1NW95qdb": [
+     [
+      1,
+      "2d6"
+     ],
+     [
+      6,
+      "4d6"
+     ],
+     [
+      11,
+      "6d6"
+     ]
+    ],
+    "HQgVQ71u3EyEQXbK": [
+     [
+      1,
+      "2d10"
+     ],
+     [
+      6,
+      "4d10"
+     ],
+     [
+      11,
+      "6d10"
+     ]
+    ],
+    "OWtsChYdrAVIgdA7": [
+     [
+      1,
+      "4d10"
+     ],
+     [
+      6,
+      "6d10"
+     ],
+     [
+      11,
+      "8d10"
+     ]
+    ]
+   }
   }
  },
  "effects": [

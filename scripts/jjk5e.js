@@ -457,7 +457,7 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
     base = Math.ceil(base / 2);
   }
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
-  if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity.item)) return 0;
+  if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -595,7 +595,8 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
   const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
-    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity)));
+    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
+      || freeInOwnDomain(actor, activity?.item));
   const costsCE = nominal > 0 && !domainWaivesCE;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
@@ -19822,10 +19823,18 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   })().catch((err) => reportError("convergence", err));
 });
 
+function sizeForLevel(steps, actor) {
+  const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  let size = null;
+  for (const [min, value] of steps) if (level >= Number(min)) size = value;
+  return size;
+}
 /* ---- Size limits on applied effects (flags.jjk5e.maxSize: Crimson Binding holds Large or smaller) ---- */
 Hooks.on("preCreateActiveEffect", (effect) => {
-  const max = effect.flags?.[MODULE_ID]?.maxSize;
   const target = effect.parent;
+  // flags.jjk5e.maxSizeByLevel = [[level, size], …]: the limit grows with the caster's level (Esoteric Art: Larger Frames).
+  const byLevel = effect.flags?.[MODULE_ID]?.maxSizeByLevel;
+  const max = Array.isArray(byLevel) ? sizeForLevel(byLevel, originActor(effect)) : effect.flags?.[MODULE_ID]?.maxSize;
   if (!max || target?.documentName !== "Actor") return;
   const size = target.system?.traits?.size;
   if (!sizeExceeds(size, max)) return;
@@ -20000,7 +20009,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 });
 Hooks.on("preUpdateItem", (item, changes, options) => {
   if (!item?.flags?.[MODULE_ID]?.cePool || !openCircuitOf(item.parent)) return;
-  if (foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eOpenCircuitBefore = Number(item.system?.uses?.spent) || 0;
+  if (Object.hasOwn(changes ?? {}, "system.uses.spent") || foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eOpenCircuitBefore = Number(item.system?.uses?.spent) || 0;
 });
 Hooks.on("updateItem", (item, changes, options, userId) => {
   if (userId !== game.user?.id || !("jjk5eOpenCircuitBefore" in (options ?? {}))) return;
@@ -20146,7 +20155,7 @@ Hooks.on("updateCombat", (combat, changes) => {
 /** «If an affected creature uses cursed energy while infected with a cursed bud, they lose hit points equal to your proficiency bonus.» */
 Hooks.on("preUpdateItem", (item, changes, options) => {
   if (!item?.flags?.[MODULE_ID]?.cePool || !cursedBudsOf(item.parent).length || BUD_DRAINING.has(item.parent?.uuid)) return;
-  if (foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eBudBefore = Number(item.system?.uses?.spent) || 0;
+  if (Object.hasOwn(changes ?? {}, "system.uses.spent") || foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eBudBefore = Number(item.system?.uses?.spent) || 0;
 });
 Hooks.on("updateItem", (item, changes, options, userId) => {
   if (userId !== game.user?.id || !("jjk5eBudBefore" in (options ?? {}))) return;
@@ -20296,4 +20305,105 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
     if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
     await chat(actor, `<p>🐍 ${t("Lives.Left", { name: esc(actor.name), n: next.n })}</p>`);
   })().catch((err) => reportError("eight lives", err));
+});
+
+/* ======================================================================================================== */
+/*  Explosive Flesh — Stronger Explosions widen every explosion by 5 ft                                       */
+/* ======================================================================================================== */
+const EXPLOSION_ACTIVITIES = new Set(["NLcCKxIkkfcTz8Aw", "lEBikCWWNICLhYT8", "NU0xajTEMJzTa0in", "c0cqZN6p0L2MLGKd"]);
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const own = EXPLOSION_ACTIVITIES.has(activity?.id) || baseName(activity?.item) === "Guerilla Tactics";
+  if (!own || !actor?.items?.some?.((i) => baseName(i) === "Stronger Explosions")) return;
+  const size = Number(activity.target?.template?.size) || 0;
+  if (size > 0) updateOutputActivity(actor, activity, { "target.template.size": String(size + 5) });
+});
+
+/* ======================================================================================================== */
+/*  Fa Jin — Fist of Explosive Power spends the Jin charges it uses                                          */
+/* ======================================================================================================== */
+const FIST_BLASTS = new Set(["fZFMhutSZEES7qco", "5bGgr3ZlxuYKmqhs"]);
+const jinItemOf = (actor) => actor?.items?.find?.((i) => baseName(i) === "Store and Release" && i.flags?.[MODULE_ID]?.technique === "Fa Jin");
+function jinCharges(actor) {
+  const item = jinItemOf(actor);
+  const max = Number(item?.system?.uses?.max) || 0;
+  return item ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : 0;
+}
+Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+  if (!FIST_BLASTS.has(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const need = 1 + Math.max(0, Number(usageConfig?.scaling) || 0);
+  if (jinCharges(actor) < need) {
+    ui.notifications?.warn?.(t("Jin.NotEnough", { need, have: jinCharges(actor) }));
+    return false;
+  }
+  usageConfig.jjk5eJin = need;
+  // V.6 Maximize Potential Energy: 3+ charges push the blast 30 ft further and it deals thunder damage.
+  if (need >= 3 && actor.items.some((i) => baseName(i) === "Maximize Potential Energy")) {
+    const size = Number(activity.target?.template?.size) || 0;
+    const parts = (activity.damage?.parts ?? []).map((p) => ({ ...(p.toObject?.() ?? p), types: ["thunder"] }));
+    updateOutputActivity(actor, activity, { "target.template.size": String(size + 30), "damage.parts": parts });
+  }
+});
+Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+  const n = Number(usageConfig?.jjk5eJin) || 0;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const item = jinItemOf(actor);
+  if (!n || !FIST_BLASTS.has(activity?.id) || !item || !actor.isOwner) return;
+  item.update({ "system.uses.spent": (Number(item.system.uses.spent) || 0) + n }).catch((err) => reportError("fa jin", err));
+});
+/** CT Reversals Negative Jin: the 3 negative charges are spent on the bearer's next damaging attack or technique. */
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const actor = data?.subject?.actor ?? data?.subject?.item?.actor;
+  // Healing rolls also fire this hook: only damage counts.
+  if (data?.subject?.type === "heal" || [rolls].flat().every((r) => ["healing", "temphp"].includes(r?.options?.type))) return;
+  const spent = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negativeJin).map((e) => e.id) ?? [];
+  if (!spent.length || !actor.isOwner) return;
+  actor.deleteEmbeddedDocuments("ActiveEffect", spent).catch((err) => reportError("negative jin", err));
+});
+
+/* ======================================================================================================== */
+/*  Fate — level-gated Fates and Strong Destiny's hour-long threads                                          */
+/* ======================================================================================================== */
+/** flags.jjk5e.minLevel on an applied effect: the caster must have reached that level (V.6 Fate table requirements). */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (!f?.minLevel && !f?.fate) return;
+  const caster = originActor(effect);
+  const level = Number(caster?.system?.details?.level ?? caster?.system?.details?.cr) || 0;
+  if (f.minLevel && caster && level < Number(f.minLevel)) {
+    ui.notifications?.warn?.(t("Fate.Level", { name: effect.name, level: f.minLevel }));
+    return false;
+  }
+  // V.6 Strong Destiny: «At 11th level, your Fate Manipulation now lasts for 1 hour».
+  if (f.fate && level >= 11 && caster?.items?.some?.((i) => baseName(i) === "Strong Destiny")) {
+    effect.updateSource?.({ "duration.seconds": 3600, "duration.rounds": null, "duration.turns": null });
+  }
+});
+
+/* ======================================================================================================== */
+/*  G Warstaff — manga panels: seconds marked per caster, capped by proficiency; foresight needs them         */
+/* ======================================================================================================== */
+const FORESIGHT_SECONDS = { goNV077dC7CKHtnH: 1, eZpx6XSp6yxWOe7X: 1, U7F4yTcIZ447z471: 3, h3AOjB7J7vTbtnKY: 3 };
+/** Seconds of the target's future the caster can see: one per manga panel the caster attached, up to the proficiency bonus. */
+function secondsMarked(target, caster) {
+  const panels = target?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster?.uuid).length ?? 0;
+  return Math.min(panels, Number(caster?.system?.attributes?.prof) || 2);
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.mangaPanel || effect.parent?.documentName !== "Actor") return;
+  const caster = originActor(effect);
+  if (!caster) return;
+  // «You can only see into a number of seconds into a creature's future equal to your proficiency bonus.»
+  const have = effect.parent.effects.filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster.uuid).length;
+  if (have >= (Number(caster.system?.attributes?.prof) || 2)) return false;
+});
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const need = FORESIGHT_SECONDS[activity?.id];
+  if (!need) return;
+  const caster = activity.actor ?? activity.item?.actor;
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
+  if (targets.length && targets.every((tgt) => secondsMarked(tgt, caster) >= need)) return;
+  ui.notifications?.warn?.(t("Warstaff.NeedSeconds", { need }));
+  return false;
 });

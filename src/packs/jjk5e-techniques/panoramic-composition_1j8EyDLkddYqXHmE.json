@@ -43,7 +43,7 @@
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1",
+      "count": "@scaling",
       "choice": true
      },
      "override": true
@@ -125,7 +125,7 @@
     "P6OcM4dm9NqJuBYB": 1
    },
    "automation": "automated",
-   "rev": "a6f5ac7e7e"
+   "rev": "8efa4644c0"
   }
  },
  "folder": "epKj1Q5Dq7LYHOJd",
@@ -146,7 +146,21 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Esoteric Art"
+     "technique": "Esoteric Art",
+     "maxSizeByLevel": [
+      [
+       1,
+       "med"
+      ],
+      [
+       6,
+       "lg"
+      ],
+      [
+       11,
+       "huge"
+      ]
+     ]
     }
    },
    "_key": "!items.effects!1j8EyDLkddYqXHmE.OYC9153U42vC9qTp"

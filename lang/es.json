@@ -2735,6 +2735,15 @@
     "Lives": {
       "None": "Ocho vidas: no quedan vidas (vuelve una cada ocho días).",
       "Left": "{name} vuelve a la vida. Vidas restantes: {n}/8."
+    },
+    "Jin": {
+      "NotEnough": "No hay cargas Jin suficientes: hacen falta {need} y tienes {have}."
+    },
+    "Fate": {
+      "Level": "{name} requiere que el lanzador sea de nivel {level}."
+    },
+    "Warstaff": {
+      "NeedSeconds": "Selecciona una criatura de la que veas al menos {need} s de futuro (paneles de manga de tus golpes con el Warstaff)."
     }
   }
 }
