@@ -27,9 +27,34 @@
    "level": 11,
    "automationNotes": "Ratio rolls 2d10 (+1d10 per extra CE up to CE mod); +4 critical dice.",
    "automation": "automated",
-   "rev": "084b021f81"
+   "rev": "71cfcbf7db"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",
- "_key": "!items!789EsITMhxKabOtH"
+ "_key": "!items!789EsITMhxKabOtH",
+ "effects": [
+  {
+   "_id": "improvRatioCrit1",
+   "name": "Improved Ratio (critical dice)",
+   "img": "modules/jjk5e/icons/techniques/ratio.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>One more damage die on critical hits with melee weapons.</p>",
+   "changes": [
+    {
+     "key": "flags.dnd5e.meleeCriticalDamageDice",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!items.effects!789EsITMhxKabOtH.improvRatioCrit1"
+  }
+ ]
 }

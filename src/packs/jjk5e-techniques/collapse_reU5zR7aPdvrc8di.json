@@ -157,9 +157,34 @@
    "spellFrom": "feat",
    "automationNotes": "Second part = your attack's damage doubled as a critical (d8 + STR assumed). Area becomes difficult terrain.",
    "automation": "automated",
-   "rev": "85c7441c58"
+   "rev": "801d6e61a7"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",
- "_key": "!items!reU5zR7aPdvrc8di"
+ "_key": "!items!reU5zR7aPdvrc8di",
+ "effects": [
+  {
+   "_id": "collapseCritDie1",
+   "name": "Collapse (critical dice)",
+   "img": "modules/jjk5e/icons/techniques/ratio.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>One more damage die on critical hits with melee weapons.</p>",
+   "changes": [
+    {
+     "key": "flags.dnd5e.meleeCriticalDamageDice",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!items.effects!reU5zR7aPdvrc8di.collapseCritDie1"
+  }
+ ]
 }

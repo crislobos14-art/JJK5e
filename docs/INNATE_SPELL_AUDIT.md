@@ -212,15 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Puppet Manipulation (relevo de Claude)
+## Cursed Technique Overhaul — Ratio (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Puppet Manipulation» (Ultimate Mechamaru y los rasgos de marioneta, Lesser/Advanced/Absolute Puppet, Puppet Show) y sus dotes (Puppet Armor, Communication Puppets, Maximum: Ultimate Puppet); *CT Reversals*, «Severed Strings».
+Fuentes: *JJK 5e V.6*, «Ratio» (Critical Focus, Ratio, Collapse, Improved Ratio, Golden Ratio) y sus dotes (Focused Attacks, Weapon Breaker, Maximum: Deadly Ratio); *CT Reversals*, «Inverse Ratio».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Dote Puppet Armor · «you can wear one of your puppets … and also increases your AC by 2» | La actividad no aplicaba nada | Efecto propio de +2 a la CA | Datos y test |
+| Critical Focus / Ratio / Collapse / Improved Ratio · «an additional damage dice on a critical hit» … «2 / 3 / 4 additional damage dice» | La nota pedía escribir los dados extra en cada arma a mano | Cada rasgo suma +1 a `flags.dnd5e.meleeCriticalDamageDice` (1, 2, 3 y 4 dados en total) | Datos y test |
+| Improved Ratio · «you now roll 2d10 … spend additional CE up to your Cursed Energy modifier to roll an additional d10» | Ratio escalaba hasta modificador + 1 desde el nivel 3 | Antes del nivel 11, un solo d10; desde el 11, 2d10 + 1 por EM hasta el modificador | Test de la fórmula |
 
-Datos revisados sin cambios: los costes de invocación (1/3/6/10 EM), Energy Cannon y Volley, Deflect Missiles y Severed Strings (salvación de EM al final de cada turno). Sigue en manos del DJ: crear los actores de marioneta con sus rasgos (no hay actividad `summon`), los PG temporales de Puppet Armor, Communication Puppets, Ultimate Puppet y las acciones forzadas del dominio.
+Datos revisados sin cambios: el rango crítico (19) de Critical Focus y Focused Attacks, Collapse, Inverse Ratio, Weapon Breaker y Deadly Ratio. Sigue en manos del DJ: los dados extra en ataques a distancia o de técnica (el flag de dnd5e solo cubre armas cuerpo a cuerpo), convertir en crítico con 3 o 7, los +5 dados del dominio y las extremidades de Deadly Ratio.
+
+Pendiente en Foundry real: con un personaje de nivel 6, hacer un crítico cuerpo a cuerpo y comprobar 3 dados extra.
 
 ## Inventario por técnica
 
