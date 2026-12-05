@@ -217,3 +217,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Divergent Fist:** `flags.jjk5e.lastHitDamage` en el atacante (solo si tiene Divergent Flow); el efecto `divergentFlow` copia daño, lanzador y CD; `resolveDivergentFlow` en el inicio de turno (GM). Sin `specialDuration` de DAE.
 - **Overhaul Dragon Vein:** World Anchor da PG temporales (prof + mod EM) al inicio de turno (GM) si el token tiene elevación 0.
 - **Escalado dnd5e:** `consumption.scaling.max` es el valor máximo (pasos extra + 1), no los pasos. Con `ceSteps` > 1, "hasta N EM a K por unidad" se traduce en máximo N/K.
+- **Overhaul Eight Heads:** `flags.jjk5e.eightLives {n, last}` con `livesState(saved, worldTime)` (8 vidas, +1 cada 8 días). Al revivir se borran efectos con estados de `CONFIG.DND5E.conditionTypes` + dead/unconscious/bleeding, salvo exhaustion.

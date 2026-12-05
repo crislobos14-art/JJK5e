@@ -20260,3 +20260,40 @@ Hooks.on("updateCombat", (combat, changes) => {
   const cur = Number(actor.system?.attributes?.hp?.temp) || 0;
   if (temp > cur) actor.update({ "system.attributes.hp.temp": temp }).catch((err) => reportError("world anchor", err));
 });
+
+/* ======================================================================================================== */
+/*  Eight Heads — Eight Lives: eight lives in all, one back every eight days, conditions cleared on revival  */
+/* ======================================================================================================== */
+const EIGHT_LIVES = "5SmXcppT0Hr5HzUQ";
+const EIGHT_DAYS = 8 * 86400;
+/** V.6 Eight Lives: 8 lives; «You regain one expended life after eight days». */
+function livesState(saved, now) {
+  const n = Number.isFinite(Number(saved?.n)) ? Math.max(0, Math.min(8, Number(saved.n))) : 8;
+  if (n >= 8 || !Number.isFinite(Number(saved?.last))) return { n, last: Number(saved?.last) || now };
+  const back = Math.max(0, Math.floor((now - Number(saved.last)) / EIGHT_DAYS));
+  return { n: Math.min(8, n + back), last: Number(saved.last) + back * EIGHT_DAYS };
+}
+const worldNow = () => Number(game.time?.worldTime) || 0;
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  if (activity?.id !== EIGHT_LIVES) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor || livesState(actor.getFlag?.(MODULE_ID, "eightLives"), worldNow()).n > 0) return;
+  ui.notifications?.warn?.(t("Lives.None"));
+  return false;
+});
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== EIGHT_LIVES) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner) return;
+  (async () => {
+    const state = livesState(actor.getFlag(MODULE_ID, "eightLives"), worldNow());
+    const next = { n: Math.max(0, state.n - 1), last: state.n >= 8 ? worldNow() : state.last };
+    await actor.setFlag(MODULE_ID, "eightLives", next);
+    // «harmful conditions other than exhaustion are removed»
+    const harmful = new Set([...Object.keys(CONFIG.DND5E?.conditionTypes ?? {}), "dead", "unconscious", "bleeding"]);
+    harmful.delete("exhaustion"); harmful.delete("concentrating");
+    const ids = actor.effects.filter((e) => [...(e.statuses ?? [])].some((s) => harmful.has(s))).map((e) => e.id);
+    if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+    await chat(actor, `<p>🐍 ${t("Lives.Left", { name: esc(actor.name), n: next.n })}</p>`);
+  })().catch((err) => reportError("eight lives", err));
+});

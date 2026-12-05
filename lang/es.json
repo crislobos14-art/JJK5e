@@ -2731,6 +2731,10 @@
     },
     "Stillbirth": {
       "Rejected": "Colonia mortinata: {name} falla la salvación de Constitución (CD {dc}); el cuerpo rechaza la curación."
+    },
+    "Lives": {
+      "None": "Ocho vidas: no quedan vidas (vuelve una cada ocho días).",
+      "Left": "{name} vuelve a la vida. Vidas restantes: {n}/8."
     }
   }
 }

@@ -2731,6 +2731,10 @@
     },
     "Stillbirth": {
       "Rejected": "Stillbirth Colony: {name} fails the Constitution save (DC {dc}); the body rejects the healing."
+    },
+    "Lives": {
+      "None": "Eight Lives: no life left (one returns every eight days).",
+      "Left": "{name} comes back to life. Lives left: {n}/8."
     }
   }
 }
