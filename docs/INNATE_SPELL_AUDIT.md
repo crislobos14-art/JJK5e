@@ -212,17 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Disaster Flames (relevo de Claude)
+## Cursed Technique Overhaul — Disaster Storms (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Disaster Flames» (Flames of Disaster, Erupting Volcanoes, Ember Insects, Maximum: Meteor, Coffin of the Iron Mountain); *CT Reversals*, «Disaster Flames Reversal: Heat Extinguishment».
+Fuentes: *JJK 5e V.6*, «Disaster Storms» (Storms of Disaster, Lightning, Storm Creation, Maximum: Divine Storm Sovereign, Heavenly Throne of the Raging Tempest); *CT Reversals*, «Disaster Storms Reversal: Sunny Day / Sunshine».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Erupting Volcanoes · «2 Cursed Energy per volcano … up to your Cursed Energy modifier» y «As a bonus action … from each volcano» | El escalado permitía hasta 2 × modificador pasos (más volcanes que el límite), y la erupción se podía usar sin volcanes y repetir sin fin | Escalado hasta modificador − 1. El actor guarda los volcanes en pie (con el límite del modificador); cada erupción exige uno y lo gasta | Simulación (creación, tres erupciones y bloqueo) |
+| Sunny Day · «You cannot have Sunny Day and Storm Creation or Divine Storm Sovereign active at the same time» | Se podían activar a la vez | `blockedBy`: Storm Creation y Divine Storm Sovereign no se activan con Sunny Day, ni Sunny Day con la tormenta de Storm Creation | Simulación |
 
-Datos revisados sin cambios: el escalado de Flames of Disaster (2d8 → 5d8), Meteor (10d4 + 10d6, derribo) y el dominio (10d8). Heat Extinguishment ya aplica «falla por 5» con `failBy`. Sigue en manos del DJ: el terreno difícil del magma, el vuelo y descenso de Meteor y la invocación del enjambre de Ember Insects.
+Sunshine ya exige Sunny Day activo (`reversalFollowUpAllowed`). Datos revisados sin cambios: el escalado de Storms of Disaster y Lightning, el rayo encadenado a mitad y el dominio. Sigue en manos del DJ: Sunny Day después de Divine Storm Sovereign (el Máximo no deja un efecto en el usuario), el +mod solo a daño de rayo o trueno dentro de la tormenta (hoy suma a todo ataque de conjuro a distancia) y el reemplazo de ataque del Máximo.
 
-Pendiente en Foundry real: crear 2 volcanes (4 EM), hacer dos erupciones y comprobar que la tercera queda bloqueada.
+Pendiente en Foundry real: activar Sunny Day e intentar Storm Creation (debe bloquearse), y al revés.
 
 ## Inventario por técnica
 
