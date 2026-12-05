@@ -212,17 +212,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Prayer Song (relevo de Claude)
+## Cursed Technique Overhaul — Puppet Manipulation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Prayer Song» (Prayer, Marcado, Caesura, Crescendo, Dance Dance Revolution) y sus dotes (Fortissimo, Cadence, Maximum: Double Time); *CT Reversals*, «Sad Song».
+Fuentes: *JJK 5e V.6*, «Puppet Manipulation» (Ultimate Mechamaru y los rasgos de marioneta, Lesser/Advanced/Absolute Puppet, Puppet Show) y sus dotes (Puppet Armor, Communication Puppets, Maximum: Ultimate Puppet); *CT Reversals*, «Severed Strings».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Caesura · «As a reaction while dancing» | Se usaba sin Prayer activo | `needsEffect: Prayer` (acepta «Prayer (turn N)») | Simulación |
-| Sad Song · «you can stop using your technique … to enter this new sad form» | Se podía empezar Prayer durante Sad Song | `blockedBy: Sad Song` en el inicio de Prayer | Simulación |
-| Dote Fortissimo · «Once per turn, when you hit … while Prayer is active, you can spend 3 CE to deal maximum damage» | Era una acción de 3 EM sin requisito | Opción al golpear (activación especial) que exige Prayer | Datos y test |
+| Dote Puppet Armor · «you can wear one of your puppets … and also increases your AC by 2» | La actividad no aplicaba nada | Efecto propio de +2 a la CA | Datos y test |
 
-Datos revisados sin cambios: el contador de compases de Prayer (efecto por turno aplicado por el módulo), Marcado, Crescendo, Cadence y la dote Double Time. Sigue en manos del DJ: el daño máximo de Fortissimo, la repetición de Caesura, los efectos de Crescendo sobre el rival y la EM recuperada con Sad Song.
+Datos revisados sin cambios: los costes de invocación (1/3/6/10 EM), Energy Cannon y Volley, Deflect Missiles y Severed Strings (salvación de EM al final de cada turno). Sigue en manos del DJ: crear los actores de marioneta con sus rasgos (no hay actividad `summon`), los PG temporales de Puppet Armor, Communication Puppets, Ultimate Puppet y las acciones forzadas del dominio.
 
 ## Inventario por técnica
 
