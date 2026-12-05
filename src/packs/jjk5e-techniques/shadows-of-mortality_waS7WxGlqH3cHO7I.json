@@ -47,7 +47,7 @@
     },
     "effects": [],
     "description": {
-     "chatFlavor": "Resolve one free Shadow Strike. Its hit is critical if the target has yet to take a turn in this combat or is surprised. Do not roll Black Flash. This activation pays for the strike; do not spend CE on Shadow Strike again."
+     "chatFlavor": "Resolve Shadow Strike's hit against a visible shadow with the GM. Select the original weapon or unarmed attack to calculate its necrotic damage. This pays for the strike. Do not roll Black Flash."
     }
    }
   },
@@ -93,8 +93,11 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "1988a57c99",
-   "automationNotes": "The usual JJK free-action limit applies in combat. Resolve the original attack, the Shadow Strike bonus, the conditional critical and the Black Flash exception at the table."
+   "rev": "4579f1f837",
+   "automationNotes": "Resolve the hit and awareness at the table. The module rolls the selected weapon or unarmed attack's damage and adds the Shadow Strike bonus. Surprise and targets yet to act in round 1 set a critical for this roll only.",
+   "shadowAttack": {
+    "11e01xD5dgvWWq2W": "mortality"
+   }
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

@@ -71,6 +71,13 @@ for (const item of pack.documents) {
     errors.push(`Self buff source differs: ${item.name}`);
   if (JSON.stringify(item.flags?.jjk5e?.tokenSwap ?? null) !== JSON.stringify(src.doc.flags?.jjk5e?.tokenSwap ?? null))
     errors.push(`Token swap source differs: ${item.name}`);
+  const shadowAttacks = item.flags?.jjk5e?.shadowAttack ?? {};
+  if (JSON.stringify(shadowAttacks) !== JSON.stringify(src.doc.flags?.jjk5e?.shadowAttack ?? {}))
+    errors.push(`Shadow attack source differs: ${item.name}`);
+  for (const [aid, mode] of Object.entries(shadowAttacks)) {
+    if (acts[aid]?.type !== "utility" || !["strike", "mortality", "merciful", "zero"].includes(mode))
+      errors.push(`Invalid shadow attack activity: ${item.name} (${aid})`);
+  }
   if (item.type !== "spell") continue;
   const activityList = Object.values(acts);
   const isOnlyUtility = activityList.length > 0 && activityList.every(a => a.type === "utility");
@@ -82,6 +89,7 @@ for (const item of pack.documents) {
   const handAutomated = item.flags?.jjk5e?.automation === "automated";
   const status = handAutomated && !unresolvedSave && !unresolvedAttack ? "hand-automated"
     : unresolvedSave ? "save-unresolved" : unresolvedAttack ? "attack-no-damage"
+    : Object.keys(shadowAttacks).length ? "mechanics-present"
     : item.flags?.jjk5e?.domain && isOnlyUtility ? "domain-generic"
     : unresolvedUtility ? "utility-unresolved" : isOnlyUtility ? "utility-with-effect" : "mechanics-present";
   rows.push({ item, src: src.file, status, actIds, costs });
@@ -196,7 +204,7 @@ const lines = [
   "",
   "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
   "|---|---|---|",
-  "| Zero Hour · V.6 p. 223 | El pulso se valida contra la apertura activa y admite entre una y tres criaturas distintas dentro del dominio, con las exclusiones por defensas existentes. Registra un uso por asalto. Una tirada vinculada a la tarjeta de una apertura anterior se rechaza al reabrir el dominio. | El DJ usa el pulso en iniciativa 20 y adjudica la visibilidad especial de las sombras y el daño del ataque real. El daño automático es solo el complemento de Shadow Strike. Validar botones y metadatos de las tarjetas con dnd5e y Midi-QOL. |",
+  "| Zero Hour · V.6 p. 223 | El pulso se valida contra la apertura activa y admite entre una y tres criaturas distintas dentro del dominio, con las exclusiones por defensas existentes. Registra un uso por asalto. Una tirada vinculada a la tarjeta de una apertura anterior se rechaza al reabrir el dominio. | El DJ usa el pulso en iniciativa 20 y adjudica la visibilidad especial de las sombras. El cálculo completo del daño se detalla en el lote 10. |",
   "| Face of Wisdom · CT Reversals p. 21 | Cuesta 6 EM y el lanzador recibe protección durante dos minutos. El seguimiento comparte el tiempo restante con criaturas elegidas en 30 pies. Los efectos de receptores se enlazan al del lanzador. Se bloquea el solapamiento de ambas activaciones del mismo lanzador y el pulso de Madness Inducement exige su temporizador. La ventaja nativa se limita a Inteligencia, Sabiduría y Carisma. | El DJ confirma que las criaturas vean al lanzador. Verificar resistencia psíquica, inmunidad a hechizado y asustado y la retirada de efectos al desactivar la fuente con dnd5e y Midi-QOL/DAE. También comprobar un personaje que recibe la protección de otro lanzador. |",
   "",
   "Los efectos compartidos usan el vínculo de dependencias de dnd5e. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/mixins/dependent.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/mixins/dependent.mjs)",
@@ -217,6 +225,19 @@ const lines = [
   "| Obsession and Insanity · V.6 pp. 140–141 | Desde 50% termina la concentración mediante dnd5e y se bloquean nuevas actividades que la requieren antes de consumir recursos. Al cargar también se revisan efectos vigentes. Desde 90%, la criatura puede tirar Sabiduría desde su panel una vez por turno con la CD guardada. Al fallar, se elige una de ocho direcciones mediante un d8. El DJ puede introducir la CD de registros anteriores. | Probar con un conjuro concentrado y efectos dependientes, con y sin Midi-QOL/DAE, bajar a 45% y verificar que recupera la posibilidad de concentrarse. Confirmar el flujo de dirección como jugador y DJ. El manual indica dirección aleatoria y deja la distancia sin cuantificar. El DJ resuelve distancia, obstáculos y colocación. |",
   "",
   "La pérdida de concentración usa el método del actor y el bloqueo usa el punto de extensión previo a crear la concentración. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/actor/actor.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/actor/actor.mjs)",
+  "",
+  "## Cursed Technique Overhaul — lote 10",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| Shadow Strike · V.6 p. 222 | Conserva 1 EM. Tras confirmar el ataque, usa la tirada nativa del arma o ataque desarmado y presenta el resultado completo como daño necrótico con el modificador de EM según nivel. Conserva la actividad de salvación de Destreza para objetivos que conocen la técnica. | Adjudicar sombras visibles, Percepción, impacto y el daño definitivo. Verificar armas versátiles y bonificadores situacionales. |",
+  "| Shadows of Mortality · V.6 p. 223 | Conserva la acción gratuita por 1 EM. Un objetivo sorprendido o que aún espera turno en la primera ronda causa crítico en la tirada seleccionada. La tirada especial omite Black Flash sin consumir una marca ajena. | Verificar el gasto, el crítico y la selección del ataque con dnd5e y Midi-QOL. El DJ puede confirmar un crítico que no se deduzca de la iniciativa, por ejemplo al incorporar un combatiente tarde. |",
+  "| Merciful Shadow · CT Reversals p. 39 | Conserva 2 EM. Ante un impacto, obtiene la tirada del arma o ataque desarmado elegido sin crear una tarjeta de daño del ataque. Presenta la curación resultante con el bono de EM y admite daño a dos manos de arma versátil. Ante un fallo registra el lanzamiento sin tirar daño. | Confirmar que el objetivo esté al alcance y que el ataque se elija antes de aplicar daño. Los ataques que requieren munición o bonificaciones situacionales pueden necesitar adjudicación. |",
+  "| Zero Hour · V.6 p. 223 | El pulso calcula una sola tirada completa del arma o ataque desarmado, añade cuatro veces el modificador de EM y presenta el total necrótico para cada criatura elegible. Mantiene el límite de tres y un uso por asalto por apertura. | Pulsar en iniciativa 20, confirmar visibilidad y aplicar el daño en mesa. Probar con defensas del dominio y armas con más de un componente. |",
+  "",
+  "El DJ activo puede aplicar el resultado nativo desde la tarjeta, una vez por objetivo registrado. Si Foundry interrumpe la escritura, la tarjeta conserva el estado pendiente para evitar aplicar otra vez un cambio de PG incierto. En la prueba en vivo, comprobar inmunidades al daño necrótico, límites de curación y retirada de objetivos.",
+  "",
+  "La tirada base reutiliza la configuración y el constructor de daño de dnd5e con creación de tarjeta desactivada. La técnica presenta un solo resultado. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/activity/mixin.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/activity/mixin.mjs)",
   "",
   "## Inventario por técnica",
   ""

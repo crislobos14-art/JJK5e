@@ -2571,7 +2571,22 @@
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding inmoviliza a esta criatura hasta que se retire el arma.",
-      "ZeroHourTargets": "Elige entre una y tres criaturas elegibles dentro de tu Zero Hour activo. Usa el pulso una vez por asalto."
+      "ZeroHourTargets": "Elige entre una y tres criaturas elegibles dentro de tu Zero Hour activo. Usa el pulso una vez por asalto.",
+      "ShadowAttackTarget": "Selecciona objetivos elegibles y un ataque con arma o desarmado disponible.",
+      "ConfirmHit": "Resuelve con el DJ el ataque declarado antes de aplicar el daño. Elige abajo ese mismo ataque.",
+      "AttackSource": "Ataque",
+      "PulseSource": "Elige el ataque cuyo daño aplica el pulso a cada criatura seleccionada.",
+      "TwoHanded": "Usar el daño a dos manos si el arma es versátil",
+      "Outcome": "Resultado",
+      "Hit": "Impacto",
+      "NaturalCritical": "Impacto crítico ya confirmado",
+      "Miss": "Fallo",
+      "NecroticResult": "Aplica {total} de daño necrótico ({base} del ataque y {bonus} de EM).",
+      "HealingResult": "Recupera {total} PG ({base} del ataque y {bonus} de EM).",
+      "PulseResult": "Aplica {total} de daño necrótico a cada objetivo ({base} del ataque y {bonus} de EM).",
+      "ApplyResult": "Aplicar a {name}",
+      "ApplyDamage": "Aplicar {amount} de daño necrótico a {name}",
+      "ApplyHealing": "Curar {amount} PG a {name}"
     },
     "DamageReaction": {
       "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",

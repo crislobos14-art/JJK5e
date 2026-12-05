@@ -18,8 +18,8 @@
   "activities": {
    "HlmIkdzNN0hw6cen": {
     "_id": "HlmIkdzNN0hw6cen",
-    "type": "damage",
-    "name": "Shadow Strike (1 CE): necrotic bonus on hit",
+    "type": "utility",
+    "name": "Shadow Strike (1 CE): necrotic attack",
     "sort": 0,
     "img": null,
     "activation": {
@@ -53,25 +53,8 @@
      "override": true
     },
     "effects": [],
-    "damage": {
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "(1 + floor(min(@details.level, 3) / 3) + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * @jjk.cemod"
-       },
-       "scaling": {}
-      }
-     ]
-    },
     "description": {
-     "chatFlavor": "Use with one attack against a visible shadow. Unaware targets are hit automatically. An aware target first makes the Dexterity save. On a hit, change the original attack's damage to necrotic and add this bonus. Compare the attack roll to passive Perception to resolve awareness."
+     "chatFlavor": "Select a creature whose shadow you can see. An unaware target is hit automatically. An aware target rolls the separate Dexterity save first. On a hit, use the chosen weapon or unarmed attack's full damage as necrotic and add the CE bonus. Resolve awareness against passive Perception."
     }
    },
    "48ScpBXiNZWdB6O3": {
@@ -204,9 +187,12 @@
    "technique": "Shadow Killer",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "The GM adjudicates shadow visibility, awareness, automatic hits and conversion of the original attack's damage. The separate damage roll is only the necrotic bonus, using the chosen CE ability.",
+   "automationNotes": "Resolve shadow visibility, the Dexterity save, the hit and awareness at the table. On a hit the card uses the selected attack's damage with a necrotic total and the chosen CE modifier bonus.",
    "automation": "partial",
-   "rev": "9e21922c8f"
+   "rev": "525afd22bc",
+   "shadowAttack": {
+    "HlmIkdzNN0hw6cen": "strike"
+   }
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

@@ -49,14 +49,17 @@ test("Madness Inducement effects carry their corruption amount, and a −5% exis
   assert.equal(m.system.activities.nv0GCDZBAV6BOylh.save.dc.formula, "@jjk.cedc");
 });
 
-test("Shadow Strike and Zero Hour use the selected CE ability without assuming a weapon die", () => {
+test("Shadow Strike and Zero Hour reference weapon resolution without assuming a damage die", () => {
+  const source = item("STzACDlhuJvyy7Il");
   const strike = item("STzACDlhuJvyy7Il").system.activities;
-  assert.match(strike.HlmIkdzNN0hw6cen.damage.parts[0].custom.formula, /\* @jjk\.cemod$/);
+  assert.equal(source.flags.jjk5e.shadowAttack.HlmIkdzNN0hw6cen, "strike");
+  assert.equal(source.flags.jjk5e.ceCosts.HlmIkdzNN0hw6cen, 1);
   assert.equal(strike["48ScpBXiNZWdB6O3"].save.dc.formula, "@jjk.cedc");
   const pulse = item("dK1MasxExSPNNJSp").system.activities.uNcUpSwyi7pjPVQy;
   assert.equal(pulse.target.affects.count, "3");
   assert.equal(pulse.target.affects.type, "creature");
-  assert.equal(pulse.damage.parts[0].custom.formula, "4 * @jjk.cemod");
+  assert.equal(pulse.type, "utility");
+  assert.equal(item("dK1MasxExSPNNJSp").flags.jjk5e.shadowAttack[pulse._id], "zero");
 });
 
 test("Shadows of Mortality spends one CE without setting a critical on later attacks", () => {
@@ -65,14 +68,15 @@ test("Shadows of Mortality spends one CE without setting a critical on later att
   assert.equal(mortality.flags.jjk5e.ceCosts[ability._id], 1);
   assert.deepEqual(ability.effects, []);
   assert.ok(!mortality.effects.some((effect) => effect.changes.some((change) => change.key === "flags.midi-qol.critical.all")));
-  assert.match(ability.description.chatFlavor, /is surprised/);
+  assert.equal(mortality.flags.jjk5e.shadowAttack[ability._id], "mortality");
 });
 
 test("Shadow Killer reversals use the attack's real roll and offer the full-turn CE check", () => {
   const merciful = docs.find((doc) => doc.name === "Merciful Shadow");
-  const healing = merciful.system.activities["4GIP7jlbxOCUYosw"].healing.custom.formula;
-  assert.match(healing, /\* @jjk\.cemod$/);
-  assert.doesNotMatch(healing, /1d8|@mod/);
+  const healing = merciful.system.activities["4GIP7jlbxOCUYosw"];
+  assert.equal(healing.type, "utility");
+  assert.equal(merciful.flags.jjk5e.ceCosts[healing._id], 2);
+  assert.equal(merciful.flags.jjk5e.shadowAttack[healing._id], "merciful");
   const release = docs.find((doc) => doc.name === "Shadow Release");
   const [bonus, full] = Object.values(release.system.activities);
   assert.equal(bonus.roll.formula, "1d20 + @jjk.cemod + @prof");

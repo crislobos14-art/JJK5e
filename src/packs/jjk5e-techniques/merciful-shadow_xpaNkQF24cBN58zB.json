@@ -23,8 +23,8 @@
   "activities": {
    "4GIP7jlbxOCUYosw": {
     "_id": "4GIP7jlbxOCUYosw",
-    "type": "heal",
-    "name": "Merciful Shadow (on hit, 2 CE): bonus healing",
+    "type": "utility",
+    "name": "Merciful Shadow (2 CE): heal from the attack",
     "sort": 0,
     "img": null,
     "activation": {
@@ -58,21 +58,8 @@
      "override": true
     },
     "effects": [],
-    "healing": {
-     "number": null,
-     "denomination": null,
-     "bonus": "",
-     "types": [
-      "healing"
-     ],
-     "custom": {
-      "enabled": true,
-      "formula": "(1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * @jjk.cemod"
-     },
-     "scaling": {}
-    },
     "description": {
-     "chatFlavor": "On a hit against a shadow within reach, heal the target with the actual attack damage roll plus this bonus."
+     "chatFlavor": "Choose the shadow in reach. Resolve the attack roll with the GM. On a hit, the module rolls the selected weapon or unarmed attack's damage without applying it, and adds the healing bonus."
     }
    }
   }
@@ -97,9 +84,12 @@
      ]
     ]
    },
-   "automationNotes": "Replace the damage of the triggering attack with healing equal to its actual roll plus this CE modifier bonus.",
+   "automationNotes": "Confirm the original hit at the table before applying damage. The card reports the healing from the selected weapon or unarmed attack's roll plus the chosen CE modifier bonus. Apply that healing to the target.",
    "automation": "partial",
-   "rev": "0091f0ba17"
+   "rev": "077e2074bc",
+   "shadowAttack": {
+    "4GIP7jlbxOCUYosw": "merciful"
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

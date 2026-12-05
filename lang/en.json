@@ -2571,7 +2571,22 @@
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding pins this creature in place until the weapon is removed.",
-      "ZeroHourTargets": "Choose one to three eligible creatures inside your active Zero Hour. Use the pulse once per round."
+      "ZeroHourTargets": "Choose one to three eligible creatures inside your active Zero Hour. Use the pulse once per round.",
+      "ShadowAttackTarget": "Select eligible targets and an available weapon or unarmed attack.",
+      "ConfirmHit": "Resolve the declared attack with the GM before applying any damage. Choose the same attack below.",
+      "AttackSource": "Attack",
+      "PulseSource": "Choose the attack whose damage the pulse deals to each selected creature.",
+      "TwoHanded": "Use two-handed damage if the weapon is versatile",
+      "Outcome": "Outcome",
+      "Hit": "Hit",
+      "NaturalCritical": "Critical hit already confirmed",
+      "Miss": "Miss",
+      "NecroticResult": "Apply {total} necrotic damage ({base} from the attack, {bonus} from CE).",
+      "HealingResult": "Restore {total} HP ({base} from the attack, {bonus} from CE).",
+      "PulseResult": "Apply {total} necrotic damage to each target ({base} from the attack, {bonus} from CE).",
+      "ApplyResult": "Apply to {name}",
+      "ApplyDamage": "Apply {amount} necrotic damage to {name}",
+      "ApplyHealing": "Heal {name} for {amount} HP"
     },
     "DamageReaction": {
       "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",

@@ -61,8 +61,8 @@
    },
    "uNcUpSwyi7pjPVQy": {
     "_id": "uNcUpSwyi7pjPVQy",
-    "type": "damage",
-    "name": "Initiative 20: Shadow Strike bonus for three creatures",
+    "type": "utility",
+    "name": "Initiative 20: full Shadow Strike for up to three creatures",
     "sort": 0,
     "img": null,
     "activation": {
@@ -96,25 +96,8 @@
      "override": true
     },
     "effects": [],
-    "damage": {
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "4 * @jjk.cemod"
-       },
-       "scaling": {}
-      }
-     ]
-    },
     "description": {
-     "chatFlavor": "At initiative 20 choose up to three creatures within the active domain. Their shadows are visible from anywhere inside it. Resolve the triggering attack damage as necrotic and add this Shadow Strike bonus."
+     "chatFlavor": "Choose up to three creatures inside Zero Hour. Roll the selected weapon or unarmed attack once. Each chosen creature takes that damage as necrotic plus four times your CE modifier."
     }
    }
   },
@@ -175,10 +158,13 @@
    },
    "domainActivity": "fPubgLUpyoTaZNyf",
    "spellFrom": "feat",
-   "automationNotes": "The initiative-20 pulse accepts up to three eligible creatures in this opening. The GM resolves the complete Shadow Strike, including the damage of the chosen attack, and applies the domain's shadow visibility.",
+   "automationNotes": "Use the pulse at initiative 20. Choose the weapon or unarmed attack whose damage the pulse uses. Apply the card's full necrotic result to each eligible creature. The GM adjudicates the domain's shadow visibility.",
    "automation": "partial",
-   "rev": "013dfe6d40",
-   "zeroHourPulse": "uNcUpSwyi7pjPVQy"
+   "rev": "d14c244a34",
+   "zeroHourPulse": "uNcUpSwyi7pjPVQy",
+   "shadowAttack": {
+    "uNcUpSwyi7pjPVQy": "zero"
+   }
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

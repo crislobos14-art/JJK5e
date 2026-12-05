@@ -1746,6 +1746,11 @@ function registerActivityHooks() {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
       return false;
     }
+    if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) {
+      if (usageConfig?.jjk5eShadowUse) ui.notifications.warn(t("ShadowKiller.ShadowAttackTarget"));
+      else promptShadowAttack(actor, activity, usageConfig, messageConfig).catch(err => reportError("Shadow Killer", err));
+      return false;
+    }
     if (!shadowTrapDomainAllowed(actor, activity)) {
       ui.notifications.warn(t("Domain.ShadowTrapTarget"));
       return false;
@@ -1818,6 +1823,7 @@ function registerActivityHooks() {
   Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
+    const shadowAttack = shadowAttackPlan(actor, activity, usageConfig);
     const abyss = isAbyssFusion(activity) ? abyssUsePlan(actor, activity, usageConfig) : null;
     noteCloneAttack(activity);
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
@@ -1854,6 +1860,7 @@ function registerActivityHooks() {
     }
     if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
     if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
+    if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
     if (abyss) await postAbyssPlan(actor, activity, abyss);
     if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
       await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
@@ -3452,6 +3459,10 @@ function onPreRollDamage(config, message) {
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
   if (potency) addPart(config, reducedDamageDice(potency, tiers));
   if (actor && isRawCE(config?.subject?.item, config?.subject?.id)) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
+  if (message?.data?.flags?.[MODULE_ID]?.shadowSuppressBlackFlash) {
+    for (const roll of config.rolls ?? []) (roll.options ??= {}).jjkShadowSuppressBlackFlash = true;
+    return;
+  }
   if (!setting("blackFlashDamage")) return;
   const pending = actor?.getFlag?.(MODULE_ID, "pendingBlackFlash");
   if (!pending) return;
@@ -3563,6 +3574,7 @@ const FINISHING_DOMAINS = new Set();
  */
 function jjkConsumptionGate(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) return false;
   if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
@@ -14644,7 +14656,7 @@ function postDamageCritical(rolls, config) {
     const rc = config.rolls?.[i];
     if (!rc?.parts?.length) return;
     const base = { ...roll.options, configured: false };
-    if (bf) {
+    if (bf && !roll.options?.jjkShadowSuppressBlackFlash && !rc.options?.jjkShadowSuppressBlackFlash) {
       rolls[i] = new DamageRoll(rc.parts.join(" + "), rc.data ?? roll.data, { ...base, jjkBlackFlash: true,
         critical: { ...(roll.options.critical ?? {}), multiplier: 3 } });
       usedBF = true;
@@ -15172,6 +15184,159 @@ function abyssAvailable(actor, limited = [], ownRegistration = null) {
   return Math.max(0, Math.min(remaining, ...limited.map(key =>
     2 - active.filter(entry => entry.abyss?.sources?.includes(key)).length)));
 }
+
+const SHADOW_ATTACK_USES = new Map();
+const shadowAttackMode = (activity) => activity?.item?.flags?.[MODULE_ID]?.shadowAttack?.[activity.id];
+
+function shadowWeaponAttacks(actor) {
+  return [...(actor?.items ?? [])].flatMap(item => {
+    const activities = item.system?.activities;
+    return [...(activities?.contents ?? Object.values(activities ?? {}))].filter(activity =>
+      activity.type === "attack" && typeof activity.getDamageConfig === "function" &&
+      (item.type === "weapon" || activity.attack?.type?.classification === "unarmed"));
+  });
+}
+
+function shadowTargets(activity) {
+  const targets = [...(game.user?.targets ?? [])].map(target => target.document ?? target);
+  const max = shadowAttackMode(activity) === "zero" ? 3 : 1;
+  return targets.length && targets.length <= max && targets.every(target => target.actor) ? targets : [];
+}
+
+const shadowTargetKey = (targets) => targets.map(target => target.uuid ?? target.actor.uuid).sort().join("|");
+
+function mortalityCritical(target) {
+  const combat = game.combat;
+  if (target.actor?.statuses?.has?.("surprised")) return true;
+  if (!combat?.started || combat.round !== 1) return false;
+  const index = combat.turns?.findIndex(combatant => combatant.tokenId === target.id) ?? -1;
+  return index > combat.turn;
+}
+
+function shadowAttackPlan(actor, activity, usage) {
+  if (!shadowAttackMode(activity) || !actor?.isOwner) return null;
+  const plan = SHADOW_ATTACK_USES.get(actor.uuid);
+  if (!plan || usage?.jjk5eShadowUse !== plan.id || plan.activityUuid !== activity.uuid || !plan.attack) return null;
+  if (shadowTargetKey(shadowTargets(activity)) !== plan.targetKey || !shadowWeaponAttacks(actor).includes(plan.attack)) return null;
+  return plan;
+}
+
+async function promptShadowAttack(actor, activity, usage, message) {
+  if (!actor?.isOwner || typeof activity.use !== "function" || SHADOW_ATTACK_USES.has(actor.uuid)) return false;
+  const targets = shadowTargets(activity);
+  const attacks = shadowWeaponAttacks(actor);
+  if (!targets.length || !attacks.length) {
+    ui.notifications.warn(t("ShadowKiller.ShadowAttackTarget"));
+    return false;
+  }
+  const mode = shadowAttackMode(activity);
+  const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid, targetKey: shadowTargetKey(targets), targets };
+  SHADOW_ATTACK_USES.set(actor.uuid, plan);
+  try {
+    const options = attacks.map((attack, index) => `<option value="${index}">${esc(attack.item.name)} · ${esc(attack.name)}</option>`).join("");
+    const picked = await foundry.applications.api.DialogV2.prompt({
+      classes: ["jjk5e-ui", "jjk5e-dialog"], window: { title: activity.item.name, resizable: true }, rejectClose: false,
+      content: `<p>${t(mode === "zero" ? "ShadowKiller.PulseSource" : "ShadowKiller.ConfirmHit")}</p>
+        <label>${t("ShadowKiller.AttackSource")} <select name="attack">${options}</select></label>
+        <label>${t("ShadowKiller.TwoHanded")} <input type="checkbox" name="twoHanded"></label>
+        ${mode === "zero" ? "" : `<label>${t("ShadowKiller.Outcome")} <select name="outcome">
+          <option value="hit">${t("ShadowKiller.Hit")}</option>
+          <option value="critical">${t("ShadowKiller.NaturalCritical")}</option>
+          <option value="miss">${t("ShadowKiller.Miss")}</option>
+        </select></label>`}`,
+      ok: { callback: (_event, button) => ({
+        index: button.form.elements.attack.value,
+        twoHanded: button.form.elements.twoHanded.checked,
+        outcome: button.form.elements.outcome?.value
+      }) }
+    });
+    if (!picked || (mode !== "zero" && !["hit", "critical", "miss"].includes(picked.outcome))) return false;
+    plan.attack = attacks[Number(picked.index)];
+    plan.twoHanded = picked.twoHanded && plan.attack?.item?.system?.isVersatile;
+    plan.hit = picked.outcome !== "miss";
+    plan.critical = picked.outcome === "critical" || (mode === "mortality" && mortalityCritical(targets[0]));
+    return await activity.use({ ...usage, jjk5eShadowUse: plan.id }, { configure: false }, message ?? {});
+  } finally {
+    SHADOW_ATTACK_USES.delete(actor.uuid);
+  }
+}
+
+async function resolveShadowAttack(actor, activity, plan) {
+  if (!plan.hit) return chat(actor, `<p><strong>${esc(activity.item.name)}</strong> · ${t("ShadowKiller.Miss")}</p>`);
+  const mode = shadowAttackMode(activity);
+  const healing = mode === "merciful";
+  const attack = plan.attack;
+  const damageConfig = attack.getDamageConfig({ isCritical: plan.critical, ...(plan.twoHanded ? { attackMode: "twoHanded" } : {}) });
+  damageConfig.hookNames = ["damage"];
+  damageConfig.subject = attack;
+  const buildConfig = attack._buildDamageConfig?.bind(attack);
+  const rolls = await CONFIG.Dice.DamageRoll.build(damageConfig, { configure: false, options: { buildConfig } },
+    { create: false, data: { speaker: docClass("ChatMessage").getSpeaker({ actor }),
+      flags: { [MODULE_ID]: { shadowSuppressBlackFlash: mode === "mortality" || mode === "zero" } } } });
+  if (!rolls?.length) return false;
+  const base = rolls.reduce((total, roll) => total + (Number(roll.total) || 0), 0);
+  const level = characterLevel(actor);
+  const multiplier = mode === "zero" ? 4 : 1 + [6, 11].filter(threshold => level >= threshold).length + Number(!healing && level >= 3);
+  const bonus = multiplier * ceMod(actor);
+  const total = Math.max(0, base + bonus);
+  const targets = plan.targets.map(target => ({ uuid: target.uuid ?? target.actor.uuid, actor: target.actor.uuid,
+    name: target.name ?? target.actor.name }));
+  const names = targets.map(target => esc(target.name)).join(", ");
+  const buttons = total > 0 ? targets.map((target, index) =>
+    `<button type="button" data-jjk5e-shadow-result="${index}">${t("ShadowKiller.ApplyResult", { name: esc(target.name) })}</button>`).join("") : "";
+  const result = healing ? "HealingResult" : mode === "zero" ? "PulseResult" : "NecroticResult";
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong> · ${esc(plan.attack.item.name)} · ${names}</p>
+    <p>${t(`ShadowKiller.${result}`, { total, base, bonus })}</p>${buttons}</div>`,
+  { flags: { [MODULE_ID]: { shadowResult: { total, type: healing ? "healing" : "necrotic", targets } } } });
+  return true;
+}
+
+const PENDING_SHADOW_RESULTS = new Set();
+async function applyShadowResult(message, index) {
+  const result = message?.getFlag?.(MODULE_ID, "shadowResult");
+  const target = Number.isInteger(index) ? result?.targets?.[index] : null;
+  if (!isActiveGM() || !target || !Number.isFinite(result.total) || result.total <= 0 ||
+      !["healing", "necrotic"].includes(result.type)) return false;
+  const flag = `shadowResultApplied.${index}`;
+  const key = `${message.id}:${index}`;
+  if (PENDING_SHADOW_RESULTS.has(key) || message.getFlag(MODULE_ID, flag)) return false;
+  PENDING_SHADOW_RESULTS.add(key);
+  try {
+    const document = await fromUuid(target.uuid);
+    const actor = document?.actor ?? document;
+    if (actor?.uuid !== target.actor || typeof actor.applyDamage !== "function") return false;
+    // Reserve before writing HP so a failed response cannot turn a retry into a second application.
+    await message.setFlag(MODULE_ID, flag, "pending");
+    await actor.applyDamage([{ value: result.total, type: result.type }], { isDelta: true, originatingMessage: message });
+    await message.setFlag(MODULE_ID, flag, "applied");
+    return true;
+  } finally {
+    PENDING_SHADOW_RESULTS.delete(key);
+  }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const result = message.getFlag?.(MODULE_ID, "shadowResult");
+  if (!result) return;
+  for (const button of html?.querySelectorAll?.("[data-jjk5e-shadow-result]") ?? []) {
+    if (!isActiveGM()) { button.hidden = true; continue; }
+    const index = Number(button.dataset.jjk5eShadowResult);
+    const target = result.targets?.[index];
+    if (!target) { button.hidden = true; continue; }
+    button.textContent = t(result.type === "healing" ? "ShadowKiller.ApplyHealing" : "ShadowKiller.ApplyDamage",
+      { name: target.name, amount: result.total });
+    if (message.getFlag(MODULE_ID, `shadowResultApplied.${index}`)) { button.disabled = true; continue; }
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      applyShadowResult(message, index).then(ok => { if (!ok) button.disabled = false; })
+        .catch(err => {
+          button.disabled = !!message.getFlag(MODULE_ID, `shadowResultApplied.${index}`);
+          reportError("apply Shadow Killer result", err);
+        });
+    });
+  }
+});
 
 async function promptAbyssFusion(actor, activity, usage, message) {
   if (!actor?.isOwner || typeof activity.use !== "function" || ABYSS_USES.has(actor.uuid)) return;

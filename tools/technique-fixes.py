@@ -8985,6 +8985,40 @@ def obsession_and_insanity(S):
 TECHNIQUES["_obsession-and-insanity"] = obsession_and_insanity
 
 
+def shadow_killer_weapon_resolution(S):
+    technique = "Shadow Killer"
+    strike = S.get("Shadow Strike", technique=technique)
+    action = act(strike, "HlmIkdzNN0hw6cen", "utility", "Shadow Strike (1 CE): necrotic attack", target=one_creature())
+    action["description"] = {"chatFlavor": "Select a creature whose shadow you can see. An unaware target is hit automatically. An aware target rolls the separate Dexterity save first. On a hit, use the chosen weapon or unarmed attack's full damage as necrotic and add the CE bonus. Resolve awareness against passive Perception."}
+    strike["flags"]["jjk5e"]["shadowAttack"] = {action["_id"]: "strike"}
+    cost(strike, action, 1)
+    note(strike, "Resolve shadow visibility, the Dexterity save, the hit and awareness at the table. On a hit the card uses the selected attack's damage with a necrotic total and the chosen CE modifier bonus.")
+
+    mortality = S.get("Shadows of Mortality", technique=technique)
+    action = mortality["system"]["activities"]["11e01xD5dgvWWq2W"]
+    action["description"] = {"chatFlavor": "Resolve Shadow Strike's hit against a visible shadow with the GM. Select the original weapon or unarmed attack to calculate its necrotic damage. This pays for the strike. Do not roll Black Flash."}
+    mortality["flags"]["jjk5e"]["shadowAttack"] = {action["_id"]: "mortality"}
+    note(mortality, "Resolve the hit and awareness at the table. The module rolls the selected weapon or unarmed attack's damage and adds the Shadow Strike bonus. Surprise and targets yet to act in round 1 set a critical for this roll only.")
+
+    merciful = S.get("Merciful Shadow", technique=technique)
+    action = act(merciful, "4GIP7jlbxOCUYosw", "utility", "Merciful Shadow (2 CE): heal from the attack", target=one_creature())
+    action["description"] = {"chatFlavor": "Choose the shadow in reach. Resolve the attack roll with the GM. On a hit, the module rolls the selected weapon or unarmed attack's damage without applying it, and adds the healing bonus."}
+    merciful["flags"]["jjk5e"]["shadowAttack"] = {action["_id"]: "merciful"}
+    cost(merciful, action, 2)
+    note(merciful, "Confirm the original hit at the table before applying damage. The card reports the healing from the selected weapon or unarmed attack's roll plus the chosen CE modifier bonus. Apply that healing to the target.")
+
+    zero = S.get("Domain Expansion: Zero Hour", technique=technique)
+    pulse = act(zero, "uNcUpSwyi7pjPVQy", "utility", "Initiative 20: full Shadow Strike for up to three creatures",
+                target={"affects": {"type": "creature", "count": "3", "choice": True}, "override": True})
+    pulse["description"] = {"chatFlavor": "Choose up to three creatures inside Zero Hour. Roll the selected weapon or unarmed attack once. Each chosen creature takes that damage as necrotic plus four times your CE modifier."}
+    zero["flags"]["jjk5e"]["shadowAttack"] = {pulse["_id"]: "zero"}
+    free(zero, pulse)
+    note(zero, "Use the pulse at initiative 20. Choose the weapon or unarmed attack whose damage the pulse uses. Apply the card's full necrotic result to each eligible creature. The GM adjudicates the domain's shadow visibility.")
+
+
+TECHNIQUES["_shadow-killer-weapon-resolution"] = shadow_killer_weapon_resolution
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

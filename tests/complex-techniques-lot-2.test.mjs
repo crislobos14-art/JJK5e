@@ -572,6 +572,154 @@ test("Shadow Strike can cast Minor Illusion as an action within 5 feet without s
   assert.equal(illusion.consumption.spellSlot, false);
 });
 
+test("Merciful Shadow rolls the exact chosen attack without applying damage or rolling on a miss", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  await env.boot();
+  const source = structuredClone(technique("Merciful Shadow"));
+  source.flags.jjk5e.gmGranted = true;
+  const caster = env.addActor({ items: [source, { name: "Weapon", type: "weapon" },
+    { name: "Cursed Energy", type: "feat", system: { uses: { max: "10", spent: 0 } }, flags: { jjk5e: { cePool: true } } }],
+    system: { details: { level: 6 }, abilities: { wis: { value: 16 } } } });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const weapon = caster.items.find(owned => owned.type === "weapon");
+  weapon.system.isVersatile = true;
+  const calls = [];
+  env.context.CONFIG.Dice = { DamageRoll: { build: async (...args) => {
+    calls.push(args);
+    return [{ total: 9 }, { total: 3 }];
+  } } };
+  const attack = { type: "attack", item: weapon, name: "Attack", getDamageConfig: config => ({ ...config }) };
+  weapon.system.activities = { original: attack };
+  const target = { id: "target", uuid: "Scene.s.Token.target", actor: env.addActor() };
+  env.game.user.targets = new Set([target]);
+  const id = "4GIP7jlbxOCUYosw";
+  const activity = { ...item.system.activities[id], id, uuid: `${item.uuid}.Activity.${id}`, item, actor: caster,
+    use: async usage => {
+      const plan = env.jjk.shadowAttackPlan(caster, activity, usage);
+      assert.ok(plan);
+      assert.equal(env.Hooks.call("dnd5e.preUseActivity", activity, usage, {}, {}), true);
+      assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", activity, usage, {}), true);
+      await env.Hooks.run("dnd5e.postUseActivity", activity, usage, {});
+      assert.deepEqual(env.errors, []);
+      return true;
+    }
+  };
+  assert.equal(env.jjk.activityEnergyProfile(caster, activity).cost, 2);
+  env.prompts.push({ index: "0", outcome: "critical", twoHanded: true });
+  assert.equal(await env.jjk.promptShadowAttack(caster, activity), true);
+  assert.equal(calls[0][0].isCritical, true);
+  assert.equal(calls[0][0].attackMode, "twoHanded");
+  assert.equal(calls[0][0].subject, attack);
+  assert.equal(calls[0][2].create, false);
+  assert.ok(env.chat.some(entry => /"total":18,"base":12,"bonus":6/.test(entry.content)));
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 2);
+  env.prompts.push({ index: "0", outcome: "miss" });
+  await env.jjk.promptShadowAttack(caster, activity);
+  assert.equal(calls.length, 1);
+  assert.ok(env.chat.some(entry => /ShadowKiller.Miss/.test(entry.content)));
+  env.prompts.push(null);
+  assert.equal(await env.jjk.promptShadowAttack(caster, activity), false);
+  assert.equal(env.jjk.shadowAttackPlan(caster, activity, {}), null);
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 4);
+});
+
+test("Shadows of Mortality marks only the selected damage roll and preserves unrelated Black Flash", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Shadows of Mortality");
+  const caster = env.addActor({ items: [structuredClone(source)], system: { details: { level: 11 }, abilities: { wis: { value: 16 } } } });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const victim = env.addActor();
+  const target = { id: "target", actor: victim };
+  env.game.combat = { started: true, round: 1, turn: 0, turns: [{ tokenId: "caster" }, { tokenId: target.id }] };
+  assert.equal(env.jjk.mortalityCritical(target), true);
+  env.game.combat.turn = 1;
+  assert.equal(env.jjk.mortalityCritical(target), false);
+  victim.statuses = new Set(["surprised"]);
+  env.game.combat.round = 2;
+  assert.equal(env.jjk.mortalityCritical(target), true);
+  const calls = [];
+  env.context.CONFIG.Dice = { DamageRoll: { build: async (...args) => {
+    calls.push(args);
+    return [{ total: 16 }];
+  } } };
+  const attack = { item: { name: "Original attack" }, getDamageConfig: config => ({ ...config }) };
+  const activity = { id: "11e01xD5dgvWWq2W", item, actor: caster };
+  await caster.setFlag("jjk5e", "pendingBlackFlash", { activityUuid: "attack" });
+  const config = { subject: { actor: caster, uuid: "attack" }, isCritical: true, rolls: [{ parts: ["1d8"] }] };
+  await env.jjk.resolveShadowAttack(caster, activity, { attack, targets: [target], hit: true, critical: true });
+  env.jjk.onPreRollDamage(config, calls[0][2]);
+  assert.equal(config.rolls[0].options.jjkShadowSuppressBlackFlash, true);
+  assert.equal(config.rolls[0].options.critical, undefined);
+  assert.deepEqual(caster.getFlag("jjk5e", "pendingBlackFlash"), { activityUuid: "attack" });
+  assert.match(env.chat.at(-1).content, /"total":28,"base":16,"bonus":12/);
+});
+
+test("Zero Hour uses one full weapon roll for all three selected creatures", async () => {
+  const env = createEnv();
+  await env.boot();
+  const source = technique("Domain Expansion: Zero Hour");
+  const caster = env.addActor({ items: [structuredClone(source), { name: "Spear", type: "weapon" }],
+    system: { abilities: { wis: { value: 16 } } } });
+  const item = caster.items.find(owned => owned.name === source.name);
+  const weapon = caster.items.find(owned => owned.type === "weapon");
+  let rolled = 0;
+  env.context.CONFIG.Dice = { DamageRoll: { build: async () => {
+    rolled++;
+    return [{ total: 7 }];
+  } } };
+  const attack = { type: "attack", item: weapon, name: "Strike", getDamageConfig: config => ({ ...config }) };
+  weapon.system.activities = { original: attack };
+  env.game.user.targets = new Set(["A", "B", "C"].map(name => ({ name, actor: env.addActor({ name }) })));
+  const id = source.flags.jjk5e.zeroHourPulse;
+  const pulse = { ...item.system.activities[id], id, uuid: `${item.uuid}.Activity.${id}`, item, actor: caster,
+    use: async usage => {
+      const plan = env.jjk.shadowAttackPlan(caster, pulse, usage);
+      assert.ok(plan);
+      return env.jjk.resolveShadowAttack(caster, pulse, plan);
+    }
+  };
+  env.prompts.push({ index: "0" });
+  assert.equal(await env.jjk.promptShadowAttack(caster, pulse), true);
+  assert.equal(rolled, 1);
+  assert.match(env.chat.at(-1).content, /A, B, C/);
+  assert.match(env.chat.at(-1).content, /PulseResult.*"total":19,"base":7,"bonus":12/);
+});
+
+test("the active GM applies each registered Shadow Killer result once and only to its original target", async () => {
+  const env = createEnv();
+  await env.boot();
+  const first = env.addActor({ name: "First" }), second = env.addActor({ name: "Second" });
+  const applications = [];
+  first.applyDamage = async amounts => applications.push({ actor: first.uuid, amounts: structuredClone(amounts) });
+  second.applyDamage = async amounts => applications.push({ actor: second.uuid, amounts: structuredClone(amounts) });
+  const result = { total: 18, type: "healing",
+    targets: [{ uuid: first.uuid, actor: first.uuid }, { uuid: second.uuid, actor: second.uuid }] };
+  const flags = new Map([["shadowResult", result]]);
+  const card = { id: "shadow-result", getFlag: (_scope, key) => flags.get(key), setFlag: async (_scope, key, value) => flags.set(key, value) };
+  env.game.user.isGM = false;
+  assert.equal(await env.jjk.applyShadowResult(card, 0), false);
+  env.game.user.isGM = true;
+  assert.deepEqual(await Promise.all([env.jjk.applyShadowResult(card, 0), env.jjk.applyShadowResult(card, 0)]), [true, false]);
+  assert.equal(await env.jjk.applyShadowResult(card, 0), false);
+  assert.equal(await env.jjk.applyShadowResult(card, 1), true);
+  assert.deepEqual(applications, [first, second].map(actor => ({ actor: actor.uuid, amounts: [{ value: 18, type: "healing" }] })));
+  assert.equal(flags.get("shadowResultApplied.0"), "applied");
+  assert.equal(flags.get("shadowResultApplied.1"), "applied");
+
+  const invalid = { ...result, type: "necrotic", targets: [{ uuid: first.uuid, actor: second.uuid }] };
+  flags.clear();
+  flags.set("shadowResult", invalid);
+  assert.equal(await env.jjk.applyShadowResult(card, 0), false);
+  assert.equal(applications.length, 2);
+
+  flags.set("shadowResult", result);
+  first.applyDamage = async () => { throw new Error("Unknown HP update outcome"); };
+  await assert.rejects(env.jjk.applyShadowResult(card, 0), /Unknown HP update outcome/);
+  assert.equal(flags.get("shadowResultApplied.0"), "pending");
+  assert.equal(await env.jjk.applyShadowResult(card, 0), false);
+});
+
 test("Zero Hour checks the opening, eligible creatures, and once-per-round use", async () => {
   const env = createEnv();
   await env.boot();
