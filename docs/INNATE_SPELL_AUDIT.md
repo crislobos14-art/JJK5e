@@ -225,6 +225,12 @@ Datos revisados sin cambios: Future and Past (tiradas de adivinación automátic
 
 Pendiente en Foundry real: intentar la reacción sin y con Demonic Intellect activo.
 
+## Cursed Technique Overhaul — Miracle (relevo de Claude, revisión sin cambios)
+
+Fuentes: *JJK 5e V.6*, «Miracle» (Little Miracles, Blind Luck, Miraculous Outcome, Deadly Miracle, Fated for Fortune, Luck of the Draw); *CT Reversals*, «Calamity».
+
+Revisado contra el manual sin cambios: el contador de Milagros (máximo 6; +1/+2/+3 por nivel), Blind Luck (Xd4 + competencia o Xd6 + 2 × competencia con reacción), los dados de Miraculous Outcome (d6/d8/d10), el coste de 2 Milagros + 2 EM y la ventaja en salvaciones de muerte de Deadly Miracle, y las marcas de Calamity. Sigue en manos del DJ: detectar cuándo se presencia un milagro, el umbral de nivel 11 de Deadly Miracle, el crítico de Fated for Fortune y el coste de 2d20 y el límite infinito del dominio.
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
