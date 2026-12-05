@@ -592,13 +592,16 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const costsCE = nominal > 0;
+  const domainWaivesCE = innateTechnique && !flags.domainActivity &&
+    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity)));
+  const costsCE = nominal > 0 && !domainWaivesCE;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
   const minCE = isAbyssFusion(activity) ? Math.min(1, nominal) : 1;
   const adjusted = costsCE ? Math.max(minCE, nominal + vowDelta) : nominal;
-  const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+  const priced = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+  const cost = domainWaivesCE && Number.isFinite(priced) ? 0 : priced;
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
   const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
@@ -1741,6 +1744,10 @@ function registerActivityHooks() {
       return false;
     }
     if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
+    if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) {
+      ui.notifications.warn(t("TrueMutualLove.Unavailable"));
+      return false;
+    }
     if (facelessActivity(activity, "rumination") && !prepareRumination(actor, messageConfig, activity)) return false;
     if (!actionGate(actor,activity)) {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
@@ -1865,6 +1872,7 @@ function registerActivityHooks() {
     }
     if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
     if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
+    if (actor?.isOwner && isTrueMutualLovePulse(activity)) await postTrueMutualLovePulse(actor, activity).catch(err => reportError("True Mutual Love", err));
     if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
     if (mimicry) await replicateTechnique(actor, mimicry).catch(err => reportError("Mimicry", err));
     if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id).catch(err => reportError("Mimicry", err));
@@ -3586,6 +3594,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
   if (!corruptionAllowsActivity(activity)) return false;
   if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
+  if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) return false;
   if (isAbyssFusion(activity)) {
     const plan = abyssUsePlan(actor, activity, usageConfig);
     if (!plan || plan.count > abyssAvailable(actor, plan.limited)) return false;
@@ -11416,6 +11425,45 @@ async function recordDomainPulse(actor, flag) {
   if (stamp) await actor.setFlag(MODULE_ID, flag, stamp);
 }
 
+function ownDomainSource(actor, name) {
+  const state = getDomain(actor);
+  if (!state?.open || !state.domainItemUuid || !domainOpen(actor)) return null;
+  const item = actor.items?.find(owned => owned.uuid === state.domainItemUuid);
+  if (!item?.flags?.[MODULE_ID]?.domainActivity || baseName(item) !== name) return null;
+  const scene = game.scenes?.get(state.sceneId);
+  const token = state.tokenUuid ? scene?.tokens?.find(doc => doc.uuid === state.tokenUuid) :
+    actor.token ?? actorToken(actor)?.document;
+  return token?.actor?.uuid === actor.uuid && insideDomain(state, token) ? token : null;
+}
+
+const isTrueMutualLovePulse = activity => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.trueMutualLovePulse === activity.id;
+
+function trueMutualLovePulse(actor, activity) {
+  const token = ownDomainSource(actor, "Domain Expansion: True Mutual Love");
+  const stamp = token && domainPulseStamp(actor);
+  if (!stamp || !canUseDomainActivity(actor, activity) || actor.getFlag(MODULE_ID, "trueMutualLovePulse") === stamp) return null;
+  const copies = copiedItems(actor).filter(item => Number(item.flags[MODULE_ID].copied.uses) > 0);
+  const enemy = Number(token.disposition) === -1 ? 1 : -1;
+  const targets = domainProfileTargets(actor, [...token.parent.tokens].filter(doc => doc.actor?.uuid !== actor.uuid &&
+    Number(doc.disposition) === enemy && (game.user.isGM || !doc.hidden) && (doc.actor?.system?.attributes?.hp?.value ?? 1) > 0));
+  if (!copies.length || !targets.length) return null;
+  return { stamp, copies, targets };
+}
+
+async function postTrueMutualLovePulse(actor, activity) {
+  const result = await queueCE(actor, async () => {
+    const pulse = trueMutualLovePulse(actor, activity);
+    if (!pulse) return null;
+    await actor.setFlag(MODULE_ID, "trueMutualLovePulse", pulse.stamp);
+    return pulse;
+  });
+  if (!result) return false;
+  const copies = result.copies.map(item => esc(item.name)).join(", ");
+  const targets = result.targets.map(token => esc(token.name ?? token.actor.name)).join(", ");
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p><p>${t("TrueMutualLove.Resolve", { copies, targets })}</p></div>`, privateTo(actor));
+  return true;
+}
+
 const isZeroHourPulse = (activity) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.zeroHourPulse === activity.id;
 
 function zeroHourUseAllowed(actor, activity, messageConfig) {
@@ -15070,6 +15118,12 @@ const TEN_SHADOWS_RABBITS = "y1WkAUYBMEjnrzyj";
 const TEN_SHADOWS_RITUAL = "GIb9Yt3s4aeTqp4K";
 const TEN_SHADOWS_ABYSS = "hNJjLKYxQtIoCxkj";
 
+function gardenSummonFree(actor, activity) {
+  return activity?.type === "summon" && activity.item?.flags?.[MODULE_ID]?.technique === "Ten Shadows" &&
+    TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item)) && !isTenShadowsRitual(activity) &&
+    !!ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
+}
+
 function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requestedCount) {
   if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
       !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item))) return "";
@@ -15394,7 +15448,7 @@ async function promptAbyssFusion(actor, activity, usage, message) {
     const limited = profiles.filter(entry => entry.cr >= 4).map(entry => entry.key);
     const plan = abyssPlan(picked.base, picked.donor, { ...picked, proficiency: abyssAvailable(actor, limited) });
     if (!plan) { ui.notifications.warn(t("Shikigami.AbyssInvalid")); return false; }
-    pending.plan = { ...plan, sources, limited, name: picked.base.name };
+    pending.plan = { ...plan, sources, limited, name: picked.base.name, baseId: picked.base.id, donorId: picked.donor.id, shrink: picked.shrink ?? false };
     if (!await confirmDialog(activity.item.name, `<p>${abyssSummary(pending.plan)}</p>`)) return false;
     const config = { ...usage, scaling: plan.cost * 2, jjk5eAbyssId: pending.id };
     return await activity.use(config, { configure: false }, message ?? {});
@@ -15403,30 +15457,96 @@ async function promptAbyssFusion(actor, activity, usage, message) {
 
 async function postAbyssPlan(actor, activity, plan) {
   await chat(actor, `<div class="jjk5e-card"><p>${abyssSummary(plan)}</p><p>${t("Shikigami.AbyssPlacement")}</p>
+    <button type="button" data-jjk5e-abyss-draft>${t("Shikigami.AbyssDraft")}</button>
     <button type="button" data-jjk5e-abyss-register>${t("Shikigami.AbyssRegister")}</button></div>`, {
     flags: { jjk5e: { abyssRegistration: { actorUuid: actor.uuid, itemId: activity.item.id, count: plan.count,
-      sources: plan.sources, limited: plan.limited } } }
+      sources: plan.sources, limited: plan.limited, baseId: plan.baseId, donorId: plan.donorId, shrink: plan.shrink,
+      cost: plan.cost, hp: plan.hp, size: plan.size, alteration: plan.alteration } } }
   });
 }
 
-const abyssRegistrations = new WeakSet();
+const ABYSS_DONOR_FEATURES = {
+  PackTactics: /^Pack Tactics$/i, StandingLeap: /^Standing Leap$/i, Constrict: /^Constrict$/i,
+  Antler: /^(Antler|Horn)$/i, Charge: /^Unrelenting Charge$/i, Roar: /^Mourning Roar(?: \(Recharge .+\))?$/i
+};
+const SHIKIGAMI_TOKEN_SIZES = { tiny: 0.5, sm: 1, med: 1, lg: 2, huge: 3, grg: 4 };
+const ABYSS_CARD_BUSY = new Set();
+const ABYSS_REGISTERING_CASTERS = new Set();
+
+async function createAbyssDraft(message) {
+  const request = message.flags?.jjk5e?.abyssRegistration;
+  if (!isActiveGM() || !request?.baseId || request.done || request.draft || !message.uuid || ABYSS_CARD_BUSY.has(message.uuid)) return false;
+  ABYSS_CARD_BUSY.add(message.uuid);
+  try {
+    const caster = await fromUuid(request.actorUuid).catch(() => null);
+    const item = caster?.items?.get(request.itemId);
+    if (item?.flags?.[MODULE_ID]?.abyssFusion !== TEN_SHADOWS_ABYSS) return false;
+    const existing = game.actors?.find(actor => actor.flags?.[MODULE_ID]?.abyssDraft === message.uuid &&
+      actor.flags?.[MODULE_ID]?.personalFor === caster.uuid);
+    if (existing) {
+      await message.setFlag(MODULE_ID, "abyssRegistration", { ...request, draft: existing.uuid });
+      return true;
+    }
+    const profiles = await shikigamiFusionProfiles(caster);
+    const base = profiles.find(entry => entry.id === request.baseId);
+    const donor = profiles.find(entry => entry.id === request.donorId);
+    const rules = abyssPlan(base, donor, { count: request.count, shrink: request.shrink, proficiency: caster.system?.attributes?.prof });
+    if (!rules || ["cost", "hp", "size", "alteration"].some(key => rules[key] !== request[key])) {
+      ui.notifications.warn(t("Shikigami.AbyssDraftChanged"));
+      return false;
+    }
+    const source = await fromUuid(base.uuid).catch(() => null);
+    const donorActor = await fromUuid(donor.uuid).catch(() => null);
+    if (!source || !donorActor) return false;
+    const featureName = ABYSS_DONOR_FEATURES[rules.alteration];
+    const feature = featureName && donorActor.items?.find(owned => featureName.test(baseName(owned)));
+    if (featureName && !feature) { ui.notifications.warn(t("Shikigami.AbyssDraftChanged")); return false; }
+    const name = t("Shikigami.AbyssDraftName", { name: base.name, donor: donor.name });
+    const data = await personalShikigamiData(caster, source, null, name);
+    data.system.attributes.hp = { ...data.system.attributes.hp, max: rules.hp, value: rules.hp, temp: 0 };
+    data.system.traits.size = rules.size;
+    const prototype = data.prototypeToken ??= { name };
+    prototype.actorLink = false;
+    if (request.shrink) prototype.width = prototype.height = SHIKIGAMI_TOKEN_SIZES[rules.size];
+    if (rules.alteration === "Flight") {
+      const movement = data.system.attributes.movement ??= { units: "ft" };
+      movement.fly = Math.max(Number(movement.fly) || 0, movement.units === "m" ? 18.288 : 60);
+    }
+    if (feature && !data.items?.some(owned => featureName.test(baseName(owned)))) {
+      const { _id, ...copied } = feature.toObject();
+      (data.items ??= []).push(copied);
+    }
+    foundry.utils.setProperty(data, "flags.jjk5e.abyssDraft", message.uuid);
+    const draft = await docClass("Actor").create(data);
+    if (!draft) return false;
+    await message.setFlag(MODULE_ID, "abyssRegistration", { ...request, draft: draft.uuid });
+    draft.sheet?.render(true);
+    return true;
+  } finally { ABYSS_CARD_BUSY.delete(message.uuid); }
+}
+
 async function registerAbyssTokens(message) {
   const data = message.flags?.jjk5e?.abyssRegistration;
-  if (!isActiveGM() || !data || data.done || abyssRegistrations.has(message)) return false;
-  const caster = await fromUuid(data.actorUuid).catch(() => null);
-  const item = caster?.items?.get?.(data.itemId);
-  const activity = item?.system?.activities?.get?.(TEN_SHADOWS_ABYSS);
-  if (!isAbyssFusion(activity) || !Number.isSafeInteger(data.count) || data.count < 1 || data.count > 20) return false;
-  if (abyssRegistrations.has(message)) return false;
-  abyssRegistrations.add(message);
+  if (!isActiveGM() || !data?.actorUuid || data.done || !message.uuid || ABYSS_CARD_BUSY.has(message.uuid) ||
+      ABYSS_REGISTERING_CASTERS.has(data.actorUuid)) return false;
+  ABYSS_CARD_BUSY.add(message.uuid);
+  ABYSS_REGISTERING_CASTERS.add(data.actorUuid);
   try {
+    const caster = await fromUuid(data.actorUuid).catch(() => null);
+    const item = caster?.items?.get?.(data.itemId);
+    const activity = item?.system?.activities?.get?.(TEN_SHADOWS_ABYSS);
+    if (!isAbyssFusion(activity) || !Number.isSafeInteger(data.count) || data.count < 1 || data.count > 20) return false;
+    const draft = data.draft ? await fromUuid(data.draft).catch(() => null) : null;
+    if (data.draft && draft?.flags?.[MODULE_ID]?.abyssDraft !== message.uuid) return false;
     if (data.count > abyssAvailable(caster, data.limited, message.uuid)) {
       ui.notifications.warn(t("Shikigami.AbyssCapacity"));
       return false;
     }
     const tokens = data.tokens ? await Promise.all(data.tokens.map(uuid => fromUuid(uuid).catch(() => null))) :
       [...(canvas?.tokens?.controlled ?? [])].map(token => token.document);
-    if (tokens.length !== data.count || tokens.some(token => !token?.actor?.isToken || token.actor.type !== "npc" ||
+    if (tokens.length !== data.count || new Set(tokens.map(token => token?.uuid)).size !== data.count ||
+        tokens.some(token => !token?.uuid || !token.actor?.isToken || token.actor.type !== "npc" ||
+        (draft && token.actorId !== draft.id) ||
         (token.flags?.jjk5e?.summon && token.flags?.jjk5e?.abyssAltered !== message.uuid))) {
       ui.notifications.warn(t("Shikigami.AbyssSelectTokens", { count: data.count }));
       return false;
@@ -15445,10 +15565,24 @@ async function registerAbyssTokens(message) {
     }
     await message.setFlag(MODULE_ID, "abyssRegistration", { ...data, tokens: tokens.map(token => token.uuid), done: true });
     return true;
-  } finally { abyssRegistrations.delete(message); }
+  } finally {
+    ABYSS_CARD_BUSY.delete(message.uuid);
+    ABYSS_REGISTERING_CASTERS.delete(data.actorUuid);
+  }
 }
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
+  const draft = html?.querySelector?.("[data-jjk5e-abyss-draft]");
+  if (draft) {
+    const data = message.flags?.jjk5e?.abyssRegistration;
+    draft.disabled = !isActiveGM() || !data?.baseId || !!data.draft || !!data.done;
+    draft.addEventListener("click", event => {
+      event.preventDefault();
+      draft.disabled = true;
+      return createAbyssDraft(message).then(ok => { if (!ok) draft.disabled = false; })
+        .catch(err => { draft.disabled = false; reportError("create altered shikigami draft", err); });
+    });
+  }
   const b = html?.querySelector?.("[data-jjk5e-abyss-register]");
   if (!b) return;
   b.disabled = !isActiveGM() || !!message.flags?.jjk5e?.abyssRegistration?.done;

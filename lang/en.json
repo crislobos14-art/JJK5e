@@ -1398,7 +1398,10 @@
       "AbyssInvalid": "Choose two different living shikigami, a valid size, and a quantity within your proficiency bonus. If either CR is 4 or higher, the cap is two.",
       "AbyssCapacity": "There is no room for that many altered shikigami. Check the ones already summoned.",
       "AbyssSummary": "{count} × {name}, {hp} HP each, size {size}. Base cost {cost} CE. Alteration: {alteration}.",
-      "AbyssPlacement": "The GM places the altered shikigami as unlinked NPC tokens, then selects and registers them with this card.",
+      "AbyssPlacement": "The GM can prepare the draft sheet, place the unlinked tokens, then select and register them with this card.",
+      "AbyssDraft": "Prepare the altered shikigami sheet",
+      "AbyssDraftName": "Altered {name} ({donor})",
+      "AbyssDraftChanged": "The paid plan no longer matches the source profiles. The GM can prepare and register the tokens manually.",
       "AbyssRegister": "Register altered shikigami",
       "AbyssSelectTokens": "Select exactly {count} unlinked NPC tokens that belong to this altered summon.",
       "TotalityStats": "HP {hp} · AC {ac} · CR {cr} · Summon cost {cost} CE",
@@ -2568,6 +2571,10 @@
         "W": "west",
         "NW": "northwest"
       }
+    },
+    "TrueMutualLove": {
+      "Unavailable": "This pulse requires the active domain, an available copy and eligible hostiles. It can be used once per round.",
+      "Resolve": "At initiative 20, use the extra action to resolve one of these copies ({copies}) against these eligible hostiles ({targets}). The GM checks hidden enemies and resolves the effect."
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding pins this creature in place until the weapon is removed.",

@@ -80,6 +80,11 @@ for (const item of pack.documents) {
     if (mode === "binding" && ((acts[aid]?.effects?.length ?? 0) || !src.doc.effects?.some(effect => effect.flags?.jjk5e?.darkBinding)))
       errors.push(`Dark Binding must apply its own pin effect through the GM card: ${item.name}`);
   }
+  const activityHandlers = ["abyssFusion", "trueMutualLovePulse"].filter(key => item.flags?.jjk5e?.[key] || src.doc.flags?.jjk5e?.[key]);
+  for (const key of activityHandlers) {
+    const aid = item.flags?.jjk5e?.[key];
+    if (aid !== src.doc.flags?.jjk5e?.[key] || acts[aid]?.type !== "utility") errors.push(`Invalid ${key} reference: ${item.name}`);
+  }
   if (item.type !== "spell") continue;
   const activityList = Object.values(acts);
   const isOnlyUtility = activityList.length > 0 && activityList.every(a => a.type === "utility");
@@ -91,7 +96,7 @@ for (const item of pack.documents) {
   const handAutomated = item.flags?.jjk5e?.automation === "automated";
   const status = handAutomated && !unresolvedSave && !unresolvedAttack ? "hand-automated"
     : unresolvedSave ? "save-unresolved" : unresolvedAttack ? "attack-no-damage"
-    : Object.keys(shadowAttacks).length ? "mechanics-present"
+    : Object.keys(shadowAttacks).length || activityHandlers.length ? "mechanics-present"
     : item.flags?.jjk5e?.domain && isOnlyUtility ? "domain-generic"
     : unresolvedUtility ? "utility-unresolved" : isOnlyUtility ? "utility-with-effect" : "mechanics-present";
   rows.push({ item, src: src.file, status, actIds, costs });
@@ -242,6 +247,14 @@ const lines = [
   "El DJ activo puede aplicar el resultado desde la tarjeta, una vez por objetivo registrado. Si Foundry interrumpe la escritura, la tarjeta conserva el estado pendiente para evitar repetir un cambio incierto. En la prueba en vivo, comprobar inmunidades al daño necrótico, límites de curación y retirada de objetivos.",
   "",
   "La tirada base reutiliza la configuración y el constructor de daño de dnd5e con creación de tarjeta desactivada. La técnica presenta un solo resultado. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/activity/mixin.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/activity/mixin.mjs)",
+  "",
+  "## Cursed Technique Overhaul — lote 11",
+  "",
+  "| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |",
+  "|---|---|---|",
+  "| True Mutual Love · V.6 p. 257 | El gasto de EM de los rasgos de técnica, incluidas las copias, es cero mientras el lanzador permanezca dentro de su propia apertura. Se conservan los usos de la copia y el coste de expansión. La tarjeta registra un pulso por asalto y lista las copias disponibles y los hostiles elegibles. | El DJ usa el pulso en iniciativa 20, adjudica criaturas ocultas o disposiciones ambiguas y resuelve la acción adicional de la copia elegida contra los hostiles. Comprobar el consumo con Midi-QOL. |",
+  "| Well’s Unknown Abyss · V.6 p. 248 | Tras pagar, el DJ puede crear una ficha separada con los PG y tamaño cotizados, la velocidad de vuelo de Nue o el objeto del donante. Se preserva la plantilla personalizada. Si se prepara un borrador, la tarjeta solo registra sus propios tokens sin vínculo. | El DJ coloca las fichas y registra la cantidad pagada. Probar las ocho alteraciones, los efectos de cada objeto copiado y el final de la invocación en Foundry. La preparación manual sigue disponible si cambió el perfil. |",
+  "| Chimera Shadow Garden · V.6 p. 249 | Los shikigamis normales cuestan 0 EM mientras el invocador permanezca dentro de su propio dominio. Se conservan sus requisitos de doma y cupo, y se cobra Abyss y Shadow Clones como antes. | Verificar la colocación de fichas con dnd5e y Midi-QOL. La opción de crear y pagar copias de los shikigamis sigue pendiente, con el veto de Mahoraga y el límite del turno. |",
   "",
   "## Inventario por técnica",
   ""

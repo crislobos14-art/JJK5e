@@ -1398,7 +1398,10 @@
       "AbyssInvalid": "Elige dos shikigamis vivos distintos, un tamaño válido y una cantidad dentro de tu bonificador de competencia. Si alguno tiene VD 4 o más, el máximo es dos.",
       "AbyssCapacity": "No hay cupo para tantos shikigamis alterados. Revisa cuáles siguen invocados.",
       "AbyssSummary": "{count} × {name}, {hp} PG por copia, tamaño {size}. Coste base de {cost} EM. Alteración: {alteration}.",
-      "AbyssPlacement": "El DJ coloca los shikigamis alterados como fichas de PNJ sin vínculo, los selecciona y los registra con esta tarjeta.",
+      "AbyssPlacement": "El DJ puede preparar la ficha del shikigami alterado, colocar los tokens sin vínculo, seleccionarlos y registrarlos con esta tarjeta.",
+      "AbyssDraft": "Preparar la ficha del shikigami alterado",
+      "AbyssDraftName": "{name} alterado ({donor})",
+      "AbyssDraftChanged": "El plan pagado ya no coincide con los perfiles de origen. El DJ puede preparar y registrar las fichas manualmente.",
       "AbyssRegister": "Registrar shikigamis alterados",
       "AbyssSelectTokens": "Selecciona exactamente {count} fichas de PNJ sin vínculo que correspondan a esta invocación alterada.",
       "TotalityStats": "PG {hp} · CA {ac} · VD {cr} · Coste de invocación {cost} EM",
@@ -2568,6 +2571,10 @@
         "W": "oeste",
         "NW": "noroeste"
       }
+    },
+    "TrueMutualLove": {
+      "Unavailable": "El pulso exige el dominio activo, una copia disponible y objetivos hostiles elegibles. Puedes usarlo una vez por asalto.",
+      "Resolve": "En iniciativa 20, usa la acción adicional para resolver una de estas copias ({copies}) contra estos hostiles elegibles ({targets}). El DJ comprueba los enemigos ocultos y resuelve el efecto."
     },
     "ShadowKiller": {
       "Pinned": "Dark Binding inmoviliza a esta criatura hasta que se retire el arma.",

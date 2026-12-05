@@ -92,9 +92,9 @@
    "ceSteps": {
     "hNJjLKYxQtIoCxkj": 0.5
    },
-   "automationNotes": "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. The GM places the configured unlinked tokens and registers them from the card. While any remain registered and active, unaltered shikigami are unavailable to the player.",
+   "automationNotes": "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. From the card, the GM can prepare a separate sheet with the altered hit points, size and donor feature, place its unlinked tokens and register them. While any remain registered and active, unaltered shikigami are unavailable to the player.",
    "automation": "partial",
-   "rev": "e22effac0d",
+   "rev": "47302cdb60",
    "abyssFusion": "hNJjLKYxQtIoCxkj"
   }
  },

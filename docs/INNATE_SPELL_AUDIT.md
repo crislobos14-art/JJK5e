@@ -3,13 +3,13 @@
 > Generado desde el compendio y las fuentes. **No certifica ejecución en Foundry ni fidelidad semántica a cada regla**.
 
 - Spells examinados: **360**; técnicas agrupadas: **81**.
-- Utilidad sin efecto configurado: revisar lógica: **3**.
+- Utilidad sin efecto configurado: revisar lógica: **2**.
 - Utilidad con efecto: comprobar activación: **4**.
 - Dominio genérico: resolver propiedades particulares: **3**.
 - Salvación sin daño/efecto automático: **2**.
 - Ataque sin daño propio: comprobar intención: **0**.
-- Mecánica configurada; falta prueba Foundry: **24**.
-- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **324**.
+- Mecánica configurada; falta prueba Foundry: **26**.
+- Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry: **323**.
 
 ## Interpretación
 
@@ -139,6 +139,14 @@ La pérdida de concentración usa el método del actor y el bloqueo usa el punto
 El DJ activo puede aplicar el resultado desde la tarjeta, una vez por objetivo registrado. Si Foundry interrumpe la escritura, la tarjeta conserva el estado pendiente para evitar repetir un cambio incierto. En la prueba en vivo, comprobar inmunidades al daño necrótico, límites de curación y retirada de objetivos.
 
 La tirada base reutiliza la configuración y el constructor de daño de dnd5e con creación de tarjeta desactivada. La técnica presenta un solo resultado. [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/activity/mixin.mjs) · [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/activity/mixin.mjs)
+
+## Cursed Technique Overhaul — lote 11
+
+| Habilidad y fuente | Comprobado en datos o simulación | Pendiente en Foundry |
+|---|---|---|
+| True Mutual Love · V.6 p. 257 | El gasto de EM de los rasgos de técnica, incluidas las copias, es cero mientras el lanzador permanezca dentro de su propia apertura. Se conservan los usos de la copia y el coste de expansión. La tarjeta registra un pulso por asalto y lista las copias disponibles y los hostiles elegibles. | El DJ usa el pulso en iniciativa 20, adjudica criaturas ocultas o disposiciones ambiguas y resuelve la acción adicional de la copia elegida contra los hostiles. Comprobar el consumo con Midi-QOL. |
+| Well’s Unknown Abyss · V.6 p. 248 | Tras pagar, el DJ puede crear una ficha separada con los PG y tamaño cotizados, la velocidad de vuelo de Nue o el objeto del donante. Se preserva la plantilla personalizada. Si se prepara un borrador, la tarjeta solo registra sus propios tokens sin vínculo. | El DJ coloca las fichas y registra la cantidad pagada. Probar las ocho alteraciones, los efectos de cada objeto copiado y el final de la invocación en Foundry. La preparación manual sigue disponible si cambió el perfil. |
+| Chimera Shadow Garden · V.6 p. 249 | Los shikigamis normales cuestan 0 EM mientras el invocador permanezca dentro de su propio dominio. Se conservan sus requisitos de doma y cupo, y se cobra Abyss y Shadow Clones como antes. | Verificar la colocación de fichas con dnd5e y Midi-QOL. La opción de crear y pagar copias de los shikigamis sigue pendiente, con el veto de Mahoraga y el límite del turno. |
 
 ## Inventario por técnica
 
@@ -854,7 +862,7 @@ La tirada base reutiliza la configuración y el constructor de daño de dnd5e co
 | Trial | 3 | summon:Begin a solo taming ritual (free); summon:Summon Gama (1 CE); summon:Summon Nue (2 CE); summon:Summon Great Serpent (4 CE); summon:Summon Rabbit Escape (6 CE); summon:Summon Mourning Tiger (7 CE); summon:Summon Max Elephant (8 CE); summon:Summon Round Deer (9 CE); summon:Summon Piercing Ox (10 CE); summon:Summon Mahoraga (20 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/trial_qRCrItVBtBcRJpaC.json) |
 | Totality | 3 | summon:Summon Divine Dog Totality (2 CE); summon:Summon Chimera Agito (16 CE); utility:Plan a Totality during a rest | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/totality_z1mJ0orAc2rvKGlW.json) |
 | Shadow Manipulation | 6 | utility:Shadow Storage: interact (1 CE); check:Trap in your shadow (2 CE): Acrobatics vs DC; utility:Trap in your shadow (2 CE): target inside your domain | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/shadow-manipulation_Msi6iz1TGSA7DnZl.json) |
-| Well’s Unknown Abyss | 11 | utility:Prepare altered shikigami (variable CE) | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/well-s-unknown-abyss_9LQ4u1eh0eGQileG.json) |
+| Well’s Unknown Abyss | 11 | utility:Prepare altered shikigami (variable CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/well-s-unknown-abyss_9LQ4u1eh0eGQileG.json) |
 | Domain Expansion: Chimera Shadow Garden | 18 | utility:Shadow Clones (1+ CE; one clone per CE); utility:Expand Domain (20 CE); check:End of turn in the domain: Acrobatics or sink; utility:Domain: Freedom of Movement; utility:Swap places with a Shadow Clone when hit (reaction) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-chimera-shadow-garden_ico8O7Iw5bcSqC7e.json) |
 
 ### Tool Manipulation (6 spells)
@@ -895,7 +903,7 @@ La tirada base reutiliza la configuración y el constructor de daño de dnd5e co
 | Partial Manifestation | 1 | attack:Additional claw attack (1 CE) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/partial-manifestation_uBsOHGjgsss8QfcX.json) |
 | Vengeful Spirit Manifestation | 3 | save:Big hit: DC 20 WIS or the spirit manifests; utility:Calm the spirit (free, once per round); summon:Manifest (failed save: berserk, charmed by you, 200 ft); summon:Manifest at will (11th level: bonus action, 1 minute, obeys you) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/vengeful-spirit-manifestation_QpphinJEtE0mIWIf.json) |
 | Mimicry | 6 | utility:Replicate a technique feature (3 CE, CE check); utility:Command manifested spirit: Claw and extract DNA | Utilidad sin efecto configurado: revisar lógica | [JSON](../src/packs/jjk5e-techniques/mimicry_PxLYScnzwfsspeiN.json) |
-| Domain Expansion: True Mutual Love | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: extra action for a copied technique (all hostiles) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-true-mutual-love_wXbGY4lU6MeFrIOc.json) |
+| Domain Expansion: True Mutual Love | 18 | utility:Expand Domain (20 CE); utility:Initiative 20: extra action for a copied technique (all hostiles) | Mecánica configurada; falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-true-mutual-love_wXbGY4lU6MeFrIOc.json) |
 
 ### Voracity (5 spells)
 

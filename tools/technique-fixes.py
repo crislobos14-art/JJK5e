@@ -8602,7 +8602,7 @@ def ten_shadows_fusion_plans(S):
     abyss["activation"]["condition"] = "Select the base, alteration, size and quantity first"
     cost(well, abyss, 0, 0.5)
     well["flags"]["jjk5e"]["abyssFusion"] = abyss["_id"]
-    note(well, "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. The GM places the configured unlinked tokens and registers them from the card. While any remain registered and active, unaltered shikigami are unavailable to the player.")
+    note(well, "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. From the card, the GM can prepare a separate sheet with the altered hit points, size and donor feature, place its unlinked tokens and register them. While any remain registered and active, unaltered shikigami are unavailable to the player.")
 
     totality = S.get("Totality", technique="Ten Shadows")
     plan = act(totality, "plan-totality", "utility", "Plan a Totality during a rest", range=RANGE_SELF, target=SELF)
@@ -9018,6 +9018,18 @@ def shadow_killer_weapon_resolution(S):
 
 
 TECHNIQUES["_shadow-killer-weapon-resolution"] = shadow_killer_weapon_resolution
+
+
+def true_mutual_love(S):
+    domain = S.get("Domain Expansion: True Mutual Love", technique="Vengeful Spirit Manipulation")
+    pulse = domain["system"]["activities"]["yoaWIwKA6Doz07c7"]
+    domain["flags"]["jjk5e"]["trueMutualLovePulse"] = pulse["_id"]
+    pulse["description"] = {"chatFlavor": "At initiative 20, choose one available copied technique. Its extra action affects all hostile creatures inside the barrier. The GM resolves the chosen feature against the eligible targets."}
+    note(domain, "Innate technique activities cost no CE while the caster is inside this active domain. The pulse lists usable copies and eligible hostiles once per round. The GM resolves the extra action at initiative 20.")
+    mark(domain, "partial")
+
+
+TECHNIQUES["_true-mutual-love"] = true_mutual_love
 
 
 if __name__ == "__main__":

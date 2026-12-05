@@ -90,6 +90,7 @@ test("The Abyss activity approves its quote before passing an exact fractional s
   const dog = makeProfile(dogActivity, "Personal Divine Dogs");
   const gama = makeProfile(gamaActivity, "Gama");
   gama.system.details.cr = 4;
+  await gama.createEmbeddedDocuments("Item", [{ name: "Standing Leap", type: "feat", system: { description: { value: "Custom leap" } } }]);
   const caster = env.addActor({ system: { attributes: { prof: 3 }, details: { level: 11 } },
     items: [structuredClone(dogItem), structuredClone(trial), structuredClone(well),
       { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "20", spent: 0 } } }] });
@@ -123,6 +124,15 @@ test("The Abyss activity approves its quote before passing an exact fractional s
 
   card.uuid = "ChatMessage.abyss";
   card.setFlag = async (_scope, key, val) => { card.flags.jjk5e[key] = val; };
+  assert.deepEqual(await Promise.all([env.jjk.createAbyssDraft(card), env.jjk.createAbyssDraft(card)]), [true, false]);
+  const draft = await env.context.fromUuid(card.flags.jjk5e.abyssRegistration.draft);
+  assert.equal(draft.system.attributes.hp.max, 10);
+  assert.equal(draft.system.attributes.hp.value, 10);
+  assert.equal(draft.system.traits.size, "med");
+  assert.equal(draft.prototypeToken.actorLink, false);
+  assert.equal(draft.items.find(owned => owned.name === "Standing Leap").system.description.value, "Custom leap");
+  assert.equal(dog.items.some(owned => owned.name === "Standing Leap"), false);
+  assert.equal(dog.system.attributes.hp.max, 20);
   const altered = env.addActor({ name: "Altered Dog", type: "npc" });
   Object.defineProperty(altered, "isToken", { value: true });
   const token = { uuid: "Scene.s.Token.altered", id: "altered", name: altered.name, parent: { id: "s" }, actor: altered, flags: {},
@@ -131,10 +141,14 @@ test("The Abyss activity approves its quote before passing an exact fractional s
   const lookup = env.context.fromUuid;
   env.context.fromUuid = async uuid => uuid === token.uuid ? token : lookup(uuid);
   env.context.canvas = { tokens: { controlled: [{ document: token }] } };
+  assert.equal(await env.jjk.registerAbyssTokens(card), false, "cannot register an unrelated token for a prepared draft");
+  token.actorId = draft.id;
   let click;
   const button = { addEventListener(_type, callback) { click = callback; } };
   await env.Hooks.run("renderChatMessageHTML", card, { querySelector: selector => selector === "[data-jjk5e-abyss-register]" ? button : null });
-  await click({ preventDefault() {} });
+  const secondCard = { uuid: "ChatMessage.another-abyss", flags: { jjk5e: { abyssRegistration: { ...card.flags.jjk5e.abyssRegistration, draft: null } } } };
+  const [, otherRegistered] = await Promise.all([click({ preventDefault() {} }), env.jjk.registerAbyssTokens(secondCard)]);
+  assert.equal(otherRegistered, false, "a second paid card cannot read and reserve the same slots during registration");
   assert.equal(card.flags.jjk5e.abyssRegistration.done, true);
   const engine = env.game.modules.get("jjk5e").api.summons;
   const entry = engine.readRegistry(caster).entries[token.flags.jjk5e.summon.id];
@@ -156,6 +170,86 @@ test("The Abyss activity approves its quote before passing an exact fractional s
   await engine.end(caster, entry.id);
   env.game.user.isGM = false;
   assert.equal(env.Hooks.call("dnd5e.preUseActivity", normal, {}), true);
+});
+
+test("True Mutual Love waives CE only inside its own opening and records one pulse for eligible hostiles", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  await env.boot();
+  const source = technique("Domain Expansion: True Mutual Love");
+  const caster = env.addActor({ items: [structuredClone(source),
+    { name: "Copied technique", flags: { jjk5e: { technique: "Limitless", ceCosts: { attack: 4 }, copied: { uses: 2 } } } },
+    { name: "Innate technique", flags: { jjk5e: { technique: "Vengeful Spirit Manipulation", ceCosts: { innate: 2 } } } },
+    { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "24", spent: 0 } } }] });
+  const [domain, copiedItem, innateItem] = [source.name, "Copied technique", "Innate technique"].map(name => caster.items.find(item => item.name === name));
+  const id = source.flags.jjk5e.trueMutualLovePulse;
+  const pulse = { ...domain.system.activities[id], id, item: domain, actor: caster };
+  domain.system.activities[id] = pulse;
+  const attack = { id: "attack", item: copiedItem, actor: caster, type: "utility" };
+  const innate = { id: "innate", item: innateItem, actor: caster, type: "utility" };
+  const scene = { id: "mutual-love", grid: { size: 100, distance: 5 }, tokens: [] };
+  env.game.scenes.set(scene.id, scene);
+  const addToken = (actor, name, disposition, x) => {
+    const token = { uuid: `Scene.${scene.id}.Token.${name}`, parent: scene, actor, name, disposition, x, y: 0 };
+    scene.tokens.push(token);
+    return token;
+  };
+  const casterToken = addToken(caster, "Caster", 1, 0);
+  const hostile = addToken(env.addActor(), "Hostile", -1, 100);
+  addToken(env.addActor(), "Ally", 1, 100);
+  addToken(env.addActor(), "Distant", -1, 1200);
+  const protectedHostile = addToken(env.addActor(), "Protected", -1, 110);
+  await env.jjk.setKindEffect(protectedHostile.actor, "fallingBlossomDefense", { name: "Falling Blossom" });
+  assert.equal(env.jjk.activityEnergyProfile(caster, attack).cost, 4);
+  await env.jjk.setKindEffect(caster, "domain", { name: source.name, flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  const state = { open: true, openingId: "love-1", domainItemUuid: domain.uuid, sceneId: scene.id, tokenUuid: casterToken.uuid, x: 50, y: 50, radius: 30 };
+  await env.jjk.setDomain(caster, state);
+  assert.equal(env.jjk.activityEnergyProfile(caster, attack).cost, 0);
+  assert.equal(env.jjk.activityEnergyProfile(caster, innate).cost, 0);
+  assert.equal(env.jjk.activityEnergyProfile(caster, { id: source.flags.jjk5e.domainActivity, item: domain }).cost, 20);
+  await env.Hooks.run("dnd5e.postUseActivity", attack, {}, {});
+  assert.equal(env.jjk.findPool(caster).system.uses.spent, 0);
+  assert.equal(copiedItem.flags.jjk5e.copied.uses, 1);
+  assert.equal(env.jjk.trueMutualLovePulse(caster, pulse), null);
+  env.game.combat = { id: "combat", started: true, round: 1 };
+  assert.deepEqual([...env.jjk.trueMutualLovePulse(caster, pulse).targets], [hostile]);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {}), true);
+  await Promise.all([env.jjk.postTrueMutualLovePulse(caster, pulse), env.jjk.postTrueMutualLovePulse(caster, pulse)]);
+  assert.equal(env.chat.filter(entry => /TrueMutualLove.Resolve/.test(entry.content)).length, 1);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption", pulse, {}, {}), false);
+  await env.jjk.setDomain(caster, { ...state, openingId: "love-2" });
+  assert.ok(env.jjk.trueMutualLovePulse(caster, pulse));
+  casterToken.x = 1200;
+  assert.equal(env.jjk.activityEnergyProfile(caster, attack).cost, 4);
+  assert.equal(env.jjk.trueMutualLovePulse(caster, pulse), null);
+  await env.jjk.setDomain(caster, { ...state, domainItemUuid: innateItem.uuid });
+  assert.equal(env.jjk.activityEnergyProfile(caster, attack).cost, 4);
+  assert.deepEqual(env.errors, []);
+});
+
+test("Chimera Shadow Garden makes regular shikigami free inside the opening and keeps other costs", async () => {
+  const env = createEnv({ settings: { autoSpendCE: true } });
+  await env.boot();
+  const sources = ["Domain Expansion: Chimera Shadow Garden", "Divine Dogs", "Well’s Unknown Abyss"].map(name => technique(name));
+  const caster = env.addActor({ items: sources.map(source => structuredClone(source)) });
+  const [garden, dogs, well] = sources.map(source => caster.items.find(item => item.name === source.name));
+  const summon = { ...dogs.system.activities.mcfefVYZhnhS45Sw, id: "mcfefVYZhnhS45Sw", item: dogs, actor: caster };
+  const abyss = { id: well.flags.jjk5e.abyssFusion, item: well, actor: caster, type: "utility" };
+  const clones = { id: "sRX9BbTTQJ3Dyvq3", item: garden, actor: caster, type: "utility" };
+  const scene = { id: "garden-cost", grid: { size: 100, distance: 5 }, tokens: [] };
+  const token = { uuid: "Scene.garden-cost.Token.caster", parent: scene, actor: caster, x: 0, y: 0 };
+  scene.tokens.push(token);
+  env.game.scenes.set(scene.id, scene);
+  assert.equal(env.jjk.activityEnergyProfile(caster, summon).cost, 1);
+  await env.jjk.setKindEffect(caster, "domain", { name: garden.name, flags: { jjk5e: { domainOpen: true } } });
+  await env.settle();
+  await env.jjk.setDomain(caster, { open: true, openingId: "garden", domainItemUuid: garden.uuid, sceneId: scene.id,
+    tokenUuid: token.uuid, x: 50, y: 50, radius: 30 });
+  assert.equal(env.jjk.activityEnergyProfile(caster, summon).cost, 0);
+  assert.equal(env.jjk.activityEnergyProfile(caster, abyss, { scaling: 4 }).cost, 2);
+  assert.equal(env.jjk.activityEnergyProfile(caster, clones).cost, 1);
+  token.x = 2000;
+  assert.equal(env.jjk.activityEnergyProfile(caster, summon).cost, 1);
 });
 
 test("A Totality plan uses a recorded fallen profile and leaves CE, the profiles and losses intact", async () => {
