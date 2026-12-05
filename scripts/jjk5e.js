@@ -974,7 +974,8 @@ function outputScalingLimit(actor, activity, output) {
   // The use dialog receives a clone with the reduced cap. Validate against the unchanged actor item.
   const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
   const raw = original.consumption?.scaling?.max;
-  let maximum = outputNumber(raw, actor);
+  // dnd5e's scaling.max is the highest scaling VALUE (1 + extra steps); this function counts extra steps.
+  let maximum = outputNumber(raw, actor) - 1;
   if (!Number.isFinite(maximum)) return null;
   if (String(raw).includes("@")) maximum -= Math.ceil(output.level / step);
   if (output.max !== null) {
@@ -1202,7 +1203,7 @@ function prepareReducedOutput(actor, activity, maximumChanges) {
   }
   const changes = { ...maximumChanges };
   const limit = outputScalingLimit(actor, activity, output);
-  if (limit !== null) changes["consumption.scaling.max"] = String(limit);
+  if (limit !== null) changes["consumption.scaling.max"] = String(limit + 1);
   const range = activity.range;
   const template = activity.target?.template;
   if (output.distance < 1) {

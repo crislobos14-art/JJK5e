@@ -35,7 +35,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod - 1)"
+      "max": "max(1, @jjk.cemod)"
      }
     },
     "range": {
@@ -153,7 +153,7 @@
    },
    "automationNotes": "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The GM resolves launch distance and collision damage. Use Collision to apply prone.",
    "automation": "partial",
-   "rev": "52a60d2b87",
+   "rev": "df98e8e15a",
    "ceModCaps": {
     "douy3a4rcRjk6FVc": 2
    }

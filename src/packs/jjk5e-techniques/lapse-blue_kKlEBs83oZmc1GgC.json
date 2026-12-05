@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod - 1)"
+      "max": "max(1, @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -167,7 +167,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod - 5)"
+      "max": "max(1, @jjk.cemod - 4)"
      },
      "spellSlot": false
     },
@@ -311,7 +311,7 @@
    },
    "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The GM resolves placement, pulling and moving creatures, repeat saves for creatures starting inside, and the maximum-damage and restraint result from level 11.",
    "automation": "partial",
-   "rev": "c87fcd2a21",
+   "rev": "52d46ac68f",
    "lapseBlue": {
     "cast": "0XCLedJf9yzGwtvr",
     "maximum": "5B8fy04xt5snjVur",

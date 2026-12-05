@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod - 1)"
+      "max": "max(1, @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -108,7 +108,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod - 1)"
+      "max": "max(1, @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -224,7 +224,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "8518989955",
+   "rev": "71d64f2c65",
    "ceModCaps": {
     "080Ss5xCYIYFDac7": 1,
     "hmDEOeOosWC6PZ1p": 1
