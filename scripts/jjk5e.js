@@ -20154,3 +20154,36 @@ Hooks.on("updateItem", (item, changes, options, userId) => {
   const loss = cursedBudsOf(item.parent).reduce((sum, b) => sum + (Number(b.flags[MODULE_ID].budProf) || 2), 0);
   if (loss > 0) Promise.resolve(item.parent.applyDamage?.(loss)).catch((err) => reportError("cursed bud", err));
 });
+
+/* ======================================================================================================== */
+/*  Disaster Vermin reversal: Stillbirth Colony (CT Reversals) — the body rejects healing                     */
+/* ======================================================================================================== */
+const rejectHealingOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.rejectHealing);
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (!effect.flags?.[MODULE_ID]?.rejectHealing || Number(effect.flags[MODULE_ID].rejectDC) > 0) return;
+  try { effect.updateSource?.({ "flags.jjk5e.rejectDC": originSaveDC(effect) }); } catch (err) { reportError("stillbirth colony", err); }
+});
+/** True when this applyDamage call heals or grants temporary hit points. */
+function isHealingUpdate(actor, amount, updates) {
+  const hp = actor?.system?.attributes?.hp ?? {};
+  const val = "system.attributes.hp.value" in (updates ?? {}) ? Number(updates["system.attributes.hp.value"]) : Number(hp.value) || 0;
+  const tmp = "system.attributes.hp.temp" in (updates ?? {}) ? Number(updates["system.attributes.hp.temp"]) || 0 : Number(hp.temp) || 0;
+  return Number(amount) < 0 || val > (Number(hp.value) || 0) || tmp > (Number(hp.temp) || 0);
+}
+/**
+ * «must make a Constitution saving throw whenever they attempt to gain temporary hit points or regain hit points.
+ * On a failed save, their body rejects the effect». The hit is held, the save rolled, and only a success lets it in.
+ */
+Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+  const effect = rejectHealingOf(actor);
+  if (!effect || options?.jjk5eHealingAccepted || !isHealingUpdate(actor, amount, updates)) return;
+  const held = { ...updates };
+  const dc = Number(effect.flags[MODULE_ID].rejectDC) || originSaveDC(effect);
+  (async () => {
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
+    const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+    if (total >= dc) return actor.update(held, { jjk5eHealingAccepted: true });
+    await chat(actor, `<p><i class="fas fa-bug"></i> ${t("Stillbirth.Rejected", { name: esc(actor.name), dc })}</p>`);
+  })().catch((err) => reportError("stillbirth colony", err));
+  return false;
+});

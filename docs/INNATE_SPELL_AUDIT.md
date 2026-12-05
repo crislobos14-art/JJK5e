@@ -212,18 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Disaster Verdure (relevo de Claude)
+## Cursed Technique Overhaul — Disaster Vermin (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Disaster Verdure» (Forests of Disaster, Root Bundle, Flower Field, Cursed Buds, Ceremonial Sea of Light); *CT Reversals*, «Disaster Verdure Reversal: Decay / Withering Plant».
+Fuentes: *JJK 5e V.6*, «Disaster Vermin» (Vermin of Disaster, Earthen Insect Trance, Almighty Swarm, Parthenogenesis, Brood Cathedral of the Crawling God); *CT Reversals*, «Stillbirth Colony».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Cursed Buds · «At the beginning of the creature's turns it loses an amount of Hit Points equal to your CE modifier and you steal 1 CE from the target» | El OverTime usaba el tipo `none`, que el módulo trata como un recuento: no quitaba PG ni robaba EM | El efecto lleva `cursedBud` y guarda el modificador, la competencia y el lanzador. Al empezar el turno del afectado (solo avance real), el DJ le quita PG y pasa 1 EM al lanzador | Revisión del hook de turno (el mock no tiene combatientes) |
-| Cursed Buds · «If an affected creature uses cursed energy … they lose hit points equal to your proficiency bonus» | No existía | Cada gasto de la reserva del afectado le quita PG igual a la competencia del lanzador; el robo del brote no cuenta como uso | Simulación de `updateItem` |
+| Stillbirth Colony · «must make a Constitution saving throw whenever they attempt to gain temporary hit points or regain hit points. On a failed save … wasted» | El efecto estaba vacío: la curación entraba siempre | Flag `rejectHealing` con la CD del lanzador. Toda curación o PG temporales que pasan por `applyDamage` se retienen, se tira CON y solo entran con éxito | Simulación (fallo, éxito, daño normal y PG temporales) |
 
-Sigue en manos del DJ: arrancar el brote (Fuerza contra la CD), el árbol de brotes, la desventaja de Flower Field en otras salvaciones, las bolas de Root Bundle y la EM temporal del dominio.
+Bloqueado: las invocaciones de Vermin of Disaster y Earthen Insect Trance siguen siendo manuales porque el módulo no incluye actores de enjambre ni del insecto bolsa para una actividad `summon`. Hay que crear esos actores antes de automatizarlas. También siguen manuales la fusión de Almighty Swarm, el descuento de Parthenogenesis por criaturas devoradas, el renacer y la conversión en enjambre del dominio.
 
-Pendiente en Foundry real: iniciar combate con un PNJ afectado con reserva de EM y avanzar a su turno. Comprobar la pérdida de PG, el robo de 1 EM al lanzador, que volver atrás un turno no repite el robo, y que gastar EM le quita PG.
+Pendiente en Foundry real: curar a un PNJ dentro del aura (RCT, poción y PG temporales) y comprobar la tirada. La curación escrita directamente en la hoja no se comprueba.
 
 ## Inventario por técnica
 

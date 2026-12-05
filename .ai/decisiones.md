@@ -213,3 +213,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Disaster Storms:** exclusión Sunny Day ↔ Storm Creation/Divine Storm Sovereign con `blockedBy` (nombres de efecto `Sunny Day` y `Storm Creation (caster)`).
 - **Overhaul Disaster Tides:** Water Defensive Ring con `blockedBy` sobre su propio efecto.
 - **Overhaul Disaster Verdure:** Cursed Bud se resuelve en el módulo (`flags.jjk5e.cursedBud`, `budMod/budProf/budCaster`), no en OverTime: turno (GM, sin retroceso) y gasto de reserva (`options.jjk5eBudBefore`, excluido el robo con `BUD_DRAINING`).
+- **Overhaul Disaster Vermin:** Stillbirth Colony usa `rejectHealing`/`rejectDC`; `preApplyDamage` devuelve false para curación/PG temporales, tira CON y reaplica con `actor.update(updates, {jjk5eHealingAccepted})` si pasa. Invocaciones de enjambre bloqueadas por falta de actores.

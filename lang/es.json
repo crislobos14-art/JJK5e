@@ -2728,6 +2728,9 @@
     "Volcano": {
       "None": "No queda ningún volcán para entrar en erupción: crea volcanes primero.",
       "Left": "Volcanes en pie: {n}"
+    },
+    "Stillbirth": {
+      "Rejected": "Colonia mortinata: {name} falla la salvación de Constitución (CD {dc}); el cuerpo rechaza la curación."
     }
   }
 }

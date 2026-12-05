@@ -2728,6 +2728,9 @@
     "Volcano": {
       "None": "No volcano left to erupt: create volcanoes first.",
       "Left": "Volcanoes standing: {n}"
+    },
+    "Stillbirth": {
+      "Rejected": "Stillbirth Colony: {name} fails the Constitution save (DC {dc}); the body rejects the healing."
     }
   }
 }
