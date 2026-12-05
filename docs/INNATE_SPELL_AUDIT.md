@@ -212,24 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Laplace's Demon (relevo de Claude)
+## Cursed Technique Overhaul — Missile Fist (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Laplace's Demon» (Demonic Intellect, Future and Past, Overload, Imaginary Demon Brain, Laplace Threshold) y sus dotes (Combat IQ, Hyper-Intellect, Calculate Scenario); *CT Reversals*, «Chaos Theory» y «Butterfly Effect».
+Fuentes: *JJK 5e V.6*, «Missile Fist» (Missile Impact, Devastating Barrage, Unrelenting Fury, Maximum: Brutal Bombardment, Unrelenting Ring of Spirit) y sus dotes (Armored Missile Fist, Titan's Grasp, Exploding Fighting Spirit); *CT Reversals*, «Leg Aegis».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Demonic Intellect · «You can spend 2 CE to take an action as a reaction» (mientras dura el overclock) | La reacción se usaba sin activar Demonic Intellect | `needsEffect: Overclocked` | Simulación |
-| Dote Combat IQ · «when using Demonic Intellect … You can spend 1 CE to gain an additional reaction» | Igual | `needsEffect: Overclocked` | Simulación |
+| Missile Impact · «spend 1 cursed energy as a bonus action … Until the end of your turn, you can replace any of your attacks with a Missile Fist» | La versión gratuita se usaba sin activar los puños | Al activar se crea «Missile Fists (active)», que se borra cuando pasa el turno; la versión gratuita lo exige | Simulación |
+| Brutal Bombardment · «spend cursed energy up to your CE modifier to increase the damage by 3d8 per CE spent» | La EM extra estaba en la actividad de salpicadura, sin coste (`ceSteps` vacío): el escalado era gratis | La ola principal escala hasta el modificador con 1 EM por paso y +3d8; la salpicadura copia el valor sin cobrar | Datos y test |
 
-Datos revisados sin cambios: Future and Past (tiradas de adivinación automáticas desde la 2.23.1), Overload, Imaginary Demon Brain, el −2 acumulable del dominio, Chaos Theory (INT al ataque en vez de bajar la CA) y Butterfly Effect. Sigue en manos del DJ: la dote 2000 IQ de Demonic Intellect, los +1 de INT de Hyper-Intellect a niveles 6, 11 y 18 (hoy solo suma +3), y el resto de Combat IQ y Calculate Scenario.
+Datos revisados sin cambios: el escalado y alcance de Missile Fist, Devastating Barrage (hasta el modificador), Unrelenting Fury, Leg Aegis (hasta 2 × modificador, 10 PG por EM), Armored Missile Fist (+2 CA), Titan's Grasp y Exploding Fighting Spirit. Sigue en manos del DJ: agarrar o apresar en vez de dañar, los ataques por acción de Unrelenting Fury, los PG del Leg Aegis al empezar el turno y el daño de Missile Fist en golpes desarmados de Armored Missile Fist.
 
-Pendiente en Foundry real: intentar la reacción sin y con Demonic Intellect activo.
-
-## Cursed Technique Overhaul — Miracle (relevo de Claude, revisión sin cambios)
-
-Fuentes: *JJK 5e V.6*, «Miracle» (Little Miracles, Blind Luck, Miraculous Outcome, Deadly Miracle, Fated for Fortune, Luck of the Draw); *CT Reversals*, «Calamity».
-
-Revisado contra el manual sin cambios: el contador de Milagros (máximo 6; +1/+2/+3 por nivel), Blind Luck (Xd4 + competencia o Xd6 + 2 × competencia con reacción), los dados de Miraculous Outcome (d6/d8/d10), el coste de 2 Milagros + 2 EM y la ventaja en salvaciones de muerte de Deadly Miracle, y las marcas de Calamity. Sigue en manos del DJ: detectar cuándo se presencia un milagro, el umbral de nivel 11 de Deadly Miracle, el crítico de Fated for Fortune y el coste de 2d20 y el límite infinito del dominio.
+Pendiente en Foundry real: activar Missile Impact en combate, usar la versión gratuita, pasar el turno y comprobar que deja de estar disponible.
 
 ## Inventario por técnica
 

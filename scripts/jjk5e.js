@@ -20468,3 +20468,24 @@ Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
     }
   } catch (err) { reportError("inverse", err); }
 });
+
+/* ======================================================================================================== */
+/*  Missile Fist — the bonus-action activation opens the free Missile Fist replacements until the turn ends  */
+/* ======================================================================================================== */
+const MISSILE_ACTIVATE = "euBB1jHwDj5pSPJe";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== MISSILE_ACTIVATE) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  if (!actor?.isOwner || actor.effects.some((e) => e.name === "Missile Fists (active)" && !e.disabled)) return;
+  actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: "Missile Fists (active)", img: activity.item?.img,
+    origin: activity.item?.uuid, duration: { turns: 1 }, flags: { [MODULE_ID]: { missileFists: true } } })])
+    .catch((err) => reportError("missile fist", err));
+});
+/** «Until the end of your turn»: the window closes when the combat turn moves on. */
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  for (const c of combat.combatants ?? []) {
+    const ids = c.actor?.effects?.filter?.((e) => e.flags?.[MODULE_ID]?.missileFists).map((e) => e.id) ?? [];
+    if (ids.length && c.id !== combat.combatant?.id) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("missile fist", err));
+  }
+});

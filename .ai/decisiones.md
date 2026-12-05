@@ -231,3 +231,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Inverse:** `invertDamage` en `dnd5e.calculateDamage` reescala `damages` (sin curación) según los efectos «Inverse»/«Inverse (quick)» del objetivo y «Power Inversion» del actor asociado al mensaje.
 - **Overhaul Laplace's Demon:** las dotes también usan `needsEffect` para beneficios que dependen de un estado de la técnica.
 - **Miracle:** revisado sin cambios; los contadores ya usan `trackerUse`.
+- **Overhaul Missile Fist:** ventana de turno con efecto `missileFists` creado por `fxData` y borrado por el GM al cambiar de combatiente.
