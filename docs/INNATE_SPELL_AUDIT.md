@@ -212,20 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Auditoría global de técnicas — lote 1 (Claude)
+## Auditoría global de técnicas — lote 2 (Claude)
 
-Barrido automático de las 81 técnicas y sus dotes (`jjk5e-techniques` y `jjk5e-feats` con `forTechniques`). Se comprobó: coste del nombre frente a `ceCosts`, escalado sin coste por paso, pasos sin escalado, referencias de efectos rotas, salvaciones sin CD ni característica, plantillas sin tamaño, ataques sin daño, `JJKSCALING + 1`, claves de cambio y estados inexistentes, banderas con actividades obsoletas, requisitos de dotes con nombres que no existen y efectos aplicados a otros que leen los datos del objetivo. Cada hallazgo se contrastó con *JJK 5e V.6* y *CT Reversals*.
+Barrido de dados y alcances: se compararon los dados y los «aumenta a … en el nivel N» de cada descripción (*JJK 5e V.6*) con las actividades, `dmgScale` y fórmulas por nivel del pack. Las tablas de grado de dado (d10 → d12 → 2d8) y los ejemplos se descartaron.
 
 | Técnica | Fallo | Arreglo |
 |---|---|---|
-| Disaster Storms | El efecto «Storm Creation (caster)» (+mod. de EM al daño) se aplicaba a todas las criaturas de la tormenta, con su propio modificador. | Nuevo `flags.jjk5e.selfEffects`: el efecto se aplica solo a quien lanza. |
-| Fa Jin | Store and Release recuperaba todas las cargas de Jin con un descanso largo; el manual dice que se pierden. | Recuperación `loseAll`. |
-| Fa Jin | Instantaneous Movement no ganaba ni gastaba cargas («ajústalas a mano»). | Nuevo `flags.jjk5e.jinUse`: ganar suma una carga y gastar las resta (bloquea si faltan). |
-| Idle Transfiguration | La dote Soul Alteration dejaba escalar hasta el mod. de EM sin cobrar la EM extra; no subía a 10 PG por EM en el 11.º y la reacción estaba disponible antes. | `ceSteps`, curación `5 × (1 + floor(min(nivel, 11) / 11))` y reacción desde el 11.º. |
-| Cursed Spirit Manipulation | La dote Curse Restoration no subía a 10 PG por EM en el 11.º. | Misma fórmula por nivel. |
-| Triple Core | La nota de Core Reversal decía que el DJ cobraba el mantenimiento de Offensive Form, pero ya se cobra solo. | Nota corregida. |
-
-Sin hallazgos en: claves de cambio, estados, salvaciones, plantillas, referencias de efectos, banderas obsoletas y requisitos de dotes.
+| Disaster Flames (dote Hellscape) | La salvación de la lava hacía 10d8 y no existían los dos ataques de lava. | La salvación pasa a 8d8 (al entrar o empezar el turno en la lava); nueva actividad de ataque de 10d8 a 60 pies. |
+| Cursed Transmutation (dote Transmute Aether) | Faltaba el daño de los cubos pequeños. | Nueva actividad de 10d4 necrótico. |
+| Esoteric Art (dote Air Brush) | El ataque no subía a 4d10 en el 6.º ni a 5d10 en el 11.º, y figuraba como acción. | `dmgScale` y activación especial (sustituye un ataque). |
+| Centipede Shroud (Oomukade Banzai) | Faltaba el +2d10 a los ataques contra criaturas apresadas por los ciempiés. | Nueva actividad de daño adicional (perforante, el manual no da el tipo). |
+| Centipede Shroud (dote Dowsing Vibrations) | El efecto daba el +2 al ataque pero no la percepción de temblores. | Percepción de temblores de 100, 150, 200 y 300 pies según nivel. |
 
 ## Inventario por técnica
 
@@ -309,7 +306,7 @@ Sin hallazgos en: claves de cambio, estados, salvaciones, plantillas, referencia
 | Cursed Centipede | 1 | utility:Bonus Action (3 CE); utility:Bonus Action (free once per long rest) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-centipede_21lnu8kbAphhST0q.json) |
 | Earthquake | 6 | save:Action (3 CE); save:Bonus Action with centipede summoned (3 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/earthquake_DkEVmnT5xCcHJWzN.json) |
 | Hundred Leg Catastrophe | 11 | attack:Action (8 CE); save:Pushed or pulled 30 ft and prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/hundred-leg-catastrophe_k2z0gWagLw0keUWh.json) |
-| Domain Expansion: Oomukade Banzai | 18 | utility:Initiative 20: centipedes restrain everyone; utility:Expand Domain (20 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-oomukade-banzai_AL362dkbXUfLAD8r.json) |
+| Domain Expansion: Oomukade Banzai | 18 | utility:Initiative 20: centipedes restrain everyone; utility:Expand Domain (20 CE); damage:Centipedes assist: +2d10 on an attack vs a restrained creature | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-oomukade-banzai_AL362dkbXUfLAD8r.json) |
 
 ### Clone (4 spells)
 
