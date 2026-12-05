@@ -226,6 +226,12 @@ Datos revisados sin cambios: Kitsune Creation (2 EM, hasta competencia), Living 
 
 Nota de rama: el PR #148 se fusionó antes de sus 5 últimos commits (Sky Manipulation, Solo Forbidden Zone, Star Dictator y Star Rage); esta rama los incluye. El agregado `data/` ya no lleva `_key` en los efectos.
 
+## Cursed Technique Overhaul — Straw Doll Technique (relevo de Claude, revisión sin cambios)
+
+Fuentes: *JJK 5e V.6*, «Straw Doll Technique» (Nail Projectile, Resonance, Hair Pin, Improved Resonance, dominio); *CT Reversals*, «Cursed Doll Transformation».
+
+Revisado contra el manual sin cambios: los clavos (contador del panel, 24 al empezar), las tres piezas de Resonance con sus dados, el aturdimiento de la pieza mayor (el daño se aplica aunque salve), Hair Pin (dados de detonación en el panel) e Improved Resonance. Sigue en manos del DJ: el umbral de daño de cada pieza, perder las reacciones con la pieza mediana, el alcance largo de 60 pies y el ¼ de daño compartido de Cursed Doll Transformation (el módulo no sabe qué criatura está vinculada).
+
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
