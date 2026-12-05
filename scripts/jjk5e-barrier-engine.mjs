@@ -170,12 +170,12 @@ export function curtainStats({ ceMod, level, ceDC, extra = 0 }) {
 }
 /**
  * V.6 Glass Box: 10-ft cube, AC = CE save DC − 5, HP = 2 × proficiency, 1 minute. Glass Weakening (2 CE each, up to
- * the CE modifier in weakenings): per weakening −1 HP, −1 AC and +5 ft; +1 minute per 2 weakenings.
+ * the CE modifier in weakenings): per weakening −1 HP, −1 AC and +5 ft up to 20 ft; +1 minute per 2 weakenings.
  */
 export function glassWeakeningCap(ceMod) { return Math.max(0, Math.floor(Number(ceMod) || 0)); }
 export function glassBoxStats({ prof, ceDC, weakenings = 0 }) {
   const w = Math.max(0, Math.floor(Number(weakenings) || 0));
-  return { size: 10 + 5 * w, minutes: 1 + Math.floor(w / 2), hp: Math.max(1, 2 * Math.floor(Number(prof) || 2) - w),
+  return { size: Math.min(20, 10 + 5 * w), minutes: 1 + Math.floor(w / 2), hp: Math.max(1, 2 * Math.floor(Number(prof) || 2) - w),
     ac: Math.max(1, Math.floor(Number(ceDC) || 10) - 5 - w), weakenings: w };
 }
 /** V.6 Pure Barrier: those the holder authorised spend 1 CE (instead of 5) to cast a Curtain inside it. */

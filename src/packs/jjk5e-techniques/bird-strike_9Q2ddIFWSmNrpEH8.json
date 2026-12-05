@@ -54,8 +54,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -177,8 +177,9 @@
    "technique": "Black Bird Manipulation",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "15584e7e37"
+   "automation": "partial",
+   "rev": "e886ca4251",
+   "automationNotes": "Resolve the Dexterity save and apply the limb roll only on failure. The GM confirms the crow's flying range and records its death after the strike. In Black Mahakala, use up to three targets at initiative 20 with no CE cost."
   }
  },
  "folder": "51kqIFJDFNS150R8",

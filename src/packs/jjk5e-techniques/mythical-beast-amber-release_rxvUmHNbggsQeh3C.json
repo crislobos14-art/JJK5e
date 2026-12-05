@@ -149,12 +149,12 @@
    "v32k7Qixy55vE2b9": {
     "_id": "v32k7Qixy55vE2b9",
     "type": "save",
-    "name": "Loud Blast area (Stage 2+): 6d6 thunder + deafened",
+    "name": "Loud Blast: thunder follow-up (no second action)",
     "sort": 300000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": "",
+     "type": "special",
+     "value": null,
+     "condition": "After Loud Blast, hit or miss; center on the original target",
      "override": true
     },
     "consumption": {
@@ -192,8 +192,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -223,7 +223,7 @@
    },
    "VqSBK13O6BXb6dY3": {
     "_id": "VqSBK13O6BXb6dY3",
-    "type": "save",
+    "type": "utility",
     "name": "Deactivate at Stage 1 (DC 10 CON)",
     "sort": 0,
     "img": null,
@@ -255,25 +255,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "3eIqYIyfd3nsGDGl",
-      "onSave": false
-     }
-    ],
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "10"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
+    "effects": []
    },
    "yDAYfXhIIUeV17oo": {
     "_id": "yDAYfXhIIUeV17oo",
@@ -318,7 +300,7 @@
    },
    "O7Lv9UqDYo0UTJHp": {
     "_id": "O7Lv9UqDYo0UTJHp",
-    "type": "save",
+    "type": "utility",
     "name": "Deactivate at Stage 2 (DC 15 CON)",
     "sort": 0,
     "img": null,
@@ -350,25 +332,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "t6nQwkSqa9STrkza",
-      "onSave": false
-     }
-    ],
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "15"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
+    "effects": []
    },
    "BtAE354yGN6DR0DO": {
     "_id": "BtAE354yGN6DR0DO",
@@ -413,7 +377,7 @@
    },
    "vGFkGvgrLsRDAU0T": {
     "_id": "vGFkGvgrLsRDAU0T",
-    "type": "save",
+    "type": "utility",
     "name": "Deactivate at Stage 3 (DC 20 CON)",
     "sort": 0,
     "img": null,
@@ -445,25 +409,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "VHs7HjaUBPIk4xEP",
-      "onSave": false
-     }
-    ],
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "20"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
+    "effects": []
    },
    "DWkghWsO7Aofqjp5": {
     "_id": "DWkghWsO7Aofqjp5",
@@ -508,7 +454,7 @@
    },
    "lIlK6GmUg64vx8Cd": {
     "_id": "lIlK6GmUg64vx8Cd",
-    "type": "save",
+    "type": "utility",
     "name": "Deactivate at Stage 4 (DC 25 CON)",
     "sort": 0,
     "img": null,
@@ -540,25 +486,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "vmR8bUJctIj2Znib",
-      "onSave": false
-     }
-    ],
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "25"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
+    "effects": []
    },
    "EuYPQw3iqdd8vFRa": {
     "_id": "EuYPQw3iqdd8vFRa",
@@ -603,7 +531,7 @@
    },
    "u4ueAdiBFfCqe6X5": {
     "_id": "u4ueAdiBFfCqe6X5",
-    "type": "save",
+    "type": "utility",
     "name": "Deactivate at Stage 5 (DC 30 CON)",
     "sort": 0,
     "img": null,
@@ -635,25 +563,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "vlGv20HxxO7ngYrT",
-      "onSave": false
-     }
-    ],
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "30"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
+    "effects": []
    },
    "cVKrpaZ3MezN66DU": {
     "_id": "cVKrpaZ3MezN66DU",
@@ -766,6 +676,9 @@
      "triggeredActivityConsume": false,
      "triggeredActivityConfigure": false,
      "triggeredActivityConditionText": ""
+    },
+    "description": {
+     "chatFlavor": "After the attack, hit or miss, resolve Loud Blast's thunder follow-up centered on the attack's target."
     }
    }
   },
@@ -816,9 +729,11 @@
     "cVKrpaZ3MezN66DU": 2,
     "mF6qqggdpt7QB4d9": 1
    },
-   "automationNotes": "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. Use the manual table for exhaustion on success and the stage's extra actions. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four.",
+   "automationNotes": "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. The save applies the stage's real exhaustion levels. Adjudicate extra actions at the table. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four. After the Loud Blast attack, run its separate thunder follow-up even on a miss. Place the area on the attack's target. While Release is active, unarmed damage offers the five Cursed Claw types, one extra copy of its base damage die when present, and a separate 1d10 lightning.",
    "automation": "partial",
-   "rev": "d95c9ac4bf"
+   "rev": "5bd9d3d064",
+   "amberDeactivationSave": true,
+   "amberClaw": true
   }
  },
  "effects": [
@@ -933,33 +848,6 @@
    "_key": "!items.effects!rxvUmHNbggsQeh3C.suQwUhLhKWfQA6ch"
   },
   {
-   "_id": "3eIqYIyfd3nsGDGl",
-   "name": "Amber backlash (Stage 1)",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "1",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!rxvUmHNbggsQeh3C.3eIqYIyfd3nsGDGl"
-  },
-  {
    "_id": "lZL0FietwcAl920w",
    "name": "Amber Stage 2",
    "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
@@ -1016,33 +904,6 @@
     }
    },
    "_key": "!items.effects!rxvUmHNbggsQeh3C.lZL0FietwcAl920w"
-  },
-  {
-   "_id": "t6nQwkSqa9STrkza",
-   "name": "Amber backlash (Stage 2)",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "2",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!rxvUmHNbggsQeh3C.t6nQwkSqa9STrkza"
   },
   {
    "_id": "TWfttinBDPdMf8yy",
@@ -1107,33 +968,6 @@
     }
    },
    "_key": "!items.effects!rxvUmHNbggsQeh3C.TWfttinBDPdMf8yy"
-  },
-  {
-   "_id": "VHs7HjaUBPIk4xEP",
-   "name": "Amber backlash (Stage 3)",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "3",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!rxvUmHNbggsQeh3C.VHs7HjaUBPIk4xEP"
   },
   {
    "_id": "jcMN7fZjUHZHOsQr",
@@ -1206,33 +1040,6 @@
    "_key": "!items.effects!rxvUmHNbggsQeh3C.jcMN7fZjUHZHOsQr"
   },
   {
-   "_id": "vmR8bUJctIj2Znib",
-   "name": "Amber backlash (Stage 4)",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "4",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!rxvUmHNbggsQeh3C.vmR8bUJctIj2Znib"
-  },
-  {
    "_id": "4phTDlDAEDnDJT4J",
    "name": "Amber Stage 5",
    "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
@@ -1301,33 +1108,6 @@
     }
    },
    "_key": "!items.effects!rxvUmHNbggsQeh3C.4phTDlDAEDnDJT4J"
-  },
-  {
-   "_id": "vlGv20HxxO7ngYrT",
-   "name": "Amber backlash (Stage 5)",
-   "img": "modules/jjk5e/icons/techniques/mythical-beast-amber.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "system.attributes.exhaustion",
-     "mode": 2,
-     "value": "6",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Mythical Beast Amber"
-    }
-   },
-   "_key": "!items.effects!rxvUmHNbggsQeh3C.vlGv20HxxO7ngYrT"
   }
  ],
  "folder": "J9wuYC5ZIUpqsRHr",

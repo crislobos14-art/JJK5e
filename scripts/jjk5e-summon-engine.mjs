@@ -43,7 +43,7 @@ const SUMMON_ID = /^[A-Za-z0-9]{1,32}$/;
 const n0 = (v) => Math.max(0, Math.floor(Number(v) || 0));
 /** Rules as numbers and booleans only (records come from a flag players can write). */
 export function cleanRules(r = {}) {
-  return { limit: n0(r?.limit), unique: !!r?.unique, upkeep: n0(r?.upkeep), rounds: n0(r?.rounds),
+  return { limit: n0(r?.limit), unique: !!r?.unique, upkeep: n0(r?.upkeep), rounds: n0(r?.rounds), seconds: n0(r?.seconds),
     ends: { combatEnd: !!r?.ends?.combatEnd, rest: !!r?.ends?.rest, summonerDeath: r?.ends?.summonerDeath !== false } };
 }
 
@@ -53,15 +53,58 @@ export function summonRules(item, activity) {
   const dur = activity?.duration ?? {};
   const value = Number(dur.value) || 0;
   const fromDuration = dur.concentration ? 0 : dur.units === "round" ? value : dur.units === "minute" ? value * 10 : 0;
-  return cleanRules({ ...declared, rounds: declared.rounds ?? fromDuration });
+  const tenShadowsHours = !dur.concentration && dur.units === "hour" && item?.flags?.jjk5e?.technique === "Ten Shadows" ? value * 3600 : 0;
+  return cleanRules({ ...declared, rounds: declared.rounds ?? fromDuration, seconds: declared.seconds ?? tenShadowsHours });
 }
 
 /** Entries that still count as out (active). */
 export const activeEntries = (reg) => Object.values(reg?.entries ?? {}).filter((e) => e.state === "active");
 
+const SHIKIGAMI_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
+const TOTALITY_ABILITIES = ["str", "dex", "con", "wis", "cha"];
+const MOVEMENT_TYPES = ["walk", "burrow", "climb", "fly", "swim"];
+
+/** V.6 p. 248: price and limits for the temporary alteration. */
+export function abyssPlan(base, donor, { count, shrink = false, proficiency } = {}) {
+  if (!base || !donor || base.id === donor.id || (base.key && base.key === donor.key) ||
+      !base.living || !donor.living || !donor.alteration) return null;
+  if (![base.cr, donor.cr, base.ce, base.hp].every(Number.isFinite) ||
+      Math.min(base.cr, donor.cr, base.ce) < 0 || base.hp <= 0) return null;
+  const size = SHIKIGAMI_SIZES.indexOf(base.size);
+  const cap = Math.min(proficiency, base.cr >= 4 || donor.cr >= 4 ? 2 : proficiency);
+  if (size < 0 || (shrink && size === 0) || !Number.isSafeInteger(count) || count < 1 ||
+      !Number.isSafeInteger(cap) || count > cap) return null;
+  const unitCE = Math.max(0, base.ce / 2 - Number(shrink));
+  return { count, cap, unitCE, cost: unitCE * count, hp: Math.floor(base.hp / 2) + (donor.bonusHP ?? 0),
+    size: SHIKIGAMI_SIZES[size - Number(shrink)], alteration: donor.alteration };
+}
+
+/** V.6 p. 246: values shared by a newly calculated Totality. */
+export function totalityPlan(base, donor) {
+  if (!base || !donor || base.id === donor.id || (base.key && base.key === donor.key) || !base.living || !donor.fallen ||
+      base.excluded || donor.excluded || base.totality) return null;
+  if (![base.hp, donor.hp, base.ac, donor.ac, base.ce, donor.ce, base.cr, donor.cr].every(Number.isFinite) ||
+      Math.min(base.hp, donor.hp) <= 0 || Math.min(base.ce, donor.ce, base.cr, donor.cr) < 0) return null;
+  const abilities = {};
+  for (const key of TOTALITY_ABILITIES) {
+    const a = base.abilities?.[key], b = donor.abilities?.[key];
+    if (![a, b].every(Number.isFinite)) return null;
+    abilities[key] = Math.max(a, b) + Math.floor((Math.min(a, b) - 10) / 2);
+  }
+  const speedFeet = (profile, key) => {
+    const value = n0(profile.speeds?.[key]);
+    return profile.speeds?.units === "m" ? value / 0.3048 : value;
+  };
+  const speeds = Object.fromEntries(MOVEMENT_TYPES.map(key => [key, Math.round(100 * (speedFeet(base, key) + speedFeet(donor, key))) / 100]));
+  return { abilities, speeds, ac: Math.max(base.ac, donor.ac), hp: base.hp + donor.hp,
+    cost: Math.max(base.ce, donor.ce) + Math.min(base.ce, donor.ce) / 2,
+    cr: Math.max(base.cr, donor.cr) + Math.ceil(Math.min(base.cr, donor.cr) / 2),
+    sizes: [...new Set([base.size, donor.size].filter(size => SHIKIGAMI_SIZES.includes(size)))] };
+}
+
 /** Why a new summon of this activity is refused (limit / unique), or "" (pure). */
 export function limitReason(reg, { itemId, activityId, profileUuid, rules }, L = (en) => en) {
-  const live = activeEntries(reg);
+  const live = activeEntries(reg).filter(entry => !entry.gardenCopy);
   if (rules?.limit) {
     const same = live.filter((e) => e.itemId === itemId).length;
     if (same >= rules.limit) return L(`Limit reached: ${same} of ${rules.limit} out.`, `Límite alcanzado: ${same} de ${rules.limit} invocadas.`);
@@ -92,6 +135,7 @@ export function pruneSummons(reg) {
  */
 export function expiringSummons(reg, combatId, round, worldTime = null) {
   return activeEntries(reg).filter((e) => {
+    if (e.rules?.seconds) return worldTime !== null && Number.isFinite(e.worldTime) && worldTime >= e.worldTime + e.rules.seconds;
     if (!e.rules?.rounds) return false;
     if (e.combat?.id) return e.combat.id === combatId && round >= (e.combat.round ?? 0) + e.rules.rounds;
     return worldTime !== null && Number.isFinite(e.worldTime) && worldTime >= e.worldTime + e.rules.rounds * 6;
@@ -185,6 +229,9 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     const item = s.itemId ? summoner.items?.get?.(s.itemId) : null;
     const activity = item && s.activityId ? item.system?.activities?.get?.(s.activityId) : null;
     const rules = item && activity ? summonRules(item, activity) : cleanRules(s.rules);
+    const meta = tokenDoc.flags[ID];
+    const abyss = item?.flags?.[ID]?.abyssFusion === s.activityId && meta.abyssAltered
+      ? { use: meta.abyssAltered, sources: Array.isArray(meta.abyssSources) ? meta.abyssSources : [] } : null;
     const combat = game.combats?.find?.((c) => c.started && (c.scene?.id ?? c.sceneId) === tokenDoc.parent?.id) ?? null;
     let added = false;
     await update(summoner, (reg) => {
@@ -194,7 +241,8 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
         profileId: s.profileId ?? null, sourceUuid: s.sourceUuid ?? null, technique: s.technique ?? null, techniqueName: s.techniqueName ?? null, rules,
         state: "active", tokenUuid: tokenDoc.uuid, tokenId: tokenDoc.id, sceneId: tokenDoc.parent?.id ?? null,
         actorUuid: tokenDoc.actor?.uuid ?? null, name: String(tokenDoc.name ?? ""), img: tokenDoc.texture?.src ?? tokenDoc.actor?.img ?? null,
-        created: Date.now(), worldTime: game.time?.worldTime ?? 0, combat: combat ? { id: combat.id, round: combat.round } : null };
+        created: Date.now(), worldTime: game.time?.worldTime ?? 0, combat: combat ? { id: combat.id, round: combat.round } : null,
+        ...(abyss ? { abyss } : {}), ...(meta.gardenCopy ? { gardenCopy: meta.gardenCopy } : {}) };
       return reg;
     });
     if (added) Hooks.callAll?.("jjk5e.summoned", summoner, readRegistry(summoner, ID).entries[s.id]);
@@ -336,7 +384,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
         ui.notifications.warn(L("That creature is already summoned.", "Esa criatura ya está invocada."));
         return false;
       }
-      placing.set(activity.uuid ?? activity.id, activeEntries(reg).filter((e) => e.itemId === activity.item?.id).length);
+      placing.set(activity.uuid ?? activity.id, activeEntries(reg).filter((e) => e.itemId === activity.item?.id && !e.gardenCopy).length);
     });
     Hooks.on("dnd5e.preSummonToken", (activity) => {
       const rules = summonRules(activity?.item, activity);

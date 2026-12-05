@@ -44,6 +44,31 @@ function world({ gm = true } = {}) {
 const item = (rules = {}) => ({ id: "item1", uuid: "Actor.Yuta.Item.item1", name: "Vengeful Spirit Manifestation", flags: { jjk5e: { technique: "Vengeful Spirit Manipulation", summonRules: { act1: rules } } } });
 const activity = (it, duration = {}) => ({ id: "act1", type: "summon", item: it, duration, profiles: [{ _id: "p", uuid: "Actor.src" }] });
 
+test("Well's Unknown Abyss prices each copy and caps combinations with a CR 4 donor", () => {
+  const base = { id: "tiger", key: "Tiger", living: true, hp: 31, cr: 3, ce: 7, size: "med" };
+  const donor = { id: "serpent", key: "Great Serpent", living: true, cr: 4, alteration: "Constrict", bonusHP: 15 };
+  assert.deepEqual(S.abyssPlan(base, donor, { count: 2, shrink: true, proficiency: 4 }),
+    { count: 2, cap: 2, unitCE: 2.5, cost: 5, hp: 30, size: "sm", alteration: "Constrict" });
+  assert.equal(S.abyssPlan(base, donor, { count: 3, proficiency: 4 }), null);
+  assert.equal(S.abyssPlan(base, { ...donor, cr: 3 }, { count: 3, proficiency: 2 }), null);
+  assert.equal(S.abyssPlan({ ...base, size: "tiny" }, donor, { count: 1, shrink: true, proficiency: 4 }), null);
+  assert.equal(S.abyssPlan(base, { ...donor, key: base.key }, { count: 1, proficiency: 4 }), null);
+  assert.equal(S.abyssPlan({ ...base, ce: 1 }, donor, { count: 1, shrink: true, proficiency: 4 }).cost, 0);
+});
+
+test("Totality combines eligible profiles and retains fractional CE independently of the rounded CR", () => {
+  const base = { id: "nue", living: true, hp: 30, ac: 13, ce: 2, cr: 4, size: "med",
+    abilities: { str: 16, dex: 14, con: 12, int: 6, wis: 10, cha: 14 }, speeds: { walk: 10, fly: 80 } };
+  const donor = { id: "ox", fallen: true, hp: 40, ac: 15, ce: 9, cr: 5, size: "lg",
+    abilities: { str: 12, dex: 8, con: 12, int: 18, wis: 8, cha: 12 }, speeds: { walk: 30 } };
+  assert.deepEqual(S.totalityPlan(base, donor), { abilities: { str: 17, dex: 13, con: 13, wis: 9, cha: 15 },
+    speeds: { walk: 40, burrow: 0, climb: 0, fly: 80, swim: 0 }, ac: 15, hp: 70, cost: 10, cr: 7, sizes: ["med", "lg"] });
+  assert.equal(S.totalityPlan({ ...base, ce: 1 }, donor).cost, 9.5);
+  assert.equal(S.totalityPlan({ ...base, totality: true }, donor), null);
+  assert.equal(S.totalityPlan(base, { ...donor, fallen: false }), null);
+  assert.equal(S.totalityPlan(base, { ...donor, excluded: true }), null);
+});
+
 async function summonOne(w, summoner, it, act) {
   const data = { name: "Vengeful Spirit" };
   await w.run("dnd5e.summonToken", { ...act, actor: summoner }, act.profiles[0], data);
@@ -72,6 +97,24 @@ test("2.22 · rules: duration gives rounds, declared limit and uniqueness refuse
   assert.equal(Hooks.call("dnd5e.preUseActivity", act), false);
   const u = item({ unique: true });
   assert.match(S.limitReason(w.engine.readRegistry(yuta), { itemId: "x", profileUuid: "Actor.src", rules: S.summonRules(u, activity(u)) }), /already/);
+});
+
+test("Ten Shadows summons expire after one world hour even if their initial encounter is over", async () => {
+  const w = world();
+  const summoner = w.actor("Megumi");
+  const it = item();
+  it.flags.jjk5e.technique = "Ten Shadows";
+  game.time.worldTime = 1200;
+  game.combats.push({ id: "C", started: true, round: 2, scene: { id: "S" } });
+  const dog = await summonOne(w, summoner, it, activity(it, { units: "hour", value: "1" }));
+  const ritual = await summonOne(w, summoner, it, activity(it, { units: "spec", special: "Until the ritual ends" }));
+  game.combats.length = 0;
+  await w.run("updateWorldTime", 4799);
+  assert.ok(w.scene.tokens.includes(dog));
+  await w.run("updateWorldTime", 4800);
+  assert.equal(w.engine.readRegistry(summoner).entries[dog.flags.jjk5e.summon.id].state, "expired");
+  assert.equal(w.scene.tokens.includes(dog), false);
+  assert.ok(w.scene.tokens.includes(ritual));
 });
 
 test("2.22 · lifecycle: deleted token = dismissed, 0 HP = destroyed, expiry in rounds, combat end, summoner death, rest", async () => {

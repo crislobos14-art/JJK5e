@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "141",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -24,14 +24,14 @@
     "activation": {
      "type": "action",
      "value": 1,
-     "condition": "Scale = corruption tens (e.g. 40% → 4d10, enter +3). Over 50%: the save has disadvantage.",
+     "condition": "One visible creature already afflicted by your madness",
      "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "20"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -57,8 +57,8 @@
       "int"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -75,11 +75,12 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
+    },
+    "description": {
+     "chatFlavor": "Use the chosen target's corruption percentage at casting. On a failed Intelligence save, deal 1d10 psychic per full 10%. A target above 50% rolls this save with disadvantage."
     }
    }
   },
@@ -131,11 +132,13 @@
    "technique": "Faceless God",
    "level": 11,
    "spellFrom": "feat",
-   "ceSteps": {
-    "jKkmtNfACcxkLF9P": 0
+   "ceSteps": {},
+   "automation": "partial",
+   "rev": "71399fd744",
+   "facelessActivities": {
+    "rumination": "jKkmtNfACcxkLF9P"
    },
-   "automation": "automated",
-   "rev": "c371eb7007"
+   "automationNotes": "Choose one visible creature afflicted by your madness. The activity card records its corruption at casting and supplies the damage and disadvantage to its linked rolls."
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

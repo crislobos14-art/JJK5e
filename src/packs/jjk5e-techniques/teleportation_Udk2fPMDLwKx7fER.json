@@ -19,19 +19,19 @@
    "JwvU7XUNyvApOkhe": {
     "_id": "JwvU7XUNyvApOkhe",
     "type": "utility",
-    "name": "Teleport (10 ft per CE; ×2 for another creature)",
+    "name": "Teleport one creature (1 CE per 10 ft)",
     "sort": 0,
     "activation": {
      "type": "action",
      "value": 1,
-     "condition": "",
+     "condition": "Yourself or one willing creature you touch",
      "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": ""
      },
      "spellSlot": false
     },
@@ -42,7 +42,9 @@
     },
     "target": {
      "affects": {
-      "type": "self"
+      "type": "creature",
+      "count": "1",
+      "choice": true
      },
      "override": true
     },
@@ -60,7 +62,7 @@
     "activation": {
      "type": "action",
      "value": 1,
-     "condition": "",
+     "condition": "One willing creature you touch; requires the binding vow and a prepared circle",
      "override": true
     },
     "consumption": {
@@ -84,6 +86,45 @@
      "affects": {
       "type": "creature",
       "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": []
+   },
+   "QdXYPPF95EqhZQSF": {
+    "_id": "QdXYPPF95EqhZQSF",
+    "type": "utility",
+    "name": "Teleport two creatures (2 CE per 10 ft)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "Two willing travelers, including yourself if desired; touch each other traveler",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "2",
       "choice": true
      },
      "override": true
@@ -128,16 +169,19 @@
   "jjk5e": {
    "ceCosts": {
     "JwvU7XUNyvApOkhe": 1,
-    "At7bjdMzlox5qjrP": 5
+    "At7bjdMzlox5qjrP": 5,
+    "QdXYPPF95EqhZQSF": 2
    },
    "technique": "Limitless",
    "level": 6,
    "spellFrom": "feat",
    "ceSteps": {
-    "JwvU7XUNyvApOkhe": 1
+    "JwvU7XUNyvApOkhe": 1,
+    "QdXYPPF95EqhZQSF": 2
    },
    "automation": "partial",
-   "rev": "35a7c02501"
+   "rev": "421e3eb91a",
+   "automationNotes": "Use the one- or two-traveler activity and set the number of 10-ft steps. The GM verifies touch, consent, destination and any prepared circle, then moves the tokens."
   }
  },
  "folder": "9dzjvEM8kgWba7oJ",

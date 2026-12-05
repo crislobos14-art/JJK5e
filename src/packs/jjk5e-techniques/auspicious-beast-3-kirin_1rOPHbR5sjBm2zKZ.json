@@ -117,8 +117,9 @@
    "technique": "Auspicious Beast Summon",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "1cebbe8a76"
+   "automation": "partial",
+   "rev": "0cd3a153f7",
+   "automationNotes": "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn. The GM ignores exhaustion while you still have temporary HP from this Kirin use."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",
@@ -170,12 +171,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Auspicious Beast Summon"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnStartSource"
-     ]
+     "technique": "Auspicious Beast Summon",
+     "auspiciousTurnExpiry": "start"
     }
    },
    "_key": "!items.effects!1rOPHbR5sjBm2zKZ.jWIWCXpbf7sIHGKE"

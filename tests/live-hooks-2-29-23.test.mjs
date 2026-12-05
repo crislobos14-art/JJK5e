@@ -24,7 +24,7 @@ test("Mental Corruption: two +25% markers stack to 50%, markers vanish, deleting
   assert.equal(summary.flags.jjk5e.mentalCorruptionState, 50);
   assert.match(summary.name, / 50%$/);
   assert.ok(!target.effects.some((e) => e.flags?.jjk5e?.mentalCorruption), "markers removed");
-  assert.deepEqual(target.getFlag("jjk5e", "mentalCorruption"), { up: 50, down: 0, mania: false });
+  assert.deepEqual(target.getFlag("jjk5e", "mentalCorruption"), { total: 50, rooted: true, mania: false });
   await summary.delete();
   await settle();
   assert.equal(target.getFlag("jjk5e", "mentalCorruption"), undefined);
@@ -133,7 +133,57 @@ test("2.30.1: lowering Mental Corruption stops at its floor, so a later rise sho
   const a = env.addActor({ type: "character", name: "PC", flags: { jjk5e: { mentalCorruption: { up: 30, down: 0, mania: false } } } });
   await J.adjustCorruption(a, -5);
   await J.adjustCorruption(a, -5);
-  assert.equal(a.getFlag("jjk5e", "mentalCorruption").down, 5);
+  assert.equal(a.getFlag("jjk5e", "mentalCorruption").total, 25);
   await J.adjustCorruption(a, 5);
   assert.equal(J.corruptionTotalOf(a), 30);
+});
+
+test("Mental Corruption can fall below 100 and rise again through an applied effect", async () => {
+  const { env, J } = await setup();
+  const target = env.addActor({ type: "npc", flags: { jjk5e: { mentalCorruption: { up: 100, down: 0, mania: false } } } });
+  assert.equal(await J.adjustCorruption(target, -5), 95);
+  await target.createEmbeddedDocuments("ActiveEffect", [{ flags: { jjk5e: { mentalCorruption: 5 } } }]);
+  await settle();
+  assert.equal(J.corruptionTotalOf(target), 100);
+  assert.ok(target.effects.some((effect) => effect.flags?.jjk5e?.mentalCorruptionState === 100));
+  assert.deepEqual(env.errors, []);
+});
+
+test("the Madness Inducement pulse respects the caster cap and the GM can adjust separately", async () => {
+  const { env, J } = await setup();
+  const source = env.addActor({ type: "character", system: { details: { level: 11 } } });
+  const [madness] = await source.createEmbeddedDocuments("Item", [{ name: "Madness Inducement", type: "spell" }]);
+  const target = env.addActor({ type: "npc", flags: { jjk5e: { mentalCorruption: { total: 25, rooted: false } } } });
+  const flags = { jjk5e: { mentalCorruption: 5, madnessCap: true } };
+  await target.createEmbeddedDocuments("ActiveEffect", [{ origin: madness.uuid, flags }]);
+  await settle();
+  assert.equal(J.corruptionTotalOf(target), 25);
+  await source.createEmbeddedDocuments("Item", [{ name: "Obsession and Insanity", type: "feat" }]);
+  await target.createEmbeddedDocuments("ActiveEffect", [{ origin: madness.uuid, flags: { jjk5e: { ...flags.jjk5e, mentalCorruption: 80 } } }]);
+  await settle();
+  assert.equal(J.corruptionTotalOf(target), 75);
+  assert.equal(await J.adjustCorruption(target, 5), 80);
+  await target.createEmbeddedDocuments("ActiveEffect", [{ origin: madness.uuid, flags }]);
+  await settle();
+  assert.equal(J.corruptionTotalOf(target), 80);
+  assert.deepEqual(env.errors, []);
+});
+
+test("the affected actor's panel rolls the current Paranoia die and skips the roll at 100%", async () => {
+  const { env, J } = await setup();
+  const target = env.addActor({ type: "npc", name: "Target" });
+  await J.rollCorruptionParanoia(target);
+  assert.equal(env.chat.length, 0);
+  for (const [total, die] of [[25, 10], [50, 6], [75, 4]]) {
+    await target.setFlag("jjk5e", "mentalCorruption", { total, rooted: total > 25 });
+    env.dice.push(2);
+    await J.rollCorruptionParanoia(target);
+    assert.equal(env.chat.at(-1).roll.dice[0].faces, die);
+    assert.equal(env.chat.at(-1).roll.total, 2);
+    assert.match(env.chat.at(-1).flavor, /AttackNearest/);
+  }
+  await target.setFlag("jjk5e", "mentalCorruption", { total: 100, rooted: true });
+  await J.rollCorruptionParanoia(target);
+  assert.equal(env.chat.at(-1).roll, undefined);
+  assert.match(env.chat.at(-1).content, /AttackNearest/);
 });

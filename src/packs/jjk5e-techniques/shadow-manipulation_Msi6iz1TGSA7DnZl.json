@@ -57,7 +57,7 @@
     "activation": {
      "type": "bonus",
      "value": 1,
-     "condition": "",
+     "condition": "Disadvantage in complete darkness or inside a veil",
      "override": true
     },
     "consumption": {
@@ -105,6 +105,53 @@
     "description": {
      "chatFlavor": "Roll Acrobatics. Apply the linked effect only on failure."
     }
+   },
+   "nF2O7kg7R8KzG5xw": {
+    "_id": "nF2O7kg7R8KzG5xw",
+    "type": "utility",
+    "name": "Trap in your shadow (2 CE): target inside your domain",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ox7U9rokaQeYgWdN",
+      "onSave": false
+     }
+    ],
+    "description": {
+     "chatFlavor": "The target automatically fails the Acrobatics check inside your domain. Apply the linked effect to the target."
+    }
    }
   },
   "uses": {
@@ -144,14 +191,16 @@
   "jjk5e": {
    "ceCosts": {
     "48qkc8s1CPwBVvK0": 1,
-    "mHQIg1Nb1IHki6pW": 2
+    "mHQIg1Nb1IHki6pW": 2,
+    "nF2O7kg7R8KzG5xw": 2
    },
    "technique": "Ten Shadows",
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "177e8593c0",
-   "automationNotes": "Apply the trap on a failed Acrobatics check. Use disadvantage in darkness or inside a veil, and skip the check for targets inside your domain. Track carrying capacity, breath and reappearance with the GM."
+   "rev": "de3f201f56",
+   "automationNotes": "Apply the trap on a failed Acrobatics check. Roll with disadvantage in darkness or a veil. Use the domain activity to skip that check for a target inside your domain. The escape reminder defaults to the stronger Strength or Dexterity save; the creature can opt to roll the other manually. Track load, breath and reappearance prone within 5 ft with the GM.",
+   "shadowTrapDomain": "nF2O7kg7R8KzG5xw"
   }
  },
  "folder": "gEGcEQE7nJFCsor6",
@@ -172,7 +221,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=end, saveAbility=JJKBEST_str_dex, saveDC=JJKORIGINDC, label=Shadow prison",
+     "value": "turn=end, saveAbility=JJKBEST_str_dex, saveDC=JJKORIGINDC, label=Escape the shadow",
      "priority": 20
     }
    ],

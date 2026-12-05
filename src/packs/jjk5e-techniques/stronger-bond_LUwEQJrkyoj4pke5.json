@@ -71,6 +71,42 @@
      },
      "scaling": {}
     }
+   },
+   "DiKon26liAafUcCl": {
+    "_id": "DiKon26liAafUcCl",
+    "type": "utility",
+    "name": "Choose two spirit abilities for Stronger Bond",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
    }
   }
  },
@@ -78,9 +114,10 @@
   "jjk5e": {
    "technique": "Vengeful Spirit Manipulation",
    "level": 11,
-   "automationNotes": "On summon, the spirit automatically gains temporary HP equal to half your current HP. Spirit: +2 to two abilities (and max). You: +2 CE score while it's summoned (edit the actor).",
+   "automationNotes": "Choose two different abilities. Future manifestations add 2 to those scores and their maximums and gain temporary HP equal to half your current HP. Your CE ability score and maximum gain 2 while a full manifestation is registered.",
    "automation": "partial",
-   "rev": "664d832a07"
+   "rev": "ab7e362ebe",
+   "strongerBondConfig": "DiKon26liAafUcCl"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

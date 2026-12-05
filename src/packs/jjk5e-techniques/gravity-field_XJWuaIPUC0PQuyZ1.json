@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "54",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -37,7 +37,7 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
+     "units": "spec",
      "override": true
     },
     "range": {
@@ -48,7 +48,7 @@
     "target": {
      "affects": {
       "type": "creature",
-      "count": "@prof",
+      "count": "1 + @prof",
       "choice": true
      },
      "override": true
@@ -58,7 +58,10 @@
       "_id": "Slsf0rVjotCHyxD3",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Select yourself and up to your proficiency bonus in other falling creatures within 120 ft. They fall at 60 feet per round and take no falling damage when they land."
+    }
    },
    "6MtgOQz1pBVIbLLw": {
     "_id": "6MtgOQz1pBVIbLLw",
@@ -167,9 +170,10 @@
    "technique": "Antigravity System",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Focused System: exclude up to CE mod + prof creatures from your technique (don't target them).",
-   "automation": "automated",
-   "rev": "3137b2c5eb"
+   "automationNotes": "Light Fall validates the caster and up to their proficiency bonus in other creatures within 120 feet. Move falling creatures at 60 feet per round. In dnd5e versions with typed falling damage, applying that damage honors the effect's immunity and ends the effect. For other landings, the GM removes it after landing.",
+   "automation": "partial",
+   "rev": "5947e84ab7",
+   "lightFallActivity": "OuJ0Q9ywU3SspZxe"
   }
  },
  "folder": "h8faxx3TSM5qAlx3",
@@ -183,14 +187,13 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Descends at 60 feet per round and takes no fall damage on landing.</p>",
+   "description": "<p>Fall at 60 feet per round and take no fall damage when you land. Remove this effect after landing.</p>",
    "changes": [],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "lightFall": true
     }
    },
    "_key": "!items.effects!XJWuaIPUC0PQuyZ1.Slsf0rVjotCHyxD3"

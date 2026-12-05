@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "141",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -30,7 +30,7 @@
     "activation": {
      "type": "special",
      "value": null,
-     "condition": "",
+     "condition": "Once per turn after a confirmed melee hit",
      "override": true
     },
     "consumption": {
@@ -63,7 +63,9 @@
       "onSave": false
      }
     ],
-    "useConditionText": "reaction === \"isHit\""
+    "description": {
+     "chatFlavor": "Confirm a melee hit while Madness Inducement is active. Apply 5% corruption plus 5% per additional CE spent, up to your proficiency bonus in additional CE."
+    }
    }
   }
  },
@@ -77,8 +79,12 @@
    "ceSteps": {
     "G0keUGeOLwqn2zt8": 1
    },
-   "automation": "automated",
-   "rev": "8fc6bf9ccc"
+   "automation": "partial",
+   "rev": "f27f729114",
+   "facelessActivities": {
+    "enhancement": "G0keUGeOLwqn2zt8"
+   },
+   "automationNotes": "Use after a confirmed melee hit while Madness Inducement is active. CE scaling increases the corruption applied to the chosen target. The normal cap still applies."
   }
  },
  "folder": "TxiITYXHPOTbqkOW",
@@ -99,7 +105,10 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "technique": "Faceless God",
+     "madnessCap": true,
+     "madnessPerStep": 5,
+     "mentalCorruption": 5
     }
    },
    "_key": "!items.effects!lkaVCW2EJODeRx9X.mIzA0FWfaVdVE6cE"

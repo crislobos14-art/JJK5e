@@ -56,8 +56,8 @@
       "int"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -83,6 +83,10 @@
     "effects": [
      {
       "_id": "v6mp8UNvQDEABiC3",
+      "onSave": false
+     },
+     {
+      "_id": "mqnVYUa8n6v2PdAt",
       "onSave": false
      }
     ]
@@ -188,19 +192,17 @@
    },
    "domainActivity": "NZiRylxnq6mO5VYi",
    "spellFrom": "feat",
-   "automationNotes": "Select all creatures in the domain except those touching the caster. Roll a repeat Intelligence save at the end of each minute and remove the effect on a success, or remove it with Greater Restoration or Wish.",
+   "automationNotes": "Select creatures in the domain not touching the caster. A failed save causes 1 minute of unconsciousness and a separate lasting impairment. Use the chat card to attempt an Intelligence save every minute. The GM adjudicates other restrictions while impaired and removes both effects for Greater Restoration or Wish.",
    "automation": "partial",
-   "rev": "fbe344a3a8"
+   "rev": "aa324d2503"
   }
  },
  "effects": [
   {
    "_id": "v6mp8UNvQDEABiC3",
-   "name": "Unconscious (Domain Expansion: Unlimited Void)",
+   "name": "Unlimited Void: information overload",
    "img": "modules/jjk5e/icons/techniques/limitless-domain.svg",
-   "statuses": [
-    "unconscious"
-   ],
+   "statuses": [],
    "changes": [
     {
      "key": "system.abilities.int.value",
@@ -227,10 +229,33 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "unconscious"
+     "unlimitedVoidSave": true
     }
    },
    "_key": "!items.effects!pKNgqGZiGhI1CjxQ.v6mp8UNvQDEABiC3"
+  },
+  {
+   "_id": "mqnVYUa8n6v2PdAt",
+   "name": "Unlimited Void: unconscious (1 minute)",
+   "img": "modules/jjk5e/icons/techniques/limitless-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "unconscious"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60,
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Limitless"
+    }
+   },
+   "_key": "!items.effects!pKNgqGZiGhI1CjxQ.mqnVYUa8n6v2PdAt"
   }
  ],
  "folder": "9dzjvEM8kgWba7oJ",

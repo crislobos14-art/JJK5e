@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "2",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -24,7 +24,7 @@
    "eGBc09FV9WqJ83U1": {
     "_id": "eGBc09FV9WqJ83U1",
     "type": "save",
-    "name": "Action or Reaction (5 CE)",
+    "name": "Banish summons (reaction, 5 CE)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -46,20 +46,14 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "value": "60",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "template": {
-      "type": "radius",
-      "size": "60",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
       "type": "creature",
-      "choice": false
+      "choice": true
      },
      "override": true
     },
@@ -75,22 +69,85 @@
       "cha"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
      "onSave": "none",
      "parts": []
     },
-    "useConditionText": "false"
+    "description": {
+     "chatFlavor": "Select only the other summoners within 60 feet. On a failed CE save, the GM undoes that summoner's summons."
+    }
+   },
+   "NarPXzQ5q3epZaN5": {
+    "_id": "NarPXzQ5q3epZaN5",
+    "type": "save",
+    "name": "Banish summons (action, 5 CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "tMgMvMM94wiy7BYK",
+      "onSave": false
+     }
+    ],
+    "description": {
+     "chatFlavor": "Select only the other summoners within 60 feet. On a failed CE save, the GM undoes that summoner's summons."
+    },
+    "save": {
+     "ability": [
+      "wis",
+      "cha"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "eGBc09FV9WqJ83U1": 5
+    "eGBc09FV9WqJ83U1": 5,
+    "NarPXzQ5q3epZaN5": 5
    },
    "technique": "Auspicious Beast Summon",
    "reversal": true,
@@ -107,8 +164,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "e412b34f53"
+   "automation": "partial",
+   "rev": "97153a21a4",
+   "automationNotes": "Use either an action or a reaction and pay 5 CE. Select the other summoners within 60 feet and resolve their CE saves. On failure the GM undoes their summons."
   }
  },
  "folder": "sHDJB680OC5pd1by",

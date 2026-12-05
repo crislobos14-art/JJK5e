@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "39",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -54,10 +54,61 @@
      "units": "inst"
     },
     "roll": {
-     "formula": "1d20 + max(@abilities.wis.mod, @abilities.cha.mod) + @prof",
+     "formula": "1d20 + @jjk.cemod + @prof",
      "name": "CE check vs binding DC",
      "prompt": false,
      "visible": true
+    },
+    "description": {
+     "chatFlavor": "Roll against the DC of the selected creature's bindings. On a success the GM removes the bindings."
+    }
+   },
+   "Gl52LaKiSUIVfsq3": {
+    "_id": "Gl52LaKiSUIVfsq3",
+    "type": "utility",
+    "name": "Shadow Release (2 CE): CE check with advantage",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "Full turn: Action + Bonus Action + Movement",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "10",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "roll": {
+     "formula": "2d20kh + @jjk.cemod + @prof",
+     "name": "CE check vs binding DC",
+     "prompt": false,
+     "visible": true
+    },
+    "description": {
+     "chatFlavor": "Roll against the DC of the selected creature's bindings. On a success the GM removes the bindings."
     }
    }
   }
@@ -65,7 +116,8 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "jwGAvYjpOP58OqlB": 2
+    "jwGAvYjpOP58OqlB": 2,
+    "Gl52LaKiSUIVfsq3": 2
    },
    "technique": "Shadow Killer",
    "reversal": true,
@@ -83,8 +135,9 @@
     ],
     "level": 3
    },
-   "automation": "automated",
-   "rev": "62ef329b23"
+   "automation": "partial",
+   "rev": "5f304a6e47",
+   "automationNotes": "Use the bonus action for a normal CE check, or spend your full turn for advantage. Resolve binding DC and removal at the table."
   }
  },
  "folder": "sHDJB680OC5pd1by",

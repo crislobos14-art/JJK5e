@@ -18,9 +18,9 @@ export function mimicryUses(prof, hasLimb = false) {
   return Math.max(1, Math.floor(Number(prof) || 2)) * (hasLimb ? 2 : 1);
 }
 
-/** Copied features kept at once: your Cursed Energy modifier (at least 1). */
+/** Copied features kept at once: your Cursed Energy modifier. */
 export function mimicryCap(ceModifier) {
-  return Math.max(1, Math.floor(Number(ceModifier) || 0));
+  return Math.max(0, Math.floor(Number(ceModifier) || 0));
 }
 
 /**
@@ -38,10 +38,9 @@ export function mimicryEligible(item, { level = 0, reversalOk = false } = {}) {
   return { ok: true, reason: "" };
 }
 
-/** Oldest copies to drop so that `count + adding` fits in `cap` (list ordered oldest first). */
-export function mimicryOverflow(copies = [], cap = 1, adding = 1) {
-  const extra = Math.max(0, copies.length + adding - Math.max(0, cap));
-  return copies.slice(0, extra);
+/** Existing copies the player must give up to add one copied feature. */
+export function mimicryReplacementCount(count, cap) {
+  return Math.max(0, count + 1 - cap);
 }
 
 /* ------------------------------------------------------------------ Cursed Spirit Manipulation */

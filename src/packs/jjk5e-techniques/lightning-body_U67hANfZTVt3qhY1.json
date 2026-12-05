@@ -26,7 +26,7 @@
    "technique": "Mythical Beast Amber",
    "level": 3,
    "automation": "partial",
-   "rev": "6be598c044"
+   "rev": "2ab4be4727"
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",
@@ -45,7 +45,7 @@
     {
      "key": "system.attributes.init.bonus",
      "mode": 2,
-     "value": "+ max(@abilities.wis.mod, @abilities.cha.mod)",
+     "value": "+ @jjk.cemod",
      "priority": 20
     }
    ],

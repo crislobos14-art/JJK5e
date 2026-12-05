@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "223",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -47,13 +47,15 @@
       "contiguous": false
      },
      "affects": {
-      "type": "ally",
-      "choice": false
+      "type": "creature",
+      "choice": true
      },
      "override": true
     },
     "duration": {
-     "units": "inst",
+     "value": "1",
+     "units": "hour",
+     "concentration": true,
      "override": true
     },
     "effects": [
@@ -61,12 +63,59 @@
       "_id": "Ex5W8tUvIJ5ie3eG",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Choose creatures within 30 ft, including yourself if desired. Each gains +10 to Dexterity (Stealth) and leaves no nonmagical trail while affected."
+    }
    },
    "YgXQZUcwA6N7kZuc": {
     "_id": "YgXQZUcwA6N7kZuc",
     "type": "utility",
-    "name": "Hide in dim light: invisible",
+    "name": "After Hide in dim light or darkness: become invisible",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "After taking the Hide action in dim light or darkness",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "7iV76RQuDuBBE9qM",
+      "onSave": false
+     }
+    ],
+    "description": {
+     "chatFlavor": "The effect ends when you attack or use a technique. Remove it if you enter bright light."
+    }
+   },
+   "seGguqJBtOLyLt24": {
+    "_id": "seGguqJBtOLyLt24",
+    "type": "utility",
+    "name": "End Void Steps invisibility",
     "sort": 0,
     "img": null,
     "activation": {
@@ -97,12 +146,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "7iV76RQuDuBBE9qM",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -146,8 +190,10 @@
    "technique": "Shadow Killer",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "cb4a86f8ed"
+   "automation": "partial",
+   "rev": "25ff142a14",
+   "voidStepsHide": "YgXQZUcwA6N7kZuc",
+   "automationNotes": "Pass Without Trace requires concentration for up to one hour. Confirm lighting and that you took Hide before applying Void Steps invisibility. Use End Void Steps invisibility when entering bright light. The GM adjudicates vision through magical darkness and tracking."
   }
  },
  "effects": [
@@ -162,23 +208,18 @@
    "transfer": false,
    "disabled": false,
    "duration": {},
-   "description": "",
+   "description": "<p>Ends after an attack, after using a technique, or upon entering bright light.</p>",
    "flags": {
     "jjk5e": {
-     "condition": "invisible"
-    },
-    "dae": {
-     "specialDuration": [
-      "1Attack",
-      "1Spell"
-     ]
+     "condition": "invisible",
+     "voidStepsInvisible": true
     }
    },
    "_key": "!items.effects!56DoYOAjvHn5LVtK.7iV76RQuDuBBE9qM"
   },
   {
    "_id": "LQOpXmQkMQA0kGRj",
-   "name": "Void Steps (toggle)",
+   "name": "Void Steps (200 ft darkvision)",
    "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
    "changes": [
     {
@@ -191,7 +232,7 @@
    "transfer": true,
    "disabled": false,
    "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
+   "description": "<p>Within 200 ft, you can also see through magical darkness. The GM adjudicates that exception for the scene.</p>",
    "flags": {
     "jjk5e": {
      "auto": "toggle"
@@ -217,7 +258,8 @@
     }
    ],
    "duration": {
-    "rounds": 600
+    "rounds": 600,
+    "seconds": 3600
    },
    "flags": {
     "jjk5e": {

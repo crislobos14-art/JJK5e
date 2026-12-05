@@ -7,6 +7,7 @@ Each technique has a function below, written from its manual text. The script ed
   python3 tools/technique-fixes.py --all
 """
 import hashlib, json, os, re, sys
+from copy import deepcopy
 
 ALPHA = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 PACKS = {"jjk5e-techniques": "data/jjk5e-techniques.json", "jjk5e-feats": "data/jjk5e-feats.json",
@@ -8299,6 +8300,977 @@ def complex_techniques_lot2(S):
 
 
 TECHNIQUES["_complex-lot-2"] = complex_techniques_lot2
+
+
+def vengeful_damage_workflow(S):
+    manifestation = S.get("Vengeful Spirit Manifestation", technique="Vengeful Spirit Manipulation")
+    activities = manifestation["system"]["activities"]
+    activities["6a1PKvsLrgOQ3ntG"]["uses"]["max"] = "max(0, ceil(@jjk.cemod / 2))"
+    calm = activities["T9ncbeSRuf9g99Ja"]
+    calm["name"] = "Calm the spirit (free, once per round)"
+    calm["roll"]["name"] = "Persuasion vs DC 20 (DC 15 at 6th level)"
+    rules = manifestation["flags"]["jjk5e"]["summonRules"]
+    rules.setdefault("oCCxKr1vIWc7C6QN", {})["limit"] = 1
+    rules["6a1PKvsLrgOQ3ntG"]["limit"] = 1
+    note(manifestation, "Applied damage above your level + CE mod automatically rolls a DC 20 Wisdom save. On failure, place the spirit with the existing failed-save summon activity. At level 6, count controlled rounds equal to your CE modifier and use DC 15 to calm it. At-will uses are half your CE modifier, rounded up, per long rest. The GM handles berserk targeting, calming and recovery after death.")
+    partial = S.get("Partial Manifestation", technique="Vengeful Spirit Manipulation")
+    note(partial, "This activity is unavailable while your spirit is manifested. Use it as part of the Attack action once per turn and track the additional claws from levels 6 and 11 at the table.")
+    mimicry = S.get("Mimicry", technique="Vengeful Spirit Manipulation")
+    note(mimicry, "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. The copy retains eligible summon profiles below CR 5. At capacity, choose which copies to remove. Only a successful check replaces them.")
+    mark(mimicry, "partial")
+
+
+TECHNIQUES["_vengeful-damage-workflow"] = vengeful_damage_workflow
+
+
+def amber_initiative(S):
+    body = S.get("Lightning Body", technique="Mythical Beast Amber")
+    for effect in body["effects"]:
+        for change in effect["changes"]:
+            if change["key"] == "system.attributes.init.bonus":
+                change["value"] = "+ @jjk.cemod"
+
+
+TECHNIQUES["_amber-initiative"] = amber_initiative
+
+
+def complex_technique_followup(S):
+    teleport = S.get("Teleportation", technique="Limitless")
+    single = teleport["system"]["activities"]["JwvU7XUNyvApOkhe"]
+    single["name"] = "Teleport one creature (1 CE per 10 ft)"
+    single["target"] = one_creature()
+    single["activation"]["condition"] = "Yourself or one willing creature you touch"
+    cost(teleport, single, 1, 1)
+    pair = act(teleport, "paired-teleport", "utility", "Teleport two creatures (2 CE per 10 ft)", "action",
+               range=single["range"], target={"affects": {"type": "creature", "count": "2", "choice": True}, "override": True})
+    pair["activation"]["condition"] = "Two willing travelers, including yourself if desired; touch each other traveler"
+    cost(teleport, pair, 2, 2)
+    circle = teleport["system"]["activities"]["At7bjdMzlox5qjrP"]
+    circle["activation"]["condition"] = "One willing creature you touch; requires the binding vow and a prepared circle"
+    note(teleport, "Use the one- or two-traveler activity and set the number of 10-ft steps. The GM verifies touch, consent, destination and any prepared circle, then moves the tokens.")
+
+    garden = S.get("Domain Expansion: Chimera Shadow Garden", technique="Ten Shadows")
+    clones = garden["system"]["activities"]["sRX9BbTTQJ3Dyvq3"]
+    clones["name"] = "Shadow Clones (1+ CE; one clone per CE)"
+    clones["target"] = SELF
+    clones["activation"]["condition"] = "While inside your Chimera Shadow Garden"
+    clones["roll"] = {"formula": "max(1, @scaling)", "name": "Shadow clones to place", "prompt": False, "visible": True}
+    clones["description"] = {"chatFlavor": "Place the clones manually. Each has HP equal to your CE modifier and cannot spend CE or use your weapons."}
+    cost(garden, clones, 1, 1, "max(0, @jjk.cemod - 1)")
+    note(garden, garden["flags"]["jjk5e"]["automationNotes"] + " Pay for personal clones through Shadow Clones, then place them manually. The CE modifier caps the number created per use and sets each clone's HP.")
+
+    amber = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    attack = amber["system"]["activities"]["nnPZ4RpD5UlygSib"]
+    attack["description"] = {"chatFlavor": "After the attack, hit or miss, resolve Loud Blast's thunder follow-up centered on the attack's target."}
+    blast = amber["system"]["activities"]["v32k7Qixy55vE2b9"]
+    blast["name"] = "Loud Blast: thunder follow-up (no second action)"
+    blast["activation"].update(type="special", value=None, condition="After Loud Blast, hit or miss; center on the original target")
+    blast["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    note(amber, amber["flags"]["jjk5e"]["automationNotes"] + " After the Loud Blast attack, run its separate thunder follow-up even on a miss. Place the area on the attack's target.")
+
+
+TECHNIQUES["_complex-followup"] = complex_technique_followup
+
+
+def amber_target_charges(S):
+    ld = S.get("Lightning Discharge", technique="Mythical Beast Amber")
+    flags = ld["flags"]["jjk5e"]
+    flags.pop("trackerUse", None)
+    flags.pop("trackerDice", None)
+    flags["amberCharges"] = {"nLT3My6KdTKAjUHm": "mark", "ixdRf2qdEBTsV0aX": "bolt"}
+    mark_activity = ld["system"]["activities"]["nLT3My6KdTKAjUHm"]
+    mark_activity["effects"] = []
+    ld["effects"] = [effect for effect in ld["effects"] if effect["_id"] != "keuOZh487XpNQEGh"]
+    note(ld, "After an Electric Energy hit, select the creature and use Positive charge. Charge stacks expire individually after 1 minute. Select the same target when rolling the bolt from an older dnd5e chat card. At 11th level, resolve Limb Damage at the table.")
+
+    domain = S.get("Domain Expansion: Lightning God’s Realm", technique="Mythical Beast Amber")
+    domain["flags"]["jjk5e"]["amberCharges"] = {"nwtK0vlUy47TnaAw": "domain"}
+    tick = domain["system"]["activities"]["nwtK0vlUy47TnaAw"]
+    tick["target"] = SELF
+    tick["effects"] = []
+    domain["effects"] = [effect for effect in domain["effects"] if effect["_id"] != "mawsJijJeqhGKIip"]
+    note(domain, "Use the initiative 20 activity once per round. It adds three charges to each eligible token in the active domain, without the normal per-target cap.")
+
+
+TECHNIQUES["_amber-target-charges"] = amber_target_charges
+
+
+def unlimited_void_repeat_save(S):
+    item = S.get("Domain Expansion: Unlimited Void", technique="Limitless")
+    activity = item["system"]["activities"]["YFTe31UdxKjUNspy"]
+    activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    impairment = next(effect for effect in item["effects"] if effect["_id"] == "v6mp8UNvQDEABiC3")
+    impairment["name"] = "Unlimited Void: information overload"
+    impairment["statuses"] = []
+    impairment["flags"]["jjk5e"].pop("condition", None)
+    impairment["flags"]["jjk5e"]["unlimitedVoidSave"] = True
+    unconscious = fx(item, "one-minute-unconscious", "Unlimited Void: unconscious (1 minute)", statuses=["unconscious"], rounds=10)
+    next(effect for effect in item["effects"] if effect["_id"] == unconscious)["duration"] = {"seconds": 60, "rounds": 10}
+    activity["effects"] = [{"_id": effect, "onSave": False} for effect in (impairment["_id"], unconscious)]
+    note(item, "Select creatures in the domain not touching the caster. A failed save causes 1 minute of unconsciousness and a separate lasting impairment. Use the chat card to attempt an Intelligence save every minute. The GM adjudicates other restrictions while impaired and removes both effects for Greater Restoration or Wish.")
+
+
+TECHNIQUES["_unlimited-void-repeat-save"] = unlimited_void_repeat_save
+
+
+def summon_dispelling_followup(S):
+    light = S.get("Light Manipulation", technique="Ten Shadows")
+    activities = light["system"]["activities"]
+    invert = activities["Yvnov7vqStqVLRed"]
+    invert["name"] = "Summon Dispelling (half CR or level, rounded down)"
+    invert["type"] = "utility"
+    invert["activation"]["condition"] = "Select a summon whose shadow you are connected to"
+    invert["description"] = {"chatFlavor": "The summoner rolls a CE save. The summon is affected only if that save fails."}
+    invert.pop("save", None)
+    invert.pop("damage", None)
+    invert["effects"] = []
+    light["flags"]["jjk5e"]["summonDispelling"] = invert["_id"]
+    cost(light, invert, 0, 1)
+    effect_id = "MBG1RGiFimhYF2gC"
+    outcome = act(light, "summon-inverted", "utility", "Apply Summon Inverted (failed save)", range=invert["range"], target=one_creature())
+    outcome["activation"]["condition"] = "After the summoner fails by less than 5; apply this to the summon"
+    apply(outcome, effect_id)
+    effect = next(effect for effect in light["effects"] if effect["_id"] == effect_id)
+    effect["changes"] = [{"key": f"system.attributes.movement.{mode}", "mode": 5, "value": "0", "priority": 30}
+                         for mode in ("walk", "burrow", "climb", "fly", "swim")]
+    note(light, "At level 11, centre Shadow flash on your shadow or a connected visible shadow. Summon Dispelling uses half of the selected summon's CR or level, rounded down. The summoner uses their CE ability against your CE DC. Apply Summon Inverted to the summon on a failure by less than 5. On a failure by 5 or more, the GM dismisses the summon and tracks the recall lock for your CE modifier in rounds. Adjudicate the shadow connection, storage and concentration with the GM.")
+
+
+TECHNIQUES["_summon-dispelling-followup"] = summon_dispelling_followup
+
+
+def amber_deactivation_save(S):
+    item = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    item["flags"]["jjk5e"]["amberDeactivationSave"] = True
+    ids = ("VqSBK13O6BXb6dY3", "O7Lv9UqDYo0UTJHp", "vGFkGvgrLsRDAU0T", "lIlK6GmUg64vx8Cd", "u4ueAdiBFfCqe6X5")
+    obsolete = set()
+    for aid in ids:
+        activity = item["system"]["activities"][aid]
+        obsolete.update(e["_id"] for e in activity["effects"])
+        activity["type"] = "utility"
+        activity["effects"] = []
+        activity.pop("save", None)
+        activity.pop("damage", None)
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] not in obsolete]
+    description = item["flags"]["jjk5e"]["automationNotes"].replace(
+        "Use the manual table for exhaustion on success and the stage's extra actions.",
+        "The save applies the stage's real exhaustion levels. Adjudicate extra actions at the table.")
+    note(item, description)
+
+
+TECHNIQUES["_amber-deactivation-save"] = amber_deactivation_save
+
+
+def amber_suppression_concentration(S):
+    item = S.get("Mythical Beast Suppression", technique="Mythical Beast Amber")
+    activity = item["system"]["activities"]["4X6RNuHFao1ebYqd"]
+    item["flags"]["jjk5e"]["amberSuppression"] = True
+    activity["effects"] = []
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] != "Uxa7XiiVYaZ2hXkd"]
+    note(item, "Start while Amber is active. Keep concentration for the number of rounds equivalent to your current stage and progress, including any rounds gained through Expedite. Stage advancement pauses during reversal. Completion ends Release without backlash. Losing concentration forces the current stage's Constitution save.")
+
+
+TECHNIQUES["_amber-suppression-concentration"] = amber_suppression_concentration
+
+
+def lapse_blue_maximum(S):
+    item = S.get("Lapse Blue", technique="Limitless")
+    activity = item["system"]["activities"]["0XCLedJf9yzGwtvr"]
+    activity["duration"] = {"units": "round", "value": "1", "override": True}
+    activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    activity["description"] = {"chatFlavor": "Place the centre in a visible unoccupied space. Drag failed saves into Blue. At level 11, a failure by 5 or more takes maximum damage and is restrained."}
+    grapple = next(effect for effect in item["effects"] if effect["_id"] == "YaBVmd9NLkY17soF")
+    grapple["flags"]["jjk5e"]["condition"] = "grappled"
+    grapple["flags"].setdefault("dae", {})["specialDuration"] = ["turnStartSource"]
+    grapple["changes"][0]["value"] = "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Escape Lapse Blue"
+
+    sustained = act(item, "maximum-blue", "save", "Lapse Blue: Maximum Output (5+ CE)", "action",
+                    target=sphere("5 * (4 + max(1, @scaling))"), range=_r(30),
+                    save=deepcopy(activity["save"]),
+                    damage={"onSave": "half", "parts": [dice(2, 8, ["force"]), dice(5, 8, ["force"], scale=1)]},
+                    duration={"units": "minute", "value": "1", "concentration": True, "override": True})
+    sustained["damage"]["parts"][1]["scaling"]["mode"] = "whole"
+    sustained["description"] = {"chatFlavor": "Centre on a visible unoccupied space. Creatures that start a turn inside also save. The GM moves the creatures pulled into the sphere and clears their effects when concentration ends."}
+    maximum_grapple = fx(item, "maximum-blue-grapple", "Grappled (Maximum Output: Lapse Blue)", statuses=["grappled"], rounds=10,
+                         changes=[("flags.midi-qol.OverTime", 0, "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Escape Lapse Blue")])
+    apply(sustained, maximum_grapple)
+    cost(item, sustained, 5, 1, "max(0, @jjk.cemod - 5)")
+
+    move = item["system"]["activities"]["7ViH07o10Fb0QsyT"]
+    move["activation"]["condition"] = "While concentrating on Maximum Output: Lapse Blue"
+    move["description"] = {"chatFlavor": "Move the sphere up to 30 ft, along with the creatures stuck in it."}
+    item["flags"]["jjk5e"]["lapseBlue"] = {"cast": activity["_id"], "maximum": sustained["_id"], "move": move["_id"]}
+    note(item, "The pull radius is 5 ft per selected CE step, before discounts. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The GM resolves placement, pulling and moving creatures, repeat saves for creatures starting inside, and the maximum-damage and restraint result from level 11.")
+
+
+TECHNIQUES["_lapse-blue-maximum"] = lapse_blue_maximum
+
+
+def amber_cursed_claw(S):
+    item = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    item["flags"]["jjk5e"]["amberClaw"] = True
+    note(item, item["flags"]["jjk5e"]["automationNotes"] + " While Release is active, unarmed damage offers the five Cursed Claw types, one extra copy of its base damage die when present, and a separate 1d10 lightning.")
+
+
+TECHNIQUES["_amber-cursed-claw"] = amber_cursed_claw
+
+
+def shadow_manipulation_escape(S):
+    item = S.get("Shadow Manipulation", technique="Ten Shadows")
+    check = item["system"]["activities"]["mHQIg1Nb1IHki6pW"]
+    check["activation"]["condition"] = "Disadvantage in complete darkness or inside a veil"
+    trapped = next(effect for effect in item["effects"] if effect["_id"] == "ox7U9rokaQeYgWdN")
+    trapped["changes"] = [{"key": "flags.midi-qol.OverTime", "mode": 0,
+                           "value": "turn=end, saveAbility=JJKBEST_str_dex, saveDC=JJKORIGINDC, label=Escape the shadow", "priority": 20}]
+    domain = act(item, "trap-in-domain", "utility", "Trap in your shadow (2 CE): target inside your domain", "bonus",
+                 range=deepcopy(check["range"]), target=one_creature())
+    apply(domain, trapped["_id"])
+    domain["description"] = {"chatFlavor": "The target automatically fails the Acrobatics check inside your domain. Apply the linked effect to the target."}
+    cost(item, domain, 2)
+    item["flags"]["jjk5e"]["shadowTrapDomain"] = domain["_id"]
+    note(item, "Apply the trap on a failed Acrobatics check. Roll with disadvantage in darkness or a veil. Use the domain activity to skip that check for a target inside your domain. The escape reminder defaults to the stronger Strength or Dexterity save; the creature can opt to roll the other manually. Track load, breath and reappearance prone within 5 ft with the GM.")
+
+
+TECHNIQUES["_shadow-manipulation-escape"] = shadow_manipulation_escape
+
+
+def limitless_force_scaling(S):
+    infinity = S.get("Offensive Infinity", technique="Limitless")
+    limits = infinity["flags"]["jjk5e"]["ceModCaps"] = {}
+    for aid, dice_per_ce in (("080Ss5xCYIYFDac7", 2), ("hmDEOeOosWC6PZ1p", 3)):
+        activity = infinity["system"]["activities"][aid]
+        activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+        part = dice(dice_per_ce, 8, ["force"], scale=dice_per_ce)
+        part["scaling"]["mode"] = "whole"
+        activity["damage"]["parts"] = [part]
+        cost(infinity, activity, 1, 1, "max(0, @jjk.cemod - 1)")
+        limits[aid] = 1
+    infinity["system"]["activities"]["080Ss5xCYIYFDac7"]["description"] = {
+        "chatFlavor": "On a failed save, push the creature 10 ft directly away. On a success it takes half damage and stays in place."}
+    infinity["system"]["activities"]["hmDEOeOosWC6PZ1p"]["description"] = {
+        "chatFlavor": "Choose a creature within 5 ft and within 10 ft of a wall. Push it against that wall on a failure or 5 ft back on a success. End the restraint early if you move more than 10 ft away."}
+    note(infinity, "Both attacks spend at most your chosen CE modifier before discounts. Repel deals 2d8 per CE. Crush deals 3d8 per CE and applies restrained on failure. The GM resolves forced movement, solid surfaces and Maximum Output riders.")
+
+    red = S.get("Reversal Red", technique="Limitless")
+    blast = red["system"]["activities"]["douy3a4rcRjk6FVc"]
+    blast["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    part = dice(4, 8, ["force"], scale=2)
+    part["scaling"]["mode"] = "whole"
+    blast["damage"]["parts"] = [part]
+    cost(red, blast, 2, 2, "max(0, @jjk.cemod - 1)")
+    red["flags"]["jjk5e"]["ceModCaps"] = {blast["_id"]: 2}
+    blast["description"] = {"chatFlavor": "Launch on a failure: 20 ft per 2 CE. Launch on a success: 10 ft per 2 CE. On collision, resolve the remaining distance as falling damage and apply prone."}
+    note(red, "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The GM resolves launch distance and collision damage. Use Collision to apply prone.")
+
+
+TECHNIQUES["_limitless-force-scaling"] = limitless_force_scaling
+
+
+def ten_shadows_trial_ritual(S):
+    item = S.get("Trial", technique="Ten Shadows")
+    flags = item["flags"]["jjk5e"]
+    activities = item["system"]["activities"]
+    ritual_id = "GIb9Yt3s4aeTqp4K"
+    profiles = []
+    paid = {}
+    by_profile = {}
+    aliases = {"Mourning Tiger": "Mourn Tiger", "Mahoraga": "Divine General Mahoraga"}
+    for aid, source in flags["summons"].items():
+        name = source["name"]
+        roster_name = aliases.get(name, name)
+        paid[aid] = roster_name
+        profile = deepcopy(activities[aid]["profiles"][0])
+        profiles.append(profile)
+        by_profile[profile["_id"]] = roster_name
+    ritual = deepcopy(activities[next(iter(paid))])
+    ritual.update(_id=ritual_id, name="Begin a solo taming ritual (free)", sort=0, profiles=profiles, bonuses={},
+                  duration={"units": "spec", "special": "Until the ritual ends", "override": True},
+                  match={"proficiency": False, "disposition": False, "attacks": False, "saves": False, "ability": ""},
+                  description={"chatFlavor": "Place the untamed shikigami within 30 ft. Creatures within 50 ft of you participate. It attacks the nearest creature. Mark it tamed in the Ten Shadows roster only after a solo victory."})
+    activities[ritual_id] = ritual
+    flags["tenShadowsTrial"] = {"ritual": ritual_id, "paid": paid, "profiles": by_profile}
+    note(item, "Use the free ritual to place a hostile untamed shikigami. The GM judges participation and solo victory. Mark the chosen shikigami tamed in the roster before using the corresponding paid summon. The GM can override the roster for existing campaigns.")
+
+
+TECHNIQUES["_ten-shadows-trial-ritual"] = ten_shadows_trial_ritual
+
+
+def ten_shadows_fusion_plans(S):
+    well = S.get("Well’s Unknown Abyss", technique="Ten Shadows")
+    abyss = well["system"]["activities"]["hNJjLKYxQtIoCxkj"]
+    abyss["name"] = "Prepare altered shikigami (variable CE)"
+    abyss["activation"]["condition"] = "Select the base, alteration, size and quantity first"
+    cost(well, abyss, 0, 0.5)
+    well["flags"]["jjk5e"]["abyssFusion"] = abyss["_id"]
+    note(well, "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. From the card, the GM can prepare a separate sheet with the altered hit points, size and donor feature, place its unlinked tokens and register them. While any remain registered and active, unaltered shikigami are unavailable to the player.")
+
+    totality = S.get("Totality", technique="Ten Shadows")
+    plan = act(totality, "plan-totality", "utility", "Plan a Totality during a rest", range=RANGE_SELF, target=SELF)
+    totality["flags"]["jjk5e"]["totalityPlan"] = plan["_id"]
+    note(totality, "Choose a surviving non-Totality and one recorded fallen shikigami. Rabbit Escape and Mahoraga are ineligible. The preview calculates base statistics and future summoning cost. The GM may create a separate draft sheet, then confirms the one-hour rest ritual, applies the remaining features and damaging dice, and prepares the permanent profile. The two prebuilt summon activities keep their profiles.")
+
+
+TECHNIQUES["_ten-shadows-fusion-plans"] = ten_shadows_fusion_plans
+
+
+def light_manipulation_timing(S):
+    item = S.get("Light Manipulation", technique="Ten Shadows")
+    activities = item["system"]["activities"]
+    basic = activities["owERaLJRp4nQCRC0"]
+    basic["name"] = "Illuminate a visible shadow (4 CE)"
+    basic["range"] = {"units": "spec", "override": True}
+    basic["activation"]["condition"] = "Choose a creature whose shadow you can see"
+    basic["description"] = {"chatFlavor": "On a failed save, the creature is blinded until the end of your turn. Resolve the DC 15 concentration check for Shadow Storage."}
+    ridge = activities["9RB9GWZCe7RgRGt9"]
+    ridge["name"] = "Light Ridge (2 CE): against a melee attack"
+    ridge["activation"]["condition"] = "A melee attacker relying on sight within 10 ft makes an attack roll"
+    ridge["description"] = {"chatFlavor": "On a failed save, resolve the triggering attack as a miss and blind its attacker until this turn ends. Resolve the DC 15 concentration check for Shadow Storage."}
+    apply(ridge, "DP2DF3UP2G9hCl20")
+    flash = activities["fgxXZQ4ZSv8P6Qef"]
+    flash["description"] = {"chatFlavor": "Eject all Shadow Storage contents within 5 ft of the lit shadow. A blinded creature repeats its save at the start of each of its turns."}
+    for activity in (basic, ridge, flash):
+        activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] != "1pbcRJjj4RUqqeng"]
+    for effect in item["effects"]:
+        if effect["_id"] == "DP2DF3UP2G9hCl20":
+            effect["name"] = "Blinded (Light Ridge)"
+            effect["duration"] = {"rounds": 1}
+            effect["flags"].pop("dae", None)
+            effect["flags"]["jjk5e"]["lightRidgeTurn"] = True
+        elif effect["_id"] == "KT7wGvg7Kgm0b1IU":
+            effect["duration"] = {"rounds": 10, "seconds": 60}
+    note(item, item["flags"]["jjk5e"]["automationNotes"] + " For Light Ridge, the GM resolves the triggering attack as a miss on a failed save. The blindness expires when the combat turn in which it was applied ends. The basic flash targets a visible shadow.")
+
+
+TECHNIQUES["_light-manipulation-timing"] = light_manipulation_timing
+
+
+def antigravity_field_timing(S):
+    field = S.get("Antigravity", technique="Antigravity System")
+    main = field["system"]["activities"]["MMpYKCffDsrJ2Qfk"]
+    main["name"] = "Antigravity (3 CE; add CE with Lasting Field)"
+    main["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    main["target"]["template"].update(size="10 + 10 * max(0, @scaling - 1)",
+                                     height="30 + 20 * floor(min(@details.level, 3) / 3) + 50 * floor(min(@details.level, 11) / 11) + 100 * floor(min(@details.level, 18) / 18)")
+    main["duration"]["value"] = "max(1, @scaling)"
+    main["description"] = {"chatFlavor": "Centre on yourself and exclude yourself. A target can save only if there is a fixed object within reach. With Boosted System, creatures below your CE DC in Dexterity cannot make that save."}
+    cost(field, main, 3, 1, "max(0, @jjk.cemod * floor(min(@details.level, 11) / 11))")
+    field["flags"]["jjk5e"]["antigravityField"] = main["_id"]
+    for effect in field["effects"]:
+        if effect["_id"] in ("efK8Ra4MD7gaP9TE", "FBfJWDmE7rhnrQPH"):
+            effect["flags"]["jjk5e"]["antigravityFieldDuration"] = True
+    note(field, "Lasting Field scales the radius and duration on this cast. The GM selects eligible creatures, checks fixed objects and Sweeping Gravity, and adjudicates lifting, collisions and fall damage. Apply Disorienting Gravity and Nauseating Gravity to the lifted targets through their follow-ups or Midi-QOL.")
+
+    boosted = S.get("Boosted System", technique="Antigravity System")
+    lasting = boosted["system"]["activities"]["Yqj6r63O9Ffq54ux"]
+    lasting["name"] = "Lasting Field (scale the Antigravity cast)"
+    lasting["activation"]["condition"] = "Choose extra CE when casting Antigravity"
+    lasting["consumption"]["scaling"] = {"allowed": False, "max": ""}
+    free(boosted, lasting)
+    note(boosted, "Lasting Field adds 10 ft to the radius and one round per extra CE on the Antigravity activity. Sweeping Gravity and the falling trajectory are GM adjudication. Hard Fall uses d12.")
+
+    gravity = S.get("Gravity Field", technique="Antigravity System")
+    fall = gravity["system"]["activities"]["OuJ0Q9ywU3SspZxe"]
+    fall["target"]["affects"]["count"] = "1 + @prof"
+    fall["description"] = {"chatFlavor": "Select yourself and up to your proficiency bonus of falling creatures within 120 ft. Their descent is 60 ft per round and landing deals no fall damage."}
+
+    shield = S.get("Antigravity Shield", technique="Antigravity System")
+    for effect in shield["effects"]:
+        for change in effect["changes"]:
+            if change["key"].startswith("system.traits.dm.amount."):
+                change["value"] = "-(@jjk.cemod + @details.level)"
+
+    zero = S.get("Domain Expansion: Zero Gravity", technique="Antigravity System")
+    pulse = next(activity for activity in zero["system"]["activities"].values() if activity["name"].startswith("Initiative 20:"))
+    pulse["target"]["affects"]["type"] = "creature"
+    pulse["description"] = {"chatFlavor": "Choose affected targets. They fail the saves from Antigravity. The GM resolves this pulse without rolling those saves."}
+    for effect in zero["effects"]:
+        if effect["name"].startswith("Zero Gravity: fails saves"):
+            effect["changes"] = []
+    note(zero, "At initiative 20 choose creatures in the domain. Resolve Antigravity without rolling its saves for those creatures. Other Dexterity and Constitution saves are rolled normally.")
+    for name, page in (("Antigravity", "53"), ("Gravity Field", "54"), ("Antigravity Shield", "54"),
+                       ("Boosted System", "54"), ("Domain Expansion: Zero Gravity", "54")):
+        item = S.get(name, technique="Antigravity System")
+        item["system"]["source"]["page"] = page
+        mark(item, "partial")
+
+
+TECHNIQUES["_antigravity-field-timing"] = antigravity_field_timing
+
+
+def faceless_god_corruption(S):
+    technique = "Faceless God"
+    madness = S.get("Madness Inducement", technique=technique)
+    activities = madness["system"]["activities"]
+    aura = activities["bNsokXCoOhCb9NUg"]
+    aura.pop("save", None)
+    aura["range"], aura["target"] = RANGE_SELF, SELF
+    aura["duration"] = {"value": "1", "units": "minute", "override": True}
+    aura["description"] = {"chatFlavor": "Choose any creatures immune to this activation. At the end of each eligible creature's turn, use the +5% activity if it is within 60 ft and can see you."}
+    for effect in madness["effects"]:
+        if effect["_id"] == "M8VgNOXmtFhtfene":
+            effect["changes"] = []
+            effect["duration"] = {"rounds": 10, "seconds": 60}
+            effect["flags"]["jjk5e"]["madnessInducement"] = True
+        elif effect["_id"] == "oR2sPOMAWdelYYRZ":
+            effect["flags"]["jjk5e"]["madnessCap"] = True
+    activities["J2PhiePWYSQxYhfD"]["name"] = "Aura: add 5% Mental Corruption"
+    activities["J2PhiePWYSQxYhfD"]["range"] = _r(60)
+    for aid, percentage in (("vdJyba9ehdAgjzig", 10), ("NQxJYTUo9OjM62fr", 25)):
+        activities[aid]["name"] = f"Add {percentage}% Mental Corruption (manual adjustment)"
+    paranoia = activities["iV8twkqhTFXX2huT"]
+    paranoia["name"] = "Paranoia: use the affected creature's JJK panel"
+    paranoia.pop("roll", None)
+    recovery = activities["nv0GCDZBAV6BOylh"]
+    recovery["range"], recovery["target"] = {"units": "spec", "override": True}, one_creature()
+    recovery["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    recovery["activation"]["condition"] = "Confirm the affected creature has no line of sight to you"
+    recovery["description"] = {"chatFlavor": "At the start of the affected creature's turn, roll its Wisdom save. On a success, use Reduce Mental Corruption by 5%."}
+    note(madness, "Activate the one-minute timer on yourself. The GM and players adjudicate sight and exemptions. Use the aura's +5% follow-up for eligible targets. Roll Paranoia from the affected creature's JJK panel. From the source's sheet, target that creature with the Wisdom save for recovery. Long-rest cleansing is adjudicated by the GM.")
+    madness["system"]["source"]["page"] = "140–141"
+    mark(madness, "partial")
+
+    obsession = S.get("Obsession and Insanity", technique=technique)
+    random_move = obsession["system"]["activities"]["NGTqV07N53HHPuSf"]
+    random_move["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    random_move["description"] = {"chatFlavor": "When the affected creature starts its turn with at least 90% corruption, it makes the save. The GM resolves movement in a random direction on a failure."}
+    obsession["system"]["source"]["page"] = "141"
+    mark(obsession, "partial")
+
+    face = S.get("Face of Wisdom", technique=technique)
+    face["system"]["source"].update(book="CT Reversals", page="21")
+    face["system"]["activities"]["3O1JYTxWlbNuFZgX"]["description"] = {
+        "chatFlavor": "Include yourself and select creatures within 30 ft that can see you. End your Madness Inducement before activating the reversal."
+    }
+    note(face, "Select yourself and creatures that can see you. The GM resolves sight and prevents overlap with Madness Inducement.")
+    mark(face, "partial")
+
+
+TECHNIQUES["_faceless-god-corruption"] = faceless_god_corruption
+
+
+def shadow_killer_resolution(S):
+    technique = "Shadow Killer"
+    strike = S.get("Shadow Strike", technique=technique)
+    activities = strike["system"]["activities"]
+    damage = activities["HlmIkdzNN0hw6cen"]
+    damage["name"] = "Shadow Strike (1 CE): necrotic bonus on hit"
+    damage.pop("useConditionText", None)
+    damage["damage"]["parts"][0]["custom"]["formula"] = damage["damage"]["parts"][0]["custom"]["formula"].replace(CEMOD, "@jjk.cemod")
+    damage["description"] = {"chatFlavor": "Use with one attack against a visible shadow. Unaware targets are hit automatically. An aware target first makes the Dexterity save. On a hit, change the original attack's damage to necrotic and add this bonus. Compare the attack roll to passive Perception to resolve awareness."}
+    aware = activities["48ScpBXiNZWdB6O3"]
+    aware["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    note(strike, "The GM adjudicates shadow visibility, awareness, automatic hits and conversion of the original attack's damage. The separate damage roll is only the necrotic bonus, using the chosen CE ability.")
+    strike["system"]["source"]["page"] = "222"
+    mark(strike, "partial")
+
+    mortality = S.get("Shadows of Mortality", technique=technique)
+    activity = mortality["system"]["activities"]["11e01xD5dgvWWq2W"]
+    activity["effects"] = []
+    activity["description"] = {"chatFlavor": "Resolve one free Shadow Strike. Its hit is critical if the target has yet to take a turn in this combat or is surprised. Do not roll Black Flash. This activation pays for the strike; do not spend CE on Shadow Strike again."}
+    mortality["effects"] = [effect for effect in mortality["effects"] if effect["_id"] != "N20wjUD8IsMXPcvh"]
+    mortality["system"]["source"]["page"] = "223"
+    note(mortality, "The usual JJK free-action limit applies in combat. Resolve the original attack, the Shadow Strike bonus, the conditional critical and the Black Flash exception at the table.")
+    mark(mortality, "partial")
+
+    domain = S.get("Domain Expansion: Zero Hour", technique=technique)
+    pulse = domain["system"]["activities"]["uNcUpSwyi7pjPVQy"]
+    pulse["name"] = "Initiative 20: Shadow Strike bonus for three creatures"
+    pulse["target"]["affects"]["type"] = "creature"
+    pulse["damage"]["parts"][0] = dice(None, None, ["necrotic"])
+    pulse["damage"]["parts"][0]["custom"] = {"enabled": True, "formula": "4 * @jjk.cemod"}
+    pulse["description"] = {"chatFlavor": "At initiative 20 choose three creatures in the domain. Resolve the full Shadow Strike for each creature with the actual attack's necrotic damage and this bonus."}
+    domain["system"]["source"]["page"] = "223"
+    note(domain, "The GM chooses the three creatures, checks the domain and resolves the original attack damage. The pulse rolls the Shadow Strike bonus.")
+    mark(domain, "partial")
+
+    merciful = S.get("Merciful Shadow", technique=technique)
+    heal = merciful["system"]["activities"]["4GIP7jlbxOCUYosw"]
+    heal["name"] = "Merciful Shadow (on hit, 2 CE): bonus healing"
+    heal["healing"]["custom"]["formula"] = "(1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * @jjk.cemod"
+    heal["description"] = {"chatFlavor": "On a hit against a shadow within reach, heal the target with the actual attack damage roll plus this bonus."}
+    merciful["system"]["source"].update(book="CT Reversals", page="39")
+    note(merciful, "Replace the damage of the triggering attack with healing equal to its actual roll plus this CE modifier bonus.")
+    mark(merciful, "partial")
+
+    release = S.get("Shadow Release", technique=technique)
+    bonus = release["system"]["activities"]["jwGAvYjpOP58OqlB"]
+    bonus["roll"]["formula"] = "1d20 + @jjk.cemod + @prof"
+    full = act(release, "advantage", "utility", "Shadow Release (2 CE): CE check with advantage",
+               range=_r(10), target=one_creature(),
+               roll={**bonus["roll"], "formula": "2d20kh + @jjk.cemod + @prof"})
+    full["activation"]["condition"] = "Full turn: Action + Bonus Action + Movement"
+    full["description"] = bonus["description"] = {"chatFlavor": "Roll against the DC of the selected creature's bindings. On a success the GM removes the bindings."}
+    cost(release, full, 2)
+    release["system"]["source"].update(book="CT Reversals", page="39")
+    note(release, "Use the bonus action for a normal CE check, or spend your full turn for advantage. Resolve binding DC and removal at the table.")
+    mark(release, "partial")
+
+
+TECHNIQUES["_shadow-killer-resolution"] = shadow_killer_resolution
+
+
+def faceless_god_followups(S):
+    technique = "Faceless God"
+    enhancement = S.get("Madness Enhancement", technique=technique)
+    hit = enhancement["system"]["activities"]["G0keUGeOLwqn2zt8"]
+    hit.pop("useConditionText", None)
+    hit["description"] = {"chatFlavor": "Confirm a melee hit while Madness Inducement is active. Apply 5% corruption plus 5% per additional CE spent, up to your proficiency bonus in additional CE."}
+    hit["activation"]["condition"] = "Once per turn after a confirmed melee hit"
+    enhancement["flags"]["jjk5e"]["facelessActivities"] = {"enhancement": hit["_id"]}
+    for effect in enhancement["effects"]:
+        if effect["_id"] == "mIzA0FWfaVdVE6cE":
+            effect["flags"]["jjk5e"].update(mentalCorruption=5, madnessCap=True, madnessPerStep=5)
+    enhancement["system"]["source"]["page"] = "141"
+    note(enhancement, "Use after a confirmed melee hit while Madness Inducement is active. CE scaling increases the corruption applied to the chosen target. The normal cap still applies.")
+    mark(enhancement, "partial")
+
+    rumination = S.get("Maximum: Rumination", technique=technique)
+    save = rumination["system"]["activities"]["jKkmtNfACcxkLF9P"]
+    save["activation"]["condition"] = "One visible creature already afflicted by your madness"
+    save["range"], save["target"] = _r(30), one_creature()
+    save["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    save["damage"]["parts"] = [dice(1, 10, ["psychic"])]
+    save["consumption"]["scaling"] = {"allowed": False, "max": ""}
+    cost(rumination, save, 6)
+    rumination["flags"]["jjk5e"]["facelessActivities"] = {"rumination": save["_id"]}
+    save["description"] = {"chatFlavor": "Use the chosen target's corruption percentage at casting. On a failed Intelligence save, deal 1d10 psychic per full 10%. A target above 50% rolls this save with disadvantage."}
+    rumination["system"]["source"]["page"] = "141"
+    note(rumination, "Choose one visible creature afflicted by your madness. The activity card records its corruption at casting and supplies the damage and disadvantage to its linked rolls.")
+    mark(rumination, "partial")
+
+    theia = S.get("Domain Expansion: Theia Mania", technique=technique)
+    pulse = theia["system"]["activities"]["GmskdMZJdpCHmFhL"]
+    pulse["name"] = "Initiative 20: +5% corruption to chosen creatures"
+    pulse["target"]["affects"]["type"] = "creature"
+    pulse["description"] = {"chatFlavor": "Choose any creatures within this domain. At initiative 20 they gain 5% corruption. While inside the domain, apply a −1 penalty to rolls per full 10% corruption."}
+    theia["flags"]["jjk5e"]["facelessActivities"] = {"theia": pulse["_id"]}
+    theia["system"]["source"]["page"] = "142"
+    note(theia, "Use the pulse at initiative 20 on selected creatures inside Theia Mania. The GM applies the roll penalty while affected creatures remain inside.")
+    mark(theia, "partial")
+
+
+TECHNIQUES["_faceless-god-followups"] = faceless_god_followups
+
+
+def shadow_killer_binding_and_stealth(S):
+    technique = "Shadow Killer"
+    strike = S.get("Shadow Strike", technique=technique)
+    illusion = act(strike, "minor-illusion", "utility", "Minor Illusion through your shadow", "action",
+                   range=_r(5), duration={"value": "1", "units": "minute", "override": True},
+                   target={"override": True})
+    illusion["description"] = {"chatFlavor": "Create a sound or an image of an object through your shadow within 5 ft. The image fits in a 5-ft cube. The illusion ends after one minute, when dismissed as an action, or when you cast it again."}
+    free(strike, illusion)
+
+    binding = S.get("Dark Binding", technique=technique)
+    pin = binding["system"]["activities"]["Zcv5CmDFLDrHq7ee"]
+    pin.pop("useConditionText", None)
+    pin["name"] = "Pin a shadow (3 CE): replace weapon damage"
+    pin["range"] = {"units": "spec", "override": True}
+    pin["activation"]["condition"] = "A weapon attack hits the selected creature's shadow"
+    pin["description"] = {"chatFlavor": "Replace the damage of the triggering attack with pinning the creature's shadow. Leave the weapon in place. The pin ends when a creature uses an attack to remove the weapon."}
+    grappled, restrained = "sGr1hR1sx7T8Er5y", "hsZouxHB9LTtRdUX"
+    pin["effects"] = []
+    binding["effects"] = [effect for effect in binding["effects"] if effect["_id"] != grappled]
+    for effect in binding["effects"]:
+        if effect["_id"] == restrained:
+            effect["name"] = "Dark Binding (shadow pinned)"
+            effect["statuses"] = ["grappled", "restrained"]
+            effect["flags"]["jjk5e"]["darkBinding"] = True
+            effect["description"] = "<p>The weapon holds the target in place. Remove this effect after the weapon is removed as an attack.</p>"
+    binding["system"]["source"]["page"] = "223"
+    binding["flags"]["jjk5e"]["shadowAttack"] = {pin["_id"]: "binding"}
+    note(binding, "Declare Dark Binding with a weapon attack against a shadow. Before resolving damage, confirm the outcome and exact weapon. On a hit the GM applies the pin from the card. Leave the weapon in place and have the GM delete the effect after an attack removes it.")
+    mark(binding, "partial")
+
+    steps = S.get("Void Steps", technique=technique)
+    activities = steps["system"]["activities"]
+    trail = activities["fGhCrm4JNr846uYP"]
+    trail["duration"] = {"value": "1", "units": "hour", "concentration": True, "override": True}
+    trail["target"]["affects"] = {"type": "creature", "choice": True}
+    trail["description"] = {"chatFlavor": "Choose creatures within 30 ft, including yourself if desired. Each gains +10 to Dexterity (Stealth) and leaves no nonmagical trail while affected."}
+    hide = activities["YgXQZUcwA6N7kZuc"]
+    hide["name"] = "After Hide in dim light or darkness: become invisible"
+    hide["activation"]["condition"] = "After taking the Hide action in dim light or darkness"
+    hide["description"] = {"chatFlavor": "The effect ends when you attack or use a technique. Remove it if you enter bright light."}
+    end = act(steps, "end-invisibility", "utility", "End Void Steps invisibility", range=RANGE_SELF, target=SELF)
+    free(steps, end)
+    steps["flags"]["jjk5e"]["voidStepsHide"] = hide["_id"]
+    for effect in steps["effects"]:
+        if effect["_id"] == "7iV76RQuDuBBE9qM":
+            effect["flags"].pop("dae", None)
+            effect["flags"]["jjk5e"]["voidStepsInvisible"] = True
+            effect["description"] = "<p>Ends after an attack, after using a technique, or upon entering bright light.</p>"
+        elif effect["_id"] == "LQOpXmQkMQA0kGRj":
+            effect["name"] = "Void Steps (200 ft darkvision)"
+            effect["description"] = "<p>Within 200 ft, you can also see through magical darkness. The GM adjudicates that exception for the scene.</p>"
+        elif effect["_id"] == "Ex5W8tUvIJ5ie3eG":
+            effect["duration"] = {"rounds": 600, "seconds": 3600}
+    steps["system"]["source"]["page"] = "223"
+    note(steps, "Pass Without Trace requires concentration for up to one hour. Confirm lighting and that you took Hide before applying Void Steps invisibility. Use End Void Steps invisibility when entering bright light. The GM adjudicates vision through magical darkness and tracking.")
+    mark(steps, "partial")
+
+
+TECHNIQUES["_shadow-killer-binding-and-stealth"] = shadow_killer_binding_and_stealth
+
+
+def wisdom_and_zero_hour(S):
+    face = S.get("Face of Wisdom", technique="Faceless God")
+    active = face["system"]["activities"]["3O1JYTxWlbNuFZgX"]
+    active["name"] = "Activate Face of Wisdom (6 CE)"
+    active["range"], active["target"] = RANGE_SELF, SELF
+    active["duration"] = {"value": "2", "units": "minute", "concentration": False, "override": True}
+    active["effects"] = []
+    active["description"] = {"chatFlavor": "Gain protection for two minutes. Use Share Face of Wisdom to select other creatures within 30 ft who can see you."}
+    share = act(face, "share-wisdom", "utility", "Share Face of Wisdom", range=_r(30),
+                target={"affects": {"type": "creature", "choice": True}, "override": True})
+    share["description"] = {"chatFlavor": "Select creatures within 30 ft who can see you. They gain the protection for the remaining duration of your Face of Wisdom."}
+    share["activation"]["condition"] = "While your Face of Wisdom is active"
+    benefit = "Cye6hEK4uNQzlRcI"
+    apply(share, benefit)
+    face["flags"]["jjk5e"]["facelessActivities"] = {"wisdom": active["_id"], "shareWisdom": share["_id"]}
+    for effect in face["effects"]:
+        if effect["_id"] == benefit:
+            effect["duration"] = {"seconds": 120}
+            effect["flags"]["jjk5e"]["faceOfWisdom"] = True
+    note(face, "Face of Wisdom and Madness Inducement are mutually exclusive. The caster is protected on activation. Use Share Face of Wisdom for the chosen creatures, and confirm that each can see the caster.")
+    mark(face, "partial")
+
+    madness = S.get("Madness Inducement", technique="Faceless God")
+    madness["flags"]["jjk5e"]["facelessActivities"] = {
+        "madness": "bNsokXCoOhCb9NUg", "aura": "J2PhiePWYSQxYhfD"
+    }
+
+    zero = S.get("Domain Expansion: Zero Hour", technique="Shadow Killer")
+    pulse = zero["system"]["activities"]["uNcUpSwyi7pjPVQy"]
+    zero["flags"]["jjk5e"]["zeroHourPulse"] = pulse["_id"]
+    pulse["description"] = {"chatFlavor": "At initiative 20 choose up to three creatures within the active domain. Their shadows are visible from anywhere inside it. Resolve the triggering attack damage as necrotic and add this Shadow Strike bonus."}
+    note(zero, "The initiative-20 pulse accepts up to three eligible creatures in this opening. The GM resolves the complete Shadow Strike, including the damage of the chosen attack, and applies the domain's shadow visibility.")
+    mark(zero, "partial")
+
+
+TECHNIQUES["_wisdom-and-zero-hour"] = wisdom_and_zero_hour
+
+
+def madness_removal_and_theia(S):
+    technique = "Faceless God"
+    madness = S.get("Madness Inducement", technique=technique)
+    info = madness["flags"]["jjk5e"]["automationNotes"]
+    madness["flags"]["jjk5e"]["automationNotes"] = info.split(" Long-rest cleansing")[0].split(" At 25% rooted corruption")[0] + (
+        " At 25% rooted corruption, completing a long rest offers a Wisdom save to let normal recovery reach 0%. "
+        "Use the source's recorded CE DC or have the GM set it for older effects.")
+
+    theia = S.get("Domain Expansion: Theia Mania", technique=technique)
+    for effect in theia["effects"]:
+        if effect["_id"] == "I4QnEBH2hYN5Ebnl":
+            effect["flags"]["jjk5e"]["mentalCorruption"] = 5
+    pulse = theia["system"]["activities"]["GmskdMZJdpCHmFhL"]
+    pulse["description"] = {"chatFlavor": "At initiative 20, choose creatures inside Theia Mania to add 5% corruption. Native rolls made within the domain suffer −1 per full 10% corruption."}
+    note(theia, "Use the pulse at initiative 20. Native dnd5e rolls made inside this domain apply the corruption penalty. The GM adjudicates raw rolls outside that workflow.")
+
+
+TECHNIQUES["_madness-removal-and-theia"] = madness_removal_and_theia
+
+
+def obsession_and_insanity(S):
+    item = S.get("Obsession and Insanity", technique="Faceless God")
+    reminder = act(item, "NGTqV07N53HHPuSf", "utility", "90%: roll from the affected creature's JJK panel",
+                   range=RANGE_SELF, target=SELF)
+    reminder["description"] = {"chatFlavor": "The affected creature makes one Wisdom save at the start of its turn. On a failure the JJK panel rolls a random direction. The GM determines how far the creature moves and resolves obstacles."}
+    item["effects"] = [effect for effect in item["effects"] if effect["_id"] != "247FOb1o9G9vRCYX"]
+    item["system"]["source"]["page"] = "140–141"
+    note(item, "At 50% corruption, concentration ends and activities that require it are blocked. At 90%, use the affected creature's JJK panel to roll its Wisdom save and, on a failure, a direction. The GM adjudicates the movement.")
+    mark(item, "partial")
+
+
+TECHNIQUES["_obsession-and-insanity"] = obsession_and_insanity
+
+
+def shadow_killer_weapon_resolution(S):
+    technique = "Shadow Killer"
+    strike = S.get("Shadow Strike", technique=technique)
+    action = act(strike, "HlmIkdzNN0hw6cen", "utility", "Shadow Strike (1 CE): necrotic attack", target=one_creature())
+    action["description"] = {"chatFlavor": "Select a creature whose shadow you can see. An unaware target is hit automatically. An aware target rolls the separate Dexterity save first. On a hit, use the chosen weapon or unarmed attack's full damage as necrotic and add the CE bonus. Resolve awareness against passive Perception."}
+    strike["flags"]["jjk5e"]["shadowAttack"] = {action["_id"]: "strike"}
+    cost(strike, action, 1)
+    note(strike, "Resolve shadow visibility, the Dexterity save, the hit and awareness at the table. On a hit the card uses the selected attack's damage with a necrotic total and the chosen CE modifier bonus.")
+
+    mortality = S.get("Shadows of Mortality", technique=technique)
+    action = mortality["system"]["activities"]["11e01xD5dgvWWq2W"]
+    action["description"] = {"chatFlavor": "Resolve Shadow Strike's hit against a visible shadow with the GM. Select the original weapon or unarmed attack to calculate its necrotic damage. This pays for the strike. Do not roll Black Flash."}
+    mortality["flags"]["jjk5e"]["shadowAttack"] = {action["_id"]: "mortality"}
+    note(mortality, "Resolve the hit and awareness at the table. The module rolls the selected weapon or unarmed attack's damage and adds the Shadow Strike bonus. Surprise and targets yet to act in round 1 set a critical for this roll only.")
+
+    merciful = S.get("Merciful Shadow", technique=technique)
+    action = act(merciful, "4GIP7jlbxOCUYosw", "utility", "Merciful Shadow (2 CE): heal from the attack", target=one_creature())
+    action["description"] = {"chatFlavor": "Choose the shadow in reach. Resolve the attack roll with the GM. On a hit, the module rolls the selected weapon or unarmed attack's damage without applying it, and adds the healing bonus."}
+    merciful["flags"]["jjk5e"]["shadowAttack"] = {action["_id"]: "merciful"}
+    cost(merciful, action, 2)
+    note(merciful, "Confirm the original hit at the table before applying damage. The card reports the healing from the selected weapon or unarmed attack's roll plus the chosen CE modifier bonus. Apply that healing to the target.")
+
+    zero = S.get("Domain Expansion: Zero Hour", technique=technique)
+    pulse = act(zero, "uNcUpSwyi7pjPVQy", "utility", "Initiative 20: full Shadow Strike for up to three creatures",
+                target={"affects": {"type": "creature", "count": "3", "choice": True}, "override": True})
+    pulse["description"] = {"chatFlavor": "Choose up to three creatures inside Zero Hour. Roll the selected weapon or unarmed attack once. Each chosen creature takes that damage as necrotic plus four times your CE modifier."}
+    zero["flags"]["jjk5e"]["shadowAttack"] = {pulse["_id"]: "zero"}
+    free(zero, pulse)
+    note(zero, "Use the pulse at initiative 20. Choose the weapon or unarmed attack whose damage the pulse uses. Apply the card's full necrotic result to each eligible creature. The GM adjudicates the domain's shadow visibility.")
+
+
+TECHNIQUES["_shadow-killer-weapon-resolution"] = shadow_killer_weapon_resolution
+
+
+def true_mutual_love(S):
+    domain = S.get("Domain Expansion: True Mutual Love", technique="Vengeful Spirit Manipulation")
+    pulse = domain["system"]["activities"]["yoaWIwKA6Doz07c7"]
+    domain["flags"]["jjk5e"]["trueMutualLovePulse"] = pulse["_id"]
+    pulse["description"] = {"chatFlavor": "At initiative 20, choose one available copied technique. Its extra action affects all hostile creatures inside the barrier. Use the GM button for supported instantaneous attacks, saves or damage. Resolve other copies at the table."}
+    note(domain, "Innate technique activities cost no CE while the caster is inside this active domain. The pulse grants one extra activation at initiative 20. The GM card casts a supported instantaneous copy against eligible hostiles and deducts one use of it. Resolve other copies at the table.")
+    mark(domain, "partial")
+
+
+TECHNIQUES["_true-mutual-love"] = true_mutual_love
+
+
+def stronger_bond_updates(S):
+    item = S.get("Stronger Bond", technique="Vengeful Spirit Manipulation")
+    config = act(item, "choose-bond-abilities", "utility", "Choose two spirit abilities for Stronger Bond", "special",
+                 range=RANGE_SELF, target=SELF)
+    free(item, config)
+    item["flags"]["jjk5e"]["strongerBondConfig"] = config["_id"]
+    note(item, "Choose two different abilities. Future manifestations add 2 to those scores and their maximums and gain temporary HP equal to half your current HP. Your CE ability score and maximum gain 2 while a full manifestation is registered.")
+
+
+TECHNIQUES["_stronger-bond-updates"] = stronger_bond_updates
+
+
+def garden_shikigami_copies(S):
+    item = S.get("Domain Expansion: Chimera Shadow Garden", technique="Ten Shadows")
+    copies = act(item, "garden-shikigami-copies", "utility", "Shikigami Clones: quote and request placement", "special",
+                 range=RANGE_SELF, target=SELF)
+    free(item, copies)
+    item["flags"]["jjk5e"]["gardenCopies"] = copies["_id"]
+    copies["description"] = {"chatFlavor": "Within the active domain, choose a tamed shikigami and pay its normal CE cost per copy. The GM places the tokens on your turn. The number you create this turn cannot exceed your CE modifier. Mahoraga is unavailable."}
+    text = item["flags"]["jjk5e"]["automationNotes"].split(" Normal shikigami cost no CE", 1)[0]
+    note(item, text + " Normal shikigami cost no CE in this domain. Use Shikigami Clones to quote the original price per copy and have the GM place the requested copies inside the domain. Copies use the selected native summon profile and do not mark the original as lost.")
+
+
+TECHNIQUES["_garden-shikigami-copies"] = garden_shikigami_copies
+
+
+def zero_gravity_pulse(S):
+    domain = S.get("Domain Expansion: Zero Gravity", technique="Antigravity System")
+    pulse = domain["system"]["activities"]["G9mWyVQedGmr7fiN"]
+    pulse["effects"] = []
+    pulse["description"] = {"chatFlavor": "At initiative 20 choose creatures within Zero Gravity. The GM applies Antigravity without rolling its saves for those creatures. Adjudicate movement, collisions and falls at the table."}
+    release = act(domain, "release-zero-gravity", "utility", "Release Antigravity", "special",
+                  range={"units": "spec", "override": True},
+                  target={"affects": {"type": "creature", "choice": True}, "override": True})
+    release["description"] = {"chatFlavor": "Select any creatures lifted by this opening, or clear your selection to release all. The GM resolves the falls."}
+    free(domain, release)
+    domain["flags"]["jjk5e"]["zeroGravityActivities"] = {pulse["_id"]: "pulse", release["_id"]: "release"}
+    domain["effects"] = [effect for effect in domain["effects"] if effect["_id"] != "QkxEcQk4xnYaz5kg"]
+    lift = next(effect for effect in domain["effects"] if effect["_id"] == "oxRG3NiWrZZJXKQN")
+    lift["duration"] = {}
+    lift["changes"] = [{"key": "flags.midi-qol.disadvantage.attack.all", "mode": 0, "value": "1", "priority": 20}]
+    lift["description"] = "<p>Zero Gravity lifts the creature until released or the effect ends. If disoriented, it attacks with disadvantage and cannot concentrate.</p>"
+    lift["flags"].pop("dae", None)
+    lift["flags"]["jjk5e"]["zeroGravityRole"] = "lift"
+    stun_id = fx(domain, "zero-nausea", "Nauseated (Zero Gravity)", rounds=1, statuses=["stunned"], special=["turnEnd"],
+                 desc="Stunned until the end of the creature's next turn if the caster has Boosted System.")
+    stun = next(effect for effect in domain["effects"] if effect["_id"] == stun_id)
+    stun["flags"]["jjk5e"]["zeroGravityRole"] = "stun"
+    note(domain, "At initiative 20, select creatures inside the active domain. The GM card applies Antigravity without its saves. Gravity Field adds disorientation and Boosted System adds nausea. Release selected creatures at will, or release all without a selection. Adjudicate movement and fall damage at the table.")
+
+
+TECHNIQUES["_zero-gravity-pulse"] = zero_gravity_pulse
+
+
+def antigravity_shield_ally(S):
+    item = S.get("Antigravity Shield", technique="Antigravity System")
+    own = item["system"]["activities"]["HHt4hG5MQzCTafuK"]
+    own["activation"]["condition"] = "When you are attacked"
+    other = act(item, "shield-other-creature", "utility", "Shield another creature while dodging (2 CE)", "reaction",
+                range=_r(5), target=one_creature())
+    other["activation"]["condition"] = "While dodging, when another creature within 5 ft is attacked"
+    other["description"] = {"chatFlavor": "Select the attacked creature within 5 ft. Use while taking the Dodge action. The protected creature uses the caster's CE modifier and level for the reduction."}
+    effect_id = "5P7AuD74LypsHJor"
+    apply(other, effect_id)
+    cost(item, other, 2)
+    item["flags"]["jjk5e"]["antigravityShieldAlly"] = other["_id"]
+    shield = next(effect for effect in item["effects"] if effect["_id"] == effect_id)
+    shield["flags"]["jjk5e"]["antigravityShield"] = True
+    for change in shield["changes"]:
+        if change["key"].startswith("system.traits.dm.amount."):
+            change["value"] = "-(JJKORIGINCEMOD + JJKORIGINLEVEL)"
+    note(item, "Use the self reaction when attacked. While dodging, target another attacked creature within 5 ft with the separate reaction. Damage reduction uses the caster's CE modifier and level and excludes psychic damage. Attacks against the protected creature have disadvantage until the start of the caster's next turn.")
+
+
+TECHNIQUES["_antigravity-shield-ally"] = antigravity_shield_ally
+
+
+def antigravity_sweeping_and_light_fall(S):
+    field = S.get("Antigravity", technique="Antigravity System")
+    note(field, "Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below the caster's CE save DC automatically fail the field's Dexterity save. The GM handles fixed objects, targets, elevation, collisions and falls. Resolve Disorienting Gravity and Nauseating Gravity through their existing activities.")
+    boosted = S.get("Boosted System", technique="Antigravity System")
+    note(boosted, "Sweeping Gravity applies to the Antigravity field. Dexterity scores below your CE save DC fail automatically. Lasting Field scales the radius and duration of the cast, and Hard Fall uses d12s.")
+    gravity = S.get("Gravity Field", technique="Antigravity System")
+    fall = gravity["system"]["activities"]["OuJ0Q9ywU3SspZxe"]
+    gravity["flags"]["jjk5e"]["lightFallActivity"] = fall["_id"]
+    fall["description"] = {"chatFlavor": "Select yourself and up to your proficiency bonus in other falling creatures within 120 ft. They fall at 60 feet per round and take no falling damage when they land."}
+    effect_id = fall["effects"][0]["_id"]
+    effect = next(effect for effect in gravity["effects"] if effect["_id"] == effect_id)
+    fall["duration"] = {"units": "spec", "override": True}
+    effect["duration"] = {}
+    effect["description"] = "<p>Fall at 60 feet per round and take no fall damage when you land. Remove this effect after landing.</p>"
+    effect["flags"]["jjk5e"]["lightFall"] = True
+    note(gravity, "Light Fall validates the caster and up to their proficiency bonus in other creatures within 120 feet. Move falling creatures at 60 feet per round. In dnd5e versions with typed falling damage, applying that damage honors the effect's immunity and ends the effect. For other landings, the GM removes it after landing.")
+
+
+TECHNIQUES["_antigravity-sweeping-and-light-fall"] = antigravity_sweeping_and_light_fall
+
+
+def auspicious_beast_rule_fixes(S):
+    kaichi = S.get("Auspicious Beast #1: Kaichi")
+    horn = kaichi["system"]["activities"]["hWdEU61tFCDYEOJ5"]
+    horn["attack"].update({"ability": "none", "flat": True, "bonus": "@jjk.ceattack"})
+    note(kaichi, "Summon Kaichi for 1 CE and use the extra melee CE attack while the horn is active. Resolve its once-per-turn limit at the table.")
+    mark(kaichi, "partial")
+
+    reiki = S.get("Auspicious Beast #2: Reiki")
+    kirin = S.get("Auspicious Beast #3: Kirin")
+    speed, ward = (next(e for e in reiki["effects"] if e["_id"] == eid)
+                   for eid in ("Ab7dRegtMAborneb", "Q3CGcJx8QVdaAzhk"))
+    root = next(e for e in kirin["effects"] if e["_id"] == "jWIWCXpbf7sIHGKE")
+    for effect, expiry, rounds in [(speed, "end", 2), (ward, "start", 1), (root, "start", 1)]:
+        effect["flags"]["jjk5e"]["auspiciousTurnExpiry"] = expiry
+        effect["flags"].pop("dae", None)
+        effect["duration"] = {"rounds": rounds}
+    if not any(change["key"] == "system.attributes.movement.burrow" for change in speed["changes"]):
+        speed["changes"].append({"key": "system.attributes.movement.burrow", "mode": 1, "value": "2", "priority": 20})
+    note(reiki, "Spend 1 CE as a bonus action to double movement until the end of your next turn, or 2 CE as a reaction for +5 AC until the start of your next turn.")
+    note(kirin, "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn. The GM ignores exhaustion while you still have temporary HP from this Kirin use.")
+    mark(kirin, "partial")
+
+    ryu = S.get("Auspicious Beast #4: Ryu")
+    landing = ryu["system"]["activities"]["bNBcgNDbBlDvJeU3"]
+    landing["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    landing["description"] = {"chatFlavor": "Place Ryu within 30 feet. If a creature occupies the landing spot, resolve its Strength save against your CE save DC. Ryu lasts up to 10 minutes or until you fall unconscious, and defends itself unless commanded. After destruction, Ryu is unavailable for 10 minutes."}
+    # The bonus action is a separate player choice. Midi must not invoke it on summon.
+    landing.pop("midiProperties", None)
+    command = ryu["system"]["activities"]["xoaiDU0QadRwhNOW"]
+    command["effects"] = []
+    command["description"] = {"chatFlavor": "Use only while your previously summoned Ryu remains active. Order Ryu to act. This command does not extend its duration."}
+    marker = act(ryu, "track-ryu-manifestation", "utility", "Track Ryu after placing it", "special",
+                 range=RANGE_SELF, target=SELF)
+    apply(marker, "yNPPUiOLQN7dVIro")
+    marker["description"] = {"chatFlavor": "After placing Ryu, apply this tracker once to the caster. Remove it if Ryu is destroyed or its caster becomes unconscious."}
+    free(ryu, marker)
+    note(ryu, "The action uses 10 CE and rolls 8d10 piercing on a failed Strength save. The separate bonus action issues an order without summoning Ryu again. The GM places Ryu and starts its tracker. The GM handles Dodging, unconsciousness and the ten-minute lockout after destruction.")
+    mark(ryu, "partial")
+
+    domain = S.get("Domain Expansion: Auspicious Beasts’ Realm")
+    pulse = domain["system"]["activities"]["wMjZLY9zkXdFKZ0h"]
+    pulse["healing"]["custom"]["formula"] = "5 * max(0, @jjk.cemod)"
+    pulse["effects"] = []
+    pulse["description"] = {"chatFlavor": "At initiative 20, refresh your Kirin temporary HP as if you spent CE equal to your CE modifier. This refresh does not root you."}
+    note(domain, "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks.")
+    mark(domain, "partial")
+
+    reversal = S.get("Inauspicious Beast Banishment")
+    reversal["system"]["source"].update({"book": "CT Reversals", "page": "2"})
+    react = reversal["system"]["activities"]["eGBc09FV9WqJ83U1"]
+    react["name"] = "Banish summons (reaction, 5 CE)"
+    react["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    react["description"] = {"chatFlavor": "Select only the other summoners within 60 feet. On a failed CE save, the GM undoes that summoner's summons."}
+    react["range"] = _r(60)
+    react["target"] = {"affects": {"type": "creature", "choice": True}, "override": True}
+    react.pop("useConditionText", None)
+    action = act(reversal, "banish-as-action", "save", "Banish summons (action, 5 CE)", "action",
+                 description=react["description"], range=react["range"], target=react["target"],
+                 save=react["save"], damage=react["damage"], effects=react["effects"])
+    cost(reversal, action, 5)
+    note(reversal, "Use either an action or a reaction and pay 5 CE. Select the other summoners within 60 feet and resolve their CE saves. On failure the GM undoes their summons.")
+    mark(reversal, "partial")
+
+
+TECHNIQUES["_auspicious-beast-rule-fixes"] = auspicious_beast_rule_fixes
+
+
+def black_bird_rule_fixes(S):
+    omen = S.get("Omen of Death")
+    aura = omen["system"]["activities"]["7iJWff7wrgkdEqqV"]
+    aura["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    aura["range"] = _r(30)
+    aura["target"] = {"affects": {"type": "creature", "choice": True}, "override": True}
+    aura["description"] = {"chatFlavor": "Select the creatures you choose and can see within 30 feet. Repeat the Wisdom save at the end of each frightened creature's turn."}
+    omen["flags"]["jjk5e"]["omenFrightenedAttack"] = True
+    omen["effects"] = [effect for effect in omen["effects"] if effect["_id"] != "OKxju1r5JOULV0H9"]
+    note(omen, "Use your CE save DC to frighten the chosen visible creatures. When exactly one frightened target is selected, your attack has advantage regardless of who caused the condition.")
+
+    for name, activity_id in [("Bird Strike", "QwWYu4v3lWvMwTb9"), ("Domain Expansion: Black Mahakala", "iMFF4Zfh88cqKlZ3")]:
+        strike = S.get(name)
+        strike["system"]["activities"][activity_id]["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+        note(strike, "Resolve the Dexterity save and apply the limb roll only on failure. The GM confirms the crow's flying range and records its death after the strike. In Black Mahakala, use up to three targets at initiative 20 with no CE cost.")
+        mark(strike, "partial")
+
+    white = S.get("White Bird Manipulation")
+    white["system"]["source"].update({"book": "CT Reversals", "page": "3"})
+    conversion = white["system"]["activities"]["xX0DRqjTwBBubzWs"]
+    heal = white["system"]["activities"]["R0kHEutSLm5A1lhi"]
+    cost(white, conversion, 2, 2, "max(0, @jjk.cemod)")
+    cost(white, heal, 1, 1, "max(0, 2 * @jjk.cemod)")
+    white["flags"]["jjk5e"]["ceModCaps"] = {conversion["_id"]: 2, heal["_id"]: 2}
+    conversion["description"] = {"chatFlavor": "Choose up to your CE modifier in crows at 2 CE each. Record the converted birds as doves. They cannot be used for Bird Strike."}
+    heal["range"] = {"units": "spec", "override": True}
+    heal["description"] = {"chatFlavor": "Choose a creature within 5 feet of the sacrificed dove. Roll 1d8 healing per CE spent, up to twice your CE modifier in CE."}
+    ward = white["system"]["activities"]["5gTuY25jFc5kAy7E"]
+    ward["range"] = {"units": "spec", "override": True}
+    ward["target"] = {"affects": {"type": "ally", "choice": True}, "override": True}
+    ward["description"] = {"chatFlavor": "Mark allies within 30 feet of the dove. Apply advantage only against being charmed or frightened. Adjudicate stabilization and suppression at the table."}
+    effect = next(e for e in white["effects"] if e["_id"] == "1DOcTG47upVk4RHo")
+    effect["changes"] = []
+    note(white, "Track crows and doves separately. Measure healing and ward distances from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.")
+    mark(white, "partial")
+
+
+TECHNIQUES["_black-bird-rule-fixes"] = black_bird_rule_fixes
+
+
+def black_box_rule_fixes(S):
+    cube = S.get("Dark Cube")
+    create = cube["system"]["activities"]["UNgkJB1hNYCx1HyF"]
+    create["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+    create["consumption"]["scaling"]["max"] = "max(0, @jjk.cemod * (1 + min(1, floor(@details.level / 11))))"
+    create["description"] = {"chatFlavor": "Dark Cube traps Large or smaller creatures on a failed Dexterity save. Allocate paid reinforcements with the barrier placement controls."}
+
+    armor = S.get("Maximum: Midnight Armor")
+    armor_use = armor["system"]["activities"]["nRKiEvk8BGn2WkHh"]
+    armor_use["consumption"]["scaling"]["max"] = "max(0, 2 * @jjk.cemod)"
+    armor_use["healing"]["custom"]["formula"] = "@prof * 2 * max(0, @jjk.cemod)"
+    strike = next(a for a in armor["system"]["activities"].values() if a["type"] == "attack")
+    strike["attack"].update({"ability": "none", "flat": True, "bonus": "@jjk.ceattack"})
+    strike["damage"]["parts"][0]["bonus"] = "@jjk.cemod"
+    next(change for effect in armor["effects"] for change in effect["changes"]
+         if change["key"] == "system.attributes.ac.formula")["value"] = "JJKORIGINDC + 5"
+    note(armor, "The card rolls the base cube's HP, plus 10 per extra CE shown as Persistence. The unarmed strike uses your chosen CE ability for its attack and damage. The GM allocates Persistence or Toughness, adjudicates their effect on armor and removes the armor when its temporary HP are gone.")
+    mark(armor, "partial")
+
+    glass = S.get("Glass Box")
+    glass["system"]["source"].update({"book": "CT Reversals", "page": "3–4"})
+    for activity in glass["system"]["activities"].values():
+        if activity["type"] != "save":
+            continue
+        activity["save"]["dc"] = {"calculation": "", "formula": "@jjk.cedc"}
+        activity.pop("useConditionText", None)
+        if activity["activation"]["type"] == "special":
+            activity["damage"]["parts"][0]["custom"]["formula"] = "(@jjk.cemod + @prof)d8"
+            activity["description"] = {"chatFlavor": "Center the shards on the destroyed cube. Creatures within 5 feet save, and those inside the cube roll with disadvantage. Apply the extra slashing damage from its paid weakenings."}
+    note(glass, "The action and reaction use your CE save DC. Size is capped at 20 feet. When the cube shatters, the GM confirms targets, disadvantage for occupants, and extra slashing from weakenings.")
+    mark(glass, "partial")
+
+
+TECHNIQUES["_black-box-rule-fixes"] = black_box_rule_fixes
 
 
 if __name__ == "__main__":

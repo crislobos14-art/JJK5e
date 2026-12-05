@@ -26,6 +26,9 @@ Para cada actividad, registrad el pasaje de V.6, el nombre y el identificador de
 | Destello de Light Manipulation a nivel 10 y 11 | El intento de nivel 10 queda bloqueado. A nivel 11, gasta 6 EM como acción adicional, traza un radio de 20 pies alrededor de la sombra elegida y solo aplica Cegado a quienes fallan Constitución. Se repite al inicio de cada turno, durante un máximo de un minuto. |
 | Amber en etapas 1, 2 y 5. Segundo intento de Release después de desactivar y descansar | Blast queda disponible en etapa 2. Beam queda disponible en etapa 5. Compara Beam de 6 y 10 EM, con 10d10 y 14d10 y CD base y base +4. Desactivar solo funciona con la actividad de la etapa actual. El descanso conserva el uso vitalicio gastado y el nuevo intento no debita EM. |
 | Amber Suppression con y sin Release activo | Solo se puede iniciar con Release activo. La mesa comprueba el gasto de 6 EM y resuelve manualmente la duración, la interrupción o el cierre seguro. |
+| Lightning Body con Sabiduría de +2 como EM y Carisma de +5 | La iniciativa recibe +2 por Lightning Body. Repite con la otra característica elegida. |
+| Vengeful Spirit, personaje de nivel 6 con +3 de EM | Aplica 9 y 10 puntos de daño con dnd5e y con Midi-QOL, incluyendo PG temporales y daño aplicado desde un cliente de jugador. Solo el golpe de 10 genera una salvación de Sabiduría CD 20. En caso de fallo se indica qué actividad de invocación usar y que el control dura tres rondas. Repite con el espíritu activo y confirma que el disparador se omite. |
+| Manifestación Parcial y Mimicry con y sin el espíritu activo | Con el espíritu activo, Manifestación Parcial queda bloqueada antes del gasto. Mimicry solo admite un objetivo y conserva la muestra al confirmar un impacto con la Garra. Repite con un fallo, una cancelación y con dos objetivos. |
 
 ## 1. Idle Transfiguration
 

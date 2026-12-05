@@ -20,11 +20,11 @@ import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
-import { createSummonEngine, activeEntries, summonerDead } from "./jjk5e-summon-engine.mjs";
+import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionTotal, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
@@ -35,7 +35,7 @@ import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible,
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
-import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryOverflow, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "./jjk5e-hard-rules.mjs";
 
 const MODULE_ID = "jjk5e";
 const DATA_VERSION = "1.25.2";
@@ -431,7 +431,7 @@ function ceMod(actor) {
   return Number(actor.system.abilities?.[ceAbility(actor)]?.mod) || 0;
 }
 
-function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor, { ignoreNext = false } = {}) {
+function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor, { ignoreNext = false, outsideDomain = false } = {}) {
   if(isQuickRecovery(activity)) return 0;
   const costs = activity?.item?.flags?.jjk5e?.ceCosts;
   let base = Number(costs?.[activity.id] ?? 0);
@@ -452,7 +452,7 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
     base = efficientCost(base, understandingEfficiency(actor.items.map((i) => i.flags?.jjk5e?.ceEfficiency)));
   }
   // Refined Domain (Cost Reduction): innate technique costs are halved, rounded up, while your domain is open.
-  if (base > 0 && actor && activity?.item?.flags?.jjk5e?.technique && domainOpen(actor)
+  if (base > 0 && actor && !outsideDomain && activity?.item?.flags?.jjk5e?.technique && domainOpen(actor)
       && actor.items.some((i) => i.effects?.some((e) => e.flags?.jjk5e?.refinedCostHalf && !e.disabled))) {
     base = Math.ceil(base / 2);
   }
@@ -574,29 +574,51 @@ function ceDiscountFactor(actor) {
   return actor.getFlag(MODULE_ID, "sixEyesNext") ? 0.1 : 1;
 }
 const hasReverseEnergyPact = actor => !!findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
+const SIX_EYES_DOUBLE_COST = new Set(["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"]);
 
-function activityEnergyProfile(actor, activity, usage = {}) {
+function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = false } = {}) {
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
   const rct = /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
   const positive = rct || flags?.reversal === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
-  const base = activityCost(activity, actor);
-  const step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
+  const base = activityCost(activity, actor, { outsideDomain });
+  let step = isQuickRecovery(activity) ? 0 : Number(flags?.ceSteps?.[activity.id] ?? 0);
+  if (step && flags?.technique === "Limitless" && SIX_EYES_DOUBLE_COST.has(name)) {
+    step = optionalCost(activity, step, actor, { ignoreNext: true });
+  }
   const scaling = Number(usage.scaling ?? 0);
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const costsCE = nominal > 0;
+  const domainWaivesCE = !outsideDomain && innateTechnique && !flags.domainActivity &&
+    (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity)));
+  const costsCE = nominal > 0 && !domainWaivesCE;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
-  const adjusted = costsCE ? Math.max(1, nominal + vowDelta) : nominal;
-  const cost = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+  const minCE = isAbyssFusion(activity) ? Math.min(1, nominal) : 1;
+  const adjusted = costsCE ? Math.max(minCE, nominal + vowDelta) : nominal;
+  const priced = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
+  const cost = domainWaivesCE && Number.isFinite(priced) ? 0 : priced;
+  const blue = flags?.lapseBlue;
+  const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
+  const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
+  const unadjusted = modCap
+    ? activityCECost({ base: Number(flags.ceCosts?.[activity.id] ?? 0), step: Number(flags.ceSteps?.[activity.id] ?? 0), scaling })
+    : 0;
   const invalidScaling = (base || step) && (!Number.isSafeInteger(scaling) || scaling < 0 ||
     (scaling > 0 && activity?.consumption?.scaling?.allowed === false) ||
+    (scaling > 0 && flags?.antigravityField && flags.antigravityField === activity.id &&
+      (!actor || !findItemByName(actor, "Boosted System") || scaling > Math.max(0, ceMod(actor)))) ||
+    (scaling > 0 && flags?.technique === "Black Box" && activity.id === "UNgkJB1hNYCx1HyF" && scaling > darkCubeReinforcementCap(actor)) ||
+    (scaling > 0 && flags?.technique === "Black Box" && activity.id === "nRKiEvk8BGn2WkHh" && scaling > Math.max(0, 2 * (actor ? ceMod(actor) : 0))) ||
+    (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
+    (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
+    (flags?.technique === "Ten Shadows" && activity.id === "sRX9BbTTQJ3Dyvq3" && step && actor &&
+      1 + scaling > ceMod(actor)) ||
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
@@ -607,7 +629,7 @@ function activityEnergyProfile(actor, activity, usage = {}) {
   return { base, step, cost, blocked, energy: positivePool ? "reverseCE" : "CE",
     sixEyes: costsCE && !!actor?.getFlag(MODULE_ID, "sixEyesNext") && !findItemByName(actor, "Six Eyes (Awakened)"),
     minusNext: costsCE && innateTechnique && !!actor?.getFlag(MODULE_ID, "costMinusNext") &&
-      base < activityCost(activity, actor, { ignoreNext: true }) };
+      base < activityCost(activity, actor, { ignoreNext: true, outsideDomain }) };
 }
 function totalActivityCECost(actor, activity, usageConfig = {}) {
   return activityEnergyProfile(actor, activity, usageConfig).cost;
@@ -1225,6 +1247,8 @@ function actionTurn(actor){
   const c=game.combat, key=[c.id,c.round,c.turn,c.combatant.id].join(":");
   let state=ACTION_TURNS.get(c.id);
   if(state?.key!==key){state={key,action:false,bonus:false,free:false,moved:false,full:false,lockMovement:false,attacks:0};ACTION_TURNS.set(c.id,state);}
+  const garden = actor.getFlag?.(MODULE_ID, "gardenCopyTurn");
+  state.gardenAction = garden?.turn === key && ["action", "bonus"].includes(garden.activation) ? garden.activation : null;
   return state;
 }
 function unlimitedDomainSwap(activity) {
@@ -1320,13 +1344,25 @@ function goldenWeekBlocks(actor, activity) {
   return activity?.id === "kZc1uthKYagtyfvi" && activity.item?.flags?.jjk5e?.technique === "Golden Hour" &&
     !!actor?.effects?.some(effect => effect.flags?.jjk5e?.spellBuffActivity === "egehxj5u7W8TYE5K" && liveWard(effect));
 }
+function lapseBlueMoveAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.jjk5e?.lapseBlue?.move !== activity.id) return true;
+  return !!actor?.effects?.some(effect => {
+    if (!liveWard(effect) || !(effect.system?.type === "concentrating" || [...(effect.statuses ?? [])].includes("concentrating"))) return false;
+    const item = activity.item;
+    const origin = effectOriginUuid(effect);
+    return origin === item.uuid || origin === `${item.uuid}.Activity.${item.flags.jjk5e.lapseBlue.maximum}` ||
+      effect.flags?.dnd5e?.item?.id === item.id;
+  });
+}
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
   const flags = activity?.item?.flags?.jjk5e;
+  if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
+      (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
   if (flags?.technique && (techniqueIncapacitated(actor) || inBurnout(actor) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
-  if (!reversalFollowUpAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
+  if (!reversalFollowUpAllowed(actor, activity) || !lapseBlueMoveAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
   if (game.combat?.started && (flags?.technique || isDamageReaction(activity)) && activityReaction(actor, activity)) {
     return !reactionSpent(actor, { recheck });
   }
@@ -1360,8 +1396,8 @@ function combatInteractionState(actor) {
   };
   const pool = findPool(actor);
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
-    action: state?.action || state?.full ? true : used("hasUsedAction"),
-    bonus: state?.bonus || state?.full ? true : used("hasUsedBonusAction"),
+    action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
+    bonus: state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
     moved: state ? !!state.moved : null, full: state ? !!state.full : null,
     lockMovement: state ? !!state.lockMovement : null,
@@ -1449,6 +1485,7 @@ async function dispatchDamageReaction(actor, amount, options) {
   if (!hp) return;
   const damage = Math.max(0, hit.value - Number(hp.value)) + Math.max(0, hit.temp - (Number(hp.temp) || 0));
   if (!(damage > 0)) return;
+  resolveVengefulDamage(actor, Number(amount)).catch(err => reportError("Vengeful Spirit manifestation", err));
   const recipient = deciders(actor)[0];
   if (!recipient) return;
   const offer = { actorUuid: actor.uuid, damage, turn: reactionTurnKey(), expires: Date.now() + 30000 };
@@ -1586,6 +1623,8 @@ function scheduleInstantAreaCleanup(activity, uuids, delay, cardUuid) {
 
 function registerActivityHooks() {
   Hooks.on("dnd5e.preApplyDamage", captureDamageReaction);
+  Hooks.on("dnd5e.preCalculateDamage", rememberLightFallLanding);
+  Hooks.on("dnd5e.applyDamage", (actor, _amount, options) => finishLightFallLanding(actor, options).catch(err => reportError("Light Fall", err)));
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) =>
     dispatchDamageReaction(actor, amount, options).catch(err => reportError("damage reaction", err)));
   Hooks.on("midi-qol.ReactionFilter", filterMidiDamageReactions);
@@ -1594,6 +1633,8 @@ function registerActivityHooks() {
     if (chaosActivity(activity) === "roll" && Array.isArray(message?.data?.system?.buttons)) {
       message.data.system.buttons = message.data.system.buttons.filter(button => button.action !== "rollFormula");
     }
+    const sweeping = sweepingGravityProfile(activity);
+    if (sweeping && message?.data) foundry.utils.setProperty(message.data, `flags.${MODULE_ID}.sweepingGravity`, sweeping);
   });
   Hooks.on("updateCombat", (combat, changes) => {
     if ("round" in changes || "turn" in changes) return tickRecurringChaos(combat).catch(err => reportError("recurring chaos", err));
@@ -1619,7 +1660,8 @@ function registerActivityHooks() {
     const state=actionTurn(token.actor);
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
-  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, _dialog, messageConfig) => {
+  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
+    if (!corruptionAllowsActivity(activity)) return false;
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
     // the module gates them itself (flags.jjk5e.activityLevel.<activityId> = level). NPCs have no level: no gate.
     const need = Number(activity.item?.flags?.jjk5e?.activityLevel?.[activity.id]) || 0;
@@ -1669,6 +1711,15 @@ function registerActivityHooks() {
       if (caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
     }
     const actor = activity.actor ?? activity.item?.actor;
+    if (!tenShadowsTrialAllowed(actor, activity)) {
+      ui.notifications.warn(t("Summon.TrialUntamed"));
+      return false;
+    }
+    const capacity = tenShadowsCapacityReason(actor, activity);
+    if (capacity) {
+      ui.notifications.warn(t(capacity));
+      return false;
+    }
     if (activity.item?.flags?.jjk5e?.mindset && actor && !actor.system.attributes?.inspiration) {
       ui.notifications.warn(t("Notify.NoInspiration", { name: actor.name }));
       return false;
@@ -1702,10 +1753,48 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Amber.Unavailable"));
       return false;
     }
+    if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity, messageConfig)) return false;
+    if (!antigravityShieldAllyAllowed(actor, activity)) {
+      ui.notifications.warn(t("AntigravityShield.ChooseAlly"));
+      return false;
+    }
+    if (!lightFallAllowed(actor, activity)) {
+      ui.notifications.warn(t("LightFall.Select", { count: Number(actor?.system?.attributes?.prof) || 0 }));
+      return false;
+    }
+    if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) {
+      ui.notifications.warn(t("ZeroGravity.Outside"));
+      return false;
+    }
+    if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
+    if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) {
+      ui.notifications.warn(t("TrueMutualLove.Unavailable"));
+      return false;
+    }
+    if (facelessActivity(activity, "rumination") && !prepareRumination(actor, messageConfig, activity)) return false;
     if (!actionGate(actor,activity)) {
       ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
       return false;
     }
+    if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) {
+      if (usageConfig?.jjk5eShadowUse) ui.notifications.warn(t("ShadowKiller.ShadowAttackTarget"));
+      else promptShadowAttack(actor, activity, usageConfig, messageConfig).catch(err => reportError("Shadow Killer", err));
+      return false;
+    }
+    if (isMimicryReplication(activity) && !mimicryPlan(actor, activity, usageConfig)) {
+      if (!usageConfig?.jjk5eMimicryUse) promptMimicry(actor, activity, usageConfig, messageConfig).catch(err => reportError("Mimicry", err));
+      return false;
+    }
+    if (!shadowTrapDomainAllowed(actor, activity)) {
+      ui.notifications.warn(t("Domain.ShadowTrapTarget"));
+      return false;
+    }
+    if (isAbyssFusion(activity) && !abyssUsePlan(actor, activity, usageConfig)) {
+      promptAbyssFusion(actor, activity, usageConfig, messageConfig).catch(err => reportError("Well’s Unknown Abyss", err));
+      return false;
+    }
+    if (isAbyssFusion(activity) && dialog) dialog.configure = false;
+    if (isSummonDispelling(activity) && !prepareSummonDispelling(activity, usageConfig, dialog)) return false;
     const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
     if (blocked === "restriction") { ui.notifications.warn(t("Notify.EnergyRestriction")); return false; }
     if (blocked === "invalid") return false;
@@ -1765,9 +1854,18 @@ function registerActivityHooks() {
     }
     if (!validActivityCE(actor, activity, usageConfig, { checkPool: setting("autoSpendCE") })) return false;
   });
+  Hooks.on("dnd5e.postActivityConsumption", (activity, usageConfig) => {
+    const cast = mutualLoveCastPlan(activity.actor ?? activity.item?.actor, activity, usageConfig);
+    if (cast) cast.consumed = true;
+  });
   Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
+    const loveCast = mutualLoveCastPlan(actor, activity, usageConfig);
+    if (loveCast) loveCast.consumed = true;
+    const shadowAttack = shadowAttackPlan(actor, activity, usageConfig);
+    const mimicry = isMimicryReplication(activity) ? mimicryPlan(actor, activity, usageConfig) : null;
+    const abyss = isAbyssFusion(activity) ? abyssUsePlan(actor, activity, usageConfig) : null;
     noteCloneAttack(activity);
     const quantity = isCloneCreation(activity) ? cloneQuantity(activity, usageConfig) : 0;
     const swapping = item?.flags?.jjk5e?.tokenSwap?.[activity.id];
@@ -1798,6 +1896,30 @@ function registerActivityHooks() {
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
+      await chooseStrongerBond(actor).catch(err => reportError("Stronger Bond", err));
+    }
+    if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.gardenCopies) {
+      await promptGardenCopies(actor, activity).catch(err => reportError("Chimera Shadow Garden", err));
+    }
+    if (activity.type !== "attack" && item?.flags?.jjk5e?.technique && activity.id !== item.flags.jjk5e.voidStepsHide) {
+      await endVoidStepsInvisibility(actor);
+    }
+    if (actor?.isOwner) await recordFacelessActivity(actor, activity).catch(err => reportError("Faceless God", err));
+    if (actor?.isOwner && isZeroHourPulse(activity)) await recordDomainPulse(actor, "zeroHourPulse").catch(err => reportError("Zero Hour", err));
+    if (actor?.isOwner && isTrueMutualLovePulse(activity)) await postTrueMutualLovePulse(actor, activity).catch(err => reportError("True Mutual Love", err));
+    if (actor?.isOwner && zeroGravityMode(activity)) await postZeroGravity(actor, activity).catch(err => reportError("Zero Gravity", err));
+    if (shadowAttack) await resolveShadowAttack(actor, activity, shadowAttack).catch(err => reportError("Shadow Killer", err));
+    if (mimicry) await replicateTechnique(actor, mimicry).catch(err => reportError("Mimicry", err));
+    if (actor?.isOwner && item?.flags?.[MODULE_ID]?.copied) await spendMimicryUse(actor, item.id, results?.message, item).catch(err => reportError("Mimicry", err));
+    if (abyss) await postAbyssPlan(actor, activity, abyss);
+    if (activity.id === item?.flags?.jjk5e?.totalityPlan) {
+      await promptTotalityPlan(actor).catch(err => reportError("Totality plan", err));
+    }
+    if (isSummonDispelling(activity)) await postSummonDispelling(activity, usageConfig);
+    if (item?.flags?.jjk5e?.technique === "Mythical Beast Amber") {
+      await amberActivity(activity, usageConfig).catch(err => reportError("amber", err));
+    }
     if (chaosActivity(activity)) await resolveChaosUse(actor, activity).catch(err => reportError("chaos", err));
     if(isFullTurn(activity)&&actor?.isOwner&&!isClaimedDomainReaction(actor,activity))await spendFullTurn(actor,activity);
     await startSunnyDay(actor, activity);
@@ -3084,14 +3206,27 @@ function addPart(config, part) {
   roll.parts.push(part);
 }
 
+async function endVoidStepsInvisibility(actor) {
+  if (!actor?.isOwner) return;
+  const effects = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.voidStepsInvisible && liveWard(effect));
+  await Promise.all(effects.map(safeDelete));
+}
+
 function onPreRollAttack(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   if (!actor) return;
+  if (!midiActive() && zeroGravityDisoriented(actor)) config.disadvantage = true;
+  if (!midiActive()) {
+    const targets = [...(game.user?.targets ?? [])];
+    if (targets.length === 1 && targets[0].actor?.effects?.some(effect => effect.flags?.[MODULE_ID]?.antigravityShield && liveWard(effect)))
+      config.disadvantage = true;
+  }
   maximumNativeAttack(config, message);
   const summonBonus = Number(actor.token?.flags?.jjk5e?.maximumSummon?.attack);
   if (summonBonus > 0) addPart(config, String(summonBonus));
   const outer = !!config.advantage;
   let sources = 0;
+  if (!midiActive() && omenAttackAdvantage(actor, game.user?.targets)) { config.advantage = true; sources++; }
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
   // Activities whose attack is always made with advantage (Hyperspeed: Light Beam).
   if ((config?.subject?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(config?.subject?.id)) { config.advantage = true; sources++; }
@@ -3356,8 +3491,17 @@ function domainPotencyPart(actor, item, parts) {
 
 function onPreRollDamage(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
+  if (isZeroHourPulse(config?.subject)) {
+    const opening = originatingActivityCard(message)?.flags?.[MODULE_ID]?.zeroHourOpening ??
+      message?.data?.flags?.[MODULE_ID]?.zeroHourOpening;
+    if (!canUseDomainActivity(actor, config.subject) || (opening && opening !== getDomain(actor)?.openingId)) return false;
+  }
   // Technique counters (charges, Hair Pin dice, Tsunami) set the dice count first: crits and potency build on it.
-  try { game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config); } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  try {
+    if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
+  } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  ruminationDamage(config, message);
+  amberClawDamage(config, actor);
   maximumDamagePart(config, message);
   const tiers = actorOutput(actor).tiers;
   if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
@@ -3373,6 +3517,10 @@ function onPreRollDamage(config, message) {
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
   if (potency) addPart(config, reducedDamageDice(potency, tiers));
   if (actor && isRawCE(config?.subject?.item, config?.subject?.id)) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
+  if (message?.data?.flags?.[MODULE_ID]?.shadowSuppressBlackFlash) {
+    for (const roll of config.rolls ?? []) (roll.options ??= {}).jjkShadowSuppressBlackFlash = true;
+    return;
+  }
   if (!setting("blackFlashDamage")) return;
   const pending = actor?.getFlag?.(MODULE_ID, "pendingBlackFlash");
   if (!pending) return;
@@ -3483,6 +3631,25 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
+  if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) return false;
+  if (isMimicryReplication(activity) && !mimicryPlan(actor, activity, usageConfig)) return false;
+  if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
+  if (!corruptionAllowsActivity(activity)) return false;
+  if (!facelessActivityAllowed(actor, activity) || !zeroHourUseAllowed(actor, activity)) return false;
+  if (!antigravityShieldAllyAllowed(actor, activity)) return false;
+  if (!lightFallAllowed(actor, activity)) return false;
+  if (zeroGravityMode(activity) && !zeroGravityUseAllowed(actor, activity)) return false;
+  if (isTrueMutualLovePulse(activity) && !trueMutualLovePulse(actor, activity)) return false;
+  if (isAbyssFusion(activity)) {
+    const plan = abyssUsePlan(actor, activity, usageConfig);
+    if (!plan || plan.count > abyssAvailable(actor, plan.limited)) return false;
+  }
+  if (isSummonDispelling(activity) && !dispellingTarget(usageConfig)) return false;
+  if (!shadowTrapDomainAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  if (!tenShadowsTrialAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  if (tenShadowsCapacityReason(activity?.actor ?? activity?.item?.actor, activity)) return false;
   const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
   if (trackerReason) {
     ui.notifications.warn(trackerReason);
@@ -3808,14 +3975,20 @@ function scaleVengefulSpirit(delta, spirit, summoner) {
   Object.assign(delta, {
     "system.attributes.ac.calc": "flat", "system.attributes.ac.flat": ac,
     "system.attributes.hp.max": hp, "system.attributes.hp.value": hp,
-    "flags.jjk5e.summonerCEMod": ceMod(summoner)
+    "flags.jjk5e.summonerCEMod": manifestationCEMod(summoner)
   });
   // V.6, Stronger Bond: every manifestation receives temporary HP equal to half
   // the summoner's current HP. Keep it on the unlinked token delta so neither the
   // compendium actor nor a player's customised spirit actor is changed.
-  if (summoner?.items?.some?.((item) => baseName(item) === "Stronger Bond")) {
+  if (hasStrongerBond(summoner)) {
     delta["system.attributes.hp.temp"] = Math.max(0,
       Math.floor((Number(summoner.system?.attributes?.hp?.value) || 0) / 2));
+    for (const key of strongerBondChoices(summoner)) {
+      const ability = spirit._source?.system?.abilities?.[key] ?? spirit.system?.abilities?.[key];
+      if (!Number.isFinite(Number(ability?.value))) continue;
+      delta[`system.abilities.${key}.value`] = Number(ability.value) + 2;
+      delta[`system.abilities.${key}.max`] = Math.max(Number(ability.max) || 20, Number(ability.value)) + 2;
+    }
   }
   const pool = findPool(spirit);
   if (pool?.id) {
@@ -3835,6 +4008,13 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
   const scene=game.scenes.get(sceneId);
   const requester=userId?game.users.get(userId):game.user;
   if(!summoner||!scene||!canDirectDomain(requester,summoner)||recallBlocked(summoner,name))return false;
+  const srcItem = itemUuid ? await fromUuid(itemUuid).catch(() => null) : null;
+  const controlledItem = srcItem?.parent === summoner ? srcItem : null;
+  const srcAct = controlledItem?.system?.activities?.get?.(activityId) ?? null;
+  const ritual = isTenShadowsRitual(srcAct);
+  const profile = srcAct?.profiles?.find?.(candidate => candidate.uuid === sourceUuid || candidate.name === name);
+  if ((ritual && (!profile || count !== 1)) || !tenShadowsTrialAllowed(summoner, srcAct, profile, requester?.isGM) ||
+      tenShadowsCapacityReason(summoner, srcAct, requester?.isGM, count)) return false;
   if(stats&&(!Number.isFinite(stats.hp)||stats.hp<=0||!Number.isFinite(stats.ac)||stats.ac<0))return false;
   const byUuid = sourceUuid ? await fromUuid(sourceUuid) : null;
   const src = (byUuid?.documentName === "Actor" && !byUuid.pack) ? { actor: byUuid } : await findSummonSource(name);
@@ -3854,7 +4034,7 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
   }
   if(actor.flags?.jjk5e?.personalFor&&actor.flags.jjk5e.personalFor!==summoner.uuid)return false;
   if(recallBlocked(summoner,baseName(actor)))return false;
-  if (userId && actor.ownership?.[userId] !== 3) await actor.update({ [`ownership.${userId}`]: 3 });
+  if (!ritual && userId && actor.ownership?.[userId] !== 3) await actor.update({ [`ownership.${userId}`]: 3 });
   const baseId = summoner?.isToken ? summoner.token?.actorId : summoner?.id;
   const sTok = scene.tokens.find((tk) => (summoner?.isToken && tk.id === summoner.token?.id) || tk.actorId === baseId);
   const grid = scene.grid?.size ?? 100;
@@ -3864,10 +4044,8 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
     const y = sTok ? sTok.y : grid;
     const extra = { x, y, disposition: sTok?.disposition ?? 1, flags: { jjk5e: { summonedBy: actorUuid } } };
     // Same identity as dnd5e summons, so the Summoning Manager tracks module summons too.
-    const srcItem = itemUuid ? await fromUuid(itemUuid).catch(() => null) : null;
-    const srcAct = srcItem?.system?.activities?.get?.(activityId) ?? null;
-    SUMMONS.stamp(extra, { summoner, item: srcItem?.parent === summoner ? srcItem : null, activity: srcItem?.parent === summoner ? srcAct : null,
-      profile: sourceUuid ? { uuid: sourceUuid } : null });
+    SUMMONS.stamp(extra, { summoner, item: controlledItem, activity: srcAct, profile: profile ?? (sourceUuid ? { uuid: sourceUuid } : null) });
+    if (ritual) prepareTenShadowsRitualToken(srcAct, extra);
     if (stats) {
       extra.actorLink = false;
       extra.delta = { system: { attributes: {
@@ -4578,6 +4756,13 @@ const PANEL_ACTIONS = {
   clearSoul: (actor) => clearSoulDamage(actor),
   corruptionUp: (actor) => adjustCorruption(actor, 5),
   corruptionDown: (actor) => adjustCorruption(actor, -5),
+  corruptionCleanse: async (actor) => {
+    if (game.user.isGM && await confirmDialog(t("Corruption.Cleanse"), `<p>${t("Corruption.ConfirmCleanse")}</p>`)) {
+      await unlockCorruptionRecovery(actor);
+    }
+  },
+  corruptionParanoia: (actor) => rollCorruptionParanoia(actor),
+  corruptionDirection: (actor) => rollCorruptionDirection(actor),
   soulRCT: (actor) => healSoulWithRCT(actor),
   limbRCT: (actor) => healLimbWithRCT(actor),
   techniqueBuilder: (actor) => techniqueBuilder(actor),
@@ -6409,6 +6594,7 @@ Hooks.once("init", () => {
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
+    amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
     openGMStart, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
@@ -6480,15 +6666,41 @@ Hooks.once("ready", async () => {
   Hooks.on("preCreateItem", onPreCreateItem);
 
   // With Midi-QOL the Black Flash check runs inside its workflow (awaited), see registerMidiAutomation.
-  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { if (!midiActive()) onAttackRoll(rolls, data?.subject); });
+  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => {
+    const activity = data?.subject;
+    if (rolls?.length) endVoidStepsInvisibility(activity?.actor ?? activity?.item?.actor);
+    if (!midiActive()) onAttackRoll(rolls, activity);
+  });
   Hooks.on("dnd5e.rollAttack", (a, b) => {
     if (midiActive()) return;
-    if (Array.isArray(a)) return onAttackRoll(a, b?.subject);
-    if (b && typeof b === "object" && "isCritical" in b) return onAttackRoll(b, a?.system?.activities?.contents?.[0] ?? a);
+    if (Array.isArray(a)) {
+      const activity = b?.subject;
+      if (a.length) endVoidStepsInvisibility(activity?.actor ?? activity?.item?.actor);
+      return onAttackRoll(a, activity);
+    }
+    if (b && typeof b === "object" && "isCritical" in b) {
+      endVoidStepsInvisibility(a?.actor);
+      return onAttackRoll(b, a?.system?.activities?.contents?.[0] ?? a);
+    }
   });
   Hooks.on("dnd5e.preRollAttackV2", (config, _dialog, message) => onPreRollAttack(config, message));
-  Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => { try { incompleteDomainSave(config, message); } catch (err) { reportError("incomplete domain save", err); } });
+  Hooks.on("dnd5e.preRollSavingThrowV2", (config, dialog, message) => {
+    try {
+      if (nativeSweepingGravitySave(config, message)) return false;
+      incompleteDomainSave(config, message);
+      const rumination = ruminationFromRoll(message);
+      if (rumination?.disadvantage && config?.subject?.uuid === rumination.target) config.disadvantage = true;
+      if (["int", "wis", "cha"].includes(config?.ability) && config?.subject?.effects?.some(effect =>
+        effect.flags?.[MODULE_ID]?.faceOfWisdom && liveWard(effect))) config.advantage = true;
+    } catch (err) { reportError("technique save", err); }
+  });
   Hooks.on("dnd5e.preRollDamageV2", (config, _dialog, message) => onPreRollDamage(config, message));
+  Hooks.on("dnd5e.preRollV2", (config, _dialog, message) => applyTheiaRollPenalty(config, message));
+  Hooks.on("dnd5e.preBeginConcentrating", (actor) => zeroGravityAllowsConcentration(actor) && corruptionAllowsConcentration(actor));
+  enforceCorruptionConcentrationFor(game.actors);
+  Hooks.on("dnd5e.restCompleted", (actor, result) => {
+    return cleanseCorruptionOnLongRest(actor, result).catch(err => reportError("Madness Removal", err));
+  });
 
   Hooks.on("updateCombat", () => expireEffects());
   for(const hook of ["dnd5e.preShortRest","dnd5e.preLongRest","dnd5e.preRestCompleted"]) {
@@ -7305,6 +7517,12 @@ function midiActive() {
   return !!game.modules.get("midi-qol")?.active;
 }
 
+function omenAttackAdvantage(actor, targets) {
+  const selected = [...(targets?.documents ?? targets ?? [])];
+  return selected.length === 1 && selected[0]?.actor?.statuses?.has?.("frightened") &&
+    actor?.items?.some(item => item.flags?.[MODULE_ID]?.omenFrightenedAttack);
+}
+
 /** Midi 14.7+ hands workflows TokenDocuments (14.8+ always); older builds hand Token placeables. */
 function asToken(t) { return t?.object ?? t ?? null; }
 
@@ -7323,6 +7541,128 @@ function tokenDistance(a, b) {
     const extra = ((Math.max(a.document.width, a.document.height) - 1) + (Math.max(b.document.width, b.document.height) - 1)) / 2 * size;
     return Math.max(0, path.distance - extra);
   } catch { return NaN; }
+}
+
+function tokenWithinFeet(source, target, feet) {
+  const from = source?.document ?? source;
+  const to = target?.document ?? target;
+  if (!from?.parent?.id || from.parent.id !== to?.parent?.id || tokenLevelId(from) !== tokenLevelId(to)) return false;
+  const metric = /^m(?:eters?|etres?|etros?)?$/i.test(from.parent.grid?.units ?? "");
+  return tokenDistance(source, target) <= feet * (metric ? 0.3048 : 1);
+}
+
+function lightFallAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.lightFallActivity !== activity.id) return true;
+  const source = actor?.token?.object ?? actorToken(actor);
+  const targets = [...(game.user?.targets ?? [])];
+  const actors = targets.map(token => (token.document ?? token).actor?.uuid);
+  const limit = Math.max(0, Number(actor?.system?.attributes?.prof) || 0) + 1;
+  return targets.length <= limit && actors.includes(actor?.uuid) && actors.every(Boolean) && new Set(actors).size === actors.length &&
+    targets.every(token => (token.document ?? token).actor?.uuid === actor.uuid ?
+      (token.document ?? token).uuid === (source?.document ?? source)?.uuid : tokenWithinFeet(source, token, 120));
+}
+
+const LIGHT_FALL_LANDINGS = new WeakMap();
+function rememberLightFallLanding(actor, damages, options) {
+  if (!CONFIG.DND5E?.damageTypes?.falling || !options || !actor?.uuid) return;
+  const pending = LIGHT_FALL_LANDINGS.get(options) ?? new Map();
+  pending.delete(actor.uuid);
+  if (options.only === "healing" || options.originatingMessage?.system?.isHealing || !(Number(options.multiplier ?? 1) > 0) ||
+      !damages?.some(damage => damage.type === "falling" && Number(damage.value) > 0)) return;
+  const ids = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect)).map(effect => effect.id);
+  if (!ids.length) return;
+  pending.set(actor.uuid, ids);
+  LIGHT_FALL_LANDINGS.set(options, pending);
+}
+
+async function finishLightFallLanding(actor, options) {
+  if (!actor?.isOwner) return;
+  const pending = LIGHT_FALL_LANDINGS.get(options);
+  const ids = pending?.get(actor.uuid);
+  if (!ids) return;
+  pending.delete(actor.uuid);
+  for (const id of ids) {
+    const effect = actor.effects.get(id);
+    if (effect?.flags?.[MODULE_ID]?.lightFall) await safeDelete(effect);
+  }
+}
+
+function antigravityShieldAllyAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityShieldAlly !== activity.id) return true;
+  const targets = [...(game.user?.targets ?? [])];
+  const source = actor?.token?.object ?? actorToken(actor);
+  const target = targets[0];
+  const to = target?.document ?? target;
+  if (targets.length !== 1 || !to?.actor || to.actor.uuid === actor?.uuid) return false;
+  const dodging = ["dodge", "dodging"].some(status => actor.statuses?.has?.(status)) || actor.effects?.some(effect =>
+    liveWard(effect) && (/^(?:dodge|dodge action|esquivar)$/i.test(baseName(effect)) ||
+      [...(effect.statuses ?? [])].some(status => ["dodge", "dodging"].includes(status))));
+  return (game.user.isGM || dodging) && tokenWithinFeet(source, target, 5);
+}
+
+function sweepingGravityProfile(activity) {
+  const caster = activity?.actor ?? activity?.item?.actor;
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityField !== activity.id || !findItemByName(caster, "Boosted System")) return null;
+  return { dc: jjkRollData(caster).cedc };
+}
+
+function sweepingGravityFails(profile, actor) {
+  const dex = actor?.system?.abilities?.dex?.value;
+  return Number.isFinite(profile?.dc) && Number.isFinite(dex) && dex < profile.dc;
+}
+
+function nativeSweepingGravitySave(config, message) {
+  const profile = originatingActivityCard(message)?.flags?.[MODULE_ID]?.sweepingGravity;
+  if (config?.ability !== "dex" || !sweepingGravityFails(profile, config.subject)) return false;
+  ui.notifications.info(t("SweepingGravity.Failure", { dc: profile.dc }));
+  return true;
+}
+
+function midiSweepingGravityProfile(workflow) {
+  const activity = workflow?.saveActivity ?? workflow?.activity;
+  if (!activity?.id || activity.item?.flags?.[MODULE_ID]?.antigravityField !== activity.id) return null;
+  const cardId = workflow.itemCardId ?? workflow.itemCardUuid?.replace(/^ChatMessage\./, "");
+  const card = cardId && game.messages?.get?.(cardId);
+  return card ? card.flags?.[MODULE_ID]?.sweepingGravity : sweepingGravityProfile(activity);
+}
+
+const SWEEPING_GRAVITY_SAVES = new WeakMap();
+function beginSweepingGravitySaves(workflow) {
+  const profile = midiSweepingGravityProfile(workflow);
+  if (!profile || !midiCEGuard(workflow) || SWEEPING_GRAVITY_SAVES.has(workflow)) return;
+  const skipped = [];
+  for (const targets of [workflow.hitTargets, workflow.hitTargetsEC]) {
+    if (!targets) continue;
+    for (const token of [...(targets.documents ?? targets)]) {
+      if (sweepingGravityFails(profile, token.actor)) {
+        targets.delete(token);
+        skipped.push({ targets, token });
+      }
+    }
+  }
+  SWEEPING_GRAVITY_SAVES.set(workflow, { profile, skipped });
+}
+
+function restoreSweepingGravityTargets(workflow) {
+  const state = SWEEPING_GRAVITY_SAVES.get(workflow);
+  if (!state) return null;
+  SWEEPING_GRAVITY_SAVES.delete(workflow);
+  for (const { targets, token } of state.skipped) targets.add(token);
+  return state;
+}
+
+function finishSweepingGravitySaves(workflow) {
+  const state = restoreSweepingGravityTargets(workflow);
+  const profile = state?.profile ?? midiSweepingGravityProfile(workflow);
+  if (!profile || !midiCEGuard(workflow)) return;
+  const skipped = state ? state.skipped.map(entry => entry.token) :
+    [...(workflow.saves?.documents ?? workflow.saves ?? [])].filter(token => sweepingGravityFails(profile, token.actor));
+  if (!skipped.length) return;
+  workflow.failedSaves ??= new Set();
+  for (const token of skipped) {
+    workflow.saves?.delete(token);
+    workflow.failedSaves.add(token);
+  }
 }
 
 const CURSED_SILENCE_ROLLS = new Set();
@@ -7374,10 +7714,14 @@ function registerMidiHooks() {
   if (!midiActive()) return;
   registerMidiCEBridge();
   Hooks.on("midi-qol.preDamageRoll", carryUnarmedAttackAbility);
-  Hooks.on("midi-qol.preItemRollV2", guardCursedSilence);
+  Hooks.on("midi-qol.preItemRollV2", (context) => {
+    if (!corruptionAllowsActivity(context?.workflow?.activity)) return false;
+    return guardCursedSilence(context);
+  });
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
     const actor = workflow.actor;
+    if (omenAttackAdvantage(actor, workflow.targets)) workflow.advantage = true;
     if ((workflow?.activity?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(workflow?.activity?.id)) workflow.advantage = true;
     if (actor?.getFlag?.(MODULE_ID, "applauseAdvantage")) {
       workflow.advantage = true;
@@ -7421,8 +7765,11 @@ function registerMidiHooks() {
     catch (err) { console.error(`${MODULE_ID} | midi sure-hit`, err); }
   });
   // Domain sure-hit: targets automatically fail the saving throws of your innate technique.
+  Hooks.on("midi-qol.preCheckSaves", beginSweepingGravitySaves);
+  Hooks.on("midi-qol.preAbort", restoreSweepingGravityTargets);
   Hooks.on("midi-qol.postCheckSaves", (workflow) => {
     try {
+      finishSweepingGravitySaves(workflow);
       const item = workflow?.item;
       if (!midiCEGuard(workflow)||!setting("domainSureHit") || !domainOpen(workflow?.actor) || !item?.flags?.jjk5e?.technique || sureHitBlocked(workflow?.actor)) return;
       excludeDomainWardedTargets(workflow);
@@ -7434,6 +7781,7 @@ function registerMidiHooks() {
   });
   // Animations with Midi's real hit list.
   Hooks.on("midi-qol.RollComplete", (workflow) => {
+    restoreSweepingGravityTargets(workflow);
     if (!workflow?.aborted && !workflow?.damageOnly) {
       // Keep geometry available to animations and let Midi's own cleanup run first if enabled.
       const uuids = workflow?.templateUuids?.length ? workflow.templateUuids : [workflow?.templateUuid];
@@ -7553,7 +7901,15 @@ function addLevelUpButton(app, element) {
 async function summonFallback(activity) {
   if (activity?.type !== "summon" || activity.canSummon) return;
   const info = activity.item?.flags?.jjk5e?.summons?.[activity.id];
-  const profile = activity.profiles?.[0];
+  let profile = activity.profiles?.[0];
+  if (isTenShadowsRitual(activity)) {
+    const profiles = (activity.profiles ?? []).filter(candidate => tenShadowsTrialAllowed(activity.actor, activity, candidate));
+    if (!profiles.length) return;
+    const entries = profiles.map(candidate => `<option value="${esc(candidate._id)}">${esc(candidate.name)}</option>`).join("");
+    const selected = await promptField(t("Summon.TrialSelect"), `<select name="profile">${entries}</select>`, "profile");
+    profile = profiles.find(candidate => candidate._id === selected);
+    if (!profile) return;
+  }
   const name = info?.name ?? profile?.name;
   if (!name) return;
   const actor = activity.actor;
@@ -9752,6 +10108,7 @@ async function turnSummary(combat) {
   if (pool) parts.push(`<i class="fas fa-bolt"></i> ${t("CE.Short")} ${poolValue(pool)}/${poolMax(pool)}`);
   if (vows.length) parts.push(`<i class="fas fa-handshake"></i> ${vows.map((v) => esc(v.name)).join(", ")}`);
   if (groups.length) parts.push(`<i class="fas fa-fire"></i> ${groups.map(esc).join(", ")}`);
+  if (corruptionTotalOf(actor) >= 90) parts.push(`<i class="fas fa-compass"></i> ${t("Corruption.DirectionReminder")}`);
   if (!parts.length) return;
   await docClass("ChatMessage").create({ content: `<div class="jjk5e-turn"><strong>${esc(actor.name)}</strong> — ${parts.join(" · ")}</div>`,
     whisper: [game.user.id] });
@@ -10733,6 +11090,10 @@ async function promptBarrierAttack(actor) {
 function domainSaveDC(actor) {
   return Number(actor?.system?.attributes?.spell?.dc) || 8 + (Number(actor?.system?.attributes?.prof) || 2) + ceMod(actor);
 }
+
+function darkCubeReinforcementCap(actor) {
+  return actor ? reinforcementCap(ceMod(actor), characterLevel(actor), !!findItemByName(actor, "Black Box Reinforcement")) : 0;
+}
 /**
  * V.6 Forming a Weak Spot: once the barrier has lost at least 1/3 of its maximum HP, a creature outside can take an
  * action and make a STR, CHA or WIS save (against the caster's CE DC) to open a 10 × 10 ft hole while concentrating.
@@ -11237,6 +11598,384 @@ function domainProfileTargets(actor, targets) {
     (tk?.actor ?? tk?.document?.actor)?.uuid && !barrierMarkerMeta(tk)).map((tk) => [(tk?.actor ?? tk?.document?.actor).uuid, tk])).values()];
 }
 
+function domainPulseStamp(actor) {
+  const combat = game.combat;
+  return combat?.started ? `${getDomain(actor)?.openingId}:${combat.id}:${combat.round}` : null;
+}
+
+function domainPulseAllowed(actor, activity, flag, maxTargets = Infinity) {
+  if (!canUseDomainActivity(actor, activity)) return false;
+  const stamp = domainPulseStamp(actor);
+  if (stamp && actor.getFlag(MODULE_ID, flag) === stamp) return false;
+  const targets = [...(game.user?.targets ?? [])];
+  return targets.length > 0 && targets.length <= maxTargets && domainProfileTargets(actor, targets).length === targets.length;
+}
+
+async function recordDomainPulse(actor, flag) {
+  const stamp = domainPulseStamp(actor);
+  if (stamp) await actor.setFlag(MODULE_ID, flag, stamp);
+}
+
+function ownDomainSource(actor, name) {
+  const state = getDomain(actor);
+  if (!state?.open || !state.domainItemUuid || !domainOpen(actor)) return null;
+  const item = actor.items?.find(owned => owned.uuid === state.domainItemUuid);
+  if (!item?.flags?.[MODULE_ID]?.domainActivity || baseName(item) !== name) return null;
+  const scene = game.scenes?.get(state.sceneId);
+  const token = state.tokenUuid ? scene?.tokens?.find(doc => doc.uuid === state.tokenUuid) :
+    actor.token ?? actorToken(actor)?.document;
+  return token?.actor?.uuid === actor.uuid && insideDomain(state, token) ? token : null;
+}
+
+const isTrueMutualLovePulse = activity => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.trueMutualLovePulse === activity.id;
+const MUTUAL_LOVE_CASTS = new Map();
+
+function mutualLoveTargets(actor, token) {
+  const enemy = Number(token.disposition) === -1 ? 1 : -1;
+  return domainProfileTargets(actor, [...token.parent.tokens].filter(doc => doc.actor?.uuid !== actor.uuid &&
+    Number(doc.disposition) === enemy && (game.user.isGM || !doc.hidden) && (doc.actor?.system?.attributes?.hp?.value ?? 1) > 0));
+}
+
+function trueMutualLovePulse(actor, activity) {
+  const token = ownDomainSource(actor, "Domain Expansion: True Mutual Love");
+  const stamp = token && domainPulseStamp(actor);
+  if (!stamp || !canUseDomainActivity(actor, activity) || actor.getFlag(MODULE_ID, "trueMutualLovePulse") === stamp) return null;
+  const copies = copiedItems(actor).filter(item => Number(item.flags[MODULE_ID].copied.uses) > 0);
+  const targets = mutualLoveTargets(actor, token);
+  if (!copies.length || (!targets.length && game.user.isGM)) return null;
+  return { stamp, copies, targets };
+}
+
+async function postTrueMutualLovePulse(actor, activity) {
+  const result = await queueCE(actor, async () => {
+    const pulse = trueMutualLovePulse(actor, activity);
+    if (!pulse) return null;
+    await actor.setFlag(MODULE_ID, "trueMutualLovePulse", pulse.stamp);
+    return pulse;
+  });
+  if (!result) return false;
+  const copies = result.copies.map(item => esc(item.name)).join(", ");
+  const targets = result.targets.map(token => esc(token.name ?? token.actor.name)).join(", ") || t("TrueMutualLove.NoVisibleTargets");
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p><p>${t("TrueMutualLove.Resolve", { copies, targets })}</p>
+    <button type="button" data-jjk5e-mutual-love>${t("TrueMutualLove.Cast")}</button></div>`, {
+    ...privateTo(actor), flags: { [MODULE_ID]: { mutualLoveRequest: { actor: actor.uuid, stamp: result.stamp } } }
+  });
+  return true;
+}
+
+function mutualLoveChoices(actor) {
+  const choices = [];
+  for (const item of copiedItems(actor)) {
+    if (!(Number(item.flags[MODULE_ID].copied.uses) > 0)) continue;
+    const activities = item.system?.activities;
+    for (const activity of activities?.contents ?? Object.values(activities ?? {})) {
+      if (!activity.id || activity.canUse === false || activity.isRider ||
+          !["attack", "save", "damage"].includes(activity.type) || typeof activity.use !== "function" ||
+          !["action", "bonus"].includes(activity.activation?.type) || isFullTurn(activity) || attackReplacement(activity)) continue;
+      const duration = activity.duration?.override ? activity.duration : item.system.duration;
+      if (duration?.units && duration.units !== "inst") continue;
+      const affects = activity.target?.affects?.type ?? item.system.target?.affects?.type;
+      if (["self", "ally", "object", "space"].includes(affects)) continue;
+      // Activities that only ask for a check may have a separate adjudication or follow-up.
+      if (activity.type === "save" && !activity.damage?.parts?.length && !activity.effects?.length && !activity.effects?.size) continue;
+      choices.push({ item, activity });
+    }
+  }
+  return choices;
+}
+
+function mutualLoveCastPlan(actor, activity, usage) {
+  const plan = usage?.jjk5eMutualLoveCast && MUTUAL_LOVE_CASTS.get(actor?.uuid);
+  return plan?.id === usage?.jjk5eMutualLoveCast && plan?.item === activity.item?.id && plan?.activity === activity.id ? plan : null;
+}
+
+const mutualLoveTargetKey = targets => targets.map(token => token.uuid).sort().join("|");
+function mutualLoveCastAllowed(actor, activity, usage) {
+  const plan = mutualLoveCastPlan(actor, activity, usage);
+  const source = plan && ownDomainSource(actor, "Domain Expansion: True Mutual Love");
+  if (!source || !isActiveGM() || sureHitBlocked(actor) || getDomain(actor)?.lethal === false ||
+      domainPulseStamp(actor) !== plan.stamp || actor.getFlag(MODULE_ID, "trueMutualLovePulse") !== plan.stamp) return false;
+  return mutualLoveTargetKey(mutualLoveTargets(actor, source)) === plan.targetKey &&
+    Number(actor.items.get(plan.item)?.flags?.[MODULE_ID]?.copied?.uses) > 0;
+}
+
+async function castMutualLove(message) {
+  const request = message.getFlag?.(MODULE_ID, "mutualLoveRequest");
+  if (!isActiveGM() || !request || MUTUAL_LOVE_CASTS.has(request.actor) || message.getFlag(MODULE_ID, "mutualLoveStatus")) return false;
+  const plan = { id: foundry.utils.randomID(), stamp: request.stamp };
+  MUTUAL_LOVE_CASTS.set(request.actor, plan);
+  try {
+    const actor = await fromUuid(request.actor).catch(() => null);
+    if (!actor || (message.author && !canDirectDomain(message.author, actor))) return false;
+    const token = ownDomainSource(actor, "Domain Expansion: True Mutual Love");
+    const previous = actor.getFlag(MODULE_ID, "mutualLoveCast");
+    if (!token || token.parent.id !== canvas?.scene?.id || domainPulseStamp(actor) !== request.stamp ||
+        actor.getFlag(MODULE_ID, "trueMutualLovePulse") !== request.stamp || previous?.stamp === request.stamp) {
+      ui.notifications.warn(t("TrueMutualLove.Unavailable"));
+      return false;
+    }
+    const choices = mutualLoveChoices(actor);
+    if (!choices.length) { ui.notifications.warn(t("TrueMutualLove.ManualOnly")); return false; }
+    const options = choices.map(({ item, activity }, index) => `<option value="${index}">${esc(item.name)} · ${esc(activity.name)}</option>`).join("");
+    const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+      window: { resizable: true, title: t("TrueMutualLove.Cast") }, rejectClose: false,
+      content: `<label>${t("TrueMutualLove.Choose")} <select name="copy">${options}</select></label>`,
+      ok: { callback: (_event, button) => Number(button.form.elements.copy.value) } });
+    const choice = choices[picked];
+    if (!choice || !mutualLoveChoices(actor).some(candidate => candidate.item === choice.item && candidate.activity === choice.activity)) return false;
+    const targets = mutualLoveTargets(actor, token);
+    const placeables = targets.map(doc => doc.object ?? canvas.tokens?.get?.(doc.id));
+    if (!targets.length || placeables.some(target => !target)) return false;
+    Object.assign(plan, { item: choice.item.id, activity: choice.activity.id, targetKey: mutualLoveTargetKey(targets) });
+    const usage = { jjk5eMutualLoveCast: plan.id, consume: { action: false, spellSlot: false },
+      scaling: 0, create: { measuredTemplate: false },
+      midiOptions: { targetsToUse: new Set(placeables), workflowOptions: { targetConfirmation: "none" } } };
+    const copy = await choice.item.clone({}, { keepId: true, parent: actor });
+    const activity = copy.system.activities.get(plan.activity);
+    if (!activity || !mutualLoveCastAllowed(actor, activity, usage)) return false;
+    activity.updateSource({ "activation.type": "special", "activation.override": true,
+      "range.units": "spec", "range.override": true,
+      "target.template.type": "", "target.affects.type": "creature", "target.affects.count": String(targets.length),
+      "target.affects.choice": true, "target.override": true });
+    await message.setFlag(MODULE_ID, "mutualLoveStatus", "pending");
+    await actor.setFlag(MODULE_ID, "mutualLoveCast", { stamp: plan.stamp, state: "pending" });
+    const selected = [...(game.user.targets ?? [])].map(target => target.id);
+    const ids = placeables.map(target => target.id);
+    let result;
+    try {
+      // Native dnd5e reads the current targets. Midi-QOL also receives the same explicit target set.
+      if (!midiActive()) await game.user.updateTokenTargets(ids);
+      result = await activity.use(usage, { configure: false }, {
+        ...(targets.some(doc => doc.hidden) ? { rollMode: "gm" } : {}),
+        data: { speaker: docClass("ChatMessage").getSpeaker({ actor, token }) }
+      });
+    } finally {
+      if (!midiActive() && [...(game.user.targets ?? [])].map(target => target.id).sort().join("|") === ids.slice().sort().join("|")) {
+        await game.user.updateTokenTargets(selected);
+      }
+    }
+    if (!result) {
+      if (plan.consumed) return false;
+      if (previous) await actor.setFlag(MODULE_ID, "mutualLoveCast", previous);
+      else await actor.unsetFlag(MODULE_ID, "mutualLoveCast");
+      await message.unsetFlag(MODULE_ID, "mutualLoveStatus");
+      return false;
+    }
+    await actor.setFlag(MODULE_ID, "mutualLoveCast", { stamp: plan.stamp, state: "cast" });
+    await message.setFlag(MODULE_ID, "mutualLoveStatus", "cast");
+    return true;
+  } finally { MUTUAL_LOVE_CASTS.delete(request.actor); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-mutual-love]");
+  if (!button) return;
+  if (!isActiveGM()) { button.hidden = true; return; }
+  button.disabled = !!message.getFlag(MODULE_ID, "mutualLoveStatus");
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    button.disabled = true;
+    return castMutualLove(message).then(ok => { if (!ok) button.disabled = !!message.getFlag(MODULE_ID, "mutualLoveStatus"); }).catch(err => {
+      button.disabled = !!message.getFlag(MODULE_ID, "mutualLoveStatus");
+      reportError("True Mutual Love", err);
+    });
+  });
+});
+
+const isZeroHourPulse = (activity) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.zeroHourPulse === activity.id;
+
+function zeroHourUseAllowed(actor, activity, messageConfig) {
+  if (!isZeroHourPulse(activity)) return true;
+  if (!domainPulseAllowed(actor, activity, "zeroHourPulse", 3)) {
+    ui.notifications.warn(t("ShadowKiller.ZeroHourTargets"));
+    return false;
+  }
+  if (messageConfig) {
+    messageConfig.data ??= {};
+    foundry.utils.setProperty(messageConfig.data, `flags.${MODULE_ID}.zeroHourOpening`, getDomain(actor)?.openingId);
+  }
+  return true;
+}
+
+const zeroGravityMode = activity => activity?.item?.flags?.[MODULE_ID]?.zeroGravityActivities?.[activity.id];
+const zeroGravityDisoriented = actor => actor?.effects?.some(effect => effect.flags?.[MODULE_ID]?.zeroGravityLift?.disoriented && liveWard(effect));
+function zeroGravityAllowsConcentration(actor) {
+  if (!zeroGravityDisoriented(actor)) return true;
+  ui.notifications.warn(t("ZeroGravity.NoConcentration"));
+  return false;
+}
+
+function zeroGravityLift(actor, opening, token) {
+  return actor?.effects?.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityLift?.token === token &&
+    effect.flags[MODULE_ID].openingId === opening && liveWard(effect));
+}
+
+function zeroGravityUseAllowed(actor, activity) {
+  if (!canUseDomainActivity(actor, activity)) return false;
+  if (zeroGravityMode(activity) === "release") return true;
+  const stamp = domainPulseStamp(actor);
+  const selected = [...(game.user?.targets ?? [])].map(token => token.document ?? token);
+  return !!stamp && actor.getFlag(MODULE_ID, "zeroGravityPulse") !== stamp && selected.length > 0 &&
+    domainProfileTargets(actor, selected).length === selected.length;
+}
+
+async function postZeroGravity(actor, activity) {
+  const request = await queueCE(actor, async () => {
+    if (!zeroGravityUseAllowed(actor, activity)) return null;
+    const mode = zeroGravityMode(activity);
+    const state = getDomain(actor);
+    let selected = [...(game.user?.targets ?? [])].map(token => token.document ?? token);
+    const stamp = domainPulseStamp(actor);
+    if (mode === "pulse") await actor.setFlag(MODULE_ID, "zeroGravityPulse", stamp);
+    else {
+      if (!selected.length) selected = [...(game.scenes.get(state.sceneId)?.tokens ?? [])];
+      selected = selected.filter(token => zeroGravityLift(token.actor, state.openingId, token.uuid));
+    }
+    if (!selected.length) return null;
+    return { caster: actor.uuid, item: activity.item.id, mode, opening: state.openingId, stamp,
+      targets: selected.map(token => token.uuid) };
+  });
+  if (!request) return false;
+  const label = request.mode === "pulse" ? "Apply" : "Release";
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>
+    <p>${t(`ZeroGravity.${label}Hint`, { count: request.targets.length })}</p>
+    <button type="button" data-jjk5e-zero-gravity>${t(`ZeroGravity.${label}`)}</button></div>`, {
+    ...privateTo(actor), flags: { [MODULE_ID]: { zeroGravityRequest: request } }
+  });
+  return true;
+}
+
+function zeroGravityEndTurn(token) {
+  const combat = game.combat;
+  const turn = combat?.turns?.findIndex(spot => spot.tokenId === token.id) ?? -1;
+  if (!combat?.started || turn < 0 || (combat.scene?.id ?? combat.sceneId ?? token.parent?.id) !== token.parent?.id) return null;
+  return { combatId: combat.id, round: combat.round + Number(combat.turn >= turn), turn };
+}
+
+async function applyZeroGravityToTarget(caster, item, token, opening) {
+  const target = token.actor;
+  const templates = [...item.effects];
+  const lift = templates.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "lift");
+  if (!lift) return false;
+  const disoriented = !!findItemByName(caster, "Gravity Field");
+  if (!zeroGravityLift(target, opening, token.uuid)) {
+    const { _id, ...data } = lift.toObject();
+    data.origin = item.uuid;
+    Object.assign(data.flags[MODULE_ID], { kind: "domainProfileCondition", openingId: opening,
+      zeroGravityLift: { caster: caster.uuid, token: token.uuid, disoriented } });
+    if (!disoriented) { data.changes = []; if (data.system?.changes) data.system.changes = []; }
+    await target.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+  }
+  if (disoriented && target.concentration?.effects?.size) await target.endConcentration?.();
+  const stun = templates.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "stun");
+  if (!stun || !disoriented || !findItemByName(caster, "Boosted System") ||
+      [...(target.system?.traits?.ci?.value ?? [])].includes("stunned")) return true;
+  const { _id, ...data } = stun.toObject();
+  data.origin = item.uuid;
+  const end = zeroGravityEndTurn(token);
+  if (end) {
+    data.flags[MODULE_ID].zeroGravityStunTurn = end;
+    delete data.flags.dae;
+    data.duration = {};
+  }
+  const prior = target.effects.find(effect => effect.flags?.[MODULE_ID]?.zeroGravityRole === "stun" && effect.origin === item.uuid);
+  if (prior) await safeDelete(prior);
+  await target.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+  return true;
+}
+
+const ZERO_GRAVITY_RESOLVING = new Set();
+async function applyZeroGravityCard(message) {
+  const request = message.getFlag?.(MODULE_ID, "zeroGravityRequest");
+  if (!isActiveGM() || !Array.isArray(request?.targets) || !["pulse", "release"].includes(request.mode) ||
+      !message.uuid || ZERO_GRAVITY_RESOLVING.has(request.caster) || message.getFlag(MODULE_ID, "zeroGravityStatus")) return false;
+  ZERO_GRAVITY_RESOLVING.add(request.caster);
+  try {
+    const caster = await fromUuid(request.caster).catch(() => null);
+    if (!caster || (message.author && !canDirectDomain(message.author, caster))) return false;
+    const state = getDomain(caster);
+    const item = caster.items.get(request.item);
+    if (!item?.flags?.[MODULE_ID]?.zeroGravityActivities || !domainOpen(caster) || state?.openingId !== request.opening ||
+        state?.domainItemUuid !== item.uuid) return false;
+    const scene = game.scenes.get(state.sceneId);
+    const selected = [...(scene?.tokens ?? [])].filter(token => request.targets.includes(token.uuid));
+    const lift = request.mode === "pulse";
+    if (lift && (domainPulseStamp(caster) !== request.stamp || caster.getFlag(MODULE_ID, "zeroGravityPulse") !== request.stamp ||
+        caster.getFlag(MODULE_ID, "zeroGravityApplied") === request.stamp)) return false;
+    const targets = lift ? domainProfileTargets(caster, selected) : selected.filter(token => zeroGravityLift(token.actor, request.opening, token.uuid));
+    if (!targets.length) return false;
+    await message.setFlag(MODULE_ID, "zeroGravityStatus", "pending");
+    if (lift) await caster.setFlag(MODULE_ID, "zeroGravityApplied", request.stamp);
+    for (const token of targets) {
+      if (!domainOpen(caster) || getDomain(caster)?.openingId !== request.opening) break;
+      if (!lift) await safeDelete(zeroGravityLift(token.actor, request.opening, token.uuid));
+      else if (domainProfileTargets(caster, [token]).length) await applyZeroGravityToTarget(caster, item, token, request.opening);
+    }
+    await message.setFlag(MODULE_ID, "zeroGravityStatus", "applied");
+    return true;
+  } finally { ZERO_GRAVITY_RESOLVING.delete(request.caster); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-zero-gravity]");
+  if (!button) return;
+  if (!isActiveGM()) { button.hidden = true; return; }
+  button.disabled = !!message.getFlag(MODULE_ID, "zeroGravityStatus");
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    button.disabled = true;
+    return applyZeroGravityCard(message).then(ok => { if (!ok) button.disabled = !!message.getFlag(MODULE_ID, "zeroGravityStatus"); })
+      .catch(err => { button.disabled = !!message.getFlag(MODULE_ID, "zeroGravityStatus"); reportError("Zero Gravity", err); });
+  });
+});
+
+Hooks.on("updateToken", async (token, changes) => {
+  if (!isActiveGM() || !["x", "y", "level"].some(key => Object.hasOwn(changes ?? {}, key))) return;
+  for (const effect of [...(token.actor?.effects ?? [])]) {
+    const lift = effect.flags?.[MODULE_ID]?.zeroGravityLift;
+    if (lift?.token !== token.uuid) continue;
+    const caster = await fromUuid(lift.caster).catch(() => null);
+    const state = getDomain(caster);
+    if (state?.openingId !== effect.flags[MODULE_ID].openingId || !insideDomain(state, token)) await safeDelete(effect);
+  }
+});
+
+function theiaRollPenalty(actor, token) {
+  const penalty = Math.floor(corruptionTotalOf(actor) / 10);
+  const doc = token?.document ?? token;
+  const scene = doc?.parent;
+  if (!penalty || !scene?.id) return 0;
+  const casters = new Set([...(game.actors ?? []), ...Array.from(scene.tokens ?? [], token => token.actor)]);
+  for (const caster of casters) {
+    const domain = caster?.getFlag?.(MODULE_ID, "domainState");
+    if (!domain?.open || domain.sceneId !== scene.id || !domainOpen(caster)) continue;
+    const item = caster.items.find(owned => owned.uuid === domain.domainItemUuid);
+    if (item && baseName(item) === "Domain Expansion: Theia Mania" && insideDomain(domain, doc)) return penalty;
+  }
+  return 0;
+}
+
+const THEIA_PENALIZED_ROLLS = new WeakSet();
+function applyTheiaRollPenalty(config, message) {
+  if (!config?.rolls?.length || THEIA_PENALIZED_ROLLS.has(config)) return;
+  const subject = config.subject;
+  const actor = subject?.documentName === "Actor" ? subject : subject?.actor ?? subject?.item?.actor;
+  if (!actor) return;
+  const speaker = message?.data?.speaker;
+  const spoken = speaker?.scene && speaker.token ? game.scenes?.get(speaker.scene)?.tokens?.get?.(speaker.token) : null;
+  let token = spoken?.actor?.uuid === actor.uuid ? spoken : subject.token ?? actor.token;
+  if (!token) {
+    const active = actor.getActiveTokens?.() ?? [];
+    if (active.length === 1) [token] = active;
+  }
+  const penalty = theiaRollPenalty(actor, token);
+  if (!penalty) return;
+  const rolls = config.rolls.filter(roll => Array.isArray(roll.parts) && roll.parts.length);
+  if (config.hookNames?.some(name => /^(damage|healing)$/i.test(name))) rolls.splice(1);
+  for (const roll of rolls) roll.parts.push(String(-penalty));
+  if (rolls.length) THEIA_PENALIZED_ROLLS.add(config);
+}
+
 const CHAOS_USE_PENDING = new Set();
 
 function chaosText(number) {
@@ -11460,6 +12199,20 @@ function canUseDomainActivity(actor, activity) {
   if (!domainActivities(actor).some((a) => a.id === activity.id)) return false;
   if (/initiative\s*20/i.test(activity.name ?? "") && sureHitBlocked(actor)) return false;
   return true;
+}
+function amberDomainTick(actor, activity) {
+  if (activity?.item?.flags?.jjk5e?.amberCharges?.[activity.id] !== "domain" || !canUseDomainActivity(actor, activity)) return null;
+  const state = getDomain(actor);
+  const scene = game.scenes?.get?.(state.sceneId);
+  const combat = game.combat;
+  const tick = combat?.started ? `${combat.id}:${combat.round}` : Math.floor((Number(game.time?.worldTime) || 0) / 6);
+  return { key: `${state.openingId}:${tick}`,
+    tokens: [...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token)) };
+}
+function shadowTrapDomainAllowed(actor, activity) {
+  if (!activity?.id || activity.item?.flags?.jjk5e?.shadowTrapDomain !== activity.id) return true;
+  const targets = [...(game.user.targets ?? [])];
+  return targets.length === 1 && !!targets[0]?.actor && domainOpen(actor) && insideDomain(getDomain(actor), targets[0]);
 }
 async function runDomainActivity(actor, id) {
   if (!actor?.isOwner || !getDomain(actor)?.open || !domainOpen(actor)) return false;
@@ -12444,11 +13197,10 @@ const BARRIER_OPS = {
       else if (want) await chat(actor, `<p>${t("Barrier.WeakeningsDropped", { n: want })}</p>`, privateTo(actor));
     }
     // Dark Cube: reinforcements are what the usage card paid, capped by Black Box Reinforcement; the split is cleaned here.
-    const reinforce = msg.kind === "darkCube" ? cleanReinforcements(clamp(Math.floor(paidScaling), 0, reinforcementCap(ceMod(actor), characterLevel(actor),
-      actor.items.some((i) => baseName(i) === "Black Box Reinforcement"))), msg.split ?? {}) : null;
+    const reinforce = msg.kind === "darkCube" ? cleanReinforcements(clamp(Math.floor(paidScaling), 0, darkCubeReinforcementCap(actor)), msg.split ?? {}) : null;
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
-      : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: domainSaveDC(actor), ...reinforce })
-      : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: domainSaveDC(actor), weakenings });
+      : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
+      : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
     const nameKey = { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
     const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
@@ -12680,10 +13432,14 @@ function pureBarrierCurtainBase(actor, base) {
 }
 /** Movement: physical barriers stop creatures their rules keep in or out (the GM moves freely). */
 function barrierMoveCheck(doc, changes, options) {
-  if (!["x", "y", "elevation"].some((k) => Object.hasOwn(changes ?? {}, k))) return true;
+  if (game.user?.isGM || !["x", "y", "elevation"].some(key => Object.hasOwn(changes ?? {}, key) && changes[key] !== doc?.[key])) return true;
+  if (doc?.actor?.effects?.some(effect => effect.flags?.[MODULE_ID]?.darkBinding && liveWard(effect))) {
+    ui.notifications.warn(t("ShadowKiller.Pinned"));
+    return false;
+  }
   const scene = doc?.parent;
   const list = activeBarriers(sceneBarriers(scene)).filter((b) => BARRIER_PROFILES[b.kind].physical);
-  if (!list.length || game.user?.isGM) return true;
+  if (!list.length) return true;
   const ppf = barrierPPF(scene), from = tokenPoint(doc), to = tokenPoint(doc, changes);
   const teleport = options?.teleport === true || options?.movement?.[doc.id]?.method === "teleport";
   const facts = barrierFacts(doc);
@@ -12773,8 +13529,7 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     const target = [...(game.user?.targets ?? [])][0];
     const point = target ? tokenPoint(target.document ?? target) : null;
     // Black Box Reinforcement: each extra CE is one reinforcement; the caster splits them (the rest is Persistence).
-    const extra = clamp(Math.floor(Number(usage?.scaling) || 0), 0, reinforcementCap(ceMod(actor), characterLevel(actor),
-      actor.items.some((i) => baseName(i) === "Black Box Reinforcement")));
+    const extra = clamp(Math.floor(Number(usage?.scaling) || 0), 0, darkCubeReinforcementCap(actor));
     let split = { toughness: 0, size: 0 };
     if (extra > 0) {
       const toughness = await promptNumber(t("Barrier.Reinforce"), t("Barrier.ReinforceToughness", { n: extra }), 0);
@@ -13608,18 +14363,12 @@ function summonProfiles(actor) {
   return out;
 }
 
-GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId, userId }) => {
-  const actor = await fromUuid(actorUuid);
-  const item = actor?.items.get(itemId);
-  const act = item?.system?.activities?.get?.(activityId) ?? item?.system?.activities?.[activityId];
-  const prof = act?.profiles?.find((p) => p._id === profileId);
-  const src = prof?.uuid ? await fromUuid(prof.uuid) : null;
-  if (!src) return ui.notifications.warn(t("Summon.NotFound", { name: prof?.name ?? "?" }));
+async function personalShikigamiData(actor, src, userId, name) {
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === SUMMON_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: SUMMON_FOLDER, type: "Actor" });
   const data = src.toObject();
   delete data._id;
-  data.name = `${src.name} (${actor.name})`;
+  data.name = name;
   data.folder = folder.id;
   data.ownership = { default: 0, ...Object.fromEntries(Object.entries(actor.ownership ?? {}).filter(([k]) => k !== "default")) };
   if (userId) data.ownership[userId] = 3;
@@ -13627,7 +14376,17 @@ GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId,
   foundry.utils.setProperty(data, "flags.jjk5e.personalFor", actor.uuid);
   foundry.utils.setProperty(data, "flags.jjk5e.baseActor", src.uuid);
   if (data.prototypeToken) data.prototypeToken.name = data.name;
-  const copy = await docClass("Actor").create(data);
+  return data;
+}
+
+GM_EXTRA.customizeShikigami = async ({ actorUuid, itemId, activityId, profileId, userId }) => {
+  const actor = await fromUuid(actorUuid);
+  const item = actor?.items.get(itemId);
+  const act = item?.system?.activities?.get?.(activityId) ?? item?.system?.activities?.[activityId];
+  const prof = act?.profiles?.find((p) => p._id === profileId);
+  const src = prof?.uuid ? await fromUuid(prof.uuid) : null;
+  if (!src) return ui.notifications.warn(t("Summon.NotFound", { name: prof?.name ?? "?" }));
+  const copy = await docClass("Actor").create(await personalShikigamiData(actor, src, userId, `${src.name} (${actor.name})`));
   const profiles = act.toObject ? act.toObject().profiles : foundry.utils.deepClone(act.profiles);
   for (const p of profiles) if (p._id === profileId) { p.uuid = copy.uuid; p.name = copy.name; }
   await item.update({ [`system.activities.${activityId}.profiles`]: profiles });
@@ -13721,9 +14480,10 @@ function originScaling(effect) {
   return Number(LAST_SCALING.get(item.uuid) ?? item.getFlag?.(MODULE_ID, "lastScaling")) || 1;
 }
 function usesScalingToken(activity) {
+  if (activity?.id && activity.item?.flags?.jjk5e?.antigravityField === activity.id) return true;
   const ids = new Set((activity?.effects ?? []).map((e) => e._id ?? e.id ?? e.effect?.id));
   return (activity?.item?.effects ?? []).some((e) => ids.has(e.id)
-    && effChanges(e).some((c) => String(c.value).includes("JJKSCALING")));
+    && (e.flags?.[MODULE_ID]?.madnessPerStep || effChanges(e).some((c) => String(c.value).includes("JJKSCALING"))));
 }
 function recordScaling(activity, usageConfig) {
   const item = activity?.item;
@@ -13752,15 +14512,50 @@ function resolveOverTimeDC(effect, data) {
       && originItem(effect)?.actor?.items?.some((i) => baseName(i) === "Pure Energy Efficiency")) {
     effect.updateSource({ "flags.jjk5e.circuitPEE": true });
   }
+  const shieldCaster = effect.flags?.[MODULE_ID]?.antigravityShield ? originItem(effect)?.actor : null;
   const sub = (v) => v.replaceAll("JJKORIGINDC", String(originSaveDC(effect)))
-    .replaceAll("JJKORIGINCEMOD", String(originCEMod(effect)))
-    .replaceAll("JJKORIGINLEVEL", String(originLevel(effect)))
+    .replaceAll("JJKORIGINCEMOD", String(shieldCaster ? ceMod(shieldCaster) : originCEMod(effect)))
+    .replaceAll("JJKORIGINLEVEL", String(shieldCaster ? characterLevel(shieldCaster) || originLevel(effect) : originLevel(effect)))
     .replaceAll("JJKSCALING", String(originScaling(effect)))
     .replaceAll("JJKCESAVE", ceSaveAbility(effect))
     .replace(/JJKBEST_([a-z]{3})_([a-z]{3})/g, (m, a, b) => bestSaveAbility(effect, a, b));
   const fix = (list) => (list ?? []).map((c) => (typeof c?.value === "string" && ORIGIN_TOKENS.test(c.value)
     ? { ...c, value: sub(c.value) } : c));
   const upd = {};
+  if (effect.flags?.[MODULE_ID]?.lightFall && CONFIG.DND5E?.damageTypes?.falling) {
+    const changes = effChanges(effect);
+    if (!changes.some(change => change.key === "system.traits.di.value" && change.value === "falling")) {
+      Object.assign(upd, fxChanges([...changes, { key: "system.traits.di.value", mode: 2, value: "falling" }]));
+    }
+  }
+  const combat = game.combat;
+  const shieldTurn = shieldCaster && combat?.started ? combat.turns?.findIndex(spot => spot.actor?.uuid === shieldCaster.uuid) ?? -1 : -1;
+  if (shieldTurn >= 0) {
+    upd["flags.jjk5e.antigravityShieldTurn"] = { combatId: combat.id, round: combat.round + Number(combat.turn >= shieldTurn), turn: shieldTurn };
+  }
+  const auspiciousExpiry = effect.flags?.[MODULE_ID]?.auspiciousTurnExpiry;
+  if ((auspiciousExpiry === "start" || auspiciousExpiry === "end") && combat?.started && combat.id) {
+    const turn = combat.turns?.findIndex(spot => spot.actor?.uuid === effect.parent.uuid) ?? -1;
+    if (turn >= 0) {
+      const round = combat.round + Number(combat.turn >= turn);
+      upd["flags.jjk5e.auspiciousTurnExpiry"] = { combatId: combat.id, round, turn, atStart: auspiciousExpiry === "start" };
+    }
+  }
+  if (effect.flags?.jjk5e?.lightRidgeTurn === true && combat?.started && combat.id &&
+      Number.isInteger(combat.round) && Number.isInteger(combat.turn)) {
+    upd["flags.jjk5e.lightRidgeTurn"] = { combatId: combat.id, round: combat.round, turn: combat.turn };
+  }
+  if (effect.flags?.jjk5e?.unlimitedVoidSave === true) {
+    upd["flags.jjk5e.unlimitedVoidSave"] = { dc: originSaveDC(effect), next: (Number(game.time?.worldTime) || 0) + 60 };
+  }
+  if (effect.flags?.jjk5e?.antigravityFieldDuration) {
+    const rounds = Math.max(1, originScaling(effect));
+    if (fxV14()) {
+      upd["duration.value"] = rounds;
+      upd["duration.units"] = "rounds";
+    } else upd["duration.rounds"] = rounds;
+    if (rounds > 1) upd["flags.dae.specialDuration"] = [];
+  }
   if (effect.flags?.jjk5e?.durationCEModRounds) {
     // Lasts rounds equal to the caster's CE modifier (Irradiated Light).
     const caster = originItem(effect)?.actor;
@@ -13783,11 +14578,44 @@ function resolveOverTimeDC(effect, data) {
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
 
+async function expireTurnBoundConditions(combat, closed = false) {
+  if (!isActiveGM() || !combat?.id) return;
+  const actors = new Set([
+    ...(combat.combatants ?? []),
+    ...(combat.scene?.tokens ?? game.scenes?.get?.(combat.sceneId)?.tokens ?? [])
+  ].map(entry => entry.actor).filter(Boolean));
+  for (const actor of actors) for (const effect of actor.effects ?? []) {
+    const shield = effect.flags?.jjk5e?.antigravityShieldTurn;
+    const applied = shield ?? effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn ?? effect.flags?.jjk5e?.auspiciousTurnExpiry;
+    if (applied?.combatId === combat.id && (closed || combat.round > applied.round ||
+        (combat.round === applied.round && (combat.turn > applied.turn || ((shield || applied.atStart) && combat.turn === applied.turn))))) await safeDelete(effect);
+  }
+}
+
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  const actor = effect.parent;
+  const endsWithTurn = entry => {
+    const expiry = entry.flags?.[MODULE_ID]?.auspiciousTurnExpiry;
+    return expiry === "end" || expiry?.atStart === false;
+  };
+  if (actor?.documentName !== "Actor" || !actor.isOwner || !endsWithTurn(effect) ||
+      (!isActiveGM() && (game.users?.activeGM || userId !== game.user.id))) return;
+  const related = actor.effects.filter(entry => endsWithTurn(entry) && effectOriginUuid(entry) === effectOriginUuid(effect));
+  return Promise.all(related.slice(0, -1).map(entry => safeDelete(entry))).catch(err => reportError("Reiki movement", err));
+});
+Hooks.on("updateCombat", (combat, changes) => {
+  if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) {
+    return expireTurnBoundConditions(combat).catch(err => reportError("expire turn-bound condition", err));
+  }
+});
+Hooks.on("deleteCombat", combat => expireTurnBoundConditions(combat, true).catch(err => reportError("expire turn-bound condition", err)));
+
 function registerMidiAutomation() {
   if (!midiActive()) return;
   // Black Flash: check after Midi's attack roll, before its damage roll (Midi awaits these hooks).
   Hooks.on("midi-qol.AttackRollComplete", async (workflow) => {
     try {
+      if (workflow?.attackRoll) await endVoidStepsInvisibility(workflow.actor);
       if(!midiCEGuard(workflow)) return;
       const roll = workflow?.attackRoll;
       if (!roll || typeof roll!=="object" || CE_MIDI_ATTACKS.has(roll)) return;
@@ -13922,11 +14750,16 @@ Hooks.once("init", () => {
   Hooks.on("createToken", (doc, o, userId) => { if (userId === game.user.id && doc.actor) setTimeout(() => syncTokenAuras(doc.actor), 200); });
   Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => {
     const { actor, actorUpdates, tokenUpdates } = config ?? {};
+    if (activity?.item?.flags?.[MODULE_ID]?.copied && !mimicrySummonCRAllowed(actor?.system?.details?.cr)) {
+      ui.notifications.warn(t("Mimicry.SummonLimit"));
+      return false;
+    }
     if (actorUpdates && tokenUpdates && scaleVengefulSpirit(actorUpdates, actor, activity?.actor ?? activity?.item?.actor)) {
       tokenUpdates.actorLink = false;
     }
   });
   Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareMaximumSummon(activity, config));
+  Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareTenShadowsRitualToken(activity, config?.tokenUpdates));
   // Summons that use their summoner's cursed energy modifier (Vengeful Spirit's beam): the GM records it on the token.
   Hooks.on("createToken", async (doc) => {
     const actor = doc.actor;
@@ -13937,7 +14770,7 @@ Hooks.once("init", () => {
     if (origin) { const src = await fromUuid(origin).catch(() => null); summoner = src?.actor ?? src?.item?.actor ?? (src?.documentName === "Actor" ? src : null); }
     if (!summoner && doc.flags?.jjk5e?.summonedBy) summoner = await fromUuid(doc.flags.jjk5e.summonedBy).catch(() => null);
     if (summoner?.documentName !== "Actor") return;
-    const mod = ceMod(summoner);
+    const mod = actor.flags?.[MODULE_ID]?.vengefulSpirit ? manifestationCEMod(summoner) : ceMod(summoner);
     if (Number(actor.flags?.jjk5e?.summonerCEMod) !== mod) {
       await actor.setFlag(MODULE_ID, "summonerCEMod", mod).catch((err) => reportError("summoner CE", err));
     }
@@ -14082,7 +14915,7 @@ function optionalCost(activity, base, actor, { ignoreNext = false } = {}) {
     if (/Hollow Purple/i.test(`${name} ${activity?.name ?? ""}`)) base += 5;
     else if (item?.flags?.jjk5e?.technique === "Limitless") {
       if (name === "Infinity") base = Math.max(base, 3);
-      else if (["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"].includes(name)) base *= 2;
+      else if (SIX_EYES_DOUBLE_COST.has(name)) base *= 2;
     }
   }
   if (!ignoreNext && item?.flags?.jjk5e?.technique && actor.getFlag?.(MODULE_ID, "costMinusNext")) base = Math.max(1, base - 1);
@@ -14374,7 +15207,7 @@ function postDamageCritical(rolls, config) {
     const rc = config.rolls?.[i];
     if (!rc?.parts?.length) return;
     const base = { ...roll.options, configured: false };
-    if (bf) {
+    if (bf && !roll.options?.jjkShadowSuppressBlackFlash && !rc.options?.jjkShadowSuppressBlackFlash) {
       rolls[i] = new DamageRoll(rc.parts.join(" + "), rc.data ?? roll.data, { ...base, jjkBlackFlash: true,
         critical: { ...(roll.options.critical ?? {}), multiplier: 3 } });
       usedBF = true;
@@ -14772,6 +15605,704 @@ async function toughTrial(actor) {
 }
 
 /* ---- Totality: dead shikigami, Mythical Beast Accuracy ---- */
+const isTenShadowsRitual = activity => !!activity?.id && activity.item?.flags?.jjk5e?.tenShadowsTrial?.ritual === activity.id;
+const TEN_SHADOWS_HOUR_ITEMS = ["Divine Dogs", "Trial", "Totality"];
+const TEN_SHADOWS_DOGS = new Set(["mcfefVYZhnhS45Sw", "ajQ0RdpMMz5EBr4j"]);
+const TEN_SHADOWS_RABBITS = "y1WkAUYBMEjnrzyj";
+const TEN_SHADOWS_RITUAL = "GIb9Yt3s4aeTqp4K";
+const TEN_SHADOWS_ABYSS = "hNJjLKYxQtIoCxkj";
+
+function gardenSummonFree(actor, activity) {
+  return activity?.type === "summon" && activity.item?.flags?.[MODULE_ID]?.technique === "Ten Shadows" &&
+    TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item)) && !isTenShadowsRitual(activity) &&
+    !!ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
+}
+
+function gardenCopyProfiles(actor) {
+  return summonProfiles(actor).filter(({ act, item, prof }) => {
+    const flags = item.flags?.[MODULE_ID];
+    const source = flags?.summons?.[act.id];
+    return flags?.technique === "Ten Shadows" && TEN_SHADOWS_HOUR_ITEMS.includes(baseName(item)) &&
+      Number(source?.count) === 1 && Number(prof.count || 1) === 1 && !isTenShadowsRitual(act) &&
+      ![source.name, prof.name].some(name => /mahoraga/i.test(name ?? "") || (name && recallBlocked(actor, name))) &&
+      !(source.name && fallen(actor).includes(source.name.toLowerCase())) && tenShadowsTrialAllowed(actor, act, prof, false);
+  });
+}
+
+function gardenCopyWindow(actor) {
+  const token = ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
+  const turn = token && actionTurn(actor);
+  if (!turn || activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return null;
+  const last = actor.getFlag(MODULE_ID, "gardenCopyTurn");
+  const opening = getDomain(actor).openingId;
+  return { token, turn: turn.key, opening, available: Math.max(0, ceMod(actor) - (last?.turn === turn.key ? last.count : 0)) };
+}
+
+function gardenCopyPrice(actor, source) {
+  const energy = activityEnergyProfile(actor, source, {}, { outsideDomain: true });
+  return energy.blocked || !Number.isFinite(energy.cost) || energy.cost <= 0 ? null : energy;
+}
+
+async function promptGardenCopies(actor, activity) {
+  const window = gardenCopyWindow(actor);
+  if (!window?.available || !canUseDomainActivity(actor, activity)) { ui.notifications.warn(t("Shikigami.CopyUnavailable")); return false; }
+  const choices = gardenCopyProfiles(actor).map(source => ({ ...source, energy: gardenCopyPrice(actor, source.act) })).filter(entry => entry.energy);
+  if (!choices.length) { ui.notifications.warn(t("Shikigami.CopyUnavailable")); return false; }
+  const options = choices.map(({ prof, energy }, index) => `<option value="${index}">${esc(prof.name)} (${energy.cost} CE)</option>`).join("");
+  const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: activity.item.name }, rejectClose: false,
+    content: `<label>${t("Shikigami.CopyProfile")} <select name="source">${options}</select></label>
+      <label>${t("Shikigami.FusionCount")} <input name="count" type="number" min="1" max="${window.available}" value="1" required></label>`,
+    ok: { callback: (_event, button) => ({ index: Number(button.form.elements.source.value), count: button.form.elements.count.valueAsNumber }) } });
+  const choice = choices[picked?.index];
+  if (!choice || !Number.isInteger(picked.count) || picked.count < 1 || picked.count > window.available) return false;
+  const cost = activityCECost({ base: choice.energy.cost * picked.count });
+  const request = { actor: actor.uuid, item: choice.item.id, activity: choice.act.id, profile: choice.prof._id,
+    source: choice.prof.uuid, count: picked.count, cost, opening: window.opening, turn: window.turn };
+  await chat(actor, `<div class="jjk5e-card"><p>${t("Shikigami.CopyQuote", { name: esc(choice.prof.name), count: picked.count, cost })}</p>
+    <button type="button" data-jjk5e-garden-copy>${t("Shikigami.CopyPlace")}</button></div>`,
+  { ...privateTo(actor), flags: { [MODULE_ID]: { gardenCopyRequest: request } } });
+  return true;
+}
+
+function gardenCopyRequest(actor, request) {
+  const window = gardenCopyWindow(actor);
+  if (!window || window.turn !== request.turn || window.opening !== request.opening ||
+      !Number.isSafeInteger(request.count) || request.count < 1 || request.count > window.available) return null;
+  const profile = gardenCopyProfiles(actor).find(({ item, act, prof }) => item.id === request.item &&
+    act.id === request.activity && prof._id === request.profile && prof.uuid === request.source);
+  if (!profile) return null;
+  if (!actionGate(actor, profile.act) || (profile.act.activation?.type === "action" && combatInteractionState(actor)?.action) ||
+      (profile.act.activation?.type === "bonus" && combatInteractionState(actor)?.bonus)) return null;
+  const energy = gardenCopyPrice(actor, profile.act);
+  if (!energy || activityCECost({ base: energy.cost * request.count }) !== request.cost) return null;
+  return { profile, window, energy };
+}
+
+const GARDEN_COPY_PLACING = new Set();
+async function placeGardenCopies(message) {
+  const request = message.getFlag?.(MODULE_ID, "gardenCopyRequest");
+  if (!isActiveGM() || !request || !message.uuid || message.getFlag(MODULE_ID, "gardenCopyStatus") || GARDEN_COPY_PLACING.has(request.actor)) return false;
+  GARDEN_COPY_PLACING.add(request.actor);
+  try {
+    const actor = await fromUuid(request.actor).catch(() => null);
+    if (!actor || (message.author && !canDirectDomain(message.author, actor))) return false;
+    const plan = gardenCopyRequest(actor, request);
+    const scene = plan?.window.token.parent;
+    if (!plan || scene.id !== canvas?.scene?.id) { ui.notifications.warn(t("Shikigami.CopyUnavailable")); return false; }
+    const pool = findPool(actor);
+    const availableCE = pool ? poolValue(pool) : 0;
+    if (setting("autoSpendCE") && availableCE < request.cost) {
+      ui.notifications.warn(t("Notify.NotEnoughCE", { value: availableCE, cost: request.cost }));
+      return false;
+    }
+    const { act, prof, item } = plan.profile;
+    const options = {};
+    const source = await docClass("Actor").fetchExisting(prof.uuid, { folderId: actor.folder?.id ?? null,
+      origin: { key: "flags.dnd5e.summon.origin", value: item.uuid } });
+    if (!source?.prototypeToken || source.type !== "npc") return false;
+    const positions = await act.getPlacement(source.prototypeToken, { ...prof, count: String(request.count) }, options);
+    if (positions?.length !== request.count) return false;
+    const domain = getDomain(actor);
+    const tokens = [];
+    for (const placement of positions) {
+      const updates = await act.getChanges(source, prof, options);
+      if (domain?.levelId && !placement.level && !updates.tokenUpdates.level) updates.tokenUpdates.level = domain.levelId;
+      const size = { width: source.prototypeToken.width, height: source.prototypeToken.height, ...placement, ...updates.tokenUpdates };
+      if (!insideDomain(domain, { ...size, parent: scene })) { ui.notifications.warn(t("Shikigami.CopyOutside")); return false; }
+      updates.tokenUpdates.actorLink = false;
+      updates.tokenUpdates.disposition = plan.window.token.disposition;
+      const token = await act.getTokenData({ actor: source, placement, ...updates });
+      SUMMONS.stamp(token, { summoner: actor, item, activity: act, profile: prof });
+      foundry.utils.setProperty(token, `flags.${MODULE_ID}.gardenCopy`, request.opening);
+      tokens.push(token);
+    }
+    return await queueCE(actor, async () => {
+      const current = gardenCopyRequest(actor, request);
+      if (!current || (setting("autoSpendCE") && cePending(findPool(actor)))) return false;
+      await message.setFlag(MODULE_ID, "gardenCopyStatus", "pending");
+      const auto = setting("autoSpendCE");
+      if (auto && !await doSpendCE(actor, request.cost, item.name, { exact: true, quiet: true })) {
+        await message.unsetFlag(MODULE_ID, "gardenCopyStatus");
+        return false;
+      }
+      const previous = actor.getFlag(MODULE_ID, "gardenCopyTurn");
+      const previousCount = ceMod(actor) - current.window.available;
+      const activation = act.activation?.type;
+      // Keep the reservation if Foundry cannot confirm whether token creation took effect.
+      await actor.setFlag(MODULE_ID, "gardenCopyTurn", { turn: request.turn, count: previousCount + tokens.length, activation });
+      const created = await scene.createEmbeddedDocuments("Token", tokens, { dnd5e: { autoRollNPCHP: "no" } });
+      if (auto && created.length < tokens.length) {
+        const refund = activityCECost({ base: current.energy.cost * (tokens.length - created.length) });
+        await doSpendCE(actor, -refund, item.name, { exact: true, quiet: true });
+      }
+      if (!created.length) {
+        if (previous) await actor.setFlag(MODULE_ID, "gardenCopyTurn", previous);
+        else await actor.unsetFlag(MODULE_ID, "gardenCopyTurn");
+        await message.unsetFlag(MODULE_ID, "gardenCopyStatus");
+        return false;
+      }
+      if (created.length < tokens.length) await actor.setFlag(MODULE_ID, "gardenCopyTurn", { turn: request.turn, count: previousCount + created.length, activation });
+      if (auto && current.energy.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
+      if (auto && current.energy.minusNext) await actor.unsetFlag(MODULE_ID, "costMinusNext");
+      recordTurnActivity(act, {});
+      await message.setFlag(MODULE_ID, "gardenCopyStatus", "placed");
+      try {
+        if (activation === "action") await globalThis.MidiQOL?.setActionUsed?.(actor);
+        if (activation === "bonus") await globalThis.MidiQOL?.setBonusActionUsed?.(actor);
+      } catch (err) { reportError("Shikigami Clones action", err); }
+      return true;
+    });
+  } finally { GARDEN_COPY_PLACING.delete(request.actor); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const button = html?.querySelector?.("[data-jjk5e-garden-copy]");
+  if (!button) return;
+  button.disabled = !isActiveGM() || !!message.getFlag(MODULE_ID, "gardenCopyStatus");
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    button.disabled = true;
+    return placeGardenCopies(message).then(ok => { if (!ok) button.disabled = false; }).catch(err => {
+      button.disabled = !!message.getFlag(MODULE_ID, "gardenCopyStatus");
+      reportError("place shikigami copies", err);
+    });
+  });
+});
+
+function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requestedCount) {
+  if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
+      !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item))) return "";
+  const live = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
+    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL && !entry.gardenCopy);
+  if (live.some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return "Summon.AbyssActive";
+  const level = characterLevel(actor);
+  if (!level || isTenShadowsRitual(activity)) return "";
+  const groups = new Set(live.map(entry => TEN_SHADOWS_DOGS.has(entry.activityId) ? "dogs" :
+    entry.activityId === TEN_SHADOWS_RABBITS ? "rabbits" : entry.id));
+  const count = requestedCount ?? (Number(activity.item.flags.jjk5e.summons?.[activity.id]?.count) || 1);
+  if (TEN_SHADOWS_DOGS.has(activity.id)) {
+    const dogs = live.filter(entry => TEN_SHADOWS_DOGS.has(entry.activityId)).length;
+    return dogs + count <= 2 && (groups.has("dogs") || groups.size + 1 <= Math.ceil(level / 2)) ? "" : "Summon.TrialCapacity";
+  }
+  if (activity.id === TEN_SHADOWS_RABBITS && groups.has("rabbits")) return "Summon.TrialCapacity";
+  return groups.size + count <= Math.ceil(level / 2) ? "" : "Summon.TrialCapacity";
+}
+
+function tenShadowsTrialAllowed(actor, activity, profile = null, gm = game.user.isGM) {
+  const rules = activity?.item?.flags?.jjk5e?.tenShadowsTrial;
+  if (!rules || !actor || gm) return true;
+  const ritual = isTenShadowsRitual(activity);
+  if (ritual && !profile) return true; // the choice is made in the summon dialog
+  const name = ritual ? rules.profiles?.[profile._id] : rules.paid?.[activity.id];
+  if (!name) return !ritual;
+  const state = actor.getFlag(MODULE_ID, "techTrackers")?.shadows?.list?.[name] ?? "untamed";
+  return ritual ? state === "untamed" : state === "tamed" || state === "out";
+}
+
+function prepareTenShadowsRitualToken(activity, data) {
+  if (!data || !isTenShadowsRitual(activity)) return;
+  data.disposition = CONST.TOKEN_DISPOSITIONS?.HOSTILE ?? -1;
+  data.actorLink = false;
+  foundry.utils.setProperty(data, "flags.jjk5e.tenShadowsRitual", true);
+}
+
+
+const ABYSS_ALTERATIONS = {
+  "Divine Dogs": ["PackTactics"], Gama: ["StandingLeap"], "Great Serpent": ["Constrict", 15],
+  Nue: ["Flight"], "Round Deer": ["Antler"], "Piercing Ox": ["Charge"],
+  "Mourn Tiger": ["Roar"], "Max Elephant": ["HitPoints", 50]
+};
+const isAbyssFusion = activity => !!activity?.id && activity.item?.flags?.jjk5e?.abyssFusion === activity.id;
+const ABYSS_USES = new Map();
+
+async function shikigamiFusionProfiles(actor) {
+  const lost = new Set(fallen(actor));
+  const roster = actor.getFlag(MODULE_ID, "techTrackers")?.shadows?.list ?? {};
+  const profiles = [];
+  for (const item of actor.items ?? []) {
+    const book = baseName(item);
+    const flags = item.flags?.jjk5e;
+    if (flags?.technique !== "Ten Shadows" || !TEN_SHADOWS_HOUR_ITEMS.includes(book)) continue;
+    for (const activity of item.system?.activities?.contents ?? Object.values(item.system?.activities ?? {})) {
+      const id = activity.id ?? activity._id;
+      const source = flags.summons?.[id];
+      if (activity.type !== "summon" || !source || Number(source.count) !== 1) continue;
+      const key = flags.tenShadowsTrial?.paid?.[id] ??
+        ({ "Mourning Tiger": "Mourn Tiger", Mahoraga: "Divine General Mahoraga" })[source.name] ?? source.name;
+      for (const profile of activity.profiles ?? []) {
+        const doc = await fromUuid(profile.uuid).catch(() => null);
+        if (doc?.documentName !== "Actor" || doc.type !== "npc") continue;
+        const system = doc.system;
+        const names = [key, source.name, profile.name, baseName(doc)].filter(Boolean).map(name => name.toLowerCase());
+        const dead = names.some(name => lost.has(name)) || roster[key] === "lost";
+        const known = book === "Divine Dogs" || book === "Totality" || ["tamed", "out"].includes(roster[key]) || game.user.isGM;
+        const [alteration, bonusHP] = ABYSS_ALTERATIONS[key] ?? [];
+        profiles.push({ id: `${item.id}:${id}:${profile._id}`, key, name: doc.name, uuid: doc.uuid,
+          living: known && !dead && !names.some(name => recallBlocked(actor, name)),
+          fallen: dead, totality: book === "Totality", excluded: ["Rabbit Escape", "Divine General Mahoraga"].includes(key),
+          alteration, bonusHP, ce: Number(flags.ceCosts?.[id]), cr: Number(system.details?.cr),
+          hp: Number(system.attributes?.hp?.max), ac: Number(system.attributes?.ac?.value ?? system.attributes?.ac?.flat),
+          size: system.traits?.size, speeds: system.attributes?.movement,
+          abilities: Object.fromEntries(Object.entries(system.abilities ?? {}).map(([name, ability]) => [name, Number(ability.value)])) });
+      }
+    }
+  }
+  return profiles;
+}
+
+async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
+  if (!bases.length || !donors.length) {
+    ui.notifications.warn(t("Shikigami.NoFusionProfiles"));
+    return null;
+  }
+  const options = entries => entries.map(entry => `<option value="${esc(entry.id)}">${esc(entry.name)}</option>`).join("");
+  const quantity = proficiency === null ? "" :
+    `<label>${t("Shikigami.FusionCount")} <input type="number" name="count" min="1" max="${proficiency}" value="1" step="1" required></label>
+      <label><input name="shrink" type="checkbox"> ${t("Shikigami.FusionShrink")}</label>`;
+  const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases)}</select></label>
+    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors)}</select></label>${quantity}`;
+  const pick = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title }, content: form, rejectClose: false,
+    ok: { callback: (_event, button) => {
+      const fields = button.form.elements;
+      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked };
+    } }
+  });
+  if (!pick) return null;
+  return { ...pick, base: bases.find(entry => entry.id === pick.base), donor: donors.find(entry => entry.id === pick.donor) };
+}
+
+function abyssSummary(plan) {
+  return t("Shikigami.AbyssSummary", { name: esc(plan.name), count: plan.count, hp: plan.hp, cost: plan.cost,
+    size: esc(CONFIG.DND5E?.actorSizes?.[plan.size]?.label ?? plan.size),
+    alteration: t(`Shikigami.Alteration.${plan.alteration}`) });
+}
+
+function abyssUsePlan(actor, activity, usage) {
+  const pending = ABYSS_USES.get(actor?.uuid);
+  if (pending?.plan && pending.id === usage?.jjk5eAbyssId && pending.activityUuid === activity.uuid &&
+      pending.plan.cost * 2 === Number(usage.scaling ?? 0)) return pending.plan;
+  return null;
+}
+
+function abyssAvailable(actor, limited = [], ownRegistration = null) {
+  const active = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
+    entry.activityId === TEN_SHADOWS_ABYSS && (!ownRegistration || entry.abyss?.use !== ownRegistration));
+  const remaining = (Number(actor.system?.attributes?.prof) || 0) - active.length;
+  return Math.max(0, Math.min(remaining, ...limited.map(key =>
+    2 - active.filter(entry => entry.abyss?.sources?.includes(key)).length)));
+}
+
+const SHADOW_ATTACK_USES = new Map();
+const shadowAttackMode = (activity) => activity?.item?.flags?.[MODULE_ID]?.shadowAttack?.[activity.id];
+
+function shadowWeaponAttacks(actor, mode) {
+  return [...(actor?.items ?? [])].flatMap(item => {
+    const activities = item.system?.activities;
+    return [...(activities?.contents ?? Object.values(activities ?? {}))].filter(activity => {
+      if (activity.type !== "attack") return false;
+      const unarmed = activity.attack?.type?.classification === "unarmed";
+      if (mode === "binding") return item.type === "weapon" && !unarmed;
+      return typeof activity.getDamageConfig === "function" && (item.type === "weapon" || unarmed);
+    });
+  });
+}
+
+function shadowTargets(activity) {
+  const targets = [...(game.user?.targets ?? [])].map(target => target.document ?? target);
+  const max = shadowAttackMode(activity) === "zero" ? 3 : 1;
+  return targets.length && targets.length <= max && targets.every(target => target.actor) ? targets : [];
+}
+
+const shadowTargetKey = (targets) => targets.map(target => target.uuid ?? target.actor.uuid).sort().join("|");
+
+function mortalityCritical(target) {
+  const combat = game.combat;
+  if (target.actor?.statuses?.has?.("surprised")) return true;
+  if (!combat?.started || combat.round !== 1) return false;
+  const index = combat.turns?.findIndex(combatant => combatant.tokenId === target.id) ?? -1;
+  return index > combat.turn;
+}
+
+function shadowAttackPlan(actor, activity, usage) {
+  const mode = shadowAttackMode(activity);
+  if (!mode || !actor?.isOwner) return null;
+  const plan = SHADOW_ATTACK_USES.get(actor.uuid);
+  if (!plan || usage?.jjk5eShadowUse !== plan.id || plan.activityUuid !== activity.uuid || !plan.attack) return null;
+  if (shadowTargetKey(shadowTargets(activity)) !== plan.targetKey || !shadowWeaponAttacks(actor, mode).includes(plan.attack)) return null;
+  return plan;
+}
+
+async function promptShadowAttack(actor, activity, usage, message) {
+  if (!actor?.isOwner || typeof activity.use !== "function" || SHADOW_ATTACK_USES.has(actor.uuid)) return false;
+  const mode = shadowAttackMode(activity);
+  const targets = shadowTargets(activity);
+  const attacks = shadowWeaponAttacks(actor, mode);
+  if (!targets.length || !attacks.length) {
+    ui.notifications.warn(t("ShadowKiller.ShadowAttackTarget"));
+    return false;
+  }
+  const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid, targetKey: shadowTargetKey(targets), targets };
+  SHADOW_ATTACK_USES.set(actor.uuid, plan);
+  try {
+    const options = attacks.map((attack, index) => `<option value="${index}">${esc(attack.item.name)} · ${esc(attack.name)}</option>`).join("");
+    const picked = await foundry.applications.api.DialogV2.prompt({
+      classes: ["jjk5e-ui", "jjk5e-dialog"], window: { title: activity.item.name, resizable: true }, rejectClose: false,
+      content: `<p>${t(mode === "zero" ? "ShadowKiller.PulseSource" : mode === "binding" ? "ShadowKiller.ConfirmBinding" : "ShadowKiller.ConfirmHit")}</p>
+        <label>${t("ShadowKiller.AttackSource")} <select name="attack">${options}</select></label>
+        ${mode === "binding" ? "" : `<label>${t("ShadowKiller.TwoHanded")} <input type="checkbox" name="twoHanded"></label>`}
+        ${mode === "zero" ? "" : `<label>${t("ShadowKiller.Outcome")} <select name="outcome">
+          <option value="hit">${t("ShadowKiller.Hit")}</option>
+          ${mode === "binding" ? "" : `<option value="critical">${t("ShadowKiller.NaturalCritical")}</option>`}
+          <option value="miss">${t("ShadowKiller.Miss")}</option>
+        </select></label>`}`,
+      ok: { callback: (_event, button) => ({
+        index: button.form.elements.attack.value,
+        twoHanded: button.form.elements.twoHanded?.checked,
+        outcome: button.form.elements.outcome?.value
+      }) }
+    });
+    if (!picked || (mode !== "zero" && !["hit", "critical", "miss"].includes(picked.outcome))) return false;
+    plan.attack = attacks[Number(picked.index)];
+    if (!plan.attack) return false;
+    plan.twoHanded = picked.twoHanded && plan.attack.item?.system?.isVersatile;
+    plan.hit = picked.outcome !== "miss";
+    plan.critical = picked.outcome === "critical" || (mode === "mortality" && mortalityCritical(targets[0]));
+    return await activity.use({ ...usage, jjk5eShadowUse: plan.id }, { configure: false }, message ?? {});
+  } finally {
+    SHADOW_ATTACK_USES.delete(actor.uuid);
+  }
+}
+
+async function resolveShadowAttack(actor, activity, plan) {
+  if (!plan.hit) return chat(actor, `<p><strong>${esc(activity.item.name)}</strong> · ${t("ShadowKiller.Miss")}</p>`);
+  const mode = shadowAttackMode(activity);
+  const targets = plan.targets.map(target => ({ uuid: target.uuid ?? target.actor.uuid, actor: target.actor.uuid,
+    name: target.name ?? target.actor.name }));
+  if (mode === "binding") {
+    const target = targets[0];
+    const weapon = plan.attack.item;
+    return chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>
+      <p>${t("ShadowKiller.BindingResult", { weapon: esc(weapon.name), target: esc(target.name) })}</p>
+      <button type="button" data-jjk5e-shadow-result="0">${t("ShadowKiller.ApplyPin", { name: esc(target.name) })}</button></div>`,
+    { flags: { [MODULE_ID]: { shadowResult: { type: "binding", targets, source: activity.item.uuid, weapon: weapon.uuid } } } });
+  }
+  const healing = mode === "merciful";
+  const attack = plan.attack;
+  const damageConfig = attack.getDamageConfig({ isCritical: plan.critical, ...(plan.twoHanded ? { attackMode: "twoHanded" } : {}) });
+  damageConfig.hookNames = ["damage"];
+  damageConfig.subject = attack;
+  const buildConfig = attack._buildDamageConfig?.bind(attack);
+  const rolls = await CONFIG.Dice.DamageRoll.build(damageConfig, { configure: false, options: { buildConfig } },
+    { create: false, data: { speaker: docClass("ChatMessage").getSpeaker({ actor }),
+      flags: { [MODULE_ID]: { shadowSuppressBlackFlash: mode === "mortality" || mode === "zero" } } } });
+  if (!rolls?.length) return false;
+  const base = rolls.reduce((total, roll) => total + (Number(roll.total) || 0), 0);
+  const level = characterLevel(actor);
+  const multiplier = mode === "zero" ? 4 : 1 + [6, 11].filter(threshold => level >= threshold).length + Number(!healing && level >= 3);
+  const bonus = multiplier * ceMod(actor);
+  const total = Math.max(0, base + bonus);
+  const names = targets.map(target => esc(target.name)).join(", ");
+  const buttons = total > 0 ? targets.map((target, index) =>
+    `<button type="button" data-jjk5e-shadow-result="${index}">${t("ShadowKiller.ApplyResult", { name: esc(target.name) })}</button>`).join("") : "";
+  const result = healing ? "HealingResult" : mode === "zero" ? "PulseResult" : "NecroticResult";
+  await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong> · ${esc(plan.attack.item.name)} · ${names}</p>
+    <p>${t(`ShadowKiller.${result}`, { total, base, bonus })}</p>${buttons}</div>`,
+  { flags: { [MODULE_ID]: { shadowResult: { total, type: healing ? "healing" : "necrotic", targets } } } });
+  return true;
+}
+
+const PENDING_SHADOW_RESULTS = new Set();
+async function applyShadowResult(message, index) {
+  const result = message?.getFlag?.(MODULE_ID, "shadowResult");
+  const target = Number.isInteger(index) ? result?.targets?.[index] : null;
+  if (!isActiveGM() || !target) return false;
+  const binding = result.type === "binding";
+  if (!binding && (!Number.isFinite(result.total) || result.total <= 0 || !["healing", "necrotic"].includes(result.type))) return false;
+  const flag = `shadowResultApplied.${index}`;
+  const key = `${message.id}:${index}`;
+  if (PENDING_SHADOW_RESULTS.has(key) || message.getFlag(MODULE_ID, flag)) return false;
+  PENDING_SHADOW_RESULTS.add(key);
+  try {
+    const document = await fromUuid(target.uuid);
+    const actor = document?.actor ?? document;
+    if (actor?.uuid !== target.actor) return false;
+    const pin = binding ? await shadowBindingEffect(result) : null;
+    if (binding ? !pin : typeof actor.applyDamage !== "function") return false;
+    // Reserve before the write so a failed response cannot turn a retry into a second application.
+    await message.setFlag(MODULE_ID, flag, "pending");
+    if (binding) await actor.createEmbeddedDocuments("ActiveEffect", [pin]);
+    else await actor.applyDamage([{ value: result.total, type: result.type }], { isDelta: true, originatingMessage: message });
+    await message.setFlag(MODULE_ID, flag, "applied");
+    return true;
+  } finally {
+    PENDING_SHADOW_RESULTS.delete(key);
+  }
+}
+
+async function shadowBindingEffect(result) {
+  const source = await fromUuid(result.source);
+  const weapon = await fromUuid(result.weapon);
+  if (!source?.actor || weapon?.actor?.uuid !== source.actor.uuid || weapon.type !== "weapon" ||
+      !Object.values(source.flags?.[MODULE_ID]?.shadowAttack ?? {}).includes("binding")) return null;
+  const template = source.effects?.find(effect => effect.flags?.[MODULE_ID]?.darkBinding);
+  if (!template) return null;
+  const { _id, ...data } = template.toObject();
+  data.origin = source.uuid;
+  data.flags[MODULE_ID].shadowPinWeapon = weapon.uuid;
+  return data;
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const result = message.getFlag?.(MODULE_ID, "shadowResult");
+  if (!result) return;
+  for (const button of html?.querySelectorAll?.("[data-jjk5e-shadow-result]") ?? []) {
+    if (!isActiveGM()) { button.hidden = true; continue; }
+    const index = Number(button.dataset.jjk5eShadowResult);
+    const target = result.targets?.[index];
+    if (!target) { button.hidden = true; continue; }
+    const label = { binding: "ApplyPin", healing: "ApplyHealing", necrotic: "ApplyDamage" }[result.type];
+    if (!label) { button.hidden = true; continue; }
+    button.textContent = t(`ShadowKiller.${label}`,
+      { name: target.name, amount: result.total });
+    if (message.getFlag(MODULE_ID, `shadowResultApplied.${index}`)) { button.disabled = true; continue; }
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      applyShadowResult(message, index).then(ok => { if (!ok) button.disabled = false; })
+        .catch(err => {
+          button.disabled = !!message.getFlag(MODULE_ID, `shadowResultApplied.${index}`);
+          reportError("apply Shadow Killer result", err);
+        });
+    });
+  }
+});
+
+async function promptAbyssFusion(actor, activity, usage, message) {
+  if (!actor?.isOwner || typeof activity.use !== "function" || ABYSS_USES.has(actor.uuid)) return;
+  const pending = { activityUuid: activity.uuid, id: foundry.utils.randomID() };
+  ABYSS_USES.set(actor.uuid, pending);
+  try {
+    const available = abyssAvailable(actor);
+    if (!available) { ui.notifications.warn(t("Shikigami.AbyssCapacity")); return false; }
+    const living = (await shikigamiFusionProfiles(actor)).filter(entry => entry.living);
+    const picked = await chooseShikigamiFusion(activity.item.name, living, living.filter(entry => entry.alteration), available);
+    if (!picked) return false;
+    const profiles = [picked.base, picked.donor].filter(Boolean);
+    const sources = profiles.map(entry => entry.key);
+    const limited = profiles.filter(entry => entry.cr >= 4).map(entry => entry.key);
+    const plan = abyssPlan(picked.base, picked.donor, { ...picked, proficiency: abyssAvailable(actor, limited) });
+    if (!plan) { ui.notifications.warn(t("Shikigami.AbyssInvalid")); return false; }
+    pending.plan = { ...plan, sources, limited, name: picked.base.name, baseId: picked.base.id, donorId: picked.donor.id, shrink: picked.shrink ?? false };
+    if (!await confirmDialog(activity.item.name, `<p>${abyssSummary(pending.plan)}</p>`)) return false;
+    const config = { ...usage, scaling: plan.cost * 2, jjk5eAbyssId: pending.id };
+    return await activity.use(config, { configure: false }, message ?? {});
+  } finally { ABYSS_USES.delete(actor.uuid); }
+}
+
+async function postAbyssPlan(actor, activity, plan) {
+  await chat(actor, `<div class="jjk5e-card"><p>${abyssSummary(plan)}</p><p>${t("Shikigami.AbyssPlacement")}</p>
+    <button type="button" data-jjk5e-abyss-draft>${t("Shikigami.AbyssDraft")}</button>
+    <button type="button" data-jjk5e-abyss-register>${t("Shikigami.AbyssRegister")}</button></div>`, {
+    flags: { jjk5e: { abyssRegistration: { actorUuid: actor.uuid, itemId: activity.item.id, count: plan.count,
+      sources: plan.sources, limited: plan.limited, baseId: plan.baseId, donorId: plan.donorId, shrink: plan.shrink,
+      cost: plan.cost, hp: plan.hp, size: plan.size, alteration: plan.alteration } } }
+  });
+}
+
+const ABYSS_DONOR_FEATURES = {
+  PackTactics: /^Pack Tactics$/i, StandingLeap: /^Standing Leap$/i, Constrict: /^Constrict$/i,
+  Antler: /^(Antler|Horn)$/i, Charge: /^Unrelenting Charge$/i, Roar: /^Mourning Roar(?: \(Recharge .+\))?$/i
+};
+const SHIKIGAMI_TOKEN_SIZES = { tiny: 0.5, sm: 1, med: 1, lg: 2, huge: 3, grg: 4 };
+const ABYSS_CARD_BUSY = new Set();
+const ABYSS_REGISTERING_CASTERS = new Set();
+
+async function createAbyssDraft(message) {
+  const request = message.flags?.jjk5e?.abyssRegistration;
+  if (!isActiveGM() || !request?.baseId || request.done || request.draft || !message.uuid || ABYSS_CARD_BUSY.has(message.uuid)) return false;
+  ABYSS_CARD_BUSY.add(message.uuid);
+  try {
+    const caster = await fromUuid(request.actorUuid).catch(() => null);
+    const item = caster?.items?.get(request.itemId);
+    if (item?.flags?.[MODULE_ID]?.abyssFusion !== TEN_SHADOWS_ABYSS) return false;
+    const existing = game.actors?.find(actor => actor.flags?.[MODULE_ID]?.abyssDraft === message.uuid &&
+      actor.flags?.[MODULE_ID]?.personalFor === caster.uuid);
+    if (existing) {
+      await message.setFlag(MODULE_ID, "abyssRegistration", { ...request, draft: existing.uuid });
+      return true;
+    }
+    const profiles = await shikigamiFusionProfiles(caster);
+    const base = profiles.find(entry => entry.id === request.baseId);
+    const donor = profiles.find(entry => entry.id === request.donorId);
+    const rules = abyssPlan(base, donor, { count: request.count, shrink: request.shrink, proficiency: caster.system?.attributes?.prof });
+    if (!rules || ["cost", "hp", "size", "alteration"].some(key => rules[key] !== request[key])) {
+      ui.notifications.warn(t("Shikigami.AbyssDraftChanged"));
+      return false;
+    }
+    const source = await fromUuid(base.uuid).catch(() => null);
+    const donorActor = await fromUuid(donor.uuid).catch(() => null);
+    if (!source || !donorActor) return false;
+    const featureName = ABYSS_DONOR_FEATURES[rules.alteration];
+    const feature = featureName && donorActor.items?.find(owned => featureName.test(baseName(owned)));
+    if (featureName && !feature) { ui.notifications.warn(t("Shikigami.AbyssDraftChanged")); return false; }
+    const name = t("Shikigami.AbyssDraftName", { name: base.name, donor: donor.name });
+    const data = await personalShikigamiData(caster, source, null, name);
+    data.system.attributes.hp = { ...data.system.attributes.hp, max: rules.hp, value: rules.hp, temp: 0 };
+    data.system.traits.size = rules.size;
+    const prototype = data.prototypeToken ??= { name };
+    prototype.actorLink = false;
+    if (request.shrink) prototype.width = prototype.height = SHIKIGAMI_TOKEN_SIZES[rules.size];
+    if (rules.alteration === "Flight") {
+      const movement = data.system.attributes.movement ??= { units: "ft" };
+      movement.fly = Math.max(Number(movement.fly) || 0, movement.units === "m" ? 18.288 : 60);
+    }
+    if (feature && !data.items?.some(owned => featureName.test(baseName(owned)))) {
+      const { _id, ...copied } = feature.toObject();
+      (data.items ??= []).push(copied);
+    }
+    foundry.utils.setProperty(data, "flags.jjk5e.abyssDraft", message.uuid);
+    const draft = await docClass("Actor").create(data);
+    if (!draft) return false;
+    await message.setFlag(MODULE_ID, "abyssRegistration", { ...request, draft: draft.uuid });
+    draft.sheet?.render(true);
+    return true;
+  } finally { ABYSS_CARD_BUSY.delete(message.uuid); }
+}
+
+async function registerAbyssTokens(message) {
+  const data = message.flags?.jjk5e?.abyssRegistration;
+  if (!isActiveGM() || !data?.actorUuid || data.done || !message.uuid || ABYSS_CARD_BUSY.has(message.uuid) ||
+      ABYSS_REGISTERING_CASTERS.has(data.actorUuid)) return false;
+  ABYSS_CARD_BUSY.add(message.uuid);
+  ABYSS_REGISTERING_CASTERS.add(data.actorUuid);
+  try {
+    const caster = await fromUuid(data.actorUuid).catch(() => null);
+    const item = caster?.items?.get?.(data.itemId);
+    const activity = item?.system?.activities?.get?.(TEN_SHADOWS_ABYSS);
+    if (!isAbyssFusion(activity) || !Number.isSafeInteger(data.count) || data.count < 1 || data.count > 20) return false;
+    const draft = data.draft ? await fromUuid(data.draft).catch(() => null) : null;
+    if (data.draft && draft?.flags?.[MODULE_ID]?.abyssDraft !== message.uuid) return false;
+    if (data.count > abyssAvailable(caster, data.limited, message.uuid)) {
+      ui.notifications.warn(t("Shikigami.AbyssCapacity"));
+      return false;
+    }
+    const tokens = data.tokens ? await Promise.all(data.tokens.map(uuid => fromUuid(uuid).catch(() => null))) :
+      [...(canvas?.tokens?.controlled ?? [])].map(token => token.document);
+    if (tokens.length !== data.count || new Set(tokens.map(token => token?.uuid)).size !== data.count ||
+        tokens.some(token => !token?.uuid || !token.actor?.isToken || token.actor.type !== "npc" ||
+        (draft && token.actorId !== draft.id) ||
+        (token.flags?.jjk5e?.summon && token.flags?.jjk5e?.abyssAltered !== message.uuid))) {
+      ui.notifications.warn(t("Shikigami.AbyssSelectTokens", { count: data.count }));
+      return false;
+    }
+    if (!data.tokens) await message.setFlag(MODULE_ID, "abyssRegistration", { ...data, tokens: tokens.map(token => token.uuid) });
+    for (const token of tokens) {
+      if (token.flags?.jjk5e?.abyssAltered !== message.uuid) {
+        const updates = {};
+        SUMMONS.stamp(updates, { summoner: caster, item, activity });
+        foundry.utils.setProperty(updates, "flags.jjk5e.abyssAltered", message.uuid);
+        foundry.utils.setProperty(updates, "flags.jjk5e.abyssSources", data.sources);
+        await token.update(updates);
+      }
+      await SUMMONS.register(token, game.user.id);
+      if (SUMMONS.readRegistry(caster).entries[token.flags?.jjk5e?.summon?.id]?.tokenUuid !== token.uuid) return false;
+    }
+    await message.setFlag(MODULE_ID, "abyssRegistration", { ...data, tokens: tokens.map(token => token.uuid), done: true });
+    return true;
+  } finally {
+    ABYSS_CARD_BUSY.delete(message.uuid);
+    ABYSS_REGISTERING_CASTERS.delete(data.actorUuid);
+  }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const draft = html?.querySelector?.("[data-jjk5e-abyss-draft]");
+  if (draft) {
+    const data = message.flags?.jjk5e?.abyssRegistration;
+    draft.disabled = !isActiveGM() || !data?.baseId || !!data.draft || !!data.done;
+    draft.addEventListener("click", event => {
+      event.preventDefault();
+      draft.disabled = true;
+      return createAbyssDraft(message).then(ok => { if (!ok) draft.disabled = false; })
+        .catch(err => { draft.disabled = false; reportError("create altered shikigami draft", err); });
+    });
+  }
+  const b = html?.querySelector?.("[data-jjk5e-abyss-register]");
+  if (!b) return;
+  b.disabled = !isActiveGM() || !!message.flags?.jjk5e?.abyssRegistration?.done;
+  b.addEventListener("click", event => {
+    event.preventDefault();
+    b.disabled = true;
+    return registerAbyssTokens(message).then(ok => { if (!ok) b.disabled = false; })
+      .catch(err => { b.disabled = false; reportError("register altered shikigami", err); });
+  });
+});
+
+async function promptTotalityPlan(actor) {
+  if (!actor?.isOwner || optOn("totalityAlt")) return;
+  const profiles = (await shikigamiFusionProfiles(actor)).filter(entry => !entry.excluded);
+  const picked = await chooseShikigamiFusion("Totality", profiles.filter(entry => entry.living && !entry.totality),
+    profiles.filter(entry => entry.fallen));
+  if (!picked) return;
+  const plan = totalityPlan(picked.base, picked.donor);
+  if (!plan) { ui.notifications.warn(t("Shikigami.NoFusionProfiles")); return; }
+  const abilities = Object.entries(plan.abilities).map(([key, value]) => `${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase())} ${value}`);
+  const speeds = Object.entries(plan.speeds).filter(([, speed]) => speed > 0).map(([key, speed]) =>
+    `${esc(CONFIG.DND5E?.movementTypes?.[key]?.label ?? key)} ${speed} ft`);
+  const sizes = plan.sizes.map(size => esc(CONFIG.DND5E?.actorSizes?.[size]?.label ?? size));
+  await chat(actor, `<div class="jjk5e-card"><h4>${esc(picked.base.name)} + ${esc(picked.donor.name)}</h4>
+    <p>${t("Shikigami.TotalityStats", plan)}</p><p>${[...abilities, ...speeds, ...sizes].join(" · ")}</p>
+    <p>${t("Shikigami.TotalityManual")}</p>
+    <button type="button" data-jjk5e-totality-draft>${t("Shikigami.TotalityDraft")}</button></div>`, {
+    flags: { jjk5e: { totalityDraft: { actorUuid: actor.uuid, baseId: picked.base.id, donorId: picked.donor.id } } }
+  });
+}
+
+const totalityDrafts = new WeakSet();
+async function createTotalityDraft(message) {
+  const request = message.flags?.jjk5e?.totalityDraft;
+  if (!isActiveGM() || optOn("totalityAlt") || !request || request.actor || totalityDrafts.has(message)) return false;
+  totalityDrafts.add(message);
+  try {
+    const owner = await fromUuid(request.actorUuid).catch(() => null);
+    if (!owner?.items?.some(item => item.flags?.jjk5e?.totalityPlan)) return false;
+    const profiles = await shikigamiFusionProfiles(owner);
+    const base = profiles.find(entry => entry.id === request.baseId);
+    const donor = profiles.find(entry => entry.id === request.donorId);
+    const plan = totalityPlan(base, donor);
+    if (!plan) return false;
+    const source = await fromUuid(base.uuid).catch(() => null);
+    if (!source) return false;
+    const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donor.name });
+    const draft = await personalShikigamiData(owner, source, null, name);
+    for (const [key, value] of Object.entries(plan.abilities)) draft.system.abilities[key].value = value;
+    draft.system.attributes.hp = { ...draft.system.attributes.hp, max: plan.hp, value: plan.hp };
+    draft.system.attributes.ac = { ...draft.system.attributes.ac, calc: "flat", flat: plan.ac };
+    draft.system.attributes.movement = { ...draft.system.attributes.movement, ...plan.speeds, units: "ft" };
+    draft.system.details.cr = plan.cr;
+    foundry.utils.setProperty(draft, "flags.jjk5e.totalityDraft", { use: message.uuid, donor: donor.uuid, cost: plan.cost });
+    const existing = game.actors?.find?.(actor => actor.flags?.jjk5e?.totalityDraft?.use === message.uuid &&
+      actor.flags?.jjk5e?.personalFor === owner.uuid);
+    const doc = existing ?? await docClass("Actor").create(draft);
+    await message.setFlag(MODULE_ID, "totalityDraft", { ...request, actor: doc.uuid });
+    doc.sheet?.render(true);
+    return true;
+  } finally { totalityDrafts.delete(message); }
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const b = html?.querySelector?.("[data-jjk5e-totality-draft]");
+  if (!b) return;
+  b.disabled = !isActiveGM() || !!message.flags?.jjk5e?.totalityDraft?.actor;
+  b.addEventListener("click", event => {
+    event.preventDefault();
+    b.disabled = true;
+    return createTotalityDraft(message).then(ok => { if (!ok) b.disabled = false; })
+      .catch(err => { b.disabled = false; reportError("create Totality draft", err); });
+  });
+});
 
 const fallen = (actor) => (actor?.getFlag?.(MODULE_ID, "fallenShikigami") ?? []).map((n) => String(n).toLowerCase());
 /** The actor who summoned this token: the module's own summon flag or dnd5e's summon activity origin (item UUID). */
@@ -14785,6 +16316,97 @@ async function summonerOf(actor) {
   return item?.actor ?? null;
 }
 
+const isSummonDispelling = activity => !!activity?.id && activity.item?.flags?.jjk5e?.summonDispelling === activity.id;
+const summonDispellingCost = actor => {
+  const details = actor?.system?.details;
+  const rating = actor?.type === "character" ? details?.level : details?.cr ?? details?.level;
+  if (rating == null || rating === "" || !Number.isFinite(Number(rating)) || Number(rating) < 0) return null;
+  return Math.floor(Number(rating) / 2);
+};
+
+function dispellingSummoner(token) {
+  const own = token.flags?.jjk5e?.summon?.summonerUuid ?? token.flags?.jjk5e?.summonedBy;
+  const origin = token.flags?.dnd5e?.summon?.origin ?? (token.actor?.isToken ? token.actor.flags?.dnd5e?.summon?.origin : null);
+  try {
+    const doc = own ? fromUuidSync(own) : origin ? fromUuidSync(origin) : null;
+    return own ? doc : doc?.actor ?? doc?.item?.actor ?? null;
+  } catch { return null; }
+}
+
+function prepareSummonDispelling(activity, usage, dialog) {
+  const targets = [...(game.user.targets ?? [])];
+  const caster = activity.actor ?? activity.item.actor;
+  const token = targets.length === 1 ? targets[0].document ?? targets[0] : null;
+  const source = caster.token?.object ?? actorToken(caster);
+  const cost = summonDispellingCost(token?.actor);
+  const summon = token && (game.user.isGM || dispellingSummoner(token));
+  if (!usage || !summon || cost == null || (source && targets[0]?.center && tokenDistance(source, targets[0]) > 120)) {
+    ui.notifications.warn(t("SummonDispelling.Target"));
+    return false;
+  }
+  usage.jjkSummonDispellingTarget = token.uuid;
+  usage.scaling = cost;
+  if (dialog) dialog.configure = false;
+  return true;
+}
+
+function dispellingTarget(usage) {
+  if (!usage?.jjkSummonDispellingTarget) return null;
+  try {
+    const token = fromUuidSync(usage.jjkSummonDispellingTarget);
+    if (!token?.actor || summonDispellingCost(token.actor) !== Number(usage.scaling ?? 0) ||
+        (!game.user.isGM && !dispellingSummoner(token))) return null;
+    return token;
+  } catch { return null; }
+}
+
+async function postSummonDispelling(activity, usage) {
+  const token = dispellingTarget(usage);
+  if (!token) return;
+  const caster = activity.actor ?? activity.item.actor;
+  const dc = jjkRollData(caster).cedc;
+  const summoner = dispellingSummoner(token);
+  const rounds = Math.max(0, ceMod(caster));
+  const button = summoner ? `<button type="button" data-jjk5e-summon-dispelling>${t("SummonDispelling.Roll")}</button>` : "";
+  const notice = summoner ? t("SummonDispelling.Request", { name: esc(summoner.name), summon: esc(token.name), dc }) :
+    t("SummonDispelling.Manual", { summon: esc(token.name), dc });
+  await chat(caster, `<div class="jjk5e-card"><p>${notice}</p>${button}</div>`, {
+    flags: { jjk5e: { summonDispelling: { summonerUuid: summoner?.uuid, targetUuid: token.uuid, dc, rounds } } }
+  });
+}
+
+function dispellingResolved(message) {
+  return game.messages?.some?.(reply => reply.flags?.jjk5e?.dispellingReply === message.uuid) ?? false;
+}
+
+async function rollSummonDispelling(message) {
+  const request = message.flags?.jjk5e?.summonDispelling;
+  if (!request?.summonerUuid || !Number.isFinite(request.dc) || dispellingResolved(message)) return false;
+  const token = await fromUuid(request.targetUuid).catch(() => null);
+  const summoner = token && dispellingSummoner(token);
+  if (!summoner?.isOwner || summoner.uuid !== request.summonerUuid) return false;
+  const result = await summoner.rollSavingThrow?.({ ability: ceAbility(summoner), target: request.dc });
+  const roll = Array.isArray(result) ? result[0] : result;
+  if (!Number.isFinite(roll?.total)) return false;
+  const margin = request.dc - roll.total;
+  const key = margin >= 5 ? "Dismiss" : margin > 0 ? "Invert" : "Saved";
+  await chat(summoner, `<p>${t(`SummonDispelling.${key}`, { name: esc(token.name), rounds: request.rounds })}</p>`,
+    { flags: { jjk5e: { dispellingReply: message.uuid } } });
+  return true;
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const b = html?.querySelector?.("[data-jjk5e-summon-dispelling]");
+  if (!b || !message.flags?.jjk5e?.summonDispelling) return;
+  b.disabled = dispellingResolved(message);
+  b.addEventListener("click", event => {
+    event.preventDefault();
+    b.disabled = true;
+    return rollSummonDispelling(message).then(ok => { if (!ok) b.disabled = false; })
+      .catch(err => { b.disabled = false; reportError("Summon Dispelling", err); });
+  });
+});
+
 const SHIKIGAMI_DECISIONS=new Set();
 function recallBlocked(actor,name){
   const key=String(name??"").trim().toLowerCase();
@@ -14796,6 +16418,7 @@ async function recordFallenShikigami(actor) {
   // Do not guess which linked token fell, or treat unrelated summons as Ten Shadows.
   if(tokens.length!==1)return;
   const token=tokens[0], key=token.uuid;
+  if (token.flags?.jjk5e?.tenShadowsRitual || token.flags?.jjk5e?.abyssAltered || token.flags?.jjk5e?.gardenCopy) return;
   if(SHIKIGAMI_DECISIONS.has(key))return;
   SHIKIGAMI_DECISIONS.add(key);
   try{
@@ -14978,6 +16601,27 @@ const amberStageOf = (effect) => Number(effect?.flags?.jjk5e?.amberStage) || 0;
 const amberEffects = (actor) => actor?.effects?.filter?.((e) => amberStageOf(e) > 0) ?? [];
 const amberCurrent = (actor) => amberEffects(actor).filter((e) => !e.disabled).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
 const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
+const amberDeactivating = new WeakSet();
+const AMBER_CLAW_TYPES = ["thunder", "lightning", "fire", "force", "cold"];
+const amberSuppressionEffect = (actor) => actor?.effects?.find?.(effect => !effect.disabled && !effect.isSuppressed &&
+  Number.isSafeInteger(effect.flags?.jjk5e?.amberSuppression?.left));
+const isAmberSuppression = activity => activity?.id === AMBER_SUPPRESSION && activity.item?.flags?.jjk5e?.amberSuppression === true;
+
+function amberClawDamage(config, actor) {
+  const activity = config?.subject;
+  const attackType = activity?.attack?.type;
+  const roll = config?.rolls?.[0];
+  if (!roll || roll.options?.jjkAmberClaw || activity.type !== "attack" || attackType?.value === "ranged" ||
+      !amberCurrent(actor) || !amberItem(actor)?.flags?.jjk5e?.amberClaw) return;
+  const item = activity.item;
+  if (!countsAsUnarmed({ classification: attackType?.classification, name: baseName(item),
+    baseItem: item?.system?.type?.baseItem, properties: item?.system?.properties })) return;
+  const faces = /(?:^|[^\w.])\d*d(\d+)/i.exec(roll.parts?.[0] ?? "")?.[1];
+  if (faces) roll.parts.push(`1d${faces}`);
+  const type = AMBER_CLAW_TYPES.includes(roll.options?.type) ? roll.options.type : "lightning";
+  roll.options = { ...roll.options, type, types: [...AMBER_CLAW_TYPES], jjkAmberClaw: true };
+  config.rolls.push({ ...roll, parts: ["1d10"], options: { ...roll.options, type: "lightning", types: ["lightning"] } });
+}
 
 function amberUseAllowed(actor, activity) {
   if (activity?.item?.flags?.jjk5e?.technique !== "Mythical Beast Amber") return true;
@@ -14987,12 +16631,12 @@ function amberUseAllowed(actor, activity) {
     const item = actor?.items?.get?.(activity.item.id) ?? activity.item;
     return stage === 0 && !(Number(item.system?.uses?.spent) > 0);
   }
-  if (id === AMBER_EXPEDITE || id === AMBER_SUPPRESSION) return stage > 0;
+  if (id === AMBER_EXPEDITE || id === AMBER_SUPPRESSION) return stage > 0 && !amberSuppressionEffect(actor);
   if (id === AMBER_BEAM) return stage === 5;
   if (AMBER_LOUD_BLAST.has(id)) return stage >= 2;
   if (AMBER_MANUAL_ADVANCE.has(id)) return !!game.user.isGM;
   const deactivateStage = AMBER_DEACTIVATE.indexOf(id) + 1;
-  return !deactivateStage || stage === deactivateStage;
+  return !deactivateStage || (stage === deactivateStage && !amberDeactivating.has(actor));
 }
 
 /** Pure: where a transformation stands after `rounds` more rounds (stage up every 5; Stage 5 ends after 5). */
@@ -15026,7 +16670,7 @@ async function setAmberStage(actor, stage, rounds = 0, round = Number(game.comba
 
 async function amberAddRounds(actor, rounds, round = Number(game.combat?.round) || 0) {
   const cur = amberCurrent(actor);
-  if (!cur || !(rounds > 0)) return null;
+  if (!cur || !(rounds > 0) || amberSuppressionEffect(actor)) return null;
   const st = amberStageOf(cur), spent = Number(cur.flags?.jjk5e?.amberRounds) || 0;
   const next = amberProgress(st, spent, rounds);
   if (next.dead) return amberDeath(actor);
@@ -15048,8 +16692,11 @@ async function amberDeath(actor) {
 async function advanceAmber(combat) {
   if (!isActiveGM()) return;
   const actor = combat?.combatant?.actor;
+  if (amberDeactivating.has(actor)) return;
   const cur = amberCurrent(actor);
   if (!cur) return;
+  const suppression = amberSuppressionEffect(actor);
+  if (suppression) return tickAmberSuppression(actor, suppression, combat);
   // Counted once per round, on the user's own turn; the round the stage started in does not count.
   const round = Number(combat.round) || 0;
   if (Number(cur.flags?.jjk5e?.amberRound) === round) return;
@@ -15061,13 +16708,78 @@ async function advanceAmber(combat) {
   return amberAddRounds(actor, 1, round);
 }
 
-/** Owner side: Expedite adds 1 round per 2 CE; deactivating ends the form; a stage applied by hand replaces the last. */
+function captureAmberSuppression(actor, data, activity) {
+  if (!isAmberSuppression(activity)) return;
+  const current = amberCurrent(actor);
+  if (!current || amberSuppressionEffect(actor)) return false;
+  const left = (amberStageOf(current) - 1) * AMBER_ROUNDS + (Number(current.flags?.jjk5e?.amberRounds) || 0);
+  const lastTurn = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
+  foundry.utils.setProperty(data, "flags.jjk5e.amberSuppression", { left, lastTurn });
+}
+
+const amberSuppressionTicking = new WeakSet();
+async function tickAmberSuppression(actor, effect, combat) {
+  if (amberSuppressionTicking.has(effect)) return;
+  const state = effect.flags.jjk5e.amberSuppression;
+  const lastTurn = combat ? `${combat.id}:${combat.round}` : null;
+  if (lastTurn === state.lastTurn && state.left > 0) return;
+  amberSuppressionTicking.add(effect);
+  try {
+    if (state.left <= 1) {
+      for (const stage of amberEffects(actor)) await safeDelete(stage);
+      await safeDelete(effect);
+      await chat(actor, `<p>${t("Amber.SuppressionComplete", { name: esc(actor.name) })}</p>`);
+    } else {
+      await effect.setFlag(MODULE_ID, "amberSuppression", { left: state.left - 1, lastTurn });
+    }
+  } finally { amberSuppressionTicking.delete(effect); }
+}
+
+function loseAmberSuppression(effect, userId) {
+  if (!Number.isSafeInteger(effect.flags?.jjk5e?.amberSuppression?.left)) return;
+  const actor = effect.parent;
+  if (actor?.documentName !== "Actor" || (game.users.activeGM ? !isActiveGM() : game.user.id !== userId)) return;
+  const current = amberCurrent(actor);
+  if (current) return resolveAmberDeactivation(actor, current).catch(err => reportError("amber suppression", err));
+}
+
+async function resolveAmberDeactivation(actor, current) {
+  if (!current || amberDeactivating.has(actor)) return false;
+  amberDeactivating.add(actor);
+  try {
+    const stage = amberStageOf(current);
+    const target = 5 * stage + 5;
+    const rolls = await actor.rollSavingThrow?.({ ability: "con", target }, { configure: false });
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    if (!Number.isFinite(roll?.total) || amberCurrent(actor)?.id !== current.id) return false;
+    const levels = (stage === 5 ? 6 : stage) - (roll.total >= target ? 1 : 0);
+    if (levels > 0) {
+      const exhaustion = Number(actor.system?.attributes?.exhaustion) || 0;
+      await actor.update({ "system.attributes.exhaustion": Math.min(6, exhaustion + levels) });
+    }
+    for (const e of amberEffects(actor)) await safeDelete(e);
+    await safeDelete(amberSuppressionEffect(actor));
+    await chat(actor, `<p>${t("Amber.Backlash", { name: esc(actor.name), levels })}</p>`);
+    return true;
+  } finally { amberDeactivating.delete(actor); }
+}
+
+/** Owner side: Expedite adds one round per 2 CE; deactivation resolves the backlash before ending the form. */
 async function amberActivity(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (actor?.isOwner && isAmberSuppression(activity)) {
+    const effect = amberSuppressionEffect(actor);
+    const rounds = effect?.flags.jjk5e.amberSuppression.left;
+    if (rounds === 0) return tickAmberSuppression(actor, effect, null);
+    if (rounds > 0) return chat(actor, `<p>${t("Amber.SuppressionStarted", { rounds })}</p>`);
+    return ui.notifications.warn(t("Amber.SuppressionNeedsConcentration"));
+  }
   if (!actor?.isOwner || !/^Mythical Beast Amber Release/i.test(baseName(activity?.item))) return;
   if (activity.id === AMBER_EXPEDITE) return amberAddRounds(actor, 1 + Math.max(0, Number(usageConfig?.scaling) || 0));
   const stage = AMBER_DEACTIVATE.indexOf(activity.id) + 1;
-  if (stage && stage === amberStageOf(amberCurrent(actor))) {
+  const current = amberCurrent(actor);
+  if (stage && stage === amberStageOf(current)) {
+    if (activity.item.flags?.jjk5e?.amberDeactivationSave) return resolveAmberDeactivation(actor, current);
     for (const e of amberEffects(actor)) await safeDelete(e);
     await chat(actor, `<p><i class="fas fa-bolt-lightning"></i> ${t("Amber.Ended", { name: esc(actor.name) })}</p>`);
   }
@@ -15398,7 +17110,11 @@ Hooks.once("ready", () => {
   Hooks.on("updateCombat", (combat, changes) => {
     if ("turn" in (changes ?? {}) || "round" in (changes ?? {})) advanceAmber(combat).catch((err) => reportError("amber", err));
   });
-  Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => { amberActivity(activity, usageConfig).catch((err) => reportError("amber", err)); });
+  Hooks.on("dnd5e.preBeginConcentrating", (actor, _item, data, activity) => captureAmberSuppression(actor, data, activity));
+  Hooks.on("deleteActiveEffect", (effect, _options, userId) => loseAmberSuppression(effect, userId));
+  Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
+    if (changes.disabled === true) return loseAmberSuppression(effect, userId);
+  });
   Hooks.on("dnd5e.postUseActivity", (activity) => { trialActivity(activity).catch((err) => reportError("trial", err)); });
   // "Advance to Stage N" applies the new stage through its activity: the GM removes the previous one and starts its count.
   Hooks.on("createActiveEffect", async (effect, options) => {
@@ -15423,6 +17139,15 @@ Hooks.once("ready", () => {
   // Totality: dead shikigami cannot come back through the dnd5e summon activity either.
   Hooks.on("dnd5e.preSummon", (activity, profile) => {
     const actor = activity?.actor ?? activity?.item?.actor;
+    if (!tenShadowsTrialAllowed(actor, activity, profile)) {
+      ui.notifications.warn(t("Summon.TrialRoster"));
+      return false;
+    }
+    const capacity = tenShadowsCapacityReason(actor, activity);
+    if (capacity) {
+      ui.notifications.warn(t(capacity));
+      return false;
+    }
     let name = profile?.name;
     try { name ||= globalThis.fromUuidSync?.(profile?.uuid)?.name; } catch { /* compendium not indexed */ }
     if (!actor || !name || !recallBlocked(actor,name)) return;
@@ -16451,10 +18176,17 @@ const {
 
 /* ---- Faceless God: Mental Corruption ----
  * Each "+5% / +10% / +25% / −5%" effect of Madness Inducement is a one-off marker: the active GM adds it to a ledger on
- * the creature (flags.jjk5e.mentalCorruption = {up, down, mania}) and deletes it, so applying the same effect again
+ * the creature's corruption ledger and deletes it, so applying the same effect again
  * (dnd5e and Midi-QOL refresh an effect that is already there) still stacks. One summary effect ("Mental Corruption N%")
  * carries the table rows reached; deleting it clears the corruption. */
-const corruptionDelta = (effect) => Number(effect?.flags?.[MODULE_ID]?.mentalCorruption) || 0;
+function corruptionDelta(effect) {
+  const flags = effect?.flags?.[MODULE_ID];
+  const base = Number(flags?.mentalCorruption) || 0;
+  const perStep = Number(flags?.madnessPerStep) || 0;
+  const source = perStep && originActor(effect);
+  const limit = Math.max(0, Number(source?.system?.attributes?.prof) || 0);
+  return base + (source ? perStep * Math.min(limit, effectSteps(effect)) : 0);
+}
 const corruptionQueue = new Map();
 function queueCorruption(actor, fn) {
   const prev = corruptionQueue.get(actor.uuid) ?? Promise.resolve();
@@ -16465,20 +18197,31 @@ function queueCorruption(actor, fn) {
 async function addMentalCorruption(effect) {
   const actor = effect.parent, delta = corruptionDelta(effect);
   if (!delta || actor?.documentName !== "Actor" || !isActiveGM()) return;
-  const mania = delta > 0 && !!originActor(effect)?.items?.some?.((i) => /^true mania$/i.test(baseName(i)));
+  const source = originActor(effect);
+  const mania = delta > 0 && !!source?.items?.some?.((i) => /^true mania$/i.test(baseName(i)));
+  let cap = 100;
+  if (source && effect.flags?.[MODULE_ID]?.madnessCap) {
+    const hasObsession = source.items.some((item) => baseName(item) === "Obsession and Insanity");
+    const level = hasObsession ? characterLevel(source) : 0;
+    cap = 25 + 25 * [6, 11, 18].filter((threshold) => level >= threshold).length;
+  }
   await queueCorruption(actor, async () => {
-    const led = { up: 0, down: 0, mania: false, ...(actor.getFlag(MODULE_ID, "mentalCorruption") ?? {}) };
-    // Lowering stops at the floor (0, or 25 once past 25%), so a later rise always shows instead of being swallowed.
-    if (delta > 0) led.up = Math.min(100, led.up + delta); else led.down = Math.min(Math.max(0, led.up - (led.up > 25 ? 25 : 0)), led.down - delta);
-    led.mania ||= mania;
-    await actor.setFlag(MODULE_ID, "mentalCorruption", led);
+    const recoveryDC = delta > 0 && source ? jjkRollData(source).cedc : undefined;
+    const next = corruptionLedger(actor.getFlag(MODULE_ID, "mentalCorruption"), delta, { cap, mania, recoveryDC });
+    await writeCorruptionSummary(actor, next);
     if (actor.effects.has(effect.id)) await effect.delete({ jjk5eCorruption: true });
-    await writeCorruptionSummary(actor, led);
   });
 }
 async function writeCorruptionSummary(actor, led) {
   const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState !== undefined);
-  const total = corruptionTotal([led.up, -led.down]);
+  const { total } = led;
+  if (!total) {
+    if (actor.getFlag(MODULE_ID, "mentalCorruption")) await actor.unsetFlag(MODULE_ID, "mentalCorruption");
+    if (summary) await summary.delete({ jjk5eCorruption: true });
+    return;
+  }
+  await actor.setFlag(MODULE_ID, "mentalCorruption", led);
+  await endCorruptedConcentration(actor).catch(err => reportError("corruption concentration", err));
   const stage = corruptionStage(total);
   // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
   const exhaustion = led.mania ? corruptionExhaustion(total) : 0;
@@ -16495,7 +18238,7 @@ async function writeCorruptionSummary(actor, led) {
 }
 Hooks.on("createActiveEffect", (effect) => { if (corruptionDelta(effect)) addMentalCorruption(effect); });
 Hooks.on("deleteActiveEffect", (effect, options) => {
-  // Deleting the summary by hand (or a long-rest cleanse) clears the corruption.
+  // Deleting the summary by hand clears the corruption.
   if (options?.jjk5eCorruption || effect.flags?.[MODULE_ID]?.mentalCorruptionState === undefined || !isActiveGM()) return;
   const actor = effect.parent;
   if (actor?.documentName === "Actor") queueCorruption(actor, () => actor.unsetFlag(MODULE_ID, "mentalCorruption"));
@@ -16503,6 +18246,179 @@ Hooks.on("deleteActiveEffect", (effect, options) => {
 
 /** The actor behind an applied effect's origin (item or activity uuid). */
 function originActor(effect) { return originItem(effect)?.actor ?? null; }
+
+const facelessActivity = (activity, key) => !!activity?.id && activity.item?.flags?.[MODULE_ID]?.facelessActivities?.[key] === activity.id;
+
+function facelessTurn() {
+  const combat = game.combat;
+  if (!combat?.started) return null;
+  return `${combat.id}:${combat.round}:${combat.turn}`;
+}
+
+function facelessActivityAllowed(actor, activity) {
+  if (facelessActivity(activity, "wisdom") && activeMadnessInducement(actor) ||
+      facelessActivity(activity, "madness") && activeFaceOfWisdom(actor)) {
+    ui.notifications.warn(t("Corruption.WisdomConflict"));
+    return false;
+  }
+  if (facelessActivity(activity, "shareWisdom")) {
+    const targets = [...(game.user?.targets ?? [])];
+    if (activeFaceOfWisdom(actor) && targets.length && targets.every(token => wisdomRecipientAllowed(actor, token))) return true;
+    ui.notifications.warn(t("Corruption.WisdomTargets"));
+    return false;
+  }
+  if (facelessActivity(activity, "aura") && !activeMadnessInducement(actor)) {
+    ui.notifications.warn(t("Corruption.AuraInactive"));
+    return false;
+  }
+  if (facelessActivity(activity, "enhancement")) {
+    const turn = facelessTurn();
+    const targets = [...(game.user?.targets ?? [])];
+    if (activeMadnessInducement(actor) && targets.length === 1 && targets[0]?.actor && (!turn || actor.getFlag(MODULE_ID, "madnessHitTurn") !== turn)) return true;
+    ui.notifications.warn(t("Corruption.EnhancementUnavailable"));
+    return false;
+  }
+  if (facelessActivity(activity, "theia") && !domainPulseAllowed(actor, activity, "theiaPulse")) {
+    ui.notifications.warn(t("Corruption.TheiaUnavailable"));
+    return false;
+  }
+  return true;
+}
+
+async function recordFacelessActivity(actor, activity) {
+  if (facelessActivity(activity, "wisdom")) return startFaceOfWisdom(actor, activity);
+  if (facelessActivity(activity, "theia")) return recordDomainPulse(actor, "theiaPulse");
+  const turn = facelessTurn();
+  if (turn && facelessActivity(activity, "enhancement")) await actor.setFlag(MODULE_ID, "madnessHitTurn", turn);
+}
+
+const activeMadnessInducement = (actor) => actor?.effects?.some(effect => liveWard(effect) && (
+  effect.flags?.[MODULE_ID]?.madnessInducement ||
+  (baseName(effect) === "Madness Inducement" && originActor(effect)?.uuid === actor.uuid)));
+
+const wisdomTime = () => Number(game.time?.worldTime) || 0;
+const activeFaceOfWisdom = (actor) => actor?.effects?.find(effect =>
+  liveWard(effect) && Number(effect.flags?.[MODULE_ID]?.faceOfWisdomUntil) > wisdomTime());
+
+function wisdomRecipientAllowed(actor, token) {
+  const target = token?.actor ?? token?.document?.actor;
+  if (!actor || !target || target.uuid === actor.uuid) return false;
+  const source = actor.token?.object ?? actorToken(actor);
+  return !source?.center || !token.center || tokenDistance(source, token) <= 30;
+}
+
+async function startFaceOfWisdom(actor, activity) {
+  if (!actor?.isOwner || activeMadnessInducement(actor)) return;
+  const template = activity.item.effects.find(effect => effect.flags?.[MODULE_ID]?.faceOfWisdom);
+  if (!template) return;
+  const previous = activeFaceOfWisdom(actor);
+  const data = template.toObject();
+  const secondsPerUnit = { round: 6, minute: 60, hour: 3600, day: 86400 };
+  const seconds = Number(activity.duration?.value) * (secondsPerUnit[activity.duration?.units] ?? 1) || 120;
+  delete data._id;
+  data.origin = activity.item.uuid;
+  data.duration = { seconds };
+  data.flags[MODULE_ID].faceOfWisdomUntil = wisdomTime() + seconds;
+  const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
+  if (created && previous) await safeDelete(previous);
+}
+
+function prepareFaceOfWisdomEffect(effect) {
+  const flags = effect.flags?.[MODULE_ID];
+  const target = effect.parent;
+  if (!flags?.faceOfWisdom || target?.documentName !== "Actor") return;
+  const caster = originActor(effect);
+  if (flags.faceOfWisdomUntil) {
+    if (activeMadnessInducement(target)) return false;
+    return;
+  }
+  const source = activeFaceOfWisdom(caster);
+  if (!source || target.uuid === caster.uuid) return false;
+  const token = target.token?.object ?? actorToken(target);
+  if (token && !wisdomRecipientAllowed(caster, token)) return false;
+  const duration = fxData({ duration: { seconds: source.flags[MODULE_ID].faceOfWisdomUntil - wisdomTime() } }).duration;
+  effect.updateSource({ duration, "flags.dnd5e.dependentOn": source.uuid });
+}
+
+Hooks.on("preCreateActiveEffect", effect => {
+  const flags = effect.flags?.[MODULE_ID];
+  if (flags?.madnessInducement && activeFaceOfWisdom(effect.parent)) return false;
+  if (flags?.madnessCap && !flags.madnessPerStep) {
+    const item = originItem(effect);
+    if (item?.flags?.[MODULE_ID]?.facelessActivities?.aura && !activeMadnessInducement(item.actor)) return false;
+  }
+  return prepareFaceOfWisdomEffect(effect);
+});
+
+Hooks.on("updateActiveEffect", (effect, changes) => {
+  if (changes?.disabled !== true || !effect.flags?.[MODULE_ID]?.faceOfWisdomUntil || !isActiveGM()) return;
+  const dependents = (effect.getDependents?.() ?? []).filter(entry => entry.flags?.[MODULE_ID]?.faceOfWisdom);
+  return Promise.all(dependents.map(safeDelete));
+});
+
+function prepareRumination(actor, messageConfig, activity) {
+  const targets = [...(game.user?.targets ?? [])];
+  const target = targets.length === 1 && targets[0];
+  const total = target ? corruptionTotalOf(target.actor) : 0;
+  const source = actorToken(actor);
+  if (!target?.actor || !total || (source?.center && target.center && tokenDistance(source, target) > 30)) {
+    ui.notifications.warn(t("Corruption.RuminationTarget"));
+    return false;
+  }
+  const dice = Math.floor(total / 10);
+  const embedded = actor.items.get(activity?.item?.id);
+  const parts = activity?.item !== embedded && activity?.toObject?.().damage?.parts;
+  if (embedded && parts?.[0] && activity.updateSource) {
+    parts[0].custom = { enabled: true, formula: ruminationFormula(dice) };
+    updateOutputActivity(actor, activity, { "damage.parts": parts });
+  }
+  if (messageConfig) {
+    messageConfig.data ??= {};
+    foundry.utils.setProperty(messageConfig.data, `flags.${MODULE_ID}.rumination`,
+      { target: target.actor.uuid, dice, disadvantage: total > 50 });
+  }
+  return true;
+}
+
+function originatingActivityCard(message) {
+  const data = message?.data;
+  const origin = data?.system?.origin ?? data?.flags?.dnd5e?.originatingMessage ?? data?.["flags.dnd5e.originatingMessage"];
+  if (typeof origin === "string") return game.messages?.get?.(origin.replace(/^ChatMessage\./, ""));
+  return origin?.documentName === "ChatMessage" ? origin : null;
+}
+
+function ruminationFromRoll(message) {
+  return originatingActivityCard(message)?.flags?.[MODULE_ID]?.rumination ?? message?.data?.flags?.[MODULE_ID]?.rumination;
+}
+
+const ruminationFormula = (dice) => dice ? `${dice}d10` : "0";
+
+function ruminationDamage(config, message) {
+  if (!facelessActivity(config?.subject, "rumination")) return;
+  const roll = config.rolls?.[0];
+  const snapshot = ruminationFromRoll(message);
+  if (!roll || !snapshot) return;
+  roll.parts = [ruminationFormula(snapshot.dice), ...(roll.parts ?? []).slice(1)];
+}
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const jjk = message.flags?.[MODULE_ID];
+  if (!(jjk?.rumination || jjk?.zeroHourOpening) || midiActive() || !String(game.system?.version).startsWith("5.")) return;
+  const flags = message.flags.dnd5e;
+  let activity;
+  try {
+    const item = flags?.item?.uuid && fromUuidSync(flags.item.uuid);
+    activity = item?.system?.activities?.get?.(flags?.activity?.id) ??
+      (flags?.activity?.uuid && fromUuidSync(flags.activity.uuid));
+  } catch { return; }
+  if (!activity?.item?.isOwner || !(facelessActivity(activity, "rumination") || isZeroHourPulse(activity))) return;
+  html?.querySelector?.("[data-action=rollDamage]")?.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    activity.rollDamage({ event }, {}, { data: { "flags.dnd5e.originatingMessage": message.id, "flags.dnd5e.targets": flags.targets } })
+      .catch(err => reportError("technique card damage", err));
+  }, { capture: true });
+});
 
 /* ---- Frostbite (Ice Formation feat): while restrained by your ice, +1 temporary exhaustion and −2 to attacks and ability checks ---- */
 async function frostbiteOn(effect) {
@@ -16619,6 +18535,13 @@ function overTimeEntries(actor, turn) {
   const out = [];
   for (const effect of actor?.effects ?? []) {
     if (effect.disabled || effect.isSuppressed) continue;
+    if (turn === "minute") {
+      const repeat = effect.flags?.jjk5e?.unlimitedVoidSave;
+      if (Number.isFinite(repeat?.dc) && Number.isFinite(repeat.next)) {
+        out.push({ effect, spec: { ability: "int", dc: repeat.dc, rollType: "save", saveRemove: true } });
+      }
+      continue;
+    }
     for (const c of effChanges(effect)) {
       if (c.key !== OT_KEY) continue;
       const spec = parseOverTime(c.value);
@@ -16633,8 +18556,8 @@ const abilityLabel = (spec) => {
   const cfg = spec.rollType === "skill" ? CONFIG.DND5E?.skills?.[key] : CONFIG.DND5E?.abilities?.[key];
   return cfg?.label ?? key.toUpperCase();
 };
-async function postOverTime(actor, turn, key) {
-  const entries = overTimeEntries(actor, turn);
+async function postOverTime(actor, turn, key, effectId) {
+  const entries = overTimeEntries(actor, turn).filter(entry => !effectId || entry.effect.id === effectId);
   if (!entries.length) return;
   const rows = entries.map(({ effect, spec }) => {
     const what = [spec.ability ? t("OverTime.Save", { ability: esc(abilityLabel(spec)), dc: spec.dc ?? "?" }) : "",
@@ -16643,7 +18566,8 @@ async function postOverTime(actor, turn, key) {
       ? `<button type="button" data-jjk5e-overtime="${esc(effect.uuid)}" data-turn="${turn}" data-key="${esc(key ?? "")}">${spec.ability ? t("OverTime.Roll") : t("OverTime.RollDamage")}</button>` : "";
     return `<li><strong>${esc(spec.label || effect.name)}</strong>${what ? `<br><small>${what}</small>` : ""}${button}</li>`;
   }).join("");
-  await chat(actor, `<div class="jjk5e-overtime"><h4>${t(turn === "end" ? "OverTime.TitleEnd" : "OverTime.TitleStart")}</h4><ul>${rows}</ul></div>`);
+  const title = turn === "minute" ? "OverTime.TitleMinute" : turn === "end" ? "OverTime.TitleEnd" : "OverTime.TitleStart";
+  await chat(actor, `<div class="jjk5e-overtime"><h4>${t(title)}</h4><ul>${rows}</ul></div>`);
 }
 /** Formula data with unknown references as 0 (an NPC has no @details.level), so a roll never fails to parse. */
 function safeFormula(formula, data) {
@@ -16651,6 +18575,7 @@ function safeFormula(formula, data) {
   try { return R?.replaceFormulaData ? R.replaceFormulaData(String(formula), data ?? {}, { missing: "0" }) : String(formula); }
   catch { return String(formula); }
 }
+const minuteSaveInFlight = new WeakSet();
 async function resolveOverTime(effectUuid, turn, key = "") {
   const effect = await fromUuid(effectUuid).catch(() => null);
   const actor = effect?.parent;
@@ -16661,6 +18586,27 @@ async function resolveOverTime(effectUuid, turn, key = "") {
   const doneKey = key ? `${key}:${turn}` : "";
   if (doneKey && effect.getFlag?.(MODULE_ID, "overTimeDone") === doneKey) return "done";
   const { spec } = entry;
+  if (turn === "minute") {
+    if (minuteSaveInFlight.has(effect)) return false;
+    const repeat = effect.flags.jjk5e.unlimitedVoidSave;
+    if ((Number(game.time?.worldTime) || 0) < repeat.next) {
+      ui.notifications?.info?.(t("OverTime.MinuteWaiting"));
+      return false;
+    }
+    minuteSaveInFlight.add(effect);
+    try {
+      const rolls = await actor.rollSavingThrow?.({ ability: spec.ability, target: spec.dc });
+      const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+      if (!roll || !actor.effects.has(effect.id)) return false;
+      if (roll.total >= spec.dc) {
+        await effect.delete();
+        await chat(actor, `<p>${t("OverTime.Ended", { name: esc(effect.name) })}</p>`);
+        return true;
+      }
+      await effect.setFlag(MODULE_ID, "unlimitedVoidSave", { ...repeat, next: (Number(game.time?.worldTime) || 0) + 60 });
+      return "retry";
+    } finally { minuteSaveInFlight.delete(effect); }
+  }
   let saved = null;
   if (spec.ability) {
     const cfg = { target: spec.dc ?? undefined };
@@ -16707,6 +18653,10 @@ Hooks.on("updateCombat", (combat, changes) => {
   })().catch((err) => reportError("over time", err));
 });
 Hooks.on("deleteCombat", (combat) => otLastTurn.delete(combat.id));
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  if (game.user.id !== userId || !effect.flags?.jjk5e?.unlimitedVoidSave || effect.parent?.documentName !== "Actor") return;
+  return postOverTime(effect.parent, "minute", "", effect.id).catch(err => reportError("Unlimited Void", err));
+});
 Hooks.on("renderChatMessageHTML", (message, html) => {
   for (const b of html?.querySelectorAll?.("[data-jjk5e-overtime]") ?? []) {
     // Already resolved, or the effect is gone: the button stays off after a reload.
@@ -16716,17 +18666,55 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       b.disabled = true;
-      resolveOverTime(b.dataset.jjk5eOvertime, b.dataset.turn, b.dataset.key).then((ok) => { if (!ok) b.disabled = false; })
+      return resolveOverTime(b.dataset.jjk5eOvertime, b.dataset.turn, b.dataset.key).then((ok) => { if (!ok || ok === "retry") b.disabled = false; })
         .catch((err) => { b.disabled = false; reportError("over time", err); });
     });
   }
 });
 
 /* ---- Mental Corruption in the JJK panel (2.30.0) ---- */
+const corruptionStateOf = (actor) => corruptionLedger(actor?.getFlag?.(MODULE_ID, "mentalCorruption"));
+const corruptionCanCleanse = (state) => state.rooted && state.total === 25;
+
 function corruptionTotalOf(actor) {
-  const led = actor?.getFlag?.(MODULE_ID, "mentalCorruption");
-  return led ? corruptionTotal([led.up, -led.down]) : 0;
+  return corruptionStateOf(actor).total;
 }
+
+function corruptionAllowsConcentration(actor) {
+  if (corruptionTotalOf(actor) < 50) return true;
+  ui.notifications.warn(t("Corruption.NoConcentration"));
+  return false;
+}
+
+function corruptionAllowsActivity(activity) {
+  if (!activity?.requiresConcentration && !activity?.duration?.concentration) return true;
+  const actor = activity.actor ?? activity.item?.actor;
+  return zeroGravityAllowsConcentration(actor) && corruptionAllowsConcentration(actor);
+}
+
+async function endCorruptedConcentration(actor) {
+  if (actor?.isOwner && actor.concentration?.effects?.size && corruptionTotalOf(actor) >= 50) {
+    await actor.endConcentration?.();
+  }
+}
+
+function enforceCorruptionConcentrationFor(actors) {
+  if (!isActiveGM()) return;
+  for (const actor of new Set(actors ?? [])) {
+    endCorruptedConcentration(actor).catch(err => reportError("corruption concentration", err));
+  }
+}
+
+Hooks.on("canvasReady", (canvas) => enforceCorruptionConcentrationFor(
+  Array.from(canvas.scene?.tokens ?? [], token => token.actor)
+));
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (effect.parent?.documentName !== "Actor") return;
+  const status = CONFIG.specialStatusEffects?.CONCENTRATING ?? "concentrating";
+  if (effect.system?.type === "concentrating" || effect.statuses?.has?.(status)) {
+    return zeroGravityAllowsConcentration(effect.parent) && corruptionAllowsConcentration(effect.parent);
+  }
+});
 /** Whether any actor has Madness Inducement: read once and kept until an item or actor is added or removed. */
 let MADNESS_KNOWN = null;
 function madnessInWorld() {
@@ -16739,9 +18727,14 @@ function corruptionChip(actor) {
   const led = actor?.getFlag?.(MODULE_ID, "mentalCorruption");
   const gmCanStart = game.user.isGM && madnessInWorld();
   if (!led && !gmCanStart) return "";
-  const total = corruptionTotalOf(actor);
+  const state = corruptionStateOf(actor);
+  const { total } = state;
+  const paranoia = corruptionParanoia(total);
   return `<span class="jjk-chip ${total ? "on danger" : ""}" data-tooltip="${esc(corruptionStage(total).notes.join(" · ") || t("Corruption.Hint"))}">
     <i class="fas fa-brain"></i> ${t("Corruption.Name")} ${total}%
+    ${paranoia ? `<a data-action="corruptionParanoia" role="button" tabindex="0" aria-label="${t("Corruption.Paranoia")}"><i class="fas fa-dice"></i></a>` : ""}
+    ${total >= 90 ? `<a data-action="corruptionDirection" role="button" tabindex="0" aria-label="${t("Corruption.DirectionReminder")}"><i class="fas fa-compass"></i></a>` : ""}
+    ${game.user.isGM && corruptionCanCleanse(state) ? `<a data-action="corruptionCleanse" role="button" tabindex="0" aria-label="${t("Corruption.Cleanse")}"><i class="fas fa-bed"></i></a>` : ""}
     <a data-action="corruptionDown" role="button" tabindex="0" aria-label="${t("Corruption.Down")}">−5</a>
     <a data-action="corruptionUp" role="button" tabindex="0" aria-label="${t("Corruption.Up")}">+5</a></span>`;
 }
@@ -16749,20 +18742,96 @@ function corruptionChip(actor) {
 async function adjustCorruption(actor, delta) {
   if (!actor?.isOwner || !delta) return null;
   return queueCorruption(actor, async () => {
-    const led = { up: 0, down: 0, mania: false, ...(actor.getFlag(MODULE_ID, "mentalCorruption") ?? {}) };
-    // Lowering stops at the floor (0, or 25 once past 25%), so a later rise always shows instead of being swallowed.
-    if (delta > 0) led.up = Math.min(100, led.up + delta); else led.down = Math.min(Math.max(0, led.up - (led.up > 25 ? 25 : 0)), led.down - delta);
-    if (corruptionTotal([led.up, -led.down]) === 0 && led.up <= 25) {
-      // Back to zero: no ledger, no summary.
-      const summary = actor.effects.find((e) => e.flags?.[MODULE_ID]?.mentalCorruptionState !== undefined);
-      await actor.unsetFlag(MODULE_ID, "mentalCorruption");
-      if (summary) await summary.delete({ jjk5eCorruption: true });
-      return 0;
-    }
-    await actor.setFlag(MODULE_ID, "mentalCorruption", led);
-    await writeCorruptionSummary(actor, led);
-    return corruptionTotal([led.up, -led.down]);
+    const next = corruptionLedger(actor.getFlag(MODULE_ID, "mentalCorruption"), delta);
+    await writeCorruptionSummary(actor, next);
+    return next.total;
   });
+}
+
+async function unlockCorruptionRecovery(actor, expectedDC) {
+  if (!actor?.isOwner) return false;
+  return queueCorruption(actor, async () => {
+    const state = corruptionStateOf(actor);
+    if (!corruptionCanCleanse(state) || (expectedDC !== undefined && (state.recoveryDC ?? null) !== expectedDC)) return false;
+    await writeCorruptionSummary(actor, { ...state, rooted: false });
+    return true;
+  });
+}
+
+const CLEANSING_RESTS = new WeakMap();
+async function cleanseCorruptionOnLongRest(actor, result) {
+  if (!actor?.isOwner || !result?.longRest) return false;
+  const state = corruptionStateOf(actor);
+  if (!corruptionCanCleanse(state)) return false;
+  const attempted = CLEANSING_RESTS.get(result) ?? new Set();
+  if (attempted.has(actor.uuid)) return false;
+  attempted.add(actor.uuid);
+  CLEANSING_RESTS.set(result, attempted);
+
+  let dc = state.recoveryDC;
+  if (!dc) {
+    if (!game.user.isGM) {
+      await chat(actor, `<p>${t("Corruption.MissingRecoveryDC")}</p>`, privateTo(actor));
+      return false;
+    }
+    dc = await promptNumber(t("Corruption.Cleanse"), t("Corruption.RecoveryDC"), "");
+  }
+  if (!Number.isInteger(dc) || dc <= 0) return false;
+  const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc }, { configure: true },
+    { data: { flavor: t("Corruption.Cleanse") } });
+  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+  if (!Number.isFinite(roll?.total) || roll.total < dc) return false;
+  const unlocked = await unlockCorruptionRecovery(actor, state.recoveryDC ?? null);
+  if (unlocked) await chat(actor, `<p>${t("Corruption.Cleansed")}</p>`, privateTo(actor));
+  return unlocked;
+}
+
+async function rollCorruptionParanoia(actor) {
+  if (!actor?.isOwner) return;
+  const paranoia = corruptionParanoia(corruptionTotalOf(actor));
+  if (!paranoia) return;
+  if (!paranoia.die) return chat(actor, `<p>${t("Corruption.AttackNearest")}</p>`);
+  const roll = await new Roll(`1d${paranoia.die}`).evaluate();
+  await roll.toMessage({
+    speaker: docClass("ChatMessage").getSpeaker({ actor }),
+    flavor: t(roll.total <= 2 ? "Corruption.AttackNearest" : "Corruption.NoAttack")
+  });
+}
+
+const CORRUPTION_DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const PENDING_CORRUPTION_DIRECTIONS = new Set();
+async function rollCorruptionDirection(actor) {
+  if (!actor?.isOwner || corruptionTotalOf(actor) < 90 || PENDING_CORRUPTION_DIRECTIONS.has(actor.uuid)) return false;
+  const turn = facelessTurn();
+  const combatant = game.combat?.combatant;
+  if (!turn || combatant?.actor?.uuid !== actor.uuid) {
+    ui.notifications.warn(t("Corruption.DirectionTurn"));
+    return false;
+  }
+  if (actor.getFlag(MODULE_ID, "corruptionDirectionTurns")?.includes(turn)) return false;
+  PENDING_CORRUPTION_DIRECTIONS.add(actor.uuid);
+  try {
+    let dc = corruptionStateOf(actor).recoveryDC;
+    if (!dc && game.user.isGM) dc = await promptNumber(t("Corruption.DirectionReminder"), t("Corruption.RecoveryDC"), "");
+    if (!Number.isInteger(dc) || dc <= 0) {
+      if (!game.user.isGM) ui.notifications.warn(t("Corruption.DirectionMissingDC"));
+      return false;
+    }
+    const speaker = docClass("ChatMessage").getSpeaker({ actor, token: combatant.token });
+    const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc }, { configure: true }, { data: { speaker } });
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    if (!Number.isFinite(roll?.total) || facelessTurn() !== turn || corruptionTotalOf(actor) < 90) return false;
+    const resolved = actor.getFlag(MODULE_ID, "corruptionDirectionTurns") ?? [];
+    if (resolved.includes(turn)) return false;
+    await actor.setFlag(MODULE_ID, "corruptionDirectionTurns", [...resolved.slice(-15), turn]);
+    if (roll.total >= dc) return true;
+    const direction = await new Roll("1d8").evaluate();
+    const key = CORRUPTION_DIRECTIONS[direction.total - 1];
+    await direction.toMessage({ speaker, flavor: t("Corruption.DirectionResult", { direction: t(`Corruption.Direction.${key}`) }) });
+    return true;
+  } finally {
+    PENDING_CORRUPTION_DIRECTIONS.delete(actor.uuid);
+  }
 }
 
 /* ---- Reactions that reduce damage you take (2.30.0) ----
@@ -17028,22 +19097,201 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
   if (other.length) effect.parent.deleteEmbeddedDocuments("ActiveEffect", other.map((e) => e.id)).catch((err) => reportError("size change", err));
 });
 
-/* ---- Mimicry (Vengeful Spirit Manipulation, 6th): copy a technique feature you have seen ---- */
+/* ---- Vengeful Spirit Manifestation and Mimicry ---- */
+const VENGEFUL_SUMMONS = new Set(["oCCxKr1vIWc7C6QN", "6a1PKvsLrgOQ3ntG"]);
+const VENGEFUL_TECHNIQUE = "Vengeful Spirit Manipulation";
+const STRONGER_BOND_ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
+const hasStrongerBond = actor => !!actor?.items?.some(item => baseName(item) === "Stronger Bond");
+
+function manifestationCEMod(actor) {
+  // The token is prepared before its registry entry switches on the summoner's effect.
+  return ceMod(actor) + Number(hasStrongerBond(actor) && !liveWard(kindEffect(actor, "strongerBondCE")));
+}
+
+function hasManifestedSpirit(actor) {
+  return activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.technique === VENGEFUL_TECHNIQUE &&
+    VENGEFUL_SUMMONS.has(entry.activityId));
+}
+
+function strongerBondChoices(actor) {
+  const saved = actor?.getFlag(MODULE_ID, "strongerBondAbilities");
+  const keys = Array.isArray(saved) ? [...new Set(saved)] : [];
+  return keys.length === 2 && keys.every(key => STRONGER_BOND_ABILITIES.includes(key)) ? keys : [];
+}
+
+async function chooseStrongerBond(actor) {
+  if (!actor?.isOwner || !hasStrongerBond(actor)) return false;
+  const saved = strongerBondChoices(actor);
+  const options = (index) => STRONGER_BOND_ABILITIES.map((key, pos) =>
+    `<option value="${key}"${key === (saved[index] ?? STRONGER_BOND_ABILITIES[index]) ? " selected" : ""}>${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase())}</option>`).join("");
+  const selection = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: t("VengefulSpirit.BondAbilities") }, rejectClose: false,
+    content: `<p>${t("VengefulSpirit.BondHint")}</p><label>${t("VengefulSpirit.FirstAbility")} <select name="first">${options(0)}</select></label>
+      <label>${t("VengefulSpirit.SecondAbility")} <select name="second">${options(1)}</select></label>`,
+    ok: { callback: (_event, button) => [button.form.elements.first.value, button.form.elements.second.value] } });
+  if (!selection) return false;
+  if (new Set(selection).size !== 2 || !selection.every(key => STRONGER_BOND_ABILITIES.includes(key))) {
+    ui.notifications.warn(t("VengefulSpirit.BondDistinct"));
+    return false;
+  }
+  await actor.setFlag(MODULE_ID, "strongerBondAbilities", selection);
+  return true;
+}
+
+function syncStrongerBond(actor) {
+  if (!isActiveGM() || !actor) return;
+  return queueCE(actor, async () => {
+    const effect = kindEffect(actor, "strongerBondCE");
+    if (!hasStrongerBond(actor) || !hasManifestedSpirit(actor)) {
+      if (effect) await safeDelete(effect);
+      return;
+    }
+    const ability = actor.getFlag(MODULE_ID, "ceAbility") ?? effect?.flags?.[MODULE_ID]?.bondAbility ?? ceAbility(actor);
+    if (!STRONGER_BOND_ABILITIES.includes(ability) || (effect?.flags?.[MODULE_ID]?.bondAbility === ability && !effect.disabled)) return;
+    const changes = ["value", "max"].map(field => ({ key: `system.abilities.${ability}.${field}`, mode: 2, value: "2" }));
+    await setKindEffect(actor, "strongerBondCE", { name: "Stronger Bond", img: "modules/jjk5e/icons/techniques/vengeful-spirit-manipulation.svg",
+      disabled: false, changes, flags: { [MODULE_ID]: { bondAbility: ability } } });
+  });
+}
+
+function refreshStrongerBond(actor) {
+  return syncStrongerBond(actor)?.catch(err => reportError("Stronger Bond", err));
+}
+
+Hooks.on("jjk5e.summoned", (actor, entry) => { if (VENGEFUL_SUMMONS.has(entry?.activityId)) return refreshStrongerBond(actor); });
+Hooks.on("jjk5e.summonEnded", (actor, entry) => { if (VENGEFUL_SUMMONS.has(entry?.activityId)) return refreshStrongerBond(actor); });
+for (const event of ["createItem", "deleteItem"]) Hooks.on(event, item => {
+  if (baseName(item) === "Stronger Bond") return refreshStrongerBond(item.actor);
+});
+Hooks.on("updateActor", (actor, changes) => {
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.ceAbility`) ||
+      foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.-=ceAbility`)) return refreshStrongerBond(actor);
+});
+Hooks.once("ready", () => {
+  if (!isActiveGM()) return;
+  for (const actor of engineActors()) {
+    if (hasStrongerBond(actor) || kindEffect(actor, "strongerBondCE")) refreshStrongerBond(actor);
+  }
+});
+
+async function resolveVengefulDamage(actor, damage) {
+  // This hook runs on the client that applied the damage. The damage snapshot was already consumed.
+  if (!actor?.isOwner || typeof actor.rollSavingThrow !== "function" || actor.statuses?.has?.("dead")) return;
+  const manifestation = actor.items?.find?.(item => item.flags?.[MODULE_ID]?.technique === VENGEFUL_TECHNIQUE &&
+    baseName(item) === "Vengeful Spirit Manifestation");
+  if (!manifestation) return;
+  const level = characterLevel(actor);
+  if (level < 3 || damage <= level + ceMod(actor) || hasManifestedSpirit(actor)) return;
+  const dc = 20;
+  const rolls = await actor.rollSavingThrow({ ability: "wis", target: dc }, { configure: false },
+    { data: { flavor: t("VengefulSpirit.Save", { damage, dc }) } });
+  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+  if (!Number.isFinite(roll?.total) || roll.total >= dc || hasManifestedSpirit(actor)) return;
+  const control = level >= 6 ? Math.max(0, ceMod(actor)) : 0;
+  await chat(actor, `<p>${t("VengefulSpirit.Failed")}</p>` +
+    (control > 0 ? `<p>${t("VengefulSpirit.Control", { rounds: control })}</p>` : ""), privateTo(actor));
+}
+
 const MIMICRY_DNA = "XevAb7ioZnXN3hOR";
 const MIMICRY_REPLICATE = "4fgZQbTNRVg0yeXw";
+const MIMICRY_USES = new Map();
+const isMimicryReplication = activity => activity?.id === MIMICRY_REPLICATE && baseName(activity.item) === "Mimicry";
 const copiedItems = (actor) => [...(actor?.items ?? [])].filter((i) => i.flags?.[MODULE_ID]?.copied)
   .sort((a, b) => (Number(a.flags[MODULE_ID].copied.at) || 0) - (Number(b.flags[MODULE_ID].copied.at) || 0));
-/** The spirit's claw hit: the targeted creature's DNA is kept (the creature's uuid and name). */
-async function recordMimicryDNA(actor) {
-  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
-  if (!targets.length) return ui.notifications.warn(t("Mimicry.NeedTarget"));
-  const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
-  for (const tg of targets) if (!dna.some((d) => d.uuid === tg.uuid)) dna.push({ uuid: tg.uuid, name: tg.name });
-  await actor.setFlag(MODULE_ID, "mimicryDNA", dna.slice(-20));
-  await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: targets.map((x) => esc(x.name)).join(", ") })}</p>`);
+function mimicryClawTarget(actor) {
+  if (!hasManifestedSpirit(actor)) {
+    ui.notifications.warn(t("Mimicry.NeedSpirit"));
+    return null;
+  }
+  const targets = [...(game.user?.targets ?? [])];
+  if (targets.length !== 1 || !targets[0].actor?.uuid) {
+    ui.notifications.warn(t("Mimicry.NeedTarget"));
+    return null;
+  }
+  return targets[0].actor;
 }
-/** Replicate: pick a seen technique feature, make the CE check (DC = its user's CE DC + 2) and add the copy. */
-async function replicateTechnique(actor) {
+
+Hooks.on("dnd5e.preUseActivity", activity => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id === "Mxbd9ukf5kpkbMqD" && activity.item?.flags?.[MODULE_ID]?.technique === VENGEFUL_TECHNIQUE &&
+      hasManifestedSpirit(actor)) {
+    ui.notifications.warn(t("VengefulSpirit.AlreadyManifested"));
+    return false;
+  }
+  if (activity?.id === MIMICRY_DNA && baseName(activity.item) === "Mimicry" && !mimicryClawTarget(actor)) return false;
+});
+
+/** The owner confirms the actual Claw hit before keeping the selected creature's DNA. */
+async function recordMimicryDNA(actor) {
+  const target = mimicryClawTarget(actor);
+  if (!target) return false;
+  const confirmed = await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
+  if (!confirmed || !hasManifestedSpirit(actor)) return false;
+  const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
+  if (dna.some(d => d.uuid === target.uuid)) return false;
+  dna.push({ uuid: target.uuid, name: target.name });
+  await actor.setFlag(MODULE_ID, "mimicryDNA", dna.slice(-20));
+  await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: esc(target.name) })}</p>`);
+  return true;
+}
+function validMimicrySelection(actor, plan) {
+  const cap = mimicryCap(ceMod(actor));
+  if (!cap || !plan?.item || plan.src.items.get(plan.item.id) !== plan.item) return false;
+  const copies = copiedItems(actor);
+  return plan.replace.length === mimicryReplacementCount(copies.length, cap) &&
+    plan.replace.every(id => copies.some(item => item.id === id));
+}
+
+function mimicryPlan(actor, activity, usage) {
+  const plan = MIMICRY_USES.get(actor?.uuid);
+  if (!plan || !actor.isOwner || plan.id !== usage?.jjk5eMimicryUse || plan.activityUuid !== activity.uuid) return null;
+  return validMimicrySelection(actor, plan) ? plan : null;
+}
+
+async function promptMimicry(actor, activity, usage, message) {
+  if (!actor?.isOwner || typeof activity.use !== "function" || MIMICRY_USES.has(actor.uuid)) return false;
+  const cap = mimicryCap(ceMod(actor));
+  if (!cap) { ui.notifications.warn(t("Mimicry.NoCapacity")); return false; }
+  const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid };
+  MIMICRY_USES.set(actor.uuid, plan);
+  try {
+    const choice = await chooseMimicryCopy(actor, cap);
+    if (!choice) return false;
+    Object.assign(plan, choice);
+    if (!validMimicrySelection(actor, plan)) { ui.notifications.warn(t("Mimicry.CopySelectionChanged")); return false; }
+    return await activity.use({ ...usage, jjk5eMimicryUse: plan.id }, { configure: false }, message ?? {});
+  } finally {
+    MIMICRY_USES.delete(actor.uuid);
+  }
+}
+
+function mimicrySummonCRAllowed(value) {
+  const rating = String(value ?? "").trim();
+  return /^(?:\d+(?:\.\d+)?|\d+\/[1-9]\d*)$/.test(rating) && crValue(rating) < 5;
+}
+
+async function mimicryCopyData(item) {
+  const data = item.toObject();
+  const activities = data.system?.activities ?? {};
+  const summons = Object.entries(activities).filter(([, activity]) => activity.type === "summon");
+  for (const [id, activity] of summons) {
+    const profiles = [];
+    for (const profile of activity.profiles ?? []) {
+      if (activity.summon?.mode === "cr") {
+        if (mimicrySummonCRAllowed(profile.cr)) profiles.push(profile);
+      } else if (profile.uuid) {
+        const actor = await fromUuid(profile.uuid).catch(() => null);
+        if (actor?.type === "npc" && mimicrySummonCRAllowed(actor.system?.details?.cr)) profiles.push(profile);
+      }
+    }
+    if (profiles.length) activity.profiles = profiles;
+    else delete activities[id];
+  }
+  return summons.length && !Object.keys(activities).length ? null : data;
+}
+
+/** The table confirms the feature was seen and whether the user has a body part. */
+async function chooseMimicryCopy(actor, cap) {
   const level = techniqueLevel(actor) || characterLevel(actor);
   const sources = [];
   for (const d of actor.getFlag(MODULE_ID, "mimicryDNA") ?? []) {
@@ -17053,17 +19301,28 @@ async function replicateTechnique(actor) {
   const options = [];
   for (const src of sources) for (const item of src.items) {
     const ok = mimicryEligible(item, { level, reversalOk: !item.flags?.jjk5e?.reversal || reversalRequirements(actor, item) });
-    if (ok.ok) options.push({ src, item });
+    if (!ok.ok) continue;
+    const data = await mimicryCopyData(item);
+    if (data) options.push({ src, item, data });
   }
-  if (!options.length) return ui.notifications.warn(t("Mimicry.Nothing"));
+  if (!options.length) { ui.notifications.warn(t("Mimicry.Nothing")); return null; }
+  const copies = copiedItems(actor);
+  const count = mimicryReplacementCount(copies.length, cap);
+  const replacementChoices = count ? `<fieldset><legend>${t("Mimicry.ReplaceCopies", { count })}</legend>${copies.map(item =>
+    `<label class="jjk-check"><input type="checkbox" name="replace" value="${esc(item.id)}"> ${esc(item.name)}</label>`).join("")}</fieldset>` : "";
   const html = `<label>${t("Mimicry.Pick")}<select name="pick" style="width:100%">${options.map((o, i) =>
     `<option value="${i}">${esc(o.item.name)} — ${esc(o.src.name)}</option>`).join("")}</select></label>
-    <label class="jjk-check"><input type="checkbox" name="limb"> ${t("Mimicry.Limb")}</label>`;
+    <label class="jjk-check"><input type="checkbox" name="limb"> ${t("Mimicry.Limb")}</label>${replacementChoices}`;
   const answer = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Mimicry.Title") },
-    content: html, rejectClose: false, ok: { callback: (e, b) => ({ pick: Number(b.form.elements.pick.value), limb: b.form.elements.limb.checked }) } });
-  if (!answer) return null;
-  const { src, item } = options[answer.pick] ?? {};
-  if (!item) return null;
+    content: html, rejectClose: false, ok: { callback: (_event, button) => ({ pick: Number(button.form.elements.pick.value),
+      limb: button.form.elements.limb.checked, replace: [...button.form.querySelectorAll('[name="replace"]:checked')].map(input => input.value) }) } });
+  const source = options[answer?.pick];
+  return source ? { ...source, limb: answer.limb, replace: [...new Set(answer.replace ?? [])] } : null;
+}
+
+/** A successful CE check replaces only the selected copies. */
+async function replicateTechnique(actor, plan) {
+  const { src, item, limb, replace } = plan;
   const key = `${src.name}::${baseName(item)}`;
   const history = actor.getFlag(MODULE_ID, "mimicryHistory") ?? [];
   let success = history.includes(key);
@@ -17074,47 +19333,68 @@ async function replicateTechnique(actor) {
     success = roll.total >= dc;
   }
   if (!success) return chat(actor, `<p><i class="fas fa-xmark"></i> ${t("Mimicry.Failed", { name: esc(item.name), dc })}</p>`);
-  // Space: at most CE modifier copies; the oldest go first.
-  for (const old of mimicryOverflow(copiedItems(actor), mimicryCap(ceMod(actor)), 1)) await old.delete();
-  const uses = mimicryUses(actor.system?.attributes?.prof, answer.limb);
-  const data = item.toObject();
-  delete data._id;
-  data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
-  foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
-  foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
-  await actor.createEmbeddedDocuments("Item", [data]);
-  if (!history.includes(key)) await actor.setFlag(MODULE_ID, "mimicryHistory", [...history, key]);
-  return chat(actor, `<p><i class="fas fa-clone"></i> ${t("Mimicry.Copied", { name: esc(item.name), from: esc(src.name), uses })}</p>`);
+  return queueCE(actor, async () => {
+    if (!validMimicrySelection(actor, plan)) { ui.notifications.warn(t("Mimicry.CopySelectionChanged")); return false; }
+    const uses = mimicryUses(actor.system?.attributes?.prof, limb);
+    const data = foundry.utils.deepClone(plan.data);
+    delete data._id;
+    data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
+    foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
+    foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
+    const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+    if (!created) return false;
+    if (replace.length) {
+      try { await actor.deleteEmbeddedDocuments("Item", replace); }
+      catch (error) { await created.delete(); throw error; }
+    }
+    const latest = actor.getFlag(MODULE_ID, "mimicryHistory") ?? [];
+    if (!latest.includes(key)) await actor.setFlag(MODULE_ID, "mimicryHistory", [...latest, key]);
+    return chat(actor, `<p><i class="fas fa-clone"></i> ${t("Mimicry.Copied", { name: esc(item.name), from: esc(src.name), uses })}</p>`);
+  });
 }
 Hooks.on("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || baseName(activity?.item) !== "Mimicry") return;
   if (activity.id === MIMICRY_DNA) recordMimicryDNA(actor).catch((err) => reportError("mimicry", err));
-  else if (activity.id === MIMICRY_REPLICATE) replicateTechnique(actor).catch((err) => reportError("mimicry", err));
 });
-/** A copy is used in its base form only (no extra CE, no Maximum) and wears out after its uses. */
+function mimicryBaseUseAllowed(activity, usage) {
+  const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
+  if (!copy) return true;
+  if (maximumModeFor(activity, usage) || Number(usage?.scaling ?? 0) > 0) {
+    ui.notifications.warn(t("Mimicry.BaseOnly"));
+    return false;
+  }
+  const actor = activity.actor ?? activity.item.actor;
+  return Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses) > 0;
+}
+
 Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
   const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
   if (!copy) return;
-  if (maximumModeFor(activity, usageConfig)) { ui.notifications.warn(t("Mimicry.BaseOnly")); return false; }
+  if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
   const actor = activity.actor ?? activity.item.actor;
   if (activity.consumption?.scaling?.allowed && actor) updateOutputActivity(actor, activity, { "consumption.scaling.allowed": false });
 });
-Hooks.on("dnd5e.postUseActivity", (activity) => {
-  const item = activity?.item, copy = item?.flags?.[MODULE_ID]?.copied;
-  const actor = activity?.actor ?? item?.actor;
-  if (!copy || !actor?.isOwner) return;
-  const embedded = actor.items.get(item.id);
-  if (!embedded) return;
-  const left = Math.max(0, (Number(copy.uses) || 0) - 1);
-  (async () => {
-    if (left <= 0) {
+async function spendMimicryUse(actor, itemId, message, usedItem) {
+  return queueCE(actor, async () => {
+    const embedded = actor.items.get(itemId);
+    const copy = embedded?.flags?.[MODULE_ID]?.copied;
+    if (!copy) return;
+    const left = Number(copy.uses) - 1;
+    if (!(left > 0)) {
+      if (typeof message?.update === "function") {
+        try { await message.update({ "flags.dnd5e.item.data": (usedItem ?? embedded).toObject() }); }
+        catch (error) {
+          await embedded.update({ "flags.jjk5e.copied.uses": 0 });
+          throw error;
+        }
+      }
       await embedded.delete();
       return chat(actor, `<p><i class="fas fa-hourglass-end"></i> ${t("Mimicry.WornOut", { name: esc(baseName(embedded)) })}</p>`);
     }
     await embedded.update({ name: `${baseName(embedded)} (${t("Mimicry.Tag")} ${left}/${copy.max})`, "flags.jjk5e.copied.uses": left });
-  })().catch((err) => reportError("mimicry", err));
-});
+  });
+}
 
 /* ---- Cursed Spirit Manipulation: absorb, keep, summon and spend cursed spirits ---- */
 const SPIRIT_FOLDER = "JJK: Cursed Spirits";

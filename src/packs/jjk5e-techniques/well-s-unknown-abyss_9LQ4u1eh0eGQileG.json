@@ -19,19 +19,19 @@
    "hNJjLKYxQtIoCxkj": {
     "_id": "hNJjLKYxQtIoCxkj",
     "type": "utility",
-    "name": "Combine shikigami (½ base CE each, up to prof)",
+    "name": "Prepare altered shikigami (variable CE)",
     "sort": 0,
     "activation": {
      "type": "action",
      "value": 1,
-     "condition": "",
+     "condition": "Select the base, alteration, size and quantity first",
      "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "20"
+      "max": ""
      },
      "spellSlot": false
     },
@@ -87,14 +87,15 @@
    "level": 11,
    "spellFrom": "feat",
    "ceCosts": {
-    "hNJjLKYxQtIoCxkj": 1
+    "hNJjLKYxQtIoCxkj": 0
    },
    "ceSteps": {
-    "hNJjLKYxQtIoCxkj": 1
+    "hNJjLKYxQtIoCxkj": 0.5
    },
-   "automationNotes": "Altered shikigami: half the base's HP; −1 CE per size step down. Shikigami summons stay on Divine Dogs / Trial / Totality.",
+   "automationNotes": "The selected profiles determine half the base HP and CE, the alteration, and the quantity cap. A one-size reduction saves 1 CE per copy. Approve the plan to spend CE through the normal activity. From the card, the GM can prepare a separate sheet with the altered hit points, size and donor feature, place its unlinked tokens and register them. While any remain registered and active, unaltered shikigami are unavailable to the player.",
    "automation": "partial",
-   "rev": "872b63d5aa"
+   "rev": "47302cdb60",
+   "abyssFusion": "hNJjLKYxQtIoCxkj"
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

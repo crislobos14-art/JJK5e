@@ -126,9 +126,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Command the spirit with a creature targeted: its DNA is kept. Replicate (3 CE) opens a list of the technique features you saw (your level or lower, no Domain Expansions); the module makes the CE check (DC = the user's CE save DC + 2, automatic if you copied it before), adds the copy with proficiency bonus uses (doubled with a limb) and drops the oldest copy beyond your CE modifier. Copies are used in their base form only.",
-   "automation": "automated",
-   "rev": "da9be79e74"
+   "automationNotes": "Command requires an active Vengeful Spirit and exactly one target. Confirm its Claw hit to record DNA, then Replicate a feature you have seen. The copy retains eligible summon profiles below CR 5. At capacity, choose which copies to remove. Only a successful check replaces them.",
+   "automation": "partial",
+   "rev": "2619075bf7"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

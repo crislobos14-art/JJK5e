@@ -27,7 +27,7 @@ export function stats(actor) {
   const hpMax = Number(sys.attributes?.hp?.max) || 0;
   return { level, prof, ceMod, hpMax };
 }
-const hasItem = (actor, re) => !!actor?.items?.some?.((i) => re.test(String(i.name ?? "")));
+const hasItem = (actor, re) => !!actor?.items?.some?.((i) => re.test(String(i.flags?.[ID]?.originalName ?? i.name ?? "")));
 
 /* ------------------------------------------------------------------ declarations */
 // kind: "count" (number with max), "meter" (hit-point-like), "pips" (small fixed max), "roster" (named entries),
@@ -55,7 +55,7 @@ export const TRACKERS = {
       "Reciben 1 de daño por cada punto que una criatura saque por encima de tu CD; recuperan 1 al empezar tu turno salvo a 0."]
   }],
   "Black Bird Manipulation": [{
-    id: "crows", kind: "count", label: ["Crows", "Cuervos"], max: () => 99,
+    id: "crows", kind: "count", label: ["Crows", "Cuervos"], max: () => 99, start: 3,
     hint: ["Crows you currently have. Raven's Eye (6th) adds +1 passive Perception per crow.",
       "Cuervos que tienes ahora. Raven's Eye (nivel 6) suma +1 a Percepción pasiva por cuervo."]
   }],
@@ -229,7 +229,9 @@ export function readState(actor, def) {
   }
   if (def.kind === "stars") return { counts: Object.fromEntries(def.names.map((n) => [n, clamp(Number(raw.counts?.[n]) || 0, 0, max)])), max, s };
   if (def.kind === "toggles") return { on: def.names.map((_, i) => raw.on?.[i] !== false), s };
-  const fallback = Number.isFinite(def.start) ? def.start : def.start === "full" || def.kind === "meter" ? max : 0;
+  const legacyCrows = def.id === "crows" ? actor?.getFlag?.(ID, "crows") : undefined;
+  const fallback = typeof legacyCrows === "number" && Number.isFinite(legacyCrows) ? legacyCrows :
+    Number.isFinite(def.start) ? def.start : def.start === "full" || def.kind === "meter" ? max : 0;
   const value = clamp(Number.isFinite(Number(raw.value)) && raw.value !== undefined ? Number(raw.value) : fallback, 0, max ?? 99);
   return { value, max, active: !!raw.active, s };
 }
@@ -311,6 +313,13 @@ async function write(actor, def, data) {
   return true;
 }
 
+function initializeCrows(actor) {
+  const def = defOf(actor, "crows");
+  if (def && writer(actor) && actor.getFlag(ID, FLAG)?.crows?.value == null) {
+    return write(actor, def, { ...(actor.getFlag(ID, FLAG)?.crows ?? {}), value: readState(actor, def).value });
+  }
+}
+
 function trackerUpdate(actor, def, data, updates) {
   const key = `flags.${ID}.${FLAG}.${def.id}`;
   updates[key] = data;
@@ -336,6 +345,12 @@ const btn = (op, def, icon, label, extra = "") => `<button type="button" data-ac
   aria-label="${esc(label)}" data-tooltip="${esc(label)}"><i class="fas ${icon}" aria-hidden="true"></i></button>`;
 
 function trackerBody(actor, def) {
+  if (def.id === "charges" && amberUsesTargetCharges(actor)) {
+    const rows = liveCharges(actor);
+    return rows.length
+      ? `<ul class="jjk-tt-derived">${rows.map(row => `<li>${esc(row.name)} · ${row.charges.length}d12</li>`).join("")}</ul>`
+      : `<p class="jjk-tt-empty">${L("No active charges.", "Sin cargas activas.")}</p>`;
+  }
   const st = readState(actor, def);
   const owner = !!actor.isOwner;
   const name = L(...def.label);
@@ -564,6 +579,76 @@ const rulesOf = (activity) => {
 const diceRuleOf = (activity) => activity?.item?.flags?.[ID]?.trackerDice?.[activity?.id] ?? null;
 const defOf = (actor, id) => trackersFor(actor).find((d) => d.id === id) ?? null;
 
+const amberRule = (activity) => activity?.item?.flags?.[ID]?.amberCharges?.[activity?.id];
+const amberUsesTargetCharges = (actor) => actor?.items?.some?.(item =>
+  Object.values(item.flags?.[ID]?.amberCharges ?? {}).includes("bolt"));
+const amberChargeQueue = new WeakMap();
+const chargeTime = () => Number(game.time?.worldTime) || 0;
+const chargeTarget = (token) => (token?.document ?? token)?.uuid;
+const aimedTokens = () => [...(game.user?.targets ?? [])].filter(token => (token.actor ?? token.document?.actor) && chargeTarget(token));
+const amberChargeMax = actor => Math.max(0, 2 * (actor.getFlag(ID, "ceAbility") ? stats(actor).ceMod :
+  Math.max(Number(actor.system?.abilities?.wis?.mod) || 0, Number(actor.system?.abilities?.cha?.mod) || 0)));
+
+function liveCharges(actor) {
+  return (actor.getFlag(ID, FLAG)?.chargeTargets ?? []).map(row => ({
+    ...row, charges: row.charges.filter(charge => charge.expires > chargeTime())
+  })).filter(row => row.charges.length);
+}
+
+function writeChargeTargets(actor, change) {
+  if (!actor?.isOwner) return false;
+  const pending = (amberChargeQueue.get(actor) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const rows = liveCharges(actor);
+    const updates = { [`flags.${ID}.${FLAG}.chargeTargets`]: rows };
+    if (!change(rows, updates)) return false;
+    await actor.update(updates);
+    return true;
+  });
+  amberChargeQueue.set(actor, pending);
+  return pending;
+}
+
+function addCharges(actor, tokens, domainKey = null) {
+  return writeChargeTargets(actor, (rows, updates) => {
+    if (domainKey && actor.getFlag(ID, FLAG)?.amberDomainTick === domainKey) return false;
+    const max = amberChargeMax(actor);
+    let changed = false;
+    for (const token of tokens) {
+      const uuid = chargeTarget(token);
+      if (!uuid) continue;
+      let row = rows.find(value => value.uuid === uuid);
+      if (!domainKey && (row?.charges.length ?? 0) >= max) continue;
+      if (!row) {
+        row = { uuid, name: token.hidden ? L("Creature", "Criatura") : token.name ?? token.document?.name ?? "", charges: [] };
+        rows.push(row);
+      }
+      for (let i = 0; i < (domainKey ? 3 : 1); i++) {
+        row.charges.push({ id: foundry.utils.randomID(), expires: chargeTime() + 60 });
+      }
+      changed = true;
+    }
+    if (changed && domainKey) updates[`flags.${ID}.${FLAG}.amberDomainTick`] = domainKey;
+    return changed;
+  });
+}
+
+function amberTargetWarning() {
+  return L("Choose exactly one creature as the target of Lightning Discharge.", "Elige exactamente una criatura como objetivo de Lightning Discharge.");
+}
+
+function damageChargeTarget(message) {
+  const data = message?.data;
+  const d5e = data?.flags?.dnd5e;
+  const originId = data?.system?.origin ?? d5e?.originatingMessage ?? data?.["flags.dnd5e.originatingMessage"];
+  const origin = originId ? game.messages?.get?.(originId) : null;
+  const fixed = origin?.flags?.[ID]?.amberChargeTarget;
+  if (fixed) return fixed;
+  const targets = data?.system?.targets ?? d5e?.targets;
+  if (targets?.length) return targets.length === 1 ? targets[0]?.uuid : null;
+  const selected = aimedTokens();
+  return selected.length === 1 ? chargeTarget(selected[0]) : null;
+}
+
 export function isCursedWord(activity) {
   const { item } = activity ?? {};
   const flags = item?.flags?.[ID];
@@ -588,7 +673,15 @@ export async function onCursedWordPaid(activity, cost) {
 }
 
 /** Why this activity cannot be used now (missing charges, nails, Miracles…), or "" (pure, tested). */
-export function blockReason(actor, activity) {
+export function blockReason(actor, activity, tokens = aimedTokens()) {
+  const amber = amberRule(activity);
+  if (amber === "mark" || amber === "bolt") {
+    if (tokens.length !== 1) return amberTargetWarning();
+    const count = liveCharges(actor).find(row => row.uuid === chargeTarget(tokens[0]))?.charges.length ?? 0;
+    if (amber === "bolt" && !count) return L("That creature has no positive charges.", "Esa criatura no tiene cargas positivas.");
+    const max = amberChargeMax(actor);
+    if (amber === "mark" && count >= max) return L(`The creature is at its normal charge limit (${max}).`, `La criatura ha alcanzado su límite normal de cargas (${max}).`);
+  }
   for (const rule of [...rulesOf(activity), diceRuleOf(activity)].filter(Boolean)) {
     if (!rule.tracker) continue;
     const def = defOf(actor, rule.tracker);
@@ -606,6 +699,15 @@ export function blockReason(actor, activity) {
 export async function onActivityUsed(activity, usageConfig = {}) {
   const actor = ownerOf(activity);
   if (!actor?.isOwner) return false;
+  const amber = amberRule(activity);
+  if (amber === "mark") {
+    const token = usageConfig.jjkAmberMark;
+    return token ? addCharges(actor, [token]) : false;
+  }
+  if (amber === "domain") {
+    const tick = game.modules.get(ID)?.api?.amberDomainTick?.(actor, activity);
+    return tick ? addCharges(actor, tick.tokens, tick.key) : false;
+  }
   const scaling = Math.max(0, Math.floor(Number(usageConfig?.scaling) || 0));
   let done = false;
   for (const rule of rulesOf(activity)) {
@@ -638,18 +740,45 @@ export function diceFormula(actor, activity, formula) {
   const dice = n ? `${n}${die}` : "0";
   return /\d*d\d+/.test(String(formula ?? "")) ? String(formula).replace(/\d*d\d+/, dice) : dice;
 }
-function onPreRollDamage(config) {
+export function onPreRollDamage(config, message) {
   const activity = config?.subject;
   const actor = ownerOf(activity);
   const roll = config?.rolls?.[0];
-  if (!actor || !roll || !diceRuleOf(activity)) return;
+  if (!actor || !roll) return;
   const parts = Array.isArray(roll.parts) ? roll.parts : [];
+  if (amberRule(activity) === "bolt") {
+    const uuid = damageChargeTarget(message);
+    const charges = liveCharges(actor).find(row => row.uuid === uuid)?.charges;
+    if (!charges?.length) {
+      ui.notifications?.warn?.(uuid ? L("That creature has no positive charges.", "Esa criatura no tiene cargas positivas.") : amberTargetWarning());
+      return false;
+    }
+    roll.parts = [`${charges.length}d12`, ...parts.slice(1)];
+    roll.options ??= {};
+    roll.options.jjkAmberDischarge = { uuid, ids: charges.map(charge => charge.id) };
+    return;
+  }
+  if (!diceRuleOf(activity)) return;
   const next = diceFormula(actor, activity, parts[0]);
   if (next !== null) roll.parts = [next, ...parts.slice(1)];
 }
 export async function onDamageRolled(rolls, data) {
   const activity = data?.subject;
   const rule = diceRuleOf(activity), actor = ownerOf(activity);
+  if (amberRule(activity) === "bolt") {
+    const spent = rolls?.[0]?.options?.jjkAmberDischarge;
+    if (!spent?.ids?.length) return false;
+    return writeChargeTargets(actor, rows => {
+      const index = rows.findIndex(row => row.uuid === spent.uuid);
+      if (index < 0) return false;
+      const row = rows[index];
+      const remaining = row.charges.filter(charge => !spent.ids.includes(charge.id));
+      if (remaining.length === row.charges.length) return false;
+      if (remaining.length) row.charges = remaining;
+      else rows.splice(index, 1);
+      return true;
+    });
+  }
   if (rule?.after !== "zero" || !actor?.isOwner) return;
   const def = defOf(actor, rule.tracker);
   if (def) await write(actor, def, applyOp(actor, def, "zero"));
@@ -810,12 +939,19 @@ Hooks.once("ready", () => {
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage };
-  Hooks.on("dnd5e.preUseActivity", (activity) => {
+  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
-    const why = actor && blockReason(actor, activity);
-    if (!why) return;
-    ui.notifications?.warn?.(why);
-    return false;
+    const tokens = aimedTokens();
+    const why = actor && blockReason(actor, activity, tokens);
+    if (why) { ui.notifications?.warn?.(why); return false; }
+    const amber = amberRule(activity);
+    if (amber === "mark" && usageConfig) {
+      usageConfig.jjkAmberMark = { uuid: chargeTarget(tokens[0]), name: tokens[0].name ?? tokens[0].document?.name };
+    }
+    if (amber === "bolt" && messageConfig) {
+      messageConfig.data ??= {};
+      foundry.utils.setProperty(messageConfig.data, `flags.${ID}.amberChargeTarget`, chargeTarget(tokens[0]));
+    }
   });
   Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => { onActivityUsed(activity, usageConfig).catch((err) => console.warn(`${ID} | trackers`, err)); });
   // The dice count is set from jjk5e.js's own preRollDamageV2 handler, before crits, Black Flash and domain potency read the parts.
@@ -823,15 +959,20 @@ Hooks.once("ready", () => {
   Hooks.on("createActiveEffect", (effect) => { onCondition(effect).catch(() => null); });
   Hooks.on("deleteActiveEffect", (effect) => { onConcentrationEnded(effect).catch(() => null); });
   for (const actor of game.actors ?? []) {
+    Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err));
     if (!writer(actor) || !trackersFor(actor).some((d) => d.itemUses)) continue;
     migrateItemCounters(actor).then(() => syncDeadlyMiracle(actor)).catch(() => null);
   }
   Hooks.on("createItem", (item) => {
     const actor = item?.parent;
     if (actor?.documentName !== "Actor" || !writer(actor)) return;
+    if (item.flags?.[ID]?.technique === "Black Bird Manipulation") {
+      Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err));
+    }
     const miracles = defOf(actor, "miracles");
     if (item.effects?.get?.(DEADLY_MIRACLE_FX) || (miracles && usesItem(actor, miracles) === item)) syncDeadlyMiracle(actor).catch(() => null);
   });
+  Hooks.on("createActor", actor => Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err)));
   Hooks.on("updateItem", (item, changes) => {
     const actor = item?.parent;
     if (!actor || !foundry.utils.hasProperty(changes ?? {}, "system.uses") || !writer(actor)) return;
@@ -839,6 +980,25 @@ Hooks.once("ready", () => {
     for (const app of foundry.applications?.instances?.values?.() ?? []) if (app?.actor === actor && app.rendered && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();
   });
   Hooks.on("renderChatMessageHTML", (message, html) => {
+    if (message.flags?.[ID]?.amberChargeTarget && !midiOn() && String(game.system?.version).startsWith("5.")) {
+      // The native 5.x button starts damage without passing its source card.
+      // Reuse the native roll with the origin metadata 5.x supplies on auto-rolls.
+      const source = message.flags.dnd5e;
+      let activity;
+      try {
+        const item = source?.item?.uuid && fromUuidSync(source.item.uuid);
+        activity = item?.system?.activities?.get?.(source.activity?.id) ??
+          (source?.activity?.uuid && fromUuidSync(source.activity.uuid));
+      } catch { /* stale card */ }
+      if (amberRule(activity) === "bolt" && activity.item?.isOwner) {
+        html?.querySelector?.("[data-action=rollDamage]")?.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          activity.rollDamage({ event }, {}, { data: { "flags.dnd5e.originatingMessage": message.id, "flags.dnd5e.targets": source.targets } })
+            .catch(err => console.warn(`${ID} | Lightning Discharge`, err));
+        }, { capture: true });
+      }
+    }
     const b = html?.querySelector?.("[data-jjk5e-rewind]");
     if (!b) return;
     if (!game.user.isGM || message.flags?.[ID]?.rewind?.done) { b.disabled = true; return; }

@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "54",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -89,21 +89,55 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "choice": true
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "oxRG3NiWrZZJXKQN",
-      "onSave": false
+    "effects": [],
+    "description": {
+     "chatFlavor": "At initiative 20 choose creatures within Zero Gravity. The GM applies Antigravity without rolling its saves for those creatures. Adjudicate movement, collisions and falls at the table."
+    }
+   },
+   "Lo3yfAy9RSUeuUYh": {
+    "_id": "Lo3yfAy9RSUeuUYh",
+    "type": "utility",
+    "name": "Release Antigravity",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
      },
-     {
-      "_id": "QkxEcQk4xnYaz5kg",
-      "onSave": false
-     }
-    ]
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "description": {
+     "chatFlavor": "Select any creatures lifted by this opening, or clear your selection to release all. The GM resolves the falls."
+    }
    }
   },
   "uses": {
@@ -163,8 +197,13 @@
    },
    "domainActivity": "hICHllqrRUv6KssL",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "b70769040a"
+   "automation": "partial",
+   "rev": "3479256bca",
+   "automationNotes": "At initiative 20, select creatures inside the active domain. The GM card applies Antigravity without its saves. Gravity Field adds disorientation and Boosted System adds nausea. Release selected creatures at will, or release all without a selection. Adjudicate movement and fall damage at the table.",
+   "zeroGravityActivities": {
+    "G9mWyVQedGmr7fiN": "pulse",
+    "Lo3yfAy9RSUeuUYh": "release"
+   }
   }
  },
  "folder": "h8faxx3TSM5qAlx3",
@@ -178,55 +217,51 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Affected by Antigravity and fails every saving throw against it while the domain lasts.</p>",
+   "description": "<p>Zero Gravity lifts the creature until released or the effect ends. If disoriented, it attacks with disadvantage and cannot concentrate.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.disadvantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "Antigravity System",
+     "zeroGravityRole": "lift"
+    }
+   },
+   "_key": "!items.effects!PMfC5O2A8EvH721k.oxRG3NiWrZZJXKQN"
+  },
+  {
+   "_id": "g1SC48AFfbADLfgz",
+   "name": "Nauseated (Zero Gravity)",
+   "img": "modules/jjk5e/icons/techniques/antigravity-system-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "stunned"
+   ],
+   "description": "<p>Stunned until the end of the creature's next turn if the caster has Boosted System.</p>",
    "changes": [],
    "duration": {
     "rounds": 1
    },
    "flags": {
     "jjk5e": {
-     "technique": "Antigravity System"
+     "technique": "Antigravity System",
+     "zeroGravityRole": "stun"
     },
     "dae": {
      "specialDuration": [
-      "turnStartSource"
+      "turnEnd"
      ]
     }
    },
-   "_key": "!items.effects!PMfC5O2A8EvH721k.oxRG3NiWrZZJXKQN"
-  },
-  {
-   "_id": "QkxEcQk4xnYaz5kg",
-   "name": "Zero Gravity: fails saves",
-   "img": "modules/jjk5e/icons/techniques/antigravity-system-domain.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Automatically fails Dexterity and Constitution saving throws against Antigravity in the domain.</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.fail.ability.save.dex",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    },
-    {
-     "key": "flags.midi-qol.fail.ability.save.con",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": 10
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Antigravity System"
-    }
-   },
-   "_key": "!items.effects!PMfC5O2A8EvH721k.QkxEcQk4xnYaz5kg"
+   "_key": "!items.effects!PMfC5O2A8EvH721k.g1SC48AFfbADLfgz"
   }
  ]
 }

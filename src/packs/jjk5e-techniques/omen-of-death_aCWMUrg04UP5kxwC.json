@@ -35,17 +35,11 @@
      "spellSlot": false
     },
     "range": {
-     "units": "self",
+     "value": "30",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "template": {
-      "type": "radius",
-      "size": "30",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
       "type": "creature",
       "choice": true
@@ -63,8 +57,8 @@
       "wis"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -76,7 +70,10 @@
       "_id": "ic6dPQKN7voOmx4g",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Select the creatures you choose and can see within 30 feet. Repeat the Wisdom save at the end of each frightened creature's turn."
+    }
    }
   },
   "uses": {
@@ -126,7 +123,9 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "65510a68f7"
+   "rev": "ed24c9ccfd",
+   "omenFrightenedAttack": true,
+   "automationNotes": "Use your CE save DC to frighten the chosen visible creatures. When exactly one frightened target is selected, your attack has advantage regardless of who caused the condition."
   }
  },
  "effects": [
@@ -157,31 +156,6 @@
     }
    },
    "_key": "!items.effects!aCWMUrg04UP5kxwC.ic6dPQKN7voOmx4g"
-  },
-  {
-   "_id": "OKxju1r5JOULV0H9",
-   "name": "Omen of Death: advantage vs frightened",
-   "img": "modules/jjk5e/icons/techniques/black-bird-manipulation.svg",
-   "type": "base",
-   "transfer": true,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>You have advantage on attack rolls against frightened creatures.</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.advantage.attack.all",
-     "mode": 0,
-     "value": "target.statuses?.frightened",
-     "priority": 20
-    }
-   ],
-   "duration": {},
-   "flags": {
-    "jjk5e": {
-     "technique": "Black Bird Manipulation"
-    }
-   },
-   "_key": "!items.effects!aCWMUrg04UP5kxwC.OKxju1r5JOULV0H9"
   }
  ],
  "folder": "51kqIFJDFNS150R8",

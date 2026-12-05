@@ -93,12 +93,7 @@
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "XCy124g3vaSq3hrM",
-      "onSave": false
-     }
-    ],
+    "effects": [],
     "healing": {
      "number": null,
      "denomination": null,
@@ -108,9 +103,12 @@
      ],
      "custom": {
       "enabled": true,
-      "formula": "5 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "formula": "5 * max(0, @jjk.cemod)"
      },
      "scaling": {}
+    },
+    "description": {
+     "chatFlavor": "At initiative 20, refresh your Kirin temporary HP as if you spent CE equal to your CE modifier. This refresh does not root you."
     }
    }
   },
@@ -171,8 +169,9 @@
    },
    "domainActivity": "eG4EszGJmKw5HLa2",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "285b8ecc9a"
+   "automation": "partial",
+   "rev": "4bb745d678",
+   "automationNotes": "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",

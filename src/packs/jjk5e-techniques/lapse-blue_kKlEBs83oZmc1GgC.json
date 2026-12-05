@@ -55,7 +55,8 @@
      "override": true
     },
     "duration": {
-     "units": "inst",
+     "units": "round",
+     "value": "1",
      "override": true
     },
     "save": {
@@ -63,8 +64,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -106,7 +107,10 @@
       "_id": "YaBVmd9NLkY17soF",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Place the centre in a visible unoccupied space. Drag failed saves into Blue. At level 11, a failure by 5 or more takes maximum damage and is restrained."
+    }
    },
    "7ViH07o10Fb0QsyT": {
     "_id": "7ViH07o10Fb0QsyT",
@@ -117,7 +121,7 @@
     "activation": {
      "type": "bonus",
      "value": 1,
-     "condition": "",
+     "condition": "While concentrating on Maximum Output: Lapse Blue",
      "override": true
     },
     "consumption": {
@@ -142,7 +146,108 @@
      },
      "override": true
     },
-    "effects": []
+    "effects": [],
+    "description": {
+     "chatFlavor": "Move the sphere up to 30 ft, along with the creatures stuck in it."
+    }
+   },
+   "5B8fy04xt5snjVur": {
+    "_id": "5B8fy04xt5snjVur",
+    "type": "save",
+    "name": "Lapse Blue: Maximum Output (5+ CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(0, @jjk.cemod - 5)"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "minute",
+     "value": "1",
+     "concentration": true,
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "5 * (4 + max(1, @scaling))",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "JDo5m1pnuCTGFNfR",
+      "onSave": false
+     }
+    ],
+    "save": {
+     "ability": [
+      "str"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      },
+      {
+       "number": 5,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1,
+        "mode": "whole"
+       }
+      }
+     ]
+    },
+    "description": {
+     "chatFlavor": "Centre on a visible unoccupied space. Creatures that start a turn inside also save. The GM moves the creatures pulled into the sphere and clears their effects when concentration ends."
+    }
    }
   },
   "uses": {
@@ -197,14 +302,21 @@
    "level": 3,
    "spellFrom": "feat",
    "ceCosts": {
-    "0XCLedJf9yzGwtvr": 1
+    "0XCLedJf9yzGwtvr": 1,
+    "5B8fy04xt5snjVur": 5
    },
    "ceSteps": {
-    "0XCLedJf9yzGwtvr": 1
+    "0XCLedJf9yzGwtvr": 1,
+    "5B8fy04xt5snjVur": 1
    },
-   "automationNotes": "The pull radius is 5 ft per CE before discounts. Place its centre within 30 ft. Resolve the pull, failure by 5+ from level 11, and the concentration variant with the GM.",
+   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The GM resolves placement, pulling and moving creatures, repeat saves for creatures starting inside, and the maximum-damage and restraint result from level 11.",
    "automation": "partial",
-   "rev": "029f80cabf"
+   "rev": "c87fcd2a21",
+   "lapseBlue": {
+    "cast": "0XCLedJf9yzGwtvr",
+    "maximum": "5B8fy04xt5snjVur",
+    "move": "7ViH07o10Fb0QsyT"
+   }
   }
  },
  "effects": [
@@ -219,7 +331,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=end, saveAbility=str, saveDC=JJKORIGINDC, saveCount=1-, label=\"Restrained (Lapse Blue)\"",
+     "value": "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Escape Lapse Blue",
      "priority": 20
     }
    ],
@@ -231,10 +343,44 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "grappled"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
     }
    },
    "_key": "!items.effects!kKlEBs83oZmc1GgC.YaBVmd9NLkY17soF"
+  },
+  {
+   "_id": "JDo5m1pnuCTGFNfR",
+   "name": "Grappled (Maximum Output: Lapse Blue)",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Escape Lapse Blue",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Limitless"
+    }
+   },
+   "_key": "!items.effects!kKlEBs83oZmc1GgC.JDo5m1pnuCTGFNfR"
   }
  ],
  "folder": "9dzjvEM8kgWba7oJ",

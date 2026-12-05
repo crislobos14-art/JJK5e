@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "3",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -59,7 +59,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "max": "max(0, @jjk.cemod)"
      }
     },
     "range": {
@@ -75,7 +75,10 @@
     "duration": {
      "units": "inst"
     },
-    "effects": []
+    "effects": [],
+    "description": {
+     "chatFlavor": "Choose up to your CE modifier in crows at 2 CE each. Record the converted birds as doves. They cannot be used for Bird Strike."
+    }
    },
    "R0kHEutSLm5A1lhi": {
     "_id": "R0kHEutSLm5A1lhi",
@@ -93,7 +96,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(0, 2 * @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -102,8 +105,7 @@
      "override": true
     },
     "range": {
-     "value": "5",
-     "units": "ft",
+     "units": "spec",
      "override": true
     },
     "target": {
@@ -128,6 +130,9 @@
      "scaling": {
       "number": 1
      }
+    },
+    "description": {
+     "chatFlavor": "Choose a creature within 5 feet of the sacrificed dove. Roll 1d8 healing per CE spent, up to twice your CE modifier in CE."
     }
    },
    "5gTuY25jFc5kAy7E": {
@@ -155,20 +160,13 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "units": "spec",
      "override": true
     },
     "target": {
-     "template": {
-      "type": "radius",
-      "size": "30",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
       "type": "ally",
-      "choice": false
+      "choice": true
      },
      "override": true
     },
@@ -177,14 +175,17 @@
       "_id": "1DOcTG47upVk4RHo",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Mark allies within 30 feet of the dove. Apply advantage only against being charmed or frightened. Adjudicate stabilization and suppression at the table."
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "ceSteps": {
-    "xX0DRqjTwBBubzWs": 1,
+    "xX0DRqjTwBBubzWs": 2,
     "R0kHEutSLm5A1lhi": 1
    },
    "ceCosts": {
@@ -207,9 +208,13 @@
      ]
     ]
    },
-   "automationNotes": "Dove ward gives advantage on all saves as an approximation of 'against charmed and frightened'; remove it when the dove leaves.",
-   "automation": "automated",
-   "rev": "f1aae8f612"
+   "automationNotes": "Track crows and doves separately. Measure healing and ward distances from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.",
+   "automation": "partial",
+   "rev": "d2a2bd8c94",
+   "ceModCaps": {
+    "xX0DRqjTwBBubzWs": 2,
+    "R0kHEutSLm5A1lhi": 2
+   }
   }
  },
  "effects": [
@@ -222,14 +227,7 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>Within 30 ft of a dove: advantage on saves against charmed and frightened; dying allies are stabilised; a dove can suppress a charm or fright effect (GM).</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.advantage.ability.save.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {},
    "flags": {
     "jjk5e": {

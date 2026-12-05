@@ -19,18 +19,19 @@
    "sRX9BbTTQJ3Dyvq3": {
     "_id": "sRX9BbTTQJ3Dyvq3",
     "type": "utility",
-    "name": "Shadow Clones (bonus action, CE)",
+    "name": "Shadow Clones (1+ CE; one clone per CE)",
     "sort": 0,
     "activation": {
      "type": "bonus",
      "value": 1,
-     "condition": "",
+     "condition": "While inside your Chimera Shadow Garden",
      "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "max(0, @jjk.cemod - 1)"
      },
      "spellSlot": false
     },
@@ -39,11 +40,23 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
+    },
+    "roll": {
+     "formula": "max(1, @scaling)",
+     "name": "Shadow clones to place",
+     "prompt": false,
+     "visible": true
+    },
+    "description": {
+     "chatFlavor": "Place the clones manually. Each has HP equal to your CE modifier and cannot spend CE or use your weapons."
     }
    },
    "54DcdQU6TiXml8lI": {
@@ -223,6 +236,45 @@
     },
     "effects": [],
     "useConditionText": "reaction === \"isHit\""
+   },
+   "lxui5fY2a0ncL2qu": {
+    "_id": "lxui5fY2a0ncL2qu",
+    "type": "utility",
+    "name": "Shikigami Clones: quote and request placement",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [],
+    "description": {
+     "chatFlavor": "Within the active domain, choose a tamed shikigami and pay its normal CE cost per copy. The GM places the tokens on your turn. The number you create this turn cannot exceed your CE modifier. Mahoraga is unavailable."
+    }
    }
   },
   "uses": {
@@ -278,13 +330,18 @@
    "level": 18,
    "domain": true,
    "ceCosts": {
-    "54DcdQU6TiXml8lI": 20
+    "54DcdQU6TiXml8lI": 20,
+    "sRX9BbTTQJ3Dyvq3": 1
    },
    "domainActivity": "54DcdQU6TiXml8lI",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "da105ec767",
-   "automationNotes": "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. Adjudicate difficult terrain, movement, and clone choices with the GM."
+   "rev": "6800d84fcf",
+   "automationNotes": "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. Adjudicate difficult terrain, movement, and clone choices with the GM. Pay for personal clones through Shadow Clones, then place them manually. The CE modifier caps the number created per use and sets each clone's HP. Normal shikigami cost no CE in this domain. Use Shikigami Clones to quote the original price per copy and have the GM place the requested copies inside the domain. Copies use the selected native summon profile and do not mark the original as lost.",
+   "ceSteps": {
+    "sRX9BbTTQJ3Dyvq3": 1
+   },
+   "gardenCopies": "lxui5fY2a0ncL2qu"
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

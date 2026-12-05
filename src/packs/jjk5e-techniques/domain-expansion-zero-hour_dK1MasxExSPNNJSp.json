@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "223",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -61,8 +61,8 @@
    },
    "uNcUpSwyi7pjPVQy": {
     "_id": "uNcUpSwyi7pjPVQy",
-    "type": "damage",
-    "name": "Initiative 20: full Shadow Strike on 3 creatures",
+    "type": "utility",
+    "name": "Initiative 20: full Shadow Strike for up to three creatures",
     "sort": 0,
     "img": null,
     "activation": {
@@ -89,29 +89,15 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "count": "3",
       "choice": true
      },
      "override": true
     },
     "effects": [],
-    "damage": {
-     "parts": [
-      {
-       "number": 1,
-       "denomination": 8,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "1d8 + max(@abilities.str.mod, @abilities.dex.mod) + 4 * max(@abilities.wis.mod, @abilities.cha.mod)"
-       },
-       "scaling": {}
-      }
-     ]
+    "description": {
+     "chatFlavor": "Choose up to three creatures inside Zero Hour. Roll the selected weapon or unarmed attack once. Each chosen creature takes that damage as necrotic plus four times your CE modifier."
     }
    }
   },
@@ -172,9 +158,13 @@
    },
    "domainActivity": "fPubgLUpyoTaZNyf",
    "spellFrom": "feat",
-   "automationNotes": "Weapon die shown as d8. Every shadow can be targeted inside the domain.",
-   "automation": "automated",
-   "rev": "87ed8cf99f"
+   "automationNotes": "Use the pulse at initiative 20. Choose the weapon or unarmed attack whose damage the pulse uses. Apply the card's full necrotic result to each eligible creature. The GM adjudicates the domain's shadow visibility.",
+   "automation": "partial",
+   "rev": "d14c244a34",
+   "zeroHourPulse": "uNcUpSwyi7pjPVQy",
+   "shadowAttack": {
+    "uNcUpSwyi7pjPVQy": "zero"
+   }
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

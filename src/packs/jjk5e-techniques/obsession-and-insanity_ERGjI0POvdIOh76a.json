@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "140–141",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -23,8 +23,8 @@
   "activities": {
    "NGTqV07N53HHPuSf": {
     "_id": "NGTqV07N53HHPuSf",
-    "type": "save",
-    "name": "90%: random direction (WIS)",
+    "type": "utility",
+    "name": "90%: roll from the affected creature's JJK panel",
     "sort": 0,
     "img": null,
     "activation": {
@@ -46,35 +46,18 @@
      "override": true
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
-    "effects": [
-     {
-      "_id": "247FOb1o9G9vRCYX",
-      "onSave": false
-     }
-    ],
-    "save": {
-     "ability": [
-      "wis"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
+    "effects": [],
+    "description": {
+     "chatFlavor": "The affected creature makes one Wisdom save at the start of its turn. On a failure the JJK panel rolls a random direction. The GM determines how far the creature moves and resolves obstacles."
     }
    }
   }
@@ -83,33 +66,12 @@
   "jjk5e": {
    "technique": "Faceless God",
    "level": 6,
-   "automationNotes": "Corruption cap 50% (75% at 11th, 100% at 18th). Paranoia die: d10 → d6 (50%) → d4 (75%) → automatic (100%). 90%: WIS save or random movement.",
-   "automation": "automated",
-   "rev": "86c38377c7"
+   "automationNotes": "At 50% corruption, concentration ends and activities that require it are blocked. At 90%, use the affected creature's JJK panel to roll its Wisdom save and, on a failure, a direction. The GM adjudicates the movement.",
+   "automation": "partial",
+   "rev": "3ec67641f6"
   }
  },
  "folder": "TxiITYXHPOTbqkOW",
  "_key": "!items!ERGjI0POvdIOh76a",
- "effects": [
-  {
-   "_id": "247FOb1o9G9vRCYX",
-   "name": "Failed save: 90%: random direction (WIS)",
-   "img": "modules/jjk5e/icons/techniques/faceless-god.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Failed save: apply the result described in the feature.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 1
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Faceless God"
-    }
-   },
-   "_key": "!items.effects!ERGjI0POvdIOh76a.247FOb1o9G9vRCYX"
-  }
- ]
+ "effects": []
 }

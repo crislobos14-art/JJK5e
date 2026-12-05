@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "39",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -23,8 +23,8 @@
   "activities": {
    "4GIP7jlbxOCUYosw": {
     "_id": "4GIP7jlbxOCUYosw",
-    "type": "heal",
-    "name": "Merciful Shadow (on hit, 2 CE): heal",
+    "type": "utility",
+    "name": "Merciful Shadow (2 CE): heal from the attack",
     "sort": 0,
     "img": null,
     "activation": {
@@ -58,18 +58,8 @@
      "override": true
     },
     "effects": [],
-    "healing": {
-     "number": null,
-     "denomination": null,
-     "bonus": "",
-     "types": [
-      "healing"
-     ],
-     "custom": {
-      "enabled": true,
-      "formula": "1d8 + max(@abilities.str.mod, @abilities.dex.mod) + (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * max(@abilities.wis.mod, @abilities.cha.mod)"
-     },
-     "scaling": {}
+    "description": {
+     "chatFlavor": "Choose the shadow in reach. Resolve the attack roll with the GM. On a hit, the module rolls the selected weapon or unarmed attack's damage without applying it, and adds the healing bonus."
     }
    }
   }
@@ -94,9 +84,12 @@
      ]
     ]
    },
-   "automationNotes": "Healing = your attack's damage (weapon die d8 shown) + CE mod (×2 at 6th, ×3 at 11th).",
-   "automation": "automated",
-   "rev": "cb712fadb6"
+   "automationNotes": "Confirm the original hit at the table before applying damage. The card reports the healing from the selected weapon or unarmed attack's roll plus the chosen CE modifier bonus. Apply that healing to the target.",
+   "automation": "partial",
+   "rev": "077e2074bc",
+   "shadowAttack": {
+    "4GIP7jlbxOCUYosw": "merciful"
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

@@ -10,7 +10,7 @@
   },
   "source": {
    "book": "JJK 5e V.6",
-   "page": "",
+   "page": "222",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -18,8 +18,8 @@
   "activities": {
    "HlmIkdzNN0hw6cen": {
     "_id": "HlmIkdzNN0hw6cen",
-    "type": "damage",
-    "name": "Shadow Strike (on attack, 1 CE): necrotic + CE mod",
+    "type": "utility",
+    "name": "Shadow Strike (1 CE): necrotic attack",
     "sort": 0,
     "img": null,
     "activation": {
@@ -53,24 +53,9 @@
      "override": true
     },
     "effects": [],
-    "damage": {
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "(1 + floor(min(@details.level, 3) / 3) + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * max(@abilities.wis.mod, @abilities.cha.mod)"
-       },
-       "scaling": {}
-      }
-     ]
-    },
-    "useConditionText": "reaction === \"isHit\""
+    "description": {
+     "chatFlavor": "Select a creature whose shadow you can see. An unaware target is hit automatically. An aware target rolls the separate Dexterity save first. On a hit, use the chosen weapon or unarmed attack's full damage as necrotic and add the CE bonus. Resolve awareness against passive Perception."
+    }
    },
    "48ScpBXiNZWdB6O3": {
     "_id": "48ScpBXiNZWdB6O3",
@@ -113,13 +98,51 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
      "onSave": "none",
      "parts": []
+    }
+   },
+   "rEIortfx9pZtMfhH": {
+    "_id": "rEIortfx9pZtMfhH",
+    "type": "utility",
+    "name": "Minor Illusion through your shadow",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true
+    },
+    "effects": [],
+    "description": {
+     "chatFlavor": "Create a sound or an image of an object through your shadow within 5 ft. The image fits in a 5-ft cube. The illusion ends after one minute, when dismissed as an action, or when you cast it again."
     }
    }
   },
@@ -164,9 +187,12 @@
    "technique": "Shadow Killer",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Bonus necrotic = CE mod (×2/×3/×4 at 3rd/6th/11th); the attack's own damage becomes necrotic. Unaware target: automatic hit. Attack roll > its passive Perception: it doesn't know how it was hurt.",
-   "automation": "automated",
-   "rev": "d7cbbc2f77"
+   "automationNotes": "Resolve shadow visibility, the Dexterity save, the hit and awareness at the table. On a hit the card uses the selected attack's damage with a necrotic total and the chosen CE modifier bonus.",
+   "automation": "partial",
+   "rev": "525afd22bc",
+   "shadowAttack": {
+    "HlmIkdzNN0hw6cen": "strike"
+   }
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

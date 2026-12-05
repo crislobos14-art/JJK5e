@@ -146,6 +146,6 @@ test("Glass Weakening: the GM charges 2 CE per weakening (capped) and applies si
   const b = J.sceneBarriers(scene).entries[out.id];
   // CE mod +4 → at most 4 weakenings (8 CE).
   assert.equal(actor.items.find((i) => i.name === "Cursed Energy").system.uses.spent, 8);
-  assert.equal(b.size, 30); assert.equal(b.max, 2); assert.equal(b.ac, 6);
+  assert.equal(b.size, 20); assert.equal(b.max, 2); assert.equal(b.ac, 6);
   assert.equal(b.expiresAt - b.started.worldTime, 3 * 60);
 });

@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(0, @jjk.cemod - 1)"
      },
      "spellSlot": false
     },
@@ -62,8 +62,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -81,12 +81,16 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
     },
-    "effects": []
+    "effects": [],
+    "description": {
+     "chatFlavor": "On a failed save, push the creature 10 ft directly away. On a success it takes half damage and stays in place."
+    }
    },
    "hmDEOeOosWC6PZ1p": {
     "_id": "hmDEOeOosWC6PZ1p",
@@ -104,7 +108,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(0, @jjk.cemod - 1)"
      },
      "spellSlot": false
     },
@@ -136,8 +140,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "@jjk.cedc"
      }
     },
     "damage": {
@@ -155,10 +159,14 @@
         "formula": ""
        },
        "scaling": {
-        "number": 3
+        "number": 3,
+        "mode": "whole"
        }
       }
      ]
+    },
+    "description": {
+     "chatFlavor": "Choose a creature within 5 ft and within 10 ft of a wall. Push it against that wall on a failure or 5 ft back on a success. End the restraint early if you move more than 10 ft away."
     }
    }
   },
@@ -216,7 +224,12 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "27d6aaa125"
+   "rev": "8518989955",
+   "ceModCaps": {
+    "080Ss5xCYIYFDac7": 1,
+    "hmDEOeOosWC6PZ1p": 1
+   },
+   "automationNotes": "Both attacks spend at most your chosen CE modifier before discounts. Repel deals 2d8 per CE. Crush deals 3d8 per CE and applies restrained on failure. The GM resolves forced movement, solid surfaces and Maximum Output riders."
   }
  },
  "effects": [

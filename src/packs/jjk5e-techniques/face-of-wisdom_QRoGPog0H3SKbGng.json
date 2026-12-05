@@ -9,8 +9,8 @@
    "chat": ""
   },
   "source": {
-   "book": "JJK 5e V.6",
-   "page": "",
+   "book": "CT Reversals",
+   "page": "21",
    "custom": "",
    "license": "CC BY-NC-SA 4.0",
    "rules": "2014"
@@ -24,7 +24,7 @@
    "3O1JYTxWlbNuFZgX": {
     "_id": "3O1JYTxWlbNuFZgX",
     "type": "utility",
-    "name": "Action (6 CE)",
+    "name": "Activate Face of Wisdom (6 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -42,30 +42,67 @@
      "override": true
     },
     "target": {
-     "template": {
-      "type": "radius",
-      "size": "30",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
      "affects": {
-      "type": "ally",
-      "choice": false
+      "type": "self"
      },
      "override": true
     },
     "duration": {
      "value": "2",
      "units": "minute",
-     "concentration": false
+     "concentration": false,
+     "override": true
+    },
+    "effects": [],
+    "description": {
+     "chatFlavor": "Gain protection for two minutes. Use Share Face of Wisdom to select other creatures within 30 ft who can see you."
+    }
+   },
+   "fyxIqZMxPl37Ey1j": {
+    "_id": "fyxIqZMxPl37Ey1j",
+    "type": "utility",
+    "name": "Share Face of Wisdom",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "While your Face of Wisdom is active",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "choice": true
+     },
+     "override": true
     },
     "effects": [
      {
       "_id": "Cye6hEK4uNQzlRcI",
       "onSave": false
      }
-    ]
+    ],
+    "description": {
+     "chatFlavor": "Select creatures within 30 ft who can see you. They gain the protection for the remaining duration of your Face of Wisdom."
+    }
    }
   }
  },
@@ -89,8 +126,13 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "ba0e509f1d"
+   "automation": "partial",
+   "rev": "65c0c347d1",
+   "automationNotes": "Face of Wisdom and Madness Inducement are mutually exclusive. The caster is protected on activation. Use Share Face of Wisdom for the chosen creatures, and confirm that each can see the caster.",
+   "facelessActivities": {
+    "wisdom": "3O1JYTxWlbNuFZgX",
+    "shareWisdom": "fyxIqZMxPl37Ey1j"
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -145,11 +187,12 @@
     }
    ],
    "duration": {
-    "rounds": 20
+    "seconds": 120
    },
    "flags": {
     "jjk5e": {
-     "technique": "Faceless God"
+     "technique": "Faceless God",
+     "faceOfWisdom": true
     }
    },
    "_key": "!items.effects!QRoGPog0H3SKbGng.Cye6hEK4uNQzlRcI"

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createEnv } from "./harness/foundry-mock.mjs";
-import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryOverflow, isCursedSpiritData, crValue, spiritAbsorbable,
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable,
   spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk } from "../scripts/jjk5e-hard-rules.mjs";
 import { pachinkoEvent, pachinkoMultiplier } from "../scripts/jjk5e-technique-passives.mjs";
 
@@ -17,11 +17,12 @@ async function setup() {
   return { env, J: env.jjk };
 }
 
-test("Mimicry rules: DC, uses, cap, what can be copied and which copy goes first", () => {
+test("Mimicry rules: DC, uses, cap, eligible copies and required replacements", () => {
   assert.equal(mimicryDC(15), 17);
   assert.equal(mimicryUses(3), 3);
   assert.equal(mimicryUses(3, true), 6);
-  assert.equal(mimicryCap(0), 1);
+  assert.equal(mimicryCap(0), 0);
+  assert.equal(mimicryCap(-2), 0);
   assert.equal(mimicryCap(4), 4);
   const tech = (flags, name = "Lapse Blue") => ({ name, flags: { jjk5e: { technique: "Limitless", level: 1, ...flags } } });
   assert.equal(mimicryEligible(tech({}), { level: 6 }).ok, true);
@@ -30,8 +31,9 @@ test("Mimicry rules: DC, uses, cap, what can be copied and which copy goes first
   assert.equal(mimicryEligible(tech({ copied: {} }), { level: 20 }).reason, "copy");
   assert.equal(mimicryEligible(tech({ reversal: true }), { level: 20 }).reason, "reversal");
   assert.equal(mimicryEligible({ name: "Longsword", flags: {} }, { level: 20 }).reason, "notTechnique");
-  assert.deepEqual(mimicryOverflow(["a", "b", "c"], 3, 1), ["a"]);
-  assert.deepEqual(mimicryOverflow(["a"], 3, 1), []);
+  assert.equal(mimicryReplacementCount(3, 3), 1);
+  assert.equal(mimicryReplacementCount(3, 2), 2);
+  assert.equal(mimicryReplacementCount(1, 3), 0);
 });
 
 test("Cursed spirits: absorption, the CON save above your level, summon cost, glut and Uzumaki", () => {
