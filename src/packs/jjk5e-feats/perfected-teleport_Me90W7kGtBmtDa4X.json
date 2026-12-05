@@ -37,9 +37,9 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "automationNotes": "Teleport costs 1 CE; casting Teleport costs 8 − CE mod (adjust when using).",
+   "automationNotes": "Teleporting costs 1 CE and casting Teleport costs 8 − CE mod (applied automatically).",
    "automation": "automated",
-   "rev": "4a0148e7ec"
+   "rev": "5cd5973564"
   }
  },
  "folder": "giRwgEP8Enx3V3vx",

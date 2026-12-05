@@ -254,3 +254,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Straw Doll Technique:** revisado sin cambios.
 - **Technique Extermination:** Extinguishment y Jacob's Ladder bloquean la EM del objetivo (`noCE`).
 - **Teleportation:** los usos de Teleport (marcas) suben a 3 × mod. de EM en el 11.º.
+- **Tool Manipulation y dotes:** `costWithItem` (Floating Tool 1 EM con la mejora; Perfected Teleport 1 EM y Teleport 8 − mod.); Blessed Blow escala al impactar; Sword of Michael bloquea la EM.

@@ -152,7 +152,15 @@
    "spellFrom": "feat",
    "automationNotes": "Item uses = active marks (2 × CE mod; 3 × at 11th): restore a use when a mark is removed.",
    "automation": "automated",
-   "rev": "5e90ba129b"
+   "rev": "0d3c3f0bc9",
+   "costWithItem": {
+    "HDAzFniPvfLmVc8K": {
+     "items": [
+      "Perfected Teleport"
+     ],
+     "cost": 1
+    }
+   }
   }
  },
  "folder": "1SK1DEKKg87PUQf6",

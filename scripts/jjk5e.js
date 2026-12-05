@@ -437,6 +437,13 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
   let base = Number(costs?.[activity.id] ?? 0);
   // V.6 Domain Refinement: Efficient Expansions (700) −CE mod, Total Mastery (1000) −proficiency bonus.
   if (base > 1 && activity.item.flags?.jjk5e?.technique === "Boogie Woogie" && hasBoogieFeature(actor, "Clap Back")) base -= 1;
+  // flags.jjk5e.costWithItem = { activityId: { items: [names], cost?, minusCEMod? } }: an owned feature lowers the base cost
+  // to `cost`, or by your CE modifier (minimum 1) (V.6 Floating Tool Improvement, Perfected Teleport).
+  const withItem = activity?.item?.flags?.jjk5e?.costWithItem?.[activity.id];
+  if (withItem && actor && base > 1 && actor.items?.some((i) => withItem.items?.includes(baseName(i)))) {
+    if (withItem.cost != null) base = Math.min(base, Math.max(0, Number(withItem.cost) || 0));
+    if (withItem.minusCEMod) base = Math.max(1, base - Math.max(0, ceMod(actor)));
+  }
   // V.6 Pure Barrier: an authorised creature inside it casts a Curtain for 1 CE.
   if (base > 1 && actor && baseName(activity.item) === "Basic Curtain") base = pureBarrierCurtainBase(actor, base);
   if (base > 0 && actor && activity?.item?.flags?.jjk5e?.domainActivity === activity.id) {

@@ -212,13 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Teleportation (relevo de Claude)
+## Cursed Technique Overhaul — Tool Manipulation (relevo de Claude), y dotes de Teleportation y Technique Extermination
 
-Fuentes: *JJK 5e V.6*, «Teleportation» (Teleport, Improved Teleport, Mastered Teleport, Improved Marking, dominio); *CT Reversals*, «Grounding».
+Fuentes: *JJK 5e V.6*, «Tool Manipulation» (Guided Control, Floating Tool, Wind Scythe, Tool Improvement) y las dotes de técnica de Teleportation y Technique Extermination; *CT Reversals*, «Creature Manipulation».
 
-- **Improved Marking (11.º):** el manual sube las marcas a 3 × mod. de EM, pero los usos de Teleport (que cuentan las marcas) se quedaban en 2 × y la nota pedía subirlos a mano. Ahora el máximo es `(2 + floor(min(@details.level, 11) / 11)) × mod. de EM`.
-- Sigue en manos del DJ: marcar como acción gratuita desde el 11.º, la duración de una semana de las marcas desde el 6.º (el efecto dura 12 horas) y comprobar que nadie te ve antes de teletransportarte.
-- Revisado sin cambios: el alcance de 500 pies que pasa a (mod. de EM + competencia + nivel) × 100 en el 3.º, la reacción, Mastered Teleport y Grounding (velocidad 0 con salvación de EM al final de cada turno).
+- **Nuevo `flags.jjk5e.costWithItem`:** `{ actividad: { items: [nombres], cost?, minusCEMod? } }`. Si el actor tiene uno de esos rasgos, el coste base baja a `cost` o se reduce en el mod. de EM (mínimo 1).
+- **Floating Tool:** cuesta 1 EM con Floating Tool Improvement (antes siempre 2; el nombre decía «1 CE at 6th»).
+- **Perfected Teleport (dote):** teletransportarse cuesta 1 EM (Teleport, la reacción de Improved Teleport y el teletransporte forzado de Mastered Teleport) y lanzar Teleport cuesta 8 − mod. de EM. Antes había que ajustarlo a mano.
+- **Blessed Blow (dote):** era una acción sin escalado. Ahora es un añadido «al impactar» (activación especial) que sube 1d12 por cada EM extra, hasta gastar en total tu mod. de EM.
+- **Sword of Michael (dote):** su efecto «Extinguished» también lleva `noCE`, igual que Extinguishment.
+- Sigue en manos del DJ: la duración de 1 hora por EM de Guided Control (el efecto dura 1 hora), el +1 EM de Wind Scythe lanzado desde una Floating Tool y el empuje.
+- Revisado sin cambios: Wind Scythe (3d10, 6d10 y derribo en el 11.º), Creature Manipulation, Eyes in the Skies, Tools of the Craft, Tsukumogami, Offensive Shunt, Soul Swap y las dotes de Straw Doll Technique.
 
 ## Inventario por técnica
 
@@ -942,7 +946,7 @@ Fuentes: *JJK 5e V.6*, «Teleportation» (Teleport, Improved Teleport, Mastered 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Guided Control | 1 | utility:Imbue held tool (1 CE per hour, up to CE mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/guided-control_st3cozIWTsDaaE5B.json) |
-| Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE at 6th); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
+| Floating Tool | 3 | utility:Create Floating Tool (+2 CE; 1 CE with Floating Tool Improvement); attack:Command Floating Tool: move 35 ft and attack | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/floating-tool_mSD3lm8nPAmP6Uez.json) |
 | Wind Scythe | 6 | save:Action (3 CE); utility:11th: knocked prone | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/wind-scythe_gig1BD38hPdQI65H.json) |
 | Combat Tool Improvement | 6 | utility:Tool guard (reaction): +AC by size; heal:Tool guard: reduce damage (2d6 medium) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/combat-tool-improvement_tqugDcnrPlxkDgBx.json) |
 | Tool Mastery | 11 | utility:Command two Floating Tools (bonus action); utility:Grant advantage to an attack with your imbued tool (reaction) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/tool-mastery_c2w7ELQ8oGbTnvyF.json) |
