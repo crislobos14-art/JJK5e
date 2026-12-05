@@ -212,18 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — New Shadow Style (relevo de Claude)
+## Cursed Technique Overhaul — Pain Killer (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «New Shadow Style» (Simple Domain, Batto Sword Draw, Evening Moon Sword Drawing, Moonlight Veil, Perfect Shadow Style) y sus dotes (First Strike, Maculation, True New Shadow Style, Instantaneous Attack). No tiene reversión.
+Fuentes: *JJK 5e V.6*, «Pain Killer» (Pain Killer, Practiced Hands, Pain Breaker, Analgesic, Medical Clinic) y sus dotes (Long Lasting Medicine, Maximum: Panacea, Dull Pain); *CT Reversals*, «Killer Pain / Pain Maker».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Perfect Shadow Style · «Simple Domain costs no cursed energy» | El Simple Domain seguía costando 4 EM | Flag genérico `freeItems` en el rasgo: los objetos listados cuestan 0 EM (`activityCost` y `activityEnergyProfile`) | Simulación |
-| Evening Moon Sword Drawing · «When a creature willingly moves in or out of your Simple Domain» | La interceptación se usaba sin Simple Domain activo | `needsEffect: Simple Domain`; las puertas por nombre aceptan variantes como «Simple Domain (15 ft)» | Simulación |
+| Killer Pain · «spend CE up to your CE modifier to cause them to take 5 additional psychic damage from any source of damage for every 2 CE spent» | El efecto estaba vacío; el valor de escalado llegaba al modificador entero (hasta 2 × modificador de EM) | Valor máximo ⌊modificador / 2⌋. El efecto `killerPain` añade 5 psíquico por paso a cada daño, en `preCalculateDamage` (así cuentan las resistencias) | Simulación |
 
-Datos revisados sin cambios: los usos gratis y el área de 15 pies del Simple Domain de la técnica, Batto, el escalado de Evening Moon (hasta el modificador), Moonlight Veil y Maculation. Sigue en manos del DJ: mover el Simple Domain, el alcance de 60 pies, los ataques libres de Perfect Shadow Style y los PG extra de True New Shadow Style.
+Datos revisados sin cambios: Pain Killer, Practiced Hands, Analgesic, el dominio y las dotes Long Lasting Medicine y Dull Pain. Sigue en manos del DJ: detener el daño continuo, quitar condiciones con Pain Breaker, Panacea (quedarse a 10 PG) y los extras de Pain Maker.
 
-Pendiente en Foundry real: con Perfect Shadow Style, activar Simple Domain y comprobar que no descuenta EM y que la barrera se crea igual.
+Pendiente en Foundry real: aplicar Killer Pain con valor 2 y golpear al objetivo desde una tarjeta: debe sumar 10 psíquico.
 
 ## Inventario por técnica
 

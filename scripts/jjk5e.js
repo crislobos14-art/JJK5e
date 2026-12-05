@@ -20497,3 +20497,18 @@ Hooks.on("updateCombat", (combat, changes) => {
     if (ids.length && c.id !== combat.combatant?.id) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("missile fist", err));
   }
 });
+
+/* ======================================================================================================== */
+/*  Pain Killer reversal: Killer Pain — +5 psychic per 2 CE on every damage the target takes                 */
+/* ======================================================================================================== */
+/** CT Reversals Killer Pain: «take 5 additional psychic damage from any source of damage for every 2 CE spent». */
+function killerPainBonus(actor) {
+  return (actor?.effects ?? []).filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.killerPain)
+    .reduce((sum, e) => sum + 5 * (effectSteps(e) + 1), 0);
+}
+Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+  if (!Array.isArray(damages) || options?.isHealing) return;
+  if (!damages.some((d) => !HEALING_TYPES.has(d.type) && Number(d.value) > 0)) return;
+  const extra = killerPainBonus(actor);
+  if (extra > 0) damages.push({ value: extra, type: "psychic", properties: new Set() });
+});
