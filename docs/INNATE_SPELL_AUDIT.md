@@ -212,21 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Comedian (relevo de Claude)
+## Cursed Technique Overhaul — Construction (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Comedian» (Comedy, Commit to the Bit, Comedic Foil, Maximum: Peak Comedy, Stand Up Comedy); *CT Reversals*, «Comedian Reversal: Straight Man / Deadpan».
+Fuentes: *JJK 5e V.6*, «Construction» (Construct, Cursed Creation, Liquid Metal, Insectoid Armor, Threefold Affliction); *CT Reversals*, «Construction Reversal: Deconstruction».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Comedy · «When you are damaged, you can spend 1 CE to take no damage» | El esquive daba inmunidad a todo el daño (`di.all`) durante un asalto entero | El efecto lleva `negateNext`: anula el siguiente daño y desaparece | Simulación de `preApplyDamage` |
-| Commit to the Bit · «gags while your technique is active»; Comedic Foil · «while your technique is active» | Los gags y el aura se usaban sin Comedy activa | Puerta genérica `needsEffect` (Comedy (active) o Peak Comedy) | Simulación de `preUseActivity` |
-| Powerful Punchline · «This damage cannot kill a person» | Solo había una nota; la remate podía matar | Flag `nonLethal` en las actividades de remate (también el daño extra de Peak Comedy): el daño se queda en 1 PG | Simulación de `preApplyDamage` |
-| Peak Comedy · cutaway y dados extra durante el Máximo | Se usaban sin el Máximo activo | `needsEffect: Peak Comedy` en esas actividades | Datos |
-| Straight Man · «While your reversal is active, you cannot use Comedy»; Deadpan · «while your reversal is active» | Se podían combinar; Deadpan iba sin la reversión | `blockedBy` en Comedy y Peak Comedy (y a la inversa en Straight Man); `needsEffect: Straight Man` en Deadpan | Simulación |
+| Insectoid Armor · «resistance to non-magical bludgeoning, piercing and slashing damage. This becomes immunity at 18th level» | A nivel 18 seguía dando resistencia | Flag genérico `levelSwap` en el efecto: desde el nivel 18 las claves `system.traits.dr.*` pasan a `system.traits.di.*` (con el mismo bypass de mágico) | Test de la función pura |
 
-Sigue en manos del DJ: la tirada enfrentada que desactiva Comedy, la experiencia en Interpretación a nivel 11, las bonificaciones de Peak Comedy (gags gratis y doble alcance), la expulsión de Blasting Off, Props, y el abucheo de Stand Up Comedy cuando alguien no sigue la broma.
+El resto de los datos coincide con el manual. Construct, Cursed Creation y la Deconstrucción tienen costes escalables y efectos sobre objetos que el DJ crea a mano. Liquid Metal (alcance +10 pies y dado mayor por EM) depende del arma concreta y sigue siendo manual.
 
-Pendiente en Foundry real: usar el esquive y recibir dos golpes en el mismo asalto (el segundo debe hacer daño); dejar a un PNJ a 3 PG y comprobar que la remate lo deja en 1; con Midi-QOL, comprobar que el daño pasa por `dnd5e.preApplyDamage`.
+Pendiente en Foundry real: activar Insectoid Armor con un personaje de nivel 18 y comprobar las inmunidades en la hoja.
 
 ## Inventario por técnica
 

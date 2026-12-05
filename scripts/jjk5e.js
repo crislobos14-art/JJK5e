@@ -19924,3 +19924,19 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   }
   if (key in updates && Number(updates[key]) < 1 && nonLethalSource(options)) updates[key] = Math.min(1, Number(actor.system?.attributes?.hp?.value) || 0) || 1;
 });
+
+/* ======================================================================================================== */
+/*  Level upgrades of self effects (Insectoid Armor: resistance becomes immunity at 18th level)               */
+/* ======================================================================================================== */
+/** flags.jjk5e.levelSwap = { level, from, to }: change keys starting with `from` use `to` once the actor reaches `level`. */
+function levelSwapChanges(changes = [], swap, level) {
+  if (!swap?.from || !swap?.to || !(Number(level) >= Number(swap.level))) return null;
+  return changes.map((c) => (String(c.key).startsWith(swap.from) ? { ...c, key: swap.to + String(c.key).slice(swap.from.length) } : c));
+}
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const swap = effect.flags?.[MODULE_ID]?.levelSwap;
+  const actor = effect.parent;
+  if (!swap || actor?.documentName !== "Actor") return;
+  const next = levelSwapChanges(effect.changes ?? [], swap, actor.system?.details?.level ?? actor.system?.details?.cr);
+  if (next) effect.updateSource?.({ changes: next });
+});
