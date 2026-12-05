@@ -2706,6 +2706,10 @@
       "AlreadySummoned": "That shikigami is already summoned.",
       "OneOnly": "Until level 11 you cannot have your centipede and millipede summoned at the same time.",
       "NeedSummoned": "Earthquake as a bonus action needs your Cursed Centipede summoned."
+    },
+    "Gate": {
+      "Needs": "Needs an active effect: {names}.",
+      "Blocked": "Cannot be used while {name} is active."
     }
   }
 }

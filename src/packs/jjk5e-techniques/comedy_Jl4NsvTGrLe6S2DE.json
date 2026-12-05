@@ -198,7 +198,24 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "0c1bd81c7a"
+   "rev": "97bc32b767",
+   "blockedBy": {
+    "names": [
+     "Straight Man"
+    ],
+    "activities": [
+     "QoOS1sIRL8Cqt5zX"
+    ]
+   },
+   "needsEffect": {
+    "names": [
+     "Comedy (active)",
+     "Peak Comedy"
+    ],
+    "activities": [
+     "tpClhmu9pI4LbleE"
+    ]
+   }
   }
  },
  "folder": "8AlwpNPBMedHlchF",
@@ -238,21 +255,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>You take no damage from the triggering hit (a slapstick escape).</p>",
-   "changes": [
-    {
-     "key": "system.traits.di.all",
-     "mode": 5,
-     "value": "true",
-     "priority": 20
-    }
-   ],
+   "description": "<p>The next damage you take is avoided by some funny phenomenon; the effect ends then.</p>",
+   "changes": [],
    "duration": {
     "rounds": 1
    },
    "flags": {
     "jjk5e": {
-     "technique": "Comedian"
+     "technique": "Comedian",
+     "negateNext": true
     },
     "dae": {
      "specialDuration": [

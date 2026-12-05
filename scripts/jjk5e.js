@@ -19878,3 +19878,49 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   ui.notifications?.warn?.(t("Centipede.NeedSummoned"));
   return false;
 });
+
+/* ======================================================================================================== */
+/*  Comedian — gags only while Comedy is active, a gag dodge negates one hit, punchlines never kill            */
+/* ======================================================================================================== */
+/**
+ * Generic item gates: flags.jjk5e.needsEffect = [effect names] (one of them must be active on the user) and
+ * flags.jjk5e.blockedBy = [effect names] (none of them may be active). Optional ".activities" restricts the gate.
+ */
+function effectGateRefusal(activity) {
+  const f = activity?.item?.flags?.[MODULE_ID];
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!f || !actor?.effects) return null;
+  const live = new Set(actor.effects.filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name));
+  const applies = (gate) => !gate?.activities?.length || gate.activities.includes(activity.id);
+  const need = f.needsEffect;
+  if (need?.names?.length && applies(need) && !need.names.some((n) => live.has(n))) return t("Gate.Needs", { names: need.names.join(" / ") });
+  const block = f.blockedBy;
+  if (block?.names?.length && applies(block)) { const hit = block.names.find((n) => live.has(n)); if (hit) return t("Gate.Blocked", { name: hit }); }
+  return null;
+}
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const why = effectGateRefusal(activity);
+  if (!why) return;
+  ui.notifications?.warn?.(why);
+  return false;
+});
+/** Damage that cannot kill (Powerful Punchline: «comedy isn't funny if someone dies»): stop at 1 HP. */
+function nonLethalSource(options) {
+  try {
+    const activity = options?.originatingMessage?.getAssociatedActivity?.();
+    const ids = activity?.item?.flags?.[MODULE_ID]?.nonLethal;
+    return Array.isArray(ids) ? ids.includes(activity.id) : !!ids;
+  } catch { return false; }
+}
+Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+  if (!updates || !(Number(amount) > 0)) return;
+  const key = "system.attributes.hp.value";
+  // Gag dodge: the next damage is avoided entirely, then the effect is spent.
+  const dodge = actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negateNext);
+  if (dodge) {
+    delete updates[key]; delete updates["system.attributes.hp.temp"]; delete updates["system.attributes.hp.tempmax"];
+    Promise.resolve(dodge.delete()).catch((err) => reportError("gag dodge", err));
+    return;
+  }
+  if (key in updates && Number(updates[key]) < 1 && nonLethalSource(options)) updates[key] = Math.min(1, Number(actor.system?.attributes?.hp?.value) || 0) || 1;
+});

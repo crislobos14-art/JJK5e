@@ -201,3 +201,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - Los efectos que quitan la técnica usan `noTechnique` (ya aplicado por `vowBlocksUsage`).
 - **Overhaul Body Manipulation:** Brain Manipulation usa `flags.jjk5e.neuralDisruption` + `neuralDC` (CD fijada al crear). `preUseActivity` cancela, tira CON y vuelve a llamar `use({jjk5eNeuralOk})` si pasa; si falla, `spendCE` del coste del uso.
 - **Overhaul Centipede Shroud:** `flags.jjk5e.centipedeShroud` (`centipede`/`millipede`) limita los shrouds con `shroudConflict` en `preCreateActiveEffect`. Earthquake (`LvZX5Mfz0UdFWmOa`) exige `hasCursedCentipede`.
+- **Overhaul Comedian:** puertas genéricas de objeto `flags.jjk5e.needsEffect` / `blockedBy` (`{names, activities?}`) por nombre de efecto activo; `flags.jjk5e.nonLethal` (ids de actividad o true) deja el daño en 1 PG; efecto con `negateNext` anula un golpe y se borra.

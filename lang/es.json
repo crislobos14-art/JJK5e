@@ -2706,6 +2706,10 @@
       "AlreadySummoned": "Ese shikigami ya está invocado.",
       "OneOnly": "Hasta el nivel 11 no puedes tener invocados a la vez el ciempiés y el milpiés.",
       "NeedSummoned": "Earthquake como acción adicional requiere tener invocado tu ciempiés maldito."
+    },
+    "Gate": {
+      "Needs": "Requiere un efecto activo: {names}.",
+      "Blocked": "No se puede usar mientras {name} esté activo."
     }
   }
 }

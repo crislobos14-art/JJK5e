@@ -77,7 +77,13 @@
    "technique": "Comedian",
    "level": 6,
    "automation": "automated",
-   "rev": "1be0468bdf"
+   "rev": "d95e01e824",
+   "needsEffect": {
+    "names": [
+     "Comedy (active)",
+     "Peak Comedy"
+    ]
+   }
   }
  },
  "folder": "8AlwpNPBMedHlchF",

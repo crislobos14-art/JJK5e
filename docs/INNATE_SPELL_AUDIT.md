@@ -212,20 +212,21 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Centipede Shroud (relevo de Claude)
+## Cursed Technique Overhaul — Comedian (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Centipede Shroud» (Cursed Centipede, Insect Storage, Earthquake, Hundred Leg Catastrophe, Oomukade Banzai); *CT Reversals*, «Centipede Shroud Reversal: Millipede Spear».
+Fuentes: *JJK 5e V.6*, «Comedian» (Comedy, Commit to the Bit, Comedic Foil, Maximum: Peak Comedy, Stand Up Comedy); *CT Reversals*, «Comedian Reversal: Straight Man / Deadpan».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Cursed Centipede · «On a hit with a melee attack, you deal an additional 1d10» | El bonus solo se aplicaba a ataques con arma (`mwak`); los ataques cuerpo a cuerpo de energía maldita no recibían el 1d10 | Se añade `msak` | Datos y test |
-| Cursed Centipede · «You can only have one Cursed Centipede summoned at a time» · Millipede Spear · «cannot have your centipede and millipede summoned at the same time until you reach level 11» | Podían coexistir ciempiés y milpiés antes del nivel 11, con bonus de CA y daño acumulados | Flag `centipedeShroud` y un `preCreateActiveEffect` que rechaza el duplicado y la mezcla antes del nivel 11 | Simulación del hook |
-| Millipede Spear · «On a hit with a melee or ranged attack… 2d10» | Faltaban los ataques de energía maldita (`msak`, `rsak`) | Se añaden | Datos y test |
-| Earthquake · «If your cursed centipede is summoned, you can instead do this as a bonus action» | La versión de acción adicional se usaba sin el ciempiés | Se bloquea en `preUseActivity` si no está invocado | Simulación del hook |
+| Comedy · «When you are damaged, you can spend 1 CE to take no damage» | El esquive daba inmunidad a todo el daño (`di.all`) durante un asalto entero | El efecto lleva `negateNext`: anula el siguiente daño y desaparece | Simulación de `preApplyDamage` |
+| Commit to the Bit · «gags while your technique is active»; Comedic Foil · «while your technique is active» | Los gags y el aura se usaban sin Comedy activa | Puerta genérica `needsEffect` (Comedy (active) o Peak Comedy) | Simulación de `preUseActivity` |
+| Powerful Punchline · «This damage cannot kill a person» | Solo había una nota; la remate podía matar | Flag `nonLethal` en las actividades de remate (también el daño extra de Peak Comedy): el daño se queda en 1 PG | Simulación de `preApplyDamage` |
+| Peak Comedy · cutaway y dados extra durante el Máximo | Se usaban sin el Máximo activo | `needsEffect: Peak Comedy` en esas actividades | Datos |
+| Straight Man · «While your reversal is active, you cannot use Comedy»; Deadpan · «while your reversal is active» | Se podían combinar; Deadpan iba sin la reversión | `blockedBy` en Comedy y Peak Comedy (y a la inversa en Straight Man); `needsEffect: Straight Man` en Deadpan | Simulación |
 
-Sigue en manos del DJ: el ataque cuerpo a cuerpo adicional como acción adicional; el traspaso de daño entre el usuario y el shikigami; el segundo ciempiés del nivel 11 (3 + competencia a la CA y dos ataques), porque dnd5e refresca el efecto existente en vez de crear otro; solo criaturas en el suelo en Earthquake; el +2d10 contra criaturas apresadas en Oomukade Banzai y el reemplazo de ataque del milpiés.
+Sigue en manos del DJ: la tirada enfrentada que desactiva Comedy, la experiencia en Interpretación a nivel 11, las bonificaciones de Peak Comedy (gags gratis y doble alcance), la expulsión de Blasting Off, Props, y el abucheo de Stand Up Comedy cuando alguien no sigue la broma.
 
-Pendiente en Foundry real: invocar el ciempiés dos veces (tanto con el botón de dnd5e como con Midi) y comprobar que no se duplica la CA. Probar Earthquake como acción adicional con y sin el ciempiés invocado.
+Pendiente en Foundry real: usar el esquive y recibir dos golpes en el mismo asalto (el segundo debe hacer daño); dejar a un PNJ a 3 PG y comprobar que la remate lo deja en 1; con Midi-QOL, comprobar que el daño pasa por `dnd5e.preApplyDamage`.
 
 ## Inventario por técnica
 
