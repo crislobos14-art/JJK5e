@@ -212,16 +212,16 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Rot (relevo de Claude)
+## Cursed Technique Overhaul — Schrift X (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Rot» (Rotten Blood, Rot Techniques, Decay, Scarlet Rot, Maximum: Wing King, Mind Palace of Corrupted Ego) y sus dotes (Blood Production, Condensed Decay, Wing King Improvement, Blackened Blood); *CT Reversals*, «Lifeblood».
+Fuentes: *JJK 5e V.6*, «Schrift X» (Piercing Schrift, X-Axis Shot, Cursed Mark, Intangibility, Divine Sight) y sus dotes (Piercing Burst, Cursed Seal Expert, Maximum: Sancrosanct); *CT Reversals*, «Schrift Y / Y-Axis Block».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Rotten Blood · «When you have less than your hit point maximum … an additional 1d8 acid damage once per turn» | Consumía un uso del objeto (1 por descanso largo): solo funcionaba una vez al día, también con los PG al máximo | Sin uso por descanso; nuevo flag `needsHurt` la rechaza con los PG al máximo | Simulación |
-| Rot Techniques, Crimson Rain · «taking 1d10 piercing and 2d10 acid damage» | Solo 1d10 de ácido | 1d10 perforante + 2d10 ácido | Datos y test |
+| Schrift Y · «attacks as if all creatures are behind half cover. At 11th level … three quarters cover» | La penalización usaba `@details.level` del objetivo, no el nivel del lanzador | `JJKORIGINLEVEL` (nivel del lanzador) | Datos y test |
+| Intangibility · «While Intangibility is active, you cannot use your innate technique features» | Se podían usar | `noTechnique` en el efecto; Sancrosanct mantiene su propio efecto sin ese bloqueo | Datos y test |
 
-Datos revisados sin cambios: el resto de Rot Techniques (costes de EM y PG, nivel de desbloqueo), Blood Shield (2 PG por EM), Decay, Scarlet Rot, Wing King y las dotes. Sigue en manos del DJ: las bolsas de sangre como fuente alternativa, Lifeblood (curar en vez de dañar), la reducción de PG máximos de Decay y los PG ajenos del dominio.
+Barrido general: entre los efectos que se aplican a otras criaturas solo hay otro que lee datos del objetivo (`@prof` en Severe burns de Maximum: Conflagration), y queda fuera porque Conflagration está en la rama `codex/black-box-followup`. Sigue en manos del DJ: X-Axis Shot (impacto automático), las marcas de Cursed Mark, Crippling Mark de Cursed Seal Expert, Piercing Burst y Y-Axis Block.
 
 ## Inventario por técnica
 

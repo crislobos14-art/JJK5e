@@ -83,7 +83,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "a6ecd23a3d"
+   "rev": "36c8e1e97e"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -103,25 +103,25 @@
     {
      "key": "system.bonuses.mwak.attack",
      "mode": 2,
-     "value": "-(2 + 3 * floor(min(@details.level, 11) / 11))",
+     "value": "-(2 + 3 * floor(min(JJKORIGINLEVEL, 11) / 11))",
      "priority": 20
     },
     {
      "key": "system.bonuses.rwak.attack",
      "mode": 2,
-     "value": "-(2 + 3 * floor(min(@details.level, 11) / 11))",
+     "value": "-(2 + 3 * floor(min(JJKORIGINLEVEL, 11) / 11))",
      "priority": 20
     },
     {
      "key": "system.bonuses.msak.attack",
      "mode": 2,
-     "value": "-(2 + 3 * floor(min(@details.level, 11) / 11))",
+     "value": "-(2 + 3 * floor(min(JJKORIGINLEVEL, 11) / 11))",
      "priority": 20
     },
     {
      "key": "system.bonuses.rsak.attack",
      "mode": 2,
-     "value": "-(2 + 3 * floor(min(@details.level, 11) / 11))",
+     "value": "-(2 + 3 * floor(min(JJKORIGINLEVEL, 11) / 11))",
      "priority": 20
     }
    ],

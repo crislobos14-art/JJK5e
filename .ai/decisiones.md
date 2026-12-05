@@ -243,3 +243,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Retrograde:** Certain Defeat en `dnd5e.applyDamage` (GM), una vez por asalto con `certainDefeatRound` en el efecto y `options.jjk5eCertainDefeat` contra la recursión.
 - **Rockstar:** `JJKSCALING` vale 1 + pasos extra; las fórmulas «base + k × pasos» deben usar `(JJKSCALING - 1)`.
 - **Rot:** flag `needsHurt` (ids de actividad) para rasgos que exigen PG por debajo del máximo.
+- **Schrift X:** en efectos aplicados a otros, el nivel del lanzador va con `JJKORIGINLEVEL`, nunca `@details.level`.
