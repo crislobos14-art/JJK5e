@@ -20512,3 +20512,22 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
   const extra = killerPainBonus(actor);
   if (extra > 0) damages.push({ value: extra, type: "psychic", properties: new Set() });
 });
+
+/* ======================================================================================================== */
+/*  Retrograde reversal: Prograde (CT Reversals) — Certain Defeat bites once per round                       */
+/* ======================================================================================================== */
+const roundKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
+Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+  if (!(Number(amount) > 0) || options?.jjk5eCertainDefeat || !isActiveGM()) return;
+  const effect = actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.certainDefeat);
+  if (!effect) return;
+  const key = roundKey();
+  if (effect.getFlag?.(MODULE_ID, "certainDefeatRound") === key) return;
+  (async () => {
+    await effect.setFlag(MODULE_ID, "certainDefeatRound", key);
+    const prof = Number(originActor(effect)?.system?.attributes?.prof) || 2;
+    const roll = await new Roll(`${prof}d10`).evaluate();
+    await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: effect.name });
+    await actor.applyDamage([{ value: roll.total, type: "necrotic" }], { jjk5eCertainDefeat: true });
+  })().catch((err) => reportError("certain defeat", err));
+});

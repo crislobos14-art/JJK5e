@@ -212,15 +212,18 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Regalia (relevo de Claude)
+## Cursed Technique Overhaul — Retrograde (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Regalia» (Regalia, Cursed Wave, Divine Protection, Soul Bound Treasure, Cursed Soul Armory) y sus dotes (Celestial Raiment, Maximum: Instrumentalization, Regalia Versatility); *CT Reversals*, «Riches to Rags».
+Fuentes: *JJK 5e V.6*, «Retrograde» (Reversion, Regression, Enhanced Reversion, Invert Causality, Requiem of Retrograde); *CT Reversals*, «Prograde».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Regalia / Cursed Wave · ataques con la Regalia manifestada | El daño necrótico y Cursed Wave se usaban sin manifestarla | `needsEffect: Regalia` | Simulación |
+| Prograde, Certain Defeat · «The first time the creature takes damage … each round, they take a number of d10s in necrotic damage equal to your proficiency bonus» | El daño había que tirarlo a mano | La primera vez por asalto que recibe daño, el DJ tira (competencia)d10 necrótico y lo aplica (sin encadenarse) | Simulación |
+| Prograde, Certain Victory | La actividad no aplicaba ningún efecto | Efecto «Certain Victory» de 1 minuto que marca a la criatura | Datos y test |
 
-Datos revisados sin cambios: el bonus +1/+2/+3/+4 por nivel, el escalado del daño necrótico, la reserva de PG de Divine Protection, Soul Bound Treasure, Celestial Raiment e Instrumentalization (daño al alma). Sigue en manos del DJ: el arma concreta de la Regalia (el bonus se aplica a todo ataque cuerpo a cuerpo con arma), Riches to Rags (inutilizar un arma maldita), el retorno tras flotar y el dominio.
+Datos revisados sin cambios: Reversion, Regression, Enhanced Reversion, Invert Causality y el dominio. Sigue en manos del DJ: el disparo de Certain Defeat al fallar una salvación, las reglas de ventaja de Certain Victory, una sola declaración a la vez, los +2…+5 de Reversion y el daño al atravesar en Regression.
+
+Pendiente en Foundry real: declarar Certain Defeat sobre un PNJ y golpearlo dos veces en el mismo asalto: solo el primero añade necrótico.
 
 ## Inventario por técnica
 
