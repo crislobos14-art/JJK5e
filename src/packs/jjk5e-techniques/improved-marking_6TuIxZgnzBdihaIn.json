@@ -88,9 +88,9 @@
    "technique": "Teleportation",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Marking is a free action; up to 3 × CE mod marks (raise Teleport's uses max).",
+   "automationNotes": "Marking is a free action; up to 3 × CE mod marks (Teleport's uses max already rises at 11th).",
    "automation": "automated",
-   "rev": "d11118eb87"
+   "rev": "06eb57a7ac"
   }
  },
  "folder": "1SK1DEKKg87PUQf6",

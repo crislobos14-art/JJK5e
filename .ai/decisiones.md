@@ -253,3 +253,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Starlight Symphony:** flag `radiusPerStep` para plantillas que crecen con el valor de escalado. El agregado `data/*.json` no guarda `_key` en efectos (`/home/claude/audit/sync.py` sincroniza desde `src`).
 - **Straw Doll Technique:** revisado sin cambios.
 - **Technique Extermination:** Extinguishment y Jacob's Ladder bloquean la EM del objetivo (`noCE`).
+- **Teleportation:** los usos de Teleport (marcas) suben a 3 × mod. de EM en el 11.º.

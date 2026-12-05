@@ -212,13 +212,13 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Technique Extermination (relevo de Claude)
+## Cursed Technique Overhaul — Teleportation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Technique Extermination» (Extinguishment, Angel's Blessing, Improved Extinguishment, Maximum: Jacob's Ladder); *CT Reversals*, «Technique Ignition».
+Fuentes: *JJK 5e V.6*, «Teleportation» (Teleport, Improved Teleport, Mastered Teleport, Improved Marking, dominio); *CT Reversals*, «Grounding».
 
-- **Extinguishment / Jacob's Ladder:** el manual dice que el objetivo que falla «pierde la capacidad de usar energía maldita» durante 1 minuto. El efecto solo llevaba la repetición de la salvación. Ahora lleva `noCE`, el mismo bloqueo que ya usan otros efectos del módulo, y se cancelan las actividades que cuestan EM mientras dure.
-- Sigue en manos del DJ: suprimir las herramientas malditas (6.º), la desventaja de no muertos y espíritus en Jacob's Ladder y la subida de un tramo del dado de daño de Technique Ignition (el efecto solo suma el modificador de EM a los ataques de técnica).
-- Revisado sin cambios: Angel's Blessing (vuelo y resistencia radiante).
+- **Improved Marking (11.º):** el manual sube las marcas a 3 × mod. de EM, pero los usos de Teleport (que cuentan las marcas) se quedaban en 2 × y la nota pedía subirlos a mano. Ahora el máximo es `(2 + floor(min(@details.level, 11) / 11)) × mod. de EM`.
+- Sigue en manos del DJ: marcar como acción gratuita desde el 11.º, la duración de una semana de las marcas desde el 6.º (el efecto dura 12 horas) y comprobar que nadie te ve antes de teletransportarte.
+- Revisado sin cambios: el alcance de 500 pies que pasa a (mod. de EM + competencia + nivel) × 100 en el 3.º, la reacción, Mastered Teleport y Grounding (velocidad 0 con salvación de EM al final de cada turno).
 
 ## Inventario por técnica
 
