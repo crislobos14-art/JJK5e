@@ -197,7 +197,7 @@
    },
    "automationNotes": "You gain 3 Jin charges per creature that fails.",
    "automation": "automated",
-   "rev": "c1fc20f684"
+   "rev": "099fe078f5"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -232,7 +232,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fa Jin"
+     "technique": "Fa Jin",
+     "negativeJin": true
     },
     "dae": {
      "specialDuration": [

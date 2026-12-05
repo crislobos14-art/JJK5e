@@ -88,7 +88,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "37edad5696"
+   "rev": "c32f8e6a67"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -135,7 +135,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fa Jin"
+     "technique": "Fa Jin",
+     "negativeJin": true
     },
     "dae": {
      "specialDuration": [

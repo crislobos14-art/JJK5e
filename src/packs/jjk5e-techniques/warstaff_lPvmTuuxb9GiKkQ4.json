@@ -434,9 +434,9 @@
    "technique": "G Warstaff",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "2 s: advantage on saves vs it; 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
+   "automationNotes": "Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 3 s needs a targeted creature with that many seconds from you. 2 s: advantage on saves against it; 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
    "automation": "automated",
-   "rev": "6970df7e87"
+   "rev": "b526e2a0f7"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",
@@ -457,7 +457,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "G Warstaff"
+     "technique": "G Warstaff",
+     "mangaPanel": true
     }
    },
    "_key": "!items.effects!lPvmTuuxb9GiKkQ4.m9hneqV0Jrc1BMMd"
