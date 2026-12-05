@@ -117,7 +117,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ab8f8a13cf"
+   "rev": "6f9cea0167",
+   "automationNotes": "Automated: revives at half HP, removes harmful conditions except exhaustion, and tracks the 8 lives (one returns every eight days of world time) on top of the per-long-rest uses."
   }
  },
  "folder": "DMcMPNJMAkcTYNF8",

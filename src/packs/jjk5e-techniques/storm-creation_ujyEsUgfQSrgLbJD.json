@@ -143,7 +143,12 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f076563468"
+   "rev": "7a8075ea8b",
+   "blockedBy": {
+    "names": [
+     "Sunny Day"
+    ]
+   }
   }
  },
  "effects": [

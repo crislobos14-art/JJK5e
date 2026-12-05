@@ -186,7 +186,10 @@
    "domainActivity": "6UWJphRcFFcWOqeO",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "97124e67d9"
+   "rev": "6806d51180",
+   "burnoutAllows": [
+    "Granite Blast"
+   ]
   }
  },
  "folder": "jTg0Bf76dJeyMkqJ",

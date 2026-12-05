@@ -159,7 +159,13 @@
    "domainActivity": "K7qkfsGXThBaVanR",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "1c16d715f3"
+   "rev": "02d7735aca",
+   "freeInDomain": [
+    "Construct",
+    "Cursed Creation",
+    "Liquid Metal"
+   ],
+   "automationNotes": "Automated: Construct, Cursed Creation and Liquid Metal cost no CE while your domain is open. The two extra damage dice and the guaranteed hits of those items are applied by the GM."
   }
  },
  "folder": "dT7FkGZ40euglS6C",

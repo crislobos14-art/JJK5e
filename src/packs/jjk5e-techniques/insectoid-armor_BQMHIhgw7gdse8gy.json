@@ -100,7 +100,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "0ff482bc5c"
+   "rev": "a28cd35940",
+   "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk. The free Dash and the extra unarmed damage dice are applied by the GM."
   }
  },
  "folder": "dT7FkGZ40euglS6C",
@@ -170,7 +171,12 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Construction"
+     "technique": "Construction",
+     "levelSwap": {
+      "level": 18,
+      "from": "system.traits.dr.",
+      "to": "system.traits.di."
+     }
     }
    },
    "_key": "!items.effects!BQMHIhgw7gdse8gy.DhHXB5as7Dv36KgC"

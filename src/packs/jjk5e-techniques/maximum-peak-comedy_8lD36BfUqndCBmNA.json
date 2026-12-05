@@ -218,7 +218,27 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "4fcd194d92"
+   "rev": "c319c00a3a",
+   "blockedBy": {
+    "names": [
+     "Straight Man"
+    ],
+    "activities": [
+     "n7uJBt6ZtFcH011J"
+    ]
+   },
+   "needsEffect": {
+    "names": [
+     "Peak Comedy"
+    ],
+    "activities": [
+     "DA02NMtOwowPF6JD",
+     "25SomdojAg6Z124L"
+    ]
+   },
+   "nonLethal": [
+    "DA02NMtOwowPF6JD"
+   ]
   }
  },
  "folder": "8AlwpNPBMedHlchF",

@@ -368,7 +368,18 @@
    "spellFrom": "feat",
    "automationNotes": "Punchline damage can't kill (stop at 1 HP).",
    "automation": "automated",
-   "rev": "0e213bc109"
+   "rev": "f61db301bd",
+   "needsEffect": {
+    "names": [
+     "Comedy (active)",
+     "Peak Comedy"
+    ]
+   },
+   "nonLethal": [
+    "uenzuFk571nNCSdD",
+    "dQsFfS6W23fbzcW6",
+    "ypqx5PwpYrPd3e2Z"
+   ]
   }
  },
  "effects": [

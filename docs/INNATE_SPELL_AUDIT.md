@@ -212,16 +212,6 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Body Manipulation (relevo de Claude)
-
-Fuentes: *JJK 5e V.6*, «Body Manipulation» (Graverobber, Skill Theft, Immortality); *CT Reversals*, «Body Manipulation Reversal: Brain Manipulation».
-
-| Habilidad y regla | Fallo reproducido | Corrección | Validación |
-|---|---|---|---|
-| Brain Manipulation · «must make another Constitution saving throw when they attempt to use an innate technique feature. On a failure their cursed energy will be shot out in a useless form» | El efecto solo repetía la salvación al final del turno; la víctima usaba su técnica sin tirar | Flag `neuralDisruption` y CD del lanzador guardada al crear el efecto. Antes de cada rasgo de técnica: salvación de CON; si falla, se gasta la EM del uso sin efecto; si pasa, el uso sigue | Simulación de hooks (fallo y éxito) |
-
-Graverobber y Skill Theft son cambios de hoja (cuerpo, puntuaciones, rasgos): siguen en manos del DJ. Pendiente en Foundry real: aplicar Brain Manipulation a un PNJ con técnica y comprobar la tirada, el gasto de EM y que la cancelación no cobra dos veces.
-
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
@@ -392,8 +382,8 @@ Graverobber y Skill Theft son cambios de hoja (cuerpo, puntuaciones, rasgos): si
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
 | Basic Transmutation | 1 | utility:Action (1+ CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/basic-transmutation_JE38jRZe07KGrjZx.json) |
-| Chemical Formulae | 3 | save:Transmute Explosion (on hit, 2 CE); heal:Shell (X CE): 5 temp HP per CE; utility:Harden (2 CE); utility:Slick (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/chemical-formulae_EK3gaDikW90ogzkX.json) |
-| Areal Transmute | 6 | save:Slippery (6 CE); save:Explosive: detonate (next turn); damage:Spikey: 2d4 per 5 ft walked | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/areal-transmute_639LoXhgerK4Iwgw.json) |
+| Chemical Formulae | 3 | save:Transmute Explosion (on hit, 2 CE); heal:Shell (1 CE per 5 temp HP, up to your CE modifier); utility:Harden (2 CE); utility:Slick (2 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/chemical-formulae_EK3gaDikW90ogzkX.json) |
+| Areal Transmute | 6 | save:Slippery (6 CE); save:Explosive: detonate (next turn); damage:Spikey: 2d4 per 5 ft walked; utility:Explosive: prime the ground (6 CE); utility:Spikey: form spikes (6 CE); utility:Shifting: difficult terrain (6 CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/areal-transmute_639LoXhgerK4Iwgw.json) |
 | Maximum: Railgun | 11 | attack:Action (8 CE); save:Action — save; damage:Impact with object: 2d12; save:Creatures in the path (DEX) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-railgun_7e1MLm2DCQtxl0qA.json) |
 | Domain Expansion: Mandala of Dependant Origination | 18 | utility:Expand Domain (20 CE); save:Initiative 20: domain-wide Slippery | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-mandala-of-dependant-or_Y4dv3CGqUaPgeAZk.json) |
 

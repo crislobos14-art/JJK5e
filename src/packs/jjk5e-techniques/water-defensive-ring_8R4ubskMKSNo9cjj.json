@@ -167,7 +167,12 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "9ab0f8ebba"
+   "rev": "3f578f4c18",
+   "blockedBy": {
+    "names": [
+     "Water Defensive Ring"
+    ]
+   }
   }
  },
  "folder": "Ao9OCl7PHP0hxQBD",

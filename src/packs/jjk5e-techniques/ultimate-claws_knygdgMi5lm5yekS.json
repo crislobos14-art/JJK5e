@@ -209,9 +209,9 @@
      ]
     ]
    },
-   "automationNotes": "Brutal is a toggle effect on the item; Elemental/Pure: change the claw damage type or tick 'ignore resistance' (Midi: DamageReduction bypass) by hand. Healing from Absorbing: enter the necrotic total.",
+   "automationNotes": "Brutal is a toggle effect on the item: one extra claw damage die of the current size (it applies to melee weapon attacks, so keep it off while using other weapons). Absorbing Claws heals the rolled necrotic total automatically. Elemental/Pure: change the claw damage type or ignore resistance by hand.",
    "automation": "automated",
-   "rev": "a7e157b6b9"
+   "rev": "0de7b6e775"
   }
  },
  "folder": "TJotg7cBr19cOkoJ",
@@ -259,7 +259,7 @@
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ 1d6",
+     "value": "+ 1d(6 + 2 * min(1, floor(@details.level / 3)) + 2 * min(1, floor(@details.level / 6)) + 2 * min(1, floor(@details.level / 11)) - 4 * min(1, floor(@details.level / 18)))",
      "priority": 20
     },
     {

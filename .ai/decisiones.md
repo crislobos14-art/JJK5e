@@ -200,3 +200,21 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
   - El flag genérico de efecto `maxSize` (tamaño de dnd5e) rechaza aplicar el efecto a objetivos mayores.
   - Los efectos que quitan la técnica usan `noTechnique` (ya aplicado por `vowBlocksUsage`).
 - **Overhaul Body Manipulation:** Brain Manipulation usa `flags.jjk5e.neuralDisruption` + `neuralDC` (CD fijada al crear). `preUseActivity` cancela, tira CON y vuelve a llamar `use({jjk5eNeuralOk})` si pasa; si falla, `spendCE` del coste del uso.
+- **Overhaul Centipede Shroud:** `flags.jjk5e.centipedeShroud` (`centipede`/`millipede`) limita los shrouds con `shroudConflict` en `preCreateActiveEffect`. Earthquake (`LvZX5Mfz0UdFWmOa`) exige `hasCursedCentipede`.
+- **Overhaul Comedian:** puertas genéricas de objeto `flags.jjk5e.needsEffect` / `blockedBy` (`{names, activities?}`) por nombre de efecto activo; `flags.jjk5e.nonLethal` (ids de actividad o true) deja el daño en 1 PG; efecto con `negateNext` anula un golpe y se borra.
+- **Overhaul Construction:** flag de efecto `levelSwap {level, from, to}` reescribe claves de cambios al crear el efecto según el nivel del actor (Insectoid Armor: dr → di a nivel 18).
+- **Overhaul Contractual Recreation:** flag de objeto de dominio `freeInDomain` (nombres base de objetos de técnica) → `activityCost` 0 mientras `domainOpen(actor)` (salvo `outsideDomain`).
+- **Overhaul Cursed Cannon:** `burnoutBlocks(actor, item)` sustituye a `inBurnout` en las puertas de rasgos de técnica (la apertura de dominio sigue con `inBurnout`). Un agotamiento `kind: burnout` (dominio) permite los objetos de `burnoutAllows` del dominio; un efecto con `burnout: true` lo bloquea todo.
+- **Overhaul Cursed Circuitry:** Open Circuit usa `openCircuit` + `openCircuitMod` y lee el gasto con `options.jjk5eOpenCircuitBefore` (no reutilizar `jjk5eSpentBefore`, que ya guarda el valor de la reserva para Reduced Output). Circuit Breaker fija 8 h en efectos `circuit` del usuario.
+- **Overhaul Cursed Corpse Creation:** Imbuement (`KqygVhuTM4tZcTPS`) transfiere EM al objetivo propio con reserva (núcleo) por `spendCE` en ambos actores; el núcleo recibe lo realmente descontado al creador.
+- **Overhaul Cursed Transmutation:** con `packedit`, no generar ids aleatorios dentro de la función de edición (se aplica dos veces, a la fuente y al agregado). Generar fuera o copiar `system/flags/effects` de la fuente al agregado.
+- **Overhaul Dark Claw:** el dado extra de Brutal Claws es una fórmula por nivel en el bonus `mwak`; Absorbing Claws cura en `dnd5e.rollDamageV2` el total tirado.
+- **Overhaul Disaster Flames:** `flags.jjk5e.volcanoes` en el actor cuenta volcanes (crear: 1 + `usageConfig.scaling`, límite `ceMod`; erupción: −1, bloqueada a 0).
+- **Overhaul Disaster Storms:** exclusión Sunny Day ↔ Storm Creation/Divine Storm Sovereign con `blockedBy` (nombres de efecto `Sunny Day` y `Storm Creation (caster)`).
+- **Overhaul Disaster Tides:** Water Defensive Ring con `blockedBy` sobre su propio efecto.
+- **Overhaul Disaster Verdure:** Cursed Bud se resuelve en el módulo (`flags.jjk5e.cursedBud`, `budMod/budProf/budCaster`), no en OverTime: turno (GM, sin retroceso) y gasto de reserva (`options.jjk5eBudBefore`, excluido el robo con `BUD_DRAINING`).
+- **Overhaul Disaster Vermin:** Stillbirth Colony usa `rejectHealing`/`rejectDC`; `preApplyDamage` devuelve false para curación/PG temporales, tira CON y reaplica con `actor.update(updates, {jjk5eHealingAccepted})` si pasa. Invocaciones de enjambre bloqueadas por falta de actores.
+- **Overhaul Divergent Fist:** `flags.jjk5e.lastHitDamage` en el atacante (solo si tiene Divergent Flow); el efecto `divergentFlow` copia daño, lanzador y CD; `resolveDivergentFlow` en el inicio de turno (GM). Sin `specialDuration` de DAE.
+- **Overhaul Dragon Vein:** World Anchor da PG temporales (prof + mod EM) al inicio de turno (GM) si el token tiene elevación 0.
+- **Escalado dnd5e:** `consumption.scaling.max` es el valor máximo (pasos extra + 1), no los pasos. Con `ceSteps` > 1, "hasta N EM a K por unidad" se traduce en máximo N/K.
+- **Overhaul Eight Heads:** `flags.jjk5e.eightLives {n, last}` con `livesState(saved, worldTime)` (8 vidas, +1 cada 8 días). Al revivir se borran efectos con estados de `CONFIG.DND5E.conditionTypes` + dead/unconscious/bleeding, salvo exhaustion.
