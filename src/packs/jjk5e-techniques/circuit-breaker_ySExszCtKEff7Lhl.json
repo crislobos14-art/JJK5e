@@ -97,9 +97,9 @@
    "technique": "Cursed Circuitry",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Circuits now last 8 hours (adjust the effect duration).",
+   "automationNotes": "Automated: your Circuits last 8 hours. Release a circuit to gain the 5d10 necrotic bonus on your next hit (GM checks the item or unarmed strike).",
    "automation": "automated",
-   "rev": "534cc245ae"
+   "rev": "b14792a875"
   }
  },
  "folder": "hm057iS0RUqvPJaN",

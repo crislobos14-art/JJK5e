@@ -103,7 +103,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "a0bb9c5dc8"
+   "rev": "1884001892",
+   "automationNotes": "Automated: the damage is applied whenever the target's CE pool is spent."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -118,14 +119,15 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>For 1 hour it takes the caster's CE modifier in necrotic damage for every CE it spends (GM applies).</p>",
+   "description": "<p>For 1 hour, every cursed energy this creature uses deals it necrotic damage equal to the caster's CE modifier.</p>",
    "changes": [],
    "duration": {
     "rounds": 600
    },
    "flags": {
     "jjk5e": {
-     "technique": "Cursed Circuitry"
+     "technique": "Cursed Circuitry",
+     "openCircuit": true
     }
    },
    "_key": "!items.effects!akVQMI0iyN5ahs7B.odUqwgvfuswx4W6b"

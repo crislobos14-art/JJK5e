@@ -2710,6 +2710,9 @@
     "Gate": {
       "Needs": "Needs an active effect: {names}.",
       "Blocked": "Cannot be used while {name} is active."
+    },
+    "Circuit": {
+      "OpenBurn": "Open Circuit: {name} takes {dmg} necrotic damage for the cursed energy used."
     }
   }
 }

@@ -19973,3 +19973,42 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
   actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }])
     .catch((err) => reportError("granita lusso", err));
 });
+
+/* ======================================================================================================== */
+/*  Cursed Circuitry — Open Circuit burns its target per CE used; Circuit Breaker circuits last 8 hours        */
+/* ======================================================================================================== */
+/** CT Reversals Open Circuit: «takes your CE modifier in necrotic damage for every cursed energy they use». */
+function openCircuitDamage(spentBefore, spentAfter, perCE) {
+  const used = Math.floor((Number(spentAfter) || 0) - (Number(spentBefore) || 0));
+  return used > 0 ? used * Math.max(1, Number(perCE) || 1) : 0;
+}
+const openCircuitOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.openCircuit);
+Hooks.on("preCreateActiveEffect", (effect) => {
+  const f = effect.flags?.[MODULE_ID];
+  if (f?.openCircuit && !(Number(f.openCircuitMod) > 0)) {
+    try { effect.updateSource?.({ "flags.jjk5e.openCircuitMod": originCEMod(effect) }); } catch (err) { reportError("open circuit", err); }
+  }
+  // V.6 Circuit Breaker: «your Circuit now lasts for 8 hours».
+  if (f?.circuit && !f.circuitBreaker) {
+    let owner = null;
+    try { const o = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; owner = o?.actor ?? (o?.documentName === "Actor" ? o : null); } catch { owner = null; }
+    owner ??= effect.parent?.documentName === "Actor" ? effect.parent : null;
+    if (owner?.items?.some?.((i) => baseName(i) === "Circuit Breaker" && i.flags?.[MODULE_ID]?.technique === "Cursed Circuitry")) {
+      effect.updateSource?.({ "duration.seconds": 28800, "duration.rounds": null, "duration.turns": null, "flags.jjk5e.circuitBreaker": true });
+    }
+  }
+});
+Hooks.on("preUpdateItem", (item, changes, options) => {
+  if (!item?.flags?.[MODULE_ID]?.cePool || !openCircuitOf(item.parent)) return;
+  if (foundry.utils.hasProperty(changes ?? {}, "system.uses.spent")) options.jjk5eOpenCircuitBefore = Number(item.system?.uses?.spent) || 0;
+});
+Hooks.on("updateItem", (item, changes, options, userId) => {
+  if (userId !== game.user?.id || !("jjk5eOpenCircuitBefore" in (options ?? {}))) return;
+  const effect = openCircuitOf(item.parent);
+  const dmg = openCircuitDamage(options.jjk5eOpenCircuitBefore, item.system?.uses?.spent, effect?.flags?.[MODULE_ID]?.openCircuitMod);
+  if (!dmg) return;
+  const actor = item.parent;
+  Promise.resolve(actor.applyDamage?.([{ value: dmg, type: "necrotic" }]))
+    .then(() => chat(actor, `<p><i class="fas fa-bolt"></i> ${t("Circuit.OpenBurn", { name: esc(actor.name), dmg })}</p>`))
+    .catch((err) => reportError("open circuit", err));
+});

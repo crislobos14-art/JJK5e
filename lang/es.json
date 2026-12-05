@@ -2710,6 +2710,9 @@
     "Gate": {
       "Needs": "Requiere un efecto activo: {names}.",
       "Blocked": "No se puede usar mientras {name} esté activo."
+    },
+    "Circuit": {
+      "OpenBurn": "Circuito abierto: {name} recibe {dmg} de daño necrótico por la energía maldita usada."
     }
   }
 }
