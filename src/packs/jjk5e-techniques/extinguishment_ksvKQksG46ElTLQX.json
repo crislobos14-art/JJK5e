@@ -152,7 +152,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "223d95b609"
+   "rev": "9d05423506"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",
@@ -180,7 +180,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Technique Extermination"
+     "technique": "Technique Extermination",
+     "noCE": true
     }
    },
    "_key": "!items.effects!ksvKQksG46ElTLQX.l1Uf8HW2pTv90mtq"

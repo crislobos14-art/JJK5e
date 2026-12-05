@@ -251,7 +251,7 @@
    "spellFrom": "feat",
    "automationNotes": "Undead, cursed spirits and evil creatures save at disadvantage. On a hit the object/barrier is destroyed and neutralized.",
    "automation": "automated",
-   "rev": "e740a503e6"
+   "rev": "efcf5b69c6"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",
@@ -279,7 +279,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Technique Extermination"
+     "technique": "Technique Extermination",
+     "noCE": true
     }
    },
    "_key": "!items.effects!xwJtNVF6QPcHKkK2.d5ELb0RnjqwHvEtp"
