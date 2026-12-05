@@ -20057,3 +20057,25 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
   const ids = actor?.isOwner ? actor.effects.filter((e) => e.flags?.[MODULE_ID]?.primedGround).map((e) => e.id) : [];
   if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("areal transmute", err));
 });
+
+/* ======================================================================================================== */
+/*  Dark Claw — Absorbing Claws heals what its necrotic damage deals                                         */
+/* ======================================================================================================== */
+const ABSORBING_CLAWS = new Set(["55NndOxWTSkPhqhE", "ESTS1iLHgsGqA5o2"]);
+/** V.6 Absorbing Claws: «You regain hit points equal to the necrotic damage dealt» (the rolled total). */
+function absorbingHeal(rolls = []) {
+  return rolls.reduce((sum, r) => sum + Math.max(0, Number(r?.total) || 0), 0);
+}
+Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
+  const activity = data?.subject;
+  if (!ABSORBING_CLAWS.has(activity?.id)) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const heal = absorbingHeal(Array.isArray(rolls) ? rolls : [rolls]);
+  if (!actor?.isOwner || !heal || healingProhibited(actor)) return;
+  const hp = actor.system?.attributes?.hp ?? {};
+  const next = Math.min(Number(hp.max) || 0, (Number(hp.value) || 0) + heal);
+  if (next <= (Number(hp.value) || 0)) return;
+  actor.update({ "system.attributes.hp.value": next })
+    .then(() => chat(actor, `<p><i class="fas fa-hand-holding-heart"></i> ${t("Claw.Absorbed", { name: esc(actor.name), heal })}</p>`))
+    .catch((err) => reportError("absorbing claws", err));
+});

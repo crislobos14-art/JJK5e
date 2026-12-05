@@ -2721,6 +2721,9 @@
       "Prompt": "Energía maldita para {name} (su núcleo admite {free}; tienes {have}):",
       "Imbue": "Imbuir",
       "Imbued": "{n} de EM imbuida en {name}"
+    },
+    "Claw": {
+      "Absorbed": "Garras absorbentes: {name} recupera {heal} PG."
     }
   }
 }

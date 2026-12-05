@@ -194,7 +194,15 @@
     ]
    },
    "automation": "automated",
-   "rev": "2a0a5ff7a4"
+   "rev": "85619409e1",
+   "needsEffect": {
+    "names": [
+     "Dark Claw"
+    ],
+    "activities": [
+     "j3TBu97mUuGqUgA6"
+    ]
+   }
   }
  },
  "folder": "TJotg7cBr19cOkoJ",

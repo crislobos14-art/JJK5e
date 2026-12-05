@@ -208,3 +208,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul Cursed Circuitry:** Open Circuit usa `openCircuit` + `openCircuitMod` y lee el gasto con `options.jjk5eOpenCircuitBefore` (no reutilizar `jjk5eSpentBefore`, que ya guarda el valor de la reserva para Reduced Output). Circuit Breaker fija 8 h en efectos `circuit` del usuario.
 - **Overhaul Cursed Corpse Creation:** Imbuement (`KqygVhuTM4tZcTPS`) transfiere EM al objetivo propio con reserva (núcleo) por `spendCE` en ambos actores; el núcleo recibe lo realmente descontado al creador.
 - **Overhaul Cursed Transmutation:** con `packedit`, no generar ids aleatorios dentro de la función de edición (se aplica dos veces, a la fuente y al agregado). Generar fuera o copiar `system/flags/effects` de la fuente al agregado.
+- **Overhaul Dark Claw:** el dado extra de Brutal Claws es una fórmula por nivel en el bonus `mwak`; Absorbing Claws cura en `dnd5e.rollDamageV2` el total tirado.

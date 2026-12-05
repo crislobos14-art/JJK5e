@@ -212,18 +212,19 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Cursed Transmutation (relevo de Claude)
+## Cursed Technique Overhaul — Dark Claw (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Cursed Transmutation» (Basic Transmutation, Chemical Formulae, Areal Transmute, Maximum: Railgun, Mandala of Dependant Origination); *CT Reversals*, «Cursed Transmutation Reversal: Cursed Immutation».
+Fuentes: *JJK 5e V.6*, «Dark Claw» (Claw, Claws Modifications, Ultimate Claws, Maximum: Zenith Claw Option, Hall of the Five Clawed Dragon); *CT Reversals*, «Dark Claw Reversal: Soft Beats Hard».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Transmute Self: Shell · «(X CE) … gain 5 temporary hit points per cursed energy spent» (X = modificador de EM) | El coste base era 2 EM y daba 5 PG temporales; el máximo de escalado era 20 | Coste 1 EM por 5 PG temporales; el escalado llega hasta el modificador de EM | Datos y test |
-| Areal Transmute · «As an action for 6 cursed energy … Slippery / Explosive / Spikey / Shifting» | Solo Slippery cobraba los 6 EM; Explosive, Spikey y Shifting se usaban gratis. La detonación no pedía haber preparado el terreno | Nuevas actividades de 6 EM: preparar Explosive (efecto «Primed ground»), Spikey y Shifting. La detonación exige el terreno preparado (`needsEffect`) y lo gasta | Simulación de `preUseActivity` y `postUseActivity` |
+| Claw · «As a bonus action for 1 cursed energy, you form your claw for 1 hour» | El golpe de garra se usaba sin formar la garra | `needsEffect: Dark Claw` en el golpe | Simulación |
+| Brutal Claws · «Your claws deal an additional damage dice» | Sumaba siempre 1d6, aunque la garra fuese 1d8–2d8 | El dado extra sigue al tamaño del dado de la garra por nivel (d6, d8, d10, d12, d8 a nivel 18); aplica en Claws Modifications y Ultimate Claws | Test de la fórmula |
+| Absorbing Claws · «You regain hit points equal to the necrotic damage dealt» | La curación se introducía a mano | Al tirar el daño necrótico, el usuario se cura esa cantidad (con el límite de PG máximos y de `healingProhibited`) | Simulación de `rollDamageV2` |
 
-Datos revisados sin cambios: Transmute Explosion (2d6 → 6d6), Harden y Slick, y los daños de Railgun. Sigue en manos del DJ: el volumen de material de Basic Transmutation, la mitad de daño de Railgun al fallar, los objetos atravesados, el terreno difícil de Shifting y Transmute Self sobre aliados dentro de Mandala.
+Hall of the Five Clawed Dragon ya usa el impacto seguro genérico de dominio para ataques de técnica (Midi-QOL). Sigue en manos del DJ: Elemental y Pure Claws, Zenith Claw y Soft Beats Hard. El bonus de Brutal se aplica a todos los ataques cuerpo a cuerpo con arma mientras esté activo.
 
-Pendiente en Foundry real: preparar Explosive, comprobar que la detonación queda bloqueada hasta tener el efecto y que lo consume. Usar Shell con 3 EM y comprobar que da 15 PG temporales.
+Pendiente en Foundry real: usar Absorbing Claws contra un objetivo resistente a necrótico (se cura lo tirado, no lo recibido) y comprobar el dado de Brutal a nivel 6.
 
 ## Inventario por técnica
 

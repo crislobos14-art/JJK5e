@@ -2721,6 +2721,9 @@
       "Prompt": "Cursed energy to give {name} (its core can take {free}; you have {have}):",
       "Imbue": "Imbue",
       "Imbued": "Imbued {n} CE into {name}"
+    },
+    "Claw": {
+      "Absorbed": "Absorbing Claws: {name} regains {heal} HP."
     }
   }
 }
