@@ -212,15 +212,15 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Shrine (relevo de Claude)
+## Cursed Technique Overhaul — Sky Manipulation (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Shrine» (Dismantle, Cleave, Divine Flame Open, Slicing and Severing, Malevolent Shrine) y sus dotes (Spiderweb, Chainsaw Dismantle, Disassembly, Maximum: World Cutting Slash); *CT Reversals*, «Assemble».
+Fuentes: *JJK 5e V.6*, «Sky Manipulation» (Sky Shape, Sky Armor, Sky Shape Improvement, Thin Ice Breaker, Heaven's Gate) y sus dotes (Cloak of Invisibility, Spatial Shatter, Maximum: Hurricane); *CT Reversals*, «Sky Destruction».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Assemble · «spend cursed energy up to twice your CE modifier … regain 2d8 hit points per 2 cursed energy» | El valor de escalado llegaba a 2 × modificador (hasta 4 × modificador de EM) | Valor máximo = modificador; el aumento de nivel 18 conserva su proporción | Test de la fórmula |
+| Dote Spatial Shatter · «make an attack on your turn into a melee cursed energy attack roll» | Gastaba la acción entera | Sustituye un ataque (activación especial) | Datos y test |
 
-Datos revisados sin cambios: Dismantle (hasta competencia EM), Cleave (hasta 10), Divine Flame Open (hasta 2 × competencia, 1d12 por EM), Slicing and Severing, el dominio y las dotes. Sigue en manos del DJ: la ventaja contra quien no ve Dismantle, el rango crítico por nivel, la adaptación de Cleave a la resistencia, la reacción de Chainsaw Dismantle y los miembros heridos de Assemble.
+Datos revisados sin cambios: Sky Shape (+4 CA), Sky Armor (CA 11 + mod + competencia y vuelo), Thin Ice Breaker (2 × mod d10), Sky Destruction (falla por 5: aturdido), Cloak of Invisibility y Hurricane. Sigue en manos del DJ: redirigir ataques, el miembro atascado, la desventaja de Thin Ice Breaker en vuelo, el daño por choque de Sky Destruction y la caída del dominio.
 
 ## Inventario por técnica
 
