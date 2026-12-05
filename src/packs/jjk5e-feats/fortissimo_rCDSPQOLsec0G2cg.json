@@ -24,12 +24,13 @@
    "jtwAr9qjqwfeHwW5": {
     "_id": "jtwAr9qjqwfeHwW5",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Fortissimo (on hit while Prayer is active, 3 CE): maximum damage",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "Once per turn, when you hit while Prayer is active",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -66,7 +67,13 @@
    "forTechniques": [
     "Prayer Song"
    ],
-   "rev": "97df20d8cd"
+   "rev": "17c8ae6c18",
+   "needsEffect": {
+    "names": [
+     "Prayer"
+    ]
+   },
+   "automationNotes": "Use it after a hit while Prayer is active (refused otherwise); treat that attack's damage dice as maximum."
   }
  },
  "folder": "gzL8Vv0WJ18xaevn",

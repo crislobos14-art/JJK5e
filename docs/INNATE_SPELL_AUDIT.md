@@ -212,17 +212,17 @@ El ataque de Kaichi usa la fórmula nativa de bonificación fija de [dnd5e 5.3.3
 | Glass Box y Glass Weakening · CT Reversals pp. 3–4 | La acción, la reacción, la rotura y la CA usan la CD de EM. La rotura calcula el número de d8 con el modificador de EM y la competencia. El lado del cubo se limita a 20 pies y conserva los demás efectos de las debilidades pagadas. | Confirmar colocación, alcance desde el cubo destruido, desventaja de quienes estaban dentro y el daño adicional por debilidad. |
 | Perfect Cube y Primordial Gap · V.6 p. 60 | Reglas contrastadas con el manual. | Quedan la compra de Perfect Cube, sus resistencias y excepciones, y el registro de los tres cubos de Primordial Gap hasta el cierre de su dominio. |
 
-## Cursed Technique Overhaul — Paralyzing Gaze (relevo de Claude)
+## Cursed Technique Overhaul — Prayer Song (relevo de Claude)
 
-Fuentes: *JJK 5e V.6*, «Paralyzing Gaze» (Immobilizing Eyes, Peripheral Vision, Reactive Eye Movement, Maximum: Paralyzing Gaze, Chamber of Fractured Reflections) y sus dotes (Destructive Gaze, Immobilized Limbs, Eye Drops); *CT Reversals*, «Energizing Gaze».
+Fuentes: *JJK 5e V.6*, «Prayer Song» (Prayer, Marcado, Caesura, Crescendo, Dance Dance Revolution) y sus dotes (Fortissimo, Cadence, Maximum: Double Time); *CT Reversals*, «Sad Song».
 
 | Habilidad y regla | Fallo reproducido | Corrección | Validación |
 |---|---|---|---|
-| Peripheral Vision · «you instead spend a Full-Turn Action … to affect a number of creatures up to your Cursed Energy modifier, spending 1 CE for every creature beyond the first» | Era una acción normal de 1 EM con tantos objetivos como el modificador, aunque se pagara menos | Acción de turno completo; 2 EM por la primera criatura (el coste de Immobilizing Eyes) + 1 por cada extra; un objetivo por valor de escalado | Datos y test |
+| Caesura · «As a reaction while dancing» | Se usaba sin Prayer activo | `needsEffect: Prayer` (acepta «Prayer (turn N)») | Simulación |
+| Sad Song · «you can stop using your technique … to enter this new sad form» | Se podía empezar Prayer durante Sad Song | `blockedBy: Sad Song` en el inicio de Prayer | Simulación |
+| Dote Fortissimo · «Once per turn, when you hit … while Prayer is active, you can spend 3 CE to deal maximum damage» | Era una acción de 3 EM sin requisito | Opción al golpear (activación especial) que exige Prayer | Datos y test |
 
-Datos revisados sin cambios: Immobilizing Eyes (los usos del objeto son los PG de los ojos), Reactive Eye Movement, el Máximo, Energizing Gaze y las dotes Destructive Gaze, Immobilized Limbs y Eye Drops. Sigue en manos del DJ: el daño a los ojos según cuánto supere la salvación y el cambio de objetivo del dominio.
-
-Pendiente en Foundry real: usar Peripheral Vision con valor 3 en combate: 4 EM, 3 objetivos y que gaste la acción, la acción adicional y el movimiento.
+Datos revisados sin cambios: el contador de compases de Prayer (efecto por turno aplicado por el módulo), Marcado, Crescendo, Cadence y la dote Double Time. Sigue en manos del DJ: el daño máximo de Fortissimo, la repetición de Caesura, los efectos de Crescendo sobre el rival y la EM recuperada con Sad Song.
 
 ## Inventario por técnica
 

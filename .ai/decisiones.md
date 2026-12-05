@@ -236,3 +236,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Overhaul New Shadow Style:** `freeItems` (objetos gratis por poseer un rasgo). Las puertas `needsEffect`/`blockedBy` aceptan el sufijo «Nombre (…)».
 - **Overhaul Pain Killer:** Killer Pain suma daño en `dnd5e.preCalculateDamage` con `effectSteps` del efecto.
 - **Paralyzing Gaze:** turno completo por `activation.type = special` + condición «Full-turn …» (lo detecta `isFullTurn`).
+- **Prayer Song:** puertas con los efectos de compás «Prayer (turn N)».
