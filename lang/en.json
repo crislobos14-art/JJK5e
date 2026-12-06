@@ -2773,6 +2773,16 @@
     "StrawDoll": {
       "NeedTarget": "Cursed Doll Transformation: target exactly one creature to link.",
       "Shared": "Cursed Doll Transformation: {name} takes {n} damage (a quarter of yours, ignoring resistances and immunities)."
+    },
+    "SheetTailor": {
+      "CE": "Cursed Energy",
+      "Panel": "JJK panel",
+      "Spend": "Spend 1 CE",
+      "Regain": "Regain 1 CE",
+      "Rest": "Short rest: recover CE",
+      "MaxOutput": "Maximum Output",
+      "Vows": "Binding vows",
+      "Summons": "Summons"
     }
   }
 }

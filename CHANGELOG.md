@@ -1,4 +1,11 @@
 # Changelog
+## 2.33.3 - Compatibilidad con Sheet Tailor (Freeform Sheets)
+- **Sheet Tailor: Character Sheet Editor** (módulo `freeform-sheets`, antes Freeform Sheets) 0.7.0 recomendado y compatible. JJK amplía su adaptador de D&D 5e sin reemplazarlo: las páginas, tiradas y listas de dnd5e siguen igual.
+- Grupo de tiradas **Jujutsu Kaisen** para cualquier botón de una hoja libre: panel JJK, gastar 1 EM, recuperar 1 EM, EM de descanso corto, Maximum Output, votos vinculantes e invocaciones.
+- *Ruta de datos* sugiere la energía maldita (`system.resources.<ranura>.value` y `.max`, según el ajuste *Recurso de EM*).
+- La franja JJK, el medidor de EM, la fila rápida de PNJ y el botón de subir de nivel no se insertan en la ventana de la hoja libre; la hoja dnd5e acoplada dentro los conserva. Las técnicas de las listas de objetos usan el flujo de actividades de dnd5e, así que la EM se paga igual que en la hoja nativa.
+- Si una versión futura de Sheet Tailor mueve su adaptador de D&D 5e, JJK no registra nada y la hoja libre funciona con su propio adaptador.
+
 ## 2.33.2 - Auditoría de los spells de técnica
 - Revisión de las 505 entradas de técnicas y dotes (1288 actividades) contra el manual: salvaciones, tipo de daño, plantillas, ataques, condiciones, usos y curaciones. Todas calculan su coste y sus fórmulas sin errores.
 - **Technique Ignition:** salvación de EM para una criatura no dispuesta, repetida al inicio de su turno.

@@ -5551,6 +5551,7 @@ async function convertTechniqueFeats(actor) {
   } finally { FEAT_SPELL_BUSY.delete(actor.uuid); }
 }
 function tagTechniqueFeats(app, element) {
+  if (isFreeformSheet(app)) return;
   const actor = app?.actor ?? app?.document;
   const root = element instanceof HTMLElement ? element : element?.[0];
   if (!actor?.items || !root) return;
@@ -7956,6 +7957,7 @@ async function lowerExperience(actor, level) {
 }
 
 function addLevelUpButton(app, element) {
+  if (isFreeformSheet(app)) return;
   const actor = app?.actor ?? app?.document;
   if (!setting("levelUpButton") || actor?.type !== "character" || !actor.isOwner) return;
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app.element);
@@ -9365,7 +9367,16 @@ function openCareer(actor) {
 
 /* ---- Character sheet strip ---------------------------------------------------------------- */
 
+/** Sheet Tailor's Freeform Sheet (module "freeform-sheets"): its layout is the user's; JJK adds rolls through its adapter. */
+function isFreeformSheet(app) {
+  const cls = game.modules?.get?.("freeform-sheets")?.api?.sheetClass;
+  if (cls && app instanceof cls) return true;
+  const el = app?.element instanceof HTMLElement ? app.element : app?.element?.[0];
+  return !!el?.classList?.contains?.("ffs-sheet");
+}
+
 function addSheetStrip(app, element) {
+  if (isFreeformSheet(app)) return;
   const actor = app?.actor ?? app?.document;
   if (actor?.documentName !== "Actor" || actor.type !== "character" || !actor.isOwner) return;
   let enabled = true;
@@ -9481,6 +9492,7 @@ async function commitCEInput(actor, text) {
 }
 /** A Cursed Energy meter built like D&D5e's own HP/HD meters, so it sits in the sheet's grid and theme. */
 function addCEMeter(app, element) {
+  if (isFreeformSheet(app)) return;
   const actor = app?.actor ?? app?.document;
   if (actor?.documentName !== "Actor" || !["character", "npc"].includes(actor.type)) return;
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app.element);
@@ -9645,6 +9657,7 @@ async function setNpcMultiattack(actor, input = null) {
 }
 /** Quick row in the NPC header (owners only): give CE, breakthroughs −/+ (GM), unlock RCT, set multiattack. */
 function addNpcQuick(app, element) {
+  if (isFreeformSheet(app)) return;
   const actor = app?.actor ?? app?.document;
   if (actor?.documentName !== "Actor" || actor.type !== "npc" || !actor.isOwner) return;
   let enabled = true;
