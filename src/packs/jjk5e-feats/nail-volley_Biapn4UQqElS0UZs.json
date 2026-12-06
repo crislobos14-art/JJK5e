@@ -113,9 +113,12 @@
    "ceSteps": {
     "FuwD32PXDnCWS2LR": 1
    },
-   "automationNotes": "1 CE per nail; cone = 10 ft × nails (enlarge the template).",
+   "automationNotes": "1 CE per nail (scaling = extra nails); the cone grows 10 ft per nail and the damage 1d6 per nail.",
    "automation": "automated",
-   "rev": "d272465720"
+   "rev": "1902bfe64b",
+   "radiusPerStep": {
+    "FuwD32PXDnCWS2LR": 10
+   }
   }
  },
  "folder": "Z9rCGnehs0OjjdOk",

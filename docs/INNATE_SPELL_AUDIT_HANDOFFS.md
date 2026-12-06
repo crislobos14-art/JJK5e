@@ -459,3 +459,19 @@ Sin cambio: Quick Spender (acción o adicional; la actividad adicional cubre el 
 Ya estaban automatizadas aunque las notas decían lo contrario: Hyper-Intellect (+1 INT en 6.º, 11.º y 18.º por tabla de nivel), Guided Control (1 hora por EM), Wind Scythe desde Floating Tool y las 24 horas de Voracity.
 
 Siguen con el DJ las reglas que dependen de juicio o de actores que el módulo no crea (qué habilidad se roba, presenciar un milagro, actores de marionetas, estrellas o zorros, redirigir ataques, salvaciones compartidas de Cursed Doll).
+
+## Auditoría de los spells de técnica — 2.33.2 (Claude)
+
+Revisión de las 505 entradas de técnicas y dotes de técnica (1288 actividades) contra *JJK 5e V.6*, *CT Reversals* y *Creeps and Curses*. Barridos nuevos: característica de salvación, tipo de daño, forma y tamaño de plantilla, tipo de ataque, condiciones, usos por descanso y curación o PG temporales. Repetidos: coste de cada actividad con y sin escalado (sin errores) y evaluación de todas las fórmulas (sin errores).
+
+| Técnica | Fallo | Arreglo |
+|---|---|---|
+| Technique Extermination — Technique Ignition | Una criatura no dispuesta debe salvar EM y repetir la salvación al inicio de su turno; no había salvación. | Actividad de salvación de EM (4 EM, 60 pies) con el efecto y su repetición por turno. |
+| Limitless — Spatial Skirmishing | Con Red en el puño, salvación de FUE o sale despedido; faltaba. | Actividad de salvación de FUE al impactar. |
+| Comedy — Slow Dance | La repetición era de SAB; el manual dice salvación de EM. | `saveAbility=JJKCESAVE`. |
+| Straw Doll — Nail Volley | El cono es 10 pies × clavos; la plantilla quedaba en 10. | `radiusPerStep` de 10 pies por clavo. |
+| Sky Manipulation — Ascetic Void | Curación de 2 × mod. de EM al inicio del turno volando; faltaba. | Actividad de curación. |
+| Dragon Pulse (dote) | 5 PG temporales por criatura que falla; faltaba. | Actividad de PG temporales escalable. |
+| Esoteric Art — Impasto Canvas | Terreno difícil de 15 pies de radio sin plantilla. | Plantilla de 15 pies. |
+
+Sin cambio tras revisarlos: condiciones (los avisos eran de frases que no aplican la condición), daño de Resonance, Air Bomber y Nail Volley (el manual no da tipo o remite a otra técnica), robo de vida de Claws y la curación de Merciful Shadow (dependen del daño hecho: el DJ usa la tarjeta de curación).

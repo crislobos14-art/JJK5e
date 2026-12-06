@@ -85,6 +85,61 @@
       "onSave": false
      }
     ]
+   },
+   "DragonPulseTemp1": {
+    "_id": "DragonPulseTemp1",
+    "type": "heal",
+    "name": "Temporary HP: 5 per creature that failed (scale = creatures − 1)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "After the save",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "20"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "template": {},
+     "override": true,
+     "prompt": false
+    },
+    "effects": [],
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "temphp"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "5"
+     },
+     "scaling": {
+      "mode": "whole",
+      "number": null,
+      "formula": "5"
+     }
+    }
    }
   },
   "prerequisites": {
@@ -107,7 +162,7 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "54ca3901d6"
+   "rev": "cd674f5ccd"
   }
  },
  "effects": [

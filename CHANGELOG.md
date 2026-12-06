@@ -1,4 +1,12 @@
 # Changelog
+## 2.33.2 - Auditoría de los spells de técnica
+- Revisión de las 505 entradas de técnicas y dotes (1288 actividades) contra el manual: salvaciones, tipo de daño, plantillas, ataques, condiciones, usos y curaciones. Todas calculan su coste y sus fórmulas sin errores.
+- **Technique Ignition:** salvación de EM para una criatura no dispuesta, repetida al inicio de su turno.
+- **Spatial Skirmishing:** salvación de FUE con Red en el puño. **Slow Dance:** la repetición es salvación de EM.
+- **Nail Volley:** el cono crece 10 pies por clavo. **Impasto Canvas:** plantilla de terreno difícil de 15 pies.
+- **Ascetic Void:** curación de 2 × mod. de EM al inicio del turno volando. **Dragon Pulse:** 5 PG temporales por criatura que falla.
+- **README** actualizado con las novedades de 2.33, la tabla con y sin Midi-QOL y los límites actuales.
+
 ## 2.33.1 - Sin Midi-QOL completo y reglas que quedaban al DJ
 - **Todas las banderas de Midi funcionan sin Midi-QOL.** superSaver, magicResistance, grants.disadvantage.save, max.damage e ignoreCover tienen ahora equivalente nativo. La reducción de daño (`DR.all`) ajusta también el total que dnd5e 6.1 aplica a los PG.
 - **Dismantle:** rango crítico 19/18/17/16 en 3.º/6.º/11.º/18.º y ventaja contra un objetivo que no ve la técnica.
