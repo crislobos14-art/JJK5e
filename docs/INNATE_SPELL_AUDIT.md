@@ -246,30 +246,6 @@ Se recuperaron los [relevos de auditoría](INNATE_SPELL_AUDIT_HANDOFFS.md) de la
 
 El total de daño que se aplica a PG se contrastó con el código de [dnd5e 5.3.3](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-5.3.3/module/documents/actor/actor.mjs) y [dnd5e 6.1.0](https://raw.githubusercontent.com/foundryvtt/dnd5e/release-6.1.0/module/documents/actor/actor.mjs).
 
-## Auditoría global de técnicas — lote 4: semántica del tope de escalado (Claude)
-
-En el diálogo de uso de dnd5e 6.1 (`ActivityUsageDialog`), `consumption.scaling.max` es el **valor** de escalado más alto (1 + EM extra) y `usageConfig.scaling` guarda solo los pasos extra. Si el tope vale 1 o menos, el diálogo oculta el escalado. Varias fórmulas y `outputScalingLimit` (Reduced/Maximum Output) contaban el tope como pasos extra. Con eso, el diálogo no dejaba alcanzar la EM total del manual, y Reduced Output devolvía al diálogo un tope con un paso de menos.
-
-- **`outputScalingLimit`:** convierte el tope en pasos extra (`max − 1`) y devuelve `límite + 1` al diálogo. Pruebas de `runtime.test.mjs` adaptadas (`max: "3"` / `"1 + @abilities.wis.mod"` para el mismo escenario).
-- **Simulador de pruebas:** `simplifyBonus` evalúa aritmética con `floor`, `ceil`, `min` y `max`, como el de dnd5e.
-
-| Técnica | Actividad | Tope anterior | Tope nuevo |
-|---|---|---|---|
-| Limitless | Lapse Blue / Maximum Output | `mod − 1` / `mod − 5` | `max(1, mod)` / `max(1, mod − 4)` |
-| Limitless | Offensive Infinity (Repel y Crush) | `mod − 1` | `max(1, mod)` |
-| Limitless | Reversal Red (2 EM por paso, hasta 2 × mod) | `mod − 1` | `max(1, mod)` |
-| Ten Shadows | Shadow Clones (Chimera Shadow Garden) | `mod − 1` | `max(1, mod)` |
-| Antigravity System | dote Repelling Forces (hasta 3 EM) | 2 | 3 |
-| Missile Fist | Brutal Bombardment (6 + hasta mod) | `mod` | `1 + mod` |
-| Disaster Storms | Sunny Day (6 + hasta 2 × competencia) | `6 + 2 × comp.` (4 de más) | `1 + 2 × comp.` |
-| Projection Sorcery | Replay (2 EM por paso, hasta 2 × mod) | `2 × mod` (el doble) | `mod` |
-| Disaster Vermin | Earthen Insect Trance (hasta 2 insectos) | 4 | 2 |
-| Construction | Liquid Metal (hasta 4 EM) | 3 | 4 |
-| Earth Manipulation | dote Rock Burst | base 1 y `floor(comp. / 2)` | reacción gratis y `1 + floor(comp. / 2)` |
-| Esoteric Art | Cursed Painting (EM extra hasta el mod.) | `2 × mod` | `1 + mod` |
-
-Black Box: Dark Cube, Perfect Cube y Maximum: Midnight Armor ya usaban `1 + …` (2.32.1). Glass Weakening tenía `2 × mod` (el doble de debilitamientos); ahora `max(1, mod)`: hasta 2 × mod EM extra a 2 por debilitamiento, con el primero en la base de 2 EM.
-
 ## Inventario por técnica
 
 ### Antigravity System (5 spells)
@@ -429,7 +405,7 @@ Black Box: Dark Cube, Perfect Cube y Maximum: Midnight Armor ya usaban `1 + …`
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| Cursed Spirit Absorption | 1 | utility:Absorb a cursed spirit (1 CE, action/reaction); save:Eat a curse above your level: CON save, DC 5 + its CR (set the DC); damage:Failed to eat it: 2 exhaustion levels and Xd12 necrotic (X = its CR); save:Every 10 spirits eaten: DC 10 WIS save; utility:Failed the WIS save by 5+: 2 exhaustion levels; utility:Failed the WIS save by 10+: 3 exhaustion levels | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-spirit-absorption_xSoW2QmMDoKA0mY2.json) |
+| Cursed Spirit Absorption | 1 | utility:Absorb a cursed spirit (1 CE, reaction); save:Eat a curse above your level: CON save, DC 5 + its CR (set the DC); damage:Failed to eat it: 2 exhaustion levels and Xd12 necrotic (X = its CR); save:Every 10 spirits eaten: DC 10 WIS save; utility:Failed the WIS save by 5+: 2 exhaustion levels; utility:Failed the WIS save by 10+: 3 exhaustion levels; utility:Absorb a cursed spirit (1 CE, action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/cursed-spirit-absorption_xSoW2QmMDoKA0mY2.json) |
 | Curse Infused Spirits | 3 | heal:Sacrifice a spirit: reduce damage (X CE) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/curse-infused-spirits_sJ7cTapmdLmiABwi.json) |
 | Perfect Control | 6 | utility:Summon cursed spirit (bonus action) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/perfect-control_W0HmlfoJxTJqDsPv.json) |
 | Maximum: Uzumaki | 11 | save:Uzumaki (2+ spirits) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/maximum-uzumaki_GcIm0q24VQZQPjMl.json) |

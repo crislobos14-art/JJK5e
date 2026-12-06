@@ -19,7 +19,7 @@
    "5vgr5IVvwIXwGnMd": {
     "_id": "5vgr5IVvwIXwGnMd",
     "type": "utility",
-    "name": "Absorb a cursed spirit (1 CE, action/reaction)",
+    "name": "Absorb a cursed spirit (1 CE, reaction)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -311,6 +311,45 @@
       "onSave": false
      }
     ]
+   },
+   "AbsorbAsAction01": {
+    "_id": "AbsorbAsAction01",
+    "type": "utility",
+    "name": "Absorb a cursed spirit (1 CE, action)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "A cursed spirit at 0 HP, or CR below your proficiency bonus",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "120",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -356,14 +395,15 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "5vgr5IVvwIXwGnMd": 1
+    "5vgr5IVvwIXwGnMd": 1,
+    "AbsorbAsAction01": 1
    },
    "technique": "Cursed Spirit Manipulation",
    "level": 1,
    "spellFrom": "feat",
    "automationNotes": "Absorb (target the spirit): the module checks 0 HP or CR below your proficiency bonus, rolls the CON save when its CR is above your level (DC 5 + CR, −CE mod with Perfect Control; failure: 2 exhaustion and CR d12 necrotic), keeps the orb in your Cursed spirits reserve (JJK panel) and makes the Wisdom save every 10 spirits (20 with Perfect Control). Summon from the reserve: CE = its CR, within 10 ft. A spirit at 0 HP is exorcised for good.",
    "automation": "automated",
-   "rev": "b66e96de2d",
+   "rev": "e9c9fe7014",
    "failBy": {
     "yKFbVQCowOIuMszh": [
      {

@@ -24,28 +24,46 @@
    "H7wfIq4qbug7hJOX": {
     "_id": "H7wfIq4qbug7hJOX",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Bonus Action (1+ CE): fly 60 ft, CE mod rounds per CE",
     "sort": 0,
     "activation": {
-     "type": "action",
+     "type": "bonus",
      "value": 1,
-     "condition": ""
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "max(1, @jjk.cemod)"
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self",
+      "count": ""
+     },
+     "template": {},
+     "override": true,
+     "prompt": false
+    },
     "duration": {
-     "value": "6",
-     "units": "round",
-     "concentration": false
-    }
+     "value": "",
+     "units": "inst",
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ShootingStarFly1",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -56,7 +74,7 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "H7wfIq4qbug7hJOX": 2
+    "H7wfIq4qbug7hJOX": 1
    },
    "prereq": {
     "features": [
@@ -68,10 +86,48 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "11f25344a9"
+   "rev": "0700874aad",
+   "ceSteps": {
+    "H7wfIq4qbug7hJOX": 1
+   }
   }
  },
  "folder": "4qq7EY8SFVGjnL4g",
  "sort": 200,
- "_key": "!items!ReMXNeMg9fvewRn1"
+ "_key": "!items!ReMXNeMg9fvewRn1",
+ "effects": [
+  {
+   "_id": "ShootingStarFly1",
+   "name": "Shooting Star",
+   "img": "modules/jjk5e/icons/techniques/disaster-flames.svg",
+   "type": "base",
+   "changes": [
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "60",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.hover",
+     "mode": 5,
+     "value": "true",
+     "priority": 20
+    }
+   ],
+   "disabled": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "transfer": false,
+   "statuses": [],
+   "flags": {
+    "jjk5e": {
+     "durationPerScaling": "cemod"
+    }
+   },
+   "_key": "!items.effects!ReMXNeMg9fvewRn1.ShootingStarFly1"
+  }
+ ]
 }

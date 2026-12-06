@@ -14737,7 +14737,9 @@ function resolveOverTimeDC(effect, data) {
   }
   if (effect.flags?.jjk5e?.durationPerScaling) {
     // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
-    const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
+    // "cemod": rounds equal to the caster's CE modifier per CE spent (Shooting Star).
+    const per = effect.flags.jjk5e.durationPerScaling === "cemod" ? originCEMod(effect) : Number(effect.flags.jjk5e.durationPerScaling);
+    const rounds = Math.max(1, Number(per) || 1) * Math.max(1, originScaling(effect));
     if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
     else upd["duration.rounds"] = rounds;
   }
@@ -19570,6 +19572,7 @@ async function spendMimicryUse(actor, itemId, message, usedItem) {
 /* ---- Cursed Spirit Manipulation: absorb, keep, summon and spend cursed spirits ---- */
 const SPIRIT_FOLDER = "JJK: Cursed Spirits";
 const SPIRIT_ABSORB = "5vgr5IVvwIXwGnMd";
+const SPIRIT_ABSORB_ACTION = "AbsorbAsAction01"; // the same absorption taken as an action (V.6: action or reaction)
 const SPIRIT_SUMMON_BONUS = "oBmcLc9J65fFoJg4";
 const UZUMAKI = "21BCJjjeljm7BkO9";
 const hasSpiritManipulation = (actor) => !!actor?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Cursed Spirit Manipulation");
@@ -19786,7 +19789,7 @@ for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "de
 Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || activity?.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
-  if (activity.id === SPIRIT_ABSORB) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
+  if (activity.id === SPIRIT_ABSORB || activity.id === SPIRIT_ABSORB_ACTION) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
   else if (activity.id === SPIRIT_SUMMON_BONUS) openSpiritReserve(actor)?.catch?.((err) => reportError("cursed spirits", err));
   else if (activity.id === UZUMAKI && usageConfig?.jjk5eUzumaki?.length) {
     viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: usageConfig.jjk5eUzumaki }).catch((err) => reportError("uzumaki", err));
