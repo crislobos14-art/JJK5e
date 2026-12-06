@@ -468,10 +468,10 @@ Revisión de las 505 entradas de técnicas y dotes de técnica (1288 actividades
 |---|---|---|
 | Technique Extermination — Technique Ignition | Una criatura no dispuesta debe salvar EM y repetir la salvación al inicio de su turno; no había salvación. | Actividad de salvación de EM (4 EM, 60 pies) con el efecto y su repetición por turno. |
 | Limitless — Spatial Skirmishing | Con Red en el puño, salvación de FUE o sale despedido; faltaba. | Actividad de salvación de FUE al impactar. |
-| Comedy — Slow Dance | La repetición era de SAB; el manual dice salvación de EM. | `saveAbility=JJKCESAVE`. |
+| Boogie Woogie — Slow Dance | La repetición era de SAB; el manual dice salvación de EM. | `saveAbility=JJKCESAVE`. |
 | Straw Doll — Nail Volley | El cono es 10 pies × clavos; la plantilla quedaba en 10. | `radiusPerStep` de 10 pies por clavo. |
-| Sky Manipulation — Ascetic Void | Curación de 2 × mod. de EM al inicio del turno volando; faltaba. | Actividad de curación. |
-| Dragon Pulse (dote) | 5 PG temporales por criatura que falla; faltaba. | Actividad de PG temporales escalable. |
+| Dragon Vein — Ascetic Void | Curación de 2 × mod. de EM al inicio del turno volando; faltaba. | Actividad de curación. |
+| Dragon Vein — Maximum: Dragon Pulse (dote) | 5 PG temporales por criatura que falla; faltaba. | Actividad de PG temporales escalable. |
 | Esoteric Art — Impasto Canvas | Terreno difícil de 15 pies de radio sin plantilla. | Plantilla de 15 pies. |
 
 Sin cambio tras revisarlos: condiciones (los avisos eran de frases que no aplican la condición), daño de Resonance, Air Bomber y Nail Volley (el manual no da tipo o remite a otra técnica), robo de vida de Claws y la curación de Merciful Shadow (dependen del daño hecho: el DJ usa la tarjeta de curación).
