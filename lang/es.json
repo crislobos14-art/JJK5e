@@ -859,6 +859,10 @@
       "transfigOffer": {
         "Name": "Preguntar antes de transfigurar",
         "Hint": "Cuando Idle Transfiguration deja a una criatura a 0 PG, el jugador del lanzador recibe una tarjeta en el chat para transfigurarla (en lugar de que ocurra al instante)."
+      },
+      "nativeMidiFlags": {
+        "Name": "Banderas de efectos sin Midi-QOL",
+        "Hint": "Sin Midi-QOL, los efectos JJK que dan ventaja o desventaja, fallo automático, críticos contra un objetivo o reducción de daño (banderas de Midi) se aplican a las tiradas nativas de D&D 5e. Desactivado: no hacen nada hasta activar Midi-QOL."
       }
     },
     "Feats": {
@@ -1914,7 +1918,7 @@
       "Issue": {
         "midi-missing": {
           "Title": "Midi-QOL no está activo",
-          "Detail": "JJK 5e lo necesita para automatizar ataques, salvaciones, Black Flash y el sure-hit de los dominios."
+          "Detail": "Opcional. JJK 5e funciona con D&D 5e nativo: el módulo se encarga de los costes de EM, los efectos por turno, las ventajas y la reducción de daño de los efectos, y el impacto garantizado. Activa Midi-QOL solo si quieres su automatización completa."
         },
         "dae-missing": {
           "Title": "DAE no está activo",
@@ -1952,10 +1956,6 @@
           "Title": "Theatre Inserts no está verificado en Foundry 14",
           "Detail": "Su página lo marca verificado solo hasta Foundry 13. VN Talker es una alternativa verificada en 14."
         },
-        "tah-system": {
-          "Title": "Falta Token Action HUD D&D 5e",
-          "Detail": "Token Action HUD Core necesita el módulo del sistema para mostrar acciones, incluido el grupo JJK."
-        },
         "domain-stuck": {
           "Title": "Dominios marcados como abiertos sin efecto",
           "Detail": "Estos personajes figuran con el dominio abierto pero no tienen el efecto: {list}."
@@ -1991,6 +1991,18 @@
         "barriers": {
           "Title": "Barreras que reparar",
           "Detail": "Escenas con barreras destruidas o caducadas aún activas, sin dibujo o sin propietario: {list}."
+        },
+        "midi-dnd5e-61": {
+          "Title": "Midi-QOL 14.7 exige dnd5e 6.1",
+          "Detail": "Midi-QOL {midi} exige dnd5e 6.1 o superior y este mundo usa {dnd5e}. Actualiza dnd5e o instala Midi-QOL 14.6.15."
+        },
+        "dae-old": {
+          "Title": "DAE es demasiado antiguo para este Midi-QOL",
+          "Detail": "Midi-QOL 14.7.2 exige DAE 14.6.11 o superior; este mundo tiene DAE {dae}."
+        },
+        "bg3-core": {
+          "Title": "Falta BG3 Inspired HUD – Core",
+          "Detail": "BG3 Inspired HUD – D&D5e necesita su módulo Core (bg3-hud-core) para mostrar el HUD."
         }
       },
       "Repair": "Reparar"
@@ -2752,6 +2764,11 @@
     },
     "Warstaff": {
       "NeedSeconds": "Selecciona una criatura de la que veas al menos {need} s de futuro (paneles de manga de tus golpes con el Warstaff)."
+    },
+    "MidiNative": {
+      "AttackFails": "El ataque de {name} falla automáticamente (lo impone un efecto).",
+      "SaveFails": "{name} falla automáticamente esta salvación (lo impone un efecto).",
+      "DeathSaveFails": "{name} falla automáticamente esta salvación contra la muerte (lo impone un efecto)."
     }
   }
 }

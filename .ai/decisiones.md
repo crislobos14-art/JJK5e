@@ -269,3 +269,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - **Tope de escalado (dnd5e 6.1):** `consumption.scaling.max` es el valor (1 + EM extra); `outputScalingLimit` lo convierte en pasos. Corregidos los topes de 14 actividades; Black Box queda para Codex.
 - **Tope de escalado (dnd5e 6.1):** `consumption.scaling.max` es el valor (1 + EM extra); `outputScalingLimit` lo convierte en pasos. Corregidos los topes de 15 actividades, Glass Weakening incluida.
 - **Auditoría global, lote 5:** Absorption/Annihilation como acción o reacción; Shooting Star (Disaster Flames) acción adicional con vuelo por EM; `durationPerScaling: "cemod"`.
+- **Midi-QOL opcional (2026-12):** Midi-QOL y DAE pasan a `recommends`. Sin Midi, `scripts/jjk-midi-native.mjs` aplica las banderas `flags.midi-qol.*` de los efectos a las tiradas nativas (ajuste `nativeMidiFlags`). HUD recomendado: BG3 Inspired HUD – D&D5e en lugar de Argon y Token Action HUD.
