@@ -93,6 +93,77 @@
       }
      ]
     }
+   },
+   "SkirmishRedSave1": {
+    "_id": "SkirmishRedSave1",
+    "type": "save",
+    "name": "Red on the fist (on hit): STR or launched like Reversal Red",
+    "img": "modules/jjk5e/icons/techniques/limitless.svg",
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "On a hit with the Red-imbued unarmed strike",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "concentration": false,
+     "override": true
+    },
+    "effects": [],
+    "range": {
+     "units": "touch",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "template": {},
+     "override": true,
+     "prompt": true
+    },
+    "save": {
+     "ability": [
+      "str"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "description": {
+     "chatFlavor": ""
+    },
+    "sort": 0,
+    "uses": {
+     "spent": 0,
+     "recovery": []
+    },
+    "visibility": {
+     "identifier": "",
+     "level": {
+      "min": null,
+      "max": null
+     },
+     "requireAttunement": false,
+     "requireIdentification": false,
+     "requireMagic": false
+    }
    }
   }
  },
@@ -110,7 +181,7 @@
    ],
    "automationNotes": "Roll with advantage; apply the Lapse Blue pull from Lapse Blue on a hit.",
    "automation": "partial",
-   "rev": "a8f309b6b4",
+   "rev": "ab419141f7",
    "ceCosts": {
     "uOweOCwhKYX1KgkR": 1
    },

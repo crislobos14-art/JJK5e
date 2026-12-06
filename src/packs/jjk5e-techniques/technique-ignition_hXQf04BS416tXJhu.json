@@ -59,13 +59,67 @@
       "onSave": false
      }
     ]
+   },
+   "IgnitionUnwil001": {
+    "_id": "IgnitionUnwil001",
+    "type": "save",
+    "name": "Bonus Action (4 CE): unwilling creature (CE save)",
+    "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "effects": [
+     {
+      "_id": "IgnitedUnwilling",
+      "onSave": false
+     }
+    ],
+    "save": {
+     "ability": [
+      "wis",
+      "cha"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "E92xM6bYUV79BRkT": 4
+    "E92xM6bYUV79BRkT": 4,
+    "IgnitionUnwil001": 4
    },
    "technique": "Technique Extermination",
    "reversal": true,
@@ -83,7 +137,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "6c98792dc4"
+   "rev": "6c298707a0"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -122,6 +176,45 @@
     }
    },
    "_key": "!items.effects!hXQf04BS416tXJhu.kWBcJyxJ6Fq8Yduc"
+  },
+  {
+   "_id": "IgnitedUnwilling",
+   "name": "Ignited (unwilling)",
+   "img": "modules/jjk5e/icons/techniques/technique-extermination.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Technique damage dice +1 tier (by hand) and + caster's CE mod. Afterwards: Extinguishment effects.</p>",
+   "changes": [
+    {
+     "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "+ JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.damage",
+     "mode": 2,
+     "value": "+ JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, saveAbility=JJKCESAVE, saveDC=JJKORIGINDC, label=Technique Ignition",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Technique Extermination"
+    }
+   },
+   "_key": "!items.effects!hXQf04BS416tXJhu.IgnitedUnwilling"
   }
  ]
 }

@@ -67,6 +67,61 @@
       "onSave": false
      }
     ]
+   },
+   "AsceticVoidHeal1": {
+    "_id": "AsceticVoidHeal1",
+    "type": "heal",
+    "name": "Start of your turn while flying: regain 2 × CE mod HP",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "Start of your turn, flying, at least 1 HP",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "template": {},
+     "override": true,
+     "prompt": false
+    },
+    "effects": [],
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "2 * @jjk.cemod"
+     },
+     "scaling": {
+      "mode": "whole",
+      "number": null,
+      "formula": ""
+     }
+    }
    }
   }
  },
@@ -91,7 +146,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "83f3da0069"
+   "rev": "e7f981bb84"
   }
  },
  "folder": "sHDJB680OC5pd1by",

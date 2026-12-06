@@ -188,9 +188,17 @@
     },
     "target": {
      "affects": {
-      "type": "self"
+      "type": "space"
      },
-     "override": true
+     "template": {
+      "type": "radius",
+      "size": "15",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "override": true,
+     "prompt": true
     },
     "effects": []
    },
@@ -492,7 +500,7 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "0962d91dc1",
+   "rev": "63aefa48ef",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [

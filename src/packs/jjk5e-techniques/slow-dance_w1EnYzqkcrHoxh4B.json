@@ -175,7 +175,7 @@
    },
    "automationNotes": "Targets: yourself and two other creatures or objects.",
    "automation": "automated",
-   "rev": "a0a41475d9"
+   "rev": "c4f0f3267f"
   }
  },
  "effects": [
@@ -191,7 +191,7 @@
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
      "priority": 20,
-     "value": "turn=end, saveAbility=wis, saveDC=JJKORIGINDC, saveCount=1-, label=\"Slow Dance\""
+     "value": "turn=end, saveAbility=JJKCESAVE, saveDC=JJKORIGINDC, saveCount=1-, label=\"Slow Dance\""
     }
    ],
    "transfer": false,
