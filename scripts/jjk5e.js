@@ -6131,7 +6131,9 @@ async function applyDowned(actor) {
   if (typeof AE?.fromStatusEffect !== "function") return;
   const effect = await AE.fromStatusEffect(plan.apply);
   effect.updateSource({ flags: { jjk5e: { autoDowned: true }, dnd5e: { autoDowned: true }, ...(plan.apply === "dead" ? { core: { overlay: true } } : {}) } });
-  await AE.create(effect.toObject(), { parent: actor, keepId: true });
+  // Foundry 14.371 refuses keepId when that id already exists: a status toggled by hand keeps the same id.
+  const keepId = !actor.effects?.get?.(effect.id);
+  await AE.create(effect.toObject(), { parent: actor, keepId });
   if (plan.apply === "dead") {
     for (const combat of game.combats ?? []) for (const c of combat.combatants ?? []) {
       if (c.actor === actor && !c.defeated) await c.update({ defeated: true }).catch(() => null);
@@ -6673,10 +6675,9 @@ Hooks.once("ready", async () => {
   }
   registerActivityHooks();
   registerPassiveHooks();
-  if (game.user.isGM) {
-    const inactive = ["midi-qol", "dae"].filter(id => !game.modules.get(id)?.active);
-    if (inactive.length) ui.notifications.warn(t("Notify.EnableModules", { list: inactive.join(", ") }));
-  }
+  // Midi-QOL and DAE are optional: only DAE is asked for, and only when Midi-QOL is on.
+  if (game.user.isGM && midiActive() && !game.modules.get("dae")?.active)
+    ui.notifications.warn(t("Notify.EnableModules", { list: "dae" }));
 
   Hooks.on("dnd5e.advancementManagerComplete", async (manager) => {
     const actor = manager?.actor;
@@ -7602,7 +7603,12 @@ function tokenDistance(a, b) {
   if (!a || !b) return NaN;
   const M = globalThis.MidiQOL;
   try {
-    if (typeof M?.computeDistance === "function") return M.computeDistance(a, b, { wallsBlock: true });
+    if (typeof M?.computeDistance === "function") {
+      // Midi-QOL 14.7: -1 when walls block (out of reach), Infinity when it can't measure (use the grid).
+      const d = M.computeDistance(a, b, { wallsBlock: true });
+      if (d === -1) return Infinity;
+      if (Number.isFinite(d)) return d;
+    }
   } catch { /* fall through to the grid measure */ }
   try {
     const path = canvas.grid.measurePath([a.center, b.center]);
@@ -10375,7 +10381,8 @@ Hooks.once("ready", () => {
   });
   Hooks.on("midi-qol.preTargetDamageApplication", (_target, { item, damageItem } = {}) => {
     // Keep the source in the Midi damage options passed to the applying GM and to its damage card.
-    const midi = damageItem?.calcDamageOptions?.midi;
+    // Midi-QOL 14.7 renamed calcDamageOptions to options (the old name is a deprecated alias until 14.9).
+    const midi = (damageItem?.options ?? damageItem?.calcDamageOptions)?.midi;
     if (midi && item?.uuid && rctHealingItem(item)) midi.jjk5eHealingItemUuid = item.uuid;
   });
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {

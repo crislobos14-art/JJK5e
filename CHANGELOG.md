@@ -1,4 +1,10 @@
 # Changelog
+## Sin publicar - Foundry 14.371, Midi-QOL 14.7.2 opcional y BG3 Inspired HUD
+- **Midi-QOL y DAE pasan a ser opcionales.** El módulo funciona con D&D 5e nativo. Sin Midi-QOL, las banderas de Midi de los efectos JJK se aplican a las tiradas nativas: ventaja y desventaja (incluidas las que el objetivo concede), fallo automático, crítico contra un objetivo y reducción de daño. Lo controla el ajuste *Banderas de efectos sin Midi-QOL*. Siguen siendo solo de Midi: superSaver, magicResistance, max.damage, ignoreCover y grants.disadvantage.save. Al arrancar y en la revisión de salud ya no se exige Midi-QOL; DAE solo se pide si Midi-QOL está activo.
+- **Midi-QOL 14.7.2 (verificado) y DAE 14.6.11.** La distancia de Midi trata -1 (muros) como fuera de alcance e Infinity (no medible) como medida de rejilla. La opción de daño usa `options` en lugar del alias obsoleto `calcDamageOptions`. La revisión de salud avisa si Midi 14.7 corre sin dnd5e 6.1 o con DAE anterior a 14.6.11.
+- **Foundry 14.371 (verificado) y dnd5e 6.1.2.** Marcar a una criatura como derribada o muerta ya no repite un id de efecto existente, que Foundry 14.371 rechaza con `keepId`.
+- **HUD.** Se recomienda BG3 Inspired HUD – D&D5e (con su Core) en lugar de Argon y Token Action HUD. Los puentes de Argon y Token Action HUD siguen activos para quien ya los use. Quench recomendado en 0.10.0.
+
 ## 2.32.2 - Revisión de la auditoría de técnicas
 - **Inverse y Power Inversion.** El daño recalculado se aplica a los PG usando la característica de EM elegida. Los componentes de curación, PG temporales y máximo de PG se conservan.
 - **Fate, Star Rage y Cursed Circuitry.** Strong Destiny, Virtual Mass y Circuit Breaker actualizan la duración con los campos de Foundry 14. Los efectos caducados dejan de contar como requisitos o bloqueos para las actividades.

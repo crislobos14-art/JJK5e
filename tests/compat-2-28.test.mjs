@@ -120,3 +120,13 @@ test("2.28.1: a GM-only vow gets a GM-only (secret) Calendaria note", () => {
   const [p] = X.jjkCalendarEvents({ vows: [{ id: "p", active: true, visibility: "public", duration: { seconds: 60, since: 0 } }] });
   assert.equal(p.visibility, "visible");
 });
+
+test("Midi-QOL and DAE are optional; BG3 Inspired HUD replaces Argon and Token Action HUD in the recommendations", () => {
+  const m = JSON.parse(fs.readFileSync("module.json"));
+  const rec = (m.relationships?.recommends ?? []).map((r) => r.id);
+  assert.deepEqual(m.relationships?.requires ?? [], []);
+  for (const id of ["midi-qol", "dae", "bg3-hud-dnd5e", "quench"]) assert.ok(rec.includes(id), `${id} recommended`);
+  for (const id of ["enhancedcombathud-dnd5e", "token-action-hud-dnd5e"]) assert.ok(!rec.includes(id), `${id} not recommended`);
+  assert.equal(m.compatibility.verified, "14.371");
+  assert.equal(m.relationships.recommends.find((r) => r.id === "midi-qol").compatibility.verified, "14.7.2");
+});

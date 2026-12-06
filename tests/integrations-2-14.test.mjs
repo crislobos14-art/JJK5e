@@ -50,12 +50,20 @@ test("versions compare by number and compatibility issues follow the published r
   assert.ok(ids(env({ "midi-qol": "14.6.4" })).includes("dae-missing"));
   const tx = setup.compatibilityIssues(env({ "midi-qol": "14.6.4", dae: "1" }, { settings: { transactionalCE: true } })).find((i) => i.id === "transactional-libwrapper");
   assert.deepEqual(tx.fix, { transactionalCE: false });
-  assert.ok(ids(env({ "midi-qol": "14.6.4", dae: "1", "token-action-hud-core": "2.1.1" })).includes("tah-system"));
+  assert.ok(ids(env({ "midi-qol": "14.6.4", dae: "1", "bg3-hud-dnd5e": "0.8.0" })).includes("bg3-core"));
+  assert.ok(!ids(env({ "midi-qol": "14.6.4", dae: "1", "bg3-hud-dnd5e": "0.8.0", "bg3-hud-core": "0.8.0" })).includes("bg3-core"));
+  // Midi-QOL is optional: its absence is information, not an error.
+  const none = setup.compatibilityIssues(env({}));
+  assert.equal(none.find((i) => i.id === "midi-missing")?.severity, "info");
+  assert.ok(!none.some((i) => i.id === "dae-missing"));
+  assert.ok(ids(env({ "midi-qol": "14.7.2", dae: "14.6.11" }, { dnd5e: "6.0.6" })).includes("midi-dnd5e-61"));
+  assert.ok(ids(env({ "midi-qol": "14.7.2", dae: "14.6.10" })).includes("dae-old"));
+  assert.deepEqual(ids(env({ "midi-qol": "14.7.2", dae: "14.6.11", sequencer: "4.2.0", JB2A_DnD5e: "0.9.4" }, { foundry: "14.371", dnd5e: "6.1.2" })), []);
 });
 
 test("every health issue and what's-new entry has text in both languages", () => {
   const issueIds = ["midi-missing", "dae-missing", "midi-dnd5e", "midi-foundry", "transactional-libwrapper", "sequencer-missing", "jb2a-missing",
-    "fxmaster-missing", "tokenmagic-missing", "theatre-v14", "tah-system", "domain-stuck", "domain-leftovers", "ce-pending", "items-outdated", "pool-missing",
+    "fxmaster-missing", "tokenmagic-missing", "theatre-v14", "bg3-core", "midi-dnd5e-61", "dae-old", "domain-stuck", "domain-leftovers", "ce-pending", "items-outdated", "pool-missing",
     "summons", "vows", "breakthroughs", "barriers"];
   const code = src("scripts/jjk-setup.mjs");
   for (const id of new Set([...code.matchAll(/id: "([a-z0-9-]+)", severity/g)].map((m) => m[1]))) assert.ok(issueIds.includes(id), `issue ${id} not covered`);

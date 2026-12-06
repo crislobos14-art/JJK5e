@@ -586,7 +586,8 @@ Hooks.once("ready",() => {
     updateTurn();updateDock();if(panel&&["hud","gm"].includes(activeTab))drawPanel(true); }); };
   for(const h of ["updateCombat","combatStart","combatTurn","deleteCombat","controlToken","updateToken","canvasReady","createCombatant","updateCombatant","deleteCombatant"]) Hooks.on(h,turnChanged);
   if (game.user.isGM) {
-    const missing=["midi-qol","dae"].filter(id=>!game.modules.get(id)?.active);
+    // Midi-QOL is optional; DAE is only missing when Midi-QOL is on.
+    const missing=game.modules.get("midi-qol")?.active&&!game.modules.get("dae")?.active?["dae"]:[];
     if(missing.length)record("modules","critical",null,{missing:missing.join(", ")});
   }
   if(api()) api().sealedInk={open, getLocalHistory:()=>history.filter(n=>!n.actor||visible(n.actor)).map(n=>({id:n.id,key:n.key,text:n.text,time:n.time,actorUuid:n.actor?.uuid}))};

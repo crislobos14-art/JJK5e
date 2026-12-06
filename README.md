@@ -5,35 +5,36 @@ Content is in English, as in the original document.
 
 ## Requirements
 
-Foundry VTT **14.368+** (verified 14.370). Pick the dnd5e / Midi-QOL / DAE set that matches your Foundry build:
+Foundry VTT **14.368+** (verified 14.371) and dnd5e 5.3+ (verified 6.1.2). **Midi-QOL and DAE are optional**: without them the
+module runs on native D&D 5e (CE costs, turn effects, advantage/disadvantage and damage reduction flags, domain sure-hit).
+If you want Midi-QOL's full automation, pick the dnd5e / Midi-QOL / DAE set that matches your Foundry build:
 
 | Foundry | dnd5e | Midi-QOL | DAE | How to install Midi/DAE |
 |---|---|---|---|---|
 | **14.368** | 5.3.x | 14.0.20 | 14.0.22 | Foundry's package browser (default listing) |
 | 14.369+ | 6.0.6–6.0.x | 14.6.x | 14.6.7+ | Manifest `https://github.com/tposney/midi-qol/releases/download/v14.6.15/module.json` (and DAE `latest-dnd6`) |
-| 14.369+ | 6.1.x | 14.7.0+ | 14.6.10+ | Manifests `…/midi-qol/releases/download/latest-dnd6/module.json` and `…/dae/releases/download/latest-dnd6/module.json` |
+| 14.369+ | 6.1.x | 14.7.2+ (verified 14.7.2) | 14.6.11+ | Manifests `…/midi-qol/releases/download/latest-dnd6/module.json` and `…/dae/releases/download/latest-dnd6/module.json` |
 
 On **Foundry 14.368** dnd5e 6.1 can't be used with Midi-QOL (every Midi build for dnd5e 6.0.6+ needs 14.369), so stay on
 **dnd5e 5.3.x**. The module's data and code work on both dnd5e 5.3 and 6.x.
 
 - Optional (Foundry 14): Sequencer 4.3, JB2A 0.9.4, Automated Animations 8.0.7, Token Magic FX 0.8.4, FXMaster 8.4,
-  Dice So Nice 6.4, Visual Active Effects 14.0.3, Bar Brawl 1.9.4, Token Action HUD D&D 5e 2.2 (needs Token Action HUD
-  Core 2.1 and socketlib).
+  Dice So Nice 6.4, Visual Active Effects 14.0.3, Bar Brawl 1.9.4, BG3 Inspired HUD – D&D5e 0.8 (needs BG3 Inspired
+  HUD – Core 0.8), Quench 0.10 (in-world tests).
 - **Times Up** has no Foundry 14 build and isn't needed.
 
 ## Optional modules and automation
 
-The JJK GM integration report shows whether the modules below are active and which versions are present. Detection is separate from live compatibility testing. Keep Midi-QOL and JJK's native activity flow in charge of JJK technique costs, targets, damage and effects.
+The JJK GM integration report shows whether the modules below are active and which versions are present. Detection is separate from live compatibility testing. Keep JJK's native activity flow (and Midi-QOL, when active) in charge of JJK technique costs, targets, damage and effects.
 
 | Module | JJK behavior | Live acceptance check |
 |---|---|---|
-| Token Action HUD Core / D&D 5e | Use the native D&D 5e activity entry. JJK adds a **JJK** group under Features (JJK panel with current CE, Maximum Output, clear Reduced Output, domain HUD and close, and the GM's group save). It does not register another attack or CE payment handler. | Use one fixed-cost technique, then cancel a second use. Verify one roll, one successful payment and no second debit. |
+| BG3 Inspired HUD – D&D5e (+ Core) | Recommended action HUD. It lists the actor's techniques and CE abilities as dnd5e activities, so each use goes through the JJK CE payment once. Install **BG3 Inspired HUD – Core** too. | Use one fixed-cost technique from the HUD, then cancel a second use. Verify one roll, one payment and no second debit. |
 | Tidy 5e Sheets | Its sheet extension calls the existing JJK header control for owned character sheets. | Open and rerender a character as owner and as observer; verify the control appears once for the owner. |
 | Quick Insert | The Sealed Ink Reference tab can open Quick Insert with the current query. The JJK search remains available. | Search with both tools as a player and verify documents without permission remain unavailable. |
 | Carousel Combat Tracker | Both displays can read Foundry initiative. Each portrait shows the JJK CE meter and the domain countdown. JJK does not add an alternate turn advancement handler. | Advance initiative with a domain active; verify one turn change and one JJK state update. |
-| Monk's TokenBar | *Request a group save* (GM center, Token Action HUD) asks the targeted tokens through Monk's TokenBar; without it, JJK posts a chat card with the dnd5e save button. Use Midi's activity card for saves whose results must drive JJK damage or effects. | Verify an independent contested check does not apply a second JJK save or effect. |
+| Monk's TokenBar | *Request a group save* (GM center) asks the targeted tokens through Monk's TokenBar; without it, JJK posts a chat card with the dnd5e save button. Use Midi's activity card for saves whose results must drive JJK damage or effects. | Verify an independent contested check does not apply a second JJK save or effect. |
 | Monk's Enhanced Journal / Forien's Quest Log | Use companion journals with mission links. JJK does not synchronize objective or reward state into these modules. Check the supported Foundry version before enabling them. | Open a mission as GM and player; verify that each sees only the intended journal material. |
-| Argon Combat HUD (D&D 5e) | The selected token's portrait panel shows the JJK CE meter. | Select an owned sorcerer, spend CE and verify the meter updates once. |
 | Item Piles / Item Piles: D&D 5e | Use for ordinary loot. Actor-bound JJK resources and linked summon or storage records are not integrated with its transfers. | Transfer an ordinary consumable and verify quantity and ownership, then confirm JJK actor resources are unchanged. |
 
 ## Installation
@@ -440,9 +441,10 @@ The glyphs inside the module's icon seals (`icons/`) come from **Font Awesome Fr
 - **Token HUD**: yin-yang button with current CE — click opens the panel, right click −1 CE, Shift+right click +1 CE.
 
 ### Recommended modules (Foundry 14)
-Sequencer + JB2A (animations), Dice So Nice, Visual Active Effects, Bar Brawl, Token Action HUD D&D 5e,
-Monk's TokenBar, Argon Combat HUD, Carousel Combat Tracker, Tidy 5e Sheets, FXMaster and Automated Animations complement
-the required combat modules.
+Sequencer + JB2A (animations), Dice So Nice, Visual Active Effects, Bar Brawl, BG3 Inspired HUD – D&D5e (with its Core),
+Monk's TokenBar, Carousel Combat Tracker, Tidy 5e Sheets, FXMaster and Automated Animations. Midi-QOL + DAE add full combat
+automation but are not required. Token Action HUD and Argon still get the JJK group and CE meter if you already use them,
+but they are no longer recommended.
 
 ### Setup and health check (2.14)
 - **Set up JJK 5e** (module settings, GM center): a three-question quick setup (automation, visuals, CE visibility) and
