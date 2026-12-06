@@ -246,7 +246,7 @@ test("Maximum Output validates an eligible activity and does not penalize failed
   await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
     flags: { jjk5e: { technique: "Test", ceCosts: { beam: 4 }, ceSteps: { beam: 1 } } },
     system: { activities: { beam: { id: "beam", name: "Beam", type: "attack", range: { units: "ft", value: "15" },
-      consumption: { scaling: { allowed: true, max: "@abilities.wis.mod" } } } } }
+      consumption: { scaling: { allowed: true, max: "1 + @abilities.wis.mod" } } } } }
   }]);
   env.game.combat = { id: "C", round: 1 };
   env.prompts.push({ activity: "0", base: 5, benefit: "range", value: 0, rounds: 2 });
@@ -267,7 +267,7 @@ test("Maximum Output range and duration launch the chosen native activity with a
   const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
     flags: { jjk5e: { technique: "Test", ceCosts: { beam: 5 }, ceSteps: { beam: 1 } } },
     system: { activities: { beam: { id: "beam", type: "attack", range: { units: "ft", value: "15" },
-      duration: { units: "minute", value: "1" }, consumption: { scaling: { allowed: true, max: "2" } } } } }
+      duration: { units: "minute", value: "1" }, consumption: { scaling: { allowed: true, max: "3" } } } } }
   }]);
   const original = item.system.activities.beam;
   const updates = {};
@@ -312,7 +312,7 @@ test("The transactional CE authority verifies Maximum Output scaling and refunds
   const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
     flags: { jjk5e: { technique: "Test", ceCosts: { beam: 5 }, ceSteps: { beam: 1 } } },
     system: { activities: { beam: { id: "beam", type: "attack", range: { units: "ft", value: "15" },
-      consumption: { scaling: { allowed: true, max: "2" } } } } }
+      consumption: { scaling: { allowed: true, max: "3" } } } } }
   }]);
   const payload = { id: "max1", actorUuid: actor.uuid, itemId: item.id, activityId: "beam", scaling: 1, maximumBenefit: "range" };
   const send = (operation, data) => J.handleCEAuthority({ operation, payload: data }, { user: env.game.user });
@@ -329,15 +329,15 @@ test("Reduced Output applies tier, reach, duration and variable-cost limits to t
   await actor.update({ "system.abilities.wis.value": 20 });
   const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Test technique", type: "feat",
     flags: { jjk5e: { technique: "Test", ceCosts: { blast: 2 }, ceSteps: { blast: 2 } } },
-    system: { activities: { blast: { id: "blast", consumption: { scaling: { allowed: true, max: "@abilities.wis.mod" } } } } }
+    system: { activities: { blast: { id: "blast", consumption: { scaling: { allowed: true, max: "1 + @abilities.wis.mod" } } } } }
   }]);
   const changes = {};
-  const subject = { id: "blast", item, actor, type: "attack", consumption: { scaling: { allowed: true, max: "@abilities.wis.mod" } },
+  const subject = { id: "blast", item, actor, type: "attack", consumption: { scaling: { allowed: true, max: "1 + @abilities.wis.mod" } },
     range: { value: "15", units: "ft" }, target: { template: { size: "25", units: "ft", type: "radius" } },
     duration: { value: "1", units: "minute" }, updateSource: value => Object.assign(changes, value) };
   await J.setReducedOutput(actor, 8);
   J.prepareReducedOutput(actor, subject);
-  assert.deepEqual(changes, { "consumption.scaling.max": "1", "range.value": "7", "target.template.size": "12",
+  assert.deepEqual(changes, { "consumption.scaling.max": "2", "range.value": "7", "target.template.size": "12",
     "duration.value": "5", "duration.units": "round" });
   assert.equal(J.validActivityCE(actor, subject, { scaling: 1 }), true);
   assert.equal(J.validActivityCE(actor, subject, { scaling: 2 }), false, "within spend cap, but exceeds variable range");

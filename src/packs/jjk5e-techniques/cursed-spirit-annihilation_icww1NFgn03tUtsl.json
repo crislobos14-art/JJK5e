@@ -74,6 +74,61 @@
       "onSave": false
      }
     ]
+   },
+   "AnnihilateAction": {
+    "_id": "AnnihilateAction",
+    "type": "save",
+    "name": "Action",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "CE = half the spirit's CR (rounded up); only if its HP ≤ 4 × CE mod × prof",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": ""
+     }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "NxPScll2f5CgjgtX",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -95,13 +150,15 @@
     ]
    },
    "ceCosts": {
-    "iDDMRSZhS7reJKiU": 1
+    "iDDMRSZhS7reJKiU": 1,
+    "AnnihilateAction": 1
    },
    "ceSteps": {
-    "iDDMRSZhS7reJKiU": 1
+    "iDDMRSZhS7reJKiU": 1,
+    "AnnihilateAction": 1
    },
    "automation": "automated",
-   "rev": "1b82035fb4"
+   "rev": "c5717b6d7d"
   }
  },
  "folder": "sHDJB680OC5pd1by",

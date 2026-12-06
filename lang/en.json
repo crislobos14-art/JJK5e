@@ -859,6 +859,10 @@
       "transfigOffer": {
         "Name": "Ask before transfiguring",
         "Hint": "When Idle Transfiguration drops a creature to 0 HP, the caster's player gets a chat card to transfigure it (instead of it happening at once)."
+      },
+      "nativeMidiFlags": {
+        "Name": "Effect flags without Midi-QOL",
+        "Hint": "Without Midi-QOL, JJK effects that give advantage or disadvantage, automatic failure, critical hits against a target or damage reduction (Midi's flags) are applied to native D&D 5e rolls. Off: they do nothing until Midi-QOL is enabled."
       }
     },
     "Feats": {
@@ -1914,7 +1918,7 @@
       "Issue": {
         "midi-missing": {
           "Title": "Midi-QOL is not active",
-          "Detail": "JJK 5e needs it to automate attacks, saves, Black Flash and domain sure-hit."
+          "Detail": "Optional. JJK 5e runs on native D&D 5e: CE costs, turn effects, advantage and damage reduction flags and sure-hit are handled by the module. Enable Midi-QOL only if you want its full automation."
         },
         "dae-missing": {
           "Title": "DAE is not active",
@@ -1952,10 +1956,6 @@
           "Title": "Theatre Inserts is not verified on Foundry 14",
           "Detail": "Its page lists it as verified up to Foundry 13 only. VN Talker is an alternative verified on 14."
         },
-        "tah-system": {
-          "Title": "Token Action HUD D&D 5e is missing",
-          "Detail": "Token Action HUD Core needs the system module to show actions, including the JJK group."
-        },
         "domain-stuck": {
           "Title": "Domains marked open without an effect",
           "Detail": "These characters are recorded with an open domain but have no domain effect: {list}."
@@ -1991,6 +1991,18 @@
         "barriers": {
           "Title": "Barriers to repair",
           "Detail": "Scenes with destroyed or expired barriers still active, missing drawings or no owner: {list}."
+        },
+        "midi-dnd5e-61": {
+          "Title": "Midi-QOL 14.7 needs dnd5e 6.1",
+          "Detail": "Midi-QOL {midi} needs dnd5e 6.1 or newer and this world runs {dnd5e}. Update dnd5e or install Midi-QOL 14.6.15."
+        },
+        "dae-old": {
+          "Title": "DAE is too old for this Midi-QOL",
+          "Detail": "Midi-QOL 14.7.2 needs DAE 14.6.11 or newer; this world has DAE {dae}."
+        },
+        "bg3-core": {
+          "Title": "BG3 Inspired HUD – Core is missing",
+          "Detail": "BG3 Inspired HUD – D&D5e needs its Core module (bg3-hud-core) to show the HUD."
         }
       },
       "Repair": "Repair"
@@ -2752,6 +2764,11 @@
     },
     "Warstaff": {
       "NeedSeconds": "Target a creature you can see at least {need} s into the future (manga panels from your Warstaff hits)."
+    },
+    "MidiNative": {
+      "AttackFails": "{name}'s attack fails automatically (an effect forces it).",
+      "SaveFails": "{name} fails this saving throw automatically (an effect forces it).",
+      "DeathSaveFails": "{name} fails this death saving throw automatically (an effect forces it)."
     }
   }
 }

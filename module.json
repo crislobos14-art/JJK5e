@@ -2,7 +2,7 @@
   "id": "jjk5e",
   "title": "Jujutsu Kaisen 5e (V.6) — Compendium",
   "description": "Unofficial, non-commercial fan conversion of the Jujutsu Kaisen 5e homebrew (V.6) by I watch Anime for the D&D 5e system: 7 classes with level advancement, 79 Innate Techniques, races, feats, backgrounds, mindsets, equipment, cursed tools and the full rules journal. Includes Cursed Energy pool automation. Also includes feats and options from Creeps and Curses V.3.1 (Special Grade Boons, Special Traits, Heavenly Pacts, new techniques). Licensed CC BY-NC-SA 4.0.",
-  "version": "2.32.2",
+  "version": "2.33.0",
   "authors": [
     {
       "name": "I watch Anime",
@@ -13,7 +13,7 @@
   ],
   "compatibility": {
     "minimum": "14.368",
-    "verified": "14.370"
+    "verified": "14.371"
   },
   "relationships": {
     "systems": [
@@ -22,31 +22,29 @@
         "type": "system",
         "compatibility": {
           "minimum": "5.3.0",
-          "verified": "6.1.1"
+          "verified": "6.1.2"
         }
       }
     ],
-    "requires": [
+    "recommends": [
       {
         "id": "midi-qol",
         "type": "module",
-        "reason": "Full combat automation: attacks, saves and damage applied automatically, Black Flash inside the Midi workflow, reaction prompts for JJK reactions, repeat saves each turn (OverTime) and domain sure-hit.",
+        "reason": "Optional combat automation: attacks, saves and damage applied automatically, Black Flash inside the Midi workflow, reaction prompts and domain sure-hit inside Midi. Without Midi-QOL, JJK 5e runs on native D&D 5e: CE costs, OverTime saves, advantage/disadvantage flags, damage reduction and sure-hit are handled by the module.",
         "compatibility": {
           "minimum": "14.0.19",
-          "verified": "14.7.1"
+          "verified": "14.7.2"
         }
       },
       {
         "id": "dae",
         "type": "module",
-        "reason": "Dynamic Active Effects: Midi-QOL's effect companion (formulas and special durations in effects).",
+        "reason": "Dynamic Active Effects, Midi-QOL's companion (formulas and special durations in effects). Only needed with Midi-QOL.",
         "compatibility": {
           "minimum": "14.0.19",
-          "verified": "14.6.10"
+          "verified": "14.6.11"
         }
-      }
-    ],
-    "recommends": [
+      },
       {
         "id": "sequencer",
         "type": "module",
@@ -120,23 +118,18 @@
         }
       },
       {
-        "id": "token-action-hud-dnd5e",
+        "id": "bg3-hud-dnd5e",
         "type": "module",
-        "reason": "Quick action bar for techniques, CE abilities and JJK macros without opening the sheet; JJK 5e adds a JJK group (panel, Maximum Output, domain, group save).",
+        "reason": "BG3 Inspired HUD – D&D5e (needs its own BG3 Inspired HUD – Core): a persistent action bar for techniques, CE abilities and JJK items without opening the sheet.",
         "compatibility": {
-          "minimum": "2.0.0",
-          "verified": "2.2.0"
+          "minimum": "0.8.0",
+          "verified": "0.8.0"
         }
       },
       {
         "id": "monks-tokenbar",
         "type": "module",
         "reason": "Group saving throws against a domain or an area technique, resolved for every token at once."
-      },
-      {
-        "id": "enhancedcombathud-dnd5e",
-        "type": "module",
-        "reason": "Argon Combat HUD: the JJK cursed energy meter is shown above the portrait."
       },
       {
         "id": "combat-tracker-dock",
@@ -185,7 +178,11 @@
       {
         "id": "quench",
         "type": "module",
-        "reason": "Runs the JJK 5e in-world tests (GM): applied effects, exhaustion, Mental Corruption, Frostbite, defensive weapons, compendium integrity. Without it, use GM tools → Module self-test."
+        "reason": "Runs the JJK 5e in-world tests (GM): applied effects, exhaustion, Mental Corruption, Frostbite, defensive weapons, compendium integrity. Without it, use GM tools → Module self-test.",
+        "compatibility": {
+          "minimum": "0.10.0",
+          "verified": "0.10.0"
+        }
       }
     ]
   },
@@ -201,6 +198,7 @@
     "scripts/jjk-technique-trackers.mjs",
     "scripts/jjk-setup.mjs",
     "scripts/jjk-bridges.mjs",
+    "scripts/jjk-midi-native.mjs",
     "scripts/jjk5e-selftest.mjs"
   ],
   "license": "LICENSE.txt",
@@ -245,7 +243,7 @@
   "socket": true,
   "url": "https://github.com/crislobos14-art/jjk5e",
   "manifest": "https://raw.githubusercontent.com/crislobos14-art/jjk5e/main/module.json",
-  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v2.32.2/module.zip",
+  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v2.33.0/module.zip",
   "packs": [
     {
       "name": "jjk5e-classes",

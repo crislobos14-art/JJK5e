@@ -16,7 +16,7 @@ export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoTokenBar", "turnSummary",
-    "autoExpire", "enableSummoning", "nativeOverTime", "damageReactions", "transfigOffer"]],
+    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfigOffer"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainZones", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
     "diceColors"]],
@@ -76,8 +76,11 @@ export function compatibilityIssues(env) {
   const on = (id) => !!env?.modules?.[id]?.active, ver = (id) => env?.modules?.[id]?.version ?? null;
   const out = [];
   const midi = on("midi-qol");
-  if (!midi) out.push({ id: "midi-missing", severity: "error" });
+  // Midi-QOL is optional: without it JJK 5e runs on native dnd5e (info only).
+  if (!midi) out.push({ id: "midi-missing", severity: "info" });
   if (midi && !on("dae")) out.push({ id: "dae-missing", severity: "error" });
+  if (midi && versionAtLeast(ver("midi-qol"), "14.7") && !versionAtLeast(env?.dnd5e, "6.1")) out.push({ id: "midi-dnd5e-61", severity: "error", data: { midi: ver("midi-qol"), dnd5e: env?.dnd5e ?? "?" } });
+  if (midi && on("dae") && versionAtLeast(ver("midi-qol"), "14.7.2") && !versionAtLeast(ver("dae"), "14.6.11")) out.push({ id: "dae-old", severity: "warn", data: { dae: ver("dae") ?? "?" } });
   if (midi && versionAtLeast(ver("midi-qol"), "14.6") && !versionAtLeast(env?.dnd5e, "6.0.6")) out.push({ id: "midi-dnd5e", severity: "error", data: { midi: ver("midi-qol"), dnd5e: env?.dnd5e ?? "?" } });
   if (midi && versionAtLeast(ver("midi-qol"), "14.6") && !versionAtLeast(env?.foundry, "14.369")) out.push({ id: "midi-foundry", severity: "error", data: { midi: ver("midi-qol"), foundry: env?.foundry ?? "?" } });
   if (env?.settings?.transactionalCE && !on("lib-wrapper")) out.push({ id: "transactional-libwrapper", severity: "warn", fix: { transactionalCE: false } });
@@ -86,7 +89,7 @@ export function compatibilityIssues(env) {
   if (env?.settings?.fxDomains && !on("fxmaster")) out.push({ id: "fxmaster-missing", severity: "info", fix: { fxDomains: false } });
   if (env?.settings?.tmfxAuras && !on("tokenmagic")) out.push({ id: "tokenmagic-missing", severity: "info", fix: { tmfxAuras: false } });
   if (on("theatre") && versionAtLeast(env?.foundry, "14")) out.push({ id: "theatre-v14", severity: "info" });
-  if (on("token-action-hud-core") && !on("token-action-hud-dnd5e")) out.push({ id: "tah-system", severity: "warn" });
+  if (on("bg3-hud-dnd5e") && !on("bg3-hud-core")) out.push({ id: "bg3-core", severity: "warn" });
   return out;
 }
 

@@ -974,7 +974,8 @@ function outputScalingLimit(actor, activity, output) {
   // The use dialog receives a clone with the reduced cap. Validate against the unchanged actor item.
   const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
   const raw = original.consumption?.scaling?.max;
-  let maximum = outputNumber(raw, actor);
+  // dnd5e's scaling.max is the highest scaling VALUE (1 + extra steps); this function counts extra steps.
+  let maximum = outputNumber(raw, actor) - 1;
   if (!Number.isFinite(maximum)) return null;
   if (String(raw).includes("@")) maximum -= Math.ceil(output.level / step);
   if (output.max !== null) {
@@ -1202,7 +1203,7 @@ function prepareReducedOutput(actor, activity, maximumChanges) {
   }
   const changes = { ...maximumChanges };
   const limit = outputScalingLimit(actor, activity, output);
-  if (limit !== null) changes["consumption.scaling.max"] = String(limit);
+  if (limit !== null) changes["consumption.scaling.max"] = String(limit + 1);
   const range = activity.range;
   const template = activity.target?.template;
   if (output.distance < 1) {
@@ -6131,7 +6132,9 @@ async function applyDowned(actor) {
   if (typeof AE?.fromStatusEffect !== "function") return;
   const effect = await AE.fromStatusEffect(plan.apply);
   effect.updateSource({ flags: { jjk5e: { autoDowned: true }, dnd5e: { autoDowned: true }, ...(plan.apply === "dead" ? { core: { overlay: true } } : {}) } });
-  await AE.create(effect.toObject(), { parent: actor, keepId: true });
+  // Foundry 14.371 refuses keepId when that id already exists: a status toggled by hand keeps the same id.
+  const keepId = !actor.effects?.get?.(effect.id);
+  await AE.create(effect.toObject(), { parent: actor, keepId });
   if (plan.apply === "dead") {
     for (const combat of game.combats ?? []) for (const c of combat.combatants ?? []) {
       if (c.actor === actor && !c.defeated) await c.update({ defeated: true }).catch(() => null);
@@ -6673,10 +6676,9 @@ Hooks.once("ready", async () => {
   }
   registerActivityHooks();
   registerPassiveHooks();
-  if (game.user.isGM) {
-    const inactive = ["midi-qol", "dae"].filter(id => !game.modules.get(id)?.active);
-    if (inactive.length) ui.notifications.warn(t("Notify.EnableModules", { list: inactive.join(", ") }));
-  }
+  // Midi-QOL and DAE are optional: only DAE is asked for, and only when Midi-QOL is on.
+  if (game.user.isGM && midiActive() && !game.modules.get("dae")?.active)
+    ui.notifications.warn(t("Notify.EnableModules", { list: "dae" }));
 
   Hooks.on("dnd5e.advancementManagerComplete", async (manager) => {
     const actor = manager?.actor;
@@ -7602,7 +7604,12 @@ function tokenDistance(a, b) {
   if (!a || !b) return NaN;
   const M = globalThis.MidiQOL;
   try {
-    if (typeof M?.computeDistance === "function") return M.computeDistance(a, b, { wallsBlock: true });
+    if (typeof M?.computeDistance === "function") {
+      // Midi-QOL 14.7: -1 when walls block (out of reach), Infinity when it can't measure (use the grid).
+      const d = M.computeDistance(a, b, { wallsBlock: true });
+      if (d === -1) return Infinity;
+      if (Number.isFinite(d)) return d;
+    }
   } catch { /* fall through to the grid measure */ }
   try {
     const path = canvas.grid.measurePath([a.center, b.center]);
@@ -10375,7 +10382,8 @@ Hooks.once("ready", () => {
   });
   Hooks.on("midi-qol.preTargetDamageApplication", (_target, { item, damageItem } = {}) => {
     // Keep the source in the Midi damage options passed to the applying GM and to its damage card.
-    const midi = damageItem?.calcDamageOptions?.midi;
+    // Midi-QOL 14.7 renamed calcDamageOptions to options (the old name is a deprecated alias until 14.9).
+    const midi = (damageItem?.options ?? damageItem?.calcDamageOptions)?.midi;
     if (midi && item?.uuid && rctHealingItem(item)) midi.jjk5eHealingItemUuid = item.uuid;
   });
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
@@ -14736,7 +14744,9 @@ function resolveOverTimeDC(effect, data) {
   }
   if (effect.flags?.jjk5e?.durationPerScaling) {
     // Lasts the given rounds per scaling step value, i.e. per CE spent (Guided Control: 1 hour per CE).
-    const rounds = Math.max(1, Number(effect.flags.jjk5e.durationPerScaling) || 1) * Math.max(1, originScaling(effect));
+    // "cemod": rounds equal to the caster's CE modifier per CE spent (Shooting Star).
+    const per = effect.flags.jjk5e.durationPerScaling === "cemod" ? originCEMod(effect) : Number(effect.flags.jjk5e.durationPerScaling);
+    const rounds = Math.max(1, Number(per) || 1) * Math.max(1, originScaling(effect));
     if (fxV14()) { upd["duration.value"] = rounds; upd["duration.units"] = "rounds"; }
     else upd["duration.rounds"] = rounds;
   }
@@ -16326,7 +16336,10 @@ async function createAbyssDraft(message) {
     if (request.shrink) prototype.width = prototype.height = SHIKIGAMI_TOKEN_SIZES[rules.size];
     if (rules.alteration === "Flight") {
       const movement = data.system.attributes.movement ??= { units: "ft" };
-      movement.fly = Math.max(Number(movement.fly) || 0, movement.units === "m" ? 18.288 : 60);
+      const fly = movement.units === "m" ? 18.288 : 60;
+      // dnd5e 6 keeps speeds under movement.speeds; dnd5e 5.3 keeps them on movement itself.
+      if (movement.speeds && typeof movement.speeds === "object") movement.speeds.fly = Math.max(Number(movement.speeds.fly) || 0, fly);
+      else movement.fly = Math.max(Number(movement.fly) || 0, fly);
     }
     if (feature && !data.items?.some(owned => featureName.test(baseName(owned)))) {
       const { _id, ...copied } = feature.toObject();
@@ -19569,6 +19582,7 @@ async function spendMimicryUse(actor, itemId, message, usedItem) {
 /* ---- Cursed Spirit Manipulation: absorb, keep, summon and spend cursed spirits ---- */
 const SPIRIT_FOLDER = "JJK: Cursed Spirits";
 const SPIRIT_ABSORB = "5vgr5IVvwIXwGnMd";
+const SPIRIT_ABSORB_ACTION = "AbsorbAsAction01"; // the same absorption taken as an action (V.6: action or reaction)
 const SPIRIT_SUMMON_BONUS = "oBmcLc9J65fFoJg4";
 const UZUMAKI = "21BCJjjeljm7BkO9";
 const hasSpiritManipulation = (actor) => !!actor?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Cursed Spirit Manipulation");
@@ -19785,7 +19799,7 @@ for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "de
 Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || activity?.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
-  if (activity.id === SPIRIT_ABSORB) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
+  if (activity.id === SPIRIT_ABSORB || activity.id === SPIRIT_ABSORB_ACTION) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
   else if (activity.id === SPIRIT_SUMMON_BONUS) openSpiritReserve(actor)?.catch?.((err) => reportError("cursed spirits", err));
   else if (activity.id === UZUMAKI && usageConfig?.jjk5eUzumaki?.length) {
     viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: usageConfig.jjk5eUzumaki }).catch((err) => reportError("uzumaki", err));

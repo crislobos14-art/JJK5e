@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "3"
+      "max": "4"
      },
      "spellSlot": false
     },
@@ -102,7 +102,7 @@
     "QAL2FXDt3LBc2P1d": 1
    },
    "automation": "automated",
-   "rev": "c41bab146e"
+   "rev": "d0438feae2"
   }
  },
  "folder": "dT7FkGZ40euglS6C",

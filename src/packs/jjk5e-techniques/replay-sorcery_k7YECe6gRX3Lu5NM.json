@@ -37,7 +37,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(@abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -84,7 +84,7 @@
    },
    "automationNotes": "Teleport to where you were that many rounds ago. Not while Projection is active.",
    "automation": "automated",
-   "rev": "9379cb16f9"
+   "rev": "4c1d9d197c"
   }
  },
  "folder": "sHDJB680OC5pd1by",

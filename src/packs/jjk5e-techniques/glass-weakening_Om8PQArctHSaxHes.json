@@ -37,7 +37,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "2 * max(@abilities.wis.mod, @abilities.cha.mod)"
+      "max": "max(1, @abilities.wis.mod, @abilities.cha.mod)"
      },
      "spellSlot": false
     },
@@ -113,7 +113,7 @@
    },
    "automationNotes": "Roll with Glass Box's shatter: extra slashing per weakening. Fragility/Size are applied by the GM.",
    "automation": "automated",
-   "rev": "fa4fa83db8"
+   "rev": "1e496f6557"
   }
  },
  "folder": "sHDJB680OC5pd1by",
