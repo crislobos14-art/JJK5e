@@ -3,6 +3,23 @@
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
 Content is in English, as in the original document.
 
+**Current version: 2.33.1** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
+
+## What's new in 2.33
+
+- **Works without Midi-QOL.** Midi-QOL and DAE are optional. Without them, every Midi flag used by JJK effects works on
+  native D&D 5e rolls: advantage and disadvantage (including the ones a target grants or imposes on saves against it),
+  automatic failure, critical hits, maximum damage, damage reduction, super saver, magic resistance and ignore cover.
+  Turn effects (repeat saves, damage each turn) post a GM card. Setting: *Effect flags without Midi-QOL*.
+- **Verified with Foundry 14.371, dnd5e 6.1.2, Midi-QOL 14.7.2 and DAE 14.6.11.**
+- **BG3 Inspired HUD – D&D5e** (with its Core) is the recommended action HUD, replacing Argon and Token Action HUD.
+- **Technique audit.** All 81 techniques, their CT Reversals and technique feats were checked against V.6, CT Reversals
+  and Creeps and Curses: CE costs, extra-CE caps (dnd5e 6.1 counts the cap as 1 + extra CE), dice by level, ranges,
+  durations and action types. Rules that used to be left to the GM are now automated: Dismantle's critical range and
+  advantage, week-long Teleport marks, Divebomb's straight-line damage, Fortissimo, Cursed Doll Transformation's shared
+  damage, Fa Jin charges, Digestion and Perfected Teleport discounts, Maximum: Blitz and more. Details per technique:
+  [audit handoffs](docs/INNATE_SPELL_AUDIT_HANDOFFS.md).
+
 ## Requirements
 
 Foundry VTT **14.368+** (verified 14.371) and dnd5e 5.3+ (verified 6.1.2). **Midi-QOL and DAE are optional**: without them the
@@ -20,7 +37,8 @@ On **Foundry 14.368** dnd5e 6.1 can't be used with Midi-QOL (every Midi build fo
 
 - Optional (Foundry 14): Sequencer 4.3, JB2A 0.9.4, Automated Animations 8.0.7, Token Magic FX 0.8.4, FXMaster 8.4,
   Dice So Nice 6.4, Visual Active Effects 14.0.3, Bar Brawl 1.9.4, BG3 Inspired HUD – D&D5e 0.8 (needs BG3 Inspired
-  HUD – Core 0.8), Quench 0.10 (in-world tests).
+  HUD – Core 0.8). In-world tests: GM tools → *Module self-test* (Quench 0.10 also shows the JJK batches, but it is no
+  longer maintained and has no Foundry 14 release).
 - **Times Up** has no Foundry 14 build and isn't needed.
 
 ## Optional modules and automation
@@ -153,10 +171,19 @@ template), cone, line and buff effect. Summons, teleports, Black Flash and Domai
 ends with the domain) have their own animations. Items you set up in **Automated Animations** keep that animation instead.
 Change any animation with the *Animation overrides (JSON)* setting, or turn them off per client.
 
-## Midi-QOL
+## With or without Midi-QOL
 
-Midi-QOL handles domain sure-hit for eligible targets of innate-technique attacks
-and makes targets fail the saving throws of your technique, and animations use Midi's real hit list.
+| | Without Midi-QOL (native D&D 5e) | With Midi-QOL 14.7 + DAE |
+|---|---|---|
+| CE costs, extra CE, Maximum/Reduced Output | JJK use dialog | JJK use dialog |
+| Attack, save and damage | dnd5e chat card buttons | Midi workflow (automatic) |
+| Effect flags (advantage, fail, crit, DR, super saver…) | Applied by JJK to native rolls | Applied by Midi |
+| Repeat saves / damage each turn | GM card at the start or end of the turn | Midi OverTime |
+| Domain sure-hit | Attack bonus, no fumble; save reminder | Targets hit / fail automatically |
+| Reactions | Taken from the sheet or chat | Midi reaction prompts |
+
+The JJK health check (GM center) warns when Midi-QOL is on without DAE, when Midi 14.7 runs on dnd5e older than 6.1,
+or when DAE is older than 14.6.11.
 
 ## Domain Expansion sure-hit
 
@@ -167,8 +194,10 @@ cannot fumble, as the rules say. Saves still show the sure-hit reminder for the 
 
 Technique and class features that state a fixed cost ("as an action for 3 cursed energy") have one activity per
 cost (e.g. *Action (3 CE)*, *Reaction (2 CE)*). When used, the cost is deducted from the actor's Cursed Energy pool
-and the use is blocked if there is not enough CE. Variable or extra costs ("up to your CE modifier",
-"an additional 5 CE") must still be spent by hand: click the uses on the Cursed Energy feature, or run in a macro:
+and the use is blocked if there is not enough CE. Variable costs ("up to your CE modifier", "1d12 per extra CE") use
+the scaling field of the use dialog: each step spends the extra CE and adds the dice, capped as the manual says.
+Discounts from features you own (Floating Tool Improvement, Digestion, Perfected Teleport…) apply by themselves.
+Anything else can be spent by hand: click the uses on the Cursed Energy feature, or run in a macro:
 
 ```js
 const api = game.modules.get("jjk5e").api;
@@ -361,12 +390,15 @@ Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Liv
 
 ## Known limits
 
-- Sure-hit is a reminder: the targets' failed saves / hits still have to be applied from the chat card.
-- Conditions applied by techniques (restrained, blinded…) are not automated.
+- Without Midi-QOL, sure-hit saves are a reminder: apply the failed saves from the chat card.
+- Some rules need the GM's judgment and stay manual (which stolen ability Voracity takes, witnessing a miracle,
+  redirecting attacks, puppets, stars and foxes as actors, Cursed Doll's shared saving throws). The
+  [audit handoffs](docs/INNATE_SPELL_AUDIT_HANDOFFS.md) list them per technique.
+- Cursed Doll Transformation shares damage when the GM applies the damage to the caster.
 - Black Flash ignoring resistances and arm-limb disadvantage are reminders, not mechanics.
-- Effects with a duration are not removed by themselves (Foundry needs a module like Times Up for that).
-- The automatic text parsing may set a wrong action type or miss a CE cost on a few features: check the
-  activities if something looks off, and edit them freely (the compendium is unlocked with the lock icon).
+- Effects end through Foundry 14 durations, DAE or the module's own expiry (setting *Expire JJK effects*); without them,
+  remove long effects by hand.
+- The 2.33 rules were checked with 958 automated tests, not yet in a live game: report anything that looks off.
 - Handguns are martial weapons: for Shikigami User, Support Specialist and Strategist tick "Proficient" on the
   weapon by hand (their handgun proficiency has no dnd5e equivalent).
 - Human ASI is 7 points with a cap of 2: pick +2 for one ability and +1 for each of the others.
@@ -394,6 +426,10 @@ The glyphs inside the module's icon seals (`icons/`) come from **Font Awesome Fr
 (icons under CC BY 4.0, https://fontawesome.com/license/free). The seals are generated by
 `tools/build-icons.mjs`; `icons/ICONS.tsv` lists each icon's family and glyph.
 
+
+## History
+
+Older release notes, kept for reference. The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## v1.11 — Vows, career, sheet bar, hotbar
 
@@ -444,7 +480,7 @@ The glyphs inside the module's icon seals (`icons/`) come from **Font Awesome Fr
 Sequencer + JB2A (animations), Dice So Nice, Visual Active Effects, Bar Brawl, BG3 Inspired HUD – D&D5e (with its Core),
 Monk's TokenBar, Carousel Combat Tracker, Tidy 5e Sheets, FXMaster and Automated Animations. Midi-QOL + DAE add full combat
 automation but are not required. Token Action HUD and Argon still get the JJK group and CE meter if you already use them,
-but they are no longer recommended.
+but they are no longer recommended. Quench is no longer maintained: use *Module self-test* instead.
 
 ### Setup and health check (2.14)
 - **Set up JJK 5e** (module settings, GM center): a three-question quick setup (automation, visuals, CE visibility) and
