@@ -3,7 +3,7 @@
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
 Content is in English, as in the original document.
 
-**Current version: 2.33.2** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
+**Current version: 2.33.3** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
 
 ## What's new in 2.33
 
@@ -13,6 +13,8 @@ Content is in English, as in the original document.
   Turn effects (repeat saves, damage each turn) post a GM card. Setting: *Effect flags without Midi-QOL*.
 - **Verified with Foundry 14.371, dnd5e 6.1.2, Midi-QOL 14.7.2 and DAE 14.6.11.**
 - **BG3 Inspired HUD – D&D5e** (with its Core) is the recommended action HUD, replacing Argon and Token Action HUD.
+- **Sheet Tailor: Character Sheet Editor** (formerly Freeform Sheets, 0.7) is supported: its roll picker gets a
+  *Jujutsu Kaisen* group and its data paths list Cursed Energy (2.33.3).
 - **Technique audit.** All 81 techniques, their CT Reversals and technique feats were checked against V.6, CT Reversals
   and Creeps and Curses: CE costs, extra-CE caps (dnd5e 6.1 counts the cap as 1 + extra CE), dice by level, ranges,
   durations and action types. Rules that used to be left to the GM are now automated: Dismantle's critical range and
@@ -37,7 +39,7 @@ On **Foundry 14.368** dnd5e 6.1 can't be used with Midi-QOL (every Midi build fo
 
 - Optional (Foundry 14): Sequencer 4.3, JB2A 0.9.4, Automated Animations 8.0.7, Token Magic FX 0.8.4, FXMaster 8.4,
   Dice So Nice 6.4, Visual Active Effects 14.0.3, Bar Brawl 1.9.4, BG3 Inspired HUD – D&D5e 0.8 (needs BG3 Inspired
-  HUD – Core 0.8). In-world tests: GM tools → *Module self-test* (Quench 0.10 also shows the JJK batches, but it is no
+  HUD – Core 0.8), Sheet Tailor: Character Sheet Editor 0.7. In-world tests: GM tools → *Module self-test* (Quench 0.10 also shows the JJK batches, but it is no
   longer maintained and has no Foundry 14 release).
 - **Times Up** has no Foundry 14 build and isn't needed.
 
@@ -48,6 +50,7 @@ The JJK GM integration report shows whether the modules below are active and whi
 | Module | JJK behavior | Live acceptance check |
 |---|---|---|
 | BG3 Inspired HUD – D&D5e (+ Core) | Recommended action HUD. It lists the actor's techniques and CE abilities as dnd5e activities, so each use goes through the JJK CE payment once. Install **BG3 Inspired HUD – Core** too. | Use one fixed-cost technique from the HUD, then cancel a second use. Verify one roll, one payment and no second debit. |
+| Sheet Tailor: Character Sheet Editor (`freeform-sheets`) | JJK extends its D&D 5e adapter. Any roll button of a freeform layout can use the *Jujutsu Kaisen* group: JJK panel, spend 1 CE, regain 1 CE, short-rest CE, Maximum Output, binding vows and summons. *Data path* suggests the CE resource (`system.resources.<slot>.value` and `.max`, from the *CE resource* setting). Techniques in item lists use dnd5e's activity flow, so CE is paid as on the native sheet. JJK's strip, CE meter and level-up button stay off the freeform window; the dnd5e sheet docked inside it keeps them. | Open a character with the Freeform Sheet, add a roll button with *Spend 1 CE* and a number bound to the CE path. Click it and verify the number drops by 1 and the CE card posts once. |
 | Tidy 5e Sheets | Its sheet extension calls the existing JJK header control for owned character sheets. | Open and rerender a character as owner and as observer; verify the control appears once for the owner. |
 | Quick Insert | The Sealed Ink Reference tab can open Quick Insert with the current query. The JJK search remains available. | Search with both tools as a player and verify documents without permission remain unavailable. |
 | Carousel Combat Tracker | Both displays can read Foundry initiative. Each portrait shows the JJK CE meter and the domain countdown. JJK does not add an alternate turn advancement handler. | Advance initiative with a domain active; verify one turn change and one JJK state update. |
@@ -478,7 +481,7 @@ Older release notes, kept for reference. The full list is in [CHANGELOG.md](CHAN
 
 ### Recommended modules (Foundry 14)
 Sequencer + JB2A (animations), Dice So Nice, Visual Active Effects, Bar Brawl, BG3 Inspired HUD – D&D5e (with its Core),
-Monk's TokenBar, Carousel Combat Tracker, Tidy 5e Sheets, FXMaster and Automated Animations. Midi-QOL + DAE add full combat
+Monk's TokenBar, Carousel Combat Tracker, Tidy 5e Sheets, Sheet Tailor (freeform sheets), FXMaster and Automated Animations. Midi-QOL + DAE add full combat
 automation but are not required. Token Action HUD and Argon still get the JJK group and CE meter if you already use them,
 but they are no longer recommended. Quench is no longer maintained: use *Module self-test* instead.
 

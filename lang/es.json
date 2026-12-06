@@ -2773,6 +2773,16 @@
     "StrawDoll": {
       "NeedTarget": "Cursed Doll Transformation: marca exactamente una criatura para vincularla.",
       "Shared": "Cursed Doll Transformation: {name} recibe {n} de daño (un cuarto del tuyo, ignorando resistencias e inmunidades)."
+    },
+    "SheetTailor": {
+      "CE": "Energía maldita",
+      "Panel": "Panel JJK",
+      "Spend": "Gastar 1 EM",
+      "Regain": "Recuperar 1 EM",
+      "Rest": "Descanso corto: recuperar EM",
+      "MaxOutput": "Maximum Output",
+      "Vows": "Votos vinculantes",
+      "Summons": "Invocaciones"
     }
   }
 }
