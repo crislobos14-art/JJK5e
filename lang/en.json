@@ -862,7 +862,7 @@
       },
       "nativeMidiFlags": {
         "Name": "Effect flags without Midi-QOL",
-        "Hint": "Without Midi-QOL, JJK effects that give advantage or disadvantage, automatic failure, critical hits against a target or damage reduction (Midi's flags) are applied to native D&D 5e rolls. Off: they do nothing until Midi-QOL is enabled."
+        "Hint": "Without Midi-QOL, Midi's flags on JJK effects work on native D&D 5e rolls: advantage and disadvantage (also granted by the target or imposed on saves against you), automatic failure, critical hits, maximum damage, damage reduction, super saver, magic resistance and ignore cover. Off: they do nothing until Midi-QOL is enabled."
       }
     },
     "Feats": {
@@ -2769,6 +2769,10 @@
       "AttackFails": "{name}'s attack fails automatically (an effect forces it).",
       "SaveFails": "{name} fails this saving throw automatically (an effect forces it).",
       "DeathSaveFails": "{name} fails this death saving throw automatically (an effect forces it)."
+    },
+    "StrawDoll": {
+      "NeedTarget": "Cursed Doll Transformation: target exactly one creature to link.",
+      "Shared": "Cursed Doll Transformation: {name} takes {n} damage (a quarter of yours, ignoring resistances and immunities)."
     }
   }
 }

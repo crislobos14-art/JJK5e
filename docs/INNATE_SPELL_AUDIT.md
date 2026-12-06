@@ -978,7 +978,7 @@ El total de daño que se aplica a PG se contrastó con el código de [dnd5e 5.3.
 
 | Spell | Nivel | Actividad(es) | Evaluación estática | Fuente |
 |---|---:|---|---|---|
-| First Core | 1 | utility:Unblockable Blows (on melee hit, 1 CE); attack:Energy Blast (CE up to mod): 2d6 per CE; heal:Defensive Form (bonus action): temp HP = 2 × current CE; utility:Divebomb (bonus action, CE up to mod) | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/first-core_bWsg0w91O42mU8As.json) |
+| First Core | 1 | utility:Unblockable Blows (on melee hit, 1 CE); attack:Energy Blast (CE up to mod): 2d6 per CE; heal:Defensive Form (bonus action): temp HP = 2 × current CE; utility:Divebomb (bonus action, CE up to mod); damage:Divebomb hit: +1d4 per 15 ft moved in a straight line | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/first-core_bWsg0w91O42mU8As.json) |
 | Upgraded Form | 6 | utility:Divebomb upgrade: Dash/Disengage/Dodge (1 CE, bonus); heal:Defensive upgrade: reduce damage (reaction); damage:Unblockable upgrade: damage on a miss | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/upgraded-form_4D6hQtvYSoTdHU4R.json) |
 | Domain Expansion: Rule of Three | 18 | utility:Expand Domain (20 CE); utility:Domain: all three cores active | Automatizada a mano desde el manual (Midi-QOL); falta prueba Foundry | [JSON](../src/packs/jjk5e-techniques/domain-expansion-rule-of-three_kVXEl04i6zoZvUq6.json) |
 

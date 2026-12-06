@@ -149,9 +149,32 @@
      ]
     ]
    },
-   "automationNotes": "Damage: base dice (1/2/3/4 at 1st/6th/11th/18th) + 1d12 per extra CE. Advantage vs creatures whose passive Perception < your DC. Crit range +1 at 3rd, 6th, 11th and 18th (set the threshold).",
+   "automationNotes": "Damage: base dice (1/2/3/4 at 1st/6th/11th/18th) + 1d12 per extra CE. Advantage against a lone target whose passive Perception is below your CE DC, and the critical range (19/18/17/16 at 3rd/6th/11th/18th), are applied automatically.",
    "automation": "automated",
-   "rev": "e929d729fa"
+   "rev": "3faccef147",
+   "critByLevel": {
+    "JFolT83oXSYI2EbK": [
+     [
+      3,
+      19
+     ],
+     [
+      6,
+      18
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      18,
+      16
+     ]
+    ]
+   },
+   "unseenAdvantage": [
+    "JFolT83oXSYI2EbK"
+   ]
   }
  },
  "folder": "m9ZssDMA8savxH5G",

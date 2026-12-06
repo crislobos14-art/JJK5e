@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { midiFlagState, d20Plan, applyDamageReduction, flagOn, activeEffectsOf } from "../scripts/jjk-midi-native.mjs";
+import { midiFlagState, d20Plan, applyDamageReduction, flagOn, activeEffectsOf, scaleDamage, superSaverFactor, maximizeFormula } from "../scripts/jjk-midi-native.mjs";
 
 const fx = (...changes) => ({ changes: changes.map(([key, value]) => ({ key, value, mode: 0 })) });
 
@@ -39,10 +39,27 @@ test("d20 plans: own flags, target grants and automatic failure", () => {
   assert.equal(d20Plan("save", { ability: "wis" }, { "advantage.all": true, "disadvantage.all": true }).advantage, true);
 });
 
-test("damage reduction cuts damage, never healing, never below 0", () => {
-  const d = [{ type: "healing", value: 5 }, { type: "slashing", value: 3 }, { type: "fire", value: 4 }];
+test("damage reduction cuts damage, never healing, never below 0, and keeps dnd5e's summary", () => {
+  const d = Object.assign([{ type: "healing", value: -5 }, { type: "slashing", value: 3 }, { type: "fire", value: 4 }], { amount: 2 });
   applyDamageReduction(d, 5);
-  assert.deepEqual(d.map((x) => x.value), [5, 0, 2]);
+  assert.deepEqual(d.map((x) => x.value), [-5, 0, 2]);
+  assert.equal(d.amount, -3);
+});
+
+test("super saver: none on a success, half on a failure; the summary follows", () => {
+  assert.equal(superSaverFactor("success"), 0);
+  assert.equal(superSaverFactor("failure"), 0.5);
+  assert.equal(superSaverFactor(null), 1);
+  const d = Object.assign([{ type: "fire", value: 9 }, { type: "cold", value: 4 }], { amount: 13 });
+  scaleDamage(d, 0.5);
+  assert.deepEqual(d.map((x) => x.value), [4, 2]);
+  assert.equal(d.amount, 6);
+});
+
+test("max damage turns dice into their maximum and keeps flavor and bonuses", () => {
+  assert.equal(maximizeFormula("2d6 + 1d8[fire] + 3"), "12 + 8[fire] + 3");
+  assert.equal(maximizeFormula("d12 + @mod"), "12 + @mod");
+  assert.equal(maximizeFormula("4d6kh3"), "18");
 });
 
 test("only applied, active effects count", () => {
@@ -51,8 +68,8 @@ test("only applied, active effects count", () => {
 });
 
 test("every Midi flag key in the compendium is handled natively or listed as Midi-only", () => {
-  const handled = /^(advantage|disadvantage)\.(all|attack\.(all|mwak|rwak|msak|rsak)|ability\.(save|check)\.(all|str|dex|con|int|wis|cha)|skill\.\w+|deathSave)$|^grants\.(advantage|disadvantage)\.attack\.\w+$|^fail\.(attack\.\w+|ability\.save\.\w+|deathSave)$|^(grants\.)?critical\.all$|^DR\.all$/;
-  const midiOnly = /^(superSaver\.\w+|magicResistance\.all|max\.damage\.all|ignoreCover|grants\.disadvantage\.save\.all)$/;
+  // Since 2.33.1 every Midi flag in the compendium has a native counterpart.
+  const handled = /^(superSaver\.\w+|magicResistance\.all|max\.damage\.all|ignoreCover|grants\.disadvantage\.save\.all)$|^(advantage|disadvantage)\.(all|attack\.(all|mwak|rwak|msak|rsak)|ability\.(save|check)\.(all|str|dex|con|int|wis|cha)|skill\.\w+|deathSave)$|^grants\.(advantage|disadvantage)\.attack\.\w+$|^fail\.(attack\.\w+|ability\.save\.\w+|deathSave)$|^(grants\.)?critical\.all$|^DR\.all$/;
   const keys = new Set();
   for (const f of ["techniques", "feats", "features", "items", "classes"]) {
     let docs = [];
@@ -60,5 +77,5 @@ test("every Midi flag key in the compendium is handled natively or listed as Mid
     for (const d of docs) for (const e of d.effects ?? []) for (const c of [...(e.changes ?? []), ...(e.system?.changes ?? [])])
       if (c.key.startsWith("flags.midi-qol.") && !c.key.includes("OverTime")) keys.add(c.key.slice(15));
   }
-  for (const k of keys) assert.ok(handled.test(k) || midiOnly.test(k), `unhandled ${k}`);
+  for (const k of keys) assert.ok(handled.test(k), `unhandled ${k}`);
 });

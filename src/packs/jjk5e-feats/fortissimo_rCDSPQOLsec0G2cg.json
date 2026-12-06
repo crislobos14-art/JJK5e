@@ -67,13 +67,16 @@
    "forTechniques": [
     "Prayer Song"
    ],
-   "rev": "17c8ae6c18",
+   "rev": "e251a67c70",
    "needsEffect": {
     "names": [
      "Prayer"
     ]
    },
-   "automationNotes": "Use it after a hit while Prayer is active (refused otherwise); treat that attack's damage dice as maximum."
+   "automationNotes": "Use it after a hit while Prayer is active (refused otherwise); your next damage roll is rolled at maximum.",
+   "maximizeNext": [
+    "jtwAr9qjqwfeHwW5"
+   ]
   }
  },
  "folder": "gzL8Vv0WJ18xaevn",

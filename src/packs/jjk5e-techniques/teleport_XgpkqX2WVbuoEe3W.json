@@ -152,7 +152,7 @@
    "spellFrom": "feat",
    "automationNotes": "Item uses = active marks (2 × CE mod; 3 × at 11th): restore a use when a mark is removed.",
    "automation": "automated",
-   "rev": "0d3c3f0bc9",
+   "rev": "3484191c71",
    "costWithItem": {
     "HDAzFniPvfLmVc8K": {
      "items": [
@@ -160,6 +160,12 @@
      ],
      "cost": 1
     }
+   },
+   "activationByLevel": {
+    "wqrqC6e1z4KlqTfS": [
+     11,
+     "Free action (Improved Marking)"
+    ]
    }
   }
  },
@@ -181,7 +187,17 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Teleportation"
+     "technique": "Teleportation",
+     "durationByLevel": [
+      [
+       1,
+       7200
+      ],
+      [
+       6,
+       100800
+      ]
+     ]
     }
    },
    "_key": "!items.effects!XgpkqX2WVbuoEe3W.1j3uCWbTk9THYKCU"

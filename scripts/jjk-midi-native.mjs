@@ -9,8 +9,12 @@
  * - fail.attack / fail.ability.save / fail.deathSave: the roll is not made and the card says it fails;
  * - critical.all (attacker) and grants.critical.all (single target): the damage roll is a critical hit;
  * - DR.all: damage reduction after resistances.
- * Flags this file does not handle (superSaver, magicResistance, max.damage, ignoreCover, grants.disadvantage.save) stay
- * Midi-only. OverTime is handled by the nativeOverTime setting in jjk5e.js.
+ * - superSaver.<ability>: against a save activity of that ability, no damage on a success and half on a failure;
+ * - magicResistance.all: advantage on saves against techniques and spells;
+ * - grants.disadvantage.save.all: creatures saving against this creature's activities roll with disadvantage;
+ * - max.damage.all: damage dice rolled at their maximum;
+ * - ignoreCover: the creature's area saves ignore the target's cover bonus to Dexterity saves.
+ * OverTime is handled by the nativeOverTime setting in jjk5e.js.
  */
 const ID = "jjk5e";
 const PREFIX = "flags.midi-qol.";
@@ -92,17 +96,54 @@ export function d20Plan(kind, { ability = null, detail = null, actionType = null
   return plan;
 }
 
-/** Damage reduction applied to dnd5e's calculated damages, in place (pure). Healing and temporary HP are untouched. */
+const NOT_DAMAGE = new Set(["healing", "temphp", "maximum"]);
+const hurtParts = (damages) => (damages ?? []).filter((d) => !NOT_DAMAGE.has(d?.type) && Number(d?.value) > 0);
+
+/**
+ * Damage reduction applied to dnd5e's calculated damages, in place (pure). Healing, temporary HP and maximum HP are
+ * untouched. dnd5e 6.1 applies the summary (damages.amount) after the calculateDamage hook, so it follows.
+ */
 export function applyDamageReduction(damages, amount) {
   let left = Math.max(0, Number(amount) || 0);
-  for (const damage of damages ?? []) {
+  let cutTotal = 0;
+  for (const damage of hurtParts(damages)) {
     if (!left) break;
-    if (["healing", "temphp"].includes(damage?.type) || !(Number(damage?.value) > 0)) continue;
     const cut = Math.min(left, Number(damage.value));
     damage.value = Number(damage.value) - cut;
     left -= cut;
+    cutTotal += cut;
   }
+  if (cutTotal && Number.isFinite(damages?.amount)) damages.amount = Math.trunc(damages.amount - cutTotal);
   return damages;
+}
+
+/** Scales the damage (not healing) by a factor, in place, keeping dnd5e's summary in step (pure). */
+export function scaleDamage(damages, factor) {
+  let delta = 0;
+  for (const damage of hurtParts(damages)) {
+    const next = Math.floor(Number(damage.value) * factor);
+    delta += next - Number(damage.value);
+    damage.value = next;
+  }
+  if (delta && Number.isFinite(damages?.amount)) damages.amount = Math.trunc(damages.amount + delta);
+  return damages;
+}
+
+/** Super saver (Evasion-like): no damage on a successful save, half on a failed one. outcome: "success" | "failure". */
+export function superSaverFactor(outcome) {
+  if (outcome === "success") return 0;
+  if (outcome === "failure") return 0.5;
+  return 1;
+}
+
+/** Dice in a damage formula at their maximum (pure): "2d6 + 1d8[fire] + 3" → "12 + 8[fire] + 3". */
+export function maximizeFormula(formula) {
+  return String(formula ?? "").replace(/(\d*)d(\d+)((?:[a-z][a-z0-9<>=]*)?)/gi, (_, n, faces, mods) => {
+    let count = Number(n) || 1;
+    const keep = /k[h]?(\d+)/i.exec(mods ?? "");
+    if (keep) count = Math.min(count, Number(keep[1]));
+    return String(count * Number(faces));
+  });
 }
 
 /* ------------------------------------------------------------------ hooks */
@@ -131,7 +172,15 @@ function applyPlan(config, plan) {
   if (plan.disadvantage) config.disadvantage = true;
 }
 
-function onD20(config) {
+/** The activity a save roll answers (dnd5e stores the usage card id in the save message's system.origin). */
+function saveSource(message) {
+  const originId = message?.data?.system?.origin ?? message?.system?.origin;
+  if (!originId) return null;
+  try { return game.messages?.get?.(originId)?.getAssociatedActivity?.() ?? null; } catch { return null; }
+}
+const isMagical = (item) => !!item && (item.type === "spell" || !!item.flags?.[ID]?.technique);
+
+function onD20(config, message) {
   if (!enabled()) return;
   const names = config?.hookNames ?? [];
   const actor = config?.subject?.actor ?? (config?.subject?.documentName === "Actor" ? config.subject : null);
@@ -150,6 +199,15 @@ function onD20(config) {
     failCard(actor, kind === "attack" ? "AttackFails" : "SaveFails");
     return false;
   }
+  if (kind === "save") {
+    const source = saveSource(message);
+    const origin = source?.actor ?? null;
+    if (source && isMagical(source.item) && stateOf(actor)["magicResistance.all"]) plan.advantage = true;
+    if (origin && origin !== actor && stateOf(origin)["grants.disadvantage.save.all"]) plan.disadvantage = true;
+    // dnd5e adds the target's cover to Dexterity saves as @cover.
+    if (origin && config.ability === "dex" && stateOf(origin).ignoreCover)
+      for (const roll of config.rolls ?? []) if (roll?.data && "cover" in roll.data) roll.data.cover = 0;
+  }
   applyPlan(config, plan);
 }
 
@@ -165,7 +223,10 @@ function onDeathSave(config) {
 function onDamage(config) {
   if (!enabled()) return;
   const actor = config?.subject?.actor;
-  if (!actor || config.isCritical) return;
+  if (!actor) return;
+  if (stateOf(actor)["max.damage.all"])
+    for (const roll of config.rolls ?? []) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(maximizeFormula);
+  if (config.isCritical) return;
   const targets = targetActors();
   const crit = !!stateOf(actor)["critical.all"] || (targets.length === 1 && !!stateOf(targets[0])["grants.critical.all"]);
   if (!crit) return;
@@ -173,9 +234,27 @@ function onDamage(config) {
   for (const roll of config.rolls ?? []) { roll.options ??= {}; roll.options.isCritical = true; }
 }
 
-function onCalculateDamage(actor, damages) {
-  if (!enabled() || !actor) return;
-  const dr = stateOf(actor)["DR.all"];
+function saveOutcome(actor, options) {
+  const card = options?.originatingMessage;
+  const usage = card?.system?.origin ?? null;
+  const outcomes = usage?.system?.outcomes;
+  if (!outcomes?.get) return { outcome: null, ability: null };
+  const uuids = [actor.uuid, actor.token?.uuid, ...(actor.getActiveTokens?.(false, true) ?? []).map((t) => t?.uuid)].filter(Boolean);
+  const outcome = uuids.map((u) => outcomes.get(u)).find(Boolean) ?? null;
+  const activity = usage.getAssociatedActivity?.() ?? card.getAssociatedActivity?.();
+  const ability = activity?.save?.ability?.first?.() ?? [...(activity?.save?.ability ?? [])][0] ?? null;
+  return { outcome, ability };
+}
+
+function onCalculateDamage(actor, damages, options) {
+  if (!enabled() || !actor || !Array.isArray(damages)) return;
+  const state = stateOf(actor);
+  const { outcome, ability } = saveOutcome(actor, options);
+  if (ability && outcome && state[`superSaver.${ability}`]) {
+    // A super saver takes no damage on a success and half on a failure, whatever the activity's own onSave.
+    scaleDamage(damages, superSaverFactor(outcome));
+  }
+  const dr = state["DR.all"];
   if (dr > 0) applyDamageReduction(damages, dr);
 }
 
@@ -186,8 +265,8 @@ if (globalThis.Hooks) {
       scope: "world", config: true, type: Boolean, default: true
     });
   });
-  Hooks.on("dnd5e.preRollD20TestV2", (config) => onD20(config));
+  Hooks.on("dnd5e.preRollD20TestV2", (config, _dialog, message) => onD20(config, message));
   Hooks.on("dnd5e.preRollDeathSaveV2", (config) => onDeathSave(config));
   Hooks.on("dnd5e.preRollDamageV2", (config) => onDamage(config));
-  Hooks.on("dnd5e.calculateDamage", (actor, damages) => onCalculateDamage(actor, damages));
+  Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => onCalculateDamage(actor, damages, options));
 }
