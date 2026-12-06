@@ -16329,7 +16329,10 @@ async function createAbyssDraft(message) {
     if (request.shrink) prototype.width = prototype.height = SHIKIGAMI_TOKEN_SIZES[rules.size];
     if (rules.alteration === "Flight") {
       const movement = data.system.attributes.movement ??= { units: "ft" };
-      movement.fly = Math.max(Number(movement.fly) || 0, movement.units === "m" ? 18.288 : 60);
+      const fly = movement.units === "m" ? 18.288 : 60;
+      // dnd5e 6 keeps speeds under movement.speeds; dnd5e 5.3 keeps them on movement itself.
+      if (movement.speeds && typeof movement.speeds === "object") movement.speeds.fly = Math.max(Number(movement.speeds.fly) || 0, fly);
+      else movement.fly = Math.max(Number(movement.fly) || 0, fly);
     }
     if (feature && !data.items?.some(owned => featureName.test(baseName(owned)))) {
       const { _id, ...copied } = feature.toObject();

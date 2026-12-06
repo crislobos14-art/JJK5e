@@ -30,3 +30,7 @@ test("Shooting Star (Disaster Flames): bonus action, CE up to the modifier, fly 
   assert.ok(fx.changes.some((c) => c.key === "system.attributes.movement.fly" && c.value === "60"));
   assert.deepEqual(a.effects.map((r) => r._id), ["ShootingStarFly1"]);
 });
+
+test("Abyss Draft flight writes dnd5e 6 movement.speeds.fly when the data has speeds", () => {
+  assert.match(src, /movement\.speeds\.fly = Math\.max\(Number\(movement\.speeds\.fly\) \|\| 0, fly\)/);
+});
