@@ -223,6 +223,63 @@
       "onSave": false
      }
     ]
+   },
+   "DivebombStraight": {
+    "_id": "DivebombStraight",
+    "type": "damage",
+    "name": "Divebomb hit: +1d4 per 15 ft moved in a straight line",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "20"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 4,
+       "bonus": "",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
    }
   },
   "uses": {
@@ -274,7 +331,7 @@
    "spellFrom": "feat",
    "automationNotes": "One core form at a time (1 minute). Defensive temp HP uses your CE resource: uses the CE resource slot (tertiary by default).",
    "automation": "automated",
-   "rev": "e47a502ef5"
+   "rev": "ff81b35316"
   }
  },
  "folder": "IyJg53UICeEoqtxa",

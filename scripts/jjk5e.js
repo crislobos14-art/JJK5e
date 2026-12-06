@@ -20778,3 +20778,90 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   const spent = Math.min(max, Math.max(0, (Number(item.system.uses.spent) || 0) - delta));
   item.update({ "system.uses.spent": spent }).catch((err) => reportError("fa jin", err));
 });
+
+/* ======================================================================================================== */
+/*  Rules once left to the GM (2.33.1)                                                                       */
+/* ======================================================================================================== */
+const ceSaveDCOf = (actor) => 8 + (Number(actor?.system?.attributes?.prof) || 2) + (Number(actor?.system?.abilities?.[ceAbility(actor)]?.mod) || 0);
+
+/** flags.jjk5e.critByLevel = { activityId: [[level, threshold], …] } (V.6 Dismantle: +1 critical range at 3rd, 6th, 11th, 18th).
+ *  flags.jjk5e.unseenAdvantage = [activityIds]: advantage against a lone target whose passive Perception is below your CE DC. */
+Hooks.on("dnd5e.preRollAttackV2", (config) => {
+  try {
+    const activity = config?.subject, item = activity?.item, actor = activity?.actor ?? item?.actor;
+    const flags = item?.flags?.[MODULE_ID];
+    if (!flags || !actor) return;
+    const table = flags.critByLevel?.[activity.id];
+    if (Array.isArray(table)) {
+      const level = characterLevel(actor);
+      const tier = table.filter(([lv]) => level >= Number(lv)).at(-1);
+      if (tier) for (const roll of config.rolls ?? []) {
+        roll.options ??= {};
+        roll.options.criticalSuccess = Math.min(Number(roll.options.criticalSuccess) || 20, Number(tier[1]));
+      }
+    }
+    if ((flags.unseenAdvantage ?? []).includes(activity.id)) {
+      const targets = [...(game.user?.targets ?? [])];
+      const passive = Number(targets[0]?.actor?.system?.skills?.prc?.passive);
+      if (targets.length === 1 && Number.isFinite(passive) && passive < ceSaveDCOf(actor)) config.advantage = true;
+    }
+  } catch (err) { reportError("attack rules", err); }
+});
+
+/** flags.jjk5e.activationByLevel = { activityId: [level, condition] }: from that level the activity is a free action
+ *  (V.6 Improved Marking: mark as a free action at 11th). */
+Hooks.on("dnd5e.preUseActivity", (activity) => {
+  const rule = activity?.item?.flags?.[MODULE_ID]?.activationByLevel?.[activity?.id];
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!Array.isArray(rule) || !actor || characterLevel(actor) < Number(rule[0])) return;
+  updateOutputActivity(actor, activity, { "activation.type": "special", "activation.condition": String(rule[1] ?? "Free action"), "activation.override": true });
+});
+
+/** flags.jjk5e.maximizeNext = [activityIds]: the user's next damage roll has its dice at maximum (V.6 Fortissimo). */
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || !(activity?.item?.flags?.[MODULE_ID]?.maximizeNext ?? []).includes(activity.id)) return;
+  actor.setFlag(MODULE_ID, "maximizeNextDamage", true).catch((err) => reportError("maximize", err));
+});
+Hooks.on("dnd5e.preRollDamageV2", (config) => {
+  const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
+  if (!actor?.getFlag?.(MODULE_ID, "maximizeNextDamage")) return;
+  const max = (f) => String(f ?? "").replace(/(\d*)d(\d+)((?:[a-z][a-z0-9<>=]*)?)/gi, (_, n, faces, mods) => {
+    let count = Number(n) || 1;
+    const keep = /k[h]?(\d+)/i.exec(mods ?? "");
+    if (keep) count = Math.min(count, Number(keep[1]));
+    return String(count * Number(faces));
+  });
+  for (const roll of config.rolls ?? []) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(max);
+  if (actor.isOwner) actor.unsetFlag(MODULE_ID, "maximizeNextDamage").catch((err) => reportError("maximize", err));
+});
+
+/** Cursed Doll Transformation (CT Reversals): the linked creature takes ¼ of the damage you take (rounded up),
+ *  ignoring resistances and immunities, for 1 minute or until it drops to 0 HP. */
+const STRAW_DOLL_ACTIVITY = "eeUeptYrPITakZuR";
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  if (activity?.id !== STRAW_DOLL_ACTIVITY) return;
+  const actor = activity.actor ?? activity.item?.actor;
+  const targets = [...(game.user?.targets ?? [])].filter((t) => t?.actor && t.actor !== actor);
+  if (!actor?.isOwner) return;
+  if (targets.length !== 1) { ui.notifications.warn(t("StrawDoll.NeedTarget")); return; }
+  actor.setFlag(MODULE_ID, "strawDollLink", { uuid: targets[0].actor.uuid, until: (Number(game.time?.worldTime) || 0) + 60 })
+    .catch((err) => reportError("cursed doll", err));
+});
+Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
+  if (!(Number(amount) > 0) || options?.jjk5eDollShare || !isActiveGM()) return;
+  const link = actor?.getFlag?.(MODULE_ID, "strawDollLink");
+  if (!link?.uuid) return;
+  const live = actor.effects?.some?.((e) => !e.disabled && e.name === "Living Straw Doll");
+  if (!live || (Number(game.time?.worldTime) || 0) > Number(link.until)) {
+    actor.unsetFlag(MODULE_ID, "strawDollLink").catch(() => null);
+    return;
+  }
+  let linked = null;
+  try { linked = fromUuidSync(link.uuid); } catch { linked = null; }
+  if (!linked?.applyDamage || !(Number(linked.system?.attributes?.hp?.value) > 0)) return;
+  const share = Math.ceil(Number(amount) / 4);
+  linked.applyDamage([{ value: share, type: "none" }], { ignore: true, jjk5eDollShare: true })
+    .then(() => chat(actor, `<p>${t("StrawDoll.Shared", { name: esc(linked.name), n: share })}</p>`))
+    .catch((err) => reportError("cursed doll", err));
+});

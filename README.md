@@ -6,7 +6,7 @@ Content is in English, as in the original document.
 ## Requirements
 
 Foundry VTT **14.368+** (verified 14.371) and dnd5e 5.3+ (verified 6.1.2). **Midi-QOL and DAE are optional**: without them the
-module runs on native D&D 5e (CE costs, turn effects, advantage/disadvantage and damage reduction flags, domain sure-hit).
+module runs on native D&D 5e (CE costs, turn effects, every Midi flag used by JJK effects, domain sure-hit).
 If you want Midi-QOL's full automation, pick the dnd5e / Midi-QOL / DAE set that matches your Foundry build:
 
 | Foundry | dnd5e | Midi-QOL | DAE | How to install Midi/DAE |

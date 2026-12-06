@@ -862,7 +862,7 @@
       },
       "nativeMidiFlags": {
         "Name": "Banderas de efectos sin Midi-QOL",
-        "Hint": "Sin Midi-QOL, los efectos JJK que dan ventaja o desventaja, fallo automático, críticos contra un objetivo o reducción de daño (banderas de Midi) se aplican a las tiradas nativas de D&D 5e. Desactivado: no hacen nada hasta activar Midi-QOL."
+        "Hint": "Sin Midi-QOL, las banderas de Midi de los efectos JJK funcionan con las tiradas nativas de D&D 5e: ventaja y desventaja (también las que concede el objetivo o impone a las salvaciones contra él), fallo automático, críticos, daño máximo, reducción de daño, super salvación, resistencia a la magia e ignorar cobertura. Desactivado: no hacen nada hasta activar Midi-QOL."
       }
     },
     "Feats": {
@@ -2769,6 +2769,10 @@
       "AttackFails": "El ataque de {name} falla automáticamente (lo impone un efecto).",
       "SaveFails": "{name} falla automáticamente esta salvación (lo impone un efecto).",
       "DeathSaveFails": "{name} falla automáticamente esta salvación contra la muerte (lo impone un efecto)."
+    },
+    "StrawDoll": {
+      "NeedTarget": "Cursed Doll Transformation: marca exactamente una criatura para vincularla.",
+      "Shared": "Cursed Doll Transformation: {name} recibe {n} de daño (un cuarto del tuyo, ignorando resistencias e inmunidades)."
     }
   }
 }

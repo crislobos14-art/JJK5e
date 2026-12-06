@@ -432,3 +432,30 @@ Se compararon las frases «as an action / bonus action / reaction» del manual (
 | Black Box (Glass Weakening) | Tope `2 × mod`: el doble de debilitamientos. | Tope `max(1, mod)`. |
 
 Sin cambio: Quick Spender (acción o adicional; la actividad adicional cubre el uso habitual), Cursed Mark (el ataque que activa las marcas es un ataque normal), Pseudo-Domain Constitution (la orden es adicional; la actividad es el daño al final del turno) y Quick Pose (Golden Week como adicional se resuelve en Golden Week).
+
+## Reglas que quedaban al DJ y banderas de Midi sin Midi-QOL — 2.33.1 (Claude)
+
+**Sin Midi-QOL** (`scripts/jjk-midi-native.mjs`, ajuste `nativeMidiFlags`): ahora toda bandera `flags.midi-qol.*` del compendio tiene equivalente nativo.
+
+| Bandera | Cómo se aplica sin Midi |
+|---|---|
+| `superSaver.<car>` | Contra una actividad de salvación de esa característica: 0 daño si salva, mitad si falla (resultado leído de `outcomes` de la tarjeta de uso de dnd5e 6.1). |
+| `magicResistance.all` | Ventaja en salvaciones contra técnicas (`flags.jjk5e.technique`) y conjuros. |
+| `grants.disadvantage.save.all` | Quien salva contra una actividad de esa criatura tira con desventaja. |
+| `max.damage.all` | Los dados de daño salen al máximo (respeta `kh`). |
+| `ignoreCover` | Las salvaciones de DES contra esa criatura no suman la cobertura (`@cover`). |
+| `DR.all` | Corregido: ahora también ajusta el total que dnd5e 6.1 aplica a los PG (`damages.amount`). |
+
+**Reglas automatizadas:**
+
+| Técnica | Regla (V.6 / CT Reversals) | Cómo |
+|---|---|---|
+| Shrine — Dismantle | +1 al rango crítico en 3.º, 6.º, 11.º y 18.º; ventaja si el objetivo no ve Dismantle (Percepción pasiva < CD de EM) | `critByLevel`, `unseenAdvantage` |
+| Teleportation | Marcas de una semana desde el 6.º; marcar como acción gratuita desde el 11.º | `durationByLevel`, `activationByLevel` |
+| Triple Core — Divebomb | +1d4 por cada 15 pies en línea recta antes de golpear | Actividad de daño escalable |
+| Prayer Song — Fortissimo | Daño máximo en el golpe | `maximizeNext`: la siguiente tirada de daño sale al máximo |
+| Straw Doll — Cursed Doll Transformation | La criatura vinculada recibe ¼ del daño que recibes (redondeo arriba), ignorando resistencias e inmunidades, durante 1 minuto | Se vincula el objetivo al usarla; el DJ activo aplica la parte al recibir daño |
+
+Ya estaban automatizadas aunque las notas decían lo contrario: Hyper-Intellect (+1 INT en 6.º, 11.º y 18.º por tabla de nivel), Guided Control (1 hora por EM), Wind Scythe desde Floating Tool y las 24 horas de Voracity.
+
+Siguen con el DJ las reglas que dependen de juicio o de actores que el módulo no crea (qué habilidad se roba, presenciar un milagro, actores de marionetas, estrellas o zorros, redirigir ataques, salvaciones compartidas de Cursed Doll).

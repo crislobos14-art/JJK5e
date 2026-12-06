@@ -1,4 +1,12 @@
 # Changelog
+## 2.33.1 - Sin Midi-QOL completo y reglas que quedaban al DJ
+- **Todas las banderas de Midi funcionan sin Midi-QOL.** superSaver, magicResistance, grants.disadvantage.save, max.damage e ignoreCover tienen ahora equivalente nativo. La reducción de daño (`DR.all`) ajusta también el total que dnd5e 6.1 aplica a los PG.
+- **Dismantle:** rango crítico 19/18/17/16 en 3.º/6.º/11.º/18.º y ventaja contra un objetivo que no ve la técnica.
+- **Teleportation:** las marcas duran una semana desde el 6.º; marcar es acción gratuita desde el 11.º.
+- **Divebomb:** +1d4 por cada 15 pies en línea recta. **Fortissimo:** el siguiente daño sale al máximo.
+- **Cursed Doll Transformation:** la criatura vinculada recibe ¼ del daño que recibes, ignorando resistencias e inmunidades.
+- **Revisión final de técnicas.** Las 1284 actividades de técnicas y dotes calculan su coste sin errores (con y sin escalado). Todas las fórmulas de daño, curación, topes y efectos se pueden evaluar, y ningún efecto aplicado a otra criatura lee los datos del objetivo en vez de los del lanzador.
+
 ## 2.33.0 - Midi-QOL opcional, Foundry 14.371 y BG3 Inspired HUD
 - **Midi-QOL y DAE pasan a ser opcionales.** El módulo funciona con D&D 5e nativo. Sin Midi-QOL, las banderas de Midi de los efectos JJK se aplican a las tiradas nativas: ventaja y desventaja (incluidas las que el objetivo concede), fallo automático, crítico contra un objetivo y reducción de daño. Lo controla el ajuste *Banderas de efectos sin Midi-QOL*. Siguen siendo solo de Midi: superSaver, magicResistance, max.damage, ignoreCover y grants.disadvantage.save. Al arrancar y en la revisión de salud ya no se exige Midi-QOL; DAE solo se pide si Midi-QOL está activo.
 - **Midi-QOL 14.7.2 (verificado) y DAE 14.6.11.** La distancia de Midi trata -1 (muros) como fuera de alcance e Infinity (no medible) como medida de rejilla. La opción de daño usa `options` en lugar del alias obsoleto `calcDamageOptions`. La revisión de salud avisa si Midi 14.7 corre sin dnd5e 6.1 o con DAE anterior a 14.6.11.
