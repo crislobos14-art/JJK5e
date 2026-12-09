@@ -5074,6 +5074,7 @@ const rctPoolOf = actor => findItemByName(actor, "Reverse Cursed Technique (Heal
 
 /* ---- RCT strength (2.33.4) ---- */
 const RCT_STRENGTH_ITEMS = /^(Reverse Cursed Technique|Reverse Technique Understanding|Mastered Reverse Technique|Reverse Cursed Master)$/;
+const RCT_POOL_GRANTS = new Map();
 const RCT_POOL_ACTIVITIES = ["BGwzqb2aPck3yZ7U", "xn3NjuJcSAg2sDW9"];
 const RCT_POOL_BASE = `5 * @details.level * ${CE_TOKEN}`;
 function supportSpecialistLevel(actor) {
@@ -5115,7 +5116,14 @@ async function syncRCTStrength(actor) {
   const feature = findItemByName(actor, "Reverse Cursed Technique");
   const ss = supportSpecialistLevel(actor) >= 5;
   if (feature && ss && !rctPoolOf(actor) && !isCursedSpiritPC(actor)) {
-    await grantByName(actor, "jjk5e-class-features", "Reverse Cursed Technique (Healing Pool)");
+    // One grant per actor at a time: overlapping applyScaling runs would otherwise grant the pool twice. A separate
+    // lock from queueCE, because applyScaling can run inside a CE queue task.
+    const key = actor.uuid ?? actor.id;
+    if (!RCT_POOL_GRANTS.has(key)) {
+      RCT_POOL_GRANTS.set(key, grantByName(actor, "jjk5e-class-features", "Reverse Cursed Technique (Healing Pool)")
+        .finally(() => RCT_POOL_GRANTS.delete(key)));
+    }
+    await RCT_POOL_GRANTS.get(key);
   }
   const medicine = feature?.effects?.find?.((e) => effChanges(e).some((c) => c.key === "system.skills.med.value"));
   if (medicine) {
@@ -5168,9 +5176,10 @@ async function commitBodyTreatment(actor, treatment, units) {
     const limb = LIMBS.find(part => part.key === treatment && part.mult === 1);
     const limbStatus = limb && actor.getFlag(MODULE_ID, "limbs")?.[limb.key];
     const per = rctHealPerCE(actor);
+    const limbHP = limbStatus === "lost" ? 20 : 10;
     if (treatment === "soul") {
       if (!injury.total || Number(actor.getFlag(MODULE_ID, "soulAwareness")) < 6 || units > rctUnitsFor(injury.total, per)) return false;
-    } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbStatus === "lost" ? 20 : 10, per)) return false;
+    } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
     const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U" };
     const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
     if (!(profile.cost > 0) || !validActivityCE(actor, activity, { scaling: units - 1 })) return false;
@@ -5178,7 +5187,9 @@ async function commitBodyTreatment(actor, treatment, units) {
     if (!(await doSpendCE(actor, profile.cost, t("Soul.HealRCT"), { exact: true }))) return false;
     let poolDebited = false;
     try {
-      await pool.update({ "system.uses.spent": spent + per * units });
+      // The pool loses the healing used: a limb costs its own hit points even when the CE would heal more.
+      const used = limb ? limbHP : Math.min(injury.total, per * units);
+      await pool.update({ "system.uses.spent": spent + used });
       poolDebited = true;
       if (limb) {
         const effect = kindEffect(actor, "limb:" + limb.key);
@@ -5196,7 +5207,7 @@ async function commitBodyTreatment(actor, treatment, units) {
       throw err;
     }
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
-    return limb ? per * units : Math.min(injury.total, per * units);
+    return limb ? limbHP : Math.min(injury.total, per * units);
   });
 }
 
@@ -5208,7 +5219,7 @@ function requestBodyTreatment(actor, treatment, units) {
 async function healSoulWithRCT(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
-  const sd = soulDamageOf(actor), max = Math.min(rctUnitsFor(sd, rctHealPerCE(actor)), rctTreatmentLimit(actor));
+  const sd = soulDamageOf(actor), max = sd >= 1 ? Math.min(rctUnitsFor(sd, rctHealPerCE(actor)), rctTreatmentLimit(actor)) : 0;
   if (max < 1 || Number(actor.getFlag(MODULE_ID, "soulAwareness")) < 6 || healingProhibited(actor)) {
     ui.notifications.warn(t("Soul.HealRCTUnavailable"));
     return false;
@@ -6784,6 +6795,7 @@ Hooks.once("ready", async () => {
     if (hasReverseEnergyPact(actor)) queueCE(actor, () => syncReverseEnergyPact(actor)).catch(err => reportError("reverse CE pact", err));
   }
   Hooks.on("createItem", (item, options, userId) => {
+    if (userId === game.user.id && item.actor && item.type === "equipment") syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     if (userId !== game.user.id || !item.actor || !item.flags?.jjk5e) return;
     if (baseName(item) === "Heavenly Pact: Reverse Cursed Energy Generation") {
       queueCE(item.actor, () => syncReverseEnergyPact(item.actor)).catch(err => reportError("reverse CE pact", err));
@@ -6792,12 +6804,16 @@ Hooks.once("ready", async () => {
     setTimeout(() => { const list = [...pending]; pending = new Set(); list.forEach((a) => applyScaling(a)); }, 250);
   });
   Hooks.on("deleteItem", (item, options, userId) => {
+    if (userId === game.user.id && item.actor && item.type === "equipment") syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     if (userId === game.user.id && item.actor && (item.flags?.jjk5e?.ceMaxBonus || item.flags?.jjk5e?.cePool || RCT_STRENGTH_ITEMS.test(baseName(item)))) applyScaling(item.actor);
     refreshPanels(item.actor);
   });
   Hooks.on("updateItem", (item, changes, options, userId) => {
     if (userId === game.user.id && item.flags?.jjk5e?.cePool && !options?.jjk5eSync) syncResource(item.actor);
     if (userId === game.user.id && item.actor && isDefensive(item) && changes?.system && "equipped" in changes.system) syncDefensive(item.actor);
+    // A Support Specialist level edited by hand changes the RCT tier (pool, healing per CE, Medicine).
+    if (userId === game.user.id && item.actor && item.type === "class" && item.system?.identifier === "support-specialist"
+      && changes?.system && "levels" in changes.system) applyScaling(item.actor);
     if (userId === game.user.id && item.actor && item.type === "equipment" && changes?.system && ("equipped" in changes.system || "type" in changes.system)) {
       syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     }

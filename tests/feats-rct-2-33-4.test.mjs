@@ -81,6 +81,10 @@ test("the Support Specialist regrows a lost limb with 1 CE (20 HP per CE)", asyn
   assert.equal(await J.commitBodyTreatment(actor, "larm", 1), 20);
   assert.equal(J.rctPoolOf(actor).system.uses.spent, 20);
   assert.equal(actor.getFlag("jjk5e", "limbs").larm, "ok");
+  // A broken limb needs 10 HP: 1 CE, and the pool loses only those 10.
+  await J.setLimb(actor, "rarm", "broken");
+  assert.equal(await J.commitBodyTreatment(actor, "rarm", 1), 10);
+  assert.equal(J.rctPoolOf(actor).system.uses.spent, 30);
 });
 
 test("general feats: fixes against the manual", () => {
