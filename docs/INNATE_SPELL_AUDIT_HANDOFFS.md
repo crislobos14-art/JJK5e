@@ -475,3 +475,28 @@ Revisión de las 505 entradas de técnicas y dotes de técnica (1288 actividades
 | Esoteric Art — Impasto Canvas | Terreno difícil de 15 pies de radio sin plantilla. | Plantilla de 15 pies. |
 
 Sin cambio tras revisarlos: condiciones (los avisos eran de frases que no aplican la condición), daño de Resonance, Air Bomber y Nail Volley (el manual no da tipo o remite a otra técnica), robo de vida de Claws y la curación de Merciful Shadow (dependen del daño hecho: el DJ usa la tarjeta de curación).
+
+## Auditoría de dotes generales y RCT (Claude)
+
+Textos de dotes y reversals comparados con el manual (`14 — Customization & Feats`, *Cursed Technique Reversals*, Creeps and Curses): coinciden salvo una errata de tabla en Hate Separation. Revisadas las 138 dotes generales (físicas, de habilidad, de EM, de barrera, RCT, Profane Points, Boons, Special Traits, Heavenly Pacts, técnicas Minor/Major) y las reglas de RCT del capítulo *Intricacies of Sorcery* y de la clase Support Specialist.
+
+| Elemento | Problema | Corrección |
+|---|---|---|
+| Tough, Gunner | El efecto venía desactivado (toggle) aunque no tiene condición. | Efecto pasivo activo. |
+| Cursed Energy Perception | Daba competencia en Percepción; el manual da pericia. | Un efecto de pericia (valor 2). |
+| Darkvision (1 PP) | 60 pies fijos; el manual sube a 120 a nivel 8. | `levelTable` 60/120. |
+| Increased Speed (1 PP) | +5 fijo; +10 a nivel 10. | `levelTable` 5/10. |
+| Alternate Movement Improvement | Excavar 10 fijo; 15 a nivel 10. | `levelTable` en el cambio de excavar. |
+| Poisonous Weapon | 2d4 sin escalar; 3d4 a nivel 6 y 4d4 a nivel 12. | `dmgScale`. |
+| Curse Weapon: Fangs / Gnarled Fist | CD de EM; el manual usa 8 + BC + FUE. | Fórmula de CD. |
+| Greater Flight Improvement | Actividad que aplicaba *Prone*; faltaba el vuelo. | Efecto pasivo: vuelo 30 pies con levitar. |
+| Heavy Armor Master | Faltaba la reducción de 3 al daño no mágico contundente, perforante y cortante. | Efecto con `dm.amount` −3 y `bypasses: mgc`, activo solo con armadura pesada equipada. |
+| Perfect Form (Stirring/Awakened) | Subía FUE/DES/CON +4 pero no su máximo. | Máximo +4 en cada nivel. |
+| Perfect Form (Dormant) | Faltaba *Extra Eyes*. | Ventaja en Percepción, como Multiple Eyes. |
+| Support Specialist, RCT a nivel 5 | Recibía el rasgo pero no la reserva de curación; curaba 10 por EM en vez de 20. | El módulo concede la reserva y ajusta la curación: 20 (nivel 5), 30 y reserva × mod. de EM (Reverse Technique Understanding), 35 y reserva doble (Mastered Reverse Technique). |
+| Reverse Cursed Master | Sin automatizar. | Duplica la reserva y la curación por EM. |
+| RCT despertado por otras vías | Recibía la competencia en Medicina del Support Specialist. | Medicina solo con 5 niveles de Support Specialist; pericia si ya era competente. |
+| Tratamientos de RCT (miembros, alma) | Asumían 10 PG por EM. | Usan la curación por EM del personaje. |
+| Hate Separation | Errata «Gargantu2d12 an». | «Gargantuan 2d12». |
+
+Revisado sin cambios: el resto de dotes generales (mecánica ya configurada o de aplicación narrativa), la regeneración de 10 PG cada dos asaltos y la recarga en The Zone. Prueba en Foundry pendiente: Support Specialist 5/10/17 y Heavy Armor Master al equipar y quitar armadura pesada.

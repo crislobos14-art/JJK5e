@@ -169,6 +169,25 @@ export function reducedOutputAfter({ current = 0, fromBurnout = 0, blackFlash = 
 export function rctPoolMax(level, ceMod) {
   return Math.max(0, 5 * Math.max(0, Math.floor(Number(level) || 0)) * Math.floor(Number(ceMod) || 0));
 }
+/**
+ * Healing per CE and pool size of an actor's RCT (pure).
+ * Base 10 HP per CE. Support Specialist: 20 at 5th (Reverse Cursed Technique), 30 at 10th (Reverse Technique
+ * Understanding: the pool is multiplied by the CE modifier again), 35 at 17th (Mastered Reverse Technique: the pool
+ * is doubled). The Reverse Cursed Master boon doubles both the pool and the healing per CE.
+ */
+export function rctStrength({ supportSpecialist = false, understanding = false, mastered = false, master = false } = {}) {
+  const perCE = (mastered ? 35 : understanding ? 30 : supportSpecialist ? 20 : 10) * (master ? 2 : 1);
+  return { perCE, ceTimes: !!understanding, factor: (mastered ? 2 : 1) * (master ? 2 : 1) };
+}
+/** Pool formula from the base formula: × CE modifier again (ceTimes) and × factor. */
+export function rctPoolFormula(base, { ceTimes = false, factor = 1 } = {}, ceToken = "") {
+  let out = String(base);
+  if (ceTimes && ceToken) out = `(${out}) * ${ceToken}`;
+  if (factor > 1) out = `(${out}) * ${factor}`;
+  return out;
+}
+/** CE needed to recover `hp` hit points at `perCE` per CE. */
+export function rctUnitsFor(hp, perCE = 10) { return Math.max(1, Math.ceil((Number(hp) || 0) / Math.max(1, Number(perCE) || 10))); }
 /** Every two rounds the pool recovers 10 hit points. */
 export function rctRegen(spent, amount = 10) { return Math.max(0, Math.floor(Number(spent) || 0) - amount); }
 

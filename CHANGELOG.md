@@ -1,4 +1,10 @@
 # Changelog
+## Sin publicar - Auditoría de dotes generales y RCT
+- **RCT del Support Specialist:** a nivel 5 recibe la reserva de curación y cura 20 PG por EM; 30 PG y reserva × mod. de EM con Reverse Technique Understanding; 35 PG y reserva doble con Mastered Reverse Technique. **Reverse Cursed Master** duplica reserva y curación por EM. La regeneración de miembros y de daño de alma usa esa curación por EM.
+- Un RCT despertado por otras vías ya no da la competencia en Medicina del Support Specialist.
+- **Dotes:** Tough y Gunner activos por defecto; Cursed Energy Perception da pericia; Darkvision (1 PP) 120 pies a nivel 8; Increased Speed +10 a nivel 10; Alternate Movement Improvement excava 15 pies a nivel 10; Poisonous Weapon escala a 3d4 y 4d4; Fangs y Gnarled Fist usan CD 8 + BC + FUE; Greater Flight Improvement da vuelo 30 con levitar; Heavy Armor Master reduce 3 el daño no mágico con armadura pesada; Perfect Form sube el máximo de FUE, DES y CON y añade Extra Eyes.
+- Errata en la tabla de Hate Separation.
+
 ## 2.33.3 - Compatibilidad con Sheet Tailor (Freeform Sheets)
 - **Sheet Tailor: Character Sheet Editor** (módulo `freeform-sheets`, antes Freeform Sheets) 0.7.0 recomendado y compatible. JJK amplía su adaptador de D&D 5e sin reemplazarlo: las páginas, tiradas y listas de dnd5e siguen igual.
 - Grupo de tiradas **Jujutsu Kaisen** para cualquier botón de una hoja libre: panel JJK, gastar 1 EM, recuperar 1 EM, EM de descanso corto, Maximum Output, votos vinculantes e invocaciones.

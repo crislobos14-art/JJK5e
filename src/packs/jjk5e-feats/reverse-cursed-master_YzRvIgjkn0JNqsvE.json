@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/boon.svg",
  "system": {
   "description": {
-   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Special Grade Boon. When players reach level 20, they are generally expected to be capable enough to battle Special Grades. A GM can choose to give these players Special Grade Boons as rewards and power-ups to help in the battle against those nasty curses.</em></p><p>Your Reverse Cursed Technique pool is doubled and so is the amount you can heal per cursed energy spent.</p>",
+   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Special Grade Boon. When players reach level 20, they are generally expected to be capable enough to battle Special Grades. A GM can choose to give these players Special Grade Boons as rewards and power-ups to help in the battle against those nasty curses.</em></p><p>Your Reverse Cursed Technique pool is doubled and so is the amount you can heal per cursed energy spent.</p><p><em>JJK 5e (Foundry): the module doubles your Reverse Cursed Technique pool and the hit points per CE automatically.</em></p>",
    "chat": ""
   },
   "source": {
@@ -30,7 +30,8 @@
    "prereq": {
     "level": 20
    },
-   "rev": "578ce6a101"
+   "rev": "e7cedcbfff",
+   "automation": "automated"
   }
  },
  "folder": "BuykVM3mAwDd71E2",

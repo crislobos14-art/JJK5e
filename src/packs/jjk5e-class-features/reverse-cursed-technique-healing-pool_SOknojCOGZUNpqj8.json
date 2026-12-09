@@ -6,7 +6,7 @@
  "folder": "RctFeatureFold01",
  "system": {
   "description": {
-   "value": "<p>Pool of healing = 5 × your level × your CE modifier (the uses of this item). As a bonus action spend CE up to your CE modifier: each CE heals 10 HP and removes 10 from the pool. Refills on a long rest; recovers 10 every two rounds (adjust by hand). See the rules journal, <em>Breakthroughs</em>.</p><p><em>Choose the CE in the scaling field; CE and pool are deducted automatically.</em></p>"
+   "value": "<p>Pool of healing = 5 × your level × your CE modifier (the uses of this item). As a bonus action spend CE up to your CE modifier: each CE heals 10 HP and removes 10 from the pool. You can also use it as a reaction to taking damage, once per round. Refills on a long rest and recovers 10 every two rounds in combat. See the rules journal, <em>Breakthroughs</em>.</p><p><em>Choose the CE in the scaling field; CE and pool are deducted automatically. The module adjusts the pool and the healing per CE: Support Specialist 20 HP per CE (5th), 30 and pool × CE modifier (Reverse Technique Understanding), 35 and pool doubled (Mastered Reverse Technique); Reverse Cursed Master doubles both.</em></p>"
   },
   "source": {
    "book": "JJK 5e V.6",
@@ -139,7 +139,8 @@
     "BGwzqb2aPck3yZ7U": 1,
     "xn3NjuJcSAg2sDW9": 1
    },
-   "rev": "60f1198827"
+   "rev": "97c8a6a069",
+   "rctBaseMax": "5 * @details.level * max(@abilities.wis.mod, @abilities.cha.mod)"
   }
  },
  "_key": "!items!SOknojCOGZUNpqj8"
