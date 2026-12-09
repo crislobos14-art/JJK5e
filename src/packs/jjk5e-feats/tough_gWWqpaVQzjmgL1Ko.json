@@ -27,13 +27,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "4f8f71af10"
+   "rev": "91d478d5dd"
   }
  },
  "effects": [
   {
    "_id": "sg7l7Jae0zeVSJT6",
-   "name": "Tough (toggle)",
+   "name": "Tough",
    "img": "modules/jjk5e/icons/feat.svg",
    "changes": [
     {
@@ -44,12 +44,12 @@
     }
    ],
    "transfer": true,
-   "disabled": true,
+   "disabled": false,
    "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
+   "description": "<p>Hit point maximum +2 per level.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "auto": "passive"
     }
    },
    "_key": "!items.effects!gWWqpaVQzjmgL1Ko.sg7l7Jae0zeVSJT6"

@@ -30,7 +30,7 @@
    "prereq": {
     "level": 14
    },
-   "rev": "4e9c67b0da"
+   "rev": "67563c7741"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -60,6 +60,24 @@
     },
     {
      "key": "system.abilities.con.value",
+     "mode": 2,
+     "value": "4",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.str.max",
+     "mode": 2,
+     "value": "4",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.dex.max",
+     "mode": 2,
+     "value": "4",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.con.max",
      "mode": 2,
      "value": "4",
      "priority": null

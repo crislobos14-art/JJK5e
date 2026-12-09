@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "59623da41b",
+   "rev": "ef67730591",
    "automation": "automated"
   }
  },
@@ -118,13 +118,16 @@
       "class": "*",
       "table": [
        [
-        1,
-        10
+        0,
+        "10"
        ],
        [
         10,
-        15
+        "15"
        ]
+      ],
+      "keys": [
+       "system.attributes.movement.burrow"
       ]
      }
     }

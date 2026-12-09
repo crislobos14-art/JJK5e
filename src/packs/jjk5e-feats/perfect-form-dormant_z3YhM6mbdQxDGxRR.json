@@ -87,7 +87,7 @@
    "prereq": {
     "level": 1
    },
-   "rev": "c456f0a6fc"
+   "rev": "9f3ff6a67b"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -99,6 +99,12 @@
    "changes": [
     {
      "key": "system.attributes.hp.bonuses.level",
+     "mode": 2,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.skills.prc.roll.mode",
      "mode": 2,
      "value": "1",
      "priority": null
