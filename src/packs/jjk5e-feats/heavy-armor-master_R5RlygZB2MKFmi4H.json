@@ -27,7 +27,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "e0dfb53d7f"
+   "rev": "c4814b137e"
   }
  },
  "effects": [
@@ -53,6 +53,49 @@
     }
    },
    "_key": "!items.effects!R5RlygZB2MKFmi4H.gSGHPzNSRNdjZUTV"
+  },
+  {
+   "_id": "4aCNWDwH0q4NTVjS",
+   "name": "Heavy Armor Master (damage reduction)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "changes": [
+    {
+     "key": "system.traits.dm.amount.bludgeoning",
+     "mode": 2,
+     "value": "-3",
+     "priority": null
+    },
+    {
+     "key": "system.traits.dm.amount.piercing",
+     "mode": 2,
+     "value": "-3",
+     "priority": null
+    },
+    {
+     "key": "system.traits.dm.amount.slashing",
+     "mode": 2,
+     "value": "-3",
+     "priority": null
+    },
+    {
+     "key": "system.traits.dm.bypasses",
+     "mode": 2,
+     "value": "mgc",
+     "priority": null
+    }
+   ],
+   "transfer": true,
+   "disabled": false,
+   "duration": {},
+   "description": "<p>Reduces nonmagical bludgeoning, piercing and slashing damage by 3. The module turns it on only while you wear heavy armor.</p>",
+   "statuses": [],
+   "flags": {
+    "jjk5e": {
+     "auto": "passive",
+     "requiresHeavyArmor": true
+    }
+   },
+   "_key": "!items.effects!R5RlygZB2MKFmi4H.4aCNWDwH0q4NTVjS"
   }
  ],
  "folder": "cxPIGjcxqJdZTMQ5",

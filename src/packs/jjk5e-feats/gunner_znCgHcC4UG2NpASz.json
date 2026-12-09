@@ -27,13 +27,13 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "30fdbc8bca"
+   "rev": "1a3f6e5643"
   }
  },
  "effects": [
   {
    "_id": "fEXMQoHSaeyZfnMB",
-   "name": "Gunner (toggle)",
+   "name": "Gunner",
    "img": "modules/jjk5e/icons/feat.svg",
    "changes": [
     {
@@ -44,12 +44,12 @@
     }
    ],
    "transfer": true,
-   "disabled": true,
+   "disabled": false,
    "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
+   "description": "<p>Dexterity +1.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "auto": "passive"
     }
    },
    "_key": "!items.effects!znCgHcC4UG2NpASz.fEXMQoHSaeyZfnMB"

@@ -50,8 +50,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "8 + @prof + @abilities.str.mod"
      }
     },
     "damage": {
@@ -103,7 +103,7 @@
      ]
     ]
    },
-   "rev": "7fb5942d6e"
+   "rev": "3d455de29c"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

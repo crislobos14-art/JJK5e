@@ -100,7 +100,23 @@
      ]
     ]
    },
-   "rev": "87755ccc47"
+   "rev": "c75ac6efde",
+   "dmgScale": {
+    "aA7NdoeFhaEe1XXe": [
+     [
+      0,
+      "2d4"
+     ],
+     [
+      6,
+      "3d4"
+     ],
+     [
+      12,
+      "4d4"
+     ]
+    ]
+   }
   }
  },
  "effects": [

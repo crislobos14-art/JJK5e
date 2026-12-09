@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/ce.svg",
  "system": {
   "description": {
-   "value": "<p>Starting at 5th level, you have been born with a great aptitude for healing others, despite never really studying medicine. You will gain the Reverse Cursed Technique feature. Your reverse cursed technique is stronger than normal, letting you use 20 hit points from your RCT pool per cursed energy spent instead of 10.<br />\n In addition, you gain proficiency in the Medicine skill. If you  are already proficient, you gain expertise instead. If you already have expertise you gain advantage. Whenever you make a medicine check to stabilize someone and succeed, the creature regains 1 hit point.</p>",
+   "value": "<p>Starting at 5th level, you have been born with a great aptitude for healing others, despite never really studying medicine. You will gain the Reverse Cursed Technique feature. Your reverse cursed technique is stronger than normal, letting you use 20 hit points from your RCT pool per cursed energy spent instead of 10.<br />\n In addition, you gain proficiency in the Medicine skill. If you  are already proficient, you gain expertise instead. If you already have expertise you gain advantage. Whenever you make a medicine check to stabilize someone and succeed, the creature regains 1 hit point.</p><p><em>JJK 5e (Foundry): this is the Support Specialist feature. A character who awakens Reverse Cursed Technique another way (Breakthrough, Heavenly Pact) also gets this item, but only the healing pool applies: the Medicine proficiency and the 20 HP per CE turn on only with 5 levels of Support Specialist.</em></p>",
    "chat": ""
   },
   "source": {
@@ -23,7 +23,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "9ea33dbf41"
+   "rev": "6ce526e890"
   }
  },
  "folder": "RctFeatureFold01",

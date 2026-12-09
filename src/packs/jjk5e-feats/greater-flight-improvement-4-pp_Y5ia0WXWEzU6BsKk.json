@@ -20,38 +20,7 @@
    "subtype": "jjkTrait"
   },
   "requirements": "Cursed Spirit, 4 Profane Points",
-  "activities": {
-   "msQMr19mlrq667KP": {
-    "_id": "msQMr19mlrq667KP",
-    "type": "utility",
-    "name": "Special",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": ""
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "range": {
-     "units": "self"
-    },
-    "target": {},
-    "duration": {
-     "units": "inst"
-    },
-    "effects": [
-     {
-      "_id": "oj7QE5vVXsSEvRKW",
-      "onSave": false
-     }
-    ]
-   }
-  },
+  "activities": {},
   "prerequisites": {
    "level": null,
    "repeatable": false
@@ -67,28 +36,40 @@
      ]
     ]
    },
-   "rev": "21d34d1e95"
+   "rev": "bb61379cf4",
+   "automation": "automated"
   }
  },
  "effects": [
   {
-   "_id": "oj7QE5vVXsSEvRKW",
-   "name": "Prone (Greater Flight Improvement (4 PP))",
-   "img": "systems/dnd5e/icons/svg/statuses/prone.svg",
-   "statuses": [
-    "prone"
+   "_id": "GCt9UAk9QLVZkrZ3",
+   "name": "Greater Flight Improvement",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "changes": [
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "30",
+     "priority": null
+    },
+    {
+     "key": "system.attributes.movement.hover",
+     "mode": 5,
+     "value": "true",
+     "priority": null
+    }
    ],
-   "changes": [],
-   "transfer": false,
+   "transfer": true,
    "disabled": false,
    "duration": {},
-   "description": "",
+   "description": "<p>30 ft fly speed with hover. Halved in heavy armor or over your carrying capacity (by hand).</p>",
+   "statuses": [],
    "flags": {
     "jjk5e": {
-     "condition": "prone"
+     "auto": "passive"
     }
    },
-   "_key": "!items.effects!Y5ia0WXWEzU6BsKk.oj7QE5vVXsSEvRKW"
+   "_key": "!items.effects!Y5ia0WXWEzU6BsKk.GCt9UAk9QLVZkrZ3"
   }
  ],
  "folder": "ar3Bgj4YHvYRp8DL",
