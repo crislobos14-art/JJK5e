@@ -500,3 +500,18 @@ Textos de dotes y reversals comparados con el manual (`14 — Customization & Fe
 | Hate Separation | Errata «Gargantu2d12 an». | «Gargantuan 2d12». |
 
 Revisado sin cambios: el resto de dotes generales (mecánica ya configurada o de aplicación narrativa), la regeneración de 10 PG cada dos asaltos y la recarga en The Zone. Prueba en Foundry pendiente: Support Specialist 5/10/17 y Heavy Armor Master al equipar y quitar armadura pesada.
+
+## Rules of Thumb y Optional Rules (Claude)
+
+Revisado contra *JJK 5e V.6* (Rules of Thumb y Optional Rules). Ya estaban automatizados y con tests: grados y CR de las maldiciones generadas, Technique Burnout (bloqueo, 2 niveles de agotamiento, fin con Black Flash vía The Zone), Burnout Recovery (RCT + refinamiento 750, 4 EM, CD 5 +5 por éxito, −5 por minuto, reinicio en descanso largo), espíritus malditos (invisibilidad, inmunidad no mágica, vulnerabilidad radiante en grado 3 o menor, permeabilidad), acciones de turno completo, Incomplete Domain (ventaja, desventaja en salvaciones, 5 asaltos de burnout, efecto ambiental con salvación y mitad), Simple Domain y las 30 reglas opcionales.
+
+| Regla | Problema | Corrección |
+|---|---|---|
+| Tough Trials | Aplicaba siempre los cuatro aumentos y +2 a dos características; el manual deja elegir cualquiera, con +2 a entre una y tres características. | Diálogo del GM con los cuatro aumentos y las características a elegir (máximo 3). |
+| Cursed Upon Death | Ofrecía cualquier dote. | Solo dotes de energía maldita o de técnica innata que cumpla. |
+| Six Eyes Dependency | El sostén de Infinity con 6 automáticos (2 EM) quedaba en 3 EM, igual que el normal. | 3 EM activar y mantener; el sostén con 6 automáticos, 4 EM. |
+| RCT Weakness | El RCT no curaba a razas Cursed Spirit, pero sí a maldiciones PNJ. | Tampoco cura a maldiciones generadas ni a PNJ de tipo Cursed/Vengeful Spirit; los shikigami sí se curan. |
+| Heavenly Restriction (Visibility) | Faltaba la prueba para localizar una maldición. | Botón *Percibir una maldición*: Sabiduría (Percepción) CD 18 − VD contra el objetivo. |
+| Falling (Fall Collision) | Solo había daño de caída. | Al caer sobre una criatura objetivo: salvación de Destreza CD 15 +2 por tamaño mayor; si falla, el daño se reparte. |
+
+Queda en manos del GM: objetos que caen sobre criaturas, miembros perdidos por daño de alma (no se marcan como irrecuperables), daño crítico de *Critical Saves* (se duplica el total, no solo los dados) y los efectos de Object Soul Awareness 1–2 contra objetos.

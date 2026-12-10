@@ -35,7 +35,7 @@ import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible,
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
-import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds } from "./jjk5e-hard-rules.mjs";
+import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds, SIZE_ORDER } from "./jjk5e-hard-rules.mjs";
 
 const MODULE_ID = "jjk5e";
 const DATA_VERSION = "1.25.2";
@@ -5018,6 +5018,18 @@ function healingProhibited(actor, { natural = false } = {}) {
     (!natural && !!findItemByName(actor, "Heavenly Pact: Healing Incompatibility"));
 }
 
+/**
+ * Cursed spirits (V.6 Rules of Thumb, RCT Weakness) cannot be healed by RCT: Cursed Spirit player races, curses made
+ * by the generator (flags.jjk5e.curse) and NPCs whose type says Cursed Spirit or Vengeful Spirit. Shikigami are not
+ * cursed spirits.
+ */
+function isCursedSpiritBeing(actor) {
+  if (!actor) return false;
+  if (isCursedSpiritPC(actor) || isCursedSpiritData(actor)) return true;
+  const type = actor.system?.details?.type ?? {};
+  return /vengeful spirit|esp[ií]ritu maldito|maldici[oó]n/i.test(`${type.custom ?? ""} ${type.subtype ?? ""}`);
+}
+
 function rctHealingItem(item) {
   return /^(Reverse Cursed Technique(?: \(Healing Pool\))?|Positive Energy Master)$/.test(baseName(item));
 }
@@ -5039,7 +5051,7 @@ function guardHPRecovery(actor, changes, options = {}) {
   const next = flat ? changes[key] : foundry.utils.getProperty(changes, key);
   const hp = Number(actor.system?.attributes?.hp?.value) || 0;
   if (options.midiUndo || next == null || Number(next) <= hp) return;
-  if (!healingProhibited(actor, { natural: options.isRest === true }) && !(rctHealingItem(healingItem(options)) && isCursedSpiritPC(actor))) return;
+  if (!healingProhibited(actor, { natural: options.isRest === true }) && !(rctHealingItem(healingItem(options)) && isCursedSpiritBeing(actor))) return;
   if (flat) changes[key] = hp;
   else foundry.utils.setProperty(changes, key, hp);
 }
@@ -15211,7 +15223,8 @@ function optionalCost(activity, base, actor, { ignoreNext = false } = {}) {
   if (optOn("sixEyesDependency") && !hasItem(actor, /^Six Eyes/)) {
     if (/Hollow Purple/i.test(`${name} ${activity?.name ?? ""}`)) base += 5;
     else if (item?.flags?.jjk5e?.technique === "Limitless") {
-      if (name === "Infinity") base = Math.max(base, 3);
+      // Activating and maintaining Infinity cost 3 CE; the 2-CE sustain with automatic 6s keeps its +1 (4 CE).
+      if (name === "Infinity") base = base >= 2 ? base + 2 : Math.max(base, 3);
       else if (SIX_EYES_DOUBLE_COST.has(name)) base *= 2;
     }
   }
@@ -15587,6 +15600,32 @@ async function soulCheck(actor) {
   return roll;
 }
 
+/**
+ * Heavenly Restriction (V.6 Rules of Thumb, Visibility): a character who knows a curse is there makes a Wisdom
+ * (Perception) check, DC 18 − CR. On a success the curse is found by means other than sight; it stays invisible to them.
+ */
+async function senseCurse(actor) {
+  actor = requireActor(actor);
+  if (!actor) return null;
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
+  if (targets.length !== 1) { ui.notifications.warn(t("HR.SenseTarget")); return null; }
+  const curse = targets[0];
+  const dc = Math.max(0, 18 - (Number(curse.system?.details?.cr) || 0));
+  let total = null;
+  if (typeof actor.rollSkill === "function") {
+    const r = await actor.rollSkill({ skill: "prc", target: dc });
+    total = (Array.isArray(r) ? r[0] : r)?.total ?? null;
+  } else {
+    const r = await new Roll(`1d20 + ${Number(actor.system?.skills?.prc?.total) || 0}`).evaluate();
+    await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("HR.Sense") });
+    total = r.total;
+  }
+  if (total === null) return null;
+  const found = total >= dc;
+  await chat(actor, `<p><strong>${t("HR.Sense")}</strong>: ${esc(curse.name)} (CD ${dc}) — ${t(found ? "HR.SenseFound" : "HR.SenseMissed", { name: esc(actor.name) })}</p>`);
+  return found;
+}
+
 const OBJECT_SOUL = ["Object Soul Perception", "Soul Shatter", "Greater Object Soul Perception"];
 async function setObjectSoul(actor, level) {
   if(!game.user.isGM||!actor?.isOwner)return false;
@@ -15631,8 +15670,8 @@ async function eligibleFeats(actor) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function pickFeat(actor, title) {
-  const list = await eligibleFeats(actor);
+async function pickFeat(actor, title, { subtypes = null } = {}) {
+  const list = (await eligibleFeats(actor)).filter((d) => !subtypes || subtypes.includes(d.system?.type?.subtype));
   if (!list.length) { ui.notifications.warn(t("Create.NoFeats")); return false; }
   const groups = featGroupsHTML(actor, list);
   const uuid = await promptField(title, `<p class="hint">${t("ASI.Hint", { n: list.length })}</p><select name="pick" style="width:100%">${groups}</select>`, "pick");
@@ -15844,7 +15883,8 @@ async function cursedUponDeath(actor) {
   await actor.update(update);
   await setMadness(actor, 1);
   await chat(actor, `<p><strong>${t("Opt.cursedUponDeath.Name")}</strong>: ${t("Opt.Death.Done", { name: esc(actor.name), n: lost.length, pp: 2 * feats })}</p>`);
-  await pickFeat(actor, t("Opt.Death.Feat"));
+  // V.6: one Cursed Energy Feat or Innate Technique Feat the character meets the requirements of.
+  await pickFeat(actor, t("Opt.Death.Feat"), { subtypes: ["jjkCursedEnergy", "jjkTechnique"] });
 }
 
 async function setMadness(actor, level) {
@@ -15873,7 +15913,27 @@ async function weeklyMadnessSave(actor) {
   } else await setMadness(actor, (Number(actor.getFlag(MODULE_ID, "madness")) || 0) + 1);
 }
 
-async function toughTrial(actor) {
+/**
+ * Tough Trials (V.6 optional rule): the GM chooses ANY of the four increases for an untamed shikigami: +10 × CR hit
+ * points, +2 × CR to its damage rolls, +½ CR to the DC of its features, +2 to one to three ability scores.
+ */
+async function toughTrialChoices(target) {
+  const cr = Math.max(0, Number(target.system.details?.cr) || 0);
+  const phys = ["str", "dex", "con"].sort((a, b) => (Number(target.system.abilities?.[b]?.value) || 0) - (Number(target.system.abilities?.[a]?.value) || 0));
+  const box = (name, label, on = true) => `<label class="jjk-check"><input type="checkbox" name="${name}" ${on ? "checked" : ""}> ${label}</label>`;
+  const abil = ABILITIES.map((a) => box(`ab_${a}`, a.toUpperCase(), phys.slice(0, 2).includes(a))).join(" ");
+  return foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: t("Opt.toughTrials.Name") },
+    content: `<p>${t("Opt.Tough.Choose", { name: esc(target.name) })}</p>
+      ${box("hp", t("Opt.Tough.OptHP", { n: 10 * cr }))}${box("dmg", t("Opt.Tough.OptDamage", { n: 2 * cr }))}
+      ${box("dc", t("Opt.Tough.OptDC", { n: Math.floor(cr / 2) }))}<p>${t("Opt.Tough.OptAbilities")}</p><div>${abil}</div>`,
+    ok: { label: t("Common.OK"), callback: (_e, button) => {
+      const el = button.form.elements;
+      return { hp: el.hp.checked, dmg: el.dmg.checked, dc: el.dc.checked, abilities: ABILITIES.filter((a) => el[`ab_${a}`]?.checked) };
+    } } });
+}
+
+async function toughTrial(actor, picks = null) {
   const target = optTarget();
   if (!game.user.isGM) return;
   if (!target) return ui.notifications.warn(t("Opt.Tough.NoTarget"));
@@ -15885,20 +15945,31 @@ async function toughTrial(actor) {
     return chat(target, `<p><strong>${t("Opt.toughTrials.Name")}</strong>: ${t("Opt.Tough.Removed", { name: esc(target.name) })}</p>`);
   }
   if(!optOn("toughTrials"))return false;
+  const choice = picks ?? await toughTrialChoices(target);
+  if (!choice) return false;
+  const abilities = [...new Set(choice.abilities ?? [])].filter((a) => ABILITIES.includes(a));
+  if (abilities.length > 3 || (!choice.hp && !choice.dmg && !choice.dc && !abilities.length)) {
+    ui.notifications.warn(t("Opt.Tough.Invalid"));
+    return false;
+  }
   const cr = Math.max(0, Number(target.system.details?.cr) || 0);
-  const abil = ["str", "dex", "con"].sort((a, b) => (Number(target.system.abilities?.[b]?.value) || 0) - (Number(target.system.abilities?.[a]?.value) || 0));
   const dmg = String(2 * cr);
+  const dc = Math.floor(cr / 2);
   const changes = [
-    { key: "system.attributes.hp.max", mode: 2, value: String(10 * cr) },
-    ...["mwak", "rwak", "msak", "rsak"].map((k) => ({ key: `system.bonuses.${k}.damage`, mode: 2, value: dmg })),
-    { key: "system.bonuses.spell.dc", mode: 2, value: String(Math.floor(cr / 2)) },
-    ...abil.slice(0, 2).map((a) => ({ key: `system.abilities.${a}.value`, mode: 2, value: "2" }))
+    ...(choice.hp ? [{ key: "system.attributes.hp.max", mode: 2, value: String(10 * cr) }] : []),
+    ...(choice.dmg ? ["mwak", "rwak", "msak", "rsak"].map((k) => ({ key: `system.bonuses.${k}.damage`, mode: 2, value: dmg })) : []),
+    ...(choice.dc ? [{ key: "system.bonuses.spell.dc", mode: 2, value: String(dc) }] : []),
+    ...abilities.map((a) => ({ key: `system.abilities.${a}.value`, mode: 2, value: "2" }))
   ];
+  const parts = [choice.hp && `+${10 * cr} ${t("Opt.Tough.HP")}`, choice.dmg && `+${dmg} ${t("Opt.Tough.Damage")}`,
+    choice.dc && `+${dc} ${t("Opt.Tough.DC")}`, abilities.length && `+2 ${abilities.map((a) => a.toUpperCase()).join(", ")}`].filter(Boolean);
   await setKindEffect(target, "toughTrial", { name: t("Opt.toughTrials.Name"), img: `${ICONS}/burnout.svg`, changes,
-    description: `<p>${t("Opt.Tough.Effect")}</p>` });
-  const hp = Number(target.system.attributes?.hp?.value) || 0;
-  await target.update({ "system.attributes.hp.value": hp + 10 * cr });
-  await chat(target, `<p><strong>${t("Opt.toughTrials.Name")}</strong>: ${t("Opt.Tough.Applied", { name: esc(target.name), hp: 10 * cr, dmg, dc: Math.floor(cr / 2) })}</p>`);
+    description: `<p>${t("Opt.Tough.Effect")}</p><p>${esc(parts.join(" · "))}</p>` });
+  if (choice.hp) {
+    const hp = Number(target.system.attributes?.hp?.value) || 0;
+    await target.update({ "system.attributes.hp.value": hp + 10 * cr });
+  }
+  await chat(target, `<p><strong>${t("Opt.toughTrials.Name")}</strong>: ${esc(target.name)} — ${esc(parts.join(" · "))}</p>`);
 }
 
 /* ---- Totality: dead shikigami, Mythical Beast Accuracy ---- */
@@ -17208,6 +17279,7 @@ function optionalPanel(actor, tab) {
   }
   if (tab === "tools") {
     b.push(pbtn("fall", "fas fa-person-falling", t("Fall.Name")));
+    if (isHeavenlyOnly(actor)) b.push(pbtn("senseCurse", "fas fa-eye-low-vision", t("HR.Sense")));
     if (optOn("moneyRules")) b.push(pbtn("work", "fas fa-sack-dollar", `${t("Opt.Money.Work")} (${fmtMoney(money(actor))})`));
     if (optOn("findCurse")) b.push(pbtn("findCurse", "fas fa-magnifying-glass", t("Opt.findCurse.Name")));
     if (optOn("classUnderstanding") && !actor.items.some((i) => i.flags?.jjk5e?.classUnderstanding)
@@ -17250,6 +17322,7 @@ Object.assign(PANEL_ACTIONS, {
   fightForLife: (actor) => fightForLife(actor),
   executionEvasion: (actor) => executionEvasion(actor),
   soulCheck: (actor) => soulCheck(actor),
+  senseCurse: (actor) => senseCurse(actor),
   objSoulUp: (actor) => setObjectSoul(actor, (Number(actor.getFlag(MODULE_ID, "objectSoul")) || 0) + 1),
   objSoulDown: (actor) => setObjectSoul(actor, (Number(actor.getFlag(MODULE_ID, "objectSoul")) || 0) - 1),
   work: (actor) => workWeek(actor),
@@ -18073,7 +18146,37 @@ async function advanceSchoolYear(actor) {
 
 /** Falling (Rules of Thumb): one die per 10 ft (max 200 ft) sized by the creature; it lands prone unless it took no damage. */
 const FALL_DIE = { tiny: "1", sm: "1d4", med: "1d6", lg: "1d8", huge: "1d10", grg: "1d12" };
-async function fallDamage(actor, feet = null) {
+/** Fall Collision (V.6): DC 15 Dexterity save, +2 for every size category the falling creature is larger than the target. */
+function fallCollisionDC(fallerSize, targetSize) {
+  const diff = SIZE_ORDER.indexOf(fallerSize) - SIZE_ORDER.indexOf(targetSize);
+  return 15 + 2 * Math.max(0, SIZE_ORDER.includes(fallerSize) && SIZE_ORDER.includes(targetSize) ? diff : 0);
+}
+async function saveTotal(actor, ability, dc) {
+  if (typeof actor.rollSavingThrow === "function") {
+    const r = await actor.rollSavingThrow({ ability, target: dc });
+    return (Array.isArray(r) ? r[0] : r)?.total ?? null;
+  }
+  const abil = actor.system?.abilities?.[ability] ?? {};
+  const r = await new Roll(`1d20 + ${Number(abil.save?.value ?? abil.save ?? abil.mod) || 0}`).evaluate();
+  await r.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: `${ability.toUpperCase()} (DC ${dc})` });
+  return r.total;
+}
+async function applyFall(actor, amount) {
+  if (!(amount > 0)) return;
+  const before = Number(actor.system?.attributes?.hp?.value) + (Number(actor.system?.attributes?.hp?.temp) || 0);
+  if (typeof actor.applyDamage === "function") await actor.applyDamage([{ value: amount, type: "bludgeoning" }]);
+  const after = Number(actor.system?.attributes?.hp?.value) + (Number(actor.system?.attributes?.hp?.temp) || 0);
+  if (!(after >= before) && typeof actor.toggleStatusEffect === "function" && !actor.statuses?.has?.("prone")) {
+    await actor.toggleStatusEffect("prone", { active: true });
+  }
+}
+
+/**
+ * Falling (V.6 Rules of Thumb): one die per 10 ft by size, up to 200 ft; the creature lands prone if it takes damage.
+ * Creature on Creature: when the faller lands on a single targeted creature, that creature makes the collision save;
+ * on a failure the fall damage is split between the two. Objects falling on creatures are left to the GM.
+ */
+async function fallDamage(actor, feet = null, { onto = undefined } = {}) {
   actor = requireActor(actor);
   if (!actor) return null;
   if (feet === null) feet = await promptNumber(t("Fall.Name"), t("Fall.Prompt"), 30);
@@ -18084,12 +18187,23 @@ async function fallDamage(actor, feet = null) {
   const formula = die === "1" ? `${n}` : `${n}${die.slice(1)}`;
   const roll = await new Roll(formula).evaluate();
   await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: t("Fall.Flavor", { feet, formula }) });
-  const before = Number(actor.system?.attributes?.hp?.value) + (Number(actor.system?.attributes?.hp?.temp) || 0);
-  if (typeof actor.applyDamage === "function") await actor.applyDamage([{ value: roll.total, type: "bludgeoning" }]);
-  const after = Number(actor.system?.attributes?.hp?.value) + (Number(actor.system?.attributes?.hp?.temp) || 0);
-  if (!(after >= before) && typeof actor.toggleStatusEffect === "function" && !actor.statuses?.has?.("prone")) {
-    await actor.toggleStatusEffect("prone", { active: true });
+  if (onto === undefined) {
+    const targets = [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter((a) => a && a.uuid !== actor.uuid);
+    onto = targets.length === 1 && await confirmDialog(t("Fall.Name"), `<p>${t("Fall.Onto", { name: esc(targets[0].name) })}</p>`) ? targets[0] : null;
   }
+  if (onto) {
+    const dc = fallCollisionDC(actor.system?.traits?.size ?? "med", onto.system?.traits?.size ?? "med");
+    const total = await saveTotal(onto, "dex", dc);
+    if (total !== null && total < dc) {
+      const mine = Math.ceil(roll.total / 2);
+      await applyFall(actor, mine);
+      await applyFall(onto, roll.total - mine);
+      await chat(actor, `<p><strong>${t("Fall.Name")}</strong>: ${t("Fall.Split", { name: esc(actor.name), target: esc(onto.name), a: mine, b: roll.total - mine, dc })}</p>`);
+      return roll.total;
+    }
+    await chat(actor, `<p><strong>${t("Fall.Name")}</strong>: ${t("Fall.Avoided", { target: esc(onto.name), dc })}</p>`);
+  }
+  await applyFall(actor, roll.total);
   return roll.total;
 }
 
