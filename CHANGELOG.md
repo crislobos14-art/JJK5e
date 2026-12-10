@@ -1,5 +1,5 @@
 # Changelog
-## Sin publicar - Rules of Thumb y Optional Rules
+## 2.33.5 - Rules of Thumb y Optional Rules
 - **Tough Trials:** el GM elige cualquiera de los cuatro aumentos y +2 a entre una y tres características.
 - **Cursed Upon Death:** la dote nueva es de energía maldita o de técnica innata.
 - **Six Eyes Dependency:** el sostén de Infinity con 6 automáticos cuesta 4 EM.
