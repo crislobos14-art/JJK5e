@@ -105,6 +105,7 @@ test("Tough Trials: +10×CR HP, +2×CR damage, +½CR DC, +2 to two abilities; re
   const shiki = env.addActor({ name: "Nue", type: "npc", system: { details: { cr: 4 }, attributes: { hp: { value: 20, max: 20 } },
     abilities: { str: { value: 12 }, dex: { value: 16 }, con: { value: 14 } } } });
   env.game.user.targets = new Set([{ actor: shiki }]);
+  env.prompts.push({ hp: true, dmg: true, dc: true, abilities: ["dex", "con"] });
   await J.toughTrial(null);
   const e = fx(shiki, "toughTrial");
   const ch = Object.fromEntries(e.changes.map((c) => [c.key, c.value]));

@@ -1,4 +1,12 @@
 # Changelog
+## 2.33.5 - Rules of Thumb y Optional Rules
+- **Tough Trials:** el GM elige cualquiera de los cuatro aumentos y +2 a entre una y tres características.
+- **Cursed Upon Death:** la dote nueva es de energía maldita o de técnica innata.
+- **Six Eyes Dependency:** el sostén de Infinity con 6 automáticos cuesta 4 EM.
+- **RCT Weakness:** el RCT tampoco cura a maldiciones PNJ (generadas o de tipo Cursed/Vengeful Spirit).
+- **Heavenly Restriction:** botón para localizar una maldición (Percepción CD 18 − VD).
+- **Caída:** caer sobre una criatura objetivo pide su salvación de Destreza (CD 15 +2 por tamaño mayor) y reparte el daño si falla.
+
 ## 2.33.4 - Auditoría de dotes generales y RCT
 - **RCT del Support Specialist:** a nivel 5 recibe la reserva de curación y cura 20 PG por EM; 30 PG y reserva × mod. de EM con Reverse Technique Understanding; 35 PG y reserva doble con Mastered Reverse Technique. **Reverse Cursed Master** duplica reserva y curación por EM. La regeneración de miembros y de daño de alma usa esa curación por EM.
 - Un RCT despertado por otras vías ya no da la competencia en Medicina del Support Specialist.

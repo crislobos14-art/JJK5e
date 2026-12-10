@@ -1597,11 +1597,19 @@
         "UntilRest": "Este shikigami vuelve tras un descanso largo."
       },
       "Tough": {
-        "Applied": "{name}: +{hp} PG, +{dmg} daño, +{dc} CD, +2 a dos características.",
         "Effect": "Pruebas duras: quítalo al terminar la doma.",
         "NoTarget": "Primero marca como objetivo al shikigami sin domar.",
         "Removed": "{name} pierde las bonificaciones de Pruebas duras.",
-        "Toggle": "Pruebas duras (objetivo)"
+        "Toggle": "Pruebas duras (objetivo)",
+        "Choose": "Elige los aumentos para {name} (cualquiera de ellos).",
+        "OptHP": "Puntos de golpe +{n} (10 × VD)",
+        "OptDamage": "Tiradas de daño +{n} (2 × VD)",
+        "OptDC": "CD de sus rasgos +{n} (½ VD)",
+        "OptAbilities": "+2 a entre una y tres características:",
+        "Invalid": "Elige al menos un aumento y como máximo tres características.",
+        "HP": "PG",
+        "Damage": "daño",
+        "DC": "CD"
       },
       "Understanding": {
         "Have": "Solo una Comprensión específica de clase por personaje.",
@@ -1709,7 +1717,7 @@
       },
       "toughTrials": {
         "Name": "Pruebas duras",
-        "Hint": "Botón del GM para shikigami sin domar: +10 × VD a los PG, +2 × VD a las tiradas de daño, +½ VD a la CD de sus rasgos y +2 a dos puntuaciones de característica. Quítalo al terminar el ritual de doma (estos aumentos nunca se conservan)."
+        "Hint": "Botón del GM para shikigami sin domar: elige cualquiera de +10 × VD a los PG, +2 × VD a las tiradas de daño, +½ VD a la CD de sus rasgos y +2 a entre una y tres características. Quítalo al terminar el ritual de doma (estos aumentos nunca se conservan)."
       },
       "additionalActions": {
         "Name": "Acciones adicionales",
@@ -1827,7 +1835,10 @@
     "Fall": {
       "Name": "Daño por caída",
       "Prompt": "Altura de la caída en pies (máx. 200). Dado por tamaño cada 10 pies: Diminuto 1, Pequeño d4, Mediano d6, Grande d8, Enorme d10, Gargantuesco d12.",
-      "Flavor": "Caída de {feet} pies: {formula} contundente"
+      "Flavor": "Caída de {feet} pies: {formula} contundente",
+      "Onto": "¿Cae sobre {name}? (Criatura sobre criatura: salvación de Destreza, CD 15 +2 por cada tamaño mayor; si falla, el daño se reparte.)",
+      "Split": "{name} cae sobre {target} (falló la CD {dc}): {a} y {b} de daño.",
+      "Avoided": "{target} esquiva la caída (CD {dc})."
     },
     "School": {
       "Title": "Escuela de jujutsu",
@@ -2783,6 +2794,12 @@
       "MaxOutput": "Maximum Output",
       "Vows": "Votos vinculantes",
       "Summons": "Invocaciones"
+    },
+    "HR": {
+      "Sense": "Percibir una maldición (CD 18 − VD)",
+      "SenseTarget": "Selecciona como objetivo la maldición que sabes que está ahí.",
+      "SenseFound": "{name} la localiza por otros medios que la vista; sigue siendo invisible para su vista.",
+      "SenseMissed": "{name} no logra localizarla."
     }
   }
 }

@@ -1597,11 +1597,19 @@
         "UntilRest": "This shikigami returns after a long rest."
       },
       "Tough": {
-        "Applied": "{name}: +{hp} HP, +{dmg} damage, +{dc} save DC, +2 to two abilities.",
         "Effect": "Tough Trials: remove it when the taming ends.",
         "NoTarget": "Target the untamed shikigami first.",
         "Removed": "{name} loses the Tough Trials bonuses.",
-        "Toggle": "Tough Trials (target)"
+        "Toggle": "Tough Trials (target)",
+        "Choose": "Choose the increases for {name} (any of them).",
+        "OptHP": "Hit points +{n} (10 × CR)",
+        "OptDamage": "Damage rolls +{n} (2 × CR)",
+        "OptDC": "Feature DCs +{n} (½ CR)",
+        "OptAbilities": "+2 to one to three ability scores:",
+        "Invalid": "Choose at least one increase and at most three ability scores.",
+        "HP": "HP",
+        "Damage": "damage",
+        "DC": "DC"
       },
       "Understanding": {
         "Have": "Only one Class Specific Understanding per character.",
@@ -1709,7 +1717,7 @@
       },
       "toughTrials": {
         "Name": "Tough Trials",
-        "Hint": "GM button for untamed shikigami: +10 × CR HP, +2 × CR to damage rolls, +½ CR to the DC of its features and +2 to two ability scores. Remove it when the taming ritual ends (never keep these increases)."
+        "Hint": "GM button for untamed shikigami: choose any of +10 × CR HP, +2 × CR to damage rolls, +½ CR to the DC of its features and +2 to one to three ability scores. Remove it when the taming ritual ends (never keep these increases)."
       },
       "additionalActions": {
         "Name": "Additional Actions",
@@ -1827,7 +1835,10 @@
     "Fall": {
       "Name": "Fall damage",
       "Prompt": "Height fallen in feet (max 200). Damage die by size: Tiny 1, Small d4, Medium d6, Large d8, Huge d10, Gargantuan d12 per 10 ft.",
-      "Flavor": "Fall of {feet} ft: {formula} bludgeoning"
+      "Flavor": "Fall of {feet} ft: {formula} bludgeoning",
+      "Onto": "Does it land on {name}? (Creature on Creature: Dexterity save, DC 15 +2 per size larger; on a failure the damage is split.)",
+      "Split": "{name} lands on {target} (failed DC {dc}): {a} and {b} damage.",
+      "Avoided": "{target} avoids the fall (DC {dc})."
     },
     "School": {
       "Title": "Jujutsu High",
@@ -2783,6 +2794,12 @@
       "MaxOutput": "Maximum Output",
       "Vows": "Binding vows",
       "Summons": "Summons"
+    },
+    "HR": {
+      "Sense": "Sense a curse (DC 18 − CR)",
+      "SenseTarget": "Target the curse you know is there.",
+      "SenseFound": "{name} finds it by means other than sight; it is still invisible to them.",
+      "SenseMissed": "{name} cannot locate it."
     }
   }
 }
