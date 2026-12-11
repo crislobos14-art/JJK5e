@@ -15,7 +15,7 @@ const setting = (key, fallback = null) => { try { return game.settings.get(ID, k
 export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
-  ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoTokenBar", "turnSummary",
+  ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
     "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfigOffer"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainZones", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",

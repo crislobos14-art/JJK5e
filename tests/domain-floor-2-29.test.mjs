@@ -69,7 +69,7 @@ test("the floor is masked to the true polygon, follows all region levels and end
     shapes: [{ type: "polygon", points: [100, 100, 700, 100, 900, 600, 100, 700] }] };
   scene.regions.set(zone.id, zone);
   await fx.syncDomainFloor(zone);
-  assert.equal(plays[0].length, 3);
+  assert.equal(plays[0].length, 2, "a clipped barrier has no wall ring on the map (2.34)");
   for (const layer of plays[0]) {
     assert.deepEqual(layer.mask, [zone]);
     assert.deepEqual(layer.tieToDocuments, [zone]);
@@ -80,7 +80,7 @@ test("the floor is masked to the true polygon, follows all region levels and end
   scene.regions.delete(zone.id);
   await fx.syncDomainFloor(zone, true);
   assert.equal(plays.length, 1);
-  assert.deepEqual(ended.slice(-3), plays[0].map((layer) => ({ name: layer.name[0], sceneId: scene.id })));
+  assert.deepEqual(ended.slice(-3).filter((e) => plays[0].some((l) => l.name[0] === e.name)), plays[0].map((layer) => ({ name: layer.name[0], sceneId: scene.id })));
 });
 
 test("a clash builds two bounded surges and a short shared impact without revealing hidden casters", () => {

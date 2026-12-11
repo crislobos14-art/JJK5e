@@ -863,6 +863,10 @@
       "nativeMidiFlags": {
         "Name": "Banderas de efectos sin Midi-QOL",
         "Hint": "Sin Midi-QOL, las banderas de Midi de los efectos JJK funcionan con las tiradas nativas de D&D 5e: ventaja y desventaja (también las que concede el objetivo o impone a las salvaciones contra él), fallo automático, críticos, daño máximo, reducción de daño, super salvación, resistencia a la magia e ignorar cobertura. Desactivado: no hacen nada hasta activar Midi-QOL."
+      },
+      "autoSelfEffects": {
+        "Name": "Aplicar efectos propios sin Midi-QOL",
+        "Hint": "Sin Midi-QOL, una actividad JJK que solo afecta a quien la usa (transformaciones, posturas, armaduras, Infinity, Amber Release) aplica sus efectos al usarla, sin esperar a Aplicar en la tarjeta del chat. Las elecciones entre tres o más efectos siguen en la tarjeta."
       }
     },
     "Feats": {

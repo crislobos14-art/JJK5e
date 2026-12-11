@@ -515,3 +515,15 @@ Revisado contra *JJK 5e V.6* (Rules of Thumb y Optional Rules). Ya estaban autom
 | Falling (Fall Collision) | Solo había daño de caída. | Al caer sobre una criatura objetivo: salvación de Destreza CD 15 +2 por tamaño mayor; si falla, el daño se reparte. |
 
 Queda en manos del GM: objetos que caen sobre criaturas, miembros perdidos por daño de alma (no se marcan como irrecuperables), daño crítico de *Critical Saves* (se duplica el total, no solo los dados) y los efectos de Object Soul Awareness 1–2 contra objetos.
+
+## Efectos propios sin Midi-QOL y suelo del dominio (Claude)
+
+**Técnicas complejas que no se aplicaban (Amber, transformaciones).** Sin Midi-QOL, dnd5e solo ofrece los efectos de una actividad en la bandeja de la tarjeta del chat: Mythical Beast Amber Release, Ignition, Infinity, Alteration, armaduras y posturas (185 actividades) no hacían nada hasta pulsar *Aplicar*. Ahora una actividad JJK de utilidad o curación que afecta solo a su usuario aplica sus efectos al usarla, con la lógica de la bandeja de dnd5e (concentración, escalado y duración). Las elecciones entre tres o más efectos (Blessing of the Hydra) siguen en la tarjeta. Ajuste *Aplicar efectos propios sin Midi-QOL* (activo). Con Midi-QOL no cambia nada.
+
+**Dominio en el mapa.** El radio de reglas sigue en 175 pies (V.6). Lo que se dibuja:
+
+| Capa | Antes | Ahora |
+|---|---|---|
+| Sigilo y onda del suelo | 92 % y 66 % del diámetro (≈320 pies) girando sobre todo el mapa, centrados en el centro del mapa recortado | Centrados en el lanzador, como máximo 16 y 11 casillas |
+| Anillo del muro | Dibujado aunque el muro quedara fuera del mapa | Solo si la barrera cabe en el mapa |
+| Fondo (textura) | Borde negro alrededor de todo el mapa; opacidad 0,35 | Sin borde cuando se recorta al mapa; opacidad por defecto 0,25 |

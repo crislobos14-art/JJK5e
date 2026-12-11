@@ -863,6 +863,10 @@
       "nativeMidiFlags": {
         "Name": "Effect flags without Midi-QOL",
         "Hint": "Without Midi-QOL, Midi's flags on JJK effects work on native D&D 5e rolls: advantage and disadvantage (also granted by the target or imposed on saves against you), automatic failure, critical hits, maximum damage, damage reduction, super saver, magic resistance and ignore cover. Off: they do nothing until Midi-QOL is enabled."
+      },
+      "autoSelfEffects": {
+        "Name": "Apply self effects without Midi-QOL",
+        "Hint": "Without Midi-QOL, a JJK activity that affects only its user (transformations, stances, armors, Infinity, Amber Release) applies its effects to the user when used, instead of waiting for Apply in the chat card. Choices among three or more effects stay in the card."
       }
     },
     "Feats": {

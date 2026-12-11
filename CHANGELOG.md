@@ -1,4 +1,8 @@
 # Changelog
+## Sin publicar - Transformaciones sin Midi y dominio en el mapa
+- **Sin Midi-QOL, las técnicas que afectan a su usuario se aplican al usarlas:** Mythical Beast Amber Release (Stage 1 y siguientes), Ignition, Infinity, Alteration, armaduras, posturas y el resto de las 185 actividades de este tipo ya no esperan a *Aplicar* en la tarjeta del chat. Ajuste *Aplicar efectos propios sin Midi-QOL*.
+- **Dominio en el mapa:** el radio sigue en 175 pies, pero el sigilo y la onda se centran en el lanzador y ocupan como máximo 16 y 11 casillas; el anillo del muro solo aparece si la barrera cabe en el mapa; el fondo no enmarca el mapa y su opacidad por defecto baja a 0,25.
+
 ## 2.33.5 - Rules of Thumb y Optional Rules
 - **Tough Trials:** el GM elige cualquiera de los cuatro aumentos y +2 a entre una y tres características.
 - **Cursed Upon Death:** la dote nueva es de energía maldita o de técnica innata.
