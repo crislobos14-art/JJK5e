@@ -527,3 +527,15 @@ Queda en manos del GM: objetos que caen sobre criaturas, miembros perdidos por d
 | Sigilo y onda del suelo | 92 % y 66 % del diámetro (≈320 pies) girando sobre todo el mapa, centrados en el centro del mapa recortado | Centrados en el lanzador, como máximo 16 y 11 casillas |
 | Anillo del muro | Dibujado aunque el muro quedara fuera del mapa | Solo si la barrera cabe en el mapa |
 | Fondo (textura) | Borde negro alrededor de todo el mapa; opacidad 0,35 | Sin borde cuando se recorta al mapa; opacidad por defecto 0,25 |
+
+## Prueba de humo de todas las actividades (Claude)
+
+Cada actividad de técnicas, dotes y rasgos de clase (1469) pasó por los hooks de uso de JJK, con y sin Midi-QOL; los 78 dominios se abrieron y cerraron con y sin Midi-QOL. Sin excepciones ni errores. Hallazgos:
+
+| Hallazgo | Corrección |
+|---|---|
+| Con la aplicación automática de efectos propios, Intangibility aplicaba *Intangible* (sin técnicas) antes de cobrar y salía gratis. | Los efectos propios se aplican después del pago. |
+| Un uso no válido (Mantle of Courage sin Ignition, escalado por encima del límite) no hacía nada y no decía nada. | Aviso con el nombre de la técnica y qué revisar. |
+| Una actividad que solo funciona con el dominio abierto avisaba solo «Bloqueado». | Aviso que dice que solo funciona con su expansión de dominio abierta. |
+
+Los demás bloqueos son requisitos del manual (reversals sin requisito, estados activos, selección de objetivo).
