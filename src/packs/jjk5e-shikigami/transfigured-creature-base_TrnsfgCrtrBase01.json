@@ -1,0 +1,147 @@
+{
+ "name": "Transfigured Creature (base)",
+ "type": "npc",
+ "img": "icons/svg/mystery-man.svg",
+ "folder": null,
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 16,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 16,
+    "proficient": 0
+   },
+   "con": {
+    "value": 16,
+    "proficient": 0
+   },
+   "int": {
+    "value": 4,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 4,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 4,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "hp": {
+    "value": 11,
+    "max": 11,
+    "temp": 0,
+    "tempmax": 0
+   },
+   "movement": {
+    "walk": 30,
+    "units": "ft"
+   },
+   "ac": {
+    "calc": "flat",
+    "flat": 13
+   }
+  },
+  "details": {
+   "type": {
+    "value": "undead",
+    "subtype": "",
+    "custom": ""
+   },
+   "cr": 0,
+   "biography": {
+    "value": "<p><em>Idle Transfiguration</em> (JJK 5e V.6). A reusable base: the module builds each Transfigured Creature from its victim (undead; Int, Wis and Cha 4; the points taken from them go to Str, Dex or Con, even above 20; no proficiencies or supernatural abilities; AC 10 + Dex modifier; unarmed strike 1d6). Drag this sheet out when the victim is not on hand and copy its scores by hand.</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "important": false
+  }
+ },
+ "items": [
+  {
+   "name": "Transfigured Strike",
+   "type": "weapon",
+   "img": "icons/skills/melee/unarmed-punch-fist.webp",
+   "system": {
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "proficient": 0,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 1,
+      "denomination": 6,
+      "bonus": "",
+      "types": [
+       "bludgeoning"
+      ]
+     }
+    },
+    "range": {
+     "value": 5,
+     "units": "ft"
+    },
+    "activities": {
+     "jjkTransfigStrk1": {
+      "_id": "jjkTransfigStrk1",
+      "type": "attack",
+      "name": "",
+      "activation": {
+       "type": "action",
+       "value": 1
+      },
+      "attack": {
+       "ability": "str",
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "includeBase": true,
+       "parts": []
+      }
+     }
+    }
+   },
+   "flags": {
+    "jjk5e": {
+     "transfiguredStrike": true
+    }
+   }
+  }
+ ],
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "transfiguredBase": true
+  }
+ },
+ "prototypeToken": {
+  "name": "Transfigured Creature (base)",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "icons/svg/mystery-man.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "_id": "TrnsfgCrtrBase01",
+ "_key": "!actors!TrnsfgCrtrBase01"
+}
