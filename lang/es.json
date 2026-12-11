@@ -91,7 +91,7 @@
       "SureHitShort": "Golpe seguro",
       "Zone": "Dominio",
       "Opened": "{name} expande su dominio",
-      "BarrierStats": "Barrera <strong>{hp}</strong> PG · CA <strong>{ac}</strong> · refinamiento {ref} · {radius} ft",
+      "BarrierStats": "Barrera <strong>{hp}</strong> PG · CA <strong>{ac}</strong> · refinamiento {ref} · {radius}",
       "OutsideHint": "Fuera: {n}d6 contundente y empuje hasta el borde (botón del DJ).",
       "ClashWon": "{name} gana el choque: recupera el impacto garantizado.",
       "BarrierHit": "La barrera recibe {dmg} de daño ({side}): {hp}/{max}.",
@@ -132,10 +132,10 @@
       "Barrierless": "Dominio sin barrera",
       "BarrierlessPrompt": "¿Expandir sin barrera? Sin límite de tiempo y 655 ft de radio; el dominio solo se rompe si recibes 1/3 de tus PG máximos de un golpe y fallas una salvación de CON (CD 15 + la mitad del daño).",
       "BarrierlessDescription": "Dominio sin barrera: sin barrera, sin límite de tiempo, 655 ft de radio. Recibir 1/3 de tus PG máximos de una vez obliga a una salvación de CON (CD 15 + la mitad del daño) o el dominio se destruye.",
-      "BarrierlessStats": "Sin barrera · radio {radius} ft · sin límite de tiempo",
+      "BarrierlessStats": "Sin barrera · radio {radius} · sin límite de tiempo",
       "BarrierlessSave": "Dominio sin barrera: salvación de CON CD {dc}",
       "IncompleteDescription": "Dominio incompleto: 100 ft, 1 minuto, refinamiento 0, sin barrera ni sure-hit. Ventaja en ataques de técnica; las criaturas dentro tienen desventaja en salvaciones contra tu técnica innata. Efectos a la mitad.",
-      "IncompleteStats": "Dominio incompleto · {radius} ft · sin barrera ni sure-hit",
+      "IncompleteStats": "Dominio incompleto · {radius} · sin barrera ni sure-hit",
       "LethalMode": "Letal",
       "NonLethalMode": "No letal (sin sure-hit)",
       "MakeLethal": "Hacer letal",
@@ -265,9 +265,17 @@
       "SimpleAbsorbed": "El Simple Domain protege a {name}: la barrera recibe {dmg} de daño y pasan {left}.",
       "OnlyInside": "{name}: esta actividad solo funciona con su expansión de dominio abierta.",
       "PreviewTitle": "Expansión de dominio",
-      "PreviewBody": "Centro: <strong>{origin}</strong>. Radio <strong>{radius} {units}</strong> ({squares} casillas de {grid} {units}), diámetro {diameter} {units}, perímetro {perimeter} {units}. Cuesta {cost} EM (tienes {ce}) y un turno completo. Eliges a quién afecta; el resto es expulsado al borde.",
+      "PreviewBody": "Casilla de {grid} {units} · Coste {cost} EM · Disponibles {ce} EM",
+      "PreviewOrigin": "Selecciona un solo token para centrar el dominio.",
+      "PreviewRadius": "Radio",
+      "PreviewSquares": "Casillas al borde",
+      "PreviewDiameter": "Diámetro",
+      "PreviewPerimeter": "Perímetro",
+      "PreviewAction": "Acción",
+      "PreviewBonus": "Acción adicional",
+      "PreviewFull": "Turno completo · Acción, acción adicional y movimiento",
       "PreviewConfirm": "Expandir",
-      "PreviewBarrierless": "Sin barrera: radio {radius} pies ({squares} casillas), sin límite de tiempo. Lo eliges después de expandir."
+      "PreviewBarrierless": "Dominio sin barrera · Sin límite de tiempo"
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -810,6 +818,10 @@
       "calendariaNotes": {
         "Name": "Calendaria: notas JJK",
         "Hint": "Añade una nota al calendario cuando termina un voto con duración y cuando termina el agotamiento del voto mutuo; la quita si el voto termina antes."
+      },
+      "isomerActor": {
+        "Name": "Isómero · PNJ de referencia",
+        "Hint": "ID o UUID de un PNJ del mundo con la ficha acordada por la mesa. Concede propiedad al invocador y activa las invocaciones. Se usa una copia independiente durante un minuto."
       },
       "transfiguredCreatures": {
         "Name": "Idle Transfiguration: crear Criaturas Transfiguradas",
@@ -2490,6 +2502,9 @@
       "CapHint": "transfigurados (máximo = nivel × mod. de EM)",
       "Empty": "Aún no hay criaturas transfiguradas. El daño necrótico de Idle Transfiguration que deja a una criatura a 0 PG la añade aquí.",
       "NoScene": "Abre una escena para sacar una criatura transfigurada.",
+      "IsomerMissing": "No se puede crear el Isómero. Comprueba el PNJ de referencia, su propiedad, las invocaciones y el espacio junto al lanzador.",
+      "FusionStopped": "Fusión cancelada. Revisa la reserva y la escena antes de reintentar.",
+      "NoHit": "No hay una transfiguración reciente de {name} atribuida a tu técnica.",
       "NeedTwo": "Soul Multiplicity necesita al menos dos Criaturas Transfiguradas en tu reserva.",
       "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más).",
       "SummonOff": "Las invocaciones están desactivadas en este mundo: el DJ debe activarlas para sacar criaturas transfiguradas.",

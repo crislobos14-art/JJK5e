@@ -4,6 +4,12 @@
 
 Cada tarea tiene un Issue, una rama y un PR cuando hay cambios que revisar. Los relevos van en el Issue o PR. Las decisiones duraderas van en este archivo con el enlace que explica su contexto.
 
+## Técnicas, fichas y dominios en 2.34.2
+
+El contador de Idle se deriva de las criaturas de la reserva. Se conserva el dato antiguo para facilitar la vuelta atrás. La nota de Polymorphic Soul Isomer en V.6 indica duración y almas aportadas. Hasta verificar un bloque completo de estadísticas se utiliza un PNJ de mundo elegido por el DJ. La ficha de la víctima sigue siendo la base de las transfiguraciones normales. Las pruebas deben incluir cliente de jugador y DJ activo con y sin Midi-QOL.
+
+Los accesos de Hechizos usan las actividades originales y sus costes. La geometría de dominio se guarda en pies, se convierte al mostrarla o pasarla a píxeles y se asocia a la apertura y a la zona. La vista previa es local. Se mantienen los permisos de Foundry y el estilo se limita al módulo. Seguimiento en [#19](https://github.com/crislobos14-art/JJK5e/issues/19) y [#23](https://github.com/crislobos14-art/JJK5e/issues/23).
+
 ## Avisos de reacción al recibir daño
 
 El aviso de curación se abre tras confirmar el daño. Se aplica a las actividades con disparador de autocuración posterior al daño identificado en el reglamento. Las reacciones que reducen, redirigen o impiden el daño requieren su propio punto de intervención. [#75](https://github.com/crislobos14-art/JJK5e/issues/75)

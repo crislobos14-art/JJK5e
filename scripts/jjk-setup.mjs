@@ -16,9 +16,9 @@ export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
-    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfigOffer"]],
-  ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainPreview", "domainZones", "domainBackdrops", "fxDomains"]],
-  ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
+    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "isomerActor"]],
+  ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
+  ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
     "diceColors"]],
   ["build", "fas fa-user-plus", ["dataLanguage", "checkPrereqs", "strictPrereqs", "asiFeatPicker", "levelUpButton", "pointBuyBudget",
     "pointBuyMin", "pointBuyMax", "pointBuyDoubleFrom"]],
@@ -34,24 +34,26 @@ export function groupOf(key) {
 /* ------------------------------------------------------------------ quick setup (pure) */
 export const PRESETS = {
   automation: {
-    full: { autoSpendCE: true, blackFlash: true, blackFlashDamage: true, zoneAdvantage: true, domainTracking: true, domainSureHit: true, autoExpire: true, modifierReminders: true },
-    balanced: { autoSpendCE: true, blackFlash: true, blackFlashDamage: false, zoneAdvantage: true, domainTracking: true, domainSureHit: false, autoExpire: true, modifierReminders: true },
+    full: { autoSpendCE: true, enableSummoning: true, transfiguredCreatures: true, transfigOffer: false, domainPreview: true, blackFlash: true, blackFlashDamage: true, zoneAdvantage: true, domainTracking: true, domainSureHit: true, autoExpire: true, modifierReminders: true },
+    balanced: { autoSpendCE: true, domainPreview: true, blackFlash: true, blackFlashDamage: false, zoneAdvantage: true, domainTracking: true, domainSureHit: false, autoExpire: true, modifierReminders: true },
     manual: { autoSpendCE: false, blackFlash: true, blackFlashDamage: false, zoneAdvantage: false, domainTracking: true, domainSureHit: false, autoExpire: false, modifierReminders: true }
   },
   visuals: {
-    all: { animations: true, techniqueFX: "auto", sfxEnabled: true, screenShake: true, domainBackdrops: true, fxDomains: true, tmfxAuras: true, domainZones: true },
-    subtle: { animations: true, techniqueFX: "own", sfxEnabled: true, sfxVolume: 0.4, screenShake: false, domainBackdrops: true, fxDomains: false, tmfxAuras: false, domainZones: true },
-    none: { animations: false, techniqueFX: "off", sfxEnabled: false, screenShake: false, domainBackdrops: false, fxDomains: false, tmfxAuras: false, domainZones: true }
+    all: { animations: true, domainFloorFX: true, techniqueFX: "auto", sfxEnabled: true, screenShake: true, domainBackdrops: true, fxDomains: true, tmfxAuras: true, domainZones: true },
+    subtle: { animations: true, domainFloorFX: false, techniqueFX: "own", sfxEnabled: true, sfxVolume: 0.4, screenShake: false, domainBackdrops: true, fxDomains: false, tmfxAuras: false, domainZones: true },
+    none: { animations: false, domainFloorFX: false, techniqueFX: "off", sfxEnabled: false, screenShake: false, domainBackdrops: false, fxDomains: false, tmfxAuras: false, domainZones: true }
   },
   visibility: { owners: { combatCEVisibility: "owners", privateCE: true }, party: { combatCEVisibility: "party", privateCE: true }, all: { combatCEVisibility: "all", privateCE: false } }
 };
 /** The setting changes for the three answers, only the keys that exist and differ (pure). */
-export function presetChanges(answers, current = {}, known = null) {
+export function presetChanges(answers, current = {}, known = null, modules = null) {
   const out = {};
   for (const [question, choice] of Object.entries(answers ?? {})) {
     for (const [key, value] of Object.entries(PRESETS[question]?.[choice] ?? {})) {
       if (known && !known.has(key)) continue;
-      if (current[key] !== value) out[key] = value;
+      const provider = { fxDomains: "fxmaster", tmfxAuras: "tokenmagic", domainFloorFX: "sequencer" }[key];
+      const next = provider && modules && !modules[provider]?.active ? false : value;
+      if (current[key] !== next) out[key] = next;
     }
   }
   return out;
@@ -119,14 +121,14 @@ function jjkSettings() {
 const known = () => new Set(jjkSettings().map((s) => s.key));
 
 async function applyChanges(changes) {
-  let reload = false;
+  let reload = false, applied = 0;
   for (const [key, value] of Object.entries(changes)) {
     const cfg = game.settings.settings.get(`${ID}.${key}`);
     if (!cfg || (cfg.scope === "world" && !game.user.isGM)) continue;
-    try { await game.settings.set(ID, key, value); if (cfg.requiresReload) reload = true; } catch (err) { console.warn(`${ID} | setting ${key}`, err); }
+    try { await game.settings.set(ID, key, value); applied++; if (cfg.requiresReload) reload = true; } catch (err) { console.warn(`${ID} | setting ${key}`, err); }
   }
   if (reload) ui.notifications.warn(t("Setup.Reload"), { permanent: true });
-  return Object.keys(changes).length;
+  return applied;
 }
 
 /* ---- health checks (each finds one kind of problem and, when it can, fixes it) ---- */
@@ -228,7 +230,7 @@ function makeApps() {
           const f = this.element.querySelector("form.jjk-setup-quick");
           const answers = Object.fromEntries(["automation", "visuals", "visibility"].map((q) => [q, f?.elements?.[q]?.value]));
           const current = Object.fromEntries([...known()].map((k) => [k, setting(k)]));
-          const n = await applyChanges(presetChanges(answers, current, known()));
+          const n = await applyChanges(presetChanges(answers, current, known(), environment().modules));
           ui.notifications.info(t("Setup.Applied", { n }));
           this.render();
         },

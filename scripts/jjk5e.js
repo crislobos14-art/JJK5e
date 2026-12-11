@@ -1476,8 +1476,15 @@ function combatInteractionActivity(actor, activity) {
   const distance = swapRange(actor, activity);
   const range = distance == null ? "" : [distance, activity.range?.units].filter(Boolean).join(" ");
   const secondaryDomain = activity.item.flags?.jjk5e?.domainActivity && !domain;
-  return {kind, domain, cost, energy: energy.energy, range, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
-    allowed:!energy.blocked && actionGate(actor,activity) && (!secondaryDomain || canUseDomainActivity(actor,activity)), direct: !domain && ["action","bonus","full","free"].includes(kind)};
+  const level = Number(actor.system?.details?.level);
+  const required = Number(activity.item.flags?.jjk5e?.activityLevel?.[activity.id]);
+  const summon = activity.type === "summon";
+  const hasLevel = !(level > 0 && required > level);
+  const allowed = hasLevel && actionGate(actor, activity) && (!secondaryDomain || canUseDomainActivity(actor, activity))
+    && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
+    && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE") });
+  return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
+    allowed, direct: !domain && ["action","bonus","full","free"].includes(kind)};
 }
 
 async function startSunnyDay(actor, activity) {
@@ -1887,7 +1894,7 @@ function registerActivityHooks() {
     if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && usageConfig) {
       usageConfig.create ??= {};
       usageConfig.create.measuredTemplate = false;
-      if (!domainPreviewConfirmed(actor, activity)) return false;
+      if (!domainPreviewConfirmed(actor, activity, usageConfig, dialog, messageConfig)) return false;
     }
     if (!validReducedOutput(actor, activity, usageConfig)) return false;
     const maximumMode = maximumModeFor(activity, usageConfig);
@@ -1952,8 +1959,16 @@ function registerActivityHooks() {
     const trackers = game.modules.get(MODULE_ID)?.api?.trackers;
     const vocalStrain = trackers?.isCursedWord?.(activity) ? (cost) =>
       trackers.onCursedWordPaid(activity, cost).catch(err => reportError("vocal strain", err)) : undefined;
+    const fusion = SOUL_FUSION.has(activity.id) && actor?.isOwner && actor.type === "character" && setting("transfiguredCreatures");
+    const paid = fusion && setting("autoSpendCE") ? (transactional
+      ? cePostCost(activity, usageConfig, results?.message) : activityEnergyProfile(actor, activity, usageConfig).cost) : 0;
     if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
         !(await payActivityCE(actor, activity, usageConfig, vocalStrain))) return;
+    if (fusion && !(await spendSoulFusion(actor, activity))) {
+      if (paid > 0) await spendCE(actor, -paid, item.name);
+      ui.notifications.warn(t("Transfig.FusionStopped"));
+      return;
+    }
     if (transactional && vocalStrain) await queueCE(actor, () => vocalStrain(cePostCost(activity, usageConfig, results?.message)));
     if (quantity) {
       const selected = CLONE_SELECTIONS.get(usageConfig);
@@ -2032,7 +2047,7 @@ function registerActivityHooks() {
       await actor.update({ "system.attributes.inspiration": false });
       await chat(actor, `<p><strong>${esc(item.name)}</strong> — ${t("Feats.InspirationUsed")}</p>`);
     }
-    if (item?.flags?.jjk5e?.domainActivity === activity.id) await openDomain(actor, item);
+    if (item?.flags?.jjk5e?.domainActivity === activity.id) await openDomain(actor, item, usageConfig?.jjkDomainBarrierless);
     else if (item?.flags?.jjk5e?.technique && domainOpen(actor) && setting("domainSureHit")
       && ["attack", "save"].includes(activity.type)) {
       await chat(actor, `<p><strong>${t("Domain.SureHit")}</strong> — ${activity.type === "attack"
@@ -3665,37 +3680,103 @@ function unlocksBarrierlessDomain(actor) {
  * skips it.
  */
 const DOMAIN_PREVIEW_OK = new Map();
-function domainPreviewConfirmed(actor, activity) {
+const DOMAIN_PREVIEW_PENDING = new Set();
+
+function domainOrigin(actor) {
+  const selected = [...(canvas?.tokens?.controlled ?? [])].filter(token => token.actor?.uuid === actor.uuid);
+  const active = actor.getActiveTokens?.() ?? [];
+  return selected.length === 1 ? selected[0] : active.length === 1 ? active[0] : null;
+}
+
+function domainPreviewConfirmed(actor, activity, usage, dialog, message) {
   if (!setting("domainPreview") || !actor) return true;
   const key = `${actor.uuid}|${activity.uuid ?? activity.id}`;
-  if (Date.now() - (DOMAIN_PREVIEW_OK.get(key) ?? 0) < 30000) { DOMAIN_PREVIEW_OK.delete(key); return true; }
-  showDomainPreview(actor, activity).then((yes) => {
-    if (!yes) return;
-    DOMAIN_PREVIEW_OK.set(key, Date.now());
-    return activity.use?.();
-  }).catch((err) => reportError("domain preview", err));
+  const accepted = DOMAIN_PREVIEW_OK.get(key);
+  DOMAIN_PREVIEW_OK.delete(key);
+  const origin = domainOrigin(actor);
+  if (!origin && actor.getActiveTokens?.().length > 1) {
+    ui.notifications.warn(t("Domain.PreviewOrigin"));
+    return false;
+  }
+  if (accepted && Date.now() - accepted.at < 30000 && accepted.origin === origin) {
+    usage.jjkDomainBarrierless = accepted.barrierless;
+    return true;
+  }
+  if (DOMAIN_PREVIEW_PENDING.has(key)) return false;
+  DOMAIN_PREVIEW_PENDING.add(key);
+  showDomainPreview(actor, activity, usage, origin).then(async choice => {
+    if (!choice || domainOrigin(actor) !== origin) return;
+    DOMAIN_PREVIEW_OK.set(key, { ...choice, origin, at: Date.now() });
+    await activity.use?.(usage, dialog, message);
+  }).catch(err => {
+    DOMAIN_PREVIEW_OK.delete(key);
+    reportError("domain preview", err);
+  }).finally(() => DOMAIN_PREVIEW_PENDING.delete(key));
   return false;
 }
-function domainPreviewData(actor, activity) {
+
+function domainPreviewData(actor, activity, usage = {}, barrierless = false) {
   const incomplete = !!activity.item?.flags?.jjk5e?.incompleteDomain;
-  const radiusFt = reducedDistance(incomplete ? 100 : DOMAIN_RADIUS, actorOutput(actor).distance);
-  const scene = canvas?.scene ?? actorToken(actor)?.document?.parent ?? null;
+  const radiusFt = reducedDistance(incomplete ? 100 : barrierless ? 655 : DOMAIN_RADIUS, actorOutput(actor).distance);
+  const token = domainOrigin(actor);
+  const scene = token?.document?.parent ?? canvas?.scene;
   const grid = Number(scene?.grid?.distance) || 5;
   const units = scene?.grid?.units || "ft";
-  const token = actorToken(actor);
-  return { ...domainGeometry(radiusFt, grid), grid, units, origin: token?.name ?? actor.name,
-    cost: Number(activityEnergyProfile(actor, activity)?.cost) || 0, ce: poolValue(findPool(actor)) };
+  const activation = incomplete ? activity.activation?.type : domainActivationFor(refinementOf(actor)).type;
+  return { ...domainGeometry(sceneDistance(scene, radiusFt), grid), grid, units, radiusFt, activation,
+    origin: token?.name ?? actor.name, cost: Number(activityEnergyProfile(actor, activity, usage)?.cost) || 0,
+    ce: poolValue(findPool(actor)) };
 }
-async function showDomainPreview(actor, activity) {
-  const d = domainPreviewData(actor, activity);
-  const extra = unlocksBarrierlessDomain(actor) ? `<p class="hint">${t("Domain.PreviewBarrierless", { radius: domainGeometry(655, d.grid).radius, squares: domainGeometry(655, d.grid).squares })}</p>` : "";
-  return foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
-    window: { resizable: true, title: `${t("Domain.PreviewTitle")} — ${actor.name}`, icon: "fas fa-dharmachakra" },
-    content: `<p>${t("Domain.PreviewBody", { origin: esc(d.origin), radius: d.radius, diameter: d.diameter, perimeter: d.perimeter,
-      squares: d.squares, grid: d.grid, units: esc(d.units), cost: d.cost, ce: d.ce })}</p>${extra}`,
-    yes: { label: t("Domain.PreviewConfirm") }, no: { label: t("Common.Cancel") }, rejectClose: false });
+
+// This preview is local and short-lived. The rules engine creates a Region only after payment.
+function drawDomainPreview(origin, radiusFt) {
+  if (!origin || !canvas?.interface?.addChild || !globalThis.PIXI?.Graphics) return null;
+  const point = tokenCenter(origin);
+  const radius = ftToPx(canvas.scene, radiusFt);
+  const outline = new PIXI.Graphics();
+  try {
+    outline.eventMode = "none";
+    const width = 2 / (canvas.stage?.scale?.x || 1);
+    if (outline.circle && outline.stroke) {
+      outline.circle(point.x, point.y, radius).fill({ color: 0x9474ee, alpha: 0.1 }).stroke({ color: 0xcbb2ff, width });
+    } else {
+      outline.lineStyle(width, 0xcbb2ff).beginFill(0x9474ee, 0.1).drawCircle(point.x, point.y, radius).endFill();
+    }
+    canvas.interface.addChild(outline);
+    return outline;
+  } catch (error) {
+    outline.destroy();
+    log("domain outline", error);
+    return null;
+  }
 }
-async function openDomain(actor, item) {
+async function showDomainPreview(actor, activity, usage, origin) {
+  const incomplete = !!activity.item?.flags?.jjk5e?.incompleteDomain;
+  const barrierless = !incomplete && unlocksBarrierlessDomain(actor) &&
+    await confirmDialog(t("Domain.Barrierless"), `<p>${t("Domain.BarrierlessPrompt")}</p>`);
+  const d = domainPreviewData(actor, activity, usage, barrierless);
+  const activation = { action: "PreviewAction", bonus: "PreviewBonus", special: "PreviewFull" }[d.activation];
+  const unit = esc(d.units);
+  const metric = (label, value) => `<div><dt>${t("Domain." + label)}</dt><dd>${value}</dd></div>`;
+  const content = `<section class="jjk-domain-preview">
+    <strong>${esc(d.origin)}</strong>
+    <dl>${metric("PreviewRadius", d.radius + " " + unit)}${metric("PreviewSquares", d.squares)}
+      ${metric("PreviewDiameter", d.diameter + " " + unit)}${metric("PreviewPerimeter", d.perimeter + " " + unit)}</dl>
+    <p>${t("Domain.PreviewBody", { grid: d.grid, units: unit, cost: d.cost, ce: d.ce })}</p>
+    <p>${activation ? t("Domain." + activation) : esc(activity.activation?.label ?? "")}</p>
+    ${barrierless ? `<p>${t("Domain.PreviewBarrierless")}</p>` : ""}
+  </section>`;
+  const outline = drawDomainPreview(origin, d.radiusFt);
+  try {
+    const yes = await foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+      window: { resizable: true, title: `${t("Domain.PreviewTitle")} — ${actor.name}`, icon: "fas fa-dharmachakra" },
+      content, yes: { label: t("Domain.PreviewConfirm") }, no: { label: t("Common.Cancel") }, rejectClose: false });
+    return yes ? { barrierless } : null;
+  } finally {
+    if (outline && !outline.destroyed) outline.destroy();
+  }
+}
+async function openDomain(actor, item, barrierlessChoice) {
   actor = liveActor(actor);
   const key = actor?.uuid;
   if (DOMAIN_OPEN_PENDING.has(key) || !canOpenDomain(actor)) return;
@@ -3703,7 +3784,7 @@ async function openDomain(actor, item) {
   try {
     const incomplete = !!item?.flags?.jjk5e?.incompleteDomain;
     const barrierlessRequested = !incomplete && unlocksBarrierlessDomain(actor) &&
-      await confirmDialog(t("Domain.Barrierless"), `<p>${t("Domain.BarrierlessPrompt")}</p>`);
+      (barrierlessChoice ?? await confirmDialog(t("Domain.Barrierless"), `<p>${t("Domain.BarrierlessPrompt")}</p>`));
     actor = liveActor(actor);
     if (!canOpenDomain(actor)) return;
     const barrierless = barrierlessRequested && unlocksBarrierlessDomain(actor);
@@ -3713,9 +3794,7 @@ async function openDomain(actor, item) {
     // 0.2 Second Expansion (400): armed beforehand, lasts until the end of this turn and hits every creature.
     const quick = !incomplete && !barrierless && ref >= 400 && quickArmed(actor);
     if (actor.getFlag(MODULE_ID, "quickDomain")) await actor.unsetFlag(MODULE_ID, "quickDomain");
-    const selected = [...(canvas?.tokens?.controlled ?? [])].filter((tk) => tk.actor?.uuid === actor.uuid);
-    const active = actor.getActiveTokens?.() ?? [];
-    const origin = selected.length === 1 ? selected[0] : active.length === 1 ? active[0] : null;
+    const origin = domainOrigin(actor);
     const rounds = Math.max(1, 10 * minutes * actorOutput(actor).duration);
     await setKindEffect(actor, "domain", {
       name: item?.name ?? t("Domain.Zone"), img: `${ICONS}/domain.svg`,
@@ -3772,6 +3851,14 @@ const FINISHING_DOMAINS = new Set();
  */
 function jjkConsumptionGate(activity, usageConfig) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (SOUL_FUSION.has(activity?.id) && actor?.type === "character" && setting("transfiguredCreatures")) {
+    const plan = actor.getFlag(MODULE_ID, "soulFusion");
+    const rows = transfigReserveOf(actor);
+    if (!fusionPlanValid(plan, activity, rows) || (activity.id === ISOMER_ACTIVITY && !isomerPlacement(actor, canvas?.scene, game.user))) {
+      ui.notifications.warn(t("Transfig.FusionStopped"));
+      return false;
+    }
+  }
   if (activity?.item?.flags?.[MODULE_ID]?.mantleOfResolve && !reversalFollowUpAllowed(actor, activity)) return false;
   if (usageConfig?.jjk5eMutualLoveCast && !mutualLoveCastAllowed(actor, activity, usageConfig)) return false;
   if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) return false;
@@ -4219,10 +4306,17 @@ GM_EXTRA.createClone = gmCreateClone;
 GM_EXTRA.cloneSwap = gmCloneSwap;
 // 2.34: returns { ok, reason, name, cap } so the player's client can say why nothing was made (the GM's own
 // notifications never reach the player). "exists" counts as done: the copy is already in the reserve.
-GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid }) => {
+GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid, recovery = false, userId }) => {
   const caster = await fromUuid(actorUuid).catch(() => null);
   if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return { ok: false, reason: "noTechnique", name: caster?.name ?? "" };
   const out = {};
+  // A player can retry a detected takedown, but cannot turn an unrelated unconscious NPC into a summon.
+  if (recovery || userId) {
+    const target = await fromUuid(targetUuid).catch(() => null);
+    const offered = TRANSFIG_OFFERED.get(`${actorUuid}|${targetUuid}`);
+    if (target && Number(target.system?.attributes?.hp?.value) === 0 && !target.getFlag?.(MODULE_ID, "transfiguredInto")
+        && (!offered || Date.now() - offered > TRANSFIG_WINDOW)) return { ok: false, reason: "noHit", name: target.name };
+  }
   const made = await GM_EXTRA.transfigure({ targetUuid, casterUuid: actorUuid, eventId: `manual:${targetUuid}` }, out);
   return { ok: !!made || out.reason === "exists", reason: out.reason ?? (made ? "created" : "failed"), name: out.name ?? "", cap: out.cap ?? null };
 };
@@ -4234,7 +4328,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap"]);
+const TECH_ACTIONS = new Set(["fuseSouls", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -5415,6 +5509,7 @@ const SOUL_FUSION = new Set(["Qa1Z5K8PGagni1yp", "DkMPUGZUeB2uIync"]);
 const TRANSFIG_SEEN = new Set();
 const TRANSFIG_OFFERED = new Map();   // "<caster>|<target>" → when the choice was offered
 const TRANSFIG_BUSY = new Set();
+const TRANSFIG_WRITES = new Map();
 
 function transfigOrigin(options) {
   const origin = options?.originatingMessage ?? options?.origin;
@@ -5497,6 +5592,13 @@ function transfigHpDrop(actor, changes, options) {
   const snapshot = options?.jjk5eHpBefore;
   const known = snapshot != null;
   const before = Number(snapshot?.value ?? snapshot);
+  if (Number(after) > 0) {
+    for (const key of TRANSFIG_OFFERED.keys()) if (key.endsWith("|" + actor.uuid)) TRANSFIG_OFFERED.delete(key);
+    for (const hit of TRANSFIG_HITS.values()) {
+      for (const uuid of hit.targets) if (transfigTargetMatch(new Set([uuid]), actor)) hit.targets.delete(uuid);
+    }
+    return;
+  }
   if (after === undefined || !(Number(after) <= 0) || (known && !(before > 0))) return;
   const now = Date.now();
   // The chat fallback needs a card that names this creature. Native damage carries its own origin.
@@ -5548,7 +5650,7 @@ function transfigReport(res, name = "") {
   const key = { construct: "Transfig.Construct", full: "Transfig.Full", permission: "Transfig.Why.permission",
     noTechnique: "Transfig.Why.noTechnique", busy: "Transfig.Why.busy", offered: "Transfig.Why.offered",
     notDown: "Transfig.Why.notDown", notNpc: "Transfig.Why.notNpc", already: "Transfig.Why.already", self: "Transfig.Why.self",
-    none: "Transfig.Why.none" }[reason] ?? "Transfig.NoneMade";
+    none: "Transfig.Why.none", noHit: "Transfig.NoHit" }[reason] ?? "Transfig.NoneMade";
   ui.notifications.warn(t(key, { name: who, cap: res?.cap ?? "?" }));
   return false;
 }
@@ -5562,14 +5664,26 @@ function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) 
  * 2.34 Soul Multiplicity: the player chooses how many Transfigured Creatures to fuse (two or more) before anything
  * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
  */
+function fusionPlanValid(plan, activity, rows) {
+  return plan?.activityId === activity.id && Number.isFinite(plan.at) && Date.now() - plan.at < 60000 &&
+    Number.isInteger(plan.n) && plan.n >= 2 && plan.n <= rows.length &&
+    (!plan.ids || (Array.isArray(plan.ids) && plan.ids.length === plan.n && new Set(plan.ids).size === plan.n &&
+      plan.ids.every(id => rows.some(row => row.id === id))));
+}
 function soulFusionReady(actor, activity) {
   const rows = transfigReserveOf(actor);
   if (rows.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return false; }
+  if (!game.user.isGM && !game.users.activeGM) { ui.notifications.warn(t("Notify.NoGM")); return false; }
+  if (activity.id === ISOMER_ACTIVITY && !isomerPlacement(actor, canvas?.scene, game.user)) {
+    ui.notifications.warn(t("Transfig.IsomerMissing"));
+    return false;
+  }
   const plan = actor.getFlag?.(MODULE_ID, "soulFusion");
-  if (plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2 && plan.n <= rows.length) return true;
+  if (fusionPlanValid(plan, activity, rows)) return true;
   soulFusionAsk(actor, rows.length).then(async (n) => {
     if (!n) return;
-    await actor.setFlag(MODULE_ID, "soulFusion", { activityId: activity.id, n, at: Date.now() });
+    const ids = [...rows].sort((a, b) => Number(!!a.deployed) - Number(!!b.deployed)).slice(0, n).map(row => row.id);
+    await actor.setFlag(MODULE_ID, "soulFusion", { activityId: activity.id, n, ids, at: Date.now() });
     return activity.use?.();
   }).catch((err) => reportError("soul multiplicity", err));
   return false;
@@ -5586,11 +5700,19 @@ async function soulFusionAsk(actor, max) {
 /** After the use is paid: release the fused creatures (stored ones first) and keep the extra Body Repel dice. */
 async function spendSoulFusion(actor, activity) {
   const plan = actor.getFlag(MODULE_ID, "soulFusion");
-  if (plan?.activityId !== activity.id) { ui.notifications.info(t("Transfig.FuseHint")); return openTransfigReserve(actor); }
+  if (plan?.activityId !== activity.id || !Number.isInteger(plan.n) || plan.n < 2) return 0;
+  const reserve = transfigReserveOf(actor);
+  const rows = plan.ids ? reserve.filter(row => plan.ids.includes(row.id))
+    : [...reserve].sort((a, b) => Number(!!a.deployed) - Number(!!b.deployed)).slice(0, plan.n);
+  if (rows.length !== plan.n || Date.now() - plan.at > 60000) {
+    await actor.unsetFlag(MODULE_ID, "soulFusion");
+    return 0;
+  }
+  const made = await viaTech("fuseSouls", { actorUuid: actor.uuid, sceneId: canvas?.scene?.id,
+    itemId: activity.item.id, activityId: activity.id, ids: rows.map(row => row.id) });
   await actor.unsetFlag(MODULE_ID, "soulFusion");
-  const rows = [...transfigReserveOf(actor)].sort((a, b) => (a.deployed ? 1 : 0) - (b.deployed ? 1 : 0)).slice(0, plan.n);
-  let used = 0;
-  for (const row of rows) if (await viaTech("releaseTransfigured", { actorUuid: actor.uuid, id: row.id })) used++;
+  if (made !== true) return 0;
+  const used = rows.length;
   if (activity.id === "Qa1Z5K8PGagni1yp") await actor.setFlag(MODULE_ID, "soulFusionDamage", { n: used, at: Date.now() });
   await chat(actor, `<p><i class="fas fa-people-group"></i> ${t(activity.id === "Qa1Z5K8PGagni1yp" ? "Transfig.FusedRepel" : "Transfig.FusedIsomer",
     { name: esc(actor.name), n: used, dice: 4 + soulFusionExtraDice(used), left: transfigReserveOf(actor).length })}</p>`);
@@ -5612,7 +5734,16 @@ GM_EXTRA.transfigure = async (payload, out = {}) => {
   const key = (doc?.actor ?? doc)?.uuid ?? payload.targetUuid;
   if (TRANSFIG_BUSY.has(key)) { out.reason = "busy"; return false; }
   TRANSFIG_BUSY.add(key);
-  try { return await transfigureNow({ ...payload, targetUuid: key }, out); } finally { TRANSFIG_BUSY.delete(key); }
+  // Two different victims can compete for the last place while Folder.create or Actor.create is pending.
+  const casterKey = payload.casterUuid;
+  const previous = TRANSFIG_WRITES.get(casterKey) ?? Promise.resolve();
+  const write = previous.catch(() => null).then(() => transfigureNow({ ...payload, targetUuid: key }, out));
+  TRANSFIG_WRITES.set(casterKey, write);
+  try { return await write; }
+  finally {
+    if (TRANSFIG_WRITES.get(casterKey) === write) TRANSFIG_WRITES.delete(casterKey);
+    TRANSFIG_BUSY.delete(key);
+  }
 };
 /**
  * 2.34: the copy already made for this creature (its flag, the same event, or the same source token). A retry after a
@@ -5655,12 +5786,15 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
     return false;
   }
   // 2.31.3: a kill the module detects is an offer, not a decision. The caster's player (or the GM for an NPC) decides
-  // from the chat card; the button goes through the manual path ("manual:" events), which makes the creature.
-  if (!String(eventId).startsWith("manual:") && setting("transfigOffer") !== false) {
+  // from the chat card. A retry is still allowed after an automatic write failure.
+  if (!String(eventId).startsWith("manual:")) {
     const key = `${caster.uuid}|${target.uuid}`;
     const now = Date.now();
-    if (now - (TRANSFIG_OFFERED.get(key) ?? 0) < 60000) return false;
+    if (setting("transfigOffer") !== false && now - (TRANSFIG_OFFERED.get(key) ?? 0) < 60000) return false;
+    for (const [k, at] of TRANSFIG_OFFERED) if (now - at > TRANSFIG_WINDOW) TRANSFIG_OFFERED.delete(k);
     TRANSFIG_OFFERED.set(key, now);
+  }
+  if (!String(eventId).startsWith("manual:") && setting("transfigOffer") !== false) {
     // An announcement on the screen of whoever plays the caster (the GM for an NPC or when no owner is online).
     const asked = await announceTransfiguration(caster, target, count, cap);
     if (!asked) await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Offer", { name: esc(target.name), count, cap })}</p>
@@ -5688,6 +5822,79 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
 }
 
 const TRANSFIG_TOKEN_BUSY = new Set();
+const ISOMER_ACTIVITY = "DkMPUGZUeB2uIync";
+
+function isomerPlacement(caster, scene, user) {
+  const profile = game.actors.get(String(setting("isomerActor") ?? "").trim().replace(/^Actor\./, ""));
+  if (!user || !setting("enableSummoning") || !scene || profile?.type !== "npc" || profile.flags?.jjk5e?.transfigured ||
+      (!user?.isGM && !profile.testUserPermission?.(user, "OWNER"))) return null;
+  const source = cloneSourceToken(caster, scene);
+  if (!source) return null;
+  const [point] = clonePositions(scene, {
+    x: source.x, y: source.y, levels: source.levels,
+    width: Math.max(source.width || 1, profile.prototypeToken?.width || 1),
+    height: Math.max(source.height || 1, profile.prototypeToken?.height || 1)
+  }, 1);
+  return point ? { source, point, profile } : null;
+}
+
+// A configured world NPC supplies the statistics. Each use has independent HP and a summon registry entry.
+GM_EXTRA.fuseSouls = async ({ actorUuid, sceneId, itemId, activityId, ids, cloneSceneAllowed = true, userId }) => {
+  const isomer = activityId === ISOMER_ACTIVITY;
+  if (!game.user.isGM || !SOUL_FUSION.has(activityId) || (isomer && !cloneSceneAllowed) ||
+      !Array.isArray(ids) || ids.length < 2 || new Set(ids).size !== ids.length) return false;
+  const actor = await fromUuid(actorUuid).catch(() => null);
+  const scene = game.scenes.get(sceneId);
+  const item = actor?.items?.get(itemId);
+  const activity = item?.system.activities?.get?.(activityId) ?? item?.system.activities?.[activityId];
+  if (!actor || ((isomer || userId || itemId) && (!activity || item.flags?.jjk5e?.technique !== "Idle Transfiguration"))) return false;
+  const plan = actor.getFlag(MODULE_ID, "soulFusion");
+  if (plan?.activityId !== activityId || plan.n !== ids.length || !Number.isFinite(plan.at) ||
+      Date.now() - plan.at > 60000 || (plan.ids && ids.some(id => !plan.ids.includes(id)))) return false;
+  const reserve = new Set(transfigReserveOf(actor).map(row => row.id));
+  if (ids.some(id => !reserve.has(id) || TRANSFIG_TOKEN_BUSY.has(id))) return false;
+  const placement = isomer && isomerPlacement(actor, scene, userId ? game.users.get(userId) : game.user);
+  if (isomer && !placement) return false;
+  for (const id of ids) TRANSFIG_TOKEN_BUSY.add(id);
+  const removed = [];
+  let token;
+  try {
+    if (isomer) {
+      const { source, point, profile } = placement;
+      const prototype = await profile.getTokenDocument({ ...point, actorLink: false, hidden: false,
+        disposition: source.disposition, elevation: source.elevation,
+        ...(source.levels?.size ? { levels: [...source.levels] } : {}) }, { parent: scene });
+      const data = prototype.toObject();
+      delete data._id;
+      SUMMONS.stamp(data, { summoner: actor, item, activity: { id: activityId }, profile });
+      foundry.utils.setProperty(data, "flags.jjk5e.isomerSouls", ids.length);
+      [token] = await scene.createEmbeddedDocuments("Token", [data]);
+      if (!token) return false;
+    }
+    // Reserve all inputs before changing a scene. Restore deployed tokens if the batch fails.
+    for (const sc of game.scenes) {
+      const deployed = [...sc.tokens].filter(tk => ids.includes(tk.actorId));
+      if (!deployed.length) continue;
+      const backups = deployed.map(tk => tk.toObject());
+      await sc.deleteEmbeddedDocuments("Token", deployed.map(tk => tk.id));
+      removed.push([sc, backups]);
+    }
+    await docClass("Actor").deleteDocuments(ids);
+    await syncSoulsTracker(actor).catch(err => reportError("fusion tracker", err));
+    return true;
+  } catch (error) {
+    if (token) await safeDelete(token);
+    for (const [sc, backups] of removed) {
+      await sc.createEmbeddedDocuments("Token", backups, { keepId: true }).catch(err => reportError("fusion restore", err));
+    }
+    reportError("fusion", error);
+    return false;
+  } finally {
+    for (const id of ids) TRANSFIG_TOKEN_BUSY.delete(id);
+  }
+};
+
+
 GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, cloneSceneAllowed = true }) => {
   if (!game.user.isGM || !cloneSceneAllowed || !setting("enableSummoning") || TRANSFIG_TOKEN_BUSY.has(id)) return false;
   const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
@@ -5823,7 +6030,7 @@ function makeTransfigClass() {
           if (!targets.length) return ui.notifications.warn(t("Transfig.NeedTarget"));
           for (const target of targets) {
             if ((Number(target.system?.attributes?.hp?.value) || 0) > 0) { ui.notifications.warn(t("Transfig.NotDown", { name: target.name })); continue; }
-            transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: target.uuid }), target.name);
+            transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: target.uuid, recovery: true }), target.name);
           }
           renderSoon(this);
         },
@@ -10588,6 +10795,7 @@ Hooks.once("ready", () => {
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
     fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, clearTechniqueEffects,
     // Spellbook (Sealed Ink): the storages a technique keeps, shown in its spells section.
+    transfigSummary: actor => ({ count: transfigReserveOf(actor).length, cap: transfigCapOf(actor) }),
     techniqueStorages: (actor) => {
       const out = [];
       if (hasTransfiguration(actor)) out.push({ key: "transfig", count: transfigReserveOf(actor).length, cap: transfigCapOf(actor), method: "openTransfigReserve" });
@@ -10760,11 +10968,6 @@ Hooks.once("ready", () => {
     resolveSoulHit(actor, amount, options).catch(err => reportError("soul damage", err));
     resolveTransfiguration(actor, amount, options)?.catch?.(err => reportError("transfiguration", err));
   });
-  Hooks.on("dnd5e.postUseActivity", (activity) => {
-    const a = activity?.actor ?? activity?.item?.actor;
-    if (!SOUL_FUSION.has(activity?.id) || !a?.isOwner || a.type !== "character" || !setting("transfiguredCreatures")) return;
-    spendSoulFusion(a, activity).catch((err) => reportError("soul multiplicity", err));
-  });
   // Body Repel: +1d8 necrotic for every creature beyond the second (V.6 Soul Multiplicity).
   Hooks.on("dnd5e.preRollDamageV2", (config) => {
     const activity = config?.subject;
@@ -10903,7 +11106,14 @@ async function handleDomainAuthority(msg, { user } = {}) {
 const getDomain = (actor) => foundry.utils.deepClone(actor?.getFlag?.(MODULE_ID, "domainState") ?? null);
 const refinementOf = (actor) => clamp(Number(actor?.getFlag?.(MODULE_ID, "refinement")) || 1, 1, 1000);
 const actorToken = (actor) => actor?.getActiveTokens?.()?.[0] ?? null;
-const ftToPx = (scene, ft) => (ft * (scene?.grid?.size ?? 100)) / (scene?.grid?.distance ?? 5);
+// Follow dnd5e movementUnits (5 ft = 1.5 m). Keep rules and stored radii in feet.
+function sceneDistance(scene, feet) {
+  const unit = String(scene?.grid?.units ?? "ft").trim().toLowerCase();
+  const conversion = CONFIG.DND5E?.movementUnits?.[unit]?.conversion;
+  if (conversion > 0) return Number((feet / conversion).toFixed(6));
+  return /^m(?:eters?|etres?|etros?)?$/.test(unit) ? feet * 0.3 : feet;
+}
+const ftToPx = (scene, feet) => sceneDistance(scene, feet) * (Number(scene?.grid?.size) || 100) / (Number(scene?.grid?.distance) || 5);
 
 function tokenCenter(token) {
   const doc = token?.document ?? token;
@@ -11223,11 +11433,11 @@ function domainZoneShape(scene, type, x, y, r) {
 /** A template cannot be clipped: shrink its drawn radius (feet) until the circle fits the map. */
 function fittedTemplateDistance(scene, x, y, radius) {
   const rect = sceneRectOf(scene);
-  if (!rect) return radius;
+  if (!rect) return sceneDistance(scene, radius);
   const room = Math.min(x - rect.x, y - rect.y, rect.x + rect.width - x, rect.y + rect.height - y);
   const grid = scene?.grid ?? {};
-  const ft = (room / (Number(grid.size) || 100)) * (Number(grid.distance) || 5);
-  return Math.max(Math.min(radius, Math.floor(ft)), Number(grid.distance) || 5);
+  const available = (room / (Number(grid.size) || 100)) * (Number(grid.distance) || 5);
+  return Math.max(Math.min(sceneDistance(scene, radius), available), Number(grid.distance) || 5);
 }
 
 GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, openingId }) => {
@@ -11403,7 +11613,7 @@ function barrierAttackGeometry(state, token) {
   const center = tokenCenter(doc);
   const units = Number(scene.grid?.distance ?? 5), pixels = Number(scene.grid?.size ?? 100);
   if (!(units > 0 && pixels > 0)) return null;
-  const distance = Math.hypot(center.x - state.x, center.y - state.y) * units / pixels;
+  const distance = Math.hypot(center.x - state.x, center.y - state.y) / ftToPx(scene, 1);
   return { side: distance <= state.radius ? "inside" : "outside", distance: Math.abs(distance - state.radius) };
 }
 async function attackBarrier(actor, seeker, data) {
@@ -13049,6 +13259,8 @@ Hooks.once("init", () => {
   // the map, the tokens and the animated floor stay visible.
   game.settings.register(MODULE_ID, "transfigOffer", { name: "JJK5E.Settings.transfigOffer.Name",
     hint: "JJK5E.Settings.transfigOffer.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "isomerActor", { name: "JJK5E.Settings.isomerActor.Name",
+    hint: "JJK5E.Settings.isomerActor.Hint", scope: "world", config: true, type: String, default: "" });
   game.settings.register(MODULE_ID, "transfiguredCreatures", { name: "JJK5E.Settings.transfiguredCreatures.Name",
     hint: "JJK5E.Settings.transfiguredCreatures.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "techniqueFeatsAsSpells", { name: "JJK5E.Settings.techniqueFeatsAsSpells.Name",
@@ -18801,6 +19013,7 @@ const {
   MODULE_ID,
   ICONS,
   DOMAIN_RADIUS,
+  sceneDistance,
   domainOutputRadius: (actor, radius) => reducedDistance(radius, actorOutput(actor).distance),
   GM_EXTRA,
   actorToken,

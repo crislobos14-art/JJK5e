@@ -133,7 +133,7 @@ export const TRACKERS = {
   ],
   "Ten Shadows": [{
     id: "shadows", kind: "roster", label: ["Ten Shadows", "Diez Sombras"], limit: (s) => Math.ceil(s.level / 2),
-    entries: [["Divine Dogs", 0], ["Gama", 1], ["Nue", 2], ["Great Serpent", 4], ["Rabbit Escape", 6], ["Mourn Tiger", 7],
+    entries: [["Divine Dogs", 1], ["Gama", 1], ["Nue", 2], ["Great Serpent", 4], ["Rabbit Escape", 6], ["Mourn Tiger", 7],
       ["Max Elephant", 8], ["Round Deer", 9], ["Piercing Ox", 10], ["Divine General Mahoraga", 20]],
     states: ["untamed", "tamed", "out", "lost"],
     hint: ["Tame each shikigami in a solo trial. Out at once: half your level, rounded up (Divine Dogs and Rabbits count as one).",
@@ -162,7 +162,7 @@ export const TRACKERS = {
     hint: ["For every 10 spirits consumed (20 with Perfect Control) make a DC 10 Wisdom save.", "Por cada 10 espíritus consumidos (20 con Perfect Control) haz una salvación de Sabiduría CD 10."]
   }],
   "Idle Transfiguration": [{
-    id: "souls", kind: "count", label: ["Transfigured creatures", "Criaturas transfiguradas"], max: () => 99, requires: /Soul Multiplicity/i,
+    id: "souls", kind: "reserve", label: ["Transfigured creatures", "Criaturas transfiguradas"], requires: /Soul Multiplicity/i,
     hint: ["Fuse two or more (5 CE): Body Repel adds 1d8 for each beyond the first two.", "Fusiona dos o más (5 EM): Body Repel suma 1d8 por cada una más allá de las dos primeras."]
   }],
   "Triple Core": [{
@@ -208,6 +208,10 @@ export function usesItem(actor, def) {
 }
 export function readState(actor, def) {
   const s = stats(actor);
+  if (def.kind === "reserve") {
+    const summary = game.modules?.get(ID)?.api?.transfigSummary?.(actor);
+    return { value: summary?.count ?? 0, max: summary?.cap ?? s.level * Math.max(0, s.ceMod), s };
+  }
   const raw = actor?.getFlag?.(ID, FLAG)?.[def.id] ?? {};
   const held = usesItem(actor, def);
   if (held) {
@@ -354,6 +358,10 @@ function trackerBody(actor, def) {
   const st = readState(actor, def);
   const owner = !!actor.isOwner;
   const name = L(...def.label);
+  if (def.kind === "reserve") {
+    return `<div class="jjk-tt-count"><strong class="jjk-num">${st.value} / ${st.max}</strong>
+      ${owner ? `<button type="button" data-action="techTracker" data-tracker="souls" data-op="open">${L("Open reserve", "Abrir reserva")}</button>` : ""}</div>`;
+  }
   if (def.kind === "meter") {
     const pct = st.max ? Math.round((st.value / st.max) * 100) : 0;
     return `<div class="jjk-tt-meter ${st.value <= 0 ? "zero" : ""}" role="meter" aria-label="${esc(name)}" aria-valuenow="${st.value}" aria-valuemin="0" aria-valuemax="${st.max}">
@@ -397,7 +405,7 @@ function trackerBody(actor, def) {
   }
   if (def.kind === "roster") {
     const rows = st.list.map((e, i) => `<li class="jjk-tt-roster-row ${e.state}">
-        <span class="jjk-tt-roster-name">${esc(e.name)}</span><span class="jjk-tt-sub">${def.entries ? (e.cost ? L(`${e.cost} CE`, `${e.cost} EM`) : L("free", "gratis")) : L(`CR ${e.cost}`, `VD ${e.cost}`)}</span>
+        <span class="jjk-tt-roster-name">${esc(e.name)}</span><span class="jjk-tt-sub">${def.id === "shadows" && e.name === "Divine Dogs" ? L("1 CE per dog", "1 EM por perro") : def.entries ? L(`${e.cost} CE`, `${e.cost} EM`) : L(`CR ${e.cost}`, `VD ${e.cost}`)}</span>
         ${owner ? `<button type="button" class="jjk-tt-state" data-action="techTracker" data-tracker="${def.id}" data-op="cycle" data-arg="${def.entries ? esc(e.name) : i}">${esc(L(...STATE_LABEL[e.state]))}</button>`
           : `<span class="jjk-tt-state">${esc(L(...STATE_LABEL[e.state]))}</span>`}
         ${owner && !def.entries ? btn("remove", def, "fa-trash", L("Remove", "Quitar"), `data-arg="${i}"`) : ""}</li>`).join("");
@@ -422,6 +430,10 @@ export function panelSection(actor) {
 export async function act(actor, dataset = {}) {
   const def = trackersFor(actor).find((d) => d.id === dataset.tracker);
   if (!def || !actor?.isOwner) return false;
+  if (def.kind === "reserve") {
+    if (dataset.op !== "open") return false;
+    return game.modules.get(ID)?.api?.openTransfigReserve?.(actor);
+  }
   let op = dataset.op, arg = dataset.arg ?? null;
   if (def.kind === "toggles" && op === "flip") arg = Number(arg);
   if (def.kind === "roster" && !def.entries && arg !== null) arg = Number(arg);

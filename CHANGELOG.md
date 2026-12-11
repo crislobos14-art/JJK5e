@@ -1,4 +1,13 @@
 # Changelog
+
+## 2.34.2 - Reserva de Idle, accesos de Hechizos y dominios
+
+- La barra muestra la reserva de PNJ y su capacidad. Dos bajas simultáneas respetan la última plaza. El botón de recuperación comprueba que la técnica haya provocado la baja.
+- Soul Multiplicity vuelve a comprobar las criaturas elegidas antes de cobrar. El Isómero usa el PNJ de mundo configurado por la mesa, dura un minuto y registra cuántas almas se fusionaron. Sin perfil válido se detiene antes del pago.
+- Hechizos agrupa invocaciones y habilidades por nivel. Cada acceso abre la actividad original y muestra su coste. Los iconos de ambos grupos son propios del módulo.
+- La vista previa muestra el alcance desde el token elegido y adapta las unidades a la cuadrícula. La limpieza conserva las capas activas de Sequencer y retira las huérfanas.
+- La configuración rápida comprueba la presencia de Sequencer, Token Magic FX y FXMaster. La automatización completa activa la transfiguración directa al aplicar el perfil. Los mundos existentes conservan sus ajustes hasta entonces.
+
 ## 2.34.1 - Deadly Sentencing, estados a 0 PG y Sincronizar técnica
 - **Deadly Sentencing:** la expansión es gratuita una vez por descanso largo (tantas veces como tu mod. de EM desde nivel 18, Unstopping Justice); después cuesta 20 EM. Los usos gratuitos se ven en el propio rasgo.
 - **Estados a 0 PG:** *Inconsciente* (y el *Derribado* que dnd5e le añade) solo se aplica cuando un cambio lleva a la criatura de más de 0 PG a 0. Una ficha que ya estaba a 0 PG, como un personaje nuevo sin PG rellenados, ya no queda inconsciente y derribada al editar sus PG. Al curarse se quitan los dos estados.

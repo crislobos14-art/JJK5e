@@ -91,7 +91,7 @@
       "SureHitShort": "Sure hit",
       "Zone": "Domain",
       "Opened": "{name} expands their domain",
-      "BarrierStats": "Barrier <strong>{hp}</strong> HP · AC <strong>{ac}</strong> · refinement {ref} · {radius} ft",
+      "BarrierStats": "Barrier <strong>{hp}</strong> HP · AC <strong>{ac}</strong> · refinement {ref} · {radius}",
       "OutsideHint": "Outside: {n}d6 bludgeoning and a push to the edge (GM button).",
       "ClashWon": "{name} wins the clash: sure-hit returns.",
       "BarrierHit": "Barrier takes {dmg} damage ({side}): {hp}/{max}.",
@@ -132,10 +132,10 @@
       "Barrierless": "Barrierless Domain",
       "BarrierlessPrompt": "Expand without a barrier? No time limit, 655 ft radius; the domain only breaks if you take 1/3 of your maximum HP in one hit and fail a CON save (DC 15 + half the damage).",
       "BarrierlessDescription": "Barrierless Domain: no barrier, no time limit, 655 ft radius. Taking 1/3 of your max HP in one instance forces a CON save (DC 15 + half the damage) or the domain is destroyed.",
-      "BarrierlessStats": "No barrier · radius {radius} ft · no time limit",
+      "BarrierlessStats": "No barrier · radius {radius} · no time limit",
       "BarrierlessSave": "Barrierless Domain: CON save DC {dc}",
       "IncompleteDescription": "Incomplete Domain: 100 ft, 1 minute, refinement 0, no barrier and no sure hit. Advantage on technique attack rolls; creatures inside have disadvantage on saves against your Innate Technique. Effects are halved.",
-      "IncompleteStats": "Incomplete Domain · {radius} ft · no barrier, no sure hit",
+      "IncompleteStats": "Incomplete Domain · {radius} · no barrier, no sure hit",
       "LethalMode": "Lethal",
       "NonLethalMode": "Non-lethal (no sure-hit)",
       "MakeLethal": "Make lethal",
@@ -265,9 +265,17 @@
       "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through.",
       "OnlyInside": "{name}: this activity only works while its Domain Expansion is open.",
       "PreviewTitle": "Domain Expansion",
-      "PreviewBody": "Centre: <strong>{origin}</strong>. Radius <strong>{radius} {units}</strong> ({squares} squares of {grid} {units}), diameter {diameter} {units}, perimeter {perimeter} {units}. Cost {cost} CE (you have {ce}) and a full turn. You choose who is affected; the rest are pushed to the edge.",
+      "PreviewBody": "Grid {grid} {units} · Cost {cost} CE · Available {ce} CE",
+      "PreviewOrigin": "Select a single token for the centre of your domain.",
+      "PreviewRadius": "Radius",
+      "PreviewSquares": "Squares to edge",
+      "PreviewDiameter": "Diameter",
+      "PreviewPerimeter": "Perimeter",
+      "PreviewAction": "Action",
+      "PreviewBonus": "Bonus action",
+      "PreviewFull": "Full turn · Action, bonus action and movement",
       "PreviewConfirm": "Expand",
-      "PreviewBarrierless": "Without a barrier: radius {radius} ft ({squares} squares), no time limit. You choose it after expanding."
+      "PreviewBarrierless": "Barrierless domain · No time limit"
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -810,6 +818,10 @@
       "calendariaNotes": {
         "Name": "Calendaria: JJK notes",
         "Hint": "Adds a calendar note when a timed binding vow ends and when the mutual-vow exhaustion ends; removes it when the vow ends early."
+      },
+      "isomerActor": {
+        "Name": "Isomer · NPC profile",
+        "Hint": "ID or UUID of a world NPC with your table’s approved stats. Grant the summoner ownership and enable summons. An independent copy lasts one minute."
       },
       "transfiguredCreatures": {
         "Name": "Idle Transfiguration: create Transfigured Creatures",
@@ -2490,6 +2502,9 @@
       "CapHint": "transfigured (maximum = level × CE modifier)",
       "Empty": "No transfigured creatures yet. Necrotic damage from Idle Transfiguration that drops a creature to 0 HP adds it here.",
       "NoScene": "Open a scene to extract a transfigured creature.",
+      "IsomerMissing": "Unable to create the Isomer. Check the NPC profile, ownership, summons and space next to the caster.",
+      "FusionStopped": "Fusion cancelled. Check your reserve and scene before trying again.",
+      "NoHit": "No recent transfiguration of {name} was attributed to your technique.",
       "NeedTwo": "Soul Multiplicity needs at least two Transfigured Creatures in your reserve.",
       "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve.",
       "SummonOff": "Summoning is off in this world: the GM must enable it to extract transfigured creatures.",

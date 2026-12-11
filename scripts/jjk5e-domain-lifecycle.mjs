@@ -22,6 +22,7 @@ export function createDomainLifecycle({
   MODULE_ID,
   ICONS,
   DOMAIN_RADIUS,
+  sceneDistance = (_scene, feet) => feet,
   GM_EXTRA,
   actorToken,
   animateDomainOpening,
@@ -94,8 +95,9 @@ export function createDomainLifecycle({
     if (c && state.sceneId && setting("domainZones")) await GM_EXTRA.domainZone({ sceneId: state.sceneId,
       name: `${t("Domain.Zone")}: ${actor.name}`, color: "#a77fe0", actorUuid: actor.uuid, openingId: state.openingId })
       .catch((err) => reportError("domain zone", err));
+    const displayRadius = `${Number(sceneDistance(sourceScene, radius).toFixed(3))} ${esc(sourceScene?.grid?.units || "ft")}`;
     await chat(actor, `<div class="jjk5e-card"><h3><i class="fas fa-circle-half-stroke"></i> ${t("Domain.Opened", { name: esc(actor.name) })}</h3>`
-      + `<p>${state.noBarrier ? t(incomplete ? "Domain.IncompleteStats" : "Domain.BarrierlessStats", { radius }) : t("Domain.BarrierStats", { hp: max, ac: state.ac, ref, radius })}</p>${state.customProfile?.environment ? `<p class="jjk-domain-env"><i class="fas fa-mountain-sun"></i> ${esc(state.customProfile.environment)}</p>` : ""}`
+      + `<p>${state.noBarrier ? t(incomplete ? "Domain.IncompleteStats" : "Domain.BarrierlessStats", { radius: displayRadius }) : t("Domain.BarrierStats", { hp: max, ac: state.ac, ref, radius: displayRadius })}</p>${state.customProfile?.environment ? `<p class="jjk-domain-env"><i class="fas fa-mountain-sun"></i> ${esc(state.customProfile.environment)}</p>` : ""}`
       + `${state.customProfile?.improvement ? `<p class="jjk-domain-env"><i class="fas fa-arrow-up-right-dots"></i> ${esc(state.customProfile.improvement)}${incomplete ? ` (${t("Domain.ProfileHalved")})` : ""}</p>` : ""}`
       + (!state.noBarrier && c ? `<button type="button" data-jjk-domain-card="outside" data-actor="${esc(actor.uuid)}" data-opening-id="${esc(state.openingId)}"><i class="fas fa-burst"></i> ${t("Domain.OutsideTitle")}</button>` : "")
       + "</div>")
@@ -338,9 +340,15 @@ export function createDomainLifecycle({
             const state = getDomain(actor);
             return state?.open && state.sceneId === scene.id ? [[actor.id, state.openingId]] : [];
           });
+        // Persistent floors are named after the zone, not the actor or opening.
+        const liveZones = new Set([...(scene.regions ?? []), ...(scene.templates ?? [])]
+          .filter(zone => zone.flags?.jjk5e?.domain && live(zone.flags.jjk5e.domain, zone.flags.jjk5e.openingId))
+          .map(zone => zone.id));
         for (const effect of Sequencer.EffectManager.getEffects?.({ sceneId: scene.id }) ?? []) {
-          const name = String(effect?.data?.name ?? "");
+          const name = String(effect?.data?.name ?? effect?.name ?? "");
           if (!/^jjk5e-domain-/.test(name) || name === "jjk5e-domain-clash") continue;
+          const floor = /^jjk5e-domain-floor-(.+)-(?:core|wall|wave)$/.exec(name);
+          if (floor && liveZones.has(floor[1])) continue;
           if (active.some((ids) => ids.some((id) => id && name.endsWith(`-${id}`)))) continue;
           try { await Sequencer.EffectManager.endEffects({ name, sceneId: scene.id }); removed++; }
           catch (err) { reportError("domain animation", err); }
