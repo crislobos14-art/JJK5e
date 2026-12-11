@@ -91,7 +91,6 @@ test("GM creates one transfigured copy per event; duplicates, constructs and a f
   assert.equal(copies.length, 1);
   assert.equal(copies[0].system.details.type.value, "undead");
   assert.equal(J.transfigReserveOf(sorcerer).length, 1);
-  assert.equal(sorcerer.getFlag("jjk5e", "techTrackers").souls.value, 1, "Soul Multiplicity tracker follows the reserve");
   const golem = env.addActor({ type: "npc", name: "Golem", system: { details: { type: { value: "construct" } }, attributes: { hp: { value: 0, max: 30 } } } });
   assert.equal(await J.GM_EXTRA.transfigure({ targetUuid: golem.uuid, casterUuid: sorcerer.uuid, eventId: "m3:g" }), false);
   for (let i = 0; i < 6; i++) {

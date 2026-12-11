@@ -501,6 +501,12 @@ const isActiveGM = () => !!game.user?.isGM && (game.users?.activeGM ? game.users
  * The shape a domain zone covers, as {type, …} in scene pixels: the Region's first shape, or the circle of a
  * MeasuredTemplate (the fallback when a Region could not be created; its radius already fits the map).
  */
+/** Feet in one scene unit (dnd5e: 1 m = 10/3 ft). */
+function fxFeetPerUnit(scene) {
+  const u = String(scene?.grid?.units ?? "ft").trim().toLowerCase().replace(/\.$/, "");
+  const conv = Number(globalThis.CONFIG?.DND5E?.movementUnits?.[u]?.conversion);
+  return conv > 0 ? conv : ({ m: 10 / 3, km: 10000 / 3, mi: 5280, yd: 3 }[u] ?? 1);
+}
 export function zoneShape(zone) {
   if (zone?.documentName === "MeasuredTemplate" || zone?.t) {
     const grid = zone.parent?.grid ?? {};
@@ -769,7 +775,7 @@ export function animateDomainClash(scene, actors) {
   const level = sides[0].levelId ?? null;
   if (sides.some((s) => s.sceneId !== scene.id || !s.open || !s.token || s.token.hidden || (s.levelId ?? null) !== level
     || ![s.x, s.y].every(Number.isFinite))) return;
-  const impact = clashPoint(sides, grid / (Number(scene.grid?.distance) || 5));
+  const impact = clashPoint(sides, grid / ((Number(scene.grid?.distance) || 5) * fxFeetPerUnit(scene)));
   const screenSize = Math.min(rect.width, rect.height);
   const fit = (point, desired) => Math.max(0, Math.min(desired, 2 * Math.min(point.x - rect.x, rect.x + rect.width - point.x,
     point.y - rect.y, rect.y + rect.height - point.y)));
@@ -831,7 +837,7 @@ function sweepFloors(scene) {
   const stale = [];
   for (const e of effects) {
     const name = String(e?.data?.name ?? e?.name ?? "");
-    const floor = /^jjk5e-domain-floor-([^-]+)-/.exec(name);
+    const floor = /^jjk5e-domain-floor-(.+)-(?:core|wall|wave)$/.exec(name);
     if (floor && !zoneExists(scene, floor[1])) stale.push(name);
     else if (name.startsWith("jjk5e-domain-clash-")) stale.push(name); // 2.29.0–2.29.3 left a persistent crack
   }

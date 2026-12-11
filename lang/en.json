@@ -267,7 +267,7 @@
       "PreviewTitle": "Domain Expansion",
       "PreviewBody": "Centre: <strong>{origin}</strong>. Radius <strong>{radius} {units}</strong> ({squares} squares of {grid} {units}), diameter {diameter} {units}, perimeter {perimeter} {units}. Cost {cost} CE (you have {ce}) and a full turn. You choose who is affected; the rest are pushed to the edge.",
       "PreviewConfirm": "Expand",
-      "PreviewBarrierless": "Without a barrier: radius {radius} ft ({squares} squares), no time limit. You choose it after expanding."
+      "PreviewBarrierless": "Without a barrier: radius {radius} {units} ({squares} squares), no time limit. You choose it after expanding."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -2506,7 +2506,8 @@
         "permission": "The GM does not see you as an owner of {name}, so nothing was made.",
         "noTechnique": "{name} does not have Idle Transfiguration.",
         "busy": "{name} is already being transfigured. Wait a moment.",
-        "offered": "{name}: the choice to transfigure was sent to the caster's player."
+        "offered": "{name}: the choice to transfigure was sent to the caster's player.",
+        "noEvent": "{name} was not downed by your Idle Transfiguration damage, so it cannot become a Transfigured Creature."
       },
       "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first.",
       "Offer": "{name} dropped to 0 HP from your Idle Transfiguration. Transfigure it? (reserve {count}/{cap})",
@@ -2520,7 +2521,11 @@
       "FuseCount": "Creatures",
       "FuseBad": "Choose a whole number from 2 to {max}.",
       "FusedRepel": "{name} fuses {n} creatures into Body Repel: {dice}d8 necrotic to split between attacks. {left} remain in the reserve.",
-      "FusedIsomer": "{name} fuses {n} creatures into a Polymorphic Soul Isomer for 1 minute ({n} souls). {left} remain in the reserve."
+      "FusedIsomer": "{name} fuses {n} creatures into a Polymorphic Soul Isomer for 1 minute ({n} souls). Its token is next to you. {left} remain in the reserve.",
+      "IsomerNoToken": "Place your token on the current scene first: the Isomer appears next to it.",
+      "IsomerFailed": "The Isomer could not be created. No creature was used and the CE was returned.",
+      "IsomerRefund": "Soul Isomer not created",
+      "IsomerName": "Polymorphic Soul Isomer ({n} souls)"
     },
     "Cleanup": {
       "Title": "Clear technique effects",

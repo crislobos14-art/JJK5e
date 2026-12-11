@@ -162,7 +162,7 @@ export const TRACKERS = {
     hint: ["For every 10 spirits consumed (20 with Perfect Control) make a DC 10 Wisdom save.", "Por cada 10 espíritus consumidos (20 con Perfect Control) haz una salvación de Sabiduría CD 10."]
   }],
   "Idle Transfiguration": [{
-    id: "souls", kind: "count", label: ["Transfigured creatures", "Criaturas transfiguradas"], max: () => 99, requires: /Soul Multiplicity/i,
+    id: "souls", kind: "reserve", label: ["Transfigured creatures", "Criaturas transfiguradas"], requires: /Soul Multiplicity/i,
     hint: ["Fuse two or more (5 CE): Body Repel adds 1d8 for each beyond the first two.", "Fusiona dos o más (5 EM): Body Repel suma 1d8 por cada una más allá de las dos primeras."]
   }],
   "Triple Core": [{
@@ -206,8 +206,23 @@ export function usesItem(actor, def) {
   const item = actor?.items?.find?.((i) => def.itemUses.test(String(i.name ?? "")));
   return Number(item?.system?.uses?.max) > 0 ? item : null;
 }
+/**
+ * 2.34.2: the Transfigured Creatures line reads the real reserve (world actors and capacity) through a provider the
+ * main script registers, so the panel, the Spells tab and the fusion all show the same number. A count kept by the old
+ * +/− buttons is only shown as a note, never as creatures.
+ */
+const apiReserve = { rows: (a) => game.modules?.get?.(ID)?.api?.transfigReserveOf?.(a) ?? [],
+  cap: (a) => game.modules?.get?.(ID)?.api?.transfigCapOf?.(a) ?? 0, open: (a) => game.modules?.get?.(ID)?.api?.openTransfigReserve?.(a) };
+let RESERVE = apiReserve;
+export function setReserveProvider(provider) { RESERVE = provider; }
 export function readState(actor, def) {
   const s = stats(actor);
+  if (def.kind === "reserve") {
+    const rows = RESERVE?.rows?.(actor) ?? [];
+    const legacy = Number(actor?.getFlag?.(ID, FLAG)?.[def.id]?.value);
+    return { value: rows.length, max: RESERVE?.cap?.(actor) ?? 0, deployed: rows.filter((r) => r.deployed).length,
+      legacy: Number.isFinite(legacy) && legacy !== rows.length ? legacy : null, s };
+  }
   const raw = actor?.getFlag?.(ID, FLAG)?.[def.id] ?? {};
   const held = usesItem(actor, def);
   if (held) {
@@ -366,6 +381,12 @@ function trackerBody(actor, def) {
     return `<div class="jjk-tt-pips" role="meter" aria-label="${esc(name)}" aria-valuenow="${st.value}" aria-valuemin="0" aria-valuemax="${st.max}">${pips}<span class="jjk-tt-num">${st.value}/${st.max}</span></div>
       ${owner ? `<div class="jjk-tt-ops">${btn("dec", def, "fa-minus", L("Spend 1", "Gasta 1"))}${btn("inc", def, "fa-plus", def.step && def.step(st.s) > 1 ? L(`Gain ${def.step(st.s)}`, `Gana ${def.step(st.s)}`) : L("Gain 1", "Gana 1"))}</div>` : ""}`;
   }
+  if (def.kind === "reserve") {
+    return `<div class="jjk-tt-count"><strong class="jjk-num">${st.value} / ${st.max}</strong>
+        <span class="jjk-tt-sub">${esc(L(`${st.deployed} on the scene`, `${st.deployed} en escena`))}</span></div>
+      ${st.legacy !== null ? `<p class="jjk-tt-warn">${esc(L(`The old counter said ${st.legacy}; only creatures in the reserve count.`, `El contador antiguo decía ${st.legacy}; solo cuentan las criaturas de la reserva.`))}</p>` : ""}
+      ${owner ? `<div class="jjk-tt-ops">${btn("open", def, "fa-box-archive", L("Open the reserve", "Abrir la reserva"))}</div>` : ""}`;
+  }
   if (def.kind === "count") {
     const shown = st.max >= 99 ? `${st.value}` : `${st.value} / ${st.max}`;
     const extra = def.derived ? `<ul class="jjk-tt-derived">${def.derived(st.value, st.s, actor).map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
@@ -422,6 +443,7 @@ export function panelSection(actor) {
 export async function act(actor, dataset = {}) {
   const def = trackersFor(actor).find((d) => d.id === dataset.tracker);
   if (!def || !actor?.isOwner) return false;
+  if (def.kind === "reserve") return dataset.op === "open" ? (RESERVE?.open?.(actor) ?? false) : false;
   let op = dataset.op, arg = dataset.arg ?? null;
   if (def.kind === "toggles" && op === "flip") arg = Number(arg);
   if (def.kind === "roster" && !def.entries && arg !== null) arg = Number(arg);
@@ -870,7 +892,9 @@ export function snapshotScene(scene, combat) {
 }
 /** Which snapshot tokens a rewind reaches: within 100 ft of the user then or now (pure, tested). */
 export function rewindTargets(snap, casterTokenId, scene) {
-  const size = Number(scene?.grid?.size) || 100, dist = Number(scene?.grid?.distance) || 5;
+  const unit = String(scene?.grid?.units ?? "ft").trim().toLowerCase();
+  const fpu = Number(globalThis.CONFIG?.DND5E?.movementUnits?.[unit]?.conversion) || ({ m: 10 / 3, km: 10000 / 3, mi: 5280 }[unit] ?? 1);
+  const size = Number(scene?.grid?.size) || 100, dist = (Number(scene?.grid?.distance) || 5) * fpu;
   const me = snap?.tokens?.find((t) => t.id === casterTokenId);
   const now = scene?.tokens?.get?.(casterTokenId);
   if (!me) return [];
