@@ -59,10 +59,10 @@ test("2.29.6: manual transfiguration of a targeted NPC at 0 HP and the automatio
   const caster = env.addActor({ type: "character", name: "Mahito", system: { details: { level: 3 }, abilities: { wis: { value: 14 } } },
     items: [{ name: "Transfiguration", type: "spell", flags: { jjk5e: { technique: "Idle Transfiguration" } } }] });
   const down = env.addActor({ type: "npc", name: "Down", system: { attributes: { hp: { value: 0, max: 8 } } } });
-  assert.equal(await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: down.uuid }), true);
+  assert.equal((await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: down.uuid })).ok, true);
   const stranger = env.addActor({ type: "character", name: "Nobody" });
   const other = env.addActor({ type: "npc", name: "Other", system: { attributes: { hp: { value: 0, max: 8 } } } });
-  assert.equal(await J.GM_EXTRA.transfigureTarget({ actorUuid: stranger.uuid, targetUuid: other.uuid }), false, "needs Idle Transfiguration");
+  assert.equal((await J.GM_EXTRA.transfigureTarget({ actorUuid: stranger.uuid, targetUuid: other.uuid })).ok, false, "needs Idle Transfiguration");
   // HP drop with no "before" value: counts only when the card names the creature.
   J.TRANSFIG_HITS.clear();
   J.TRANSFIG_HITS.set("c", { casterUuid: caster.uuid, at: Date.now(), targets: new Set() });

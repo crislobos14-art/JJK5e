@@ -9,7 +9,7 @@ const docs = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-techniques.json",
 const POOL = { name: "Cursed Energy (Sorcerer)", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "40", spent: 0 } } };
 
 async function useDomain(settings) {
-  const env = createEnv({ settings }); await env.boot(); const J = env.jjk;
+  const env = createEnv({ settings: { domainPreview: false, ...settings } }); await env.boot(); const J = env.jjk;
   const dom = docs.find((d) => d.flags?.jjk5e?.domainActivity && d.flags.jjk5e.technique === "Shrine");
   const actor = env.addActor({ name: "S", system: { abilities: { wis: { value: 16 } }, attributes: { prof: 3 }, details: { level: 18 } }, items: [POOL, structuredClone(dom)] });
   const item = actor.items.find((i) => i.flags?.jjk5e?.domainActivity);

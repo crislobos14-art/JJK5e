@@ -1,3 +1,21 @@
+/**
+ * 2.34: barrier statistics (V.6). HP = 10 × CE mod + 1 per refinement point (Durable Barrier at 800 doubles the
+ * refinement); AC = 10 + CE mod + 1 per full hundred of refinement. Pure.
+ */
+export function domainBarrierStats(mod, ref) {
+  const m = Math.floor(Number(mod) || 0), r = Math.max(0, Math.floor(Number(ref) || 0));
+  return { hp: Math.max(1, 10 * m + (r >= 800 ? 2 * r : r)), ac: 10 + m + Math.floor(r / 100) };
+}
+
+/**
+ * 2.34: what the opening preview shows: radius, diameter, perimeter and the radius in squares of this scene. Pure.
+ * `gridDistance` is the scene's feet per square (5 or 10 in the brief's cases).
+ */
+export function domainGeometry(radiusFt, gridDistance = 5) {
+  const r = Math.max(0, Number(radiusFt) || 0), g = Number(gridDistance) > 0 ? Number(gridDistance) : 5;
+  return { radius: r, diameter: 2 * r, perimeter: Math.round(2 * Math.PI * r), squares: Math.round((r / g) * 10) / 10 };
+}
+
 export function createDomainLifecycle({
   finishDomain,
   ensureBarrierMarker,
@@ -57,10 +75,10 @@ export function createDomainLifecycle({
     const sourceScene = tokenDoc?.parent ?? null;
     const levelId = typeof tokenDoc?.level === "string" ? tokenDoc.level : tokenDoc?.level?.id ?? null;
     // Domain Durability: +1 HP per refinement point; Durable Barrier (800+) doubles it.
-    const max = Math.max(1, 10 * mod + (ref >= 800 ? 2 * ref : ref));
+    const { hp: max, ac } = domainBarrierStats(mod, ref);
     const radius = domainOutputRadius(actor, incomplete ? 100 : barrierless ? 655 : DOMAIN_RADIUS);
     const state = { open: true, openingId: effect?.uuid ?? foundry.utils.randomID(),
-      hp: max, max, ac: 10 + mod + Math.floor(ref / 100), refinement: ref,
+      hp: max, max, ac, refinement: ref,
       radius, openingRadius: radius, openingModifier: mod, lethal: actor.getFlag(MODULE_ID, "domainLethal") !== false,
       noBarrier: incomplete || barrierless, noSureHit: incomplete, incomplete, barrierless,
       sceneId: sourceScene?.id ?? null, tokenUuid: tokenDoc?.uuid ?? null, levelId,

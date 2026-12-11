@@ -1,5 +1,11 @@
 # Changelog
-## Sin publicar - Transformaciones sin Midi y dominio en el mapa
+## 2.34.0 - Transformaciones sin Midi, Idle Transfiguration y dominio en el mapa
+- **Idle Transfiguration:** el botón *Transfigurar a la criatura seleccionada* ignora tu propio token (antes decía «Player Character no está a 0 PG» con el PNJ marcado) y la actividad de reserva ya no te marca como objetivo. Si no se crea nada, el jugador ve el motivo: constructo, no está a 0 PG, reserva llena, sin permiso o sin la técnica. Un reintento completa una creación a medias sin duplicarla, y la reserva reconoce criaturas guardadas con el id de mundo del lanzador.
+- Solo la acción de Transfiguration (salvación de CON) reduce los PG máximos hasta el descanso largo; el +1d6 del toque ya no.
+- **Repartir puntos:** desde la reserva, el jugador reparte entre FUE, DES y CON los puntos quitados a las características mentales; la CA sigue a la Destreza.
+- **Soul Multiplicity:** antes de pagar eliges cuántas criaturas fusionas (dos o más). Tras el pago se liberan, y Body Repel suma 1d8 por cada criatura a partir de la tercera.
+- Soul Splitting Weapon (Object Transfiguration) se desbloquea a nivel 6.
+- **Expansión de dominio:** ya no pide colocar una plantilla. Antes de pagar muestra centro, radio, casillas de la escena, diámetro, perímetro y coste, con *Expandir* y *Cancelar* (ajuste *Vista previa al abrir un dominio*).
 - **Sin Midi-QOL, las técnicas que afectan a su usuario se aplican al usarlas:** Mythical Beast Amber Release (Stage 1 y siguientes), Ignition, Infinity, Alteration, armaduras, posturas y el resto de las 185 actividades de este tipo ya no esperan a *Aplicar* en la tarjeta del chat. Ajuste *Aplicar efectos propios sin Midi-QOL*.
 - Intangibility y las técnicas que se bloquean a sí mismas cobran su EM antes de aplicar el efecto.
 - Un uso no permitido (por ejemplo Mantle of Courage sin Ignition) avisa en vez de no hacer nada; las actividades de dominio con el dominio cerrado dicen por qué.
