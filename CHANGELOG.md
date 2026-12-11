@@ -1,5 +1,5 @@
 # Changelog
-## Sin publicar - Transformaciones sin Midi, Idle Transfiguration y dominio en el mapa
+## 2.34.0 - Transformaciones sin Midi, Idle Transfiguration y dominio en el mapa
 - **Idle Transfiguration:** el botón *Transfigurar a la criatura seleccionada* ignora tu propio token (antes decía «Player Character no está a 0 PG» con el PNJ marcado) y la actividad de reserva ya no te marca como objetivo. Si no se crea nada, el jugador ve el motivo: constructo, no está a 0 PG, reserva llena, sin permiso o sin la técnica. Un reintento completa una creación a medias sin duplicarla, y la reserva reconoce criaturas guardadas con el id de mundo del lanzador.
 - Solo la acción de Transfiguration (salvación de CON) reduce los PG máximos hasta el descanso largo; el +1d6 del toque ya no.
 - **Repartir puntos:** desde la reserva, el jugador reparte entre FUE, DES y CON los puntos quitados a las características mentales; la CA sigue a la Destreza.
