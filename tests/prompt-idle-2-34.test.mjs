@@ -166,3 +166,24 @@ test("storage activity targets nobody, so Midi-QOL does not target the caster", 
   assert.notEqual(st.range.units, "self");
   assert.equal(TRANSFIG.system.range.units, "touch", "the spells list shows Touch, not Self");
 });
+
+test("M1: fusing 3 of 5 leaves 2 and adds 1d8 (5d8); fusing 1 is refused before paying", async () => {
+  const { env, J, caster } = await setup();
+  for (let i = 0; i < 5; i++) env.addActor({ type: "npc", name: `S${i}`, flags: { jjk5e: { transfigured: { caster: caster.uuid } } } });
+  let uses = 0;
+  const act = { id: "Qa1Z5K8PGagni1yp", actor: caster, item: { actor: caster, flags: {} }, use: async () => { uses++; } };
+  env.prompts.push(1);
+  assert.equal(J.soulFusionReady(caster, act), false);
+  await env.settle();
+  assert.equal(uses, 0, "1 creature refused");
+  env.prompts.push(3);
+  assert.equal(J.soulFusionReady(caster, act), false);
+  await env.settle();
+  assert.equal(uses, 1);
+  assert.equal(J.soulFusionReady(caster, act), true, "the chosen plan lets the use through");
+  assert.equal(await J.spendSoulFusion(caster, act), 3);
+  assert.equal(J.transfigReserveOf(caster).length, 2);
+  const config = { subject: act, rolls: [{ parts: ["4d8"] }] };
+  env.Hooks.call("dnd5e.preRollDamageV2", config);
+  assert.deepEqual([...config.rolls[0].parts], ["4d8", "1d8"]);
+});

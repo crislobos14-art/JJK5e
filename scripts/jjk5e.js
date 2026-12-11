@@ -19,7 +19,7 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
-import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
+import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
@@ -1723,10 +1723,7 @@ function registerActivityHooks() {
     }
     // Soul Multiplicity fuses two or more Transfigured Creatures: with the reserve automated, check it has them.
     const fuser = activity.actor ?? activity.item?.actor;
-    if (SOUL_FUSION.has(activity.id) && fuser?.type === "character" && setting("transfiguredCreatures") && transfigReserveOf(fuser).length < 2) {
-      ui.notifications.warn(t("Transfig.NeedTwo"));
-      return false;
-    }
+    if (SOUL_FUSION.has(activity.id) && fuser?.type === "character" && setting("transfiguredCreatures") && !soulFusionReady(fuser, activity)) return false;
     const minLevel = Number(activity.item?.flags?.jjk5e?.activityMinLevel?.[activity.id]) || 0;
     const user = activity.actor ?? activity.item?.actor;
     if (minLevel && user?.type === "character" && (techniqueLevel(user) || characterLevel(user)) < minLevel) {
@@ -1868,6 +1865,13 @@ function registerActivityHooks() {
     if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && (domainOpen(actor) || DOMAIN_OPEN_PENDING.has(actor?.uuid))) {
       ui.notifications.warn(t("Notify.DomainActive"));
       return false;
+    }
+    // 2.34: the domain is centred on the caster, so no template to place (cancelling a placement used to keep the
+    // payment). The opening preview below shows the area and is the last chance to cancel before paying.
+    if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && usageConfig) {
+      usageConfig.create ??= {};
+      usageConfig.create.measuredTemplate = false;
+      if (!domainPreviewConfirmed(actor, activity)) return false;
     }
     if (!validReducedOutput(actor, activity, usageConfig)) return false;
     const maximumMode = maximumModeFor(activity, usageConfig);
@@ -3617,6 +3621,42 @@ function unlocksBarrierlessDomain(actor) {
   return refinementOf(actor) >= 1000 && Number(actor.getFlag(MODULE_ID, "breakthroughs")) > 0;
 }
 
+/**
+ * 2.34: opening preview. The usage hook is synchronous, so the first use shows the preview and stops; the confirm
+ * button uses the activity again with the preview already accepted (valid for 30 s). Setting "domainPreview" off
+ * skips it.
+ */
+const DOMAIN_PREVIEW_OK = new Map();
+function domainPreviewConfirmed(actor, activity) {
+  if (!setting("domainPreview") || !actor) return true;
+  const key = `${actor.uuid}|${activity.uuid ?? activity.id}`;
+  if (Date.now() - (DOMAIN_PREVIEW_OK.get(key) ?? 0) < 30000) { DOMAIN_PREVIEW_OK.delete(key); return true; }
+  showDomainPreview(actor, activity).then((yes) => {
+    if (!yes) return;
+    DOMAIN_PREVIEW_OK.set(key, Date.now());
+    return activity.use?.();
+  }).catch((err) => reportError("domain preview", err));
+  return false;
+}
+function domainPreviewData(actor, activity) {
+  const incomplete = !!activity.item?.flags?.jjk5e?.incompleteDomain;
+  const radiusFt = reducedDistance(incomplete ? 100 : DOMAIN_RADIUS, actorOutput(actor).distance);
+  const scene = canvas?.scene ?? actorToken(actor)?.document?.parent ?? null;
+  const grid = Number(scene?.grid?.distance) || 5;
+  const units = scene?.grid?.units || "ft";
+  const token = actorToken(actor);
+  return { ...domainGeometry(radiusFt, grid), grid, units, origin: token?.name ?? actor.name,
+    cost: Number(activityEnergyProfile(actor, activity)?.cost) || 0, ce: poolValue(findPool(actor)) };
+}
+async function showDomainPreview(actor, activity) {
+  const d = domainPreviewData(actor, activity);
+  const extra = unlocksBarrierlessDomain(actor) ? `<p class="hint">${t("Domain.PreviewBarrierless", { radius: domainGeometry(655, d.grid).radius, squares: domainGeometry(655, d.grid).squares })}</p>` : "";
+  return foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: `${t("Domain.PreviewTitle")} — ${actor.name}`, icon: "fas fa-dharmachakra" },
+    content: `<p>${t("Domain.PreviewBody", { origin: esc(d.origin), radius: d.radius, diameter: d.diameter, perimeter: d.perimeter,
+      squares: d.squares, grid: d.grid, units: esc(d.units), cost: d.cost, ce: d.ce })}</p>${extra}`,
+    yes: { label: t("Domain.PreviewConfirm") }, no: { label: t("Common.Cancel") }, rejectClose: false });
+}
 async function openDomain(actor, item) {
   actor = liveActor(actor);
   const key = actor?.uuid;
@@ -5476,6 +5516,47 @@ function transfigReport(res, name = "") {
 }
 function transfigCapOf(caster) {
   return transfigCap(characterLevel(caster), ceMod(caster));
+}
+
+/** Body Repel: 4d8 with two creatures, +1d8 for each one more (pure). */
+function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) - 2); }
+/**
+ * 2.34 Soul Multiplicity: the player chooses how many Transfigured Creatures to fuse (two or more) before anything
+ * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
+ */
+function soulFusionReady(actor, activity) {
+  const rows = transfigReserveOf(actor);
+  if (rows.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return false; }
+  const plan = actor.getFlag?.(MODULE_ID, "soulFusion");
+  if (plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2 && plan.n <= rows.length) return true;
+  soulFusionAsk(actor, rows.length).then(async (n) => {
+    if (!n) return;
+    await actor.setFlag(MODULE_ID, "soulFusion", { activityId: activity.id, n, at: Date.now() });
+    return activity.use?.();
+  }).catch((err) => reportError("soul multiplicity", err));
+  return false;
+}
+async function soulFusionAsk(actor, max) {
+  const n = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: `${t("Transfig.FuseTitle")} — ${actor.name}`, icon: "fas fa-people-group" },
+    content: `<p>${t("Transfig.FuseAsk", { max })}</p><label>${t("Transfig.FuseCount")} <input type="number" name="n" min="2" max="${max}" step="1" value="2"></label>`,
+    ok: { label: t("Transfig.FuseTitle"), callback: (_ev, button) => Number(button.form.elements.n.value) }, rejectClose: false });
+  if (n == null) return 0;
+  if (!Number.isInteger(n) || n < 2 || n > max) { ui.notifications.warn(t("Transfig.FuseBad", { max })); return 0; }
+  return n;
+}
+/** After the use is paid: release the fused creatures (stored ones first) and keep the extra Body Repel dice. */
+async function spendSoulFusion(actor, activity) {
+  const plan = actor.getFlag(MODULE_ID, "soulFusion");
+  if (plan?.activityId !== activity.id) { ui.notifications.info(t("Transfig.FuseHint")); return openTransfigReserve(actor); }
+  await actor.unsetFlag(MODULE_ID, "soulFusion");
+  const rows = [...transfigReserveOf(actor)].sort((a, b) => (a.deployed ? 1 : 0) - (b.deployed ? 1 : 0)).slice(0, plan.n);
+  let used = 0;
+  for (const row of rows) if (await viaTech("releaseTransfigured", { actorUuid: actor.uuid, id: row.id })) used++;
+  if (activity.id === "Qa1Z5K8PGagni1yp") await actor.setFlag(MODULE_ID, "soulFusionDamage", { n: used, at: Date.now() });
+  await chat(actor, `<p><i class="fas fa-people-group"></i> ${t(activity.id === "Qa1Z5K8PGagni1yp" ? "Transfig.FusedRepel" : "Transfig.FusedIsomer",
+    { name: esc(actor.name), n: used, dice: 4 + soulFusionExtraDice(used), left: transfigReserveOf(actor).length })}</p>`);
+  return used;
 }
 
 /** Keep the Soul Multiplicity tracker in step with the reserve. */
@@ -10626,8 +10707,17 @@ Hooks.once("ready", () => {
   Hooks.on("dnd5e.postUseActivity", (activity) => {
     const a = activity?.actor ?? activity?.item?.actor;
     if (!SOUL_FUSION.has(activity?.id) || !a?.isOwner || a.type !== "character" || !setting("transfiguredCreatures")) return;
-    ui.notifications.info(t("Transfig.FuseHint"));
-    openTransfigReserve(a)?.catch?.((err) => reportError("transfigured reserve", err));
+    spendSoulFusion(a, activity).catch((err) => reportError("soul multiplicity", err));
+  });
+  // Body Repel: +1d8 necrotic for every creature beyond the second (V.6 Soul Multiplicity).
+  Hooks.on("dnd5e.preRollDamageV2", (config) => {
+    const activity = config?.subject;
+    const a = activity?.actor ?? activity?.item?.actor;
+    const plan = a?.getFlag?.(MODULE_ID, "soulFusionDamage");
+    if (activity?.id !== "Qa1Z5K8PGagni1yp" || !plan || Date.now() - (Number(plan.at) || 0) > 600000) return;
+    const extra = soulFusionExtraDice(plan.n);
+    if (extra && Array.isArray(config.rolls?.[0]?.parts)) config.rolls[0].parts.push(`${extra}d8`);
+    if (a.isOwner) a.unsetFlag(MODULE_ID, "soulFusionDamage").catch((err) => reportError("soul multiplicity", err));
   });
   Hooks.on("midi-qol.RollComplete", (workflow) => { try { midiTransfiguration(workflow); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("createActiveEffect", (effect, _options, userId) => resolveReturnWord(effect, userId).catch(err => reportError("Return", err)));
@@ -12894,6 +12984,8 @@ Hooks.on("diceSoNiceRollStart", (messageId, context) => {
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "diceColors", { name: "JJK5E.Settings.diceColors.Name", hint: "JJK5E.Settings.diceColors.Hint",
+    scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "domainPreview", { name: "JJK5E.Settings.domainPreview.Name", hint: "JJK5E.Settings.domainPreview.Hint",
     scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZones", { name: "JJK5E.Settings.domainZones.Name", hint: "JJK5E.Settings.domainZones.Hint",
     scope: "world", config: true, type: Boolean, default: true });
