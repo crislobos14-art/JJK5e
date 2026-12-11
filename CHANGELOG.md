@@ -1,4 +1,13 @@
 # Changelog
+## 2.35.0 - Reserva fiable, Isómero, Object Transfiguration e invocaciones en Hechizos
+- **Idle Transfiguration:** con 32/33 y dos víctimas a la vez solo entra una; la otra avisa de reserva llena. El botón manual y la oferta solo convierten a una criatura que cayó por daño de tu Idle (antes valía cualquier PNJ a 0 PG).
+- **Panel:** la línea *Criaturas transfiguradas* muestra la reserva real (n/cupo) y abre la reserva; ya no tiene +/− que solo cambiaban la cifra. Si el contador antiguo no coincidía, se muestra como aviso.
+- **Soul Multiplicity:** la fusión gasta las criaturas elegidas solo después de pagar la EM. *Polymorphic Soul Isomer* crea un actor y su token junto a ti durante 1 minuto (se retira solo); si no se puede crear, conservas las criaturas y recuperas la EM. Body Repel reparte sus d8 entre ataques con botones en el chat.
+- **Object Transfiguration (inversión):** al usarla eliges objeto, propiedades, pasos de tamaño y Special; máximo 2 × competencia; la EM sobrante se devuelve y *Deshacer* restaura solo lo que cambió.
+- **Hechizos:** nuevo grupo *Habilidades de slot e invocaciones* con activación, alcance, coste y disponibilidad (cupo de Ten Shadows). Divine Dogs muestra 1 EM por perro.
+- **Dominios:** en escenas en metros, 175 pies son 52,5 m (35 casillas de 1,5 m) en la vista previa, la región y la pertenencia. La vista previa dice turno completo, acción (refinamiento 200) o acción adicional (1000). La limpieza ya no retira las capas del suelo de un dominio abierto.
+- **Compendio:** ficha base *Transfigured Creature (base)* en el compendio de shikigamis.
+
 ## 2.34.1 - Deadly Sentencing, estados a 0 PG y Sincronizar técnica
 - **Deadly Sentencing:** la expansión es gratuita una vez por descanso largo (tantas veces como tu mod. de EM desde nivel 18, Unstopping Justice); después cuesta 20 EM. Los usos gratuitos se ven en el propio rasgo.
 - **Estados a 0 PG:** *Inconsciente* (y el *Derribado* que dnd5e le añade) solo se aplica cuando un cambio lleva a la criatura de más de 0 PG a 0. Una ficha que ya estaba a 0 PG, como un personaje nuevo sin PG rellenados, ya no queda inconsciente y derribada al editar sus PG. Al curarse se quitan los dos estados.

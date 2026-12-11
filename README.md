@@ -3,7 +3,7 @@
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
 Content is in English, as in the original document.
 
-**Current version: 2.34.1** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
+**Current version: 2.35.0** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
 
 ## What's new in 2.33
 

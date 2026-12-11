@@ -48,7 +48,8 @@ test("a player never creates the pool; the world pass counts what it gave", asyn
 
 test("every shikigami of the compendium has its own cursed energy pool", () => {
   const docs = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-shikigami.json", import.meta.url), "utf8")).documents;
-  for (const d of docs) {
+  // The Transfigured Creature base has no cursed energy (V.6: it loses supernatural abilities).
+  for (const d of docs.filter((x) => !x.flags?.jjk5e?.transfiguredBase)) {
     const p = d.items.filter((i) => i.flags?.jjk5e?.cePool);
     assert.equal(p.length, 1, d.name);
     assert.ok(Number(p[0].system.uses.max) >= 4 || /@prof/.test(p[0].system.uses.max), d.name);
