@@ -1,5 +1,5 @@
 # Changelog
-## Sin publicar - Deadly Sentencing, estados a 0 PG y Sincronizar técnica
+## 2.34.1 - Deadly Sentencing, estados a 0 PG y Sincronizar técnica
 - **Deadly Sentencing:** la expansión es gratuita una vez por descanso largo (tantas veces como tu mod. de EM desde nivel 18, Unstopping Justice); después cuesta 20 EM. Los usos gratuitos se ven en el propio rasgo.
 - **Estados a 0 PG:** *Inconsciente* (y el *Derribado* que dnd5e le añade) solo se aplica cuando un cambio lleva a la criatura de más de 0 PG a 0. Una ficha que ya estaba a 0 PG, como un personaje nuevo sin PG rellenados, ya no queda inconsciente y derribada al editar sus PG. Al curarse se quitan los dos estados.
 - **Sincronizar técnica:** añade los rasgos que faltan para tu nivel, actualiza los existentes desde el compendio y siempre avisa del resultado (antes no decía nada si no había rasgos nuevos).
