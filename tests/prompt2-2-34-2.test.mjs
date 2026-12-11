@@ -148,3 +148,46 @@ test("D3: the sweep keeps the floor layers of an open domain and ends orphans", 
   assert.equal(J.getDomain(caster).open, true);
   assert.deepEqual([...new Set(ended)].sort(), names.slice(3).sort());
 });
+
+test("H1/S1: Spells gets a summons group; Divine Dogs costs 1 CE per dog and availability follows the roster", async () => {
+  const { env } = await setup();
+  globalThis.game = env.game; globalThis.Hooks = env.Hooks;
+  const ws = await import("../scripts/sealed-ink-workspace.mjs");
+  const tr = await import("../scripts/jjk-technique-trackers.mjs");
+  const dogs = structuredClone(docs.find((i) => i.name === "Divine Dogs"));
+  const sh = env.addActor({ type: "character", name: "Megumi", system: { details: { level: 3 } }, items: [dogs], flags: { jjk5e: { technique: "Ten Shadows" } } });
+  assert.deepEqual(Object.keys(ws.spellbookSections(sh, {})), ["rct", "reversals", "summons"]);
+  const rows = ws.summonRows(sh, { out: 1, limit: 2 });
+  assert.equal(rows.length, 2);
+  assert.match(rows[0].cost, /1 (CE|EM)/);
+  assert.match(rows[0].cost, /per dog|por perro/);
+  assert.equal(rows[0].available, true);
+  assert.equal(ws.summonRows(sh, { out: 2, limit: 2 })[0].available, false, "2/2 out at level 3: no room");
+  assert.doesNotMatch(tr.panelSection(sh), /Divine Dogs[^]*?class="jjk-tt-sub">(free|gratis)</);
+});
+
+test("D1/D2: the preview names the activation of the refinement: full turn at 1, action at 200, bonus action at 1000", async () => {
+  const { env, J, caster } = await setup();
+  const domain = docs.find((i) => i.flags?.jjk5e?.domainActivity && i.flags.jjk5e.technique === "Shrine");
+  const act = { item: domain, id: domain.flags.jjk5e.domainActivity, actor: caster };
+  for (const [ref, want] of [[1, "full"], [200, "action"], [1000, "bonus"]]) {
+    await caster.setFlag("jjk5e", "refinement", ref);
+    assert.equal(J.domainPreviewData(caster, act).act, want, String(ref));
+  }
+});
+
+test("R1: one property + Special cost 4; 9 CE is over the 8 limit; dismissing restores only what changed", async () => {
+  const { env, J, caster } = await setup();
+  caster.system.attributes = { ...(caster.system.attributes ?? {}), prof: 4 };
+  assert.equal(J.objectTransfigCost({ add: ["fin"], special: "glows" }), 4);
+  assert.equal(J.objectTransfigCost({ add: ["fin", "lgt", "rch", "thr", "two", "ver", "hvy"], steps: 2 }), 9);
+  const [sword] = await caster.createEmbeddedDocuments("Item", [{ name: "Sword", type: "weapon", system: { properties: ["ver", "mgc"] } }]);
+  assert.equal(await J.applyObjectTransfig(caster, { item: sword.id, add: ["fin", "lgt", "rch", "thr", "two", "hvy", "ver"], remove: [], steps: 2, special: "" }, 9), false, "over 2 × prof");
+  assert.deepEqual([...sword.system.properties].sort(), ["mgc", "ver"]);
+  assert.equal(await J.applyObjectTransfig(caster, { item: sword.id, add: ["fin"], remove: ["ver"], steps: 0, special: "hums" }, 5), true);
+  assert.deepEqual([...sword.system.properties].sort(), ["fin", "mgc"]);
+  assert.equal(sword.flags.jjk5e.objectTransfig.cost, 5);
+  await sword.update({ "system.properties": [...sword.system.properties, "sil"] });   // another change, kept
+  assert.equal(await J.undoObjectTransfig(sword), true);
+  assert.deepEqual([...sword.system.properties].sort(), ["mgc", "sil", "ver"]);
+});

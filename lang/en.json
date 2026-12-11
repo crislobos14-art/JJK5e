@@ -265,9 +265,14 @@
       "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through.",
       "OnlyInside": "{name}: this activity only works while its Domain Expansion is open.",
       "PreviewTitle": "Domain Expansion",
-      "PreviewBody": "Centre: <strong>{origin}</strong>. Radius <strong>{radius} {units}</strong> ({squares} squares of {grid} {units}), diameter {diameter} {units}, perimeter {perimeter} {units}. Cost {cost} CE (you have {ce}) and a full turn. You choose who is affected; the rest are pushed to the edge.",
+      "PreviewBody": "Centre: <strong>{origin}</strong>. Radius <strong>{radius} {units}</strong> ({squares} squares of {grid} {units}), diameter {diameter} {units}, perimeter {perimeter} {units}. Cost {cost} CE (you have {ce}) and {act}. You choose who is affected; the rest are pushed to the edge.",
       "PreviewConfirm": "Expand",
-      "PreviewBarrierless": "Without a barrier: radius {radius} {units} ({squares} squares), no time limit. You choose it after expanding."
+      "PreviewBarrierless": "Without a barrier: radius {radius} {units} ({squares} squares), no time limit. You choose it after expanding.",
+      "Act": {
+        "full": "a full turn (action, bonus action and movement)",
+        "action": "an action",
+        "bonus": "a bonus action"
+      }
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -2525,7 +2530,10 @@
       "IsomerNoToken": "Place your token on the current scene first: the Isomer appears next to it.",
       "IsomerFailed": "The Isomer could not be created. No creature was used and the CE was returned.",
       "IsomerRefund": "Soul Isomer not created",
-      "IsomerName": "Polymorphic Soul Isomer ({n} souls)"
+      "IsomerName": "Polymorphic Soul Isomer ({n} souls)",
+      "RepelSplit": "To split the dice between attacks, choose how many d8 the next Body Repel attack uses; without a choice it uses all that are left.",
+      "RepelNone": "No Body Repel dice are left from this fusion.",
+      "RepelNext": "Next Body Repel attack: {k}d8 (of {left}d8 left)."
     },
     "Cleanup": {
       "Title": "Clear technique effects",
@@ -2836,6 +2844,22 @@
       "SenseTarget": "Target the curse you know is there.",
       "SenseFound": "{name} finds it by means other than sight; it is still invisible to them.",
       "SenseMissed": "{name} cannot locate it."
+    },
+    "ObjTransfig": {
+      "Title": "Object Transfiguration",
+      "Hint": "You paid {paid} CE. Each property added or removed and each size step costs 1 CE; Special costs 3 (agree its rules with the GM). Unused CE is returned.",
+      "Item": "Object you hold or touch",
+      "Add": "Add properties",
+      "Remove": "Remove properties",
+      "Size": "Size steps (+ larger, − smaller)",
+      "Special": "Special (3 CE, agreed with the GM)",
+      "Apply": "Transfigure",
+      "NoItem": "You hold no object to transfigure.",
+      "TooMuch": "These changes cost {cost} CE; you paid {paid} and the limit is {max}. Nothing changed and the CE was returned.",
+      "Done": "{name} is transfigured ({cost} CE).",
+      "SpecialNote": "Special (GM's ruling):",
+      "Undo": "Dismiss (free action, touching)",
+      "Undone": "{name} returns to its form."
     }
   }
 }

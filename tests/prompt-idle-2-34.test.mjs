@@ -185,7 +185,15 @@ test("M1: fusing 3 of 5 leaves 2 and adds 1d8 (5d8); fusing 1 is refused before 
   assert.equal(J.soulFusionReady(caster, act), true, "the chosen plan lets the use through");
   assert.equal(await J.spendSoulFusion(caster, act), 3);
   assert.equal(J.transfigReserveOf(caster).length, 2);
-  const config = { subject: act, rolls: [{ parts: ["4d8"] }] };
-  env.Hooks.call("dnd5e.preRollDamageV2", config);
-  assert.deepEqual([...config.rolls[0].parts], ["4d8", "1d8"]);
+  // 2.34.2: 5d8 to split: 3 on the first attack (chosen), the 2 left on the second.
+  await caster.setFlag("jjk5e", "soulFusionDamage", { ...caster.getFlag("jjk5e", "soulFusionDamage"), next: 3 });
+  const first = { subject: act, rolls: [{ parts: ["4d8"] }] };
+  env.Hooks.call("dnd5e.preRollDamageV2", first);
+  await env.settle();
+  assert.deepEqual([...first.rolls[0].parts], ["3d8"]);
+  const second = { subject: act, rolls: [{ parts: ["4d8"] }] };
+  env.Hooks.call("dnd5e.preRollDamageV2", second);
+  await env.settle();
+  assert.deepEqual([...second.rolls[0].parts], ["2d8"]);
+  assert.equal(caster.getFlag("jjk5e", "soulFusionDamage"), undefined, "pool spent");
 });

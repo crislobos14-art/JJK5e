@@ -1971,6 +1971,10 @@ function registerActivityHooks() {
     // Self effects only after the CE is paid: an effect such as Intangible (no techniques) would otherwise block
     // the payment of the very technique that applied it.
     await applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
+    // 2.34.2 Object Transfiguration: choose the object and its changes once the CE is paid.
+    if (activity.id === OBJECT_TRANSFIG && actor?.isOwner) {
+      await objectTransfigure(actor, activityEnergyProfile(actor, activity, usageConfig)?.cost).catch((err) => reportError("object transfiguration", err));
+    }
     // 2.34.2: the fusion spends its creatures only here, after the CE was paid (a failed payment keeps them all).
     if (SOUL_FUSION.has(activity.id) && actor?.isOwner && actor.type === "character" && setting("transfiguredCreatures")) {
       await spendSoulFusion(actor, activity).catch((err) => reportError("soul multiplicity", err));
@@ -3691,7 +3695,10 @@ function domainPreviewData(actor, activity) {
   const fpu = feetPerUnit(scene);
   const geo = domainGeometry(radiusFt, squareFeet(scene));
   const round = (n) => Math.round((n / fpu) * 10) / 10;
-  return { ...geo, radius: round(geo.radius), diameter: round(geo.diameter), perimeter: Math.round(geo.perimeter / fpu), radiusFt,
+  // The activation of the profile chosen: full turn at refinement 0–199, action from 200, bonus action from 1000.
+  const act = incomplete ? "full" : { bonus: "bonus", action: "action" }[domainActivationFor(refinementOf(actor)).type] ?? "full";
+  return { ...geo, radius: round(geo.radius), diameter: round(geo.diameter), perimeter: Math.round(geo.perimeter / fpu), radiusFt, act,
+    actLabel: t(`Domain.Act.${act}`),
     grid, units, origin: token?.name ?? actor.name,
     cost: Number(activityEnergyProfile(actor, activity)?.cost) || 0, ce: poolValue(findPool(actor)) };
 }
@@ -3703,7 +3710,7 @@ async function showDomainPreview(actor, activity) {
   return foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title: `${t("Domain.PreviewTitle")} — ${actor.name}`, icon: "fas fa-dharmachakra" },
     content: `<p>${t("Domain.PreviewBody", { origin: esc(d.origin), radius: d.radius, diameter: d.diameter, perimeter: d.perimeter,
-      squares: d.squares, grid: d.grid, units: esc(d.units), cost: d.cost, ce: d.ce })}</p>${extra}`,
+      squares: d.squares, grid: d.grid, units: esc(d.units), cost: d.cost, ce: d.ce, act: d.actLabel })}</p>${extra}`,
     yes: { label: t("Domain.PreviewConfirm") }, no: { label: t("Common.Cancel") }, rejectClose: false });
 }
 async function openDomain(actor, item) {
@@ -5576,6 +5583,78 @@ function transfigCapOf(caster) {
   return transfigCap(characterLevel(caster), ceMod(caster));
 }
 
+/* 2.34.2 Object Transfiguration (CT Reversals): 1 CE per property or size step, Special 3 CE, up to twice the
+ * proficiency bonus. The changes are kept on the object (flags.jjk5e.objectTransfig) so dismissing removes only them. */
+const OBJECT_TRANSFIG = "vEcHzLX4wvXVsrEe";
+const OBJECT_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
+/** Cost of a plan (pure): properties and size steps at 1, Special at 3. */
+function objectTransfigCost({ add = [], remove = [], steps = 0, special = "" } = {}) {
+  return add.length + remove.length + Math.abs(Math.trunc(Number(steps) || 0)) + (String(special).trim() ? 3 : 0);
+}
+async function objectTransfigure(actor, paid) {
+  paid = Math.max(0, Math.floor(Number(paid) || 0));
+  const items = [...actor.items].filter((i) => ["weapon", "equipment", "tool", "loot", "consumable"].includes(i.type));
+  if (!items.length) { ui.notifications.warn(t("ObjTransfig.NoItem")); return false; }
+  const props = Object.entries(CONFIG.DND5E?.itemProperties ?? {}).filter(([, v]) => v?.label);
+  const content = `<p>${t("ObjTransfig.Hint", { paid })}</p>
+    <label>${t("ObjTransfig.Item")} <select name="item">${items.map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join("")}</select></label>
+    <label>${t("ObjTransfig.Add")} <select name="add" multiple size="6">${props.map(([k, v]) => `<option value="${k}">${esc(game.i18n.localize(v.label))}</option>`).join("")}</select></label>
+    <label>${t("ObjTransfig.Remove")} <select name="remove" multiple size="4">${props.map(([k, v]) => `<option value="${k}">${esc(game.i18n.localize(v.label))}</option>`).join("")}</select></label>
+    <label>${t("ObjTransfig.Size")} <input type="number" name="steps" value="0" step="1" min="-5" max="5"></label>
+    <label>${t("ObjTransfig.Special")} <input type="text" name="special" maxlength="200"></label>`;
+  const plan = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: t("ObjTransfig.Title"), icon: "fas fa-hammer" }, content, rejectClose: false,
+    ok: { label: t("ObjTransfig.Apply"), callback: (_e, b) => { const f = b.form.elements;
+      const sel = (n) => [...(f[n]?.selectedOptions ?? [])].map((o) => o.value);
+      return { item: f.item.value, add: sel("add"), remove: sel("remove"), steps: Number(f.steps.value) || 0, special: f.special.value }; } } });
+  if (!plan) { if (paid) await spendCE(actor, -paid, t("ObjTransfig.Title")).catch(() => null); return false; }
+  return applyObjectTransfig(actor, plan, paid);
+}
+async function applyObjectTransfig(actor, plan, paid) {
+  const item = actor.items.get(plan.item);
+  const cost = objectTransfigCost(plan);
+  const max = 2 * (Number(actor.system?.attributes?.prof) || 2);
+  if (!item || !cost || cost > Math.min(paid, max)) {
+    ui.notifications.warn(t("ObjTransfig.TooMuch", { cost, paid, max }));
+    if (paid) await spendCE(actor, -paid, t("ObjTransfig.Title")).catch(() => null);
+    return false;
+  }
+  if (cost < paid) await spendCE(actor, -(paid - cost), t("ObjTransfig.Title")).catch(() => null);
+  const have = new Set(item.system?.properties ?? []);
+  const added = plan.add.filter((k) => !have.has(k)), removed = plan.remove.filter((k) => have.has(k));
+  const next = new Set([...have, ...added].filter((k) => !removed.includes(k)));
+  const update = { "system.properties": [...next] };
+  const size = item.system?.size;
+  if (plan.steps && size !== undefined) {
+    const i = Math.max(0, OBJECT_SIZES.indexOf(size ?? "med"));
+    update["system.size"] = OBJECT_SIZES[Math.max(0, Math.min(OBJECT_SIZES.length - 1, i + Math.trunc(plan.steps)))];
+  }
+  update[`flags.${MODULE_ID}.objectTransfig`] = { caster: actor.uuid, added, removed, size: plan.steps ? size ?? null : undefined,
+    special: String(plan.special ?? "").trim(), cost };
+  await item.update(update);
+  await chat(actor, `<p><i class="fas fa-hammer"></i> ${t("ObjTransfig.Done", { name: esc(item.name), cost })}</p>
+    ${update[`flags.${MODULE_ID}.objectTransfig`].special ? `<p><em>${t("ObjTransfig.SpecialNote")}</em> ${esc(update[`flags.${MODULE_ID}.objectTransfig`].special)}</p>` : ""}
+    <button type="button" data-jjk5e-objtransfig-undo="${esc(item.uuid)}"><i class="fas fa-rotate-left"></i> ${t("ObjTransfig.Undo")}</button>`);
+  return true;
+}
+/** Dismiss (free action, touching): restore only what the transfiguration changed; other changes stay. */
+async function undoObjectTransfig(item) {
+  const f = item?.flags?.[MODULE_ID]?.objectTransfig;
+  if (!f || !item.isOwner) return false;
+  const now = new Set(item.system?.properties ?? []);
+  for (const k of f.added ?? []) now.delete(k);
+  for (const k of f.removed ?? []) now.add(k);
+  const update = { "system.properties": [...now], [`flags.${MODULE_ID}.-=objectTransfig`]: null };
+  if (f.size !== undefined && f.size !== null) update["system.size"] = f.size;
+  await item.update(update);
+  return true;
+}
+/** Dice the next Body Repel roll takes from the fusion's pool (pure): the chosen split, else all that are left. */
+function soulRepelTake(plan) {
+  const left = Math.max(0, Math.floor(Number(plan?.left) || 0));
+  const next = Math.floor(Number(plan?.next) || 0);
+  return left ? (next > 0 ? Math.min(next, left) : left) : 0;
+}
 /** Body Repel: 4d8 with two creatures, +1d8 for each one more (pure). */
 function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) - 2); }
 /**
@@ -5632,9 +5711,12 @@ async function spendSoulFusion(actor, activity) {
   }
   let used = 0;
   for (const id of ids) if (await viaTech("releaseTransfigured", { actorUuid: actor.uuid, id })) used++;
-  if (activity.id === "Qa1Z5K8PGagni1yp") await actor.setFlag(MODULE_ID, "soulFusionDamage", { n: used, at: Date.now() });
-  await chat(actor, `<p><i class="fas fa-people-group"></i> ${t(activity.id === "Qa1Z5K8PGagni1yp" ? "Transfig.FusedRepel" : "Transfig.FusedIsomer",
-    { name: esc(actor.name), n: used, dice: 4 + soulFusionExtraDice(used), left: transfigReserveOf(actor).length })}</p>`);
+  const dice = 4 + soulFusionExtraDice(used);
+  if (activity.id === "Qa1Z5K8PGagni1yp") await actor.setFlag(MODULE_ID, "soulFusionDamage", { n: used, total: dice, left: dice, next: null, at: Date.now() });
+  const split = dice > 1 ? `<p>${t("Transfig.RepelSplit")}</p><div class="jjk-repel-split">${Array.from({ length: dice - 1 }, (_, k) =>
+    `<button type="button" data-jjk5e-repel-next="${k + 1}" data-actor="${esc(actor.uuid)}">${k + 1}d8</button>`).join("")}</div>` : "";
+  await chat(actor, `<p><i class="fas fa-people-group"></i> ${t("Transfig.FusedRepel",
+    { name: esc(actor.name), n: used, dice, left: transfigReserveOf(actor).length })}</p>${split}`);
   return used;
 }
 
@@ -10884,9 +10966,17 @@ Hooks.once("ready", () => {
     const a = activity?.actor ?? activity?.item?.actor;
     const plan = a?.getFlag?.(MODULE_ID, "soulFusionDamage");
     if (activity?.id !== "Qa1Z5K8PGagni1yp" || !plan || Date.now() - (Number(plan.at) || 0) > 600000) return;
-    const extra = soulFusionExtraDice(plan.n);
-    if (extra && Array.isArray(config.rolls?.[0]?.parts)) config.rolls[0].parts.push(`${extra}d8`);
-    if (a.isOwner) a.unsetFlag(MODULE_ID, "soulFusionDamage").catch((err) => reportError("soul multiplicity", err));
+    // 2.34.2: the d8 of one fusion are a pool split between Body Repel attacks; each roll takes the dice set for
+    // "next attack" (chat buttons) or all that are left, and the pool shrinks. A pool from an older use never leaks
+    // into a later fusion: a new fusion replaces it.
+    const take = soulRepelTake(plan);
+    const parts = config.rolls?.[0]?.parts;
+    if (!take || !Array.isArray(parts) || !parts.length) return;
+    const i = parts.findIndex((p) => /\d+d8/.test(String(p)));
+    if (i >= 0) parts[i] = String(parts[i]).replace(/\d+d8/, `${take}d8`); else parts.unshift(`${take}d8`);
+    const left = (Number(plan.left) || 0) - take;
+    if (a.isOwner) (left > 0 ? a.setFlag(MODULE_ID, "soulFusionDamage", { ...plan, left, next: null }) : a.unsetFlag(MODULE_ID, "soulFusionDamage"))
+      .catch((err) => reportError("soul multiplicity", err));
   });
   Hooks.on("midi-qol.RollComplete", (workflow) => { try { midiTransfiguration(workflow); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("createActiveEffect", (effect, _options, userId) => resolveReturnWord(effect, userId).catch(err => reportError("Return", err)));
@@ -20503,6 +20593,23 @@ Hooks.on("createToken", (token) => {
 
 /* ---- Transfiguration offer: the caster's player decides from the chat card ---- */
 Hooks.on("renderChatMessageHTML", (message, html) => {
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-objtransfig-undo]") ?? []) {
+    b.addEventListener("click", async () => {
+      const item = await fromUuid(b.dataset.jjk5eObjtransfigUndo).catch(() => null);
+      if (await undoObjectTransfig(item)) { b.disabled = true; ui.notifications.info(t("ObjTransfig.Undone", { name: item.name })); }
+    });
+  }
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-repel-next]") ?? []) {
+    b.addEventListener("click", async () => {
+      const a = await fromUuid(b.dataset.actor).catch(() => null);
+      const plan = a?.isOwner ? a.getFlag(MODULE_ID, "soulFusionDamage") : null;
+      if (!plan) return ui.notifications.warn(t("Transfig.RepelNone"));
+      const k = Math.min(Number(b.dataset.jjk5eRepelNext) || 0, Number(plan.left) || 0);
+      if (!k) return ui.notifications.warn(t("Transfig.RepelNone"));
+      await a.setFlag(MODULE_ID, "soulFusionDamage", { ...plan, next: k });
+      ui.notifications.info(t("Transfig.RepelNext", { k, left: plan.left }));
+    });
+  }
   for (const b of html?.querySelectorAll?.("[data-jjk5e-transfig-take]") ?? []) {
     let target = null;
     try { target = globalThis.fromUuidSync?.(b.dataset.target) ?? null; } catch { target = null; }

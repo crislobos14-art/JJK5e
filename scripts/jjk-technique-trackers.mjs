@@ -133,7 +133,7 @@ export const TRACKERS = {
   ],
   "Ten Shadows": [{
     id: "shadows", kind: "roster", label: ["Ten Shadows", "Diez Sombras"], limit: (s) => Math.ceil(s.level / 2),
-    entries: [["Divine Dogs", 0], ["Gama", 1], ["Nue", 2], ["Great Serpent", 4], ["Rabbit Escape", 6], ["Mourn Tiger", 7],
+    entries: [["Divine Dogs", 1], ["Gama", 1], ["Nue", 2], ["Great Serpent", 4], ["Rabbit Escape", 6], ["Mourn Tiger", 7],
       ["Max Elephant", 8], ["Round Deer", 9], ["Piercing Ox", 10], ["Divine General Mahoraga", 20]],
     states: ["untamed", "tamed", "out", "lost"],
     hint: ["Tame each shikigami in a solo trial. Out at once: half your level, rounded up (Divine Dogs and Rabbits count as one).",
@@ -418,7 +418,7 @@ function trackerBody(actor, def) {
   }
   if (def.kind === "roster") {
     const rows = st.list.map((e, i) => `<li class="jjk-tt-roster-row ${e.state}">
-        <span class="jjk-tt-roster-name">${esc(e.name)}</span><span class="jjk-tt-sub">${def.entries ? (e.cost ? L(`${e.cost} CE`, `${e.cost} EM`) : L("free", "gratis")) : L(`CR ${e.cost}`, `VD ${e.cost}`)}</span>
+        <span class="jjk-tt-roster-name">${esc(e.name)}</span><span class="jjk-tt-sub">${def.entries ? (e.name === "Divine Dogs" ? L("1 CE per dog (1 or 2)", "1 EM por perro (1 o 2)") : e.cost ? L(`${e.cost} CE`, `${e.cost} EM`) : L("free", "gratis")) : L(`CR ${e.cost}`, `VD ${e.cost}`)}</span>
         ${owner ? `<button type="button" class="jjk-tt-state" data-action="techTracker" data-tracker="${def.id}" data-op="cycle" data-arg="${def.entries ? esc(e.name) : i}">${esc(L(...STATE_LABEL[e.state]))}</button>`
           : `<span class="jjk-tt-state">${esc(L(...STATE_LABEL[e.state]))}</span>`}
         ${owner && !def.entries ? btn("remove", def, "fa-trash", L("Remove", "Quitar"), `data-arg="${i}"`) : ""}</li>`).join("");
