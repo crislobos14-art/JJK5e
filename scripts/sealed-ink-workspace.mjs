@@ -191,7 +191,7 @@ export function enhanceNativeSpellbook(app, root) {
  panel.dataset.signature = signature;
  if (canSync) {
   const tools = el("div", "jjk-workspace-tools");
-  addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncCharacterTechniques"]]);
+  addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
   panel.append(tools);
  }
  const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals" };
@@ -443,7 +443,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
    drawActivities(content,app,actor,s);
    if(m.ce!==null)drawEnergyHistory(content,app,actor,s);
   }
-  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncCharacterTechniques"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
+  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncTechniqueNow"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
   else if(shown==="progression"){

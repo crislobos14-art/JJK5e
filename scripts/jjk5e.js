@@ -605,14 +605,17 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const domainWaivesCE = (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
-  const costsCE = nominal > 0 && !domainWaivesCE;
+  // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
+  // the item's own uses; once spent it costs the ordinary 20 CE.
+  const freeDomain = freeDomainUseLeft(activity);
+  const costsCE = nominal > 0 && !domainWaivesCE && !freeDomain;
   const vowDelta = costsCE ? getVows(actor).filter(vow => vow.active && !vow.broken)
     .flatMap(vow => vow.terms ?? []).reduce((delta, term) =>
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
   const minCE = isAbyssFusion(activity) ? Math.min(1, nominal) : 1;
   const adjusted = costsCE ? Math.max(minCE, nominal + vowDelta) : nominal;
   const priced = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
-  const cost = domainWaivesCE && Number.isFinite(priced) ? 0 : priced;
+  const cost = (domainWaivesCE || freeDomain) && Number.isFinite(priced) ? 0 : priced;
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
   const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
@@ -774,10 +777,23 @@ function validActivityCE(actor, activity, usageConfig, { checkPool = true, silen
   }
   return true;
 }
+/** A free domain use still left on the item (flag freeDomainUses; the item's uses count them). */
+function freeDomainUseLeft(activity) {
+  const item = activity?.item, flags = item?.flags?.jjk5e;
+  if (!flags?.freeDomainUses || activity.id !== flags.domainActivity) return false;
+  const uses = item.system?.uses;
+  const max = Number(uses?.max) || 0;
+  const value = uses?.value ?? (max - (Number(uses?.spent) || 0));
+  return max > 0 && Number(value) > 0;
+}
 async function payActivityCE(actor, activity, usageConfig = {}, afterPayment) {
   return queueCE(actor, async () => {
     if (!validActivityCE(actor,activity,usageConfig)) return false;
     const { cost, sixEyes, minusNext } = activityEnergyProfile(actor, activity, usageConfig);
+    if (freeDomainUseLeft(activity)) {
+      const uses = activity.item.system.uses;
+      await activity.item.update({ "system.uses.spent": (Number(uses.spent) || 0) + 1 });
+    }
     if (cost > 0 && !(await doSpendCE(actor,cost,`${activity.item?.name ?? ""}${activity.name ? ` — ${activity.name}` : ""}`, { exact: true }))) return false;
     if (sixEyes) await actor.unsetFlag(MODULE_ID,"sixEyesNext");
     if (minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
@@ -2770,6 +2786,28 @@ async function syncTechniqueOnce(actor, { notify = true } = {}) {
   return created.length;
 }
 
+/**
+ * 2.34.1: the "Sync technique" button. It used to do nothing visible when every feature was already on the sheet;
+ * now it also brings the technique's items up to date with the compendium and always says what happened.
+ */
+async function syncTechniqueNow(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return 0;
+  if (!actor.getFlag(MODULE_ID, "technique") && !isHeavenlyOnly(actor) && !actor.items.some((i) => i.flags?.jjk5e?.techniqueRoot)) {
+    ui.notifications.warn(t("Technique.SyncNone", { name: actor.name }));
+    return 0;
+  }
+  try {
+    const added = await syncCharacterTechniques(actor);
+    const updated = await updateAutomation(actor, { prompt: false });
+    ui.notifications.info(t(added || updated ? "Technique.SyncDone" : "Technique.SyncCurrent", { name: actor.name, added, updated }));
+    return added + updated;
+  } catch (err) {
+    reportError("sync technique", err);
+    ui.notifications.error(t("Technique.SyncFailed", { name: actor.name }));
+    return 0;
+  }
+}
 async function syncCharacterTechniques(actor) {
   if (!actor?.isOwner) return 0;
   if (!actor.getFlag(MODULE_ID, "technique") && !isHeavenlyOnly(actor)) {
@@ -6402,7 +6440,12 @@ function clampNegativeHP(actor, changes) {
   if (flat) changes[key] = 0; else foundry.utils.setProperty(changes, key, 0);
 }
 
-async function applyDowned(actor) {
+/**
+ * 2.34.1: `prev` is the HP before this update (preUpdateActor). A status is only applied when this update took the
+ * creature from above 0 to 0 (or added death-save failures): a sheet that merely sits at 0 HP, for example a new
+ * character whose HP was never filled in, no longer falls unconscious on any later edit.
+ */
+async function applyDowned(actor, { prev, deathChanged = false } = {}) {
   if (!isActiveGM() || !actor || !setting("autoDowned")) return;
   const hp = actor.system?.attributes?.hp;
   if (!hp || !["npc", "character"].includes(actor.type)) return;
@@ -6417,10 +6460,15 @@ async function applyDowned(actor) {
     failures: Number(actor.system?.attributes?.death?.failure) || 0, statuses });
   if (!plan) return;
   if (plan.remove) {
-    const ours = actor.effects.filter((e) => (e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) && [...(e.statuses ?? [])].some((st) => plan.remove.includes(st)));
+    // The Prone rider dnd5e added with our Unconscious goes too (it is marked autoDownedRider when created).
+    const ours = actor.effects.filter((e) => ((e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) && [...(e.statuses ?? [])].some((st) => plan.remove.includes(st)))
+      || (plan.remove.includes("unconscious") && e.flags?.jjk5e?.autoDownedRider));
     if (ours.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ours.map((e) => e.id));
     return;
   }
+  const fell = prev !== undefined && Number(prev) > 0 && !(Number(hp.value) > 0);
+  if (!fell && !(deathChanged && plan.apply === "dead")) return;
+  const before = new Set([...(actor.effects ?? [])].map((e) => e.id));
   const AE = CONFIG.ActiveEffect.documentClass;
   if (typeof AE?.fromStatusEffect !== "function") return;
   const effect = await AE.fromStatusEffect(plan.apply);
@@ -6428,6 +6476,8 @@ async function applyDowned(actor) {
   // Foundry 14.371 refuses keepId when that id already exists: a status toggled by hand keeps the same id.
   const keepId = !actor.effects?.get?.(effect.id);
   await AE.create(effect.toObject(), { parent: actor, keepId });
+  const riders = [...(actor.effects ?? [])].filter((e) => !before.has(e.id) && !e.flags?.jjk5e?.autoDowned && [...(e.statuses ?? [])].includes("prone"));
+  for (const r of riders) await r.setFlag(MODULE_ID, "autoDownedRider", true).catch(() => null);
   if (plan.apply === "dead") {
     for (const combat of game.combats ?? []) for (const c of combat.combatants ?? []) {
       if (c.actor === actor && !c.defeated) await c.update({ defeated: true }).catch(() => null);
@@ -6949,7 +6999,7 @@ Hooks.once("init", () => {
     testing: { effectOriginUuid, techniqueEffectsOf, ceMod },
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
-    combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
@@ -10674,9 +10724,15 @@ Hooks.once("ready", () => {
       for (const a of game.actors ?? []) if (a.items?.some?.((i) => i.type === "weapon")) await syncDefensiveWeapon(a).catch(() => null);
     })();
   });
-  Hooks.on("updateActor", (actor, changes) => {
-    if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !foundry.utils.hasProperty(changes ?? {}, "system.attributes.death")) return;
-    applyDowned(actor).catch((err) => reportError("downed status", err));
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    if (foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value") || foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp")) {
+      options.jjk5eHPBefore = Number(actor.system?.attributes?.hp?.value) || 0;
+    }
+  });
+  Hooks.on("updateActor", (actor, changes, options) => {
+    const deathChanged = foundry.utils.hasProperty(changes ?? {}, "system.attributes.death");
+    if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !deathChanged) return;
+    applyDowned(actor, { prev: options?.jjk5eHPBefore, deathChanged }).catch((err) => reportError("downed status", err));
   });
   Hooks.on("preUpdateActor", guardBarrierMarker);
   Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
@@ -20301,8 +20357,8 @@ function staleDownedEffects(actor) {
   const hp = actor?.system?.attributes?.hp;
   if (!(Number(hp?.value) > 0)) return [];
   const st = new Set(["dead", "unconscious", "prone", "incapacitated"]);
-  return [...(actor.effects ?? [])].filter((e) => (e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) &&
-    [...(e.statuses ?? [])].some((s) => st.has(s)));
+  return [...(actor.effects ?? [])].filter((e) => e.flags?.jjk5e?.autoDownedRider || ((e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) &&
+    [...(e.statuses ?? [])].some((s) => st.has(s))));
 }
 Hooks.on("createToken", (token) => {
   if (!isActiveGM()) return;
