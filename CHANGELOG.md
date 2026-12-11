@@ -1,4 +1,9 @@
 # Changelog
+## 2.34.1 - Deadly Sentencing, estados a 0 PG y Sincronizar técnica
+- **Deadly Sentencing:** la expansión es gratuita una vez por descanso largo (tantas veces como tu mod. de EM desde nivel 18, Unstopping Justice); después cuesta 20 EM. Los usos gratuitos se ven en el propio rasgo.
+- **Estados a 0 PG:** *Inconsciente* (y el *Derribado* que dnd5e le añade) solo se aplica cuando un cambio lleva a la criatura de más de 0 PG a 0. Una ficha que ya estaba a 0 PG, como un personaje nuevo sin PG rellenados, ya no queda inconsciente y derribada al editar sus PG. Al curarse se quitan los dos estados.
+- **Sincronizar técnica:** añade los rasgos que faltan para tu nivel, actualiza los existentes desde el compendio y siempre avisa del resultado (antes no decía nada si no había rasgos nuevos).
+
 ## 2.34.0 - Transformaciones sin Midi, Idle Transfiguration y dominio en el mapa
 - **Idle Transfiguration:** el botón *Transfigurar a la criatura seleccionada* ignora tu propio token (antes decía «Player Character no está a 0 PG» con el PNJ marcado) y la actividad de reserva ya no te marca como objetivo. Si no se crea nada, el jugador ve el motivo: constructo, no está a 0 PG, reserva llena, sin permiso o sin la técnica. Un reintento completa una creación a medias sin duplicarla, y la reserva reconoce criaturas guardadas con el id de mundo del lanzador.
 - Solo la acción de Transfiguration (salvación de CON) reduce los PG máximos hasta el descanso largo; el +1d6 del toque ya no.

@@ -56,7 +56,11 @@
       "Prompt": "Técnica Innata de <strong>{name}</strong> (nivel de técnica {level}):",
       "Current": "Actual: {name}. Cambiarla no borra los rasgos anteriores.",
       "ChangeConfirm": "¿Cambiar {from} por {to}?",
-      "ChangeRemoves": "Se quitarán {n} objetos de la técnica innata anterior de este personaje. Haz una copia del actor antes."
+      "ChangeRemoves": "Se quitarán {n} objetos de la técnica innata anterior de este personaje. Haz una copia del actor antes.",
+      "SyncNone": "{name} aún no tiene técnica innata. Usa primero Elegir técnica.",
+      "SyncDone": "{name}: {added} rasgo(s) añadidos y {updated} actualizados desde el compendio.",
+      "SyncCurrent": "{name}: la técnica ya está al día para este nivel.",
+      "SyncFailed": "{name}: no se pudo sincronizar la técnica. Mira la consola (F12)."
     },
     "BlackFlash": {
       "Check": "Tirada de Black Flash",

@@ -555,3 +555,10 @@ Rama `claude/prompt-idle-domain` sobre `main` 3118a7e (incluye 6c4b11e, que qued
 | S1, R1, E1 | Costes de Ten Shadows, cupo ⌈nivel/2⌉ con pareja de perros como una entidad, Object Transfiguration (máx. 2×BC = valor de escalado de dnd5e) y Rain of Light (cono 45 / radio 20, 8d10 a nivel 11) ya coinciden con los manuales. | revisión de datos |
 
 Pendiente en Foundry: I1–I4 con jugador y DJ en clientes distintos (Midi activo y sin Midi); vista previa del dominio con Midi (la confirmación vuelve a abrir el uso); D3/D4 (limpieza por instancia, iniciativa 20, Chimera Shadow Garden, Simple Domain compartido); A1 y C1 en mesa.
+
+## 2.34.1 · Deadly Sentencing, estados a 0 PG, Sincronizar técnica (Claude)
+
+- Deadly Sentencing: flag `freeDomainUses`; los usos del rasgo (`max(1, floor(@details.level / 18) * @jjk.cemod)`, recuperación en descanso largo) cuentan las expansiones gratuitas. `freeDomainUseLeft` pone el coste a 0 y `payActivityCE` gasta un uso.
+- Estados aleatorios: dnd5e crea el rider *Prone* al crear *Unconscious* (`collectRiders`), y `applyDowned` solo quitaba *Unconscious*; además se ejecutaba en cualquier actualización de PG si el valor ya era 0. Ahora requiere la transición >0 → 0 (`preUpdateActor` guarda los PG previos) y marca el rider `autoDownedRider` para quitarlo al curar.
+- Sincronizar técnica: `syncTechniqueNow` (botón de la hoja) añade, actualiza (`updateAutomation`) y notifica siempre.
+- Tests: `tests/fixes-2-34-1.test.mjs`. Pendiente en Foundry: los tres casos con un jugador.

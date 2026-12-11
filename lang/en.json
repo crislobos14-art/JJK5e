@@ -56,7 +56,11 @@
       "Prompt": "Innate Technique for <strong>{name}</strong> (technique level {level}):",
       "Current": "Current: {name}. Changing it does not delete old features.",
       "ChangeConfirm": "Change {from} to {to}?",
-      "ChangeRemoves": "This removes {n} items of the old innate technique from this character. Back up the actor first."
+      "ChangeRemoves": "This removes {n} items of the old innate technique from this character. Back up the actor first.",
+      "SyncNone": "{name} has no innate technique yet. Use Choose technique first.",
+      "SyncDone": "{name}: {added} feature(s) added, {updated} updated from the compendium.",
+      "SyncCurrent": "{name}: the technique is already up to date for this level.",
+      "SyncFailed": "{name}: the technique could not be synced. See the console (F12)."
     },
     "BlackFlash": {
       "Check": "Black Flash check",
