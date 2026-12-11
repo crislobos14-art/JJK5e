@@ -258,7 +258,8 @@
       "MasteryFree": "Free (Total Mastery)",
       "Backdrop": "Domain backdrop",
       "BackdropHint": "Choose the pattern that fills your barrier while the domain is open.",
-      "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through."
+      "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through.",
+      "OnlyInside": "{name}: this activity only works while its Domain Expansion is open."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -546,7 +547,8 @@
       "SwapApplause": "JJK 5e: Round of Applause swaps 2 or 4 targeted creatures in pairs (up to {n}). Target one creature to swap with yourself.",
       "ApplauseAdvantage": "your next attack roll has advantage.",
       "SwapWoogie": "JJK 5e: Woogie swaps two targeted creatures with each other (target exactly two). Target one creature to swap with yourself.",
-      "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones."
+      "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones.",
+      "InvalidUse": "{name}: not usable like this right now. Check what the technique needs (an active state such as Ignition, or the CE scaling limit)."
     },
     "Settings": {
       "autoSpendCE": {

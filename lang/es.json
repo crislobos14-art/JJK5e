@@ -258,7 +258,8 @@
       "MasteryFree": "Gratuita (Total Mastery)",
       "Backdrop": "Fondo de dominio",
       "BackdropHint": "Elige el patrón que rellena tu barrera mientras el dominio está abierto.",
-      "SimpleAbsorbed": "El Simple Domain protege a {name}: la barrera recibe {dmg} de daño y pasan {left}."
+      "SimpleAbsorbed": "El Simple Domain protege a {name}: la barrera recibe {dmg} de daño y pasan {left}.",
+      "OnlyInside": "{name}: esta actividad solo funciona con su expansión de dominio abierta."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -546,7 +547,8 @@
       "SwapApplause": "JJK 5e: Round of Applause intercambia 2 o 4 criaturas seleccionadas por parejas (hasta {n}). Selecciona una sola criatura para intercambiarte con ella.",
       "ApplauseAdvantage": "tu próxima tirada de ataque tiene ventaja.",
       "SwapWoogie": "JJK 5e: Woogie intercambia entre sí a dos criaturas seleccionadas (selecciona exactamente dos). Selecciona una sola para intercambiarte con ella.",
-      "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están."
+      "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están.",
+      "InvalidUse": "{name}: no se puede usar así ahora. Revisa lo que pide la técnica (un estado activo como Ignition, o el límite de escalado de EM)."
     },
     "Settings": {
       "autoSpendCE": {

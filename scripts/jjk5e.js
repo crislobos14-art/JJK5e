@@ -1846,7 +1846,11 @@ function registerActivityHooks() {
     if (isSummonDispelling(activity) && !prepareSummonDispelling(activity, usageConfig, dialog)) return false;
     const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
     if (blocked === "restriction") { ui.notifications.warn(t("Notify.EnergyRestriction")); return false; }
-    if (blocked === "invalid") return false;
+    if (blocked === "invalid") {
+      // Said, not silent: a click that does nothing reads as a broken technique.
+      ui.notifications.warn(t("Notify.InvalidUse", { name: `${activity.item?.name ?? ""}${activity.name ? ` — ${activity.name}` : ""}` }));
+      return false;
+    }
     if (blocked === "vow") {
       ui.notifications.warn(t("Notify.VowBlocksUse"));
       return false;
@@ -1854,7 +1858,7 @@ function registerActivityHooks() {
     // Domain-only activities cannot be launched from an inactive or different domain item.
     if (activity.item?.flags?.jjk5e?.domainActivity && activity.item.flags.jjk5e.domainActivity !== activity.id &&
         !canUseDomainActivity(actor, activity)) {
-      ui.notifications.warn(t("Domain.ProfileBlocked"));
+      ui.notifications.warn(t("Domain.OnlyInside", { name: activity.item?.name ?? "" }));
       return false;
     }
     if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && !game.user.isGM && !game.users.activeGM) {
@@ -1944,6 +1948,9 @@ function registerActivityHooks() {
       if (made !== true) { ui.notifications.warn(t("Clone.CreationFailed")); return; }
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
+    // Self effects only after the CE is paid: an effect such as Intangible (no techniques) would otherwise block
+    // the payment of the very technique that applied it.
+    await applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
     if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
       await chooseStrongerBond(actor).catch(err => reportError("Stronger Bond", err));
@@ -21001,9 +21008,6 @@ async function applyAutoSelfEffects(activity, message) {
     await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }]);
   }
 }
-Hooks.on("dnd5e.postUseActivity", (activity, _usageConfig, results) => {
-  applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
-});
 
 /* ======================================================================================================== */
 /*  Effects for the user only (flags.jjk5e.selfEffects = { activityId: [effectId] }): a template or targeted   */
