@@ -527,7 +527,8 @@ export function backdropDrawing(zone, texture, alpha = 0.86) {
   }
   const data = {
     x, y, shape: s, texture, fillType: globalThis.CONST?.DRAWING_FILL_TYPES?.PATTERN ?? 2, fillColor: "#ffffff", fillAlpha: Math.max(0, Math.min(1, Number(alpha))),
-    strokeWidth: 4, strokeColor: "#0d0a0e", strokeAlpha: Math.max(0.2, Math.min(0.85, Number(alpha) + 0.2)), locked: true, hidden: false,
+    // A clipped polygon follows the map edge: a border there would frame the whole map, so it has none.
+    strokeWidth: shape.type === "polygon" ? 0 : 4, strokeColor: "#0d0a0e", strokeAlpha: Math.max(0.2, Math.min(0.85, Number(alpha) + 0.2)), locked: true, hidden: false,
     elevation: Number.isFinite(zone.elevation?.bottom) ? zone.elevation.bottom : Number.isFinite(zone.elevation) ? zone.elevation : 0, sort: -1000,
     flags: { [ID]: { domainBackdrop: zone.id, zoneKind: zone.documentName ?? "Region", domain: zone.flags?.[ID]?.domain, openingId: zone.flags?.[ID]?.openingId } }
   };
@@ -583,7 +584,7 @@ async function syncBackdrop(zone, deleted = false) {
   const existing = ownBackdrops(scene, zone.id);
   const state = zoneActor(zone)?.getFlag?.(ID, "domainState");
   const name = !deleted && visibleCaster(scene, state) && setting("domainBackdrops", true) ? backdropFor(zone) : null;
-  const data = name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.35)) : null;
+  const data = name ? backdropDrawing(zone, backdropFile(name), setting("domainBackdropAlpha", 0.25)) : null;
   syncDomainFloor(zone, deleted).catch((err) => console.warn(`${ID} | domain floor`, err));
   try {
     if (!data) { if (existing.length) await scene.deleteEmbeddedDocuments("Drawing", existing.map((d) => d.id)); return; }
@@ -617,22 +618,31 @@ export function zoneCircle(zone) {
   return [shape.x, shape.y, r].every(Number.isFinite) && r > 0 ? { x: shape.x, y: shape.y, r } : null;
 }
 export const floorName = (zoneId, layer) => `jjk5e-domain-floor-${zoneId}-${layer}`;
+/** Floor sizes in grid squares: the sigil and wave stay readable around the caster on any map (2.34). */
+export const FLOOR_CORE_SQUARES = 16;
+export const FLOOR_WAVE_SQUARES = 11;
 /**
  * The persistent floor layers drawn under the tokens while a domain is open (pure, tested): a slow sigil of the
- * technique turning across the whole area, a breathing ring at the barrier wall and an inner wave, so the 2D map reads
+ * technique turning around the caster, a breathing ring at the barrier wall and an inner wave, so the 2D map reads
  * as "inside the domain" without hiding it. Sizes are in pixels.
+ * The rules radius (175 ft) usually covers the whole map. The sigil and the wave are capped at a few squares around
+ * the caster (`grid`: pixels per square) and the wall ring is drawn only when the barrier fits the map (a clipped
+ * polygon means the wall is off the map), so the domain reads as a place, not as a filter over everything.
  */
-export function domainFloorLayers(zone, entry = null) {
+export function domainFloorLayers(zone, entry = null, { center = null, grid = 0 } = {}) {
   const c = zoneCircle(zone);
   if (!c) return [];
   const color = entry?.color ?? "#4b1d6e";
   const d = c.r * 2;
-  const at = { x: c.x, y: c.y };
-  return [
-    { layer: "core", file: effectFile(entry?.shape === "sigil" || !entry?.shape ? "sigil" : entry.shape), at, size: d * 0.92, color, opacity: 0.32, spin: 90000 },
-    { layer: "wall", file: effectFile("ring"), at, size: d * 0.98, color, opacity: 0.46, pulse: 2600 },
-    { layer: "wave", file: effectFile(entry?.shape === "wave" ? "drops" : "wave"), at, size: d * 0.66, color, opacity: 0.24, spin: -140000 }
+  const at = Number.isFinite(center?.x) && Number.isFinite(center?.y) ? { x: center.x, y: center.y } : { x: c.x, y: c.y };
+  const cap = (squares) => (Number(grid) > 0 ? squares * Number(grid) : Infinity);
+  const clipped = zoneShape(zone)?.type === "polygon";
+  const layers = [
+    { layer: "core", file: effectFile(entry?.shape === "sigil" || !entry?.shape ? "sigil" : entry.shape), at, size: Math.min(d * 0.92, cap(FLOOR_CORE_SQUARES)), color, opacity: 0.32, spin: 90000 }
   ];
+  if (!clipped) layers.push({ layer: "wall", file: effectFile("ring"), at: { x: c.x, y: c.y }, size: d * 0.98, color, opacity: 0.46, pulse: 2600 });
+  layers.push({ layer: "wave", file: effectFile(entry?.shape === "wave" ? "drops" : "wave"), at, size: Math.min(d * 0.66, cap(FLOOR_WAVE_SQUARES)), color, opacity: 0.24, spin: -140000 });
+  return layers;
 }
 const effectManager = () => globalThis.Sequencer?.EffectManager ?? null;
 function endNamed(names, sceneId) {
@@ -671,7 +681,8 @@ async function writeDomainFloor(zone, deleted, { keep = false }) {
   try {
     const seq = new globalThis.Sequence();
     const levels = [...(zone.levels ?? [])];
-    for (const l of domainFloorLayers(zone, entry)) {
+    const center = Number.isFinite(state?.x) && Number.isFinite(state?.y) ? { x: state.x, y: state.y } : null;
+    for (const l of domainFloorLayers(zone, entry, { center, grid: Number(zone.parent?.grid?.size) || 0 })) {
       const eff = seq.effect().file(l.file).atLocation(l.at).size(l.size).tint(l.color).opacity(l.opacity)
         .belowTokens().persist().name(floorName(zone.id, l.layer)).fadeIn(900).fadeOut(700);
       eff.mask?.(zone);
@@ -866,7 +877,7 @@ Hooks.once("init", () => {
   reg("techniqueFX", { scope: "client", type: String, default: "auto",
     choices: { auto: "JJK5E.Settings.techniqueFX.auto", own: "JJK5E.Settings.techniqueFX.own", off: "JJK5E.Settings.techniqueFX.off" } });
   reg("domainBackdrops", { scope: "world", type: Boolean, default: true });
-  reg("domainBackdropAlpha", { scope: "world", type: Number, default: 0.35, range: { min: 0, max: 1, step: 0.05 } });
+  reg("domainBackdropAlpha", { scope: "world", type: Number, default: 0.25, range: { min: 0, max: 1, step: 0.05 } });
   reg("domainFloorFX", { scope: "world", type: Boolean, default: true });
   reg("screenShake", { scope: "client", type: Boolean, default: true });
 });

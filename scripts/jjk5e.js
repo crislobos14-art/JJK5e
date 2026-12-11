@@ -6723,6 +6723,7 @@ Hooks.once("init", () => {
   reg("domainSureHit", Boolean, true);
   reg("autoExpire", Boolean, true);
   reg("modifierReminders", Boolean, true);
+  reg("autoSelfEffects", Boolean, true);
   reg("checkPrereqs", Boolean, true);
   reg("strictPrereqs", Boolean, true);
   reg("headerButton", Boolean, true, { scope: "client" });
@@ -20961,6 +20962,47 @@ Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
   const extra = Math.max(0, Number(usageConfig?.scaling) || 0);
   const size = typeof rule === "object" ? (Number(rule.base) || 0) + per * extra : per * (1 + extra);
   updateOutputActivity(activity.actor ?? activity.item?.actor, activity, { "target.template.size": String(size) });
+});
+
+/* ======================================================================================================== */
+/*  Self effects without Midi-QOL: dnd5e only offers an activity's effects in the chat card's tray, so a      */
+/*  transformation (Amber Release, Ignition, Infinity...) did nothing until someone clicked Apply. A JJK       */
+/*  utility or healing activity that affects its user now applies its effects to the user at once.            */
+/* ======================================================================================================== */
+/** Effects of an activity to apply to its user (pure on data): self target, utility/heal, one or two effects. */
+function autoSelfEffectIds(activity) {
+  const item = activity?.item;
+  if (!item?.flags?.[MODULE_ID] || !["utility", "heal"].includes(activity?.type)) return [];
+  if (activity.target?.affects?.type !== "self") return [];
+  if (item.flags[MODULE_ID].selfEffects?.[activity.id]) return [];
+  const ids = [...(activity.effects ?? [])].map((e) => e?._id ?? e?.id ?? e?.effect?.id).filter(Boolean);
+  // Three or more effects are a choice (Blessing of the Hydra: one resistance); dnd5e's tray keeps that choice.
+  return ids.length && ids.length <= 2 ? ids : [];
+}
+async function applyAutoSelfEffects(activity, message) {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (!actor?.isOwner || midiActive() || !setting("autoSelfEffects")) return;
+  const ids = autoSelfEffectIds(activity);
+  const effects = ids.map((id) => activity.item.effects?.get?.(id) ?? activity.item.effects?.find?.((e) => e.id === id)).filter(Boolean);
+  if (!effects.length) return;
+  // dnd5e's own tray logic (concentration link, scaling, duration from the activity) when it is available.
+  const Tray = globalThis.customElements?.get?.("effect-application");
+  for (const effect of effects) {
+    if (Tray && message) {
+      const tray = new Tray();
+      tray.chatMessage = message;
+      await tray._applyEffectToActor(effect, actor);
+      continue;
+    }
+    const existing = actor.effects.find((e) => e.origin === activity.item.uuid && e.name === effect.name);
+    if (existing) { await existing.update({ disabled: false }); continue; }
+    const data = effect.toObject?.() ?? structuredClone(effect);
+    delete data._id;
+    await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }]);
+  }
+}
+Hooks.on("dnd5e.postUseActivity", (activity, _usageConfig, results) => {
+  applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
 });
 
 /* ======================================================================================================== */
