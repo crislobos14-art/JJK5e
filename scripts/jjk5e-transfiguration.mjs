@@ -93,9 +93,11 @@ export function transfigStrike(name = "Transfigured Strike") {
  * features (keeps only natural weapons and the new strike), removes proficiencies, sets AC 10 + Dex, undead type, full
  * HP and the caster link. Pure: ids are left to Foundry.
  */
-export function transfiguredActorData(source, { caster, casterName = "", eventId = "", folder = null, strikeName, prefix = "Transfigured" } = {}) {
+export function transfiguredActorData(source, { caster, casterName = "", eventId = "", folder = null, strikeName, prefix = "Transfigured", target = "" } = {}) {
   const sys = transfigClone(source?.system ?? {});
   const { scores, spare } = transfigAbilities(sys.abilities);
+  // The physical scores before the spare points, so the player can redistribute them later (transfigRedistribute).
+  const base = Object.fromEntries(TRANSFIG_PHYSICAL.map((k) => [k, Math.max(1, Math.floor(Number(sys.abilities?.[k]?.value ?? sys.abilities?.[k]) || 10))]));
   sys.abilities ??= {};
   for (const [k, v] of Object.entries(scores)) sys.abilities[k] = { ...(sys.abilities[k] ?? {}), value: v, proficient: 0 };
   for (const s of Object.values(sys.skills ?? {})) if (s && typeof s === "object") s.value = 0;
@@ -113,7 +115,7 @@ export function transfiguredActorData(source, { caster, casterName = "", eventId
   const name = `${prefix}: ${source?.name ?? "?"}`;
   const flags = transfigClone(source?.flags ?? {});
   flags.jjk5e = { ...(flags.jjk5e ?? {}), worldCopy: true, personalFor: caster, ceMax: 0,
-    transfigured: { caster, casterName, eventId, source: source?._stats?.compendiumSource ?? source?.uuid ?? "", spare } };
+    transfigured: { caster, casterName, eventId, target, source: source?._stats?.compendiumSource ?? source?.uuid ?? "", spare, base } };
   for (const k of ["ceCurrent", "ceAbility", "domainState", "techTrackers", "technique"]) delete flags.jjk5e[k];
   return {
     name, type: "npc", img: source?.img ?? "icons/svg/mystery-man.svg", folder,
@@ -125,10 +127,23 @@ export function transfiguredActorData(source, { caster, casterName = "", eventId
 /** Plain deep clone without Foundry (structuredClone exists in browsers and Node 17+). */
 function transfigClone(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
 
-/** Reserve rows from the world actors (pure: pass the actors and the scene's tokens). */
+/**
+ * 2.34: the player's own split of the spare points. `alloc` gives the points added to Str, Dex and Con; they must be
+ * whole, not negative and add up to the spare points. Returns the new scores and AC (10 + Dex), or null when invalid.
+ */
+export function transfigRedistribute(base = {}, spare = 0, alloc = {}) {
+  const add = Object.fromEntries(TRANSFIG_PHYSICAL.map((k) => [k, Number(alloc?.[k] ?? 0)]));
+  if (Object.values(add).some((v) => !Number.isInteger(v) || v < 0)) return null;
+  if (Object.values(add).reduce((a, b) => a + b, 0) !== Math.max(0, Math.floor(Number(spare) || 0))) return null;
+  const scores = Object.fromEntries(TRANSFIG_PHYSICAL.map((k) => [k, Math.max(1, Math.floor(Number(base?.[k]) || 10)) + add[k]]));
+  return { scores, ac: 10 + transfigMod(scores.dex) };
+}
+
+/** Reserve rows from the world actors (pure: pass the actors, the caster's uuid or uuids, and the scene's tokens). */
 export function transfigReserve(actors = [], casterUuid, tokens = []) {
-  return [...actors].filter((a) => a?.flags?.jjk5e?.transfigured?.caster === casterUuid)
-    .map((a) => ({ id: a.id, uuid: a.uuid, name: a.name, img: a.img,
+  const ids = casterUuid instanceof Set ? casterUuid : new Set([casterUuid]);
+  return [...actors].filter((a) => ids.has(a?.flags?.jjk5e?.transfigured?.caster))
+    .map((a) => ({ id: a.id, uuid: a.uuid, name: a.name, img: a.img, spare: Number(a.flags.jjk5e.transfigured.spare) || 0,
       deployed: [...tokens].filter((tk) => tk.actorId === a.id).length,
       hp: Number(a.system?.attributes?.hp?.value) || 0, max: Number(a.system?.attributes?.hp?.max) || 0 }))
     .sort((a, b) => a.name.localeCompare(b.name));

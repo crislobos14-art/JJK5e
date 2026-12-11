@@ -2482,20 +2482,27 @@
       "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve.",
       "SummonOff": "Summoning is off in this world: the GM must enable it to extract transfigured creatures.",
       "Manual": "Transfigure the targeted creature (0 HP)",
-      "NeedTarget": "Target the creature at 0 HP first.",
+      "NeedTarget": "Target (T) the creature at 0 HP first. Your own token does not count.",
       "NotDown": "{name} is not at 0 HP.",
-      "NoneMade": "No transfigured creature was made (see the GM's notice).",
+      "NoneMade": "No transfigured creature was made.",
       "Why": {
         "notNpc": "{name} is not an NPC: transfiguring a player character is the table's call.",
         "already": "{name} is already a transfigured creature.",
         "notDown": "{name} is not at 0 HP.",
         "none": "Transfiguration: missing caster or target.",
-        "self": "You cannot transfigure yourself."
+        "self": "You cannot transfigure yourself.",
+        "permission": "The GM does not see you as an owner of {name}, so nothing was made.",
+        "noTechnique": "{name} does not have Idle Transfiguration.",
+        "busy": "{name} is already being transfigured. Wait a moment.",
+        "offered": "{name}: the choice to transfigure was sent to the caster's player."
       },
       "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first.",
       "Offer": "{name} dropped to 0 HP from your Idle Transfiguration. Transfigure it? (reserve {count}/{cap})",
       "Take": "Transfigure",
-      "Leave": "Leave it"
+      "Leave": "Leave it",
+      "Split": "Split the spare points",
+      "SplitHint": "Add the {spare} points taken from the mental scores to Strength, Dexterity and Constitution (any split, even above 20). AC becomes 10 + Dexterity modifier.",
+      "SplitBad": "The points must be whole, not negative, and add up to {spare}."
     },
     "Cleanup": {
       "Title": "Clear technique effects",

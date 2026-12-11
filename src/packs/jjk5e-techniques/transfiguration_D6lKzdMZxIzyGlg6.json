@@ -162,12 +162,14 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "units": "",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "self"
+      "type": "",
+      "count": "",
+      "choice": false
      },
      "override": true
     },
@@ -201,7 +203,7 @@
    "units": "inst"
   },
   "range": {
-   "units": "self",
+   "units": "touch",
    "override": true
   },
   "target": {},
@@ -239,10 +241,12 @@
      ]
     ]
    },
-   "automationNotes": "Soul Damage: the HP this deals also lowers the target's maximum HP (RCT and regeneration cannot restore it; ends on a long rest). A creature dropped to 0 HP by necrotic damage of Idle Transfiguration becomes one of your Transfigured Creatures (not Constructs; up to level × CE mod). The storage activity (or the JJK panel) opens your reserve: extract, store or release them.",
+   "automationNotes": "Soul Damage (the action, not the +1d6 touch): the HP it deals also lowers the target's maximum HP (RCT and regeneration cannot restore it; ends on a long rest). A creature dropped to 0 HP by necrotic damage of Idle Transfiguration becomes one of your Transfigured Creatures (not Constructs; up to level × CE mod). The storage activity (or the JJK panel) opens your reserve: extract, store or release them.",
    "automation": "automated",
-   "rev": "5880203c21",
-   "soulDamage": true
+   "rev": "2155e54bec",
+   "soulDamage": [
+    "PDD97g8ETyVvBxYc"
+   ]
   }
  },
  "folder": "sz7xFTLSgxx5bxtq",
