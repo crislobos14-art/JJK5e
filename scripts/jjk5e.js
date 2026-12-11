@@ -19,7 +19,7 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
-import { createDomainLifecycle } from "./jjk5e-domain-lifecycle.mjs";
+import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
@@ -31,7 +31,7 @@ import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToA
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
-  downedStatus } from "./jjk5e-transfiguration.mjs";
+  transfigRedistribute, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
@@ -1723,10 +1723,7 @@ function registerActivityHooks() {
     }
     // Soul Multiplicity fuses two or more Transfigured Creatures: with the reserve automated, check it has them.
     const fuser = activity.actor ?? activity.item?.actor;
-    if (SOUL_FUSION.has(activity.id) && fuser?.type === "character" && setting("transfiguredCreatures") && transfigReserveOf(fuser).length < 2) {
-      ui.notifications.warn(t("Transfig.NeedTwo"));
-      return false;
-    }
+    if (SOUL_FUSION.has(activity.id) && fuser?.type === "character" && setting("transfiguredCreatures") && !soulFusionReady(fuser, activity)) return false;
     const minLevel = Number(activity.item?.flags?.jjk5e?.activityMinLevel?.[activity.id]) || 0;
     const user = activity.actor ?? activity.item?.actor;
     if (minLevel && user?.type === "character" && (techniqueLevel(user) || characterLevel(user)) < minLevel) {
@@ -1846,7 +1843,11 @@ function registerActivityHooks() {
     if (isSummonDispelling(activity) && !prepareSummonDispelling(activity, usageConfig, dialog)) return false;
     const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
     if (blocked === "restriction") { ui.notifications.warn(t("Notify.EnergyRestriction")); return false; }
-    if (blocked === "invalid") return false;
+    if (blocked === "invalid") {
+      // Said, not silent: a click that does nothing reads as a broken technique.
+      ui.notifications.warn(t("Notify.InvalidUse", { name: `${activity.item?.name ?? ""}${activity.name ? ` — ${activity.name}` : ""}` }));
+      return false;
+    }
     if (blocked === "vow") {
       ui.notifications.warn(t("Notify.VowBlocksUse"));
       return false;
@@ -1854,7 +1855,7 @@ function registerActivityHooks() {
     // Domain-only activities cannot be launched from an inactive or different domain item.
     if (activity.item?.flags?.jjk5e?.domainActivity && activity.item.flags.jjk5e.domainActivity !== activity.id &&
         !canUseDomainActivity(actor, activity)) {
-      ui.notifications.warn(t("Domain.ProfileBlocked"));
+      ui.notifications.warn(t("Domain.OnlyInside", { name: activity.item?.name ?? "" }));
       return false;
     }
     if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && !game.user.isGM && !game.users.activeGM) {
@@ -1864,6 +1865,13 @@ function registerActivityHooks() {
     if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && (domainOpen(actor) || DOMAIN_OPEN_PENDING.has(actor?.uuid))) {
       ui.notifications.warn(t("Notify.DomainActive"));
       return false;
+    }
+    // 2.34: the domain is centred on the caster, so no template to place (cancelling a placement used to keep the
+    // payment). The opening preview below shows the area and is the last chance to cancel before paying.
+    if (activity.item?.flags?.jjk5e?.domainActivity === activity.id && usageConfig) {
+      usageConfig.create ??= {};
+      usageConfig.create.measuredTemplate = false;
+      if (!domainPreviewConfirmed(actor, activity)) return false;
     }
     if (!validReducedOutput(actor, activity, usageConfig)) return false;
     const maximumMode = maximumModeFor(activity, usageConfig);
@@ -1944,6 +1952,9 @@ function registerActivityHooks() {
       if (made !== true) { ui.notifications.warn(t("Clone.CreationFailed")); return; }
     }
     if (maximum) await recordMaximumOutput(actor, maximum.ro, maximum.extra, maximum.choice).catch(err => reportError("maximum output", err));
+    // Self effects only after the CE is paid: an effect such as Intangible (no techniques) would otherwise block
+    // the payment of the very technique that applied it.
+    await applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
     if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
       await chooseStrongerBond(actor).catch(err => reportError("Stronger Bond", err));
@@ -3610,6 +3621,42 @@ function unlocksBarrierlessDomain(actor) {
   return refinementOf(actor) >= 1000 && Number(actor.getFlag(MODULE_ID, "breakthroughs")) > 0;
 }
 
+/**
+ * 2.34: opening preview. The usage hook is synchronous, so the first use shows the preview and stops; the confirm
+ * button uses the activity again with the preview already accepted (valid for 30 s). Setting "domainPreview" off
+ * skips it.
+ */
+const DOMAIN_PREVIEW_OK = new Map();
+function domainPreviewConfirmed(actor, activity) {
+  if (!setting("domainPreview") || !actor) return true;
+  const key = `${actor.uuid}|${activity.uuid ?? activity.id}`;
+  if (Date.now() - (DOMAIN_PREVIEW_OK.get(key) ?? 0) < 30000) { DOMAIN_PREVIEW_OK.delete(key); return true; }
+  showDomainPreview(actor, activity).then((yes) => {
+    if (!yes) return;
+    DOMAIN_PREVIEW_OK.set(key, Date.now());
+    return activity.use?.();
+  }).catch((err) => reportError("domain preview", err));
+  return false;
+}
+function domainPreviewData(actor, activity) {
+  const incomplete = !!activity.item?.flags?.jjk5e?.incompleteDomain;
+  const radiusFt = reducedDistance(incomplete ? 100 : DOMAIN_RADIUS, actorOutput(actor).distance);
+  const scene = canvas?.scene ?? actorToken(actor)?.document?.parent ?? null;
+  const grid = Number(scene?.grid?.distance) || 5;
+  const units = scene?.grid?.units || "ft";
+  const token = actorToken(actor);
+  return { ...domainGeometry(radiusFt, grid), grid, units, origin: token?.name ?? actor.name,
+    cost: Number(activityEnergyProfile(actor, activity)?.cost) || 0, ce: poolValue(findPool(actor)) };
+}
+async function showDomainPreview(actor, activity) {
+  const d = domainPreviewData(actor, activity);
+  const extra = unlocksBarrierlessDomain(actor) ? `<p class="hint">${t("Domain.PreviewBarrierless", { radius: domainGeometry(655, d.grid).radius, squares: domainGeometry(655, d.grid).squares })}</p>` : "";
+  return foundry.applications.api.DialogV2.confirm({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: `${t("Domain.PreviewTitle")} — ${actor.name}`, icon: "fas fa-dharmachakra" },
+    content: `<p>${t("Domain.PreviewBody", { origin: esc(d.origin), radius: d.radius, diameter: d.diameter, perimeter: d.perimeter,
+      squares: d.squares, grid: d.grid, units: esc(d.units), cost: d.cost, ce: d.ce })}</p>${extra}`,
+    yes: { label: t("Domain.PreviewConfirm") }, no: { label: t("Common.Cancel") }, rejectClose: false });
+}
 async function openDomain(actor, item) {
   actor = liveActor(actor);
   const key = actor?.uuid;
@@ -4132,10 +4179,14 @@ async function gmDismiss({ actorUuid, sceneId }) {
 const GM_EXTRA = GM_EXTRA_LATE;
 GM_EXTRA.createClone = gmCreateClone;
 GM_EXTRA.cloneSwap = gmCloneSwap;
+// 2.34: returns { ok, reason, name, cap } so the player's client can say why nothing was made (the GM's own
+// notifications never reach the player). "exists" counts as done: the copy is already in the reserve.
 GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid }) => {
   const caster = await fromUuid(actorUuid).catch(() => null);
-  if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return false;
-  return GM_EXTRA.transfigure({ targetUuid, casterUuid: actorUuid, eventId: `manual:${targetUuid}` });
+  if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return { ok: false, reason: "noTechnique", name: caster?.name ?? "" };
+  const out = {};
+  const made = await GM_EXTRA.transfigure({ targetUuid, casterUuid: actorUuid, eventId: `manual:${targetUuid}` }, out);
+  return { ok: !!made || out.reason === "exists", reason: out.reason ?? (made ? "created" : "failed"), name: out.name ?? "", cap: out.cap ?? null };
 };
 GM_EXTRA.rejoinClone = gmRejoinClone;
 const GM_QUERY = `${MODULE_ID}.gmRequest`;
@@ -4149,9 +4200,13 @@ const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget",
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
-  if (!actor?.testUserPermission?.(user, "OWNER")) return false;
+  if (!actor?.testUserPermission?.(user, "OWNER")) return msg.action === "transfigureTarget" ? { ok: false, reason: "permission", name: actor?.name ?? "" } : false;
   const cloneSceneAllowed = !user.viewedScene || msg.payload.sceneId === user.viewedScene;
-  try { return !!(await GM_EXTRA[msg.action]({ ...msg.payload, userId: user.id, cloneSceneAllowed })); }
+  try {
+    const res = await GM_EXTRA[msg.action]({ ...msg.payload, userId: user.id, cloneSceneAllowed });
+    // Plain result objects (Transfiguration's reason) pass through the query; everything else stays a boolean.
+    return res && typeof res === "object" && !("documentName" in res) ? JSON.parse(JSON.stringify(res)) : !!res;
+  }
   catch (err) { reportError(`technique ${msg.action}`, err); return false; }
 }
 function viaTech(action, payload) {
@@ -5431,11 +5486,77 @@ function midiTransfiguration(workflow) {
   }
 }
 
+/**
+ * 2.34: every uuid that names this caster. A creature made while the caster was a token actor, or before the world
+ * actor was re-imported under the same id, still belongs to it (the panel and the reserve used to disagree).
+ */
+function transfigCasterIds(caster) {
+  const ids = new Set();
+  if (!caster) return ids;
+  if (caster.uuid) ids.add(caster.uuid);
+  const base = caster.isToken ? (caster.token?.baseActor ?? game.actors?.get?.(caster.token?.actorId)) : caster;
+  if (base?.uuid) ids.add(base.uuid);
+  if (base?.id) ids.add(`Actor.${base.id}`);
+  return ids;
+}
 function transfigReserveOf(caster) {
-  return transfigReserve(game.actors ?? [], caster?.uuid, [...(game.scenes ?? [])].flatMap(scene => [...(scene.tokens ?? [])]));
+  return transfigReserve(game.actors ?? [], transfigCasterIds(caster), [...(game.scenes ?? [])].flatMap(scene => [...(scene.tokens ?? [])]));
+}
+/** Player-side message for a Transfiguration result ({ ok, reason, name, cap } or an old GM's boolean). */
+function transfigReport(res, name = "") {
+  if (res === true || res?.ok) return true;
+  const reason = res?.reason ?? "unknown";
+  const who = res?.name || name || "?";
+  const key = { construct: "Transfig.Construct", full: "Transfig.Full", permission: "Transfig.Why.permission",
+    noTechnique: "Transfig.Why.noTechnique", busy: "Transfig.Why.busy", offered: "Transfig.Why.offered",
+    notDown: "Transfig.Why.notDown", notNpc: "Transfig.Why.notNpc", already: "Transfig.Why.already", self: "Transfig.Why.self",
+    none: "Transfig.Why.none" }[reason] ?? "Transfig.NoneMade";
+  ui.notifications.warn(t(key, { name: who, cap: res?.cap ?? "?" }));
+  return false;
 }
 function transfigCapOf(caster) {
   return transfigCap(characterLevel(caster), ceMod(caster));
+}
+
+/** Body Repel: 4d8 with two creatures, +1d8 for each one more (pure). */
+function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) - 2); }
+/**
+ * 2.34 Soul Multiplicity: the player chooses how many Transfigured Creatures to fuse (two or more) before anything
+ * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
+ */
+function soulFusionReady(actor, activity) {
+  const rows = transfigReserveOf(actor);
+  if (rows.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return false; }
+  const plan = actor.getFlag?.(MODULE_ID, "soulFusion");
+  if (plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2 && plan.n <= rows.length) return true;
+  soulFusionAsk(actor, rows.length).then(async (n) => {
+    if (!n) return;
+    await actor.setFlag(MODULE_ID, "soulFusion", { activityId: activity.id, n, at: Date.now() });
+    return activity.use?.();
+  }).catch((err) => reportError("soul multiplicity", err));
+  return false;
+}
+async function soulFusionAsk(actor, max) {
+  const n = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: `${t("Transfig.FuseTitle")} — ${actor.name}`, icon: "fas fa-people-group" },
+    content: `<p>${t("Transfig.FuseAsk", { max })}</p><label>${t("Transfig.FuseCount")} <input type="number" name="n" min="2" max="${max}" step="1" value="2"></label>`,
+    ok: { label: t("Transfig.FuseTitle"), callback: (_ev, button) => Number(button.form.elements.n.value) }, rejectClose: false });
+  if (n == null) return 0;
+  if (!Number.isInteger(n) || n < 2 || n > max) { ui.notifications.warn(t("Transfig.FuseBad", { max })); return 0; }
+  return n;
+}
+/** After the use is paid: release the fused creatures (stored ones first) and keep the extra Body Repel dice. */
+async function spendSoulFusion(actor, activity) {
+  const plan = actor.getFlag(MODULE_ID, "soulFusion");
+  if (plan?.activityId !== activity.id) { ui.notifications.info(t("Transfig.FuseHint")); return openTransfigReserve(actor); }
+  await actor.unsetFlag(MODULE_ID, "soulFusion");
+  const rows = [...transfigReserveOf(actor)].sort((a, b) => (a.deployed ? 1 : 0) - (b.deployed ? 1 : 0)).slice(0, plan.n);
+  let used = 0;
+  for (const row of rows) if (await viaTech("releaseTransfigured", { actorUuid: actor.uuid, id: row.id })) used++;
+  if (activity.id === "Qa1Z5K8PGagni1yp") await actor.setFlag(MODULE_ID, "soulFusionDamage", { n: used, at: Date.now() });
+  await chat(actor, `<p><i class="fas fa-people-group"></i> ${t(activity.id === "Qa1Z5K8PGagni1yp" ? "Transfig.FusedRepel" : "Transfig.FusedIsomer",
+    { name: esc(actor.name), n: used, dice: 4 + soulFusionExtraDice(used), left: transfigReserveOf(actor).length })}</p>`);
+  return used;
 }
 
 /** Keep the Soul Multiplicity tracker in step with the reserve. */
@@ -5445,32 +5566,53 @@ async function syncSoulsTracker(caster) {
   if (current !== count && caster?.isOwner) await caster.setFlag(MODULE_ID, "techTrackers", { souls: { value: count } });
 }
 
-GM_EXTRA.transfigure = async (payload) => {
+GM_EXTRA.transfigure = async (payload, out = {}) => {
   // One creation at a time per creature: dnd5e, Midi-QOL and a player's report can all name the same kill,
   // by the token's uuid or by its actor's, so the lock uses the actor's.
-  if (!payload?.targetUuid) return false;
+  if (!payload?.targetUuid) { out.reason = "none"; return false; }
   const doc = await fromUuid(payload.targetUuid).catch(() => null);
   const key = (doc?.actor ?? doc)?.uuid ?? payload.targetUuid;
-  if (TRANSFIG_BUSY.has(key)) return false;
+  if (TRANSFIG_BUSY.has(key)) { out.reason = "busy"; return false; }
   TRANSFIG_BUSY.add(key);
-  try { return await transfigureNow({ ...payload, targetUuid: key }); } finally { TRANSFIG_BUSY.delete(key); }
+  try { return await transfigureNow({ ...payload, targetUuid: key }, out); } finally { TRANSFIG_BUSY.delete(key); }
 };
-async function transfigureNow({ targetUuid, casterUuid, eventId }) {
-  if (!game.user.isGM || !eventId || TRANSFIG_SEEN.has(eventId)) return false;
+/**
+ * 2.34: the copy already made for this creature (its flag, the same event, or the same source token). A retry after a
+ * half-finished creation (actor made, flag not written) completes it instead of making a second copy.
+ */
+async function existingTransfigCopy(target, caster, eventId) {
+  const into = target.getFlag?.(MODULE_ID, "transfiguredInto");
+  const byFlag = into ? await fromUuid(into).catch(() => null) : null;
+  if (byFlag) return byFlag;
+  return (game.actors ?? []).find((a) => { const tr = a.flags?.jjk5e?.transfigured;
+    return tr && (tr.eventId === eventId || (tr.target && tr.target === target.uuid && transfigCasterIds(caster).has(tr.caster))); }) ?? null;
+}
+async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
+  if (!game.user.isGM || !eventId) { out.reason = "none"; return false; }
+  if (TRANSFIG_SEEN.has(eventId)) { out.reason = "exists"; return false; }
   const target = await fromUuid(targetUuid).catch(() => null);
   const caster = await fromUuid(casterUuid).catch(() => null);
-  if (!target || !caster) return false;
+  out.name = target?.name ?? "";
+  if (!target || !caster) { out.reason = "none"; return false; }
   // Duplicate requests (two damage paths, a reload, a second click) find the copy already made.
-  if (target.getFlag?.(MODULE_ID, "transfiguredInto") || (game.actors ?? []).some((a) => a.flags?.jjk5e?.transfigured?.eventId === eventId)) return false;
+  const existing = await existingTransfigCopy(target, caster, eventId);
+  if (existing || target.getFlag?.(MODULE_ID, "transfiguredInto")) {
+    if (existing && !target.getFlag?.(MODULE_ID, "transfiguredInto")) await target.setFlag(MODULE_ID, "transfiguredInto", existing.uuid).catch(() => null);
+    if (existing) await syncSoulsTracker(caster).catch(() => null);
+    out.reason = "exists";
+    return false;
+  }
   const check = transfigEligible({ target, caster, before: 1, after: Number(target.system?.attributes?.hp?.value) });
   if (!check.ok) {
+    out.reason = check.reason;
     if (check.reason === "construct") await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Construct", { name: esc(target.name) })}</p>`);
-    else ui.notifications.warn(t(`Transfig.Why.${check.reason}`, { name: target.name }));
     return false;
   }
   const cap = transfigCapOf(caster);
   const count = transfigReserveOf(caster).length;
+  out.cap = cap;
   if (!transfigRoom(count, cap)) {
+    out.reason = "full";
     await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Full", { name: esc(target.name), cap })}</p>`);
     return false;
   }
@@ -5486,16 +5628,18 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }) {
     if (!asked) await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Offer", { name: esc(target.name), count, cap })}</p>
       <button type="button" data-jjk5e-transfig-take="${esc(caster.uuid)}" data-target="${esc(target.uuid)}"><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Take")}</button>`,
       privateTo(caster));
+    out.reason = "offered";
     return true;
   }
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === TRANSFIG_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: TRANSFIG_FOLDER, type: "Actor" });
   const data = transfiguredActorData(target.toObject(), { caster: caster.uuid, casterName: caster.name, eventId, folder: folder.id,
-    strikeName: t("Transfig.Strike"), prefix: t("Transfig.Prefix") });
+    strikeName: t("Transfig.Strike"), prefix: t("Transfig.Prefix"), target: target.uuid });
   const owners = Object.entries(caster.ownership ?? {}).filter(([id, lvl]) => id !== "default" && lvl >= 3);
   data.ownership = { default: 0, ...Object.fromEntries(owners.map(([id]) => [id, 3])) };
   const created = await docClass("Actor").create(data);
-  if (!created) return false;
+  if (!created) { out.reason = "failed"; return false; }
+  out.reason = "created";
   TRANSFIG_SEEN.add(eventId);
   await target.setFlag(MODULE_ID, "transfiguredInto", created.uuid).catch(() => null);
   await syncSoulsTracker(caster).catch(() => null);
@@ -5560,6 +5704,44 @@ GM_EXTRA.releaseTransfigured = async ({ actorUuid, id }) => {
   } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
 
+/** Physical scores before the spare points: stored since 2.34, rebuilt from the default round-robin split before. */
+function transfigBaseScores(copy) {
+  const tr = copy?.flags?.jjk5e?.transfigured ?? {};
+  if (tr.base) return tr.base;
+  const order = ["str", "con", "dex"], base = {};
+  for (const k of order) base[k] = Number(copy.system?.abilities?.[k]?.value) || 10;
+  for (let i = 0; i < (Number(tr.spare) || 0); i++) base[order[i % 3]] -= 1;
+  return base;
+}
+/** 2.34: the player splits the points taken from the mental scores (V.6: "even beyond 20"); AC follows Dex. */
+async function transfigSplitDialog(copy) {
+  const tr = copy?.flags?.jjk5e?.transfigured;
+  const spare = Number(tr?.spare) || 0;
+  if (!spare || !copy.isOwner) return false;
+  const base = transfigBaseScores(copy);
+  const now = Object.fromEntries(["str", "dex", "con"].map((k) => [k, Math.max(0, (Number(copy.system?.abilities?.[k]?.value) || 0) - base[k])]));
+  const label = (k) => CONFIG.DND5E?.abilities?.[k]?.label ?? k.toUpperCase();
+  const fields = ["str", "dex", "con"].map((k) => `<label>${esc(game.i18n.localize(label(k)))} (${base[k]} +)
+      <input type="number" name="${k}" min="0" max="${spare}" step="1" value="${now[k]}"></label>`).join("");
+  const form = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
+    window: { resizable: true, title: `${t("Transfig.Split")} — ${copy.name}`, icon: "fas fa-dumbbell" },
+    content: `<p>${t("Transfig.SplitHint", { spare })}</p><div class="jjk-transfig-split">${fields}</div>`,
+    ok: { label: t("Transfig.Split"), callback: (_ev, button) => Object.fromEntries(["str", "dex", "con"].map((k) => [k, Number(button.form.elements[k].value)])) },
+    rejectClose: false });
+  if (!form) return false;
+  const res = transfigRedistribute(base, spare, form);
+  if (!res) { ui.notifications.warn(t("Transfig.SplitBad", { spare })); return false; }
+  await copy.update({ "system.abilities.str.value": res.scores.str, "system.abilities.dex.value": res.scores.dex,
+    "system.abilities.con.value": res.scores.con, "system.attributes.ac.calc": "flat", "system.attributes.ac.flat": res.ac,
+    [`flags.${MODULE_ID}.transfigured.base`]: base, [`flags.${MODULE_ID}.transfigured.alloc`]: form });
+  return true;
+}
+/** Targeted creatures for the manual path, without the caster's own tokens (pure over a Set of tokens). */
+function transfigManualTargets(caster, targets) {
+  const mine = transfigCasterIds(caster);
+  return [...(targets ?? [])].map((tk) => tk?.actor).filter((a) => a && !mine.has(a.uuid)
+    && !(a.isToken && mine.has(`Actor.${a.token?.actorId}`) && a.token?.actorLink));
+}
 const TRANSFIG_APP = { app: null, uuid: null };
 function transfigHTML(caster) {
   const rows = transfigReserveOf(caster);
@@ -5572,6 +5754,7 @@ function transfigHTML(caster) {
       ${r.deployed
         ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Transfig.Store")}" aria-label="${t("Transfig.Store")}"><i class="fas fa-box-archive"></i></button>`
         : `<button type="button" data-action="deploy" data-id="${r.id}" ${onMap ? "" : "disabled"} title="${t("Transfig.Deploy")}" aria-label="${t("Transfig.Deploy")}"><i class="fas fa-person-walking-arrow-right"></i></button>`}
+      ${r.spare ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
       <button type="button" data-action="release" data-id="${r.id}" title="${t("Transfig.Release")}" aria-label="${t("Transfig.Release")}"><i class="fas fa-skull"></i></button>
     </li>`).join("");
   return `<div class="jjk-transfig">
@@ -5595,15 +5778,15 @@ function makeTransfigClass() {
         // Manual path: the targeted creatures at 0 HP (the GM still checks NPC, not a Construct, room in the reserve).
         manual: async function () {
           const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
-          const targets = [...(game.user.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
           if (!caster?.isOwner) return;
+          // 2.34: the caster's own token never counts (Midi-QOL targets the user for a "self" activity, which made
+          // "Player Character is not at 0 HP" when the NPC was the real target).
+          const targets = transfigManualTargets(caster, game.user.targets);
           if (!targets.length) return ui.notifications.warn(t("Transfig.NeedTarget"));
-          let made = 0;
           for (const target of targets) {
             if ((Number(target.system?.attributes?.hp?.value) || 0) > 0) { ui.notifications.warn(t("Transfig.NotDown", { name: target.name })); continue; }
-            if (await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: target.uuid })) made++;
+            transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: target.uuid }), target.name);
           }
-          if (!made) ui.notifications.warn(t("Transfig.NoneMade"));
           renderSoon(this);
         },
         open: run(async (caster, copy) => copy.sheet?.render({ force: true })),
@@ -5615,6 +5798,7 @@ function makeTransfigClass() {
         }),
         store: run(async (caster, copy) => viaTech("storeTransfigured",
           { sceneId: canvas?.scene?.id, actorUuid: caster.uuid, id: copy.id })),
+        split: run(async (caster, copy) => transfigSplitDialog(copy)),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Transfig.Release"), `<p>${t("Transfig.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
           return viaTech("releaseTransfigured", { actorUuid: caster.uuid, id: copy.id });
@@ -10523,8 +10707,17 @@ Hooks.once("ready", () => {
   Hooks.on("dnd5e.postUseActivity", (activity) => {
     const a = activity?.actor ?? activity?.item?.actor;
     if (!SOUL_FUSION.has(activity?.id) || !a?.isOwner || a.type !== "character" || !setting("transfiguredCreatures")) return;
-    ui.notifications.info(t("Transfig.FuseHint"));
-    openTransfigReserve(a)?.catch?.((err) => reportError("transfigured reserve", err));
+    spendSoulFusion(a, activity).catch((err) => reportError("soul multiplicity", err));
+  });
+  // Body Repel: +1d8 necrotic for every creature beyond the second (V.6 Soul Multiplicity).
+  Hooks.on("dnd5e.preRollDamageV2", (config) => {
+    const activity = config?.subject;
+    const a = activity?.actor ?? activity?.item?.actor;
+    const plan = a?.getFlag?.(MODULE_ID, "soulFusionDamage");
+    if (activity?.id !== "Qa1Z5K8PGagni1yp" || !plan || Date.now() - (Number(plan.at) || 0) > 600000) return;
+    const extra = soulFusionExtraDice(plan.n);
+    if (extra && Array.isArray(config.rolls?.[0]?.parts)) config.rolls[0].parts.push(`${extra}d8`);
+    if (a.isOwner) a.unsetFlag(MODULE_ID, "soulFusionDamage").catch((err) => reportError("soul multiplicity", err));
   });
   Hooks.on("midi-qol.RollComplete", (workflow) => { try { midiTransfiguration(workflow); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("createActiveEffect", (effect, _options, userId) => resolveReturnWord(effect, userId).catch(err => reportError("Return", err)));
@@ -12791,6 +12984,8 @@ Hooks.on("diceSoNiceRollStart", (messageId, context) => {
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "diceColors", { name: "JJK5E.Settings.diceColors.Name", hint: "JJK5E.Settings.diceColors.Hint",
+    scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "domainPreview", { name: "JJK5E.Settings.domainPreview.Name", hint: "JJK5E.Settings.domainPreview.Hint",
     scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "domainZones", { name: "JJK5E.Settings.domainZones.Name", hint: "JJK5E.Settings.domainZones.Hint",
     scope: "world", config: true, type: Boolean, default: true });
@@ -19983,6 +20178,7 @@ function spiritHTML(caster) {
       ${r.deployed
         ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Spirits.Unsummon")}" aria-label="${t("Spirits.Unsummon")}"><i class="fas fa-box-archive"></i></button>`
         : `<button type="button" data-action="deploy" data-id="${r.id}" ${r.ready && canvas?.scene ? "" : "disabled"} title="${t("Spirits.Summon")}" aria-label="${t("Spirits.Summon")}"><i class="fas fa-person-walking-arrow-right"></i></button>`}
+      ${r.spare ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
       <button type="button" data-action="release" data-id="${r.id}" title="${t("Spirits.Release")}" aria-label="${t("Spirits.Release")}"><i class="fas fa-skull"></i></button>
     </li>`;
   }).join("");
@@ -20008,6 +20204,7 @@ function makeSpiritClass() {
         open: run(async (caster, copy) => copy?.sheet?.render({ force: true })),
         deploy: run(async (caster, copy) => summonSpirit(caster, copy.id)),
         store: run(async (caster, copy) => viaTech("storeSpirit", { actorUuid: caster.uuid, id: copy.id })),
+        split: run(async (caster, copy) => transfigSplitDialog(copy)),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Spirits.Release"), `<p>${t("Spirits.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
           return viaTech("releaseSpirits", { actorUuid: caster.uuid, ids: [copy.id] });
@@ -20131,7 +20328,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
       const caster = await fromUuid(b.dataset.jjk5eTransfigTake).catch(() => null);
       if (!caster?.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
       b.disabled = true;
-      const ok = await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: b.dataset.target }).catch(() => false);
+      const ok = transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: b.dataset.target }).catch(() => false));
       if (!ok) b.disabled = false;
     });
   }
@@ -20167,7 +20364,7 @@ async function showTransfigOffer({ casterUuid, targetUuid, name, count, cap } = 
     content: `<p>${t("Transfig.Offer", { name: esc(name ?? "?"), count, cap })}</p>`,
     yes: { label: t("Transfig.Take") }, no: { label: t("Transfig.Leave") }, rejectClose: false });
   if (!yes) return false;
-  return viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid });
+  return transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid }), name);
 }
 Hooks.once("setup", () => {
   if (CONFIG.queries) CONFIG.queries[TRANSFIG_OFFER_QUERY] = (msg) => { showTransfigOffer(msg).catch((err) => reportError("transfiguration", err)); return true; };
@@ -21001,9 +21198,6 @@ async function applyAutoSelfEffects(activity, message) {
     await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }]);
   }
 }
-Hooks.on("dnd5e.postUseActivity", (activity, _usageConfig, results) => {
-  applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
-});
 
 /* ======================================================================================================== */
 /*  Effects for the user only (flags.jjk5e.selfEffects = { activityId: [effectId] }): a template or targeted   */

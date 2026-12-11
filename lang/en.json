@@ -258,7 +258,12 @@
       "MasteryFree": "Free (Total Mastery)",
       "Backdrop": "Domain backdrop",
       "BackdropHint": "Choose the pattern that fills your barrier while the domain is open.",
-      "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through."
+      "SimpleAbsorbed": "{name}'s Simple Domain takes {dmg} damage; {left} gets through.",
+      "OnlyInside": "{name}: this activity only works while its Domain Expansion is open.",
+      "PreviewTitle": "Domain Expansion",
+      "PreviewBody": "Centre: <strong>{origin}</strong>. Radius <strong>{radius} {units}</strong> ({squares} squares of {grid} {units}), diameter {diameter} {units}, perimeter {perimeter} {units}. Cost {cost} CE (you have {ce}) and a full turn. You choose who is affected; the rest are pushed to the edge.",
+      "PreviewConfirm": "Expand",
+      "PreviewBarrierless": "Without a barrier: radius {radius} ft ({squares} squares), no time limit. You choose it after expanding."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -546,7 +551,8 @@
       "SwapApplause": "JJK 5e: Round of Applause swaps 2 or 4 targeted creatures in pairs (up to {n}). Target one creature to swap with yourself.",
       "ApplauseAdvantage": "your next attack roll has advantage.",
       "SwapWoogie": "JJK 5e: Woogie swaps two targeted creatures with each other (target exactly two). Target one creature to swap with yourself.",
-      "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones."
+      "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones.",
+      "InvalidUse": "{name}: not usable like this right now. Check what the technique needs (an active state such as Ignition, or the CE scaling limit)."
     },
     "Settings": {
       "autoSpendCE": {
@@ -867,6 +873,10 @@
       "autoSelfEffects": {
         "Name": "Apply self effects without Midi-QOL",
         "Hint": "Without Midi-QOL, a JJK activity that affects only its user (transformations, stances, armors, Infinity, Amber Release) applies its effects to the user when used, instead of waiting for Apply in the chat card. Choices among three or more effects stay in the card."
+      },
+      "domainPreview": {
+        "Name": "Domain opening preview",
+        "Hint": "Before paying for a Domain Expansion, show its centre, radius, squares and cost with Expand and Cancel."
       }
     },
     "Feats": {
@@ -2480,20 +2490,33 @@
       "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve.",
       "SummonOff": "Summoning is off in this world: the GM must enable it to extract transfigured creatures.",
       "Manual": "Transfigure the targeted creature (0 HP)",
-      "NeedTarget": "Target the creature at 0 HP first.",
+      "NeedTarget": "Target (T) the creature at 0 HP first. Your own token does not count.",
       "NotDown": "{name} is not at 0 HP.",
-      "NoneMade": "No transfigured creature was made (see the GM's notice).",
+      "NoneMade": "No transfigured creature was made.",
       "Why": {
         "notNpc": "{name} is not an NPC: transfiguring a player character is the table's call.",
         "already": "{name} is already a transfigured creature.",
         "notDown": "{name} is not at 0 HP.",
         "none": "Transfiguration: missing caster or target.",
-        "self": "You cannot transfigure yourself."
+        "self": "You cannot transfigure yourself.",
+        "permission": "The GM does not see you as an owner of {name}, so nothing was made.",
+        "noTechnique": "{name} does not have Idle Transfiguration.",
+        "busy": "{name} is already being transfigured. Wait a moment.",
+        "offered": "{name}: the choice to transfigure was sent to the caster's player."
       },
       "AlterationClash": "JJK 5e: {name} cannot be combined with {other} (Self-Alteration restrictions). End {other} first.",
       "Offer": "{name} dropped to 0 HP from your Idle Transfiguration. Transfigure it? (reserve {count}/{cap})",
       "Take": "Transfigure",
-      "Leave": "Leave it"
+      "Leave": "Leave it",
+      "Split": "Split the spare points",
+      "SplitHint": "Add the {spare} points taken from the mental scores to Strength, Dexterity and Constitution (any split, even above 20). AC becomes 10 + Dexterity modifier.",
+      "SplitBad": "The points must be whole, not negative, and add up to {spare}.",
+      "FuseTitle": "Fuse creatures",
+      "FuseAsk": "How many Transfigured Creatures do you fuse? Two or more, up to {max}. Nothing is paid until you confirm the use.",
+      "FuseCount": "Creatures",
+      "FuseBad": "Choose a whole number from 2 to {max}.",
+      "FusedRepel": "{name} fuses {n} creatures into Body Repel: {dice}d8 necrotic to split between attacks. {left} remain in the reserve.",
+      "FusedIsomer": "{name} fuses {n} creatures into a Polymorphic Soul Isomer for 1 minute ({n} souls). {left} remain in the reserve."
     },
     "Cleanup": {
       "Title": "Clear technique effects",

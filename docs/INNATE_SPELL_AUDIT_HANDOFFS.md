@@ -527,3 +527,31 @@ Queda en manos del GM: objetos que caen sobre criaturas, miembros perdidos por d
 | Sigilo y onda del suelo | 92 % y 66 % del diámetro (≈320 pies) girando sobre todo el mapa, centrados en el centro del mapa recortado | Centrados en el lanzador, como máximo 16 y 11 casillas |
 | Anillo del muro | Dibujado aunque el muro quedara fuera del mapa | Solo si la barrera cabe en el mapa |
 | Fondo (textura) | Borde negro alrededor de todo el mapa; opacidad 0,35 | Sin borde cuando se recorta al mapa; opacidad por defecto 0,25 |
+
+## Prueba de humo de todas las actividades (Claude)
+
+Cada actividad de técnicas, dotes y rasgos de clase (1469) pasó por los hooks de uso de JJK, con y sin Midi-QOL; los 78 dominios se abrieron y cerraron con y sin Midi-QOL. Sin excepciones ni errores. Hallazgos:
+
+| Hallazgo | Corrección |
+|---|---|
+| Con la aplicación automática de efectos propios, Intangibility aplicaba *Intangible* (sin técnicas) antes de cobrar y salía gratis. | Los efectos propios se aplican después del pago. |
+| Un uso no válido (Mantle of Courage sin Ignition, escalado por encima del límite) no hacía nada y no decía nada. | Aviso con el nombre de la técnica y qué revisar. |
+| Una actividad que solo funciona con el dominio abierto avisaba solo «Bloqueado». | Aviso que dice que solo funciona con su expansión de dominio abierta. |
+
+Los demás bloqueos son requisitos del manual (reversals sin requisito, estados activos, selección de objetivo).
+
+## 2.34 · Encargo «Corregir las técnicas y verificar la partida» (Claude)
+
+Rama `claude/prompt-idle-domain` sobre `main` 3118a7e (incluye 6c4b11e, que quedó fuera del PR #163).
+
+| Caso | Resultado | Prueba |
+|---|---|---|
+| I1 | CD 8+BC+mod EM, 1 EM, mitad con éxito, escala 1/3/6/11/18. Solo la acción reduce PG máx. (40→20 con 20 de daño); el toque no. | `tests/prompt-idle-2-34.test.mjs` |
+| I2 | Causa del aviso «Player Character no está a 0 PG»: Midi marcaba al lanzador al usar la actividad de reserva (objetivo *self*). Arreglado en la actividad y en la ruta manual. 32→33/33, una copia por kill repetida, gemelo no vinculado intacto, reintento completa creación a medias. | ídem |
+| I3 | Constructo, no a 0, sin técnica y sin permiso devuelven motivos distintos que ve el jugador. | ídem |
+| I4 | 18 puntos, +10/+4/+4 → 22/18/17, mentales 4, CA 14, desde la cuenta del dueño. | ídem |
+| M1 | 3 de 5 → quedan 2, 4d8+1d8; aportar 1 se rechaza antes del gasto. | ídem |
+| D1/D2 | 51 PG/CA 15 (ref 1, mod +5), 250/17 (ref 200), 35 / 17,5 / 131 casillas; cancelar la vista previa conserva 30 EM. | `tests/prompt-domain-2-34.test.mjs` |
+| S1, R1, E1 | Costes de Ten Shadows, cupo ⌈nivel/2⌉ con pareja de perros como una entidad, Object Transfiguration (máx. 2×BC = valor de escalado de dnd5e) y Rain of Light (cono 45 / radio 20, 8d10 a nivel 11) ya coinciden con los manuales. | revisión de datos |
+
+Pendiente en Foundry: I1–I4 con jugador y DJ en clientes distintos (Midi activo y sin Midi); vista previa del dominio con Midi (la confirmación vuelve a abrir el uso); D3/D4 (limpieza por instancia, iniciativa 20, Chimera Shadow Garden, Simple Domain compartido); A1 y C1 en mesa.

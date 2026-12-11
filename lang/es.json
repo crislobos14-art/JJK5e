@@ -258,7 +258,12 @@
       "MasteryFree": "Gratuita (Total Mastery)",
       "Backdrop": "Fondo de dominio",
       "BackdropHint": "Elige el patrón que rellena tu barrera mientras el dominio está abierto.",
-      "SimpleAbsorbed": "El Simple Domain protege a {name}: la barrera recibe {dmg} de daño y pasan {left}."
+      "SimpleAbsorbed": "El Simple Domain protege a {name}: la barrera recibe {dmg} de daño y pasan {left}.",
+      "OnlyInside": "{name}: esta actividad solo funciona con su expansión de dominio abierta.",
+      "PreviewTitle": "Expansión de dominio",
+      "PreviewBody": "Centro: <strong>{origin}</strong>. Radio <strong>{radius} {units}</strong> ({squares} casillas de {grid} {units}), diámetro {diameter} {units}, perímetro {perimeter} {units}. Cuesta {cost} EM (tienes {ce}) y un turno completo. Eliges a quién afecta; el resto es expulsado al borde.",
+      "PreviewConfirm": "Expandir",
+      "PreviewBarrierless": "Sin barrera: radio {radius} pies ({squares} casillas), sin límite de tiempo. Lo eliges después de expandir."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -546,7 +551,8 @@
       "SwapApplause": "JJK 5e: Round of Applause intercambia 2 o 4 criaturas seleccionadas por parejas (hasta {n}). Selecciona una sola criatura para intercambiarte con ella.",
       "ApplauseAdvantage": "tu próxima tirada de ataque tiene ventaja.",
       "SwapWoogie": "JJK 5e: Woogie intercambia entre sí a dos criaturas seleccionadas (selecciona exactamente dos). Selecciona una sola para intercambiarte con ella.",
-      "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están."
+      "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están.",
+      "InvalidUse": "{name}: no se puede usar así ahora. Revisa lo que pide la técnica (un estado activo como Ignition, o el límite de escalado de EM)."
     },
     "Settings": {
       "autoSpendCE": {
@@ -867,6 +873,10 @@
       "autoSelfEffects": {
         "Name": "Aplicar efectos propios sin Midi-QOL",
         "Hint": "Sin Midi-QOL, una actividad JJK que solo afecta a quien la usa (transformaciones, posturas, armaduras, Infinity, Amber Release) aplica sus efectos al usarla, sin esperar a Aplicar en la tarjeta del chat. Las elecciones entre tres o más efectos siguen en la tarjeta."
+      },
+      "domainPreview": {
+        "Name": "Vista previa al abrir un dominio",
+        "Hint": "Antes de pagar una Expansión de dominio, muestra su centro, radio, casillas y coste con Expandir y Cancelar."
       }
     },
     "Feats": {
@@ -2480,20 +2490,33 @@
       "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más).",
       "SummonOff": "Las invocaciones están desactivadas en este mundo: el DJ debe activarlas para sacar criaturas transfiguradas.",
       "Manual": "Transfigurar a la criatura seleccionada (0 PG)",
-      "NeedTarget": "Selecciona primero como objetivo a la criatura a 0 PG.",
+      "NeedTarget": "Marca primero como objetivo (T) a la criatura a 0 PG. Tu propio token no cuenta.",
       "NotDown": "{name} no está a 0 PG.",
-      "NoneMade": "No se creó ninguna criatura transfigurada (mira el aviso del DJ).",
+      "NoneMade": "No se creó ninguna criatura transfigurada.",
       "Why": {
         "notNpc": "{name} no es un PNJ: transfigurar a un personaje jugador lo decide la mesa.",
         "already": "{name} ya es una criatura transfigurada.",
         "notDown": "{name} no está a 0 PG.",
         "none": "Transfiguración: falta el lanzador o el objetivo.",
-        "self": "No puedes transfigurarte a ti mismo."
+        "self": "No puedes transfigurarte a ti mismo.",
+        "permission": "El DJ no te reconoce como dueño de {name}, así que no se creó nada.",
+        "noTechnique": "{name} no tiene Idle Transfiguration.",
+        "busy": "{name} ya se está transfigurando. Espera un momento.",
+        "offered": "{name}: se envió la elección de transfigurar al jugador del lanzador."
       },
       "AlterationClash": "JJK 5e: {name} no puede combinarse con {other} (restricciones de Self-Alteration). Termina {other} antes.",
       "Offer": "{name} cayó a 0 PG por tu Idle Transfiguration. ¿Transfigurarlo? (reserva {count}/{cap})",
       "Take": "Transfigurar",
-      "Leave": "Dejarlo"
+      "Leave": "Dejarlo",
+      "Split": "Repartir puntos",
+      "SplitHint": "Suma a Fuerza, Destreza y Constitución los {spare} puntos quitados a las características mentales (cualquier reparto, incluso por encima de 20). La CA pasa a ser 10 + mod. de Destreza.",
+      "SplitBad": "Los puntos deben ser enteros, no negativos y sumar {spare}.",
+      "FuseTitle": "Fusionar criaturas",
+      "FuseAsk": "¿Cuántas Criaturas Transfiguradas fusionas? Dos o más, hasta {max}. No se paga nada hasta que confirmes el uso.",
+      "FuseCount": "Criaturas",
+      "FuseBad": "Elige un número entero de 2 a {max}.",
+      "FusedRepel": "{name} fusiona {n} criaturas en Body Repel: {dice}d8 necróticos para repartir entre ataques. Quedan {left} en la reserva.",
+      "FusedIsomer": "{name} fusiona {n} criaturas en un Polymorphic Soul Isomer durante 1 minuto ({n} almas). Quedan {left} en la reserva."
     },
     "Cleanup": {
       "Title": "Limpiar efectos de técnicas",

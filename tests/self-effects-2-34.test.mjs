@@ -61,3 +61,20 @@ test("domain floor: sigil and wave stay around the caster; no wall ring when the
   assert.equal(fit[0].size, 600 * 0.92, "a small domain keeps its own size");
   assert.equal(fx.backdropDrawing({ ...clipped, flags: {} }, "t.webp").strokeWidth, 0, "no frame around the map");
 });
+
+test("the self effect comes after the payment: Intangibility still costs 6 CE", async () => {
+  const src = JSON.parse(fs.readFileSync("data/jjk5e-techniques.json", "utf8")).documents.find((d) => d.name === "Intangibility");
+  const env = createEnv();
+  env.game.modules.get("midi-qol").active = false;
+  await env.boot();
+  const actor = env.addActor({ name: "Quincy", system: { attributes: { prof: 6 }, details: { level: 20 } }, flags: { jjk5e: { technique: "Schrift X" } },
+    items: [structuredClone(src), { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "20", spent: 0 } } }] });
+  const item = actor.items.find((i) => i.name === src.name);
+  const id = "g0O4BVsbYrP8wuHQ";
+  const activity = { ...src.system.activities[id], id, item, actor, uuid: `${item.uuid}.Activity.${id}` };
+  const usage = { scaling: 0 };
+  assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", activity, usage, {}, {}), false);
+  await env.Hooks.run("dnd5e.postUseActivity", activity, usage, {});
+  assert.equal(env.jjk.poolValue(env.jjk.findPool(actor)), 14);
+  assert.ok(actor.effects.some((e) => e.name === "Intangible"));
+});
