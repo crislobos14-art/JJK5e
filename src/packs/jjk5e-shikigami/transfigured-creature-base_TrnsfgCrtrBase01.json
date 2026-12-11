@@ -115,7 +115,9 @@
     "jjk5e": {
      "transfiguredStrike": true
     }
-   }
+   },
+   "_id": "TrnsfgStrkBase01",
+   "_key": "!actors.items!TrnsfgCrtrBase01.TrnsfgStrkBase01"
   }
  ],
  "effects": [],
