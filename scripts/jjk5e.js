@@ -724,8 +724,8 @@ async function chargeUpkeep(actor) {
  */
 async function projectionAccelerate(actor, effect) {
   const acceleration = actor.items?.some?.((i) => baseName(i) === "Acceleration" && i.flags?.jjk5e?.technique === "Projection Sorcery");
-  if (!acceleration) return;
   const fastest = actor.items?.some?.((i) => baseName(i) === "Fastest Sorcerer Alive");
+  if (!acceleration && !fastest) return;
   const turns = (Number(effect.flags?.jjk5e?.accelTurns) || 0) + 1;
   const changes = effChanges(effect).map((c) => c.key === "system.attributes.movement.walk" ? { ...c, value: `+${projectionWalk(turns, { acceleration, fastest })}` } : c);
   await effect.update({ ...fxChanges(changes), "flags.jjk5e.accelTurns": turns });
@@ -1347,6 +1347,15 @@ function ceTransactional(activity){
   if(!ceAuthorityEnabled()||!setting("autoSpendCE")||!managedCE(activity)) return false;
   return CE_ADAPTER_TARGETS.has(`CONFIG.DND5E.activityTypes.${activity?.type}.documentClass.prototype.consume`);
 }
+// V.6 Amber Release: stages 2–3 add an attack, 4–5 add whole actions instead.
+function amberEconomy(actor) {
+  const stage = amberStageOf(amberCurrent(actor));
+  return { attacks: stage === 2 || stage === 3 ? 1 : 0,
+    actions: stage === 5 ? 2 : stage === 4 ? 1 : 0, bonus: stage >= 3 ? 1 : 0 };
+}
+function remainingAction(actor, state) {
+  return !state.action || (state.actionsSpent || 1) < 1 + amberEconomy(actor).actions;
+}
 function recordTurnActivity(activity, usage) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (usage?.consume?.action === false && !attackReplacement(activity) && !isClaimedDomainReaction(actor, activity)) return;
@@ -1361,15 +1370,29 @@ function recordTurnActivity(activity, usage) {
   if (!state) return;
   if (isJJKFree(activity) && !unlimitedDomainSwap(activity)) state.free = true;
   if (usesAttackSlot(activity)) {
+    if (!state.attacks || state.attacks >= 1 + extraAttacks(actor)) {
+      state.actionsSpent = (state.actionsSpent || (state.action ? 1 : 0)) + 1;
+      state.attacks = 0;
+      state.actionBy = "attack";
+    }
     state.action = true;
     state.attacks++;
   } else if (!isFullTurn(activity) && activity.activation?.type === "action") {
     // Splurge: several receipts with one action, so remember what spent the action.
-    if (!state.action) state.actionBy = isRecreation(activity) ? "recreation" : "other";
+    if (!isRecreation(activity) || state.actionBy !== "recreation" ||
+        !splurgeAllows({ actionBy: state.actionBy, uses: state.receipts }, actor?.system?.attributes?.prof,
+          actor?.items?.some?.((i) => baseName(i) === "Splurge"))) {
+      state.actionsSpent = (state.actionsSpent || (state.action ? 1 : 0)) + 1;
+      state.actionBy = isRecreation(activity) ? "recreation" : "other";
+      state.receipts = 0;
+    }
     if (isRecreation(activity)) state.receipts = (state.receipts || 0) + 1;
     state.action = true;
   }
-  if (activity.activation?.type === "bonus") state.bonus = true;
+  if (activity.activation?.type === "bonus") {
+    state.bonusesSpent = (state.bonusesSpent || 0) + 1;
+    state.bonus = true;
+  }
 }
 /** Contractual Recreation's own receipts (Recreation item). */
 function isRecreation(activity) {
@@ -1431,9 +1454,11 @@ function actionGate(actor,activity,{recheck=false}={}){
     if (attackReplacement(activity) || (!midiActive() && state && !isFullTurn(activity))) {
       if (attackReplacement(activity)) return !!state && !state.full &&
         ((!state.action && !globalThis.MidiQOL?.hasUsedAction?.(actor)) ||
+          (state.action && remainingAction(actor, state)) ||
           (state.attacks > 0 && state.attacks < 1 + extraAttacks(actor)));
-      if (activity.activation?.type === "bonus" && state.bonus) return false;
-      if (activity.activation?.type === "action" && state.action &&
+      if (activity.activation?.type === "bonus" && state.bonus &&
+          (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus) return false;
+      if (activity.activation?.type === "action" && !remainingAction(actor, state) &&
           (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor)) &&
           !(isRecreation(activity) && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts },
             actor?.system?.attributes?.prof, actor?.items?.some?.((i) => baseName(i) === "Splurge")))) return false;
@@ -1484,7 +1509,7 @@ function combatInteractionActivity(actor, activity) {
     !(min && actor.type === "character" && (techniqueLevel(actor) || characterLevel(actor)) < min);
   const flags = activity.item.flags?.jjk5e;
   const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
-  const allowed = hasLevel && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
+  const allowed = hasLevel && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
     && actionGate(actor, activity) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
@@ -3911,6 +3936,9 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id === UZUMAKI && actor?.type === "character" &&
+      activity.item?.flags?.jjk5e?.technique === "Cursed Spirit Manipulation" &&
+      !validUzumaki(actor, usageConfig?.jjk5eUzumaki)) return false;
   if (SOUL_FUSION.has(activity?.id) && actor?.type === "character" && setting("transfiguredCreatures")) {
     const plan = actor.getFlag(MODULE_ID, "soulFusion");
     const rows = transfigReserveOf(actor);
@@ -17765,7 +17793,7 @@ const AMBER_MANUAL_ADVANCE = new Set(["yDAYfXhIIUeV17oo", "BtAE354yGN6DR0DO", "D
 const AMBER_EXTRA = [null, "", "+1 Attack", "+1 Attack, +1 Bonus Action", "+1 Action, +1 Bonus Action", "+2 Actions, +1 Bonus Action"];
 const amberStageOf = (effect) => Number(effect?.flags?.jjk5e?.amberStage) || 0;
 const amberEffects = (actor) => actor?.effects?.filter?.((e) => amberStageOf(e) > 0) ?? [];
-const amberCurrent = (actor) => amberEffects(actor).filter((e) => !e.disabled).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
+const amberCurrent = (actor) => amberEffects(actor).filter(liveWard).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
 const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
 const amberDeactivating = new WeakSet();
 const AMBER_CLAW_TYPES = ["thunder", "lightning", "fire", "force", "cold"];
@@ -17961,7 +17989,7 @@ function extraAttacks(actor) {
   }
   // Effects that add an attack to the Attack action (Projection Sorcery: +1 while active).
   for (const e of actor?.effects ?? []) if (!e.disabled) n += Math.max(0, Number(e.flags?.jjk5e?.extraAttack) || 0);
-  return n;
+  return n + amberEconomy(actor).attacks;
 }
 
 async function onOptionalAction(activity) {
@@ -20449,7 +20477,10 @@ function validMimicrySelection(actor, plan) {
   const cap = mimicryCap(ceMod(actor));
   if (!cap || !plan?.item || plan.src.items.get(plan.item.id) !== plan.item) return false;
   const copies = copiedItems(actor);
-  return plan.replace.length === mimicryReplacementCount(copies.length, cap) &&
+  if (!mimicryEligible(plan.item, { level: techniqueLevel(actor) || characterLevel(actor),
+    reversalOk: !plan.item.flags?.jjk5e?.reversal || reversalRequirements(actor, plan.item) }).ok) return false;
+  return Array.isArray(plan.replace) && new Set(plan.replace).size === plan.replace.length &&
+    plan.replace.length === mimicryReplacementCount(copies.length, cap) &&
     plan.replace.every(id => copies.some(item => item.id === id));
 }
 
@@ -20615,6 +20646,17 @@ const SPIRIT_SUMMON_BONUS = "oBmcLc9J65fFoJg4";
 const UZUMAKI = "21BCJjjeljm7BkO9";
 const hasSpiritManipulation = (actor) => !!actor?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Cursed Spirit Manipulation");
 const hasFeatureNamed = (actor, name) => !!actor?.items?.some?.((i) => baseName(i) === name);
+function availableUzumakiSpirits(actor) {
+  return spiritReserveOf(actor).filter(r => r.ready && !r.deployed && r.hp > 0);
+}
+function validUzumaki(actor, ids) {
+  if (!Array.isArray(ids) || ids.length < 2 || new Set(ids).size !== ids.length) return false;
+  const available = new Set(availableUzumakiSpirits(actor).map(r => r.id));
+  return ids.every(id => available.has(id));
+}
+function wombProfusionFree(caster) {
+  return !getDomain(caster)?.incomplete && !!ownDomainSource(caster, "Domain Expansion: Womb Profusion");
+}
 function spiritReserveOf(caster) {
   const tokens = [...(game.scenes ?? [])].flatMap((scene) => [...(scene.tokens ?? [])]);
   return [...(game.actors ?? [])].filter((a) => a?.flags?.jjk5e?.cursedSpirit?.caster === caster?.uuid)
@@ -20672,7 +20714,8 @@ GM_EXTRA.deploySpirit = async ({ actorUuid, id, sceneId }) => {
   const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
   const caster = await fromUuid(actorUuid).catch(() => null);
   if (!scene || !copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest) return false;
-  if (scene.tokens.some((tk) => tk.actorId === id)) return false;
+  if (!(Number(copy.system?.attributes?.hp?.value) > 0) ||
+      [...game.scenes].some(s => s.tokens.some(tk => tk.actorId === id))) return false;
   const source = cloneSourceToken(caster, scene);
   if (!source) return false;
   const point = clonePositions(scene, { x: source.x, y: source.y, levels: source.levels,
@@ -20753,7 +20796,7 @@ async function summonSpirit(caster, id) {
   const copy = game.actors.get(id);
   if (!copy || !canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
   if (copy.flags?.jjk5e?.cursedSpirit?.afterRest) return ui.notifications.warn(t("Spirits.NotYet", { name: copy.name }));
-  const domain = domainOpen(caster) && caster.items.some((i) => baseName(i) === "Domain Expansion: Womb Profusion");
+  const domain = wombProfusionFree(caster);
   const cost = spiritSummonCost(copy.system?.details?.cr, { perfectControl: hasFeatureNamed(caster, "Perfect Control"), ceModifier: ceMod(caster), domain });
   if (cost > 0) {
     const pool = findPool(caster);
@@ -20769,7 +20812,7 @@ const SPIRIT_APP = { app: null, uuid: null };
 function spiritHTML(caster) {
   const rows = spiritReserveOf(caster);
   const perfect = hasFeatureNamed(caster, "Perfect Control");
-  const domain = domainOpen(caster) && caster.items.some((i) => baseName(i) === "Domain Expansion: Womb Profusion");
+  const domain = wombProfusionFree(caster);
   const list = rows.map((r) => {
     const cost = spiritSummonCost(r.cr, { perfectControl: perfect, ceModifier: ceMod(caster), domain });
     return `<li class="jjk-transfig-row ${r.deployed ? "out" : ""}" data-id="${r.id}">
@@ -20832,7 +20875,16 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   if (activity.id === SPIRIT_ABSORB || activity.id === SPIRIT_ABSORB_ACTION) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
   else if (activity.id === SPIRIT_SUMMON_BONUS) openSpiritReserve(actor)?.catch?.((err) => reportError("cursed spirits", err));
   else if (activity.id === UZUMAKI && usageConfig?.jjk5eUzumaki?.length) {
-    viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: usageConfig.jjk5eUzumaki }).catch((err) => reportError("uzumaki", err));
+    const ids = usageConfig.jjk5eUzumaki;
+    if (!validUzumaki(actor, ids)) return ui.notifications.warn(t("Spirits.UzumakiNeed"));
+    // The GM handler processes at most fifty records per request.
+    (async () => {
+      for (let i = 0; i < ids.length; i += 50) {
+        const batch = ids.slice(i, i + 50);
+        const removed = await viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: batch });
+        if (!removed) throw new Error("Uzumaki: releaseSpirits");
+      }
+    })().catch(err => reportError("uzumaki", err));
   }
 });
 /** A summoned spirit at 0 HP dies for good (Curse Infused Spirits: you know it, wherever you are). */
@@ -20868,7 +20920,7 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
   if (!actor || actor.type !== "character") return;
   const chosen = usageConfig?.jjk5eUzumaki;
   if (!Array.isArray(chosen)) {
-    const rows = spiritReserveOf(actor).filter((r) => !r.deployed);
+    const rows = availableUzumakiSpirits(actor);
     if (rows.length < 2) { ui.notifications.warn(t("Spirits.UzumakiNeed")); return false; }
     const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
     (async () => {
@@ -20879,6 +20931,10 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
       if (ids.length < 2) return ui.notifications.warn(t("Spirits.UzumakiNeed"));
       await original?.use?.({ ...(usageConfig ?? {}), jjk5eUzumaki: ids });
     })().catch((err) => reportError("uzumaki", err));
+    return false;
+  }
+  if (!validUzumaki(actor, chosen)) {
+    ui.notifications.warn(t("Spirits.UzumakiNeed"));
     return false;
   }
   const { dice, cone } = uzumakiScale(chosen.length);

@@ -105,8 +105,8 @@ export const UZUMAKI_EXTRACT = { bonus: 3, action: 4, reaction: 5, legendary: 10
 
 /** Projection speed bonus: +10 ft; each consecutive turn +10 (Acceleration) and +20 more (Fastest Sorcerer Alive). */
 export function projectionWalk(turns, { acceleration = false, fastest = false } = {}) {
-  const n = acceleration ? Math.max(0, Math.floor(Number(turns) || 0)) : 0;
-  return 10 + n * (10 + (fastest ? 20 : 0));
+  const n = Math.max(0, Math.floor(Number(turns) || 0));
+  return 10 + n * ((acceleration ? 10 : 0) + (fastest ? 20 : 0));
 }
 
 /* ------------------------------------------------------------------ Blood Manipulation */
