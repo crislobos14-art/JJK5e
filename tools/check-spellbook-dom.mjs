@@ -78,6 +78,43 @@ assert.equal(book().dataset.large,"true");
 assert.equal(book().querySelector("input").value,"Divine Dogs");
 assert.equal(root.querySelectorAll(".jjk-native-spellbook").length,1);
 assert.equal(spells.querySelector(".items-list"),native);
+// Exercise actual DOM dispatch with a controlled gate, independent of CE settings.
+filter("input","","input");
+let inspected = 0, used = 0;
+for (const item of actor.items) {
+  item.sheet = { render(){ inspected++; } };
+  for (const activity of Object.values(item.system.activities)) activity.use = () => { used++; };
+}
+api.combatInteractionActivity = (...args) => ({ ...meta(...args), allowed:true });
+render();
+const buttons = () => Array.from(book().querySelectorAll(".jjk-technique-shortcut button"));
+assert.ok(buttons().every(b => b.type === "button"));
+const inspect = buttons().find(b => b.textContent === "Consultar");
+const use = buttons().find(b => b.textContent === "Usar");
+assert.ok(inspect && use);
+inspect.click();
+use.click();
+use.click();
+await new Promise(resolve => setTimeout(resolve,0));
+assert.equal(inspected,1);
+assert.equal(used,1,"double click starts just one native use");
+api.combatInteractionActivity = (...args) => ({ ...meta(...args), allowed:false });
+use.click();
+await new Promise(resolve => setTimeout(resolve,0));
+assert.equal(used,1,"a stale button rechecks the live gate");
+render();
+assert.ok(buttons().some(b => b.disabled && b.textContent === "No disponible"));
+api.combatInteractionActivity = meta;
+const template = document.createElement("template");
+for (const item of data) {
+  const html = item.system?.description?.value ?? "";
+  if (!/<table\b/i.test(html)) continue;
+  template.innerHTML = html;
+  for (const table of template.content.querySelectorAll("table")) {
+    const widths = Array.from(table.rows, row => Array.from(row.cells).reduce((n,c) => n+c.colSpan,0));
+    assert.ok(widths[0] && widths.every(n => n === widths[0]),item.name);
+  }
+}
 app.actor = { ...actor, isOwner:false };
 render();
 assert.equal(book(),null);

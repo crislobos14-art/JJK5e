@@ -26,6 +26,10 @@ jobs:
         run: python3 tools/stamp-rev.py --check
       - name: Verify release recovery
         run: python3 tests/test_rollback.py
+      - name: Test spell tab, controls and filters in a DOM
+        run: |
+          npm install --no-save --ignore-scripts jsdom@26.1.0
+          node tools/check-spellbook-dom.mjs
       - name: Pure rules regression tests
         run: node --test tests/*.test.mjs
       - name: Validate source JSON and compendium identity

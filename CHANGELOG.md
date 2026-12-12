@@ -1,4 +1,9 @@
 # Changelog
+## 2.35.4 - Accesos de técnicas y controles de combate
+- Los paneles de combate, RCT y reversals omiten objetos ocultos. Al pulsar Usar o Consultar se vuelve a comprobar la visibilidad del objeto.
+- El libro conserva la abreviatura completa de una salvación recibida como texto y muestra las pasivas sin colección de actividades sin añadirles un botón de uso.
+- Pruebas de regresión para accesos obsoletos, visibilidad, pasivas y salvaciones. La revisión estática y las simulaciones no certifican una partida real de Foundry.
+
 ## 2.35.3 - Auditoría de 2.34.0 a 2.35.2
 - **Object Transfiguration:** con el cobro automático de EM desactivado, cancelar ya no regala EM y los cambios se aplican (antes siempre decía que costaban más de lo pagado). Si no sostienes ningún objeto, la EM cobrada se devuelve.
 - Auditoría de los PR #163–#173: pruebas, humo de las 1469 actividades con y sin Midi, 156 aperturas de dominio, sintaxis de todos los scripts y claves de traducción (sin claves que falten ni marcadores distintos entre inglés y español). Detalle en `docs/INNATE_SPELL_AUDIT_HANDOFFS.md`.

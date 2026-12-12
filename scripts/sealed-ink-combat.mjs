@@ -35,7 +35,7 @@ export function combatRows(actor,api,itemIds,describe = null) {
  if (itemIds?.size === 0) return [];
  const visible = itemIds && actor.items?.get ? Array.from(itemIds, id => actor.items.get(id)).filter(Boolean)
    : itemIds ? items(actor).filter(item => itemIds.has(item.id)) : items(actor);
- for(const item of visible)for(const act of activities(item)){
+ for(const item of visible.filter(i=>!i.isHidden))for(const act of activities(item)){
    if(!item.id||!act?.id||!isNativeActivityAvailable(act))continue;
    let meta;
    try{meta=api.combatInteractionActivity(actor,act);}catch{continue;}
@@ -51,7 +51,8 @@ export function filterCombatRows(rows,query="",kind="all"){
 export async function useCombatActivity(actor,api,row,{busy=false,event=null}={}){
  if(busy||!actor?.isOwner)return false;
  const item=actor.items?.get?.(row.itemId) ?? items(actor).find(i=>i.id===row.itemId);
- const activity=item?.system?.activities?.get?.(row.id) ?? activities(item).find(a=>a.id===row.id);
+ if(!item || item.isHidden)return false;
+ const activity=item?.system?.activities?.get?.(row.id) ?? activities(item).find(a=>a?.id===row.id);
  if(!isNativeActivityAvailable(activity))return false;
  const meta=api?.combatInteractionActivity?.(actor,activity);
  // Special and reaction triggers stay with native context/Midi or the domain HUD.
@@ -93,7 +94,7 @@ export function enhanceCombatInteraction(app,root,active){
    for(const row of visible){
      const el=node("div","jjk-combat-row"),info=node("div","");
      info.append(node("strong","",row.name),node("small","",row.itemName+" · "+tr(row.kind)+(row.cost===null?"":" · "+tr(row.energy === "reverseCE" ? "reverseCost" : "cost")+" "+row.cost+(row.variable?"+":""))));
-     const inspect=button(tr("inspect"),()=>{if(actor.isOwner)items(actor).find(i=>i.id===row.itemId)?.sheet?.render({force:true});});
+     const inspect=button(tr("inspect"),()=>{if(actor.isOwner)items(actor).find(i=>i.id===row.itemId&&!i.isHidden)?.sheet?.render({force:true});});
      el.append(info,inspect);
      if(row.domain){
        el.append(button(tr("domain"),()=>{if(actor.isOwner)api.openDomainHUD?.(actor);}));

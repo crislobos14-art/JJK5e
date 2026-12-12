@@ -21,7 +21,7 @@ export function spellDetails(item, activity, profiles = null) {
     consumed: properties.has("material") && Boolean(materials.consumed),
     rangeUnit: range?.units, longRange: range?.long,
     area: area?.type && area.size ? [area.type, area.size, area.units].filter(Boolean).join(" ") : "",
-    saves: save?.ability ? Array.from(save.ability) : [],
+    saves: typeof save?.ability === "string" ? [save.ability].filter(Boolean) : Array.from(save?.ability ?? []),
     dc: Number(save?.dc?.value) || null,
     profiles: activity.type === "summon" ? Array.from(profiles ?? activity.availableProfiles ?? activity.profiles ?? [],
       p => ({ name: p.name || "", count: String(p.count || "1") })) : []
@@ -30,14 +30,14 @@ export function spellDetails(item, activity, profiles = null) {
 
 export function techniqueShortcuts(actor, engine, selected) {
   if (!actor?.isOwner) return [];
-  const spells = selected ?? Array.from(actor.items ?? []).filter(isTechniqueSpell);
+  const spells = Array.from(selected ?? actor.items ?? []).filter(isTechniqueSpell);
   const ids = new Set(spells.map(item => item.id));
   const rows = combatRows(actor, engine, ids, (item, act) => spellDetails(item, act,
     act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null));
   for (const item of spells) {
     // Passive spells have no activities. A hidden activity must never be treated as a passive.
     const acts = item.system?.activities;
-    if (!acts || item.isHidden || (acts.size ?? acts.contents?.length ?? Object.keys(acts).length)) continue;
+    if (!item.system || item.isHidden || (acts && (acts.size ?? acts.contents?.length ?? Object.keys(acts).length))) continue;
     rows.push({ itemId:item.id, name:item.name, itemName:item.name, kind:"passive", direct:false,
       ...spellDetails(item, {}) });
   }
