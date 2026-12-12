@@ -9,8 +9,8 @@ test("V6 Amber replaces extra attacks with whole actions, preserving Extra Attac
   await env.boot();
   const j = env.jjk;
   for (const [stage, actions, bonuses, attacks] of [[1,1,1,2],[2,1,1,3],[3,1,2,3],[4,2,2,2],[5,3,2,2]]) {
-    const actor = env.addActor({items:[{name:"Extra Attack",type:"feat"}],
-      effects:[{name:"Amber",flags:{jjk5e:{amberStage:stage}}}]});
+    const actor = env.addActor({items:[{name:"Extra Attack",type:"feat"}]});
+    actor.effects.set("stage",{name:"Amber",flags:{jjk5e:{amberStage:stage}}});
     const item = {actor, flags:{jjk5e:{technique:"Mythical Beast Amber"}}};
     const action = {actor,item,id:"normal",type:"utility",activation:{type:"action"}};
     const bonus = {...action,activation:{type:"bonus"}};
@@ -61,4 +61,40 @@ test("Totality keeps both attacks and scales each from its own source, without t
   assert.equal(base.system.abilities.str.proficient,1);
   assert.deepEqual(base.system.traits.di.value,["Dog","Serpent"]);
   assert.equal(projectionWalk(2,{fastest:true}),50);
+});
+
+test("Only a complete Womb Profusion with the caster inside provides free summons", async () => {
+  const env = createEnv();
+  await env.boot();
+  const actor = env.addActor({items:["Womb Profusion","Unlimited Void"].map(name => ({
+    name:"Domain Expansion: "+name,type:"spell",flags:{jjk5e:{domainActivity:"open"}} }))});
+  const [womb,other] = [...actor.items];
+  const scene = {id:"test",grid:{size:100,distance:5},tokens:[]};
+  const token = {uuid:"Scene.test.Token.actor",actor,parent:scene,x:0,y:0};
+  scene.tokens.push(token);
+  env.game.scenes.set(scene.id,scene);
+  await env.jjk.setKindEffect(actor,"domain",{name:womb.name,flags:{jjk5e:{domainOpen:true}}});
+  await env.settle();
+  for (const [item,incomplete,free] of [[other,false,false],[womb,true,false],[womb,false,true]]) {
+    await env.jjk.setDomain(actor,{open:true,openingId:"test",incomplete,domainItemUuid:item.uuid,
+      sceneId:scene.id,tokenUuid:token.uuid,x:50,y:50,radius:30});
+    assert.equal(env.jjk.wombProfusionFree(actor),free);
+  }
+  token.x=2000;
+  assert.equal(env.jjk.wombProfusionFree(actor),false);
+});
+
+test("Mimicry rechecks source eligibility after a dialog is opened", async () => {
+  const env=createEnv();
+  await env.boot();
+  const actor=env.addActor({system:{abilities:{wis:{value:18},cha:{value:18}},details:{level:8}}});
+  const src=env.addActor({items:[{name:"Test",type:"spell",flags:{jjk5e:{technique:"Limitless",level:1}}}]});
+  const [item]=[...src.items];
+  const plan={src,item,replace:[]};
+  assert.equal(env.jjk.validMimicrySelection(actor,plan),true);
+  item.flags.jjk5e.level=11;
+  assert.equal(env.jjk.validMimicrySelection(actor,plan),false);
+  item.flags.jjk5e.level=1;
+  item.flags.jjk5e.domainActivity="domain";
+  assert.equal(env.jjk.validMimicrySelection(actor,plan),false);
 });
