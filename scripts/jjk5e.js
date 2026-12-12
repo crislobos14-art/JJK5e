@@ -30,6 +30,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
+import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
@@ -586,7 +587,47 @@ function ceDiscountFactor(actor) {
 const hasReverseEnergyPact = actor => !!findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
 const SIX_EYES_DOUBLE_COST = new Set(["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"]);
 
+/** A single read per spellbook render. The authoritative calculation still runs on use. */
+function creativitySheetState(actor) {
+  const state = creativityState(actor);
+  if (!state) return null;
+  const pool = findPool(actor);
+  const factor = ceDiscountFactor(actor) / (hasReverseEnergyPact(actor) ? 2 : 1);
+  return { ...state, surcharge: activityCECost({base:1, factor}),
+    balance: setting("autoSpendCE") ? (pool ? poolValue(pool) : 0) : null };
+}
+
+function creativityPlanFor(actor, activity, key, state = creativityState(actor)) {
+  if (!managedCE(activity) || isCloneCreation(activity) || isAbyssFusion(activity)) return null;
+  return creativePlan(actor, activity, key, state, swapRange);
+}
+
+async function configureCreativity(actor) {
+  const state = actor?.isOwner && creativityState(actor);
+  if (!state) return false;
+  const choices = CREATIVITY_OPTIONS.map(key => {
+    const checked = state.known.includes(key) ? "checked" : "";
+    const note = ["subtle", "distant"].includes(key) ? "" : " · " + t("Creativity.Manual");
+    return `<label><input type="checkbox" name="modification" value="${key}" ${checked}> ${esc(t("Creativity." + key) + note)}</label>`;
+  }).join("");
+  const picks = await foundry.applications.api.DialogV2.prompt({
+    classes: ["jjk5e-ui","jjk5e-dialog"], window: { title: t("Creativity.Title"), resizable:true }, rejectClose:false,
+    content: `<p>${t("Creativity.Limit", { n:state.limit })}</p><div class="jjk-creativity-options">${choices}</div>`,
+    ok:{ label:t("Common.OK"), callback: (_e,b) => Array.from(b.form.querySelectorAll('input[name="modification"]:checked'), el => el.value) }
+  });
+  const current = actor.isOwner && creativityState(actor);
+  if (!current || !Array.isArray(picks)) return false;
+  if (new Set(picks).size !== picks.length || picks.some(k => !CREATIVITY_OPTIONS.includes(k)) || picks.length > current.limit) {
+    ui.notifications.warn(t("Creativity.Limit", { n:current.limit }));
+    return false;
+  }
+  await actor.setFlag(MODULE_ID, "creativity", picks);
+  return true;
+}
+
 function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = false } = {}) {
+  const modification = usage?.jjk5eModification;
+  const plan = modification != null ? creativityPlanFor(actor, activity, modification) : null;
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
   const rct = /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
@@ -614,8 +655,11 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
   const minCE = isAbyssFusion(activity) ? Math.min(1, nominal) : 1;
   const adjusted = costsCE ? Math.max(minCE, nominal + vowDelta) : nominal;
-  const priced = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
-  const cost = (domainWaivesCE || freeDomain) && Number.isFinite(priced) ? 0 : priced;
+  // Pay the selected modification once per cast, independently of scaling and waived spell costs.
+  const priced = adjusted + (maximum?.extra ?? 0);
+  const waived = (domainWaivesCE || freeDomain) && Number.isFinite(priced);
+  const cost = activityCECost({ base: (waived ? 0 : priced) + (plan?.cost ?? 0),
+    factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
   const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
@@ -639,7 +683,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
-  const blocked = invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
+  const blocked = (modification != null && !plan) || invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
     (positivePool && !positive && (costsCE || innateTechnique)) || (rct && isCursedSpiritPC(actor)) ? "restriction" :
     vowBlocksUsage(actor?.effects, { costsCE, innateTechnique }) ? "vow" : null;
@@ -1768,6 +1812,19 @@ function registerActivityHooks() {
     if (isCloneCreation(activity)) {
       const user = activity.actor ?? activity.item.actor;
       if (!canCreateClone(combatCloneCreator(user) ?? user, 1, { body: isBodyClone(activity), source: cloneSourceToken(user, canvas?.scene) })) return false;
+    }
+    if (usageConfig?.jjk5eModification != null) {
+      const plan = creativityPlanFor(user, activity, usageConfig.jjk5eModification);
+      if (!prepareCreativeCast(user, activity, plan)) {
+        ui.notifications.warn(t("Creativity.Unavailable"));
+        return false;
+      }
+      if (messageConfig) {
+        messageConfig.data ??= {};
+        foundry.utils.setProperty(messageConfig.data, "flags.jjk5e.creativeCast", plan);
+        const summary = t("Creativity." + plan.key) + (plan.value ? " · " + plan.value + " " + plan.units : "");
+        messageConfig.data.flavor = [messageConfig.data.flavor, esc(summary)].filter(Boolean).join(" · ");
+      }
     }
     if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
       if (!selectedSwap(activity)) return false;
@@ -7315,6 +7372,7 @@ Hooks.once("init", () => {
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    creativityState: creativitySheetState, creativityPlanFor, configureCreativity,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,

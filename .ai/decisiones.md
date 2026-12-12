@@ -4,6 +4,10 @@
 
 Los componentes comunes se guardan en las propiedades nativas del conjuro. Los de una variante se suman mediante `flags.jjk5e.activityComponents`. Una marca ausente significa que no hay datos. El ritual de Diez Sombras filtra la copia temporal de D&D5e y respeta los perfiles originales. Ver [reglas y pruebas](../docs/HECHIZOS_COMPONENTES.md).
 
+## Creatividad del Estratega · [#174](https://github.com/crislobos14-art/JJK5e/issues/174)
+
+Las diez elecciones se registran en `flags.jjk5e.creativity` y se comprueban con el nivel de Estratega. Una modificación se solicita en `usageConfig.jjk5eModification`. Se aplica a la copia de lanzamiento y su recargo entra en el pago único antes del factor de descuento. El DJ recalcula la opción en su propia ficha. Ver [Hechizos](../docs/HECHIZOS_COMPONENTES.md).
+
 ## GitHub como registro del trabajo
 
 Cada tarea tiene un Issue, una rama y un PR cuando hay cambios que revisar. Los relevos van en el Issue o PR. Las decisiones duraderas van en este archivo con el enlace que explica su contexto.

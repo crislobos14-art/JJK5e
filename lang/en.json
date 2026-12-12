@@ -1,5 +1,21 @@
 {
   "JJK5E": {
+    "Creativity": {
+      "Title": "Technique Creativity",
+      "Limit": "Choose up to {n} options. Use Subtle or Distant from Spells for 1 additional CE per cast.",
+      "Manual": "Manual",
+      "Unavailable": "This modification is no longer available for that activity.",
+      "careful": "Careful",
+      "distant": "Distant",
+      "empowered": "Empowered",
+      "extended": "Extended",
+      "heightened": "Heightened",
+      "quickened": "Quickened",
+      "seeking": "Seeking",
+      "subtle": "Subtle",
+      "transmuted": "Transmuted",
+      "twinned": "Twinned"
+    },
     "Common": {
       "OK": "OK",
       "End": "End",

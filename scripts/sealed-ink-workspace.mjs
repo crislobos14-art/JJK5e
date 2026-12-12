@@ -258,6 +258,19 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   run.disabled = !row.allowed;
   run.setAttribute("aria-label", run.textContent + " · " + titleText);
   line.append(run);
+  for (const plan of row.creative ?? []) {
+   const label = plan.key === "subtle" ? tr("Subtle", "Sutil") :
+    [tr("Distant","Distante"), plan.value, plan.units].join(" ");
+   const modified = button(label + " · " + plan.total + (row.variable ? "+ " : " ") + energy,
+    event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event, modification:plan.key })));
+   modified.disabled = !row.allowed || !plan.affordable;
+   modified.classList.add("jjk-modified-cast");
+   modified.setAttribute("aria-label", modified.textContent + " · " + titleText);
+   modified.title = !plan.affordable ? tr("Not enough energy", "Energía insuficiente") :
+    plan.key === "subtle" ? tr("Omit V and S for this cast", "Omitir V y S en este lanzamiento") :
+    tr("Extend range for this cast", "Ampliar el alcance de este lanzamiento");
+   line.append(modified);
+  }
  }
  return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material].join(" ")) };
 }
@@ -377,7 +390,8 @@ export function enhanceNativeSpellbook(app, root) {
  }
  const innate = spells.querySelector('.items-section[data-method="technique"]');
  const visibleInnate = new Set(Array.from(innate?.querySelectorAll("li.item[data-item-id]") ?? [], row => row.dataset.itemId));
- const shortcuts = techniqueShortcuts(actor, api(), techniqueSpells);
+ const creativity = api()?.creativityState?.(actor) ?? null;
+ const shortcuts = techniqueShortcuts(actor, api(), techniqueSpells, creativity);
  for (const row of shortcuts) if (row.reversal) visibleInnate.add(row.itemId);
  const entries = Object.entries(sections)
   .filter(([key]) => key !== "summons")
@@ -387,14 +401,19 @@ export function enhanceNativeSpellbook(app, root) {
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
  const storages = api()?.techniqueStorages?.(actor) ?? [];
- const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, shortcuts, activities, storages, ...entries.map(([key, items]) =>
+ const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, creativity, shortcuts, activities, storages, ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
  if (bookSignatures.get(previous) === signature) return;
  const panel = el("section", "jjk-native-spellbook");
  bookSignatures.set(panel, signature);
- if (canSync) {
+ if (canSync || creativity) {
   const tools = el("div", "jjk-workspace-tools");
-  addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
+  if (canSync) addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
+  if (creativity) {
+   const count = creativity.known.length + "/" + creativity.limit;
+   addCommands(tools, app, actor.uuid, [[tr("Technique Creativity", "Creatividad técnica") + " · " + count, "configureCreativity"]]);
+   if (creativity.known.length > creativity.limit) tools.append(el("small","",tr("Review choices after level change","Revisa las opciones al cambiar de nivel")));
+  }
   panel.append(tools);
  }
  drawTechniqueShortcuts(panel, previous, app, actor, shortcuts);

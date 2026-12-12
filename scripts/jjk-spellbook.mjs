@@ -28,12 +28,21 @@ export function spellDetails(item, activity, profiles = null) {
   };
 }
 
-export function techniqueShortcuts(actor, engine, selected) {
+export function techniqueShortcuts(actor, engine, selected, creativity = engine?.creativityState?.(actor)) {
   if (!actor?.isOwner) return [];
   const spells = selected ?? Array.from(actor.items ?? []).filter(isTechniqueSpell);
   const ids = new Set(spells.map(item => item.id));
-  const rows = combatRows(actor, engine, ids, (item, act) => spellDetails(item, act,
-    act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null));
+  const known = creativity?.active.filter(key => key === "subtle" || key === "distant") ?? [];
+  const rows = combatRows(actor, engine, ids, (item, act, meta) => {
+    const details = spellDetails(item, act, act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null);
+    if (known.length && meta.direct) {
+      const total = Math.round(((meta.cost ?? 0) + creativity.surcharge) * 1000) / 1000;
+      const affordable = creativity.balance == null || creativity.balance >= total;
+      details.creative = known.map(key => engine.creativityPlanFor(actor, act, key, creativity))
+        .filter(Boolean).map(plan => ({ ...plan, total, affordable }));
+    }
+    return details;
+  });
   for (const item of spells) {
     // Passive spells have no activities. A hidden activity must never be treated as a passive.
     const acts = item.system?.activities;

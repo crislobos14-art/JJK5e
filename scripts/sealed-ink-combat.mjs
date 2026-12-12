@@ -22,11 +22,11 @@ export function isNativeActivityAvailable(activity) {
  return typeof activity?.use === "function" && activity.canUse !== false && activity.isHidden !== true;
 }
 
-export async function invokeSealedActivity(actor, activity, event = null) {
+export async function invokeSealedActivity(actor, activity, event = null, modification = null) {
  const key = actor?.uuid ?? actor;
  if (!actor?.isOwner || !isNativeActivityAvailable(activity) || pendingActors.has(key)) return false;
  pendingActors.add(key);
- try { return await activity.use({event},{configure:true},{}); }
+ try { return await activity.use(modification ? { event, jjk5eModification:modification } : {event},{configure:true},{}); }
  finally { pendingActors.delete(key); }
 }
 export function combatRows(actor,api,itemIds,describe = null) {
@@ -48,7 +48,7 @@ export function filterCombatRows(rows,query="",kind="all"){
  const needle=String(query).trim().toLocaleLowerCase();
  return rows.filter(r=>(kind==="all"||r.kind===kind)&&(!needle||(r.name+" "+r.itemName).toLocaleLowerCase().includes(needle)));
 }
-export async function useCombatActivity(actor,api,row,{busy=false,event=null}={}){
+export async function useCombatActivity(actor,api,row,{busy=false,event=null,modification=null}={}){
  if(busy||!actor?.isOwner)return false;
  const item=actor.items?.get?.(row.itemId) ?? items(actor).find(i=>i.id===row.itemId);
  const activity=item?.system?.activities?.get?.(row.id) ?? activities(item).find(a=>a.id===row.id);
@@ -56,7 +56,8 @@ export async function useCombatActivity(actor,api,row,{busy=false,event=null}={}
  const meta=api?.combatInteractionActivity?.(actor,activity);
  // Special and reaction triggers stay with native context/Midi or the domain HUD.
  if(!meta?.allowed||!meta.direct)return false;
- return invokeSealedActivity(actor,activity,event);
+ if (modification != null && !api.creativityPlanFor?.(actor,activity,modification)) return false;
+ return invokeSealedActivity(actor,activity,event,modification);
 }
 export function enhanceCombatInteraction(app,root,active){
  const panel=root.querySelector(".jjk-panel[data-tab]");
