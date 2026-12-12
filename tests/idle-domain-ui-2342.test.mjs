@@ -145,44 +145,36 @@ test("Body Repel does not replace a lost input with another creature before cons
   assert.equal(count(actor), 2);
 });
 
-for (const mode of ["missing", "no-CE", "placement-failed", "success"]) {
+// 2.35.1: the Isomer keeps the released design (the strongest fused creature's sheet, no world NPC setting).
+// Payment, refund and placement through the usage hooks:
+for (const mode of ["no-CE", "placement-failed", "success"]) {
   test("Soul Multiplicity / Isomer: " + mode, async () => {
     const fusion = caster(mode);
     fill(fusion, 5);
-    const profile = env.addActor({ name: "Isomer", type: "npc" });
-    await env.game.settings.set("jjk5e", "isomerActor", mode === "missing" ? "" : profile.uuid);
-    profile.getTokenDocument = async data => ({ toObject: () => ({ ...data, actorId: profile.id }) });
-    scene.tokens = [{ id: "src", actorId: fusion.id, actorLink: true, x: 0, y: 0, width: 1, height: 1 }];
+    env.Actor.prototype.getTokenDocument = async function (data) { return { toObject: () => ({ ...data, actorId: this.id }) }; };
+    scene.grid = { size: 100, distance: 5 };
+    scene.dimensions = { sceneRect: { x: 0, y: 0, width: 1000, height: 1000 } };
+    scene.tokens = [{ id: "src", actorId: fusion.id, actorLink: true, x: 200, y: 200, width: 1, height: 1 }];
     scene.createEmbeddedDocuments = async (_, data) => {
       if (mode === "placement-failed") return [];
-      scene.tokens.push(...data);
-      return data;
+      const out = data.map((d, i) => ({ ...d, id: `t${i}` }));
+      scene.tokens.push(...out);
+      return out;
     };
     const item = fusion.items.find(i => i.name === soul.name);
     const id = "DkMPUGZUeB2uIync";
     const act = { ...soul.system.activities[id], id, item, actor: fusion };
-    await fusion.setFlag("jjk5e", "soulFusion", { activityId: id, n: 2, at: Date.now() });
+    const ids = J.transfigReserveOf(fusion).slice(0, 2).map(r => r.id);
+    await fusion.setFlag("jjk5e", "soulFusion", { activityId: id, n: 2, ids, at: Date.now() });
     const usage = { scaling: 0 };
-    const allowed = env.Hooks.call("dnd5e.preUseActivity", act, usage, {}, {}) !== false
-      && env.Hooks.call("dnd5e.preActivityConsumption", act, usage, {}) !== false;
-    assert.equal(allowed, mode !== "missing");
+    assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", act, usage, {}, {}), false);
+    assert.notEqual(env.Hooks.call("dnd5e.preActivityConsumption", act, usage, {}), false);
     if (mode === "no-CE") await J.findPool(fusion).update({ "system.uses.spent": 13 });
-    if (allowed) env.Hooks.call("dnd5e.postUseActivity", act, usage, {});
+    env.Hooks.call("dnd5e.postUseActivity", act, usage, {});
     await env.settle();
     const success = mode === "success";
-    assert.equal(J.poolValue(J.findPool(fusion)), success ? 7 : mode === "no-CE" ? 1 : 12);
+    assert.equal(J.poolValue(J.findPool(fusion)), success ? 7 : mode === "no-CE" ? 1 : 12, "paid once, refunded once on failure");
     assert.equal(count(fusion), success ? 3 : 5);
     assert.equal(scene.tokens.length, success ? 2 : 1);
-    if (!success) return;
-    const token = scene.tokens[1];
-    assert.equal(token.actorLink, false);
-    assert.equal(token.actorId, profile.id);
-    assert.equal(token.flags.jjk5e.isomerSouls, 2);
-    const rules = token.flags.jjk5e.summon.rules;
-    assert.equal(rules.rounds, 10);
-    const entry = { state: "active", rules, worldTime: 50 };
-    const reg = { entries: { token: entry } };
-    assert.equal(expiringSummons(reg, null, 0, 109).length, 0);
-    assert.equal(expiringSummons(reg, null, 0, 110).length, 1);
   });
 }

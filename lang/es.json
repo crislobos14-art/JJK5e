@@ -824,10 +824,6 @@
         "Name": "Calendaria: notas JJK",
         "Hint": "Añade una nota al calendario cuando termina un voto con duración y cuando termina el agotamiento del voto mutuo; la quita si el voto termina antes."
       },
-      "isomerActor": {
-        "Name": "Isómero · PNJ de referencia",
-        "Hint": "ID o UUID de un PNJ del mundo con la ficha acordada por la mesa. Concede propiedad al invocador y activa las invocaciones. Se usa una copia independiente durante un minuto."
-      },
       "transfiguredCreatures": {
         "Name": "Idle Transfiguration: crear Criaturas Transfiguradas",
         "Hint": "Cuando el daño necrótico de una aptitud de Idle Transfiguration deja a 0 PG a un PNJ que no es Constructo, el cliente del DJ crea una copia no muerta en la carpeta «JJK: Transfigured» (propiedad de los jugadores del lanzador) y la añade a su reserva (máximo nivel × mod. de EM)."
@@ -2507,7 +2503,6 @@
       "CapHint": "transfigurados (máximo = nivel × mod. de EM)",
       "Empty": "Aún no hay criaturas transfiguradas. El daño necrótico de Idle Transfiguration que deja a una criatura a 0 PG la añade aquí.",
       "NoScene": "Abre una escena para sacar una criatura transfigurada.",
-      "IsomerMissing": "No se puede crear el Isómero. Comprueba el PNJ de referencia, su propiedad, las invocaciones y el espacio junto al lanzador.",
       "FusionStopped": "Fusión cancelada. Revisa la reserva y la escena antes de reintentar.",
       "NoHit": "No hay una transfiguración reciente de {name} atribuida a tu técnica.",
       "NeedTwo": "Soul Multiplicity necesita al menos dos Criaturas Transfiguradas en tu reserva.",

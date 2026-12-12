@@ -824,10 +824,6 @@
         "Name": "Calendaria: JJK notes",
         "Hint": "Adds a calendar note when a timed binding vow ends and when the mutual-vow exhaustion ends; removes it when the vow ends early."
       },
-      "isomerActor": {
-        "Name": "Isomer · NPC profile",
-        "Hint": "ID or UUID of a world NPC with your table’s approved stats. Grant the summoner ownership and enable summons. An independent copy lasts one minute."
-      },
       "transfiguredCreatures": {
         "Name": "Idle Transfiguration: create Transfigured Creatures",
         "Hint": "When necrotic damage from an Idle Transfiguration feature drops a non-Construct NPC to 0 HP, the GM client makes an undead copy in the 'JJK: Transfigured' folder (owned by the caster's players) and adds it to the caster's reserve (maximum level × CE modifier)."
@@ -2507,7 +2503,6 @@
       "CapHint": "transfigured (maximum = level × CE modifier)",
       "Empty": "No transfigured creatures yet. Necrotic damage from Idle Transfiguration that drops a creature to 0 HP adds it here.",
       "NoScene": "Open a scene to extract a transfigured creature.",
-      "IsomerMissing": "Unable to create the Isomer. Check the NPC profile, ownership, summons and space next to the caster.",
       "FusionStopped": "Fusion cancelled. Check your reserve and scene before trying again.",
       "NoHit": "No recent transfiguration of {name} was attributed to your technique.",
       "NeedTwo": "Soul Multiplicity needs at least two Transfigured Creatures in your reserve.",

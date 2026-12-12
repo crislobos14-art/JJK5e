@@ -4325,6 +4325,7 @@ GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid, recovery = false, u
     const target = await fromUuid(targetUuid).catch(() => null);
     const offered = TRANSFIG_OFFERED.get(`${actorUuid}|${targetUuid}`);
     if (target && Number(target.system?.attributes?.hp?.value) === 0 && !target.getFlag?.(MODULE_ID, "transfiguredInto")
+        && !transfigKillEvidence(target, caster)   // the persistent Idle-kill mark survives a reload
         && (!offered || Date.now() - offered > TRANSFIG_WINDOW)) return { ok: false, reason: "noHit", name: target.name };
   }
   const made = await GM_EXTRA.transfigure({ targetUuid, casterUuid: actorUuid, eventId: `manual:${targetUuid}` }, out);
@@ -5668,7 +5669,7 @@ function transfigReport(res, name = "") {
   const key = { construct: "Transfig.Construct", full: "Transfig.Full", permission: "Transfig.Why.permission",
     noTechnique: "Transfig.Why.noTechnique", busy: "Transfig.Why.busy", offered: "Transfig.Why.offered",
     notDown: "Transfig.Why.notDown", notNpc: "Transfig.Why.notNpc", already: "Transfig.Why.already", self: "Transfig.Why.self",
-    none: "Transfig.Why.none", noEvent: "Transfig.Why.noEvent" }[reason] ?? "Transfig.NoneMade";
+    none: "Transfig.Why.none", noEvent: "Transfig.Why.noEvent", noHit: "Transfig.NoHit" }[reason] ?? "Transfig.NoneMade";
   ui.notifications.warn(t(key, { name: who, cap: res?.cap ?? "?" }));
   return false;
 }
