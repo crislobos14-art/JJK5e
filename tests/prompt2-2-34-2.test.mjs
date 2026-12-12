@@ -108,9 +108,8 @@ test("M1: Isomer creation failing (no room) keeps the 5 creatures and returns th
   const act = fusionAct(caster, "DkMPUGZUeB2uIync");
   await caster.setFlag("jjk5e", "soulFusion", { activityId: act.id, n: 2, ids: J.transfigReserveOf(caster).slice(0, 2).map((r) => r.id), at: Date.now() });
   await J.findPool(caster).update({ "system.uses.spent": 7 });   // 12 → 7 after paying 5
-  assert.equal(await J.spendSoulFusion(caster, act), 0);
+  assert.equal(await J.spendSoulFusion(caster, act), 0, "0 tells the usage handler to give the CE back");
   assert.equal(J.transfigReserveOf(caster).length, 5);
-  assert.equal(J.poolValue(J.findPool(caster)), 12, "the 5 CE paid come back");
 });
 
 test("D1: a 1.5 m grid shows 52.5 m / 35 squares; 175 ft is 3500 px; a token 40 squares away is outside", async () => {

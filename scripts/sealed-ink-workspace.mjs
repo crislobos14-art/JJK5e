@@ -26,7 +26,7 @@ export function workspaceModel(actor,engine){
  const effects=docs(actor?.effects).filter(e=>!e.disabled&&!e.isSuppressed&&e.duration?.expired!==true&&(e.duration?.remaining==null||e.duration.remaining>0));
  return {npc:actor?.type==="npc",hp:hp.value??null,hpMax,temp:hp.temp??0,ce:finite(value)?value:null,ceMax:finite(max)?max:null,
    pending:pool?!!engine.cePending?.(pool):false,ac:at.ac?.value??null,prof:at.prof??null,
-   speed:at.movement?.walk??null,initiative:at.init?.total??at.init?.mod??null,
+   speed:at.movement?.speeds?.walk??at.movement?.walk??null,initiative:at.init?.total??at.init?.mod??null,
    level:actor?.system?.details?.level??null,cr:actor?.system?.details?.cr??null,
    breakthroughs:engine?.breakthroughs?.total?.(actor)??null,
    technique:flag(actor,"technique"),ceAbility:flag(actor,"ceAbility"),limbs:flag(actor,"limbs")??{},soul:flag(actor,"soulAwareness")??0,
@@ -194,6 +194,51 @@ export function organizeNativeItems(app, root) {
   section => { section.dataset.method = "technique"; });
 }
 
+// Technique slots are level unlocks. They never spend dnd5e spell slots.
+export function techniqueShortcuts(actor, engine) {
+ const levels = new Map();
+ for (const item of docs(actor?.items)) {
+  const flags = item.flags?.[ID];
+  if (!flags?.technique || flags.reversal || flags.domainActivity || item.type !== "spell") continue;
+  levels.set(item.id, Number(flags.level) || 0);
+ }
+ return combatRows(actor, engine, new Set(levels.keys()))
+  .filter(row => row.direct && (row.summon || levels.get(row.itemId)))
+  .map(row => ({ ...row, level: levels.get(row.itemId) }))
+  .sort((a, b) => a.level - b.level);
+}
+
+function drawTechniqueShortcuts(panel, previous, app, actor, shortcuts) {
+ const labels = {
+  action: tr("Action", "Acción"), bonus: tr("Bonus action", "Acción adicional"),
+  free: tr("Free action", "Acción gratuita"), full: tr("Full turn", "Turno completo")
+ };
+ for (const [key, title] of [["summon", tr("Shikigami & summons", "Shikigamis e invocaciones")],
+                             ["slots", tr("Technique slots", "Habilidades por nivel · Slots")]]) {
+  const rows = shortcuts.filter(row => Boolean(row.summon) === (key === "summon"));
+  if (!rows.length) continue;
+  const section = el("details", "jjk-technique-shortcuts");
+  section.dataset.section = key;
+  section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? (key === "summon");
+  section.append(el("summary", "", `${title} (${rows.length})`));
+  for (const row of rows) {
+   const line = el("div", "jjk-technique-shortcut");
+   const description = el("div");
+   const cost = row.cost == null ? "" : `${row.cost}${row.variable ? "+" : ""} ${tr("CE", "EM")}`;
+   const level = row.level ? tr("Lv. ", "Nv. ") + row.level : "";
+   const meta = [level, labels[row.kind], row.range, cost].filter(Boolean).join(" · ");
+   description.append(el("strong", "", row.name), el("small", "", meta));
+   const run = button(row.allowed ? tr("Use", "Usar") : tr("Unavailable", "No disponible"),
+    event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
+   run.disabled = !row.allowed;
+   run.setAttribute("aria-label", run.textContent + " · " + row.name);
+   line.append(description, run);
+   section.append(line);
+  }
+  panel.append(section);
+ }
+}
+
 export function enhanceNativeSpellbook(app, root) {
  const actor = liveActor(app);
  const spells = root.querySelector('.tab[data-tab="spells"]');
@@ -206,13 +251,15 @@ export function enhanceNativeSpellbook(app, root) {
  const innate = spells.querySelector('.items-section[data-method="technique"]');
  const visibleInnate = new Set(Array.from(innate?.querySelectorAll("li.item[data-item-id]") ?? [], row => row.dataset.itemId));
  const entries = Object.entries(sections)
+  .filter(([key]) => key !== "summons")
   .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length)
   .map(([key, items]) => [key, key === "reversals" ? items.filter(item => !visibleInnate.has(item.id)) : items]);
  const activities = combatRows(actor, api(), new Set(entries.flatMap(([, items]) => items.map(item => item.id))))
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
  const storages = api()?.techniqueStorages?.(actor) ?? [];
- const signature = JSON.stringify([actor.uuid, canSync, activities, storages, ...entries.map(([key, items]) =>
+ const shortcuts = techniqueShortcuts(actor, api());
+ const signature = JSON.stringify([actor.uuid, canSync, shortcuts, activities, storages, ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
  if (previous?.dataset.signature === signature) return;
  const panel = el("section", "jjk-native-spellbook");
@@ -222,6 +269,8 @@ export function enhanceNativeSpellbook(app, root) {
   addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
   panel.append(tools);
  }
+ // Codex's shortcuts (summons and slot abilities with availability) replace the summons group; summonRows stays for data.
+ drawTechniqueShortcuts(panel, previous, app, actor, shortcuts);
  const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals",
   summons: tr("Slot abilities and summons", "Habilidades de slot e invocaciones") };
  const commands = {

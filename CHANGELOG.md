@@ -1,4 +1,10 @@
 # Changelog
+## 2.35.1 - Integración del PR #167 (Codex)
+- **Hechizos:** los accesos de Codex sustituyen al grupo de invocaciones de 2.35.0: *Shikigamis e invocaciones* y *Habilidades por nivel*, con nivel, tipo de acción, alcance, coste y botón *Usar* (o *No disponible*). Iconos propios del módulo.
+- **Vista previa del dominio:** eliges el token de origen, se dibuja el círculo en el mapa mientras decides y la modalidad *sin barrera* se elige antes de pagar. El radio y las casillas siguen la escala de la escena (175 pies = 52,5 m = 35 casillas de 1,5 m), y la ficha del dominio muestra el radio en las unidades de la escena.
+- **Configuración rápida:** comprueba si Sequencer, Token Magic FX y FXMaster están activos. El perfil de automatización completa desactiva la confirmación del jugador para transfigurar.
+- **Soul Multiplicity:** las criaturas elegidas se vuelven a comprobar justo antes de cobrar. Si la fusión no puede gastarlas, se devuelve la EM una sola vez. El Isómero sigue usando la ficha de la criatura fusionada más fuerte; el ajuste de PNJ de Codex no se incluye.
+
 ## 2.35.0 - Reserva fiable, Isómero, Object Transfiguration e invocaciones en Hechizos
 - **Idle Transfiguration:** con 32/33 y dos víctimas a la vez solo entra una; la otra avisa de reserva llena. El botón manual y la oferta solo convierten a una criatura que cayó por daño de tu Idle (antes valía cualquier PNJ a 0 PG).
 - **Panel:** la línea *Criaturas transfiguradas* muestra la reserva real (n/cupo) y abre la reserva; ya no tiene +/− que solo cambiaban la cifra. Si el contador antiguo no coincidía, se muestra como aviso.

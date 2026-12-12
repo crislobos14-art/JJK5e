@@ -179,6 +179,9 @@ export function createEnv({ settings: overrides = {} } = {}) {
   const Folder = { create: async (data) => { const f = { id: randomID(), ...data }; game.folders.set(f.id, f); return f; } };
 
   class Actor extends EmbeddedOwner {
+    static async deleteDocuments(ids) {
+      return Promise.all(ids.map(id => game.actors.get(id).delete()));
+    }
     static documentName = "Actor";
     constructor(data = {}) {
       const items = data.items ?? [];

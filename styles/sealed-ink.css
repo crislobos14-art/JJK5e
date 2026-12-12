@@ -432,6 +432,74 @@
 .jjk-native-spellbook details{border:1px solid var(--jjk-edge, currentColor);border-radius:4px;padding:4px 6px}
 .jjk-native-spellbook details > button{width:auto;margin-top:4px}
 .jjk-native-spellbook summary{cursor:pointer;font-weight:600}
+.jjk-native-spellbook .jjk-technique-shortcuts > summary {
+  padding: .35rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.jjk-native-spellbook .jjk-technique-shortcuts > summary::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline: .2rem .5rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--jjk-energy, currentColor);
+  mask: url("../icons/spellbook-slots.svg") center / contain no-repeat;
+}
+.jjk-native-spellbook .jjk-technique-shortcuts[data-section=summon] > summary::before {
+  mask-image: url("../icons/spellbook-summons.svg");
+}
+.jjk-sealed-sheet .jjk-technique-shortcuts[open] {
+  background: var(--jjk-card);
+  border-inline-start: 2px solid var(--jjk-energy);
+}
+.jjk-sealed-sheet .jjk-technique-shortcut small { color: var(--jjk-bone-2, #d8cddb); }
+.jjk-native-spellbook .jjk-technique-shortcut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .35rem;
+  border-top: 1px solid var(--jjk-edge, currentColor);
+}
+.jjk-native-spellbook .jjk-technique-shortcut > div {
+  flex: 1 1 11rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jjk-native-spellbook .jjk-technique-shortcut small { display: block; margin-top: .15rem; }
+.jjk-native-spellbook .jjk-technique-shortcut button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 2rem;
+  padding-inline: .75rem;
+}
+.jjk-sealed-sheet .jjk-native-spellbook button {
+  background: var(--jjk-ink);
+  color: var(--jjk-bone);
+  border: 1px solid var(--jjk-edge);
+  border-radius: .2rem;
+  font: inherit;
+  padding: .3rem .6rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.jjk-sealed-sheet .jjk-native-spellbook button + button { margin-inline-start: .25rem; }
+.jjk-sealed-sheet .jjk-native-spellbook .jjk-technique-shortcut button:enabled {
+  background: var(--jjk-energy);
+  color: var(--jjk-ink);
+  font-weight: 600;
+}
+.jjk-sealed-sheet .jjk-native-spellbook button:enabled:hover {
+  border-color: var(--jjk-bone);
+  cursor: pointer;
+}
+.jjk-native-spellbook :is(summary, button):focus-visible {
+  outline: 2px solid var(--jjk-bone, currentColor);
+  outline-offset: 2px;
+}
 .jjk-actor-workspace .jjk-workspace-content{max-height:min(32vh,260px);overflow:auto;overscroll-behavior:contain;padding:3px}
 /* ------------------------------------------------------------------ */
 /* Sealed Ink 2 — native D&D5e sheet re-theme through system tokens.   */

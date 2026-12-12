@@ -50,6 +50,10 @@ export function cleanRules(r = {}) {
 /** Rules of one summon activity: declared flags first, then the activity's own duration. */
 export function summonRules(item, activity) {
   const declared = item?.flags?.jjk5e?.summonRules?.[activity?.id] ?? {};
+  // Existing Soul Multiplicity items have an instantaneous utility activity.
+  if (activity?.id === "DkMPUGZUeB2uIync" && item?.flags?.jjk5e?.technique === "Idle Transfiguration") {
+    return cleanRules({ rounds: 10 });
+  }
   const dur = activity?.duration ?? {};
   const value = Number(dur.value) || 0;
   const fromDuration = dur.concentration ? 0 : dur.units === "round" ? value : dur.units === "minute" ? value * 10 : 0;

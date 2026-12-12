@@ -4,6 +4,12 @@
 
 Cada tarea tiene un Issue, una rama y un PR cuando hay cambios que revisar. Los relevos van en el Issue o PR. Las decisiones duraderas van en este archivo con el enlace que explica su contexto.
 
+## Técnicas, fichas y dominios en 2.34.2
+
+El contador de Idle se deriva de las criaturas de la reserva. Se conserva el dato antiguo para facilitar la vuelta atrás. La nota de Polymorphic Soul Isomer en V.6 indica duración y almas aportadas. Hasta verificar un bloque completo de estadísticas se utiliza un PNJ de mundo elegido por el DJ. La ficha de la víctima sigue siendo la base de las transfiguraciones normales. Las pruebas deben incluir cliente de jugador y DJ activo con y sin Midi-QOL.
+
+Los accesos de Hechizos usan las actividades originales y sus costes. La geometría de dominio se guarda en pies, se convierte al mostrarla o pasarla a píxeles y se asocia a la apertura y a la zona. La vista previa es local. Se mantienen los permisos de Foundry y el estilo se limita al módulo. Seguimiento en [#19](https://github.com/crislobos14-art/JJK5e/issues/19) y [#23](https://github.com/crislobos14-art/JJK5e/issues/23).
+
 ## Avisos de reacción al recibir daño
 
 El aviso de curación se abre tras confirmar el daño. Se aplica a las actividades con disparador de autocuración posterior al daño identificado en el reglamento. Las reacciones que reducen, redirigen o impiden el daño requieren su propio punto de intervención. [#75](https://github.com/crislobos14-art/JJK5e/issues/75)
@@ -279,3 +285,4 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - 2026-12-11 · 2.34: `transfigureTarget` devuelve `{ ok, reason, name, cap }` y la consulta técnica deja pasar objetos planos; "exists" cuenta como hecho. La reserva acepta el conjunto de uuids del lanzador (`transfigCasterIds`). La vista previa del dominio y la elección de Soul Multiplicity se muestran desde preUseActivity (síncrono): el primer uso pregunta y se detiene, la confirmación vuelve a usar la actividad. Interpretación: el doble del «touch damage» del dominio de Idle sigue siendo 10d10 (2 × la acción a nivel 18).
 - 2026-12-11 · 2.34.1: el estado de 0 PG automático solo se aplica en la transición >0 → 0 y retira también el Prone que dnd5e añade como rider. Expansiones gratuitas por descanso: flag `freeDomainUses` + usos del propio rasgo.
 - 2026-12-11 · 2.35.0: el Isómero (V.6 sin estadísticas propias) se construye con la ficha de la criatura fusionada de más PG máx.; no se inventan números. Las distancias JJK siguen en pies y se convierten una vez con el factor de dnd5e (`movementUnits[u].conversion`). Las altas de transfigurados de un lanzador se serializan.
+- 2026-12-11 · 2.35.1: al integrar #167 se mantiene el Isómero de 2.35.0 (ficha de la criatura fusionada más fuerte) en lugar del PNJ configurado por la mesa; los accesos de Hechizos y la vista previa del dominio son los de Codex.

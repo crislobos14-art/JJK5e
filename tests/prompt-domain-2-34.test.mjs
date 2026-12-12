@@ -50,6 +50,26 @@ test("D1: the preview stops the first use; cancelling keeps 30 CE, Expand reuses
   assert.equal(J.domainPreviewData(actor, act).radius, 175);
 });
 
+test("D1: cancelling an on-map preview destroys the overlay and leaves the scene untouched", async () => {
+  const { env, actor, act, uses } = await setup();
+  const scene = { id: "room", grid: { size: 100, distance: 1.5, units: "m" } };
+  const origin = { actor, center: { x: 90, y: 120 }, document: { parent: scene } };
+  let drawn, destroyed = 0;
+  env.context.canvas = { scene, tokens: { controlled: [origin] }, interface: { addChild: () => {} } };
+  env.context.PIXI = { Graphics: class {
+    circle(...args) { drawn = args; return this; }
+    fill() { return this; }
+    stroke() { return this; }
+    destroy() { destroyed++; }
+  } };
+  env.prompts.push(false);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", act, { scaling: 0 }, {}, {}), false);
+  await env.settle();
+  assert.deepEqual(drawn, [90, 120, 3500]);
+  assert.equal(destroyed, 1);
+  assert.equal(uses(), 0);
+});
+
 test("D2: incomplete domains preview 100 ft", async () => {
   const { J, actor, act } = await setup();
   act.item.flags.jjk5e.incompleteDomain = true;
