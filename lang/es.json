@@ -2774,7 +2774,7 @@
         "notSpirit": "{name} no es un espíritu maldito.",
         "tooStrong": "{name} debe estar a 0 PG o tener un VD menor que tu bonificador de competencia."
       },
-      "NeedTarget": "JJK 5e: Selecciona al espíritu maldito que quieres absorber.",
+      "NeedTarget": "JJK 5e: Selecciona un solo espíritu maldito visible a 120 pies o menos, con 0 PG o VD inferior a tu bonificador de competencia.",
       "Indigestion": "No consigues comerte a {name}: 2 niveles de agotamiento y daño necrótico.",
       "Absorbed": "{name} se convierte en un orbe: ya está en tu reserva.",
       "AbsorbedLater": "{name} se convierte en un orbe: podrás usarlo tras un descanso corto o largo.",

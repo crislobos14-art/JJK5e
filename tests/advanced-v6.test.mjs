@@ -7,6 +7,7 @@ import { projectionWalk } from "../scripts/jjk5e-hard-rules.mjs";
 test("V6 Amber replaces extra attacks with whole actions, preserving Extra Attack", async () => {
   const env = createEnv();
   await env.boot();
+  env.game.modules.get("midi-qol").active = false;
   const j = env.jjk;
   for (const [stage, actions, bonuses, attacks] of [[1,1,1,2],[2,1,1,3],[3,1,2,3],[4,2,2,2],[5,3,2,2]]) {
     const actor = env.addActor({items:[{name:"Extra Attack",type:"feat"}]});
@@ -29,6 +30,9 @@ test("V6 Amber replaces extra attacks with whole actions, preserving Extra Attac
       j.recordTurnActivity(strike,{});
     }
     assert.equal(j.actionGate(actor,strike),false);
+    env.game.modules.get("midi-qol").active = true;
+    assert.ok(j.actionGate(actor,action),"ordinary action tracking delegates to Midi");
+    env.game.modules.get("midi-qol").active = false;
     actor.effects.clear();
     assert.equal(j.extraAttacks(actor),1);
   }
@@ -97,4 +101,16 @@ test("Mimicry rechecks source eligibility after a dialog is opened", async () =>
   item.flags.jjk5e.level=1;
   item.flags.jjk5e.domainActivity="domain";
   assert.equal(env.jjk.validMimicrySelection(actor,plan),false);
+});
+
+test("A single absorption cannot consume two targets or ignore the proficiency threshold",async()=>{
+  const env=createEnv();
+  await env.boot();
+  const caster=env.addActor({});
+  const spirit=env.addActor({type:"npc",flags:{jjk5e:{curse:true}},system:{details:{cr:3}}});
+  const doc={uuid:"Token.target",actor:spirit};
+  env.game.user.targets=new Set([{document:doc},{document:doc}]);
+  assert.equal(env.jjk.selectedAbsorptionTarget(caster),null);
+  env.game.user.targets.clear();
+  assert.equal(env.jjk.selectedAbsorptionTarget(caster),null);
 });

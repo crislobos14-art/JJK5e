@@ -2774,7 +2774,7 @@
         "notSpirit": "{name} is not a cursed spirit.",
         "tooStrong": "{name} must be at 0 HP, or its CR must be below your proficiency bonus."
       },
-      "NeedTarget": "JJK 5e: Target the cursed spirit to absorb.",
+      "NeedTarget": "JJK 5e: Target one visible cursed spirit within 120 feet, at 0 HP or with CR below your proficiency bonus.",
       "Indigestion": "Failed to eat {name}: 2 exhaustion levels and necrotic damage.",
       "Absorbed": "{name} becomes an orb: it is in your reserve.",
       "AbsorbedLater": "{name} becomes an orb: you can use it after a short or long rest.",

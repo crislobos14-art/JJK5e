@@ -3936,6 +3936,15 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
+  if ([SPIRIT_ABSORB, SPIRIT_ABSORB_ACTION].includes(activity?.id) &&
+      activity.item?.flags?.jjk5e?.technique === "Cursed Spirit Manipulation") {
+    const target = selectedAbsorptionTarget(actor);
+    if (!target || (usageConfig?.jjk5eAbsorbTarget && usageConfig.jjk5eAbsorbTarget !== target.uuid)) {
+      ui.notifications.warn(t("Spirits.NeedTarget"));
+      return false;
+    }
+    if (usageConfig) usageConfig.jjk5eAbsorbTarget = target.uuid;
+  }
   if (activity?.id === UZUMAKI && actor?.type === "character" &&
       activity.item?.flags?.jjk5e?.technique === "Cursed Spirit Manipulation" &&
       !validUzumaki(actor, usageConfig?.jjk5eUzumaki)) return false;
@@ -20703,7 +20712,7 @@ GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => 
   if (!check.ok) { ui.notifications.warn(t(`Spirits.Why.${check.reason}`, { name: target.name })); return false; }
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === SPIRIT_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: SPIRIT_FOLDER, type: "Actor", color: "#3b1f4a" });
-  const data = spiritCopyData(target.toObject(), caster, { folder: folder.id, afterRest,
+  const data = spiritCopyData(target.toObject(), caster, { folder: folder.id, afterRest: afterRest || !!check.eatDC,
     infused: hasFeatureNamed(caster, "Curse Infused Spirits"), cemod: Math.max(0, ceMod(caster)) });
   const created = await docClass("Actor").create(data);
   if (!created) return false;
@@ -20754,9 +20763,20 @@ GM_EXTRA.releaseSpirits = async ({ actorUuid, ids = [] }) => {
 for (const a of ["absorbSpirit", "deploySpirit", "storeSpirit", "releaseSpirits"]) TECH_ACTIONS.add(a);
 
 /** Absorb the targeted spirits: eat above your level with a CON save; a failure costs 2 exhaustion and CR d12 necrotic. */
-async function absorbTargets(caster) {
-  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk).filter((d) => d?.actor);
-  if (!targets.length) return ui.notifications.warn(t("Spirits.NeedTarget"));
+function selectedAbsorptionTarget(caster) {
+  const targets = [...(game.user?.targets ?? [])];
+  const token = targets[0], doc = token?.document ?? token;
+  const spirit = doc?.actor;
+  if (targets.length !== 1 || !spirit || !caster || spirit.uuid === caster.uuid ||
+      token.visible === false || spirit.flags?.jjk5e?.cursedSpirit?.caster === caster.uuid ||
+      !tokenWithinFeet(caster.token ?? actorToken(caster), token, 120)) return null;
+  return spiritAbsorbable({cr:spirit.system?.details?.cr,hp:spirit.system?.attributes?.hp?.value,
+    prof:caster.system?.attributes?.prof,level:characterLevel(caster),isSpirit:isCursedSpiritData(spirit)}).ok ? doc : null;
+}
+async function absorbTargets(caster, selectedUuid) {
+  const selected = selectedUuid ? await fromUuid(selectedUuid).catch(() => null) : selectedAbsorptionTarget(caster);
+  if (!selected?.actor) return ui.notifications.warn(t("Spirits.NeedTarget"));
+  const targets = [selected];
   const perfect = hasFeatureNamed(caster, "Perfect Control");
   for (const tk of targets) {
     const target = tk.actor;
@@ -20767,7 +20787,8 @@ async function absorbTargets(caster) {
     if (check.eatDC) {
       const rolls = await caster.rollSavingThrow?.({ ability: "con", target: check.eatDC });
       const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
-      if (!(total >= check.eatDC)) {
+      if (!Number.isFinite(total)) return;
+      if (total < check.eatDC) {
         const cr = Math.max(1, Math.ceil(crValue(target.system?.details?.cr)));
         const r = await new Roll(`${cr}d12`).evaluate();
         await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor: caster }), flavor: t("Spirits.Indigestion", { name: esc(target.name) }) });
@@ -20875,7 +20896,7 @@ for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "de
 Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || activity?.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
-  if (activity.id === SPIRIT_ABSORB || activity.id === SPIRIT_ABSORB_ACTION) absorbTargets(actor).catch((err) => reportError("cursed spirits", err));
+  if (activity.id === SPIRIT_ABSORB || activity.id === SPIRIT_ABSORB_ACTION) absorbTargets(actor, usageConfig?.jjk5eAbsorbTarget).catch((err) => reportError("cursed spirits", err));
   else if (activity.id === SPIRIT_SUMMON_BONUS) openSpiritReserve(actor)?.catch?.((err) => reportError("cursed spirits", err));
   else if (activity.id === UZUMAKI && usageConfig?.jjk5eUzumaki?.length) {
     const ids = usageConfig.jjk5eUzumaki;
