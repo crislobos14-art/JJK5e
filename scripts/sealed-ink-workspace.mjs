@@ -134,15 +134,16 @@ export function spellbookSections(actor, engine) {
  */
 export function summonRows(actor, roster = null) {
  const L = (en, es) => tr(en, es);
- return docs(actor?.items).flatMap(item => summonActivities(item).map(a => {
+ return docs(actor?.items).filter(i => i.flags?.[ID]).flatMap(item => summonActivities(item).filter(a => !a.isHidden).map(a => {
   const cost = Number(item.flags?.[ID]?.ceCosts?.[a.id ?? a._id]);
   const act = a.activation?.type ?? "";
   const range = a.range?.units === "self" ? L("Self", "Uno mismo") : a.range?.value ? `${a.range.value} ${a.range.units ?? "ft"}` : "";
-  const perDog = /Divine Dogs/i.test(item.name);
+  const perDog = /Divine Dogs/i.test(item.flags?.[ID]?.originalName ?? item.name);
   const costText = Number.isFinite(cost) ? (cost === 0 ? L("free", "gratis") : perDog ? L(`${cost} CE (1 per dog)`, `${cost} EM (1 por perro)`) : L(`${cost} CE`, `${cost} EM`)) : "";
-  const full = roster && roster.limit !== null && roster.out >= roster.limit;
+  const tracked = item.flags?.[ID]?.technique === "Ten Shadows" && roster && roster.limit != null;
+  const full = tracked && roster.out >= roster.limit;
   return { itemId: item.id, activityId: a.id ?? a._id, name: a.name || item.name, item: item.name, activation: act, range, cost: costText,
-   available: !full, availability: roster && roster.limit !== null ? L(`Out ${roster.out}/${roster.limit}`, `Fuera ${roster.out}/${roster.limit}`) : "" };
+   available: a.canUse !== false && !full, availability: tracked ? L(`Out ${roster.out}/${roster.limit}`, `Fuera ${roster.out}/${roster.limit}`) : "" };
  }));
 }
 

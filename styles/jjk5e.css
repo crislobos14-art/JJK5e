@@ -879,3 +879,19 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
   font-weight: bold;
   font-variant-numeric: tabular-nums;
 }
+
+/* Career: keep the optional work tab readable in a narrow sheet. */
+.jjk5e-ui.jjk5e-career .jjk-tabs { flex-wrap: wrap; }
+.jjk5e-ui.jjk5e-career .jjk-tabs button { flex-basis: 6rem; }
+.jjk5e-career .jjk-work-summary, .jjk5e-career .jjk-income li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .8rem;
+  justify-content: space-between;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.jjk5e-career .jjk-work-summary button { width: auto; min-height: 2rem; }
+.jjk5e-career .jjk-work-summary strong { color: var(--jjk-bone, currentColor); font-size: 1.25rem; }
+.jjk5e-career .jjk-income small { flex: 1 1 100%; }

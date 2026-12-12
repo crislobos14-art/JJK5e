@@ -205,7 +205,7 @@ test("Yearly Progression: GM only, at most four times; a cancelled choice is not
 test("Ways to Make Money: minimum wage capped at $500; Reverse Technique Prodigy earns $10,000 a week", async () => {
   const { env, actor, J } = await setup({ moneyRules: true }, [POOL, { name: "Reverse Technique Prodigy", type: "feat" }]);
   actor.getFlag("jjk5e", "technique");
-  env.prompts.push("wage", 900);
+  env.prompts.push("wage", { hours: 40, pay: 900 });
   await J.workWeek(actor);
   assert.equal(actor.getFlag("jjk5e", "money"), 500);
   env.prompts.push("special");

@@ -3,7 +3,18 @@
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
 Content is in English, as in the original document.
 
-**Current version: 2.35.1** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
+**Current version: 2.35.2** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
+
+## Work, missions and inventory in 2.35.2
+
+The GM can enable **Ways to Make Money** in the JJK optional rules. Select your character and open
+**Sorcerer Career** (Alt+C) → **Work** to record jobs and review the balance and last 50 transactions.
+The GM sets weekly pay and tracks which in-game week is being paid. Tool Maker sales use the item's
+current price and remove one unit. Successful promotion trials require a grade 1 escort.
+
+Back up your world before using **Update automation** on existing characters. Test the revised
+Shikigami Feed, Curse Detector and Lesser Warding Talisman on a copy first.
+See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ## What's new in 2.33
 

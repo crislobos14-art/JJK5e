@@ -1479,8 +1479,13 @@ function combatInteractionActivity(actor, activity) {
   const level = Number(actor.system?.details?.level);
   const required = Number(activity.item.flags?.jjk5e?.activityLevel?.[activity.id]);
   const summon = activity.type === "summon";
-  const hasLevel = !(level > 0 && required > level);
-  const allowed = hasLevel && actionGate(actor, activity) && (!secondaryDomain || canUseDomainActivity(actor, activity))
+  const min = Number(activity.item.flags?.jjk5e?.activityMinLevel?.[activity.id]);
+  const hasLevel = !(level > 0 && required > level) &&
+    !(min && actor.type === "character" && (techniqueLevel(actor) || characterLevel(actor)) < min);
+  const flags = activity.item.flags?.jjk5e;
+  const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
+  const allowed = hasLevel && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
+    && actionGate(actor, activity) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE") });
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
@@ -1730,6 +1735,7 @@ function registerActivityHooks() {
   });
   Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     if (!corruptionAllowsActivity(activity)) return false;
+    if (!canRefillDetector(activity)) { ui.notifications.warn(t("Notify.DetectorFull")); return false; }
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
     // the module gates them itself (flags.jjk5e.activityLevel.<activityId> = level). NPCs have no level: no gate.
     const need = Number(activity.item?.flags?.jjk5e?.activityLevel?.[activity.id]) || 0;
@@ -2058,6 +2064,12 @@ function registerActivityHooks() {
       await chat(actor, `<p><strong>${t("Domain.SureHit")}</strong> — ${activity.type === "attack"
         ? t("Domain.SureHitAttack") : t("Domain.SureHitSave")}</p>`);
     }
+    if (item?.flags?.jjk5e?.detectorRefill === activity.id && actor?.isOwner && activity.id) {
+      // dnd5e can pass a temporary usage clone. Persist the recharge on the owned item.
+      await actor.items.get(item.id)?.update({ "system.uses.spent": 0 });
+    }
+    const feed = item?.flags?.jjk5e?.feedAdvantage?.[activity.id];
+    if (feed && actor?.isOwner) await applyFeedBenefit(actor, item, feed);
     await applySpellSelfBuff(actor, item, activity);
     await applyTokenSwap(actor, selection);
   });
@@ -2482,6 +2494,36 @@ function restoreBodyCloneMaximum(actor, info) {
     { jjk5eBodyClone: true });
 }
 
+function canRefillDetector(activity) {
+  if (!activity?.id || activity.item?.flags?.jjk5e?.detectorRefill !== activity.id) return true;
+  const actor = activity.actor ?? activity.item.actor;
+  const current = actor?.items?.get(activity.item.id);
+  if (!current) return false;
+  const maximum = Number(current.system?.uses?.max) || Number(actor.system?.attributes?.prof);
+  return maximum > 0 && Number(current.system?.uses?.spent) >= maximum;
+}
+
+async function applyFeedBenefit(actor, item, mode) {
+  if (!["minute", "once"].includes(mode)) return;
+  const kind = mode === "once" ? "feedNext" : "feedMinute";
+  const old = kindEffect(actor, kind);
+  const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
+    name: item.name, img: item.img, transfer: false, disabled: false,
+    duration: mode === "minute" ? { rounds: 10, seconds: 60 } : {},
+    changes: ["attack.all", "skill.all"].map(key => ({ key: "flags.midi-qol.advantage." + key, mode: 0, value: "1" })),
+    flags: { jjk5e: { kind } }
+  })]);
+  if (created && old) await safeDelete(old);
+}
+// Only a completed roll consumes the grade 2 benefit. Cancelling leaves the effect in place.
+for (const hook of ["dnd5e.rollAttackV2", "dnd5e.rollSkillV2"]) Hooks.on(hook, (rolls, config) => {
+  const subject = config?.subject;
+  const actor = subject?.actor ?? subject?.item?.actor ?? subject;
+  if (!rolls?.length || !actor?.isOwner || !actor.effects) return;
+  const benefit = kindEffect(actor, "feedNext");
+  if (benefit && liveWard(benefit)) safeDelete(benefit).catch(err => reportError("shikigami feed", err));
+});
+
 /** Apply narrowly defined, verifiable self buffs. Unknown effects remain GM decisions. */
 async function applySpellSelfBuff(actor, item, activity) {
   const spec = item?.flags?.jjk5e?.selfBuffs?.[activity?.id];
@@ -2493,6 +2535,10 @@ async function applySpellSelfBuff(actor, item, activity) {
     /^system\.attributes\.(?:ac\.bonus|movement\.(?:walk|fly|swim|climb|burrow))$/.test(c.key) &&
     ["multiply", "add", "override"].includes(c.type) && Number.isFinite(Number(c.value)));
   if (!changes.length) return;
+  // V.6 Flowing Red Scale and Golden Week. These advantages also work for already-owned copies.
+  const advantages = activity.id === "SBbp4UPlSVhFiioL" ? ["save.dex", "check.str"] :
+    activity.id === "egehxj5u7W8TYE5K" ? ["save.dex"] : [];
+  for (const key of advantages) changes.push({ key: "flags.midi-qol.advantage.ability." + key, type: "custom", value: "1" });
   const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
     name: item.name, img: item.img, transfer: false, disabled: false,
     duration: { rounds: Number(spec.rounds) || 10 },
@@ -2501,8 +2547,9 @@ async function applySpellSelfBuff(actor, item, activity) {
   })]);
   if (!created) return;
   for (const effect of original) await safeDelete(effect);
-  if (spec.manual) await chat(actor,
-    `<p><strong>${esc(item.name)} — ${t("Common.Reminder")}</strong></p><p>${esc(spec.manual)}</p>`);
+  const reminder = advantages.length ? spec.manual?.replace(/^Advantage on Dexterity saving throws[^.]*\.\s*/i, "") : spec.manual;
+  if (reminder) await chat(actor,
+    `<p><strong>${esc(item.name)} — ${t("Common.Reminder")}</strong></p><p>${esc(reminder)}</p>`);
 }
 
 /* -------------------------------------------- */
@@ -3856,6 +3903,7 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
   if (SOUL_FUSION.has(activity?.id) && actor?.type === "character" && setting("transfiguredCreatures")) {
     const plan = actor.getFlag(MODULE_ID, "soulFusion");
@@ -9337,22 +9385,28 @@ function getCareer(actor) {
   return c;
 }
 
-async function saveCareer(actor, career, note = null) {
+async function saveCareer(actor, career, note = null, changes = {}) {
   if (note) career.history.unshift({ time: Date.now(), text: note });
   career.history = career.history.slice(0, 30);
-  await actor.setFlag(MODULE_ID, "career", career);
+  await actor.update({ ...changes, "flags.jjk5e.career": career });
   refreshCareerApps(actor);
 }
 
 
+const recommenderKey = value => String(value ?? "").normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+function recommendationCount(actor, c) {
+  const teacher = recommenderKey(teacherOf(actor)?.name);
+  return new Set(c.recs.map(r => recommenderKey(r.name)).filter(name => name && name !== teacher)).size;
+}
 function promotionStatus(actor) {
   const c = getCareer(actor);
   const target = nextGrade(c.grade);
   if (target === c.grade) return { target: null, ready: false, steps: [] };
   if (!needsTrials(c.grade)) return { target, ready: true, steps: [] };
-  const passed = c.trials.filter((x) => x.result === "pass").length;
+  const passed = new Set(c.trials.filter(x => x.result === "pass" && x.mission).map(x => x.mission)).size;
+  const recs = recommendationCount(actor, c);
   const steps = [
-    { label: t("Career.StepRecs", { n: Math.min(c.recs.length, 2) }), done: c.recs.length >= 2 },
+    { label: t("Career.StepRecs", { n: Math.min(recs, 2) }), done: recs >= 2 },
     { label: t("Career.StepSemi", { grade: gradeLabel(target) }), done: c.semi },
     { label: t("Career.StepTrials", { n: Math.min(passed, 3) }), done: passed >= 3 }
   ];
@@ -9364,15 +9418,19 @@ async function addRecommendation(actor) {
   const name = await promptField(t("Career.AddRec"), `<p>${t("Career.RecHint")}</p><input type="text" name="rec" style="width:100%">`, "rec");
   if (!name?.trim()) return;
   const teacher = teacherOf(actor);
-  if (teacher && normName(teacher.name) === normName(name)) return ui.notifications.warn(t("Career.TeacherNoRec", { teacher: teacher.name }));
-  const c = getCareer(actor);
-  c.recs.push({ name: name.trim() });
-  await saveCareer(actor, c, t("Career.LogRec", { name: name.trim() }));
+  if (teacher && recommenderKey(teacher.name) === recommenderKey(name)) return ui.notifications.warn(t("Career.TeacherNoRec", { teacher: teacher.name }));
+  return queueCE(actor, async () => {
+    const c = getCareer(actor);
+    if (c.recs.some(r => recommenderKey(r.name) === recommenderKey(name))) return ui.notifications.warn(t("Career.RepeatedRec"));
+    c.recs.push({ name: name.trim() });
+    await saveCareer(actor, c, t("Career.LogRec", { name: name.trim() }));
+  });
 }
 
 async function setSemi(actor) {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
   const c = getCareer(actor);
+  if (!needsTrials(c.grade) || c.semi || recommendationCount(actor, c) < 2) return false;
   c.semi = true; c.trials = [];
   const label = t("Career.SemiOf", { grade: gradeLabel(nextGrade(c.grade)) });
   await saveCareer(actor, c, label);
@@ -9491,8 +9549,10 @@ async function generateMission(opts = {}) {
     ({ grade, actors, trial } = res);
     opts.curse = res.curse;
   }
-  actors ??= [];
-  const [lo, hi] = MISSION_PAY[grade] ?? MISSION_PAY[4];
+  actors = [...new Map((actors ?? []).filter(a => a?.uuid).map(a => [a.uuid, a])).values()];
+  grade = String(grade);
+  if (!GRADES.includes(grade)) return null;
+  const [lo, hi] = MISSION_PAY[grade];
   const reward = Math.round((lo + Math.random() * (hi - lo)) / 100) * 100;
   const m = { id: newId(), grade, trial: !!trial, status: "active", reward,
     place: L(pick(MISSION_TABLES.place)), curse: L(pick(MISSION_TABLES.curse)),
@@ -9516,11 +9576,16 @@ async function generateMission(opts = {}) {
       pages: [{ name: t("Mission.Title"), type: "text", text: { content: html } }], flags: { jjk5e: { mission: m.id } } });
     m.journal = je?.uuid ?? null;
   } catch (err) { log("mission journal", err); }
-  for (const a of actors) {
+  // Keep the twist in the GM journal and whisper, never in the player-owned actor.
+  const { twist: _twist, ...brief } = m;
+  const mentor = actors.find(a => getCareer(a).grade === "1");
+  for (const a of actors) await queueCE(a, async () => {
     const c = getCareer(a);
-    c.missions.unshift({ ...m });
+    const candidate = m.trial && c.semi && needsTrials(c.grade);
+    c.missions.unshift({ ...brief, trial: !!candidate, trialGrade: candidate ? c.grade : null,
+      mentor: candidate && mentor ? mentor.name : null });
     await saveCareer(a, c, t("Career.LogMission", { title: m.title }));
-  }
+  });
   const ChatMessage = docClass("ChatMessage");
   await ChatMessage.create({ content: `<div class="jjk5e-card"><h3><i class="fas fa-scroll"></i> ${esc(m.title)}</h3>${html}</div>`,
     whisper: game.users?.filter?.((u) => u.isGM).map((u) => u.id) ?? [] });
@@ -9530,15 +9595,36 @@ async function generateMission(opts = {}) {
 async function resolveMission(actor, id, result) {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
   const c = getCareer(actor);
-  const m = c.missions.find((x) => x.id === id);
-  if (!m || m.status !== "active") return;
-  m.status = result === "pass" ? "done" : "failed";
-  if (m.trial && c.semi) c.trials.push({ mission: m.id, result });
-  let note = t(result === "pass" ? "Career.LogDone" : "Career.LogFailed", { title: m.title });
-  if (result === "pass") note += ` (${fmtMoney(m.reward)})`;
-  await saveCareer(actor, c, note);
-  if (result === "pass" && optOn("moneyRules")) await addMoney(actor, m.reward, m.title);
-  await chat(actor, `<p><i class="fas fa-scroll"></i> ${esc(note)}</p>`);
+  if (!["pass", "fail"].includes(result)) return false;
+  const initial = c.missions.find(x => x.id === id && x.status === "active");
+  if (!initial) return false;
+  let mentor = initial.mentor;
+  if (result === "pass" && initial.trial && c.semi && (!initial.trialGrade || initial.trialGrade === c.grade) && !mentor) {
+    mentor = (await promptField(t("Mission.Trial"), `<label>${t("Mission.Mentor")}<input type="text" name="mentor" maxlength="80"></label>`, "mentor"))?.trim();
+    if (!mentor) return false;
+  }
+  return queueCE(actor, async () => {
+    const career = getCareer(actor);
+    const m = career.missions.find(row => row.id === id);
+    if (!m || m.status !== "active" || !game.user.isGM) return false;
+    const pass = result === "pass";
+    const reward = Number(m.reward);
+    if (pass && (!Number.isFinite(reward) || reward < 0)) return false;
+    m.status = pass ? "done" : "failed";
+    if (m.trial && career.semi && (!m.trialGrade || m.trialGrade === career.grade) &&
+        !career.trials.some(row => row.mission === id)) {
+      if (pass && !mentor) return false;
+      m.mentor = mentor || null;
+      career.trials.push({ mission: m.id, result, mentor: m.mentor });
+    }
+    let note = t(pass ? "Career.LogDone" : "Career.LogFailed", { title: m.title });
+    if (pass) note += ` (${fmtMoney(reward)})`;
+    const payout = pass && optOn("moneyRules") ? moneyChanges(actor, reward, m.title, { mission: id }) : {};
+    await saveCareer(actor, career, note, payout);
+    if (getCareer(actor).missions.find(row => row.id === id)?.status !== m.status) return false;
+    await chat(actor, `<p><i class="fas fa-scroll"></i> ${esc(note)}</p>`);
+    return true;
+  });
 }
 
 /* ---- Apps ---- */
@@ -9922,7 +10008,8 @@ function makeCareerClass() {
       position: { width: 540, height: "auto" },
       actions: {
         careerTab: function (ev, el) { if (this.tab === el.dataset.tab) return; this.tab = el.dataset.tab; this._focusTab = true; this.render(); },
-        rec: function () { addRecommendation(this.actor); },
+        rec: function () { return addRecommendation(this.actor); },
+        workWeek: function () { return workWeek(this.actor); },
         semi: function () { setSemi(this.actor); },
         promote: function () { return promote(this.actor, 1); },
         overrideGrade: function () { return overridePromotion(this.actor); },
@@ -9950,12 +10037,13 @@ function makeCareerClass() {
     };
     get title() { return `${t("Career.Title")} — ${this.actor?.name ?? ""}`; }
     async _renderHTML() {
-      const tab = this.tab ?? "grade";
+      const showWork = this.actor.isOwner && optOn("moneyRules");
+      const tab = this.tab === "work" && !showWork ? "grade" : this.tab ?? "grade";
       const c = getCareer(this.actor);
       const gm = game.user.isGM;
-      const icons = { grade: "fa-medal", missions: "fa-scroll", rep: "fa-scale-balanced" };
+      const icons = { grade: "fa-medal", missions: "fa-scroll", rep: "fa-scale-balanced", work: "fa-coins" };
       const active = (c.missions ?? []).filter((m) => m.status === "active").length;
-      const tabs = ["grade", "missions", "rep"].map((k) => `<button type="button" role="tab" data-action="careerTab" data-tab="${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? "active" : ""}"><i class="fas ${icons[k]}"></i> ${t(`Career.Tab.${k}`)}${k === "missions" && active ? ` <span class="jjk-count">${active}</span>` : ""}</button>`).join("");
+      const tabs = ["grade", "missions", "rep", ...(showWork ? ["work"] : [])].map((k) => `<button type="button" role="tab" data-action="careerTab" data-tab="${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? "active" : ""}"><i class="fas ${icons[k]}"></i> ${t(`Career.Tab.${k}`)}${k === "missions" && active ? ` <span class="jjk-count">${active}</span>` : ""}</button>`).join("");
       let body = "";
       if (tab === "grade") {
         const st = promotionStatus(this.actor);
@@ -9966,11 +10054,23 @@ function makeCareerClass() {
           ${c.recs.length ? `<p><strong>${t("Career.Recs")}:</strong> ${c.recs.map((r) => esc(r.name)).join(", ")}</p>` : ""}
           <p class="hint">${t("Career.RecRule")}</p>
           ${gm ? `<div class="btns">${st.steps.length ? `<button type="button" data-action="rec"><i class="fas fa-signature"></i> ${t("Career.AddRec")}</button>
-            <button type="button" data-action="semi" ${c.recs.length >= 2 && !c.semi ? "" : "disabled"}>${t("Career.MakeSemi")}</button>` : ""}
+            <button type="button" data-action="semi" ${recommendationCount(this.actor, c) >= 2 && !c.semi ? "" : "disabled"}>${t("Career.MakeSemi")}</button>` : ""}
             <button type="button" data-action="promote" ${st.ready ? "" : "disabled"}><i class="fas fa-angles-up"></i> ${t("Career.Promote")}</button>
             ${st.target && !st.ready ? `<button type="button" data-action="overrideGrade"><i class="fas fa-medal"></i> ${t("Career.Override")}</button>` : ""}
             <button type="button" data-action="demote" data-tooltip="${t("Career.Demote")}" aria-label="${t("Career.Demote")}"><i class="fas fa-angles-down" aria-hidden="true"></i></button></div>` : ""}
           <h4>${t("Career.History")}</h4><ul class="jjk-history">${c.history.map((h) => `<li>${esc(h.text)}</li>`).join("") || "<li>—</li>"}</ul>`;
+      } else if (tab === "work") {
+        const rows = workHistory(this.actor).map(entry => {
+          const hours = entry.hours ? ` · ${Number(entry.hours)} h` : "";
+          const sign = entry.delta > 0 ? "+" : "";
+          return `<li><span>${esc(entry.why)}${hours}</span><strong>${sign}${fmtMoney(entry.delta)}</strong>
+            <small>${t("Opt.Money.Balance")} ${fmtMoney(entry.balance)}</small></li>`;
+        });
+        body = `<div class="jjk-work-summary"><div>${t("Opt.Money.Balance")} <strong>${fmtMoney(money(this.actor))}</strong></div>
+          <button type="button" data-action="workWeek"><i class="fas fa-coins"></i> ${t("Opt.Money.Work")}</button></div>
+          <p class="hint">${t("Opt.Money.Guide")}</p>
+          <h4>${t("Opt.Money.History")}</h4>
+          <ol class="jjk-history jjk-income">${rows.join("") || `<li>${t("Opt.Money.Empty")}</li>`}</ol>`;
       } else if (tab === "missions") {
         body = (gm ? `<div class="btns"><button type="button" data-action="mission"><i class="fas fa-dice"></i> ${t("Mission.ForActor")}</button>
           <button type="button" data-action="missionFull"><i class="fas fa-users"></i> ${t("Mission.Generate")}</button></div>` : "")
@@ -9978,7 +10078,7 @@ function makeCareerClass() {
               ? `<button type="button" class="jjk-mission-open" data-action="open" data-uuid="${m.journal}" title="${t("Mission.Open")}"><strong>${esc(m.title)}</strong> <i class="fas fa-book-open jjk-open-hint" aria-hidden="true"></i></button>`
               : `<strong>${esc(m.title)}</strong>`}
             <span class="jjk-chip">${t(`Mission.Status.${m.status}`)}</span>${m.trial ? ` <span class="jjk-chip on">${t("Mission.Trial")}</span>` : ""}
-            <br><span class="hint">${t("Mission.Reward")}: ${fmtMoney(m.reward)}</span>
+            <br><span class="hint">${t("Mission.Reward")}: ${fmtMoney(m.reward)}${m.mentor ? ` · ${t("Mission.Escort")} ${esc(m.mentor)}` : ""}</span>
             ${gm && m.status === "active" ? `<div class="btns"><button type="button" data-action="pass">${t("Mission.Pass")}</button>
               <button type="button" data-action="fail">${t("Mission.Fail")}</button></div>` : ""}</li>`).join("") || `<li class="hint">${t("Mission.None")}</li>`}</ul>`;
       } else {
@@ -16360,45 +16460,126 @@ async function checkRepetitive(item) {
 
 /* ---- Money (Ways to Make Money) ---- */
 
-const money = (actor) => Number(actor?.getFlag?.(MODULE_ID, "money")) || 0;
-async function addMoney(actor, n, why) {
-  if (!actor?.isOwner || !n) return;
-  await actor.setFlag(MODULE_ID, "money", Math.max(0, money(actor) + n));
-  await chat(actor, `<p><i class="fas fa-sack-dollar"></i> ${esc(actor.name)}: ${n > 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} `
+function money(actor) {
+  const balance = Number(actor?.getFlag?.(MODULE_ID, "money"));
+  return Number.isFinite(balance) && balance >= 0 ? balance : 0;
+}
+function workHistory(actor) {
+  const entries = actor.getFlag(MODULE_ID, "workHistory");
+  return Array.isArray(entries) ? entries : [];
+}
+function moneyChanges(actor, delta, why, details = {}) {
+  const cents = Math.round((money(actor) + delta) * 100);
+  if (!Number.isFinite(delta) || !Number.isSafeInteger(cents) || cents < 0) throw new RangeError("Invalid JJK balance");
+  const entry = { ...details, delta, balance: cents / 100, why, time: Date.now() };
+  return { "flags.jjk5e.money": entry.balance, "flags.jjk5e.workHistory": [entry, ...workHistory(actor)].slice(0, 50) };
+}
+async function postIncome(actor, n, why) {
+  await chat(actor, `<p><i class="fas fa-sack-dollar"></i> ${esc(actor.name)}: +${fmtMoney(n)} `
     + `<em>(${esc(why)})</em> → ${fmtMoney(money(actor))}</p>`);
 }
+async function addMoney(actor, n, why, details = {}) {
+  if (!actor?.isOwner || !Number.isFinite(n) || n <= 0 || !optOn("moneyRules")) return false;
+  return queueCE(actor, async () => {
+    const changes = moneyChanges(actor, n, why, details);
+    await actor.update(changes);
+    if (money(actor) !== changes["flags.jjk5e.money"]) return false;
+    await postIncome(actor, n, why);
+    return true;
+  });
+}
 const TOOL_MULT = { 4: 1, 3: 10, 2: 25, 1: 50 };
-
+function saleQuote(item, grade) {
+  if (!["weapon", "equipment"].includes(item?.type) || !Object.hasOwn(TOOL_MULT, grade)) return null;
+  const quantity = Number(item.system.quantity ?? 1);
+  const price = item.system.price;
+  const rates = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
+  const dollars = Number(price?.value) * rates[price?.denomination ?? "gp"];
+  const value = Math.round(dollars * TOOL_MULT[grade] * 100) / 100;
+  if (!Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isFinite(value) || value <= 0) return null;
+  return { quantity, value };
+}
+async function sellOne(actor, item, grade, quote) {
+  return queueCE(actor, async () => {
+    const current = actor.items.get(item.id);
+    const fresh = saleQuote(current, grade);
+    if (!actor.isOwner || !hasItem(actor, /^Tool Maker/) || !optOn("moneyRules") || !fresh ||
+        fresh.quantity !== quote.quantity || fresh.value !== quote.value || current !== item) {
+      return ui.notifications.warn(t("Opt.Money.Stale"));
+    }
+    const label = t("Opt.Money.Tool") + " · " + item.name;
+    const changes = moneyChanges(actor, fresh.value, label, { grade });
+    const data = item.toObject();
+    const single = fresh.quantity === 1;
+    if (single) await actor.deleteEmbeddedDocuments("Item", [item.id]);
+    else await item.update({ "system.quantity": fresh.quantity - 1 });
+    if (single ? actor.items.has(item.id) : item.system.quantity !== fresh.quantity - 1) return false;
+    try {
+      await actor.update(changes);
+      if (money(actor) !== changes["flags.jjk5e.money"]) throw new Error("Balance was not updated");
+    } catch (error) {
+      if (money(actor) !== changes["flags.jjk5e.money"]) {
+        if (single) await actor.createEmbeddedDocuments("Item", [data], { keepId: true });
+        else await item.update({ "system.quantity": fresh.quantity });
+      }
+      throw error;
+    }
+    await postIncome(actor, fresh.value, label);
+    return true;
+  });
+}
+const WORK_PENDING = new Set();
+const fixedJob = actor => hasItem(actor, /^(Reverse Technique Prodigy|Mastered Reverse Technique)$/i);
+const specialJob = actor => !!actor.getFlag(MODULE_ID, "technique") || hasRCT(actor) || fixedJob(actor);
 async function workWeek(actor) {
   actor = requireActor(actor);
-  if (!actor?.isOwner) return;
-  const special = !!actor.getFlag(MODULE_ID, "technique") || hasRCT(actor);
+  if (!actor?.isOwner || !optOn("moneyRules") || WORK_PENDING.has(actor.uuid)) return;
+  WORK_PENDING.add(actor.uuid);
+  try { return await chooseWork(actor); }
+  finally { WORK_PENDING.delete(actor.uuid); }
+}
+async function chooseWork(actor) {
+  const special = specialJob(actor);
   const choice = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Opt.moneyRules.Name") }, rejectClose: false,
     content: `<p>${t("Opt.Money.Prompt")}</p>`, buttons: [
       { action: "wage", label: t("Opt.Money.Wage"), default: true },
       ...(special ? [{ action: "special", label: t("Opt.Money.Special") }] : []),
       ...(hasItem(actor, /^Tool Maker/) ? [{ action: "tool", label: t("Opt.Money.Tool") }] : [])] });
+  if (!actor.isOwner || !optOn("moneyRules")) return;
   if (choice === "wage") {
-    const n = await promptNumber(t("Opt.Money.Wage"), t("Opt.Money.WageHint"), 300);
-    if (n) await addMoney(actor, clamp(n, 0, 500), t("Opt.Money.Wage"));
-  } else if (choice === "special") {
-    if (hasItem(actor, /^(Reverse Technique Prodigy|Mastered Reverse Technique)$/)) return addMoney(actor, 10000, t("Opt.Money.Special"));
-    const r = await new Roll(`${Math.max(1, ceMod(actor))}d4 * 100`).evaluate();
+    const res = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { title: t("Opt.Money.Wage"), resizable: true },
+      content: `<label>${t("Opt.Money.Job")}<input name="job" type="text" maxlength="80"></label>
+        <label>${t("Opt.Money.Hours")}<input name="hours" type="number" min="10" max="40" value="20" required></label>
+        <label>${t("Opt.Money.WageHint")}<input name="pay" type="number" min="80" max="500" value="300" required></label>`,
+      ok: { label: t("Common.OK"), callback: (_e, b) => {
+        const f = b.form.elements;
+        return { pay: f.pay.valueAsNumber, hours: f.hours.valueAsNumber, job: f.job.value.trim().slice(0, 80) };
+      } } });
+    if (!res) return;
+    const { pay, hours, job } = res;
+    if (!Number.isFinite(pay) || pay <= 0 || !Number.isFinite(hours) || hours < 10 || hours > 40) {
+      return ui.notifications.warn(t("Opt.Money.Invalid"));
+    }
+    return addMoney(actor, clamp(pay, 80, 500), job || t("Opt.Money.Wage"), { hours });
+  } else if (choice === "special" && specialJob(actor)) {
+    if (fixedJob(actor)) return addMoney(actor, 10000, t("Opt.Money.Special"));
+    const dice = ceMod(actor);
+    if (dice < 1) return ui.notifications.warn(t("Opt.Money.NoDice"));
+    const r = await new Roll(`${dice}d4 * 100`).evaluate();
     await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Opt.Money.Special") });
     await addMoney(actor, r.total, t("Opt.Money.Special"));
-  } else if (choice === "tool") {
-    const items = actor.items.filter((i) => ["weapon", "equipment"].includes(i.type));
-    if (!items.length) return;
+  } else if (choice === "tool" && hasItem(actor, /^Tool Maker/)) {
+    const items = actor.items.filter(i => saleQuote(i, "4"));
+    if (!items.length) return ui.notifications.warn(t("Opt.Money.NoPrice"));
     const res = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Opt.Money.Tool") }, rejectClose: false,
-      content: `<label>${t("Opt.Money.Item")}<select name="item">${items.map((i) => `<option value="${i.id}">${esc(i.name)} (${Number(i.system?.price?.value) || 0})</option>`).join("")}</select></label>
-        <label>${t("Mission.Grade")}<select name="grade">${Object.keys(TOOL_MULT).map((g) => `<option value="${g}">${esc(gradeLabel(g))} ×${TOOL_MULT[g]}</option>`).join("")}</select></label>`,
+      content: `<label>${t("Opt.Money.Item")}<select name="item">${items.map((i) => `<option value="${i.id}">${esc(i.name)} (${fmtMoney(saleQuote(i, "4").value)})</option>`).join("")}</select></label>
+        <label>${t("Mission.Grade")}<select name="grade">${Object.keys(TOOL_MULT).reverse().map((g) => `<option value="${g}">${esc(gradeLabel(g))} ×${TOOL_MULT[g]}</option>`).join("")}</select></label>`,
       ok: { label: t("Opt.Money.Sell"), callback: (e, b) => ({ item: b.form.elements.item.value, grade: b.form.elements.grade.value }) } });
-    const item = res && actor.items.get(res.item);
-    if (!item) return;
-    const value = (Number(item.system?.price?.value) || 0) * (TOOL_MULT[res.grade] ?? 1);
-    if (!(await confirmDialog(t("Opt.Money.Tool"), `<p>${t("Opt.Money.SellConfirm", { item: esc(item.name), n: fmtMoney(value) })}</p>`))) return;
-    await item.delete();
-    await addMoney(actor, value, t("Opt.Money.Tool"));
+    const item = res && items.find(i => i.id === res.item);
+    const quote = item && saleQuote(item, res.grade);
+    if (!quote || !(await confirmDialog(t("Opt.Money.Tool"), `<p>${t("Opt.Money.SellConfirm", { item: esc(item.name), n: fmtMoney(quote.value) })}</p>`))) return;
+    return sellOne(actor, item, res.grade, quote);
   }
 }
 
@@ -17915,7 +18096,8 @@ Object.assign(PANEL_ACTIONS, {
   gmMoney: async (actor) => {
     const n = await promptNumber(t("Opt.Money.Set"), t("Opt.Money.Amount"), money(actor));
     if (n === null) return;
-    await actor.setFlag(MODULE_ID, "money", Math.max(0, Number(n) || 0));
+    if (!game.user.isGM || !Number.isFinite(n)) return;
+    await queueCE(actor, () => actor.update(moneyChanges(actor, Math.max(0, n) - money(actor), t("Opt.Money.Correction"))));
   }
 });
 for (const a of ["objSoulUp", "objSoulDown", "rctGrant", "optRules", "pureScene", "purePermit", "yearly", "toughTrial", "cursedDeath", "madnessSave", "gmMoney"]) GM_PANEL_ACTIONS.add(a);

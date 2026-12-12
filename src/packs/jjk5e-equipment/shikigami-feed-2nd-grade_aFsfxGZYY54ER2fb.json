@@ -6,7 +6,7 @@
  "folder": "xnCPfIMW0yQ370pR",
  "system": {
   "description": {
-   "value": "<p><em>Potion, Grade 2</em></p><p>Shredded food meal made from the ground up bodies of medium grade curses. A shikigami can eat this as an action to regain 8d4+8 hit points and gain advantage on the next attack roll or skill check it makes.</p>\n<p>+3 Cursed Weapon This is any weapon that has been imbued with a curse, allowing it to damage curses or shikigami. You gain a +3 bonus to attack and damage rolls with this weapon.</p>"
+   "value": "<p><em>Potion, Grade 2</em></p><p>Shredded food meal made from the ground up bodies of medium grade curses. A shikigami can eat this as an action to regain 8d4+8 hit points and gain advantage on the next attack roll or skill check it makes.</p>"
   },
   "source": {
    "book": "Creeps and Curses V.3.1",
@@ -31,8 +31,8 @@
   "activities": {
    "h0Eh1aENnnUjHRsv": {
     "_id": "h0Eh1aENnnUjHRsv",
-    "type": "utility",
-    "name": "Consume",
+    "type": "heal",
+    "name": "Eat (8d4+8 HP)",
     "activation": {
      "type": "action",
      "value": 1
@@ -44,21 +44,7 @@
        "target": "",
        "value": "1"
       }
-     ]
-    }
-   },
-   "t2iQTOjO2X7VHLKM": {
-    "_id": "t2iQTOjO2X7VHLKM",
-    "type": "utility",
-    "name": "Action",
-    "sort": 0,
-    "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
-    },
-    "consumption": {
-     "targets": [],
+     ],
      "scaling": {
       "allowed": false
      }
@@ -66,9 +52,26 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     }
+    },
     "duration": {
      "units": "inst"
+    },
+    "healing": {
+     "number": 8,
+     "denomination": 4,
+     "bonus": "8",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": false,
+      "formula": ""
+     },
+     "scaling": {}
     }
    }
   }
@@ -76,7 +79,10 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "27adfd247e"
+   "rev": "48013d5d4a",
+   "feedAdvantage": {
+    "h0Eh1aENnnUjHRsv": "once"
+   }
   }
  },
  "_key": "!items!aFsfxGZYY54ER2fb"
