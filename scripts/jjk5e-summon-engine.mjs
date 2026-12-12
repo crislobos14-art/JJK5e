@@ -447,3 +447,60 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
   return { install, stamp, register, dismiss, end, endWhere, chargeUpkeep, diagnose, repair, readRegistry: (a) => readRegistry(a, ID), summoners, handleQuery,
     reset: () => { known = null; } };
 }
+
+/** V.6 Totality. Work on the draft only. Preserve native activities and their embedded ids.
+ * Ambiguous custom formulas and competing ability choices stay for the GM. */
+export function inheritTotality(draft, donor, abilities) {
+  const base = draft.system, other = donor.system;
+  for (const [section, key] of [["skills","value"],["abilities","proficient"]]) {
+    for (const [id, row] of Object.entries(other[section] ?? {})) {
+      if (!(Number(row[key]) > Number(base[section]?.[id]?.[key] ?? 0))) continue;
+      base[section] ??= {};
+      base[section][id] ??= {};
+      base[section][id][key] = row[key];
+    }
+  }
+  for (const key of ["dr","di","ci"]) {
+    const from = other.traits?.[key];
+    if (!from) continue;
+    base.traits ??= {};
+    const into = base.traits[key] ??= {};
+    for (const field of ["value","bypasses"]) {
+      if (from[field] || into[field]) into[field] = [...new Set([...(into[field] ?? []), ...(from[field] ?? [])])];
+    }
+    if (from.custom) into.custom = [...new Set([into.custom, from.custom].filter(Boolean))].join("; ");
+  }
+  const adjust = (item, original) => {
+    const dice = new Map();
+    function add(part, ability) {
+      const before = Number(original.abilities?.[ability]?.value);
+      if (!Number.isFinite(before) || !Number.isFinite(abilities[ability]) ||
+          !Number.isInteger(part?.number) || part.number < 1 || part.custom?.enabled) return;
+      const delta = Math.floor((abilities[ability]-10)/2) - Math.floor((before-10)/2);
+      if (!dice.has(part)) dice.set(part, delta);
+      else if (dice.get(part) !== delta) dice.set(part, null);
+    }
+    for (const activity of Object.values(item.system?.activities ?? {})) {
+      const saves = activity.save?.ability;
+      const ability = activity.type === "attack" ? activity.attack?.ability :
+        activity.type === "save" && Array.isArray(saves) && saves.length === 1 ? saves[0] : null;
+      if (!ability) continue;
+      if (activity.damage?.includeBase) add(item.system.damage?.base, ability);
+      for (const part of activity.damage?.parts ?? []) add(part, ability);
+    }
+    for (const [part, delta] of dice) if (delta > 0) part.number += delta;
+  };
+  draft.items ??= [];
+  for (const item of draft.items) adjust(item, base);
+  for (const source of donor.items ?? []) {
+    if (source.flags?.jjk5e?.cePool) continue;
+    const item = structuredClone(source);
+    adjust(item, other);
+    const matches = draft.items.filter(i => i.type === item.type && i.name === item.name);
+    if (matches.some(i => JSON.stringify(i.system) === JSON.stringify(item.system))) continue;
+    if (matches.length) item.name += " (" + donor.name + ")";
+    if (item._id && draft.items.some(i => i._id === item._id)) delete item._id;
+    draft.items.push(item);
+  }
+  return draft;
+}
