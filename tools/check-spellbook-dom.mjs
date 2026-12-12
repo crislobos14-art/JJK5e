@@ -16,8 +16,12 @@ const root = document.querySelector("form");
 const spells = root.querySelector(".tab");
 const native = spells.querySelector(".items-list");
 const actor = env.addActor({ type:"character", system:{details:{level:11}},
-  items: data.filter(i => i.type === "spell" && ["Forbidden Zone", "Boogie", "Divine Dogs", "Trial", "Power of Words",
-    "Cursed Corpse Creation", "Resonance", "Transfiguration", "Vengeful Spirit Manifestation"].includes(i.name)) });
+  items: [
+  { type:"class", name:"Strategist", system:{identifier:"strategist",levels:2} },
+  { type:"feat", name:"Technique Creativity" },
+  { type:"feat", name:"Cursed Energy", flags:{jjk5e:{cePool:true}}, system:{uses:{max:"10",spent:9}} },
+  ...data.filter(i => i.type === "spell" && ["Forbidden Zone", "Boogie", "Divine Dogs", "Trial", "Power of Words",
+    "Cursed Corpse Creation", "Resonance", "Transfiguration", "Vengeful Spirit Manifestation"].includes(i.name))] });
 for (const item of actor.items) for (const [id, act] of Object.entries(item.system.activities ?? {})) {
   Object.assign(act,{ id, actor, item, use() {} });
 }
@@ -78,6 +82,16 @@ assert.equal(book().dataset.large,"true");
 assert.equal(book().querySelector("input").value,"Divine Dogs");
 assert.equal(root.querySelectorAll(".jjk-native-spellbook").length,1);
 assert.equal(spells.querySelector(".items-list"),native);
+// The standard use stays affordable at one CE. Only the modified 30-foot cast is disabled.
+await actor.setFlag("jjk5e","creativity",["distant","subtle"]);
+render();
+filter("input","Transfigure (1 CE)","input");
+const cast = visible().find(row=>row.textContent.includes("Distante"));
+assert.ok(cast);
+assert.ok(cast.textContent.includes("30 ft · 2 EM"));
+assert.equal(cast.querySelector(".jjk-modified-cast").disabled,true);
+assert.ok(Array.from(cast.querySelectorAll("button")).some(b => b.textContent === "Usar" && !b.disabled));
+assert.match(book().textContent,/Creatividad técnica · 2\/2/);
 app.actor = { ...actor, isOwner:false };
 render();
 assert.equal(book(),null);

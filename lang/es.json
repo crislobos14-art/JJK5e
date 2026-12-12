@@ -1,5 +1,21 @@
 {
   "JJK5E": {
+    "Creativity": {
+      "Title": "Creatividad técnica",
+      "Limit": "Elige hasta {n} opciones. Sutil y Distante se activan desde Hechizos por 1 EM adicional por lanzamiento.",
+      "Manual": "Resolución manual",
+      "Unavailable": "La modificación ya no está disponible para esta actividad.",
+      "careful": "Cuidadosa",
+      "distant": "Distante",
+      "empowered": "Potenciada",
+      "extended": "Prolongada",
+      "heightened": "Intensificada",
+      "quickened": "Acelerada",
+      "seeking": "Certera",
+      "subtle": "Sutil",
+      "transmuted": "Transmutada",
+      "twinned": "Duplicada"
+    },
     "Common": {
       "OK": "OK",
       "End": "Terminar",
