@@ -26,7 +26,7 @@
    "pRqWwERZTNMOceRT": {
     "_id": "pRqWwERZTNMOceRT",
     "type": "utility",
-    "name": "Action",
+    "name": "Raise barrier",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -34,39 +34,45 @@
      "condition": ""
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ],
      "scaling": {
       "allowed": false
      }
     },
     "range": {
-     "units": "self"
+     "units": "ft",
+     "value": 10
     },
     "target": {
      "template": {
       "type": "square",
       "size": "5",
-      "units": "ft",
-      "count": "1",
-      "contiguous": false
-     },
-     "affects": {
-      "type": "creature",
-      "choice": false
+      "units": "ft"
      }
     },
     "duration": {
-     "value": "1",
      "units": "minute",
-     "concentration": false
+     "value": "1"
     }
    }
+  },
+  "uses": {
+   "max": "1",
+   "spent": 0,
+   "autoDestroy": true,
+   "recovery": []
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "c700ae0782"
+   "rev": "a01279304c"
   }
  },
  "_key": "!items!hjQesjqaSrmQJip1"

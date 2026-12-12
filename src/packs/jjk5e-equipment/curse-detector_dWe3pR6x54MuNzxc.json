@@ -25,7 +25,7 @@
    "EID8BAq5uPzTJnNn": {
     "_id": "EID8BAq5uPzTJnNn",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Detect residuals (Perception with advantage)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -33,7 +33,13 @@
      "condition": ""
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ],
      "scaling": {
       "allowed": false
      }
@@ -45,16 +51,42 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "DetectorRefill01": {
+    "_id": "DetectorRefill01",
+    "type": "utility",
+    "name": "Recharge (1 CE)",
+    "activation": {
+     "type": "special"
+    },
+    "consumption": {
+     "targets": []
+    },
+    "range": {
+     "units": "self"
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "target": {},
+    "sort": 100
    }
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 0,
+   "autoDestroy": false,
+   "recovery": []
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
    "ceCosts": {
-    "EID8BAq5uPzTJnNn": 1
+    "DetectorRefill01": 1
    },
-   "rev": "b3c729dd4f"
+   "rev": "c3b2b350d6",
+   "detectorRefill": "DetectorRefill01"
   }
  },
  "_key": "!items!dWe3pR6x54MuNzxc"

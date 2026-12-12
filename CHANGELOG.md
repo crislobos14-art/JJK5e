@@ -1,4 +1,10 @@
 # Changelog
+## 2.35.2 - Trabajos, misiones y catálogo
+- **Trabajos** en Carrera (Alt+C) con «Formas de ganar dinero». Registra horas, empleo especial y los últimos 50 movimientos. Tool Maker convierte el precio actual y vende una sola unidad tras confirmar.
+- **Ascensos y misiones**. Se descartan recomendaciones duplicadas y del profesor. Las pruebas de semigrado requieren acompañante de grado 1 para aprobar. Una resolución guarda el pago y el resultado juntos. El giro secreto queda fuera de las fichas en misiones nuevas.
+- **Objetos**. Los cuatro alimentos de shikigami tienen curación nativa. El detector gasta EM al recargar y el talismán menor muestra su área de 5 pies.
+- **Técnicas**. La ficha comprueba más requisitos de uso. Flowing Red Scale y Golden Week aplican ventajas y se revisan los límites de invocación. [Cobertura por técnica y pruebas pendientes](docs/REVISION_CATALOGO_2_35_2.md).
+
 ## 2.35.1 - Integración del PR #167 (Codex)
 - **Hechizos:** los accesos de Codex sustituyen al grupo de invocaciones de 2.35.0: *Shikigamis e invocaciones* y *Habilidades por nivel*, con nivel, tipo de acción, alcance, coste y botón *Usar* (o *No disponible*). Iconos propios del módulo.
 - **Vista previa del dominio:** eliges el token de origen, se dibuja el círculo en el mapa mientras decides y la modalidad *sin barrera* se elige antes de pagar. El radio y las casillas siguen la escala de la escena (175 pies = 52,5 m = 35 casillas de 1,5 m), y la ficha del dominio muestra el radio en las unidades de la escena.
