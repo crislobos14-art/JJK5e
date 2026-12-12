@@ -764,8 +764,8 @@ async function setExactCE(actor, value) {
     return doSpendCE(actor, poolValue(pool) - clamp(value, 0, poolMax(pool)), t("Panel.GMSetCE"), { exact: true });
   });
 }
-function validActivityCE(actor, activity, usageConfig, { checkPool = true, silent = false } = {}) {
-  const { cost, blocked } = activityEnergyProfile(actor, activity, usageConfig);
+function validActivityCE(actor, activity, usageConfig, { checkPool = true, silent = false, profile } = {}) {
+  const { cost, blocked } = profile ?? activityEnergyProfile(actor, activity, usageConfig);
   if (blocked || (cost > 0 && restReview(actor))) return false;
   if (!validReducedOutput(actor, activity, usageConfig, silent)) return false;
   if (checkPool && cost > 0) {
@@ -1487,7 +1487,7 @@ function combatInteractionActivity(actor, activity) {
   const allowed = hasLevel && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
     && actionGate(actor, activity) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
-    && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE") });
+    && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
     allowed, direct: !domain && ["action","bonus","full","free"].includes(kind)};
 }
@@ -1744,7 +1744,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.ActivityLevel", { level: need }));
       return false;
     }
-    const lacks = missingActivityFeature(activity.item?.flags?.jjk5e, activity.id,
+    const lacks = activity.item?.flags?.jjk5e?.activityFeature?.[activity.id] && missingActivityFeature(activity.item.flags.jjk5e, activity.id,
       [...((activity.actor ?? activity.item?.actor)?.items ?? [])].map((i) => baseName(i)));
     if (lacks) {
       ui.notifications.warn(t("Notify.ActivityFeature", { name: lacks }));
@@ -1782,6 +1782,10 @@ function registerActivityHooks() {
       if (caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
     }
     const actor = activity.actor ?? activity.item?.actor;
+    if (isTenShadowsRitual(activity) && !prepareTrialChoice(actor, activity, usageConfig)) {
+      ui.notifications.warn(t("Summon.TrialRoster"));
+      return false;
+    }
     if (!tenShadowsTrialAllowed(actor, activity)) {
       ui.notifications.warn(t("Summon.TrialUntamed"));
       return false;
@@ -3935,6 +3939,10 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   if (isSummonDispelling(activity) && !dispellingTarget(usageConfig)) return false;
   if (!shadowTrapDomainAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
+  if (isTenShadowsRitual(activity) && usageConfig?.create?.summons && usageConfig.summons?.profile) {
+    // The tracker can change while the native dialog is open, including on another client.
+    if (!eligibleSummons(actor, activity).some(p => p._id === usageConfig.summons.profile)) return false;
+  }
   if (!tenShadowsTrialAllowed(activity?.actor ?? activity?.item?.actor, activity)) return false;
   if (tenShadowsCapacityReason(activity?.actor ?? activity?.item?.actor, activity)) return false;
   const trackerReason = game.modules.get(MODULE_ID)?.api?.trackers?.cursedWordBlockReason?.(activity.actor ?? activity.item?.actor, activity);
@@ -6998,6 +7006,17 @@ function freshData(item, fresh) {
     const v = foundry.utils.getProperty(old.system, k);
     if (v !== undefined) foundry.utils.setProperty(data.system, k, v);
   }
+  // A table may add a component for a vow. Preserve such additions and the material supply on refresh.
+  if (old.type === "spell" && data.flags?.jjk5e?.technique) {
+    const props = new Set(old.system.properties ?? []);
+    const extras = ["vocal", "somatic", "material"].filter(key => props.has(key));
+    data.system.properties = [...new Set([...(data.system.properties ?? []), ...extras])];
+    if (props.has("material") && old.system.materials?.value) {
+      data.system.materials = { ...data.system.materials, ...old.system.materials };
+    } else if (data.system.materials && old.system.materials?.supply != null) {
+      data.system.materials.supply = old.system.materials.supply;
+    }
+  }
   // Activity state: uses spent and personalised summon profiles (customizeShikigami).
   for (const [id, a] of Object.entries(data.system.activities ?? {})) {
     const o = old.system.activities?.[id];
@@ -7343,7 +7362,7 @@ Hooks.once("init", () => {
     testing: { effectOriginUuid, techniqueEffectsOf, ceMod },
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
-    combatInteractionState, combatInteractionActivity, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
@@ -8677,7 +8696,7 @@ async function summonFallback(activity) {
   const info = activity.item?.flags?.jjk5e?.summons?.[activity.id];
   let profile = activity.profiles?.[0];
   if (isTenShadowsRitual(activity)) {
-    const profiles = (activity.profiles ?? []).filter(candidate => tenShadowsTrialAllowed(activity.actor, activity, candidate));
+    const profiles = eligibleSummons(activity.actor, activity);
     if (!profiles.length) return;
     const entries = profiles.map(candidate => `<option value="${esc(candidate._id)}">${esc(candidate.name)}</option>`).join("");
     const selected = await promptField(t("Summon.TrialSelect"), `<select name="profile">${entries}</select>`, "profile");
@@ -16909,11 +16928,31 @@ function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requeste
   return groups.size + count <= Math.ceil(level / 2) ? "" : "Summon.TrialCapacity";
 }
 
+/** Honor native profile level limits, then apply V.6 taming rules. Shared by the sheet, dialog and GM fallback. */
+function eligibleSummons(actor, activity, gm = game.user.isGM) {
+  const profiles = activity.availableProfiles ?? activity.profiles ?? [];
+  if (!isTenShadowsRitual(activity) || gm) return profiles;
+  return profiles.filter(p => tenShadowsTrialAllowed(actor, activity, p, gm));
+}
+
+function prepareTrialChoice(actor, activity, usage) {
+  const profiles = eligibleSummons(actor, activity);
+  if (!profiles.length) return false;
+  // D&D5e 6.1.2 prepares the default before preUseActivity. Only narrow its temporary copy.
+  const owned = actor?.items?.get?.(activity.item.id);
+  const original = owned?.system.activities?.get?.(activity.id) ?? owned?.system.activities?.[activity.id];
+  if (owned && owned !== activity.item && Array.isArray(activity.profiles) && original?.profiles !== activity.profiles) {
+    activity.profiles.splice(0, activity.profiles.length, ...profiles);
+  }
+  if (usage?.summons && !profiles.some(p => p._id === usage.summons.profile)) usage.summons.profile = profiles[0]._id;
+  return true;
+}
+
 function tenShadowsTrialAllowed(actor, activity, profile = null, gm = game.user.isGM) {
   const rules = activity?.item?.flags?.jjk5e?.tenShadowsTrial;
   if (!rules || !actor || gm) return true;
   const ritual = isTenShadowsRitual(activity);
-  if (ritual && !profile) return true; // the choice is made in the summon dialog
+  if (ritual && !profile) return eligibleSummons(actor, activity, gm).length > 0;
   const name = ritual ? rules.profiles?.[profile._id] : rules.paid?.[activity.id];
   if (!name) return !ritual;
   const state = actor.getFlag(MODULE_ID, "techTrackers")?.shadows?.list?.[name] ?? "untamed";

@@ -343,7 +343,33 @@
    },
    "automationNotes": "Piece size by damage taken: <10% minor, 25%+ medium, 50%+ major. 18th: Resonance also lowers max HP. Major part: the damage applies whether or not it saves.",
    "automation": "automated",
-   "rev": "a18d449e22"
+   "rev": "52d612c74b",
+   "activityComponents": {
+    "1ulJ6X7ZfZYIMQss": {
+     "properties": [
+      "material"
+     ],
+     "material": "Straw doll with a sample"
+    },
+    "VT8exZluyW5keKBS": {
+     "properties": [
+      "material"
+     ],
+     "material": "Straw doll with a sample"
+    },
+    "Qa1h3NI1hPMathw8": {
+     "properties": [
+      "material"
+     ],
+     "material": "Straw doll with a sample"
+    },
+    "j8a87WmNTdryOL0v": {
+     "properties": [
+      "material"
+     ],
+     "material": "Straw doll with a sample"
+    }
+   }
   }
  },
  "folder": "YmMAY3fFTK6UIkG2",

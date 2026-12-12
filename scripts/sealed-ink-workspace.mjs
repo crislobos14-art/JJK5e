@@ -1,5 +1,7 @@
 /** Sealed Ink actor workspace: read state, delegate mechanics, keep the native sheet intact. */
 import { combatRows, useCombatActivity } from "./sealed-ink-combat.mjs";
+import { groupFor, isTechniqueSpell, matchesParts, searchKey, techniqueShortcuts } from "./jjk-spellbook.mjs";
+export { techniqueShortcuts };
 const ID="jjk5e";
 const tr=(en,es)=>game.i18n.lang.startsWith("es")?es:en;
 const docs=value=>Array.from(value??[]);
@@ -111,13 +113,14 @@ function summonActivities(item) {
  const list = acts ? (typeof acts.values === "function" ? [...acts.values()] : Object.entries(acts).map(([id, a]) => ({ id, ...a }))) : [];
  return list.filter(a => a?.type === "summon");
 }
-export function spellbookSections(actor, engine) {
+export function spellbookSections(actor, engine, techniqueSpells = null) {
  const rct = [], reversals = [], summons = [];
  let relevant = Boolean(flag(actor, "technique") || engine?.findPool?.(actor));
  for (const item of docs(actor?.items)) {
   const jjk = item.flags?.[ID];
   if (jjk?.technique || jjk?.techniqueRoot) relevant = true;
-  if (jjk && summonActivities(item).length) summons.push(item);
+  if (techniqueSpells && isTechniqueSpell(item)) techniqueSpells.push(item);
+  if (!techniqueSpells && jjk && summonActivities(item).length) summons.push(item);
   if (jjk?.reversal) reversals.push(item);
   else if (item.system?.type?.subtype === "jjkRCT" ||
            /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/i.test(jjk?.originalName ?? item.name)) rct.push(item);
@@ -195,62 +198,188 @@ export function organizeNativeItems(app, root) {
   section => { section.dataset.method = "technique"; });
 }
 
-// Technique slots are level unlocks. They never spend dnd5e spell slots.
-export function techniqueShortcuts(actor, engine) {
- const levels = new Map();
- for (const item of docs(actor?.items)) {
-  const flags = item.flags?.[ID];
-  if (!flags?.technique || flags.reversal || flags.domainActivity || item.type !== "spell") continue;
-  levels.set(item.id, Number(flags.level) || 0);
- }
- return combatRows(actor, engine, new Set(levels.keys()))
-  .filter(row => row.direct && (row.summon || levels.get(row.itemId)))
-  .map(row => ({ ...row, level: levels.get(row.itemId) }))
-  .sort((a, b) => a.level - b.level);
+const bookState = new WeakMap();
+const pendingTab = new WeakMap();
+const bookSignatures = new WeakMap();
+
+// Foundry switches tabs by changing the active class, including keyboard and programmatic changes.
+// Coalesce hidden-tab updates until the tab is visible. Never retain actor documents in a global cache.
+function waitForSpellTab(app, root, spells) {
+ const last = pendingTab.get(app);
+ const defer = spells?.matches?.(".tab[data-tab='spells']") && !spells.classList.contains("active")
+   && typeof MutationObserver === "function";
+ if (defer && last?.spells === spells && last.root === root) return true;
+ last?.observer.disconnect();
+ pendingTab.delete(app);
+ if (!defer) return false;
+ const observer = new MutationObserver(() => {
+  if (!spells.classList.contains("active")) return;
+  observer.disconnect();
+  pendingTab.delete(app);
+  if (root.isConnected && root.contains(spells)) enhanceNativeSpellbook(app, root);
+ });
+ observer.observe(spells, { attributes: true, attributeFilter: ["class"] });
+ pendingTab.set(app, { spells, root, observer });
+ return true;
 }
 
-function drawTechniqueShortcuts(panel, previous, app, actor, shortcuts) {
+function makeSpellRow(app, actor, row, { parts, labels, types }) {
+ const line = el("div", "jjk-technique-shortcut");
+ const description = el("div");
+ const energy = row.energy === "reverseCE" ? tr("Reverse CE", "EM inversa") : tr("CE", "EM");
+ const cost = row.cost == null ? "" : `${row.cost}${row.variable ? "+" : ""} ${energy}`;
+ const level = row.level ? tr("Lv. ", "Nv. ") + row.level : "";
+ const range = row.range || ({ self: tr("Self", "Personal"), touch: tr("Touch", "Toque") })[row.rangeUnit];
+ const long = row.longRange ? tr("Long ", "Largo ") + row.longRange + " " + (row.rangeUnit ?? "") : "";
+ const save = row.saves.length ? row.saves.map(k => game.i18n.lang.startsWith("es") ?
+  ({ str:"FUE", dex:"DES", con:"CON", int:"INT", wis:"SAB", cha:"CAR" })[k] ?? k : k.toUpperCase()).join("/") : "";
+ const dc = row.dc ? tr("DC ", "CD ") + row.dc : "";
+ const meta = [level, labels[row.kind], types[row.type], save, dc, range, long, row.area, cost].filter(Boolean).join(" · ");
+ const titleText = row.name === row.itemName ? row.name : row.itemName + " · " + row.name;
+ description.append(el("strong", "", titleText), el("small", "", meta));
+ if (row.parts.length) {
+  const badges = el("div", "jjk-spell-components");
+  for (const key of row.parts) badges.append(el("span", "", parts[key]));
+  description.append(badges);
+ }
+ const material = game.i18n.lang.startsWith("es") ?
+  ({ "Cursed core":"Núcleo maldito", "Straw doll with a sample":"Muñeco de paja con muestra" })[row.material] ?? row.material : row.material;
+ if (material || row.consumed) description.append(el("small", "", [material,
+  row.consumed && tr("Consumed", "Se consume")].filter(Boolean).join(" · ")));
+ const creatures = row.profiles.map(p => p.count + " × " + p.name).join(" · ");
+ if (creatures) description.append(el("small", "jjk-spell-profiles", creatures));
+ const inspect = button(tr("Inspect", "Consultar"), () => openDocument(app, actor.uuid, "item", row.itemId));
+ inspect.setAttribute("aria-label", inspect.textContent + " · " + titleText);
+ line.append(description, inspect);
+ if (row.domain) {
+  addCommands(line, app, actor.uuid, [[tr("Domain HUD", "Panel de dominio"), "openDomainHUD"]]);
+ } else if (row.direct) {
+  const run = button(row.allowed ? tr("Use", "Usar") : tr("Unavailable", "No disponible"),
+   event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
+  run.disabled = !row.allowed;
+  run.setAttribute("aria-label", run.textContent + " · " + titleText);
+  line.append(run);
+ }
+ return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material].join(" ")) };
+}
+
+function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
+ if (!rows.length) return;
+ const parts = {
+  vocal: tr("V · Verbal", "V · Verbal"), somatic: tr("S · Somatic", "S · Somático"),
+  material: tr("M · Material", "M · Material"), concentration: tr("C · Concentration", "C · Concentración")
+ };
  const labels = {
   action: tr("Action", "Acción"), bonus: tr("Bonus action", "Acción adicional"),
-  free: tr("Free action", "Acción gratuita"), full: tr("Full turn", "Turno completo")
+  free: tr("Free action", "Acción gratuita"), full: tr("Full turn", "Turno completo"),
+  reaction: tr("Reaction", "Reacción"), other: tr("Special", "Especial")
  };
+ const types = {
+  attack: tr("Attack", "Ataque"), save: tr("Save", "Salvación"), heal: tr("Healing", "Curación"),
+  damage: tr("Damage", "Daño"), check: tr("Check", "Prueba"), summon: tr("Summon", "Invocación")
+ };
+ const saved = bookState.get(app);
+ const state = saved?.uuid === actor.uuid ? saved : { uuid: actor.uuid, query: "", part: "", expanded: {} };
+ bookState.set(app, state);
+ const bar = el("div", "jjk-spell-filters");
+ const query = el("input");
+ query.type = "search";
+ query.placeholder = tr("Find technique or summon", "Buscar técnica o invocación");
+ query.value = state.query;
+ query.setAttribute("aria-label", query.placeholder);
+ const select = el("select");
+ select.setAttribute("aria-label", tr("Component", "Componente"));
+ for (const [key, title] of Object.entries({ "": tr("All components", "Todos los componentes"), ...parts,
+     unspecified: tr("V/S/M unspecified", "V/S/M sin indicar") })) {
+  const choice = el("option", "", title);
+  choice.value = key;
+  select.append(choice);
+ }
+ select.value = state.part;
+ const result = el("small", "jjk-spell-count");
+ result.setAttribute("role", "status");
+ const resize = button("", () => {
+  state.large = !state.large;
+  updateSize();
+ });
+ function updateSize() {
+  panel.dataset.large = String(!!state.large);
+  resize.setAttribute("aria-expanded", panel.dataset.large);
+  resize.textContent = state.large ? tr("Reduce", "Reducir") : tr("Expand", "Ampliar");
+ }
+ updateSize();
+ bar.append(query, select, result, resize);
+ panel.append(bar);
+ const grouped = new Map();
+ for (const row of rows) {
+  const key = groupFor(row);
+  if (!grouped.has(key)) grouped.set(key, []);
+  grouped.get(key).push(row);
+ }
+ const groups = [];
  for (const [key, title] of [["summon", tr("Shikigami & summons", "Shikigamis e invocaciones")],
-                             ["slots", tr("Technique slots", "Habilidades por nivel · Slots")]]) {
-  const rows = shortcuts.filter(row => Boolean(row.summon) === (key === "summon"));
-  if (!rows.length) continue;
+                             ["slots", tr("Abilities by level", "Habilidades por nivel")],
+                             ["reaction", tr("Reactions", "Reacciones")],
+                             ["special", tr("Triggers and special uses", "Disparadores y usos especiales")],
+                             ["passives", tr("Passive features", "Pasivas")],
+                             ["reversalSpells", tr("Reversal spells", "Hechizos de reversión")],
+                             ["domains", tr("Domain expansions", "Expansiones de dominio")]]) {
+  const subset = grouped.get(key);
+  if (!subset) continue;
   const section = el("details", "jjk-technique-shortcuts");
   section.dataset.section = key;
-  section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? (key === "summon");
-  section.append(el("summary", "", `${title} (${rows.length})`));
-  for (const row of rows) {
-   const line = el("div", "jjk-technique-shortcut");
-   const description = el("div");
-   const cost = row.cost == null ? "" : `${row.cost}${row.variable ? "+" : ""} ${tr("CE", "EM")}`;
-   const level = row.level ? tr("Lv. ", "Nv. ") + row.level : "";
-   const meta = [level, labels[row.kind], row.range, cost].filter(Boolean).join(" · ");
-   description.append(el("strong", "", row.name), el("small", "", meta));
-   const run = button(row.allowed ? tr("Use", "Usar") : tr("Unavailable", "No disponible"),
-    event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
-   run.disabled = !row.allowed;
-   run.setAttribute("aria-label", run.textContent + " · " + row.name);
-   line.append(description, run);
-   section.append(line);
+  state.expanded[key] ??= previous?.querySelector(`[data-section="${key}"]`)?.open ?? (key === "summon");
+  section.open = state.expanded[key];
+  section.addEventListener("toggle", () => {
+   if (section.isConnected && !state.part && !searchKey(state.query)) state.expanded[key] = section.open;
+  });
+  const heading = el("summary");
+  section.append(heading);
+  const entries = [];
+  for (const row of subset) {
+   const entry = makeSpellRow(app, actor, row, { parts, labels, types });
+   section.append(entry.line);
+   entries.push(entry);
   }
+  groups.push({ section, heading, entries, key, title });
   panel.append(section);
  }
+ function filter() {
+  const needle = searchKey(state.query);
+  let total = 0;
+  for (const { section, heading, entries, key, title } of groups) {
+   let count = 0;
+   for (const entry of entries) {
+    entry.line.hidden = !matchesParts(entry.parts, state.part) || !entry.text.includes(needle);
+    if (!entry.line.hidden) count++;
+   }
+   total += count;
+   section.hidden = !count;
+   heading.textContent = title + " (" + count + ")";
+   section.open = state.part || needle ? count > 0 : state.expanded[key];
+  }
+  result.textContent = total ? total + " / " + rows.length : tr("No matches", "Sin coincidencias");
+ }
+ query.addEventListener("input", () => { state.query = query.value; filter(); });
+ select.addEventListener("change", () => { state.part = select.value; filter(); });
+ filter();
 }
 
 export function enhanceNativeSpellbook(app, root) {
  const actor = liveActor(app);
  const spells = root.querySelector('.tab[data-tab="spells"]');
+ if (waitForSpellTab(app, root, actor?.isOwner ? spells : null)) return;
+ const techniqueSpells = [];
  const previous = spells?.querySelector(".jjk-native-spellbook");
- const sections = actor?.isOwner && spells && spellbookSections(actor, api());
+ const sections = actor?.isOwner && spells && spellbookSections(actor, api(), techniqueSpells);
  if (!sections) {
   previous?.remove();
   return;
  }
  const innate = spells.querySelector('.items-section[data-method="technique"]');
  const visibleInnate = new Set(Array.from(innate?.querySelectorAll("li.item[data-item-id]") ?? [], row => row.dataset.itemId));
+ const shortcuts = techniqueShortcuts(actor, api(), techniqueSpells);
+ for (const row of shortcuts) if (row.reversal) visibleInnate.add(row.itemId);
  const entries = Object.entries(sections)
   .filter(([key]) => key !== "summons")
   .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length)
@@ -259,21 +388,18 @@ export function enhanceNativeSpellbook(app, root) {
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
  const storages = api()?.techniqueStorages?.(actor) ?? [];
- const shortcuts = techniqueShortcuts(actor, api());
- const signature = JSON.stringify([actor.uuid, canSync, shortcuts, activities, storages, ...entries.map(([key, items]) =>
+ const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, shortcuts, activities, storages, ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
- if (previous?.dataset.signature === signature) return;
+ if (bookSignatures.get(previous) === signature) return;
  const panel = el("section", "jjk-native-spellbook");
- panel.dataset.signature = signature;
+ bookSignatures.set(panel, signature);
  if (canSync) {
   const tools = el("div", "jjk-workspace-tools");
   addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
   panel.append(tools);
  }
- // Codex's shortcuts (summons and slot abilities with availability) replace the summons group; summonRows stays for data.
  drawTechniqueShortcuts(panel, previous, app, actor, shortcuts);
- const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals",
-  summons: tr("Slot abilities and summons", "Habilidades de slot e invocaciones") };
+ const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals" };
  const commands = {
   rct: [tr("RCT controls", "Controles de RCT"), "openPanel", ["body"]],
   reversals: [tr("Reversal catalog", "Catálogo de Reversals"), "openReversals"]
@@ -287,32 +413,13 @@ export function enhanceNativeSpellbook(app, root) {
   section.dataset.section = key;
   section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? true;
   section.append(el("summary", "", labels[key]));
-  if (items.length && key !== "summons") drawItems(section, app, actor, items, (line, item) => {
+  if (items.length) drawItems(section, app, actor, items, (line, item) => {
    for (const row of activities.filter(activity => activity.itemId === item.id)) {
     const run = button(row.name, event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
     run.disabled = !row.allowed;
     line.append(run);
    }
   });
-  if (key === "summons") {
-   const trackers = api()?.trackers;
-   const def = trackers?.trackersFor?.(actor)?.find?.(d => d.id === "shadows");
-   const roster = def ? trackers.readState(actor, def) : null;
-   for (const row of summonRows(actor, roster)) {
-    const line = el("div", "jjk-workspace-entry jjk-summon-row");
-    line.append(el("span", "", row.name), el("small", "", [row.activation, row.range, row.cost, row.availability].filter(Boolean).join(" · ")));
-    const use = button(tr("Use", "Usar"), event => ownerAction(app, actor.uuid, current => {
-     const it = current.items.get?.(row.itemId) ?? docs(current.items).find(i => i.id === row.itemId);
-     const a = it?.system?.activities?.get?.(row.activityId);
-     return a?.use?.({ event });
-    }));
-    use.disabled = !row.available && !game.user?.isGM;
-    line.append(use);
-    section.append(line);
-   }
-   panel.append(section);
-   continue;
-  }
   if (!sections[key].length) section.append(el("p", "jjk-workspace-muted", hint[key]));
   if (key === "rct" || actor.type === "character") addCommands(section, app, actor.uuid, [commands[key]]);
   if (key === "rct" && actor.type === "character") {
@@ -333,8 +440,18 @@ export function enhanceNativeSpellbook(app, root) {
   addCommands(section, app, actor.uuid, [[tr("Open storage", "Abrir almacenamiento"), store.method]]);
   panel.append(section);
  }
- if (previous) previous.replaceWith(panel);
- else spells.prepend(panel);
+ const focused = previous?.contains?.(document.activeElement) && document.activeElement;
+ const filter = focused?.matches?.(".jjk-spell-filters input, .jjk-spell-filters select") ? focused : null;
+ if (previous) {
+  const offset = previous.scrollTop;
+  previous.replaceWith(panel);
+  panel.scrollTop = offset;
+ } else spells.prepend(panel);
+ if (filter) {
+  const next = panel.querySelector(".jjk-spell-filters " + (filter.tagName === "SELECT" ? "select" : "input"));
+  next?.focus({ preventScroll:true });
+  if (filter.selectionStart != null) next?.setSelectionRange(filter.selectionStart, filter.selectionEnd);
+ }
 }
 
 function favoriteKey(actor,row){

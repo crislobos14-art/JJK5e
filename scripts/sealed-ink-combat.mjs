@@ -29,16 +29,18 @@ export async function invokeSealedActivity(actor, activity, event = null) {
  try { return await activity.use({event},{configure:true},{}); }
  finally { pendingActors.delete(key); }
 }
-export function combatRows(actor,api,itemIds) {
+export function combatRows(actor,api,itemIds,describe = null) {
  if(!actor?.isOwner||typeof api?.combatInteractionActivity!=="function")return [];
  const rows=[];
- const visible = itemIds ? items(actor).filter(item => itemIds.has(item.id)) : items(actor);
+ if (itemIds?.size === 0) return [];
+ const visible = itemIds && actor.items?.get ? Array.from(itemIds, id => actor.items.get(id)).filter(Boolean)
+   : itemIds ? items(actor).filter(item => itemIds.has(item.id)) : items(actor);
  for(const item of visible)for(const act of activities(item)){
    if(!item.id||!act?.id||!isNativeActivityAvailable(act))continue;
    let meta;
    try{meta=api.combatInteractionActivity(actor,act);}catch{continue;}
    if(!meta)continue;
-   rows.push({itemId:item.id,id:act.id,name:act.name||item.name,itemName:item.name, ...meta});
+   rows.push({itemId:item.id,id:act.id,name:act.name||item.name,itemName:item.name, ...meta, ...describe?.(item,act,meta)});
  }
  return rows.sort((a,b)=>a.itemName.localeCompare(b.itemName)||a.name.localeCompare(b.name));
 }
@@ -48,8 +50,8 @@ export function filterCombatRows(rows,query="",kind="all"){
 }
 export async function useCombatActivity(actor,api,row,{busy=false,event=null}={}){
  if(busy||!actor?.isOwner)return false;
- const item=items(actor).find(i=>i.id===row.itemId);
- const activity=activities(item).find(a=>a.id===row.id);
+ const item=actor.items?.get?.(row.itemId) ?? items(actor).find(i=>i.id===row.itemId);
+ const activity=item?.system?.activities?.get?.(row.id) ?? activities(item).find(a=>a.id===row.id);
  if(!isNativeActivityAvailable(activity))return false;
  const meta=api?.combatInteractionActivity?.(actor,activity);
  // Special and reaction triggers stay with native context/Midi or the domain HUD.

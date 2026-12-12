@@ -1,0 +1,87 @@
+/** Optional DOM regression. Run with jsdom 26 installed in the development checkout only. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { createEnv } from "../tests/harness/foundry-mock.mjs";
+import { enhanceNativeSpellbook } from "../scripts/sealed-ink-workspace.mjs";
+
+const data = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url))).documents;
+const dom = new JSDOM('<form><section class="tab" data-tab="spells"><section class="top"></section><div class="items-list"></div></section></form>');
+const env = createEnv();
+await env.boot();
+const { window } = dom;
+Object.assign(globalThis, { document: window.document, MutationObserver: window.MutationObserver, game: env.game });
+game.i18n.lang = "es";
+const root = document.querySelector("form");
+const spells = root.querySelector(".tab");
+const native = spells.querySelector(".items-list");
+const actor = env.addActor({ type:"character", system:{details:{level:11}},
+  items: data.filter(i => i.type === "spell" && ["Forbidden Zone", "Boogie", "Divine Dogs", "Trial", "Power of Words",
+    "Cursed Corpse Creation", "Resonance", "Transfiguration", "Vengeful Spirit Manifestation"].includes(i.name)) });
+for (const item of actor.items) for (const [id, act] of Object.entries(item.system.activities ?? {})) {
+  Object.assign(act,{ id, actor, item, use() {} });
+}
+const api = game.modules.get("jjk5e").api;
+const meta = api.combatInteractionActivity;
+let evaluations = 0;
+api.combatInteractionActivity = (...args) => { evaluations++; return meta(...args); };
+const app = { actor };
+const render = () => enhanceNativeSpellbook(app,root);
+const open = async () => { spells.classList.add("active"); await new Promise(resolve => setTimeout(resolve,0)); };
+const visible = () => Array.from(root.querySelectorAll(".jjk-technique-shortcut:not([hidden])"));
+const book = () => root.querySelector(".jjk-native-spellbook");
+const filter = (selector, value, type) => {
+  const field = book().querySelector(selector);
+  field.value = value;
+  field.dispatchEvent(new window.Event(type,{ bubbles:true }));
+};
+
+for (let i=0;i<100;i++) render();
+assert.equal(evaluations,0);
+assert.equal(book(),null);
+await open();
+const count = evaluations;
+assert.ok(count > 30);
+assert.equal(visible().length,count);
+assert.ok(book().querySelector('[data-section="reaction"]'));
+assert.ok(book().querySelector('[data-section="special"]'));
+assert.ok(book().querySelector('[data-section="summon"]'));
+const original = book();
+book().querySelector(".jjk-spell-filters button").click();
+assert.equal(book().dataset.large,"true");
+filter("select","somatic","change");
+assert.equal(visible().length,4);
+filter("input","forbidden","input");
+assert.equal(visible().length,1);
+assert.ok(visible()[0].textContent.includes("V · Verbal"));
+filter("input","","input");
+filter("select","material","change");
+assert.equal(visible().length,5);
+filter("input","nucleo","input");
+assert.equal(visible().length,1);
+filter("select","","change");
+filter("input","Divine Dogs","input");
+assert.ok(visible().some(row => row.textContent.includes("2 × Divine Dogs")));
+assert.equal(evaluations,count);
+assert.equal(book(),original);
+render();
+assert.equal(book(),original);
+spells.classList.remove("active");
+const before = evaluations;
+actor.items.find(i => i.name === "Divine Dogs").name = "Perros divinos";
+for (let i=0;i<100;i++) render();
+assert.equal(evaluations,before);
+await open();
+assert.equal(evaluations,before+count);
+assert.notEqual(book(),original);
+assert.equal(book().dataset.large,"true");
+assert.equal(book().querySelector("input").value,"Divine Dogs");
+assert.equal(root.querySelectorAll(".jjk-native-spellbook").length,1);
+assert.equal(spells.querySelector(".items-list"),native);
+app.actor = { ...actor, isOwner:false };
+render();
+assert.equal(book(),null);
+assert.equal(spells.querySelector(".items-list"),native);
+assert.deepEqual(env.errors,[]);
+console.log({ activities:count, hiddenUpdates:200, hiddenEvaluations:0, filterEvaluations:0, panelsAfterRefresh:1 });
+window.close();

@@ -100,7 +100,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "vocal"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -148,7 +150,7 @@
    },
    "automationNotes": "Creatures beyond 150 ft save at advantage.",
    "automation": "automated",
-   "rev": "da8b460734"
+   "rev": "1c33b0b48f"
   }
  },
  "folder": "m9ZssDMA8savxH5G",
