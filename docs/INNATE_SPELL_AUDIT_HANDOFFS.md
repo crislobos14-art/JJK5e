@@ -604,3 +604,20 @@ Rama `claude/prompt2-fixes` sobre `main` c3b52f7. Diagnóstico del encargo antes
 | I4 ficha base | — | `Transfigured Creature (base)` (`TrnsfgCrtrBase01`) en shikigami | `validate-packs` |
 
 Pendiente en Foundry (jugador y DJ en clientes distintos, Midi on/off): Isómero (colocación, propiedad del token, retirada), reparto de Body Repel con dos blancos, Object Transfiguration sobre un arma real, grupo de invocaciones con ficha antigua, A1/C1/D4/E1, animación bloqueada de D3. Sin revisar: las seis entradas genéricas del auditor (Theia Mania, Lightning God's Realm, Madness Inducement, Shadow Strike, Teleportation, Mimicry).
+
+## 2.35.3 · Auditoría de los PR #163–#173 (Claude)
+
+Rango v2.33.5..587700f (incluye #171 y #173 de Codex).
+
+| Comprobación | Resultado |
+|---|---|
+| `node --test`, eslint, `audit-techniques --check`, `validate-packs` | 1052 ok antes del arreglo, 0 fallos |
+| `node --check` de todos los scripts | sin errores |
+| Humo de 1469 actividades con y sin Midi | solo el artefacto conocido `activity.updateSource` (6) |
+| 78 dominios × con/sin Midi (vista previa desactivada) | 156 ok |
+| Claves i18n usadas por el código / marcadores en/es | 0 faltan, 0 distintos |
+| Revisión manual del diff de #171/#173 (carrera, dinero, Hechizos, comida de shikigami, detector) y de 2.34–2.35.1 | 1 fallo |
+
+Fallo arreglado: Object Transfiguration calculaba la EM «pagada» aunque `autoSpendCE` estuviera desactivado. Con EM manual, cancelar devolvía EM nunca cobrada y aplicar siempre fallaba («cuesta más de lo pagado»). Ahora el presupuesto es el coste del uso y solo se devuelve EM si el módulo la cobró (`refundable`). Sin objeto que sostener, la EM cobrada vuelve. Test: `tests/prompt2-2-34-2.test.mjs`.
+
+Sin ejecutar: `tools/check-spellbook-dom.mjs` (necesita jsdom, sin red para instalarlo). Pendiente en Foundry lo ya listado en 2.35.0–2.35.1.
