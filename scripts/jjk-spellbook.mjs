@@ -37,7 +37,7 @@ export function techniqueShortcuts(actor, engine, selected) {
   for (const item of spells) {
     // Passive spells have no activities. A hidden activity must never be treated as a passive.
     const acts = item.system?.activities;
-    if (item.isHidden || (acts && (acts.size ?? acts.contents?.length ?? Object.keys(acts).length))) continue;
+    if (!item.system || item.isHidden || (acts && (acts.size ?? acts.contents?.length ?? Object.keys(acts).length))) continue;
     rows.push({ itemId:item.id, name:item.name, itemName:item.name, kind:"passive", direct:false,
       ...spellDetails(item, {}) });
   }
