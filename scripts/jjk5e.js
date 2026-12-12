@@ -1999,7 +1999,9 @@ function registerActivityHooks() {
     await applyAutoSelfEffects(activity, results?.message).catch((err) => reportError("self effects", err));
     // 2.34.2 Object Transfiguration: choose the object and its changes once the CE is paid.
     if (activity.id === OBJECT_TRANSFIG && actor?.isOwner) {
-      await objectTransfigure(actor, activityEnergyProfile(actor, activity, usageConfig)?.cost).catch((err) => reportError("object transfiguration", err));
+      // Budget = the CE this use is worth; a refund only of CE the module actually took (none with manual CE).
+      const budget = transactional ? cePostCost(activity, usageConfig, results?.message) : activityEnergyProfile(actor, activity, usageConfig)?.cost;
+      await objectTransfigure(actor, budget, { refundable: setting("autoSpendCE") }).catch((err) => reportError("object transfiguration", err));
     }
     if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
     if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
@@ -5741,10 +5743,11 @@ const OBJECT_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 function objectTransfigCost({ add = [], remove = [], steps = 0, special = "" } = {}) {
   return add.length + remove.length + Math.abs(Math.trunc(Number(steps) || 0)) + (String(special).trim() ? 3 : 0);
 }
-async function objectTransfigure(actor, paid) {
+async function objectTransfigure(actor, paid, { refundable = true } = {}) {
   paid = Math.max(0, Math.floor(Number(paid) || 0));
+  const refund = async (n) => { if (refundable && n > 0) await spendCE(actor, -n, t("ObjTransfig.Title")).catch(() => null); };
   const items = [...actor.items].filter((i) => ["weapon", "equipment", "tool", "loot", "consumable"].includes(i.type));
-  if (!items.length) { ui.notifications.warn(t("ObjTransfig.NoItem")); return false; }
+  if (!items.length) { ui.notifications.warn(t("ObjTransfig.NoItem")); await refund(paid); return false; }
   const props = Object.entries(CONFIG.DND5E?.itemProperties ?? {}).filter(([, v]) => v?.label);
   const content = `<p>${t("ObjTransfig.Hint", { paid })}</p>
     <label>${t("ObjTransfig.Item")} <select name="item">${items.map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join("")}</select></label>
@@ -5757,19 +5760,20 @@ async function objectTransfigure(actor, paid) {
     ok: { label: t("ObjTransfig.Apply"), callback: (_e, b) => { const f = b.form.elements;
       const sel = (n) => [...(f[n]?.selectedOptions ?? [])].map((o) => o.value);
       return { item: f.item.value, add: sel("add"), remove: sel("remove"), steps: Number(f.steps.value) || 0, special: f.special.value }; } } });
-  if (!plan) { if (paid) await spendCE(actor, -paid, t("ObjTransfig.Title")).catch(() => null); return false; }
-  return applyObjectTransfig(actor, plan, paid);
+  if (!plan) { await refund(paid); return false; }
+  return applyObjectTransfig(actor, plan, paid, { refundable });
 }
-async function applyObjectTransfig(actor, plan, paid) {
+async function applyObjectTransfig(actor, plan, paid, { refundable = true } = {}) {
+  const refund = async (n) => { if (refundable && n > 0) await spendCE(actor, -n, t("ObjTransfig.Title")).catch(() => null); };
   const item = actor.items.get(plan.item);
   const cost = objectTransfigCost(plan);
   const max = 2 * (Number(actor.system?.attributes?.prof) || 2);
   if (!item || !cost || cost > Math.min(paid, max)) {
     ui.notifications.warn(t("ObjTransfig.TooMuch", { cost, paid, max }));
-    if (paid) await spendCE(actor, -paid, t("ObjTransfig.Title")).catch(() => null);
+    await refund(paid);
     return false;
   }
-  if (cost < paid) await spendCE(actor, -(paid - cost), t("ObjTransfig.Title")).catch(() => null);
+  if (cost < paid) await refund(paid - cost);
   const have = new Set(item.system?.properties ?? []);
   const added = plan.add.filter((k) => !have.has(k)), removed = plan.remove.filter((k) => have.has(k));
   const next = new Set([...have, ...added].filter((k) => !removed.includes(k)));

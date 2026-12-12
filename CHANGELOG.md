@@ -1,4 +1,8 @@
 # Changelog
+## 2.35.3 - Auditoría de 2.34.0 a 2.35.2
+- **Object Transfiguration:** con el cobro automático de EM desactivado, cancelar ya no regala EM y los cambios se aplican (antes siempre decía que costaban más de lo pagado). Si no sostienes ningún objeto, la EM cobrada se devuelve.
+- Auditoría de los PR #163–#173: pruebas, humo de las 1469 actividades con y sin Midi, 156 aperturas de dominio, sintaxis de todos los scripts y claves de traducción (sin claves que falten ni marcadores distintos entre inglés y español). Detalle en `docs/INNATE_SPELL_AUDIT_HANDOFFS.md`.
+
 ## 2.35.2 - Trabajos, misiones y catálogo
 - **Trabajos** en Carrera (Alt+C) con «Formas de ganar dinero». Registra horas, empleo especial y los últimos 50 movimientos. Tool Maker convierte el precio actual y vende una sola unidad tras confirmar.
 - **Ascensos y misiones**. Se descartan recomendaciones duplicadas y del profesor. Las pruebas de semigrado requieren acompañante de grado 1 para aprobar. Una resolución guarda el pago y el resultado juntos. El giro secreto queda fuera de las fichas en misiones nuevas.

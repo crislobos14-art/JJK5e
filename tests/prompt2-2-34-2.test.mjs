@@ -190,3 +190,21 @@ test("R1: one property + Special cost 4; 9 CE is over the 8 limit; dismissing re
   assert.equal(await J.undoObjectTransfig(sword), true);
   assert.deepEqual([...sword.system.properties].sort(), ["mgc", "sil", "ver"]);
 });
+
+test("2.35.3 R1: with manual CE nothing is refunded; with auto CE a cancel or no object gives the CE back", async () => {
+  const { env, J, caster } = await setup();
+  const before = J.poolValue(J.findPool(caster));
+  env.prompts.push(null);
+  assert.equal(await J.objectTransfigure(caster, 0, { refundable: false }), false, "no object: nothing happens");
+  await caster.createEmbeddedDocuments("Item", [{ name: "Knife", type: "weapon", system: { properties: [] } }]);
+  env.prompts.push(null);
+  assert.equal(await J.objectTransfigure(caster, 4, { refundable: false }), false, "cancelled");
+  assert.equal(J.poolValue(J.findPool(caster)), before, "manual CE: no free CE");
+  await J.findPool(caster).update({ "system.uses.spent": 6 });   // 12 → 8 after paying 4
+  env.prompts.push(null);
+  await J.objectTransfigure(caster, 4, { refundable: true });
+  assert.equal(J.poolValue(J.findPool(caster)), 12, "auto CE: the 4 come back");
+  const [knife] = [...caster.items].filter((i) => i.name === "Knife");
+  assert.equal(await J.applyObjectTransfig(caster, { item: knife.id, add: ["fin"], remove: [], steps: 0, special: "" }, 4, { refundable: false }), true);
+  assert.equal(J.poolValue(J.findPool(caster)), 12, "manual CE: no change for the unused 3");
+});
