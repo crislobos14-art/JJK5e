@@ -66,9 +66,11 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "material"
+  ],
   "materials": {
-   "value": "",
+   "value": "Cursed core",
    "consumed": false,
    "cost": 0,
    "supply": 0
@@ -96,7 +98,7 @@
    "spellFrom": "feat",
    "automationNotes": "Automated: target your cursed corpse (an actor with its own CE pool as the core) and choose how much CE to transfer; the core's free capacity is the limit. Daily upkeep, construction costs and mutations are handled by the GM.",
    "automation": "automated",
-   "rev": "d7bd0dc121"
+   "rev": "6484c3bea2"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",

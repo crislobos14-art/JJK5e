@@ -155,7 +155,15 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "57a9e54b54"
+   "rev": "3fb325514e",
+   "activityComponents": {
+    "crsVEjXnAjWFoEnP": {
+     "properties": [
+      "vocal",
+      "somatic"
+     ]
+    }
+   }
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",

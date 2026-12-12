@@ -831,3 +831,49 @@
   .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs button{width:auto;flex:1 1 30%}
   .jjk-actor-workspace[data-mode=tab] .jjk-workspace-tabs .jjk-workspace-back{flex-basis:100%}
 }
+
+/* Technique filters belong to the JJK shortcuts. Keep native dnd5e search and list controls intact. */
+.jjk-native-spellbook .jjk-spell-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+  margin: .35rem 0;
+}
+.jjk-native-spellbook .jjk-spell-filters :is(input, select) {
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2rem;
+}
+.jjk-native-spellbook .jjk-spell-count {
+  font-variant-numeric: tabular-nums;
+  padding-inline: .35rem;
+}
+.jjk-native-spellbook .jjk-spell-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin-top: .3rem;
+}
+.jjk-native-spellbook .jjk-spell-components span {
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+  padding: .08rem .4rem;
+  font-size: .82em;
+  font-weight: 600;
+  color: inherit;
+  background: color-mix(in srgb, var(--jjk-energy, #8662af) 15%, transparent);
+}
+.jjk-native-spellbook :is(.jjk-technique-shortcuts, .jjk-technique-shortcut)[hidden] { display: none; }
+.jjk-native-spellbook .jjk-technique-shortcut button:disabled { cursor: not-allowed; }
+.jjk-native-spellbook {
+  flex: 0 1 auto;
+  max-height: min(45vh, 30rem);
+  overflow: auto;
+  grid-auto-rows: max-content;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.jjk-native-spellbook[data-large="true"] { max-height: min(72vh, 60rem); flex: 1 1 60%; }
+.jjk-native-spellbook .jjk-spell-filters button { width: auto; min-height: 2rem; }

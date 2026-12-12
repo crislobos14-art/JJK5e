@@ -139,7 +139,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -186,7 +188,7 @@
    },
    "automationNotes": "The GM moves the tokens. Boogie: one willing creature (yours, another player's or an ally). Woogie (3rd): unwilling creatures, or two targeted creatures swap with each other; swapped enemies lose their reaction. Clap Back: 45 ft and −1 CE. Round of Applause: 60 ft, up to four creatures in pairs, advantage after a favourable swap.",
    "automation": "automated",
-   "rev": "baf8fe841a"
+   "rev": "f4108b1bca"
   }
  },
  "folder": "JUFxrHmgG8mOdlrV",

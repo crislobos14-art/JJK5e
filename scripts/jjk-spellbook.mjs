@@ -1,0 +1,65 @@
+/** Read-only metadata for native D&D5e 6.1 spell activities. Never infer a cost or a component from prose. */
+import { combatRows } from "./sealed-ink-combat.mjs";
+
+const fields = ["vocal", "somatic", "material", "concentration"];
+export function spellDetails(item, activity, profiles = null) {
+  const system = item.system;
+  const flags = item.flags?.jjk5e ?? {};
+  const specific = flags.activityComponents?.[activity.id];
+  const properties = new Set(system.properties ?? []);
+  for (const key of specific?.properties ?? []) properties.add(key);
+  const materials = system.materials ?? {};
+  const parts = fields.filter(key => properties.has(key));
+  const level = Math.max(...[flags.level, flags.activityLevel?.[activity.id], flags.activityMinLevel?.[activity.id]]
+    .map(n => Number(n) || 0));
+  const area = activity.target?.template;
+  const range = activity.range;
+  const save = activity.save;
+  return {
+    level, parts, type: activity.type, reversal: Boolean(flags.reversal),
+    material: properties.has("material") ? specific?.material || materials.value || "" : "",
+    consumed: properties.has("material") && Boolean(materials.consumed),
+    rangeUnit: range?.units, longRange: range?.long,
+    area: area?.type && area.size ? [area.type, area.size, area.units].filter(Boolean).join(" ") : "",
+    saves: save?.ability ? Array.from(save.ability) : [],
+    dc: Number(save?.dc?.value) || null,
+    profiles: activity.type === "summon" ? Array.from(profiles ?? activity.availableProfiles ?? activity.profiles ?? [],
+      p => ({ name: p.name || "", count: String(p.count || "1") })) : []
+  };
+}
+
+export function techniqueShortcuts(actor, engine, selected) {
+  if (!actor?.isOwner) return [];
+  const spells = selected ?? Array.from(actor.items ?? []).filter(isTechniqueSpell);
+  const ids = new Set(spells.map(item => item.id));
+  const rows = combatRows(actor, engine, ids, (item, act) => spellDetails(item, act,
+    act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null));
+  for (const item of spells) {
+    // Passive spells have no activities. A hidden activity must never be treated as a passive.
+    const acts = item.system?.activities;
+    if (!acts || item.isHidden || (acts.size ?? acts.contents?.length ?? Object.keys(acts).length)) continue;
+    rows.push({ itemId:item.id, name:item.name, itemName:item.name, kind:"passive", direct:false,
+      ...spellDetails(item, {}) });
+  }
+  return rows.sort((a,b) => a.level - b.level);
+}
+
+export function isTechniqueSpell(item) {
+  const flags = item.flags?.jjk5e;
+  return item.type === "spell" && flags?.technique && !item.isHidden;
+}
+
+export function groupFor(row) {
+  if (row.summon) return "summon";
+  if (row.domain) return "domains";
+  if (row.reversal) return "reversalSpells";
+  if (row.kind === "passive") return "passives";
+  if (row.kind === "reaction") return "reaction";
+  return row.direct ? "slots" : "special";
+}
+
+export const searchKey = value => String(value ?? "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+export function matchesParts(parts, filter) {
+  if (filter === "unspecified") return !parts.some(p => p !== "concentration");
+  return !filter || parts.includes(filter);
+}

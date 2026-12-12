@@ -1,5 +1,9 @@
 # Decisiones de colaboración
 
+## Hechizos y componentes · [#172](https://github.com/crislobos14-art/JJK5e/issues/172)
+
+Los componentes comunes se guardan en las propiedades nativas del conjuro. Los de una variante se suman mediante `flags.jjk5e.activityComponents`. Una marca ausente significa que no hay datos. El ritual de Diez Sombras filtra la copia temporal de D&D5e y respeta los perfiles originales. Ver [reglas y pruebas](../docs/HECHIZOS_COMPONENTES.md).
+
 ## GitHub como registro del trabajo
 
 Cada tarea tiene un Issue, una rama y un PR cuando hay cambios que revisar. Los relevos van en el Issue o PR. Las decisiones duraderas van en este archivo con el enlace que explica su contexto.
