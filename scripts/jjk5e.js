@@ -20,7 +20,7 @@ import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
-import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan } from "./jjk5e-summon-engine.mjs";
+import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
@@ -17471,6 +17471,9 @@ async function createTotalityDraft(message) {
     if (!source) return false;
     const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donor.name });
     const draft = await personalShikigamiData(owner, source, null, name);
+    const fallenSource = await fromUuid(donor.uuid).catch(() => null);
+    if (!fallenSource || fallenSource.uuid === source.uuid) return false;
+    inheritTotality(draft, fallenSource.toObject(), plan.abilities);
     for (const [key, value] of Object.entries(plan.abilities)) draft.system.abilities[key].value = value;
     draft.system.attributes.hp = { ...draft.system.attributes.hp, max: plan.hp, value: plan.hp };
     draft.system.attributes.ac = { ...draft.system.attributes.ac, calc: "flat", flat: plan.ac };

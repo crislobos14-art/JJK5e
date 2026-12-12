@@ -1450,7 +1450,7 @@
       "AbyssRegister": "Registrar shikigamis alterados",
       "AbyssSelectTokens": "Selecciona exactamente {count} fichas de PNJ sin vínculo que correspondan a esta invocación alterada.",
       "TotalityStats": "PG {hp} · CA {ac} · VD {cr} · Coste de invocación {cost} EM",
-      "TotalityManual": "El DJ confirma la hora de ritual durante un descanso, transfiere los rasgos y competencias del donante, ajusta los dados de daño y registra el perfil permanente.",
+      "TotalityManual": "El DJ confirma la hora de ritual durante un descanso, revisa la herencia de rasgos, competencias, inmunidades y dados, ajusta fórmulas especiales y tamaño y registra el perfil permanente.",
       "TotalityDraft": "Crear borrador de ficha",
       "TotalityDraftName": "Borrador de Totality: {name} + {donor}",
       "Alteration": {
