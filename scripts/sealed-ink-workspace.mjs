@@ -105,17 +105,45 @@ function drawItems(target,app,actor,items,addActions){
  }
 }
 
+/** Summon activities of an item (Ten Shadows shikigami and other technique summons). */
+function summonActivities(item) {
+ const acts = item?.system?.activities;
+ const list = acts ? (typeof acts.values === "function" ? [...acts.values()] : Object.entries(acts).map(([id, a]) => ({ id, ...a }))) : [];
+ return list.filter(a => a?.type === "summon");
+}
 export function spellbookSections(actor, engine) {
- const rct = [], reversals = [];
+ const rct = [], reversals = [], summons = [];
  let relevant = Boolean(flag(actor, "technique") || engine?.findPool?.(actor));
  for (const item of docs(actor?.items)) {
   const jjk = item.flags?.[ID];
   if (jjk?.technique || jjk?.techniqueRoot) relevant = true;
+  if (jjk && summonActivities(item).length) summons.push(item);
   if (jjk?.reversal) reversals.push(item);
   else if (item.system?.type?.subtype === "jjkRCT" ||
            /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/i.test(jjk?.originalName ?? item.name)) rct.push(item);
  }
- return relevant || rct.length || reversals.length ? { rct, reversals } : null;
+ const out = relevant || rct.length || reversals.length ? { rct, reversals } : null;
+ // 2.34.2: slot abilities and summons get their own group (only when the actor has any).
+ if (out && summons.length) out.summons = summons;
+ return out;
+}
+
+/**
+ * One line per summon activity: activation, range, CE cost and availability (pure on data, tested). Costs come from
+ * the item's ceCosts; Ten Shadows availability from its roster (out of the simultaneous limit).
+ */
+export function summonRows(actor, roster = null) {
+ const L = (en, es) => tr(en, es);
+ return docs(actor?.items).flatMap(item => summonActivities(item).map(a => {
+  const cost = Number(item.flags?.[ID]?.ceCosts?.[a.id ?? a._id]);
+  const act = a.activation?.type ?? "";
+  const range = a.range?.units === "self" ? L("Self", "Uno mismo") : a.range?.value ? `${a.range.value} ${a.range.units ?? "ft"}` : "";
+  const perDog = /Divine Dogs/i.test(item.name);
+  const costText = Number.isFinite(cost) ? (cost === 0 ? L("free", "gratis") : perDog ? L(`${cost} CE (1 per dog)`, `${cost} EM (1 por perro)`) : L(`${cost} CE`, `${cost} EM`)) : "";
+  const full = roster && roster.limit !== null && roster.out >= roster.limit;
+  return { itemId: item.id, activityId: a.id ?? a._id, name: a.name || item.name, item: item.name, activation: act, range, cost: costText,
+   available: !full, availability: roster && roster.limit !== null ? L(`Out ${roster.out}/${roster.limit}`, `Fuera ${roster.out}/${roster.limit}`) : "" };
+ }));
 }
 
 function moveFeatureRows(features, destination, items, sectionSelector, label, configure) {
@@ -223,6 +251,7 @@ export function enhanceNativeSpellbook(app, root) {
  const innate = spells.querySelector('.items-section[data-method="technique"]');
  const visibleInnate = new Set(Array.from(innate?.querySelectorAll("li.item[data-item-id]") ?? [], row => row.dataset.itemId));
  const entries = Object.entries(sections)
+  .filter(([key]) => key !== "summons")
   .filter(([key, items]) => key === "rct" || actor.type === "character" || items.length)
   .map(([key, items]) => [key, key === "reversals" ? items.filter(item => !visibleInnate.has(item.id)) : items]);
  const activities = combatRows(actor, api(), new Set(entries.flatMap(([, items]) => items.map(item => item.id))))
@@ -240,8 +269,10 @@ export function enhanceNativeSpellbook(app, root) {
   addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
   panel.append(tools);
  }
+ // Codex's shortcuts (summons and slot abilities with availability) replace the summons group; summonRows stays for data.
  drawTechniqueShortcuts(panel, previous, app, actor, shortcuts);
- const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals" };
+ const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals",
+  summons: tr("Slot abilities and summons", "Habilidades de slot e invocaciones") };
  const commands = {
   rct: [tr("RCT controls", "Controles de RCT"), "openPanel", ["body"]],
   reversals: [tr("Reversal catalog", "Catálogo de Reversals"), "openReversals"]
@@ -255,13 +286,32 @@ export function enhanceNativeSpellbook(app, root) {
   section.dataset.section = key;
   section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? true;
   section.append(el("summary", "", labels[key]));
-  if (items.length) drawItems(section, app, actor, items, (line, item) => {
+  if (items.length && key !== "summons") drawItems(section, app, actor, items, (line, item) => {
    for (const row of activities.filter(activity => activity.itemId === item.id)) {
     const run = button(row.name, event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
     run.disabled = !row.allowed;
     line.append(run);
    }
   });
+  if (key === "summons") {
+   const trackers = api()?.trackers;
+   const def = trackers?.trackersFor?.(actor)?.find?.(d => d.id === "shadows");
+   const roster = def ? trackers.readState(actor, def) : null;
+   for (const row of summonRows(actor, roster)) {
+    const line = el("div", "jjk-workspace-entry jjk-summon-row");
+    line.append(el("span", "", row.name), el("small", "", [row.activation, row.range, row.cost, row.availability].filter(Boolean).join(" · ")));
+    const use = button(tr("Use", "Usar"), event => ownerAction(app, actor.uuid, current => {
+     const it = current.items.get?.(row.itemId) ?? docs(current.items).find(i => i.id === row.itemId);
+     const a = it?.system?.activities?.get?.(row.activityId);
+     return a?.use?.({ event });
+    }));
+    use.disabled = !row.available && !game.user?.isGM;
+    line.append(use);
+    section.append(line);
+   }
+   panel.append(section);
+   continue;
+  }
   if (!sections[key].length) section.append(el("p", "jjk-workspace-muted", hint[key]));
   if (key === "rct" || actor.type === "character") addCommands(section, app, actor.uuid, [commands[key]]);
   if (key === "rct" && actor.type === "character") {

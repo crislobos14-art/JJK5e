@@ -562,3 +562,24 @@ Pendiente en Foundry: I1–I4 con jugador y DJ en clientes distintos (Midi activ
 - Estados aleatorios: dnd5e crea el rider *Prone* al crear *Unconscious* (`collectRiders`), y `applyDowned` solo quitaba *Unconscious*; además se ejecutaba en cualquier actualización de PG si el valor ya era 0. Ahora requiere la transición >0 → 0 (`preUpdateActor` guarda los PG previos) y marca el rider `autoDownedRider` para quitarlo al curar.
 - Sincronizar técnica: `syncTechniqueNow` (botón de la hoja) añade, actualiza (`updateAutomation`) y notifica siempre.
 - Tests: `tests/fixes-2-34-1.test.mjs`. Pendiente en Foundry: los tres casos con un jugador.
+
+## 2.35.0 · Encargo 2 (relevo tras 2.34.1) (Claude)
+
+Rama `claude/prompt2-fixes` sobre `main` c3b52f7. Diagnóstico del encargo antes → después:
+
+| Caso | Antes | Después | Prueba |
+|---|---|---|---|
+| I2 contador | panel 5/99, reserva 0/33 | panel = reserva (0/33), sin +/−, contador viejo como aviso | `tests/prompt2-2-34-2.test.mjs` |
+| I2 última plaza | 34/33 | 33/33, la segunda «full» (cola por lanzador) | ídem |
+| I3 sin evento | `created` | `noEvent` (marca `idleKill` o tarjeta Idle reciente) | ídem |
+| M1 Isómero | 0 actores, 0 tokens | actor + token 1 min, retirada por tiempo/ronda; fallo devuelve EM y conserva criaturas | ídem |
+| M1 fallo de pago | 2 criaturas consumidas | ninguna (fusión dentro del manejador principal tras pagar; selección por id) | ídem |
+| D1 métrico | 175 m, 116,7 casillas, dentro a 40 | 52,5 m, 35 casillas, fuera a 40 (factor dnd5e 10/3) | ídem |
+| D3 limpieza | finalizaba core/wall/wave vivas | conserva las de zonas vivas | ídem |
+| H1/S1 | sin grupo, perros «gratis» | grupo de invocaciones, «1 EM por perro», disponibilidad por cupo | ídem |
+| D1/D2 activación | siempre turno completo | turno completo / acción (200) / acción adicional (1000) | ídem |
+| M1 Body Repel | +1d8 al primer bloque | reserva de d8 repartida por botones (3d8 + 2d8) | `tests/prompt-idle-2-34.test.mjs` |
+| R1 | sin selector | selector, coste ≤ 2×BC, devolución, deshacer por origen | `tests/prompt2-2-34-2.test.mjs` |
+| I4 ficha base | — | `Transfigured Creature (base)` (`TrnsfgCrtrBase01`) en shikigami | `validate-packs` |
+
+Pendiente en Foundry (jugador y DJ en clientes distintos, Midi on/off): Isómero (colocación, propiedad del token, retirada), reparto de Body Repel con dos blancos, Object Transfiguration sobre un arma real, grupo de invocaciones con ficha antigua, A1/C1/D4/E1, animación bloqueada de D3. Sin revisar: las seis entradas genéricas del auditor (Theia Mania, Lightning God's Realm, Madness Inducement, Shadow Strike, Teleportation, Mimicry).

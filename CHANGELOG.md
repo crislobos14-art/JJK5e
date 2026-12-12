@@ -1,12 +1,18 @@
 # Changelog
+## 2.35.1 - Integración del PR #167 (Codex)
+- **Hechizos:** los accesos de Codex sustituyen al grupo de invocaciones de 2.35.0: *Shikigamis e invocaciones* y *Habilidades por nivel*, con nivel, tipo de acción, alcance, coste y botón *Usar* (o *No disponible*). Iconos propios del módulo.
+- **Vista previa del dominio:** eliges el token de origen, se dibuja el círculo en el mapa mientras decides y la modalidad *sin barrera* se elige antes de pagar. El radio y las casillas siguen la escala de la escena (175 pies = 52,5 m = 35 casillas de 1,5 m), y la ficha del dominio muestra el radio en las unidades de la escena.
+- **Configuración rápida:** comprueba si Sequencer, Token Magic FX y FXMaster están activos. El perfil de automatización completa desactiva la confirmación del jugador para transfigurar.
+- **Soul Multiplicity:** las criaturas elegidas se vuelven a comprobar justo antes de cobrar. Si la fusión no puede gastarlas, se devuelve la EM una sola vez. El Isómero sigue usando la ficha de la criatura fusionada más fuerte; el ajuste de PNJ de Codex no se incluye.
 
-## 2.34.2 - Reserva de Idle, accesos de Hechizos y dominios
-
-- La barra muestra la reserva de PNJ y su capacidad. Dos bajas simultáneas respetan la última plaza. El botón de recuperación comprueba que la técnica haya provocado la baja.
-- Soul Multiplicity vuelve a comprobar las criaturas elegidas antes de cobrar. El Isómero usa el PNJ de mundo configurado por la mesa, dura un minuto y registra cuántas almas se fusionaron. Sin perfil válido se detiene antes del pago.
-- Hechizos agrupa invocaciones y habilidades por nivel. Cada acceso abre la actividad original y muestra su coste. Los iconos de ambos grupos son propios del módulo.
-- La vista previa muestra el alcance desde el token elegido y adapta las unidades a la cuadrícula. La limpieza conserva las capas activas de Sequencer y retira las huérfanas.
-- La configuración rápida comprueba la presencia de Sequencer, Token Magic FX y FXMaster. La automatización completa activa la transfiguración directa al aplicar el perfil. Los mundos existentes conservan sus ajustes hasta entonces.
+## 2.35.0 - Reserva fiable, Isómero, Object Transfiguration e invocaciones en Hechizos
+- **Idle Transfiguration:** con 32/33 y dos víctimas a la vez solo entra una; la otra avisa de reserva llena. El botón manual y la oferta solo convierten a una criatura que cayó por daño de tu Idle (antes valía cualquier PNJ a 0 PG).
+- **Panel:** la línea *Criaturas transfiguradas* muestra la reserva real (n/cupo) y abre la reserva; ya no tiene +/− que solo cambiaban la cifra. Si el contador antiguo no coincidía, se muestra como aviso.
+- **Soul Multiplicity:** la fusión gasta las criaturas elegidas solo después de pagar la EM. *Polymorphic Soul Isomer* crea un actor y su token junto a ti durante 1 minuto (se retira solo); si no se puede crear, conservas las criaturas y recuperas la EM. Body Repel reparte sus d8 entre ataques con botones en el chat.
+- **Object Transfiguration (inversión):** al usarla eliges objeto, propiedades, pasos de tamaño y Special; máximo 2 × competencia; la EM sobrante se devuelve y *Deshacer* restaura solo lo que cambió.
+- **Hechizos:** nuevo grupo *Habilidades de slot e invocaciones* con activación, alcance, coste y disponibilidad (cupo de Ten Shadows). Divine Dogs muestra 1 EM por perro.
+- **Dominios:** en escenas en metros, 175 pies son 52,5 m (35 casillas de 1,5 m) en la vista previa, la región y la pertenencia. La vista previa dice turno completo, acción (refinamiento 200) o acción adicional (1000). La limpieza ya no retira las capas del suelo de un dominio abierto.
+- **Compendio:** ficha base *Transfigured Creature (base)* en el compendio de shikigamis.
 
 ## 2.34.1 - Deadly Sentencing, estados a 0 PG y Sincronizar técnica
 - **Deadly Sentencing:** la expansión es gratuita una vez por descanso largo (tantas veces como tu mod. de EM desde nivel 18, Unstopping Justice); después cuesta 20 EM. Los usos gratuitos se ven en el propio rasgo.

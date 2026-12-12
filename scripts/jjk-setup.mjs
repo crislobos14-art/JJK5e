@@ -16,7 +16,7 @@ export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
-    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "isomerActor"]],
+    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
     "diceColors"]],

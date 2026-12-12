@@ -335,21 +335,22 @@ export function createDomainLifecycle({
     }
     if (globalThis.Sequencer?.EffectManager) {
       for (const scene of scenes) {
-        const active = [...(game.actors ?? []), ...[...(scene.tokens ?? [])].map((token) => token.actor)]
-          .flatMap((actor) => {
-            const state = getDomain(actor);
-            return state?.open && state.sceneId === scene.id ? [[actor.id, state.openingId]] : [];
-          });
-        // Persistent floors are named after the zone, not the actor or opening.
-        const liveZones = new Set([...(scene.regions ?? []), ...(scene.templates ?? [])]
-          .filter(zone => zone.flags?.jjk5e?.domain && live(zone.flags.jjk5e.domain, zone.flags.jjk5e.openingId))
-          .map(zone => zone.id));
+        const states = [...(game.actors ?? []), ...[...(scene.tokens ?? [])].map((token) => token.actor)]
+          .map((actor) => [actor, getDomain(actor)]).filter(([, state]) => state?.open && state.sceneId === scene.id);
+        const active = states.map(([actor, state]) => [actor?.id, state.openingId]);
+        // 2.34.2: floor layers are named by zone and layer (jjk5e-domain-floor-<zone>-core|wall|wave); a layer whose
+        // zone still belongs to an open domain stays, whatever its suffix.
+        const liveZones = new Set(states.map(([, state]) => state.zone?.id).filter(Boolean));
+        for (const r of [...(scene.regions ?? []), ...(scene.templates ?? [])]) {
+          const f = r?.flags?.jjk5e;
+          if (f?.domain && live(f.domain, f.openingId)) liveZones.add(r.id);
+        }
         for (const effect of Sequencer.EffectManager.getEffects?.({ sceneId: scene.id }) ?? []) {
           const name = String(effect?.data?.name ?? effect?.name ?? "");
           if (!/^jjk5e-domain-/.test(name) || name === "jjk5e-domain-clash") continue;
-          const floor = /^jjk5e-domain-floor-(.+)-(?:core|wall|wave)$/.exec(name);
+          const floor = /^jjk5e-domain-floor-(.+)-(core|wall|wave)$/.exec(name);
           if (floor && liveZones.has(floor[1])) continue;
-          if (active.some((ids) => ids.some((id) => id && name.endsWith(`-${id}`)))) continue;
+          if (!floor && active.some((ids) => ids.some((id) => id && name.endsWith(`-${id}`)))) continue;
           try { await Sequencer.EffectManager.endEffects({ name, sceneId: scene.id }); removed++; }
           catch (err) { reportError("domain animation", err); }
         }

@@ -16,6 +16,8 @@ async function setup(settings = { transfigOffer: false }) {
     items: [{ name: "Transfiguration", type: "spell", flags: { jjk5e: { technique: "Idle Transfiguration", soulDamage: ["PDD97g8ETyVvBxYc"] } } }] });
   return { env, J: env.jjk, caster };
 }
+// 2.34.2: the manual path needs an Idle kill mark (set as the automatic detection would).
+const killed = async (actor, caster) => { await actor.setFlag("jjk5e", "idleKill", { caster: caster.uuid, eventId: `msg:${actor.id}` }); return actor; };
 const victim = (env, hp = 0, extra = {}) => env.addActor({ type: "npc", name: "Thug", system: { details: { type: { value: "humanoid" } },
   abilities: { str: { value: 12 }, dex: { value: 14 }, con: { value: 13 }, int: { value: 12 }, wis: { value: 10 }, cha: { value: 8 } },
   attributes: { hp: { value: hp, max: 40 } } }, ...extra });
@@ -66,7 +68,7 @@ test("I2: 32 → 33/33, one copy for repeated reports, the twin unlinked token u
   const { env, J, caster } = await setup();
   for (let i = 0; i < 32; i++) env.addActor({ type: "npc", name: `Old${i}`, flags: { jjk5e: { transfigured: { caster: caster.uuid } } } });
   assert.equal(J.transfigCapOf(caster), 33);
-  const npc = victim(env, 0);
+  const npc = await killed(victim(env, 0), caster);
   const twin = victim(env, 8);
   const r1 = await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: npc.uuid });
   const r2 = await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: npc.uuid });
@@ -76,7 +78,7 @@ test("I2: 32 → 33/33, one copy for repeated reports, the twin unlinked token u
   assert.equal(r2.reason, "exists");
   assert.equal(J.transfigReserveOf(caster).length, 33);
   assert.equal(twin.getFlag("jjk5e", "transfiguredInto"), undefined);
-  const r3 = await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: victim(env, 0).uuid });
+  const r3 = await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: (await killed(victim(env, 0), caster)).uuid });
   assert.deepEqual([r3.ok, r3.reason, r3.cap], [false, "full", 33]);
 });
 
@@ -143,7 +145,7 @@ test("I4: 18 spare points split +10/+4/+4 give 22/18/17, mental 4/4/4 and AC 14"
 
 test("I4: the owner splits the points from the reserve; AC follows Dex", async () => {
   const { env, J, caster } = await setup();
-  const npc = victim(env, 0);
+  const npc = await killed(victim(env, 0), caster);
   await J.GM_EXTRA.transfigureTarget({ actorUuid: caster.uuid, targetUuid: npc.uuid });
   const copy = [...env.game.actors].find((a) => a.flags?.jjk5e?.transfigured?.target === npc.uuid);
   env.prompts.push({ str: 10, dex: 4, con: 4 });
@@ -183,7 +185,15 @@ test("M1: fusing 3 of 5 leaves 2 and adds 1d8 (5d8); fusing 1 is refused before 
   assert.equal(J.soulFusionReady(caster, act), true, "the chosen plan lets the use through");
   assert.equal(await J.spendSoulFusion(caster, act), 3);
   assert.equal(J.transfigReserveOf(caster).length, 2);
-  const config = { subject: act, rolls: [{ parts: ["4d8"] }] };
-  env.Hooks.call("dnd5e.preRollDamageV2", config);
-  assert.deepEqual([...config.rolls[0].parts], ["4d8", "1d8"]);
+  // 2.34.2: 5d8 to split: 3 on the first attack (chosen), the 2 left on the second.
+  await caster.setFlag("jjk5e", "soulFusionDamage", { ...caster.getFlag("jjk5e", "soulFusionDamage"), next: 3 });
+  const first = { subject: act, rolls: [{ parts: ["4d8"] }] };
+  env.Hooks.call("dnd5e.preRollDamageV2", first);
+  await env.settle();
+  assert.deepEqual([...first.rolls[0].parts], ["3d8"]);
+  const second = { subject: act, rolls: [{ parts: ["4d8"] }] };
+  env.Hooks.call("dnd5e.preRollDamageV2", second);
+  await env.settle();
+  assert.deepEqual([...second.rolls[0].parts], ["2d8"]);
+  assert.equal(caster.getFlag("jjk5e", "soulFusionDamage"), undefined, "pool spent");
 });

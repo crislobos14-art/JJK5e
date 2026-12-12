@@ -3,14 +3,7 @@
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
 Content is in English, as in the original document.
 
-**Current version: 2.34.2** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
-
-## Testing 2.34.2
-
-- **Spells** groups direct activities by summon and technique level. These shortcuts open the original dnd5e activity. They do not consume additional spell slots. Reactions stay in their normal workflow.
-- **Idle Transfiguration** reads the actual NPC reserve. The full automation preset turns off the player confirmation. The active GM client creates the NPC automatically. Existing worlds retain their settings until the GM applies a preset or edits them.
-- **Polymorphic Soul Isomer** needs a world NPC with the stats agreed by the table. Give the summoner ownership of that dedicated NPC, set its ID or Actor UUID under *Isomer · NPC profile*, enable summoning and place a linked caster token. Each use creates an unlinked token next to the caster for one minute. The profile remains unchanged. The number of souls is recorded on the token. No default statistics or extra abilities are inferred.
-- **Domains** preview the area locally before use. A 175 ft radius should reach 35 squares on both a 5 ft grid and a 1.5 m grid. Closing the preview must leave no overlay. Verify with a player and an active GM before deploying to an ongoing game.
+**Current version: 2.35.1** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
 
 ## What's new in 2.33
 
