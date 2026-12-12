@@ -72,7 +72,7 @@ function ownerAction(app,uuid,fn){
  return fn(a);
 }
 function openDocument(app,uuid,type,id){
- return ownerAction(app,uuid,a=>docs(type==="effect"?a.effects:a.items).find(i=>i.id===id)?.sheet?.render({force:true}));
+ return ownerAction(app,uuid,a=>docs(type==="effect"?a.effects:a.items).find(i=>i.id===id && (type!=="item" || !i.isHidden))?.sheet?.render({force:true}));
 }
 function command(app,uuid,label,method,extra){
  if(typeof api()?.[method]!=="function")return null;
@@ -117,6 +117,7 @@ export function spellbookSections(actor, engine, techniqueSpells = null) {
  const rct = [], reversals = [], summons = [];
  let relevant = Boolean(flag(actor, "technique") || engine?.findPool?.(actor));
  for (const item of docs(actor?.items)) {
+  if (item.isHidden) continue;
   const jjk = item.flags?.[ID];
   if (jjk?.technique || jjk?.techniqueRoot) relevant = true;
   if (techniqueSpells && isTechniqueSpell(item)) techniqueSpells.push(item);
