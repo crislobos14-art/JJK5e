@@ -22193,20 +22193,21 @@ Hooks.on("dnd5e.rollFormulaV2",(rolls,data)=>{
 });
 function attackDiceV6(actor,collapse) {
   const last=lastAttackV6.get(actor);
-  const attack=last && last.turn===reactionTurnKey() && last.act.item?.actor?.uuid===actor.uuid ? last.act : null;
+  const attack=last && last.turn===reactionTurnKey() && last.act.item?.actor?.uuid===actor.uuid &&
+    !last.act.item.isHidden && (!last.act.item.id || actor.items.get(last.act.item.id) || !last.act.item.documentName) ? last.act : null;
   const list=shadowWeaponAttacks(actor,"damage");
-  const src=attack || (collapse && list.find(a=>a.item?.system?.equipped)) || list[0];
+  const src=attack || (collapse && list.find(a=>a.item?.system?.equipped)) || (list.length===1?list[0]:null);
   const roll=src?.getDamageConfig?.({isCritical:false})?.rolls?.[0];
   const part=src?.item?.system?.damage?.base;
   const formula=roll?.parts?.join(" + ") || (part?.denomination ? String(part.number||1)+"d"+part.denomination : "");
   const match=/\b(\d*)d(\d+)\b/i.exec(formula);
   if (!match) return null;
-  const resolved=Roll.replaceFormulaData?.(formula,roll?.data ?? src.item.getRollData?.() ?? {}) ?? formula;
+  const resolved=Roll.replaceFormulaData?.(formula,roll?.data ?? src.item.getRollData?.() ?? {},{missing:"0"}) ?? formula;
   return {formula:resolved,faces:match[2],type:roll?.options?.type ?? [...(part?.types??[])][0]};
 }
 function damageFiveV6(config,actor) {
   const act=config.subject, first=config.rolls?.[0];
-  if (!actor || !first?.parts || first.options?.jjkFive) return;
+  if (!actor || !act || !first?.parts || first.options?.jjkFive) return;
   if (act.id==="G3dpZLmajvGLLBkj" || act.id==="6vfB7yNFal6DmnTZ") {
     const collapse=act.id==="G3dpZLmajvGLLBkj";
     const dice=attackDiceV6(actor,collapse);
@@ -22215,14 +22216,19 @@ function damageFiveV6(config,actor) {
       ui.notifications.warn(esFive()?"Verifica el dado del ataque original.":"Check the original attack die.");
       return;
     }
-    roll.parts=collapse?["2 * ("+dice.formula+") + 3d"+dice.faces]:["2d"+dice.faces];
+    if (collapse) {
+      const bonus=ownDomainSource(actor,"Domain Expansion: Golden Ratio")?5:hasFeatureNamed(actor,"Improved Ratio")?4:3;
+      const critical=optOn("crunchyCrits")?"2 * ("+dice.formula+")":
+        dice.formula.replace(/\b(\d*)d(\d+)\b/gi,(_die,n,faces)=>String(2*Number(n||1))+"d"+faces);
+      roll.parts=[critical+" + "+bonus+"d"+dice.faces];
+    } else roll.parts=["2d"+dice.faces];
     if (dice.type) roll.options={...roll.options,type:dice.type,types:[dice.type]};
     first.options={...first.options,jjkFive:true};
     return;
   }
   if (act.type!=="attack" || !actor.items?.some?.(i=>i.flags?.jjk5e?.technique==="Ratio")) return;
   const ratio=ratioV6.get(actor);
-  const golden=!!actor.items?.some?.(i=>i.flags?.jjk5e?.technique==="Ratio") && !!ownDomainSource(actor,"Domain Expansion: Golden Ratio");
+  const golden=!!ownDomainSource(actor,"Domain Expansion: Golden Ratio");
   if (golden || (ratio && ratio.turn===reactionTurnKey() && ratio.act.id===act.id && ratio.act.item.id===act.item?.id)) {
     config.isCritical=true;
     for (const roll of config.rolls) roll.options={...roll.options,isCritical:true};
@@ -22286,8 +22292,9 @@ function offBeatChangesV6(n,prof,crescendo) {
   return edits;
 }
 async function refreshBeatTargetsV6(actor) {
-  if (!isActiveGM() || !actor?.uuid) return;
-  const n=beatV6(actor);
+  if (!isActiveGM() || !actor?.uuid || !actor.items?.some?.(i=>i.flags?.jjk5e?.technique==="Prayer Song")) return;
+  const st=actor.getFlag(MODULE_ID,"techTrackers")?.beat;
+  const n=ownDomainSource(actor,"Domain Expansion: Dance Dance Revolution")?10:st?.active ? Number(st.value)||0 : 0;
   const targets=new Set([...(game.actors??[]),...(canvas?.scene?.tokens??[])].map(t=>t.actor??t));
   for (const target of targets) for (const effect of target.effects??[]) {
     if (!effect.flags?.jjk5e?.offBeatV6 || originActor(effect)?.uuid!==actor.uuid) continue;
@@ -22296,7 +22303,7 @@ async function refreshBeatTargetsV6(actor) {
   }
 }
 Hooks.on("updateActor",(actor,delta)=>{
-  if (foundry.utils.hasProperty(delta,"flags.jjk5e.techTrackers.beat"))
+  if (foundry.utils.hasProperty(delta,"flags.jjk5e.techTrackers.beat") || foundry.utils.hasProperty(delta,"flags.jjk5e.domainState"))
     return refreshBeatTargetsV6(actor).catch(err=>reportError("Prayer",err));
 });
 Hooks.on("preUpdateToken",(doc,delta)=>{
@@ -22329,6 +22336,15 @@ Hooks.on("preCreateActiveEffect",(effect)=>{
     const n=beatV6(source);
     if (n<2 || effect.parent.effects.some(e=>e.flags?.jjk5e?.offBeatV6 && originActor(e)?.uuid===source.uuid)) return false;
     effect.updateSource({...fxChanges(offBeatChangesV6(n,source.system.attributes.prof,hasFeatureNamed(source,"Crescendo"))),"flags.jjk5e.offBeatV6":true});
+  }
+  if (f.beatEffect || (f.technique==="Prayer Song" && effect.name==="Dance Dance Revolution")) {
+    const edits=effChanges(effect);
+    const changed=edits.filter(c=>c.key!=="flags.midi-qol.grants.disadvantage.attack.all" || !hasFeatureNamed(effect.parent,"Crescendo"));
+    for (const c of edits) {
+      const key=c.key?.replace(/^system\.bonuses\.([mr])wak\./,"system.bonuses.$1sak.");
+      if (key && key!==c.key && !edits.some(x=>x.key===key)) changed.push({...c,key});
+    }
+    effect.updateSource(fxChanges(changed));
   }
   if (f.condition!=="prone") return;
   const item=originItem(effect);

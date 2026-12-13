@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {createEnv} from "./harness/foundry-mock.mjs";
 const pack=JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json",import.meta.url))).documents;
 async function setup(...names) {
-  const env=createEnv();
+  const env=createEnv({settings:{autoSpendCE:false}});
   await env.boot();
   const actor=env.addActor({items:names.map(name=>structuredClone(pack.find(i=>i.name===name))),
     system:{details:{level:8},abilities:{cha:{value:18}}}});
@@ -122,4 +122,27 @@ test("Interjection expires on long rest and Run Away accounts for each additiona
   assert.equal(j.jjkConsumptionGate(word,{scaling:1}),true);
   await Hooks.run("dnd5e.restCompleted",actor,{longRest:true},{});
   assert.ok(!actor.getFlag("jjk5e","interjectionWord"));
+});
+
+test("Collapse doubles the original dice, keeps a single modifier and adds the level 11 dice",async()=>{
+  const {actor,act,Hooks,j}=await setup("Collapse","Improved Ratio");
+  const hit={actor,id:"hit",type:"attack",item:{actor,id:"sword",name:"Sword"},
+    getDamageConfig:()=>({rolls:[{parts:["2d6","5"],options:{type:"slashing"}}]})};
+  await Hooks.run("dnd5e.rollAttackV2",[{total:18}],{subject:hit});
+  const config={subject:act("Collapse","G3dpZLmajvGLLBkj"),rolls:[{parts:["3d10"]},{parts:["fallback"]}]};
+  j.damageFiveV6(config,actor);
+  assert.equal(config.rolls[0].parts[0],"3d10");
+  assert.equal(config.rolls[1].parts[0],"4d6 + 5 + 4d6");
+});
+test("Marcado expires on turn change, and charge scaling respects the chosen ability",async()=>{
+  const {actor,act,game,j,Hooks}=await setup("Marcado","Virtual Mass Increase");
+  const bonus=act("Marcado","6vfB7yNFal6DmnTZ");
+  const mass=act("Virtual Mass Increase","cuxPRyAQGDEgB5Up");
+  assert.equal(j.v6Scaling(actor,mass),11);
+  actor.system.details.level=11;
+  assert.equal(j.v6Scaling(actor,mass),15);
+  await Hooks.run("dnd5e.postUseActivity",bonus,{},{});
+  assert.equal(j.prepareFiveV6(bonus,{}),false);
+  game.combat.turn++;
+  assert.equal(j.prepareFiveV6(bonus,{}),true);
 });
