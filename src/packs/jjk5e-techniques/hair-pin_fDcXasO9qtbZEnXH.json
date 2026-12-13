@@ -237,7 +237,7 @@
    },
    "automationNotes": "Driving a nail spends one and adds 1d8 (+1d8 per extra CE) to the detonation dice in the JJK panel; a nail stuck by a Nail Projectile hit is +1 there. Detonating rolls them all and clears them.",
    "automation": "automated",
-   "rev": "1ada9a095a",
+   "rev": "3cdc5c7c2a",
    "trackerUse": {
     "dcQm0JQlx7Bps7r8": [
      {
@@ -266,6 +266,14 @@
      "die": "d8",
      "after": "zero",
      "need": 1
+    }
+   },
+   "activityComponents": {
+    "dcQm0JQlx7Bps7r8": {
+     "properties": [
+      "material"
+     ],
+     "material": "One nail"
     }
    }
   }

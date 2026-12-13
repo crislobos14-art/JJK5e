@@ -134,7 +134,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -183,7 +185,8 @@
    "spellFrom": "feat",
    "automationNotes": "10d10 = twice the 18th-level touch (5d10).",
    "automation": "automated",
-   "rev": "4d55632314"
+   "rev": "b75d87bf6e",
+   "domainSign": true
   }
  },
  "folder": "sz7xFTLSgxx5bxtq",

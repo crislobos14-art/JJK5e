@@ -287,7 +287,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -336,12 +338,13 @@
    "domainActivity": "54DcdQU6TiXml8lI",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "1489ba5b27",
+   "rev": "c979c0e1a0",
    "automationNotes": "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. Adjudicate difficult terrain, movement, and clone choices with the GM. Pay for personal clones through Shadow Clones, then place them manually. The CE modifier caps the number created per use and sets each clone's HP. Normal shikigami cost no CE in this domain. Use Shikigami Clones to quote the original price per copy and have the GM place the requested copies inside the domain. Copies use the selected native summon profile and do not mark the original as lost.",
    "ceSteps": {
     "sRX9BbTTQJ3Dyvq3": 1
    },
-   "gardenCopies": "lxui5fY2a0ncL2qu"
+   "gardenCopies": "lxui5fY2a0ncL2qu",
+   "domainSign": true
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

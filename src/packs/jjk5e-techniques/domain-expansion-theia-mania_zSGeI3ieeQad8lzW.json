@@ -115,7 +115,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -163,11 +165,12 @@
    "domainActivity": "WMrGABaFz6gY8oyS",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "b53dd1077d",
+   "rev": "bc1db36c85",
    "facelessActivities": {
     "theia": "GmskdMZJdpCHmFhL"
    },
-   "automationNotes": "Use the pulse at initiative 20. Native dnd5e rolls made inside this domain apply the corruption penalty. The GM adjudicates raw rolls outside that workflow."
+   "automationNotes": "Use the pulse at initiative 20. Native dnd5e rolls made inside this domain apply the corruption penalty. The GM adjudicates raw rolls outside that workflow.",
+   "domainSign": true
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

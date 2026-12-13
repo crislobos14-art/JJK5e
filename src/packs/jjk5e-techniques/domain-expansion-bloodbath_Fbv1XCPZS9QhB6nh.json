@@ -123,7 +123,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -172,7 +174,8 @@
    "spellFrom": "feat",
    "automationNotes": "Inside the domain your blood techniques may take their HP cost from other creatures in it (GM).",
    "automation": "automated",
-   "rev": "4544ca2b17"
+   "rev": "255eed06e9",
+   "domainSign": true
   }
  },
  "folder": "WIi7n6E644owqihn",

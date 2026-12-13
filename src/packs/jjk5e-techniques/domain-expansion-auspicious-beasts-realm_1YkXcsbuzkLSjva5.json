@@ -122,7 +122,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -170,8 +172,9 @@
    "domainActivity": "eG4EszGJmKw5HLa2",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "4bb745d678",
-   "automationNotes": "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks."
+   "rev": "9944f9007b",
+   "automationNotes": "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks.",
+   "domainSign": true
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",

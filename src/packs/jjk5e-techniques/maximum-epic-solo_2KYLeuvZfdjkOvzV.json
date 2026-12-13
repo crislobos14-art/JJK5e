@@ -37,8 +37,10 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "minute",
+     "value": "1",
+     "override": true,
+     "concentration": false
     },
     "range": {
      "units": "self",
@@ -137,7 +139,8 @@
    "override": true
   },
   "duration": {
-   "units": "inst"
+   "units": "minute",
+   "value": "1"
   },
   "range": {
    "value": "15",
@@ -166,7 +169,7 @@
    "spellFrom": "feat",
    "automationNotes": "@scaling in the effect is fixed when applied: re-apply if you change the extra CE.",
    "automation": "automated",
-   "rev": "b9b490ddaa"
+   "rev": "ffb1e749f4"
   }
  },
  "folder": "vosb36eMO9PhuX42",

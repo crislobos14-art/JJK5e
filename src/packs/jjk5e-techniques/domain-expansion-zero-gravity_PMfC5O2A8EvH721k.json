@@ -150,7 +150,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -198,12 +200,13 @@
    "domainActivity": "hICHllqrRUv6KssL",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "3479256bca",
+   "rev": "731ce13bb2",
    "automationNotes": "At initiative 20, select creatures inside the active domain. The GM card applies Antigravity without its saves. Gravity Field adds disorientation and Boosted System adds nausea. Release selected creatures at will, or release all without a selection. Adjudicate movement and fall damage at the table.",
    "zeroGravityActivities": {
     "G9mWyVQedGmr7fiN": "pulse",
     "Lo3yfAy9RSUeuUYh": "release"
-   }
+   },
+   "domainSign": true
   }
  },
  "folder": "h8faxx3TSM5qAlx3",

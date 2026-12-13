@@ -43,15 +43,59 @@
      "override": true
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "hour",
+     "value": "1",
+     "override": true,
+     "concentration": true
     }
    },
    "VPsbZw4pGUGe4iHI": {
     "_id": "VPsbZw4pGUGe4iHI",
     "type": "utility",
-    "name": "Speak with Animals / Tongues (2 CE)",
+    "name": "Tongues (2 CE)",
     "sort": 100000,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "touch",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "hour",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "6Qupr89kw2SpUcbw",
+      "onSave": false
+     }
+    ]
+   },
+   "JjkSpeakAnimals1": {
+    "_id": "JjkSpeakAnimals1",
+    "type": "utility",
+    "name": "Speak with Animals (2 CE)",
+    "sort": 200000,
     "activation": {
      "type": "action",
      "value": 1,
@@ -73,16 +117,12 @@
      "override": true
     },
     "duration": {
-     "value": "1",
-     "units": "hour",
-     "override": true
+     "units": "minute",
+     "value": "10",
+     "override": true,
+     "concentration": false
     },
-    "effects": [
-     {
-      "_id": "6Qupr89kw2SpUcbw",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -95,7 +135,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "concentration"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -109,7 +151,8 @@
    "override": true
   },
   "duration": {
-   "units": "inst"
+   "units": "hour",
+   "value": "1"
   },
   "range": {
    "units": "self",
@@ -122,14 +165,41 @@
   "jjk5e": {
    "ceCosts": {
     "NJRqobgMxqK7LgVu": 3,
-    "VPsbZw4pGUGe4iHI": 2
+    "VPsbZw4pGUGe4iHI": 2,
+    "JjkSpeakAnimals1": 2
    },
    "technique": "Vairocana",
    "level": 1,
    "spellFrom": "feat",
    "automationNotes": "Locate Creature range: 1,000 ft (1 / 5 / 30 miles at 6th / 11th / 18th).",
    "automation": "automated",
-   "rev": "4ba4133842"
+   "rev": "3d8c310726",
+   "activityComponents": {
+    "NJRqobgMxqK7LgVu": {
+     "properties": [],
+     "none": true
+    },
+    "VPsbZw4pGUGe4iHI": {
+     "properties": [
+      "vocal",
+      "material"
+     ],
+     "material": "Clay ziggurat"
+    },
+    "JjkSpeakAnimals1": {
+     "properties": [
+      "vocal",
+      "somatic"
+     ]
+    }
+   },
+   "rangeByLevel": {
+    "NJRqobgMxqK7LgVu": {
+     "6": 5280,
+     "11": 26400,
+     "18": 158400
+    }
+   }
   }
  },
  "folder": "CpSgW3tLoueRa6XV",

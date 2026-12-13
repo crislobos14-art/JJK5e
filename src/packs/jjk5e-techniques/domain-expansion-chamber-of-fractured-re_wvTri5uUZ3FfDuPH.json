@@ -120,7 +120,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -169,7 +171,8 @@
    "spellFrom": "feat",
    "automationNotes": "Guaranteed hit: domain effect (no save). Line of sight can't be broken inside.",
    "automation": "automated",
-   "rev": "5c850ba952"
+   "rev": "82fe9fa9c4",
+   "domainSign": true
   }
  },
  "folder": "NgfqZW5WmZKy5Fbs",

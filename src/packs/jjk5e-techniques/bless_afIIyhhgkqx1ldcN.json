@@ -48,10 +48,10 @@
      "override": true
     },
     "duration": {
-     "value": "1",
      "units": "minute",
-     "concentration": false,
-     "override": true
+     "value": "1",
+     "override": true,
+     "concentration": true
     },
     "effects": [
      {
@@ -71,7 +71,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "concentration"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -85,8 +87,8 @@
    "override": true
   },
   "duration": {
-   "value": "1",
-   "units": "minute"
+   "units": "minute",
+   "value": "1"
   },
   "range": {
    "value": "60",
@@ -111,7 +113,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "83b496c9c3"
+   "rev": "087836a794"
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",

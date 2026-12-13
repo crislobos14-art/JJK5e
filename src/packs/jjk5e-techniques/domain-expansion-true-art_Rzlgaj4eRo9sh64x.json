@@ -140,7 +140,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -189,11 +191,12 @@
    "spellFrom": "feat",
    "automationNotes": "Your own body parts cost no CE inside the domain.",
    "automation": "automated",
-   "rev": "4ac764d5da",
+   "rev": "fa84d3f2da",
    "freeInDomain": [
     "Self-Destruction",
     "Guerilla Tactics"
-   ]
+   ],
+   "domainSign": true
   }
  },
  "folder": "g4gimERTa06iViza",

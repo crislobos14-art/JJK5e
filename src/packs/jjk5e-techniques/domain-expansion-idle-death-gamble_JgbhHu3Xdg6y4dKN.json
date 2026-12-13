@@ -696,7 +696,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -748,7 +750,8 @@
    "spellFrom": "feat",
    "automationNotes": "Expectation is tracked (Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 %, max 190 %). Bet: the module picks the event (and its jackpot die) and rolls its length. Multiplier (when the event ends): ×3/×4/×5/×10 re-rolls of the jackpot dice are made automatically; Rainbow is an automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain back, and the domain ends without Technique Burnout.",
    "automation": "automated",
-   "rev": "f702f250c4"
+   "rev": "546a52fded",
+   "domainSign": true
   }
  },
  "effects": [

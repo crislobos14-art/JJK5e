@@ -106,7 +106,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -154,11 +156,12 @@
    "domainActivity": "fSyYXmjs128rP092",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "b976f5ed72",
+   "rev": "a9cd4503f3",
    "amberCharges": {
     "nwtK0vlUy47TnaAw": "domain"
    },
-   "automationNotes": "Use the initiative 20 activity once per round. It adds three charges to each eligible token in the active domain, without the normal per-target cap."
+   "automationNotes": "Use the initiative 20 activity once per round. It adds three charges to each eligible token in the active domain, without the normal per-target cap.",
+   "domainSign": true
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",

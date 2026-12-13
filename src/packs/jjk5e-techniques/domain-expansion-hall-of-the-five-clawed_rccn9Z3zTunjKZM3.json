@@ -169,7 +169,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -218,7 +220,8 @@
    "spellFrom": "feat",
    "automationNotes": "Initiative-20 strike: doubled claw dice already in the formula (2d8 → 4d8 at 18th) — no Black Flash.",
    "automation": "automated",
-   "rev": "927aebe0c3"
+   "rev": "b79b9d4807",
+   "domainSign": true
   }
  },
  "folder": "TJotg7cBr19cOkoJ",

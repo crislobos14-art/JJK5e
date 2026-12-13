@@ -111,7 +111,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -160,11 +162,12 @@
    "spellFrom": "feat",
    "automationNotes": "Use the pulse at initiative 20. Choose the weapon or unarmed attack whose damage the pulse uses. Apply the card's full necrotic result to each eligible creature. The GM adjudicates the domain's shadow visibility.",
    "automation": "partial",
-   "rev": "d14c244a34",
+   "rev": "63052d6174",
    "zeroHourPulse": "uNcUpSwyi7pjPVQy",
    "shadowAttack": {
     "uNcUpSwyi7pjPVQy": "zero"
-   }
+   },
+   "domainSign": true
   }
  },
  "folder": "AZz0yh4SFsEeg2VN",

@@ -130,9 +130,7 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [
-   "concentration"
-  ],
+  "properties": [],
   "materials": {
    "value": "",
    "consumed": false,
@@ -172,7 +170,7 @@
    "spellFrom": "feat",
    "automationNotes": "Light Fall validates the caster and up to their proficiency bonus in other creatures within 120 feet. Move falling creatures at 60 feet per round. In dnd5e versions with typed falling damage, applying that damage honors the effect's immunity and ends the effect. For other landings, the GM removes it after landing.",
    "automation": "partial",
-   "rev": "5947e84ab7",
+   "rev": "23259444d0",
    "lightFallActivity": "OuJ0Q9ywU3SspZxe"
   }
  },

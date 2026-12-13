@@ -109,7 +109,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -158,8 +160,9 @@
    "spellFrom": "feat",
    "automationNotes": "Innate technique activities cost no CE while the caster is inside this active domain. The pulse grants one extra activation at initiative 20. The GM card casts a supported instantaneous copy against eligible hostiles and deducts one use of it. Resolve other copies at the table.",
    "automation": "partial",
-   "rev": "c3eb22c292",
-   "trueMutualLovePulse": "yoaWIwKA6Doz07c7"
+   "rev": "fcf7ca4d10",
+   "trueMutualLovePulse": "yoaWIwKA6Doz07c7",
+   "domainSign": true
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

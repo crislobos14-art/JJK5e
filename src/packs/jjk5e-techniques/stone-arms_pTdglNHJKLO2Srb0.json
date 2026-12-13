@@ -48,8 +48,9 @@
      "override": true
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "spec",
+     "override": true,
+     "concentration": true
     },
     "save": {
      "ability": [
@@ -209,7 +210,7 @@
    "override": true
   },
   "duration": {
-   "units": "inst"
+   "units": "spec"
   },
   "range": {
    "value": "60",
@@ -236,7 +237,7 @@
    "spellFrom": "feat",
    "automationNotes": "Concentration; arms AC 18, HP = your max HP. Escape: action, Athletics/Acrobatics vs your CE DC.",
    "automation": "automated",
-   "rev": "ce550e1631"
+   "rev": "9646eeac1f"
   }
  },
  "effects": [

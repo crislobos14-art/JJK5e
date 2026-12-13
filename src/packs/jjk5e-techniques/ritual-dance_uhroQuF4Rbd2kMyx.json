@@ -92,8 +92,10 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "minute",
+     "value": "1",
+     "override": true,
+     "concentration": true
     },
     "range": {
      "units": "self",
@@ -131,7 +133,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "concentration"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -139,14 +143,14 @@
    "supply": 0
   },
   "activation": {
-   "type": "bonus",
-   "value": 1,
-   "condition": "",
+   "type": "special",
+   "value": null,
+   "condition": "Full-turn action (Action + Bonus Action + Movement)",
    "override": true
   },
   "duration": {
-   "value": "1",
-   "units": "minute"
+   "units": "minute",
+   "value": "1"
   },
   "range": {
    "units": "self",
@@ -154,14 +158,14 @@
   },
   "target": {
    "template": {
-    "type": "sphere",
+    "type": "radius",
     "size": "50",
     "units": "ft",
     "count": "1",
     "contiguous": false
    },
    "affects": {
-    "type": "creature",
+    "type": "ally",
     "choice": false
    },
    "override": true
@@ -181,7 +185,7 @@
    },
    "automationNotes": "Concentration; move ≤ 10 ft; maintain with a bonus action.",
    "automation": "automated",
-   "rev": "69b81ddbda"
+   "rev": "e378d61f83"
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",

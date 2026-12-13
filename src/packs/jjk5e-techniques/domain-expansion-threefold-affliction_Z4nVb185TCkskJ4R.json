@@ -111,7 +111,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -159,13 +161,14 @@
    "domainActivity": "K7qkfsGXThBaVanR",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "02d7735aca",
+   "rev": "b4f70975ac",
    "freeInDomain": [
     "Construct",
     "Cursed Creation",
     "Liquid Metal"
    ],
-   "automationNotes": "Automated: Construct, Cursed Creation and Liquid Metal cost no CE while your domain is open. The two extra damage dice and the guaranteed hits of those items are applied by the GM."
+   "automationNotes": "Automated: Construct, Cursed Creation and Liquid Metal cost no CE while your domain is open. The two extra damage dice and the guaranteed hits of those items are applied by the GM.",
+   "domainSign": true
   }
  },
  "folder": "dT7FkGZ40euglS6C",

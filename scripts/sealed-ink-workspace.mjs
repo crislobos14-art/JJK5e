@@ -246,7 +246,10 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   description.append(badges);
  }
  const material = game.i18n.lang.startsWith("es") ?
-  ({ "Cursed core":"Núcleo maldito", "Straw doll with a sample":"Muñeco de paja con muestra" })[row.material] ?? row.material : row.material;
+  ({ "Cursed core":"Núcleo maldito", "Straw doll with a sample":"Muñeco de paja con muestra",
+     "Held instrument with proficiency":"Instrumento en mano con el que tengas competencia",
+     "Small sample from the deceased":"Muestra del difunto", "Clay ziggurat":"Zigurat de arcilla",
+     "One nail":"Un clavo", "Hammer and nails":"Martillo y clavos" })[row.material] ?? row.material : row.material;
  if (material || row.consumed) description.append(el("small", "", [material,
   row.consumed && tr("Consumed", "Se consume")].filter(Boolean).join(" · ")));
  const creatures = row.profiles.map(p => p.count + " × " + p.name).join(" · ");

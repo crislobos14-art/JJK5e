@@ -123,7 +123,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -172,7 +174,8 @@
    "spellFrom": "feat",
    "automationNotes": "Difficult terrain in the domain; summoning your spirits from the reserve costs no CE while it is open; enemy spirits save CHA at turn start or are absorbed (GM).",
    "automation": "automated",
-   "rev": "4dd758680f"
+   "rev": "bf74368285",
+   "domainSign": true
   }
  },
  "folder": "f8ljC8WN5acnKcA4",

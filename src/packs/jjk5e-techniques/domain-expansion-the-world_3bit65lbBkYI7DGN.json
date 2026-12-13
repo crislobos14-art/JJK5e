@@ -111,7 +111,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -160,7 +162,8 @@
    "spellFrom": "feat",
    "automationNotes": "Each time stop in the domain lasts one extra turn.",
    "automation": "automated",
-   "rev": "cf1a102fe0"
+   "rev": "9cd4536c8b",
+   "domainSign": true
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",
