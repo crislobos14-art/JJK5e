@@ -32,7 +32,7 @@ test("I1: only the action modality lowers the maximum HP; the +1d6 touch does no
 });
 
 test("I1: soul damage of the action lowers max HP 40 → 20 on 20 damage; the touch leaves it", async () => {
-  const { env, J, caster } = await setup();
+  const { env, caster } = await setup();
   const item = caster.items.find((i) => i.name === "Transfiguration");
   const target = victim(env, 30);
   const hit = (actId) => ({ originatingMessage: { id: `m-${actId}`, rolls: [{ options: { type: "necrotic" } }],

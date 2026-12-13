@@ -19,7 +19,7 @@ async function setup(...names) {
 
 
 test("HR limits, removal, manual suppression and return",async()=>{
- const {actor,j}=await setup();
+ const {j}=await setup();
  const make=disabled=>({disabled,flags:{jjk5e:{}},changes:[{key:"system.abilities.str.max",value:"25",mode:5}],
  async update(d){this.changes=d.changes??d["system.changes"]??this.changes;this.disabled=d.disabled??this.disabled;this.flags.jjk5e.hrPaused=d["flags.jjk5e.hrPaused"];}});
  const active=make(false),manual=make(true);

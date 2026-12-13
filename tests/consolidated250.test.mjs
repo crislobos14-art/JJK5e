@@ -171,7 +171,7 @@ test("GM diagnostic and practice dialog use real selection callbacks, leave acto
  assert.equal(JSON.stringify(actor.flags),before);
 });
 test("Invalid periodic damage never marks the card spent, valid retry applies only once",async()=>{
- const {context,j,game}=await setup();
+ const {context,j}=await setup();
  const flags={};
  let damage=0;
  const actor={documentName:"Actor",isOwner:true,effects:new Map(),applyDamage:async()=>{damage++;}};

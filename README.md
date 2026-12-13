@@ -3,7 +3,7 @@
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
 Content is in English, as in the original document.
 
-**Current version: 2.50.3** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
+**[Current version](module.json)** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
 
 ## Work, missions and inventory in 2.35.2
 
@@ -18,12 +18,9 @@ See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md)
 
 ## What's new in 2.33
 
-- **Works without Midi-QOL.** Midi-QOL and DAE are optional. Without them, every Midi flag used by JJK effects works on
-  native D&D 5e rolls: advantage and disadvantage (including the ones a target grants or imposes on saves against it),
-  automatic failure, critical hits, maximum damage, damage reduction, super saver, magic resistance and ignore cover.
-  Turn effects (repeat saves, damage each turn) post a GM card. Setting: *Effect flags without Midi-QOL*.
+- **Midi-QOL and DAE are required since 2.59.5.** Native handling remains in the code for recovery and tests.
 - **Verified with Foundry 14.371, dnd5e 6.1.2, Midi-QOL 14.7.2 and DAE 14.6.11.**
-- **BG3 Inspired HUD – D&D5e** (with its Core) is the recommended action HUD, replacing Argon and Token Action HUD.
+- **BG3 Inspired HUD – D&D5e** (with its Core) is the required action HUD, replacing Argon and Token Action HUD.
 - **Sheet Tailor: Character Sheet Editor** (formerly Freeform Sheets, 0.7) is supported: its roll picker gets a
   *Jujutsu Kaisen* group and its data paths list Cursed Energy (2.33.3).
 - **Technique audit.** All 81 techniques, their CT Reversals and technique feats were checked against V.6, CT Reversals
@@ -35,32 +32,23 @@ See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md)
 
 ## Requirements
 
-Foundry VTT **14.368+** (verified 14.371) and dnd5e 5.3+ (verified 6.1.2). **Midi-QOL and DAE are optional**: without them the
-module runs on native D&D 5e (CE costs, turn effects, every Midi flag used by JJK effects, domain sure-hit).
-If you want Midi-QOL's full automation, pick the dnd5e / Midi-QOL / DAE set that matches your Foundry build:
+The 2.59.5+ table profile requires Foundry VTT 14.369 or later in the 14 series and dnd5e 6.1.x.
+The [manifest](module.json) lists the minimum versions and download sources for all eleven required modules.
 
-| Foundry | dnd5e | Midi-QOL | DAE | How to install Midi/DAE |
-|---|---|---|---|---|
-| **14.368** | 5.3.x | 14.0.20 | 14.0.22 | Foundry's package browser (default listing) |
-| 14.369+ | 6.0.6–6.0.x | 14.6.x | 14.6.7+ | Manifest `https://github.com/tposney/midi-qol/releases/download/v14.6.15/module.json` (and DAE `latest-dnd6`) |
-| 14.369+ | 6.1.x | 14.7.2+ (verified 14.7.2) | 14.6.11+ | Manifests `…/midi-qol/releases/download/latest-dnd6/module.json` and `…/dae/releases/download/latest-dnd6/module.json` |
+- Combat and HUD require Midi-QOL, DAE, BG3 Inspired HUD Core and the BG3 D&D5e adapter.
+- Visuals and tokens require Sequencer, Automated Animations, Token Magic FX, FXMaster, Beneos Module and Splatter.
+- New installations use Calendaria 1.1.3. Keep the dependencies of an existing newer Calendaria installation. Test changes on a copy of the world and avoid downgrading live calendars.
+- JB2A remains optional. Use GM tools → *Module self-test* on a test world.
 
-On **Foundry 14.368** dnd5e 6.1 can't be used with Midi-QOL (every Midi build for dnd5e 6.0.6+ needs 14.369), so stay on
-**dnd5e 5.3.x**. The module's data and code work on both dnd5e 5.3 and 6.x.
-
-- Optional (Foundry 14): Sequencer 4.3, JB2A 0.9.4, Automated Animations 8.0.7, Token Magic FX 0.8.4, FXMaster 8.4,
-  Dice So Nice 6.4, Visual Active Effects 14.0.3, Bar Brawl 1.9.4, BG3 Inspired HUD – D&D5e 0.8 (needs BG3 Inspired
-  HUD – Core 0.8), Sheet Tailor: Character Sheet Editor 0.7. In-world tests: GM tools → *Module self-test* (Quench 0.10 also shows the JJK batches, but it is no
-  longer maintained and has no Foundry 14 release).
 - **Times Up** has no Foundry 14 build and isn't needed.
 
-## Optional modules and automation
+## Module integrations and automation
 
 The JJK GM integration report shows whether the modules below are active and which versions are present. Detection is separate from live compatibility testing. Keep JJK's native activity flow (and Midi-QOL, when active) in charge of JJK technique costs, targets, damage and effects.
 
 | Module | JJK behavior | Live acceptance check |
 |---|---|---|
-| BG3 Inspired HUD – D&D5e (+ Core) | Recommended action HUD. It lists the actor's techniques and CE abilities as dnd5e activities, so each use goes through the JJK CE payment once. Install **BG3 Inspired HUD – Core** too. | Use one fixed-cost technique from the HUD, then cancel a second use. Verify one roll, one payment and no second debit. |
+| BG3 Inspired HUD – D&D5e (+ Core) | Required action HUD. It lists the actor's techniques and CE abilities as dnd5e activities, so each use goes through the JJK CE payment once. Install **BG3 Inspired HUD – Core** too. | Use one fixed-cost technique from the HUD, then cancel a second use. Verify one roll, one payment and no second debit. |
 | Sheet Tailor: Character Sheet Editor (`freeform-sheets`) | JJK extends its D&D 5e adapter. Any roll button of a freeform layout can use the *Jujutsu Kaisen* group: JJK panel, spend 1 CE, regain 1 CE, short-rest CE, Maximum Output, binding vows and summons. *Data path* suggests the CE resource (`system.resources.<slot>.value` and `.max`, from the *CE resource* setting). Techniques in item lists use dnd5e's activity flow, so CE is paid as on the native sheet. JJK's strip, CE meter and level-up button stay off the freeform window; the dnd5e sheet docked inside it keeps them. | Open a character with the Freeform Sheet, add a roll button with *Spend 1 CE* and a number bound to the CE path. Click it and verify the number drops by 1 and the CE card posts once. |
 | Tidy 5e Sheets | Its sheet extension calls the existing JJK header control for owned character sheets. | Open and rerender a character as owner and as observer; verify the control appears once for the owner. |
 | Quick Insert | The Sealed Ink Reference tab can open Quick Insert with the current query. The JJK search remains available. | Search with both tools as a player and verify documents without permission remain unavailable. |
@@ -74,7 +62,8 @@ The JJK GM integration report shows whether the modules below are active and whi
 **Manifest URL** (*Add-on Modules → Install Module*):
 `https://raw.githubusercontent.com/crislobos14-art/jjk5e/main/module.json`
 
-Or by hand:
+Back up the world first. Accept and activate the required dependencies. See the [installation guide](docs/INSTALACION_2.59.5.md).
+For a manual installation, install the dependencies separately before enabling the module.
 
 1. Download `module.zip` from the [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest) and unzip
    it into your Foundry `Data/modules/` folder, so you get `Data/modules/jjk5e/module.json`.

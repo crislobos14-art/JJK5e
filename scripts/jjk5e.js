@@ -22877,10 +22877,6 @@ function beatV6(actor) {
   return Math.min(hasFeatureNamed(actor,"Crescendo")?10:5, Number(beat.value)||0);
 }
 function dancingV6(actor) { return beatV6(actor)>0; }
-function pieceV6(damage, hp) {
-  if (!(hp>0 && Number.isFinite(damage))) return "";
-  return damage>hp/2?"Major":damage>hp/4?"Medium":damage>hp/10?"Minor":"";
-}
 const pendingInterjections = new WeakSet();
 async function interjectV6(actor) {
   if (pendingInterjections.has(actor)) return;

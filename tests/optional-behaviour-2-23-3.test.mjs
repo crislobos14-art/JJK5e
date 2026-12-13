@@ -73,7 +73,7 @@ test("Execution Evasion: the limb's removal damage (2 × Con × level) cannot be
 });
 
 test("Soul Checks: Soul Awareness level replaces modifiers; without a level the check has disadvantage", async () => {
-  const { env, actor, J } = await setup({ soulChecks: true });
+  const { actor, J } = await setup({ soulChecks: true });
   // (the mock Roll does not apply "kl" or flat bonuses, so the formula is what is checked)
   assert.equal((await J.soulCheck(actor)).formula, "2d20kl + 0", "no level: disadvantage, no ability modifier");
   await actor.setFlag("jjk5e", "soulAwareness", 3);

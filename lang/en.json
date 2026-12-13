@@ -1995,6 +1995,7 @@
       "Manual": "Resolve the mindset effect from its card.",
       "Setup": "Configure JJK table",
       "Apply": "Apply table settings and Japanese calendar",
+      "CalendarUnavailable": "Calendaria could not be prepared. Check the module and permissions before retrying. Combat settings were not applied.",
       "Hint": "Enable JJK automation and transfiguration of PCs and NPCs at 0 HP. Where available, enable Beneos markers and create two private Calendaria notes. First setup sets the clock to April 3, 2027. Run between sessions."
     },
     "Health": {
