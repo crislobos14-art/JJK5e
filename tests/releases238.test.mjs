@@ -55,3 +55,15 @@ test("Abyss cannot mix scenes, trial summons or garden copies",async()=>{
  assert.equal(j.abyssGroup240([a,{parent:{id:"elsewhere"}}]),false);
  for (const key of ["gardenCopy","tenShadowsRitual"]) assert.equal(j.abyssGroup240([{flags:{jjk5e:{[key]:true}}}]),false);
 });
+
+test("Tabs navigate in a popout and skip hidden or disabled controls",async()=>{
+ const {j}=await setup();
+ let key,clicked=0;
+ const a={},b={disabled:true},c={hidden:true},d={focus(){},click(){clicked++}};
+ const list={ownerDocument:{activeElement:a},querySelectorAll:()=>[a,b,c,d],addEventListener:(_,fn)=>{key=fn}};
+ j.bindTabKeys({querySelectorAll:q=>q===".jjk-tabs"?[list]:[]});
+ key({key:"ArrowRight",preventDefault(){}});
+ assert.equal(clicked,1);
+ key({key:"ArrowRight",ctrlKey:true});
+ assert.equal(clicked,1);
+});

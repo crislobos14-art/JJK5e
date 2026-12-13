@@ -61,3 +61,13 @@ test("every module dialog and window is resizable", () => {
   const calls = src.match(/DialogV2\.(?:prompt|confirm|wait)\(\{[\s\S]{0,400}?\}\)?/g) ?? [];
   for (const call of calls) assert.ok(/resizable:\s*true/.test(call), call.slice(0, 80));
 });
+
+test("row spans preserve mobile labels and removed headers clear generated labels",()=>{
+  const fit=runInNewContext(grab("tableHeads")+grab("fitTable")+"\nfitTable;",ctx());
+  const table=makeTable([[cell("TH","Nivel"),cell("TH","EM")],[{...cell("TD","6"),rowSpan:2},cell("TD","3")],[cell("TD","4")]]);
+  fit(table);
+  assert.equal(table.rows[2].cells[0].dataset.label,"EM");
+  table.rows[0].cells.pop();
+  fit(table);
+  assert.equal(table.rows[2].cells[0].dataset.label,undefined);
+});
