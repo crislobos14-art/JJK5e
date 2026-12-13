@@ -78,3 +78,12 @@ export function calendarDiff(existing = {}, wanted = []) {
   const remove = Object.entries(existing).filter(([k, v]) => !want.has(k) || want.get(k).at !== v.at).map(([k, v]) => ({ key: k, id: v.id }));
   return { create, remove };
 }
+
+/** Midi may expose TokenDocuments on one side and rendered Tokens on the other. */
+export function midiVisualTargets(workflow) {
+  const hits = [...(workflow?.hitTargets?.documents ?? workflow?.hitTargets ?? [])];
+  const targets = [...(workflow?.targets?.documents ?? workflow?.targets ?? [])];
+  const uuid = t => (t?.document ?? t)?.uuid;
+  const hitIds = new Set(hits.map(uuid).filter(Boolean));
+  return { hits, targets, isHit: t => hits.includes(t) || hitIds.has(uuid(t)) };
+}

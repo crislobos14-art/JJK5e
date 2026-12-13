@@ -91,6 +91,7 @@ export function compatibilityIssues(env) {
   if (env?.settings?.fxDomains && !on("fxmaster")) out.push({ id: "fxmaster-missing", severity: "info", fix: { fxDomains: false } });
   if (env?.settings?.tmfxAuras && !on("tokenmagic")) out.push({ id: "tokenmagic-missing", severity: "info", fix: { tmfxAuras: false } });
   if (on("theatre") && versionAtLeast(env?.foundry, "14")) out.push({ id: "theatre-v14", severity: "info" });
+  if (on("bg3-hud-core") && !on("bg3-hud-dnd5e")) out.push({ id:"bg3-adapter", severity:"warn" });
   if (on("bg3-hud-dnd5e") && !on("bg3-hud-core")) out.push({ id: "bg3-core", severity: "warn" });
   return out;
 }
