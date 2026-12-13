@@ -13319,12 +13319,18 @@ function domainActivities(actor) {
   return [...(item.system?.activities?.contents ?? Object.values(item.system?.activities ?? {}))]
     .filter((a) => a?.id && a.id !== item.flags.jjk5e.domainActivity);
 }
+function initiativePulse240(activity) {
+  const f=activity?.item?.flags?.jjk5e;
+  return !!activity?.id && (f?.amberCharges?.[activity.id]==="domain" ||
+    f?.facelessActivities?.theia===activity.id || f?.zeroHourPulse===activity.id ||
+    /\b(?:initiative|iniciativa)\s*[:·-]?\s*20\b/i.test(activity.name??""));
+}
 function canUseDomainActivity(actor, activity) {
   if (!actor || !getDomain(actor)?.open || !domainOpen(actor) || inBurnout(actor) || hasKind(actor,"domainAmplification")) return false;
   const state = getDomain(actor);
   if (state.domainItemUuid && activity.item?.uuid !== state.domainItemUuid) return false;
   if (!domainActivities(actor).some((a) => a.id === activity.id)) return false;
-  if (/initiative\s*20/i.test(activity.name ?? "") && sureHitBlocked(actor)) return false;
+  if (initiativePulse240(activity) && sureHitBlocked(actor)) return false;
   return true;
 }
 function uniquePulseV6(tokens) {
@@ -17027,6 +17033,9 @@ async function placeGardenCopies(message) {
     return await queueCE(actor, async () => {
       const current = gardenCopyRequest(actor, request);
       if (!current || (setting("autoSpendCE") && cePending(findPool(actor)))) return false;
+      if (current.window.token.parent?.id!==scene.id || canvas?.scene?.id!==scene.id ||
+          (message.author && !canDirectDomain(message.author,actor)) ||
+          !tokens.every(token=>insideDomain(getDomain(actor),{...token,parent:scene}))) return false;
       await message.setFlag(MODULE_ID, "gardenCopyStatus", "pending");
       const auto = setting("autoSpendCE");
       if (auto && !await doSpendCE(actor, request.cost, item.name, { exact: true, quiet: true })) {
@@ -17520,6 +17529,10 @@ async function createAbyssDraft(message) {
   } finally { ABYSS_CARD_BUSY.delete(message.uuid); }
 }
 
+function abyssGroup240(tokens) {
+  const scenes=new Set(tokens.map(t=>t?.parent?.id).filter(Boolean));
+  return scenes.size<=1 && tokens.every(t=>!t?.flags?.jjk5e?.gardenCopy && !t?.flags?.jjk5e?.tenShadowsRitual);
+}
 async function registerAbyssTokens(message) {
   const data = message.flags?.jjk5e?.abyssRegistration;
   if (!isActiveGM() || !data?.actorUuid || data.done || !message.uuid || ABYSS_CARD_BUSY.has(message.uuid) ||
@@ -17539,7 +17552,7 @@ async function registerAbyssTokens(message) {
     }
     const tokens = data.tokens ? await Promise.all(data.tokens.map(uuid => fromUuid(uuid).catch(() => null))) :
       [...(canvas?.tokens?.controlled ?? [])].map(token => token.document);
-    if (tokens.length !== data.count || new Set(tokens.map(token => token?.uuid)).size !== data.count ||
+    if (!abyssGroup240(tokens) || tokens.length !== data.count || new Set(tokens.map(token => token?.uuid)).size !== data.count ||
         tokens.some(token => !token?.uuid || !token.actor?.isToken || token.actor.type !== "npc" ||
         (draft && token.actorId !== draft.id) ||
         (token.flags?.jjk5e?.summon && token.flags?.jjk5e?.abyssAltered !== message.uuid))) {

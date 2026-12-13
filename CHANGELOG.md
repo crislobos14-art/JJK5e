@@ -1,4 +1,7 @@
 # Changelog
+## 2.40.0 - Dominios y shikigamis
+- Se reconocen pulsos de iniciativa 20 en español y controles renombrados de Amber, Theia y Zero Hour. Chimera Shadow Garden revalida la escena y las posiciones antes del cobro. Abyss excluye copias del jardín, pruebas rituales y grupos de escenas distintas.
+
 ## 2.39.0 - Efectos temporales e integración con Midi-QOL
 - Finalizan los pulsos de Unlimited Void y la supresión de Amber cuando expira el efecto. Sweeping Gravity distingue documentos y fichas del mismo objetivo sin duplicar salvaciones fallidas.
 

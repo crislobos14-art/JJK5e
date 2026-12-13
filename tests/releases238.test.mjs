@@ -41,3 +41,17 @@ test("Expired Amber suppression and Unlimited Void saves stop before effect clea
  assert.ok(!j.amberSuppressionEffect(actor));
  assert.equal(j.overTimeEntries(actor,"minute").length,0);
 });
+
+test("Initiative pulses recognize Spanish and renamed domain controls",async()=>{
+ const {j}=await setup();
+ assert.ok(j.initiativePulse240({id:"a",name:"Iniciativa: 20"}));
+ assert.ok(j.initiativePulse240({id:"a",name:"Pulso",item:{flags:{jjk5e:{amberCharges:{a:"domain"}}}}}));
+ assert.equal(j.initiativePulse240({id:"a",name:"Expand Domain (20 CE)"}),false);
+});
+test("Abyss cannot mix scenes, trial summons or garden copies",async()=>{
+ const {j}=await setup();
+ const a={parent:{id:"scene"}};
+ assert.ok(j.abyssGroup240([a]));
+ assert.equal(j.abyssGroup240([a,{parent:{id:"elsewhere"}}]),false);
+ for (const key of ["gardenCopy","tenShadowsRitual"]) assert.equal(j.abyssGroup240([{flags:{jjk5e:{[key]:true}}}]),false);
+});
