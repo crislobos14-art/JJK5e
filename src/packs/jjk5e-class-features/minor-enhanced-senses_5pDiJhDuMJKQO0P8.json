@@ -25,7 +25,7 @@
   "jjk5e": {
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "02ab09ee95"
+   "rev": "981ffa4336"
   }
  },
  "folder": "ybhWCA27cbgjKLpN",
@@ -36,7 +36,7 @@
    "img": "modules/jjk5e/icons/feature.svg",
    "changes": [
     {
-     "key": "system.attributes.senses.blindsight",
+     "key": "system.attributes.senses.ranges.blindsight",
      "mode": 4,
      "value": "10",
      "priority": null

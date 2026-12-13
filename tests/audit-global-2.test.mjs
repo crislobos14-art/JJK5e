@@ -30,7 +30,7 @@ test("Oomukade Banzai: centipedes add 2d10 to attacks against restrained creatur
 });
 
 test("Dowsing Vibrations: tremorsense 100/150/200/300 ft by level", () => {
-  const ch = byName(feats, "Dowsing Vibrations").effects[0].changes.find((c) => c.key === "system.attributes.senses.tremorsense");
+  const ch = byName(feats, "Dowsing Vibrations").effects[0].changes.find((c) => c.key === "system.attributes.senses.ranges.tremorsense");
   const at = (lvl) => Function("floor", "min", `return ${ch.value.replaceAll("@details.level", lvl)}`)(Math.floor, Math.min);
   assert.deepEqual([1, 6, 11, 18].map(at), [100, 150, 200, 300]);
 });

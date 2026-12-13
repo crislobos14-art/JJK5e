@@ -188,7 +188,7 @@ test("Object Soul Awareness level 3 gives blindsight 30 ft", async () => {
   await J.setObjectSoul(actor, 5);
   assert.equal(actor.getFlag("jjk5e", "objectSoul"), 3);
   const fx = J.kindEffect(actor, "objectSoul");
-  assert.equal((fx.system?.changes ?? fx.changes).find((c) => c.key === "system.attributes.senses.blindsight")?.value, "30");
+  assert.equal((fx.system?.changes ?? fx.changes).find((c) => c.key === "system.attributes.senses.ranges.blindsight")?.value, "30");
 });
 
 test("UI: with every optional rule on, every panel button has a handler and runs", async () => {

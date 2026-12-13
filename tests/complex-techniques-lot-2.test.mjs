@@ -1553,7 +1553,7 @@ test("Void Steps casts Pass Without Trace for 2 CE with one-hour concentration a
   assert.equal(effect.changes[0].key, "system.skills.ste.bonuses.check");
   assert.equal(effect.changes[0].value, "+10");
   const vision = source.effects.find(entry => entry.transfer);
-  assert.deepEqual(vision.changes.map(({ key, value, mode }) => [key, value, mode]), [["system.attributes.senses.darkvision", "200", 4]]);
+  assert.deepEqual(vision.changes.map(({ key, value, mode }) => [key, value, mode]), [["system.attributes.senses.ranges.darkvision", "200", 4]]);
 });
 
 test("Shadow Strike can cast Minor Illusion as an action within 5 feet without spending CE", () => {

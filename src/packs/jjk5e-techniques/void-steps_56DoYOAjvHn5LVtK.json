@@ -191,7 +191,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "25ff142a14",
+   "rev": "386653373d",
    "voidStepsHide": "YgXQZUcwA6N7kZuc",
    "automationNotes": "Pass Without Trace requires concentration for up to one hour. Confirm lighting and that you took Hide before applying Void Steps invisibility. Use End Void Steps invisibility when entering bright light. The GM adjudicates vision through magical darkness and tracking."
   }
@@ -223,7 +223,7 @@
    "img": "modules/jjk5e/icons/techniques/shadow-killer.svg",
    "changes": [
     {
-     "key": "system.attributes.senses.darkvision",
+     "key": "system.attributes.senses.ranges.darkvision",
      "mode": 4,
      "value": "200",
      "priority": null

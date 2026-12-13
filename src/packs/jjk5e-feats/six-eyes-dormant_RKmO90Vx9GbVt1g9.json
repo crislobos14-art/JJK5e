@@ -63,7 +63,7 @@
    "prereq": {
     "level": 1
    },
-   "rev": "219d37cce1"
+   "rev": "3f69c1ad59"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
@@ -74,7 +74,7 @@
    "img": "modules/jjk5e/icons/trait.svg",
    "changes": [
     {
-     "key": "system.attributes.senses.truesight",
+     "key": "system.attributes.senses.ranges.truesight",
      "mode": 4,
      "value": "120",
      "priority": null
