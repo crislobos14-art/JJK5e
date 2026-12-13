@@ -6397,13 +6397,22 @@ async function transfigSplitDialog(copy) {
 /** Targeted creatures for the manual path, without the caster's own tokens (pure over a Set of tokens). */
 function transfigManualTargets(caster, targets, controlled = []) {
   const mine = transfigCasterIds(caster);
-  const others = tokens => [...(tokens ?? [])].map(tk => tk?.actor).filter(a => a?.uuid && !mine.has(a.uuid)
-    && !(a.isToken && mine.has(`Actor.${a.token?.actorId}`) && a.token?.actorLink));
+  const others = tokens => {
+    const unique = new Map();
+    for (const token of tokens ?? []) {
+      const actor = token?.actor;
+      if (!actor?.uuid || mine.has(actor.uuid)) continue;
+      if (actor.isToken && actor.token?.actorLink && mine.has(`Actor.${actor.token.actorId}`)) continue;
+      unique.set(actor.uuid, actor);
+    }
+    return [...unique.values()];
+  };
   const marked = others(targets);
-  if (marked.length) return [...new Map(marked.map(a => [a.uuid, a])).values()];
-  // Never guess among several controlled tokens or supersede an explicit target.
+  if (marked.length) return marked;
+  // Multiple linked tokens can represent one actor. Never guess between distinct actors.
   const selected = others(controlled);
-  return selected.length === 1 && Number(selected[0].system?.attributes?.hp?.value) === 0 ? selected : [];
+  const hp = selected[0]?.system?.attributes?.hp?.value;
+  return selected.length === 1 && (hp === 0 || hp === "0") ? selected : [];
 }
 const TRANSFIG_APP = { app: null, uuid: null };
 function transfigHTML(caster) {
