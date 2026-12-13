@@ -74,11 +74,14 @@ export function abyssPlan(base, donor, { count, shrink = false, proficiency } = 
       !base.living || !donor.living || !donor.alteration) return null;
   if (![base.cr, donor.cr, base.ce, base.hp].every(Number.isFinite) ||
       Math.min(base.cr, donor.cr, base.ce) < 0 || base.hp <= 0) return null;
+  if (typeof shrink!=="boolean" || !Number.isSafeInteger(proficiency) || proficiency<1 ||
+      !Number.isSafeInteger(donor.bonusHP ?? 0) || (donor.bonusHP ?? 0)<0) return null;
   const size = SHIKIGAMI_SIZES.indexOf(base.size);
   const cap = Math.min(proficiency, base.cr >= 4 || donor.cr >= 4 ? 2 : proficiency);
   if (size < 0 || (shrink && size === 0) || !Number.isSafeInteger(count) || count < 1 ||
       !Number.isSafeInteger(cap) || count > cap) return null;
   const unitCE = Math.max(0, base.ce / 2 - Number(shrink));
+  if (Math.floor(base.hp/2)+(donor.bonusHP??0)<1 || !Number.isFinite(unitCE*count)) return null;
   return { count, cap, unitCE, cost: unitCE * count, hp: Math.floor(base.hp / 2) + (donor.bonusHP ?? 0),
     size: SHIKIGAMI_SIZES[size - Number(shrink)], alteration: donor.alteration };
 }
@@ -311,8 +314,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     if (!entry) return false;
     const tokenDoc = entry.tokenUuid ? await fromUuid(entry.tokenUuid).catch(() => null) : null;
     // Only the token that carries this very record (the registry is player-writable: never trust its uuid alone).
-    const own = tokenDoc?.flags?.[ID]?.summon;
-    if (tokenDoc && own?.id === id && own.summonerUuid === summoner.uuid) await tokenDoc.delete({ jjk5eSummon: true }).catch((err) => reportError("summon dismiss", err));
+    if (matchesSummonToken(entry,tokenDoc,summoner.uuid,ID)) await tokenDoc.delete({ jjk5eSummon: true }).catch((err) => reportError("summon dismiss", err));
     return true;
   }
   /** End every active summon of a summoner that matches a test. */
@@ -373,9 +375,22 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     if (!isActiveGM()) return 0;
     let n = 0;
     for (const p of diagnose()) {
-      if (p.kind === "orphanRecord") { await update(p.actor, (r) => summonTransition(r, p.entry.id, "lost")); n++; }
+      if (p.kind === "orphanRecord") {
+        await update(p.actor, r=>{
+          const current=r.entries[p.entry.id];
+          if (current?.state!=="active" || current.tokenUuid!==p.entry.tokenUuid ||
+              (current.tokenUuid && globalThis.fromUuidSync?.(current.tokenUuid))) return r;
+          n++;
+          return summonTransition(r,p.entry.id,"lost");
+        });
+      }
       else if (p.kind === "unrecorded") { if (await register(p.token)) n++; }
-      else if (p.kind === "orphanToken" && deleteOrphanTokens) { await p.token.delete({ jjk5eSummon: true }).catch(() => null); n++; }
+      else if (p.kind === "orphanToken" && deleteOrphanTokens) {
+        const live=p.token.flags?.[ID]?.summon;
+        if (!live?.id || live.id!==p.entry.id || !live.summonerUuid || globalThis.fromUuidSync?.(live.summonerUuid)) continue;
+        try { await p.token.delete({jjk5eSummon:true}); n++; }
+        catch(err){reportError("summon repair",err);}
+      }
     }
     return n;
   }
@@ -530,7 +545,8 @@ export function inheritTotality(draft, donor, abilities) {
       else if (dice.get(part) !== delta) dice.set(part, null);
     }
     for (const activity of Object.values(item.system?.activities ?? {})) {
-      const saves = activity.save?.ability;
+      const raw = activity.save?.ability;
+      const saves = typeof raw==="string" ? [raw] : raw instanceof Set ? [...raw] : raw;
       const ability = activity.type === "attack" ? activity.attack?.ability :
         activity.type === "save" && Array.isArray(saves) && saves.length === 1 ? saves[0] : null;
       if (!ability) continue;
@@ -545,7 +561,8 @@ export function inheritTotality(draft, donor, abilities) {
     if (source.flags?.jjk5e?.cePool) continue;
     const item = structuredClone(source);
     adjust(item, other);
-    const matches = draft.items.filter(i => i.type === item.type && i.name === item.name);
+    const inheritedName = item.name+" ("+donor.name+")";
+    const matches = draft.items.filter(i => i.type === item.type && (i.name === item.name || i.name === inheritedName));
     if (matches.some(i => JSON.stringify(i.system) === JSON.stringify(item.system))) continue;
     if (matches.length) item.name += " (" + donor.name + ")";
     if (item._id && draft.items.some(i => i._id === item._id)) delete item._id;

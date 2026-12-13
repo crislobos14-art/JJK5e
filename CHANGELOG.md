@@ -1,4 +1,7 @@
 # Changelog
+## 2.66.0 - Fusiones y registro de invocaciones
+- Totality admite tres formatos de salvación y evita repetir rasgos heredados con nombre alternativo. Abyss valida vida, tamaño y coste. La reparación vuelve a comprobar la identidad antes de retirar tokens o registros.
+
 ## 2.65.0 - Choques y protecciones de dominio
 - Descarta participantes repetidos y estados incompletos. Una ronda en cola no reduce una apertura nueva. Hollow Wicker Basket busca el origen y objetivo correctos entre varias protecciones.
 
