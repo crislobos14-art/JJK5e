@@ -2532,6 +2532,7 @@
       "LongRest": "Descanso largo",
       "GroupRestDone": "{n} personaje(s) descansaron.",
       "NoParty": "No hay personajes de jugadores.",
+      "ClearAreas": "Limpiar áreas instantáneas",
       "GMTable": "Panel del GM · JJK",
       "HPDown": "−1 PG",
       "HPUp": "+1 PG",

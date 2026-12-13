@@ -1844,7 +1844,7 @@ function instantAreaRoll(activity) {
 function matchesAreaPlacement(doc, activity, cardUuid) {
   if (!["Region", "MeasuredTemplate"].includes(doc?.documentName) || doc.parent?.documentName !== "Scene" ||
       (doc.behaviors?.size ?? doc.behaviors?.length ?? 0) > 0 || doc.flags?.jjk5e?.domain ||
-      doc.flags?.jjk5e?.barrier || doc.flags?.jjk5e?.keepAreaTemplate) return false;
+      doc.flags?.jjk5e?.barrier || doc.flags?.jjk5e?.clashZone || doc.flags?.jjk5e?.keepAreaTemplate) return false;
   const dnd = doc.flags?.dnd5e;
   const midi = doc.flags?.["midi-qol"];
   if (midi?.itemCardUuid && midi.itemCardUuid !== cardUuid) return false;
@@ -1883,6 +1883,81 @@ function scheduleInstantAreaCleanup(activity, uuids, delay, cardUuid) {
   }
 }
 
+// A placement can arrive with the native result, while Midi finishes later.
+const placedAreas274 = new WeakMap();
+const placedByCard274 = new Map();
+function areaUuids274(source) {
+  const ids = new Set();
+  function collect(value) {
+    if (!value) return;
+    if (typeof value === "string") {
+      if (/^Scene\.[^.]+\.(Region|MeasuredTemplate)\.[^.]+$/.test(value)) ids.add(value);
+      return;
+    }
+    const doc = value.document ?? value;
+    if (doc.uuid) return collect(doc.uuid);
+    if (typeof value[Symbol.iterator] === "function") for (const entry of value) collect(entry);
+  }
+  for (const key of ["templates","template","templateUuids","templateUuid","regions","region","regionUuids","regionUuid"]) {
+    collect(source?.[key]);
+  }
+  return ids;
+}
+function sceneAreas274(scene) {
+  return [...(scene?.regions??[]),...(scene?.templates??[])];
+}
+function areaCard274(source) {
+  return source?.itemCardUuid || source?.itemCard?.uuid || (source?.itemCardId ? "ChatMessage."+source.itemCardId : undefined);
+}
+function finishAreas274(workflow) {
+  const key=areaCard274(workflow);
+  const remembered = placedAreas274.get(workflow) ?? placedByCard274.get(key);
+  placedAreas274.delete(workflow);
+  if(key) placedByCard274.delete(key);
+  if (!workflow || workflow.aborted || workflow.damageOnly || !instantAreaRoll(workflow.activity)) return;
+  const ids=areaUuids274(workflow);
+  const card=areaCard274(workflow) || remembered?.card;
+  if (remembered?.activity===workflow.activity.uuid && (!remembered.card || remembered.card===card)) {
+    for (const id of remembered.ids) ids.add(id);
+  }
+  // Only recover placements explicitly linked to this message. The same activity may be cast twice.
+  if (card) for (const doc of sceneAreas274(globalThis.canvas?.scene)) {
+    if (doc.flags?.["midi-qol"]?.itemCardUuid===card && matchesAreaPlacement(doc,workflow.activity,card)) ids.add(doc.uuid);
+  }
+  scheduleInstantAreaCleanup(workflow.activity,ids,6000,card);
+}
+async function inspectArea274(doc) {
+  if(!game.user.isGM || !doc?.uuid || doc.parent!==globalThis.canvas?.scene) return null;
+  const flags=doc.flags?.dnd5e;
+  const origin=flags?.activity || flags?.origin;
+  if(typeof origin!=="string" || !origin.includes(".Activity.")) return null;
+  const activity=await fromUuid(origin).catch(()=>null);
+  const card=doc.flags?.["midi-qol"]?.itemCardUuid;
+  if(!instantAreaRoll(activity) || !matchesAreaPlacement(doc,activity,card)) return null;
+  return {uuid:doc.uuid,origin,card,label:[activity.actor?.name??activity.item?.actor?.name,
+    activity.item?.name,activity.name,doc.id].filter(Boolean).join(" · ")};
+}
+async function clearInstantAreas274() {
+  if(!game.user.isGM) return;
+  const scene=globalThis.canvas?.scene;
+  const rows=(await Promise.all(sceneAreas274(scene).map(inspectArea274))).filter(Boolean);
+  if (!game.user.isGM || scene!==globalThis.canvas?.scene) return;
+  if(!rows.length) return ui.notifications.info(qol("No verified instant JJK areas on this scene.","No hay áreas instantáneas JJK verificadas en esta escena."));
+  const selected=await foundry.applications.api.DialogV2.prompt({
+    classes:["jjk5e-ui","jjk5e-dialog"],window:{title:t("Tools.ClearAreas"),resizable:true},rejectClose:false,
+    content:"<p>"+qol("Select only completed rolls. Leave ongoing rolls unchecked.","Marca solo las tiradas terminadas. Deja sin marcar las que sigan en curso.")+"</p>"+
+      rows.map((r,i)=>'<label style="display:block"><input type="checkbox" name="area" value="'+i+'"> '+esc(r.label)+'</label>').join(""),
+    ok:{label:qol("Remove selected","Retirar seleccionadas"),callback:(_e,b)=>[...b.form.querySelectorAll('input[name="area"]:checked')].map(input=>Number(input.value))}
+  });
+  if(!Array.isArray(selected)) return;
+  for(const i of new Set(selected)) {
+    if(!rows[i] || !game.user.isGM || scene!==globalThis.canvas?.scene) continue;
+    const doc=await fromUuid(rows[i].uuid).catch(()=>null);
+    const current=await inspectArea274(doc);
+    if(current && current.origin===rows[i].origin && current.card===rows[i].card && game.user.isGM && scene===globalThis.canvas?.scene) await safeDelete(doc);
+  }
+}
+
 function registerActivityHooks() {
   Hooks.on("dnd5e.preApplyDamage", captureDamageReaction);
   Hooks.on("dnd5e.preCalculateDamage", rememberLightFallLanding);
@@ -1903,9 +1978,18 @@ function registerActivityHooks() {
   });
   // Native targeting has no workflow-complete hook. Allow time for manual rolls after placement.
   Hooks.on("dnd5e.postUseActivity", (activity, usage, results) => {
-    if (!usage?.workflow && !results?.message?.flags?.["midi-qol"]) {
-      scheduleInstantAreaCleanup(activity, (results?.templates ?? []).flat().map(doc => doc?.uuid), 20000);
-    }
+    if (!instantAreaRoll(activity)) return;
+    const workflow=usage?.workflow ?? results?.workflow;
+    const ids=areaUuids274(results);
+    const card=areaCard274(workflow) || results?.message?.uuid;
+    if (workflow || results?.message?.flags?.["midi-qol"]) {
+      const entry={activity:activity.uuid,ids,card};
+      if (workflow && typeof workflow==="object") placedAreas274.set(workflow,entry);
+      if(card && ids.size) {
+        placedByCard274.set(card,entry);
+        if(placedByCard274.size>128) placedByCard274.delete(placedByCard274.keys().next().value);
+      }
+    } else scheduleInstantAreaCleanup(activity,ids,20000,card);
   });
   Hooks.on("deleteCombat", combat => {
     ACTION_TURNS.delete(combat.id);
@@ -9119,11 +9203,8 @@ function registerMidiHooks() {
   // Animations with Midi's real hit list.
   Hooks.on("midi-qol.RollComplete", (workflow) => {
     restoreSweepingGravityTargets(workflow);
-    if (!workflow?.aborted && !workflow?.damageOnly) {
-      // Keep geometry available to animations and let Midi's own cleanup run first if enabled.
-      const uuids = workflow?.templateUuids?.length ? workflow.templateUuids : [workflow?.templateUuid];
-      scheduleInstantAreaCleanup(workflow?.activity, uuids, 6000, workflow?.itemCardUuid);
-    }
+    // Allow animations and Midi's own cleanup to run first.
+    try { finishAreas274(workflow); } catch(err) { reportError("instant area cleanup",err); }
     try {
       if (!animOn()||!midiCEGuard(workflow)) return;
       const item = workflow?.item;
@@ -9400,6 +9481,7 @@ const MENU_ACTIONS = [
   ["reference", "fa-solid fa-book-open", "Tools.Reference", () => openReference(), false, true],
   ["groupRest", "fa-solid fa-campground", "Tools.GroupRest", () => groupRest(), true, true],
   ["gmTable", "fa-solid fa-table-list", "Tools.GMTable", () => openGMTable(), true, true],
+  ["clearInstantAreas", "fa-solid fa-eraser", "Tools.ClearAreas", () => clearInstantAreas274(), true, true],
   ["sorcererBuild", "fa-solid fa-user-ninja", "Tools.SorcererBuild", () => createSorcererBuild(), true, true],
   ["import", "fa-solid fa-file-import", "SceneTools.Import", () => promptImport(true), true]
 ];
@@ -12162,7 +12244,13 @@ Hooks.once("ready", () => {
   });
 
   // Placed regions (Foundry v14) and the older measured templates: target the creatures inside, never the caster.
-  Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => { try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); } });
+  Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => {
+    try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); }
+    // Some native placements arrive after postUseActivity and never appear in results.templates.
+    if (!midiActive() && instantAreaRoll(activity)) {
+      scheduleInstantAreaCleanup(activity,areaUuids274({templates:created}),20000);
+    }
+  });
   Hooks.on("dnd5e.createActivityTemplate", (activity) => {
     // Old templates are previews until placed: target once the template of this activity exists.
     if (!selfAreaActivity(activity)) return;
