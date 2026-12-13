@@ -1,4 +1,10 @@
 # Changelog
+## 2.51.0 - Estabilidad de transacciones y recuperación de EM
+- El creador y sus clones de combate serializan los cambios de la reserva compartida. Body Clone mantiene su independencia. Las referencias circulares interrumpen la búsqueda de reserva.
+- Deshacer comprueba de nuevo el saldo y las reservas pendientes dentro de la cola. Las solicitudes de jugadores caducadas en espera dejan de cobrarse.
+- Recuperación por reserva compartida, sin adelantar el vencimiento ni devolver costes negativos o inválidos. Las operaciones dudosas requieren revisión del GM.
+- Se incorpora el plan de pruebas y entregas en docs/ROADMAP-3.0.md.
+
 ## 2.50.3 - Compatibilidad con Splatter, Vision 5e, Dice So Nice, D&D5e Animations, Carousel y Calendaria
 - **Sentidos:** visión en la oscuridad, vista ciega, sentido de vibraciones y visión verdadera de técnicas, dotes y rasgos usan la ruta actual de dnd5e (`senses.ranges.*`). La antigua dejaba de funcionar tras dnd5e 6.1 y Vision 5e perdía esos sentidos. Las fichas se actualizan solas con *Actualizar automatización*.
 - Revisado contra el código de Vision 5e 3.2.3, Carousel Combat Tracker 5.0.5, D&D5e Animations 3.3.0 (y Automated Animations), Splatter 7.1.2 y Calendaria 1.4.11: los enlaces del módulo usan sus API actuales. Dice So Nice 6.4.5 se revisó solo desde el lado del módulo.
