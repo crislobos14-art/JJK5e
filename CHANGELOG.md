@@ -1,4 +1,8 @@
 # Changelog
+## 2.57.0 - Progresión de Restricción Celestial y rasgos de EM
+- Sincroniza límites físicos al cambiar de clase y nivel. Al retirar la clase pausa solo los efectos de límite gestionados y conserva las desactivaciones manuales.
+- Actualiza los bonos de característica de EM al cambiar su magnitud y retira los que quedan obsoletos.
+
 ## 2.56.0 - Choques, regiones e impacto garantizado
 - Los marcadores de barrera quedan fuera del impacto garantizado nativo y de Midi-QOL. Las regiones de choque se agrupan por nivel y reconocen vínculos de un solo sentido. Las salvaciones de Midi conservan sus colecciones y documentos fuera del lienzo.
 
