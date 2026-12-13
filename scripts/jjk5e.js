@@ -10789,7 +10789,20 @@ function gmTableActors() {
   const fromCombat = [...(game.combat?.combatants ?? [])].map((c) => c.actor).filter(Boolean);
   return fromCombat.length ? [...new Map(fromCombat.map(a=>[a.uuid??a,a])).values()] : partyActors();
 }
-function simulate250({dice,uses,ce,cost,dc,bonus,save,half},random=Math.random) {
+function practiceDice251(part,actor,level) {
+  if (!part?.custom?.enabled) return part?.number && part?.denomination?part.number+"d"+part.denomination:"·";
+  const f=String(part.custom.formula??"").replace(/\s/g,"");
+  if (/^\d+d\d+$/.test(f)) return f;
+  const prof=2+Math.floor((level-1)/4);
+  if (f==="(@prof)d6") return prof+"d6";
+  const mods=["wis","cha"].map(k=>actor.system?.abilities?.[k]?.mod).filter(Number.isFinite);
+  if (!mods.length) return "·";
+  const mod=Math.max(...mods);
+  if (f==="(max(@abilities.wis.mod,@abilities.cha.mod)+@prof)d8" && prof+mod>0) return (prof+mod)+"d8";
+  if (f==="(2*max(@abilities.wis.mod,@abilities.cha.mod)+@prof)d10" && prof+2*mod>0) return (prof+2*mod)+"d10";
+  return "·";
+}
+function simulate250({dice,uses,ce,cost,dc,bonus,save,half,full},random=Math.random) {
   const match=/^(?:(\d+) × )?(\d+)d(\d+)$/.exec(dice);
   if (!match || ![uses,ce,cost,dc,bonus].every(Number.isFinite) || !Number.isInteger(uses) ||
       uses<1 || uses>20 || cost<0 || ce<0) return null;
@@ -10801,7 +10814,7 @@ function simulate250({dice,uses,ce,cost,dc,bonus,save,half},random=Math.random) 
     const total=save?die(20)+bonus:null;
     const damage=Array.from({length:count},()=>die(faces)).reduce((n,v)=>n+v,0);
     ce-=cost;
-    rows.push([i,ce,total,damage,save && total>=dc?(half?Math.floor(damage/2):0):damage]);
+    rows.push([i,ce,total,damage,save && !full && total>=dc?(half?Math.floor(damage/2):0):damage]);
   }
   return rows;
 }
@@ -10809,22 +10822,26 @@ async function practice250(actor,actions) {
   if (!game.user.isGM) return;
   const es=esFive(),tr=(a,b)=>es?a:b;
   const levels=[1,3,6,11,18,20];
-  const options=actions.map((a,i)=>a.dice.some(d=>d.includes("d"))?[String(i),a.label]:null).filter(Boolean);
+  const options=actions.flatMap((a,i)=>a.dice.flatMap((d,k)=>/^(?:\d+ × )?\d+d\d+$/.test(d)?
+    [[i+"-"+k,a.label+" · "+tr("Nivel","Level")+" "+levels[k]+" · "+d]]:[]));
   if (!options.length) return ui.notifications.info(tr("Sin dados básicos en la ficha.","No base dice on this actor."));
   const pool=findPool(actor);
   const title=tr("Simulador de combate","Combat simulator");
   const content="<p>"+tr("Práctica sin gasto real. Se supone impacto. Solo cambian los dados con el nivel. Coste inicial de la ficha actual, sin críticos, reacciones ni condiciones. Para salvaciones se usa la CD indicada.","Practice only. Assumes a hit. Only dice change by level. Current base cost, no criticals, reactions or conditions. Saves use the entered DC.")+"</p>"+
-    sixSelectV6("skill",options)+sixSelectV6("tier",levels.map((n,i)=>[String(i),"Level "+n]))+
+    sixSelectV6("skill",options)+
     [["uses",tr("Usos","Uses"),3],["ce","CE",pool?poolValue(pool):0],["dc",tr("CD","DC"),ceSaveDCOf(actor)],["bonus",tr("Bono de salvación","Save bonus"),0]]
       .map(([k,label,v])=>'<label>'+label+' <input type="number" step="any" name="'+k+'" value="'+Number(v)+'"></label>').join("");
   const pick=await foundry.applications.api.DialogV2.prompt({
     classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title },rejectClose:false,content,
-    ok:{callback:(_e,b)=>Object.fromEntries(["skill","tier","uses","ce","dc","bonus"].map(k=>[k,Number(b.form.elements[k].value)]))}
+    ok:{callback:(_e,b)=>{
+      const [skill,tier]=b.form.elements.skill.value.split("-").map(Number);
+      return {skill,tier,...Object.fromEntries(["uses","ce","dc","bonus"].map(k=>[k,b.form.elements[k].valueAsNumber]))};
+    }}
   });
   if (!pick || !game.user.isGM) return;
   const a=actions[pick.skill],dice=a?.dice[pick.tier];
   if (!a) return;
-  const rows=simulate250({...pick,dice,cost:a.cost,save:a.save,half:a.half});
+  const rows=simulate250({...pick,dice,cost:a.cost,save:a.save,half:a.half,full:a.full});
   if (!rows) return ui.notifications.warn(tr("Revisa el nivel, los dados y los usos (1–20).","Check level, dice and uses (1–20)."));
   if (!rows.length) return ui.notifications.info(tr("EM insuficiente para ese coste.","Not enough CE for this cost."));
   return foundry.applications.api.DialogV2.wait({
@@ -10875,9 +10892,9 @@ function characterReview250(actor) {
           if(n<level) return "—";
           if (partialClaw237(a)) return (1+Number(n>=6)+Number(n>=11))+" × 1d12";
           const tier=tiers?.filter?.(r=>r[0]<=n)?.at(-1)?.[1];
-          return tier??(part?.number && part?.denomination?part.number+"d"+part.denomination:"·");
+          return tier??practiceDice251(part,actor,n);
         });
-        actions.push({label,cost,maximum:max?.cost,dice,ready:!!actionGate(actor,a),save:a.type==="save",half:a.damage?.onSave==="half"});
+        actions.push({label,cost,maximum:max?.cost,dice,ready:!!actionGate(actor,a),save:a.type==="save",half:a.damage?.onSave==="half",full:a.damage?.onSave==="full"});
       } catch { notes.push(label+" · "+(es?"Revisar configuración":"Check configuration")); }
     }
   }
@@ -20250,15 +20267,21 @@ async function timedEffect250(effectUuid, turn, key = "") {
     if (doneKey && effect.getFlag?.(MODULE_ID, "overTimeDone")===doneKey) return "done";
     saved = spec.dc == null ? null : roll.total >= spec.dc;
   }
-  // Marked once the roll is made (a cancelled dialog leaves the button usable).
+  // Validate damage before claiming. A rejected roll must not consume the card.
+  let damageRoll;
+  if (spec.damageRoll) {
+    const data=actor.getRollData?.()??{};
+    damageRoll=await new Roll(safeFormula(spec.damageRoll,data),data).evaluate();
+    if (!Number.isFinite(damageRoll?.total) || !liveWard(effect) || !actor.effects.has(effect.id)) return false;
+  }
   if (doneKey) {
     const claimed=await claimTimed250(effect,key,turn);
     if (claimed!==true) return claimed==="done"?"done":false;
   }
-  if (spec.damageRoll) {
-    const data = actor.getRollData?.() ?? {};
-    const r = await new Roll(safeFormula(spec.damageRoll, data), data).evaluate();
-    await r.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: `${esc(spec.label || effect.name)}${spec.damageType ? ` (${esc(spec.damageType)})` : ""}` });
+  if (damageRoll) {
+    const r=damageRoll;
+    try { await r.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: `${esc(spec.label || effect.name)}${spec.damageType ? ` (${esc(spec.damageType)})` : ""}` }); }
+    catch (err) { reportError("OverTime chat",err); }
     const amount = overTimeDamage(spec, r.total, saved);
     // Type "none" is a count, not hit points (Cursed Bud's CE drain): roll it, apply nothing.
     if (amount > 0 && spec.damageType !== "none" && typeof actor.applyDamage === "function") {

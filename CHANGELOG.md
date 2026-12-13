@@ -1,4 +1,9 @@
 # Changelog
+## 2.50.1 - Correcciones de simulación y daño periódico
+- El simulador ofrece solo combinaciones de actividad y nivel con dados compatibles. Se incorporan las tres fórmulas de Resonance y se respeta el daño completo en salvaciones exitosas cuando corresponde.
+- Una tirada de daño periódico inválida deja la tarjeta disponible. El fallo al publicar el mensaje de chat no interrumpe la aplicación del daño validado.
+- Nuevas pruebas de apertura del panel del GM, selección de actividad, presupuesto, reintentos y duplicados.
+
 ## 2.50.0 - Control de fichas y estabilidad en combate
 - El GM activo arbitra las tarjetas periódicas de inicio y fin de turno con consultas de Foundry. El efecto conserva las últimas 64 resoluciones para impedir repeticiones.
 - Mesa del GM. El estetoscopio abre el control por personaje con alertas de referencias rotas, efectos vencidos o posiblemente repetidos, invocaciones, saldo e historial de EM. Incluye acceso a deshacer, revisar actualizaciones, Breakthroughs, Reversals e integraciones.

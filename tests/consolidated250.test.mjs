@@ -135,3 +135,56 @@ test("Concurrent owners get one authorization from GM, stale cards stay spent an
  assert.equal(await call("c:1:0"),"done");
  assert.equal(j.timedClaims250.size,0);
 });
+
+test("Practice previews Resonance dice, successful saves can retain full damage",async()=>{
+ const {j,actor}=await setup("Resonance");
+ actor.system.abilities.cha.mod=4;
+ actor.system.abilities.wis={mod:1};
+ const review=j.characterReview250(actor);
+ const major=review.actions.find(a=>a.label.includes("Major"));
+ assert.equal(major.full,true);
+ assert.equal(major.dice[2],"11d10");
+ assert.equal(major.dice[5],"14d10");
+ const rows=j.simulate250({...major,dice:major.dice[2],uses:1,ce:10,bonus:20,dc:10},()=>0.5);
+ assert.equal(rows[0][4],66);
+});
+test("GM diagnostic and practice dialog use real selection callbacks, leave actor unchanged",async()=>{
+ const {context,actor,j,game}=await setup("Partial Manifestation");
+ game.user.isGM=true;
+ const api=context.foundry.applications.api.DialogV2;
+ const before=JSON.stringify(actor.flags);
+ let calls=0;
+ context.fromUuid=async()=>actor;
+ api.prompt=async cfg=>{
+   calls++;
+   if(calls===1) {
+     assert.match(cfg.content,/value="practice"/);
+     return cfg.ok.callback(null,{form:{elements:{tool:{value:"practice"}}}});
+   }
+   assert.match(cfg.content,/value="0-3"/);
+   const elements={skill:{value:"0-3"},uses:{valueAsNumber:2},ce:{valueAsNumber:3},dc:{valueAsNumber:14},bonus:{valueAsNumber:2}};
+   return cfg.ok.callback(null,{form:{elements}});
+ };
+ api.wait=async cfg=>{calls++;assert.match(cfg.content,/3 × 1d12/);};
+ await j.openReview250(actor);
+ assert.equal(calls,3);
+ assert.equal(JSON.stringify(actor.flags),before);
+});
+test("Invalid periodic damage never marks the card spent, valid retry applies only once",async()=>{
+ const {context,j,game}=await setup();
+ const flags={};
+ let damage=0;
+ const actor={documentName:"Actor",isOwner:true,effects:new Map(),applyDamage:async()=>{damage++;}};
+ const e={uuid:"Actor.a.ActiveEffect.x",id:"x",parent:actor,changes:[{key:"flags.midi-qol.OverTime",value:"turn=end,damageRoll=1d6,damageType=fire"}],getFlag:(_m,k)=>flags[k],setFlag:async(_m,k,v)=>{flags[k]=v}};
+ actor.effects.set("x",e);
+ actor.effects[Symbol.iterator]=actor.effects.values;
+ context.fromUuid=async()=>e;
+ let total=NaN;
+ context.Roll=class {async evaluate(){return {total};}};
+ assert.equal(await j.resolveOverTime(e.uuid,"end","testKey"),false);
+ assert.equal(flags.overTimeDone,undefined);
+ total=4;
+ await j.resolveOverTime(e.uuid,"end","testKey");
+ await j.resolveOverTime(e.uuid,"end","testKey");
+ assert.equal(damage,1);
+});
