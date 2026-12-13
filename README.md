@@ -474,6 +474,7 @@ Older release notes, kept for reference. The full list is in [CHANGELOG.md](CHAN
   the domain zone, burnout and clashes clean up.
 - Domain zone uses the Foundry 14 `circle` region shape (ellipse on 13). Midi-QOL sure hit respects clashes and
   targets outside the domain. Dice So Nice reads the item from dnd5e 6 chat messages.
+- **GM Dashboard (2.74.0)** — Press **J** and choose **GM Dashboard · JJK** to manage characters, effects, vows, domains, summons, reputation, XP, refinement training and missions. The Combat view keeps the quick table. See the [Spanish guide](docs/GM-DASHBOARD.md) for history and undo limits.
 - **Keyboard shortcuts** (Configure Controls → JJK 5e): J menu, Shift+J panel, Alt+− / Alt+= spend/regain 1 CE,
   Alt+G spend amount, Alt+V vows, Alt+C career, Alt+B domain, Alt+T technique, Alt+H hotbar, Alt+M mission (GM),
   Alt+K curse (GM).

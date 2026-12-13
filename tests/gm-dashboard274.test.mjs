@@ -113,3 +113,22 @@ test("Mission decision can be cancelled and cannot be applied twice",async()=>{
  await click("dashFail",actor,"test");await click("dashPass",actor,"test");
  assert.equal(j.getCareer(actor).missions[0].status,"failed");
 });
+
+test("GM menu and API open the same dashboard, XP cannot overwrite a concurrent edit",async()=>{
+ const {game,actor,app,click,context}=await dashboard();
+ assert.equal(await game.modules.get("jjk5e").api.openGMDashboard(),app);
+ actor.system.details.xp={value:20,max:100};
+ context.foundry.applications.api.DialogV2.prompt=async()=>{
+  await actor.update({"system.details.xp.value":35});
+  return 10;
+ };
+ await click("dashXP");
+ assert.equal(actor.system.details.xp.value,35);
+});
+test("Dashboard preserves a player's reward after GM permissions change mid-confirmation",async()=>{
+ const {actor,j,click,game,context}=await dashboard();
+ await j.addBreakthrough(actor,1,"Award",{eventId:"reward"});
+ context.foundry.applications.api.DialogV2.confirm=async()=>{game.user.isGM=false;return true;};
+ await click("dashUndoBT",actor,"reward");
+ assert.equal(j.lastBT274(actor).id,"reward");
+});

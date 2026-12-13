@@ -1,6 +1,6 @@
 # Changelog
 ## 2.74.0 - GM Dashboard
-- Panel de campaña para el GM con búsqueda, filtros, vista de combate y diez secciones. Acceso desde Mesa JJK y la API openGMDashboard().
+- Panel de campaña para el GM con búsqueda, filtros, vista de combate y diez secciones. Acceso con J → Panel del GM · JJK y la API openGMDashboard().
 - Recursos, efectos, votos, dominios, invocaciones, reputación, grados, EXP, entrenamiento de refinamiento y misiones.
 - Historial por personaje y deshacer limitado a EM, Breakthroughs y actualizaciones de automatización compatibles.
 

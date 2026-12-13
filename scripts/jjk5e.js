@@ -11317,6 +11317,14 @@ function dashActors274() {
   return [...actors.values()].sort((a,b)=>Number(b.type==="character")-Number(a.type==="character") ||
     String(a.name).localeCompare(String(b.name)) || a.uuid.localeCompare(b.uuid));
 }
+Hooks.on("updateUser",user=>{
+  if(user.id!==game.user.id || !GM_TABLE.app?.rendered) return;
+  if(!game.user.isGM) {
+    dashSession274.clear();
+    return GM_TABLE.app.close();
+  }
+  renderSoon(GM_TABLE.app);
+});
 const dashSession274 = new Map();
 function dashRecord274(actor, text, userId) {
   if (!game.user?.isGM || !actor?.uuid || !text) return;
@@ -11467,8 +11475,8 @@ async function dashXP274(actor) {
     '<input type="number" name="delta" min="'+(-before)+'" step="1" required></label>',"delta",true);
   const delta=Number(raw);
   if (!delta) return;
-  if (!game.user.isGM || !actor.isOwner || !Number.isSafeInteger(delta) || !Number.isSafeInteger(before+delta) ||
-      before+delta<0 || actor.system.details.xp?.value!==before || game.actors.get(actor.id)!==actor && !actor.isToken)
+  if (await fromUuid(actor.uuid)!==actor || !game.user.isGM || !actor.isOwner || !Number.isSafeInteger(delta) ||
+      !Number.isSafeInteger(before+delta) || before+delta<0 || actor.system.details.xp?.value!==before)
     return ui.notifications.warn(dashText274("Revisa la EXP y vuelve a intentarlo.","Check XP and try again."));
   await actor.update({"system.details.xp.value":before+delta});
 }
@@ -11490,7 +11498,7 @@ function dashAct274(fn) {
 }
 async function dashConfirm274(a,action,key) {
   const tr=dashText274;
-  const m=getCareer(a).missions.find(x=>x.id===key && x.status==="active");
+  const m=getCareer(a).missions.find(x=>x?.id===key && x.status==="active");
   const ce=CE_UNDO.get(a.uuid),bt=lastBT274(a);
   const label=action==="ce" && ce?.id===key?tr("Deshacer EM","Undo CE")+" · "+ce.label+" · "+ce.after+" → "+ce.before:
     action==="bt" && bt?.id===key?tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.delta):

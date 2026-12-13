@@ -309,3 +309,7 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 ## JJK5e 2.64 a 2.69 · [#215](https://github.com/crislobos14-art/JJK5e/issues/215)
 
 La ficha consulta los mismos requisitos de efectos y Pachinko que el uso. Las comprobaciones del catálogo se complementan con pruebas de actividad en el simulador. El inventario de escena prevalece sobre la caché para detectar registros perdidos. Los topes físicos se sincronizan en serie por actor. [Guía de pruebas en mesa](../docs/ACTUALIZACION-2.69.md).
+
+## Panel de campaña · [#217](https://github.com/crislobos14-art/JJK5e/issues/217)
+
+Se conserva la entrada gmTable y la mesa rápida en Combate. La vista de campaña lee los documentos del mundo y usa los administradores existentes. EXP modifica la experiencia de D&D 5e y Entrenar usa el refinamiento diario. Se muestran los registros existentes y un historial local acotado. El panel delega las reversiones en los motores de EM, Breakthroughs y actualización de objetos. [Guía](../docs/GM-DASHBOARD.md).
