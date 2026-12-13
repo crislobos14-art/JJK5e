@@ -274,6 +274,9 @@ export function createCEEngine({
     // Once the GM records the start, a native refusal goes to GM review. Refuse here first what native consume()
     // and the JJK consumption gates would refuse anyway (no uses or slots left, action gate, clone limit…).
     if (!await nativePreflight(activity, usageConfig)) return false;
+    // Preflight may yield to a second use of the same native configuration.
+    // Never overwrite its receipt, even if the first use already committed.
+    if (ceContext(activity, usageConfig)) return false;
     if (!isActiveGM() && typeof game.users.activeGM?.query !== "function") {
       ui.notifications.warn(t("Notify.CENoAuthority"));
       return false;
@@ -302,7 +305,15 @@ export function createCEEngine({
       ctx.state = "cancelled";
       return false;
     }
-    if (!reserve?.id || !await ceAuthorityRequest("start", { actorUuid: actor.uuid, id })) {
+    if (!reserve?.id) {
+      ctx.state = "authorizationFailed";
+      ui.notifications.warn(t("Notify.CEAuthorizationFailed"));
+      return false;
+    }
+    if (!await ceAuthorityRequest("start", { actorUuid: actor.uuid, id })) {
+      // Refund only a provably unstarted reservation; a recorded start stays for review.
+      const cancelled = await ceAuthorityRequest("cancel", { actorUuid: actor.uuid, id });
+      ctx.state = cancelled ? "cancelled" : "review";
       ui.notifications.warn(t("Notify.CEAuthorizationFailed"));
       return false;
     }
