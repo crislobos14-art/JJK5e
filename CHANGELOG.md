@@ -1,4 +1,10 @@
 # Changelog
+## 2.36.1 - Seis técnicas con resolución asistida
+- Teleportation comprueba alcance y viajeros. Después del gasto permite desplazar fichas propias en cuadrículas cuadradas. El GM verifica consentimiento, espacio disponible y círculos preparados.
+- Madness Inducement comprueba los 60 pies del aura con fichas en escena. Theia Mania limita el pulso fuera de combate por tiempo de mundo. Lightning God’s Realm evita contar dos veces al mismo actor vinculado.
+- Shadow Strike permite indicar impacto automático o tirar DES para objetivos que controlas y usar el resultado contra CA si tienen éxito. La mesa confirma visibilidad y conocimiento de la técnica.
+- Mimicry vuelve a comprobar el objetivo al confirmar ADN y rechaza escalado inválido en copias.
+
 ## 2.36.0 - Técnicas rituales del manual V.6
 - Se integran las revisiones de Mythical Beast Amber, Ten Shadows, Projection Sorcery, Mimicry y las reservas de espíritus y Uzumaki.
 - Cursed Speech, Prayer Song, Ratio, Star Rage y Straw Doll incorporan ajustes de ataques, escalado y seguimiento de turnos. Interjection evita abrir dos selectores al hacer doble clic.

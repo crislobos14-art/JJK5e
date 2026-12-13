@@ -12621,16 +12621,20 @@ function domainPulseStamp(actor) {
   return combat?.started ? `${getDomain(actor)?.openingId}:${combat.id}:${combat.round}` : null;
 }
 
+function pulseKeyV6(actor,flag) {
+  return domainPulseStamp(actor) ?? (flag==="theiaPulse" && Number.isFinite(game.time?.worldTime)
+    ? getDomain(actor)?.openingId+":time:"+Math.floor(game.time.worldTime/6) : null);
+}
 function domainPulseAllowed(actor, activity, flag, maxTargets = Infinity) {
   if (!canUseDomainActivity(actor, activity)) return false;
-  const stamp = domainPulseStamp(actor);
+  const stamp = pulseKeyV6(actor,flag);
   if (stamp && actor.getFlag(MODULE_ID, flag) === stamp) return false;
   const targets = [...(game.user?.targets ?? [])];
   return targets.length > 0 && targets.length <= maxTargets && domainProfileTargets(actor, targets).length === targets.length;
 }
 
 async function recordDomainPulse(actor, flag) {
-  const stamp = domainPulseStamp(actor);
+  const stamp = pulseKeyV6(actor,flag);
   if (stamp) await actor.setFlag(MODULE_ID, flag, stamp);
 }
 
@@ -13285,6 +13289,9 @@ function canUseDomainActivity(actor, activity) {
   if (/initiative\s*20/i.test(activity.name ?? "") && sureHitBlocked(actor)) return false;
   return true;
 }
+function uniquePulseV6(tokens) {
+  return [...new Map(tokens.map(t=>[t.actor?.uuid ?? t.uuid ?? t,t])).values()];
+}
 function amberDomainTick(actor, activity) {
   if (activity?.item?.flags?.jjk5e?.amberCharges?.[activity.id] !== "domain" || !canUseDomainActivity(actor, activity)) return null;
   const state = getDomain(actor);
@@ -13292,7 +13299,7 @@ function amberDomainTick(actor, activity) {
   const combat = game.combat;
   const tick = combat?.started ? `${combat.id}:${combat.round}` : Math.floor((Number(game.time?.worldTime) || 0) / 6);
   return { key: `${state.openingId}:${tick}`,
-    tokens: [...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token)) };
+    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token) && !barrierMarkerMeta(token))) };
 }
 function shadowTrapDomainAllowed(actor, activity) {
   if (!activity?.id || activity.item?.flags?.jjk5e?.shadowTrapDomain !== activity.id) return true;
@@ -17216,6 +17223,9 @@ function shadowAttackPlan(actor, activity, usage) {
   return plan;
 }
 
+function shadowOutcomeV6(mode,outcome) {
+  return ["hit","critical","miss"].includes(outcome) || (mode==="strike" && ["unaware","failedDex"].includes(outcome));
+}
 async function promptShadowAttack(actor, activity, usage, message) {
   if (!actor?.isOwner || typeof activity.use !== "function" || SHADOW_ATTACK_USES.has(actor.uuid)) return false;
   const mode = shadowAttackMode(activity);
@@ -17234,21 +17244,25 @@ async function promptShadowAttack(actor, activity, usage, message) {
       content: `<p>${t(mode === "zero" ? "ShadowKiller.PulseSource" : mode === "binding" ? "ShadowKiller.ConfirmBinding" : "ShadowKiller.ConfirmHit")}</p>
         <label>${t("ShadowKiller.AttackSource")} <select name="attack">${options}</select></label>
         ${mode === "binding" ? "" : `<label>${t("ShadowKiller.TwoHanded")} <input type="checkbox" name="twoHanded"></label>`}
+        ${mode==="strike" && targets[0]?.actor?.isOwner && targets[0].actor.rollSavingThrow ? `<label><input name="awareSave" type="checkbox"> ${esFive()?"Conoce la técnica · tirar DES. Indica abajo el resultado contra CA si supera la salvación.":"Aware · roll DEX. Select the attack result against AC below if the save succeeds."}</label>` : ""}
         ${mode === "zero" ? "" : `<label>${t("ShadowKiller.Outcome")} <select name="outcome">
           <option value="hit">${t("ShadowKiller.Hit")}</option>
+          ${mode==="strike" ? '<option value="unaware">'+(esFive()?"No conoce la técnica · impacto automático":"Unaware · automatic hit")+'</option><option value="failedDex">'+(esFive()?"Falló DES · impacto automático":"Failed DEX · automatic hit")+'</option>' : ""}
           ${mode === "binding" ? "" : `<option value="critical">${t("ShadowKiller.NaturalCritical")}</option>`}
           <option value="miss">${t("ShadowKiller.Miss")}</option>
         </select></label>`}`,
       ok: { callback: (_event, button) => ({
         index: button.form.elements.attack.value,
         twoHanded: button.form.elements.twoHanded?.checked,
+        awareSave: button.form.elements.awareSave?.checked,
         outcome: button.form.elements.outcome?.value
       }) }
     });
-    if (!picked || (mode !== "zero" && !["hit", "critical", "miss"].includes(picked.outcome))) return false;
+    if (!picked || (mode !== "zero" && !shadowOutcomeV6(mode,picked.outcome))) return false;
     plan.attack = attacks[Number(picked.index)];
     if (!plan.attack) return false;
     plan.twoHanded = picked.twoHanded && plan.attack.item?.system?.isVersatile;
+    plan.awareSave = mode==="strike" && picked.awareSave && ["hit","miss","critical"].includes(picked.outcome);
     plan.hit = picked.outcome !== "miss";
     plan.critical = picked.outcome === "critical" || (mode === "mortality" && mortalityCritical(targets[0]));
     return await activity.use({ ...usage, jjk5eShadowUse: plan.id }, { configure: false }, message ?? {});
@@ -17257,7 +17271,19 @@ async function promptShadowAttack(actor, activity, usage, message) {
   }
 }
 
+async function shadowDexV6(actor,target,hit) {
+  if (!target?.isOwner || typeof target.rollSavingThrow!=="function") return null;
+  const dc=ceSaveDCOf(actor);
+  const rolls=await target.rollSavingThrow({ability:"dex",target:dc},{configure:false});
+  const total=(Array.isArray(rolls)?rolls[0]:rolls)?.total;
+  return Number.isFinite(total)?total<dc || hit:null;
+}
 async function resolveShadowAttack(actor, activity, plan) {
+  if (plan.awareSave) {
+    const hit=await shadowDexV6(actor,plan.targets[0]?.actor,plan.hit);
+    if (hit===null) return ui.notifications.warn(esFive()?"Shadow Strike · resuelve DES manualmente. La EM ya se gastó.":"Shadow Strike · resolve DEX manually. CE already spent.");
+    plan.hit=hit;
+  }
   if (!plan.hit) return chat(actor, `<p><strong>${esc(activity.item.name)}</strong> · ${t("ShadowKiller.Miss")}</p>`);
   const mode = shadowAttackMode(activity);
   const targets = plan.targets.map(target => ({ uuid: target.uuid ?? target.actor.uuid, actor: target.actor.uuid,
@@ -20566,7 +20592,7 @@ async function recordMimicryDNA(actor) {
   const target = mimicryClawTarget(actor);
   if (!target) return false;
   const confirmed = await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
-  if (!confirmed || !hasManifestedSpirit(actor)) return false;
+  if (!confirmed || mimicryClawTarget(actor)?.uuid !== target.uuid) return false;
   const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
   if (dna.some(d => d.uuid === target.uuid)) return false;
   dna.push({ uuid: target.uuid, name: target.name });
@@ -20703,7 +20729,7 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
 function mimicryBaseUseAllowed(activity, usage) {
   const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
   if (!copy) return true;
-  if (maximumModeFor(activity, usage) || Number(usage?.scaling ?? 0) > 0) {
+  if (maximumModeFor(activity, usage) || Number(usage?.scaling ?? 0) !== 0) {
     ui.notifications.warn(t("Mimicry.BaseOnly"));
     return false;
   }
@@ -22543,6 +22569,7 @@ function bloodPlayerV6(actor,act) {
 }
 function sixGateV6(actor,act,usage) {
   if (actor && !pachinkoAllowed(actor,act)) return false;
+  if (actor && !travelRangeV6(actor,act,usage)) return false;
   if (!actor || !act?.item?.flags?.jjk5e?.technique) return true;
   if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey() && BURST_TURN_V6.get(actor)===reactionTurnKey()) return false;
   if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id)) return false;
@@ -22662,7 +22689,53 @@ function prepareSixV6(act,usage) {
   if (original!==act && act.updateSource && Object.keys(changes).length) updateOutputActivity(actor,act,changes);
   return true;
 }
+function travelRangeV6(actor,act,usage) {
+  const travel=act?.item?.flags?.jjk5e?.technique==="Limitless" && ["JwvU7XUNyvApOkhe","QdXYPPF95EqhZQSF","At7bjdMzlox5qjrP"].includes(act.id);
+  if (!travel && !facelessActivity(act,"aura")) return true;
+  const targets=[...(game.user?.targets??[])];
+  if (travel) {
+    const steps=Number(usage?.scaling??0);
+    if (!Number.isSafeInteger(steps) || steps<0 || (act.id==="At7bjdMzlox5qjrP" && steps!==0)) return false;
+    if (targets.length>(act.id==="QdXYPPF95EqhZQSF"?2:1)) return false;
+  }
+  const source=actor.token?.object ?? actorToken(actor);
+  if (!source?.center || !source.document?.parent?.id) return true;
+  return targets.every(t=>t===source || !t.center || !t.document?.parent?.id || tokenWithinFeet(source,t,travel?5:60));
+}
+function travelOffsetV6(scene,docs,x,y,feet) {
+  const size=scene.grid?.size, bounds=scene.dimensions?.sceneRect;
+  if (!size || !bounds || !docs.length || !(feet>0) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !(x||y)) return null;
+  const distance=globalThis.canvas?.grid?.measurePath?.([{x:docs[0].x,y:docs[0].y},{x:docs[0].x+x*size,y:docs[0].y+y*size}])?.distance;
+  const factor=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?0.3048:1;
+  if (!(distance>0 && distance<=feet*factor+0.00001)) return null;
+  const moves=docs.map(d=>({_id:d.id,x:d.x+x*size,y:d.y+y*size}));
+  return moves.every((m,i)=>docs[i].isOwner && docs[i].parent===scene && bounds.contains(m.x,m.y) &&
+    bounds.contains(m.x+docs[i].width*size-0.01,m.y+docs[i].height*size-0.01))?moves:null;
+}
+async function moveLimitlessV6(actor,act,usage) {
+  const max=10*(1+Number(usage?.scaling??0));
+  const source=actor.token?.object ?? actorToken(actor);
+  const targets=[...(game.user?.targets??[])];
+  const pair=act.id==="QdXYPPF95EqhZQSF";
+  const docs=[...new Set((targets.length<(pair?2:1)?[source,...targets]:targets).map(t=>t?.document))];
+  const scene=globalThis.canvas?.scene;
+  const manual=()=>ui.notifications.info("Teleportation · "+max+" ft · "+(esFive()?"Movimiento manual por el GM":"GM moves tokens manually"));
+  if (scene?.grid?.type!==1 || docs.length!==(pair?2:1) || docs.some(d=>!d?.isOwner || d.parent!==scene)) return manual();
+  const start=docs.map(d=>[d.x,d.y]);
+  const pick=await foundry.applications.api.DialogV2.prompt({
+    classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title:"Teleportation · "+max+" ft" },rejectClose:false,
+    content:"<p>"+docs.map(d=>esc(d.name)).join(", ")+"</p><p>"+(esFive()?"Con consentimiento y destino libre, indica casillas. Derecha y abajo son positivas. Cierra para mover manualmente. La EM ya se gastó.":"Confirm consent and a clear destination. Enter squares, positive right/down. Close for manual movement. CE already spent.")+'</p><label>X <input type="number" name="dx" value="0"></label><label>Y <input type="number" name="dy" value="0"></label>',
+    ok:{callback:(_e,b)=>[b.form.elements.dx.valueAsNumber,b.form.elements.dy.valueAsNumber]}
+  });
+  if (!pick) return;
+  if (scene!==globalThis.canvas.scene || docs.some((d,i)=>d.x!==start[i][0] || d.y!==start[i][1])) return manual();
+  const moves=travelOffsetV6(scene,docs,pick[0],pick[1],max);
+  if (!moves) return manual();
+  await scene.updateEmbeddedDocuments("Token",moves,{animate:false,teleport:true});
+}
 async function commitSixV6(actor,act,usage) {
+  if (act.item?.flags?.jjk5e?.technique==="Limitless" && ["JwvU7XUNyvApOkhe","QdXYPPF95EqhZQSF"].includes(act.id))
+    return moveLimitlessV6(actor,act,usage);
   if (act.id==="sqZU5kXKLOuvCqF4" || act.id==="WSkfhE5kG2RIjgJf") {
     const level=characterLevel(actor);
     const tier=Number(level>=6)+Number(level>=11)+Number(level>=18);
