@@ -1,4 +1,7 @@
 # Changelog
+## 2.65.0 - Choques y protecciones de dominio
+- Descarta participantes repetidos y estados incompletos. Una ronda en cola no reduce una apertura nueva. Hollow Wicker Basket busca el origen y objetivo correctos entre varias protecciones.
+
 ## 2.64.0 - Técnicas y escalado
 - Auditoría por técnica de las referencias de actividades y progresión. Elimina la escala sobrante de Binding Plants y conserva el daño de Piercing Roots. La ficha comprueba la reserva de fusión antes de habilitar su uso.
 

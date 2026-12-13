@@ -12206,7 +12206,8 @@ function domainWard(target) {
   const scene = doc?.parent;
   if (!scene?.id || !doc?.uuid) return null;
   for (const source of scene.tokens ?? []) {
-    const ward = source.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.kind === "hollowWickerProtection");
+    const ward = source.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.kind === "hollowWickerProtection" &&
+      e.flags.jjk5e.originTokenUuid === source.uuid && e.flags.jjk5e.chosenTokens?.includes(doc.uuid));
     const meta = ward?.flags?.jjk5e;
     if (!meta || meta.originTokenUuid !== source.uuid || !meta.chosenTokens?.includes(doc.uuid)) continue;
     if (tokenLevelId(source) !== tokenLevelId(doc)) continue;
@@ -12899,18 +12900,21 @@ function clashParticipant(actor, state, status = t(`Domain.Role.${state.clash.ro
     <small>${esc(status)}</small></li>`;
 }
 
+function clashReady265(state) {
+  return !!state?.open && !!state.sceneId && state.radius>0 &&
+    [state.x,state.y,state.radius].every(Number.isFinite) && state.refinement!=null &&
+    String(state.refinement).trim()!=="" && Number.isFinite(Number(state.refinement)) && Number(state.refinement)>=0;
+}
 async function detectClash(actor) {
   const mine = getDomain(actor);
-  if (!isActiveGM() || !mine?.open) return;
-  if (!mine.sceneId) return;
+  if (!isActiveGM() || !clashReady265(mine)) return;
   const scene = game.scenes?.get?.(mine.sceneId);
   if (!scene) return;
   const others = [...(game.actors?.contents ?? []), ...[...(scene.tokens ?? [])].map((tk) => tk.actor)];
   const candidates = [...new Map(others.filter((a) => a?.uuid && a.uuid !== actor.uuid && getDomain(a)?.open)
     .map((a) => [a.uuid, a])).values()].filter((a) => {
     const state = getDomain(a);
-    if (state.sceneId !== mine.sceneId || (state.levelId ?? null) !== (mine.levelId ?? null)
-        || ![state.x, state.y, mine.x, mine.y, state.radius, mine.radius].every(Number.isFinite)) return false;
+    if (!clashReady265(state) || state.sceneId !== mine.sceneId || (state.levelId ?? null) !== (mine.levelId ?? null)) return false;
     return Math.hypot(state.x - mine.x, state.y - mine.y) <= ftToPx(game.scenes.get(mine.sceneId), state.radius + mine.radius);
   });
   const ids = candidates.map((a) => a.uuid).sort();
@@ -12981,13 +12985,17 @@ async function tickClashes(combat = game.combat) {
   if (!sceneId || !Number.isInteger(round) || round < 1) return;
   const key = combat.id;
   const participants = [...new Map([...(combat.combatants ?? [])].map((c) => c.actor)
-    .filter((a) => a?.uuid).map((a) => [a.uuid, a])).values()];
+    .filter((a) => a?.uuid).map((a) => [a.uuid, a])).values()].map(actor=>{
+      const state=getDomain(actor);
+      return {actor,opening:state?.openingId,clashId:state?.clash?.id,wasOpen:!!state?.open};
+    });
   const previous = CLASH_TICK_QUEUES.get(key) ?? Promise.resolve();
   const next = previous.catch(() => {}).then(async () => {
     if (!isActiveGM()) return;
-    for (const a of participants) {
+    for (const {actor:a,opening,clashId,wasOpen} of participants) {
       const s = getDomain(a);
-      if (!s?.open || s.sceneId !== sceneId || s.clash?.role !== "loser" || s.clash.resolved) continue;
+      if (!wasOpen || !s?.open || s.openingId!==opening || s.clash?.id!==clashId ||
+          s.sceneId !== sceneId || s.clash?.role !== "loser" || s.clash.resolved) continue;
       const last = s.clash.lastTick;
       // Another live combat on the scene does not tick this clash; once that combat is gone, a new one restarts the count.
       const sameCombat = last?.combatId === key;

@@ -53,9 +53,14 @@ export function clashRoundsFromRefinement(diff) {
 
 /** Resolve the common V.6 progression for a clash of two or more domains. */
 export function multiDomainClash(domains = []) {
-  const valid = domains
-    .map((d) => ({ ...d, refinement: Number(d.refinement) }))
-    .filter((d) => d.id && Number.isFinite(d.refinement) && d.refinement >= 0);
+  const byId=new Map();
+  for (const d of domains) {
+    if (!d?.id || d.refinement==null || String(d.refinement).trim()==="") continue;
+    const refinement=Number(d.refinement);
+    if (!Number.isFinite(refinement) || refinement<0 || byId.has(d.id)) continue;
+    byId.set(d.id,{...d,refinement});
+  }
+  const valid=[...byId.values()];
   if (valid.length < 2) return [];
   const highest = Math.max(...valid.map((d) => d.refinement));
   const leaders = valid.filter((d) => d.refinement === highest);
