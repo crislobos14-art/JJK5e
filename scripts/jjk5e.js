@@ -30,7 +30,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
-import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast } from "./jjk5e-creativity.mjs";
+import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast, applyTransmutedDamage } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
@@ -612,7 +612,7 @@ async function configureCreativity(actor) {
   if (!state) return false;
   const choices = CREATIVITY_OPTIONS.map(key => {
     const checked = state.known.includes(key) ? "checked" : "";
-    const note = ["subtle", "distant", "extended", "quickened"].includes(key) ? "" : " · " + t("Creativity.Manual");
+    const note = ["subtle", "distant", "extended", "quickened", "transmuted"].includes(key) ? "" : " · " + t("Creativity.Manual");
     return `<label><input type="checkbox" name="modification" value="${key}" ${checked}> ${esc(t("Creativity." + key) + note)}</label>`;
   }).join("");
   const picks = await foundry.applications.api.DialogV2.prompt({
@@ -1931,7 +1931,10 @@ function registerActivityHooks() {
       if (messageConfig) {
         messageConfig.data ??= {};
         foundry.utils.setProperty(messageConfig.data, "flags.jjk5e.creativeCast", plan);
-        const summary = t("Creativity." + plan.key) + (plan.value ? " · " + plan.value + " " + plan.units : "");
+        const detail = plan.key === "transmuted" ?
+          [plan.from, plan.to].map(type => t("Creativity.Elements." + type)).join(" → ") :
+          plan.value ? plan.value + " " + plan.units : "";
+        const summary = [t("Creativity." + plan.key), detail].filter(Boolean).join(" · ");
         messageConfig.data.flavor = [messageConfig.data.flavor, esc(summary)].filter(Boolean).join(" · ");
       }
     }
@@ -3899,6 +3902,8 @@ function onPreRollDamage(config, message) {
   ruminationDamage(config, message);
   amberClawDamage(config, actor);
   maximumDamagePart(config, message);
+  applyTransmutedDamage(config, originatingActivityCard(message)?.flags?.[MODULE_ID]?.creativeCast ??
+    message?.data?.flags?.[MODULE_ID]?.creativeCast);
   const tiers = actorOutput(actor).tiers;
   if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
     for (const roll of config.rolls ?? []) {
@@ -6390,10 +6395,15 @@ async function transfigSplitDialog(copy) {
   return true;
 }
 /** Targeted creatures for the manual path, without the caster's own tokens (pure over a Set of tokens). */
-function transfigManualTargets(caster, targets) {
+function transfigManualTargets(caster, targets, controlled = []) {
   const mine = transfigCasterIds(caster);
-  return [...(targets ?? [])].map((tk) => tk?.actor).filter((a) => a && !mine.has(a.uuid)
+  const others = tokens => [...(tokens ?? [])].map(tk => tk?.actor).filter(a => a?.uuid && !mine.has(a.uuid)
     && !(a.isToken && mine.has(`Actor.${a.token?.actorId}`) && a.token?.actorLink));
+  const marked = others(targets);
+  if (marked.length) return [...new Map(marked.map(a => [a.uuid, a])).values()];
+  // Never guess among several controlled tokens or supersede an explicit target.
+  const selected = others(controlled);
+  return selected.length === 1 && Number(selected[0].system?.attributes?.hp?.value) === 0 ? selected : [];
 }
 const TRANSFIG_APP = { app: null, uuid: null };
 function transfigHTML(caster) {
@@ -6410,8 +6420,13 @@ function transfigHTML(caster) {
       ${r.spare ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
       <button type="button" data-action="release" data-id="${r.id}" title="${t("Transfig.Release")}" aria-label="${t("Transfig.Release")}"><i class="fas fa-skull"></i></button>
     </li>`).join("");
+  const anyZero = !!setting("transfigAtZero");
+  const rule = game.user.isGM ? `<button type="button" data-action="zeroRule" data-enable="${!anyZero}"
+    aria-pressed="${anyZero}">${t(anyZero ? "Transfig.StrictWorld" : "Transfig.ZeroWorld")}</button>` : "";
   return `<div class="jjk-transfig">
     <p class="jjk-transfig-cap"><strong>${rows.length}</strong> / ${cap} <span>${t("Transfig.CapHint")}</span></p>
+    <p class="hint">${t(anyZero ? "Transfig.ZeroMode" : "Transfig.StrictMode")}</p>
+    ${rule}
     <p><button type="button" data-action="manual"><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Manual")}</button></p>
     ${rows.length ? `<ul class="jjk-transfig-list">${list}</ul>` : `<p class="hint">${t("Transfig.Empty")}</p>`}
   </div>`;
@@ -6428,13 +6443,19 @@ function makeTransfigClass() {
     static DEFAULT_OPTIONS = { id: "jjk5e-transfig-reserve", classes: ["jjk5e-ui", "jjk5e-transfig-app"],
       window: { title: "JJK 5e", icon: "fas fa-users", resizable: true }, position: { width: 560, height: "auto" },
       actions: {
+        zeroRule: async function (_event, button) {
+          if (!game.user.isGM || button.disabled) return;
+          button.disabled = true;
+          try { await game.settings.set(MODULE_ID, "transfigAtZero", button.dataset.enable === "true"); }
+          finally { button.disabled = false; renderSoon(this); }
+        },
         // Only the authoritative GM validates target type, HP, exclusions and room in the reserve.
         manual: async function () {
           const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
           if (!caster?.isOwner) return;
           // 2.34: the caster's own token never counts (Midi-QOL targets the user for a "self" activity, which made
           // "Player Character is not at 0 HP" when the NPC was the real target).
-          const targets = transfigManualTargets(caster, game.user.targets);
+          const targets = transfigManualTargets(caster, game.user.targets, canvas?.tokens?.controlled);
           if (!targets.length) return ui.notifications.warn(t("Transfig.NeedTarget"));
           for (const target of targets) {
             if ((Number(target.system?.attributes?.hp?.value) || 0) > 0) { ui.notifications.warn(t("Transfig.NotDown", { name: target.name })); continue; }
@@ -14128,7 +14149,8 @@ Hooks.once("init", () => {
   // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
   // the map, the tokens and the animated floor stay visible.
   game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
-    hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false });
+    hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false,
+    onChange: () => { if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app); } });
   game.settings.register(MODULE_ID, "transfigOffer", { name: "JJK5E.Settings.transfigOffer.Name",
     hint: "JJK5E.Settings.transfigOffer.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfiguredCreatures", { name: "JJK5E.Settings.transfiguredCreatures.Name",

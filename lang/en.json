@@ -2,7 +2,15 @@
   "JJK5E": {
     "Creativity": {
       "Title": "Technique Creativity",
-      "Limit": "Choose up to {n} options. Use Subtle or Distant from Spells for 1 additional CE per cast.",
+      "Limit": "Choose up to {n} options. In Spells, Subtle, Distant, Extended and Transmuted cost 1 extra CE per cast. Quickened costs 2 extra CE.",
+      "Elements": {
+        "acid": "Acid",
+        "cold": "Cold",
+        "fire": "Fire",
+        "lightning": "Lightning",
+        "poison": "Poison",
+        "thunder": "Thunder"
+      },
       "Manual": "Manual",
       "Unavailable": "This modification is no longer available for that activity.",
       "careful": "Careful",
@@ -2566,7 +2574,11 @@
       "FuseHint": "Release the Transfigured Creatures you fused (two or more) from the reserve.",
       "SummonOff": "Summoning is off in this world: the GM must enable it to extract transfigured creatures.",
       "Manual": "Transfigure the targeted creature (0 HP)",
-      "NeedTarget": "Target (T) the creature at 0 HP first. Your own token does not count.",
+      "ZeroMode": "PC or NPC at 0 HP from any cause. Creates a copy and keeps the original sheet.",
+      "StrictMode": "Manual rule. Recovering a 0 HP NPC requires a recorded Transfiguration takedown.",
+      "ZeroWorld": "Enable PCs and NPCs at 0 HP for this world",
+      "StrictWorld": "Restore the manual rule for this world",
+      "NeedTarget": "Target with T or select one creature at 0 HP. Your own token does not count.",
       "NotDown": "{name} is not at 0 HP.",
       "NoneMade": "No transfigured creature was made.",
       "Why": {

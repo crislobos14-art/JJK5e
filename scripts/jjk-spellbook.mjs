@@ -1,4 +1,5 @@
 /** Read-only metadata for native D&D5e 6.1 spell activities. Never infer a cost or a component from prose. */
+import { transmutationOptions } from "./jjk5e-creativity.mjs";
 import { combatRows } from "./sealed-ink-combat.mjs";
 
 import { techniqueComponents } from "./jjk5e-rules.mjs";
@@ -30,15 +31,19 @@ export function techniqueShortcuts(actor, engine, selected, creativity = engine?
   if (!actor?.isOwner) return [];
   const spells = Array.from(selected ?? actor.items ?? []).filter(isTechniqueSpell);
   const ids = new Set(spells.map(item => item.id));
-  const known = creativity?.active.filter(key => ["subtle","distant","quickened","extended"].includes(key)) ?? [];
+  const known = creativity?.active.filter(key => ["subtle","distant","quickened","extended","transmuted"].includes(key)) ?? [];
   const rows = combatRows(actor, engine, ids, (item, act, meta) => {
     const details = spellDetails(item, act, act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null);
     if (known.length && meta.direct) {
-      details.creative = known.map(key => engine.creativityPlanFor(actor, act, key, creativity))
+      // All elemental pairs cost the same. Preview only once and revalidate the actual choice on use.
+      const choices = known.includes("transmuted") ? transmutationOptions(act) : [];
+      details.creative = known.map(key => key === "transmuted" ? choices[0]?.key : key)
+        .map(key => key && engine.creativityPlanFor(actor, act, key, creativity))
         .filter(Boolean).map(plan => {
-          const preview = engine.combatInteractionActivity(actor, act, plan.key);
+          const elemental = plan.key === "transmuted";
+          const preview = engine.combatInteractionActivity(actor, act, elemental ? choices[0].key : plan.key);
           const total = preview?.cost ?? 0;
-          return { ...plan, total, allowed:!!preview?.allowed,
+          return { ...plan, ...(elemental ? { choices } : {}), total, allowed:!!preview?.allowed,
             affordable: creativity.balance == null || creativity.balance >= total };
         });
     }
