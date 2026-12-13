@@ -114,9 +114,9 @@
    "technique": "Prayer Song",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Dice shown as 2d8: use your weapon's die and damage type.",
+   "automationNotes": "Once per turn. Roll after the triggering attack to use its damage die and type. Check the die manually if the attack has a custom formula.",
    "automation": "automated",
-   "rev": "58c981cd5a"
+   "rev": "d6e11524c4"
   }
  },
  "folder": "LeKt9DxatfKKBe3c",

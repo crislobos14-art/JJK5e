@@ -341,9 +341,9 @@
    "ceCosts": {
     "1ulJ6X7ZfZYIMQss": 3
    },
-   "automationNotes": "Piece size by damage taken: <10% minor, 25%+ medium, 50%+ major. 18th: Resonance also lowers max HP. Major part: the damage applies whether or not it saves.",
+   "automationNotes": "Piece size by damage taken: >10% minor, >25% medium, >50% major. The largest qualifying piece applies. At level 18, direct Resonance damage also lowers maximum HP.",
    "automation": "automated",
-   "rev": "52d612c74b",
+   "rev": "cc48817b0d",
    "activityComponents": {
     "1ulJ6X7ZfZYIMQss": {
      "properties": [
