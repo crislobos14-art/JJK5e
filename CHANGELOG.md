@@ -1,5 +1,5 @@
 # Changelog
-## Sin publicar - Compatibilidad con Splatter, Vision 5e, Dice So Nice, D&D5e Animations, Carousel y Calendaria
+## 2.50.3 - Compatibilidad con Splatter, Vision 5e, Dice So Nice, D&D5e Animations, Carousel y Calendaria
 - **Sentidos:** visión en la oscuridad, vista ciega, sentido de vibraciones y visión verdadera de técnicas, dotes y rasgos usan la ruta actual de dnd5e (`senses.ranges.*`). La antigua dejaba de funcionar tras dnd5e 6.1 y Vision 5e perdía esos sentidos. Las fichas se actualizan solas con *Actualizar automatización*.
 - Revisado contra el código de Vision 5e 3.2.3, Carousel Combat Tracker 5.0.5, D&D5e Animations 3.3.0 (y Automated Animations), Splatter 7.1.2 y Calendaria 1.4.11: los enlaces del módulo usan sus API actuales. Dice So Nice 6.4.5 se revisó solo desde el lado del módulo.
 
