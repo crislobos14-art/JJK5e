@@ -1,4 +1,13 @@
 # Changelog
+## 2.59.4 - Transfiguración y selección de tokens vinculados
+- La reserva cuenta una sola vez los tokens vinculados al mismo actor cuando se seleccionan a 0 PG. Si se seleccionan actores distintos, se mantiene la protección contra una elección ambigua.
+- Los objetivos marcados conservan la prioridad. Los PG desconocidos, vacíos o booleanos ya no se interpretan como cero al seleccionar.
+- No cambia la configuración de la regla opcional de 0 PG. Las pruebas en un mundo multijugador siguen pendientes.
+
+## 2.59.3 - Estratega y reserva de Transfiguración
+- Transmutada cambia el tipo elemental por lanzamiento en actividades compatibles y conserva la elección en la tarjeta. Cuesta 1 EM adicional.
+- El DJ puede gestionar desde la reserva la regla opcional de Transfiguración a 0 PG. Se mantiene la configuración del mundo.
+
 ## 2.59.2 - Compatibilidad de animaciones y HUD
 - Respeta la configuración de Automated Animations por actividad al decidir los efectos y el audio de JJK5e. Unifica la identificación de impactos de Midi-QOL entre tokens y documentos.
 - Detecta BG3 Core sin su adaptador D&D5e y amplía el informe de integraciones del GM.
