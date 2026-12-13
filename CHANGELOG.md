@@ -1,4 +1,7 @@
 # Changelog
+## 2.64.0 - Técnicas y escalado
+- Auditoría por técnica de las referencias de actividades y progresión. Elimina la escala sobrante de Binding Plants y conserva el daño de Piercing Roots. La ficha comprueba la reserva de fusión antes de habilitar su uso.
+
 ## 2.63.0 - Reservas y recuperación de energía maldita
 - El diagnóstico agrupa los recursos compartidos y muestra el lanzador original. Identifica las reservas sin truncar el listado a 100.
 - Revalida cada decisión del DJ dentro de la cola. Los registros duplicados o sin fecha pasan a revisión. Se respeta el vencimiento de cada reserva.

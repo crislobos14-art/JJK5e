@@ -1667,7 +1667,9 @@ function combatInteractionActivity(actor, activity, modification = null) {
     !(min && actor.type === "character" && (techniqueLevel(actor) || characterLevel(actor)) < min);
   const flags = activity.item.flags?.jjk5e;
   const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
-  const allowed = hasLevel && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
+  const fusionReady = !SOUL_FUSION.has(activity.id) || actor.type!=="character" || !setting("transfiguredCreatures") ||
+    (transfigReserveOf(actor).length>=2 && (activity.id!==ISOMER_ACTIVITY || !!cloneSourceToken(actor,globalThis.canvas?.scene)));
+  const allowed = hasLevel && fusionReady && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
     && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
@@ -3339,7 +3341,10 @@ function laserLightDicePerCE(level) {
 
 /** Return whether the item's first damage part changed at this level. */
 function setDamageTier(part, tiers, level, laserLight) {
-  const formula = tiers.filter(([minimum]) => minimum <= level).at(-1)?.[1];
+  if (!Array.isArray(tiers)) return false;
+  const valid=tiers.filter(row=>Array.isArray(row) && Number.isFinite(row[0]) && row[0]<=level &&
+    typeof row[1]==="string" && /^[1-9]\d*d[1-9]\d*$/.test(row[1]));
+  const formula=valid.sort((a,b)=>a[0]-b[0]).at(-1)?.[1];
   const match = formula?.match(/^(\d+)d(\d+)$/);
   if (!part || !match) return false;
   const dice = Number(match[1]), die = Number(match[2]);
