@@ -531,6 +531,20 @@ Hooks.once("ready", () => {
   }
 });
 
+function pendingPools263(actors,poolFor=findPool) {
+  const seen=new Set(),pending=[];
+  for(const actor of actors){
+    const pool=poolFor(actor);
+    if(!pool || seen.has(pool.uuid??pool)) continue;
+    seen.add(pool.uuid??pool);
+    for(const x of ceLedger(pool)){
+      if(!["reserved","review"].includes(x?.state)) continue;
+      pending.push({actorUuid:x.actorUuid??actor.uuid,id:x.id,state:x.state,cost:x.cost,
+        created:x.created,nativeStarted:x.nativeStarted??null});
+    }
+  }
+  return pending;
+}
 function integrationReport(){
   if(!game.user.isGM) return null;
   const modules=["midi-qol","dae","lib-wrapper","times-up","sequencer","JB2A_DnD5e","autoanimations","tokenmagic","fxmaster","token-action-hud-core","token-action-hud-dnd5e","socketlib",
@@ -544,8 +558,7 @@ function integrationReport(){
   }
   return {foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
     dependencies:modules.map(id=>({id,active:!!game.modules.get(id)?.active,version:game.modules.get(id)?.version??null})),
-    ...ceDiagnostics(null),pending:engineActors().flatMap(a=>ceLedger(findPool(a)).filter(x=>["reserved","review"].includes(x.state))
-      .map(x=>({actorUuid:a.uuid,id:x.id,state:x.state,cost:x.cost,created:x.created,nativeStarted:x.nativeStarted??null}))),
+    ...ceDiagnostics(null),pending:pendingPools263(engineActors()),
     limitations:["Runtime detection is not a compatibility certification","Unverified resumed Midi workflows remain blocked"]};
 }
 async function showIntegrationDiagnostics(){
@@ -554,7 +567,7 @@ async function showIntegrationDiagnostics(){
   const actorName=(uuid)=>{ try { return fromUuidSync(uuid)?.name ?? uuid; } catch { return uuid; } };
   const row=(k,v,cls="")=>`<tr class="${cls}"><td class="name">${k}</td><td>${v}</td></tr>`;
   const deps=report.dependencies.map(d=>row(esc(d.id),`<span class="jjk-chip ${d.active?"on":""}">${t(d.active?"Diag.Active":"Diag.Inactive")}</span> ${esc(d.version??"—")}`,d.active?"pos":"neg")).join("");
-  const choices=pending.slice(0,100).map((r,i)=>`<option value="${i}">${esc(actorName(r.actorUuid))} — ${esc(t(`Diag.State.${r.state}`))} — ${r.cost} ${t("CE.Short")}</option>`).join("");
+  const choices=pending.map((r,i)=>`<option value="${i}">${esc(actorName(r.actorUuid))} · ${esc(String(r.id))} — ${esc(t(`Diag.State.${r.state}`))} — ${esc(String(r.cost))} ${t("CE.Short")}</option>`).join("");
   const info=`<table class="jjk-rep jjk-diag"><thead><tr><th>${t("Diag.Item")}</th><th>${t("Diag.Value")}</th></tr></thead><tbody>
     ${row("Foundry",esc(report.foundry??"—"))}${row("D&amp;D 5e",esc(report.dnd5e??"—"))}${deps}
     ${row(t("Diag.Transactional"),`<span class="jjk-chip ${report.transactional?"on":""}">${t(report.transactional?"Diag.On":"Diag.Off")}</span>`)}
@@ -569,8 +582,14 @@ async function showIntegrationDiagnostics(){
     ok:{callback:(_e,b)=>({index:Number(b.form.elements.tx.value),decision:b.form.elements.decision.value})}});
   if(!answer||!["commit","refund"].includes(answer.decision)||!pending[answer.index])return false;
   const rec=pending[answer.index],actor=await domainActor(rec.actorUuid);
-  if(!actor||!await confirmDialog(t("Diag.ConfirmTitle"),`<p>${t(answer.decision==="refund"?"Diag.Refund":"Diag.Commit")} — ${rec.cost} ${t("CE.Short")}. ${t("Diag.ConfirmHint")}</p>`))return false;
-  return reconcileCE(actor,rec.id,answer.decision==="refund");
+  if(!actor||!await confirmDialog(t("Diag.ConfirmTitle"),`<p>${t(answer.decision==="refund"?"Diag.Refund":"Diag.Commit")} — ${esc(actorName(rec.actorUuid))} · ${esc(String(rec.id))} · ${esc(String(rec.cost))} ${t("CE.Short")}. ${t("Diag.ConfirmHint")}</p>`))return false;
+  const live=ceLedger(findPool(actor)).find(x=>x?.id===rec.id);
+  if (!live || live.state!==rec.state || live.created!==rec.created || live.cost!==rec.cost ||
+      (live.nativeStarted??null)!==rec.nativeStarted) {
+    ui.notifications.warn(game.i18n.lang.startsWith("es")?"La reserva cambió. Revisa el diagnóstico.":"Reservation changed. Recheck diagnostics.");
+    return false;
+  }
+  return reconcileCE(actor,rec.id,answer.decision==="refund",rec);
 }
 function ceDiagnostics(actor){
   const types=Object.entries(CONFIG.DND5E?.activityTypes??{}).filter(([,cfg])=>typeof cfg.documentClass?.prototype?.consume==="function").map(([key])=>key);
@@ -582,9 +601,9 @@ function ceDiagnostics(actor){
     libWrapper:!!globalThis.libWrapper?.register,gm:!!(game.users.activeGM||game.user.isGM),
     pending:ceLedger(findPool(actor)).filter(x=>["reserved","review"].includes(x.state))};
 }
-async function reconcileCE(actor,id,refund){
+async function reconcileCE(actor,id,refund,expected){
   if(!game.user.isGM) return false;
-  return ceAuthorityRequest("settle",{actorUuid:actor.uuid,id,refund});
+  return ceAuthorityRequest("settle",{actorUuid:actor.uuid,id,refund,expected});
 }
 function ceDiscountFactor(actor) {
   if (!actor) return 1;

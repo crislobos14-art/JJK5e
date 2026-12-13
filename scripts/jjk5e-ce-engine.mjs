@@ -225,6 +225,9 @@ export function createCEEngine({
         return true;
       }
       const unstarted = operation === "cancel" && old.state === "reserved" && old.protocol === 2 && old.nativeStarted === false;
+      if (operation==="settle" && d.expected && (d.expected.created!==old.created ||
+          d.expected.cost!==old.cost || d.expected.state!==old.state ||
+          d.expected.nativeStarted!==(old.nativeStarted??null))) return false;
       const settled = operation === "settle" && ["reserved", "review"].includes(old.state) && typeof d.refund === "boolean";
       if (!unstarted && !settled) return false;
       // Only an unstarted use is safe to refund without a GM decision.
@@ -335,17 +338,29 @@ export function createCEEngine({
     }finally{ NATIVE_PARENTS.delete(id); }
   }
   const CE_RECOVERY_AGE=120000;
+  function due263(rec,now) {
+    if (rec?.state!=="reserved") return false;
+    if (!Number.isFinite(rec.created)) return true;
+    if (now-rec.created<CE_RECOVERY_AGE) return false;
+    return !(rec.protocol===2 && rec.nativeStarted===false && Number.isFinite(rec.expires) && now<rec.expires);
+  }
   async function recoverCEActor(actor,now=Date.now()){
     if(!isActiveGM()||!ceAuthorityEnabled()) return [];
     return queueCE(actor,async()=>{
       if(!isActiveGM()) return [];
       const pool=findPool(actor); if(!pool) return [];
       let ledger=ceLedger(pool), balance=poolValue(pool), changed=[];
+      const processed=new Set();
       for(const rec of [...ledger]){
-        if(rec.state!=="reserved"||!Number.isFinite(rec.created)||now-rec.created<CE_RECOVERY_AGE) continue;
+        if(!due263(rec,now) || processed.has(rec.id)) continue;
+        processed.add(rec.id);
+        const siblings=ledger.filter(other=>other?.id===rec.id);
+        if (siblings.length>1) {
+          const next={...rec,state:"review",ended:now,recovery:"duplicate-record",duplicates:siblings};
+          ledger=ceRecord(ledger,next);changed.push(next);continue;
+        }
         // Only protocol 2 explicitly unstarted reservations are provably safe to refund.
-        if (rec.protocol===2 && rec.nativeStarted===false && Number.isFinite(rec.expires) && now<rec.expires) continue;
-        const safe=rec.protocol===2&&rec.nativeStarted===false&&Number.isFinite(rec.expires)&&now>=rec.expires &&
+        const safe=Number.isFinite(rec.created)&&rec.protocol===2&&rec.nativeStarted===false&&Number.isFinite(rec.expires)&&now>=rec.expires &&
           Number.isFinite(rec.cost)&&rec.cost>=0;
         const tx=safe?ceTransaction(balance,poolMax(pool),-rec.cost):null;
         if(tx) balance=tx.remaining;
@@ -367,7 +382,7 @@ export function createCEEngine({
   /** Only actors holding a reservation old enough to recover; skips the queue for everyone else. */
   function ceRecoveryDue(actor, now = Date.now()) {
     const ledger = findPool(actor)?.getFlag?.(MODULE_ID, "ceLedger");
-    return Array.isArray(ledger) && ledger.some((rec) => rec?.state === "reserved" && Number.isFinite(rec.created) && now - rec.created >= CE_RECOVERY_AGE);
+    return Array.isArray(ledger) && ledger.some(rec=>due263(rec,now));
   }
   /** Periodic pass: linked actors plus unlinked tokens of scenes someone is on (no synthetic actors for idle scenes). */
   function liveEngineActors() {

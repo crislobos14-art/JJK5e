@@ -1,4 +1,9 @@
 # Changelog
+## 2.63.0 - Reservas y recuperación de energía maldita
+- El diagnóstico agrupa los recursos compartidos y muestra el lanzador original. Identifica las reservas sin truncar el listado a 100.
+- Revalida cada decisión del DJ dentro de la cola. Los registros duplicados o sin fecha pasan a revisión. Se respeta el vencimiento de cada reserva.
+- Incluye las mejoras acumuladas desde 2.59.6. Falta validar la instalación en una copia de Foundry con dos jugadores.
+
 ## 2.62.0 - Daño, defensas y curación
 - Unifica el máximo efectivo de PG para daño al alma, descanso, recuperación y ajustes de ficha. Respeta un límite de cero.
 - Las defensas opcionales actualizan el total de daño y omiten cambios de máximo, curación y PG temporales. No consumen efectos reemplazados o inactivos.

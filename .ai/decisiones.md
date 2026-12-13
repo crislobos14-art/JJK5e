@@ -303,3 +303,5 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - 2026-12-13: los efectos de sentidos usan `system.attributes.senses.ranges.*` (dnd5e ≥5.3); el movimiento sigue en `movement.<modo>` hasta subir el mínimo a dnd5e 6.0.
 
 - 2026-12-13 · PR #211. El diagnóstico usa los requisitos del manifiesto instalado. Configurar mesa comprueba Calendaria antes de modificar opciones de combate y conserva los identificadores de las notas si falla el reloj. La reanudación no reinicia un reloj ya configurado.
+
+- #213 · El autodiagnóstico compara el perfil de los clientes sin usar sus respuestas para autorizar acciones. Las reservas compartidas se identifican por el pool y se resuelven por el actor del recibo. Los duplicados se conservan para revisión. Ver docs/ACTUALIZACION-2.63.md.
