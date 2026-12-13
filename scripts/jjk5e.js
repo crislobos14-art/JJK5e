@@ -1358,10 +1358,17 @@ function reactionCycle(actor) {
   if (index < 0) return null;
   return combat.round - (combat.turn < index ? 1 : 0);
 }
+function reactionStamp252(actor) {
+  const c=game.combat;
+  if (!c?.started) return null;
+  return [c.id,reactionCycle(actor)??c.round].join(":");
+}
 function reactionSpent(actor, { recheck = false } = {}) {
   const cycle = reactionCycle(actor);
   const local = cycle !== null && COMBAT_REACTIONS.get(game.combat.id)?.get(actor.uuid) === cycle;
-  return local || (!recheck && !!globalThis.MidiQOL?.hasUsedReaction?.(actor));
+  const stamp=reactionStamp252(actor);
+  return local || (!!stamp && actor?.getFlag?.("jjk5e","reactionCycle252")===stamp) ||
+    (!recheck && !!globalThis.MidiQOL?.hasUsedReaction?.(actor));
 }
 function recordReaction(actor) {
   const cycle = reactionCycle(actor);
@@ -1372,7 +1379,7 @@ function recordReaction(actor) {
 }
 function attackReplacement(activity) {
   if (activity?.item?.flags?.jjk5e?.technique==="Cursed Speech" && ["EUqi3lvwbvbvBCCf","7oQehAPpiUeAQzXx","2k2T3rPBNDGM0Tcw","MAGtF3ZAPGxVqSvx"].includes(activity.id))
-    return !["bonus","reaction"].includes(activity.activation?.type);
+    return activity.activation?.type!=="bonus" && !String(activity.activation?.type??"").startsWith("reaction");
   return activity?.id === "vvg0y1Ga9QXl6bXU" && activity.item?.flags?.jjk5e?.reversal === true;
 }
 function usesAttackSlot(activity) {
@@ -2156,6 +2163,11 @@ function registerActivityHooks() {
     }
     if (actor?.isOwner) {
       recordTurnActivity(activity, usageConfig);
+      if (activityReaction(actor,activity) && (usageConfig?.consume?.action!==false || isClaimedDomainReaction(actor,activity))) {
+        const stamp=reactionStamp252(actor);
+        if (stamp && actor.getFlag(MODULE_ID,"reactionCycle252")!==stamp)
+          await actor.setFlag(MODULE_ID,"reactionCycle252",stamp).catch(err=>reportError("reaction sync",err));
+      }
       nailRecordV6(actor,activity);
       await commitSixV6(actor,activity,usageConfig).catch(error=>reportError("V.6",error));
       if (activity.id === "6vfB7yNFal6DmnTZ" && reactionTurnKey()) marcadoV6.set(actor,reactionTurnKey());
@@ -20712,13 +20724,13 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
   });
   if (!usable.length) return;
   const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
-  if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) return;
+  if (round && (reactionSpent(actor) || techniqueIncapacitated(actor))) return;
   const owners = game.users.filter((u) => u.isGM || actor.testUserPermission?.(u, "OWNER")).map((u) => u.id);
   const buttons = usable.map((i) => {
     const r = i.flags[MODULE_ID].damageReaction;
     const cost = Number(i.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
     const loss = options?.jjk5eLoss ?? { hp: Math.floor(amount), temp: 0 };
-    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-round="${esc(round??"")}" data-item="${i.id}" data-hp="${Math.floor(loss.hp)}" data-temp="${Math.floor(loss.temp)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
+    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-round="${esc(round??"")}" data-cycle="${esc(reactionStamp252(actor)??"")}" data-item="${i.id}" data-hp="${Math.floor(loss.hp)}" data-temp="${Math.floor(loss.temp)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
   }).join("");
   docClass("ChatMessage").create?.({ whisper: owners, speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
     content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
@@ -20737,14 +20749,15 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const r = item?.flags?.[MODULE_ID]?.damageReaction;
   if (!r || !(actor.isOwner || game.user.isGM) || (r.whileConcentrating && !concentrating237(actor,item))) return false;
   const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
-  if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
-  if (lost?.round && lost.round!==round) return false;
+  if (round && (reactionSpent(actor) || techniqueIncapacitated(actor))) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
+  const stamp=reactionStamp252(actor);
+  if (lost?.cycle!=null ? lost.cycle!==(stamp??"") : lost?.round && lost.round!==round) return false;
   if (![lost?.hp??0,lost?.temp??0].every(n=>Number.isSafeInteger(n)&&n>=0) || !(lost?.hp || lost?.temp)) return false;
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]??0);
   if (!Number.isSafeInteger(cost) || cost<0) return false;
   const data = actor.getRollData?.() ?? {};
   const roll = await new Roll(safeFormula(r.formula, data), data).evaluate();
-  if (!Number.isFinite(roll.total)) return false;
+  if (!Number.isFinite(roll.total) || stamp!==reactionStamp252(actor) || (stamp && reactionSpent(actor))) return false;
   if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
   // Give back what the hit took: hit points first, then the temporary ones it ate.
   const lostHP = Math.max(0, Math.floor(Number(lost?.hp) || 0)), lostTemp = Math.max(0, Math.floor(Number(lost?.temp) || 0));
@@ -20755,8 +20768,12 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const upd = {};
   if (hpBack > 0) upd["system.attributes.hp.value"] = Math.min(max, (Number(hp.value) || 0) + hpBack);
   if (tempBack > 0) upd["system.attributes.hp.temp"] = (Number(hp.temp) || 0) + tempBack;
-  if (round) upd["flags.jjk5e.reactionRound"]=round;
+  if (stamp) upd["flags.jjk5e.reactionCycle252"]=stamp;
   if (Object.keys(upd).length) await actor.update(upd, { jjk5eReaction: true });
+  if (stamp && stamp===reactionStamp252(actor)) {
+    recordReaction(actor);
+    if (midiActive()) await Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err=>reportError("reaction sync",err));
+  }
   // The reaction's own after-effects (Flow: + proficiency to the next damage).
   const extra = (r.applyEffects ?? []).map((id) => item.effects?.get?.(id)).filter(Boolean).map((e) => {
     const d = e.toObject();
@@ -20776,7 +20793,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     const buttons=[...(b.parentElement?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? [b])].filter(x=>!x.disabled);
     for (const x of buttons) x.disabled=true;
     const restore=()=>{ for (const x of buttons) x.disabled=false; };
-    useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round })
+    useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round, cycle:b.dataset.cycle })
       .then(ok=>{ if (!ok) restore(); })
       .catch(err=>{ restore(); reportError("damage reaction",err); });
   });

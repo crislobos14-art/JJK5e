@@ -1,4 +1,9 @@
 # Changelog
+## 2.52.0 - Economía de combate y reacciones
+- Las reacciones de actividad y las de reducción de daño comparten un registro en la ficha. La renovación ocurre al comenzar el turno del actor si figura en la iniciativa.
+- Las tarjetas nuevas comprueban su vigencia antes de gastar EM y notifican el uso a Midi-QOL cuando está activo.
+- Las palabras usadas como reacción o acción adicional no ocupan un ataque, incluidas las variantes de reacción de dnd5e.
+
 ## 2.51.0 - Estabilidad de transacciones y recuperación de EM
 - El creador y sus clones de combate serializan los cambios de la reserva compartida. Body Clone mantiene su independencia. Las referencias circulares interrumpen la búsqueda de reserva.
 - Deshacer comprueba de nuevo el saldo y las reservas pendientes dentro de la cola. Las solicitudes de jugadores caducadas en espera dejan de cobrarse.
