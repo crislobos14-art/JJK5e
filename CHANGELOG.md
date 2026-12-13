@@ -1,4 +1,8 @@
 # Changelog
+## 2.62.0 - Daño, defensas y curación
+- Unifica el máximo efectivo de PG para daño al alma, descanso, recuperación y ajustes de ficha. Respeta un límite de cero.
+- Las defensas opcionales actualizan el total de daño y omiten cambios de máximo, curación y PG temporales. No consumen efectos reemplazados o inactivos.
+
 ## 2.61.0 - Economía de combate
 - El panel y los reemplazos de ataque comparten el cálculo de ataques disponibles. Se excluyen efectos vencidos, desactivados o suprimidos.
 - Las reacciones se comprueban por ciclo del combatiente. Si falla la consulta a Midi, se evita conceder una reacción adicional.

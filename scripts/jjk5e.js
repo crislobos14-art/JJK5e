@@ -1702,11 +1702,8 @@ function captureDamageReaction(actor, amount, updates, options) {
   if (!actor?.uuid || !(amount > 0) || !updates || !options || options.midiUndo) return;
   const hp = actor.system?.attributes?.hp;
   const before = { value: Number(hp?.value) || 0, temp: Number(hp?.temp) || 0 };
-  const lost = ["value", "temp"].some(field => {
-    const key = `system.attributes.hp.${field}`;
-    return Number(updates[key] ?? foundry.utils.getProperty(updates, key)) < before[field];
-  });
-  if (!lost) return;
+  const {loss}=healthChange253(actor,updates);
+  if (!loss.hp && !loss.temp) return;
   let hits = damageReactionHits.get(options);
   if (!hits) damageReactionHits.set(options, hits = new Map());
   hits.set(actor.uuid, before);
@@ -5535,7 +5532,7 @@ async function applySoulDamage(actor, amount, { untilRest = true, source = "" } 
     const total = injury.total + dmg;
     await setSoulInjury(actor, total, injury.lasting + (untilRest ? 0 : dmg));
     const hp = actor.system?.attributes?.hp ?? {};
-    const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+    const max = healthMax262(hp);
     if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
     await chat(actor, `<p><i class="fas fa-ghost"></i> ${t("Soul.Applied", { name: esc(actor.name), dmg, total, source: esc(source) })}</p>`);
     return total;
@@ -5605,7 +5602,7 @@ async function recoverBodyOnLongRest(actor, result) {
     pendingRestHealing.delete(result);
     if (!Number.isFinite(desired) || healingProhibited(actor, { natural: true })) return;
     const hp = actor.system?.attributes?.hp ?? {};
-    const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+    const max = healthMax262(hp);
     if (Math.min(desired, max) > Number(hp.value)) {
       await actor.update({ "system.attributes.hp.value": Math.min(desired, max) }, { isRest: true });
     }
@@ -11257,7 +11254,7 @@ function makeGMTableClass() {
       window: { title: "JJK 5e", icon: "fas fa-table-list", resizable: true }, position: { width: 560, height: "auto" },
       actions: {
         hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
-        hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(Number(a.system.attributes.hp.max) || 0, (Number(a.system.attributes.hp.value) || 0) + 1) })),
+        hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(healthMax262(a.system.attributes.hp), (Number(a.system.attributes.hp.value) || 0) + 1) })),
         ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
         review250: act(openReview250),
         open: act((a) => a.sheet?.render({ force: true }))
@@ -16744,8 +16741,10 @@ function midiFlanking() {
 /** dnd5e.preCalculateDamage: every damage application (Midi or the chat card) passes here. */
 function optionalDamage(actor, damages, options) {
   if (!actor || !Array.isArray(damages) || options?.only === "healing" || options?.originatingMessage?.system?.isHealing) return;
-  const harmful = damages.filter((d) => !["healing", "temphp"].includes(d.type) && Number(d.value) > 0);
+  const harmful = inversionParts(damages);
   if (!harmful.length) return;
+  const original=harmful.reduce((sum,d)=>sum+Number(d.value),0);
+  const applied=[];
   const notes = [];
   const sv = saveNatural(actor);
   if (sv && optOn("criticalSaves") && nowMs() - sv.at < 60000) {
@@ -16753,13 +16752,15 @@ function optionalDamage(actor, damages, options) {
     notes.push(t(sv.nat === 20 ? "Opt.CritSave.Twenty" : "Opt.CritSave.One"));
   }
   const take = kindEffect(actor, "takeHit");
-  if (take) {
+  if (liveWard(take)) {
+    applied.push(take);
     for (const d of harmful) d.value = Number(d.value) * 2;
     notes.push(t("Opt.TakeHit.Doubled"));
   }
   const clash = kindEffect(actor, "weaponClash");
-  if (clash) {
-    let pool = Number(clash.flags?.jjk5e?.clashTotal) || 0;
+  if (liveWard(clash)) {
+    let pool = Math.max(0,Number(clash.flags?.jjk5e?.clashTotal) || 0);
+    applied.push(clash);
     const psychicOK = !!clash.flags?.jjk5e?.psychic;
     for (const d of harmful) {
       if (d.type === "psychic" && !psychicOK) continue;
@@ -16770,19 +16771,26 @@ function optionalDamage(actor, damages, options) {
     if (pool > 0) notes.push(t("Opt.Clash.Overflow", { n: pool }));
   }
   // Damage previews (chat damage tray, Midi cards) also pass here: nothing is used up until the damage is applied.
-  if (notes.length) DAMAGE_PENDING.set(actor.uuid, notes); else DAMAGE_PENDING.delete(actor.uuid);
+  if (notes.length) {
+    const final=harmful.reduce((sum,d)=>sum+Number(d.value),0);
+    if (Number.isFinite(damages.amount)) damages.amount=Math.trunc(damages.amount+final-original);
+    DAMAGE_PENDING.set(actor.uuid,{notes,applied});
+  } else DAMAGE_PENDING.delete(actor.uuid);
 }
 
 const DAMAGE_PENDING = new Map();
 /** The damage was really applied: use up Critical Saves / Take the Hit / Clash and report them once. */
 async function consumeOptionalDamage(actor) {
-  const notes = DAMAGE_PENDING.get(actor?.uuid);
-  if (!notes) return;
+  const pending = DAMAGE_PENDING.get(actor?.uuid);
+  if (!pending) return;
+  const {notes,applied}=pending;
   DAMAGE_PENDING.delete(actor.uuid);
   SAVE_NATURALS.delete(actor.uuid);
   if (!actor.isOwner) return;
   if (actor.getFlag(MODULE_ID, "critSave")) await actor.unsetFlag(MODULE_ID, "critSave");
-  for (const kind of ["takeHit", "weaponClash"]) { const e = kindEffect(actor, kind); if (e) await safeDelete(e); }
+  for (const effect of applied) {
+    if (actor.effects.get(effect.id)===effect && liveWard(effect)) await safeDelete(effect);
+  }
   await chat(actor, `<p><strong>${esc(actor.name)}</strong>: ${notes.map(esc).join(" · ")}</p>`);
 }
 
@@ -20917,7 +20925,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const back = Math.max(0, Math.min(lostHP + lostTemp, Math.floor(roll.total)));
   const hpBack = Math.min(back, lostHP), tempBack = back - hpBack;
   const hp = actor.system?.attributes?.hp ?? {};
-  const max = Number(hp.effectiveMax ?? hp.max) || Infinity;
+  const max = healthMax262(hp);
   const upd = {};
   if (hpBack > 0) upd["system.attributes.hp.value"] = Math.min(max, (Number(hp.value) || 0) + hpBack);
   if (tempBack > 0) upd["system.attributes.hp.temp"] = (Number(hp.temp) || 0) + tempBack;
@@ -21033,7 +21041,7 @@ async function applyCrushLoss(actor, amount) {
     changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
     description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total } } });
   const hp = actor.system?.attributes?.hp ?? {};
-  const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+  const max = healthMax262(hp);
   if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
   await chat(actor, `<p><i class="fas fa-compress"></i> ${t("CursedSpeech.Crushed", { name: esc(actor.name), n, total })}</p>`);
   return total;
@@ -22260,6 +22268,12 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   try { effect.updateSource?.({ "flags.jjk5e.rejectDC": originSaveDC(effect) }); } catch (err) { reportError("stillbirth colony", err); }
 });
 /** True when this applyDamage call heals or grants temporary hit points. */
+/** Prefer the prepared dnd5e cap, including zero. Older actors carry tempmax separately. */
+function healthMax262(hp) {
+  const prepared=hp?.effectiveMax;
+  if (prepared!=null && prepared!=="" && Number.isFinite(Number(prepared))) return Math.max(0,Number(prepared));
+  return Math.max(0,(Number(hp?.max)||0)+(Number(hp?.tempmax)||0));
+}
 function healthChange253(actor,updates) {
   const before=actor?.system?.attributes?.hp??{};
   const read=k=>{
@@ -22302,7 +22316,7 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
     if (total >= dc) {
       const hp=actor.system.attributes.hp;
-      if (delta.hp>0) writeHealth253(held,"value",Math.min(Number(hp.effectiveMax??hp.max??Infinity),Number(hp.value)+delta.hp));
+      if (delta.hp>0) writeHealth253(held,"value",Math.min(healthMax262(hp),Number(hp.value)+delta.hp));
       if (delta.temp>0) writeHealth253(held,"temp",Math.max(Number(hp.temp)||0,Number(held["system.attributes.hp.temp"]??held.system?.attributes?.hp?.temp)||0));
       return actor.update(held,{jjk5eHealingAccepted:true});
     }
