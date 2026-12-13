@@ -1588,7 +1588,7 @@ function partialClaw237(act) {
 }
 function clawCount237(actor) {
   const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
-  return key && data?.key===key ? data.count : 0;
+  return key && data?.key===key && Number.isSafeInteger(data.count) && data.count>0 ? data.count : 0;
 }
 function clawLimit237(actor) {
   const level=characterLevel(actor);
@@ -3140,7 +3140,7 @@ async function syncCharacterTechniques(actor) {
 
 function isHeavenlyOnly(actor) {
   const classes = actor.items.filter((i) => i.type === "class");
-  return classes.length > 0 && classes.every((c) => c.system.identifier === "heavenly-restriction");
+  return classes.length > 0 && classes.every((c) => c.system?.identifier === "heavenly-restriction");
 }
 
 const TECHNIQUE_CHOOSERS = new Set();
@@ -14419,14 +14419,23 @@ Hooks.once("ready", () => {
 
 /* ---- v1.14: Heavenly Restriction ability limit = 25 at 1st level, +1 per level after (max 40) ---- */
 
+const hrSyncQueue = new WeakMap();
 async function syncHRAbilityMax(actor) {
   if (!actor?.isOwner) return;
+  const next = (hrSyncQueue.get(actor) ?? Promise.resolve()).then(() => applyHRLimits269(actor));
+  const tail = next.catch(() => {});
+  hrSyncQueue.set(actor, tail);
+  try { await next; }
+  finally { if (hrSyncQueue.get(actor) === tail) hrSyncQueue.delete(actor); }
+}
+async function applyHRLimits269(actor) {
+  if (!actor?.isOwner) return;
   const cls = actor.items.find((i) => i.type === "class" && i.system?.identifier === "heavenly-restriction");
-  const item = actor.items.find((i) => i.flags?.jjk5e?.hrAbilityMax);
-  if (!item || (!cls && item.flags.jjk5e.gmGranted)) return;
-  const level = Math.max(1, Math.trunc(Number(cls?.system.levels) || 1));
+  const levelValue = Number(cls?.system?.levels);
+  const level = Number.isFinite(levelValue) ? Math.max(1, Math.trunc(levelValue)) : 1;
   const max = String(Math.min(40, 24 + level));
-  for (const effect of item.effects ?? []) {
+  const items = actor.items.filter(i => i.flags?.jjk5e?.hrAbilityMax && (cls || !i.flags.jjk5e.gmGranted));
+  for (const effect of items.flatMap(item => [...(item.effects ?? [])])) {
     const physical = c => /^system\.abilities\.(str|dex|con)\.max$/.test(c.key);
     const changes = effChanges(effect);
     if (!changes.some(physical)) continue;

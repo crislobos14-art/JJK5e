@@ -79,3 +79,57 @@ test("Absorción y ritual · el coste distingue las variantes",async()=>{
   assert.equal(j.activityEnergyProfile(actor,act(cost===1?"Cursed Spirit Absorption":"Trial",id)).cost,cost);
  }
 });
+
+test("Manifestación parcial · límite, cobro único y reinicio",async()=>{
+ const {actor,act,j,game}=await setup("Partial Manifestation");
+ const a=act("Partial Manifestation","Mxbd9ukf5kpkbMqD");
+ for(const [level,count] of [[5,1],[6,2],[10,2],[11,3]]){
+  actor.system.details.level=level;
+  assert.equal(j.clawLimit237(actor),count);
+  assert.equal(j.activityCost(a,actor),1);
+  await actor.setFlag("jjk5e","partialClaws237",{key:j.reactionTurnKey(),count});
+  assert.equal(j.activityCost(a,actor),0);
+  assert.equal(j.actionGate(actor,a),false);
+  game.combat.round++;
+ }
+});
+test("Deadly Sentencing · la expansión gratuita no se aplica a la segunda apertura",async()=>{
+ const name="Domain Expansion: Deadly Sentencing";
+ const {actor,act,j}=await setup(name);
+ const a=act(name,"MGIi4U05pEvEsoP9");
+ a.item.system.uses={max:1,spent:0};
+ assert.equal(j.activityEnergyProfile(actor,a).cost,0);
+ a.item.system.uses.spent=1;
+ assert.equal(j.activityEnergyProfile(actor,a).cost,20);
+});
+test("Idle Death Gamble · control del GM y apuesta única",async()=>{
+ const name="Domain Expansion: Idle Death Gamble";
+ const {actor,j,act,game}=await setup(name);
+ game.user.isGM=false;
+ const bet=act(name,"XqirC5HlyduiZnUJ");
+ assert.equal(j.pachinkoAllowed(actor,bet),true);
+ await actor.setFlag("jjk5e","pachinkoEvent",{die:8});
+ assert.equal(j.pachinkoAllowed(actor,bet),false);
+ const jackpot=act(name,"d995EM1EwEGI1PlX");
+ assert.equal(j.pachinkoAllowed(actor,jackpot),false);
+ game.user.isGM=true;assert.equal(j.pachinkoAllowed(actor,jackpot),true);
+});
+test("Projection · progreso sin duplicar cambios de velocidad",async()=>{
+ const {actor,j}=await setup("Projection");
+ actor.items.set("acc",{name:"Acceleration",flags:{jjk5e:{technique:"Projection Sorcery"}}});
+ const effect={flags:{jjk5e:{}},changes:[{key:"system.attributes.movement.walk",value:"+0",mode:2}],
+ async update(d){this.changes=d.changes??d["system.changes"];this.flags.jjk5e.accelTurns=d["flags.jjk5e.accelTurns"];}};
+ await j.projectionAccelerate(actor,effect);
+ const start=Number(effect.changes[0].value);
+ await j.projectionAccelerate(actor,effect);
+ assert.equal(effect.changes.length,1);
+ assert.equal(Number(effect.changes[0].value)-start,10);
+});
+test("Limitless · Lapse Blue respeta el máximo por modificador",async()=>{
+ const {actor,j,act}=await setup("Lapse Blue");
+ const a=act("Lapse Blue","0XCLedJf9yzGwtvr");
+ const max=j.ceMod(actor);
+ assert.ok(max>0);
+ assert.equal(j.activityEnergyProfile(actor,a,{scaling:max-1}).blocked,null);
+ assert.equal(j.activityEnergyProfile(actor,a,{scaling:max}).blocked,"invalid");
+});
