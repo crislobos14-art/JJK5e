@@ -20275,7 +20275,7 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
     ?.catch?.((err) => reportError("damage reaction", err));
 });
-const resolvingDamage238=new Set();
+const resolvingDamage238 = new Set();
 async function useDamageReaction(actorUuid, itemId, lost) {
   if (!actorUuid || resolvingDamage238.has(actorUuid)) return false;
   resolvingDamage238.add(actorUuid);
