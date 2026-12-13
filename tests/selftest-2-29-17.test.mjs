@@ -21,7 +21,9 @@ test("the built-in runner follows describe/it/before/after and reports failures"
   assert.deepEqual(order, ["before", "a", "b", "after"]);
   assert.deepEqual(res.map((r) => [r.ok, !!r.skipped]), [[true, false], [false, false], [true, true]]);
   assert.equal(res[1].error, "boom");
-  assert.match(st.reportHtml(res), /2\/3/);
+  assert.match(st.reportHtml(res), /1\/3/);
+  assert.match(st.reportHtml(res), /1 failed · 1 skipped/);
+  assert.deepEqual(st.testCounts(res),{passed:1,failed:1,skipped:1});
 });
 
 test("a failing setup fails its tests instead of crashing the run", async () => {
