@@ -148,7 +148,10 @@ test("Marcado expires on turn change, and charge scaling respects the chosen abi
 });
 
 test("Interjection ignores double clicks and releases the selector after cancellation",async()=>{
-  const {actor,j,prompts}=await setup("Power of Words","Interjection");
+  const {actor,j,prompts,act}=await setup("Power of Words","Interjection");
+  // Foundry supplies activity documents with an item backlink in Collection.contents.
+  const word=act("Power of Words","EUqi3lvwbvbvBCCf");
+  word.item.system.activities={contents:[word]};
   prompts.push(null,null);
   await Promise.all([j.interjectV6(actor),j.interjectV6(actor)]);
   assert.equal(prompts.length,1);
