@@ -35,5 +35,5 @@ test("obsolete CE score effect is removed",async()=>{
  const {actor,j}=await setup();
  let removed=false;
  const items=[{name:"Test",flags:{jjk5e:{ceScoreBonus:0}},effects:[{changes:[],flags:{jjk5e:{kind:"ceScore"}},async delete(){removed=true;}}]}];
- await j.applyCEEffects({...actor,items});assert.equal(removed,true);
+ await j.applyCEEffects(Object.assign(Object.create(actor),{items}));assert.equal(removed,true);
 });
