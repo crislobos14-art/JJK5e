@@ -146,3 +146,13 @@ test("Marcado expires on turn change, and charge scaling respects the chosen abi
   game.combat.turn++;
   assert.equal(j.prepareFiveV6(bonus,{}),true);
 });
+
+test("Interjection ignores double clicks and releases the selector after cancellation",async()=>{
+  const {actor,j,prompts}=await setup("Power of Words","Interjection");
+  prompts.push(null,null);
+  await Promise.all([j.interjectV6(actor),j.interjectV6(actor)]);
+  assert.equal(prompts.length,1);
+  assert.ok(!actor.getFlag("jjk5e","interjectionWord"));
+  await j.interjectV6(actor);
+  assert.equal(prompts.length,0);
+});

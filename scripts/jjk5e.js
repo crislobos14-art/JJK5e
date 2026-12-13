@@ -6561,7 +6561,7 @@ async function chooseMultiplierV6(actor,roll) {
   const bonus=roll.total-kept[0].result;
   const totals=dice.map(r=>r.result+bonus);
   const pick=await foundry.applications.api.DialogV2.prompt({
-    classes:["jjk5e-ui","jjk5e-dialog"],window:{title:"Luckiest Sorcerer Alive"},rejectClose:false,
+    classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title: "Luckiest Sorcerer Alive" },rejectClose:false,
     content:'<p>'+(esFive()?"Elige el total del multiplicador. Al cerrar se usa el mayor.":"Choose the multiplier total. Closing uses the highest.")+'</p>'+
       sixSelectV6("total",[...new Set(totals)].sort((a,b)=>b-a).map(v=>[String(v),String(v)])),
     ok:{callback:(_e,b)=>Number(b.form.elements.total.value)}
