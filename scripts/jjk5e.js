@@ -10161,11 +10161,13 @@ function openVows(actor) {
 
 /** Arrow keys move between tabs; Enter or Space activates focusable clickable rows. */
 function bindTabKeys(root) {
-  const list = root?.querySelector?.(".jjk-tabs");
-  list?.addEventListener?.("keydown", (ev) => {
+  const lists=root?.querySelectorAll?.(".jjk-tabs")??[root?.querySelector?.(".jjk-tabs")];
+  for (const list of lists) list?.addEventListener?.("keydown", (ev) => {
+    if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) return;
-    const tabs = [...list.querySelectorAll("button")];
-    const i = tabs.indexOf(document.activeElement);
+    const tabs = [...list.querySelectorAll("button")].filter(b=>!b.disabled && !b.hidden &&
+      !b.closest?.('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"]'));
+    const i = tabs.indexOf((list.ownerDocument??document).activeElement);
     if (i < 0) return;
     ev.preventDefault();
     const n = ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : (i + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
@@ -19384,14 +19386,22 @@ function fitTable(table) {
   }
   const { row, heads } = tableHeads(table);
   let cols = heads.length;
+  const spans=[];
+  let index=0;
   for (const tr of table.rows ?? []) {
     if (tr === row) continue;
     let col = 0;
     for (const cell of tr.cells) {
+      while (spans[col]>index) col++;
       const label = heads[col];
       if (label && cell.dataset.label !== label) cell.dataset.label = label;
-      col += Number(cell.colSpan) || 1;
+      if (!label && cell.dataset.jjkAutoLabel==="1") delete cell.dataset.label;
+      if (label) cell.dataset.jjkAutoLabel="1";
+      const width=Number(cell.colSpan)||1;
+      for(let k=0;k<width;k++) spans[col+k]=cell.rowSpan===0?Infinity:index+(Number(cell.rowSpan)||1);
+      col += width;
     }
+    index++;
     cols = Math.max(cols, col);
   }
   table.classList.add("jjk-fit");
@@ -20340,10 +20350,13 @@ async function settleDamage238(actorUuid,itemId,lost) {
 Hooks.on("renderChatMessageHTML", (message, html) => {
   for (const b of html?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? []) b.addEventListener("click", (ev) => {
     ev.preventDefault();
-    for (const x of b.parentElement?.querySelectorAll?.("button") ?? [b]) x.disabled = true;
+    if (b.disabled) return;
+    const buttons=[...(b.parentElement?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? [b])].filter(x=>!x.disabled);
+    for (const x of buttons) x.disabled=true;
+    const restore=()=>{ for (const x of buttons) x.disabled=false; };
     useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round })
-      .then((ok) => { if (!ok) for (const x of b.parentElement?.querySelectorAll?.("button") ?? [b]) x.disabled = false; })
-      .catch((err) => reportError("damage reaction", err));
+      .then(ok=>{ if (!ok) restore(); })
+      .catch(err=>{ restore(); reportError("damage reaction",err); });
   });
 });
 

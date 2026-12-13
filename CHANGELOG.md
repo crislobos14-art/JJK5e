@@ -1,4 +1,7 @@
 # Changelog
+## 2.41.0 - Pestañas, tablas y controles de reacción
+- Las pestañas usan el foco de su propia ventana y omiten botones ocultos o deshabilitados. Las tablas conservan las etiquetas correctas con filas combinadas. Una reacción fallida recupera solo los controles que estaban disponibles.
+
 ## 2.40.0 - Dominios y shikigamis
 - Se reconocen pulsos de iniciativa 20 en español y controles renombrados de Amber, Theia y Zero Hour. Chimera Shadow Garden revalida la escena y las posiciones antes del cobro. Abyss excluye copias del jardín, pruebas rituales y grupos de escenas distintas.
 
