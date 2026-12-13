@@ -7841,7 +7841,7 @@ Hooks.once("init", () => {
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
-    openGMStart, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
+    openGMStart, openGMDashboard: openGMTable, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
     techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
     cleanupDomains: async () => { const n = await sweepDomainLeftovers(); await game.modules.get(MODULE_ID)?.api?.fx?.sweepBackdrops?.(); return n; }
@@ -11051,13 +11051,17 @@ async function undoLastCE(actor, id = null) {
     return ok;
   });
 }
+function lastBT274(actor) {
+  const events = readLedger(actor.flags?.[MODULE_ID]).events ?? [];
+  const undone = new Set(events.filter((e) => String(e.id).startsWith("undo:")).map((e) => String(e.id).slice(5)));
+  const ev = [...events].reverse().find((e) => e.delta && !String(e.id).startsWith("undo:") && !undone.has(String(e.id)));
+  return ev;
+}
 async function undoLastBreakthrough(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
   if (!game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
-  const events = readLedger(actor.flags?.[MODULE_ID]).events ?? [];
-  const undone = new Set(events.filter((e) => String(e.id).startsWith("undo:")).map((e) => String(e.id).slice(5)));
-  const ev = [...events].reverse().find((e) => e.delta && !String(e.id).startsWith("undo:") && !undone.has(String(e.id)));
+  const ev=lastBT274(actor);
   if (!ev) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
   return addBreakthrough(actor, -ev.delta, t("Tools.UndoLabel", { label: ev.reason ?? ev.kind }), { kind: "correction", eventId: `undo:${ev.id}` });
 }
@@ -11291,15 +11295,251 @@ function gmTableHTML() {
     <th title="${esc(t("Breakthrough.Name"))}"><i class="fas fa-bolt-lightning"></i></th><th>${t("Tools.Conditions")}</th><th></th></tr></thead>
     <tbody>${rows || `<tr><td colspan="6">${t("Tools.NoParty")}</td></tr>`}</tbody></table></section>`;
 }
-function makeGMTableClass() {
-  const act = (fn) => async function (ev, el) {
-    const actor = await fromUuid(el.dataset.uuid).catch(() => null);
-    if (actor && game.user.isGM) await fn(actor);
+/* Campaign dashboard. Keep combat controls available even for synthetic actors. */
+const dashText274 = (es,en) => esFive() ? es : en;
+function dashTabs274() {
+  const tr=dashText274;
+  return {
+    roster:tr("Personajes","Characters"), combat:tr("Combate","Combat"),
+    effects:tr("Recursos y efectos","Resources & effects"), vows:tr("Votos","Vows"),
+    domains:tr("Dominios","Domains"), summons:tr("Invocaciones","Summons"),
+    career:tr("Grados y reputación","Grades & reputation"), training:tr("EXP y entrenamiento","XP & training"),
+    missions:tr("Misiones","Missions"), history:tr("Historial y deshacer","History & undo")
   };
+}
+function dashActors274() {
+  if (!game.user.isGM) return [];
+  const actors = new Map();
+  const add = a => { if (a?.uuid && ["character","npc"].includes(a.type)) actors.set(a.uuid,a); };
+  for (const a of game.actors ?? []) add(a);
+  for (const c of game.combat?.combatants ?? []) add(c.actor);
+  for (const token of globalThis.canvas?.scene?.tokens ?? []) if (!token.actorLink) add(token.actor);
+  return [...actors.values()].sort((a,b)=>Number(b.type==="character")-Number(a.type==="character") ||
+    String(a.name).localeCompare(String(b.name)) || a.uuid.localeCompare(b.uuid));
+}
+const dashSession274 = new Map();
+function dashRecord274(actor, text, userId) {
+  if (!game.user?.isGM || !actor?.uuid || !text) return;
+  const rows=dashSession274.get(actor.uuid) ?? [];
+  rows.unshift({time:Date.now(),text:[game.users?.get?.(userId)?.name,text].filter(Boolean).join(" · ")});
+  dashSession274.delete(actor.uuid);
+  dashSession274.set(actor.uuid,rows.slice(0,30));
+  if (dashSession274.size>500) dashSession274.delete(dashSession274.keys().next().value);
+}
+function dashHistory274(a,c) {
+  const rows=[...(dashSession274.get(a.uuid)??[]),...(Array.isArray(c.history)?c.history:[])];
+  for (const h of ceHistory(a)) rows.push({time:h.time,text:[h.label,h.amount!=null?-h.amount+" "+t("CE.Short"):null,h.state].filter(Boolean).join(" · ")});
+  for (const h of workHistory(a)) rows.push({time:h.time,text:[h.why,h.delta].join(" · ")});
+  return rows.filter(h=>h?.text).sort((x,y)=>(Number(y.time)||0)-(Number(x.time)||0)).slice(0,30);
+}
+function dashButton274(action,label,uuid="",key="") {
+  return '<button type="button" data-action="'+action+'" data-uuid="'+esc(uuid)+'" data-key="'+esc(String(key))+'">'+esc(label)+'</button>';
+}
+function dashCard274(a,tab) {
+  const tr=dashText274, c=getCareer(a), hp=a.system?.attributes?.hp??{}, xp=a.system?.details?.xp;
+  const pool=findPool(a), effects=[...(a.appliedEffects??a.effects??[])].filter(liveWard);
+  const state=getDomain(a), open=domainOpen(a), vows=getVows(a);
+  const summons=activeEntries(SUMMONS.readRegistry(a));
+  const missions=Array.isArray(c.missions)?c.missions.filter(Boolean):[];
+  const btn=(action,label,key)=>dashButton274(action,label,a.uuid,key);
+  const list=lines=>lines.length?'<ul>'+lines.map(s=>'<li>'+esc(String(s))+'</li>').join("")+'</ul>':"";
+  const grade=(c.semi?"Semi · ":"")+gradeLabel(c.grade);
+  const stat=(label,value)=>'<span><small>'+esc(label)+'</small> '+esc(String(value??"—"))+'</span>';
+  const stats='<div class="jjk-dash-stats">'+stat(t("Tools.HP"),[hp.value??0,hp.max??0].join(" / ")+(hp.temp?" +"+hp.temp:""))+
+    stat(t("CE.Short"),pool?poolValue(pool)+" / "+poolMax(pool):null)+stat("BT",ledgerTotal(readLedger(a.flags?.jjk5e)))+'</div>';
+  let body="", actions=btn("open",tr("Ficha","Sheet"));
+  switch(tab) {
+    case "roster":
+      body=stats+list([grade+" · "+(a.getFlag(MODULE_ID,"technique")||tr("Sin técnica","No technique")),
+        [effects.length+" "+tr("efectos","effects"),vows.filter(v=>v.active&&!v.broken).length+" "+tr("votos","vows"),
+         summons.length+" "+tr("invocaciones","summons"),missions.filter(m=>m.status==="active").length+" "+tr("misiones","missions"),
+         open?tr("Dominio activo","Active domain"):""].filter(Boolean).join(" · ")]);
+      actions+=btn("review250",tr("Diagnóstico","Review"))+btn("dashGrant",tr("Conceder","Grant"));
+      break;
+    case "effects": {
+      const rct=rctPoolOf(a)?.system?.uses;
+      const resources=Object.values(a.system?.resources??{}).filter(r=>r?.label).map(r=>r.label+" · "+r.value+" / "+r.max);
+      if (rct) resources.push("RCT · "+(rct.value??(Number(rct.max)-Number(rct.spent??0)))+" / "+rct.max);
+      body=stats+list(resources)+list([...new Set([...effects.map(e=>e.name),...(a.statuses??[])])]);
+      actions+=btn("hpDown","−1 "+t("Tools.HP"))+btn("hpUp","+1 "+t("Tools.HP"));
+      if(pool) actions+=btn("ceDown","−1 "+t("CE.Short"))+btn("ceUp","+1 "+t("CE.Short"));
+      break;
+    }
+    case "vows":
+      body=list(vows.map(v=>v.name+" · "+(v.broken?tr("Roto","Broken"):v.active?tr("Activo","Active"):v.unapproved?tr("Pendiente","Pending"):tr("Inactivo","Inactive"))));
+      actions+=btn("dashVows",tr("Administrar votos","Manage vows")); break;
+    case "domains": {
+      if (!open && !state?.open) return "";
+      const item=a.items.find(i=>i.uuid===state?.domainItemUuid);
+      body=list([item?.name||tr("Dominio","Domain"),game.scenes?.get?.(state?.sceneId)?.name,
+        open!==!!state?.open?tr("Revisar estado y efecto","Check state and effect"):null,
+        state?.radius?state.radius+" ft":null,state?.noBarrier?tr("Sin barrera","Open barrier"):null,
+        tr("Refinamiento","Refinement")+" · "+refinementOf(a)].filter(Boolean));
+      actions+=btn("dashDomain",tr("Control de dominio","Domain controls")); break;
+    }
+    case "summons":
+      if (!summons.length) return "";
+      body=list(summons.map(e=>[e.name||e.id,game.scenes?.get?.(e.sceneId)?.name,e.rules?.upkeep?e.rules.upkeep+" "+t("CE.Short"):""].filter(Boolean).join(" · ")));
+      actions+=btn("dashSummons",t("Summon.Manager"));break;
+    case "career":
+      body=stat(tr("Grado","Grade"),grade)+list(reputationGroups().map(g=>factionLabel(g)+" · "+(c.rep[g.id]??0)));
+      actions+=btn("dashCareer",tr("Administrar carrera","Manage career"));break;
+    case "training": {
+      const logs=actorFlagArray(a,"refinementLog").filter(e=>e?.reason==="Training").slice(-4).reverse();
+      body=stat("EXP",xp?[xp.value,xp.max].filter(v=>v!=null).join(" / "):null)+" · "+stat(tr("Refinamiento","Refinement"),refinementOf(a))+
+        list(logs.map(e=>tr("Día ","Day ")+Math.floor(Number(e.at)/DAY_SECONDS)+" · +"+e.n+" → "+e.total));
+      if(a.type==="character" && xp) actions+=btn("dashXP",tr("Ajustar EXP","Adjust XP"));
+      if(pool) actions+=btn("dashTrain",tr("Entrenar","Train"));
+      actions+=btn("dashLog",tr("Registro","Log"));break;
+    }
+    case "missions":
+      body=missions.map(m=>'<div class="jjk-dash-mission"><strong>'+esc(String(m.title??"—"))+'</strong> · '+
+        esc(t("Mission.Status."+m.status))+(m.trial?" · "+esc(t("Mission.Trial")):"")+
+        (m.status==="active" && m.id?'<footer>'+btn("dashPass",t("Mission.Pass"),m.id)+btn("dashFail",t("Mission.Fail"),m.id)+'</footer>':"")+'</div>').join("");
+      if (!body) return "";
+      actions+=btn("dashCareer",tr("Carrera","Career"));break;
+    case "history": {
+      const rows=dashHistory274(a,c);
+      const ce=CE_UNDO.get(a.uuid);
+      const bt=lastBT274(a);
+      if(ce && pool && canUndo(ce,poolValue(pool))) actions+=btn("dashUndoCE",tr("Deshacer EM","Undo CE")+" · "+ce.after+" → "+ce.before,ce.id);
+      if(bt) actions+=btn("dashUndoBT",tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.kind??bt.delta),bt.id);
+      if(automationUndo.has(a.uuid)) actions+=btn("dashUndoItems",tr("Revertir actualización","Undo update"));
+      body=list(rows.map(h=>(h.time?new Date(h.time).toLocaleString()+" · ":"")+h.text));
+      break;
+    }
+  }
+  const meta=a.type==="character"?tr("Nivel ","Level ")+characterLevel(a):tr("PNJ","NPC")+" · CR "+(a.system?.details?.cr??"—");
+  return '<article class="jjk-dash-card"><header><strong>'+esc(a.name)+'</strong><small>'+esc(meta)+(a.isToken?" · Token":"")+'</small></header>'+
+    body+'<footer>'+actions+'</footer></article>';
+}
+
+function dashboardHTML274(app) {
+  if(!game.user.isGM) return "";
+  const tr=dashText274, tabs=dashTabs274(), tab=Object.hasOwn(tabs,app.section)?app.section:"roster";
+  const nav=Object.entries(tabs).map(([id,label])=>'<button type="button" data-action="dashTab" data-key="'+id+'" aria-pressed="'+(tab===id)+'">'+esc(label)+'</button>').join("");
+  const start='<section class="jjk-dashboard"><nav aria-label="'+esc(t("Tools.GMTable"))+'">'+nav+'</nav>';
+  if(tab==="combat") return start+'<div class="jjk-dash-scroll">'+gmTableHTML()+'</div></section>';
+  const fold=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const query=fold(app.query).trim();
+  const rows=dashActors274().filter(a=>(!app.pcOnly||a.type==="character") &&
+    fold([a.name,a.getFlag(MODULE_ID,"technique")].join(" ")).includes(query)).filter(a=>{
+      if(tab==="domains") return domainOpen(a)||getDomain(a)?.open;
+      if(tab==="summons") return activeEntries(SUMMONS.readRegistry(a)).length;
+      if(tab==="missions") return getCareer(a).missions?.length;
+      return true;
+    });
+  const pages=Math.max(1,Math.ceil(rows.length/24));
+  app.page=Math.max(0,Math.min(pages-1,app.page||0));
+  const extra=tab==="missions"?dashButton274("dashMission",tr("Nueva misión","New mission")):
+    tab==="vows"?dashButton274("dashQueue",tr("Revisar votos","Review vows")):"";
+  const search=tr("Buscar personaje o técnica","Find character or technique");
+  const controls='<div class="jjk-dash-tools"><input type="search" data-dash-search aria-label="'+search+'" placeholder="'+search+'" value="'+esc(app.query??"")+'">'+
+    '<button type="button" data-action="dashScope" aria-pressed="'+!!app.pcOnly+'">'+tr("Solo PJ","PCs only")+'</button>'+extra+
+    '<span role="status">'+rows.length+' · '+(app.page+1)+' / '+pages+'</span>'+
+    (app.page?dashButton274("dashPrev",tr("Anterior","Previous")):"")+
+    (app.page+1<pages?dashButton274("dashNext",tr("Siguiente","Next")):"")+dashButton274("dashRefresh",tr("Actualizar","Refresh"))+'</div>';
+  const cards=rows.slice(app.page*24,app.page*24+24).map(a=>{
+    try { return dashCard274(a,tab); }
+    catch(error) {
+      reportError("GM dashboard",error);
+      return '<article class="jjk-dash-card">'+esc(a.name)+' · '+tr("Revisar datos","Check data")+dashButton274("open",tr("Ficha","Sheet"),a.uuid)+'</article>';
+    }
+  }).join("");
+  const hint=tab==="history"?'<small>'+tr("Últimos 30 cambios por personaje. Los eventos de sesión y el deshacer de EM y objetos se conservan en este cliente.","Last 30 changes per actor. Session events and CE and item undo are local to this client.")+'</small>':"";
+  return start+controls+hint+'<div class="jjk-dash-scroll"><div class="jjk-dash-grid">'+(cards||'<p>'+tr("Sin resultados para esta vista.","No results in this view.")+'</p>')+'</div></div></section>';
+}
+const dashBusy274=new Set();
+async function dashXP274(actor) {
+  const before=actor.system.details.xp?.value;
+  if (!game.user.isGM || actor.type!=="character" || !Number.isSafeInteger(before)) return;
+  const raw=await promptField("EXP","<p>"+esc(actor.name)+" · "+before+'</p><label>'+dashText274("Cambio de EXP (+/−)","XP change (+/−)")+
+    '<input type="number" name="delta" min="'+(-before)+'" step="1" required></label>',"delta",true);
+  const delta=Number(raw);
+  if (!delta) return;
+  if (!game.user.isGM || !actor.isOwner || !Number.isSafeInteger(delta) || !Number.isSafeInteger(before+delta) ||
+      before+delta<0 || actor.system.details.xp?.value!==before || game.actors.get(actor.id)!==actor && !actor.isToken)
+    return ui.notifications.warn(dashText274("Revisa la EXP y vuelve a intentarlo.","Check XP and try again."));
+  await actor.update({"system.details.xp.value":before+delta});
+}
+function dashAct274(fn) {
+  return async function(_event,el) {
+    if (!game.user.isGM) return;
+    const {uuid,key}=el.dataset;
+    if(!uuid || dashBusy274.has(uuid)) return;
+    dashBusy274.add(uuid);
+    try {
+      const actor=await fromUuid(uuid);
+      if (!game.user.isGM || !actor?.isOwner || actor.documentName!=="Actor") return;
+      await fn(actor,key);
+    } catch(error) {
+      reportError("GM dashboard action",error);
+      ui.notifications.warn(dashText274("No se pudo completar la acción.","Unable to complete action."));
+    } finally { dashBusy274.delete(uuid); renderSoon(this); }
+  };
+}
+async function dashConfirm274(a,action,key) {
+  const tr=dashText274;
+  const m=getCareer(a).missions.find(x=>x.id===key && x.status==="active");
+  const ce=CE_UNDO.get(a.uuid),bt=lastBT274(a);
+  const label=action==="ce" && ce?.id===key?tr("Deshacer EM","Undo CE")+" · "+ce.label+" · "+ce.after+" → "+ce.before:
+    action==="bt" && bt?.id===key?tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.delta):
+    m && ["pass","fail"].includes(action)?t(action==="pass"?"Mission.Pass":"Mission.Fail")+" · "+m.title:null;
+  if(!game.user.isGM || !label || !await confirmDialog(t("Tools.GMTable"),"<p>"+esc(a.name)+" · "+esc(label)+"</p>"))return;
+  if(!game.user.isGM || !a.isOwner || await fromUuid(a.uuid)!==a) return;
+  if(action==="ce")return undoLastCE(a,key);
+  if(action==="bt")return lastBT274(a)?.id===key && undoLastBreakthrough(a);
+  return resolveMission(a,key,action);
+}
+function dashNavigate274(action) {
+  return function(_ev,el) {
+    if(!game.user.isGM) return;
+    if(action==="next") this.page++;
+    else if(action==="prev") this.page--;
+    else if(action==="scope"){this.pcOnly=!this.pcOnly;this.page=0;}
+    else if(action==="tab"){this.section=el.dataset.key;this.page=0;}
+    this.resetScroll=action!=="refresh";
+    return this.render();
+  };
+}
+function dashGlobal274(fn) {
+  return async function() {
+    if(!game.user.isGM || this.globalBusy) return;
+    this.globalBusy=true;
+    try { await fn(); } finally {this.globalBusy=false;renderSoon(this);}
+  };
+}
+for(const kind of ["Actor","Item","ActiveEffect","Token","Combatant","Combat","Scene","Setting"]) {
+  for(const verb of ["create","update","delete"]) Hooks.on(verb+kind,(doc,changes,options,userId)=>{
+    if(!game.user?.isGM) return;
+    if(verb==="update" && kind==="Actor") {
+      const fields=["attributes.hp.value","details.xp.value","details.level"].flatMap(path=>{
+        const k="system."+path, val=changes?.[k]??foundry.utils.getProperty(changes,k);
+        return typeof val==="number"?[({ "attributes.hp.value":t("Tools.HP"),"details.xp.value":"EXP","details.level":dashText274("Nivel","Level") })[path]+" → "+val]:[];
+      });
+      if(fields.length) dashRecord274(doc,fields.join(" · "),userId);
+    }
+    if(kind==="ActiveEffect" || kind==="Item") {
+      const a=doc.parent?.documentName==="Actor"?doc.parent:doc.parent?.parent;
+      const op=verb==="create"?"+":verb==="delete"?"−":"↻";
+      if(a?.documentName==="Actor") dashRecord274(a,op+" "+doc.name,verb==="update"?userId:options);
+    }
+    if(GM_TABLE.app?.rendered)renderSoon(GM_TABLE.app);
+  });
+}
+function makeGMTableClass() {
+  const act=dashAct274;
   return class JJKGMTable extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { id: "jjk5e-gm-table", classes: ["jjk5e-ui", "jjk5e-gm-table-app"],
-      window: { title: "JJK 5e", icon: "fas fa-table-list", resizable: true }, position: { width: 560, height: "auto" },
+      window: { title: "JJK 5e", icon: "fas fa-table-list", resizable: true }, position: { width: 930, height: 680 },
       actions: {
+        dashTab:dashNavigate274("tab"),dashScope:dashNavigate274("scope"),dashNext:dashNavigate274("next"),
+        dashPrev:dashNavigate274("prev"),dashRefresh:dashNavigate274("refresh"),
+        dashMission:dashGlobal274(generateMission),dashQueue:dashGlobal274(openVowManager),
+        dashGrant:act(openGMGrant),dashCareer:act(openCareer),dashVows:act(openVows),dashDomain:act(openDomainHUD),
+        dashSummons:act(openSummons),dashTrain:act(trainRefinement),dashLog:act(openRefinementLog),dashXP:act(dashXP274),
+        dashUndoCE:act((a,k)=>dashConfirm274(a,"ce",k)),dashUndoBT:act((a,k)=>dashConfirm274(a,"bt",k)),
+        dashUndoItems:act(undoAutomation),dashPass:act((a,k)=>dashConfirm274(a,"pass",k)),dashFail:act((a,k)=>dashConfirm274(a,"fail",k)),
         hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
         hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(healthMax262(a.system.attributes.hp), (Number(a.system.attributes.hp.value) || 0) + 1) })),
         ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
@@ -11307,17 +11547,36 @@ function makeGMTableClass() {
         open: act((a) => a.sheet?.render({ force: true }))
       } };
     get title() { return t("Tools.GMTable"); }
-    async _renderHTML() { return gmTableHTML(); }
-    _replaceHTML(result, content) { content.innerHTML = result; }
+    section="roster";
+    page=0;
+    query="";
+    async _renderHTML() { return dashboardHTML274(this); }
+    _replaceHTML(result,content) {
+      const scroll=content.querySelector(".jjk-dash-scroll")?.scrollTop??0;
+      const old=content.querySelector("[data-dash-search]");
+      const typing=old && document.activeElement===old;
+      const focused=content.contains(document.activeElement)?document.activeElement?.dataset:null;
+      const caret=old?.selectionStart;
+      content.innerHTML=result;
+      const input=content.querySelector("[data-dash-search]");
+      input?.addEventListener("input",()=>{
+        this.query=input.value;
+        this.page=0; this.resetScroll=true;
+        renderSoon(this);
+      });
+      if(typing && input){input.focus({preventScroll:true});input.setSelectionRange(caret,caret);}
+      else if(focused?.action) [...content.querySelectorAll("button")].find(b=>b.dataset.action===focused.action &&
+        b.dataset.key===focused.key && b.dataset.uuid===focused.uuid)?.focus({preventScroll:true});
+      const pane=content.querySelector(".jjk-dash-scroll");
+      if(pane && !this.resetScroll) pane.scrollTop=scroll;
+      this.resetScroll=false;
+    }
   };
 }
 async function openGMTable() {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
   GM_TABLE.app ??= new (makeGMTableClass())();
   return GM_TABLE.app.render({ force: true });
-}
-for (const h of ["updateActor", "updateItem", "updateCombat", "createCombatant", "deleteCombatant", "deleteCombat"]) {
-  Hooks.on(h, () => { if (GM_TABLE.app?.rendered) renderSoon(GM_TABLE.app); });
 }
 
 /** Sorcerer NPC with its technique (features up to its CR-level), multiattack, breakthroughs and RCT by grade. */
