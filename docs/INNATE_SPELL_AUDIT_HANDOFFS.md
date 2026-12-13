@@ -621,3 +621,18 @@ Rango v2.33.5..587700f (incluye #171 y #173 de Codex).
 Fallo arreglado: Object Transfiguration calculaba la EM «pagada» aunque `autoSpendCE` estuviera desactivado. Con EM manual, cancelar devolvía EM nunca cobrada y aplicar siempre fallaba («cuesta más de lo pagado»). Ahora el presupuesto es el coste del uso y solo se devuelve EM si el módulo la cobró (`refundable`). Sin objeto que sostener, la EM cobrada vuelve. Test: `tests/prompt2-2-34-2.test.mjs`.
 
 Sin ejecutar: `tools/check-spellbook-dom.mjs` (necesita jsdom, sin red para instalarlo). Pendiente en Foundry lo ya listado en 2.35.0–2.35.1.
+
+## Compatibilidad con seis módulos (Claude)
+
+Comprobado contra el código fuente de cada módulo (clones de GitHub; Dice So Nice está en GitLab y no fue accesible):
+
+| Módulo | Versión | Lo que usa JJK5e | Estado |
+|---|---|---|---|
+| Vision 5e | 3.2.3 (tag) | lee `senses.ranges` de dnd5e | 14 efectos usaban `senses.<sentido>`, shim «until DnD5e 6.1»: migrados a `senses.ranges.<sentido>` (existe desde 5.3, el mínimo) |
+| Carousel Combat Tracker | main (5.0.5) | `combat-tracker-dock-init`, `CombatantPortrait.renderInner` | coincide |
+| D&D5e Animations | main (3.3.0) | solo rellena el autorec de Automated Animations; JJK detiene AA en sus objetos con `AutomatedAnimations-WorkflowStart` → `stopWorkflow` | coincide con AA actual |
+| Splatter | main (7.1.2) | `flags.splatter.bloodColor` (#RRGGBBAA) | coincide |
+| Calendaria | release-1.4.11 | `createNote`, `deleteNote`, `timestampToDate`, `setDateTime`, `getCurrentDateTime`, `setActiveCalendar`, visibilidad `visible/secret` | coincide |
+| Dice So Nice | 6.4.5 | `diceSoNiceReady`, `diceSoNiceRollStart`, `waitFor3DAnimationByMessageID` | sin fuente; sin cambios |
+
+El movimiento (`movement.walk`…) sigue en la ruta antigua: su shim dura hasta dnd5e 7.0 y `movement.speeds` no existe en 5.3. Pendiente en Foundry: sentidos con Vision 5e en una ficha con Six Eyes o Enhanced Senses tras *Actualizar automatización*.

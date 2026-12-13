@@ -16844,7 +16844,7 @@ async function setObjectSoul(actor, level) {
   await actor.setFlag(MODULE_ID, "objectSoul", level);
   await setKindEffect(actor, "objectSoul", level ? {
     name: `${t("Opt.objectSoul.Name")} ${level}`, img: `${ICONS}/soul.svg`,
-    changes: level >= 3 ? [{ key: "system.attributes.senses.blindsight", mode: 4, value: "30" }] : [],
+    changes: level >= 3 ? [{ key: "system.attributes.senses.ranges.blindsight", mode: 4, value: "30" }] : [],
     description: `<ul>${OBJECT_SOUL.slice(0, level).map((n, i) => `<li>${i + 1}. ${n} — ${t(`Opt.ObjectSoul.L${i + 1}`)}</li>`).join("")}</ul>`
   } : null);
   return level;

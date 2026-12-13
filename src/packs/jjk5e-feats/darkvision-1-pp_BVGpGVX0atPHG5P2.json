@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "a8eb25d15c",
+   "rev": "fe67b0d1cb",
    "automation": "automated"
   }
  },
@@ -54,7 +54,7 @@
    "description": "",
    "changes": [
     {
-     "key": "system.attributes.senses.darkvision",
+     "key": "system.attributes.senses.ranges.darkvision",
      "mode": 4,
      "value": "60",
      "priority": 20

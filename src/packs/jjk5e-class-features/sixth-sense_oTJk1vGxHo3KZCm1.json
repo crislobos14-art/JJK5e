@@ -23,7 +23,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "725d0471fe"
+   "rev": "f91f02b56d"
   }
  },
  "folder": "Jrayu2BI11U3R1zF",
@@ -34,7 +34,7 @@
    "img": "modules/jjk5e/icons/feature.svg",
    "changes": [
     {
-     "key": "system.attributes.senses.blindsight",
+     "key": "system.attributes.senses.ranges.blindsight",
      "mode": 4,
      "value": "30",
      "priority": null

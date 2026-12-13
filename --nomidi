@@ -2883,10 +2883,12 @@
   "act_type": "bonus",
   "expected": 0,
   "spent": 0,
-  "pre": true,
+  "pre": false,
   "threw": null,
   "errs": [],
-  "notes": [],
+  "notes": [
+   "Interjection · Power of Words"
+  ],
   "effGain": 0,
   "nEff": 0
  },
@@ -2956,6 +2958,7 @@
   "threw": null,
   "errs": [],
   "notes": [
+   "Spirits.NeedTarget",
    "Spirits.NeedTarget"
   ],
   "effGain": 0,
@@ -3060,6 +3063,7 @@
   "threw": null,
   "errs": [],
   "notes": [
+   "Spirits.NeedTarget",
    "Spirits.NeedTarget"
   ],
   "effGain": 0,
@@ -14547,7 +14551,7 @@
  {
   "pack": "jjk5e-techniques",
   "item": "Harmony",
-  "act": "Speak with Animals / Tongues (2 CE)",
+  "act": "Tongues (2 CE)",
   "id": "VPsbZw4pGUGe4iHI",
   "type": "utility",
   "act_type": "action",
@@ -14558,7 +14562,24 @@
   "errs": [],
   "notes": [],
   "effGain": 0,
+  "affects": "creature",
   "nEff": 1
+ },
+ {
+  "pack": "jjk5e-techniques",
+  "item": "Harmony",
+  "act": "Speak with Animals (2 CE)",
+  "id": "JjkSpeakAnimals1",
+  "type": "utility",
+  "act_type": "action",
+  "expected": 2,
+  "spent": 2,
+  "pre": true,
+  "threw": null,
+  "errs": [],
+  "notes": [],
+  "effGain": 0,
+  "nEff": 0
  },
  {
   "pack": "jjk5e-techniques",

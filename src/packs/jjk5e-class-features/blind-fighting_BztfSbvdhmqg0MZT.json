@@ -25,7 +25,7 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "37f0c574ea"
+   "rev": "b7b76c3337"
   }
  },
  "effects": [
@@ -35,7 +35,7 @@
    "img": "modules/jjk5e/icons/feature.svg",
    "changes": [
     {
-     "key": "system.attributes.senses.blindsight",
+     "key": "system.attributes.senses.ranges.blindsight",
      "mode": 4,
      "value": "10",
      "priority": null
