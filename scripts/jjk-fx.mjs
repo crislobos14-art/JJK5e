@@ -383,6 +383,9 @@ function onAreaPlaced(zone, userId) {
   if (userId && userId !== game.user?.id) return;
   const origin = areaOrigin(zone);
   if (!origin || !hasMoment(origin, "area")) return;
+  let activity;
+  try { activity = globalThis.fromUuidSync?.(origin); } catch { /* A removed origin still has a local choreography. */ }
+  if (activity?.item && aaHandles(activity.item, activity)) return;
   const area = zoneCircle(zone);
   if (!area) return;
   runChoreo(stepsFor(origin, "area"), { source: areaSourceToken(zone, origin), area });

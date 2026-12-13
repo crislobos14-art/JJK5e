@@ -42,3 +42,21 @@ test("Midi visual routing handles mixed targets, including document-only collect
  assert.equal(plan.isHit(other),false);
  assert.equal(midiVisualTargets({}).isHit({}),false);
 });
+
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+test("Area placements defer to AA for the originating activity only",()=>{
+ const src=readFileSync(new URL("../scripts/jjk-fx.mjs",import.meta.url),"utf8");
+ const activity={item:{}};
+ let custom=true,plays=0;
+ const place=runInNewContext(src.slice(src.indexOf("function areaOrigin("),src.indexOf("/* ---",src.indexOf("function onAreaPlaced(")))+";onAreaPlaced",{
+   game:{user:{id:"local"}},hasMoment:()=>true,fromUuidSync:()=>activity,
+   aaHandles:(item,act)=>custom&&act===activity&&item===activity.item,zoneCircle:()=>({}),stepsFor:()=>[],runChoreo:()=>plays++
+ });
+ for(const key of ["activity","origin"]){
+  const zone={flags:{dnd5e:{[key]:"Actor.A.Item.I.Activity.Z"}}};
+  custom=true;place(zone,"local");assert.equal(plays,0);
+  custom=false;place(zone,"remote");assert.equal(plays,0);
+  place(zone,"local");assert.equal(plays,1);plays=0;
+ }
+});
