@@ -30,3 +30,14 @@ test("Reaction cards reject expired rounds and invalid losses before payment",as
  await first;
  assert.equal(j.resolvingDamage238.size,0);
 });
+
+test("Expired Amber suppression and Unlimited Void saves stop before effect cleanup",async()=>{
+ const {actor,j}=await setup();
+ const e={flags:{jjk5e:{amberSuppression:{left:2},unlimitedVoidSave:{dc:15,next:30}}},duration:{remaining:6}};
+ actor.effects.set("timer",e);
+ assert.equal(j.amberSuppressionEffect(actor),e);
+ assert.equal(j.overTimeEntries(actor,"minute").length,1);
+ e.duration.remaining=0;
+ assert.ok(!j.amberSuppressionEffect(actor));
+ assert.equal(j.overTimeEntries(actor,"minute").length,0);
+});
