@@ -15,7 +15,7 @@ import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, readBarrierRegist
   activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
 import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
-  reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration } from "./jjk5e-rules.mjs";
+  reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
@@ -1851,6 +1851,7 @@ function registerActivityHooks() {
       const user = activity.actor ?? activity.item.actor;
       if (!canCreateClone(combatCloneCreator(user) ?? user, 1, { body: isBodyClone(activity), source: cloneSourceToken(user, canvas?.scene) })) return false;
     }
+    prepareTechniqueUse(user, activity);
     if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
@@ -2264,9 +2265,42 @@ function boogieRange(actor) {
 function hasBoogieFeature(actor, name) {
   return !!actor?.items?.some(item => item.flags?.jjk5e?.technique === "Boogie Woogie" && baseName(item) === name);
 }
+/** dnd5e.preUseActivity passes a temporary item. Never patch the owned document. */
+function prepareTechniqueUse(actor, activity) {
+  const item = activity.item;
+  const flags = item?.flags?.jjk5e;
+  if (!flags?.technique || !item.updateSource || item.type !== "spell") return;
+  const id = activity.id;
+  const scaled = flags.rangeByLevel?.[id];
+  if (!scaled && !flags.activityComponents?.[id] && !flags.domainSign && !activity.duration?.override) return;
+  const source = actor?.items?.get?.(item.id);
+  if (!source || source === item) return;
+  const { properties, material, consumed } = techniqueComponents(item, activity);
+  const original = new Set(item.system.properties ?? []);
+  const changes = {};
+  if (properties.size !== original.size || [...properties].some(p => !original.has(p)))
+    changes["system.properties"] = [...properties];
+  if (material && !item.system.materials?.value) {
+    changes["system.materials.value"] = material;
+    changes["system.materials.consumed"] = consumed;
+  }
+  if (scaled) {
+    const distance = String(swapRange(actor, activity));
+    activity.updateSource?.({ "range.value": distance });
+    changes["system.activities." + id + ".range.value"] = distance;
+  }
+  if (Object.keys(changes).length) item.updateSource(changes);
+}
+
 function swapRange(actor, activity) {
   const range = activity.range?.value;
   const flags = activity.item?.flags?.jjk5e;
+  const steps = flags?.rangeByLevel?.[activity.id];
+  if (steps && actor && activity.range?.units === "ft") {
+    const level = techniqueLevel(actor) || characterLevel(actor);
+    return Object.entries(steps).reduce((max, [min, feet]) =>
+      level >= Number(min) ? Math.max(max, feet) : max, Number(range) || 0);
+  }
   if (flags?.technique !== "Boogie Woogie" || !flags.tokenSwap?.[activity.id] ||
       flags.domainActivity || activity.range?.units !== "ft" || !(Number(range) > 0)) return range;
   if (hasBoogieFeature(actor, "Round of Applause")) return Math.max(Number(range), 60);

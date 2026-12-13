@@ -158,3 +158,21 @@ test("sweep removes an orphan floor and pre-2.29.4 cracks on their own scene", a
   await fx.sweepBackdrops([scene]);
   assert.deepEqual(ended, names.slice(0, 2).map((name) => ({ sceneId: scene.id, name })));
 });
+
+test("closing during playback or a partial Sequencer failure cleans only that zone's layers", async t => {
+  t.mock.method(console, "warn", () => {});
+  for (const failed of [false, true]) {
+    const { scene, ended } = visualFixture();
+    const zone = { ...region, parent: scene, uuid: "Scene.s.Region.R1" };
+    scene.regions.set(zone.id, zone);
+    globalThis.Sequence.prototype.play = async () => {
+      ended.length = 0;
+      if (failed) throw new Error("media interrupted");
+      scene.regions.delete(zone.id);
+    };
+    await fx.syncDomainFloor(zone);
+    assert.deepEqual(ended, ["core", "wall", "wave"].map(layer => ({
+      name: fx.floorName(zone.id, layer), sceneId: scene.id
+    })));
+  }
+});

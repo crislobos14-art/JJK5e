@@ -235,7 +235,9 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
  const save = row.saves.length ? row.saves.map(k => game.i18n.lang.startsWith("es") ?
   ({ str:"FUE", dex:"DES", con:"CON", int:"INT", wis:"SAB", cha:"CAR" })[k] ?? k : k.toUpperCase()).join("/") : "";
  const dc = row.dc ? tr("DC ", "CD ") + row.dc : "";
- const meta = [level, labels[row.kind], types[row.type], save, dc, range, long, row.area, cost].filter(Boolean).join(" · ");
+ const unit = { round: tr("rd", "as."), turn: tr("turn", "turno"), minute: "min", hour: "h", day: tr("d", "día") }[row.duration];
+ const duration = unit && row.durationValue ? row.durationValue + " " + unit : "";
+ const meta = [level, labels[row.kind], types[row.type], save, dc, range, long, row.area, duration, cost].filter(Boolean).join(" · ");
  const titleText = row.name === row.itemName ? row.name : row.itemName + " · " + row.name;
  description.append(el("strong", "", titleText), el("small", "", meta));
  if (row.parts.length) {
@@ -268,7 +270,8 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
  if (!rows.length) return;
  const parts = {
   vocal: tr("V · Verbal", "V · Verbal"), somatic: tr("S · Somatic", "S · Somático"),
-  material: tr("M · Material", "M · Material"), concentration: tr("C · Concentration", "C · Concentración")
+  material: tr("M · Material", "M · Material"), concentration: tr("C · Concentration", "C · Concentración"),
+  ritual: tr("R · Ritual", "R · Ritual"), none: tr("No V/S/M", "Sin V/S/M")
  };
  const labels = {
   action: tr("Action", "Acción"), bonus: tr("Bonus action", "Acción adicional"),

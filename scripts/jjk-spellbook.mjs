@@ -1,15 +1,14 @@
 /** Read-only metadata for native D&D5e 6.1 spell activities. Never infer a cost or a component from prose. */
 import { combatRows } from "./sealed-ink-combat.mjs";
 
-const fields = ["vocal", "somatic", "material", "concentration"];
+import { techniqueComponents } from "./jjk5e-rules.mjs";
+
+const fields = ["vocal", "somatic", "material", "concentration", "ritual"];
 export function spellDetails(item, activity, profiles = null) {
-  const system = item.system;
   const flags = item.flags?.jjk5e ?? {};
-  const specific = flags.activityComponents?.[activity.id];
-  const properties = new Set(system.properties ?? []);
-  for (const key of specific?.properties ?? []) properties.add(key);
-  const materials = system.materials ?? {};
+  const { properties, duration, material, consumed, exempt } = techniqueComponents(item, activity);
   const parts = fields.filter(key => properties.has(key));
+  if (exempt && matchesParts(parts, "unspecified")) parts.push("none");
   const level = Math.max(...[flags.level, flags.activityLevel?.[activity.id], flags.activityMinLevel?.[activity.id]]
     .map(n => Number(n) || 0));
   const area = activity.target?.template;
@@ -17,8 +16,7 @@ export function spellDetails(item, activity, profiles = null) {
   const save = activity.save;
   return {
     level, parts, type: activity.type, reversal: Boolean(flags.reversal),
-    material: properties.has("material") ? specific?.material || materials.value || "" : "",
-    consumed: properties.has("material") && Boolean(materials.consumed),
+    material, consumed, duration: duration?.units, durationValue: duration?.value,
     rangeUnit: range?.units, longRange: range?.long,
     area: area?.type && area.size ? [area.type, area.size, area.units].filter(Boolean).join(" ") : "",
     saves: typeof save?.ability === "string" ? [save.ability].filter(Boolean) : Array.from(save?.ability ?? []),
@@ -60,6 +58,6 @@ export function groupFor(row) {
 
 export const searchKey = value => String(value ?? "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 export function matchesParts(parts, filter) {
-  if (filter === "unspecified") return !parts.some(p => p !== "concentration");
+  if (filter === "unspecified") return !parts.some(p => p !== "concentration" && p !== "ritual");
   return !filter || parts.includes(filter);
 }

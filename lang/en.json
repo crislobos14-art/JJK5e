@@ -1960,6 +1960,13 @@
       "Created": "Created {name} (CR {cr})."
     },
     "Health": {
+      "Optional": "Active optional modules",
+      "Missing": "Not installed",
+      "Active": "Active",
+      "Inactive": "Inactive",
+      "Minimum": "Minimum",
+      "Verified": "Verified in manifest",
+      "Below": "Below minimum",
       "Title": "JJK health check",
       "Open": "Open health check",
       "Hint": "Checks compatibility, stuck domains, pending CE and outdated items, with one-click fixes.",

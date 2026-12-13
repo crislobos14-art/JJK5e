@@ -1,5 +1,9 @@
 # Decisiones de colaboración
 
+## Componentes y limpieza de escena · [#176](https://github.com/crislobos14-art/JJK5e/issues/176)
+
+El índice de Hechizos y el lanzamiento consultan la misma función para determinar los requisitos de cada actividad. Solo se modifica la copia temporal de D&D5e. Los campos sin especificar y las exenciones expresas tienen filtros distintos. La limpieza de Sequencer respeta el nombre de capa, la zona y la escena de origen. El diagnóstico enumera las recomendaciones del manifiesto sin activar módulos.
+
 ## Hechizos y componentes · [#172](https://github.com/crislobos14-art/JJK5e/issues/172)
 
 Los componentes comunes se guardan en las propiedades nativas del conjuro. Los de una variante se suman mediante `flags.jjk5e.activityComponents`. Una marca ausente significa que no hay datos. El ritual de Diez Sombras filtra la copia temporal de D&D5e y respeta los perfiles originales. Ver [reglas y pruebas](../docs/HECHIZOS_COMPONENTES.md).

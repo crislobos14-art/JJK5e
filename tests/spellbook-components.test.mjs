@@ -141,9 +141,24 @@ test("Every innate spell and each native variant appears once, including reversa
     for (const row of rows) {
       if (row.summon) { summons++; assert.ok(row.profiles.length,source.name); }
       if (row.domain || row.kind === "reaction") assert.equal(row.direct,false);
-      if (source.system.properties.includes("concentration")) assert.ok(row.parts.includes("concentration"));
+      const duration = source.system.activities[row.id]?.duration;
+      const expected = duration?.override ? !!duration.concentration : source.system.properties.includes("concentration");
+      assert.equal(row.parts.includes("concentration"), expected, source.name + " " + row.name);
     }
   }
   assert.deepEqual(env.errors,[]);
   t.diagnostic(JSON.stringify({spells:spells.length,activities,passives,summons}));
+});
+
+test("optional module diagnostics handle a Foundry collection and absent or outdated modules", async () => {
+  globalThis.Hooks ??= { once() {}, on() {} };
+  const { moduleInventory } = await import("../scripts/jjk-setup.mjs");
+  const { relationships } = JSON.parse(readFileSync(new URL("../module.json", import.meta.url)));
+  const modules = new Map([["midi-qol",{ active:true,version:"13.1" }],["dae",{ active:false,version:"14.6.11" }]]);
+  const rows = moduleInventory(new Set(relationships.recommends), modules);
+  assert.equal(rows.length, relationships.recommends.length);
+  assert.ok(rows.find(r => r.id === "midi-qol").below);
+  assert.equal(rows.find(r => r.id === "dae").status,"Inactive");
+  assert.equal(rows.find(r => r.id === "sequencer").status,"Missing");
+  assert.equal(modules.size,2);
 });

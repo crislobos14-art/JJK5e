@@ -1960,6 +1960,13 @@
       "Created": "Creado {name} (VD {cr})."
     },
     "Health": {
+      "Optional": "Módulos opcionales activos",
+      "Missing": "No instalado",
+      "Active": "Activo",
+      "Inactive": "Inactivo",
+      "Minimum": "Mínimo",
+      "Verified": "Probado según el manifiesto",
+      "Below": "Por debajo del mínimo",
       "Title": "Diagnóstico JJK",
       "Open": "Abrir diagnóstico",
       "Hint": "Revisa compatibilidad, dominios atascados, EM pendiente y objetos desactualizados, con arreglo de un clic.",
