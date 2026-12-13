@@ -115,3 +115,23 @@ test("Practice mode caps CE and computes full, half and zero damage without acto
  assert.equal(j.simulate250({...cfg,dice:"999999d6"}),null);
  assert.equal(cfg.ce,5);
 });
+
+test("Concurrent owners get one authorization from GM, stale cards stay spent and non-owners cannot claim",async()=>{
+ const {j,context,game}=await setup();
+ game.user.isGM=true;
+ game.users.activeGM=game.user;
+ const actor={documentName:"Actor",testUserPermission:u=>u.owner,effects:[]};
+ const flags={};
+ const e={uuid:"Actor.a.ActiveEffect.b",id:"b",parent:actor,
+   changes:[{key:"flags.midi-qol.OverTime",value:"turn=end,damageRoll=1d6,damageType=fire"}],
+   getFlag:(_m,k)=>flags[k],update:async u=>{for(const [k,v] of Object.entries(u))flags[k.split(".").at(-1)]=v;}};
+ actor.effects.push(e);
+ context.fromUuid=async()=>e;
+ const call=(key,owner=true)=>j.authorizeTimed250({uuid:e.uuid,key,turn:"end"},{user:{active:true,owner}});
+ assert.equal(await call("c:1:0",false),false);
+ const results=await Promise.all([call("c:1:0"),call("c:1:0")]);
+ assert.deepEqual(results,[true,"done"]);
+ assert.equal(await call("c:2:0"),true);
+ assert.equal(await call("c:1:0"),"done");
+ assert.equal(j.timedClaims250.size,0);
+});

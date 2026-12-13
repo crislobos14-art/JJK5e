@@ -7506,6 +7506,7 @@ Hooks.once("init", () => {
   if (CONFIG.queries) {
     CONFIG.queries[GM_QUERY] = (msg) => handleGMRequest(msg);
     CONFIG.queries[TECH_QUERY] = (msg, context) => handleTechQuery(msg, context);
+    CONFIG.queries[MODULE_ID+".timedClaim"] = authorizeTimed250;
     CONFIG.queries[DOMAIN_QUERY] = (msg, context) => handleDomainAuthority(msg, context);
     CONFIG.queries[CE_AUTH_QUERY] = (msg, context) => handleCEAuthority(msg, context);
     CONFIG.queries[AREA_CLEANUP_QUERY] = removeInstantAreaForPlayer;
@@ -10902,7 +10903,9 @@ async function openReview250(actor) {
   catch { notes.push(tr("No se pudo consultar el compendio","Compendium unavailable")); }
   for(const row of outdated) notes.push(tr("Actualizar","Outdated")+" · "+row.item.name);
   const summons=activeEntries(SUMMONS.readRegistry(actor));
-  const missing=SUMMONS.diagnose().filter(p=>p.actor?.uuid===actor.uuid);
+  let missing=[];
+  try { missing=SUMMONS.diagnose().filter(p=>p.actor?.uuid===actor.uuid); }
+  catch { notes.push(tr("No se pudieron revisar las invocaciones","Summon review unavailable")); }
   for(const m of missing) notes.push(m.kind+" · "+(m.entry?.name??m.token?.name??"?"));
   const deps=["midi-qol","dae"].map(id=>id+" · "+(game.modules.get(id)?.active?game.modules.get(id).version??"✓":"—"));
   const title=tr("Control de ficha","Actor review");
@@ -20159,6 +20162,45 @@ function safeFormula(formula, data) {
   catch { return String(formula); }
 }
 const minuteSaveInFlight = new WeakSet();
+const timedClaims250 = new Map();
+function timedDone250(effect,key) {
+  const recent=effect?.getFlag?.(MODULE_ID,"timedHistory");
+  return !!key && (effect?.getFlag?.(MODULE_ID,"overTimeDone")===key || (Array.isArray(recent) && recent.includes(key)));
+}
+async function storeClaim250(effect,key) {
+  if (timedDone250(effect,key)) return "done";
+  if (!liveWard(effect)) return false;
+  const recent=effect.getFlag?.(MODULE_ID,"timedHistory");
+  const history=[...(Array.isArray(recent)?recent:[]).slice(-63),key];
+  if (typeof effect.update==="function") await effect.update({"flags.jjk5e.overTimeDone":key,"flags.jjk5e.timedHistory":history});
+  else await effect.setFlag(MODULE_ID,"overTimeDone",key);
+  return true;
+}
+async function authorizeTimed250({uuid,key,turn}={}, {user}={}) {
+  if (!isActiveGM() || !user?.active || typeof uuid!=="string" || !["start","end"].includes(turn) ||
+      typeof key!=="string" || !/^[A-Za-z0-9_-]+:\d+:\d+$/.test(key) || key.length>100) return false;
+  const prior=timedClaims250.get(uuid)??Promise.resolve();
+  const work=prior.catch(()=>null).then(async()=>{
+    const effect=await fromUuid(uuid).catch(()=>null);
+    const actor=effect?.parent;
+    if (!isActiveGM() || actor?.documentName!=="Actor" || !canDirectDomain(user,actor) ||
+        !overTimeEntries(actor,turn).some(e=>e.effect.uuid===uuid)) return false;
+    return storeClaim250(effect,key+":"+turn);
+  });
+  timedClaims250.set(uuid,work);
+  try { return await work; }
+  finally { if (timedClaims250.get(uuid)===work) timedClaims250.delete(uuid); }
+}
+async function claimTimed250(effect,key,turn) {
+  const gm=game.users?.activeGM;
+  const msg={uuid:effect.uuid,key,turn};
+  if (gm && typeof gm.query==="function" && /^[A-Za-z0-9_-]+:\d+:\d+$/.test(key)) {
+    if (isActiveGM()) return authorizeTimed250(msg,{user:game.user});
+    try { return await gm.query(MODULE_ID+".timedClaim",msg,{timeout:15000}); }
+    catch(err) { reportError("timed claim",err); return false; }
+  }
+  return storeClaim250(effect,key+":"+turn);
+}
 const timedRolls250 = new Set();
 async function resolveOverTime(effectUuid, turn, key = "") {
   if (timedRolls250.has(effectUuid)) return false;
@@ -20174,7 +20216,7 @@ async function timedEffect250(effectUuid, turn, key = "") {
   if (!entry) return false;
   // One resolution per card: a second press (another owner, a reload) does nothing.
   const doneKey = key ? `${key}:${turn}` : "";
-  if (doneKey && effect.getFlag?.(MODULE_ID, "overTimeDone") === doneKey) return "done";
+  if (timedDone250(effect,doneKey)) return "done";
   const { spec } = entry;
   if (turn === "minute") {
     if (minuteSaveInFlight.has(effect)) return false;
@@ -20209,7 +20251,10 @@ async function timedEffect250(effectUuid, turn, key = "") {
     saved = spec.dc == null ? null : roll.total >= spec.dc;
   }
   // Marked once the roll is made (a cancelled dialog leaves the button usable).
-  if (doneKey) await effect.setFlag(MODULE_ID, "overTimeDone", doneKey);
+  if (doneKey) {
+    const claimed=await claimTimed250(effect,key,turn);
+    if (claimed!==true) return claimed==="done"?"done":false;
+  }
   if (spec.damageRoll) {
     const data = actor.getRollData?.() ?? {};
     const r = await new Roll(safeFormula(spec.damageRoll, data), data).evaluate();
@@ -20253,7 +20298,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     // Already resolved, or the effect is gone: the button stays off after a reload.
     let effect = null;
     try { effect = globalThis.fromUuidSync?.(b.dataset.jjk5eOvertime) ?? null; } catch { effect = null; }
-    if (!effect || (b.dataset.key && effect.getFlag?.(MODULE_ID, "overTimeDone") === `${b.dataset.key}:${b.dataset.turn}`)) b.disabled = true;
+    if (!effect || (b.dataset.key && timedDone250(effect,`${b.dataset.key}:${b.dataset.turn}`))) b.disabled = true;
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       b.disabled = true;
