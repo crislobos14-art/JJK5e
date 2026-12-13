@@ -26,6 +26,6 @@ test("Soul treatment requires actual awareness at rank six",async()=>{
 test("Broken RCT pools never increase treatment capacity",async()=>{
  const {j,actor}=await setup();
  const uses={max:30,spent:-5};
- actor.items.push({name:"Reverse Cursed Technique (Healing Pool)",system:{uses}});
+ actor.items.set("pool",{name:"Reverse Cursed Technique (Healing Pool)",system:{uses}});
  for(const spent of [-5,1.5,"?",31]){uses.spent=spent;assert.equal(j.rctTreatmentLimit(actor),0);}
 });

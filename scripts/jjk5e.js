@@ -704,6 +704,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (flags?.technique === "Blazing Courage" && activity.id === "tOmjfZVwLHC54lbH" && !(Number(actor?.getFlag?.(MODULE_ID, "ignition")) > 0)) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
+    (flags?.technique === "Construction" && activity.id === "QAL2FXDt3LBc2P1d" && scaling > 3) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
     (flags?.technique === "Ten Shadows" && activity.id === "sRX9BbTTQJ3Dyvq3" && step && actor &&
       1 + scaling > ceMod(actor)) ||
@@ -1669,7 +1670,7 @@ function combatInteractionActivity(actor, activity, modification = null) {
   const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
   const fusionReady = !SOUL_FUSION.has(activity.id) || actor.type!=="character" || !setting("transfiguredCreatures") ||
     (transfigReserveOf(actor).length>=2 && (activity.id!==ISOMER_ACTIVITY || !!cloneSourceToken(actor,globalThis.canvas?.scene)));
-  const allowed = hasLevel && fusionReady && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
+  const allowed = hasLevel && fusionReady && !effectGateRefusal(activity) && pachinkoAllowed(actor,activity) && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
     && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
