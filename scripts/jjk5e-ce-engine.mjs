@@ -157,6 +157,7 @@ export function createCEEngine({
       if (!user.isGM && Date.now()-received>ADJUST_WINDOW) { ui.notifications?.warn?.(t("Notify.CEAuthorizationFailed")); return false; }
       return queueCE(actor,async()=>{
         if (!isActiveGM() || !canDirectDomain(user,actor) || cePending(findPool(actor))) return false;
+        if (!user.isGM && Date.now()-received>ADJUST_WINDOW) return false;
         return doSpendCE(actor,d.amount,String(d.label??"CE").slice(0,120));
       });
     }
@@ -208,7 +209,7 @@ export function createCEEngine({
         return true;
       }
       if(operation==="start"){
-        if(old.state!=="reserved"||old.protocol!==2||old.nativeStarted||Date.now()>=old.expires) return false;
+        if(old.state!=="reserved"||old.protocol!==2||old.nativeStarted!==false||!Number.isFinite(old.expires)||Date.now()>=old.expires) return false;
         // Persist start before authorizing any native effects. Unknown start responses never authorize a retry.
         await pool.update({"flags.jjk5e.ceLedger":ceRecord(ledger,{...old,nativeStarted:true,startedAt:Date.now()})},{jjk5eCE:true});
         if(old.sixEyes) await actor.unsetFlag(MODULE_ID,"sixEyesNext");
@@ -228,6 +229,7 @@ export function createCEEngine({
       if (!unstarted && !settled) return false;
       // Only an unstarted use is safe to refund without a GM decision.
       const refund = unstarted || d.refund;
+      if (refund && (!Number.isFinite(old.cost) || old.cost<0)) return false;
       const tx=ceTransaction(poolValue(pool),poolMax(pool),refund?-old.cost:0);
       if(!tx) return false;
       const whole=Math.floor(tx.spent+1e-6);
@@ -342,7 +344,9 @@ export function createCEEngine({
       for(const rec of [...ledger]){
         if(rec.state!=="reserved"||!Number.isFinite(rec.created)||now-rec.created<CE_RECOVERY_AGE) continue;
         // Only protocol 2 explicitly unstarted reservations are provably safe to refund.
-        const safe=rec.protocol===2&&rec.nativeStarted===false&&Number.isFinite(rec.expires)&&now>=rec.expires;
+        if (rec.protocol===2 && rec.nativeStarted===false && Number.isFinite(rec.expires) && now<rec.expires) continue;
+        const safe=rec.protocol===2&&rec.nativeStarted===false&&Number.isFinite(rec.expires)&&now>=rec.expires &&
+          Number.isFinite(rec.cost)&&rec.cost>=0;
         const tx=safe?ceTransaction(balance,poolMax(pool),-rec.cost):null;
         if(tx) balance=tx.remaining;
         const next={...rec,state:tx?"refunded":"review",ended:now,recovery:tx?"unstarted":"unknown-native-result"};
@@ -374,9 +378,12 @@ export function createCEEngine({
   }
   async function recoverCEWorld({ all = true } = {}){
     if(!isActiveGM()||!ceAuthorityEnabled()) return [];
-    const results=[], now=Date.now();
+    const results=[], now=Date.now(), seenPools=new Set();
     for(const actor of (all ? engineActors() : liveEngineActors())) {
       if(!ceRecoveryDue(actor, now)) continue;
+      const pool=findPool(actor), key=pool?.uuid??pool;
+      if (seenPools.has(key)) continue;
+      seenPools.add(key);
       try{results.push(...await recoverCEActor(actor, now));}
       catch(err){reportError("CE recovery",err);}
     }

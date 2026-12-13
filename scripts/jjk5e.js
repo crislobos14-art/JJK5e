@@ -403,8 +403,8 @@ function combatCloneCreator(actor) {
 function findPool(actor) {
   if (!actor) return null;
   // V.6 Clone: "Any cursed energy or features used is treated as if you spent it" — a clone uses its creator's pool.
-  const creator = combatCloneCreator(actor);
-  if (creator) return findPool(creator);
+  actor=resourceOwner251(actor);
+  if (!actor) return null;
   const pools = actor.items.filter((i) => i.flags?.jjk5e?.cePool);
   if (!pools.length) return null;
   return pools.sort((a, b) => (Number(b.system.uses?.max) || 0) - (Number(a.system.uses?.max) || 0))[0];
@@ -802,8 +802,21 @@ async function syncFastestSorcerer(actor) {
   }
   if (!on && actor.getFlag?.(MODULE_ID, "techTrackers")?.accel?.value) await actor.setFlag(MODULE_ID, "techTrackers", { accel: { value: 0 } }).catch(() => null);
 }
+function resourceOwner251(actor) {
+  if (!actor?.isToken) return actor;
+  const visited=new Set();
+  while (actor?.isToken) {
+    const key=actor.uuid??actor;
+    if (visited.has(key)) return null;
+    visited.add(key);
+    const creator=combatCloneCreator(actor);
+    if (!creator) break;
+    actor=creator;
+  }
+  return actor;
+}
 async function queueCE(actor, fn) {
-  const key = actor?.uuid ?? "unknown";
+  const key = resourceOwner251(actor)?.uuid ?? actor?.uuid ?? "unknown";
   const previous = CE_QUEUES.get(key) ?? Promise.resolve();
   const next = previous.catch(() => {}).then(fn);
   CE_QUEUES.set(key, next);
@@ -10851,8 +10864,17 @@ async function undoLastCE(actor, id = null) {
   const pool = findPool(actor);
   // A chat card undoes only its own change, and only while it is still the latest one.
   if (!pool || (id && record?.id !== id) || !canUndo(record, poolValue(pool))) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
-  CE_UNDO.delete(actor.uuid);
-  return queueCE(actor, () => doSpendCE(actor, poolValue(pool) - record.before, t("Tools.UndoLabel", { label: record.label }), { exact: true }));
+  return queueCE(actor, async () => {
+    const current=findPool(actor);
+    if (!actor.isOwner || !current || current.uuid!==pool.uuid || CE_UNDO.get(actor.uuid)!==record ||
+        cePending(current) || !canUndo(record,poolValue(current)) || (ceAuthorityEnabled() && !isActiveGM())) {
+      ui.notifications.warn(t("Tools.UndoNone"));
+      return false;
+    }
+    const ok=await doSpendCE(actor,poolValue(current)-record.before,t("Tools.UndoLabel",{label:record.label}),{exact:true});
+    if (ok && CE_UNDO.get(actor.uuid)===record) CE_UNDO.delete(actor.uuid);
+    return ok;
+  });
 }
 async function undoLastBreakthrough(actor) {
   actor = requireActor(actor);
