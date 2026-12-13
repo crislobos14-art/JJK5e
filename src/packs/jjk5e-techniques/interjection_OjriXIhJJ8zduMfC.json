@@ -85,9 +85,9 @@
    "technique": "Cursed Speech",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Use the chosen word's activity as a bonus action or reaction.",
+   "automationNotes": "Choose a word and use it as a bonus action or reaction. The choice resets after a long rest.",
    "automation": "automated",
-   "rev": "6721d5d658"
+   "rev": "9bac29a0dd"
   }
  },
  "folder": "hKdstL12BA2dMsHA",

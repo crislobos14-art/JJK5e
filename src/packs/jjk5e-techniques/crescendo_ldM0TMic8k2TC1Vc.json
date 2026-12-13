@@ -135,9 +135,9 @@
   "jjk5e": {
    "technique": "Prayer Song",
    "level": 11,
-   "automationNotes": "Replaces Prayer's table at 11th: the beat runs to 10 and your own effect (turn 1+, 3+, 9+) is applied for you; the activities only correct the count. Effects on your opponent (−3 AC, disadvantage, −prof to its damage, −5 AC/saves, action economy limit) and the extra attack: apply by hand.",
+   "automationNotes": "Replaces Prayer at 11th level. Apply Off-beat to the opponent from turn 2. The tracker advances to 10 and the attack ledger grants an extra attack from turn 7.",
    "automation": "automated",
-   "rev": "fe51b817eb",
+   "rev": "d1c6f27486",
    "trackerUse": {
     "r5bvfH1yf3EgoQpc": {
      "tracker": "beat",

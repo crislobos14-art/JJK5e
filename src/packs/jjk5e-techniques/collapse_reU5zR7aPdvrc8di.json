@@ -155,9 +155,9 @@
    "technique": "Ratio",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Second part = your attack's damage doubled as a critical (d8 + STR assumed). Area becomes difficult terrain.",
+   "automationNotes": "Uses the equipped attack for the critical component plus 3d10. Check custom attack formulas and mark the area as difficult terrain.",
    "automation": "automated",
-   "rev": "801d6e61a7"
+   "rev": "69a03c1043"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",

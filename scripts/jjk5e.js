@@ -1292,7 +1292,7 @@ function recordReaction(actor) {
   reactions.set(actor.uuid, cycle);
 }
 function attackReplacement(activity) {
-  if (isWordV6(activity) && ["EUqi3lvwbvbvBCCf","7oQehAPpiUeAQzXx","2k2T3rPBNDGM0Tcw","MAGtF3ZAPGxVqSvx"].includes(activity.id))
+  if (activity?.item?.flags?.jjk5e?.technique==="Cursed Speech" && ["EUqi3lvwbvbvBCCf","7oQehAPpiUeAQzXx","2k2T3rPBNDGM0Tcw","MAGtF3ZAPGxVqSvx"].includes(activity.id))
     return !["bonus","reaction"].includes(activity.activation?.type);
   return activity?.id === "vvg0y1Ga9QXl6bXU" && activity.item?.flags?.jjk5e?.reversal === true;
 }
@@ -3431,7 +3431,7 @@ function onPreRollAttack(config, message) {
   if (mass>=4 && characterLevel(actor)>=11 && config.subject?.attack?.type?.value==="melee") {
     for (const r of config.rolls??[]) {
       r.options??={};
-      r.options.critical={...r.options.critical,threshold:Math.max(2,(Number(r.options.critical?.threshold)||20)-Math.floor(mass/4))};
+      r.options.criticalSuccess=Math.max(2,(Number(r.options.criticalSuccess)||20)-Math.floor(mass/4));
     }
   }
   if (!midiActive() && zeroGravityDisoriented(actor)) config.disadvantage = true;
@@ -22108,7 +22108,7 @@ async function interjectV6(actor) {
   const options = words.filter(a=>!locked || a.id===locked);
   if (!options.length) return ui.notifications.warn("Interjection · Power of Words");
   const result = await foundry.applications.api.DialogV2.prompt({
-    window:{title:"Interjection"},rejectClose:false,
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Interjection" },rejectClose:false,
     content:'<select name="word">'+options.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("")+
       '</select><select name="mode"><option value="bonus">'+(esFive()?"Acción adicional":"Bonus action")+'</option><option value="reaction">'+(esFive()?"Reacción":"Reaction")+'</option></select><p>'+
       (esFive()?"La palabra elegida se conserva hasta el descanso largo.":"Choose one word until the next long rest.")+'</p>',
