@@ -266,12 +266,26 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   run.setAttribute("aria-label", run.textContent + " · " + titleText);
   line.append(run);
   for (const plan of row.creative ?? []) {
-   const label = plan.key === "subtle" ? tr("Subtle", "Sutil") :
+   let element;
+   if (plan.choices?.length) {
+    element = el("select","jjk-element-choice");
+    element.setAttribute("aria-label",tr("Change damage type", "Cambiar tipo de daño") + " · " + titleText);
+    for (const {key, from, to} of plan.choices) {
+     const pair = [from, to].map(type => game.i18n.localize("JJK5E.Creativity.Elements." + type));
+     const option = el("option", "", pair.join(" → "));
+     option.value = key;
+     element.append(option);
+    }
+    element.disabled = !plan.allowed || !plan.affordable;
+    line.append(element);
+   }
+   const label = element ? tr("Transmuted","Transmutada") :
+    plan.key === "subtle" ? tr("Subtle", "Sutil") :
     plan.key === "quickened" ? tr("Quickened · Bonus action","Acelerada · Acción adicional") :
     plan.key === "extended" ? [tr("Extended","Prolongada"),plan.value,{minute:"min",hour:"h",round:tr("rd","as.")}[plan.units]].join(" ") :
     [tr("Distant","Distante"), plan.value, plan.units].join(" ");
    const modified = button(label + " · " + plan.total + (row.variable ? "+ " : " ") + energy,
-    event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event, modification:plan.key })));
+    event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event, modification:element?.value ?? plan.key })));
    modified.disabled = !plan.allowed || !plan.affordable;
    modified.classList.add("jjk-modified-cast");
    modified.setAttribute("aria-label", modified.textContent + " · " + titleText);
@@ -281,7 +295,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
    line.append(modified);
   }
  }
- return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material].join(" ")) };
+ return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material, ...(row.creative ?? []).map(p => game.i18n.localize("JJK5E.Creativity." + p.key))].join(" ")) };
 }
 
 function drawTechniqueShortcuts(panel, previous, app, actor, rows) {

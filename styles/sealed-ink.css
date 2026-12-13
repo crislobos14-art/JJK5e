@@ -885,3 +885,9 @@
   height:auto;
   border-inline-start:3px solid var(--jjk-energy,#8662af);
 }
+.jjk-native-spellbook .jjk-technique-shortcut select.jjk-element-choice {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  min-height: 2rem;
+}

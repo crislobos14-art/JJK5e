@@ -232,3 +232,93 @@ test("Extended doubles only linked, matching durations, preserving concentration
   native.duration={units:"inst",override:true};
   assert.equal(J.creativityPlanFor(actor,native,"extended"),null);
 });
+
+test("Extended supports v14 typed effects without extending unrelated riders or charging cancelled uses",async()=>{
+  const {env,temporary,value}=await setup({name:"Bless",known:["extended"]});
+  const act=temporary();
+  const linked=act.item.effects[0];
+  const changed=[];
+  linked.duration={value:60,units:"seconds"};
+  linked.updateSource=patch=>changed.push(patch["duration.value"]);
+  act.item.effects.push({_id:"other",duration:{value:60,units:"seconds"},updateSource:()=>assert.fail("unlinked")});
+  act.effects.push({_id:"rider"});
+  act.item.effects.push({_id:"rider",duration:{value:1,units:"rounds"},updateSource:()=>assert.fail("short rider")});
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,usage("extended"),{},{}),true);
+  assert.deepEqual(changed,[120]);
+  assert.equal(value(),30);
+});
+
+test("Transmuted changes just the elemental part of Meteor, preserves dice and leaves a cancelled cast free",async()=>{
+  const {env,actor,native,temporary,J,value} = await setup({name:"Maximum: Meteor",known:["transmuted"]});
+  const act = temporary(), config = usage("transmuted:fire:cold"), card = {};
+  const before = structuredClone(native.damage.parts);
+  const part = act.damage.parts[1];
+  part.types = new Set(["fire"]);
+  part.toObject = () => before[1];
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,config,{},card),true);
+  assert.deepEqual(JSON.parse(JSON.stringify(act.damage.parts)),[before[0],{...before[1],types:["cold"]}]);
+  assert.deepEqual(native.damage.parts,before);
+  assert.match(card.data.flavor,/→/);
+  assert.equal(J.activityEnergyProfile(actor,act,config).cost,J.activityEnergyProfile(actor,native).cost+1);
+  assert.equal(value(),30);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",native,config),false);
+  assert.deepEqual(env.errors,[]);
+});
+
+test("Transmuted chat damage is isolated by actor, item, activity and roll part",async()=>{
+  const {env,native,temporary} = await setup({name:"Maximum: Meteor",known:["transmuted"]});
+  const card={};
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",temporary(),usage("transmuted:fire:cold"),{},card),true);
+  const cast=card.data.flags.jjk5e.creativeCast;
+  const roll = (patch, types) => {
+    const config={subject:native,rolls:["bludgeoning","fire","fire","healing"].map(type =>
+      ({parts:["2d6"],data:{roll:{damage:{type}}},options:{type,types:type==="fire" ? types : [type]}}))};
+    const origin={documentName:"ChatMessage", flags:{jjk5e:{creativeCast:{...cast,...patch}}}};
+    env.game.messages=new Map([["card",origin]]);
+    env.Hooks.call("dnd5e.preRollDamageV2",config,{},{data:{system:{origin:"ChatMessage.card"}}});
+    for (const r of config.rolls) assert.equal(r.data.roll.damage.type,r.options.type);
+    return config.rolls.map(r=>r.options);
+  };
+  for (const types of [["fire"],new Set(["fire"])]) {
+    const result=roll({},types);
+    assert.deepEqual(result.map(r=>r.type),["bludgeoning","cold","fire","healing"]);
+    assert.deepEqual([...result[1].types],["cold"]);
+    assert.equal(Array.isArray(result[1].types),Array.isArray(types));
+    assert.deepEqual([...types],["fire"]);
+  }
+  for(const field of ["actorUuid","itemId","activityId","key","to"]) assert.equal(roll({[field]:"other"},["fire"])[1].type,"fire");
+  assert.deepEqual(env.errors,[]);
+});
+
+test("Transmuted validates all six elements and rejects missing, stale or forged options",async()=>{
+  const {env,api,actor,native,temporary,J} = await setup({name:"Divine Flame Open",known:["transmuted"]});
+  const row=techniqueShortcuts(actor,api).find(r=>r.id===native.id);
+  const plan=row.creative[0];
+  assert.deepEqual(plan.choices.map(o=>o.to),["acid","cold","lightning","poison","thunder"]);
+  assert.equal(plan.total,J.activityEnergyProfile(actor,native).cost+1);
+  for (const key of ["transmuted","transmuted:fire:fire","transmuted:fire:force","transmuted:acid:cold",
+    "transmuted:fire:cold:subtle",["transmuted:fire:cold"]]) {
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity",temporary(),usage(key),{},{}),false);
+  }
+  await actor.setFlag("jjk5e","creativity",[]);
+  assert.equal(await useCombatActivity(actor,api,row,{modification:plan.choices[0].key}),false);
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption",temporary(),usage(plan.choices[0].key),{}),false);
+  const necrotic=await setup({known:["transmuted"]});
+  assert.equal(necrotic.api.creativityPlanFor(necrotic.actor,necrotic.native,"transmuted:necrotic:cold"),null);
+});
+
+test("Transmuted pays its surcharge once through the GM even after the clone changes damage",async()=>{
+  const {env,actor,native,temporary,J,value} = await setup({name:"Divine Flame Open",known:["transmuted"],settings:{transactionalCE:true}});
+  const act=temporary(), config=usage("transmuted:fire:lightning");
+  const expected=J.activityEnergyProfile(actor,native).cost+1;
+  J.CE_ADAPTER_TARGETS.add("CONFIG.DND5E.activityTypes."+act.type+".documentClass.prototype.consume");
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,config,{},{}),true);
+  assert.ok(await J.consumeWithCE(async()=>({item:[]}),act,config,{}));
+  const receipt=J.ceLedger(J.findPool(actor)).at(-1);
+  assert.equal(receipt.modification,config.jjk5eModification);
+  assert.equal(receipt.cost,expected);
+  assert.equal(receipt.state,"committed");
+  await env.Hooks.run("dnd5e.postUseActivity",act,config,{});
+  assert.equal(value(),30-expected);
+  assert.deepEqual(env.errors,[]);
+});

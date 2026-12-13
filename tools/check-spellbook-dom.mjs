@@ -20,7 +20,7 @@ const actor = env.addActor({ type:"character", system:{details:{level:11}},
   { type:"class", name:"Strategist", system:{identifier:"strategist",levels:2} },
   { type:"feat", name:"Technique Creativity" },
   { type:"feat", name:"Cursed Energy", flags:{jjk5e:{cePool:true}}, system:{uses:{max:"10",spent:9}} },
-  ...data.filter(i => i.type === "spell" && ["Forbidden Zone", "Boogie", "Divine Dogs", "Trial", "Power of Words",
+  ...data.filter(i => i.type === "spell" && ["Divine Flame Open", "Forbidden Zone", "Boogie", "Divine Dogs", "Trial", "Power of Words",
     "Cursed Corpse Creation", "Resonance", "Transfiguration", "Vengeful Spirit Manifestation"].includes(i.name))] });
 for (const item of actor.items) for (const [id, act] of Object.entries(item.system.activities ?? {})) {
   Object.assign(act,{ id, actor, item, use() {} });
@@ -129,6 +129,27 @@ assert.ok(cast.textContent.includes("30 ft · 2 EM"));
 assert.equal(cast.querySelector(".jjk-modified-cast").disabled,true);
 assert.ok(Array.from(cast.querySelectorAll("button")).some(b => b.textContent === "Usar" && !b.disabled));
 assert.match(book().textContent,/Creatividad técnica · 2\/2/);
+// Render the real translations and pass the chosen pair to exactly one native activity.
+const labels = JSON.parse(readFileSync(new URL("../lang/es.json", import.meta.url)));
+game.i18n.localize = key => key.split(".").reduce((o,k) => o?.[k],labels) ?? key;
+await actor.setFlag("jjk5e","creativity",["transmuted"]);
+const flame = actor.items.find(i => i.name === "Divine Flame Open");
+const [id, activity] = Object.entries(flame.system.activities)[0];
+const casts = [];
+Object.assign(activity,{id,actor,item:flame,use(config){ casts.push(config.jjk5eModification); }});
+render();
+filter("input","Transmutada","input");
+const change = () => visible().find(row=>row.textContent.includes("Divine Flame Open"));
+assert.ok(change().querySelector(".jjk-modified-cast").disabled);
+actor.items.find(i=>i.flags?.jjk5e?.cePool).system.uses.spent = 0;
+render();
+const pair = change().querySelector(".jjk-element-choice");
+assert.equal(pair.options.length,5);
+pair.value = "transmuted:fire:cold";
+assert.equal(pair.selectedOptions[0].textContent,"Fuego → Frío");
+change().querySelector(".jjk-modified-cast").click();
+await new Promise(resolve => setTimeout(resolve,0));
+assert.deepEqual(casts,["transmuted:fire:cold"]);
 app.actor = { ...actor, isOwner:false };
 render();
 assert.equal(book(),null);

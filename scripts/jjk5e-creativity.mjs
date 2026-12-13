@@ -24,15 +24,68 @@ export function creativityState(actor) {
   return { limit, known, active: known.length > limit ? [] : known };
 }
 
+const CREATIVE_ELEMENTS = ["acid", "cold", "fire", "lightning", "poison", "thunder"];
+
+function creativeDamageTypes(part) {
+  const types = part?.types;
+  return Array.isArray(types) || types?.has ? Array.from(types) : [];
+}
+
+export function transmutationOptions(activity) {
+  const sources = new Set(Array.from(activity?.damage?.parts ?? [], creativeDamageTypes).flat());
+  return CREATIVE_ELEMENTS.filter(from => sources.has(from)).flatMap(from =>
+    CREATIVE_ELEMENTS.filter(to => to !== from).map(to => ({ from, to, key:"transmuted:" + from + ":" + to })));
+}
+
+function transmutedTypes(types, from, to) {
+  return [...new Set(types.map(type => type === from ? to : type))];
+}
+
+// Chat rolls may reconstruct the owned activity after the usage clone has gone away.
+// Only change corresponding native damage parts, never additional rolls from other features.
+export function applyTransmutedDamage(config, cast) {
+  const activity = config?.subject;
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if (cast?.key !== "transmuted" || !actor?.uuid || actor.uuid !== cast.actorUuid ||
+      !activity.id || activity.id !== cast.activityId || activity.item?.id !== cast.itemId) return;
+  const { from, to } = cast;
+  if (!CREATIVE_ELEMENTS.includes(from) || !CREATIVE_ELEMENTS.includes(to) || from === to) return;
+  for (const [index, part] of Array.from(activity.damage?.parts ?? []).entries()) {
+    if (!creativeDamageTypes(part).includes(from)) continue;
+    const roll = config.rolls?.[index];
+    const options = roll?.options;
+    if (!options) continue;
+    const types = creativeDamageTypes(options);
+    if (options.type !== from && !types.includes(from)) continue;
+    const next = { ...options };
+    if (options.type === from) next.type = to;
+    if (types.includes(from)) {
+      const updated = transmutedTypes(types, from, to);
+      next.types = Array.isArray(options.types) ? updated : new Set(updated);
+    }
+    roll.options = next;
+    const data = roll.data;
+    if (data?.roll?.damage?.type === from) {
+      roll.data = { ...data, roll:{ ...data.roll, damage:{ ...data.roll.damage, type:to } } };
+    }
+  }
+}
+
 /** Resolve from the owned activity, even when the caller holds an already modified usage clone. */
 export function creativePlan(actor, activity, key, state, rangeFor) {
-  if (!state?.active.includes(key)) return null;
+  if (typeof key !== "string" || !state?.active.includes(key.split(":")[0])) return null;
   const item = actor.items?.get?.(activity.item?.id);
   const flags = item?.flags?.jjk5e;
   if (item?.type !== "spell" || !flags?.technique || flags.domainActivity) return null;
   const id = activity.id;
   const source = item.system.activities?.get?.(id) ?? item.system.activities?.[id];
   if (!source || source.isHidden || source.canUse === false || !["action","bonus"].includes(source.activation?.type)) return null;
+  if (key.startsWith("transmuted:")) {
+    const choice = transmutationOptions(source).find(option => option.key === key);
+    if (!choice) return null;
+    return { key:"transmuted", from:choice.from, to:choice.to, cost:1,
+      actorUuid:actor.uuid, itemId:item.id, activityId:id };
+  }
   if (key === "subtle") {
     const properties = new Set(item.system.properties ?? []);
     const variant = flags.activityComponents?.[id]?.properties ?? [];
@@ -76,7 +129,17 @@ export function prepareCreativeCast(actor, activity, plan) {
     if (variant?.properties) changes["flags.jjk5e.activityComponents." + id + ".properties"] = variant.properties.filter(keep);
   } else {
     if (!activity.updateSource) return false;
-    const patch = plan.key === "quickened" ?
+    let patch;
+    if (plan.key === "transmuted") {
+      let matched = false;
+      const parts = Array.from(activity.damage?.parts ?? [], part => {
+        const types = creativeDamageTypes(part);
+        if (types.includes(plan.from)) matched = true;
+        return { ...(part.toObject?.() ?? part), types:transmutedTypes(types, plan.from, plan.to) };
+      });
+      if (!matched) return false;
+      patch = { "damage.parts":parts };
+    } else patch = plan.key === "quickened" ?
       { "activation.override": true, "activation.type":"bonus", "activation.value":1 } :
       plan.key === "extended" ?
         { "duration.override": true, "duration.value":String(plan.value), "duration.units":plan.units,

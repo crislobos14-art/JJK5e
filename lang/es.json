@@ -2,7 +2,15 @@
   "JJK5E": {
     "Creativity": {
       "Title": "Creatividad técnica",
-      "Limit": "Elige hasta {n} opciones. Sutil y Distante se activan desde Hechizos por 1 EM adicional por lanzamiento.",
+      "Limit": "Elige hasta {n} opciones. En Hechizos, Sutil, Distante, Prolongada y Transmutada cuestan 1 EM adicional. Acelerada cuesta 2 EM adicionales.",
+      "Elements": {
+        "acid": "Ácido",
+        "cold": "Frío",
+        "fire": "Fuego",
+        "lightning": "Relámpago",
+        "poison": "Veneno",
+        "thunder": "Trueno"
+      },
       "Manual": "Resolución manual",
       "Unavailable": "La modificación ya no está disponible para esta actividad.",
       "careful": "Cuidadosa",
@@ -2566,7 +2574,11 @@
       "FuseHint": "Libera de la reserva las Criaturas Transfiguradas que fusionaste (dos o más).",
       "SummonOff": "Las invocaciones están desactivadas en este mundo: el DJ debe activarlas para sacar criaturas transfiguradas.",
       "Manual": "Transfigurar a la criatura seleccionada (0 PG)",
-      "NeedTarget": "Marca primero como objetivo (T) a la criatura a 0 PG. Tu propio token no cuenta.",
+      "ZeroMode": "PJ o PNJ a 0 PG por cualquier causa. Se crea una copia y se conserva la ficha original.",
+      "StrictMode": "Regla del manual. La recuperación de un PNJ a 0 PG requiere una baja registrada por Transfiguración.",
+      "ZeroWorld": "Activar PJ y PNJ a 0 PG en todo el mundo",
+      "StrictWorld": "Volver a la regla del manual en todo el mundo",
+      "NeedTarget": "Marca un objetivo con T o selecciona una sola criatura a 0 PG. Tu propio token no cuenta.",
       "NotDown": "{name} no está a 0 PG.",
       "NoneMade": "No se creó ninguna criatura transfigurada.",
       "Why": {

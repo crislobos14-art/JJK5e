@@ -213,3 +213,34 @@ test("optional 0 HP rule accepts PCs and NPCs without copying private notes or r
   }
   assert.equal((await J.GM_EXTRA.transfigureTarget({actorUuid:caster.uuid,targetUuid:victim(env,1).uuid})).ok,false);
 });
+
+test("Reserve prefers explicit targets, deduplicates linked tokens and accepts one controlled victim at 0 HP", async () => {
+  const {env, J, caster} = await setup({transfigAtZero:true});
+  const pc=victim(env,0,{type:"character"}), npc=victim(env,0), alive=victim(env,4);
+  const tokens = (...actors) => actors.map(actor=>({actor}));
+  const choose = (marked,selected) => [...J.transfigManualTargets(caster,marked,selected)];
+  assert.deepEqual(choose(tokens(caster),tokens(caster,pc)),[pc]);
+  assert.deepEqual(choose(tokens(npc,npc),tokens(pc)),[npc]);
+  assert.deepEqual(choose(tokens(alive),tokens(pc)),[alive]);
+  assert.deepEqual(choose([],tokens(pc,npc)),[]);
+  assert.deepEqual(choose([],tokens(alive)),[]);
+  assert.deepEqual(choose([],tokens(caster)),[]);
+});
+
+test("The reserve exposes its world rule only to the GM and preserves it across player actions",async()=>{
+  const {env,J,caster}=await setup({transfigAtZero:false});
+  const app=await J.openTransfigReserve(caster);
+  const mode=app.constructor.DEFAULT_OPTIONS.actions.zeroRule.bind(app);
+  assert.match(await app._renderHTML(),/data-action="zeroRule" data-enable="true"/);
+  await mode(null,{dataset:{enable:"true"}});
+  assert.equal(env.game.settings.get("jjk5e","transfigAtZero"),true);
+  assert.match(await app._renderHTML(),/data-action="zeroRule" data-enable="false"/);
+  env.game.user.isGM=false;
+  assert.doesNotMatch(await app._renderHTML(),/data-action="zeroRule"/);
+  await mode(null,{dataset:{enable:"false"}});
+  assert.equal(env.game.settings.get("jjk5e","transfigAtZero"),true);
+  env.game.user.isGM=true;
+  await mode(null,{dataset:{enable:"false"}});
+  assert.equal(env.game.settings.get("jjk5e","transfigAtZero"),false);
+  assert.deepEqual(env.errors,[]);
+});
