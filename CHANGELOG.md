@@ -1,4 +1,7 @@
 # Changelog
+## 2.74.1 - Áreas alrededor del lanzador sin DJ conectado (Midi-QOL)
+- **Rain of Light (radio) y otras áreas centradas en ti:** con Midi-QOL y sin DJ conectado, el uso fallaba a mitad con «Could not execute handler 'setupRegion' () as GM». Midi-QOL coloca ese radio y necesita un DJ para engancharlo a tu token. Ahora el módulo lo detiene antes de cobrar nada y explica qué hacer (que el DJ se conecte, o usar la versión en cono o por objetivos). Con un DJ conectado no cambia nada.
+
 ## 2.74.0 - GM Dashboard
 - La pestaña de hechizos abre con una barra compacta. Técnicas despliega filtros y grupos. RCT, Reversals y Avances quedan a mano sin secciones vacías.
 - Panel de campaña para el GM con búsqueda, filtros, vista de combate y diez secciones. Acceso con J → Panel del GM · JJK y la API openGMDashboard().

@@ -1924,6 +1924,12 @@ function registerActivityHooks() {
   });
   Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     if (!corruptionAllowsActivity(activity)) return false;
+    // 2.50.4: Midi-QOL places a radius around the caster by itself and then asks a GM to attach it to the token
+    // ("setupRegion"). With no GM connected that fails mid-use; stop before anything is paid and say why.
+    if (midiNeedsGMForArea(activity, game.user, game.users?.activeGM, game.modules?.get?.("midi-qol")?.active)) {
+      ui.notifications.warn(t("Notify.AreaNeedsGM", { name: activity.item?.name ?? activity.name ?? "" }));
+      return false;
+    }
     const specialActor = activity.actor ?? activity.item?.actor;
     const specialFlags = activity.item?.flags?.jjk5e;
     const allyKey = specialFlags?.allyAlterations?.[activity.id] ??
@@ -6150,6 +6156,13 @@ async function undoObjectTransfig(item) {
   if (f.size !== undefined && f.size !== null) update["system.size"] = f.size;
   await item.update(update);
   return true;
+}
+/** Midi-QOL auto-places self-centred radii and needs a GM to attach them (pure on its arguments). */
+function midiNeedsGMForArea(activity, user, activeGM, midiActive) {
+  if (!midiActive || user?.isGM || activeGM) return false;
+  const units = activity?.range?.units;
+  const type = activity?.target?.template?.type;
+  return ["self", undefined, ""].includes(units) && ["radius", "squareRadius"].includes(type);
 }
 /** Dice the next Body Repel roll takes from the fusion's pool (pure): the chosen split, else all that are left. */
 function soulRepelTake(plan) {
