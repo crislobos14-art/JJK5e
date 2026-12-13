@@ -2104,6 +2104,10 @@
           "Title": "DAE es demasiado antiguo para este Midi-QOL",
           "Detail": "Midi-QOL 14.7.2 exige DAE 14.6.11 o superior; este mundo tiene DAE {dae}."
         },
+        "required-modules": {
+          "Title": "Revisa los módulos obligatorios",
+          "Detail": "Faltan, están inactivos o no alcanzan la versión mínima los siguientes módulos: {list}. Consulta el detalle de requisitos antes de jugar."
+        },
         "bg3-adapter": {
           "Title": "Falta BG3 Inspired HUD – D&D5e",
           "Detail": "Para mostrar la barra BG3, instala y activa bg3-hud-dnd5e junto a Core. Puedes seguir usando la ficha de JJK5e."
