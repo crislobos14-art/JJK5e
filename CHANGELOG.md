@@ -1,4 +1,13 @@
 # Changelog
+## 2.37.0 - Estabilidad de técnicas, EM y combate
+- Dark Vortex comprueba la concentración al reutilizar el vórtice o absorber daño desde la tarjeta. Reconoce tanto el objeto como su actividad de origen.
+- Partial Manifestation registra 1, 2 o 3 ataques en combate y cobra solo el primero por turno. El panel indica el contador. Infinity aplica el 6 sostenido hasta el turno siguiente con el efecto activo.
+- Teleportation permite elegir el destino antes del gasto en cuadrículas cuadradas y vuelve a validar el alcance al consumir. El modo manual se conserva para otras cuadrículas, círculos y fichas sin permisos.
+- Pachinko respeta la duración de los eventos nuevos mientras siga abierto el dominio. Void Steps evita duplicar invisibilidad activa.
+- Se deduplican usos con mensaje fuera del motor transaccional y borradores simultáneos de Totality. Se renuevan duraciones de efectos temporales en el flujo alternativo sin Midi.
+- Se admiten colecciones de documentos de Midi en la protección antidominio y se evita procesar dos veces el mismo conjunto en Sweeping Gravity.
+- Pruebas de costes, accesos y referencias para 113 actividades de 41 entradas a cuatro niveles. La ejecución en una mesa con varios clientes y módulos externos requiere verificación en Foundry.
+
 ## 2.36.1 - Seis técnicas con resolución asistida
 - Teleportation comprueba alcance y viajeros. Después del gasto permite desplazar fichas propias en cuadrículas cuadradas. El GM verifica consentimiento, espacio disponible y círculos preparados.
 - Madness Inducement comprueba los 60 pies del aura con fichas en escena. Theia Mania limita el pulso fuera de combate por tiempo de mundo. Lightning God’s Realm evita contar dos veces al mismo actor vinculado.

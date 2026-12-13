@@ -433,6 +433,7 @@ function ceMod(actor) {
 
 function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor, { ignoreNext = false, outsideDomain = false } = {}) {
   if(isQuickRecovery(activity)) return 0;
+  if (partialClaw237(activity) && clawCount237(actor)>0) return 0;
   const costs = activity?.item?.flags?.jjk5e?.ceCosts;
   let base = Number(costs?.[activity.id] ?? 0);
   // V.6 Domain Refinement: Efficient Expansions (700) −CE mod, Total Mastery (1000) −proficiency bonus.
@@ -1418,15 +1419,22 @@ function reversalRequirements(actor, item) {
   return item.flags.jjk5e.gmGranted === true || (!reversalPrerequisite(actor) &&
     characterLevel(actor) >= (Number(item.flags.jjk5e.reversalLevel) || 1));
 }
+function concentrating237(actor,item) {
+  if (!item?.uuid) return false;
+  const effects=[...(actor?.effects??[])].filter(e=>{
+    const origin=effectOriginUuid(e);
+    return (origin===item.uuid || String(origin).startsWith(item.uuid+".Activity.")) &&
+      (e.system?.type==="concentrating" || e.statuses?.has?.("concentrating"));
+  });
+  if (effects.length) return effects.some(liveWard);
+  return [...(actor?.concentration?.items??[])].some(x=>x?.uuid===item.uuid || (item.id && x?.id===item.id));
+}
 function reversalFollowUpAllowed(actor, activity) {
   if (!activity?.item?.flags?.jjk5e?.reversal) return true;
   const mantle = activity.item.flags[MODULE_ID].mantleOfResolve;
   if (mantle && activity.id === mantle.activate) return Number(actor?.getFlag?.(MODULE_ID, "freezing")) > 0;
   if (mantle && activity.id === mantle.pulse) return mantleOfResolveDice(actor) > 0;
-  if (activity.id === "HYyYEzjQxtbFtOSu") {
-    return !!actor?.effects?.some(effect => effectOriginUuid(effect) === activity.item.uuid &&
-      (effect.system?.type === "concentrating" || effect.statuses?.has?.("concentrating")) && liveWard(effect));
-  }
+  if (activity.id === "HYyYEzjQxtbFtOSu" || activity.id==="DarkVortexAbsorb") return concentrating237(actor,activity.item);
   if (["vvg0y1Ga9QXl6bXU", "nFOeof9kzI5eiJoZ"].includes(activity.id)) {
     const sunnyDay = actor?.items?.find(item => item.flags?.jjk5e?.reversal && baseName(item) === "Sunny Day");
     return !!sunnyDay && !!actor.effects?.some(effect => liveWard(effect) &&
@@ -1449,8 +1457,20 @@ function lapseBlueMoveAllowed(actor, activity) {
       effect.flags?.dnd5e?.item?.id === item.id;
   });
 }
+function partialClaw237(act) {
+  return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
+}
+function clawCount237(actor) {
+  const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
+  return key && data?.key===key ? data.count : 0;
+}
+function clawLimit237(actor) {
+  const level=characterLevel(actor);
+  return 1+Number(level>=6)+Number(level>=11);
+}
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
+  if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor))) return false;
   if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
@@ -2003,6 +2023,7 @@ function registerActivityHooks() {
     if (swapping && !selection) return;
     const transactional = ceTransactional(activity);
     if (transactional && !cePostOnce(activity, usageConfig, "activity", results?.message)) return;
+    if (!transactional && !firstUse237(actor,activity,results?.message)) return;
     if (!claimActivityResult(activity, usageConfig, results)) return;
     // Finish payment before opening domains or applying buffs.
     const maximum = maximumActivityPlan(actor, activity, usageConfig);
@@ -3965,6 +3986,10 @@ const FINISHING_DOMAINS = new Set();
  * token swap without a selection. Also run by the CE engine before it reserves CE.
  */
 function jjkConsumptionGate(activity, usageConfig) {
+  if (usageConfig?.jjkTravel237 && !validTravel237(activity?.actor??activity?.item?.actor,activity,usageConfig)) {
+    ui.notifications.warn(esFive()?"Revisa el destino y el alcance pagado.":"Check the destination and paid range.");
+    return false;
+  }
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!nailGateV6(actor,activity) || !sixGateV6(actor,activity,usageConfig)) return false;
@@ -4929,6 +4954,8 @@ function panelHTML(actor, tab = "combat") {
   const combat = `${ceBlock}${game.modules.get(MODULE_ID)?.api?.trackers?.panelSection?.(actor) ?? ""}
     <fieldset><legend>${t("Panel.Status")}</legend>
       <div class="jjk-row">
+        ${clawCount237(actor)?statusRow(true,"Partial Manifestation · "+clawCount237(actor)+"/"+clawLimit237(actor),null,"gold"):""}
+        ${infinity237(actor)?statusRow(true,"Infinity · 6",null,"gold"):""}
         ${statusRow(domainOpen(actor), t("Domain.Open"), "closeDomain")}
         ${statusRow(inBurnout(actor), t("Burnout.Name"), "clearBurnout", "danger")}
         ${statusRow(!!zone, zone ? `${t("Zone.Name")} ×${zoneStacks}` : t("Zone.Name"), "clearZone", "gold")}
@@ -6526,6 +6553,11 @@ async function setExpectation(actor, value) {
 }
 const jackpotEffectOf = (actor) => [...(actor?.effects ?? [])].find((e) => e.flags?.jjk5e?.jackpot && !e.disabled);
 /** Bet and multiplier rolls add +1 per 10 % expectation; On a Roll gives advantage after a jackpot. */
+function infinityRoll237(config) {
+  const a=config?.subject, actor=a?.actor??a?.item?.actor;
+  if (a?.id==="nh6GR34DTNeMkjI8" && a.item?.flags?.jjk5e?.technique==="Limitless" && infinity237(actor) && config.rolls?.[0]?.parts?.length)
+    config.rolls[0].parts[0]=String(config.rolls[0].parts[0]).replace(/^1d6\b/,"6");
+}
 function pachinkoPreRoll(config) {
   const activity = config?.subject;
   if (!pachinkoItem(activity) || !(activity.id === PACHINKO_BET || PACHINKO_MULTIPLIER.has(activity.id))) return;
@@ -6551,7 +6583,7 @@ function pachinkoAllowed(actor,act) {
   if (PACHINKO_JACKPOT_DICE.has(act.id) || act.id==="d995EM1EwEGI1PlX") return false;
   const event=actor.getFlag(MODULE_ID,"pachinkoEvent");
   if (act.id===PACHINKO_BET) return !event;
-  return !PACHINKO_MULTIPLIER.has(act.id) || [6,8,10,12].includes(Number(event?.die));
+  return !PACHINKO_MULTIPLIER.has(act.id) || ([6,8,10,12].includes(Number(event?.die)) && eventReady237(actor,event));
 }
 async function chooseMultiplierV6(actor,roll) {
   if (characterLevel(actor)<18 || !hasFeatureNamed(actor,"Luckiest Sorcerer Alive")) return roll.total;
@@ -6610,7 +6642,9 @@ async function startPachinkoEvent(actor, total) {
   await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t(`Pachinko.Event.${ev.key}`)} (${rounds})`, img: "icons/svg/clockwork.svg",
     duration: { rounds, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null, startTime: game.time?.worldTime ?? 0 },
     description: `<p>${t("Pachinko.EventHint", { die: ev.die })}</p>`, flags: { jjk5e: { pachinkoEvent: { key: ev.key, die: ev.die } } } })]);
-  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die });
+  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die, rounds,
+    opening:getDomain(actor)?.openingId, combat:game.combat?.started?game.combat.id:null,
+    round:game.combat?.round,turn:game.combat?.turn,time:game.time?.worldTime??0 });
   await chat(actor, `<p>🎰 <strong>${t(`Pachinko.Event.${ev.key}`)}</strong> — ${t("Pachinko.EventStart", { total, rounds, die: ev.die })}</p>`);
 }
 /** End of the event: the multiplier, then the jackpot dice re-rolled up to the multiplier (Rainbow: an automatic jackpot). */
@@ -8546,7 +8580,7 @@ function beginSweepingGravitySaves(workflow) {
   const profile = midiSweepingGravityProfile(workflow);
   if (!profile || !midiCEGuard(workflow) || SWEEPING_GRAVITY_SAVES.has(workflow)) return;
   const skipped = [];
-  for (const targets of [workflow.hitTargets, workflow.hitTargetsEC]) {
+  for (const targets of new Set([workflow.hitTargets, workflow.hitTargetsEC])) {
     if (!targets) continue;
     for (const token of [...(targets.documents ?? targets)]) {
       if (sweepingGravityFails(profile, token.actor)) {
@@ -11149,7 +11183,7 @@ Hooks.once("ready", () => {
     // Update options reach every client: the GM reads the HP before the hit in updateActor (Transfiguration).
     if (foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) options.jjk5eHpBefore ??= Number(actor.system?.attributes?.hp?.value) || 0;
   });
-  Hooks.on("dnd5e.preRollFormulaV2", (config) => { try { pachinkoPreRoll(config); } catch (err) { reportError("pachinko", err); } });
+  Hooks.on("dnd5e.preRollFormulaV2", (config) => { try { infinityRoll237(config); pachinkoPreRoll(config); } catch (err) { reportError("pachinko", err); } });
   Hooks.on("dnd5e.rollFormulaV2", (rolls, data) => { pachinkoAfterRoll(rolls, data?.subject).catch((err) => reportError("pachinko", err)); });
   Hooks.on("dnd5e.postUseActivity", (activity) => {
     if (!pachinkoItem(activity) || !(activity.id in PACHINKO_GAIN)) return;
@@ -11713,14 +11747,14 @@ function excludeDomainWardedTargets(workflow) {
   // Do not strip allied targets from explicitly healing, summoning, teleport or utility activities.
   const type=workflow.activity?.type;
   if(type && !["attack","save","damage"].includes(type)) return [];
-  const protectedTargets = (workflow.targets.documents??[...workflow.targets]).filter((tk) => domainGuaranteedTarget(workflow, tk) && domainWard(tk));
+  const protectedTargets = [...(workflow.targets.documents??workflow.targets)].filter((tk) => domainGuaranteedTarget(workflow, tk) && domainWard(tk));
   if (!protectedTargets.length) return [];
   const ids = new Set(protectedTargets.map((tk) => (tk?.document ?? tk)?.uuid).filter(Boolean));
   const exclude = (tk) => protectedTargets.includes(tk) || ids.has((tk?.document ?? tk)?.uuid);
   for (const key of ["targets", "hitTargets", "hitTargetsEC", "saves", "failedSaves", "applicationTargets", "effectTargets"]) {
     if (typeof workflow[key]?.has === "function" && typeof workflow[key]?.delete==="function") {
       // Midi TokenDocumentSets can include off-canvas documents invisible to their iterator.
-      for(const tk of (workflow[key].documents??[...workflow[key]])) if(exclude(tk)) workflow[key].delete(tk);
+      for(const tk of [...(workflow[key].documents??workflow[key])]) if(exclude(tk)) workflow[key].delete(tk);
     }
   }
   return protectedTargets;
@@ -17571,11 +17605,11 @@ async function promptTotalityPlan(actor) {
   });
 }
 
-const totalityDrafts = new WeakSet();
+const totalityDrafts = new Set();
 async function createTotalityDraft(message) {
   const request = message.flags?.jjk5e?.totalityDraft;
-  if (!isActiveGM() || optOn("totalityAlt") || !request || request.actor || totalityDrafts.has(message)) return false;
-  totalityDrafts.add(message);
+  if (!isActiveGM() || optOn("totalityAlt") || !request || request.actor || !message.uuid || totalityDrafts.has(message.uuid)) return false;
+  totalityDrafts.add(message.uuid);
   try {
     const owner = await fromUuid(request.actorUuid).catch(() => null);
     if (!owner?.items?.some(item => item.flags?.jjk5e?.totalityPlan)) return false;
@@ -17603,7 +17637,7 @@ async function createTotalityDraft(message) {
     await message.setFlag(MODULE_ID, "totalityDraft", { ...request, actor: doc.uuid });
     doc.sheet?.render(true);
     return true;
-  } finally { totalityDrafts.delete(message); }
+  } finally { totalityDrafts.delete(message.uuid); }
 }
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
@@ -20202,7 +20236,7 @@ function damageReactionsOf(actor) {
     const r = i.flags?.[MODULE_ID]?.damageReaction;
     if (!r?.formula || !i.system?.activities?.get?.(r.activity)) return false;
     // Dark Vortex's Absorb: only while the creature keeps concentrating on the vortex.
-    if (r.whileConcentrating && ![...(actor.concentration?.items ?? [])].some((x) => x?.id === i.id)) return false;
+    if (r.whileConcentrating && !concentrating237(actor,i)) return false;
     return true;
   });
 }
@@ -20245,7 +20279,7 @@ async function useDamageReaction(actorUuid, itemId, lost) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   const item = actor?.items?.get(itemId);
   const r = item?.flags?.[MODULE_ID]?.damageReaction;
-  if (!r || !(actor.isOwner || game.user.isGM)) return false;
+  if (!r || !(actor.isOwner || game.user.isGM) || (r.whileConcentrating && !concentrating237(actor,item))) return false;
   const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
   if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
@@ -21990,6 +22024,16 @@ function autoSelfEffectIds(activity) {
   // Three or more effects are a choice (Blessing of the Hydra: one resistance); dnd5e's tray keeps that choice.
   return ids.length && ids.length <= 2 ? ids : [];
 }
+function renewSelf237(effect) {
+  const update={disabled:false};
+  const duration=effect.duration;
+  if (duration?.seconds>0 || duration?.rounds>0 || duration?.turns>0) {
+    update["duration.startTime"]=game.time?.worldTime??0;
+    update["duration.startRound"]=game.combat?.started?game.combat.round:null;
+    update["duration.startTurn"]=game.combat?.started?game.combat.turn:null;
+  }
+  return update;
+}
 async function applyAutoSelfEffects(activity, message) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || midiActive() || !setting("autoSelfEffects")) return;
@@ -21999,14 +22043,17 @@ async function applyAutoSelfEffects(activity, message) {
   // dnd5e's own tray logic (concentration link, scaling, duration from the activity) when it is available.
   const Tray = globalThis.customElements?.get?.("effect-application");
   for (const effect of effects) {
-    if (Tray && message) {
+    if (Tray && message && typeof Tray.prototype?._applyEffectToActor==="function") {
       const tray = new Tray();
       tray.chatMessage = message;
       await tray._applyEffectToActor(effect, actor);
       continue;
     }
     const existing = actor.effects.find((e) => e.origin === activity.item.uuid && e.name === effect.name);
-    if (existing) { await existing.update({ disabled: false }); continue; }
+    if (existing) {
+      await existing.update(renewSelf237(effect));
+      continue;
+    }
     const data = effect.toObject?.() ?? structuredClone(effect);
     delete data._id;
     await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }]);
@@ -22567,7 +22614,32 @@ function bloodPlayerV6(actor,act) {
   return actor?.type==="character" && !game.user.isGM && act?.item?.flags?.jjk5e?.technique==="Blood Manipulation" &&
     !act.item.flags.jjk5e.gmGranted && !act.item.flags.jjk5e.copied && BLOOD_FORMS_V6.includes(act.id);
 }
+const postedUses237=new Set();
+function firstUse237(actor,act,message) {
+  if (!message?.uuid || !actor?.uuid || !act?.item?.flags?.jjk5e?.technique || !act.id) return true;
+  const key=JSON.stringify([actor.uuid,act.item.uuid??act.item.id,act.id,message.uuid]);
+  if (postedUses237.has(key)) return false;
+  postedUses237.add(key);
+  if (postedUses237.size>1024) postedUses237.delete(postedUses237.values().next().value);
+  return true;
+}
+function infinity237(actor) {
+  const data=actor?.getFlag?.(MODULE_ID,"infinitySix237"),c=game.combat;
+  return !!(data && c?.started && data.id===c.id && (data.round===c.round && c.turn>=data.turn ||
+    data.round+1===c.round && c.turn<data.turn) && activeEffectNamed(actor,"Infinity"));
+}
+function eventReady237(actor,event) {
+  const c=game.combat;
+  if (!event?.rounds || !domainOpen(actor) || getDomain(actor)?.openingId!==event.opening) return true;
+  if (event.combat && c?.started && event.combat===c.id) {
+    const diff=c.round-event.round;
+    return diff>event.rounds || (diff===event.rounds && c.turn>=event.turn);
+  }
+  return (game.time?.worldTime??0)>=event.time+6*event.rounds;
+}
 function sixGateV6(actor,act,usage) {
+  if (actor && partialClaw237(act) && (hasManifestedSpirit(actor) || clawCount237(actor)>=clawLimit237(actor))) return false;
+  if (actor && act?.id==="YgXQZUcwA6N7kZuc" && actor.effects?.some?.(e=>e.flags?.jjk5e?.voidStepsInvisible && liveWard(e))) return false;
   if (actor && !pachinkoAllowed(actor,act)) return false;
   if (actor && !travelRangeV6(actor,act,usage)) return false;
   if (!actor || !act?.item?.flags?.jjk5e?.technique) return true;
@@ -22658,6 +22730,10 @@ function prepareSixV6(act,usage) {
       ui.notifications.warn("Gavel Improvements · Enlarged Gavel");
       return false;
     }
+    if (f.technique==="Limitless" && ["JwvU7XUNyvApOkhe","QdXYPPF95EqhZQSF"].includes(act.id) && actor.isOwner && original?.use && !usage?.jjkTravel237 && globalThis.canvas?.scene?.grid?.type===1) {
+      prepareTravel237(actor,original,usage).catch(err=>reportError("Teleportation",err));
+      return false;
+    }
     const mode=act.id==="YcdY6qSwX3tuOvYg"?"slam":bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
       PUNCH_V6.has(act.id)?"punch":act.id==="QAL2FXDt3LBc2P1d"?"metal":
       act.id===PACHINKO_BET && actor.getFlag?.(MODULE_ID,"pachinkoOnARoll")?"luck":null;
@@ -22712,28 +22788,63 @@ function travelOffsetV6(scene,docs,x,y,feet) {
   return moves.every((m,i)=>docs[i].isOwner && docs[i].parent===scene && bounds.contains(m.x,m.y) &&
     bounds.contains(m.x+docs[i].width*size-0.01,m.y+docs[i].height*size-0.01))?moves:null;
 }
-async function moveLimitlessV6(actor,act,usage) {
-  const max=10*(1+Number(usage?.scaling??0));
+function travelDocs237(actor,act) {
   const source=actor.token?.object ?? actorToken(actor);
   const targets=[...(game.user?.targets??[])];
   const pair=act.id==="QdXYPPF95EqhZQSF";
   const docs=[...new Set((targets.length<(pair?2:1)?[source,...targets]:targets).map(t=>t?.document))];
+  return docs.length===(pair?2:1)?docs:[];
+}
+function validTravel237(actor,act,usage,checkBudget=true) {
+  const plan=usage?.jjkTravel237;
+  if (!plan || plan.manual) return true;
+  const docs=travelDocs237(actor,act),scene=globalThis.canvas?.scene;
+  return scene?.id===plan.scene && docs.length===plan.start.length && docs.every((d,i)=>d?.id===plan.start[i].id &&
+    d?.x===plan.start[i].x && d?.y===plan.start[i].y) && !!travelOffsetV6(scene,docs,plan.dx,plan.dy,
+      checkBudget?10*(1+Number(usage.scaling??0)):Infinity);
+}
+async function prepareTravel237(actor,act,usage) {
+  if (SIX_PENDING.has(actor)) return;
+  SIX_PENDING.add(actor);
+  try {
+  const docs=travelDocs237(actor,act);
   const scene=globalThis.canvas?.scene;
-  const manual=()=>ui.notifications.info("Teleportation · "+max+" ft · "+(esFive()?"Movimiento manual por el GM":"GM moves tokens manually"));
-  if (scene?.grid?.type!==1 || docs.length!==(pair?2:1) || docs.some(d=>!d?.isOwner || d.parent!==scene)) return manual();
-  const start=docs.map(d=>[d.x,d.y]);
+  const manual=()=>act.use({...usage,jjkTravel237:{manual:true}},{configure:true},{});
+  if (scene?.grid?.type!==1 || !docs.length || docs.some(d=>!d?.isOwner || d.parent!==scene)) return manual();
+  const start=docs.map(d=>({id:d.id,x:d.x,y:d.y}));
   const pick=await foundry.applications.api.DialogV2.prompt({
-    classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title:"Teleportation · "+max+" ft" },rejectClose:false,
-    content:"<p>"+docs.map(d=>esc(d.name)).join(", ")+"</p><p>"+(esFive()?"Con consentimiento y destino libre, indica casillas. Derecha y abajo son positivas. Cierra para mover manualmente. La EM ya se gastó.":"Confirm consent and a clear destination. Enter squares, positive right/down. Close for manual movement. CE already spent.")+'</p><label>X <input type="number" name="dx" value="0"></label><label>Y <input type="number" name="dy" value="0"></label>',
+    classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title:"Teleportation" },rejectClose:false,
+    content:"<p>"+docs.map(d=>esc(d.name)).join(", ")+"</p><p>"+(esFive()?"Con consentimiento y destino libre, indica casillas. Derecha y abajo son positivas. Usa 0,0 para movimiento manual. Cerrar cancela sin gasto.":"Confirm consent and a clear destination. Enter squares, positive right/down. Use 0,0 for manual movement. Close to cancel without spending CE.")+'</p><label>X <input type="number" name="dx" value="0"></label><label>Y <input type="number" name="dy" value="0"></label>',
     ok:{callback:(_e,b)=>[b.form.elements.dx.valueAsNumber,b.form.elements.dy.valueAsNumber]}
   });
   if (!pick) return;
-  if (scene!==globalThis.canvas.scene || docs.some((d,i)=>d.x!==start[i][0] || d.y!==start[i][1])) return manual();
-  const moves=travelOffsetV6(scene,docs,pick[0],pick[1],max);
-  if (!moves) return manual();
+  if (pick[0]===0 && pick[1]===0) return await manual();
+  const next={...usage,jjkTravel237:{scene:scene.id,start,dx:pick[0],dy:pick[1]}};
+  if (!validTravel237(actor,act,next,false)) return ui.notifications.warn(esFive()?"Destino inválido.":"Invalid destination.");
+  const distance=canvas.grid.measurePath([{x:start[0].x,y:start[0].y},{x:start[0].x+pick[0]*scene.grid.size,y:start[0].y+pick[1]*scene.grid.size}]).distance;
+  const step=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?3.048:10;
+  next.scaling=Math.max(0,Math.ceil(distance/step-0.000001)-1);
+  return await act.use(next,{configure:true},{});
+  } finally { SIX_PENDING.delete(actor); }
+}
+async function moveLimitlessV6(actor,act,usage) {
+  const plan=usage?.jjkTravel237;
+  if (!plan || plan.manual) return;
+  if (!validTravel237(actor,act,usage)) return ui.notifications.warn(esFive()?"Las fichas cambiaron. Resuelve el movimiento con el GM.":"Tokens changed. Resolve movement with the GM.");
+  const scene=canvas.scene;
+  const moves=travelOffsetV6(scene,travelDocs237(actor,act),plan.dx,plan.dy,10*(1+Number(usage.scaling??0)));
   await scene.updateEmbeddedDocuments("Token",moves,{animate:false,teleport:true});
 }
 async function commitSixV6(actor,act,usage) {
+  if (partialClaw237(act) && reactionTurnKey()) {
+    const count=clawCount237(actor)+1;
+    await actor.setFlag(MODULE_ID,"partialClaws237",{key:reactionTurnKey(),count});
+    ui.notifications.info("Partial Manifestation · "+count+"/"+clawLimit237(actor));
+  }
+  if (act.id==="ZJCylOjU0rD0bJAx" && act.item?.flags?.jjk5e?.technique==="Limitless" && game.combat?.started) {
+    const {id,round,turn}=game.combat;
+    await actor.setFlag(MODULE_ID,"infinitySix237",{id,round,turn});
+  }
   if (act.item?.flags?.jjk5e?.technique==="Limitless" && ["JwvU7XUNyvApOkhe","QdXYPPF95EqhZQSF"].includes(act.id))
     return moveLimitlessV6(actor,act,usage);
   if (act.id==="sqZU5kXKLOuvCqF4" || act.id==="WSkfhE5kG2RIjgJf") {
