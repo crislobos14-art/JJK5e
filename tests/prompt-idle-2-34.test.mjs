@@ -222,6 +222,14 @@ test("Reserve prefers explicit targets, deduplicates linked tokens and accepts o
   assert.deepEqual(choose(tokens(caster),tokens(caster,pc)),[pc]);
   assert.deepEqual(choose(tokens(npc,npc),tokens(pc)),[npc]);
   assert.deepEqual(choose(tokens(alive),tokens(pc)),[alive]);
+  assert.deepEqual(choose([],tokens(pc,pc)),[pc]);
+  assert.deepEqual(choose([],tokens(caster,pc,pc)),[pc]);
+  assert.deepEqual(choose([],tokens(pc,pc,npc)),[]);
+  assert.deepEqual(choose(tokens(alive),tokens(pc,pc)),[alive]);
+  for (const value of [null, "", false, undefined]) {
+    const unknown={uuid:pc.uuid,system:{attributes:{hp:{value}}}};
+    assert.deepEqual(choose([],tokens(unknown)),[]);
+  }
   assert.deepEqual(choose([],tokens(pc,npc)),[]);
   assert.deepEqual(choose([],tokens(alive)),[]);
   assert.deepEqual(choose([],tokens(caster)),[]);
