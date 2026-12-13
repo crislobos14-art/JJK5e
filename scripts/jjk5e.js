@@ -1885,6 +1885,7 @@ function scheduleInstantAreaCleanup(activity, uuids, delay, cardUuid) {
 
 // A placement can arrive with the native result, while Midi finishes later.
 const placedAreas274 = new WeakMap();
+const placedByCard274 = new Map();
 function areaUuids274(source) {
   const ids = new Set();
   function collect(value) {
@@ -1909,8 +1910,10 @@ function areaCard274(source) {
   return source?.itemCardUuid || source?.itemCard?.uuid || (source?.itemCardId ? "ChatMessage."+source.itemCardId : undefined);
 }
 function finishAreas274(workflow) {
-  const remembered = placedAreas274.get(workflow);
+  const key=areaCard274(workflow);
+  const remembered = placedAreas274.get(workflow) ?? placedByCard274.get(key);
   placedAreas274.delete(workflow);
+  if(key) placedByCard274.delete(key);
   if (!workflow || workflow.aborted || workflow.damageOnly || !instantAreaRoll(workflow.activity)) return;
   const ids=areaUuids274(workflow);
   const card=areaCard274(workflow) || remembered?.card;
@@ -1979,11 +1982,14 @@ function registerActivityHooks() {
     const workflow=usage?.workflow ?? results?.workflow;
     const ids=areaUuids274(results);
     const card=areaCard274(workflow) || results?.message?.uuid;
-    if (workflow && typeof workflow==="object") {
-      placedAreas274.set(workflow,{activity:activity.uuid,ids,card});
-    } else if (!workflow && !results?.message?.flags?.["midi-qol"]) {
-      scheduleInstantAreaCleanup(activity,ids,20000,card);
-    }
+    if (workflow || results?.message?.flags?.["midi-qol"]) {
+      const entry={activity:activity.uuid,ids,card};
+      if (workflow && typeof workflow==="object") placedAreas274.set(workflow,entry);
+      if(card && ids.size) {
+        placedByCard274.set(card,entry);
+        if(placedByCard274.size>128) placedByCard274.delete(placedByCard274.keys().next().value);
+      }
+    } else scheduleInstantAreaCleanup(activity,ids,20000,card);
   });
   Hooks.on("deleteCombat", combat => {
     ACTION_TURNS.delete(combat.id);
@@ -12225,7 +12231,13 @@ Hooks.once("ready", () => {
   });
 
   // Placed regions (Foundry v14) and the older measured templates: target the creatures inside, never the caster.
-  Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => { try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); } });
+  Hooks.on("dnd5e.postCreateMeasuredTemplate", (activity, created) => {
+    try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); }
+    // Some native placements arrive after postUseActivity and never appear in results.templates.
+    if (!midiActive() && instantAreaRoll(activity)) {
+      scheduleInstantAreaCleanup(activity,areaUuids274({templates:created}),20000);
+    }
+  });
   Hooks.on("dnd5e.createActivityTemplate", (activity) => {
     // Old templates are previews until placed: target once the template of this activity exists.
     if (!selfAreaActivity(activity)) return;

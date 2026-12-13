@@ -313,3 +313,7 @@ La ficha consulta los mismos requisitos de efectos y Pachinko que el uso. Las co
 ## Panel de campaña · [#217](https://github.com/crislobos14-art/JJK5e/issues/217)
 
 Se conserva la entrada gmTable y la mesa rápida en Combate. La vista de campaña lee los documentos del mundo y usa los administradores existentes. EXP modifica la experiencia de D&D 5e y Entrenar usa el refinamiento diario. Se muestran los registros existentes y un historial local acotado. El panel delega las reversiones en los motores de EM, Breakthroughs y actualización de objetos. [Guía](../docs/GM-DASHBOARD.md).
+
+## Áreas instantáneas · [#220](https://github.com/crislobos14-art/JJK5e/issues/220)
+
+El flujo nativo admite la colocación tardía. Con Midi-QOL se conservan las referencias por flujo o tarjeta hasta su resolución. La recuperación de regiones por escena exige la misma tarjeta y actividad. Nunca se eliminan en bloque por nombre o forma. Para restos antiguos, J → Limpiar áreas instantáneas exige selección del GM y una segunda verificación de origen.

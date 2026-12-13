@@ -151,17 +151,49 @@ test("Recover a missing reference only by matching the completed card and activi
  const {env,activity,area,finish,flush,deleted}=await setup();
  const linked=id=>({dnd5e:{activity:activity.uuid},"midi-qol":{itemCardUuid:"ChatMessage."+id}});
  const target=area("target",{flags:linked("A")});
- env.context.canvas.scene={regions:[target,area("older",{flags:linked("B")}),area("plain"),
-   area("clash",{flags:{...linked("A"),jjk5e:{clashZone:"zone"}}})]};
+ env.context.canvas={scene:{regions:[target,area("older",{flags:linked("B")}),area("plain"),
+   area("clash",{flags:{...linked("A"),jjk5e:{clashZone:"zone"}}})]}};
  await finish({itemCardId:"A"});await flush();
  assert.deepEqual(deleted,["target"]);
 });
 test("Manual cleanup requires a GM selection, and rechecks the area before removal",async()=>{
  const {env,area,deleted}=await setup();
  const keep=area("keep"),remove=area("remove"),changed=area("changed");
- env.context.canvas.scene=keep.parent;
+ env.context.canvas={scene:keep.parent};
  keep.parent.regions=[keep,remove,changed];
  env.context.foundry.applications.api.DialogV2.prompt=async()=>{changed.behaviors=[{}];return [1,2];};
  env.game.user.isGM=false;await env.jjk.clearInstantAreas274();assert.deepEqual(deleted,[]);
  env.game.user.isGM=true;await env.jjk.clearInstantAreas274();assert.deepEqual(deleted,["remove"]);
+});
+
+test("Dark and Light · all eight area activities from the pack, with and without Midi",async()=>{
+ const pack=JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json",import.meta.url))).documents;
+ const items=pack.filter(i=>i.flags?.jjk5e?.technique==="Dark and Light");
+ const instant=["DoKKYxnV31QiXUSk","dVjIsbJKfQ0R0yOC","OtKbgunrTjifi2uE","tW4lM8f36bJueMrg"];
+ for(const midi of [false,true]){
+  const {env,actor,area,flush,deleted}=await setup();
+  env.game.modules.get("midi-qol").active=midi;
+  let count=0;
+  for(const item of items)for(const [id,source] of Object.entries(item.system?.activities??{})){
+   if(!source.target?.template?.type)continue;
+   count++;
+   const activity={...source,id,item,actor,uuid:actor.uuid+".Item."+item._id+".Activity."+id};
+   const region=area(id,{flags:{dnd5e:{activity:activity.uuid,origin:"Scene.scene.Token.Kanata"}}});
+   await env.Hooks.run("dnd5e.postCreateMeasuredTemplate",activity,[region]);
+   if(midi){
+    const message={uuid:"ChatMessage."+id,flags:{"midi-qol":{}}};
+    await env.Hooks.run("dnd5e.postUseActivity",activity,{}, {message,regions:[region]});
+    await flush();
+    assert.deepEqual(deleted,[],"pending Midi rolls keep their region");
+   }
+  }
+  assert.equal(count,8);
+  if(midi)for(const item of items)for(const [id,source] of Object.entries(item.system?.activities??{})){
+   if(!source.target?.template?.type)continue;
+   const activity={...source,id,item,actor,uuid:actor.uuid+".Item."+item._id+".Activity."+id};
+   await env.Hooks.run("midi-qol.RollComplete",{activity,itemCardId:id});
+  }
+  await flush();
+  assert.deepEqual(deleted.sort(),instant.slice().sort());
+ }
 });
