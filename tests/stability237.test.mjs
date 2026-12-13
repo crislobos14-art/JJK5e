@@ -120,3 +120,17 @@ test("Midi domain filtering accepts sets of documents without mutating utility t
  assert.equal(j.excludeDomainWardedTargets({targets,activity:{type:"utility"}}).length,0);
  assert.equal(targets.documents.size,1);
 });
+
+test("Dark Vortex follow-ups require live concentration from the matching item or activity",async()=>{
+ const name="Dark Vortex (Reversal)";
+ const {actor,j,act}=await setup(name);
+ for(const id of ["DarkVortexAbsorb","HYyYEzjQxtbFtOSu"]) {
+   const a=act(name,id);
+   actor.effects.clear();
+   assert.equal(j.reversalFollowUpAllowed(actor,a),false);
+   actor.effects.set("e",{origin:a.item.uuid+".Activity.z0ZuXBlsQJj8QDH1",statuses:new Set(["concentrating"])});
+   assert.ok(j.reversalFollowUpAllowed(actor,a));
+   actor.effects.get("e").disabled=true;
+   assert.equal(j.reversalFollowUpAllowed(actor,a),false);
+ }
+});

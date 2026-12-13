@@ -1419,15 +1419,22 @@ function reversalRequirements(actor, item) {
   return item.flags.jjk5e.gmGranted === true || (!reversalPrerequisite(actor) &&
     characterLevel(actor) >= (Number(item.flags.jjk5e.reversalLevel) || 1));
 }
+function concentrating237(actor,item) {
+  if (!item?.uuid) return false;
+  const effects=[...(actor?.effects??[])].filter(e=>{
+    const origin=effectOriginUuid(e);
+    return (origin===item.uuid || String(origin).startsWith(item.uuid+".Activity.")) &&
+      (e.system?.type==="concentrating" || e.statuses?.has?.("concentrating"));
+  });
+  if (effects.length) return effects.some(liveWard);
+  return [...(actor?.concentration?.items??[])].some(x=>x?.uuid===item.uuid || (item.id && x?.id===item.id));
+}
 function reversalFollowUpAllowed(actor, activity) {
   if (!activity?.item?.flags?.jjk5e?.reversal) return true;
   const mantle = activity.item.flags[MODULE_ID].mantleOfResolve;
   if (mantle && activity.id === mantle.activate) return Number(actor?.getFlag?.(MODULE_ID, "freezing")) > 0;
   if (mantle && activity.id === mantle.pulse) return mantleOfResolveDice(actor) > 0;
-  if (activity.id === "HYyYEzjQxtbFtOSu") {
-    return !!actor?.effects?.some(effect => effectOriginUuid(effect) === activity.item.uuid &&
-      (effect.system?.type === "concentrating" || effect.statuses?.has?.("concentrating")) && liveWard(effect));
-  }
+  if (activity.id === "HYyYEzjQxtbFtOSu" || activity.id==="DarkVortexAbsorb") return concentrating237(actor,activity.item);
   if (["vvg0y1Ga9QXl6bXU", "nFOeof9kzI5eiJoZ"].includes(activity.id)) {
     const sunnyDay = actor?.items?.find(item => item.flags?.jjk5e?.reversal && baseName(item) === "Sunny Day");
     return !!sunnyDay && !!actor.effects?.some(effect => liveWard(effect) &&
@@ -1449,6 +1456,17 @@ function lapseBlueMoveAllowed(actor, activity) {
     return origin === item.uuid || origin === `${item.uuid}.Activity.${item.flags.jjk5e.lapseBlue.maximum}` ||
       effect.flags?.dnd5e?.item?.id === item.id;
   });
+}
+function partialClaw237(act) {
+  return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
+}
+function clawCount237(actor) {
+  const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
+  return key && data?.key===key ? data.count : 0;
+}
+function clawLimit237(actor) {
+  const level=characterLevel(actor);
+  return 1+Number(level>=6)+Number(level>=11);
 }
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
@@ -20218,7 +20236,7 @@ function damageReactionsOf(actor) {
     const r = i.flags?.[MODULE_ID]?.damageReaction;
     if (!r?.formula || !i.system?.activities?.get?.(r.activity)) return false;
     // Dark Vortex's Absorb: only while the creature keeps concentrating on the vortex.
-    if (r.whileConcentrating && ![...(actor.concentration?.items ?? [])].some((x) => x?.id === i.id)) return false;
+    if (r.whileConcentrating && !concentrating237(actor,i)) return false;
     return true;
   });
 }
@@ -20261,7 +20279,7 @@ async function useDamageReaction(actorUuid, itemId, lost) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   const item = actor?.items?.get(itemId);
   const r = item?.flags?.[MODULE_ID]?.damageReaction;
-  if (!r || !(actor.isOwner || game.user.isGM)) return false;
+  if (!r || !(actor.isOwner || game.user.isGM) || (r.whileConcentrating && !concentrating237(actor,item))) return false;
   const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
   if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
@@ -22604,17 +22622,6 @@ function firstUse237(actor,act,message) {
   postedUses237.add(key);
   if (postedUses237.size>1024) postedUses237.delete(postedUses237.values().next().value);
   return true;
-}
-function partialClaw237(act) {
-  return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
-}
-function clawCount237(actor) {
-  const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
-  return key && data?.key===key ? data.count : 0;
-}
-function clawLimit237(actor) {
-  const level=characterLevel(actor);
-  return 1+Number(level>=6)+Number(level>=11);
 }
 function infinity237(actor) {
   const data=actor?.getFlag?.(MODULE_ID,"infinitySix237"),c=game.combat;

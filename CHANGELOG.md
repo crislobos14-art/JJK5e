@@ -1,5 +1,6 @@
 # Changelog
 ## 2.37.0 - Estabilidad de técnicas, EM y combate
+- Dark Vortex comprueba la concentración al reutilizar el vórtice o absorber daño desde la tarjeta. Reconoce tanto el objeto como su actividad de origen.
 - Partial Manifestation registra 1, 2 o 3 ataques en combate y cobra solo el primero por turno. El panel indica el contador. Infinity aplica el 6 sostenido hasta el turno siguiente con el efecto activo.
 - Teleportation permite elegir el destino antes del gasto en cuadrículas cuadradas y vuelve a validar el alcance al consumir. El modo manual se conserva para otras cuadrículas, círculos y fichas sin permisos.
 - Pachinko respeta la duración de los eventos nuevos mientras siga abierto el dominio. Void Steps evita duplicar invisibilidad activa.
