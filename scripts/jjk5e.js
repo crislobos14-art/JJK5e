@@ -531,6 +531,20 @@ Hooks.once("ready", () => {
   }
 });
 
+function pendingPools263(actors,poolFor=findPool) {
+  const seen=new Set(),pending=[];
+  for(const actor of actors){
+    const pool=poolFor(actor);
+    if(!pool || seen.has(pool.uuid??pool)) continue;
+    seen.add(pool.uuid??pool);
+    for(const x of ceLedger(pool)){
+      if(!["reserved","review"].includes(x?.state)) continue;
+      pending.push({actorUuid:x.actorUuid??actor.uuid,id:x.id,state:x.state,cost:x.cost,
+        created:x.created,nativeStarted:x.nativeStarted??null});
+    }
+  }
+  return pending;
+}
 function integrationReport(){
   if(!game.user.isGM) return null;
   const modules=["midi-qol","dae","lib-wrapper","times-up","sequencer","JB2A_DnD5e","autoanimations","tokenmagic","fxmaster","token-action-hud-core","token-action-hud-dnd5e","socketlib",
@@ -544,8 +558,7 @@ function integrationReport(){
   }
   return {foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
     dependencies:modules.map(id=>({id,active:!!game.modules.get(id)?.active,version:game.modules.get(id)?.version??null})),
-    ...ceDiagnostics(null),pending:engineActors().flatMap(a=>ceLedger(findPool(a)).filter(x=>["reserved","review"].includes(x.state))
-      .map(x=>({actorUuid:a.uuid,id:x.id,state:x.state,cost:x.cost,created:x.created,nativeStarted:x.nativeStarted??null}))),
+    ...ceDiagnostics(null),pending:pendingPools263(engineActors()),
     limitations:["Runtime detection is not a compatibility certification","Unverified resumed Midi workflows remain blocked"]};
 }
 async function showIntegrationDiagnostics(){
@@ -554,7 +567,7 @@ async function showIntegrationDiagnostics(){
   const actorName=(uuid)=>{ try { return fromUuidSync(uuid)?.name ?? uuid; } catch { return uuid; } };
   const row=(k,v,cls="")=>`<tr class="${cls}"><td class="name">${k}</td><td>${v}</td></tr>`;
   const deps=report.dependencies.map(d=>row(esc(d.id),`<span class="jjk-chip ${d.active?"on":""}">${t(d.active?"Diag.Active":"Diag.Inactive")}</span> ${esc(d.version??"—")}`,d.active?"pos":"neg")).join("");
-  const choices=pending.slice(0,100).map((r,i)=>`<option value="${i}">${esc(actorName(r.actorUuid))} — ${esc(t(`Diag.State.${r.state}`))} — ${r.cost} ${t("CE.Short")}</option>`).join("");
+  const choices=pending.map((r,i)=>`<option value="${i}">${esc(actorName(r.actorUuid))} · ${esc(String(r.id))} — ${esc(t(`Diag.State.${r.state}`))} — ${esc(String(r.cost))} ${t("CE.Short")}</option>`).join("");
   const info=`<table class="jjk-rep jjk-diag"><thead><tr><th>${t("Diag.Item")}</th><th>${t("Diag.Value")}</th></tr></thead><tbody>
     ${row("Foundry",esc(report.foundry??"—"))}${row("D&amp;D 5e",esc(report.dnd5e??"—"))}${deps}
     ${row(t("Diag.Transactional"),`<span class="jjk-chip ${report.transactional?"on":""}">${t(report.transactional?"Diag.On":"Diag.Off")}</span>`)}
@@ -569,8 +582,14 @@ async function showIntegrationDiagnostics(){
     ok:{callback:(_e,b)=>({index:Number(b.form.elements.tx.value),decision:b.form.elements.decision.value})}});
   if(!answer||!["commit","refund"].includes(answer.decision)||!pending[answer.index])return false;
   const rec=pending[answer.index],actor=await domainActor(rec.actorUuid);
-  if(!actor||!await confirmDialog(t("Diag.ConfirmTitle"),`<p>${t(answer.decision==="refund"?"Diag.Refund":"Diag.Commit")} — ${rec.cost} ${t("CE.Short")}. ${t("Diag.ConfirmHint")}</p>`))return false;
-  return reconcileCE(actor,rec.id,answer.decision==="refund");
+  if(!actor||!await confirmDialog(t("Diag.ConfirmTitle"),`<p>${t(answer.decision==="refund"?"Diag.Refund":"Diag.Commit")} — ${esc(actorName(rec.actorUuid))} · ${esc(String(rec.id))} · ${esc(String(rec.cost))} ${t("CE.Short")}. ${t("Diag.ConfirmHint")}</p>`))return false;
+  const live=ceLedger(findPool(actor)).find(x=>x?.id===rec.id);
+  if (!live || live.state!==rec.state || live.created!==rec.created || live.cost!==rec.cost ||
+      (live.nativeStarted??null)!==rec.nativeStarted) {
+    ui.notifications.warn(game.i18n.lang.startsWith("es")?"La reserva cambió. Revisa el diagnóstico.":"Reservation changed. Recheck diagnostics.");
+    return false;
+  }
+  return reconcileCE(actor,rec.id,answer.decision==="refund",rec);
 }
 function ceDiagnostics(actor){
   const types=Object.entries(CONFIG.DND5E?.activityTypes??{}).filter(([,cfg])=>typeof cfg.documentClass?.prototype?.consume==="function").map(([key])=>key);
@@ -582,9 +601,9 @@ function ceDiagnostics(actor){
     libWrapper:!!globalThis.libWrapper?.register,gm:!!(game.users.activeGM||game.user.isGM),
     pending:ceLedger(findPool(actor)).filter(x=>["reserved","review"].includes(x.state))};
 }
-async function reconcileCE(actor,id,refund){
+async function reconcileCE(actor,id,refund,expected){
   if(!game.user.isGM) return false;
-  return ceAuthorityRequest("settle",{actorUuid:actor.uuid,id,refund});
+  return ceAuthorityRequest("settle",{actorUuid:actor.uuid,id,refund,expected});
 }
 function ceDiscountFactor(actor) {
   if (!actor) return 1;
@@ -1369,12 +1388,16 @@ function reactionStamp252(actor) {
   if (!c?.started) return null;
   return [c.id,reactionCycle(actor)??c.round].join(":");
 }
+function midiReactionUsed261(actor) {
+  try { return globalThis.MidiQOL?.hasUsedReaction?.(actor) === true; }
+  catch { return true; }
+}
 function reactionSpent(actor, { recheck = false } = {}) {
   const cycle = reactionCycle(actor);
   const local = cycle !== null && COMBAT_REACTIONS.get(game.combat.id)?.get(actor.uuid) === cycle;
   const stamp=reactionStamp252(actor);
   return local || (!!stamp && actor?.getFlag?.("jjk5e","reactionCycle252")===stamp) ||
-    (!recheck && !!globalThis.MidiQOL?.hasUsedReaction?.(actor));
+    (!recheck && midiReactionUsed261(actor));
 }
 function recordReaction(actor) {
   const cycle = reactionCycle(actor);
@@ -1455,12 +1478,27 @@ function amberEconomy(actor) {
 function remainingAction(actor, state) {
   return !state.action || (state.actionsSpent || 1) < 1 + amberEconomy(actor).actions;
 }
+/** Attack slots in the current Attack action, or the next one when another action is available. */
+function attackBudget261(actor,state) {
+  if (!state) return null;
+  const max=1+extraAttacks(actor);
+  const spent=state.attacks||0;
+  const continuing=spent>0 && spent<max;
+  const blocked=state.full || state.gardenAction==="action";
+  let external=false;
+  if (!state.action && !continuing) {
+    try { external=globalThis.MidiQOL?.hasUsedAction?.(actor)===true; }
+    catch { external=true; }
+  }
+  const available=blocked || external ? 0 : continuing ? max-spent : remainingAction(actor,state) ? max : 0;
+  return {max,available};
+}
 function recordTurnActivity(activity, usage) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (usage?.consume?.action === false && !attackReplacement(activity) && !isClaimedDomainReaction(actor, activity)) return;
   if (activityReaction(actor, activity)) {
     recordReaction(actor);
-    if (isClaimedDomainReaction(actor, activity) && !globalThis.MidiQOL?.hasUsedReaction?.(actor)) {
+    if (isClaimedDomainReaction(actor, activity) && !midiReactionUsed261(actor)) {
       Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err => reportError("domain reaction", err));
     }
     return;
@@ -1573,10 +1611,7 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   }
   if (game.combat?.started && flags?.technique) {
     if (attackReplacement(activity) || (!midiActive() && state && !isFullTurn(activity))) {
-      if (attackReplacement(activity)) return !!state && !state.full &&
-        ((!state.action && !globalThis.MidiQOL?.hasUsedAction?.(actor)) ||
-          (state.action && remainingAction(actor, state)) ||
-          (state.attacks > 0 && state.attacks < 1 + extraAttacks(actor)));
+      if (attackReplacement(activity)) return (attackBudget261(actor,state)?.available ?? 0)>0;
       if (activationType === "bonus" && state.bonus &&
           (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus) return false;
       if (activationType === "action" && !remainingAction(actor, state) &&
@@ -1603,6 +1638,7 @@ function combatInteractionState(actor) {
   };
   const pool = findPool(actor);
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
+    attacks: attackBudget261(actor,state),
     action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
     bonus: state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
@@ -1685,11 +1721,8 @@ function captureDamageReaction(actor, amount, updates, options) {
   if (!actor?.uuid || !(amount > 0) || !updates || !options || options.midiUndo) return;
   const hp = actor.system?.attributes?.hp;
   const before = { value: Number(hp?.value) || 0, temp: Number(hp?.temp) || 0 };
-  const lost = ["value", "temp"].some(field => {
-    const key = `system.attributes.hp.${field}`;
-    return Number(updates[key] ?? foundry.utils.getProperty(updates, key)) < before[field];
-  });
-  if (!lost) return;
+  const {loss}=healthChange253(actor,updates);
+  if (!loss.hp && !loss.temp) return;
   let hits = damageReactionHits.get(options);
   if (!hits) damageReactionHits.set(options, hits = new Map());
   hits.set(actor.uuid, before);
@@ -5518,7 +5551,7 @@ async function applySoulDamage(actor, amount, { untilRest = true, source = "" } 
     const total = injury.total + dmg;
     await setSoulInjury(actor, total, injury.lasting + (untilRest ? 0 : dmg));
     const hp = actor.system?.attributes?.hp ?? {};
-    const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+    const max = healthMax262(hp);
     if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
     await chat(actor, `<p><i class="fas fa-ghost"></i> ${t("Soul.Applied", { name: esc(actor.name), dmg, total, source: esc(source) })}</p>`);
     return total;
@@ -5588,7 +5621,7 @@ async function recoverBodyOnLongRest(actor, result) {
     pendingRestHealing.delete(result);
     if (!Number.isFinite(desired) || healingProhibited(actor, { natural: true })) return;
     const hp = actor.system?.attributes?.hp ?? {};
-    const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+    const max = healthMax262(hp);
     if (Math.min(desired, max) > Number(hp.value)) {
       await actor.update({ "system.attributes.hp.value": Math.min(desired, max) }, { isRest: true });
     }
@@ -11240,7 +11273,7 @@ function makeGMTableClass() {
       window: { title: "JJK 5e", icon: "fas fa-table-list", resizable: true }, position: { width: 560, height: "auto" },
       actions: {
         hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
-        hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(Number(a.system.attributes.hp.max) || 0, (Number(a.system.attributes.hp.value) || 0) + 1) })),
+        hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(healthMax262(a.system.attributes.hp), (Number(a.system.attributes.hp.value) || 0) + 1) })),
         ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
         review250: act(openReview250),
         open: act((a) => a.sheet?.render({ force: true }))
@@ -16727,8 +16760,10 @@ function midiFlanking() {
 /** dnd5e.preCalculateDamage: every damage application (Midi or the chat card) passes here. */
 function optionalDamage(actor, damages, options) {
   if (!actor || !Array.isArray(damages) || options?.only === "healing" || options?.originatingMessage?.system?.isHealing) return;
-  const harmful = damages.filter((d) => !["healing", "temphp"].includes(d.type) && Number(d.value) > 0);
+  const harmful = inversionParts(damages);
   if (!harmful.length) return;
+  const original=harmful.reduce((sum,d)=>sum+Number(d.value),0);
+  const applied=[];
   const notes = [];
   const sv = saveNatural(actor);
   if (sv && optOn("criticalSaves") && nowMs() - sv.at < 60000) {
@@ -16736,13 +16771,15 @@ function optionalDamage(actor, damages, options) {
     notes.push(t(sv.nat === 20 ? "Opt.CritSave.Twenty" : "Opt.CritSave.One"));
   }
   const take = kindEffect(actor, "takeHit");
-  if (take) {
+  if (liveWard(take)) {
+    applied.push(take);
     for (const d of harmful) d.value = Number(d.value) * 2;
     notes.push(t("Opt.TakeHit.Doubled"));
   }
   const clash = kindEffect(actor, "weaponClash");
-  if (clash) {
-    let pool = Number(clash.flags?.jjk5e?.clashTotal) || 0;
+  if (liveWard(clash)) {
+    let pool = Math.max(0,Number(clash.flags?.jjk5e?.clashTotal) || 0);
+    applied.push(clash);
     const psychicOK = !!clash.flags?.jjk5e?.psychic;
     for (const d of harmful) {
       if (d.type === "psychic" && !psychicOK) continue;
@@ -16753,19 +16790,26 @@ function optionalDamage(actor, damages, options) {
     if (pool > 0) notes.push(t("Opt.Clash.Overflow", { n: pool }));
   }
   // Damage previews (chat damage tray, Midi cards) also pass here: nothing is used up until the damage is applied.
-  if (notes.length) DAMAGE_PENDING.set(actor.uuid, notes); else DAMAGE_PENDING.delete(actor.uuid);
+  if (notes.length) {
+    const final=harmful.reduce((sum,d)=>sum+Number(d.value),0);
+    if (Number.isFinite(damages.amount)) damages.amount=Math.trunc(damages.amount+final-original);
+    DAMAGE_PENDING.set(actor.uuid,{notes,applied});
+  } else DAMAGE_PENDING.delete(actor.uuid);
 }
 
 const DAMAGE_PENDING = new Map();
 /** The damage was really applied: use up Critical Saves / Take the Hit / Clash and report them once. */
 async function consumeOptionalDamage(actor) {
-  const notes = DAMAGE_PENDING.get(actor?.uuid);
-  if (!notes) return;
+  const pending = DAMAGE_PENDING.get(actor?.uuid);
+  if (!pending) return;
+  const {notes,applied}=pending;
   DAMAGE_PENDING.delete(actor.uuid);
   SAVE_NATURALS.delete(actor.uuid);
   if (!actor.isOwner) return;
   if (actor.getFlag(MODULE_ID, "critSave")) await actor.unsetFlag(MODULE_ID, "critSave");
-  for (const kind of ["takeHit", "weaponClash"]) { const e = kindEffect(actor, kind); if (e) await safeDelete(e); }
+  for (const effect of applied) {
+    if (actor.effects.get(effect.id)===effect && liveWard(effect)) await safeDelete(effect);
+  }
   await chat(actor, `<p><strong>${esc(actor.name)}</strong>: ${notes.map(esc).join(" · ")}</p>`);
 }
 
@@ -18675,7 +18719,10 @@ function extraAttacks(actor) {
     if (m) n = Math.max(n, Number(m[1] ?? 1));
   }
   // Effects that add an attack to the Attack action (Projection Sorcery: +1 while active).
-  for (const e of actor?.effects ?? []) if (!e.disabled) n += Math.max(0, Number(e.flags?.jjk5e?.extraAttack) || 0);
+  for (const e of actor?.effects ?? []) {
+    const bonus=Number(e.flags?.jjk5e?.extraAttack);
+    if (liveWard(e) && Number.isSafeInteger(bonus) && bonus>0) n+=bonus;
+  }
   return n + amberEconomy(actor).attacks + Number(beatV6(actor) >= 7);
 }
 
@@ -20897,7 +20944,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const back = Math.max(0, Math.min(lostHP + lostTemp, Math.floor(roll.total)));
   const hpBack = Math.min(back, lostHP), tempBack = back - hpBack;
   const hp = actor.system?.attributes?.hp ?? {};
-  const max = Number(hp.effectiveMax ?? hp.max) || Infinity;
+  const max = healthMax262(hp);
   const upd = {};
   if (hpBack > 0) upd["system.attributes.hp.value"] = Math.min(max, (Number(hp.value) || 0) + hpBack);
   if (tempBack > 0) upd["system.attributes.hp.temp"] = (Number(hp.temp) || 0) + tempBack;
@@ -21013,7 +21060,7 @@ async function applyCrushLoss(actor, amount) {
     changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
     description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total } } });
   const hp = actor.system?.attributes?.hp ?? {};
-  const max = Math.max(0, (Number(hp.max) || 0) + (Number(hp.tempmax) || 0));
+  const max = healthMax262(hp);
   if (Number(hp.value) > max) await actor.update({ "system.attributes.hp.value": max });
   await chat(actor, `<p><i class="fas fa-compress"></i> ${t("CursedSpeech.Crushed", { name: esc(actor.name), n, total })}</p>`);
   return total;
@@ -22240,6 +22287,12 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   try { effect.updateSource?.({ "flags.jjk5e.rejectDC": originSaveDC(effect) }); } catch (err) { reportError("stillbirth colony", err); }
 });
 /** True when this applyDamage call heals or grants temporary hit points. */
+/** Prefer the prepared dnd5e cap, including zero. Older actors carry tempmax separately. */
+function healthMax262(hp) {
+  const prepared=hp?.effectiveMax;
+  if (prepared!=null && prepared!=="" && Number.isFinite(Number(prepared))) return Math.max(0,Number(prepared));
+  return Math.max(0,(Number(hp?.max)||0)+(Number(hp?.tempmax)||0));
+}
 function healthChange253(actor,updates) {
   const before=actor?.system?.attributes?.hp??{};
   const read=k=>{
@@ -22282,7 +22335,7 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
     if (total >= dc) {
       const hp=actor.system.attributes.hp;
-      if (delta.hp>0) writeHealth253(held,"value",Math.min(Number(hp.effectiveMax??hp.max??Infinity),Number(hp.value)+delta.hp));
+      if (delta.hp>0) writeHealth253(held,"value",Math.min(healthMax262(hp),Number(hp.value)+delta.hp));
       if (delta.temp>0) writeHealth253(held,"temp",Math.max(Number(hp.temp)||0,Number(held["system.attributes.hp.temp"]??held.system?.attributes?.hp?.temp)||0));
       return actor.update(held,{jjk5eHealingAccepted:true});
     }

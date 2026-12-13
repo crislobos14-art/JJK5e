@@ -1,4 +1,24 @@
 # Changelog
+## 2.63.0 - Reservas y recuperación de energía maldita
+- El diagnóstico agrupa los recursos compartidos y muestra el lanzador original. Identifica las reservas sin truncar el listado a 100.
+- Revalida cada decisión del DJ dentro de la cola. Los registros duplicados o sin fecha pasan a revisión. Se respeta el vencimiento de cada reserva.
+- Incluye las mejoras acumuladas desde 2.59.6. Falta validar la instalación en una copia de Foundry con dos jugadores.
+
+## 2.62.0 - Daño, defensas y curación
+- Unifica el máximo efectivo de PG para daño al alma, descanso, recuperación y ajustes de ficha. Respeta un límite de cero.
+- Las defensas opcionales actualizan el total de daño y omiten cambios de máximo, curación y PG temporales. No consumen efectos reemplazados o inactivos.
+
+## 2.61.0 - Economía de combate
+- El panel y los reemplazos de ataque comparten el cálculo de ataques disponibles. Se excluyen efectos vencidos, desactivados o suprimidos.
+- Las reacciones se comprueban por ciclo del combatiente. Si falla la consulta a Midi, se evita conceder una reacción adicional.
+
+## 2.60.0 - Diagnóstico multijugador
+- El autodiagnóstico del DJ comprueba respuestas y coincidencia de versiones con los clientes conectados. Menos de dos jugadores no acredita la prueba multijugador. No se usan respuestas para autorizar acciones.
+- El informe incluye las dependencias obligatorias. La comprobación de mesa real sigue pendiente.
+
+## 2.59.6 - Diagnóstico y estabilidad de mesa
+- Incluye las correcciones de #211 para requisitos obligatorios, recuperación del calendario, configuración de mesa y umbrales de Resonancia.
+
 ## 2.59.5 - Instalación de módulos de mesa
 - Foundry puede resolver once módulos obligatorios y sus dependencias al instalar desde el manifiesto. El conjunto elegido requiere Foundry 14.369 o superior y D&D 5e 6.1.x.
 - Las instalaciones nuevas usan Calendaria 1.1.3 para el calendario japonés sin Atlas. JJK conserva las instalaciones previas. Versiones posteriores de Calendaria pueden volver a solicitar Atlas.

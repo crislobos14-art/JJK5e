@@ -260,7 +260,7 @@ export function testCounts(results) {
 }
 export function testEnvironment(world) {
   if (!world?.modules?.get) return "";
-  const versions = [ID,"midi-qol","dae","times-up","quench"].map(id=>{
+  const versions = [...new Set([ID,"midi-qol","dae","times-up","quench",...Array.from(world.modules.get(ID)?.relationships?.requires?.values?.() ?? [],r=>r.id)])].map(id=>{
     const mod=world.modules.get(id);
     return id+" "+(mod?.active ? mod.version ?? "?" : "off");
   });
@@ -277,7 +277,70 @@ export function reportHtml(results) {
 export async function selfTest() {
   if (!isActiveGM()) { ui.notifications?.warn?.("JJK5e: the self-test runs on the active GM."); return null; }
   ui.notifications?.info?.("JJK5e: running the self-test…");
+  if (!probe260) probe260=runSelfTest260().finally(()=>{probe260=null;});
+  return probe260;
+}
+
+// Diagnostic packets never authorize actions. Compare the required stack without sending actor data.
+const channel260 = "module."+ID;
+let probe260 = null;
+export function stack260(world) {
+  const ids = [ID,...Array.from(world.modules.get(ID)?.relationships?.requires?.values?.() ?? [], r=>r.id)].sort();
+  return JSON.stringify([world.version,world.system?.id,world.system?.version,...ids.map(id=>{
+    const mod=world.modules.get(id);
+    return [id,mod?.active ? mod.version : null];
+  })]);
+}
+export function installProbe260(world) {
+  if (!world.socket?.on) return;
+  let last = null;
+  world.socket.on(channel260,packet=>{
+    if (packet?.type !== "jjk-probe-260" || typeof packet.nonce !== "string" || packet.nonce.length>64) return;
+    if (packet.gm !== world.users.activeGM?.id || world.user.isGM || last === packet.nonce) return;
+    last = packet.nonce;
+    world.socket.emit(channel260,{type:"jjk-reply-260",nonce:last,user:world.user.id,match:packet.stack===stack260(world)});
+  });
+}
+export async function probeClients260(world, timeout=3500) {
+  if (!world.user?.isGM || world.users?.activeGM?.id!==world.user.id) return null;
+  const players=new Set(world.users.filter(u=>u.active&&!u.isGM).map(u=>u.id));
+  if (!players.size || !world.socket?.off || !world.socket?.on || !world.socket?.emit) return null;
+  const nonce=globalThis.crypto?.randomUUID?.() ?? globalThis.foundry.utils.randomID(),stack=stack260(world);
+  const seen=new Set();
+  let different=0;
+  return new Promise((resolve,reject)=>{
+    const finish=()=>{
+      clearTimeout(timer);
+      world.socket.off(channel260,receive);
+      resolve({players:players.size,replies:seen.size,different});
+    };
+    const receive=packet=>{
+      if (packet?.type!=="jjk-reply-260" || packet.nonce!==nonce || typeof packet.match!=="boolean" ||
+          !players.has(packet.user) || seen.has(packet.user)) return;
+      seen.add(packet.user);
+      if (!packet.match) different++;
+      if (seen.size===players.size) finish();
+    };
+    const timer=setTimeout(finish,timeout);
+    world.socket.on(channel260,receive);
+    try {world.socket.emit(channel260,{type:"jjk-probe-260",gm:world.user.id,nonce,stack});}
+    catch(error){clearTimeout(timer);world.socket.off(channel260,receive);reject(error);}
+  });
+}
+async function runSelfTest260() {
   const results = await runBatches();
+  try {
+    const p=await probeClients260(game);
+    const title=game.i18n.lang.startsWith("es")?"Clientes conectados y versiones":"Connected clients and versions";
+    if (!p) results.push({title,ok:true,skipped:true});
+    else {
+      const ok=p.players===p.replies && !p.different;
+      const detail=game.i18n.lang.startsWith("es") ? "versiones diferentes" : "different versions";
+      results.push({title:title+" ("+p.replies+"/"+p.players+", "+detail+" "+p.different+")",ok,
+        skipped:ok && p.players<2,error:ok?"":title});
+    }
+  } catch(err) { results.push({title:"JJK5e client check",ok:false,error:String(err)}); }
+
   const {passed,failed,skipped} = testCounts(results);
   await ChatMessage.implementation.create({ content: reportHtml(results), whisper: ChatMessage.getWhisperRecipients?.("GM")?.map((u) => u.id) ?? [] });
   ui.notifications?.[failed ? "error" : skipped ? "warn" : "info"]?.(`JJK5e self-test: ${passed}/${results.length} passed, ${failed} failed, ${skipped} skipped.`);
@@ -294,4 +357,5 @@ Hooks.on("quenchReady", (quench) => {
 Hooks.once("ready", () => {
   const mod = game.modules.get(ID);
   if (mod?.api) mod.api.selfTest = selfTest;
+  installProbe260(game);
 });
