@@ -7207,8 +7207,9 @@ function builderDraft(input, fxNames = []) {
   if (spec.fxAs && !fxNames.includes(spec.fxAs)) throw Error("FX: " + String(spec.fxAs));
   out.fxAs = spec.fxAs || "";
   const seen = new Set(), slots = new Set();
-  for (const row of spec.features) {
-    const level = Number(row?.level);
+  for (const source of spec.features) {
+    const row = {activation:"action",damageType:"force",save:"con",range:30,area:0,ce:source?.type==="domain"?20:1,...source};
+    const level = Number(row.level);
     const slot = row?.slot ?? (row?.type==="domain" && out.earlyDomain && level===3 ? 18 : level);
     if (!TECHNIQUE_SLOTS.some(s=>s.level===slot) || slots.has(slot) ||
         level !== (slot===18 && out.earlyDomain && row.type==="domain" ? 3 : slot)) throw Error("Level / Nivel");
