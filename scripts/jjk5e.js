@@ -535,7 +535,10 @@ function integrationReport(){
   if(!game.user.isGM) return null;
   const modules=["midi-qol","dae","lib-wrapper","times-up","sequencer","JB2A_DnD5e","autoanimations","tokenmagic","fxmaster","token-action-hud-core","token-action-hud-dnd5e","socketlib",
     "quick-insert","combat-tracker-dock","monks-tokenbar","monks-enhanced-journal","forien-quest-log",
-    "item-piles","itempilesdnd5e","tidy5e-sheet","3ds-atlas","bg3-hud-core","bg3-hud-dnd5e","vision-5e","jb2a_patreon"];
+    "item-piles","itempilesdnd5e","tidy5e-sheet","bg3-hud-core","bg3-hud-dnd5e","vision-5e","jb2a_patreon"];
+  for (const dependency of game.modules.get(MODULE_ID)?.relationships?.requires?.values?.() ?? []) {
+    if (dependency.id && !modules.includes(dependency.id)) modules.push(dependency.id);
+  }
   for (const [id,m] of game.modules.entries?.() ?? []) {
     if (/system abstraction/i.test(m.title ?? "") && !modules.includes(id)) modules.push(id);
   }

@@ -4,7 +4,7 @@ import {createEnv} from "./harness/foundry-mock.mjs";
 import {midiVisualTargets} from "../scripts/jjk5e-compat.mjs";
 
 const mods = Object.fromEntries(Object.entries({
- "3ds-atlas":"1.7.6",autoanimations:"8.0.8","bg3-hud-core":"0.8.0",dae:"14.6.12",
+ autoanimations:"8.0.8","bg3-hud-core":"0.8.0",dae:"14.6.12",
  "lib-wrapper":"1.13.5.1","midi-qol":"14.7.3","monks-enhanced-journal":"14.02",
  sequencer:"4.3.2",socketlib:"v1.1.4","vision-5e":"3.2.3","mock-system": "1.1.1"
 }).map(([id,version])=>[id,{id,version,active:true,title:id==="mock-system"?"TheRipper93's System Abstraction":id}]));
@@ -59,4 +59,19 @@ test("Area placements defer to AA for the originating activity only",()=>{
   custom=false;place(zone,"remote");assert.equal(plays,0);
   place(zone,"local");assert.equal(plays,1);plays=0;
  }
+});
+
+test("GM diagnostics include every table requirement once, even when packages are missing",async()=>{
+ const env=createEnv();
+ await env.boot();
+ const {readFileSync}=await import("node:fs");
+ const manifest=JSON.parse(readFileSync(new URL("../module.json",import.meta.url)));
+ const required=new Set(manifest.relationships.requires);
+ env.game.modules.get("jjk5e").relationships={requires:required};
+ env.game.modules.set("calendaria",{active:true,version:"1.1.3"});
+ const report=env.jjk.integrationReport().dependencies;
+ for(const {id} of required) assert.equal(report.filter(m=>m.id===id).length,1,id);
+ assert.equal(report.find(m=>m.id==="calendaria").active,true);
+ assert.equal(report.find(m=>m.id==="beneos-module").active,false);
+ assert.equal(report.some(m=>m.id==="3ds-atlas"),false);
 });

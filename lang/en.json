@@ -1998,6 +1998,7 @@
       "Hint": "Enable JJK automation and transfiguration of PCs and NPCs at 0 HP. Where available, enable Beneos markers and create two private Calendaria notes. First setup sets the clock to April 3, 2027. Run between sessions."
     },
     "Health": {
+      "Required": "Active required modules",
       "Optional": "Active optional modules",
       "Missing": "Not installed",
       "Active": "Active",
@@ -2021,7 +2022,7 @@
       "Issue": {
         "midi-missing": {
           "Title": "Midi-QOL is not active",
-          "Detail": "Optional. JJK 5e runs on native D&D 5e: CE costs, turn effects, advantage and damage reduction flags and sure-hit are handled by the module. Enable Midi-QOL only if you want its full automation."
+          "Detail": "Enable Midi-QOL and DAE to complete the JJK 5e installation."
         },
         "dae-missing": {
           "Title": "DAE is not active",

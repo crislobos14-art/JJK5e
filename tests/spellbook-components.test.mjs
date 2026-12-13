@@ -207,13 +207,16 @@ test("preUse scales Locate Creature and applies variant requirements on the nati
   assert.deepEqual(env.errors, []);
 });
 
-test("optional module diagnostics handle a Foundry collection and absent or outdated modules", async () => {
+test("required and optional module diagnostics handle a Foundry collection and absent or outdated modules", async () => {
   globalThis.Hooks ??= { once() {}, on() {} };
   const { moduleInventory } = await import("../scripts/jjk-setup.mjs");
   const { relationships } = JSON.parse(readFileSync(new URL("../module.json", import.meta.url)));
   const modules = new Map([["midi-qol",{ active:true,version:"13.1" }],["dae",{ active:false,version:"14.6.11" }]]);
-  const rows = moduleInventory(new Set(relationships.recommends), modules);
-  assert.equal(rows.length, relationships.recommends.length);
+  const rows = moduleInventory(new Set(relationships.requires), modules);
+  assert.equal(rows.length, relationships.requires.length);
+  const optional = moduleInventory(new Set(relationships.recommends),modules);
+  assert.equal(optional.length,relationships.recommends.length);
+  assert.ok(optional.every(o=>!rows.some(r=>r.id===o.id)));
   assert.ok(rows.find(r => r.id === "midi-qol").below);
   assert.equal(rows.find(r => r.id === "dae").status,"Inactive");
   assert.equal(rows.find(r => r.id === "sequencer").status,"Missing");

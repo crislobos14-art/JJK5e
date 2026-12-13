@@ -1998,6 +1998,7 @@
       "Hint": "Activa las ayudas JJK y la transfiguración de PJ y PNJ a 0 PG. Si están disponibles, activa las marcas de Beneos y crea dos notas privadas en Calendaria. La primera instalación sitúa el reloj en el 3 de abril de 2027. Hazlo entre sesiones."
     },
     "Health": {
+      "Required": "Módulos obligatorios activos",
       "Optional": "Módulos opcionales activos",
       "Missing": "No instalado",
       "Active": "Activo",
@@ -2021,7 +2022,7 @@
       "Issue": {
         "midi-missing": {
           "Title": "Midi-QOL no está activo",
-          "Detail": "Opcional. JJK 5e funciona con D&D 5e nativo: el módulo se encarga de los costes de EM, los efectos por turno, las ventajas y la reducción de daño de los efectos, y el impacto garantizado. Activa Midi-QOL solo si quieres su automatización completa."
+          "Detail": "Activa Midi-QOL y DAE para completar la instalación de JJK 5e."
         },
         "dae-missing": {
           "Title": "DAE no está activo",

@@ -78,8 +78,8 @@ export function compatibilityIssues(env) {
   const on = (id) => !!env?.modules?.[id]?.active, ver = (id) => env?.modules?.[id]?.version ?? null;
   const out = [];
   const midi = on("midi-qol");
-  // Midi-QOL is optional: without it JJK 5e runs on native dnd5e (info only).
-  if (!midi) out.push({ id: "midi-missing", severity: "info" });
+  // Keep the native fallback for interrupted upgrades, but flag incomplete installations.
+  if (!midi) out.push({ id: "midi-missing", severity: "error" });
   if (midi && !on("dae")) out.push({ id: "dae-missing", severity: "error" });
   if (midi && versionAtLeast(ver("midi-qol"), "14.7") && !versionAtLeast(env?.dnd5e, "6.1")) out.push({ id: "midi-dnd5e-61", severity: "error", data: { midi: ver("midi-qol"), dnd5e: env?.dnd5e ?? "?" } });
   if (midi && on("dae") && versionAtLeast(ver("midi-qol"), "14.7.2") && !versionAtLeast(ver("dae"), "14.6.11")) out.push({ id: "dae-old", severity: "warn", data: { dae: ver("dae") ?? "?" } });
@@ -133,10 +133,10 @@ async function applyChanges(changes) {
 }
 
 /* ---- health checks (each finds one kind of problem and, when it can, fixes it) ---- */
-/** Read only the optional modules declared in this installed manifest. */
-export function moduleInventory(recommendations, modules) {
+/** Read one Foundry relationship collection without changing installed packages. */
+export function moduleInventory(dependencies, modules) {
   const rows = [];
-  for (const { id, compatibility } of recommendations?.values?.() ?? []) {
+  for (const { id, compatibility } of dependencies?.values?.() ?? []) {
     const mod = modules.get(id);
     const minimum = compatibility?.minimum;
     const version = mod?.version;
@@ -147,16 +147,18 @@ export function moduleInventory(recommendations, modules) {
   return rows;
 }
 
-function optionalModules() {
-  const rows = moduleInventory(game.modules.get(ID)?.relationships?.recommends, game.modules);
+function moduleSection(required) {
+  const relationships = game.modules.get(ID)?.relationships;
+  const rows = moduleInventory(required ? relationships?.requires : relationships?.recommends, game.modules);
   if (!rows.length) return "";
-  return `<details><summary>${t("Health.Optional")} (${rows.filter(r => r.status === "Active").length}/${rows.length})</summary>
+  const missing = required && rows.some(r => r.status !== "Active" || r.below);
+  return `<details${missing ? " open" : ""}><summary>${t(required ? "Health.Required" : "Health.Optional")} (${rows.filter(r => r.status === "Active").length}/${rows.length})</summary>
     <ul class="jjk-health-list">${rows.map(r => {
       const details = [t("Health." + r.status), r.version,
         r.minimum && t("Health.Minimum") + " " + r.minimum,
         r.verified && t("Health.Verified") + " " + r.verified,
         r.below && t("Health.Below")].filter(Boolean).map(esc).join(" · ");
-      return `<li class="jjk-health-row ${r.below ? "warn" : "info"}"><div><strong>${esc(r.id)}</strong><p>${details}</p></div></li>`;
+      return `<li class="jjk-health-row ${required && r.status !== "Active" ? "error" : r.below ? "warn" : "info"}"><div><strong>${esc(r.id)}</strong><p>${details}</p></div></li>`;
     }).join("")}</ul></details>`;
 }
 
@@ -252,7 +254,7 @@ function makeApps() {
           <div><strong>${esc(r.title)}</strong><p>${r.detail}</p></div>
           ${r.fix ? `<button type="button" data-action="fix" data-index="${i}">${esc(r.fix.label)}</button>` : ""}</li>`).join("")
         : `<li class="jjk-health-row ok"><i class="fas fa-circle-check" aria-hidden="true"></i><div><strong>${t("Health.AllGood")}</strong><p>${t("Health.AllGoodHint")}</p></div></li>`;
-      return `<section class="jjk-panel jjk-health"><ul class="jjk-health-list" aria-live="polite">${list}</ul>${optionalModules()}
+      return `<section class="jjk-panel jjk-health"><ul class="jjk-health-list" aria-live="polite">${list}</ul>${moduleSection(true)}${moduleSection(false)}
         <button type="button" data-action="table">${t("Table.Setup")}</button>
         <footer class="btns"><button type="button" data-action="setup"><i class="fas fa-sliders"></i> ${t("Setup.Title")}</button>
         <button type="button" class="jjk-primary" data-action="recheck"><i class="fas fa-rotate"></i> ${t("Health.Recheck")}</button></footer></section>`;
