@@ -2,7 +2,7 @@
   "JJK5E": {
     "Creativity": {
       "Title": "Creatividad técnica",
-      "Limit": "Elige hasta {n} opciones. En Hechizos, Sutil, Distante, Prolongada y Transmutada cuestan 1 EM adicional. Acelerada cuesta 2 EM adicionales.",
+      "Limit": "Elige hasta {n} opciones. Usa las actividades del rasgo o los botones de Hechizos. Potenciada y Certera se preparan antes de tirar y se pagan al repetir dados.",
       "Elements": {
         "acid": "Ácido",
         "cold": "Frío",
@@ -1995,6 +1995,7 @@
       "Manual": "Resuelve el efecto de la mentalidad según su tarjeta.",
       "Setup": "Configurar mesa JJK",
       "Apply": "Aplicar ajustes de mesa y calendario japonés",
+      "Tokyo": "Tokio · Calendario japonés",
       "CalendarUnavailable": "No se pudo preparar Calendaria. Revisa el módulo y sus permisos antes de reintentar. No se aplicaron los ajustes de combate.",
       "Hint": "Activa las ayudas JJK y la transfiguración de PJ y PNJ a 0 PG. Si están disponibles, activa las marcas de Beneos y crea dos notas privadas en Calendaria. La primera instalación sitúa el reloj en el 3 de abril de 2027. Hazlo entre sesiones."
     },
