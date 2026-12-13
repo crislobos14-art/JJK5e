@@ -7189,6 +7189,7 @@ function readBuilderForm(form) {
     if (m) (out.features[Number(m[1])] ??= {})[m[2]] = value;
     else out[el.name] = value;
   }
+  for (const f of out.features) if (f) f.slot = Number(f.level);
   if (out.earlyDomain) {
     const d = out.features.find((f) => f?.type === "domain" && Number(f.level) === 18);
     if (d) d.level = 3;
@@ -7197,7 +7198,47 @@ function readBuilderForm(form) {
   return out;
 }
 
-/** Create (or replace) the items of an original innate technique in the world Items folder. */
+function builderDraft(input, fxNames = []) {
+  const spec = typeof input === "string" ? JSON.parse(input) : input;
+  if (!spec || !Array.isArray(spec.features) || !spec.features.length || spec.features.length > TECHNIQUE_SLOTS.length ||
+      typeof spec.name !== "string" || !spec.name.trim() || (spec.schema != null && spec.schema !== 1))
+    throw Error("Invalid technique / Técnica inválida");
+  const out = {schema:1,name:spec.name.trim(),earlyDomain:spec.earlyDomain===true,fxAs:"",features:[]};
+  if (spec.fxAs && !fxNames.includes(spec.fxAs)) throw Error("FX: " + String(spec.fxAs));
+  out.fxAs = spec.fxAs || "";
+  const seen = new Set(), slots = new Set();
+  for (const source of spec.features) {
+    const row = {activation:"action",damageType:"force",save:"con",range:30,area:0,ce:source?.type==="domain"?20:1,...source};
+    const level = Number(row.level);
+    const slot = row?.slot ?? (row?.type==="domain" && out.earlyDomain && level===3 ? 18 : level);
+    if (!TECHNIQUE_SLOTS.some(s=>s.level===slot) || slots.has(slot) ||
+        level !== (slot===18 && out.earlyDomain && row.type==="domain" ? 3 : slot)) throw Error("Level / Nivel");
+    slots.add(slot);
+    const f = {slot,level};
+    for (const key of ["name","description","type","activation","dice","damageType","scaleMax","save"]) {
+      if (typeof (row[key]??"")!=="string") throw Error(key);
+      f[key]=(row[key]??"").trim();
+    }
+    if (!f.name || seen.has(f.name.toLowerCase())) throw Error("Name / Nombre: "+f.name);
+    seen.add(f.name.toLowerCase());
+    for (const [key,options] of Object.entries({
+      type:["attack","save","damage","heal","utility","passive","domain"],
+      activation:["action","bonus","reaction","special"],
+      damageType:"acid bludgeoning cold fire force lightning necrotic piercing poison psychic radiant slashing thunder".split(" "),
+      save:["str","dex","con","int","wis","cha"],scaleMax:["","ce","ce2","prof"]
+    })) if (!options.includes(f[key])) throw Error(f.name+" · "+key);
+    for (const key of ["ce","range","area"]) {
+      if (!/^\d+$/.test(String(row[key])) || !Number.isSafeInteger(Number(row[key]))) throw Error(f.name+" · "+key);
+      f[key]=Number(row[key]);
+    }
+    if (f.dice && !/^(?:[1-9]\d*)?d(?:4|6|8|10|12|20|100)$/i.test(f.dice)) throw Error(f.name+" · 2d8");
+    f.perCE=row.perCE===true;
+    out.features.push(f);
+  }
+  return out;
+}
+
+/** Create without replacing the items of an original innate technique in the world Items folder. */
 async function saveCustomTechnique(spec) {
   const items = buildTechniqueItems(spec);
   if (!items.length) return [];
@@ -7205,8 +7246,7 @@ async function saveCustomTechnique(spec) {
   let folder = game.folders?.find((f) => f.type === "Item" && f.name === BUILDER_FOLDER);
   if (!folder && Folder?.create) folder = await Folder.create({ name: BUILDER_FOLDER, type: "Item", color: "#4b0082" });
   const Item = docClass("Item");
-  const old = (game.items ?? []).filter((i) => i.flags?.jjk5e?.custom && i.flags.jjk5e.technique === spec.name);
-  if (old.length) await Item.deleteDocuments(old.map((i) => i.id));
+  if (builderConflict(spec)) throw Error("Duplicate technique / Técnica duplicada");
   return Item.createDocuments(items.map((i) => ({ ...i, folder: folder?.id ?? null })), { keepId: true });
 }
 
@@ -7214,22 +7254,44 @@ async function saveCustomTechnique(spec) {
  * Open the builder. With an actor, the new technique is also assigned to it (items added up to its level).
  * Follows the manual's guidelines: Lapse (1st), Lapse/Extension (3rd), Extension (6th), Maximum (11th), Domain (18th).
  */
-async function techniqueBuilder(actor = null) {
+function builderConflict(spec) {
+  const key = spec.name.trim().toLowerCase();
+  return (game.items ?? []).some(i=>i.flags?.jjk5e?.technique?.trim().toLowerCase()===key);
+}
+
+async function techniqueBuilder(actor = null, draft = {}) {
+  const es = game.i18n.lang.startsWith("es");
+  const fx = Object.keys(game.modules.get(MODULE_ID)?.api?.fx?.table?.techniques ?? {});
   if (!game.user.isGM && !game.user.can?.("ITEM_CREATE")) return ui.notifications.warn(t("Builder.NoPermission"));
   const content = `<div class="jjk-builder">
     <p class="notes">${t("Builder.Intro")}</p>
-    <div class="form-group"><label>${t("Builder.Name")}</label><input type="text" name="name" required></div>
-    <label><input type="checkbox" name="earlyDomain"> ${t("Builder.EarlyDomain")}</label>
+    <div class="form-group"><label>${t("Builder.Name")}</label><input type="text" name="name" value="${esc(draft.name??"")}"></div>
+    <label><input type="checkbox" name="earlyDomain" ${draft.earlyDomain?"checked":""}> ${t("Builder.EarlyDomain")}</label>
     ${(() => { const names = Object.keys(game.modules.get(MODULE_ID)?.api?.fx?.table?.techniques ?? {}).sort((a, b) => a.localeCompare(b));
       return names.length ? `<div class="form-group"><label>${t("Builder.FxAs")}</label><select name="fxAs"><option value="">${t("Builder.FxAuto")}</option>
-        ${names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select><p class="hint">${t("Builder.FxHint")}</p></div>` : ""; })()}
-    ${TECHNIQUE_SLOTS.map((slot, i) => builderRow(i, slot)).join("")}</div>`;
-  const spec = await foundry.applications.api.DialogV2.prompt({
+        ${names.map((n) => `<option value="${esc(n)}" ${draft.fxAs===n?"selected":""}>${esc(n)}</option>`).join("")}</select><p class="hint">${t("Builder.FxHint")}</p></div>` : ""; })()}
+    ${TECHNIQUE_SLOTS.map((slot, i) => builderRow(i, slot, draft.features?.find(f=>f.slot===slot))).join("")}
+    <label>${es?"Importar JSON en lugar del formulario":"Import JSON instead of form"}<textarea name="importJSON" rows="3">${esc(draft.importJSON??"")}</textarea></label></div>`;
+  const raw = await foundry.applications.api.DialogV2.prompt({
     window: { title: t("Builder.Title"), resizable: true }, classes: ["jjk5e-ui", "jjk5e-dialog"], position: { width: 640, height: 720 }, content, rejectClose: false,
-    ok: { label: t("Builder.Create"), callback: (event, button) => readBuilderForm(button.form) }
+    ok: { label: es?"Revisar":"Review", callback: (event, button) => readBuilderForm(button.form) }
   });
-  if (!spec?.name?.trim()) return null;
-  spec.name = spec.name.trim();
+  if (!raw) return null;
+  let spec;
+  try { spec = builderDraft(raw.importJSON?.trim() || raw,fx); }
+  catch (error) {
+    ui.notifications.warn(esc(error.message));
+    return techniqueBuilder(actor,raw);
+  }
+  if (raw.importJSON?.trim()) return techniqueBuilder(actor,spec);
+  const summary = spec.features.map(f=>`<li>${f.level} · ${esc(f.name)} · ${f.type} · ${f.ce} CE</li>`).join("");
+  const yes = await confirmDialog(t("Builder.Create"),`<strong>${esc(spec.name)}</strong><ul>${summary}</ul>
+    <label>${es?"Copiar JSON. Elige No para editar.":"Copy JSON. Choose No to edit."}<textarea readonly rows="6">${esc(JSON.stringify(spec,null,2))}</textarea></label>`);
+  if (!yes) return techniqueBuilder(actor,spec);
+  if (builderConflict(spec)) {
+    ui.notifications.warn(es?"Ya existe. Elige otro nombre.":"Already exists. Choose another name.");
+    return techniqueBuilder(actor,spec);
+  }
   const created = await saveCustomTechnique(spec);
   ui.notifications.info(t("Builder.Created", { name: spec.name, n: created.length }));
   if (actor?.isOwner) {

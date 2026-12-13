@@ -1,4 +1,8 @@
 # Changelog
+## 2.59.0 - Editor de técnicas originales
+- Permite revisar, editar y copiar JSON de una técnica antes de guardarla. Para reimportar, pega el JSON y pulsa Revisar. Usa otro nombre para crear una variante sin reemplazar la original.
+- Valida costes, alcance, dados, salvaciones, niveles y referencias visuales. Rechaza duplicados antes de escribir.
+
 ## 2.58.0 - Sealed Ink con navegación por teclado
 - Flechas, Inicio y Fin navegan los controles disponibles. El panel conserva los atajos del navegador y evita restaurar el foco sobre una vista reemplazada.
 - Omite redibujos del HUD durante la edición.
