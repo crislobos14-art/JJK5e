@@ -81,3 +81,45 @@ test("Resonance has strict thresholds and the pack agrees",async()=>{
   assert.deepEqual([10,11,25,26,50,51].map(v=>j.pieceV6(v,100)),["","Minor","Minor","Medium","Medium","Major"]);
   assert.match(pack.find(i=>i.name==="Resonance").flags.jjk5e.automationNotes,/>10% minor/);
 });
+
+test("Nail Projectile binds the free shot and single paid extension to this turn",async()=>{
+  const {actor,j,act,game}=await setup("Nail Projectile");
+  const [first,second,extend]=["fQhKGcKWsr5KPuJW","ztxMqkugIBCokWI3","bO7lAnBN7GBLgfJJ"].map(id=>act("Nail Projectile",id));
+  assert.equal(j.nailGateV6(actor,second),false);
+  j.nailRecordV6(actor,first);
+  assert.ok(j.nailGateV6(actor,second));
+  j.nailRecordV6(actor,second);
+  assert.equal(j.nailGateV6(actor,second),false);
+  j.nailRecordV6(actor,extend);
+  assert.equal(j.nailGateV6(actor,extend),false);
+  for(let n=0;n<2;n++){assert.ok(j.nailGateV6(actor,second));j.nailRecordV6(actor,second);}
+  assert.equal(j.nailGateV6(actor,second),false);
+  game.combat.turn++;
+  assert.equal(j.nailGateV6(actor,extend),false);
+});
+test("Resonance stacks maximum HP loss only at level 18, once per damage event",async()=>{
+  const {actor,j,act,addActor}=await setup("Resonance");
+  const target=addActor({});
+  const options={originatingMessage:{getAssociatedActivity:()=>act("Resonance","VT8exZluyW5keKBS")}};
+  await j.resonanceLossV6(target,6,options);
+  assert.equal(target.effects.size,0);
+  actor.system.details.level=18;
+  await j.resonanceLossV6(target,6,options);
+  await j.resonanceLossV6(target,6,options);
+  await j.resonanceLossV6(target,2,{...options});
+  assert.equal(j.kindEffect(target,"resonanceLoss").flags.jjk5e.loss,8);
+});
+test("Interjection expires on long rest and Run Away accounts for each additional target",async()=>{
+  const {actor,act,Hooks,j,game}=await setup("Interjection","Power of Words");
+  const word=act("Power of Words","2k2T3rPBNDGM0Tcw");
+  await actor.setFlag("jjk5e","interjectionWord",word.id);
+  let edits;
+  word.updateSource=data=>{edits=data;};
+  assert.equal(j.prepareFiveV6(word,{jjkInterjection:"bonus"}),true);
+  assert.equal(edits["activation.type"],"bonus");
+  game.user.targets=new Set([{},{}]);
+  assert.equal(j.jjkConsumptionGate(word,{scaling:0}),false);
+  assert.equal(j.jjkConsumptionGate(word,{scaling:1}),true);
+  await Hooks.run("dnd5e.restCompleted",actor,{longRest:true},{});
+  assert.ok(!actor.getFlag("jjk5e","interjectionWord"));
+});

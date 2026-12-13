@@ -1447,6 +1447,7 @@ function lapseBlueMoveAllowed(actor, activity) {
 }
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
+  if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
   if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
@@ -2039,6 +2040,7 @@ function registerActivityHooks() {
     }
     if (actor?.isOwner) {
       recordTurnActivity(activity, usageConfig);
+      nailRecordV6(actor,activity);
       if (activity.id === "6vfB7yNFal6DmnTZ" && reactionTurnKey()) marcadoV6.set(actor,reactionTurnKey());
     }
     if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
@@ -3958,6 +3960,7 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (!nailGateV6(actor,activity)) return false;
   if (activity?.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity) &&
       (game.user.targets?.size || 0) > 1 + Number(usageConfig?.scaling || 0)) {
@@ -22139,7 +22142,16 @@ function prepareFiveV6(act,usage) {
     ui.notifications.warn(esFive()?"Marcado ya se usó este turno.":"Marcado was used this turn.");
     return false;
   }
-  if (act.id==="1wNx9Qj41WZSGVIR") ui.notifications.info("Resonance · >10% Minor · >25% Medium · >50% Major");
+  if (!nailGateV6(actor,act)) {
+    ui.notifications.warn(esFive()?"Inicia Nail Projectile o compra dos clavos adicionales.":"Start Nail Projectile or pay for two more nails.");
+    return false;
+  }
+  if (act.id==="1wNx9Qj41WZSGVIR") {
+    const target=[...(game.user?.targets??[])][0]?.actor;
+    const hp=Number(target?.system?.attributes?.hp?.max);
+    const breaks=hp>0?[0.10,0.25,0.50].map(v=>Math.floor(v*hp)+1):[];
+    ui.notifications.info("Resonance · "+(breaks.length?"Minor ≥ "+breaks[0]+" · Medium ≥ "+breaks[1]+" · Major ≥ "+breaks[2]:">10% Minor · >25% Medium · >50% Major"));
+  }
   const limit=v6Scaling(actor,act);
   const edits={};
   if (limit!==null) {
@@ -22183,7 +22195,7 @@ function attackDiceV6(actor,collapse) {
   const last=lastAttackV6.get(actor);
   const attack=last && last.turn===reactionTurnKey() && last.act.item?.actor?.uuid===actor.uuid ? last.act : null;
   const list=shadowWeaponAttacks(actor,"damage");
-  const src=(collapse && list.find(a=>a.item?.system?.equipped)) || attack || list[0];
+  const src=attack || (collapse && list.find(a=>a.item?.system?.equipped)) || list[0];
   const roll=src?.getDamageConfig?.({isCritical:false})?.rolls?.[0];
   const part=src?.item?.system?.damage?.base;
   const formula=roll?.parts?.join(" + ") || (part?.denomination ? String(part.number||1)+"d"+part.denomination : "");
@@ -22208,9 +22220,9 @@ function damageFiveV6(config,actor) {
     first.options={...first.options,jjkFive:true};
     return;
   }
-  if (act.type!=="attack") return;
+  if (act.type!=="attack" || !actor.items?.some?.(i=>i.flags?.jjk5e?.technique==="Ratio")) return;
   const ratio=ratioV6.get(actor);
-  const golden=!!ownDomainSource(actor,"Domain Expansion: Golden Ratio");
+  const golden=!!actor.items?.some?.(i=>i.flags?.jjk5e?.technique==="Ratio") && !!ownDomainSource(actor,"Domain Expansion: Golden Ratio");
   if (golden || (ratio && ratio.turn===reactionTurnKey() && ratio.act.id===act.id && ratio.act.item.id===act.item?.id)) {
     config.isCritical=true;
     for (const roll of config.rolls) roll.options={...roll.options,isCritical:true};
@@ -22352,4 +22364,87 @@ Hooks.on("updateCombat",async(combat,delta)=>{
     if (current?.uuid && effect.flags?.jjk5e?.massSourceV6===current.uuid)
       await effect.update({...fxChanges(effChanges(effect).filter(c=>c.key!=="system.attributes.movement.all")),"flags.jjk5e.massSourceV6":null});
   }
+});
+
+const nailUsesV6=new WeakMap();
+function nailGateV6(actor,act) {
+  if (!["ztxMqkugIBCokWI3","bO7lAnBN7GBLgfJJ"].includes(act?.id) || !game.combat?.started) return true;
+  const state=nailUsesV6.get(actor);
+  return !!state && ownTurn(actor) && state.turn===reactionTurnKey() && state.item===act.item.id &&
+    (act.id==="ztxMqkugIBCokWI3"?state.left>0:!state.expanded);
+}
+function nailRecordV6(actor,act) {
+  if (!game.combat?.started || !actor || !act || act.item?.flags?.jjk5e?.technique!=="Straw Doll Technique") return;
+  if (act.id==="fQhKGcKWsr5KPuJW")
+    nailUsesV6.set(actor,{turn:reactionTurnKey(),item:act.item.id,left:1,expanded:false});
+  const state=nailUsesV6.get(actor);
+  if (!state || !nailGateV6(actor,act)) return;
+  if (act.id==="ztxMqkugIBCokWI3") state.left--;
+  if (act.id==="bO7lAnBN7GBLgfJJ") { state.left+=2; state.expanded=true; }
+}
+const appliedResonanceV6=new WeakSet();
+async function resonanceLossV6(target,amount,options) {
+  if (!(amount>0) || !target?.isOwner || !options || options.midiUndo || appliedResonanceV6.has(options)) return;
+  const act=(options.originatingMessage??options.origin)?.getAssociatedActivity?.();
+  if (!["VT8exZluyW5keKBS","Qa1h3NI1hPMathw8","j8a87WmNTdryOL0v"].includes(act?.id) ||
+      !(act.actor??act.item?.actor) || characterLevel(act.actor??act.item?.actor)<18) return;
+  appliedResonanceV6.add(options);
+  const previous=Number(kindEffect(target,"resonanceLoss")?.flags?.jjk5e?.loss)||0;
+  const loss=previous+Number(amount);
+  await setKindEffect(target,"resonanceLoss",{name:"Resonance (−"+loss+" HP)",img:act.item.img,
+    flags:{jjk5e:{loss}},changes:[{key:"system.attributes.hp.tempmax",mode:2,value:String(-loss),priority:20}]});
+}
+Hooks.on("dnd5e.applyDamage",(actor,amount,options)=>resonanceLossV6(actor,amount,options).catch(e=>reportError("Resonance",e)));
+const impactWorkflowsV6=new WeakSet();
+async function offerMassImpactV6(w) {
+  const act=w?.activity,actor=w?.actor??act?.item?.actor;
+  if (!actor?.isOwner || !w.isCritical || impactWorkflowsV6.has(w) || !midiCEGuard(w) ||
+      act?.type!=="attack" || act.attack?.type?.value==="ranged" || w.hitTargets?.size!==1) return;
+  const mass=virtualMassV6(actor);
+  if (!mass || !(act.attack?.type?.classification==="unarmed" ||
+      /^(unarmed strike|golpe sin armas)$/i.test(baseName(act.item)) ||
+      (characterLevel(actor)>=11 && act.attack?.type?.classification==="weapon"))) return;
+  const token=[...w.hitTargets][0];
+  const uuid=(token.document??token).uuid;
+  const amount=Math.max(0,Math.floor((Number(w.damageTotal)||0)/2));
+  const type=w.damageDetail?.[0]?.type ?? w.damageRolls?.[0]?.options?.type ?? "none";
+  if (!uuid || !token.actor) return;
+  impactWorkflowsV6.add(w);
+  const hint=esFive()?"DJ · Para la onda selecciona un objetivo a 5 pies del impacto.":"GM · Target one creature within 5 ft of the impact for the shockwave.";
+  const button=mass>=2 && amount?'<button type="button" data-mass-wave>CON · '+amount+'</button>':"";
+  await chat(actor,'<strong>Mass Impact · '+esc(token.actor.name)+'</strong><p>CON · '+jjkRollData(actor).cedc+'</p>'+
+    (button?'<p>'+hint+'</p>'+button:""),{flags:{jjk5e:{waveV6:{uuid,caster:actor.uuid,amount,type,dc:jjkRollData(actor).cedc}}}});
+}
+Hooks.on("midi-qol.RollComplete",w=>offerMassImpactV6(w).catch(e=>reportError("Mass Impact",e)));
+const pendingWaveV6=new Set();
+Hooks.on("renderChatMessageHTML",(msg,html)=>{
+  const wave=msg.flags?.jjk5e?.waveV6;
+  if (!wave) return;
+  const button=html?.querySelector?.("[data-mass-wave]");
+  if (!button) return;
+  button.disabled=!isActiveGM() || !!wave.used;
+  button.addEventListener("click",async e=>{
+    e.preventDefault();
+    if (!isActiveGM() || pendingWaveV6.has(msg.uuid) || msg.flags.jjk5e.waveV6.used) return;
+    pendingWaveV6.add(msg.uuid);
+    button.disabled=true;
+    try {
+      const token=await fromUuid(wave.uuid);
+      const source=await fromUuid(wave.caster);
+      const targets=[...game.user.targets];
+      const other=targets[0];
+      const mass=virtualMassV6(source);
+      if (!token?.actor || mass<2 || targets.length!==1 || !other?.actor || other.actor.uuid===token.actor.uuid ||
+          !tokenWithinFeet(token,other,5) || !Number.isSafeInteger(wave.amount) || wave.amount<1)
+        return ui.notifications.warn("Mass Impact · 1 "+(esFive()?"objetivo a 5 pies":"target within 5 ft"));
+      const save=await other.actor.rollSavingThrow({ability:"con",target:wave.dc});
+      const total=Number((Array.isArray(save)?save[0]:save)?.total);
+      if (!Number.isFinite(total)) return;
+      await msg.setFlag(MODULE_ID,"waveV6.used",other.actor.uuid);
+      if (total<wave.dc) await other.actor.applyDamage([{value:wave.amount,type:wave.type}]);
+    } finally {
+      pendingWaveV6.delete(msg.uuid);
+      button.disabled=!!msg.flags.jjk5e.waveV6.used;
+    }
+  });
 });
