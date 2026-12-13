@@ -156,6 +156,12 @@ export function summonerDead(actor) {
 
 /* ------------------------------------------------------------------ engine */
 
+export function matchesSummonToken(entry,token,owner,id="jjk5e") {
+  const identity=token?.flags?.[id]?.summon;
+  return !!token?.uuid && !!owner && !!entry?.id && entry.tokenUuid===token.uuid && identity?.id===entry.id &&
+    identity.summonerUuid===owner && (!entry.summonerUuid || entry.summonerUuid===owner);
+}
+
 export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spendCE, canPay = () => false, reportError }) {
   const ID = MODULE_ID;
   const QUERY = `${ID}.summon`;
@@ -256,7 +262,9 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
   async function summonerOfToken(tokenDoc) {
     const s = tokenDoc?.flags?.[ID]?.summon;
     const actor = s?.summonerUuid ? await fromUuid(s.summonerUuid).catch(() => null) : null;
-    return actor?.documentName === "Actor" ? { actor, s } : null;
+    if (actor?.documentName!=="Actor" || !tokenDoc.uuid) return null;
+    const entry=readRegistry(actor,ID).entries[s.id];
+    return matchesSummonToken(entry,tokenDoc,actor.uuid,ID)?{actor,s}:null;
   }
 
   /** Token deleted (dismissed, concentration ended, killed and removed…): record why. */
@@ -264,7 +272,8 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     const hit = await summonerOfToken(tokenDoc);
     if (!hit || !authority(hit.actor)) return;
     const hp = Number(tokenDoc.actor?.system?.attributes?.hp?.value);
-    await update(hit.actor, (reg) => summonTransition(reg, hit.s.id, Number.isFinite(hp) && hp <= 0 ? "destroyed" : "dismissed"));
+    await update(hit.actor, reg => matchesSummonToken(reg.entries[hit.s.id],tokenDoc,hit.actor.uuid,ID)
+      ? summonTransition(reg,hit.s.id,Number.isFinite(hp)&&hp<=0?"destroyed":"dismissed") : reg);
   }
   /** A summon dropped to 0 HP: destroyed (its token stays for the table to decide). */
   async function onSummonHP(actor) {
@@ -274,9 +283,20 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     const hp = Number(actor.system?.attributes?.hp?.value);
     const state = readRegistry(hit.actor, ID).entries[hit.s.id]?.state;
     // Healed back above 0 while its token is still there: it is out again (upkeep and expiry resume).
-    if (hp > 0 && state === "destroyed") return update(hit.actor, (r) => { r.entries[hit.s.id] = { ...r.entries[hit.s.id], state: "active", ended: null }; return r; });
+    if (hp > 0 && state === "destroyed") return update(hit.actor, r => {
+      const current=r.entries[hit.s.id];
+      if (current?.state==="destroyed" && matchesSummonToken(current,tokenDoc,hit.actor.uuid,ID))
+        r.entries[hit.s.id]={...current,state:"active",ended:null};
+      return r;
+    });
     if (!(hp <= 0) || state !== "active") return;
-    await update(hit.actor, (r) => summonTransition(r, hit.s.id, "destroyed"));
+    let changed=false;
+    await update(hit.actor, r=>{
+      if (r.entries[hit.s.id]?.state!=="active" || !matchesSummonToken(r.entries[hit.s.id],tokenDoc,hit.actor.uuid,ID)) return r;
+      changed=true;
+      return summonTransition(r,hit.s.id,"destroyed");
+    });
+    if (!changed) return;
     await chat(hit.actor, `<p><i class="fas fa-skull" aria-hidden="true"></i> ${esc(t("Summon.Destroyed", { name: tokenDoc.name }))}</p>`);
   }
 
@@ -340,7 +360,11 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       if (!s?.id) continue;
       const owner = s.summonerUuid ? fromUuidSync?.(s.summonerUuid) : null;
       if (!owner) out.push({ kind: "orphanToken", token: tk, entry: s });
-      else if (!readRegistry(owner, ID).entries[s.id]) out.push({ kind: "unrecorded", token: tk, actor: owner, entry: s });
+      else {
+        const entry=readRegistry(owner, ID).entries[s.id];
+        if(!entry) out.push({ kind:"unrecorded",token:tk,actor:owner,entry:s });
+        else if(!matchesSummonToken(entry,tk,owner.uuid,ID)) out.push({kind:"duplicateIdentity",token:tk,actor:owner,entry:s});
+      }
     }
     return out;
   }

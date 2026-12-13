@@ -1,4 +1,7 @@
 # Changelog
+## 2.55.0 - Identidad de invocaciones y copias
+- El registro de invocaciones comprueba la identidad del token antes de retirarlo, destruirlo o restaurarlo. Las copias con identidad repetida se muestran en el diagnóstico sin borrarlas automáticamente. Se evita reactivar una fusión retirada durante una actualización de vida.
+
 ## 2.54.0 - Escalado de técnicas y reversals
 - Al actualizar automatizaciones se conserva el escalado de todas las tablas de daño. La progresión de Laser Light por EM solo se aplica a las actividades que la admiten. Las tarjetas de mantenimiento de Dark Vortex vuelven a comprobar la concentración al tirar daño.
 
