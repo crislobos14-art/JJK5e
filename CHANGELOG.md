@@ -1,4 +1,7 @@
 # Changelog
+## 2.59.6 - Diagnóstico y estabilidad de mesa
+- Incluye las correcciones de #211 para requisitos obligatorios, recuperación del calendario, configuración de mesa y umbrales de Resonancia.
+
 ## 2.59.5 - Instalación de módulos de mesa
 - Foundry puede resolver once módulos obligatorios y sus dependencias al instalar desde el manifiesto. El conjunto elegido requiere Foundry 14.369 o superior y D&D 5e 6.1.x.
 - Las instalaciones nuevas usan Calendaria 1.1.3 para el calendario japonés sin Atlas. JJK conserva las instalaciones previas. Versiones posteriores de Calendaria pueden volver a solicitar Atlas.
