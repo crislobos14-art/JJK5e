@@ -467,20 +467,48 @@ function panelRestore(snap) {
 function drawPanel(automatic = false) {
   if (!panel) return;
   const snap = panelSnapshot();
-  drawPanelNow(automatic);
+  if (drawPanelNow(automatic) === false) return;
   panel.dataset.tab = activeTab;
   panelRestore(snap);
   // The reference tab fills in asynchronously: restore once more after it has drawn.
-  if (activeTab === "library") requestAnimationFrame?.(() => panelRestore(snap));
+  if (activeTab === "library" && snap.tab === activeTab) {
+    const body = panel.querySelector(".jjk-sealed-hud-body");
+    const focused = document.activeElement;
+    window.requestAnimationFrame(() => {
+      if (body?.isConnected && panel?.contains(body) && activeTab === "library" && document.activeElement === focused && body.scrollTop === 0)
+        panelRestore(snap);
+    });
+  }
+}
+function panelNavigation(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const nav = event.currentTarget;
+  const buttons = [...nav.querySelectorAll("button")].filter(b => !b.disabled);
+  const index = buttons.indexOf(event.target);
+  if (index < 0) return;
+  let next;
+  switch (event.key) {
+    case "ArrowRight": next = (index+1)%buttons.length; break;
+    case "ArrowLeft": next = (index+buttons.length-1)%buttons.length; break;
+    case "Home": next = 0; break;
+    case "End": next = buttons.length-1; break;
+    default: return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  buttons[next].focus();
+  if (buttons[next].getAttribute("aria-pressed") !== "true") buttons[next].click();
 }
 function drawPanelNow(automatic = false) {
   const focus = panel.contains(document.activeElement) ? document.activeElement : null;
-  if (automatic && focus?.matches("input[type=search],select") && activeTab === "hud") return;
+  if (automatic && focus?.matches("input[type=search],select") && activeTab === "hud") return false;
   panel.replaceChildren();
   const top = el("header","jjk-sealed-hud-buttons");
   const shut = button("×",closePanel); shut.setAttribute("aria-label",L("Close","Cerrar"));
   top.append(el("strong","","SEALED INK"),shut); panel.append(top);
   const nav = el("nav","jjk-sealed-hud-buttons");
+  nav.setAttribute("aria-label",L("Sealed Ink sections","Secciones de Sealed Ink"));
+  nav.addEventListener("keydown",panelNavigation);
   const tabs = [];
   if (settings("sealedEventCenter")) tabs.push(["events",L("Notices","Avisos")]);
   if (settings("sealedCombatHUD")) tabs.push(["hud","Combat HUD"]);
