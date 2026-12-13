@@ -942,7 +942,7 @@ function freeInOwnDomain(actor, item) {
   if (state?.incomplete) return false;
   return actor.items.some(i=>i.flags?.jjk5e?.domain && i.flags.jjk5e.freeInDomain?.includes?.(name) &&
     (state?.domainItemUuid ? i.uuid===state.domainItemUuid && !!ownDomainSource(actor,baseName(i)) :
-      actor.items.filter(d=>d.flags?.jjk5e?.domain).length===1 && item.flags.jjk5e.technique!=="Construction"));
+      !state?.sceneId && !state?.customProfile && actor.items.filter(d=>d.flags?.jjk5e?.domain).length===1));
 }
 const domainOpen = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "domain" || e.flags?.jjk5e?.domainOpen) && liveWard(e));
 const inBurnout = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e));
@@ -22487,6 +22487,7 @@ const BURST_TURN_V6=new WeakMap();
 const PUNCH_V6=new Set(["uenzuFk571nNCSdD","dQsFfS6W23fbzcW6","ypqx5PwpYrPd3e2Z"]);
 const GAVEL_V6={opYdHRz0jtOq1m0z:"1d6",ucdauH38da5JjYYJ:"2d8",WIxxgdPXb65MOYzR:"1d12"};
 const SIX_PENDING=new WeakSet();
+const GAVEL_SWINGS_V6=new WeakMap();
 function bloodLimitV6(actor) {
   const l=characterLevel(actor);
   return 3+2*Number(l>=6)+2*Number(l>=11);
@@ -22502,6 +22503,12 @@ function sixGateV6(actor,act,usage) {
   if (!actor || !act?.item?.flags?.jjk5e?.technique) return true;
   if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey() && BURST_TURN_V6.get(actor)===reactionTurnKey()) return false;
   if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id)) return false;
+  if (act.item.flags.jjk5e.stepsRequire?.[act.id]==="Convergence") {
+    const steps=Number(usage?.scaling??0),level=characterLevel(actor);
+    const limit=hasFeatureNamed(actor,"Convergence") && !(convergenceTarget(act) && convergenceCharges(actor)) ?
+      1+Number(level>=11)+Number(level>=18) : 0;
+    if (!Number.isSafeInteger(steps) || steps<0 || steps>limit) return false;
+  }
   if (act.id==="QAL2FXDt3LBc2P1d" && (!Number.isInteger(Number(usage?.scaling??0)) || Number(usage?.scaling??0)<0 || Number(usage?.scaling??0)>3)) return false;
   return true;
 }
@@ -22526,6 +22533,8 @@ async function sixDialogV6(actor,original,usage,mode) {
     } else if (mode==="punch") {
       content=sixSelectV6("ability",[["str","STR / FUE"],["dex","DEX / DES"],["con","CON"]])+
         sixSelectV6("type",[["bludgeoning","Bludgeoning / Contundente"],["piercing","Piercing / Perforante"],["slashing","Slashing / Cortante"],["psychic","Psychic / Psíquico"]]);
+    } else if (mode==="slam") {
+      content=sixSelectV6("gavel",Object.entries(GAVEL_V6).map(([key,die],i)=>[key,["Light hammer","Maul","Pole hammer"][i]+" · "+die]));
     } else if (mode==="metal") {
       const weapons=actor.items.filter(i=>i.type==="weapon" && !i.isHidden &&
         (i.system?.activities?.contents??Object.values(i.system?.activities??{})).some(a=>a.type==="attack"&&a.attack?.type?.value==="melee"));
@@ -22537,7 +22546,7 @@ async function sixDialogV6(actor,original,usage,mode) {
       content,rejectClose:false,ok:{callback:(_e,b)=>{
         const form=b.form;
         return {blood:[...form.querySelectorAll('input[name="blood"]:checked')].map(c=>c.value),
-          ability:form.elements.ability?.value,type:form.elements.type?.value,weapon:form.elements.weapon?.value,luck:form.elements.luck?.value};
+          gavel:form.elements.gavel?.value,ability:form.elements.ability?.value,type:form.elements.type?.value,weapon:form.elements.weapon?.value,luck:form.elements.luck?.value};
       }}
     });
     if (!choice || !actor.isOwner || !actor.items.get(item.id)) return;
@@ -22560,7 +22569,7 @@ function prepareSixV6(act,usage) {
   const choice=usage?.jjkSix;
   const type=act.attack?.type?.value;
   const changes={};
-  if (act.type==="attack" && type==="melee" && act.updateSource && original!==act) {
+  if (act.type==="attack" && type==="melee" && act.updateSource && original!==act && actor.items) {
     const metal=liquidStepsV6(actor,act.item);
     const extra=metal*10+(activeEffectNamed(actor,"Long Arms")?10:0);
     if (extra && (!act.range?.units || act.range.units==="ft" || act.range.units==="touch")) {
@@ -22571,17 +22580,27 @@ function prepareSixV6(act,usage) {
     }
   }
   if (f?.technique) {
-    const mode=bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
+    if (act.id==="YcdY6qSwX3tuOvYg" && !activeEffectNamed(actor,"Enlarged Gavel")) {
+      ui.notifications.warn("Gavel Improvements · Enlarged Gavel");
+      return false;
+    }
+    const mode=act.id==="YcdY6qSwX3tuOvYg"?"slam":bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
       PUNCH_V6.has(act.id)?"punch":act.id==="QAL2FXDt3LBc2P1d"?"metal":
       act.id===PACHINKO_BET && actor.getFlag?.(MODULE_ID,"pachinkoOnARoll")?"luck":null;
     if (mode && !choice && original?.use && actor.isOwner) {
       sixDialogV6(actor,original,usage,mode).catch(err=>reportError("V.6",err));
       return false;
     }
+    if (mode==="slam" && choice) {
+      if (!Object.hasOwn(GAVEL_V6,choice.gavel)) return false;
+      const [count,faces]=GAVEL_V6[choice.gavel].split("d").map(Number);
+      changes["damage.parts"]=(act.damage?.parts??[]).map(p=>({...(p.toObject?.()??p),number:2*count,denomination:faces}));
+      GAVEL_SWINGS_V6.set(act,choice.gavel);
+    }
     if (mode==="punch" && choice) {
       if (!punchChoiceV6(choice)) return false;
       changes["save.ability"]=[choice.ability];
-      changes["damage.parts"]=(act.damage?.parts??[]).map(p=>({...p.toObject?.()??p,types:[choice.type]}));
+      changes["damage.parts"]=(act.damage?.parts??[]).map(p=>({...(p.toObject?.()??p),types:[choice.type]}));
     }
     if (mode==="metal" && choice && actor.items.get(choice.weapon)?.type!=="weapon") return false;
     if (!sixGateV6(actor,act,usage)) {
@@ -22592,24 +22611,28 @@ function prepareSixV6(act,usage) {
     const freeBody=f.technique==="Idle Transfiguration" && baseName(act.item)==="Alteration" &&
       Object.hasOwn(f.ceCosts??{},act.id) && hasFeatureNamed(actor,"Soul Multiplicity") && ownTurn(actor) && !actionTurn(actor)?.free;
     if (freeGavel || freeBody) Object.assign(changes,{"activation.type":"special","activation.condition":"Free action","activation.override":true});
-    if (act.id==="YcdY6qSwX3tuOvYg" && !activeEffectNamed(actor,"Enlarged Gavel")) {
-      ui.notifications.warn("Gavel Improvements · Enlarged Gavel");
-      return false;
-    }
   }
   if (original!==act && act.updateSource && Object.keys(changes).length) updateOutputActivity(actor,act,changes);
   return true;
 }
 async function commitSixV6(actor,act,usage) {
+  if (act.id==="sqZU5kXKLOuvCqF4" || act.id==="WSkfhE5kG2RIjgJf") {
+    const level=characterLevel(actor);
+    const tier=Number(level>=6)+Number(level>=11)+Number(level>=18);
+    const props=act.id==="sqZU5kXKLOuvCqF4";
+    const text=props?"Props · "+Math.max(0,ceMod(actor))+" × "+(5+tier*5)+" ft × "+(5+tier*5)+" ft × "+(5+tier*5)+" ft · 1 min":
+      "Blasting Off · "+[60,90,120,200][tier]+" ft";
+    await chat(actor,"<p>"+esc(text)+"</p>");
+  }
   if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey()) BURST_TURN_V6.set(actor,reactionTurnKey());
   if (act.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon) {
     await actor.setFlag(MODULE_ID,"liquidV6",{weapon:usage.jjkSix.weapon,steps:1+Number(usage.scaling??0),
-      until:Number(game.time.worldTime)+60});
+      until:Number(game.time?.worldTime??0)+60});
   }
 }
 function liquidStepsV6(actor,item) {
   const state=actor?.getFlag?.(MODULE_ID,"liquidV6");
-  if (!state || !item?.id || item.id!==state.weapon || !(state.until>Number(game.time?.worldTime))) return 0;
+  if (!state || !item?.id || item.id!==state.weapon || !(state.until>Number(game.time?.worldTime??0))) return 0;
   return Math.max(0,Math.min(4,Number(state.steps)||0));
 }
 function metalDiceV6(formula,steps) {
@@ -22627,7 +22650,7 @@ function damageSixV6(config,actor) {
   const slam=act.id==="YcdY6qSwX3tuOvYg";
   if ((gavel||slam) && active("Enlarged Gavel")) {
     const last=lastAttackV6.get(actor);
-    const dice=gavel||GAVEL_V6[last?.act?.id];
+    const dice=gavel||GAVEL_V6[GAVEL_SWINGS_V6.get(act)]||(!act.damage?.parts?.length && GAVEL_V6[last?.act?.id]);
     if (dice) roll.parts[0]=String(roll.parts[0]).replace(/\b\d*d\d+\b/i,slam?dice.replace(/^\d+/,n=>String(Number(n)*2)):dice);
   }
   if (act.type!=="attack" || act.attack?.type?.value==="ranged") return;
