@@ -1,4 +1,11 @@
 # Changelog
+## 2.50.0 - Control de fichas y estabilidad en combate
+- Mesa del GM. El estetoscopio abre el control por personaje con alertas de referencias rotas, efectos vencidos o posiblemente repetidos, invocaciones, saldo e historial de EM. Incluye acceso a deshacer, revisar actualizaciones, Breakthroughs, Reversals e integraciones.
+- Vista previa de costes y dados por nivel. La simulación automatizada cubre 360 entradas y 808 actividades en seis niveles. El cotejo textual está en docs/REVISION-2.50.md.
+- Faster Throws permite elegir acción o acción adicional. Se validan los valores de Maximum Output y se evitan tiradas periódicas simultáneas en el mismo cliente.
+- El GM comprueba el dominio vigente antes de cerrar un choque. Se registra el turno de mantenimiento de las invocaciones y se protegen efectos durante operaciones de EM pendientes.
+- Se limita el historial temporal en memoria. Los controles y pruebas son asistidos. La validación en vivo de varios clientes, Midi-QOL y DAE sigue pendiente.
+
 ## 2.41.0 - Pestañas, tablas y controles de reacción
 - Las pestañas usan el foco de su propia ventana y omiten botones ocultos o deshabilitados. Las tablas conservan las etiquetas correctas con filas combinadas. Una reacción fallida recupera solo los controles que estaban disponibles.
 

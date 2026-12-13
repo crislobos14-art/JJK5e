@@ -1,0 +1,102 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createEnv} from "./harness/foundry-mock.mjs";
+const pack=JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json",import.meta.url))).documents;
+async function setup(...names) {
+  const env=createEnv({settings:{autoSpendCE:false}});
+  await env.boot();
+  const actor=env.addActor({items:names.map(name=>structuredClone(pack.find(i=>i.name===name))),
+    system:{details:{level:8},abilities:{cha:{value:18}}}});
+  env.game.combat={id:"test",started:true,round:1,turn:0,combatant:{id:"a",actor}};
+  const act=(name,id)=>{
+    const item=actor.items.find(i=>i.name===name);
+    return {...item.system.activities[id],id,actor,item};
+  };
+  return {...env,actor,act,j:env.jjk};
+}
+
+
+
+test("Repeated timed-effect clicks share a lock and release it after cancellation",async()=>{
+ const {j,context}=await setup();
+ let calls=0;
+ context.fromUuid=async()=>{calls++;return null;};
+ await Promise.all([j.resolveOverTime("Effect.a","end","round"),j.resolveOverTime("Effect.a","end","round")]);
+ assert.equal(calls,1);
+ await j.resolveOverTime("Effect.a","end","round");
+ assert.equal(calls,2);
+});
+
+test("Faster Throws restricts activation edits to valid timings and owned features",async()=>{
+ const {j,actor,act}=await setup("Self-Destruction","Faster Throws");
+ const a=act("Self-Destruction","NU0xajTEMJzTa0in");
+ a.updateSource=changes=>{a.activation={...a.activation,type:changes["activation.type"]};};
+ assert.equal(j.prepareSixV6(a,{jjkSix:{timing:"reaction"}}),false);
+ assert.ok(j.prepareSixV6(a,{jjkSix:{timing:"bonus"}}));
+ assert.equal(a.activation.type,"bonus");
+ assert.equal(a.item.system.activities[a.id].activation.type,"action");
+ assert.ok(actor.isOwner);
+});
+
+test("GM review links actions, forecasts claws and reports stale references without editing",async()=>{
+ const {actor,j,game}=await setup("Partial Manifestation","Infinity");
+ game.user.isGM=true;
+ const item=actor.items.find(i=>i.name==="Infinity");
+ item.flags.jjk5e.ceCosts.missing=4;
+ const review=j.characterReview250(actor);
+ assert.ok(review.notes.some(x=>x.includes("missing")));
+ assert.equal(review.actions.find(a=>a.label.startsWith("Partial")).dice[3],"3 × 1d12");
+ assert.match(j.gmTableHTML(),/review250/);
+ assert.equal(item.flags.jjk5e.ceCosts.missing,4);
+ assert.ok(!j.reviewTable250(["test"],[["<img>"]]).includes("<img>"));
+});
+
+test("Catalog simulation at 1/3/6/11/18/20 evaluates every spell and every base CE profile",async()=>{
+ const env=createEnv({settings:{autoSpendCE:false}});
+ await env.boot();
+ const spells=pack.filter(i=>i.type==="spell");
+ assert.ok(spells.length>=360);
+ let count=0;
+ for(const tech of new Set(spells.map(i=>i.flags.jjk5e.technique))){
+   const items=spells.filter(i=>i.flags.jjk5e.technique===tech);
+   const actor=env.addActor({items:structuredClone(items),system:{details:{level:1},abilities:{cha:{value:18}}}});
+   for(const level of [1,3,6,11,18,20]){
+     actor.system.details.level=level;
+     for(const item of actor.items) {
+       const flags=item.flags?.jjk5e;
+       if (!flags?.technique) continue;
+       for(const [id,raw] of Object.entries(item.system.activities??{})){
+         const a={...raw,id,item,actor};
+         const label=tech+" "+item.name+" "+id+" L"+level;
+         const profile=env.jjk.activityEnergyProfile(actor,a,{});
+         assert.ok(Number.isFinite(profile.cost)&&profile.cost>=0,label);
+         const max=env.jjk.maximumActivityCost(actor,a);
+         if(max) assert.ok(Number.isSafeInteger(max.scaling)&&max.scaling>=0&&Number.isFinite(max.cost),label);
+         const tiers=flags.dmgScale?.[id]??[];
+         for(let n=0;n<tiers.length;n++) assert.ok(tiers[n][0]>(tiers[n-1]?.[0]??-1),label);
+         if(a.type==="save") assert.ok(a.save.ability.length,label);
+         count++;
+       }
+     }
+   }
+ }
+ assert.ok(count>=808*6);
+});
+test("Summon upkeep accepts a turn once, including when its engine is reloaded",async()=>{
+ const {createSummonEngine}=await import("../scripts/jjk5e-summon-engine.mjs");
+ const previous=globalThis.foundry;
+ globalThis.foundry={data:{}};
+ try {
+   let paid=0;
+   const actor={uuid:"Actor.once",flags:{jjk5e:{summonRegistry:{v:1,entries:{a:{id:"a",state:"active",rules:{upkeep:2}}}}}},
+     async update(u){this.flags.jjk5e.summonRegistry=u["flags.jjk5e.summonRegistry"];}};
+   const make=()=>createSummonEngine({MODULE_ID:"jjk5e",isActiveGM:()=>true,t:x=>x,spendCE:async()=>{paid++;return true;}});
+   const engine=make();
+   await Promise.all([engine.chargeUpkeep(actor,"c:1"),engine.chargeUpkeep(actor,"c:1")]);
+   await make().chargeUpkeep(actor,"c:1");
+   assert.equal(paid,1);
+   await make().chargeUpkeep(actor,"c:2");
+   assert.equal(paid,2);
+ } finally {globalThis.foundry=previous;}
+});

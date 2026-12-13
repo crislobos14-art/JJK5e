@@ -417,7 +417,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
       expireNow(combat.id, combat.round, null);
       const actor = combat.combatant?.actor;
-      if (actor && ("round" in (changes ?? {}) || "turn" in (changes ?? {}))) chargeUpkeep(actor).catch((err) => reportError("summon upkeep", err));
+      if (actor && ("round" in (changes ?? {}) || "turn" in (changes ?? {}))) chargeUpkeep(actor, [combat.id,combat.round,combat.turn,combat.combatant?.id].join(":")).catch((err) => reportError("summon upkeep", err));
     });
     Hooks.on("updateWorldTime", (worldTime) => { if (isActiveGM()) expireNow(null, 0, worldTime); });
     Hooks.on("deleteCombat", (combat) => {
@@ -433,12 +433,34 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     });
   }
   /** Upkeep: the GM charges each active summon's CE at the start of its summoner's turn; unpaid, it ends. */
-  async function chargeUpkeep(summoner) {
+  const upkeepInFlight = new Set();
+  async function chargeUpkeep(summoner, stamp = null) {
+    const key=summoner.uuid;
+    if (upkeepInFlight.has(key)) return;
+    upkeepInFlight.add(key);
+    try { await applyUpkeep(summoner, stamp); }
+    finally { upkeepInFlight.delete(key); }
+  }
+  async function applyUpkeep(summoner, stamp) {
     for (const e of activeEntries(readRegistry(summoner, ID))) {
-      if (!e.rules?.upkeep) continue;
+      if (!e.rules?.upkeep || (stamp && e.lastUpkeep===stamp)) continue;
+      if (stamp) {
+        let reserved=false;
+        await update(summoner, reg=>{
+          const current=reg.entries[e.id];
+          if (current?.state==="active" && current.lastUpkeep!==stamp && isActiveGM()) {
+            current.lastUpkeep=stamp;
+            reserved=true;
+          }
+          return reg;
+        });
+        if (!reserved || !isActiveGM()) continue;
+      }
       if (await spendCE(summoner, e.rules.upkeep, `${e.name} (${t("CE.Upkeep")})`)) continue;
       // A refusal while the summoner could pay (a CE request still pending, a review…) does not end the summon.
-      if (canPay(summoner, e.rules.upkeep)) { ui.notifications?.warn?.(t("Summon.UpkeepDeferred", { name: e.name })); continue; }
+      if (canPay(summoner, e.rules.upkeep)) {
+        if (stamp) await update(summoner,reg=>{ if (reg.entries[e.id]?.lastUpkeep===stamp) reg.entries[e.id].lastUpkeep=null; return reg; });
+        ui.notifications?.warn?.(t("Summon.UpkeepDeferred", { name: e.name })); continue; }
       await end(summoner, e.id, "dismissed");
       await chat(summoner, `<p><i class="fas fa-battery-empty" aria-hidden="true"></i> ${esc(t("CE.UpkeepEnded", { name: e.name }))}</p>`);
     }
