@@ -62,11 +62,16 @@ export function transfigRoom(count, cap) {
  */
 export function transfigAbilities(abilities = {}) {
   const out = {};
+  const gains = {};
   let spare = 0;
   for (const k of [...TRANSFIG_PHYSICAL, ...TRANSFIG_MENTAL]) out[k] = Math.max(1, Math.floor(Number(abilities?.[k]?.value ?? abilities?.[k]) || 10));
-  for (const k of TRANSFIG_MENTAL) { spare += Math.max(0, out[k] - 4); out[k] = Math.min(out[k], 4); }
+  for (const k of TRANSFIG_MENTAL) {
+    gains[k] = Math.max(0, out[k] - 4);
+    spare += gains[k];
+    out[k] = Math.min(out[k], 4);
+  }
   for (let i = 0; i < spare; i++) out[TRANSFIG_PHYSICAL[i % TRANSFIG_PHYSICAL.length]] += 1;
-  return { scores: out, spare };
+  return { scores: out, spare, gains };
 }
 
 const transfigMod = (score) => Math.floor((Number(score) - 10) / 2);
@@ -95,7 +100,7 @@ export function transfigStrike(name = "Transfigured Strike") {
  */
 export function transfiguredActorData(source, { caster, casterName = "", eventId = "", folder = null, strikeName, prefix = "Transfigured", target = "" } = {}) {
   const sys = transfigClone(source?.system ?? {});
-  const { scores, spare } = transfigAbilities(sys.abilities);
+  const { scores, spare, gains } = transfigAbilities(sys.abilities);
   // The physical scores before the spare points, so the player can redistribute them later (transfigRedistribute).
   const base = Object.fromEntries(TRANSFIG_PHYSICAL.map((k) => [k, Math.max(1, Math.floor(Number(sys.abilities?.[k]?.value ?? sys.abilities?.[k]) || 10))]));
   sys.abilities ??= {};
@@ -115,7 +120,7 @@ export function transfiguredActorData(source, { caster, casterName = "", eventId
   const name = `${prefix}: ${source?.name ?? "?"}`;
   const flags = transfigClone(source?.flags ?? {});
   flags.jjk5e = { ...(flags.jjk5e ?? {}), worldCopy: true, personalFor: caster, ceMax: 0,
-    transfigured: { caster, casterName, eventId, target, source: source?._stats?.compendiumSource ?? source?.uuid ?? "", spare, base } };
+    transfigured: { caster, casterName, eventId, target, source: source?._stats?.compendiumSource ?? source?.uuid ?? "", spare, base, gains } };
   for (const k of ["ceCurrent", "ceAbility", "domainState", "techTrackers", "technique"]) delete flags.jjk5e[k];
   return {
     name, type: "npc", img: source?.img ?? "icons/svg/mystery-man.svg", folder,

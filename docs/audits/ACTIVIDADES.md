@@ -49,7 +49,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 8413e5a62cc1 |
 | Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | ff34f88ecd3b |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | b520a65c6d8c |
-| Idle Transfiguration | 5 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | vortex | 9b69e97b6476 |
+| Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | 89c5c9d82796 |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | dd55c57d6f28 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | fa3e89e1ef33 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 6dcb5e48c23c |
