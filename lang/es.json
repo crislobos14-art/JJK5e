@@ -594,7 +594,8 @@
       "ApplauseAdvantage": "tu próxima tirada de ataque tiene ventaja.",
       "SwapWoogie": "JJK 5e: Woogie intercambia entre sí a dos criaturas seleccionadas (selecciona exactamente dos). Selecciona una sola para intercambiarte con ella.",
       "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están.",
-      "InvalidUse": "{name}: no se puede usar así ahora. Revisa lo que pide la técnica (un estado activo como Ignition, o el límite de escalado de EM)."
+      "InvalidUse": "{name}: no se puede usar así ahora. Revisa lo que pide la técnica (un estado activo como Ignition, o el límite de escalado de EM).",
+      "AreaNeedsGM": "{name}: con Midi-QOL, un área centrada en ti necesita un DJ conectado para colocarse. No se gastó nada. Pide al DJ que se conecte, o usa una versión que apunte a criaturas o en cono."
     },
     "Settings": {
       "autoSpendCE": {

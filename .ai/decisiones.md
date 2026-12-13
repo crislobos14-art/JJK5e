@@ -313,6 +313,7 @@ La ficha consulta los mismos requisitos de efectos y Pachinko que el uso. Las co
 ## Panel de campaña · [#217](https://github.com/crislobos14-art/JJK5e/issues/217)
 
 Se conserva la entrada gmTable y la mesa rápida en Combate. La vista de campaña lee los documentos del mundo y usa los administradores existentes. EXP modifica la experiencia de D&D 5e y Entrenar usa el refinamiento diario. Se muestran los registros existentes y un historial local acotado. El panel delega las reversiones en los motores de EM, Breakthroughs y actualización de objetos. [Guía](../docs/GM-DASHBOARD.md).
+- 2026-12-13 · 2.74.2: con Midi-QOL y sin DJ conectado, las áreas de radio centradas en el lanzador se detienen antes del pago (Midi necesita al DJ para `setupRegion`).
 
 ## Áreas instantáneas · [#220](https://github.com/crislobos14-art/JJK5e/issues/220)
 

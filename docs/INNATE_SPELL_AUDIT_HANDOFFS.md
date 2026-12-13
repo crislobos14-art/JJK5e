@@ -636,3 +636,7 @@ Comprobado contra el código fuente de cada módulo (clones de GitHub; Dice So N
 | Dice So Nice | 6.4.5 | `diceSoNiceReady`, `diceSoNiceRollStart`, `waitFor3DAnimationByMessageID` | sin fuente; sin cambios |
 
 El movimiento (`movement.walk`…) sigue en la ruta antigua: su shim dura hasta dnd5e 7.0 y `movement.speeds` no existe en 5.3. Pendiente en Foundry: sentidos con Vision 5e en una ficha con Six Eyes o Enhanced Senses tras *Actualizar automatización*.
+
+## 2.74.2 · Rain of Light sin DJ con Midi-QOL (Claude)
+
+Error del jugador: «Light Techniques: the use failed with an error and was stopped (Could not execute handler 'setupRegion' () as GM, because no GM is connected.)». El mensaje es de Midi-QOL (`midi-qol.UseFailed`). En `MidiActivityMixin`, una actividad con alcance *self* y plantilla `radius`/`squareRadius` se coloca sola (`activityHasAutoPlaceTemplate`) y su enganche al token se escribe con `timedAwaitExecuteAsGM("setupRegion")`; sin DJ, la promesa falla a mitad de uso. JJK5e no puede cambiar ese flujo, así que `midiNeedsGMForArea` corta en `dnd5e.preUseActivity` (antes de cobrar) con `Notify.AreaNeedsGM`. El cono no se ve afectado. Test: `tests/midi-area-nogm-2-50-4.test.mjs`. Pendiente en Foundry: jugador sin DJ (aviso) y con DJ (área colocada).
