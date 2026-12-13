@@ -1,4 +1,26 @@
 # Changelog
+## 2.69.0 - Restricción Celestial y revisión de doce técnicas
+- Actualiza los topes físicos de todas las fuentes en orden por personaje y conserva las excepciones del GM.
+- Alinea los controles de Comedian y Pachinko Fever con sus requisitos. Limita Liquid Metal a 4 EM y valida el contador de garras.
+- Incluye las mejoras de 2.64 a 2.68 en técnicas, dominios, invocaciones, votos y tratamiento de lesiones.
+- Pruebas de ficha y energía sobre 175 actividades. Ver docs/ACTUALIZACION-2.69.md para las comprobaciones pendientes en Foundry.
+
+## 2.68.0 - Cuerpo y alma
+- Exige conciencia del alma válida, descarta reservas RCT corruptas y revierte el estado del miembro si falla la retirada del efecto.
+- Revalida los tokens en la escena antes de reparar registros de invocación.
+
+## 2.67.0 - Votos vinculantes y condiciones compuestas
+- Un objetivo ausente, una referencia sin resolver o PG desconocidos no activan consecuencias por negación. Se validan grupos, comparaciones y eventos antes de aplicar las reglas del voto.
+
+## 2.66.0 - Fusiones y registro de invocaciones
+- Totality admite tres formatos de salvación y evita repetir rasgos heredados con nombre alternativo. Abyss valida vida, tamaño y coste. La reparación vuelve a comprobar la identidad antes de retirar tokens o registros.
+
+## 2.65.0 - Choques y protecciones de dominio
+- Descarta participantes repetidos y estados incompletos. Una ronda en cola no reduce una apertura nueva. Hollow Wicker Basket busca el origen y objetivo correctos entre varias protecciones.
+
+## 2.64.0 - Técnicas y escalado
+- Auditoría por técnica de las referencias de actividades y progresión. Elimina la escala sobrante de Binding Plants y conserva el daño de Piercing Roots. La ficha comprueba la reserva de fusión antes de habilitar su uso.
+
 ## 2.63.0 - Reservas y recuperación de energía maldita
 - El diagnóstico agrupa los recursos compartidos y muestra el lanzador original. Identifica las reservas sin truncar el listado a 100.
 - Revalida cada decisión del DJ dentro de la cola. Los registros duplicados o sin fecha pasan a revisión. Se respeta el vencimiento de cada reserva.

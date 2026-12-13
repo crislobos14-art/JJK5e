@@ -704,6 +704,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (flags?.technique === "Blazing Courage" && activity.id === "tOmjfZVwLHC54lbH" && !(Number(actor?.getFlag?.(MODULE_ID, "ignition")) > 0)) ||
     (blueCost && actor && blueCost + scaling > ceMod(actor)) ||
     (modCap && actor && unadjusted > modCap * ceMod(actor)) ||
+    (flags?.technique === "Construction" && activity.id === "QAL2FXDt3LBc2P1d" && scaling > 3) ||
     (flags?.technique === "Mythical Beast Amber" && activity.id === AMBER_BEAM && scaling > 4) ||
     (flags?.technique === "Ten Shadows" && activity.id === "sRX9BbTTQJ3Dyvq3" && step && actor &&
       1 + scaling > ceMod(actor)) ||
@@ -1587,7 +1588,7 @@ function partialClaw237(act) {
 }
 function clawCount237(actor) {
   const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
-  return key && data?.key===key ? data.count : 0;
+  return key && data?.key===key && Number.isSafeInteger(data.count) && data.count>0 ? data.count : 0;
 }
 function clawLimit237(actor) {
   const level=characterLevel(actor);
@@ -1667,7 +1668,9 @@ function combatInteractionActivity(actor, activity, modification = null) {
     !(min && actor.type === "character" && (techniqueLevel(actor) || characterLevel(actor)) < min);
   const flags = activity.item.flags?.jjk5e;
   const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
-  const allowed = hasLevel && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
+  const fusionReady = !SOUL_FUSION.has(activity.id) || actor.type!=="character" || !setting("transfiguredCreatures") ||
+    (transfigReserveOf(actor).length>=2 && (activity.id!==ISOMER_ACTIVITY || !!cloneSourceToken(actor,globalThis.canvas?.scene)));
+  const allowed = hasLevel && fusionReady && !effectGateRefusal(activity) && pachinkoAllowed(actor,activity) && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
     && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
@@ -3137,7 +3140,7 @@ async function syncCharacterTechniques(actor) {
 
 function isHeavenlyOnly(actor) {
   const classes = actor.items.filter((i) => i.type === "class");
-  return classes.length > 0 && classes.every((c) => c.system.identifier === "heavenly-restriction");
+  return classes.length > 0 && classes.every((c) => c.system?.identifier === "heavenly-restriction");
 }
 
 const TECHNIQUE_CHOOSERS = new Set();
@@ -3339,7 +3342,10 @@ function laserLightDicePerCE(level) {
 
 /** Return whether the item's first damage part changed at this level. */
 function setDamageTier(part, tiers, level, laserLight) {
-  const formula = tiers.filter(([minimum]) => minimum <= level).at(-1)?.[1];
+  if (!Array.isArray(tiers)) return false;
+  const valid=tiers.filter(row=>Array.isArray(row) && Number.isFinite(row[0]) && row[0]<=level &&
+    typeof row[1]==="string" && /^[1-9]\d*d[1-9]\d*$/.test(row[1]));
+  const formula=valid.sort((a,b)=>a[0]-b[0]).at(-1)?.[1];
   const match = formula?.match(/^(\d+)d(\d+)$/);
   if (!part || !match) return false;
   const dice = Number(match[1]), die = Number(match[2]);
@@ -4199,8 +4205,7 @@ function jjkConsumptionGate(activity, usageConfig) {
     const rows = transfigReserveOf(actor);
     // Checked again just before the CE is reserved: the chosen creatures still exist, and the Isomer has a token to stand by.
     const live = new Set(rows.map((r) => r.id));
-    const planOk = plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2
-      && Array.isArray(plan.ids) && plan.ids.length === plan.n && new Set(plan.ids).size === plan.n && plan.ids.every((id) => live.has(id));
+    const planOk = validFusionSelection269(plan, activity, live);
     if (!planOk || (activity.id === ISOMER_ACTIVITY && !cloneSourceToken(actor, canvas?.scene))) {
       ui.notifications.warn(t("Transfig.FusionStopped"));
       return false;
@@ -5719,10 +5724,17 @@ async function syncRCTStrength(actor) {
   if (Object.keys(update).length) await pool.update(update);
 }
 
+function soulTreatmentReady268(actor) {
+  const rank = Number(actor?.getFlag?.(MODULE_ID, "soulAwareness"));
+  return Number.isFinite(rank) && rank >= 6;
+}
+
 function rctTreatmentLimit(actor) {
   const uses = rctPoolOf(actor)?.system?.uses;
   const per = rctHealPerCE(actor);
-  return Math.min(Math.floor(Math.max(0, (Number(uses?.max) || 0) - (Number(uses?.spent) || 0)) / per), Math.max(1, ceMod(actor)));
+  const cap = Number(uses?.max), spent = Number(uses?.spent ?? 0);
+  if (![cap,spent].every(Number.isSafeInteger) || spent < 0 || spent >= cap || !Number.isFinite(per) || per <= 0) return 0;
+  return Math.min(Math.floor((cap - spent) / per), Math.max(1, ceMod(actor)));
 }
 
 async function commitBodyTreatment(actor, treatment, units) {
@@ -5736,7 +5748,7 @@ async function commitBodyTreatment(actor, treatment, units) {
     const per = rctHealPerCE(actor);
     const limbHP = limbStatus === "lost" ? 20 : 10;
     if (treatment === "soul") {
-      if (!injury.total || Number(actor.getFlag(MODULE_ID, "soulAwareness")) < 6 || units > rctUnitsFor(injury.total, per)) return false;
+      if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
     } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
     const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U" };
     const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
@@ -5751,8 +5763,14 @@ async function commitBodyTreatment(actor, treatment, units) {
       poolDebited = true;
       if (limb) {
         const effect = kindEffect(actor, "limb:" + limb.key);
-        if (effect) await effect.delete();
-        await setLimb(actor, limb.key, "ok");
+        const before = actor.getFlag(MODULE_ID, "limbs");
+        await actor.setFlag(MODULE_ID, "limbs", {...before, [limb.key]:"ok"});
+        try {
+          if (effect) await effect.delete();
+        } catch (error) {
+          await actor.setFlag(MODULE_ID, "limbs", {...actor.getFlag(MODULE_ID, "limbs"), [limb.key]:limbStatus});
+          throw error;
+        }
       }
       else {
         const rest = Math.max(0, injury.total - per * units);
@@ -5760,8 +5778,11 @@ async function commitBodyTreatment(actor, treatment, units) {
         await setSoulInjury(actor, rest, lasting);
       }
     } catch (err) {
-      if (poolDebited) await pool.update({ "system.uses.spent": spent });
-      await doSpendCE(actor, -profile.cost, t("Soul.HealRCT"), { exact: true });
+      try {
+        if (poolDebited) await pool.update({ "system.uses.spent": spent });
+      } finally {
+        await doSpendCE(actor, -profile.cost, t("Soul.HealRCT"), { exact: true });
+      }
       throw err;
     }
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
@@ -5778,7 +5799,7 @@ async function healSoulWithRCT(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
   const sd = soulDamageOf(actor), max = sd >= 1 ? Math.min(rctUnitsFor(sd, rctHealPerCE(actor)), rctTreatmentLimit(actor)) : 0;
-  if (max < 1 || Number(actor.getFlag(MODULE_ID, "soulAwareness")) < 6 || healingProhibited(actor)) {
+  if (max < 1 || !soulTreatmentReady268(actor) || healingProhibited(actor)) {
     ui.notifications.warn(t("Soul.HealRCTUnavailable"));
     return false;
   }
@@ -6105,14 +6126,20 @@ function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) 
  * 2.34 Soul Multiplicity: the player chooses how many Transfigured Creatures to fuse (two or more) before anything
  * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
  */
+function validFusionSelection269(plan, activity, live, checkTime = true) {
+  if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) ||
+      plan.ids.length !== plan.n || plan.n < 2 || new Set(plan.ids).size !== plan.n) return false;
+  if (checkTime && !(Date.now() - Number(plan.at) < 60000)) return false;
+  return plan.ids.every(id => live.has(id));
+}
+
 function soulFusionReady(actor, activity) {
   const rows = transfigReserveOf(actor);
   if (rows.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return false; }
   if (activity.id === ISOMER_ACTIVITY && !cloneSourceToken(actor, canvas?.scene)) { ui.notifications.warn(t("Transfig.IsomerNoToken")); return false; }
   const plan = actor.getFlag?.(MODULE_ID, "soulFusion");
   const live = new Set(rows.map((r) => r.id));
-  if (plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2
-    && Array.isArray(plan.ids) && plan.ids.length === plan.n && plan.ids.every((id) => live.has(id))) return true;
+  if (validFusionSelection269(plan, activity, live)) return true;
   soulFusionAsk(actor, rows.length).then(async (n) => {
     if (!n) return;
     // The chosen creatures by id (stored ones first): the same ones are spent after payment, or none.
@@ -6139,8 +6166,9 @@ async function spendSoulFusion(actor, activity) {
   // Claimed once: a second postUse for the same use (retry, second client) finds no plan.
   await actor.unsetFlag(MODULE_ID, "soulFusion");
   const live = new Set(transfigReserveOf(actor).map((r) => r.id));
-  const ids = (plan.ids ?? []).filter((id) => live.has(id));
-  if (ids.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return 0; }
+  // A long roll may outlast the selection window. Never spend a partial or duplicate selection.
+  if (!validFusionSelection269(plan, activity, live, false)) { ui.notifications.warn(t("Transfig.FusionStopped")); return 0; }
+  const ids = plan.ids;
   if (activity.id === ISOMER_ACTIVITY) {
     const made = await viaTech("fuseIsomer", { actorUuid: actor.uuid, ids, sceneId: canvas?.scene?.id }).catch(() => false);
     if (!made) {
@@ -12201,7 +12229,8 @@ function domainWard(target) {
   const scene = doc?.parent;
   if (!scene?.id || !doc?.uuid) return null;
   for (const source of scene.tokens ?? []) {
-    const ward = source.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.kind === "hollowWickerProtection");
+    const ward = source.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.kind === "hollowWickerProtection" &&
+      e.flags.jjk5e.originTokenUuid === source.uuid && e.flags.jjk5e.chosenTokens?.includes(doc.uuid));
     const meta = ward?.flags?.jjk5e;
     if (!meta || meta.originTokenUuid !== source.uuid || !meta.chosenTokens?.includes(doc.uuid)) continue;
     if (tokenLevelId(source) !== tokenLevelId(doc)) continue;
@@ -12894,18 +12923,21 @@ function clashParticipant(actor, state, status = t(`Domain.Role.${state.clash.ro
     <small>${esc(status)}</small></li>`;
 }
 
+function clashReady265(state) {
+  return !!state?.open && !!state.sceneId && state.radius>0 &&
+    [state.x,state.y,state.radius].every(Number.isFinite) && state.refinement!=null &&
+    String(state.refinement).trim()!=="" && Number.isFinite(Number(state.refinement)) && Number(state.refinement)>=0;
+}
 async function detectClash(actor) {
   const mine = getDomain(actor);
-  if (!isActiveGM() || !mine?.open) return;
-  if (!mine.sceneId) return;
+  if (!isActiveGM() || !clashReady265(mine)) return;
   const scene = game.scenes?.get?.(mine.sceneId);
   if (!scene) return;
   const others = [...(game.actors?.contents ?? []), ...[...(scene.tokens ?? [])].map((tk) => tk.actor)];
   const candidates = [...new Map(others.filter((a) => a?.uuid && a.uuid !== actor.uuid && getDomain(a)?.open)
     .map((a) => [a.uuid, a])).values()].filter((a) => {
     const state = getDomain(a);
-    if (state.sceneId !== mine.sceneId || (state.levelId ?? null) !== (mine.levelId ?? null)
-        || ![state.x, state.y, mine.x, mine.y, state.radius, mine.radius].every(Number.isFinite)) return false;
+    if (!clashReady265(state) || state.sceneId !== mine.sceneId || (state.levelId ?? null) !== (mine.levelId ?? null)) return false;
     return Math.hypot(state.x - mine.x, state.y - mine.y) <= ftToPx(game.scenes.get(mine.sceneId), state.radius + mine.radius);
   });
   const ids = candidates.map((a) => a.uuid).sort();
@@ -12976,13 +13008,17 @@ async function tickClashes(combat = game.combat) {
   if (!sceneId || !Number.isInteger(round) || round < 1) return;
   const key = combat.id;
   const participants = [...new Map([...(combat.combatants ?? [])].map((c) => c.actor)
-    .filter((a) => a?.uuid).map((a) => [a.uuid, a])).values()];
+    .filter((a) => a?.uuid).map((a) => [a.uuid, a])).values()].map(actor=>{
+      const state=getDomain(actor);
+      return {actor,opening:state?.openingId,clashId:state?.clash?.id,wasOpen:!!state?.open};
+    });
   const previous = CLASH_TICK_QUEUES.get(key) ?? Promise.resolve();
   const next = previous.catch(() => {}).then(async () => {
     if (!isActiveGM()) return;
-    for (const a of participants) {
+    for (const {actor:a,opening,clashId,wasOpen} of participants) {
       const s = getDomain(a);
-      if (!s?.open || s.sceneId !== sceneId || s.clash?.role !== "loser" || s.clash.resolved) continue;
+      if (!wasOpen || !s?.open || s.openingId!==opening || s.clash?.id!==clashId ||
+          s.sceneId !== sceneId || s.clash?.role !== "loser" || s.clash.resolved) continue;
       const last = s.clash.lastTick;
       // Another live combat on the scene does not tick this clash; once that combat is gone, a new one restarts the count.
       const sameCombat = last?.combatId === key;
@@ -14389,14 +14425,23 @@ Hooks.once("ready", () => {
 
 /* ---- v1.14: Heavenly Restriction ability limit = 25 at 1st level, +1 per level after (max 40) ---- */
 
+const hrSyncQueue = new WeakMap();
 async function syncHRAbilityMax(actor) {
   if (!actor?.isOwner) return;
+  const next = (hrSyncQueue.get(actor) ?? Promise.resolve()).then(() => applyHRLimits269(actor));
+  const tail = next.catch(() => {});
+  hrSyncQueue.set(actor, tail);
+  try { await next; }
+  finally { if (hrSyncQueue.get(actor) === tail) hrSyncQueue.delete(actor); }
+}
+async function applyHRLimits269(actor) {
+  if (!actor?.isOwner) return;
   const cls = actor.items.find((i) => i.type === "class" && i.system?.identifier === "heavenly-restriction");
-  const item = actor.items.find((i) => i.flags?.jjk5e?.hrAbilityMax);
-  if (!item || (!cls && item.flags.jjk5e.gmGranted)) return;
-  const level = Math.max(1, Math.trunc(Number(cls?.system.levels) || 1));
+  const levelValue = Number(cls?.system?.levels);
+  const level = Number.isFinite(levelValue) ? Math.max(1, Math.trunc(levelValue)) : 1;
   const max = String(Math.min(40, 24 + level));
-  for (const effect of item.effects ?? []) {
+  const items = actor.items.filter(i => i.flags?.jjk5e?.hrAbilityMax && (cls || !i.flags.jjk5e.gmGranted));
+  for (const effect of items.flatMap(item => [...(item.effects ?? [])])) {
     const physical = c => /^system\.abilities\.(str|dex|con)\.max$/.test(c.key);
     const changes = effChanges(effect);
     if (!changes.some(physical)) continue;

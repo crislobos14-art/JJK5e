@@ -33,7 +33,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 890e86495318 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 1d4a5e036071 |
 | Disaster Tides | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 3 | wave | f6ce60e9e47d |
-| Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | 3bea6275a7ac |
+| Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | b0715209b862 |
 | Disaster Vermin | 4 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | drops | 54b697932c8b |
 | Divergent Fist | 3 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | burst | b5cfa00c87af |
 | Dragon Vein | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | crack | 7ec0fbc5b609 |

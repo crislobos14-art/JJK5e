@@ -101,14 +101,16 @@ export function vowFingerprint(v) {
 
 export function validCondition(c, depth = 0) {
   if (!c || typeof c !== "object" || depth > 6) return false;
-  if (Array.isArray(c.all)) return c.all.length <= 12 && c.all.every((x) => validCondition(x, depth + 1));
-  if (Array.isArray(c.any)) return c.any.length <= 12 && c.any.every((x) => validCondition(x, depth + 1));
-  if ("not" in c) return validCondition(c.not, depth + 1);
-  if (Array.isArray(c.cmp)) {
-    const [path, op, value] = c.cmp;
-    const scalar = ["string", "number", "boolean"].includes(typeof value);
-    const list = Array.isArray(value) && value.length <= 20 && value.every((x) => ["string", "number", "boolean"].includes(typeof x));
-    return VOW_PATHS.has(path) && VOW_OPS.has(op) && (scalar || list);
+  if (["all","any","not","cmp"].filter(k=>Object.hasOwn(c,k)).length!==1) return false;
+  if (Array.isArray(c.all)) return c.all.length>0 && c.all.length<=12 && c.all.every(x=>validCondition(x,depth+1));
+  if (Array.isArray(c.any)) return c.any.length>0 && c.any.length<=12 && c.any.every(x=>validCondition(x,depth+1));
+  if (Object.hasOwn(c,"not")) return validCondition(c.not,depth+1);
+  if (Array.isArray(c.cmp) && c.cmp.length===3) {
+    const [path,op,value]=c.cmp;
+    const scalar=x=>typeof x==="string" || typeof x==="boolean" || Number.isFinite(x);
+    return VOW_PATHS.has(path) && VOW_OPS.has(op) && (op==="in"
+      ? Array.isArray(value) && value.length>0 && value.length<=20 && value.every(scalar)
+      : scalar(value));
   }
   return false;
 }
@@ -127,11 +129,25 @@ function vowResolve(value, vow) {
 /** Evaluate a validated condition against an event context (pure; invalid ⇒ false). */
 export function evaluateCondition(c, ctx, vow = null) {
   if (!validCondition(c)) return false;
-  if (c.all) return c.all.every((x) => evaluateCondition(x, ctx, vow));
-  if (c.any) return c.any.some((x) => evaluateCondition(x, ctx, vow));
-  if ("not" in c) return !evaluateCondition(c.not, ctx, vow);
+  return vowTruth267(c,ctx,vow)===true;
+}
+// Missing evidence stays unknown under negation. Only explicit true may trigger a consequence.
+function vowTruth267(c,ctx,vow) {
+  if (c.all || c.any) {
+    const values=(c.all??c.any).map(child=>vowTruth267(child,ctx,vow));
+    const decisive=!!c.any;
+    return values.includes(decisive) ? decisive : values.includes(null) ? null : !decisive;
+  }
+  if (c.not) {
+    const answer=vowTruth267(c.not,ctx,vow);
+    return answer===null ? null : !answer;
+  }
   const [path, op, raw] = c.cmp;
   const left = vowGet(ctx, path), right = Array.isArray(raw) ? raw.map((x) => vowResolve(x, vow)) : vowResolve(raw, vow);
+  if (left==null || right==null || (Array.isArray(right) && right.includes(null))) return null;
+  if (["<","<=",">",">="].includes(op) && [left,right].some(v=>
+    !(typeof v==="number" || (typeof v==="string" && v.trim())) || !Number.isFinite(Number(v)))) return null;
+  if (op==="has" && !Array.isArray(left)) return null;
   switch (op) {
     case "<": return Number(left) < Number(right);
     case "<=": return Number(left) <= Number(right);
@@ -148,7 +164,7 @@ export function evaluateCondition(c, ctx, vow = null) {
 /** Watch rules of a vow that fire for this event (pure). */
 export function matchingRules(vow, event, ctx) {
   if (!["active", "suspended"].includes(vow?.state)) return [];
-  return (vow.watch ?? []).filter((w) => w.when === event && (w.if === undefined || evaluateCondition(w.if, ctx, vow)))
+  return (Array.isArray(vow.watch) ? vow.watch : []).filter((w) => validWatch(w) && w.when === event && (w.if === undefined || evaluateCondition(w.if, ctx, vow)))
     .filter((w) => vow.state === "active" || w.then === "expire");
 }
 

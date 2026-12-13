@@ -237,24 +237,6 @@
  "flags": {
   "jjk5e": {
    "dmgScale": {
-    "rfqiDE2D1qWv9TeJ": [
-     [
-      0,
-      "1d12"
-     ],
-     [
-      5,
-      "2d12"
-     ],
-     [
-      11,
-      "3d12"
-     ],
-     [
-      18,
-      "4d12"
-     ]
-    ],
     "LarPsQsBfxjcvCe7": [
      [
       1,
@@ -283,7 +265,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "fa59a5d8fa"
+   "rev": "ce5b72d8d5"
   }
  },
  "effects": [
