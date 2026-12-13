@@ -317,9 +317,16 @@ async function useHUDActivity(actor, itemId, activityId, event) {
   if (busy || !actor?.uuid) return;
   const current = candidates().find(candidate => candidate.uuid === actor.uuid);
   if (!visible(current) || linkedSummon(current)) return;
-  const activity = current.items.get(itemId)?.system?.activities?.get?.(activityId);
+  const item = current.items.get(itemId);
+  if (!item || item.isHidden) return;
+  const activity = item.system?.activities?.get?.(activityId);
   if (!isNativeActivityAvailable(activity)) return;
-  if (api()?.combatInteractionActivity?.(current, activity)?.allowed === false) return;
+  const bridge = api();
+  const meta = bridge?.combatInteractionActivity?.(current, activity);
+  if (bridge?.combatInteractionActivity && !meta) return;
+  if (meta?.domain && bridge?.openDomainHUD) return bridge.openDomainHUD(current);
+  if (meta?.direct === false) return item.sheet?.render({force:true});
+  if (meta?.allowed === false) return;
   const control = event.currentTarget;
   busy = true;
   control.disabled = true;
@@ -375,19 +382,27 @@ async function drawLibrary(body) {
   }))).flat();
   if (!body.isConnected) return;
   const fold = value => String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
+  let limit = 40;
   function draw() {
     rows.replaceChildren();
     const query = fold(input.value).trim();
     if (!query) return;
     const found = entries.filter(({entry}) => fold([entry.name,entry.flags?.jjk5e?.originalName,entry.flags?.jjk5e?.technique].join(" ")).includes(query));
     rows.append(el("p","",L("Results","Resultados") + " · " + found.length));
-    for (const {pack,entry} of found.slice(0,40)) rows.append(button(entry.name + " · " + pack.title, async () => {
+    for (const {pack,entry} of found.slice(0,limit)) rows.append(button(entry.name + " · " + pack.title, async () => {
       if (!game.user.isGM && !pack.testUserPermission(game.user,"OBSERVER")) return;
       const doc = await pack.getDocument(entry._id);
       if (doc && (game.user.isGM || doc.testUserPermission(game.user,"OBSERVER"))) doc.sheet?.render({force:true});
     }));
+    if (found.length > limit) rows.append(button(L("Show more","Mostrar más")+" ("+(found.length-limit)+")", () => {
+      const next = limit + 1;
+      limit += 40;
+      draw();
+      rows.children[next]?.focus?.();
+    }));
   }
-  input.addEventListener("input",draw);
+  input.addEventListener("input",()=>{limit=40;draw();});
+  draw();
 }
 
 function drawHUD(body) {
@@ -415,20 +430,27 @@ function drawHUD(body) {
     body.append(summons);
   }
   const rows = el("div","jjk-sealed-hud-activities");
-  const activities = [...actor.items].flatMap(item => [...(item.system?.activities ?? [])].filter(isNativeActivityAvailable).map(a => ({item,a})));
+  let limit = 40;
+  const activities = [...actor.items].filter(item=>!item.isHidden).flatMap(item => [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))].filter(isNativeActivityAvailable).map(a => ({item,a})));
   const search = el("input"); search.type = "search"; search.placeholder = L("Find activity","Buscar actividad"); search.setAttribute("aria-label",search.placeholder); search.value = activityQuery;
   function draw() {
     rows.replaceChildren();
     const matches = activities.filter(({item,a}) => (!onlyFavorites || isFavorite(activityKey(actor,item,a))) &&
       (item.name+" "+a.name).toLowerCase().includes(search.value.toLowerCase()));
     matches.sort((left,right) => Number(isFavorite(activityKey(actor,right.item,right.a))) - Number(isFavorite(activityKey(actor,left.item,left.a))));
-    for (const {item,a} of matches.slice(0,40)) {
-      const key = activityKey(actor,item,a), meta = api()?.combatInteractionActivity?.(actor,a);
+    for (const {item,a} of matches.slice(0,limit)) {
+      const key = activityKey(actor,item,a);
+      let meta;
+      try { meta = api()?.combatInteractionActivity?.(actor,a); }
+      catch (error) { console.warn(ID+" | HUD",item.id,a.id,error); }
       const range = a.range?.value == null ? "" : [a.range.value,a.range.units].filter(Boolean).join(" ");
-      const details = [meta && displayAction(meta.kind), meta?.cost != null && meta.cost + (meta.variable ? "+" : "") + " CE",range].filter(Boolean);
+      const details = [meta && displayAction(meta.kind), meta?.cost != null && meta.cost + (meta.variable ? "+" : "") + (meta.energy==="reverseCE" ? L(" reverse CE"," EM inversa") : L(" CE"," EM")),range].filter(Boolean);
       const row = el("div","jjk-sealed-hud-buttons");
-      const b = button(item.name + " · " + a.name, event => useHUDActivity(actor, item.id, a.id, event));
-      b.disabled = meta?.allowed === false;
+      const contextual = meta?.direct === false;
+      const hint = meta?.domain ? L("Domain HUD","Panel de dominio") : L("Inspect","Consultar");
+      const b = button((contextual ? hint+" · " : "") + item.name + " · " + (a.name || item.name), event => useHUDActivity(actor, item.id, a.id, event));
+      b.disabled = !!(api()?.combatInteractionActivity && !meta) || (!contextual && meta?.allowed === false);
+      if (contextual && !(meta?.domain && api()?.openDomainHUD) && !item.sheet?.render) b.disabled = true;
       if (b.disabled) row.append(el("small","",L("Unavailable in the current turn","No disponible en el turno actual")));
       const star = button(isFavorite(key) ? "★" : "☆", async () => { await toggleFavorite(key); draw(); });
       star.setAttribute("aria-pressed", String(isFavorite(key)));
@@ -436,6 +458,12 @@ function drawHUD(body) {
       row.append(star,b,el("small","",details.join(" · ")));
       rows.append(row);
     }
+    if (matches.length > limit) rows.append(button(L("Show more","Mostrar más")+" ("+(matches.length-limit)+")", () => {
+      const next = limit;
+      limit += 40;
+      draw();
+      rows.children[next]?.querySelector("button")?.focus();
+    }));
     if (!matches.length) rows.append(el("p","",L("No matching activities","Sin actividades coincidentes")));
   }
   const filter = button(L("Favorites only","Solo favoritos"), () => {
@@ -444,7 +472,7 @@ function drawHUD(body) {
     draw();
   });
   filter.setAttribute("aria-pressed",String(onlyFavorites));
-  search.addEventListener("input", () => { activityQuery = search.value; draw(); });
+  search.addEventListener("input", () => { activityQuery = search.value; limit = 40; draw(); });
   body.append(search,filter,rows); draw();
 }
 /** What to put back after a redraw: the scroll position and the focused control (by tag and name). */

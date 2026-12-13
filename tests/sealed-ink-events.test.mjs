@@ -11,7 +11,10 @@ function fixture(storage = new Map(), persisted = false) {
   const game = { world: { id: "test-world" }, user: { id: "test-user", isGM: false }, system: { id: "dnd5e" }, i18n: { lang: "es" },
     modules: new Map(),
     settings: { register: (id,k,o) => settings.set(k,o), get: (id,k) => persisted && ["sealedEventCenter", "sealedPersistNotices"].includes(k) ? true : settings.get(k)?.default } };
-  const exposed = runInNewContext(source.replace(/^import [^\r\n]*\r?\n/gm, "") + "\n({delta,visible,useHUDActivity,history,unread,saveHistory,loadHistory});", { Hooks: { once: (k,f) => hooks.set(k,f) }, game, invokeSealedActivity, isNativeActivityAvailable, canvas: null, fromUuidSync: () => ({ isOwner: false }), window: { localStorage: {
+  const exposed = runInNewContext(source.replace(/^import [^\r\n]*\r?\n/gm, "") + "\n({delta,visible,useHUDActivity,drawHUD,drawLibrary,history,unread,saveHistory,loadHistory});", { document: { createElement:tag=>({tag,style:{},children:[],classList:{add(){}},
+    append(...children){this.children.push(...children);},replaceChildren(){this.children=[];},
+    setAttribute(){},addEventListener(name,fn){this[name]=fn;},querySelector(){return null;}
+  }) }, Hooks: { once: (k,f) => hooks.set(k,f) }, game, invokeSealedActivity, isNativeActivityAvailable, canvas: null, fromUuidSync: () => ({ isOwner: false }), window: { localStorage: {
     getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key)
   } } });
   hooks.get("init")();
@@ -122,4 +125,51 @@ test("notice history survives a reload only when enabled and omits actors no lon
   assert.equal(off.history.length, 0);
   off.saveHistory();
   assert.equal(storage.size, 0);
+});
+
+test("HUD paginates, hides private items, routes reactions and domains, and rechecks visibility",async()=>{
+ const {game,drawHUD}=fixture();
+ const calls=[];
+ const items=Array.from({length:43},(_,i)=>({id:String(i),name:"Item"+i,isHidden:i===42,
+  sheet:{render:()=>calls.push("sheet")},system:{activities:new Map([["a",{id:"a",name:"Act",use:()=>calls.push("use")} ]])}}));
+ items.get=id=>items.find(i=>i.id===id);
+ game.user.character={uuid:"Actor.test",name:"Test",isOwner:true,items,system:{},getFlag:()=>null};
+ game.modules.set("jjk5e",{api:{openDomainHUD:()=>calls.push("domain"),combatInteractionActivity:(actor,a)=>({
+   allowed:true,direct:a!==items[0].system.activities.get("a")&&a!==items[1].system.activities.get("a"),
+   domain:a===items[1].system.activities.get("a"),kind:"action"})}});
+ const body={children:[],append(...nodes){this.children.push(...nodes);}};
+ drawHUD(body);
+ const rows=body.children.at(-1);
+ assert.equal(rows.children.length,41);
+ const more=rows.children.at(-1);
+ assert.match(more.textContent,/Mostrar más/);
+ await more.click({currentTarget:more});
+ assert.equal(rows.children.length,42);
+ for(const n of [0,1,41,2]){
+  if(n===2)items[n].isHidden=true;
+  const b=rows.children[n].children.find(x=>x.tag==="button"&&x.textContent.includes("Item"));
+  await b.click({currentTarget:b});
+ }
+ assert.deepEqual(calls,["sheet","domain","use"]);
+});
+
+test("Reference honors input typed during indexing and opens result 41 only with permission",async()=>{
+ const {game,drawLibrary}=fixture();
+ let permitted=true,opened=null;
+ game.packs=[{collection:"jjk5e.jjk5e-techniques",title:"CT",testUserPermission:()=>permitted,
+   getIndex:async()=>Array.from({length:41},(_,i)=>({_id:i,name:"Técnica "+i})),
+   getDocument:async id=>({testUserPermission:()=>permitted,sheet:{render:()=>{opened=id;}}})}];
+ const body={isConnected:true,children:[],append(...nodes){this.children.push(...nodes);}};
+ const pending=drawLibrary(body);
+ const [input,rows]=body.children;
+ input.value="tecnica";
+ await pending;
+ assert.equal(rows.children.length,42);
+ assert.match(rows.children.at(-1).textContent,/Mostrar más/);
+ await rows.children.at(-1).click({});
+ const last=rows.children.at(-1);
+ await last.click({});
+ assert.equal(opened,40);
+ permitted=false;opened=null;await last.click({});assert.equal(opened,null);
+ input.input();assert.match(rows.children.at(-1).textContent,/Mostrar más/);
 });
