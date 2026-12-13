@@ -140,7 +140,7 @@ test("The sheet sends a single native cast and rechecks learned options and rema
   await actor.setFlag("jjk5e","creativity",["subtle"]);
   assert.equal(await useCombatActivity(actor,api,row,{modification:"distant"}),false);
   assert.equal(env.Hooks.call("dnd5e.preActivityConsumption",temporary(),usage("distant"),{}),false);
-  assert.equal(calls,1);
+  assert.equal(calls,0,"insufficient CE and stale choices are rejected before opening a native dialog");
 });
 
 test("The GM reservation recomputes the modification and the committed receipt debits once",async()=>{
@@ -188,4 +188,47 @@ test("The active GM refuses an unlearned option without opening a reservation",a
   assert.equal(await J.handleCEAuthority({operation:"reserve",payload},{user:env.game.user}),false);
   assert.equal(value(),30);
   assert.equal(J.ceLedger(J.findPool(actor)).length,0);
+});
+
+test("Quickened uses a bonus action after the action is spent and charges two extra CE once", async()=>{
+  const {env,actor,J,api,temporary,native,value}=await setup({known:["quickened"]});
+  env.game.modules.get("midi-qol").active=false;
+  env.game.combat={id:"round",started:true,round:1,turn:0,combatant:{id:"caster",actor,actorId:actor.id}};
+  const turn=J.actionTurn(actor);
+  turn.action=true;
+  const row=techniqueShortcuts(actor,api).find(r=>r.id===native.id);
+  assert.equal(row.allowed,false);
+  assert.equal(row.creative[0].allowed,true);
+  assert.equal(row.creative[0].total,3);
+  const act=temporary(), config=usage("quickened");
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,config,{},{}),true);
+  assert.equal(act.activation.type,"bonus");
+  assert.equal(native.activation.type,"action");
+  assert.equal(env.Hooks.call("dnd5e.preActivityConsumption",act,config,{}),true);
+  await env.Hooks.run("dnd5e.postUseActivity",act,config,{});
+  assert.equal(value(),27);
+  assert.equal(turn.bonus,true);
+  assert.equal(api.combatInteractionActivity(actor,native,"quickened").allowed,false);
+  assert.deepEqual(env.errors,[]);
+});
+
+test("Extended doubles only linked, matching durations, preserving concentration and the original source",async()=>{
+  const {env,actor,J,temporary,native}=await setup({name:"Bless",known:["extended"]});
+  const act=temporary();
+  const linked=act.item.effects[0];
+  linked.updateSource = patch => { linked.duration.rounds = patch["duration.rounds"]; };
+  const config=usage("extended");
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,config,{},{}),true);
+  assert.equal(act.duration.value,"2");
+  assert.equal(act.duration.concentration,true);
+  assert.equal(linked.duration.rounds,20);
+  assert.equal(Array.from(native.item.effects)[0].duration.rounds,10);
+  assert.equal(native.duration.value,"1");
+  assert.equal(J.activityEnergyProfile(actor,act,config).cost,4);
+  native.duration={value:"16",units:"hour",override:true};
+  assert.equal(J.creativityPlanFor(actor,native,"extended").value,24);
+  native.duration.value="24";
+  assert.equal(J.creativityPlanFor(actor,native,"extended"),null);
+  native.duration={units:"inst",override:true};
+  assert.equal(J.creativityPlanFor(actor,native,"extended"),null);
 });

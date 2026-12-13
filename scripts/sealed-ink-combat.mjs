@@ -54,7 +54,7 @@ export async function useCombatActivity(actor,api,row,{busy=false,event=null,mod
  if(!item || item.isHidden)return false;
  const activity=item?.system?.activities?.get?.(row.id) ?? activities(item).find(a=>a?.id===row.id);
  if(!isNativeActivityAvailable(activity))return false;
- const meta=api?.combatInteractionActivity?.(actor,activity);
+ const meta=api?.combatInteractionActivity?.(actor,activity,modification);
  // Special and reaction triggers stay with native context/Midi or the domain HUD.
  if(!meta?.allowed||!meta.direct)return false;
  if (modification != null && !api.creativityPlanFor?.(actor,activity,modification)) return false;

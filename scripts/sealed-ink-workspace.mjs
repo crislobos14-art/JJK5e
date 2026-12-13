@@ -267,15 +267,17 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   line.append(run);
   for (const plan of row.creative ?? []) {
    const label = plan.key === "subtle" ? tr("Subtle", "Sutil") :
+    plan.key === "quickened" ? tr("Quickened · Bonus action","Acelerada · Acción adicional") :
+    plan.key === "extended" ? [tr("Extended","Prolongada"),plan.value,{minute:"min",hour:"h",round:tr("rd","as.")}[plan.units]].join(" ") :
     [tr("Distant","Distante"), plan.value, plan.units].join(" ");
    const modified = button(label + " · " + plan.total + (row.variable ? "+ " : " ") + energy,
     event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event, modification:plan.key })));
-   modified.disabled = !row.allowed || !plan.affordable;
+   modified.disabled = !plan.allowed || !plan.affordable;
    modified.classList.add("jjk-modified-cast");
    modified.setAttribute("aria-label", modified.textContent + " · " + titleText);
    modified.title = !plan.affordable ? tr("Not enough energy", "Energía insuficiente") :
     plan.key === "subtle" ? tr("Omit V and S for this cast", "Omitir V y S en este lanzamiento") :
-    tr("Extend range for this cast", "Ampliar el alcance de este lanzamiento");
+    plan.key === "distant" ? tr("Extend range for this cast", "Ampliar el alcance de este lanzamiento") : label;
    line.append(modified);
   }
  }

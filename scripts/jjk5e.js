@@ -600,6 +600,7 @@ function creativitySheetState(actor) {
 
 function creativityPlanFor(actor, activity, key, state = creativityState(actor)) {
   if (!managedCE(activity) || isCloneCreation(activity) || isAbyssFusion(activity)) return null;
+  if (key === "quickened" && (attackReplacement(activity) || isFullTurn(activity) || isJJKFree(activity))) return null;
   return creativePlan(actor, activity, key, state, swapRange);
 }
 
@@ -608,7 +609,7 @@ async function configureCreativity(actor) {
   if (!state) return false;
   const choices = CREATIVITY_OPTIONS.map(key => {
     const checked = state.known.includes(key) ? "checked" : "";
-    const note = ["subtle", "distant"].includes(key) ? "" : " · " + t("Creativity.Manual");
+    const note = ["subtle", "distant", "extended", "quickened"].includes(key) ? "" : " · " + t("Creativity.Manual");
     return `<label><input type="checkbox" name="modification" value="${key}" ${checked}> ${esc(t("Creativity." + key) + note)}</label>`;
   }).join("");
   const picks = await foundry.applications.api.DialogV2.prompt({
@@ -1528,13 +1529,14 @@ function clawLimit237(actor) {
   const level=characterLevel(actor);
   return 1+Number(level>=6)+Number(level>=11);
 }
-function actionGate(actor,activity,{recheck=false}={}){
+function actionGate(actor,activity,{recheck=false,quickened=false}={}){
+  const activationType = quickened ? "bonus" : activity.activation?.type;
   const state=actionTurn(actor);
   if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor))) return false;
   if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
-  if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
+  if (state?.gardenAction && (state.gardenAction === activationType ||
       (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
   if (flags?.technique && (techniqueIncapacitated(actor) || burnoutBlocks(actor, activity.item) || hasKind(actor, "domainAmplification"))) return false;
   if (flags?.technique === "Mythical Beast Amber" && !amberUseAllowed(actor, activity)) return false;
@@ -1549,9 +1551,9 @@ function actionGate(actor,activity,{recheck=false}={}){
         ((!state.action && !globalThis.MidiQOL?.hasUsedAction?.(actor)) ||
           (state.action && remainingAction(actor, state)) ||
           (state.attacks > 0 && state.attacks < 1 + extraAttacks(actor)));
-      if (activity.activation?.type === "bonus" && state.bonus &&
+      if (activationType === "bonus" && state.bonus &&
           (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus) return false;
-      if (activity.activation?.type === "action" && !remainingAction(actor, state) &&
+      if (activationType === "action" && !remainingAction(actor, state) &&
           (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor)) &&
           !(isRecreation(activity) && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts },
             actor?.system?.attributes?.prof, actor?.items?.some?.((i) => baseName(i) === "Splurge")))) return false;
@@ -1560,7 +1562,7 @@ function actionGate(actor,activity,{recheck=false}={}){
   if(activity?.item?.flags?.jjk5e?.optAction&&!optOn("additionalActions"))return false;
   if(isJJKFree(activity)&&game.combat?.started&&(!state||(state.free && !unlimitedDomainSwap(activity))))return false;
   if(isFullTurn(activity)&&game.combat?.started&&!isClaimedDomainReaction(actor,activity)&&(!state||(recheck?(state.action||state.bonus||state.full||(!lesserFullTurn(activity)&&state.moved)):fullTurnSpent(actor,activity))))return false;
-  if(state?.full&&["action","bonus"].includes(activity.activation?.type))return false;
+  if(state?.full&&["action","bonus"].includes(activationType))return false;
   return true;
 }
 
@@ -1582,14 +1584,15 @@ function combatInteractionState(actor) {
     lockMovement: state ? !!state.lockMovement : null,
     ce: pool ? {value:poolValue(pool),max:poolMax(pool),pending:cePending(pool)} : null };
 }
-function combatInteractionActivity(actor, activity) {
+function combatInteractionActivity(actor, activity, modification = null) {
   if (!actor?.isOwner || !activity || activity.item?.actor?.uuid !== actor.uuid) return null;
   const type = activity.activation?.type ?? "";
   const domain = activity.item.flags?.jjk5e?.domainActivity === activity.id;
   const kind = isFullTurn(activity) ? "full" : isJJKFree(activity) ? "free" :
     type === "action" ? "action" : type === "bonus" ? "bonus" :
     String(type).startsWith("reaction") ? "reaction" : "other";
-  const energy = activityEnergyProfile(actor, activity);
+  const usage = modification ? { jjk5eModification:modification } : {};
+  const energy = activityEnergyProfile(actor, activity, usage);
   const cost = managedCE(activity) ? energy.cost : null;
   const distance = swapRange(actor, activity);
   const range = distance == null ? "" : [distance, activity.range?.units].filter(Boolean).join(" ");
@@ -1603,9 +1606,9 @@ function combatInteractionActivity(actor, activity) {
   const flags = activity.item.flags?.jjk5e;
   const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
   const allowed = hasLevel && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
-    && actionGate(actor, activity) && (!secondaryDomain || canUseDomainActivity(actor, activity))
+    && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
-    && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
+    && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
     allowed, direct: !domain && ["action","bonus","full","free"].includes(kind)};
 }
@@ -22598,7 +22601,13 @@ Hooks.on("dnd5e.preRollDamageV2", (config) => {
     if (keep) count = Math.min(count, Number(keep[1]));
     return String(count * Number(faces));
   });
-  for (const roll of config.rolls ?? []) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(max);
+  let applied = false;
+  for (const roll of config.rolls ?? []) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(part => {
+    if (typeof part !== "string" || !/\d*d\d+/i.test(part)) return part;
+    applied = true;
+    return max(part);
+  });
+  if (!applied) return;
   if (actor.isOwner) actor.unsetFlag(MODULE_ID, "maximizeNextDamage").catch((err) => reportError("maximize", err));
 });
 
@@ -23366,7 +23375,16 @@ async function useMindset(actor, item) {
     const max = Number(hp.effectiveMax ?? hp.max);
     const patch = { "system.attributes.inspiration": false };
     const name = baseName(item);
-    if (name === "Limit Breaker") {
+    if (name === "Honored One") {
+      if (actor.getFlag(MODULE_ID, "maximizeNextDamage")) return false;
+      patch["flags.jjk5e.maximizeNextDamage"] = true;
+    } else if (name === "Balanced") {
+      if (hasKind(actor, "balancedMindset")) return false;
+      const effect = await setKindEffect(actor, "balancedMindset", {
+        name:item.name, img:item.img, origin:item.uuid, disabled:false, duration:{seconds:60,startTime:game.time.worldTime}
+      });
+      if (!effect) return false;
+    } else if (name === "Limit Breaker") {
       const pool = findPool(actor);
       const n = Math.floor(poolMax(pool) / 2);
       if (!n || poolValue(pool) >= poolMax(pool) || !await spendCE(actor, -n, name)) return false;
@@ -23393,3 +23411,26 @@ async function useMindset(actor, item) {
     return true;
   } finally { MINDSET_BUSY.delete(actor.uuid); }
 }
+
+// Balanced applies at roll preparation, after the module has assembled its sources of advantage.
+function applyBalanced(config, actor, targets) {
+  if (!config) return;
+  const protectedRoll = hasKind(actor, "balancedMindset");
+  const selected = targets ? Array.from(targets) : [];
+  const protectedTarget = selected.length > 0 && selected.every(t => hasKind(t.actor ?? t.document?.actor, "balancedMindset"));
+  if (!protectedRoll && !protectedTarget) return;
+  for (const options of [config, ...(config.rolls ?? []).map(r => r.options).filter(Boolean)]) {
+    if (protectedRoll) options.disadvantage = false;
+    if (protectedTarget) options.advantage = false;
+  }
+}
+Hooks.once("ready", () => {
+  for (const type of ["Skill","AbilityCheck","SavingThrow","Concentration","DeathSave","ToolCheck"]) {
+    Hooks.on("dnd5e.preRoll" + type + "V2", config => applyBalanced(config, config?.subject?.actor ?? config?.subject));
+  }
+  Hooks.on("dnd5e.preRollAttackV2", config => applyBalanced(config,
+    config?.subject?.actor ?? config?.subject?.item?.actor, config?.targets ?? game.user.targets));
+  Hooks.on("midi-qol.preAttackRoll", workflow => {
+    if (midiActive()) applyBalanced(workflow, workflow?.actor, workflow?.targets);
+  });
+});

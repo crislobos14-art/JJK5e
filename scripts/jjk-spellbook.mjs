@@ -30,14 +30,17 @@ export function techniqueShortcuts(actor, engine, selected, creativity = engine?
   if (!actor?.isOwner) return [];
   const spells = Array.from(selected ?? actor.items ?? []).filter(isTechniqueSpell);
   const ids = new Set(spells.map(item => item.id));
-  const known = creativity?.active.filter(key => key === "subtle" || key === "distant") ?? [];
+  const known = creativity?.active.filter(key => ["subtle","distant","quickened","extended"].includes(key)) ?? [];
   const rows = combatRows(actor, engine, ids, (item, act, meta) => {
     const details = spellDetails(item, act, act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null);
     if (known.length && meta.direct) {
-      const total = Math.round(((meta.cost ?? 0) + creativity.surcharge) * 1000) / 1000;
-      const affordable = creativity.balance == null || creativity.balance >= total;
       details.creative = known.map(key => engine.creativityPlanFor(actor, act, key, creativity))
-        .filter(Boolean).map(plan => ({ ...plan, total, affordable }));
+        .filter(Boolean).map(plan => {
+          const preview = engine.combatInteractionActivity(actor, act, plan.key);
+          const total = preview?.cost ?? 0;
+          return { ...plan, total, allowed:!!preview?.allowed,
+            affordable: creativity.balance == null || creativity.balance >= total };
+        });
     }
     return details;
   });

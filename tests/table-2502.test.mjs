@@ -34,3 +34,42 @@ test("basic strikes are granted once in all classes and inspiration restores res
   assert.equal(actor.system.attributes.hp.value,6);
   assert.equal(await env.jjk.useMindset(actor,{name:"Defiant"}),false);
 });
+
+test("Honored One reserves maximum damage for the next dice roll, once",async()=>{
+  const env=createEnv();
+  await env.boot();
+  const actor=env.addActor({type:"character",system:{attributes:{inspiration:true}}});
+  assert.equal(await env.jjk.useMindset(actor,{name:"Honored One"}),true);
+  const roll = {subject:{actor},rolls:[{parts:["3"]}]};
+  env.Hooks.call("dnd5e.preRollDamageV2",roll,{},{});
+  assert.ok(actor.getFlag("jjk5e","maximizeNextDamage"));
+  roll.rolls[0].parts=["2d6 + 4"];
+  env.Hooks.call("dnd5e.preRollDamageV2",roll,{},{});
+  assert.equal(roll.rolls[0].parts[0],"12 + 4");
+  await env.settle();
+  assert.ok(!actor.getFlag("jjk5e","maximizeNextDamage"));
+});
+
+test("Balanced removes disadvantage and opponents' advantage only during the effect",async()=>{
+  const env=createEnv();
+  await env.boot();
+  env.game.time={worldTime:42};
+  const actor=env.addActor({type:"character",system:{attributes:{inspiration:true}}});
+  assert.ok(await env.jjk.useMindset(actor,{name:"Balanced"}));
+  const check={subject:actor,disadvantage:true,rolls:[{options:{disadvantage:true}}]};
+  env.Hooks.call("dnd5e.preRollSkillV2",check);
+  assert.equal(check.disadvantage,false);
+  assert.equal(check.rolls[0].options.disadvantage,false);
+  const enemy=env.addActor({type:"npc"});
+  const attack={actor:enemy,targets:new Set([{actor}]),advantage:true};
+  env.jjk.applyBalanced(attack,enemy,attack.targets);
+  assert.equal(attack.advantage,false);
+  attack.advantage=true;
+  attack.targets.add({actor:enemy});
+  env.jjk.applyBalanced(attack,enemy,attack.targets);
+  assert.equal(attack.advantage,true);
+  actor.effects.find(e=>e.flags.jjk5e.kind==="balancedMindset").disabled=true;
+  check.disadvantage=true;
+  env.jjk.applyBalanced(check,actor);
+  assert.equal(check.disadvantage,true);
+});

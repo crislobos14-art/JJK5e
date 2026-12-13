@@ -39,6 +39,17 @@ export function creativePlan(actor, activity, key, state, rangeFor) {
     if (!["somatic","vocal"].some(p => properties.has(p) || variant.includes(p))) return null;
     return { key, cost:1 };
   }
+  if (key === "quickened") {
+    if (source.activation.type !== "action" || Number(source.activation.value ?? 1) !== 1) return null;
+    return { key, cost:2 };
+  }
+  if (key === "extended") {
+    const duration = source.duration?.override ? source.duration : item.system.duration ?? source.duration;
+    const minutes = { minute:1, hour:60, round:0.1 }[duration?.units];
+    const value = Number(duration?.value);
+    if (!minutes || !Number.isInteger(value) || value * minutes < 1 || value * minutes >= 1440) return null;
+    return { key, cost:1, value:Math.min(value*2, 1440/minutes), units:duration.units, original:value };
+  }
   if (key !== "distant") return null;
   const range = source.range;
   const value = Number(rangeFor(actor, source));
@@ -65,7 +76,28 @@ export function prepareCreativeCast(actor, activity, plan) {
     if (variant?.properties) changes["flags.jjk5e.activityComponents." + id + ".properties"] = variant.properties.filter(keep);
   } else {
     if (!activity.updateSource) return false;
-    const patch = { "range.override": true, "range.units": plan.units, "range.value": String(plan.value) };
+    const patch = plan.key === "quickened" ?
+      { "activation.override": true, "activation.type":"bonus", "activation.value":1 } :
+      plan.key === "extended" ?
+        { "duration.override": true, "duration.value":String(plan.value), "duration.units":plan.units,
+          "duration.concentration":!!activity.duration?.concentration } :
+        { "range.override": true, "range.units": plan.units, "range.value": String(plan.value) };
+    if (plan.key === "extended") {
+      const multiplier = { minute:60, hour:3600, round:6 }[plan.units];
+      const linked = new Set(Array.from(activity.effects ?? [], e => e._id ?? e.id));
+      for (const effect of item.effects ?? []) {
+        if (!linked.has(effect.id ?? effect._id) || !effect.updateSource) continue;
+        const changes = {};
+        const modern = { seconds:1, rounds:6, minutes:60, hours:3600 }[effect.duration?.units];
+        if (modern && Number(effect.duration.value) * modern === plan.original * multiplier)
+          changes["duration.value"] = plan.value * multiplier / modern;
+        if (!modern) for (const [field, seconds] of [["seconds",1],["rounds",6]]) {
+          if (Number(effect.duration?.[field]) * seconds === plan.original * multiplier)
+            changes["duration." + field] = plan.value * multiplier / seconds;
+        }
+        if (Object.keys(changes).length) effect.updateSource(changes);
+      }
+    }
     if (plan.long) patch["range.long"] = String(plan.long);
     activity.updateSource(patch);
     for (const [k,v] of Object.entries(patch)) changes["system.activities." + id + "." + k] = v;
