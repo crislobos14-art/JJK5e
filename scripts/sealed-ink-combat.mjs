@@ -1,6 +1,7 @@
 /** Combat Interaction Engine: delegates to the existing JJK and native activity workflow. */
 const ID="jjk5e";
 const strings={
+ attacks:["Attacks left","Ataques restantes"],
  title:["Combat interaction","Interacción de combate"], own:["Your turn","Tu turno"], otherTurn:["Other turn","Otro turno"], outside:["Outside combat","Fuera de combate"],
  action:["Action","Acción"],bonus:["Bonus action","Acción adicional"],reaction:["Reaction","Reacción"],free:["Free action","Acción libre"],full:["Full turn","Turno completo"],other:["Other","Otras"],movement:["Movement","Movimiento"],
  used:["Recorded used","Uso registrado"],clear:["No use recorded","Sin uso registrado"],unknown:["Unknown","Sin datos"],locked:["Locked","Bloqueado"],moved:["Movement recorded","Movimiento registrado"],
@@ -76,6 +77,12 @@ export function enhanceCombatInteraction(app,root,active){
    const tile=node("div","jjk-combat-resource");tile.append(node("small","",tr(key)),node("strong","",value));resources.append(tile);
  }
  const economy=node("div","jjk-combat-economy");
+ if(state.attacks){
+   const tile=node("div","jjk-combat-state");
+   tile.dataset.state=state.attacks.available?"clear":"used";
+   tile.append(node("small","",tr("attacks")),node("span","",state.attacks.available+" / "+state.attacks.max));
+   economy.append(tile);
+ }
  for(const key of ["action","bonus","reaction","free","full","movement"]){
    const tile=node("div","jjk-combat-state");
    const value=key==="movement"?(state.lockMovement?"locked":state.moved?"moved":state.moved===false?"clear":"unknown"):

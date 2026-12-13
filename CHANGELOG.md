@@ -1,4 +1,8 @@
 # Changelog
+## 2.61.0 - Economía de combate
+- El panel y los reemplazos de ataque comparten el cálculo de ataques disponibles. Se excluyen efectos vencidos, desactivados o suprimidos.
+- Las reacciones se comprueban por ciclo del combatiente. Si falla la consulta a Midi, se evita conceder una reacción adicional.
+
 ## 2.60.0 - Diagnóstico multijugador
 - El autodiagnóstico del DJ comprueba respuestas y coincidencia de versiones con los clientes conectados. Menos de dos jugadores no acredita la prueba multijugador. No se usan respuestas para autorizar acciones.
 - El informe incluye las dependencias obligatorias. La comprobación de mesa real sigue pendiente.

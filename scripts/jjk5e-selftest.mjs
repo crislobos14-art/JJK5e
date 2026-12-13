@@ -305,7 +305,7 @@ export async function probeClients260(world, timeout=3500) {
   if (!world.user?.isGM || world.users?.activeGM?.id!==world.user.id) return null;
   const players=new Set(world.users.filter(u=>u.active&&!u.isGM).map(u=>u.id));
   if (!players.size || !world.socket?.off || !world.socket?.on || !world.socket?.emit) return null;
-  const nonce=globalThis.crypto.randomUUID(),stack=stack260(world);
+  const nonce=globalThis.crypto?.randomUUID?.() ?? globalThis.foundry.utils.randomID(),stack=stack260(world);
   const seen=new Set();
   let different=0;
   return new Promise((resolve,reject)=>{

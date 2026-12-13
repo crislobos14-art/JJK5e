@@ -1369,12 +1369,16 @@ function reactionStamp252(actor) {
   if (!c?.started) return null;
   return [c.id,reactionCycle(actor)??c.round].join(":");
 }
+function midiReactionUsed261(actor) {
+  try { return globalThis.MidiQOL?.hasUsedReaction?.(actor) === true; }
+  catch { return true; }
+}
 function reactionSpent(actor, { recheck = false } = {}) {
   const cycle = reactionCycle(actor);
   const local = cycle !== null && COMBAT_REACTIONS.get(game.combat.id)?.get(actor.uuid) === cycle;
   const stamp=reactionStamp252(actor);
   return local || (!!stamp && actor?.getFlag?.("jjk5e","reactionCycle252")===stamp) ||
-    (!recheck && !!globalThis.MidiQOL?.hasUsedReaction?.(actor));
+    (!recheck && midiReactionUsed261(actor));
 }
 function recordReaction(actor) {
   const cycle = reactionCycle(actor);
@@ -1455,12 +1459,27 @@ function amberEconomy(actor) {
 function remainingAction(actor, state) {
   return !state.action || (state.actionsSpent || 1) < 1 + amberEconomy(actor).actions;
 }
+/** Attack slots in the current Attack action, or the next one when another action is available. */
+function attackBudget261(actor,state) {
+  if (!state) return null;
+  const max=1+extraAttacks(actor);
+  const spent=state.attacks||0;
+  const continuing=spent>0 && spent<max;
+  const blocked=state.full || state.gardenAction==="action";
+  let external=false;
+  if (!state.action && !continuing) {
+    try { external=globalThis.MidiQOL?.hasUsedAction?.(actor)===true; }
+    catch { external=true; }
+  }
+  const available=blocked || external ? 0 : continuing ? max-spent : remainingAction(actor,state) ? max : 0;
+  return {max,available};
+}
 function recordTurnActivity(activity, usage) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (usage?.consume?.action === false && !attackReplacement(activity) && !isClaimedDomainReaction(actor, activity)) return;
   if (activityReaction(actor, activity)) {
     recordReaction(actor);
-    if (isClaimedDomainReaction(actor, activity) && !globalThis.MidiQOL?.hasUsedReaction?.(actor)) {
+    if (isClaimedDomainReaction(actor, activity) && !midiReactionUsed261(actor)) {
       Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err => reportError("domain reaction", err));
     }
     return;
@@ -1573,10 +1592,7 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   }
   if (game.combat?.started && flags?.technique) {
     if (attackReplacement(activity) || (!midiActive() && state && !isFullTurn(activity))) {
-      if (attackReplacement(activity)) return !!state && !state.full &&
-        ((!state.action && !globalThis.MidiQOL?.hasUsedAction?.(actor)) ||
-          (state.action && remainingAction(actor, state)) ||
-          (state.attacks > 0 && state.attacks < 1 + extraAttacks(actor)));
+      if (attackReplacement(activity)) return (attackBudget261(actor,state)?.available ?? 0)>0;
       if (activationType === "bonus" && state.bonus &&
           (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus) return false;
       if (activationType === "action" && !remainingAction(actor, state) &&
@@ -1603,6 +1619,7 @@ function combatInteractionState(actor) {
   };
   const pool = findPool(actor);
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
+    attacks: attackBudget261(actor,state),
     action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
     bonus: state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
@@ -18675,7 +18692,10 @@ function extraAttacks(actor) {
     if (m) n = Math.max(n, Number(m[1] ?? 1));
   }
   // Effects that add an attack to the Attack action (Projection Sorcery: +1 while active).
-  for (const e of actor?.effects ?? []) if (!e.disabled) n += Math.max(0, Number(e.flags?.jjk5e?.extraAttack) || 0);
+  for (const e of actor?.effects ?? []) {
+    const bonus=Number(e.flags?.jjk5e?.extraAttack);
+    if (liveWard(e) && Number.isSafeInteger(bonus) && bonus>0) n+=bonus;
+  }
   return n + amberEconomy(actor).attacks + Number(beatV6(actor) >= 7);
 }
 
