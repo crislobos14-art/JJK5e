@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import { createHash } from "node:crypto";
+import { tableActivities } from "../scripts/jjk5e-creativity.mjs";
 import { techniqueComponents } from "../scripts/jjk5e-rules.mjs";
 import { FX_TABLE } from "../scripts/jjk-fx-table.mjs";
 import path from "node:path";
@@ -15,10 +16,12 @@ const FALLBACK = "data/jjk5e-techniques.json";
 const REPORT = "docs/audits/ACTIVIDADES.md";
 const flags = new Set(process.argv.slice(2));
 const pack = JSON.parse(fs.readFileSync(FALLBACK, "utf8"));
+pack.documents.forEach(tableActivities);
 const source = new Map();
 const errors = [];
 for (const file of fs.readdirSync(SOURCE).filter(n => n.endsWith(".json") && !n.startsWith("_folder"))) {
   const doc = JSON.parse(fs.readFileSync(path.join(SOURCE, file), "utf8"));
+  tableActivities(doc);
   if (source.has(doc._id)) errors.push(`Duplicate source id ${doc._id}`);
   source.set(doc._id, { doc, file });
 }

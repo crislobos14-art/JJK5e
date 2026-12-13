@@ -2,7 +2,7 @@
   "JJK5E": {
     "Creativity": {
       "Title": "Technique Creativity",
-      "Limit": "Choose up to {n} options. In Spells, Subtle, Distant, Extended and Transmuted cost 1 extra CE per cast. Quickened costs 2 extra CE.",
+      "Limit": "Choose up to {n} options. Use the feature activities or the Spells buttons. Arm Empowered and Seeking before rolling and pay only on a reroll.",
       "Elements": {
         "acid": "Acid",
         "cold": "Cold",
@@ -1995,6 +1995,7 @@
       "Manual": "Resolve the mindset effect from its card.",
       "Setup": "Configure JJK table",
       "Apply": "Apply table settings and Japanese calendar",
+      "Tokyo": "Tokyo · Japanese calendar",
       "CalendarUnavailable": "Calendaria could not be prepared. Check the module and permissions before retrying. Combat settings were not applied.",
       "Hint": "Enable JJK automation and transfiguration of PCs and NPCs at 0 HP. Where available, enable Beneos markers and create two private Calendaria notes. First setup sets the clock to April 3, 2027. Run between sessions."
     },

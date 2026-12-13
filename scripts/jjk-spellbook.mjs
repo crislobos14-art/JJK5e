@@ -31,7 +31,7 @@ export function techniqueShortcuts(actor, engine, selected, creativity = engine?
   if (!actor?.isOwner) return [];
   const spells = Array.from(selected ?? actor.items ?? []).filter(isTechniqueSpell);
   const ids = new Set(spells.map(item => item.id));
-  const known = creativity?.active.filter(key => ["subtle","distant","quickened","extended","transmuted"].includes(key)) ?? [];
+  const known = creativity?.active.filter(key => ["subtle","distant","quickened","extended","transmuted","twinned","careful","heightened"].includes(key)) ?? [];
   const rows = combatRows(actor, engine, ids, (item, act, meta) => {
     const details = spellDetails(item, act, act.type === "summon" ? engine?.eligibleSummons?.(actor, act) : null);
     if (known.length && meta.direct) {

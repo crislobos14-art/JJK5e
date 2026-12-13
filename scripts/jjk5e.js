@@ -30,9 +30,9 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
-import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast, applyTransmutedDamage } from "./jjk5e-creativity.mjs";
+import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, tableActivities } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
-  transfigRedistribute, downedStatus } from "./jjk5e-transfiguration.mjs";
+  transfigRedistribute, transfigAbilities, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { midiVisualTargets, aaCustomized, aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
@@ -109,7 +109,9 @@ async function promptNumber(title, label, value = 1) {
 async function fetchJSON(path) {
   const response = await fetch(`modules/${MODULE_ID}/${path}`);
   if (!response.ok) throw new Error(`Could not load ${path} (${response.status})`);
-  return response.json();
+  const result = await response.json();
+  if (Array.isArray(result?.documents)) result.documents.forEach(tableActivities);
+  return result;
 }
 
 function folderDepth(folder, byId) {
@@ -634,7 +636,7 @@ async function configureCreativity(actor) {
   if (!state) return false;
   const choices = CREATIVITY_OPTIONS.map(key => {
     const checked = state.known.includes(key) ? "checked" : "";
-    const note = ["subtle", "distant", "extended", "quickened", "transmuted"].includes(key) ? "" : " · " + t("Creativity.Manual");
+    const note = " · " + creativePriceLabel(key);
     return `<label><input type="checkbox" name="modification" value="${key}" ${checked}> ${esc(t("Creativity." + key) + note)}</label>`;
   }).join("");
   const picks = await foundry.applications.api.DialogV2.prompt({
@@ -670,7 +672,10 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const maximumMode = maximumModeFor(activity, usage);
   const maximum = maximumMode ? maximumActivityPlan(actor, activity, usage) : null;
   const nominal = activityCECost({ base, step, scaling });
-  const domainWaivesCE = (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const signature = !scaling && !maximumMode && actor?.getFlag?.(MODULE_ID,"signatureMove");
+  const freeSignature = signature && signature.itemId === activity.item.id && signature.activityId === activity.id &&
+    hasSignature(actor) && eligibleSignature(activity);
+  const domainWaivesCE = freeSignature || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
@@ -685,7 +690,8 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   // Pay the selected modification once per cast, independently of scaling and waived spell costs.
   const priced = adjusted + (maximum?.extra ?? 0);
   const waived = (domainWaivesCE || freeDomain) && Number.isFinite(priced);
-  const cost = activityCECost({ base: (waived ? 0 : priced) + (plan?.cost ?? 0),
+  const surcharge = plan?.key === "twinned" ? Math.max(1, waived ? 0 : priced) : plan?.cost ?? 0;
+  const cost = activityCECost({ base: (waived ? 0 : priced) + surcharge,
     factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
@@ -1675,7 +1681,7 @@ function combatInteractionActivity(actor, activity, modification = null) {
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
-    allowed, direct: !domain && ["action","bonus","full","free"].includes(kind)};
+    allowed, direct: !domain && (flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
 }
 
 async function startSunnyDay(actor, activity) {
@@ -1918,6 +1924,19 @@ function registerActivityHooks() {
   });
   Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     if (!corruptionAllowsActivity(activity)) return false;
+    const specialActor = activity.actor ?? activity.item?.actor;
+    const specialFlags = activity.item?.flags?.jjk5e;
+    const allyKey = specialFlags?.allyAlterations?.[activity.id] ??
+      (activity.id==="V261YUqIxwMbjWdt" && specialFlags?.technique==="Idle Transfiguration" ? "smell" : null);
+    const creativeKey = specialFlags?.creativeActions?.[activity.id];
+    const signature = specialFlags?.signatureChoice && specialFlags.signatureChoice===activity.id;
+    if (allyKey || creativeKey || signature) {
+      if (specialActor?.isOwner) {
+        const task = signature ? chooseSignatureMove(specialActor) : allyKey ? chooseAllyForm(specialActor,allyKey) : launchCreativity(specialActor,creativeKey);
+        task.catch(error=>reportError("technique selection",error));
+      }
+      return false;
+    }
     if (!prepareSixV6(activity,usageConfig)) return false;
     if (!prepareFiveV6(activity, usageConfig)) return false;
     if (!canRefillDetector(activity)) { ui.notifications.warn(t("Notify.DetectorFull")); return false; }
@@ -1963,6 +1982,19 @@ function registerActivityHooks() {
     prepareTechniqueUse(user, activity);
     if (usageConfig?.jjk5eModification != null) {
       const plan = creativityPlanFor(user, activity, usageConfig.jjk5eModification);
+      if (plan && ["twinned","careful","heightened"].includes(plan.key)) {
+        const targets = selectedCreativeTargets(user, plan.key);
+        if (!targets) {
+          ui.notifications.warn(esFive() ? "Marca los objetivos con T antes de usar esta modificación." : "Target the creatures before using this modification.");
+          return false;
+        }
+        plan.targets = targets;
+        plan.actorUuid = user.uuid;
+        plan.itemId = activity.item.id;
+        plan.activityId = activity.id;
+
+        creativeUsage.set(activity,plan);
+      }
       if (!prepareCreativeCast(user, activity, plan)) {
         ui.notifications.warn(t("Creativity.Unavailable"));
         return false;
@@ -1995,6 +2027,10 @@ function registerActivityHooks() {
     const capacity = tenShadowsCapacityReason(actor, activity);
     if (capacity) {
       ui.notifications.warn(t(capacity));
+      return false;
+    }
+    if (activity.item?.flags?.jjk5e?.mindset && baseName(activity.item)==="Vengeful" && actor?.getFlag?.(MODULE_ID,"vengefulNext")) {
+      ui.notifications.info(vengefulLabel());
       return false;
     }
     if (activity.item?.flags?.jjk5e?.mindset && actor && (!actor.system.attributes?.inspiration || MINDSET_BUSY.has(actor.uuid))) {
@@ -2274,7 +2310,8 @@ function registerActivityHooks() {
     const grp = item?.flags?.jjk5e?.activatesGroup?.[activity.id];
     if (grp && actor) await activateGroup(actor, grp);
     if (item?.flags?.jjk5e?.mindset && actor?.system.attributes?.inspiration && await useMindset(actor, item)) {
-      await chat(actor, `<p><strong>${esc(item.name)}</strong> — ${t("Feats.InspirationUsed")}</p>`);
+      const label = baseName(item)==="Vengeful" ? vengefulLabel() : item.name;
+      await chat(actor, `<p><strong>${esc(label)}</strong> — ${t("Feats.InspirationUsed")}</p>`);
     }
     if (item?.flags?.jjk5e?.domainActivity === activity.id) await openDomain(actor, item, usageConfig?.jjkDomainBarrierless);
     else if (item?.flags?.jjk5e?.technique && domainOpen(actor) && setting("domainSureHit")
@@ -4685,7 +4722,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer"]);
+const TECH_ACTIONS = new Set(["allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -6294,6 +6331,13 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
     source.items = [];
     source.prototypeToken = { texture: { src: target.prototypeToken?.texture?.src ?? source.img } };
   }
+  // Foundry's serialized actor may omit prepared scores from active effects or advancements.
+  // Read only the six scores and keep the original sheet untouched.
+  source.system.abilities ??= {};
+  for (const key of ["str","dex","con","int","wis","cha"]) {
+    const value = target.system.abilities?.[key]?.value;
+    if (Number.isInteger(value) && value>0) source.system.abilities[key]={...source.system.abilities[key],value};
+  }
   const data = transfiguredActorData(source, { caster: caster.uuid, casterName: caster.name, eventId, folder: folder.id,
     strikeName: t("Transfig.Strike"), prefix: t("Transfig.Prefix"), target: target.uuid });
   const owners = Object.entries(caster.ownership ?? {}).filter(([id, lvl]) => id !== "default" && lvl >= 3);
@@ -6438,16 +6482,29 @@ function transfigBaseScores(copy) {
 /** 2.34: the player splits the points taken from the mental scores (V.6: "even beyond 20"); AC follows Dex. */
 async function transfigSplitDialog(copy) {
   const tr = copy?.flags?.jjk5e?.transfigured;
-  const spare = Number(tr?.spare) || 0;
-  if (!spare || !copy.isOwner) return false;
-  const base = transfigBaseScores(copy);
-  const now = Object.fromEntries(["str", "dex", "con"].map((k) => [k, Math.max(0, (Number(copy.system?.abilities?.[k]?.value) || 0) - base[k])]));
+  if (!tr || !copy.isOwner) return false;
+  let gains = tr.gains, base = transfigBaseScores(copy);
+  if (!gains && tr.target) {
+    const original = await fromUuid(tr.target).catch(()=>null);
+    const abilities = original?.system?.abilities;
+    if (abilities && ["str","dex","con","int","wis","cha"].every(k=>Number.isInteger(abilities[k]?.value))) {
+      gains = transfigAbilities(abilities).gains;
+      if (!tr.base) base=Object.fromEntries(["str","dex","con"].map(k=>[k,abilities[k].value]));
+    }
+  }
+  const spare = gains ? gains.int+gains.wis+gains.cha : Number(tr.spare)||0;
+  if (!spare && !tr.spare) return false;
+  const now = Object.fromEntries(["str", "dex", "con"].map((k) => [k, Math.max(0, (Number(copy._source?.system?.abilities?.[k]?.value ?? copy.system?.abilities?.[k]?.value) || 0) - base[k])]));
+  if (now.str+now.dex+now.con!==spare) {
+    for (const [i,k] of ["str","con","dex"].entries()) now[k]=Math.floor((spare+2-i)/3);
+  }
+  const breakdown=gains ? `<p>INT +${gains.int} · ${esFive()?"SAB":"WIS"} +${gains.wis} · ${esFive()?"CAR":"CHA"} +${gains.cha} = ${spare}</p>` : "";
   const label = (k) => CONFIG.DND5E?.abilities?.[k]?.label ?? k.toUpperCase();
   const fields = ["str", "dex", "con"].map((k) => `<label>${esc(game.i18n.localize(label(k)))} (${base[k]} +)
       <input type="number" name="${k}" min="0" max="${spare}" step="1" value="${now[k]}"></label>`).join("");
   const form = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title: `${t("Transfig.Split")} — ${copy.name}`, icon: "fas fa-dumbbell" },
-    content: `<p>${t("Transfig.SplitHint", { spare })}</p><div class="jjk-transfig-split">${fields}</div>`,
+    content: `${breakdown}<p>${t("Transfig.SplitHint", { spare })}</p><div class="jjk-transfig-split">${fields}</div>`,
     ok: { label: t("Transfig.Split"), callback: (_ev, button) => Object.fromEntries(["str", "dex", "con"].map((k) => [k, Number(button.form.elements[k].value)])) },
     rejectClose: false });
   if (!form) return false;
@@ -6455,7 +6512,8 @@ async function transfigSplitDialog(copy) {
   if (!res) { ui.notifications.warn(t("Transfig.SplitBad", { spare })); return false; }
   await copy.update({ "system.abilities.str.value": res.scores.str, "system.abilities.dex.value": res.scores.dex,
     "system.abilities.con.value": res.scores.con, "system.attributes.ac.calc": "flat", "system.attributes.ac.flat": res.ac,
-    [`flags.${MODULE_ID}.transfigured.base`]: base, [`flags.${MODULE_ID}.transfigured.alloc`]: form });
+    [`flags.${MODULE_ID}.transfigured.base`]: base, [`flags.${MODULE_ID}.transfigured.alloc`]: form,
+    [`flags.${MODULE_ID}.transfigured.spare`]: spare, ...(gains ? {[`flags.${MODULE_ID}.transfigured.gains`]: gains} : {}) });
   return true;
 }
 /** Targeted creatures for the manual path, without the caster's own tokens (pure over a Set of tokens). */
@@ -6490,7 +6548,7 @@ function transfigHTML(caster) {
       ${r.deployed
         ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Transfig.Store")}" aria-label="${t("Transfig.Store")}"><i class="fas fa-box-archive"></i> ${t("Transfig.Store")}</button>`
         : `<button type="button" data-action="deploy" data-id="${r.id}" ${onMap ? "" : "disabled"} title="${t("Transfig.Deploy")}" aria-label="${t("Transfig.Deploy")}"><i class="fas fa-person-walking-arrow-right"></i> ${t("Transfig.Deploy")}</button>`}
-      ${r.spare ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
+      ${r.spare || !game.actors.get(r.id)?.flags?.jjk5e?.transfigured?.gains ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
       <button type="button" data-action="release" data-id="${r.id}" title="${t("Transfig.Release")}" aria-label="${t("Transfig.Release")}"><i class="fas fa-skull"></i></button>
     </li>`).join("");
   const anyZero = !!setting("transfigAtZero");
@@ -23685,7 +23743,11 @@ async function useMindset(actor, item) {
     const max = Number(hp.effectiveMax ?? hp.max);
     const patch = { "system.attributes.inspiration": false };
     const name = baseName(item);
-    if (name === "Honored One") {
+    if (name === "Vengeful") {
+      if (actor.getFlag(MODULE_ID,"vengefulNext")) return false;
+      patch["flags.jjk5e.vengefulNext"] = true;
+      ui.notifications.info(vengefulLabel());
+    } else if (name === "Honored One") {
       if (actor.getFlag(MODULE_ID, "maximizeNextDamage")) return false;
       patch["flags.jjk5e.maximizeNextDamage"] = true;
     } else if (name === "Balanced") {
@@ -23738,9 +23800,362 @@ Hooks.once("ready", () => {
   for (const type of ["Skill","AbilityCheck","SavingThrow","Concentration","DeathSave","ToolCheck"]) {
     Hooks.on("dnd5e.preRoll" + type + "V2", config => applyBalanced(config, config?.subject?.actor ?? config?.subject));
   }
-  Hooks.on("dnd5e.preRollAttackV2", config => applyBalanced(config,
-    config?.subject?.actor ?? config?.subject?.item?.actor, config?.targets ?? game.user.targets));
-  Hooks.on("midi-qol.preAttackRoll", workflow => {
-    if (midiActive()) applyBalanced(workflow, workflow?.actor, workflow?.targets);
+  Hooks.on("dnd5e.preRollAttackV2", config => {
+    const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
+    prepareVengeful(config,actor);
+    applyBalanced(config,actor,config?.targets ?? game.user.targets);
   });
+  Hooks.on("dnd5e.rollAttackV2", (rolls,data) => {
+    if (rolls?.length && rolls.some(roll=>roll?._evaluated!==false)) return consumeVengeful(data?.subject?.actor ?? data?.subject?.item?.actor);
+  });
+  Hooks.on("midi-qol.AttackRollComplete", workflow => {
+    if (midiActive() && workflow?.attackRoll && workflow.jjkVengeful) return consumeVengeful(workflow.actor);
+  });
+  Hooks.on("midi-qol.preAttackRoll", workflow => {
+    if (midiActive()) {
+      prepareVengeful(workflow,workflow?.actor);
+      applyBalanced(workflow,workflow?.actor,workflow?.targets);
+    }
+  });
+});
+
+// Table rule. Wait for an actual attack roll, including a miss, before clearing inspiration's benefit.
+function vengefulLabel() {
+  return esFive() ? "Vengeful · Ventaja en el próximo ataque" : "Vengeful · Advantage on the next attack";
+}
+const vengefulSpent = new WeakSet();
+function prepareVengeful(config,actor) {
+  if (!actor?.isOwner || !actor.getFlag?.(MODULE_ID,"vengefulNext") || vengefulSpent.has(actor)) return;
+  config.jjkVengeful = true;
+  config.advantage = true;
+  for (const roll of config.rolls ?? []) (roll.options ??= {}).advantage = true;
+}
+async function consumeVengeful(actor) {
+  if (!actor?.isOwner || !actor.getFlag?.(MODULE_ID,"vengefulNext") || vengefulSpent.has(actor)) return;
+  vengefulSpent.add(actor);
+  try { await actor.unsetFlag(MODULE_ID,"vengefulNext"); }
+  finally { vengefulSpent.delete(actor); }
+}
+
+// Idle Transfiguration. A single persistent effect keeps rest choices together and avoids stacking on reapplication.
+const ALLY_FORMS = {
+  smell:["Heightened Smell","Olfato agudizado"], hearing:["Heightened Hearing","Oído agudizado"],
+  sight:["Heightened Sight","Vista agudizada"], darkvision:["Darkvision","Visión en la oscuridad"],
+  skin:["Hardened Skin","Piel endurecida"], gills:["Gills · underwater breathing","Branquias · respiración acuática"]
+};
+const ALLY_SKIN = ["bludgeoning","piercing","slashing"];
+const allyLabel = key => ALLY_FORMS[key]?.[esFive()?1:0] ?? "";
+const allyPending = new Set();
+const allyLimit = actor => Math.max(0,Number(actor.system?.attributes?.prof)||0);
+const allyQuery = MODULE_ID+".willingAlteration";
+
+function allyChanges(target, picks, skin) {
+  const changes = [];
+  if (picks.includes("darkvision")) {
+    const senses = target.system.attributes.senses;
+    const existing = kindEffect(target,"allyAlteration");
+    const hasVision = existing?.flags?.jjk5e?.ally?.picks?.includes("darkvision");
+    const previous = hasVision ? existing.flags.jjk5e.ally.visionBase : Number(senses?.ranges?.darkvision ?? senses?.darkvision ?? 0);
+    changes.push({key:"system.attributes.senses.ranges.darkvision",mode:2,value:previous>0?"30":"60"});
+  }
+  if (picks.includes("skin")) changes.push({key:"system.traits.dr.value",mode:2,value:skin});
+  if (picks.includes("gills")) {
+    changes.push({key:"system.attributes.movement.speeds.swim",mode:5,value:"@attributes.movement.speeds.walk"});
+    changes.push({key:"flags.jjk5e.waterBreathing",mode:5,value:"1"});
+  }
+  return changes;
+}
+function validAllyForm(actor, picks, skin) {
+  return Array.isArray(picks) && picks.length > 0 && picks.length <= allyLimit(actor) &&
+    new Set(picks).size === picks.length && picks.every(k => typeof k==="string" && Object.hasOwn(ALLY_FORMS,k)) &&
+    (!picks.includes("skin") || ALLY_SKIN.includes(skin));
+}
+async function confirmAllyForm(target, caster, picks, skin) {
+  const labels = picks.map(allyLabel).join(", ") + (picks.includes("skin") ? " ("+skin+")" : "");
+  return foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:esFive()?"Aceptar alteraciones":"Accept alterations"},
+    content:"<p>"+esc(caster.name)+" → "+esc(target.name)+"</p><p>"+esc(labels)+"</p>",rejectClose:false});
+}
+Hooks.once("init",()=>{
+  if (CONFIG.queries) CONFIG.queries[allyQuery] = async ({actorUuid,targetUuid,picks,skin},{user}={}) => {
+    if (!user?.isGM) return false;
+    const actor=await fromUuid(actorUuid), target=await fromUuid(targetUuid);
+    return !!actor && !!target?.isOwner && validAllyForm(actor,picks,skin) && confirmAllyForm(target,actor,picks,skin);
+  };
+});
+GM_EXTRA.allyAlter = async ({actorUuid,targetUuid,picks,skin,userId}) => {
+  if (!game.user.isGM || allyPending.has(targetUuid) || actorUuid===targetUuid) return false;
+  const actor = await fromUuid(actorUuid), target = await fromUuid(targetUuid);
+  if (!target || !["character","npc"].includes(target.type) || !actor ||
+      !actor.items.some(i=>baseName(i)==="Alteration" && i.flags?.jjk5e?.technique==="Idle Transfiguration") ||
+      !validAllyForm(actor,picks,skin) || allyPending.has(targetUuid)) return false;
+  const sender = userId ? game.users.get(userId) : game.user;
+  if (!sender || (!sender.isGM && !game.scenes?.get(sender.viewedScene)?.tokens?.some(t=>!t.hidden && t.actor?.uuid===targetUuid))) return false;
+  allyPending.add(targetUuid);
+  try {
+    const owner=game.users?.find?.(u=>u.active && !u.isGM && target.testUserPermission?.(u,"OWNER"));
+    if (owner && owner.id!==sender.id) {
+      if (!await owner.query?.(allyQuery,{actorUuid,targetUuid,picks,skin},{timeout:25000})) return false;
+    } else if (!sender.isGM && !target.testUserPermission?.(sender,"OWNER") && !await confirmAllyForm(target,actor,picks,skin)) return false;
+    const senses=target.system.attributes.senses;
+    const prior=kindEffect(target,"allyAlteration")?.flags?.jjk5e?.ally;
+    const visionBase=prior?.picks?.includes("darkvision") ? prior.visionBase : Number(senses?.ranges?.darkvision ?? senses?.darkvision ?? 0);
+    return !!await setKindEffect(target,"allyAlteration",{
+      name:"Ally Alteration · "+picks.map(allyLabel).join(", "),img:actor.img,disabled:false,
+      flags:{jjk5e:{ally:{picks,skin:picks.includes("skin")?skin:null,visionBase,caster:actorUuid}}},
+      changes:allyChanges(target,picks,skin)
+    });
+  } finally {allyPending.delete(targetUuid);}
+};
+async function chooseAllyForm(actor,key) {
+  const targets=[...new Set(Array.from(game.user.targets??[],t=>t.actor).filter(a=>a && a.uuid!==actor.uuid))];
+  if (targets.length!==1) return ui.notifications.warn(esFive()?"Marca un único aliado dispuesto con T.":"Target one willing ally.");
+  const target=targets[0], old=kindEffect(target,"allyAlteration")?.flags?.jjk5e?.ally;
+  const choices=Object.keys(ALLY_FORMS).map(k=>`<label><input type="checkbox" name="part" value="${k}" ${key===k||old?.picks?.includes(k)?"checked":""}> ${allyLabel(k)}</label>`).join("");
+  const types=ALLY_SKIN.map((k,i)=>`<option value="${k}" ${k===old?.skin?"selected":""}>${esFive()?["Contundente","Perforante","Cortante"][i]:k}</option>`).join("");
+  const hint=esFive()?"Descanso corto o largo · Máximo de alteraciones":"Short or long rest · Maximum alterations";
+  const result=await foundry.applications.api.DialogV2.prompt({rejectClose:false,window:{resizable:true,title:"Ally Alteration · "+target.name},
+    content:`<p>${hint} ${allyLimit(actor)}</p><div class="jjk-creativity-options">${choices}</div><label>${allyLabel("skin")}<select name="skin">${types}</select></label>`,
+    ok:{label:esFive()?"Aplicar durante el descanso":"Apply during rest",callback:(_e,b)=>({
+      picks:Array.from(b.form.querySelectorAll('[name="part"]:checked'),el=>el.value),skin:b.form.elements.skin.value})}});
+  if (!result) return false;
+  if (!validAllyForm(actor,result.picks,result.skin)) return ui.notifications.warn(esFive()?"Revisa el límite de competencia.":"Check the proficiency limit.");
+  const ok=await viaTech("allyAlter",{actorUuid:actor.uuid,targetUuid:target.uuid,...result});
+  if (ok) ui.notifications.info(target.name+" · "+result.picks.map(allyLabel).join(", "));
+  else ui.notifications.warn(esFive()?"Alteración no aplicada.":"Alteration was not applied.");
+  return ok;
+}
+async function sensoryCheck(actor,config) {
+  if (config?.skill!=="prc" || config.advantage || !actor.isOwner || !hasKind(actor,"allyAlteration")) return config;
+  const senses=kindEffect(actor,"allyAlteration").flags.jjk5e.ally.picks.filter(k=>["sight","hearing","smell"].includes(k));
+  if (!senses.length) return config;
+  const ok=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:esFive()?"Percepción con ventaja":"Perception with advantage"},
+    content:"<p>"+(esFive()?"¿Interviene alguno de estos sentidos? ":"Does this check use one of these senses? ")+senses.map(allyLabel).join(", ")+"</p>",rejectClose:false});
+  return ok ? {...config,advantage:true} : config;
+}
+Hooks.once("ready",()=>{
+  if (!globalThis.libWrapper?.register || !CONFIG.Actor?.documentClass?.prototype?.rollSkill) return;
+  globalThis.libWrapper.register(MODULE_ID,"CONFIG.Actor.documentClass.prototype.rollSkill",async function(wrapped,config,...rest){
+    return wrapped(await sensoryCheck(this,config),...rest);
+  },"WRAPPER");
+});
+
+// The feat activities are dispatchers. Only the chosen spell reaches the normal use and CE pipeline.
+function hasSignature(actor) {
+  return actor?.items?.some?.(i=>i.type==="class" && i.system?.identifier==="strategist" && Number(i.system.levels)>=20)
+    && actor.items.some(i=>i.type==="feat" && baseName(i)==="Signature Move");
+}
+function eligibleSignature(act) {
+  const item=act?.item, flags=item?.flags?.jjk5e;
+  return !!act?.id && managedCE(act) && Number(flags?.ceCosts?.[act.id])>0 && !flags.domainActivity && !flags.reversal &&
+    !/^(?:Domain Expansion|Maximum\b|Reverse Cursed Technique)/i.test(baseName(item)) &&
+    !/^Maximum\b/i.test(act.name) && !isQuickRecovery(act);
+}
+async function chooseSignatureMove(actor) {
+  if (!actor?.isOwner || !hasSignature(actor)) return false;
+  const options=[];
+  for (const item of actor.items) {
+    const acts=item.system.activities;
+    for (const act of acts?.values?.() ?? Object.values(acts??{})) {
+      if (eligibleSignature(act)) options.push(act);
+    }
+  }
+  const picked=actor.getFlag(MODULE_ID,"signatureMove");
+  const current=options.find(a=>a.item.id===picked?.itemId && a.id===picked.activityId);
+  const label=a=>a.item.name+" · "+a.name;
+  if (current && !game.user.isGM) {
+    ui.notifications.info("Signature Move · "+label(current));
+    return false;
+  }
+  if (!options.length) { ui.notifications.warn(t("Creativity.Unavailable")); return false; }
+  const answer=await foundry.applications.api.DialogV2.prompt({
+    window:{resizable:true,title:"Signature Move"},rejectClose:false,
+    content:"<p>"+(esFive()?"Solo el uso mínimo es gratuito. El DJ puede cambiar la elección.":"Only minimum input is free. The GM can change the selection.")+
+      '</p><select name="technique">'+options.map((a,i)=>`<option value="${i}" ${a===current?"selected":""}>${esc(label(a))}</option>`).join("")+'</select>',
+    ok:{label:esFive()?"Elegir":"Choose",callback:(_e,b)=>Number(b.form.elements.technique.value)}
+  });
+  const act=Number.isInteger(answer) && options[answer];
+  if (!act || !hasSignature(actor) || !eligibleSignature(act) || !actor.isOwner) return false;
+  await actor.setFlag(MODULE_ID,"signatureMove",{itemId:act.item.id,activityId:act.id});
+  return true;
+}
+const creativeUsage = new WeakMap();
+function creativePriceLabel(key) {
+  const ce=esFive()?" EM":" CE";
+  if (key==="twinned") return esFive()?"Coste de la técnica (mín. 1 EM)":"Technique cost (min. 1 CE)";
+  return ({heightened:3,seeking:2,quickened:2}[key]??1)+ce;
+}
+function selectedCreativeTargets(actor,key) {
+  const ids=[...new Set(Array.from(game.user.targets??[],target=>target.actor?.uuid).filter(Boolean))];
+  if (key==="twinned") return ids.length===2 ? ids : null;
+  const max=key==="careful"?Math.max(1,ceMod(actor)):1;
+  return ids.length && ids.length<=max && !ids.includes(actor.uuid) ? ids : null;
+}
+function creativeChoices(actor,key) {
+  const options=[];
+  const state=creativityState(actor);
+  if (!state?.active.includes(key)) return options;
+  for (const item of actor.items) {
+    if (item.type!=="spell" || item.isHidden || !item.flags?.jjk5e?.technique) continue;
+    const acts=item.system.activities;
+    for (const act of acts?.values?.() ?? Object.values(acts??{})) {
+      if (!act?.use || !act.id) continue;
+      const variants=key==="transmuted"?transmutationOptions(act):[{key}];
+      for (const variant of variants) {
+        const plan=creativityPlanFor(actor,act,variant.key,state);
+        if (!plan) continue;
+        const meta=combatInteractionActivity(actor,act,variant.key);
+        if (!meta?.allowed || !meta.direct) continue;
+        const change=variant.from ? " · "+[variant.from,variant.to].map(k=>t("Creativity.Elements."+k)).join(" → ") : "";
+        options.push({act,key:variant.key,label:item.name+" · "+act.name+change+" · "+meta.cost+(meta.variable?"+":"")+(esFive()?" EM":" CE")});
+      }
+    }
+  }
+  return options;
+}
+async function launchCreativity(actor,key) {
+  if (!actor?.isOwner || !CREATIVITY_OPTIONS.includes(key)) return false;
+  if (!creativityState(actor)?.active.includes(key)) {
+    if (!await configureCreativity(actor) || !creativityState(actor)?.active.includes(key)) return false;
+  }
+  if (["empowered","seeking"].includes(key)) {
+    const field="creative"+key, enabled=!actor.getFlag(MODULE_ID,field);
+    await actor.setFlag(MODULE_ID,field,enabled);
+    ui.notifications.info(t("Creativity."+key)+" · "+(enabled ?
+      (esFive()?"Se ofrecerá en la próxima tirada compatible":"Prompt on the next eligible roll") : (esFive()?"Desactivada":"Disabled")));
+    return true;
+  }
+  const opts=creativeChoices(actor,key);
+  if (!opts.length) { ui.notifications.warn(t("Creativity.Unavailable")); return false; }
+  const prompt=await foundry.applications.api.DialogV2.prompt({
+    window:{resizable:true,title:t("Creativity."+key)},rejectClose:false,
+    content:'<select name="technique">'+opts.map((o,i)=>`<option value="${i}">${esc(o.label)}</option>`).join("")+'</select>',
+    ok:{label:esFive()?"Usar técnica":"Cast technique",callback:(_e,b)=>Number(b.form.elements.technique.value)}
+  });
+  const selected=Number.isInteger(prompt) && opts[prompt];
+  if (!selected || !actor.isOwner) return false;
+  const item=actor.items.get(selected.act.item.id);
+  const act=item?.system.activities?.get?.(selected.act.id) ?? item?.system.activities?.[selected.act.id];
+  if (!act || !creativityPlanFor(actor,act,selected.key) || !combatInteractionActivity(actor,act,selected.key)?.allowed) return false;
+  return act.use({jjk5eModification:selected.key},{configure:true},{});
+}
+
+// Save modifications are tied to the originating card, never to the caster's next unrelated spell.
+const firstCreativeSaves=new WeakMap();
+function creativeSave(card,plan,actor) {
+  if (!card || !actor?.uuid || !plan?.targets?.includes(actor.uuid)) return null;
+  if (plan.key==="careful") return "careful";
+  if (plan.key!=="heightened" || firstCreativeSaves.get(card)?.has(actor.uuid)) return null;
+  return "heightened";
+}
+function markCreativeSave(card,actor) {
+  if (!firstCreativeSaves.has(card)) firstCreativeSaves.set(card,new Set());
+  firstCreativeSaves.get(card).add(actor.uuid);
+}
+Hooks.on("dnd5e.preRollSavingThrowV2",(config,_dialog,message)=>{
+  const card=originatingActivityCard(message);
+  const plan=card?.flags?.jjk5e?.creativeCast;
+  const actor=config?.subject;
+  const key=creativeSave(card,plan,actor);
+  if (!key) return;
+  if (key==="heightened") config.disadvantage=true;
+  config.jjkCreativeSave={key,cardId:card.id};
+});
+Hooks.on("midi-qol.preTargetSave",(target,workflow,details)=>{
+  const actor=target?.actor ?? target?.document?.actor;
+  const card=typeof workflow?.itemCard==="object" ? workflow.itemCard : game.messages?.get?.(workflow?.itemCardId ?? workflow?.itemCard);
+  const plan=card?.flags?.jjk5e?.creativeCast ?? creativeUsage.get(workflow?.activity);
+  const key=creativeSave(card??workflow,plan,actor);
+  if (!key || !details) return;
+  if (key==="heightened") {
+    details.disadvantage=true;
+    markCreativeSave(card??workflow,actor);
+  }
+  for (const choice of [details,...Object.values(details.advantageByChoice??{})]) {
+    const tracker=choice.modifierTracker??choice.tracker;
+    if (key==="careful") tracker?.succeed?.("jjk5e.careful",t("Creativity.careful"));
+    else {
+      choice.hasDisadvantage=true;
+      tracker?.addAttribution?.("DIS","jjk5e.heightened",t("Creativity.heightened"));
+    }
+  }
+});
+
+function creativeDice(rolls,key) {
+  const choices=[];
+  for (const roll of rolls) {
+    const dice=key==="seeking"?[roll.d20]:roll.dice;
+    for (const die of dice??[]) for (const result of die?.results??[]) {
+      if (result.active===false || result.discarded || result.rerolled || !Number.isInteger(die.faces)) continue;
+      choices.push({roll,die,result});
+    }
+  }
+  return choices;
+}
+async function creativeReroll(actor,key,rolls) {
+  const field="creative"+key;
+  if (!actor?.isOwner || !actor.getFlag?.(MODULE_ID,field) || !creativityState(actor)?.active.includes(key)) return false;
+  const choices=creativeDice(rolls,key);
+  const seeking=key==="seeking";
+  if (!choices.length || (seeking && (rolls[0].isCritical || (Number.isFinite(rolls[0].options?.target) && rolls[0].isSuccess)))) return false;
+  const limit=seeking?1:Math.max(1,ceMod(actor));
+  const title=t("Creativity."+key)+" · "+creativePriceLabel(key);
+  const selected=seeking ?
+    (await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title},rejectClose:false,
+      content:esFive()?"¿Ha fallado el ataque? Repetir el d20 obliga a usar el resultado nuevo.":"Did the attack miss? The new d20 result must be used."})?[0]:null) :
+    await foundry.applications.api.DialogV2.prompt({window:{resizable:true,title},rejectClose:false,
+      content:"<p>"+(esFive()?"Máximo de dados":"Maximum dice")+" "+limit+"</p>"+choices.map(({die,result},i)=>
+        `<label><input type="checkbox" name="die" value="${i}">d${die.faces} · ${result.result}</label>`).join(" "),
+      ok:{label:esFive()?"Repetir":"Reroll",callback:(_e,b)=>Array.from(b.form.querySelectorAll('[name="die"]:checked'),n=>Number(n.value))}});
+  if (!Array.isArray(selected)|| !selected.length || selected.length>limit || new Set(selected).size!==selected.length ||
+      selected.some(i=>!Number.isInteger(i)||!choices[i] || typeof choices[i].roll._evaluateTotal!=="function")) return false;
+  if (!actor.getFlag(MODULE_ID,field) || !creativityState(actor)?.active.includes(key)) return false;
+  const cost=activityCECost({base:seeking?2:1,factor:ceDiscountFactor(actor)});
+  if (setting("autoSpendCE") && (restReview(actor) || !findPool(actor) || poolValue(findPool(actor)) < cost)) {
+    ui.notifications.warn(t("Creativity.Unavailable"));
+    return false;
+  }
+  const replacements=[];
+  for (const i of selected) replacements.push((await new Roll("1d"+choices[i].die.faces).evaluate()).total);
+  if (setting("autoSpendCE") && !await spendCE(actor,cost,title)) return false;
+  for (const [index,i] of selected.entries()) {
+    const {die,result}=choices[i];
+    result.active=false;
+    result.rerolled=true;
+    die.results.push({result:replacements[index],active:true});
+  }
+  for (const roll of new Set(selected.map(i=>choices[i].roll))) roll._total=roll._evaluateTotal();
+  await actor.unsetFlag(MODULE_ID,field);
+  return true;
+}
+async function resolveCreativeRoll(rolls,config) {
+  if (!rolls?.length || config?.evaluate===false) return;
+  const save=config?.jjkCreativeSave;
+  if (save) {
+    const card=game.messages?.get?.(save.cardId);
+    if (save.key==="heightened" && card) markCreativeSave(card,config.subject);
+    if (save.key==="careful") for (const roll of rolls) {
+      const dc=Number(roll.options?.target ?? config.target);
+      if (!Number.isFinite(dc) || roll.total>=dc) continue;
+      // Keep the result and DC auditable. Add only the exact shortfall to the roll.
+      const {OperatorTerm,NumericTerm}=foundry.dice.terms;
+      roll.terms.push(new OperatorTerm({operator:"+"}),new NumericTerm({number:dc-roll.total,options:{flavor:t("Creativity.careful")}}));
+      roll._total=roll._evaluateTotal();
+    }
+    return;
+  }
+  const act=config?.subject, item=act?.item;
+  if (item?.type!=="spell" || !item.flags?.jjk5e?.technique || act.type==="heal") return;
+  const key=config.hookNames?.includes("attack") ? "seeking" : config.hookNames?.includes("damage") ? "empowered" : null;
+  if (key) await creativeReroll(act.actor??item.actor,key,rolls);
+}
+Hooks.once("ready",()=>{
+  if (!globalThis.libWrapper?.register) return;
+  for (const type of ["D20Roll","DamageRoll"]) {
+    if (!CONFIG.Dice?.[type]?.buildEvaluate) continue;
+    globalThis.libWrapper.register(MODULE_ID,"CONFIG.Dice."+type+".buildEvaluate",async function(wrapped,rolls,config,...rest) {
+      const result=await wrapped(rolls,config,...rest);
+      try { await resolveCreativeRoll(rolls,config); } catch (error) { reportError("creativity roll",error); }
+      return result;
+    },"WRAPPER");
+  }
 });

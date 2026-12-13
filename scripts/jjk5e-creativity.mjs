@@ -80,6 +80,17 @@ export function creativePlan(actor, activity, key, state, rangeFor) {
   const id = activity.id;
   const source = item.system.activities?.get?.(id) ?? item.system.activities?.[id];
   if (!source || source.isHidden || source.canUse === false || !["action","bonus"].includes(source.activation?.type)) return null;
+  if (key === "careful" || key === "heightened") {
+    if (source.type !== "save") return null;
+    return { key, cost:key === "careful" ? 1 : 3 };
+  }
+  if (key === "twinned") {
+    const target = source.target?.override ? source.target : item.system.target ?? source.target;
+    const range = source.range?.override ? source.range : item.system.range ?? source.range;
+    if (!["attack","save","damage","heal"].includes(source.type) || !range?.units || range.units === "self" ||
+        target?.template?.type || target?.affects?.type !== "creature" || Number(target.affects.count) !== 1) return null;
+    return {key,cost:1};
+  }
   if (key.startsWith("transmuted:")) {
     const choice = transmutationOptions(source).find(option => option.key === key);
     if (!choice) return null;
@@ -122,6 +133,7 @@ export function prepareCreativeCast(actor, activity, plan) {
   if (!plan || !original || item === original || !item.updateSource) return false;
   const id = activity.id;
   const changes = {};
+  if (["careful","heightened"].includes(plan.key)) return true;
   if (plan.key === "subtle") {
     const keep = p => p !== "somatic" && p !== "vocal";
     changes["system.properties"] = Array.from(item.system.properties ?? []).filter(keep);
@@ -130,7 +142,9 @@ export function prepareCreativeCast(actor, activity, plan) {
   } else {
     if (!activity.updateSource) return false;
     let patch;
-    if (plan.key === "transmuted") {
+    if (plan.key === "twinned") {
+      patch = { "target.override":true, "target.affects.type":"creature", "target.affects.count":"2" };
+    } else if (plan.key === "transmuted") {
       let matched = false;
       const parts = Array.from(activity.damage?.parts ?? [], part => {
         const types = creativeDamageTypes(part);
@@ -167,4 +181,43 @@ export function prepareCreativeCast(actor, activity, plan) {
   }
   item.updateSource(changes);
   return true;
+}
+
+// Normalize only the mechanical fields on raw pack documents. Both import paths share the same activity IDs.
+export function tableActivities(doc) {
+  if (!["jCYKfu1uDbtYvTfi","VAvGtxSod2JL2DbT","V6zTNgTn332yUeWB"].includes(doc?._id)) return doc;
+  const flags=doc.flags.jjk5e;
+  if (flags.rev?.endsWith("-table1")) return doc;
+  const actions=doc.system.activities??={};
+  if (doc._id==="VAvGtxSod2JL2DbT") {
+    const template=actions.V261YUqIxwMbjWdt;
+    if (!template) return doc;
+    const names=["Heightened Smell","Heightened Hearing","Heightened Sight","Darkvision","Hardened Skin","Gills"];
+    flags.allyAlterations={};
+    for (const [i,key] of ["smell","hearing","sight","darkvision","skin","gills"].entries()) {
+      const id=i?"jjkAllyChange"+String(i).padStart(3,"0"):template._id;
+      actions[id]={...template,_id:id,name:"Ally Alteration · "+names[i]+" (rest)",sort:10000*(15+i),
+        activation:{...template.activation,condition:"Willing ally during a short or long rest"}};
+      flags.allyAlterations[id]=key;
+    }
+  } else if (doc._id==="jCYKfu1uDbtYvTfi") {
+    const old={distant:"mPdXgB8wiil1u8EZ",heightened:"PmI3AYJd9zTu2Bhd",quickened:"J74PIcGi69RvOKmH",seeking:"x73JBR4iOeoOrmmH"};
+    const template=actions[old.distant];
+    flags.ceCosts={};
+    flags.creativeActions={};
+    for (const [i,key] of CREATIVITY_OPTIONS.entries()) {
+      const id=old[key]??"jjkCreativeOp"+String(i).padStart(3,"0");
+      const cost={twinned:"variable",heightened:3,quickened:2,seeking:2}[key]??1;
+      const condition=key==="empowered"?"When rolling damage":key==="seeking"?"After a missed attack":"When casting a technique";
+      actions[id]={...template,_id:id,name:key[0].toUpperCase()+key.slice(1)+" Technique ("+cost+" CE)",
+        activation:{type:"special",condition},sort:i*10000};
+      flags.creativeActions[id]=key;
+    }
+  } else {
+    flags.signatureChoice="jjkSignaturePick";
+    actions[flags.signatureChoice]={_id:flags.signatureChoice,type:"utility",name:"Choose Signature Move",
+      activation:{type:"special"},consumption:{targets:[],scaling:{allowed:false}},range:{units:"self"},target:{},duration:{units:"inst"}};
+  }
+  flags.rev=flags.rev+"-table1";
+  return doc;
 }

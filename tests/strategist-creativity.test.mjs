@@ -322,3 +322,101 @@ test("Transmuted pays its surcharge once through the GM even after the clone cha
   assert.equal(value(),30-expected);
   assert.deepEqual(env.errors,[]);
 });
+
+test("Twinned needs distinct targets, doubles minimum CE and edits only the cast",async()=>{
+  const {env,actor,J,temporary,native}=await setup({known:["twinned","careful"]});
+  const first=env.addActor({type:"npc"}), second=env.addActor({type:"npc"});
+  env.game.user.targets=new Set([{actor:first},{actor:first}]);
+  const cast=act=>env.Hooks.call("dnd5e.preUseActivity",act,usage("twinned"),{},{});
+  assert.equal(cast(temporary()),false);
+  env.game.user.targets.add({actor:second});
+  const act=temporary();
+  assert.equal(cast(act),true);
+  assert.equal(Number(act.target.affects.count),2);
+  assert.notEqual(Number(native.target?.affects?.count),2);
+  assert.equal(J.activityEnergyProfile(actor,act,usage("twinned")).cost,2);
+});
+
+test("Careful and Heightened use marked saves only and do not leak to the next roll",async()=>{
+  const {env,J,temporary}=await setup({known:["careful","heightened"]});
+  const actor=env.addActor({type:"npc"});
+  env.game.user.targets=new Set([{actor}]);
+  function cast(key) {
+    const msg={};
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity",temporary(),usage(key),{},msg),true);
+    return {id:key,flags:msg.data.flags};
+  }
+  const card=cast("heightened");
+  env.game.messages=new Map([[card.id,card]]);
+  const save=subject=>{
+    const config={subject};
+    env.Hooks.call("dnd5e.preRollSavingThrowV2",config,{},{data:{system:{origin:card.id}}});
+    return config;
+  };
+  assert.ok(!save(env.addActor({type:"npc"})).disadvantage);
+  const first=save(actor);
+  assert.equal(first.disadvantage,true);
+  await J.resolveCreativeRoll([{}],first);
+  assert.ok(!save(actor).disadvantage);
+  let passed=0;
+  env.Hooks.call("midi-qol.preTargetSave",{actor},{itemCard:cast("careful")},{modifierTracker:{succeed(){passed++;}}});
+  assert.equal(passed,1);
+  const workflow={itemCard:cast("heightened")};
+  for (const expected of [true, false]) {
+    const details={};
+    env.Hooks.call("midi-qol.preTargetSave",{actor},workflow,details);
+    assert.equal(!!details.disadvantage,expected);
+  }
+});
+
+test("Empowered and Seeking reroll only the selected dice and charge once on acceptance",async()=>{
+  const {env,actor,J,value}=await setup({known:["empowered","seeking"]});
+  for (const [key,faces,total,remaining] of [["empowered",6,6,29],["seeking",20,18,27]]) {
+    assert.equal(await J.launchCreativity(actor,key),true);
+    const die={faces,results:[{result:2,active:true}]};
+    const roll={d20:die,dice:[die],_evaluateTotal(){return die.results.find(r=>r.active).result;}};
+    env.dice.push(total);
+    env.prompts.push(null,key==="seeking"?true:[0]);
+    assert.equal(await J.creativeReroll(actor,key,[roll]),false);
+    assert.equal(die.results.length,1);
+    await J.creativeReroll(actor,key,[roll]);
+    assert.equal(roll._total,total);
+    assert.equal(value(),remaining);
+    assert.equal(await J.creativeReroll(actor,key,[roll]),false);
+  }
+});
+
+test("Strategist activities launch an owned technique and Signature Move respects level, scaling and surcharges",async()=>{
+  const {env,actor,native,J}=await setup();
+  native.use=config=>config.jjk5eModification;
+  env.prompts.push(0);
+  assert.equal(await J.launchCreativity(actor,"distant"),"distant");
+  await actor.createEmbeddedDocuments("Item",[{type:"feat",name:"Signature Move"}]);
+  const cls=actor.items.find(i=>i.type==="class");
+  assert.equal(await J.chooseSignatureMove(actor),false);
+  cls.system.levels=20;
+  env.prompts.push(0);
+  assert.equal(await J.chooseSignatureMove(actor),true);
+  const cost=(use={})=>J.activityEnergyProfile(actor,native,use).cost;
+  assert.equal(cost(),0);
+  assert.equal(cost(usage("distant")),1);
+  assert.ok(cost({scaling:1})>0);
+  cls.system.levels=19;
+  assert.equal(cost(),1);
+});
+
+test("Seeking cannot reroll a hit or roll a replacement with insufficient energy",async()=>{
+  const {env,actor,J,value}=await setup({known:["seeking","distant"],spent:29});
+  await J.launchCreativity(actor,"seeking");
+  const die={faces:20,results:[{result:15,active:true}]};
+  const roll={d20:die,options:{target:10},isSuccess:true,_evaluateTotal(){return 15;}};
+  env.prompts.push(true);
+  env.dice.push(19);
+  assert.equal(await J.creativeReroll(actor,"seeking",[roll]),false);
+  assert.equal(env.prompts.length,1);
+  roll.isSuccess=false;
+  assert.equal(await J.creativeReroll(actor,"seeking",[roll]),false);
+  assert.equal(value(),1);
+  assert.equal(env.dice.length,1);
+  assert.equal(die.results.length,1);
+});

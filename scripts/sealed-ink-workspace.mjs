@@ -280,6 +280,9 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
     line.append(element);
    }
    const label = element ? tr("Transmuted","Transmutada") :
+    plan.key === "careful" ? tr("Careful","Cuidadosa") :
+    plan.key === "heightened" ? tr("Heightened","Intensificada") :
+    plan.key === "twinned" ? tr("Twinned","Duplicada") :
     plan.key === "subtle" ? tr("Subtle", "Sutil") :
     plan.key === "quickened" ? tr("Quickened · Bonus action","Acelerada · Acción adicional") :
     plan.key === "extended" ? [tr("Extended","Prolongada"),plan.value,{minute:"min",hour:"h",round:tr("rd","as.")}[plan.units]].join(" ") :
