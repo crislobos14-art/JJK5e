@@ -1,4 +1,8 @@
 # Changelog
+## 2.60.0 - Diagnóstico multijugador
+- El autodiagnóstico del DJ comprueba respuestas y coincidencia de versiones con los clientes conectados. Menos de dos jugadores no acredita la prueba multijugador. No se usan respuestas para autorizar acciones.
+- El informe incluye las dependencias obligatorias. La comprobación de mesa real sigue pendiente.
+
 ## 2.59.6 - Diagnóstico y estabilidad de mesa
 - Incluye las correcciones de #211 para requisitos obligatorios, recuperación del calendario, configuración de mesa y umbrales de Resonancia.
 
