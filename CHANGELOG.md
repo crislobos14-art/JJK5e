@@ -1,6 +1,6 @@
 # Changelog
 ## 2.59.1 - Auditoría del HUD e integraciones
-- El HUD permite mostrar más de 40 actividades, excluye objetos ocultos y dirige dominios y reacciones al panel o ficha correspondiente. Distingue la EM inversa.
+- Consulta conserva la búsqueda durante la carga y permite mostrar todos los resultados. El HUD permite mostrar más de 40 actividades, excluye objetos ocultos y dirige dominios y reacciones al panel o ficha correspondiente. Distingue la EM inversa.
 - Midi-QOL admite conjuntos de documentos. Las salvaciones nativas leen la característica completa y delegan en Midi cuando está activo. Se respeta la caducidad explícita sin interferir con DAE y Times Up.
 - El autodiagnóstico distingue omisiones, informa versiones y evita borrar actores por nombre. Incluye las correcciones de diagnóstico de #203. Las pruebas multijugador reales siguen pendientes.
 

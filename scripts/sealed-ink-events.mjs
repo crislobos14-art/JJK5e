@@ -382,19 +382,27 @@ async function drawLibrary(body) {
   }))).flat();
   if (!body.isConnected) return;
   const fold = value => String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
+  let limit = 40;
   function draw() {
     rows.replaceChildren();
     const query = fold(input.value).trim();
     if (!query) return;
     const found = entries.filter(({entry}) => fold([entry.name,entry.flags?.jjk5e?.originalName,entry.flags?.jjk5e?.technique].join(" ")).includes(query));
     rows.append(el("p","",L("Results","Resultados") + " · " + found.length));
-    for (const {pack,entry} of found.slice(0,40)) rows.append(button(entry.name + " · " + pack.title, async () => {
+    for (const {pack,entry} of found.slice(0,limit)) rows.append(button(entry.name + " · " + pack.title, async () => {
       if (!game.user.isGM && !pack.testUserPermission(game.user,"OBSERVER")) return;
       const doc = await pack.getDocument(entry._id);
       if (doc && (game.user.isGM || doc.testUserPermission(game.user,"OBSERVER"))) doc.sheet?.render({force:true});
     }));
+    if (found.length > limit) rows.append(button(L("Show more","Mostrar más")+" ("+(found.length-limit)+")", () => {
+      const next = limit + 1;
+      limit += 40;
+      draw();
+      rows.children[next]?.focus?.();
+    }));
   }
-  input.addEventListener("input",draw);
+  input.addEventListener("input",()=>{limit=40;draw();});
+  draw();
 }
 
 function drawHUD(body) {

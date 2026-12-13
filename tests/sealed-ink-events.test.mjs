@@ -11,7 +11,7 @@ function fixture(storage = new Map(), persisted = false) {
   const game = { world: { id: "test-world" }, user: { id: "test-user", isGM: false }, system: { id: "dnd5e" }, i18n: { lang: "es" },
     modules: new Map(),
     settings: { register: (id,k,o) => settings.set(k,o), get: (id,k) => persisted && ["sealedEventCenter", "sealedPersistNotices"].includes(k) ? true : settings.get(k)?.default } };
-  const exposed = runInNewContext(source.replace(/^import [^\r\n]*\r?\n/gm, "") + "\n({delta,visible,useHUDActivity,drawHUD,history,unread,saveHistory,loadHistory});", { document: { createElement:tag=>({tag,style:{},children:[],classList:{add(){}},
+  const exposed = runInNewContext(source.replace(/^import [^\r\n]*\r?\n/gm, "") + "\n({delta,visible,useHUDActivity,drawHUD,drawLibrary,history,unread,saveHistory,loadHistory});", { document: { createElement:tag=>({tag,style:{},children:[],classList:{add(){}},
     append(...children){this.children.push(...children);},replaceChildren(){this.children=[];},
     setAttribute(){},addEventListener(name,fn){this[name]=fn;},querySelector(){return null;}
   }) }, Hooks: { once: (k,f) => hooks.set(k,f) }, game, invokeSealedActivity, isNativeActivityAvailable, canvas: null, fromUuidSync: () => ({ isOwner: false }), window: { localStorage: {
@@ -151,4 +151,25 @@ test("HUD paginates, hides private items, routes reactions and domains, and rech
   await b.click({currentTarget:b});
  }
  assert.deepEqual(calls,["sheet","domain","use"]);
+});
+
+test("Reference honors input typed during indexing and opens result 41 only with permission",async()=>{
+ const {game,drawLibrary}=fixture();
+ let permitted=true,opened=null;
+ game.packs=[{collection:"jjk5e.jjk5e-techniques",title:"CT",testUserPermission:()=>permitted,
+   getIndex:async()=>Array.from({length:41},(_,i)=>({_id:i,name:"Técnica "+i})),
+   getDocument:async id=>({testUserPermission:()=>permitted,sheet:{render:()=>{opened=id;}}})}];
+ const body={isConnected:true,children:[],append(...nodes){this.children.push(...nodes);}};
+ const pending=drawLibrary(body);
+ const [input,rows]=body.children;
+ input.value="tecnica";
+ await pending;
+ assert.equal(rows.children.length,42);
+ assert.match(rows.children.at(-1).textContent,/Mostrar más/);
+ await rows.children.at(-1).click({});
+ const last=rows.children.at(-1);
+ await last.click({});
+ assert.equal(opened,40);
+ permitted=false;opened=null;await last.click({});assert.equal(opened,null);
+ input.input();assert.match(rows.children.at(-1).textContent,/Mostrar más/);
 });
