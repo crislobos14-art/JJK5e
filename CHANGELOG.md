@@ -1,4 +1,7 @@
 # Changelog
+## 2.39.0 - Efectos temporales e integración con Midi-QOL
+- Finalizan los pulsos de Unlimited Void y la supresión de Amber cuando expira el efecto. Sweeping Gravity distingue documentos y fichas del mismo objetivo sin duplicar salvaciones fallidas.
+
 ## 2.38.0 - Consumo de EM y reacciones de daño
 - Se impiden activaciones simultáneas por actor en un mismo cliente y se rechazan tarjetas de rondas anteriores. La tirada se valida antes de cobrar EM. La reacción y la recuperación de vida se registran juntas.
 

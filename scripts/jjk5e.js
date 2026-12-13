@@ -8581,7 +8581,7 @@ function beginSweepingGravitySaves(workflow) {
   if (!profile || !midiCEGuard(workflow) || SWEEPING_GRAVITY_SAVES.has(workflow)) return;
   const skipped = [];
   for (const targets of new Set([workflow.hitTargets, workflow.hitTargetsEC])) {
-    if (!targets) continue;
+    if (typeof targets?.delete!=="function" || typeof targets?.add!=="function") continue;
     for (const token of [...(targets.documents ?? targets)]) {
       if (sweepingGravityFails(profile, token.actor)) {
         targets.delete(token);
@@ -8609,8 +8609,12 @@ function finishSweepingGravitySaves(workflow) {
   if (!skipped.length) return;
   workflow.failedSaves ??= new Set();
   for (const token of skipped) {
-    workflow.saves?.delete(token);
-    workflow.failedSaves.add(token);
+    const id=(token?.document??token)?.uuid;
+    for (const saved of [...(workflow.saves?.documents??workflow.saves??[])]) {
+      if (saved===token || (id && (saved?.document??saved)?.uuid===id)) workflow.saves.delete(saved);
+    }
+    if (!id || ![...(workflow.failedSaves.documents??workflow.failedSaves)].some(t=>(t?.document??t)?.uuid===id))
+      workflow.failedSaves.add(token);
   }
 }
 
@@ -17951,7 +17955,7 @@ const amberCurrent = (actor) => amberEffects(actor).filter(liveWard).sort((x, y)
 const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
 const amberDeactivating = new WeakSet();
 const AMBER_CLAW_TYPES = ["thunder", "lightning", "fire", "force", "cold"];
-const amberSuppressionEffect = (actor) => actor?.effects?.find?.(effect => !effect.disabled && !effect.isSuppressed &&
+const amberSuppressionEffect = (actor) => actor?.effects?.find?.(effect => liveWard(effect) &&
   Number.isSafeInteger(effect.flags?.jjk5e?.amberSuppression?.left));
 const isAmberSuppression = activity => activity?.id === AMBER_SUPPRESSION && activity.item?.flags?.jjk5e?.amberSuppression === true;
 
@@ -19927,7 +19931,7 @@ const OT_KEY = "flags.midi-qol.OverTime";
 function overTimeEntries(actor, turn) {
   const out = [];
   for (const effect of actor?.effects ?? []) {
-    if (effect.disabled || effect.isSuppressed) continue;
+    if (!liveWard(effect)) continue;
     if (turn === "minute") {
       const repeat = effect.flags?.jjk5e?.unlimitedVoidSave;
       if (Number.isFinite(repeat?.dc) && Number.isFinite(repeat.next)) {
