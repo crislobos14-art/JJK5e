@@ -1,4 +1,9 @@
 # Changelog
+## 2.59.5 - Instalación de módulos de mesa
+- Foundry puede resolver once módulos obligatorios y sus dependencias al instalar desde el manifiesto. El conjunto elegido requiere Foundry 14.369 o superior y D&D 5e 6.1.x.
+- Las instalaciones nuevas usan Calendaria 1.1.3 para el calendario japonés sin Atlas. JJK conserva las instalaciones previas. Versiones posteriores de Calendaria pueden volver a solicitar Atlas.
+- El diagnóstico separa los módulos obligatorios de los opcionales y muestra los requisitos pendientes.
+
 ## 2.59.4 - Transfiguración y selección de tokens vinculados
 - La reserva cuenta una sola vez los tokens vinculados al mismo actor cuando se seleccionan a 0 PG. Si se seleccionan actores distintos, se mantiene la protección contra una elección ambigua.
 - Los objetivos marcados conservan la prioridad. Los PG desconocidos, vacíos o booleanos ya no se interpretan como cero al seleccionar.

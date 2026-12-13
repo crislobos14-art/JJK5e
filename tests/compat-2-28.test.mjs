@@ -95,11 +95,11 @@ test("runtime: Calendaria notes are created for a timed vow and removed when it 
   assert.deepEqual(deleted, ["n1"]);
 });
 
-test("module.json lists the modules as optional, never required", () => {
+test("Unrelated add-ons remain optional", () => {
   const m = JSON.parse(fs.readFileSync("module.json"));
   const rec = (m.relationships?.recommends ?? []).map((r) => r.id);
   const req = (m.relationships?.requires ?? []).map((r) => r.id);
-  for (const id of ["dnd5e-animations", "splatter", "calendaria", "vision-5e", "dice-so-nice", "combat-tracker-dock"]) {
+  for (const id of ["dnd5e-animations", "vision-5e", "dice-so-nice", "combat-tracker-dock", "quench","JB2A_DnD5e"]) {
     assert.ok(rec.includes(id), `${id} recommended`);
     assert.ok(!req.includes(id), `${id} not required`);
   }
@@ -121,12 +121,26 @@ test("2.28.1: a GM-only vow gets a GM-only (secret) Calendaria note", () => {
   assert.equal(p.visibility, "visible");
 });
 
-test("Midi-QOL and DAE are optional; BG3 Inspired HUD replaces Argon and Token Action HUD in the recommendations", () => {
+test("The table dependencies use verified install URLs and the standalone calendar", () => {
   const m = JSON.parse(fs.readFileSync("module.json"));
-  const rec = (m.relationships?.recommends ?? []).map((r) => r.id);
-  assert.deepEqual(m.relationships?.requires ?? [], []);
-  for (const id of ["midi-qol", "dae", "bg3-hud-dnd5e", "quench"]) assert.ok(rec.includes(id), `${id} recommended`);
-  for (const id of ["enhancedcombathud-dnd5e", "token-action-hud-dnd5e"]) assert.ok(!rec.includes(id), `${id} not recommended`);
-  assert.equal(m.compatibility.verified, "14.371");
-  assert.equal(m.relationships.recommends.find((r) => r.id === "midi-qol").compatibility.verified, "14.7.2");
+  const { requires, recommends, systems } = m.relationships;
+  const ids = [...requires, ...recommends].map(d=>d.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(requires.map(d=>d.id).sort(), [
+    "autoanimations","beneos-module","bg3-hud-core","bg3-hud-dnd5e","calendaria","dae",
+    "fxmaster","midi-qol","sequencer","splatter","tokenmagic"
+  ]);
+  assert.equal(m.compatibility.minimum,"14.369");
+  assert.equal(systems.find(s=>s.id==="dnd5e").compatibility.minimum,"6.1.0");
+  for (const dep of requires) {
+    assert.equal(dep.type,"module");
+    const url = new URL(dep.manifest);
+    assert.equal(url.protocol,"https:");
+    assert.ok(url.pathname.endsWith("/module.json"));
+    assert.ok(dep.compatibility.minimum);
+  }
+  const calendar = requires.find(d=>d.id==="calendaria");
+  assert.equal(calendar.manifest,"https://github.com/Sayshal/Calendaria/releases/download/release-1.1.3/module.json");
+  assert.equal(calendar.compatibility.minimum,"1.1.3");
+  for (const id of ["enhancedcombathud-dnd5e","token-action-hud-dnd5e","3ds-atlas"]) assert.ok(!ids.includes(id));
 });

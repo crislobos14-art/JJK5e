@@ -52,9 +52,9 @@ test("versions compare by number and compatibility issues follow the published r
   assert.deepEqual(tx.fix, { transactionalCE: false });
   assert.ok(ids(env({ "midi-qol": "14.6.4", dae: "1", "bg3-hud-dnd5e": "0.8.0" })).includes("bg3-core"));
   assert.ok(!ids(env({ "midi-qol": "14.6.4", dae: "1", "bg3-hud-dnd5e": "0.8.0", "bg3-hud-core": "0.8.0" })).includes("bg3-core"));
-  // Midi-QOL is optional: its absence is information, not an error.
+  // Report the missing root dependency once.
   const none = setup.compatibilityIssues(env({}));
-  assert.equal(none.find((i) => i.id === "midi-missing")?.severity, "info");
+  assert.equal(none.find((i) => i.id === "midi-missing")?.severity, "error");
   assert.ok(!none.some((i) => i.id === "dae-missing"));
   assert.ok(ids(env({ "midi-qol": "14.7.2", dae: "14.6.11" }, { dnd5e: "6.0.6" })).includes("midi-dnd5e-61"));
   assert.ok(ids(env({ "midi-qol": "14.7.2", dae: "14.6.10" })).includes("dae-old"));

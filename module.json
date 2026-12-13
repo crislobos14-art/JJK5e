@@ -2,7 +2,7 @@
   "id": "jjk5e",
   "title": "Jujutsu Kaisen 5e (V.6) — Compendium",
   "description": "Unofficial, non-commercial fan conversion of the Jujutsu Kaisen 5e homebrew (V.6) by I watch Anime for the D&D 5e system: 7 classes with level advancement, 2 subclasses, 81 Innate Techniques, races, feats, backgrounds, mindsets, equipment, cursed tools and the full rules journal. Includes Cursed Energy pool automation. Also includes feats and options from Creeps and Curses V.3.1 (Special Grade Boons, Special Traits, Heavenly Pacts, new techniques). Licensed CC BY-NC-SA 4.0.",
-  "version": "2.59.4",
+  "version": "2.59.5",
   "authors": [
     {
       "name": "I watch Anime",
@@ -12,7 +12,7 @@
     }
   ],
   "compatibility": {
-    "minimum": "14.368",
+    "minimum": "14.369",
     "verified": "14.371"
   },
   "relationships": {
@@ -21,29 +21,31 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "5.3.0",
+          "minimum": "6.1.0",
           "verified": "6.1.2"
         }
       }
     ],
-    "recommends": [
+    "requires": [
       {
         "id": "midi-qol",
         "type": "module",
-        "reason": "Optional combat automation: attacks, saves and damage applied automatically, Black Flash inside the Midi workflow, reaction prompts and domain sure-hit inside Midi. Without Midi-QOL, JJK 5e runs on native D&D 5e: CE costs, OverTime saves, advantage/disadvantage flags, damage reduction and sure-hit are handled by the module.",
+        "reason": "Automates attacks, saves, damage, reactions and domain effects in D&D 5e 6.1.",
         "compatibility": {
-          "minimum": "14.0.19",
+          "minimum": "14.7.2",
           "verified": "14.7.2"
-        }
+        },
+        "manifest": "https://github.com/tposney/midi-qol/releases/download/v14.7.3/module.json"
       },
       {
         "id": "dae",
         "type": "module",
-        "reason": "Dynamic Active Effects, Midi-QOL's companion (formulas and special durations in effects). Only needed with Midi-QOL.",
+        "reason": "Resolves effect formulas and durations used by Midi-QOL.",
         "compatibility": {
-          "minimum": "14.0.19",
+          "minimum": "14.6.11",
           "verified": "14.6.11"
-        }
+        },
+        "manifest": "https://github.com/tposney/dae/releases/download/v14.6.12/module.json"
       },
       {
         "id": "sequencer",
@@ -52,16 +54,8 @@
         "compatibility": {
           "minimum": "4.0.0",
           "verified": "4.3.0"
-        }
-      },
-      {
-        "id": "JB2A_DnD5e",
-        "type": "module",
-        "reason": "Free animation library used by the JJK 5e animations.",
-        "compatibility": {
-          "minimum": "0.9.0",
-          "verified": "0.9.4"
-        }
+        },
+        "manifest": "https://github.com/fantasycalendar/FoundryVTT-Sequencer/releases/download/4.3.2/module.json"
       },
       {
         "id": "autoanimations",
@@ -70,7 +64,8 @@
         "compatibility": {
           "minimum": "8.0.0",
           "verified": "8.0.7"
-        }
+        },
+        "manifest": "https://github.com/theripper93/autoanimations/releases/download/8.0.8/module.json"
       },
       {
         "id": "tokenmagic",
@@ -79,7 +74,8 @@
         "compatibility": {
           "minimum": "0.8.0",
           "verified": "0.8.4"
-        }
+        },
+        "manifest": "https://github.com/Feu-Secret/Tokenmagic/releases/download/0.8.4/module.json"
       },
       {
         "id": "fxmaster",
@@ -88,6 +84,66 @@
         "compatibility": {
           "minimum": "8.0.0",
           "verified": "8.4.2"
+        },
+        "manifest": "https://github.com/gambit07/fxmaster/releases/download/v8.5.1/module.json"
+      },
+      {
+        "id": "beneos-module",
+        "type": "module",
+        "reason": "Provides token death overlays with Token Magic FX through the GM table profile.",
+        "manifest": "https://raw.githubusercontent.com/BeneosBattlemaps/beneos-module/14.4.13/module.json",
+        "compatibility": {
+          "minimum": "14.4.13"
+        }
+      },
+      {
+        "id": "bg3-hud-core",
+        "type": "module",
+        "reason": "Provides the BG3 Inspired HUD framework for the D&D 5e adapter.",
+        "manifest": "https://github.com/BragginRites/bg3-hud-core/releases/download/0.8.0/module.json",
+        "compatibility": {
+          "minimum": "0.8.0"
+        }
+      },
+      {
+        "id": "bg3-hud-dnd5e",
+        "type": "module",
+        "reason": "BG3 Inspired HUD – D&D5e (needs its own BG3 Inspired HUD – Core): a persistent action bar for techniques, CE abilities and JJK items without opening the sheet.",
+        "compatibility": {
+          "minimum": "0.8.0",
+          "verified": "0.8.0"
+        },
+        "manifest": "https://github.com/BragginRites/bg3-hud-dnd5e/releases/download/0.8.0/module.json"
+      },
+      {
+        "id": "splatter",
+        "type": "module",
+        "compatibility": {
+          "minimum": "7.0.0",
+          "verified": "7.1.2"
+        },
+        "reason": "Blood colours for cursed spirits, shikigami and barrier markers.",
+        "manifest": "https://github.com/theripper93/Splatter/releases/download/7.1.2/module.json"
+      },
+      {
+        "id": "calendaria",
+        "type": "module",
+        "compatibility": {
+          "minimum": "1.1.3",
+          "verified": "1.1.3"
+        },
+        "reason": "Japanese calendar and private campaign events. The initial install uses standalone Calendaria 1.1.3.",
+        "manifest": "https://github.com/Sayshal/Calendaria/releases/download/release-1.1.3/module.json"
+      }
+    ],
+    "recommends": [
+      {
+        "id": "JB2A_DnD5e",
+        "type": "module",
+        "reason": "Free animation library used by the JJK 5e animations.",
+        "compatibility": {
+          "minimum": "0.9.0",
+          "verified": "0.9.4"
         }
       },
       {
@@ -115,25 +171,6 @@
         "compatibility": {
           "minimum": "1.9.0",
           "verified": "1.9.4"
-        }
-      },
-      {
-        "id": "beneos-module",
-        "type": "module",
-        "reason": "Beneos token death overlays with Token Magic FX. Optional world configuration from the JJK table profile."
-      },
-      {
-        "id": "bg3-hud-core",
-        "type": "module",
-        "reason": "Required by the optional BG3 Inspired HUD integration for D&D5e."
-      },
-      {
-        "id": "bg3-hud-dnd5e",
-        "type": "module",
-        "reason": "BG3 Inspired HUD – D&D5e (needs its own BG3 Inspired HUD – Core): a persistent action bar for techniques, CE abilities and JJK items without opening the sheet.",
-        "compatibility": {
-          "minimum": "0.8.0",
-          "verified": "0.8.0"
         }
       },
       {
@@ -166,24 +203,6 @@
           "verified": "3.3.0"
         },
         "reason": "Animation presets; JJK items keep the module's own effects unless customized (setting)."
-      },
-      {
-        "id": "splatter",
-        "type": "module",
-        "compatibility": {
-          "minimum": "7.0.0",
-          "verified": "7.1.2"
-        },
-        "reason": "Blood colours for cursed spirits, shikigami and barrier markers."
-      },
-      {
-        "id": "calendaria",
-        "type": "module",
-        "compatibility": {
-          "minimum": "1.4.0",
-          "verified": "1.4.11"
-        },
-        "reason": "Calendar notes for timed binding vows; group rest advances the clock once."
       },
       {
         "id": "vision-5e",
@@ -264,7 +283,7 @@
   "socket": true,
   "url": "https://github.com/crislobos14-art/jjk5e",
   "manifest": "https://raw.githubusercontent.com/crislobos14-art/jjk5e/main/module.json",
-  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v2.59.4/module.zip",
+  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v2.59.5/module.zip",
   "packs": [
     {
       "name": "jjk5e-classes",

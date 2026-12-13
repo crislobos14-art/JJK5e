@@ -1,5 +1,9 @@
 # Decisiones de colaboración
 
+## Instalación de la mesa · [#209](https://github.com/crislobos14-art/JJK5e/issues/209)
+
+El manifiesto de 2.59.5 declara los módulos de mesa en `relationships.requires` con URL de versión. Las ayudas de diagnóstico leen ambas listas. Las instalaciones nuevas usan Calendaria 1.1.3, que no requiere Atlas. Antes de actualizar los enlaces se debe revisar el árbol de dependencias y la compatibilidad con D&D 5e 6.1. No se desinstalan paquetes existentes ni se modifica el reloj al instalar.
+
 ## Componentes y limpieza de escena · [#176](https://github.com/crislobos14-art/JJK5e/issues/176)
 
 El índice de Hechizos y el lanzamiento consultan la misma función para determinar los requisitos de cada actividad. Solo se modifica la copia temporal de D&D5e. Los campos sin especificar y las exenciones expresas tienen filtros distintos. La limpieza de Sequencer respeta el nombre de capa, la zona y la escena de origen. El diagnóstico enumera las recomendaciones del manifiesto sin activar módulos.
