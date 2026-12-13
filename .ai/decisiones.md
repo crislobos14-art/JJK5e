@@ -306,5 +306,6 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 
 - #213 · El autodiagnóstico compara el perfil de los clientes sin usar sus respuestas para autorizar acciones. Las reservas compartidas se identifican por el pool y se resuelven por el actor del recibo. Los duplicados se conservan para revisión. Ver docs/ACTUALIZACION-2.63.md.
 
-- 2026-12-13 · #212. La compilación de compendios, la auditoría y la importación JSON comparten tableActivities y los mismos identificadores. Cambiar la revisión derivada al modificar esas actividades permite actualizar las fichas vinculadas. El coste del Estratega se liquida una vez en la técnica elegida o al aceptar la repetición.
-- 2026-12-13 · #212. Vengeful se resuelve como ventaja en el siguiente ataque por decisión de la mesa. Las puntuaciones de transfiguración usan la reducción a 4 y conservan la base física. El calendario de Tokio se instala por acción del DJ y conserva el progreso cuando ya estaba iniciado.
+## JJK5e 2.64 a 2.69 · [#215](https://github.com/crislobos14-art/JJK5e/issues/215)
+
+La ficha consulta los mismos requisitos de efectos y Pachinko que el uso. Las comprobaciones del catálogo se complementan con pruebas de actividad en el simulador. El inventario de escena prevalece sobre la caché para detectar registros perdidos. Los topes físicos se sincronizan en serie por actor. [Guía de pruebas en mesa](../docs/ACTUALIZACION-2.69.md).

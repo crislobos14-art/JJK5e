@@ -1,6 +1,6 @@
-# JJK5e 2.63.1 · Pruebas de mesa
+# JJK5e 2.69.1 · Pruebas de mesa
 
-La actualización parte de 2.63.0. El DJ debe abrir el mundo con las automatizaciones actualizadas. Si una ficha vinculada aún muestra las actividades anteriores, ejecutar la actualización de automatizaciones y comprobar que el objeto conserva su origen de compendio.
+La actualización parte de 2.69.0. El DJ debe abrir el mundo con las automatizaciones actualizadas. Si una ficha vinculada aún muestra las actividades anteriores, ejecutar la actualización de automatizaciones y comprobar que el objeto conserva su origen de compendio.
 
 ## Jugadores
 
@@ -16,3 +16,7 @@ En los ajustes de JJK5e abre **Tokio · Calendario japonés**. La primera config
 ## Validación pendiente en Foundry
 
 Probar con un DJ y un jugador en Foundry 14, D&D 5e 6.1.2 y Calendaria 1.1.3. Comprobar la aceptación por el propietario del aliado, la percepción y el movimiento con el efecto activo, la aplicación de salvaciones y repeticiones con libWrapper y Midi-QOL, el coste único de energía y la persistencia del calendario tras recargar. La respiración acuática se indica en el efecto y no simula el entorno de la escena.
+
+## Decisiones de implementación
+
+La compilación de compendios, la auditoría y la importación JSON usan la misma función `tableActivities`. Para actualizar las fichas vinculadas, cada cambio de estas actividades debe incrementar su revisión derivada. El coste de Creatividad se liquida con el uso de la técnica elegida o al aceptar la repetición. El calendario se configura por acción del DJ.
