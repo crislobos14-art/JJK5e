@@ -710,11 +710,14 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
 async function chargeUpkeep(actor) {
   for (const effect of [...(actor?.effects ?? [])]) {
     const cost = Number(effect.flags?.jjk5e?.upkeep) || 0;
-    if (cost <= 0 || effect.disabled) continue;
+    if (!Number.isFinite(cost) || cost <= 0 || !liveWard(effect)) continue;
+    const pool=findPool(actor);
+    if (pool && cePending(pool)) continue;
     if (await spendCE(actor, cost, `${effect.name} (${t("CE.Upkeep")})`)) {
       if (effect.flags?.jjk5e?.projection) await projectionAccelerate(actor, effect).catch((err) => reportError("acceleration", err));
       continue;
     }
+    if (pool && (cePending(pool) || poolValue(pool)>=cost)) continue;
     await safeDelete(effect);
     await chat(actor, `<p><i class="fas fa-battery-empty" aria-hidden="true"></i> ${t("CE.UpkeepEnded", { name: esc(effect.name) })}</p>`);
   }
@@ -1032,7 +1035,8 @@ function maximumActivityPlan(actor, activity, usage) {
   if (!MAXIMUM_NATIVE_BENEFITS.includes(benefit) || !actor || !setting("autoSpendCE") ||
       !(Number(actor.system.abilities?.[ceAbility(actor)]?.value) >= 20)) return null;
   const highest = maximumActivityCost(actor, activity);
-  if (!highest || highest.summon !== MAXIMUM_SUMMON_BENEFITS.includes(benefit) ||
+  if (!highest || !Number.isSafeInteger(highest.scaling) || highest.scaling<0 ||
+      !Number.isFinite(highest.cost) || highest.summon !== MAXIMUM_SUMMON_BENEFITS.includes(benefit) ||
       highest.scaling !== Number(usage.scaling ?? 0)) return null;
   const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
   const output = actorOutput(actor);
@@ -4591,7 +4595,7 @@ async function applauseAfterSwap(actor, scene, source, before) {
 /* ---- Advanced Summoning Engine (scripts/jjk5e-summon-engine.mjs) ---- */
 const SUMMONS = createSummonEngine({ MODULE_ID, t, L: (en, es) => L({ en, es }), esc, isActiveGM, chat: (a, html) => chat(a, html),
   spendCE: (a, n, label) => spendCE(a, n, label), reportError: (w, e) => reportError(w, e),
-  canPay: (a, n) => { const pool = findPool(a); return !!pool && !cePending(pool) && poolValue(pool) >= n; } });
+  canPay: (a, n) => { const pool = findPool(a); return !!pool && (cePending(pool) || poolValue(pool) >= n); } });
 
 function hasInsectStorage(actor) {
   return actor?.items?.some(item => sourceItemId(item) === "T2Ct1LdagWzoKjCR" ||
@@ -6077,6 +6081,7 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
   if (!created) { out.reason = "failed"; return false; }
   out.reason = "created";
   TRANSFIG_SEEN.add(eventId);
+  if (TRANSFIG_SEEN.size>4096) TRANSFIG_SEEN.delete(TRANSFIG_SEEN.values().next().value);
   await target.setFlag(MODULE_ID, "transfiguredInto", created.uuid).catch(() => null);
   await syncSoulsTracker(caster).catch(() => null);
   await chat(caster, `<p><i class="fas fa-hand-sparkles"></i> ${t("Transfig.Created", { name: esc(target.name), count: count + 1, cap })}</p>
@@ -7501,6 +7506,7 @@ Hooks.once("init", () => {
   if (CONFIG.queries) {
     CONFIG.queries[GM_QUERY] = (msg) => handleGMRequest(msg);
     CONFIG.queries[TECH_QUERY] = (msg, context) => handleTechQuery(msg, context);
+    CONFIG.queries[MODULE_ID+".timedClaim"] = authorizeTimed250;
     CONFIG.queries[DOMAIN_QUERY] = (msg, context) => handleDomainAuthority(msg, context);
     CONFIG.queries[CE_AUTH_QUERY] = (msg, context) => handleCEAuthority(msg, context);
     CONFIG.queries[AREA_CLEANUP_QUERY] = removeInstantAreaForPlayer;
@@ -10712,7 +10718,9 @@ const CE_UNDO = new Map();
 function recordCEUndo(actor, before, after, label) {
   if (!actor?.uuid) return null;
   const id = foundry.utils.randomID();
+  CE_UNDO.delete(actor.uuid);
   CE_UNDO.set(actor.uuid, { id, before, after, label: String(label ?? ""), at: Date.now() });
+  if (CE_UNDO.size>512) CE_UNDO.delete(CE_UNDO.keys().next().value);
   return id;
 }
 async function undoLastCE(actor, id = null) {
@@ -10779,7 +10787,160 @@ async function groupRest(kind = null) {
 const GM_TABLE = { app: null };
 function gmTableActors() {
   const fromCombat = [...(game.combat?.combatants ?? [])].map((c) => c.actor).filter(Boolean);
-  return fromCombat.length ? [...new Set(fromCombat)] : partyActors();
+  return fromCombat.length ? [...new Map(fromCombat.map(a=>[a.uuid??a,a])).values()] : partyActors();
+}
+function simulate250({dice,uses,ce,cost,dc,bonus,save,half},random=Math.random) {
+  const match=/^(?:(\d+) × )?(\d+)d(\d+)$/.exec(dice);
+  if (!match || ![uses,ce,cost,dc,bonus].every(Number.isFinite) || !Number.isInteger(uses) ||
+      uses<1 || uses>20 || cost<0 || ce<0) return null;
+  const count=Number(match[1]??1)*Number(match[2]),faces=Number(match[3]);
+  if (count<1 || count>500 || faces<2 || faces>1000) return null;
+  const rows=[];
+  const die=n=>1+Math.floor(random()*n);
+  for(let i=1;i<=uses && ce>=cost;i++) {
+    const total=save?die(20)+bonus:null;
+    const damage=Array.from({length:count},()=>die(faces)).reduce((n,v)=>n+v,0);
+    ce-=cost;
+    rows.push([i,ce,total,damage,save && total>=dc?(half?Math.floor(damage/2):0):damage]);
+  }
+  return rows;
+}
+async function practice250(actor,actions) {
+  if (!game.user.isGM) return;
+  const es=esFive(),tr=(a,b)=>es?a:b;
+  const levels=[1,3,6,11,18,20];
+  const options=actions.map((a,i)=>a.dice.some(d=>d.includes("d"))?[String(i),a.label]:null).filter(Boolean);
+  if (!options.length) return ui.notifications.info(tr("Sin dados básicos en la ficha.","No base dice on this actor."));
+  const pool=findPool(actor);
+  const title=tr("Simulador de combate","Combat simulator");
+  const content="<p>"+tr("Práctica sin gasto real. Se supone impacto. Solo cambian los dados con el nivel. Coste inicial de la ficha actual, sin críticos, reacciones ni condiciones. Para salvaciones se usa la CD indicada.","Practice only. Assumes a hit. Only dice change by level. Current base cost, no criticals, reactions or conditions. Saves use the entered DC.")+"</p>"+
+    sixSelectV6("skill",options)+sixSelectV6("tier",levels.map((n,i)=>[String(i),"Level "+n]))+
+    [["uses",tr("Usos","Uses"),3],["ce","CE",pool?poolValue(pool):0],["dc",tr("CD","DC"),ceSaveDCOf(actor)],["bonus",tr("Bono de salvación","Save bonus"),0]]
+      .map(([k,label,v])=>'<label>'+label+' <input type="number" step="any" name="'+k+'" value="'+Number(v)+'"></label>').join("");
+  const pick=await foundry.applications.api.DialogV2.prompt({
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title },rejectClose:false,content,
+    ok:{callback:(_e,b)=>Object.fromEntries(["skill","tier","uses","ce","dc","bonus"].map(k=>[k,Number(b.form.elements[k].value)]))}
+  });
+  if (!pick || !game.user.isGM) return;
+  const a=actions[pick.skill],dice=a?.dice[pick.tier];
+  if (!a) return;
+  const rows=simulate250({...pick,dice,cost:a.cost,save:a.save,half:a.half});
+  if (!rows) return ui.notifications.warn(tr("Revisa el nivel, los dados y los usos (1–20).","Check level, dice and uses (1–20)."));
+  if (!rows.length) return ui.notifications.info(tr("EM insuficiente para ese coste.","Not enough CE for this cost."));
+  return foundry.applications.api.DialogV2.wait({
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title },rejectClose:false,
+    content:"<p>"+esc(a.label)+" · "+dice+" · "+rows.length+"/"+pick.uses+"</p>"+
+      reviewTable250(["#","CE",tr("Salvación","Save"),tr("Dados","Dice"),tr("Daño","Damage")],rows),
+    buttons:[{action:"done",label:tr("Cerrar","Close"),default:true}]
+  });
+}
+function characterReview250(actor) {
+  const notes=[], seen=new Map(), actions=[];
+  const es=esFive();
+  for(const e of actor.effects??[]) {
+    if (!e.flags?.jjk5e && !e.origin) continue;
+    if (e.duration?.expired || e.duration?.remaining!=null && e.duration.remaining<=0)
+      notes.push((es?"Efecto vencido":"Expired effect")+" · "+e.name);
+    if (!liveWard(e)) continue;
+    const key=JSON.stringify([e.origin,e.name,e.flags?.jjk5e?.kind]);
+    if (seen.has(key)) notes.push((es?"Posible duplicado":"Possible duplicate")+" · "+e.name);
+    seen.set(key,true);
+  }
+  for(const item of actor.items??[]) {
+    const f=item.flags?.jjk5e;
+    if (!f?.technique && !f?.reversal) continue;
+    const collection=item.system?.activities;
+    const entries=collection?.contents??Object.values(collection??{});
+    const ids=new Set(entries.map(a=>a.id??a._id));
+    for(const field of ["ceCosts","ceSteps","dmgScale","activityLevel","activityMinLevel","activityFeature","trackerUse","dcSteps"]) {
+      for(const id of Object.keys(f[field]??{})) if (!ids.has(id)) notes.push(item.name+" · "+field+" · "+id);
+    }
+    for(const raw of entries) {
+      const id=raw.id??raw._id;
+      const a=raw.item && raw.id?raw:{...raw,id,actor,item};
+      const label=item.name+" · "+(a.name??id);
+      for(const ref of a.effects??[]) {
+        const eid=ref._id??ref.id??ref.effect?.id;
+        if (eid && !item.effects?.get?.(eid) && !item.effects?.some?.(e=>(e.id??e._id)===eid)) notes.push(label+" · "+eid);
+      }
+      if (a.type==="save" && !(a.save?.ability?.length || a.save?.ability?.size)) notes.push(label+" · "+(es?"Falta salvación":"Missing save"));
+      try {
+        const cost=activityEnergyProfile(actor,a,{}).cost;
+        if (!Number.isFinite(cost) || cost<0) throw Error("CE");
+        const max=maximumActivityCost(actor,a);
+        const tiers=f.dmgScale?.[id];
+        const level=Math.max(Number(f.activityLevel?.[id]??0),Number(f.activityMinLevel?.[id]??0),Number(f.level??0));
+        const part=a.damage?.parts?.[0];
+        const dice=[1,3,6,11,18,20].map(n=>{
+          if(n<level) return "—";
+          if (partialClaw237(a)) return (1+Number(n>=6)+Number(n>=11))+" × 1d12";
+          const tier=tiers?.filter?.(r=>r[0]<=n)?.at(-1)?.[1];
+          return tier??(part?.number && part?.denomination?part.number+"d"+part.denomination:"·");
+        });
+        actions.push({label,cost,maximum:max?.cost,dice,ready:!!actionGate(actor,a),save:a.type==="save",half:a.damage?.onSave==="half"});
+      } catch { notes.push(label+" · "+(es?"Revisar configuración":"Check configuration")); }
+    }
+  }
+  const flags=actor.flags?.jjk5e??{};
+  const bt=ledgerTotal(readLedger(flags));
+  if (flags.breakthroughs!=null && Number(flags.breakthroughs)!==bt) notes.push("Breakthroughs · "+flags.breakthroughs+" ≠ "+bt);
+  const state=getDomain(actor);
+  if (!!state?.open!==domainOpen(actor)) notes.push(es?"Dominio y efecto no coinciden":"Domain and effect disagree");
+  return {notes,actions,bt};
+}
+function reviewTable250(heads,rows) {
+  const cells=(fields,tag)=>fields.map(value=>"<"+tag+">"+esc(String(value??"—"))+"</"+tag+">").join("");
+  return '<div class="jjk-table-wrap" style="overflow:auto"><table><thead><tr>'+cells(heads,"th")+"</tr></thead><tbody>"+
+    rows.map(row=>"<tr>"+cells(row,"td")+"</tr>").join("")+"</tbody></table></div>";
+}
+async function openReview250(actor) {
+  if(!game.user.isGM || !actor) return;
+  const es=esFive(), tr=(a,b)=>es?a:b;
+  const {notes,actions,bt}=characterReview250(actor);
+  const history=ceHistory(actor);
+  let outdated=[];
+  try { outdated=await outdatedItems(actor); }
+  catch { notes.push(tr("No se pudo consultar el compendio","Compendium unavailable")); }
+  for(const row of outdated) notes.push(tr("Actualizar","Outdated")+" · "+row.item.name);
+  const summons=activeEntries(SUMMONS.readRegistry(actor));
+  let missing=[];
+  try { missing=SUMMONS.diagnose().filter(p=>p.actor?.uuid===actor.uuid); }
+  catch { notes.push(tr("No se pudieron revisar las invocaciones","Summon review unavailable")); }
+  for(const m of missing) notes.push(m.kind+" · "+(m.entry?.name??m.token?.name??"?"));
+  const deps=["midi-qol","dae"].map(id=>id+" · "+(game.modules.get(id)?.active?game.modules.get(id).version??"✓":"—"));
+  const title=tr("Control de ficha","Actor review");
+  const option=(key,name)=>'<option value="'+key+'">'+esc(name)+'</option>';
+  const content='<div class="jjk-panel" style="max-height:60vh;overflow:auto"><p><strong>'+esc(actor.name)+'</strong> · '+esc(deps.join(" / "))+'</p>'+
+    '<p>Breakthroughs · '+bt+' | '+tr("Invocaciones","Summons")+' · '+summons.length+' | '+tr("Actividades","Activities")+' · '+actions.length+'</p>'+
+    (notes.length?'<ul>'+notes.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>':'<p>'+tr("Sin alertas en los controles de ficha.","No actor warnings.")+'</p>')+
+    '<details open><summary>'+tr("Historial de EM · últimos 30","CE history · latest 30")+'</summary>'+
+    reviewTable250([tr("Hora","Time"),tr("Uso","Use"),"±",tr("Saldo","Balance"),tr("Estado","State")],
+      history.map(h=>[h.time?new Date(h.time).toLocaleString():"—",h.label,h.amount==null?null:-h.amount,h.balance,h.state]))+'</details>'+
+    '<details><summary>'+tr("Simulación por nivel","Level preview")+'</summary><p>'+
+    tr("EM y turno según la ficha actual. Máx. muestra el coste nominal al máximo. Los dados por nivel excluyen modificadores y efectos especiales. El punto indica que no hay dados básicos.","CE and turn use the current actor. Max shows nominal maximum cost. Level dice exclude modifiers and special effects. A dot means no base dice.")+'</p>'+
+    reviewTable250([tr("Actividad","Activity"),"CE","Max",tr("Turno","Turn"),1,3,6,11,18,20],actions.map(a=>[a.label,a.cost,a.maximum,a.ready?"✓":"—",...a.dice]))+'</details></div>'+
+    '<label>'+tr("Herramienta","Tool")+'<select name="tool">'+option("close",tr("Cerrar","Close"))+
+    option("practice",tr("Simulador de combate","Combat simulator"))+option("undo",t("Tools.Undo"))+option("bt","Breakthroughs")+
+    (game.modules.get(MODULE_ID)?.api?.selfTest?option("test",t("Tools.SelfTest")):"")+option("summons",t("Summon.Manager"))+
+    option("reversal","Reversals")+(outdated.length?option("refresh",tr("Revisar actualizaciones","Review updates")):"")+
+    (automationUndo.has(actor.uuid)?option("rollback",tr("Deshacer actualización","Undo update")):"")+
+    (isActiveGM()?option("diag",tr("Diagnóstico de integraciones y EM","Integration and CE diagnostics")):"")+'</select></label>';
+  const tool=await foundry.applications.api.DialogV2.prompt({
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title },position:{width:780},
+    content,rejectClose:false,ok:{callback:(_e,b)=>b.form.elements.tool.value}
+  });
+  if (!game.user.isGM || !tool || tool==="close") return;
+  const current=await fromUuid(actor.uuid).catch(()=>null);
+  if (!current) return;
+  if (tool==="refresh" && (await outdatedItems(current)).length) return updateAutomation(current);
+  if (tool==="rollback") return undoAutomation(current);
+  if (tool==="practice") return practice250(current,actions);
+  if (tool==="test") return game.modules.get(MODULE_ID)?.api?.selfTest?.();
+  if (tool==="undo") return undoMenu(current);
+  if (tool==="bt") return openBreakthroughs(current);
+  if (tool==="summons") return openSummons(current);
+  if (tool==="reversal") return openReversals(current);
+  if (tool==="diag" && isActiveGM()) return showIntegrationDiagnostics();
 }
 function gmTableHTML() {
   const rows = gmTableActors().map((a) => {
@@ -10790,7 +10951,7 @@ function gmTableHTML() {
     return `<tr><th scope="row">${esc(a.name)}</th>
       <td>${b("hpDown", "fas fa-minus", t("Tools.HPDown"))} <span>${Number(hp.value) || 0} / ${Number(hp.max) || 0}</span> ${b("hpUp", "fas fa-plus", t("Tools.HPUp"))}</td>
       <td>${pool ? `${b("ceDown", "fas fa-minus", t("CE.SpendOne"))} <span>${poolValue(pool)} / ${poolMax(pool)}</span> ${b("ceUp", "fas fa-plus", t("CE.RegainOne"))}` : "—"}</td>
-      <td>${bt}</td><td>${statuses || ""}</td><td>${b("open", "fas fa-id-card", t("Tools.OpenSheet"))}</td></tr>`;
+      <td>${bt}</td><td>${statuses || ""}</td><td>${b("open", "fas fa-id-card", t("Tools.OpenSheet"))} ${b("review250","fas fa-stethoscope",esFive()?"Control de ficha":"Actor review")}</td></tr>`;
   }).join("");
   return `<section class="jjk-panel jjk-gm-table"><table><thead><tr><th>${t("Tools.Name")}</th><th>${t("Tools.HP")}</th><th>${t("CE.Short")}</th>
     <th title="${esc(t("Breakthrough.Name"))}"><i class="fas fa-bolt-lightning"></i></th><th>${t("Tools.Conditions")}</th><th></th></tr></thead>
@@ -10808,6 +10969,7 @@ function makeGMTableClass() {
         hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
         hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(Number(a.system.attributes.hp.max) || 0, (Number(a.system.attributes.hp.value) || 0) + 1) })),
         ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
+        review250: act(openReview250),
         open: act((a) => a.sheet?.render({ force: true }))
       } };
     get title() { return t("Tools.GMTable"); }
@@ -12466,7 +12628,10 @@ async function tickClashes(combat = game.combat) {
       await setDomain(a, s);
       if (s.zone) await GM_EXTRA.domainZoneResize({ sceneId: s.sceneId, zone: s.zone, x: s.x, y: s.y, radius: s.radius,
         actorUuid: a.uuid, openingId: s.openingId }).catch((err) => reportError("domain zone resize", err));
-      if (s.clash.rounds <= 0) await closeDomainOf(a, t("Domain.ClashLost", { name: esc(a.name) }));
+      const fresh=getDomain(a);
+      if (!isActiveGM() || !fresh?.open || fresh.openingId!==s.openingId || fresh.clash?.resolved ||
+          fresh.clash?.role!=="loser" || fresh.clash.lastTick?.combatId!==key || fresh.clash.lastTick.round!==round) continue;
+      if (fresh.clash.rounds <= 0) await closeDomainOf(a, t("Domain.ClashLost", { name: esc(a.name) }));
       else await chat(a, `<p><i class="fas fa-compress"></i> ${t("Domain.ClashShrink", { name: esc(a.name), r: s.radius, rounds: s.clash.rounds })}</p>`)
         .catch((err) => reportError("domain shrink chat", err));
     }
@@ -13740,6 +13905,7 @@ Hooks.once("ready", () => {
     const st = getDomain(actor);
     if (!game.user.isGM && actor.isOwner && st?.open && st.openingId && !seenOpenings.has(st.openingId)) {
       seenOpenings.add(st.openingId);
+      if (seenOpenings.size>512) seenOpenings.delete(seenOpenings.values().next().value);
       openDomainHUD(actor);
     }
   });
@@ -19996,7 +20162,53 @@ function safeFormula(formula, data) {
   catch { return String(formula); }
 }
 const minuteSaveInFlight = new WeakSet();
+const timedClaims250 = new Map();
+function timedDone250(effect,key) {
+  const recent=effect?.getFlag?.(MODULE_ID,"timedHistory");
+  return !!key && (effect?.getFlag?.(MODULE_ID,"overTimeDone")===key || (Array.isArray(recent) && recent.includes(key)));
+}
+async function storeClaim250(effect,key) {
+  if (timedDone250(effect,key)) return "done";
+  if (!liveWard(effect)) return false;
+  const recent=effect.getFlag?.(MODULE_ID,"timedHistory");
+  const history=[...(Array.isArray(recent)?recent:[]).slice(-63),key];
+  if (typeof effect.update==="function") await effect.update({"flags.jjk5e.overTimeDone":key,"flags.jjk5e.timedHistory":history});
+  else await effect.setFlag(MODULE_ID,"overTimeDone",key);
+  return true;
+}
+async function authorizeTimed250({uuid,key,turn}={}, {user}={}) {
+  if (!isActiveGM() || !user?.active || typeof uuid!=="string" || !["start","end"].includes(turn) ||
+      typeof key!=="string" || !/^[A-Za-z0-9_-]+:\d+:\d+$/.test(key) || key.length>100) return false;
+  const prior=timedClaims250.get(uuid)??Promise.resolve();
+  const work=prior.catch(()=>null).then(async()=>{
+    const effect=await fromUuid(uuid).catch(()=>null);
+    const actor=effect?.parent;
+    if (!isActiveGM() || actor?.documentName!=="Actor" || !canDirectDomain(user,actor) ||
+        !overTimeEntries(actor,turn).some(e=>e.effect.uuid===uuid)) return false;
+    return storeClaim250(effect,key+":"+turn);
+  });
+  timedClaims250.set(uuid,work);
+  try { return await work; }
+  finally { if (timedClaims250.get(uuid)===work) timedClaims250.delete(uuid); }
+}
+async function claimTimed250(effect,key,turn) {
+  const gm=game.users?.activeGM;
+  const msg={uuid:effect.uuid,key,turn};
+  if (gm && typeof gm.query==="function" && /^[A-Za-z0-9_-]+:\d+:\d+$/.test(key)) {
+    if (isActiveGM()) return authorizeTimed250(msg,{user:game.user});
+    try { return await gm.query(MODULE_ID+".timedClaim",msg,{timeout:15000}); }
+    catch(err) { reportError("timed claim",err); return false; }
+  }
+  return storeClaim250(effect,key+":"+turn);
+}
+const timedRolls250 = new Set();
 async function resolveOverTime(effectUuid, turn, key = "") {
+  if (timedRolls250.has(effectUuid)) return false;
+  timedRolls250.add(effectUuid);
+  try { return await timedEffect250(effectUuid, turn, key); }
+  finally { timedRolls250.delete(effectUuid); }
+}
+async function timedEffect250(effectUuid, turn, key = "") {
   const effect = await fromUuid(effectUuid).catch(() => null);
   const actor = effect?.parent;
   if (!effect || actor?.documentName !== "Actor" || !(actor.isOwner || game.user.isGM)) return false;
@@ -20004,7 +20216,7 @@ async function resolveOverTime(effectUuid, turn, key = "") {
   if (!entry) return false;
   // One resolution per card: a second press (another owner, a reload) does nothing.
   const doneKey = key ? `${key}:${turn}` : "";
-  if (doneKey && effect.getFlag?.(MODULE_ID, "overTimeDone") === doneKey) return "done";
+  if (timedDone250(effect,doneKey)) return "done";
   const { spec } = entry;
   if (turn === "minute") {
     if (minuteSaveInFlight.has(effect)) return false;
@@ -20017,7 +20229,7 @@ async function resolveOverTime(effectUuid, turn, key = "") {
     try {
       const rolls = await actor.rollSavingThrow?.({ ability: spec.ability, target: spec.dc });
       const roll = Array.isArray(rolls) ? rolls[0] : rolls;
-      if (!roll || !actor.effects.has(effect.id)) return false;
+      if (!Number.isFinite(roll?.total) || !actor.effects.has(effect.id) || !liveWard(effect)) return false;
       if (roll.total >= spec.dc) {
         await effect.delete();
         await chat(actor, `<p>${t("OverTime.Ended", { name: esc(effect.name) })}</p>`);
@@ -20034,11 +20246,15 @@ async function resolveOverTime(effectUuid, turn, key = "") {
       : spec.rollType === "check" ? await actor.rollAbilityCheck?.({ ...cfg, ability: spec.ability })
       : await actor.rollSavingThrow?.({ ...cfg, ability: spec.ability });
     const roll = Array.isArray(rolls) ? rolls[0] : rolls;
-    if (!roll) return false;
+    if (!Number.isFinite(roll?.total) || !liveWard(effect) || !actor.effects.has(effect.id)) return false;
+    if (doneKey && effect.getFlag?.(MODULE_ID, "overTimeDone")===doneKey) return "done";
     saved = spec.dc == null ? null : roll.total >= spec.dc;
   }
   // Marked once the roll is made (a cancelled dialog leaves the button usable).
-  if (doneKey) await effect.setFlag(MODULE_ID, "overTimeDone", doneKey);
+  if (doneKey) {
+    const claimed=await claimTimed250(effect,key,turn);
+    if (claimed!==true) return claimed==="done"?"done":false;
+  }
   if (spec.damageRoll) {
     const data = actor.getRollData?.() ?? {};
     const r = await new Roll(safeFormula(spec.damageRoll, data), data).evaluate();
@@ -20082,7 +20298,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     // Already resolved, or the effect is gone: the button stays off after a reload.
     let effect = null;
     try { effect = globalThis.fromUuidSync?.(b.dataset.jjk5eOvertime) ?? null; } catch { effect = null; }
-    if (!effect || (b.dataset.key && effect.getFlag?.(MODULE_ID, "overTimeDone") === `${b.dataset.key}:${b.dataset.turn}`)) b.disabled = true;
+    if (!effect || (b.dataset.key && timedDone250(effect,`${b.dataset.key}:${b.dataset.turn}`))) b.disabled = true;
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       b.disabled = true;
@@ -22723,13 +22939,15 @@ async function sixDialogV6(actor,original,usage,mode) {
         (i.system?.activities?.contents??Object.values(i.system?.activities??{})).some(a=>a.type==="attack"&&a.attack?.type?.value==="melee"));
       if (!weapons.length) return ui.notifications.warn(esFive()?"Añade primero el arma creada a la ficha.":"Add the constructed melee weapon first.");
       content=sixSelectV6("weapon",weapons.map(i=>[i.id,i.name]));
+    } else if (mode==="throw") {
+      content=sixSelectV6("timing",[["action",esFive()?"Acción":"Action"],["bonus",esFive()?"Acción adicional":"Bonus action"]]);
     } else content=sixSelectV6("luck",[["event","On a Roll · Event / Evento"],["multiplier","On a Roll · Multiplier / Multiplicador"]]);
     const choice=await foundry.applications.api.DialogV2.prompt({
       classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name },
       content,rejectClose:false,ok:{callback:(_e,b)=>{
         const form=b.form;
         return {blood:[...form.querySelectorAll('input[name="blood"]:checked')].map(c=>c.value),
-          gavel:form.elements.gavel?.value,ability:form.elements.ability?.value,type:form.elements.type?.value,weapon:form.elements.weapon?.value,luck:form.elements.luck?.value};
+          timing:form.elements.timing?.value,gavel:form.elements.gavel?.value,ability:form.elements.ability?.value,type:form.elements.type?.value,weapon:form.elements.weapon?.value,luck:form.elements.luck?.value};
       }}
     });
     if (!choice || !actor.isOwner || !actor.items.get(item.id)) return;
@@ -22775,12 +22993,18 @@ function prepareSixV6(act,usage) {
       prepareTravel237(actor,original,usage).catch(err=>reportError("Teleportation",err));
       return false;
     }
-    const mode=act.id==="YcdY6qSwX3tuOvYg"?"slam":bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
+    const faster=f.technique==="Explosive Flesh" && ["lEBikCWWNICLhYT8","NU0xajTEMJzTa0in","c0cqZN6p0L2MLGKd"].includes(act.id) && hasFeatureNamed(actor,"Faster Throws");
+    const mode=faster?"throw":act.id==="YcdY6qSwX3tuOvYg"?"slam":bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
       PUNCH_V6.has(act.id)?"punch":act.id==="QAL2FXDt3LBc2P1d"?"metal":
       act.id===PACHINKO_BET && actor.getFlag?.(MODULE_ID,"pachinkoOnARoll")?"luck":null;
     if (mode && !choice && original?.use && actor.isOwner) {
       sixDialogV6(actor,original,usage,mode).catch(err=>reportError("V.6",err));
       return false;
+    }
+    if (choice?.timing && !faster) return false;
+    if (faster && choice) {
+      if (!["action","bonus"].includes(choice.timing) || original===act || !act.updateSource) return false;
+      Object.assign(changes,{"activation.override":true,"activation.type":choice.timing,"activation.condition":""});
     }
     if (mode==="slam" && choice) {
       if (!Object.hasOwn(GAVEL_V6,choice.gavel)) return false;
