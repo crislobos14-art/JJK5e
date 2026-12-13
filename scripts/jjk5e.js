@@ -17244,6 +17244,7 @@ async function promptShadowAttack(actor, activity, usage, message) {
       content: `<p>${t(mode === "zero" ? "ShadowKiller.PulseSource" : mode === "binding" ? "ShadowKiller.ConfirmBinding" : "ShadowKiller.ConfirmHit")}</p>
         <label>${t("ShadowKiller.AttackSource")} <select name="attack">${options}</select></label>
         ${mode === "binding" ? "" : `<label>${t("ShadowKiller.TwoHanded")} <input type="checkbox" name="twoHanded"></label>`}
+        ${mode==="strike" && targets[0]?.actor?.isOwner && targets[0].actor.rollSavingThrow ? `<label><input name="awareSave" type="checkbox"> ${esFive()?"Conoce la técnica · tirar DES. Indica abajo el resultado contra CA si supera la salvación.":"Aware · roll DEX. Select the attack result against AC below if the save succeeds."}</label>` : ""}
         ${mode === "zero" ? "" : `<label>${t("ShadowKiller.Outcome")} <select name="outcome">
           <option value="hit">${t("ShadowKiller.Hit")}</option>
           ${mode==="strike" ? '<option value="unaware">'+(esFive()?"No conoce la técnica · impacto automático":"Unaware · automatic hit")+'</option><option value="failedDex">'+(esFive()?"Falló DES · impacto automático":"Failed DEX · automatic hit")+'</option>' : ""}
@@ -17253,6 +17254,7 @@ async function promptShadowAttack(actor, activity, usage, message) {
       ok: { callback: (_event, button) => ({
         index: button.form.elements.attack.value,
         twoHanded: button.form.elements.twoHanded?.checked,
+        awareSave: button.form.elements.awareSave?.checked,
         outcome: button.form.elements.outcome?.value
       }) }
     });
@@ -17260,6 +17262,7 @@ async function promptShadowAttack(actor, activity, usage, message) {
     plan.attack = attacks[Number(picked.index)];
     if (!plan.attack) return false;
     plan.twoHanded = picked.twoHanded && plan.attack.item?.system?.isVersatile;
+    plan.awareSave = mode==="strike" && picked.awareSave && ["hit","miss","critical"].includes(picked.outcome);
     plan.hit = picked.outcome !== "miss";
     plan.critical = picked.outcome === "critical" || (mode === "mortality" && mortalityCritical(targets[0]));
     return await activity.use({ ...usage, jjk5eShadowUse: plan.id }, { configure: false }, message ?? {});
@@ -17268,7 +17271,19 @@ async function promptShadowAttack(actor, activity, usage, message) {
   }
 }
 
+async function shadowDexV6(actor,target,hit) {
+  if (!target?.isOwner || typeof target.rollSavingThrow!=="function") return null;
+  const dc=ceSaveDCOf(actor);
+  const rolls=await target.rollSavingThrow({ability:"dex",target:dc},{configure:false});
+  const total=(Array.isArray(rolls)?rolls[0]:rolls)?.total;
+  return Number.isFinite(total)?total<dc || hit:null;
+}
 async function resolveShadowAttack(actor, activity, plan) {
+  if (plan.awareSave) {
+    const hit=await shadowDexV6(actor,plan.targets[0]?.actor,plan.hit);
+    if (hit===null) return ui.notifications.warn(esFive()?"Shadow Strike · resuelve DES manualmente. La EM ya se gastó.":"Shadow Strike · resolve DEX manually. CE already spent.");
+    plan.hit=hit;
+  }
   if (!plan.hit) return chat(actor, `<p><strong>${esc(activity.item.name)}</strong> · ${t("ShadowKiller.Miss")}</p>`);
   const mode = shadowAttackMode(activity);
   const targets = plan.targets.map(target => ({ uuid: target.uuid ?? target.actor.uuid, actor: target.actor.uuid,

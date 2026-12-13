@@ -51,3 +51,12 @@ test("Teleportation validates party, cost and destination, Madness aura respects
  context.MidiQOL={computeDistance:()=>65};
  assert.equal(j.travelRangeV6(actor,act("Madness Inducement","J2PhiePWYSQxYhfD"),{}),false);
 });
+
+test("Shadow Strike falls back to AC only after a successful DEX save",async()=>{
+ const {actor,j}=await setup();
+ for(const [margin,hit,result] of [[-1,false,true],[0,false,false],[1,true,true]]) {
+   const target={isOwner:true,rollSavingThrow:async cfg=>{assert.equal(cfg.ability,"dex");return [{total:cfg.target+margin}]}};
+   assert.equal(await j.shadowDexV6(actor,target,hit),result);
+ }
+ assert.equal(await j.shadowDexV6(actor,{isOwner:false},true),null);
+});
