@@ -3874,7 +3874,8 @@ function domainPotencyPart(actor, item, parts) {
 function onPreRollDamage(config, message) {
   const activity = config?.subject;
   const actor = activity?.actor ?? activity?.item?.actor;
-  if (activity?.id && activity.item?.flags?.[MODULE_ID]?.mantleOfResolve?.pulse === activity.id &&
+  if (activity?.id && (activity.item?.flags?.[MODULE_ID]?.mantleOfResolve?.pulse === activity.id ||
+      activity.id==="HYyYEzjQxtbFtOSu" || activity.id==="DarkVortexAbsorb") &&
       !reversalFollowUpAllowed(actor, activity)) return false;
   if (isZeroHourPulse(config?.subject)) {
     const opening = originatingActivityCard(message)?.flags?.[MODULE_ID]?.zeroHourOpening ??
@@ -7357,11 +7358,11 @@ function freshData(item, fresh) {
 
 async function updateItemAutomation(item, fresh, { inPlaceOnly = false } = {}) {
   const { data, flags, old } = freshData(item, fresh);
-  if (item.actor && flags.jjk5e.laserLightScaling) {
+  if (item.actor && flags.jjk5e.dmgScale) {
     const level = techniqueLevel(item.actor) || characterLevel(item.actor);
     for (const [id, tiers] of Object.entries(flags.jjk5e.dmgScale ?? {})) {
       const part = data.system?.activities?.[id]?.damage?.parts?.[0];
-      setDamageTier(part, tiers, level, flags.jjk5e.ceSteps?.[id]);
+      setDamageTier(part, tiers, level, !!flags.jjk5e.laserLightScaling && flags.jjk5e.ceSteps?.[id]);
     }
   }
   const R = foundry.data.operators?.ForcedReplacement;

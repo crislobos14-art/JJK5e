@@ -1,4 +1,7 @@
 # Changelog
+## 2.54.0 - Escalado de técnicas y reversals
+- Al actualizar automatizaciones se conserva el escalado de todas las tablas de daño. La progresión de Laser Light por EM solo se aplica a las actividades que la admiten. Las tarjetas de mantenimiento de Dark Vortex vuelven a comprobar la concentración al tirar daño.
+
 ## 2.53.0 - Resolución de daño, defensas y curación
 - Unifica la lectura de PG, PG temporales y curación para actualizaciones planas y anidadas. Gag Dodge cancela el daño y la pérdida de máximo sin ofrecer una reacción. El daño no letal no revive a un actor caído. Una salvación de curación pendiente conserva los cambios de PG intermedios.
 
