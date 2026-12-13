@@ -4205,8 +4205,7 @@ function jjkConsumptionGate(activity, usageConfig) {
     const rows = transfigReserveOf(actor);
     // Checked again just before the CE is reserved: the chosen creatures still exist, and the Isomer has a token to stand by.
     const live = new Set(rows.map((r) => r.id));
-    const planOk = plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2
-      && Array.isArray(plan.ids) && plan.ids.length === plan.n && new Set(plan.ids).size === plan.n && plan.ids.every((id) => live.has(id));
+    const planOk = validFusionSelection269(plan, activity, live);
     if (!planOk || (activity.id === ISOMER_ACTIVITY && !cloneSourceToken(actor, canvas?.scene))) {
       ui.notifications.warn(t("Transfig.FusionStopped"));
       return false;
@@ -6127,14 +6126,20 @@ function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) 
  * 2.34 Soul Multiplicity: the player chooses how many Transfigured Creatures to fuse (two or more) before anything
  * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
  */
+function validFusionSelection269(plan, activity, live, checkTime = true) {
+  if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) ||
+      plan.ids.length !== plan.n || plan.n < 2 || new Set(plan.ids).size !== plan.n) return false;
+  if (checkTime && !(Date.now() - Number(plan.at) < 60000)) return false;
+  return plan.ids.every(id => live.has(id));
+}
+
 function soulFusionReady(actor, activity) {
   const rows = transfigReserveOf(actor);
   if (rows.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return false; }
   if (activity.id === ISOMER_ACTIVITY && !cloneSourceToken(actor, canvas?.scene)) { ui.notifications.warn(t("Transfig.IsomerNoToken")); return false; }
   const plan = actor.getFlag?.(MODULE_ID, "soulFusion");
   const live = new Set(rows.map((r) => r.id));
-  if (plan?.activityId === activity.id && Date.now() - (Number(plan.at) || 0) < 60000 && plan.n >= 2
-    && Array.isArray(plan.ids) && plan.ids.length === plan.n && plan.ids.every((id) => live.has(id))) return true;
+  if (validFusionSelection269(plan, activity, live)) return true;
   soulFusionAsk(actor, rows.length).then(async (n) => {
     if (!n) return;
     // The chosen creatures by id (stored ones first): the same ones are spent after payment, or none.
@@ -6161,8 +6166,9 @@ async function spendSoulFusion(actor, activity) {
   // Claimed once: a second postUse for the same use (retry, second client) finds no plan.
   await actor.unsetFlag(MODULE_ID, "soulFusion");
   const live = new Set(transfigReserveOf(actor).map((r) => r.id));
-  const ids = (plan.ids ?? []).filter((id) => live.has(id));
-  if (ids.length < 2) { ui.notifications.warn(t("Transfig.NeedTwo")); return 0; }
+  // A long roll may outlast the selection window. Never spend a partial or duplicate selection.
+  if (!validFusionSelection269(plan, activity, live, false)) { ui.notifications.warn(t("Transfig.FusionStopped")); return 0; }
+  const ids = plan.ids;
   if (activity.id === ISOMER_ACTIVITY) {
     const made = await viaTech("fuseIsomer", { actorUuid: actor.uuid, ids, sceneId: canvas?.scene?.id }).catch(() => false);
     if (!made) {

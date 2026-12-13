@@ -133,3 +133,18 @@ test("Limitless · Lapse Blue respeta el máximo por modificador",async()=>{
  assert.equal(j.activityEnergyProfile(actor,a,{scaling:max-1}).blocked,null);
  assert.equal(j.activityEnergyProfile(actor,a,{scaling:max}).blocked,"invalid");
 });
+
+test("Idle Transfiguration · nunca consume una selección parcial o repetida",async()=>{
+ const {actor,j,act,addActor}=await setup("Soul Multiplicity");
+ actor.system.details.level=11;
+ const a=act("Soul Multiplicity","Qa1Z5K8PGagni1yp");
+ assert.equal(j.combatInteractionActivity(actor,a).allowed,false);
+ const ids=["A","B"].map(name=>addActor({name,flags:{jjk5e:{transfigured:{caster:actor.uuid}}}}).id);
+ const plan={activityId:a.id,n:2,ids,at:Date.now()};
+ assert.equal(j.validFusionSelection269(plan,a,new Set(ids)),true);
+ assert.equal(j.validFusionSelection269({...plan,at:Date.now()-61000},a,new Set(ids)),false);
+ assert.equal(j.validFusionSelection269({...plan,ids:[ids[0],ids[0]]},a,new Set(ids)),false);
+ await actor.setFlag("jjk5e","soulFusion",{...plan,n:3,ids:[...ids,"lost"]});
+ assert.equal(await j.spendSoulFusion(actor,a),0);
+ assert.equal(j.transfigReserveOf(actor).length,2);
+});
