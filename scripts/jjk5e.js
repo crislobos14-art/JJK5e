@@ -707,13 +707,25 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
   return true;
 }
 /** Charge every upkeep effect on the actor once (start of its turn). Exported to tests through the harness. */
-async function chargeUpkeep(actor) {
+const upkeepQueue251 = new Map();
+async function chargeUpkeep(actor,stamp=null) {
+  if (!stamp) return applyUpkeep251(actor,null);
+  const key=actor.uuid??actor;
+  const prior=upkeepQueue251.get(key)??Promise.resolve();
+  const task=prior.catch(()=>null).then(()=>isActiveGM() && applyUpkeep251(actor,stamp));
+  upkeepQueue251.set(key,task);
+  try { return await task; }
+  finally { if (upkeepQueue251.get(key)===task) upkeepQueue251.delete(key); }
+}
+async function applyUpkeep251(actor,stamp) {
   for (const effect of [...(actor?.effects ?? [])]) {
     const cost = Number(effect.flags?.jjk5e?.upkeep) || 0;
     if (!Number.isFinite(cost) || cost <= 0 || !liveWard(effect)) continue;
+    if (stamp && effect.flags.jjk5e.upkeepTurn===stamp) continue;
     const pool=findPool(actor);
     if (pool && cePending(pool)) continue;
     if (await spendCE(actor, cost, `${effect.name} (${t("CE.Upkeep")})`)) {
+      if (stamp) await effect.setFlag(MODULE_ID,"upkeepTurn",stamp);
       if (effect.flags?.jjk5e?.projection) await projectionAccelerate(actor, effect).catch((err) => reportError("acceleration", err));
       continue;
     }
@@ -13891,7 +13903,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateCombat", (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
     const actor = combat.combatant?.actor;
-    if (actor) chargeUpkeep(actor).catch((err) => reportError("CE upkeep", err));
+    if (actor) chargeUpkeep(actor,[combat.id,combat.round,combat.turn,combat.combatant?.id].join(":")).catch((err) => reportError("CE upkeep", err));
   });
   const recover = () => {
     if (!isActiveGM() || !setting("domainTracking")) return;
@@ -20321,7 +20333,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     // Already resolved, or the effect is gone: the button stays off after a reload.
     let effect = null;
     try { effect = globalThis.fromUuidSync?.(b.dataset.jjk5eOvertime) ?? null; } catch { effect = null; }
-    if (!effect || (b.dataset.key && timedDone250(effect,`${b.dataset.key}:${b.dataset.turn}`))) b.disabled = true;
+    if (!liveWard(effect) || (b.dataset.key && timedDone250(effect,`${b.dataset.key}:${b.dataset.turn}`))) b.disabled = true;
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       b.disabled = true;

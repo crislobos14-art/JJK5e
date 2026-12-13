@@ -1,5 +1,6 @@
 # Changelog
 ## 2.50.1 - Correcciones de simulación y daño periódico
+- Se serializa el mantenimiento de efectos y se registra el turno pagado para evitar cobros y aceleraciones repetidos de Projection. Los botones de efectos vencidos quedan inactivos al renderizarse.
 - El simulador ofrece solo combinaciones de actividad y nivel con dados compatibles. Se incorporan las tres fórmulas de Resonance y se respeta el daño completo en salvaciones exitosas cuando corresponde.
 - Una tirada de daño periódico inválida deja la tarjeta disponible. El fallo al publicar el mensaje de chat no interrumpe la aplicación del daño validado.
 - Nuevas pruebas de apertura del panel del GM, selección de actividad, presupuesto, reintentos y duplicados.

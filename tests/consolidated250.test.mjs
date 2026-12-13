@@ -188,3 +188,19 @@ test("Invalid periodic damage never marks the card spent, valid retry applies on
  await j.resolveOverTime(e.uuid,"end","testKey");
  assert.equal(damage,1);
 });
+
+test("Projection pays once per turn through concurrent and repeated upkeep events",async()=>{
+ const {actor,j,game}=await setup("Projection","Acceleration");
+ game.user.isGM=true;
+ game.users.activeGM=game.user;
+ const [pool]=await actor.createEmbeddedDocuments("Item",[{name:"CE",type:"feat",flags:{jjk5e:{cePool:true}},system:{uses:{spent:0,max:8}}}]);
+ const [effect]=await actor.createEmbeddedDocuments("ActiveEffect",[{name:"Projection",flags:{jjk5e:{projection:true,upkeep:1}}}]);
+ await Promise.all([j.chargeUpkeep(actor,"c:1:1"),j.chargeUpkeep(actor,"c:1:1")]);
+ await j.chargeUpkeep(actor,"c:1:1");
+ assert.equal(j.poolValue(pool),7);
+ assert.equal(effect.flags.jjk5e.accelTurns,1);
+ await j.chargeUpkeep(actor,"c:2:1");
+ assert.equal(j.poolValue(pool),6);
+ assert.equal(effect.flags.jjk5e.accelTurns,2);
+ assert.equal(j.upkeepQueue251.size,0);
+});
