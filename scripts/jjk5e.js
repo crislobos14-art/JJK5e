@@ -991,9 +991,9 @@ function outputScalingLimit(actor, activity, output) {
   const original = ceFromItem(actor, activity.item.id, activity.id) ?? activity;
   const raw = original.consumption?.scaling?.max;
   // dnd5e's scaling.max is the highest scaling VALUE (1 + extra steps); this function counts extra steps.
-  let maximum = outputNumber(raw, actor) - 1;
+  let maximum = v6Scaling(actor, activity) ?? (outputNumber(raw, actor) - 1);
   if (!Number.isFinite(maximum)) return null;
-  if (String(raw).includes("@")) maximum -= Math.ceil(output.level / step);
+  if (v6Scaling(actor,activity) == null && String(raw).includes("@")) maximum -= Math.ceil(output.level / step);
   if (output.max !== null) {
     const base = Number(flags?.ceCosts?.[activity.id]) || 0;
     maximum = Math.min(maximum, Math.floor((output.max - base) / step));
@@ -1172,6 +1172,11 @@ function outputRounds(actor, rounds) {
 }
 
 function validReducedOutput(actor, activity, usage, silent = false) {
+  const limitV6 = v6Scaling(actor, activity);
+  if (limitV6 != null && (!Number.isSafeInteger(Number(usage?.scaling ?? 0)) || Number(usage?.scaling ?? 0) < 0 || Number(usage?.scaling ?? 0) > limitV6)) {
+    if (!silent) ui.notifications.warn(t("Output.ScalingLimit", {limit:limitV6}));
+    return false;
+  }
   const output = actorOutput(actor);
   if (!output.level || !outputActivity(activity)) return true;
   const flags = activity.item.flags.jjk5e;
@@ -1287,6 +1292,8 @@ function recordReaction(actor) {
   reactions.set(actor.uuid, cycle);
 }
 function attackReplacement(activity) {
+  if (isWordV6(activity) && ["EUqi3lvwbvbvBCCf","7oQehAPpiUeAQzXx","2k2T3rPBNDGM0Tcw","MAGtF3ZAPGxVqSvx"].includes(activity.id))
+    return !["bonus","reaction"].includes(activity.activation?.type);
   return activity?.id === "vvg0y1Ga9QXl6bXU" && activity.item?.flags?.jjk5e?.reversal === true;
 }
 function usesAttackSlot(activity) {
@@ -1440,6 +1447,7 @@ function lapseBlueMoveAllowed(actor, activity) {
 }
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
+  if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
   if (state?.gardenAction && (state.gardenAction === activity.activation?.type ||
       (isFullTurn(activity) && !isClaimedDomainReaction(actor, activity)))) return false;
@@ -1760,6 +1768,7 @@ function registerActivityHooks() {
   });
   Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     if (!corruptionAllowsActivity(activity)) return false;
+    if (!prepareFiveV6(activity, usageConfig)) return false;
     if (!canRefillDetector(activity)) { ui.notifications.warn(t("Notify.DetectorFull")); return false; }
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
     // the module gates them itself (flags.jjk5e.activityLevel.<activityId> = level). NPCs have no level: no gate.
@@ -2028,7 +2037,10 @@ function registerActivityHooks() {
       const budget = transactional ? cePostCost(activity, usageConfig, results?.message) : activityEnergyProfile(actor, activity, usageConfig)?.cost;
       await objectTransfigure(actor, budget, { refundable: setting("autoSpendCE") }).catch((err) => reportError("object transfiguration", err));
     }
-    if (actor?.isOwner) recordTurnActivity(activity, usageConfig);
+    if (actor?.isOwner) {
+      recordTurnActivity(activity, usageConfig);
+      if (activity.id === "6vfB7yNFal6DmnTZ" && reactionTurnKey()) marcadoV6.set(actor,reactionTurnKey());
+    }
     if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
       await chooseStrongerBond(actor).catch(err => reportError("Stronger Bond", err));
     }
@@ -3414,6 +3426,14 @@ async function endVoidStepsInvisibility(actor) {
 function onPreRollAttack(config, message) {
   const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
   if (!actor) return;
+  if (offBeatV6(actor)>=4) config.disadvantage=true;
+  const mass=virtualMassV6(actor);
+  if (mass>=4 && characterLevel(actor)>=11 && config.subject?.attack?.type?.value==="melee") {
+    for (const r of config.rolls??[]) {
+      r.options??={};
+      r.options.critical={...r.options.critical,threshold:Math.max(2,(Number(r.options.critical?.threshold)||20)-Math.floor(mass/4))};
+    }
+  }
   if (!midiActive() && zeroGravityDisoriented(actor)) config.disadvantage = true;
   if (!midiActive()) {
     const targets = [...(game.user?.targets ?? [])];
@@ -3702,6 +3722,8 @@ function onPreRollDamage(config, message) {
   try {
     if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
   } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  massStrikeV6(config,actor);
+  damageFiveV6(config,actor);
   ruminationDamage(config, message);
   amberClawDamage(config, actor);
   maximumDamagePart(config, message);
@@ -3936,6 +3958,12 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (activity?.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
+  if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity) &&
+      (game.user.targets?.size || 0) > 1 + Number(usageConfig?.scaling || 0)) {
+    ui.notifications.warn("Run Away · +1 EM / CE per extra target");
+    return false;
+  }
   if ([SPIRIT_ABSORB, SPIRIT_ABSORB_ACTION].includes(activity?.id) &&
       activity.item?.flags?.jjk5e?.technique === "Cursed Spirit Manipulation") {
     const target = selectedAbsorptionTarget(actor);
@@ -18001,7 +18029,7 @@ function extraAttacks(actor) {
   }
   // Effects that add an attack to the Attack action (Projection Sorcery: +1 while active).
   for (const e of actor?.effects ?? []) if (!e.disabled) n += Math.max(0, Number(e.flags?.jjk5e?.extraAttack) || 0);
-  return n + amberEconomy(actor).attacks;
+  return n + amberEconomy(actor).attacks + Number(beatV6(actor) >= 7);
 }
 
 async function onOptionalAction(activity) {
@@ -20201,6 +20229,13 @@ Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
   try {
     const per = Number(activity?.item?.flags?.[MODULE_ID]?.dcSteps?.[activity.id]) || 0;
     const steps = Math.max(0, Math.floor(Number(usageConfig?.scaling) || 0));
+    if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity)) {
+      const extra = Math.max(0,(game.user.targets?.size ?? 0)-1);
+      const dc = jjkRollData(activity.actor ?? activity.item.actor).cedc + Math.max(0, steps-extra);
+      if (steps && !activity.save?.dc) ui.notifications.info("Run Away · DC/CD " + dc);
+      if (activity.save?.dc) activity.save.dc.value = dc;
+      return;
+    }
     if (!per || !steps || !activity.save?.dc) return;
     // dnd5e hands this hook the scaled copy that builds the chat card: its DC is what the save buttons show.
     activity.save.dc.value = (Number(activity.save.dc.value) || 0) + per * steps;
@@ -21213,6 +21248,7 @@ function effectGateRefusal(activity) {
   // «Simple Domain» also matches «Simple Domain (15 ft)»: a parenthesised suffix is a variant of the same effect.
   const live = { has: (n) => names.some((x) => x === n || String(x).startsWith(`${n} (`)) };
   const applies = (gate) => !gate?.activities?.length || gate.activities.includes(activity.id);
+  if (activity.id === "GyzMO0Gq5npdBKci" && dancingV6(actor)) return null;
   const need = f.needsEffect;
   if (need?.names?.length && applies(need) && !need.names.some((n) => live.has(n))) return t("Gate.Needs", { names: need.names.join(" / ") });
   const block = f.blockedBy;
@@ -22029,4 +22065,291 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
   linked.applyDamage([{ value: share, type: "none" }], { ignore: true, jjk5eDollShare: true })
     .then(() => chat(actor, `<p>${t("StrawDoll.Shared", { name: esc(linked.name), n: share })}</p>`))
     .catch((err) => reportError("cursed doll", err));
+});
+
+// V.6 · Cursed Speech, Prayer Song, Ratio, Star Rage and Straw Doll.
+const marcadoV6 = new WeakMap();
+const lastAttackV6 = new WeakMap();
+const ratioV6 = new WeakMap();
+const esFive = () => game.i18n?.lang?.startsWith("es");
+function markedV6(actor) {
+  return !!reactionTurnKey() && marcadoV6.get(actor) === reactionTurnKey();
+}
+function isWordV6(act) {
+  return act?.item?.flags?.jjk5e?.technique === "Cursed Speech" &&
+    Object.hasOwn(act.item.flags.jjk5e.ceCosts ?? {},act.id) && baseName(act.item) === "Power of Words";
+}
+function v6Scaling(actor, act) {
+  if (!actor || actor.type !== "character") return null;
+  const level = characterLevel(actor);
+  if (isWordV6(act)) return [3,6,11,18].filter(n=>level>=n).length;
+  if (act?.id === "O3ZJjRkxSG0e9WMs") return level>=11 ? Math.max(0,ceMod(actor)) : 0;
+  if (act?.id === "cuxPRyAQGDEgB5Up") return Math.max(0,(level>=11?4:level>=6?3:2)*ceMod(actor)-1);
+  return null;
+}
+function beatV6(actor) {
+  if (!actor?.items?.some?.(i=>i.flags?.jjk5e?.technique==="Prayer Song")) return 0;
+  if (ownDomainSource(actor,"Domain Expansion: Dance Dance Revolution")) return 10;
+  const beat = actor.getFlag?.(MODULE_ID,"techTrackers")?.beat;
+  if (!beat?.active || !actor.effects?.some(e=>e.flags?.jjk5e?.beatEffect && liveWard(e))) return 0;
+  return Math.min(hasFeatureNamed(actor,"Crescendo")?10:5, Number(beat.value)||0);
+}
+function dancingV6(actor) { return beatV6(actor)>0; }
+function pieceV6(damage, hp) {
+  if (!(hp>0 && Number.isFinite(damage))) return "";
+  return damage>hp/2?"Major":damage>hp/4?"Medium":damage>hp/10?"Minor":"";
+}
+async function interjectV6(actor) {
+  const item = actor.items.find(i=>i.flags?.jjk5e?.technique==="Cursed Speech" && baseName(i)==="Power of Words");
+  const acts = item?.system?.activities;
+  const words = (acts?.contents ?? Object.values(acts ?? {})).filter(isWordV6);
+  if (!words.length) return ui.notifications.warn("Interjection · Power of Words");
+  const locked = actor.getFlag(MODULE_ID,"interjectionWord");
+  const options = words.filter(a=>!locked || a.id===locked);
+  if (!options.length) return ui.notifications.warn("Interjection · Power of Words");
+  const result = await foundry.applications.api.DialogV2.prompt({
+    window:{title:"Interjection"},rejectClose:false,
+    content:'<select name="word">'+options.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("")+
+      '</select><select name="mode"><option value="bonus">'+(esFive()?"Acción adicional":"Bonus action")+'</option><option value="reaction">'+(esFive()?"Reacción":"Reaction")+'</option></select><p>'+
+      (esFive()?"La palabra elegida se conserva hasta el descanso largo.":"Choose one word until the next long rest.")+'</p>',
+    ok:{callback:(_e,b)=>({word:b.form.elements.word.value,mode:b.form.elements.mode.value})}
+  });
+  const word = options.find(a=>a.id===result?.word);
+  if (!word || !["bonus","reaction"].includes(result.mode) || !actor.isOwner) return;
+  if (!locked) await actor.setFlag(MODULE_ID,"interjectionWord",word.id);
+  if (actor.getFlag(MODULE_ID,"interjectionWord")===word.id) return word.use({jjkInterjection:result.mode},{configure:true},{});
+}
+Hooks.on("dnd5e.restCompleted",(actor,result)=>{
+  if (actor?.isOwner && result?.longRest && actor.getFlag(MODULE_ID,"interjectionWord"))
+    return actor.unsetFlag(MODULE_ID,"interjectionWord");
+});
+function prepareFiveV6(act,usage) {
+  const actor=act?.actor ?? act?.item?.actor;
+  if (!actor) return true;
+  if (limitedBeatV6(actor,act.activation?.type)) {
+    ui.notifications.warn("Crescendo · "+(esFive()?"Solo acción, acción adicional o movimiento.":"Only action, bonus action or movement."));
+    return false;
+  }
+  if (!act.item?.flags?.jjk5e?.technique) return true;
+  if (act.id==="5Ame8xIferM4mbzE" && actor.isOwner) {
+    interjectV6(actor).catch(err=>reportError("Interjection",err));
+    return false;
+  }
+  if (act.id==="6vfB7yNFal6DmnTZ" && markedV6(actor)) {
+    ui.notifications.warn(esFive()?"Marcado ya se usó este turno.":"Marcado was used this turn.");
+    return false;
+  }
+  if (act.id==="1wNx9Qj41WZSGVIR") ui.notifications.info("Resonance · >10% Minor · >25% Medium · >50% Major");
+  const limit=v6Scaling(actor,act);
+  const edits={};
+  if (limit!==null) {
+    edits["consumption.scaling.max"]=String(limit+1);
+    edits["consumption.scaling.allowed"]=limit>0;
+  }
+  if (isWordV6(act) && act.id==="2k2T3rPBNDGM0Tcw") {
+    edits["target.affects.count"]=String(Math.max(1,game.user?.targets?.size||0));
+  }
+  if (usage?.jjkInterjection && isWordV6(act)) {
+    if (!hasFeatureNamed(actor,"Interjection") || actor.getFlag(MODULE_ID,"interjectionWord")!==act.id ||
+        !["bonus","reaction"].includes(usage.jjkInterjection) || !act.updateSource) return false;
+    edits["activation.type"]=usage.jjkInterjection;
+    edits["activation.override"]=true;
+    edits["activation.condition"]="";
+  }
+  if (act.updateSource && Object.keys(edits).length && actor.items?.get?.(act.item.id)?.system?.activities?.get?.(act.id)!==act)
+    updateOutputActivity(actor,act,edits);
+  return true;
+}
+Hooks.on("dnd5e.rollAttackV2",(rolls,data)=>{
+  const act=data?.subject?.activity ?? data?.subject;
+  const actor=act?.actor ?? act?.item?.actor;
+  if (!actor?.isOwner || !act?.item || !(Array.isArray(rolls)?rolls[0]:rolls)) return;
+  lastAttackV6.set(actor,{act,turn:reactionTurnKey()});
+  ratioV6.delete(actor);
+});
+Hooks.on("dnd5e.rollFormulaV2",(rolls,data)=>{
+  const act=data?.subject;
+  if (act?.id!=="O3ZJjRkxSG0e9WMs") return;
+  const actor=act.actor ?? act.item?.actor;
+  const last=lastAttackV6.get(actor);
+  const hit=(Array.isArray(rolls)?rolls:[rolls]).some(r=>r?.dice?.some(d=>d.faces===10 &&
+    d.results?.some(v=>v.active!==false && [3,7].includes(v.result))));
+  ratioV6.delete(actor);
+  if (!hit || !actor?.isOwner) return;
+  if (last && last.turn===reactionTurnKey()) ratioV6.set(actor,last);
+  ui.notifications.info(esFive()?"Ratio · crítico. Tira el daño del ataque original.":"Ratio · critical. Roll the original attack damage.");
+});
+function attackDiceV6(actor,collapse) {
+  const last=lastAttackV6.get(actor);
+  const attack=last && last.turn===reactionTurnKey() && last.act.item?.actor?.uuid===actor.uuid ? last.act : null;
+  const list=shadowWeaponAttacks(actor,"damage");
+  const src=(collapse && list.find(a=>a.item?.system?.equipped)) || attack || list[0];
+  const roll=src?.getDamageConfig?.({isCritical:false})?.rolls?.[0];
+  const part=src?.item?.system?.damage?.base;
+  const formula=roll?.parts?.join(" + ") || (part?.denomination ? String(part.number||1)+"d"+part.denomination : "");
+  const match=/\b(\d*)d(\d+)\b/i.exec(formula);
+  if (!match) return null;
+  const resolved=Roll.replaceFormulaData?.(formula,roll?.data ?? src.item.getRollData?.() ?? {}) ?? formula;
+  return {formula:resolved,faces:match[2],type:roll?.options?.type ?? [...(part?.types??[])][0]};
+}
+function damageFiveV6(config,actor) {
+  const act=config.subject, first=config.rolls?.[0];
+  if (!actor || !first?.parts || first.options?.jjkFive) return;
+  if (act.id==="G3dpZLmajvGLLBkj" || act.id==="6vfB7yNFal6DmnTZ") {
+    const collapse=act.id==="G3dpZLmajvGLLBkj";
+    const dice=attackDiceV6(actor,collapse);
+    const roll=collapse?config.rolls[1]:first;
+    if (!dice || !roll) {
+      ui.notifications.warn(esFive()?"Verifica el dado del ataque original.":"Check the original attack die.");
+      return;
+    }
+    roll.parts=collapse?["2 * ("+dice.formula+") + 3d"+dice.faces]:["2d"+dice.faces];
+    if (dice.type) roll.options={...roll.options,type:dice.type,types:[dice.type]};
+    first.options={...first.options,jjkFive:true};
+    return;
+  }
+  if (act.type!=="attack") return;
+  const ratio=ratioV6.get(actor);
+  const golden=!!ownDomainSource(actor,"Domain Expansion: Golden Ratio");
+  if (golden || (ratio && ratio.turn===reactionTurnKey() && ratio.act.id===act.id && ratio.act.item.id===act.item?.id)) {
+    config.isCritical=true;
+    for (const roll of config.rolls) roll.options={...roll.options,isCritical:true};
+  }
+  if (config.isCritical || config.midiOptions?.isCritical || first.options?.isCritical) {
+    const melee=act.attack?.type?.classification==="weapon" && act.attack?.type?.value==="melee";
+    const count=golden?5:["Critical Focus","Ratio","Collapse","Improved Ratio"].filter(name=>actor.items?.some?.(i=>i.flags?.jjk5e?.technique==="Ratio" && baseName(i)===name)).length;
+    const extra=count-(melee?Math.min(count,Number(actor.flags?.dnd5e?.meleeCriticalDamageDice)||0):0);
+    if (extra>0) {
+      first.options??={};
+      first.options.critical={...first.options.critical,bonusDice:(Number(first.options.critical?.bonusDice)||0)+extra};
+    }
+  }
+  first.options={...first.options,jjkFive:true};
+}
+Hooks.on("dnd5e.rollDamageV2",(_rolls,data)=>{
+  const act=data?.subject, actor=act?.actor ?? act?.item?.actor;
+  const r=ratioV6.get(actor);
+  if (r && r.act.id===act.id && r.act.item.id===act.item?.id) ratioV6.delete(actor);
+});
+
+function virtualMassV6(actor) {
+  const effect=actor?.effects?.find?.(e=>e.flags?.jjk5e?.virtualMass===1 && liveWard(e));
+  if (!effect) return 0;
+  return Number(effect.flags.jjk5e.massV6) || originScaling(effect);
+}
+function massStrikeV6(config,actor) {
+  const mass=virtualMassV6(actor), act=config.subject, roll=config.rolls?.[0];
+  if (!mass || act?.type!=="attack" || !roll?.parts?.length || roll.options?.massV6 || act.attack?.type?.value==="ranged") return;
+  const weapon=act.item;
+  const unarmed=act.attack?.type?.classification==="unarmed" || /^(unarmed strike|golpe sin armas)$/i.test(baseName(weapon));
+  if (!unarmed && !(characterLevel(actor)>=11 && act.attack?.type?.classification==="weapon")) return;
+  if (unarmed && mass>=2) {
+    const tiers=["1","1d4","1d6","1d8","1d10","1d12","2d8"];
+    roll.parts[0]=String(roll.parts[0]).replace(/^(?:1?d(?:12|10|8|6|4)|1)\b/i,die=>{
+      const index=tiers.indexOf(die.toLowerCase().replace(/^d/,"1d"));
+      return index<0?die:tiers[Math.min(6,index+Math.floor(mass/2))];
+    });
+  }
+  roll.parts.push(String(mass));
+  roll.options={...roll.options,massV6:true};
+}
+function offBeatV6(actor) {
+  const effect=actor?.effects?.find?.(e=>e.flags?.jjk5e?.offBeatV6 && liveWard(e));
+  const source=effect && originActor(effect);
+  return source ? beatV6(source) : 0;
+}
+function limitedBeatV6(actor,kind) {
+  const state=actionTurn(actor);
+  if (!state || offBeatV6(actor)<10) return false;
+  if (kind==="movement") return state.action || state.bonus;
+  if (kind==="bonus") return state.moved || state.action;
+  if (kind==="action") return state.moved || state.bonus;
+  return false;
+}
+function offBeatChangesV6(n,prof,crescendo) {
+  const change=(key,value)=>({key,value:String(value),priority:20,mode:2});
+  const edits=[change("system.attributes.ac.bonus",n>=8?-5:crescendo?-3:-2)];
+  if (n>=6) for (const k of ["mwak","rwak","msak","rsak"]) edits.push(change("system.bonuses."+k+".damage",-prof));
+  if (n>=8) edits.push(change("system.bonuses.abilities.save",-5));
+  return edits;
+}
+async function refreshBeatTargetsV6(actor) {
+  if (!isActiveGM() || !actor?.uuid) return;
+  const n=beatV6(actor);
+  const targets=new Set([...(game.actors??[]),...(canvas?.scene?.tokens??[])].map(t=>t.actor??t));
+  for (const target of targets) for (const effect of target.effects??[]) {
+    if (!effect.flags?.jjk5e?.offBeatV6 || originActor(effect)?.uuid!==actor.uuid) continue;
+    if (n<2) await safeDelete(effect);
+    else await effect.update(fxChanges(offBeatChangesV6(n,actor.system.attributes.prof,hasFeatureNamed(actor,"Crescendo"))));
+  }
+}
+Hooks.on("updateActor",(actor,delta)=>{
+  if (foundry.utils.hasProperty(delta,"flags.jjk5e.techTrackers.beat"))
+    return refreshBeatTargetsV6(actor).catch(err=>reportError("Prayer",err));
+});
+Hooks.on("preUpdateToken",(doc,delta)=>{
+  if ((delta.x!==undefined || delta.y!==undefined) && !game.user.isGM && limitedBeatV6(doc.actor,"movement")) return false;
+});
+Hooks.on("updateToken",(doc,delta)=>{
+  if (delta.x!==undefined || delta.y!==undefined) {
+    const state=actionTurn(doc.actor);
+    if (state && offBeatV6(doc.actor)>=10) state.moved=true;
+  }
+});
+Hooks.on("preCreateActiveEffect",(effect)=>{
+  if (effect.parent?.documentName!=="Actor") return;
+  const f=effect.flags?.jjk5e;
+  if (!f) return;
+  if (f.virtualMass===1) {
+    const n=originScaling(effect);
+    const changes=effChanges(effect).filter(c=>c.key!=="system.bonuses.mwak.damage");
+    if (n>=5 && characterLevel(effect.parent)>=6) {
+      for (const ab of ["str","con"]) for (const what of ["check","save"]) {
+        changes.push({key:"flags.midi-qol.advantage.ability."+what+"."+ab,mode:0,value:"1",priority:20});
+        if (n>5) changes.push({key:"system.abilities."+ab+".bonuses."+what,mode:2,value:String(n-5),priority:20});
+      }
+    }
+    effect.updateSource({...fxChanges(changes),"flags.jjk5e.massV6":n});
+  }
+  if (f.technique==="Prayer Song" && (effect.name?.startsWith("Off-beat") || effChanges(effect).some(c=>c.key==="system.attributes.ac.bonus" && Number(c.value)<0))) {
+    const source=originActor(effect);
+    if (!source) return;
+    const n=beatV6(source);
+    if (n<2 || effect.parent.effects.some(e=>e.flags?.jjk5e?.offBeatV6 && originActor(e)?.uuid===source.uuid)) return false;
+    effect.updateSource({...fxChanges(offBeatChangesV6(n,source.system.attributes.prof,hasFeatureNamed(source,"Crescendo"))),"flags.jjk5e.offBeatV6":true});
+  }
+  if (f.condition!=="prone") return;
+  const item=originItem(effect);
+  if (item && baseName(item)==="Domain Expansion: Event Horizon") {
+    effect.updateSource({...fxChanges(effChanges(effect).filter(c=>c.key!=="flags.midi-qol.OverTime")),
+      "flags.jjk5e.horizonV6":originSaveDC(effect)});
+  }
+  if (item && baseName(item)==="Virtual Mass Increase") {
+    const mass=virtualMassV6(item.actor);
+    if (mass>=3) effect.updateSource({...fxChanges([...effChanges(effect),{key:"system.attributes.movement.all",
+      mode:mass>=4?5:1,value:mass>=4?"0":"0.5",priority:30}]),"flags.jjk5e.massSourceV6":item.actor.uuid});
+  }
+});
+async function horizonCheckV6(actor,start,stamp) {
+  if (!actor?.rollSkill) return;
+  for (const effect of actor.effects??[]) {
+    const dc=effect.flags?.jjk5e?.horizonV6;
+    if (!dc || !liveWard(effect) || effect.flags.jjk5e.horizonStamp===stamp) continue;
+    const prone=effect.statuses?.has?.("prone") ?? effect.statuses?.includes?.("prone");
+    if (start!==prone) continue;
+    const roll=await actor.rollSkill({skill:"ath",target:dc});
+    const total=Number((Array.isArray(roll)?roll[0]:roll)?.total);
+    if (Number.isFinite(total)) await effect.update({statuses:total>=dc?[]:["prone"],"flags.jjk5e.horizonStamp":stamp});
+  }
+}
+Hooks.on("updateCombat",async(combat,delta)=>{
+  if (!isActiveGM() || !combat.started || (delta.turn===undefined && delta.round===undefined)) return;
+  const current=combat.combatant?.actor, prev=combat.combatants?.get?.(combat.previous?.combatantId)?.actor;
+  const stamp=[combat.id,combat.round,combat.turn].join(":");
+  await horizonCheckV6(prev,false,stamp+"-end");
+  await horizonCheckV6(current,true,stamp+"-start");
+  for (const unit of combat.combatants??[]) for (const effect of unit.actor?.effects??[]) {
+    if (current?.uuid && effect.flags?.jjk5e?.massSourceV6===current.uuid)
+      await effect.update({...fxChanges(effChanges(effect).filter(c=>c.key!=="system.attributes.movement.all")),"flags.jjk5e.massSourceV6":null});
+  }
 });
