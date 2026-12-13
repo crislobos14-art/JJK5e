@@ -1,4 +1,7 @@
 # Changelog
+## 2.53.0 - Resolución de daño, defensas y curación
+- Unifica la lectura de PG, PG temporales y curación para actualizaciones planas y anidadas. Gag Dodge cancela el daño y la pérdida de máximo sin ofrecer una reacción. El daño no letal no revive a un actor caído. Una salvación de curación pendiente conserva los cambios de PG intermedios.
+
 ## 2.52.0 - Economía de combate y reacciones
 - Las reacciones de actividad y las de reducción de daño comparten un registro en la ficha. La renovación ocurre al comenzar el turno del actor si figura en la iniciativa.
 - Las tarjetas nuevas comprueban su vigencia antes de gastar EM y notifican el uso a Midi-QOL cuando está activo.

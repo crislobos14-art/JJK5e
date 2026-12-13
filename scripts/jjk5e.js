@@ -20705,18 +20705,15 @@ function damageReactionsOf(actor) {
 Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   try {
     if (!options || !updates) return;
-    const hp = actor?.system?.attributes?.hp ?? {};
-    const val = Number(hp.value) || 0, temp = Number(hp.temp) || 0;
-    const nv = "system.attributes.hp.value" in updates ? Number(updates["system.attributes.hp.value"]) : val;
-    const nt = "system.attributes.hp.temp" in updates ? Number(updates["system.attributes.hp.temp"]) || 0 : temp;
-    options.jjk5eLoss = { hp: Math.max(0, val - nv), temp: Math.max(0, temp - nt) };
+    options.jjk5eLoss = healthChange253(actor,updates).loss;
   } catch { /* */ }
 });
 Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
   try { if (options && Array.isArray(damages)) options.jjk5eDamageTypes = [...new Set(damages.filter((d) => Number(d.value) > 0).map((d) => d.type).filter(Boolean))]; } catch { /* */ }
 });
 Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
-  if (!setting("damageReactions") || !(Number(amount) > 0) || options?.jjk5eReaction) return;
+  if (!setting("damageReactions") || !(Number(amount) > 0) || options?.jjk5eReaction ||
+      (options?.jjk5eLoss && !options.jjk5eLoss.hp && !options.jjk5eLoss.temp)) return;
   const types = options?.jjk5eDamageTypes ?? [];
   const usable = damageReactionsOf(actor).filter((i) => {
     const need = i.flags[MODULE_ID].damageReaction.types;
@@ -20896,8 +20893,8 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   try {
     if (!(amount > 0) || !updates || !options || !maxHpOnlySource(options)) return;
     const hp = actor.system?.attributes?.hp ?? {};
-    updates["system.attributes.hp.value"] = Number(hp.value) || 0;
-    updates["system.attributes.hp.temp"] = Number(hp.temp) || 0;
+    writeHealth253(updates,"value",Number(hp.value)||0);
+    writeHealth253(updates,"temp",Number(hp.temp)||0);
     options.jjk5eMaxLoss = amount;
     options.jjk5eLoss = { hp: 0, temp: 0 };
   } catch (err) { reportError("get crushed", err); }
@@ -21867,13 +21864,22 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   if (!updates || !(Number(amount) > 0)) return;
   const key = "system.attributes.hp.value";
   // Gag dodge: the next damage is avoided entirely, then the effect is spent.
-  const dodge = actor?.effects?.find?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.negateNext);
+  const dodge = actor?.effects?.find?.((e) => liveWard(e) && e.flags?.[MODULE_ID]?.negateNext);
   if (dodge) {
-    delete updates[key]; delete updates["system.attributes.hp.temp"]; delete updates["system.attributes.hp.tempmax"];
+    for (const field of ["value","temp","tempmax"]) writeHealth253(updates,field,undefined);
+    if (options) {
+      delete options.jjk5eMaxLoss;
+      options.jjk5eLoss={hp:0,temp:0};
+      damageReactionHits.get(options)?.delete(actor.uuid);
+    }
     Promise.resolve(dodge.delete()).catch((err) => reportError("gag dodge", err));
     return;
   }
-  if (key in updates && Number(updates[key]) < 1 && nonLethalSource(options)) updates[key] = Math.min(1, Number(actor.system?.attributes?.hp?.value) || 0) || 1;
+  const next=updates[key]??updates.system?.attributes?.hp?.value;
+  if (Number(next)<1 && nonLethalSource(options)) {
+    writeHealth253(updates,"value",Number(actor.system?.attributes?.hp?.value)>0?1:0);
+    if (options) options.jjk5eLoss=healthChange253(actor,updates).loss;
+  }
 });
 
 /* ======================================================================================================== */
@@ -22098,11 +22104,32 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   try { effect.updateSource?.({ "flags.jjk5e.rejectDC": originSaveDC(effect) }); } catch (err) { reportError("stillbirth colony", err); }
 });
 /** True when this applyDamage call heals or grants temporary hit points. */
+function healthChange253(actor,updates) {
+  const before=actor?.system?.attributes?.hp??{};
+  const read=k=>{
+    const value=Math.max(0,Number(before[k])||0);
+    const key="system.attributes.hp."+k;
+    const raw=Object.hasOwn(updates??{},key)?updates[key]:updates?.system?.attributes?.hp?.[k];
+    const next=raw===undefined || !Number.isFinite(Number(raw))?value:Math.max(0,Number(raw));
+    return next-value;
+  };
+  const hp=read("value"),temp=read("temp");
+  return {hp,temp,loss:{hp:Math.max(0,-hp),temp:Math.max(0,-temp)}};
+}
+function writeHealth253(updates,field,value) {
+  const key="system.attributes.hp."+field;
+  const nested=updates.system?.attributes?.hp;
+  if (value===undefined) {
+    delete updates[key];
+    if(nested) delete nested[field];
+  } else {
+    if (!nested || Object.hasOwn(updates,key)) updates[key]=value;
+    if (nested) nested[field]=value;
+  }
+}
 function isHealingUpdate(actor, amount, updates) {
-  const hp = actor?.system?.attributes?.hp ?? {};
-  const val = "system.attributes.hp.value" in (updates ?? {}) ? Number(updates["system.attributes.hp.value"]) : Number(hp.value) || 0;
-  const tmp = "system.attributes.hp.temp" in (updates ?? {}) ? Number(updates["system.attributes.hp.temp"]) || 0 : Number(hp.temp) || 0;
-  return Number(amount) < 0 || val > (Number(hp.value) || 0) || tmp > (Number(hp.temp) || 0);
+  const delta=healthChange253(actor,updates);
+  return Number(amount)<0 || delta.hp>0 || delta.temp>0;
 }
 /**
  * «must make a Constitution saving throw whenever they attempt to gain temporary hit points or regain hit points.
@@ -22111,12 +22138,18 @@ function isHealingUpdate(actor, amount, updates) {
 Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   const effect = rejectHealingOf(actor);
   if (!effect || options?.jjk5eHealingAccepted || !isHealingUpdate(actor, amount, updates)) return;
-  const held = { ...updates };
+  const held = foundry.utils.deepClone(updates);
+  const delta=healthChange253(actor,updates);
   const dc = Number(effect.flags[MODULE_ID].rejectDC) || originSaveDC(effect);
   (async () => {
     const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc });
     const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
-    if (total >= dc) return actor.update(held, { jjk5eHealingAccepted: true });
+    if (total >= dc) {
+      const hp=actor.system.attributes.hp;
+      if (delta.hp>0) writeHealth253(held,"value",Math.min(Number(hp.effectiveMax??hp.max??Infinity),Number(hp.value)+delta.hp));
+      if (delta.temp>0) writeHealth253(held,"temp",Math.max(Number(hp.temp)||0,Number(held["system.attributes.hp.temp"]??held.system?.attributes?.hp?.temp)||0));
+      return actor.update(held,{jjk5eHealingAccepted:true});
+    }
     await chat(actor, `<p><i class="fas fa-bug"></i> ${t("Stillbirth.Rejected", { name: esc(actor.name), dc })}</p>`);
   })().catch((err) => reportError("stillbirth colony", err));
   return false;
