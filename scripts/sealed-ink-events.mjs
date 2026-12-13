@@ -431,7 +431,10 @@ function drawHUD(body) {
       (item.name+" "+a.name).toLowerCase().includes(search.value.toLowerCase()));
     matches.sort((left,right) => Number(isFavorite(activityKey(actor,right.item,right.a))) - Number(isFavorite(activityKey(actor,left.item,left.a))));
     for (const {item,a} of matches.slice(0,limit)) {
-      const key = activityKey(actor,item,a), meta = api()?.combatInteractionActivity?.(actor,a);
+      const key = activityKey(actor,item,a);
+      let meta;
+      try { meta = api()?.combatInteractionActivity?.(actor,a); }
+      catch (error) { console.warn(ID+" | HUD",item.id,a.id,error); }
       const range = a.range?.value == null ? "" : [a.range.value,a.range.units].filter(Boolean).join(" ");
       const details = [meta && displayAction(meta.kind), meta?.cost != null && meta.cost + (meta.variable ? "+" : "") + (meta.energy==="reverseCE" ? L(" reverse CE"," EM inversa") : L(" CE"," EM")),range].filter(Boolean);
       const row = el("div","jjk-sealed-hud-buttons");
@@ -439,7 +442,7 @@ function drawHUD(body) {
       const hint = meta?.domain ? L("Domain HUD","Panel de dominio") : L("Inspect","Consultar");
       const b = button((contextual ? hint+" · " : "") + item.name + " · " + (a.name || item.name), event => useHUDActivity(actor, item.id, a.id, event));
       b.disabled = !!(api()?.combatInteractionActivity && !meta) || (!contextual && meta?.allowed === false);
-      if (contextual && !meta?.domain && !item.sheet?.render) b.disabled = true;
+      if (contextual && !(meta?.domain && api()?.openDomainHUD) && !item.sheet?.render) b.disabled = true;
       if (b.disabled) row.append(el("small","",L("Unavailable in the current turn","No disponible en el turno actual")));
       const star = button(isFavorite(key) ? "★" : "☆", async () => { await toggleFavorite(key); draw(); });
       star.setAttribute("aria-pressed", String(isFavorite(key)));

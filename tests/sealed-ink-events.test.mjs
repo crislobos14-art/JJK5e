@@ -133,7 +133,7 @@ test("HUD paginates, hides private items, routes reactions and domains, and rech
  const items=Array.from({length:43},(_,i)=>({id:String(i),name:"Item"+i,isHidden:i===42,
   sheet:{render:()=>calls.push("sheet")},system:{activities:new Map([["a",{id:"a",name:"Act",use:()=>calls.push("use")} ]])}}));
  items.get=id=>items.find(i=>i.id===id);
- game.user.character={uuid:"Actor.test",name:"Test",isOwner:true,items,system:{}};
+ game.user.character={uuid:"Actor.test",name:"Test",isOwner:true,items,system:{},getFlag:()=>null};
  game.modules.set("jjk5e",{api:{openDomainHUD:()=>calls.push("domain"),combatInteractionActivity:(actor,a)=>({
    allowed:true,direct:a!==items[0].system.activities.get("a")&&a!==items[1].system.activities.get("a"),
    domain:a===items[1].system.activities.get("a"),kind:"action"})}});
