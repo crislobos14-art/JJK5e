@@ -22,6 +22,7 @@ async function setup(...names) {
 
 async function dashboard(){
  const env=await setup();
+ env.game.combat.combatants=[env.game.combat.combatant];
  const app=await env.j.openGMTable();
  const actions=app.constructor.DEFAULT_OPTIONS.actions;
  const click=(action,a=env.actor,key="")=>actions[action].call(app,{}, {dataset:{uuid:a.uuid,key}});
@@ -81,4 +82,34 @@ test("Inactive effects are excluded. Repeated clicks cannot double debit HP",asy
  await click("dashTab",actor,"effects");
  const html=await app._renderHTML();assert.match(html,/Guard/);assert.doesNotMatch(html,/ExpiredWard/);
  await Promise.all([click("hpDown"),click("hpDown")]);assert.equal(actor.system.attributes.hp.value,7);
+});
+
+test("CE undo checks identity, cancellation and the current balance",async()=>{
+ const {actor,j,click,prompts,app}=await dashboard();
+ const [pool]=await actor.createEmbeddedDocuments("Item",[{name:"Pool",type:"feat",flags:{jjk5e:{cePool:true}},system:{uses:{max:10,spent:2}}}]);
+ const id=j.recordCEUndo(actor,10,8,"Test");
+ await click("dashTab",actor,"history");
+ assert.match(await app._renderHTML(),/dashUndoCE/);
+ await click("dashUndoCE",actor,"old");assert.equal(j.poolValue(pool),8);
+ prompts.push(false);await click("dashUndoCE",actor,id);assert.equal(j.poolValue(pool),8);
+ await pool.update({"system.uses.spent":3});
+ await click("dashUndoCE",actor,id);assert.equal(j.poolValue(pool),7);
+ assert.doesNotMatch(await app._renderHTML(),/dashUndoCE/);
+ const next=j.recordCEUndo(actor,8,7,"Test2");
+ await click("dashUndoCE",actor,next);assert.equal(j.poolValue(pool),8);
+});
+test("Breakthrough undo targets only the latest eligible event",async()=>{
+ const {actor,j,click}=await dashboard();
+ await j.addBreakthrough(actor,1,"Event A",{eventId:"first"});
+ await j.addBreakthrough(actor,1,"Event B",{eventId:"second"});
+ await click("dashUndoBT",actor,"first");assert.equal(j.lastBT274(actor).id,"second");
+ await click("dashUndoBT",actor,"second");assert.equal(j.lastBT274(actor).id,"first");
+});
+test("Mission decision can be cancelled and cannot be applied twice",async()=>{
+ const {actor,j,click,prompts}=await dashboard();
+ await actor.setFlag("jjk5e","career",{grade:"3",missions:[{id:"test",title:"X",status:"active",grade:"3"}]});
+ prompts.push(false);await click("dashFail",actor,"test");
+ assert.equal(j.getCareer(actor).missions[0].status,"active");
+ await click("dashFail",actor,"test");await click("dashPass",actor,"test");
+ assert.equal(j.getCareer(actor).missions[0].status,"failed");
 });

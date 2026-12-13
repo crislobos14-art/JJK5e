@@ -11063,7 +11063,7 @@ async function undoLastBreakthrough(actor) {
   if (!game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
   const ev=lastBT274(actor);
   if (!ev) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
-  return addBreakthrough(actor, -ev.delta, t("Tools.UndoLabel", { label: ev.reason ?? ev.kind }), { kind: "correction", eventId: `undo:${ev.id}` });
+  return addBreakthrough(actor, -ev.delta, t("Tools.UndoLabel", { label: ev.reason ?? ev.kind }), { kind: "correction", eventId: `undo:${ev.id}`, undoTarget:ev.id });
 }
 async function undoMenu(actor) {
   actor = requireActor(actor);
@@ -11328,6 +11328,9 @@ function dashRecord274(actor, text, userId) {
 }
 function dashHistory274(a,c) {
   const rows=[...(dashSession274.get(a.uuid)??[]),...(Array.isArray(c.history)?c.history:[])];
+  for (const event of readLedger(a.flags?.[MODULE_ID]).events??[]) {
+    if(event.at) rows.push({time:event.at,text:["BT",event.delta,event.reason??event.kind].join(" · ")});
+  }
   for (const h of ceHistory(a)) rows.push({time:h.time,text:[h.label,h.amount!=null?-h.amount+" "+t("CE.Short"):null,h.state].filter(Boolean).join(" · ")});
   for (const h of workHistory(a)) rows.push({time:h.time,text:[h.why,h.delta].join(" · ")});
   return rows.filter(h=>h?.text).sort((x,y)=>(Number(y.time)||0)-(Number(x.time)||0)).slice(0,30);
@@ -11402,9 +11405,9 @@ function dashCard274(a,tab) {
       const rows=dashHistory274(a,c);
       const ce=CE_UNDO.get(a.uuid);
       const bt=lastBT274(a);
-      if(ce && pool && canUndo(ce,poolValue(pool))) actions+=btn("dashUndoCE",tr("Deshacer EM","Undo CE")+" · "+ce.after+" → "+ce.before,ce.id);
+      if(ce && pool && !cePending(pool) && (!ceAuthorityEnabled() || isActiveGM()) && canUndo(ce,poolValue(pool))) actions+=btn("dashUndoCE",tr("Deshacer EM","Undo CE")+" · "+ce.after+" → "+ce.before,ce.id);
       if(bt) actions+=btn("dashUndoBT",tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.kind??bt.delta),bt.id);
-      if(automationUndo.has(a.uuid)) actions+=btn("dashUndoItems",tr("Revertir actualización","Undo update"));
+      if(dashBatchKey274(a)) actions+=btn("dashUndoItems",tr("Revertir actualización","Undo update"),dashBatchKey274(a));
       body=list(rows.map(h=>(h.time?new Date(h.time).toLocaleString()+" · ":"")+h.text));
       break;
     }
@@ -11449,6 +11452,13 @@ function dashboardHTML274(app) {
   const hint=tab==="history"?'<small>'+tr("Últimos 30 cambios por personaje. Los eventos de sesión y el deshacer de EM y objetos se conservan en este cliente.","Last 30 changes per actor. Session events and CE and item undo are local to this client.")+'</small>':"";
   return start+controls+hint+'<div class="jjk-dash-scroll"><div class="jjk-dash-grid">'+(cards||'<p>'+tr("Sin resultados para esta vista.","No results in this view.")+'</p>')+'</div></div></section>';
 }
+const dashBatchKeys274=new WeakMap();
+function dashBatchKey274(a) {
+  const batch=automationUndo.get(a.uuid);
+  if(!batch?.length) return "";
+  if(!dashBatchKeys274.has(batch)) dashBatchKeys274.set(batch,foundry.utils.randomID());
+  return dashBatchKeys274.get(batch);
+}
 const dashBusy274=new Set();
 async function dashXP274(actor) {
   const before=actor.system.details.xp?.value;
@@ -11486,7 +11496,7 @@ async function dashConfirm274(a,action,key) {
     action==="bt" && bt?.id===key?tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.delta):
     m && ["pass","fail"].includes(action)?t(action==="pass"?"Mission.Pass":"Mission.Fail")+" · "+m.title:null;
   if(!game.user.isGM || !label || !await confirmDialog(t("Tools.GMTable"),"<p>"+esc(a.name)+" · "+esc(label)+"</p>"))return;
-  if(!game.user.isGM || !a.isOwner || await fromUuid(a.uuid)!==a) return;
+  if(await fromUuid(a.uuid)!==a || !game.user.isGM || !a.isOwner) return;
   if(action==="ce")return undoLastCE(a,key);
   if(action==="bt")return lastBT274(a)?.id===key && undoLastBreakthrough(a);
   return resolveMission(a,key,action);
@@ -11539,7 +11549,7 @@ function makeGMTableClass() {
         dashGrant:act(openGMGrant),dashCareer:act(openCareer),dashVows:act(openVows),dashDomain:act(openDomainHUD),
         dashSummons:act(openSummons),dashTrain:act(trainRefinement),dashLog:act(openRefinementLog),dashXP:act(dashXP274),
         dashUndoCE:act((a,k)=>dashConfirm274(a,"ce",k)),dashUndoBT:act((a,k)=>dashConfirm274(a,"bt",k)),
-        dashUndoItems:act(undoAutomation),dashPass:act((a,k)=>dashConfirm274(a,"pass",k)),dashFail:act((a,k)=>dashConfirm274(a,"fail",k)),
+        dashUndoItems:act((a,k)=>k && dashBatchKey274(a)===k && undoAutomation(a)),dashPass:act((a,k)=>dashConfirm274(a,"pass",k)),dashFail:act((a,k)=>dashConfirm274(a,"fail",k)),
         hpDown: act((a) => a.update({ "system.attributes.hp.value": Math.max(0, (Number(a.system.attributes.hp.value) || 0) - 1) })),
         hpUp: act((a) => a.update({ "system.attributes.hp.value": Math.min(healthMax262(a.system.attributes.hp), (Number(a.system.attributes.hp.value) || 0) + 1) })),
         ceDown: act((a) => spendCE(a, 1, t("CE.Spent"))), ceUp: act((a) => spendCE(a, -1, t("CE.Regained"))),
@@ -14748,6 +14758,7 @@ async function addBreakthrough(actor, n = 1, reason = "", opts = {}) {
   const eventId = opts.eventId ?? `${kind}:${foundry.utils.randomID()}`;
   const result = await queueCE(actor, async () => {
     const ledger = readLedger(actor.flags?.[MODULE_ID]);
+    if (opts.undoTarget && (!game.user.isGM || lastBT274(actor)?.id!==opts.undoTarget)) return {added:false,total:ledgerTotal(ledger)};
     const event = { id: eventId, kind, delta: Math.trunc(Number(n) || 0), at: Date.now(), worldTime: game.time?.worldTime ?? null,
       sceneId: canvas?.scene?.id ?? null, combatId: game.combat?.id ?? null, round: game.combat?.round ?? null,
       item: opts.item ?? null, technique: opts.technique ?? null, user: game.user?.id ?? null,
