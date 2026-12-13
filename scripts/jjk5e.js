@@ -5724,10 +5724,17 @@ async function syncRCTStrength(actor) {
   if (Object.keys(update).length) await pool.update(update);
 }
 
+function soulTreatmentReady268(actor) {
+  const rank = Number(actor?.getFlag?.(MODULE_ID, "soulAwareness"));
+  return Number.isFinite(rank) && rank >= 6;
+}
+
 function rctTreatmentLimit(actor) {
   const uses = rctPoolOf(actor)?.system?.uses;
   const per = rctHealPerCE(actor);
-  return Math.min(Math.floor(Math.max(0, (Number(uses?.max) || 0) - (Number(uses?.spent) || 0)) / per), Math.max(1, ceMod(actor)));
+  const cap = Number(uses?.max), spent = Number(uses?.spent ?? 0);
+  if (![cap,spent].every(Number.isSafeInteger) || spent < 0 || spent >= cap || !Number.isFinite(per) || per <= 0) return 0;
+  return Math.min(Math.floor((cap - spent) / per), Math.max(1, ceMod(actor)));
 }
 
 async function commitBodyTreatment(actor, treatment, units) {
@@ -5741,7 +5748,7 @@ async function commitBodyTreatment(actor, treatment, units) {
     const per = rctHealPerCE(actor);
     const limbHP = limbStatus === "lost" ? 20 : 10;
     if (treatment === "soul") {
-      if (!injury.total || Number(actor.getFlag(MODULE_ID, "soulAwareness")) < 6 || units > rctUnitsFor(injury.total, per)) return false;
+      if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
     } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
     const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U" };
     const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
@@ -5756,8 +5763,14 @@ async function commitBodyTreatment(actor, treatment, units) {
       poolDebited = true;
       if (limb) {
         const effect = kindEffect(actor, "limb:" + limb.key);
-        if (effect) await effect.delete();
-        await setLimb(actor, limb.key, "ok");
+        const before = actor.getFlag(MODULE_ID, "limbs");
+        await actor.setFlag(MODULE_ID, "limbs", {...before, [limb.key]:"ok"});
+        try {
+          if (effect) await effect.delete();
+        } catch (error) {
+          await actor.setFlag(MODULE_ID, "limbs", {...actor.getFlag(MODULE_ID, "limbs"), [limb.key]:limbStatus});
+          throw error;
+        }
       }
       else {
         const rest = Math.max(0, injury.total - per * units);
@@ -5765,8 +5778,11 @@ async function commitBodyTreatment(actor, treatment, units) {
         await setSoulInjury(actor, rest, lasting);
       }
     } catch (err) {
-      if (poolDebited) await pool.update({ "system.uses.spent": spent });
-      await doSpendCE(actor, -profile.cost, t("Soul.HealRCT"), { exact: true });
+      try {
+        if (poolDebited) await pool.update({ "system.uses.spent": spent });
+      } finally {
+        await doSpendCE(actor, -profile.cost, t("Soul.HealRCT"), { exact: true });
+      }
       throw err;
     }
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
@@ -5783,7 +5799,7 @@ async function healSoulWithRCT(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
   const sd = soulDamageOf(actor), max = sd >= 1 ? Math.min(rctUnitsFor(sd, rctHealPerCE(actor)), rctTreatmentLimit(actor)) : 0;
-  if (max < 1 || Number(actor.getFlag(MODULE_ID, "soulAwareness")) < 6 || healingProhibited(actor)) {
+  if (max < 1 || !soulTreatmentReady268(actor) || healingProhibited(actor)) {
     ui.notifications.warn(t("Soul.HealRCTUnavailable"));
     return false;
   }

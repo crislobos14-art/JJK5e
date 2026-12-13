@@ -1,4 +1,8 @@
 # Changelog
+## 2.68.0 - Cuerpo y alma
+- Exige conciencia del alma válida, descarta reservas RCT corruptas y revierte el estado del miembro si falla la retirada del efecto.
+- Revalida los tokens en la escena antes de reparar registros de invocación.
+
 ## 2.67.0 - Votos vinculantes y condiciones compuestas
 - Un objetivo ausente, una referencia sin resolver o PG desconocidos no activan consecuencias por negación. Se validan grupos, comparaciones y eventos antes de aplicar las reglas del voto.
 

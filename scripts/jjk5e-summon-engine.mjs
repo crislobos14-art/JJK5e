@@ -379,7 +379,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
         await update(p.actor, r=>{
           const current=r.entries[p.entry.id];
           if (current?.state!=="active" || current.tokenUuid!==p.entry.tokenUuid ||
-              (current.tokenUuid && globalThis.fromUuidSync?.(current.tokenUuid))) return r;
+              (current.tokenUuid && [...(game.scenes ?? [])].some(scene => [...(scene.tokens ?? [])].some(t => t.uuid === current.tokenUuid)))) return r;
           n++;
           return summonTransition(r,p.entry.id,"lost");
         });
