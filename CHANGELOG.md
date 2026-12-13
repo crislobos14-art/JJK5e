@@ -1,4 +1,9 @@
 # Changelog
+## 2.59.2 - Compatibilidad de animaciones y HUD
+- Respeta la configuración de Automated Animations por actividad al decidir los efectos y el audio de JJK5e. Unifica la identificación de impactos de Midi-QOL entre tokens y documentos.
+- Detecta BG3 Core sin su adaptador D&D5e y amplía el informe de integraciones del GM.
+- Pruebas con perfiles simulados. Sin certificación en un mundo real ni cambios en los módulos externos.
+
 ## 2.59.1 - Auditoría del HUD e integraciones
 - Consulta conserva la búsqueda durante la carga y permite mostrar todos los resultados. El HUD permite mostrar más de 40 actividades, excluye objetos ocultos y dirige dominios y reacciones al panel o ficha correspondiente. Distingue la EM inversa.
 - Midi-QOL admite conjuntos de documentos. Las salvaciones nativas leen la característica completa y delegan en Midi cuando está activo. Se respeta la caducidad explícita sin interferir con DAE y Times Up.

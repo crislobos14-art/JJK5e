@@ -34,7 +34,7 @@ import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast 
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
-import { aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
+import { midiVisualTargets, aaCustomized, aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds, SIZE_ORDER } from "./jjk5e-hard-rules.mjs";
 
@@ -535,7 +535,10 @@ function integrationReport(){
   if(!game.user.isGM) return null;
   const modules=["midi-qol","dae","lib-wrapper","times-up","sequencer","JB2A_DnD5e","autoanimations","tokenmagic","fxmaster","token-action-hud-core","token-action-hud-dnd5e","socketlib",
     "quick-insert","combat-tracker-dock","monks-tokenbar","monks-enhanced-journal","forien-quest-log",
-    "item-piles","itempilesdnd5e","tidy5e-sheet"];
+    "item-piles","itempilesdnd5e","tidy5e-sheet","3ds-atlas","bg3-hud-core","bg3-hud-dnd5e","vision-5e","jb2a_patreon"];
+  for (const [id,m] of game.modules.entries?.() ?? []) {
+    if (/system abstraction/i.test(m.title ?? "") && !modules.includes(id)) modules.push(id);
+  }
   return {foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
     dependencies:modules.map(id=>({id,active:!!game.modules.get(id)?.active,version:game.modules.get(id)?.version??null})),
     ...ceDiagnostics(null),pending:engineActors().flatMap(a=>ceLedger(findPool(a)).filter(x=>["reserved","review"].includes(x.state))
@@ -8437,9 +8440,10 @@ function themeFile(theme, slot, item) {
 function aaHandles(item, activity = null) {
   if (!game.modules.get("autoanimations")?.active || !item) return false;
   if (aaShouldDefer({ item, activity, enabled: setting("jjkAnimationsFirst") !== false })) return false;
+  if (aaCustomized(activity?.flags?.autoanimations)) return true;
   const flags = item.flags?.autoanimations;
   if (flags?.killAnim || flags?.isEnabled === false) return false;
-  if (flags?.isEnabled && flags?.isCustomized) return true;
+  if (aaCustomized(flags) || (flags?.isEnabled && flags?.isCustomized)) return true;
   try {
     if (game.settings.get("autoanimations", "disableAutoRec")) return !!flags?.isEnabled;
     const rinse = (n) => String(n ?? "").replace(/\s+/g, "").toLowerCase();
@@ -8534,7 +8538,7 @@ function animateDomainOpening(actor, state, token) {
   const scene = game.scenes?.get(state.sceneId);
   if (!animOn() || !scene || !token || token.hidden) return;
   const item = state.domainItemUuid && actor.items.find(i => i.uuid === state.domainItemUuid);
-  if (item && aaHandles(item)) return;
+  if (item && aaHandles(item, item.system?.activities?.get?.(item.flags?.jjk5e?.domainActivity))) return;
   const point = { x: state.x, y: state.y, elevation: token.elevation, levelId: state.levelId };
   const id = state.openingId;
   playDomainVisual(animPath(ANIM.domain), scene, point, { gridUnits: 3, name: `jjk5e-domain-burst-${id}`, duration: 2000, opacity: 0.48, anchor: token });
@@ -8594,7 +8598,7 @@ function animateAttack(rolls, subject) {
   if (!animOn() || midiActive()) return;
   const activity = subject?.activity ?? subject;
   const item = activity?.item;
-  if (!item?.flags?.jjk5e || aaHandles(item) || ownFXOnly(item, activity)) return;
+  if (!item?.flags?.jjk5e || aaHandles(item, activity) || ownFXOnly(item, activity)) return;
   const source = tokenOf(item.actor);
   const roll = Array.isArray(rolls) ? rolls[0] : rolls;
   if (!source) return;
@@ -8616,7 +8620,7 @@ function animateActivity(activity, targets = null) {
   if (!animOn() || !activity || activity.type === "attack") return;
   targets ??= [...(game.user.targets ?? [])];
   const item = activity.item;
-  if (!item?.flags?.jjk5e || aaHandles(item) || ownFXOnly(item, activity)) return;
+  if (!item?.flags?.jjk5e || aaHandles(item, activity) || ownFXOnly(item, activity)) return;
   const source = tokenOf(item.actor);
   if (!source) return;
   const theme = itemTheme(item, activity);
@@ -8959,9 +8963,10 @@ function registerMidiHooks() {
       if (!animOn()||!midiCEGuard(workflow)) return;
       const item = workflow?.item;
       const activity = workflow?.activity;
-      if (!item?.flags?.jjk5e || aaHandles(item) || activity?.type !== "attack" || ownFXOnly(item, activity)) return;
+      if (!item?.flags?.jjk5e || aaHandles(item, activity) || activity?.type !== "attack" || ownFXOnly(item, activity)) return;
       const source = workflow.token ?? tokenOf(item.actor);
-      for (const target of workflow.targets ?? []) animateHit(item, activity, asToken(source), asToken(target), !workflow.hitTargets?.has(target));
+      const {targets,isHit} = midiVisualTargets(workflow);
+      for (const target of targets) animateHit(item, activity, asToken(source), asToken(target), !isHit(target));
     } catch (err) { console.error(`${MODULE_ID} | midi animation`, err); }
   });
 }
