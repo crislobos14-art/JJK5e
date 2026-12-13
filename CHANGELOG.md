@@ -1,4 +1,11 @@
 # Changelog
+## 2.36.0 - Técnicas rituales del manual V.6
+- Se integran las revisiones de Mythical Beast Amber, Ten Shadows, Projection Sorcery, Mimicry y las reservas de espíritus y Uzumaki.
+- Cursed Speech, Prayer Song, Ratio, Star Rage y Straw Doll incorporan ajustes de ataques, escalado y seguimiento de turnos. Interjection evita abrir dos selectores al hacer doble clic.
+- Se actualizan Blood Manipulation, Construction, Comedian, Idle Transfiguration y Deadly Sentencing con controles de selección, coste y daño.
+- Pachinko Fever requiere una apuesta antes del multiplicador. El jugador tira el multiplicador cuando termina el evento. Los dados de Jackpot se resuelven automáticamente y el GM conserva los controles manuales. A nivel 18 se puede elegir el resultado de Luckiest Sorcerer Alive. Si se cierra el selector se mantiene el mayor.
+- Se comprueban las referencias de costes, efectos y salvaciones del compendio. Las decisiones narrativas y la adjudicación de objetivos siguen en manos del GM.
+
 ## 2.35.4 - Accesos de técnicas y controles de combate
 - Los paneles de combate, RCT y reversals omiten objetos ocultos. Al pulsar Usar o Consultar se vuelve a comprobar la visibilidad del objeto.
 - El libro conserva la abreviatura completa de una salvación recibida como texto y muestra las pasivas sin colección de actividades sin añadirles un botón de uso.

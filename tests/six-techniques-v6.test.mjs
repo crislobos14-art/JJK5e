@@ -133,3 +133,33 @@ test("All technique entries have resolvable costs, conditions, activity referenc
     }
   }
 });
+
+test("Pachinko requires one bet per event and reserves manual Jackpot controls for the GM",async()=>{
+  const name="Domain Expansion: Idle Death Gamble";
+  const {actor,act,j,game}=await setup(name);
+  game.user.isGM=false;
+  const bet=act(name,"XqirC5HlyduiZnUJ"), mult=act(name,"lCJvMV7ilsXNpeYs");
+  assert.ok(j.sixGateV6(actor,bet,{}));
+  assert.equal(j.sixGateV6(actor,mult,{}),false);
+  await actor.setFlag("jjk5e","pachinkoOnARoll",true);
+  await j.pachinkoAfterRoll([{total:20}],mult);
+  assert.equal(actor.getFlag("jjk5e","pachinkoOnARoll"),true);
+  await actor.setFlag("jjk5e","pachinkoEvent",{die:8});
+  assert.equal(j.sixGateV6(actor,bet,{}),false);
+  assert.ok(j.sixGateV6(actor,mult,{}));
+  for(const id of ["SJauT0beJfqGoXwS","JfyV0rpkejrL2IBd","lXMK1RskNkp5PhpW","3kdkGNbt0P3vooG1","d995EM1EwEGI1PlX"]) {
+    game.user.isGM=false;
+    assert.equal(j.sixGateV6(actor,act(name,id),{}),false);
+    game.user.isGM=true;
+    assert.ok(j.sixGateV6(actor,act(name,id),{}));
+  }
+});
+test("Luckiest Sorcerer Alive permits any rolled d20 plus the original bonus",async()=>{
+  const {actor,j,prompts}=await setup("Luckiest Sorcerer Alive");
+  actor.system.details.level=18;
+  const roll={total:22,dice:[{faces:20,results:[{result:5,active:false},{result:19,active:true},{result:12,active:false}]}]};
+  for(const [pick,want] of [[8,8],[15,15],[20,22],[null,22]]) {
+    prompts.push(pick);
+    assert.equal(await j.chooseMultiplierV6(actor,roll),want);
+  }
+});
