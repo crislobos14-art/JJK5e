@@ -34,6 +34,6 @@ test("HR limits, removal, manual suppression and return",async()=>{
 test("obsolete CE score effect is removed",async()=>{
  const {actor,j}=await setup();
  let removed=false;
- actor.items.push({name:"Test",flags:{jjk5e:{ceScoreBonus:0}},effects:[{changes:[],flags:{jjk5e:{kind:"ceScore"}},async delete(){removed=true;}}]});
- await j.applyCEEffects(actor);assert.equal(removed,true);
+ const items=[{name:"Test",flags:{jjk5e:{ceScoreBonus:0}},effects:[{changes:[],flags:{jjk5e:{kind:"ceScore"}},async delete(){removed=true;}}]}];
+ await j.applyCEEffects({...actor,items});assert.equal(removed,true);
 });
