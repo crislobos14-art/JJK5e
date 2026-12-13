@@ -482,7 +482,7 @@ export function enhanceNativeSpellbook(app, root) {
   const section = el("details", "jjk-workspace-list");
   section.dataset.section = key;
   section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? false;
-  section.append(el("summary", "", labels[key]+" ("+items.length+")"));
+  section.append(el("summary", "", labels[key]));
   if (items.length) drawItems(section, app, actor, items, (line, item) => {
    for (const row of activities.filter(activity => activity.itemId === item.id)) {
     const run = button(row.name, event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
@@ -490,6 +490,7 @@ export function enhanceNativeSpellbook(app, root) {
     line.append(run);
    }
   });
+  if (key==="rct") addCommands(section,app,actor.uuid,[[tr("RCT controls","Controles de RCT"),"openPanel",["body"]]]);
   panel.append(section);
  }
  // Storages kept by a technique (Transfigured Creatures, cursed spirits): in the spells tab, next to its spells.
