@@ -22881,6 +22881,11 @@ function pieceV6(damage, hp) {
   if (!(hp>0 && Number.isFinite(damage))) return "";
   return damage>hp/2?"Major":damage>hp/4?"Medium":damage>hp/10?"Minor":"";
 }
+function resonanceThresholdsV6(hp) {
+  if (!Number.isFinite(hp) || hp <= 0) return ">10% Minor · >25% Medium · >50% Major";
+  const thresholds = new Set([10,4,2].map(divisor => Math.floor(hp/divisor)+1));
+  return [...thresholds].map(damage => pieceV6(damage,hp)+" ≥ "+damage).join(" · ");
+}
 const pendingInterjections = new WeakSet();
 async function interjectV6(actor) {
   if (pendingInterjections.has(actor)) return;
@@ -22935,8 +22940,7 @@ function prepareFiveV6(act,usage) {
   if (act.id==="1wNx9Qj41WZSGVIR") {
     const target=[...(game.user?.targets??[])][0]?.actor;
     const hp=Number(target?.system?.attributes?.hp?.max);
-    const breaks=hp>0?[0.10,0.25,0.50].map(v=>Math.floor(v*hp)+1):[];
-    ui.notifications.info("Resonance · "+(breaks.length?"Minor ≥ "+breaks[0]+" · Medium ≥ "+breaks[1]+" · Major ≥ "+breaks[2]:">10% Minor · >25% Medium · >50% Major"));
+    ui.notifications.info("Resonance · "+resonanceThresholdsV6(hp));
   }
   const limit=v6Scaling(actor,act);
   const edits={};

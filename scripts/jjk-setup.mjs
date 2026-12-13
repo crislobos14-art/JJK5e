@@ -63,7 +63,7 @@ export function presetChanges(answers, current = {}, known = null, modules = nul
 /** "14.6.2" >= "14.6"? Missing or unparsable versions count as unknown (false). */
 export function versionAtLeast(version, min) {
   if (!version) return false;
-  const a = String(version).split(/[.-]/).map((n) => parseInt(n, 10)), b = String(min).split(".").map((n) => parseInt(n, 10));
+  const a = String(version).replace(/^v(?=\d)/i, "").split(/[.-]/).map((n) => parseInt(n, 10)), b = String(min).split(".").map((n) => parseInt(n, 10));
   for (let i = 0; i < b.length; i++) {
     const x = Number.isFinite(a[i]) ? a[i] : 0;
     if (x !== b[i]) return x > b[i];
@@ -77,6 +77,11 @@ export function versionAtLeast(version, min) {
 export function compatibilityIssues(env) {
   const on = (id) => !!env?.modules?.[id]?.active, ver = (id) => env?.modules?.[id]?.version ?? null;
   const out = [];
+  // Use the installed manifest for both the startup alert and the GM's health panel.
+  const invalid = moduleInventory(env?.required, new Map(Object.entries(env?.modules ?? {})))
+    .filter(row => row.status !== "Active" || row.below);
+  if (invalid.length) out.push({ id:"required-modules", severity:"error",
+    data:{ list:invalid.map(row => row.id).sort().join(", ") } });
   const midi = on("midi-qol");
   // Keep the native fallback for interrupted upgrades, but flag incomplete installations.
   if (!midi) out.push({ id: "midi-missing", severity: "error" });
@@ -114,7 +119,7 @@ function environment() {
   for (const [id, m] of game.modules?.entries?.() ?? []) modules[id] = { active: !!m.active, version: m.version ?? null };
   const settings = {};
   for (const key of ["transactionalCE", "animations", "fxDomains", "tmfxAuras"]) settings[key] = setting(key);
-  return { foundry: game.version ?? game.release?.version ?? null, dnd5e: game.system?.version ?? null, modules, settings };
+  return { required: game.modules.get(ID)?.relationships?.requires, foundry: game.version ?? game.release?.version ?? null, dnd5e: game.system?.version ?? null, modules, settings };
 }
 function jjkSettings() {
   return [...(game.settings?.settings?.values?.() ?? [])].filter((s) => s.namespace === ID && s.config !== false && !!s.name);
@@ -142,7 +147,7 @@ export function moduleInventory(dependencies, modules) {
     const version = mod?.version;
     rows.push({ id, version, minimum, verified: compatibility?.verified,
       status: !mod ? "Missing" : mod.active ? "Active" : "Inactive",
-      below: Boolean(minimum && /^\d/.test(version) && !versionAtLeast(version, minimum)) });
+      below: Boolean(minimum && /^v?\d/i.test(version) && !versionAtLeast(version, minimum)) });
   }
   return rows;
 }
@@ -329,13 +334,14 @@ export function openSetup() { makeApps(); return reuse(SetupApp).render({ force:
 async function startupNotice() {
   if (!game.user.isGM || game.users?.activeGM?.id !== game.user.id) return;
   const issues = compatibilityIssues(environment()).filter((i) => i.severity !== "info");
-  const signature = issues.map((i) => i.id).sort().join(",");
+  const signature = issues.map(i => i.id === "required-modules" ? i.id + ":" + i.data.list : i.id).sort().join(",");
+  if (!signature && setting("healthSeen", "")) await game.settings.set(ID, "healthSeen", "");
   if (issues.length && signature !== setting("healthSeen", "")) {
-    await game.settings.set(ID, "healthSeen", signature);
     await ChatMessage.create({ whisper: [game.user.id], speaker: { alias: "JJK 5e" },
       content: `<div class="jjk5e-ui jjk-health-card"><p><strong>${t("Health.StartupTitle", { n: issues.length })}</strong></p>
         <ul>${issues.map((i) => `<li>${esc(t(`Health.Issue.${i.id}.Title`))}</li>`).join("")}</ul>
         <button type="button" data-jjk5e-health><i class="fas fa-stethoscope"></i> ${t("Health.Open")}</button></div>` });
+    await game.settings.set(ID, "healthSeen", signature);
   }
   const version = game.modules.get(ID)?.version ?? "";
   const news = whatsNewFor(version, setting("whatsNewSeen", ""));

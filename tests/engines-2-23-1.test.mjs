@@ -16,11 +16,11 @@ async function setup(items = [POOL, RCT, CURTAIN], settings = {}) {
   const actor = env.addActor({ name: "Yuji", system: { abilities: { wis: { value: 18 }, cha: { value: 10 } }, attributes: { prof: 3, spell: { dc: 15 } } }, items });
   return { env, actor, J: env.jjk };
 }
-const fx = (actor, kind) => actor.effects.find((e) => e.flags?.jjk5e?.kind === kind);
-const melee = (actor) => ({ activity: { actor, uuid: `${actor.uuid}.Activity.atk`, attack: { type: { value: "melee" } } } });
+
+
 const plain = (v) => JSON.parse(JSON.stringify(v ?? null));
 const curtainOf = (actor) => actor.items.find((i) => i.name === "Basic Curtain");
-const total = (actor) => Number(actor.getFlag("jjk5e", "breakthroughs")) || 0;
+
 
 /** A scene with tokens and Regions; updates understand the ForcedReplacement mock. */
 function addScene(env) {

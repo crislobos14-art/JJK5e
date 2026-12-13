@@ -24,14 +24,18 @@ export function tokyoCalendar(base) {
 
 export async function installTokyo(namespace, state, persist) {
   const api = namespace?.api;
-  if (!api?.getCalendar || !api?.setActiveCalendar || !api?.createNote || !api?.setDateTime) return false;
-  if (!api.getCalendar(calendarId)) {
-    const base = api.getCalendar("gregorian");
+  const needed = ["getCalendar","setActiveCalendar"];
+  if (dates.some(([,date]) => !state["month"+date.month])) needed.push("createNote");
+  if (!state.started) needed.push("setDateTime","getCurrentDateTime");
+  if (needed.some(key => typeof api?.[key] !== "function")) return false;
+  if (!await api.getCalendar(calendarId)) {
+    const base = await api.getCalendar("gregorian");
     const manager = namespace.managers?.CalendarManager;
     if (!base || !manager?.createCustomCalendar) return false;
     if (!await manager.createCustomCalendar(calendarId, tokyoCalendar(base))) return false;
   }
-  if (api.getActiveCalendar?.()?.metadata?.id !== calendarId && !await api.setActiveCalendar(calendarId)) return false;
+  const active = await api.getActiveCalendar?.();
+  if ((active?.metadata?.id ?? active?.id) !== calendarId && !await api.setActiveCalendar(calendarId)) return false;
   for (const [name, startDate] of dates) {
     const key = "month" + startDate.month;
     if (state[key]) continue;
@@ -43,9 +47,9 @@ export async function installTokyo(namespace, state, persist) {
   }
   if (!state.started) {
     const date = dates[1][1];
-    await api.setDateTime({...date, hour:0, minute:0, second:0});
-    const now = api.getCurrentDateTime();
-    if (Object.keys(date).some(key => date[key] !== now[key])) throw new Error("Calendaria · 2027-04-03");
+    if (await api.setDateTime({...date, hour:0, minute:0, second:0}) === false) return false;
+    const now = await api.getCurrentDateTime();
+    if (!now || Object.keys(date).some(key => date[key] !== now[key])) throw new Error("Calendaria · 2027-04-03");
     state.started = true;
     await persist({...state});
   }
@@ -58,6 +62,12 @@ export async function applyTable() {
   busy = true;
   try {
     const on = id => game.modules.get(id)?.active;
+    const installed = on("calendaria") && await installTokyo(globalThis.CALENDARIA,
+      {...game.settings.get(ID,"tokyoNotes")}, value => game.settings.set(ID,"tokyoNotes",value));
+    if (!installed) {
+      ui.notifications.warn(game.i18n.localize("JJK5E.Table.CalendarUnavailable"));
+      return false;
+    }
     const set = async (id,key,value) => {
       if (game.settings.settings.has(id+"."+key) && game.settings.get(id,key) !== value)
         await game.settings.set(id,key,value);
@@ -68,8 +78,6 @@ export async function applyTable() {
     const death = game.settings.settings.get("beneos-module.beneos-death-management");
     const beneos = on("beneos-module") && on("tokenmagic") && death?.choices?.all;
     if (beneos) await set("beneos-module","beneos-death-management","all");
-    const installed = on("calendaria") && await installTokyo(globalThis.CALENDARIA,
-      {...game.settings.get(ID,"tokyoNotes")}, value => game.settings.set(ID,"tokyoNotes",value));
     const status = [["Calendaria",installed],["Beneos + Token Magic",beneos],["Splatter",on("splatter")],
       ["BG3 HUD",on("bg3-hud-core") && on("bg3-hud-dnd5e")],["Midi-QOL",on("midi-qol")]];
     ui.notifications.info(status.map(([name,ok]) => name + (ok ? " ✓" : " —")).join(" · "));

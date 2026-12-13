@@ -79,6 +79,10 @@ test("Virtual mass upgrades the unarmed die only once and Event Horizon checks A
 test("Resonance has strict thresholds and the pack agrees",async()=>{
   const {j}=await setup("Resonance");
   assert.deepEqual([10,11,25,26,50,51].map(v=>j.pieceV6(v,100)),["","Minor","Minor","Medium","Medium","Major"]);
+  assert.equal(j.resonanceThresholdsV6(100),"Minor ≥ 11 · Medium ≥ 26 · Major ≥ 51");
+  assert.equal(j.resonanceThresholdsV6(3),"Medium ≥ 1 · Major ≥ 2");
+  assert.equal(j.resonanceThresholdsV6(1),"Major ≥ 1");
+  assert.equal(j.resonanceThresholdsV6(NaN),">10% Minor · >25% Medium · >50% Major");
   assert.match(pack.find(i=>i.name==="Resonance").flags.jjk5e.automationNotes,/>10% minor/);
 });
 

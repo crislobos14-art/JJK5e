@@ -1995,6 +1995,7 @@
       "Manual": "Resuelve el efecto de la mentalidad según su tarjeta.",
       "Setup": "Configurar mesa JJK",
       "Apply": "Aplicar ajustes de mesa y calendario japonés",
+      "CalendarUnavailable": "No se pudo preparar Calendaria. Revisa el módulo y sus permisos antes de reintentar. No se aplicaron los ajustes de combate.",
       "Hint": "Activa las ayudas JJK y la transfiguración de PJ y PNJ a 0 PG. Si están disponibles, activa las marcas de Beneos y crea dos notas privadas en Calendaria. La primera instalación sitúa el reloj en el 3 de abril de 2027. Hazlo entre sesiones."
     },
     "Health": {
@@ -2103,6 +2104,10 @@
         "dae-old": {
           "Title": "DAE es demasiado antiguo para este Midi-QOL",
           "Detail": "Midi-QOL 14.7.2 exige DAE 14.6.11 o superior; este mundo tiene DAE {dae}."
+        },
+        "required-modules": {
+          "Title": "Revisa los módulos obligatorios",
+          "Detail": "Faltan, están inactivos o no alcanzan la versión mínima los siguientes módulos: {list}. Consulta el detalle de requisitos antes de jugar."
         },
         "bg3-adapter": {
           "Title": "Falta BG3 Inspired HUD – D&D5e",

@@ -1995,6 +1995,7 @@
       "Manual": "Resolve the mindset effect from its card.",
       "Setup": "Configure JJK table",
       "Apply": "Apply table settings and Japanese calendar",
+      "CalendarUnavailable": "Calendaria could not be prepared. Check the module and permissions before retrying. Combat settings were not applied.",
       "Hint": "Enable JJK automation and transfiguration of PCs and NPCs at 0 HP. Where available, enable Beneos markers and create two private Calendaria notes. First setup sets the clock to April 3, 2027. Run between sessions."
     },
     "Health": {
@@ -2103,6 +2104,10 @@
         "dae-old": {
           "Title": "DAE is too old for this Midi-QOL",
           "Detail": "Midi-QOL 14.7.2 needs DAE 14.6.11 or newer; this world has DAE {dae}."
+        },
+        "required-modules": {
+          "Title": "Check required modules",
+          "Detail": "Missing, inactive or below the minimum version: {list}. Check the requirements below before playing."
         },
         "bg3-adapter": {
           "Title": "BG3 Inspired HUD – D&D5e is missing",

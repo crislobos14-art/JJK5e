@@ -166,7 +166,7 @@ test("H1/S1: Spells gets a summons group; Divine Dogs costs 1 CE per dog and ava
 });
 
 test("D1/D2: the preview names the activation of the refinement: full turn at 1, action at 200, bonus action at 1000", async () => {
-  const { env, J, caster } = await setup();
+  const { J, caster } = await setup();
   const domain = docs.find((i) => i.flags?.jjk5e?.domainActivity && i.flags.jjk5e.technique === "Shrine");
   const act = { item: domain, id: domain.flags.jjk5e.domainActivity, actor: caster };
   for (const [ref, want] of [[1, "full"], [200, "action"], [1000, "bonus"]]) {
@@ -176,7 +176,7 @@ test("D1/D2: the preview names the activation of the refinement: full turn at 1,
 });
 
 test("R1: one property + Special cost 4; 9 CE is over the 8 limit; dismissing restores only what changed", async () => {
-  const { env, J, caster } = await setup();
+  const { J, caster } = await setup();
   caster.system.attributes = { ...(caster.system.attributes ?? {}), prof: 4 };
   assert.equal(J.objectTransfigCost({ add: ["fin"], special: "glows" }), 4);
   assert.equal(J.objectTransfigCost({ add: ["fin", "lgt", "rch", "thr", "two", "ver", "hvy"], steps: 2 }), 9);

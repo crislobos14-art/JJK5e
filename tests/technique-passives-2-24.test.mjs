@@ -146,7 +146,7 @@ test("runtime: Splurge lets Recreation reuse the action up to proficiency bonus;
 });
 
 test("runtime: Three is a Crowd gives the creator 1 CE once when a clone drops to 0 HP", async () => {
-  const { env, actor, J } = await setup([{ name: "Three is a Crowd", type: "feat" }]);
+  const { env, actor } = await setup([{ name: "Three is a Crowd", type: "feat" }]);
   const clone = env.addActor({ name: "Clone", system: { attributes: { hp: { value: 10, max: 10 } } } });
   clone.token = { flags: { jjk5e: { cloneOrigin: actor.uuid } }, async setFlag(m, k, v) { this.flags.jjk5e[k] = v; } };
   await actor.items.find((i) => i.name === "Cursed Energy").update({ "system.uses.spent": 5 });
@@ -256,7 +256,7 @@ test("runtime: Round of Applause swaps two pairs and grants advantage on the nex
   const me = addToken(scene, actor, { x: 0, y: 0 });
   const ally = env.addActor({ name: "Ally" }), foe = env.addActor({ name: "Foe" }), foe2 = env.addActor({ name: "Foe 2" }), ally2 = env.addActor({ name: "Ally 2" });
   const a = addToken(scene, ally, { x: 100, y: 0 });          // 5 ft from the first foe
-  const f = addToken(scene, foe, { x: 200, y: 0, disposition: -1 });
+  addToken(scene, foe, { x: 200, y: 0, disposition: -1 });
   const g = addToken(scene, foe2, { x: 600, y: 0, disposition: -1 });
   const b = addToken(scene, ally2, { x: 1000, y: 0 });
   await J.GM_EXTRA.tokenSwap({ sceneId: scene.id, sourceId: me.id, pairs: [[a.id, b.id], [g.id, me.id]], actorUuid: actor.uuid });

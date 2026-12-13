@@ -301,3 +301,5 @@ El Espíritu Vengativo aplica CA, PG y EM desde la competencia del invocador al 
 - 2026-12-12 · 2.35.2 ([#169](https://github.com/crislobos14-art/JJK5e/issues/169)). La economía opcional conserva el saldo JJK en dólares con 1 po = 100 $. Los últimos 50 movimientos se guardan en `flags.jjk5e.workHistory`. El DJ controla la semana de ficción. Una misión nueva guarda el giro solo para el DJ. Las pruebas válidas se cuentan por identificador de misión y las recomendaciones por nombre normalizado.
 - 2026-12-12 · 2.35.3: los reembolsos de EM de una técnica solo devuelven EM que el módulo cobró (con `autoSpendCE` desactivado no hay reembolso).
 - 2026-12-13: los efectos de sentidos usan `system.attributes.senses.ranges.*` (dnd5e ≥5.3); el movimiento sigue en `movement.<modo>` hasta subir el mínimo a dnd5e 6.0.
+
+- 2026-12-13 · PR #211. El diagnóstico usa los requisitos del manifiesto instalado. Configurar mesa comprueba Calendaria antes de modificar opciones de combate y conserva los identificadores de las notas si falla el reloj. La reanudación no reinicia un reloj ya configurado.
