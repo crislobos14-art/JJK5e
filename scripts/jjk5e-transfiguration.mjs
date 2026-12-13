@@ -70,7 +70,8 @@ export function transfigAbilities(abilities = {}) {
     spare += gains[k];
     out[k] = Math.min(out[k], 4);
   }
-  for (let i = 0; i < spare; i++) out[TRANSFIG_PHYSICAL[i % TRANSFIG_PHYSICAL.length]] += 1;
+  const even = transfigEven(spare);
+  for (const k of TRANSFIG_PHYSICAL) out[k] += even[k];
   return { scores: out, spare, gains };
 }
 
@@ -132,24 +133,55 @@ export function transfiguredActorData(source, { caster, casterName = "", eventId
 /** Plain deep clone without Foundry (structuredClone exists in browsers and Node 17+). */
 function transfigClone(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
 
-/**
- * 2.34: the player's own split of the spare points. `alloc` gives the points added to Str, Dex and Con; they must be
- * whole, not negative and add up to the spare points. Returns the new scores and AC (10 + Dex), or null when invalid.
- */
+/** Stable remainder order also matches the default on older actors. */
+export function transfigEven(total) {
+  return Object.fromEntries(TRANSFIG_PHYSICAL.map((k,i)=>[k,Math.floor(total/3)+(i<total%3?1:0)]));
+}
+
+// The editor and the final write share the exact same arithmetic. Never coerce an empty field to zero.
+export function transfigPointPlan(base, total, allocation) {
+  if (!Number.isSafeInteger(total) || total < 0) return null;
+  let spent = 0;
+  const scores = {}, points = {};
+  for (const k of TRANSFIG_PHYSICAL) {
+    const raw = allocation?.[k];
+    const value = typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : raw;
+    if (!Number.isSafeInteger(value) || value < 0 || !Number.isSafeInteger(base?.[k]) || base[k] < 1) return null;
+    scores[k] = base[k] + value;
+    points[k] = value;
+    spent += value;
+    if (!Number.isSafeInteger(scores[k]) || !Number.isSafeInteger(spent)) return null;
+  }
+  return { points, scores, spent, remaining:total-spent, ac:10+transfigMod(scores.dex) };
+}
+
 export function transfigRedistribute(base = {}, spare = 0, alloc = {}) {
-  const add = Object.fromEntries(TRANSFIG_PHYSICAL.map((k) => [k, Number(alloc?.[k] ?? 0)]));
-  if (Object.values(add).some((v) => !Number.isInteger(v) || v < 0)) return null;
-  if (Object.values(add).reduce((a, b) => a + b, 0) !== Math.max(0, Math.floor(Number(spare) || 0))) return null;
-  const scores = Object.fromEntries(TRANSFIG_PHYSICAL.map((k) => [k, Math.max(1, Math.floor(Number(base?.[k]) || 10)) + add[k]]));
-  return { scores, ac: 10 + transfigMod(scores.dex) };
+  const plan = transfigPointPlan(base,spare,alloc);
+  return plan?.remaining === 0 ? { scores:plan.scores, ac:plan.ac } : null;
+}
+
+/** One atomic update for all derived values and the exact allocation. The signed total is never stored as a new budget. */
+export function transfigSplitPatch(base,spare,gains,allocation) {
+  const plan=transfigPointPlan(base,spare,allocation);
+  if (plan?.remaining !== 0) return null;
+  if (gains && (!TRANSFIG_MENTAL.every(k=>Number.isSafeInteger(gains[k]) && gains[k]>=0) ||
+      gains.int+gains.wis+gains.cha !== spare)) return null;
+  const prefix="flags.jjk5e.transfigured.";
+  return {
+    ...Object.fromEntries(TRANSFIG_PHYSICAL.map(k=>["system.abilities."+k+".value",plan.scores[k]])),
+    "system.attributes.ac.calc":"flat","system.attributes.ac.flat":plan.ac,
+    [prefix+"base"]:base,[prefix+"alloc"]:plan.points,[prefix+"spare"]:spare,...(gains?{[prefix+"gains"]:gains}:{})
+  };
 }
 
 /** Reserve rows from the world actors (pure: pass the actors, the caster's uuid or uuids, and the scene's tokens). */
 export function transfigReserve(actors = [], casterUuid, tokens = []) {
   const ids = casterUuid instanceof Set ? casterUuid : new Set([casterUuid]);
+  const deployed = new Map();
+  for (const tk of tokens) if (tk?.actorId) deployed.set(tk.actorId,(deployed.get(tk.actorId) ?? 0)+1);
   return [...actors].filter((a) => ids.has(a?.flags?.jjk5e?.transfigured?.caster))
     .map((a) => ({ id: a.id, uuid: a.uuid, name: a.name, img: a.img, spare: Number(a.flags.jjk5e.transfigured.spare) || 0,
-      deployed: [...tokens].filter((tk) => tk.actorId === a.id).length,
+      deployed: deployed.get(a.id) ?? 0,
       hp: Number(a.system?.attributes?.hp?.value) || 0, max: Number(a.system?.attributes?.hp?.max) || 0 }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

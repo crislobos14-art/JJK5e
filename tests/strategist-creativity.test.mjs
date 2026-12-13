@@ -420,3 +420,39 @@ test("Seeking cannot reroll a hit or roll a replacement with insufficient energy
   assert.equal(env.dice.length,1);
   assert.equal(die.results.length,1);
 });
+
+test("a free single-target cast can be twinned for 1 CE through both payment paths",async()=>{
+  for (const transactionalCE of [false,true]) {
+    const {env,actor,J,temporary,native,value,api}=await setup({known:["distant","twinned"],settings:{transactionalCE}});
+    const act=temporary();
+    for(const a of [native,act]){
+      delete a.item.flags.jjk5e.ceCosts;
+      delete a.item.flags.jjk5e.ceSteps;
+    }
+    assert.equal(J.managedCE(native),false);
+    assert.equal(J.activityEnergyProfile(actor,native).cost,0);
+    const row=techniqueShortcuts(actor,api).find(r=>r.id===act.id);
+    assert.equal(row.creative.find(o=>o.key==="twinned").total,1);
+    env.game.user.targets=new Set([{actor:env.addActor({type:"npc"})},{actor:env.addActor({type:"npc"})}]);
+    const config=usage("twinned");
+    J.CE_ADAPTER_TARGETS.add("CONFIG.DND5E.activityTypes."+act.type+".documentClass.prototype.consume");
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity",act,config,{},{}),true);
+    if(transactionalCE){
+      assert.ok(await J.consumeWithCE(async()=>({item:[]}),act,config,{}));
+      assert.equal(J.ceLedger(J.findPool(actor)).at(-1).cost,1);
+    }
+    await env.Hooks.run("dnd5e.postUseActivity",act,config,{});
+    assert.equal(value(),29);
+    assert.equal(J.ceTransactional(native),false);
+    assert.deepEqual(env.errors,[]);
+  }
+});
+
+test("prepared rerolls are visible to the spell sheet and do not charge on toggle",async()=>{
+  const {actor,value,api}=await setup({known:["seeking","empowered"]});
+  await api.launchCreativity(actor,"seeking");
+  assert.deepEqual([...api.creativityState(actor).armed],["seeking"]);
+  await api.launchCreativity(actor,"seeking");
+  assert.deepEqual([...api.creativityState(actor).armed],[]);
+  assert.equal(value(),30);
+});

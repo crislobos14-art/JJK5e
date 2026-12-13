@@ -104,13 +104,31 @@ export function playSound(src, { volume = 1, now = Date.now() } = {}) {
   const vol = Math.max(0, Math.min(1, Number(setting("sfxVolume", 0.7)) * volume));
   if (vol <= 0) return false;
   if (now - (recent.get(src) ?? -Infinity) < 150 || playing >= 4) return false;
-  recent.set(src, now);
   const helper = globalThis.foundry?.audio?.AudioHelper ?? globalThis.AudioHelper;
   if (!helper?.play) return false;
+  recent.set(src, now);
   playing++;
-  Promise.resolve(helper.play({ src, volume: vol, autoplay: true, loop: false, channel: "interface" }, false))
-    .then((sound) => { if (sound?.addEventListener) sound.addEventListener("end", () => { playing = Math.max(0, playing - 1); }, { once: true }); else setTimeout(() => { playing = Math.max(0, playing - 1); }, 1500); })
-    .catch(() => { playing = Math.max(0, playing - 1); });
+  let closed=false;
+  const finish=()=>{
+    if (closed) return;
+    closed=true;
+    clearTimeout(deadline);
+    playing=Math.max(0,playing-1);
+  };
+  // Stopped sounds and failed loads may never emit "end". Don't exhaust all four channels.
+  const deadline=setTimeout(finish,30000);
+  deadline?.unref?.();
+  try {
+    Promise.resolve(helper.play({ src, volume: vol, autoplay: true, loop: false, channel: "interface" }, false))
+      .then(sound=>{
+        if (!sound?.addEventListener) { finish(); return; }
+        for (const event of ["end","stop","error"]) sound.addEventListener(event,finish,{once:true});
+      }).catch(finish);
+  } catch {
+    finish();
+    recent.delete(src);
+    return false;
+  }
   return true;
 }
 
@@ -676,11 +694,20 @@ const floorWrites = new Map();
 export function syncDomainFloor(zone, deleted = false, options = {}) {
   if (!isActiveGM() || !zone?.id || !zone.parent?.id || zone.flags?.[ID]?.clashZone || !zone.flags?.[ID]?.domain) return Promise.resolve();
   const key = `${zone.parent.id}:${zone.id}`;
-  const pending = (floorWrites.get(key) ?? Promise.resolve()).catch(() => null).then(() => writeDomainFloor(zone, deleted, options));
-  floorWrites.set(key, pending);
-  return pending.finally(() => { if (floorWrites.get(key) === pending) floorWrites.delete(key); });
+  const prior = floorWrites.get(key);
+  // A persistent Sequence may await its own removal. Let a close interrupt playback instead of queuing behind it.
+  if (prior) {
+    prior.obsolete = true;
+    prior.interrupt?.();
+  }
+  const job = {obsolete:false,interrupt:null};
+  job.pending = (prior?.pending ?? Promise.resolve()).catch(()=>null).then(()=>{
+    if (!job.obsolete || deleted) return writeDomainFloor(zone,deleted,options,job);
+  });
+  floorWrites.set(key,job);
+  return job.pending.finally(()=>{ if (floorWrites.get(key)===job) floorWrites.delete(key); });
 }
-async function writeDomainFloor(zone, deleted, { keep = false }) {
+async function writeDomainFloor(zone, deleted, { keep = false },job) {
   const sceneId = zone.parent.id;
   // Redraw another scene when its canvas is ready. Closures can end its persistent effects remotely.
   if (!deleted && !viewing(sceneId)) return;
@@ -688,10 +715,14 @@ async function writeDomainFloor(zone, deleted, { keep = false }) {
   const actor = zoneActor(zone);
   const state = actor?.getFlag?.(ID, "domainState");
   const visible = domainVisualsOn() && setting("domainFloorFX", true) && visibleCaster(zone.parent, state);
-  if (keep && !deleted && visible && layers.every((name) => hasNamed(name, sceneId))) return;
+  if (keep && !deleted && visible) {
+    const clipped=zoneShape(zone)?.type==="polygon";
+    // A clipped domain has no wall layer. Do not replay all effects every time the GM changes scenes.
+    if (layers.every((name,i)=>hasNamed(name,sceneId)===!(clipped&&i===1))) return;
+  }
   // Wait for the old layers to end, or the new ones (same names) could be ended with them.
   await endNamed(layers, sceneId);
-  if (deleted || !visible || !viewing(sceneId) || !zoneExists(zone.parent, zone.id)) return;
+  if (job.obsolete || deleted || !visible || !viewing(sceneId) || !zoneExists(zone.parent, zone.id)) return;
   const entry = domainTechniqueOf(actor, state);
   const motion = !reducedMotion();
   try {
@@ -708,9 +739,12 @@ async function writeDomainFloor(zone, deleted, { keep = false }) {
       if (motion && l.pulse) { eff.loopProperty?.("sprite", "scale.x", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true });
         eff.loopProperty?.("sprite", "scale.y", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true }); }
     }
-    await seq.play();
-    // The closing hook may be missed while Sequencer loads the persistent layers.
-    if (!zoneExists(zone.parent, zone.id)) await endNamed(layers, sceneId);
+    const interrupted=new Promise(resolve=>{job.interrupt=resolve;});
+    const playback=Promise.resolve(seq.play()).then(async()=>{
+      // A late media load after a close must not resurrect the floor. Never remove a replacement in the same scene.
+      if (!zoneExists(zone.parent,zone.id)) await endNamed(layers,sceneId);
+    });
+    await Promise.race([playback,interrupted]);
   } catch (err) {
     await endNamed(layers, sceneId);
     console.warn(`${ID} | domain floor`, err);

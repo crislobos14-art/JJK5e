@@ -178,7 +178,7 @@ export function createCEEngine({
         if(d.scaling>0 && scale?.allowed===false) return false;
         const usage = { scaling: d.scaling, jjk5eModification:d.modification, jjk5eMaximum: d.maximumBenefit ?
           { itemId: d.itemId, activityId: d.activityId, benefit: d.maximumBenefit } : null };
-        if(!managedCE(act) || !validActivityCE(actor,act,usage)) return false;
+        if((!managedCE(act) && !usage.jjk5eModification) || !validActivityCE(actor,act,usage)) return false;
         if(act.item?.flags?.jjk5e?.technique && (inBurnout(actor)||hasKind(actor,"domainAmplification"))) return false;
         if(item.flags?.jjk5e?.domainActivity===act.id && domainOpen(actor)) return false;
         if(item.flags?.jjk5e?.domainActivity && item.flags.jjk5e.domainActivity!==act.id && !canUseDomainActivity(actor,act)) return false;
@@ -250,7 +250,7 @@ export function createCEEngine({
     return false;
   }
   async function consumeWithCE(wrapped,activity,usageConfig,messageConfig) {
-    if(!ceAuthorityEnabled()||!setting("autoSpendCE")||!managedCE(activity)) return wrapped(usageConfig,messageConfig);
+    if(!ceAuthorityEnabled()||!setting("autoSpendCE")||(!managedCE(activity) && !usageConfig?.jjk5eModification)) return wrapped(usageConfig,messageConfig);
     const actor=activity.actor??activity.item?.actor;
     if(!actor?.isOwner || !usageConfig || typeof usageConfig!=="object") return false;
     if (ceContext(activity, usageConfig)) return false;

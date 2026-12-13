@@ -11,6 +11,8 @@
  * Every test creates its own temporary actors (named "[JJK5e test] …") and deletes them at the end.
  */
 
+import {transfiguredActorData, transfigSplitPatch} from "./jjk5e-transfiguration.mjs";
+
 const ID = "jjk5e";
 const PREFIX = "[JJK5e test]";
 const PACK = (name) => game.packs.get(`${ID}.${ID}-${name}`);
@@ -90,6 +92,38 @@ export const BATCHES = {
         });
         it("has every compendium of its manifest", () => {
           for (const p of game.modules.get(ID).packs ?? []) assert.ok(game.packs.get(`${ID}.${p.name}`), p.name);
+        });
+      });
+      describe("Mesa · reserva y actividades", () => {
+        it("la ficha de PNJ conserva un reparto de 24 puntos al aplicarlo dos veces",async()=>{
+          const values={str:12,dex:12,con:10,int:14,wis:12,cha:10};
+          const abilities=Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));
+          const data=transfiguredActorData({name:"Reserva",system:{abilities,attributes:{hp:{max:20}}}},
+            {prefix:PREFIX,caster:"Actor.jjkSelfTestActor"});
+          const copy=await Actor.implementation.create(data);
+          try {
+            const tr=copy.getFlag(ID,"transfigured");
+            assert.equal(tr.spare,24);
+            const patch=transfigSplitPatch(tr.base,tr.spare,tr.gains,{str:16,dex:4,con:4});
+            for (let n=0;n<2;n++) {
+              await copy.update({...patch});
+              for (const [k,v] of Object.entries({str:28,dex:16,con:14,int:4,wis:4,cha:4})) {
+                assert.equal(copy.system.abilities[k].value,v,k);
+              }
+              assert.equal(copy.system.attributes.ac.value,13,"CA");
+            }
+          } finally { await copy?.delete(); }
+        });
+        it("los compendios instalados conservan las variantes de aliados y las diez actividades del Estratega",async()=>{
+          for (const [pack,id,field,count] of [["techniques","VAvGtxSod2JL2DbT","allyAlterations",6],
+            ["class-features","jCYKfu1uDbtYvTfi","creativeActions",10]]) {
+            const doc=await PACK(pack)?.getDocument(id);
+            const choices=doc?.getFlag(ID,field)??{};
+            assert.equal(new Set(Object.values(choices)).size,count,field);
+            for (const key of Object.keys(choices)) assert.ok(doc.system.activities.get(key),key);
+          }
+          const capstone=await PACK("class-features")?.getDocument("V6zTNgTn332yUeWB");
+          assert.ok(capstone?.system.activities.get(capstone.getFlag(ID,"signatureChoice")),"Signature Move");
         });
       });
       describe("Compendium integrity in this world", () => {

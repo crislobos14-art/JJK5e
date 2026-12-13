@@ -474,6 +474,18 @@ export function enhanceNativeSpellbook(app, root) {
   if (creativity) {
    const count = creativity.known.length + "/" + creativity.limit;
    addCommands(tools, app, actor.uuid, [[tr("Technique Creativity", "Creatividad técnica") + " · " + count, "configureCreativity"]]);
+   for (const key of ["empowered","seeking"]) {
+    if (!creativity.active?.includes(key)) continue;
+    const active = creativity.armed?.includes(key) ?? false;
+    const text = game.i18n.localize("JJK5E.Creativity."+key);
+    const toggle = command(app,actor.uuid,(active?"✓ ":"")+text,"launchCreativity",[key]);
+    if (!toggle) continue;
+    toggle.setAttribute("aria-pressed",String(active));
+    toggle.title = active ? tr("Cancel the prepared reroll","Cancelar la repetición preparada") :
+     key === "empowered" ? tr("Prepare a damage reroll · 1 CE","Preparar repetición de daño · 1 EM") :
+     tr("Prepare a missed attack reroll · 2 CE","Preparar repetición de ataque fallido · 2 EM");
+    tools.append(toggle);
+   }
    if (creativity.known.length > creativity.limit) tools.append(el("small","",tr("Review choices after level change","Revisa las opciones al cambiar de nivel")));
   }
   panel.append(tools);

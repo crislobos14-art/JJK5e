@@ -41,7 +41,7 @@ export function techniqueShortcuts(actor, engine, selected, creativity = engine?
         .map(key => key && engine.creativityPlanFor(actor, act, key, creativity))
         .filter(Boolean).map(plan => {
           const elemental = plan.key === "transmuted";
-          const preview = engine.combatInteractionActivity(actor, act, elemental ? choices[0].key : plan.key);
+          const preview = engine.combatInteractionActivity(actor, act, elemental ? choices[0].key : plan.key, creativity);
           const total = preview?.cost ?? 0;
           return { ...plan, ...(elemental ? { choices } : {}), total, allowed:!!preview?.allowed,
             affordable: creativity.balance == null || creativity.balance >= total };
