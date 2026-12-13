@@ -47,7 +47,12 @@ async function packItem(pack, id) {
 }
 async function makeActor(name, items = []) {
   const actor = await Actor.implementation.create({ name: `${PREFIX} ${name}`, type: "character" });
-  if (items.length) await actor.createEmbeddedDocuments("Item", items);
+  try {
+    if (items.length) await actor.createEmbeddedDocuments("Item", items);
+  } catch (error) {
+    await actor.delete();
+    throw error;
+  }
   return actor;
 }
 /** An effect applied from a caster's item the way dnd5e 6 on Foundry 14 does it (system.origin, no origin). */
@@ -248,12 +253,24 @@ export async function runBatches(batches = BATCHES) {
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /** Formats a report (pure, tested). */
+export function testCounts(results) {
+  const failed = results.filter(r=>!r.ok).length;
+  const skipped = results.filter(r=>r.ok && r.skipped).length;
+  return {passed:results.length-failed-skipped,failed,skipped};
+}
+export function testEnvironment(world) {
+  if (!world?.modules?.get) return "";
+  const versions = [ID,"midi-qol","dae","times-up","quench"].map(id=>{
+    const mod=world.modules.get(id);
+    return id+" "+(mod?.active ? mod.version ?? "?" : "off");
+  });
+  return ["Foundry "+(world.version??"?"),(world.system?.id??"?")+" "+(world.system?.version??"?"),...versions].join(" · ");
+}
 export function reportHtml(results) {
-  const failed = results.filter((r) => !r.ok);
-  const passed = results.length - failed.length;
+  const {passed,failed,skipped} = testCounts(results);
   const rows = results.map((r) => `<li class="${r.ok ? "pass" : "fail"}">${r.ok ? (r.skipped ? "–" : "✔") : "✘"} ${escHtml(r.title)}`
     + `${r.ok ? "" : `<br><small>${escHtml(r.error)}</small>`}</li>`).join("");
-  return `<h3>JJK5e self-test: ${passed}/${results.length}</h3><ul class="jjk5e-selftest">${rows}</ul>`;
+  return `<h3>JJK5e self-test: ${passed}/${results.length}</h3><p>${failed} failed · ${skipped} skipped</p><p>${escHtml(testEnvironment(globalThis.game))}</p><ul class="jjk5e-selftest">${rows}</ul>`;
 }
 
 /** GM entry point: runs every batch in this world and whispers the report to the GMs. */
@@ -261,11 +278,10 @@ export async function selfTest() {
   if (!isActiveGM()) { ui.notifications?.warn?.("JJK5e: the self-test runs on the active GM."); return null; }
   ui.notifications?.info?.("JJK5e: running the self-test…");
   const results = await runBatches();
-  const failed = results.filter((r) => !r.ok).length;
+  const {passed,failed,skipped} = testCounts(results);
   await ChatMessage.implementation.create({ content: reportHtml(results), whisper: ChatMessage.getWhisperRecipients?.("GM")?.map((u) => u.id) ?? [] });
-  ui.notifications?.[failed ? "error" : "info"]?.(`JJK5e self-test: ${results.length - failed}/${results.length} passed.`);
-  // Leftovers from an interrupted run.
-  for (const a of game.actors?.filter((x) => x.name?.startsWith(PREFIX)) ?? []) await a.delete().catch(() => null);
+  ui.notifications?.[failed ? "error" : skipped ? "warn" : "info"]?.(`JJK5e self-test: ${passed}/${results.length} passed, ${failed} failed, ${skipped} skipped.`);
+  // Batch teardown owns its temporary actors. A matching name is not proof of ownership.
   return results;
 }
 

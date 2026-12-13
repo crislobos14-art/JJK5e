@@ -61,7 +61,7 @@ export function createIntegrations({
     return false;
   }
   function midiDomainGuard(workflow){
-    if((workflow?.targets?.documents??[...(workflow?.targets??[])]).some(tk=>barrierMarkerMeta(tk)))return false;
+    if([...(workflow?.targets?.documents??workflow?.targets??[])].some(tk=>barrierMarkerMeta(tk)))return false;
     if(!midiCEGuard(workflow)) return false;
     excludeDomainWardedTargets(workflow);
     return true;
@@ -136,7 +136,7 @@ export function createIntegrations({
       for (const item of actor.items) for (const e of (item.effects?.size || item.effects?.length) ? item.effects : []) {
         if (!e.flags?.jjk5e?.group || e.disabled) continue;
         const rem = e.duration?.remaining;
-        if (rem !== null && rem !== undefined && rem <= 0) await e.update({ disabled: true });
+        if (e.duration?.expired === true || (rem !== null && rem !== undefined && rem <= 0)) await e.update({ disabled: true });
       }
     }
   }

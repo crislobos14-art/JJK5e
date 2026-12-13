@@ -242,7 +242,8 @@ function saveOutcome(actor, options) {
   const uuids = [actor.uuid, actor.token?.uuid, ...(actor.getActiveTokens?.(false, true) ?? []).map((t) => t?.uuid)].filter(Boolean);
   const outcome = uuids.map((u) => outcomes.get(u)).find(Boolean) ?? null;
   const activity = usage.getAssociatedActivity?.() ?? card.getAssociatedActivity?.();
-  const ability = activity?.save?.ability?.first?.() ?? [...(activity?.save?.ability ?? [])][0] ?? null;
+  const saves = activity?.save?.ability;
+  const ability = typeof saves === "string" ? saves : saves?.first?.() ?? saves?.values?.().next().value ?? null;
   return { outcome, ability };
 }
 
