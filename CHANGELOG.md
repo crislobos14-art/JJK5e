@@ -1,4 +1,8 @@
 # Changelog
+## 2.58.0 - Sealed Ink con navegación por teclado
+- Flechas, Inicio y Fin navegan los controles disponibles. El panel conserva los atajos del navegador y evita restaurar el foco sobre una vista reemplazada.
+- Omite redibujos del HUD durante la edición.
+
 ## 2.57.0 - Progresión de Restricción Celestial y rasgos de EM
 - Sincroniza límites físicos al cambiar de clase y nivel. Al retirar la clase pausa solo los efectos de límite gestionados y conserva las desactivaciones manuales.
 - Actualiza los bonos de característica de EM al cambiar su magnitud y retira los que quedan obsoletos.
