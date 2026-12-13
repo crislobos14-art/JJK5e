@@ -891,3 +891,61 @@
   max-width: 100%;
   min-height: 2rem;
 }
+
+/* Native spell tab only. Keep sheet tools in one row until requested. */
+.jjk-native-spellbook {
+  grid-template-columns: minmax(0,1fr);
+  gap: .22rem;
+  margin-block-end: .3rem;
+}
+.jjk-native-spellbook[data-folded="true"] {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+.jjk-native-spellbook[data-folded="true"] > :not(.jjk-book-head) { display: none !important; }
+.jjk-native-spellbook .jjk-book-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem;
+  padding: .15rem .25rem;
+  border-block-end: 1px solid var(--jjk-edge,currentColor);
+}
+.jjk-native-spellbook .jjk-book-head > :first-child { margin-inline-end: auto; }
+.jjk-native-spellbook .jjk-book-head button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  min-height: 1.55rem;
+  padding: .18rem .45rem;
+  font-size: .8rem;
+  line-height: 1.2;
+  font-weight: 500;
+  text-transform: none;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: inherit;
+}
+.jjk-native-spellbook .jjk-book-head button[aria-expanded] { font-weight: 650; }
+.jjk-native-spellbook .jjk-book-head button[aria-expanded]::before {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  margin-inline-end: .5rem;
+  border: solid var(--jjk-energy,currentColor);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.jjk-native-spellbook .jjk-book-head button[aria-expanded="true"]::before { transform: rotate(45deg); }
+.jjk-native-spellbook .jjk-book-head button:is(:hover,:focus-visible) { border-color: currentColor; }
+.jjk-native-spellbook .jjk-technique-shortcuts > summary { padding: .12rem .25rem; }
+.jjk-native-spellbook .jjk-technique-shortcuts > summary::before { width: 1rem; height: 1rem; }
+.jjk-native-spellbook .jjk-spell-filters { margin: 0; gap: .3rem; }
+.jjk-native-spellbook .jjk-spell-filters :is(input,select,button) { min-height: 1.7rem; height: auto; }
