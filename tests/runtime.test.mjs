@@ -1415,3 +1415,47 @@ test("a soul hit delivered to two actors with shared options is resolved indepen
     assert.equal(fx(target, "soul").flags.jjk5e.soulDamage, 4);
   }
 });
+
+test("Transactional CE: a duplicate invocation delayed in preflight cannot debit again or replace a committed context", async () => {
+  const { actor, J } = await setup({ settings: { transactionalCE: true } });
+  const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Technique", type: "feat",
+    flags: { jjk5e: { ceCosts: { a: 4 } } }, system: { activities: { a: { id: "a" } } } }]);
+  const gates = [];
+  const activity = { id: "a", actor, item, _prepareUsageUpdates: () => new Promise(resolve => gates.push(resolve)) };
+  const usage = { scaling: 0 };
+  let nativeCalls = 0;
+  const execute = () => J.consumeWithCE(async () => { nativeCalls++; return { item: [] }; }, activity, usage, { create: false });
+  const first = execute(), duplicate = execute();
+  assert.equal(gates.length, 2, "both calls reached asynchronous preflight");
+  gates[0]([]);
+  assert.ok(await first);
+  const original = J.ceContext(activity, usage);
+  gates[1]([]);
+  assert.equal(await duplicate, false);
+  assert.equal(nativeCalls, 1);
+  assert.equal(J.poolValue(J.findPool(actor)), 16);
+  assert.equal(J.ceContext(activity, usage), original);
+  assert.equal(J.cePostAllowed(activity, usage), true);
+  assert.equal(J.ceLedger(J.findPool(actor)).length, 1);
+});
+
+test("Transactional CE: a rejected start immediately cancels a provably unstarted reservation", async () => {
+  const { actor, J } = await setup({ settings: { transactionalCE: true } });
+  const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Technique", type: "feat",
+    flags: { jjk5e: { ceCosts: { a: 4 } } }, system: { activities: { a: { id: "a" } } } }]);
+  const pool = J.findPool(actor), update = pool.update.bind(pool);
+  pool.update = async (data, options) => {
+    const ledger = data["flags.jjk5e.ceLedger"];
+    if (ledger?.at(-1)?.state === "reserved" && ledger.at(-1).nativeStarted === false) ledger.at(-1).expires = 0;
+    return update(data, options);
+  };
+  const activity = { id: "a", actor, item }, usage = {};
+  let nativeCalls = 0;
+  try {
+    assert.equal(await J.consumeWithCE(async () => { nativeCalls++; return { item: [] }; }, activity, usage, {}), false);
+    assert.equal(nativeCalls, 0);
+    assert.equal(J.poolValue(pool), 20);
+    assert.equal(J.ceLedger(pool).at(-1).state, "refunded");
+    assert.equal(J.cePending(pool), false);
+  } finally { pool.update = update; }
+});
