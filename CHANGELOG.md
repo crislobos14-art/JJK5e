@@ -1,4 +1,8 @@
 # Changelog
+## 2.74.3 - Técnicas que necesitan al DJ, sin DJ conectado
+- Mismo tipo de fallo que Rain of Light: varias técnicas cobraban la EM y luego no hacían nada si ningún DJ estaba conectado, porque su resultado lo crea el cliente del DJ. Ahora se detienen antes de cobrar con un aviso: clones (Clone, Body Clone y similares), intercambios de Boogie Woogie, Soul Multiplicity (Body Repel e Isómero), absorber un espíritu (Cursed Spirit Manipulation) y Four is a Party.
+- El arreglo de 2.74.2 cubre las 126 actividades del módulo con un radio centrado en el lanzador (dominios, Earthquake, Collapse, Storm Creation, Rain of Light…), no solo Rain of Light.
+
 ## 2.74.2 - Áreas alrededor del lanzador sin DJ conectado (Midi-QOL)
 - **Rain of Light (radio) y otras áreas centradas en ti:** con Midi-QOL y sin DJ conectado, el uso fallaba a mitad con «Could not execute handler 'setupRegion' () as GM». Midi-QOL coloca ese radio y necesita un DJ para engancharlo a tu token. Ahora el módulo lo detiene antes de cobrar nada y explica qué hacer (que el DJ se conecte, o usar la versión en cono o por objetivos). Con un DJ conectado no cambia nada.
 

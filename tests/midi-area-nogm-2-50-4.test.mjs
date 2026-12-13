@@ -30,3 +30,20 @@ test("the use stops in preUseActivity with the message and no CE spent", async (
   assert.match(String(env.notes.at(-1)?.message ?? env.notes.at(-1)), /AreaNeedsGM|connected GM|DJ conectado/);
   assert.equal(J.poolValue(J.findPool(actor)), 10);
 });
+
+test("uses the GM's client finishes (clones, swaps, soul fusion, absorbing) stop before paying with no GM online", async () => {
+  const env = createEnv(); await env.boot(); const J = env.jjk;
+  const all = docs.flatMap((d) => Object.entries(d.system?.activities ?? {}).map(([id, a]) => ({ ...a, id, item: d })));
+  const needs = all.filter((a) => J.techniqueUseNeedsGM(a));
+  const names = new Set(needs.map((a) => a.item.flags?.jjk5e?.technique ?? a.item.name));
+  for (const tech of ["Boogie Woogie", "Idle Transfiguration", "Cursed Spirit Manipulation"]) assert.ok(names.has(tech), tech);
+  assert.ok(needs.some((a) => J.isCloneCreation(a)), "a clone creation");
+  env.game.user.isGM = false;
+  env.game.users.activeGM = null;
+  const sample = needs.find((a) => J.techniqueUseNeedsGM(a) && a.item.flags?.jjk5e?.tokenSwap?.[a.id]);
+  const actor = env.addActor({ name: "Todo", items: [{ name: "Cursed Energy (Sorcerer)", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "10", spent: 0 } } }, structuredClone(sample.item)] });
+  const item = actor.items.find((i) => i.name === sample.item.name);
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity", { ...sample, item, actor }, {}, {}, {}), false);
+  assert.match(String(env.notes.at(-1)?.message ?? env.notes.at(-1)), /TechniqueNeedsGM|connected GM|DJ conectado/);
+  assert.equal(J.poolValue(J.findPool(actor)), 10);
+});

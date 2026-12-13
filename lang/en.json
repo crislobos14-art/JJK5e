@@ -595,7 +595,8 @@
       "SwapWoogie": "JJK 5e: Woogie swaps two targeted creatures with each other (target exactly two). Target one creature to swap with yourself.",
       "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones.",
       "InvalidUse": "{name}: not usable like this right now. Check what the technique needs (an active state such as Ignition, or the CE scaling limit).",
-      "AreaNeedsGM": "{name}: with Midi-QOL, an area centred on you needs a connected GM to place it. Nothing was spent. Ask the GM to connect, or use a version that targets creatures or a cone."
+      "AreaNeedsGM": "{name}: with Midi-QOL, an area centred on you needs a connected GM to place it. Nothing was spent. Ask the GM to connect, or use a version that targets creatures or a cone.",
+      "TechniqueNeedsGM": "{name}: this use needs a connected GM to create or move tokens. Nothing was spent. Ask the GM to connect."
     },
     "Settings": {
       "autoSpendCE": {

@@ -318,3 +318,4 @@ Se conserva la entrada gmTable y la mesa rápida en Combate. La vista de campañ
 ## Áreas instantáneas · [#220](https://github.com/crislobos14-art/JJK5e/issues/220)
 
 El flujo nativo admite la colocación tardía. Con Midi-QOL se conservan las referencias por flujo o tarjeta hasta su resolución. La recuperación de regiones por escena exige la misma tarjeta y actividad. Nunca se eliminan en bloque por nombre o forma. Para restos antiguos, J → Limpiar áreas instantáneas exige selección del GM y una segunda verificación de origen.
+- 2026-12-13 · 2.74.3: un uso cuyo resultado crea el cliente del DJ se detiene antes del pago si no hay DJ conectado (`techniqueUseNeedsGM`).

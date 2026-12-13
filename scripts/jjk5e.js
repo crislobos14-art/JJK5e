@@ -2014,6 +2014,12 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.AreaNeedsGM", { name: activity.item?.name ?? activity.name ?? "" }));
       return false;
     }
+    // The same class of failure inside the module: uses whose result the GM's client makes (clones, swaps, the soul
+    // fusion, absorbing a spirit) used to charge CE and then do nothing with no GM online.
+    if (!game.user?.isGM && !game.users?.activeGM && techniqueUseNeedsGM(activity)) {
+      ui.notifications.warn(t("Notify.TechniqueNeedsGM", { name: activity.item?.name ?? activity.name ?? "" }));
+      return false;
+    }
     const specialActor = activity.actor ?? activity.item?.actor;
     const specialFlags = activity.item?.flags?.jjk5e;
     const allyKey = specialFlags?.allyAlterations?.[activity.id] ??
@@ -6240,6 +6246,13 @@ async function undoObjectTransfig(item) {
   if (f.size !== undefined && f.size !== null) update["system.size"] = f.size;
   await item.update(update);
   return true;
+}
+/** Uses whose effect is made by the GM's client (viaTech) after payment. */
+function techniqueUseNeedsGM(activity) {
+  const id = activity?.id, flags = activity?.item?.flags?.jjk5e;
+  if (!id || !flags) return false;
+  return isCloneCreation(activity) || !!flags.tokenSwap?.[id] || SOUL_FUSION.has(id) || id === SPIRIT_ABSORB || id === SPIRIT_ABSORB_ACTION
+    || (id === FOUR_IS_A_PARTY_SWAP && baseName(activity.item) === "Four is a Party");
 }
 /** Midi-QOL auto-places self-centred radii and needs a GM to attach them (pure on its arguments). */
 function midiNeedsGMForArea(activity, user, activeGM, midiActive) {
