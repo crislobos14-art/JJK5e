@@ -200,6 +200,41 @@ export function organizeNativeItems(app, root) {
 }
 
 const bookState = new WeakMap();
+function bookView(app,actor) {
+ const saved=bookState.get(app);
+ if(saved?.uuid===actor.uuid) return saved;
+ const state={uuid:actor.uuid,query:"",part:"",expanded:{},visible:false};
+ bookState.set(app,state);
+ return state;
+}
+function mountBookHeader(panel,app,actor,count,hasBody) {
+ const state=bookView(app,actor);
+ const header=el("div","jjk-book-head");
+ const label=tr("JJK · Techniques","JJK · Técnicas")+(count?" ("+count+")":"");
+ const toggle=hasBody?button(label,()=>{
+  state.visible=!state.visible;
+  sync();
+ }):el("strong","","JJK");
+ function sync() {
+  const visible=hasBody && state.visible;
+  panel.dataset.folded=String(!visible);
+  if(hasBody)toggle.setAttribute("aria-expanded",String(visible));
+  if(!visible)panel.scrollTop=0;
+ }
+ header.append(toggle);
+ const shortcuts=[
+  ["RCT","openPanel",["body"]],
+  ...(actor.type==="character"?[["Reversals","openReversals"],[tr("Breakthroughs","Avances"),"openBreakthroughs"]]:[])
+ ];
+ for(const [title,method,args] of shortcuts){
+  const control=command(app,actor.uuid,title,method,args);
+  if(!control)continue;
+  control.title=method==="openPanel"?tr("RCT controls","Controles de RCT"):method==="openReversals"?tr("Reversal catalog","Catálogo de Reversals"):title;
+  header.append(control);
+ }
+ sync();
+ panel.append(header);
+}
 const pendingTab = new WeakMap();
 const bookSignatures = new WeakMap();
 
@@ -317,9 +352,7 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
   attack: tr("Attack", "Ataque"), save: tr("Save", "Salvación"), heal: tr("Healing", "Curación"),
   damage: tr("Damage", "Daño"), check: tr("Check", "Prueba"), summon: tr("Summon", "Invocación")
  };
- const saved = bookState.get(app);
- const state = saved?.uuid === actor.uuid ? saved : { uuid: actor.uuid, query: "", part: "", expanded: {} };
- bookState.set(app, state);
+ const state = bookView(app,actor);
  const bar = el("div", "jjk-spell-filters");
  const query = el("input");
  query.type = "search";
@@ -433,6 +466,8 @@ export function enhanceNativeSpellbook(app, root) {
  if (bookSignatures.get(previous) === signature) return;
  const panel = el("section", "jjk-native-spellbook");
  bookSignatures.set(panel, signature);
+ mountBookHeader(panel,app,actor,shortcuts.length,Boolean(canSync || creativity || shortcuts.length ||
+   entries.some(([,items])=>items.length) || storages.length));
  if (canSync || creativity) {
   const tools = el("div", "jjk-workspace-tools");
   if (canSync) addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
@@ -445,18 +480,11 @@ export function enhanceNativeSpellbook(app, root) {
  }
  drawTechniqueShortcuts(panel, previous, app, actor, shortcuts);
  const labels = { rct: tr("Reverse Cursed Technique (RCT)", "Energía inversa (RCT)"), reversals: "Reversals" };
- const commands = {
-  rct: [tr("RCT controls", "Controles de RCT"), "openPanel", ["body"]],
-  reversals: [tr("Reversal catalog", "Catálogo de Reversals"), "openReversals"]
- };
- const hint = {
-  rct: tr("No RCT features learned yet.", "Este personaje aún no ha aprendido rasgos de RCT."),
-  reversals: tr("No Reversals learned yet.", "Este personaje aún no ha aprendido Reversals.")
- };
  for (const [key, items] of entries) {
+  if (!items.length) continue;
   const section = el("details", "jjk-workspace-list");
   section.dataset.section = key;
-  section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? true;
+  section.open = previous?.querySelector(`[data-section="${key}"]`)?.open ?? false;
   section.append(el("summary", "", labels[key]));
   if (items.length) drawItems(section, app, actor, items, (line, item) => {
    for (const row of activities.filter(activity => activity.itemId === item.id)) {
@@ -465,18 +493,14 @@ export function enhanceNativeSpellbook(app, root) {
     line.append(run);
    }
   });
-  if (!sections[key].length) section.append(el("p", "jjk-workspace-muted", hint[key]));
-  if (key === "rct" || actor.type === "character") addCommands(section, app, actor.uuid, [commands[key]]);
-  if (key === "rct" && actor.type === "character") {
-   addCommands(section, app, actor.uuid, [[tr("Breakthroughs", "Avances"), "openBreakthroughs"]]);
-  }
+  if (key==="rct") addCommands(section,app,actor.uuid,[[tr("RCT controls","Controles de RCT"),"openPanel",["body"]]]);
   panel.append(section);
  }
  // Storages kept by a technique (Transfigured Creatures, cursed spirits): in the spells tab, next to its spells.
  for (const store of storages) {
   const section = el("details", "jjk-workspace-list jjk-technique-storage");
   section.dataset.section = store.key;
-  section.open = previous?.querySelector(`[data-section="${store.key}"]`)?.open ?? true;
+  section.open = previous?.querySelector(`[data-section="${store.key}"]`)?.open ?? false;
   const title = store.key === "transfig" ? tr("Transfigured creatures", "Criaturas transfiguradas") : tr("Cursed spirits", "Espíritus malditos");
   section.append(el("summary", "", `${title} · ${store.count}${store.cap !== null ? ` / ${store.cap}` : ""}`));
   section.append(el("p", "jjk-workspace-muted", store.key === "transfig"

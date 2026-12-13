@@ -896,3 +896,26 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
 .jjk5e-career .jjk-work-summary button { width: auto; min-height: 2rem; }
 .jjk5e-career .jjk-work-summary strong { color: var(--jjk-bone, currentColor); font-size: 1.25rem; }
 .jjk5e-career .jjk-income small { flex: 1 1 100%; }
+
+/* GM dashboard */
+.jjk5e-gm-table-app { max-width: 98vw; max-height: 94vh; }
+.jjk5e-gm-table-app .window-content { min-height: 0; overflow: auto; }
+.jjk-dashboard { display: flex; flex-direction: column; gap: .7rem; height: 100%; min-height: 0; }
+.jjk-dashboard :is(nav,.jjk-dash-tools,.jjk-dash-stats,footer,article header) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; flex: none;
+}
+.jjk-dashboard nav { border-bottom: 1px solid currentColor; padding-bottom: .55rem; }
+.jjk-dashboard button { flex: 0 1 auto; width: auto; height: auto; white-space: normal; min-height: 2rem; line-height: 1.25; padding: .35rem .6rem; }
+.jjk-dashboard button[aria-pressed="true"] { background: #50336d; color: #fff; border-color: #c6a3ed; box-shadow: inset 0 -3px #dfbc76; }
+.jjk-dashboard :is(input,button):focus-visible { outline: 2px solid #d49d45; outline-offset: 2px; }
+.jjk-dashboard .jjk-dash-tools input { flex: 1 1 14rem; min-width: 0; }
+.jjk-dashboard .jjk-dash-scroll { overflow: auto; flex: 1; min-height: 10rem; scrollbar-gutter: stable; }
+.jjk-dashboard .jjk-dash-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr)); padding: .25rem; }
+.jjk-dashboard .jjk-dash-card { display: flex; flex-direction: column; min-width: 0; padding: .85rem; gap: .65rem; overflow-wrap: anywhere;
+  background: color-mix(in srgb, currentColor 4%, transparent); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-top: 3px solid #9071b0; border-radius: .45rem; }
+.jjk-dashboard .jjk-dash-card header { justify-content: space-between; font-size: 1.08em; }
+.jjk-dashboard .jjk-dash-stats span { padding: .28rem .45rem; border-radius: .25rem; background: color-mix(in srgb, currentColor 9%, transparent); font-variant-numeric: tabular-nums; }
+.jjk-dashboard .jjk-dash-card ul { margin: 0; padding-inline-start: 1.15rem; }
+.jjk-dashboard .jjk-dash-card li { margin-block: .25rem; }
+.jjk-dashboard .jjk-dash-card > footer { margin-top: auto; }
+.jjk-dashboard .jjk-dash-mission footer { margin-top: .4rem; }
