@@ -1,4 +1,7 @@
 # Changelog
+## 2.67.0 - Votos vinculantes y condiciones compuestas
+- Un objetivo ausente, una referencia sin resolver o PG desconocidos no activan consecuencias por negación. Se validan grupos, comparaciones y eventos antes de aplicar las reglas del voto.
+
 ## 2.66.0 - Fusiones y registro de invocaciones
 - Totality admite tres formatos de salvación y evita repetir rasgos heredados con nombre alternativo. Abyss valida vida, tamaño y coste. La reparación vuelve a comprobar la identidad antes de retirar tokens o registros.
 
