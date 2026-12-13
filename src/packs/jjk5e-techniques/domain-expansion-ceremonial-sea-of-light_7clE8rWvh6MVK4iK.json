@@ -123,7 +123,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -172,7 +174,8 @@
    "spellFrom": "feat",
    "automationNotes": "Also roll Flower Field's WIS save for everyone; you gain half the damage as temporary CE.",
    "automation": "automated",
-   "rev": "181fcc32ea"
+   "rev": "716652f9a7",
+   "domainSign": true
   }
  },
  "folder": "iWhpioZs4gSAxzA7",

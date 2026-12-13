@@ -138,7 +138,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -186,10 +188,11 @@
    "domainActivity": "6UWJphRcFFcWOqeO",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6806d51180",
+   "rev": "a1e8e1b30f",
    "burnoutAllows": [
     "Granite Blast"
-   ]
+   ],
+   "domainSign": true
   }
  },
  "folder": "jTg0Bf76dJeyMkqJ",

@@ -146,9 +146,9 @@
    "supply": 0
   },
   "activation": {
-   "type": "action",
-   "value": 1,
-   "condition": "",
+   "type": "special",
+   "value": null,
+   "condition": "Full-turn action (Action + Bonus Action + Movement)",
    "override": true
   },
   "duration": {
@@ -182,7 +182,16 @@
    },
    "automationNotes": "Soul save DC should use the dead humanoid's prof + CHA: edit the formula.",
    "automation": "automated",
-   "rev": "00287c033a"
+   "rev": "969646883e",
+   "activityComponents": {
+    "yn7JrUsDc5H8JdGr": {
+     "properties": [
+      "material"
+     ],
+     "material": "Small sample from the deceased",
+     "consumed": true
+    }
+   }
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

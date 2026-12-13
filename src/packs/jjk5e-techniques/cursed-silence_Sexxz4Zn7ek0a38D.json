@@ -57,7 +57,10 @@
      "override": true
     },
     "duration": {
-     "units": "inst"
+     "units": "minute",
+     "value": "10",
+     "override": true,
+     "concentration": true
     },
     "effects": [
      {
@@ -146,7 +149,15 @@
     ]
    },
    "automation": "automated",
-   "rev": "bdf1975974"
+   "rev": "e726be1894",
+   "activityComponents": {
+    "M78rbnTh6yG7lnkv": {
+     "properties": [
+      "vocal",
+      "somatic"
+     ]
+    }
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

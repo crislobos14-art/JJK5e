@@ -114,7 +114,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -163,7 +165,8 @@
    "spellFrom": "feat",
    "automationNotes": "Love Hands auto-hit; creatures auto-fail grapple/shove contests and saves forced by the hands.",
    "automation": "automated",
-   "rev": "b1280ae3bf"
+   "rev": "3360b47408",
+   "domainSign": true
   }
  },
  "effects": [

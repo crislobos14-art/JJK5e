@@ -110,7 +110,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -159,7 +161,8 @@
    "spellFrom": "feat",
    "automationNotes": "Sight lost = blinded. CE check at end of its turn to recover. Inverse is free and unlimited in the domain.",
    "automation": "automated",
-   "rev": "b5e674cad9"
+   "rev": "20381fb7df",
+   "domainSign": true
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

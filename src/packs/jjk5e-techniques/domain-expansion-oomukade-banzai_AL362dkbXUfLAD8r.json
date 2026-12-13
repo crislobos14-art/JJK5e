@@ -168,7 +168,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -216,7 +218,8 @@
    "domainActivity": "vrBtWoQkyKsrjjDL",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b4aa9004c4"
+   "rev": "920a454ff3",
+   "domainSign": true
   }
  },
  "effects": [

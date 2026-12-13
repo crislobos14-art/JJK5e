@@ -2,6 +2,23 @@
  * Pure, side-effect-free mechanics used by JJK 5e.
  * No Foundry globals: these functions can be tested in Node and reused by the VTT.
  */
+/** Native properties for one activity. Keep table-specific vows, even on a component-free base spell. */
+export function techniqueComponents(item, activity) {
+  const flags = item.flags?.jjk5e ?? {};
+  const id = activity.id ?? activity._id;
+  const specific = flags.activityComponents?.[id];
+  const properties = new Set(item.system.properties ?? []);
+  if (flags.domainSign && id && id !== flags.domainActivity) properties.delete("somatic");
+  for (const key of specific?.properties ?? []) properties.add(key);
+  const duration = activity.duration?.override ? activity.duration : item.system.duration ?? activity.duration;
+  if (duration?.concentration) properties.add("concentration");
+  else if (activity.duration?.override) properties.delete("concentration");
+  const materials = item.system.materials ?? {};
+  const material = properties.has("material") ? materials.value || specific?.material || "" : "";
+  const consumed = properties.has("material") && Boolean(materials.value ? materials.consumed : specific?.consumed ?? materials.consumed);
+  return { properties, duration, material, consumed, exempt: !!specific?.none };
+}
+
 export const finiteNonNegative = (value) =>
   Number.isFinite(Number(value)) && Number(value) >= 0;
 

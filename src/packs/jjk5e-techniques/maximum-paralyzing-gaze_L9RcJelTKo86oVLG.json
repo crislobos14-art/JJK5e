@@ -48,8 +48,9 @@
      "override": true
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "spec",
+     "override": true,
+     "concentration": true
     },
     "save": {
      "ability": [
@@ -128,7 +129,7 @@
    "override": true
   },
   "duration": {
-   "units": "inst"
+   "units": "spec"
   },
   "range": {
    "value": "120",
@@ -155,7 +156,7 @@
    "spellFrom": "feat",
    "automationNotes": "Concentration. Escape check: your eyes take 2 per point it beats your DC. Eye HP = ½ max HP.",
    "automation": "automated",
-   "rev": "e1c433f357"
+   "rev": "38eecf20ee"
   }
  },
  "effects": [

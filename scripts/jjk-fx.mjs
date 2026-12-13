@@ -699,7 +699,12 @@ async function writeDomainFloor(zone, deleted, { keep = false }) {
         eff.loopProperty?.("sprite", "scale.y", { from: 0.98, to: 1.02, duration: l.pulse, pingPong: true }); }
     }
     await seq.play();
-  } catch (err) { console.warn(`${ID} | domain floor`, err); }
+    // The closing hook may be missed while Sequencer loads the persistent layers.
+    if (!zoneExists(zone.parent, zone.id)) await endNamed(layers, sceneId);
+  } catch (err) {
+    await endNamed(layers, sceneId);
+    console.warn(`${ID} | domain floor`, err);
+  }
 }
 
 /** Where two clashing domains meet and the colour of each side (pure, tested). */
@@ -821,7 +826,7 @@ export async function sweepBackdrops(scenes = game.scenes ?? []) {
   let n = 0;
   for (const scene of scenes) {
     const orphans = ownBackdrops(scene).filter((d) => !zoneExists(scene, d.flags[ID].domainBackdrop));
-    sweepFloors(scene);
+    await sweepFloors(scene);
     if (!orphans.length) continue;
     try { await scene.deleteEmbeddedDocuments("Drawing", orphans.map((d) => d.id)); n += orphans.length; } catch { /* */ }
   }
@@ -829,7 +834,7 @@ export async function sweepBackdrops(scenes = game.scenes ?? []) {
 }
 
 /** Persistent floor/clash animations whose zone or clash is gone (a close lost while the GM was offline). */
-function sweepFloors(scene) {
+async function sweepFloors(scene) {
   const mgr = effectManager();
   if (!mgr?.getEffects) return;
   let effects = [];
@@ -841,7 +846,7 @@ function sweepFloors(scene) {
     if (floor && !zoneExists(scene, floor[1])) stale.push(name);
     else if (name.startsWith("jjk5e-domain-clash-")) stale.push(name); // 2.29.0–2.29.3 left a persistent crack
   }
-  endNamed([...new Set(stale)], scene.id);
+  await endNamed([...new Set(stale)], scene.id);
 }
 
 /* ------------------------------------------------------------------ backdrop picker (panel button) */
@@ -928,9 +933,12 @@ Hooks.once("ready", () => {
   // Redraw existing floors on entry. A clash cinematic only plays at the moment the rules register the clash.
   Hooks.on("canvasReady", (cv) => {
     if (!isActiveGM() || !cv?.scene) return;
-    setTimeout(() => {
+    const scene = cv.scene;
+    setTimeout(async () => {
       try {
-        sweepFloors(cv.scene);
+        if (scene !== cv.scene || !isActiveGM()) return;
+        await sweepFloors(scene);
+        if (scene !== cv.scene || !isActiveGM()) return;
         for (const zone of [...(cv.scene.regions ?? []), ...(cv.scene.templates ?? [])]) syncDomainFloor(zone, false, { keep: true }).catch(() => null);
       } catch (err) { console.warn(`${ID} | floor sync`, err); }
     }, 1500);

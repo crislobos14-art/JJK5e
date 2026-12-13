@@ -45,10 +45,10 @@
      "override": true
     },
     "duration": {
-     "value": "1",
      "units": "minute",
-     "concentration": false,
-     "override": true
+     "value": "1",
+     "override": true,
+     "concentration": true
     },
     "effects": [
      {
@@ -84,8 +84,8 @@
    "override": true
   },
   "duration": {
-   "value": "1",
-   "units": "minute"
+   "units": "minute",
+   "value": "1"
   },
   "range": {
    "units": "self",
@@ -103,7 +103,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6b28bd04db"
+   "rev": "6ace1a198f"
   }
  },
  "folder": "sHIaW6mkEHmwduDu",

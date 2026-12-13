@@ -16,7 +16,7 @@ export const FEATURE_GROUPS = [
   ["ce", "fas fa-droplet", ["autoSpendCE", "transactionalCE", "ceChat", "ceResource", "privateCE", "playerGMRequests", "ceMeter", "npcQuick",
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
-    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer"]],
+    "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "transfigAtZero"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
     "diceColors"]],
@@ -132,6 +132,33 @@ async function applyChanges(changes) {
 }
 
 /* ---- health checks (each finds one kind of problem and, when it can, fixes it) ---- */
+/** Read only the optional modules declared in this installed manifest. */
+export function moduleInventory(recommendations, modules) {
+  const rows = [];
+  for (const { id, compatibility } of recommendations?.values?.() ?? []) {
+    const mod = modules.get(id);
+    const minimum = compatibility?.minimum;
+    const version = mod?.version;
+    rows.push({ id, version, minimum, verified: compatibility?.verified,
+      status: !mod ? "Missing" : mod.active ? "Active" : "Inactive",
+      below: Boolean(minimum && /^\d/.test(version) && !versionAtLeast(version, minimum)) });
+  }
+  return rows;
+}
+
+function optionalModules() {
+  const rows = moduleInventory(game.modules.get(ID)?.relationships?.recommends, game.modules);
+  if (!rows.length) return "";
+  return `<details><summary>${t("Health.Optional")} (${rows.filter(r => r.status === "Active").length}/${rows.length})</summary>
+    <ul class="jjk-health-list">${rows.map(r => {
+      const details = [t("Health." + r.status), r.version,
+        r.minimum && t("Health.Minimum") + " " + r.minimum,
+        r.verified && t("Health.Verified") + " " + r.verified,
+        r.below && t("Health.Below")].filter(Boolean).map(esc).join(" · ");
+      return `<li class="jjk-health-row ${r.below ? "warn" : "info"}"><div><strong>${esc(r.id)}</strong><p>${details}</p></div></li>`;
+    }).join("")}</ul></details>`;
+}
+
 async function healthChecks() {
   const rows = compatibilityIssues(environment()).map((i) => ({ id: i.id, severity: i.severity,
     title: t(`Health.Issue.${i.id}.Title`), detail: t(`Health.Issue.${i.id}.Detail`, Object.fromEntries(Object.entries(i.data ?? {}).map(([k, v]) => [k, esc(v)]))),
@@ -203,6 +230,15 @@ function makeApps() {
           catch (err) { console.error(`${ID} | health fix`, err); ui.notifications.error(t("Health.FixFailed")); }
           this.render();
         },
+        table: async function () {
+          if (!game.user.isGM) return;
+          const ok = await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:t("Table.Apply")},
+            content:"<p>"+esc(t("Table.Hint"))+"</p>",rejectClose:false});
+          if (!ok) return;
+          try { await (await import("./jjk-table.mjs")).applyTable(); }
+          catch (err) { console.error(ID,err); ui.notifications.error(t("Health.FixFailed")); }
+          this.render();
+        },
         recheck: function () { this.render(); },
         setup: function () { openSetup(); }
       }
@@ -215,7 +251,8 @@ function makeApps() {
           <div><strong>${esc(r.title)}</strong><p>${r.detail}</p></div>
           ${r.fix ? `<button type="button" data-action="fix" data-index="${i}">${esc(r.fix.label)}</button>` : ""}</li>`).join("")
         : `<li class="jjk-health-row ok"><i class="fas fa-circle-check" aria-hidden="true"></i><div><strong>${t("Health.AllGood")}</strong><p>${t("Health.AllGoodHint")}</p></div></li>`;
-      return `<section class="jjk-panel jjk-health"><ul class="jjk-health-list" aria-live="polite">${list}</ul>
+      return `<section class="jjk-panel jjk-health"><ul class="jjk-health-list" aria-live="polite">${list}</ul>${optionalModules()}
+        <button type="button" data-action="table">${t("Table.Setup")}</button>
         <footer class="btns"><button type="button" data-action="setup"><i class="fas fa-sliders"></i> ${t("Setup.Title")}</button>
         <button type="button" class="jjk-primary" data-action="recheck"><i class="fas fa-rotate"></i> ${t("Health.Recheck")}</button></footer></section>`;
     }

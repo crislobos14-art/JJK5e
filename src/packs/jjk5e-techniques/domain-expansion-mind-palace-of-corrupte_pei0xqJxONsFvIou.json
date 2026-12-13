@@ -124,7 +124,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -173,7 +175,8 @@
    "spellFrom": "feat",
    "automationNotes": "Everyone is under Decay; your Rot HP costs can be paid by other creatures in the domain.",
    "automation": "automated",
-   "rev": "3bb26242c4"
+   "rev": "a108226d55",
+   "domainSign": true
   }
  },
  "folder": "TOdSvSBhuENKcEJX",

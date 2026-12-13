@@ -105,7 +105,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -154,7 +156,8 @@
    "spellFrom": "feat",
    "automationNotes": "Initiative 20: mark any creatures with your stars (use the mark activities, free).",
    "automation": "automated",
-   "rev": "4e0eb808d0"
+   "rev": "9636ef11a0",
+   "domainSign": true
   }
  },
  "folder": "wSkJnhi22IbLpEbi",

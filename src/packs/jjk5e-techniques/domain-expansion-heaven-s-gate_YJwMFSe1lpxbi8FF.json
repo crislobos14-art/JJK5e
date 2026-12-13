@@ -124,7 +124,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -173,7 +175,8 @@
    "spellFrom": "feat",
    "automationNotes": "Hostiles without fly speed are falling throughout (20d6 max = 120).",
    "automation": "automated",
-   "rev": "0efbb101f7"
+   "rev": "3f191a7f78",
+   "domainSign": true
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

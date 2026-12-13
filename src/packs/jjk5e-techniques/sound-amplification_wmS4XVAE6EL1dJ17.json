@@ -218,7 +218,15 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "122c6e852e"
+   "rev": "8e2f1a3914",
+   "activityComponents": {
+    "CdEOvhfEdsw1Axiq": {
+     "properties": [
+      "material"
+     ],
+     "material": "Held instrument with proficiency"
+    }
+   }
   }
  },
  "folder": "vosb36eMO9PhuX42",

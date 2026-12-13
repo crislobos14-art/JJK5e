@@ -124,7 +124,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -173,7 +175,8 @@
    "spellFrom": "feat",
    "automationNotes": "A creature that dies in the domain becomes an extra Insect Swarm (doesn't count against the limit).",
    "automation": "automated",
-   "rev": "ae11a3c31e"
+   "rev": "82f8b74cf1",
+   "domainSign": true
   }
  },
  "folder": "THumTyfrAaZo0XzQ",

@@ -109,7 +109,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -158,7 +160,8 @@
    "spellFrom": "feat",
    "automationNotes": "No upkeep; auto-succeed the soul save; seance techniques get the guaranteed hit. Body part need only be held.",
    "automation": "automated",
-   "rev": "79fd6498ac"
+   "rev": "4f7074ea3b",
+   "domainSign": true
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

@@ -113,7 +113,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -162,7 +164,8 @@
    "spellFrom": "feat",
    "automationNotes": "Your Reversion attack rerolls are guaranteed hits; chosen creatures get Reversion's base effect.",
    "automation": "automated",
-   "rev": "58a71d5cca"
+   "rev": "09c58fb199",
+   "domainSign": true
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

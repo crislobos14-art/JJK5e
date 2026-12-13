@@ -112,7 +112,13 @@
       "_id": "c5pF6cnMduVGNKpm",
       "onSave": false
      }
-    ]
+    ],
+    "duration": {
+     "units": "hour",
+     "value": "1",
+     "override": true,
+     "concentration": true
+    }
    }
   },
   "uses": {
@@ -125,7 +131,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "concentration"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -139,7 +147,8 @@
    "override": true
   },
   "duration": {
-   "units": "inst"
+   "units": "hour",
+   "value": "1"
   },
   "range": {
    "units": "self",
@@ -157,7 +166,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "534db3d520"
+   "rev": "ff58ef149a"
   }
  },
  "effects": [

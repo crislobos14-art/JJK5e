@@ -112,7 +112,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -161,12 +163,13 @@
    "spellFrom": "feat",
    "automationNotes": "Automated: Recreation and Contractual Control cost no CE while your domain is open.",
    "automation": "automated",
-   "rev": "fa5e22c41a",
+   "rev": "3eeb51be8f",
    "freeInDomain": [
     "Recreation",
     "Contractual Control",
     "Quick Spender"
-   ]
+   ],
+   "domainSign": true
   }
  },
  "folder": "1Ch8dLVYSEvwWjZr",

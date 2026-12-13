@@ -166,7 +166,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -215,7 +217,8 @@
    "spellFrom": "feat",
    "automationNotes": "Bite damage uses 4d10 piercing as a stand-in; use the Yamata no Orochi stat block's bite if you have it.",
    "automation": "automated",
-   "rev": "fc02a045a3"
+   "rev": "224d2959a0",
+   "domainSign": true
   }
  },
  "folder": "DMcMPNJMAkcTYNF8",

@@ -200,9 +200,11 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "material"
+  ],
   "materials": {
-   "value": "",
+   "value": "Hammer and nails",
    "consumed": false,
    "cost": 0,
    "supply": 0
@@ -234,7 +236,7 @@
    "spellFrom": "feat",
    "automationNotes": "Nails are counted in the JJK panel (24 to start): each nail attack spends one. 6th: DC 10 DEX to recover a nail by touch (+1 in the panel).",
    "automation": "automated",
-   "rev": "f0638ca0de",
+   "rev": "e933caa8fd",
    "trackerUse": {
     "fQhKGcKWsr5KPuJW": {
      "tracker": "nails",

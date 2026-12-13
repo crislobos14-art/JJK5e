@@ -139,7 +139,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -192,7 +194,8 @@
    },
    "automationNotes": "Unlimited clones inside the domain; clone attacks get the domain sure-hit. Delete domain clones when it ends.",
    "automation": "automated",
-   "rev": "c8953eea8b"
+   "rev": "6d39b3e3c8",
+   "domainSign": true
   }
  },
  "folder": "FD3rp7a4OW9fKrOc",

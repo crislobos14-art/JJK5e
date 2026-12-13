@@ -57,7 +57,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "vocal"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -87,7 +89,7 @@
    "spellFrom": "feat",
    "automationNotes": "Choose a word and use it as a bonus action or reaction. The choice resets after a long rest.",
    "automation": "automated",
-   "rev": "9bac29a0dd"
+   "rev": "cf406c7578"
   }
  },
  "folder": "hKdstL12BA2dMsHA",

@@ -42,8 +42,10 @@
      "spellSlot": false
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "minute",
+     "value": "1",
+     "override": true,
+     "concentration": true
     },
     "range": {
      "value": "30",
@@ -72,7 +74,7 @@
    "technique": "Seance",
    "level": 6,
    "automation": "automated",
-   "rev": "4720218ed2"
+   "rev": "22207b7ef3"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

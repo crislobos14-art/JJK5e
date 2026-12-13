@@ -197,3 +197,19 @@ test("M1: fusing 3 of 5 leaves 2 and adds 1d8 (5d8); fusing 1 is refused before 
   assert.deepEqual([...second.rolls[0].parts], ["2d8"]);
   assert.equal(caster.getFlag("jjk5e", "soulFusionDamage"), undefined, "pool spent");
 });
+
+test("optional 0 HP rule accepts PCs and NPCs without copying private notes or requiring a kill card", async () => {
+  const {env, J, caster} = await setup({transfigAtZero:true,transfigOffer:false});
+  for (const type of ["character","npc"]) {
+    const target = victim(env,0,{type});
+    target.system.details.biography = {value:"private"};
+    const r = await J.GM_EXTRA.transfigureTarget({actorUuid:caster.uuid,targetUuid:target.uuid,recovery:true});
+    assert.equal(r.ok,true,r.reason);
+    const copy = env.game.actors.find(a=>a.flags.jjk5e?.transfigured?.target === target.uuid);
+    assert.equal(copy.type,"npc");
+    assert.equal(copy.system.details.biography,undefined);
+    assert.equal(target.system.attributes.hp.value,0);
+    assert.equal(copy.system.attributes.hp.value,40);
+  }
+  assert.equal((await J.GM_EXTRA.transfigureTarget({actorUuid:caster.uuid,targetUuid:victim(env,1).uuid})).ok,false);
+});

@@ -125,7 +125,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -174,7 +176,8 @@
    "spellFrom": "feat",
    "automationNotes": "Any Areal Transmute may be chosen instead; Transmute Self works on willing creatures in the domain.",
    "automation": "automated",
-   "rev": "ad5aee07d6"
+   "rev": "cc6423b4c3",
+   "domainSign": true
   }
  },
  "folder": "mZ3PzIRAkGl7SSou",

@@ -235,7 +235,9 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
  const save = row.saves.length ? row.saves.map(k => game.i18n.lang.startsWith("es") ?
   ({ str:"FUE", dex:"DES", con:"CON", int:"INT", wis:"SAB", cha:"CAR" })[k] ?? k : k.toUpperCase()).join("/") : "";
  const dc = row.dc ? tr("DC ", "CD ") + row.dc : "";
- const meta = [level, labels[row.kind], types[row.type], save, dc, range, long, row.area, cost].filter(Boolean).join(" · ");
+ const unit = { round: tr("rd", "as."), turn: tr("turn", "turno"), minute: "min", hour: "h", day: tr("d", "día") }[row.duration];
+ const duration = unit && row.durationValue ? row.durationValue + " " + unit : "";
+ const meta = [level, labels[row.kind], types[row.type], save, dc, range, long, row.area, duration, cost].filter(Boolean).join(" · ");
  const titleText = row.name === row.itemName ? row.name : row.itemName + " · " + row.name;
  description.append(el("strong", "", titleText), el("small", "", meta));
  if (row.parts.length) {
@@ -244,7 +246,10 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   description.append(badges);
  }
  const material = game.i18n.lang.startsWith("es") ?
-  ({ "Cursed core":"Núcleo maldito", "Straw doll with a sample":"Muñeco de paja con muestra" })[row.material] ?? row.material : row.material;
+  ({ "Cursed core":"Núcleo maldito", "Straw doll with a sample":"Muñeco de paja con muestra",
+     "Held instrument with proficiency":"Instrumento en mano con el que tengas competencia",
+     "Small sample from the deceased":"Muestra del difunto", "Clay ziggurat":"Zigurat de arcilla",
+     "One nail":"Un clavo", "Hammer and nails":"Martillo y clavos" })[row.material] ?? row.material : row.material;
  if (material || row.consumed) description.append(el("small", "", [material,
   row.consumed && tr("Consumed", "Se consume")].filter(Boolean).join(" · ")));
  const creatures = row.profiles.map(p => p.count + " × " + p.name).join(" · ");
@@ -260,6 +265,21 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   run.disabled = !row.allowed;
   run.setAttribute("aria-label", run.textContent + " · " + titleText);
   line.append(run);
+  for (const plan of row.creative ?? []) {
+   const label = plan.key === "subtle" ? tr("Subtle", "Sutil") :
+    plan.key === "quickened" ? tr("Quickened · Bonus action","Acelerada · Acción adicional") :
+    plan.key === "extended" ? [tr("Extended","Prolongada"),plan.value,{minute:"min",hour:"h",round:tr("rd","as.")}[plan.units]].join(" ") :
+    [tr("Distant","Distante"), plan.value, plan.units].join(" ");
+   const modified = button(label + " · " + plan.total + (row.variable ? "+ " : " ") + energy,
+    event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event, modification:plan.key })));
+   modified.disabled = !plan.allowed || !plan.affordable;
+   modified.classList.add("jjk-modified-cast");
+   modified.setAttribute("aria-label", modified.textContent + " · " + titleText);
+   modified.title = !plan.affordable ? tr("Not enough energy", "Energía insuficiente") :
+    plan.key === "subtle" ? tr("Omit V and S for this cast", "Omitir V y S en este lanzamiento") :
+    plan.key === "distant" ? tr("Extend range for this cast", "Ampliar el alcance de este lanzamiento") : label;
+   line.append(modified);
+  }
  }
  return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material].join(" ")) };
 }
@@ -268,7 +288,8 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
  if (!rows.length) return;
  const parts = {
   vocal: tr("V · Verbal", "V · Verbal"), somatic: tr("S · Somatic", "S · Somático"),
-  material: tr("M · Material", "M · Material"), concentration: tr("C · Concentration", "C · Concentración")
+  material: tr("M · Material", "M · Material"), concentration: tr("C · Concentration", "C · Concentración"),
+  ritual: tr("R · Ritual", "R · Ritual"), none: tr("No V/S/M", "Sin V/S/M")
  };
  const labels = {
   action: tr("Action", "Acción"), bonus: tr("Bonus action", "Acción adicional"),
@@ -379,7 +400,8 @@ export function enhanceNativeSpellbook(app, root) {
  }
  const innate = spells.querySelector('.items-section[data-method="technique"]');
  const visibleInnate = new Set(Array.from(innate?.querySelectorAll("li.item[data-item-id]") ?? [], row => row.dataset.itemId));
- const shortcuts = techniqueShortcuts(actor, api(), techniqueSpells);
+ const creativity = api()?.creativityState?.(actor) ?? null;
+ const shortcuts = techniqueShortcuts(actor, api(), techniqueSpells, creativity);
  for (const row of shortcuts) if (row.reversal) visibleInnate.add(row.itemId);
  const entries = Object.entries(sections)
   .filter(([key]) => key !== "summons")
@@ -389,14 +411,19 @@ export function enhanceNativeSpellbook(app, root) {
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
  const storages = api()?.techniqueStorages?.(actor) ?? [];
- const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, shortcuts, activities, storages, ...entries.map(([key, items]) =>
+ const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, creativity, shortcuts, activities, storages, ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
  if (bookSignatures.get(previous) === signature) return;
  const panel = el("section", "jjk-native-spellbook");
  bookSignatures.set(panel, signature);
- if (canSync) {
+ if (canSync || creativity) {
   const tools = el("div", "jjk-workspace-tools");
-  addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
+  if (canSync) addCommands(tools, app, actor.uuid, [[tr("Sync technique", "Sincronizar técnica"), "syncTechniqueNow"]]);
+  if (creativity) {
+   const count = creativity.known.length + "/" + creativity.limit;
+   addCommands(tools, app, actor.uuid, [[tr("Technique Creativity", "Creatividad técnica") + " · " + count, "configureCreativity"]]);
+   if (creativity.known.length > creativity.limit) tools.append(el("small","",tr("Review choices after level change","Revisa las opciones al cambiar de nivel")));
+  }
   panel.append(tools);
  }
  drawTechniqueShortcuts(panel, previous, app, actor, shortcuts);

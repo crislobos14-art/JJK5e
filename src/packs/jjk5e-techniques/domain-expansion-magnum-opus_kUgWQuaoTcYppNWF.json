@@ -106,7 +106,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -155,7 +157,8 @@
    "spellFrom": "feat",
    "automationNotes": "Domain = your subspace; Ink Shikigami and traps hit automatically.",
    "automation": "automated",
-   "rev": "98a632cf64"
+   "rev": "a66f382979",
+   "domainSign": true
   }
  },
  "folder": "epKj1Q5Dq7LYHOJd",

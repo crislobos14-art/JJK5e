@@ -124,7 +124,9 @@
   "method": "technique",
   "prepared": 1,
   "ability": "",
-  "properties": [],
+  "properties": [
+   "somatic"
+  ],
   "materials": {
    "value": "",
    "consumed": false,
@@ -173,7 +175,8 @@
    "spellFrom": "feat",
    "automationNotes": "Difficult terrain for everyone but you.",
    "automation": "automated",
-   "rev": "d9f1ce5dfd"
+   "rev": "adcdbf90d2",
+   "domainSign": true
   }
  },
  "folder": "gqEhAM7a9IFAzEwy",

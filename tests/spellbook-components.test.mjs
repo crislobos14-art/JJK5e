@@ -141,9 +141,81 @@ test("Every innate spell and each native variant appears once, including reversa
     for (const row of rows) {
       if (row.summon) { summons++; assert.ok(row.profiles.length,source.name); }
       if (row.domain || row.kind === "reaction") assert.equal(row.direct,false);
-      if (source.system.properties.includes("concentration")) assert.ok(row.parts.includes("concentration"));
+      const duration = source.system.activities[row.id]?.duration;
+      const expected = duration?.override ? !!duration.concentration : source.system.properties.includes("concentration");
+      assert.equal(row.parts.includes("concentration"), expected, source.name + " " + row.name);
     }
   }
   assert.deepEqual(env.errors,[]);
   t.diagnostic(JSON.stringify({spells:spells.length,activities,passives,summons}));
+});
+
+test("all 77 domains require a hand sign only on expansion, independently of follow-up saves", () => {
+  const domains = docs.filter(x => x.flags.jjk5e.domainActivity);
+  assert.equal(domains.length, 77);
+  for (const item of domains) {
+    const opening = item.flags.jjk5e.domainActivity;
+    const act = item.system.activities[opening];
+    assert.equal(act.target.template.size, "175", item.name);
+    assert.equal(act.target.template.type, "radius");
+    for (const a of Object.values(item.system.activities)) {
+      assert.equal(spellDetails(item, a).parts.includes("somatic"), a._id === opening, item.name);
+    }
+  }
+});
+
+test("explicit exemptions, conditional materials and concentration belong to the correct activation", () => {
+  const harmony = spell("Harmony");
+  const [locate, tongues, animals] = Object.values(harmony.system.activities).map(a => spellDetails(harmony, a));
+  assert.deepEqual(locate.parts, ["concentration", "none"]);
+  assert.equal(matchesParts(locate.parts, "unspecified"), false);
+  assert.deepEqual(tongues.parts, ["vocal", "material"]);
+  assert.equal(tongues.rangeUnit, "touch");
+  assert.deepEqual(animals.parts, ["vocal", "somatic"]);
+  assert.equal(animals.durationValue, "10");
+  assert.equal(animals.duration, "minute");
+  const seance = spell("Seance");
+  assert.deepEqual(Object.values(seance.system.activities).map(a => spellDetails(seance,a).consumed), [true,false]);
+  assert.deepEqual(parts(spell("Sound Amplification")), [["material"],[]]);
+  for (const name of ["Gravity Field","Madness Inducement","Maximum: Epic Solo"])
+    assert.ok(parts(spell(name)).every(values => !values.includes("concentration")), name);
+  for (const name of ["Ritual Dance","Living Fog","Bless","Intangibility","Stone Arms","Maximum: Paralyzing Gaze","Lapse Blue"])
+    assert.equal(parts(spell(name)).filter(values => values.includes("concentration")).length, 1, name);
+  for (const name of ["Ritual of Resurrection","Creature Manipulation","Smooth Jazz","Cursed Silence"])
+    assert.equal(Object.values(docs.find(i => i.name === name).system.activities)[0].duration.concentration, true, name);
+});
+
+test("preUse scales Locate Creature and applies variant requirements on the native copy alone", async () => {
+  const { actor, env } = await setup("Harmony","Seance");
+  function launch(name, id) {
+    const owned = actor.items.find(x => x.name === name);
+    const changes = {};
+    const item = { id: owned.id, type: owned.type, flags: owned.flags, actor, name, system:owned.system,
+      updateSource: data => Object.assign(changes, data) };
+    const act = { ...owned.system.activities[id], id, item, actor };
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity", act, {}, {}, {}), true);
+    return changes;
+  }
+  for (const [level, feet] of [[1,1000],[5,1000],[6,5280],[11,26400],[18,158400]]) {
+    actor.system.details.level = level;
+    const changes = launch("Harmony","NJRqobgMxqK7LgVu");
+    assert.equal(changes["system.activities.NJRqobgMxqK7LgVu.range.value"],String(feet));
+  }
+  assert.equal(launch("Seance","yn7JrUsDc5H8JdGr")["system.materials.consumed"],true);
+  assert.deepEqual([...launch("Harmony","VPsbZw4pGUGe4iHI")["system.properties"]],["vocal","material"]);
+  assert.equal(actor.items.find(i => i.name === "Harmony").system.activities.NJRqobgMxqK7LgVu.range.value,"1000");
+  assert.deepEqual(env.errors, []);
+});
+
+test("optional module diagnostics handle a Foundry collection and absent or outdated modules", async () => {
+  globalThis.Hooks ??= { once() {}, on() {} };
+  const { moduleInventory } = await import("../scripts/jjk-setup.mjs");
+  const { relationships } = JSON.parse(readFileSync(new URL("../module.json", import.meta.url)));
+  const modules = new Map([["midi-qol",{ active:true,version:"13.1" }],["dae",{ active:false,version:"14.6.11" }]]);
+  const rows = moduleInventory(new Set(relationships.recommends), modules);
+  assert.equal(rows.length, relationships.recommends.length);
+  assert.ok(rows.find(r => r.id === "midi-qol").below);
+  assert.equal(rows.find(r => r.id === "dae").status,"Inactive");
+  assert.equal(rows.find(r => r.id === "sequencer").status,"Missing");
+  assert.equal(modules.size,2);
 });

@@ -56,7 +56,10 @@
      "override": true
     },
     "duration": {
-     "units": "inst"
+     "units": "minute",
+     "value": "1",
+     "override": true,
+     "concentration": true
     },
     "effects": [
      {
@@ -88,7 +91,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "7410f28d76"
+   "rev": "487fa13b12"
   }
  },
  "effects": [

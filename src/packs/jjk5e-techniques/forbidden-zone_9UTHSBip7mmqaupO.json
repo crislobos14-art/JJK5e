@@ -53,8 +53,10 @@
      "override": true
     },
     "duration": {
-     "units": "inst",
-     "override": true
+     "units": "minute",
+     "value": "1",
+     "override": true,
+     "concentration": false
     },
     "effects": [
      {
@@ -124,7 +126,8 @@
    "override": true
   },
   "duration": {
-   "units": "inst"
+   "units": "minute",
+   "value": "1"
   },
   "range": {
    "units": "self",
@@ -155,7 +158,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "3fb325514e",
+   "rev": "d14554cf83",
    "activityComponents": {
     "crsVEjXnAjWFoEnP": {
      "properties": [
