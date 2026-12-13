@@ -1,5 +1,21 @@
 {
   "JJK5E": {
+    "Creativity": {
+      "Title": "Creatividad técnica",
+      "Limit": "Elige hasta {n} opciones. Sutil y Distante se activan desde Hechizos por 1 EM adicional por lanzamiento.",
+      "Manual": "Resolución manual",
+      "Unavailable": "La modificación ya no está disponible para esta actividad.",
+      "careful": "Cuidadosa",
+      "distant": "Distante",
+      "empowered": "Potenciada",
+      "extended": "Prolongada",
+      "heightened": "Intensificada",
+      "quickened": "Acelerada",
+      "seeking": "Certera",
+      "subtle": "Sutil",
+      "transmuted": "Transmutada",
+      "twinned": "Duplicada"
+    },
     "Common": {
       "OK": "OK",
       "End": "Terminar",
@@ -879,6 +895,10 @@
       "damageReactions": {
         "Name": "Reacciones contra el daño",
         "Hint": "Cuando una criatura con una reacción que reduce daño (Kinetic Absorption, Titan's Grasp, White Space, Absorb de Dark Vortex…) recibe daño, su dueño ve una tarjeta para usarla: gasta el coste, tira la reducción y devuelve los puntos de golpe."
+      },
+      "transfigAtZero": {
+        "Name": "Transfigurar PJ y PNJ a 0 PG",
+        "Hint": "Regla de mesa. La reserva permite crear una copia de un PJ o PNJ a 0 PG sin comprobar el origen del daño. Se mantienen los límites y la exclusión de constructos."
       },
       "transfigOffer": {
         "Name": "Preguntar antes de transfigurar",
@@ -1958,6 +1978,16 @@
       "Pool": "Reserva de energía maldita del hechicero.",
       "Folder": "JJK — Hechiceros generados",
       "Created": "Creado {name} (VD {cr})."
+    },
+    "Table": {
+      "Strike": "Golpe sin armas",
+      "Defiant": "Defiant requiere estar a 0 PG.",
+      "Action": "Puedes realizar una acción inmediata.",
+      "Allies": "Elige hasta dos aliados con permiso de edición o pide al DJ que aplique sus PG temporales.",
+      "Manual": "Resuelve el efecto de la mentalidad según su tarjeta.",
+      "Setup": "Configurar mesa JJK",
+      "Apply": "Aplicar ajustes de mesa y calendario japonés",
+      "Hint": "Activa las ayudas JJK y la transfiguración de PJ y PNJ a 0 PG. Si están disponibles, activa las marcas de Beneos y crea dos notas privadas en Calendaria. La primera instalación sitúa el reloj en el 3 de abril de 2027. Hazlo entre sesiones."
     },
     "Health": {
       "Optional": "Módulos opcionales activos",

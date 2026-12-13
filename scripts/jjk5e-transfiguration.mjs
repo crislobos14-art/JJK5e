@@ -36,11 +36,11 @@ export function transfigCreatureType(actor) {
  * hit. Characters are left to the table (the GM decides about a player character), constructs never qualify, and an
  * actor that already is a transfigured creature is not transfigured again.
  */
-export function transfigEligible({ target, caster, before, after }) {
+export function transfigEligible({ target, caster, before, after, allowCharacter = false }) {
   if (!target || !caster || target === caster) return { ok: false, reason: "none" };
   if (target.uuid && target.uuid === caster.uuid) return { ok: false, reason: "self" };
-  if (!(Number(before) > 0) || !(Number(after) <= 0)) return { ok: false, reason: "notDown" };
-  if (target.type !== "npc") return { ok: false, reason: "notNpc" };
+  if (!(Number(before) > 0) || after == null || after === "" || !Number.isFinite(Number(after)) || Number(after) > 0) return { ok: false, reason: "notDown" };
+  if (target.type !== "npc" && !(allowCharacter && target.type === "character")) return { ok: false, reason: "notNpc" };
   if (transfigCreatureType(target) === "construct") return { ok: false, reason: "construct" };
   if (target.flags?.jjk5e?.transfigured) return { ok: false, reason: "already" };
   return { ok: true, reason: "" };

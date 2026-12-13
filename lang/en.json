@@ -1,5 +1,21 @@
 {
   "JJK5E": {
+    "Creativity": {
+      "Title": "Technique Creativity",
+      "Limit": "Choose up to {n} options. Use Subtle or Distant from Spells for 1 additional CE per cast.",
+      "Manual": "Manual",
+      "Unavailable": "This modification is no longer available for that activity.",
+      "careful": "Careful",
+      "distant": "Distant",
+      "empowered": "Empowered",
+      "extended": "Extended",
+      "heightened": "Heightened",
+      "quickened": "Quickened",
+      "seeking": "Seeking",
+      "subtle": "Subtle",
+      "transmuted": "Transmuted",
+      "twinned": "Twinned"
+    },
     "Common": {
       "OK": "OK",
       "End": "End",
@@ -879,6 +895,10 @@
       "damageReactions": {
         "Name": "Damage reactions",
         "Hint": "After a creature with a damage-reducing reaction (Kinetic Absorption, Titan's Grasp, White Space, Dark Vortex Absorb…) takes damage, its owner gets a card to use it: it spends the cost, rolls the reduction and gives back the hit points."
+      },
+      "transfigAtZero": {
+        "Name": "Transfigure PCs and NPCs at 0 HP",
+        "Hint": "House rule. The reserve can copy a PC or NPC at 0 HP without checking the damage source. Capacity and construct restrictions still apply."
       },
       "transfigOffer": {
         "Name": "Ask before transfiguring",
@@ -1958,6 +1978,16 @@
       "Pool": "The sorcerer's cursed energy pool.",
       "Folder": "JJK — Generated sorcerers",
       "Created": "Created {name} (CR {cr})."
+    },
+    "Table": {
+      "Strike": "Unarmed Strike",
+      "Defiant": "Defiant requires 0 HP.",
+      "Action": "You can take one immediate action.",
+      "Allies": "Choose up to two allies you can edit or ask the GM to apply their temporary HP.",
+      "Manual": "Resolve the mindset effect from its card.",
+      "Setup": "Configure JJK table",
+      "Apply": "Apply table settings and Japanese calendar",
+      "Hint": "Enable JJK automation and transfiguration of PCs and NPCs at 0 HP. Where available, enable Beneos markers and create two private Calendaria notes. First setup sets the clock to April 3, 2027. Run between sessions."
     },
     "Health": {
       "Optional": "Active optional modules",

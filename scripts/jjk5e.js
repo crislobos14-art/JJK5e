@@ -30,6 +30,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
+import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
@@ -587,7 +588,47 @@ function ceDiscountFactor(actor) {
 const hasReverseEnergyPact = actor => !!findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
 const SIX_EYES_DOUBLE_COST = new Set(["Lapse Blue", "Reversal Red", "Teleportation", "Offensive Infinity"]);
 
+/** A single read per spellbook render. The authoritative calculation still runs on use. */
+function creativitySheetState(actor) {
+  const state = creativityState(actor);
+  if (!state) return null;
+  const pool = findPool(actor);
+  const factor = ceDiscountFactor(actor) / (hasReverseEnergyPact(actor) ? 2 : 1);
+  return { ...state, surcharge: activityCECost({base:1, factor}),
+    balance: setting("autoSpendCE") ? (pool ? poolValue(pool) : 0) : null };
+}
+
+function creativityPlanFor(actor, activity, key, state = creativityState(actor)) {
+  if (!managedCE(activity) || isCloneCreation(activity) || isAbyssFusion(activity)) return null;
+  return creativePlan(actor, activity, key, state, swapRange);
+}
+
+async function configureCreativity(actor) {
+  const state = actor?.isOwner && creativityState(actor);
+  if (!state) return false;
+  const choices = CREATIVITY_OPTIONS.map(key => {
+    const checked = state.known.includes(key) ? "checked" : "";
+    const note = ["subtle", "distant"].includes(key) ? "" : " · " + t("Creativity.Manual");
+    return `<label><input type="checkbox" name="modification" value="${key}" ${checked}> ${esc(t("Creativity." + key) + note)}</label>`;
+  }).join("");
+  const picks = await foundry.applications.api.DialogV2.prompt({
+    classes: ["jjk5e-ui","jjk5e-dialog"], window: { title: t("Creativity.Title"), resizable:true }, rejectClose:false,
+    content: `<p>${t("Creativity.Limit", { n:state.limit })}</p><div class="jjk-creativity-options">${choices}</div>`,
+    ok:{ label:t("Common.OK"), callback: (_e,b) => Array.from(b.form.querySelectorAll('input[name="modification"]:checked'), el => el.value) }
+  });
+  const current = actor.isOwner && creativityState(actor);
+  if (!current || !Array.isArray(picks)) return false;
+  if (new Set(picks).size !== picks.length || picks.some(k => !CREATIVITY_OPTIONS.includes(k)) || picks.length > current.limit) {
+    ui.notifications.warn(t("Creativity.Limit", { n:current.limit }));
+    return false;
+  }
+  await actor.setFlag(MODULE_ID, "creativity", picks);
+  return true;
+}
+
 function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = false } = {}) {
+  const modification = usage?.jjk5eModification;
+  const plan = modification != null ? creativityPlanFor(actor, activity, modification) : null;
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
   const rct = /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
@@ -615,8 +656,11 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
       term.type === "ceCost" && Number.isSafeInteger(Number(term.value)) ? delta + Number(term.value) : delta, 0) : 0;
   const minCE = isAbyssFusion(activity) ? Math.min(1, nominal) : 1;
   const adjusted = costsCE ? Math.max(minCE, nominal + vowDelta) : nominal;
-  const priced = activityCECost({ base: adjusted + (maximum?.extra ?? 0), factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
-  const cost = (domainWaivesCE || freeDomain) && Number.isFinite(priced) ? 0 : priced;
+  // Pay the selected modification once per cast, independently of scaling and waived spell costs.
+  const priced = adjusted + (maximum?.extra ?? 0);
+  const waived = (domainWaivesCE || freeDomain) && Number.isFinite(priced);
+  const cost = activityCECost({ base: (waived ? 0 : priced) + (plan?.cost ?? 0),
+    factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) });
   const blue = flags?.lapseBlue;
   const blueCost = blue && activity.id === blue.cast ? 1 : blue && activity.id === blue.maximum ? 5 : 0;
   const modCap = Number(flags?.ceModCaps?.[activity.id]) || 0;
@@ -640,7 +684,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && name === "Reverse Cursed Technique (Healing Pool)" && 1 + scaling > Math.max(1, ceMod(actor))));
-  const blocked = invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
+  const blocked = (modification != null && !plan) || invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
     (positivePool && !positive && (costsCE || innateTechnique)) || (rct && isCursedSpiritPC(actor)) ? "restriction" :
     vowBlocksUsage(actor?.effects, { costsCE, innateTechnique }) ? "vow" : null;
@@ -1852,6 +1896,19 @@ function registerActivityHooks() {
       if (!canCreateClone(combatCloneCreator(user) ?? user, 1, { body: isBodyClone(activity), source: cloneSourceToken(user, canvas?.scene) })) return false;
     }
     prepareTechniqueUse(user, activity);
+    if (usageConfig?.jjk5eModification != null) {
+      const plan = creativityPlanFor(user, activity, usageConfig.jjk5eModification);
+      if (!prepareCreativeCast(user, activity, plan)) {
+        ui.notifications.warn(t("Creativity.Unavailable"));
+        return false;
+      }
+      if (messageConfig) {
+        messageConfig.data ??= {};
+        foundry.utils.setProperty(messageConfig.data, "flags.jjk5e.creativeCast", plan);
+        const summary = t("Creativity." + plan.key) + (plan.value ? " · " + plan.value + " " + plan.units : "");
+        messageConfig.data.flavor = [messageConfig.data.flavor, esc(summary)].filter(Boolean).join(" · ");
+      }
+    }
     if (activity.item?.flags?.jjk5e?.tokenSwap?.[activity.id]) {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
@@ -1872,7 +1929,7 @@ function registerActivityHooks() {
       ui.notifications.warn(t(capacity));
       return false;
     }
-    if (activity.item?.flags?.jjk5e?.mindset && actor && !actor.system.attributes?.inspiration) {
+    if (activity.item?.flags?.jjk5e?.mindset && actor && (!actor.system.attributes?.inspiration || MINDSET_BUSY.has(actor.uuid))) {
       ui.notifications.warn(t("Notify.NoInspiration", { name: actor.name }));
       return false;
     }
@@ -2143,8 +2200,7 @@ function registerActivityHooks() {
     if (item?.flags?.jjk5e?.openTechnique) await chooseTechnique(actor);
     const grp = item?.flags?.jjk5e?.activatesGroup?.[activity.id];
     if (grp && actor) await activateGroup(actor, grp);
-    if (item?.flags?.jjk5e?.mindset && actor?.system.attributes?.inspiration) {
-      await actor.update({ "system.attributes.inspiration": false });
+    if (item?.flags?.jjk5e?.mindset && actor?.system.attributes?.inspiration && await useMindset(actor, item)) {
       await chat(actor, `<p><strong>${esc(item.name)}</strong> — ${t("Feats.InspirationUsed")}</p>`);
     }
     if (item?.flags?.jjk5e?.domainActivity === activity.id) await openDomain(actor, item, usageConfig?.jjkDomainBarrierless);
@@ -2272,7 +2328,7 @@ function prepareTechniqueUse(actor, activity) {
   if (!flags?.technique || !item.updateSource || item.type !== "spell") return;
   const id = activity.id;
   const scaled = flags.rangeByLevel?.[id];
-  if (!scaled && !flags.activityComponents?.[id] && !flags.domainSign && !activity.duration?.override) return;
+  if (!scaled && !flags.activityComponents?.[id] && !flags.domainSign && !activity.duration?.concentration) return;
   const source = actor?.items?.get?.(item.id);
   if (!source || source === item) return;
   const { properties, material, consumed } = techniqueComponents(item, activity);
@@ -4529,7 +4585,7 @@ GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid, recovery = false, u
   if (!caster?.items?.some?.((i) => i.flags?.jjk5e?.technique === "Idle Transfiguration")) return { ok: false, reason: "noTechnique", name: caster?.name ?? "" };
   const out = {};
   // A player can retry a detected takedown, but cannot turn an unrelated unconscious NPC into a summon.
-  if (recovery || userId) {
+  if ((recovery || userId) && !setting("transfigAtZero")) {
     const target = await fromUuid(targetUuid).catch(() => null);
     const offered = TRANSFIG_OFFERED.get(`${actorUuid}|${targetUuid}`);
     if (target && Number(target.system?.attributes?.hp?.value) === 0 && !target.getFlag?.(MODULE_ID, "transfiguredInto")
@@ -4552,6 +4608,11 @@ async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
   if (!actor?.testUserPermission?.(user, "OWNER")) return msg.action === "transfigureTarget" ? { ok: false, reason: "permission", name: actor?.name ?? "" } : false;
+  if (msg.action === "transfigureTarget" && setting("transfigAtZero") && !user.isGM) {
+    const scene = game.scenes?.get?.(user.viewedScene);
+    const visible = scene?.tokens?.some?.(token => !token.hidden && token.actor?.uuid === msg.payload.targetUuid);
+    if (!visible) return { ok:false, reason:"permission" };
+  }
   const cloneSceneAllowed = !user.viewedScene || msg.payload.sceneId === user.viewedScene;
   try {
     const res = await GM_EXTRA[msg.action]({ ...msg.payload, userId: user.id, cloneSceneAllowed });
@@ -6080,16 +6141,15 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
     out.reason = "exists";
     return false;
   }
-  // 2.34.2: the manual and offer paths need a real Idle kill of this creature by this caster: the mark left by an
-  // automatic detection, or a recent Idle card from this caster that names it. A creature downed by another source
-  // no longer becomes a Transfigured Creature from the button.
-  const check = transfigEligible({ target, caster, before: 1, after: Number(target.system?.attributes?.hp?.value) });
+  // Optional table rule applies only to the owner's explicit reserve action, never an ambient HP change.
+  const atZero = String(eventId).startsWith("manual:") && !!setting("transfigAtZero");
+  const check = transfigEligible({ target, caster, before: 1, after: target.system?.attributes?.hp?.value, allowCharacter: atZero });
   if (!check.ok) {
     out.reason = check.reason;
     if (check.reason === "construct") await chat(caster, `<p><i class="fas fa-ban"></i> ${t("Transfig.Construct", { name: esc(target.name) })}</p>`);
     return false;
   }
-  if (String(eventId).startsWith("manual:") && !transfigKillEvidence(target, caster)) { out.reason = "noEvent"; return false; }
+  if (!atZero && String(eventId).startsWith("manual:") && !transfigKillEvidence(target, caster)) { out.reason = "noEvent"; return false; }
   if (!String(eventId).startsWith("manual:")) await target.setFlag(MODULE_ID, "idleKill", { caster: caster.uuid, eventId, at: Date.now() }).catch(() => null);
   const cap = transfigCapOf(caster);
   const count = transfigReserveOf(caster).length;
@@ -6119,7 +6179,17 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
   }
   let folder = game.folders.find((f) => f.type === "Actor" && f.name === TRANSFIG_FOLDER);
   if (!folder) folder = await docClass("Folder").create({ name: TRANSFIG_FOLDER, type: "Actor" });
-  const data = transfiguredActorData(target.toObject(), { caster: caster.uuid, casterName: caster.name, eventId, folder: folder.id,
+  const source = target.toObject();
+  if (atZero) {
+    // Limit a player-owned copy to public appearance, combat stats and movement. Never copy player notes or flags.
+    const { abilities, attributes, traits } = source.system;
+    source.system = { abilities, attributes: { hp: { value: 0, max: target.system.attributes.hp.max },
+      movement: attributes?.movement }, traits: { size: traits?.size } };
+    source.flags = {};
+    source.items = [];
+    source.prototypeToken = { texture: { src: target.prototypeToken?.texture?.src ?? source.img } };
+  }
+  const data = transfiguredActorData(source, { caster: caster.uuid, casterName: caster.name, eventId, folder: folder.id,
     strikeName: t("Transfig.Strike"), prefix: t("Transfig.Prefix"), target: target.uuid });
   const owners = Object.entries(caster.ownership ?? {}).filter(([id, lvl]) => id !== "default" && lvl >= 3);
   data.ownership = { default: 0, ...Object.fromEntries(owners.map(([id]) => [id, 3])) };
@@ -6299,8 +6369,8 @@ function transfigHTML(caster) {
       <span class="name">${esc(r.name)}<small>${t("Transfig.HP", { hp: r.hp, max: r.max })} · ${r.deployed ? t("Transfig.OnMap") : t("Transfig.Stored")}</small></span>
       <button type="button" data-action="open" data-id="${r.id}" title="${t("Transfig.Open")}" aria-label="${t("Transfig.Open")}"><i class="fas fa-id-card"></i></button>
       ${r.deployed
-        ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Transfig.Store")}" aria-label="${t("Transfig.Store")}"><i class="fas fa-box-archive"></i></button>`
-        : `<button type="button" data-action="deploy" data-id="${r.id}" ${onMap ? "" : "disabled"} title="${t("Transfig.Deploy")}" aria-label="${t("Transfig.Deploy")}"><i class="fas fa-person-walking-arrow-right"></i></button>`}
+        ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Transfig.Store")}" aria-label="${t("Transfig.Store")}"><i class="fas fa-box-archive"></i> ${t("Transfig.Store")}</button>`
+        : `<button type="button" data-action="deploy" data-id="${r.id}" ${onMap ? "" : "disabled"} title="${t("Transfig.Deploy")}" aria-label="${t("Transfig.Deploy")}"><i class="fas fa-person-walking-arrow-right"></i> ${t("Transfig.Deploy")}</button>`}
       ${r.spare ? `<button type="button" data-action="split" data-id="${r.id}" title="${t("Transfig.Split")}" aria-label="${t("Transfig.Split")}"><i class="fas fa-dumbbell"></i></button>` : ""}
       <button type="button" data-action="release" data-id="${r.id}" title="${t("Transfig.Release")}" aria-label="${t("Transfig.Release")}"><i class="fas fa-skull"></i></button>
     </li>`).join("");
@@ -6320,9 +6390,9 @@ function makeTransfigClass() {
   };
   return class JJKTransfigReserve extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { id: "jjk5e-transfig-reserve", classes: ["jjk5e-ui", "jjk5e-transfig-app"],
-      window: { title: "JJK 5e", icon: "fas fa-users", resizable: true }, position: { width: 420, height: "auto" },
+      window: { title: "JJK 5e", icon: "fas fa-users", resizable: true }, position: { width: 560, height: "auto" },
       actions: {
-        // Manual path: the targeted creatures at 0 HP (the GM still checks NPC, not a Construct, room in the reserve).
+        // Only the authoritative GM validates target type, HP, exclusions and room in the reserve.
         manual: async function () {
           const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
           if (!caster?.isOwner) return;
@@ -7572,6 +7642,7 @@ Hooks.once("init", () => {
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    creativityState: creativitySheetState, creativityPlanFor, configureCreativity,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
@@ -11173,6 +11244,38 @@ async function openReference(query = null) {
  * Adds (or updates, or removes) the Cursed Strike damage activity on the actor's melee weapons and unarmed strikes,
  * using the best tier it knows. The CE cost (1 per CE step, up to the proficiency bonus) is charged like any module item.
  */
+const JJK_STRIKE_CLASSES = new Set(["warrior","juggernaut","scout","shikigami-user","heavenly-restriction","strategist","support-specialist"]);
+const STRIKE_PENDING = new Set();
+async function ensureUnarmedStrike(actor) {
+  if (!actor?.isOwner || actor.type !== "character" || STRIKE_PENDING.has(actor.uuid)) return false;
+  const classes = actor.items.filter(i => i.type === "class" && JJK_STRIKE_CLASSES.has(i.system.identifier));
+  if (!classes.length) return false;
+  const scaled = classes.filter(i => !["strategist","support-specialist"].includes(i.system.identifier))
+    .sort((a,b) => Number(b.system.levels) - Number(a.system.levels))[0];
+  const formula = scaled ? "@scale." + scaled.system.identifier + ".die + @mod" : "1 + @mod";
+  const existing = actor.items.find(i => {
+    if (i.type !== "weapon") return false;
+    const acts = i.system.activities;
+    return i.flags?.jjk5e?.basicStrike || /^(unarmed strike|golpe sin armas|ataque sin armas|ataque desarmado)/i.test(baseName(i)) ||
+      i.system.type?.baseItem === "unarmed" || Object.values(acts?.contents ?? acts ?? {}).some(a => a.attack?.type?.classification === "unarmed");
+  });
+  if (existing) {
+    if (existing.flags?.jjk5e?.basicStrike && existing.system.damage?.base?.custom?.formula !== formula)
+      await existing.update({ "system.damage.base.custom.formula": formula });
+    return false;
+  }
+  STRIKE_PENDING.add(actor.uuid);
+  try {
+    await actor.createEmbeddedDocuments("Item", [{ name: t("Table.Strike"), type: "weapon", img:"icons/skills/melee/unarmed-punch-fist.webp",
+      flags: { jjk5e: { basicStrike:true, originalName:"Unarmed Strike" } },
+      system: { source:{rules:"2014"}, equipped:true, proficient:1, type:{value:"simpleM"},
+        range:{value:5,reach:5,units:"ft"}, damage:{base:{types:["bludgeoning"],custom:{enabled:true,formula}}},
+        activities:{ jjkUnarmedBase01:{ _id:"jjkUnarmedBase01", type:"attack", activation:{type:"action",value:1},
+          attack:{type:{value:"melee",classification:"unarmed"}},damage:{includeBase:true,parts:[]} } } } }]);
+    return true;
+  } finally { STRIKE_PENDING.delete(actor.uuid); }
+}
+
 async function syncCursedStrikes(actor) {
   if (!actor?.isOwner || !["character", "npc"].includes(actor.type)) return 0;
   const tier = cursedStrikeTier(actor.items.map((i) => baseName(i)));
@@ -11225,6 +11328,10 @@ function syncCursedStrikesSoon(actor) {
 const cursedStrikeRelevant = (item) => item?.type === "weapon" || !!cursedStrikeTier([baseName(item)]);
 for (const h of ["createItem", "deleteItem"]) Hooks.on(h, (item, options, userId) => {
   if (userId === game.user?.id && item?.parent?.documentName === "Actor" && cursedStrikeRelevant(item)) syncCursedStrikesSoon(item.parent);
+  if (item?.type === "class" && isActiveGM() && item.parent?.type === "character") {
+    const actor = item.parent;
+    setTimeout(() => ensureUnarmedStrike(actor).catch(err => reportError("unarmed",err)), 1500);
+  }
 });
 Hooks.on("updateItem", (item, changes, options, userId) => {
   if (options?.jjk5eCursedStrike || userId !== game.user?.id || item?.type !== "weapon" || item.parent?.documentName !== "Actor") return;
@@ -11232,7 +11339,10 @@ Hooks.on("updateItem", (item, changes, options, userId) => {
 });
 Hooks.once("ready", () => {
   if (!game.user?.isGM) return;
-  for (const a of game.actors ?? []) if (a.items.some((i) => cursedStrikeTier([baseName(i)]))) syncCursedStrikesSoon(a);
+  for (const a of game.actors ?? []) {
+    if (a.items.some((i) => cursedStrikeTier([baseName(i)]))) syncCursedStrikesSoon(a);
+    if (isActiveGM() && a.type === "character") ensureUnarmedStrike(a).catch(err => reportError("unarmed",err));
+  }
 });
 
 /* ---- 2.28: other modules (scripts/jjk5e-compat.mjs) ---- */
@@ -11389,7 +11499,7 @@ Hooks.once("ready", () => {
   Object.assign(game.modules.get(MODULE_ID).api ?? {}, {
     createVow, openVows, toggleVow, breakVow, getVows, syncVowEffects,
     openCareer, getCareer, promote, setSemi, addRecommendation, generateMission, resolveMission, setReputation,
-    fillHotbar, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, transfigReserveOf, transfigCapOf, clearTechniqueEffects,
+    fillHotbar, ensureUnarmedStrike, addSheetStrip, addCEMeter, addNpcQuick, addNpcCE, setNpcMultiattack, openTransfigReserve, transfigReserveOf, transfigCapOf, clearTechniqueEffects,
     // Spellbook (Sealed Ink): the storages a technique keeps, shown in its spells section.
     transfigSummary: actor => ({ count: transfigReserveOf(actor).length, cap: transfigCapOf(actor) }),
     techniqueStorages: (actor) => {
@@ -13889,6 +13999,8 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: true });
   // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
   // the map, the tokens and the animated floor stay visible.
+  game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
+    hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false });
   game.settings.register(MODULE_ID, "transfigOffer", { name: "JJK5E.Settings.transfigOffer.Name",
     hint: "JJK5E.Settings.transfigOffer.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfiguredCreatures", { name: "JJK5E.Settings.transfiguredCreatures.Name",
@@ -23243,3 +23355,41 @@ Hooks.on("preCreateActiveEffect",effect=>{
   if (!["Idle Transfiguration","Deadly Sentencing"].includes(effect.flags?.jjk5e?.technique??originItem(effect)?.flags?.jjk5e?.technique)) return;
   effect.updateSource(fxChanges(effChanges(effect).filter(c=>c.key!=="system.bonuses.mwak.damage")));
 });
+
+// Resolve resource changes once per use. Choices and non-owned targets stay with the table.
+const MINDSET_BUSY = new Set();
+async function useMindset(actor, item) {
+  if (!actor?.isOwner || !actor.system.attributes?.inspiration || MINDSET_BUSY.has(actor.uuid)) return false;
+  MINDSET_BUSY.add(actor.uuid);
+  try {
+    const hp = actor.system.attributes.hp ?? {};
+    const max = Number(hp.effectiveMax ?? hp.max);
+    const patch = { "system.attributes.inspiration": false };
+    const name = baseName(item);
+    if (name === "Limit Breaker") {
+      const pool = findPool(actor);
+      const n = Math.floor(poolMax(pool) / 2);
+      if (!n || poolValue(pool) >= poolMax(pool) || !await spendCE(actor, -n, name)) return false;
+    } else if (name === "Defiant") {
+      if (!(max > 0) || hp.value !== 0) { ui.notifications.warn(t("Table.Defiant")); return false; }
+      patch["system.attributes.hp.value"] = Math.ceil(max / 6);
+      ui.notifications.info(t("Table.Action"));
+    } else if (name === "Reliable") {
+      const amount = 2 * characterLevel(actor) + Number(actor.system.attributes.prof || 0);
+      if (!(amount > 0)) return false;
+      const allies = [...new Set([...(game.user.targets ?? [])].map(x => x.actor).filter(a => a && a.uuid !== actor.uuid))];
+      if (allies.length > 2 || allies.some(a => !a.isOwner)) { ui.notifications.warn(t("Table.Allies")); return false; }
+      for (const ally of allies) if ((ally.system.attributes.hp.temp ?? 0) < amount)
+        await ally.update({ "system.attributes.hp.temp": amount });
+      patch["system.attributes.hp.temp"] = Math.max(amount, hp.temp ?? 0);
+    } else if (name === "Cog" && max > 0) {
+      patch["system.attributes.hp.value"] = Math.min(max, hp.value + Math.floor(max / 4));
+      const conditions = new Set((globalThis.CONFIG?.statusEffects ?? []).map(s => s.id));
+      const ids = actor.effects.filter(e => !e.isSuppressed && !e.disabled && !e.transfer &&
+        [...(e.statuses ?? [])].some(s => s !== "dead" && conditions.has(s))).map(e => e.id);
+      if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+    } else ui.notifications.info(t("Table.Manual"));
+    await actor.update(patch);
+    return true;
+  } finally { MINDSET_BUSY.delete(actor.uuid); }
+}
