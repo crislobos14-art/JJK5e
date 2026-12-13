@@ -20269,23 +20269,34 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
     const r = i.flags[MODULE_ID].damageReaction;
     const cost = Number(i.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
     const loss = options?.jjk5eLoss ?? { hp: Math.floor(amount), temp: 0 };
-    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-item="${i.id}" data-hp="${Math.floor(loss.hp)}" data-temp="${Math.floor(loss.temp)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
+    return `<button type="button" data-jjk5e-dmgreact="${esc(actor.uuid)}" data-round="${esc(round??"")}" data-item="${i.id}" data-hp="${Math.floor(loss.hp)}" data-temp="${Math.floor(loss.temp)}">${esc(r.label ?? i.name)}${cost ? ` (${cost} CE)` : ""}</button>`;
   }).join("");
   docClass("ChatMessage").create?.({ whisper: owners, speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
     content: `<div class="jjk5e-dmgreact"><p>${t("DamageReaction.Prompt", { name: esc(actor.name), n: Math.floor(amount) })}</p>${buttons}</div>` })
     ?.catch?.((err) => reportError("damage reaction", err));
 });
+const resolvingDamage238 = new Set();
 async function useDamageReaction(actorUuid, itemId, lost) {
+  if (!actorUuid || resolvingDamage238.has(actorUuid)) return false;
+  resolvingDamage238.add(actorUuid);
+  try { return await settleDamage238(actorUuid,itemId,lost); }
+  finally { resolvingDamage238.delete(actorUuid); }
+}
+async function settleDamage238(actorUuid,itemId,lost) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   const item = actor?.items?.get(itemId);
   const r = item?.flags?.[MODULE_ID]?.damageReaction;
   if (!r || !(actor.isOwner || game.user.isGM) || (r.whileConcentrating && !concentrating237(actor,item))) return false;
   const round = game.combat?.started ? `${game.combat.id}:${game.combat.round}` : null;
   if (round && actor.getFlag(MODULE_ID, "reactionRound") === round) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
-  const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]) || 0;
-  if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
+  if (lost?.round && lost.round!==round) return false;
+  if (![lost?.hp??0,lost?.temp??0].every(n=>Number.isSafeInteger(n)&&n>=0) || !(lost?.hp || lost?.temp)) return false;
+  const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]??0);
+  if (!Number.isSafeInteger(cost) || cost<0) return false;
   const data = actor.getRollData?.() ?? {};
   const roll = await new Roll(safeFormula(r.formula, data), data).evaluate();
+  if (!Number.isFinite(roll.total)) return false;
+  if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
   // Give back what the hit took: hit points first, then the temporary ones it ate.
   const lostHP = Math.max(0, Math.floor(Number(lost?.hp) || 0)), lostTemp = Math.max(0, Math.floor(Number(lost?.temp) || 0));
   const back = Math.max(0, Math.min(lostHP + lostTemp, Math.floor(roll.total)));
@@ -20295,6 +20306,7 @@ async function useDamageReaction(actorUuid, itemId, lost) {
   const upd = {};
   if (hpBack > 0) upd["system.attributes.hp.value"] = Math.min(max, (Number(hp.value) || 0) + hpBack);
   if (tempBack > 0) upd["system.attributes.hp.temp"] = (Number(hp.temp) || 0) + tempBack;
+  if (round) upd["flags.jjk5e.reactionRound"]=round;
   if (Object.keys(upd).length) await actor.update(upd, { jjk5eReaction: true });
   // The reaction's own after-effects (Flow: + proficiency to the next damage).
   const extra = (r.applyEffects ?? []).map((id) => item.effects?.get?.(id)).filter(Boolean).map((e) => {
@@ -20304,7 +20316,6 @@ async function useDamageReaction(actorUuid, itemId, lost) {
     return fxData(d);
   });
   if (extra.length) await actor.createEmbeddedDocuments("ActiveEffect", extra);
-  if (round) await actor.setFlag(MODULE_ID, "reactionRound", round);
   await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
     flavor: t("DamageReaction.Result", { label: esc(r.label ?? item.name), n: back }) });
   return true;
@@ -20313,7 +20324,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   for (const b of html?.querySelectorAll?.("[data-jjk5e-dmgreact]") ?? []) b.addEventListener("click", (ev) => {
     ev.preventDefault();
     for (const x of b.parentElement?.querySelectorAll?.("button") ?? [b]) x.disabled = true;
-    useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0 })
+    useDamageReaction(b.dataset.jjk5eDmgreact, b.dataset.item, { hp: Number(b.dataset.hp ?? b.dataset.amount), temp: Number(b.dataset.temp) || 0, round:b.dataset.round })
       .then((ok) => { if (!ok) for (const x of b.parentElement?.querySelectorAll?.("button") ?? [b]) x.disabled = false; })
       .catch((err) => reportError("damage reaction", err));
   });
