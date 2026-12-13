@@ -3412,13 +3412,17 @@ async function applyCEEffects(actor) {
       if (dirty) await effect.update(fxChanges(changes));
     }
     const bonus = Number(item.flags?.jjk5e?.ceScoreBonus) || 0;
-    if (!bonus) continue;
-    const key = `system.abilities.${ab}.value`;
     const existing = item.effects?.find((e) => e.flags?.jjk5e?.kind === "ceScore");
+    if (!bonus || !Number.isFinite(bonus)) {
+      if (existing) await existing.delete();
+      continue;
+    }
+    const key = `system.abilities.${ab}.value`;
     const data = { name: `${item.name}: CE score +${bonus}`, img: item.img, transfer: true, disabled: false,
       changes: [{ key, mode: 2, value: String(bonus), priority: null }], flags: { jjk5e: { kind: "ceScore" } } };
     if (!existing) await item.createEmbeddedDocuments("ActiveEffect", [fxData(data)]);
-    else if (effChanges(existing)[0]?.key !== key) await existing.update(fxChanges(data.changes));
+    else if (effChanges(existing)[0]?.key !== key || Number(effChanges(existing)[0]?.value) !== bonus)
+      await existing.update({name:data.name,...fxChanges(data.changes)});
   }
 }
 
@@ -14255,15 +14259,22 @@ async function syncHRAbilityMax(actor) {
   if (!actor?.isOwner) return;
   const cls = actor.items.find((i) => i.type === "class" && i.system?.identifier === "heavenly-restriction");
   const item = actor.items.find((i) => i.flags?.jjk5e?.hrAbilityMax);
-  if (!cls || !item) return;
-  const max = String(Math.min(40, 24 + (Number(cls.system.levels) || 1)));
+  if (!item || (!cls && item.flags.jjk5e.gmGranted)) return;
+  const level = Math.max(1, Math.trunc(Number(cls?.system.levels) || 1));
+  const max = String(Math.min(40, 24 + level));
   for (const effect of item.effects ?? []) {
-    const changes = effChanges(effect).map((c) => ({ ...c }));
-    let dirty = false;
-    for (const c of changes) {
-      if (/^system\.abilities\.(str|dex|con)\.max$/.test(c.key) && String(c.value) !== max) { c.value = max; dirty = true; }
+    const physical = c => /^system\.abilities\.(str|dex|con)\.max$/.test(c.key);
+    const changes = effChanges(effect);
+    if (!changes.some(physical)) continue;
+    const paused = effect.flags?.jjk5e?.hrPaused;
+    if (!cls) {
+      if (!effect.disabled && changes.every(physical)) await effect.update({disabled:true,"flags.jjk5e.hrPaused":true});
+      continue;
     }
-    if (dirty) await effect.update(fxChanges(changes.map(({ key, mode, type, value }) => ({ key, mode, type, value }))));
+    const patch = paused ? {disabled:false,"flags.jjk5e.hrPaused":false} : {};
+    if (changes.some(c => physical(c) && String(c.value) !== max))
+      Object.assign(patch, fxChanges(changes.map(c => physical(c) ? {...c,value:max} : {...c})));
+    if (Object.keys(patch).length) await effect.update(patch);
   }
 }
 
@@ -14271,7 +14282,11 @@ Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   game.modules.get(MODULE_ID).api.syncHRAbilityMax = syncHRAbilityMax;
   Hooks.on("updateItem", (item, changes, options, userId) => {
-    if (userId === game.user.id && item.type === "class" && foundry.utils.hasProperty(changes, "system.levels")) syncHRAbilityMax(item.parent);
+    if (userId === game.user.id && item.type === "class" && ["levels","identifier"].some(k =>
+      Object.hasOwn(changes, "system."+k) || foundry.utils.hasProperty(changes, "system."+k))) return syncHRAbilityMax(item.parent);
+  });
+  Hooks.on("deleteItem", (item, options, userId) => {
+    if (userId === game.user.id && item.type === "class" && item.system?.identifier === "heavenly-restriction") return syncHRAbilityMax(item.parent);
   });
   Hooks.on("createItem", (item, options, userId) => {
     if (userId === game.user.id && (item.flags?.jjk5e?.hrAbilityMax || item.system?.identifier === "heavenly-restriction")) syncHRAbilityMax(item.parent);
