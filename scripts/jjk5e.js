@@ -938,7 +938,11 @@ function freeByOwnedItem(actor, item) {
 function freeInOwnDomain(actor, item) {
   if (!item?.flags?.jjk5e?.technique || !domainOpen(actor)) return false;
   const name = baseName(item);
-  return actor.items.some((i) => i.flags?.jjk5e?.domain && i.flags.jjk5e.freeInDomain?.includes?.(name));
+  const state=getDomain(actor);
+  if (state?.incomplete) return false;
+  return actor.items.some(i=>i.flags?.jjk5e?.domain && i.flags.jjk5e.freeInDomain?.includes?.(name) &&
+    (state?.domainItemUuid ? i.uuid===state.domainItemUuid && !!ownDomainSource(actor,baseName(i)) :
+      !state?.sceneId && !state?.customProfile && actor.items.filter(d=>d.flags?.jjk5e?.domain).length===1));
 }
 const domainOpen = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "domain" || e.flags?.jjk5e?.domainOpen) && liveWard(e));
 const inBurnout = (actor) => !!actor?.effects?.some((e) => (e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout) && liveWard(e));
@@ -1769,6 +1773,7 @@ function registerActivityHooks() {
   });
   Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     if (!corruptionAllowsActivity(activity)) return false;
+    if (!prepareSixV6(activity,usageConfig)) return false;
     if (!prepareFiveV6(activity, usageConfig)) return false;
     if (!canRefillDetector(activity)) { ui.notifications.warn(t("Notify.DetectorFull")); return false; }
     // Activities unlocked at a character level. dnd5e's visibility.level reads the SPELL level for techniques, so
@@ -2041,6 +2046,7 @@ function registerActivityHooks() {
     if (actor?.isOwner) {
       recordTurnActivity(activity, usageConfig);
       nailRecordV6(actor,activity);
+      await commitSixV6(actor,activity,usageConfig).catch(error=>reportError("V.6",error));
       if (activity.id === "6vfB7yNFal6DmnTZ" && reactionTurnKey()) marcadoV6.set(actor,reactionTurnKey());
     }
     if (actor?.isOwner && activity.id && activity.id === item?.flags?.[MODULE_ID]?.strongerBondConfig) {
@@ -3724,6 +3730,7 @@ function onPreRollDamage(config, message) {
   try {
     if (game.modules.get(MODULE_ID)?.api?.trackers?.preRollDamage?.(config, message) === false) return false;
   } catch (err) { console.warn(`${MODULE_ID} | trackers`, err); }
+  damageSixV6(config,actor);
   massStrikeV6(config,actor);
   damageFiveV6(config,actor);
   ruminationDamage(config, message);
@@ -3960,7 +3967,7 @@ const FINISHING_DOMAINS = new Set();
 function jjkConsumptionGate(activity, usageConfig) {
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
-  if (!nailGateV6(actor,activity)) return false;
+  if (!nailGateV6(actor,activity) || !sixGateV6(actor,activity,usageConfig)) return false;
   if (activity?.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity) &&
       (game.user.targets?.size || 0) > 1 + Number(usageConfig?.scaling || 0)) {
@@ -6527,7 +6534,10 @@ function pachinkoPreRoll(config) {
   if (!actor || !roll?.parts?.length) return;
   // The packs used the scaling field as a manual expectation: drop it, the module adds the tracked value.
   roll.parts[0] = String(roll.parts[0]).replace(/\s*\+\s*@scaling\s*-\s*1/, "");
-  if (actor.getFlag(MODULE_ID, "pachinkoOnARoll") && actor.items.some((i) => baseName(i) === "On a Roll")) {
+  if (activity.id!==PACHINKO_BET && characterLevel(actor)>=18 && hasFeatureNamed(actor,"Luckiest Sorcerer Alive")) {
+    roll.parts[0]=roll.parts[0].replace(/^1d20/,"3d20kh");
+  } else if ((activity.id!==PACHINKO_BET || actor.getFlag(MODULE_ID,"pachinkoChoice")!=="multiplier") &&
+      actor.getFlag(MODULE_ID, "pachinkoOnARoll") && actor.items.some((i) => baseName(i) === "On a Roll")) {
     roll.parts[0] = roll.parts[0].replace(/^1d20/, "2d20kh");
   }
   const bonus = pachinkoBonus(expectationOf(actor));
@@ -6538,8 +6548,14 @@ async function pachinkoAfterRoll(rolls, activity) {
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner) return;
   const roll = [rolls].flat()[0];
-  if (activity.id === PACHINKO_BET) return startPachinkoEvent(actor, Number(roll?.total));
+  if (!Number.isFinite(roll?.total)) return;
+  if (activity.id === PACHINKO_BET) {
+    if (actor.getFlag(MODULE_ID,"pachinkoOnARoll") && actor.getFlag(MODULE_ID,"pachinkoChoice")!=="multiplier")
+      await actor.unsetFlag(MODULE_ID,"pachinkoOnARoll");
+    return startPachinkoEvent(actor, Number(roll.total));
+  }
   if (PACHINKO_MULTIPLIER.has(activity.id)) {
+    if (actor.getFlag(MODULE_ID,"pachinkoChoice")) await actor.unsetFlag(MODULE_ID,"pachinkoChoice");
     // The event is over: the expectation is spent, On a Roll's advantage too.
     await setExpectation(actor, 0);
     if (actor.getFlag(MODULE_ID, "pachinkoOnARoll")) await actor.unsetFlag(MODULE_ID, "pachinkoOnARoll");
@@ -20373,7 +20389,7 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
   const m = String(activity.name ?? "").match(/^Self-Alteration: ([^(]+?)\s*(?:\(|$)/);
   const actor = activity.actor ?? item.actor;
   if (!m || !actor) return;
-  const active = [...(actor.effects ?? [])].filter((e) => !e.disabled && baseName(e) in ALTERATION_CONFLICTS).map((e) => baseName(e));
+  const active = [...(actor.effects ?? [])].filter((e) => liveWard(e) && baseName(e) in ALTERATION_CONFLICTS).map((e) => baseName(e));
   const clash = alterationConflict(m[1].trim(), active);
   if (!clash) return;
   ui.notifications.warn(t("Transfig.AlterationClash", { name: m[1].trim(), other: clash }));
@@ -22463,4 +22479,202 @@ Hooks.on("renderChatMessageHTML",(msg,html)=>{
       button.disabled=!!msg.flags.jjk5e.waveV6.used;
     }
   });
+});
+
+// V.6 · Adjudicate choices before starting the native workflow. Never edit a shared item.
+const BLOOD_FORMS_V6=["pyzvctFBrnf7glUx","F4wHJtXWhPY2U4aV","LQwCsS5mLRIqnXs9","fGNq4PZAPtSUfT4N","PmibjlGyLJHcNUUJ","mTfa2oqNcRd1A2Rq","r1ByqvEfwSQ6F5Cy"];
+const BURST_TURN_V6=new WeakMap();
+const PUNCH_V6=new Set(["uenzuFk571nNCSdD","dQsFfS6W23fbzcW6","ypqx5PwpYrPd3e2Z"]);
+const GAVEL_V6={opYdHRz0jtOq1m0z:"1d6",ucdauH38da5JjYYJ:"2d8",WIxxgdPXb65MOYzR:"1d12"};
+const SIX_PENDING=new WeakSet();
+const GAVEL_SWINGS_V6=new WeakMap();
+function bloodLimitV6(actor) {
+  const l=characterLevel(actor);
+  return 3+2*Number(l>=6)+2*Number(l>=11);
+}
+function bloodKnownV6(actor) {
+  return [...new Set((actor.getFlag?.(MODULE_ID,"bloodKnownV6")??[]).filter(id=>BLOOD_FORMS_V6.includes(id)))].slice(0,bloodLimitV6(actor));
+}
+function bloodPlayerV6(actor,act) {
+  return actor?.type==="character" && !game.user.isGM && act?.item?.flags?.jjk5e?.technique==="Blood Manipulation" &&
+    !act.item.flags.jjk5e.gmGranted && !act.item.flags.jjk5e.copied && BLOOD_FORMS_V6.includes(act.id);
+}
+function sixGateV6(actor,act,usage) {
+  if (!actor || !act?.item?.flags?.jjk5e?.technique) return true;
+  if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey() && BURST_TURN_V6.get(actor)===reactionTurnKey()) return false;
+  if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id)) return false;
+  if (act.item.flags.jjk5e.stepsRequire?.[act.id]==="Convergence") {
+    const steps=Number(usage?.scaling??0),level=characterLevel(actor);
+    const limit=hasFeatureNamed(actor,"Convergence") && !(convergenceTarget(act) && convergenceCharges(actor)) ?
+      1+Number(level>=11)+Number(level>=18) : 0;
+    if (!Number.isSafeInteger(steps) || steps<0 || steps>limit) return false;
+  }
+  if (act.id==="QAL2FXDt3LBc2P1d" && (!Number.isInteger(Number(usage?.scaling??0)) || Number(usage?.scaling??0)<0 || Number(usage?.scaling??0)>3)) return false;
+  return true;
+}
+function sixSelectV6(name,entries) {
+  return '<select name="'+name+'">'+entries.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("")+'</select>';
+}
+function punchChoiceV6(pick) {
+  return ["str","dex","con"].includes(pick?.ability) && ["bludgeoning","piercing","slashing","psychic"].includes(pick?.type);
+}
+async function sixDialogV6(actor,original,usage,mode) {
+  if (SIX_PENDING.has(actor)) return;
+  SIX_PENDING.add(actor);
+  let next=null;
+  try {
+    const item=original.item;
+    const prior=bloodKnownV6(actor), limit=bloodLimitV6(actor);
+    let content="";
+    if (mode==="blood") {
+      content="<p>"+(esFive()?"Elige tus técnicas de sangre":"Select blood techniques")+" ("+limit+")</p>"+
+        BLOOD_FORMS_V6.map(id=>'<label><input name="blood" type="checkbox" value="'+id+'" '+
+          (prior.includes(id)?"checked disabled":"")+"> "+esc(item.system.activities.get(id)?.name??id)+"</label><br>").join("");
+    } else if (mode==="punch") {
+      content=sixSelectV6("ability",[["str","STR / FUE"],["dex","DEX / DES"],["con","CON"]])+
+        sixSelectV6("type",[["bludgeoning","Bludgeoning / Contundente"],["piercing","Piercing / Perforante"],["slashing","Slashing / Cortante"],["psychic","Psychic / Psíquico"]]);
+    } else if (mode==="slam") {
+      content=sixSelectV6("gavel",Object.entries(GAVEL_V6).map(([key,die],i)=>[key,["Light hammer","Maul","Pole hammer"][i]+" · "+die]));
+    } else if (mode==="metal") {
+      const weapons=actor.items.filter(i=>i.type==="weapon" && !i.isHidden &&
+        (i.system?.activities?.contents??Object.values(i.system?.activities??{})).some(a=>a.type==="attack"&&a.attack?.type?.value==="melee"));
+      if (!weapons.length) return ui.notifications.warn(esFive()?"Añade primero el arma creada a la ficha.":"Add the constructed melee weapon first.");
+      content=sixSelectV6("weapon",weapons.map(i=>[i.id,i.name]));
+    } else content=sixSelectV6("luck",[["event","On a Roll · Event / Evento"],["multiplier","On a Roll · Multiplier / Multiplicador"]]);
+    const choice=await foundry.applications.api.DialogV2.prompt({
+      classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name },
+      content,rejectClose:false,ok:{callback:(_e,b)=>{
+        const form=b.form;
+        return {blood:[...form.querySelectorAll('input[name="blood"]:checked')].map(c=>c.value),
+          gavel:form.elements.gavel?.value,ability:form.elements.ability?.value,type:form.elements.type?.value,weapon:form.elements.weapon?.value,luck:form.elements.luck?.value};
+      }}
+    });
+    if (!choice || !actor.isOwner || !actor.items.get(item.id)) return;
+    if (mode==="blood") {
+      const picked=BLOOD_FORMS_V6.filter(id=>choice.blood.includes(id));
+      if (picked.length!==limit || !prior.every(id=>picked.includes(id))) return ui.notifications.warn((esFive()?"Elige exactamente ":"Select exactly ")+limit);
+      await actor.setFlag(MODULE_ID,"bloodKnownV6",picked);
+      if (!picked.includes(original.id)) return;
+    }
+    if (mode==="luck") await actor.setFlag(MODULE_ID,"pachinkoChoice",choice.luck);
+    next={...usage,jjkSix:choice};
+  } finally { SIX_PENDING.delete(actor); }
+  if (next) return original.use(next,{configure:true},{});
+}
+function prepareSixV6(act,usage) {
+  const actor=act?.actor??act?.item?.actor;
+  if (!actor || !act?.item) return true;
+  const f=act.item.flags?.jjk5e;
+  const original=actor.items?.get?.(act.item.id)?.system?.activities?.get?.(act.id);
+  const choice=usage?.jjkSix;
+  const type=act.attack?.type?.value;
+  const changes={};
+  if (act.type==="attack" && type==="melee" && act.updateSource && original!==act && actor.items) {
+    const metal=liquidStepsV6(actor,act.item);
+    const extra=metal*10+(activeEffectNamed(actor,"Long Arms")?10:0);
+    if (extra && (!act.range?.units || act.range.units==="ft" || act.range.units==="touch")) {
+      const reach=Number(act.range?.value)||Number(act.item.system?.range?.reach)||5;
+      changes["range.value"]=String(reach+extra);
+      changes["range.units"]="ft";
+      changes["range.override"]=true;
+    }
+  }
+  if (f?.technique) {
+    if (act.id==="YcdY6qSwX3tuOvYg" && !activeEffectNamed(actor,"Enlarged Gavel")) {
+      ui.notifications.warn("Gavel Improvements · Enlarged Gavel");
+      return false;
+    }
+    const mode=act.id==="YcdY6qSwX3tuOvYg"?"slam":bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && bloodKnownV6(actor).length<bloodLimitV6(actor)?"blood":
+      PUNCH_V6.has(act.id)?"punch":act.id==="QAL2FXDt3LBc2P1d"?"metal":
+      act.id===PACHINKO_BET && actor.getFlag?.(MODULE_ID,"pachinkoOnARoll")?"luck":null;
+    if (mode && !choice && original?.use && actor.isOwner) {
+      sixDialogV6(actor,original,usage,mode).catch(err=>reportError("V.6",err));
+      return false;
+    }
+    if (mode==="slam" && choice) {
+      if (!Object.hasOwn(GAVEL_V6,choice.gavel)) return false;
+      const [count,faces]=GAVEL_V6[choice.gavel].split("d").map(Number);
+      changes["damage.parts"]=(act.damage?.parts??[]).map(p=>({...(p.toObject?.()??p),number:2*count,denomination:faces}));
+      GAVEL_SWINGS_V6.set(act,choice.gavel);
+    }
+    if (mode==="punch" && choice) {
+      if (!punchChoiceV6(choice)) return false;
+      changes["save.ability"]=[choice.ability];
+      changes["damage.parts"]=(act.damage?.parts??[]).map(p=>({...(p.toObject?.()??p),types:[choice.type]}));
+    }
+    if (mode==="metal" && choice && actor.items.get(choice.weapon)?.type!=="weapon") return false;
+    if (!sixGateV6(actor,act,usage)) {
+      ui.notifications.warn(esFive()?"Técnica no disponible. Revisa las opciones elegidas, el turno y el coste.":"Unavailable. Check selection, turn and scaling.");
+      return false;
+    }
+    const freeGavel=["JlbrFRiWuFCCoI5D","7dh0pRNk1WUwM33y"].includes(act.id) && hasFeatureNamed(actor,"Gavel Improvements");
+    const freeBody=f.technique==="Idle Transfiguration" && baseName(act.item)==="Alteration" &&
+      Object.hasOwn(f.ceCosts??{},act.id) && hasFeatureNamed(actor,"Soul Multiplicity") && ownTurn(actor) && !actionTurn(actor)?.free;
+    if (freeGavel || freeBody) Object.assign(changes,{"activation.type":"special","activation.condition":"Free action","activation.override":true});
+  }
+  if (original!==act && act.updateSource && Object.keys(changes).length) updateOutputActivity(actor,act,changes);
+  return true;
+}
+async function commitSixV6(actor,act,usage) {
+  if (act.id==="sqZU5kXKLOuvCqF4" || act.id==="WSkfhE5kG2RIjgJf") {
+    const level=characterLevel(actor);
+    const tier=Number(level>=6)+Number(level>=11)+Number(level>=18);
+    const props=act.id==="sqZU5kXKLOuvCqF4";
+    const text=props?"Props · "+Math.max(0,ceMod(actor))+" × "+(5+tier*5)+" ft × "+(5+tier*5)+" ft × "+(5+tier*5)+" ft · 1 min":
+      "Blasting Off · "+[60,90,120,200][tier]+" ft";
+    await chat(actor,"<p>"+esc(text)+"</p>");
+  }
+  if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey()) BURST_TURN_V6.set(actor,reactionTurnKey());
+  if (act.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon) {
+    await actor.setFlag(MODULE_ID,"liquidV6",{weapon:usage.jjkSix.weapon,steps:1+Number(usage.scaling??0),
+      until:Number(game.time?.worldTime??0)+60});
+  }
+}
+function liquidStepsV6(actor,item) {
+  const state=actor?.getFlag?.(MODULE_ID,"liquidV6");
+  if (!state || !item?.id || item.id!==state.weapon || !(state.until>Number(game.time?.worldTime??0))) return 0;
+  return Math.max(0,Math.min(4,Number(state.steps)||0));
+}
+function metalDiceV6(formula,steps) {
+  const tiers=["1d4","1d6","1d8","1d10","1d12","2d6","2d8"];
+  return String(formula).replace(/\b(?:1?d(?:12|10|8|6|4)|2d[68])\b/i,d=>{
+    const i=tiers.indexOf(d.toLowerCase().replace(/^d/,"1d"));
+    return i<0?d:tiers[Math.min(tiers.length-1,i+steps)];
+  });
+}
+function damageSixV6(config,actor) {
+  const act=config?.subject,roll=config?.rolls?.[0];
+  if (!actor || !act?.item || !roll?.parts?.length || roll.options?.jjkSix) return;
+  const active=name=>activeEffectNamed(actor,name);
+  const gavel=GAVEL_V6[act.id];
+  const slam=act.id==="YcdY6qSwX3tuOvYg";
+  if ((gavel||slam) && active("Enlarged Gavel")) {
+    const last=lastAttackV6.get(actor);
+    const dice=gavel||GAVEL_V6[GAVEL_SWINGS_V6.get(act)]||(!act.damage?.parts?.length && GAVEL_V6[last?.act?.id]);
+    if (dice) roll.parts[0]=String(roll.parts[0]).replace(/\b\d*d\d+\b/i,slam?dice.replace(/^\d+/,n=>String(Number(n)*2)):dice);
+  }
+  if (act.type!=="attack" || act.attack?.type?.value==="ranged") return;
+  const metal=liquidStepsV6(actor,act.item);
+  if (metal) roll.parts[0]=metalDiceV6(roll.parts[0],metal);
+  const unarmed=act.attack?.type?.classification==="unarmed" || /^(unarmed strike|golpe sin armas)$/i.test(baseName(act.item));
+  if (unarmed) {
+    roll.options??={};
+    if (active("Spike Hands") || active("Sword Arms")) {
+      const type=active("Spike Hands")?"piercing":"slashing";
+      Object.assign(roll.options,{type,types:[type]});
+      if (type==="piercing") roll.parts.push(String(actor.system.attributes.prof));
+    }
+    if (active("Size Change: enlarge")) roll.parts.push("1d4");
+    if (active("Insectoid Armor")) {
+      const faces=/\b\d*d(\d+)\b/i.exec(roll.parts[0])?.[1];
+      if (faces) roll.parts.push("2d"+faces);
+      roll.options.critical={...roll.options.critical,bonusDice:(Number(roll.options.critical?.bonusDice)||0)+1};
+    }
+  }
+  if (unarmed || metal || gavel) roll.options={...roll.options,jjkSix:true};
+}
+Hooks.on("preCreateActiveEffect",effect=>{
+  if (effect.parent?.documentName!=="Actor" || !["Spike Hands","Size Change: enlarge","Enlarged Gavel"].includes(effect.name)) return;
+  if (!["Idle Transfiguration","Deadly Sentencing"].includes(effect.flags?.jjk5e?.technique??originItem(effect)?.flags?.jjk5e?.technique)) return;
+  effect.updateSource(fxChanges(effChanges(effect).filter(c=>c.key!=="system.bonuses.mwak.damage")));
 });
