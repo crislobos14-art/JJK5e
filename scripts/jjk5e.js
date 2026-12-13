@@ -8243,7 +8243,7 @@ function applySureHit(actor, config) {
   // Vanilla attack-roll hooks are not target-specific. Do not grant an unconditional
   // sure hit when the targeted set contains mixed or unknown locations.
   if (!state || targets.length !== 1 || !insideDomain(state, targets[0])) return;
-  if (domainWard(targets[0])) return;
+  if (domainWard(targets[0]) || barrierMarkerMeta(targets[0])) return;
   const roll = config?.rolls?.[0];
   if (!roll) return;
   roll.options ??= {};
@@ -8848,7 +8848,7 @@ function registerMidiHooks() {
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
       && (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity)) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
-    if (domainWard(target)) return false;
+    if (domainWard(target) || barrierMarkerMeta(target)) return false;
     return !!state && !!target && insideDomain(state, target);
   };
   // Midi decides each target's hit here (after cover, AC bonuses and reactions).
@@ -8878,10 +8878,7 @@ function registerMidiHooks() {
       const item = workflow?.item;
       if (!midiCEGuard(workflow)||!setting("domainSureHit") || !domainOpen(workflow?.actor) || !item?.flags?.jjk5e?.technique || sureHitBlocked(workflow?.actor)) return;
       excludeDomainWardedTargets(workflow);
-      const all = new Set([...(workflow.saves ?? []), ...(workflow.failedSaves ?? [])]);
-      const forced = [...all].filter((token) => sureHit(workflow, token));
-      workflow.failedSaves = new Set([...(workflow.failedSaves ?? []), ...forced]);
-      workflow.saves = new Set([...(workflow.saves ?? [])].filter((token) => !forced.includes(token)));
+      moveForcedSaves256(workflow, token=>sureHit(workflow,token));
     } catch (err) { console.error(`${MODULE_ID} | midi sure-hit saves`, err); }
   });
   // Animations with Midi's real hit list.
@@ -12116,10 +12113,22 @@ async function activateDomainProtection(actor, item, activity) {
     description: `<p>${t("Domain.Ward.HollowWicker")}</p>`,
     flags: { jjk5e: { originTokenUuid: origin.uuid, radius, chosenTokens: [...new Set(chosen)] } } });
 }
+function moveForcedSaves256(workflow,eligible) {
+  workflow.saves??=new Set();
+  workflow.failedSaves??=new Set();
+  const saved=workflow.saves,failed=workflow.failedSaves;
+  const key=t=>t?.document?.uuid??t?.uuid??t;
+  const known=new Set([...(failed.documents??failed)].map(key));
+  for (const target of [...(saved.documents??saved)]) {
+    if (!eligible(target)) continue;
+    if (!known.has(key(target))) { failed.add(target); known.add(key(target)); }
+    saved.delete(target);
+  }
+}
 function domainGuaranteedTarget(workflow, target) {
   return !!workflow?.actor && setting("domainSureHit") && domainOpen(workflow.actor)
     && !!workflow.item?.flags?.jjk5e?.technique && !sureHitBlocked(workflow.actor)
-    && insideDomain(getDomain(workflow.actor), target);
+    && !barrierMarkerMeta(target) && insideDomain(getDomain(workflow.actor), target);
 }
 function excludeDomainWardedTargets(workflow) {
   if (!workflow?.targets) return [];
@@ -12248,10 +12257,20 @@ GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, op
  * domain's own radius: this is the picture of the shared battlefield.
  */
 const CLASH_ZONE_COLOR = "#c41e3a";
+function clashPeers256(states) {
+  const links=new Map([...states.keys()].map(id=>[id,new Set()]));
+  for (const [id,state] of states) for (const peer of [state.clash.with].flat()) {
+    const other=states.get(peer);
+    if (!other || peer===id || (other.levelId??null)!==(state.levelId??null)) continue;
+    links.get(id).add(peer); links.get(peer).add(id);
+  }
+  return links;
+}
 function clashGroups(scene) {
   const open = engineActors().map((a) => [a, getDomain(a)])
     .filter(([, s]) => s?.open && s.sceneId === scene.id && s.clash && !s.clash.resolved && Number.isFinite(s.x) && Number.isFinite(s.y));
   const byUuid = new Map(open.map(([a, s]) => [a.uuid, s]));
+  const peers=clashPeers256(byUuid);
   const seen = new Set(), groups = [];
   for (const [actor] of open) {
     if (seen.has(actor.uuid)) continue;
@@ -12260,7 +12279,7 @@ function clashGroups(scene) {
       const uuid = stack.pop();
       if (seen.has(uuid) || !byUuid.has(uuid)) continue;
       seen.add(uuid); group.push(uuid);
-      for (const peer of [byUuid.get(uuid).clash.with].flat()) if (!seen.has(peer)) stack.push(peer);
+      for (const peer of peers.get(uuid)) if (!seen.has(peer)) stack.push(peer);
     }
     if (group.length > 1) groups.push(group.sort());
   }

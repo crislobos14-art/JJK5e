@@ -1,4 +1,7 @@
 # Changelog
+## 2.56.0 - Choques, regiones e impacto garantizado
+- Los marcadores de barrera quedan fuera del impacto garantizado nativo y de Midi-QOL. Las regiones de choque se agrupan por nivel y reconocen vínculos de un solo sentido. Las salvaciones de Midi conservan sus colecciones y documentos fuera del lienzo.
+
 ## 2.55.0 - Identidad de invocaciones y copias
 - El registro de invocaciones comprueba la identidad del token antes de retirarlo, destruirlo o restaurarlo. Las copias con identidad repetida se muestran en el diagnóstico sin borrarlas automáticamente. Se evita reactivar una fusión retirada durante una actualización de vida.
 
