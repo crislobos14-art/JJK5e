@@ -80,3 +80,43 @@ test("Pachinko waits for the correct turn or the end of the domain",async()=>{
  actor.effects.clear();
  assert.ok(j.eventReady237(actor,event));
 });
+
+test("Duplicate nontransaction messages are isolated by actor and activity",async()=>{
+ const {actor,act,j}=await setup("Infinity");
+ const a=act("Infinity","57UvuIahfVf5dojK");
+ assert.ok(j.firstUse237(actor,a,{uuid:"ChatMessage.a"}));
+ assert.equal(j.firstUse237(actor,a,{uuid:"ChatMessage.a"}),false);
+ assert.ok(j.firstUse237(actor,a,{uuid:"ChatMessage.b"}));
+ assert.ok(j.firstUse237({uuid:"Actor.b"},a,{uuid:"ChatMessage.a"}));
+});
+test("Timed fallback effects renew start data without changing permanent effects",async()=>{
+ const {j,game}=await setup();
+ game.combat.round=7;
+ assert.equal(j.renewSelf237({duration:{rounds:2}})["duration.startRound"],7);
+ assert.equal(Object.keys(j.renewSelf237({duration:{}})).length,1);
+});
+test("Teleportation can be cancelled before activity use and validates scaling and changed targets",async()=>{
+ const {actor,j,game,act,context,prompts}=await setup("Teleportation");
+ const scene={id:"s",grid:{type:1,size:100,units:"ft"},dimensions:{sceneRect:{contains:()=>true}}};
+ const doc={id:"d",isOwner:true,parent:scene,width:1,height:1,x:0,y:0,name:"token"};
+ actor.getActiveTokens=()=>[{document:doc}];
+ context.canvas={scene,grid:{measurePath:()=>({distance:15})}};
+ game.user.targets=new Set();
+ const a=act("Teleportation","JwvU7XUNyvApOkhe");
+ let calls=0;
+ a.use=async cfg=>{calls++;assert.equal(cfg.scaling,1);assert.ok(j.validTravel237(actor,a,cfg));
+ assert.equal(j.validTravel237(actor,a,{...cfg,scaling:0}),false);
+ doc.x=1;assert.equal(j.validTravel237(actor,a,cfg),false);};
+ prompts.push(null,[3,0]);
+ await j.prepareTravel237(actor,a,{});
+ assert.equal(calls,0);
+ await j.prepareTravel237(actor,a,{});
+ assert.equal(calls,1);
+});
+test("Midi domain filtering accepts sets of documents without mutating utility targets",async()=>{
+ const {j}=await setup();
+ const targets={documents:new Set([{uuid:"Token.x"}])};
+ assert.equal(j.excludeDomainWardedTargets({targets,activity:{type:"save"}}).length,0);
+ assert.equal(j.excludeDomainWardedTargets({targets,activity:{type:"utility"}}).length,0);
+ assert.equal(targets.documents.size,1);
+});

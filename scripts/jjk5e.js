@@ -1452,6 +1452,7 @@ function lapseBlueMoveAllowed(actor, activity) {
 }
 function actionGate(actor,activity,{recheck=false}={}){
   const state=actionTurn(actor);
+  if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor))) return false;
   if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
@@ -2004,6 +2005,7 @@ function registerActivityHooks() {
     if (swapping && !selection) return;
     const transactional = ceTransactional(activity);
     if (transactional && !cePostOnce(activity, usageConfig, "activity", results?.message)) return;
+    if (!transactional && !firstUse237(actor,activity,results?.message)) return;
     if (!claimActivityResult(activity, usageConfig, results)) return;
     // Finish payment before opening domains or applying buffs.
     const maximum = maximumActivityPlan(actor, activity, usageConfig);
@@ -17585,11 +17587,11 @@ async function promptTotalityPlan(actor) {
   });
 }
 
-const totalityDrafts = new WeakSet();
+const totalityDrafts = new Set();
 async function createTotalityDraft(message) {
   const request = message.flags?.jjk5e?.totalityDraft;
-  if (!isActiveGM() || optOn("totalityAlt") || !request || request.actor || totalityDrafts.has(message)) return false;
-  totalityDrafts.add(message);
+  if (!isActiveGM() || optOn("totalityAlt") || !request || request.actor || !message.uuid || totalityDrafts.has(message.uuid)) return false;
+  totalityDrafts.add(message.uuid);
   try {
     const owner = await fromUuid(request.actorUuid).catch(() => null);
     if (!owner?.items?.some(item => item.flags?.jjk5e?.totalityPlan)) return false;
@@ -17617,7 +17619,7 @@ async function createTotalityDraft(message) {
     await message.setFlag(MODULE_ID, "totalityDraft", { ...request, actor: doc.uuid });
     doc.sheet?.render(true);
     return true;
-  } finally { totalityDrafts.delete(message); }
+  } finally { totalityDrafts.delete(message.uuid); }
 }
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
@@ -22004,6 +22006,16 @@ function autoSelfEffectIds(activity) {
   // Three or more effects are a choice (Blessing of the Hydra: one resistance); dnd5e's tray keeps that choice.
   return ids.length && ids.length <= 2 ? ids : [];
 }
+function renewSelf237(effect) {
+  const update={disabled:false};
+  const duration=effect.duration;
+  if (duration?.seconds>0 || duration?.rounds>0 || duration?.turns>0) {
+    update["duration.startTime"]=game.time?.worldTime??0;
+    update["duration.startRound"]=game.combat?.started?game.combat.round:null;
+    update["duration.startTurn"]=game.combat?.started?game.combat.turn:null;
+  }
+  return update;
+}
 async function applyAutoSelfEffects(activity, message) {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || midiActive() || !setting("autoSelfEffects")) return;
@@ -22013,14 +22025,17 @@ async function applyAutoSelfEffects(activity, message) {
   // dnd5e's own tray logic (concentration link, scaling, duration from the activity) when it is available.
   const Tray = globalThis.customElements?.get?.("effect-application");
   for (const effect of effects) {
-    if (Tray && message) {
+    if (Tray && message && typeof Tray.prototype?._applyEffectToActor==="function") {
       const tray = new Tray();
       tray.chatMessage = message;
       await tray._applyEffectToActor(effect, actor);
       continue;
     }
     const existing = actor.effects.find((e) => e.origin === activity.item.uuid && e.name === effect.name);
-    if (existing) { await existing.update({ disabled: false }); continue; }
+    if (existing) {
+      await existing.update(renewSelf237(effect));
+      continue;
+    }
     const data = effect.toObject?.() ?? structuredClone(effect);
     delete data._id;
     await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, origin: activity.item.uuid, transfer: false, disabled: false }]);
@@ -22580,6 +22595,15 @@ function bloodKnownV6(actor) {
 function bloodPlayerV6(actor,act) {
   return actor?.type==="character" && !game.user.isGM && act?.item?.flags?.jjk5e?.technique==="Blood Manipulation" &&
     !act.item.flags.jjk5e.gmGranted && !act.item.flags.jjk5e.copied && BLOOD_FORMS_V6.includes(act.id);
+}
+const postedUses237=new Set();
+function firstUse237(actor,act,message) {
+  if (!message?.uuid || !actor?.uuid || !act?.item?.flags?.jjk5e?.technique || !act.id) return true;
+  const key=JSON.stringify([actor.uuid,act.item.uuid??act.item.id,act.id,message.uuid]);
+  if (postedUses237.has(key)) return false;
+  postedUses237.add(key);
+  if (postedUses237.size>1024) postedUses237.delete(postedUses237.values().next().value);
+  return true;
 }
 function partialClaw237(act) {
   return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
