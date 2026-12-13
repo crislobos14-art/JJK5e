@@ -42,11 +42,13 @@ test("Faster Throws restricts activation edits to valid timings and owned featur
 test("GM review links actions, forecasts claws and reports stale references without editing",async()=>{
  const {actor,j,game}=await setup("Partial Manifestation","Infinity");
  game.user.isGM=true;
+ game.combat.combatants=[{actor},{actor}];
  const item=actor.items.find(i=>i.name==="Infinity");
  item.flags.jjk5e.ceCosts.missing=4;
  const review=j.characterReview250(actor);
  assert.ok(review.notes.some(x=>x.includes("missing")));
  assert.equal(review.actions.find(a=>a.label.startsWith("Partial")).dice[3],"3 × 1d12");
+ assert.equal(j.gmTableActors().length,1);
  assert.match(j.gmTableHTML(),/review250/);
  assert.equal(item.flags.jjk5e.ceCosts.missing,4);
  assert.ok(!j.reviewTable250(["test"],[["<img>"]]).includes("<img>"));
@@ -99,4 +101,17 @@ test("Summon upkeep accepts a turn once, including when its engine is reloaded",
    await make().chargeUpkeep(actor,"c:2");
    assert.equal(paid,2);
  } finally {globalThis.foundry=previous;}
+});
+
+test("Practice mode caps CE and computes full, half and zero damage without actor changes",async()=>{
+ const {j}=await setup();
+ const cfg={dice:"3 × 1d12",uses:4,ce:5,cost:2,save:true,half:true,bonus:2,dc:13};
+ const rows=j.simulate250(cfg,()=>0.5);
+ assert.equal(rows.length,2);
+ assert.equal(rows[1][1],1);
+ assert.equal(rows[0][4],10);
+ assert.equal(j.simulate250({...cfg,half:false},()=>0.5)[0][4],0);
+ assert.equal(j.simulate250({...cfg,dc:14},()=>0.5)[0][4],21);
+ assert.equal(j.simulate250({...cfg,dice:"999999d6"}),null);
+ assert.equal(cfg.ce,5);
 });

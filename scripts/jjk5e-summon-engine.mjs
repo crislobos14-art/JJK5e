@@ -358,6 +358,9 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
 
   /* ---- hooks ---- */
   function install() {
+    Hooks.on("userConnected", () => { known=null; });
+    Hooks.on("deleteActor", () => { known=null; });
+    Hooks.on("deleteScene", () => { known=null; });
     if (CONFIG.queries) CONFIG.queries[QUERY] = (msg, ctx) => handleQuery(msg, ctx);
     // dnd5e summon activity: stamp the identity into each token's creation data (runs on the summoning client).
     Hooks.on("dnd5e.summonToken", (activity, profile, tokenData) => {
@@ -435,7 +438,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
   /** Upkeep: the GM charges each active summon's CE at the start of its summoner's turn; unpaid, it ends. */
   const upkeepInFlight = new Set();
   async function chargeUpkeep(summoner, stamp = null) {
-    const key=summoner.uuid;
+    const key=JSON.stringify([summoner.uuid,stamp]);
     if (upkeepInFlight.has(key)) return;
     upkeepInFlight.add(key);
     try { await applyUpkeep(summoner, stamp); }

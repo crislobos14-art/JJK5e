@@ -10788,6 +10788,51 @@ function gmTableActors() {
   const fromCombat = [...(game.combat?.combatants ?? [])].map((c) => c.actor).filter(Boolean);
   return fromCombat.length ? [...new Map(fromCombat.map(a=>[a.uuid??a,a])).values()] : partyActors();
 }
+function simulate250({dice,uses,ce,cost,dc,bonus,save,half},random=Math.random) {
+  const match=/^(?:(\d+) × )?(\d+)d(\d+)$/.exec(dice);
+  if (!match || ![uses,ce,cost,dc,bonus].every(Number.isFinite) || !Number.isInteger(uses) ||
+      uses<1 || uses>20 || cost<0 || ce<0) return null;
+  const count=Number(match[1]??1)*Number(match[2]),faces=Number(match[3]);
+  if (count<1 || count>500 || faces<2 || faces>1000) return null;
+  const rows=[];
+  const die=n=>1+Math.floor(random()*n);
+  for(let i=1;i<=uses && ce>=cost;i++) {
+    const total=save?die(20)+bonus:null;
+    const damage=Array.from({length:count},()=>die(faces)).reduce((n,v)=>n+v,0);
+    ce-=cost;
+    rows.push([i,ce,total,damage,save && total>=dc?(half?Math.floor(damage/2):0):damage]);
+  }
+  return rows;
+}
+async function practice250(actor,actions) {
+  if (!game.user.isGM) return;
+  const es=esFive(),tr=(a,b)=>es?a:b;
+  const levels=[1,3,6,11,18,20];
+  const options=actions.map((a,i)=>a.dice.some(d=>d.includes("d"))?[String(i),a.label]:null).filter(Boolean);
+  if (!options.length) return ui.notifications.info(tr("Sin dados básicos en la ficha.","No base dice on this actor."));
+  const pool=findPool(actor);
+  const title=tr("Simulador de combate","Combat simulator");
+  const content="<p>"+tr("Práctica sin gasto real. Se supone impacto. Solo cambian los dados con el nivel. Coste inicial de la ficha actual, sin críticos, reacciones ni condiciones. Para salvaciones se usa la CD indicada.","Practice only. Assumes a hit. Only dice change by level. Current base cost, no criticals, reactions or conditions. Saves use the entered DC.")+"</p>"+
+    sixSelectV6("skill",options)+sixSelectV6("tier",levels.map((n,i)=>[String(i),"Level "+n]))+
+    [["uses",tr("Usos","Uses"),3],["ce","CE",pool?poolValue(pool):0],["dc",tr("CD","DC"),ceSaveDCOf(actor)],["bonus",tr("Bono de salvación","Save bonus"),0]]
+      .map(([k,label,v])=>'<label>'+label+' <input type="number" step="any" name="'+k+'" value="'+Number(v)+'"></label>').join("");
+  const pick=await foundry.applications.api.DialogV2.prompt({
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title },rejectClose:false,content,
+    ok:{callback:(_e,b)=>Object.fromEntries(["skill","tier","uses","ce","dc","bonus"].map(k=>[k,Number(b.form.elements[k].value)]))}
+  });
+  if (!pick || !game.user.isGM) return;
+  const a=actions[pick.skill],dice=a?.dice[pick.tier];
+  if (!a) return;
+  const rows=simulate250({...pick,dice,cost:a.cost,save:a.save,half:a.half});
+  if (!rows) return ui.notifications.warn(tr("Revisa el nivel, los dados y los usos (1–20).","Check level, dice and uses (1–20)."));
+  if (!rows.length) return ui.notifications.info(tr("EM insuficiente para ese coste.","Not enough CE for this cost."));
+  return foundry.applications.api.DialogV2.wait({
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title },rejectClose:false,
+    content:"<p>"+esc(a.label)+" · "+dice+" · "+rows.length+"/"+pick.uses+"</p>"+
+      reviewTable250(["#","CE",tr("Salvación","Save"),tr("Dados","Dice"),tr("Daño","Damage")],rows),
+    buttons:[{action:"done",label:tr("Cerrar","Close"),default:true}]
+  });
+}
 function characterReview250(actor) {
   const notes=[], seen=new Map(), actions=[];
   const es=esFive();
@@ -10831,7 +10876,7 @@ function characterReview250(actor) {
           const tier=tiers?.filter?.(r=>r[0]<=n)?.at(-1)?.[1];
           return tier??(part?.number && part?.denomination?part.number+"d"+part.denomination:"·");
         });
-        actions.push({label,cost,maximum:max?.cost,dice,ready:!!actionGate(actor,a)});
+        actions.push({label,cost,maximum:max?.cost,dice,ready:!!actionGate(actor,a),save:a.type==="save",half:a.damage?.onSave==="half"});
       } catch { notes.push(label+" · "+(es?"Revisar configuración":"Check configuration")); }
     }
   }
@@ -10872,7 +10917,8 @@ async function openReview250(actor) {
     tr("EM y turno según la ficha actual. Máx. muestra el coste nominal al máximo. Los dados por nivel excluyen modificadores y efectos especiales. El punto indica que no hay dados básicos.","CE and turn use the current actor. Max shows nominal maximum cost. Level dice exclude modifiers and special effects. A dot means no base dice.")+'</p>'+
     reviewTable250([tr("Actividad","Activity"),"CE","Max",tr("Turno","Turn"),1,3,6,11,18,20],actions.map(a=>[a.label,a.cost,a.maximum,a.ready?"✓":"—",...a.dice]))+'</details></div>'+
     '<label>'+tr("Herramienta","Tool")+'<select name="tool">'+option("close",tr("Cerrar","Close"))+
-    option("undo",t("Tools.Undo"))+option("bt","Breakthroughs")+option("summons",t("Summon.Manager"))+
+    option("practice",tr("Simulador de combate","Combat simulator"))+option("undo",t("Tools.Undo"))+option("bt","Breakthroughs")+
+    (game.modules.get(MODULE_ID)?.api?.selfTest?option("test",t("Tools.SelfTest")):"")+option("summons",t("Summon.Manager"))+
     option("reversal","Reversals")+(outdated.length?option("refresh",tr("Revisar actualizaciones","Review updates")):"")+
     (automationUndo.has(actor.uuid)?option("rollback",tr("Deshacer actualización","Undo update")):"")+
     (isActiveGM()?option("diag",tr("Diagnóstico de integraciones y EM","Integration and CE diagnostics")):"")+'</select></label>';
@@ -10885,6 +10931,8 @@ async function openReview250(actor) {
   if (!current) return;
   if (tool==="refresh" && (await outdatedItems(current)).length) return updateAutomation(current);
   if (tool==="rollback") return undoAutomation(current);
+  if (tool==="practice") return practice250(current,actions);
+  if (tool==="test") return game.modules.get(MODULE_ID)?.api?.selfTest?.();
   if (tool==="undo") return undoMenu(current);
   if (tool==="bt") return openBreakthroughs(current);
   if (tool==="summons") return openSummons(current);
@@ -13854,6 +13902,7 @@ Hooks.once("ready", () => {
     const st = getDomain(actor);
     if (!game.user.isGM && actor.isOwner && st?.open && st.openingId && !seenOpenings.has(st.openingId)) {
       seenOpenings.add(st.openingId);
+      if (seenOpenings.size>512) seenOpenings.delete(seenOpenings.values().next().value);
       openDomainHUD(actor);
     }
   });
