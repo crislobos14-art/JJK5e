@@ -1,4 +1,7 @@
 # Changelog
+## 2.38.0 - Consumo de EM y reacciones de daño
+- Se impiden activaciones simultáneas por actor en un mismo cliente y se rechazan tarjetas de rondas anteriores. La tirada se valida antes de cobrar EM. La reacción y la recuperación de vida se registran juntas.
+
 ## 2.37.0 - Estabilidad de técnicas, EM y combate
 - Dark Vortex comprueba la concentración al reutilizar el vórtice o absorber daño desde la tarjeta. Reconoce tanto el objeto como su actividad de origen.
 - Partial Manifestation registra 1, 2 o 3 ataques en combate y cobra solo el primero por turno. El panel indica el contador. Infinity aplica el 6 sostenido hasta el turno siguiente con el efecto activo.
