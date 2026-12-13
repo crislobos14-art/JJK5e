@@ -6543,23 +6543,58 @@ function pachinkoPreRoll(config) {
   const bonus = pachinkoBonus(expectationOf(actor));
   if (bonus) roll.parts.push(String(bonus));
 }
+const resolvingPachinko = new WeakSet();
+function pachinkoAllowed(actor,act) {
+  if (!pachinkoItem(act)) return true;
+  if (resolvingPachinko.has(actor) && (act.id===PACHINKO_BET || PACHINKO_MULTIPLIER.has(act.id))) return false;
+  if (game.user?.isGM) return true;
+  if (PACHINKO_JACKPOT_DICE.has(act.id) || act.id==="d995EM1EwEGI1PlX") return false;
+  const event=actor.getFlag(MODULE_ID,"pachinkoEvent");
+  if (act.id===PACHINKO_BET) return !event;
+  return !PACHINKO_MULTIPLIER.has(act.id) || [6,8,10,12].includes(Number(event?.die));
+}
+async function chooseMultiplierV6(actor,roll) {
+  if (characterLevel(actor)<18 || !hasFeatureNamed(actor,"Luckiest Sorcerer Alive")) return roll.total;
+  const dice=roll.dice?.find(d=>d.faces===20)?.results??[];
+  const kept=dice.filter(r=>r.active!==false);
+  if (dice.length!==3 || kept.length!==1) return roll.total;
+  const bonus=roll.total-kept[0].result;
+  const totals=dice.map(r=>r.result+bonus);
+  const pick=await foundry.applications.api.DialogV2.prompt({
+    classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title: "Luckiest Sorcerer Alive" },rejectClose:false,
+    content:'<p>'+(esFive()?"Elige el total del multiplicador. Al cerrar se usa el mayor.":"Choose the multiplier total. Closing uses the highest.")+'</p>'+
+      sixSelectV6("total",[...new Set(totals)].sort((a,b)=>b-a).map(v=>[String(v),String(v)])),
+    ok:{callback:(_e,b)=>Number(b.form.elements.total.value)}
+  });
+  return totals.includes(pick)?pick:roll.total;
+}
 async function pachinkoAfterRoll(rolls, activity) {
   if (!pachinkoItem(activity)) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner) return;
   const roll = [rolls].flat()[0];
   if (!Number.isFinite(roll?.total)) return;
+  if (!pachinkoAllowed(actor,activity)) return;
+  if (activity.id===PACHINKO_BET || PACHINKO_MULTIPLIER.has(activity.id)) {
+    resolvingPachinko.add(actor);
+    try { return await resolvePachinkoRoll(actor,activity,roll); }
+    finally { resolvingPachinko.delete(actor); }
+  }
+  return resolvePachinkoRoll(actor,activity,roll);
+}
+async function resolvePachinkoRoll(actor,activity,roll) {
   if (activity.id === PACHINKO_BET) {
     if (actor.getFlag(MODULE_ID,"pachinkoOnARoll") && actor.getFlag(MODULE_ID,"pachinkoChoice")!=="multiplier")
       await actor.unsetFlag(MODULE_ID,"pachinkoOnARoll");
     return startPachinkoEvent(actor, Number(roll.total));
   }
   if (PACHINKO_MULTIPLIER.has(activity.id)) {
+    const total=await chooseMultiplierV6(actor,roll);
     if (actor.getFlag(MODULE_ID,"pachinkoChoice")) await actor.unsetFlag(MODULE_ID,"pachinkoChoice");
     // The event is over: the expectation is spent, On a Roll's advantage too.
     await setExpectation(actor, 0);
     if (actor.getFlag(MODULE_ID, "pachinkoOnARoll")) await actor.unsetFlag(MODULE_ID, "pachinkoOnARoll");
-    return finishPachinkoEvent(actor, activity.item, Number(roll?.total));
+    return finishPachinkoEvent(actor, activity.item, total);
   }
   if (!PACHINKO_JACKPOT_DICE.has(activity.id)) return;
   const values = roll?.dice?.[0]?.results?.filter((r) => r.active !== false).map((r) => r.result) ?? [];
@@ -22118,7 +22153,14 @@ function pieceV6(damage, hp) {
   if (!(hp>0 && Number.isFinite(damage))) return "";
   return damage>hp/2?"Major":damage>hp/4?"Medium":damage>hp/10?"Minor":"";
 }
+const pendingInterjections = new WeakSet();
 async function interjectV6(actor) {
+  if (pendingInterjections.has(actor)) return;
+  pendingInterjections.add(actor);
+  try { return await chooseInterjectionV6(actor); }
+  finally { pendingInterjections.delete(actor); }
+}
+async function chooseInterjectionV6(actor) {
   const item = actor.items.find(i=>i.flags?.jjk5e?.technique==="Cursed Speech" && baseName(i)==="Power of Words");
   const acts = item?.system?.activities;
   const words = (acts?.contents ?? Object.values(acts ?? {})).filter(isWordV6);
@@ -22500,6 +22542,7 @@ function bloodPlayerV6(actor,act) {
     !act.item.flags.jjk5e.gmGranted && !act.item.flags.jjk5e.copied && BLOOD_FORMS_V6.includes(act.id);
 }
 function sixGateV6(actor,act,usage) {
+  if (actor && !pachinkoAllowed(actor,act)) return false;
   if (!actor || !act?.item?.flags?.jjk5e?.technique) return true;
   if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey() && BURST_TURN_V6.get(actor)===reactionTurnKey()) return false;
   if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id)) return false;
@@ -22580,6 +22623,10 @@ function prepareSixV6(act,usage) {
     }
   }
   if (f?.technique) {
+    if (!pachinkoAllowed(actor,act)) {
+      ui.notifications.warn(esFive()?"Pachinko · Apuesta una vez por evento y usa el multiplicador al final. El Jackpot se resuelve automáticamente.":"Pachinko · Bet once per event and use the multiplier at the end. Jackpot resolves automatically.");
+      return false;
+    }
     if (act.id==="YcdY6qSwX3tuOvYg" && !activeEffectNamed(actor,"Enlarged Gavel")) {
       ui.notifications.warn("Gavel Improvements · Enlarged Gavel");
       return false;
