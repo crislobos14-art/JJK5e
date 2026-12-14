@@ -322,3 +322,7 @@ El flujo nativo admite la colocación tardía. Con Midi-QOL se conservan las ref
 - 2026-12-13 (2.74.4): auditoría general sin hallazgos; se publica solo el registro, sin cambios de comportamiento.
 - 2026-12-13 (2.75.0): bus de hooks con prioridad gate para las comprobaciones que cancelan un uso; cola del DJ solo para acciones de reserva (las técnicas del momento siguen bloqueándose); separación de jjk5e.js empezando por declaraciones autocontenidas.
 - 2026-12-13 (2.75.1): la cola del DJ se vacía al final del procesado; los errores de un evento del bus se registran todos.
+
+## Calendaria y alcance de las actividades · [#212](https://github.com/crislobos14-art/JJK5e/issues/212)
+
+En 2.75.3 solo el DJ activo repara el calendario al iniciar y únicamente si Tokio ya está configurado y activo. La reparación conserva el reloj, las notas ajenas y los formatos de hora. El alcance se resuelve en un único punto para la ficha y las opciones de Estratega. La modificación temporal se aplica a la copia de lanzamiento. El recorrido de pruebas compara los identificadores de actividad tras generar las variantes. [Comprobaciones](../docs/MESA-REPARTO-212.md).
