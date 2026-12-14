@@ -775,8 +775,11 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
   const update = { "system.uses.spent": whole, "flags.jjk5e.fractionalSpent": fractional };
   if (actual !== 0) update["flags.jjk5e.ceHistory"] = [...(Array.isArray(previousHistory) ? previousHistory.slice(-29) : []),
     {label:String(label || t("CE.Name")).slice(0,160),amount:actual,balance:result.remaining,state:"adjusted",time:Date.now()}];
+  // The undo record rides on the same pool update, so it survives a reload and is visible to every owner.
+  const undo = !quiet && actual !== 0 ? ceUndoRecord(previous, result.remaining, label || t("CE.Name")) : null;
+  if (undo) update["flags.jjk5e.ceUndo"] = undo;
   await pool.update(update, { jjk5eCE: true });
-  const undoId = !quiet && actual !== 0 ? recordCEUndo(actor, previous, result.remaining, label || t("CE.Name")) : null;
+  const undoId = undo ? recordCEUndo(actor, undo) : null;
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
   if (!quiet && setting("ceChat")) {
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
@@ -8166,7 +8169,7 @@ Hooks.once("init", () => {
       midiNeedsGMForArea, techniqueUseNeedsGM, domainGeometry, feetToUnits, soulRepelTake },
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
-    combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, ceUndoAvailable, undoLastCE, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
@@ -11354,31 +11357,49 @@ async function reviewActor(actor) {
 
 /** Undo of the last cursed energy change (doSpendCE records it) and of the last breakthrough event (GM). */
 const CE_UNDO = new Map();
-function recordCEUndo(actor, before, after, label) {
-  if (!actor?.uuid) return null;
-  const id = foundry.utils.randomID();
+function ceUndoRecord(before, after, label) {
+  return { id: foundry.utils.randomID(), before, after, label: String(label ?? "").slice(0, 160), at: Date.now() };
+}
+/** recordCEUndo(actor, record) or recordCEUndo(actor, before, after, label). */
+function recordCEUndo(actor, record, after, label) {
+  if (record !== null && typeof record !== "object") record = ceUndoRecord(record, after, label);
+  if (!actor?.uuid || !record?.id) return null;
   CE_UNDO.delete(actor.uuid);
-  CE_UNDO.set(actor.uuid, { id, before, after, label: String(label ?? ""), at: Date.now() });
+  CE_UNDO.set(actor.uuid, record);
   if (CE_UNDO.size>512) CE_UNDO.delete(CE_UNDO.keys().next().value);
-  return id;
+  return record.id;
+}
+/** Latest undoable change: this client's record, else the one saved on the pool (after a reload or from another owner). */
+function latestCEUndo(actor, pool = findPool(actor)) {
+  const local = CE_UNDO.get(actor?.uuid), stored = pool?.getFlag?.(MODULE_ID, "ceUndo");
+  if (stored?.id && (!local || Number(stored.at) > Number(local.at))) return stored;
+  return local ?? null;
+}
+/** What the history panel offers: the label and amount of the change an undo would revert, or null. */
+function ceUndoAvailable(actor) {
+  actor = requireActor(actor);
+  if (!actor?.isOwner) return null;
+  const pool = findPool(actor), record = latestCEUndo(actor, pool);
+  if (!pool || cePending(pool) || !canUndo(record, poolValue(pool))) return null;
+  return { id: record.id, label: record.label, amount: Math.round((record.before - record.after) * 1000) / 1000 };
 }
 async function undoLastCE(actor, id = null) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
   if (ceAuthorityEnabled() && !game.user.isGM) { ui.notifications.warn(t("Notify.GMOnly")); return false; }
-  const record = CE_UNDO.get(actor.uuid);
   const pool = findPool(actor);
+  const record = latestCEUndo(actor, pool);
   // A chat card undoes only its own change, and only while it is still the latest one.
   if (!pool || (id && record?.id !== id) || !canUndo(record, poolValue(pool))) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
   return queueCE(actor, async () => {
     const current=findPool(actor);
-    if (!actor.isOwner || !current || current.uuid!==pool.uuid || CE_UNDO.get(actor.uuid)!==record ||
+    if (!actor.isOwner || !current || current.uuid!==pool.uuid || latestCEUndo(actor,current)?.id!==record.id ||
         cePending(current) || !canUndo(record,poolValue(current)) || (ceAuthorityEnabled() && !isActiveGM())) {
       ui.notifications.warn(t("Tools.UndoNone"));
       return false;
     }
     const ok=await doSpendCE(actor,poolValue(current)-record.before,t("Tools.UndoLabel",{label:record.label}),{exact:true});
-    if (ok && CE_UNDO.get(actor.uuid)===record) CE_UNDO.delete(actor.uuid);
+    if (ok && CE_UNDO.get(actor.uuid)?.id===record.id) CE_UNDO.delete(actor.uuid);
     return ok;
   });
 }
