@@ -1998,6 +1998,13 @@
       "Created": "Creado {name} (VD {cr})."
     },
     "Table": {
+      "Lethargy": "Letargo de Prisa · sin acciones ni movimiento hasta el final de tu próximo turno.",
+      "Professional": "Prisa durante un minuto. La primera acción válida consume la acción extra. Al terminar se aplica letargo.",
+      "Honor": "Honor durante un minuto. Podrás interponerte cuando un aliado a 10 pies o menos reciba daño.",
+      "Interpose": "{ally} va a recibir {amount} de daño. ¿Quieres interponerte con {actor} y recibir {half} en su lugar?",
+      "Exceptional": "Marca con T un único aliado disponible para compartir los PG durante una hora.",
+      "PoolRequest": "{actor} solicita aplicar {amount} de daño a la reserva compartida. Los valores negativos indican curación. {ally} pasará de {before} a {after} PG. ¿Autorizar?",
+      "HealthManual": "Revisa los PG de las dos fichas con el DJ. No se pudo confirmar la resolución automática.",
       "Strike": "Golpe sin armas",
       "Defiant": "Defiant requiere estar a 0 PG.",
       "Action": "Puedes realizar una acción inmediata.",

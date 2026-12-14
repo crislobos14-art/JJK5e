@@ -27,10 +27,30 @@ En Hechizos, Potenciada y Certera se pueden preparar y desactivar si se conocen.
 | Reserved | Comprobar Concentración, Persuasión e Intimidación. Otras pruebas de comunicación se deciden en mesa. |
 | Earnest | Al resolver el d20 se puede elegir un 10 conservando modificadores. |
 | Free | El módulo comparte una sola elección por turno entre acción adicional y reacción extra. Verificar los bloqueos externos de Midi-QOL por separado. |
-| Professional | Efecto temporal para CA, movimiento y salvaciones de Destreza. La acción restringida y el letargo se resuelven en mesa. |
+| Professional | Durante un minuto, comprobar la CA, la velocidad, las salvaciones de Destreza y una acción limitada por turno. Al terminar aparece el letargo. |
 | Reliable | El DJ puede aplicar los PG temporales a dos aliados seleccionados sin reemplazar una cantidad superior. |
 | Disgraced One | Comprobar el alcance desde el token y las inmunidades a asustado. El DJ debe tener acceso a la escena. |
-| Exceptional y Honor | La reserva compartida y la interposición requieren resolución manual. Cancelar la confirmación conserva la inspiración. |
+| Exceptional | Marca con T un aliado de la misma disposición. El DJ enlaza las fichas durante una hora. En Combate aparecen los PG compartidos. |
+| Honor | Durante un minuto, quien controla al protector puede aceptar o rechazar cada interposición a 10 pies o menos. La inspiración se gasta al activar la mentalidad. |
+
+## Comprobaciones de mesa desde 2.75.2
+
+El panel de combate permite usar las 16 mentalidades. La actividad sigue el flujo nativo de D&D. Si falta inspiración, el botón de uso se desactiva.
+
+- **Exceptional.** Empieza con 12/15 y 9/20 PG. El total debe ser 21/35. Con 4 PG temporales en la primera ficha, aplícale 19 de daño. Deben quedar 1 y 5 PG. Cura 25 en la segunda y comprueba que quedan 11 y 20. Borra un efecto y verifica que se retiran los dos sin cambiar los valores. Si falla el enlace inicial se conserva la inspiración.
+- **Honor.** Aplica 11 de daño a un aliado a 10 pies. Al aceptar, el protector recibe 5 y el aliado conserva sus PG. Prueba también rechazar, cambiar de nivel, pasar de 10 pies y mover al aliado mientras se decide. Comprueba el aviso desde el cliente del propietario. Esta automatización traslada el daño resuelto. Las condiciones y otros efectos que dependan del objetivo original deben revisarse en mesa.
+- **Professional.** Usa Correr y una acción normal en cualquier orden. Prueba cancelar el diálogo, un ataque adicional y un segundo conjuro. La acción de Prisa admite un solo ataque de arma o sin armas, Correr, Destrabarse, Esconderse o Usar un objeto. Para acciones personalizadas, comprueba los identificadores de actividad con el DJ. Cuando caduque, verifica el bloqueo de acciones y movimiento voluntario hasta terminar el siguiente turno del personaje. El DJ conserva el control del movimiento forzado. Fuera de combate el módulo usa seis segundos.
+- **Balanced.** Comprueba que se retiran las desventajas y que al cumplirse un minuto vuelven a aplicarse aunque el gestor de efectos aún no haya borrado el icono.
+
+### Criterios de reparto y compatibilidad
+
+El manual establece una única reserva para Exceptional. Para representarla en Foundry se conserva la suma de PG reales y los máximos de cada ficha. El cambio empieza por la ficha afectada. El exceso pasa a la otra y se procura dejar al menos 1 PG en ambas mientras queden 2 o más. Con un solo punto se mantiene en una sola ficha. Los PG temporales son individuales.
+
+El DJ activo gestiona los cambios entre fichas. Si el daño o la curación parten de un jugador sin control sobre la otra ficha, el DJ debe confirmar el traslado de PG a esa ficha. Las modificaciones manuales de la ficha y las vistas previas de una tarjeta no disparan una interposición. Para las pruebas usa la aplicación de daño de D&D y las actualizaciones de PG identificadas por Midi-QOL. Si una tarjeta ya ha recortado el daño a cero PG, el excedente puede requerir ajuste. Revisa las dos fichas si se interrumpe la conexión o se usa deshacer en otro módulo.
+
+### Repetir las pruebas
+
+Con Node y jsdom instalados, ejecuta `node --test tests/inspiration-212.test.mjs tests/mindsets-212.test.mjs tests/mesa-212.test.mjs tests/transfig-pool.test.mjs` para las comprobaciones rápidas. `node --test tests/smoke-all.test.mjs` recorre las actividades declaradas en los compendios de objetos y comprueba la apertura y el cierre de dominios. Estas pruebas usan fichas simuladas. El recuento incluye las actividades cuyo uso se debe cancelar por falta de objetivos, permisos o requisitos.
 
 ## Validación en un mundo de prueba
 

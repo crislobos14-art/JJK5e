@@ -4,6 +4,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readFileSync, readdirSync } from "node:fs";
+
+// Count the activities in the sources that actually build the packs, independently of the bundled JSON.
+const loadJSON = file => JSON.parse(readFileSync(file, "utf8"));
+const expected = loadJSON(new URL("../module.json", import.meta.url)).packs.filter(p => p.type === "Item")
+  .reduce((n,p) => {
+    const dir = new URL("../src/packs/"+p.name+"/", import.meta.url);
+    return n + readdirSync(dir).filter(f => f.endsWith(".json")).reduce((sum,f) =>
+      sum + Object.keys(loadJSON(new URL(f,dir)).system?.activities ?? {}).length,0);
+  },0);
 
 const run = (script, ...args) => JSON.parse(execFileSync(process.execPath,
   [fileURLToPath(new URL(`./smoke/${script}`, import.meta.url)), ...args], { maxBuffer: 64 << 20, encoding: "utf8" }));
@@ -11,7 +21,7 @@ const run = (script, ...args) => JSON.parse(execFileSync(process.execPath,
 for (const midi of [true, false]) {
   test(`every compendium activity runs through the hooks without errors (${midi ? "Midi-QOL" : "no Midi-QOL"})`, { timeout: 300_000 }, () => {
     const { total, failures } = run("run-activities.mjs", ...(midi ? [] : ["--nomidi"]));
-    assert.ok(total > 1000, `expected the full compendium, got ${total}`);
+    assert.equal(total,expected);
     assert.deepEqual(failures, []);
   });
 }
@@ -19,7 +29,7 @@ for (const midi of [true, false]) {
 for (const [label, args] of [["player, no GM online", ["--player"]], ["player, GM online", ["--player", "--withgm"]]]) {
   test(`every compendium activity runs without errors as a ${label}`, { timeout: 300_000 }, () => {
     const { total, failures } = run("run-activities.mjs", ...args);
-    assert.ok(total > 1000);
+    assert.equal(total,expected);
     assert.deepEqual(failures, []);
   });
 }

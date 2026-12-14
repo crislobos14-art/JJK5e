@@ -1,6 +1,7 @@
 /** Combat Interaction Engine: delegates to the existing JJK and native activity workflow. */
 const ID="jjk5e";
 const strings={
+ shared:["Shared HP","PG compartidos"], haste:["Haste","Prisa"], lethargy:["Lethargy","Letargo"], available:["Available","Disponible"],
  attacks:["Attacks left","Ataques restantes"],
  title:["Combat interaction","Interacción de combate"], own:["Your turn","Tu turno"], otherTurn:["Other turn","Otro turno"], outside:["Outside combat","Fuera de combate"],
  action:["Action","Acción"],bonus:["Bonus action","Acción adicional"],reaction:["Reaction","Reacción"],free:["Free action","Acción libre"],full:["Full turn","Turno completo"],other:["Other","Otras"],movement:["Movement","Movimiento"],
@@ -76,7 +77,18 @@ export function enhanceCombatInteraction(app,root,active){
  for(const [key,value] of [["hp",hp?.value==null?"—":hp.value+" / "+(hp.max??"—")],["ce",state.ce?state.ce.value+" / "+state.ce.max:"—"]]){
    const tile=node("div","jjk-combat-resource");tile.append(node("small","",tr(key)),node("strong","",value));resources.append(tile);
  }
+ if(state.sharedHP){
+   const tile=node("div","jjk-combat-resource");
+   tile.append(node("small","",tr("shared")),node("strong","",state.sharedHP.value+" / "+state.sharedHP.max));
+   resources.append(tile);
+ }
  const economy=node("div","jjk-combat-economy");
+ if(state.haste!=null||state.lethargy){
+   const tile=node("div","jjk-combat-state");
+   tile.dataset.state=state.lethargy?"locked":state.haste?"clear":"used";
+   tile.append(node("small","",tr(state.lethargy?"lethargy":"haste")),node("span","",tr(state.lethargy?"locked":state.haste?"available":"used")));
+   economy.append(tile);
+ }
  if(state.attacks){
    const tile=node("div","jjk-combat-state");
    tile.dataset.state=state.attacks.available?"clear":"used";

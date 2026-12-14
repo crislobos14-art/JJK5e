@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { createEnv } from "../harness/foundry-mock.mjs";
 
 const ROOT = fileURLToPath(new URL("../../data/", import.meta.url));
-const PACKS = ["jjk5e-techniques", "jjk5e-feats", "jjk5e-class-features"];
+const manifest = JSON.parse(readFileSync(new URL("../../module.json", import.meta.url), "utf8"));
+const PACKS = manifest.packs.filter(p => p.type === "Item").map(p => p.name);
 const noMidi = process.argv.includes("--nomidi");
 
 /** Mirrors the dnd5e activity DataModel method that a few output handlers call. */
@@ -33,7 +34,7 @@ for (const pack of PACKS) {
     const tech = src.flags?.jjk5e?.technique;
     const actor = env.addActor({ name: "Tester",
       system: { abilities: { wis: { value: 20 }, cha: { value: 18 }, str: { value: 16 }, dex: { value: 16 }, con: { value: 16 } },
-        attributes: { prof: 6, hp: { value: 150, max: 150 } }, details: { level: 20 } },
+        attributes: { prof: 6, inspiration: !!src.flags?.jjk5e?.mindset, hp: { value: 150, max: 150 } }, details: { level: 20 } },
       flags: { jjk5e: tech ? { technique: tech } : {} },
       items: [structuredClone(src), { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "200", spent: 0 } } }] });
     const item = actor.items.find((i) => i.name === src.name);
