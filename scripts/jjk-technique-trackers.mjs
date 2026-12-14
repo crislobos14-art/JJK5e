@@ -9,6 +9,7 @@
  *   flags.jjk5e.trackerUse.<activityId>  = rule | [rules]  — { tracker, op: add|set|start|unit|rewind, n, need, perScaling, active }
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
+import { onHook } from "./jjk5e-hook-bus.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
 
 const ID = "jjk5e";
@@ -963,7 +964,7 @@ Hooks.once("ready", () => {
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage };
-  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
+  onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
     const tokens = aimedTokens();
     const why = actor && blockReason(actor, activity, tokens);
@@ -977,7 +978,7 @@ Hooks.once("ready", () => {
       foundry.utils.setProperty(messageConfig.data, `flags.${ID}.amberChargeTarget`, chargeTarget(tokens[0]));
     }
   });
-  Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => { onActivityUsed(activity, usageConfig).catch((err) => console.warn(`${ID} | trackers`, err)); });
+  onHook("dnd5e.postUseActivity", (activity, usageConfig) => { onActivityUsed(activity, usageConfig).catch((err) => console.warn(`${ID} | trackers`, err)); });
   // The dice count is set from jjk5e.js's own preRollDamageV2 handler, before crits, Black Flash and domain potency read the parts.
   Hooks.on("dnd5e.rollDamageV2", (rolls, data) => { onDamageRolled(rolls, data).catch((err) => console.warn(`${ID} | trackers`, err)); });
   Hooks.on("createActiveEffect", (effect) => { onCondition(effect).catch(() => null); });
@@ -1045,7 +1046,7 @@ Hooks.once("ready", () => {
   Hooks.on("createChatMessage", (message) => { onAttackCard(message).catch(() => null); });
   if (midiOn()) Hooks.on("midi-qol.AttackRollComplete", (workflow) => { onMidiAttack(workflow).catch(() => null); });
   // The JJK panel shows these trackers: redraw it when they change.
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (!foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}`)) return;
     if (foundry.utils.hasProperty(changes, `flags.${ID}.${FLAG}.beat`) && writer(actor)) syncBeat(actor).catch((err) => console.warn(`${ID} | prayer`, err));
     for (const app of foundry.applications?.instances?.values?.() ?? []) if (app?.actor === actor && app.rendered && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();

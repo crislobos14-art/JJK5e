@@ -1,4 +1,12 @@
 # Changelog
+## 2.75.0 - Deshacer EM desde la ficha, acciones en espera del DJ y controles automáticos
+- **Historial de EM:** el panel de historial muestra un botón para deshacer el último cambio de EM, con su etiqueta y cantidad. El registro se guarda en la reserva, así que también funciona después de recargar y para cualquier dueño del personaje. Se oculta si el saldo ya cambió.
+- **Sin DJ conectado:** desplegar, guardar o liberar almas transfiguradas y espíritus malditos ya no falla; queda en espera en el personaje y se hace en cuanto se conecta un DJ. Si al final no se puede, se devuelve la EM que costó. Ajuste nuevo «Guardar acciones de reserva hasta que se conecte el DJ» (activo por defecto). Las técnicas que se usan en el momento (clones, intercambios, absorber, fusión) siguen bloqueándose antes de cobrar.
+- **Orden de comprobaciones:** las comprobaciones que cancelan un uso (corrupción, áreas de Midi-QOL y técnicas que necesitan al DJ) se ejecutan ahora antes que cualquier otra parte del módulo, así nada se cobra antes de cancelar.
+- **Pruebas en Foundry (Quench):** lote nuevo «checks that need a real Foundry world»: Object Transfiguration sobre un arma real, sentidos que lee Vision 5e, bloqueo de Rain of Light sin DJ, tamaño del dominio en las unidades de la escena y reparto de Body Repel.
+- **Controles en GitHub:** cada PR ejecuta las 1470 actividades (con y sin Midi-QOL) y los 78 dominios, y compara CE, dados y salvaciones de cada actividad con el texto del manual.
+- **Código:** primeros módulos separados de `jjk5e.js` y un bus de hooks con un registro por evento. El auditor de técnicas reconoce las mecánicas hechas en código.
+
 ## 2.74.4 - Auditoría general sin cambios de juego
 - Auditoría completa del código y los compendios contra el manual V.6, Creeps and Curses V.3.1 y CT Reversals. No se encontraron fallos ni diferencias con el manual; esta versión no cambia el comportamiento del módulo.
 - Revisado: 1343 tests, eslint (también con reglas más estrictas), auditor de técnicas, validación de compendios, prueba de las 1470 actividades y de los 78 dominios con y sin Midi-QOL, costes de EM, daño y salvaciones, efectos repetidos por turno (72), traducciones en/es (2280 claves), dados de golpe y salvaciones de las 7 clases, y el orden de los avisos sin DJ.

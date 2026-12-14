@@ -8,7 +8,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 
 | Técnica | Hechizos | Actividades | V | S | M | C | Sin | ? | Invocar | CD / salvación | Efectos visuales | Revisión |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| Antigravity System | 5 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 3 | vortex | 381a68b469fc |
+| Antigravity System | 5 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 3 | vortex | ab36efdd5829 |
 | Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | ccc6158521a4 |
 | Black Bird Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | smoke | ad1aa92af4c5 |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 6c100b2853c6 |
@@ -42,7 +42,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 7 | petals | d692b5c73c87 |
 | Explosive Flesh | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 8 | burst | d581537a0e76 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 1d984c6ffc0c |
-| Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | 7ebd5477abb2 |
+| Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
 | Fate | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | sigil | 2186d7467c86 |
 | G Warstaff | 2 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | frames | b9b41475c0e9 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 3d70e23cbb91 |
@@ -53,12 +53,12 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | dd55c57d6f28 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | fa3e89e1ef33 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 6dcb5e48c23c |
-| Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | 7ad188f76874 |
+| Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | bae2df0fb338 |
 | Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | b8a2af1876bd |
 | Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | f7cdbeff0530 |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 54361ce85718 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | drops | f8d473e86ffd |
-| Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | d42fe17c44b7 |
+| Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ed9f949c6f0e |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 1fc0a5ee22a4 |
 | Pachinko Fever | 3 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 1 | stars | 5774b4ad7dc1 |
 | Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 4d2a12163d56 |
@@ -73,7 +73,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Rot | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 3 | drops | 8cbadcdfd90a |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | ce79fc8e8ad6 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | f194502786df |
-| Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 61a21a9faf70 |
+| Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | f8a5b15ec70e |
 | Shrine | 5 | 8 | 1 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | slash | 0162d1c4e550 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 0124b885fb3c |
 | Solo Forbidden Zone | 5 | 8 | 1 | 2 | 0 | 2 | 0 | 6 | 0 | 1 | ring | 7bd9dfd0d906 |
@@ -87,5 +87,5 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 60d20b8d7ae8 |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | ede8cc988f6b |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 9c78e486f1f0 |
-| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 3f914a089dc0 |
+| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 1adc2936ed0f |
 | Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | 09b1155c603c |

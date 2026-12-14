@@ -165,7 +165,8 @@ export function matchesSummonToken(entry,token,owner,id="jjk5e") {
     identity.summonerUuid===owner && (!entry.summonerUuid || entry.summonerUuid===owner);
 }
 
-export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spendCE, canPay = () => false, reportError }) {
+export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spendCE, canPay = () => false, reportError,
+  onHook = (event, fn) => Hooks.on(event, fn) }) {
   const ID = MODULE_ID;
   const QUERY = `${ID}.summon`;
   const queue = new Map();
@@ -409,7 +410,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       } catch (err) { reportError("summon stamp", err); }
     });
     // Limit, before anything is spent: no use when the technique already has as many out as it allows.
-    Hooks.on("dnd5e.preUseActivity", (activity) => {
+    onHook("dnd5e.preUseActivity", (activity) => {
       if (activity?.type !== "summon") return;
       const summoner = activity.actor ?? activity.item?.actor;
       const rules = summoner ? summonRules(activity.item, activity) : null;
@@ -442,7 +443,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     });
     Hooks.on("createToken", (doc, options, userId) => { if (doc.flags?.[ID]?.summon) register(doc, userId).catch((err) => reportError("summon register", err)); });
     Hooks.on("deleteToken", (doc, options) => { if (doc.flags?.[ID]?.summon && !options?.jjk5eSummon) onDeleteToken(doc).catch((err) => reportError("summon delete", err)); });
-    Hooks.on("updateActor", (actor, changes) => {
+    onHook("updateActor", (actor, changes) => {
       if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value") && !foundry.utils.hasProperty(changes ?? {}, "system.attributes.death")) return;
       if (actor.isToken && actor.token?.flags?.[ID]?.summon) onSummonHP(actor).catch((err) => reportError("summon hp", err));
       else if (!actor.isToken && actor.getActiveTokens?.(false, true)?.some?.((tk) => tk.flags?.[ID]?.summon)) onSummonHP(actor).catch(() => null);

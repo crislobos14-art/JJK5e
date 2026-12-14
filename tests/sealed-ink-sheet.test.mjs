@@ -58,8 +58,9 @@ test("unrelated systems are not modified", () => {
 });
 
 test("the three formerly enabled optional rules require explicit selection", () => {
+  const rules = readFileSync(new URL("../scripts/jjk5e-roll-rules.mjs", import.meta.url), "utf8");
   for (const key of ["findCurse", "cursedUponDeath", "objectSoul"]) {
-    assert.ok(main.includes('["' + key + '", false]'));
+    assert.ok(rules.includes('["' + key + '", false]'));
   }
 });
 

@@ -565,6 +565,14 @@ function drawEnergyHistory(target,app,actor,s){
  section.open=!!s.historyOpen;
  section.addEventListener("toggle",()=>{s.historyOpen=section.open;});
  section.append(el("summary","",tr("Cursed energy history","Historial de energía maldita")));
+ const undo=api()?.ceUndoAvailable?.(actor);
+ if(undo){
+  const amount=Number(undo.amount)||0,sign=amount<0?"−":"+";
+  const undoButton=button(tr("Undo: ","Deshacer: ")+(undo.label||tr("last change","último cambio"))+" ("+sign+Math.abs(amount)+" "+tr("CE","EM")+")",
+   async()=>{undoButton.disabled=true;if(await api()?.undoLastCE?.(actor,undo.id))app?.render?.();else undoButton.disabled=false;});
+  undoButton.classList.add("jjk-undo-ce");
+  section.append(undoButton);
+ }
  if(!entries.length)section.append(el("p","jjk-workspace-muted",tr("No recorded changes.","Sin cambios registrados.")));
  const states={reserved:tr("Reserved","Reservada"),review:tr("Under review","En revisión"),refunded:tr("Refunded","Devuelta"),committed:tr("Spent","Gastada")};
  for(const entry of entries){

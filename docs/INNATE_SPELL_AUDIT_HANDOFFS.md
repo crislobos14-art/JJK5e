@@ -655,3 +655,15 @@ Se revisó todo el código y los compendios contra el manual V.6, Creeps and Cur
 - Las 9 entradas que el auditor marca (Theia Mania, Lightning God's Realm, Teleportation, Mimicry, Madness Inducement, Shadow Strike, Void Steps, Boosted System, Infinity) tienen lógica propia en código y tests. Theia Mania aplica la penalización en `dnd5e.preRollV2`, que cubre todas las tiradas nativas, incluido el daño.
 - Los `dnd5e.preUseActivity` de nivel superior se ejecutan antes que el manejador principal; ninguno cobra EM antes de una cancelación por falta de DJ.
 - Pendiente en Foundry: vista previa de dominio, atajos de Spells como jugador, Isómero, reparto de Body Repel, Object Transfiguration, sentidos con Vision 5e y avisos sin DJ en Rain of Light.
+
+## Mejoras 2.75.0
+
+- `tests/smoke-all.test.mjs` corre en CI las actividades de técnicas, dotes y rasgos de clase (con y sin Midi-QOL) y los dominios con y sin Midi-QOL. La actividad simulada tiene `updateSource`, que hacía fallar 4 actividades solo en el entorno de pruebas.
+- `tools/check-description-numbers.mjs` compara coste de EM, dados y salvaciones con la descripción. Las 49 diferencias revisadas (costes compuestos o variables, salvaciones heredadas de la técnica base, el mordisco provisional de Ama ga Fuchi) están en `tools/description-numbers-allow.json` con su motivo; una diferencia nueva o una entrada que ya no aplica hace fallar CI.
+- `audit-techniques` cuenta como mecánica configurada lo que el código maneja (id de actividad o nombre en scripts, o un flag de mecánica que apunta a la actividad).
+- Quench `jjk5e.live`: pendiente de ejecutar en un mundo real.
+- `flags.jjk5e.ceUndo` en la reserva; `ceUndoAvailable` y `undoLastCE` en la API.
+- `flags.jjk5e.gmQueue` en el actor; `DEFERRABLE_TECH` limita la cola a acciones de reserva; el DJ activo la procesa en `ready` y al cambiar el flag, comprobando que quien pidió sigue siendo dueño.
+- `scripts/jjk5e-hook-bus.mjs` agrupa preUseActivity, postUseActivity y updateActor; `api.hookOrder(event)` muestra el orden.
+- Separación de `jjk5e.js`: solo declaraciones sin referencias a otras variables del módulo (análisis con eslint-scope). El resto depende de muchas funciones compartidas y necesita una refactorización por partes.
+- Pendiente en Foundry: lote Quench `jjk5e.live`, botón Deshacer del panel de historial, cola del DJ al reconectar.

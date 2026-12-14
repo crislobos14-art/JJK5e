@@ -8,6 +8,7 @@
  * - Small tags: Reduced Output level, Technique Burnout, The Zone.
  * - Visibility: the GM sees all; players see their own and, by default, the other player characters.
  */
+import { onHook } from "./jjk5e-hook-bus.mjs";
 const ID = "jjk5e";
 const L = (en, es) => (game.i18n?.lang?.startsWith?.("es") ? es : en);
 const setting = (key, fallback = null) => { try { return game.settings.get(ID, key); } catch { return fallback; } };
@@ -179,7 +180,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateItem", (item, changes) => { if (isPoolChange(item, changes)) refreshActor(item.parent); });
   Hooks.on("createItem", (item) => { if (item?.flags?.[ID]?.cePool) refreshActor(item.parent); });
   Hooks.on("deleteItem", (item) => { if (item?.flags?.[ID]?.cePool) refreshActor(item.parent); });
-  Hooks.on("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) refreshActor(actor); });
+  onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) refreshActor(actor); });
   for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {
     Hooks.on(hook, (effect) => { if (isJJKEffect(effect) && effect.parent?.documentName === "Actor") refreshActor(effect.parent); });
   }
