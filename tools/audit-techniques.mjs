@@ -14,6 +14,18 @@ import { isDeepStrictEqual } from "node:util";
 const SOURCE = "src/packs/jjk5e-techniques";
 const FALLBACK = "data/jjk5e-techniques.json";
 const REPORT = "docs/audits/ACTIVIDADES.md";
+// Script sources: an activity id or item name referenced here means the module handles it in code.
+const SCRIPT_TEXT = fs.readdirSync("scripts").filter(f => /\.(m?js)$/.test(f))
+  .map(f => fs.readFileSync(path.join("scripts", f), "utf8")).join("\n");
+const BOOKKEEPING_FLAGS = new Set(["ceCosts", "ceSteps", "domainActivity", "rev", "automationNotes"]);
+/** True when the module's scripts, or a mechanic flag on the item, drive one of its activities. */
+function codeHandled(item, actIds) {
+  if (actIds.some(id => SCRIPT_TEXT.includes(`"${id}"`))) return true;
+  if (SCRIPT_TEXT.includes(JSON.stringify(item.name))) return true;
+  const flags = item.flags?.jjk5e ?? {};
+  return Object.entries(flags).some(([key, value]) => !BOOKKEEPING_FLAGS.has(key)
+    && value && typeof value === "object" && actIds.some(id => JSON.stringify(value).includes(id)));
+}
 const flags = new Set(process.argv.slice(2));
 const pack = JSON.parse(fs.readFileSync(FALLBACK, "utf8"));
 pack.documents.forEach(tableActivities);
@@ -112,7 +124,9 @@ for (const item of pack.documents) {
     || !!Object.keys(item.flags?.jjk5e?.tokenSwap ?? {}).length;
   const unresolvedUtility = isOnlyUtility && !(item.effects ?? []).length && !declarativeMechanic && !item.flags?.jjk5e?.domain;
   const handAutomated = item.flags?.jjk5e?.automation === "automated";
+  const inCode = codeHandled(item, Object.keys(acts));
   const status = handAutomated && !unresolvedSave && !unresolvedAttack ? "hand-automated"
+    : inCode ? "mechanics-present"
     : unresolvedSave ? "save-unresolved" : unresolvedAttack ? "attack-no-damage"
     : Object.keys(shadowAttacks).length || activityHandlers.length || Object.keys(zeroGravity).length ? "mechanics-present"
     : item.flags?.jjk5e?.domain && isOnlyUtility ? "domain-generic"

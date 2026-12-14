@@ -30,7 +30,9 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts jsdom@26.1.0
           node tools/check-spellbook-dom.mjs
-      - name: Pure rules regression tests
+      - name: Activity data matches the manual text (CE, dice, saves)
+        run: node tools/check-description-numbers.mjs
+      - name: Pure rules regression tests (includes the full activity and domain smoke runs)
         run: node --test tests/*.test.mjs
       - name: Validate source JSON and compendium identity
         run: |
