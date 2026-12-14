@@ -569,7 +569,12 @@ function drawEnergyHistory(target,app,actor,s){
  if(undo){
   const amount=Number(undo.amount)||0,sign=amount<0?"−":"+";
   const undoButton=button(tr("Undo: ","Deshacer: ")+(undo.label||tr("last change","último cambio"))+" ("+sign+Math.abs(amount)+" "+tr("CE","EM")+")",
-   async()=>{undoButton.disabled=true;if(await api()?.undoLastCE?.(actor,undo.id))app?.render?.();else undoButton.disabled=false;});
+   async()=>{
+    undoButton.disabled=true;
+    try {
+     if(await ownerAction(app,actor.uuid,current=>api()?.undoLastCE?.(current,undo.id))) await app?.render?.();
+    } finally { undoButton.disabled=false; }
+   });
   undoButton.classList.add("jjk-undo-ce");
   section.append(undoButton);
  }

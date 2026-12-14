@@ -11354,11 +11354,14 @@ function latestCEUndo(actor, pool = findPool(actor)) {
   return local ?? null;
 }
 /** What the history panel offers: the label and amount of the change an undo would revert, or null. */
+function undoCandidate275(actor, pool = findPool(actor)) {
+  if (!actor?.isOwner || !pool || cePending(pool) || (ceAuthorityEnabled() && !isActiveGM())) return null;
+  const record = latestCEUndo(actor, pool);
+  return record?.id && canUndo(record,poolValue(pool)) ? record : null;
+}
 function ceUndoAvailable(actor) {
-  actor = requireActor(actor);
-  if (!actor?.isOwner || (ceAuthorityEnabled() && !game.user.isGM)) return null;
-  const pool = findPool(actor), record = latestCEUndo(actor, pool);
-  if (!pool || cePending(pool) || !canUndo(record, poolValue(pool))) return null;
+  const record = undoCandidate275(requireActor(actor));
+  if (!record) return null;
   return { id: record.id, label: record.label, amount: Math.round((record.before - record.after) * 1000) / 1000 };
 }
 async function undoLastCE(actor, id = null) {
@@ -11398,12 +11401,15 @@ async function undoLastBreakthrough(actor) {
 async function undoMenu(actor) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return false;
-  const ce = CE_UNDO.get(actor.uuid);
-  const pick = await promptField(t("Tools.Undo"), `<select name="u" style="width:100%">
-    <option value="ce">${t("Tools.UndoCE")}${ce ? ` — ${esc(ce.label)} (${ce.before} → ${ce.after})` : ""}</option>
-    ${game.user.isGM ? `<option value="bt">${t("Tools.UndoBT")}</option>` : ""}</select>`, "u");
-  if (pick === "ce") return undoLastCE(actor);
-  if (pick === "bt") return undoLastBreakthrough(actor);
+  const ce = undoCandidate275(actor);
+  const bt = game.user.isGM && lastBT274(actor);
+  if (!ce && !bt) { ui.notifications.warn(t("Tools.UndoNone")); return false; }
+  const options = [];
+  if (ce) options.push(`<option value="ce">${t("Tools.UndoCE")} — ${esc(ce.label)} (${esc(String(ce.before))} → ${esc(String(ce.after))})</option>`);
+  if (bt) options.push(`<option value="bt">${t("Tools.UndoBT")} — ${esc(String(bt.reason??bt.delta))}</option>`);
+  const pick = await promptField(t("Tools.Undo"), '<select name="u" style="width:100%">'+options.join("")+'</select>', "u");
+  if (pick === "ce" && ce) return undoLastCE(actor,ce.id);
+  if (pick === "bt" && bt && lastBT274(actor)?.id===bt.id) return undoLastBreakthrough(actor);
   return false;
 }
 
@@ -11558,7 +11564,7 @@ function characterReview250(actor) {
 }
 function reviewTable250(heads,rows) {
   const cells=(fields,tag)=>fields.map(value=>"<"+tag+">"+esc(String(value??"—"))+"</"+tag+">").join("");
-  return '<div class="jjk-table-wrap" style="overflow:auto"><table><thead><tr>'+cells(heads,"th")+"</tr></thead><tbody>"+
+  return '<div class="jjk-table-wrap jjk-review-table" tabindex="0"><table><thead><tr>'+cells(heads,"th")+"</tr></thead><tbody>"+
     rows.map(row=>"<tr>"+cells(row,"td")+"</tr>").join("")+"</tbody></table></div>";
 }
 async function openReview250(actor) {
@@ -11613,16 +11619,16 @@ async function openReview250(actor) {
 function gmTableHTML() {
   const rows = gmTableActors().map((a) => {
     const hp = a.system?.attributes?.hp ?? {}, pool = findPool(a);
-    const statuses = [...(a.statuses ?? [])].length;
+    const statuses = [...(a.statuses ?? [])].map(id=>{ const label=CONFIG.statusEffects?.find?.(e=>e.id===id)?.name; return label?game.i18n.localize(label):id; });
     const bt = ledgerTotal(readLedger(a.flags?.[MODULE_ID]));
     const b = (act, icon, label) => `<button type="button" data-action="${act}" data-uuid="${esc(a.uuid)}" aria-label="${esc(label)}" title="${esc(label)}"><i class="${icon}"></i></button>`;
     return `<tr><th scope="row">${esc(a.name)}</th>
-      <td>${b("hpDown", "fas fa-minus", t("Tools.HPDown"))} <span>${Number(hp.value) || 0} / ${Number(hp.max) || 0}</span> ${b("hpUp", "fas fa-plus", t("Tools.HPUp"))}</td>
+      <td>${b("hpDown", "fas fa-minus", t("Tools.HPDown"))} <span>${Number(hp.value) || 0} / ${healthMax262(hp)}</span> ${b("hpUp", "fas fa-plus", t("Tools.HPUp"))}</td>
       <td>${pool ? `${b("ceDown", "fas fa-minus", t("CE.SpendOne"))} <span>${poolValue(pool)} / ${poolMax(pool)}</span> ${b("ceUp", "fas fa-plus", t("CE.RegainOne"))}` : "—"}</td>
-      <td>${bt}</td><td>${statuses || ""}</td><td>${b("open", "fas fa-id-card", t("Tools.OpenSheet"))} ${b("review250","fas fa-stethoscope",esFive()?"Control de ficha":"Actor review")}</td></tr>`;
+      <td>${bt}</td><td class="jjk-combat-status">${statuses.map(id=>`<span>${esc(String(id))}</span>`).join(" ") || "—"}</td><td>${b("open", "fas fa-id-card", t("Tools.OpenSheet"))} ${b("review250","fas fa-stethoscope",esFive()?"Control de ficha":"Actor review")}</td></tr>`;
   }).join("");
-  return `<section class="jjk-panel jjk-gm-table"><table><thead><tr><th>${t("Tools.Name")}</th><th>${t("Tools.HP")}</th><th>${t("CE.Short")}</th>
-    <th title="${esc(t("Breakthrough.Name"))}"><i class="fas fa-bolt-lightning"></i></th><th>${t("Tools.Conditions")}</th><th></th></tr></thead>
+  return `<section class="jjk-panel jjk-gm-table"><table aria-label="${esc(t("Tools.GMTable"))}"><thead><tr><th>${t("Tools.Name")}</th><th>${t("Tools.HP")}</th><th>${t("CE.Short")}</th>
+    <th title="${esc(t("Breakthrough.Name"))}">BT</th><th>${t("Tools.Conditions")}</th><th>${dashText274("Acciones","Actions")}</th></tr></thead>
     <tbody>${rows || `<tr><td colspan="6">${t("Tools.NoParty")}</td></tr>`}</tbody></table></section>`;
 }
 /* Campaign dashboard. Keep combat controls available even for synthetic actors. */
@@ -11677,16 +11683,20 @@ function dashButton274(action,label,uuid="",key="") {
   return '<button type="button" data-action="'+action+'" data-uuid="'+esc(uuid)+'" data-key="'+esc(String(key))+'">'+esc(label)+'</button>';
 }
 function dashCard274(a,tab) {
-  const tr=dashText274, c=getCareer(a), hp=a.system?.attributes?.hp??{}, xp=a.system?.details?.xp;
-  const pool=findPool(a), effects=[...(a.appliedEffects??a.effects??[])].filter(liveWard);
-  const state=getDomain(a), open=domainOpen(a), vows=getVows(a);
-  const summons=activeEntries(SUMMONS.readRegistry(a));
-  const missions=Array.isArray(c.missions)?c.missions.filter(Boolean):[];
+  const tr=dashText274, roster=tab==="roster", vitals=roster || tab==="effects";
+  const c=roster || ["career","missions","history"].includes(tab) ? getCareer(a) : null;
+  const hp=a.system?.attributes?.hp??{}, xp=a.system?.details?.xp;
+  const pool=vitals || tab==="training" || tab==="history" ? findPool(a) : null;
+  const effects=vitals ? [...(a.appliedEffects??a.effects??[])].filter(liveWard) : [];
+  const state=tab==="domains" ? getDomain(a) : null, open=(roster || tab==="domains") && domainOpen(a);
+  const vows=roster || tab==="vows" ? getVows(a) : [];
+  const summons=roster || tab==="summons" ? activeEntries(SUMMONS.readRegistry(a)) : [];
+  const missions=Array.isArray(c?.missions)?c.missions.filter(Boolean):[];
   const btn=(action,label,key)=>dashButton274(action,label,a.uuid,key);
   const list=lines=>lines.length?'<ul>'+lines.map(s=>'<li>'+esc(String(s))+'</li>').join("")+'</ul>':"";
-  const grade=(c.semi?"Semi · ":"")+gradeLabel(c.grade);
+  const grade=c ? (c.semi?"Semi · ":"")+gradeLabel(c.grade) : "";
   const stat=(label,value)=>'<span><small>'+esc(label)+'</small> '+esc(String(value??"—"))+'</span>';
-  const stats='<div class="jjk-dash-stats">'+stat(t("Tools.HP"),[hp.value??0,hp.max??0].join(" / ")+(hp.temp?" +"+hp.temp:""))+
+  const stats=vitals && '<div class="jjk-dash-stats">'+stat(t("Tools.HP"),[hp.value??0,healthMax262(hp)].join(" / ")+(hp.temp?" +"+hp.temp:""))+
     stat(t("CE.Short"),pool?poolValue(pool)+" / "+poolMax(pool):null)+stat("BT",ledgerTotal(readLedger(a.flags?.jjk5e)))+'</div>';
   let body="", actions=btn("open",tr("Ficha","Sheet"));
   switch(tab) {
@@ -11741,9 +11751,9 @@ function dashCard274(a,tab) {
       actions+=btn("dashCareer",tr("Carrera","Career"));break;
     case "history": {
       const rows=dashHistory274(a,c);
-      const ce=CE_UNDO.get(a.uuid);
+      const ce=undoCandidate275(a,pool);
       const bt=lastBT274(a);
-      if(ce && pool && !cePending(pool) && (!ceAuthorityEnabled() || isActiveGM()) && canUndo(ce,poolValue(pool))) actions+=btn("dashUndoCE",tr("Deshacer EM","Undo CE")+" · "+ce.after+" → "+ce.before,ce.id);
+      if(ce) actions+=btn("dashUndoCE",tr("Deshacer EM","Undo CE")+" · "+ce.after+" → "+ce.before,ce.id);
       if(bt) actions+=btn("dashUndoBT",tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.kind??bt.delta),bt.id);
       if(dashBatchKey274(a)) actions+=btn("dashUndoItems",tr("Revertir actualización","Undo update"),dashBatchKey274(a));
       body=list(rows.map(h=>(h.time?new Date(h.time).toLocaleString()+" · ":"")+h.text));
@@ -11764,10 +11774,10 @@ function dashboardHTML274(app) {
   const fold=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const query=fold(app.query).trim();
   const rows=dashActors274().filter(a=>(!app.pcOnly||a.type==="character") &&
-    fold([a.name,a.getFlag(MODULE_ID,"technique")].join(" ")).includes(query)).filter(a=>{
-      if(tab==="domains") return domainOpen(a)||getDomain(a)?.open;
+    (!query || fold([a.name,a.getFlag(MODULE_ID,"technique")].join(" ")).includes(query))).filter(a=>{
+      if(tab==="domains") return domainOpen(a)||a.getFlag(MODULE_ID,"domainState")?.open;
       if(tab==="summons") return activeEntries(SUMMONS.readRegistry(a)).length;
-      if(tab==="missions") return getCareer(a).missions?.length;
+      if(tab==="missions") return a.getFlag(MODULE_ID,"career")?.missions?.some?.(Boolean);
       return true;
     });
   const pages=Math.max(1,Math.ceil(rows.length/24));
@@ -11787,7 +11797,7 @@ function dashboardHTML274(app) {
       return '<article class="jjk-dash-card">'+esc(a.name)+' · '+tr("Revisar datos","Check data")+dashButton274("open",tr("Ficha","Sheet"),a.uuid)+'</article>';
     }
   }).join("");
-  const hint=tab==="history"?'<small>'+tr("Últimos 30 cambios por personaje. Los eventos de sesión y el deshacer de EM y objetos se conservan en este cliente.","Last 30 changes per actor. Session events and CE and item undo are local to this client.")+'</small>':"";
+  const hint=tab==="history"?'<small>'+tr("Últimos 30 cambios por personaje. La reserva guarda el último cambio de EM. Los eventos de sesión y la reversión de objetos son locales.","Last 30 changes per actor. The pool stores the latest CE change. Session events and item undo are local.")+'</small>':"";
   return start+controls+hint+'<div class="jjk-dash-scroll"><div class="jjk-dash-grid">'+(cards||'<p>'+tr("Sin resultados para esta vista.","No results in this view.")+'</p>')+'</div></div></section>';
 }
 const dashBatchKeys274=new WeakMap();
@@ -11828,8 +11838,8 @@ function dashAct274(fn) {
 }
 async function dashConfirm274(a,action,key) {
   const tr=dashText274;
-  const m=getCareer(a).missions.find(x=>x?.id===key && x.status==="active");
-  const ce=CE_UNDO.get(a.uuid),bt=lastBT274(a);
+  const m=["pass","fail"].includes(action) && getCareer(a).missions?.find?.(x=>x?.id===key && x.status==="active");
+  const ce=action==="ce" && undoCandidate275(a),bt=action==="bt" && lastBT274(a);
   const label=action==="ce" && ce?.id===key?tr("Deshacer EM","Undo CE")+" · "+ce.label+" · "+ce.after+" → "+ce.before:
     action==="bt" && bt?.id===key?tr("Deshacer BT","Undo BT")+" · "+(bt.reason??bt.delta):
     m && ["pass","fail"].includes(action)?t(action==="pass"?"Mission.Pass":"Mission.Fail")+" · "+m.title:null;
@@ -19676,13 +19686,17 @@ Hooks.once("ready", () => {
   }
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-ce-undo]") ?? []) {
-      // Only the client that made the change keeps its undo record; elsewhere, or once superseded, the button is hidden.
+      // Chat and the dashboard must agree even after a reload or a change from another owner.
       let actor = null;
       try { actor = fromUuidSync(b.dataset.jjk5eCeUndo); } catch { actor = null; }
-      if (!actor?.isOwner || CE_UNDO.get(actor.uuid)?.id !== b.dataset.undoId) { b.remove(); continue; }
+      if (!b.dataset.undoId || undoCandidate275(actor)?.id !== b.dataset.undoId) { b.remove(); continue; }
       b.addEventListener("click", async (ev) => {
         ev.preventDefault();
-        if (await undoLastCE(actor, b.dataset.undoId)) b.remove();
+        if (b.disabled) return;
+        b.disabled=true;
+        try { if (await undoLastCE(actor, b.dataset.undoId)) b.remove(); }
+        catch (err) { reportError("CE undo",err); ui.notifications.warn(t("Tools.UndoNone")); }
+        finally { b.disabled=false; }
       });
     }
     for (const b of html?.querySelectorAll?.("[data-jjk5e-rct]") ?? []) b.addEventListener("click", async (ev) => {

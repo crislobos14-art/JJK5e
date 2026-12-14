@@ -965,3 +965,23 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
 .jjk-tokyo-preview ol { display: grid; gap: .45rem; margin: .8rem 0; padding: 0; list-style: none; }
 .jjk-tokyo-preview li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; border-inline-start: 3px solid #bc3857; padding: .5rem .65rem; background: rgb(145 50 76 / 10%); }
 .jjk-tokyo-preview time { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* Combat and actor review share the sheet palette. Keep the stepper controls together. */
+.jjk5e-gm-table-app .jjk-gm-table { overflow-x:auto; }
+.jjk5e-gm-table-app .jjk-gm-table table, .jjk-review-table table { font-variant-numeric:tabular-nums; margin:0; }
+.jjk-review-table { max-height: 45vh; overflow:auto; overscroll-behavior:contain; }
+:is(.jjk-gm-table,.jjk-review-table) thead th {
+  position:sticky; top:0; z-index:1; background:var(--jjk-ink,#221d28); color:var(--jjk-bone,#faf3eb);
+  border-bottom:2px solid var(--jjk-energy,#ae90db); padding:.55rem .6rem;
+}
+:is(.jjk-gm-table,.jjk-review-table) tbody tr:nth-child(even) { background:color-mix(in srgb,currentColor 4%,transparent); }
+:is(.jjk-gm-table,.jjk-review-table) tbody tr:is(:hover,:focus-within) { background:color-mix(in srgb,var(--jjk-energy,#ae90db) 15%,transparent); }
+.jjk5e-gm-table-app .jjk-gm-table tbody th, .jjk5e-gm-table-app .jjk-gm-table .jjk-combat-status {
+  white-space:normal; overflow-wrap:anywhere; min-width:6rem; max-width:15rem;
+}
+.jjk-gm-table .jjk-combat-status span { display:inline-block; padding:.1rem .38rem; border-radius:.3rem; background:color-mix(in srgb,currentColor 10%,transparent); }
+.jjk5e-gm-table-app .jjk-gm-table td button { min-width:1.9rem; min-height:1.9rem; padding:.2rem; font-size:.82rem; vertical-align:middle; }
+.jjk5e-gm-table-app .jjk-gm-table td > span:not(.jjk-combat-status span) { display:inline-block; text-align:center; min-width:4.5rem; }
+.jjk-review-table :is(th,td) { text-align:start; padding:.45rem .55rem; }
+.jjk-review-table :is(th,td):first-child { min-width:8rem; }
+.jjk-review-table:focus-visible { outline:2px solid var(--jjk-energy,#ae90db); outline-offset:-2px; }
