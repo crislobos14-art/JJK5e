@@ -1,4 +1,8 @@
 # Changelog
+## 2.74.4 - Auditoría general sin cambios de juego
+- Auditoría completa del código y los compendios contra el manual V.6, Creeps and Curses V.3.1 y CT Reversals. No se encontraron fallos ni diferencias con el manual; esta versión no cambia el comportamiento del módulo.
+- Revisado: 1343 tests, eslint (también con reglas más estrictas), auditor de técnicas, validación de compendios, prueba de las 1470 actividades y de los 78 dominios con y sin Midi-QOL, costes de EM, daño y salvaciones, efectos repetidos por turno (72), traducciones en/es (2280 claves), dados de golpe y salvaciones de las 7 clases, y el orden de los avisos sin DJ.
+
 ## 2.74.3 - Técnicas que necesitan al DJ, sin DJ conectado
 - Mismo tipo de fallo que Rain of Light: varias técnicas cobraban la EM y luego no hacían nada si ningún DJ estaba conectado, porque su resultado lo crea el cliente del DJ. Ahora se detienen antes de cobrar con un aviso: clones (Clone, Body Clone y similares), intercambios de Boogie Woogie, Soul Multiplicity (Body Repel e Isómero), absorber un espíritu (Cursed Spirit Manipulation) y Four is a Party.
 - El arreglo de 2.74.2 cubre las 126 actividades del módulo con un radio centrado en el lanzador (dominios, Earthquake, Collapse, Storm Creation, Rain of Light…), no solo Rain of Light.

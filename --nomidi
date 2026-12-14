@@ -7273,10 +7273,12 @@
   "act_type": "special",
   "expected": 0,
   "spent": 0,
-  "pre": true,
+  "pre": false,
   "threw": null,
   "errs": [],
-  "notes": [],
+  "notes": [
+   "Target one willing ally."
+  ],
   "effGain": 0,
   "affects": "creature",
   "nEff": 0
