@@ -16,6 +16,14 @@ for (const midi of [true, false]) {
   });
 }
 
+for (const [label, args] of [["player, no GM online", ["--player"]], ["player, GM online", ["--player", "--withgm"]]]) {
+  test(`every compendium activity runs without errors as a ${label}`, { timeout: 300_000 }, () => {
+    const { total, failures } = run("run-activities.mjs", ...args);
+    assert.ok(total > 1000);
+    assert.deepEqual(failures, []);
+  });
+}
+
 test("every domain expansion opens and closes, with and without Midi-QOL", { timeout: 300_000 }, () => {
   const { total, failures } = run("run-domains.mjs");
   assert.ok(total > 100, `expected all domains twice, got ${total}`);

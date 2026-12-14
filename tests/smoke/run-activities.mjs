@@ -1,5 +1,6 @@
 // Smoke run: every activity of every JJK item goes through the JJK pre/post-use hooks.
 // Prints a JSON array of failures (thrown errors or console errors) to stdout.
+// --nomidi: Midi-QOL off. --player: used by a player with no GM online. --player --withgm: a player, GM online (queries).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createEnv } from "../harness/foundry-mock.mjs";
@@ -27,6 +28,7 @@ for (const pack of PACKS) {
   for (const src of docs) {
     const env = createEnv();
     if (noMidi) env.game.modules.get("midi-qol").active = false;
+    const PLAYER = process.argv.includes("--player");
     await env.boot();
     const tech = src.flags?.jjk5e?.technique;
     const actor = env.addActor({ name: "Tester",
@@ -35,6 +37,9 @@ for (const pack of PACKS) {
       flags: { jjk5e: tech ? { technique: tech } : {} },
       items: [structuredClone(src), { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "200", spent: 0 } } }] });
     const item = actor.items.find((i) => i.name === src.name);
+    if (PLAYER) { actor.testUserPermission = () => true; env.game.user = { id: "p", isGM: false, active: true, name: "P", targets: new Set(), can: () => false }; env.game.users.activeGM = null;
+      if (process.argv.includes("--withgm")) { const player = env.game.user, gm = { id: "gm", isGM: true, active: true, isSelf: false, name: "GM", targets: new Set() };
+        env.game.users.activeGM = { ...gm, async query(key, payload) { env.game.user = { ...gm, isSelf: true }; try { return await env.context.CONFIG.queries[key](payload, { user: player }); } finally { env.game.user = player; } } }; } }
     for (const [id, a] of Object.entries(src.system.activities)) {
       total++;
       const errBefore = env.errors.length;

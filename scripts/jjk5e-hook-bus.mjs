@@ -55,7 +55,12 @@ function dispatchHook(event, entry, args) {
   for (const { fn } of handlers) {
     let result;
     try { result = fn(...args); }
-    catch (err) { error ??= err; continue; }
+    catch (err) {
+      // The first error is rethrown once every handler has run; any later one is logged here so none is lost.
+      if (error) console.error(`jjk5e | ${event}`, err);
+      else error = err;
+      continue;
+    }
     if (result === false) {
       if (error) console.error(`jjk5e | ${event}`, error);
       return false;
