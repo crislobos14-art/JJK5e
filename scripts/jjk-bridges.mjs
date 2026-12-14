@@ -5,6 +5,7 @@
  * - Group saves: Monk's TokenBar when it is active, otherwise a chat card with the dnd5e save buttons.
  * - Item sheets: a header control that says whether the JJK automation matches the compendium and updates it.
  */
+import { onHook } from "./jjk5e-hook-bus.mjs";
 import { ceStatus, barHTML, canSeeCE } from "./jjk-combat-ce.mjs";
 
 const ID = "jjk5e";
@@ -179,12 +180,12 @@ Hooks.once("ready", () => {
   mod.bridges = { requestGroupSave, promptGroupSave, jjkHudActions, groupSaveContent };
   const isPool = (item) => !!item?.flags?.[ID]?.cePool;
   Hooks.on("updateItem", (item) => { if (isPool(item)) repaintDock(item.parent); });
-  Hooks.on("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) repaintDock(actor); });
+  onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) repaintDock(actor); });
   for (const hook of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.flags?.[ID] && effect.parent?.documentName === "Actor") repaintDock(effect.parent); });
   // Token Action HUD rebuilds its groups on its own; nudge it when CE or the domain change so the numbers stay true.
   if (active("token-action-hud-core")) {
     const nudge = foundry.utils.debounce(() => Hooks.callAll("forceUpdateTokenActionHud"), 200);
     Hooks.on("updateItem", (item) => { if (isPool(item)) nudge(); });
-    Hooks.on("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) nudge(); });
+    onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) nudge(); });
   }
 });

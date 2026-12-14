@@ -17,7 +17,8 @@ export function insectWeightLb(item) {
   return pounds * Number(item.system.quantity ?? 1);
 }
 
-export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead, ceAbility, isActiveGM, label, reportError, onSpill }) {
+export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead, ceAbility, isActiveGM, label, reportError, onSpill,
+  onHook = (event, fn) => Hooks.on(event, fn) }) {
   const query = `${MODULE_ID}.insectStorage`;
   const pending = new Map();
   const isContainer = item => item?.id === INSECT_CONTAINER_ID && item.type === "container" && item.flags?.[MODULE_ID]?.insectStorage === true;
@@ -123,7 +124,7 @@ export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead,
   const change = (data, path) => data?.[path] ?? foundry.utils.getProperty(data, path);
   function install() {
     if (CONFIG.queries) CONFIG.queries[query] = handleQuery;
-    Hooks.on("dnd5e.preUseActivity", activity => {
+    onHook("dnd5e.preUseActivity", activity => {
       if (!stored(activity?.item)) return;
       ui.notifications.warn(label("Withdraw this item from Insect Storage first.", "Retira este objeto del almacén del ciempiés para usarlo."));
       return false;

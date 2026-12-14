@@ -17,6 +17,7 @@ import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, readBarrierRegist
 import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
+import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
@@ -2000,7 +2001,7 @@ function registerActivityHooks() {
     if ("round" in changes || "turn" in changes) return tickRecurringChaos(combat).catch(err => reportError("recurring chaos", err));
   });
   // Native targeting has no workflow-complete hook. Allow time for manual rolls after placement.
-  Hooks.on("dnd5e.postUseActivity", (activity, usage, results) => {
+  onHook("dnd5e.postUseActivity", (activity, usage, results) => {
     if (!instantAreaRoll(activity)) return;
     const workflow=usage?.workflow ?? results?.workflow;
     const ids=areaUuids274(results);
@@ -2029,7 +2030,8 @@ function registerActivityHooks() {
     const state=actionTurn(token.actor);
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
-  Hooks.on("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
+  // Gate: runs before every other handler of the module (hook bus priority), so nothing is charged or changed first.
+  onHook("dnd5e.preUseActivity", (activity) => {
     if (!corruptionAllowsActivity(activity)) return false;
     // 2.50.4: Midi-QOL places a radius around the caster by itself and then asks a GM to attach it to the token
     // ("setupRegion"). With no GM connected that fails mid-use; stop before anything is paid and say why.
@@ -2043,6 +2045,8 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.TechniqueNeedsGM", { name: activity.item?.name ?? activity.name ?? "" }));
       return false;
     }
+  }, { priority: HOOK_PRIORITY.gate, label: "use gate" });
+  onHook("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     const specialActor = activity.actor ?? activity.item?.actor;
     const specialFlags = activity.item?.flags?.jjk5e;
     const allyKey = specialFlags?.allyAlterations?.[activity.id] ??
@@ -2304,7 +2308,7 @@ function registerActivityHooks() {
     const cast = mutualLoveCastPlan(activity.actor ?? activity.item?.actor, activity, usageConfig);
     if (cast) cast.consumed = true;
   });
-  Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
+  onHook("dnd5e.postUseActivity", async (activity, usageConfig, results) => {
     const actor = activity.actor ?? activity.item?.actor;
     const item = activity.item;
     const loveCast = mutualLoveCastPlan(actor, activity, usageConfig);
@@ -2506,7 +2510,7 @@ function registerPassiveHooks() {
     if (actor?.token?.flags?.[MODULE_ID]?.cloneOrigin && foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value"))
       options.jjk5eCloneHp = Number(actor.system?.attributes?.hp?.value) || 0;
   });
-  Hooks.on("updateActor", (actor, changes, options) => {
+  onHook("updateActor", (actor, changes, options) => {
     const token = actor?.token, origin = token?.flags?.[MODULE_ID]?.cloneOrigin;
     if (!origin || !isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) return;
     (async () => {
@@ -4988,7 +4992,7 @@ async function applauseAfterSwap(actor, scene, source, before) {
 }
 
 /* ---- Advanced Summoning Engine (scripts/jjk5e-summon-engine.mjs) ---- */
-const SUMMONS = createSummonEngine({ MODULE_ID, t, L: (en, es) => L({ en, es }), esc, isActiveGM, chat: (a, html) => chat(a, html),
+const SUMMONS = createSummonEngine({ MODULE_ID, onHook, t, L: (en, es) => L({ en, es }), esc, isActiveGM, chat: (a, html) => chat(a, html),
   spendCE: (a, n, label) => spendCE(a, n, label), reportError: (w, e) => reportError(w, e),
   canPay: (a, n) => { const pool = findPool(a); return !!pool && (cePending(pool) || poolValue(pool) >= n); } });
 
@@ -5014,7 +5018,7 @@ function hasCursedCentipede(actor) {
   });
 }
 
-const INSECT_STORAGE = createInsectStorage({
+const INSECT_STORAGE = createInsectStorage({ onHook,
   MODULE_ID, hasFeature: hasInsectStorage, isSummoned: hasCursedCentipede, isDead: summonerDead, ceAbility, isActiveGM,
   label: (en, es) => qol(en, es), reportError,
   onSpill: (actor, items) => chat(actor, `<p>${qol("The centipede's contents spill out. The GM can place the items in the scene.", "El contenido del ciempiés sale despedido. El DJ puede colocar los objetos en la escena.")}</p>
@@ -8196,7 +8200,7 @@ Hooks.once("init", () => {
   INSECT_STORAGE.install();
   installVowMonitor();
   Hooks.once("ready", () => { seedVowLedger().catch((err) => reportError("vow ledger", err)); });
-  Hooks.on("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${MODULE_ID}.summonRegistry`)) { refreshSummonApps(); refreshPanels(actor); } });
+  onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${MODULE_ID}.summonRegistry`)) { refreshSummonApps(); refreshPanels(actor); } });
   if (CONFIG.queries) {
     CONFIG.queries[GM_QUERY] = (msg) => handleGMRequest(msg);
     CONFIG.queries[TECH_QUERY] = (msg, context) => handleTechQuery(msg, context);
@@ -8216,6 +8220,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "lastSeenVersion", { scope: "world", config: false, type: String, default: "" });
 
   game.modules.get(MODULE_ID).api = {
+    hookOrder,
     gmQueue: { of: (actor) => gmQueueOf(requireActor(actor)), process: () => processGMQueue() },
     testing: { effectOriginUuid, techniqueEffectsOf, ceMod, objectTransfigCost, applyObjectTransfig, undoObjectTransfig,
       midiNeedsGMForArea, techniqueUseNeedsGM, domainGeometry, feetToUnits, soulRepelTake },
@@ -8245,7 +8250,7 @@ Hooks.once("ready", async () => {
   registerPassiveHooks();
   // Reserve actions players left while no GM was online.
   if (isActiveGM()) processGMQueue().catch((err) => reportError("gm queue", err));
-  Hooks.on("updateActor", (actor, change) => {
+  onHook("updateActor", (actor, change) => {
     if (isActiveGM() && foundry.utils.hasProperty(change, `flags.${MODULE_ID}.gmQueue`) && gmQueueOf(actor).length)
       processGMQueue().catch((err) => reportError("gm queue", err));
   });
@@ -8300,7 +8305,7 @@ Hooks.once("ready", async () => {
       if (userId === game.user.id && item.actor && isDefensive(item)) syncDefensive(item.actor);
     });
   }
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     onActorUpdate(actor, changes, options, userId);
     refreshPanels(actor);
   });
@@ -9633,13 +9638,13 @@ Hooks.once("ready", () => {
   });
   Hooks.on("renderAbilityScoreImprovementFlow", (app, element) => { injectASIFeats(app, element); });
   Hooks.on("dnd5e.rollAttackV2", (rolls, data) => animateAttack(rolls, data?.subject));
-  Hooks.on("dnd5e.postUseActivity", (activity,usageConfig,results) => {
+  onHook("dnd5e.postUseActivity", (activity,usageConfig,results) => {
     if(!cePostOnce(activity,usageConfig,"animationSummon",results?.message)) return false;
     animateActivity(activity); summonFallback(activity);
   });
   Hooks.on("renderCharacterActorSheet", (app, element) => addLevelUpButton(app, element));
   Hooks.on("renderActorSheetV2", (app, element) => addLevelUpButton(app, element));
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (foundry.utils.hasProperty(changes, "system.details.xp")) for (const app of foundry.applications.instances?.values?.() ?? []) {
       if (app.document === actor && app.rendered) addLevelUpButton(app, app.element);
     }
@@ -9657,7 +9662,7 @@ Hooks.once("ready", () => {
   if (isActiveGM()) for (const actor of game.actors ?? []) if (refinementOf(actor) >= 200) syncDomainActivation(actor).catch((err) => reportError("domain activation", err));
   if (game.user.isGM && setting("enableSummoning") && game.settings.settings?.has?.("dnd5e.allowSummoning")
     && !game.settings.get("dnd5e", "allowSummoning")) game.settings.set("dnd5e", "allowSummoning", true);
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     // The flag is { activityUuid } (true on older worlds): both mean a Black Flash just landed.
     const bf = foundry.utils.getProperty(changes, `flags.${MODULE_ID}.pendingBlackFlash`);
     if (userId === game.user.id && (bf === true || (bf && typeof bf === "object"))) animateBlackFlash(actor);
@@ -10798,7 +10803,7 @@ function installVowMonitor() {
     const hour = Math.floor((worldTime % 86400) / 3600);
     for (const a of vowActors()) { checkVowDurations(a, { worldTime }).catch(() => null); vowEvent(a, "time", { time: { hour } }, `${Math.floor(worldTime / 3600)}`); }
   });
-  Hooks.on("dnd5e.postUseActivity", (activity, usage, results) => {
+  onHook("dnd5e.postUseActivity", (activity, usage, results) => {
     const actor = activity?.actor ?? activity?.item?.actor;
     if (!actor) return;
     const item = activity.item, key = results?.message?.id ?? `${activity.uuid}:${Date.now()}`;
@@ -10817,7 +10822,7 @@ function installVowMonitor() {
     vowEvent(target, "damageTaken", { damage: { amount: n }, source: { uuid: source?.uuid ?? null } }, key);
     if (source && source !== target) vowEvent(source, "damageDealt", { damage: { amount: n }, target: { uuid: target.uuid } }, key);
   });
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) {
       const hp = actor.system?.attributes?.hp ?? {};
       vowEvent(actor, "hp", { hp: { value: hp.value, pct: pct(hp.value, hp.max) } }, `hp:${hp.value}`);
@@ -12092,7 +12097,7 @@ function attackActivity(item) {
   const acts = item?.system?.activities;
   return [...(acts?.values?.() ?? Object.values(acts ?? {}))].find((a) => a?.type === "attack") ?? null;
 }
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== "jjkMultiattack00" || !activity.item?.flags?.jjk5e?.multiattack) return;
   const actor = activity.actor ?? activity.item.actor;
   rollMultiattack(actor, activity.item).catch((err) => reportError("multiattack", err));
@@ -12289,7 +12294,7 @@ async function syncCalendarNotesOnce(actor) {
   await actor.update({ [`flags.${MODULE_ID}.calendarNotes`]: R ? R.create(next) : next });
   return create.length + remove.length;
 }
-Hooks.on("updateActor", (actor, changes) => {
+onHook("updateActor", (actor, changes) => {
   if (!globalThis.CALENDARIA?.api || !isActiveGM()) return;
   const f = changes?.flags?.[MODULE_ID];
   if (!f || !Object.keys(f).some((k) => /^(-=)?(vows|mutualVowExhaustion)$/.test(k))) return;
@@ -12413,12 +12418,12 @@ Hooks.once("ready", () => {
   });
   Hooks.on("dnd5e.preRollFormulaV2", (config) => { try { infinityRoll237(config); pachinkoPreRoll(config); } catch (err) { reportError("pachinko", err); } });
   Hooks.on("dnd5e.rollFormulaV2", (rolls, data) => { pachinkoAfterRoll(rolls, data?.subject).catch((err) => reportError("pachinko", err)); });
-  Hooks.on("dnd5e.postUseActivity", (activity) => {
+  onHook("dnd5e.postUseActivity", (activity) => {
     if (!pachinkoItem(activity) || !(activity.id in PACHINKO_GAIN)) return;
     const actor = activity.actor ?? activity.item?.actor;
     if (actor?.isOwner) setExpectation(actor, pachinkoAdd(expectationOf(actor), activity.id)).catch((err) => reportError("pachinko", err));
   });
-  Hooks.on("updateActor", (actor, changes, options) => {
+  onHook("updateActor", (actor, changes, options) => {
     if (options?.jjk5eJackpotFloor && actor.isOwner && game.user.id === options?.jjk5eJackpotUser) feverPoint(actor).catch((err) => reportError("the fever", err));
   });
   Hooks.on("combatTurnChange", (combat) => {
@@ -12428,8 +12433,8 @@ Hooks.once("ready", () => {
   });
   Hooks.on("preUpdateItem", (item, changes, options) => { try { cloneUsesBefore(item, changes, options); } catch (err) { reportError("clone uses", err); } });
   Hooks.on("updateItem", (item, changes, options, userId) => { cloneUsesAfter(item, changes, options, userId).catch((err) => reportError("clone uses", err)); });
-  Hooks.on("dnd5e.postUseActivity", (activity) => { fourIsAPartyUse(activity).catch((err) => reportError("four is a party", err)); });
-  Hooks.on("updateActor", (actor, changes) => { try { offerCloneTransfer(actor, changes); } catch (err) { reportError("four is a party", err); } });
+  onHook("dnd5e.postUseActivity", (activity) => { fourIsAPartyUse(activity).catch((err) => reportError("four is a party", err)); });
+  onHook("updateActor", (actor, changes) => { try { offerCloneTransfer(actor, changes); } catch (err) { reportError("four is a party", err); } });
   Hooks.on("renderChatMessageHTML", (message, html) => {
     for (const b of html?.querySelectorAll?.("[data-jjk5e-clone-transfer]") ?? []) b.addEventListener("click", async (ev) => {
       ev.preventDefault();
@@ -12439,7 +12444,7 @@ Hooks.once("ready", () => {
   });
   Hooks.on("createChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("updateChatMessage", (message) => { try { noteTransfigCard(message); } catch (err) { reportError("transfiguration", err); } });
-  Hooks.on("updateActor", (actor, changes, options) => { try { transfigHpDrop(actor, changes, options); } catch (err) { reportError("transfiguration", err); } });
+  onHook("updateActor", (actor, changes, options) => { try { transfigHpDrop(actor, changes, options); } catch (err) { reportError("transfiguration", err); } });
   Hooks.on("createItem", (item, options, userId) => {
     if (userId !== game.user.id || options?.jjk5eAsSpell || options?.isAdvancement || !featShownAsSpell(item) || item.parent?.documentName !== "Actor") return;
     setTimeout(() => convertTechniqueFeats(item.parent).catch((err) => reportError("technique feat", err)), 0);
@@ -12481,7 +12486,7 @@ Hooks.once("ready", () => {
     });
   });
   // A Body Clone removed without rejoining (it died or the GM deleted it) gives back the max HP it took.
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     const tk = actor.token, marker = tk?.flags?.jjk5e;
     if (!isActiveGM() || !marker?.bodyClone || marker.bodyClone.pending || marker.rejoined ||
         Number(foundry.utils.getProperty(changes, "system.attributes.hp.value")) !== 0) return;
@@ -12536,7 +12541,7 @@ Hooks.once("ready", () => {
       options.jjk5eHPBefore = Number(actor.system?.attributes?.hp?.value) || 0;
     }
   });
-  Hooks.on("updateActor", (actor, changes, options) => {
+  onHook("updateActor", (actor, changes, options) => {
     const deathChanged = foundry.utils.hasProperty(changes ?? {}, "system.attributes.death");
     if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !deathChanged) return;
     applyDowned(actor, { prev: options?.jjk5eHPBefore, deathChanged }).catch((err) => reportError("downed status", err));
@@ -12615,7 +12620,7 @@ Hooks.once("ready", () => {
     for (const c of combat.combatants ?? []) if (c.actor) vowQueue(c.actor, () => endCombatVows(c.actor));
   });
   Hooks.on("combatTurnChange", (combat) => turnSummary(combat));
-  Hooks.on("updateActor", (actor) => { refreshCareerApps(actor); });
+  onHook("updateActor", (actor) => { refreshCareerApps(actor); });
   Hooks.on("createItem", (item, options, userId) => {
     if (userId !== game.user.id || !item.parent || item.parent.type !== "character") return;
     let auto = false;
@@ -14998,7 +15003,7 @@ Hooks.once("ready", () => {
   recover();
   // Domain state now originates on the active GM. Other clients only refresh their UI.
   const seenOpenings = new Set();
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.domainState`) &&
         !foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.-=domainState`)) return;
     refreshDomainApps(actor);
@@ -15010,7 +15015,7 @@ Hooks.once("ready", () => {
       openDomainHUD(actor);
     }
   });
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (foundry.utils.hasProperty(changes, "system.attributes.hp") && isActiveGM()) return queueDomainWork(() => checkEqualClash(actor));
   });
   Hooks.on("preUpdateActor", (actor, changes, options) => {
@@ -15019,11 +15024,11 @@ Hooks.once("ready", () => {
       options.jjk5eHP = (Number(hp.value) || 0) + (Number(hp.temp) || 0);
     }
   });
-  Hooks.on("updateActor", (actor, changes, options) => {
+  onHook("updateActor", (actor, changes, options) => {
     if (!isActiveGM() || options?.jjk5eHP === undefined || options.jjk5eHP <= 0) return;
     if ((Number(actor.system?.attributes?.hp?.value) || 0) <= 0) return queueDomainWork(() => domainCasualty(actor));
   });
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     if (!isActiveGM() || options?.jjk5eHP === undefined) return;
     const hp = actor.system?.attributes?.hp ?? {};
     const dmg = options.jjk5eHP - ((Number(hp.value) || 0) + (Number(hp.temp) || 0));
@@ -15461,7 +15466,7 @@ Hooks.once("ready", () => {
     breakthroughs: { read: (actor) => readLedger(actor?.flags?.[MODULE_ID]), total: breakthroughTotal,
       diagnose: (actor) => diagnoseBreakthroughs({ flags: actor?.flags?.[MODULE_ID], zoneStacks: Number(zoneEffect(actor)?.flags?.jjk5e?.zone) || 0 }),
       repair: repairBreakthroughs, view: breakthroughView } });
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     const flags = changes?.flags?.[MODULE_ID];
     if (flags && (userId !== game.user.id || !options?.jjk5eLedger) &&
         [BT_FLAG, "breakthroughs", "-=" + BT_FLAG, "-=breakthroughs"].some(key => Object.hasOwn(flags, key))) {
@@ -16238,7 +16243,7 @@ Hooks.once("ready", () => {
   Hooks.on("createToken", (doc) => { if (isActiveGM()) BARRIER_LAST_POS.set(doc.uuid, rawPos(doc)); });
   Hooks.on("deleteToken", (doc) => BARRIER_LAST_POS.delete(doc.uuid));
   Hooks.on("updateWorldTime", () => { expireBarriers().catch((err) => reportError("barrier expiry", err)); });
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.vows`)) syncBarrierVows(actor).catch((err) => reportError("barrier vows", err));
     const f = changes?.flags?.[MODULE_ID];
     if (f && ("domainState" in f || "-=domainState" in f)) endDomainEnclosures(actor).catch((err) => reportError("domain enclosure", err));
@@ -16506,7 +16511,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateItem", (item, changes, options, userId) => {
     if (userId === game.user.id && item.type === "class" && foundry.utils.hasProperty(changes, "system.levels")) later(item.parent);
   });
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     if (userId === game.user.id && (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.technique`) ||
         foundry.utils.hasProperty(changes, "system.details.level"))) later(actor);
   });
@@ -16774,7 +16779,7 @@ async function createCharacterWizard(actor) {
   if (!app) { app = new JJKCreatorClass({ id: `jjk5e-creator-${actor.uuid.replace(/\./g, "-")}` }); app.actor = actor; CREATOR_APPS.set(actor.uuid, app); }
   return app.render({ force: true });
 }
-Hooks.on("updateActor", (actor) => refreshCreator(actor));
+onHook("updateActor", (actor) => refreshCreator(actor));
 for (const h of ["createItem", "deleteItem"]) Hooks.on(h, (item) => refreshCreator(item.parent));
 
 /* ---- Personal shikigami (Ten Shadows and other summons) ---- */
@@ -19704,7 +19709,7 @@ Hooks.once("ready", () => {
     calledShotCheck(attacker, target, amount).catch((err) => reportError("called shot", err));
   });
   Hooks.on("dnd5e.advancementManagerComplete", (manager) => { afterAdvancement(manager).catch((err) => reportError("advancement", err)); });
-  Hooks.on("dnd5e.postUseActivity", (activity,usageConfig,results) => {
+  onHook("dnd5e.postUseActivity", (activity,usageConfig,results) => {
     if(!cePostOnce(activity,usageConfig,"optionalAction",results?.message)) return false;
 
     onOptionalAction(activity).catch((err) => reportError("optional action", err));
@@ -19762,7 +19767,7 @@ Hooks.once("ready", () => {
     }
   });
   Hooks.on("dnd5e.applyDamage", (actor) => { consumeOptionalDamage(actor).catch((err) => reportError("optional damage", err)); });
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     const b = options?.jjk5eHpBefore;
     if (options?.jjk5eDamaged && userId === game.user.id) consumeOptionalDamage(actor).catch((err) => reportError("optional damage", err));
     if (b && actor.type === "character" && b.max > 0 && b.value >= b.max && (Number(actor.system.attributes?.hp?.value) || 0) <= 0) {
@@ -19787,7 +19792,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
     if (changes.disabled === true) return loseAmberSuppression(effect, userId);
   });
-  Hooks.on("dnd5e.postUseActivity", (activity) => { trialActivity(activity).catch((err) => reportError("trial", err)); });
+  onHook("dnd5e.postUseActivity", (activity) => { trialActivity(activity).catch((err) => reportError("trial", err)); });
   // "Advance to Stage N" applies the new stage through its activity: the GM removes the previous one and starts its count.
   Hooks.on("createActiveEffect", async (effect, options) => {
     if (!isActiveGM() || options?.jjk5eAmber || !amberStageOf(effect) || effect.parent?.documentName !== "Actor") return;
@@ -20423,7 +20428,7 @@ async function editSchool(actor) {
 
 Hooks.once("ready", () => {
   // A student's school or teacher changed: open panels (e.g. the teacher's list of students) refresh.
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.school`) && !foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.-=school`)) return;
     for (const app of PANELS.values()) renderSoon(app);
   });
@@ -20593,14 +20598,14 @@ Hooks.once("ready", () => {
   });
   // Session statistics: count each new opening once (GM).
   // The last counted opening is stored with the stats, so a reload or a later state update never counts it twice.
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (!isActiveGM() || !foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.domainState`)) return;
     const s = getDomain(actor);
     if (!s?.open || !s.openingId || actor.getFlag(MODULE_ID, "sessionStats")?.lastOpening === s.openingId) return;
     bumpStat(actor, "domains", 1, { lastOpening: s.openingId }).catch(() => null);
   });
   // Total Mastery: follow the domain state on the owner's client (the GM writes the state).
-  Hooks.on("updateActor", (actor, changes) => {
+  onHook("updateActor", (actor, changes) => {
     if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.domainState`) && !foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.-=domainState`)) return;
     const owner = game.users?.find?.((u) => u.active && !u.isGM && actor.testUserPermission?.(u, "OWNER")) ?? game.users?.activeGM;
     if (owner?.id !== game.user.id) return;
@@ -20632,7 +20637,7 @@ Hooks.once("ready", () => {
     });
   });
   // Quicker Expansion (200) and Total Mastery (1000): the domain activity's activation follows the refinement.
-  Hooks.on("updateActor", (actor, changes, options, userId) => {
+  onHook("updateActor", (actor, changes, options, userId) => {
     if (userId === game.user.id && foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.refinement`)) syncDomainActivation(actor).catch((err) => reportError("domain activation", err));
   });
 });
@@ -21722,7 +21727,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 });
 
 /* Effects that last while temporary hit points do (Maximum: Fortress): gone when the temporary HP reach 0. */
-Hooks.on("updateActor", (actor, changes) => {
+onHook("updateActor", (actor, changes) => {
   if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.temp")) return;
   if ((Number(actor.system?.attributes?.hp?.temp) || 0) > 0) return;
   const ids = actor.effects.filter((e) => e.flags?.[MODULE_ID]?.endsWithTempHP).map((e) => e.id);
@@ -21861,7 +21866,7 @@ for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEff
 }
 
 /* ---- Extra CE that needs a feature (flags.jjk5e.stepsRequire: Quick Convergence needs Convergence) ---- */
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   try {
     const need = activity?.item?.flags?.[MODULE_ID]?.stepsRequire?.[activity.id];
     const actor = activity?.actor ?? activity?.item?.actor;
@@ -21880,7 +21885,7 @@ function alterationConflict(name, active = []) {
   const blocked = ALTERATION_CONFLICTS[name] ?? [];
   return active.find((n) => blocked.includes(n)) ?? null;
 }
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const item = activity?.item;
   if (item?.flags?.[MODULE_ID]?.technique !== "Idle Transfiguration" || baseName(item) !== "Alteration") return;
   const m = String(activity.name ?? "").match(/^Self-Alteration: ([^(]+?)\s*(?:\(|$)/);
@@ -21965,7 +21970,7 @@ Hooks.on("jjk5e.summonEnded", (actor, entry) => { if (VENGEFUL_SUMMONS.has(entry
 for (const event of ["createItem", "deleteItem"]) Hooks.on(event, item => {
   if (baseName(item) === "Stronger Bond") return refreshStrongerBond(item.actor);
 });
-Hooks.on("updateActor", (actor, changes) => {
+onHook("updateActor", (actor, changes) => {
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.ceAbility`) ||
       foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.-=ceAbility`)) return refreshStrongerBond(actor);
 });
@@ -22013,7 +22018,7 @@ function mimicryClawTarget(actor) {
   return targets[0].actor;
 }
 
-Hooks.on("dnd5e.preUseActivity", activity => {
+onHook("dnd5e.preUseActivity", activity => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (activity?.id === "Mxbd9ukf5kpkbMqD" && activity.item?.flags?.[MODULE_ID]?.technique === VENGEFUL_TECHNIQUE &&
       hasManifestedSpirit(actor)) {
@@ -22157,7 +22162,7 @@ async function replicateTechnique(actor, plan) {
     return chat(actor, `<p><i class="fas fa-clone"></i> ${t("Mimicry.Copied", { name: esc(item.name), from: esc(src.name), uses })}</p>`);
   });
 }
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || baseName(activity?.item) !== "Mimicry") return;
   if (activity.id === MIMICRY_DNA) recordMimicryDNA(actor).catch((err) => reportError("mimicry", err));
@@ -22173,7 +22178,7 @@ function mimicryBaseUseAllowed(activity, usage) {
   return Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses) > 0;
 }
 
-Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
   const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
   if (!copy) return;
   if (!mimicryBaseUseAllowed(activity, usageConfig)) return false;
@@ -22443,7 +22448,7 @@ async function openSpiritReserve(actor) {
 for (const h of ["createActor", "deleteActor", "updateActor", "createToken", "deleteToken"]) {
   Hooks.on(h, () => { if (SPIRIT_APP.app?.rendered) renderSoon(SPIRIT_APP.app); });
 }
-Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || activity?.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
   if (activity.id === SPIRIT_ABSORB || activity.id === SPIRIT_ABSORB_ACTION) absorbTargets(actor, usageConfig?.jjk5eAbsorbTarget).catch((err) => reportError("cursed spirits", err));
@@ -22462,7 +22467,7 @@ Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
   }
 });
 /** A summoned spirit at 0 HP dies for good (Curse Infused Spirits: you know it, wherever you are). */
-Hooks.on("updateActor", (actor, changes) => {
+onHook("updateActor", (actor, changes) => {
   const link = actor?.flags?.jjk5e?.cursedSpirit;
   if (!link || !isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value")) return;
   if ((Number(actor.system?.attributes?.hp?.value) || 0) > 0) return;
@@ -22488,7 +22493,7 @@ Hooks.on("dnd5e.restCompleted", (actor) => {
   })().catch((err) => reportError("cursed spirits", err));
 });
 /** Maximum: Uzumaki spends 2+ stored spirits: 2d12 + 1d12 and +5 ft of cone per spirit above 2. */
-Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
   if (activity?.id !== UZUMAKI || activity.item?.flags?.jjk5e?.technique !== "Cursed Spirit Manipulation") return;
   const actor = activity.actor ?? activity.item.actor;
   if (!actor || actor.type !== "character") return;
@@ -22520,7 +22525,7 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
 });
 
 /* ---- Idle Transfiguration: the storage of Transfigured Creatures opens from the Transfiguration item ---- */
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (activity?.id !== "TransfigStore001" || !actor?.isOwner) return;
   openTransfigReserve(actor)?.catch?.((err) => reportError("transfigured reserve", err));
@@ -22630,7 +22635,7 @@ function convergenceTarget(activity) {
   return f?.technique === "Blood Manipulation" && !f.reversal && activity?.activation?.type === "action" &&
     ["attack", "save", "damage"].includes(activity.type);
 }
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (activity?.id !== CONVERGENCE_CHARGE || !actor?.isOwner) return;
   // Charging again before spending it is "an additional turn" of charging: the benefits apply twice.
@@ -22639,7 +22644,7 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
     .then(() => chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`))
     .catch((err) => reportError("convergence", err));
 });
-Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
   try {
     const actor = activity?.actor ?? activity?.item?.actor;
     const n = convergenceCharges(actor);
@@ -22656,7 +22661,7 @@ Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
     if (usageConfig) usageConfig.jjk5eConverged = n;
   } catch (err) { reportError("convergence", err); }
 });
-Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!usageConfig?.jjk5eConverged || !actor?.isOwner) return;
   (async () => {
@@ -22697,7 +22702,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
  * While disrupted, using an innate technique feature needs a Constitution save first; on a failure its CE is
  * shot out uselessly (spent) and nothing happens (CT Reversals, Brain Manipulation).
  */
-Hooks.on("dnd5e.preUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   const effect = neuralDisruptionOf(actor);
   if (!effect || !activity?.item?.flags?.[MODULE_ID]?.technique || usageConfig?.jjk5eNeuralOk) return;
@@ -22740,7 +22745,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   ui.notifications?.warn?.(t(key));
   return false;
 });
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   if (activity?.id !== EARTHQUAKE_BONUS) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor || hasCursedCentipede(actor)) return;
@@ -22770,7 +22775,7 @@ function effectGateRefusal(activity) {
   if (block?.names?.length && applies(block)) { const hit = block.names.find((n) => live.has(n)); if (hit) return t("Gate.Blocked", { name: hit }); }
   return null;
 }
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const why = effectGateRefusal(activity);
   if (!why) return;
   ui.notifications?.warn?.(why);
@@ -22826,7 +22831,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 /*  Cursed Cannon — Granita Lusso leaves you in Technique Burnout                                            */
 /* ======================================================================================================== */
 const GRANITA_LUSSO = "K5tMSDrkCbisKcMD";
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== GRANITA_LUSSO) return;
   const actor = activity.actor ?? activity.item?.actor;
   const source = activity.item?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.burnout);
@@ -22885,7 +22890,7 @@ const IMBUE_CORE = "KqygVhuTM4tZcTPS";
 function imbueAmount(want, available, coreFree) {
   return Math.max(0, Math.min(Math.floor(Number(want) || 0), Math.floor(Number(available) || 0), Math.floor(Number(coreFree) || 0)));
 }
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== IMBUE_CORE) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner) return;
@@ -22915,7 +22920,7 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
 /*  Cursed Transmutation — Areal Transmute: the explosive detonation spends the primed ground                 */
 /* ======================================================================================================== */
 const AREAL_DETONATE = "AtIu9kGGzCe2w3Fr";
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== AREAL_DETONATE) return;
   const actor = activity.actor ?? activity.item?.actor;
   const ids = actor?.isOwner ? actor.effects.filter((e) => e.flags?.[MODULE_ID]?.primedGround).map((e) => e.id) : [];
@@ -22949,14 +22954,14 @@ Hooks.on("dnd5e.rollDamageV2", (rolls, data) => {
 /* ======================================================================================================== */
 const VOLCANO_CREATE = "3Z7NwylVtsjnbOEp", VOLCANO_ERUPT = "AuEcnTkTPSeA0KJa";
 const volcanoesLeft = (actor) => Math.max(0, Number(actor?.getFlag?.(MODULE_ID, "volcanoes")) || 0);
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   if (activity?.id !== VOLCANO_ERUPT) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor || volcanoesLeft(actor) > 0) return;
   ui.notifications?.warn?.(t("Volcano.None"));
   return false;
 });
-Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
   if (![VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity?.id)) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner) return;
@@ -23171,14 +23176,14 @@ function livesState(saved, now) {
   return { n: Math.min(8, n + back), last: Number(saved.last) + back * EIGHT_DAYS };
 }
 const worldNow = () => Number(game.time?.worldTime) || 0;
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   if (activity?.id !== EIGHT_LIVES) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor || livesState(actor.getFlag?.(MODULE_ID, "eightLives"), worldNow()).n > 0) return;
   ui.notifications?.warn?.(t("Lives.None"));
   return false;
 });
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== EIGHT_LIVES) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner) return;
@@ -23199,7 +23204,7 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
 /*  Explosive Flesh — Stronger Explosions widen every explosion by 5 ft                                       */
 /* ======================================================================================================== */
 const EXPLOSION_ACTIVITIES = new Set(["NLcCKxIkkfcTz8Aw", "lEBikCWWNICLhYT8", "NU0xajTEMJzTa0in", "c0cqZN6p0L2MLGKd"]);
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   const own = EXPLOSION_ACTIVITIES.has(activity?.id) || baseName(activity?.item) === "Guerilla Tactics";
   if (!own || !actor?.items?.some?.((i) => baseName(i) === "Stronger Explosions")) return;
@@ -23233,7 +23238,7 @@ Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
     updateOutputActivity(actor, activity, { "target.template.size": String(size + 30), "damage.parts": parts });
   }
 });
-Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
   const n = Number(usageConfig?.jjk5eJin) || 0;
   const actor = activity?.actor ?? activity?.item?.actor;
   const item = jinItemOf(actor);
@@ -23286,7 +23291,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   const have = effect.parent.effects.filter((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster.uuid).length;
   if (have >= (Number(caster.system?.attributes?.prof) || 2)) return false;
 });
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const need = FORESIGHT_SECONDS[activity?.id];
   if (!need) return;
   const caster = activity.actor ?? activity.item?.actor;
@@ -23299,7 +23304,7 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
 /* ======================================================================================================== */
 /*  Hair Manipulation — Hair Spray: +5 ft reach on hair melee techniques                                     */
 /* ======================================================================================================== */
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (activity?.item?.flags?.[MODULE_ID]?.technique !== "Hair Manipulation" || activity.type !== "attack") return;
   if (activity.attack?.type?.value !== "melee" || !actor?.items?.some?.((i) => baseName(i) === "Hair Spray")) return;
@@ -23364,7 +23369,7 @@ Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
 /*  Missile Fist — the bonus-action activation opens the free Missile Fist replacements until the turn ends  */
 /* ======================================================================================================== */
 const MISSILE_ACTIVATE = "euBB1jHwDj5pSPJe";
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== MISSILE_ACTIVATE) return;
   const actor = activity.actor ?? activity.item?.actor;
   if (!actor?.isOwner || actor.effects.some((e) => e.name === "Missile Fists (active)" && !e.disabled)) return;
@@ -23416,7 +23421,7 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
 });
 
 /* ---- flags.jjk5e.needsHurt = [activity ids]: only while below the hit point maximum (V.6 Rotten Blood) ---- */
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const ids = activity?.item?.flags?.[MODULE_ID]?.needsHurt;
   if (!Array.isArray(ids) || !ids.includes(activity.id)) return;
   const hp = (activity.actor ?? activity.item?.actor)?.system?.attributes?.hp;
@@ -23507,7 +23512,7 @@ async function applyAutoSelfEffects(activity, message) {
 /*  Effects for the user only (flags.jjk5e.selfEffects = { activityId: [effectId] }): a template or targeted   */
 /*  activity grants them to its caster, never to the creatures it hits (V.6 Storm Creation)                   */
 /* ======================================================================================================== */
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   const ids = activity?.item?.flags?.[MODULE_ID]?.selfEffects?.[activity?.id];
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!Array.isArray(ids) || !ids.length || !actor?.isOwner) return;
@@ -23540,7 +23545,7 @@ Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
   }
   usageConfig.jjk5eJinDelta = delta;
 });
-Hooks.on("dnd5e.postUseActivity", (activity, usageConfig) => {
+onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
   const delta = Number(usageConfig?.jjk5eJinDelta) || 0;
   const actor = activity?.actor ?? activity?.item?.actor;
   const item = jinItemOf(actor);
@@ -23581,7 +23586,7 @@ Hooks.on("dnd5e.preRollAttackV2", (config) => {
 
 /** flags.jjk5e.activationByLevel = { activityId: [level, condition] }: from that level the activity is a free action
  *  (V.6 Improved Marking: mark as a free action at 11th). */
-Hooks.on("dnd5e.preUseActivity", (activity) => {
+onHook("dnd5e.preUseActivity", (activity) => {
   const rule = activity?.item?.flags?.[MODULE_ID]?.activationByLevel?.[activity?.id];
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!Array.isArray(rule) || !actor || characterLevel(actor) < Number(rule[0])) return;
@@ -23589,7 +23594,7 @@ Hooks.on("dnd5e.preUseActivity", (activity) => {
 });
 
 /** flags.jjk5e.maximizeNext = [activityIds]: the user's next damage roll has its dice at maximum (V.6 Fortissimo). */
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.isOwner || !(activity?.item?.flags?.[MODULE_ID]?.maximizeNext ?? []).includes(activity.id)) return;
   actor.setFlag(MODULE_ID, "maximizeNextDamage", true).catch((err) => reportError("maximize", err));
@@ -23616,7 +23621,7 @@ Hooks.on("dnd5e.preRollDamageV2", (config) => {
 /** Cursed Doll Transformation (CT Reversals): the linked creature takes ¼ of the damage you take (rounded up),
  *  ignoring resistances and immunities, for 1 minute or until it drops to 0 HP. */
 const STRAW_DOLL_ACTIVITY = "eeUeptYrPITakZuR";
-Hooks.on("dnd5e.postUseActivity", (activity) => {
+onHook("dnd5e.postUseActivity", (activity) => {
   if (activity?.id !== STRAW_DOLL_ACTIVITY) return;
   const actor = activity.actor ?? activity.item?.actor;
   const targets = [...(game.user?.targets ?? [])].filter((t) => t?.actor && t.actor !== actor);
@@ -23886,7 +23891,7 @@ async function refreshBeatTargetsV6(actor) {
     else await effect.update(fxChanges(offBeatChangesV6(n,actor.system.attributes.prof,hasFeatureNamed(actor,"Crescendo"))));
   }
 }
-Hooks.on("updateActor",(actor,delta)=>{
+onHook("updateActor",(actor,delta)=>{
   if (foundry.utils.hasProperty(delta,"flags.jjk5e.techTrackers.beat") || foundry.utils.hasProperty(delta,"flags.jjk5e.domainState"))
     return refreshBeatTargetsV6(actor).catch(err=>reportError("Prayer",err));
 });
