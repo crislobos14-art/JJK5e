@@ -4906,8 +4906,9 @@ async function processGMQueue() {
     for (const actor of actors) {
       const queue = gmQueueOf(actor);
       if (!queue.length) continue;
-      await actor.unsetFlag(MODULE_ID, "gmQueue");
+      const handled = new Set();
       for (const entry of queue) {
+        handled.add(entry.id);
         const user = game.users.get(entry.userId);
         let ok = false;
         if (user && actor.testUserPermission?.(user, "OWNER") && entry.payload?.actorUuid === actor.uuid) {
@@ -4919,6 +4920,10 @@ async function processGMQueue() {
           { name: esc(entry.label || actor.name) })}</p>`, privateTo(actor)).catch(() => null);
         if (ok) done++;
       }
+      // Remove only what was handled: a request queued meanwhile stays for the next pass.
+      const rest = gmQueueOf(actor).filter((e) => !handled.has(e.id));
+      if (rest.length) await actor.setFlag(MODULE_ID, "gmQueue", rest);
+      else await actor.unsetFlag(MODULE_ID, "gmQueue");
     }
     return done;
   })();
@@ -11298,7 +11303,7 @@ function latestCEUndo(actor, pool = findPool(actor)) {
 /** What the history panel offers: the label and amount of the change an undo would revert, or null. */
 function ceUndoAvailable(actor) {
   actor = requireActor(actor);
-  if (!actor?.isOwner) return null;
+  if (!actor?.isOwner || (ceAuthorityEnabled() && !game.user.isGM)) return null;
   const pool = findPool(actor), record = latestCEUndo(actor, pool);
   if (!pool || cePending(pool) || !canUndo(record, poolValue(pool))) return null;
   return { id: record.id, label: record.label, amount: Math.round((record.before - record.after) * 1000) / 1000 };

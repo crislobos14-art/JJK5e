@@ -1,4 +1,10 @@
 # Changelog
+## 2.75.1 - Revisión de 2.75.0
+- **Deshacer EM:** el botón del historial ya no aparece a un jugador cuando la EM la gestiona solo el DJ (antes aparecía y avisaba al pulsarlo).
+- **Cola del DJ:** las acciones en espera se quitan del personaje después de hacerse, no antes; si algo interrumpe al DJ a mitad, no se pierden.
+- **Errores:** si varias partes del módulo fallan en el mismo evento, ahora se registran todas en la consola, no solo la primera.
+- **Controles en GitHub:** las 1470 actividades se prueban también como jugador, con y sin DJ conectado.
+
 ## 2.75.0 - Deshacer EM desde la ficha, acciones en espera del DJ y controles automáticos
 - **Historial de EM:** el panel de historial muestra un botón para deshacer el último cambio de EM, con su etiqueta y cantidad. El registro se guarda en la reserva, así que también funciona después de recargar y para cualquier dueño del personaje. Se oculta si el saldo ya cambió.
 - **Sin DJ conectado:** desplegar, guardar o liberar almas transfiguradas y espíritus malditos ya no falla; queda en espera en el personaje y se hace en cuanto se conecta un DJ. Si al final no se puede, se devuelve la EM que costó. Ajuste nuevo «Guardar acciones de reserva hasta que se conecte el DJ» (activo por defecto). Las técnicas que se usan en el momento (clones, intercambios, absorber, fusión) siguen bloqueándose antes de cobrar.

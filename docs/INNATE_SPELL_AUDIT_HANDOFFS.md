@@ -667,3 +667,12 @@ Se revisó todo el código y los compendios contra el manual V.6, Creeps and Cur
 - `scripts/jjk5e-hook-bus.mjs` agrupa preUseActivity, postUseActivity y updateActor; `api.hookOrder(event)` muestra el orden.
 - Separación de `jjk5e.js`: solo declaraciones sin referencias a otras variables del módulo (análisis con eslint-scope). El resto depende de muchas funciones compartidas y necesita una refactorización por partes.
 - Pendiente en Foundry: lote Quench `jjk5e.live`, botón Deshacer del panel de historial, cola del DJ al reconectar.
+
+## Revisión 2.75.1
+
+- Se revisaron las importaciones de los 46 archivos que carga Foundry (nombres y rutas), los recursos referenciados, los enlaces @UUID de los compendios y las claves de traducción: sin fallos.
+- Prueba de las 1470 actividades como jugador sin DJ y como jugador con DJ (consultas al DJ simuladas): sin errores; añadidas a CI.
+- `ceUndoAvailable` devuelve null para jugadores con la autoridad de EM del DJ activa.
+- `processGMQueue` quita solo las entradas procesadas, al final.
+- `jjk5e-hook-bus` registra en consola los errores posteriores al primero.
+- Pendiente en Foundry: lote Quench `jjk5e.live`, botón Deshacer, cola del DJ al reconectar.
