@@ -167,3 +167,39 @@ test("Calendar dialog shows Japanese dates, lets a GM keep the clock, respects c
     assert.equal(configs.length,2);
   } finally {for(const [k,v] of Object.entries(prior)) if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
 });
+
+test("A single surviving Tokyo event protects the clock even if restoring its sibling fails",async()=>{
+  for (const key of ["month2","month4"]) {
+    const {setup,notes,data,calls,api}=fixture();
+    await setup({keepTime:true});
+    const survivor=data.tokyoNotes[key];
+    notes.delete(data.tokyoNotes[key==="month2"?"month4":"month2"]);
+    const before={...api.getCurrentDateTime()};
+    data.tokyoNotes={};
+    calls.length=0;
+    const create=api.createNote;
+    api.createNote=async()=>null;
+    assert.equal(await setup(),false);
+    assert.ok(data.tokyoNotes.started);
+    api.createNote=create;
+    assert.ok(await setup());
+    assert.equal(data.tokyoNotes[key],survivor);
+    assert.equal(notes.size,2);
+    assert.deepEqual(api.getCurrentDateTime(),before);
+    assert.equal(calls.includes("time"),false);
+  }
+});
+
+test("An existing time format is not a reason to repair Tokyo and survives a month repair",async()=>{
+  const {setup,ns,world,api,calls}=fixture();
+  await setup({keepTime:true});
+  const calendar=api.getActiveCalendar();
+  calendar.dateFormats.time="hh:mm a";
+  calls.length=0;
+  await syncTokyoOnReady(ns,world);
+  assert.deepEqual(calls,[]);
+  calendar.months.values.row4.name="May";
+  await syncTokyoOnReady(ns,world);
+  assert.equal(api.getActiveCalendar().months.values.row4.name,"5月");
+  assert.equal(api.getActiveCalendar().dateFormats.time,"hh:mm a");
+});

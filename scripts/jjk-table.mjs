@@ -3,7 +3,7 @@ const ID = "jjk5e";
 const calendarId = "custom-jjk-tokyo";
 const tokyoFormats = {
   short:"M月D日（ddd）", long:"Y年M月D日（dddd）", full:"Y年M月D日（dddd）",
-  weekHeader:"Y年M月 第W週", yearHeader:"Y年", yearLabel:"Y年", crossCalendar:"Y年M月D日（dddd） HH:mm", time:"HH:mm"
+  weekHeader:"Y年M月 第W週", yearHeader:"Y年", yearLabel:"Y年", crossCalendar:"Y年M月D日（dddd） HH:mm"
 };
 const dates = [
   ["Segundo incidente de Shibuya", { year:2027, month:2, day:3 }],
@@ -15,7 +15,7 @@ export function tokyoCalendar(base) {
   data.id = calendarId;
   data.name = "東京 · Tokio";
   data.metadata = { ...data.metadata, id:calendarId, isCustom:true, author:"JJK5e" };
-  data.dateFormats = { ...data.dateFormats, ...tokyoFormats };
+  data.dateFormats = { time:"HH:mm", ...data.dateFormats, ...tokyoFormats };
   const months = Object.values(data.months.values);
   const days = Object.values(data.days.values);
   const valid=(rows,n)=>rows.length===n && new Set(rows.map(r=>r.ordinal)).size===n &&
@@ -74,7 +74,14 @@ async function ensureEvents(namespace,state,persist,existing) {
   const {api}=namespace;
   let list;
   const lost=existing && !state.started && !state.month2 && !state.month4;
-  let adopted=0;
+  if (lost && api.getAllNotes) {
+    // Protect the world clock before any write, even if the missing page cannot be restored yet.
+    list=await api.getAllNotes()??[];
+    if (list.some(note=>note.id && dates.some(([name,date])=>noteMatches(note,name,date)))) {
+      state.started=true;
+      await persist({...state});
+    }
+  }
   for (const [name,date] of dates) {
     const key="month"+date.month;
     const id=state[key];
@@ -95,12 +102,10 @@ async function ensureEvents(namespace,state,persist,existing) {
     // A settings restore or a dropped response after creation must not duplicate a journal page.
     list??=await api.getAllNotes?.()??[];
     let page=list.find(n=>n.id && noteMatches(n,name,date));
-    if (page) adopted++;
-    else page=await api.createNote?.({name,startDate:{...date},allDay:true,visibility:"secret",
+    if (!page) page=await api.createNote?.({name,startDate:{...date},allDay:true,visibility:"secret",
       icon:"fas fa-calendar-day",color:"#b52c48",openSheet:false});
     if (!page?.id) return false;
     state[key]=page.id;
-    if (lost && adopted===dates.length) state.started=true;
     await persist({...state});
   }
   return true;
