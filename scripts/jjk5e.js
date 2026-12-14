@@ -18,6 +18,11 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
+import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
+import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
+import { TRIAL_TIERS, trialVerdict, confiscationPlan, trialKind } from "./jjk5e-trial-rules.mjs";
+import { VOW_PRESETS, MISFORTUNES } from "./jjk5e-vow-data.mjs";
+import { ANIM_THEMES, ANIM_RULES, animPath, damageKind, lightHex, domainVisualSize, TMFX_AURAS, auraKind } from "./jjk5e-anim-data.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
@@ -8815,76 +8820,7 @@ function applySureHit(actor, config) {
 
 /* ---- Animations (Sequencer + JB2A, optional) ---- */
 
-/** Animation sets by theme. proj = projectile (stretch), melee, impact (on target), area (centered), cone, line, buff. */
-const ANIM_THEMES = {
-  ce: { proj: "jb2a.energy_strands.range.standard.purple.01", melee: "jb2a.unarmed_strike.magical.01.blue",
-    impact: "jb2a.impact.001.blue", area: "jb2a.shatter.blue", cone: "jb2a.energy_strands.range.standard.purple.01",
-    buff: "jb2a.energy_strands.complete.blue.01", line: "jb2a.energy_beam.normal.blue.01" },
-  physical: { melee: "jb2a.unarmed_strike.physical.01.blue", impact: "jb2a.impact.003.blue", area: "jb2a.ground_cracks.orange.01",
-    proj: "jb2a.throwable.launch.cannon_ball.01.black", buff: "jb2a.extras.tmfx.border.circle.outpulse.01.normal" },
-  fist: { melee: "jb2a.flurry_of_blows.magical.01.blue", impact: "jb2a.impact.004.blue", area: "jb2a.ground_cracks.orange.01",
-    proj: "jb2a.energy_strands.range.standard.purple.01", buff: "jb2a.static_electricity.01.blue" },
-  blade: { melee: "jb2a.sword.melee.01.white", impact: "jb2a.melee_generic.slash.01.orange",
-    proj: "jb2a.melee_generic.slash.01.orange", area: "jb2a.melee_generic.whirlwind.01.orange", targetOnly: true },
-  fire: { proj: "jb2a.fire_bolt.orange", impact: "jb2a.explosion.01.orange", area: "jb2a.fireball.explosion.orange",
-    cone: "jb2a.burning_hands.01.orange", line: "jb2a.fire_jet.orange", buff: "jb2a.shield_themed.above.fire.01.orange",
-    melee: "jb2a.flames.01.orange" },
-  cold: { proj: "jb2a.spell_projectile.ice_shard.blue", impact: "jb2a.impact_themed.ice_shard.blue",
-    area: "jb2a.ice_spikes.radial.burst.white", cone: "jb2a.cone_of_cold.blue", line: "jb2a.ray_of_frost.blue",
-    buff: "jb2a.shield_themed.above.ice.01.blue" },
-  lightning: { proj: "jb2a.chain_lightning.primary.blue", impact: "jb2a.static_electricity.01.blue",
-    area: "jb2a.thunderwave.center.blue", line: "jb2a.lightning_bolt.wide.blue", cone: "jb2a.lightning_bolt.wide.blue",
-    buff: "jb2a.static_electricity.02.blue", melee: "jb2a.static_electricity.03.blue" },
-  water: { proj: "jb2a.energy_beam.normal.blue.01", impact: "jb2a.liquid.splash.blue", area: "jb2a.water_splash.circle.01.blue",
-    cone: "jb2a.water_splash.cone.01.blue", buff: "jb2a.liquid.blob.blue" },
-  earth: { proj: "jb2a.boulder.toss.02.01.stone.brown", impact: "jb2a.ground_cracks.01.orange", area: "jb2a.ground_cracks.orange.02",
-    buff: "jb2a.shield_themed.above.molten_earth.01.orange", melee: "jb2a.impact.ground_crack.orange.01" },
-  blood: { proj: "jb2a.bullet.01.orange", impact: "jb2a.claws.200px.red", area: "jb2a.bats.complete.01.red",
-    buff: "jb2a.bats.loop.01.red", melee: "jb2a.claws.200px.red" },
-  shadow: { proj: "jb2a.eldritch_blast.purple", impact: "jb2a.black_tentacles.dark_purple", area: "jb2a.darkness.black",
-    buff: "jb2a.shield_themed.above.eldritch_web.01.dark_purple", summon: "jb2a.smoke.puff.ring.01.white",
-    melee: "jb2a.claws.200px.red" },
-  void: { proj: "jb2a.overcharged_sphere.01.01.dark_purple", impact: "jb2a.sphere_of_annihilation.200px.purple",
-    area: "jb2a.sphere_of_annihilation.600px.purple", line: "jb2a.disintegrate.green", buff: "jb2a.energy_field.01.blue" },
-  nature: { proj: "jb2a.spell_projectile.ice_shard.blue", impact: "jb2a.entangle.green", area: "jb2a.vine.complete.nature.group.01.green",
-    buff: "jb2a.swirling_leaves" },
-  wind: { proj: "jb2a.gust_of_wind.veryfast", impact: "jb2a.side_impact.part.smoke.blue.01", area: "jb2a.whirlwind",
-    cone: "jb2a.gust_of_wind.default", line: "jb2a.wind_stream.white", buff: "jb2a.wind_lines.01.01.white" },
-  sound: { proj: "jb2a.soundwave.02.blue", impact: "jb2a.soundwave.01.blue", area: "jb2a.thunderwave.center.blue",
-    cone: "jb2a.soundwave.02.blue", buff: "jb2a.music_notations.beamed_quavers.blue" },
-  star: { proj: "jb2a.celestial_bodies.asteroid.disk.iron.red.01", impact: "jb2a.twinkling_stars.points05.white",
-    area: "jb2a.particle_burst.01.star.bluepurple", buff: "jb2a.twinkling_stars.points04.white" },
-  gun: { proj: "jb2a.bullet.01.orange", impact: "jb2a.impact.005.orange", area: "jb2a.explosion.01.orange",
-    line: "jb2a.lasershot.blue" },
-  mind: { proj: "jb2a.magic_missile.purple", impact: "jb2a.dizzy_stars", area: "jb2a.sleep.cloud.01.pink",
-    buff: "jb2a.eyes.01.dark_green.few" },
-  barrier: { buff: "jb2a.shield.01.complete.01.blue", area: "jb2a.energy_wall", impact: "jb2a.ward.rune.yellow.01" },
-  heal: { impact: "jb2a.healing_generic.200px.green", area: "jb2a.cure_wounds.400px.blue", buff: "jb2a.healing_generic.400px.green" },
-  curse: { proj: "jb2a.eldritch_blast.purple", impact: "jb2a.toll_the_dead.green.skull_smoke", area: "jb2a.toll_the_dead.green.shockwave" }
-};
 
-/** Keywords (technique name, item name, description) that pick the theme. First match wins. */
-const ANIM_RULES = [
-  ["heal", /\b(reverse cursed technique|rct|heal(?:s|ing)?|regenerat|restor)/i],
-  ["barrier", /\b(barrier|curtain|veil|shield|ward|wall|simple domain|hollow wicker)/i],
-  ["void", /\b(limitless|infinity|hollow purple|purple|blue\b|red\b|void|black hole|gravity|antigravity|sphere)/i],
-  ["shadow", /\b(ten shadows|shadow|darkness|dark|abyss|shikigami|chimera)/i],
-  ["fire", /\b(fire|flame|blaze|blazing|burn|ember|magma|volcan|disaster flames|heat|explosi)/i],
-  ["cold", /\b(ice|frost|cold|freez|snow|glacier)/i],
-  ["lightning", /\b(lightning|electr|thunder|spark|amber|voltage|plasma)/i],
-  ["water", /\b(water|tide|wave|flood|ocean|sea\b|disaster tides|rain)/i],
-  ["earth", /\b(earth|rock|stone|boulder|construction|quake|ground)/i],
-  ["blood", /\b(blood|crimson|piercing blood|flowing red)/i],
-  ["nature", /\b(plant|verdure|vine|root|flower|tree|wood)/i],
-  ["wind", /\b(wind|storm|sky|air|gust|tornado|disaster storms)/i],
-  ["sound", /\b(sound|voice|song|speech|music|rockstar|melody|scream|roar)/i],
-  ["star", /\b(star|moon|celestial|cosmic|meteor|starlight|comet)/i],
-  ["gun", /\b(gun|bullet|cannon|missile|shot|fever|pachinko)/i],
-  ["mind", /\b(mind|illusion|mirage|fate|laplace|psychic|madness|faceless|charm|paraly)/i],
-  ["blade", /\b(sword|blade|cleave|dismantle|slash|cut|shrine|katana|sever|new shadow style)/i],
-  ["fist", /\b(fist|punch|divergent|black flash|strike|kick|martial|fa jin|ratio)/i],
-  ["curse", /\b(curse|cursed spirit|rot|vermin|disaster|spirit)/i]
-];
 const DAMAGE_THEME = { fire: "fire", cold: "cold", lightning: "lightning", thunder: "sound", psychic: "mind",
   necrotic: "curse", radiant: "star", force: "void", acid: "nature", poison: "nature", healing: "heal" };
 
@@ -8900,12 +8836,6 @@ function animOverrides() {
   try { return JSON.parse(setting("animOverrides") || "{}"); } catch { return {}; }
 }
 
-/** Return a usable Sequencer path, walking down to a parent key for range-based entries. */
-function animPath(file) {
-  if (!file) return null;
-  if (!file.startsWith("jb2a.") || !globalThis.Sequencer?.Database?.entryExists) return file;
-  return Sequencer.Database.entryExists(file) ? file : null;
-}
 
 function itemTheme(item, activity) {
   const custom = item?.flags?.jjk5e?.animTheme;
@@ -8953,26 +8883,7 @@ function tokenOf(actor) {
   return actor?.getActiveTokens?.()?.[0] ?? null;
 }
 
-function damageKind(activity) {
-  const types = [...(activity?.damage?.parts ?? [])].flatMap((p) => [...(p.types ?? [])]);
-  if (!types.length && activity?.type === "heal") return "healing";
-  return types[0] ?? null;
-}
 
-/** Same hue, lightness 78 % and saturation at most 70 %: a tint that keeps JB2A's detail readable. */
-function lightHex(hex) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? ""));
-  if (!m) return null;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-  let h = 0;
-  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = ((h * 60) + 360) % 360;
-  const l0 = (max + min) / 2, s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0;
-  const sat = Math.min(0.7, s0), l = 0.78, a = sat * Math.min(l, 1 - l);
-  const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
-  return `#${[f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-}
 /** Light tint from the item's identity seal (same family colour as the sheet), or null. */
 function familyTint(item) {
   try {
@@ -8998,14 +8909,6 @@ function playAt(file, target, { scale = 1, gridSize = null, tint = null } = {}) 
   seq.play();
 }
 
-/** Limit the sprite footprint to the scene rectangle, independently of the domain rules. */
-function domainVisualSize(scene, { x, y }, gridUnits) {
-  const { sceneRect, size } = scene?.dimensions ?? {};
-  if (!sceneRect || ![x, y, size, gridUnits, sceneRect.x, sceneRect.y, sceneRect.width, sceneRect.height].every(Number.isFinite)) return 0;
-  const edge = Math.min(x - sceneRect.x, y - sceneRect.y,
-    sceneRect.x + sceneRect.width - x, sceneRect.y + sceneRect.height - y);
-  return Math.max(0, Math.min(gridUnits * size, 2 * edge));
-}
 
 function playDomainVisual(file, scene, point, { gridUnits, name, duration, opacity, anchor }) {
   const size = domainVisualSize(scene, point, gridUnits);
@@ -9852,53 +9755,7 @@ const VOW_TERMS = {
   barrierMinutes: { label: { en: "Barrier duration (min)", es: "Duración de barrera (min)" }, changes: () => [] }
 };
 
-const VOW_PRESETS = {
-  custom: { name: { en: "Custom vow", es: "Voto personalizado" }, kind: "personal", terms: [] },
-  overtime: { name: { en: "Overtime", es: "Horas extra" }, kind: "personal", lock: "week",
-    restriction: { en: "9:00–17:00: maximum CE reduced by your CE modifier, technique damage die one step lower.",
-      es: "De 9:00 a 17:00: EM máxima reducida en tu modificador de EM y dado de daño de técnica un nivel menor." },
-    benefit: { en: "After hours: temporary CE = 2 × CE modifier and technique damage die two steps higher, for proficiency-bonus hours.",
-      es: "Fuera de horario: EM temporal = 2 × mod. de EM y dado de daño de técnica dos niveles mayor durante tantas horas como tu bonificador por competencia." } },
-  reveal: { name: { en: "Revealing One's Hand", es: "Revelar la propia mano" }, kind: "personal", endsOn: "combat",
-    terms: [{ type: "techAtk", value: 3 }, { type: "techDmg", value: 3 }],
-    restriction: { en: "You explain your technique to a creature that understands you (once per creature).",
-      es: "Explicas tu técnica a una criatura que te entienda (una vez por criatura)." },
-    benefit: { en: "+3 to attack and damage rolls with the revealed technique until combat ends, plus a GM bonus.",
-      es: "+3 al ataque y al daño con la técnica revelada hasta el final del combate, más un bonificador del GM." } },
-  mind: { name: { en: "Mind Over Matter", es: "La mente sobre la materia" }, kind: "personal",
-    terms: [{ type: "ceMax", value: 5 }],
-    restriction: { en: "You give up the use of one limb (no prosthetics).", es: "Renuncias al uso de una extremidad (sin prótesis)." },
-    benefit: { en: "+5 maximum CE per limb given up.", es: "+5 a la EM máxima por cada extremidad." } },
-  immediate: { name: { en: "Immediate Activation", es: "Activación inmediata" }, kind: "personal",
-    restriction: { en: "The technique's action cost rises one step permanently and gains an extra requirement.",
-      es: "El coste de acción de la técnica sube un nivel para siempre y gana un requisito adicional." },
-    benefit: { en: "Use the technique now as a reaction or free action, ignoring every requirement except CE.",
-      es: "Usas la técnica ya como reacción o acción gratuita, ignorando todos los requisitos salvo la EM." } },
-  favorite: { name: { en: "Favorite Enemy", es: "Enemigo predilecto" }, kind: "personal",
-    restriction: { en: "Other creatures add their proficiency bonus to saves against your techniques; your attacks against them have disadvantage.",
-      es: "Las demás criaturas suman su bonificador por competencia a las salvaciones contra tus técnicas y tus ataques contra ellas tienen desventaja." },
-    benefit: { en: "Against the chosen creature: advantage on technique attacks, or its saves are reduced by your proficiency bonus.",
-      es: "Contra la criatura elegida: ventaja en los ataques de técnica, o sus salvaciones se reducen en tu bonificador por competencia." } },
-  master: { name: { en: "Master and Servant", es: "Amo y sirviente" }, kind: "mutual",
-    restriction: { en: "The servant's CE, technique range or damage dice are reduced, or they cannot use barriers, until the master releases them.",
-      es: "La EM, el alcance o los dados de daño de técnica del sirviente se reducen, o no puede usar barreras, hasta que el amo lo libere." },
-    benefit: { en: "When released: the reduced value doubles for rounds equal to the master's proficiency bonus (once per long rest).",
-      es: "Al liberarlo: el valor reducido se duplica durante tantas rondas como el bonificador por competencia del amo (una vez por descanso largo)." } },
-  taming: { name: { en: "Taming", es: "Domar" }, kind: "mutual",
-    // V.6: the vow breaks if you attack or harm the tamed curse — the module flags it for the GM, it never punishes alone.
-    watch: [{ when: "damageDealt", if: { cmp: ["target.uuid", "==", "$partner"] }, then: "alert" }],
-    restriction: { en: "The vow breaks if you attack or harm the tamed curse.", es: "El voto se rompe si atacas o dañas a la maldición domada." },
-    benefit: { en: "Command the tamed cursed spirit as a bonus action.", es: "Das órdenes al espíritu maldito domado como acción adicional." } }
-};
 
-const MISFORTUNES = [
-  { en: "Death.", es: "Muerte." },
-  { en: "You lose a limb.", es: "Pierdes una extremidad." },
-  { en: "You lose a sense", es: "Pierdes un sentido" },
-  { en: "Your ability scores are reduced by 2.", es: "Tus puntuaciones de característica se reducen en 2." },
-  { en: "You cannot use Cursed Energy for 8d4 days.", es: "No puedes usar Energía Maldita durante 8d4 días." },
-  { en: "Your Innate Technique is confiscated for 6d4 days.", es: "Te confiscan tu Técnica Innata durante 6d4 días." }
-];
 const SENSES = [{ en: "touch", es: "tacto" }, { en: "taste", es: "gusto" }, { en: "smell", es: "olfato" }, { en: "sight", es: "vista" }];
 
 /* ---- Advanced Binding Vow Engine (core in scripts/jjk5e-vow-engine.mjs) ----
@@ -17158,19 +17015,7 @@ async function domainSceneFX(scene, on, exceptUuid = null) {
 
 /* ---- Token Magic FX: token auras for the Zone and an open domain ---- */
 
-const TMFX_AURAS = {
-  zone: { filterType: "glow", filterId: "jjk5e-zone", outerStrength: 5, innerStrength: 0, color: 0x220000, quality: 0.5, padding: 10,
-    animated: { color: { active: true, loopDuration: 1200, animType: "colorOscillation", val1: 0x000000, val2: 0xd00000 } } },
-  domain: { filterType: "glow", filterId: "jjk5e-domain", outerStrength: 7, innerStrength: 1, color: 0x4b1d6e, quality: 0.5, padding: 12,
-    animated: { color: { active: true, loopDuration: 3000, animType: "colorOscillation", val1: 0x2a0a40, val2: 0xa76fd6 } } }
-};
 
-function auraKind(effect) {
-  const f = effect?.flags?.jjk5e ?? {};
-  if (f.kind === "zone") return "zone";
-  if (f.kind === "domain" || f.domainOpen) return "domain";
-  return null;
-}
 
 async function syncTokenAuras(actor) {
   if (!modActive("tokenmagic") || !globalThis.TokenMagic || !setting("tmfxAuras") || !actor?.isOwner) return;
@@ -17273,17 +17118,6 @@ Hooks.once("setup", () => {
 /*  v1.68 — Optional Rules of the manual, RCT awakening, Class Specific Understandings           */
 /* ============================================================================================ */
 
-/** [key, default, choices?]. Every rule is off until the GM enables it in "Optional rules". */
-const OPT_RULES = [
-  ["totalityAlt", false], ["lessBlood", "1", ["1", "0.5", "0.25"]], ["bloodConversion", false], ["mythicalAccuracy", false],
-  ["advantageStacking", false], ["crunchyCrits", false], ["criticalSaves", false], ["callingShots", false],
-  ["fightForLife", false], ["takeTheHit", false], ["weaponClash", false], ["flanking", "off", ["off", "adv", "plus2"]],
-  ["techniqueless", false], ["repetitiveAbilities", false], ["featImprovement", false], ["pureBarrier", false],
-  ["executionEvasion", false], ["soulChecks", false], ["outputBurnout", false], ["increasedAffinity", false],
-  ["sixEyesDependency", false], ["increasedHP", false], ["toughTrials", false], ["additionalActions", false],
-  ["classUnderstanding", false], ["moneyRules", false], ["yearlyProgression", false], ["findCurse", false],
-  ["cursedUponDeath", false], ["objectSoul", false]
-];
 
 function opt(key) {
   const def = OPT_RULES.find((r) => r[0] === key);
@@ -17476,12 +17310,6 @@ async function fightForLife(actor) {
 const SAVE_NATURALS = new Map();
 /** Server time when available, so two clients agree on the 60-second window. */
 const nowMs = () => Number(game.time?.serverTime) || Date.now();
-function naturalD20(roll) {
-  const r = Array.isArray(roll) ? roll[0] : roll;
-  const die = r?.d20 ?? r?.dice?.find?.((d) => d.faces === 20);
-  const n = Number(die?.total);
-  return Number.isFinite(n) ? n : null;
-}
 function recordSaveNatural(actor, roll) {
   if (!optOn("criticalSaves") || !actor?.uuid) return;
   const nat = naturalD20(roll);
@@ -17494,14 +17322,6 @@ function recordSaveNatural(actor, roll) {
 }
 const saveNatural = (actor) => SAVE_NATURALS.get(actor.uuid) ?? actor.getFlag?.(MODULE_ID, "critSave") ?? null;
 
-/** Midi-QOL's own Flanking rule: when it is on, the JJK one stays out of the way (no double bonus). */
-function midiFlanking() {
-  try {
-    const cs = globalThis.MidiQOL?.configSettings?.() ?? game.settings.get("midi-qol", "ConfigSettings");
-    const v = cs?.optionalRules?.checkFlanking ?? cs?.checkFlanking;
-    return !!v && v !== "off";
-  } catch { return false; }
-}
 
 /** dnd5e.preCalculateDamage: every damage application (Midi or the chat card) passes here. */
 function optionalDamage(actor, damages, options) {
@@ -17568,11 +17388,6 @@ async function takeTheHit(actor) {
   await chat(actor, `<p><strong>${t("Opt.takeTheHit.Name")}</strong>: ${t("Opt.TakeHit.Done", { name: esc(actor.name), ally: esc(ally?.name ?? "—") })}</p>`);
 }
 
-function meleeWeapon(actor) {
-  const weapons = [...(actor?.items ?? [])].filter((i) => i.type === "weapon");
-  const melee = (i) => /M$/.test(i.system?.type?.value ?? "") || [...(i.system?.activities ?? [])].some?.((a) => a?.attack?.type?.value === "melee");
-  return weapons.find((i) => i.system?.equipped && melee(i)) ?? weapons.find(melee) ?? null;
-}
 
 async function weaponClash(actor) {
   actor = requireActor(actor);
@@ -17606,11 +17421,6 @@ async function weaponClash(actor) {
 
 /* ---- Attack and damage roll changes ---- */
 
-function incapacitated(actor) {
-  const st = actor?.statuses ?? new Set();
-  return ["incapacitated", "unconscious", "paralyzed", "stunned", "petrified", "dead"].some((s) => st.has?.(s))
-    || (Number(actor?.system?.attributes?.hp?.value) || 0) <= 0;
-}
 
 /** Flanking: an ally (not incapacitated) within 5 ft of the target on the opposite side. */
 function isFlanking(actor) {
@@ -17631,15 +17441,6 @@ function isFlanking(actor) {
   });
 }
 
-/** Advantage sources Midi reported for this attack (attribution strings start with "ADV"). */
-function midiAdvantageSources(config) {
-  const M = globalThis.MidiQOL;
-  let wf = null;
-  try { wf = config?.workflow ?? M?.Workflow?.getWorkflow?.(config?.subject?.uuid); } catch { wf = null; }
-  const attr = wf?.attackAdvAttribution ?? wf?.advantageAttribution;
-  if (!attr) return null;
-  return [...(attr instanceof Map ? attr.keys() : attr)].filter((s) => /^ADV/i.test(String(s))).length;
-}
 
 /** Called from onPreRollAttack with the number of advantage sources the module itself added. */
 function optionalAttack(config, actor, jjkSources) {
@@ -17702,16 +17503,6 @@ function postDamageCritical(rolls, config) {
   }
 }
 
-/** Largest hit die face + CON modifier (Calling Shots threshold). */
-function calledShotThreshold(actor) {
-  let face = 0;
-  for (const i of actor?.items ?? []) {
-    if (i.type !== "class") continue;
-    face = Math.max(face, Number(String(i.system?.hd?.denomination ?? i.system?.hitDice ?? "").replace(/\D/g, "")) || 0);
-  }
-  if (!face) face = Number(String(actor?.system?.attributes?.hp?.formula ?? "").match(/d(\d+)/)?.[1]) || 8;
-  return face + (Number(actor?.system?.abilities?.con?.mod) || 0);
-}
 
 async function calledShotUsed(actor) {
   if (!actor?.isOwner || !actor.getFlag(MODULE_ID, "callingShot")) return;
@@ -19127,42 +18918,14 @@ async function recordFallenShikigami(actor) {
 }
 
 /* ---- Deadly Sentencing: the trial runs itself (evidence from the table, contested Persuasion, verdict) ---- */
-const TRIAL_TIERS = [
-  { key: "innocent", max: 1, auto: "fail", punish: [] },
-  { key: "guilty", max: 9, punish: ["confiscation"] },
-  { key: "very", max: 14, advantage: true, punish: ["confiscation"] },
-  { key: "severe", max: 19, punish: ["death"] },
-  { key: "unforgivable", max: Infinity, auto: "win", punish: ["death", "confiscation"] }
-];
 /** Pure: the evidence tier of a d20 total (table: 1 · 2–9 · 10–14 · 15–19 · 20). */
 function evidenceTier(total) {
   const n = Math.round(Number(total));
   return TRIAL_TIERS.find((tier) => (Number.isFinite(n) ? n : 1) <= tier.max) ?? TRIAL_TIERS[0];
 }
-/** Pure: the verdict. The judge must beat the defendant (a tie keeps the defendant innocent). */
-function trialVerdict(tier, judge, defendant) {
-  if (tier.auto === "fail") return { convicted: false, punish: [] };
-  if (tier.auto === "win") return { convicted: true, punish: tier.punish };
-  const convicted = Number(judge) > Number(defendant);
-  return { convicted, punish: convicted ? tier.punish : [] };
-}
-/** What Confiscation takes (V.6): magic items first, else the innate technique, else the creature's CE. */
-function confiscationPlan(actor) {
-  const magic = [...(actor?.items ?? [])].filter((i) => i.system?.properties?.has?.("mgc") ||
-    (i.system?.rarity && !["", "mundane"].includes(String(i.system.rarity))));
-  if (magic.length) return { mode: "items", items: magic.map((i) => i.name) };
-  if (actor?.items?.some?.((i) => i.flags?.jjk5e?.technique)) return { mode: "technique", items: [] };
-  return { mode: "ce", items: [] };
-}
 /** The Confiscation sentence on this actor, if any ("items" | "technique" | "ce"). */
 const confiscationOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.jjk5e?.confiscation)?.flags?.jjk5e?.confiscation ?? null;
 const isTrialItem = (item) => item?.flags?.jjk5e?.technique === "Deadly Sentencing" && !!item?.flags?.jjk5e?.domainActivity;
-const trialKind = (activity) => {
-  const f = activity?.item?.flags?.jjk5e ?? {};
-  if (activity?.id && activity.id === f.trialActivity) return "trial";
-  if (activity?.id && activity.id === f.evidenceActivity) return "evidence";
-  return /^Trial/i.test(String(activity?.name ?? "")) ? "trial" : /^Evidence/i.test(String(activity?.name ?? "")) ? "evidence" : null;
-};
 
 /** Better Evidence: 2 evidence rolls at 11th level, 3 at 18th; the judge keeps the best. */
 function evidenceDice(judge) {
@@ -23032,36 +22795,6 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   if (!effect.flags?.[MODULE_ID]?.rejectHealing || Number(effect.flags[MODULE_ID].rejectDC) > 0) return;
   try { effect.updateSource?.({ "flags.jjk5e.rejectDC": originSaveDC(effect) }); } catch (err) { reportError("stillbirth colony", err); }
 });
-/** True when this applyDamage call heals or grants temporary hit points. */
-/** Prefer the prepared dnd5e cap, including zero. Older actors carry tempmax separately. */
-function healthMax262(hp) {
-  const prepared=hp?.effectiveMax;
-  if (prepared!=null && prepared!=="" && Number.isFinite(Number(prepared))) return Math.max(0,Number(prepared));
-  return Math.max(0,(Number(hp?.max)||0)+(Number(hp?.tempmax)||0));
-}
-function healthChange253(actor,updates) {
-  const before=actor?.system?.attributes?.hp??{};
-  const read=k=>{
-    const value=Math.max(0,Number(before[k])||0);
-    const key="system.attributes.hp."+k;
-    const raw=Object.hasOwn(updates??{},key)?updates[key]:updates?.system?.attributes?.hp?.[k];
-    const next=raw===undefined || !Number.isFinite(Number(raw))?value:Math.max(0,Number(raw));
-    return next-value;
-  };
-  const hp=read("value"),temp=read("temp");
-  return {hp,temp,loss:{hp:Math.max(0,-hp),temp:Math.max(0,-temp)}};
-}
-function writeHealth253(updates,field,value) {
-  const key="system.attributes.hp."+field;
-  const nested=updates.system?.attributes?.hp;
-  if (value===undefined) {
-    delete updates[key];
-    if(nested) delete nested[field];
-  } else {
-    if (!nested || Object.hasOwn(updates,key)) updates[key]=value;
-    if (nested) nested[field]=value;
-  }
-}
 function isHealingUpdate(actor, amount, updates) {
   const delta=healthChange253(actor,updates);
   return Number(amount)<0 || delta.hp>0 || delta.temp>0;
