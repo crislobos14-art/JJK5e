@@ -456,3 +456,37 @@ test("prepared rerolls are visible to the spell sheet and do not charge on toggl
   assert.deepEqual([...api.creativityState(actor).armed],[]);
   assert.equal(value(),30);
 });
+
+test("Distant reads inherited range consistently in the picker, combat row and usage clone",async()=>{
+  const {env,actor,J,api,native,temporary}=await setup();
+  native.item.system.range={units:"ft",value:"25",long:"60"};
+  native.range={override:false,units:"self"};
+  const plan=J.creativityPlanFor(actor,native,"distant");
+  assert.equal(plan.value,50);
+  assert.equal(plan.long,120);
+  assert.equal(api.combatInteractionActivity(actor,native).range,"25 ft");
+  assert.match(J.creativeChoices(actor,"distant")[0].label,/50 ft/);
+  const temp=temporary();
+  assert.equal(env.Hooks.call("dnd5e.preUseActivity",temp,usage("distant"),{},{}),true);
+  assert.equal(temp.range.value,"50");
+  assert.equal(temp.range.long,"120");
+  assert.equal(temp.range.override,true);
+  assert.equal(native.range.units,"self");
+  assert.equal(native.item.system.range.value,"25");
+});
+
+test("Distant honors the explicit metric override and leaves self or sub-square ranges alone",async()=>{
+  const {actor,native,J}=await setup();
+  const plan=range=>{
+    native.range={override:true,...range};
+    return J.creativityPlanFor(actor,native,"distant");
+  };
+  const ranged=plan({units:"m",value:"6",long:"18"});
+  assert.equal(ranged.value,12);
+  assert.equal(ranged.long,36);
+  assert.equal(ranged.units,"m");
+  assert.equal(plan({units:"m",value:"1.5"}).value,9);
+  for(const [units,value] of [["self",30],["ft",4],["m",1],["km",0.001]]) {
+    assert.equal(plan({units,value}),null);
+  }
+});

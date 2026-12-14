@@ -38,7 +38,7 @@ import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToA
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
 import { createInspiration, hasteActivity } from "./jjk5e-inspiration.mjs";
 import { liveMindset, professionalChanges, justAdvantage, addRushBonus, ensureCheckSucceeds, useTen, rushDamageTargets } from "./jjk5e-mindsets.mjs";
-import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, tableActivities } from "./jjk5e-creativity.mjs";
+import { CREATIVITY_OPTIONS, creativityState, spellRange, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, tableActivities } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, transfigPointPlan, transfigSplitPatch, transfigEven, transfigAbilities, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
@@ -1728,7 +1728,7 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   const energy = activityEnergyProfile(actor, activity, usage, {creativity});
   const cost = managedCE(activity) || modification ? energy.cost : null;
   const distance = swapRange(actor, activity);
-  const range = distance == null ? "" : [distance, activity.range?.units].filter(Boolean).join(" ");
+  const range = distance == null ? "" : [distance, spellRange(activity.item,activity)?.units].filter(Boolean).join(" ");
   const secondaryDomain = activity.item.flags?.jjk5e?.domainActivity && !domain;
   const level = Number(actor.system?.details?.level);
   const required = Number(activity.item.flags?.jjk5e?.activityLevel?.[activity.id]);
@@ -2637,16 +2637,17 @@ function prepareTechniqueUse(actor, activity) {
 }
 
 function swapRange(actor, activity) {
-  const range = activity.range?.value;
+  const effective=spellRange(activity.item,activity);
+  const range = effective?.value;
   const flags = activity.item?.flags?.jjk5e;
   const steps = flags?.rangeByLevel?.[activity.id];
-  if (steps && actor && activity.range?.units === "ft") {
+  if (steps && actor && effective?.units === "ft") {
     const level = techniqueLevel(actor) || characterLevel(actor);
     return Object.entries(steps).reduce((max, [min, feet]) =>
       level >= Number(min) ? Math.max(max, feet) : max, Number(range) || 0);
   }
   if (flags?.technique !== "Boogie Woogie" || !flags.tokenSwap?.[activity.id] ||
-      flags.domainActivity || activity.range?.units !== "ft" || !(Number(range) > 0)) return range;
+      flags.domainActivity || effective?.units !== "ft" || !(Number(range) > 0)) return range;
   if (hasBoogieFeature(actor, "Round of Applause")) return Math.max(Number(range), 60);
   if (hasBoogieFeature(actor, "Clap Back")) return Math.max(Number(range), 45);
   return range;
@@ -24634,7 +24635,7 @@ function creativeChoices(actor,key) {
         if (!plan) continue;
         const meta=combatInteractionActivity(actor,act,variant.key,state);
         if (!meta?.allowed || !meta.direct) continue;
-        const change=variant.from ? " · "+[variant.from,variant.to].map(k=>t("Creativity.Elements."+k)).join(" → ") : "";
+        const change=plan.key==="distant" ? " · "+plan.value+" "+plan.units : variant.from ? " · "+[variant.from,variant.to].map(k=>t("Creativity.Elements."+k)).join(" → ") : "";
         options.push({act,key:variant.key,label:item.name+" · "+act.name+change+" · "+meta.cost+(meta.variable?"+":"")+(esFive()?" EM":" CE")});
       }
     }

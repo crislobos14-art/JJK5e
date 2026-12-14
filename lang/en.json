@@ -1998,6 +1998,17 @@
       "Created": "Created {name} (CR {cr})."
     },
     "Table": {
+      "Sync": "Maintain the Tokyo calendar",
+      "SyncHint": "Check names, formats and events when Calendaria starts with Tokyo active. Preserve the clock and other calendars.",
+      "Active": "The Tokyo calendar is active. Restore its months, weekdays and events.",
+      "Activate": "Use Japanese months and weekdays in the GM and player date displays and calendars.",
+      "Private": "Both events are private to the GM.",
+      "Preserve": "The current date and time will be kept.",
+      "First": "Start at midnight on 3 April 2027 or keep the current world clock.",
+      "Start": "Start on 3 April",
+      "Keep": "Keep current time",
+      "Story": "Story begins",
+      "Incident": "Second Shibuya incident",
       "Lethargy": "Haste lethargy · no actions or movement until the end of your next turn.",
       "Professional": "Haste for one minute. The first eligible action uses the extra action. Lethargy follows.",
       "Honor": "Honor for one minute. You can interpose when an ally within 10 feet takes damage.",

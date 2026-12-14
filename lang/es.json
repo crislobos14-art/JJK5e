@@ -1998,6 +1998,17 @@
       "Created": "Creado {name} (VD {cr})."
     },
     "Table": {
+      "Sync": "Mantener el calendario japonés de Tokio",
+      "SyncHint": "Al iniciar Calendaria, comprueba los nombres, formatos y eventos del calendario de Tokio si está activo. Mantiene el reloj y los demás calendarios.",
+      "Active": "El calendario de Tokio está activo. Puedes recuperar sus meses, días y eventos.",
+      "Activate": "Usar meses y días japoneses en el panel de fecha y los calendarios del DJ y de los jugadores.",
+      "Private": "Los dos eventos son privados para el DJ.",
+      "Preserve": "Se conservarán la fecha y la hora actuales.",
+      "First": "Elige si quieres iniciar la historia a medianoche del 3 de abril de 2027 o conservar el reloj del mundo.",
+      "Start": "Iniciar el 3 de abril",
+      "Keep": "Conservar la fecha",
+      "Story": "Inicio de la historia",
+      "Incident": "Segundo incidente de Shibuya",
       "Lethargy": "Letargo de Prisa · sin acciones ni movimiento hasta el final de tu próximo turno.",
       "Professional": "Prisa durante un minuto. La primera acción válida consume la acción extra. Al terminar se aplica letargo.",
       "Honor": "Honor durante un minuto. Podrás interponerte cuando un aliado a 10 pies o menos reciba daño.",

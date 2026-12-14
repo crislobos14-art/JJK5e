@@ -71,6 +71,13 @@ export function applyTransmutedDamage(config, cast) {
   }
 }
 
+// A dnd5e activity may inherit the spell's range. A temporary override always wins.
+export function spellRange(item,activity) {
+  const local=activity?.range;
+  if (local?.override || (local?.override==null && local?.units)) return local;
+  return item?.system?.range??local;
+}
+
 /** Resolve from the owned activity, even when the caller holds an already modified usage clone. */
 export function creativePlan(actor, activity, key, state, rangeFor) {
   if (typeof key !== "string" || !state?.active.includes(key.split(":")[0])) return null;
@@ -86,7 +93,7 @@ export function creativePlan(actor, activity, key, state, rangeFor) {
   }
   if (key === "twinned") {
     const target = source.target?.override ? source.target : item.system.target ?? source.target;
-    const range = source.range?.override ? source.range : item.system.range ?? source.range;
+    const range = spellRange(item,source);
     if (!["attack","save","damage","heal"].includes(source.type) || !range?.units || range.units === "self" ||
         target?.template?.type || target?.affects?.type !== "creature" || Number(target.affects.count) !== 1) return null;
     return {key,cost:1};
@@ -115,15 +122,17 @@ export function creativePlan(actor, activity, key, state, rangeFor) {
     return { key, cost:1, value:Math.min(value*2, 1440/minutes), units:duration.units, original:value };
   }
   if (key !== "distant") return null;
-  const range = source.range;
-  const value = Number(rangeFor(actor, source));
+  const range = spellRange(item,source);
+  const value = Number(rangeFor(actor,source) ?? range?.value);
   // Transfiguration stores the native 5-foot proxy for its touch save. Its other activities are not casts.
-  if (range?.units === "touch" || (item.system.range?.units === "touch" && range?.units === "ft" && value === 5)) {
-    return { key, cost:1, value:30, units:"ft" };
+  if (range?.units === "touch" || (item.system.range?.units === "touch" && ((range?.units === "ft" && value === 5) || (range?.units==="m" && value===1.5)))) {
+    return range?.units==="m" ? {key,cost:1,value:9,units:"m"} : { key, cost:1, value:30, units:"ft" };
   }
-  if (!Number.isFinite(value) || !((range?.units === "ft" && value >= 5) || (range?.units === "mi" && value > 0))) return null;
+  // Five feet and the equivalent D&D metric grid square. A modifier never changes the scene units.
+  const minimum={ft:5,mi:5/5280,m:1.5,km:0.0015}[range?.units];
+  if (!Number.isFinite(value) || !Number.isFinite(minimum) || value<minimum) return null;
   const long = Number(range.long);
-  return { key, cost:1, value:value * 2, units:range.units, ...(long > 0 ? { long:long * 2 } : {}) };
+  return { key, cost:1, value:value * 2, units:range.units, ...(Number.isFinite(long) && long > 0 ? { long:long * 2 } : {}) };
 }
 
 /** Apply only to the temporary item supplied by dnd5e.use. Never write to the character's spell. */

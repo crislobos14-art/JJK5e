@@ -62,3 +62,19 @@ Con Node y jsdom instalados, ejecuta `node --test tests/inspiration-212.test.mjs
 ## Mantenimiento
 
 La vista previa y la actualización de la ficha comparten la misma validación. La cola de efectos se separa por escena y zona. Los diagnósticos del compendio comprueban que D&D 5e mantiene los identificadores de actividad al cargar los documentos.
+
+### Calendario de Tokio y Técnica Distante en 2.75.3
+
+Desde los ajustes de JJK5e o el diagnóstico del DJ, abre **Tokio · Calendario japonés**. En una partida nueva elige **Iniciar el 3 de abril** para situar el reloj a medianoche del 3 de abril de 2027. Para una campaña en curso elige **Conservar la fecha**. Comprueba las notas privadas del miércoles 3 de febrero y del sábado 3 de abril. Al volver a entrar, solo se revisa el calendario de Tokio si ya se configuró y sigue activo. Se puede desactivar esta comprobación en **Mantener el calendario japonés de Tokio**.
+
+En la ficha de un Estratega, elige Técnica Distante y una actividad que herede 25 pies del hechizo. El selector y el lanzamiento deben indicar 50 pies. Al terminar, el alcance base de la ficha debe seguir en 25 pies. Prueba también el alcance de toque de Transfiguración, que pasa a 30 pies. La variante métrica usa una casilla de 1,5 m.
+
+### Consultas breves de desarrollo
+
+Ejecuta estos comandos desde el repositorio con Node y las dependencias de las pruebas disponibles.
+
+- `node tools/jjk-review.mjs estado` resume compendios, módulos y actividades.
+- `node tools/jjk-review.mjs buscar "Ally Alteration"` muestra las seis variantes. Acepta también un ID de actividad. V, S, M y C indican las propiedades declaradas de voz, gestos, materiales y concentración. Un campo vacío no descarta requisitos narrativos.
+- `node tools/jjk-review.mjs probar calendario` resume el resultado y conserva el código de salida. También admite `mesa`, `tecnicas`, `recorrido` y `todo`. Para investigar un error con el registro completo, usa `node --test` con el archivo de prueba correspondiente.
+
+El alias opcional `git config --local alias.jjk '!node tools/jjk-review.mjs'` habilita, por ejemplo, `git jjk probar mesa` solo en esa copia. Las consultas son locales. El recorrido incluye las actividades generadas al construir los compendios. Comprueba que se puedan procesar o rechazar sin errores en las simulaciones. La validación en mundo sigue siendo necesaria.

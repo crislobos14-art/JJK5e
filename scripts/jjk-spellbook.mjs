@@ -1,5 +1,5 @@
 /** Read-only metadata for native D&D5e 6.1 spell activities. Never infer a cost or a component from prose. */
-import { transmutationOptions } from "./jjk5e-creativity.mjs";
+import { spellRange, transmutationOptions } from "./jjk5e-creativity.mjs";
 import { combatRows } from "./sealed-ink-combat.mjs";
 
 import { techniqueComponents } from "./jjk5e-rules.mjs";
@@ -12,8 +12,8 @@ export function spellDetails(item, activity, profiles = null) {
   if (exempt && matchesParts(parts, "unspecified")) parts.push("none");
   const level = Math.max(...[flags.level, flags.reversalLevel, flags.activityLevel?.[activity.id ?? activity._id], flags.activityMinLevel?.[activity.id ?? activity._id]]
     .map(n => Number(n) || 0));
-  const area = activity.target?.template;
-  const range = activity.range;
+  const area = (activity.target?.override===false ? item.system.target??activity.target : activity.target??item.system.target)?.template;
+  const range = spellRange(item,activity);
   const save = activity.save;
   return {
     level, parts, type: activity.type, reversal: Boolean(flags.reversal),
