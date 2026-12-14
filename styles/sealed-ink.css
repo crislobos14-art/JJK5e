@@ -949,3 +949,5 @@
 .jjk-native-spellbook .jjk-technique-shortcuts > summary::before { width: 1rem; height: 1rem; }
 .jjk-native-spellbook .jjk-spell-filters { margin: 0; gap: .3rem; }
 .jjk-native-spellbook .jjk-spell-filters :is(input,select,button) { min-height: 1.7rem; height: auto; }
+
+.jjk-native-spellbook .jjk-clear-filters[hidden] { display:none !important; }

@@ -2,6 +2,7 @@
 ## 2.75.4 - Controles de EM y tablas de campaña
 - El panel del GM, el menú y el chat consultan el cambio guardado en la reserva. Un diálogo antiguo no revierte un gasto posterior y la ficha permite volver a intentar tras un error.
 - Combate muestra PG máximos efectivos y estados por nombre. Las tablas de revisión mantienen visibles los encabezados y resaltan la fila seleccionada.
+- La ficha permite limpiar búsqueda y componentes con un botón. Las tablas con encabezados agrupados conservan las etiquetas al reducir la ventana.
 - Las pestañas del GM omiten consultas de otras secciones. Se conserva el trabajo de 2.75.2 y 2.75.3.
 
 ## 2.75.1 - Revisión de 2.75.0

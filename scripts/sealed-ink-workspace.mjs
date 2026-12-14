@@ -380,7 +380,14 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
   resize.textContent = state.large ? tr("Reduce", "Reducir") : tr("Expand", "Ampliar");
  }
  updateSize();
- bar.append(query, select, result, resize);
+ const reset=button(tr("Clear filters","Limpiar filtros"),()=>{
+  state.query=query.value="";
+  state.part=select.value="";
+  filter();
+  query.focus?.({preventScroll:true});
+ });
+ reset.className="jjk-clear-filters";
+ bar.append(query, select, result, resize, reset);
  panel.append(bar);
  const grouped = new Map();
  for (const row of rows) {
@@ -418,6 +425,7 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
  }
  function filter() {
   const needle = searchKey(state.query);
+  reset.hidden=!(state.part || state.query);
   let total = 0;
   for (const { section, heading, entries, key, title } of groups) {
    let count = 0;
@@ -432,8 +440,9 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
   }
   result.textContent = total ? total + " / " + rows.length : tr("No matches", "Sin coincidencias");
  }
- query.addEventListener("input", () => { state.query = query.value; filter(); });
- select.addEventListener("change", () => { state.part = select.value; filter(); });
+ query.addEventListener("input", event => { event.stopPropagation(); state.query = query.value; filter(); });
+ query.addEventListener("change", event => event.stopPropagation());
+ select.addEventListener("change", event => { event.stopPropagation(); state.part = select.value; filter(); });
  filter();
 }
 

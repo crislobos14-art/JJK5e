@@ -23,7 +23,7 @@ La vista de campaña reúne los PJ y PNJ del mundo, las fichas independientes de
 
 Se combinan registros existentes de carrera, trabajos, EM y Breakthroughs con eventos recibidos por el cliente del GM durante la sesión. Al recargar se pierden los eventos locales de PG, EXP, nivel, objetos y efectos. El panel no guarda una segunda copia de los personajes.
 
-- EM permite revertir el último cambio registrado en el cliente si el saldo sigue coincidiendo y no hay otra operación pendiente.
+- EM permite revertir el último cambio guardado en la reserva, incluso después de recargar. El saldo debe coincidir y no debe haber operaciones pendientes. Con autoridad de EM del GM, solo el GM activo puede revertirlo.
 - BT añade una corrección al último avance elegible del registro. No borra el evento original.
 - Revertir actualización usa el último lote local de objetos automatizados y omite objetos editados después.
 - Las reversiones no restauran una ronda completa, misiones, votos, tokens eliminados ni daños asociados a la actividad.

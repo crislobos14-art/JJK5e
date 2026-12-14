@@ -326,3 +326,7 @@ El flujo nativo admite la colocación tardía. Con Midi-QOL se conservan las ref
 ## Calendaria y alcance de las actividades · [#212](https://github.com/crislobos14-art/JJK5e/issues/212)
 
 En 2.75.3 solo el DJ activo repara el calendario al iniciar y únicamente si Tokio ya está configurado y activo. La reparación conserva el reloj, las notas ajenas y los formatos de hora. El alcance se resuelve en un único punto para la ficha y las opciones de Estratega. La modificación temporal se aplica a la copia de lanzamiento. El recorrido de pruebas compara los identificadores de actividad tras generar las variantes. [Comprobaciones](../docs/MESA-REPARTO-212.md).
+
+## Controles y tablas · [#231](https://github.com/crislobos14-art/JJK5e/issues/231)
+
+La oferta de deshacer EM usa la misma validación en ficha, menú, chat y panel del GM. Al confirmar, se conserva el identificador del cambio seleccionado. Las tablas de combate conservan sus controles en una fila. El ajuste de tablas vuelve a observar la raíz de la aplicación después de un cambio de ventana y omite mutaciones ajenas a tablas.

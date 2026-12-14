@@ -20509,11 +20509,24 @@ function tableView() {
 }
 /** Header text for each column, following colspan, from <thead> or a first row made only of <th>. */
 function tableHeads(table) {
-  const row = table.tHead?.rows?.[0] ?? [...(table.rows ?? [])].find((r) => r.cells.length && [...r.cells].every((c) => c.tagName === "TH"));
-  if (!row) return { row: null, heads: [] };
-  const heads = [];
-  for (const cell of row.cells) for (let i = 0; i < (Number(cell.colSpan) || 1); i++) heads.push(cell.textContent.trim().replace(/\s+/g, " "));
-  return { row, heads };
+  const rows = [...(table.tHead?.rows ?? [])];
+  if (!rows.length) {
+    const first = [...(table.rows ?? [])].find(r => r.cells.length && [...r.cells].every(c=>c.tagName==="TH"));
+    if (first) rows.push(first);
+  }
+  const heads=[], until=[];
+  for (const [index,row] of rows.entries()) {
+    let col=0;
+    for (const cell of row.cells) {
+      while (until[col]>index) col++;
+      const label=(cell.textContent.trim() || cell.getAttribute?.("aria-label") || cell.title || "").replace(/\s+/g," ");
+      for (let i=0;i<(Number(cell.colSpan)||1);i++,col++) {
+        heads[col]=[...new Set([heads[col],label].filter(Boolean))].join(" · ");
+        until[col]=cell.rowSpan===0?Infinity:index+(Number(cell.rowSpan)||1);
+      }
+    }
+  }
+  return { headerRows:new Set(rows), heads };
 }
 /** Wrap a table in a sized scroll container and label its cells so the stacked view can show the column name. */
 function fitTable(table) {
@@ -20526,19 +20539,25 @@ function fitTable(table) {
     table.before(wrap);
     wrap.append(table);
   }
-  const { row, heads } = tableHeads(table);
+  const { headerRows, heads } = tableHeads(table);
   let cols = heads.length;
   const spans=[];
   let index=0;
   for (const tr of table.rows ?? []) {
-    if (tr === row) continue;
+    if (headerRows.has(tr)) continue;
     let col = 0;
     for (const cell of tr.cells) {
       while (spans[col]>index) col++;
       const label = heads[col];
-      if (label && cell.dataset.label !== label) cell.dataset.label = label;
-      if (!label && cell.dataset.jjkAutoLabel==="1") delete cell.dataset.label;
-      if (label) cell.dataset.jjkAutoLabel="1";
+      if (cell.dataset.label==null || cell.dataset.jjkAutoLabel==="1") {
+        if (label) {
+          if (cell.dataset.label!==label) cell.dataset.label=label;
+          cell.dataset.jjkAutoLabel="1";
+        } else {
+          delete cell.dataset.label;
+          delete cell.dataset.jjkAutoLabel;
+        }
+      }
       const width=Number(cell.colSpan)||1;
       for(let k=0;k<width;k++) spans[col+k]=cell.rowSpan===0?Infinity:index+(Number(cell.rowSpan)||1);
       col += width;
@@ -20550,7 +20569,7 @@ function fitTable(table) {
   table.dataset.jjkCols = String(cols);
   table.classList.toggle("jjk-fit-labeled", heads.length > 0);
   // Editable grids (point buy, roll table results) keep their columns: cards would separate inputs from their row.
-  table.classList.toggle("jjk-fit-form", !!table.querySelector("input, select, textarea"));
+  table.classList.toggle("jjk-fit-form", !!table.querySelector("input, select, textarea") || !!table.closest(".jjk-gm-table"));
   return true;
 }
 function fitTables(root, { force = false } = {}) {
@@ -20568,17 +20587,33 @@ function fitTablesIn(app, element) {
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app?.element);
   if (!root?.querySelectorAll) return;
   fitTables(root);
-  // Journal pages, panel tabs and roll results can add tables after the render hook.
-  if (!app._jjkFitObserver && typeof MutationObserver === "function" && (root.matches?.(FIT_SCOPE) || root.querySelector(".jjk-ink-table"))) {
-    let queued = false;
-    app._jjkFitObserver = new MutationObserver(() => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; if (root.isConnected) fitTables(root); else { app._jjkFitObserver?.disconnect(); app._jjkFitObserver = null; } });
+  // Foundry can replace the entire application root during a render.
+  if (app._jjkFitRoot!==root) disconnectTables275(app);
+  if (app._jjkFitObserver || typeof MutationObserver!=="function" ||
+      (!root.matches?.(FIT_SCOPE) && !root.querySelector(".jjk-ink-table"))) return;
+  let queued=false;
+  const observer=new MutationObserver(records=>{
+    if (queued || !records.some(r=>r.target?.closest?.("table") ||
+      [...r.addedNodes].some(n=>n.matches?.("table") || n.querySelector?.("table")))) return;
+    queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      if (app._jjkFitObserver!==observer) return;
+      if (root.isConnected) fitTables(root);
+      else disconnectTables275(app);
     });
-    app._jjkFitObserver.observe(root, { childList: true, subtree: true });
-  }
+  });
+  app._jjkFitRoot=root;
+  app._jjkFitObserver=observer;
+  observer.observe(root,{childList:true,subtree:true});
 }
+function disconnectTables275(app) {
+  app._jjkFitObserver?.disconnect();
+  app._jjkFitObserver=null;
+  app._jjkFitRoot=null;
+}
+Hooks.on("closeApplication",disconnectTables275);
+Hooks.on("closeApplicationV2",disconnectTables275);
 function applyTableView() {
   const view = tableView();
   for (const node of document.querySelectorAll("[data-jjk-tables]")) node.dataset.jjkTables = view;
