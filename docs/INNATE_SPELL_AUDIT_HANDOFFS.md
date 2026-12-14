@@ -644,3 +644,14 @@ Error del jugador: «Light Techniques: the use failed with an error and was stop
 ## 2.74.3 · Técnicas que dependen del DJ (Claude)
 
 Barrido tras 2.74.2: (1) `midiNeedsGMForArea` ya cubre las 126 actividades con alcance *self* y radio (no está limitado a Rain of Light). (2) Dentro del módulo, `viaTech` sin DJ avisa `Notify.NoGM` pero después de cobrar. Usos con cobro y resultado en el DJ: creación de clones (`isCloneCreation`), `tokenSwap` (Boogie Woogie), `SOUL_FUSION` (Body Repel, Isómero), `SPIRIT_ABSORB`/`SPIRIT_ABSORB_ACTION`, Four is a Party (`cloneSwap`). `techniqueUseNeedsGM` los corta en `dnd5e.preUseActivity` con `Notify.TechniqueNeedsGM`. Fuera de alcance: Midi-QOL también necesita al DJ para aplicar daño a criaturas ajenas (`createReverseDamageCard`); es un requisito de Midi, no se bloquea. Test: `tests/midi-area-nogm-2-50-4.test.mjs`.
+
+## Auditoría general 2.74.4
+
+Se revisó todo el código y los compendios contra el manual V.6, Creeps and Curses V.3.1 y CT Reversals, sin hallazgos que corregir.
+
+- Comprobaciones estáticas: 1343 tests sin fallos, eslint 0 (con no-undef, no-unsafe-optional-chaining y similares, un solo aviso falso porque el filtro previo ya protege el acceso), auditor de técnicas 0, validación de compendios 0.
+- Comprobaciones de datos: el coste de EM del nombre de cada actividad coincide con `ceCosts`; no hay partes de daño sin dados ni salvaciones sin característica; las 72 entradas `OverTime` se interpretan con `parseOverTime`; en/es tienen las mismas 2280 claves; dados de golpe y salvaciones de las 7 clases coinciden con el V.6.
+- Efectos de apresado: 14 tienen la salvación repetida del manual; los 17 restantes no la tienen en el manual.
+- Las 9 entradas que el auditor marca (Theia Mania, Lightning God's Realm, Teleportation, Mimicry, Madness Inducement, Shadow Strike, Void Steps, Boosted System, Infinity) tienen lógica propia en código y tests. Theia Mania aplica la penalización en `dnd5e.preRollV2`, que cubre todas las tiradas nativas, incluido el daño.
+- Los `dnd5e.preUseActivity` de nivel superior se ejecutan antes que el manejador principal; ninguno cobra EM antes de una cancelación por falta de DJ.
+- Pendiente en Foundry: vista previa de dominio, atajos de Spells como jugador, Isómero, reparto de Body Repel, Object Transfiguration, sentidos con Vision 5e y avisos sin DJ en Rain of Light.
