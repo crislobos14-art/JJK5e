@@ -4858,11 +4858,62 @@ async function handleTechQuery(msg, { user } = {}) {
   }
   catch (err) { reportError(`technique ${msg.action}`, err); return false; }
 }
-function viaTech(action, payload) {
+/** Reserve actions that still make sense later: with no GM online they wait on the actor and run when one connects. */
+const DEFERRABLE_TECH = new Set(["deployTransfigured", "storeTransfigured", "releaseTransfigured", "deploySpirit", "storeSpirit", "releaseSpirits"]);
+const GM_QUEUE_MAX = 20;
+function viaTech(action, payload, { deferrable = false, refund = 0, label = "" } = {}) {
   if (game.user.isGM) return GM_EXTRA[action](payload);
   const gm = game.users.activeGM;
+  if ((!gm || typeof gm.query !== "function") && deferrable && DEFERRABLE_TECH.has(action) && setting("queueWithoutGM"))
+    return queueGMRequest(action, payload, { refund, label });
   if (!gm || typeof gm.query !== "function") return ui.notifications.warn(t("Notify.NoGM"));
   return gm.query(TECH_QUERY, { action, payload }, { timeout: 30000 }).catch((err) => { console.warn(`${MODULE_ID} | technique query`, err); return false; });
+}
+
+/** Store a reserve action on the actor until a GM is online. Truthy result: the panel treats it as accepted. */
+async function queueGMRequest(action, payload, { refund = 0, label = "" } = {}) {
+  const actor = payload?.actorUuid ? await fromUuid(payload.actorUuid).catch(() => null) : null;
+  if (!actor?.isOwner) { ui.notifications.warn(t("Notify.NoGM")); return false; }
+  const queue = gmQueueOf(actor);
+  if (queue.length >= GM_QUEUE_MAX) { ui.notifications.warn(t("Notify.GMQueueFull", { max: GM_QUEUE_MAX })); return false; }
+  const entry = { id: foundry.utils.randomID(), action, payload: JSON.parse(JSON.stringify(payload)), userId: game.user.id,
+    refund: Math.max(0, Number(refund) || 0), label: String(label ?? "").slice(0, 160), at: Date.now() };
+  await actor.setFlag(MODULE_ID, "gmQueue", [...queue, entry]);
+  ui.notifications.info(t("Notify.QueuedForGM", { name: entry.label || actor.name }));
+  return { queued: true, id: entry.id };
+}
+function gmQueueOf(actor) {
+  const queue = actor?.getFlag?.(MODULE_ID, "gmQueue");
+  return Array.isArray(queue) ? queue.filter((e) => e?.id && DEFERRABLE_TECH.has(e.action)) : [];
+}
+/** Active GM: run every waiting reserve action whose requester still owns the actor; refund CE when one fails. */
+let gmQueueRunning = null;
+async function processGMQueue() {
+  if (!isActiveGM()) return 0;
+  if (gmQueueRunning) return gmQueueRunning;
+  gmQueueRunning = (async () => {
+    let done = 0;
+    const actors = new Set([...(game.actors ?? []), ...Array.from(game.scenes ?? [], (scene) => Array.from(scene.tokens ?? [], (tk) => tk.actorLink ? null : tk.actor)).flat()]);
+    for (const actor of actors) {
+      const queue = gmQueueOf(actor);
+      if (!queue.length) continue;
+      await actor.unsetFlag(MODULE_ID, "gmQueue");
+      for (const entry of queue) {
+        const user = game.users.get(entry.userId);
+        let ok = false;
+        if (user && actor.testUserPermission?.(user, "OWNER") && entry.payload?.actorUuid === actor.uuid) {
+          try { ok = !!(await GM_EXTRA[entry.action]({ ...entry.payload, userId: user.id, cloneSceneAllowed: true })); }
+          catch (err) { reportError(`queued ${entry.action}`, err); }
+        }
+        if (!ok && entry.refund > 0) await spendCE(actor, -entry.refund, t("Spirits.Refund")).catch(() => null);
+        await chat(actor, `<p><i class="fas fa-hourglass-end"></i> ${t(ok ? "Notify.QueuedDone" : "Notify.QueuedFailed",
+          { name: esc(entry.label || actor.name) })}</p>`, privateTo(actor)).catch(() => null);
+        if (ok) done++;
+      }
+    }
+    return done;
+  })();
+  try { return await gmQueueRunning; } finally { gmQueueRunning = null; }
 }
 
 GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid, userId }) => {
@@ -6876,14 +6927,14 @@ function makeTransfigClass() {
           if (!canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
           if (transfigReserveOf(caster).find((r) => r.id === copy.id)?.deployed) return;
           if (!setting("enableSummoning")) return ui.notifications.warn(t("Transfig.SummonOff"));
-          return viaTech("deployTransfigured", { actorUuid: caster.uuid, sceneId: canvas.scene.id, id: copy.id });
+          return viaTech("deployTransfigured", { actorUuid: caster.uuid, sceneId: canvas.scene.id, id: copy.id }, { deferrable: true, label: copy.name });
         }),
         store: run(async (caster, copy) => viaTech("storeTransfigured",
-          { sceneId: canvas?.scene?.id, actorUuid: caster.uuid, id: copy.id })),
+          { sceneId: canvas?.scene?.id, actorUuid: caster.uuid, id: copy.id }, { deferrable: true, label: copy.name })),
         split: run(async (caster, copy) => transfigSplitDialog(copy)),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Transfig.Release"), `<p>${t("Transfig.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
-          return viaTech("releaseTransfigured", { actorUuid: caster.uuid, id: copy.id });
+          return viaTech("releaseTransfigured", { actorUuid: caster.uuid, id: copy.id }, { deferrable: true, label: copy.name });
         })
       } };
     get title() { const c = fromUuidSync(TRANSFIG_APP.uuid); return `${t("Transfig.Reserve")}${c ? ` — ${c.name}` : ""}`; }
@@ -8165,6 +8216,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "lastSeenVersion", { scope: "world", config: false, type: String, default: "" });
 
   game.modules.get(MODULE_ID).api = {
+    gmQueue: { of: (actor) => gmQueueOf(requireActor(actor)), process: () => processGMQueue() },
     testing: { effectOriginUuid, techniqueEffectsOf, ceMod, objectTransfigCost, applyObjectTransfig, undoObjectTransfig,
       midiNeedsGMForArea, techniqueUseNeedsGM, domainGeometry, feetToUnits, soulRepelTake },
     importAll, promptImport, spendCE, dataLanguage, baseName,
@@ -8191,6 +8243,12 @@ Hooks.once("ready", async () => {
   }
   registerActivityHooks();
   registerPassiveHooks();
+  // Reserve actions players left while no GM was online.
+  if (isActiveGM()) processGMQueue().catch((err) => reportError("gm queue", err));
+  Hooks.on("updateActor", (actor, change) => {
+    if (isActiveGM() && foundry.utils.hasProperty(change, `flags.${MODULE_ID}.gmQueue`) && gmQueueOf(actor).length)
+      processGMQueue().catch((err) => reportError("gm queue", err));
+  });
   // Midi-QOL and DAE are optional: only DAE is asked for, and only when Midi-QOL is on.
   if (game.user.isGM && midiActive() && !game.modules.get("dae")?.active)
     ui.notifications.warn(t("Notify.EnableModules", { list: "dae" }));
@@ -14864,6 +14922,8 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: true });
   // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
   // the map, the tokens and the animated floor stay visible.
+  game.settings.register(MODULE_ID, "queueWithoutGM", { name: "JJK5E.Settings.queueWithoutGM.Name",
+    hint: "JJK5E.Settings.queueWithoutGM.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
     hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false,
     onChange: () => { if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app); } });
@@ -22318,7 +22378,7 @@ async function summonSpirit(caster, id) {
     if (!pool || poolValue(pool) < cost) return ui.notifications.warn(t("Notify.NotEnoughCE", { value: pool ? poolValue(pool) : 0, cost }));
     if (!(await spendCE(caster, cost, `${t("Spirits.Summon")}: ${copy.name}`))) return false;
   }
-  const ok = await viaTech("deploySpirit", { actorUuid: caster.uuid, id, sceneId: canvas.scene.id });
+  const ok = await viaTech("deploySpirit", { actorUuid: caster.uuid, id, sceneId: canvas.scene.id }, { deferrable: true, refund: cost, label: copy.name });
   if (!ok && cost > 0) await spendCE(caster, -cost, t("Spirits.Refund"));
   return ok;
 }
@@ -22362,10 +22422,10 @@ function makeSpiritClass() {
         absorb: run(async (caster) => absorbTargets(caster)),
         open: run(async (caster, copy) => copy?.sheet?.render({ force: true })),
         deploy: run(async (caster, copy) => summonSpirit(caster, copy.id)),
-        store: run(async (caster, copy) => viaTech("storeSpirit", { actorUuid: caster.uuid, id: copy.id })),
+        store: run(async (caster, copy) => viaTech("storeSpirit", { actorUuid: caster.uuid, id: copy.id }, { deferrable: true, label: copy.name })),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Spirits.Release"), `<p>${t("Spirits.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
-          return viaTech("releaseSpirits", { actorUuid: caster.uuid, ids: [copy.id] });
+          return viaTech("releaseSpirits", { actorUuid: caster.uuid, ids: [copy.id] }, { deferrable: true, label: copy.name });
         })
       } };
     get title() { const c = fromUuidSync(SPIRIT_APP.uuid); return `${t("Spirits.Reserve")}${c ? ` — ${c.name}` : ""}`; }

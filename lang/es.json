@@ -596,7 +596,11 @@
       "SwapUnwilling": "JJK 5e: Boogie solo mueve criaturas dispuestas (tuyas, de otro jugador o aliadas). Woogie (nivel 3) permite intercambiar a las que no lo están.",
       "InvalidUse": "{name}: no se puede usar así ahora. Revisa lo que pide la técnica (un estado activo como Ignition, o el límite de escalado de EM).",
       "AreaNeedsGM": "{name}: con Midi-QOL, un área centrada en ti necesita un DJ conectado para colocarse. No se gastó nada. Pide al DJ que se conecte, o usa una versión que apunte a criaturas o en cono.",
-      "TechniqueNeedsGM": "{name}: este uso necesita un DJ conectado para crear o mover tokens. No se gastó nada. Pide al DJ que se conecte."
+      "TechniqueNeedsGM": "{name}: este uso necesita un DJ conectado para crear o mover tokens. No se gastó nada. Pide al DJ que se conecte.",
+      "QueuedForGM": "JJK 5e: no hay DJ conectado. {name} se hará en cuanto se conecte uno.",
+      "GMQueueFull": "JJK 5e: ya hay {max} acciones esperando al DJ.",
+      "QueuedDone": "Hecho ahora que el DJ está conectado: {name}.",
+      "QueuedFailed": "No se pudo hacer al conectarse el DJ: {name}. Se devolvió la EM que costó."
     },
     "Settings": {
       "autoSpendCE": {
@@ -925,6 +929,10 @@
       "domainPreview": {
         "Name": "Vista previa al abrir un dominio",
         "Hint": "Antes de pagar una Expansión de dominio, muestra su centro, radio, casillas y coste con Expandir y Cancelar."
+      },
+      "queueWithoutGM": {
+        "Name": "Guardar acciones de reserva hasta que se conecte el DJ",
+        "Hint": "Sin DJ conectado, desplegar, guardar o liberar almas transfiguradas y espíritus malditos queda en espera en el personaje y se hace al conectarse un DJ, en vez de fallar. Las técnicas que se usan en el momento (clones, intercambios, absorber) siguen necesitando un DJ."
       }
     },
     "Feats": {

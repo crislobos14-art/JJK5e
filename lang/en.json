@@ -596,7 +596,11 @@
       "SwapUnwilling": "JJK 5e: Boogie only moves willing creatures (yours, another player's or an ally). Woogie (3rd level) lets you swap unwilling ones.",
       "InvalidUse": "{name}: not usable like this right now. Check what the technique needs (an active state such as Ignition, or the CE scaling limit).",
       "AreaNeedsGM": "{name}: with Midi-QOL, an area centred on you needs a connected GM to place it. Nothing was spent. Ask the GM to connect, or use a version that targets creatures or a cone.",
-      "TechniqueNeedsGM": "{name}: this use needs a connected GM to create or move tokens. Nothing was spent. Ask the GM to connect."
+      "TechniqueNeedsGM": "{name}: this use needs a connected GM to create or move tokens. Nothing was spent. Ask the GM to connect.",
+      "QueuedForGM": "JJK 5e: no GM is online. {name} will be done as soon as one connects.",
+      "GMQueueFull": "JJK 5e: {max} actions are already waiting for the GM.",
+      "QueuedDone": "Done now that the GM is online: {name}.",
+      "QueuedFailed": "Could not be done when the GM connected: {name}. Any CE it cost was refunded."
     },
     "Settings": {
       "autoSpendCE": {
@@ -925,6 +929,10 @@
       "domainPreview": {
         "Name": "Domain opening preview",
         "Hint": "Before paying for a Domain Expansion, show its centre, radius, squares and cost with Expand and Cancel."
+      },
+      "queueWithoutGM": {
+        "Name": "Hold reserve actions until a GM connects",
+        "Hint": "Without a GM online, deploying, storing or releasing transfigured souls and cursed spirits waits on the character and runs when a GM connects, instead of failing. Techniques used in the moment (clones, swaps, absorbing) still need a GM."
       }
     },
     "Feats": {
