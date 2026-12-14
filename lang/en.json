@@ -1998,6 +1998,13 @@
       "Created": "Created {name} (CR {cr})."
     },
     "Table": {
+      "Lethargy": "Haste lethargy · no actions or movement until the end of your next turn.",
+      "Professional": "Haste for one minute. The first eligible action uses the extra action. Lethargy follows.",
+      "Honor": "Honor for one minute. You can interpose when an ally within 10 feet takes damage.",
+      "Interpose": "{ally} is about to take {amount} damage. Interpose with {actor} and take {half} instead?",
+      "Exceptional": "Target one available ally to share HP for one hour.",
+      "PoolRequest": "{actor} requests {amount} damage to the shared pool. Negative values mean healing. {ally} will go from {before} to {after} HP. Allow?",
+      "HealthManual": "Check both HP values with the GM. Automatic resolution could not be confirmed.",
       "Strike": "Unarmed Strike",
       "Defiant": "Defiant requires 0 HP.",
       "Action": "You can take one immediate action.",

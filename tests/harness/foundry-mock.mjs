@@ -354,20 +354,26 @@ export function createEnv({ settings: overrides = {} } = {}) {
     },
   };
 
-  // Load the production modules into the same Foundry mock realm.
+  context.__rules = rules;
+  context.__expose = (o) => { env.jjk = o; };
+  vm.createContext(context);
+  (moduleScript ??= compileModule()).runInContext(context);
+  env.boot = async () => { for (const h of ["init", "setup", "ready"]) await Hooks.run(h); await env.settle(); };
+  return env;
+}
+
+
+// Compile source once per Node process. Actors, settings, hooks and module closures stay in each world's own realm.
+let moduleScript;
+function compileModule() {
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules)\.mjs)";\r?$/gm,
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {
     names.push(...binding.split(",").map(name => name.trim()).filter(Boolean));
   }
   src += `\n;__expose({${names.join(",")}});`;
-  context.__rules = rules;
-  context.__expose = (o) => { env.jjk = o; };
-  vm.createContext(context);
-  vm.runInContext(src, context, { filename: "jjk5e.js" });
-  env.boot = async () => { for (const h of ["init", "setup", "ready"]) await Hooks.run(h); await env.settle(); };
-  return env;
+  return new vm.Script(src,{filename:"jjk5e.js"});
 }

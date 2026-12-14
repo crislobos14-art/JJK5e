@@ -36,6 +36,7 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
+import { createInspiration, hasteActivity } from "./jjk5e-inspiration.mjs";
 import { liveMindset, professionalChanges, justAdvantage, addRushBonus, ensureCheckSucceeds, useTen, rushDamageTargets } from "./jjk5e-mindsets.mjs";
 import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, tableActivities } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
@@ -1481,7 +1482,7 @@ function lesserFullTurn(activity){
 }
 function fullTurnSpent(actor,activity){
   const state=actionTurn(actor);
-  if(state && (state.action||state.bonus||state.full||(!lesserFullTurn(activity)&&state.moved)))return true;
+  if(state && (state.haste || state.action||state.bonus||state.full||(!lesserFullTurn(activity)&&state.moved)))return true;
   const midi=globalThis.MidiQOL;
   try{return !!(midi?.hasUsedAction?.(actor)||midi?.hasUsedBonusAction?.(actor));}catch{return false;}
 }
@@ -1526,8 +1527,34 @@ function attackBudget261(actor,state) {
   const available=blocked || external ? 0 : continuing ? max-spent : remainingAction(actor,state) ? max : 0;
   return {max,available};
 }
+const HASTE_USES=new WeakMap();
+function prepareHasteUse(activity,usage) {
+  const actor=activity.actor??activity.item?.actor;
+  if (!actor?.isOwner || !usage || usage.consume===false || !hasteActivity(activity)) return;
+  const state=actionTurn(actor);
+  if (!useHasteSlot(actor,state,activity)) return;
+  if (usage.consume?.action===false && CONFIG.DND5E?.activityActivationTypes?.action?.consume) return;
+  HASTE_USES.set(usage,state);
+  // Only release the normal action. Retain all of dnd5e's selected charges, spell slots and other resources.
+  if (usage.consume && typeof usage.consume==="object") usage.consume.action=false;
+}
+function hasteReady(actor,state) {
+  return !!state && !!actor?.effects?.size && !state.haste && !state.full && state.gardenAction!=="action" && !!timedMindset(actor,"professional");
+}
+function useHasteSlot(actor,state,activity) {
+  return hasteReady(actor,state) && hasteActivity(activity) && !attackReplacement(activity) && !isFullTurn(activity);
+}
+function blockedByRest(actor,activity) {
+  return !!actor?.effects?.size && (["action","bonus"].includes(activity?.activation?.type) || isFullTurn(activity) || isJJKFree(activity)) &&
+    !activityReaction(actor,activity) && inspiration.fatigued(actor);
+}
 function recordTurnActivity(activity, usage) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (HASTE_USES.has(usage)) {
+    const turn=HASTE_USES.get(usage);
+    if (turn===actionTurn(actor) && useHasteSlot(actor,turn,activity)) turn.haste=true;
+    return;
+  }
   if (usage?.consume?.action === false && !attackReplacement(activity) && !isClaimedDomainReaction(actor, activity)) return;
   if (activityReaction(actor, activity)) {
     recordReaction(actor);
@@ -1538,6 +1565,8 @@ function recordTurnActivity(activity, usage) {
   }
   const state = actionTurn(actor);
   if (!state) return;
+  // Reserve the first eligible action for Haste. Only a completed use reaches this point.
+  if (useHasteSlot(actor,state,activity)) { state.haste=true; return; }
   if (isJJKFree(activity) && !unlimitedDomainSwap(activity)) state.free = true;
   if (usesAttackSlot(activity)) {
     if (!state.attacks || state.attacks >= 1 + extraAttacks(actor)) {
@@ -1630,6 +1659,10 @@ function clawLimit237(actor) {
 function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   const activationType = quickened ? "bonus" : activity.activation?.type;
   const state=actionTurn(actor);
+  if (blockedByRest(actor,activity)) return false;
+  const haste=activationType==="action" && useHasteSlot(actor,state,activity);
+  if (activationType==="action" && state?.action && (state.haste || hasteReady(actor,state)) && !remainingAction(actor,state) && !haste &&
+    !(usesAttackSlot(activity) && state.attacks>0 && state.attacks<1+extraAttacks(actor)) && !isRecreation(activity)) return false;
   if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor))) return false;
   if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
@@ -1650,7 +1683,7 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
       if (attackReplacement(activity)) return (attackBudget261(actor,state)?.available ?? 0)>0;
       if (activationType === "bonus" && state.bonus &&
           (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus && !freeChoice(actor)) return false;
-      if (activationType === "action" && !remainingAction(actor, state) &&
+      if (activationType === "action" && !haste && !remainingAction(actor, state) &&
           (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor)) &&
           !(isRecreation(activity) && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts },
             actor?.system?.attributes?.prof, actor?.items?.some?.((i) => baseName(i) === "Splurge")))) return false;
@@ -1674,12 +1707,14 @@ function combatInteractionState(actor) {
   };
   const pool = findPool(actor);
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
-    attacks: attackBudget261(actor,state),
+    attacks: attackBudget261(actor,state), sharedHP:inspiration.pool(actor),
+    haste:state && timedMindset(actor,"professional") ? hasteReady(actor,state) : null,
+    lethargy:inspiration.fatigued(actor),
     action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
     bonus: state?.bonus && !state.full && freeChoice(actor) ? false : state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
     moved: state ? !!state.moved : null, full: state ? !!state.full : null,
-    lockMovement: state ? !!state.lockMovement : null,
+    lockMovement: inspiration.fatigued(actor) || (state ? !!state.lockMovement : null),
     ce: pool ? {value:poolValue(pool),max:poolMax(pool),pending:cePending(pool)} : null };
 }
 function combatInteractionActivity(actor, activity, modification = null, creativity = undefined) {
@@ -1705,12 +1740,15 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
   const fusionReady = !SOUL_FUSION.has(activity.id) || actor.type!=="character" || !setting("transfiguredCreatures") ||
     (transfigReserveOf(actor).length>=2 && (activity.id!==ISOMER_ACTIVITY || !!cloneSourceToken(actor,globalThis.canvas?.scene)));
-  const allowed = hasLevel && fusionReady && !effectGateRefusal(activity) && pachinkoAllowed(actor,activity) && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
+  const mindset=!!flags?.mindset && activity.type==="utility" && type==="special";
+  const inspired=!mindset || (actor.system.attributes?.inspiration && !MINDSET_BUSY.has(actor.uuid) &&
+    !mindsetUnavailable(actor,activity.item));
+  const allowed = !!inspired && hasLevel && fusionReady && !effectGateRefusal(activity) && pachinkoAllowed(actor,activity) && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
     && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
     && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
     && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
-    allowed, direct: !domain && (flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
+    allowed, direct: !domain && (mindset || flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
 }
 
 async function startSunnyDay(actor, activity) {
@@ -2027,6 +2065,9 @@ function registerActivityHooks() {
   Hooks.on("preMoveToken",(token,movement)=>{
     const state=actionTurn(token.actor);
     // GM may adjudicate forced movement; only recorded cost-bearing player movement is blocked.
+    if (!game.user.isGM && movement?.recorded && Number(movement.pending?.cost)>0 && inspiration.fatigued(token.actor)) {
+      ui.notifications.warn(t("Table.Lethargy")); return false;
+    }
     if(!game.user.isGM&&state?.lockMovement&&movement?.recorded&&Number(movement.pending?.cost)>0){
       ui.notifications.warn(t("Notify.FullTurnUsed"));return false;
     }
@@ -2037,6 +2078,9 @@ function registerActivityHooks() {
   });
   // Gate: runs before every other handler of the module (hook bus priority), so nothing is charged or changed first.
   onHook("dnd5e.preUseActivity", (activity) => {
+    if (blockedByRest(activity.actor??activity.item?.actor,activity)) {
+      ui.notifications.warn(t("Table.Lethargy")); return false;
+    }
     if (!corruptionAllowsActivity(activity)) return false;
     // 2.50.4: Midi-QOL places a radius around the caster by itself and then asks a GM to attach it to the token
     // ("setupRegion"). With no GM connected that fails mid-use; stop before anything is paid and say why.
@@ -2308,6 +2352,13 @@ function registerActivityHooks() {
       return;
     }
     if (!validActivityCE(actor, activity, usageConfig, { checkPool: setting("autoSpendCE") })) return false;
+  });
+  onHook("dnd5e.preUseActivity",prepareHasteUse,{priority:HOOK_PRIORITY.late,label:"reserve Haste action"});
+  Hooks.on("dnd5e.preActivityConsumption",(activity,usage)=>{
+    if (!HASTE_USES.has(usage)) return;
+    const actor=activity.actor??activity.item?.actor, turn=HASTE_USES.get(usage);
+    if (turn!==actionTurn(actor) || !useHasteSlot(actor,turn,activity)) return false;
+    if (usage.consume && typeof usage.consume==="object") usage.consume.action=false;
   });
   Hooks.on("dnd5e.postActivityConsumption", (activity, usageConfig) => {
     const cast = mutualLoveCastPlan(activity.actor ?? activity.item?.actor, activity, usageConfig);
@@ -6351,7 +6402,7 @@ async function undoObjectTransfig(item) {
 function techniqueUseNeedsGM(activity) {
   const id = activity?.id, flags = activity?.item?.flags?.jjk5e;
   if (!id || !flags) return false;
-  return isCloneCreation(activity) || !!flags.tokenSwap?.[id] || SOUL_FUSION.has(id) || id === SPIRIT_ABSORB || id === SPIRIT_ABSORB_ACTION
+  return (flags.mindset && baseName(activity.item)==="Exceptional") || isCloneCreation(activity) || !!flags.tokenSwap?.[id] || SOUL_FUSION.has(id) || id === SPIRIT_ABSORB || id === SPIRIT_ABSORB_ACTION
     || (id === FOUR_IS_A_PARTY_SWAP && baseName(activity.item) === "Four is a Party");
 }
 /** Midi-QOL auto-places self-centred radii and needs a GM to attach them (pure on its arguments). */
@@ -8318,6 +8369,7 @@ Hooks.once("ready", async () => {
   onHook("updateActor", (actor, changes, options, userId) => {
     onActorUpdate(actor, changes, options, userId);
     refreshPanels(actor);
+    if (changes?.system?.attributes?.hp && PANELS.size) refreshPanels(inspiration.activePartner(actor));
   });
   for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
     Hooks.on(h, (effect) => refreshPanels(effect.parent?.documentName === "Actor" ? effect.parent : effect.parent?.actor));
@@ -24115,10 +24167,23 @@ Hooks.on("preCreateActiveEffect",effect=>{
 });
 
 const timedMindset = (actor,key) => liveMindset(actor,key,game.time?.worldTime??0,liveWard);
-const inspirationKinds = { "Professional":"professional", "Rush":"rush", "Reserved":"reserved",
+const inspiration = createInspiration({timedMindset,setKindEffect,safeDelete,isActiveGM,reportError,healthMax262,
+  tokenWithinFeet,deciders,techniqueIncapacitated,healthChange253,writeHealth253,t,esc});
+inspiration.install();
+const inspirationKinds = { "Balanced":"balanced", "Honor":"honor", "Professional":"professional", "Rush":"rush", "Reserved":"reserved",
   "Earnest":"earnest", "Free":"free", "Just":"just" };
+function mindsetUnavailable(actor,item) {
+  const name=baseName(item);
+  if (Object.hasOwn(inspirationKinds,name)) return !!timedMindset(actor,inspirationKinds[name]) ||
+    (name==="Professional" && inspiration.fatigued(actor));
+  if (name==="Vengeful") return !!actor.getFlag(MODULE_ID,"vengefulNext");
+  if (name==="Honored One") return !!actor.getFlag(MODULE_ID,"maximizeNextDamage");
+  if (name==="Exceptional") return !!timedMindset(actor,"exceptional") || (!game.user.isGM && !game.users?.activeGM);
+  if (name==="Defiant") return actor.system.attributes?.hp?.value!==0;
+  return false;
+}
 async function startMindset(actor,item,key) {
-  if (timedMindset(actor,key)) return false;
+  if (timedMindset(actor,key) || (key==="professional" && inspiration.fatigued(actor))) return false;
   const now=game.time?.worldTime??0;
   const mindset={until:now+60};
   if (key==="just") {
@@ -24135,7 +24200,8 @@ async function startMindset(actor,item,key) {
   const applied=await setKindEffect(actor,key+"Mindset",{name:item.name,img:item.img,origin:item.uuid,
     duration:{seconds:60,startTime:now},disabled:false,changes,flags:{jjk5e:{mindset}}});
   if (!applied) return false;
-  if (key==="professional") ui.notifications.info(esFive()?"Prisa · La acción extra es limitada. Aplica el letargo al terminar.":"Haste · Restricted extra action. Apply lethargy when it ends.");
+  if (key==="professional") ui.notifications.info(t("Table.Professional"));
+  if (key==="honor") ui.notifications.info(t("Table.Honor"));
   return true;
 }
 
@@ -24147,9 +24213,15 @@ GM_EXTRA.mindsetGroup=async ({actorUuid,sceneId,itemId,targets=[],userId,cloneSc
   const scene=game.scenes?.get?.(sceneId);
   const item=actor?.items?.get(itemId), name=baseName(item);
   if (!scene || !actor?.system?.attributes?.inspiration || !item?.flags?.jjk5e?.mindset ||
-    !["Disgraced One","Reliable"].includes(name) || MINDSET_GROUPS.has(actorUuid)) return false;
+    !["Disgraced One","Reliable","Exceptional"].includes(name) || MINDSET_GROUPS.has(actorUuid)) return false;
   const source=cloneSourceToken(actor,scene);
   if (!source) return false;
+  if (name==="Exceptional") {
+    if (!Array.isArray(targets) || targets.length!==1 || typeof targets[0]!=="string" || (userId && source.hidden)) return false;
+    const target=scene.tokens.find(t=>t.actor?.uuid===targets[0] && (!t.hidden || !userId));
+    if (!target) return false;
+    return inspiration.link(source,target,item);
+  }
   const others=new Map();
   for (const token of scene.tokens??[]) {
     const candidate=token.actor;
@@ -24184,6 +24256,7 @@ GM_EXTRA.mindsetGroup=async ({actorUuid,sceneId,itemId,targets=[],userId,cloneSc
   } finally { MINDSET_GROUPS.delete(actorUuid); }
 };
 async function applyGroupMindset(actor,item,targets=[]) {
+  if (!game.user.isGM && !game.users?.activeGM?.query) { ui.notifications.warn(t("Notify.NoGM")); return false; }
   const ok=await viaTech("mindsetGroup",{actorUuid:actor.uuid,itemId:item.id,sceneId:canvas?.scene?.id,targets});
   if (!ok) ui.notifications.warn(esFive()?"Revisa los objetivos y el token del lanzador. Conservas la inspiración.":"Check the targets and caster token. Inspiration was kept.");
   return !!ok;
@@ -24282,8 +24355,15 @@ async function useMindset(actor, item) {
     const name = baseName(item);
     if (Object.hasOwn(inspirationKinds,name)) {
       if (!await startMindset(actor,item,inspirationKinds[name])) return false;
+    } else if (name==="Exceptional") {
+      const targets=Array.from(game.user.targets??[],x=>x.actor?.uuid);
+      if (targets.length!==1 || !targets[0] || targets[0]===actor.uuid || timedMindset(actor,"exceptional")) {
+        ui.notifications.warn(t("Table.Exceptional"));
+        return false;
+      }
+      return await applyGroupMindset(actor,item,targets);
     } else if (name==="Disgraced One") {
-      return applyGroupMindset(actor,item);
+      return await applyGroupMindset(actor,item);
     } else if (name === "Vengeful") {
       if (actor.getFlag(MODULE_ID,"vengefulNext")) return false;
       patch["flags.jjk5e.vengefulNext"] = true;
@@ -24291,12 +24371,6 @@ async function useMindset(actor, item) {
     } else if (name === "Honored One") {
       if (actor.getFlag(MODULE_ID, "maximizeNextDamage")) return false;
       patch["flags.jjk5e.maximizeNextDamage"] = true;
-    } else if (name === "Balanced") {
-      if (hasKind(actor, "balancedMindset")) return false;
-      const effect = await setKindEffect(actor, "balancedMindset", {
-        name:item.name, img:item.img, origin:item.uuid, disabled:false, duration:{seconds:60,startTime:game.time.worldTime}
-      });
-      if (!effect) return false;
     } else if (name === "Limit Breaker") {
       const pool = findPool(actor);
       const n = Math.floor(poolMax(pool) / 2);
@@ -24310,7 +24384,7 @@ async function useMindset(actor, item) {
       if (!(amount > 0)) return false;
       const allies = [...new Set([...(game.user.targets ?? [])].map(x => x.actor).filter(a => a && a.uuid !== actor.uuid))];
       if (allies.length > 2) { ui.notifications.warn(t("Table.Allies")); return false; }
-      if (allies.some(a=>!a.isOwner)) return applyGroupMindset(actor,item,allies.map(a=>a.uuid));
+      if (allies.some(a=>!a.isOwner)) return await applyGroupMindset(actor,item,allies.map(a=>a.uuid));
       for (const ally of allies) if ((ally.system.attributes.hp.temp ?? 0) < amount)
         await ally.update({ "system.attributes.hp.temp": amount });
       patch["system.attributes.hp.temp"] = Math.max(amount, hp.temp ?? 0);
@@ -24333,9 +24407,9 @@ async function useMindset(actor, item) {
 // Balanced applies at roll preparation, after the module has assembled its sources of advantage.
 function applyBalanced(config, actor, targets) {
   if (!config) return;
-  const protectedRoll = hasKind(actor, "balancedMindset");
+  const protectedRoll = !!timedMindset(actor,"balanced");
   const selected = targets ? Array.from(targets) : [];
-  const protectedTarget = selected.length > 0 && selected.every(t => hasKind(t.actor ?? t.document?.actor, "balancedMindset"));
+  const protectedTarget = selected.length > 0 && selected.every(t => timedMindset(t.actor ?? t.document?.actor, "balanced"));
   if (!protectedRoll && !protectedTarget) return;
   for (const options of [config, ...(config.rolls ?? []).map(r => r.options).filter(Boolean)]) {
     if (protectedRoll) options.disadvantage = false;
