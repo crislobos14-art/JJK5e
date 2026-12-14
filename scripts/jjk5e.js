@@ -8162,7 +8162,8 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "lastSeenVersion", { scope: "world", config: false, type: String, default: "" });
 
   game.modules.get(MODULE_ID).api = {
-    testing: { effectOriginUuid, techniqueEffectsOf, ceMod },
+    testing: { effectOriginUuid, techniqueEffectsOf, ceMod, objectTransfigCost, applyObjectTransfig, undoObjectTransfig,
+      midiNeedsGMForArea, techniqueUseNeedsGM, domainGeometry, feetToUnits, soulRepelTake },
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,

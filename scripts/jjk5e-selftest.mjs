@@ -22,7 +22,9 @@ const IDS = {
   iceCreation: "6d05GBnkO9d2vAY9", iceRestrained: "9dgt9hnF33yz3Uyu",
   madness: "KdemmuLMMISHWRIP", corruption25: "bWwpHvHXZw3EqLGK",
   lightConstructs: "XX6Rnw19OtQjYBnb", lightBeam: "LightBeamAct0001",
-  frostbite: "zliBMhDvTF5VnDGP", tonfa: "yYIdNAPlc2dcgiJe"
+  frostbite: "zliBMhDvTF5VnDGP", tonfa: "yYIdNAPlc2dcgiJe",
+  objectTransfig: "xfJBKbdNqyCjifVU", lightTechniques: "HTujAuWtwUzZQr2G", rainOfLightRadius: "DoKKYxnV31QiXUSk",
+  rainOfLightCone: "OtKbgunrTjifi2uE", club: "SZFGRhQ6CbVYZrlo"
 };
 
 /* ------------------------------------------------------------------ helpers */
@@ -239,6 +241,86 @@ export const BATCHES = {
           const act = item.system.activities.get(IDS.lightBeam);
           assert.ok(act, "Light Beam activity");
           assert.ok(api().fx?.hasChoreo?.(item, act) || api().fx?.visualMode?.() === "off", "choreographed");
+        });
+      });
+    }
+  },
+  "jjk5e.live": {
+    name: "JJK5e: checks that need a real Foundry world",
+    run({ describe, it, assert, before, after }) {
+      const T = () => api().testing ?? {};
+      describe("Object Transfiguration on a real item", () => {
+        let actor, club;
+        before(async () => {
+          actor = await makeActor("Transfigurer", [await packItem("techniques", IDS.objectTransfig), await packItem("equipment", IDS.club)]);
+          club = actor.items.find((i) => i.type === "weapon");
+        });
+        after(async () => { await actor?.delete().catch(() => null); });
+
+        it("adds and removes properties within 2 × proficiency, and the undo restores only its own changes", async () => {
+          const before = new Set(club.system.properties ?? []);
+          const add = Object.keys(CONFIG.DND5E.itemProperties ?? {}).filter((k) => !before.has(k) && ["fin", "thr"].includes(k));
+          assert.isAtLeast(add.length, 1, "a property to add");
+          const plan = { item: club.id, add, remove: [], steps: 0, special: "" };
+          assert.equal(T().objectTransfigCost(plan), add.length);
+          assert.ok(await T().applyObjectTransfig(actor, plan, add.length, { refundable: false }), "applied");
+          for (const k of add) assert.ok(club.system.properties.has?.(k) ?? club.system.properties.includes(k), `has ${k}`);
+          assert.equal(club.getFlag(ID, "objectTransfig")?.cost, add.length);
+          assert.ok(await T().undoObjectTransfig(club), "undone");
+          assert.deepEqual([...club.system.properties].sort(), [...before].sort());
+          assert.notOk(club.getFlag(ID, "objectTransfig"), "flag cleared");
+        });
+      });
+
+      describe("Senses written where Vision 5e reads them", () => {
+        let actor;
+        before(async () => { actor = await makeActor("Seer"); });
+        after(async () => { await actor?.delete().catch(() => null); });
+
+        it("an effect on system.attributes.senses.ranges.darkvision reaches prepared data", async () => {
+          const [eff] = await actor.createEmbeddedDocuments("ActiveEffect", [{ name: `${PREFIX} darkvision`, img: "icons/svg/eye.svg",
+            changes: [{ key: "system.attributes.senses.ranges.darkvision", mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE, value: "60" }] }]);
+          const ranges = actor.system.attributes.senses?.ranges ?? actor.system.attributes.senses;
+          assert.equal(Number(ranges?.darkvision), 60);
+          await eff.delete();
+        });
+      });
+
+      describe("Uses that need a GM online", () => {
+        let actor, item;
+        before(async () => {
+          actor = await makeActor("Lightcaster", [await packItem("techniques", IDS.lightTechniques)]);
+          item = actor.items.find((i) => i.name === "Light Techniques");
+        });
+        after(async () => { await actor?.delete().catch(() => null); });
+
+        it("Rain of Light's self radius is stopped before payment without a GM when Midi-QOL is on; the cone is not", () => {
+          const radius = item.system.activities.get(IDS.rainOfLightRadius), cone = item.system.activities.get(IDS.rainOfLightCone);
+          const player = { isGM: false };
+          assert.ok(T().midiNeedsGMForArea(radius, player, null, true), "radius needs a GM");
+          assert.notOk(T().midiNeedsGMForArea(cone, player, null, true), "cone does not");
+          assert.notOk(T().midiNeedsGMForArea(radius, player, { id: "gm" }, true), "fine with a GM online");
+          assert.notOk(T().midiNeedsGMForArea(radius, player, null, false), "fine without Midi-QOL");
+        });
+      });
+
+      describe("Domain size on this scene's grid", () => {
+        it("the opening preview converts the manual's feet into the scene's units", function () {
+          const scene = canvas?.scene;
+          if (!scene) { this?.skip?.(); return; }
+          const units = T().feetToUnits(scene, 60);
+          const geo = T().domainGeometry(units, Number(scene.grid?.distance) || 5);
+          assert.ok(Number.isFinite(units) && units > 0, `60 ft = ${units} ${scene.grid?.units}`);
+          assert.ok(geo && Object.values(geo).every((v) => typeof v !== "number" || Number.isFinite(v)), "finite geometry");
+        });
+      });
+
+      describe("Body Repel dice pool", () => {
+        it("takes the chosen split, else everything left", () => {
+          assert.equal(T().soulRepelTake({ left: 6, next: 2 }), 2);
+          assert.equal(T().soulRepelTake({ left: 6 }), 6);
+          assert.equal(T().soulRepelTake({ left: 1, next: 4 }), 1);
+          assert.equal(T().soulRepelTake({ left: 0, next: 3 }), 0);
         });
       });
     }
