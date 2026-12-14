@@ -958,3 +958,10 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
   .jjk-transfig-split .jjk-pool-stat { grid-template-columns: 1fr auto; }
   .jjk-transfig-split .jjk-pool-step { grid-area: 2 / 1 / 3 / -1; grid-template-columns: 36px 1fr 36px 36px; }
 }
+
+/* Campaign dates in the GM calendar dialog. */
+.jjk-tokyo-preview { line-height: 1.45; }
+.jjk-tokyo-preview h3 { margin: 0 0 .45rem; font-size: 1.25rem; font-weight: 650; }
+.jjk-tokyo-preview ol { display: grid; gap: .45rem; margin: .8rem 0; padding: 0; list-style: none; }
+.jjk-tokyo-preview li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; border-inline-start: 3px solid #bc3857; padding: .5rem .65rem; background: rgb(145 50 76 / 10%); }
+.jjk-tokyo-preview time { font-weight: 650; font-variant-numeric: tabular-nums; }

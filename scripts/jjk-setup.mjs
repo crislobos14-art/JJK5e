@@ -238,6 +238,9 @@ function makeApps() {
           catch (err) { console.error(`${ID} | health fix`, err); ui.notifications.error(t("Health.FixFailed")); }
           this.render();
         },
+        tokyo: async function () {
+          if (game.user.isGM && await (await import("./jjk-table.mjs")).showTokyoSetup()) this.render();
+        },
         table: async function () {
           if (!game.user.isGM) return;
           const ok = await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:t("Table.Apply")},
@@ -260,6 +263,7 @@ function makeApps() {
           ${r.fix ? `<button type="button" data-action="fix" data-index="${i}">${esc(r.fix.label)}</button>` : ""}</li>`).join("")
         : `<li class="jjk-health-row ok"><i class="fas fa-circle-check" aria-hidden="true"></i><div><strong>${t("Health.AllGood")}</strong><p>${t("Health.AllGoodHint")}</p></div></li>`;
       return `<section class="jjk-panel jjk-health"><ul class="jjk-health-list" aria-live="polite">${list}</ul>${moduleSection(true)}${moduleSection(false)}
+        <button type="button" data-action="tokyo"><i class="fas fa-calendar-days"></i> ${t("Table.Tokyo")}</button>
         <button type="button" data-action="table">${t("Table.Setup")}</button>
         <footer class="btns"><button type="button" data-action="setup"><i class="fas fa-sliders"></i> ${t("Setup.Title")}</button>
         <button type="button" class="jjk-primary" data-action="recheck"><i class="fas fa-rotate"></i> ${t("Health.Recheck")}</button></footer></section>`;
