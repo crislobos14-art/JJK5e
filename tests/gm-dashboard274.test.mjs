@@ -132,3 +132,33 @@ test("Dashboard preserves a player's reward after GM permissions change mid-conf
  await click("dashUndoBT",actor,"reward");
  assert.equal(j.lastBT274(actor).id,"reward");
 });
+
+test("Stored CE after reload is actionable in the GM dashboard",async()=>{
+ const {actor,j,click,app}=await dashboard();
+ const [pool]=await actor.createEmbeddedDocuments("Item",[{name:"Pool",type:"feat",flags:{jjk5e:{cePool:true}},system:{uses:{max:12,spent:3}}}]);
+ await pool.setFlag("jjk5e","ceUndo",{id:"stored",before:12,after:9,label:"Reload",at:Date.now()});
+ await click("dashTab",actor,"history");
+ assert.match(await app._renderHTML(),/data-action="dashUndoCE"[^>]+data-key="stored"/);
+ await click("dashUndoCE",actor,"stored");
+ assert.equal(j.poolValue(pool),12);
+});
+test("Undo picker cannot revert a newer change while the dialog is open",async()=>{
+ const {actor,j,context}=await dashboard();
+ const [pool]=await actor.createEmbeddedDocuments("Item",[{name:"Pool",type:"feat",flags:{jjk5e:{cePool:true}},system:{uses:{max:12,spent:3}}}]);
+ j.recordCEUndo(actor,10,9,"First");
+ context.foundry.applications.api.DialogV2.prompt=async()=>{j.recordCEUndo(actor,12,9,"Second");return "ce";};
+ assert.equal(await j.undoMenu(actor),false);
+ assert.equal(j.poolValue(pool),9);
+});
+test("Combat shows effective HP and safe status text. Training skips unrelated data",async()=>{
+ const {actor,app,click}=await dashboard();
+ actor.system.attributes.hp={value:11,max:10,tempmax:3};
+ Object.defineProperty(actor,"statuses",{value:new Set(["<guard>"])});
+ await click("dashTab",actor,"combat");
+ const html=await app._renderHTML();
+ assert.match(html,/11 \/ 13/);assert.match(html,/&lt;guard&gt;/);
+ const fields=[],get=actor.getFlag.bind(actor);
+ actor.getFlag=(module,k)=>{fields.push(k);return get(module,k);};
+ await click("dashTab",actor,"training");await app._renderHTML();
+ for(const f of ["career","domainState","vows","summonRegistry"])assert.ok(!fields.includes(f),f);
+});

@@ -71,3 +71,42 @@ test("row spans preserve mobile labels and removed headers clear generated label
   fit(table);
   assert.equal(table.rows[2].cells[0].dataset.label,undefined);
 });
+
+test("Grouped headings align with row spans, preserving author labels",()=>{
+ const fit=runInNewContext(grab("tableHeads")+grab("fitTable")+"\nfitTable;",ctx());
+ const table=makeTable([
+  [{...cell("TH","Nivel"),rowSpan:2},cell("TH","EM",2)],
+  [cell("TH","Inicial"),cell("TH","Máxima")],
+  [cell("TD","8"),cell("TD","12"),cell("TD","18")]
+ ]);
+ table.tHead={rows:table.rows.slice(0,2)};
+ const row=table.rows[2].cells;
+ row[0].dataset.label="Nivel del PJ";
+ fit(table);
+ assert.deepEqual(row.map(c=>c.dataset.label),["Nivel del PJ","EM · Inicial","EM · Máxima"]);
+ assert.equal(table.rows[1].cells[0].dataset.label,undefined);
+ table.rows[1].cells[0].textContent="Actual";
+ fit(table);assert.equal(row[1].dataset.label,"EM · Actual");
+});
+
+test("Table observer skips unrelated changes and releases replaced roots",()=>{
+ const observers=[],frames=[];
+ class HTMLElement {
+  isConnected=true;
+  matches(){return true;}
+ }
+ const ctx={HTMLElement, FIT_SCOPE:".jjk5e-ui", fitTables(root){root.paints=(root.paints??0)+1;},
+  requestAnimationFrame:fn=>frames.push(fn),
+  MutationObserver:class{constructor(cb){this.cb=cb;observers.push(this);}observe(){}disconnect(){this.done=true;}}
+ };
+ const attach=runInNewContext(grab("disconnectTables275")+grab("fitTablesIn")+"\nfitTablesIn;",ctx);
+ const a=new HTMLElement(),b=new HTMLElement(),app={};
+ a.querySelectorAll=b.querySelectorAll=()=>[];
+ attach(app,a);
+ const change={target:{},addedNodes:[{matches:()=>true}]};
+ observers[0].cb([{target:{},addedNodes:[]}]);assert.equal(frames.length,0);
+ observers[0].cb([change]);observers[0].cb([change]);assert.equal(frames.length,1);
+ attach(app,b);assert.equal(observers[0].done,true);
+ frames.shift()();assert.equal(a.paints,1);
+ observers[1].cb([change]);frames.shift()();assert.equal(b.paints,2);
+});
