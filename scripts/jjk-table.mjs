@@ -31,7 +31,9 @@ export function tokyoCalendar(base) {
 
 const dateSlots = ["hudDate","miniCalHeader","bigCalHeader","bigCalWeekHeader","bigCalYearHeader","bigCalYearLabel","timekeeperDate","chatTimestamp","noteViewerDate","cinematicDate"];
 const idOf = calendar => calendar?.metadata?.id ?? calendar?.id;
-const sameDay = (a,b) => a && a.year===b.year && a.month===b.month && a.day===b.day;
+// Calendaria's public API returns one-based month/day; older releases may hand back the stored zero-based shape.
+const publicDay = (d) => d && d.day==null && d.dayOfMonth!=null ? {...d, month:d.month+1, day:d.dayOfMonth+1} : d;
+const sameDay = (a,b) => { a=publicDay(a); return !!a && a.year===b.year && a.month===b.month && a.day===b.day; };
 
 export function tokyoDisplayPatch(formats) {
   if (!formats || typeof formats!=="object") return null;

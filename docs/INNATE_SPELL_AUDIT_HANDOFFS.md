@@ -676,3 +676,11 @@ Se revisó todo el código y los compendios contra el manual V.6, Creeps and Cur
 - `processGMQueue` quita solo las entradas procesadas, al final.
 - `jjk5e-hook-bus` registra en consola los errores posteriores al primero.
 - Pendiente en Foundry: lote Quench `jjk5e.live`, botón Deshacer, cola del DJ al reconectar.
+
+## Revisión 2.75.5
+
+- Revisión de los cambios 2.75.2 a 2.75.4 (eslint, importaciones, 1411 tests, smoke como DJ y como jugador con y sin DJ, auditor, compendios, manual, traducciones, recursos, @UUID) más una revisión manual del diff.
+- `recovering()` usaba `findIndex(...) ?? window.position`; `findIndex` devuelve -1, así que el respaldo nunca se usaba. Ahora usa la posición registrada si el combatiente ya no está.
+- `intercept()` (daño nativo): no se intercepta una actualización con claves distintas de `system.attributes.hp.{value,temp,tempmax}`. Con dnd5e 6.1.1 no ocurre (applyDamage solo genera esas tres); es una protección ante otros módulos.
+- `sameDay` en jjk-table acepta `{month, dayOfMonth}` desde cero además de `{month, day}`. La API pública de Calendaria 1.4.11 ya devuelve el formato público; es una protección ante otras versiones.
+- Pendiente en Foundry: letargo de Prisa al quitar un combatiente y el calendario de Tokio con una versión antigua de Calendaria.

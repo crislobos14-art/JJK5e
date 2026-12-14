@@ -1,4 +1,9 @@
 # Changelog
+## 2.75.5 - Revisión de 2.75.2 a 2.75.4
+- **Prisa:** si el personaje sale del combate a mitad de ronda, el letargo ya no termina al instante; dura hasta el final de su siguiente turno según la posición registrada.
+- **PG compartidos y Honor:** si una actualización de daño de dnd5e trae otros campos además de los PG, el módulo la deja pasar sin interceptarla para no perderlos.
+- **Calendario de Tokio:** las notas de Calendaria se reconocen también con la fecha guardada en el formato interno (mes y día desde cero), así no se crean páginas duplicadas.
+
 ## 2.75.4 - Controles de EM y tablas de campaña
 - El panel del GM, el menú y el chat consultan el cambio guardado en la reserva. Un diálogo antiguo no revierte un gasto posterior y la ficha permite volver a intentar tras un error.
 - Combate muestra PG máximos efectivos y estados por nombre. Las tablas de revisión mantienen visibles los encabezados y resaltan la fila seleccionada.

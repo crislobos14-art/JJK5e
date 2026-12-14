@@ -28,11 +28,16 @@ export function recoveryWindow(combat,actor,time) {
   if (!(pos>=0)) return {until:time+6};
   return {combat:combat.id,round:combat.round+Number(combat.turn>=pos),position:pos};
 }
+/** Keys dnd5e's applyDamage puts in a preApplyDamage update. */
+const HP_KEYS=new Set(["system.attributes.hp.value","system.attributes.hp.temp","system.attributes.hp.tempmax"]);
+
 export function recovering(window,combat,actor,time) {
   if (!window) return false;
   if (!window.combat) return time<window.until;
   if (!combat?.started || combat.id!==window.combat) return false;
-  const pos=combat.turns?.findIndex(c=>c.actor?.uuid===actor.uuid)??window.position;
+  // A combatant removed mid-round keeps the position recorded when the window opened.
+  const found=combat.turns?.findIndex(c=>c.actor?.uuid===actor.uuid)??-1;
+  const pos=found>=0?found:window.position;
   return pos>=0 && (combat.round<window.round || (combat.round===window.round && combat.turn<=pos));
 }
 
@@ -299,6 +304,8 @@ export function createInspiration({
     const plan=allocation(actor,amount);
     if (!plan) return;
     const {hp,normal}=plan;
+    // write() rebuilds only hit points; leave any update that also carries other fields to dnd5e.
+    if (native && Object.keys(updates).some(k=>!HP_KEYS.has(k))) return;
     const delta=healthChange253(actor,updates);
     // Respect prior damage prevention, altered maxima and temporary-HP grants.
     const tempMax=updates["system.attributes.hp.tempmax"]??updates.system?.attributes?.hp?.tempmax;
