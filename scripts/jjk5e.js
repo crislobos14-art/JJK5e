@@ -30,9 +30,10 @@ import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, M
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
+import { liveMindset, professionalChanges, justAdvantage, addRushBonus, ensureCheckSucceeds, useTen, rushDamageTargets } from "./jjk5e-mindsets.mjs";
 import { CREATIVITY_OPTIONS, creativityState, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, tableActivities } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
-  transfigRedistribute, transfigAbilities, downedStatus } from "./jjk5e-transfiguration.mjs";
+  transfigRedistribute, transfigPointPlan, transfigSplitPatch, transfigEven, transfigAbilities, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
 import { midiVisualTargets, aaCustomized, aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
@@ -621,12 +622,15 @@ function creativitySheetState(actor) {
   if (!state) return null;
   const pool = findPool(actor);
   const factor = ceDiscountFactor(actor) / (hasReverseEnergyPact(actor) ? 2 : 1);
-  return { ...state, surcharge: activityCECost({base:1, factor}),
+  const armed=state.active.filter(key=>["empowered","seeking"].includes(key) && actor.getFlag(MODULE_ID,"creative"+key));
+  return { ...state, armed, surcharge: activityCECost({base:1, factor}),
     balance: setting("autoSpendCE") ? (pool ? poolValue(pool) : 0) : null };
 }
 
 function creativityPlanFor(actor, activity, key, state = creativityState(actor)) {
-  if (!managedCE(activity) || isCloneCreation(activity) || isAbyssFusion(activity)) return null;
+  if (isCloneCreation(activity) || isAbyssFusion(activity)) return null;
+  // A free attack, save or damage technique can still have a paid modification. Keep storage, control and rest actions out.
+  if (!managedCE(activity) && !["attack","save","damage","heal"].includes(activity?.type)) return null;
   if (key === "quickened" && (attackReplacement(activity) || isFullTurn(activity) || isJJKFree(activity))) return null;
   return creativePlan(actor, activity, key, state, swapRange);
 }
@@ -654,9 +658,9 @@ async function configureCreativity(actor) {
   return true;
 }
 
-function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = false } = {}) {
+function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = false, creativity } = {}) {
   const modification = usage?.jjk5eModification;
-  const plan = modification != null ? creativityPlanFor(actor, activity, modification) : null;
+  const plan = modification != null ? creativityPlanFor(actor, activity, modification, creativity) : null;
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
   const rct = /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
@@ -1399,16 +1403,29 @@ function midiReactionUsed261(actor) {
   try { return globalThis.MidiQOL?.hasUsedReaction?.(actor) === true; }
   catch { return true; }
 }
-function reactionSpent(actor, { recheck = false } = {}) {
+const FREE_TURN = new WeakMap();
+function freeChoice(actor) {
+  const turn=reactionTurnKey();
+  return !!turn && !!timedMindset(actor,"free") && FREE_TURN.get(actor)!==turn && actor.getFlag?.(MODULE_ID,"freeChoice")!==turn;
+}
+function spendFreeChoice(actor) {
+  if (!freeChoice(actor)) return;
+  const turn=reactionTurnKey();
+  FREE_TURN.set(actor,turn);
+  if (actor.isOwner) actor.setFlag(MODULE_ID,"freeChoice",turn).catch(error=>reportError("Free",error));
+}
+function reactionSpent(actor, { recheck = false, ordinary = false } = {}) {
   const cycle = reactionCycle(actor);
   const local = cycle !== null && COMBAT_REACTIONS.get(game.combat.id)?.get(actor.uuid) === cycle;
   const stamp=reactionStamp252(actor);
-  return local || (!!stamp && actor?.getFlag?.("jjk5e","reactionCycle252")===stamp) ||
+  const used=local || (!!stamp && actor?.getFlag?.("jjk5e","reactionCycle252")===stamp) ||
     (!recheck && midiReactionUsed261(actor));
+  return used && (ordinary || !freeChoice(actor));
 }
-function recordReaction(actor) {
+function recordReaction(actor,already=reactionSpent(actor,{ordinary:true,recheck:true})) {
   const cycle = reactionCycle(actor);
   if (cycle === null) return;
+  if (already) spendFreeChoice(actor);
   let reactions = COMBAT_REACTIONS.get(game.combat.id);
   if (!reactions) COMBAT_REACTIONS.set(game.combat.id, reactions = new Map());
   reactions.set(actor.uuid, cycle);
@@ -1473,7 +1490,7 @@ async function spendFullTurn(actor,activity){
  * instead of being silently cancelled, which used to stop domains from opening.
  */
 function ceTransactional(activity){
-  if(!ceAuthorityEnabled()||!setting("autoSpendCE")||!managedCE(activity)) return false;
+  if(!ceAuthorityEnabled()||!setting("autoSpendCE")||(!managedCE(activity) && !creativeUsage.has(activity))) return false;
   return CE_ADAPTER_TARGETS.has(`CONFIG.DND5E.activityTypes.${activity?.type}.documentClass.prototype.consume`);
 }
 // V.6 Amber Release: stages 2–3 add an attack, 4–5 add whole actions instead.
@@ -1534,6 +1551,7 @@ function recordTurnActivity(activity, usage) {
     state.action = true;
   }
   if (activity.activation?.type === "bonus") {
+    if (state.bonus && (state.bonusesSpent || 1)>=1+amberEconomy(actor).bonus) spendFreeChoice(actor);
     state.bonusesSpent = (state.bonusesSpent || 0) + 1;
     state.bonus = true;
   }
@@ -1617,10 +1635,12 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
     return !reactionSpent(actor, { recheck });
   }
   if (game.combat?.started && flags?.technique) {
+    if (activationType==="bonus" && state?.bonus && timedMindset(actor,"free") && !freeChoice(actor)
+      && (state.bonusesSpent||1)>=1+amberEconomy(actor).bonus) return false;
     if (attackReplacement(activity) || (!midiActive() && state && !isFullTurn(activity))) {
       if (attackReplacement(activity)) return (attackBudget261(actor,state)?.available ?? 0)>0;
       if (activationType === "bonus" && state.bonus &&
-          (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus) return false;
+          (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus && !freeChoice(actor)) return false;
       if (activationType === "action" && !remainingAction(actor, state) &&
           (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor)) &&
           !(isRecreation(activity) && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts },
@@ -1647,13 +1667,13 @@ function combatInteractionState(actor) {
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
     attacks: attackBudget261(actor,state),
     action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
-    bonus: state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
+    bonus: state?.bonus && !state.full && freeChoice(actor) ? false : state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
     moved: state ? !!state.moved : null, full: state ? !!state.full : null,
     lockMovement: state ? !!state.lockMovement : null,
     ce: pool ? {value:poolValue(pool),max:poolMax(pool),pending:cePending(pool)} : null };
 }
-function combatInteractionActivity(actor, activity, modification = null) {
+function combatInteractionActivity(actor, activity, modification = null, creativity = undefined) {
   if (!actor?.isOwner || !activity || activity.item?.actor?.uuid !== actor.uuid) return null;
   const type = activity.activation?.type ?? "";
   const domain = activity.item.flags?.jjk5e?.domainActivity === activity.id;
@@ -1661,8 +1681,8 @@ function combatInteractionActivity(actor, activity, modification = null) {
     type === "action" ? "action" : type === "bonus" ? "bonus" :
     String(type).startsWith("reaction") ? "reaction" : "other";
   const usage = modification ? { jjk5eModification:modification } : {};
-  const energy = activityEnergyProfile(actor, activity, usage);
-  const cost = managedCE(activity) ? energy.cost : null;
+  const energy = activityEnergyProfile(actor, activity, usage, {creativity});
+  const cost = managedCE(activity) || modification ? energy.cost : null;
   const distance = swapRange(actor, activity);
   const range = distance == null ? "" : [distance, activity.range?.units].filter(Boolean).join(" ");
   const secondaryDomain = activity.item.flags?.jjk5e?.domainActivity && !domain;
@@ -2088,13 +2108,12 @@ function registerActivityHooks() {
         plan.actorUuid = user.uuid;
         plan.itemId = activity.item.id;
         plan.activityId = activity.id;
-
-        creativeUsage.set(activity,plan);
       }
       if (!prepareCreativeCast(user, activity, plan)) {
         ui.notifications.warn(t("Creativity.Unavailable"));
         return false;
       }
+      creativeUsage.set(activity,plan);
       if (messageConfig) {
         messageConfig.data ??= {};
         foundry.utils.setProperty(messageConfig.data, "flags.jjk5e.creativeCast", plan);
@@ -2109,7 +2128,7 @@ function registerActivityHooks() {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
       const caster = activity.actor ?? activity.item.actor;
-      if (caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
+      if (creativeUsage.get(activity)?.key!=="distant" && caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
     }
     const actor = activity.actor ?? activity.item?.actor;
     if (isTenShadowsRitual(activity) && !prepareTrialChoice(actor, activity, usageConfig)) {
@@ -4808,7 +4827,7 @@ GM_EXTRA.transfigureTarget = async ({ actorUuid, targetUuid, recovery = false, u
         && (!offered || Date.now() - offered > TRANSFIG_WINDOW)) return { ok: false, reason: "noHit", name: target.name };
   }
   const made = await GM_EXTRA.transfigure({ targetUuid, casterUuid: actorUuid, eventId: `manual:${targetUuid}` }, out);
-  return { ok: !!made || out.reason === "exists", reason: out.reason ?? (made ? "created" : "failed"), name: out.name ?? "", cap: out.cap ?? null };
+  return { ok: !!made || out.reason === "exists", reason: out.reason ?? (made ? "created" : "failed"), name: out.name ?? "", cap: out.cap ?? null, ...(out.copyId ? { copyId:out.copyId } : {}) };
 };
 GM_EXTRA.rejoinClone = gmRejoinClone;
 const GM_QUERY = `${MODULE_ID}.gmRequest`;
@@ -4818,7 +4837,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer"]);
+const TECH_ACTIONS = new Set(["mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -6175,6 +6194,19 @@ function transfigReport(res, name = "") {
   ui.notifications.warn(t(key, { name: who, cap: res?.cap ?? "?" }));
   return false;
 }
+// Open the editor on the accepting player's client, outside the GM queue. A retry or dismissal never creates a second actor.
+async function takeTransfigured(caster,targetUuid,name="",recovery=false) {
+  const result=await viaTech("transfigureTarget",{actorUuid:caster.uuid,targetUuid,recovery}).catch(()=>false);
+  if (!transfigReport(result,name)) return false;
+  if (result?.reason==="created" && result.copyId) {
+    const copy=game.actors.get(result.copyId), tr=copy?.flags?.jjk5e?.transfigured;
+    if (tr?.spare>0 && copy.isOwner && transfigCasterIds(caster).has(tr.caster)) {
+      try { await transfigSplitDialog(copy); }
+      catch (error) { reportError("transfigured allocation",error); }
+    }
+  }
+  return true;
+}
 function transfigCapOf(caster) {
   return transfigCap(characterLevel(caster), ceMod(caster));
 }
@@ -6395,6 +6427,8 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
   }
   // Optional table rule applies only to the owner's explicit reserve action, never an ambient HP change.
   const atZero = String(eventId).startsWith("manual:") && !!setting("transfigAtZero");
+  if (transfigCasterIds(caster).has(target.uuid)) { out.reason="self";return false; }
+  if (atZero && ![0,"0"].includes(target.system?.attributes?.hp?.value)) { out.reason="notDown";return false; }
   const check = transfigEligible({ target, caster, before: 1, after: target.system?.attributes?.hp?.value, allowCharacter: atZero });
   if (!check.ok) {
     out.reason = check.reason;
@@ -6455,6 +6489,7 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
   const created = await docClass("Actor").create(data);
   if (!created) { out.reason = "failed"; return false; }
   out.reason = "created";
+  out.copyId = created.id;
   TRANSFIG_SEEN.add(eventId);
   if (TRANSFIG_SEEN.size>4096) TRANSFIG_SEEN.delete(TRANSFIG_SEEN.values().next().value);
   await target.setFlag(MODULE_ID, "transfiguredInto", created.uuid).catch(() => null);
@@ -6466,13 +6501,21 @@ async function transfigureNow({ targetUuid, casterUuid, eventId }, out = {}) {
 }
 
 const TRANSFIG_TOKEN_BUSY = new Set();
+// A synthetic token can use its linked world reserve, with ownership rechecked by the GM.
+async function ownsTransfigured(copy,actorUuid,userId) {
+  const owner=copy?.flags?.jjk5e?.transfigured?.caster;
+  if (!owner || !actorUuid) return false;
+  if (owner===actorUuid) return true;
+  const caster=await fromUuid(actorUuid).catch(()=>null);
+  if (!transfigCasterIds(caster).has(owner)) return false;
+  const user=userId ? game.users.get(userId) : game.user;
+  return !!user && (user.isGM || !!copy.testUserPermission?.(user,"OWNER"));
+}
 
-
-
-GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, cloneSceneAllowed = true }) => {
+GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, userId, cloneSceneAllowed = true }) => {
   if (!game.user.isGM || !cloneSceneAllowed || !setting("enableSummoning") || TRANSFIG_TOKEN_BUSY.has(id)) return false;
   const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
-  if (!scene || !copy || copy.flags?.jjk5e?.transfigured?.caster !== actorUuid) return false;
+  if (!scene || !await ownsTransfigured(copy,actorUuid,userId) || TRANSFIG_TOKEN_BUSY.has(id)) return false;
   TRANSFIG_TOKEN_BUSY.add(id);
   try {
     const caster = await fromUuid(actorUuid).catch(() => null);
@@ -6496,7 +6539,7 @@ GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, cloneSceneAllowed
  * the caster. The fused creatures are removed only after the Isomer and its token exist; on failure nothing changes.
  */
 GM_EXTRA.fuseIsomer = async ({ actorUuid, ids = [], sceneId, cloneSceneAllowed = true }) => {
-  if (!game.user.isGM || !cloneSceneAllowed) return false;
+  if (!game.user.isGM || !cloneSceneAllowed || !Array.isArray(ids) || new Set(ids).size!==ids.length) return false;
   const caster = await fromUuid(actorUuid).catch(() => null);
   const scene = game.scenes.get(sceneId);
   const mine = transfigCasterIds(caster);
@@ -6547,10 +6590,10 @@ async function sweepIsomers() {
     await a.delete();
   }
 }
-GM_EXTRA.storeTransfigured = async ({ actorUuid, id }) => {
+GM_EXTRA.storeTransfigured = async ({ actorUuid, id, userId }) => {
   if (!game.user.isGM) return false;
   const copy = game.actors.get(id);
-  if (!copy || copy.flags?.jjk5e?.transfigured?.caster !== actorUuid || TRANSFIG_TOKEN_BUSY.has(id)) return false;
+  if (!await ownsTransfigured(copy,actorUuid,userId) || TRANSFIG_TOKEN_BUSY.has(id)) return false;
   TRANSFIG_TOKEN_BUSY.add(id);
   try {
     for (const scene of game.scenes ?? []) {
@@ -6563,10 +6606,10 @@ GM_EXTRA.storeTransfigured = async ({ actorUuid, id }) => {
   } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
 
-GM_EXTRA.releaseTransfigured = async ({ actorUuid, id }) => {
+GM_EXTRA.releaseTransfigured = async ({ actorUuid, id, userId }) => {
   if (!game.user.isGM) return false;
   const copy = game.actors.get(id);
-  if (!copy || copy.flags?.jjk5e?.transfigured?.caster !== actorUuid || TRANSFIG_TOKEN_BUSY.has(id)) return false;
+  if (!await ownsTransfigured(copy,actorUuid,userId) || TRANSFIG_TOKEN_BUSY.has(id)) return false;
   TRANSFIG_TOKEN_BUSY.add(id);
   try {
     for (const scene of game.scenes ?? []) {
@@ -6580,51 +6623,159 @@ GM_EXTRA.releaseTransfigured = async ({ actorUuid, id }) => {
   } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
 
-/** Physical scores before the spare points: stored since 2.34, rebuilt from the default round-robin split before. */
+const SPLIT_STATS = ["str", "dex", "con"];
+const SPLIT_OPEN = new Set();
+
 function transfigBaseScores(copy) {
-  const tr = copy?.flags?.jjk5e?.transfigured ?? {};
-  if (tr.base) return tr.base;
-  const order = ["str", "con", "dex"], base = {};
-  for (const k of order) base[k] = Number(copy.system?.abilities?.[k]?.value) || 10;
-  for (let i = 0; i < (Number(tr.spare) || 0); i++) base[order[i % 3]] -= 1;
-  return base;
+  const tr = copy.flags?.jjk5e?.transfigured ?? {};
+  if (tr.base) return { ...tr.base };
+  // Old copies only recorded a total. Use their saved split or the original default.
+  const prior = tr.alloc ?? transfigEven(Number(tr.spare) || 0);
+  return Object.fromEntries(SPLIT_STATS.map(k=>[k,(Number(copy._source?.system?.abilities?.[k]?.value ??
+    copy.system?.abilities?.[k]?.value) || 10) - prior[k]]));
 }
-/** 2.34: the player splits the points taken from the mental scores (V.6: "even beyond 20"); AC follows Dex. */
-async function transfigSplitDialog(copy) {
-  const tr = copy?.flags?.jjk5e?.transfigured;
-  if (!tr || !copy.isOwner) return false;
-  let gains = tr.gains, base = transfigBaseScores(copy);
-  if (!gains && tr.target) {
-    const original = await fromUuid(tr.target).catch(()=>null);
-    const abilities = original?.system?.abilities;
-    if (abilities && ["str","dex","con","int","wis","cha"].every(k=>Number.isInteger(abilities[k]?.value))) {
-      gains = transfigAbilities(abilities).gains;
-      if (!tr.base) base=Object.fromEntries(["str","dex","con"].map(k=>[k,abilities[k].value]));
+
+function splitFingerprint(copy) {
+  const source = copy._source?.system?.abilities ?? copy.system?.abilities;
+  return JSON.stringify([copy.flags?.jjk5e?.transfigured, ...SPLIT_STATS.map(k=>source?.[k]?.value)]);
+}
+
+function transfigEditorHTML({base,spare,gains,initial,provisional,id}) {
+  const label = k => game.i18n.localize(CONFIG.DND5E?.abilities?.[k]?.label ?? k.toUpperCase());
+  const breakdown = gains ? ["int","wis","cha"].map(k=>esc(label(k))+" +"+gains[k]).join(" · ") : "";
+  const fields = SPLIT_STATS.map(k=>{
+    const name=esc(label(k));
+    const control=(step,icon,title)=>`<button type="button" data-part="${k}" data-spend="${step}" aria-label="${t("Transfig."+title)} · ${name}"
+      title="${t("Transfig."+title)}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i></button>`;
+    return `<div class="jjk-pool-stat">
+      <label for="jjk-points-${id}-${k}">${name}<small>${t("Transfig.Base")} ${base[k]}</small></label>
+      <div class="jjk-pool-step">${control("-","minus","Minus")}
+        <input id="jjk-points-${id}-${k}" name="${k}" type="number" step="1" inputmode="numeric" min="0" max="${spare}" required value="${initial[k]}">
+        ${control("+","plus","Plus")}${control("max","angles-right","SpendAll")}</div>
+      <output data-score="${k}" for="jjk-points-${id}-${k}" aria-label="${name} · ${t("Transfig.Score")}"></output>
+    </div>`;
+  }).join("");
+  return `<section class="jjk-transfig-split">
+    <div class="jjk-pool-top"><div>${t("Transfig.Pool")}<strong><span data-left></span> / ${spare}</strong></div>
+      <div>${t("Transfig.Armor")}<strong data-ac></strong></div></div>
+    <progress max="${Math.max(1,spare)}" value="0" aria-label="${t("Transfig.Pool")}"></progress>
+    ${breakdown?`<small>${breakdown}</small>`:""}
+    ${fields}
+    <p data-message role="status" aria-live="polite"></p>
+    <div class="jjk-pool-actions">
+      <button type="button" data-spend="clear">${t("Transfig.ClearPool")}</button>
+      <button type="button" data-spend="even">${t("Transfig.Distribute")}</button>
+      <button type="button" data-spend="restore">${t("Transfig.RestorePool")}</button>
+    </div>
+    ${provisional?`<small>${t("Transfig.DefaultPool")}</small>`:""}
+  </section>`;
+}
+function readTransfigInputs(form) {
+  return Object.fromEntries(SPLIT_STATS.map(k=>[k,form?.elements?.[k]?.value]));
+}
+function bindTransfigEditor(root,{base,spare,saved}) {
+  const panel = root?.querySelector?.(".jjk-transfig-split");
+  const form = panel?.closest("form") ?? panel?.querySelector("input")?.form;
+  if (!form || panel.dataset.bound) return;
+  panel.dataset.bound = "1";
+  const save = root.querySelector('button[type="submit"]') ??
+    Array.from(root.querySelectorAll("button[data-action]")).find(b=>["ok","yes"].includes(b.dataset.action));
+  const current = () => transfigPointPlan(base,spare,readTransfigInputs(form));
+  const refresh = () => {
+    const plan = current();
+    const available = Math.max(0,plan?.remaining ?? 0);
+    const valid = !!plan && plan.remaining >= 0;
+    const complete = plan?.remaining === 0;
+    if (save) save.disabled = !complete;
+    panel.dataset.state = !valid ? "invalid" : complete ? "ready" : "editing";
+    panel.querySelector("[data-left]").textContent = plan ? available : "—";
+    panel.querySelector("progress").value = available;
+    panel.querySelector("[data-ac]").textContent = valid ? plan.ac : "—";
+    panel.querySelector("[data-message]").textContent = !plan ? t("Transfig.PoolInvalid")
+      : !valid ? t("Transfig.TooMany",{n:-plan.remaining})
+      : complete ? t("Transfig.PoolReady") : t("Transfig.PoolLeft",{n:available});
+    for (const k of SPLIT_STATS) {
+      const field = form.elements[k];
+      const max = plan ? Math.max(0,plan.points[k]+plan.remaining) : spare;
+      field.max = String(max);
+      field.setAttribute("aria-invalid",String(!field.validity.valid || !/^\d+$/.test(field.value)));
+      panel.querySelector('[data-score="'+k+'"]').textContent = valid ? plan.scores[k]+" ("+sgnMod(plan.scores[k])+")" : "—";
+      for (const button of panel.querySelectorAll('[data-part="'+k+'"]')) {
+        button.disabled = button.dataset.spend==="-" ? !(plan?.points[k]>0) : available===0;
+      }
     }
-  }
-  const spare = gains ? gains.int+gains.wis+gains.cha : Number(tr.spare)||0;
-  if (!spare && !tr.spare) return false;
-  const now = Object.fromEntries(["str", "dex", "con"].map((k) => [k, Math.max(0, (Number(copy._source?.system?.abilities?.[k]?.value ?? copy.system?.abilities?.[k]?.value) || 0) - base[k])]));
-  if (now.str+now.dex+now.con!==spare) {
-    for (const [i,k] of ["str","con","dex"].entries()) now[k]=Math.floor((spare+2-i)/3);
-  }
-  const breakdown=gains ? `<p>INT +${gains.int} · ${esFive()?"SAB":"WIS"} +${gains.wis} · ${esFive()?"CAR":"CHA"} +${gains.cha} = ${spare}</p>` : "";
-  const label = (k) => CONFIG.DND5E?.abilities?.[k]?.label ?? k.toUpperCase();
-  const fields = ["str", "dex", "con"].map((k) => `<label>${esc(game.i18n.localize(label(k)))} (${base[k]} +)
-      <input type="number" name="${k}" min="0" max="${spare}" step="1" value="${now[k]}"></label>`).join("");
-  const form = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
-    window: { resizable: true, title: `${t("Transfig.Split")} — ${copy.name}`, icon: "fas fa-dumbbell" },
-    content: `${breakdown}<p>${t("Transfig.SplitHint", { spare })}</p><div class="jjk-transfig-split">${fields}</div>`,
-    ok: { label: t("Transfig.Split"), callback: (_ev, button) => Object.fromEntries(["str", "dex", "con"].map((k) => [k, Number(button.form.elements[k].value)])) },
-    rejectClose: false });
-  if (!form) return false;
-  const res = transfigRedistribute(base, spare, form);
-  if (!res) { ui.notifications.warn(t("Transfig.SplitBad", { spare })); return false; }
-  await copy.update({ "system.abilities.str.value": res.scores.str, "system.abilities.dex.value": res.scores.dex,
-    "system.abilities.con.value": res.scores.con, "system.attributes.ac.calc": "flat", "system.attributes.ac.flat": res.ac,
-    [`flags.${MODULE_ID}.transfigured.base`]: base, [`flags.${MODULE_ID}.transfigured.alloc`]: form,
-    [`flags.${MODULE_ID}.transfigured.spare`]: spare, ...(gains ? {[`flags.${MODULE_ID}.transfigured.gains`]: gains} : {}) });
-  return true;
+  };
+  panel.addEventListener("input",refresh);
+  panel.addEventListener("click",event=>{
+    const button = event.target.closest("button[data-spend]");
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    const {spend,part} = button.dataset;
+    const plan = current();
+    if (part && plan) {
+      const change = spend==="max" ? plan.remaining : spend==="+" ? 1 : -1;
+      form.elements[part].value = String(plan.points[part]+change);
+    } else {
+      const values = spend==="restore" ? saved : transfigEven(spend==="even" ? spare : 0);
+      for (const k of SPLIT_STATS) form.elements[k].value=String(values[k]);
+    }
+    refresh();
+  });
+  // Enter or a custom dialog skin must respect the same validation as the visible button.
+  form.addEventListener("submit",event=>{
+    if (panel.isConnected && current()?.remaining !== 0) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      refresh();
+    }
+  },true);
+  refresh();
+}
+async function transfigSplitDialog(copy) {
+  const tr=copy?.flags?.jjk5e?.transfigured;
+  if (!tr || !copy.isOwner || SPLIT_OPEN.has(copy.uuid)) return false;
+  SPLIT_OPEN.add(copy.uuid);
+  try {
+    const snapshot=splitFingerprint(copy);
+    let gains=tr.gains, base=transfigBaseScores(copy);
+    if (!gains && tr.target) {
+      const original=await fromUuid(tr.target).catch(()=>null);
+      const abilities=original?.system?.abilities;
+      if (abilities && [...SPLIT_STATS,"int","wis","cha"].every(k=>Number.isSafeInteger(abilities[k]?.value))) {
+        gains=transfigAbilities(abilities).gains;
+        if (!tr.base) base=Object.fromEntries(SPLIT_STATS.map(k=>[k,abilities[k].value]));
+      }
+    }
+    const spare=gains ? gains.int+gains.wis+gains.cha : Number(tr.spare);
+    if (!Number.isSafeInteger(spare) || spare<0 || (!spare && !tr.spare)) {
+      ui.notifications.info(t("Transfig.EmptyPool"));
+      return false;
+    }
+    const raw=copy._source?.system?.abilities ?? copy.system.abilities;
+    const previous=tr.alloc ?? Object.fromEntries(SPLIT_STATS.map(k=>[k,Number(raw?.[k]?.value)-base[k]]));
+    const saved=transfigRedistribute(base,spare,previous) ? previous : transfigEven(spare);
+    const provisional=!tr.alloc && !!tr.gains;
+    const model={id:copy.id,base,spare,gains,saved,initial:provisional ? transfigEven(0) : saved,provisional};
+    const answer=await foundry.applications.api.DialogV2.prompt({
+      classes:["jjk5e-ui","jjk5e-dialog","jjk-split-dialog"],
+      window:{resizable:true,title:t("Transfig.Split")+" — "+copy.name,icon:"fas fa-dumbbell"},position:{width:510},
+      content:transfigEditorHTML(model),rejectClose:false,
+      render:(event,dialog)=>bindTransfigEditor(dialog?.element ?? event?.target?.element ?? dialog,model),
+      ok:{label:t("Transfig.SavePool"),callback:(_ev,button)=>readTransfigInputs(button.form)}
+    });
+    if (!answer) return false;
+    const patch=transfigSplitPatch(base,spare,gains,answer);
+    if (!patch) { ui.notifications.warn(t("Transfig.SplitBad",{spare})); return false; }
+    if (!copy.isOwner || game.actors.get(copy.id)!==copy || splitFingerprint(copy)!==snapshot) {
+      ui.notifications.warn(t("Transfig.Changed"));
+      return false;
+    }
+    const updated=await copy.update(patch);
+    if (!updated) return false;
+    const scores=Object.fromEntries(SPLIT_STATS.map(k=>[k,updated.system.abilities[k].value]));
+    ui.notifications.info(t("Transfig.PoolSaved")+" · "+t("Transfig.PoolDetails",{...scores,ac:updated.system.attributes.ac.flat}));
+    return true;
+  } finally { SPLIT_OPEN.delete(copy.uuid); }
 }
 /** Targeted creatures for the manual path, without the caster's own tokens (pure over a Set of tokens). */
 function transfigManualTargets(caster, targets, controlled = []) {
@@ -6651,9 +6802,18 @@ function transfigHTML(caster) {
   const rows = transfigReserveOf(caster);
   const cap = transfigCapOf(caster);
   const onMap = !!canvas?.scene;
+  const summary = r => {
+    const copy=game.actors.get(r.id), tr=copy?.flags?.jjk5e?.transfigured;
+    if (!tr || !r.spare) return "";
+    const hint=t(tr.alloc ? "Transfig.PoolSaved" : "Transfig.PoolPending");
+    const scores=Object.fromEntries(SPLIT_STATS.map(k=>[k,copy.system.abilities?.[k]?.value]));
+    if (!SPLIT_STATS.every(k=>Number.isSafeInteger(scores[k]))) return "";
+    const ac=copy.system.attributes?.ac?.value ?? copy.system.attributes?.ac?.flat;
+    return `<small class="jjk-pool-summary" title="${esc(hint)}">${tr.alloc?"":"◌ "}${t("Transfig.PoolDetails",{...scores,ac})}</small>`;
+  };
   const list = rows.map((r) => `<li class="jjk-transfig-row ${r.deployed ? "out" : ""}" data-id="${r.id}">
       <img src="${esc(r.img)}" alt="">
-      <span class="name">${esc(r.name)}<small>${t("Transfig.HP", { hp: r.hp, max: r.max })} · ${r.deployed ? t("Transfig.OnMap") : t("Transfig.Stored")}</small></span>
+      <span class="name">${esc(r.name)}<small>${t("Transfig.HP", { hp: r.hp, max: r.max })} · ${r.deployed ? t("Transfig.OnMap") : t("Transfig.Stored")}</small>${summary(r)}</span>
       <button type="button" data-action="open" data-id="${r.id}" title="${t("Transfig.Open")}" aria-label="${t("Transfig.Open")}"><i class="fas fa-id-card"></i></button>
       ${r.deployed
         ? `<button type="button" data-action="store" data-id="${r.id}" title="${t("Transfig.Store")}" aria-label="${t("Transfig.Store")}"><i class="fas fa-box-archive"></i> ${t("Transfig.Store")}</button>`
@@ -6676,9 +6836,13 @@ function makeTransfigClass() {
   const run = (fn) => async function (ev, el) {
     const caster = await fromUuid(TRANSFIG_APP.uuid).catch(() => null);
     const copy = game.actors.get(el.dataset.id);
-    if (!caster?.isOwner || copy?.flags?.jjk5e?.transfigured?.caster !== caster.uuid || !copy.isOwner) return;
-    try { await fn(caster, copy); } catch (err) { reportError("transfigured reserve", err); }
-    renderSoon(this);
+    if (el.disabled || !caster?.isOwner || !copy?.isOwner || !transfigCasterIds(caster).has(copy.flags?.jjk5e?.transfigured?.caster)) return;
+    el.disabled=true;
+    try {
+      const result=await fn(caster,copy);
+      if (result===false && ["deploy","store"].includes(el.dataset.action)) ui.notifications.warn(t("Transfig.TokenFailed"));
+    } catch (err) { reportError("transfigured reserve", err); }
+    finally { el.disabled=false; renderSoon(this); }
   };
   return class JJKTransfigReserve extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { id: "jjk5e-transfig-reserve", classes: ["jjk5e-ui", "jjk5e-transfig-app"],
@@ -6700,7 +6864,7 @@ function makeTransfigClass() {
           if (!targets.length) return ui.notifications.warn(t("Transfig.NeedTarget"));
           for (const target of targets) {
             if ((Number(target.system?.attributes?.hp?.value) || 0) > 0) { ui.notifications.warn(t("Transfig.NotDown", { name: target.name })); continue; }
-            transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: target.uuid, recovery: true }), target.name);
+            await takeTransfigured(caster,target.uuid,target.name,true);
           }
           renderSoon(this);
         },
@@ -8002,7 +8166,7 @@ Hooks.once("init", () => {
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
-    creativityState: creativitySheetState, creativityPlanFor, configureCreativity,
+    creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity,
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
@@ -21443,10 +21607,11 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const upd = {};
   if (hpBack > 0) upd["system.attributes.hp.value"] = Math.min(max, (Number(hp.value) || 0) + hpBack);
   if (tempBack > 0) upd["system.attributes.hp.temp"] = (Number(hp.temp) || 0) + tempBack;
+  const secondReaction=stamp && reactionSpent(actor,{ordinary:true,recheck:true});
   if (stamp) upd["flags.jjk5e.reactionCycle252"]=stamp;
   if (Object.keys(upd).length) await actor.update(upd, { jjk5eReaction: true });
   if (stamp && stamp===reactionStamp252(actor)) {
-    recordReaction(actor);
+    recordReaction(actor,secondReaction);
     if (midiActive()) await Promise.resolve(globalThis.MidiQOL?.setReactionUsed?.(actor)).catch(err=>reportError("reaction sync",err));
   }
   // The reaction's own after-effects (Flow: + proficiency to the next damage).
@@ -22176,7 +22341,6 @@ function makeSpiritClass() {
         open: run(async (caster, copy) => copy?.sheet?.render({ force: true })),
         deploy: run(async (caster, copy) => summonSpirit(caster, copy.id)),
         store: run(async (caster, copy) => viaTech("storeSpirit", { actorUuid: caster.uuid, id: copy.id })),
-        split: run(async (caster, copy) => transfigSplitDialog(copy)),
         release: run(async (caster, copy) => {
           if (!await confirmDialog(t("Spirits.Release"), `<p>${t("Spirits.ReleaseConfirm", { name: esc(copy.name) })}</p>`)) return;
           return viaTech("releaseSpirits", { actorUuid: caster.uuid, ids: [copy.id] });
@@ -22330,7 +22494,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
       const caster = await fromUuid(b.dataset.jjk5eTransfigTake).catch(() => null);
       if (!caster?.isOwner) return ui.notifications.warn(t("Notify.NotOwner"));
       b.disabled = true;
-      const ok = transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid: b.dataset.target }).catch(() => false));
+      const ok = await takeTransfigured(caster,b.dataset.target);
       if (!ok) b.disabled = false;
     });
   }
@@ -22366,7 +22530,7 @@ async function showTransfigOffer({ casterUuid, targetUuid, name, count, cap } = 
     content: `<p>${t("Transfig.Offer", { name: esc(name ?? "?"), count, cap })}</p>`,
     yes: { label: t("Transfig.Take") }, no: { label: t("Transfig.Leave") }, rejectClose: false });
   if (!yes) return false;
-  return transfigReport(await viaTech("transfigureTarget", { actorUuid: caster.uuid, targetUuid }), name);
+  return takeTransfigured(caster,targetUuid,name);
 }
 Hooks.once("setup", () => {
   if (CONFIG.queries) CONFIG.queries[TRANSFIG_OFFER_QUERY] = (msg) => { showTransfigOffer(msg).catch((err) => reportError("transfiguration", err)); return true; };
@@ -24125,6 +24289,162 @@ Hooks.on("preCreateActiveEffect",effect=>{
   effect.updateSource(fxChanges(effChanges(effect).filter(c=>c.key!=="system.bonuses.mwak.damage")));
 });
 
+const timedMindset = (actor,key) => liveMindset(actor,key,game.time?.worldTime??0,liveWard);
+const inspirationKinds = { "Professional":"professional", "Rush":"rush", "Reserved":"reserved",
+  "Earnest":"earnest", "Free":"free", "Just":"just" };
+async function startMindset(actor,item,key) {
+  if (timedMindset(actor,key)) return false;
+  const now=game.time?.worldTime??0;
+  const mindset={until:now+60};
+  if (key==="just") {
+    const targets=[...new Set(Array.from(game.user.targets??[],t=>t.actor?.uuid).filter(Boolean))];
+    if (!targets.length || targets.length>5 || targets.includes(actor.uuid)) {
+      ui.notifications.warn(esFive()?"Marca de uno a cinco adversarios con T.":"Target one to five opponents.");
+      return false;
+    }
+    mindset.targets=targets;
+    mindset.activation=foundry.utils.randomID();
+  }
+  if (key==="rush") mindset.stacks=0;
+  const changes=key==="professional" ? professionalChanges() : [];
+  const applied=await setKindEffect(actor,key+"Mindset",{name:item.name,img:item.img,origin:item.uuid,
+    duration:{seconds:60,startTime:now},disabled:false,changes,flags:{jjk5e:{mindset}}});
+  if (!applied) return false;
+  if (key==="professional") ui.notifications.info(esFive()?"Prisa · La acción extra es limitada. Aplica el letargo al terminar.":"Haste · Restricted extra action. Apply lethargy when it ends.");
+  return true;
+}
+
+const MINDSET_GROUPS = new Set();
+// Only the GM edits other actors. A player supplies the source and selections, never the amount, range, status or duration.
+GM_EXTRA.mindsetGroup=async ({actorUuid,sceneId,itemId,targets=[],userId,cloneSceneAllowed=true})=>{
+  if (!game.user.isGM || !cloneSceneAllowed || MINDSET_GROUPS.has(actorUuid)) return false;
+  const actor=await fromUuid(actorUuid).catch(()=>null);
+  const scene=game.scenes?.get?.(sceneId);
+  const item=actor?.items?.get(itemId), name=baseName(item);
+  if (!scene || !actor?.system?.attributes?.inspiration || !item?.flags?.jjk5e?.mindset ||
+    !["Disgraced One","Reliable"].includes(name) || MINDSET_GROUPS.has(actorUuid)) return false;
+  const source=cloneSourceToken(actor,scene);
+  if (!source) return false;
+  const others=new Map();
+  for (const token of scene.tokens??[]) {
+    const candidate=token.actor;
+    if (!candidate || candidate.uuid===actor.uuid || !["character","npc"].includes(candidate.type)) continue;
+    if (name==="Reliable") {
+      if (!token.hidden || !userId) others.set(candidate.uuid,candidate);
+    } else if (tokenWithinFeet(source,token,30) && !candidate.system.traits?.ci?.value?.has?.("frightened")) {
+      others.set(candidate.uuid,candidate);
+    }
+  }
+  if (name==="Reliable" && (!Array.isArray(targets) || targets.length>2 || new Set(targets).size!==targets.length ||
+    targets.some(id=>!others.has(id)))) return false;
+  if (name==="Disgraced One" && !others.size) return false;
+  MINDSET_GROUPS.add(actorUuid);
+  try {
+    if (name==="Reliable") {
+      const amount=2*characterLevel(actor)+Number(actor.system.attributes.prof||0);
+      if (!(amount>0)) return false;
+      for (const ally of [actor,...targets.map(id=>others.get(id))]) {
+        if ((ally.system.attributes.hp.temp??0)<amount) await ally.update({"system.attributes.hp.temp":amount});
+      }
+    } else {
+      for (const target of others.values()) {
+        await setKindEffect(target,"disgraced-"+actor.id,{
+          name:item.name,img:item.img,origin:item.uuid,disabled:false,statuses:["frightened"],
+          duration:{seconds:60,startTime:game.time?.worldTime??0}
+        });
+      }
+    }
+    await actor.update({"system.attributes.inspiration":false});
+    return true;
+  } finally { MINDSET_GROUPS.delete(actorUuid); }
+};
+async function applyGroupMindset(actor,item,targets=[]) {
+  const ok=await viaTech("mindsetGroup",{actorUuid:actor.uuid,itemId:item.id,sceneId:canvas?.scene?.id,targets});
+  if (!ok) ui.notifications.warn(esFive()?"Revisa los objetivos y el token del lanzador. Conservas la inspiración.":"Check the targets and caster token. Inspiration was kept.");
+  return !!ok;
+}
+
+const rushUpdates = new WeakMap(), rushSeen = new WeakMap();
+async function incrementRush(actor,event,amount=1) {
+  if (!actor?.isOwner || !event || typeof event!=="object" || !timedMindset(actor,"rush") || amount<1) return;
+  let seen=rushSeen.get(event);
+  if (!seen) rushSeen.set(event,seen=new Set());
+  if (seen.has(actor.uuid)) return;
+  seen.add(actor.uuid);
+  const next=(rushUpdates.get(actor)??Promise.resolve()).catch(()=>null).then(async()=>{
+    const fx=timedMindset(actor,"rush");
+    if (!fx) return;
+    const stacks=(Number(fx.flags.jjk5e.mindset.stacks)||0)+amount;
+    await fx.update({"flags.jjk5e.mindset.stacks":stacks,name:"Rush · +"+stacks});
+  });
+  rushUpdates.set(actor,next);
+  try { await next; } finally { if (rushUpdates.get(actor)===next) rushUpdates.delete(actor); }
+}
+async function resolveRushWorkflow(workflow) {
+  if (!midiActive() || workflow?.aborted || !workflow?.actor) return;
+  const actor=workflow.actor;
+  const hits=new Set([...workflow.hitTargets??[]].map(t=>t.actor?.uuid??t.document?.actor?.uuid).filter(id=>id&&id!==actor.uuid));
+  if (workflow.attackRoll && hits.size) await incrementRush(actor,workflow,hits.size);
+  for (const id of rushDamageTargets(workflow.damageList)) {
+    const doc=await fromUuid(id).catch(()=>null), target=doc?.actor??doc;
+    if (target && target.uuid!==actor.uuid) await incrementRush(target,workflow);
+  }
+}
+function mindsetAttack(actor,config,targets) {
+  if (!actor) return;
+  if (justAdvantage(actor,targets,canvas?.scene?.tokens,timedMindset)) {
+    config.advantage=true;
+    for (const roll of config.rolls??[]) (roll.options??={}).advantage=true;
+  }
+}
+function protectJust(actor,changes,options) {
+  const hp=changes?.["system.attributes.hp.value"] ?? changes?.system?.attributes?.hp?.value;
+  if (hp==null || hp==="" || !Number.isFinite(Number(hp)) || hp>0 || !(actor.system?.attributes?.hp?.value>0) || options?.midiUndo) return;
+  const mark=timedMindset(actor,"just")?.flags.jjk5e.mindset.activation;
+  if (!mark || actor.getFlag(MODULE_ID,"justUsed")===mark) return;
+  writeHealth253(changes,"value",1);
+  foundry.utils.setProperty(changes,"flags.jjk5e.justUsed",mark);
+}
+function naturalMindsetCheck(config) {
+  const names=(config?.hookNames??[]).map(name=>name.toLowerCase());
+  return {attack:names.includes("attack"),check:names.includes("abilitycheck"),save:names.includes("savingthrow"),
+    concentration:config?.isConcentration||names.includes("concentration")};
+}
+async function resolveMindsetRoll(rolls,config) {
+  if (!rolls?.length || config?.evaluate===false) return;
+  const {attack,check,save,concentration}=naturalMindsetCheck(config);
+  if (!attack && !check && !save && !concentration) return;
+  const actor=config.subject?.actor??config.subject?.item?.actor??config.subject;
+  if (!actor?.isOwner) return;
+  if (concentration && timedMindset(actor,"reserved")) {
+    for (const roll of rolls) ensureCheckSucceeds(roll,config,"Reserved",foundry.dice?.terms);
+    return;
+  }
+  if (!timedMindset(actor,"earnest")) return;
+  for (const roll of rolls) {
+    if (!roll.d20 || roll.d20.total===10) continue;
+    const apply=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:"Earnest"},rejectClose:false,
+      content:esFive()?"¿Sustituir el d20 por un 10 y mantener los modificadores?":"Treat the d20 as 10 and keep all modifiers?"});
+    if (apply && timedMindset(actor,"earnest")) useTen(roll);
+  }
+}
+Hooks.on("preUpdateActor",protectJust);
+Hooks.on("dnd5e.preRollAbilityCheckV2",config=>{
+  if (!["per","itm"].includes(config?.skill) || config.jjkReserved || !timedMindset(config.subject,"reserved") || !config.rolls?.length) return;
+  config.jjkReserved=true;
+  (config.rolls[0].parts??=[]).push("5");
+});
+Hooks.on("dnd5e.preRollDamageV2",config=>{
+  const actor=config?.subject?.actor??config?.subject?.item?.actor;
+  addRushBonus(config,timedMindset(actor,"rush")?.flags.jjk5e.mindset.stacks,true);
+});
+Hooks.on("dnd5e.applyDamage",(actor,amount,options)=>{
+  if (amount<=0 || options?.midiUndo || options?.midi || !timedMindset(actor,"rush")) return;
+  const source=transfigOrigin(options).caster;
+  if (source && source.uuid!==actor.uuid) return incrementRush(actor,options);
+});
+Hooks.on("midi-qol.RollComplete",workflow=>resolveRushWorkflow(workflow).catch(e=>reportError("Rush",e)));
+
 // Resolve resource changes once per use. Choices and non-owned targets stay with the table.
 const MINDSET_BUSY = new Set();
 async function useMindset(actor, item) {
@@ -24135,7 +24455,11 @@ async function useMindset(actor, item) {
     const max = Number(hp.effectiveMax ?? hp.max);
     const patch = { "system.attributes.inspiration": false };
     const name = baseName(item);
-    if (name === "Vengeful") {
+    if (Object.hasOwn(inspirationKinds,name)) {
+      if (!await startMindset(actor,item,inspirationKinds[name])) return false;
+    } else if (name==="Disgraced One") {
+      return applyGroupMindset(actor,item);
+    } else if (name === "Vengeful") {
       if (actor.getFlag(MODULE_ID,"vengefulNext")) return false;
       patch["flags.jjk5e.vengefulNext"] = true;
       ui.notifications.info(vengefulLabel());
@@ -24160,7 +24484,8 @@ async function useMindset(actor, item) {
       const amount = 2 * characterLevel(actor) + Number(actor.system.attributes.prof || 0);
       if (!(amount > 0)) return false;
       const allies = [...new Set([...(game.user.targets ?? [])].map(x => x.actor).filter(a => a && a.uuid !== actor.uuid))];
-      if (allies.length > 2 || allies.some(a => !a.isOwner)) { ui.notifications.warn(t("Table.Allies")); return false; }
+      if (allies.length > 2) { ui.notifications.warn(t("Table.Allies")); return false; }
+      if (allies.some(a=>!a.isOwner)) return applyGroupMindset(actor,item,allies.map(a=>a.uuid));
       for (const ally of allies) if ((ally.system.attributes.hp.temp ?? 0) < amount)
         await ally.update({ "system.attributes.hp.temp": amount });
       patch["system.attributes.hp.temp"] = Math.max(amount, hp.temp ?? 0);
@@ -24170,7 +24495,11 @@ async function useMindset(actor, item) {
       const ids = actor.effects.filter(e => !e.isSuppressed && !e.disabled && !e.transfer &&
         [...(e.statuses ?? [])].some(s => s !== "dead" && conditions.has(s))).map(e => e.id);
       if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
-    } else ui.notifications.info(t("Table.Manual"));
+    } else {
+      const confirmed=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:item.name},rejectClose:false,
+        content:"<p>"+t("Table.Manual")+"</p><p>"+(esFive()?"¿Gastar inspiración para resolverlo en mesa?":"Spend inspiration to resolve at the table?")+"</p>"});
+      if (!confirmed) return false;
+    }
     await actor.update(patch);
     return true;
   } finally { MINDSET_BUSY.delete(actor.uuid); }
@@ -24195,10 +24524,18 @@ Hooks.once("ready", () => {
   Hooks.on("dnd5e.preRollAttackV2", config => {
     const actor = config?.subject?.actor ?? config?.subject?.item?.actor;
     prepareVengeful(config,actor);
+    addRushBonus(config,timedMindset(actor,"rush")?.flags.jjk5e.mindset.stacks);
+    mindsetAttack(actor,config,config.targets??game.user.targets);
     applyBalanced(config,actor,config?.targets ?? game.user.targets);
   });
-  Hooks.on("dnd5e.rollAttackV2", (rolls,data) => {
-    if (rolls?.length && rolls.some(roll=>roll?._evaluated!==false)) return consumeVengeful(data?.subject?.actor ?? data?.subject?.item?.actor);
+  Hooks.on("dnd5e.rollAttackV2", async (rolls,data) => {
+    const actor=data?.subject?.actor ?? data?.subject?.item?.actor;
+    if (!rolls?.length || !rolls.some(roll=>roll?._evaluated!==false)) return;
+    await consumeVengeful(actor);
+    if (!midiActive() && timedMindset(actor,"rush")) {
+      const roll=rolls[0];
+      if (!roll.isFumble && (roll.isCritical || roll.isSuccess)) await incrementRush(actor,roll);
+    }
   });
   Hooks.on("midi-qol.AttackRollComplete", workflow => {
     if (midiActive() && workflow?.attackRoll && workflow.jjkVengeful) return consumeVengeful(workflow.actor);
@@ -24206,6 +24543,7 @@ Hooks.once("ready", () => {
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if (midiActive()) {
       prepareVengeful(workflow,workflow?.actor);
+      mindsetAttack(workflow?.actor,workflow,workflow?.targets);
       applyBalanced(workflow,workflow?.actor,workflow?.targets);
     }
   });
@@ -24377,7 +24715,7 @@ function creativePriceLabel(key) {
   return ({heightened:3,seeking:2,quickened:2}[key]??1)+ce;
 }
 function selectedCreativeTargets(actor,key) {
-  const ids=[...new Set(Array.from(game.user.targets??[],target=>target.actor?.uuid).filter(Boolean))];
+  const ids=[...new Set(Array.from(game.user.targets??[],target=>(target.actor??target.document?.actor)?.uuid).filter(Boolean))];
   if (key==="twinned") return ids.length===2 ? ids : null;
   const max=key==="careful"?Math.max(1,ceMod(actor)):1;
   return ids.length && ids.length<=max && !ids.includes(actor.uuid) ? ids : null;
@@ -24395,7 +24733,7 @@ function creativeChoices(actor,key) {
       for (const variant of variants) {
         const plan=creativityPlanFor(actor,act,variant.key,state);
         if (!plan) continue;
-        const meta=combatInteractionActivity(actor,act,variant.key);
+        const meta=combatInteractionActivity(actor,act,variant.key,state);
         if (!meta?.allowed || !meta.direct) continue;
         const change=variant.from ? " · "+[variant.from,variant.to].map(k=>t("Creativity.Elements."+k)).join(" → ") : "";
         options.push({act,key:variant.key,label:item.name+" · "+act.name+change+" · "+meta.cost+(meta.variable?"+":"")+(esFive()?" EM":" CE")});
@@ -24526,12 +24864,7 @@ async function resolveCreativeRoll(rolls,config) {
     const card=game.messages?.get?.(save.cardId);
     if (save.key==="heightened" && card) markCreativeSave(card,config.subject);
     if (save.key==="careful") for (const roll of rolls) {
-      const dc=Number(roll.options?.target ?? config.target);
-      if (!Number.isFinite(dc) || roll.total>=dc) continue;
-      // Keep the result and DC auditable. Add only the exact shortfall to the roll.
-      const {OperatorTerm,NumericTerm}=foundry.dice.terms;
-      roll.terms.push(new OperatorTerm({operator:"+"}),new NumericTerm({number:dc-roll.total,options:{flavor:t("Creativity.careful")}}));
-      roll._total=roll._evaluateTotal();
+      ensureCheckSucceeds(roll,config,t("Creativity.careful"),foundry.dice?.terms);
     }
     return;
   }
@@ -24546,6 +24879,9 @@ Hooks.once("ready",()=>{
     if (!CONFIG.Dice?.[type]?.buildEvaluate) continue;
     globalThis.libWrapper.register(MODULE_ID,"CONFIG.Dice."+type+".buildEvaluate",async function(wrapped,rolls,config,...rest) {
       const result=await wrapped(rolls,config,...rest);
+      if (type==="D20Roll") {
+        try { await resolveMindsetRoll(rolls,config); } catch (error) { reportError("inspiration roll",error); }
+      }
       try { await resolveCreativeRoll(rolls,config); } catch (error) { reportError("creativity roll",error); }
       return result;
     },"WRAPPER");

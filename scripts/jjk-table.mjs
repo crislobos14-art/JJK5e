@@ -27,7 +27,7 @@ export function tokyoCalendar(base) {
   return data;
 }
 
-export async function installTokyo(namespace, state, persist) {
+export async function installTokyo(namespace, state, persist, {repair=false}={}) {
   const api = namespace?.api;
   const needed = ["getCalendar","setActiveCalendar"];
   if (dates.some(([,date]) => !state["month"+date.month])) needed.push("createNote");
@@ -42,13 +42,13 @@ export async function installTokyo(namespace, state, persist) {
     if (!base || !manager?.createCustomCalendar) return false;
     if (!await manager.createCustomCalendar(calendarId, tokyoCalendar(base))) return false;
     refresh = true;
-  } else if (existing.months?.values && existing.days?.values && !state.japaneseFormat) {
+  } else if (existing.months?.values && existing.days?.values && (!state.japaneseFormat || repair)) {
     // Migrate only the JJK calendar, keeping custom festivals, notes and time.
     if (!await manager?.updateCustomCalendar?.(calendarId, tokyoCalendar(existing))) return false;
     refresh = true;
   }
   const active = await api.getActiveCalendar?.();
-  if (refresh || (active?.metadata?.id ?? active?.id) !== calendarId) {
+  if (repair || refresh || (active?.metadata?.id ?? active?.id) !== calendarId) {
     if (!await api.setActiveCalendar(calendarId,{ useCalendarDefaults:true })) return false;
     if (refresh) {
       state.japaneseFormat = true;
@@ -126,7 +126,7 @@ globalThis.Hooks?.once("init", () => {
       busy = true;
       try {
         const ok = await installTokyo(globalThis.CALENDARIA,{...game.settings.get(ID,"tokyoNotes")},
-          value=>game.settings.set(ID,"tokyoNotes",value));
+          value=>game.settings.set(ID,"tokyoNotes",value),{repair:true});
         if (ok) ui.notifications.info(title+" ✓");
         else ui.notifications.warn(game.i18n.localize("JJK5E.Table.CalendarUnavailable"));
       } catch (error) {

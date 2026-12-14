@@ -138,3 +138,18 @@ test("Midi-QOL applies Vengeful to one attack and ignores an empty workflow",asy
  env.Hooks.call("midi-qol.preAttackRoll",next);
  assert.ok(!next.advantage);
 });
+
+test("GM repair restores Japanese names and display formats even after another module resets them",async()=>{
+ const values=n=>Array.from({length:n},(_,i)=>({ordinal:i+1,name:"previous"}));
+ const calendar={metadata:{id:"custom-jjk-tokyo"},months:{values:values(12)},days:{values:values(7)}};
+ const state={started:true,japaneseFormat:true,month2:"a",month4:"b"};
+ let reset;
+ const ns={managers:{CalendarManager:{updateCustomCalendar:async(id,data)=>Object.assign(calendar,data)}},
+  api:{getCalendar:()=>calendar,getActiveCalendar:()=>calendar,getNote:()=>true,
+    setActiveCalendar:(id,opts)=>reset=opts.useCalendarDefaults,createNote:()=>assert.fail("no duplicates"),
+    setDateTime:()=>assert.fail("no rewind")}};
+ assert.ok(await installTokyo(ns,state,()=>{},{repair:true}));
+ assert.ok(reset);
+ assert.equal(calendar.days.values[6].name,"土曜日");
+ assert.equal(calendar.months.values[3].name,"4月");
+});

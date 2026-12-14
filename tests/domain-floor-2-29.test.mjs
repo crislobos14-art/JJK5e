@@ -176,3 +176,34 @@ test("closing during playback or a partial Sequencer failure cleans only that zo
     })));
   }
 });
+
+test("closing a domain interrupts a blocked persistent sequence and cleans media arriving after deletion",async()=>{
+  const {scene,ended}=visualFixture();
+  const zone={...region,parent:scene,uuid:"Scene.s.Region.R1"};
+  scene.regions.set(zone.id,zone);
+  let start,finish;
+  const ready=new Promise(r=>{start=r;});
+  globalThis.Sequence.prototype.play=()=>new Promise(r=>{finish=r;start();});
+  const opening=fx.syncDomainFloor(zone);
+  await ready;
+  scene.regions.delete(zone.id);
+  ended.length=0;
+  let timer;
+  try {
+    await Promise.race([Promise.all([opening,fx.syncDomainFloor(zone,true)]),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("blocked close")),500);})]);
+    assert.deepEqual(ended.map(e=>e.name),["core","wall","wave"].map(layer=>fx.floorName(zone.id,layer)));
+  } finally {clearTimeout(timer);finish();}
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(ended.length,6);
+  assert.ok(ended.every(e=>e.sceneId===scene.id));
+});
+
+test("reopening a clipped scene with the right two layers does not restart the domain",async()=>{
+  const {scene,plays,ended}=visualFixture();
+  const zone={...region,parent:scene,shapes:[{type:"polygon",points:[0,0,500,0,200,600]}]};
+  scene.regions.set(zone.id,zone);
+  globalThis.Sequencer.EffectManager.getEffects=({name})=>name.endsWith("-wall")?[]:[{}];
+  await fx.syncDomainFloor(zone,false,{keep:true});
+  assert.equal(plays.length+ended.length,0);
+});
