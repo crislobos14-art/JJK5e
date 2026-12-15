@@ -1,7 +1,7 @@
 /** Sealed Ink actor workspace: read state, delegate mechanics, keep the native sheet intact. */
 import { combatRows, useCombatActivity } from "./sealed-ink-combat.mjs";
 import { groupFor, isTechniqueSpell, matchesParts, searchKey, techniqueShortcuts } from "./jjk-spellbook.mjs";
-import { reasonInfo, recentKeys, recordRecent, rowKey, sortRows } from "./sealed-ink-spellbook2.mjs";
+import { previewLines, reasonInfo, recentKeys, recordRecent, rowKey, sortRows } from "./sealed-ink-spellbook2.mjs";
 import { readPref } from "./sealed-ink-prefs.mjs";
 export { techniqueShortcuts };
 const ID="jjk5e";
@@ -261,6 +261,32 @@ function waitForSpellTab(app, root, spells) {
  return true;
 }
 
+/** Read-only preview of a use (Sealed Ink 2.0). Built when first opened, rebuilt on each opening (targets change). */
+function previewToggle(actor, row, titleText) {
+ const L = key => game.i18n.localize("JJK5E.SealedInk2.Preview." + key);
+ const toggle = el("button", "jjk-si-preview-toggle", L("Toggle"));
+ toggle.type = "button";
+ toggle.setAttribute("aria-expanded", "false");
+ toggle.setAttribute("aria-label", L("Toggle") + " · " + titleText);
+ toggle.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  const line = toggle.closest(".jjk-technique-shortcut");
+  const open = toggle.getAttribute("aria-expanded") !== "true";
+  line?.querySelector(":scope > .jjk-si-preview")?.remove();
+  toggle.setAttribute("aria-expanded", String(open));
+  if (!open || !line) return;
+  const box = el("dl", "jjk-si-preview");
+  for (const [label, value] of previewLines(actor, row)) {
+   const text = value.startsWith("Reason.") ? game.i18n.localize("JJK5E.SealedInk2." + value)
+    : ["ScalingValue", "TargetsNone"].includes(value) ? L(value) : value;
+   box.append(el("dt", "", L(label)), el("dd", "", text));
+  }
+  box.append(el("dd", "jjk-si-preview-hint", L("Hint")));
+  line.append(box);
+ });
+ return toggle;
+}
 function makeSpellRow(app, actor, row, { parts, labels, types }) {
  const line = el("div", "jjk-technique-shortcut");
  const description = el("div");
@@ -327,6 +353,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
  const inspect = button(tr("Inspect", "Consultar"), () => openDocument(app, actor.uuid, "item", row.itemId));
  inspect.setAttribute("aria-label", inspect.textContent + " · " + titleText);
  line.append(star, description, inspect);
+ if (row.direct) line.append(previewToggle(actor, row, titleText));
  if (row.domain) {
   addCommands(line, app, actor.uuid, [[tr("Domain HUD", "Panel de dominio"), "openDomainHUD"]]);
  } else if (row.direct) {

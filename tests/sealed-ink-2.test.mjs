@@ -197,3 +197,21 @@ test("chat card kind comes from flags and markers before text", async () => {
   assert.equal(chatKind({}, root("Expansión de dominio")), "domain");
   assert.equal(chatKind({}, root("Cursed Strike")), "technique");
 });
+
+test("preview lists what the row and activity say, the current targets, and runs nothing", async () => {
+  const { previewLines } = await import("../scripts/sealed-ink-spellbook2.mjs");
+  let ran = 0;
+  const activity = { damage: { parts: [{ types: new Set(["force"]) }] }, use: () => ran++ };
+  const actor = { items: new Map([["i1", { system: { activities: new Map([["a1", activity]]) } }]]) };
+  const row = { itemId: "i1", id: "a1", cost: 4, variable: true, energy: "ce", saves: ["dex"], dc: 15, range: "60 ft", allowed: false, reason: "energy" };
+  const lines = Object.fromEntries(previewLines(actor, row, { targets: new Set([{ name: "Jogo" }]) }));
+  assert.equal(lines.Cost, "4+ CE");
+  assert.equal(lines.Scaling, "ScalingValue");
+  assert.equal(lines.Damage, "force");
+  assert.equal(lines.Save, "DEX · DC 15");
+  assert.equal(lines.Targets, "Jogo");
+  assert.equal(lines.Blocked, "Reason.energy");
+  assert.equal(ran, 0);
+  assert.equal(Object.fromEntries(previewLines(actor, { ...row, allowed: true, reason: null }, { targets: [] })).Targets, "TargetsNone");
+  assert.deepEqual(previewLines(null, row), []);
+});

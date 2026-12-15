@@ -211,6 +211,20 @@ star.click();
 await new Promise(resolve => setTimeout(resolve,0));
 assert.equal(star.getAttribute("aria-pressed"), "true");
 assert.equal(game.settings.get("jjk5e","sealedFavorites").length, 1);
+// Read-only preview: opens without running or spending anything, closes again.
+const before2 = { used:0 };
+for (const item of actor.items) for (const activity of Object.values(item.system.activities ?? {})) activity.use = () => { before2.used++; };
+const toggleRow = visible().find(row => row.querySelector(".jjk-si-preview-toggle"));
+const previewButton = toggleRow.querySelector(".jjk-si-preview-toggle");
+const ceBefore = JSON.stringify(actor.items.find(i => i.flags?.jjk5e?.cePool).system.uses);
+previewButton.click();
+assert.equal(previewButton.getAttribute("aria-expanded"), "true");
+assert.ok(toggleRow.querySelector(".jjk-si-preview dt"), "preview lines");
+assert.match(toggleRow.querySelector(".jjk-si-preview").textContent, /Solo lectura/);
+assert.equal(before2.used, 0, "preview never runs the activity");
+assert.equal(JSON.stringify(actor.items.find(i => i.flags?.jjk5e?.cePool).system.uses), ceBefore, "preview never spends CE");
+previewButton.click();
+assert.equal(toggleRow.querySelector(".jjk-si-preview"), null);
 // A use that ran is remembered; the next render lists it under Recently used.
 let ran = 0;
 for (const item of actor.items) for (const activity of Object.values(item.system.activities ?? {})) activity.use = () => { ran++; return { message:true }; };

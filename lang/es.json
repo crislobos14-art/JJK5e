@@ -3159,6 +3159,20 @@
         "Recent": "Usadas recientemente",
         "Favorite": "Favorita",
         "Cost": "Coste"
+      },
+      "Preview": {
+        "Toggle": "Vista previa",
+        "Hint": "Solo lectura: no se usa ni se gasta nada.",
+        "Cost": "Coste",
+        "Scaling": "Escalado",
+        "ScalingValue": "Se puede gastar más EM al usarla",
+        "Damage": "Tipo de daño o curación",
+        "Save": "Salvación",
+        "Range": "Alcance",
+        "Area": "Área",
+        "Targets": "Objetivos actuales",
+        "TargetsNone": "Ninguno seleccionado",
+        "Blocked": "Bloqueada"
       }
     }
   }

@@ -3159,6 +3159,20 @@
         "Recent": "Recently used",
         "Favorite": "Favourite",
         "Cost": "Cost"
+      },
+      "Preview": {
+        "Toggle": "Preview",
+        "Hint": "Read only: nothing is used or spent.",
+        "Cost": "Cost",
+        "Scaling": "Scaling",
+        "ScalingValue": "More CE can be spent when used",
+        "Damage": "Damage / healing type",
+        "Save": "Saving throw",
+        "Range": "Range",
+        "Area": "Area",
+        "Targets": "Current targets",
+        "TargetsNone": "None selected",
+        "Blocked": "Blocked"
       }
     }
   }

@@ -168,3 +168,13 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-sealed-chat[data-jjk-card-kind="vow"] { border-left-color: var(--jjk-si-grade); }
 .jjk-sealed-chat[data-jjk-card-kind="summon"] { border-left-color: var(--jjk-si-success); }
 .jjk-sealed-chat[data-jjk-card-kind] .jjk5e-card details > summary { cursor: pointer; color: var(--jjk-si-text-muted); }
+
+/* ---------------------------------------------------------------- read-only use preview */
+.jjk-native-spellbook .jjk-technique-shortcut > .jjk-si-preview {
+  flex: 1 1 100%; order: 3; display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--jjk-si-space-3);
+  margin: var(--jjk-si-space-1) 0 0; padding: var(--jjk-si-space-2); border-left: 2px solid var(--jjk-si-ce);
+  background: var(--jjk-si-sunken); font-size: var(--jjk-si-fs-aux);
+}
+.jjk-native-spellbook .jjk-si-preview dt { color: var(--jjk-si-text-muted); }
+.jjk-native-spellbook .jjk-si-preview dd { margin: 0; color: var(--jjk-si-text); font-variant-numeric: tabular-nums; }
+.jjk-native-spellbook .jjk-si-preview .jjk-si-preview-hint { grid-column: 1 / -1; color: var(--jjk-si-text-muted); font-style: italic; }

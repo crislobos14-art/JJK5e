@@ -87,3 +87,30 @@ export function registerSpellbookSettings(settings = globalThis.game?.settings) 
 }
 
 if (globalThis.Hooks) globalThis.Hooks.once("init", () => registerSpellbookSettings());
+
+/**
+ * Read-only preview of a use: what the row and the activity already say, plus the current targets. Never runs the
+ * activity, never reserves or spends CE, never resolves formulas that need a roll (those stay as written).
+ * Returns [label, value] pairs; labels are i18n keys under JJK5E.SealedInk2.Preview.
+ */
+export function previewLines(actor, row, { targets = globalThis.game?.user?.targets } = {}) {
+  if (!actor || !row) return [];
+  const item = actor.items?.get?.(row.itemId) ?? Array.from(actor.items ?? []).find((i) => i.id === row.itemId);
+  const acts = item?.system?.activities;
+  const activity = acts?.get?.(row.id) ?? (acts && !acts.get ? acts[row.id] : null);
+  const lines = [];
+  if (row.cost != null) lines.push(["Cost", `${row.cost}${row.variable ? "+" : ""} ${row.energy === "reverseCE" ? "RCE" : "CE"}`]);
+  if (row.variable) lines.push(["Scaling", "ScalingValue"]);
+  const types = new Set();
+  for (const part of activity?.damage?.parts ?? []) for (const type of part.types ?? []) types.add(type);
+  if (activity?.healing?.types) for (const type of activity.healing.types) types.add(type);
+  if (types.size) lines.push(["Damage", [...types].join(", ")]);
+  const saves = Array.isArray(row.saves) ? row.saves : [];
+  if (saves.length) lines.push(["Save", saves.map((s) => s.toUpperCase()).join("/") + (row.dc ? ` · DC ${row.dc}` : "")]);
+  if (row.range) lines.push(["Range", String(row.range)]);
+  if (row.area) lines.push(["Area", String(row.area)]);
+  const names = Array.from(targets ?? [], (t) => t?.name ?? t?.document?.name).filter(Boolean);
+  lines.push(["Targets", names.length ? names.join(", ") : "TargetsNone"]);
+  if (!row.allowed && row.reason) lines.push(["Blocked", `Reason.${row.reason}`]);
+  return lines;
+}
