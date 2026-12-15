@@ -577,7 +577,8 @@ export function enhanceNativeSpellbook(app, root) {
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
  const storages = api()?.techniqueStorages?.(actor) ?? [];
- const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, creativity, shortcuts, activities, storages, ...entries.map(([key, items]) =>
+ // Recently used is part of what the panel shows: a new use redraws it.
+ const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, creativity, shortcuts, activities, storages, recentKeys(actor.uuid), ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
  if (bookSignatures.get(previous) === signature) return;
  const panel = el("section", "jjk-native-spellbook");

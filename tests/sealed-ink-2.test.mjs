@@ -182,3 +182,18 @@ test("the barrier meter carries numbers, a state word and meter semantics", asyn
   assert.match(env.jjk.barrierMeter(0, "0 / 30", 0, 30), /data-integrity="broken"/);
   assert.match(env.jjk.barrierMeter(50, "a<b"), /a&lt;b/);
 });
+
+test("chat card kind comes from flags and markers before text", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const src = readFileSync(new URL("../scripts/sealed-ink.mjs", import.meta.url), "utf8");
+  const body = src.slice(src.indexOf("export function chatKind"), src.indexOf("function styleChat"));
+  const chatKind = runInNewContext(`(${body.replace("export function chatKind", "function chatKind")})`);
+  const root = (text, marker = null) => ({ textContent: text, querySelector: (sel) => (marker && sel.includes(marker) ? {} : null) });
+  assert.equal(chatKind({ flags: { jjk5e: { vow: {} } } }, root("Black Flash")), "vow");
+  assert.equal(chatKind({ flags: { jjk5e: { summonedBy: "x" } } }, root("")), "summon");
+  assert.equal(chatKind({}, root("", "data-jjk5e-clash")), "domain");
+  assert.equal(chatKind({}, root("", "data-jjk5e-rct")), "rct");
+  assert.equal(chatKind({}, root("BLACK FLASH! 2.5×")), "blackFlash");
+  assert.equal(chatKind({}, root("Expansión de dominio")), "domain");
+  assert.equal(chatKind({}, root("Cursed Strike")), "technique");
+});

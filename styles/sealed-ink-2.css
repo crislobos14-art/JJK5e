@@ -52,12 +52,7 @@
 }
 .jjk-native-spellbook .jjk-technique-shortcut:hover,
 .jjk-native-spellbook .jjk-technique-shortcut:focus-within { background: var(--jjk-si-ce-soft); }
-.jjk-native-spellbook .jjk-technique-shortcut[data-available="false"] > div { opacity: .78; }
-.jjk-native-spellbook .jjk-si-star {
-  flex: 0 0 auto; min-width: var(--jjk-si-control-h); min-height: var(--jjk-si-control-h);
-  padding: 0; border: 0; background: none; color: var(--jjk-si-text-muted); font-size: var(--jjk-si-fs-heading);
-}
-.jjk-native-spellbook .jjk-si-star[aria-pressed="true"] { color: var(--jjk-si-grade); }
+.jjk-native-spellbook .jjk-technique-shortcut[data-available="false"] > div strong { color: var(--jjk-si-text-muted); }
 .jjk-native-spellbook .jjk-si-cost {
   float: right; margin-left: var(--jjk-si-space-2); padding: 0 var(--jjk-si-space-2);
   border: var(--jjk-si-border-w) solid var(--jjk-si-ce); border-radius: var(--jjk-si-radius-sm);
@@ -78,27 +73,45 @@ body[data-jjk-si-costs="false"] .jjk-native-spellbook .jjk-technique-shortcut:is
 .jjk-workspace-entry .jjk-si-availability[data-reason="energy"] { color: var(--jjk-si-danger); }
 .jjk-native-spellbook .jjk-si-use:disabled { cursor: not-allowed; }
 
-/* Card view: one card per ability, the same controls, more room for the line of rules. */
-.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts[open] {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--jjk-si-space-2);
-}
-.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts > summary { grid-column: 1 / -1; }
+/* Card view: one card per ability, the same controls, more room for the line of rules. Cards are inline boxes
+   (a <details> body cannot be a grid in every Chromium build): three per row, two or one in narrower windows. */
+.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts[open] { --jjk-si-cards: 3; }
 .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut {
-  display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--jjk-si-space-1);
+  display: inline-flex; vertical-align: top; box-sizing: border-box;
+  /* Each card keeps a gap on its end edge, so n cards plus n gaps fill the row (4px spare for inline whitespace). */
+  width: calc(100% / var(--jjk-si-cards) - var(--jjk-si-space-2) - 4px);
+  margin: 0 0 var(--jjk-si-space-2); margin-inline-end: var(--jjk-si-space-2);
+  flex-wrap: wrap; align-content: flex-start; gap: var(--jjk-si-space-1);
   padding: var(--jjk-si-space-2); border: var(--jjk-si-border-w) solid var(--jjk-si-border);
   border-radius: var(--jjk-si-radius); background: var(--jjk-si-raised); box-shadow: var(--jjk-si-shadow);
 }
 .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut[hidden] { display: none; }
-.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > div { flex: 1 1 100%; order: 1; }
-.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > .jjk-si-star { order: 0; }
+.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > div { flex: 1 1 calc(100% - var(--jjk-si-control-h) - var(--jjk-si-space-1)); }
 .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > button:not(.jjk-si-star),
 .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > select { order: 2; }
 .jjk-native-spellbook[data-view="cards"] .jjk-si-use { flex: 1 0 auto; }
+@container (max-width: 760px) { .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts[open] { --jjk-si-cards: 2; } }
+@container (max-width: 480px) { .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts[open] { --jjk-si-cards: 1; } }
+
+/* One primary action per row: Use is filled, every other control is outlined. */
+.jjk-sealed-sheet .jjk-native-spellbook .jjk-technique-shortcut button:enabled:not(.jjk-si-use) {
+  background: transparent; color: var(--jjk-si-text); font-weight: 400; border-color: var(--jjk-si-border-strong);
+}
+.jjk-sealed-sheet .jjk-native-spellbook .jjk-technique-shortcut button.jjk-si-use:enabled {
+  background: var(--jjk-si-ce); color: var(--jjk-si-bg); font-weight: 600; border-color: var(--jjk-si-ce);
+}
+.jjk-native-spellbook .jjk-technique-shortcut > button.jjk-si-star,
+.jjk-sealed-sheet .jjk-native-spellbook .jjk-technique-shortcut > button.jjk-si-star:enabled {
+  min-width: var(--jjk-si-control-h); min-height: var(--jjk-si-control-h); padding: 0; margin: 0;
+  border: 0; background: none; color: var(--jjk-si-text-muted); font-size: var(--jjk-si-fs-heading); font-weight: 400;
+}
+.jjk-native-spellbook .jjk-technique-shortcut > button.jjk-si-star[aria-pressed="true"],
+.jjk-sealed-sheet .jjk-native-spellbook .jjk-technique-shortcut > button.jjk-si-star[aria-pressed="true"]:enabled { color: var(--jjk-si-grade); }
 
 /* Narrow windows: the controls wrap under the text instead of squeezing it. */
 @container (max-width: 520px) {
   .jjk-native-spellbook .jjk-technique-shortcut { flex-wrap: wrap; }
-  .jjk-native-spellbook .jjk-technique-shortcut > div { flex: 1 1 100%; }
+  .jjk-native-spellbook .jjk-technique-shortcut > div { flex: 1 1 calc(100% - var(--jjk-si-control-h) - var(--jjk-si-space-2)); }
   .jjk-native-spellbook .jjk-si-sort { max-width: none; flex: 1 1 8rem; }
 }
 
