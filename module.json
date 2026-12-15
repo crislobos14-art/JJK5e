@@ -227,6 +227,7 @@
   "esmodules": [
     "scripts/jjk5e.js",
     "scripts/sealed-ink.mjs",
+    "scripts/sealed-ink-prefs.mjs",
     "scripts/sealed-ink-events.mjs",
     "scripts/fluid-windows.mjs",
     "scripts/jjk-identity.mjs",
@@ -263,8 +264,10 @@
     }
   },
   "styles": [
+    "styles/sealed-ink-tokens.css",
     "styles/jjk5e.css",
     "styles/sealed-ink.css",
+    "styles/sealed-ink-2.css",
     "styles/jjk-identity.css",
     "styles/jjk-fx.css"
   ],

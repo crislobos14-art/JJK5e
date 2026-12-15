@@ -1,3 +1,4 @@
+import { renderStatusStrip } from "./sealed-ink-status.mjs";
 import { enhanceActorWorkspace, enhanceNativeSpellbook, organizeNativeItems } from "./sealed-ink-workspace.mjs";
 import { enhanceCharacterCreation } from "./sealed-ink-creator.mjs";
 import { enhanceCombatInteraction } from "./sealed-ink-combat.mjs";
@@ -528,6 +529,9 @@ function renderActorOverview(root, actor, app) {
   const overview = make("section", "jjk-actor-overview");
   if (previous) overview.classList.add("settled");
   overview.setAttribute("aria-label", local("JJK controls", "Controles JJK"));
+  // Sealed Ink 2.0: compact JJK status (grade, technique, reserved CE, RCT, output, Zone, Burnout, domain).
+  const status = renderStatusStrip(actor, api);
+  if (status) overview.append(status);
   const pool = !card ? api?.findPool?.(actor) : null;
   if (pool) {
     const stats = make("div", "jjk-overview-stats");

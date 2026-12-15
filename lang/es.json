@@ -3025,6 +3025,134 @@
       "SpecialNote": "Special (decisión del DJ):",
       "Undo": "Deshacer (acción gratuita, tocándolo)",
       "Undone": "{name} recupera su forma."
+    },
+    "SealedInk2": {
+      "sheetDensity": {
+        "Name": "Sealed Ink · Densidad",
+        "Hint": "Espaciado y altura de los controles de la interfaz Sealed Ink en este ordenador."
+      },
+      "sheetTextSize": {
+        "Name": "Sealed Ink · Tamaño del texto",
+        "Hint": "Solo el texto de los paneles JJK. La escala de interfaz de Foundry sigue aplicándose."
+      },
+      "sheetContrast": {
+        "Name": "Sealed Ink · Contraste",
+        "Hint": "El contraste alto aclara el texto y los bordes y quita los rellenos translúcidos."
+      },
+      "sheetShowCosts": {
+        "Name": "Sealed Ink · Mostrar siempre los costes",
+        "Hint": "Muestra el coste de EM de cada habilidad en la lista de técnicas, no solo al pasar el ratón."
+      },
+      "sheetShowBlocked": {
+        "Name": "Sealed Ink · Mostrar habilidades no disponibles",
+        "Hint": "Lista las habilidades que ahora no puedes usar, con el motivo. Desactivado las oculta."
+      },
+      "sheetShowPortrait": {
+        "Name": "Sealed Ink · Mostrar retrato",
+        "Hint": "Muestra el retrato en el resumen JJK de la ficha."
+      },
+      "sheetShowDescriptions": {
+        "Name": "Sealed Ink · Mostrar descripciones",
+        "Hint": "Muestra una descripción breve bajo cada habilidad en la vista de tarjetas."
+      },
+      "sheetSpellView": {
+        "Name": "Sealed Ink · Vista de técnicas",
+        "Hint": "Lista compacta o tarjetas detalladas para los accesos a técnicas."
+      },
+      "sheetSpellSort": {
+        "Name": "Sealed Ink · Orden de técnicas",
+        "Hint": "Orden predeterminado de los accesos a técnicas."
+      },
+      "Choice": {
+        "normal": "Normal",
+        "compact": "Compacta",
+        "spacious": "Espaciosa",
+        "small": "Pequeño",
+        "large": "Grande",
+        "high": "Alto",
+        "list": "Lista compacta",
+        "cards": "Tarjetas detalladas",
+        "level": "Por nivel",
+        "name": "Alfabético",
+        "cost": "Por coste de EM",
+        "action": "Por tipo de acción",
+        "custom": "Personalizado (favoritas primero)"
+      },
+      "Reset": {
+        "Name": "Restablecer preferencias visuales",
+        "Label": "Restablecer",
+        "Hint": "Devuelve el diseño de interfaz, las animaciones y todas las opciones de visualización de Sealed Ink de este ordenador a sus valores predeterminados. Se conservan los favoritos y los datos de juego.",
+        "Confirm": "¿Restablecer todas las preferencias visuales de JJK5e en este ordenador? No se tocan los favoritos, las fichas ni los datos de juego.",
+        "Done": "Preferencias visuales restablecidas ({count})."
+      },
+      "Status": {
+        "Label": "Estado JJK",
+        "Grade": "Grado",
+        "Semi": "Semi",
+        "GradeDetail": "Grado de hechicero según el registro de carrera.",
+        "Technique": "Técnica",
+        "TechniqueDetail": "Técnica innata del personaje.",
+        "Pending": "EM",
+        "PendingValue": "En espera",
+        "PendingDetail": "Hay una transacción de energía maldita pendiente de confirmar; el medidor está bloqueado hasta que termine.",
+        "Reserved": "EM reservada",
+        "ReservedDetail": "Energía maldita retenida por un uso en curso, sobre el total actual.",
+        "RCT": "RCT",
+        "RCTDetail": "Reserva de curación de la técnica maldita inversa: usos restantes sobre el máximo.",
+        "Output": "Potencia",
+        "OutputValue": "Reducida {level}",
+        "OutputDetail": "Reduced Output activo.",
+        "Zone": "The Zone",
+        "ZoneDetail": "Acumulaciones activas de The Zone.",
+        "Burnout": "Burnout",
+        "BurnoutValue": "Activo",
+        "BurnoutDetail": "Technique Burnout está activo; su efecto indica qué bloquea y cuándo termina.",
+        "Domain": "Dominio",
+        "DomainValue": "Abierto",
+        "DomainDetail": "Una expansión de dominio de este personaje está abierta."
+      },
+      "Reason": {
+        "energy": "EM insuficiente",
+        "energyDetail": "Tu energía maldita no cubre este uso.",
+        "actionUsed": "Acción consumida",
+        "actionUsedDetail": "La acción que necesita ya se usó este turno.",
+        "reactionUsed": "Reacción consumida",
+        "reactionUsedDetail": "Tu reacción de esta ronda ya está gastada.",
+        "requirement": "Requisito pendiente",
+        "requirementDetail": "Al personaje le falta un rasgo que esta habilidad necesita.",
+        "level": "Nivel insuficiente",
+        "levelDetail": "Tu nivel todavía no alcanza esta habilidad.",
+        "uses": "Uso agotado",
+        "usesDetail": "La técnica copiada no tiene usos restantes.",
+        "effect": "Efecto incompatible",
+        "effectDetail": "Un efecto activo bloquea este uso.",
+        "inspiration": "Requiere inspiración",
+        "inspirationDetail": "Las mentalidades requieren inspiración y que no haya otra en curso.",
+        "fusion": "Fusión no disponible",
+        "fusionDetail": "Necesita dos almas transfiguradas guardadas (y un origen de clon para Isomer).",
+        "pachinko": "Regla del dominio",
+        "pachinkoDetail": "Las reglas de Idle Death Gamble no permiten este uso ahora.",
+        "goldenWeek": "Golden Week",
+        "goldenWeekDetail": "Golden Week bloquea este uso ahora.",
+        "detector": "Detector lleno",
+        "detectorDetail": "El detector no se puede recargar ahora.",
+        "domain": "Dominio cerrado",
+        "domainDetail": "Necesita que tu expansión de dominio esté abierta.",
+        "summon": "Límite de invocación",
+        "summonDetail": "La prueba o la capacidad de invocación no lo permiten.",
+        "unknown": "No disponible",
+        "unknownDetail": "El motor de reglas no permite este uso ahora."
+      },
+      "Book": {
+        "Sort": "Orden",
+        "View": "Vista",
+        "ViewList": "Lista",
+        "ViewCards": "Tarjetas",
+        "OnlyAvailable": "Solo disponibles",
+        "Recent": "Usadas recientemente",
+        "Favorite": "Favorita",
+        "Cost": "Coste"
+      }
     }
   }
 }

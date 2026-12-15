@@ -6,10 +6,11 @@ import assert from "node:assert/strict";
 import { enhanceCharacterCreation } from "../scripts/sealed-ink-creator.mjs";
 import { enhanceCombatInteraction } from "../scripts/sealed-ink-combat.mjs";
 import { enhanceActorWorkspace, enhanceNativeSpellbook } from "../scripts/sealed-ink-workspace.mjs";
+import { renderStatusStrip } from "../scripts/sealed-ink-status.mjs";
 // The registration harness evaluates the presentation source in a classic VM.
 // Inject the actual imported functions rather than removing their integration.
 const source = readFileSync(new URL("../scripts/sealed-ink.mjs", import.meta.url), "utf8")
-  .replace(/^import .* from "\.\/sealed-ink-(?:creator|combat|workspace)\.mjs";\r?\n/gm, "");
+  .replace(/^import .* from "\.\/sealed-ink-(?:creator|combat|workspace|status)\.mjs";\r?\n/gm, "");
 const main = readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
 
@@ -25,7 +26,7 @@ function fixture(system = "dnd5e") {
     settings: { register: (scope, key, options) => settings.set(key, options) }
   };
   runInNewContext(source, {
-    enhanceCharacterCreation, enhanceCombatInteraction, enhanceActorWorkspace, enhanceNativeSpellbook, Hooks: { once: (name, fn) => hooks.set(name, fn) }, game,
+    enhanceCharacterCreation, enhanceCombatInteraction, enhanceActorWorkspace, enhanceNativeSpellbook, renderStatusStrip, Hooks: { once: (name, fn) => hooks.set(name, fn) }, game,
     foundry: { applications: { apps: { DocumentSheetConfig: {
       registerSheet: (doc, scope, cls, opts) => registered.push({ scope, cls, opts })
     } } } },

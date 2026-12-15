@@ -1,11 +1,11 @@
 /* Sealed Ink: opt-in native sheet foundation. No global D&D style overrides. */
 .jjk-sealed-sheet {
-  --jjk-ink: #131115;
-  --jjk-card: #1c1920;
-  --jjk-bone: #eee6d5;
-  --jjk-seal: #ce1032;
-  --jjk-energy: #ad98ff;
-  --jjk-edge: #443b45;
+  --jjk-ink: var(--jjk-si-bg);
+  --jjk-card: var(--jjk-si-surface);
+  --jjk-bone: var(--jjk-si-text);
+  --jjk-seal: var(--jjk-si-seal);
+  --jjk-energy: var(--jjk-si-ce);
+  --jjk-edge: var(--jjk-si-border);
   --dnd5e-character-header-image: none;
   --dnd5e-character-body-image: none;
   --dnd5e-character-background-image: none;
@@ -23,7 +23,7 @@
   border-radius: 0;
 }
 .jjk-sealed-sheet > .window-header {
-  background: #28232b;
+  background: var(--jjk-si-raised);
   color: var(--jjk-bone);
   border-bottom: 1px solid var(--jjk-seal);
 }
@@ -98,8 +98,8 @@
 
 /* Universal scoped surfaces: preserve native form fields, data actions, and layouts. */
 .jjk-sealed-surface {
-  --jjk-ink:#131115; --jjk-card:#1c1920; --jjk-bone:#eee6d5; --jjk-seal:#ce1032;
-  --jjk-energy:#ad98ff; --jjk-edge:#443b45; --jjk-muted:#a99b8c; --jjk-gold:#d4ad36;
+  --jjk-ink:var(--jjk-si-bg); --jjk-card:var(--jjk-si-surface); --jjk-bone:var(--jjk-si-text); --jjk-seal:var(--jjk-si-seal);
+  --jjk-energy:var(--jjk-si-ce); --jjk-edge:var(--jjk-si-border); --jjk-muted:var(--jjk-si-text-muted); --jjk-gold:var(--jjk-si-grade);
   --color-text-primary:var(--jjk-bone); --color-text-dark-primary:var(--jjk-bone);
   --color-text-light-0:var(--jjk-bone); --color-border:var(--jjk-edge);
   --dnd5e-color-gold:var(--jjk-gold); --dnd5e-color-red:var(--jjk-seal);
@@ -223,7 +223,7 @@
 
 /* Client-local controls; no canvas or native tracker modifications. */
 .jjk-sealed-event-dock,.jjk-sealed-event-panel,.jjk-sealed-event-toasts {
-  --ink:#131115;--card:#1c1920;--bone:#eee6d5;--edge:#443b45;--seal:#ce1032;--energy:#ad98ff;
+  --ink:var(--jjk-si-bg);--card:var(--jjk-si-surface);--bone:var(--jjk-si-text);--edge:var(--jjk-si-border);--seal:var(--jjk-si-seal);--energy:var(--jjk-si-ce);
   color:var(--bone);font-size:12px;
 }
 .jjk-sealed-event-dock {position:fixed;bottom:calc(var(--jjk-sealed-bottom,12px) + env(safe-area-inset-bottom));right:var(--jjk-sealed-right,325px);width:auto;z-index:75;background:#28232b;border:1px solid #665660;border-left:3px solid #ce1032;padding:7px 11px;border-radius:0;}
@@ -339,10 +339,10 @@
 
 /* Unified Sealed Ink tokens — no global Foundry overrides. */
 :is(.jjk-sealed-surface,.jjk-sealed-sheet,.jjk-sealed-chat,.jjk-sealed-inline){
-  --jjk-ink:#131115;--jjk-card:#1c1920;--jjk-card-2:#28232b;--jjk-edge:#443b45;--jjk-line:#443b45;--jjk-line-2:#665861;
-  --jjk-bone:#eee6d5;--jjk-bone-2:#d9cdb8;--jjk-muted:#b1a69a;--jjk-faint:#9d9186;--jjk-seal:#ce1032;--jjk-seal-2:#ed4560;
-  --jjk-energy:#ad98ff;--jjk-ce-1:#5630d2;--jjk-ce-2:#7952e7;--jjk-ce-3:#ad98ff;--jjk-gold:#d4ad36;--jjk-ok:#eee6d5;--jjk-warn:#ed4560;
-  --jjk-r:0px;--jjk-display:"JJK Display","Arial Narrow",sans-serif;
+  --jjk-ink:var(--jjk-si-bg);--jjk-card:var(--jjk-si-surface);--jjk-card-2:var(--jjk-si-raised);--jjk-edge:var(--jjk-si-border);--jjk-line:var(--jjk-si-border);--jjk-line-2:var(--jjk-si-border-strong);
+  --jjk-bone:var(--jjk-si-text);--jjk-bone-2:var(--jjk-si-text);--jjk-muted:var(--jjk-si-text-muted);--jjk-faint:var(--jjk-si-text-muted);--jjk-seal:var(--jjk-si-seal);--jjk-seal-2:var(--jjk-si-danger);
+  --jjk-energy:var(--jjk-si-ce);--jjk-ce-1:#5630d2;--jjk-ce-2:#7952e7;--jjk-ce-3:var(--jjk-si-ce);--jjk-gold:var(--jjk-si-grade);--jjk-ok:var(--jjk-si-success);--jjk-warn:#ed4560;
+  --jjk-r:0px;--jjk-display:var(--jjk-si-font-display);
   --color-text-primary:var(--jjk-bone);--color-text-dark-primary:var(--jjk-bone);--color-border:var(--jjk-edge);
 }
 :is(.jjk-sealed-sheet,.jjk-sealed-surface) {color:var(--jjk-bone);background:var(--jjk-ink);border-radius:0;}
@@ -508,11 +508,11 @@
 /* token map is qualified with .dnd5e2 (0,2,0) to win on the root.     */
 /* ------------------------------------------------------------------ */
 :is(.jjk-sealed-sheet,.jjk-sealed-surface).dnd5e2 {
-  --jjk-ink:#131115;--jjk-card:#1c1920;--jjk-card-2:#28232b;--jjk-card-3:#302630;--jjk-edge:#443b45;--jjk-line-2:#665861;
-  --jjk-bone:#eee6d5;--jjk-bone-2:#d9cdb8;--jjk-muted:#b1a69a;--jjk-seal:#ce1032;--jjk-seal-2:#ed4560;
-  --jjk-energy:#ad98ff;--jjk-ce-1:#5630d2;--jjk-ce-2:#7952e7;--jjk-gold:#d4ad36;
-  --jjk-display:"JJK Display","Big Shoulders","Arial Narrow",sans-serif;
-  --jjk-ease:cubic-bezier(.2,.7,.2,1);
+  --jjk-ink:var(--jjk-si-bg);--jjk-card:var(--jjk-si-surface);--jjk-card-2:var(--jjk-si-raised);--jjk-card-3:var(--jjk-si-raised);--jjk-edge:var(--jjk-si-border);--jjk-line-2:var(--jjk-si-border-strong);
+  --jjk-bone:var(--jjk-si-text);--jjk-bone-2:var(--jjk-si-text);--jjk-muted:var(--jjk-si-text-muted);--jjk-seal:var(--jjk-si-seal);--jjk-seal-2:var(--jjk-si-danger);
+  --jjk-energy:var(--jjk-si-ce);--jjk-ce-1:#5630d2;--jjk-ce-2:#7952e7;--jjk-gold:var(--jjk-si-grade);
+  --jjk-display:var(--jjk-si-font-display);
+  --jjk-ease:var(--jjk-si-ease);
   --dnd5e-application-background:var(--jjk-ink);
   --dnd5e-background-card:var(--jjk-card);
   --dnd5e-background-parchment:var(--jjk-card);

@@ -1751,12 +1751,22 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   const mindset=!!flags?.mindset && activity.type==="utility" && type==="special";
   const inspired=!mindset || (actor.system.attributes?.inspiration && !MINDSET_BUSY.has(actor.uuid) &&
     !mindsetUnavailable(actor,activity.item));
-  const allowed = !!inspired && hasLevel && fusionReady && !effectGateRefusal(activity) && pachinkoAllowed(actor,activity) && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
-    && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
-    && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
-    && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
+  // Same checks, same order and same short-circuit as before; the first that fails names the reason the
+  // interface shows (Sealed Ink 2.0 availability states). allowed === (reason === null).
+  const gates = [
+    ["inspiration", () => !!inspired], ["level", () => hasLevel], ["fusion", () => fusionReady],
+    ["effect", () => !effectGateRefusal(activity)], ["pachinko", () => pachinkoAllowed(actor,activity)],
+    ["uses", () => !flags?.copied || Number(flags.copied.uses) > 0], ["requirement", () => !missing],
+    ["goldenWeek", () => !goldenWeekBlocks(actor, activity)], ["detector", () => canRefillDetector(activity)],
+    [kind === "reaction" ? "reactionUsed" : "actionUsed", () => actionGate(actor, activity, { quickened:modification === "quickened" })],
+    ["domain", () => !secondaryDomain || canUseDomainActivity(actor, activity)],
+    ["summon", () => !summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity))],
+    ["energy", () => validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy })]
+  ];
+  const reason = gates.find(([, pass]) => !pass())?.[0] ?? null;
+  const allowed = reason === null;
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
-    allowed, direct: !domain && (mindset || flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
+    allowed, reason, direct: !domain && (mindset || flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
 }
 
 async function startSunnyDay(actor, activity) {
@@ -8340,7 +8350,8 @@ Hooks.once("init", () => {
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
     openGMStart, openGMDashboard: openGMTable, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
-    techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
+    techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState,
+    careerSummary: (actor) => { const c = getCareer(actor); return { grade: c.grade, label: gradeLabel(c.grade), semi: !!c.semi }; }, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
     cleanupDomains: async () => { const n = await sweepDomainLeftovers(); await game.modules.get(MODULE_ID)?.api?.fx?.sweepBackdrops?.(); return n; }
   };

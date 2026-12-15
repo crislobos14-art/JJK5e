@@ -16,7 +16,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const CSS = ["styles/sealed-ink-tokens.css", "styles/sealed-ink.css", "styles/jjk5e.css", "styles/jjk-identity.css", "styles/jjk-fx.css"]
+const CSS = ["styles/sealed-ink-tokens.css", "styles/sealed-ink.css", "styles/sealed-ink-2.css", "styles/jjk5e.css", "styles/jjk-identity.css", "styles/jjk-fx.css"]
   .filter((p) => fs.existsSync(path.join(ROOT, p)));
 const JS = fs.readdirSync(path.join(ROOT, "scripts")).filter((f) => /\.(m?js)$/.test(f)).map((f) => "scripts/" + f);
 const TEMPLATES = fs.readdirSync(path.join(ROOT, "templates")).filter((f) => f.endsWith(".hbs")).map((f) => "templates/" + f);
