@@ -19196,8 +19196,9 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
       foundry.utils.setProperty(data, "flags.jjk5e.trialOf", judge.uuid);
       foundry.utils.setProperty(data, "flags.jjk5e.confiscation", plan.mode);
       if (plan.mode==="items") foundry.utils.setProperty(data,"flags.jjk5e.seizedItems",trialMagicItems(defendant).map(i=>i.id).filter(Boolean));
-      await defendant.createEmbeddedDocuments("ActiveEffect", [fxData(data)]).catch((err) => reportError("trial confiscation", err));
-      lines.push(`<p>${t("Trial.Confiscation")}</p><p>${t(`Trial.Confiscate.${plan.mode}`, { items: plan.items.map(esc).join(", ") })}</p>`);
+      const applied=await defendant.createEmbeddedDocuments("ActiveEffect", [fxData(data)]).catch((err) => reportError("trial confiscation", err));
+      if (!applied?.length) lines.push("<p>"+qol("Confiscation failed. GM review required.","No se aplicó la confiscación. El DJ debe revisar el fallo.")+"</p>");
+      else lines.push(`<p>${t("Trial.Confiscation")}</p><p>${t(`Trial.Confiscate.${plan.mode}`, { items: plan.items.map(esc).join(", ") })}</p>`);
     }
     if (verdict.punish.includes("death")) lines.push(`<p>${t("Trial.Death")}</p>`);
     // V.6: a conviction with Confiscation or Death Penalty spares the judge Technique Burnout; the domain then ends.
@@ -19208,14 +19209,28 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
   if (verdict.convicted && state?.open && !verdict.punish.includes("death")) await closeDomainOf(judge, "", state.openingId);
   return { evidence, tier: tier.key, judge: judgeTotal, defendant: defTotal, ...verdict };
 }
-async function trialActivity(activity) {
+const trialTargets277=new WeakMap();
+function prepareTrial277(activity,usage) {
+  if (!isTrialItem(activity?.item) || trialKind(activity)!=="trial") return;
+  const targets=[...(game.user?.targets??[])];
+  const target=targets[0]?.actor;
+  if (targets.length!==1 || !target?.uuid) {
+    ui.notifications.warn(qol("Select one defendant before the trial.","Selecciona a un solo acusado antes del juicio."));
+    return false;
+  }
+  if (usage && typeof usage==="object") trialTargets277.set(usage,{id:activity.id,judge:activity.item?.actor?.uuid??activity.actor?.uuid,target});
+}
+async function trialActivity(activity,usage) {
   const judge = activity?.actor ?? activity?.item?.actor;
   if (!judge?.isOwner || !isTrialItem(activity?.item)) return;
   const kind = trialKind(activity);
   if (!kind) return;
+  const plan=trialTargets277.get(usage);
+  if (plan && (plan.id!==activity.id || plan.judge!==judge.uuid || plan.claimed)) return;
+  if (plan) plan.claimed=true;
   const targets = [...(game.user?.targets ?? [])];
-  const target = targets[0]?.actor ?? null;
-  if (kind === "trial" && targets.length>1) {
+  const target = plan?.target ?? targets[0]?.actor ?? null;
+  if (!plan && kind === "trial" && targets.length>1) {
     ui.notifications.warn(qol("Select one defendant.","Selecciona a un solo acusado."));
     return false;
   }
@@ -19773,7 +19788,8 @@ Hooks.once("ready", () => {
   Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
     if (changes.disabled === true) return loseAmberSuppression(effect, userId);
   });
-  onHook("dnd5e.postUseActivity", (activity) => { trialActivity(activity).catch((err) => reportError("trial", err)); });
+  onHook("dnd5e.preUseActivity", prepareTrial277, {priority:-101});
+  onHook("dnd5e.postUseActivity", (activity,usage) => { trialActivity(activity,usage).catch((err) => reportError("trial", err)); });
   // "Advance to Stage N" applies the new stage through its activity: the GM removes the previous one and starts its count.
   Hooks.on("createActiveEffect", async (effect, options) => {
     if (!isActiveGM() || options?.jjk5eAmber || !amberStageOf(effect) || effect.parent?.documentName !== "Actor") return;

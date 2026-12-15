@@ -150,3 +150,16 @@ test("Comedian spends one dodge even before deletion finishes",async()=>{
   assert.equal(await hit(),42);
   assert.equal(count,1);
 });
+
+test("Deadly Sentencing requires a single defendant before spending resources",async()=>{
+  const {env,actor,j}=await world();
+  const item={actor,flags:{jjk5e:{technique:"Deadly Sentencing",domainActivity:"open",trialActivity:"trial"}}};
+  const act={actor,item,id:"trial"}, usage={};
+  const first=env.addActor({name:"First"}), second=env.addActor({name:"Second"});
+  env.game.user.targets=new Set([{actor:first},{actor:second}]);
+  assert.equal(j.prepareTrial277(act,usage),false);
+  env.game.user.targets=new Set([{actor:first}]);
+  assert.equal(j.prepareTrial277(act,usage),undefined);
+  env.game.user.targets=new Set([{actor:second}]);
+  assert.equal(j.trialTargets277.get(usage).target,first);
+});
