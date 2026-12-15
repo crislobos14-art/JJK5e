@@ -647,6 +647,10 @@
         "Name": "Domain Expansion tracking",
         "Hint": "Expanding a domain adds a 1-minute effect; when it ends Technique Burnout is applied (2 exhaustion, techniques blocked)."
       },
+      "domainCrossings": {
+        "Name": "Notify GM of domain crossings",
+        "Hint": "Show a local notification when a token enters or leaves an active domain."
+      },
       "domainSureHit": {
         "Name": "Domain sure-hit reminders",
         "Hint": "While your domain is open, technique attacks and saves post a sure-hit reminder in the chat."
@@ -2101,6 +2105,17 @@
         "domain-leftovers": {
           "Title": "Domain leftovers on scenes",
           "Detail": "{n} region(s) of closed domains are still on the map."
+        },
+        "maintenance278": {
+          "Title": "GM maintenance",
+          "actor": "Review character",
+          "domains": "Recover domains",
+          "areas": "Clear areas",
+          "summons": "Repair summons",
+          "energy": "Review CE",
+          "test": "Run tests",
+          "errors": "Session errors",
+          "hint": "Select a token to review its sheet. Domain recovery and area cleanup affect the current scene."
         },
         "effects276": {
           "ActiveGM": "Only the active GM can review and remove these effects.",

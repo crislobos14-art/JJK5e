@@ -1,4 +1,10 @@
 # Changelog
+## 2.78.0 - Dominios y mantenimiento del DJ
+- Versión acumulativa desde 2.75.6. Incluye la recuperación de EM y efectos de 2.76.0 y las mejoras de doce técnicas de 2.77.0.
+- Recupera regiones y marcadores de dominios activos al reconectar. Actualiza la geometría de los choques múltiples. Los avisos de entrada y salida se activan desde los ajustes.
+- El panel del dominio muestra la disponibilidad del impacto garantizado y la protección de Simple Domain. Se comprueba el token que recibe el daño cuando hay varias copias de un actor.
+- El panel de salud permite revisar un personaje, recuperar dominios, limpiar áreas, restablecer vínculos de invocaciones, revisar EM y ejecutar pruebas. Incluye el registro local de los últimos 40 errores capturados por el módulo.
+
 ## 2.77.0 - Automatización avanzada de técnicas
 - Deadly Sentencing bloquea las actividades de los objetos confiscados hasta que termina el efecto. Los beneficios pasivos quedan bajo revisión del DJ.
 - Ten Shadows y Vengeful Spirit Manipulation descartan referencias a tokens que ya no están en la escena. Las garras se cuentan en orden.

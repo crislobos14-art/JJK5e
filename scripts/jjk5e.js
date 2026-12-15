@@ -133,9 +133,15 @@ function folderDepth(folder, byId) {
 }
 
 /** Show an error to the user in plain words and keep the details in the console. */
+// Keep only this client's recent failures, never send stack traces to chat or world flags.
+const errors278 = [];
 function reportError(where, err) {
   console.error(`${MODULE_ID} | ${where}`, err);
   const msg = String(err?.message ?? err ?? "").split("\n")[0].slice(0, 200);
+  const last=errors278[0], now=Date.now();
+  if (last && last.action===where && last.message===msg && now-last.time<5000) { last.count++; last.time=now; }
+  else errors278.unshift({action:String(where).slice(0,120),message:msg,time:now,count:1});
+  errors278.length=Math.min(errors278.length,40);
   ui.notifications?.error?.(t("Notify.ActionFailed", { action: where, error: msg }));
 }
 
@@ -8087,12 +8093,12 @@ async function undoAutomation(actor) {
   ui.notifications.info(`${qol("Restored","Restaurados")}: ${restored}/${batch.length}`);
 }
 
-async function updateAutomation(actor, { prompt = true } = {}) {
+async function updateAutomation(actor, { prompt = true, allowUndo = true } = {}) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return 0;
   const list = await outdatedItems(actor);
   if (!list.length) {
-    if (prompt && automationUndo.has(actor.uuid)) { await undoAutomation(actor); return 0; }
+    if (prompt && allowUndo && automationUndo.has(actor.uuid)) { await undoAutomation(actor); return 0; }
     if (prompt) ui.notifications.info(t("Update.None", { name: actor.name }));
     return 0;
   }
@@ -8276,6 +8282,7 @@ Hooks.once("init", () => {
   reg("domainTracking", Boolean, true);
   reg("autoBarrierMarker", Boolean, false);
   reg("domainSureHit", Boolean, true);
+  reg("domainCrossings", Boolean, false);
   reg("autoExpire", Boolean, true);
   reg("modifierReminders", Boolean, true);
   reg("autoSelfEffects", Boolean, true);
@@ -9672,13 +9679,17 @@ Hooks.once("ready", () => {
   installCEAdapters();
   if (ceAuthorityEnabled() && !CE_ADAPTER_TARGETS.size && isActiveGM()) ui.notifications.warn(t("Notify.CEAdapterMissing"), { permanent: true });
   registerMidiHooks();
-  Object.assign(game.modules.get(MODULE_ID).api??{}, {ceDiagnostics,reconcileCE,integrationReport,recoverCEWorld,maintenance:{effectIssues:effectIssues276,reviewEffects:reviewEffects276,confirmedCancelledArea,clearAreas:clearInstantAreas274},createBarrierMarker,attackSelectedBarrier,absorbSimpleDomain,simpleDomainAt,claimFallingBlossomOffense,amplificationOutcome});
+  Object.assign(game.modules.get(MODULE_ID).api??{}, {ceDiagnostics,reconcileCE,integrationReport,recoverCEWorld,maintenance:{run:maintenance278,errors:()=>game.user?.isGM?errors278.map(x=>({...x})):[],recoverScene:recoverScene278,effectIssues:effectIssues276,reviewEffects:reviewEffects276,confirmedCancelledArea,clearAreas:clearInstantAreas274},createBarrierMarker,attackSelectedBarrier,absorbSimpleDomain,simpleDomainAt,claimFallingBlossomOffense,amplificationOutcome});
   Hooks.on("updateToken",(token,changes)=>endMovedSimpleDomain(token,changes).catch(err=>reportError("Simple Domain movement",err)));
   Hooks.on("userConnected",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   Hooks.on("updateWorldTime",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   setInterval(()=>recoverCEWorld({ all: false }).catch(err=>reportError("CE recovery",err)),30000);
   recoverCEWorld().catch(err=>reportError("CE recovery",err));
-  if (isActiveGM()) sweepDomainLeftovers().catch((err) => reportError("domain cleanup", err));
+  installDomainObservers278();
+  if (isActiveGM()) queueDomainWork(async()=>{
+    await sweepDomainLeftovers();
+    for (const scene of game.scenes??[]) if (sceneCasters278(scene).length) await restoreScene278(scene);
+  }).catch((err) => reportError("domain cleanup", err));
   if (isActiveGM()) for (const actor of game.actors ?? []) if (refinementOf(actor) >= 200) syncDomainActivation(actor).catch((err) => reportError("domain activation", err));
   if (game.user.isGM && setting("enableSummoning") && game.settings.settings?.has?.("dnd5e.allowSummoning")
     && !game.settings.get("dnd5e", "allowSummoning")) game.settings.set("dnd5e", "allowSummoning", true);
@@ -12784,11 +12795,20 @@ function simpleOrigin(options){
   if(!origin?.id||!item||!(item.flags?.jjk5e?.technique||item.type==="spell")||!activity?.target?.template?.type)return null;
   return {origin,activity,item};
 }
+function damageToken278(actor,options) {
+  const hint=options?.tokenUuid ?? options?.token?.document?.uuid ?? options?.token?.uuid ?? options?.targetUuid;
+  const docs=[...(actor?.getActiveTokens?.()??[])].map(t=>t.document??t);
+  if (typeof hint==="string" && hint.includes(".Token.")) return docs.find(d=>d.uuid===hint)??null;
+  if (options?.tokenId) return docs.find(d=>d.id===options.tokenId)??null;
+  if (docs.length===1) return docs[0];
+  const targeted=docs.filter(d=>[...(game.user?.targets??[])].some(t=>(t.document??t).uuid===d.uuid));
+  return targeted.length===1 ? targeted[0] : null;
+}
 function simpleDomainIntercept(actor,amount,options){
   if(!(amount>0)||!options||options.jjk5eSimpleDone||options.midiUndo)return true;
   const src=simpleOrigin(options);
   if(!src)return true;
-  const token=actor.getActiveTokens?.()?.[0],doc=token?.document??token;
+  const doc=damageToken278(actor,options);
   const simple=doc?simpleDomainAt(doc):null;
   if(!simple||!(Number(simple.flags.jjk5e.hp)>0))return true;
   // The GM decides how much the barrier takes (one shared record per card and barrier, whoever applies the damage).
@@ -13062,13 +13082,116 @@ function fittedTemplateDistance(scene, x, y, radius) {
   return Math.max(Math.min(feetToUnits(scene, radius), Math.floor(units * 100) / 100), Number(grid.distance) || 5);
 }
 
+// Reconnect only to a document owned by this exact opening, even if its saved ID was reused.
+function zoneFor278(scene,uuid,opening,ref) {
+  const match=d=>d?.flags?.jjk5e?.domain===uuid && d.flags.jjk5e.openingId===opening;
+  for (const [kind,docs] of [["Region",scene.regions],["MeasuredTemplate",scene.templates]]) {
+    const doc=(ref?.kind===kind && docs?.get?.(ref.id)) || null;
+    const live=match(doc)?doc:[...(docs??[])].find(match);
+    if (live) return {kind,id:live.id,...(kind==="Region"?{shape:live.shapes?.[0]?.type??ref?.shape??"circle"}:{})};
+  }
+  return null;
+}
+function sceneCasters278(scene) {
+  const unique=new Map();
+  for (const actor of [...(game.actors??[]),...[...(scene.tokens??[])].map(t=>t.actor)]) {
+    const state=actor?.flags?.jjk5e?.domainState;
+    if (actor?.uuid && state?.open && state.sceneId===scene.id) unique.set(actor.uuid,actor);
+  }
+  return [...unique.values()];
+}
+function currentOpening278(actor,state) {
+  return !!state?.openingId && state.open && actor.effects?.some(e=>e.uuid===state.openingId && liveWard(e) &&
+    (e.flags?.jjk5e?.kind==="domain" || e.flags?.jjk5e?.domainOpen));
+}
+async function restoreScene278(scene) {
+  if (!isActiveGM() || !scene?.id || game.scenes.get(scene.id)!==scene) return 0;
+  let repaired=0;
+  for (const actor of sceneCasters278(scene)) {
+    const s=getDomain(actor);
+    if (!isActiveGM() || !currentOpening278(actor,s) || ![s.x,s.y,s.radius].every(Number.isFinite) || s.radius<=0) continue;
+    try {
+      if (setting("domainZones")) {
+        const zone=zoneFor278(scene,actor.uuid,s.openingId,s.zone);
+        if (!zone || zone.id!==s.zone?.id || zone.kind!==s.zone?.kind) {
+          await GM_EXTRA.domainZone({sceneId:scene.id,actorUuid:actor.uuid,openingId:s.openingId,
+            color:"#a77fe0",name:t("Domain.Zone")+" · "+actor.name});
+          const live=getDomain(actor);
+          if (live?.openingId===s.openingId && zoneFor278(scene,actor.uuid,s.openingId,live.zone)) repaired++;
+        }
+      }
+      const now=getDomain(actor);
+      if (currentOpening278(actor,now) && now.openingId===s.openingId && setting("autoBarrierMarker") &&
+          !now.noBarrier && now.hp>0 && ![...scene.tokens].some(tk=>{
+            const f=barrierMarkerMeta(tk);return f?.actorUuid===actor.uuid && f.openingId===now.openingId;
+          }) && await ensureBarrierMarker(actor)) repaired++;
+      refreshDomainApps(actor);
+    } catch(err) { reportError("domain recovery",err); }
+  }
+  if (isActiveGM()) {
+    await syncClashZones(scene);
+    if (setting("domainZones") && openDomainsOn(scene).some(a=>currentOpening278(a,getDomain(a)))) await domainSceneFX(scene,true);
+  }
+  return repaired;
+}
+const recovering278 = new WeakMap();
+function recoverScene278(scene) {
+  if (!isActiveGM() || !scene?.id) return Promise.resolve(0);
+  if (recovering278.has(scene)) return recovering278.get(scene);
+  const work=queueDomainWork(()=>restoreScene278(scene)).finally(()=>recovering278.delete(scene));
+  recovering278.set(scene,work);
+  return work;
+}
+// preUpdateToken runs only on the initiating client. Cache the previous location on each GM client.
+const movement278 = new WeakMap();
+function rememberPosition278(token) {
+  if (token?.parent) movement278.set(token,{parent:token.parent,x:token.x,y:token.y,width:token.width,height:token.height,level:tokenLevelId(token)});
+}
+function afterDomainMove278(token,changes) {
+  if (!token?.parent || !["x","y","width","height","level","elevation","hidden"].some(k=>k in (changes??{}))) return;
+  const before=movement278.get(token);
+  rememberPosition278(token);
+  if (barrierMarkerMeta(token)) return;
+  const track=before && game.user?.isGM && setting("domainCrossings");
+  if (!track && !DOMAIN_APPS.size) return;
+  for (const actor of sceneCasters278(token.parent)) {
+    refreshDomainApps(actor);
+    if (!track) continue;
+    const s=getDomain(actor),inside=insideDomain(s,token);
+    if (insideDomain(s,before)!==inside && currentOpening278(actor,s))
+      ui.notifications.info(esc(token.name??token.actor?.name??"Token")+" "+(inside?qol("entered the domain of","entró al dominio de"):qol("left the domain of","salió del dominio de"))+" "+esc(actor.name));
+  }
+}
+function installDomainObservers278() {
+  const remember=sc=>{ if(game.user?.isGM) for (const token of sc?.tokens??[]) rememberPosition278(token); };
+  for (const sc of game.scenes??[]) remember(sc);
+  Hooks.on("createToken",rememberPosition278);
+  Hooks.on("updateToken",afterDomainMove278);
+  for (const hook of ["createToken","deleteToken","createActiveEffect","deleteActiveEffect","updateActiveEffect"]) {
+    Hooks.on(hook,()=>{for (const app of DOMAIN_APPS.values()) renderSoon(app);});
+  }
+  Hooks.on("canvasReady",canvas=>{
+    const scene=canvas?.scene;
+    remember(scene);
+    if (scene) recoverScene278(scene).catch(err=>reportError("domain canvas",err));
+  });
+  Hooks.on("userConnected",user=>{
+    if (!user?.isGM || !isActiveGM()) return;
+    for (const scene of game.scenes??[]) if (sceneCasters278(scene).length)
+      recoverScene278(scene).catch(err=>reportError("domain reconnect",err));
+  });
+}
 GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, openingId }) => {
   if (!isActiveGM()) return;
   const actor = await domainActor(actorUuid);
   const state = getDomain(actor);
   const scene = game.scenes?.get?.(sceneId);
   if (!scene || !state?.open || state.openingId !== openingId || state.sceneId !== sceneId) return;
-  if (state.zone && scene.getEmbeddedDocument?.(state.zone.kind, state.zone.id)) return;
+  const attached=zoneFor278(scene,actorUuid,openingId,state.zone);
+  if (attached) {
+    if (state.zone?.id!==attached.id || state.zone?.kind!==attached.kind) await setDomain(actor,{...state,zone:attached});
+    return;
+  }
   ({ x, y, radius } = state);
   const r = ftToPx(scene, radius);
   let zone = null;
@@ -13094,7 +13217,7 @@ GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, op
     } catch (err) { log("template failed", err); }
   }
   const latest = getDomain(actor);
-  if (zone && latest?.open && latest.openingId === openingId) {
+  if (zone && isActiveGM() && latest?.open && latest.sceneId===sceneId && latest.openingId === openingId) {
     await setDomain(actor, { ...latest, zone });
     await domainSceneFX(scene, true);
   } else if (zone) await safeDelete(scene.getEmbeddedDocument?.(zone.kind, zone.id));
@@ -13143,15 +13266,30 @@ async function syncClashZones(scene) {
   const groups = setting("domainZones") ? clashGroups(scene) : [];
   const existing = [...(scene.regions ?? [])].filter((r) => r.flags?.jjk5e?.clashZone);
   let removed = 0;
-  for (const region of existing) if (!groups.some((g) => g.key === region.flags.jjk5e.clashZone)) { await safeDelete(region); removed++; }
+  const keep=new Map();
+  for (const region of existing) {
+    const key=region.flags.jjk5e.clashZone;
+    if (!groups.some(g=>g.key===key) || keep.has(key)) {
+      await safeDelete(region);
+      removed++;
+    } else keep.set(key,region);
+  }
   const v14 = (Number(game.release?.generation) || 0) >= 14;
   for (const g of groups) {
-    if (existing.some((r) => r.flags.jjk5e.clashZone === g.key && scene.getEmbeddedDocument?.("Region", r.id))) continue;
+    const prior=keep.get(g.key);
     const r = ftToPx(scene, g.radius);
     const shape = domainFits(scene, g.x, g.y, r) ? (v14 ? "circle" : "ellipse") : "polygon";
     const data = { name: t("Domain.ClashZone"), color: CLASH_ZONE_COLOR, shapes: [domainZoneShape(scene, shape, g.x, g.y, r)],
       visibility: zoneVisibility(), flags: { jjk5e: { clashZone: g.key } } };
-    if (v14 && g.levelId) data.levels = [g.levelId];
+    if (v14) data.levels = g.levelId ? [g.levelId] : [];
+    const geometry=JSON.stringify([data.shapes,g.levelId??null]);
+    data.flags.jjk5e.clashGeometry=geometry;
+    if (prior) {
+      if (prior.flags.jjk5e.clashGeometry!==geometry && prior.update) {
+        await prior.update({shapes:data.shapes,...(v14?{levels:data.levels}:{}),"flags.jjk5e.clashGeometry":geometry});
+      }
+      continue;
+    }
     try { await scene.createEmbeddedDocuments("Region", [data]); } catch (err) { log("clash region failed", err); }
   }
   return removed;
@@ -13348,6 +13486,8 @@ async function ensureBarrierMarker(actor){
       const data={name:proxy.name,actorId:proxy.id,actorLink:true,x,y,width:1,height:1,
         texture:{src:`${ICONS}/domain.svg`},flags:{jjk5e:{barrierMarker:meta}}};
       if(state.levelId) data.level=state.levelId;
+      const live=getDomain(actor);
+      if (!isActiveGM() || !live?.open || live.openingId!==state.openingId || live.noBarrier || live.sceneId!==scene.id) { await safeDelete(proxy); return false; }
       const [marker]=await scene.createEmbeddedDocuments("Token",[data]);
       if(!marker) throw Error("No barrier marker created");
       return marker;
@@ -14613,14 +14753,18 @@ function domainHudDetails(actor, state) {
   const scene = state.sceneId && game.scenes.get(state.sceneId);
   const visible = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state,tk) &&
     (game.user.isGM || (!tk.hidden && tk.actor.isOwner)));
-  const rows = visible.map((tk) => `<li>${esc(tk.name ?? tk.actor.name)} — ${esc(domainWard(tk) ?? t("Domain.ProfileInside"))}</li>`).join("");
+  const rows = visible.filter(tk=>!barrierMarkerMeta(tk)).map(tk=>{
+    const simple=game.user.isGM ? simpleDomainAt(tk) : null;
+    const status=domainWard(tk) ?? (simple ? "Simple Domain · "+simple.flags.jjk5e.hp+" HP" : t("Domain.ProfileInside"));
+    return `<li>${esc(tk.name ?? tk.actor.name)} — ${esc(status)}</li>`;
+  }).join("");
   const effect = actor.effects?.find((e) => e.uuid === state.openingId);
   const remaining = effect?.duration?.remaining;
   const win = actor.getFlag(MODULE_ID,"domainReactionWindow");
   const counts = win?.offers?.reduce((a,o)=>(a[o.status]=(a[o.status]??0)+1,a),{}) ?? {};
   const progress = win ? `<p>${t("Domain.ProfileResponses")}: ${Object.entries(counts).map(([k,v])=>`${esc(t(`Domain.OfferStatus.${k}`))}: ${v}`).join(" · ")}</p>` : "";
   const buttons = actor.isOwner ? domainActivities(actor).map((a) => `<button type="button" data-action="activity" data-activity="${esc(a.id)}">${esc(a.name ?? a.id)}</button>`).join("") : "";
-  return `<p><strong>${t("Domain.ProfileSureHit")}:</strong> ${t(sureHitBlocked(actor) ? "Domain.ProfileBlocked" : "Domain.ProfileAvailable")}</p>
+  return `<p><strong>${t("Domain.ProfileSureHit")}:</strong> ${t(!setting("domainSureHit") || !domainOpen(actor) || sureHitBlocked(actor) ? "Domain.ProfileBlocked" : "Domain.ProfileAvailable")}</p>
     <p>${t("Domain.ProfileRemaining")}: ${state.barrierless ? "∞" : Number.isFinite(remaining) ? Math.max(0,remaining) : "—"}</p>${progress}
     ${rows ? `<p><strong>${t("Domain.ProfileParticipants")}</strong></p><ul>${rows}</ul>` : ""}
     ${buttons ? `<p><strong>${t("Domain.ProfileActivities")}</strong></p><div class="btns">${buttons}</div>` : ""}
@@ -22586,6 +22730,55 @@ onHook("dnd5e.postUseActivity", (activity) => {
 /* ---- New tokens never start knocked out: 0-HP statuses left on the actor by an earlier fight are cleared ---- */
 /** Pure: the automatic downed effects to remove from a creature that is standing again (HP above 0). */
 // Only explicitly expired module effects are eligible. A missing source alone is advisory.
+const maintenanceBusy278 = new Set();
+async function maintenance278(action) {
+  if (!isActiveGM()) { ui.notifications.warn(qol("Active GM only.","Solo el DJ activo puede ejecutar la operación.")); return false; }
+  if (maintenanceBusy278.has(action)) return false;
+  maintenanceBusy278.add(action);
+  try {
+    if (action==="test") return await game.modules.get(MODULE_ID).api.selfTest();
+    if (action==="areas") return await clearInstantAreas274();
+    if (action==="energy") {
+      await recoverCEWorld();
+      return await showIntegrationDiagnostics();
+    }
+    if (action==="summons") {
+      const issues=SUMMONS.diagnose().filter(p=>["orphanRecord","unrecorded"].includes(p.kind));
+      if (!issues.length) return ui.notifications.info(qol("No recoverable summon links.","No hay vínculos de invocación reparables."));
+      if (!await confirmDialog(t("Summon.Repair"),"<p>"+qol("Register unrecorded summons and mark missing tokens as lost? No tokens will be deleted.","¿Registrar invocaciones sin vínculo y marcar como perdidos los tokens ausentes? Se conservarán todos los tokens.")+"</p><ul>"+
+        issues.map(p=>"<li>"+esc(p.actor?.name)+" · "+esc(p.token?.name??p.entry?.name??p.entry?.id)+"</li>").join("")+"</ul>")) return false;
+      if (!isActiveGM()) return false;
+      const n=await SUMMONS.repair({deleteOrphanTokens:false});
+      ui.notifications.info(qol("Links repaired","Vínculos reparados")+" · "+n);
+      return n;
+    }
+    if (action==="domains") {
+      const scene=globalThis.canvas?.scene;
+      if (!scene?.id) return ui.notifications.warn(qol("Open a scene first.","Abre una escena primero."));
+      const n=await recoverScene278(scene);
+      if (!isActiveGM() || scene!==globalThis.canvas?.scene) return false;
+      const removed=await queueDomainWork(()=>sweepDomainLeftovers(scene));
+      ui.notifications.info(qol("Zones and markers restored","Zonas y marcadores recuperados")+" · "+n+" / "+qol("Cleaned","Retirados")+" · "+removed);
+      return true;
+    }
+    if (action==="actor") {
+      const tokens=globalThis.canvas?.tokens?.controlled??[];
+      const actor=tokens.length===1?tokens[0]?.actor:null;
+      if (!actor?.isOwner || barrierMarkerMeta(tokens[0])) return ui.notifications.warn(qol("Select one character token.","Selecciona un solo token de personaje."));
+      const list=await outdatedItems(actor);
+      const pool=findPool(actor);
+      if (!pool && !list.length) return ui.notifications.warn(qol("No CE pool or outdated activities found.","No se encontraron reservas de EM ni actividades desactualizadas."));
+      if (!await confirmDialog(esc(actor.name),"<p>"+qol("Synchronize CE from the existing pool and review outdated activities?","¿Sincronizar EM desde la reserva actual y revisar las actividades desactualizadas?")+"</p><p>"+esc(actor.name)+" · "+list.length+"</p>")) return false;
+      if (!isActiveGM() || globalThis.canvas?.tokens?.controlled?.[0]?.actor!==actor) return false;
+      if (pool && findPool(actor)===pool) await syncResource(actor);
+      if (list.length && (await outdatedItems(actor)).length) await updateAutomation(actor,{allowUndo:false});
+      ui.notifications.info(qol("Character review completed","Revisión del personaje terminada")+" · "+esc(actor.name));
+      return true;
+    }
+    return false;
+  } catch(err) { reportError("maintenance · "+action,err);return false; }
+  finally { maintenanceBusy278.delete(action); }
+}
 function effectIssue276(actor,effect) {
   const flags=effect?.flags?.jjk5e;
   if (!flags || !Object.keys(flags).length || !effect.id || effect.parent!==actor) return null;

@@ -647,6 +647,10 @@
         "Name": "Seguimiento de Expansión de Dominio",
         "Hint": "Expandir un dominio añade un efecto de 1 minuto; al terminar se aplica Technique Burnout (2 de agotamiento, técnicas bloqueadas)."
       },
+      "domainCrossings": {
+        "Name": "Avisar al DJ al cruzar un dominio",
+        "Hint": "Muestra un aviso local cuando un token entra o sale de un dominio activo."
+      },
       "domainSureHit": {
         "Name": "Avisos de acierto seguro del Dominio",
         "Hint": "Con tu dominio abierto, los ataques y salvaciones de técnica publican un aviso de acierto seguro en el chat."
@@ -2101,6 +2105,17 @@
         "domain-leftovers": {
           "Title": "Restos de dominios en las escenas",
           "Detail": "{n} región(es) de dominios ya cerrados siguen en el mapa."
+        },
+        "maintenance278": {
+          "Title": "Mantenimiento del DJ",
+          "actor": "Revisar personaje",
+          "domains": "Recuperar dominios",
+          "areas": "Limpiar áreas",
+          "summons": "Reparar invocaciones",
+          "energy": "Revisar EM",
+          "test": "Ejecutar pruebas",
+          "errors": "Errores de esta sesión",
+          "hint": "Selecciona un token para revisar su ficha. La recuperación de dominios y la limpieza de áreas afectan a la escena actual."
         },
         "effects276": {
           "ActiveGM": "Solo el DJ activo puede revisar y retirar estos efectos.",
