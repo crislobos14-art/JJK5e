@@ -848,8 +848,11 @@ Hooks.once("ready", () => {
   Hooks.on("renderTokenHUD",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
   Hooks.on("renderCompendiumDirectory",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
   Hooks.on("renderSettingsConfig",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
+  // @app-lifetime: registered once at startup, lives as long as the page.
   document.addEventListener("click", visualEvent, { passive: true });
+  // @app-lifetime: registered once at startup, lives as long as the page.
   document.addEventListener("pointermove", pointerEvent, { passive: true });
+  // @app-lifetime: registered once at startup, lives as long as the page.
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopParticles(); });
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => stopParticles());
 });

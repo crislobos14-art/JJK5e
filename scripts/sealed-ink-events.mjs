@@ -181,6 +181,7 @@ function placeSoon() { if (!placeFrame) placeFrame = window.requestAnimationFram
 /** Foundry adds and removes chat cards and core notices on its own: follow them. */
 function watchFoundryUI() {
   if (typeof MutationObserver !== "function") return;
+  // @app-lifetime: registered once at startup, lives as long as the page.
   const observer = new MutationObserver(placeSoon);
   for (const id of ["chat-notifications", "notifications", "hotbar", "players", "ui-bottom"]) {
     const node = document.getElementById(id);
@@ -627,6 +628,7 @@ Hooks.once("ready",() => {
   dock=button("",()=>panel?closePanel():open(settings("sealedEventCenter")?"events":"hud"));
   dock.className="jjk-sealed-event-dock";dock.setAttribute("aria-haspopup","dialog");document.body.append(dock);updateDock();
   Hooks.on("collapseSidebar",placeSoon);
+  // @app-lifetime: registered once at startup, lives as long as the page.
   window.addEventListener("resize",placeSoon,{passive:true});
   watchFoundryUI(); place();
   for(const a of [...game.actors,...combatants().map(c=>c.actor)]) if(visible(a)) snapshots.set(a.uuid,snapshot(a));

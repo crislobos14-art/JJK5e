@@ -9683,6 +9683,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateToken",(token,changes)=>endMovedSimpleDomain(token,changes).catch(err=>reportError("Simple Domain movement",err)));
   Hooks.on("userConnected",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   Hooks.on("updateWorldTime",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
+  // @app-lifetime: registered once at startup, lives as long as the page.
   setInterval(()=>recoverCEWorld({ all: false }).catch(err=>reportError("CE recovery",err)),30000);
   recoverCEWorld().catch(err=>reportError("CE recovery",err));
   installDomainObservers278();
@@ -20714,6 +20715,7 @@ Hooks.once("ready", () => {
   };
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in changes || "turn" in changes) return settleWindows(); });
   Hooks.on("userConnected", () => settleWindows());
+  // @app-lifetime: registered once at startup, lives as long as the page.
   setInterval(() => { settleWindows(false)?.catch?.((err) => reportError("domain recovery",err)); }, 5000);
   settleWindows();
   game.socket?.on?.(`module.${MODULE_ID}`, (msg) => {
@@ -20753,16 +20755,33 @@ function inkTables(app, element) {
   if (doc.documentName === "RollTable") root.classList.add("jjk5e-rolltable");
   markInkTables(root);
   // Journal pages can render after the sheet's hook: watch for tables that arrive later.
+  // A full re-render can replace the root: follow the new one and drop the observer of the old one.
+  if (app._jjkInkRoot !== root) disconnectInkTables(app);
   if (!app._jjkInkObserver && typeof MutationObserver === "function") {
     let queued = false;
-    app._jjkInkObserver = new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; markInkTables(root); });
+      requestAnimationFrame(() => {
+        queued = false;
+        if (app._jjkInkObserver !== observer) return;
+        if (root.isConnected) markInkTables(root);
+        else disconnectInkTables(app);
+      });
     });
-    app._jjkInkObserver.observe(root, { childList: true, subtree: true });
+    app._jjkInkObserver = observer;
+    app._jjkInkRoot = root;
+    observer.observe(root, { childList: true, subtree: true });
   }
 }
+function disconnectInkTables(app) {
+  app?._jjkInkObserver?.disconnect();
+  if (!app) return;
+  app._jjkInkObserver = null;
+  app._jjkInkRoot = null;
+}
+Hooks.on("closeApplication", disconnectInkTables);
+Hooks.on("closeApplicationV2", disconnectInkTables);
 function markInkTables(root) {
   for (const table of root.querySelectorAll("table")) {
     if (table.closest(".jjk5e-ui") || table.classList.contains("jjk-ink-table")) continue;

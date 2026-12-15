@@ -173,5 +173,6 @@ Hooks.once("ready", () => {
   });
   Hooks.on("closeApplicationV2", app => { try { const e = tracked.get(app); if (e) remember(app, e.root); detach(app); } catch { /* closing */ } });
   let queued = 0;
+  // @app-lifetime: registered once at startup, lives as long as the page.
   window.addEventListener("resize", () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; reflow(); }); }, { passive: true });
 });
