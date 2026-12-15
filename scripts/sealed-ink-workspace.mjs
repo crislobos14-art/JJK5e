@@ -80,7 +80,12 @@ function command(app,uuid,label,method,extra){
  if(typeof api()?.[method]!=="function")return null;
  return button(label,()=>ownerAction(app,uuid,a=>api()[method](a,...(extra??[]))));
 }
-function addCommands(target,app,uuid,entries){for(const [label,method,args] of entries){const b=command(app,uuid,label,method,args);if(b)target.append(b);}}
+/** Section commands share one wrapping toolbar instead of one full-width bar each. */
+function addCommands(target,app,uuid,entries){
+ const bar=el("div","jjk-workspace-commands");
+ for(const [label,method,args] of entries){const b=command(app,uuid,label,method,args);if(b)bar.append(b);}
+ if(bar.children.length)target.append(bar);
+}
 function drawEnergyControls(target,app,actor,model,engine){
  if(model.ce===null||typeof engine.promptCE!=="function")return;
  const row=el("div","jjk-workspace-entry jjk-workspace-energy");
@@ -99,11 +104,16 @@ function drawEnergyControls(target,app,actor,model,engine){
  }
  target.append(row);
 }
+/** dnd5e item type in the user's language; the raw type only when no translation exists. */
+function typeLabel(type){
+ const key=globalThis.CONFIG?.Item?.typeLabels?.[type]??"TYPES.Item."+type;
+ return type&&game.i18n?.has?.(key)?game.i18n.localize(key):(type??"");
+}
 function drawItems(target,app,actor,items,addActions){
  if(!items.length)target.append(el("p","jjk-workspace-muted",tr("No entries.","Sin entradas.")));
  for(const item of items){
   const row=el("div","jjk-workspace-entry");
-  row.append(el("span","",item.name),el("small","",item.type??""),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));
+  row.append(el("span","",item.name),el("small","",typeLabel(item.type)),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));
   addActions?.(row, item);
   target.append(row);
  }
@@ -352,10 +362,14 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
  line.dataset.favorite = String(starred);
  const inspect = button(tr("Inspect", "Consultar"), () => openDocument(app, actor.uuid, "item", row.itemId));
  inspect.setAttribute("aria-label", inspect.textContent + " · " + titleText);
- line.append(star, description, inspect);
- if (row.direct) line.append(previewToggle(actor, row, titleText));
+ // Every control after the text sits in one group: it wraps as a unit under the text in narrow windows.
+ const actions = el("span", "jjk-si-row-actions");
+ line.append(star, description, actions);
+ actions.append(inspect);
+ if (row.direct) actions.append(previewToggle(actor, row, titleText));
  if (row.domain) {
-  addCommands(line, app, actor.uuid, [[tr("Domain HUD", "Panel de dominio"), "openDomainHUD"]]);
+  const hud = command(app, actor.uuid, tr("Domain HUD", "Panel de dominio"), "openDomainHUD");
+  if (hud) actions.append(hud);
  } else if (row.direct) {
   const run = button(row.allowed ? tr("Use", "Usar") : tr("Unavailable", "No disponible"),
    event => ownerAction(app, actor.uuid, async current => {
@@ -368,7 +382,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   run.classList.add("jjk-si-use");
   run.setAttribute("aria-label", run.textContent + " · " + titleText + (why ? " · " + why.label : ""));
   if (why) run.title = why.detail;
-  line.append(run);
+  actions.append(run);
   for (const plan of row.creative ?? []) {
    let element;
    if (plan.choices?.length) {
@@ -381,7 +395,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
      element.append(option);
     }
     element.disabled = !plan.allowed || !plan.affordable;
-    line.append(element);
+    actions.append(element);
    }
    const label = element ? tr("Transmuted","Transmutada") :
     plan.key === "careful" ? tr("Careful","Cuidadosa") :
@@ -399,7 +413,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
    modified.title = !plan.affordable ? tr("Not enough energy", "Energía insuficiente") :
     plan.key === "subtle" ? tr("Omit V and S for this cast", "Omitir V y S en este lanzamiento") :
     plan.key === "distant" ? tr("Extend range for this cast", "Ampliar el alcance de este lanzamiento") : label;
-   line.append(modified);
+   actions.append(modified);
   }
  }
  return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material, ...(row.creative ?? []).map(p => game.i18n.localize("JJK5E.Creativity." + p.key))].join(" ")) };
@@ -767,15 +781,18 @@ function drawActivities(target,app,actor,s,onlyTechniques=false){
     paint();
    }));
    star.setAttribute("aria-pressed",String(selected));star.setAttribute("aria-label",tr("Toggle favorite","Alternar favorito")+" "+row.name);
-   line.append(star,up,down,button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",row.itemId)));
-   if(row.direct&&row.allowed){const run=button(tr("Use","Usar"),event=>ownerAction(app,actor.uuid,a=>useCombatActivity(a,api(),row,{event})));line.append(run);}
+   // Fixed action columns: rows with and without Use keep their buttons in the same place.
+   const actions=el("div","jjk-workspace-actions");
+   actions.append(star,up,down,button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",row.itemId)));
+   if(row.direct&&row.allowed){const run=button(tr("Use","Usar"),event=>ownerAction(app,actor.uuid,a=>useCombatActivity(a,api(),row,{event})));run.classList.add("jjk-si-use");actions.append(run);}
+   line.append(actions);
    if(!row.allowed){
     const why=reasonInfo(row);
     const note=el("small","jjk-workspace-muted jjk-si-availability",why?.label??tr("Blocked by current turn or world rules","Bloqueada por el turno actual o las reglas del mundo"));
     if(why){note.dataset.reason=why.key;note.dataset.tooltip=why.detail;}
-    line.append(note);
+    info.append(note);
    }
-   else if(!row.direct)line.append(el("small","jjk-workspace-muted",tr("Uses native trigger or Domain HUD","Requiere flujo nativo o panel de dominio")));
+   else if(!row.direct)info.append(el("small","jjk-workspace-muted jjk-workspace-route",tr("Uses native trigger or Domain HUD","Requiere flujo nativo o panel de dominio")));
    list.append(line);
   }
   if(!list.children.length)list.append(el("p","jjk-workspace-muted",tr("No matching activities.","Sin actividades coincidentes.")));

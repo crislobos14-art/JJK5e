@@ -118,6 +118,9 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  const view = () => root.querySelector(".jjk-actor-workspace");
  const section = id => view().querySelector('[data-section="' + id + '"]');
  const click = node => node.click({ preventDefault() {}, stopPropagation() {} });
+ // Section commands sit in one toolbar inside the content; other content stays a direct child.
+ const flat = node => node.children.flatMap(child => child.className === "jjk-workspace-commands" ? child.children : [child]);
+ const controls = () => flat(view().children[1]);
  assert.equal(enhanceActorWorkspace(app, root, true), true);
  assert.deepEqual(root.children, [header, body]);
  assert.equal(body.children[1], nativeTab);
@@ -137,16 +140,16 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  assert.notEqual(view(), previousView, "a reopened sheet must bind its own section and edit handlers");
  assert.equal(section("inventory").attributes.get("aria-pressed"), "true");
  await click(section("body"));
- await click(view().children[1].children.at(-1));
+ await click(controls().at(-1));
  assert.deepEqual(enginesOpened, [[actor.uuid, "body"]]);
  await click(section("technique"));
- await click(view().children[1].children.find(child => child.textContent === "Reversals"));
+ await click(controls().find(child => child.textContent === "Reversals"));
  await click(section("progression"));
- await click(view().children[1].children.find(child => child.textContent === "Avances (4)"));
- assert.ok(!view().children[1].children.some(child => child.textContent === "Registrar avances"));
+ await click(controls().find(child => child.textContent === "Avances (4)"));
+ assert.ok(!controls().some(child => child.textContent === "Registrar avances"));
  values.game.user.isGM = true;
  enhanceActorWorkspace(app, root, true);
- await click(view().children[1].children.find(child => child.textContent === "Registrar avances"));
+ await click(controls().find(child => child.textContent === "Registrar avances"));
  assert.deepEqual(enginesOpened, [[actor.uuid, "body"], [actor.uuid, "reversals"], [actor.uuid, "breakthroughs"], [actor.uuid, "record"]]);
  view().keydown({ key: "Escape", target: section("body"), preventDefault() {}, stopPropagation() {} });
  assert.equal(section("native").attributes.get("aria-pressed"), "true");
@@ -179,6 +182,6 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  assert.equal(rct.children[1].children[0].textContent, "Energía inversa");
  assert.equal(reversals.children[1].children[0].textContent, "Reversal Red");
  assert.equal(reversals.children[2].children[0].textContent, "Entropy (Reversal)");
- await click(rct.children.find(child => child.textContent === "Controles de RCT"));
+ await click(flat(rct).find(child => child.textContent === "Controles de RCT"));
  assert.deepEqual(enginesOpened.at(-1), [actor.uuid, "body"]);
 });

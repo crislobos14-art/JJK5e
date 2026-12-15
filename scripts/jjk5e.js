@@ -796,7 +796,7 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
   if (!quiet && setting("ceChat")) {
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
-    await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} CE `
+    await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} ${t("CE.Short")} `
       + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
       + (undoId ? ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" data-undo-id="${undoId}" title="${esc(t("Tools.UndoCE"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left"></i></button>` : "") + `</p>`,
     privateTo(actor));
@@ -5580,10 +5580,11 @@ async function showShortcuts() {
     .map(([id, key, mods]) => `<tr><td><kbd>${[...mods, fmt(key)].join(" + ")}</kbd></td><td>${t(`Keys.${id}`)}</td></tr>`).join("");
   const local = Object.entries(PANEL_KEYS).filter(([k]) => !/[0-9_*=]/.test(k))
     .map(([k, a]) => `<tr><td><kbd>${k.toUpperCase()}</kbd></td><td>${t(`Panel.Key.${a}`)}</td></tr>`).join("");
-  const content = `<div class="jjk-help"><h3>${t("Panel.GlobalKeys")}</h3><table>${global}</table>
+  const head = `<thead><tr><th scope="col">${t("Panel.KeyColumn")}</th><th scope="col">${t("Panel.ActionColumn")}</th></tr></thead>`;
+  const content = `<div class="jjk-help"><h3>${t("Panel.GlobalKeys")}</h3><table>${head}<tbody>${global}</tbody></table>
     <p class="notes">${t("Panel.KeysEditable")}</p>
-    <h3>${t("Panel.PanelKeys")}</h3><table>${local}<tr><td><kbd>${game.user.isGM ? "1–5" : "1–4"}</kbd></td><td>${t("Panel.Key.tabs")}</td></tr>
-    <tr><td><kbd>Shift + −/+</kbd></td><td>${t("Panel.Key.five")}</td></tr></table>
+    <h3>${t("Panel.PanelKeys")}</h3><table>${head}<tbody>${local}<tr><td><kbd>${game.user.isGM ? "1–5" : "1–4"}</kbd></td><td>${t("Panel.Key.tabs")}</td></tr>
+    <tr><td><kbd>Shift + −/+</kbd></td><td>${t("Panel.Key.five")}</td></tr></tbody></table>
     <p class="notes">${t("Keys.HudHint")}</p></div>`;
   return foundry.applications.api.DialogV2.prompt({ window: { resizable: true, title: t("Panel.Shortcuts") }, classes: ["jjk5e-ui", "jjk5e-dialog"], content, rejectClose: false,
     ok: { label: t("Common.OK") } });
@@ -8636,9 +8637,9 @@ function pointBuyContent(values, cfg) {
   const rows = ABILITY_KEYS.map((k) => {
     const label = CONFIG.DND5E?.abilities?.[k]?.label ?? k.toUpperCase();
     return `<tr data-row="${k}"><td><strong>${esc(game.i18n.localize(label))}</strong></td>
-      <td class="jjk-pb-step"><button type="button" data-pb="-" data-k="${k}" aria-label="−1">−</button>
+      <td class="jjk-pb-step"><button type="button" data-pb="-" data-k="${k}" aria-label="−1 · ${esc(game.i18n.localize(label))}">−</button>
         <input type="number" name="${k}" value="${values[k]}" min="${cfg.min}" max="${cfg.max}" step="1" aria-label="${esc(game.i18n.localize(label))}">
-        <button type="button" data-pb="+" data-k="${k}" aria-label="+1">+</button></td>
+        <button type="button" data-pb="+" data-k="${k}" aria-label="+1 · ${esc(game.i18n.localize(label))}">+</button></td>
       <td class="jjk-pb-mod" data-mod="${k}">${sgnMod(values[k])}</td>
       <td class="jjk-pb-cost" data-ability="${k}">${pointCost(values[k], cfg)}</td></tr>`;
   }).join("");
@@ -11036,9 +11037,9 @@ function addSheetStrip(app, element) {
   strip.innerHTML = `<div class="jjk-sc-head"><img src="${ICONS}/seal-ju.svg" alt=""><span>Jujutsu Kaisen</span>
       <button type="button" data-a="panel" class="jjk-sc-open" title="${t("Panel.Open")}" aria-label="${t("Panel.Open")}"><i class="fas fa-yin-yang"></i></button></div>
     ${pool ? `<div class="jjk-sc-ce ${pct <= 25 ? "low" : ""}"><span class="jjk-sc-lbl">${t("CE.Short")}</span>
-      <button type="button" data-a="ce-" title="−1" aria-label="−1">−</button>
+      <button type="button" data-a="ce-" title="${esc(t("CE.SpendOne"))}" aria-label="${esc(t("CE.SpendOne"))}">−</button>
       <strong>${value}</strong><em>/ ${max}</em>
-      <button type="button" data-a="ce+" title="+1" aria-label="+1">+</button>
+      <button type="button" data-a="ce+" title="${esc(t("CE.RegainOne"))}" aria-label="${esc(t("CE.RegainOne"))}">+</button>
       <div class="jjk-bar"><div class="fill" style="width:${pct}%"></div></div></div>` : ""}
     <div class="jjk-sc-chips">
       <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}">${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>

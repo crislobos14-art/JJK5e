@@ -399,6 +399,8 @@ function renderLinks(app, root, actor, sealed) {
   };
   if (actor.type === "npc") {
     if (!api?.findPool?.(actor) && !actor.token?.flags?.jjk5e?.summonedBy && !actor.token?.flags?.dnd5e?.summon?.origin && !actor.flags?.dnd5e?.summon?.origin) return;
+    // The energy meter's gear already opens this panel; a second button with the same name would repeat it.
+    if (root.querySelector('[data-jjk-ce="panel"]')) return;
     if (api?.openPanel) section.append(button(local("Open JJK controls", "Abrir controles JJK"), () => { if (actor.isOwner) api.openPanel(actor); }));
   } else {
     const items = new Set([...actor.items].map(item => item.uuid));

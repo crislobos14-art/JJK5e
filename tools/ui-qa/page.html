@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><base href="/"><title>JJK5e UI QA</title>
+<link rel="stylesheet" href="/fa/css/all.min.css">
+<style>
+/* Stand-in for Foundry core: dark window chrome and the system font stack only. */
+:root { color-scheme: dark; font-size: 14px; }
+body { margin: 0; padding: 12px; background: #1b1b22; color: #ddd; font-family: Signika, "Segoe UI", Arial, sans-serif; }
+.application { position: relative; display: flex; flex-direction: column; background: #22232b; border: 1px solid #000; margin: 0 0 16px; overflow: hidden; }
+.window-header { height: 30px; display: flex; align-items: center; padding: 0 8px; background: #111; }
+.window-title { flex: 1; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.window-content { flex: 1; overflow: auto; padding: 8px; }
+nav.tabs { display: flex; gap: 4px; }
+.tab { display: none; } .tab.active { display: block; }
+button { font: inherit; }
+.form-footer { display: flex; gap: 8px; margin-top: 8px; } .form-footer > button { flex: 1; }
+/* dnd5e 6 sheet frame: sidebar card beside the tab body (geometry only). */
+.sheet-body .main-content { display: grid; grid-template-columns: var(--dnd5e-sheet-sidebar-width, 220px) minmax(0, 1fr); gap: 8px; }
+.sheet-body .main-content > .sidebar { min-width: 0; }
+.sheet-body .main-content > .sidebar .card { padding: 6px; background: #2a2a33; }
+</style>
+<script>window.STYLES = [];</script>
+</head><body><div id="stage"></div>
+<script type="module" src="/modules/jjk5e/tools/ui-qa/qa-page.mjs"></script>
+</body></html>

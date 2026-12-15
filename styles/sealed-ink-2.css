@@ -87,8 +87,7 @@ body[data-jjk-si-costs="false"] .jjk-native-spellbook .jjk-technique-shortcut:is
 }
 .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut[hidden] { display: none; }
 .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > div { flex: 1 1 calc(100% - var(--jjk-si-control-h) - var(--jjk-si-space-1)); }
-.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > button:not(.jjk-si-star),
-.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > select { order: 2; }
+.jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcut > .jjk-si-row-actions { order: 2; flex: 1 1 100%; justify-content: flex-start; }
 .jjk-native-spellbook[data-view="cards"] .jjk-si-use { flex: 1 0 auto; }
 @container (max-width: 760px) { .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts[open] { --jjk-si-cards: 2; } }
 @container (max-width: 480px) { .jjk-native-spellbook[data-view="cards"] .jjk-technique-shortcuts[open] { --jjk-si-cards: 1; } }
@@ -112,6 +111,8 @@ body[data-jjk-si-costs="false"] .jjk-native-spellbook .jjk-technique-shortcut:is
 @container (max-width: 520px) {
   .jjk-native-spellbook .jjk-technique-shortcut { flex-wrap: wrap; }
   .jjk-native-spellbook .jjk-technique-shortcut > div { flex: 1 1 calc(100% - var(--jjk-si-control-h) - var(--jjk-si-space-2)); }
+  .jjk-native-spellbook .jjk-technique-shortcut > .jjk-si-row-actions { flex: 1 1 100%; }
+  .jjk-native-spellbook .jjk-spell-filters input[type="search"], .jjk-native-spellbook .jjk-spell-filters input:not([type]) { flex: 1 1 100%; }
   .jjk-native-spellbook .jjk-si-sort { max-width: none; flex: 1 1 8rem; }
 }
 
@@ -178,3 +179,36 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-native-spellbook .jjk-si-preview dt { color: var(--jjk-si-text-muted); }
 .jjk-native-spellbook .jjk-si-preview dd { margin: 0; color: var(--jjk-si-text); font-variant-numeric: tabular-nums; }
 .jjk-native-spellbook .jjk-si-preview .jjk-si-preview-hint { grid-column: 1 / -1; color: var(--jjk-si-text-muted); font-style: italic; }
+
+/* ---------------------------------------------------------------- workspace lists (UI pass) */
+.jjk-actor-workspace .jjk-workspace-commands { display: flex; flex-wrap: wrap; gap: var(--jjk-si-space-1); }
+.jjk-actor-workspace .jjk-workspace-commands > button { flex: 1 1 10rem; min-height: 28px; }
+.jjk-actor-workspace .jjk-workspace-entry .jjk-workspace-action-label { flex: 1 1 12rem; min-width: 0; display: grid; gap: 2px; }
+.jjk-actor-workspace .jjk-workspace-action-label .jjk-si-availability,
+.jjk-actor-workspace .jjk-workspace-action-label .jjk-workspace-route { justify-self: start; }
+.jjk-actor-workspace .jjk-workspace-actions {
+  display: grid; grid-template-columns: repeat(3, 26px) auto 4.5rem; gap: 4px; align-items: center; margin-inline-start: auto;
+}
+.jjk-actor-workspace .jjk-workspace-actions > button { min-width: 26px; min-height: 26px; justify-content: center; text-align: center; }
+.jjk-actor-workspace .jjk-workspace-actions > .jjk-si-use { width: 100%; }
+.jjk-actor-workspace .jjk-workspace-entry > button { min-width: 26px; min-height: 26px; }
+.jjk-actor-workspace .jjk-workspace-actions > .jjk-si-use:enabled {
+  background: var(--jjk-si-ce); border-color: var(--jjk-si-ce); color: var(--jjk-si-bg); font-weight: 650;
+}
+.jjk-actor-workspace .jjk-workspace-actions > .jjk-si-use:enabled:hover { background: var(--jjk-si-text); border-color: var(--jjk-si-text); }
+/* Book header buttons reach the 24 px minimum target. */
+.jjk-native-spellbook .jjk-book-head button { min-height: max(1.55rem, 24px); }
+/* Energy meter steps and NPC quick chips: same glyph, 24 px hit area. */
+.jjk-ce-group .jjk-ce-steps > button, .jjk-npc-quick button.unbutton { min-width: 24px; min-height: 24px; display: inline-grid; place-items: center; }
+.jjk-npc-quick .jjk-npc-chip { min-height: 24px; }
+
+/* Row actions: Inspect, Preview, Use and modified casts as one group, kept to the end of the row. */
+.jjk-native-spellbook .jjk-technique-shortcut > .jjk-si-row-actions {
+  display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: var(--jjk-si-space-1); justify-content: flex-end; align-items: center; min-width: 0;
+}
+.jjk-sealed-sheet .jjk-native-spellbook .jjk-si-row-actions > button + button { margin-inline-start: 0; }
+.jjk-native-spellbook .jjk-si-row-actions > select { max-width: 100%; }
+.jjk-native-spellbook .jjk-spell-filters input { flex: 1 1 12rem; min-width: 0; }
+/* GM grant shortcut at the top of the native Features tab. */
+.tab[data-tab="features"] > .jjk-gm-grant { display: inline-flex; align-items: center; width: auto; min-height: 28px; margin-block-end: var(--jjk-si-space-2); padding-inline: var(--jjk-si-space-3); }
+.jjk-native-spellbook .jjk-workspace-commands { display: flex; flex-wrap: wrap; gap: var(--jjk-si-space-1); padding: var(--jjk-si-space-1) .35rem; }
