@@ -336,3 +336,5 @@ La oferta de deshacer EM usa la misma validación en ficha, menú, chat y panel 
 - 2026-12-15 (2.75.6) Con Midi activo, la limpieza automática espera al final del flujo. Sin Midi, el GM comprueba de nuevo el origen y la actividad antes de retirar una región. Ambas rutas respetan el ajuste de segundos y el valor cero. Los medidores comparten el reconocimiento de cambios anidados y rutas con puntos.
 
 - 2026-12-15 (2.76.0) Cada cancelación requiere confirmación y coincidencia de tarjeta y actividad. Un origen ausente es un aviso. Solo el DJ activo puede retirar efectos marcados como vencidos tras seleccionarlos y revalidarlos. La recuperación completa incluye actores de escenas inactivas aunque coincida con una revisión periódica.
+
+- 2026-12-15 (2.77.0) Automatización avanzada sobre 2.76.0. Confiscation guarda identificadores de objetos sin borrar inventario. El DJ revisa beneficios pasivos. Las entradas de invocación antiguas o de escenas inaccesibles conservan su estado. La identidad de combate distingue rondas iguales en encuentros distintos.

@@ -40,7 +40,11 @@ test("Liquid Metal affects only the selected item until one minute has elapsed",
   const a=act("Liquid Metal","QAL2FXDt3LBc2P1d");
   game.time={worldTime:30};
   assert.equal(j.sixGateV6(actor,a,{scaling:4}),false);
-  await j.commitSixV6(actor,a,{scaling:2,jjkSix:{weapon:"blade"}});
+  const use=()=>j.commitSixV6(actor,a,{scaling:2,jjkSix:{weapon:"blade"}});
+  await use();
+  assert.equal(j.liquidStepsV6(actor,{id:"blade"}),0);
+  await actor.createEmbeddedDocuments("Item",[{_id:"blade",name:"Selected item",type:"weapon"}],{keepId:true});
+  await use();
   assert.equal(j.liquidStepsV6(actor,{id:"blade"}),3);
   assert.equal(j.liquidStepsV6(actor,{id:"other"}),0);
   assert.deepEqual([1,2,3,4].map(n=>j.metalDiceV6("1d8 + 4",n)),["1d10 + 4","1d12 + 4","2d6 + 4","2d8 + 4"]);

@@ -2739,7 +2739,7 @@ function cloneSourceToken(actor, scene, sourceId = null) {
     const ownClone = selected && isCombatClone(selected.flags?.[MODULE_ID]) && selected.flags[MODULE_ID].cloneOrigin === actor.uuid;
     return matches(selected) || ownClone ? selected : null;
   }
-  const controlled = canvas?.scene?.id === scene.id && canvas.tokens?.controlled?.find(tk => matches(tk.document));
+  const controlled = canvas?.scene?.id === scene.id && canvas?.tokens?.controlled?.find(tk => matches(tk.document));
   return controlled?.document ?? scene.tokens.find(matches) ?? null;
 }
 
@@ -6446,7 +6446,7 @@ function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) 
  * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
  */
 function validFusionSelection269(plan, activity, live, checkTime = true) {
-  if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) ||
+  if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) || !plan.ids.every(id=>typeof id==="string" && id.length>0) ||
       plan.ids.length !== plan.n || plan.n < 2 || new Set(plan.ids).size !== plan.n) return false;
   const age=Date.now()-Number(plan.at);
   if (checkTime && !(age>=0 && age<60000)) return false;
@@ -18221,7 +18221,7 @@ function gardenCopyProfiles(actor) {
 function gardenCopyWindow(actor) {
   const token = ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
   const turn = token && actionTurn(actor);
-  if (!turn || activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return null;
+  if (!turn || activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.activityId === TEN_SHADOWS_ABYSS && summonPresent277(entry))) return null;
   const last = actor.getFlag(MODULE_ID, "gardenCopyTurn");
   const opening = getDomain(actor).openingId;
   return { token, turn: turn.key, opening, available: Math.max(0, ceMod(actor) - (last?.turn === turn.key ? last.count : 0)) };
@@ -18510,7 +18510,7 @@ function abyssUsePlan(actor, activity, usage) {
 
 function abyssAvailable(actor, limited = [], ownRegistration = null) {
   const active = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
-    entry.activityId === TEN_SHADOWS_ABYSS && (!ownRegistration || entry.abyss?.use !== ownRegistration));
+    entry.activityId === TEN_SHADOWS_ABYSS && summonPresent277(entry) && (!ownRegistration || entry.abyss?.use !== ownRegistration));
   const remaining = (Number(actor.system?.attributes?.prof) || 0) - active.length;
   return Math.max(0, Math.min(remaining, ...limited.map(key =>
     2 - active.filter(entry => entry.abyss?.sources?.includes(key)).length)));
@@ -24153,6 +24153,8 @@ function eventReady237(actor,event) {
   return (game.time?.worldTime??0)>=event.time+6*event.rounds;
 }
 function sixGateV6(actor,act,usage) {
+  if (itemSeized277(actor,act?.item)) return false;
+  if (act?.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon && actor?.items?.get?.(usage.jjkSix.weapon)?.type!=="weapon") return false;
   if (actor && partialClaw237(act) && (hasManifestedSpirit(actor) || clawCount237(actor)>=clawLimit237(actor))) return false;
   if (actor && act?.id==="YgXQZUcwA6N7kZuc" && actor.effects?.some?.(e=>e.flags?.jjk5e?.voidStepsInvisible && liveWard(e))) return false;
   if (actor && !pachinkoAllowed(actor,act)) return false;

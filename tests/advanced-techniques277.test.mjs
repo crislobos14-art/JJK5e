@@ -26,7 +26,9 @@ test("Idle Death Gamble pays once for a repeated turn and ignores a suppressed J
 
 test("Amber advances only once on overlapping updates and counts a different combat",async()=>{
   const {actor,combat,effect,j}=await world();
-  const stage=await effect({amberStage:1,amberRounds:0,amberRound:3,amberCombat:"old"});
+  combat.id="old";
+  const stage=await effect({amberStage:1});
+  combat.id="new";
   await Promise.all([j.advanceAmber(combat),j.advanceAmber(combat)]);
   assert.equal(stage.flags.jjk5e.amberRounds,1);
   await j.advanceAmber(combat);
@@ -75,7 +77,7 @@ test("Construction rejects fractional Liquid Metal and limits duration",async()=
   const use=scaling=>j.commitSixV6(actor,{id:"QAL2FXDt3LBc2P1d"},{scaling,jjkSix:{weapon:weapon.id}});
   await use(1.5);assert.equal(j.liquidStepsV6(actor,weapon),0);
   await use(3);assert.equal(j.liquidStepsV6(actor,weapon),4);
-  env.game.time.worldTime+=60;
+  env.game.time={worldTime:60};
   assert.equal(j.liquidStepsV6(actor,weapon),0);
 });
 
@@ -127,7 +129,7 @@ test("Cursed Spirit Manipulation serializes deployment of the same spirit",async
   const tokens=new env.game.actors.constructor();
   tokens.set("source",{actorId:actor.id,actorLink:true,x:0,y:0,width:1,height:1});
   let created=0;
-  env.game.scenes.set("s",{tokens,createEmbeddedDocuments:async()=>{created++;return [{}];}});
+  env.game.scenes.set("s",{id:"s",tokens,createEmbeddedDocuments:async()=>{created++;return [{}];}});
   copy.getTokenDocument=async()=>({toObject:()=>({})});
   const request={actorUuid:actor.uuid,id:copy.id,sceneId:"s"};
   const results=await Promise.all([j.GM_EXTRA.deploySpirit(request),j.GM_EXTRA.deploySpirit(request)]);
