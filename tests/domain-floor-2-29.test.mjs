@@ -153,7 +153,8 @@ test("sweep removes an orphan floor and pre-2.29.4 cracks on their own scene", a
   const names = [fx.floorName("lost", "core"), "jjk5e-domain-clash-legacy", fx.floorName("kept", "wall"), "other-module-effect"];
   globalThis.Sequencer.EffectManager.getEffects = (filter) => {
     assert.equal(filter.sceneId, scene.id);
-    return names.map((name) => ({ data: { name } }));
+    // Sequencer returns the viewed scene's effects whatever sceneId is asked: another scene's lost floor stays.
+    return [...names.map((name) => ({ data: { name, sceneId: scene.id } })), { data: { name: fx.floorName("lost", "wave"), sceneId: "viewed" } }];
   };
   await fx.sweepBackdrops([scene]);
   assert.deepEqual(ended, names.slice(0, 2).map((name) => ({ sceneId: scene.id, name })));

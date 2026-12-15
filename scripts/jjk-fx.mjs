@@ -492,6 +492,13 @@ export function onLedgerUpdate(actor, changes) {
   shakeScreen("domain", actor);
   if (isActiveGM()) play("rise", firstToken(actor), { color: "#d4ac4f", scale: 2.2 });
 }
+/** Sequencer's tint() takes a string or a number; a Foundry 14 document color is a Color object. */
+function cssColor(color, fallback) {
+  if (typeof color === "string" && color) return color;
+  if (typeof color === "number" && Number.isFinite(color)) return color;
+  return typeof color?.css === "string" && color.css ? color.css : fallback;
+}
+
 export function onBarrierRegion(region) {
   const id = region?.flags?.[ID]?.barrierId;
   const scene = region?.parent;
@@ -503,7 +510,7 @@ export function onBarrierRegion(region) {
   if (!area) return;
   const seq = new globalThis.Sequence();
   const at = { x: area.x, y: area.y };
-  const eff = seq.effect().file(effectFile("frames")).atLocation(at).size(area.r * 2).tint(region.color ?? "#a77fe0")
+  const eff = seq.effect().file(effectFile("frames")).atLocation(at).size(area.r * 2).tint(cssColor(region.color, "#a77fe0"))
     .name(`jjk5e-barrier-raise-${id}`).opacity(0.68).belowTokens().fadeIn(140).fadeOut(400).duration(1250);
   eff.mask?.(region);
   if (levels.length) eff.onLevels?.(levels);
@@ -885,7 +892,8 @@ async function sweepFloors(scene) {
   let effects = [];
   try { effects = mgr.getEffects({ sceneId: scene.id }) ?? []; } catch { return; }
   const stale = [];
-  for (const e of effects) {
+  // Sequencer's getEffects ignores sceneId and returns the viewed scene's effects: judge only this scene's own.
+  for (const e of effects.filter((x) => x?.data?.sceneId === scene.id)) {
     const name = String(e?.data?.name ?? e?.name ?? "");
     const floor = /^jjk5e-domain-floor-(.+)-(?:core|wall|wave)$/.exec(name);
     if (floor && !zoneExists(scene, floor[1])) stale.push(name);

@@ -31,7 +31,9 @@ export function tokyoCalendar(base) {
 
 const dateSlots = ["hudDate","miniCalHeader","bigCalHeader","bigCalWeekHeader","bigCalYearHeader","bigCalYearLabel","timekeeperDate","chatTimestamp","noteViewerDate","cinematicDate"];
 const idOf = calendar => calendar?.metadata?.id ?? calendar?.id;
-const sameDay = (a,b) => a && a.year===b.year && a.month===b.month && a.day===b.day;
+// Calendaria's public API returns one-based month/day; older releases may hand back the stored zero-based shape.
+const publicDay = (d) => d && d.day==null && d.dayOfMonth!=null ? {...d, month:d.month+1, day:d.dayOfMonth+1} : d;
+const sameDay = (a,b) => { a=publicDay(a); return !!a && a.year===b.year && a.month===b.month && a.day===b.day; };
 
 export function tokyoDisplayPatch(formats) {
   if (!formats || typeof formats!=="object") return null;
@@ -192,6 +194,11 @@ export async function applyTable() {
     const status = [["Calendaria",installed],["Beneos + Token Magic",beneos],["Splatter",on("splatter")],
       ["BG3 HUD",on("bg3-hud-core") && on("bg3-hud-dnd5e")],["Midi-QOL",on("midi-qol")]];
     ui.notifications.info(status.map(([name,ok]) => name + (ok ? " ✓" : " —")).join(" · "));
+  } catch (err) {
+    // installTokyo throws when Calendaria refuses the start date; tell the GM instead of an unhandled rejection.
+    console.error("jjk5e | Tokyo table", err);
+    ui.notifications.warn(game.i18n.localize("JJK5E.Table.CalendarUnavailable"));
+    return false;
   } finally { busy = false; }
 }
 

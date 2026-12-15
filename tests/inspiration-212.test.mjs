@@ -379,3 +379,11 @@ test("Balanced stops applying at 60 seconds even without a separate effect clean
   j.applyBalanced(check,a);
   assert.equal(check.disadvantage,true);
 });
+
+test("A native damage update that also carries other fields is left to dnd5e, untouched",async()=>{
+  const {a,use,Hooks}=await table("Exceptional");
+  assert.ok(await use());
+  const updates={"system.attributes.hp.value":5,"system.attributes.hp.temp":0,"system.attributes.hp.tempmax":0,
+    "system.attributes.death.success":0};
+  assert.notEqual(Hooks.call("dnd5e.preApplyDamage",a,7,updates,{}),false);
+});

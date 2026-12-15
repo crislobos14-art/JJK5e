@@ -330,3 +330,5 @@ En 2.75.3 solo el DJ activo repara el calendario al iniciar y únicamente si Tok
 ## Controles y tablas · [#231](https://github.com/crislobos14-art/JJK5e/issues/231)
 
 La oferta de deshacer EM usa la misma validación en ficha, menú, chat y panel del GM. Al confirmar, se conserva el identificador del cambio seleccionado. Las tablas de combate conservan sus controles en una fila. El ajuste de tablas vuelve a observar la raíz de la aplicación después de un cambio de ventana y omite mutaciones ajenas a tablas.
+- 2026-12-14 (2.75.5): Prisa usa la posición registrada si el combatiente sale; el daño nativo con claves ajenas a PG no se intercepta; las notas de Calendaria se comparan en ambos formatos de fecha.
+- 2026-12-15 (2.75.5): las áreas de técnica se borran a los 5 s (ajustable) salvo concentración, comportamientos de región y regiones propias; la ventaja con Midi 14.7 va en preAttackRollConfig.

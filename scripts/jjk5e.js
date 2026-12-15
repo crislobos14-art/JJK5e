@@ -2812,7 +2812,8 @@ async function createCombatClone(actor, quantity, { scene, source, body, energy,
   const tokenData = {
     // Performance: every token with vision is a vision source for its owners (walls, fog, Levels) and every light
     // is redrawn with them. A combat clone sees with you and gives no light; only the Body Clone keeps its senses.
-    sight: { enabled: !!body }, light: { dim: 0, bright: 0 }, ...(!body && { detectionModes: [] }),
+    // No detectionModes key: Foundry 14 stores them as an object keyed by mode, and with sight off a clone uses none.
+    sight: { enabled: !!body }, light: { dim: 0, bright: 0 },
     actorLink: false, width: source.width, height: source.height, rotation: source.rotation,
     elevation: source.elevation, disposition: source.disposition, hidden: source.hidden,
     ...(source.levels?.size ? { levels: [...source.levels] } : {}),
@@ -8921,7 +8922,10 @@ function themeFile(theme, slot, item) {
 function aaHandles(item, activity = null) {
   if (!game.modules.get("autoanimations")?.active || !item) return false;
   if (aaShouldDefer({ item, activity, enabled: setting("jjkAnimationsFirst") !== false })) return false;
-  if (aaCustomized(activity?.flags?.autoanimations)) return true;
+  // Automated Animations' order (findAnimation.js): an activity or item turned off there plays nothing from AA.
+  const actFlags = activity?.flags?.autoanimations;
+  if (actFlags?.killAnim || actFlags?.isEnabled === false) return false;
+  if (aaCustomized(actFlags)) return true;
   const flags = item.flags?.autoanimations;
   if (flags?.killAnim || flags?.isEnabled === false) return false;
   if (aaCustomized(flags) || (flags?.isEnabled && flags?.isCustomized)) return true;
@@ -8930,10 +8934,13 @@ function aaHandles(item, activity = null) {
     const rinse = (n) => String(n ?? "").replace(/\s+/g, "").toLowerCase();
     const menus = ["melee", "range", "ontoken", "templatefx", "aura", "preset"]
       .flatMap((k) => { try { return game.settings.get("autoanimations", `aaAutorec-${k}`) ?? []; } catch { return []; } });
-    const name = item.name ?? "";
-    const rinsed = rinse(name);
-    return menus.some((m) => m?.label && (m.advanced?.exactMatch ? m.label === name
-      : rinsed.includes(rinse(m.label)) && !(m.advanced?.excludedTerms ?? []).some((x) => rinsed.includes(rinse(x)))));
+    // AA searches the activity name first, then the item name; empty excluded terms never exclude.
+    const matches = (name) => {
+      const rinsed = rinse(name);
+      return !!rinsed && menus.some((m) => m?.label && (m.advanced?.exactMatch ? m.label === name
+        : rinsed.includes(rinse(m.label)) && !(m.advanced?.excludedTerms ?? []).some((x) => rinse(x) && rinsed.includes(rinse(x)))));
+    };
+    return [activity?.name, item.name].filter(Boolean).some((name) => matches(String(name)));
   } catch { return !!flags?.isEnabled; }
 }
 
@@ -9349,6 +9356,11 @@ function registerMidiHooks() {
   });
   Hooks.on("midi-qol.preAttackRoll", workflow => {
     if(!midiCEGuard(workflow)) return false;
+  });
+  // Midi 14.7 rebuilds attack advantage (checkAttackAdvantage resets its tracker) right after preAttackRoll;
+  // advantage given here, in preAttackRollConfig, is what reaches the roll.
+  Hooks.on("midi-qol.preAttackRollConfig", workflow => {
+    if(!midiCEGuard(workflow)) return false;
     const actor = workflow.actor;
     if (omenAttackAdvantage(actor, workflow.targets)) workflow.advantage = true;
     if ((workflow?.activity?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(workflow?.activity?.id)) workflow.advantage = true;
@@ -9380,7 +9392,8 @@ function registerMidiHooks() {
     try {
       if (!midiCEGuard(hitCheck?.workflow)||!sureHit(hitCheck?.workflow, hitCheck?.target ?? hitCheck?.token)) return;
       hitCheck.isHit = true;
-      if ("isHitEC" in hitCheck) hitCheck.isHitEC = true;
+      // A sure hit is a full hit: with Challenge Mode Armor an EC hit would scale the damage down.
+      if ("isHitEC" in hitCheck) hitCheck.isHitEC = false;
     } catch (err) { console.error(`${MODULE_ID} | midi sure-hit`, err); }
   });
   // Older Midi builds without that hook: force the hit list afterwards.
@@ -9389,7 +9402,9 @@ function registerMidiHooks() {
       if (!workflow||!midiCEGuard(workflow)) return;
       excludeDomainWardedTargets(workflow);
       const eligible = [...(workflow.targets ?? [])].filter((t) => sureHit(workflow, t));
-      if (eligible.length) workflow.hitTargets = new Set([...(workflow.hitTargets ?? []), ...eligible]);
+      // Add in place: rebuilding from the iterator would drop hit targets with no canvas token (another scene or level).
+      if (eligible.length && typeof workflow.hitTargets?.add === "function") for (const t of eligible) workflow.hitTargets.add(t);
+      else if (eligible.length) workflow.hitTargets = new Set([...(workflow.hitTargets ?? []), ...eligible]);
     }
     catch (err) { console.error(`${MODULE_ID} | midi sure-hit`, err); }
   });
@@ -12449,7 +12464,8 @@ Hooks.once("ready", () => {
     setTimeout(() => Hooks.off("createMeasuredTemplate", id), 120000);
   });
   // Midi adds the template's tokens after the preamble (template placement), so filter at every stage that reads targets.
-  for (const stage of ["preambleComplete", "templatePlaced", "preValidateRoll", "preCheckSaves", "postCheckSaves", "preDamageRoll", "preApplyDynamicEffects"]) {
+  // Midi state hooks are midi-qol.pre<State> / post<State>; the bare names are kept for older builds.
+  for (const stage of ["prePreambleComplete", "postTemplatePlaced", "preAoETargetConfirmation", "preambleComplete", "templatePlaced", "preValidateRoll", "preCheckSaves", "postCheckSaves", "preDamageRoll", "preApplyDynamicEffects"]) {
     Hooks.on(`midi-qol.${stage}`, (workflow) => { try { midiDropCaster(workflow); } catch (err) { reportError("area targets", err); } });
   }
   Hooks.once("ready", () => {
@@ -14809,6 +14825,42 @@ async function createCurse(opts = {}) {
   return actor;
 }
 
+/* ---- Leftover areas of technique uses ---- */
+// A JJK technique's area (dnd5e or Midi-QOL region) is removed a few seconds after the use, once animations have read it.
+// Kept: concentration areas (flags.dnd5e.dependentOn), areas with region behaviours (they do something while you stand
+// in them) and the module's own regions (domains, barriers, markers).
+const AREA_SWEEP = new Map();
+function techniqueAreaItem(region) {
+  const uuid = region?.flags?.dnd5e?.activity;
+  if (!uuid || typeof uuid !== "string") return null;
+  let activity = null;
+  try { activity = fromUuidSync(uuid, { strict: false }); } catch { activity = null; }
+  let item = activity?.item ?? null;
+  if (!item) { try { item = fromUuidSync(uuid.split(".Activity.")[0], { strict: false }); } catch { item = null; } }
+  return item?.flags?.jjk5e ? item : null;
+}
+function areaSweepable(region) {
+  if (!region || region.flags?.jjk5e) return false;
+  if (region.flags?.dnd5e?.dependentOn) return false;
+  if ((region.behaviors?.size ?? region.behaviors?.length ?? 0) > 0) return false;
+  return !!techniqueAreaItem(region);
+}
+function scheduleAreaSweep(region) {
+  const seconds = Number(setting("techniqueAreaCleanup"));
+  if (!isActiveGM() || !(seconds > 0) || !region?.uuid || AREA_SWEEP.has(region.uuid)) return false;
+  if (!techniqueAreaItem(region)) return false;
+  AREA_SWEEP.set(region.uuid, setTimeout(async () => {
+    AREA_SWEEP.delete(region.uuid);
+    // Re-read: concentration links and Midi's behaviours arrive after creation.
+    const live = region.parent?.regions?.get?.(region.id);
+    if (!live || !areaSweepable(live)) return;
+    try { await live.delete(); } catch (err) { reportError("technique area cleanup", err); }
+  }, Math.min(seconds, 600) * 1000));
+  return true;
+}
+Hooks.on("createRegion", (region) => { try { scheduleAreaSweep(region); } catch (err) { reportError("technique area cleanup", err); } });
+Hooks.on("deleteRegion", (region) => { const timer = AREA_SWEEP.get(region?.uuid); if (timer) { clearTimeout(timer); AREA_SWEEP.delete(region.uuid); } });
+
 /* ---- Dice So Nice ---- */
 
 Hooks.once("diceSoNiceReady", (dice3d) => {
@@ -14852,6 +14904,9 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: true });
   // 2.29: the domain Region measures the rules area; by default it is only drawn while the Regions layer is open, so
   // the map, the tokens and the animated floor stay visible.
+  game.settings.register(MODULE_ID, "techniqueAreaCleanup", { name: "JJK5E.Settings.techniqueAreaCleanup.Name",
+    hint: "JJK5E.Settings.techniqueAreaCleanup.Hint", scope: "world", config: true, type: Number, default: 5,
+    range: { min: 0, max: 60, step: 1 } });
   game.settings.register(MODULE_ID, "queueWithoutGM", { name: "JJK5E.Settings.queueWithoutGM.Name",
     hint: "JJK5E.Settings.queueWithoutGM.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
@@ -24489,7 +24544,7 @@ Hooks.once("ready", () => {
   Hooks.on("midi-qol.AttackRollComplete", workflow => {
     if (midiActive() && workflow?.attackRoll && workflow.jjkVengeful) return consumeVengeful(workflow.actor);
   });
-  Hooks.on("midi-qol.preAttackRoll", workflow => {
+  Hooks.on("midi-qol.preAttackRollConfig", workflow => {
     if (midiActive()) {
       prepareVengeful(workflow,workflow?.actor);
       mindsetAttack(workflow?.actor,workflow,workflow?.targets);
@@ -24751,7 +24806,8 @@ Hooks.on("midi-qol.preTargetSave",(target,workflow,details)=>{
   }
   for (const choice of [details,...Object.values(details.advantageByChoice??{})]) {
     const tracker=choice.modifierTracker??choice.tracker;
-    if (key==="careful") tracker?.succeed?.("jjk5e.careful",t("Creativity.careful"));
+    // Midi's RollModifierTracker keeps auto-success on its value tracker (tracker.modifiers).
+    if (key==="careful") (tracker?.modifiers ?? tracker)?.succeed?.("jjk5e.careful",t("Creativity.careful"));
     else {
       choice.hasDisadvantage=true;
       tracker?.addAttribution?.("DIS","jjk5e.heightened",t("Creativity.heightened"));
