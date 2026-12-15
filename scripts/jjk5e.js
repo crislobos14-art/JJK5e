@@ -19209,7 +19209,7 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
   if (verdict.convicted && state?.open && !verdict.punish.includes("death")) await closeDomainOf(judge, "", state.openingId);
   return { evidence, tier: tier.key, judge: judgeTotal, defendant: defTotal, ...verdict };
 }
-const trialTargets277=new WeakMap();
+const trialTargets277 = new WeakMap();
 function prepareTrial277(activity,usage) {
   if (!isTrialItem(activity?.item) || trialKind(activity)!=="trial") return;
   const targets=[...(game.user?.targets??[])];
@@ -19788,7 +19788,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
     if (changes.disabled === true) return loseAmberSuppression(effect, userId);
   });
-  onHook("dnd5e.preUseActivity", prepareTrial277, {priority:-101});
+  onHook("dnd5e.preUseActivity", prepareTrial277, {priority:HOOK_PRIORITY.gate+1,label:"trial defendant"});
   onHook("dnd5e.postUseActivity", (activity,usage) => { trialActivity(activity,usage).catch((err) => reportError("trial", err)); });
   // "Advance to Stage N" applies the new stage through its activity: the GM removes the previous one and starts its count.
   Hooks.on("createActiveEffect", async (effect, options) => {
