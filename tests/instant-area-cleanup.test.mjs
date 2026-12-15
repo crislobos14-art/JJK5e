@@ -112,6 +112,7 @@ test("the active GM accepts cleanup only for a verified actor owner and matching
   const request = { uuid: tile.uuid, activityUuid: activity.uuid };
   assert.equal(await query(request, { user: { id: "observer", active: true } }), false);
   assert.equal(await query({ ...request, uuid: area("foreign", { flags: {} }).uuid }, { user: owner }), false);
+  assert.equal(await query({ ...request, cancelled:true, cardUuid:"ChatMessage.A" }, { user:owner }),false);
   gm.query = async (_name, message) => {
     env.game.user = gm;
     try { return await query(message, { user: owner }); }

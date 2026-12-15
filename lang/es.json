@@ -2103,6 +2103,8 @@
           "Detail": "{n} región(es) de dominios ya cerrados siguen en el mapa."
         },
         "effects276": {
+          "ActiveGM": "Solo el DJ activo puede revisar y retirar estos efectos.",
+          "Removed": "Efectos retirados en esta revisión — {n}.",
           "Title": "Revisión de efectos JJK",
           "Detail": "{n} efecto(s) vencidos o con objeto de origen ausente.",
           "Hint": "Solo el DJ activo puede retirar efectos vencidos. Si falta el objeto de origen, revisa la ficha antes de modificar el efecto.",

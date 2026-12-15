@@ -1920,10 +1920,11 @@ function matchesAreaPlacement(doc, activity, cardUuid) {
   return doc.documentName === "MeasuredTemplate" && (dnd?.origin === activity.item.uuid || dnd?.item === activity.item.uuid);
 }
 
-async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid } = {}, { user } = {}) {
+async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid, cancelled=false } = {}, { user } = {}) {
   if (!isActiveGM() || !areaDelay275() || !user?.active || typeof uuid !== "string" || typeof activityUuid !== "string") return false;
   const [doc, activity] = await Promise.all([fromUuid(uuid), fromUuid(activityUuid)]);
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (cancelled && !confirmedCancelledArea(doc,activity,cardUuid)) return false;
   if (!isActiveGM() || !areaDelay275() || !actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
       !matchesAreaPlacement(doc, activity, cardUuid)) return false;
   await safeDelete(doc);
@@ -1946,7 +1947,7 @@ function scheduleInstantAreaCleanup(activity, uuids, cardUuid, cancelled=false) 
         if (cancelled && !confirmedCancelledArea(doc,activity,cardUuid)) return;
         if (!areaDelay275() || !matchesAreaPlacement(doc, activity, cardUuid) || !instantAreaRoll(activity)) return;
         if (doc.canUserModify?.(game.user, "delete") !== false) await safeDelete(doc);
-        else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid });
+        else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid, cancelled });
       } catch (err) {
         console.warn(`${MODULE_ID} | instant area cleanup`, err);
       } finally {
@@ -22513,7 +22514,7 @@ function effectIssues276() {
   return rows;
 }
 async function reviewEffects276() {
-  if (!isActiveGM()) return false;
+  if (!isActiveGM()) { ui.notifications.warn(t("Health.Issue.effects276.ActiveGM")); return false; }
   const rows=effectIssues276();
   if (!rows.length) return false;
   const selection=await foundry.applications.api.DialogV2.prompt({
@@ -22534,6 +22535,7 @@ async function reviewEffects276() {
     await safeDelete(effect);
     if (!actor.effects.has(effect.id)) removed++;
   }
+  ui.notifications.info(t("Health.Issue.effects276.Removed",{n:removed}));
   return removed>0;
 }
 function staleDownedEffects(actor) {

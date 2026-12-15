@@ -2103,6 +2103,8 @@
           "Detail": "{n} region(s) of closed domains are still on the map."
         },
         "effects276": {
+          "ActiveGM": "Only the active GM can review and remove these effects.",
+          "Removed": "Effects removed in this review — {n}.",
           "Title": "JJK effect review",
           "Detail": "{n} expired effect(s) or effect(s) with a missing source item.",
           "Hint": "Only the active GM can remove expired effects. If the source item is missing, check the sheet before editing the effect.",

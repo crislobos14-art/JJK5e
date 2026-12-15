@@ -52,9 +52,9 @@ test("Carousel refreshes hidden portraits safely on pool, effect, round and flag
   const frames = [];
   globalThis.requestAnimationFrame = fn => frames.push(fn);
   const flush = () => { for (const fn of frames.splice(0)) fn(); };
-  globalThis.document = { querySelectorAll: () => [{
+  globalThis.document = { querySelectorAll: selector => selector.includes(".combatant-portrait") ? [{
     dataset: { combatantId: "a" }, querySelector: sel => sel.includes("countdown") ? null : ({ remove: () => removed++ })
-  }] };
+  }] : [] };
   function emit(name, ...args) { for (const fn of handlers.get(name) ?? []) fn(...args); }
   emit("ready");
   emit("createItem", pool);
