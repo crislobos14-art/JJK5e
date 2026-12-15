@@ -2102,6 +2102,13 @@
           "Title": "Restos de dominios en las escenas",
           "Detail": "{n} región(es) de dominios ya cerrados siguen en el mapa."
         },
+        "effects276": {
+          "Title": "Revisión de efectos JJK",
+          "Detail": "{n} efecto(s) vencidos o con objeto de origen ausente.",
+          "Hint": "Solo el DJ activo puede retirar efectos vencidos. Si falta el objeto de origen, revisa la ficha antes de modificar el efecto.",
+          "expired": "Vencido",
+          "missing": "Objeto de origen ausente"
+        },
         "ce-pending": {
           "Title": "EM pendiente de revisión",
           "Detail": "{n} gasto(s) de EM esperan la decisión del DJ."

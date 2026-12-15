@@ -49,9 +49,11 @@ test("Carousel refreshes hidden portraits safely on pool, effect, round and flag
   const effect = { parent: actor, flags: { jjk5e: { zone: true } } };
   let removed = 0;
   game.combat.combatants = new Map([["a", { actor, hidden: true }]]);
-  globalThis.requestAnimationFrame = () => 1;
+  const frames = [];
+  globalThis.requestAnimationFrame = fn => frames.push(fn);
+  const flush = () => { for (const fn of frames.splice(0)) fn(); };
   globalThis.document = { querySelectorAll: () => [{
-    dataset: { combatantId: "a" }, querySelector: () => ({ remove: () => removed++ })
+    dataset: { combatantId: "a" }, querySelector: sel => sel.includes("countdown") ? null : ({ remove: () => removed++ })
   }] };
   function emit(name, ...args) { for (const fn of handlers.get(name) ?? []) fn(...args); }
   emit("ready");
@@ -60,7 +62,13 @@ test("Carousel refreshes hidden portraits safely on pool, effect, round and flag
   emit("updateActor", actor, { "flags.jjk5e.reducedOutput": 0 });
   emit("updateCombat", game.combat, { round: 5 });
   emit("deleteItem", pool);
-  assert.equal(removed, 5);
+  flush();
+  assert.equal(removed, 1);
+  emit("updateCombat", game.combat, { round: 6 });
   emit("updateActor", actor, { name: "another" });
-  assert.equal(removed, 5);
+  flush();
+  assert.equal(removed, 1);
+  emit("jjk5eRefreshMeters");
+  flush();
+  assert.equal(removed, 2);
 });

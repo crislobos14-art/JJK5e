@@ -1,4 +1,11 @@
 # Changelog
+## 2.76.0 - Estabilidad y recuperación
+- Las cancelaciones confirmadas de Midi-QOL solo retiran áreas instantáneas vinculadas a la misma actividad y tarjeta. Se respetan la concentración y el temporizador del mundo.
+- La revisión de salud del DJ permite seleccionar efectos JJK vencidos. Los efectos sin objeto de origen se muestran como aviso y se conservan.
+- Las reconexiones simultáneas comparten la revisión de reservas de energía. Los gastos inciertos siguen pendientes de decisión del DJ.
+- Carousel agrupa cambios del mismo fotograma y actualiza los contadores con el turno. El rastreador libera su historial de energía al terminar el combate.
+- Nueva prueba de efectos en Quench y en el autodiagnóstico integrado.
+
 ## 2.75.6 - Áreas de técnica y controles de la ficha
 - Midi-QOL espera al final de la tirada. La limpieza nativa y Midi usan el mismo ajuste de segundos. El valor cero detiene las retiradas automáticas, incluso las pendientes.
 - Se conservan las áreas persistentes, las vinculadas a concentración y las que no se pueden identificar.

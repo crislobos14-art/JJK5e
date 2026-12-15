@@ -188,6 +188,10 @@ async function healthChecks() {
   }).length, 0);
   if (leftovers) rows.push({ id: "domain-leftovers", severity: "warn", title: t("Health.Issue.domain-leftovers.Title"),
     detail: t("Health.Issue.domain-leftovers.Detail", { n: leftovers }), fix: { label: t("Health.FixDomains"), run: () => a.cleanupDomains?.() } });
+  const issues = a.maintenance?.effectIssues?.() ?? [];
+  if (issues.length) rows.push({ id: "effects276", severity: "warn", title: t("Health.Issue.effects276.Title"),
+    detail: t("Health.Issue.effects276.Detail", { n: issues.length }),
+    fix: { label: t("Health.Review"), run: () => a.maintenance.reviewEffects() } });
   // CE transactions waiting for the GM.
   const pending = a.integrationReport?.()?.pending ?? [];
   if (pending.length) rows.push({ id: "ce-pending", severity: "warn", title: t("Health.Issue.ce-pending.Title"),
@@ -232,9 +236,9 @@ function makeApps() {
       actions: {
         fix: async function (ev, el) {
           const row = this._rows?.[Number(el.dataset.index)];
-          if (!row?.fix) return;
+          if (!row?.fix || el.disabled || !game.user.isGM) return;
           el.disabled = true;
-          try { await row.fix.run(); ui.notifications.info(t("Health.Fixed", { name: row.title })); }
+          try { const result = await row.fix.run(); if (result !== false && row.fix.label !== t("Health.Review")) ui.notifications.info(t("Health.Fixed", { name: row.title })); }
           catch (err) { console.error(`${ID} | health fix`, err); ui.notifications.error(t("Health.FixFailed")); }
           this.render();
         },

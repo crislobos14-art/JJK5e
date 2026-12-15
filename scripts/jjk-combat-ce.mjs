@@ -101,7 +101,7 @@ function reducedMotion() {
 function paintRow(row, combatant) {
   const old = row.querySelector(":scope .jjk-ct-ce");
   const st = setting("combatCEBar", true) && canSeeCE(combatant) ? ceStatus(combatant.actor) : null;
-  if (!st) { old?.remove(); row.classList.remove("jjk-ct-has-ce"); return; }
+  if (!st) { lastPct.delete(combatant.id); old?.remove(); row.classList.remove("jjk-ct-has-ce"); return; }
   const host = row.querySelector(".token-name") ?? row.querySelector("h4")?.parentElement ?? row;
   const tmp = document.createElement("template");
   tmp.innerHTML = barHTML(st, combatant.name ?? "").trim();
@@ -171,11 +171,11 @@ const isJJKEffect = (effect) => { const f = effect?.flags?.[ID] ?? {}; return f.
 
 Hooks.once("init", () => {
   game.settings.register(ID, "combatCEBar", { scope: "client", config: true, type: Boolean, default: true,
-    name: "JJK5E.Settings.combatCEBar.Name", hint: "JJK5E.Settings.combatCEBar.Hint", onChange: () => paintAll() });
+    name: "JJK5E.Settings.combatCEBar.Name", hint: "JJK5E.Settings.combatCEBar.Hint", onChange: () => { paintAll(); Hooks.callAll?.("jjk5eRefreshMeters"); } });
   game.settings.register(ID, "combatCEVisibility", { scope: "world", config: true, type: String, default: "party",
     choices: { owners: "JJK5E.Settings.combatCEVisibility.owners", party: "JJK5E.Settings.combatCEVisibility.party", all: "JJK5E.Settings.combatCEVisibility.all" },
     name: "JJK5E.Settings.combatCEVisibility.Name", hint: "JJK5E.Settings.combatCEVisibility.Hint",
-    onChange: () => globalThis.ui?.combat?.render?.() });
+    onChange: () => { globalThis.ui?.combat?.render?.(); Hooks.callAll?.("jjk5eRefreshMeters"); } });
 });
 
 Hooks.once("ready", () => {
@@ -191,6 +191,8 @@ Hooks.once("ready", () => {
   for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {
     Hooks.on(hook, (effect) => { if (isJJKEffect(effect) && effect.parent?.documentName === "Actor") refreshActor(effect.parent); });
   }
+  Hooks.on("deleteCombatant", combatant => lastPct.delete(combatant.id));
+  Hooks.on("deleteCombat", () => lastPct.clear());
   // Countdowns (domain, burnout) tick with the round even when no document changes.
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) requestAnimationFrame(() => paintAll()); });
   if (globalThis.ui?.combat?.rendered) paintAll();

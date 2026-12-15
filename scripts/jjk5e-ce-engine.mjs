@@ -391,10 +391,21 @@ export function createCEEngine({
     return [...new Map([...(game.actors ?? []), ...scenes.flatMap((sc) => [...(sc.tokens ?? [])].filter((tk) => !tk.actorLink).map((tk) => tk.actor))]
       .filter((a) => a?.uuid).map((a) => [a.uuid, a])).values()];
   }
+  // Concurrent reconnects, world time changes and the periodic tick share one scan.
+  // A full scan requested during a live-only pass must still cover off-scene actors.
+  let fullScan, liveScan;
   async function recoverCEWorld({ all = true } = {}){
+    if (!isActiveGM() || !ceAuthorityEnabled()) return [];
+    if (fullScan) return fullScan;
+    if (!all) return liveScan ??= scanCEWorld(false).finally(() => { liveScan=null; });
+    fullScan = Promise.resolve(liveScan).then(() => scanCEWorld(true)).finally(() => { fullScan=null; });
+    return fullScan;
+  }
+  async function scanCEWorld(all){
     if(!isActiveGM()||!ceAuthorityEnabled()) return [];
     const results=[], now=Date.now(), seenPools=new Set();
     for(const actor of (all ? engineActors() : liveEngineActors())) {
+      if(!isActiveGM() || !ceAuthorityEnabled()) break;
       if(!ceRecoveryDue(actor, now)) continue;
       const pool=findPool(actor), key=pool?.uuid??pool;
       if (seenPools.has(key)) continue;

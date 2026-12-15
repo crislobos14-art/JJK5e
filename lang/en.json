@@ -2102,6 +2102,13 @@
           "Title": "Domain leftovers on scenes",
           "Detail": "{n} region(s) of closed domains are still on the map."
         },
+        "effects276": {
+          "Title": "JJK effect review",
+          "Detail": "{n} expired effect(s) or effect(s) with a missing source item.",
+          "Hint": "Only the active GM can remove expired effects. If the source item is missing, check the sheet before editing the effect.",
+          "expired": "Expired",
+          "missing": "Source item missing"
+        },
         "ce-pending": {
           "Title": "CE waiting for review",
           "Detail": "{n} CE charge(s) are waiting for the GM."

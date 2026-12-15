@@ -1924,7 +1924,7 @@ async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid } = {},
   if (!isActiveGM() || !areaDelay275() || !user?.active || typeof uuid !== "string" || typeof activityUuid !== "string") return false;
   const [doc, activity] = await Promise.all([fromUuid(uuid), fromUuid(activityUuid)]);
   const actor = activity?.actor ?? activity?.item?.actor;
-  if (!actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
+  if (!isActiveGM() || !areaDelay275() || !actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
       !matchesAreaPlacement(doc, activity, cardUuid)) return false;
   await safeDelete(doc);
   return true;
@@ -1934,7 +1934,7 @@ function areaDelay275() {
   const seconds=Number(setting("techniqueAreaCleanup"));
   return Number.isFinite(seconds) && seconds>0 ? Math.min(seconds,600)*1000 : 0;
 }
-function scheduleInstantAreaCleanup(activity, uuids, cardUuid) {
+function scheduleInstantAreaCleanup(activity, uuids, cardUuid, cancelled=false) {
   const delay=areaDelay275();
   if (!delay || !instantAreaRoll(activity)) return;
   for (const uuid of new Set(uuids)) {
@@ -1943,6 +1943,7 @@ function scheduleInstantAreaCleanup(activity, uuids, cardUuid) {
     setTimeout(async () => {
       try {
         const doc = await fromUuid(uuid);
+        if (cancelled && !confirmedCancelledArea(doc,activity,cardUuid)) return;
         if (!areaDelay275() || !matchesAreaPlacement(doc, activity, cardUuid) || !instantAreaRoll(activity)) return;
         if (doc.canUserModify?.(game.user, "delete") !== false) await safeDelete(doc);
         else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid });
@@ -1981,14 +1982,20 @@ function sceneAreas274(scene) {
 function areaCard274(source) {
   return source?.itemCardUuid || source?.itemCard?.uuid || (source?.itemCardId ? "ChatMessage."+source.itemCardId : undefined);
 }
+// Aborts can reference an older template. Require an exact card AND activity on the live document.
+function confirmedCancelledArea(doc,activity,card) {
+  return !!card && doc?.flags?.["midi-qol"]?.itemCardUuid===card &&
+    doc.flags?.dnd5e?.activity===activity?.uuid && instantAreaRoll(activity) && matchesAreaPlacement(doc,activity,card);
+}
 function finishAreas274(workflow) {
   const key=areaCard274(workflow);
   const remembered = placedAreas274.get(workflow) ?? placedByCard274.get(key);
   placedAreas274.delete(workflow);
   if(key) placedByCard274.delete(key);
-  if (!workflow || workflow.aborted || workflow.damageOnly || !instantAreaRoll(workflow.activity)) return;
+  if (!workflow || workflow.damageOnly || !instantAreaRoll(workflow.activity)) return;
   const ids=areaUuids274(workflow);
   const card=areaCard274(workflow) || remembered?.card;
+  if (workflow.aborted && !card) return;
   if (remembered?.activity===workflow.activity.uuid && (!remembered.card || remembered.card===card)) {
     for (const id of remembered.ids) ids.add(id);
   }
@@ -1996,7 +2003,7 @@ function finishAreas274(workflow) {
   if (card) for (const doc of sceneAreas274(globalThis.canvas?.scene)) {
     if (doc.flags?.["midi-qol"]?.itemCardUuid===card && matchesAreaPlacement(doc,workflow.activity,card)) ids.add(doc.uuid);
   }
-  scheduleInstantAreaCleanup(workflow.activity,ids,card);
+  scheduleInstantAreaCleanup(workflow.activity,ids,card,!!workflow.aborted);
 }
 async function inspectArea274(doc) {
   if(!game.user.isGM || !doc?.uuid || doc.parent!==globalThis.canvas?.scene) return null;
@@ -9416,6 +9423,13 @@ function registerMidiHooks() {
   // Domain sure-hit: targets automatically fail the saving throws of your innate technique.
   Hooks.on("midi-qol.preCheckSaves", beginSweepingGravitySaves);
   Hooks.on("midi-qol.preAbort", restoreSweepingGravityTargets);
+  Hooks.on("midi-qol.preAbort", workflow => {
+    // preAbort alone is not proof of a cancellation. A completed abort can skip RollComplete.
+    if (!workflow || !instantAreaRoll(workflow.activity) || !areaDelay275()) return;
+    setTimeout(() => {
+      if (workflow.aborted === true) finishAreas274(workflow);
+    }, 0);
+  });
   Hooks.on("midi-qol.postCheckSaves", (workflow) => {
     try {
       finishSweepingGravitySaves(workflow);
@@ -9633,7 +9647,7 @@ Hooks.once("ready", () => {
   installCEAdapters();
   if (ceAuthorityEnabled() && !CE_ADAPTER_TARGETS.size && isActiveGM()) ui.notifications.warn(t("Notify.CEAdapterMissing"), { permanent: true });
   registerMidiHooks();
-  Object.assign(game.modules.get(MODULE_ID).api??{}, {ceDiagnostics,reconcileCE,integrationReport,recoverCEWorld,createBarrierMarker,attackSelectedBarrier,absorbSimpleDomain,simpleDomainAt,claimFallingBlossomOffense,amplificationOutcome});
+  Object.assign(game.modules.get(MODULE_ID).api??{}, {ceDiagnostics,reconcileCE,integrationReport,recoverCEWorld,maintenance:{effectIssues:effectIssues276,reviewEffects:reviewEffects276,confirmedCancelledArea,clearAreas:clearInstantAreas274},createBarrierMarker,attackSelectedBarrier,absorbSimpleDomain,simpleDomainAt,claimFallingBlossomOffense,amplificationOutcome});
   Hooks.on("updateToken",(token,changes)=>endMovedSimpleDomain(token,changes).catch(err=>reportError("Simple Domain movement",err)));
   Hooks.on("userConnected",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   Hooks.on("updateWorldTime",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
@@ -22475,6 +22489,53 @@ onHook("dnd5e.postUseActivity", (activity) => {
 
 /* ---- New tokens never start knocked out: 0-HP statuses left on the actor by an earlier fight are cleared ---- */
 /** Pure: the automatic downed effects to remove from a creature that is standing again (HP above 0). */
+// Only explicitly expired module effects are eligible. A missing source alone is advisory.
+function effectIssue276(actor,effect) {
+  const flags=effect?.flags?.jjk5e;
+  if (!flags || !Object.keys(flags).length || !effect.id || effect.parent!==actor) return null;
+  if (flags.domainOpen || flags.domain || flags.barrier || flags.kind==="domain" || effect.transfer) return null;
+  if (effect.isExpired===true || effect.duration?.expired===true) return "expired";
+  const prefix=actor.uuid+".Item.";
+  const origin=effect.origin;
+  if (typeof origin==="string" && origin.startsWith(prefix)) {
+    const id=origin.slice(prefix.length).split(".")[0];
+    if (id && actor.items?.has?.(id)===false) return "missing";
+  }
+  return null;
+}
+function effectIssues276() {
+  if (!game.user?.isGM) return [];
+  const rows=[];
+  for (const actor of engineActors()) for (const effect of actor.effects??[]) {
+    const reason=effectIssue276(actor,effect);
+    if (reason) rows.push({actor,effect,reason,origin:effect.origin,label:actor.name+" · "+effect.name});
+  }
+  return rows;
+}
+async function reviewEffects276() {
+  if (!isActiveGM()) return false;
+  const rows=effectIssues276();
+  if (!rows.length) return false;
+  const selection=await foundry.applications.api.DialogV2.prompt({
+    classes:["jjk5e-ui","jjk5e-dialog"],window:{title:t("Health.Issue.effects276.Title"),resizable:true},rejectClose:false,
+    content:"<p>"+t("Health.Issue.effects276.Hint")+"</p>"+rows.map((r,i)=>
+      '<label style="display:block"><input type="checkbox" name="effect" value="'+i+'"'+(r.reason==="expired"?"":" disabled")+'> '+
+      esc(r.label)+" · "+t("Health.Issue.effects276."+r.reason)+"</label>").join(""),
+    ok:{label:qol("Remove selected","Retirar seleccionados"),callback:(_e,b)=>[...b.form.querySelectorAll('input[name="effect"]:checked')].map(x=>Number(x.value))}
+  });
+  if (!Array.isArray(selection)) return false;
+  let removed=0;
+  for (const i of new Set(selection)) {
+    const r=rows[i];
+    if (!r || r.reason!=="expired" || !isActiveGM()) continue;
+    const actor=await fromUuid(r.actor.uuid);
+    const effect=actor?.effects?.get?.(r.effect.id);
+    if (!isActiveGM() || actor!==r.actor || effect!==r.effect || effect.origin!==r.origin || effectIssue276(actor,effect)!=="expired") continue;
+    await safeDelete(effect);
+    if (!actor.effects.has(effect.id)) removed++;
+  }
+  return removed>0;
+}
 function staleDownedEffects(actor) {
   const hp = actor?.system?.attributes?.hp;
   if (!(Number(hp?.value) > 0)) return [];
