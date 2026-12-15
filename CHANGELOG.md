@@ -1,4 +1,11 @@
 # Changelog
+## 2.79.0 - Sealed Ink 2.0
+- Tokens de diseño en `styles/sealed-ink-tokens.css`. La paleta repetida de Sealed Ink apunta a ellos. Preferencias locales de densidad, tamaño de texto, contraste alto, costes visibles, técnicas bloqueadas, retrato y descripciones, con un botón para restablecer el aspecto sin perder favoritos.
+- La ficha muestra una franja de estado: grado, técnica, EM pendiente o reservada, reserva de curación, rendimiento reducido, zona, agotamiento y dominio. Cada chip lleva icono, texto y descripción.
+- Libro de técnicas: orden por nivel, nombre, coste, acción o personalizado; vista de lista o tarjetas; solo disponibles; grupo de usadas recientemente; favoritos con estrella. Cada técnica bloqueada dice el motivo exacto (energía, acción usada, dominio, invocación…). La vista previa muestra coste, escalado, tipo de daño, salvación, alcance, área y objetivos sin usar nada ni gastar EM.
+- Medidor de integridad de la barrera accesible en el HUD de dominio. Las tarjetas de chat llevan un acento según su tipo (voto, invocación, dominio, técnica inversa, Black Flash, técnica).
+- El observador de tablas sigue la raíz nueva tras un renderizado y se desconecta al cerrar la ventana. Las filas bloqueadas ya no pierden contraste.
+- Herramientas: `tools/audit-sealed-ink.mjs` (ámbito, acciones, ciclo de vida, contraste) y `tools/bench-sealed-ink.mjs`. Documentación en `docs/SEALED-INK-2.0-*.md`. Prueba en Foundry en vivo pendiente.
 ## 2.78.1 - Rendimiento de fichas, dominios y combate
 - Sealed Ink agrupa las actualizaciones de la ficha por fotograma. El rastreador conserva las barras sin cambios y actualiza los contadores de duración al avanzar el turno.
 - El panel de dominio localiza las fuentes de protección una vez por renderizado. Al cerrar el panel se libera su referencia. Los movimientos con avisos desactivados dejan de recorrer el mundo para actualizar el panel.
