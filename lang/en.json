@@ -647,6 +647,10 @@
         "Name": "Domain Expansion tracking",
         "Hint": "Expanding a domain adds a 1-minute effect; when it ends Technique Burnout is applied (2 exhaustion, techniques blocked)."
       },
+      "domainCrossings": {
+        "Name": "Notify GM of domain crossings",
+        "Hint": "Show a local notification when a token enters or leaves an active domain."
+      },
       "domainSureHit": {
         "Name": "Domain sure-hit reminders",
         "Hint": "While your domain is open, technique attacks and saves post a sure-hit reminder in the chat."
@@ -2102,6 +2106,26 @@
           "Title": "Domain leftovers on scenes",
           "Detail": "{n} region(s) of closed domains are still on the map."
         },
+        "maintenance278": {
+          "Title": "GM maintenance",
+          "actor": "Review character",
+          "domains": "Recover domains",
+          "areas": "Clear areas",
+          "summons": "Repair summons",
+          "energy": "Review CE",
+          "test": "Run tests",
+          "errors": "Session errors",
+          "hint": "Select a token to review its sheet. Domain recovery and area cleanup affect the current scene."
+        },
+        "effects276": {
+          "ActiveGM": "Only the active GM can review and remove these effects.",
+          "Removed": "Effects removed in this review — {n}.",
+          "Title": "JJK effect review",
+          "Detail": "{n} expired effect(s) or effect(s) with a missing source item.",
+          "Hint": "Only the active GM can remove expired effects. If the source item is missing, check the sheet before editing the effect.",
+          "expired": "Expired",
+          "missing": "Source item missing"
+        },
         "ce-pending": {
           "Title": "CE waiting for review",
           "Detail": "{n} CE charge(s) are waiting for the GM."
@@ -2321,7 +2345,7 @@
       },
       "BetterEvidence": "Better Evidence: {n} evidence rolls, the best is {best}.",
       "Confiscate": {
-        "items": "Magic items are taken first: {items}. The GM removes them for 1 minute.",
+        "items": "Activities of the confiscated magic items ({items}) are blocked for 1 minute. The GM reviews passive bonuses.",
         "technique": "No magic items: their innate technique is taken for 1 minute (technique features cannot be used).",
         "ce": "No magic items and no innate technique: they lose their CE for 1 minute (nothing that costs CE can be used)."
       },

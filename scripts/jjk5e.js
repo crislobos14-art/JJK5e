@@ -20,7 +20,7 @@ import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
 import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
-import { TRIAL_TIERS, trialVerdict, confiscationPlan, trialKind } from "./jjk5e-trial-rules.mjs";
+import { TRIAL_TIERS, trialVerdict, confiscationPlan, trialMagicItems, trialKind } from "./jjk5e-trial-rules.mjs";
 import { VOW_PRESETS, MISFORTUNES } from "./jjk5e-vow-data.mjs";
 import { ANIM_THEMES, ANIM_RULES, animPath, damageKind, lightHex, domainVisualSize, TMFX_AURAS, auraKind } from "./jjk5e-anim-data.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
@@ -133,9 +133,15 @@ function folderDepth(folder, byId) {
 }
 
 /** Show an error to the user in plain words and keep the details in the console. */
+// Keep only this client's recent failures, never send stack traces to chat or world flags.
+const errors278 = [];
 function reportError(where, err) {
   console.error(`${MODULE_ID} | ${where}`, err);
   const msg = String(err?.message ?? err ?? "").split("\n")[0].slice(0, 200);
+  const last=errors278[0], now=Date.now();
+  if (last && last.action===where && last.message===msg && now-last.time<5000) { last.count++; last.time=now; }
+  else errors278.unshift({action:String(where).slice(0,120),message:msg,time:now,count:1});
+  errors278.length=Math.min(errors278.length,40);
   ui.notifications?.error?.(t("Notify.ActionFailed", { action: where, error: msg }));
 }
 
@@ -833,7 +839,9 @@ async function projectionAccelerate(actor, effect) {
   const acceleration = actor.items?.some?.((i) => baseName(i) === "Acceleration" && i.flags?.jjk5e?.technique === "Projection Sorcery");
   const fastest = actor.items?.some?.((i) => baseName(i) === "Fastest Sorcerer Alive");
   if (!acceleration && !fastest) return;
-  const turns = (Number(effect.flags?.jjk5e?.accelTurns) || 0) + 1;
+  if (!liveWard(effect)) return;
+  const previous=Number(effect.flags?.jjk5e?.accelTurns);
+  const turns = (Number.isSafeInteger(previous) && previous>0 ? previous : 0) + 1;
   const changes = effChanges(effect).map((c) => c.key === "system.attributes.movement.walk" ? { ...c, value: `+${projectionWalk(turns, { acceleration, fastest })}` } : c);
   await effect.update({ ...fxChanges(changes), "flags.jjk5e.accelTurns": turns });
   await actor.setFlag(MODULE_ID, "techTrackers", { accel: { value: turns } }).catch(() => null);
@@ -841,7 +849,7 @@ async function projectionAccelerate(actor, effect) {
 /** Fastest Sorcerer Alive's benefits are on while Projection is active (its passive effect follows the Projection effect). */
 async function syncFastestSorcerer(actor) {
   if (!actor?.isOwner) return;
-  const on = !!actor.effects?.some?.((e) => e.flags?.jjk5e?.projection && !e.disabled);
+  const on = !!actor.effects?.some?.((e) => e.flags?.jjk5e?.projection && liveWard(e));
   for (const item of actor.items ?? []) {
     if (baseName(item) !== "Fastest Sorcerer Alive") continue;
     for (const e of item.effects ?? []) if (e.transfer && e.disabled === on) await e.update({ disabled: !on });
@@ -1920,11 +1928,12 @@ function matchesAreaPlacement(doc, activity, cardUuid) {
   return doc.documentName === "MeasuredTemplate" && (dnd?.origin === activity.item.uuid || dnd?.item === activity.item.uuid);
 }
 
-async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid } = {}, { user } = {}) {
+async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid, cancelled=false } = {}, { user } = {}) {
   if (!isActiveGM() || !areaDelay275() || !user?.active || typeof uuid !== "string" || typeof activityUuid !== "string") return false;
   const [doc, activity] = await Promise.all([fromUuid(uuid), fromUuid(activityUuid)]);
   const actor = activity?.actor ?? activity?.item?.actor;
-  if (!actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
+  if (cancelled && !confirmedCancelledArea(doc,activity,cardUuid)) return false;
+  if (!isActiveGM() || !areaDelay275() || !actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
       !matchesAreaPlacement(doc, activity, cardUuid)) return false;
   await safeDelete(doc);
   return true;
@@ -1934,7 +1943,7 @@ function areaDelay275() {
   const seconds=Number(setting("techniqueAreaCleanup"));
   return Number.isFinite(seconds) && seconds>0 ? Math.min(seconds,600)*1000 : 0;
 }
-function scheduleInstantAreaCleanup(activity, uuids, cardUuid) {
+function scheduleInstantAreaCleanup(activity, uuids, cardUuid, cancelled=false) {
   const delay=areaDelay275();
   if (!delay || !instantAreaRoll(activity)) return;
   for (const uuid of new Set(uuids)) {
@@ -1943,9 +1952,10 @@ function scheduleInstantAreaCleanup(activity, uuids, cardUuid) {
     setTimeout(async () => {
       try {
         const doc = await fromUuid(uuid);
+        if (cancelled && !confirmedCancelledArea(doc,activity,cardUuid)) return;
         if (!areaDelay275() || !matchesAreaPlacement(doc, activity, cardUuid) || !instantAreaRoll(activity)) return;
         if (doc.canUserModify?.(game.user, "delete") !== false) await safeDelete(doc);
-        else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid });
+        else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid, cancelled });
       } catch (err) {
         console.warn(`${MODULE_ID} | instant area cleanup`, err);
       } finally {
@@ -1981,14 +1991,20 @@ function sceneAreas274(scene) {
 function areaCard274(source) {
   return source?.itemCardUuid || source?.itemCard?.uuid || (source?.itemCardId ? "ChatMessage."+source.itemCardId : undefined);
 }
+// Aborts can reference an older template. Require an exact card AND activity on the live document.
+function confirmedCancelledArea(doc,activity,card) {
+  return !!card && doc?.flags?.["midi-qol"]?.itemCardUuid===card &&
+    doc.flags?.dnd5e?.activity===activity?.uuid && instantAreaRoll(activity) && matchesAreaPlacement(doc,activity,card);
+}
 function finishAreas274(workflow) {
   const key=areaCard274(workflow);
   const remembered = placedAreas274.get(workflow) ?? placedByCard274.get(key);
   placedAreas274.delete(workflow);
   if(key) placedByCard274.delete(key);
-  if (!workflow || workflow.aborted || workflow.damageOnly || !instantAreaRoll(workflow.activity)) return;
+  if (!workflow || workflow.damageOnly || !instantAreaRoll(workflow.activity)) return;
   const ids=areaUuids274(workflow);
   const card=areaCard274(workflow) || remembered?.card;
+  if (workflow.aborted && !card) return;
   if (remembered?.activity===workflow.activity.uuid && (!remembered.card || remembered.card===card)) {
     for (const id of remembered.ids) ids.add(id);
   }
@@ -1996,7 +2012,7 @@ function finishAreas274(workflow) {
   if (card) for (const doc of sceneAreas274(globalThis.canvas?.scene)) {
     if (doc.flags?.["midi-qol"]?.itemCardUuid===card && matchesAreaPlacement(doc,workflow.activity,card)) ids.add(doc.uuid);
   }
-  scheduleInstantAreaCleanup(workflow.activity,ids,card);
+  scheduleInstantAreaCleanup(workflow.activity,ids,card,!!workflow.aborted);
 }
 async function inspectArea274(doc) {
   if(!game.user.isGM || !doc?.uuid || doc.parent!==globalThis.canvas?.scene) return null;
@@ -2214,6 +2230,10 @@ function registerActivityHooks() {
       return false;
     }
     // Deadly Sentencing's Confiscation: the innate technique (or, for a creature without one, its CE) is taken.
+    if (itemSeized277(actor,activity.item)) {
+      ui.notifications.warn(t("Trial.Confiscated"));
+      return false;
+    }
     const confiscated = confiscationOf(actor);
     if ((confiscated === "technique" && activity.item?.flags?.jjk5e?.technique) ||
         (confiscated === "ce" && (Number(activity.item?.flags?.jjk5e?.ceCosts?.[activity.id]) || 0) > 0)) {
@@ -2725,7 +2745,7 @@ function cloneSourceToken(actor, scene, sourceId = null) {
     const ownClone = selected && isCombatClone(selected.flags?.[MODULE_ID]) && selected.flags[MODULE_ID].cloneOrigin === actor.uuid;
     return matches(selected) || ownClone ? selected : null;
   }
-  const controlled = canvas?.scene?.id === scene.id && canvas.tokens?.controlled?.find(tk => matches(tk.document));
+  const controlled = canvas?.scene?.id === scene.id && canvas?.tokens?.controlled?.find(tk => matches(tk.document));
   return controlled?.document ?? scene.tokens.find(matches) ?? null;
 }
 
@@ -6432,9 +6452,10 @@ function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) 
  * is paid. The usage hook is synchronous: the first use asks and stops; the choice uses the activity again.
  */
 function validFusionSelection269(plan, activity, live, checkTime = true) {
-  if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) ||
+  if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) || !plan.ids.every(id=>typeof id==="string" && id.length>0) ||
       plan.ids.length !== plan.n || plan.n < 2 || new Set(plan.ids).size !== plan.n) return false;
-  if (checkTime && !(Date.now() - Number(plan.at) < 60000)) return false;
+  const age=Date.now()-Number(plan.at);
+  if (checkTime && !(age>=0 && age<60000)) return false;
   return plan.ids.every(id => live.has(id));
 }
 
@@ -6646,7 +6667,8 @@ GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, userId, cloneScen
   try {
     const caster = await fromUuid(actorUuid).catch(() => null);
     const source = cloneSourceToken(caster, scene);
-    if (!source || transfigReserveOf(caster).find(row => row.id === id)?.deployed) return false;
+    const row=transfigReserveOf(caster).find(r=>r.id===id);
+    if (!source || !row || row.deployed) return false;
     const point = clonePositions(scene, { x: source.x, y: source.y, levels: source.levels,
       width: Math.max(1, source.width ?? 1, copy.prototypeToken?.width ?? 1),
       height: Math.max(1, source.height ?? 1, copy.prototypeToken?.height ?? 1) }, 1)[0];
@@ -6655,6 +6677,8 @@ GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, userId, cloneScen
       disposition: source.disposition, elevation: source.elevation,
       ...(source.levels?.size ? { levels: [...source.levels] } : {}) }, { parent: scene });
     const { _id, ...data } = token.toObject();
+    if (!await ownsTransfigured(copy,actorUuid,userId) || game.actors.get(id)!==copy || game.scenes.get(sceneId)!==scene ||
+        !setting("enableSummoning") || !transfigReserveOf(caster).some(r=>r.id===id && !r.deployed)) return false;
     return (await scene.createEmbeddedDocuments("Token", [data])).length === 1;
   } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
@@ -7260,7 +7284,7 @@ async function setExpectation(actor, value) {
   if (!actor?.isOwner) return;
   await actor.setFlag(MODULE_ID, "techTrackers", { expectation: { value: Math.max(0, Math.min(190, Math.round(value))) } });
 }
-const jackpotEffectOf = (actor) => [...(actor?.effects ?? [])].find((e) => e.flags?.jjk5e?.jackpot && !e.disabled);
+const jackpotEffectOf = (actor) => [...(actor?.effects ?? [])].find((e) => e.flags?.jjk5e?.jackpot && liveWard(e));
 /** Bet and multiplier rolls add +1 per 10 % expectation; On a Roll gives advantage after a jackpot. */
 function infinityRoll237(config) {
   const a=config?.subject, actor=a?.actor??a?.item?.actor;
@@ -7411,6 +7435,18 @@ async function refillJackpotCE(actor) {
 function jackpotHealAmount(actor) {
   const luckiest = actor?.items?.some?.((i) => baseName(i) === "Luckiest Sorcerer Alive");
   return 10 * Math.max(1, ceMod(actor)) * (luckiest ? 2 : 1);
+}
+const jackpotTurns277=new WeakMap();
+async function payJackpot277(actor,combat) {
+  const effect=jackpotEffectOf(actor);
+  if (!effect || !isActiveGM()) return;
+  const stamp=combat?.id && combat.round!=null && combat.turn!=null ? [combat.id,combat.round,combat.turn].join(":") : null;
+  if (stamp && (jackpotTurns277.get(effect)===stamp || effect.flags.jjk5e.paidTurn===stamp)) return;
+  if (stamp) jackpotTurns277.set(effect,stamp);
+  try {
+    if (stamp && effect.setFlag) await effect.setFlag(MODULE_ID,"paidTurn",stamp);
+  } catch (error) { jackpotTurns277.delete(effect); throw error; }
+  if (isActiveGM() && jackpotEffectOf(actor)===effect && combat?.combatant?.actor===actor) await jackpotTurnStart(actor);
 }
 async function jackpotTurnStart(actor) {
   await refillJackpotCE(actor);
@@ -8057,12 +8093,12 @@ async function undoAutomation(actor) {
   ui.notifications.info(`${qol("Restored","Restaurados")}: ${restored}/${batch.length}`);
 }
 
-async function updateAutomation(actor, { prompt = true } = {}) {
+async function updateAutomation(actor, { prompt = true, allowUndo = true } = {}) {
   actor = requireActor(actor);
   if (!actor?.isOwner) return 0;
   const list = await outdatedItems(actor);
   if (!list.length) {
-    if (prompt && automationUndo.has(actor.uuid)) { await undoAutomation(actor); return 0; }
+    if (prompt && allowUndo && automationUndo.has(actor.uuid)) { await undoAutomation(actor); return 0; }
     if (prompt) ui.notifications.info(t("Update.None", { name: actor.name }));
     return 0;
   }
@@ -8246,6 +8282,7 @@ Hooks.once("init", () => {
   reg("domainTracking", Boolean, true);
   reg("autoBarrierMarker", Boolean, false);
   reg("domainSureHit", Boolean, true);
+  reg("domainCrossings", Boolean, false);
   reg("autoExpire", Boolean, true);
   reg("modifierReminders", Boolean, true);
   reg("autoSelfEffects", Boolean, true);
@@ -9206,7 +9243,8 @@ function rememberLightFallLanding(actor, damages, options) {
   pending.delete(actor.uuid);
   if (options.only === "healing" || options.originatingMessage?.system?.isHealing || !(Number(options.multiplier ?? 1) > 0) ||
       !damages?.some(damage => damage.type === "falling" && Number(damage.value) > 0)) return;
-  const ids = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect)).map(effect => effect.id);
+  const ids = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect))
+    .map(effect => ({id:effect.id,effect,origin:effect.origin,start:effect.duration?.startTime,round:effect.duration?.startRound}));
   if (!ids.length) return;
   pending.set(actor.uuid, ids);
   LIGHT_FALL_LANDINGS.set(options, pending);
@@ -9218,9 +9256,10 @@ async function finishLightFallLanding(actor, options) {
   const ids = pending?.get(actor.uuid);
   if (!ids) return;
   pending.delete(actor.uuid);
-  for (const id of ids) {
-    const effect = actor.effects.get(id);
-    if (effect?.flags?.[MODULE_ID]?.lightFall) await safeDelete(effect);
+  for (const prior of ids) {
+    const effect = actor.effects.get(prior.id);
+    if (effect===prior.effect && effect.origin===prior.origin && effect.duration?.startTime===prior.start &&
+        effect.duration?.startRound===prior.round && effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect)) await safeDelete(effect);
   }
 }
 
@@ -9416,6 +9455,13 @@ function registerMidiHooks() {
   // Domain sure-hit: targets automatically fail the saving throws of your innate technique.
   Hooks.on("midi-qol.preCheckSaves", beginSweepingGravitySaves);
   Hooks.on("midi-qol.preAbort", restoreSweepingGravityTargets);
+  Hooks.on("midi-qol.preAbort", workflow => {
+    // preAbort alone is not proof of a cancellation. A completed abort can skip RollComplete.
+    if (!workflow || !instantAreaRoll(workflow.activity) || !areaDelay275()) return;
+    setTimeout(() => {
+      if (workflow.aborted === true) finishAreas274(workflow);
+    }, 0);
+  });
   Hooks.on("midi-qol.postCheckSaves", (workflow) => {
     try {
       finishSweepingGravitySaves(workflow);
@@ -9633,13 +9679,17 @@ Hooks.once("ready", () => {
   installCEAdapters();
   if (ceAuthorityEnabled() && !CE_ADAPTER_TARGETS.size && isActiveGM()) ui.notifications.warn(t("Notify.CEAdapterMissing"), { permanent: true });
   registerMidiHooks();
-  Object.assign(game.modules.get(MODULE_ID).api??{}, {ceDiagnostics,reconcileCE,integrationReport,recoverCEWorld,createBarrierMarker,attackSelectedBarrier,absorbSimpleDomain,simpleDomainAt,claimFallingBlossomOffense,amplificationOutcome});
+  Object.assign(game.modules.get(MODULE_ID).api??{}, {ceDiagnostics,reconcileCE,integrationReport,recoverCEWorld,maintenance:{run:maintenance278,errors:()=>game.user?.isGM?errors278.map(x=>({...x})):[],recoverScene:recoverScene278,effectIssues:effectIssues276,reviewEffects:reviewEffects276,confirmedCancelledArea,clearAreas:clearInstantAreas274},createBarrierMarker,attackSelectedBarrier,absorbSimpleDomain,simpleDomainAt,claimFallingBlossomOffense,amplificationOutcome});
   Hooks.on("updateToken",(token,changes)=>endMovedSimpleDomain(token,changes).catch(err=>reportError("Simple Domain movement",err)));
   Hooks.on("userConnected",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   Hooks.on("updateWorldTime",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   setInterval(()=>recoverCEWorld({ all: false }).catch(err=>reportError("CE recovery",err)),30000);
   recoverCEWorld().catch(err=>reportError("CE recovery",err));
-  if (isActiveGM()) sweepDomainLeftovers().catch((err) => reportError("domain cleanup", err));
+  installDomainObservers278();
+  if (isActiveGM()) queueDomainWork(async()=>{
+    await sweepDomainLeftovers();
+    for (const scene of game.scenes??[]) if (sceneCasters278(scene).length) await restoreScene278(scene);
+  }).catch((err) => reportError("domain cleanup", err));
   if (isActiveGM()) for (const actor of game.actors ?? []) if (refinementOf(actor) >= 200) syncDomainActivation(actor).catch((err) => reportError("domain activation", err));
   if (game.user.isGM && setting("enableSummoning") && game.settings.settings?.has?.("dnd5e.allowSummoning")
     && !game.settings.get("dnd5e", "allowSummoning")) game.settings.set("dnd5e", "allowSummoning", true);
@@ -12374,7 +12424,7 @@ Hooks.once("ready", () => {
   Hooks.on("combatTurnChange", (combat) => {
     if (!isActiveGM()) return;
     const actor = combat?.combatant?.actor;
-    if (actor && jackpotEffectOf(actor)) jackpotTurnStart(actor).catch((err) => reportError("jackpot", err));
+    if (actor && jackpotEffectOf(actor)) payJackpot277(actor,combat).catch((err) => reportError("jackpot", err));
   });
   Hooks.on("preUpdateItem", (item, changes, options) => { try { cloneUsesBefore(item, changes, options); } catch (err) { reportError("clone uses", err); } });
   Hooks.on("updateItem", (item, changes, options, userId) => { cloneUsesAfter(item, changes, options, userId).catch((err) => reportError("clone uses", err)); });
@@ -12745,11 +12795,20 @@ function simpleOrigin(options){
   if(!origin?.id||!item||!(item.flags?.jjk5e?.technique||item.type==="spell")||!activity?.target?.template?.type)return null;
   return {origin,activity,item};
 }
+function damageToken278(actor,options) {
+  const hint=options?.tokenUuid ?? options?.token?.document?.uuid ?? options?.token?.uuid ?? options?.targetUuid;
+  const docs=[...(actor?.getActiveTokens?.()??[])].map(t=>t.document??t);
+  if (typeof hint==="string" && hint.includes(".Token.")) return docs.find(d=>d.uuid===hint)??null;
+  if (options?.tokenId) return docs.find(d=>d.id===options.tokenId)??null;
+  if (docs.length===1) return docs[0];
+  const targeted=docs.filter(d=>[...(game.user?.targets??[])].some(t=>(t.document??t).uuid===d.uuid));
+  return targeted.length===1 ? targeted[0] : null;
+}
 function simpleDomainIntercept(actor,amount,options){
   if(!(amount>0)||!options||options.jjk5eSimpleDone||options.midiUndo)return true;
   const src=simpleOrigin(options);
   if(!src)return true;
-  const token=actor.getActiveTokens?.()?.[0],doc=token?.document??token;
+  const doc=damageToken278(actor,options);
   const simple=doc?simpleDomainAt(doc):null;
   if(!simple||!(Number(simple.flags.jjk5e.hp)>0))return true;
   // The GM decides how much the barrier takes (one shared record per card and barrier, whoever applies the damage).
@@ -12856,7 +12915,7 @@ async function claimFallingBlossomOffense(actor){
   });
 }
 function liveWard(effect) {
-  return !!effect && !effect.disabled && effect.isSuppressed!==true && effect.duration?.expired !== true &&
+  return !!effect && !effect.disabled && effect.isExpired!==true && effect.isSuppressed!==true && effect.duration?.expired !== true &&
     (effect.duration?.remaining == null || effect.duration.remaining > 0);
 }
 function tokenLevelId(token) {
@@ -13023,13 +13082,116 @@ function fittedTemplateDistance(scene, x, y, radius) {
   return Math.max(Math.min(feetToUnits(scene, radius), Math.floor(units * 100) / 100), Number(grid.distance) || 5);
 }
 
+// Reconnect only to a document owned by this exact opening, even if its saved ID was reused.
+function zoneFor278(scene,uuid,opening,ref) {
+  const match=d=>d?.flags?.jjk5e?.domain===uuid && d.flags.jjk5e.openingId===opening;
+  for (const [kind,docs] of [["Region",scene.regions],["MeasuredTemplate",scene.templates]]) {
+    const doc=(ref?.kind===kind && docs?.get?.(ref.id)) || null;
+    const live=match(doc)?doc:[...(docs??[])].find(match);
+    if (live) return {kind,id:live.id,...(kind==="Region"?{shape:live.shapes?.[0]?.type??ref?.shape??"circle"}:{})};
+  }
+  return null;
+}
+function sceneCasters278(scene) {
+  const unique=new Map();
+  for (const actor of [...(game.actors??[]),...[...(scene.tokens??[])].map(t=>t.actor)]) {
+    const state=actor?.flags?.jjk5e?.domainState;
+    if (actor?.uuid && state?.open && state.sceneId===scene.id) unique.set(actor.uuid,actor);
+  }
+  return [...unique.values()];
+}
+function currentOpening278(actor,state) {
+  return !!state?.openingId && state.open && actor.effects?.some(e=>e.uuid===state.openingId && liveWard(e) &&
+    (e.flags?.jjk5e?.kind==="domain" || e.flags?.jjk5e?.domainOpen));
+}
+async function restoreScene278(scene) {
+  if (!isActiveGM() || !scene?.id || game.scenes.get(scene.id)!==scene) return 0;
+  let repaired=0;
+  for (const actor of sceneCasters278(scene)) {
+    const s=getDomain(actor);
+    if (!isActiveGM() || !currentOpening278(actor,s) || ![s.x,s.y,s.radius].every(Number.isFinite) || s.radius<=0) continue;
+    try {
+      if (setting("domainZones")) {
+        const zone=zoneFor278(scene,actor.uuid,s.openingId,s.zone);
+        if (!zone || zone.id!==s.zone?.id || zone.kind!==s.zone?.kind) {
+          await GM_EXTRA.domainZone({sceneId:scene.id,actorUuid:actor.uuid,openingId:s.openingId,
+            color:"#a77fe0",name:t("Domain.Zone")+" · "+actor.name});
+          const live=getDomain(actor);
+          if (live?.openingId===s.openingId && zoneFor278(scene,actor.uuid,s.openingId,live.zone)) repaired++;
+        }
+      }
+      const now=getDomain(actor);
+      if (currentOpening278(actor,now) && now.openingId===s.openingId && setting("autoBarrierMarker") &&
+          !now.noBarrier && now.hp>0 && ![...scene.tokens].some(tk=>{
+            const f=barrierMarkerMeta(tk);return f?.actorUuid===actor.uuid && f.openingId===now.openingId;
+          }) && await ensureBarrierMarker(actor)) repaired++;
+      refreshDomainApps(actor);
+    } catch(err) { reportError("domain recovery",err); }
+  }
+  if (isActiveGM()) {
+    await syncClashZones(scene);
+    if (setting("domainZones") && openDomainsOn(scene).some(a=>currentOpening278(a,getDomain(a)))) await domainSceneFX(scene,true);
+  }
+  return repaired;
+}
+const recovering278 = new WeakMap();
+function recoverScene278(scene) {
+  if (!isActiveGM() || !scene?.id) return Promise.resolve(0);
+  if (recovering278.has(scene)) return recovering278.get(scene);
+  const work=queueDomainWork(()=>restoreScene278(scene)).finally(()=>recovering278.delete(scene));
+  recovering278.set(scene,work);
+  return work;
+}
+// preUpdateToken runs only on the initiating client. Cache the previous location on each GM client.
+const movement278 = new WeakMap();
+function rememberPosition278(token) {
+  if (token?.parent) movement278.set(token,{parent:token.parent,x:token.x,y:token.y,width:token.width,height:token.height,level:tokenLevelId(token)});
+}
+function afterDomainMove278(token,changes) {
+  if (!token?.parent || !["x","y","width","height","level","elevation","hidden"].some(k=>k in (changes??{}))) return;
+  const before=movement278.get(token);
+  rememberPosition278(token);
+  if (barrierMarkerMeta(token)) return;
+  const track=before && game.user?.isGM && setting("domainCrossings");
+  if (!track && !DOMAIN_APPS.size) return;
+  for (const actor of sceneCasters278(token.parent)) {
+    refreshDomainApps(actor);
+    if (!track) continue;
+    const s=getDomain(actor),inside=insideDomain(s,token);
+    if (insideDomain(s,before)!==inside && currentOpening278(actor,s))
+      ui.notifications.info(esc(token.name??token.actor?.name??"Token")+" "+(inside?qol("entered the domain of","entró al dominio de"):qol("left the domain of","salió del dominio de"))+" "+esc(actor.name));
+  }
+}
+function installDomainObservers278() {
+  const remember=sc=>{ if(game.user?.isGM) for (const token of sc?.tokens??[]) rememberPosition278(token); };
+  for (const sc of game.scenes??[]) remember(sc);
+  Hooks.on("createToken",rememberPosition278);
+  Hooks.on("updateToken",afterDomainMove278);
+  for (const hook of ["createToken","deleteToken","createActiveEffect","deleteActiveEffect","updateActiveEffect"]) {
+    Hooks.on(hook,()=>{for (const app of DOMAIN_APPS.values()) renderSoon(app);});
+  }
+  Hooks.on("canvasReady",canvas=>{
+    const scene=canvas?.scene;
+    remember(scene);
+    if (scene) recoverScene278(scene).catch(err=>reportError("domain canvas",err));
+  });
+  Hooks.on("userConnected",user=>{
+    if (!user?.isGM || !isActiveGM()) return;
+    for (const scene of game.scenes??[]) if (sceneCasters278(scene).length)
+      recoverScene278(scene).catch(err=>reportError("domain reconnect",err));
+  });
+}
 GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, openingId }) => {
   if (!isActiveGM()) return;
   const actor = await domainActor(actorUuid);
   const state = getDomain(actor);
   const scene = game.scenes?.get?.(sceneId);
   if (!scene || !state?.open || state.openingId !== openingId || state.sceneId !== sceneId) return;
-  if (state.zone && scene.getEmbeddedDocument?.(state.zone.kind, state.zone.id)) return;
+  const attached=zoneFor278(scene,actorUuid,openingId,state.zone);
+  if (attached) {
+    if (state.zone?.id!==attached.id || state.zone?.kind!==attached.kind) await setDomain(actor,{...state,zone:attached});
+    return;
+  }
   ({ x, y, radius } = state);
   const r = ftToPx(scene, radius);
   let zone = null;
@@ -13055,7 +13217,7 @@ GM_EXTRA.domainZone = async ({ sceneId, x, y, radius, name, color, actorUuid, op
     } catch (err) { log("template failed", err); }
   }
   const latest = getDomain(actor);
-  if (zone && latest?.open && latest.openingId === openingId) {
+  if (zone && isActiveGM() && latest?.open && latest.sceneId===sceneId && latest.openingId === openingId) {
     await setDomain(actor, { ...latest, zone });
     await domainSceneFX(scene, true);
   } else if (zone) await safeDelete(scene.getEmbeddedDocument?.(zone.kind, zone.id));
@@ -13104,15 +13266,30 @@ async function syncClashZones(scene) {
   const groups = setting("domainZones") ? clashGroups(scene) : [];
   const existing = [...(scene.regions ?? [])].filter((r) => r.flags?.jjk5e?.clashZone);
   let removed = 0;
-  for (const region of existing) if (!groups.some((g) => g.key === region.flags.jjk5e.clashZone)) { await safeDelete(region); removed++; }
+  const keep=new Map();
+  for (const region of existing) {
+    const key=region.flags.jjk5e.clashZone;
+    if (!groups.some(g=>g.key===key) || keep.has(key)) {
+      await safeDelete(region);
+      removed++;
+    } else keep.set(key,region);
+  }
   const v14 = (Number(game.release?.generation) || 0) >= 14;
   for (const g of groups) {
-    if (existing.some((r) => r.flags.jjk5e.clashZone === g.key && scene.getEmbeddedDocument?.("Region", r.id))) continue;
+    const prior=keep.get(g.key);
     const r = ftToPx(scene, g.radius);
     const shape = domainFits(scene, g.x, g.y, r) ? (v14 ? "circle" : "ellipse") : "polygon";
     const data = { name: t("Domain.ClashZone"), color: CLASH_ZONE_COLOR, shapes: [domainZoneShape(scene, shape, g.x, g.y, r)],
       visibility: zoneVisibility(), flags: { jjk5e: { clashZone: g.key } } };
-    if (v14 && g.levelId) data.levels = [g.levelId];
+    if (v14) data.levels = g.levelId ? [g.levelId] : [];
+    const geometry=JSON.stringify([data.shapes,g.levelId??null]);
+    data.flags.jjk5e.clashGeometry=geometry;
+    if (prior) {
+      if (prior.flags.jjk5e.clashGeometry!==geometry && prior.update) {
+        await prior.update({shapes:data.shapes,...(v14?{levels:data.levels}:{}),"flags.jjk5e.clashGeometry":geometry});
+      }
+      continue;
+    }
     try { await scene.createEmbeddedDocuments("Region", [data]); } catch (err) { log("clash region failed", err); }
   }
   return removed;
@@ -13257,12 +13434,15 @@ async function attackBarrier(actor, seeker, data) {
 function guardBarrierMarker(actor, changes, options) {
   const meta = actor?.flags?.jjk5e?.barrierMarker;
   if (!meta || options?.jjk5eBarrier) return;
-  const next = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  const path="system.attributes.hp.value";
+  const next = Object.hasOwn(changes??{},path) ? changes[path] : foundry.utils.getProperty(changes ?? {},path);
   if (next === undefined) return;
+  if (next===null || next==="" || !Number.isFinite(Number(next))) return false;
   const before = Number(actor.system?.attributes?.hp?.value) || 0;
   const dmg = Math.max(0, Math.floor(before - (Number(next) || 0)));
   if (dmg > 0 && isActiveGM()) {
-    domainActor(meta.actorUuid).then((owner) => {
+    queueDomainWork(async () => {
+      const owner=await domainActor(meta.actorUuid);
       if (getDomain(owner)?.openingId !== meta.openingId) return null;
       return damageBarrier(owner, dmg, "outside");
     }).catch((err) => reportError("barrier marker damage", err));
@@ -13298,7 +13478,11 @@ async function ensureBarrierMarker(actor){
     if(existing) return existing;
     const ActorClass=docClass("Actor");
     if(typeof ActorClass?.create!=="function"||typeof scene.createEmbeddedDocuments!=="function") return false;
-    const proxy=await ActorClass.create({name:t("Domain.MarkerName",{name:actor.name}),type:"npc",img:`${ICONS}/domain.svg`,
+    const previous=game.actors?.find?.(a=>{
+      const f=a.flags?.jjk5e?.barrierMarker;
+      return f?.actorUuid===actor.uuid && f.openingId===state.openingId && a.type==="npc";
+    });
+    const proxy=previous??await ActorClass.create({name:t("Domain.MarkerName",{name:actor.name}),type:"npc",img:`${ICONS}/domain.svg`,
       system:{attributes:{hp:{value:state.hp,max:state.max},ac:{calc:"flat",flat:state.ac}},
         // Durable Barrier (800+): immune to non-magical damage (dnd5e: physical types bypassed by magic).
         ...((Number(state.refinement)||0)>=800?{traits:{di:{value:["bludgeoning","piercing","slashing"],bypasses:["mgc"]}}}:{})},
@@ -13309,11 +13493,13 @@ async function ensureBarrierMarker(actor){
       const data={name:proxy.name,actorId:proxy.id,actorLink:true,x,y,width:1,height:1,
         texture:{src:`${ICONS}/domain.svg`},flags:{jjk5e:{barrierMarker:meta}}};
       if(state.levelId) data.level=state.levelId;
+      const live=getDomain(actor);
+      if (!isActiveGM() || !live?.open || live.openingId!==state.openingId || live.noBarrier || live.sceneId!==scene.id) { if (!previous) await safeDelete(proxy); return false; }
       const [marker]=await scene.createEmbeddedDocuments("Token",[data]);
       if(!marker) throw Error("No barrier marker created");
       return marker;
     }catch(err){
-      await safeDelete(proxy);
+      if (!previous) await safeDelete(proxy);
       reportError("barrier marker",err);return false;
     }
 }
@@ -14574,14 +14760,18 @@ function domainHudDetails(actor, state) {
   const scene = state.sceneId && game.scenes.get(state.sceneId);
   const visible = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state,tk) &&
     (game.user.isGM || (!tk.hidden && tk.actor.isOwner)));
-  const rows = visible.map((tk) => `<li>${esc(tk.name ?? tk.actor.name)} — ${esc(domainWard(tk) ?? t("Domain.ProfileInside"))}</li>`).join("");
+  const rows = visible.filter(tk=>!barrierMarkerMeta(tk)).map(tk=>{
+    const simple=game.user.isGM ? simpleDomainAt(tk) : null;
+    const status=domainWard(tk) ?? (simple ? "Simple Domain · "+simple.flags.jjk5e.hp+" HP" : t("Domain.ProfileInside"));
+    return `<li>${esc(tk.name ?? tk.actor.name)} — ${esc(status)}</li>`;
+  }).join("");
   const effect = actor.effects?.find((e) => e.uuid === state.openingId);
   const remaining = effect?.duration?.remaining;
   const win = actor.getFlag(MODULE_ID,"domainReactionWindow");
   const counts = win?.offers?.reduce((a,o)=>(a[o.status]=(a[o.status]??0)+1,a),{}) ?? {};
   const progress = win ? `<p>${t("Domain.ProfileResponses")}: ${Object.entries(counts).map(([k,v])=>`${esc(t(`Domain.OfferStatus.${k}`))}: ${v}`).join(" · ")}</p>` : "";
   const buttons = actor.isOwner ? domainActivities(actor).map((a) => `<button type="button" data-action="activity" data-activity="${esc(a.id)}">${esc(a.name ?? a.id)}</button>`).join("") : "";
-  return `<p><strong>${t("Domain.ProfileSureHit")}:</strong> ${t(sureHitBlocked(actor) ? "Domain.ProfileBlocked" : "Domain.ProfileAvailable")}</p>
+  return `<p><strong>${t("Domain.ProfileSureHit")}:</strong> ${t(!setting("domainSureHit") || !domainOpen(actor) || sureHitBlocked(actor) ? "Domain.ProfileBlocked" : "Domain.ProfileAvailable")}</p>
     <p>${t("Domain.ProfileRemaining")}: ${state.barrierless ? "∞" : Number.isFinite(remaining) ? Math.max(0,remaining) : "—"}</p>${progress}
     ${rows ? `<p><strong>${t("Domain.ProfileParticipants")}</strong></p><ul>${rows}</ul>` : ""}
     ${buttons ? `<p><strong>${t("Domain.ProfileActivities")}</strong></p><div class="btns">${buttons}</div>` : ""}
@@ -18182,7 +18372,7 @@ function gardenCopyProfiles(actor) {
 function gardenCopyWindow(actor) {
   const token = ownDomainSource(actor, "Domain Expansion: Chimera Shadow Garden");
   const turn = token && actionTurn(actor);
-  if (!turn || activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return null;
+  if (!turn || activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.activityId === TEN_SHADOWS_ABYSS && summonPresent277(entry))) return null;
   const last = actor.getFlag(MODULE_ID, "gardenCopyTurn");
   const opening = getDomain(actor).openingId;
   return { token, turn: turn.key, opening, available: Math.max(0, ceMod(actor) - (last?.turn === turn.key ? last.count : 0)) };
@@ -18323,11 +18513,21 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   });
 });
 
+// Legacy entries and scenes unavailable on this client stay authoritative until the GM reconciles them.
+function summonPresent277(entry) {
+  if (!entry?.sceneId || !entry.tokenId || !entry.tokenUuid) return true;
+  const tokens=game.scenes?.get?.(entry.sceneId)?.tokens;
+  if (!tokens?.get) return true;
+  const doc=tokens.get(entry.tokenId);
+  if (!doc || doc.uuid!==entry.tokenUuid) return false;
+  const mark=doc.flags?.jjk5e?.summon;
+  return !mark || (mark.id===entry.id && (!entry.summonerUuid || mark.summonerUuid===entry.summonerUuid));
+}
 function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requestedCount) {
   if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
       !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item))) return "";
   const live = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
-    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL && !entry.gardenCopy);
+    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL && !entry.gardenCopy && summonPresent277(entry));
   if (live.some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return "Summon.AbyssActive";
   const level = characterLevel(actor);
   if (!level || isTenShadowsRitual(activity)) return "";
@@ -18461,7 +18661,7 @@ function abyssUsePlan(actor, activity, usage) {
 
 function abyssAvailable(actor, limited = [], ownRegistration = null) {
   const active = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
-    entry.activityId === TEN_SHADOWS_ABYSS && (!ownRegistration || entry.abyss?.use !== ownRegistration));
+    entry.activityId === TEN_SHADOWS_ABYSS && summonPresent277(entry) && (!ownRegistration || entry.abyss?.use !== ownRegistration));
   const remaining = (Number(actor.system?.attributes?.prof) || 0) - active.length;
   return Math.max(0, Math.min(remaining, ...limited.map(key =>
     2 - active.filter(entry => entry.abyss?.sources?.includes(key)).length)));
@@ -19064,7 +19264,14 @@ function evidenceTier(total) {
   return TRIAL_TIERS.find((tier) => (Number.isFinite(n) ? n : 1) <= tier.max) ?? TRIAL_TIERS[0];
 }
 /** The Confiscation sentence on this actor, if any ("items" | "technique" | "ce"). */
-const confiscationOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.jjk5e?.confiscation)?.flags?.jjk5e?.confiscation ?? null;
+function itemSeized277(actor,item) {
+  if (!item?.id) return false;
+  return !!actor?.effects?.some?.(e => {
+    const f=e.flags?.jjk5e;
+    return liveWard(e) && f?.confiscation==="items" && Array.isArray(f.seizedItems) && f.seizedItems.includes(item.id);
+  });
+}
+const confiscationOf = (actor) => actor?.effects?.find?.((e) => liveWard(e) && e.flags?.jjk5e?.confiscation)?.flags?.jjk5e?.confiscation ?? null;
 const isTrialItem = (item) => item?.flags?.jjk5e?.technique === "Deadly Sentencing" && !!item?.flags?.jjk5e?.domainActivity;
 
 /** Better Evidence: 2 evidence rolls at 11th level, 3 at 18th; the judge keeps the best. */
@@ -19139,8 +19346,10 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
       Object.assign(data, { transfer: false, disabled: false, origin: item?.uuid ?? null });
       foundry.utils.setProperty(data, "flags.jjk5e.trialOf", judge.uuid);
       foundry.utils.setProperty(data, "flags.jjk5e.confiscation", plan.mode);
-      await defendant.createEmbeddedDocuments("ActiveEffect", [fxData(data)]).catch((err) => reportError("trial confiscation", err));
-      lines.push(`<p>${t("Trial.Confiscation")}</p><p>${t(`Trial.Confiscate.${plan.mode}`, { items: plan.items.map(esc).join(", ") })}</p>`);
+      if (plan.mode==="items") foundry.utils.setProperty(data,"flags.jjk5e.seizedItems",trialMagicItems(defendant).map(i=>i.id).filter(Boolean));
+      const applied=await defendant.createEmbeddedDocuments("ActiveEffect", [fxData(data)]).catch((err) => reportError("trial confiscation", err));
+      if (!applied?.length) lines.push("<p>"+qol("Confiscation failed. GM review required.","No se aplicó la confiscación. El DJ debe revisar el fallo.")+"</p>");
+      else lines.push(`<p>${t("Trial.Confiscation")}</p><p>${t(`Trial.Confiscate.${plan.mode}`, { items: plan.items.map(esc).join(", ") })}</p>`);
     }
     if (verdict.punish.includes("death")) lines.push(`<p>${t("Trial.Death")}</p>`);
     // V.6: a conviction with Confiscation or Death Penalty spares the judge Technique Burnout; the domain then ends.
@@ -19151,12 +19360,31 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
   if (verdict.convicted && state?.open && !verdict.punish.includes("death")) await closeDomainOf(judge, "", state.openingId);
   return { evidence, tier: tier.key, judge: judgeTotal, defendant: defTotal, ...verdict };
 }
-async function trialActivity(activity) {
+const trialTargets277 = new WeakMap();
+function prepareTrial277(activity,usage) {
+  if (!isTrialItem(activity?.item) || trialKind(activity)!=="trial") return;
+  const targets=[...(game.user?.targets??[])];
+  const target=targets[0]?.actor;
+  if (targets.length!==1 || !target?.uuid) {
+    ui.notifications.warn(qol("Select one defendant before the trial.","Selecciona a un solo acusado antes del juicio."));
+    return false;
+  }
+  if (usage && typeof usage==="object") trialTargets277.set(usage,{id:activity.id,judge:activity.item?.actor?.uuid??activity.actor?.uuid,target});
+}
+async function trialActivity(activity,usage) {
   const judge = activity?.actor ?? activity?.item?.actor;
   if (!judge?.isOwner || !isTrialItem(activity?.item)) return;
   const kind = trialKind(activity);
   if (!kind) return;
-  const target = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+  const plan=trialTargets277.get(usage);
+  if (plan && (plan.id!==activity.id || plan.judge!==judge.uuid || plan.claimed)) return;
+  if (plan) plan.claimed=true;
+  const targets = [...(game.user?.targets ?? [])];
+  const target = plan?.target ?? targets[0]?.actor ?? null;
+  if (!plan && kind === "trial" && targets.length>1) {
+    ui.notifications.warn(qol("Select one defendant.","Selecciona a un solo acusado."));
+    return false;
+  }
   if (kind === "trial" && !target) { ui.notifications.warn(t("Trial.NoDefendant")); return; }
   return requestDomainAuthority("trial", { actorUuid: judge.uuid, defendantUuid: target?.uuid ?? null, evidenceOnly: kind === "evidence" });
 }
@@ -19233,6 +19461,7 @@ async function setAmberStage(actor, stage, rounds = 0, round = Number(game.comba
   Object.assign(data, { transfer: false, disabled: false, origin: item.uuid });
   foundry.utils.setProperty(data, "flags.jjk5e.amberRounds", rounds);
   foundry.utils.setProperty(data, "flags.jjk5e.amberRound", round);
+  foundry.utils.setProperty(data, "flags.jjk5e.amberCombat", game.combat?.id??null);
   const old = amberEffects(actor);
   const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [data], { jjk5eAmber: true });
   for (const e of old) await safeDelete(e);
@@ -19249,7 +19478,7 @@ async function amberAddRounds(actor, rounds, round = Number(game.combat?.round) 
   const next = amberProgress(st, spent, rounds);
   if (next.dead) return amberDeath(actor);
   if (next.stage !== st) return setAmberStage(actor, next.stage, next.rounds, round);
-  await cur.update({ "flags.jjk5e.amberRounds": next.rounds, "flags.jjk5e.amberRound": round });
+  await cur.update({ "flags.jjk5e.amberRounds": next.rounds, "flags.jjk5e.amberRound": round, "flags.jjk5e.amberCombat":game.combat?.id??null });
   return cur;
 }
 
@@ -19263,7 +19492,21 @@ async function amberDeath(actor) {
 }
 
 /** Start of the user's turn: one more round in the stage (or one stage per turn with Mythical Beast Accuracy). */
+const advancingAmber277 = new WeakMap();
 async function advanceAmber(combat) {
+  const actor=combat?.combatant?.actor;
+  if (!actor || !isActiveGM()) return;
+  const stamp=[combat.id,combat.round].join(":");
+  const pending=advancingAmber277.get(actor);
+  if (pending?.stamp===stamp) return pending.work;
+  const work=Promise.resolve(pending?.work).catch(()=>{}).then(()=>{
+    if (combat.combatant?.actor===actor && stamp===[combat.id,combat.round].join(":")) return tickAmber277(combat);
+  });
+  advancingAmber277.set(actor,{stamp,work});
+  try { return await work; }
+  finally { if (advancingAmber277.get(actor)?.work===work) advancingAmber277.delete(actor); }
+}
+async function tickAmber277(combat) {
   if (!isActiveGM()) return;
   const actor = combat?.combatant?.actor;
   if (amberDeactivating.has(actor)) return;
@@ -19273,7 +19516,8 @@ async function advanceAmber(combat) {
   if (suppression) return tickAmberSuppression(actor, suppression, combat);
   // Counted once per round, on the user's own turn; the round the stage started in does not count.
   const round = Number(combat.round) || 0;
-  if (Number(cur.flags?.jjk5e?.amberRound) === round) return;
+  if (Number(cur.flags?.jjk5e?.amberRound) === round &&
+      (!cur.flags.jjk5e.amberCombat || cur.flags.jjk5e.amberCombat===combat.id)) return;
   if (optOn("mythicalAccuracy")) {
     const st = amberStageOf(cur);
     if (st >= 5) return amberAddRounds(actor, 1, round);
@@ -19695,13 +19939,14 @@ Hooks.once("ready", () => {
   Hooks.on("updateActiveEffect", (effect, changes, _options, userId) => {
     if (changes.disabled === true) return loseAmberSuppression(effect, userId);
   });
-  onHook("dnd5e.postUseActivity", (activity) => { trialActivity(activity).catch((err) => reportError("trial", err)); });
+  onHook("dnd5e.preUseActivity", prepareTrial277, {priority:HOOK_PRIORITY.gate+1,label:"trial defendant"});
+  onHook("dnd5e.postUseActivity", (activity,usage) => { trialActivity(activity,usage).catch((err) => reportError("trial", err)); });
   // "Advance to Stage N" applies the new stage through its activity: the GM removes the previous one and starts its count.
   Hooks.on("createActiveEffect", async (effect, options) => {
     if (!isActiveGM() || options?.jjk5eAmber || !amberStageOf(effect) || effect.parent?.documentName !== "Actor") return;
     const actor = effect.parent;
     for (const e of amberEffects(actor)) if (e.id !== effect.id) await safeDelete(e);
-    await effect.update({ "flags.jjk5e.amberRounds": 0, "flags.jjk5e.amberRound": Number(game.combat?.round) || 0 });
+    await effect.update({ "flags.jjk5e.amberRounds": 0, "flags.jjk5e.amberRound": Number(game.combat?.round) || 0, "flags.jjk5e.amberCombat":game.combat?.id??null });
     const stage = amberStageOf(effect);
     await chat(actor, `<div class="jjk5e-card"><h3><i class="fas fa-bolt-lightning"></i> ${esc(effect.name)}</h3><p>${t("Amber.Stage", { stage, extra: AMBER_EXTRA[stage] || "—", n: AMBER_ROUNDS })}</p>`
       + (stage === 5 ? `<p><strong>${t("Amber.Last")}</strong></p>` : "") + `</div>`).catch((err) => reportError("amber", err));
@@ -21859,7 +22104,7 @@ function manifestationCEMod(actor) {
 
 function hasManifestedSpirit(actor) {
   return activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.technique === VENGEFUL_TECHNIQUE &&
-    VENGEFUL_SUMMONS.has(entry.activityId));
+    VENGEFUL_SUMMONS.has(entry.activityId) && summonPresent277(entry));
 }
 
 function strongerBondChoices(actor) {
@@ -22219,11 +22464,19 @@ GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => 
   for (const tk of tokens) await tk.delete().catch(() => null);
   return true;
 };
-GM_EXTRA.deploySpirit = async ({ actorUuid, id, sceneId }) => {
+const deployingSpirit277=new Set();
+GM_EXTRA.deploySpirit = async request => {
+  const id=request?.id;
+  if (!id || deployingSpirit277.has(id) || !setting("enableSummoning")) return false;
+  deployingSpirit277.add(id);
+  try { return await deploySpirit277(request); }
+  finally { deployingSpirit277.delete(id); }
+};
+async function deploySpirit277({ actorUuid, id, sceneId }) {
   if (!game.user.isGM) return false;
   const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
   const caster = await fromUuid(actorUuid).catch(() => null);
-  if (!scene || !copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest) return false;
+  if (!caster || !scene || !copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest) return false;
   if (!(Number(copy.system?.attributes?.hp?.value) > 0) ||
       [...game.scenes].some(s => s.tokens.some(tk => tk.actorId === id))) return false;
   const source = cloneSourceToken(caster, scene);
@@ -22233,9 +22486,12 @@ GM_EXTRA.deploySpirit = async ({ actorUuid, id, sceneId }) => {
   if (!point) { ui.notifications.warn(t("Clone.NoSpace")); return false; }
   const token = await copy.getTokenDocument({ ...point, actorLink: true, hidden: false, disposition: source.disposition, elevation: source.elevation }, { parent: scene });
   const { _id, ...tokenData } = token.toObject();
+  if (!isActiveGM() || !setting("enableSummoning") || game.scenes.get(sceneId)!==scene || game.actors.get(id)!==copy ||
+      copy.flags?.jjk5e?.cursedSpirit?.caster!==actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest ||
+      !(Number(copy.system?.attributes?.hp?.value)>0) || [...game.scenes].some(s=>s.tokens.some(tk=>tk.actorId===id))) return false;
   foundry.utils.setProperty(tokenData, "flags.jjk5e.summonedBy", actorUuid);
   return (await scene.createEmbeddedDocuments("Token", [tokenData])).length === 1;
-};
+}
 GM_EXTRA.storeSpirit = async ({ actorUuid, id }) => {
   if (!game.user.isGM) return false;
   const copy = game.actors.get(id);
@@ -22317,6 +22573,11 @@ async function spiritMeal(caster, perfect) {
 async function summonSpirit(caster, id) {
   const copy = game.actors.get(id);
   if (!copy || !canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
+  if (!setting("enableSummoning") || copy.flags?.jjk5e?.cursedSpirit?.caster!==caster.uuid ||
+      !(Number(copy.system?.attributes?.hp?.value)>0) || [...game.scenes].some(sc=>sc.tokens.some(tk=>tk.actorId===id))) {
+    ui.notifications.warn(qol("Spirit unavailable for summoning.","El espíritu no está disponible para invocarlo."));
+    return false;
+  }
   if (copy.flags?.jjk5e?.cursedSpirit?.afterRest) return ui.notifications.warn(t("Spirits.NotYet", { name: copy.name }));
   const domain = wombProfusionFree(caster);
   const cost = spiritSummonCost(copy.system?.details?.cr, { perfectControl: hasFeatureNamed(caster, "Perfect Control"), ceModifier: ceMod(caster), domain });
@@ -22475,6 +22736,103 @@ onHook("dnd5e.postUseActivity", (activity) => {
 
 /* ---- New tokens never start knocked out: 0-HP statuses left on the actor by an earlier fight are cleared ---- */
 /** Pure: the automatic downed effects to remove from a creature that is standing again (HP above 0). */
+// Only explicitly expired module effects are eligible. A missing source alone is advisory.
+const maintenanceBusy278 = new Set();
+async function maintenance278(action) {
+  if (!isActiveGM()) { ui.notifications.warn(qol("Active GM only.","Solo el DJ activo puede ejecutar la operación.")); return false; }
+  if (maintenanceBusy278.has(action)) return false;
+  maintenanceBusy278.add(action);
+  try {
+    if (action==="test") return await game.modules.get(MODULE_ID).api.selfTest();
+    if (action==="areas") return await clearInstantAreas274();
+    if (action==="energy") {
+      await recoverCEWorld();
+      return await showIntegrationDiagnostics();
+    }
+    if (action==="summons") {
+      const issues=SUMMONS.diagnose().filter(p=>["orphanRecord","unrecorded"].includes(p.kind));
+      if (!issues.length) return ui.notifications.info(qol("No recoverable summon links.","No hay vínculos de invocación reparables."));
+      if (!await confirmDialog(t("Summon.Repair"),"<p>"+qol("Register unrecorded summons and mark missing tokens as lost? No tokens will be deleted.","¿Registrar invocaciones sin vínculo y marcar como perdidos los tokens ausentes? Se conservarán todos los tokens.")+"</p><ul>"+
+        issues.map(p=>"<li>"+esc(p.actor?.name)+" · "+esc(p.token?.name??p.entry?.name??p.entry?.id)+"</li>").join("")+"</ul>")) return false;
+      if (!isActiveGM()) return false;
+      const n=await SUMMONS.repair({deleteOrphanTokens:false});
+      ui.notifications.info(qol("Links repaired","Vínculos reparados")+" · "+n);
+      return n;
+    }
+    if (action==="domains") {
+      const scene=globalThis.canvas?.scene;
+      if (!scene?.id) return ui.notifications.warn(qol("Open a scene first.","Abre una escena primero."));
+      const n=await recoverScene278(scene);
+      if (!isActiveGM() || scene!==globalThis.canvas?.scene) return false;
+      const removed=await queueDomainWork(()=>sweepDomainLeftovers(scene));
+      ui.notifications.info(qol("Zones and markers restored","Zonas y marcadores recuperados")+" · "+n+" / "+qol("Cleaned","Retirados")+" · "+removed);
+      return true;
+    }
+    if (action==="actor") {
+      const tokens=globalThis.canvas?.tokens?.controlled??[];
+      const actor=tokens.length===1?tokens[0]?.actor:null;
+      if (!actor?.isOwner || barrierMarkerMeta(tokens[0])) return ui.notifications.warn(qol("Select one character token.","Selecciona un solo token de personaje."));
+      const list=await outdatedItems(actor);
+      const pool=findPool(actor);
+      if (!pool && !list.length) return ui.notifications.warn(qol("No CE pool or outdated activities found.","No se encontraron reservas de EM ni actividades desactualizadas."));
+      if (!await confirmDialog(esc(actor.name),"<p>"+qol("Synchronize CE from the existing pool and review outdated activities?","¿Sincronizar EM desde la reserva actual y revisar las actividades desactualizadas?")+"</p><p>"+esc(actor.name)+" · "+list.length+"</p>")) return false;
+      if (!isActiveGM() || globalThis.canvas?.tokens?.controlled?.[0]?.actor!==actor) return false;
+      if (pool && findPool(actor)===pool) await syncResource(actor);
+      if (list.length && (await outdatedItems(actor)).length) await updateAutomation(actor,{allowUndo:false});
+      ui.notifications.info(qol("Character review completed","Revisión del personaje terminada")+" · "+esc(actor.name));
+      return true;
+    }
+    return false;
+  } catch(err) { reportError("maintenance · "+action,err);return false; }
+  finally { maintenanceBusy278.delete(action); }
+}
+function effectIssue276(actor,effect) {
+  const flags=effect?.flags?.jjk5e;
+  if (!flags || !Object.keys(flags).length || !effect.id || effect.parent!==actor) return null;
+  if (flags.domainOpen || flags.domain || flags.barrier || flags.kind==="domain" || effect.transfer) return null;
+  if (effect.isExpired===true || effect.duration?.expired===true) return "expired";
+  const prefix=actor.uuid+".Item.";
+  const origin=effect.origin;
+  if (typeof origin==="string" && origin.startsWith(prefix)) {
+    const id=origin.slice(prefix.length).split(".")[0];
+    if (id && actor.items?.has?.(id)===false) return "missing";
+  }
+  return null;
+}
+function effectIssues276() {
+  if (!game.user?.isGM) return [];
+  const rows=[];
+  for (const actor of engineActors()) for (const effect of actor.effects??[]) {
+    const reason=effectIssue276(actor,effect);
+    if (reason) rows.push({actor,effect,reason,origin:effect.origin,label:actor.name+" · "+effect.name});
+  }
+  return rows;
+}
+async function reviewEffects276() {
+  if (!isActiveGM()) { ui.notifications.warn(t("Health.Issue.effects276.ActiveGM")); return false; }
+  const rows=effectIssues276();
+  if (!rows.length) return false;
+  const selection=await foundry.applications.api.DialogV2.prompt({
+    classes:["jjk5e-ui","jjk5e-dialog"],window:{title:t("Health.Issue.effects276.Title"),resizable:true},rejectClose:false,
+    content:"<p>"+t("Health.Issue.effects276.Hint")+"</p>"+rows.map((r,i)=>
+      '<label style="display:block"><input type="checkbox" name="effect" value="'+i+'"'+(r.reason==="expired"?"":" disabled")+'> '+
+      esc(r.label)+" · "+t("Health.Issue.effects276."+r.reason)+"</label>").join(""),
+    ok:{label:qol("Remove selected","Retirar seleccionados"),callback:(_e,b)=>[...b.form.querySelectorAll('input[name="effect"]:checked')].map(x=>Number(x.value))}
+  });
+  if (!Array.isArray(selection)) return false;
+  let removed=0;
+  for (const i of new Set(selection)) {
+    const r=rows[i];
+    if (!r || r.reason!=="expired" || !isActiveGM()) continue;
+    const actor=await fromUuid(r.actor.uuid);
+    const effect=actor?.effects?.get?.(r.effect.id);
+    if (!isActiveGM() || actor!==r.actor || effect!==r.effect || effect.origin!==r.origin || effectIssue276(actor,effect)!=="expired") continue;
+    await safeDelete(effect);
+    if (!actor.effects.has(effect.id)) removed++;
+  }
+  ui.notifications.info(t("Health.Issue.effects276.Removed",{n:removed}));
+  return removed>0;
+}
 function staleDownedEffects(actor) {
   const hp = actor?.system?.attributes?.hp;
   if (!(Number(hp?.value) > 0)) return [];
@@ -22724,6 +23082,7 @@ onHook("dnd5e.preUseActivity", (activity) => {
   return false;
 });
 /** Damage that cannot kill (Powerful Punchline: «comedy isn't funny if someone dies»): stop at 1 HP. */
+const gagsSpent277=new WeakSet();
 function nonLethalSource(options) {
   try {
     const activity = options?.originatingMessage?.getAssociatedActivity?.();
@@ -22735,7 +23094,8 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   if (!updates || !(Number(amount) > 0)) return;
   const key = "system.attributes.hp.value";
   // Gag dodge: the next damage is avoided entirely, then the effect is spent.
-  const dodge = actor?.effects?.find?.((e) => liveWard(e) && e.flags?.[MODULE_ID]?.negateNext);
+  if (options?.midiUndo || options?.only==="healing" || options?.originatingMessage?.system?.isHealing) return;
+  const dodge = actor?.effects?.find?.((e) => liveWard(e) && !gagsSpent277.has(e) && e.flags?.[MODULE_ID]?.negateNext);
   if (dodge) {
     for (const field of ["value","temp","tempmax"]) writeHealth253(updates,field,undefined);
     if (options) {
@@ -22743,7 +23103,8 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
       options.jjk5eLoss={hp:0,temp:0};
       damageReactionHits.get(options)?.delete(actor.uuid);
     }
-    Promise.resolve(dodge.delete()).catch((err) => reportError("gag dodge", err));
+    gagsSpent277.add(dodge);
+    Promise.resolve().then(()=>dodge.delete()).catch(err=>{ gagsSpent277.delete(dodge); reportError("gag dodge",err); });
     return;
   }
   const next=updates[key]??updates.system?.attributes?.hp?.value;
@@ -24008,6 +24369,8 @@ function eventReady237(actor,event) {
   return (game.time?.worldTime??0)>=event.time+6*event.rounds;
 }
 function sixGateV6(actor,act,usage) {
+  if (itemSeized277(actor,act?.item)) return false;
+  if (act?.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon && actor?.items?.get?.(usage.jjkSix.weapon)?.type!=="weapon") return false;
   if (actor && partialClaw237(act) && (hasManifestedSpirit(actor) || clawCount237(actor)>=clawLimit237(actor))) return false;
   if (actor && act?.id==="YgXQZUcwA6N7kZuc" && actor.effects?.some?.(e=>e.flags?.jjk5e?.voidStepsInvisible && liveWard(e))) return false;
   if (actor && !pachinkoAllowed(actor,act)) return false;
@@ -24158,7 +24521,7 @@ function travelRangeV6(actor,act,usage) {
 }
 function travelOffsetV6(scene,docs,x,y,feet) {
   const size=scene.grid?.size, bounds=scene.dimensions?.sceneRect;
-  if (!size || !bounds || !docs.length || !(feet>0) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !(x||y)) return null;
+  if (!size || !bounds || !docs.length || docs.some(d=>!d?.id) || new Set(docs.map(d=>d.id)).size!==docs.length || !(feet>0) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !(x||y)) return null;
   const distance=globalThis.canvas?.grid?.measurePath?.([{x:docs[0].x,y:docs[0].y},{x:docs[0].x+x*size,y:docs[0].y+y*size}])?.distance;
   const factor=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?0.3048:1;
   if (!(distance>0 && distance<=feet*factor+0.00001)) return null;
@@ -24176,8 +24539,10 @@ function travelDocs237(actor,act) {
 function validTravel237(actor,act,usage,checkBudget=true) {
   const plan=usage?.jjkTravel237;
   if (!plan || plan.manual) return true;
+  if (!Array.isArray(plan.start) || !plan.start.length || !plan.scene) return false;
   const docs=travelDocs237(actor,act),scene=globalThis.canvas?.scene;
-  return scene?.id===plan.scene && docs.length===plan.start.length && docs.every((d,i)=>d?.id===plan.start[i].id &&
+  return !!scene && scene.id===plan.scene && docs.length===plan.start.length && docs.every((d,i)=>d?.id && d.id===plan.start[i]?.id &&
+    (plan.start[i].z===undefined || d.elevation===plan.start[i].z) &&
     d?.x===plan.start[i].x && d?.y===plan.start[i].y) && !!travelOffsetV6(scene,docs,plan.dx,plan.dy,
       checkBudget?10*(1+Number(usage.scaling??0)):Infinity);
 }
@@ -24189,7 +24554,7 @@ async function prepareTravel237(actor,act,usage) {
   const scene=globalThis.canvas?.scene;
   const manual=()=>act.use({...usage,jjkTravel237:{manual:true}},{configure:true},{});
   if (scene?.grid?.type!==1 || !docs.length || docs.some(d=>!d?.isOwner || d.parent!==scene)) return manual();
-  const start=docs.map(d=>({id:d.id,x:d.x,y:d.y}));
+  const start=docs.map(d=>({id:d.id,x:d.x,y:d.y,z:d.elevation}));
   const pick=await foundry.applications.api.DialogV2.prompt({
     classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title:"Teleportation" },rejectClose:false,
     content:"<p>"+docs.map(d=>esc(d.name)).join(", ")+"</p><p>"+(esFive()?"Con consentimiento y destino libre, indica casillas. Derecha y abajo son positivas. Usa 0,0 para movimiento manual. Cerrar cancela sin gasto.":"Confirm consent and a clear destination. Enter squares, positive right/down. Use 0,0 for manual movement. Close to cancel without spending CE.")+'</p><label>X <input type="number" name="dx" value="0"></label><label>Y <input type="number" name="dy" value="0"></label>',
@@ -24213,12 +24578,24 @@ async function moveLimitlessV6(actor,act,usage) {
   const moves=travelOffsetV6(scene,travelDocs237(actor,act),plan.dx,plan.dy,10*(1+Number(usage.scaling??0)));
   await scene.updateEmbeddedDocuments("Token",moves,{animate:false,teleport:true});
 }
-async function commitSixV6(actor,act,usage) {
-  if (partialClaw237(act) && reactionTurnKey()) {
+const clawWrites277=new WeakMap(), clawUses277=new WeakSet();
+async function commitClaw277(actor,usage) {
+  const key=reactionTurnKey();
+  if (!key || clawUses277.has(usage)) return;
+  if (usage && typeof usage==="object") clawUses277.add(usage);
+  const work=Promise.resolve(clawWrites277.get(actor)).catch(()=>{}).then(async()=>{
+    if (reactionTurnKey()!==key || hasManifestedSpirit(actor)) return;
     const count=clawCount237(actor)+1;
-    await actor.setFlag(MODULE_ID,"partialClaws237",{key:reactionTurnKey(),count});
+    if (count>clawLimit237(actor)) return;
+    await actor.setFlag(MODULE_ID,"partialClaws237",{key,count});
     ui.notifications.info("Partial Manifestation · "+count+"/"+clawLimit237(actor));
-  }
+  });
+  clawWrites277.set(actor,work);
+  try { await work; }
+  finally { if (clawWrites277.get(actor)===work) clawWrites277.delete(actor); }
+}
+async function commitSixV6(actor,act,usage) {
+  if (partialClaw237(act)) await commitClaw277(actor,usage);
   if (act.id==="ZJCylOjU0rD0bJAx" && act.item?.flags?.jjk5e?.technique==="Limitless" && game.combat?.started) {
     const {id,round,turn}=game.combat;
     await actor.setFlag(MODULE_ID,"infinitySix237",{id,round,turn});
@@ -24235,6 +24612,7 @@ async function commitSixV6(actor,act,usage) {
   }
   if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey()) BURST_TURN_V6.set(actor,reactionTurnKey());
   if (act.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon) {
+    if (actor.items?.get?.(usage.jjkSix.weapon)?.type!=="weapon" || !Number.isInteger(Number(usage.scaling??0)) || Number(usage.scaling??0)<0 || Number(usage.scaling??0)>3) return;
     await actor.setFlag(MODULE_ID,"liquidV6",{weapon:usage.jjkSix.weapon,steps:1+Number(usage.scaling??0),
       until:Number(game.time?.worldTime??0)+60});
   }
@@ -24242,7 +24620,8 @@ async function commitSixV6(actor,act,usage) {
 function liquidStepsV6(actor,item) {
   const state=actor?.getFlag?.(MODULE_ID,"liquidV6");
   if (!state || !item?.id || item.id!==state.weapon || !(state.until>Number(game.time?.worldTime??0))) return 0;
-  return Math.max(0,Math.min(4,Number(state.steps)||0));
+  const steps=Number(state.steps);
+  return Number.isSafeInteger(steps) && Number.isFinite(Number(state.until)) ? Math.max(0,Math.min(4,steps)) : 0;
 }
 function metalDiceV6(formula,steps) {
   const tiers=["1d4","1d6","1d8","1d10","1d12","2d6","2d8"];

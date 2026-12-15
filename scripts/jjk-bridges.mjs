@@ -100,6 +100,7 @@ function paintDockPortrait(el, combatant) {
   const bar = meterElement(combatant.actor, combatant.name);
   if (!bar) return;
   bar.classList.add("jjk-dock-ce");
+  if (bar.querySelector(".domain, .burnout")) bar.dataset.countdown = "true";
   (el.querySelector(".combatant-wrapper") ?? el).append(bar);
 }
 Hooks.once("combat-tracker-dock-init", (config) => {
@@ -113,13 +114,31 @@ Hooks.once("combat-tracker-dock-init", (config) => {
     }
   };
 });
-function repaintDock(actor) {
-  if (!active("combat-tracker-dock") || actor === undefined) return;
-  const combat = globalThis.ui?.combat?.viewed ?? game.combat;
-  for (const el of document.querySelectorAll(".combatant-portrait[data-combatant-id]")) {
-    const combatant = combat?.combatants?.get?.(el.dataset.combatantId);
-    if (combatant?.actor && (actor === null || combatant.actor === actor || (actor.uuid && combatant.actor.uuid === actor.uuid))) paintDockPortrait(el, combatant);
-  }
+const dockActors = new Set();
+let dockQueued = false, dockTick = false, dockAll = false;
+function repaintDock(actor, all = false) {
+  if (!active("combat-tracker-dock")) return;
+  if (actor) dockActors.add(actor.uuid ?? actor);
+  else if (all) dockAll = true;
+  else dockTick = true;
+  if (dockQueued) return;
+  dockQueued = true;
+  requestAnimationFrame(() => {
+    const combat = globalThis.ui?.combat?.viewed ?? game.combat;
+    try {
+      for (const el of document.querySelectorAll(".combatant-portrait[data-combatant-id]")) {
+        const combatant = combat?.combatants?.get?.(el.dataset.combatantId);
+        const a = combatant?.actor;
+        if (!a) continue;
+        if (dockAll || dockActors.has(a.uuid ?? a) || (dockTick && el.querySelector('.jjk-dock-ce[data-countdown="true"]'))) {
+          paintDockPortrait(el, combatant);
+        }
+      }
+    } finally {
+      dockActors.clear();
+      dockQueued = dockTick = dockAll = false;
+    }
+  });
 }
 
 /* ------------------------------------------------------------------ group saves */
@@ -189,10 +208,14 @@ Hooks.once("ready", () => {
   for (const hook of ["createItem", "updateItem", "deleteItem"]) {
     Hooks.on(hook, item => { if (isPool(item)) refresh(item.parent); });
   }
-  onHook("updateActor", (actor, changes) => { if (hudChanged(changes, `flags.${ID}`)) refresh(actor); });
+  onHook("updateActor", (actor, changes) => { if (hudChanged(changes, `flags.${ID}`) || hudChanged(changes, "ownership")) refresh(actor); });
   for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
     Hooks.on(hook, effect => { if (effect?.flags?.[ID] && effect.parent?.documentName === "Actor") refresh(effect.parent); });
   }
+  Hooks.on("jjk5eRefreshMeters", () => repaintDock(null, true));
+  Hooks.on("updateCombatant", (combatant, changes) => {
+    if (combatant.actor && "hidden" in (changes ?? {})) refresh(combatant.actor);
+  });
   Hooks.on("updateCombat", (combat, changes) => {
     if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) repaintDock(null);
   });

@@ -43,7 +43,7 @@ test("waitFor resolves when the condition holds and gives up after the timeout",
 test("Quench batches register, and the file is a module entry", () => {
   const seen = [];
   hooks.quenchReady({ registerBatch: (key, fn, opts) => seen.push([key, opts.displayName]) });
-  assert.deepEqual(seen.map((s) => s[0]).sort(), ["jjk5e.effects", "jjk5e.items", "jjk5e.live", "jjk5e.module"]);
+  assert.deepEqual(seen.map((s) => s[0]).sort(), ["jjk5e.effects", "jjk5e.items", "jjk5e.live", "jjk5e.maintenance", "jjk5e.module"]);
   const manifest = JSON.parse(fs.readFileSync(new URL("../module.json", import.meta.url), "utf8"));
   assert.ok(manifest.esmodules.includes("scripts/jjk5e-selftest.mjs"));
   assert.ok(manifest.relationships.recommends.some((r) => r.id === "quench"));

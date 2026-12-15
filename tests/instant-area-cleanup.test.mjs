@@ -112,6 +112,7 @@ test("the active GM accepts cleanup only for a verified actor owner and matching
   const request = { uuid: tile.uuid, activityUuid: activity.uuid };
   assert.equal(await query(request, { user: { id: "observer", active: true } }), false);
   assert.equal(await query({ ...request, uuid: area("foreign", { flags: {} }).uuid }, { user: owner }), false);
+  assert.equal(await query({ ...request, cancelled:true, cardUuid:"ChatMessage.A" }, { user:owner }),false);
   gm.query = async (_name, message) => {
     env.game.user = gm;
     try { return await query(message, { user: owner }); }
@@ -213,4 +214,24 @@ test("One delay setting controls Midi, native use and queued removals",async()=>
  const linked=area("linked");await finish({templateUuid:linked.uuid});
  linked.flags.dnd5e.dependentOn="Actor.a.ActiveEffect.focus";
  await flush();assert.deepEqual(deleted,[]);
+});
+
+test("Confirmed Midi cancellation removes only the exact card once, after live checks",async()=>{
+ const {env,activity,area,finish,flush,deleted}=await setup();
+ const linked=id=>({dnd5e:{activity:activity.uuid},"midi-qol":{itemCardUuid:"ChatMessage."+id}});
+ const changed=area("changed",{flags:linked("A")});
+ const workflow={activity,aborted:true,itemCardUuid:"ChatMessage.A",
+   regions:[area("match",{flags:linked("A")}),changed,area("other",{flags:linked("B")}),area("unlinked")]};
+ await env.Hooks.run("midi-qol.preAbort",workflow);
+ await flush();
+ await finish(workflow);
+ changed.flags.dnd5e.dependentOn="Actor.held";
+ await flush();
+ assert.deepEqual(deleted,["match"]);
+});
+test("A preAbort without confirmation never removes a placement",async()=>{
+ const {env,activity,area,flush,deleted}=await setup();
+ const region=area("pending",{flags:{dnd5e:{activity:activity.uuid},"midi-qol":{itemCardUuid:"ChatMessage.A"}}});
+ await env.Hooks.run("midi-qol.preAbort",{activity,region,itemCardUuid:"ChatMessage.A"});
+ await flush();await flush();assert.deepEqual(deleted,[]);
 });

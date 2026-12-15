@@ -647,6 +647,10 @@
         "Name": "Seguimiento de Expansión de Dominio",
         "Hint": "Expandir un dominio añade un efecto de 1 minuto; al terminar se aplica Technique Burnout (2 de agotamiento, técnicas bloqueadas)."
       },
+      "domainCrossings": {
+        "Name": "Avisar al DJ al cruzar un dominio",
+        "Hint": "Muestra un aviso local cuando un token entra o sale de un dominio activo."
+      },
       "domainSureHit": {
         "Name": "Avisos de acierto seguro del Dominio",
         "Hint": "Con tu dominio abierto, los ataques y salvaciones de técnica publican un aviso de acierto seguro en el chat."
@@ -2102,6 +2106,26 @@
           "Title": "Restos de dominios en las escenas",
           "Detail": "{n} región(es) de dominios ya cerrados siguen en el mapa."
         },
+        "maintenance278": {
+          "Title": "Mantenimiento del DJ",
+          "actor": "Revisar personaje",
+          "domains": "Recuperar dominios",
+          "areas": "Limpiar áreas",
+          "summons": "Reparar invocaciones",
+          "energy": "Revisar EM",
+          "test": "Ejecutar pruebas",
+          "errors": "Errores de esta sesión",
+          "hint": "Selecciona un token para revisar su ficha. La recuperación de dominios y la limpieza de áreas afectan a la escena actual."
+        },
+        "effects276": {
+          "ActiveGM": "Solo el DJ activo puede revisar y retirar estos efectos.",
+          "Removed": "Efectos retirados en esta revisión — {n}.",
+          "Title": "Revisión de efectos JJK",
+          "Detail": "{n} efecto(s) vencidos o con objeto de origen ausente.",
+          "Hint": "Solo el DJ activo puede retirar efectos vencidos. Si falta el objeto de origen, revisa la ficha antes de modificar el efecto.",
+          "expired": "Vencido",
+          "missing": "Objeto de origen ausente"
+        },
         "ce-pending": {
           "Title": "EM pendiente de revisión",
           "Detail": "{n} gasto(s) de EM esperan la decisión del DJ."
@@ -2321,7 +2345,7 @@
       },
       "BetterEvidence": "Better Evidence: {n} tiradas de pruebas, la mejor es {best}.",
       "Confiscate": {
-        "items": "Primero se le quitan los objetos mágicos: {items}. El DJ los retira durante 1 minuto.",
+        "items": "Se bloquean durante 1 minuto las actividades de los objetos mágicos confiscados ({items}). El DJ revisa los beneficios pasivos.",
         "technique": "Sin objetos mágicos: pierde su técnica innata durante 1 minuto (no puede usar rasgos de técnica).",
         "ce": "Sin objetos mágicos ni técnica innata: pierde su EM durante 1 minuto (no puede usar nada que cueste EM)."
       },

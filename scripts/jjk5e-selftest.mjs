@@ -83,6 +83,27 @@ export function isActiveGM() {
  * Each batch is a function so Quench can register them separately.
  */
 export const BATCHES = {
+  "jjk5e.maintenance": {
+    name: "JJK5e: recovery and effect diagnostics",
+    run({ describe, it, assert, before, after }) {
+      describe("Effect source tracking", () => {
+        let actor;
+        before(async () => { actor = await makeActor("Maintenance"); });
+        after(async () => { await actor?.delete(); });
+        it("detects a removed source item without deleting the effect", async () => {
+          const [item] = await actor.createEmbeddedDocuments("Item", [{ name: "Source", type: "feat" }]);
+          const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [{
+            name: "Source check", origin: item.uuid, transfer: false, flags: { jjk5e: { maintenanceProbe: true } }
+          }]);
+          const flagged = () => api().maintenance.effectIssues().some(row => row.effect.uuid === effect.uuid && row.reason === "missing");
+          assert.notOk(flagged(), "source is present");
+          await item.delete();
+          assert.ok(flagged(), "missing source detected");
+          assert.ok(actor.effects.has(effect.id), "read-only scan");
+        });
+      });
+    }
+  },
   "jjk5e.module": {
     name: "JJK5e: module and compendiums",
     run({ describe, it, assert }) {

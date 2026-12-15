@@ -17,7 +17,7 @@ export const FEATURE_GROUPS = [
     "sheetStrip", "combatCEBar", "combatCEVisibility", "sealedLowCE"]],
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
     "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "transfigAtZero", "queueWithoutGM", "techniqueAreaCleanup"]],
-  ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
+  ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainCrossings", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
   ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
     "diceColors"]],
   ["build", "fas fa-user-plus", ["dataLanguage", "checkPrereqs", "strictPrereqs", "asiFeatPicker", "levelUpButton", "pointBuyBudget",
@@ -177,9 +177,13 @@ async function healthChecks() {
     const s = actor.getFlag?.(ID, "domainState");
     return s?.open && ![...(actor.effects ?? [])].some((e) => e.flags?.[ID]?.kind === "domain" || e.flags?.[ID]?.domainOpen);
   });
+  const staleOpenings=new Map(stuck.map(actor=>[actor,actor.getFlag(ID,"domainState").openingId]));
   if (stuck.length) rows.push({ id: "domain-stuck", severity: "warn", title: t("Health.Issue.domain-stuck.Title"),
     detail: t("Health.Issue.domain-stuck.Detail", { list: stuck.map((x) => esc(x.name)).join(", ") }),
-    fix: { label: t("Health.FixDomains"), run: async () => { for (const actor of stuck) await a.domainClosed?.(actor); return a.cleanupDomains?.(); } } });
+    fix: { label: t("Health.FixDomains"), run: async () => { for (const actor of stuck) {
+      const state=actor.getFlag(ID,"domainState");
+      if (state?.open && state.openingId===staleOpenings.get(actor) && ![...(actor.effects??[])].some(e=>e.flags?.[ID]?.kind==="domain" || e.flags?.[ID]?.domainOpen)) await a.domainClosed?.(actor);
+    } return a.cleanupDomains?.(); } } });
   const leftovers = [...(game.scenes ?? [])].reduce((n, scene) => n + [...(scene.regions ?? [])].filter((r) => {
     const uuid = r.flags?.[ID]?.domain;
     if (!uuid) return false;
@@ -188,6 +192,10 @@ async function healthChecks() {
   }).length, 0);
   if (leftovers) rows.push({ id: "domain-leftovers", severity: "warn", title: t("Health.Issue.domain-leftovers.Title"),
     detail: t("Health.Issue.domain-leftovers.Detail", { n: leftovers }), fix: { label: t("Health.FixDomains"), run: () => a.cleanupDomains?.() } });
+  const issues = a.maintenance?.effectIssues?.() ?? [];
+  if (issues.length) rows.push({ id: "effects276", severity: "warn", title: t("Health.Issue.effects276.Title"),
+    detail: t("Health.Issue.effects276.Detail", { n: issues.length }),
+    fix: { label: t("Health.Review"), run: () => a.maintenance.reviewEffects() } });
   // CE transactions waiting for the GM.
   const pending = a.integrationReport?.()?.pending ?? [];
   if (pending.length) rows.push({ id: "ce-pending", severity: "warn", title: t("Health.Issue.ce-pending.Title"),
@@ -232,9 +240,9 @@ function makeApps() {
       actions: {
         fix: async function (ev, el) {
           const row = this._rows?.[Number(el.dataset.index)];
-          if (!row?.fix) return;
+          if (!row?.fix || el.disabled || !game.user.isGM) return;
           el.disabled = true;
-          try { await row.fix.run(); ui.notifications.info(t("Health.Fixed", { name: row.title })); }
+          try { const result = await row.fix.run(); if (result !== false && row.fix.label !== t("Health.Review")) ui.notifications.info(t("Health.Fixed", { name: row.title })); }
           catch (err) { console.error(`${ID} | health fix`, err); ui.notifications.error(t("Health.FixFailed")); }
           this.render();
         },
@@ -250,6 +258,12 @@ function makeApps() {
           catch (err) { console.error(ID,err); ui.notifications.error(t("Health.FixFailed")); }
           this.render();
         },
+        maintain: async function (ev,el) {
+          if (!game.user.isGM || el.disabled) return;
+          el.disabled=true;
+          try { await api().maintenance.run(el.dataset.task); }
+          finally { el.disabled=false; this.render(); }
+        },
         recheck: function () { this.render(); },
         setup: function () { openSetup(); }
       }
@@ -262,7 +276,14 @@ function makeApps() {
           <div><strong>${esc(r.title)}</strong><p>${r.detail}</p></div>
           ${r.fix ? `<button type="button" data-action="fix" data-index="${i}">${esc(r.fix.label)}</button>` : ""}</li>`).join("")
         : `<li class="jjk-health-row ok"><i class="fas fa-circle-check" aria-hidden="true"></i><div><strong>${t("Health.AllGood")}</strong><p>${t("Health.AllGoodHint")}</p></div></li>`;
-      return `<section class="jjk-panel jjk-health"><ul class="jjk-health-list" aria-live="polite">${list}</ul>${moduleSection(true)}${moduleSection(false)}
+      const label=k=>t("Health.Issue.maintenance278."+k);
+      const errors=api().maintenance?.errors?.()??[];
+      const tools=api().maintenance?.run ? `<section><h3>${label("Title")}</h3><p class="hint">${label("hint")}</p>
+        <div class="btns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px">
+        ${["actor","domains","areas","summons","energy","test"].map(k=>`<button type="button" data-action="maintain" data-task="${k}">${label(k)}</button>`).join("")}</div>
+        <details><summary>${label("errors")} (${errors.length})</summary><ol style="max-height:12rem;overflow:auto;overflow-wrap:anywhere">
+        ${errors.map(r=>`<li><time>${esc(new Date(r.time).toLocaleTimeString())}</time> · <strong>${esc(r.action)}</strong> ×${r.count}<br>${esc(r.message)}</li>`).join("")}</ol></details></section>` : "";
+      return `<section class="jjk-panel jjk-health">${tools}<ul class="jjk-health-list" aria-live="polite">${list}</ul>${moduleSection(true)}${moduleSection(false)}
         <button type="button" data-action="tokyo"><i class="fas fa-calendar-days"></i> ${t("Table.Tokyo")}</button>
         <button type="button" data-action="table">${t("Table.Setup")}</button>
         <footer class="btns"><button type="button" data-action="setup"><i class="fas fa-sliders"></i> ${t("Setup.Title")}</button>
