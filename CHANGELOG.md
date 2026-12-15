@@ -4,6 +4,9 @@
 - Se conservan las áreas persistentes, las vinculadas a concentración y las que no se pueden identificar.
 - Sheet Tailor abre los votos del personaje en lugar de la administración global.
 
+- Carousel actualiza la barra al crear o quitar la reserva de energía, modificar efectos o avanzar de turno. Los contadores usan las rondas transcurridas cuando falta el tiempo restante.
+- El rastreador reconoce cambios de energía enviados como rutas con puntos y omite efectos suprimidos o marcados como caducados.
+
 ## 2.75.5 - Revisión de 2.75.2 a 2.75.4, compatibilidad con módulos y limpieza de áreas
 - **Áreas de técnica:** el área que deja una técnica en la escena se quita 5 segundos después de usarla. Se mantienen las áreas de concentración, las que siguen haciendo algo mientras estás dentro y las del módulo (dominios, barreras). Ajuste «Quitar las áreas de técnica tras (segundos)»; 0 las deja todas.
 - **Midi-QOL 14.7:** la ventaja de Omen contra un objetivo asustado, Twice the Fun, Round of Applause y las mentalidades ya llega a la tirada (Midi reiniciaba la ventaja dada antes). El golpe seguro del dominio cuenta como impacto completo también con Challenge Mode Armor. Careful marca el éxito automático en la tarjeta. El lanzador ya no aparece en la confirmación de objetivos de área.

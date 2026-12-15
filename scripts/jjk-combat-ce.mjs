@@ -19,11 +19,11 @@ const api = () => game.modules.get(ID)?.api ?? {};
 export function roundsLeft(effect, combat = game.combat) {
   const d = effect?.duration ?? {};
   const total = Number(d.rounds ?? (d.units === "rounds" ? d.value : NaN));
-  const rem = Number(d.remaining);
+  const rem = d.remaining == null || d.remaining === "" ? NaN : Number(d.remaining);
   if (Number.isFinite(rem) && (Number.isFinite(total) || d.units === "rounds")) return Math.max(0, Math.ceil(rem));
   if (!Number.isFinite(total) || total <= 0) return null;
-  const start = Number(d.startRound ?? effect?.start?.round);
-  const now = Number(combat?.round);
+  const start = Number(d.startRound ?? effect?.start?.round ?? NaN);
+  const now = Number(combat?.round ?? NaN);
   return Number.isFinite(start) && Number.isFinite(now) ? Math.max(0, total - (now - start)) : total;
 }
 
@@ -34,9 +34,10 @@ export function ceStatus(actor) {
   if (!pool) return null;
   const value = Number(a.poolValue?.(pool)) || 0, max = Number(a.poolMax?.(pool)) || 0;
   const meter = a.ceMeterState?.(actor);
-  const reserved = Math.min(Number(meter?.reserved) || 0, value);
-  const effects = [...(actor.effects ?? [])].filter((e) => !e.disabled);
-  const low = (() => { const t = (Number(setting("sealedLowCE", 25)) || 25) / 100; return max > 0 && value > 0 && value / max <= t; })();
+  const reserved = Math.max(0, Math.min(Number(meter?.reserved) || 0, value));
+  const effects = [...(actor.effects ?? [])].filter((e) =>
+    !e.disabled && !e.isSuppressed && e.duration?.expired !== true && e.isExpired !== true);
+  const low = (() => { const t = Number(setting("sealedLowCE", 25) ?? 25) / 100; return max > 0 && value > 0 && value / max <= t; })();
   return {
     value, max, reserved,
     pct: max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0,
@@ -46,7 +47,7 @@ export function ceStatus(actor) {
     burnout: effects.some((e) => e.flags?.[ID]?.kind === "burnout" || e.flags?.[ID]?.burnout),
     zone: effects.some((e) => e.flags?.[ID]?.kind === "zone" || e.flags?.[ID]?.zone),
     domainRounds: (() => { const e = effects.find((x) => x.flags?.[ID]?.kind === "domain" || x.flags?.[ID]?.domainOpen); return e ? roundsLeft(e) ?? -1 : null; })(),
-    burnoutRounds: (() => { const e = effects.find((x) => x.flags?.[ID]?.kind === "burnout"); return e ? roundsLeft(e) : null; })()
+    burnoutRounds: (() => { const e = effects.find((x) => x.flags?.[ID]?.kind === "burnout" || x.flags?.[ID]?.burnout); return e ? roundsLeft(e) : null; })()
   };
 }
 
@@ -159,7 +160,13 @@ function refreshActor(actor) {
   });
 }
 
-const isPoolChange = (item, changes) => !!item?.flags?.[ID]?.cePool && (foundry.utils.hasProperty(changes ?? {}, "system.uses") || foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`));
+// Foundry may send a nested update or a dotted document path.
+export function hudChanged(changes, path) {
+  return Object.keys(changes ?? {}).some(key => key === path || key.startsWith(path + "."))
+    || path.split(".").reduce((obj, key) => obj?.[key], changes) !== undefined;
+}
+
+const isPoolChange = (item, changes) => !!item?.flags?.[ID]?.cePool && (hudChanged(changes, "system.uses") || hudChanged(changes, `flags.${ID}`));
 const isJJKEffect = (effect) => { const f = effect?.flags?.[ID] ?? {}; return f.kind === "burnout" || f.kind === "zone" || f.kind === "domain" || f.burnout || f.zone || f.domainOpen; };
 
 Hooks.once("init", () => {
@@ -180,7 +187,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateItem", (item, changes) => { if (isPoolChange(item, changes)) refreshActor(item.parent); });
   Hooks.on("createItem", (item) => { if (item?.flags?.[ID]?.cePool) refreshActor(item.parent); });
   Hooks.on("deleteItem", (item) => { if (item?.flags?.[ID]?.cePool) refreshActor(item.parent); });
-  onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) refreshActor(actor); });
+  onHook("updateActor", (actor, changes) => { if (hudChanged(changes, `flags.${ID}`)) refreshActor(actor); });
   for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {
     Hooks.on(hook, (effect) => { if (isJJKEffect(effect) && effect.parent?.documentName === "Actor") refreshActor(effect.parent); });
   }
