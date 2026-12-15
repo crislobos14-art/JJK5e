@@ -17,9 +17,16 @@ export function trialVerdict(tier, judge, defendant) {
 }
 
 /** What Confiscation takes (V.6): magic items first, else the innate technique, else the creature's CE. */
+export function trialMagicItems(actor) {
+  return [...(actor?.items ?? [])].filter(i => {
+    const properties = i.system?.properties;
+    return properties?.has?.("mgc") || (Array.isArray(properties) && properties.includes("mgc")) ||
+      (["weapon", "equipment", "consumable", "tool", "loot", "container", undefined].includes(i.type)
+        && i.system?.rarity && !["", "mundane"].includes(String(i.system.rarity)));
+  });
+}
 export function confiscationPlan(actor) {
-  const magic = [...(actor?.items ?? [])].filter((i) => i.system?.properties?.has?.("mgc") ||
-    (i.system?.rarity && !["", "mundane"].includes(String(i.system.rarity))));
+  const magic = trialMagicItems(actor);
   if (magic.length) return { mode: "items", items: magic.map((i) => i.name) };
   if (actor?.items?.some?.((i) => i.flags?.jjk5e?.technique)) return { mode: "technique", items: [] };
   return { mode: "ce", items: [] };

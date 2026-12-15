@@ -20,7 +20,7 @@ import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
 import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
-import { TRIAL_TIERS, trialVerdict, confiscationPlan, trialKind } from "./jjk5e-trial-rules.mjs";
+import { TRIAL_TIERS, trialVerdict, confiscationPlan, trialMagicItems, trialKind } from "./jjk5e-trial-rules.mjs";
 import { VOW_PRESETS, MISFORTUNES } from "./jjk5e-vow-data.mjs";
 import { ANIM_THEMES, ANIM_RULES, animPath, damageKind, lightHex, domainVisualSize, TMFX_AURAS, auraKind } from "./jjk5e-anim-data.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
@@ -833,7 +833,9 @@ async function projectionAccelerate(actor, effect) {
   const acceleration = actor.items?.some?.((i) => baseName(i) === "Acceleration" && i.flags?.jjk5e?.technique === "Projection Sorcery");
   const fastest = actor.items?.some?.((i) => baseName(i) === "Fastest Sorcerer Alive");
   if (!acceleration && !fastest) return;
-  const turns = (Number(effect.flags?.jjk5e?.accelTurns) || 0) + 1;
+  if (!liveWard(effect)) return;
+  const previous=Number(effect.flags?.jjk5e?.accelTurns);
+  const turns = (Number.isSafeInteger(previous) && previous>0 ? previous : 0) + 1;
   const changes = effChanges(effect).map((c) => c.key === "system.attributes.movement.walk" ? { ...c, value: `+${projectionWalk(turns, { acceleration, fastest })}` } : c);
   await effect.update({ ...fxChanges(changes), "flags.jjk5e.accelTurns": turns });
   await actor.setFlag(MODULE_ID, "techTrackers", { accel: { value: turns } }).catch(() => null);
@@ -841,7 +843,7 @@ async function projectionAccelerate(actor, effect) {
 /** Fastest Sorcerer Alive's benefits are on while Projection is active (its passive effect follows the Projection effect). */
 async function syncFastestSorcerer(actor) {
   if (!actor?.isOwner) return;
-  const on = !!actor.effects?.some?.((e) => e.flags?.jjk5e?.projection && !e.disabled);
+  const on = !!actor.effects?.some?.((e) => e.flags?.jjk5e?.projection && liveWard(e));
   for (const item of actor.items ?? []) {
     if (baseName(item) !== "Fastest Sorcerer Alive") continue;
     for (const e of item.effects ?? []) if (e.transfer && e.disabled === on) await e.update({ disabled: !on });
@@ -2222,6 +2224,10 @@ function registerActivityHooks() {
       return false;
     }
     // Deadly Sentencing's Confiscation: the innate technique (or, for a creature without one, its CE) is taken.
+    if (itemSeized277(actor,activity.item)) {
+      ui.notifications.warn(t("Trial.Confiscated"));
+      return false;
+    }
     const confiscated = confiscationOf(actor);
     if ((confiscated === "technique" && activity.item?.flags?.jjk5e?.technique) ||
         (confiscated === "ce" && (Number(activity.item?.flags?.jjk5e?.ceCosts?.[activity.id]) || 0) > 0)) {
@@ -6442,7 +6448,8 @@ function soulFusionExtraDice(n) { return Math.max(0, Math.floor(Number(n) || 0) 
 function validFusionSelection269(plan, activity, live, checkTime = true) {
   if (!plan || plan.activityId !== activity.id || !Array.isArray(plan.ids) ||
       plan.ids.length !== plan.n || plan.n < 2 || new Set(plan.ids).size !== plan.n) return false;
-  if (checkTime && !(Date.now() - Number(plan.at) < 60000)) return false;
+  const age=Date.now()-Number(plan.at);
+  if (checkTime && !(age>=0 && age<60000)) return false;
   return plan.ids.every(id => live.has(id));
 }
 
@@ -6654,7 +6661,8 @@ GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, userId, cloneScen
   try {
     const caster = await fromUuid(actorUuid).catch(() => null);
     const source = cloneSourceToken(caster, scene);
-    if (!source || transfigReserveOf(caster).find(row => row.id === id)?.deployed) return false;
+    const row=transfigReserveOf(caster).find(r=>r.id===id);
+    if (!source || !row || row.deployed) return false;
     const point = clonePositions(scene, { x: source.x, y: source.y, levels: source.levels,
       width: Math.max(1, source.width ?? 1, copy.prototypeToken?.width ?? 1),
       height: Math.max(1, source.height ?? 1, copy.prototypeToken?.height ?? 1) }, 1)[0];
@@ -6663,6 +6671,8 @@ GM_EXTRA.deployTransfigured = async ({ sceneId, actorUuid, id, userId, cloneScen
       disposition: source.disposition, elevation: source.elevation,
       ...(source.levels?.size ? { levels: [...source.levels] } : {}) }, { parent: scene });
     const { _id, ...data } = token.toObject();
+    if (!await ownsTransfigured(copy,actorUuid,userId) || game.actors.get(id)!==copy || game.scenes.get(sceneId)!==scene ||
+        !setting("enableSummoning") || !transfigReserveOf(caster).some(r=>r.id===id && !r.deployed)) return false;
     return (await scene.createEmbeddedDocuments("Token", [data])).length === 1;
   } finally { TRANSFIG_TOKEN_BUSY.delete(id); }
 };
@@ -7268,7 +7278,7 @@ async function setExpectation(actor, value) {
   if (!actor?.isOwner) return;
   await actor.setFlag(MODULE_ID, "techTrackers", { expectation: { value: Math.max(0, Math.min(190, Math.round(value))) } });
 }
-const jackpotEffectOf = (actor) => [...(actor?.effects ?? [])].find((e) => e.flags?.jjk5e?.jackpot && !e.disabled);
+const jackpotEffectOf = (actor) => [...(actor?.effects ?? [])].find((e) => e.flags?.jjk5e?.jackpot && liveWard(e));
 /** Bet and multiplier rolls add +1 per 10 % expectation; On a Roll gives advantage after a jackpot. */
 function infinityRoll237(config) {
   const a=config?.subject, actor=a?.actor??a?.item?.actor;
@@ -7419,6 +7429,18 @@ async function refillJackpotCE(actor) {
 function jackpotHealAmount(actor) {
   const luckiest = actor?.items?.some?.((i) => baseName(i) === "Luckiest Sorcerer Alive");
   return 10 * Math.max(1, ceMod(actor)) * (luckiest ? 2 : 1);
+}
+const jackpotTurns277=new WeakMap();
+async function payJackpot277(actor,combat) {
+  const effect=jackpotEffectOf(actor);
+  if (!effect || !isActiveGM()) return;
+  const stamp=combat?.id && combat.round!=null && combat.turn!=null ? [combat.id,combat.round,combat.turn].join(":") : null;
+  if (stamp && (jackpotTurns277.get(effect)===stamp || effect.flags.jjk5e.paidTurn===stamp)) return;
+  if (stamp) jackpotTurns277.set(effect,stamp);
+  try {
+    if (stamp && effect.setFlag) await effect.setFlag(MODULE_ID,"paidTurn",stamp);
+  } catch (error) { jackpotTurns277.delete(effect); throw error; }
+  if (isActiveGM() && jackpotEffectOf(actor)===effect && combat?.combatant?.actor===actor) await jackpotTurnStart(actor);
 }
 async function jackpotTurnStart(actor) {
   await refillJackpotCE(actor);
@@ -9214,7 +9236,8 @@ function rememberLightFallLanding(actor, damages, options) {
   pending.delete(actor.uuid);
   if (options.only === "healing" || options.originatingMessage?.system?.isHealing || !(Number(options.multiplier ?? 1) > 0) ||
       !damages?.some(damage => damage.type === "falling" && Number(damage.value) > 0)) return;
-  const ids = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect)).map(effect => effect.id);
+  const ids = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect))
+    .map(effect => ({id:effect.id,effect,origin:effect.origin,start:effect.duration?.startTime,round:effect.duration?.startRound}));
   if (!ids.length) return;
   pending.set(actor.uuid, ids);
   LIGHT_FALL_LANDINGS.set(options, pending);
@@ -9226,9 +9249,10 @@ async function finishLightFallLanding(actor, options) {
   const ids = pending?.get(actor.uuid);
   if (!ids) return;
   pending.delete(actor.uuid);
-  for (const id of ids) {
-    const effect = actor.effects.get(id);
-    if (effect?.flags?.[MODULE_ID]?.lightFall) await safeDelete(effect);
+  for (const prior of ids) {
+    const effect = actor.effects.get(prior.id);
+    if (effect===prior.effect && effect.origin===prior.origin && effect.duration?.startTime===prior.start &&
+        effect.duration?.startRound===prior.round && effect.flags?.[MODULE_ID]?.lightFall && liveWard(effect)) await safeDelete(effect);
   }
 }
 
@@ -12389,7 +12413,7 @@ Hooks.once("ready", () => {
   Hooks.on("combatTurnChange", (combat) => {
     if (!isActiveGM()) return;
     const actor = combat?.combatant?.actor;
-    if (actor && jackpotEffectOf(actor)) jackpotTurnStart(actor).catch((err) => reportError("jackpot", err));
+    if (actor && jackpotEffectOf(actor)) payJackpot277(actor,combat).catch((err) => reportError("jackpot", err));
   });
   Hooks.on("preUpdateItem", (item, changes, options) => { try { cloneUsesBefore(item, changes, options); } catch (err) { reportError("clone uses", err); } });
   Hooks.on("updateItem", (item, changes, options, userId) => { cloneUsesAfter(item, changes, options, userId).catch((err) => reportError("clone uses", err)); });
@@ -12871,7 +12895,7 @@ async function claimFallingBlossomOffense(actor){
   });
 }
 function liveWard(effect) {
-  return !!effect && !effect.disabled && effect.isSuppressed!==true && effect.duration?.expired !== true &&
+  return !!effect && !effect.disabled && effect.isExpired!==true && effect.isSuppressed!==true && effect.duration?.expired !== true &&
     (effect.duration?.remaining == null || effect.duration.remaining > 0);
 }
 function tokenLevelId(token) {
@@ -18338,11 +18362,21 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   });
 });
 
+// Legacy entries and scenes unavailable on this client stay authoritative until the GM reconciles them.
+function summonPresent277(entry) {
+  if (!entry?.sceneId || !entry.tokenId || !entry.tokenUuid) return true;
+  const tokens=game.scenes?.get?.(entry.sceneId)?.tokens;
+  if (!tokens?.get) return true;
+  const doc=tokens.get(entry.tokenId);
+  if (!doc || doc.uuid!==entry.tokenUuid) return false;
+  const mark=doc.flags?.jjk5e?.summon;
+  return !mark || (mark.id===entry.id && (!entry.summonerUuid || mark.summonerUuid===entry.summonerUuid));
+}
 function tenShadowsCapacityReason(actor, activity, gm = game.user.isGM, requestedCount) {
   if (gm || !actor || activity?.type !== "summon" || activity.item?.flags?.jjk5e?.technique !== "Ten Shadows" ||
       !TEN_SHADOWS_HOUR_ITEMS.includes(baseName(activity.item))) return "";
   const live = activeEntries(SUMMONS.readRegistry(actor)).filter(entry =>
-    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL && !entry.gardenCopy);
+    entry.technique === "Ten Shadows" && entry.activityId !== TEN_SHADOWS_RITUAL && !entry.gardenCopy && summonPresent277(entry));
   if (live.some(entry => entry.activityId === TEN_SHADOWS_ABYSS)) return "Summon.AbyssActive";
   const level = characterLevel(actor);
   if (!level || isTenShadowsRitual(activity)) return "";
@@ -19079,7 +19113,14 @@ function evidenceTier(total) {
   return TRIAL_TIERS.find((tier) => (Number.isFinite(n) ? n : 1) <= tier.max) ?? TRIAL_TIERS[0];
 }
 /** The Confiscation sentence on this actor, if any ("items" | "technique" | "ce"). */
-const confiscationOf = (actor) => actor?.effects?.find?.((e) => !e.disabled && e.flags?.jjk5e?.confiscation)?.flags?.jjk5e?.confiscation ?? null;
+function itemSeized277(actor,item) {
+  if (!item?.id) return false;
+  return !!actor?.effects?.some?.(e => {
+    const f=e.flags?.jjk5e;
+    return liveWard(e) && f?.confiscation==="items" && Array.isArray(f.seizedItems) && f.seizedItems.includes(item.id);
+  });
+}
+const confiscationOf = (actor) => actor?.effects?.find?.((e) => liveWard(e) && e.flags?.jjk5e?.confiscation)?.flags?.jjk5e?.confiscation ?? null;
 const isTrialItem = (item) => item?.flags?.jjk5e?.technique === "Deadly Sentencing" && !!item?.flags?.jjk5e?.domainActivity;
 
 /** Better Evidence: 2 evidence rolls at 11th level, 3 at 18th; the judge keeps the best. */
@@ -19154,6 +19195,7 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
       Object.assign(data, { transfer: false, disabled: false, origin: item?.uuid ?? null });
       foundry.utils.setProperty(data, "flags.jjk5e.trialOf", judge.uuid);
       foundry.utils.setProperty(data, "flags.jjk5e.confiscation", plan.mode);
+      if (plan.mode==="items") foundry.utils.setProperty(data,"flags.jjk5e.seizedItems",trialMagicItems(defendant).map(i=>i.id).filter(Boolean));
       await defendant.createEmbeddedDocuments("ActiveEffect", [fxData(data)]).catch((err) => reportError("trial confiscation", err));
       lines.push(`<p>${t("Trial.Confiscation")}</p><p>${t(`Trial.Confiscate.${plan.mode}`, { items: plan.items.map(esc).join(", ") })}</p>`);
     }
@@ -19171,7 +19213,12 @@ async function trialActivity(activity) {
   if (!judge?.isOwner || !isTrialItem(activity?.item)) return;
   const kind = trialKind(activity);
   if (!kind) return;
-  const target = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+  const targets = [...(game.user?.targets ?? [])];
+  const target = targets[0]?.actor ?? null;
+  if (kind === "trial" && targets.length>1) {
+    ui.notifications.warn(qol("Select one defendant.","Selecciona a un solo acusado."));
+    return false;
+  }
   if (kind === "trial" && !target) { ui.notifications.warn(t("Trial.NoDefendant")); return; }
   return requestDomainAuthority("trial", { actorUuid: judge.uuid, defendantUuid: target?.uuid ?? null, evidenceOnly: kind === "evidence" });
 }
@@ -19248,6 +19295,7 @@ async function setAmberStage(actor, stage, rounds = 0, round = Number(game.comba
   Object.assign(data, { transfer: false, disabled: false, origin: item.uuid });
   foundry.utils.setProperty(data, "flags.jjk5e.amberRounds", rounds);
   foundry.utils.setProperty(data, "flags.jjk5e.amberRound", round);
+  foundry.utils.setProperty(data, "flags.jjk5e.amberCombat", game.combat?.id??null);
   const old = amberEffects(actor);
   const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [data], { jjk5eAmber: true });
   for (const e of old) await safeDelete(e);
@@ -19264,7 +19312,7 @@ async function amberAddRounds(actor, rounds, round = Number(game.combat?.round) 
   const next = amberProgress(st, spent, rounds);
   if (next.dead) return amberDeath(actor);
   if (next.stage !== st) return setAmberStage(actor, next.stage, next.rounds, round);
-  await cur.update({ "flags.jjk5e.amberRounds": next.rounds, "flags.jjk5e.amberRound": round });
+  await cur.update({ "flags.jjk5e.amberRounds": next.rounds, "flags.jjk5e.amberRound": round, "flags.jjk5e.amberCombat":game.combat?.id??null });
   return cur;
 }
 
@@ -19278,7 +19326,21 @@ async function amberDeath(actor) {
 }
 
 /** Start of the user's turn: one more round in the stage (or one stage per turn with Mythical Beast Accuracy). */
+const advancingAmber277 = new WeakMap();
 async function advanceAmber(combat) {
+  const actor=combat?.combatant?.actor;
+  if (!actor || !isActiveGM()) return;
+  const stamp=[combat.id,combat.round].join(":");
+  const pending=advancingAmber277.get(actor);
+  if (pending?.stamp===stamp) return pending.work;
+  const work=Promise.resolve(pending?.work).catch(()=>{}).then(()=>{
+    if (combat.combatant?.actor===actor && stamp===[combat.id,combat.round].join(":")) return tickAmber277(combat);
+  });
+  advancingAmber277.set(actor,{stamp,work});
+  try { return await work; }
+  finally { if (advancingAmber277.get(actor)?.work===work) advancingAmber277.delete(actor); }
+}
+async function tickAmber277(combat) {
   if (!isActiveGM()) return;
   const actor = combat?.combatant?.actor;
   if (amberDeactivating.has(actor)) return;
@@ -19288,7 +19350,8 @@ async function advanceAmber(combat) {
   if (suppression) return tickAmberSuppression(actor, suppression, combat);
   // Counted once per round, on the user's own turn; the round the stage started in does not count.
   const round = Number(combat.round) || 0;
-  if (Number(cur.flags?.jjk5e?.amberRound) === round) return;
+  if (Number(cur.flags?.jjk5e?.amberRound) === round &&
+      (!cur.flags.jjk5e.amberCombat || cur.flags.jjk5e.amberCombat===combat.id)) return;
   if (optOn("mythicalAccuracy")) {
     const st = amberStageOf(cur);
     if (st >= 5) return amberAddRounds(actor, 1, round);
@@ -19716,7 +19779,7 @@ Hooks.once("ready", () => {
     if (!isActiveGM() || options?.jjk5eAmber || !amberStageOf(effect) || effect.parent?.documentName !== "Actor") return;
     const actor = effect.parent;
     for (const e of amberEffects(actor)) if (e.id !== effect.id) await safeDelete(e);
-    await effect.update({ "flags.jjk5e.amberRounds": 0, "flags.jjk5e.amberRound": Number(game.combat?.round) || 0 });
+    await effect.update({ "flags.jjk5e.amberRounds": 0, "flags.jjk5e.amberRound": Number(game.combat?.round) || 0, "flags.jjk5e.amberCombat":game.combat?.id??null });
     const stage = amberStageOf(effect);
     await chat(actor, `<div class="jjk5e-card"><h3><i class="fas fa-bolt-lightning"></i> ${esc(effect.name)}</h3><p>${t("Amber.Stage", { stage, extra: AMBER_EXTRA[stage] || "—", n: AMBER_ROUNDS })}</p>`
       + (stage === 5 ? `<p><strong>${t("Amber.Last")}</strong></p>` : "") + `</div>`).catch((err) => reportError("amber", err));
@@ -21874,7 +21937,7 @@ function manifestationCEMod(actor) {
 
 function hasManifestedSpirit(actor) {
   return activeEntries(SUMMONS.readRegistry(actor)).some(entry => entry.technique === VENGEFUL_TECHNIQUE &&
-    VENGEFUL_SUMMONS.has(entry.activityId));
+    VENGEFUL_SUMMONS.has(entry.activityId) && summonPresent277(entry));
 }
 
 function strongerBondChoices(actor) {
@@ -22234,11 +22297,19 @@ GM_EXTRA.absorbSpirit = async ({ actorUuid, targetUuid, afterRest = false }) => 
   for (const tk of tokens) await tk.delete().catch(() => null);
   return true;
 };
-GM_EXTRA.deploySpirit = async ({ actorUuid, id, sceneId }) => {
+const deployingSpirit277=new Set();
+GM_EXTRA.deploySpirit = async request => {
+  const id=request?.id;
+  if (!id || deployingSpirit277.has(id) || !setting("enableSummoning")) return false;
+  deployingSpirit277.add(id);
+  try { return await deploySpirit277(request); }
+  finally { deployingSpirit277.delete(id); }
+};
+async function deploySpirit277({ actorUuid, id, sceneId }) {
   if (!game.user.isGM) return false;
   const scene = game.scenes.get(sceneId), copy = game.actors.get(id);
   const caster = await fromUuid(actorUuid).catch(() => null);
-  if (!scene || !copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest) return false;
+  if (!caster || !scene || !copy || copy.flags?.jjk5e?.cursedSpirit?.caster !== actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest) return false;
   if (!(Number(copy.system?.attributes?.hp?.value) > 0) ||
       [...game.scenes].some(s => s.tokens.some(tk => tk.actorId === id))) return false;
   const source = cloneSourceToken(caster, scene);
@@ -22248,9 +22319,12 @@ GM_EXTRA.deploySpirit = async ({ actorUuid, id, sceneId }) => {
   if (!point) { ui.notifications.warn(t("Clone.NoSpace")); return false; }
   const token = await copy.getTokenDocument({ ...point, actorLink: true, hidden: false, disposition: source.disposition, elevation: source.elevation }, { parent: scene });
   const { _id, ...tokenData } = token.toObject();
+  if (!isActiveGM() || !setting("enableSummoning") || game.scenes.get(sceneId)!==scene || game.actors.get(id)!==copy ||
+      copy.flags?.jjk5e?.cursedSpirit?.caster!==actorUuid || copy.flags.jjk5e.cursedSpirit.afterRest ||
+      !(Number(copy.system?.attributes?.hp?.value)>0) || [...game.scenes].some(s=>s.tokens.some(tk=>tk.actorId===id))) return false;
   foundry.utils.setProperty(tokenData, "flags.jjk5e.summonedBy", actorUuid);
   return (await scene.createEmbeddedDocuments("Token", [tokenData])).length === 1;
-};
+}
 GM_EXTRA.storeSpirit = async ({ actorUuid, id }) => {
   if (!game.user.isGM) return false;
   const copy = game.actors.get(id);
@@ -22332,6 +22406,11 @@ async function spiritMeal(caster, perfect) {
 async function summonSpirit(caster, id) {
   const copy = game.actors.get(id);
   if (!copy || !canvas?.scene) return ui.notifications.warn(t("Transfig.NoScene"));
+  if (!setting("enableSummoning") || copy.flags?.jjk5e?.cursedSpirit?.caster!==caster.uuid ||
+      !(Number(copy.system?.attributes?.hp?.value)>0) || [...game.scenes].some(sc=>sc.tokens.some(tk=>tk.actorId===id))) {
+    ui.notifications.warn(qol("Spirit unavailable for summoning.","El espíritu no está disponible para invocarlo."));
+    return false;
+  }
   if (copy.flags?.jjk5e?.cursedSpirit?.afterRest) return ui.notifications.warn(t("Spirits.NotYet", { name: copy.name }));
   const domain = wombProfusionFree(caster);
   const cost = spiritSummonCost(copy.system?.details?.cr, { perfectControl: hasFeatureNamed(caster, "Perfect Control"), ceModifier: ceMod(caster), domain });
@@ -22787,6 +22866,7 @@ onHook("dnd5e.preUseActivity", (activity) => {
   return false;
 });
 /** Damage that cannot kill (Powerful Punchline: «comedy isn't funny if someone dies»): stop at 1 HP. */
+const gagsSpent277=new WeakSet();
 function nonLethalSource(options) {
   try {
     const activity = options?.originatingMessage?.getAssociatedActivity?.();
@@ -22798,7 +22878,8 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
   if (!updates || !(Number(amount) > 0)) return;
   const key = "system.attributes.hp.value";
   // Gag dodge: the next damage is avoided entirely, then the effect is spent.
-  const dodge = actor?.effects?.find?.((e) => liveWard(e) && e.flags?.[MODULE_ID]?.negateNext);
+  if (options?.midiUndo || options?.only==="healing" || options?.originatingMessage?.system?.isHealing) return;
+  const dodge = actor?.effects?.find?.((e) => liveWard(e) && !gagsSpent277.has(e) && e.flags?.[MODULE_ID]?.negateNext);
   if (dodge) {
     for (const field of ["value","temp","tempmax"]) writeHealth253(updates,field,undefined);
     if (options) {
@@ -22806,7 +22887,8 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
       options.jjk5eLoss={hp:0,temp:0};
       damageReactionHits.get(options)?.delete(actor.uuid);
     }
-    Promise.resolve(dodge.delete()).catch((err) => reportError("gag dodge", err));
+    gagsSpent277.add(dodge);
+    Promise.resolve().then(()=>dodge.delete()).catch(err=>{ gagsSpent277.delete(dodge); reportError("gag dodge",err); });
     return;
   }
   const next=updates[key]??updates.system?.attributes?.hp?.value;
@@ -24221,7 +24303,7 @@ function travelRangeV6(actor,act,usage) {
 }
 function travelOffsetV6(scene,docs,x,y,feet) {
   const size=scene.grid?.size, bounds=scene.dimensions?.sceneRect;
-  if (!size || !bounds || !docs.length || !(feet>0) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !(x||y)) return null;
+  if (!size || !bounds || !docs.length || docs.some(d=>!d?.id) || new Set(docs.map(d=>d.id)).size!==docs.length || !(feet>0) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !(x||y)) return null;
   const distance=globalThis.canvas?.grid?.measurePath?.([{x:docs[0].x,y:docs[0].y},{x:docs[0].x+x*size,y:docs[0].y+y*size}])?.distance;
   const factor=/^m(?:eters?|etres?|etros?)?$/i.test(scene.grid.units??"")?0.3048:1;
   if (!(distance>0 && distance<=feet*factor+0.00001)) return null;
@@ -24239,8 +24321,10 @@ function travelDocs237(actor,act) {
 function validTravel237(actor,act,usage,checkBudget=true) {
   const plan=usage?.jjkTravel237;
   if (!plan || plan.manual) return true;
+  if (!Array.isArray(plan.start) || !plan.start.length || !plan.scene) return false;
   const docs=travelDocs237(actor,act),scene=globalThis.canvas?.scene;
-  return scene?.id===plan.scene && docs.length===plan.start.length && docs.every((d,i)=>d?.id===plan.start[i].id &&
+  return !!scene && scene.id===plan.scene && docs.length===plan.start.length && docs.every((d,i)=>d?.id && d.id===plan.start[i]?.id &&
+    (plan.start[i].z===undefined || d.elevation===plan.start[i].z) &&
     d?.x===plan.start[i].x && d?.y===plan.start[i].y) && !!travelOffsetV6(scene,docs,plan.dx,plan.dy,
       checkBudget?10*(1+Number(usage.scaling??0)):Infinity);
 }
@@ -24252,7 +24336,7 @@ async function prepareTravel237(actor,act,usage) {
   const scene=globalThis.canvas?.scene;
   const manual=()=>act.use({...usage,jjkTravel237:{manual:true}},{configure:true},{});
   if (scene?.grid?.type!==1 || !docs.length || docs.some(d=>!d?.isOwner || d.parent!==scene)) return manual();
-  const start=docs.map(d=>({id:d.id,x:d.x,y:d.y}));
+  const start=docs.map(d=>({id:d.id,x:d.x,y:d.y,z:d.elevation}));
   const pick=await foundry.applications.api.DialogV2.prompt({
     classes:["jjk5e-ui","jjk5e-dialog"],window: { resizable: true, title:"Teleportation" },rejectClose:false,
     content:"<p>"+docs.map(d=>esc(d.name)).join(", ")+"</p><p>"+(esFive()?"Con consentimiento y destino libre, indica casillas. Derecha y abajo son positivas. Usa 0,0 para movimiento manual. Cerrar cancela sin gasto.":"Confirm consent and a clear destination. Enter squares, positive right/down. Use 0,0 for manual movement. Close to cancel without spending CE.")+'</p><label>X <input type="number" name="dx" value="0"></label><label>Y <input type="number" name="dy" value="0"></label>',
@@ -24276,12 +24360,24 @@ async function moveLimitlessV6(actor,act,usage) {
   const moves=travelOffsetV6(scene,travelDocs237(actor,act),plan.dx,plan.dy,10*(1+Number(usage.scaling??0)));
   await scene.updateEmbeddedDocuments("Token",moves,{animate:false,teleport:true});
 }
-async function commitSixV6(actor,act,usage) {
-  if (partialClaw237(act) && reactionTurnKey()) {
+const clawWrites277=new WeakMap(), clawUses277=new WeakSet();
+async function commitClaw277(actor,usage) {
+  const key=reactionTurnKey();
+  if (!key || clawUses277.has(usage)) return;
+  if (usage && typeof usage==="object") clawUses277.add(usage);
+  const work=Promise.resolve(clawWrites277.get(actor)).catch(()=>{}).then(async()=>{
+    if (reactionTurnKey()!==key || hasManifestedSpirit(actor)) return;
     const count=clawCount237(actor)+1;
-    await actor.setFlag(MODULE_ID,"partialClaws237",{key:reactionTurnKey(),count});
+    if (count>clawLimit237(actor)) return;
+    await actor.setFlag(MODULE_ID,"partialClaws237",{key,count});
     ui.notifications.info("Partial Manifestation · "+count+"/"+clawLimit237(actor));
-  }
+  });
+  clawWrites277.set(actor,work);
+  try { await work; }
+  finally { if (clawWrites277.get(actor)===work) clawWrites277.delete(actor); }
+}
+async function commitSixV6(actor,act,usage) {
+  if (partialClaw237(act)) await commitClaw277(actor,usage);
   if (act.id==="ZJCylOjU0rD0bJAx" && act.item?.flags?.jjk5e?.technique==="Limitless" && game.combat?.started) {
     const {id,round,turn}=game.combat;
     await actor.setFlag(MODULE_ID,"infinitySix237",{id,round,turn});
@@ -24298,6 +24394,7 @@ async function commitSixV6(actor,act,usage) {
   }
   if (act.id==="PmibjlGyLJHcNUUJ" && reactionTurnKey()) BURST_TURN_V6.set(actor,reactionTurnKey());
   if (act.id==="QAL2FXDt3LBc2P1d" && usage?.jjkSix?.weapon) {
+    if (actor.items?.get?.(usage.jjkSix.weapon)?.type!=="weapon" || !Number.isInteger(Number(usage.scaling??0)) || Number(usage.scaling??0)<0 || Number(usage.scaling??0)>3) return;
     await actor.setFlag(MODULE_ID,"liquidV6",{weapon:usage.jjkSix.weapon,steps:1+Number(usage.scaling??0),
       until:Number(game.time?.worldTime??0)+60});
   }
@@ -24305,7 +24402,8 @@ async function commitSixV6(actor,act,usage) {
 function liquidStepsV6(actor,item) {
   const state=actor?.getFlag?.(MODULE_ID,"liquidV6");
   if (!state || !item?.id || item.id!==state.weapon || !(state.until>Number(game.time?.worldTime??0))) return 0;
-  return Math.max(0,Math.min(4,Number(state.steps)||0));
+  const steps=Number(state.steps);
+  return Number.isSafeInteger(steps) && Number.isFinite(Number(state.until)) ? Math.max(0,Math.min(4,steps)) : 0;
 }
 function metalDiceV6(formula,steps) {
   const tiers=["1d4","1d6","1d8","1d10","1d12","2d6","2d8"];

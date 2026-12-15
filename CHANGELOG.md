@@ -1,4 +1,11 @@
 # Changelog
+## 2.77.0 - Automatización avanzada de técnicas
+- Deadly Sentencing bloquea las actividades de los objetos confiscados hasta que termina el efecto. Los beneficios pasivos quedan bajo revisión del DJ.
+- Ten Shadows y Vengeful Spirit Manipulation descartan referencias a tokens que ya no están en la escena. Las garras se cuentan en orden.
+- Cursed Spirit Manipulation e Idle Transfiguration vuelven a verificar las reservas antes del despliegue.
+- Jackpot y Mythical Beast Amber protegen los avances de turno contra eventos repetidos. Projection Sorcery deja de aplicar beneficios suprimidos.
+- Limitless revisa la posición antes del traslado. Dark and Light conserva Light Fall renovado. Construction valida Liquid Metal y Comedian consume una sola evasión por efecto.
+
 ## 2.76.0 - Estabilidad y recuperación
 - Las cancelaciones confirmadas de Midi-QOL solo retiran áreas instantáneas vinculadas a la misma actividad y tarjeta. Se respetan la concentración y el temporizador del mundo.
 - La revisión de salud del DJ permite seleccionar efectos JJK vencidos. Los efectos sin objeto de origen se muestran como aviso y se conservan.

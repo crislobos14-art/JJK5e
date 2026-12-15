@@ -2330,7 +2330,7 @@
       },
       "BetterEvidence": "Better Evidence: {n} evidence rolls, the best is {best}.",
       "Confiscate": {
-        "items": "Magic items are taken first: {items}. The GM removes them for 1 minute.",
+        "items": "Activities of the confiscated magic items ({items}) are blocked for 1 minute. The GM reviews passive bonuses.",
         "technique": "No magic items: their innate technique is taken for 1 minute (technique features cannot be used).",
         "ce": "No magic items and no innate technique: they lose their CE for 1 minute (nothing that costs CE can be used)."
       },

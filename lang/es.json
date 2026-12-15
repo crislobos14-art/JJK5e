@@ -2330,7 +2330,7 @@
       },
       "BetterEvidence": "Better Evidence: {n} tiradas de pruebas, la mejor es {best}.",
       "Confiscate": {
-        "items": "Primero se le quitan los objetos mágicos: {items}. El DJ los retira durante 1 minuto.",
+        "items": "Se bloquean durante 1 minuto las actividades de los objetos mágicos confiscados ({items}). El DJ revisa los beneficios pasivos.",
         "technique": "Sin objetos mágicos: pierde su técnica innata durante 1 minuto (no puede usar rasgos de técnica).",
         "ce": "Sin objetos mágicos ni técnica innata: pierde su EM durante 1 minuto (no puede usar nada que cueste EM)."
       },
