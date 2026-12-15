@@ -98,14 +98,18 @@ function reducedMotion() {
   try { return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch { return false; }
 }
 
+const paintedBars = new WeakMap();
 function paintRow(row, combatant) {
   const old = row.querySelector(":scope .jjk-ct-ce");
   const st = setting("combatCEBar", true) && canSeeCE(combatant) ? ceStatus(combatant.actor) : null;
   if (!st) { lastPct.delete(combatant.id); old?.remove(); row.classList.remove("jjk-ct-has-ce"); return; }
+  const html = barHTML(st, combatant.name ?? "").trim();
+  if (old && paintedBars.get(old) === html) return;
   const host = row.querySelector(".token-name") ?? row.querySelector("h4")?.parentElement ?? row;
   const tmp = document.createElement("template");
-  tmp.innerHTML = barHTML(st, combatant.name ?? "").trim();
+  tmp.innerHTML = html;
   const bar = tmp.content.firstElementChild;
+  paintedBars.set(bar,html);
   const prev = lastPct.get(combatant.id);
   const ghost = bar.querySelector(".jjk-ct-ghost");
   if (Number.isFinite(prev) && prev > st.pct && !reducedMotion()) {
@@ -139,24 +143,28 @@ function paintAll(root = document) {
   }
 }
 
-let queued = null;
+let queued = null, tickPending = false;
 const touched = new Set();
 /** Repaints only the rows of the actors that changed, once per frame. */
-function refreshActor(actor) {
-  if (!actor) return;
-  touched.add(actor.uuid ?? actor.id);
-  if (queued) return;
+function refreshActor(actor, tick = false) {
+  if (tick) tickPending = true;
+  else if (actor) touched.add(actor.uuid ?? actor.id);
+  else return;
+  if (queued !== null) return;
   queued = requestAnimationFrame(() => {
     queued = null;
+    const tick = tickPending, dirty = new Set(touched);
+    tickPending = false;
+    touched.clear();
     const combat = trackerCombat();
     if (combat) {
       for (const row of document.querySelectorAll("li.combatant[data-combatant-id]")) {
         const combatant = combat.combatants?.get?.(row.dataset.combatantId);
         const a = combatant?.actor;
-        if (a && (touched.has(a.uuid) || touched.has(a.id))) paintRow(row, combatant);
+        if (a && (dirty.has(a.uuid) || dirty.has(a.id) ||
+          (tick && row.querySelector(":scope .jjk-ct-ce :is(.domain,.burnout)")))) paintRow(row, combatant);
       }
     }
-    touched.clear();
   });
 }
 
@@ -187,13 +195,14 @@ Hooks.once("ready", () => {
   Hooks.on("updateItem", (item, changes) => { if (isPoolChange(item, changes)) refreshActor(item.parent); });
   Hooks.on("createItem", (item) => { if (item?.flags?.[ID]?.cePool) refreshActor(item.parent); });
   Hooks.on("deleteItem", (item) => { if (item?.flags?.[ID]?.cePool) refreshActor(item.parent); });
-  onHook("updateActor", (actor, changes) => { if (hudChanged(changes, `flags.${ID}`)) refreshActor(actor); });
+  onHook("updateActor", (actor, changes) => { if (hudChanged(changes, `flags.${ID}`) || hudChanged(changes, "ownership")) refreshActor(actor); });
   for (const hook of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {
     Hooks.on(hook, (effect) => { if (isJJKEffect(effect) && effect.parent?.documentName === "Actor") refreshActor(effect.parent); });
   }
-  Hooks.on("deleteCombatant", combatant => lastPct.delete(combatant.id));
+  Hooks.on("updateCombatant", (combatant, changes) => { if ("hidden" in (changes ?? {})) refreshActor(combatant.actor); });
+  Hooks.on("deleteCombatant", combatant => { lastPct.delete(combatant.id); });
   Hooks.on("deleteCombat", () => lastPct.clear());
   // Countdowns (domain, burnout) tick with the round even when no document changes.
-  Hooks.on("updateCombat", (combat, changes) => { if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) requestAnimationFrame(() => paintAll()); });
+  Hooks.on("updateCombat", (combat, changes) => { if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) refreshActor(null,true); });
   if (globalThis.ui?.combat?.rendered) paintAll();
 });

@@ -1,4 +1,9 @@
 # Changelog
+## 2.78.1 - Rendimiento de fichas, dominios y combate
+- Sealed Ink agrupa las actualizaciones de la ficha por fotograma. El rastreador conserva las barras sin cambios y actualiza los contadores de duración al avanzar el turno.
+- El panel de dominio localiza las fuentes de protección una vez por renderizado. Al cerrar el panel se libera su referencia. Los movimientos con avisos desactivados dejan de recorrer el mundo para actualizar el panel.
+- Los choques y el administrador de barreras consultan los actores de la escena correspondiente, sin recorrer tokens de las demás escenas.
+
 ## 2.78.0 - Dominios y mantenimiento del DJ
 - Versión acumulativa desde 2.75.6. Incluye la recuperación de EM y efectos de 2.76.0 y las mejoras de doce técnicas de 2.77.0.
 - Recupera regiones y marcadores de dominios activos al reconectar. Actualiza la geometría de los choques múltiples. Los avisos de entrada y salida se activan desde los ajustes.
