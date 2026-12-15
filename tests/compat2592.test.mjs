@@ -75,3 +75,15 @@ test("GM diagnostics include every table requirement once, even when packages ar
  assert.equal(report.find(m=>m.id==="beneos-module").active,false);
  assert.equal(report.some(m=>m.id==="3ds-atlas"),false);
 });
+test("With JJK animations not first, AA autorec matches the activity name first and ignores empty excluded terms",async()=>{
+ const env=createEnv({settings:{jjkAnimationsFirst:false}});
+ await env.boot();
+ for(const [id,m] of Object.entries(mods))env.game.modules.set(id,m);
+ const get=env.game.settings.get.bind(env.game.settings);
+ const menus={melee:[{label:"Blade Slash",advanced:{excludedTerms:[""]}}]};
+ env.game.settings.get=(ns,key)=>ns!=="autoanimations"?get(ns,key):key==="disableAutoRec"?false:(menus[key.replace("aaAutorec-","")]??[]);
+ const item={name:"Cursed Tool",flags:{}};
+ assert.equal(env.jjk.aaHandles(item,{name:"Blade Slash",flags:{}}),true,"activity name matches");
+ assert.equal(env.jjk.aaHandles(item,{name:"Kick",flags:{}}),false,"no match, and the empty term excluded nothing else");
+ assert.equal(env.jjk.aaHandles(item,{name:"Blade Slash",flags:{autoanimations:{killAnim:true}}}),false,"activity turned off in AA");
+});

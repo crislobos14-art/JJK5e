@@ -121,7 +121,7 @@ test("A 175 ft domain is 35 squares on a 1.5 m grid and live layers survive clea
   const names = ["core", "wall", "wave"].map(layer => "jjk5e-domain-floor-regionA-" + layer);
   const ended = [];
   env.context.Sequencer = { EffectManager: {
-    getEffects: () => [...names, "jjk5e-domain-liveA", "other", "jjk5e-domain-floor-regionOld-wall"].map(name => ({ data: { name } })),
+    getEffects: () => [...names, "jjk5e-domain-liveA", "other", "jjk5e-domain-floor-regionOld-wall"].map(name => ({ data: { name, sceneId: scene.id } })),
     endEffects: ({ name }) => ended.push(name)
   } };
   await J.sweepDomainLeftovers(scene);

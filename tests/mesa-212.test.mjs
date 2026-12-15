@@ -129,6 +129,7 @@ test("Midi-QOL applies Vengeful to one attack and ignores an empty workflow",asy
  await env.jjk.useMindset(actor,{name:"Vengeful"});
  const workflow={actor};
  env.Hooks.call("midi-qol.preAttackRoll",workflow);
+ env.Hooks.call("midi-qol.preAttackRollConfig",workflow);
  assert.equal(workflow.advantage,true);
  await env.Hooks.run("midi-qol.AttackRollComplete",workflow);
  assert.equal(actor.getFlag("jjk5e","vengefulNext"),true);
@@ -136,6 +137,7 @@ test("Midi-QOL applies Vengeful to one attack and ignores an empty workflow",asy
  await env.Hooks.run("midi-qol.AttackRollComplete",workflow);
  const next={actor};
  env.Hooks.call("midi-qol.preAttackRoll",next);
+ env.Hooks.call("midi-qol.preAttackRollConfig",next);
  assert.ok(!next.advantage);
 });
 

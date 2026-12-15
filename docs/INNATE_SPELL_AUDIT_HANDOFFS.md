@@ -684,3 +684,14 @@ Se revisó todo el código y los compendios contra el manual V.6, Creeps and Cur
 - `intercept()` (daño nativo): no se intercepta una actualización con claves distintas de `system.attributes.hp.{value,temp,tempmax}`. Con dnd5e 6.1.1 no ocurre (applyDamage solo genera esas tres); es una protección ante otros módulos.
 - `sameDay` en jjk-table acepta `{month, dayOfMonth}` desde cero además de `{month, day}`. La API pública de Calendaria 1.4.11 ya devuelve el formato público; es una protección ante otras versiones.
 - Pendiente en Foundry: letargo de Prisa al quitar un combatiente y el calendario de Tokio con una versión antigua de Calendaria.
+
+## Compatibilidad 2.75.5
+
+Revisión contra el código fuente de Midi-QOL 14.7.3, DAE 14.6.13, Sequencer, Token Magic FX, FXMaster, Automated Animations, D&D5e Animations, Splatter, BG3 HUD 0.8.0, Carousel, Monk's TokenBar, Calendaria 1.4.x y Vision 5e. Sin fuente: Dice So Nice, Beneos, Visual Active Effects, Bar Brawl, Sheet Tailor, libWrapper, socketlib, Monk's Active Tiles / Enhanced Journal, System Abstraction, 3DS:ATLAS (solo se comprobó que el uso está protegido).
+
+- Midi 14.7: `checkAttackAdvantage` reinicia el tracker tras `preAttackRoll`; la ventaja se da en `preAttackRollConfig`. `preAttackRoll` queda solo para `midiCEGuard`.
+- `checkHitTarget`: `isHitEC = false` con golpe seguro. `hitsChecked`: añade en el TokenDocumentSet existente. Hooks de área: `prePreambleComplete`, `postTemplatePlaced`, `preAoETargetConfirmation`. `RollModifierTracker.modifiers.succeed`. `Workflow.workflowFor(activity)`.
+- Sequencer: `getEffects` ignora `sceneId`; los barridos filtran por `effect.data.sceneId`. `tint()` recibe `Color.css`.
+- AA: orden actividad, objeto; `killAnim`/`isEnabled` de la actividad; términos excluidos vacíos no excluyen.
+- `techniqueAreaCleanup` (5 s por defecto): el DJ activo borra regiones con `flags.dnd5e.activity` de objetos JJK, sin `dependentOn`, sin comportamientos y sin flags jjk5e. Mismo margen que Midi para que Automated Animations lea el área.
+- Pendiente en Foundry: limpieza de áreas con Midi (región propia y adjunta al token), ventaja de Omen con Midi 14.7.3, barrera y barrido de dominios con dos escenas.

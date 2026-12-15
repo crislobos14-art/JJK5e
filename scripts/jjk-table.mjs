@@ -194,6 +194,11 @@ export async function applyTable() {
     const status = [["Calendaria",installed],["Beneos + Token Magic",beneos],["Splatter",on("splatter")],
       ["BG3 HUD",on("bg3-hud-core") && on("bg3-hud-dnd5e")],["Midi-QOL",on("midi-qol")]];
     ui.notifications.info(status.map(([name,ok]) => name + (ok ? " ✓" : " —")).join(" · "));
+  } catch (err) {
+    // installTokyo throws when Calendaria refuses the start date; tell the GM instead of an unhandled rejection.
+    console.error("jjk5e | Tokyo table", err);
+    ui.notifications.warn(game.i18n.localize("JJK5E.Table.CalendarUnavailable"));
+    return false;
   } finally { busy = false; }
 }
 

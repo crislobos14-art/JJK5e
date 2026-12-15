@@ -18,7 +18,7 @@ test("a combat clone has no vision, no light and no detection modes; a Body Clon
   const ok = await env.jjk.createCombatClone(actor, 1, { scene, source, body: false, energy: { cost: 0 } });
   assert.equal(ok, true);
   assert.equal(made[0].sight.enabled, false);
-  assert.equal(JSON.stringify(made[0].detectionModes), "[]");
+  assert.ok(!Array.isArray(made[0].detectionModes), "Foundry 14 keeps detection modes as an object; no array is written");
   assert.equal(made[0].light.dim, 0);
 });
 

@@ -311,6 +311,8 @@ test("Omen of Death grants advantage only against the selected frightened target
       if (midi) {
         const workflow = { actor: attacker, activity: { type: "attack" }, targets };
         await env.Hooks.run("midi-qol.preAttackRoll", workflow);
+        workflow.advantage = undefined; // Midi resets its advantage tracker here (checkAttackAdvantage)
+        await env.Hooks.run("midi-qol.preAttackRollConfig", workflow);
         return workflow.advantage === true;
       }
       env.game.user.targets = targets;

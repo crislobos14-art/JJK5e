@@ -933,6 +933,10 @@
       "queueWithoutGM": {
         "Name": "Guardar acciones de reserva hasta que se conecte el DJ",
         "Hint": "Sin DJ conectado, desplegar, guardar o liberar almas transfiguradas y espíritus malditos queda en espera en el personaje y se hace al conectarse un DJ, en vez de fallar. Las técnicas que se usan en el momento (clones, intercambios, absorber) siguen necesitando un DJ."
+      },
+      "techniqueAreaCleanup": {
+        "Name": "Quitar las áreas de técnica tras (segundos)",
+        "Hint": "El área que una técnica del JJK coloca en la escena se quita estos segundos después de usarla. Se mantienen las áreas de concentración y las que siguen haciendo algo mientras estás dentro. 0 las deja todas."
       }
     },
     "Feats": {

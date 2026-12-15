@@ -1,5 +1,11 @@
 # Changelog
-## 2.75.5 - Revisión de 2.75.2 a 2.75.4
+## 2.75.5 - Revisión de 2.75.2 a 2.75.4, compatibilidad con módulos y limpieza de áreas
+- **Áreas de técnica:** el área que deja una técnica en la escena se quita 5 segundos después de usarla. Se mantienen las áreas de concentración, las que siguen haciendo algo mientras estás dentro y las del módulo (dominios, barreras). Ajuste «Quitar las áreas de técnica tras (segundos)»; 0 las deja todas.
+- **Midi-QOL 14.7:** la ventaja de Omen contra un objetivo asustado, Twice the Fun, Round of Applause y las mentalidades ya llega a la tirada (Midi reiniciaba la ventaja dada antes). El golpe seguro del dominio cuenta como impacto completo también con Challenge Mode Armor. Careful marca el éxito automático en la tarjeta. El lanzador ya no aparece en la confirmación de objetivos de área.
+- **Sequencer:** la animación de levantar una barrera ya no falla (el color de la región se pasa como texto). La limpieza de dominios ya no borra el suelo de un dominio abierto en la escena que estás viendo al limpiar otra escena.
+- **Automated Animations:** con «Animaciones JJK primero» desactivado, se respeta el nombre de la actividad y las actividades apagadas en AA, como hace AA.
+- **Calendario de Tokio:** si Calendaria rechaza la fecha, aparece el aviso en vez de un error en la consola.
+- **Clones de combate:** ya no escriben los modos de detección como lista (Foundry 14 los guarda como objeto).
 - **Prisa:** si el personaje sale del combate a mitad de ronda, el letargo ya no termina al instante; dura hasta el final de su siguiente turno según la posición registrada.
 - **PG compartidos y Honor:** si una actualización de daño de dnd5e trae otros campos además de los PG, el módulo la deja pasar sin interceptarla para no perderlos.
 - **Calendario de Tokio:** las notas de Calendaria se reconocen también con la fecha guardada en el formato interno (mes y día desde cero), así no se crean páginas duplicadas.

@@ -141,7 +141,9 @@ test("D3: the sweep keeps the floor layers of an open domain and ends orphans", 
   await J.setDomain(caster, { open: true, openingId: "liveA", sceneId: scene.id, x: 0, y: 0, radius: 175, zone: { kind: "Region", id: "regionA" } });
   const names = [..."core wall wave".split(" ").map((l) => `jjk5e-domain-floor-regionA-${l}`), ..."core wall wave".split(" ").map((l) => `jjk5e-domain-floor-gone-${l}`)];
   const ended = [];
-  env.context.Sequencer = { EffectManager: { getEffects: () => names.map((name) => ({ data: { name } })), endEffects: ({ name }) => ended.push(name) } };
+  env.context.Sequencer = { EffectManager: { getEffects: () => [...names.map((name) => ({ data: { name, sceneId: scene.id } })),
+    // Sequencer lists the viewed scene's effects whatever sceneId is asked: another scene's floor must survive.
+    { data: { name: "jjk5e-domain-floor-elsewhere-core", sceneId: "otherScene" } }], endEffects: ({ name }) => ended.push(name) } };
   await J.sweepDomainLeftovers(scene);
   await J.sweepDomainLeftovers(scene);
   assert.equal(J.getDomain(caster).open, true);

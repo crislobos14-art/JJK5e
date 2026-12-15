@@ -933,6 +933,10 @@
       "queueWithoutGM": {
         "Name": "Hold reserve actions until a GM connects",
         "Hint": "Without a GM online, deploying, storing or releasing transfigured souls and cursed spirits waits on the character and runs when a GM connects, instead of failing. Techniques used in the moment (clones, swaps, absorbing) still need a GM."
+      },
+      "techniqueAreaCleanup": {
+        "Name": "Remove technique areas after (seconds)",
+        "Hint": "The area a JJK technique places on the scene is removed this many seconds after the use. Concentration areas and areas that keep doing something while you stand in them stay. 0 keeps every area."
       }
     },
     "Feats": {

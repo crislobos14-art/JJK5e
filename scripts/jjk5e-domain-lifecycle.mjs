@@ -345,7 +345,8 @@ export function createDomainLifecycle({
           const f = r?.flags?.jjk5e;
           if (f?.domain && live(f.domain, f.openingId)) liveZones.add(r.id);
         }
-        for (const effect of Sequencer.EffectManager.getEffects?.({ sceneId: scene.id }) ?? []) {
+        // Sequencer's getEffects ignores sceneId (it lists the viewed scene's effects): keep only this scene's.
+        for (const effect of (Sequencer.EffectManager.getEffects?.({ sceneId: scene.id }) ?? []).filter((e) => e?.data?.sceneId === scene.id)) {
           const name = String(effect?.data?.name ?? effect?.name ?? "");
           if (!/^jjk5e-domain-/.test(name) || name === "jjk5e-domain-clash") continue;
           const floor = /^jjk5e-domain-floor-(.+)-(core|wall|wave)$/.exec(name);

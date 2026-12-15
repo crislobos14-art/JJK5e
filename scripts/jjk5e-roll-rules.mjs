@@ -44,7 +44,7 @@ export function incapacitated(actor) {
 export function midiAdvantageSources(config) {
   const M = globalThis.MidiQOL;
   let wf = null;
-  try { wf = config?.workflow ?? M?.Workflow?.getWorkflow?.(config?.subject?.uuid); } catch { wf = null; }
+  try { wf = config?.workflow ?? M?.Workflow?.workflowFor?.(config?.subject) ?? null; } catch { wf = null; }
   const attr = wf?.attackAdvAttribution ?? wf?.advantageAttribution;
   if (!attr) return null;
   return [...(attr instanceof Map ? attr.keys() : attr)].filter((s) => /^ADV/i.test(String(s))).length;
