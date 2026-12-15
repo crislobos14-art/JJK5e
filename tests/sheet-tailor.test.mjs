@@ -26,7 +26,7 @@ test("the JJK adapter keeps dnd5e and adds a Jujutsu Kaisen roll group", async (
   const calls = [];
   const api = { findPool: () => ({}), poolValue: () => 7, poolMax: () => 20,
     openPanel: (a) => calls.push(["panel", a.name]), spendCE: (a, n) => calls.push(["spend", n]), regainCE: (a, n) => calls.push(["regain", n]),
-    shortRestCE: () => calls.push(["rest"]), maximumOutput: () => calls.push(["max"]), openVowManager: () => calls.push(["vows"]), openSummons: () => calls.push(["summons"]) };
+    shortRestCE: () => calls.push(["rest"]), maximumOutput: () => calls.push(["max"]), openVows: a => calls.push(["vows",a.name]), openVowManager: () => assert.fail("world manager is GM only"), openSummons: () => calls.push(["summons"]) };
   const Adapter = makeAdapter(FakeDnd5e);
   const a = new Adapter();
   const actor = { name: "Yuji", type: "character" };
@@ -41,6 +41,7 @@ test("the JJK adapter keeps dnd5e and adds a Jujutsu Kaisen roll group", async (
     assert.equal(a.describeAction(actor, "initiative").label, "Initiative");
     for (const k of JJK_ACTIONS) await a.runAction(actor, `jjk:${k}`);
     assert.deepEqual(calls.map((c) => c[0]), ["panel", "spend", "regain", "rest", "max", "vows", "summons"]);
+    assert.deepEqual(calls[5],["vows","Yuji"]);
     assert.equal(await a.runAction(actor, "initiative"), "dnd5e:initiative");
     const paths = a.actorPaths(actor).map((p) => p.path);
     assert.equal(paths[0], "system.resources.tertiary.value");

@@ -6,7 +6,7 @@
  * - Item sheets: a header control that says whether the JJK automation matches the compendium and updates it.
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
-import { ceStatus, barHTML, canSeeCE } from "./jjk-combat-ce.mjs";
+import { ceStatus, barHTML, canSeeCE, hudChanged } from "./jjk-combat-ce.mjs";
 
 const ID = "jjk5e";
 const api = () => game.modules.get(ID)?.api ?? {};
@@ -114,11 +114,11 @@ Hooks.once("combat-tracker-dock-init", (config) => {
   };
 });
 function repaintDock(actor) {
-  if (!active("combat-tracker-dock") || !actor) return;
+  if (!active("combat-tracker-dock") || actor === undefined) return;
   const combat = globalThis.ui?.combat?.viewed ?? game.combat;
   for (const el of document.querySelectorAll(".combatant-portrait[data-combatant-id]")) {
     const combatant = combat?.combatants?.get?.(el.dataset.combatantId);
-    if (combatant?.actor && (combatant.actor === actor || combatant.actor.uuid === actor.uuid)) paintDockPortrait(el, combatant);
+    if (combatant?.actor && (actor === null || combatant.actor === actor || (actor.uuid && combatant.actor.uuid === actor.uuid))) paintDockPortrait(el, combatant);
   }
 }
 
@@ -179,13 +179,21 @@ Hooks.once("ready", () => {
   const mod = api();
   mod.bridges = { requestGroupSave, promptGroupSave, jjkHudActions, groupSaveContent };
   const isPool = (item) => !!item?.flags?.[ID]?.cePool;
-  Hooks.on("updateItem", (item) => { if (isPool(item)) repaintDock(item.parent); });
-  onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) repaintDock(actor); });
-  for (const hook of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.flags?.[ID] && effect.parent?.documentName === "Actor") repaintDock(effect.parent); });
-  // Token Action HUD rebuilds its groups on its own; nudge it when CE or the domain change so the numbers stay true.
-  if (active("token-action-hud-core")) {
-    const nudge = foundry.utils.debounce(() => Hooks.callAll("forceUpdateTokenActionHud"), 200);
-    Hooks.on("updateItem", (item) => { if (isPool(item)) nudge(); });
-    onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}`)) nudge(); });
+  const nudge = active("token-action-hud-core")
+    ? foundry.utils.debounce(() => Hooks.callAll("forceUpdateTokenActionHud"), 200) : null;
+  const refresh = actor => {
+    if (!actor) return;
+    repaintDock(actor);
+    nudge?.();
+  };
+  for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+    Hooks.on(hook, item => { if (isPool(item)) refresh(item.parent); });
   }
+  onHook("updateActor", (actor, changes) => { if (hudChanged(changes, `flags.${ID}`)) refresh(actor); });
+  for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+    Hooks.on(hook, effect => { if (effect?.flags?.[ID] && effect.parent?.documentName === "Actor") refresh(effect.parent); });
+  }
+  Hooks.on("updateCombat", (combat, changes) => {
+    if ("round" in (changes ?? {}) || "turn" in (changes ?? {})) repaintDock(null);
+  });
 });

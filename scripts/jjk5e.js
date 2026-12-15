@@ -1914,14 +1914,14 @@ function matchesAreaPlacement(doc, activity, cardUuid) {
       doc.flags?.jjk5e?.barrier || doc.flags?.jjk5e?.clashZone || doc.flags?.jjk5e?.keepAreaTemplate) return false;
   const dnd = doc.flags?.dnd5e;
   const midi = doc.flags?.["midi-qol"];
-  if (midi?.itemCardUuid && midi.itemCardUuid !== cardUuid) return false;
+  if (dnd?.dependentOn || (midi?.itemCardUuid && midi.itemCardUuid !== cardUuid)) return false;
   if (dnd?.activity) return dnd.activity === activity.uuid;
   if (dnd?.origin === activity.uuid) return true;
   return doc.documentName === "MeasuredTemplate" && (dnd?.origin === activity.item.uuid || dnd?.item === activity.item.uuid);
 }
 
 async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid } = {}, { user } = {}) {
-  if (!isActiveGM() || !user?.active || typeof uuid !== "string" || typeof activityUuid !== "string") return false;
+  if (!isActiveGM() || !areaDelay275() || !user?.active || typeof uuid !== "string" || typeof activityUuid !== "string") return false;
   const [doc, activity] = await Promise.all([fromUuid(uuid), fromUuid(activityUuid)]);
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!actor?.testUserPermission?.(user, "OWNER") || !instantAreaRoll(activity) ||
@@ -1930,15 +1930,20 @@ async function removeInstantAreaForPlayer({ uuid, activityUuid, cardUuid } = {},
   return true;
 }
 
-function scheduleInstantAreaCleanup(activity, uuids, delay, cardUuid) {
-  if (!instantAreaRoll(activity)) return;
+function areaDelay275() {
+  const seconds=Number(setting("techniqueAreaCleanup"));
+  return Number.isFinite(seconds) && seconds>0 ? Math.min(seconds,600)*1000 : 0;
+}
+function scheduleInstantAreaCleanup(activity, uuids, cardUuid) {
+  const delay=areaDelay275();
+  if (!delay || !instantAreaRoll(activity)) return;
   for (const uuid of new Set(uuids)) {
     if (!uuid || pendingAreaCleanup.has(uuid)) continue;
     pendingAreaCleanup.add(uuid);
     setTimeout(async () => {
       try {
         const doc = await fromUuid(uuid);
-        if (!matchesAreaPlacement(doc, activity, cardUuid) || !instantAreaRoll(activity)) return;
+        if (!areaDelay275() || !matchesAreaPlacement(doc, activity, cardUuid) || !instantAreaRoll(activity)) return;
         if (doc.canUserModify?.(game.user, "delete") !== false) await safeDelete(doc);
         else await game.users.activeGM?.query?.(AREA_CLEANUP_QUERY, { uuid, activityUuid: activity.uuid, cardUuid });
       } catch (err) {
@@ -1991,7 +1996,7 @@ function finishAreas274(workflow) {
   if (card) for (const doc of sceneAreas274(globalThis.canvas?.scene)) {
     if (doc.flags?.["midi-qol"]?.itemCardUuid===card && matchesAreaPlacement(doc,workflow.activity,card)) ids.add(doc.uuid);
   }
-  scheduleInstantAreaCleanup(workflow.activity,ids,6000,card);
+  scheduleInstantAreaCleanup(workflow.activity,ids,card);
 }
 async function inspectArea274(doc) {
   if(!game.user.isGM || !doc?.uuid || doc.parent!==globalThis.canvas?.scene) return null;
@@ -2056,7 +2061,7 @@ function registerActivityHooks() {
         placedByCard274.set(card,entry);
         if(placedByCard274.size>128) placedByCard274.delete(placedByCard274.keys().next().value);
       }
-    } else scheduleInstantAreaCleanup(activity,ids,20000,card);
+    } else scheduleInstantAreaCleanup(activity,ids,card);
   });
   Hooks.on("deleteCombat", combat => {
     ACTION_TURNS.delete(combat.id);
@@ -12450,7 +12455,7 @@ Hooks.once("ready", () => {
     try { targetSelfArea(activity, created); } catch (err) { reportError("area targets", err); }
     // Some native placements arrive after postUseActivity and never appear in results.templates.
     if (!midiActive() && instantAreaRoll(activity)) {
-      scheduleInstantAreaCleanup(activity,areaUuids274({templates:created}),20000);
+      scheduleInstantAreaCleanup(activity,areaUuids274({templates:created}));
     }
   });
   Hooks.on("dnd5e.createActivityTemplate", (activity) => {
@@ -14830,36 +14835,48 @@ async function createCurse(opts = {}) {
 // Kept: concentration areas (flags.dnd5e.dependentOn), areas with region behaviours (they do something while you stand
 // in them) and the module's own regions (domains, barriers, markers).
 const AREA_SWEEP = new Map();
-function techniqueAreaItem(region) {
-  const uuid = region?.flags?.dnd5e?.activity;
-  if (!uuid || typeof uuid !== "string") return null;
-  let activity = null;
-  try { activity = fromUuidSync(uuid, { strict: false }); } catch { activity = null; }
-  let item = activity?.item ?? null;
-  if (!item) { try { item = fromUuidSync(uuid.split(".Activity.")[0], { strict: false }); } catch { item = null; } }
-  return item?.flags?.jjk5e ? item : null;
-}
-function areaSweepable(region) {
-  if (!region || region.flags?.jjk5e) return false;
-  if (region.flags?.dnd5e?.dependentOn) return false;
-  if ((region.behaviors?.size ?? region.behaviors?.length ?? 0) > 0) return false;
-  return !!techniqueAreaItem(region);
+// Only native placements may use the creation fallback. Midi can wait indefinitely
+// for a player to save, so its RollComplete hook owns the countdown.
+function nativeAreaActivity275(region) {
+  const uuid=region?.flags?.dnd5e?.activity;
+  if (typeof uuid!=="string" || !uuid.includes(".Activity.") || region.flags?.jjk5e ||
+      region.flags?.["midi-qol"] || region.flags?.dnd5e?.dependentOn ||
+      (region.behaviors?.size ?? region.behaviors?.length ?? 0)>0) return null;
+  const [itemUuid,id]=uuid.split(".Activity.");
+  if (!id || !itemUuid) return null;
+  try {
+    const activity=fromUuidSync(uuid,{strict:false});
+    if (activity?.item) return activity.uuid===uuid && instantAreaRoll(activity) ? activity : null;
+  } catch { /* Resolve the embedded activity from the owning item below. */ }
+  try {
+    const item=fromUuidSync(itemUuid,{strict:false});
+    const acts=item?.system?.activities;
+    const raw=acts?.get?.(id) ?? acts?.[id];
+    if (!raw || (raw.uuid && raw.uuid!==uuid)) return null;
+    const activity=raw.item && raw.uuid ? raw : {...raw,id,item,uuid};
+    return instantAreaRoll(activity) ? activity : null;
+  } catch { return null; }
 }
 function scheduleAreaSweep(region) {
-  const seconds = Number(setting("techniqueAreaCleanup"));
-  if (!isActiveGM() || !(seconds > 0) || !region?.uuid || AREA_SWEEP.has(region.uuid)) return false;
-  if (!techniqueAreaItem(region)) return false;
-  AREA_SWEEP.set(region.uuid, setTimeout(async () => {
+  const delay=areaDelay275();
+  if (!isActiveGM() || midiActive() || !delay || !region?.uuid || AREA_SWEEP.has(region.uuid)) return false;
+  const origin=nativeAreaActivity275(region)?.uuid;
+  if (!origin) return false;
+  AREA_SWEEP.set(region.uuid,setTimeout(async()=>{
     AREA_SWEEP.delete(region.uuid);
-    // Re-read: concentration links and Midi's behaviours arrive after creation.
-    const live = region.parent?.regions?.get?.(region.id);
-    if (!live || !areaSweepable(live)) return;
-    try { await live.delete(); } catch (err) { reportError("technique area cleanup", err); }
-  }, Math.min(seconds, 600) * 1000));
+    const live=region.parent?.regions?.get?.(region.id);
+    if (!areaDelay275() || !isActiveGM() || midiActive() || pendingAreaCleanup.has(region.uuid) ||
+        live!==region || nativeAreaActivity275(live)?.uuid!==origin) return;
+    try { await live.delete(); } catch(err) { reportError("technique area cleanup",err); }
+  },delay));
   return true;
 }
-Hooks.on("createRegion", (region) => { try { scheduleAreaSweep(region); } catch (err) { reportError("technique area cleanup", err); } });
-Hooks.on("deleteRegion", (region) => { const timer = AREA_SWEEP.get(region?.uuid); if (timer) { clearTimeout(timer); AREA_SWEEP.delete(region.uuid); } });
+Hooks.on("createRegion",region=>{try {scheduleAreaSweep(region);} catch(err){reportError("technique area cleanup",err);}});
+Hooks.on("deleteRegion",region=>{
+  if (!AREA_SWEEP.has(region?.uuid)) return;
+  clearTimeout(AREA_SWEEP.get(region.uuid));
+  AREA_SWEEP.delete(region.uuid);
+});
 
 /* ---- Dice So Nice ---- */
 

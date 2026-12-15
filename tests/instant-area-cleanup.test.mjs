@@ -52,7 +52,7 @@ test("Midi cleans only Cursed Energy Beam regions for the completed card", async
   await finish(workflow);
   assert.deepEqual(deleted, []);
   assert.equal(timers.length, 4, "duplicates queue only one cleanup per UUID");
-  assert.ok(timers.every(timer => timer.delay === 6000));
+  assert.ok(timers.every(timer => timer.delay === 5000));
   await flush();
   assert.deepEqual(deleted, ["first", "second"]);
 });
@@ -96,7 +96,7 @@ test("native use cleans up after placement and never starts a timer for a pendin
   await env.Hooks.run("dnd5e.postUseActivity", activity, {}, { templates: [region] });
   assert.deepEqual(env.errors, []);
   assert.equal(timers.length, 1);
-  assert.equal(timers[0].delay, 20000);
+  assert.equal(timers[0].delay, 5000);
   assert.deepEqual(deleted, []);
   await flush();
   assert.deepEqual(deleted, ["native"]);
@@ -196,4 +196,21 @@ test("Dark and Light · all eight area activities from the pack, with and withou
   await flush();
   assert.deepEqual(deleted.sort(),instant.slice().sort());
  }
+});
+
+test("One delay setting controls Midi, native use and queued removals",async()=>{
+ const {env,area,activity,finish,timers,flush,deleted}=await setup();
+ const change=n=>env.game.settings.set("jjk5e","techniqueAreaCleanup",n);
+ await change(0);
+ await finish({templateUuid:area("midi").uuid});
+ await env.Hooks.run("dnd5e.postUseActivity",activity,{}, {templates:[area("native")]});
+ assert.equal(timers.length,0);
+ await change(12);
+ await finish({templateUuid:area("pending").uuid});
+ assert.equal(timers[0].delay,12000);
+ await change(0);await flush();assert.deepEqual(deleted,[]);
+ await change(5);
+ const linked=area("linked");await finish({templateUuid:linked.uuid});
+ linked.flags.dnd5e.dependentOn="Actor.a.ActiveEffect.focus";
+ await flush();assert.deepEqual(deleted,[]);
 });

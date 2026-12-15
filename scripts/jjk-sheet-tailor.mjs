@@ -35,7 +35,7 @@ export function cePaths(slot, label = "Cursed Energy") {
 /** Is this application the Freeform Sheet? (JJK keeps its native-sheet strips out of it.) */
 export function isFreeformSheet(app) {
   const cls = globalThis.game?.modules?.get?.(SHEET_TAILOR)?.api?.sheetClass;
-  if (cls && app instanceof cls) return true;
+  if (typeof cls==="function" && cls.prototype && app instanceof cls) return true;
   const el = typeof HTMLElement !== "undefined" && app?.element instanceof HTMLElement ? app.element : app?.element?.[0];
   return !!el?.classList?.contains?.("ffs-sheet");
 }
@@ -104,7 +104,7 @@ export function makeAdapter(Base) {
         case "ce-regain": return api.regainCE?.(actor, 1) ?? null;
         case "ce-rest": return api.shortRestCE?.(actor) ?? null;
         case "max-output": return api.maximumOutput?.(actor) ?? null;
-        case "vows": return api.openVowManager?.(actor) ?? null;
+        case "vows": return api.openVows?.(actor) ?? null;
         case "summons": return api.openSummons?.(actor) ?? null;
         default: return null;
       }
