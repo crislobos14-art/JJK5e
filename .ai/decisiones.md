@@ -340,3 +340,5 @@ La oferta de deshacer EM usa la misma validación en ficha, menú, chat y panel 
 - 2026-12-15 (2.77.0) Automatización avanzada sobre 2.76.0. Confiscation guarda identificadores de objetos sin borrar inventario. El DJ revisa beneficios pasivos. Las entradas de invocación antiguas o de escenas inaccesibles conservan su estado. La identidad de combate distingue rondas iguales en encuentros distintos.
 
 - 2026-12-15 (2.78.0) Publicación acumulativa con #237 y #239. La recuperación de zonas comprueba la apertura y el efecto activo. Simple Domain distingue tokens de un mismo actor. El historial de errores es local y acotado. El mantenimiento de invocaciones conserva los tokens sin dueño.
+
+- 2026-12-15 (2.78.1) Las fuentes de protección se reúnen exclusivamente durante una consulta síncrona. No se comparten entre tiradas ni fotogramas. La ficha y el rastreador agrupan trabajo visual sin demorar los cambios de reglas. La medición de 100 participantes cuenta recorridos de tokens, no FPS.
