@@ -453,13 +453,42 @@ function linksAffectedBy(actor, doc) {
   }
   return false;
 }
+// Resolve application roots at flush time: a sheet can be replaced or closed during a burst.
+const linkChanges = new Set();
+let sheetQueued = false, combatPending = false;
 function refreshLinks(doc) {
-  for (const [app, root] of live) {
-    if (!root.isConnected) { stopWatch(app); stopParticles(root); live.delete(app); continue; }
-    const actor = nativeActor(app);
-    // Redraw only sheets whose summon list this change can touch: avoids rebuilding every open sheet on any HP change.
-    if (actor && linksAffectedBy(actor, doc)) { renderLinks(app, root, actor, root.classList.contains(ROOT)); enhanceActorWorkspace(app,root,root.classList.contains(ROOT),resourceItems); }
-  }
+  if (!live.size) return;
+  linkChanges.add(doc);
+  scheduleSheets();
+}
+function refreshCombat() {
+  if (!live.size) return;
+  combatPending = true;
+  scheduleSheets();
+}
+function scheduleSheets() {
+  if (sheetQueued) return;
+  sheetQueued = true;
+  const schedule = globalThis.requestAnimationFrame ? cb => globalThis.requestAnimationFrame(cb) : queueMicrotask;
+  schedule(() => {
+    sheetQueued = false;
+    const docs = [...linkChanges], combat = combatPending;
+    linkChanges.clear();
+    combatPending = false;
+    for (const [app,root] of live) {
+      if (!root.isConnected) { stopWatch(app); stopParticles(root); live.delete(app); continue; }
+      try {
+        const actor = nativeActor(app);
+        const sealed = root.classList.contains(ROOT);
+        const links = actor && docs.some(doc => linksAffectedBy(actor,doc));
+        if (links) renderLinks(app,root,actor,sealed);
+        if (combat && !app._busy && actor) enhanceNativeSpellbook(app,root);
+        if (links || (combat && !app._busy && sealed)) enhanceActorWorkspace(app,root,sealed,resourceItems);
+        if (combat && !app._busy && root.classList.contains("jjk5e-panel-app"))
+          enhanceCombatInteraction(app,root,root.classList.contains(SURFACE));
+      } catch (err) { console.warn(ID+" | sheet refresh",err); }
+    }
+  });
 }
 
 const RESOURCE_ITEMS = new Set([
@@ -813,24 +842,6 @@ Hooks.once("ready", () => {
   });
   for (const h of ["createItem","updateItem","deleteItem"]) Hooks.on(h, refreshLinks);
   // Turn and movement changes can happen without re-rendering an actor document.
-  let combatRefreshQueued = false;
-  const refreshCombat = () => {
-    if (combatRefreshQueued) return;
-    combatRefreshQueued = true;
-    queueMicrotask(() => {
-      combatRefreshQueued = false;
-      for (const [app,root] of live) {
-        if (!root.isConnected || app._busy) continue;
-        if (nativeActor(app)) {
-          try { enhanceNativeSpellbook(app, root); } catch (err) { console.warn(ID + " | spellbook refresh", err); }
-        }
-        if (root.classList.contains(ROOT)) { try { enhanceActorWorkspace(app,root,true,resourceItems); } catch (err) { console.warn(ID+" | workspace refresh",err); } }
-        if (!root.classList.contains("jjk5e-panel-app")) continue;
-        try { enhanceCombatInteraction(app,root,root.classList.contains(SURFACE)); }
-        catch (err) { console.warn(ID + " | combat interaction refresh",err); }
-      }
-    });
-  };
   for (const hook of ["updateCombat","deleteCombat","createCombat","moveToken","updateActor","createItem","updateItem","deleteItem","createActiveEffect","updateActiveEffect","deleteActiveEffect","dnd5e.postUseActivity","midi-qol.RollComplete"]) Hooks.on(hook,refreshCombat);
   // Foundry 14 only: renderChatMessage is the deprecated jQuery hook and would add a compatibility warning per message.
   Hooks.on("renderChatMessageHTML",(message,html)=>styleChat(message,html));

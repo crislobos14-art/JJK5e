@@ -12764,11 +12764,33 @@ function insideDomain(state, token) {
 const DOMAIN_WARD_KINDS = new Set(["fallingBlossomDefense", "fallingBlossomOffense", "hollowWickerProtection", "domainAmplification","simpleDomainBarrier"]);
 const SIMPLE_DOMAIN_QUEUES=new Map();
 function simpleDomainHP(actor){return Math.max(0,(Number(actor?.system?.attributes?.prof)||0)*2*ceMod(actor));}
-function simpleDomainAt(target){
+// Local to a single synchronous render or targeting pass. Never reuse after document changes.
+function wardSources279(scene) {
+  const simple=[], wicker=[];
+  for (const source of scene?.tokens??[]) {
+    const effects=source.actor?.effects;
+    if (!effects) continue;
+    let hasSimple=false,hasWicker=false;
+    for (const effect of effects) {
+      const f=effect?.flags?.jjk5e;
+      if (!hasSimple && f?.kind==="simpleDomainBarrier" && liveWard(effect)) {
+        simple.push(source);
+        hasSimple=true;
+      }
+      if (!hasWicker && f?.kind==="hollowWickerProtection" && f.originTokenUuid===source.uuid && liveWard(effect)) {
+        wicker.push(source);
+        hasWicker=true;
+      }
+      if (hasSimple && hasWicker) break;
+    }
+  }
+  return {scene,simple,wicker};
+}
+function simpleDomainAt(target,sources){
   const doc=target?.document??target,scene=doc?.parent;
   if(!scene?.id||!doc?.uuid) return null;
   const candidates=[];
-  for(const source of scene.tokens??[]){
+  for(const source of sources?.scene===scene?sources.simple:(scene.tokens??[])){
     const effect=source.actor?.effects?.find(e=>liveWard(e)&&e.flags?.jjk5e?.kind==="simpleDomainBarrier");
     const f=effect?.flags?.jjk5e;
     if(!f||f.originTokenUuid!==source.uuid||!(f.hp>0)||tokenLevelId(source)!==tokenLevelId(doc)) continue;
@@ -12922,7 +12944,7 @@ function tokenLevelId(token) {
   const doc = token?.document ?? token;
   return typeof doc?.level === "string" ? doc.level : doc?.level?.id ?? null;
 }
-function domainWard(target) {
+function domainWard(target,sources) {
   const doc = target?.document ?? target;
   const actor = target?.actor ?? doc?.actor;
   if (!actor) return null;
@@ -12931,7 +12953,7 @@ function domainWard(target) {
   if (actor.effects?.some((e) => liveWard(e) && e.flags?.jjk5e?.kind === "domainAmplification")) return "Domain Amplification";
   const scene = doc?.parent;
   if (!scene?.id || !doc?.uuid) return null;
-  for (const source of scene.tokens ?? []) {
+  for (const source of sources?.scene===scene ? sources.wicker : (scene.tokens ?? [])) {
     const ward = source.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.kind === "hollowWickerProtection" &&
       e.flags.jjk5e.originTokenUuid === source.uuid && e.flags.jjk5e.chosenTokens?.includes(doc.uuid));
     const meta = ward?.flags?.jjk5e;
@@ -13095,7 +13117,7 @@ function zoneFor278(scene,uuid,opening,ref) {
 function sceneCasters278(scene) {
   const unique=new Map();
   for (const actor of [...(game.actors??[]),...[...(scene.tokens??[])].map(t=>t.actor)]) {
-    const state=actor?.flags?.jjk5e?.domainState;
+    const state=actor?.flags?.jjk5e?.domainState ?? actor?.getFlag?.(MODULE_ID,"domainState");
     if (actor?.uuid && state?.open && state.sceneId===scene.id) unique.set(actor.uuid,actor);
   }
   return [...unique.values()];
@@ -13153,10 +13175,11 @@ function afterDomainMove278(token,changes) {
   rememberPosition278(token);
   if (barrierMarkerMeta(token)) return;
   const track=before && game.user?.isGM && setting("domainCrossings");
-  if (!track && !DOMAIN_APPS.size) return;
+  for (const app of DOMAIN_APPS.values()) {
+    if (app.rendered && app.actor?.flags?.jjk5e?.domainState?.sceneId===token.parent.id) renderSoon(app);
+  }
+  if (!track) return;
   for (const actor of sceneCasters278(token.parent)) {
-    refreshDomainApps(actor);
-    if (!track) continue;
     const s=getDomain(actor),inside=insideDomain(s,token);
     if (insideDomain(s,before)!==inside && currentOpening278(actor,s))
       ui.notifications.info(esc(token.name??token.actor?.name??"Token")+" "+(inside?qol("entered the domain of","entró al dominio de"):qol("left the domain of","salió del dominio de"))+" "+esc(actor.name));
@@ -13239,7 +13262,7 @@ function clashPeers256(states) {
   return links;
 }
 function clashGroups(scene) {
-  const open = engineActors().map((a) => [a, getDomain(a)])
+  const open = sceneCasters278(scene).map((a) => [a, getDomain(a)])
     .filter(([, s]) => s?.open && s.sceneId === scene.id && s.clash && !s.clash.resolved && Number.isFinite(s.x) && Number.isFinite(s.y));
   const byUuid = new Map(open.map(([a, s]) => [a.uuid, s]));
   const peers=clashPeers256(byUuid);
@@ -14050,7 +14073,9 @@ async function editDomainProfile(actor, mode = "form") {
 function domainProfileTargets(actor, targets) {
   const state = getDomain(actor);
   if (!state?.open || state.lethal === false || (!state.incomplete && sureHitBlocked(actor))) return [];
-  return [...new Map([...targets].filter((tk) => insideDomain(state,tk) && !domainWard(tk) &&
+  const list=[...targets];
+  const sources=list.length>1?wardSources279(game.scenes?.get?.(state.sceneId)):null;
+  return [...new Map(list.filter((tk) => insideDomain(state,tk) && !domainWard(tk,sources) &&
     (tk?.actor ?? tk?.document?.actor)?.uuid && !barrierMarkerMeta(tk)).map((tk) => [(tk?.actor ?? tk?.document?.actor).uuid, tk])).values()];
 }
 
@@ -14742,8 +14767,9 @@ function amberDomainTick(actor, activity) {
   const scene = game.scenes?.get?.(state.sceneId);
   const combat = game.combat;
   const tick = combat?.started ? `${combat.id}:${combat.round}` : Math.floor((Number(game.time?.worldTime) || 0) / 6);
+  const sources=wardSources279(scene);
   return { key: `${state.openingId}:${tick}`,
-    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token) && !barrierMarkerMeta(token))) };
+    tokens: uniquePulseV6([...(scene?.tokens ?? [])].filter(token => token.actor && insideDomain(state, token) && !domainWard(token,sources) && !barrierMarkerMeta(token))) };
 }
 function shadowTrapDomainAllowed(actor, activity) {
   if (!activity?.id || activity.item?.flags?.jjk5e?.shadowTrapDomain !== activity.id) return true;
@@ -14760,9 +14786,11 @@ function domainHudDetails(actor, state) {
   const scene = state.sceneId && game.scenes.get(state.sceneId);
   const visible = [...(scene?.tokens ?? [])].filter((tk) => tk.actor && insideDomain(state,tk) &&
     (game.user.isGM || (!tk.hidden && tk.actor.isOwner)));
+  const sources=visible.length>1?wardSources279(scene):null;
   const rows = visible.filter(tk=>!barrierMarkerMeta(tk)).map(tk=>{
-    const simple=game.user.isGM ? simpleDomainAt(tk) : null;
-    const status=domainWard(tk) ?? (simple ? "Simple Domain · "+simple.flags.jjk5e.hp+" HP" : t("Domain.ProfileInside"));
+    const ward=domainWard(tk,sources);
+    const simple=!ward && game.user.isGM ? simpleDomainAt(tk,sources) : null;
+    const status=ward ?? (simple ? "Simple Domain · "+simple.flags.jjk5e.hp+" HP" : t("Domain.ProfileInside"));
     return `<li>${esc(tk.name ?? tk.actor.name)} — ${esc(status)}</li>`;
   }).join("");
   const effect = actor.effects?.find((e) => e.uuid === state.openingId);
@@ -14814,6 +14842,12 @@ function makeDomainClass() {
     // Always act on the live document: token actors are rebuilt when their token changes.
     get actor() { return liveActor(this._jjkActor); }
     set actor(a) { this._jjkActor = a; }
+    async close(...args) {
+      const id=this._jjkActor?.uuid;
+      const result=await super.close(...args);
+      if (!this.rendered && DOMAIN_APPS.get(id)===this) DOMAIN_APPS.delete(id);
+      return result;
+    }
     static DEFAULT_OPTIONS = {
       classes: ["jjk5e-ui", "jjk5e-domain"], window: { icon: "fas fa-circle-half-stroke", minimizable: true, resizable: true },
       position: { width: 440, height: "auto" },
@@ -16325,7 +16359,7 @@ function makeBarrierManagerClass() {
             ${mine ? btn("close", "fas fa-xmark", t("Barrier.Close")) : ""}</div></li>`;
       };
       const active = activeBarriers(reg);
-      const domains = engineActors().map((a) => [a, getDomain(a)]).filter(([, s]) => s?.open && s.sceneId === scene.id && !s.noBarrier);
+      const domains = sceneCasters278(scene).map((a) => [a, getDomain(a)]).filter(([, s]) => !s.noBarrier);
       const domainRows = domains.map(([a, s]) => `<li class="jjk-barrier is-domain"><div class="jjk-barrier-body"><header><strong>${esc(a.name)}</strong> <span class="jjk-chip">${t("Barrier.Kind.domain")}</span>${s.incomplete ? ` <span class="jjk-chip">${t("Barrier.Incomplete")}</span>` : ""}</header>
         <p class="jjk-barrier-stats">${t("Summon.HP")} ${s.hp ?? "—"}/${s.max ?? "—"} · ${t("Summon.AC")} ${s.ac ?? "—"} · r ${s.radius} ft</p><p class="hint">${t("Barrier.DomainHint")}</p></div></li>`).join("");
       const issues = gm ? barrierIssues(scene) : [];
