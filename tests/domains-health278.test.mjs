@@ -105,3 +105,27 @@ test("Maintenance protects player access and aggregates local errors",async()=>{
   assert.equal(api.errors().length,0);
   assert.equal(await api.run("domains"),false);
 });
+
+test("Repeated barrier hits serialize across nested and flat HP changes",async()=>{
+  const {env,j,caster}=await setup(),owner=await caster("D");
+  const state=owner.flags.jjk5e.domainState;
+  const marker=env.addActor({type:"npc",flags:{jjk5e:{barrierMarker:{actorUuid:owner.uuid,openingId:state.openingId}}},
+    system:{attributes:{hp:{value:40,max:40}}}});
+  assert.equal(j.guardBarrierMarker(marker,{"system.attributes.hp.value":37},{}),false);
+  assert.equal(j.guardBarrierMarker(marker,{system:{attributes:{hp:{value:38}}}},{}),false);
+  assert.equal(j.guardBarrierMarker(marker,{"system.attributes.hp.value":null},{}),false);
+  await j.queueDomainWork(async()=>true);
+  assert.equal(owner.flags.jjk5e.domainState.hp,30);
+  assert.equal(marker.system.attributes.hp.value,30);
+});
+
+test("Health actions coalesce concurrent test clicks and release the lock after completion",async()=>{
+  const {game}=await setup();
+  const api=game.modules.get("jjk5e").api;
+  let runs=0;
+  api.selfTest=async()=>++runs;
+  await Promise.all([api.maintenance.run("test"),api.maintenance.run("test")]);
+  assert.equal(runs,1);
+  await api.maintenance.run("test");
+  assert.equal(runs,2);
+});

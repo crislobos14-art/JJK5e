@@ -13434,12 +13434,15 @@ async function attackBarrier(actor, seeker, data) {
 function guardBarrierMarker(actor, changes, options) {
   const meta = actor?.flags?.jjk5e?.barrierMarker;
   if (!meta || options?.jjk5eBarrier) return;
-  const next = foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value");
+  const path="system.attributes.hp.value";
+  const next = Object.hasOwn(changes??{},path) ? changes[path] : foundry.utils.getProperty(changes ?? {},path);
   if (next === undefined) return;
+  if (next===null || next==="" || !Number.isFinite(Number(next))) return false;
   const before = Number(actor.system?.attributes?.hp?.value) || 0;
   const dmg = Math.max(0, Math.floor(before - (Number(next) || 0)));
   if (dmg > 0 && isActiveGM()) {
-    domainActor(meta.actorUuid).then((owner) => {
+    queueDomainWork(async () => {
+      const owner=await domainActor(meta.actorUuid);
       if (getDomain(owner)?.openingId !== meta.openingId) return null;
       return damageBarrier(owner, dmg, "outside");
     }).catch((err) => reportError("barrier marker damage", err));
@@ -13475,7 +13478,11 @@ async function ensureBarrierMarker(actor){
     if(existing) return existing;
     const ActorClass=docClass("Actor");
     if(typeof ActorClass?.create!=="function"||typeof scene.createEmbeddedDocuments!=="function") return false;
-    const proxy=await ActorClass.create({name:t("Domain.MarkerName",{name:actor.name}),type:"npc",img:`${ICONS}/domain.svg`,
+    const previous=game.actors?.find?.(a=>{
+      const f=a.flags?.jjk5e?.barrierMarker;
+      return f?.actorUuid===actor.uuid && f.openingId===state.openingId && a.type==="npc";
+    });
+    const proxy=previous??await ActorClass.create({name:t("Domain.MarkerName",{name:actor.name}),type:"npc",img:`${ICONS}/domain.svg`,
       system:{attributes:{hp:{value:state.hp,max:state.max},ac:{calc:"flat",flat:state.ac}},
         // Durable Barrier (800+): immune to non-magical damage (dnd5e: physical types bypassed by magic).
         ...((Number(state.refinement)||0)>=800?{traits:{di:{value:["bludgeoning","piercing","slashing"],bypasses:["mgc"]}}}:{})},
@@ -13487,12 +13494,12 @@ async function ensureBarrierMarker(actor){
         texture:{src:`${ICONS}/domain.svg`},flags:{jjk5e:{barrierMarker:meta}}};
       if(state.levelId) data.level=state.levelId;
       const live=getDomain(actor);
-      if (!isActiveGM() || !live?.open || live.openingId!==state.openingId || live.noBarrier || live.sceneId!==scene.id) { await safeDelete(proxy); return false; }
+      if (!isActiveGM() || !live?.open || live.openingId!==state.openingId || live.noBarrier || live.sceneId!==scene.id) { if (!previous) await safeDelete(proxy); return false; }
       const [marker]=await scene.createEmbeddedDocuments("Token",[data]);
       if(!marker) throw Error("No barrier marker created");
       return marker;
     }catch(err){
-      await safeDelete(proxy);
+      if (!previous) await safeDelete(proxy);
       reportError("barrier marker",err);return false;
     }
 }
