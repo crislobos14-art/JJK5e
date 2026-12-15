@@ -10,7 +10,9 @@ import { renderStatusStrip } from "../scripts/sealed-ink-status.mjs";
 // The registration harness evaluates the presentation source in a classic VM.
 // Inject the actual imported functions rather than removing their integration.
 const source = readFileSync(new URL("../scripts/sealed-ink.mjs", import.meta.url), "utf8")
-  .replace(/^import .* from "\.\/sealed-ink-(?:creator|combat|workspace|status)\.mjs";\r?\n/gm, "");
+  .replace(/^import .* from "\.\/sealed-ink-(?:creator|combat|workspace|status)\.mjs";\r?\n/gm, "")
+  // Named exports (kept for unit tests) are plain declarations in a classic script.
+  .replace(/^export (function|const) /gm, "$1 ");
 const main = readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
 
