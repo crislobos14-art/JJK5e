@@ -14927,7 +14927,7 @@ function makeDomainClass() {
       const pct = s.max ? Math.round((s.hp / s.max) * 100) : 0;
       if (!this.actor.isOwner && !game.user.isGM) {
         // Someone else's domain: the barrier state only, without its exact numbers.
-        return `<section class="jjk-panel"><div class="jjk-barrier"><div class="fill" style="width:${pct}%"></div><span>${pct}%</span></div>
+        return `<section class="jjk-panel">${barrierMeter(pct, `${pct}%`)}
           ${s.clash ? `<p class="jjk-chip on">${t("Domain.Clash")}</p>` : ""}
           <div class="btns">${s.noBarrier ? "" : `<button type="button" data-action="attack"><i class="fas fa-crosshairs"></i> ${t("Domain.AttackBarrier")}</button>${game.user.isGM ? `<button type="button" data-action="hit"><i class="fas fa-hammer"></i> ${t("Domain.HitBarrier")}</button>` : ""}`}
           <button type="button" data-action="weak"><i class="fas fa-crosshairs"></i> ${t("Domain.WeakSpot")}</button></div></section>`;
@@ -14936,7 +14936,7 @@ function makeDomainClass() {
         + `${s.clash.rounds != null && !s.clash.resolved ? ` · ${t("Domain.RoundsLeft", { n: s.clash.rounds })}` : ""}</p>` : "";
       const mode = s.balanced ? t("Domain.Balanced") : (s.flipped ? t("Domain.Flipped") : t("Domain.Normal"));
       return `<section class="jjk-panel">
-        <div class="jjk-barrier"><div class="fill" style="width:${pct}%"></div><span>${s.hp} / ${s.max}</span></div>
+        ${s.noBarrier ? "" : barrierMeter(pct, `${s.hp} / ${s.max}`, s.hp, s.max)}
         <p>${t("Domain.Stats", { ac: s.ac, ref: s.refinement, r: s.radius })}</p>${clash}
         <p class="hint">${t("Domain.Mode")}: ${mode}; ${s.lethal === false ? t("Domain.NonLethalMode") : t("Domain.LethalMode")}</p>
         ${domainHudDetails(this.actor,s)}
@@ -14952,6 +14952,14 @@ function makeDomainClass() {
   };
 }
 let JJKDomainClass = null;
+/** Barrier integrity read-out: a meter with numbers and a word for its state, not only a coloured fill. */
+function barrierMeter(pct, text, value = pct, max = 100) {
+  const state = pct > 66 ? "high" : pct > 33 ? "mid" : pct > 0 ? "low" : "broken";
+  const word = t(`Domain.Integrity.${state}`);
+  return `<div class="jjk-barrier" role="meter" aria-valuemin="0" aria-valuemax="${Number(max) || 0}" aria-valuenow="${Number(value) || 0}"`
+    + ` aria-label="${esc(t("Domain.Integrity.Label"))}" aria-valuetext="${esc(`${text} · ${word}`)}" data-integrity="${state}">`
+    + `<div class="fill" style="width:${pct}%"></div><span>${esc(text)} · ${esc(word)}</span></div>`;
+}
 function openDomainHUD(actor) {
   actor = requireActor(actor);
   if (!actor) return;

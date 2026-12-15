@@ -304,6 +304,13 @@
         "full": "un turno completo (acción, acción adicional y movimiento)",
         "action": "una acción",
         "bonus": "una acción adicional"
+      },
+      "Integrity": {
+        "Label": "Integridad de la barrera",
+        "high": "Sólida",
+        "mid": "Dañada",
+        "low": "Agrietada",
+        "broken": "Rota"
       }
     },
     "Burnout": {

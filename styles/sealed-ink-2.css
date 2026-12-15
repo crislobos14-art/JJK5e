@@ -139,3 +139,19 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 @media (prefers-reduced-motion: reduce) {
   .jjk-native-spellbook .jjk-technique-shortcuts[open] > .jjk-technique-shortcut { animation: none; }
 }
+
+/* ---------------------------------------------------------------- domain HUD: barrier integrity */
+.jjk5e-ui .jjk-barrier[data-integrity] .fill { transition: width var(--jjk-si-t-panel) var(--jjk-si-ease); }
+.jjk5e-ui .jjk-barrier[data-integrity="mid"] .fill { background: var(--jjk-si-warning); }
+.jjk5e-ui .jjk-barrier[data-integrity="low"] .fill,
+.jjk5e-ui .jjk-barrier[data-integrity="broken"] .fill { background: var(--jjk-si-danger); }
+.jjk5e-ui .jjk-barrier[data-integrity] span { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- chat cards: one accent per kind (Sealed Ink chat design) */
+.jjk-sealed-chat[data-jjk-card-kind] { border-left: 3px solid var(--jjk-si-ce); }
+.jjk-sealed-chat[data-jjk-card-kind="blackFlash"] { border-left-color: var(--jjk-si-danger); }
+.jjk-sealed-chat[data-jjk-card-kind="rct"] { border-left-color: var(--jjk-si-rct); }
+.jjk-sealed-chat[data-jjk-card-kind="domain"] { border-left-color: var(--jjk-si-domain); }
+.jjk-sealed-chat[data-jjk-card-kind="vow"] { border-left-color: var(--jjk-si-grade); }
+.jjk-sealed-chat[data-jjk-card-kind="summon"] { border-left-color: var(--jjk-si-success); }
+.jjk-sealed-chat[data-jjk-card-kind] .jjk5e-card details > summary { cursor: pointer; color: var(--jjk-si-text-muted); }

@@ -652,7 +652,7 @@ export function enhanceNativeSpellbook(app, root) {
 }
 
 function favoriteKey(actor,row){
- return [game.world.id,game.user.id,actor.uuid,row.itemId,row.id].join(":");
+ return [game.world?.id ?? "world",game.user?.id ?? "user",actor.uuid,row.itemId,row.id].join(":");
 }
 function favoriteKeys(){return game.settings.get(ID,"sealedFavorites")??[];}
 function visibleChatMessage(uuid){

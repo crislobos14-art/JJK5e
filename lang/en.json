@@ -304,6 +304,13 @@
         "full": "a full turn (action, bonus action and movement)",
         "action": "an action",
         "bonus": "a bonus action"
+      },
+      "Integrity": {
+        "Label": "Barrier integrity",
+        "high": "Solid",
+        "mid": "Damaged",
+        "low": "Cracking",
+        "broken": "Broken"
       }
     },
     "Burnout": {

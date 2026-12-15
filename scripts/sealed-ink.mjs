@@ -689,11 +689,29 @@ const CHAT_MARKERS=".jjk5e-card,[data-jjk5e-update-all],[data-jjk5e-soul],[data-
 function isJJKChat(message,root) {
   return message?.flags?.jjk5e?.sealedInkChat===true || !!root?.matches?.(CHAT_MARKERS) || !!root?.querySelector?.(CHAT_MARKERS);
 }
+/**
+ * Sealed Ink 2.0: which kind of JJK card this is, for its accent (border and icon). Read from the message flags and
+ * the card's own markers; the text is only a last resort for cards that carry neither. Purely visual.
+ */
+export function chatKind(message, root) {
+  const f = message?.flags?.jjk5e ?? {};
+  if (f.vow || f.vowPunishment) return "vow";
+  if (f.summonedBy || f.summonDispelling || f.totalityDraft) return "summon";
+  if (f.domain || f.pachinkoEvent || root?.querySelector?.(".jjk-domain-clash,[data-jjk5e-clash]")) return "domain";
+  if (root?.querySelector?.("[data-jjk5e-rct]")) return "rct";
+  const text = String(root?.textContent ?? "");
+  if (/Black Flash/i.test(text)) return "blackFlash";
+  if (/Reverse Cursed|T[eé]cnica maldita inversa|\bRCT\b/i.test(text)) return "rct";
+  if (/Domain Expansion|Expansi[oó]n de dominio/i.test(text)) return "domain";
+  return "technique";
+}
 function styleChat(message,html) {
   const root=html instanceof HTMLElement?html:html?.[0];
   if(!root?.classList)return;
   const active=selectedDesign("chat")==="sealed"&&isJJKChat(message,root);
   root.classList.toggle("jjk-sealed-chat",active);
+  if(active)root.dataset.jjkCardKind=chatKind(message,root);
+  else delete root.dataset.jjkCardKind;
   const motion=preference("sheetMotion");
   root.classList.toggle("jjk-sealed-motion",active&&motion!=="off");
   if(active)root.dataset.jjkMotion=motion;

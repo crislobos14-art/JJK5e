@@ -169,3 +169,16 @@ test("recent uses: newest first, no duplicates, capped, per actor", async () => 
   assert.equal(rowKey({ itemId: "x", id: "y" }), "x/y");
   assert.deepEqual(await recordRecent("Actor.a", { itemId: "", id: "" }, settings), []);
 });
+
+test("the barrier meter carries numbers, a state word and meter semantics", async () => {
+  const env = createEnv();
+  await env.boot();
+  const html = env.jjk.barrierMeter(20, "6 / 30", 6, 30);
+  assert.match(html, /role="meter"/);
+  assert.match(html, /aria-valuenow="6"/);
+  assert.match(html, /aria-valuemax="30"/);
+  assert.match(html, /data-integrity="low"/);
+  assert.match(env.jjk.barrierMeter(100, "100%"), /data-integrity="high"/);
+  assert.match(env.jjk.barrierMeter(0, "0 / 30", 0, 30), /data-integrity="broken"/);
+  assert.match(env.jjk.barrierMeter(50, "a<b"), /a&lt;b/);
+});
