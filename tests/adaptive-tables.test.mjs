@@ -93,13 +93,14 @@ test("Table observer skips unrelated changes and releases replaced roots",()=>{
  const observers=[],frames=[];
  class HTMLElement {
   isConnected=true;
+  contains(node){return node===change.addedNodes[0];}
   matches(){return true;}
  }
  const ctx={HTMLElement, FIT_SCOPE:".jjk5e-ui", fitTables(root){root.paints=(root.paints??0)+1;},
   requestAnimationFrame:fn=>frames.push(fn),
   MutationObserver:class{constructor(cb){this.cb=cb;observers.push(this);}observe(){}disconnect(){this.done=true;}}
  };
- const attach=runInNewContext(grab("disconnectTables275")+grab("fitTablesIn")+"\nfitTablesIn;",ctx);
+ const attach=runInNewContext(grab("changedTables")+grab("disconnectTables275")+grab("fitTablesIn")+"\nfitTablesIn;",ctx);
  const a=new HTMLElement(),b=new HTMLElement(),app={};
  a.querySelectorAll=b.querySelectorAll=()=>[];
  attach(app,a);

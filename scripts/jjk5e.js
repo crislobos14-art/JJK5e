@@ -9782,6 +9782,7 @@ Hooks.once("ready", () => {
     Hooks.on(event, (item) => {
       if (item.parent || ![`${MODULE_ID}.jjk5e-feats`, "world.jjk5e-feats"].includes(item.pack)) return;
       featDocsCache.delete(game.packs.get(item.pack));
+      if (item.uuid) choiceDocCache.delete(item.uuid);
     });
   }
   Hooks.on("createActiveEffect", (effect) => {
@@ -16863,6 +16864,34 @@ async function choiceDoc(uuid) {
   return doc;
 }
 
+// For large background pools ask Foundry for the technique tags once per pack.
+// A partial index must never be taken as evidence that a feat has no restriction.
+async function indexedChoices281(rows) {
+  const result = new Map();
+  if (rows.length < 16) return result;
+  const groups = new Map();
+  for (const li of rows) {
+    const uuid = li.dataset.uuid;
+    const match = /^Compendium\.((?:jjk5e|world)\.jjk5e-feats)\.Item\.([a-zA-Z0-9]{16})$/.exec(uuid);
+    if (!match) continue;
+    if (!groups.has(match[1])) groups.set(match[1], new Map());
+    groups.get(match[1]).set(match[2], uuid);
+  }
+  for (const [name, ids] of groups) {
+    if (ids.size < 16) continue;
+    try {
+      const pack = game.packs.get(name);
+      if (!pack?.getIndex) continue;
+      const index = await pack.getIndex({fields:["flags.jjk5e.forTechniques"]});
+      for (const [id, uuid] of ids) {
+        const entry = index?.get?.(id);
+        const tags = entry?.flags?.jjk5e?.forTechniques;
+        if (Array.isArray(tags) && tags.length) result.set(uuid, entry);
+      }
+    } catch { /* Use the normal UUID resolver for unavailable indexes. */ }
+  }
+  return result;
+}
 const choiceDisplays = new WeakMap();
 const choiceRenders = new WeakMap();
 /** Item choice steps (background "Innate Technique Feat", class choices): hide technique feats of other techniques. */
@@ -16878,10 +16907,12 @@ async function filterItemChoiceFlow(app, element) {
   const rows = [...root.querySelectorAll("li.item[data-uuid]")];
   if (!rows.length) return;
   // Bound the cold reads and stop requesting documents for a superseded render.
+  const indexed = await indexedChoices281(rows);
+  if (choiceRenders.get(root) !== render) return;
   const docs = [];
   const batch = 8;
   for (let i = 0; i < rows.length; i += batch) {
-    docs.push(...await Promise.all(rows.slice(i, i + batch).map(li => choiceDoc(li.dataset.uuid))));
+    docs.push(...await Promise.all(rows.slice(i, i + batch).map(li => indexed.get(li.dataset.uuid) ?? choiceDoc(li.dataset.uuid))));
     if (choiceRenders.get(root) !== render) return;
   }
   for (const li of rows) {
