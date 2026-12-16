@@ -50,7 +50,13 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "reaction === \"isDamaged\""
+    "useConditionText": "reaction === \"isDamaged\"",
+    "roll": {
+     "formula": "1d10 + @prof",
+     "name": "Damage reduced",
+     "prompt": false,
+     "visible": true
+    }
    }
   }
  },
@@ -58,7 +64,9 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "5457aba3df"
+   "rev": "44e516c8df",
+   "automationNotes": "Subtract the roll from the damage the ally takes.",
+   "automation": "partial"
   }
  },
  "folder": "I1ItOooRBoVLqHCS",

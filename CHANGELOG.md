@@ -1,4 +1,12 @@
 # Changelog
+## 2.83.0 - Auditoría de rasgos de clase
+- Revisión de las 7 clases de JJK 5e V.6: todos los rasgos existen en su nivel, y las mejoras por nivel escalan. Resultado en `docs/AUDITORIA_CLASES.md`.
+- Focus (Juggernaut) da ventaja en pruebas y salvaciones de Fuerza y suma la competencia al daño cuerpo a cuerpo.
+- Reckless Blows da ventaja a los ataques contra el Juggernaut temerario.
+- Restrained Body da competencia en Percepción, o pericia si ya la tenía.
+- God of War aplica +4 a Fuerza, Destreza y Constitución, competencia en todas las salvaciones, ventaja en pruebas físicas e inmunidad a daño físico no mágico.
+- Interception e Improved Interception tiran la reducción de daño.
+- Actualiza la automatización de los objetos ya importados para recibir los cambios. Prueba en Foundry en vivo pendiente.
 ## 2.82.2 - RCT: usos libres y RCT Output
 - Reverse Technique Understanding y el feat Reverse Technique Prodigy dan un uso libre de RCT por turno, y Mastered Reverse Technique dos. «Curarme con RCT» y la curación de la reserva los gastan antes de la acción adicional. Desde 2.82.1 se exigía siempre la acción adicional.
 - Reverse Cursed Technique Output descuenta de la reserva de RCT 10 PG por cada EM del daño radiante, y no se puede usar si la reserva no alcanza.
