@@ -17233,6 +17233,13 @@ function resolveOverTimeDC(effect, data) {
       upd["flags.jjk5e.auspiciousTurnExpiry"] = { combatId: combat.id, round, turn, atStart: auspiciousExpiry === "start" };
     }
   }
+  // "Until the end of your next turn" for an effect on another creature: expire after the caster's next turn ends
+  // (Summon Dispelling). The caster is the origin item's owner, not the affected actor.
+  if (effect.flags?.[MODULE_ID]?.originTurnEnd === true && combat?.started && combat.id) {
+    const caster = originActor(effect);
+    const turn = caster ? combat.turns?.findIndex(spot => spot.actor?.uuid === caster.uuid) ?? -1 : -1;
+    if (turn >= 0) upd["flags.jjk5e.originTurnEnd"] = { combatId: combat.id, round: combat.round + Number(combat.turn >= turn), turn };
+  }
   if (effect.flags?.jjk5e?.lightRidgeTurn === true && combat?.started && combat.id &&
       Number.isInteger(combat.round) && Number.isInteger(combat.turn)) {
     upd["flags.jjk5e.lightRidgeTurn"] = { combatId: combat.id, round: combat.round, turn: combat.turn };
@@ -17296,7 +17303,8 @@ async function expireTurnBoundConditions(combat, closed = false) {
   ].map(entry => entry.actor).filter(Boolean));
   for (const actor of actors) for (const effect of actor.effects ?? []) {
     const shield = effect.flags?.jjk5e?.antigravityShieldTurn;
-    const applied = shield ?? effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn ?? effect.flags?.jjk5e?.auspiciousTurnExpiry;
+    const applied = shield ?? effect.flags?.jjk5e?.zeroGravityStunTurn ?? effect.flags?.jjk5e?.lightRidgeTurn ?? effect.flags?.jjk5e?.auspiciousTurnExpiry
+      ?? effect.flags?.jjk5e?.originTurnEnd;
     if (applied?.combatId === combat.id && (closed || combat.round > applied.round ||
         (combat.round === applied.round && (combat.turn > applied.turn || ((shield || applied.atStart) && combat.turn === applied.turn))))) await safeDelete(effect);
   }

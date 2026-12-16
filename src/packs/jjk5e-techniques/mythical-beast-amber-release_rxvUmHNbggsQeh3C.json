@@ -731,7 +731,7 @@
    },
    "automationNotes": "Release has one use with no rest recovery. Stages advance every five turns. Deactivation uses the current stage's CON save. The save applies the stage's real exhaustion levels. Adjudicate extra actions at the table. Cursed Beam adds 1d10 and +1 DC per extra CE, up to four. After the Loud Blast attack, run its separate thunder follow-up even on a miss. Place the area on the attack's target. While Release is active, unarmed damage offers the five Cursed Claw types, one extra copy of its base damage die when present, and a separate 1d10 lightning.",
    "automation": "partial",
-   "rev": "4b0e2ffe73",
+   "rev": "e8fa7a5196",
    "amberDeactivationSave": true,
    "amberClaw": true
   }
@@ -954,7 +954,7 @@
     {
      "key": "flags.midi-qol.DR.all",
      "mode": 2,
-     "value": "max(@abilities.wis.mod, @abilities.cha.mod)",
+     "value": "@jjk.cemod",
      "priority": 20
     }
    ],
@@ -1018,7 +1018,7 @@
     {
      "key": "flags.midi-qol.DR.all",
      "mode": 2,
-     "value": "max(@abilities.wis.mod, @abilities.cha.mod)",
+     "value": "@jjk.cemod",
      "priority": 20
     },
     {
@@ -1088,7 +1088,7 @@
     {
      "key": "flags.midi-qol.DR.all",
      "mode": 2,
-     "value": "max(@abilities.wis.mod, @abilities.cha.mod)",
+     "value": "@jjk.cemod",
      "priority": 20
     },
     {

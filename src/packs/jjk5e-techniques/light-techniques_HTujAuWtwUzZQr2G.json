@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "floor(min(@details.level, 6) / 6) * max(0, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "max": "1 + floor(min(@details.level, 6) / 6) * max(0, @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -108,7 +108,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "floor(min(@details.level, 6) / 6) * max(0, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "max": "1 + floor(min(@details.level, 6) / 6) * max(0, @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -186,7 +186,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "floor(min(@details.level, 6) / 6) * max(0, max(@abilities.wis.mod, @abilities.cha.mod))"
+      "max": "1 + floor(min(@details.level, 6) / 6) * max(0, @jjk.cemod)"
      },
      "spellSlot": false
     },
@@ -369,7 +369,7 @@
    },
    "automationNotes": "Hyperspeed (6th): +1 die per extra CE (2 at 11th, 3 at 18th) up to CE mod — use the CE spend. Dark of Dawn: blinded until the end of the target's turn. Not automatic: dispelling magical darkness within 30 ft.",
    "automation": "partial",
-   "rev": "20616aa656"
+   "rev": "dd595ba4a5"
   }
  },
  "effects": [

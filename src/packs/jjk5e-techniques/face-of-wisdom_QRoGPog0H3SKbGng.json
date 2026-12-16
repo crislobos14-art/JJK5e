@@ -127,7 +127,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "65c0c347d1",
+   "rev": "d16e453687",
    "automationNotes": "Face of Wisdom and Madness Inducement are mutually exclusive. The caster is protected on activation. Use Share Face of Wisdom for the chosen creatures, and confirm that each can see the caster.",
    "facelessActivities": {
     "wisdom": "3O1JYTxWlbNuFZgX",
@@ -187,6 +187,7 @@
     }
    ],
    "duration": {
+    "rounds": 20,
     "seconds": 120
    },
    "flags": {
