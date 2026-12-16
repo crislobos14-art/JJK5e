@@ -102,3 +102,22 @@ test("Native targeting uses a temporary copy and only touch-capable casters can 
     assert.equal(changes,null);
   }
 });
+
+test("The RCT panel consumes one bonus action and is not an out-of-turn reaction",async()=>{
+  const {env,actor,api,ce}=await setup();
+  env.game.combat={id:"fight",started:true,round:1,turn:0,combatant:{id:"B",actor:{uuid:"Actor.B"}}};
+  assert.equal(await api.commitBodyTreatment(actor,"hp",1),false);
+  env.game.combat.combatant={actor,id:"A"};
+  assert.equal(await api.commitBodyTreatment(actor,"hp",1),10);
+  assert.equal(await api.commitBodyTreatment(actor,"hp",1),false);
+  assert.equal(ce.system.uses.spent,1);
+});
+test("Losing Support levels keeps a previous awakening and disables class-only tiers",async()=>{
+  const {actor,api}=await setup(17,true);
+  const cls=actor.items.find(d=>d.type==="class");
+  cls.system.levels=4;
+  await api.syncRCTStrength(actor);
+  assert.equal(api.rctSourceLabel(actor),"Breakthrough");
+  assert.equal(api.rctHealPerCE(actor),10);
+  assert.equal(actor.items.find(i=>i.name==="Reverse Cursed Technique").effects.find(()=>true).disabled,true);
+});

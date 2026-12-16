@@ -6197,7 +6197,8 @@ async function promptRCTHealth(actor) {
   try {
     const per=rctHealPerCE(actor);
     const max=Math.min(rctTreatmentLimit(actor),Math.ceil(rctMissingHP(actor)/per));
-    if (!max || techniqueIncapacitated(actor)) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
+    const turn=combatInteractionState(actor);
+    if (!max || techniqueIncapacitated(actor) || (turn?.active && (!turn.ownTurn || turn.bonus))) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
     const units=Number(await promptNumber(t("RCT.SelfHeal"),t("RCT.Choose",{max,per}),1));
     if (!Number.isSafeInteger(units) || units<1 || units>max) return false;
     const healed=await requestBodyTreatment(actor,"hp",units);
@@ -6223,7 +6224,11 @@ async function commitBodyTreatment(actor, treatment, units) {
       if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
     } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
     const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U", type:"heal", activation:{type:"bonus"} };
-    if (treatment==="hp" && !actionGate(actor,activity)) return false;
+    if (treatment==="hp") {
+      if (!actionGate(actor,activity)) return false;
+      const turn=combatInteractionState(actor);
+      if (turn?.active && (!turn.ownTurn || turn.bonus)) return false;
+    }
     const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
     if (!(profile.cost > 0) || !validActivityCE(actor, activity, { scaling: units - 1 })) return false;
     const spent = Number(pool.system.uses.spent) || 0;
@@ -6266,14 +6271,24 @@ async function commitBodyTreatment(actor, treatment, units) {
     if (treatment==="hp") {
       if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
       recordTurnActivity(activity,{});
+      if (game.combat?.started && midiActive()) {
+        try { await globalThis.MidiQOL?.setBonusActionUsed?.(actor); }
+        catch (err) { reportError("RCT bonus action",err); }
+      }
       return restored;
     }
     return limb ? limbHP : Math.min(injury.total, per * units);
   });
 }
 
-function requestBodyTreatment(actor, treatment, units) {
-  if (ceAuthorityEnabled() && !isActiveGM()) return ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units });
+async function requestBodyTreatment(actor, treatment, units) {
+  if (ceAuthorityEnabled() && !isActiveGM()) {
+    const result=await ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units });
+    if (treatment==="hp" && typeof result==="number" && game.combat?.started) {
+      recordTurnActivity({actor,item:rctPoolOf(actor),id:RCT_POOL_ACTIVITIES[0],activation:{type:"bonus"}},{});
+    }
+    return result;
+  }
   return commitBodyTreatment(actor, treatment, units);
 }
 
