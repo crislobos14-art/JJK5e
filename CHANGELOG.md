@@ -1,4 +1,9 @@
 # Changelog
+## 2.80.1 - Trasfondos y selección de feats de técnica
+- Clan Sorcerer reconoce la técnica base aunque la ficha importada aún no tenga la selección guardada. Los requisitos de técnica usan el mismo criterio.
+- Al cambiar de técnica, las opciones compatibles vuelven a aparecer. La selección puede recuperarse si un documento falla al cargar y descarta referencias antiguas al reimportar compendios del mundo.
+- Pruebas de referencias de progresión, carpetas, tablas y compatibilidad de feats para las 81 técnicas.
+
 ## 2.80.0 - Las doce técnicas más difíciles
 - Revisión contra el texto de la técnica de Ten Shadows, Idle Transfiguration, Mythical Beast Amber, Limitless, Shadow Killer, Faceless God, Dark and Light, Antigravity System, Vengeful Spirit Manipulation, Black Box, Blazing Courage y Auspicious Beast Summon: costes, escalado, dados, salvaciones, áreas, duraciones, estados e invocaciones. Detalle en `docs/DOCE_TECNICAS_V6.md`.
 - Summon Dispelling (Light Manipulation) mantiene la invocación incapacitada hasta el final del siguiente turno de quien la lanza. Antes terminaba al final del turno actual.
