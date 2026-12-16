@@ -1,0 +1,43 @@
+<meta charset="utf-8"><body class="dnd5e2"><div class="jjk-sealed-sheet"><section class="window-content">
+<div class="jjk-actor-workspace"><div class="jjk-workspace-entry"><div class="jjk-workspace-actions"><button>★</button><button>↑</button><button>↓</button><button>Consultar</button><button class="jjk-si-use">Usar</button></div></div></div>
+<div class="jjk-native-spellbook"><div class="jjk-technique-shortcut"><button class="jjk-si-star">☆</button><div>Expansión de dominio</div><span class="jjk-si-row-actions"><button>Consultar</button><button>Usar</button></span></div></div>
+<div class="jjk-ce-group"><span class="jjk-ce-steps"><button><i>+</i></button></span></div>
+</section></div><main></main><div class="jjk5e-ui"><span data-action="test"><input></span></div><pre id="result"></pre>
+<script>
+const errors=[], check=(ok,msg)=>{if(!ok)errors.push(msg)};
+const isModuleDoc=()=>true, setting=()=>"auto";
+const requestAnimationFrame=fn=>setTimeout(fn,0);
+SOURCE
+(async()=>{
+const root=document.querySelector('main'), app={document:{documentName:'JournalEntry'}};
+inkTables(app,root);fitTablesIn(app,root);
+root.innerHTML='<table><thead><tr><th>Dado</th><th>Resultado</th><th>Valor</th></tr></thead><tbody><tr><td rowspan="0">1</td><td>A</td><td>B</td></tr></tbody><tbody><tr><td>2</td><td>C</td><td>D</td></tr></tbody></table>';
+await new Promise(resolve=>setTimeout(resolve,80));
+const table=root.querySelector('table');
+check(table.classList.contains('jjk-fit'),'late table');
+check(table.rows[2].cells[0].dataset.label==='Dado','row group');
+table.rows[2].cells[0].textContent='Nivel';
+await new Promise(resolve=>setTimeout(resolve,80));
+check(table.classList.contains('jjk-ink-keyed')&&!table.classList.contains('jjk-ink-roll'),'reclassify');
+check(root.querySelectorAll('.jjk-table-wrap').length===1,'wrapper');
+const panel=document.querySelector('.jjk5e-ui'), action=panel.firstChild;
+keyboardActions(panel); keyboardActions(panel);
+let clicks=0;action.onclick=()=>clicks++;
+for(const [target,repeat] of [[action,false],[action,true],[action.firstChild,false]])target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',repeat,bubbles:true,cancelable:true}));
+check(clicks===1,'keyboard '+clicks);
+const win=document.querySelector('.window-content'),rect=e=>e.getBoundingClientRect();
+for(const width of [320,480,520,760,1100]){
+ win.style.width=width+'px';root.style.width=width+'px';
+ const buttons=[...win.querySelectorAll('.jjk-workspace-actions button')];
+ const centers=buttons.map(b=>rect(b).y+rect(b).height/2);
+ check(Math.max(...centers)-Math.min(...centers)<1,'alignment '+width);
+ check(buttons.every(b=>rect(b).width>=24&&rect(b).height>=24),'target '+width);
+ check(win.scrollWidth<=width+1&&root.scrollWidth<=width+1,'overflow '+width);
+ const group=win.querySelector('.jjk-si-row-actions');
+ if(width<=520)check(rect(group).top>=rect(group.previousElementSibling).bottom-1,'wrap '+width);
+ const i=win.querySelector('i'),center=e=>rect(e).x+rect(e).width/2;
+ check(Math.abs(center(i)-center(i.parentElement))<1,'icon '+width);
+}
+document.querySelector('#result').textContent=errors.length?errors.join(', '):'PASS';
+})().catch(e=>document.querySelector('#result').textContent=e.stack)
+</script>

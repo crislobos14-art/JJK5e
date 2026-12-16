@@ -111,7 +111,6 @@ body[data-jjk-si-costs="false"] .jjk-native-spellbook .jjk-technique-shortcut:is
 @container (max-width: 520px) {
   .jjk-native-spellbook .jjk-technique-shortcut { flex-wrap: wrap; }
   .jjk-native-spellbook .jjk-technique-shortcut > div { flex: 1 1 calc(100% - var(--jjk-si-control-h) - var(--jjk-si-space-2)); }
-  .jjk-native-spellbook .jjk-technique-shortcut > .jjk-si-row-actions { flex: 1 1 100%; }
   .jjk-native-spellbook .jjk-spell-filters input[type="search"], .jjk-native-spellbook .jjk-spell-filters input:not([type]) { flex: 1 1 100%; }
   .jjk-native-spellbook .jjk-si-sort { max-width: none; flex: 1 1 8rem; }
 }
@@ -187,7 +186,7 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-actor-workspace .jjk-workspace-action-label .jjk-si-availability,
 .jjk-actor-workspace .jjk-workspace-action-label .jjk-workspace-route { justify-self: start; }
 .jjk-actor-workspace .jjk-workspace-actions {
-  display: grid; grid-template-columns: repeat(3, 26px) auto 4.5rem; gap: 4px; align-items: center; margin-inline-start: auto;
+  display: grid; grid-template-columns: repeat(3, 26px) minmax(0, auto) minmax(26px, 4.5rem); gap: 4px; align-items: center; margin-inline-start: auto;
 }
 .jjk-actor-workspace .jjk-workspace-actions > button { min-width: 26px; min-height: 26px; justify-content: center; text-align: center; }
 .jjk-actor-workspace .jjk-workspace-actions > .jjk-si-use { width: 100%; }
@@ -212,3 +211,21 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 /* GM grant shortcut at the top of the native Features tab. */
 .tab[data-tab="features"] > .jjk-gm-grant { display: inline-flex; align-items: center; width: auto; min-height: 28px; margin-block-end: var(--jjk-si-space-2); padding-inline: var(--jjk-si-space-3); }
 .jjk-native-spellbook .jjk-workspace-commands { display: flex; flex-wrap: wrap; gap: var(--jjk-si-space-1); padding: var(--jjk-si-space-1) .35rem; }
+
+/* Keep the compact row rule after the default flex shorthand. */
+@container (max-width: 520px) {
+  .jjk-native-spellbook .jjk-technique-shortcut > .jjk-si-row-actions { flex: 1 1 100%; }
+}
+.jjk-actor-workspace .jjk-workspace-actions {
+  max-width: 100%; min-width: 0;
+}
+.jjk-actor-workspace .jjk-workspace-actions > button {
+  display: inline-flex; align-items: center; margin: 0; box-sizing: border-box;
+  padding-inline: 3px; overflow-wrap: anywhere; white-space: normal; height: auto;
+}
+.jjk-actor-workspace .jjk-workspace-actions > button:nth-child(-n+3),
+.jjk-native-spellbook .jjk-technique-shortcut > button.jjk-si-star,
+.jjk-ce-group .jjk-ce-steps > button {
+  display: inline-grid; place-items: center; padding: 0; margin: 0; line-height: 1;
+}
+.jjk-ce-group .jjk-ce-steps > button > i:only-child { margin: 0; }

@@ -11,10 +11,11 @@
  * `--check` exits 1 when a rule marked as a gate fails (unscoped global selectors, palette below AA, controls without
  * handler). Counts that only describe the code (duplicates, hex colours) are reported, not gated.
  */
+import { fileURLToPath, pathToFileURL } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const CSS = ["styles/sealed-ink-tokens.css", "styles/sealed-ink.css", "styles/sealed-ink-2.css", "styles/jjk5e.css", "styles/jjk-identity.css", "styles/jjk-fx.css"]
   .filter((p) => fs.existsSync(path.join(ROOT, p)));
@@ -168,7 +169,7 @@ export function audit() {
   return { css, palette, controls, lifecycle: lifecycle(JS) };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const r = audit();
   const summary = {
     css: r.css.map((c) => ({ file: c.file, rules: c.rules, duplicates: c.duplicates.length, unscoped: c.unscoped.length, hex: c.hex })),
