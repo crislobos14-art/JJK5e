@@ -9383,6 +9383,28 @@ def hardest_twelve_review(S):
 TECHNIQUES["_hardest-twelve-review"] = hardest_twelve_review
 
 
+def cc_weapon_and_next_turns(S):
+    """2.81.1: manual cross-check. Creeps and Curses' +3 Cursed Weapon, and two "until the end of your next turn"
+    effects on yourself that DAE ended at the end of the current turn."""
+    weapon = S.add("jjk5e-equipment", {
+        "_id": "Jjk3CursedWeapon", "name": "+3 Cursed Weapon", "type": "loot", "img": "icons/svg/sword.svg",
+        "folder": "TBXVbdCh1Kxu8AKz",
+        "system": {"description": {"value": "<p><em>Weapon (Any), Grade 1</em></p><p>This is any weapon that has been imbued with a curse, allowing it to damage curses or shikigami. You gain a +3 bonus to attack and damage rolls with this weapon.</p>"},
+                   "source": {"book": "Creeps and Curses V.3.1", "page": "", "custom": "", "license": "CC BY-NC-SA 4.0", "rules": "2014"},
+                   "rarity": "veryRare", "quantity": 1, "attunement": "", "type": {"value": "gear"}},
+        "flags": {"jjk5e": {"grade": "1st Grade"}}}, "3-cursed-weapon")
+    for name, root, effect_name in (("Maximum: Granita Lusso", "Cursed Cannon", "Technique Burnout (Granita Lusso)"),
+                                    ("Projection", "Projection Sorcery", "Frame missed")):
+        item = S.get(name, technique=root)
+        effect = next(e for e in item["effects"] if e["name"] == effect_name)
+        effect["flags"].pop("dae", None)
+        effect["flags"].setdefault("jjk5e", {})["originTurnEnd"] = True
+        effect["duration"] = {"rounds": 2}
+
+
+TECHNIQUES["_cc-weapon-and-next-turns"] = cc_weapon_and_next_turns
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

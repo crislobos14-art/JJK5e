@@ -707,6 +707,10 @@
   "weapon",
   "fa-square-plus"
  ],
+ "+3 Cursed Weapon": [
+  "weapon",
+  "fa-circle-plus"
+ ],
  "Basic Cursed Tool Knife": [
   "tool",
   "fa-scissors"

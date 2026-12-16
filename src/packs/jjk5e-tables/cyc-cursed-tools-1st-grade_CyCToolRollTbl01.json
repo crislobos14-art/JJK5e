@@ -3,10 +3,26 @@
  "name": "CyC: Cursed Tools (1st Grade)",
  "img": "icons/svg/d20-black.svg",
  "description": "<p>Draw a random cursed tool from the 1st Grade section of the supplement.</p>",
- "formula": "1d9",
+ "formula": "1d10",
  "replacement": true,
  "displayRoll": true,
  "results": [
+  {
+   "_id": "Jjk3CursedWeapon",
+   "type": "document",
+   "name": "+3 Cursed Weapon",
+   "img": "modules/jjk5e/icons/items/3-cursed-weapon.svg",
+   "description": "",
+   "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.Jjk3CursedWeapon",
+   "weight": 1,
+   "range": [
+    1,
+    1
+   ],
+   "drawn": false,
+   "flags": {},
+   "_key": "!tables.results!CyCToolRollTbl01.Jjk3CursedWeapon"
+  },
   {
    "_id": "6saiHqPvIY1YMOXW",
    "type": "document",
@@ -16,8 +32,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.6saiHqPvIY1YMOXW",
    "weight": 1,
    "range": [
-    1,
-    1
+    2,
+    2
    ],
    "drawn": false,
    "flags": {},
@@ -32,8 +48,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.IV8C8dEZMrB7Zj60",
    "weight": 1,
    "range": [
-    2,
-    2
+    3,
+    3
    ],
    "drawn": false,
    "flags": {},
@@ -48,8 +64,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.MLUoaYoFtXjbRNNH",
    "weight": 1,
    "range": [
-    3,
-    3
+    4,
+    4
    ],
    "drawn": false,
    "flags": {},
@@ -64,8 +80,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.00svp0IVyb6hUUB9",
    "weight": 1,
    "range": [
-    4,
-    4
+    5,
+    5
    ],
    "drawn": false,
    "flags": {},
@@ -80,8 +96,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.yMf8wQuycSMp1VuC",
    "weight": 1,
    "range": [
-    5,
-    5
+    6,
+    6
    ],
    "drawn": false,
    "flags": {},
@@ -96,8 +112,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.ipotsu3ZfbfCQcm1",
    "weight": 1,
    "range": [
-    6,
-    6
+    7,
+    7
    ],
    "drawn": false,
    "flags": {},
@@ -112,8 +128,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.iXnKt8BoaWd732aU",
    "weight": 1,
    "range": [
-    7,
-    7
+    8,
+    8
    ],
    "drawn": false,
    "flags": {},
@@ -128,8 +144,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.LMyOmZN0EyllkS3Y",
    "weight": 1,
    "range": [
-    8,
-    8
+    9,
+    9
    ],
    "drawn": false,
    "flags": {},
@@ -144,8 +160,8 @@
    "documentUuid": "Compendium.jjk5e.jjk5e-equipment.Item.3FJJtpPZUyrZ2uP5",
    "weight": 1,
    "range": [
-    9,
-    9
+    10,
+    10
    ],
    "drawn": false,
    "flags": {},

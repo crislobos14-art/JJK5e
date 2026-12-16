@@ -14,6 +14,7 @@ icons/feat.svg	feat	fa-feather-pointed
 icons/feature.svg	classFeature	fa-chalkboard-user
 icons/items/1-cursed-weapon.svg	weapon	fa-plus
 icons/items/2-cursed-weapon.svg	weapon	fa-square-plus
+icons/items/3-cursed-weapon.svg	weapon	fa-circle-plus
 icons/items/ability-improvement-1-pp.svg	curse	fa-arrow-trend-up
 icons/items/additional-limbs-3-pp.svg	curse	fa-hands
 icons/items/advanced-cursed-energy-manipulation.svg	ce	fa-atom

@@ -1,4 +1,9 @@
 # Changelog
+## 2.81.1 - Cotejo con los manuales
+- Cotejo de los compendios con JJK 5e V.6, Creeps and Curses V.3.1 y CT Reversals: texto de las descripciones, cobertura de entradas y mecánicas en todo el compendio. Resultado y pendientes en `docs/COTEJO_MANUALES.md`.
+- Nuevo `+3 Cursed Weapon` de Creeps and Curses (1st Grade), que completa la serie de armas malditas.
+- Technique Burnout de Maximum: Granita Lusso y Frame missed de Projection duran hasta el final de tu siguiente turno, como dice el manual. Antes terminaban al final del turno actual.
+- Actualiza la automatización de los objetos ya importados para recibir los cambios. Prueba en Foundry en vivo pendiente.
 ## 2.81.0 - Rendimiento de Sealed Ink, compendios y dominios
 - El buscador de acciones reutiliza las filas y los botones al filtrar. Se ajustan las etiquetas largas y se reducen las animaciones en el modo Performance.
 - El selector de feats consulta el índice del compendio y recupera por separado los documentos que no tienen los datos necesarios. Al confirmar, vuelve a comprobar los requisitos del personaje.
