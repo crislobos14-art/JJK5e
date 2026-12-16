@@ -9503,6 +9503,34 @@ def innate_technique_audit(S):
 TECHNIQUES["_innate-technique-audit"] = innate_technique_audit
 
 
+def rct_review(S):
+    """2.82.2: Reverse Cursed Technique. Free uses on your turn and RCT Output's pool cost run from the module."""
+    out = S.get("Reverse Cursed Technique Output", pack="jjk5e-feats")
+    note(out, "The radiant damage is taken from your RCT healing pool (10 HP per CE). Use it only when an unarmed "
+              "strike or melee weapon hits a Monstrosity, Undead or Cursed Spirit.")
+    mark(out, "automated")
+    prodigy = S.get("Reverse Technique Prodigy", pack="jjk5e-feats")
+    note(prodigy, "Heal Myself with RCT and the healing pool's Heal use one free RCT use per turn before the bonus "
+                  "action. Target a creature to heal it by touch.")
+    mark(prodigy, "automated")
+    cf = "jjk5e-class-features"
+    for name, text in (
+        ("Reverse Technique Understanding", "Healing pool multiplied by the CE modifier again, 30 HP per CE, one free "
+         "RCT use per turn and healing by touch (target the creature). Radiant damage against Monstrosities, Undead "
+         "and Cursed Spirits: apply by hand."),
+        ("Mastered Reverse Technique", "Healing pool doubled, 35 HP per CE and two free RCT uses per turn.")):
+        item = S.get(name, pack=cf)
+        note(item, text)
+        mark(item, "partial" if "by hand" in text else "automated")
+    pool = S.get("Reverse Cursed Technique (Healing Pool)", pack=cf)
+    note(pool, "Pool of 5 x level x CE modifier, refilled on a long rest and by 10 HP every two combat rounds. Bonus "
+               "action or reaction to damage (once per round), up to your CE modifier in CE.")
+    mark(pool, "automated")
+
+
+TECHNIQUES["_rct-review"] = rct_review
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

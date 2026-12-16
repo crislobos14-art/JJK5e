@@ -95,15 +95,15 @@
      ]
     ]
    },
-   "rev": "eed29ad3e9",
+   "rev": "76ea199b4f",
    "ceCosts": {
     "MXBNujw1pfWIe1iH": 1
    },
    "ceSteps": {
     "MXBNujw1pfWIe1iH": 1
    },
-   "automationNotes": "Also remove the same HP from your RCT healing pool.",
-   "automation": "partial"
+   "automationNotes": "The radiant damage is taken from your RCT healing pool (10 HP per CE). Use it only when an unarmed strike or melee weapon hits a Monstrosity, Undead or Cursed Spirit.",
+   "automation": "automated"
   }
  },
  "folder": "r4NXrJGBzO6U71JG",

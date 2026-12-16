@@ -1,4 +1,9 @@
 # Changelog
+## 2.82.2 - RCT: usos libres y RCT Output
+- Reverse Technique Understanding y el feat Reverse Technique Prodigy dan un uso libre de RCT por turno, y Mastered Reverse Technique dos. «Curarme con RCT» y la curación de la reserva los gastan antes de la acción adicional. Desde 2.82.1 se exigía siempre la acción adicional.
+- Reverse Cursed Technique Output descuenta de la reserva de RCT 10 PG por cada EM del daño radiante, y no se puede usar si la reserva no alcanza.
+- Los objetos de RCT muestran su estado de automatización y qué se aplica a mano.
+- Prueba en Foundry en vivo pendiente, con y sin Midi-QOL.
 ## 2.82.1 - Corrección de la curación automática con RCT
 - En Cuerpo, el botón «Curarme con RCT» aplica la curación, descuenta la energía y la reserva, y respeta el turno y la acción adicional. La reacción al recibir daño conserva su propia actividad.
 - La ficha distingue el despertar por Breakthrough de la progresión de Support Specialist. Si el personaje tiene ambos, conserva una sola reserva y usa la potencia que corresponde a su clase.

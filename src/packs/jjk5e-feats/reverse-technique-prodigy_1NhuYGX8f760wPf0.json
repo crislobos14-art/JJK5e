@@ -60,7 +60,9 @@
      ]
     ]
    },
-   "rev": "3bdc987603"
+   "rev": "ab507bb932",
+   "automationNotes": "Heal Myself with RCT and the healing pool's Heal use one free RCT use per turn before the bonus action. Target a creature to heal it by touch.",
+   "automation": "automated"
   }
  },
  "folder": "r4NXrJGBzO6U71JG",

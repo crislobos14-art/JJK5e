@@ -139,8 +139,10 @@
     "BGwzqb2aPck3yZ7U": 1,
     "xn3NjuJcSAg2sDW9": 1
    },
-   "rev": "97c8a6a069",
-   "rctBaseMax": "5 * @details.level * max(@abilities.wis.mod, @abilities.cha.mod)"
+   "rev": "c41b3e9003",
+   "rctBaseMax": "5 * @details.level * max(@abilities.wis.mod, @abilities.cha.mod)",
+   "automationNotes": "Pool of 5 x level x CE modifier, refilled on a long rest and by 10 HP every two combat rounds. Bonus action or reaction to damage (once per round), up to your CE modifier in CE.",
+   "automation": "automated"
   }
  },
  "_key": "!items!SOknojCOGZUNpqj8"

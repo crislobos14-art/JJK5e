@@ -2440,6 +2440,14 @@ function registerActivityHooks() {
     }
     if (!validActivityCE(actor, activity, usageConfig, { checkPool: setting("autoSpendCE") })) return false;
   });
+  // Reverse Cursed Technique Output: the radiant damage comes out of the RCT healing pool (10 HP per CE).
+  Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
+    if (activity?.id !== RCT_OUTPUT_ACTIVITY) return;
+    const actor = activity.actor ?? activity.item?.actor;
+    const need = rctOutputHP(usageConfig), pool = rctPoolOf(actor);
+    const left = pool ? rctCapacity(actor, pool) - (Number(pool.system.uses?.spent) || 0) : 0;
+    if (!(left >= need)) { ui.notifications.warn(t("RCT.OutputPool", { left: Math.max(0, left), need })); return false; }
+  });
   onHook("dnd5e.preUseActivity",prepareHasteUse,{priority:HOOK_PRIORITY.late,label:"reserve Haste action"});
   Hooks.on("dnd5e.preActivityConsumption",(activity,usage)=>{
     if (!HASTE_USES.has(usage)) return;
@@ -2478,7 +2486,13 @@ function registerActivityHooks() {
       ? cePostCost(activity, usageConfig, results?.message) : activityEnergyProfile(actor, activity, usageConfig).cost) : 0;
     if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
         !(await payActivityCE(actor, activity, usageConfig, vocalStrain))) return;
+    if (activity.id === RCT_OUTPUT_ACTIVITY && actor?.isOwner) {
+      const pool = rctPoolOf(actor);
+      if (pool) await pool.update({ "system.uses.spent": (Number(pool.system.uses?.spent) || 0) + rctOutputHP(usageConfig) })
+        .catch(err => reportError("RCT Output pool", err));
+    }
     if (poolHealActivity(activity)) {
+      if (rctFreeUse(activity)) spendRCTFree(actor);
       try { await finishRCTHealth(actor,activity,usageConfig); }
       catch (err) { reportError("RCT self healing",err); }
     }
@@ -6154,6 +6168,31 @@ function poolHealActivity(activity) {
   return activity?.type==="heal" && RCT_POOL_ACTIVITIES.includes(activity.id) &&
     baseName(activity.item)==="Reverse Cursed Technique (Healing Pool)";
 }
+/**
+ * Free RCT uses on your turn (V.6): once with Reverse Technique Understanding (Support Specialist 10th) or the
+ * Reverse Technique Prodigy feat, twice with Mastered Reverse Technique (17th). They do not spend the bonus action.
+ */
+function rctFreeUses(actor) {
+  const level = supportSpecialistLevel(actor);
+  const support = level >= 5 && !!findItemByName(actor, "Reverse Cursed Technique");
+  if (support && level >= 17 && findItemByName(actor, "Mastered Reverse Technique")) return 2;
+  if ((support && level >= 10 && findItemByName(actor, "Reverse Technique Understanding")) ||
+      findItemByName(actor, "Reverse Technique Prodigy")) return 1;
+  return 0;
+}
+function rctFreeLeft(actor) {
+  const state = game.combat?.started ? actionTurn(actor) : null;
+  return state ? Math.max(0, rctFreeUses(actor) - (state.rctFree || 0)) : 0;
+}
+function spendRCTFree(actor) {
+  const state = actionTurn(actor);
+  if (state) state.rctFree = (state.rctFree || 0) + 1;
+}
+const RCT_FREE_CONDITION = "RCT use without an action";
+const RCT_OUTPUT_ACTIVITY = "MXBNujw1pfWIe1iH";
+const rctOutputHP = usage => 10 * (1 + Math.max(0, Math.floor(Number(usage?.scaling) || 0)));
+const rctFreeUse = activity => activity?.id === RCT_POOL_ACTIVITIES[0] && activity.activation?.type === "special" &&
+  activity.activation?.condition === RCT_FREE_CONDITION;
 function rctTouchSelected(actor, activity) {
   if (activity.id!==RCT_POOL_ACTIVITIES[0] ||
       !(rctStrengthOf(actor).ceTimes || findItemByName(actor,"Reverse Technique Prodigy"))) return false;
@@ -6168,6 +6207,12 @@ function prepareRCTUse(actor,activity) {
   const patch={"target.override":true,"target.affects.type":touch?"creature":"self",
     "target.affects.count":"1","range.override":true,"range.units":touch?"touch":"self",
     "healing.bonus":amount,"healing.scaling.formula":amount};
+  // A free use left this turn: no bonus action (dnd5e and Midi-QOL skip the action economy for "special").
+  if (activity.id===RCT_POOL_ACTIVITIES[0] && rctFreeLeft(actor)>0) {
+    patch["activation.override"]=true;
+    patch["activation.type"]="special";
+    patch["activation.condition"]=RCT_FREE_CONDITION;
+  }
   const targets=activity.consumption?.targets;
   if (Array.isArray(targets) && targets.some(x=>x.type==="itemUses")) {
     patch["consumption.targets"]=targets.map(x=>x.type==="itemUses"
@@ -6198,7 +6243,7 @@ async function promptRCTHealth(actor) {
     const per=rctHealPerCE(actor);
     const max=Math.min(rctTreatmentLimit(actor),Math.ceil(rctMissingHP(actor)/per));
     const turn=combatInteractionState(actor);
-    if (!max || techniqueIncapacitated(actor) || (turn?.active && (!turn.ownTurn || turn.bonus))) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
+    if (!max || techniqueIncapacitated(actor) || (turn?.active && (!turn.ownTurn || (turn.bonus && !rctFreeLeft(actor))))) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
     const units=Number(await promptNumber(t("RCT.SelfHeal"),t("RCT.Choose",{max,per}),1));
     if (!Number.isSafeInteger(units) || units<1 || units>max) return false;
     const healed=await requestBodyTreatment(actor,"hp",units);
@@ -6208,7 +6253,7 @@ async function promptRCTHealth(actor) {
   } finally { rctHealthDialogs.delete(actor); }
 }
 
-async function commitBodyTreatment(actor, treatment, units) {
+async function commitBodyTreatment(actor, treatment, units, { free = false } = {}) {
   if (!actor?.isOwner || !Number.isSafeInteger(units) || units < 1) return false;
   return queueCE(actor, async () => {
     const pool = rctPoolOf(actor);
@@ -6223,11 +6268,13 @@ async function commitBodyTreatment(actor, treatment, units) {
     } else if (treatment === "soul") {
       if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
     } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
-    const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U", type:"heal", activation:{type:"bonus"} };
+    free = free === true && treatment === "hp" && rctFreeUses(actor) > 0;
+    const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U", type:"heal",
+      activation: free ? { type: "special", condition: RCT_FREE_CONDITION } : { type: "bonus" } };
     if (treatment==="hp") {
-      if (!actionGate(actor,activity)) return false;
+      if (!free && !actionGate(actor,activity)) return false;
       const turn=combatInteractionState(actor);
-      if (turn?.active && (!turn.ownTurn || turn.bonus)) return false;
+      if (turn?.active && (!turn.ownTurn || (!free && turn.bonus))) return false;
     }
     const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
     if (!(profile.cost > 0) || !validActivityCE(actor, activity, { scaling: units - 1 })) return false;
@@ -6270,6 +6317,7 @@ async function commitBodyTreatment(actor, treatment, units) {
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
     if (treatment==="hp") {
       if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
+      if (free) return restored;
       recordTurnActivity(activity,{});
       if (game.combat?.started && midiActive()) {
         try { await globalThis.MidiQOL?.setBonusActionUsed?.(actor); }
@@ -6282,14 +6330,17 @@ async function commitBodyTreatment(actor, treatment, units) {
 }
 
 async function requestBodyTreatment(actor, treatment, units) {
+  // The turn state lives on the player's client: decide here whether this is one of the free uses.
+  const free = treatment === "hp" && rctFreeLeft(actor) > 0;
+  let result;
   if (ceAuthorityEnabled() && !isActiveGM()) {
-    const result=await ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units });
-    if (treatment==="hp" && typeof result==="number" && game.combat?.started) {
+    result=await ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units, free });
+    if (treatment==="hp" && typeof result==="number" && game.combat?.started && !free) {
       recordTurnActivity({actor,item:rctPoolOf(actor),id:RCT_POOL_ACTIVITIES[0],activation:{type:"bonus"}},{});
     }
-    return result;
-  }
-  return commitBodyTreatment(actor, treatment, units);
+  } else result = await commitBodyTreatment(actor, treatment, units, { free });
+  if (free && typeof result === "number") spendRCTFree(actor);
+  return result;
 }
 
 async function healSoulWithRCT(actor) {
