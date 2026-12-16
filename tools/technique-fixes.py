@@ -9384,7 +9384,7 @@ TECHNIQUES["_hardest-twelve-review"] = hardest_twelve_review
 
 
 def cc_weapon_and_next_turns(S):
-    """2.80.2: manual cross-check. Creeps and Curses' +3 Cursed Weapon, and two "until the end of your next turn"
+    """2.81.1: manual cross-check. Creeps and Curses' +3 Cursed Weapon, and two "until the end of your next turn"
     effects on yourself that DAE ended at the end of the current turn."""
     weapon = S.add("jjk5e-equipment", {
         "_id": "Jjk3CursedWeapon", "name": "+3 Cursed Weapon", "type": "loot", "img": "icons/svg/sword.svg",

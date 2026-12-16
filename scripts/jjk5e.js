@@ -562,6 +562,20 @@ function pendingPools263(actors,poolFor=findPool) {
   }
   return pending;
 }
+// Read-only diagnostic: overlapping effects may be intentional. Never remove them.
+function effectOverlaps281(actors) {
+  let count=0;
+  for (const actor of actors) {
+    const seen=new Set();
+    for (const e of actor.effects ?? []) {
+      if (!e.flags?.jjk5e || !e.origin || !e.name || e.disabled || e.isSuppressed || e.isExpired || e.duration?.expired || e.transfer) continue;
+      const key=JSON.stringify([e.origin,e.name,e.flags.jjk5e.kind ?? "",e.changes ?? []]);
+      if (seen.has(key)) count++;
+      else seen.add(key);
+    }
+  }
+  return count;
+}
 function integrationReport(){
   if(!game.user.isGM) return null;
   const modules=["midi-qol","dae","lib-wrapper","times-up","sequencer","JB2A_DnD5e","autoanimations","tokenmagic","fxmaster","token-action-hud-core","token-action-hud-dnd5e","socketlib",
@@ -573,9 +587,10 @@ function integrationReport(){
   for (const [id,m] of game.modules.entries?.() ?? []) {
     if (/system abstraction/i.test(m.title ?? "") && !modules.includes(id)) modules.push(id);
   }
-  return {foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
+  const actors = [...engineActors()];
+  return {performance:{...uiStats281,overlaps:effectOverlaps281(actors)},foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
     dependencies:modules.map(id=>({id,active:!!game.modules.get(id)?.active,version:game.modules.get(id)?.version??null})),
-    ...ceDiagnostics(null),pending:pendingPools263(engineActors()),
+    ...ceDiagnostics(null),pending:pendingPools263(actors),
     limitations:["Runtime detection is not a compatibility certification","Unverified resumed Midi workflows remain blocked"]};
 }
 async function showIntegrationDiagnostics(){
@@ -591,6 +606,14 @@ async function showIntegrationDiagnostics(){
     ${row(t("Diag.Adapters"),report.adapters.length)}${row(t("Diag.Expiry"),esc(report.expiryAuthority))}
     ${row(t("Diag.Unwrapped"),esc(report.unwrappedTypes.join(", ")||"—"))}
     ${row(t("Diag.Pending"),`<strong class="jjk-num">${pending.length}</strong>`,pending.length?"neg":"pos")}</tbody></table>
+    <details><summary>${qol("Performance · this client since reload","Rendimiento · este cliente desde la recarga")}</summary>
+    <table class="jjk-rep jjk-diag"><tbody>
+    ${row(qol("Window refreshes / requests","Redibujos de ventanas / solicitudes"),report.performance.rendered+" / "+report.performance.requested)}
+    ${row(qol("CE sync requests grouped","Solicitudes de sincronización de EM agrupadas"),report.performance.joined)}
+    ${row(qol("CE sheet writes","Escrituras de EM en fichas"),report.performance.writes)}
+    ${row(qol("Unrelated domain scenes skipped","Actualizaciones de dominio omitidas por escena"),report.performance.skippedScenes)}
+    ${row(qol("Possible overlapping JJK effects now","Posibles efectos JJK repetidos ahora"),report.performance.overlaps)}
+    </tbody></table><p class="hint">${qol("Effects may stack intentionally. Check the source before changing them.","Algunos efectos se acumulan por regla. Revisa su origen antes de modificarlos.")}</p></details>
     <p class="hint">${t("Diag.NotCertification")}</p>`;
   if(!pending.length) return confirmDialog(t("Diag.Title"),info);
   const answer=await foundry.applications.api.DialogV2.prompt({window:{resizable:true,title:t("Diag.Title")},classes:["jjk5e-ui","jjk5e-dialog"],rejectClose:false,
@@ -938,7 +961,31 @@ function resourceSlot() {
   return s && s !== "none" ? s : null;
 }
 
-async function syncResource(actor) {
+// Serialize only the sheet/token projection. Never merge CE transactions.
+const resourceSyncs281 = new WeakMap();
+function syncResource(actor) {
+  if (!actor?.isOwner) return Promise.resolve();
+  const active = resourceSyncs281.get(actor);
+  if (active) {
+    active.changed = true;
+    uiStats281.joined++;
+    return active.promise;
+  }
+  const job = {changed:false};
+  resourceSyncs281.set(actor, job);
+  job.promise = Promise.resolve().then(async () => {
+    try {
+      do {
+        job.changed = false;
+        await writeResource281(actor);
+      } while (job.changed);
+    } finally {
+      resourceSyncs281.delete(actor);
+    }
+  });
+  return job.promise;
+}
+async function writeResource281(actor) {
   const slot = resourceSlot();
   if (!actor?.isOwner) return;
   const pool = findPool(actor);
@@ -951,7 +998,10 @@ async function syncResource(actor) {
   const update = actor.flags?.jjk5e?.ceNow !== value ? { "flags.jjk5e.ceNow": value } : {};
   if (slot && (cur.value !== value || cur.max !== max || cur.label !== label))
     update[`system.resources.${slot}`] = { value, max, label, sr: false, lr: false };
-  if (Object.keys(update).length) await actor.update(update, { jjk5eSync: true });
+  if (Object.keys(update).length) {
+    await actor.update(update, { jjk5eSync: true });
+    uiStats281.writes++;
+  }
   if (!slot) return;
   if (setting("autoTokenBar")) {
     const attr = `resources.${slot}`;
@@ -3089,18 +3139,18 @@ async function remindModifiers(actor, item) {
   await chat(actor, `<p><strong>${t("Feats.ModifiedBy", { name: esc(item.name) })}</strong></p><ul>${rows}</ul>`);
 }
 
-function missingPrereqs(actor, item) {
+function missingPrereqs(actor, item, context) {
   const pre = item.flags?.jjk5e?.prereq ?? {};
   // Heavenly Restriction (Rules of Thumb): no cursed energy, so no feat that uses or manipulates it.
   const CE_FEATS = ["jjkCursedEnergy", "jjkBarrier", "jjkRCT", "jjkTechnique", "jjkCursedTechnique"];
-  if (actor && isHeavenlyOnly(actor) && item.type === "feat" && CE_FEATS.includes(item.system?.type?.subtype)) return [t("Feats.NoCE")];
+  if (actor && (context?.heavenly ?? isHeavenlyOnly(actor)) && item.type === "feat" && CE_FEATS.includes(item.system?.type?.subtype)) return [t("Feats.NoCE")];
   if (!item.flags?.jjk5e?.prereq && !item.flags?.jjk5e?.heavenlyPact && !item.flags?.jjk5e?.profaneCost && !item.flags?.jjk5e?.bodyCost) return [];
   const missing = [];
-  const names = new Set([...actor.items].flatMap((i) => [normName(i.name), normName(baseName(i))]));
+  const names = context?.names ?? new Set([...actor.items].flatMap((i) => [normName(i.name), normName(baseName(i))]));
   for (const group of pre.features ?? []) {
     if (!group.some((n) => names.has(normName(n)))) missing.push(group.join(t("Feats.Or")));
   }
-  const techs = actorTechniques(actor);
+  const techs = context?.techniques ?? actorTechniques(actor);
   for (const group of pre.techniques ?? []) {
     if (!group.some((n) => techs.has(normName(n)))) missing.push(group.join(t("Feats.Or")));
   }
@@ -5777,16 +5827,18 @@ function openPanel(actor, tab) {
 }
 
 /** Coalesce several document updates in the same frame into one render of each open JJK window. */
+const uiStats281 = { requested:0, rendered:0, joined:0, writes:0, skippedScenes:0 };
 const RENDER_QUEUE = new Set();
 let renderFrame = 0;
 function renderSoon(app) {
   if (!app?.rendered) return;
+  uiStats281.requested++;
   RENDER_QUEUE.add(app);
   if (renderFrame) return;
   const flush = () => {
     renderFrame = 0;
     const apps = [...RENDER_QUEUE]; RENDER_QUEUE.clear();
-    for (const a of apps) if (a.rendered) a.render();
+    for (const a of apps) if (a.rendered) { uiStats281.rendered++; a.render(); }
   };
   renderFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame(flush) : setTimeout(flush, 16);
 }
@@ -8763,27 +8815,40 @@ async function jjkFeatDocs() {
 }
 
 /** What an eligible feat builds on for this actor: its technique, its race, its class, or nothing in particular. */
-function featFit(actor, doc) {
+// Local to a single picker render. Confirmation still checks the live actor.
+function featSelectionContext(actor) {
+  const items = [...actor.items];
+  const owned = new Set(items.map(i => normName(baseName(i))));
+  const names = new Set([...owned, ...items.map(i => normName(i.name))]);
+  const techniques = actorTechniques(actor);
+  const namesFor = test => items.filter(test).map(i => normName(baseName(i)));
+  return { owned, names, techniques, heavenly: isHeavenlyOnly(actor),
+    techniqueItems: namesFor(i => i.flags?.jjk5e?.technique && i.type !== "background"),
+    races: namesFor(i => i.type === "race" || i.system?.type?.value === "race"),
+    classes: namesFor(i => ["class", "subclass"].includes(i.type) || i.system?.type?.value === "class") };
+}
+
+function featFit(actor, doc, context) {
   const pre = doc.flags?.jjk5e?.prereq ?? {};
   const names = [...(pre.features ?? []).flat(), ...(pre.prefixes ?? []).flat()].map((n) => normName(n));
   const ownedBy = (test) => actor.items.filter(test).map((i) => normName(baseName(i)));
   const matches = (list) => names.some((n) => list.some((o) => o === n || o.startsWith(n)));
-  const techniques = [...actorTechniques(actor)];
+  const techniques = context?.techniques ?? actorTechniques(actor);
   // Only technique feats (jjkTechnique, always tied to one technique by data) or feats tied to the actor's
   // technique. The general "Cursed Technique" feats (jjkCursedTechnique: Flow Technique, Infinity (Minor
   // Innate Technique)…) fit any sorcerer and stay in their category.
   if ((doc.flags?.jjk5e?.forTechniques ?? []).length || doc.flags?.jjk5e?.technique || (pre.techniques ?? []).length
       || doc.system?.type?.subtype === "jjkTechnique"
-      || matches(ownedBy((i) => i.flags?.jjk5e?.technique && i.type !== "background")) || techniques.some((n) => names.includes(n))) return "technique";
-  if (matches(ownedBy((i) => i.type === "race" || i.system?.type?.value === "race"))) return "race";
+      || matches(context?.techniqueItems ?? ownedBy((i) => i.flags?.jjk5e?.technique && i.type !== "background")) || [...techniques].some((n) => names.includes(n))) return "technique";
+  if (matches(context?.races ?? ownedBy((i) => i.type === "race" || i.system?.type?.value === "race"))) return "race";
   // A level requirement alone ("level 1") is not a class feat: only a feature of the actor's class makes one.
-  if (matches(ownedBy((i) => ["class", "subclass"].includes(i.type) || i.system?.type?.value === "class"))) return "class";
+  if (matches(context?.classes ?? ownedBy((i) => ["class", "subclass"].includes(i.type) || i.system?.type?.value === "class"))) return "class";
   return "general";
 }
 /** Technique feats of the actor's technique that a later technique feature unlocks: shown locked, with what they need. */
-async function lockedTechniqueFeats(actor, docs, owned) {
+async function lockedTechniqueFeats(actor, docs, owned, context = featSelectionContext(actor)) {
   const locked = docs.filter((d) => d.system?.type?.value === "feat" && !owned.has(normName(baseName(d)))
-    && !supplementFeatCategory(d) && featFitsTechnique(actor, d) && featFit(actor, d) === "technique" && missingPrereqs(actor, d).length)
+    && !supplementFeatCategory(d) && featFitsTechnique(actor, d, context.techniques) && featFit(actor, d, context) === "technique" && missingPrereqs(actor, d, context).length)
     .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!locked.length) return [];
@@ -8792,7 +8857,7 @@ async function lockedTechniqueFeats(actor, docs, owned) {
     const index = await jjkPack("jjk5e-techniques")?.getIndex?.({ fields: ["flags.jjk5e.level"] });
     levels = new Map([...(index ?? [])].filter((e) => e.flags?.jjk5e?.level).map((e) => [normName(e.name), Number(e.flags.jjk5e.level)]));
   } catch { /* the reason still names the feature */ }
-  return locked.map((doc) => ({ doc, reason: missingPrereqs(actor, doc).map((need) => {
+  return locked.map((doc) => ({ doc, reason: missingPrereqs(actor, doc, context).map((need) => {
     const level = levels.get(normName(need));
     return level ? t("ASI.NeedsAt", { name: need, level }) : need;
   }).join("; ") }));
@@ -8804,25 +8869,25 @@ function supplementFeatCategory(doc) {
   return null;
 }
 
-function lockedSupplementFeats(actor, docs, owned) {
+function lockedSupplementFeats(actor, docs, owned, context = featSelectionContext(actor)) {
   return docs.filter(doc => doc.system?.type?.value === "feat" && supplementFeatCategory(doc) &&
-    !owned.has(normName(baseName(doc))) && featFitsTechnique(actor, doc)).flatMap(doc => {
-    const missing = missingPrereqs(actor, doc);
+    !owned.has(normName(baseName(doc))) && featFitsTechnique(actor, doc, context.techniques)).flatMap(doc => {
+    const missing = missingPrereqs(actor, doc, context);
     return missing.length ? [{ doc, reason: missing.join("; ") }] : [];
   }).sort((a, b) => a.doc.name.localeCompare(b.doc.name));
 }
 
-function featGroupsHTML(actor, eligible, locked = []) {
+function featGroupsHTML(actor, eligible, locked = [], context = featSelectionContext(actor)) {
   const race = actor.items.find((i) => i.type === "race");
   const cls = actor.items.filter((i) => i.type === "class").map((i) => i.name).join(" / ");
   const tech = actor.getFlag?.(MODULE_ID, "technique");
   const head = { technique: t("ASI.FitTechnique", { name: tech ?? "—" }), race: t("ASI.FitRace", { name: race?.name ?? "—" }), class: t("ASI.FitClass", { name: cls || "—" }) };
-  const option = (d) => `<option value="${esc(d.uuid)}" data-fit="${featFit(actor, d)}">${esc(d.name)}</option>`;
+  const option = (d) => `<option value="${esc(d.uuid)}" data-fit="${featFit(actor, d, context)}">${esc(d.name)}</option>`;
   const unavailable = ({ doc, reason }) =>
     `<option value="${esc(doc.uuid)}" disabled data-locked="1" data-reason="${esc(reason)}" data-feat-name="${esc(doc.name)}">${esc(doc.name)} — ${esc(t("ASI.Requires", { list: reason }))}</option>`;
   const out = [];
   const groupBy = (list, key) => list.reduce((acc, d) => ((acc[key(d)] ??= []).push(d), acc), {});
-  const fits = groupBy(eligible.filter(d => !supplementFeatCategory(d)), (d) => featFit(actor, d));
+  const fits = groupBy(eligible.filter(d => !supplementFeatCategory(d)), (d) => featFit(actor, d, context));
   for (const k of ["technique", "race", "class"]) if (fits[k]?.length) out.push(`<optgroup label="${esc(head[k])}">${fits[k].map(option).join("")}</optgroup>`);
   const lockedTechnique = locked.filter(({ doc }) => !supplementFeatCategory(doc));
   if (lockedTechnique.length) out.push(`<optgroup label="${esc(t("ASI.FitTechniqueLocked", { name: tech ?? "—" }))}">${lockedTechnique.map(unavailable).join("")}</optgroup>`);
@@ -8850,14 +8915,15 @@ async function injectASIFeats(app, element) {
   const actor = adv.actor;
   const docs = await jjkFeatDocs();
   if (!docs.length || !root.isConnected || root.querySelector(".jjk5e-asi")) return;
-  const owned = new Set(actor.items.map((i) => normName(baseName(i))));
+  const context = featSelectionContext(actor);
+  const { owned } = context;
   const eligible = docs.filter((d) => d.system?.type?.value === "feat"
     && (!owned.has(normName(baseName(d))) || d.system?.prerequisites?.repeatable)
-    && featFitsTechnique(actor, d) && !missingPrereqs(actor, d).length)
+    && featFitsTechnique(actor, d, context.techniques) && !missingPrereqs(actor, d, context).length)
     .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name
       && o.system?.description?.value === d.system?.description?.value) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
-  const locked = [...await lockedTechniqueFeats(actor, docs, owned), ...lockedSupplementFeats(actor, docs, owned)];
+  const locked = [...await lockedTechniqueFeats(actor, docs, owned, context), ...lockedSupplementFeats(actor, docs, owned, context)];
   if (!root.isConnected || root.querySelector(".jjk5e-asi")) return;
   const box = document.createElement("fieldset");
   box.className = "jjk5e-asi";
@@ -8866,7 +8932,7 @@ async function injectASIFeats(app, element) {
     <p class="hint">${t("ASI.RCTHint")}</p>
     <div class="form-group"><select data-jjk-feat style="flex:1" aria-label="${esc(t("ASI.Legend"))}">
       <option value="">—</option>
-      ${featGroupsHTML(actor, eligible, locked)}
+      ${featGroupsHTML(actor, eligible, locked, context)}
     </select>
     <button type="button" data-jjk-take style="flex:0 0 auto"><i class="fas fa-plus"></i> ${t("ASI.Take")}</button></div>`;
   const select = box.querySelector("[data-jjk-feat]");
@@ -9716,6 +9782,7 @@ Hooks.once("ready", () => {
     Hooks.on(event, (item) => {
       if (item.parent || ![`${MODULE_ID}.jjk5e-feats`, "world.jjk5e-feats"].includes(item.pack)) return;
       featDocsCache.delete(game.packs.get(item.pack));
+      if (item.uuid) choiceDocCache.delete(item.uuid);
     });
   }
   Hooks.on("createActiveEffect", (effect) => {
@@ -13204,7 +13271,14 @@ function installDomainObservers278() {
   Hooks.on("createToken",rememberPosition278);
   Hooks.on("updateToken",afterDomainMove278);
   for (const hook of ["createToken","deleteToken","createActiveEffect","deleteActiveEffect","updateActiveEffect"]) {
-    Hooks.on(hook,()=>{for (const app of DOMAIN_APPS.values()) renderSoon(app);});
+    Hooks.on(hook,doc=>{
+      const sceneId = hook.endsWith("Token") ? doc?.parent?.id : null;
+      for (const app of DOMAIN_APPS.values()) {
+        const tracked = app.actor?.flags?.jjk5e?.domainState?.sceneId;
+        if (sceneId && tracked && tracked !== sceneId) { uiStats281.skippedScenes++; continue; }
+        renderSoon(app);
+      }
+    });
   }
   Hooks.on("canvasReady",canvas=>{
     const scene=canvas?.scene;
@@ -16773,10 +16847,10 @@ function actorTechniques(actor) {
 }
 
 /** Technique feats only fit characters with that technique. Other feats always fit. */
-function featFitsTechnique(actor, doc) {
+function featFitsTechnique(actor, doc, techniques) {
   const own = doc?.flags?.jjk5e?.forTechniques ?? (doc?.flags?.jjk5e?.technique ? [doc.flags.jjk5e.technique] : null);
   if (!own?.length) return true;
-  const techs = actorTechniques(actor);
+  const techs = techniques ?? actorTechniques(actor);
   return own.some((n) => techs.has(normName(n)));
 }
 
@@ -16790,6 +16864,34 @@ async function choiceDoc(uuid) {
   return doc;
 }
 
+// For large background pools ask Foundry for the technique tags once per pack.
+// A partial index must never be taken as evidence that a feat has no restriction.
+async function indexedChoices281(rows) {
+  const result = new Map();
+  if (rows.length < 16) return result;
+  const groups = new Map();
+  for (const li of rows) {
+    const uuid = li.dataset.uuid;
+    const match = /^Compendium\.((?:jjk5e|world)\.jjk5e-feats)\.Item\.([a-zA-Z0-9]{16})$/.exec(uuid);
+    if (!match) continue;
+    if (!groups.has(match[1])) groups.set(match[1], new Map());
+    groups.get(match[1]).set(match[2], uuid);
+  }
+  for (const [name, ids] of groups) {
+    if (ids.size < 16) continue;
+    try {
+      const pack = game.packs.get(name);
+      if (!pack?.getIndex) continue;
+      const index = await pack.getIndex({fields:["flags.jjk5e.forTechniques"]});
+      for (const [id, uuid] of ids) {
+        const entry = index?.get?.(id);
+        const tags = entry?.flags?.jjk5e?.forTechniques;
+        if (Array.isArray(tags) && tags.length) result.set(uuid, entry);
+      }
+    } catch { /* Use the normal UUID resolver for unavailable indexes. */ }
+  }
+  return result;
+}
 const choiceDisplays = new WeakMap();
 const choiceRenders = new WeakMap();
 /** Item choice steps (background "Innate Technique Feat", class choices): hide technique feats of other techniques. */
@@ -16803,22 +16905,31 @@ async function filterItemChoiceFlow(app, element) {
   choiceRenders.set(root, render);
   root.querySelector(".jjk5e-choice-note")?.remove();
   const rows = [...root.querySelectorAll("li.item[data-uuid]")];
+  if (!rows.length) return;
+  // Bound the cold reads and stop requesting documents for a superseded render.
+  const indexed = await indexedChoices281(rows);
+  if (choiceRenders.get(root) !== render) return;
+  const docs = [];
+  const batch = 8;
+  for (let i = 0; i < rows.length; i += batch) {
+    docs.push(...await Promise.all(rows.slice(i, i + batch).map(li => indexed.get(li.dataset.uuid) ?? choiceDoc(li.dataset.uuid))));
+    if (choiceRenders.get(root) !== render) return;
+  }
   for (const li of rows) {
     if (!choiceDisplays.has(li)) continue;
     if (li.style.display === "none") li.style.display = choiceDisplays.get(li);
     choiceDisplays.delete(li);
   }
-  if (!rows.length) return;
+  const techniques = actorTechniques(actor);
   let hidden = 0; let techFeats = 0;
-  for (const li of rows) {
-    const doc = await choiceDoc(li.dataset.uuid);
-    if (choiceRenders.get(root) !== render) return;
+  for (const [index, li] of rows.entries()) {
+    const doc = docs[index];
     if (!doc) continue;
     const own = doc.flags?.jjk5e?.forTechniques;
     if (!own?.length) continue;
     techFeats++;
     const checked = li.querySelector("dnd5e-checkbox")?.checked || li.querySelector("input[type=hidden]");
-    if (!checked && !featFitsTechnique(actor, doc)) {
+    if (!checked && !featFitsTechnique(actor, doc, techniques)) {
       if (li.style.display !== "none") {
         choiceDisplays.set(li, li.style.display);
         li.style.display = "none";
@@ -16829,7 +16940,7 @@ async function filterItemChoiceFlow(app, element) {
   if (!techFeats || !hidden) return;
   const note = document.createElement("p");
   note.className = "hint jjk5e-choice-note";
-  note.textContent = actorTechniques(actor).size ? t("Create.OnlyTechnique", { n: techFeats - hidden })
+  note.textContent = techniques.size ? t("Create.OnlyTechnique", { n: techFeats - hidden })
     : t("Create.NoTechniqueYet");
   const section = root.querySelector(".items-section") ?? root.querySelector(".standard-form");
   if (section) section.before(note);
@@ -18038,10 +18149,11 @@ async function asiDialog(actor, points, title, perAbility = points) {
 /** JJK feats this actor can take now: not owned (unless repeatable), right technique, prerequisites met. */
 async function eligibleFeats(actor) {
   const docs = await jjkFeatDocs();
-  const owned = new Set(actor.items.map((i) => normName(baseName(i))));
+  const context = featSelectionContext(actor);
+  const { owned } = context;
   return docs.filter((d) => d.type === "feat" && d.system?.type?.value === "feat"
     && (!owned.has(normName(baseName(d))) || d.system?.prerequisites?.repeatable)
-    && featFitsTechnique(actor, d) && !missingPrereqs(actor, d).length)
+    && featFitsTechnique(actor, d, context.techniques) && !missingPrereqs(actor, d, context).length)
     .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -20798,6 +20910,20 @@ function isModuleDoc(doc) {
   return false;
 }
 /** Mark the tables of a module document so styles/jjk5e.css draws them in Sealed Ink. */
+// Retain every affected table until the next frame, including nested tables.
+function changedTables(records, dirty) {
+  for (const record of records) {
+    let table = (record.target.nodeType === 3 ? record.target.parentElement : record.target)?.closest?.("table");
+    while (table) {
+      dirty.add(table);
+      table = table.parentElement?.closest?.("table");
+    }
+    for (const node of record.addedNodes ?? []) {
+      if (node.matches?.("table")) dirty.add(node);
+      for (const nested of node.querySelectorAll?.("table") ?? []) dirty.add(nested);
+    }
+  }
+}
 function inkTables(app, element) {
   const doc = app?.document;
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app?.element);
@@ -20809,14 +20935,18 @@ function inkTables(app, element) {
   if (app._jjkInkRoot !== root) disconnectInkTables(app);
   if (!app._jjkInkObserver && typeof MutationObserver === "function") {
     let queued = false;
-    const observer = new MutationObserver(() => {
-      if (queued) return;
+    const dirty = new Set();
+    const observer = new MutationObserver(records => {
+      changedTables(records, dirty);
+      if (queued || !dirty.size) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
         if (app._jjkInkObserver !== observer) return;
         if (root.isConnected) {
-          markInkTables(root);
+          const tables = [...dirty].filter(table => root.contains(table));
+          dirty.clear();
+          markInkTables(root, tables);
           // A journal may have had no tables at all when the render hook ran.
           if (app._jjkFitRoot !== root && root.querySelector(".jjk-ink-table")) fitTablesIn(app, root);
         }
@@ -20825,7 +20955,7 @@ function inkTables(app, element) {
     });
     app._jjkInkObserver = observer;
     app._jjkInkRoot = root;
-    observer.observe(root, { childList: true, subtree: true });
+    observer.observe(root, { childList: true, subtree: true, characterData: true });
   }
 }
 function disconnectInkTables(app) {
@@ -20836,8 +20966,8 @@ function disconnectInkTables(app) {
 }
 Hooks.on("closeApplication", disconnectInkTables);
 Hooks.on("closeApplicationV2", disconnectInkTables);
-function markInkTables(root) {
-  for (const table of root.querySelectorAll("table")) {
+function markInkTables(root, tables = root.querySelectorAll("table")) {
+  for (const table of tables) {
     if (table.closest(".jjk5e-ui, [contenteditable=true], prose-mirror, .editor-content.editable, textarea") || table.isContentEditable) continue;
     table.classList.remove?.("jjk-ink-roll", "jjk-ink-keyed");
     table.classList.add("jjk-ink-table");
@@ -21006,11 +21136,11 @@ function fitTable(table) {
   table.classList.toggle("jjk-fit-form", !!table.querySelector("input, select, textarea") || !!table.closest(".jjk-gm-table"));
   return true;
 }
-function fitTables(root, { force = false } = {}) {
+function fitTables(root, { force = false, tables } = {}) {
   if (!root?.querySelectorAll) return 0;
   const inScope = force || root.matches?.(FIT_SCOPE);
   let n = 0;
-  for (const table of root.querySelectorAll("table")) {
+  for (const table of tables ?? root.querySelectorAll("table")) {
     if (!inScope && !table.closest(FIT_SCOPE) && !table.classList.contains("jjk-ink-table")) continue;
     if (fitTable(table)) n += 1;
   }
@@ -21026,20 +21156,24 @@ function fitTablesIn(app, element) {
   if (app._jjkFitObserver || typeof MutationObserver!=="function" ||
       (!root.matches?.(FIT_SCOPE) && !root.querySelector(".jjk-ink-table"))) return;
   let queued=false;
+  const dirty=new Set();
   const observer=new MutationObserver(records=>{
-    if (queued || !records.some(r=>r.target?.closest?.("table") ||
-      [...r.addedNodes].some(n=>n.matches?.("table") || n.querySelector?.("table")))) return;
+    changedTables(records,dirty);
+    if (queued || !dirty.size) return;
     queued=true;
     requestAnimationFrame(()=>{
       queued=false;
       if (app._jjkFitObserver!==observer) return;
-      if (root.isConnected) fitTables(root);
-      else disconnectTables275(app);
+      if (root.isConnected) {
+        const tables=[...dirty].filter(table=>root.contains(table));
+        dirty.clear();
+        fitTables(root,{tables});
+      } else disconnectTables275(app);
     });
   });
   app._jjkFitRoot=root;
   app._jjkFitObserver=observer;
-  observer.observe(root,{childList:true,subtree:true});
+  observer.observe(root,{childList:true,subtree:true,characterData:true});
 }
 function disconnectTables275(app) {
   app._jjkFitObserver?.disconnect();

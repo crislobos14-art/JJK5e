@@ -1,4 +1,4 @@
-// 2.80.2 · cross-check of the module against JJK 5e V.6, Creeps and Curses V.3.1 and CT Reversals.
+// 2.81.1 · cross-check of the module against JJK 5e V.6, Creeps and Curses V.3.1 and CT Reversals.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

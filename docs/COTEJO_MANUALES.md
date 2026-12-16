@@ -1,4 +1,4 @@
-# Cotejo con los manuales (2.80.2)
+# Cotejo con los manuales (2.81.1)
 
 Comparación local de JJK 5e V.6, Creeps and Curses V.3.1 y CT Reversals con los compendios del módulo. Los manuales no se guardan en el repositorio.
 
@@ -11,7 +11,7 @@ Comparación local de JJK 5e V.6, Creeps and Curses V.3.1 y CT Reversals con los
 - JJK 5e V.6 y CT Reversals: cada entrada con mecánicas tiene su objeto.
 - Revisión mecánica de todo el compendio: tipo de acción, característica de salvación, mitad de daño, límite de EM adicional y duraciones «hasta el final de tu siguiente turno».
 
-## Corregido en 2.80.2
+## Corregido en 2.81.1
 | Hallazgo | Corrección |
 |---|---|
 | Faltaba `+3 Cursed Weapon` (Creeps and Curses, 1st Grade) | Añadido junto a Basic, +1 y +2, con su icono |

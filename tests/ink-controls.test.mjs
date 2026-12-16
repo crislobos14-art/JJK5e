@@ -11,7 +11,7 @@ test("Sealed Ink: late journal, key repeat and geometry at five widths", {skip: 
   const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
   const js = read("scripts/jjk5e.js");
   const css = JSON.parse(read("module.json")).styles.map(read).join("\n");
-  const names = ["inkTables","disconnectInkTables","markInkTables","keyboardActions","tableView","tableHeads","fitTable","fitTables","fitTablesIn","disconnectTables275"];
+  const names = ["changedTables","inkTables","disconnectInkTables","markInkTables","keyboardActions","tableView","tableHeads","fitTable","fitTables","fitTablesIn","disconnectTables275"];
   const source = names.map(name => {
     const start = js.indexOf("function " + name + "(");
     assert.ok(start >= 0, name);

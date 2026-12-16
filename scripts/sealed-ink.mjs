@@ -673,9 +673,10 @@ function apply(app, element) {
   if (sealed && !workspace && app.constructor.jjkSealedInk === true) renderActorOverview(root, actor, app);
   else root.querySelector(".jjk-actor-overview")?.remove();
   if (sealed || surface) tabSwap(root);
-  if (sealed && actor) pulseValues(root, actor);
-  if (first && motion !== "off") root.classList.add("jjk-sealed-arrival");
-  if (motion === "off" || (!surface && !sealed)) root.classList.remove("jjk-sealed-arrival");
+  if (sealed && actor && motion !== "performance") pulseValues(root, actor);
+  else lastValues.delete(root);
+  if (first && motion !== "off" && motion !== "performance") root.classList.add("jjk-sealed-arrival");
+  if (motion === "off" || motion === "performance" || (!surface && !sealed)) root.classList.remove("jjk-sealed-arrival");
   if (!surface) {
     for (const el of root.querySelectorAll(".jjk-sealed-feat-browser,.jjk-sealed-asi-summary,.jjk-sealed-asi-points,.jjk-sealed-choice-search")) el.remove();
     for (const el of root.querySelectorAll(".jjk-sealed-choice-hidden")) el.classList.remove("jjk-sealed-choice-hidden");
@@ -783,7 +784,8 @@ function emit(root, x, y, kind, count) {
 function visualEvent(event) {
   const target = event.target instanceof Element ? event.target : null;
   const root = target?.closest("." + MOTION);
-  if (!root || !target.closest("button, a, [data-action], [role=button]")) return;
+  if (!root || root.dataset.jjkMotion === "performance" || root.dataset.jjkMotion === "off" ||
+      !target.closest("button, a, [data-action], [role=button]")) return;
   if (target.closest(":disabled,[aria-disabled=true]")) return;
   // Native controls execute normally; this listener never cancels an event.
   const kind = target.closest(".jjk-ce,.jjk-sc-ce,.jjk-bar,[data-a=spend],[data-a=regain]") ? "energy" : "seal";
@@ -857,9 +859,9 @@ Hooks.once("ready", () => {
       if (!root.isConnected || !root.classList.contains(MOTION) || (nativeActor(app) ?? app.actor)?.uuid !== actor.uuid) continue;
       const header = root.querySelector(".sheet-header") ?? root;
       const mode = preference("sheetMotion");
-      if (mode === "off" || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("minimized")) continue;
+      if (mode === "off" || mode === "performance" || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("minimized")) continue;
       const color = tone === "gold" ? "#eee6d5" : tone === "critical" ? "#ce1032" : tone === "paper" ? "#eee6d5" : "#ad98ff";
-      if (typeof header.animate === "function") header.animate([{boxShadow:"inset 0 0 0 2px "+color},{boxShadow:"inset 0 0 0 0 transparent"}],{duration:mode === "performance" ? 120 : 480,easing:"ease-out"});
+      if (typeof header.animate === "function") header.animate([{boxShadow:"inset 0 0 0 2px "+color},{boxShadow:"inset 0 0 0 0 transparent"}],{duration:480,easing:"ease-out"});
       const b = header.getBoundingClientRect();
       emit(root, b.left + b.width/2, b.top + b.height/2, tone === "gold" ? "paper" : tone === "critical" ? "seal" : tone === "paper" ? "paper" : "energy", 18);
     }
