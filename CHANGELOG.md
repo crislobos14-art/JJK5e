@@ -1,4 +1,10 @@
 # Changelog
+## 2.82.1 - Corrección de la curación automática con RCT
+- En Cuerpo, el botón «Curarme con RCT» aplica la curación, descuenta la energía y la reserva, y respeta el turno y la acción adicional. La reacción al recibir daño conserva su propia actividad.
+- La ficha distingue el despertar por Breakthrough de la progresión de Support Specialist. Si el personaje tiene ambos, conserva una sola reserva y usa la potencia que corresponde a su clase.
+- La actividad de curación propia aplica los PG después del pago cuando la automatización está activa. Evita repetir la cura desde el chat o cuando Midi-QOL ya gestiona su aplicación.
+- Se corrige la competencia en Medicina para que solo se aplique con el rasgo de Support Specialist a partir de nivel 5.
+
 ## 2.82.0 - Auditoría de técnicas innatas
 - Revisión de las 79 técnicas innatas de JJK 5e V.6 y sus 249 feats de técnica: todos los rasgos y feats existen, con su nivel y requisito. Resultado y pendientes en `docs/AUDITORIA_TECNICAS_INNATAS.md`.
 - Circuit y High Performance Circuit sobre una criatura voluntaria usan una acción adicional.
