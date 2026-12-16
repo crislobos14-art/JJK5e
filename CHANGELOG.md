@@ -1,4 +1,10 @@
 # Changelog
+## 2.79.1 - Sealed Ink · Botones, íconos y tablas adaptativas
+- En ventanas de hasta 520 px, las acciones de Hechizos se agrupan debajo de la descripción. Se centran los controles de energía maldita, favoritos y orden.
+- Las tablas que aparecen después de abrir un diario se ajustan al ancho disponible. Se actualiza su formato cuando cambian las filas y se corrigen las etiquetas entre grupos de filas.
+- Mantener Enter o Espacio presionado en los controles personalizados ya no repite la acción. Se respetan los campos editables y los controles deshabilitados.
+- Nueva prueba en Chrome a cinco anchos de ventana y corrección del auditor de Sealed Ink en Windows.
+
 ## 2.79.0 - Sealed Ink 2.0
 - Tokens de diseño en `styles/sealed-ink-tokens.css`. La paleta repetida de Sealed Ink apunta a ellos. Preferencias locales de densidad, tamaño de texto, contraste alto, costes visibles, técnicas bloqueadas, retrato y descripciones, con un botón para restablecer el aspecto sin perder favoritos.
 - La ficha muestra una franja de estado: grado, técnica, EM pendiente o reservada, reserva de curación, rendimiento reducido, zona, agotamiento y dominio. Cada chip lleva icono, texto y descripción.

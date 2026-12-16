@@ -20785,7 +20785,11 @@ function inkTables(app, element) {
       requestAnimationFrame(() => {
         queued = false;
         if (app._jjkInkObserver !== observer) return;
-        if (root.isConnected) markInkTables(root);
+        if (root.isConnected) {
+          markInkTables(root);
+          // A journal may have had no tables at all when the render hook ran.
+          if (app._jjkFitRoot !== root && root.querySelector(".jjk-ink-table")) fitTablesIn(app, root);
+        }
         else disconnectInkTables(app);
       });
     });
@@ -20804,7 +20808,8 @@ Hooks.on("closeApplication", disconnectInkTables);
 Hooks.on("closeApplicationV2", disconnectInkTables);
 function markInkTables(root) {
   for (const table of root.querySelectorAll("table")) {
-    if (table.closest(".jjk5e-ui") || table.classList.contains("jjk-ink-table")) continue;
+    if (table.closest(".jjk5e-ui, [contenteditable=true], prose-mirror, .editor-content.editable, textarea") || table.isContentEditable) continue;
+    table.classList.remove?.("jjk-ink-roll", "jjk-ink-keyed");
     table.classList.add("jjk-ink-table");
     // A first column of dice ranges (1, 2–3, 01–05…) marks a lookup table: rows get the hover cue.
     const cells = [...table.querySelectorAll("tbody tr > td:first-child")].map((td) => td.textContent.trim());
@@ -20885,8 +20890,9 @@ function keyboardActions(root) {
     // A real control (button, link, field) handles its own keys, even inside a clickable row.
     if (ev.target?.closest?.("button, a[href], input, select, textarea") && ev.target !== ev.target.closest?.(KEY_CLICKABLE)) return;
     const el = ev.target?.closest?.(KEY_CLICKABLE);
-    if (!el || !root.contains(el)) return;
+    if (!el || !root.contains(el) || ev.target.isContentEditable) return;
     ev.preventDefault(); ev.stopPropagation();
+    if (ev.repeat || el.matches('[aria-disabled="true"], [disabled]')) return;
     el.click();
   });
 }
@@ -20923,7 +20929,7 @@ function tableHeads(table) {
 /** Wrap a table in a sized scroll container and label its cells so the stacked view can show the column name. */
 function fitTable(table) {
   // Never touch a table being edited: the wrapper or the labels would be saved into the document.
-  if (table.closest("[contenteditable=true], prose-mirror, .editor-content.editable, textarea")) return false;
+  if (table.isContentEditable || table.closest("[contenteditable=true], prose-mirror, .editor-content.editable, textarea")) return false;
   let wrap = table.parentElement;
   if (!wrap?.classList?.contains("jjk-table-wrap")) {
     wrap = document.createElement("div");
@@ -20934,9 +20940,15 @@ function fitTable(table) {
   const { headerRows, heads } = tableHeads(table);
   let cols = heads.length;
   const spans=[];
+  let section;
   let index=0;
   for (const tr of table.rows ?? []) {
     if (headerRows.has(tr)) continue;
+    // A rowspan of zero ends with its own row group.
+    if (section !== tr.parentElement) {
+      section = tr.parentElement;
+      spans.length = 0;
+    }
     let col = 0;
     for (const cell of tr.cells) {
       while (spans[col]>index) col++;
