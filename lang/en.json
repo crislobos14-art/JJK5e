@@ -1852,6 +1852,10 @@
       "MidiFlanking": "Midi-QOL already has Flanking on: its rule is used and the JJK one is skipped."
     },
     "RCT": {
+      "SelfHeal": "Heal myself with RCT",
+      "Choose": "How much CE? Choose 1 to {max}. Each unit spends {per} pool points and restores up to {per} HP.",
+      "Unavailable": "Cannot heal now. Check missing HP, healing pool, CE and healing restrictions.",
+      "Restored": "{name} recovers {hp} HP with RCT.",
       "Already": "{name} already has the Reverse Cursed Technique.",
       "ByGM": "granted by the GM",
       "Grant": "Grant RCT",

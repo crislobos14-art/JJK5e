@@ -1851,7 +1851,7 @@ function availableDamageReactions(actor) {
   return [...actor.items].flatMap(item => [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))]
     .filter(activity => {
       if (!isDamageReaction(activity) || activity.canUse === false || activity.isHidden || typeof activity.use !== "function") return false;
-      if (activity.id === "xn3NjuJcSAg2sDW9" && poolValue(item) < 10) return false;
+      if (activity.id === "xn3NjuJcSAg2sDW9" && rctTreatmentLimit(actor) < 1) return false;
       if (activity.id === "sZQ9cxbXdyslRPl6" && characterLevel(actor) < 11) return false;
       return actionGate(actor, activity) && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE") });
     }));
@@ -2180,6 +2180,7 @@ function registerActivityHooks() {
   onHook("dnd5e.preUseActivity", (activity, usageConfig, dialog, messageConfig) => {
     const specialActor = activity.actor ?? activity.item?.actor;
     const specialFlags = activity.item?.flags?.jjk5e;
+    if (specialActor && poolHealActivity(activity)) prepareRCTUse(specialActor,activity);
     const allyKey = specialFlags?.allyAlterations?.[activity.id] ??
       (activity.id==="V261YUqIxwMbjWdt" && specialFlags?.technique==="Idle Transfiguration" ? "smell" : null);
     const creativeKey = specialFlags?.creativeActions?.[activity.id];
@@ -2477,6 +2478,10 @@ function registerActivityHooks() {
       ? cePostCost(activity, usageConfig, results?.message) : activityEnergyProfile(actor, activity, usageConfig).cost) : 0;
     if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
         !(await payActivityCE(actor, activity, usageConfig, vocalStrain))) return;
+    if (poolHealActivity(activity)) {
+      try { await finishRCTHealth(actor,activity,usageConfig); }
+      catch (err) { reportError("RCT self healing",err); }
+    }
     // The fusion spends its creatures only after the CE was paid; if it cannot, the CE comes back.
     if (fusion && !(await spendSoulFusion(actor, activity).catch((err) => { reportError("soul multiplicity", err); return 0; }))) {
       if (paid > 0) await spendCE(actor, -paid, item.name);
@@ -4483,6 +4488,11 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
+  if (actor && poolHealActivity(activity) && rctNativeOwner(activity,actor) &&
+      (!rctMissingHP(actor) || 1+Number(usageConfig?.scaling??0)>rctTreatmentLimit(actor))) {
+    ui.notifications.warn(t("RCT.Unavailable"));
+    return false;
+  }
   if (!nailGateV6(actor,activity) || !sixGateV6(actor,activity,usageConfig)) return false;
   if (activity?.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity) &&
@@ -5536,7 +5546,10 @@ function panelHTML(actor, tab = "combat") {
       </div>
       ${ro ? `<p class="jjk-note">${RO_ROWS[ro]}</p>` : ""}</fieldset>`}`;
 
-  const body = `<fieldset><legend>${t("Soul.Awareness")}</legend>
+  const healingPool=rctPoolOf(actor);
+  const body = `${healingPool ? `<fieldset><legend>RCT · ${esc(rctSourceLabel(actor))}</legend>
+      <div class="jjk-row"><strong class="jjk-num">${esc(rctReadout(actor,healingPool))}</strong>
+      ${pbtn("healRCTHP","fas fa-heart-pulse",t("RCT.SelfHeal"))}</div></fieldset>` : ""}<fieldset><legend>${t("Soul.Awareness")}</legend>
       <div class="jjk-row">${gm ? pbtn("soulDown", "", "−") : ""}<strong class="jjk-num">${soul}</strong>${gm ? pbtn("soulUp", "", "+") : ""}</div>
       ${soul ? `<ul class="jjk-list">${soulList}</ul>` : ""}</fieldset>
     <fieldset><legend>${t("Soul.Name")}</legend>
@@ -5730,6 +5743,7 @@ const PANEL_ACTIONS = {
   },
   corruptionParanoia: (actor) => rollCorruptionParanoia(actor),
   corruptionDirection: (actor) => rollCorruptionDirection(actor),
+  healRCTHP: (actor) => promptRCTHealth(actor),
   soulRCT: (actor) => healSoulWithRCT(actor),
   limbRCT: (actor) => healLimbWithRCT(actor),
   techniqueBuilder: (actor) => techniqueBuilder(actor),
@@ -6007,12 +6021,33 @@ function supportSpecialistLevel(actor) {
 }
 /** Healing per CE and pool multipliers: Support Specialist tiers and the Reverse Cursed Master boon. */
 function rctStrengthOf(actor) {
+  const level = supportSpecialistLevel(actor);
+  const support = level >= 5 && !!findItemByName(actor, "Reverse Cursed Technique");
   return rctStrength({
-    supportSpecialist: supportSpecialistLevel(actor) >= 5 && !!findItemByName(actor, "Reverse Cursed Technique"),
-    understanding: !!findItemByName(actor, "Reverse Technique Understanding"),
-    mastered: !!findItemByName(actor, "Mastered Reverse Technique"),
+    supportSpecialist: support,
+    understanding: support && level >= 10 && !!findItemByName(actor, "Reverse Technique Understanding"),
+    mastered: support && level >= 17 && !!findItemByName(actor, "Mastered Reverse Technique"),
     master: !!findItemByName(actor, "Reverse Cursed Master")
   });
+}
+function rctSourceLabel(actor) {
+  const ledger = readLedger(actor.flags?.[MODULE_ID]);
+  const sources = [];
+  if (actor.getFlag(MODULE_ID,"rctUnlocked") || ledger.events.some(e=>e.kind==="rct" && e.delta>0) ||
+      ledger.folded.includes("rct:"+actor.id)) sources.push("Breakthrough");
+  if (supportSpecialistLevel(actor)>=5 && findItemByName(actor,"Reverse Cursed Technique")) sources.push("Support Specialist");
+  if (hasReverseEnergyPact(actor)) sources.push(qol("Heavenly Pact","Pacto celestial"));
+  return sources.join(" + ") || qol("RCT · unspecified source","RCT · origen sin registrar");
+}
+function rctCapacity(actor, pool) {
+  const raw=pool?.system?.uses?.max;
+  if (raw !== "" && raw != null && Number.isFinite(Number(raw))) return Math.max(0,Number(raw));
+  const strength=rctStrengthOf(actor), mod=Math.max(0,ceMod(actor));
+  return rctPoolMax(characterLevel(actor),mod)*(strength.ceTimes?mod:1)*strength.factor;
+}
+function rctReadout(actor,pool) {
+  const max=rctCapacity(actor,pool);
+  return Math.max(0,max-(Number(pool.system.uses?.spent)||0))+"/"+max+" · "+rctHealPerCE(actor)+qol(" HP/CE"," PG/EM");
 }
 const rctHealPerCE = (actor) => rctStrengthOf(actor).perCE;
 
@@ -6093,9 +6128,83 @@ function soulTreatmentReady268(actor) {
 function rctTreatmentLimit(actor) {
   const uses = rctPoolOf(actor)?.system?.uses;
   const per = rctHealPerCE(actor);
-  const cap = Number(uses?.max), spent = Number(uses?.spent ?? 0);
+  if (!uses) return 0;
+  const cap = rctCapacity(actor,rctPoolOf(actor)), spent = Number(uses.spent ?? 0);
   if (![cap,spent].every(Number.isSafeInteger) || spent < 0 || spent >= cap || !Number.isFinite(per) || per <= 0) return 0;
   return Math.min(Math.floor((cap - spent) / per), Math.max(1, ceMod(actor)));
+}
+
+function rctMissingHP(actor) {
+  const hp = actor?.system?.attributes?.hp;
+  if (!actor?.isOwner || !hp || healingProhibited(actor) || isCursedSpiritBeing(actor)) return 0;
+  const missing = healthMax262(hp) - Number(hp.value);
+  return Number.isFinite(missing) ? Math.max(0,missing) : 0;
+}
+async function restoreRCTHP(actor, pool, amount) {
+  const value = Math.min(amount,rctMissingHP(actor));
+  if (!(value>0) || !Number.isFinite(value)) return 0;
+  const before=Number(actor.system.attributes.hp.value);
+  const options={jjk5eHealingItemUuid:pool.uuid};
+  // Use the system pipeline so that saving throws and healing restrictions still run.
+  if (typeof actor.applyDamage==="function") await actor.applyDamage([{type:"healing",value}],options);
+  else await actor.update({"system.attributes.hp.value":before+value},options);
+  return Math.max(0,Number(actor.system.attributes.hp.value)-before);
+}
+function poolHealActivity(activity) {
+  return activity?.type==="heal" && RCT_POOL_ACTIVITIES.includes(activity.id) &&
+    baseName(activity.item)==="Reverse Cursed Technique (Healing Pool)";
+}
+function rctTouchSelected(actor, activity) {
+  if (activity.id!==RCT_POOL_ACTIVITIES[0] ||
+      !(rctStrengthOf(actor).ceTimes || findItemByName(actor,"Reverse Technique Prodigy"))) return false;
+  return [...(game.user.targets??[])].some(token=>token.actor?.uuid && token.actor.uuid!==actor.uuid);
+}
+// Configure the temporary activity before dnd5e builds its card and Midi picks a recipient.
+function prepareRCTUse(actor,activity) {
+  const embedded=actor.items?.get?.(activity.item?.id);
+  if (!embedded || embedded===activity.item || typeof activity.updateSource!=="function") return;
+  const touch=rctTouchSelected(actor,activity);
+  const amount=String(rctHealPerCE(actor));
+  const patch={"target.override":true,"target.affects.type":touch?"creature":"self",
+    "target.affects.count":"1","range.override":true,"range.units":touch?"touch":"self",
+    "healing.bonus":amount,"healing.scaling.formula":amount};
+  const targets=activity.consumption?.targets;
+  if (Array.isArray(targets) && targets.some(x=>x.type==="itemUses")) {
+    patch["consumption.targets"]=targets.map(x=>x.type==="itemUses"
+      ? {...x,value:amount,scaling:{...x.scaling,mode:"amount",formula:amount}} : x);
+  }
+  updateOutputActivity(actor,activity,patch);
+}
+function rctNativeOwner(activity, actor) {
+  if (!poolHealActivity(activity) || !setting("selfHealAuto")) return false;
+  if (midiActive() && !["none",false].includes(midiConfig()?.autoApplyDamage)) return false;
+  if (activity.id===RCT_POOL_ACTIVITIES[1] || activity.target?.affects?.type==="self") return true;
+  // A touch-capable healer can intentionally use the card on someone else.
+  if (activity.target?.affects?.type==="creature" && activity.range?.units==="touch") return false;
+  return !rctTouchSelected(actor,activity);
+}
+async function finishRCTHealth(actor,activity,usage) {
+  if (!actor?.isOwner || !rctNativeOwner(activity,actor) || usage?.consume===false ||
+      usage?.consume?.resources===false || usage?.consume?.itemUses===false) return;
+  const units=1+Number(usage?.scaling??0);
+  if (!Number.isSafeInteger(units) || units<1 || units>Math.max(1,ceMod(actor))) return;
+  await restoreRCTHP(actor,activity.item,rctHealPerCE(actor)*units);
+}
+const rctHealthDialogs=new WeakSet();
+async function promptRCTHealth(actor) {
+  if (!actor?.isOwner || rctHealthDialogs.has(actor)) return false;
+  rctHealthDialogs.add(actor);
+  try {
+    const per=rctHealPerCE(actor);
+    const max=Math.min(rctTreatmentLimit(actor),Math.ceil(rctMissingHP(actor)/per));
+    if (!max || techniqueIncapacitated(actor)) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
+    const units=Number(await promptNumber(t("RCT.SelfHeal"),t("RCT.Choose",{max,per}),1));
+    if (!Number.isSafeInteger(units) || units<1 || units>max) return false;
+    const healed=await requestBodyTreatment(actor,"hp",units);
+    if (healed===false) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
+    if (healed>0) await chat(actor,"<p>"+esc(t("RCT.Restored",{name:actor.name,hp:healed}))+"</p>");
+    return healed;
+  } finally { rctHealthDialogs.delete(actor); }
 }
 
 async function commitBodyTreatment(actor, treatment, units) {
@@ -6108,21 +6217,28 @@ async function commitBodyTreatment(actor, treatment, units) {
     const limbStatus = limb && actor.getFlag(MODULE_ID, "limbs")?.[limb.key];
     const per = rctHealPerCE(actor);
     const limbHP = limbStatus === "lost" ? 20 : 10;
-    if (treatment === "soul") {
+    if (treatment === "hp") {
+      if (techniqueIncapacitated(actor) || units>Math.ceil(rctMissingHP(actor)/per)) return false;
+    } else if (treatment === "soul") {
       if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
     } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
-    const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U" };
+    const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U", type:"heal", activation:{type:"bonus"} };
+    if (treatment==="hp" && !actionGate(actor,activity)) return false;
     const profile = activityEnergyProfile(actor, activity, { scaling: units - 1 });
     if (!(profile.cost > 0) || !validActivityCE(actor, activity, { scaling: units - 1 })) return false;
     const spent = Number(pool.system.uses.spent) || 0;
-    if (!(await doSpendCE(actor, profile.cost, t("Soul.HealRCT"), { exact: true }))) return false;
+    const label=t(treatment==="hp"?"RCT.SelfHeal":"Soul.HealRCT");
+    if (!(await doSpendCE(actor, profile.cost, label, { exact: true }))) return false;
+    let restored=0;
     let poolDebited = false;
     try {
       // The pool loses the healing used: a limb costs its own hit points even when the CE would heal more.
-      const used = limb ? limbHP : Math.min(injury.total, per * units);
+      const used = treatment==="hp" ? per*units : limb ? limbHP : Math.min(injury.total, per * units);
       await pool.update({ "system.uses.spent": spent + used });
       poolDebited = true;
-      if (limb) {
+      if (treatment==="hp") {
+        restored=await restoreRCTHP(actor,pool,used);
+      } else if (limb) {
         const effect = kindEffect(actor, "limb:" + limb.key);
         const before = actor.getFlag(MODULE_ID, "limbs");
         await actor.setFlag(MODULE_ID, "limbs", {...before, [limb.key]:"ok"});
@@ -6142,11 +6258,16 @@ async function commitBodyTreatment(actor, treatment, units) {
       try {
         if (poolDebited) await pool.update({ "system.uses.spent": spent });
       } finally {
-        await doSpendCE(actor, -profile.cost, t("Soul.HealRCT"), { exact: true });
+        await doSpendCE(actor, -profile.cost, label, { exact: true });
       }
       throw err;
     }
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
+    if (treatment==="hp") {
+      if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
+      recordTurnActivity(activity,{});
+      return restored;
+    }
     return limb ? limbHP : Math.min(injury.total, per * units);
   });
 }
@@ -8455,7 +8576,7 @@ Hooks.once("ready", async () => {
   });
   Hooks.on("deleteItem", (item, options, userId) => {
     if (userId === game.user.id && item.actor && item.type === "equipment") syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
-    if (userId === game.user.id && item.actor && (item.flags?.jjk5e?.ceMaxBonus || item.flags?.jjk5e?.cePool || RCT_STRENGTH_ITEMS.test(baseName(item)))) applyScaling(item.actor);
+    if (userId === game.user.id && item.actor && (item.flags?.jjk5e?.ceMaxBonus || item.flags?.jjk5e?.cePool || RCT_STRENGTH_ITEMS.test(baseName(item)) || (item.type==="class" && item.system?.identifier==="support-specialist"))) applyScaling(item.actor);
     refreshPanels(item.actor);
   });
   Hooks.on("updateItem", (item, changes, options, userId) => {
@@ -8463,7 +8584,7 @@ Hooks.once("ready", async () => {
     if (userId === game.user.id && item.actor && isDefensive(item) && changes?.system && "equipped" in changes.system) syncDefensive(item.actor);
     // A Support Specialist level edited by hand changes the RCT tier (pool, healing per CE, Medicine).
     if (userId === game.user.id && item.actor && item.type === "class" && item.system?.identifier === "support-specialist"
-      && changes?.system && "levels" in changes.system) applyScaling(item.actor);
+      && (changes?.system?.levels !== undefined || changes?.["system.levels"] !== undefined)) applyScaling(item.actor);
     if (userId === game.user.id && item.actor && item.type === "equipment" && changes?.system && ("equipped" in changes.system || "type" in changes.system)) {
       syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     }
@@ -11860,7 +11981,7 @@ function dashCard274(a,tab) {
     case "effects": {
       const rct=rctPoolOf(a)?.system?.uses;
       const resources=Object.values(a.system?.resources??{}).filter(r=>r?.label).map(r=>r.label+" · "+r.value+" / "+r.max);
-      if (rct) resources.push("RCT · "+(rct.value??(Number(rct.max)-Number(rct.spent??0)))+" / "+rct.max);
+      if (rct) resources.push(rctSourceLabel(a)+" · "+rctReadout(a,rctPoolOf(a)));
       body=stats+list(resources)+list([...new Set([...effects.map(e=>e.name),...(a.statuses??[])])]);
       actions+=btn("hpDown","−1 "+t("Tools.HP"))+btn("hpUp","+1 "+t("Tools.HP"));
       if(pool) actions+=btn("ceDown","−1 "+t("CE.Short"))+btn("ceUp","+1 "+t("CE.Short"));
@@ -12534,7 +12655,7 @@ Hooks.once("ready", () => {
     const activity = data?.subject;
     if (activity?.type !== "heal" || activity.target?.affects?.type !== "self" || !activity.item?.flags?.jjk5e) return;
     const actor = activity.actor ?? activity.item?.actor;
-    if (!actor?.isOwner || midiActive() || !setting("selfHealAuto")) return;
+    if (!actor?.isOwner || midiActive() || !setting("selfHealAuto") || poolHealActivity(activity)) return;
     const damages = [rolls].flat().filter(Boolean).map((r) => ({ value: Number(r.total) || 0, type: r.options?.type ?? "healing" }));
     if (damages.some((d) => d.value > 0)) {
       actor.applyDamage(damages, { jjk5eHealingItemUuid: activity.item.uuid }).catch((err) => reportError("self heal", err));
@@ -15609,7 +15730,7 @@ function breakthroughView(actor) {
   const owned = actor.items.map((i) => baseName(i));
   const ceScore = Number(actor.system?.abilities?.[ceAbility(actor)]?.value) || 0;
   return { ledger, total, bf: blackFlashCount(ledger), zone, stacks, crit, bfTarget, chance: pCrit * pBF, pool,
-    poolMax: Number(pool?.system?.uses?.max) || rctPoolMax(characterLevel(actor), ceMod(actor)),
+    poolMax: rctCapacity(actor,pool),
     rct: hasCompleteRCT(actor) ? "awakened" : actor.getFlag(MODULE_ID, "cursedPhysiology") ? "physiology"
       : rctAwakeningPath({ heavenlyOnly: isHeavenlyOnly(actor), cursedSpirit: isCursedSpiritPC(actor) }) === "none" ? "unavailable" : "dormant",
     tiers: understandingStatus({ total, ceScore, owned }),
@@ -15667,7 +15788,7 @@ function makeBreakthroughManagerClass() {
           ${stat(t("Breakthrough.BFRange"), `${v.bfTarget}–20`)}
           ${stat(t("Breakthrough.Chance"), `${(v.chance * 100).toFixed(1)} %`, t("Breakthrough.ChanceHint"))}
           ${stat(t("Zone.Name"), v.zone ? `×${v.stacks}` : "—", v.zone ? t("Breakthrough.SecondsLeft", { n: left }) : "")}
-          ${stat(t("Breakthrough.RCTState"), t(`Breakthrough.RCTStatus.${v.rct}`), v.pool ? `${poolValue(v.pool)}/${poolMax(v.pool)} (${t("Breakthrough.PoolRule", { n: v.poolMax })})` : "")}
+          ${stat(t("Breakthrough.RCTState"), v.rct === "awakened" ? esc(rctSourceLabel(a)) : t(`Breakthrough.RCTStatus.${v.rct}`), v.pool ? esc(rctReadout(a,v.pool)) : "")}
         </div>
         <h3>${t("Breakthrough.Understanding")}</h3><ul class="jjk-bt-tiers">${v.tiers.map(tier).join("")}</ul>
         <h3>${t("Breakthrough.History")}</h3>
@@ -17727,6 +17848,9 @@ async function grantByName(actor, packName, name) {
   const doc = await packDocByName(packName, name);
   if (!doc) return null;
   const data = game.items?.fromCompendium ? game.items.fromCompendium(doc) : doc.toObject();
+  if (name === "Reverse Cursed Technique" && supportSpecialistLevel(actor)<5) {
+    for (const e of data.effects ?? []) if (effChanges(e).some(c=>c.key==="system.skills.med.value")) e.disabled=true;
+  }
   return (await actor.createEmbeddedDocuments("Item", [data]))?.[0] ?? null;
 }
 
@@ -17764,7 +17888,7 @@ async function syncReverseEnergyPact(actor) {
   const feats = ["Cursed Technique Reversal", "Reverse Cursed Technique Output"];
   for (const name of classFeatures) await grantByName(actor, "jjk5e-class-features", name);
   for (const name of feats) await grantByName(actor, "jjk5e-feats", name);
-  if (hasCompleteRCT(actor)) await syncReversals(actor);
+  if (hasCompleteRCT(actor)) { await syncRCTStrength(actor); await syncReversals(actor); }
   return hasCompleteRCT(actor);
 }
 
@@ -17791,6 +17915,7 @@ async function unlockRCT(actor, reason = "") {
     await grantByName(actor, "jjk5e-class-features", n);
     if(!findItemByName(actor,n))return false;
   }
+  await syncRCTStrength(actor);
   await actor.setFlag(MODULE_ID, "rctUnlocked", true);
   await chat(actor, `<p><i class="fas fa-heart-pulse"></i> <strong>${t("RCT.Unlocked", { name: esc(actor.name) })}</strong>`
     + `${reason ? ` <em>(${esc(reason)})</em>` : ""}</p><p>${t("RCT.UnlockedHint")}</p>`);
@@ -24598,7 +24723,7 @@ function bloodPlayerV6(actor,act) {
 }
 const postedUses237=new Set();
 function firstUse237(actor,act,message) {
-  if (!message?.uuid || !actor?.uuid || !act?.item?.flags?.jjk5e?.technique || !act.id) return true;
+  if (!message?.uuid || !actor?.uuid || (!act?.item?.flags?.jjk5e?.technique && !poolHealActivity(act)) || !act.id) return true;
   const key=JSON.stringify([actor.uuid,act.item.uuid??act.item.id,act.id,message.uuid]);
   if (postedUses237.has(key)) return false;
   postedUses237.add(key);
