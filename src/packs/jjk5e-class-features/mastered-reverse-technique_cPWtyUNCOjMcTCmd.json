@@ -49,7 +49,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "93a2b9d89d"
+   "rev": "839d87d276",
+   "automationNotes": "Healing pool doubled, 35 HP per CE and two free RCT uses per turn.",
+   "automation": "automated"
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

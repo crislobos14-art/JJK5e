@@ -1852,6 +1852,7 @@
       "MidiFlanking": "Midi-QOL ya tiene Flanquear activo: se usa su regla y la de JJK se omite."
     },
     "RCT": {
+      "OutputPool": "No queda suficiente en la reserva de RCT: quedan {left}, se necesitan {need}.",
       "SelfHeal": "Curarme con RCT",
       "Choose": "¿Cuánta EM quieres usar? De 1 a {max}. Cada unidad consume {per} puntos de la reserva y recupera hasta {per} PG.",
       "Unavailable": "No se pudo aplicar la cura. Revisa los PG que faltan, la reserva, la EM y las restricciones de curación.",

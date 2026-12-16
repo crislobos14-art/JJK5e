@@ -49,7 +49,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "400f422e73"
+   "rev": "8ce46f3fe9",
+   "automationNotes": "Healing pool multiplied by the CE modifier again, 30 HP per CE, one free RCT use per turn and healing by touch (target the creature). Radiant damage against Monstrosities, Undead and Cursed Spirits: apply by hand.",
+   "automation": "partial"
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",
