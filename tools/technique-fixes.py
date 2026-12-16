@@ -9349,6 +9349,40 @@ def fire_of_the_heart_pulse(S):
 TECHNIQUES["_fire-of-the-heart-pulse"] = fire_of_the_heart_pulse
 
 
+def hardest_twelve_review(S):
+    """2.80.0 review of the twelve hardest techniques against their manual text."""
+    # Ten Shadows · Light Manipulation: the inverted summon stays incapacitated until the END of the caster's NEXT turn.
+    # DAE's turnEndSource ended it at the end of the current turn; the module now expires it from the caster's turn.
+    light = S.get("Light Manipulation", technique="Ten Shadows")
+    for effect in light["effects"]:
+        if effect["_id"] == "MBG1RGiFimhYF2gC":
+            effect["flags"].pop("dae", None)
+            effect["flags"]["jjk5e"]["originTurnEnd"] = True
+            effect["duration"] = {"rounds": 2}
+    # Dark and Light · Laser Light Techniques: "additional CE up to your CE modifier" (dnd5e's max is the scaling
+    # VALUE, base 1, so the cap is 1 + modifier). From 6th level only.
+    lights = S.get("Light Techniques", technique="Dark and Light")
+    for aid in ("DoKKYxnV31QiXUSk", "dVjIsbJKfQ0R0yOC", "OtKbgunrTjifi2uE"):
+        lights["system"]["activities"][aid]["consumption"]["scaling"]["max"] = "1 + floor(min(@details.level, 6) / 6) * max(0, @jjk.cemod)"
+    # Antigravity System · Lasting Field: additional CE up to the modifier from 11th level, same 1 + modifier cap.
+    field = S.get("Antigravity", technique="Antigravity System")
+    field["system"]["activities"]["MMpYKCffDsrJ2Qfk"]["consumption"]["scaling"]["max"] = "1 + max(0, @jjk.cemod * floor(min(@details.level, 11) / 11))"
+    # Mythical Beast Amber · Lightning Armor: damage reduction equals the CE modifier of the chosen CE ability.
+    amber = S.get("Mythical Beast Amber Release", technique="Mythical Beast Amber")
+    for effect in amber["effects"]:
+        for change in effect.get("changes", []):
+            if change["key"] == "flags.midi-qol.DR.all":
+                change["value"] = "@jjk.cemod"
+    # Faceless God · Face of Wisdom lasts 2 minutes: 20 combat rounds as well as 120 seconds.
+    wisdom = S.get("Face of Wisdom", technique="Faceless God")
+    for effect in wisdom["effects"]:
+        if effect["flags"].get("jjk5e", {}).get("faceOfWisdom"):
+            effect["duration"] = {"rounds": 20, "seconds": 120}
+
+
+TECHNIQUES["_hardest-twelve-review"] = hardest_twelve_review
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

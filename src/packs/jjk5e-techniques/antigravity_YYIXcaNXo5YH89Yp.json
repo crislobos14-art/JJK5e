@@ -31,7 +31,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "max(0, @jjk.cemod * floor(min(@details.level, 11) / 11))"
+      "max": "1 + max(0, @jjk.cemod * floor(min(@details.level, 11) / 11))"
      },
      "spellSlot": false
     },
@@ -330,7 +330,7 @@
    },
    "automationNotes": "Lasting Field scales this cast. With Boosted System, targets whose Dexterity score is below the caster's CE save DC automatically fail the field's Dexterity save. The GM handles fixed objects, targets, elevation, collisions and falls. Resolve Disorienting Gravity and Nauseating Gravity through their existing activities.",
    "automation": "partial",
-   "rev": "142bc3a84a",
+   "rev": "247f383b42",
    "ceSteps": {
     "MMpYKCffDsrJ2Qfk": 1
    },

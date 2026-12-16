@@ -1,4 +1,11 @@
 # Changelog
+## 2.80.0 - Las doce técnicas más difíciles
+- Revisión contra el texto de la técnica de Ten Shadows, Idle Transfiguration, Mythical Beast Amber, Limitless, Shadow Killer, Faceless God, Dark and Light, Antigravity System, Vengeful Spirit Manipulation, Black Box, Blazing Courage y Auspicious Beast Summon: costes, escalado, dados, salvaciones, áreas, duraciones, estados e invocaciones. Detalle en `docs/DOCE_TECNICAS_V6.md`.
+- Summon Dispelling (Light Manipulation) mantiene la invocación incapacitada hasta el final del siguiente turno de quien la lanza. Antes terminaba al final del turno actual.
+- Laser Light Techniques (Dark and Light) y Lasting Field (Antigravity System) permiten gastar EM adicional hasta el modificador de EM. Antes el límite era una menos.
+- Lightning Armor (Mythical Beast Amber) reduce el daño según el modificador de la característica de EM elegida.
+- Face of Wisdom (Faceless God) dura 20 rondas en combate además de 2 minutos de tiempo.
+- Actualiza la automatización de los objetos ya importados para recibir los cambios. Prueba en Foundry en vivo pendiente.
 ## 2.79.1 - Sealed Ink · Botones, íconos y tablas adaptativas
 - En ventanas de hasta 520 px, las acciones de Hechizos se agrupan debajo de la descripción. Se centran los controles de energía maldita, favoritos y orden.
 - Las tablas que aparecen después de abrir un diario se ajustan al ancho disponible. Se actualiza su formato cuando cambian las filas y se corrigen las etiquetas entre grupos de filas.

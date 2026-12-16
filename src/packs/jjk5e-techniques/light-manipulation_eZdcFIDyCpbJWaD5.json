@@ -304,7 +304,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "c0b47656f9",
+   "rev": "e7dad7a31e",
    "activityMinLevel": {
     "fgxXZQ4ZSv8P6Qef": 11
    },
@@ -406,16 +406,12 @@
     }
    ],
    "duration": {
-    "rounds": 1
+    "rounds": 2
    },
    "flags": {
     "jjk5e": {
-     "technique": "Ten Shadows"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnEndSource"
-     ]
+     "technique": "Ten Shadows",
+     "originTurnEnd": true
     }
    },
    "_key": "!items.effects!eZdcFIDyCpbJWaD5.MBG1RGiFimhYF2gC"
