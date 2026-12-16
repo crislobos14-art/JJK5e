@@ -281,6 +281,7 @@ async function importAll() {
   for (const entry of manifest) {
     const data = toWorldUuids(applyDataLanguage(await fetchJSON(entry.file), entry.name, langData));
     const collectionId = `world.${entry.name}`;
+    for (const key of choiceDocCache.keys()) if (key.startsWith(`Compendium.${collectionId}.`)) choiceDocCache.delete(key);
     let pack = game.packs.get(collectionId);
     if (!pack) {
       pack = await CompendiumCollection.createCompendium({
@@ -3099,8 +3100,7 @@ function missingPrereqs(actor, item) {
   for (const group of pre.features ?? []) {
     if (!group.some((n) => names.has(normName(n)))) missing.push(group.join(t("Feats.Or")));
   }
-  const techs = new Set([actor.getFlag(MODULE_ID, "technique"), ...actor.items.map((i) => i.flags?.jjk5e?.technique)]
-    .filter(Boolean).map(normName));
+  const techs = actorTechniques(actor);
   for (const group of pre.techniques ?? []) {
     if (!group.some((n) => techs.has(normName(n)))) missing.push(group.join(t("Feats.Or")));
   }
@@ -16768,7 +16768,7 @@ Hooks.once("ready", () => {
 
 /** Techniques of the actor (chosen flag + technique items). */
 function actorTechniques(actor) {
-  return new Set([actor?.getFlag?.(MODULE_ID, "technique"), ...[...(actor?.items ?? [])].map((i) => i.flags?.jjk5e?.technique)]
+  return new Set([actor?.getFlag?.(MODULE_ID, "technique"), ...[...(actor?.items ?? [])].flatMap((i) => [i.flags?.jjk5e?.techniqueRoot, i.flags?.jjk5e?.technique])]
     .filter(Boolean).map(normName));
 }
 
@@ -16782,10 +16782,16 @@ function featFitsTechnique(actor, doc) {
 
 const choiceDocCache = new Map();
 async function choiceDoc(uuid) {
-  if (!choiceDocCache.has(uuid)) choiceDocCache.set(uuid, fromUuid(uuid).catch(() => null));
-  return choiceDocCache.get(uuid);
+  if (!uuid) return null;
+  if (!choiceDocCache.has(uuid)) choiceDocCache.set(uuid, Promise.resolve().then(() => fromUuid(uuid)).catch(() => null));
+  const pending = choiceDocCache.get(uuid);
+  const doc = await pending;
+  if (!doc && choiceDocCache.get(uuid) === pending) choiceDocCache.delete(uuid);
+  return doc;
 }
 
+const choiceDisplays = new WeakMap();
+const choiceRenders = new WeakMap();
 /** Item choice steps (background "Innate Technique Feat", class choices): hide technique feats of other techniques. */
 async function filterItemChoiceFlow(app, element) {
   const adv = app?.advancement;
@@ -16793,25 +16799,41 @@ async function filterItemChoiceFlow(app, element) {
   const actor = adv.actor;
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app.element);
   if (!root?.querySelectorAll) return;
+  const render = {};
+  choiceRenders.set(root, render);
+  root.querySelector(".jjk5e-choice-note")?.remove();
   const rows = [...root.querySelectorAll("li.item[data-uuid]")];
+  for (const li of rows) {
+    if (!choiceDisplays.has(li)) continue;
+    if (li.style.display === "none") li.style.display = choiceDisplays.get(li);
+    choiceDisplays.delete(li);
+  }
   if (!rows.length) return;
   let hidden = 0; let techFeats = 0;
   for (const li of rows) {
     const doc = await choiceDoc(li.dataset.uuid);
+    if (choiceRenders.get(root) !== render) return;
     if (!doc) continue;
     const own = doc.flags?.jjk5e?.forTechniques;
     if (!own?.length) continue;
     techFeats++;
     const checked = li.querySelector("dnd5e-checkbox")?.checked || li.querySelector("input[type=hidden]");
-    if (!checked && !featFitsTechnique(actor, doc)) { li.style.display = "none"; hidden++; }
+    if (!checked && !featFitsTechnique(actor, doc)) {
+      if (li.style.display !== "none") {
+        choiceDisplays.set(li, li.style.display);
+        li.style.display = "none";
+      }
+      hidden++;
+    }
   }
-  root.querySelector(".jjk5e-choice-note")?.remove();
   if (!techFeats || !hidden) return;
   const note = document.createElement("p");
   note.className = "hint jjk5e-choice-note";
   note.textContent = actorTechniques(actor).size ? t("Create.OnlyTechnique", { n: techFeats - hidden })
     : t("Create.NoTechniqueYet");
-  (root.querySelector(".items-section") ?? root.querySelector(".standard-form") ?? root).before(note);
+  const section = root.querySelector(".items-section") ?? root.querySelector(".standard-form");
+  if (section) section.before(note);
+  else root.prepend(note);
 }
 
 /** Ability Score Improvement step: an explicit "improve abilities" or "take a feat" choice. */
