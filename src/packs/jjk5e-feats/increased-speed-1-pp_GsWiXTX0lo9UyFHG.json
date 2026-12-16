@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "9c5f2836d4",
+   "rev": "615386c361",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "lx8yw4Z0aeOWOK1H",
    "name": "Increased Speed (Cursed Physiology)",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/increased-speed-1-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": false,

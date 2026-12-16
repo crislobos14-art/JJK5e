@@ -271,6 +271,12 @@ function waitForSpellTab(app, root, spells) {
  return true;
 }
 
+/** Sheet closed: drop a spell-tab observer still waiting for activation. */
+export function releaseSpellTab(app) {
+ pendingTab.get(app)?.observer.disconnect();
+ pendingTab.delete(app);
+}
+
 /** Read-only preview of a use (Sealed Ink 2.0). Built when first opened, rebuilt on each opening (targets change). */
 function previewToggle(actor, row, titleText) {
  const L = key => game.i18n.localize("JJK5E.SealedInk2.Preview." + key);

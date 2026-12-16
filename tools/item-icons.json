@@ -1010,5 +1010,49 @@
  "Mission Rewards (Taking Missions)": [
   "background",
   "fa-trophy"
+ ],
+ "CyC: Innate Techniques": [
+  "ce",
+  "fa-dice-d20"
+ ],
+ "CyC: CT Reversals": [
+  "ce",
+  "fa-arrows-rotate"
+ ],
+ "CyC: Feats & Character Options": [
+  "background",
+  "fa-feather-pointed"
+ ],
+ "CyC: Cursed Tools (1st Grade)": [
+  "tool",
+  "fa-dice"
+ ],
+ "CyC: Cursed Tools (2nd Grade)": [
+  "tool",
+  "fa-dice"
+ ],
+ "CyC: Cursed Tools (3rd Grade)": [
+  "tool",
+  "fa-dice"
+ ],
+ "CyC: Cursed Tools (4th Grade)": [
+  "tool",
+  "fa-dice"
+ ],
+ "CyC: Cursed Tools (Special Grade)": [
+  "tool",
+  "fa-dice"
+ ],
+ "CyC: Cursed Tools (Varies)": [
+  "tool",
+  "fa-dice"
+ ],
+ "Cursed Technique Reversals (All)": [
+  "ce",
+  "fa-arrows-rotate"
+ ],
+ "Transfigured Creature (base)": [
+  "curse",
+  "fa-hand"
  ]
 }

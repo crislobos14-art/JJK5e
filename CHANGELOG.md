@@ -1,4 +1,14 @@
 # Changelog
+## 2.81.2 - Revisión de Sealed Ink 2.0
+- Los 32 efectos que mostraban un icono genérico de Foundry usan el icono de su objeto. Las 10 tablas de tiradas y la criatura transfigurada base tienen sello propio.
+- La insignia de grado de la ficha, las pestañas del panel (Avisos, Combat HUD, DJ, Consulta) y las secciones de RCT, Reversals y almacenamiento del libro llevan icono.
+- Las esquinas superiores de redimensionado ya no tapan el botón de cerrar ni los botones de la cabecera.
+- Confirmar dote se bloquea mientras dnd5e aplica la dote, para no tomarla dos veces con un doble clic.
+- La tabla del DJ tiene altura máxima y su cabecera queda fija al desplazar.
+- Los números de creación y de recursos de combate usan la fuente del módulo (antes caían a Arial Narrow).
+- Gastar y Recuperar EM del espacio JJK usan el color de energía en la animación.
+- Menos trabajo por renderizado: la búsqueda de Consulta reutiliza el índice de compendios y la clasificación de ventanas guarda los nombres de clase de dnd5e. El observador de la pestaña de conjuros se libera al cerrar la ficha.
+- `tools/ui-qa` detecta botones sin icono en grupos con icono. Nueva prueba: ningún efecto, tabla o actor del compendio usa un icono genérico, y todo icono referenciado existe. Prueba en Foundry en vivo pendiente.
 ## 2.81.1 - Cotejo con los manuales
 - Cotejo de los compendios con JJK 5e V.6, Creeps and Curses V.3.1 y CT Reversals: texto de las descripciones, cobertura de entradas y mecánicas en todo el compendio. Resultado y pendientes en `docs/COTEJO_MANUALES.md`.
 - Nuevo `+3 Cursed Weapon` de Creeps and Curses (1st Grade), que completa la serie de armas malditas.

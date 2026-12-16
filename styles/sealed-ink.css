@@ -267,7 +267,7 @@
 .jjk-sealed-surface .jjk-creation-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--jjk-edge);padding-bottom:7px}
 .jjk-sealed-surface .jjk-creation-kicker,.jjk-sealed-surface .jjk-creation-score small,.jjk-sealed-surface .jjk-creation-summary dt{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--jjk-muted)}
 .jjk-sealed-surface .jjk-creation-lead h2{margin:3px 0;font-size:24px;line-height:1.05;text-transform:uppercase;color:var(--jjk-bone);border:0}
-.jjk-sealed-surface .jjk-creation-counter,.jjk-sealed-surface .jjk-creation-score strong{font-family:"Big Shoulders", "Arial Narrow", sans-serif;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.jjk-sealed-surface .jjk-creation-counter,.jjk-sealed-surface .jjk-creation-score strong{font-family:var(--jjk-si-font-display);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 .jjk-sealed-surface .jjk-creation-counter{font-size:36px;white-space:nowrap}
 .jjk-sealed-surface .jjk-creation-gm{color:var(--jjk-gold);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 .jjk-sealed-surface .jjk-creation-progress{width:100%;height:8px;accent-color:var(--jjk-energy);border:0;border-radius:0}
@@ -293,7 +293,7 @@
 .jjk-sealed-surface .jjk-combat-heading small,.jjk-sealed-surface .jjk-combat-resource small,.jjk-sealed-surface .jjk-combat-state small{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--jjk-muted)}
 .jjk-sealed-surface .jjk-combat-resources,.jjk-sealed-surface .jjk-combat-economy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
 .jjk-sealed-surface .jjk-combat-resource,.jjk-sealed-surface .jjk-combat-state{display:grid;gap:3px;padding:5px;border:1px solid var(--jjk-edge);background:var(--jjk-card);min-width:0}
-.jjk-sealed-surface .jjk-combat-resource strong{font-family:"Big Shoulders","Arial Narrow",sans-serif;font-size:26px;font-variant-numeric:tabular-nums}
+.jjk-sealed-surface .jjk-combat-resource strong{font-family:var(--jjk-si-font-display);font-size:26px;font-variant-numeric:tabular-nums}
 .jjk-sealed-surface .jjk-combat-resource:last-child strong{color:var(--jjk-energy)}
 .jjk-sealed-surface .jjk-combat-state span{font-size:11px;overflow-wrap:anywhere}
 .jjk-sealed-surface .jjk-combat-state:is([data-state=used],[data-state=locked]){border-left:3px solid var(--jjk-seal)}
@@ -327,7 +327,7 @@
   color: #eee6d5;
 }
 .jjk-sealed-sheet .jjk-overview-stat strong {
-  font: 700 1.4rem/1.2 "Big Shoulders", sans-serif;
+  font: 700 1.4rem/1.2 var(--jjk-si-font-display);
   font-variant-numeric: tabular-nums;
 }
 .jjk-sealed-sheet .jjk-overview-controls {
@@ -951,3 +951,15 @@
 .jjk-native-spellbook .jjk-spell-filters :is(input,select,button) { min-height: 1.7rem; height: auto; }
 
 .jjk-native-spellbook .jjk-clear-filters[hidden] { display:none !important; }
+/* RCT, Reversals and storage summaries carry an icon like the technique shortcut groups. */
+.jjk-native-spellbook .jjk-workspace-list > summary::before {
+  font: var(--fa-font-solid, 900 1em/1 "Font Awesome 6 Free");
+  content: "\f2f1";
+  display: inline-block;
+  width: 1.4rem;
+  margin-inline: .2rem .5rem;
+  text-align: center;
+  color: var(--jjk-energy, currentColor);
+}
+.jjk-native-spellbook .jjk-workspace-list[data-section=rct] > summary::before { content: "\f21e"; }
+.jjk-native-spellbook .jjk-workspace-list.jjk-technique-storage > summary::before { content: "\f187"; }

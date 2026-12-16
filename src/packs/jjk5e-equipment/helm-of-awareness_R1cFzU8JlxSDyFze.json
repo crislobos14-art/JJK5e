@@ -30,14 +30,14 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "6a271dd7cc"
+   "rev": "bba9be0982"
   }
  },
  "effects": [
   {
    "_id": "X33YeF9VHNPpZVys",
    "name": "Helm of Awareness (toggle)",
-   "img": null,
+   "img": "modules/jjk5e/icons/items/helm-of-awareness.svg",
    "changes": [
     {
      "key": "system.attributes.init.roll.mode",

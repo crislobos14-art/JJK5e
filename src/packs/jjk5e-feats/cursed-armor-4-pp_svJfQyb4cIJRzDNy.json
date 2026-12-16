@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "e90f273b15",
+   "rev": "f2e96fda67",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "YxXNTXm2aw6lLccn",
    "name": "Cursed Armor",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/cursed-armor-4-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": false,

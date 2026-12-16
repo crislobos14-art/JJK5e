@@ -1,5 +1,5 @@
 import { renderStatusStrip } from "./sealed-ink-status.mjs";
-import { enhanceActorWorkspace, enhanceNativeSpellbook, organizeNativeItems } from "./sealed-ink-workspace.mjs";
+import { enhanceActorWorkspace, enhanceNativeSpellbook, organizeNativeItems, releaseSpellTab } from "./sealed-ink-workspace.mjs";
 import { enhanceCharacterCreation } from "./sealed-ink-creator.mjs";
 import { enhanceCombatInteraction } from "./sealed-ink-combat.mjs";
 /**
@@ -56,6 +56,16 @@ function modulePack(app) {
 function matchesClass(app, namespace, names) {
   return names.some(name => typeof namespace?.[name] === "function" && app.constructor === namespace[name]);
 }
+// Class names per dnd5e namespace object and pattern, computed once instead of on every render.
+const namespaceCache = new WeakMap();
+function namespaceKeys(ns, pattern) {
+  if (!ns || typeof ns !== "object") return [];
+  let byPattern = namespaceCache.get(ns);
+  if (!byPattern) namespaceCache.set(ns, byPattern = new Map());
+  if (!byPattern.has(pattern.source)) byPattern.set(pattern.source, Object.keys(ns).filter(k => pattern.test(k)));
+  return byPattern.get(pattern.source);
+}
+
 function categoryOf(app, root, actor) {
   if (root.matches(".jjk5e-ui,.jjk5e-panel-app,.jjk5e-domain,.jjk5e-career,.jjk5e-menu,.jjk5e-vows,.jjk5e-creator,.jjk5e-optrules") ||
       root.querySelector?.(".jjk-panel,.jjk-builder,.jjk-optrules,.jjk-vow-form")) return "module";
@@ -67,14 +77,15 @@ function categoryOf(app, root, actor) {
     if (["Item","ActiveEffect"].includes(doc?.documentName)) return "editors";
   }
   const ns = game.dnd5e?.applications ?? globalThis.dnd5e?.applications;
-  if (matchesClass(app, ns?.advancement, Object.keys(ns?.advancement ?? {}).filter(k => /(?:Flow(?:V2)?|Config(?:V2)?|Manager|ConfirmationDialog)$/.test(k)))) return "progression";
+  const keys = namespaceKeys;
+  if (matchesClass(app, ns?.advancement, keys(ns?.advancement, /(?:Flow(?:V2)?|Config(?:V2)?|Manager|ConfirmationDialog)$/))) return "progression";
   if (matchesClass(app, ns?.actor, ["ShortRestDialog", "LongRestDialog", "DeathConfig", "ConcentrationConfig", "InitiativeConfig"]) ||
-      matchesClass(app, ns?.dice, Object.keys(ns?.dice ?? {}).filter(k => /ConfigurationDialog$/.test(k))) ||
-      matchesClass(app, ns?.activity, Object.keys(ns?.activity ?? {}).filter(k => /Dialog$/.test(k)))) return "combat";
+      matchesClass(app, ns?.dice, keys(ns?.dice, /ConfigurationDialog$/)) ||
+      matchesClass(app, ns?.activity, keys(ns?.activity, /Dialog$/))) return "combat";
   if (matchesClass(app, ns?.item, ["ItemSheet5e","ContainerSheet","StartingEquipmentConfig"]) ||
       matchesClass(app, ns?.activeEffect, ["ActiveEffectSheet5e","EffectChangeConfig"]) ||
-      matchesClass(app, ns?.activity, Object.keys(ns?.activity ?? {}).filter(k => /Sheet$/.test(k))) ||
-      matchesClass(app, ns?.actor, Object.keys(ns?.actor ?? {}).filter(k => /Config$/.test(k)))) return "editors";
+      matchesClass(app, ns?.activity, keys(ns?.activity, /Sheet$/)) ||
+      matchesClass(app, ns?.actor, keys(ns?.actor, /Config$/))) return "editors";
   if (matchesClass(app, ns, ["CompendiumBrowser","RollTableSheet5e"]) ||
       matchesClass(app, ns?.item, ["ItemCompendium5e"]) ||
       (["JournalEntry","JournalEntryPage","RollTable"].includes(app.document?.documentName) &&
@@ -178,7 +189,10 @@ function enhanceFeats(root) {
       if (!option) return;
       source.value = option.value;
       // The existing JJK button calls the original prerequisite check and advancement.apply.
+      // A second click while that runs would take the feat twice: hold Confirm until the step answers.
+      confirm.disabled = true;
       take.click();
+      setTimeout(() => { if (browser.isConnected && selected) confirm.disabled = take.disabled || !take.isConnected || selected.locked; }, 800);
     });
     confirm.disabled = true;
     function draw() {
@@ -741,6 +755,7 @@ function refresh() {
 
 function close(app) {
   stopWatch(app);
+  releaseSpellTab(app);
   const root = live.get(app);
   if (root) {
     stopParticles(root);
@@ -788,7 +803,7 @@ function visualEvent(event) {
       !target.closest("button, a, [data-action], [role=button]")) return;
   if (target.closest(":disabled,[aria-disabled=true]")) return;
   // Native controls execute normally; this listener never cancels an event.
-  const kind = target.closest(".jjk-ce,.jjk-sc-ce,.jjk-bar,[data-a=spend],[data-a=regain]") ? "energy" : "seal";
+  const kind = target.closest(".jjk-ce,.jjk-sc-ce,.jjk-bar,[data-a=spend],[data-a=regain],[data-energy-action]") ? "energy" : "seal";
   const rect = target.getBoundingClientRect();
   emit(root, event.detail ? event.clientX : rect.left + rect.width / 2,
     event.detail ? event.clientY : rect.top + rect.height / 2, kind,

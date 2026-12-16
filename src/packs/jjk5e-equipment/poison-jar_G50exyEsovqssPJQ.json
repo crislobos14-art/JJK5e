@@ -77,7 +77,7 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "7b1adbbc4a"
+   "rev": "986576d29d"
   }
  },
  "_key": "!items!G50exyEsovqssPJQ",
@@ -85,7 +85,7 @@
   {
    "_id": "8aK5g96QelvFqmab",
    "name": "Failed save: Action",
-   "img": "icons/svg/explosion.svg",
+   "img": "modules/jjk5e/icons/items/poison-jar.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,

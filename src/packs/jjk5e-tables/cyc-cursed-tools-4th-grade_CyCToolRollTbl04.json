@@ -1,7 +1,7 @@
 {
  "_id": "CyCToolRollTbl04",
  "name": "CyC: Cursed Tools (4th Grade)",
- "img": "icons/svg/d20-black.svg",
+ "img": "modules/jjk5e/icons/items/cyc-cursed-tools-4th-grade.svg",
  "description": "<p>Draw a random cursed tool from the 4th Grade section of the supplement.</p>",
  "formula": "1d7",
  "replacement": true,

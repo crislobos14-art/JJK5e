@@ -1,7 +1,7 @@
 {
  "_id": "CyCFeatRollTbl01",
  "name": "CyC: Feats & Character Options",
- "img": "icons/svg/d20-black.svg",
+ "img": "modules/jjk5e/icons/items/cyc-feats-character-options.svg",
  "description": "<p>Optional draw for reference. Characters gain features only when the normal prerequisites are met.</p>",
  "formula": "1d42",
  "replacement": true,

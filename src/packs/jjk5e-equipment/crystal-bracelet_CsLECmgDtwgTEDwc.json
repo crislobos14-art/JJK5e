@@ -70,7 +70,7 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "22338bdddb",
+   "rev": "e03d6c5fb1",
    "automation": "automated"
   }
  },
@@ -78,7 +78,7 @@
   {
    "_id": "QC5kfdHOBRm69PDz",
    "name": "Crystal Bracelet (toggle)",
-   "img": null,
+   "img": "modules/jjk5e/icons/items/crystal-bracelet.svg",
    "changes": [
     {
      "key": "system.skills.ath.roll.mode",

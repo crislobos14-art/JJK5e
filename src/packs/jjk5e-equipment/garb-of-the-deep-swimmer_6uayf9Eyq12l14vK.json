@@ -30,14 +30,14 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "64bbc585ea"
+   "rev": "b637d76c57"
   }
  },
  "effects": [
   {
    "_id": "WWglzAHfwYIImaTW",
    "name": "Garb of the Deep Swimmer (toggle)",
-   "img": null,
+   "img": "modules/jjk5e/icons/items/garb-of-the-deep-swimmer.svg",
    "changes": [
     {
      "key": "system.attributes.movement.swim",

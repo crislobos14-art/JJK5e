@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "ef67730591",
+   "rev": "4d10bc74b9",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "iaHKJKG6ERPUfh2S",
    "name": "Improvement: climb = walking speed",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/alternate-movement-improvement-2-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": true,
@@ -71,7 +71,7 @@
   {
    "_id": "b4zpU4yTxkpUhw5T",
    "name": "Improvement: swim = walking speed",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/alternate-movement-improvement-2-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": true,
@@ -96,7 +96,7 @@
   {
    "_id": "uxI18rLmtOS1JwHQ",
    "name": "Improvement: burrow 10 ft (15 ft at 10th)",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/alternate-movement-improvement-2-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": true,

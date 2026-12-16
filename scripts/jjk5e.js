@@ -11109,7 +11109,7 @@ function addSheetStrip(app, element) {
       <button type="button" data-a="ce+" title="${esc(t("CE.RegainOne"))}" aria-label="${esc(t("CE.RegainOne"))}">+</button>
       <div class="jjk-bar"><div class="fill" style="width:${pct}%"></div></div></div>` : ""}
     <div class="jjk-sc-chips">
-      <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}">${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>
+      <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}"><i class="fas fa-award" aria-hidden="true"></i> ${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>
       <button type="button" data-a="school" class="jjk-sc-school ${getSchool(actor).role || "none"}" title="${esc(schoolLabel(actor) || t("School.Title"))}"><i class="fas fa-${getSchool(actor).role === "teacher" ? "chalkboard-user" : "graduation-cap"}"></i> ${esc(schoolLabel(actor) || t("School.Set"))}</button>
       <button type="button" data-a="vows" title="${t("Vow.Title")}"><i class="fas fa-handshake"></i> ${vows.length}/${vowLimit(actor)}</button>
       ${((n) => n ? `<button type="button" data-a="cleanup" title="${t("Cleanup.Title")}"><i class="fas fa-broom"></i> ${n}</button>` : "")(techniqueEffectsOf(actor).length)}

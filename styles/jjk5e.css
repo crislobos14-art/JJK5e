@@ -678,6 +678,9 @@ table.jjk-fit tr { box-sizing: border-box; }
 .jjk-fluid > .jjk-edge[data-dir=ne] { top: 0; right: 0; cursor: nesw-resize; }
 .jjk-fluid > .jjk-edge[data-dir=nw] { top: 0; left: 0; cursor: nwse-resize; }
 .jjk-fluid > .jjk-edge[data-dir=se] { bottom: 0; right: 0; cursor: nwse-resize; }
+/* The top corners are smaller and the header controls stay above every edge: Close and the header buttons get the click. */
+.jjk-fluid > .jjk-edge:is([data-dir=ne], [data-dir=nw]) { width: 7px; height: 7px; }
+.jjk-fluid > .window-header :is(button, a, .header-control, [data-action]) { position: relative; z-index: 61; }
 .jjk-fluid > .jjk-edge[data-dir=sw] { bottom: 0; left: 0; cursor: nesw-resize; }
 .jjk-fluid > .jjk-edge:hover, .jjk-fluid.jjk-resizing > .jjk-edge { background: color-mix(in srgb, var(--jjk-seal, #ce1032) 35%, transparent); }
 .jjk-fluid.minimized > .jjk-edge { display: none; }
@@ -971,7 +974,8 @@ table.jjk-fit tr { box-sizing: border-box; }
 .jjk-tokyo-preview time { font-weight: 650; font-variant-numeric: tabular-nums; }
 
 /* Combat and actor review share the sheet palette. Keep the stepper controls together. */
-.jjk5e-gm-table-app .jjk-gm-table { overflow-x:auto; }
+/* Scrolls both ways with a height cap, so the sticky header below sticks inside it. */
+.jjk5e-gm-table-app .jjk-gm-table { overflow:auto; max-height:min(70vh, 640px); overscroll-behavior:contain; }
 .jjk5e-gm-table-app .jjk-gm-table table, .jjk-review-table table { font-variant-numeric:tabular-nums; margin:0; }
 .jjk-review-table { max-height: 45vh; overflow:auto; overscroll-behavior:contain; }
 :is(.jjk-gm-table,.jjk-review-table) thead th {

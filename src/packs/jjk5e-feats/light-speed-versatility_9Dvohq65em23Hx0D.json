@@ -188,7 +188,7 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "f4c479d554",
+   "rev": "a60d926448",
    "automation": "partial",
    "automationNotes": "Bonus action (3 CE): a Light Speed line of half length (60/100/150 ft) and 9d10 radiant. With this feature, a failed body-tearing save deals 10 instead of 20: use the 10-damage activity. Cannot be used with Maximum Output."
   }
@@ -200,7 +200,7 @@
   {
    "_id": "LsvProneEffect01",
    "name": "Prone (Light Speed)",
-   "img": "icons/svg/falling.svg",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
    "type": "base",
    "changes": [],
    "statuses": [

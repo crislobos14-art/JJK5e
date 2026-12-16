@@ -122,6 +122,18 @@ function inspect() {
     const k = groups.get(scope) ?? new Map(); groups.set(scope, k);
     if (k.has(key)) out.push({ kind: "duplicate-button", where: where(b), text: name(b).slice(0, 30) }); else k.set(key, b);
   }
+  // Icons: in a group of buttons where most carry an icon, the ones without one stand out.
+  const hasIcon = (b) => !!b.querySelector("i[class*='fa-'], svg, img") || ["::before", "::after"].some((p) => /url|"\\f|"[\uf000-\uf8ff]/.test(getComputedStyle(b, p).content));
+  const parents = new Map();
+  for (const b of buttons.filter((n) => n.matches("button,[role=button]") && name(n))) {
+    const k = b.parentElement; const list = parents.get(k) ?? []; list.push(b); parents.set(k, list);
+  }
+  for (const [, group] of parents) {
+    if (group.length < 3) continue;
+    const withIcon = group.filter(hasIcon);
+    if (withIcon.length >= Math.ceil(group.length / 2) && withIcon.length < group.length)
+      for (const b of group.filter((n) => !hasIcon(n))) out.push({ kind: "missing-icon", where: where(b), text: name(b).slice(0, 30) });
+  }
   for (const t of target.querySelectorAll("table")) if (visible(t)) {
     const r = t.getBoundingClientRect(), p = t.parentElement.getBoundingClientRect();
     if (r.width > p.width + 1 && !["auto", "scroll"].includes(getComputedStyle(t.parentElement).overflowX)) out.push({ kind: "table-too-wide", where: where(t), by: Math.round(r.width - p.width) });

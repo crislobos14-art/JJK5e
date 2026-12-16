@@ -75,7 +75,7 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$2,000",
-   "rev": "5413d678af"
+   "rev": "2b5897aba9"
   }
  },
  "_key": "!items!WbToRkqrrG7j5Ifd",
@@ -83,7 +83,7 @@
   {
    "_id": "kA9LJZKT9ThuF1Qj",
    "name": "Chained (restrained)",
-   "img": "icons/svg/sword.svg",
+   "img": "modules/jjk5e/icons/items/weighted-chain.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,

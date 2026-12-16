@@ -1,7 +1,7 @@
 {
  "_id": "CyCToolRollTbl0S",
  "name": "CyC: Cursed Tools (Special Grade)",
- "img": "icons/svg/d20-black.svg",
+ "img": "modules/jjk5e/icons/items/cyc-cursed-tools-special-grade.svg",
  "description": "<p>Draw a random cursed tool from the Special Grade section of the supplement.</p>",
  "formula": "1d4",
  "replacement": true,

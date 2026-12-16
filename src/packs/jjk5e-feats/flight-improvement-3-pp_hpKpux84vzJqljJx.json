@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "d8e310ead7",
+   "rev": "3d49e49772",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "4MCW6eDfbi29F8hb",
    "name": "Flight Improvement",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/flight-improvement-3-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": false,
