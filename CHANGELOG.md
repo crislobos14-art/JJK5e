@@ -1,4 +1,11 @@
 # Changelog
+## 2.81.0 - Rendimiento de Sealed Ink, compendios y dominios
+- El buscador de acciones reutiliza las filas y los botones al filtrar. Se ajustan las etiquetas largas y se reducen las animaciones en el modo Performance.
+- El selector de feats consulta el índice del compendio y recupera por separado los documentos que no tienen los datos necesarios. Al confirmar, vuelve a comprobar los requisitos del personaje.
+- Las tablas se ajustan por separado cuando cambian sus filas o encabezados. Las ventanas de dominio omiten las altas y bajas de tokens de otras escenas.
+- Las actualizaciones simultáneas de la barra de energía maldita se agrupan por personaje. Los gastos y reembolsos mantienen sus propias transacciones.
+- El diagnóstico del DJ muestra contadores locales desde la última recarga y señala posibles efectos JJK repetidos. No elimina efectos ni modifica las reglas de acumulación.
+
 ## 2.80.1 - Trasfondos y selección de feats de técnica
 - Clan Sorcerer reconoce la técnica base aunque la ficha importada aún no tenga la selección guardada. Los requisitos de técnica usan el mismo criterio.
 - Al cambiar de técnica, las opciones compatibles vuelven a aparecer. La selección puede recuperarse si un documento falla al cargar y descarta referencias antiguas al reimportar compendios del mundo.
