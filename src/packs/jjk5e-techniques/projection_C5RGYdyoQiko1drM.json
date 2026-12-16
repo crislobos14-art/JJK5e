@@ -170,7 +170,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "3b2e6fe8c3",
+   "rev": "b58de57f40",
    "automationNotes": "Automated: Projection costs 1 CE at the start of each of your turns (it ends if you cannot pay) and adds an attack to the Attack action. Acceleration and Fastest Sorcerer Alive raise its speed each consecutive turn. Missing the frame stays manual (use the activity)."
   }
  },
@@ -228,12 +228,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Projection Sorcery"
-    },
-    "dae": {
-     "specialDuration": [
-      "turnEnd"
-     ]
+     "technique": "Projection Sorcery",
+     "originTurnEnd": true
     }
    },
    "_key": "!items.effects!C5RGYdyoQiko1drM.8gqcwIND428qXGci"

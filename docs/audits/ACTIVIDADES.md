@@ -21,7 +21,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | stars | c7e183848f4d |
 | Construction | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | crack | 03f7f05ace63 |
 | Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 9326710e6ad0 |
-| Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | dff6b12c61a4 |
+| Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 0589706bfdb6 |
 | Cursed Circuitry | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | arcs | d41154bd7f38 |
 | Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | 98d79ec9571e |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | efbddef352cb |
@@ -64,7 +64,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 4d2a12163d56 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 3dc3bb00c326 |
 | Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 97ded44be34b |
-| Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 106c49422124 |
+| Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 046b4196ce15 |
 | Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 401416385b86 |
 | Ratio | 3 | 4 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 1 | slash | acc551f36d49 |
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 556f02ef6d3a |

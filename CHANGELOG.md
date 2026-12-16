@@ -1,4 +1,9 @@
 # Changelog
+## 2.80.2 - Cotejo con los manuales
+- Cotejo de los compendios con JJK 5e V.6, Creeps and Curses V.3.1 y CT Reversals: texto de las descripciones, cobertura de entradas y mecánicas en todo el compendio. Resultado y pendientes en `docs/COTEJO_MANUALES.md`.
+- Nuevo `+3 Cursed Weapon` de Creeps and Curses (1st Grade), que completa la serie de armas malditas.
+- Technique Burnout de Maximum: Granita Lusso y Frame missed de Projection duran hasta el final de tu siguiente turno, como dice el manual. Antes terminaban al final del turno actual.
+- Actualiza la automatización de los objetos ya importados para recibir los cambios. Prueba en Foundry en vivo pendiente.
 ## 2.80.1 - Trasfondos y selección de feats de técnica
 - Clan Sorcerer reconoce la técnica base aunque la ficha importada aún no tenga la selección guardada. Los requisitos de técnica usan el mismo criterio.
 - Al cambiar de técnica, las opciones compatibles vuelven a aparecer. La selección puede recuperarse si un documento falla al cargar y descarta referencias antiguas al reimportar compendios del mundo.

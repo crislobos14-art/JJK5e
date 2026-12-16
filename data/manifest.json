@@ -46,7 +46,7 @@
     "label": "JJK 5e: Equipment & Cursed Tools",
     "type": "Item",
     "file": "data/jjk5e-equipment.json",
-    "count": 149
+    "count": 150
   },
   {
     "name": "jjk5e-rules",

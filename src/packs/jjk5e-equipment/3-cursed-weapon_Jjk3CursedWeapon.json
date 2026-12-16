@@ -1,0 +1,32 @@
+{
+ "_id": "Jjk3CursedWeapon",
+ "name": "+3 Cursed Weapon",
+ "type": "loot",
+ "img": "modules/jjk5e/icons/items/3-cursed-weapon.svg",
+ "folder": "TBXVbdCh1Kxu8AKz",
+ "system": {
+  "description": {
+   "value": "<p><em>Weapon (Any), Grade 1</em></p><p>This is any weapon that has been imbued with a curse, allowing it to damage curses or shikigami. You gain a +3 bonus to attack and damage rolls with this weapon.</p>"
+  },
+  "source": {
+   "book": "Creeps and Curses V.3.1",
+   "page": "",
+   "custom": "",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "rarity": "veryRare",
+  "quantity": 1,
+  "attunement": "",
+  "type": {
+   "value": "gear"
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "grade": "1st Grade",
+   "rev": "626de01bb6"
+  }
+ },
+ "_key": "!items!Jjk3CursedWeapon"
+}
