@@ -304,6 +304,13 @@
         "full": "un turno completo (acción, acción adicional y movimiento)",
         "action": "una acción",
         "bonus": "una acción adicional"
+      },
+      "Integrity": {
+        "Label": "Integridad de la barrera",
+        "high": "Sólida",
+        "mid": "Dañada",
+        "low": "Agrietada",
+        "broken": "Rota"
       }
     },
     "Burnout": {
@@ -516,27 +523,29 @@
       "PanelKeys": "Dentro del panel JJK",
       "KeysEditable": "Cámbialos en Ajustes del juego → Configurar controles → JJK 5e.",
       "Key": {
-        "ceMinus": "Gastar 1 CE",
-        "cePlus": "Recuperar 1 CE",
+        "ceMinus": "Gastar 1 EM",
+        "cePlus": "Recuperar 1 EM",
         "maxOutput": "Maximum Output",
-        "shortRest": "Recuperar CE en descanso corto",
+        "shortRest": "Recuperar EM en descanso corto",
         "negEmotion": "Emoción negativa",
         "limbRoll": "Tirar daño de extremidad",
         "help": "Esta ayuda",
         "tabs": "Cambiar de pestaña",
-        "five": "Gastar / recuperar 5 CE"
+        "five": "Gastar / recuperar 5 EM"
       },
       "TabGM": "GM",
       "Player": "Jugador",
       "GMHint": "Herramientas del GM: solo tú ves esta pestaña.",
       "GMValues": "Valores",
       "GMClear": "Terminar efectos",
-      "GMSetCE": "Fijar CE",
+      "GMSetCE": "Fijar EM",
       "SpendShort": "Gastar",
       "RegainShort": "Recuperar",
       "OpenFull": "Abrir controles JJK",
       "NothingToClear": "Este personaje no tiene efectos que terminar.",
-      "GMWorld": "Mundo"
+      "GMWorld": "Mundo",
+      "KeyColumn": "Tecla",
+      "ActionColumn": "Acción"
     },
     "Notify": {
       "CEWorkflowUnverified": "JJK5e: no se pudo verificar el pago de EM de esta actividad de Midi-QOL. Se detuvo la ejecución; consulta al GM.",
@@ -773,8 +782,8 @@
         "Hint": "Reemplaza la automatización de los objetos JJK que ya tienen los actores por la versión actual del compendio (conserva el estado de cada personaje)."
       },
       "privateCE": {
-        "Name": "Mensajes de CE privados",
-        "Hint": "Las líneas de chat de CE gastado o recuperado solo las ven los dueños del personaje y el GM."
+        "Name": "Mensajes de EM privados",
+        "Hint": "Las líneas de chat de EM gastada o recuperada solo las ven los dueños del personaje y el GM."
       },
       "tableView": {
         "Name": "Vista de tablas",
@@ -1312,9 +1321,9 @@
       "mission": "Generar misión (GM)",
       "curse": "Generar maldición (GM)",
       "HudHint": "JJK: clic = panel · clic derecho = −1 EM · Mayús + clic derecho = +1 EM",
-      "shortRest": "Recuperar CE en descanso corto",
+      "shortRest": "Recuperar EM en descanso corto",
       "maxOutput": "Maximum Output",
-      "negEmotion": "Emoción negativa (+competencia CE)",
+      "negEmotion": "Emoción negativa (+competencia EM)",
       "limbRoll": "Tirar daño de extremidad",
       "builder": "Creador de técnicas",
       "update": "Actualizar automatización JJK",
@@ -1516,7 +1525,7 @@
       "NoneWorld": "Todos los objetos JJK de los actores están al día.",
       "Prompt": "{n} objeto(s) JJK de {name} tienen una automatización más nueva en el compendio:",
       "PromptWorld": "{n} actor(es) tienen objetos JJK con automatización más nueva:",
-      "Keeps": "Se conserva: usos gastados, cantidad, equipado/sintonizado, elecciones de avance, shikigami personales y tu habilidad de CE. Se reemplaza: actividades, efectos, descripción y flags JJK.",
+      "Keeps": "Se conserva: usos gastados, cantidad, equipado/sintonizado, elecciones de avance, shikigami personales y tu habilidad de EM. Se reemplaza: actividades, efectos, descripción y flags JJK.",
       "Done": "{name}: {n} objeto(s) actualizado(s).",
       "DoneWorld": "{n} objeto(s) actualizado(s) en {actors} actor(es).",
       "Notice": "JJK 5e {version}: {n} actor(es) tienen objetos con automatización desactualizada.",
@@ -1536,7 +1545,7 @@
       "Level": "Nivel {level}",
       "FeatureName": "Nombre del rasgo",
       "Type": "Tipo",
-      "TAttack": "Ataque de CE",
+      "TAttack": "Ataque de EM",
       "TSave": "Salvación",
       "TDamage": "Daño",
       "THeal": "Curación",
@@ -1544,12 +1553,12 @@
       "TPassive": "Pasivo",
       "TDomain": "Domain Expansion",
       "Activation": "Activación",
-      "ScaleMax": "CE adicional",
-      "UpToCE": "hasta mod CE",
+      "ScaleMax": "EM adicional",
+      "UpToCE": "hasta mod EM",
       "UpToProf": "hasta competencia",
-      "UpTo2CE": "hasta 2 × mod CE",
+      "UpTo2CE": "hasta 2 × mod EM",
       "Dice": "Dados",
-      "PerCE": "dados por CE gastado",
+      "PerCE": "dados por EM gastada",
       "Save": "Salvación",
       "Range": "Alcance (ft)",
       "Area": "Radio (ft)",
@@ -3025,6 +3034,148 @@
       "SpecialNote": "Special (decisión del DJ):",
       "Undo": "Deshacer (acción gratuita, tocándolo)",
       "Undone": "{name} recupera su forma."
+    },
+    "SealedInk2": {
+      "sheetDensity": {
+        "Name": "Sealed Ink · Densidad",
+        "Hint": "Espaciado y altura de los controles de la interfaz Sealed Ink en este ordenador."
+      },
+      "sheetTextSize": {
+        "Name": "Sealed Ink · Tamaño del texto",
+        "Hint": "Solo el texto de los paneles JJK. La escala de interfaz de Foundry sigue aplicándose."
+      },
+      "sheetContrast": {
+        "Name": "Sealed Ink · Contraste",
+        "Hint": "El contraste alto aclara el texto y los bordes y quita los rellenos translúcidos."
+      },
+      "sheetShowCosts": {
+        "Name": "Sealed Ink · Mostrar siempre los costes",
+        "Hint": "Muestra el coste de EM de cada habilidad en la lista de técnicas, no solo al pasar el ratón."
+      },
+      "sheetShowBlocked": {
+        "Name": "Sealed Ink · Mostrar habilidades no disponibles",
+        "Hint": "Lista las habilidades que ahora no puedes usar, con el motivo. Desactivado las oculta."
+      },
+      "sheetShowPortrait": {
+        "Name": "Sealed Ink · Mostrar retrato",
+        "Hint": "Muestra el retrato en el resumen JJK de la ficha."
+      },
+      "sheetShowDescriptions": {
+        "Name": "Sealed Ink · Mostrar descripciones",
+        "Hint": "Muestra una descripción breve bajo cada habilidad en la vista de tarjetas."
+      },
+      "sheetSpellView": {
+        "Name": "Sealed Ink · Vista de técnicas",
+        "Hint": "Lista compacta o tarjetas detalladas para los accesos a técnicas."
+      },
+      "sheetSpellSort": {
+        "Name": "Sealed Ink · Orden de técnicas",
+        "Hint": "Orden predeterminado de los accesos a técnicas."
+      },
+      "Choice": {
+        "normal": "Normal",
+        "compact": "Compacta",
+        "spacious": "Espaciosa",
+        "small": "Pequeño",
+        "large": "Grande",
+        "high": "Alto",
+        "list": "Lista compacta",
+        "cards": "Tarjetas detalladas",
+        "level": "Por nivel",
+        "name": "Alfabético",
+        "cost": "Por coste de EM",
+        "action": "Por tipo de acción",
+        "custom": "Personalizado (favoritas primero)"
+      },
+      "Reset": {
+        "Name": "Restablecer preferencias visuales",
+        "Label": "Restablecer",
+        "Hint": "Devuelve el diseño de interfaz, las animaciones y todas las opciones de visualización de Sealed Ink de este ordenador a sus valores predeterminados. Se conservan los favoritos y los datos de juego.",
+        "Confirm": "¿Restablecer todas las preferencias visuales de JJK5e en este ordenador? No se tocan los favoritos, las fichas ni los datos de juego.",
+        "Done": "Preferencias visuales restablecidas ({count})."
+      },
+      "Status": {
+        "Label": "Estado JJK",
+        "Grade": "Grado",
+        "Semi": "Semi",
+        "GradeDetail": "Grado de hechicero según el registro de carrera.",
+        "Technique": "Técnica",
+        "TechniqueDetail": "Técnica innata del personaje.",
+        "Pending": "EM",
+        "PendingValue": "En espera",
+        "PendingDetail": "Hay una transacción de energía maldita pendiente de confirmar; el medidor está bloqueado hasta que termine.",
+        "Reserved": "EM reservada",
+        "ReservedDetail": "Energía maldita retenida por un uso en curso, sobre el total actual.",
+        "RCT": "RCT",
+        "RCTDetail": "Reserva de curación de la técnica maldita inversa: usos restantes sobre el máximo.",
+        "Output": "Potencia",
+        "OutputValue": "Reducida {level}",
+        "OutputDetail": "Reduced Output activo.",
+        "Zone": "The Zone",
+        "ZoneDetail": "Acumulaciones activas de The Zone.",
+        "Burnout": "Burnout",
+        "BurnoutValue": "Activo",
+        "BurnoutDetail": "Technique Burnout está activo; su efecto indica qué bloquea y cuándo termina.",
+        "Domain": "Dominio",
+        "DomainValue": "Abierto",
+        "DomainDetail": "Una expansión de dominio de este personaje está abierta."
+      },
+      "Reason": {
+        "energy": "EM insuficiente",
+        "energyDetail": "Tu energía maldita no cubre este uso.",
+        "actionUsed": "Acción consumida",
+        "actionUsedDetail": "La acción que necesita ya se usó este turno.",
+        "reactionUsed": "Reacción consumida",
+        "reactionUsedDetail": "Tu reacción de esta ronda ya está gastada.",
+        "requirement": "Requisito pendiente",
+        "requirementDetail": "Al personaje le falta un rasgo que esta habilidad necesita.",
+        "level": "Nivel insuficiente",
+        "levelDetail": "Tu nivel todavía no alcanza esta habilidad.",
+        "uses": "Uso agotado",
+        "usesDetail": "La técnica copiada no tiene usos restantes.",
+        "effect": "Efecto incompatible",
+        "effectDetail": "Un efecto activo bloquea este uso.",
+        "inspiration": "Requiere inspiración",
+        "inspirationDetail": "Las mentalidades requieren inspiración y que no haya otra en curso.",
+        "fusion": "Fusión no disponible",
+        "fusionDetail": "Necesita dos almas transfiguradas guardadas (y un origen de clon para Isomer).",
+        "pachinko": "Regla del dominio",
+        "pachinkoDetail": "Las reglas de Idle Death Gamble no permiten este uso ahora.",
+        "goldenWeek": "Golden Week",
+        "goldenWeekDetail": "Golden Week bloquea este uso ahora.",
+        "detector": "Detector lleno",
+        "detectorDetail": "El detector no se puede recargar ahora.",
+        "domain": "Dominio cerrado",
+        "domainDetail": "Necesita que tu expansión de dominio esté abierta.",
+        "summon": "Límite de invocación",
+        "summonDetail": "La prueba o la capacidad de invocación no lo permiten.",
+        "unknown": "No disponible",
+        "unknownDetail": "El motor de reglas no permite este uso ahora."
+      },
+      "Book": {
+        "Sort": "Orden",
+        "View": "Vista",
+        "ViewList": "Lista",
+        "ViewCards": "Tarjetas",
+        "OnlyAvailable": "Solo disponibles",
+        "Recent": "Usadas recientemente",
+        "Favorite": "Favorita",
+        "Cost": "Coste"
+      },
+      "Preview": {
+        "Toggle": "Vista previa",
+        "Hint": "Solo lectura: no se usa ni se gasta nada.",
+        "Cost": "Coste",
+        "Scaling": "Escalado",
+        "ScalingValue": "Se puede gastar más EM al usarla",
+        "Damage": "Tipo de daño o curación",
+        "Save": "Salvación",
+        "Range": "Alcance",
+        "Area": "Área",
+        "Targets": "Objetivos actuales",
+        "TargetsNone": "Ninguno seleccionado",
+        "Blocked": "Bloqueada"
+      }
     }
   }
 }

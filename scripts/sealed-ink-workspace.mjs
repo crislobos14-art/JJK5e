@@ -1,6 +1,8 @@
 /** Sealed Ink actor workspace: read state, delegate mechanics, keep the native sheet intact. */
 import { combatRows, useCombatActivity } from "./sealed-ink-combat.mjs";
 import { groupFor, isTechniqueSpell, matchesParts, searchKey, techniqueShortcuts } from "./jjk-spellbook.mjs";
+import { previewLines, reasonInfo, recentKeys, recordRecent, rowKey, sortRows } from "./sealed-ink-spellbook2.mjs";
+import { readPref } from "./sealed-ink-prefs.mjs";
 export { techniqueShortcuts };
 const ID="jjk5e";
 const tr=(en,es)=>game.i18n.lang.startsWith("es")?es:en;
@@ -78,7 +80,12 @@ function command(app,uuid,label,method,extra){
  if(typeof api()?.[method]!=="function")return null;
  return button(label,()=>ownerAction(app,uuid,a=>api()[method](a,...(extra??[]))));
 }
-function addCommands(target,app,uuid,entries){for(const [label,method,args] of entries){const b=command(app,uuid,label,method,args);if(b)target.append(b);}}
+/** Section commands share one wrapping toolbar instead of one full-width bar each. */
+function addCommands(target,app,uuid,entries){
+ const bar=el("div","jjk-workspace-commands");
+ for(const [label,method,args] of entries){const b=command(app,uuid,label,method,args);if(b)bar.append(b);}
+ if(bar.children.length)target.append(bar);
+}
 function drawEnergyControls(target,app,actor,model,engine){
  if(model.ce===null||typeof engine.promptCE!=="function")return;
  const row=el("div","jjk-workspace-entry jjk-workspace-energy");
@@ -97,11 +104,16 @@ function drawEnergyControls(target,app,actor,model,engine){
  }
  target.append(row);
 }
+/** dnd5e item type in the user's language; the raw type only when no translation exists. */
+function typeLabel(type){
+ const key=globalThis.CONFIG?.Item?.typeLabels?.[type]??"TYPES.Item."+type;
+ return type&&game.i18n?.has?.(key)?game.i18n.localize(key):(type??"");
+}
 function drawItems(target,app,actor,items,addActions){
  if(!items.length)target.append(el("p","jjk-workspace-muted",tr("No entries.","Sin entradas.")));
  for(const item of items){
   const row=el("div","jjk-workspace-entry");
-  row.append(el("span","",item.name),el("small","",item.type??""),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));
+  row.append(el("span","",item.name),el("small","",typeLabel(item.type)),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));
   addActions?.(row, item);
   target.append(row);
  }
@@ -259,6 +271,32 @@ function waitForSpellTab(app, root, spells) {
  return true;
 }
 
+/** Read-only preview of a use (Sealed Ink 2.0). Built when first opened, rebuilt on each opening (targets change). */
+function previewToggle(actor, row, titleText) {
+ const L = key => game.i18n.localize("JJK5E.SealedInk2.Preview." + key);
+ const toggle = el("button", "jjk-si-preview-toggle", L("Toggle"));
+ toggle.type = "button";
+ toggle.setAttribute("aria-expanded", "false");
+ toggle.setAttribute("aria-label", L("Toggle") + " · " + titleText);
+ toggle.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  const line = toggle.closest(".jjk-technique-shortcut");
+  const open = toggle.getAttribute("aria-expanded") !== "true";
+  line?.querySelector(":scope > .jjk-si-preview")?.remove();
+  toggle.setAttribute("aria-expanded", String(open));
+  if (!open || !line) return;
+  const box = el("dl", "jjk-si-preview");
+  for (const [label, value] of previewLines(actor, row)) {
+   const text = value.startsWith("Reason.") ? game.i18n.localize("JJK5E.SealedInk2." + value)
+    : ["ScalingValue", "TargetsNone"].includes(value) ? L(value) : value;
+   box.append(el("dt", "", L(label)), el("dd", "", text));
+  }
+  box.append(el("dd", "jjk-si-preview-hint", L("Hint")));
+  line.append(box);
+ });
+ return toggle;
+}
 function makeSpellRow(app, actor, row, { parts, labels, types }) {
  const line = el("div", "jjk-technique-shortcut");
  const description = el("div");
@@ -289,17 +327,62 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
   row.consumed && tr("Consumed", "Se consume")].filter(Boolean).join(" · ")));
  const creatures = row.profiles.map(p => p.count + " × " + p.name).join(" · ");
  if (creatures) description.append(el("small", "jjk-spell-profiles", creatures));
+ line.dataset.key = rowKey(row);
+ line.dataset.available = String(!!row.allowed || !row.direct);
+ // Sealed Ink 2.0: the cost as its own pill (hidden by the "always show costs" preference until hover/focus).
+ if (cost) {
+  const pill = el("span", "jjk-si-cost", cost);
+  pill.setAttribute("aria-label", game.i18n.localize("JJK5E.SealedInk2.Book.Cost") + ": " + cost);
+  description.prepend(pill);
+ }
+ // Why it cannot be used: icon and words, never colour alone.
+ const why = row.direct ? reasonInfo(row) : null;
+ if (why) {
+  const badge = el("span", "jjk-si-availability");
+  badge.dataset.reason = why.key;
+  const icon = el("i", why.icon);
+  icon.setAttribute("aria-hidden", "true");
+  badge.append(icon, el("span", "", why.label));
+  badge.dataset.tooltip = why.detail;
+  description.append(badge);
+ }
+ const favorite = favoriteKey(actor, row);
+ const starred = favoriteKeys().includes(favorite);
+ const star = button(starred ? "★" : "☆", () => ownerAction(app, actor.uuid, async () => {
+  const keys = favoriteKeys();
+  await game.settings.set(ID, "sealedFavorites", keys.includes(favorite) ? keys.filter(k => k !== favorite) : [...keys, favorite]);
+  const now = favoriteKeys().includes(favorite);
+  star.textContent = now ? "★" : "☆";
+  star.setAttribute("aria-pressed", String(now));
+  line.dataset.favorite = String(now);
+ }));
+ star.className = "jjk-si-star";
+ star.setAttribute("aria-pressed", String(starred));
+ star.setAttribute("aria-label", game.i18n.localize("JJK5E.SealedInk2.Book.Favorite") + " · " + titleText);
+ line.dataset.favorite = String(starred);
  const inspect = button(tr("Inspect", "Consultar"), () => openDocument(app, actor.uuid, "item", row.itemId));
  inspect.setAttribute("aria-label", inspect.textContent + " · " + titleText);
- line.append(description, inspect);
+ // Every control after the text sits in one group: it wraps as a unit under the text in narrow windows.
+ const actions = el("span", "jjk-si-row-actions");
+ line.append(star, description, actions);
+ actions.append(inspect);
+ if (row.direct) actions.append(previewToggle(actor, row, titleText));
  if (row.domain) {
-  addCommands(line, app, actor.uuid, [[tr("Domain HUD", "Panel de dominio"), "openDomainHUD"]]);
+  const hud = command(app, actor.uuid, tr("Domain HUD", "Panel de dominio"), "openDomainHUD");
+  if (hud) actions.append(hud);
  } else if (row.direct) {
   const run = button(row.allowed ? tr("Use", "Usar") : tr("Unavailable", "No disponible"),
-   event => ownerAction(app, actor.uuid, current => useCombatActivity(current, api(), row, { event })));
+   event => ownerAction(app, actor.uuid, async current => {
+    const used = await useCombatActivity(current, api(), row, { event });
+    // Only a use that really ran counts as recent; a cancelled dialog records nothing.
+    if (used) await recordRecent(current.uuid, row).catch(() => null);
+    return used;
+   }));
   run.disabled = !row.allowed;
-  run.setAttribute("aria-label", run.textContent + " · " + titleText);
-  line.append(run);
+  run.classList.add("jjk-si-use");
+  run.setAttribute("aria-label", run.textContent + " · " + titleText + (why ? " · " + why.label : ""));
+  if (why) run.title = why.detail;
+  actions.append(run);
   for (const plan of row.creative ?? []) {
    let element;
    if (plan.choices?.length) {
@@ -312,7 +395,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
      element.append(option);
     }
     element.disabled = !plan.allowed || !plan.affordable;
-    line.append(element);
+    actions.append(element);
    }
    const label = element ? tr("Transmuted","Transmutada") :
     plan.key === "careful" ? tr("Careful","Cuidadosa") :
@@ -330,7 +413,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
    modified.title = !plan.affordable ? tr("Not enough energy", "Energía insuficiente") :
     plan.key === "subtle" ? tr("Omit V and S for this cast", "Omitir V y S en este lanzamiento") :
     plan.key === "distant" ? tr("Extend range for this cast", "Ampliar el alcance de este lanzamiento") : label;
-   line.append(modified);
+   actions.append(modified);
   }
  }
  return { line, parts: row.parts, text: searchKey([titleText, meta, creatures, material, ...(row.creative ?? []).map(p => game.i18n.localize("JJK5E.Creativity." + p.key))].join(" ")) };
@@ -383,20 +466,63 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
  const reset=button(tr("Clear filters","Limpiar filtros"),()=>{
   state.query=query.value="";
   state.part=select.value="";
+  state.onlyAvailable=available.checked=false;
   filter();
   query.focus?.({preventScroll:true});
  });
  reset.className="jjk-clear-filters";
- bar.append(query, select, result, resize, reset);
+ // Sealed Ink 2.0: order, view and availability. Order and view are client preferences; the toggle is per window.
+ state.sort ??= readPref("sheetSpellSort");
+ state.view ??= readPref("sheetSpellView");
+ state.onlyAvailable ??= false;
+ const sort = el("select", "jjk-si-sort");
+ sort.setAttribute("aria-label", game.i18n.localize("JJK5E.SealedInk2.Book.Sort"));
+ for (const mode of ["level", "name", "cost", "action", "custom"]) {
+  const choice = el("option", "", game.i18n.localize("JJK5E.SealedInk2.Choice." + mode));
+  choice.value = mode;
+  sort.append(choice);
+ }
+ sort.value = state.sort;
+ const views = el("div", "jjk-si-views");
+ views.setAttribute("role", "group");
+ views.setAttribute("aria-label", game.i18n.localize("JJK5E.SealedInk2.Book.View"));
+ const viewButtons = ["list", "cards"].map(mode => {
+  const b = button(game.i18n.localize("JJK5E.SealedInk2.Book.View" + (mode === "list" ? "List" : "Cards")), () => {
+   state.view = mode;
+   game.settings.set(ID, "sheetSpellView", mode).catch(() => null);
+   paintView();
+  });
+  b.dataset.view = mode;
+  views.append(b);
+  return b;
+ });
+ function paintView() {
+  panel.dataset.view = state.view;
+  for (const b of viewButtons) b.setAttribute("aria-pressed", String(b.dataset.view === state.view));
+ }
+ paintView();
+ const availableLabel = el("label", "jjk-si-only-available");
+ const available = el("input");
+ available.type = "checkbox";
+ available.checked = !!state.onlyAvailable;
+ availableLabel.append(available, el("span", "", game.i18n.localize("JJK5E.SealedInk2.Book.OnlyAvailable")));
+ bar.append(query, select, result, resize, reset, sort, views, availableLabel);
  panel.append(bar);
  const grouped = new Map();
+ const recent = recentKeys(actor.uuid);
+ if (recent.length) {
+  const byKey = new Map(rows.map(row => [rowKey(row), row]));
+  const list = recent.map(key => byKey.get(key)).filter(Boolean);
+  if (list.length) grouped.set("recent", list);
+ }
  for (const row of rows) {
   const key = groupFor(row);
   if (!grouped.has(key)) grouped.set(key, []);
   grouped.get(key).push(row);
  }
  const groups = [];
- for (const [key, title] of [["summon", tr("Shikigami & summons", "Shikigamis e invocaciones")],
+ for (const [key, title] of [["recent", game.i18n.localize("JJK5E.SealedInk2.Book.Recent")],
+                             ["summon", tr("Shikigami & summons", "Shikigamis e invocaciones")],
                              ["slots", tr("Abilities by level", "Habilidades por nivel")],
                              ["reaction", tr("Reactions", "Reacciones")],
                              ["special", tr("Triggers and special uses", "Disparadores y usos especiales")],
@@ -417,23 +543,36 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
   const entries = [];
   for (const row of subset) {
    const entry = makeSpellRow(app, actor, row, { parts, labels, types });
+   entry.row = row;
    section.append(entry.line);
    entries.push(entry);
   }
   groups.push({ section, heading, entries, key, title });
   panel.append(section);
  }
+ /** Reorder the rows of each group (not Recent, which stays newest first). Only on a change of order, not per keystroke. */
+ function reorder() {
+  const favorites = new Set(favoriteKeys().filter(k => k.includes(":" + actor.uuid + ":")).map(k => k.split(":").slice(-2).join("/")));
+  for (const { section, entries, key } of groups) {
+   if (key === "recent") continue;
+   const byRow = new Map(entries.map(e => [e.row, e]));
+   for (const row of sortRows(entries.map(e => e.row), state.sort, { favorites })) section.append(byRow.get(row).line);
+  }
+ }
  function filter() {
   const needle = searchKey(state.query);
-  reset.hidden=!(state.part || state.query);
+  reset.hidden=!(state.part || state.query || state.onlyAvailable);
+  const showBlocked = readPref("sheetShowBlocked") && !state.onlyAvailable;
   let total = 0;
   for (const { section, heading, entries, key, title } of groups) {
    let count = 0;
    for (const entry of entries) {
-    entry.line.hidden = !matchesParts(entry.parts, state.part) || !entry.text.includes(needle);
+    const blocked = entry.line.dataset.available === "false";
+    entry.line.hidden = !matchesParts(entry.parts, state.part) || !entry.text.includes(needle) || (blocked && !showBlocked);
     if (!entry.line.hidden) count++;
    }
-   total += count;
+   // Recent repeats rows from the other groups: it does not add to the total.
+   if (key !== "recent") total += count;
    section.hidden = !count;
    heading.textContent = title + " (" + count + ")";
    section.open = state.part || needle ? count > 0 : state.expanded[key];
@@ -443,6 +582,15 @@ function drawTechniqueShortcuts(panel, previous, app, actor, rows) {
  query.addEventListener("input", event => { event.stopPropagation(); state.query = query.value; filter(); });
  query.addEventListener("change", event => event.stopPropagation());
  select.addEventListener("change", event => { event.stopPropagation(); state.part = select.value; filter(); });
+ sort.addEventListener("change", event => {
+  event.stopPropagation();
+  state.sort = sort.value;
+  game.settings.set(ID, "sheetSpellSort", sort.value).catch(() => null);
+  reorder();
+  filter();
+ });
+ available.addEventListener("change", event => { event.stopPropagation(); state.onlyAvailable = available.checked; filter(); });
+ reorder();
  filter();
 }
 
@@ -470,7 +618,8 @@ export function enhanceNativeSpellbook(app, root) {
   .filter(row => row.direct);
  const canSync = Boolean(flag(actor, "technique") || docs(actor.items).some(item => item.flags?.[ID]?.techniqueRoot));
  const storages = api()?.techniqueStorages?.(actor) ?? [];
- const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, creativity, shortcuts, activities, storages, ...entries.map(([key, items]) =>
+ // Recently used is part of what the panel shows: a new use redraws it.
+ const signature = JSON.stringify([actor.uuid, game.i18n.lang, canSync, creativity, shortcuts, activities, storages, recentKeys(actor.uuid), ...entries.map(([key, items]) =>
   [key, sections[key].length, items.map(item => [item.id, item.name])])]);
  if (bookSignatures.get(previous) === signature) return;
  const panel = el("section", "jjk-native-spellbook");
@@ -545,7 +694,7 @@ export function enhanceNativeSpellbook(app, root) {
 }
 
 function favoriteKey(actor,row){
- return [game.world.id,game.user.id,actor.uuid,row.itemId,row.id].join(":");
+ return [game.world?.id ?? "world",game.user?.id ?? "user",actor.uuid,row.itemId,row.id].join(":");
 }
 function favoriteKeys(){return game.settings.get(ID,"sealedFavorites")??[];}
 function visibleChatMessage(uuid){
@@ -632,10 +781,18 @@ function drawActivities(target,app,actor,s,onlyTechniques=false){
     paint();
    }));
    star.setAttribute("aria-pressed",String(selected));star.setAttribute("aria-label",tr("Toggle favorite","Alternar favorito")+" "+row.name);
-   line.append(star,up,down,button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",row.itemId)));
-   if(row.direct&&row.allowed){const run=button(tr("Use","Usar"),event=>ownerAction(app,actor.uuid,a=>useCombatActivity(a,api(),row,{event})));line.append(run);}
-   if(!row.allowed)line.append(el("small","jjk-workspace-muted",tr("Blocked by current turn or world rules","Bloqueada por el turno actual o las reglas del mundo")));
-   else if(!row.direct)line.append(el("small","jjk-workspace-muted",tr("Uses native trigger or Domain HUD","Requiere flujo nativo o panel de dominio")));
+   // Fixed action columns: rows with and without Use keep their buttons in the same place.
+   const actions=el("div","jjk-workspace-actions");
+   actions.append(star,up,down,button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",row.itemId)));
+   if(row.direct&&row.allowed){const run=button(tr("Use","Usar"),event=>ownerAction(app,actor.uuid,a=>useCombatActivity(a,api(),row,{event})));run.classList.add("jjk-si-use");actions.append(run);}
+   line.append(actions);
+   if(!row.allowed){
+    const why=reasonInfo(row);
+    const note=el("small","jjk-workspace-muted jjk-si-availability",why?.label??tr("Blocked by current turn or world rules","Bloqueada por el turno actual o las reglas del mundo"));
+    if(why){note.dataset.reason=why.key;note.dataset.tooltip=why.detail;}
+    info.append(note);
+   }
+   else if(!row.direct)info.append(el("small","jjk-workspace-muted jjk-workspace-route",tr("Uses native trigger or Domain HUD","Requiere flujo nativo o panel de dominio")));
    list.append(line);
   }
   if(!list.children.length)list.append(el("p","jjk-workspace-muted",tr("No matching activities.","Sin actividades coincidentes.")));

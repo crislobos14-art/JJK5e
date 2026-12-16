@@ -796,7 +796,7 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
   if (!quiet && setting("ceChat")) {
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
-    await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} CE `
+    await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} ${t("CE.Short")} `
       + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
       + (undoId ? ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" data-undo-id="${undoId}" title="${esc(t("Tools.UndoCE"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left"></i></button>` : "") + `</p>`,
     privateTo(actor));
@@ -1751,12 +1751,22 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   const mindset=!!flags?.mindset && activity.type==="utility" && type==="special";
   const inspired=!mindset || (actor.system.attributes?.inspiration && !MINDSET_BUSY.has(actor.uuid) &&
     !mindsetUnavailable(actor,activity.item));
-  const allowed = !!inspired && hasLevel && fusionReady && !effectGateRefusal(activity) && pachinkoAllowed(actor,activity) && (!flags?.copied || Number(flags.copied.uses) > 0) && !missing && !goldenWeekBlocks(actor, activity) && canRefillDetector(activity)
-    && actionGate(actor, activity, { quickened:modification === "quickened" }) && (!secondaryDomain || canUseDomainActivity(actor, activity))
-    && (!summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity)))
-    && validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy });
+  // Same checks, same order and same short-circuit as before; the first that fails names the reason the
+  // interface shows (Sealed Ink 2.0 availability states). allowed === (reason === null).
+  const gates = [
+    ["inspiration", () => !!inspired], ["level", () => hasLevel], ["fusion", () => fusionReady],
+    ["effect", () => !effectGateRefusal(activity)], ["pachinko", () => pachinkoAllowed(actor,activity)],
+    ["uses", () => !flags?.copied || Number(flags.copied.uses) > 0], ["requirement", () => !missing],
+    ["goldenWeek", () => !goldenWeekBlocks(actor, activity)], ["detector", () => canRefillDetector(activity)],
+    [kind === "reaction" ? "reactionUsed" : "actionUsed", () => actionGate(actor, activity, { quickened:modification === "quickened" })],
+    ["domain", () => !secondaryDomain || canUseDomainActivity(actor, activity)],
+    ["summon", () => !summon || (tenShadowsTrialAllowed(actor, activity) && !tenShadowsCapacityReason(actor, activity))],
+    ["energy", () => validActivityCE(actor, activity, usage, { silent: true, checkPool: setting("autoSpendCE"), profile: energy })]
+  ];
+  const reason = gates.find(([, pass]) => !pass())?.[0] ?? null;
+  const allowed = reason === null;
   return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
-    allowed, direct: !domain && (mindset || flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
+    allowed, reason, direct: !domain && (mindset || flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
 }
 
 async function startSunnyDay(actor, activity) {
@@ -5570,10 +5580,11 @@ async function showShortcuts() {
     .map(([id, key, mods]) => `<tr><td><kbd>${[...mods, fmt(key)].join(" + ")}</kbd></td><td>${t(`Keys.${id}`)}</td></tr>`).join("");
   const local = Object.entries(PANEL_KEYS).filter(([k]) => !/[0-9_*=]/.test(k))
     .map(([k, a]) => `<tr><td><kbd>${k.toUpperCase()}</kbd></td><td>${t(`Panel.Key.${a}`)}</td></tr>`).join("");
-  const content = `<div class="jjk-help"><h3>${t("Panel.GlobalKeys")}</h3><table>${global}</table>
+  const head = `<thead><tr><th scope="col">${t("Panel.KeyColumn")}</th><th scope="col">${t("Panel.ActionColumn")}</th></tr></thead>`;
+  const content = `<div class="jjk-help"><h3>${t("Panel.GlobalKeys")}</h3><table>${head}<tbody>${global}</tbody></table>
     <p class="notes">${t("Panel.KeysEditable")}</p>
-    <h3>${t("Panel.PanelKeys")}</h3><table>${local}<tr><td><kbd>${game.user.isGM ? "1–5" : "1–4"}</kbd></td><td>${t("Panel.Key.tabs")}</td></tr>
-    <tr><td><kbd>Shift + −/+</kbd></td><td>${t("Panel.Key.five")}</td></tr></table>
+    <h3>${t("Panel.PanelKeys")}</h3><table>${head}<tbody>${local}<tr><td><kbd>${game.user.isGM ? "1–5" : "1–4"}</kbd></td><td>${t("Panel.Key.tabs")}</td></tr>
+    <tr><td><kbd>Shift + −/+</kbd></td><td>${t("Panel.Key.five")}</td></tr></tbody></table>
     <p class="notes">${t("Keys.HudHint")}</p></div>`;
   return foundry.applications.api.DialogV2.prompt({ window: { resizable: true, title: t("Panel.Shortcuts") }, classes: ["jjk5e-ui", "jjk5e-dialog"], content, rejectClose: false,
     ok: { label: t("Common.OK") } });
@@ -8340,7 +8351,8 @@ Hooks.once("init", () => {
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
       gmQueue: () => vowGMQueue(), event: (a, e, c, k) => vowEvent(a, e, c, k) }, syncResource, missingPrereqs, applyCEEffects, activateGroup, endGroup,
     openGMStart, openGMDashboard: openGMTable, undoAutomation, updateAutomation, updateAllAutomation, outdatedItems, burnoutRecovery, fallDamage, applySoulDamage, clearSoulDamage,
-    techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
+    techniqueBuilder, buildTechniqueItems, itemTheme, ceMeterState,
+    careerSummary: (actor) => { const c = getCareer(actor); return { grade: c.grade, label: gradeLabel(c.grade), semi: !!c.semi }; }, aaHandles, itemAutomationStatus, showIntegrationDiagnostics,
     closeDomain: (actor) => { const a = requireActor(actor); return a ? closeDomainOf(a) : false; }, maxOutput: (actor) => maximumOutput(actor),
     cleanupDomains: async () => { const n = await sweepDomainLeftovers(); await game.modules.get(MODULE_ID)?.api?.fx?.sweepBackdrops?.(); return n; }
   };
@@ -8625,9 +8637,9 @@ function pointBuyContent(values, cfg) {
   const rows = ABILITY_KEYS.map((k) => {
     const label = CONFIG.DND5E?.abilities?.[k]?.label ?? k.toUpperCase();
     return `<tr data-row="${k}"><td><strong>${esc(game.i18n.localize(label))}</strong></td>
-      <td class="jjk-pb-step"><button type="button" data-pb="-" data-k="${k}" aria-label="−1">−</button>
+      <td class="jjk-pb-step"><button type="button" data-pb="-" data-k="${k}" aria-label="−1 · ${esc(game.i18n.localize(label))}">−</button>
         <input type="number" name="${k}" value="${values[k]}" min="${cfg.min}" max="${cfg.max}" step="1" aria-label="${esc(game.i18n.localize(label))}">
-        <button type="button" data-pb="+" data-k="${k}" aria-label="+1">+</button></td>
+        <button type="button" data-pb="+" data-k="${k}" aria-label="+1 · ${esc(game.i18n.localize(label))}">+</button></td>
       <td class="jjk-pb-mod" data-mod="${k}">${sgnMod(values[k])}</td>
       <td class="jjk-pb-cost" data-ability="${k}">${pointCost(values[k], cfg)}</td></tr>`;
   }).join("");
@@ -9683,6 +9695,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateToken",(token,changes)=>endMovedSimpleDomain(token,changes).catch(err=>reportError("Simple Domain movement",err)));
   Hooks.on("userConnected",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
   Hooks.on("updateWorldTime",()=>recoverCEWorld().catch(err=>reportError("CE recovery",err)));
+  // @app-lifetime: registered once at startup, lives as long as the page.
   setInterval(()=>recoverCEWorld({ all: false }).catch(err=>reportError("CE recovery",err)),30000);
   recoverCEWorld().catch(err=>reportError("CE recovery",err));
   installDomainObservers278();
@@ -11024,9 +11037,9 @@ function addSheetStrip(app, element) {
   strip.innerHTML = `<div class="jjk-sc-head"><img src="${ICONS}/seal-ju.svg" alt=""><span>Jujutsu Kaisen</span>
       <button type="button" data-a="panel" class="jjk-sc-open" title="${t("Panel.Open")}" aria-label="${t("Panel.Open")}"><i class="fas fa-yin-yang"></i></button></div>
     ${pool ? `<div class="jjk-sc-ce ${pct <= 25 ? "low" : ""}"><span class="jjk-sc-lbl">${t("CE.Short")}</span>
-      <button type="button" data-a="ce-" title="−1" aria-label="−1">−</button>
+      <button type="button" data-a="ce-" title="${esc(t("CE.SpendOne"))}" aria-label="${esc(t("CE.SpendOne"))}">−</button>
       <strong>${value}</strong><em>/ ${max}</em>
-      <button type="button" data-a="ce+" title="+1" aria-label="+1">+</button>
+      <button type="button" data-a="ce+" title="${esc(t("CE.RegainOne"))}" aria-label="${esc(t("CE.RegainOne"))}">+</button>
       <div class="jjk-bar"><div class="fill" style="width:${pct}%"></div></div></div>` : ""}
     <div class="jjk-sc-chips">
       <button type="button" data-a="career" class="jjk-grade-badge g${c.grade}" title="${t("Career.Title")}">${esc(gradeLabel(c.grade))}${c.semi ? "*" : ""}</button>
@@ -14915,7 +14928,7 @@ function makeDomainClass() {
       const pct = s.max ? Math.round((s.hp / s.max) * 100) : 0;
       if (!this.actor.isOwner && !game.user.isGM) {
         // Someone else's domain: the barrier state only, without its exact numbers.
-        return `<section class="jjk-panel"><div class="jjk-barrier"><div class="fill" style="width:${pct}%"></div><span>${pct}%</span></div>
+        return `<section class="jjk-panel">${barrierMeter(pct, `${pct}%`)}
           ${s.clash ? `<p class="jjk-chip on">${t("Domain.Clash")}</p>` : ""}
           <div class="btns">${s.noBarrier ? "" : `<button type="button" data-action="attack"><i class="fas fa-crosshairs"></i> ${t("Domain.AttackBarrier")}</button>${game.user.isGM ? `<button type="button" data-action="hit"><i class="fas fa-hammer"></i> ${t("Domain.HitBarrier")}</button>` : ""}`}
           <button type="button" data-action="weak"><i class="fas fa-crosshairs"></i> ${t("Domain.WeakSpot")}</button></div></section>`;
@@ -14924,7 +14937,7 @@ function makeDomainClass() {
         + `${s.clash.rounds != null && !s.clash.resolved ? ` · ${t("Domain.RoundsLeft", { n: s.clash.rounds })}` : ""}</p>` : "";
       const mode = s.balanced ? t("Domain.Balanced") : (s.flipped ? t("Domain.Flipped") : t("Domain.Normal"));
       return `<section class="jjk-panel">
-        <div class="jjk-barrier"><div class="fill" style="width:${pct}%"></div><span>${s.hp} / ${s.max}</span></div>
+        ${s.noBarrier ? "" : barrierMeter(pct, `${s.hp} / ${s.max}`, s.hp, s.max)}
         <p>${t("Domain.Stats", { ac: s.ac, ref: s.refinement, r: s.radius })}</p>${clash}
         <p class="hint">${t("Domain.Mode")}: ${mode}; ${s.lethal === false ? t("Domain.NonLethalMode") : t("Domain.LethalMode")}</p>
         ${domainHudDetails(this.actor,s)}
@@ -14940,6 +14953,14 @@ function makeDomainClass() {
   };
 }
 let JJKDomainClass = null;
+/** Barrier integrity read-out: a meter with numbers and a word for its state, not only a coloured fill. */
+function barrierMeter(pct, text, value = pct, max = 100) {
+  const state = pct > 66 ? "high" : pct > 33 ? "mid" : pct > 0 ? "low" : "broken";
+  const word = t(`Domain.Integrity.${state}`);
+  return `<div class="jjk-barrier" role="meter" aria-valuemin="0" aria-valuemax="${Number(max) || 0}" aria-valuenow="${Number(value) || 0}"`
+    + ` aria-label="${esc(t("Domain.Integrity.Label"))}" aria-valuetext="${esc(`${text} · ${word}`)}" data-integrity="${state}">`
+    + `<div class="fill" style="width:${pct}%"></div><span>${esc(text)} · ${esc(word)}</span></div>`;
+}
 function openDomainHUD(actor) {
   actor = requireActor(actor);
   if (!actor) return;
@@ -20714,6 +20735,7 @@ Hooks.once("ready", () => {
   };
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in changes || "turn" in changes) return settleWindows(); });
   Hooks.on("userConnected", () => settleWindows());
+  // @app-lifetime: registered once at startup, lives as long as the page.
   setInterval(() => { settleWindows(false)?.catch?.((err) => reportError("domain recovery",err)); }, 5000);
   settleWindows();
   game.socket?.on?.(`module.${MODULE_ID}`, (msg) => {
@@ -20753,16 +20775,33 @@ function inkTables(app, element) {
   if (doc.documentName === "RollTable") root.classList.add("jjk5e-rolltable");
   markInkTables(root);
   // Journal pages can render after the sheet's hook: watch for tables that arrive later.
+  // A full re-render can replace the root: follow the new one and drop the observer of the old one.
+  if (app._jjkInkRoot !== root) disconnectInkTables(app);
   if (!app._jjkInkObserver && typeof MutationObserver === "function") {
     let queued = false;
-    app._jjkInkObserver = new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; markInkTables(root); });
+      requestAnimationFrame(() => {
+        queued = false;
+        if (app._jjkInkObserver !== observer) return;
+        if (root.isConnected) markInkTables(root);
+        else disconnectInkTables(app);
+      });
     });
-    app._jjkInkObserver.observe(root, { childList: true, subtree: true });
+    app._jjkInkObserver = observer;
+    app._jjkInkRoot = root;
+    observer.observe(root, { childList: true, subtree: true });
   }
 }
+function disconnectInkTables(app) {
+  app?._jjkInkObserver?.disconnect();
+  if (!app) return;
+  app._jjkInkObserver = null;
+  app._jjkInkRoot = null;
+}
+Hooks.on("closeApplication", disconnectInkTables);
+Hooks.on("closeApplicationV2", disconnectInkTables);
 function markInkTables(root) {
   for (const table of root.querySelectorAll("table")) {
     if (table.closest(".jjk5e-ui") || table.classList.contains("jjk-ink-table")) continue;
@@ -20770,6 +20809,8 @@ function markInkTables(root) {
     // A first column of dice ranges (1, 2–3, 01–05…) marks a lookup table: rows get the hover cue.
     const cells = [...table.querySelectorAll("tbody tr > td:first-child")].map((td) => td.textContent.trim());
     if (cells.length && cells.every((c) => /^\d{1,3}(?:\s*[–-]\s*\d{1,3})?$/.test(c))) table.classList.add("jjk-ink-roll");
+    // Short first cells (a level, a name) read as row keys; a prose first column is left as plain text.
+    else if (cells.length && cells.every((c) => c.length <= 32)) table.classList.add("jjk-ink-keyed");
   }
 }
 Hooks.once("ready", () => {

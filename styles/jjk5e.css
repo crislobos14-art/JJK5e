@@ -29,7 +29,7 @@
 .jjk-limbs td { padding: 1px 2px; }
 .jjk-limbs td.num { text-align: center; width: 54px; }
 .jjk-limbs td.btns { display: flex; gap: 2px; justify-content: flex-end; }
-.jjk-limbs td.btns button { width: auto; height: 22px; line-height: 20px; padding: 0 6px; font-size: 11px; }
+.jjk-limbs td.btns button { width: auto; height: 24px; line-height: 22px; padding: 0 6px; font-size: 11px; }
 .jjk-limbs button.active { background: #7a1f2b; color: #fff; }
 .jjk-limbs tr.limb-broken td:first-child { color: #b5651d; font-weight: bold; }
 .jjk-limbs tr.limb-lost td:first-child { color: #b00020; font-weight: bold; text-decoration: line-through; }
@@ -262,7 +262,7 @@ button.jjk5e-levelup { display: block; margin: 4px auto 0; padding: 2px 10px; fo
 .jjk5e-ui .jjk-ce-quick { display: grid; grid-template-columns: 38px 38px 52px 1fr 1fr 38px 38px; gap: 4px; margin-top: 10px; }
 .jjk5e-ui .jjk-ce-quick button { padding: 0 4px; font: 700 14px/1 var(--jjk-display); letter-spacing: .04em; }
 .jjk5e-ui .jjk-ce-quick button.jjk-primary, .jjk5e-ui .jjk-ce-quick [data-action="ceRegainN"] { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
-.jjk5e-ui .jjk-ce-quick input.jjk-count { width: 100%; flex: none; font: 700 15px/1 var(--jjk-display); }
+.jjk5e-ui .jjk-ce-quick input.jjk-count { width: 100%; min-width: 0; box-sizing: border-box; flex: none; font: 700 15px/1 var(--jjk-display); }
 
 /* rows and numbers */
 .jjk5e-ui .jjk-row { gap: 6px; margin-top: 8px; }
@@ -588,7 +588,9 @@ table.jjk-ink-table td { padding: 5px 8px; border: 0; border-bottom: 1px solid v
 table.jjk-ink-table tbody tr:nth-child(even) { background: var(--paper-2); }
 table.jjk-ink-table tbody tr:hover { background: #fbe3e3; }
 table.jjk-ink-table tbody tr:hover > td:first-child { box-shadow: inset 3px 0 0 var(--seal); }
-table.jjk-ink-table td:first-child { font-weight: 700; white-space: nowrap; }
+/* First column as a key (dice range or short name): bold; only dice ranges stay on one line. Prose columns wrap. */
+table.jjk-ink-table:is(.jjk-ink-roll, .jjk-ink-keyed) td:first-child { font-weight: 700; }
+table.jjk-ink-table.jjk-ink-roll td:first-child { white-space: nowrap; }
 table.jjk-ink-table.jjk-ink-roll td:first-child { width: 1%; text-align: center; font: 700 1.05em/1 "JJK Display", "Big Shoulders Display", var(--font-primary, sans-serif); color: var(--seal); }
 table.jjk-ink-table a.content-link, table.jjk-ink-table a.inline-roll { background: rgba(18, 16, 21, .06); border-color: var(--line); color: var(--ink); }
 /* roll table sheets of the module */
@@ -649,6 +651,8 @@ table.jjk-fit :is(td, th) img { max-width: 100%; height: auto; }
 /* Cards and form grids never spill past the window: card cells count their padding and border in their width,
    and grids with inputs (which keep their columns) scroll sideways inside their own wrapper. */
 table.jjk-fit :is(td, th) { box-sizing: border-box; }
+/* Card rows carry a border too: count it inside the row width. */
+table.jjk-fit tr { box-sizing: border-box; }
 .jjk-table-wrap:has(> table.jjk-fit-form) { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .jjk5e-ui .jjk-limbs td.btns { flex-wrap: wrap; }
 /* In the card view a cell with no column name (row buttons) spans the card instead of splitting into the two grid columns. */
@@ -839,7 +843,7 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
 .jjk5e-gm-table-app table { width: 100%; border-collapse: collapse; }
 .jjk5e-gm-table-app th, .jjk5e-gm-table-app td { padding: 3px 6px; border-bottom: 1px solid var(--jjk-edge, #443b45); text-align: left; white-space: nowrap; }
 .jjk5e-gm-table-app td button { width: 20px; height: 20px; padding: 0; line-height: 1; font-size: 10px; }
-.jjk-undo-ce { width: 20px; height: 20px; padding: 0; line-height: 1; font-size: 10px; margin-left: 4px; }
+.jjk-undo-ce { width: 24px; height: 24px; padding: 0; line-height: 1; font-size: 10px; margin-left: 4px; }
 .jjk-multi { margin: 4px 0; padding-left: 18px; }
 
 /* 2.29 Transfigured reserve (Idle Transfiguration) */
@@ -985,3 +989,5 @@ table.jjk-fit :is(td, th) { box-sizing: border-box; }
 .jjk-review-table :is(th,td) { text-align:start; padding:.45rem .55rem; }
 .jjk-review-table :is(th,td):first-child { min-width:8rem; }
 .jjk-review-table:focus-visible { outline:2px solid var(--jjk-energy,#ae90db); outline-offset:-2px; }
+/* Sheets without a sidebar card: the action grid spans the strip instead of sitting to one side. */
+.jjk5e-strip.jjk-sheetcard:not(.in-sidebar) .jjk-sc-grid { width: 100%; }

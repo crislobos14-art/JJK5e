@@ -1,0 +1,98 @@
+/*
+ * Sealed Ink 2.0 — design tokens.
+ *
+ * Every token is a custom property with the module's own prefix (--jjk-si-*). Defining them changes nothing by itself:
+ * only the Sealed Ink scopes (.jjk-sealed-*, .jjk5e-ui with the Sealed Ink design) read them, so Foundry, dnd5e and
+ * other modules keep their look. Contrast of every text pair is checked by tools/audit-sealed-ink.mjs (WCAG AA).
+ *
+ * Client preferences set data attributes on <body> (see scripts/sealed-ink-prefs.mjs); they only retune these tokens.
+ */
+:root {
+  /* Surfaces: dark paper, from page to raised card. */
+  --jjk-si-bg: #101116;
+  --jjk-si-surface: #17181F;
+  --jjk-si-raised: #20212A;
+  --jjk-si-sunken: #0C0D11;
+  --jjk-si-border: #373944;
+  --jjk-si-border-strong: #6E7180;
+
+  /* Ink. */
+  --jjk-si-text: #E8E3D9;
+  --jjk-si-text-muted: #B4AFBE;
+
+  /* Meaning. Never the only signal: every state also carries an icon or a word. */
+  --jjk-si-ce: #A58ADF;
+  --jjk-si-rct: #68D8BD;
+  --jjk-si-danger: #E75A69;
+  --jjk-si-domain: #9980E8;
+  --jjk-si-grade: #D5B477;
+  --jjk-si-success: #75C69A;
+  --jjk-si-warning: #E3B45E;
+  /* Seal red: borders and the ritual mark only (3:1 on dark surfaces, not for body text). */
+  --jjk-si-seal: #C8243F;
+  --jjk-si-ce-soft: rgba(165, 138, 223, 0.14);
+  --jjk-si-danger-soft: rgba(231, 90, 105, 0.14);
+  --jjk-si-seal-soft: rgba(200, 36, 63, 0.12);
+
+  /* Type. Existing project faces first; no remote fonts. */
+  --jjk-si-font-display: "JJK Display", "Big Shoulders Display", "Oswald", var(--font-primary, sans-serif);
+  --jjk-si-font-body: var(--font-primary, "Signika", sans-serif);
+  --jjk-si-text-scale: 1;
+  --jjk-si-fs-title: calc(1.25rem * var(--jjk-si-text-scale));     /* 20 px at 16 px root */
+  --jjk-si-fs-heading: calc(1rem * var(--jjk-si-text-scale));       /* 16 px */
+  --jjk-si-fs-body: calc(0.875rem * var(--jjk-si-text-scale));      /* 14 px */
+  --jjk-si-fs-aux: calc(0.78125rem * var(--jjk-si-text-scale));     /* 12.5 px */
+  --jjk-si-lh: 1.4;
+
+  /* Space and density: one unit scales every gap. */
+  --jjk-si-unit: 4px;
+  --jjk-si-space-1: var(--jjk-si-unit);
+  --jjk-si-space-2: calc(var(--jjk-si-unit) * 2);
+  --jjk-si-space-3: calc(var(--jjk-si-unit) * 3);
+  --jjk-si-space-4: calc(var(--jjk-si-unit) * 4);
+  --jjk-si-control-h: 30px;
+  --jjk-si-icon: 14px;
+
+  /* Shape and depth: thin edges, little shadow. */
+  --jjk-si-radius-sm: 3px;
+  --jjk-si-radius: 5px;
+  --jjk-si-border-w: 1px;
+  --jjk-si-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --jjk-si-shadow-raised: 0 4px 14px rgba(0, 0, 0, 0.42);
+  --jjk-si-focus: 0 0 0 2px var(--jjk-si-bg), 0 0 0 4px var(--jjk-si-ce);
+
+  /* Motion. Durations collapse to 0 with reduced motion or the Off profile. */
+  --jjk-si-ease: cubic-bezier(.2, .7, .2, 1);
+  --jjk-si-t-hover: 100ms;
+  --jjk-si-t-tab: 150ms;
+  --jjk-si-t-panel: 190ms;
+  --jjk-si-t-event: 420ms;
+
+  /* Windows. */
+  --jjk-si-window-min: 360px;
+  --jjk-si-window-narrow: 600px;
+}
+
+/* Density (client preference). */
+body[data-jjk-si-density="compact"] { --jjk-si-unit: 3px; --jjk-si-control-h: 28px; --jjk-si-lh: 1.3; }
+body[data-jjk-si-density="spacious"] { --jjk-si-unit: 5px; --jjk-si-control-h: 34px; --jjk-si-lh: 1.5; }
+
+/* Text size (client preference): scales the module's own text only; Foundry's UI scale still applies on top. */
+body[data-jjk-si-text="small"] { --jjk-si-text-scale: 0.93; }
+body[data-jjk-si-text="large"] { --jjk-si-text-scale: 1.1; }
+
+/* Contrast (client preference): brighter ink and edges, no translucent fills. */
+body[data-jjk-si-contrast="high"] {
+  --jjk-si-text: #F6F2EA;
+  --jjk-si-text-muted: #D2CDD9;
+  --jjk-si-border: #565967;
+  --jjk-si-border-strong: #9A9DAC;
+  --jjk-si-ce-soft: rgba(165, 138, 223, 0.24);
+  --jjk-si-danger-soft: rgba(231, 90, 105, 0.24);
+}
+
+/* Motion: the Off profile and the OS preference both stop transitions. */
+body[data-jjk-si-motion="off"] { --jjk-si-t-hover: 0ms; --jjk-si-t-tab: 0ms; --jjk-si-t-panel: 0ms; --jjk-si-t-event: 0ms; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --jjk-si-t-hover: 0ms; --jjk-si-t-tab: 0ms; --jjk-si-t-panel: 0ms; --jjk-si-t-event: 0ms; }
+}

@@ -1,4 +1,18 @@
 # Changelog
+## 2.79.0 - Sealed Ink 2.0
+- Tokens de diseño en `styles/sealed-ink-tokens.css`. La paleta repetida de Sealed Ink apunta a ellos. Preferencias locales de densidad, tamaño de texto, contraste alto, costes visibles, técnicas bloqueadas, retrato y descripciones, con un botón para restablecer el aspecto sin perder favoritos.
+- La ficha muestra una franja de estado: grado, técnica, EM pendiente o reservada, reserva de curación, rendimiento reducido, zona, agotamiento y dominio. Cada chip lleva icono, texto y descripción.
+- Libro de técnicas: orden por nivel, nombre, coste, acción o personalizado; vista de lista o tarjetas; solo disponibles; grupo de usadas recientemente; favoritos con estrella. Cada técnica bloqueada dice el motivo exacto (energía, acción usada, dominio, invocación…). La vista previa muestra coste, escalado, tipo de daño, salvación, alcance, área y objetivos sin usar nada ni gastar EM.
+- Medidor de integridad de la barrera accesible en el HUD de dominio. Las tarjetas de chat llevan un acento según su tipo (voto, invocación, dominio, técnica inversa, Black Flash, técnica).
+- El observador de tablas sigue la raíz nueva tras un renderizado y se desconecta al cerrar la ventana. Las filas bloqueadas ya no pierden contraste.
+- Revisión de interfaz en Chrome real (`tools/ui-qa`) de fichas, espacio JJK, 21 ventanas y diálogos, tarjetas de chat y las 101 tablas de los diarios y técnicas del módulo, a varios anchos y en español e inglés. Corregido:
+  - Espacio JJK: botones en columnas fijas por fila, Usar destacado, motivo de bloqueo bajo el título y órdenes de sección en una barra que se ajusta al ancho.
+  - Libro de técnicas: los botones de cada fila pasan juntos bajo el texto en ventanas estrechas; el buscador no recorta su texto.
+  - Tablas de diarios: una primera columna larga ya no queda en una sola línea (una tabla medía 2039 px en una ventana de 640). En la vista de tarjetas las filas ya no se salen 3 px. Las tablas de atajos tienen cabecera.
+  - El panel de PNJ no repite «Abrir controles JJK». La casilla de cantidad del panel de EM no tapa Gastar. La tira de la ficha sin barra lateral ocupa todo el ancho.
+  - Objetivos de al menos 24 px en la cabecera del libro, pasos del medidor de EM, chips de PNJ, extremidades y deshacer EM.
+  - Nombres accesibles con contexto («−1 · Fuerza», «Gastar 1 EM»), tipos de objeto traducidos y la abreviatura EM en todas las cadenas en español.
+- Herramientas: `tools/audit-sealed-ink.mjs` (ámbito, acciones, ciclo de vida, contraste), `tools/bench-sealed-ink.mjs` y `tools/ui-qa`. Documentación en `docs/SEALED-INK-2.0-*.md`. Prueba en Foundry en vivo pendiente.
 ## 2.78.1 - Rendimiento de fichas, dominios y combate
 - Sealed Ink agrupa las actualizaciones de la ficha por fotograma. El rastreador conserva las barras sin cambios y actualiza los contadores de duración al avanzar el turno.
 - El panel de dominio localiza las fuentes de protección una vez por renderizado. Al cerrar el panel se libera su referencia. Los movimientos con avisos desactivados dejan de recorrer el mundo para actualizar el panel.

@@ -1,3 +1,4 @@
+import { renderStatusStrip } from "./sealed-ink-status.mjs";
 import { enhanceActorWorkspace, enhanceNativeSpellbook, organizeNativeItems } from "./sealed-ink-workspace.mjs";
 import { enhanceCharacterCreation } from "./sealed-ink-creator.mjs";
 import { enhanceCombatInteraction } from "./sealed-ink-combat.mjs";
@@ -398,6 +399,8 @@ function renderLinks(app, root, actor, sealed) {
   };
   if (actor.type === "npc") {
     if (!api?.findPool?.(actor) && !actor.token?.flags?.jjk5e?.summonedBy && !actor.token?.flags?.dnd5e?.summon?.origin && !actor.flags?.dnd5e?.summon?.origin) return;
+    // The energy meter's gear already opens this panel; a second button with the same name would repeat it.
+    if (root.querySelector('[data-jjk-ce="panel"]')) return;
     if (api?.openPanel) section.append(button(local("Open JJK controls", "Abrir controles JJK"), () => { if (actor.isOwner) api.openPanel(actor); }));
   } else {
     const items = new Set([...actor.items].map(item => item.uuid));
@@ -528,6 +531,9 @@ function renderActorOverview(root, actor, app) {
   const overview = make("section", "jjk-actor-overview");
   if (previous) overview.classList.add("settled");
   overview.setAttribute("aria-label", local("JJK controls", "Controles JJK"));
+  // Sealed Ink 2.0: compact JJK status (grade, technique, reserved CE, RCT, output, Zone, Burnout, domain).
+  const status = renderStatusStrip(actor, api);
+  if (status) overview.append(status);
   const pool = !card ? api?.findPool?.(actor) : null;
   if (pool) {
     const stats = make("div", "jjk-overview-stats");
@@ -685,11 +691,29 @@ const CHAT_MARKERS=".jjk5e-card,[data-jjk5e-update-all],[data-jjk5e-soul],[data-
 function isJJKChat(message,root) {
   return message?.flags?.jjk5e?.sealedInkChat===true || !!root?.matches?.(CHAT_MARKERS) || !!root?.querySelector?.(CHAT_MARKERS);
 }
+/**
+ * Sealed Ink 2.0: which kind of JJK card this is, for its accent (border and icon). Read from the message flags and
+ * the card's own markers; the text is only a last resort for cards that carry neither. Purely visual.
+ */
+export function chatKind(message, root) {
+  const f = message?.flags?.jjk5e ?? {};
+  if (f.vow || f.vowPunishment) return "vow";
+  if (f.summonedBy || f.summonDispelling || f.totalityDraft) return "summon";
+  if (f.domain || f.pachinkoEvent || root?.querySelector?.(".jjk-domain-clash,[data-jjk5e-clash]")) return "domain";
+  if (root?.querySelector?.("[data-jjk5e-rct]")) return "rct";
+  const text = String(root?.textContent ?? "");
+  if (/Black Flash/i.test(text)) return "blackFlash";
+  if (/Reverse Cursed|T[eé]cnica maldita inversa|\bRCT\b/i.test(text)) return "rct";
+  if (/Domain Expansion|Expansi[oó]n de dominio/i.test(text)) return "domain";
+  return "technique";
+}
 function styleChat(message,html) {
   const root=html instanceof HTMLElement?html:html?.[0];
   if(!root?.classList)return;
   const active=selectedDesign("chat")==="sealed"&&isJJKChat(message,root);
   root.classList.toggle("jjk-sealed-chat",active);
+  if(active)root.dataset.jjkCardKind=chatKind(message,root);
+  else delete root.dataset.jjkCardKind;
   const motion=preference("sheetMotion");
   root.classList.toggle("jjk-sealed-motion",active&&motion!=="off");
   if(active)root.dataset.jjkMotion=motion;
@@ -848,8 +872,11 @@ Hooks.once("ready", () => {
   Hooks.on("renderTokenHUD",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
   Hooks.on("renderCompendiumDirectory",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
   Hooks.on("renderSettingsConfig",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
+  // @app-lifetime: registered once at startup, lives as long as the page.
   document.addEventListener("click", visualEvent, { passive: true });
+  // @app-lifetime: registered once at startup, lives as long as the page.
   document.addEventListener("pointermove", pointerEvent, { passive: true });
+  // @app-lifetime: registered once at startup, lives as long as the page.
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopParticles(); });
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => stopParticles());
 });

@@ -304,6 +304,13 @@
         "full": "a full turn (action, bonus action and movement)",
         "action": "an action",
         "bonus": "a bonus action"
+      },
+      "Integrity": {
+        "Label": "Barrier integrity",
+        "high": "Solid",
+        "mid": "Damaged",
+        "low": "Cracking",
+        "broken": "Broken"
       }
     },
     "Burnout": {
@@ -536,7 +543,9 @@
       "RegainShort": "Regain",
       "OpenFull": "Open JJK controls",
       "NothingToClear": "This character has no effects to end.",
-      "GMWorld": "World"
+      "GMWorld": "World",
+      "KeyColumn": "Key",
+      "ActionColumn": "Action"
     },
     "Notify": {
       "CEWorkflowUnverified": "JJK5e: CE payment could not be verified for this Midi-QOL workflow. The activity was stopped; consult the GM.",
@@ -3025,6 +3034,148 @@
       "SpecialNote": "Special (GM's ruling):",
       "Undo": "Dismiss (free action, touching)",
       "Undone": "{name} returns to its form."
+    },
+    "SealedInk2": {
+      "sheetDensity": {
+        "Name": "Sealed Ink · Density",
+        "Hint": "Spacing and control height of the Sealed Ink interface on this computer."
+      },
+      "sheetTextSize": {
+        "Name": "Sealed Ink · Text size",
+        "Hint": "Text of the JJK panels only. Foundry's interface scale still applies."
+      },
+      "sheetContrast": {
+        "Name": "Sealed Ink · Contrast",
+        "Hint": "High contrast brightens text and borders and removes translucent fills."
+      },
+      "sheetShowCosts": {
+        "Name": "Sealed Ink · Always show costs",
+        "Hint": "Show the CE cost of each ability in the technique list, not only on hover."
+      },
+      "sheetShowBlocked": {
+        "Name": "Sealed Ink · Show unavailable abilities",
+        "Hint": "List abilities you cannot use right now, with the reason. Off hides them."
+      },
+      "sheetShowPortrait": {
+        "Name": "Sealed Ink · Show portrait",
+        "Hint": "Show the portrait in the JJK summary of the sheet."
+      },
+      "sheetShowDescriptions": {
+        "Name": "Sealed Ink · Show descriptions",
+        "Hint": "Show a short description under each ability in the card view."
+      },
+      "sheetSpellView": {
+        "Name": "Sealed Ink · Technique view",
+        "Hint": "Compact list or detailed cards for the technique shortcuts."
+      },
+      "sheetSpellSort": {
+        "Name": "Sealed Ink · Technique order",
+        "Hint": "Default order of the technique shortcuts."
+      },
+      "Choice": {
+        "normal": "Normal",
+        "compact": "Compact",
+        "spacious": "Spacious",
+        "small": "Small",
+        "large": "Large",
+        "high": "High",
+        "list": "Compact list",
+        "cards": "Detailed cards",
+        "level": "By level",
+        "name": "Alphabetical",
+        "cost": "By CE cost",
+        "action": "By action type",
+        "custom": "Custom (favourites first)"
+      },
+      "Reset": {
+        "Name": "Reset visual preferences",
+        "Label": "Reset",
+        "Hint": "Return the interface design, motion and every Sealed Ink display option on this computer to their defaults. Favourites and game data are kept.",
+        "Confirm": "Reset every visual preference of JJK5e on this computer? Favourites, sheets and game data are not touched.",
+        "Done": "Visual preferences reset ({count})."
+      },
+      "Status": {
+        "Label": "JJK status",
+        "Grade": "Grade",
+        "Semi": "Semi",
+        "GradeDetail": "Sorcerer grade from the career record.",
+        "Technique": "Technique",
+        "TechniqueDetail": "Innate technique of this character.",
+        "Pending": "CE",
+        "PendingValue": "Waiting",
+        "PendingDetail": "A cursed energy transaction is waiting to be confirmed; the meter is locked until it ends.",
+        "Reserved": "Reserved CE",
+        "ReservedDetail": "Cursed energy held by a use in progress, out of the current total.",
+        "RCT": "RCT",
+        "RCTDetail": "Reverse Cursed Technique healing pool: uses left of the maximum.",
+        "Output": "Output",
+        "OutputValue": "Reduced {level}",
+        "OutputDetail": "Reduced Output is active.",
+        "Zone": "The Zone",
+        "ZoneDetail": "Stacks of The Zone currently active.",
+        "Burnout": "Burnout",
+        "BurnoutValue": "Active",
+        "BurnoutDetail": "Technique Burnout is active; its effect says what it blocks and when it ends.",
+        "Domain": "Domain",
+        "DomainValue": "Open",
+        "DomainDetail": "A domain expansion of this character is open."
+      },
+      "Reason": {
+        "energy": "Not enough CE",
+        "energyDetail": "Your cursed energy does not cover this use.",
+        "actionUsed": "Action used",
+        "actionUsedDetail": "The action this needs was already used this turn.",
+        "reactionUsed": "Reaction used",
+        "reactionUsedDetail": "Your reaction for this round is already spent.",
+        "requirement": "Requirement missing",
+        "requirementDetail": "A feature this ability needs is not on the character.",
+        "level": "Level too low",
+        "levelDetail": "Your level does not reach this ability yet.",
+        "uses": "No uses left",
+        "usesDetail": "The copied technique has no uses left.",
+        "effect": "Incompatible effect",
+        "effectDetail": "An active effect blocks this use.",
+        "inspiration": "Needs inspiration",
+        "inspirationDetail": "Mindsets need inspiration and none in progress.",
+        "fusion": "Fusion not ready",
+        "fusionDetail": "It needs two stored transfigured souls (and a clone source for Isomer).",
+        "pachinko": "Domain rule",
+        "pachinkoDetail": "The Idle Death Gamble rules do not allow this use now.",
+        "goldenWeek": "Golden Week",
+        "goldenWeekDetail": "Golden Week blocks this use now.",
+        "detector": "Detector full",
+        "detectorDetail": "The detector cannot be refilled now.",
+        "domain": "Domain closed",
+        "domainDetail": "It needs your domain expansion to be open.",
+        "summon": "Summon limit",
+        "summonDetail": "The trial or the summon capacity does not allow it.",
+        "unknown": "Unavailable",
+        "unknownDetail": "The rules engine does not allow this use now."
+      },
+      "Book": {
+        "Sort": "Order",
+        "View": "View",
+        "ViewList": "List",
+        "ViewCards": "Cards",
+        "OnlyAvailable": "Only available",
+        "Recent": "Recently used",
+        "Favorite": "Favourite",
+        "Cost": "Cost"
+      },
+      "Preview": {
+        "Toggle": "Preview",
+        "Hint": "Read only: nothing is used or spent.",
+        "Cost": "Cost",
+        "Scaling": "Scaling",
+        "ScalingValue": "More CE can be spent when used",
+        "Damage": "Damage / healing type",
+        "Save": "Saving throw",
+        "Range": "Range",
+        "Area": "Area",
+        "Targets": "Current targets",
+        "TargetsNone": "None selected",
+        "Blocked": "Blocked"
+      }
     }
   }
 }
