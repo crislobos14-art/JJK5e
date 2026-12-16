@@ -22,7 +22,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Construction | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | crack | 03f7f05ace63 |
 | Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 9326710e6ad0 |
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 0589706bfdb6 |
-| Cursed Circuitry | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | arcs | d41154bd7f38 |
+| Cursed Circuitry | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | arcs | 0cd597b68044 |
 | Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | 98d79ec9571e |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | efbddef352cb |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | 0f119ba1eb09 |

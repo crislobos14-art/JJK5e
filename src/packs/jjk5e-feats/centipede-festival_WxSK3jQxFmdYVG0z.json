@@ -23,8 +23,8 @@
   "activities": {
    "OZFMDIZ4RspApuDg": {
     "_id": "OZFMDIZ4RspApuDg",
-    "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "type": "heal",
+    "name": "Bonus Action (1 CE): centipede gains temporary HP",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,11 +38,32 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "60",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "temphp"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "2 * @details.level"
+     },
+     "scaling": {}
     }
    }
   },
@@ -66,7 +87,9 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "894b1abc31"
+   "rev": "bd0a636894",
+   "automationNotes": "Your centipede regains your level + CE modifier hit points when it or you kill a creature within 5 ft (and you regain 1 CE from 11th level): apply by hand.",
+   "automation": "partial"
   }
  },
  "folder": "zu76XEphc8IiezIo",

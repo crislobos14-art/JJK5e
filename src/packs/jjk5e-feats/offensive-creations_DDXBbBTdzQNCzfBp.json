@@ -42,10 +42,19 @@
      "units": "ft"
     },
     "target": {
+     "template": {
+      "type": "cylinder",
+      "size": "5",
+      "height": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "choice": false
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -136,15 +145,15 @@
      "includeBase": false,
      "parts": [
       {
-       "number": 2,
-       "denomination": 8,
+       "number": null,
+       "denomination": 4,
        "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
        "types": [
-        "bludgeoning"
+        "necrotic"
        ],
        "custom": {
-        "enabled": false,
-        "formula": ""
+        "enabled": true,
+        "formula": "(@prof)d4"
        },
        "scaling": {}
       }
@@ -168,11 +177,24 @@
      }
     },
     "range": {
-     "value": "30",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "template": {
+      "type": "line",
+      "size": "60",
+      "width": "10",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -229,9 +251,9 @@
    "forTechniques": [
     "Black Box"
    ],
-   "automationNotes": "Block Strike damage shown as 2d8 + CE mod: check the full text.",
-   "automation": "automated",
-   "rev": "c1c06d3156"
+   "automationNotes": "Dark Press pushes creatures that fail to the end of the line; an impact deals the remaining distance as fall damage (GM).",
+   "automation": "partial",
+   "rev": "6b71393efa"
   }
  },
  "effects": [

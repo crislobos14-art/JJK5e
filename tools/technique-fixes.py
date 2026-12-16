@@ -9405,9 +9405,108 @@ def cc_weapon_and_next_turns(S):
 TECHNIQUES["_cc-weapon-and-next-turns"] = cc_weapon_and_next_turns
 
 
+def innate_technique_audit(S):
+    """2.82.0: innate techniques and their technique feats against JJK 5e V.6 (text of each item)."""
+    F = "jjk5e-feats"
+    # Cursed Circuitry · Circuit / High Performance Circuit: the willing-creature use is the same bonus action
+    # ("as a bonus action for 2 CE ... or a willing creature you touch for 5 CE").
+    for name, aid in (("Circuit", "XKdQmZyISEExLJRY"), ("High Performance Circuit", "8gcSBl1R5Dnp91P7")):
+        a = S.get(name, technique="Cursed Circuitry")["system"]["activities"][aid]
+        a["activation"].update({"type": "bonus", "value": 1})
+    # Black Box · Offensive Creations: Block Strike deals proficiency-bonus d4s + CE modifier NECROTIC damage.
+    # Crushing Cube covers a 10-ft-wide, 30-ft-tall column; Dark Press is a 10-ft-wide, 60-ft line from you.
+    oc = S.get("Offensive Creations", pack=F)
+    acts = oc["system"]["activities"]
+    acts["ChC5AhkO9RUqc50p"]["damage"]["parts"] = [{
+        "number": None, "denomination": 4, "bonus": CE, "types": ["necrotic"],
+        "custom": {"enabled": True, "formula": "(@prof)d4"}, "scaling": {}}]
+    acts["0qPLmN9WDQh8Dh1E"]["target"] = {
+        "template": {"type": "cylinder", "size": "5", "height": "30", "units": "ft", "count": "1", "contiguous": False},
+        "affects": {"type": "creature", "choice": False}, "override": True}
+    acts["33kVB9IBtSw0Hv1c"]["range"] = dict(RANGE_SELF)
+    acts["33kVB9IBtSw0Hv1c"]["target"] = {
+        "template": {"type": "line", "size": "60", "width": "10", "units": "ft", "count": "1", "contiguous": False},
+        "affects": {"type": "creature", "choice": False}, "override": True}
+    note(oc, "Dark Press pushes creatures that fail to the end of the line; an impact deals the remaining distance as "
+             "fall damage (GM).")
+    mark(oc, "partial")
+    # Blood Manipulation · Wing King Imitation: walking speed x4 and a flying speed of half that walking speed for
+    # 1 minute; the lines of blood add the CE modifier.
+    wk = S.get("Wing King Imitation", pack=F)
+    wings = fx(wk, "wings", "Wing King Imitation", rounds=10,
+               changes=[("system.attributes.movement.walk", 1, "4"),
+                        ("system.attributes.movement.fly", 4, "floor(@attributes.movement.walk * 2)")],
+               desc="Walking speed quadrupled and a flying speed equal to half of it, for 1 minute.")
+    wa = wk["system"]["activities"]
+    wa["arsz7ETOYgXEqntl"]["range"], wa["arsz7ETOYgXEqntl"]["target"] = dict(RANGE_SELF), dict(SELF)
+    apply(wa["arsz7ETOYgXEqntl"], wings)
+    wa["VUfvQg06LTflb0f5"]["damage"]["parts"][0]["bonus"] = CE
+    note(wk, "Three lines of blood as a free action each turn: use the Line of Blood attack three times. Piercing Blood "
+             "cannot be used while the wings are active.")
+    mark(wk, "partial")
+    # Cursed Circuitry · Maximum: Overclock: +2d12 necrotic on weapon attacks for 1 minute.
+    oc2 = S.get("Maximum: Overclock", pack=F)
+    over = fx(oc2, "overclock", "Overclock", rounds=10,
+              changes=[("system.bonuses.mwak.damage", 2, "+ 2d12[necrotic]"),
+                       ("system.bonuses.rwak.damage", 2, "+ 2d12[necrotic]")],
+              desc="+2d12 necrotic damage on melee and ranged weapon attacks for 1 minute.")
+    oa = next(iter(oc2["system"]["activities"].values()))
+    oa["name"] = "Overclock the Circuit (1 minute)"
+    oa["type"] = "utility"
+    oa.pop("damage", None)
+    oa["range"], oa["target"] = dict(RANGE_SELF), dict(SELF)
+    oa["duration"] = {"value": "1", "units": "minute", "override": True}
+    apply(oa, over)
+    note(oc2, "Damage reduction equal to half your current CE (minimum 2 + CE modifier) and 1 CE counting as 5 CE are "
+              "applied by hand. When the minute ends the Circuit ends and you cannot use or apply a Circuit for 1 minute.")
+    mark(oc2, "partial")
+    # Starlight Symphony · Maximum: Fog of Exorcism: (2 x CE modifier)d10 + 6d10 cold.
+    fog = S.get("Maximum: Fog of Exorcism", pack=F)
+    fa = fog["system"]["activities"]["fMS4oydbBIcANVBR"]
+    fa["damage"]["parts"] = [{"number": None, "denomination": 10, "bonus": "", "types": ["cold"],
+                              "custom": {"enabled": True, "formula": f"(2 * {CE} + 6)d10"}, "scaling": {}}]
+    note(fog, "Cursed spirits: the damage ignores cold resistance and they save with disadvantage (automatic failure "
+              "at Maximum Output).")
+    mark(fog, "partial")
+    # Centipede Shroud · Centipede Festival: 1 CE as a bonus action gives the centipede twice your level in
+    # temporary hit points.
+    cf = S.get("Centipede Festival", pack=F)
+    ca = cf["system"]["activities"]["OZFMDIZ4RspApuDg"]
+    ca.update({"type": "heal", "name": "Bonus Action (1 CE): centipede gains temporary HP",
+               "healing": {"number": None, "denomination": None, "bonus": "", "types": ["temphp"],
+                           "custom": {"enabled": True, "formula": "2 * @details.level"}, "scaling": {}},
+               "range": {"value": "60", "units": "ft", "override": True},
+               "target": {"affects": {"type": "creature", "count": "1"}, "override": True}})
+    note(cf, "Your centipede regains your level + CE modifier hit points when it or you kill a creature within 5 ft "
+             "(and you regain 1 CE from 11th level): apply by hand.")
+    mark(cf, "partial")
+    # Disaster Storms · Flying Nimbus: while Storm Creation is active, flying speed equal to walking speed and hover.
+    fn = S.get("Flying Nimbus", pack=F)
+    nimbus = sid(fn["_id"], "fx", "nimbus")
+    fn["effects"] = [e for e in fn.get("effects", []) if e["_id"] != nimbus] + [{
+        "_id": nimbus, "name": "Flying Nimbus (toggle)", "img": fn.get("img"), "type": "base",
+        "transfer": True, "disabled": True, "statuses": [],
+        "description": "<p>Enable while Storm Creation is active.</p>",
+        "changes": [{"key": "system.attributes.movement.fly", "mode": 4, "value": "@attributes.movement.walk", "priority": 20},
+                    {"key": "system.attributes.movement.hover", "mode": 5, "value": "true", "priority": 20}],
+        "duration": {}, "flags": {"jjk5e": {"auto": "toggle"}}}]
+    note(fn, "Enable the toggle while Storm Creation is active. The free 10-ft move after Storms of Disaster is yours "
+             "to take.")
+    mark(fn, "partial")
+    # Disaster Flames · Shooting Star: flight lasts CE modifier rounds per CE spent.
+    ss = S.by_id("ReMXNeMg9fvewRn1")  # two feats share the name; this one is Erupting Volcanoes'.
+    note(ss, "The flight lasts CE modifier rounds per CE spent: extend the effect's duration when you spend more than "
+             "1 CE.")
+    mark(ss, "partial")
+
+
+TECHNIQUES["_innate-technique-audit"] = innate_technique_audit
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args
     S = Store()
     for n in names: TECHNIQUES[n](S)
     S.save()
+

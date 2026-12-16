@@ -1,4 +1,12 @@
 # Changelog
+## 2.82.0 - Auditoría de técnicas innatas
+- Revisión de las 79 técnicas innatas de JJK 5e V.6 y sus 249 feats de técnica: todos los rasgos y feats existen, con su nivel y requisito. Resultado y pendientes en `docs/AUDITORIA_TECNICAS_INNATAS.md`.
+- Circuit y High Performance Circuit sobre una criatura voluntaria usan una acción adicional.
+- Offensive Creations: Block Strike hace (competencia)d4 + mod. de EM necrótico; Crushing Cube y Dark Press tienen plantilla.
+- Wing King Imitation aplica la velocidad ×4 y el vuelo, y sus líneas de sangre suman el mod. de EM.
+- Maximum: Overclock da +2d12 necrótico a los ataques con arma durante 1 minuto. Maximum: Fog of Exorcism hace (2 × mod. de EM + 6)d10.
+- Centipede Festival da PG temporales al ciempiés. Flying Nimbus tiene un efecto conmutable de vuelo.
+- Actualiza la automatización de los objetos ya importados para recibir los cambios. Prueba en Foundry en vivo pendiente.
 ## 2.81.2 - Revisión de Sealed Ink 2.0
 - Los 32 efectos que mostraban un icono genérico de Foundry usan el icono de su objeto. Las 10 tablas de tiradas y la criatura transfigurada base tienen sello propio.
 - La insignia de grado de la ficha, las pestañas del panel (Avisos, Combat HUD, DJ, Consulta) y las secciones de RCT, Reversals y almacenamiento del libro llevan icono.

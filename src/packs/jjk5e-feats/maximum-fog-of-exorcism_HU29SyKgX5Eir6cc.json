@@ -69,19 +69,17 @@
      "onSave": "half",
      "parts": [
       {
-       "number": 6,
+       "number": null,
        "denomination": 10,
        "bonus": "",
        "types": [
         "cold"
        ],
        "custom": {
-        "enabled": false,
-        "formula": ""
+        "enabled": true,
+        "formula": "(2 * max(@abilities.wis.mod, @abilities.cha.mod) + 6)d10"
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
     }
@@ -107,7 +105,9 @@
    "forTechniques": [
     "Starlight Symphony"
    ],
-   "rev": "137a0e1589"
+   "rev": "caffc86efc",
+   "automationNotes": "Cursed spirits: the damage ignores cold resistance and they save with disadvantage (automatic failure at Maximum Output).",
+   "automation": "partial"
   }
  },
  "folder": "W3c86qCvNyFi2g3Q",
