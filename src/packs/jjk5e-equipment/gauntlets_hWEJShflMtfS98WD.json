@@ -70,14 +70,14 @@
   "jjk5e": {
    "priceUSD": "$500",
    "fist": true,
-   "rev": "ecc790f492"
+   "rev": "d7704bca68"
   }
  },
  "effects": [
   {
    "_id": "SDLPRNzvEOdKvB69",
    "name": "Defensive (+1 AC)",
-   "img": "icons/svg/sword.svg",
+   "img": "modules/jjk5e/icons/items/gauntlets.svg",
    "changes": [
     {
      "key": "system.attributes.ac.bonus",

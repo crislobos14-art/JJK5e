@@ -34,6 +34,21 @@ Herramienta: `node tools/audit-sealed-ink.mjs [--detail] [--check]`. Con `--chec
 | Objetivos de 16–22 px | Mínimo de 24 px |
 | Tipos de objeto en inglés y abreviatura CE en textos en español | `TYPES.Item.*` de Foundry y EM en `lang/es.json` |
 
+## Revisión 2.81.2 (iconos, botones y rendimiento)
+| Problema | Corrección |
+|---|---|
+| 32 efectos, 10 tablas y 1 actor con icono genérico de Foundry | Icono del objeto o sello nuevo; prueba `icon-coverage` |
+| Insignia de grado sin icono entre chips con icono (40 avisos de `missing-icon`) | Icono `fa-award` |
+| Pestañas del panel y resúmenes de RCT, Reversals y almacenamiento sin icono | Iconos Font Awesome |
+| Esquinas de redimensionado sobre el botón de cerrar | Esquinas superiores de 7 px y cabecera por encima |
+| Confirmar dote seguía activo durante la aplicación | Se desactiva hasta que dnd5e responde |
+| Cabecera fija de la tabla del DJ que no quedaba fija | El contenedor desplaza en ambos ejes con altura máxima |
+| Fuente «Big Shoulders» no declarada | `--jjk-si-font-display` |
+| Índice de Consulta y nombres de clase de dnd5e recalculados en cada dibujo | Caché; se vacía al editar un compendio |
+| Observador de la pestaña de conjuros vivo tras cerrar la ficha | Se libera en `close()` |
+
+Descartados: `refresh()` recorre todo el documento solo al cambiar un ajuste visual, y `watchFoundryUI` ya agrupa los cambios por fotograma.
+
 ## Pendiente
 - Los 27 selectores repetidos son sobrescrituras posteriores intencionadas; no se fusionan para no cambiar la cascada sin prueba en vivo.
 - Los colores fijos de `jjk5e.css` y `jjk-fx.css` siguen sin token (efectos y paneles anteriores a Sealed Ink).

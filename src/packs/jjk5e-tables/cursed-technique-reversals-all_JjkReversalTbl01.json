@@ -1,7 +1,7 @@
 {
  "_id": "JjkReversalTbl01",
  "name": "Cursed Technique Reversals (All)",
- "img": "icons/svg/d20-black.svg",
+ "img": "modules/jjk5e/icons/items/cursed-technique-reversals-all.svg",
  "description": "<p>Optional draw for reference. Characters gain features only when the normal prerequisites are met.</p>",
  "formula": "1d95",
  "replacement": true,

@@ -176,7 +176,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f6271cfeb1",
+   "rev": "b83bec2f78",
    "automationNotes": "Bonus action (4 CE, 1 minute); 4d8 necrotic + CE mod, thrown 20/60. On a hit the target's speed is halved until the end of its next turn (does not stack)."
   }
  },
@@ -206,7 +206,7 @@
   {
    "_id": "DarkSlowEffect01",
    "name": "Slowed (Dark Construct)",
-   "img": "icons/svg/downgrade.svg",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
    "type": "base",
    "changes": [
     {

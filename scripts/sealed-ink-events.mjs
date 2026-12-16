@@ -355,6 +355,11 @@ function displayAction(kind) {
     free:L("Free action","Acción gratuita"),full:L("Full turn","Turno completo")})[kind] ?? "—";
 }
 
+let libraryIndex = null;
+function clearLibraryIndex(doc) { if (doc?.pack || doc?.collection?.metadata) libraryIndex = null; }
+for (const hook of ["createItem","updateItem","deleteItem","createJournalEntry","updateJournalEntry","deleteJournalEntry","updateCompendium"])
+  globalThis.Hooks?.on?.(hook, clearLibraryIndex);
+
 async function drawLibrary(body) {
   const input = el("input");
   input.type = "search";
@@ -372,7 +377,9 @@ async function drawLibrary(body) {
     (pack.collection.startsWith("jjk5e.") || pack.collection.startsWith("world.jjk5e-")) &&
     /-(techniques|rules)$/.test(pack.collection) &&
     (game.user.isGM || pack.testUserPermission(game.user,"OBSERVER")));
-  const entries = (await Promise.all(packs.map(async pack => {
+  // One index load per set of readable packs; a compendium edit clears it.
+  const key = packs.map(pack => pack.collection).join("|");
+  if (libraryIndex?.key !== key) libraryIndex = { key, entries: Promise.all(packs.map(async pack => {
     try {
       const index = await pack.getIndex({fields:["flags.jjk5e.originalName","flags.jjk5e.technique"]});
       return [...index].map(entry => ({pack,entry}));
@@ -380,7 +387,8 @@ async function drawLibrary(body) {
       console.warn(ID + " | reference index", err);
       return [];
     }
-  }))).flat();
+  })).then(lists => lists.flat()) };
+  const entries = await libraryIndex.entries;
   if (!body.isConnected) return;
   const fold = value => String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
   let limit = 40;
@@ -544,7 +552,12 @@ function drawPanelNow(automatic = false) {
   if (game.user.isGM && settings("sealedCombatHUD")) tabs.push(["gm","GM"]);
   tabs.push(["library",L("Reference","Consulta")]);
   if (!tabs.some(t => t[0] === activeTab)) activeTab = tabs[0]?.[0] ?? "events";
-  for (const [key,name] of tabs) { const b = button(name,() => {activeTab=key;drawPanel();}); b.setAttribute("aria-pressed",String(key===activeTab));nav.append(b); }
+  const navIcons = { events:"fa-bell", hud:"fa-crosshairs", gm:"fa-chess-king", library:"fa-book-open" };
+  for (const [key,name] of tabs) {
+    const b = button(name,() => {activeTab=key;drawPanel();});
+    const icon = el("i","fa-solid " + navIcons[key]); icon.setAttribute("aria-hidden","true"); b.prepend(icon, " ");
+    b.setAttribute("aria-pressed",String(key===activeTab)); nav.append(b);
+  }
   panel.append(nav);
   const body = el("div","jjk-sealed-hud-body"); panel.append(body);
   if (activeTab === "hud") { drawHUD(body); return; }

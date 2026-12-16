@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "3bda81d220",
+   "rev": "1bbd2fb6bb",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "emXu6GR5ihPQetQW",
    "name": "Powerful Build",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/powerful-build-2-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": false,

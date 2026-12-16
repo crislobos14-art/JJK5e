@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "d22f1377e8",
+   "rev": "0e98a467c1",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "hJCpVqYe12Uo5lcJ",
    "name": "Flight",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/flight-6-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": false,

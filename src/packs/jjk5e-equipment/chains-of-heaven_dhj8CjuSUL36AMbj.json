@@ -117,7 +117,7 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "eafc36cc00"
+   "rev": "85d3d36b6e"
   }
  },
  "_key": "!items!dhj8CjuSUL36AMbj",
@@ -125,7 +125,7 @@
   {
    "_id": "itYpdhEurcSWiacS",
    "name": "Chained (restrained)",
-   "img": "icons/svg/sword.svg",
+   "img": "modules/jjk5e/icons/items/chains-of-heaven.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,

@@ -69,14 +69,14 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$300",
-   "rev": "9e79096107"
+   "rev": "a942dae306"
   }
  },
  "effects": [
   {
    "_id": "9gLPGh6wEKjHAe0u",
    "name": "Defensive (+1 AC)",
-   "img": "icons/svg/sword.svg",
+   "img": "modules/jjk5e/icons/items/war-fan.svg",
    "changes": [
     {
      "key": "system.attributes.ac.bonus",

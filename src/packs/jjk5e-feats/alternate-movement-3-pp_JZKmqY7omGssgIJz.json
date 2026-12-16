@@ -35,7 +35,7 @@
      ]
     ]
    },
-   "rev": "3486d14530",
+   "rev": "40b03522dd",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
   {
    "_id": "KYvStfKawYP3EVUd",
    "name": "Alternate Movement: burrow 10 ft",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/alternate-movement-3-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": true,
@@ -71,7 +71,7 @@
   {
    "_id": "eCssOLhpXeeHVn3w",
    "name": "Alternate Movement: climb 30 ft",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/alternate-movement-3-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": true,
@@ -96,7 +96,7 @@
   {
    "_id": "6Rrt8zOIzKr0VusR",
    "name": "Alternate Movement: swim 30 ft",
-   "img": "icons/svg/upgrade.svg",
+   "img": "modules/jjk5e/icons/items/alternate-movement-3-pp.svg",
    "type": "base",
    "transfer": true,
    "disabled": true,

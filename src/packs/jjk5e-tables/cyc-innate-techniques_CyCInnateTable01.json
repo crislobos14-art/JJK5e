@@ -1,7 +1,7 @@
 {
  "_id": "CyCInnateTable01",
  "name": "CyC: Innate Techniques",
- "img": "icons/svg/d20-black.svg",
+ "img": "modules/jjk5e/icons/items/cyc-innate-techniques.svg",
  "description": "<p>Draw a random innate technique from the supplement.</p>",
  "formula": "1d2",
  "replacement": true,
