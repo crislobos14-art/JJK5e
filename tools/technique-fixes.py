@@ -9531,6 +9531,54 @@ def rct_review(S):
 TECHNIQUES["_rct-review"] = rct_review
 
 
+def class_features_review(S):
+    """2.83.0: class features against JJK 5e V.6."""
+    cf = "jjk5e-class-features"
+    def change(key, mode, value):
+        return {"key": key, "mode": mode, "value": value, "priority": None}
+    def extend(effect, changes):
+        have = {(c["key"], str(c["value"])) for c in effect["changes"]}
+        effect["changes"] += [c for c in changes if (c["key"], str(c["value"])) not in have]
+    # Juggernaut · Focus: advantage on Strength checks and saves, proficiency bonus on Strength melee damage.
+    focus = S.get("Focus", pack=cf)
+    extend(focus["effects"][0], [change("system.abilities.str.check.roll.mode", 2, "1"),
+                                 change("system.abilities.str.save.roll.mode", 2, "1"),
+                                 change("system.bonuses.mwak.damage", 2, "+ @prof")])
+    note(focus, "The damage bonus applies to every melee weapon attack: remove it by hand for a Dexterity attack. "
+                "Focus does not work in heavy armor.")
+    mark(focus, "automated")
+    # Heavenly Restriction · Restrained Body: Supernatural Vision (Perception proficiency, or expertise).
+    body = S.get("Restrained Body", pack=cf)
+    extend(body["effects"][0], [change("system.skills.prc.value", 2, "1")])
+    note(body, "Advantage on saving throws against disease and the poisoned condition: apply by hand.")
+    mark(body, "partial")
+    # Heavenly Restriction · God of War: +4 Strength, Dexterity and Constitution, proficiency in every save,
+    # advantage on Strength, Dexterity and Constitution checks, immunity to nonmagical bludgeoning, piercing and slashing.
+    gow = S.get("God of War", pack=cf)
+    eid = sid(gow["_id"], "fx", "god-of-war")
+    changes = [change(f"system.abilities.{a}.value", 2, "4") for a in ("str", "dex", "con")]
+    changes += [change(f"system.abilities.{a}.proficient", 4, "1") for a in ("str", "dex", "con", "int", "wis", "cha")]
+    changes += [change(f"system.abilities.{a}.check.roll.mode", 2, "1") for a in ("str", "dex", "con")]
+    changes += [change("system.traits.di.value", 2, t) for t in ("bludgeoning", "piercing", "slashing")]
+    changes += [change("system.traits.di.bypasses", 2, "mgc")]
+    gow["effects"] = [e for e in gow.get("effects", []) if e["_id"] != eid] + [{
+        "_id": eid, "name": "God of War", "img": gow.get("img"), "type": "base", "transfer": True, "disabled": False,
+        "statuses": [], "description": "", "changes": changes, "duration": {}, "flags": {}}]
+    note(gow, "Inevitable Triumph (once per long rest, stay at 1 HP) is the Use button. Resistance to other "
+              "nonmagical damage and immunity to magical aging are applied by hand.")
+    mark(gow, "partial")
+    # Fighting Style · Interception / Improved Interception: roll the damage reduction.
+    for name, die in (("Interception", "1d10"), ("Improved Interception", "1d12")):
+        item = S.get(name, pack=cf)
+        a = next(iter(item["system"]["activities"].values()))
+        a["roll"] = {"formula": f"{die} + @prof", "name": "Damage reduced", "prompt": False, "visible": True}
+        note(item, "Subtract the roll from the damage the ally takes.")
+        mark(item, "partial")
+
+
+TECHNIQUES["_class-features-review"] = class_features_review
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

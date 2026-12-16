@@ -70,7 +70,9 @@
    "activatesGroup": {
     "cTKLS76Vlq4KUnZH": "focus"
    },
-   "rev": "35c6969e48"
+   "rev": "da4d0d6bcd",
+   "automationNotes": "The damage bonus applies to every melee weapon attack: remove it by hand for a Dexterity attack. Focus does not work in heavy armor.",
+   "automation": "automated"
   }
  },
  "folder": "1ipDZJ01igqpFdub",
@@ -96,6 +98,24 @@
      "key": "system.traits.dr.value",
      "mode": 2,
      "value": "slashing",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.str.check.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.str.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "+ @prof",
      "priority": null
     }
    ],

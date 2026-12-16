@@ -53,9 +53,124 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "256a2dfe8a"
+   "rev": "f65b8bcb96",
+   "automationNotes": "Inevitable Triumph (once per long rest, stay at 1 HP) is the Use button. Resistance to other nonmagical damage and immunity to magical aging are applied by hand.",
+   "automation": "partial"
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",
- "_key": "!items!k8XIsHa0uBhNypDC"
+ "_key": "!items!k8XIsHa0uBhNypDC",
+ "effects": [
+  {
+   "_id": "iouMgHFNrXfE4nCL",
+   "name": "God of War",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.abilities.str.value",
+     "mode": 2,
+     "value": "4",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.dex.value",
+     "mode": 2,
+     "value": "4",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.con.value",
+     "mode": 2,
+     "value": "4",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.str.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.dex.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.con.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.int.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.wis.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.cha.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.str.check.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.dex.check.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.abilities.con.check.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": null
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "bludgeoning",
+     "priority": null
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "piercing",
+     "priority": null
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "slashing",
+     "priority": null
+    },
+    {
+     "key": "system.traits.di.bypasses",
+     "mode": 2,
+     "value": "mgc",
+     "priority": null
+    }
+   ],
+   "duration": {},
+   "flags": {},
+   "_key": "!items.effects!k8XIsHa0uBhNypDC.iouMgHFNrXfE4nCL"
+  }
+ ]
 }

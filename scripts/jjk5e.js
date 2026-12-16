@@ -3992,6 +3992,11 @@ function onPreRollAttack(config, message) {
   const melee = (config?.subject?.attack?.type?.value ?? config?.subject?.actionType) === "melee"
     || ["mwak", "msak"].includes(config?.subject?.actionType);
   if (melee && activeGroups(actor).includes("reckless")) { config.advantage = true; sources++; }
+  // Reckless Blows: attack rolls against the Juggernaut have advantage until its next turn.
+  const recklessTargets = [...(game.user?.targets ?? [])];
+  if (recklessTargets.length === 1 && recklessTargets[0].actor && activeGroups(recklessTargets[0].actor).includes("reckless")) {
+    config.advantage = true; sources++;
+  }
   if (isRawCE(config?.subject?.item, config?.subject?.id) && traitChoice(actor, "ceTrait") === "rough") addPart(config, "1");
   // Lance: disadvantage against a target within 5 ft.
   if (config?.subject?.item?.flags?.jjk5e?.closeDisadvantage) {

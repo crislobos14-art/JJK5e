@@ -50,7 +50,9 @@
  "flags": {
   "jjk5e": {
    "hrAbilityMax": true,
-   "rev": "de5a1e06e9"
+   "rev": "e248648273",
+   "automationNotes": "Advantage on saving throws against disease and the poisoned condition: apply by hand.",
+   "automation": "partial"
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",
@@ -82,6 +84,12 @@
      "key": "system.abilities.con.max",
      "mode": 4,
      "value": "25",
+     "priority": null
+    },
+    {
+     "key": "system.skills.prc.value",
+     "mode": 2,
+     "value": "1",
      "priority": null
     }
    ],
