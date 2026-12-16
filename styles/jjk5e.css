@@ -588,7 +588,9 @@ table.jjk-ink-table td { padding: 5px 8px; border: 0; border-bottom: 1px solid v
 table.jjk-ink-table tbody tr:nth-child(even) { background: var(--paper-2); }
 table.jjk-ink-table tbody tr:hover { background: #fbe3e3; }
 table.jjk-ink-table tbody tr:hover > td:first-child { box-shadow: inset 3px 0 0 var(--seal); }
-table.jjk-ink-table td:first-child { font-weight: 700; white-space: nowrap; }
+/* First column as a key (dice range or short name): bold; only dice ranges stay on one line. Prose columns wrap. */
+table.jjk-ink-table:is(.jjk-ink-roll, .jjk-ink-keyed) td:first-child { font-weight: 700; }
+table.jjk-ink-table.jjk-ink-roll td:first-child { white-space: nowrap; }
 table.jjk-ink-table.jjk-ink-roll td:first-child { width: 1%; text-align: center; font: 700 1.05em/1 "JJK Display", "Big Shoulders Display", var(--font-primary, sans-serif); color: var(--seal); }
 table.jjk-ink-table a.content-link, table.jjk-ink-table a.inline-roll { background: rgba(18, 16, 21, .06); border-color: var(--line); color: var(--ink); }
 /* roll table sheets of the module */
@@ -649,6 +651,8 @@ table.jjk-fit :is(td, th) img { max-width: 100%; height: auto; }
 /* Cards and form grids never spill past the window: card cells count their padding and border in their width,
    and grids with inputs (which keep their columns) scroll sideways inside their own wrapper. */
 table.jjk-fit :is(td, th) { box-sizing: border-box; }
+/* Card rows carry a border too: count it inside the row width. */
+table.jjk-fit tr { box-sizing: border-box; }
 .jjk-table-wrap:has(> table.jjk-fit-form) { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .jjk5e-ui .jjk-limbs td.btns { flex-wrap: wrap; }
 /* In the card view a cell with no column name (row buttons) spans the card instead of splitting into the two grid columns. */

@@ -23,6 +23,17 @@ Herramienta: `node tools/audit-sealed-ink.mjs [--detail] [--check]`. Con `--chec
 | La clave de favoritos fallaba sin `game.world` | Valores por defecto `world` y `user` |
 | El panel del libro no se redibujaba tras un uso | Los recientes forman parte de su firma |
 
+## Revisión de interfaz (`tools/ui-qa`)
+| Problema | Corrección |
+|---|---|
+| Una primera columna larga en una tabla de diario no se partía (`white-space: nowrap` en toda primera columna) | Solo las columnas de tiradas quedan en una línea; las de clave corta van en negrita (`jjk-ink-keyed`) |
+| Filas de tarjeta 3 px más anchas que la tabla | `box-sizing: border-box` en las filas |
+| Botones de acción desalineados entre filas del espacio JJK | Columnas fijas; Usar en su propia columna |
+| «Abrir controles JJK» repetido junto al engranaje del medidor | Se omite cuando el engranaje existe |
+| Casilla de cantidad de EM sobre el botón Gastar | Ancho con borde incluido |
+| Objetivos de 16–22 px | Mínimo de 24 px |
+| Tipos de objeto en inglés y abreviatura CE en textos en español | `TYPES.Item.*` de Foundry y EM en `lang/es.json` |
+
 ## Pendiente
 - Los 27 selectores repetidos son sobrescrituras posteriores intencionadas; no se fusionan para no cambiar la cascada sin prueba en vivo.
 - Los colores fijos de `jjk5e.css` y `jjk-fx.css` siguen sin token (efectos y paneles anteriores a Sealed Ink).

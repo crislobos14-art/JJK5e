@@ -18,7 +18,7 @@ Estado: **hecho** = código, pruebas automáticas y CI; **parcial** = parte entr
 | 9 | Tarjetas de chat | hecho: acento por tipo de tarjeta | `chatKind` |
 | 10 | Preferencias visuales locales y restablecimiento | hecho | `sealed-ink-prefs.mjs` |
 | 11 | Animaciones | parcial: entrada de filas y transiciones; movimiento reducido respetado | `sealed-ink-2.css` |
-| 12 | Rendimiento, compatibilidad, accesibilidad, i18n y pruebas | parcial: banco en Node, pruebas, CI; falta medición en vivo | `tools/bench-sealed-ink.mjs` |
+| 12 | Rendimiento, compatibilidad, accesibilidad, i18n y pruebas | parcial: banco en Node, revisión en Chrome de 102 casos, pruebas, CI; falta medición en vivo | `tools/bench-sealed-ink.mjs`, `tools/ui-qa` |
 
 ## Reglas fijas
 - Claves conservadas: `sheetDesign`, `sheetDesign_<categoría>`, `sheetMotion`. Las preferencias nuevas son de cliente.

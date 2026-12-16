@@ -41,3 +41,20 @@ test("the ink-table observer follows a replaced root and is released on close", 
   assert.deepEqual(disconnected, ["first", "second"]);
   assert.equal(app._jjkInkObserver, null);
 });
+
+test("ink tables: dice ranges and short keys are marked, a prose first column is not", async () => {
+  const env = createEnv();
+  await env.boot();
+  const table = (firsts) => {
+    const classes = new Set();
+    return { classes, classList: { add: (c) => classes.add(c), contains: (c) => classes.has(c) }, closest: () => null,
+      querySelectorAll: () => firsts.map((textContent) => ({ textContent })) };
+  };
+  const roll = table(["1", "2–3", "04-05"]);
+  const keyed = table(["Level 1", "Nivel 2"]);
+  const prose = table(["For 1 minute, every time they try to use a feature that costs CE, they must save."]);
+  env.jjk.markInkTables({ querySelectorAll: () => [roll, keyed, prose] });
+  assert.deepEqual([...roll.classes], ["jjk-ink-table", "jjk-ink-roll"]);
+  assert.deepEqual([...keyed.classes], ["jjk-ink-table", "jjk-ink-keyed"]);
+  assert.deepEqual([...prose.classes], ["jjk-ink-table"]);
+});

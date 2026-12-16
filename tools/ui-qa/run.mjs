@@ -45,6 +45,10 @@ export const APPS = ["openPanel", "chooseCEAbility", "configureCreativity", "ope
 for (const app of APPS) CASES.push({ s: "app", app, w: 1280, h: 900 });
 for (const tab of ["body", "gm", "combat", "domain"]) CASES.push({ s: "app", app: "openPanel", args: tab, w: 1280, h: 900 });
 for (const w of [300, 420]) CASES.push({ s: "chat", tab: "chat", w, h: 900 });
+for (const w of [380, 640]) CASES.push({ s: "journal", tab: "journal", w, h: 900 });
+// English strings have other lengths: the narrow sheet, the workspace and the main panel again in English.
+for (const c of [{ s: "character", tab: "spells", w: 420 }, { s: "sc", tab: "jjk", ws: "technique", w: 560 }, { s: "sn", tab: "jjk", ws: "combat", w: 560 }, { s: "app", app: "openPanel", w: 1280 }, { s: "app", app: "openGMDashboard", w: 1280 }])
+  CASES.push({ ...c, h: 860, lang: "en" });
 for (const prefs of ["jjkSiDensity=compact", "jjkSiText=large", "jjkSiContrast=high", "jjkSiDensity=spacious&pref.jjkSiText=large"])
   CASES.push({ s: "character", tab: "spells", w: 560, h: 860, prefs });
 
@@ -56,7 +60,7 @@ function inspect() {
   const out = [];
   if (!target) return [{ kind: "no-target" }];
   // Module dialogs and windows: everything inside belongs to the module.
-  const moduleWindow = (target.matches('[class*="jjk5e-"]') && !target.matches(".sheet")) || target.matches(".chat-sidebar");
+  const moduleWindow = (target.matches('[class*="jjk5e-"]') && !target.matches(".sheet")) || target.matches(".chat-sidebar, .journal-sheet");
   const win = target.getBoundingClientRect();
   // Visible: laid out, not hidden, and its centre not scrolled out of a clipping ancestor.
   const clipped = (n, r) => { const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
@@ -65,6 +69,8 @@ function inspect() {
       const b = e.getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top || y > b.bottom) return true; }
     return false; };
   const visible = (n) => { const r = n.getBoundingClientRect(); const cs = getComputedStyle(n);
+    // Visually hidden helpers (1 px, clipped) are for screen readers only.
+    if (r.width <= 1 || r.height <= 1 || (cs.clipPath !== "none" && cs.position === "absolute")) return false;
     return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && !n.closest("[hidden]")
       && !n.closest("details:not([open]) > :not(summary)") && !clipped(n, r); };
   // Module markup only: a JJK class on the node or an ancestor below the window root (which Sealed Ink also marks).
@@ -155,16 +161,16 @@ mkdirSync(outDir, { recursive: true });
 try {
   for (const c of CASES.filter((c) => !only || only.includes(c.s))) {
     const page = await browser.newPage({ viewport: { width: Math.max(c.w + 40, 640), height: c.h + 60 } });
-    const q = new globalThis.URLSearchParams({ s: c.s, tab: c.tab, w: c.w, h: c.h, ...(c.ws ? { ws: c.ws } : {}), ...(c.app ? { app: c.app } : {}), ...(c.args ? { args: c.args } : {}) });
+    const q = new globalThis.URLSearchParams({ s: c.s, tab: c.tab, w: c.w, h: c.h, ...(c.ws ? { ws: c.ws } : {}), ...(c.app ? { app: c.app } : {}), ...(c.args ? { args: c.args } : {}), ...(c.lang ? { lang: c.lang } : {}) });
     const url = `http://127.0.0.1:${port}/modules/jjk5e/tools/ui-qa/page.html?${q}${c.prefs ? "&pref." + c.prefs : ""}`;
     await page.goto(url);
     await page.waitForFunction(() => window.QA?.ready === true, null, { timeout: 30000 });
     const findings = await page.evaluate(inspect);
     const errors = await page.evaluate(() => window.QA.errors.slice());
-    const label = c.s === "chat" ? `chat-${c.w}` : c.app ? `app-${c.app}${c.args ? "-" + c.args : ""}` : `${c.s}-${c.tab}${c.ws ? "-" + c.ws : ""}-${c.w}${c.prefs ? "-" + c.prefs.replace(/[^a-z0-9]+/gi, "_") : ""}`;
-    if (shots) await (c.s === "chat" ? page.locator(".chat-sidebar").screenshot({ path: path.join(outDir, label + ".png") }) : c.app ? page.screenshot({ path: path.join(outDir, label + ".png"), fullPage: true }) : page.locator(".application").first().screenshot({ path: path.join(outDir, label + ".png") }));
+    const label = c.s === "chat" || c.s === "journal" ? `${c.s}-${c.w}` : c.app ? `app-${c.app}${c.args ? "-" + c.args : ""}` : `${c.s}-${c.tab}${c.ws ? "-" + c.ws : ""}-${c.w}${c.prefs ? "-" + c.prefs.replace(/[^a-z0-9]+/gi, "_") : ""}`;
+    if (shots) await (c.s === "journal" ? page.screenshot({ path: path.join(outDir, label + ".png"), fullPage: true }) : c.s === "chat" ? page.locator(".chat-sidebar").screenshot({ path: path.join(outDir, label + ".png") }) : c.app ? page.screenshot({ path: path.join(outDir, label + ".png"), fullPage: true }) : page.locator(".application").first().screenshot({ path: path.join(outDir, label + ".png") }));
     const clicks = await clickAll(page);
-    report.push({ case: label, findings, errors, clicks });
+    report.push({ case: label + (c.lang ? "-" + c.lang : ""), findings, errors, clicks });
     await page.close();
   }
 } finally { await browser.close(); server.kill(); }

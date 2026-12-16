@@ -28,7 +28,7 @@ const error = console.error.bind(console);
 console.error = (...a) => { errors.push("error: " + a.map((x) => x?.stack ?? String(x)).join(" ")); error(...a); };
 console.warn = (...a) => { errors.push("warn: " + a.map((x) => x?.stack ?? String(x)).join(" ")); warn(...a); };
 
-const { env, techniques, CharacterActorSheet, NPCActorSheet, registered } = await setup({ lang });
+const { env, rules, techniques, CharacterActorSheet, NPCActorSheet, registered } = await setup({ lang });
 const stage = document.getElementById("stage");
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 
@@ -136,10 +136,32 @@ fixtures.chat = async () => {
   return sidebar;
 };
 
+// Module journal pages and technique descriptions that hold tables, as Foundry's journal and item sheets show them.
+fixtures.journal = async () => {
+  const pages = [];
+  for (const entry of rules) for (const page of entry.pages ?? []) if (/<table/.test(page.text?.content ?? "")) pages.push([entry.name + " · " + page.name, page.text.content]);
+  for (const item of techniques) if (/<table/.test(item.system?.description?.value ?? "")) pages.push([item.name, item.system.description.value]);
+  const out = [];
+  for (const [name, html] of pages) {
+    const root = el("div", "application sheet journal-sheet journal-entry-page text", `<header class="window-header"><h1 class="window-title"></h1></header><section class="window-content"><article class="journal-page-content">${html}</article></section>`);
+    root.querySelector(".window-title").textContent = name;
+    root.style.width = width + "px";
+    stage.append(root);
+    const app = { document: { documentName: "JournalEntryPage", name, pack: "jjk5e.jjk5e-rules", parent: { pack: "jjk5e.jjk5e-rules" } }, element: root };
+    env.Hooks.callAll("renderApplicationV2", app, root);
+    env.Hooks.callAll("renderJournalEntryPageSheet", app, root);
+    out.push(root);
+  }
+  await new Promise((r) => setTimeout(r, 120));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  window.QA_JOURNALS = out;
+  return null;
+};
+
 let target;
 try { target = await (fixtures[scenario] ?? fixtures.character)(); }
 catch (err) { errors.push("fixture: " + (err?.stack ?? err)); }
-const targets = target ? [target] : (globalThis.QA_WINDOWS ?? []).map((w) => w.element).filter((e) => e?.isConnected);
+const targets = target ? [target] : (window.QA_JOURNALS ?? (globalThis.QA_WINDOWS ?? []).map((w) => w.element)).filter((e) => e?.isConnected);
 if (!targets.length) errors.push("no window rendered");
 for (const e of globalThis.QA_ERRORS ?? []) errors.push(e);
 

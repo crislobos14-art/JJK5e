@@ -20809,6 +20809,8 @@ function markInkTables(root) {
     // A first column of dice ranges (1, 2–3, 01–05…) marks a lookup table: rows get the hover cue.
     const cells = [...table.querySelectorAll("tbody tr > td:first-child")].map((td) => td.textContent.trim());
     if (cells.length && cells.every((c) => /^\d{1,3}(?:\s*[–-]\s*\d{1,3})?$/.test(c))) table.classList.add("jjk-ink-roll");
+    // Short first cells (a level, a name) read as row keys; a prose first column is left as plain text.
+    else if (cells.length && cells.every((c) => c.length <= 32)) table.classList.add("jjk-ink-keyed");
   }
 }
 Hooks.once("ready", () => {

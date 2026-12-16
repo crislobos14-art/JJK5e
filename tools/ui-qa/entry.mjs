@@ -8,6 +8,7 @@ import { createEnv } from "../../tests/harness/foundry-mock.mjs";
 import es from "../../lang/es.json";
 import en from "../../lang/en.json";
 import techniques from "../../data/jjk5e-techniques.json";
+import rules from "../../data/jjk5e-rules.json";
 
 // dnd5e's own type names (Foundry provides them under TYPES); a Spanish stand-in for the check.
 const CORE = { TYPES: { Item: { weapon: "Arma", equipment: "Equipo", feat: "Rasgo", class: "Clase", spell: "Conjuro", consumable: "Consumible", tool: "Herramienta", loot: "Botín", container: "Contenedor", race: "Especie", background: "Trasfondo" } } };
@@ -36,7 +37,7 @@ export async function setup({ lang = "es", settings = {} } = {}) {
   await import("../../scripts/sealed-ink-prefs.mjs");
   await import("../../scripts/sealed-ink-events.mjs");
   await env.boot();
-  return { env, techniques: techniques.documents ?? techniques, CharacterActorSheet, NPCActorSheet, registered };
+  return { env, rules: rules.documents ?? rules, techniques: techniques.documents ?? techniques, CharacterActorSheet, NPCActorSheet, registered };
 }
 
 /**
