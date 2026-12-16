@@ -38,20 +38,26 @@
      }
     },
     "range": {
-     "value": "60",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "60I9XW5i3WYXWgP4",
+      "onSave": false
+     }
+    ]
    },
    "VUfvQg06LTflb0f5": {
     "_id": "VUfvQg06LTflb0f5",
@@ -105,7 +111,7 @@
       {
        "number": 3,
        "denomination": 10,
-       "bonus": "@mod",
+       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
        "types": [
         "necrotic"
        ],
@@ -139,10 +145,47 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "rev": "063a506c0a"
+   "rev": "05f3447b95",
+   "automationNotes": "Three lines of blood as a free action each turn: use the Line of Blood attack three times. Piercing Blood cannot be used while the wings are active.",
+   "automation": "partial"
   }
  },
  "folder": "nBcvifZT3OePW2PN",
  "sort": 600,
- "_key": "!items!Vw0Ab2ObUrl6OxxU"
+ "_key": "!items!Vw0Ab2ObUrl6OxxU",
+ "effects": [
+  {
+   "_id": "60I9XW5i3WYXWgP4",
+   "name": "Wing King Imitation",
+   "img": "modules/jjk5e/icons/techniques/blood-manipulation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Walking speed quadrupled and a flying speed equal to half of it, for 1 minute.</p>",
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 1,
+     "value": "4",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "floor(@attributes.movement.walk * 2)",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!Vw0Ab2ObUrl6OxxU.60I9XW5i3WYXWgP4"
+  }
+ ]
 }

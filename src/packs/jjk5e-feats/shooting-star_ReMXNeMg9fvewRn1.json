@@ -86,10 +86,12 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "0700874aad",
+   "rev": "08e00ecbb1",
    "ceSteps": {
     "H7wfIq4qbug7hJOX": 1
-   }
+   },
+   "automationNotes": "The flight lasts CE modifier rounds per CE spent: extend the effect's duration when you spend more than 1 CE.",
+   "automation": "partial"
   }
  },
  "folder": "4qq7EY8SFVGjnL4g",

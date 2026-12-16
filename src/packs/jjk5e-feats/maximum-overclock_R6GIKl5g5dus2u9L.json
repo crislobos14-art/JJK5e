@@ -23,8 +23,8 @@
   "activities": {
    "tTTm2iAuX9YUSAyG": {
     "_id": "tTTm2iAuX9YUSAyG",
-    "type": "damage",
-    "name": "Special",
+    "type": "utility",
+    "name": "Overclock the Circuit (1 minute)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,34 +38,26 @@
      }
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
+     "override": true
     },
-    "damage": {
-     "parts": [
-      {
-       "number": 2,
-       "denomination": 12,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
+    "effects": [
+     {
+      "_id": "pNcYcd77ulCBSPYk",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -85,10 +77,47 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "3fdf76ca4a"
+   "rev": "cd8e6fafac",
+   "automationNotes": "Damage reduction equal to half your current CE (minimum 2 + CE modifier) and 1 CE counting as 5 CE are applied by hand. When the minute ends the Circuit ends and you cannot use or apply a Circuit for 1 minute.",
+   "automation": "partial"
   }
  },
  "folder": "G6JMovZa1ygvOgXz",
  "sort": 300,
- "_key": "!items!R6GIKl5g5dus2u9L"
+ "_key": "!items!R6GIKl5g5dus2u9L",
+ "effects": [
+  {
+   "_id": "pNcYcd77ulCBSPYk",
+   "name": "Overclock",
+   "img": "modules/jjk5e/icons/techniques/cursed-circuitry.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>+2d12 necrotic damage on melee and ranged weapon attacks for 1 minute.</p>",
+   "changes": [
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "+ 2d12[necrotic]",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.damage",
+     "mode": 2,
+     "value": "+ 2d12[necrotic]",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!R6GIKl5g5dus2u9L.pNcYcd77ulCBSPYk"
+  }
+ ]
 }

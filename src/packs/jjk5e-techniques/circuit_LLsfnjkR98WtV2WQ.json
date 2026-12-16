@@ -63,7 +63,7 @@
     "name": "Circuit on a willing creature (5 CE)",
     "sort": 100000,
     "activation": {
-     "type": "action",
+     "type": "bonus",
      "value": 1,
      "condition": "",
      "override": true
@@ -187,7 +187,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a509f6ec8a"
+   "rev": "b7caa812f7"
   }
  },
  "folder": "hm057iS0RUqvPJaN",

@@ -105,7 +105,7 @@
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "action",
+     "type": "bonus",
      "value": 1,
      "condition": "",
      "override": true
@@ -188,7 +188,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b41b1433f8"
+   "rev": "59131aaa4f"
   }
  },
  "folder": "hm057iS0RUqvPJaN",
