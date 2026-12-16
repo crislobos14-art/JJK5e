@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { createEnv } from "../tests/harness/foundry-mock.mjs";
-import { enhanceNativeSpellbook } from "../scripts/sealed-ink-workspace.mjs";
+import { enhanceNativeSpellbook, enhanceActorWorkspace } from "../scripts/sealed-ink-workspace.mjs";
 
 const data = JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url))).documents;
 const dom = new JSDOM('<form><section class="tab" data-tab="spells"><section class="top"></section><div class="items-list"></div></section></form>');
@@ -241,4 +241,28 @@ assert.equal(book(),null);
 assert.equal(spells.querySelector(".items-list"),native);
 assert.deepEqual(env.errors,[]);
 console.log({ sealedInk2:"order, view, availability, favourites, recent", activities:count, hiddenUpdates:200, hiddenEvaluations:0, filterEvaluations:0, panelsAfterRefresh:1 });
+// Use a separate app so the native spellbook permission test above remains isolated.
+const host=document.createElement("div");
+host.innerHTML='<div class="tab" data-tab="jjk"><div class="jjk-tab-host"></div></div>';
+document.body.append(host);
+class Sealed { static jjkSealedInk=true; }
+const sheet=new Sealed();
+sheet.actor=actor;
+assert.ok(enhanceActorWorkspace(sheet,host,true));
+const search=host.querySelector('input[type="search"]');
+const entries=()=>[...host.querySelectorAll(".jjk-workspace-entry")].filter(e=>e.querySelector(".jjk-workspace-actions"));
+const original=entries();
+assert.ok(original.length>1);
+const applyQuery=q=>{search.value=q;search.dispatchEvent(new window.Event("input"));};
+applyQuery("no such JJK activity 999");
+assert.equal(entries().length,0);
+applyQuery("");
+assert.ok(original.every((node,i)=>entries()[i]===node));
+const first=original[0].querySelector("strong").textContent;
+applyQuery(first);
+assert.equal(entries()[0],original[0]);
+assert.equal(entries()[0].querySelectorAll(".jjk-workspace-actions button")[1].disabled,true);
+applyQuery("");
+assert.equal(entries().length,original.length);
+console.log({workspaceRowsReused:original.length});
 window.close();

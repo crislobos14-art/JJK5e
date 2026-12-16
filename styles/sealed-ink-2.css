@@ -229,3 +229,13 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
   display: inline-grid; place-items: center; padding: 0; margin: 0; line-height: 1;
 }
 .jjk-ce-group .jjk-ce-steps > button > i:only-child { margin: 0; }
+
+/* Shared action targets wrap with long translated labels. */
+.jjk-actor-workspace :is(.jjk-workspace-tools, .jjk-workspace-commands, .jjk-workspace-tabs) > button,
+.jjk-native-spellbook .jjk-si-row-actions > button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  min-height: 28px; min-width: 0; max-width: 100%; white-space: normal;
+  overflow-wrap: anywhere; box-sizing: border-box;
+}
+.jjk-actor-workspace .jjk-workspace-tools > input[type="search"] { min-width: 0; flex: 1 1 10rem; }
+.jjk-actor-workspace .jjk-workspace-tools > select { max-width: 100%; }

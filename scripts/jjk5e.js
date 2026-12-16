@@ -562,6 +562,20 @@ function pendingPools263(actors,poolFor=findPool) {
   }
   return pending;
 }
+// Read-only diagnostic: overlapping effects may be intentional. Never remove them.
+function effectOverlaps281(actors) {
+  let count=0;
+  for (const actor of actors) {
+    const seen=new Set();
+    for (const e of actor.effects ?? []) {
+      if (!e.flags?.jjk5e || !e.origin || !e.name || e.disabled || e.isSuppressed || e.isExpired || e.duration?.expired || e.transfer) continue;
+      const key=JSON.stringify([e.origin,e.name,e.flags.jjk5e.kind ?? "",e.changes ?? []]);
+      if (seen.has(key)) count++;
+      else seen.add(key);
+    }
+  }
+  return count;
+}
 function integrationReport(){
   if(!game.user.isGM) return null;
   const modules=["midi-qol","dae","lib-wrapper","times-up","sequencer","JB2A_DnD5e","autoanimations","tokenmagic","fxmaster","token-action-hud-core","token-action-hud-dnd5e","socketlib",
@@ -573,9 +587,10 @@ function integrationReport(){
   for (const [id,m] of game.modules.entries?.() ?? []) {
     if (/system abstraction/i.test(m.title ?? "") && !modules.includes(id)) modules.push(id);
   }
-  return {foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
+  const actors = [...engineActors()];
+  return {performance:{...uiStats281,overlaps:effectOverlaps281(actors)},foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
     dependencies:modules.map(id=>({id,active:!!game.modules.get(id)?.active,version:game.modules.get(id)?.version??null})),
-    ...ceDiagnostics(null),pending:pendingPools263(engineActors()),
+    ...ceDiagnostics(null),pending:pendingPools263(actors),
     limitations:["Runtime detection is not a compatibility certification","Unverified resumed Midi workflows remain blocked"]};
 }
 async function showIntegrationDiagnostics(){
@@ -591,6 +606,14 @@ async function showIntegrationDiagnostics(){
     ${row(t("Diag.Adapters"),report.adapters.length)}${row(t("Diag.Expiry"),esc(report.expiryAuthority))}
     ${row(t("Diag.Unwrapped"),esc(report.unwrappedTypes.join(", ")||"—"))}
     ${row(t("Diag.Pending"),`<strong class="jjk-num">${pending.length}</strong>`,pending.length?"neg":"pos")}</tbody></table>
+    <details><summary>${qol("Performance · this client since reload","Rendimiento · este cliente desde la recarga")}</summary>
+    <table class="jjk-rep jjk-diag"><tbody>
+    ${row(qol("Window refreshes / requests","Redibujos de ventanas / solicitudes"),report.performance.rendered+" / "+report.performance.requested)}
+    ${row(qol("CE sync requests grouped","Solicitudes de sincronización de EM agrupadas"),report.performance.joined)}
+    ${row(qol("CE sheet writes","Escrituras de EM en fichas"),report.performance.writes)}
+    ${row(qol("Unrelated domain scenes skipped","Actualizaciones de dominio omitidas por escena"),report.performance.skippedScenes)}
+    ${row(qol("Possible overlapping JJK effects now","Posibles efectos JJK repetidos ahora"),report.performance.overlaps)}
+    </tbody></table><p class="hint">${qol("Effects may stack intentionally. Check the source before changing them.","Algunos efectos se acumulan por regla. Revisa su origen antes de modificarlos.")}</p></details>
     <p class="hint">${t("Diag.NotCertification")}</p>`;
   if(!pending.length) return confirmDialog(t("Diag.Title"),info);
   const answer=await foundry.applications.api.DialogV2.prompt({window:{resizable:true,title:t("Diag.Title")},classes:["jjk5e-ui","jjk5e-dialog"],rejectClose:false,
@@ -938,7 +961,31 @@ function resourceSlot() {
   return s && s !== "none" ? s : null;
 }
 
-async function syncResource(actor) {
+// Serialize only the sheet/token projection. Never merge CE transactions.
+const resourceSyncs281 = new WeakMap();
+function syncResource(actor) {
+  if (!actor?.isOwner) return Promise.resolve();
+  const active = resourceSyncs281.get(actor);
+  if (active) {
+    active.changed = true;
+    uiStats281.joined++;
+    return active.promise;
+  }
+  const job = {changed:false};
+  resourceSyncs281.set(actor, job);
+  job.promise = Promise.resolve().then(async () => {
+    try {
+      do {
+        job.changed = false;
+        await writeResource281(actor);
+      } while (job.changed);
+    } finally {
+      resourceSyncs281.delete(actor);
+    }
+  });
+  return job.promise;
+}
+async function writeResource281(actor) {
   const slot = resourceSlot();
   if (!actor?.isOwner) return;
   const pool = findPool(actor);
@@ -951,7 +998,10 @@ async function syncResource(actor) {
   const update = actor.flags?.jjk5e?.ceNow !== value ? { "flags.jjk5e.ceNow": value } : {};
   if (slot && (cur.value !== value || cur.max !== max || cur.label !== label))
     update[`system.resources.${slot}`] = { value, max, label, sr: false, lr: false };
-  if (Object.keys(update).length) await actor.update(update, { jjk5eSync: true });
+  if (Object.keys(update).length) {
+    await actor.update(update, { jjk5eSync: true });
+    uiStats281.writes++;
+  }
   if (!slot) return;
   if (setting("autoTokenBar")) {
     const attr = `resources.${slot}`;
@@ -5777,16 +5827,18 @@ function openPanel(actor, tab) {
 }
 
 /** Coalesce several document updates in the same frame into one render of each open JJK window. */
+const uiStats281 = { requested:0, rendered:0, joined:0, writes:0, skippedScenes:0 };
 const RENDER_QUEUE = new Set();
 let renderFrame = 0;
 function renderSoon(app) {
   if (!app?.rendered) return;
+  uiStats281.requested++;
   RENDER_QUEUE.add(app);
   if (renderFrame) return;
   const flush = () => {
     renderFrame = 0;
     const apps = [...RENDER_QUEUE]; RENDER_QUEUE.clear();
-    for (const a of apps) if (a.rendered) a.render();
+    for (const a of apps) if (a.rendered) { uiStats281.rendered++; a.render(); }
   };
   renderFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame(flush) : setTimeout(flush, 16);
 }
@@ -13218,7 +13270,14 @@ function installDomainObservers278() {
   Hooks.on("createToken",rememberPosition278);
   Hooks.on("updateToken",afterDomainMove278);
   for (const hook of ["createToken","deleteToken","createActiveEffect","deleteActiveEffect","updateActiveEffect"]) {
-    Hooks.on(hook,()=>{for (const app of DOMAIN_APPS.values()) renderSoon(app);});
+    Hooks.on(hook,doc=>{
+      const sceneId = hook.endsWith("Token") ? doc?.parent?.id : null;
+      for (const app of DOMAIN_APPS.values()) {
+        const tracked = app.actor?.flags?.jjk5e?.domainState?.sceneId;
+        if (sceneId && tracked && tracked !== sceneId) { uiStats281.skippedScenes++; continue; }
+        renderSoon(app);
+      }
+    });
   }
   Hooks.on("canvasReady",canvas=>{
     const scene=canvas?.scene;
@@ -20820,6 +20879,20 @@ function isModuleDoc(doc) {
   return false;
 }
 /** Mark the tables of a module document so styles/jjk5e.css draws them in Sealed Ink. */
+// Retain every affected table until the next frame, including nested tables.
+function changedTables(records, dirty) {
+  for (const record of records) {
+    let table = (record.target.nodeType === 3 ? record.target.parentElement : record.target)?.closest?.("table");
+    while (table) {
+      dirty.add(table);
+      table = table.parentElement?.closest?.("table");
+    }
+    for (const node of record.addedNodes ?? []) {
+      if (node.matches?.("table")) dirty.add(node);
+      for (const nested of node.querySelectorAll?.("table") ?? []) dirty.add(nested);
+    }
+  }
+}
 function inkTables(app, element) {
   const doc = app?.document;
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app?.element);
@@ -20831,14 +20904,18 @@ function inkTables(app, element) {
   if (app._jjkInkRoot !== root) disconnectInkTables(app);
   if (!app._jjkInkObserver && typeof MutationObserver === "function") {
     let queued = false;
-    const observer = new MutationObserver(() => {
-      if (queued) return;
+    const dirty = new Set();
+    const observer = new MutationObserver(records => {
+      changedTables(records, dirty);
+      if (queued || !dirty.size) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
         if (app._jjkInkObserver !== observer) return;
         if (root.isConnected) {
-          markInkTables(root);
+          const tables = [...dirty].filter(table => root.contains(table));
+          dirty.clear();
+          markInkTables(root, tables);
           // A journal may have had no tables at all when the render hook ran.
           if (app._jjkFitRoot !== root && root.querySelector(".jjk-ink-table")) fitTablesIn(app, root);
         }
@@ -20847,7 +20924,7 @@ function inkTables(app, element) {
     });
     app._jjkInkObserver = observer;
     app._jjkInkRoot = root;
-    observer.observe(root, { childList: true, subtree: true });
+    observer.observe(root, { childList: true, subtree: true, characterData: true });
   }
 }
 function disconnectInkTables(app) {
@@ -20858,8 +20935,8 @@ function disconnectInkTables(app) {
 }
 Hooks.on("closeApplication", disconnectInkTables);
 Hooks.on("closeApplicationV2", disconnectInkTables);
-function markInkTables(root) {
-  for (const table of root.querySelectorAll("table")) {
+function markInkTables(root, tables = root.querySelectorAll("table")) {
+  for (const table of tables) {
     if (table.closest(".jjk5e-ui, [contenteditable=true], prose-mirror, .editor-content.editable, textarea") || table.isContentEditable) continue;
     table.classList.remove?.("jjk-ink-roll", "jjk-ink-keyed");
     table.classList.add("jjk-ink-table");
@@ -21028,11 +21105,11 @@ function fitTable(table) {
   table.classList.toggle("jjk-fit-form", !!table.querySelector("input, select, textarea") || !!table.closest(".jjk-gm-table"));
   return true;
 }
-function fitTables(root, { force = false } = {}) {
+function fitTables(root, { force = false, tables } = {}) {
   if (!root?.querySelectorAll) return 0;
   const inScope = force || root.matches?.(FIT_SCOPE);
   let n = 0;
-  for (const table of root.querySelectorAll("table")) {
+  for (const table of tables ?? root.querySelectorAll("table")) {
     if (!inScope && !table.closest(FIT_SCOPE) && !table.classList.contains("jjk-ink-table")) continue;
     if (fitTable(table)) n += 1;
   }
@@ -21048,20 +21125,24 @@ function fitTablesIn(app, element) {
   if (app._jjkFitObserver || typeof MutationObserver!=="function" ||
       (!root.matches?.(FIT_SCOPE) && !root.querySelector(".jjk-ink-table"))) return;
   let queued=false;
+  const dirty=new Set();
   const observer=new MutationObserver(records=>{
-    if (queued || !records.some(r=>r.target?.closest?.("table") ||
-      [...r.addedNodes].some(n=>n.matches?.("table") || n.querySelector?.("table")))) return;
+    changedTables(records,dirty);
+    if (queued || !dirty.size) return;
     queued=true;
     requestAnimationFrame(()=>{
       queued=false;
       if (app._jjkFitObserver!==observer) return;
-      if (root.isConnected) fitTables(root);
-      else disconnectTables275(app);
+      if (root.isConnected) {
+        const tables=[...dirty].filter(table=>root.contains(table));
+        dirty.clear();
+        fitTables(root,{tables});
+      } else disconnectTables275(app);
     });
   });
   app._jjkFitRoot=root;
   app._jjkFitObserver=observer;
-  observer.observe(root,{childList:true,subtree:true});
+  observer.observe(root,{childList:true,subtree:true,characterData:true});
 }
 function disconnectTables275(app) {
   app._jjkFitObserver?.disconnect();
