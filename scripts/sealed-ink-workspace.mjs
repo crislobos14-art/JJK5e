@@ -750,9 +750,9 @@ function drawEnergyHistory(target,app,actor,s){
  }
  target.append(section);
 }
-function drawActivities(target,app,actor,s,onlyTechniques=false){
+function drawActivities(target,app,actor,s,rows,onlyTechniques=false){
  const techniques=new Set(docs(actor.items).filter(i=>i.flags?.jjk5e?.technique||i.flags?.jjk5e?.techniqueRoot).map(i=>i.id));
- const rows=combatRows(actor,api()),key=r=>r.itemId+"/"+r.id;
+ const key=r=>r.itemId+"/"+r.id;
  const kinds=[["all",tr("All","Todas")],["action",tr("Action","Acción")],["bonus",tr("Bonus","Adicional")],["reaction",tr("Reaction","Reacción")],["free",tr("Free","Libre")],["full",tr("Full turn","Turno completo")],["other",tr("Other","Otras")]];
  const controls=el("div","jjk-workspace-tools"),search=el("input",""),filter=el("select","");
  search.type="search";search.value=s.query;search.placeholder=tr("Search actions","Buscar acciones");search.setAttribute("aria-label",search.placeholder);
@@ -762,19 +762,40 @@ function drawActivities(target,app,actor,s,onlyTechniques=false){
   s.onlyFavorites=!s.onlyFavorites;favorites.setAttribute("aria-pressed",String(s.onlyFavorites));paint();
  });
  favorites.setAttribute("aria-pressed",String(!!s.onlyFavorites));controls.append(search,filter,favorites);target.append(controls,list);
+ // Rows belong only to this workspace snapshot. Keep the same controls while typing.
+ const controlsByRow=new Map();
+ const empty=el("p","jjk-workspace-muted",tr("No matching activities.","Sin actividades coincidentes."));
+ let sorted,allKeys,shownKeys,lastOrder;
  function paint(){
-  list.replaceChildren();const q=s.query.trim().toLowerCase();
-  const saved=favoriteKeys(),sorted=orderActivities(rows,s.order),allKeys=sorted.map(key);
-  const shown=sorted.filter(r=>(!onlyTechniques||techniques.has(r.itemId))&&(!s.onlyFavorites||saved.includes(favoriteKey(actor,r)))&&
+  const q=s.query.trim().toLowerCase();
+  const saved=new Set(favoriteKeys());
+  if(lastOrder!==s.order || !sorted){
+   lastOrder=s.order;
+   sorted=orderActivities(rows,s.order);
+   allKeys=sorted.map(key);
+  }
+  const shown=sorted.filter(r=>(!onlyTechniques||techniques.has(r.itemId))&&(!s.onlyFavorites||saved.has(favoriteKey(actor,r)))&&
     (s.kind==="all"||r.kind===s.kind)&&(!q||(r.name+" "+r.itemName).toLowerCase().includes(q)));
-  const shownKeys=shown.map(key);
+  shownKeys=shown.map(key);
+  const visible=[];
   for(const row of shown){
-   const id=key(row),line=el("div","jjk-workspace-entry"),info=el("div","jjk-workspace-action-label");
+   const id=key(row),favorite=favoriteKey(actor,row),selected=saved.has(favorite);
+   const cached=controlsByRow.get(row);
+   if(cached){
+    cached.up.disabled=shownKeys[0]===id;
+    cached.down.disabled=shownKeys.at(-1)===id;
+    if(cached.star.getAttribute("aria-pressed")!==String(selected)){
+     cached.star.textContent=selected?"★":"☆";
+     cached.star.setAttribute("aria-pressed",String(selected));
+    }
+    visible.push(cached.line);
+    continue;
+   }
+   const line=el("div","jjk-workspace-entry"),info=el("div","jjk-workspace-action-label");
    info.append(el("strong","",row.name),el("small","",row.itemName+" · "+(kinds.find(x=>x[0]===row.kind)?.[1]??row.kind)+(row.cost==null?"":" · "+(row.energy === "reverseCE" ? tr("Reverse CE","EM inversa") : tr("CE","EM"))+" "+row.cost+(row.variable?"+":""))+(row.range?" · "+row.range:"")));line.append(info);
    const up=button("↑",()=>{s.order=moveActivity(allKeys,id,-1,shownKeys);save(actor,s);paint();}),down=button("↓",()=>{s.order=moveActivity(allKeys,id,1,shownKeys);save(actor,s);paint();});
    up.title=tr("Move up","Subir");up.setAttribute("aria-label",up.title+" "+row.name);down.title=tr("Move down","Bajar");down.setAttribute("aria-label",down.title+" "+row.name);
    up.disabled=shownKeys[0]===id;down.disabled=shownKeys.at(-1)===id;
-   const favorite=favoriteKey(actor,row),selected=saved.includes(favorite);
    const star=button(selected?"★":"☆",()=>ownerAction(app,actor.uuid,async ()=>{
     const keys=favoriteKeys();
     await game.settings.set(ID,"sealedFavorites",keys.includes(favorite)?keys.filter(k=>k!==favorite):[...keys,favorite]);
@@ -793,9 +814,15 @@ function drawActivities(target,app,actor,s,onlyTechniques=false){
     info.append(note);
    }
    else if(!row.direct)info.append(el("small","jjk-workspace-muted jjk-workspace-route",tr("Uses native trigger or Domain HUD","Requiere flujo nativo o panel de dominio")));
-   list.append(line);
+   controlsByRow.set(row,{line,up,down,star});
+   visible.push(line);
   }
-  if(!list.children.length)list.append(el("p","jjk-workspace-muted",tr("No matching activities.","Sin actividades coincidentes.")));
+  if(!visible.length) visible.push(empty);
+  // Leave unchanged nodes connected, preserving focus and pending action guards.
+  if(typeof list.insertBefore!=="function"){list.replaceChildren(...visible);return;}
+  const keep=new Set(visible);
+  for(const node of [...list.children]) if(!keep.has(node)) node.remove();
+  visible.forEach((node,i)=>{if(list.children[i]!==node)list.insertBefore(node,list.children[i]??null);});
  }
  search.addEventListener("input",()=>{s.query=search.value;paint();});filter.addEventListener("change",()=>{s.kind=filter.value;paint();});paint();
  target.append(el("small","jjk-workspace-muted",tr("Reactions and special activities use the native sheet or JJK panel. Ordering is personal, not mechanical.","Las reacciones y actividades especiales usan la hoja nativa o el panel JJK. El orden es personal, no mecánico.")));
@@ -915,10 +942,10 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
    addCommands(content,app,actor.uuid,[[tr("Combat engine","Motor de combate"),"openPanel",["combat"]],
     ...(m.ce!==null?[[tr("Maximum Output","Máxima potencia"),"configureMaximumOutput"]]:[])]);
    if(output)content.append(el("p","jjk-workspace-muted",output));
-   drawActivities(content,app,actor,s);
+   drawActivities(content,app,actor,s,list);
    if(m.ce!==null)drawEnergyHistory(content,app,actor,s);
   }
-  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncTechniqueNow"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
+  else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncTechniqueNow"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,list,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
   else if(shown==="progression"){

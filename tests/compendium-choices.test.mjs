@@ -87,3 +87,79 @@ test("Choice rows recover from failed reads and a change of technique without lo
   assert.ok(!note);
   assert.equal(calls,2);
 });
+
+test("Clan Sorcerer scans techniques once per render, bounds cold reads and cancels stale work", async () => {
+  const env = createEnv();
+  await env.boot();
+  env.context.HTMLElement = class {};
+  env.context.document = { createElement: () => ({ remove() {} }) };
+  const options = feats.filter(d => d.flags?.jjk5e?.forTechniques?.length);
+  const rows = options.map((d,i) => ({dataset:{uuid:String(i)},style:{display:"flex"},querySelector:()=>null}));
+  let scans=0, active=0, peak=0, calls=0;
+  const actor={items:[],getFlag:()=>{scans++;return "Dark and Light";}};
+  const root={querySelectorAll:()=>rows,querySelector:()=>null,prepend(){}};
+  env.context.fromUuid=async id=>{
+    calls++;
+    peak=Math.max(peak,++active);
+    await Promise.resolve();
+    active--;
+    return options[Number(id)];
+  };
+  const render=()=>env.jjk.filterItemChoiceFlow({advancement:{type:"ItemChoice",actor}},[root]);
+  await Promise.all([render(),render()]);
+  assert.equal(calls,options.length);
+  assert.ok(peak>1 && peak<=8);
+  assert.equal(scans,1);
+  for (const [i,d] of options.entries()) {
+    assert.equal(rows[i].style.display,d.flags.jjk5e.forTechniques.includes("Dark and Light")?"flex":"none",d.name);
+  }
+  await render();
+  assert.equal(scans,2);
+  assert.equal(calls,options.length);
+});
+
+test("Feat list snapshot matches live checks and does not persist across character edits", async () => {
+  const env = createEnv();
+  await env.boot();
+  const api=env.jjk;
+  const actor=env.addActor({name:"Test",type:"character",items:[roots.find(d=>d.flags.jjk5e.techniqueRoot==="Dark and Light")]});
+  const snapshot=api.featSelectionContext(actor);
+  for (const feat of feats) {
+    assert.equal(api.featFitsTechnique(actor,feat,snapshot.techniques),api.featFitsTechnique(actor,feat),feat.name);
+    assert.equal(api.featFit(actor,feat,snapshot),api.featFit(actor,feat),feat.name);
+    assert.deepEqual([...api.missingPrereqs(actor,feat,snapshot)],[...api.missingPrereqs(actor,feat)],feat.name);
+  }
+  await actor.setFlag("jjk5e","technique","Blood Manipulation");
+  assert.ok(!snapshot.techniques.has("blood manipulation"));
+  assert.ok(api.featSelectionContext(actor).techniques.has("blood manipulation"));
+});
+
+test("Clan Sorcerer reads the feat index once and falls back only for missing tags",async()=>{
+  const env=createEnv();
+  await env.boot();
+  env.context.HTMLElement=class {};
+  env.context.document={createElement:()=>({remove(){}})};
+  const pack="jjk5e.jjk5e-feats";
+  const pool=feats.filter(f=>f.flags?.jjk5e?.forTechniques?.length);
+  const index=new Map(pool.map(f=>[f._id,{flags:{jjk5e:{forTechniques:f.flags.jjk5e.forTechniques}}}]));
+  let reads=0;
+  const fetched=[];
+  env.game.packs.set(pack,{getIndex:async opts=>{
+    assert.equal(opts.fields[0],"flags.jjk5e.forTechniques");
+    reads++;return index;
+  }});
+  env.context.fromUuid=async uuid=>{fetched.push(uuid);return pool.find(f=>uuid.endsWith(f._id));};
+  const rows=pool.map(f=>({dataset:{uuid:"Compendium."+pack+".Item."+f._id},style:{display:"grid"},querySelector:()=>null}));
+  const root={querySelectorAll:()=>rows,querySelector:()=>null,prepend(){}};
+  const actor={items:[],getFlag:()=>"Dark and Light"};
+  const render=()=>env.jjk.filterItemChoiceFlow({advancement:{type:"ItemChoice",actor}},[root]);
+  await render();
+  assert.equal(reads,1);
+  assert.equal(fetched.length,0);
+  const before=rows.map(r=>r.style.display);
+  assert.equal(before.filter(v=>v==="grid").length,pool.filter(f=>f.flags.jjk5e.forTechniques.includes("Dark and Light")).length);
+  index.set(pool[0]._id,{});
+  await render();
+  assert.deepEqual(fetched,[rows[0].dataset.uuid]);
+  assert.deepEqual(rows.map(r=>r.style.display),before);
+});
