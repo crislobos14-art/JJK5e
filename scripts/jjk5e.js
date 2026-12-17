@@ -24,6 +24,7 @@ import { TRIAL_TIERS, trialVerdict, confiscationPlan, trialMagicItems, trialKind
 import { VOW_PRESETS, MISFORTUNES } from "./jjk5e-vow-data.mjs";
 import { ANIM_THEMES, ANIM_RULES, animPath, damageKind, lightHex, domainVisualSize, TMFX_AURAS, auraKind } from "./jjk5e-anim-data.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
+import { registerBG3Bridge } from "./jjk5e-bg3-bridge.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
@@ -1609,6 +1610,8 @@ function blockedByRest(actor,activity) {
 }
 function recordTurnActivity(activity, usage) {
   const actor = activity?.actor ?? activity?.item?.actor;
+  // Tell the HUD bridges once this use is on the turn state.
+  Promise.resolve().then(() => Hooks.callAll?.("jjk5e.turnActivity", actor)).catch(err => reportError("turn activity hook", err));
   if (HASTE_USES.has(usage)) {
     const turn=HASTE_USES.get(usage);
     if (turn===actionTurn(actor) && useHasteSlot(actor,turn,activity)) turn.haste=true;
@@ -15577,6 +15580,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.featureAttackAbilities.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "cleanupAfterCombat", { name: "JJK5E.Settings.cleanupAfterCombat.Name",
     hint: "JJK5E.Settings.cleanupAfterCombat.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "bg3HudBridge", { name: "JJK5E.Settings.bg3HudBridge.Name",
+    hint: "JJK5E.Settings.bg3HudBridge.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "clashReaction", { name: "JJK5E.Settings.clashReaction.Name",
     hint: "JJK5E.Settings.clashReaction.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "selfHealAuto", { name: "JJK5E.Settings.selfHealAuto.Name",
@@ -25862,3 +25867,10 @@ Hooks.once("ready",()=>{
     },"WRAPPER");
   }
 });
+
+// BG3 Inspired HUD: on dnd5e 6 its ADV/DIS buttons and Bonus/Reaction filters are off; JJK5e drives them.
+Hooks.once("init", () => registerBG3Bridge({
+  turnState: actor => combatInteractionState(actor),
+  enabled: () => setting("bg3HudBridge") !== false,
+  report: reportError
+}));
