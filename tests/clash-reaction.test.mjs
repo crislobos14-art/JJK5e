@@ -79,3 +79,15 @@ test("an attack roll clashed past 0 returns the rest to an attacker in reach, no
     assert.equal(JSON.stringify(applied), JSON.stringify(expected ? [[{ value: 3, type: "slashing" }]] : []));
   }
 });
+
+test("a hit past 0 HP counts whole: the clash only stops what it rolled", async () => {
+  const { env, actor, message } = await setup({ rolled: 12, damage: 20 });
+  actor.system.attributes.hp.value = 0;
+  const clash = env.jjk.clashContext(actor, { originatingMessage: message }, 30);
+  env.jjk.rememberClashHit(actor, { clash, damage: 20, before: { value: 20, temp: 0 }, turn: env.jjk.reactionTurnKey(), expires: Date.now() + 30000 });
+  const offered = env.jjk.availableDamageReactions(actor);
+  assert.ok(offered.some(activity => activity.id === "JjkClashReact01b"), "still offered at 0 HP");
+  const result = await env.jjk.resolveClash(actor);
+  assert.deepEqual([result.reduced, result.excess], [12, 0]);
+  assert.equal(actor.system.attributes.hp.value, 2, "30 - 12 = 18 damage from 20 HP");
+});

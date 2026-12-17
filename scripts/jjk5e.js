@@ -1858,7 +1858,7 @@ function clashContext(actor, options, damage) {
     ? (total > psychic ? Math.floor(damage * (total - psychic) / total) : 0) : damage;
   const activity = message?.getAssociatedActivity?.();
   const attack = !!(activity?.type === "attack" || activity?.attack);
-  return { reducible, attack, attackerUuid: damageCardSource(message)?.actor?.uuid ?? null };
+  return { total: damage, reducible, attack, attackerUuid: damageCardSource(message)?.actor?.uuid ?? null };
 }
 function rememberClashHit(actor, offer) {
   if (!offer?.clash || !offer.before) return;
@@ -1872,7 +1872,8 @@ function clashContextFor(actor, offer = null) {
 }
 /** Melee weapon attacks the actor can roll damage with (equipped weapons and the unarmed strike). */
 function clashWeapons(actor) {
-  return [...(actor?.items ?? [])].filter(item => item.type === "weapon" && (item.system?.equipped || item.flags?.jjk5e?.basicStrike))
+  return [...(actor?.items ?? [])].filter(item => item.type === "weapon" &&
+      (item.system?.equipped || item.flags?.jjk5e?.basicStrike || item.system?.type?.value === "natural"))
     .flatMap(item => Object.values(item.system?.activities?.contents ?? item.system?.activities ?? {})
       .filter(activity => ((activity.attack?.type?.value ?? activity.actionType) === "melee" || activity.actionType === "mwak")
         && typeof activity.rollDamage === "function")
@@ -1896,20 +1897,28 @@ async function resolveClash(actor) {
   CLASH_HITS.delete(actor.uuid);
   const weapon = await chooseClashWeapon(actor);
   if (!weapon) { ui.notifications.warn(t("ClashReaction.NoWeapon")); return null; }
-  const rolls = await weapon.rollDamage({ isCritical: false }, { configure: false }, { create: true });
+  const rolls = await weapon.rollDamage({ isCritical: false }, { configure: false },
+    { create: true, data: { flavor: `${t("ClashReaction.Title")} — ${weapon.item.name}` } });
+  if (!rolls) return null;
   const rolled = [rolls].flat().reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
   const speaker = docClass("ChatMessage").getSpeaker?.({ actor });
   if (!hit) {
     await docClass("ChatMessage").create({ speaker, content: `<p><strong>${t("ClashReaction.Title")}</strong> — ${t("ClashReaction.Manual", { amount: rolled })}</p>` });
     return { rolled, reduced: 0, excess: 0 };
   }
+  // The whole hit counts (damage past 0 HP too): the actor ends as if it had taken the hit minus the clash.
+  const total = Math.max(Number(hit.total) || 0, Number(hit.damage) || 0);
   const reduced = Math.min(rolled, hit.reducible);
   const hp = actor.system.attributes.hp;
-  const backHP = Math.min(reduced, Math.max(0, hit.before.value - (Number(hp.value) || 0)));
-  const backTemp = Math.min(reduced - backHP, Math.max(0, hit.before.temp - (Number(hp.temp) || 0)));
-  if (backHP || backTemp) await actor.update({ "system.attributes.hp.value": (Number(hp.value) || 0) + backHP,
-    "system.attributes.hp.temp": (Number(hp.temp) || 0) + backTemp }, { jjk5eClash: true });
-  let excess = hit.attack && hit.reducible === hit.damage ? Math.max(0, rolled - hit.damage) : 0;
+  let left = Math.max(0, total - reduced);
+  const temp = Math.max(0, hit.before.temp - left);
+  left = Math.max(0, left - hit.before.temp);
+  const value = Math.max(0, hit.before.value - left);
+  const update = {};
+  if (value > (Number(hp.value) || 0)) update["system.attributes.hp.value"] = value;
+  if (temp > (Number(hp.temp) || 0)) update["system.attributes.hp.temp"] = temp;
+  if (Object.keys(update).length) await actor.update(update, { jjk5eClash: true });
+  let excess = hit.attack && hit.reducible === total ? Math.max(0, rolled - total) : 0;
   const attacker = excess && hit.attackerUuid ? await fromUuid(hit.attackerUuid).catch(() => null) : null;
   const reach = Number(weapon.item.system?.range?.reach ?? weapon.item.system?.range?.value) || 5;
   const me = actor.getActiveTokens?.()?.[0], them = attacker?.getActiveTokens?.()?.[0];
@@ -1934,15 +1943,19 @@ function isDamageReaction(activity) {
 
 function availableDamageReactions(actor, offer = null) {
   const hp = actor?.system?.attributes?.hp;
-  if (!actor?.isOwner || !(Number(hp?.value) > 0) || techniqueIncapacitated(actor) || reactionSpent(actor) || cePending(findPool(actor))) return [];
-  // The healing reactions need missing HP; Clash needs a hit it can still reduce.
-  const healing = Number(hp.value) < Number(hp.max) + (Number(hp.tempmax) || 0) && !healingProhibited(actor);
+  if (!actor?.isOwner || !hp || reactionSpent(actor) || cePending(findPool(actor))) return [];
+  // Clash answers the hit itself, so a hit that just dropped you to 0 HP can still be clashed.
   const clash = clashContextFor(actor, offer);
+  const standing = Number(hp.value) > 0 && !techniqueIncapacitated(actor);
+  if (!standing && !(clash?.before?.value > 0)) return [];
+  // The healing reactions need missing HP and a conscious sorcerer; Clash needs a hit it can still reduce.
+  const healing = standing && Number(hp.value) < Number(hp.max) + (Number(hp.tempmax) || 0) && !healingProhibited(actor);
   return [...actor.items].flatMap(item => [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))]
     .filter(activity => {
       if (!isDamageReaction(activity) || activity.canUse === false || activity.isHidden || typeof activity.use !== "function") return false;
       if (activity.id === CLASH_ACTIVITY) {
         if (!clash || !clashWeapons(actor).length || !(Number(activity.item.system?.uses?.value ?? 1) > 0)) return false;
+        return true;
       } else if (!healing) return false;
       if (activity.id === "xn3NjuJcSAg2sDW9" && rctTreatmentLimit(actor) < 1) return false;
       if (activity.id === "sZQ9cxbXdyslRPl6" && characterLevel(actor) < 11) return false;
@@ -1980,7 +1993,7 @@ async function dispatchDamageReaction(actor, amount, options) {
   const recipient = deciders(actor)[0];
   if (!recipient) return;
   const offer = { actorUuid: actor.uuid, damage, turn: reactionTurnKey(), expires: Date.now() + 30000,
-    before: hit, clash: clashContext(actor, options, damage) };
+    before: hit, clash: clashContext(actor, options, Math.max(damage, Math.floor(Number(amount) || 0))) };
   if (recipient === game.user.id) return showDamageReaction(offer, { user: game.user });
   const user = game.users.get(recipient);
   if (user?.query) await user.query(DAMAGE_REACTION_QUERY, offer);

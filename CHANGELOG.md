@@ -5,6 +5,8 @@
 - Si el choque supera el daño de una tirada de ataque, el atacante recibe el resto cuando está al alcance del arma. Se aplica directamente si controlas al atacante; si no, sale una tarjeta de daño para el DJ.
 - El daño psíquico no se puede chocar sin un rasgo que haga daño psíquico; en un golpe mixto solo se reduce la parte no psíquica.
 - Usada desde la hoja sin un golpe reciente, solo tira el daño e indica cuánto reducir.
+- Cuenta el golpe completo, aunque te deje a 0 PG: se puede chocar un golpe que te tumba, y si el choque no alcanza sigues recibiendo el resto.
+- Valen las armas cuerpo a cuerpo equipadas, el golpe sin armas y las armas naturales de los PNJ. La tirada del arma sale en el chat con el título «Clash».
 - Prueba en Foundry en vivo pendiente, con y sin Midi-QOL.
 ## 2.83.0 - Auditoría de rasgos de clase
 - Revisión de las 7 clases de JJK 5e V.6: todos los rasgos existen en su nivel, y las mejoras por nivel escalan. Resultado en `docs/AUDITORIA_CLASES.md`.
