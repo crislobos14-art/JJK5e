@@ -950,6 +950,10 @@
       "techniqueAreaCleanup": {
         "Name": "Remove technique areas after (seconds)",
         "Hint": "The area a JJK technique places on the scene is removed this many seconds after the use. Concentration areas and areas that keep doing something while you stand in them stay. 0 keeps every area."
+      },
+      "clashReaction": {
+        "Name": "Clash reaction",
+        "Hint": "Characters with a JJK class receive the Clash reaction (proficiency bonus uses per long rest), offered after they take damage."
       }
     },
     "Feats": {
@@ -3181,6 +3185,16 @@
         "TargetsNone": "None selected",
         "Blocked": "Blocked"
       }
+    },
+    "ClashReaction": {
+      "Title": "Clash",
+      "Weapon": "Melee weapon",
+      "Roll": "Roll damage",
+      "NoWeapon": "Clash needs an equipped melee weapon or an unarmed strike.",
+      "Manual": "rolled {amount}: reduce the damage by that much.",
+      "Result": "rolled {amount}; {reduced} damage prevented.",
+      "Excess": "{amount} damage to {name}",
+      "ResultExcess": "rolled {amount}; {reduced} damage prevented and {excess} returned to {name}."
     }
   }
 }
