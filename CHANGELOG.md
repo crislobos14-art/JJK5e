@@ -1,4 +1,11 @@
 # Changelog
+## 2.84.0 - Reacción de Choque (Clash)
+- Nueva reacción **Clash** (Rasgos de clase), con usos iguales al bonificador de competencia por descanso largo. Los personajes con una clase de JJK la reciben solos (ajuste «Reacción de Choque», activo por defecto).
+- Tras recibir daño, el aviso de reacciones la ofrece junto a las de RCT. Tira el daño de un arma cuerpo a cuerpo equipada o del golpe sin armas y devuelve los PG que evita.
+- Si el choque supera el daño de una tirada de ataque, el atacante recibe el resto cuando está al alcance del arma. Se aplica directamente si controlas al atacante; si no, sale una tarjeta de daño para el DJ.
+- El daño psíquico no se puede chocar sin un rasgo que haga daño psíquico; en un golpe mixto solo se reduce la parte no psíquica.
+- Usada desde la hoja sin un golpe reciente, solo tira el daño e indica cuánto reducir.
+- Prueba en Foundry en vivo pendiente, con y sin Midi-QOL.
 ## 2.83.0 - Auditoría de rasgos de clase
 - Revisión de las 7 clases de JJK 5e V.6: todos los rasgos existen en su nivel, y las mejoras por nivel escalan. Resultado en `docs/AUDITORIA_CLASES.md`.
 - Focus (Juggernaut) da ventaja en pruebas y salvaciones de Fuerza y suma la competencia al daño cuerpo a cuerpo.

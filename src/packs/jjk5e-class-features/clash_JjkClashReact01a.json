@@ -1,0 +1,90 @@
+{
+ "_id": "JjkClashReact01a",
+ "name": "Clash",
+ "type": "feat",
+ "img": "icons/skills/melee/swords-parry-block-yellow.webp",
+ "folder": null,
+ "system": {
+  "description": {
+   "value": "<p>As a reaction, you can choose to clash an attack or damaging effect directed at yourself. You can make a damage roll for a melee weapon attack and reduce the damage by that much. If this would reduce damage from an attack roll past 0, the attacker takes the remaining damage if they are within range. You cannot clash against psychic damage unless you have a feature that deals psychic damage.</p>\n<p>You can clash damage this way a number of times equal to your proficiency bonus and regain all expended uses on a long rest.</p>",
+   "chat": ""
+  },
+  "source": {
+   "book": "JJK 5e",
+   "page": "",
+   "custom": "Combat reaction",
+   "license": "CC BY-NC-SA 4.0",
+   "rules": "2014"
+  },
+  "type": {
+   "value": "feat",
+   "subtype": ""
+  },
+  "requirements": "",
+  "activities": {
+   "JjkClashReact01b": {
+    "_id": "JjkClashReact01b",
+    "type": "utility",
+    "name": "Reaction: clash the damage",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "An attack or damaging effect directed at you",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
+   }
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "recoverAll"
+    }
+   ]
+  }
+ },
+ "effects": [],
+ "flags": {
+  "jjk5e": {
+   "clash": true,
+   "automation": "automated",
+   "automationNotes": "Offered after you take damage: roll a melee weapon's damage, recover that much of the hit and return the excess of an attack to the attacker within the weapon's reach. Psychic damage only with a feature that deals psychic damage.",
+   "rev": "949c3c3db1"
+  }
+ },
+ "_key": "!items!JjkClashReact01a"
+}

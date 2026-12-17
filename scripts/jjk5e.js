@@ -1834,9 +1834,97 @@ const DAMAGE_REACTION_QUERY = `${MODULE_ID}.damageReaction`;
 const DAMAGE_REACTION_IDS = new Map([
   ["xn3NjuJcSAg2sDW9", "Reverse Cursed Technique (Healing Pool)"],
   ["t3YJUoKTfGDcA66x", "Increased Affinity"],
-  ["sZQ9cxbXdyslRPl6", "Soul Alteration"]
+  ["sZQ9cxbXdyslRPl6", "Soul Alteration"],
+  ["JjkClashReact01b", "Clash"]
 ]);
 const damageReactionHits = new WeakMap();
+
+/* ---- Clash: a reaction that rolls a melee weapon's damage against a hit you just took ---- */
+const CLASH_ACTIVITY = "JjkClashReact01b";
+/** The last hit each actor can still clash, on the client that answers its reactions (30 s, same turn). */
+const CLASH_HITS = new Map();
+const dealsPsychic = actor => [...(actor?.items ?? [])].some(item =>
+  (item.system?.damage?.base?.types ?? []).includes?.("psychic") ||
+  Object.values(item.system?.activities?.contents ?? item.system?.activities ?? {}).some(activity =>
+    (activity.damage?.parts ?? []).some(part => [...(part.types ?? [])].includes("psychic"))));
+/** What a hit allows: the part that is not psychic (unless you deal psychic damage), whether it was an attack roll, and who made it. */
+function clashContext(actor, options, damage) {
+  const message = options?.originatingMessage;
+  const rolls = message?.rolls ?? [];
+  const typeOf = roll => roll?.options?.type ?? roll?.options?.types?.[0];
+  const total = rolls.reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
+  const psychic = rolls.filter(roll => typeOf(roll) === "psychic").reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
+  const reducible = psychic > 0 && !dealsPsychic(actor)
+    ? (total > psychic ? Math.floor(damage * (total - psychic) / total) : 0) : damage;
+  const activity = message?.getAssociatedActivity?.();
+  const attack = !!(activity?.type === "attack" || activity?.attack);
+  return { reducible, attack, attackerUuid: damageCardSource(message)?.actor?.uuid ?? null };
+}
+function rememberClashHit(actor, offer) {
+  if (!offer?.clash || !offer.before) return;
+  CLASH_HITS.set(actor.uuid, { ...offer.clash, damage: offer.damage, before: offer.before, turn: offer.turn, expires: offer.expires });
+}
+function clashContextFor(actor, offer = null) {
+  const hit = offer?.clash ? { ...offer.clash, damage: offer.damage, before: offer.before, turn: offer.turn, expires: offer.expires }
+    : CLASH_HITS.get(actor?.uuid);
+  if (!hit || !(hit.reducible > 0) || !(hit.expires > Date.now()) || hit.turn !== reactionTurnKey()) return null;
+  return hit;
+}
+/** Melee weapon attacks the actor can roll damage with (equipped weapons and the unarmed strike). */
+function clashWeapons(actor) {
+  return [...(actor?.items ?? [])].filter(item => item.type === "weapon" && (item.system?.equipped || item.flags?.jjk5e?.basicStrike))
+    .flatMap(item => Object.values(item.system?.activities?.contents ?? item.system?.activities ?? {})
+      .filter(activity => ((activity.attack?.type?.value ?? activity.actionType) === "melee" || activity.actionType === "mwak")
+        && typeof activity.rollDamage === "function")
+      .slice(0, 1));
+}
+async function chooseClashWeapon(actor) {
+  const weapons = clashWeapons(actor);
+  if (weapons.length < 2) return weapons[0] ?? null;
+  const choice = await foundry.applications.api.DialogV2.wait({
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("ClashReaction.Title") }, rejectClose: false,
+    content: `<label>${t("ClashReaction.Weapon")}<select name="weapon">${weapons.map((activity, index) =>
+      `<option value="${index}">${esc(activity.item.name)}</option>`).join("")}</select></label>`,
+    buttons: [{ action: "roll", label: t("ClashReaction.Roll"), default: true, callback: (_event, button) => button.form.elements.weapon.value }]
+  });
+  return choice == null ? null : weapons[Number(choice)] ?? null;
+}
+/** Roll the clash, give back the damage it stops and send the excess of an attack roll to the attacker in reach. */
+async function resolveClash(actor) {
+  if (!actor?.isOwner) return null;
+  const hit = clashContextFor(actor);
+  CLASH_HITS.delete(actor.uuid);
+  const weapon = await chooseClashWeapon(actor);
+  if (!weapon) { ui.notifications.warn(t("ClashReaction.NoWeapon")); return null; }
+  const rolls = await weapon.rollDamage({ isCritical: false }, { configure: false }, { create: true });
+  const rolled = [rolls].flat().reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
+  const speaker = docClass("ChatMessage").getSpeaker?.({ actor });
+  if (!hit) {
+    await docClass("ChatMessage").create({ speaker, content: `<p><strong>${t("ClashReaction.Title")}</strong> — ${t("ClashReaction.Manual", { amount: rolled })}</p>` });
+    return { rolled, reduced: 0, excess: 0 };
+  }
+  const reduced = Math.min(rolled, hit.reducible);
+  const hp = actor.system.attributes.hp;
+  const backHP = Math.min(reduced, Math.max(0, hit.before.value - (Number(hp.value) || 0)));
+  const backTemp = Math.min(reduced - backHP, Math.max(0, hit.before.temp - (Number(hp.temp) || 0)));
+  if (backHP || backTemp) await actor.update({ "system.attributes.hp.value": (Number(hp.value) || 0) + backHP,
+    "system.attributes.hp.temp": (Number(hp.temp) || 0) + backTemp }, { jjk5eClash: true });
+  let excess = hit.attack && hit.reducible === hit.damage ? Math.max(0, rolled - hit.damage) : 0;
+  const attacker = excess && hit.attackerUuid ? await fromUuid(hit.attackerUuid).catch(() => null) : null;
+  const reach = Number(weapon.item.system?.range?.reach ?? weapon.item.system?.range?.value) || 5;
+  const me = actor.getActiveTokens?.()?.[0], them = attacker?.getActiveTokens?.()?.[0];
+  if (!attacker || !me || !them || !(tokenDistance(me, them) <= reach)) excess = 0;
+  const type = [...(weapon.item.system?.damage?.base?.types ?? [])][0] ?? "bludgeoning";
+  if (excess && attacker.isOwner) await attacker.applyDamage([{ value: excess, type }], { jjk5eClash: true });
+  else if (excess) {
+    const roll = await new CONFIG.Dice.DamageRoll(String(excess), {}, { type }).evaluate();
+    await roll.toMessage({ speaker, flavor: `${t("ClashReaction.Title")} — ${t("ClashReaction.Excess", { name: esc(attacker.name), amount: excess })}`,
+      "flags.dnd5e.roll.type": "damage" });
+  }
+  await docClass("ChatMessage").create({ speaker, content: `<p><strong>${t("ClashReaction.Title")}</strong> — ${t(excess ? "ClashReaction.ResultExcess" : "ClashReaction.Result",
+    { amount: rolled, reduced, excess, name: esc(attacker?.name ?? "") })}</p>` });
+  return { rolled, reduced, excess };
+}
 const damageReactionPrompts = new Set();
 
 function isDamageReaction(activity) {
@@ -1844,13 +1932,18 @@ function isDamageReaction(activity) {
     DAMAGE_REACTION_IDS.get(activity.id) === baseName(activity.item);
 }
 
-function availableDamageReactions(actor) {
+function availableDamageReactions(actor, offer = null) {
   const hp = actor?.system?.attributes?.hp;
-  if (!actor?.isOwner || !(Number(hp?.value) > 0) || Number(hp.value) >= Number(hp.max) + (Number(hp.tempmax) || 0) ||
-      techniqueIncapacitated(actor) || reactionSpent(actor) || healingProhibited(actor) || cePending(findPool(actor))) return [];
+  if (!actor?.isOwner || !(Number(hp?.value) > 0) || techniqueIncapacitated(actor) || reactionSpent(actor) || cePending(findPool(actor))) return [];
+  // The healing reactions need missing HP; Clash needs a hit it can still reduce.
+  const healing = Number(hp.value) < Number(hp.max) + (Number(hp.tempmax) || 0) && !healingProhibited(actor);
+  const clash = clashContextFor(actor, offer);
   return [...actor.items].flatMap(item => [...(item.system?.activities?.values?.() ?? Object.values(item.system?.activities ?? {}))]
     .filter(activity => {
       if (!isDamageReaction(activity) || activity.canUse === false || activity.isHidden || typeof activity.use !== "function") return false;
+      if (activity.id === CLASH_ACTIVITY) {
+        if (!clash || !clashWeapons(actor).length || !(Number(activity.item.system?.uses?.value ?? 1) > 0)) return false;
+      } else if (!healing) return false;
       if (activity.id === "xn3NjuJcSAg2sDW9" && rctTreatmentLimit(actor) < 1) return false;
       if (activity.id === "sZQ9cxbXdyslRPl6" && characterLevel(actor) < 11) return false;
       return actionGate(actor, activity) && validActivityCE(actor, activity, {}, { silent: true, checkPool: setting("autoSpendCE") });
@@ -1886,7 +1979,8 @@ async function dispatchDamageReaction(actor, amount, options) {
   resolveVengefulDamage(actor, Number(amount)).catch(err => reportError("Vengeful Spirit manifestation", err));
   const recipient = deciders(actor)[0];
   if (!recipient) return;
-  const offer = { actorUuid: actor.uuid, damage, turn: reactionTurnKey(), expires: Date.now() + 30000 };
+  const offer = { actorUuid: actor.uuid, damage, turn: reactionTurnKey(), expires: Date.now() + 30000,
+    before: hit, clash: clashContext(actor, options, damage) };
   if (recipient === game.user.id) return showDamageReaction(offer, { user: game.user });
   const user = game.users.get(recipient);
   if (user?.query) await user.query(DAMAGE_REACTION_QUERY, offer);
@@ -1898,7 +1992,8 @@ async function showDamageReaction(offer, { user } = {}) {
   const actor = await fromUuid(offer.actorUuid).catch(() => null);
   if (actor?.documentName !== "Actor" || (!user.isGM && !actor.testUserPermission?.(user, "OWNER")) ||
       deciders(actor)[0] !== game.user.id || reactionTurnKey() !== offer.turn || damageReactionPrompts.has(actor.uuid)) return false;
-  const choices = availableDamageReactions(actor);
+  rememberClashHit(actor, offer);
+  const choices = availableDamageReactions(actor, offer);
   if (!choices.length) return false;
   damageReactionPrompts.add(actor.uuid);
   let timeout;
@@ -2109,6 +2204,10 @@ async function clearInstantAreas274() {
 
 function registerActivityHooks() {
   Hooks.on("dnd5e.preApplyDamage", captureDamageReaction);
+  Hooks.on("dnd5e.postUseActivity", activity => {
+    const actor = activity?.actor ?? activity?.item?.actor;
+    if (activity?.id === CLASH_ACTIVITY && actor?.isOwner) resolveClash(actor).catch(err => reportError("Clash", err));
+  });
   Hooks.on("dnd5e.preCalculateDamage", rememberLightFallLanding);
   Hooks.on("dnd5e.applyDamage", (actor, _amount, options) => finishLightFallLanding(actor, options).catch(err => reportError("Light Fall", err)));
   Hooks.on("dnd5e.applyDamage", (actor, amount, options) =>
@@ -12435,6 +12534,17 @@ async function ensureUnarmedStrike(actor) {
   } finally { STRIKE_PENDING.delete(actor.uuid); }
 }
 
+/** Clash is a reaction every sorcerer has: characters with a JJK class get it once (world setting). */
+const CLASH_PENDING = new Set();
+async function ensureClash(actor) {
+  if (!actor?.isOwner || actor.type !== "character" || !setting("clashReaction") || CLASH_PENDING.has(actor.uuid)) return false;
+  if (!actor.items.some(i => i.type === "class" && JJK_STRIKE_CLASSES.has(i.system.identifier))) return false;
+  if (actor.items.some(i => i.flags?.jjk5e?.clash || baseName(i) === "Clash")) return false;
+  CLASH_PENDING.add(actor.uuid);
+  try { return !!(await grantByName(actor, "jjk5e-class-features", "Clash")); }
+  finally { CLASH_PENDING.delete(actor.uuid); }
+}
+
 async function syncCursedStrikes(actor) {
   if (!actor?.isOwner || !["character", "npc"].includes(actor.type)) return 0;
   const tier = cursedStrikeTier(actor.items.map((i) => baseName(i)));
@@ -12490,6 +12600,7 @@ for (const h of ["createItem", "deleteItem"]) Hooks.on(h, (item, options, userId
   if (item?.type === "class" && isActiveGM() && item.parent?.type === "character") {
     const actor = item.parent;
     setTimeout(() => ensureUnarmedStrike(actor).catch(err => reportError("unarmed",err)), 1500);
+    setTimeout(() => ensureClash(actor).catch(err => reportError("Clash",err)), 1800);
   }
 });
 Hooks.on("updateItem", (item, changes, options, userId) => {
@@ -12501,6 +12612,7 @@ Hooks.once("ready", () => {
   for (const a of game.actors ?? []) {
     if (a.items.some((i) => cursedStrikeTier([baseName(i)]))) syncCursedStrikesSoon(a);
     if (isActiveGM() && a.type === "character") ensureUnarmedStrike(a).catch(err => reportError("unarmed",err));
+    if (isActiveGM() && a.type === "character") ensureClash(a).catch(err => reportError("Clash",err));
   }
 });
 
@@ -15452,6 +15564,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.featureAttackAbilities.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "cleanupAfterCombat", { name: "JJK5E.Settings.cleanupAfterCombat.Name",
     hint: "JJK5E.Settings.cleanupAfterCombat.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "clashReaction", { name: "JJK5E.Settings.clashReaction.Name",
+    hint: "JJK5E.Settings.clashReaction.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "selfHealAuto", { name: "JJK5E.Settings.selfHealAuto.Name",
     hint: "JJK5E.Settings.selfHealAuto.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "autoUpdateAutomation", { name: "JJK5E.Settings.autoUpdateAutomation.Name",

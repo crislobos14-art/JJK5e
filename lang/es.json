@@ -950,6 +950,10 @@
       "techniqueAreaCleanup": {
         "Name": "Quitar las áreas de técnica tras (segundos)",
         "Hint": "El área que una técnica del JJK coloca en la escena se quita estos segundos después de usarla. Se mantienen las áreas de concentración y las que siguen haciendo algo mientras estás dentro. 0 las deja todas."
+      },
+      "clashReaction": {
+        "Name": "Reacción de Choque",
+        "Hint": "Los personajes con una clase de JJK reciben la reacción Choque (usos igual a la competencia por descanso largo), que se ofrece al recibir daño."
       }
     },
     "Feats": {
@@ -3181,6 +3185,16 @@
         "TargetsNone": "Ninguno seleccionado",
         "Blocked": "Bloqueada"
       }
+    },
+    "ClashReaction": {
+      "Title": "Choque",
+      "Weapon": "Arma cuerpo a cuerpo",
+      "Roll": "Tirar daño",
+      "NoWeapon": "Choque necesita un arma cuerpo a cuerpo equipada o un golpe sin armas.",
+      "Manual": "tiró {amount}: reduce el daño en esa cantidad.",
+      "Result": "tiró {amount}; evita {reduced} de daño.",
+      "Excess": "{amount} de daño a {name}",
+      "ResultExcess": "tiró {amount}; evita {reduced} de daño y devuelve {excess} a {name}."
     }
   }
 }
