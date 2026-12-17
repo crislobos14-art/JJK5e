@@ -1,4 +1,10 @@
 # Changelog
+## 2.85.0 - Puente con BG3 Inspired HUD
+- En Foundry 14 con D&D 5e 6, BG3 Inspired HUD 0.8.0 desactiva dos funciones propias: sus botones de ventaja y desventaja dejan de afectar las tiradas, y sus filtros de acción adicional y reacción dejan de marcarse como usados. JJK5e las vuelve a hacer funcionar mientras el HUD tenga su camino desactivado.
+- Ventaja y desventaja: el estado del HUD se aplica a las tiradas de ataque, salvación, habilidad, característica, concentración, muerte y herramienta del actor que muestra el HUD, con o sin Midi-QOL. El modo «una vez» se borra tras la tirada.
+- Filtros: los de acción adicional y reacción se marcan como usados según el control de turno de JJK5e (y el de Midi-QOL), y se limpian en el siguiente turno.
+- Ajuste de cliente «BG3 HUD: VEN/DES y filtros de acción», activo por defecto. La integración con CPR del HUD sigue desactivada, porque JJK5e no la usa.
+- Prueba en Foundry en vivo pendiente.
 ## 2.84.0 - Reacción de Choque (Clash)
 - Nueva reacción **Clash** (Rasgos de clase), con usos iguales al bonificador de competencia por descanso largo. Los personajes con una clase de JJK la reciben solos (ajuste «Reacción de Choque», activo por defecto).
 - Tras recibir daño, el aviso de reacciones la ofrece junto a las de RCT. Tira el daño de un arma cuerpo a cuerpo equipada o del golpe sin armas y devuelve los PG que evita.

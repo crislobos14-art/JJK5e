@@ -954,6 +954,10 @@
       "clashReaction": {
         "Name": "Reacción de Choque",
         "Hint": "Los personajes con una clase de JJK reciben la reacción Choque (usos igual a la competencia por descanso largo), que se ofrece al recibir daño."
+      },
+      "bg3HudBridge": {
+        "Name": "BG3 HUD: VEN/DES y filtros de acción",
+        "Hint": "En D&D 5e 6, BG3 Inspired HUD desactiva sus botones de ventaja y desventaja y la sincronización de sus filtros de acción adicional y reacción. JJK5e aplica a tus tiradas el estado de ventaja o desventaja del HUD y marca los filtros como usados según su propio control de turno (y el de Midi-QOL)."
       }
     },
     "Feats": {
