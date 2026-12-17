@@ -15,6 +15,20 @@ export function bg3BridgeNeeded(g = globalThis.game) {
   return !!g?.modules?.get?.(BG3_HUD)?.active && g?.system?.id === "dnd5e" && bg3Major(g.system.version) >= 6;
 }
 
+/**
+ * Midi-QOL 14.7 keeps its action counts in the actor flag `midi-qol.actions`
+ * ({bonusActionsUsed, bonusActionsMax, reactionsUsed, reactionsMax}).
+ */
+export function bg3MidiSpent(actor) {
+  const counts = actor?.getFlag?.("midi-qol", "actions") ?? actor?.flags?.["midi-qol"]?.actions;
+  if (!counts || typeof counts !== "object") return { bonus: false, reaction: false };
+  return { bonus: (Number(counts.bonusActionsUsed) || 0) >= (Number(counts.bonusActionsMax) || 1),
+    reaction: (Number(counts.reactionsUsed) || 0) >= (Number(counts.reactionsMax) || 1) };
+}
+
+/** A local patch of the HUD files (the BG3-Midi script) turns its own path back on: then this bridge stays out. */
+export const BG3_PATCH_MARK = "game.release.generation === 14 &&";
+
 /** The actor a dnd5e (or Midi-QOL) roll config belongs to. */
 export function bg3RollActor(config) {
   if (config?.workflow?.actor) return config.workflow.actor;
@@ -40,7 +54,15 @@ export function bg3ApplyHudState(config, state) {
  * @param {(where: string, err: Error) => void} [deps.report]
  */
 export function registerBG3Bridge({ turnState, enabled, report = () => {} }) {
-  const live = () => bg3BridgeNeeded() && enabled();
+  let patched = false;
+  const live = () => !patched && bg3BridgeNeeded() && enabled();
+  Hooks.once("ready", () => {
+    if (!bg3BridgeNeeded()) return;
+    globalThis.fetch?.(`modules/${BG3_HUD}/scripts/features/AdvantageState.js`, { cache: "no-store" })
+      .then(response => (response.ok ? response.text() : ""))
+      .then(text => { patched = text.includes(BG3_PATCH_MARK); if (patched) console.info("JJK5e | BG3 HUD patched locally: bridge off."); })
+      .catch(() => {});
+  });
   const app = () => globalThis.ui?.BG3HUD_APP;
 
   // ADV/DIS buttons: the state lives in the adapter's actor flags (advState, advOnce).
@@ -65,8 +87,8 @@ export function registerBG3Bridge({ turnState, enabled, report = () => {} }) {
     const filters = app()?.components?.filters;
     const actor = filters?.actor ?? app()?.currentActor;
     if (!filters || !actor || typeof filters.getAllFilterButtons !== "function") return;
-    const state = turnState(actor);
-    const spent = { bonus: !!(state?.active && state.bonus), reaction: !!(state?.active && state.reaction) };
+    const state = turnState(actor), midi = bg3MidiSpent(actor);
+    const spent = { bonus: !!(state?.active && (state.bonus || midi.bonus)), reaction: !!(state?.active && (state.reaction || midi.reaction)) };
     for (const button of filters.getAllFilterButtons()) {
       const id = button?.data?.id;
       if (!(id in spent)) continue;
@@ -76,5 +98,10 @@ export function registerBG3Bridge({ turnState, enabled, report = () => {} }) {
   const schedule = () => { if (!timer && live()) timer = setTimeout(() => { try { sync(); } catch (err) { report("BG3 HUD filters", err); } }, 120); };
   for (const hook of ["updateCombat", "deleteCombat", "dnd5e.postUseActivity", "createActiveEffect", "deleteActiveEffect",
     "controlToken", "bg3HudReady", "jjk5e.turnActivity"]) Hooks.on(hook, schedule);
+  // Midi-QOL writes its action counts on the actor: follow updates of the actor the HUD shows.
+  Hooks.on("updateActor", actor => {
+    const shown = app()?.components?.filters?.actor ?? app()?.currentActor;
+    if (shown && bg3SameActor(shown, actor)) schedule();
+  });
   return { sync, onRoll };
 }

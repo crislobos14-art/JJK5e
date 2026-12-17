@@ -1,7 +1,7 @@
 // 2.85.0 · BG3 Inspired HUD bridge: ADV/DIS buttons and Bonus/Reaction filters on dnd5e 6.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bg3BridgeNeeded, bg3RollActor as rollActor, bg3ApplyHudState as applyHudState, registerBG3Bridge } from "../scripts/jjk5e-bg3-bridge.mjs";
+import { bg3MidiSpent, bg3BridgeNeeded, bg3RollActor as rollActor, bg3ApplyHudState as applyHudState, registerBG3Bridge } from "../scripts/jjk5e-bg3-bridge.mjs";
 
 const game = (system = "6.1.0", active = true) => ({ system: { id: "dnd5e", version: system },
   modules: new Map([["bg3-hud-dnd5e", { active }]]) });
@@ -28,7 +28,7 @@ test("ADV/DIS state replaces the other mode", () => {
 
 function harness({ state = "advBtn", once = true, turn = { active: true, bonus: true, reaction: false } } = {}) {
   const hooks = new Map();
-  globalThis.Hooks = { on: (name, fn) => hooks.set(name, [...(hooks.get(name) ?? []), fn]) };
+  globalThis.Hooks = { on: (name, fn) => hooks.set(name, [...(hooks.get(name) ?? []), fn]), once: () => {} };
   globalThis.game = game();
   const flags = { advState: state, advOnce: once };
   const actor = { documentName: "Actor", uuid: "Actor.a", isOwner: true, getFlag: (_scope, key) => flags[key],
@@ -61,4 +61,15 @@ test("the Bonus and Reaction filters follow the turn state", () => {
   assert.ok(!filters.used.includes(reaction));
   bridge.sync();
   assert.ok(filters.used.includes(bonus), "a second sync does not toggle it back");
+});
+
+test("Midi-QOL action counts mark the filters even when JJK5e has not recorded the use", () => {
+  assert.deepEqual(bg3MidiSpent({ getFlag: () => ({ bonusActionsUsed: 1, bonusActionsMax: 1, reactionsUsed: 0, reactionsMax: 1 }) }),
+    { bonus: true, reaction: false });
+  assert.deepEqual(bg3MidiSpent({ getFlag: () => ({ bonusActionsUsed: 1, bonusActionsMax: 2 }) }), { bonus: false, reaction: false });
+  const { filters, reaction, actor, bridge } = harness({ turn: { active: true, bonus: false, reaction: false } });
+  actor.getFlag = (scope, key) => (scope === "midi-qol" && key === "actions" ? { reactionsUsed: 1, reactionsMax: 1 } : undefined);
+  filters._used = [];
+  bridge.sync();
+  assert.ok(filters.used.includes(reaction));
 });
