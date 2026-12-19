@@ -39,3 +39,11 @@ test("live effects are escaped, disabled effects and foreign origins are exclude
   assert.match(html,/&lt;Light&gt; · 8 rounds/);
   assert.doesNotMatch(html,/disabled|foreign/);
 });
+test("Spanish quick guide covers every Dark and Light activity by stable ID",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const {guideSpanish}=await import("../scripts/jjk-technique-guide.mjs");
+  const docs=JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json",import.meta.url),"utf8")).documents;
+  for (const item of docs.filter(d=>d.flags.jjk5e.technique==="Dark and Light")) {
+    for (const id of Object.keys(item.system.activities??{})) assert.ok(guideSpanish[item._id].activities[id],id);
+  }
+});

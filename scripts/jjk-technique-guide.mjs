@@ -395,18 +395,36 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     if (prev.focus) {input.focus({preventScroll:true}); input.setSelectionRange(prev.cursor,prev.cursor);}
   }
 }
+// Local guide summaries only. Keep compendium documents and automation identifiers untouched.
+export const guideSpanish = {
+  XX6Rnw19OtQjYBnb: {name:"Constructos de luz",description:"Con una mano libre, usa tu acción adicional para formar una barra de luz durante un minuto. Puedes atacar con ella o lanzarla.",activities:{
+    S6EdYAtrPkgs1rHd:"Formar barra de luz (1 min)",LWbfaI1BvAmLEHo5:"Golpear o lanzar (20/60 pies)",LightBeamAct0001:"Rayo de luz · nivel 6, con ventaja (60 pies)"}},
+  HTujAuWtwUzZQr2G: {name:"Técnicas de luz",description:"Elige la forma del ataque antes de gastar EM. Lluvia de luz exige una salvación de Destreza. Revisa el área y los objetivos en la ficha.",activities:{
+    DoKKYxnV31QiXUSk:"Lluvia de luz · radio de 10 pies",OtKbgunrTjifi2uE:"Lluvia de luz · cono de 15 pies",dVjIsbJKfQ0R0yOC:"Oscuridad del alba · 30 pies"}},
+  wgDtozCWclpmllfO: {name:"Hipervelocidad",description:"Obtienes resistencia al daño radiante. Al atacar con el constructo puedes gastar 1 EM para lanzarlo con ventaja. El rayo también aparece en Constructos de luz.",activities:{
+    IF6ShpMab1LGYOdF:"Rayo de luz · ataque a distancia con ventaja"}},
+  CaaEcBGImDyI8hBg: {name:"Máxima · Velocidad de la luz",description:"Te desplazas en una línea de 120 pies de largo y 5 de ancho. Las criaturas en la trayectoria hacen una salvación de Constitución.",activities:{
+    tW4lM8f36bJueMrg:"Desplazamiento a velocidad de la luz",BGCv2fqxUr3ijgOo:"Por cada obstáculo atravesado · CON contra tu CD"}},
+  YkSDOUb7CYJvTBFE: {name:"Expansión de dominio · Trascendencia inversa",description:"La expansión ocupa el turno completo. Al finalizar el dominio sufres agotamiento de técnica.",activities:{
+    uGMRYbw6JHekj9j3:"Teletransporte · 4d12 a una criatura en un extremo",DczLnYNBf6SfDsgC:"Expandir dominio","4wGVlzePJGLw8ttL":"Iniciativa 20 · 6d12 de daño radiante a todos",fOoK7bag54lCrpur:"Velocidad doble y movimiento sin reacciones"}},
+  RyTWIhz0ek8SiIp7: {name:"████ y oscuridad",description:"La inversión requiere RCT. Puedes lanzar Oscuridad como acción.",activities:{"8LJXdv7in6ukvTx8":"Oscuridad"}},
+  HXiFoYwsPXElvgDk: {name:"Constructos oscuros",description:"Como acción adicional, forma una barra de oscuridad en una mano libre. Dura un minuto e inflige daño necrótico.",activities:{
+    "7B4chJWglItc6EQW":"Formar barra de oscuridad (1 min)","2gksxrFeEWdqmcnT":"Golpear o lanzar (20/60 pies)"}},
+  FbtpCHsWVTKGQ9Rk: {name:"Vórtice oscuro",description:"Mantén la concentración hasta un minuto. Las criaturas a 60 pies o menos hacen una salvación de Fuerza.",activities:{
+    z0ZuXBlsQJj8QDH1:"Crear vórtice",HYyYEzjQxtbFtOSu:"Mantener y repetir salvación",DarkVortexAbsorb:"Absorber · reducir el daño según la tirada"}}
+};
 let translations;
 async function spanishText() {
   return translations ??= (async()=>{
+    let byId=guideSpanish;
     try {
       const path="modules/jjk5e/data/i18n/es.json";
       const res=await fetch(globalThis.foundry?.utils?.getRoute?.(path)??path);
-      if (!res.ok) return null;
-      const byId=(await res.json())["jjk5e-techniques"]??{};
-      const byActivity=new Map();
-      for (const item of Object.values(byId)) for (const id of Object.keys(item.activities??{})) byActivity.set(id,item);
-      return {byId,byActivity};
-    } catch { return null; }
+      if (res.ok) byId={...guideSpanish,...(await res.json())["jjk5e-techniques"]};
+    } catch { /* offline summaries */ }
+    const byActivity=new Map();
+    for (const item of Object.values(byId)) for (const id of Object.keys(item.activities??{})) byActivity.set(id,item);
+    return {byId,byActivity};
   })();
 }
 export function previewCost(cost,balance) {
