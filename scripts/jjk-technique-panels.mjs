@@ -502,7 +502,7 @@ export function techniqueGuide(actor) {
       const ce = Number(f.ceCosts?.[a.id]) || 0;
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
-      return `<li><button type="button" class="jjk-tt-guide-use" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
+      return `<li><button type="button" class="jjk-tt-guide-use" data-item-id="${esc(item.id)}" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
         ${actor.isOwner ? "" : "disabled"}><span>${esc(a.name || item.name)}</span><span class="jjk-tt-sub">${esc([when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
     }).join("");
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";
@@ -529,9 +529,9 @@ function liveTechnique(actor) {
 function companions(actor) {
   if (!actor?.isOwner || !["Ten Shadows","Vengeful Spirit Manipulation","Cursed Spirit Manipulation"].includes(mainTechnique(actor))) return "";
   const rows = game.modules?.get?.(ID)?.api?.techniqueCompanions?.(actor) ?? [];
-  return rows.map(({name,img,hp,ce})=>`<div class="ttg-strip">${img ? `<img width="28" height="28" alt="" src="${esc(img)}">` : ""}<strong>${esc(name)}</strong>
+  return rows.map(({name,img,hp,ce})=>`<div class="jjk-ttg-strip">${img ? `<img width="28" height="28" alt="" src="${esc(img)}">` : ""}<strong>${esc(name)}</strong>
     ${hp ? esc(L("HP ","PV ")+hp.value+"/"+hp.max) : ""} ${ce ? esc(L("CE ","EM ")+ce.value+"/"+ce.max) : ""}</div>`).join("")+
-    `<button type="button" class="ttg-btn ttg-companions">${L("Manage summons","Gestionar invocaciones")}</button>`;
+    `<button type="button" class="jjk-ttg-btn jjk-ttg-companions">${L("Manage summons","Gestionar invocaciones")}</button>`;
 }
 /** Tables keyed by technique; "" for a technique without one. */
 export const TECHNIQUE_PANELS = { "Dark and Light": liveTechnique, Limitless: liveTechnique, "Vengeful Spirit Manipulation": liveTechnique, "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,

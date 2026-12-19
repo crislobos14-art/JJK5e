@@ -551,7 +551,7 @@ export function bindTrackerSearch(app, content) {
   const actor = app.actor;
   if (actor?.isOwner) {
     for (const popup of content.querySelectorAll(".jjk-tt-popup:not([data-tracker='guide'])")) popup.prepend(combatStrip(actor));
-    for (const b of content.querySelectorAll(".ttg-companions")) b.onclick = () => game.modules.get(ID)?.api?.openSummons?.(actor);
+    for (const b of content.querySelectorAll(".jjk-ttg-companions")) b.onclick = () => game.modules.get(ID)?.api?.openSummons?.(actor);
   }
   for (const root of content.querySelectorAll(".jjk-tt-guide, .jjk-tt-panel, .jjk-tt-roster")) {
     const roster = root.matches(".jjk-tt-roster");
@@ -710,7 +710,7 @@ export function panelSection(actor) {
     <div class="jjk-tt-fold-tools">${pop(key)}</div>${body}</details>`;
   return `<fieldset class="jjk-tech-trackers" style="zoom: ${scaleOf(prefs, "inline")}"><legend>${esc(techniqueOf(actor) ?? mainTechnique(actor))}</legend>
     ${zoomBar("inline")}
-    ${guide && actor?.isOwner ? `<button type="button" class="ttg-btn" data-action="techTracker" data-tracker="guide" data-op="window">${L("Open quick guide","Abrir guía rápida")}</button>` : ""}
+    ${guide && actor?.isOwner ? `<button type="button" class="jjk-ttg-btn" data-action="techTracker" data-tracker="guide" data-op="window">${L("Open quick guide","Abrir guía rápida")}</button>` : ""}
     ${table ? fold("panel", L("Technique table", "Tabla de la técnica"), table) : ""}
     ${defs.map((def) => `<section class="jjk-tt" data-tracker="${def.id}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def)}
       ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}
@@ -1259,7 +1259,7 @@ export async function applyRewind(message) {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse, TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
@@ -1309,7 +1309,12 @@ Hooks.once("ready", () => {
     const actor = effect?.parent;
     if (actor?.documentName === "Actor" && Number(effect.flags?.[ID]?.amberStage) > 0 && popupWanted(actor)) openTrackerWindow(actor, "panel", { auto: true });
   });
-  Hooks.on("updateCombat", (combat) => { for (const c of combat?.combatants ?? []) refreshWindows(c.actor); });
+  for (const hook of ["updateCombat","deleteCombat"]) Hooks.on(hook, (combat) => {
+    for (const c of combat?.combatants ?? []) refreshWindows(c.actor);
+  });
+  for (const hook of ["createItem","deleteItem"]) Hooks.on(hook, item => {
+    if (item?.parent?.documentName === "Actor") refreshWindows(item.parent);
+  });
   Hooks.on("updateItem", (item, changes) => {
     const actor = item?.parent;
     if (!actor || !foundry.utils.hasProperty(changes ?? {}, "system.uses") || !writer(actor)) return;

@@ -65,7 +65,7 @@ function el(tag, cls, text) {
   return node;
 }
 function button(text, title, fn) {
-  const b = el("button", "ttg-btn", text);
+  const b = el("button", "jjk-ttg-btn", text);
   b.type = "button";
   b.title = title;
   b.setAttribute("aria-label", title);
@@ -73,7 +73,7 @@ function button(text, title, fn) {
   return b;
 }
 function dropdown(label, choices, value, change) {
-  const field = el("select", "ttg-select");
+  const field = el("select", "jjk-ttg-select");
   field.setAttribute("aria-label", label);
   field.title = label;
   for (const [id, text] of choices) {
@@ -92,7 +92,7 @@ function description(html) {
 }
 export function combatStrip(actor) {
   const state = api().combatInteractionState?.(actor);
-  const bar = el("div", "ttg-strip");
+  const bar = el("div", "jjk-ttg-strip");
   const add = (value, cls) => bar.append(el("span", cls, value));
   if (state?.ce) add(L("CE ", "EM ") + state.ce.value + "/" + state.ce.max, "energy");
   if (state?.active) {
@@ -124,16 +124,16 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     if (!i.flags?.jjk5e?.technique) continue;
     for (const a of i.system?.activities?.values?.() ?? []) activities.set(a.id, a);
   }
-  const deck = el("div","ttg");
-  const nav = el("nav","ttg-nav");
+  const deck = el("div","jjk-ttg");
+  const nav = el("nav","jjk-ttg-nav");
   nav.setAttribute("aria-label", L("Technique views","Vistas de técnica"));
-  const controls = el("div","ttg-controls");
-  const settings = el("div","ttg-prefs");
+  const controls = el("div","jjk-ttg-controls");
+  const settings = el("div","jjk-ttg-prefs");
   settings.hidden = true;
   const strip = combatStrip(actor);
   const state = api().combatInteractionState?.(actor);
-  const tabs = new Map(), groupOrder = new Map();
-  const session = { host, input, steps: prev?.steps ?? {}, expanded: prev?.expanded ?? new Set() };
+  const tabs = new Map();
+  const session = { host, input, steps: prev?.steps ?? {}, expanded: prev?.expanded ?? new Set(), collapsed: prev?.collapsed ?? new Set() };
   visits.set(app, session);
   bar.before(deck);
   deck.append(strip, nav, controls, settings, bar, root);
@@ -145,19 +145,19 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   for (const entry of entries) {
     entry.btn = entry.el.querySelector(".jjk-tt-guide-use");
     const id = entry.id = entry.btn.dataset.arg;
-    const act = entry.act = activities.get(id);
+    const act = entry.act = actor.items?.get?.(entry.btn.dataset.itemId)?.system?.activities?.get?.(id) ?? activities.get(id);
     if (!act || unique.has(id)) { entry.skip = true; continue; }
     unique.add(id);
     entry.tabs = categories(act);
     entry.tabs.forEach(tab => available.add(tab));
-    if (!groupOrder.has(entry.group)) groupOrder.set(entry.group,groupOrder.size);
+
   }
   if (!available.has(data.tab)) data.tab = "all";
   function refresh() {
     const order = data.tab === "stars" ? data.stars : data.tab === "history" ? data.history : null;
     const rank = id => order?.includes(id) ? order.indexOf(id) : 9999;
     for (const [id, b] of tabs) b.setAttribute("aria-pressed", String(data.tab === id));
-    for (const [group, index] of groupOrder) group.style.order = order ? "9999" : String(index);
+    root.classList.toggle("jjk-ttg-sorted",!!order);
     for (const entry of entries) {
       entry.excluded = entry.skip || (order ? !order.includes(entry.id) : !entry.tabs.includes(data.tab));
       if (entry.skip) continue;
@@ -166,9 +166,10 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       entry.star.setAttribute("aria-pressed",String(starred));
       entry.el.style.order = order ? String(rank(entry.id)) : "";
       entry.el.draggable = data.tab === "stars";
-      if (order && !entry.excluded) entry.group.style.order = String(Math.min(Number(entry.group.style.order),rank(entry.id)));
-      entry.more.hidden = data.density !== "full" && !session.expanded.has(entry.id);
+      entry.source.hidden = !order;
+      entry.more.hidden = data.density === "full" ? session.collapsed.has(entry.id) : !session.expanded.has(entry.id);
       entry.info.setAttribute("aria-expanded", String(!entry.more.hidden));
+      entry.preview.hidden=!entry.more.hidden || !session.steps[entry.id] || !entry.preview.textContent;
     }
     deck.dataset.density = data.density;
     apply();
@@ -176,7 +177,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     empty.textContent = data.tab === "stars" ? L("Use ☆ to save an activity. Drag favorites to reorder.","Marca ☆ para guardar una habilidad. Arrastra los favoritos para ordenarlos.") : L("Your last five activities appear here.","Aquí aparecerán tus últimas cinco habilidades.");
     save(actor);
   }
-  const empty = el("p","ttg-note");
+  const empty = el("p","jjk-ttg-note");
   root.before(empty);
   function switchTo(tab) {
     data.tab = tab;
@@ -196,7 +197,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     applyPin();
     save(actor);
   });
-  const header = el("div","ttg-head");
+  const header = el("div","jjk-ttg-head");
   empty.before(header);
   header.append(strip,nav,controls,settings,bar);
   function applyPin() {
@@ -226,7 +227,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   threshold.value=data.confirm;
   threshold.onchange=()=>{ data.confirm=Math.max(0,Math.floor(Number(threshold.value)||0)); threshold.value=data.confirm; save(actor); };
   confirmLabel.append(threshold,L(" CE (0 = off)"," EM (0 = desactivado)"));
-  settings.append(confirmLabel,el("p","ttg-note",L("Ctrl+F searches • Ctrl+click saves • Shift+click configures • Right click opens details • Esc clears","Ctrl+F busca • Ctrl+clic guarda • Mayús+clic configura • Clic derecho abre detalles • Esc limpia")));
+  settings.append(confirmLabel,el("p","jjk-ttg-note",L("Ctrl+F searches • Ctrl+click saves • Shift+click configures • Right click opens details • Esc clears","Ctrl+F busca • Ctrl+clic guarda • Mayús+clic configura • Clic derecho abre detalles • Esc limpia")));
   if (api().configureMaximumOutput) settings.append(button(L("Maximum Output","Potencia máxima"),L("Configure Maximum Output","Configurar potencia máxima"),()=>api().configureMaximumOutput(actor)));
   for (const entry of entries) {
     if (entry.skip) continue;
@@ -235,39 +236,44 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     entry.original=title.textContent;
     entry.label=entry.group.querySelector("strong");
     entry.itemName=entry.label.textContent;
+    entry.source=el("strong","jjk-ttg-source",entry.itemName);
+    entry.el.prepend(entry.source);
     const useLabel=L("Use","Usar");
 
     btn.title=useLabel;
-    const row=el("div","ttg-row");
+    const row=el("div","jjk-ttg-row");
     btn.before(row);
-    const more=entry.more=el("div","ttg-detail");
-    const summary=el("div","ttg-note");
-    const warning=el("div","ttg-warning");
-    const desc=entry.desc=el("p","ttg-note");
-    entry.description=description(act.description?.value || act.item.system?.description?.value);
+    const more=entry.more=el("div","jjk-ttg-detail");
+    const summary=el("div","jjk-ttg-note");
+    const scaledPreview=entry.preview=el("div","jjk-ttg-note");
+    scaledPreview.hidden=true;
+    const warning=el("div","jjk-ttg-warning");
+    const desc=entry.desc=el("p","jjk-ttg-note");
+    entry.description=description(act.description?.value || act.item.system?.description?.value || act.item.flags.jjk5e.automationNotes);
     desc.textContent=entry.description;
     const favorite=()=>{
       data.stars=data.stars.includes(id) ? data.stars.filter(v=>v!==id) : [...data.stars,id];
       refresh();
     };
     const toggle=()=>{
-      if (session.expanded.has(id)) session.expanded.delete(id);
-      else session.expanded.add(id);
+      const changed=data.density==="full" ? session.collapsed : session.expanded;
+      if (changed.has(id)) changed.delete(id);
+      else changed.add(id);
       refresh();
     };
     entry.star=button("☆",L("Favorite","Favorito")+" · "+entry.original,favorite);
     entry.info=button("ⓘ",L("Details","Detalles")+" · "+entry.original,toggle);
     row.append(btn,entry.info,entry.star);
-    row.after(warning,more);
+    row.after(scaledPreview,warning,more);
     more.append(summary,desc);
     const flags=act.item.flags.jjk5e;
     const variable=Number(flags.ceSteps?.[id])>0 && act.consumption?.scaling?.allowed!==false;
     const step=()=>session.steps[id]??0;
     const level=el("span");
-    const minus=button("−",L("Decrease","Disminuir"),()=>{session.steps[id]=Math.max(0,step()-1); paint();});
-    const plus=button("+",L("Increase","Aumentar"),()=>{session.steps[id]=step()+1; paint();});
+    const minus=button("−",L("Decrease","Disminuir"),()=>{session.steps[id]=Math.max(0,step()-1); paint(); refresh();});
+    const plus=button("+",L("Increase","Aumentar"),()=>{session.steps[id]=step()+1; paint(); refresh();});
     if (variable) {
-      const scale=el("div","ttg-scale");
+      const scale=el("div","jjk-ttg-scale");
       scale.append(minus,level,plus);
       warning.before(scale);
     }
@@ -285,12 +291,20 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       const detail=btn.lastElementChild;
       if (cost) detail.textContent=[btn.dataset.when,cost].filter(Boolean).join(" · ");
       summary.textContent=previewStats(act,step(),q.range);
+      scaledPreview.textContent=summary.textContent;
+
       warning.textContent=explain(q,state);
       warning.hidden=!warning.textContent;
       row.dataset.status=warning.hidden ? step() ? "scaled" : "ready" : "blocked";
       btn.setAttribute("aria-label",useLabel+" "+title.textContent+" "+detail.textContent);
     }
-    try { paint(); } catch (err) { console.warn("jjk5e | preview",id,err); continue; }
+    try { paint(); } catch (err) {
+      console.warn("jjk5e | preview",id,err);
+      minus.disabled=plus.disabled=true;
+      warning.textContent=L("Use the native dialog","Usa el diálogo nativo");
+      entry.info.disabled=true;
+      continue;
+    }
     const current=()=>{
       const owner=app.liveActor ?? app.actor;
       const item=owner?.items?.get?.(act.item.id) ?? Array.from(owner?.items??[]).find(i=>i.id===act.item.id);
@@ -326,6 +340,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     btn.oncontextmenu=e=>{
       e.preventDefault(); e.stopPropagation();
       session.expanded.add(id);
+      session.collapsed.delete(id);
       refresh();
       more.querySelector("button")?.focus();
     };
@@ -348,13 +363,13 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   }
   async function translate() {
     const dict=data.spanish ? await spanishText() : null;
-    if (!deck.isConnected || visits.get(app)!==session) return;
+    if (visits.get(app)!==session) return;
     for (const e of entries) {
       if (e.skip) continue;
       const item=e.act.item;
       const source=item._stats?.compendiumSource ?? item.flags?.core?.sourceId ?? "";
       const d=data.spanish && (dict?.byId?.[source.split(".").pop()] ?? dict?.byActivity?.get(e.id));
-      e.label.textContent=d?.name || e.itemName;
+      e.source.textContent=e.label.textContent=d?.name || e.itemName;
       e.btn.firstElementChild.textContent=d?.activities?.[e.id] || e.original;
       e.btn.setAttribute("aria-label",L("Use ","Usar ")+e.btn.textContent);
       e.desc.textContent=d?.description ? description(d.description) : e.description;
@@ -369,7 +384,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="f") {
       e.stopPropagation(); e.preventDefault(); input.focus(); input.select();
     } else if (e.key==="Escape" && (input.value || bar.querySelector("select").value || !settings.hidden)) {
-      e.preventDefault(); e.stopPropagation(); settings.hidden=true; bar.querySelector("button").click();
+      e.preventDefault(); e.stopPropagation(); settings.hidden=true; options.setAttribute("aria-expanded","false"); bar.querySelector("button").click();
     }
   };
   host.addEventListener("keydown",session.keys);

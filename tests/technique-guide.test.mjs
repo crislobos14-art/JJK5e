@@ -31,3 +31,11 @@ test("five distinct recent activities per actor and player, never for observers"
   actor.isOwner=false; use("z");
   assert.deepEqual([...map.values()].slice(1).map(v=>v.history),[["x"],["y"]]);
 });
+test("live effects are escaped, disabled effects and foreign origins are excluded",async()=>{
+  const {techniquePanel}=await import("../scripts/jjk-technique-panels.mjs");
+  const actor={items:[{uuid:"Item.1",flags:{jjk5e:{technique:"Dark and Light"}}}],
+    effects:[{name:"<Light>",origin:"Item.1",duration:{label:"8 rounds"}},{name:"disabled",origin:"Item.1",disabled:true},{name:"foreign",origin:"Item.10"}]};
+  const html=techniquePanel(actor);
+  assert.match(html,/&lt;Light&gt; · 8 rounds/);
+  assert.doesNotMatch(html,/disabled|foreign/);
+});
