@@ -20,7 +20,11 @@ export function bg3BridgeNeeded(g = globalThis.game) {
  * ({bonusActionsUsed, bonusActionsMax, reactionsUsed, reactionsMax}).
  */
 export function bg3MidiSpent(actor) {
-  const counts = actor?.getFlag?.("midi-qol", "actions") ?? actor?.flags?.["midi-qol"]?.actions;
+  let counts = actor?.flags?.["midi-qol"]?.actions;
+  // Foundry rejects getFlag for unregistered scopes when Midi-QOL is absent.
+  if (counts == null && globalThis.game?.modules?.get?.("midi-qol")?.active !== false) {
+    try { counts = actor?.getFlag?.("midi-qol", "actions"); } catch { /* optional integration */ }
+  }
   if (!counts || typeof counts !== "object") return { bonus: false, reaction: false };
   return { bonus: (Number(counts.bonusActionsUsed) || 0) >= (Number(counts.bonusActionsMax) || 1),
     reaction: (Number(counts.reactionsUsed) || 0) >= (Number(counts.reactionsMax) || 1) };
@@ -66,16 +70,26 @@ export function registerBG3Bridge({ turnState, enabled, report = () => {} }) {
   const app = () => globalThis.ui?.BG3HUD_APP;
 
   // ADV/DIS buttons: the state lives in the adapter's actor flags (advState, advOnce).
+  const clearing = new WeakSet();
   const onRoll = config => {
     if (!live()) return;
     const actor = app()?.currentActor;
-    if (!bg3SameActor(actor, bg3RollActor(config))) return;
+    if (!bg3SameActor(actor, bg3RollActor(config)) || clearing.has(actor)) return;
     if (!bg3ApplyHudState(config, actor.getFlag?.(BG3_HUD, "advState"))) return;
     if (!actor.getFlag?.(BG3_HUD, "advOnce") || !actor.isOwner) return;
     const bonuses = app()?.components?.situationalBonuses;
-    const clear = typeof bonuses?.clearState === "function" ? bonuses.clearState()
-      : actor.unsetFlag(BG3_HUD, "advState").then(() => actor.unsetFlag(BG3_HUD, "advOnce"));
-    Promise.resolve(clear).catch(err => report("BG3 HUD advantage", err));
+    clearing.add(actor);
+    const clear = async () => {
+      try {
+        if (typeof bonuses?.clearState === "function") await bonuses.clearState();
+        else {
+          await actor.unsetFlag(BG3_HUD, "advState");
+          await actor.unsetFlag(BG3_HUD, "advOnce");
+        }
+      } catch (err) { report("BG3 HUD advantage", err); }
+      finally { clearing.delete(actor); }
+    };
+    void clear();
   };
   for (const event of BG3_ROLL_EVENTS) Hooks.on(event, onRoll);
 

@@ -207,6 +207,24 @@ test("9 · table size: text scale per table, folding and remembered window size 
   win.setPosition({ width: 620, height: 500, left: 40, top: 30 });
   await new Promise((r) => setTimeout(r, 450));
   assert.deepEqual(JSON.parse(JSON.stringify(tt.viewPrefs().windows.panel)), { width: 620, height: 500, left: 40, top: 30 });
+  // Foundry returns the persisted object while the debounce timer is running.
+  const settings = game.settings;
+  let saved = tt.viewPrefs();
+  game.settings = { get: () => saved, set: async (_id, _key, value) => { saved = structuredClone(value); } };
+  try {
+    const guide = tt.openTrackerWindow(a, "guide");
+    await guide.render();
+    win.setPosition({ width: 640, height: 480, left: 5, top: 15 });
+    guide.setPosition({ width: 390, height: 350 });
+    await tt.act(a, { tracker: "view", op: "zoomIn", arg: "guide" });
+    await new Promise((r) => setTimeout(r, 450));
+    assert.equal(saved.windows.panel.width, 640);
+    assert.equal(saved.windows.guide.width, 390);
+    assert.equal(saved.scale.guide, 1.1);
+    win.setPosition({ width: 620, height: 500 });
+    assert.equal(tt.viewPrefs().windows.panel.width, 620);
+    assert.equal(tt.viewPrefs().windows.panel.left, 5);
+  } finally { game.settings = settings; }
   instances.clear();
   const again = tt.openTrackerWindow(a, "panel");
   assert.equal(again.options.position.width, 620);

@@ -106,10 +106,14 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-guide-item > strong { font-size: 12px; }
 .jjk-tech-trackers .jjk-tt-guide-use, .jjk5e-tracker-window .jjk-tt-guide-use { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; min-height: 24px; padding: 2px 8px; font-size: 12px; text-align: start; }
 .jjk-tt-guide-use > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.jjk-tt-guide-use .jjk-tt-sub { flex: none; }
+.jjk-tt-guide-use .jjk-tt-sub { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.jjk-tt-guide, .jjk-tt-guide ul { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+:is(.jjk-tech-trackers, .jjk5e-tracker-window) :is(.jjk-tt-guide-use, .jjk-tt-use) {
+  height: auto; min-width: 0; white-space: normal; line-height: 1.3; flex-wrap: wrap;
+}
 .jjk-tt-uses { display: flex; flex-wrap: wrap; gap: 4px; }
 /* 2.87: text size, folding and resizable pop-ups */
-.jjk-tt-zoom { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.jjk-tt-zoom { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
 .jjk-tt-zoom button { width: 26px; height: 24px; min-width: 0; padding: 0; line-height: 1; }
 .jjk-tt-zoom .jjk-num { min-width: 3.2em; text-align: center; font-size: 11px; }
 .jjk5e-tracker-window .jjk-tt-zoom { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 6px; padding: 4px 10px; background: var(--jjk-card, #1d1a20); border-bottom: 1px solid var(--jjk-edge, #443b45); }
@@ -137,6 +141,9 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
   .jjk-tt-odds.wide td { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px; padding: 0 4px; border: 0; text-align: start; }
   .jjk-tt-odds.wide td::before { content: attr(data-label); color: var(--jjk-faint, #9d9186); font-size: 11px; }
   .jjk-tt-odds.wide td.jjk-num { text-align: start; }
+}
+@container (max-width: 220px) {
+  .jjk-tt-odds td, .jjk-tt-odds.wide td { grid-template-columns: minmax(0, 1fr); gap: 1px; white-space: normal; overflow-wrap: anywhere; }
 }
 .jjk-tech-trackers .jjk-tt-use, .jjk5e-tracker-window .jjk-tt-use { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; justify-content: flex-start; gap: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; text-align: start; }
 .jjk-tt-use:disabled { opacity: .5; cursor: not-allowed; }

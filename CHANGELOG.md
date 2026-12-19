@@ -10,6 +10,12 @@
 - **Cursed Inventory**: la capacidad de carga aumenta 3 × nivel.
 - Los 38 feats de técnica y de espíritu maldito que no tenían ninguna nota ahora indican qué automatiza el módulo y qué se resuelve a mano. Se revisaron los feats de barrera, energía maldita, físicos, de habilidad y de TMI contra el manual V.6.
 - Prueba en Foundry en vivo pendiente.
+## 2.87.1 - Correcciones de tablas de técnica y BG3 HUD
+- Los botones de la guía admiten nombres largos en varias líneas y las tablas estrechas apilan las etiquetas sobre los valores.
+- Mover dos ventanas y cambiar el zoom rápidamente conserva el tamaño y la posición de ambas.
+- BG3 HUD aplica la ventaja o desventaja de un solo uso a una sola tirada aunque el borrado tarde en completarse.
+- Los filtros de acción adicional y reacción siguen funcionando si Foundry rechaza la consulta a Midi-QOL.
+
 ## 2.87.0 - Tamaño de las tablas de técnica
 - Las ventanas emergentes de las tablas se pueden redimensionar y mover. Cada tipo de tabla (técnica, guía, Expectativa, Jin) se vuelve a abrir con el tamaño y la posición que dejaste. Una tabla larga se abre como máximo al 85 % del alto de la pantalla y se desplaza por dentro.
 - Botones de tamaño de texto (del 80 % al 160 %) en el panel JJK y en cada ventana, más un botón para volver al tamaño normal y otro para restablecer el tamaño de la ventana. Solo afectan a tu cliente.
