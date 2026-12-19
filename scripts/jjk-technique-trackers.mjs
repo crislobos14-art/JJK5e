@@ -523,7 +523,11 @@ function rememberWindow(trackerId, pos) {
 }
 
 let TrackerWindow = null;
-const windowId = (actor, id) => `jjk5e-tracker-${actor?.id}-${id}`;
+// Synthetic actors share the base actor id. Their scene and token UUID select the actual sheet.
+const windowId = (actor, id) => {
+  const key = actor?.isToken && actor.uuid ? actor.uuid.replaceAll(".", "-") : actor?.id;
+  return `jjk5e-tracker-${key}-${id}`;
+};
 const dismissed = new Set();
 function trackerWindowClass() {
   if (TrackerWindow) return TrackerWindow;

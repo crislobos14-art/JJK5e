@@ -91,3 +91,23 @@ test("a hit past 0 HP counts whole: the clash only stops what it rolled", async 
   assert.deepEqual([result.reduced, result.excess], [12, 0]);
   assert.equal(actor.system.attributes.hp.value, 2, "30 - 12 = 18 damage from 20 HP");
 });
+
+test("Clash recognizes psychic base damage and incoming types stored as Sets", async () => {
+  const { env, actor, message } = await setup({ psychic: true });
+  const weapon = actor.items.find(i => i.name === "Sword");
+  weapon.system.damage.base.types = new Set(["psychic"]);
+  assert.equal(env.jjk.clashContext(actor, { originatingMessage: message }, 8).reducible, 8);
+  weapon.system.damage.base.types = new Set(["slashing"]);
+  message.rolls[0].options = { types: new Set(["psychic"]) };
+  assert.equal(env.jjk.clashContext(actor, { originatingMessage: message }, 8).reducible, 4);
+});
+
+test("Clash refunds only the first hit's prevented loss after a later hit", async () => {
+  const { env, actor, message, damage } = await setup({ rolled: 4, damage: 6 });
+  const clash = env.jjk.clashContext(actor, { originatingMessage: message }, damage);
+  env.jjk.rememberClashHit(actor, { clash, damage, before: { value: 20, temp: 0 },
+    turn: env.jjk.reactionTurnKey(), expires: Date.now() + 30000 });
+  actor.system.attributes.hp.value = 9;
+  await env.jjk.resolveClash(actor);
+  assert.equal(actor.system.attributes.hp.value, 13);
+});

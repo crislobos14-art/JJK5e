@@ -1848,17 +1848,20 @@ const damageReactionHits = new WeakMap();
 const CLASH_ACTIVITY = "JjkClashReact01b";
 /** The last hit each actor can still clash, on the client that answers its reactions (30 s, same turn). */
 const CLASH_HITS = new Map();
+function hasDamageType(types, type) {
+  return typeof types === "string" ? types === type : !!(types?.has?.(type) || types?.includes?.(type));
+}
 const dealsPsychic = actor => [...(actor?.items ?? [])].some(item =>
-  (item.system?.damage?.base?.types ?? []).includes?.("psychic") ||
+  hasDamageType(item.system?.damage?.base?.types, "psychic") ||
   Object.values(item.system?.activities?.contents ?? item.system?.activities ?? {}).some(activity =>
-    (activity.damage?.parts ?? []).some(part => [...(part.types ?? [])].includes("psychic"))));
+    (activity.damage?.parts ?? []).some(part => hasDamageType(part.types, "psychic"))));
 /** What a hit allows: the part that is not psychic (unless you deal psychic damage), whether it was an attack roll, and who made it. */
 function clashContext(actor, options, damage) {
   const message = options?.originatingMessage;
   const rolls = message?.rolls ?? [];
-  const typeOf = roll => roll?.options?.type ?? roll?.options?.types?.[0];
+  const isPsychic = roll => hasDamageType(roll?.options?.type ?? roll?.options?.types, "psychic");
   const total = rolls.reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
-  const psychic = rolls.filter(roll => typeOf(roll) === "psychic").reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
+  const psychic = rolls.filter(isPsychic).reduce((sum, roll) => sum + (Number(roll?.total) || 0), 0);
   const reducible = psychic > 0 && !dealsPsychic(actor)
     ? (total > psychic ? Math.floor(damage * (total - psychic) / total) : 0) : damage;
   const activity = message?.getAssociatedActivity?.();
@@ -1913,15 +1916,21 @@ async function resolveClash(actor) {
   }
   // The whole hit counts (damage past 0 HP too): the actor ends as if it had taken the hit minus the clash.
   const total = Math.max(Number(hit.total) || 0, Number(hit.damage) || 0);
-  const reduced = Math.min(rolled, hit.reducible);
+  const reduced = Math.max(0, Math.min(rolled, hit.reducible));
   const hp = actor.system.attributes.hp;
-  let left = Math.max(0, total - reduced);
-  const temp = Math.max(0, hit.before.temp - left);
-  left = Math.max(0, left - hit.before.temp);
-  const value = Math.max(0, hit.before.value - left);
+  // Refund only the difference this roll made. Another hit can land while the weapon dialog is open.
+  const afterHit = loss => ({
+    temp: Math.max(0, hit.before.temp - loss),
+    value: Math.max(0, hit.before.value - Math.max(0, loss - hit.before.temp))
+  });
+  const original = afterHit(total), defended = afterHit(total - reduced);
+  const currentHP = Number(hp.value) || 0, currentTemp = Number(hp.temp) || 0;
+  const value = Math.min(hit.before.value, hp.max == null ? Infinity : healthMax262(hp),
+    currentHP + defended.value - original.value);
+  const temp = Math.min(hit.before.temp, currentTemp + defended.temp - original.temp);
   const update = {};
-  if (value > (Number(hp.value) || 0)) update["system.attributes.hp.value"] = value;
-  if (temp > (Number(hp.temp) || 0)) update["system.attributes.hp.temp"] = temp;
+  if (value > currentHP) update["system.attributes.hp.value"] = value;
+  if (temp > currentTemp) update["system.attributes.hp.temp"] = temp;
   if (Object.keys(update).length) await actor.update(update, { jjk5eClash: true });
   let excess = hit.attack && hit.reducible === total ? Math.max(0, rolled - total) : 0;
   const attacker = excess && hit.attackerUuid ? await fromUuid(hit.attackerUuid).catch(() => null) : null;
@@ -4152,16 +4161,21 @@ async function syncDefensive(actor) {
   for (const item of actor.items) {
     for (const e of item.effects ?? []) {
       if (!e.flags?.jjk5e?.defensive) continue;
-      const equipped = !!item.system?.equipped;
+      const equipped = !!item.system?.equipped && e.transfer !== false;
       const active = equipped && !kept;
       if (active) kept = true;
-      const disabled = equipped && !active;
+      const disabled = !active;
       if (e.disabled !== disabled) updates.push(e.update({ disabled }));
     }
   }
   await Promise.all(updates);
+  return kept;
 }
-const isDefensive = (item) => item?.effects?.some?.((e) => e.flags?.jjk5e?.defensive);
+function gearChanged(changes) {
+  const relevant = key => /^(equipped|type|properties)(\.|$)/.test(key);
+  return Object.keys(changes?.system ?? {}).some(relevant) ||
+    Object.keys(changes ?? {}).some(key => key.startsWith("system.") && relevant(key.slice(7)));
+}
 
 function rawCEDamageBonus(actor) {
   const mastery = traitChoice(actor, "ceMastery");
@@ -4393,13 +4407,13 @@ function onPreRollDamage(config, message) {
   if (tiers && outputActivity(config?.subject) && config?.subject?.type !== "heal") {
     for (const roll of config.rolls ?? []) {
       const types = roll.options?.types ?? [roll.options?.type];
-      if (types.includes?.("healing") || types.has?.("healing")) continue;
+      if (hasDamageType(types, "healing")) continue;
       if (Array.isArray(roll.parts)) roll.parts = roll.parts.map(part => reducedDamageDice(part, tiers));
     }
   }
   maximumSummonDamage(config, actor);
   crunchyCrit(config, actor);
-  const healing = config?.subject?.type === "heal" || (config?.rolls ?? []).some((r) => (r.options?.types ?? [r.options?.type]).includes?.("healing"));
+  const healing = config?.subject?.type === "heal" || (config?.rolls ?? []).some((r) => hasDamageType(r.options?.types ?? r.options?.type, "healing"));
   const potency = actor && !healing && domainPotencyPart(actor, config?.subject?.item, config?.rolls?.[0]?.parts);
   if (potency) addPart(config, reducedDamageDice(potency, tiers));
   if (actor && isRawCE(config?.subject?.item, config?.subject?.id)) rawCEDamageBonus(actor).forEach((p) => addPart(config, reducedDamageDice(p, tiers)));
@@ -6426,7 +6440,9 @@ async function commitBodyTreatment(actor, treatment, units, { free = false } = {
     } else if (treatment === "soul") {
       if (!injury.total || !soulTreatmentReady268(actor) || units > rctUnitsFor(injury.total, per)) return false;
     } else if (!["broken", "lost"].includes(limbStatus) || units !== rctUnitsFor(limbHP, per)) return false;
-    free = free === true && treatment === "hp" && rctFreeUses(actor) > 0;
+    // Recheck inside the actor queue. A stale request must not silently consume a bonus action.
+    const freeTurn = free && treatment === "hp" ? actionTurn(actor) : null;
+    if (free && (!freeTurn || !rctFreeLeft(actor))) return false;
     const activity = { item: pool, actor, id: "BGwzqb2aPck3yZ7U", type:"heal",
       activation: free ? { type: "special", condition: RCT_FREE_CONDITION } : { type: "bonus" } };
     if (treatment==="hp") {
@@ -6440,6 +6456,7 @@ async function commitBodyTreatment(actor, treatment, units, { free = false } = {
     const label=t(treatment==="hp"?"RCT.SelfHeal":"Soul.HealRCT");
     if (!(await doSpendCE(actor, profile.cost, label, { exact: true }))) return false;
     let restored=0;
+    const blocked = new Error("RCT healing was not applied");
     let poolDebited = false;
     try {
       // The pool loses the healing used: a limb costs its own hit points even when the CE would heal more.
@@ -6448,6 +6465,7 @@ async function commitBodyTreatment(actor, treatment, units, { free = false } = {
       poolDebited = true;
       if (treatment==="hp") {
         restored=await restoreRCTHP(actor,pool,used);
+        if (!(restored > 0)) throw blocked;
       } else if (limb) {
         const effect = kindEffect(actor, "limb:" + limb.key);
         const before = actor.getFlag(MODULE_ID, "limbs");
@@ -6470,8 +6488,10 @@ async function commitBodyTreatment(actor, treatment, units, { free = false } = {
       } finally {
         await doSpendCE(actor, -profile.cost, label, { exact: true });
       }
+      if (err === blocked) return false;
       throw err;
     }
+    if (freeTurn) freeTurn.rctFree = (freeTurn.rctFree || 0) + 1;
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
     if (treatment==="hp") {
       if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
@@ -6488,16 +6508,17 @@ async function commitBodyTreatment(actor, treatment, units, { free = false } = {
 }
 
 async function requestBodyTreatment(actor, treatment, units) {
-  // The turn state lives on the player's client: decide here whether this is one of the free uses.
+  // The client mirrors a free use only when the GM committed it remotely.
   const free = treatment === "hp" && rctFreeLeft(actor) > 0;
   let result;
   if (ceAuthorityEnabled() && !isActiveGM()) {
+    const turn = free ? actionTurn(actor) : null;
     result=await ceAuthorityRequest("bodyTreatment", { actorUuid: actor.uuid, treatment, units, free });
+    if (turn && typeof result === "number" && turn === actionTurn(actor)) spendRCTFree(actor);
     if (treatment==="hp" && typeof result==="number" && game.combat?.started && !free) {
       recordTurnActivity({actor,item:rctPoolOf(actor),id:RCT_POOL_ACTIVITIES[0],activation:{type:"bonus"}},{});
     }
   } else result = await commitBodyTreatment(actor, treatment, units, { free });
-  if (free && typeof result === "number") spendRCTFree(actor);
   return result;
 }
 
@@ -8066,9 +8087,19 @@ Hooks.once("init", () => {
 });
 
 /** One "+1 AC" effect on the actor while it wields a defensive weapon (never two, whatever it equips). */
+const defensiveSyncs = new WeakMap();
 async function syncDefensiveWeapon(actor) {
   if (!actor?.isOwner || actor.documentName !== "Actor") return;
-  const want = defensiveBonus(actor.items.filter((i) => i.type === "weapon").map((i) => ({ equipped: !!i.system?.equipped, properties: [...(i.system?.properties ?? [])] })));
+  // Serialize equipment hooks so two updates cannot create two fallback effects.
+  const previous = defensiveSyncs.get(actor) ?? Promise.resolve();
+  const current = previous.catch(() => {}).then(() => reconcileDefensiveWeapon(actor));
+  defensiveSyncs.set(actor, current);
+  try { await current; }
+  finally { if (defensiveSyncs.get(actor) === current) defensiveSyncs.delete(actor); }
+}
+async function reconcileDefensiveWeapon(actor) {
+  const transferred = await syncDefensive(actor);
+  const want = !transferred && defensiveBonus(actor.items.filter((i) => i.type === "weapon").map((i) => ({ equipped: !!i.system?.equipped, properties: [...(i.system?.properties ?? [])] })));
   const have = actor.effects.filter((e) => e.flags?.jjk5e?.defensiveWeapon);
   if (want && !have.length) {
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("WeaponProperty.DefensiveEffect"), img: "icons/svg/shield.svg",
@@ -8806,20 +8837,14 @@ Hooks.once("ready", async () => {
   });
   Hooks.on("updateItem", (item, changes, options, userId) => {
     if (userId === game.user.id && item.flags?.jjk5e?.cePool && !options?.jjk5eSync) syncResource(item.actor);
-    if (userId === game.user.id && item.actor && isDefensive(item) && changes?.system && "equipped" in changes.system) syncDefensive(item.actor);
     // A Support Specialist level edited by hand changes the RCT tier (pool, healing per CE, Medicine).
     if (userId === game.user.id && item.actor && item.type === "class" && item.system?.identifier === "support-specialist"
       && (changes?.system?.levels !== undefined || changes?.["system.levels"] !== undefined)) applyScaling(item.actor);
-    if (userId === game.user.id && item.actor && ["equipment", "weapon"].includes(item.type) && changes?.system && ("equipped" in changes.system || "type" in changes.system || "properties" in changes.system)) {
+    if (userId === game.user.id && item.actor && ["equipment", "weapon"].includes(item.type) && gearChanged(changes)) {
       syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     }
     refreshPanels(item.actor);
   });
-  for (const h of ["createItem", "deleteItem"]) {
-    Hooks.on(h, (item, options, userId) => {
-      if (userId === game.user.id && item.actor && isDefensive(item)) syncDefensive(item.actor);
-    });
-  }
   onHook("updateActor", (actor, changes, options, userId) => {
     onActorUpdate(actor, changes, options, userId);
     refreshPanels(actor);
