@@ -19,8 +19,8 @@
    "TXwXx9fXzICCIwJX": {
     "_id": "TXwXx9fXzICCIwJX",
     "type": "attack",
-    "name": "Bonus Action (+10% expectation)",
-    "sort": 0,
+    "name": "Attack: Green Balls (1 CE, +10% expectation)",
+    "sort": 20,
     "activation": {
      "type": "bonus",
      "value": 1,
@@ -84,8 +84,8 @@
    "2YBYxZ5VY36SuFOh": {
     "_id": "2YBYxZ5VY36SuFOh",
     "type": "attack",
-    "name": "Bonus Action (+25% expectation)",
-    "sort": 100000,
+    "name": "Attack: Red Rod (3 CE, +25% expectation)",
+    "sort": 30,
     "activation": {
      "type": "bonus",
      "value": 1,
@@ -149,8 +149,8 @@
    "9tZPXV2hWCQnKAV3": {
     "_id": "9tZPXV2hWCQnKAV3",
     "type": "attack",
-    "name": "Golden Train Door (4 CE, +50%)",
-    "sort": 0,
+    "name": "Attack: Golden Train Door (4 CE, +50% expectation)",
+    "sort": 40,
     "img": null,
     "activation": {
      "type": "bonus",
@@ -223,34 +223,11 @@
      "triggeredActivityConditionText": ""
     }
    },
-   "wvrmw4fvEn5EbuDC": {
-    "_id": "wvrmw4fvEn5EbuDC",
-    "type": "utility",
-    "name": "Free expansion (1 per long rest)",
-    "activation": {
-     "type": "special",
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1",
-       "scaling": {}
-      }
-     ],
-     "scaling": {
-      "allowed": false
-     }
-    }
-   },
    "kspW9PPSA9yKZuyu": {
     "_id": "kspW9PPSA9yKZuyu",
     "type": "utility",
-    "name": "Expand Domain (20 CE)",
-    "sort": -100000,
+    "name": "Expand Domain (free once per long rest, then 20 CE)",
+    "sort": 10,
     "activation": {
      "type": "special",
      "value": null,
@@ -292,8 +269,8 @@
    "bboCXy0YToFRgPaD": {
     "_id": "bboCXy0YToFRgPaD",
     "type": "save",
-    "name": "Train door: STR or restrained",
-    "sort": 0,
+    "name": "Golden Train Door hit: STR save or restrained (automatic)",
+    "sort": 50,
     "img": null,
     "activation": {
      "type": "special",
@@ -349,7 +326,7 @@
     "_id": "XqirC5HlyduiZnUJ",
     "type": "utility",
     "name": "Bet: event roll (d20 + expectation)",
-    "sort": 0,
+    "sort": 60,
     "img": null,
     "activation": {
      "type": "bonus",
@@ -385,13 +362,16 @@
      "name": "Event: 1–9 d12 · 10–14 d10 · 15–18 d8 · 19–20 d6",
      "prompt": false,
      "visible": true
+    },
+    "description": {
+     "chatFlavor": "Event (d20 + expectation): 1-9 Transport Gate (3d12) · 10-14 Seat Argument (3d10) · 15-18 Tight Squeeze (3d8) · 19+ Last Train (3d6)."
     }
    },
    "98q34SQYHrzNOEZP": {
     "_id": "98q34SQYHrzNOEZP",
     "type": "utility",
-    "name": "Event length (d10 rounds)",
-    "sort": 0,
+    "name": "Event length: d10 rounds (rolled for you)",
+    "sort": 70,
     "img": null,
     "activation": {
      "type": "special",
@@ -432,8 +412,8 @@
    "lCJvMV7ilsXNpeYs": {
     "_id": "lCJvMV7ilsXNpeYs",
     "type": "utility",
-    "name": "Multiplier roll (d20 + expectation)",
-    "sort": 0,
+    "name": "Event end: multiplier roll (d20 + expectation)",
+    "sort": 80,
     "img": null,
     "activation": {
      "type": "special",
@@ -469,13 +449,16 @@
      "name": "1–12 ×3 · 13–15 ×4 · 16–17 ×5 · 18–19 ×10 · 20 Rainbow",
      "prompt": false,
      "visible": true
+    },
+    "description": {
+     "chatFlavor": "Multiplier (d20 + expectation): 1-12 ×3 · 13-15 ×4 · 16-17 ×5 · 18-19 ×10 · 20+ Rainbow (automatic jackpot). Re-roll the jackpot dice that many times; triples win."
     }
    },
    "SJauT0beJfqGoXwS": {
     "_id": "SJauT0beJfqGoXwS",
     "type": "utility",
-    "name": "Jackpot dice (3d12: triples win)",
-    "sort": 0,
+    "name": "Jackpot dice 3d12: Transport Gate (rolled for you)",
+    "sort": 90,
     "img": null,
     "activation": {
      "type": "special",
@@ -516,8 +499,8 @@
    "JfyV0rpkejrL2IBd": {
     "_id": "JfyV0rpkejrL2IBd",
     "type": "utility",
-    "name": "Jackpot dice (3d10: triples win)",
-    "sort": 0,
+    "name": "Jackpot dice 3d10: Seat Argument (rolled for you)",
+    "sort": 91,
     "img": null,
     "activation": {
      "type": "special",
@@ -558,8 +541,8 @@
    "lXMK1RskNkp5PhpW": {
     "_id": "lXMK1RskNkp5PhpW",
     "type": "utility",
-    "name": "Jackpot dice (3d8: triples win)",
-    "sort": 0,
+    "name": "Jackpot dice 3d8: Tight Squeeze (rolled for you)",
+    "sort": 92,
     "img": null,
     "activation": {
      "type": "special",
@@ -600,8 +583,8 @@
    "3kdkGNbt0P3vooG1": {
     "_id": "3kdkGNbt0P3vooG1",
     "type": "utility",
-    "name": "Jackpot dice (3d6: triples win)",
-    "sort": 0,
+    "name": "Jackpot dice 3d6: Last Train (rolled for you)",
+    "sort": 93,
     "img": null,
     "activation": {
      "type": "special",
@@ -642,8 +625,8 @@
    "d995EM1EwEGI1PlX": {
     "_id": "d995EM1EwEGI1PlX",
     "type": "utility",
-    "name": "JACKPOT: 4 rounds of immortality",
-    "sort": 0,
+    "name": "JACKPOT: 4 rounds of immortality (applied for you)",
+    "sort": 99,
     "img": null,
     "activation": {
      "type": "special",
@@ -748,10 +731,11 @@
    "domain": true,
    "domainActivity": "kspW9PPSA9yKZuyu",
    "spellFrom": "feat",
-   "automationNotes": "Expectation is tracked (Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 %, max 190 %). Bet: the module picks the event (and its jackpot die) and rolls its length. Multiplier (when the event ends): ×3/×4/×5/×10 re-rolls of the jackpot dice are made automatically; Rainbow is an automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain back, and the domain ends without Technique Burnout.",
+   "automationNotes": "Expectation is tracked (Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 %, max 190 %) and shown with the odds of every event and multiplier in the Pachinko table (JJK panel or its pop-up). Expand Domain is free once per long rest (and once more after a jackpot), then 20 CE. Bet: the module picks the event (and its jackpot die) and rolls its length. Multiplier (when the event ends): ×3/×4/×5/×10 re-rolls of the jackpot dice are made automatically; Rainbow is an automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain back, and the domain ends without Technique Burnout.",
    "automation": "automated",
-   "rev": "546a52fded",
-   "domainSign": true
+   "rev": "0e7244fdc4",
+   "domainSign": true,
+   "freeDomainUses": true
   }
  },
  "effects": [

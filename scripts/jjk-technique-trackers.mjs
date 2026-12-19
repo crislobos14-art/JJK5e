@@ -11,6 +11,8 @@
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
+import { panelExtra, findActivity, mainTechnique, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
+export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
 const FLAG = "techTrackers";
@@ -26,7 +28,8 @@ export function stats(actor) {
   const ab = actor?.getFlag?.(ID, "ceAbility") || "wis";
   const ceMod = Number(sys.abilities?.[ab]?.mod) || 0;
   const hpMax = Number(sys.attributes?.hp?.max) || 0;
-  return { level, prof, ceMod, hpMax };
+  const con = Number(sys.abilities?.con?.mod) || 0;
+  return { level, prof, ceMod, hpMax, con };
 }
 const hasItem = (actor, re) => !!actor?.items?.some?.((i) => re.test(String(i.flags?.[ID]?.originalName ?? i.name ?? "")));
 
@@ -35,7 +38,7 @@ const hasItem = (actor, re) => !!actor?.items?.some?.((i) => re.test(String(i.fl
 // "toggles" (on/off list), "stars" (one count per named star). Text comes from V.6 (Creeps and Curses).
 export const TRACKERS = {
   "Fa Jin": [{
-    id: "jin", kind: "count", label: ["Jin charges", "Cargas de Jin"],
+    id: "jin", kind: "count", label: ["Jin charges", "Cargas de Jin"], itemUses: /^Store and Release$/i, panel: "jin",
     max: (s) => s.prof + s.level, perUse: (s) => s.prof, reset: { lr: "zero" }, auto: { meleeMiss: +1 },
     hint: ["Gained on a missed melee attack. Spend up to your proficiency bonus at once: +2 to hit or one extra damage die each.",
       "Se gana al fallar un ataque cuerpo a cuerpo. Gasta hasta tu bonificador de competencia a la vez: +2 al ataque o un dado de daño extra cada una."]
@@ -75,6 +78,12 @@ export const TRACKERS = {
       "Empieza al lanzarlo. Al empezar tu turno el muro avanza 50 pies y pierde 50 pies de alto y 1d10 de daño."]
   }],
   "Blood Manipulation": [{
+    id: "bags", kind: "count", label: ["Blood in Blood Bags (HP)", "Sangre en bolsas (PG)"], requires: /^Blood Constructs$/i,
+    max: (s, a) => Math.max(0, Number(a?.system?.abilities?.con?.mod) || 0) * s.prof,
+    derived: (n, s) => [L(`Bags: up to ${Math.max(0, Number(s.con) || 0)}`, `Bolsas: hasta ${Math.max(0, Number(s.con) || 0)}`)],
+    hint: ["During a long rest, $100 and up to your proficiency bonus in HP fill one bag (one per CON modifier, 5 days without a fridge). Spend −1 per HP a Blood Technique takes from a bag.",
+      "Durante un descanso largo, $100 y hasta tu bonificador de competencia en PG llenan una bolsa (una por modificador de CON, 5 días sin nevera). Gasta −1 por cada PG que una técnica tome de la bolsa."]
+  }, {
     id: "constructs", kind: "units", label: ["Blood constructs", "Constructos de sangre"], requires: /Blood Constructs/i, limit: 20,
     unitName: ["Construct", "Constructo"],
     hint: ["Each Blood Constructs use adds one with HP equal to your level × CE spent. At 0 HP it breaks.",
@@ -98,7 +107,7 @@ export const TRACKERS = {
       hint: ["Unlucky…, Opposite Numbers…, Trash… or Failing with Ease…: gain one.", "Mala suerte…, Números opuestos…, Basura… o Fallar con facilidad…: ganas una."] }
   ],
   "Pachinko Fever": [{
-    id: "expectation", kind: "count", label: ["Expectation %", "Expectativa %"], max: () => 190, requires: /Idle Death Gamble/i,
+    id: "expectation", kind: "count", label: ["Expectation %", "Expectativa %"], max: () => 190, requires: /Idle Death Gamble/i, panel: "pachinko",
     derived: (n) => [L(`Bet and multiplier +${Math.min(19, Math.floor(n / 10))}`, `Apuesta y multiplicador +${Math.min(19, Math.floor(n / 10))}`)],
     hint: ["Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 % (added automatically). Spent by the multiplier roll.",
       "Bolas verdes +10 %, Vara roja +25 %, Puerta del tren dorado +50 % (se suman solas). La tirada de multiplicador la gasta."]
@@ -204,7 +213,8 @@ export function trackersFor(actor) {
 /** The item whose own uses hold this tracker (Little Miracles, Calamity), when it has a maximum. */
 export function usesItem(actor, def) {
   if (!def?.itemUses) return null;
-  const item = actor?.items?.find?.((i) => def.itemUses.test(String(i.name ?? "")));
+  // 2.86: a translated item keeps its V.6 name in flags.jjk5e.originalName.
+  const item = actor?.items?.find?.((i) => def.itemUses.test(String(i.name ?? "")) || def.itemUses.test(String(i.flags?.[ID]?.originalName ?? "")));
   return Number(item?.system?.uses?.max) > 0 ? item : null;
 }
 /**
@@ -360,7 +370,7 @@ function healVocalCords(actor, updates, healed, { rct = false } = {}) {
 const btn = (op, def, icon, label, extra = "") => `<button type="button" data-action="techTracker" data-tracker="${def.id}" data-op="${op}" ${extra}
   aria-label="${esc(label)}" data-tooltip="${esc(label)}"><i class="fas ${icon}" aria-hidden="true"></i></button>`;
 
-function trackerBody(actor, def) {
+function trackerBody(actor, def, opts = {}) {
   if (def.id === "charges" && amberUsesTargetCharges(actor)) {
     const rows = liveCharges(actor);
     return rows.length
@@ -395,7 +405,8 @@ function trackerBody(actor, def) {
         ${def.perUse ? `<span class="jjk-tt-sub">${esc(L(`up to ${def.perUse(st.s)} per attack`, `hasta ${def.perUse(st.s)} por ataque`))}</span>` : ""}
         ${def.toggle ? `<span class="jjk-chip ${st.active ? "on gold" : ""}">${st.active ? L("Active", "Activo") : L("Inactive", "Inactivo")}</span>` : ""}</div>
       ${owner ? `<div class="jjk-tt-ops">${def.toggle ? btn("toggle", def, st.active ? "fa-stop" : "fa-play", st.active ? L("End", "Terminar") : L("Start", "Empezar")) : ""}
-        ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}</div>` : ""}${extra}`;
+        ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}
+        ${def.panel && !opts.popup ? btn("window", def, "fa-up-right-from-square", L("Open the table", "Abrir la tabla")) : ""}</div>` : ""}${extra}${panelExtra(actor, def, st)}`;
   }
   if (def.kind === "stars") {
     return `<div class="jjk-tt-stars">${def.names.map((n) => `<div class="jjk-tt-star"><span><i class="fas fa-star" aria-hidden="true"></i> ${n}</span>
@@ -431,19 +442,109 @@ function trackerBody(actor, def) {
   return "";
 }
 
+/* ------------------------------------------------------------------ 2.86: pop-up table for one tracker */
+let TrackerWindow = null;
+const windowId = (actor, id) => `jjk5e-tracker-${actor?.id}-${id}`;
+const dismissed = new Set();
+function trackerWindowClass() {
+  if (TrackerWindow) return TrackerWindow;
+  TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
+    static DEFAULT_OPTIONS = { classes: ["jjk5e-ui", "jjk5e-tracker-window"], window: { icon: "fas fa-dice-d20", resizable: true },
+      position: { width: 460, height: "auto" },
+      actions: { techTracker: async function (_event, target) {
+        if (target.disabled) return;
+        target.disabled = true;
+        try { await act(this.actor, { ...target.dataset }); } finally { target.disabled = false; }
+      } } };
+    constructor(actor, trackerId, options = {}) {
+      super({ ...options, id: windowId(actor, trackerId) });
+      this.actor = actor; this.trackerId = trackerId;
+    }
+    get title() {
+      if (VIEWS[this.trackerId]) return `${this.actor?.name ?? ""} — ${viewTitle(this.actor, this.trackerId)}`;
+      const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
+      return `${this.actor?.name ?? ""} — ${def ? L(...def.label) : "JJK 5e"}`;
+    }
+    async _renderHTML() {
+      if (VIEWS[this.trackerId]) {
+        const body = VIEWS[this.trackerId](this.actor);
+        return body ? `<section class="jjk-tt jjk-tt-popup" data-tracker="${this.trackerId}">${body}</section>`
+          : `<p class="jjk-tt-empty">${esc(L("This character no longer has this technique.", "Este personaje ya no tiene esta técnica."))}</p>`;
+      }
+      const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
+      if (!def) return `<p class="jjk-tt-empty">${esc(L("This character no longer has this resource.", "Este personaje ya no tiene este recurso."))}</p>`;
+      return `<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}">${trackerBody(this.actor, def, { popup: true })}
+        ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
+    }
+    _replaceHTML(result, content) { content.innerHTML = result; }
+    _onClose(options) { dismissed.add(this.id); return super._onClose?.(options); }
+  };
+  return TrackerWindow;
+}
+/** Open (or bring forward) the pop-up table of one tracker. `auto` respects a window the user closed this session. */
+export function openTrackerWindow(actor, trackerId, { auto = false } = {}) {
+  if (!actor) return null;
+  if (VIEWS[trackerId] ? !VIEWS[trackerId](actor) : !trackersFor(actor).some((d) => d.id === trackerId && d.panel)) return null;
+  const id = windowId(actor, trackerId);
+  const open = foundry.applications?.instances?.get?.(id);
+  if (open) { open.render({ force: !auto }); if (!auto) open.bringToFront?.(); return open; }
+  if (auto && dismissed.has(id)) return null;
+  dismissed.delete(id);
+  const Win = trackerWindowClass();
+  const app = new Win(actor, trackerId);
+  app.render({ force: true });
+  return app;
+}
+/** Redraw the open pop-up tables of an actor (no timer unless one is open). */
+function refreshWindows(actor) {
+  if (!TrackerWindow || !actor) return;
+  for (const app of foundry.applications?.instances?.values?.() ?? []) {
+    if (app instanceof TrackerWindow && app.actor === actor && app.rendered) app.render();
+  }
+}
+const popupWanted = (actor) => {
+  try { if (game.settings.get(ID, "techTrackerPopup") === false) return false; } catch { /* unregistered */ }
+  return writer(actor);
+};
+
 /** The panel section for the actor's technique, or "" when it has no tracked resource (pure, tested). */
 export function panelSection(actor) {
   const defs = trackersFor(actor);
-  if (!defs.length) return "";
-  return `<fieldset class="jjk-tech-trackers"><legend>${esc(techniqueOf(actor))}</legend>
+  // 2.86: a technique table (Amber, Blood, Deadly Sentencing) and the quick guide of every technique.
+  const table = techniquePanel(actor), guide = techniqueGuide(actor);
+  if (!defs.length && !table && !guide) return "";
+  const pop = (id) => (actor?.isOwner ? `<button type="button" class="jjk-tt-pop" data-action="techTracker" data-tracker="${id}" data-op="window"
+    aria-label="${esc(L("Open the table", "Abrir la tabla"))}" data-tooltip="${esc(L("Open the table", "Abrir la tabla"))}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></button>` : "");
+  return `<fieldset class="jjk-tech-trackers"><legend>${esc(techniqueOf(actor) ?? mainTechnique(actor))}</legend>
+    ${table ? `<section class="jjk-tt" data-tracker="panel"><h4>${esc(L("Technique table", "Tabla de la técnica"))} ${pop("panel")}</h4>${table}</section>` : ""}
     ${defs.map((def) => `<section class="jjk-tt" data-tracker="${def.id}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def)}
-      ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}</fieldset>`;
+      ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}
+    ${guide ? `<details class="jjk-tt jjk-tt-guide-box" data-tracker="guide"><summary>${esc(L("Quick guide: every use of the technique", "Guía rápida: todos los usos de la técnica"))} ${pop("guide")}</summary>${guide}</details>` : ""}</fieldset>`;
 }
+/** Pseudo-trackers with a pop-up: the technique table and the quick guide. */
+const VIEWS = { panel: (a) => techniquePanel(a), guide: (a) => techniqueGuide(a) };
+const viewTitle = (actor, id) => (id === "guide" ? L(`Guide: ${mainTechnique(actor)}`, `Guía: ${mainTechnique(actor)}`) : String(mainTechnique(actor) ?? "JJK 5e"));
 
 /** Panel action: data-tracker, data-op and data-arg on the clicked control. */
 export async function act(actor, dataset = {}) {
+  if (VIEWS[dataset.tracker]) {
+    if (!actor?.isOwner) return false;
+    if (dataset.op === "window") return !!openTrackerWindow(actor, dataset.tracker);
+    if (dataset.op !== "use") return false;
+    const activity = findActivity(actor, dataset.arg);
+    if (!activity) return false;
+    await activity.use?.({});
+    return true;
+  }
   const def = trackersFor(actor).find((d) => d.id === dataset.tracker);
   if (!def || !actor?.isOwner) return false;
+  if (dataset.op === "window") return !!openTrackerWindow(actor, def.id);
+  if (dataset.op === "use") {
+    const activity = findActivity(actor, dataset.arg);
+    if (!activity) return false;
+    await activity.use?.({});
+    return true;
+  }
   if (def.kind === "reserve") return dataset.op === "open" ? (RESERVE?.open?.(actor) ?? false) : false;
   let op = dataset.op, arg = dataset.arg ?? null;
   if (def.kind === "toggles" && op === "flip") arg = Number(arg);
@@ -963,7 +1064,7 @@ Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
-    isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage };
+    isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
     const tokens = aimedTokens();
@@ -998,6 +1099,21 @@ Hooks.once("ready", () => {
     if (item.effects?.get?.(DEADLY_MIRACLE_FX) || (miracles && usesItem(actor, miracles) === item)) syncDeadlyMiracle(actor).catch(() => null);
   });
   Hooks.on("createActor", actor => Promise.resolve(initializeCrows(actor)).catch(err => console.warn(`${ID} | crows`, err)));
+  // 2.86: the pop-up tables follow their actor; Expectation and Jin charges open theirs the first time they change.
+  Hooks.on("updateItem", (item, changes) => {
+    const actor = item?.parent;
+    if (actor?.documentName !== "Actor") return;
+    refreshWindows(actor);
+    const jin = defOf(actor, "jin");
+    if (jin && usesItem(actor, jin) === item && foundry.utils.hasProperty(changes ?? {}, "system.uses.spent") && popupWanted(actor)) openTrackerWindow(actor, "jin", { auto: true });
+  });
+  for (const hook of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.parent?.documentName === "Actor") refreshWindows(effect.parent); });
+  // Mythical Beast Amber: the stage table opens itself when the transformation starts or moves up a stage.
+  Hooks.on("createActiveEffect", (effect) => {
+    const actor = effect?.parent;
+    if (actor?.documentName === "Actor" && Number(effect.flags?.[ID]?.amberStage) > 0 && popupWanted(actor)) openTrackerWindow(actor, "panel", { auto: true });
+  });
+  Hooks.on("updateCombat", (combat) => { for (const c of combat?.combatants ?? []) refreshWindows(c.actor); });
   Hooks.on("updateItem", (item, changes) => {
     const actor = item?.parent;
     if (!actor || !foundry.utils.hasProperty(changes ?? {}, "system.uses") || !writer(actor)) return;
@@ -1047,6 +1163,10 @@ Hooks.once("ready", () => {
   if (midiOn()) Hooks.on("midi-qol.AttackRollComplete", (workflow) => { onMidiAttack(workflow).catch(() => null); });
   // The JJK panel shows these trackers: redraw it when they change.
   onHook("updateActor", (actor, changes) => {
+    refreshWindows(actor);
+    const expectation = defOf(actor, "expectation");
+    if (expectation && foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}.expectation`) && readState(actor, expectation).value > 0 &&
+      popupWanted(actor)) openTrackerWindow(actor, "expectation", { auto: true });
     if (!foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}`)) return;
     if (foundry.utils.hasProperty(changes, `flags.${ID}.${FLAG}.beat`) && writer(actor)) syncBeat(actor).catch((err) => console.warn(`${ID} | prayer`, err));
     for (const app of foundry.applications?.instances?.values?.() ?? []) if (app?.actor === actor && app.rendered && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();

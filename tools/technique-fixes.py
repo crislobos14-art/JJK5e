@@ -2067,10 +2067,12 @@ def disaster_tides(S):
     mark(t)
 
     d = S.get("Domain Expansion: Horizon of Captivating Skhanda")
-    fr = d["system"]["activities"]["PL6dqN3e7hSY5JKm"]
-    fr["name"] = "Free expansion (2 per long rest)"
     d["system"]["uses"] = {"max": "2", "spent": 0, "recovery": [{"period": "lr", "type": "recoverAll"}]}
-    fr["consumption"] = {"targets": [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}], "scaling": {"allowed": False}}
+    # 2.86: the free uses are counted on Expand Domain itself (flags.jjk5e.freeDomainUses), see pachinko_panels.
+    if "PL6dqN3e7hSY5JKm" in d["system"]["activities"]:
+        fr = d["system"]["activities"]["PL6dqN3e7hSY5JKm"]
+        fr["name"] = "Free expansion (2 per long rest)"
+        fr["consumption"] = {"targets": [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}], "scaling": {"allowed": False}}
     sw = act(d, "swarm", "utility", "Death Swarm (X CE by shikigami)", "action", range={"value": "120", "units": "ft", "override": True},
              target=SELF)
     cost(d, sw, 1, 1, "12")
@@ -4164,8 +4166,10 @@ def pachinko_fever(S):
     d = S.get("Domain Expansion: Idle Death Gamble")
     acts = d["system"]["activities"]
     d["system"]["uses"] = {"max": "1", "spent": 0, "recovery": [{"period": "lr", "type": "recoverAll"}]}
-    acts["wvrmw4fvEn5EbuDC"]["name"] = "Free expansion (1 per long rest)"
-    acts["wvrmw4fvEn5EbuDC"]["consumption"] = {"targets": [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}], "scaling": {"allowed": False}}
+    # 2.86: the free expansion is the domain activity itself (flag freeDomainUses), see pachinko_panels.
+    if "wvrmw4fvEn5EbuDC" in acts:
+        acts["wvrmw4fvEn5EbuDC"]["name"] = "Free expansion (1 per long rest)"
+        acts["wvrmw4fvEn5EbuDC"]["consumption"] = {"targets": [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}], "scaling": {"allowed": False}}
     for aid, rng, kind, exp in [("TXwXx9fXzICCIwJX", 30, "ranged", 10), ("2YBYxZ5VY36SuFOh", 5, "melee", 25)]:
         a = acts[aid]
         a["range"], a["target"] = _r(rng), one_creature()
@@ -9577,6 +9581,59 @@ def class_features_review(S):
 
 
 TECHNIQUES["_class-features-review"] = class_features_review
+
+
+def pachinko_panels(S):
+    """2.86 (DM request): Idle Death Gamble reads in play order and detects its free expansion.
+
+    The free expansion (once per long rest, again after a jackpot) is the Expand Domain activity: the item's own uses
+    count it (flags.jjk5e.freeDomainUses), so the separate "Free expansion" entry that never opened the domain goes.
+    The entries are renamed and sorted by step: domain, attacks, bet, event, multiplier, jackpot.
+    """
+    d = S.get("Domain Expansion: Idle Death Gamble")
+    acts = d["system"]["activities"]
+    d["flags"]["jjk5e"]["freeDomainUses"] = True
+    d["system"]["uses"] = {"max": "1", "spent": d["system"].get("uses", {}).get("spent", 0) or 0,
+                           "recovery": [{"period": "lr", "type": "recoverAll"}]}
+    acts.pop("wvrmw4fvEn5EbuDC", None)
+    events = "Event (d20 + expectation): 1-9 Transport Gate (3d12) · 10-14 Seat Argument (3d10) · 15-18 Tight Squeeze (3d8) · 19+ Last Train (3d6)."
+    mults = "Multiplier (d20 + expectation): 1-12 ×3 · 13-15 ×4 · 16-17 ×5 · 18-19 ×10 · 20+ Rainbow (automatic jackpot). Re-roll the jackpot dice that many times; triples win."
+    plan = [
+        ("kspW9PPSA9yKZuyu", 10, "Expand Domain (free once per long rest, then 20 CE)", None),
+        ("TXwXx9fXzICCIwJX", 20, "Attack: Green Balls (1 CE, +10% expectation)", None),
+        ("2YBYxZ5VY36SuFOh", 30, "Attack: Red Rod (3 CE, +25% expectation)", None),
+        ("9tZPXV2hWCQnKAV3", 40, "Attack: Golden Train Door (4 CE, +50% expectation)", None),
+        ("bboCXy0YToFRgPaD", 50, "Golden Train Door hit: STR save or restrained (automatic)", None),
+        ("XqirC5HlyduiZnUJ", 60, "Bet: event roll (d20 + expectation)", events),
+        ("98q34SQYHrzNOEZP", 70, "Event length: d10 rounds (rolled for you)", None),
+        ("lCJvMV7ilsXNpeYs", 80, "Event end: multiplier roll (d20 + expectation)", mults),
+        ("SJauT0beJfqGoXwS", 90, "Jackpot dice 3d12: Transport Gate (rolled for you)", None),
+        ("JfyV0rpkejrL2IBd", 91, "Jackpot dice 3d10: Seat Argument (rolled for you)", None),
+        ("lXMK1RskNkp5PhpW", 92, "Jackpot dice 3d8: Tight Squeeze (rolled for you)", None),
+        ("3kdkGNbt0P3vooG1", 93, "Jackpot dice 3d6: Last Train (rolled for you)", None),
+        ("d995EM1EwEGI1PlX", 99, "JACKPOT: 4 rounds of immortality (applied for you)", None),
+    ]
+    for aid, sort, name, flavor in plan:
+        a = acts[aid]
+        a["name"], a["sort"] = name, sort
+        if flavor:
+            a["description"] = {**a.get("description", {}), "chatFlavor": flavor}
+    note(d, "Expectation is tracked (Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 %, max 190 %) and shown with the "
+            "odds of every event and multiplier in the Pachinko table (JJK panel or its pop-up). Expand Domain is free once per long "
+            "rest (and once more after a jackpot), then 20 CE. Bet: the module picks the event (and its jackpot die) and rolls its "
+            "length. Multiplier (when the event ends): ×3/×4/×5/×10 re-rolls of the jackpot dice are made automatically; Rainbow is an "
+            "automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain "
+            "back, and the domain ends without Technique Burnout.")
+    mark(d)
+
+    # Disaster Tides had the same dead entry: its domain is free twice per long rest.
+    sk = S.get("Domain Expansion: Horizon of Captivating Skhanda")
+    sk["flags"]["jjk5e"]["freeDomainUses"] = True
+    sk["system"]["activities"].pop("PL6dqN3e7hSY5JKm", None)
+    sk["system"]["activities"]["aJSJ7qoeHXBkDKzX"]["name"] = "Expand Domain (free twice per long rest, then 20 CE)"
+
+
+TECHNIQUES["_pachinko-panels"] = pachinko_panels
 
 
 if __name__ == "__main__":

@@ -16,33 +16,10 @@
    "rules": "2014"
   },
   "activities": {
-   "PL6dqN3e7hSY5JKm": {
-    "_id": "PL6dqN3e7hSY5JKm",
-    "type": "utility",
-    "name": "Free expansion (2 per long rest)",
-    "activation": {
-     "type": "special",
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1",
-       "scaling": {}
-      }
-     ],
-     "scaling": {
-      "allowed": false
-     }
-    }
-   },
    "aJSJ7qoeHXBkDKzX": {
     "_id": "aJSJ7qoeHXBkDKzX",
     "type": "utility",
-    "name": "Expand Domain (20 CE)",
+    "name": "Expand Domain (free twice per long rest, then 20 CE)",
     "sort": -100000,
     "activation": {
      "type": "special",
@@ -190,8 +167,9 @@
    },
    "automationNotes": "Death Swarm costs: eel 1, piranhas 2, serpent 4, killer whale 6, sperm whale 12 CE; each summon makes one guaranteed hit. Lasts indefinitely if no hostile creature is caught.",
    "automation": "automated",
-   "rev": "0cdc19178b",
-   "domainSign": true
+   "rev": "9e5acbc3e7",
+   "domainSign": true,
+   "freeDomainUses": true
   }
  },
  "folder": "Ao9OCl7PHP0hxQBD",
