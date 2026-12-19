@@ -27,12 +27,13 @@ const changesOf = (effect) => {
 /** Active effects that apply to an actor (its own and the ones transferred by its items). */
 export function activeEffectsOf(actor) {
   if (!actor) return [];
+  const live = e => e && !e.disabled && !e.isSuppressed && !e.isExpired && !e.duration?.expired;
   try {
     const applied = actor.appliedEffects;
-    if (Array.isArray(applied)) return applied;
+    if (Array.isArray(applied)) return applied.filter(live);
   } catch { /* older data */ }
   const all = typeof actor.allApplicableEffects === "function" ? [...actor.allApplicableEffects()] : [...(actor.effects ?? [])];
-  return all.filter((e) => e && !e.disabled && !e.isSuppressed);
+  return all.filter(live);
 }
 
 /** "1", "true", a non-zero number or formula count as on; "0", "false" and "" as off. */
@@ -180,6 +181,14 @@ function saveSource(message) {
 }
 const isMagical = (item) => !!item && (item.type === "spell" || !!item.flags?.[ID]?.technique);
 
+function attackCode(activity) {
+  if (["mwak", "rwak", "msak", "rsak"].includes(activity?.actionType)) return activity.actionType;
+  const type = activity?.attack?.type;
+  const range = type?.value === "melee" ? "m" : type?.value === "ranged" ? "r" : null;
+  if (!range || !["weapon", "unarmed", "spell"].includes(type.classification)) return null;
+  return range + (type.classification === "spell" ? "sak" : "wak");
+}
+
 function onD20(config, message) {
   if (!enabled()) return;
   const names = config?.hookNames ?? [];
@@ -192,7 +201,7 @@ function onD20(config, message) {
   else if (names.includes("tool")) kind = "tool";
   else if (names.includes("AbilityCheck") || names.includes("abilityCheck")) kind = "check";
   if (!kind) return;
-  const actionType = kind === "attack" ? config.subject?.actionType ?? null : null;
+  const actionType = kind === "attack" ? attackCode(config.subject) : null;
   const plan = d20Plan(kind, { ability: config.ability ?? null, detail: config.skill ?? config.tool ?? null, actionType },
     stateOf(actor), kind === "attack" ? targetActors().map(stateOf) : []);
   if (plan.fail) {
@@ -224,14 +233,21 @@ function onDamage(config) {
   if (!enabled()) return;
   const actor = config?.subject?.actor;
   if (!actor) return;
-  if (stateOf(actor)["max.damage.all"])
-    for (const roll of config.rolls ?? []) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(maximizeFormula);
+  if (config.subject.type === "heal") return;
+  const damage = (config.rolls ?? []).filter(roll => {
+    const types = roll.options?.type ?? roll.options?.types ?? [];
+    return typeof types === "string" ? !NOT_DAMAGE.has(types) : !Array.from(types).some(type => NOT_DAMAGE.has(type));
+  });
+  if (!damage.length) return;
+  const state = stateOf(actor);
+  if (state["max.damage.all"])
+    for (const roll of damage) if (Array.isArray(roll?.parts)) roll.parts = roll.parts.map(maximizeFormula);
   if (config.isCritical) return;
   const targets = targetActors();
-  const crit = !!stateOf(actor)["critical.all"] || (targets.length === 1 && !!stateOf(targets[0])["grants.critical.all"]);
+  const crit = !!state["critical.all"] || (targets.length === 1 && !!stateOf(targets[0])["grants.critical.all"]);
   if (!crit) return;
-  config.isCritical = true;
-  for (const roll of config.rolls ?? []) { roll.options ??= {}; roll.options.isCritical = true; }
+  if (damage.length === config.rolls.length) config.isCritical = true;
+  for (const roll of damage) { roll.options ??= {}; roll.options.isCritical = true; }
 }
 
 function saveOutcome(actor, options) {

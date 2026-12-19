@@ -378,3 +378,9 @@ Los efectos de feats que dependen de lo que el personaje lleva puesto usan marca
 - Clash devuelve la pérdida que evitó en el golpe original. La lectura de tipos de daño admite listas y conjuntos.
 - Cuerpo vuelve a comprobar las curas gratuitas de RCT dentro de la cola de EM. El cliente refleja el uso confirmado por el DJ. Si la curación queda bloqueada, se revierten la reserva de curación y la EM.
 - Cada token no vinculado abre su propia tabla. Las preferencias visuales siguen siendo comunes por tipo de tabla.
+
+### Segunda revisión de técnicas, dotes e integraciones
+
+La autoridad de EM registra en la reserva el contador previo de expansiones gratuitas. Solo se descuenta un uso al confirmar el gasto o al resolver una revisión sin reembolso. La marca en el objeto permite repetir la confirmación si falla la escritura del registro. RCT Output verifica la reserva de curación antes de iniciar la operación. Las tarjetas de dotes con coste de EM y el contador de volcanes usan la misma protección frente a eventos repetidos.
+
+Se leen los objetivos de Midi-QOL desde sus documentos cuando estén disponibles. Con Midi desactivado, el HUD ignora los contadores residuales y los efectos de daño nativos respetan la curación y los PG temporales.
