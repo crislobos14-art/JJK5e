@@ -15582,6 +15582,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.cleanupAfterCombat.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "bg3HudBridge", { name: "JJK5E.Settings.bg3HudBridge.Name",
     hint: "JJK5E.Settings.bg3HudBridge.Hint", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "techTrackerPopup", { name: "JJK5E.Settings.techTrackerPopup.Name",
+    hint: "JJK5E.Settings.techTrackerPopup.Hint", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "clashReaction", { name: "JJK5E.Settings.clashReaction.Name",
     hint: "JJK5E.Settings.clashReaction.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "selfHealAuto", { name: "JJK5E.Settings.selfHealAuto.Name",

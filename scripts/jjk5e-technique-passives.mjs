@@ -197,6 +197,41 @@ export function pachinkoMultiplier(total) {
   if (n >= 20) return { rainbow: true, multiplier: 0 };
   return { rainbow: false, multiplier: n >= 18 ? 10 : n >= 16 ? 5 : n >= 13 ? 4 : 3 };
 }
+/** Chance of each total of 1dN keep-highest-of-k d20 (k = 1 plain, 2 On a Roll, 3 Luckiest Sorcerer), natural 1–20 (pure). */
+function d20Weights(keep = 1) {
+  const k = Math.max(1, Math.min(3, Math.floor(Number(keep) || 1)));
+  return Array.from({ length: 20 }, (_, i) => ((i + 1) ** k - i ** k) / 20 ** k);
+}
+/**
+ * 2.86: the odds the Pachinko panel shows. Each Idle Death Gamble event for a bet of d20 + bonus, with its range and
+ * jackpot die; `keep` is the number of d20 kept-highest (On a Roll 2) (pure, tested).
+ */
+export function pachinkoEventOdds(bonus = 0, keep = 1) {
+  const b = Math.max(0, Math.floor(Number(bonus) || 0)), w = d20Weights(keep);
+  const ranges = { transport: "1–9", seat: "10–14", squeeze: "15–18", lastTrain: "19+" };
+  return PACHINKO_EVENTS.map((e) => ({ key: e.key, die: e.die, range: ranges[e.key],
+    chance: w.reduce((sum, p, i) => sum + (pachinkoEvent(i + 1 + b).key === e.key ? p : 0), 0) }));
+}
+/** Each multiplier for an end-of-event roll of d20 + bonus (Rainbow = automatic jackpot) (pure, tested). */
+export function pachinkoMultiplierOdds(bonus = 0, keep = 1) {
+  const b = Math.max(0, Math.floor(Number(bonus) || 0)), w = d20Weights(keep);
+  const rows = [{ multiplier: 3, range: "1–12" }, { multiplier: 4, range: "13–15" }, { multiplier: 5, range: "16–17" },
+    { multiplier: 10, range: "18–19" }, { multiplier: 0, rainbow: true, range: "20+" }];
+  return rows.map((r) => ({ ...r, chance: w.reduce((sum, p, i) => {
+    const m = pachinkoMultiplier(i + 1 + b);
+    return sum + ((r.rainbow ? m.rainbow : !m.rainbow && m.multiplier === r.multiplier) ? p : 0);
+  }, 0) }));
+}
+/** Chance that 3dN shows triples at least once in the first roll plus `rerolls` re-rolls (pure, tested). */
+export function jackpotChance(die, rerolls = 0) {
+  const n = Math.floor(Number(die) || 0);
+  if (n < 1) return 0;
+  return 1 - (1 - 1 / (n * n)) ** (1 + Math.max(0, Math.floor(Number(rerolls) || 0)));
+}
+/** Chance of a jackpot in an event with die N once the multiplier is rolled: Rainbow wins outright (pure, tested). */
+export function pachinkoJackpotOdds(die, bonus = 0, keep = 1) {
+  return pachinkoMultiplierOdds(bonus, keep).reduce((sum, r) => sum + r.chance * (r.rainbow ? 1 : jackpotChance(die, r.multiplier)), 0);
+}
 /** Three equal jackpot dice win (pure). */
 export function jackpotTriple(values = []) {
   const v = [...values].map(Number).filter(Number.isFinite);

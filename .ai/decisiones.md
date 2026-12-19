@@ -353,3 +353,7 @@ La oferta de deshacer EM usa la misma validación en ficha, menú, chat y panel 
 - 2026-12-16 (2.83.0) Auditoría de rasgos de clase (`docs/AUDITORIA_CLASES.md`). Las mejoras por nivel de un rasgo se escalan sobre su efecto (`levelTable`, `scaleKey`) y no con objetos separados. Reckless Blows también da ventaja a quien ataca al Juggernaut, en `onPreRollAttack`.
 - 2026-12-17 (2.84.0) Clash se resuelve después de aplicar el daño: devuelve los PG evitados y usa el último golpe recordado (30 s, mismo turno) en el cliente que responde las reacciones. El exceso solo vuelve al atacante desde una tirada de ataque, sin parte psíquica y dentro del alcance del arma.
 - 2026-12-17 (2.85.0) Puente con BG3 Inspired HUD (`scripts/jjk5e-bg3-bridge.mjs`): solo actúa cuando el adaptador dnd5e del HUD está activo en dnd5e 6 o superior, donde el HUD apaga su propio camino. Lee los flags `bg3-hud-dnd5e.advState`/`advOnce` y marca los filtros con `components.filters.used`. No modifica archivos del HUD.
+
+## Tablas de Pachinko Fever y Fa Jin en 2.86.0
+
+Las tablas de recursos de técnica se construyen en `scripts/jjk-technique-trackers.mjs` y se muestran en el panel JJK o en una ventana emergente. Las probabilidades salen de funciones puras de `jjk5e-technique-passives.mjs`, que usan las mismas tablas que la automatización. Las cargas de Jin se guardan en los usos de Store and Release, porque esos usos son los que gastan las actividades. El uso gratis de Idle Death Gamble se cuenta en los usos del objeto con `freeDomainUses`, igual que Deadly Sentencing.

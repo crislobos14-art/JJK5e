@@ -958,6 +958,10 @@
       "bg3HudBridge": {
         "Name": "BG3 HUD: ADV/DIS and action filters",
         "Hint": "On D&D 5e 6, BG3 Inspired HUD turns off its ADV/DIS buttons and its Bonus/Reaction filter sync. JJK5e applies the HUD's ADV/DIS state to your rolls and marks the filters used from its own turn tracking (and Midi-QOL's)."
+      },
+      "techTrackerPopup": {
+        "Name": "Pop-up tables: Pachinko Fever and Fa Jin",
+        "Hint": "The Expectation table (event and multiplier odds, bet and multiplier buttons) and the Jin charges table open by themselves the first time the resource changes. Close one and it stays closed until you open it again from the JJK panel."
       }
     },
     "Feats": {

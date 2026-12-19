@@ -1,4 +1,14 @@
 # Changelog
+## 2.86.0 - Tablas de Pachinko Fever y Fa Jin
+- **Pachinko Fever**: la Expectativa del panel JJK muestra una tabla con el bonificador actual, la probabilidad de cada evento de la apuesta (Transport Gate, Seat Argument, Tight Squeeze y Last Train, con sus dados de jackpot), la de cada multiplicador y la probabilidad de jackpot de cada evento. Tiene en cuenta On a Roll y Luckiest Sorcerer Alive.
+- La tabla muestra el evento en curso, los asaltos que le quedan o el aviso para tirar el multiplicador, y si el JACKPOT está activo.
+- Botones rápidos: expandir el dominio, los tres ataques Pachinko, Apostar (bloqueado durante un evento) y Multiplicador (activo cuando hay un evento).
+- **Dominio gratis**: Expand Domain detecta el uso gratis por descanso largo (y el que devuelve un jackpot) y no cobra 20 EM mientras quede. La entrada aparte «Free expansion», que gastaba el uso sin abrir el dominio, se ha quitado.
+- Las 14 entradas de Idle Death Gamble pasan a ser 13, con nombres y orden de juego: dominio, ataques, salvación de la puerta, apuesta, duración, multiplicador, dados de jackpot y JACKPOT. Las automáticas lo indican. La apuesta y el multiplicador llevan sus tablas en la tarjeta de chat.
+- **Fa Jin**: el contador de cargas de Jin lee y escribe los usos de Store and Release, los mismos que gastan Instantaneous Movement y Fist of Explosive Power. Antes eran dos contadores distintos. Los valores antiguos se trasladan al cargar el mundo.
+- La tabla de Jin muestra las cargas, el límite por ataque, el daño de Fist of Explosive Power con las cargas actuales (cono y línea, con Maximize Potential Energy) y botones para ganar y gastar cargas.
+- Ventana emergente: el botón de cada tabla la abre aparte. Se abre sola la primera vez que cambia la Expectativa o las cargas de Jin. Ajuste de cliente «Tablas emergentes», activo por defecto.
+- Prueba en Foundry en vivo pendiente.
 ## 2.85.0 - Puente con BG3 Inspired HUD
 - En Foundry 14 con D&D 5e 6, BG3 Inspired HUD 0.8.0 desactiva dos funciones propias: sus botones de ventaja y desventaja dejan de afectar las tiradas, y sus filtros de acción adicional y reacción dejan de marcarse como usados. JJK5e las vuelve a hacer funcionar mientras el HUD tenga su camino desactivado.
 - Ventaja y desventaja: el estado del HUD se aplica a las tiradas de ataque, salvación, habilidad, característica, concentración, muerte y herramienta del actor que muestra el HUD, con o sin Midi-QOL. El modo «una vez» se borra tras la tirada.

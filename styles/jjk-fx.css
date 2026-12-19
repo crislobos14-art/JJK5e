@@ -86,6 +86,23 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-derived { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .jjk-tt-derived li { padding: 2px 6px; border: 1px solid var(--jjk-edge, #443b45); font-size: 11px; }
 
+/* 2.86: Pachinko Fever and Fa Jin tables (panel and pop-up) */
+.jjk-tt-panel { display: grid; gap: 6px; min-width: 0; }
+.jjk-tt-status { margin: 0; padding: 4px 6px; border-left: 3px solid var(--jjk-energy, #ad98ff); font-size: 12px; }
+.jjk-tt-status.gold { border-left-color: var(--jjk-gold, #d4ad36); color: var(--jjk-gold, #d4ad36); }
+.jjk-tt-odds { width: 100%; margin: 0; border-collapse: collapse; table-layout: auto; font-size: 12px; }
+.jjk-tt-odds caption { padding: 2px 0; text-align: start; font: 700 11px/1.2 var(--jjk-display, "Arial Narrow", sans-serif); letter-spacing: .04em; color: var(--jjk-muted, #b1a69a); }
+.jjk-tt-odds th, .jjk-tt-odds td { padding: 2px 6px; border-bottom: 1px solid var(--jjk-edge, #443b45); text-align: start; white-space: nowrap; }
+.jjk-tt-odds th { font-weight: 700; color: var(--jjk-faint, #9d9186); background: transparent; }
+.jjk-tt-odds td.jjk-num { text-align: end; font-size: 13px; }
+.jjk-tt-odds tr.on td { background: color-mix(in srgb, var(--jjk-energy, #ad98ff) 16%, transparent); }
+.jjk-tt-odds td:nth-child(2) { white-space: normal; }
+.jjk-tt-uses { display: flex; flex-wrap: wrap; gap: 4px; }
+.jjk-tt-use { flex: 1 1 180px; justify-content: flex-start; gap: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; text-align: start; }
+.jjk-tt-use:disabled { opacity: .5; cursor: not-allowed; }
+.jjk5e-tracker-window .window-content { padding: 10px; overflow-y: auto; }
+.jjk5e-tracker-window .jjk-tt-popup { display: grid; gap: 8px; }
+
 .jjk-tt-stars { display: grid; gap: 4px; }
 .jjk-tt-star { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; }
 .jjk-tt-star i { color: var(--jjk-gold, #d4ad36); }
