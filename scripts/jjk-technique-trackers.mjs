@@ -1,3 +1,4 @@
+import { bindGuide, combatStrip, restoreGuide, rememberUse } from "./jjk-technique-guide.mjs";
 /**
  * Technique trackers: the resources V.6 gives some techniques (Jin charges, vocal cords, Miracles, fever points,
  * shikigami rosters…) shown as controls in the JJK panel and kept by the module where the rule says when they change.
@@ -11,7 +12,7 @@
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
-import { panelExtra, findActivity, mainTechnique, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
+import { panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
 export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
@@ -529,6 +530,90 @@ const windowId = (actor, id) => {
   return `jjk5e-tracker-${key}-${id}`;
 };
 const dismissed = new Set();
+
+// Per-window navigation. Nothing is saved to the actor or shared across tokens.
+const searches = new WeakMap();
+const searchText = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export function trackerMatch(text, query, activation, selected) {
+  if (selected && activation !== selected) return false;
+  const haystack = searchText(text);
+  const needle = searchText(query);
+  if (/^\d+\+?\s*(ce|em)$/.test(needle)) {
+    const cost = needle.match(/^\d+/)[0];
+    return haystack.match(/\b\d+\+?\s*(?:ce|em)\b/g)?.some(hit => hit.match(/^\d+/)[0] === cost) ?? false;
+  }
+  return needle.split(/\s+/).every(word => haystack.includes(word));
+}
+export function bindTrackerSearch(app, content) {
+  if (!content?.querySelectorAll) return;
+  if (!searches.has(app)) searches.set(app, {});
+  const state = searches.get(app);
+  const actor = app.actor;
+  if (actor?.isOwner) {
+    for (const popup of content.querySelectorAll(".jjk-tt-popup:not([data-tracker='guide'])")) popup.prepend(combatStrip(actor));
+    for (const b of content.querySelectorAll(".jjk-ttg-companions")) b.onclick = () => game.modules.get(ID)?.api?.openSummons?.(actor);
+  }
+  for (const root of content.querySelectorAll(".jjk-tt-guide, .jjk-tt-panel, .jjk-tt-roster")) {
+    const roster = root.matches(".jjk-tt-roster");
+    const guide = root.matches(".jjk-tt-guide");
+    const rows = [...root.querySelectorAll(guide ? ".jjk-tt-guide-use" : roster ? ".jjk-tt-roster-row" : ".jjk-tt-odds tbody tr")];
+    if (!rows.length || (!guide && rows.length < 5)) continue;
+    const key = guide ? "guide" : root.className + root.closest("[data-tracker]")?.dataset.tracker;
+    const prefs = state[key] ??= { query: "", kind: "" };
+    const groups = [...root.querySelectorAll(guide ? ".jjk-tt-guide-item" : ".jjk-tt-odds")];
+    const entries = rows.map(row => {
+      const group = roster ? root : row.closest(guide ? ".jjk-tt-guide-item" : "table");
+      const label = group.querySelector(guide ? "strong" : "caption")?.textContent;
+      const text = [...row.children].map(el => el.textContent).join(" ");
+      return { el: guide ? row.parentElement : row, group, text: (label ?? "") + " " + text, kind: row.dataset.activation };
+    });
+    const bar = document.createElement("div");
+    bar.className = "jjk-tt-search";
+    const placeholder = guide ? L("Search abilities or CE", "Buscar habilidad o EM") : L("Search table", "Buscar en la tabla");
+    const reset = L("Clear filters", "Limpiar filtros");
+    bar.innerHTML = `<input type="search" aria-label="${placeholder}" placeholder="${placeholder}">
+      <select aria-label="${L("Activation", "Tipo de acción")}"><option value="">${L("All actions", "Todas las acciones")}</option></select>
+      <button type="button" aria-label="${reset}" title="${reset}">×</button><span role="status"></span>`;
+    const input = bar.querySelector("input"), select = bar.querySelector("select");
+    const clear = bar.querySelector("button"), count = bar.querySelector("span");
+    const types = new Map(rows.map(row => [row.dataset.activation, row.dataset.when]).filter(([id, name]) => id && name));
+    for (const [id, name] of types) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = name;
+      select.add(option);
+    }
+    select.hidden = types.size < 2;
+    select.value = !select.hidden && types.has(prefs.kind) ? prefs.kind : "";
+    input.value = prefs.query;
+    const apply = () => {
+      prefs.query = input.value;
+      prefs.kind = select.value;
+      const visible = new Set();
+      let n = 0;
+      for (const entry of entries) {
+        entry.el.hidden = entry.excluded || !trackerMatch(entry.text, prefs.query, entry.kind, prefs.kind);
+        if (!entry.el.hidden) { visible.add(entry.group); n++; }
+      }
+      for (const group of groups) group.hidden = !visible.has(group);
+      count.textContent = n ? n + " / " + rows.length : L("No matches", "Sin resultados");
+      clear.disabled = !prefs.query && !prefs.kind;
+    };
+    input.addEventListener("input", apply);
+    select.addEventListener("change", apply);
+    clear.addEventListener("click", () => { input.value = select.value = ""; apply(); input.focus(); });
+    input.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") ev.preventDefault();
+      if (ev.key === "Escape" && !clear.disabled) { ev.preventDefault(); ev.stopPropagation(); clear.click(); }
+    });
+    root.before(bar);
+    apply();
+    if (guide && actor?.isOwner) {
+      try { bindGuide({app,root,bar,entries,input,apply,actor,host:content}); }
+      catch (err) { console.warn("jjk5e | technique guide",err); }
+    }
+  }
+}
 function trackerWindowClass() {
   if (TrackerWindow) return TrackerWindow;
   TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
@@ -573,30 +658,38 @@ function trackerWindowClass() {
       return `${zoomBar(this.trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}" style="zoom: ${scaleOf(viewPrefs(), this.trackerId)}">${trackerBody(this.actor, def, { popup: true })}
         ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
     }
-    _replaceHTML(result, content) { content.innerHTML = result; }
+    _replaceHTML(result, content) { restoreGuide(this,content); content.innerHTML = result; bindTrackerSearch(this, content); }
     _onClose(options) { dismissed.add(this.id); return super._onClose?.(options); }
   };
   return TrackerWindow;
 }
 /** Open (or bring forward) the pop-up table of one tracker. `auto` respects a window the user closed this session. */
-export function openTrackerWindow(actor, trackerId, { auto = false } = {}) {
+export function openTrackerWindow(actor, trackerId, { auto = false, locate = null } = {}) {
   if (!actor) return null;
   if (VIEWS[trackerId] ? !VIEWS[trackerId](actor) : !trackersFor(actor).some((d) => d.id === trackerId && d.panel)) return null;
   const id = windowId(actor, trackerId);
   const open = foundry.applications?.instances?.get?.(id);
-  if (open) { open.render({ force: !auto }); if (!auto) open.bringToFront?.(); return open; }
+  if (open) { if (locate) open.guideTarget=locate; open.render({ force: !auto }); if (!auto) open.bringToFront?.(); return open; }
   if (auto && dismissed.has(id)) return null;
   dismissed.delete(id);
   const Win = trackerWindowClass();
   const app = new Win(actor, trackerId);
+  app.guideTarget=locate;
   app.render({ force: true });
   return app;
 }
 /** Redraw the open pop-up tables of an actor (no timer unless one is open). */
+const scheduledWindows = new WeakSet();
 function refreshWindows(actor) {
   if (!TrackerWindow || !actor) return;
   for (const app of foundry.applications?.instances?.values?.() ?? []) {
-    if (app instanceof TrackerWindow && app.actor === actor && app.rendered) app.render();
+    if (!(app instanceof TrackerWindow) || !app.rendered) continue;
+    const owner = actor.flags?.jjk5e?.summon?.summonerUuid ?? actor.token?.flags?.jjk5e?.summon?.summonerUuid;
+    if (app.actor === actor || (actor.uuid && app.actor?.uuid === actor.uuid)) app.actor = actor;
+    else if (!owner || owner !== app.actor?.uuid) continue;
+    if (scheduledWindows.has(app)) continue;
+    scheduledWindows.add(app);
+    setTimeout(() => { scheduledWindows.delete(app); if (app.rendered) app.render(); }, 50);
   }
 }
 const popupWanted = (actor) => {
@@ -608,7 +701,7 @@ const popupWanted = (actor) => {
 export function panelSection(actor) {
   const defs = trackersFor(actor);
   // 2.86: a technique table (Amber, Blood, Deadly Sentencing) and the quick guide of every technique.
-  const table = techniquePanel(actor), guide = techniqueGuide(actor);
+  const table = hasTechniqueTable(actor) ? techniquePanel(actor) : "", guide = techniqueGuide(actor);
   if (!defs.length && !table && !guide) return "";
   const pop = (id) => (actor?.isOwner ? `<button type="button" class="jjk-tt-pop" data-action="techTracker" data-tracker="${id}" data-op="window"
     aria-label="${esc(L("Open the table", "Abrir la tabla"))}" data-tooltip="${esc(L("Open the table", "Abrir la tabla"))}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></button>` : "");
@@ -618,13 +711,21 @@ export function panelSection(actor) {
     <div class="jjk-tt-fold-tools">${pop(key)}</div>${body}</details>`;
   return `<fieldset class="jjk-tech-trackers" style="zoom: ${scaleOf(prefs, "inline")}"><legend>${esc(techniqueOf(actor) ?? mainTechnique(actor))}</legend>
     ${zoomBar("inline")}
+    ${guide && actor?.isOwner ? `<button type="button" class="jjk-ttg-btn" data-action="techTracker" data-tracker="guide" data-op="window">${L("Open quick guide","Abrir guía rápida")}</button>` : ""}
     ${table ? fold("panel", L("Technique table", "Tabla de la técnica"), table) : ""}
     ${defs.map((def) => `<section class="jjk-tt" data-tracker="${def.id}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def)}
       ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}
     ${guide ? fold("guide", L("Quick guide: every use of the technique", "Guía rápida: todos los usos de la técnica"), guide) : ""}</fieldset>`;
 }
 /** Pseudo-trackers with a pop-up: the technique table and the quick guide. */
-const VIEWS = { panel: (a) => techniquePanel(a), guide: (a) => techniqueGuide(a) };
+function panelWithControls(actor) {
+  if (!hasTechniqueTable(actor)) return "";
+  const panel=techniquePanel(actor);
+  if (!panel) return "";
+  const controls=trackersFor(actor).map(def=>`<section class="jjk-tt" data-tracker="${esc(def.id)}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor,def,{popup:true})}</section>`);
+  return controls.join("")+panel;
+}
+const VIEWS = { panel: panelWithControls, guide: (a) => techniqueGuide(a) };
 const viewTitle = (actor, id) => (id === "guide" ? L(`Guide: ${mainTechnique(actor)}`, `Guía: ${mainTechnique(actor)}`) : String(mainTechnique(actor) ?? "JJK 5e"));
 
 /** Panel action: data-tracker, data-op and data-arg on the clicked control. */
@@ -632,6 +733,7 @@ export async function act(actor, dataset = {}) {
   if (dataset.tracker === "view") return viewAct(dataset);
   if (VIEWS[dataset.tracker]) {
     if (!actor?.isOwner) return false;
+    if (dataset.op === "locate" && dataset.tracker==="guide" && findActivity(actor,dataset.arg)) return !!openTrackerWindow(actor,"guide",{locate:dataset.arg});
     if (dataset.op === "window") return !!openTrackerWindow(actor, dataset.tracker);
     if (dataset.op !== "use") return false;
     const activity = findActivity(actor, dataset.arg);
@@ -1166,7 +1268,7 @@ export async function applyRewind(message) {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
@@ -1210,13 +1312,18 @@ Hooks.once("ready", () => {
     const jin = defOf(actor, "jin");
     if (jin && usesItem(actor, jin) === item && foundry.utils.hasProperty(changes ?? {}, "system.uses.spent") && popupWanted(actor)) openTrackerWindow(actor, "jin", { auto: true });
   });
-  for (const hook of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.parent?.documentName === "Actor") refreshWindows(effect.parent); });
+  for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.parent?.documentName === "Actor") refreshWindows(effect.parent); });
   // Mythical Beast Amber: the stage table opens itself when the transformation starts or moves up a stage.
   Hooks.on("createActiveEffect", (effect) => {
     const actor = effect?.parent;
     if (actor?.documentName === "Actor" && Number(effect.flags?.[ID]?.amberStage) > 0 && popupWanted(actor)) openTrackerWindow(actor, "panel", { auto: true });
   });
-  Hooks.on("updateCombat", (combat) => { for (const c of combat?.combatants ?? []) refreshWindows(c.actor); });
+  for (const hook of ["updateCombat","deleteCombat"]) Hooks.on(hook, (combat) => {
+    for (const c of combat?.combatants ?? []) refreshWindows(c.actor);
+  });
+  for (const hook of ["createItem","deleteItem"]) Hooks.on(hook, item => {
+    if (item?.parent?.documentName === "Actor") refreshWindows(item.parent);
+  });
   Hooks.on("updateItem", (item, changes) => {
     const actor = item?.parent;
     if (!actor || !foundry.utils.hasProperty(changes ?? {}, "system.uses") || !writer(actor)) return;

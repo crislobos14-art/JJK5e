@@ -238,3 +238,12 @@ test("9 · table size: text scale per table, folding and remembered window size 
   for (const op of ["zoomReset"]) await tt.act(a, { tracker: "view", op, arg: "inline" });
   delete globalThis.foundry.applications;
 });
+
+test("guide filters combine words, accents and activation without executing activities", () => {
+  assert.equal(tt.trackerMatch("Expansión del dominio · Acción · 4 EM", "4 em expansion", "action", "action"), true);
+  assert.equal(tt.trackerMatch("Expansión · 4 EM", "expansion", "action", "bonus"), false);
+  assert.equal(tt.trackerMatch("Sangre", "luz", "bonus", ""), false);
+  assert.equal(tt.trackerMatch("Sangre", "", "bonus", ""), true);
+  assert.equal(tt.trackerMatch("Acción · 12 EM", "2 EM", "action", ""), false);
+  assert.equal(tt.trackerMatch("Acción · 2+ EM", "2 CE", "action", ""), true);
+});

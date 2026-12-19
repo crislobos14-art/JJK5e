@@ -1,3 +1,5 @@
+import { guideSpanish } from "./jjk-technique-guide.mjs";
+import { previewStats, areaLabel } from "./jjk-technique-preview.mjs";
 /**
  * Technique tables (2.86): one friendly table per technique with many moving parts, shown in the JJK panel and in a
  * pop-up. Each reads the state the automation keeps (flags, effects, item uses) and offers buttons that use the
@@ -29,9 +31,9 @@ const usesLeft = (item) => {
   return max > 0 ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : null;
 };
 /** A small table: caption, header cells and rows of cells (already escaped HTML); `on` marks a row. */
-function table(caption, head, rows) {
+function table(caption, head, rows, stack = false) {
   // Four or more columns stack into labelled cards when the panel is narrow (CSS container query).
-  return `<table class="jjk-tt-odds${head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+  return `<table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((r) => {
       const cls = [r.on && "on", r.off && "off"].filter(Boolean).join(" ");
       return `<tr${cls ? ` class="${cls}"` : ""}>${r.cells.map((c, i) => `<td${r.num?.includes(i) ? ' class="jjk-num"' : r.nw?.includes(i) ? ' class="nw"' : ""} data-label="${esc(head[i] ?? "")}"><div>${c}</div></td>`).join("")}</tr>`;
@@ -493,7 +495,7 @@ export function techniqueGuide(actor) {
   const technique = mainTechnique(actor);
   if (!technique) return "";
   const items = [...(actor.items ?? [])].filter((i) => i.flags?.[ID]?.technique === technique && i.system?.activities?.size)
-    .sort((a, b) => (Number(a.flags[ID].reversal) - Number(b.flags[ID].reversal)) || ((Number(a.flags[ID].level) || 99) - (Number(b.flags[ID].level) || 99)));
+    .sort((a, b) => (Number(!!a.flags[ID].reversal) - Number(!!b.flags[ID].reversal)) || ((Number(a.flags[ID].level) || 99) - (Number(b.flags[ID].level) || 99)));
   if (!items.length) return "";
   const rows = items.map((item) => {
     const f = item.flags[ID];
@@ -502,7 +504,7 @@ export function techniqueGuide(actor) {
       const ce = Number(f.ceCosts?.[a.id]) || 0;
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
-      return `<li><button type="button" class="jjk-tt-guide-use" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
+      return `<li><button type="button" class="jjk-tt-guide-use" data-item-id="${esc(item.id)}" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
         ${actor.isOwner ? "" : "disabled"}><span>${esc(a.name || item.name)}</span><span class="jjk-tt-sub">${esc([when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
     }).join("");
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";
@@ -511,13 +513,167 @@ export function techniqueGuide(actor) {
   return `<ul class="jjk-tt-guide">${rows}</ul>`;
 }
 
+function liveTechnique(actor) {
+  const tech = mainTechnique(actor);
+  const items = [...(actor.items ?? [])].filter(i => i.flags?.[ID]?.technique === tech);
+  const effects = [...(actor.effects ?? [])].filter(e => !e.disabled && !e.isSuppressed &&
+    (e.flags?.[ID]?.technique === tech || items.some(i => i.uuid && (e.origin === i.uuid || e.origin?.startsWith(i.uuid+".")))));
+  const lines = effects.map(e => [e.name,e.duration?.label].filter(Boolean).join(" · "));
+  for (const i of items) {
+    const uses = i.system?.uses;
+    if (Number(uses?.max)>0) lines.push(i.name+" · "+(uses.value ?? Math.max(0,uses.max-(uses.spent??0)))+"/"+uses.max);
+  }
+  const heading = tech === "Dark and Light" ? L("Constructs and effects","Constructos y efectos") :
+    tech === "Vengeful Spirit Manipulation" ? L("Manifestation","Manifestación") : L("Active effects and uses","Efectos activos y usos");
+  if (!lines.length && !["Dark and Light","Vengeful Spirit Manipulation","Limitless"].includes(tech)) return "";
+  return lines.length ? `<h4>${esc(heading)}</h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join("")}</ul>` : "";
+}
+function companions(actor) {
+  if (!actor?.isOwner || profiles.get(mainTechnique(actor))?.[2]!=="summon" && !["Ten Shadows","Cursed Spirit Manipulation"].includes(mainTechnique(actor))) return "";
+  const rows = game.modules?.get?.(ID)?.api?.techniqueCompanions?.(actor) ?? [];
+  return rows.map(({name,img,hp,ce})=>`<div class="jjk-ttg-strip">${img ? `<img width="28" height="28" alt="" src="${esc(img)}">` : ""}<strong>${esc(name)}</strong>
+    ${hp ? esc(L("HP ","PV ")+hp.value+"/"+hp.max) : ""} ${ce ? esc(L("CE ","EM ")+ce.value+"/"+ce.max) : ""}</div>`).join("")+
+    `<button type="button" class="jjk-ttg-btn jjk-ttg-companions">${L("Manage summons","Gestionar invocaciones")}</button>`;
+}
+// Each profile selects the signature feature to pin and the relevant tactical information.
+const profiles = new Map([
+  ["Antigravity System",["Gravity fields and height","Campos de gravedad y altura","field","Antigravity"]],
+  ["Auspicious Beast Summon",["Beast abilities","Habilidades de las bestias","summon","Auspicious Beast"]],
+  ["Black Bird Manipulation",["Crow flock and sacrifice","Bandada y sacrificio de cuervos","summon","Cursed Crows"]],
+  ["Black Box",["Cube reinforcement","Refuerzo de cubos","field","Dark Cube"]],
+  ["Blazing Courage",["Ignition and flames","Ignición y llamas","stance","Ignition"]],
+  ["Body Manipulation",["Body and stolen skills","Cuerpo y habilidades robadas","stance","Skill Theft"]],
+  ["Boogie Woogie",["Exchange distances","Distancias de intercambio","move","Boogie"]],
+  ["Centipede Shroud",["Centipede and insect storage","Ciempiés y reserva de insectos","summon","Insect Storage"]],
+  ["Clone",["Copies and deployment","Copias y despliegue","summon","Twice the Fun"]],
+  ["Comedian",["Comedy effects","Efectos de comedia","stance","Comedy"]],
+  ["Construction",["Objects, grades and metal","Objetos, grados y metal","craft","Cursed Creation"]],
+  ["Cursed Cannon",["Blast dice and reach","Dados y alcance de descargas","attack","Granite Blast"]],
+  ["Cursed Circuitry",["Circuit states","Estados del circuito","stance","Circuit"]],
+  ["Cursed Corpse Creation",["Corpses and mutations","Cadáveres y mutaciones","summon","Cursed Corpse"]],
+  ["Cursed Speech",["Words and saving throws","Palabras y salvaciones","save","Power of Words"]],
+  ["Cursed Transmutation",["Materials and formulae","Materiales y fórmulas","craft","Chemical Formulae"]],
+  ["Disaster Flames",["Volcanoes and eruptions","Volcanes y erupciones","field","Erupting Volcanoes"]],
+  ["Disaster Storms",["Storm radius and lightning","Radio de tormenta y rayos","field","Storm Creation"]],
+  ["Disaster Verdure",["Roots, flowers and buds","Raíces, flores y brotes","field","Root Bundle"]],
+  ["Disaster Vermin",["Insects and swarm","Insectos y enjambre","summon","Earthen Insect Trance"]],
+  ["Divergent Fist",["Impact and stances","Impacto y posturas","attack","Divergent Flow"]],
+  ["Dragon Vein",["Ley lines and anchors","Líneas ley y anclajes","field","Ley Line Command"]],
+  ["Earth Manipulation",["Stone blocks and armor","Bloques y armadura de piedra","craft","Excavation"]],
+  ["Eight Heads",["Lives and fangs","Vidas y colmillos","summon","Fangs of Orochi"]],
+  ["Esoteric Art",["Paintings and ink wolves","Pinturas y lobos de tinta","summon","Impasto Canvas"]],
+  ["Fa Jin",["Stored energy and release","Energía acumulada y descarga","attack","Store and Release"]],
+  ["Golden Hour",["Extra turns and rewind","Turnos extra y rebobinado","stance","Majestic Pose"]],
+  ["Hair Manipulation",["Hair forms","Formas del cabello","stance","Scorpion Hair"]],
+  ["Heart Catch",["Hands and shields","Manos y escudos","stance","Hand Shield"]],
+  ["Ice Formation",["Ice and cold zones","Hielo y zonas de frío","field","Ice Creation"]],
+  ["Inverse",["Inversion and reactions","Inversión y reacciones","stance","Inversion"]],
+  ["Laplace’s Demon",["Predictions and overload","Predicciones y sobrecarga","stance","Future and Past"]],
+  ["Missile Fist",["Missile barrage","Salva de proyectiles","attack","Devastating Barrage"]],
+  ["Moon Dregs",["Jellyfish and venom","Medusa y veneno","summon","Lunar Jellyfish"]],
+  ["New Shadow Style",["Sword draws and simple domain","Desenvaine y dominio simple","stance","Batto Sword Draw"]],
+  ["Pachinko Fever",["Luck and fever","Suerte y fiebre","stance","Great Luck"]],
+  ["Pain Killer",["Analgesia and temporary HP","Analgesia y PV temporales","support","Pain Killer"]],
+  ["Paralyzing Gaze",["Targets and gaze saves","Objetivos y salvaciones de mirada","save","Peripheral Vision"]],
+  ["Prayer Song",["Rhythm and crescendos","Ritmo y crescendos","stance","Prayer"]],
+  ["Projection Sorcery",["Frames and acceleration","Fotogramas y aceleración","move","Projection"]],
+  ["Puppet Manipulation",["Puppet deployment","Despliegue de marionetas","summon","Puppet"]],
+  ["Ratio",["Critical rolls and collapse","Tiradas críticas y derrumbe","attack","Ratio"]],
+  ["Regalia",["Treasure and protection","Tesoro y protección","stance","Regalia"]],
+  ["Retrograde",["Reversion and causality","Reversión y causalidad","stance","Reversion"]],
+  ["Rockstar",["Music and solo dice","Música y dados del solo","attack","Sound Amplification"]],
+  ["Rot",["Blood, shield and decay","Sangre, escudo y descomposición","support","Rot Techniques"]],
+  ["Schrift X",["Shots and marks","Disparos y marcas","attack","X-Axis Shot"]],
+  ["Seance",["Invocation and possession","Invocación y posesión","stance","Seance"]],
+  ["Shadow Killer",["Binding and shadow steps","Ataduras y pasos de sombra","move","Void Steps"]],
+  ["Shrine",["Cuts and flames","Cortes y llamas","attack","Dismantle"]],
+  ["Sky Manipulation",["Sky shapes and armor","Formas del cielo y armadura","stance","Sky Shape"]],
+  ["Solo Forbidden Zone",["Ritual and ally bonuses","Ritual y bonificaciones a aliados","support","Ritual Dance"]],
+  ["Star Dictator",["Minor and major stars","Estrellas menores y mayores","summon","Minor Star"]],
+  ["Star Rage",["Virtual mass and movement","Masa virtual y movimiento","stance","Virtual Mass Increase"]],
+  ["Starlight Symphony",["Fog and kitsune","Niebla y kitsune","field","Cursed Fog"]],
+  ["Technique Extermination",["Extinguishment and targets","Extinción y objetivos","save","Extinguishment"]],
+  ["Teleportation",["Marks and destinations","Marcas y destinos","move","Teleport"]],
+  ["Triple Core",["Core forms and exhaustion","Formas del núcleo y agotamiento","stance","First Core"]],
+  ["Vairocana",["Harmony and chaos","Armonía y caos","attack","Chaos"]],
+  ["Voracity",["Devoured forms and digestion","Formas devoradas y digestión","stance","Digestion"]],
+  ["Dark and Light",["Constructs and rays","Constructos y rayos","attack","Light Constructs"]],
+  ["Limitless",["Infinity, pull radius and teleport","Infinito, radio de atracción y teletransporte","move","Lapse Blue"]],
+  ["Vengeful Spirit Manipulation",["Claw and manifestation","Garra y manifestación","summon","Partial Manifestation"]]
+]);
+const headers = {
+  field:["Area and duration","Área y duración"], attack:["Dice and reach","Dados y alcance"],
+  summon:["Deployment","Despliegue"], move:["Distance and targets","Distancia y objetivos"],
+  craft:["Creation","Creación"], support:["Effect and duration","Efecto y duración"],
+  stance:["Form and effect","Forma y efecto"], save:["Save and effect","Salvación y efecto"]
+};
+function techniqueSummary(actor,tech,ctx) {
+  const {level,prof,ceMod}=sheetStats(actor);
+  const mod=ctx.data?.jjk?.cemod??ceMod;
+  const api=game.modules?.get?.(ID)?.api;
+  const badges=[];
+  if (tech==="Vengeful Spirit Manipulation") {
+    const c=actor.isOwner && api?.techniqueClaws?.(actor);
+    const max=c?.max??(1+Number(level>=6)+Number(level>=11));
+    badges.push(c?.manifested?L("Manifested","Manifestación activa"):L("Claws ","Garras ")+(c?Math.max(0,max-c.used)+"/":"")+max+" · 1d12");
+  }
+  if (tech==="Dark and Light" && level>=6 && hasNamed(actor,/Hyperspeed/i)) badges.push(L("Extra dice per CE +","Dados por EM extra +")+(1+Number(level>=11)+Number(level>=18)));
+  if (tech==="Limitless") badges.push(L("Blue limit ","Límite de Azul ")+Math.max(0,mod)+L(" CE"," EM"));
+  if (tech==="Earth Manipulation") badges.push(L("Cube HP ","PV por cubo ")+5*mod+" · "+L("AC ","CA ")+(8+mod+prof));
+  if (tech==="Disaster Flames" && actor.isOwner && api?.techniqueVolcanoes) badges.push(L("Volcanoes ","Volcanes ")+api.techniqueVolcanoes(actor)+"/"+Math.max(1,mod));
+  if (tech==="Construction") badges.push(L("Grades 4 / 3 / 2 / 1 · 3 / 5 / 7 / 9 CE","Grados 4 / 3 / 2 / 1 · 3 / 5 / 7 / 9 EM"));
+  if (tech==="Cursed Transmutation") badges.push(L("Wood, earth, stone, metal · HP +10 / 15 / 20 / 30","Madera, tierra, piedra, metal · PV +10 / 15 / 20 / 30"));
+  if (tech==="Ratio") badges.push(L("Critical faces · 3 / 7","Caras críticas · 3 / 7"));
+  if (tech==="Cursed Speech") badges.push(L("Word scaling +","Escalado de palabras +")+[3,6,11,18].filter(n=>level>=n).length);
+  if (tech==="Star Rage") badges.push(L("Mass limit ","Límite de masa ")+Math.max(0,(2+Number(level>=6)+Number(level>=11))*mod));
+  if (!badges.length) return "";
+  return '<div class="jjk-ttg-strip">'+badges.map(b=>"<span>"+esc(b)+"</span>").join("")+"</div>";
+}
+function profilePanel(actor) {
+  const tech=mainTechnique(actor);
+  const [en,es,kind,focus]=profiles.get(tech);
+  const items=[...(actor.items??[])].filter(i=>i.flags?.[ID]?.technique===tech);
+  const api=game.modules?.get?.(ID)?.api;
+  const priority=i=>originalName(i).includes(focus)?0:i.flags[ID].reversal?3:i.flags[ID].domain?2:1;
+  items.sort((a,b)=>priority(a)-priority(b)||Number(a.flags[ID].level??0)-Number(b.flags[ID].level??0));
+  const stats=sheetStats(actor);
+  const ctx=(actor.isOwner && api?.techniquePreviewContext?.(actor)) || {level:stats.level,data:{details:{level:stats.level},prof:stats.prof,abilities:actor.system?.abilities,jjk:{cemod:stats.ceMod}}};
+  const rows=[], notes=[];
+  for (const item of items) {
+    const flags=item.flags[ID];
+    const acts=Array.from(item.system?.activities?.values?.()??[]);
+    if (flags.automationNotes) notes.push('<details><summary>'+esc(item.name)+'</summary><p>'+esc(flags.automationNotes)+'</p></details>');
+    for (const a of acts) {
+      const id=a.id??a._id;
+      const base=flags.ceCosts?.[id], step=flags.ceSteps?.[id];
+      const price=base!=null || step ? (base??0)+(step?" + "+step+L("/step","/paso"):"") : "—";
+      const translation=tech==="Dark and Light" && game.i18n?.lang?.startsWith("es") ? Object.values(guideSpanish).find(d=>d.activities?.[id]) : null;
+      const name=areaLabel(a,translation?.activities?.[id]||a.name||item.name,ctx);
+      const activation=ACTIVATION[a.activation?.type];
+      const label=actor.isOwner ? '<button type="button" class="jjk-ttg-btn jjk-tt-profile-link" data-action="techTracker" data-tracker="guide" data-op="locate" data-arg="'+esc(id)+'" title="'+L("Open in guide","Ver en la guía")+'">'+esc(name)+'</button>' : esc(name);
+      const detail=previewStats(a,0,"",{...ctx,flags,localize:true,hideBase:true});
+      const save=a.save?.ability ? Array.from(typeof a.save.ability==="string"?[a.save.ability]:a.save.ability).join("/").toUpperCase() : "";
+      const effect=[save,detail,activation&&L(...activation)].filter(Boolean).join(" · ");
+      rows.push({cells:[label,esc(price),esc(effect||item.name)]});
+    }
+    if (!acts.length) rows.push({cells:[esc(item.name),"—",esc(L("Passive","Pasiva"))]});
+  }
+  const extra=notes.length ? '<div class="jjk-tt-profile-notes"><h4>'+L("Automation notes","Notas de automatización")+'</h4>'+notes.join("")+'</div>' : "";
+  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),[L("Ability","Habilidad"),L("Base CE","EM base"),L(...headers[kind])],rows,true)+extra;
+}
+
 /** Tables keyed by technique; "" for a technique without one. */
-export const TECHNIQUE_PANELS = { "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,
+export const TECHNIQUE_PANELS = { ...Object.fromEntries([...profiles.keys()].map(tech=>[tech,profilePanel])), "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,
   "Explosive Flesh": explosiveFleshPanel, "Straw Doll Technique": strawDollPanel, "Faceless God": facelessPanel, "G Warstaff": warstaffPanel,
   Fate: fatePanel, "Contractual Recreation": contractualPanel, "Illusive Mirage": mirageObjectPanel, "Love Rendezvous": lovePanel,
   "Tool Manipulation": toolPanel, "Dark Claw": darkClawPanel, "Cursed Spirit Manipulation": spiritPanel, "Disaster Tides": tidesPanel,
   "Ten Shadows": tenShadowsPanel, "Idle Transfiguration": idlePanel, Miracle: miraclePanel };
+export function hasTechniqueTable(actor) {
+  const tech=mainTechnique(actor);
+  return Object.hasOwn(TECHNIQUE_PANELS,tech) && (!profiles.has(tech) || [...(actor?.items??[])].some(i=>i.flags?.[ID]?.technique===tech));
+}
 export function techniquePanel(actor) {
-  const fn = TECHNIQUE_PANELS[mainTechnique(actor)];
-  return fn ? `<div class="jjk-tt-panel jjk-tt-${mainTechnique(actor).toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}</div>` : "";
+  const tech=mainTechnique(actor);
+  const fn = Object.hasOwn(TECHNIQUE_PANELS,tech) && TECHNIQUE_PANELS[tech];
+  return fn ? `<div class="jjk-tt-panel jjk-tt-${mainTechnique(actor).toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}${companions(actor)}</div>` : "";
 }

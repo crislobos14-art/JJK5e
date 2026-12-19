@@ -1784,14 +1784,14 @@ function combatInteractionState(actor) {
     lockMovement: inspiration.fatigued(actor) || (state ? !!state.lockMovement : null),
     ce: pool ? {value:poolValue(pool),max:poolMax(pool),pending:cePending(pool)} : null };
 }
-function combatInteractionActivity(actor, activity, modification = null, creativity = undefined) {
+function combatInteractionActivity(actor, activity, modification = null, creativity = undefined, scaling = 0) {
   if (!actor?.isOwner || !activity || activity.item?.actor?.uuid !== actor.uuid) return null;
   const type = activity.activation?.type ?? "";
   const domain = activity.item.flags?.jjk5e?.domainActivity === activity.id;
   const kind = isFullTurn(activity) ? "full" : isJJKFree(activity) ? "free" :
     type === "action" ? "action" : type === "bonus" ? "bonus" :
     String(type).startsWith("reaction") ? "reaction" : "other";
-  const usage = modification ? { jjk5eModification:modification } : {};
+  const usage = modification ? { jjk5eModification:modification, scaling } : { scaling };
   const energy = activityEnergyProfile(actor, activity, usage, {creativity});
   const cost = managedCE(activity) || modification ? energy.cost : null;
   const distance = swapRange(actor, activity);
@@ -2608,6 +2608,7 @@ function registerActivityHooks() {
     if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
         !(await payActivityCE(actor, activity, usageConfig, vocalStrain))) return;
     // A repeated card, failed payment or unconfirmed Midi workflow cannot mutate the tracker.
+    trackers?.rememberUse?.(activity);
     if (actor?.isOwner && [VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity.id)) {
       await updateVolcanoes(actor, activity, usageConfig).catch(err => reportError("volcanoes", err));
     }
@@ -5945,7 +5946,9 @@ function makePanelClass() {
     async _renderHTML() { return panelHTML(this.actor, this._tab ?? "combat"); }
 
     _replaceHTML(result, content) {
+      game.modules.get(MODULE_ID)?.api?.trackers?.restoreGuide?.(this, content);
       content.innerHTML = result; bindTabKeys(content);
+      game.modules.get(MODULE_ID)?.api?.trackers?.bindTrackerSearch?.(this, content);
       if (this._focusTab) { this._focusTab = false; content.querySelector(".jjk-tabs button.active")?.focus(); }
     }
 
@@ -8781,6 +8784,59 @@ Hooks.once("init", () => {
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, ceUndoAvailable, undoLastCE, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity,
+    techniqueBurnout: inBurnout,
+    techniqueLimit: (actor, act) => {
+      const flags=act.item.flags.jjk5e;
+      const need=flags.stepsRequire?.[act.id];
+      if (need && !actor.items.some(i=>baseName(i)===need)) return 0;
+      const cap=outputScalingLimit(actor,act,actorOutput(actor));
+      if (flags.laserLightScaling && !laserLightDicePerCE(techniqueLevel(actor)||characterLevel(actor))) return 0;
+      const limits=[cap];
+      if (act.id===VOLCANO_CREATE) limits.push(Math.max(0,Math.max(1,ceMod(actor))-volcanoesLeft(actor)-1));
+      if (act.id===AMBER_BEAM) limits.push(4);
+      if (act.id==="jTp8GXWnG9RHFgGl" || act.id==="Ax6kkdh9ljdOKEzP") limits.push(2);
+      if (act.id==="XwmFtNdk688spebl") limits.push(3);
+      if (act.id==="oDmto0UToZTftTUX") limits.push(7);
+      const known=limits.filter(Number.isFinite);
+      return known.length?Math.min(...known):null;
+    },
+    techniquePreviewContext: actor => {
+      const output=actorOutput(actor), jjk=jjkRollData(actor);
+      return { data:{...actor.getRollData(),jjk}, level:techniqueLevel(actor)||characterLevel(actor),
+        targets:game.user.targets?.size??0,
+        distance:feet=>outputDistance(actor,feet),
+        damage:formula=>output.tiers ? reducedDamageDice(formula,output.tiers) : formula,
+        duration:(value,unit)=>output.level ? reducedDuration(value,unit,output.duration) : null };
+    },
+    techniqueMaximum: (actor,activity) => {
+      if (!actor?.isOwner || !setting("autoSpendCE") || !(Number(actor.system.abilities?.[ceAbility(actor)]?.value)>=20)) return [];
+      const highest=maximumActivityCost(actor,activity);
+      if (!highest) return [];
+      return MAXIMUM_NATIVE_BENEFITS.flatMap(benefit=>{
+        const usage={scaling:highest.scaling,jjk5eMaximum:{benefit,itemId:activity.item.id,activityId:activity.id}};
+        const plan=maximumActivityPlan(actor,activity,usage);
+        if (!plan) return [];
+        const profile=activityEnergyProfile(actor,activity,usage);
+        if (profile.blocked) return [];
+        return [{benefit,result:plan.choice.result,cost:profile.cost,scaling:highest.scaling}];
+      });
+    },
+    techniqueVolcanoes: volcanoesLeft,
+    techniqueClaws: actor => ({used:clawCount237(actor),max:clawLimit237(actor),manifested:hasManifestedSpirit(actor)}),
+    techniqueWarning: (actor, act) => {
+      if (act.item.flags.jjk5e.domainActivity === act.id ? inBurnout(actor) : burnoutBlocks(actor, act.item)) return t("Notify.Burnout");
+      if (actor.type === "character" && act.item.flags.jjk5e.reversal && !reversalRequirements(actor,act.item)) return t("Reversal.Requirements");
+      return "";
+    },
+    techniqueCompanions: actor => !actor?.isOwner ? [] : activeEntries(SUMMONS.readRegistry(actor)).flatMap(entry => {
+      const token = game.scenes?.get(entry.sceneId)?.tokens?.get(entry.tokenId);
+      const bound = token?.flags?.jjk5e?.summon;
+      if (!token || token.uuid !== entry.tokenUuid || bound?.id !== entry.id || bound?.summonerUuid !== actor.uuid ||
+          !token.actor?.isOwner || (token.hidden && !game.user.isGM)) return [];
+      const pool = findPool(token.actor);
+      return [{name:token.name, img:token.actor.img, hp:token.actor.system?.attributes?.hp,
+        ce:pool ? {value:poolValue(pool),max:poolMax(pool)} : null}];
+    }),
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
     outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,

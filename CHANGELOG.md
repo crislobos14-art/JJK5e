@@ -1,4 +1,11 @@
 # Changelog
+## 2.89.0 - Guía de combate y paneles para las 81 técnicas
+- La guía de combate permite buscar por nombre, coste base o tipo de acción, ordenar favoritos y consultar las cinco últimas habilidades distintas de cada personaje.
+- La vista previa interactiva muestra el escalado y el coste de las actividades compatibles antes de usarlas. Desde la tabla puedes abrir una habilidad en la guía sin lanzarla.
+- Las 81 técnicas tienen panel propio. Se mantienen las tablas especializadas y se añaden datos de usos, efectos y recursos del personaje.
+- La ventana emergente permite fijar la cabecera y elegir entre tres densidades. Las preferencias se guardan en el navegador por mundo, usuario y personaje.
+- Se mantienen las correcciones de RCT, dominios, combate y compatibilidad de la versión 2.88.1.
+
 ## 2.88.1 - Correcciones de combate, RCT, dominios y compatibilidad
 - **RCT y energía maldita**. Dos curas simultáneas ya no comparten el mismo uso gratuito. Si se bloquea la autocuración desde Cuerpo, se devuelven la EM y la reserva. RCT Output comprueba la reserva antes del cobro y las tarjetas repetidas de dotes con coste de EM no vuelven a cobrar.
 - **Dominios**. Con EM transaccional, Deadly Sentencing, Horizon of Captivating Skhanda e Idle Death Gamble descuentan el uso gratuito una sola vez al confirmar la expansión. Se respetan las cancelaciones y las revisiones del DJ.
