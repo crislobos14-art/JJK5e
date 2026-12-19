@@ -5946,6 +5946,7 @@ function makePanelClass() {
 
     _replaceHTML(result, content) {
       content.innerHTML = result; bindTabKeys(content);
+      game.modules.get(MODULE_ID)?.api?.trackers?.bindTrackerSearch?.(this, content);
       if (this._focusTab) { this._focusTab = false; content.querySelector(".jjk-tabs button.active")?.focus(); }
     }
 

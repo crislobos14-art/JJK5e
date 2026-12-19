@@ -529,6 +529,75 @@ const windowId = (actor, id) => {
   return `jjk5e-tracker-${key}-${id}`;
 };
 const dismissed = new Set();
+
+// Per-window navigation. Nothing is saved to the actor or shared across tokens.
+const searches = new WeakMap();
+const searchText = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export function trackerMatch(text, query, activation, selected) {
+  if (selected && activation !== selected) return false;
+  const haystack = searchText(text);
+  const needle = searchText(query);
+  if (/^\d+\+?\s*(ce|em)$/.test(needle)) {
+    const cost = needle.match(/^\d+/)[0];
+    return haystack.match(/\b\d+\+?\s*(?:ce|em)\b/g)?.some(hit => hit.match(/^\d+/)[0] === cost) ?? false;
+  }
+  return needle.split(/\s+/).every(word => haystack.includes(word));
+}
+export function bindTrackerSearch(app, content) {
+  if (!content?.querySelectorAll) return;
+  if (!searches.has(app)) searches.set(app, {});
+  const state = searches.get(app);
+  for (const root of content.querySelectorAll(".jjk-tt-guide, .jjk-tt-panel")) {
+    const guide = root.matches(".jjk-tt-guide");
+    const rows = [...root.querySelectorAll(guide ? ".jjk-tt-guide-use" : ".jjk-tt-odds tbody tr")];
+    if (!rows.length || (!guide && rows.length < 5)) continue;
+    const key = guide ? "guide" : root.className;
+    const prefs = state[key] ??= { query: "", kind: "" };
+    const groups = [...root.querySelectorAll(guide ? ".jjk-tt-guide-item" : ".jjk-tt-odds")];
+    const entries = rows.map(row => {
+      const group = row.closest(guide ? ".jjk-tt-guide-item" : "table");
+      const label = group.querySelector(guide ? "strong" : "caption")?.textContent;
+      const text = [...row.children].map(el => el.textContent).join(" ");
+      return { el: guide ? row.parentElement : row, group, text: label + " " + text, kind: row.dataset.activation };
+    });
+    const bar = document.createElement("div");
+    bar.className = "jjk-tt-search";
+    const placeholder = guide ? L("Search abilities or CE", "Buscar habilidad o EM") : L("Search table", "Buscar en la tabla");
+    const reset = L("Clear filters", "Limpiar filtros");
+    bar.innerHTML = `<input type="search" aria-label="${placeholder}" placeholder="${placeholder}">
+      <select aria-label="${L("Activation", "Tipo de acción")}"><option value="">${L("All actions", "Todas las acciones")}</option></select>
+      <button type="button" aria-label="${reset}" title="${reset}">×</button><span role="status"></span>`;
+    const input = bar.querySelector("input"), select = bar.querySelector("select");
+    const clear = bar.querySelector("button"), count = bar.querySelector("span");
+    const types = new Map(rows.map(row => [row.dataset.activation, row.dataset.when]).filter(([id, name]) => id && name));
+    for (const [id, name] of types) select.add(new Option(name, id));
+    select.hidden = types.size < 2;
+    select.value = !select.hidden && types.has(prefs.kind) ? prefs.kind : "";
+    input.value = prefs.query;
+    const apply = () => {
+      prefs.query = input.value;
+      prefs.kind = select.value;
+      const visible = new Set();
+      let n = 0;
+      for (const entry of entries) {
+        entry.el.hidden = !trackerMatch(entry.text, prefs.query, entry.kind, prefs.kind);
+        if (!entry.el.hidden) { visible.add(entry.group); n++; }
+      }
+      for (const group of groups) group.hidden = !visible.has(group);
+      count.textContent = n ? n + " / " + rows.length : L("No matches", "Sin resultados");
+      clear.disabled = !prefs.query && !prefs.kind;
+    };
+    input.addEventListener("input", apply);
+    select.addEventListener("change", apply);
+    clear.addEventListener("click", () => { input.value = select.value = ""; apply(); input.focus(); });
+    input.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") ev.preventDefault();
+      if (ev.key === "Escape" && !clear.disabled) { ev.preventDefault(); ev.stopPropagation(); clear.click(); }
+    });
+    root.before(bar);
+    apply();
+  }
+}
 function trackerWindowClass() {
   if (TrackerWindow) return TrackerWindow;
   TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
@@ -573,7 +642,7 @@ function trackerWindowClass() {
       return `${zoomBar(this.trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}" style="zoom: ${scaleOf(viewPrefs(), this.trackerId)}">${trackerBody(this.actor, def, { popup: true })}
         ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
     }
-    _replaceHTML(result, content) { content.innerHTML = result; }
+    _replaceHTML(result, content) { content.innerHTML = result; bindTrackerSearch(this, content); }
     _onClose(options) { dismissed.add(this.id); return super._onClose?.(options); }
   };
   return TrackerWindow;
@@ -1166,7 +1235,7 @@ export async function applyRewind(message) {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { bindTrackerSearch, TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);

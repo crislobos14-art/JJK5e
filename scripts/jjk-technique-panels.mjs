@@ -493,7 +493,7 @@ export function techniqueGuide(actor) {
   const technique = mainTechnique(actor);
   if (!technique) return "";
   const items = [...(actor.items ?? [])].filter((i) => i.flags?.[ID]?.technique === technique && i.system?.activities?.size)
-    .sort((a, b) => (Number(a.flags[ID].reversal) - Number(b.flags[ID].reversal)) || ((Number(a.flags[ID].level) || 99) - (Number(b.flags[ID].level) || 99)));
+    .sort((a, b) => (Number(!!a.flags[ID].reversal) - Number(!!b.flags[ID].reversal)) || ((Number(a.flags[ID].level) || 99) - (Number(b.flags[ID].level) || 99)));
   if (!items.length) return "";
   const rows = items.map((item) => {
     const f = item.flags[ID];
@@ -502,7 +502,7 @@ export function techniqueGuide(actor) {
       const ce = Number(f.ceCosts?.[a.id]) || 0;
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
-      return `<li><button type="button" class="jjk-tt-guide-use" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
+      return `<li><button type="button" class="jjk-tt-guide-use" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
         ${actor.isOwner ? "" : "disabled"}><span>${esc(a.name || item.name)}</span><span class="jjk-tt-sub">${esc([when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
     }).join("");
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";

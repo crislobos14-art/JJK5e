@@ -208,3 +208,51 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-health .jjk-health-row.warn > i { color: var(--jjk-gold, #d4ad36); }
 .jjk-health .jjk-health-row.ok { border-left-color: var(--jjk-energy, #ad98ff); }
 .jjk-health .jjk-health-row button { white-space: nowrap; }
+
+/* Technique reference and quick guide */
+.jjk-tt-search, .jjk-tt-guide, .jjk-tt-panel {
+  --tt-paper: var(--jjk-paper, #f3eee6);
+  --tt-accent: var(--jjk-energy, #c7b7ff);
+  --tt-edge: var(--jjk-edge, #514757);
+  --tt-card: var(--jjk-card, #211d26);
+  min-width: 0;
+  color: var(--tt-paper);
+}
+.jjk-tt-search { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.jjk-tt-search :is(input,select,button) {
+  min-width: 0; max-width: 100%; height: 30px; margin: 0; padding: 0 7px;
+  background: var(--tt-card); color: var(--tt-paper); border: 1px solid var(--tt-edge);
+  font-size: 12px; border-radius: 4px;
+}
+.jjk-tt-search input { flex: 2 1 145px; }
+.jjk-tt-search input::placeholder { color: #c5bdcb; }
+.jjk-tt-search select { flex: 1 1 130px; }
+.jjk-tt-search button { flex: 0 0 30px; font-size: 18px; line-height: 1; }
+.jjk-tt-search span { font: 600 11px/1.4 sans-serif; color: var(--tt-accent); }
+.jjk-tt-search [hidden], .jjk-tt-guide [hidden], .jjk-tt-panel [hidden] { display: none !important; }
+.jjk-tt-guide-item { background: var(--tt-card); border: 1px solid var(--tt-edge); border-radius: 5px; padding: 8px; }
+.jjk-tt-guide-item > strong { font-size: 13px; color: var(--jjk-gold, #e5bf76); }
+.jjk-tt-guide-item > .jjk-tt-sub { margin-inline-start: 5px; color: #c5bdcb; }
+.jjk-tt-guide-item > ul { margin-top: 6px; gap: 4px; }
+.jjk-tt-guide .jjk-tt-guide-use {
+  min-height: 34px; height: auto; padding: 6px 8px; align-items: center;
+  background: #ffffff08; border: 1px solid var(--tt-edge); border-radius: 4px; color: var(--tt-paper);
+}
+.jjk-tt-guide-use > .jjk-tt-sub { color: var(--tt-accent); font-weight: 600; }
+.jjk-tt-guide-use > .jjk-tt-sub:empty { display: none; }
+.jjk-tt-guide .jjk-tt-guide-use:hover:not(:disabled) { border-color: var(--tt-accent); background: #ab8bff20; }
+.jjk-tt-search :focus-visible, .jjk-tt-guide button:focus-visible { outline: 2px solid var(--tt-accent); outline-offset: 1px; }
+.jjk-tt-panel .jjk-tt-odds caption { font-size: 13px; line-height: 1.35; padding: 7px 0; color: var(--jjk-gold, #e5bf76); overflow-wrap: anywhere; }
+.jjk-tt-odds thead th { background: var(--tt-card); color: #ddd3e2; }
+.jjk-tt-odds :is(th,td) { padding: 5px 6px; line-height: 1.4; }
+.jjk-tt-odds tbody tr:nth-child(even):not(.on) { background: #ffffff07; }
+.jjk-tt-odds tbody tr:hover { background: #ab8bff18; }
+.jjk-tt-odds tr.on td:first-child { box-shadow: inset 3px 0 var(--tt-accent); padding-inline-start: 9px; }
+.jjk-tt-fold > summary { padding: 5px 8px; color: var(--jjk-paper, #f3eee6); background: var(--jjk-card, #211d26); border-radius: 4px; }
+.jjk-tt-fold[open] > summary { box-shadow: inset 3px 0 var(--jjk-energy, #c7b7ff); }
+@container (max-width: 310px) {
+  .jjk-tt-search input { flex-basis: 100%; }
+  .jjk-tt-search select { flex-basis: 135px; }
+  .jjk-tt-guide .jjk-tt-guide-use { display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .jjk-tt-odds td::before { color: #c9bfd0; }
+}
