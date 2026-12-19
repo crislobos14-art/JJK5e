@@ -1,4 +1,11 @@
 # Changelog
+## 2.87.0 - Tamaño de las tablas de técnica
+- Las ventanas emergentes de las tablas se pueden redimensionar y mover. Cada tipo de tabla (técnica, guía, Expectativa, Jin) se vuelve a abrir con el tamaño y la posición que dejaste. Una tabla larga se abre como máximo al 85 % del alto de la pantalla y se desplaza por dentro.
+- Botones de tamaño de texto (del 80 % al 160 %) en el panel JJK y en cada ventana, más un botón para volver al tamaño normal y otro para restablecer el tamaño de la ventana. Solo afectan a tu cliente.
+- La tabla de la técnica y la guía rápida se pueden plegar en el panel JJK. Se recuerda si las dejaste abiertas.
+- Las tablas se adaptan al ancho: por debajo de 420 píxeles las de cuatro o más columnas se ven como fichas, y por debajo de 260 píxeles todas. Las tablas de Pachinko Fever y Fa Jin usan el mismo formato. La lista de Diez Sombras se ajusta en paneles estrechos.
+- Revisión: 81 técnicas en 6 niveles, sin desbordes a 300, 340 y 480 píxeles, también con el texto al 160 %.
+- Prueba en Foundry en vivo pendiente.
 ## 2.86.0 - Tablas de técnica
 - **Pachinko Fever**: la Expectativa del panel JJK muestra una tabla con el bonificador actual, la probabilidad de cada evento de la apuesta (Transport Gate, Seat Argument, Tight Squeeze y Last Train, con sus dados de jackpot), la de cada multiplicador y la probabilidad de jackpot de cada evento. Tiene en cuenta On a Roll y Luckiest Sorcerer Alive.
 - La tabla muestra el evento en curso, los asaltos que le quedan o el aviso para tirar el multiplicador, y si el JACKPOT está activo.

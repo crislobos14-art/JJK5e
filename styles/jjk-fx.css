@@ -60,7 +60,7 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 
 /* ---- Technique trackers in the JJK panel ---- */
 .jjk-tech-trackers { display: grid; gap: 10px; }
-.jjk-tt { display: grid; gap: 6px; min-width: 0; }
+.jjk-tt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .jjk-tt + .jjk-tt { padding-top: 8px; border-top: 1px dotted var(--jjk-line, #443b45); }
 .jjk-tt h4 { margin: 0; font: 700 12px/1.1 var(--jjk-display, "Arial Narrow", sans-serif); letter-spacing: .05em; border: 0; }
 .jjk-tt .hint { margin: 0; font-size: 11px; color: var(--jjk-muted, #b1a69a); }
@@ -99,7 +99,7 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-odds tr.on td { background: color-mix(in srgb, var(--jjk-energy, #ad98ff) 16%, transparent); }
 .jjk-tt-status.warn { border-left-color: var(--jjk-seal, #ce1032); color: var(--jjk-seal-2, #ed4560); }
 .jjk-tt-odds tr.off td { opacity: .55; }
-.jjk-tt h4 .jjk-tt-pop, .jjk-tt-guide-box summary .jjk-tt-pop { width: 24px; height: 22px; min-width: 0; padding: 0; margin-inline-start: 6px; line-height: 1; vertical-align: middle; font-size: 11px; }
+.jjk-tt h4 .jjk-tt-pop { width: 24px; height: 22px; min-width: 0; padding: 0; margin-inline-start: 6px; line-height: 1; vertical-align: middle; font-size: 11px; }
 .jjk-tt-guide-box summary { cursor: pointer; font: 700 12px/1.6 var(--jjk-display, "Arial Narrow", sans-serif); letter-spacing: .05em; }
 .jjk-tt-guide { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .jjk-tt-guide ul { display: grid; gap: 2px; margin: 2px 0 0; padding: 0; list-style: none; }
@@ -108,6 +108,27 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-guide-use > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .jjk-tt-guide-use .jjk-tt-sub { flex: none; }
 .jjk-tt-uses { display: flex; flex-wrap: wrap; gap: 4px; }
+/* 2.87: text size, folding and resizable pop-ups */
+.jjk-tt-zoom { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.jjk-tt-zoom button { width: 26px; height: 24px; min-width: 0; padding: 0; line-height: 1; }
+.jjk-tt-zoom .jjk-num { min-width: 3.2em; text-align: center; font-size: 11px; }
+.jjk5e-tracker-window .jjk-tt-zoom { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 6px; padding: 4px 10px; background: var(--jjk-card, #1d1a20); border-bottom: 1px solid var(--jjk-edge, #443b45); }
+.jjk-tt-fold > summary { cursor: pointer; font: 700 12px/1.8 var(--jjk-display, "Arial Narrow", sans-serif); letter-spacing: .05em; }
+.jjk-tt-fold > summary:focus-visible { outline: 2px solid var(--jjk-gold, #d4ad36); outline-offset: 1px; }
+.jjk-tt-fold-tools { display: flex; justify-content: flex-end; }
+.jjk-tt-fold-tools .jjk-tt-pop { width: 24px; height: 22px; min-width: 0; padding: 0; line-height: 1; font-size: 11px; }
+.jjk-tt-fold[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.jjk-tech-trackers, .jjk-tt-popup { container-type: inline-size; }
+@container (max-width: 260px) {
+  .jjk-tt-roster .jjk-tt-roster-row, .jjk-tt-units.jjk-tt-roster .jjk-tt-roster-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .jjk-tt-odds thead { display: none; }
+  .jjk-tt-odds, .jjk-tt-odds tbody { display: block; }
+  .jjk-tt-odds caption { display: block; width: 100%; }
+  .jjk-tt-odds tr { display: grid; gap: 1px; padding: 4px 0; border-bottom: 1px solid var(--jjk-edge, #443b45); }
+  .jjk-tt-odds td { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 6px; padding: 0 4px; border: 0; text-align: start; }
+  .jjk-tt-odds td::before { content: attr(data-label); color: var(--jjk-faint, #9d9186); font-size: 11px; }
+  .jjk-tt-odds td.jjk-num { text-align: start; }
+}
 @container (max-width: 420px) {
   .jjk-tt-odds.wide thead { display: none; }
   .jjk-tt-odds.wide caption { display: block; width: 100%; }
@@ -119,7 +140,6 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 }
 .jjk-tech-trackers .jjk-tt-use, .jjk5e-tracker-window .jjk-tt-use { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; justify-content: flex-start; gap: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; text-align: start; }
 .jjk-tt-use:disabled { opacity: .5; cursor: not-allowed; }
-.jjk5e-tracker-window { max-height: 85vh; }
 .jjk5e-tracker-window .window-content { padding: 10px; overflow-y: auto; min-height: 0; }
 .jjk5e-tracker-window .jjk-tt-popup { display: grid; gap: 8px; }
 
