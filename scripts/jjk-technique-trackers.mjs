@@ -570,7 +570,12 @@ export function bindTrackerSearch(app, content) {
     const input = bar.querySelector("input"), select = bar.querySelector("select");
     const clear = bar.querySelector("button"), count = bar.querySelector("span");
     const types = new Map(rows.map(row => [row.dataset.activation, row.dataset.when]).filter(([id, name]) => id && name));
-    for (const [id, name] of types) select.add(new Option(name, id));
+    for (const [id, name] of types) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = name;
+      select.add(option);
+    }
     select.hidden = types.size < 2;
     select.value = !select.hidden && types.has(prefs.kind) ? prefs.kind : "";
     input.value = prefs.query;
