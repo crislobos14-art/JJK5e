@@ -656,14 +656,14 @@ function apply(app, element) {
   const category = categoryOf(app, root, native);
   const actor = category === "module" ? null : native;
   if (!category) {
-    if(live.has(app)){stopWatch(app);stopParticles(root);inkTheme(root,false);root.classList.remove(ROOT,SURFACE,MOTION,"jjk-sealed-arrival");delete root.dataset.jjkSurface;delete root.dataset.jjkMotion;live.delete(app);}
+    if(live.has(app)){stopWatch(app);stopParticles(root);inkTheme(root,false);root.classList.remove(ROOT,SURFACE,MOTION,"jjk-compact","jjk-sealed-arrival");delete root.dataset.jjkSurface;delete root.dataset.jjkMotion;live.delete(app);}
     return;
   }
   const old = live.get(app);
   if (old && old !== root) {
     stopWatch(app);
     stopParticles(old);
-    old.classList.remove(ROOT, SURFACE, MOTION);
+    old.classList.remove(ROOT, SURFACE, MOTION, "jjk-compact");
   }
   live.set(app, root);
   const sealed = !!actor && (app.constructor.jjkSealedInk === true || selectedDesign(category) === "sealed");
@@ -673,6 +673,7 @@ function apply(app, element) {
   root.classList.toggle(SURFACE, surface);
   inkTheme(root, sealed || surface);
   root.dataset.jjkSurface = category;
+  root.classList.toggle("jjk-compact", (sealed || surface) && preference("sheetCompact") === true);
   const motion = preference("sheetMotion");
   root.classList.toggle(MOTION, (sealed || surface) && motion !== "off");
   root.dataset.jjkMotion = motion;
@@ -834,6 +835,11 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: String, default: "inherit",
     choices: { inherit: local("Use general setting", "Usar ajuste general"), default: "Default", sealed: "Sealed Ink" },
     onChange: refresh
+  });
+  game.settings.register(ID, "sheetCompact", {
+    name: local("Sealed Ink: compact layout", "Sealed Ink: modo compacto"),
+    hint: local("Tighter spacing in the workspace and combat tables on this device.", "Reduce el espacio entre filas de la ficha y tablas de combate en este dispositivo."),
+    scope: "client", config: true, type: Boolean, default: false, onChange: refresh
   });
   game.settings.register(ID, "sheetMotion", {
     name: local("Sealed Ink motion", "Animaciones Sealed Ink"),

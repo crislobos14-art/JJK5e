@@ -1,4 +1,11 @@
 # Changelog
+## 2.91.0 - Rendimiento de combate y modo compacto de Sealed Ink
+- Esta publicación reúne las mejoras previstas para 2.90 y 2.91. Agrupa los cambios de combate, fichas e invocaciones durante 50 ms para actualizar las ventanas afectadas en una sola pasada.
+- Las guías y tablas plegadas se construyen al abrirlas. La búsqueda reutiliza el texto normalizado y los paneles consultan actividades en memoria solo durante el dibujado.
+- En los ajustes del módulo, activa «Sealed Ink: modo compacto» para reducir el espacio entre filas en tu dispositivo. Se conserva el aspecto anterior por defecto.
+- Las ventanas de tablas mantienen las cabeceras y recuperan la posición al actualizar la misma pestaña. Mejoras de alineación, foco de teclado, ayudas de uso, avisos de EM insuficiente y movimiento reducido.
+- La guía y las tablas comparten una protección contra activaciones simultáneas de la misma habilidad. Se liberan los controles de teclado al plegar la guía y se omiten efectos suprimidos en las tablas afectadas.
+
 ## 2.89.0 - Guía de combate y paneles para las 81 técnicas
 - La guía de combate permite buscar por nombre, coste base o tipo de acción, ordenar favoritos y consultar las cinco últimas habilidades distintas de cada personaje.
 - La vista previa interactiva muestra el escalado y el coste de las actividades compatibles antes de usarlas. Desde la tabla puedes abrir una habilidad en la guía sin lanzarla.

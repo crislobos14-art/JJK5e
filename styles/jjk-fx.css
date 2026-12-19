@@ -314,3 +314,28 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-panel .jjk-tt-odds :is(th,td,td>div) { min-width:0; overflow-wrap:anywhere; }
 .jjk-tt-panel .jjk-tt-profile-link { display:block; max-width:100%; min-width:0; }
 .jjk-tt-panel .jjk-ttg-strip { overflow-wrap:anywhere; }
+
+/* Let the window handle vertical scrolling. Container queries keep narrow tables in card mode. */
+.jjk5e-tracker-window .jjk-tt-popup .jjk-tt-panel { overflow:visible; }
+.jjk5e-tracker-window .jjk-tt-zoom { z-index:5; }
+.jjk5e-tracker-window .jjk-tt-popup .jjk-tt-odds thead th,
+.jjk5e-tracker-window .jjk-tt-popup .jjk-ttg-head.pinned {
+  position:sticky; top:var(--tt-top,32px); z-index:2; background:var(--jjk-card,#211d26);
+  box-shadow:0 1px var(--tt-edge,#514757);
+}
+.jjk-tt :is(.jjk-tt-use,.jjk-tt-profile-link,.jjk-tt-guide-use) {
+  min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto;
+}
+.jjk-tt :is(button,summary,select,input):focus-visible { outline:2px solid var(--tt-accent,#d4bcff); outline-offset:1px; }
+.jjk-tt :is(.jjk-tt-use,.jjk-ttg-btn) { align-items:center; }
+.jjk-tt .jjk-ttg-row.jjk-short-ce .jjk-tt-guide-use {
+  border-inline-start:3px solid #f39d91; background:#c34b461a;
+}
+.jjk-tt .jjk-ttg-row.jjk-short-ce .jjk-tt-sub { color:#ffbdb3; }
+.jjk-tt [aria-busy="true"] { cursor:progress; opacity:.72; }
+.jjk-tt :is(.jjk-tt-sub,.jjk-num,.jjk-ttg-strip) { font-variant-numeric:tabular-nums; }
+.jjk-tt .jjk-tt-search { min-width:0; }
+.jjk-tt .jjk-tt-search :is(input,select) { min-width:0; }
+@media (prefers-reduced-motion:reduce) {
+  .jjk-tt *, .jjk-tt-zoom * { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}

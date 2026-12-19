@@ -25,7 +25,8 @@ export function sheetStats(actor) {
   const ab = actor?.getFlag?.(ID, "ceAbility") || "wis";
   return { level, prof, ceMod: mod(ab), con: mod("con") };
 }
-const liveEffect = (actor, test) => [...(actor?.effects ?? [])].find((e) => !e.disabled && test(e)) ?? null;
+const activeEffect = e => !e.disabled && !e.isSuppressed && e.active !== false && e.duration?.expired !== true;
+const liveEffect = (actor, test) => [...(actor?.effects ?? [])].find((e) => activeEffect(e) && test(e)) ?? null;
 const usesLeft = (item) => {
   const max = Number(item?.system?.uses?.max) || 0;
   return max > 0 ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : null;
@@ -44,7 +45,19 @@ const uses = (buttons) => { const b = buttons.filter(Boolean).join(""); return b
 
 /* ------------------------------------------------------------------ Pachinko Fever and Fa Jin (2.86.0) */
 /** The actor's activity with this id and its item, wherever it is (null when the actor lacks it). */
+// Only reuse lookups during a synchronous render. Clicks always consult the live document.
+const renderLookups = new WeakMap();
 export function findActivity(actor, id) {
+  const index = renderLookups.get(actor);
+  if (index) {
+    if (!index.ready) {
+      for (const item of actor.items ?? []) {
+        for (const a of item.system?.activities?.values?.() ?? []) if (a.id && !index.has(a.id)) index.set(a.id,a);
+      }
+      index.ready = true;
+    }
+    if (index.has(id)) return index.get(id);
+  }
   for (const item of actor?.items ?? []) {
     const activity = item.system?.activities?.get?.(id);
     if (activity) return activity;
@@ -55,7 +68,7 @@ export function findActivity(actor, id) {
 function useBtn(actor, def, id, icon, label, { disabled = false, hint = "" } = {}) {
   if (!actor?.isOwner || !findActivity(actor, id)) return "";
   return `<button type="button" class="jjk-tt-use" data-action="techTracker" data-tracker="${def.id}" data-op="use" data-arg="${esc(id)}"
-    ${disabled ? "disabled" : ""} ${hint ? `data-tooltip="${esc(hint)}"` : ""}><i class="fas ${icon}" aria-hidden="true"></i> ${esc(label)}</button>`;
+    ${disabled ? "disabled" : ""} data-tooltip="${esc(hint || label)}"><i class="fas ${icon}" aria-hidden="true"></i> ${esc(label)}</button>`;
 }
 const PACHINKO_EVENT_NAME = { transport: "Transport Gate", seat: "Seat Argument", squeeze: "Tight Squeeze", lastTrain: "Last Train" };
 const PACHINKO_ATTACKS = [["TXwXx9fXzICCIwJX", "fa-circle", ["Green Balls · 1 CE · +10 %", "Bolas verdes · 1 EM · +10 %"]],
@@ -90,7 +103,7 @@ function pachinkoPanel(actor, def, st) {
   const keep = pachinkoKeep(actor);
   const event = actor?.getFlag?.(ID, "pachinkoEvent") ?? null;
   const left = pachinkoRoundsLeft(event);
-  const jackpot = [...(actor?.effects ?? [])].some((e) => e.flags?.[ID]?.jackpot && !e.disabled);
+  const jackpot = [...(actor?.effects ?? [])].some((e) => e.flags?.[ID]?.jackpot && activeEffect(e));
   const eventName = event ? PACHINKO_EVENT_NAME[event.key] ?? event.key : "";
   const status = jackpot ? `<p class="jjk-tt-status gold"><i class="fas fa-crown" aria-hidden="true"></i> ${esc(L("JACKPOT active: CE refills, RCT each turn, you cannot drop below 1 HP.", "JACKPOT activo: la EM se rellena, TMI cada turno y no bajas de 1 PG."))}</p>`
     : event ? `<p class="jjk-tt-status"><i class="fas fa-train-subway" aria-hidden="true"></i> ${esc(L(`Event: ${eventName} · jackpot dice 3d${event.die}`, `Evento: ${eventName} · dados del jackpot 3d${event.die}`))} ·
@@ -165,7 +178,7 @@ export const AMBER_STAGES = [
 ];
 /** Current Amber Release stage effect and the rounds it has run (0 = not transformed). */
 export function amberState(actor) {
-  const effect = [...(actor?.effects ?? [])].filter((e) => !e.disabled && Number(e.flags?.[ID]?.amberStage) > 0)
+  const effect = [...(actor?.effects ?? [])].filter((e) => activeEffect(e) && Number(e.flags?.[ID]?.amberStage) > 0)
     .sort((a, b) => Number(b.flags[ID].amberStage) - Number(a.flags[ID].amberStage))[0];
   const stage = Number(effect?.flags?.[ID]?.amberStage) || 0;
   const rounds = Math.max(0, Math.min(4, Number(effect?.flags?.[ID]?.amberRounds) || 0));
@@ -474,7 +487,7 @@ const IDLE_ALTER = [["Sword Arms", 2, ["Unarmed strikes slash; light, finesse, m
   ["Wings", 4, ["60 ft fly; +2 AC while 15 ft away", "Vuelo 60 pies; +2 CA a 15 pies o más"], ["No Spike Hands, Sword Arms, Arm Shields or Long Arms", "Sin Spike Hands, Sword Arms, Arm Shields ni Long Arms"]]];
 function idlePanel(actor) {
   const s = sheetStats(actor);
-  const active = new Set([...(actor?.effects ?? [])].filter((e) => !e.disabled).map((e) => String(e.name ?? "")));
+  const active = new Set([...(actor?.effects ?? [])].filter(activeEffect).map((e) => String(e.name ?? "")));
   return table(L("Self-transfiguration alterations", "Alteraciones de autotransfiguración"), [L("Alteration", "Alteración"), L("CE", "EM"), L("Effect", "Efecto"), L("Cannot combine", "No combina")],
     IDLE_ALTER.map(([n, ce, text, no]) => ({ on: active.has(n), cells: [esc(n), String(ce), esc(L(...text).replace("4 × proficiency", `${4 * s.prof}`).replace("4 × competencia", `${4 * s.prof}`)), esc(L(...no))] })));
 }
@@ -516,7 +529,7 @@ export function techniqueGuide(actor) {
 function liveTechnique(actor) {
   const tech = mainTechnique(actor);
   const items = [...(actor.items ?? [])].filter(i => i.flags?.[ID]?.technique === tech);
-  const effects = [...(actor.effects ?? [])].filter(e => !e.disabled && !e.isSuppressed &&
+  const effects = [...(actor.effects ?? [])].filter(e => activeEffect(e) &&
     (e.flags?.[ID]?.technique === tech || items.some(i => i.uuid && (e.origin === i.uuid || e.origin?.startsWith(i.uuid+".")))));
   const lines = effects.map(e => [e.name,e.duration?.label].filter(Boolean).join(" · "));
   for (const i of items) {
@@ -675,5 +688,9 @@ export function hasTechniqueTable(actor) {
 export function techniquePanel(actor) {
   const tech=mainTechnique(actor);
   const fn = Object.hasOwn(TECHNIQUE_PANELS,tech) && TECHNIQUE_PANELS[tech];
-  return fn ? `<div class="jjk-tt-panel jjk-tt-${mainTechnique(actor).toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}${companions(actor)}</div>` : "";
+  if (!fn) return "";
+  renderLookups.set(actor, new Map());
+  try {
+    return `<div class="jjk-tt-panel jjk-tt-${tech.toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}${companions(actor)}</div>`;
+  } finally { renderLookups.delete(actor); }
 }
