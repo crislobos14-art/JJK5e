@@ -511,13 +511,35 @@ export function techniqueGuide(actor) {
   return `<ul class="jjk-tt-guide">${rows}</ul>`;
 }
 
+function liveTechnique(actor) {
+  const tech = mainTechnique(actor);
+  const items = [...(actor.items ?? [])].filter(i => i.flags?.[ID]?.technique === tech);
+  const effects = [...(actor.effects ?? [])].filter(e => !e.disabled && !e.isSuppressed &&
+    (e.flags?.[ID]?.technique === tech || items.some(i => i.uuid && (e.origin === i.uuid || e.origin?.startsWith(i.uuid+".")))));
+  const lines = effects.map(e => [e.name,e.duration?.label].filter(Boolean).join(" · "));
+  for (const i of items) {
+    const uses = i.system?.uses;
+    if (Number(uses?.max)>0) lines.push(i.name+" · "+(uses.value ?? Math.max(0,uses.max-(uses.spent??0)))+"/"+uses.max);
+  }
+  const heading = tech === "Dark and Light" ? L("Constructs and effects","Constructos y efectos") :
+    tech === "Limitless" ? L("Active techniques","Técnicas activas") : L("Manifestation","Manifestación");
+  return `<h4>${esc(heading)}</h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join("")}</ul>`+
+    (lines.length ? "" : `<p class="jjk-tt-sub">${L("No linked effects or uses recorded.","Sin efectos o usos vinculados registrados.")}</p>`);
+}
+function companions(actor) {
+  if (!actor?.isOwner || !["Ten Shadows","Vengeful Spirit Manipulation","Cursed Spirit Manipulation"].includes(mainTechnique(actor))) return "";
+  const rows = game.modules?.get?.(ID)?.api?.techniqueCompanions?.(actor) ?? [];
+  return rows.map(({name,img,hp,ce})=>`<div class="ttg-strip">${img ? `<img width="28" height="28" alt="" src="${esc(img)}">` : ""}<strong>${esc(name)}</strong>
+    ${hp ? esc(L("HP ","PV ")+hp.value+"/"+hp.max) : ""} ${ce ? esc(L("CE ","EM ")+ce.value+"/"+ce.max) : ""}</div>`).join("")+
+    `<button type="button" class="ttg-btn ttg-companions">${L("Manage summons","Gestionar invocaciones")}</button>`;
+}
 /** Tables keyed by technique; "" for a technique without one. */
-export const TECHNIQUE_PANELS = { "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,
+export const TECHNIQUE_PANELS = { "Dark and Light": liveTechnique, Limitless: liveTechnique, "Vengeful Spirit Manipulation": liveTechnique, "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,
   "Explosive Flesh": explosiveFleshPanel, "Straw Doll Technique": strawDollPanel, "Faceless God": facelessPanel, "G Warstaff": warstaffPanel,
   Fate: fatePanel, "Contractual Recreation": contractualPanel, "Illusive Mirage": mirageObjectPanel, "Love Rendezvous": lovePanel,
   "Tool Manipulation": toolPanel, "Dark Claw": darkClawPanel, "Cursed Spirit Manipulation": spiritPanel, "Disaster Tides": tidesPanel,
   "Ten Shadows": tenShadowsPanel, "Idle Transfiguration": idlePanel, Miracle: miraclePanel };
 export function techniquePanel(actor) {
   const fn = TECHNIQUE_PANELS[mainTechnique(actor)];
-  return fn ? `<div class="jjk-tt-panel jjk-tt-${mainTechnique(actor).toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}</div>` : "";
+  return fn ? `<div class="jjk-tt-panel jjk-tt-${mainTechnique(actor).toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}${companions(actor)}</div>` : "";
 }
