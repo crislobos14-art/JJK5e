@@ -87,18 +87,28 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-derived li { padding: 2px 6px; border: 1px solid var(--jjk-edge, #443b45); font-size: 11px; }
 
 /* 2.86: Pachinko Fever and Fa Jin tables (panel and pop-up) */
-.jjk-tt-panel { display: grid; gap: 6px; min-width: 0; }
-.jjk-tt-status { margin: 0; padding: 4px 6px; border-left: 3px solid var(--jjk-energy, #ad98ff); font-size: 12px; }
+.jjk-tt-panel { display: grid; gap: 6px; min-width: 0; max-width: 100%; overflow-x: auto; }
+.jjk-tt-status { margin: 0; min-width: 0; overflow-wrap: anywhere; padding: 4px 6px; border-left: 3px solid var(--jjk-energy, #ad98ff); font-size: 12px; }
 .jjk-tt-status.gold { border-left-color: var(--jjk-gold, #d4ad36); color: var(--jjk-gold, #d4ad36); }
 .jjk-tt-odds { width: 100%; margin: 0; border-collapse: collapse; table-layout: auto; font-size: 12px; }
 .jjk-tt-odds caption { padding: 2px 0; text-align: start; font: 700 11px/1.2 var(--jjk-display, "Arial Narrow", sans-serif); letter-spacing: .04em; color: var(--jjk-muted, #b1a69a); }
-.jjk-tt-odds th, .jjk-tt-odds td { padding: 2px 6px; border-bottom: 1px solid var(--jjk-edge, #443b45); text-align: start; white-space: nowrap; }
+.jjk-tt-odds th, .jjk-tt-odds td { padding: 2px 6px; border-bottom: 1px solid var(--jjk-edge, #443b45); text-align: start; vertical-align: top; white-space: normal; }
 .jjk-tt-odds th { font-weight: 700; color: var(--jjk-faint, #9d9186); background: transparent; }
-.jjk-tt-odds td.jjk-num { text-align: end; font-size: 13px; }
+.jjk-tt-odds td.jjk-num { text-align: end; font-size: 13px; white-space: nowrap; }
+.jjk-tt-odds td.nw, .jjk-tt-odds th { white-space: nowrap; }
 .jjk-tt-odds tr.on td { background: color-mix(in srgb, var(--jjk-energy, #ad98ff) 16%, transparent); }
-.jjk-tt-odds td:nth-child(2) { white-space: normal; }
+.jjk-tt-status.warn { border-left-color: var(--jjk-seal, #ce1032); color: var(--jjk-seal-2, #ed4560); }
+.jjk-tt-odds tr.off td { opacity: .55; }
+.jjk-tt h4 .jjk-tt-pop, .jjk-tt-guide-box summary .jjk-tt-pop { width: 24px; height: 22px; min-width: 0; padding: 0; margin-inline-start: 6px; line-height: 1; vertical-align: middle; font-size: 11px; }
+.jjk-tt-guide-box summary { cursor: pointer; font: 700 12px/1.6 var(--jjk-display, "Arial Narrow", sans-serif); letter-spacing: .05em; }
+.jjk-tt-guide { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.jjk-tt-guide ul { display: grid; gap: 2px; margin: 2px 0 0; padding: 0; list-style: none; }
+.jjk-tt-guide-item > strong { font-size: 12px; }
+.jjk-tech-trackers .jjk-tt-guide-use, .jjk5e-tracker-window .jjk-tt-guide-use { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; min-height: 24px; padding: 2px 8px; font-size: 12px; text-align: start; }
+.jjk-tt-guide-use > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.jjk-tt-guide-use .jjk-tt-sub { flex: none; }
 .jjk-tt-uses { display: flex; flex-wrap: wrap; gap: 4px; }
-.jjk-tt-use { flex: 1 1 180px; justify-content: flex-start; gap: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; text-align: start; }
+.jjk-tech-trackers .jjk-tt-use, .jjk5e-tracker-window .jjk-tt-use { flex: 1 1 180px; justify-content: flex-start; gap: 6px; min-height: 26px; padding: 2px 8px; font-size: 12px; text-align: start; }
 .jjk-tt-use:disabled { opacity: .5; cursor: not-allowed; }
 .jjk5e-tracker-window .window-content { padding: 10px; overflow-y: auto; }
 .jjk5e-tracker-window .jjk-tt-popup { display: grid; gap: 8px; }

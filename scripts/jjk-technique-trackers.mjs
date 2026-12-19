@@ -10,8 +10,9 @@
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
-import { vocalCordsMax, pachinkoBonus, pachinkoEventOdds, pachinkoMultiplierOdds, pachinkoJackpotOdds, PACHINKO_BET,
-  PACHINKO_MULTIPLIER } from "./jjk5e-technique-passives.mjs";
+import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
+import { panelExtra, findActivity, mainTechnique, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
+export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
 const FLAG = "techTrackers";
@@ -27,7 +28,8 @@ export function stats(actor) {
   const ab = actor?.getFlag?.(ID, "ceAbility") || "wis";
   const ceMod = Number(sys.abilities?.[ab]?.mod) || 0;
   const hpMax = Number(sys.attributes?.hp?.max) || 0;
-  return { level, prof, ceMod, hpMax };
+  const con = Number(sys.abilities?.con?.mod) || 0;
+  return { level, prof, ceMod, hpMax, con };
 }
 const hasItem = (actor, re) => !!actor?.items?.some?.((i) => re.test(String(i.flags?.[ID]?.originalName ?? i.name ?? "")));
 
@@ -76,6 +78,12 @@ export const TRACKERS = {
       "Empieza al lanzarlo. Al empezar tu turno el muro avanza 50 pies y pierde 50 pies de alto y 1d10 de daño."]
   }],
   "Blood Manipulation": [{
+    id: "bags", kind: "count", label: ["Blood in Blood Bags (HP)", "Sangre en bolsas (PG)"], requires: /^Blood Constructs$/i,
+    max: (s, a) => Math.max(0, Number(a?.system?.abilities?.con?.mod) || 0) * s.prof,
+    derived: (n, s) => [L(`Bags: up to ${Math.max(0, Number(s.con) || 0)}`, `Bolsas: hasta ${Math.max(0, Number(s.con) || 0)}`)],
+    hint: ["During a long rest, $100 and up to your proficiency bonus in HP fill one bag (one per CON modifier, 5 days without a fridge). Spend −1 per HP a Blood Technique takes from a bag.",
+      "Durante un descanso largo, $100 y hasta tu bonificador de competencia en PG llenan una bolsa (una por modificador de CON, 5 días sin nevera). Gasta −1 por cada PG que una técnica tome de la bolsa."]
+  }, {
     id: "constructs", kind: "units", label: ["Blood constructs", "Constructos de sangre"], requires: /Blood Constructs/i, limit: 20,
     unitName: ["Construct", "Constructo"],
     hint: ["Each Blood Constructs use adds one with HP equal to your level × CE spent. At 0 HP it breaks.",
@@ -434,118 +442,6 @@ function trackerBody(actor, def, opts = {}) {
   return "";
 }
 
-/* ------------------------------------------------------------------ 2.86: Pachinko Fever and Fa Jin tables */
-const pct = (p) => `${Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100)} %`;
-/** The actor's activity with this id and its item, wherever it is (null when the actor lacks it). */
-export function findActivity(actor, id) {
-  for (const item of actor?.items ?? []) {
-    const activity = item.system?.activities?.get?.(id);
-    if (activity) return activity;
-  }
-  return null;
-}
-/** A labelled button that uses one of the actor's activities; "" when the actor does not have it. */
-function useBtn(actor, def, id, icon, label, { disabled = false, hint = "" } = {}) {
-  if (!actor?.isOwner || !findActivity(actor, id)) return "";
-  return `<button type="button" class="jjk-tt-use" data-action="techTracker" data-tracker="${def.id}" data-op="use" data-arg="${esc(id)}"
-    ${disabled ? "disabled" : ""} ${hint ? `data-tooltip="${esc(hint)}"` : ""}><i class="fas ${icon}" aria-hidden="true"></i> ${esc(label)}</button>`;
-}
-const PACHINKO_EVENT_NAME = { transport: "Transport Gate", seat: "Seat Argument", squeeze: "Tight Squeeze", lastTrain: "Last Train" };
-const PACHINKO_ATTACKS = [["TXwXx9fXzICCIwJX", "fa-circle", ["Green Balls · 1 CE · +10 %", "Bolas verdes · 1 EM · +10 %"]],
-  ["2YBYxZ5VY36SuFOh", "fa-grip-lines-vertical", ["Red Rod · 3 CE · +25 %", "Vara roja · 3 EM · +25 %"]],
-  ["9tZPXV2hWCQnKAV3", "fa-train-subway", ["Golden Train Door · 4 CE · +50 %", "Puerta del tren dorado · 4 EM · +50 %"]]];
-const hasNamed = (actor, re) => hasItem(actor, re);
-/** Rounds the running event still lasts (0 = the multiplier can be rolled), or null without an event. */
-export function pachinkoRoundsLeft(event, combat = game.combat, worldTime = game.time?.worldTime) {
-  if (!event?.rounds) return null;
-  const rounds = Number(event.rounds) || 0;
-  if (event.combat && combat?.started && combat.id === event.combat) {
-    const left = rounds - ((Number(combat.round) || 0) - (Number(event.round) || 0));
-    return left < 0 || (left === 0 && (Number(combat.turn) || 0) >= (Number(event.turn) || 0)) ? 0 : Math.max(1, left);
-  }
-  return Math.max(0, Math.ceil(((Number(event.time) || 0) + 6 * rounds - (Number(worldTime) || 0)) / 6));
-}
-/** Dice kept-highest on the bet and the multiplier: On a Roll after a jackpot (2), Luckiest Sorcerer Alive (3). */
-export function pachinkoKeep(actor) {
-  const onARoll = !!actor?.getFlag?.(ID, "pachinkoOnARoll") && hasNamed(actor, /^On a Roll$/i);
-  const choice = actor?.getFlag?.(ID, "pachinkoChoice");
-  const luckiest = stats(actor).level >= 18 && hasNamed(actor, /^Luckiest Sorcerer Alive$/i);
-  return { bet: onARoll && choice !== "multiplier" ? 2 : 1, multiplier: luckiest ? 3 : onARoll ? 2 : 1 };
-}
-const gambleItem = (actor) => actor?.items?.find?.((i) => i.flags?.[ID]?.technique === "Pachinko Fever" && i.flags?.[ID]?.domainActivity);
-/** Free Idle Death Gamble expansions left (its item uses: 1 per long rest, +1 from a jackpot). */
-export function freeExpansionsLeft(actor) {
-  const uses = gambleItem(actor)?.system?.uses;
-  const max = Number(uses?.max) || 0;
-  return max > 0 ? Math.max(0, max - (Number(uses.spent) || 0)) : 0;
-}
-function pachinkoPanel(actor, def, st) {
-  const bonus = pachinkoBonus(st.value);
-  const keep = pachinkoKeep(actor);
-  const event = actor?.getFlag?.(ID, "pachinkoEvent") ?? null;
-  const left = pachinkoRoundsLeft(event);
-  const jackpot = [...(actor?.effects ?? [])].some((e) => e.flags?.[ID]?.jackpot && !e.disabled);
-  const eventName = event ? PACHINKO_EVENT_NAME[event.key] ?? event.key : "";
-  const status = jackpot ? `<p class="jjk-tt-status gold"><i class="fas fa-crown" aria-hidden="true"></i> ${esc(L("JACKPOT active: CE refills, RCT each turn, you cannot drop below 1 HP.", "JACKPOT activo: la EM se rellena, TMI cada turno y no bajas de 1 PG."))}</p>`
-    : event ? `<p class="jjk-tt-status"><i class="fas fa-train-subway" aria-hidden="true"></i> ${esc(L(`Event: ${eventName} · jackpot dice 3d${event.die}`, `Evento: ${eventName} · dados del jackpot 3d${event.die}`))} ·
-        <strong>${esc(left ? L(`${left} round(s) left`, `quedan ${left} asalto(s)`) : L("ended: roll the multiplier", "terminado: tira el multiplicador"))}</strong></p>`
-    : `<p class="jjk-tt-status">${esc(L("No event running: build expectation, then place your bet (bonus action).", "Sin evento: acumula expectativa y luego apuesta (acción adicional)."))}</p>`;
-  const advantage = (k) => (k === 3 ? L(" (best of 3d20)", " (mejor de 3d20)") : k === 2 ? L(" (advantage)", " (ventaja)") : "");
-  const events = pachinkoEventOdds(bonus, keep.bet).map((r) => `<tr class="${event?.key === r.key ? "on" : ""}"><td>${r.range}</td><td>${esc(PACHINKO_EVENT_NAME[r.key])}</td>
-      <td>3d${r.die}</td><td class="jjk-num">${pct(r.chance)}</td><td class="jjk-num">${pct(pachinkoJackpotOdds(r.die, bonus, keep.multiplier))}</td></tr>`).join("");
-  const mults = pachinkoMultiplierOdds(bonus, keep.multiplier).map((r) => `<tr><td>${r.range}</td>
-      <td>${r.rainbow ? esc(L("Rainbow: automatic jackpot", "Arcoíris: jackpot automático")) : `×${r.multiplier} ${esc(L(`(${r.multiplier} re-rolls)`, `(${r.multiplier} repeticiones)`))}`}</td>
-      <td class="jjk-num">${pct(r.chance)}</td></tr>`).join("");
-  const free = freeExpansionsLeft(actor);
-  const gamble = gambleItem(actor);
-  const domain = gamble ? useBtn(actor, def, gamble.flags[ID].domainActivity, "fa-dungeon",
-    free ? L(`Expand domain · free (${free})`, `Expandir dominio · gratis (${free})`) : L("Expand domain · 20 CE", "Expandir dominio · 20 EM"),
-    { hint: L("Free once per long rest (and once more after a jackpot); then 20 CE.", "Gratis una vez por descanso largo (y otra tras un jackpot); después 20 EM.") }) : "";
-  const ops = actor?.isOwner ? `<div class="jjk-tt-uses">${domain}
-      ${PACHINKO_ATTACKS.map(([id, icon, label]) => useBtn(actor, def, id, icon, L(...label))).join("")}
-      ${useBtn(actor, def, PACHINKO_BET, "fa-dice-d20", L(`Bet: d20 + ${bonus}`, `Apostar: d20 + ${bonus}`), { disabled: !!event })}
-      ${[...PACHINKO_MULTIPLIER].map((id) => useBtn(actor, def, id, "fa-xmark", L(`Multiplier: d20 + ${bonus}`, `Multiplicador: d20 + ${bonus}`),
-        { disabled: !event, hint: L("When the event ends. The jackpot dice are re-rolled for you.", "Cuando termine el evento. Los dados del jackpot se repiten solos.") })).find(Boolean) ?? ""}</div>` : "";
-  return `<div class="jjk-tt-panel jjk-tt-pachinko">${status}
-    <p class="jjk-tt-sub">${esc(L(`Bonus +${bonus} (1 per 10 %, max +19)`, `Bonificador +${bonus} (1 por cada 10 %, máx. +19)`))}</p>
-    <table class="jjk-tt-odds"><caption>${esc(L(`Bet: d20 + ${bonus}${advantage(keep.bet)}`, `Apuesta: d20 + ${bonus}${advantage(keep.bet)}`))}</caption>
-      <thead><tr><th>${esc(L("Roll", "Tirada"))}</th><th>${esc(L("Event", "Evento"))}</th><th>${esc(L("Dice", "Dados"))}</th><th>${esc(L("Chance", "Prob."))}</th><th>${esc(L("Jackpot", "Jackpot"))}</th></tr></thead>
-      <tbody>${events}</tbody></table>
-    <table class="jjk-tt-odds"><caption>${esc(L(`Multiplier at the end of the event (d10 rounds): d20 + ${bonus}${advantage(keep.multiplier)}`, `Multiplicador al terminar el evento (d10 asaltos): d20 + ${bonus}${advantage(keep.multiplier)}`))}</caption>
-      <thead><tr><th>${esc(L("Roll", "Tirada"))}</th><th>${esc(L("Result", "Resultado"))}</th><th>${esc(L("Chance", "Prob."))}</th></tr></thead>
-      <tbody>${mults}</tbody></table>
-    <p class="hint">${esc(L("Jackpot = triples on the 3 dice. The Jackpot column assumes your current expectation when the multiplier is rolled.",
-      "Jackpot = triples en los 3 dados. La columna Jackpot supone tu expectativa actual al tirar el multiplicador."))}</p>${ops}</div>`;
-}
-const JIN = { gain: "cbOplIjiLd2Rj3Iu", attack: "7Q6eriB8SlAkXxjM", damage: "KFjbrbzT5i4VEov2", speed: "aQlY9v16dDN0jPM5",
-  move: "uYNLpYVeMNEcRGOe", cone: "fZFMhutSZEES7qco", line: "5bGgr3ZlxuYKmqhs", give: "gg6Cm5uMOgzvt7fn" };
-function jinPanel(actor, def, st) {
-  const n = st.value, cap = def.perUse?.(st.s) ?? st.s.prof;
-  const maxed = n >= 3 && hasNamed(actor, /^Maximize Potential Energy$/i);
-  const fist = findActivity(actor, JIN.cone) ? `<table class="jjk-tt-odds"><caption>${esc(L(`Fist of Explosive Power with ${Math.max(1, n)} charge(s) (3 CE, action)`, `Fist of Explosive Power con ${Math.max(1, n)} carga(s) (3 EM, acción)`))}</caption>
-      <thead><tr><th>${esc(L("Weapon", "Arma"))}</th><th>${esc(L("Area", "Área"))}</th><th>${esc(L("Save", "Salvación"))}</th><th>${esc(L("Damage", "Daño"))}</th></tr></thead>
-      <tbody><tr><td>${esc(L("Unarmed / bludgeoning", "Desarmado / contundente"))}</td><td>${esc(L(`${maxed ? 45 : 15}-ft cone`, `Cono de ${maxed ? 45 : 15} pies`))}</td><td>${esc(L("CON (prone)", "CON (derribado)"))}</td><td class="jjk-num">${2 * Math.max(1, n)}d6${maxed ? esc(L(" thunder", " trueno")) : ""}</td></tr>
-      <tr><td>${esc(L("Slashing / piercing", "Cortante / perforante"))}</td><td>${esc(L(`${maxed ? 60 : 30}-ft line`, `Línea de ${maxed ? 60 : 30} pies`))}</td><td>DEX</td><td class="jjk-num">${2 * Math.max(1, n)}d10${maxed ? esc(L(" thunder", " trueno")) : ""}</td></tr></tbody></table>` : "";
-  const ops = actor?.isOwner ? `<div class="jjk-tt-uses">
-      ${useBtn(actor, def, JIN.gain, "fa-bolt", L("Gain 1 (1 CE or forgo movement)", "Ganar 1 (1 EM o renunciar al movimiento)"), { disabled: n >= st.max })}
-      ${useBtn(actor, def, JIN.attack, "fa-crosshairs", L(`Spend: +2 to hit each (up to ${cap})`, `Gastar: +2 al ataque cada una (hasta ${cap})`), { disabled: !n })}
-      ${useBtn(actor, def, JIN.damage, "fa-burst", L(`Spend: +1 damage die each (up to ${cap})`, `Gastar: +1 dado de daño cada una (hasta ${cap})`), { disabled: !n })}
-      ${useBtn(actor, def, JIN.speed, "fa-person-running", L("Spend 1: +10 ft speed, triple jump", "Gastar 1: +10 pies de velocidad, salto triple"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.move, "fa-wind", L("Reaction: move 10 ft per charge", "Reacción: moverte 10 pies por carga"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.cone, "fa-hand-fist", L("Fist: cone (CON)", "Puño: cono (CON)"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.line, "fa-hand-fist", L("Fist: line (DEX)", "Puño: línea (DEX)"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.give, "fa-hand-holding", L("Give charges by touch", "Dar cargas por toque"))}</div>` : "";
-  return `<div class="jjk-tt-panel jjk-tt-jin">
-    <p class="jjk-tt-status">${esc(L(`${n} of ${st.max} charges · declare up to ${cap} before an attack (wasted if it misses) · a missed melee attack gains one · all lost on a long rest.`,
-      `${n} de ${st.max} cargas · declara hasta ${cap} antes de atacar (se pierden si falla) · fallar un ataque cuerpo a cuerpo da una · se pierden todas al descansar.`))}</p>
-    ${fist}${ops}</div>`;
-}
-function panelExtra(actor, def, st) {
-  if (def.panel === "pachinko") return pachinkoPanel(actor, def, st);
-  if (def.panel === "jin") return jinPanel(actor, def, st);
-  return "";
-}
-
 /* ------------------------------------------------------------------ 2.86: pop-up table for one tracker */
 let TrackerWindow = null;
 const windowId = (actor, id) => `jjk5e-tracker-${actor?.id}-${id}`;
@@ -565,10 +461,16 @@ function trackerWindowClass() {
       this.actor = actor; this.trackerId = trackerId;
     }
     get title() {
+      if (VIEWS[this.trackerId]) return `${this.actor?.name ?? ""} — ${viewTitle(this.actor, this.trackerId)}`;
       const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
       return `${this.actor?.name ?? ""} — ${def ? L(...def.label) : "JJK 5e"}`;
     }
     async _renderHTML() {
+      if (VIEWS[this.trackerId]) {
+        const body = VIEWS[this.trackerId](this.actor);
+        return body ? `<section class="jjk-tt jjk-tt-popup" data-tracker="${this.trackerId}">${body}</section>`
+          : `<p class="jjk-tt-empty">${esc(L("This character no longer has this technique.", "Este personaje ya no tiene esta técnica."))}</p>`;
+      }
       const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
       if (!def) return `<p class="jjk-tt-empty">${esc(L("This character no longer has this resource.", "Este personaje ya no tiene este recurso."))}</p>`;
       return `<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}">${trackerBody(this.actor, def, { popup: true })}
@@ -581,7 +483,8 @@ function trackerWindowClass() {
 }
 /** Open (or bring forward) the pop-up table of one tracker. `auto` respects a window the user closed this session. */
 export function openTrackerWindow(actor, trackerId, { auto = false } = {}) {
-  if (!actor || !trackersFor(actor).some((d) => d.id === trackerId && d.panel)) return null;
+  if (!actor) return null;
+  if (VIEWS[trackerId] ? !VIEWS[trackerId](actor) : !trackersFor(actor).some((d) => d.id === trackerId && d.panel)) return null;
   const id = windowId(actor, trackerId);
   const open = foundry.applications?.instances?.get?.(id);
   if (open) { open.render({ force: !auto }); if (!auto) open.bringToFront?.(); return open; }
@@ -607,14 +510,32 @@ const popupWanted = (actor) => {
 /** The panel section for the actor's technique, or "" when it has no tracked resource (pure, tested). */
 export function panelSection(actor) {
   const defs = trackersFor(actor);
-  if (!defs.length) return "";
-  return `<fieldset class="jjk-tech-trackers"><legend>${esc(techniqueOf(actor))}</legend>
+  // 2.86: a technique table (Amber, Blood, Deadly Sentencing) and the quick guide of every technique.
+  const table = techniquePanel(actor), guide = techniqueGuide(actor);
+  if (!defs.length && !table && !guide) return "";
+  const pop = (id) => (actor?.isOwner ? `<button type="button" class="jjk-tt-pop" data-action="techTracker" data-tracker="${id}" data-op="window"
+    aria-label="${esc(L("Open the table", "Abrir la tabla"))}" data-tooltip="${esc(L("Open the table", "Abrir la tabla"))}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></button>` : "");
+  return `<fieldset class="jjk-tech-trackers"><legend>${esc(techniqueOf(actor) ?? mainTechnique(actor))}</legend>
+    ${table ? `<section class="jjk-tt" data-tracker="panel"><h4>${esc(L("Technique table", "Tabla de la técnica"))} ${pop("panel")}</h4>${table}</section>` : ""}
     ${defs.map((def) => `<section class="jjk-tt" data-tracker="${def.id}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def)}
-      ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}</fieldset>`;
+      ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}
+    ${guide ? `<details class="jjk-tt jjk-tt-guide-box" data-tracker="guide"><summary>${esc(L("Quick guide: every use of the technique", "Guía rápida: todos los usos de la técnica"))} ${pop("guide")}</summary>${guide}</details>` : ""}</fieldset>`;
 }
+/** Pseudo-trackers with a pop-up: the technique table and the quick guide. */
+const VIEWS = { panel: (a) => techniquePanel(a), guide: (a) => techniqueGuide(a) };
+const viewTitle = (actor, id) => (id === "guide" ? L(`Guide: ${mainTechnique(actor)}`, `Guía: ${mainTechnique(actor)}`) : String(mainTechnique(actor) ?? "JJK 5e"));
 
 /** Panel action: data-tracker, data-op and data-arg on the clicked control. */
 export async function act(actor, dataset = {}) {
+  if (VIEWS[dataset.tracker]) {
+    if (!actor?.isOwner) return false;
+    if (dataset.op === "window") return !!openTrackerWindow(actor, dataset.tracker);
+    if (dataset.op !== "use") return false;
+    const activity = findActivity(actor, dataset.arg);
+    if (!activity) return false;
+    await activity.use?.({});
+    return true;
+  }
   const def = trackersFor(actor).find((d) => d.id === dataset.tracker);
   if (!def || !actor?.isOwner) return false;
   if (dataset.op === "window") return !!openTrackerWindow(actor, def.id);
@@ -1143,7 +1064,7 @@ Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
-    isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow };
+    isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
     const tokens = aimedTokens();
@@ -1187,6 +1108,11 @@ Hooks.once("ready", () => {
     if (jin && usesItem(actor, jin) === item && foundry.utils.hasProperty(changes ?? {}, "system.uses.spent") && popupWanted(actor)) openTrackerWindow(actor, "jin", { auto: true });
   });
   for (const hook of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.parent?.documentName === "Actor") refreshWindows(effect.parent); });
+  // Mythical Beast Amber: the stage table opens itself when the transformation starts or moves up a stage.
+  Hooks.on("createActiveEffect", (effect) => {
+    const actor = effect?.parent;
+    if (actor?.documentName === "Actor" && Number(effect.flags?.[ID]?.amberStage) > 0 && popupWanted(actor)) openTrackerWindow(actor, "panel", { auto: true });
+  });
   Hooks.on("updateCombat", (combat) => { for (const c of combat?.combatants ?? []) refreshWindows(c.actor); });
   Hooks.on("updateItem", (item, changes) => {
     const actor = item?.parent;

@@ -83,7 +83,8 @@ test("Catalog simulation at 1/3/6/11/18/20 evaluates every spell and every base 
      }
    }
  }
- assert.ok(count>=808*6);
+ // 2.86.0 removed two dead "Free expansion" entries (Idle Death Gamble, Horizon of Captivating Skhanda): the free use is now on Expand Domain.
+ assert.ok(count>=807*6);
 });
 test("Summon upkeep accepts a turn once, including when its engine is reloaded",async()=>{
  const {createSummonEngine}=await import("../scripts/jjk5e-summon-engine.mjs");

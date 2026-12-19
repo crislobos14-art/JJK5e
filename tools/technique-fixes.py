@@ -2067,10 +2067,12 @@ def disaster_tides(S):
     mark(t)
 
     d = S.get("Domain Expansion: Horizon of Captivating Skhanda")
-    fr = d["system"]["activities"]["PL6dqN3e7hSY5JKm"]
-    fr["name"] = "Free expansion (2 per long rest)"
     d["system"]["uses"] = {"max": "2", "spent": 0, "recovery": [{"period": "lr", "type": "recoverAll"}]}
-    fr["consumption"] = {"targets": [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}], "scaling": {"allowed": False}}
+    # 2.86: the free uses are counted on Expand Domain itself (flags.jjk5e.freeDomainUses), see pachinko_panels.
+    if "PL6dqN3e7hSY5JKm" in d["system"]["activities"]:
+        fr = d["system"]["activities"]["PL6dqN3e7hSY5JKm"]
+        fr["name"] = "Free expansion (2 per long rest)"
+        fr["consumption"] = {"targets": [{"type": "itemUses", "target": "", "value": "1", "scaling": {}}], "scaling": {"allowed": False}}
     sw = act(d, "swarm", "utility", "Death Swarm (X CE by shikigami)", "action", range={"value": "120", "units": "ft", "override": True},
              target=SELF)
     cost(d, sw, 1, 1, "12")
@@ -9623,6 +9625,12 @@ def pachinko_panels(S):
             "automatic jackpot. Jackpot: CE refills and RCT heals at the start of each turn, minimum 1 HP, one free use of the domain "
             "back, and the domain ends without Technique Burnout.")
     mark(d)
+
+    # Disaster Tides had the same dead entry: its domain is free twice per long rest.
+    sk = S.get("Domain Expansion: Horizon of Captivating Skhanda")
+    sk["flags"]["jjk5e"]["freeDomainUses"] = True
+    sk["system"]["activities"].pop("PL6dqN3e7hSY5JKm", None)
+    sk["system"]["activities"]["aJSJ7qoeHXBkDKzX"]["name"] = "Expand Domain (free twice per long rest, then 20 CE)"
 
 
 TECHNIQUES["_pachinko-panels"] = pachinko_panels

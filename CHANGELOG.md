@@ -1,5 +1,5 @@
 # Changelog
-## 2.86.0 - Tablas de Pachinko Fever y Fa Jin
+## 2.86.0 - Tablas de técnica
 - **Pachinko Fever**: la Expectativa del panel JJK muestra una tabla con el bonificador actual, la probabilidad de cada evento de la apuesta (Transport Gate, Seat Argument, Tight Squeeze y Last Train, con sus dados de jackpot), la de cada multiplicador y la probabilidad de jackpot de cada evento. Tiene en cuenta On a Roll y Luckiest Sorcerer Alive.
 - La tabla muestra el evento en curso, los asaltos que le quedan o el aviso para tirar el multiplicador, y si el JACKPOT está activo.
 - Botones rápidos: expandir el dominio, los tres ataques Pachinko, Apostar (bloqueado durante un evento) y Multiplicador (activo cuando hay un evento).
@@ -8,6 +8,13 @@
 - **Fa Jin**: el contador de cargas de Jin lee y escribe los usos de Store and Release, los mismos que gastan Instantaneous Movement y Fist of Explosive Power. Antes eran dos contadores distintos. Los valores antiguos se trasladan al cargar el mundo.
 - La tabla de Jin muestra las cargas, el límite por ataque, el daño de Fist of Explosive Power con las cargas actuales (cono y línea, con Maximize Potential Energy) y botones para ganar y gastar cargas.
 - Ventana emergente: el botón de cada tabla la abre aparte. Se abre sola la primera vez que cambia la Expectativa o las cargas de Jin. Ajuste de cliente «Tablas emergentes», activo por defecto.
+- **Tablas de técnica** en el panel JJK (y en ventana emergente con su botón), cada una con los datos y botones de su técnica:
+  - **Mythical Beast Amber**: dados de Electric Energy según nivel, límite de cargas positivas, etapa actual de Amber Release con rondas hasta la siguiente y hasta la muerte, tabla de las 5 etapas (características, velocidad, acciones extra, lo que gana el cuerpo, CD y agotamiento al desactivar) y botones de Release, Acelerar, Loud Blast, Cursed Beam, Desactivar de la etapa actual, Supresión y rayo de descarga. Se abre sola al empezar la transformación o subir de etapa.
+  - **Blood Manipulation**: técnicas de sangre conocidas (3/5/7) con coste en EM y PG, uso, efecto, mejora de Convergence y de EM extra; estado de Convergence cargada; Flowing Red Scale activo; botones de cada técnica, constructo, cargar Convergence, Flowing Red Scale y Piercing Blood. Nuevo contador «Sangre en bolsas (PG)».
+  - **Deadly Sentencing**: expansiones gratis restantes, tabla de pruebas con la probabilidad de cada veredicto (con Better Evidence), condenas, formas del mazo con daño normal, agrandado y golpe en área, y botones de dominio, juicio, pruebas, Espada del Verdugo, mazo y golpe.
+  - Tablas del manual calculadas para el personaje: Explosive Flesh (coste en PG y daño), Straw Doll (Resonance), Faceless God (corrupción hasta tu límite), G Warstaff (segundos de previsión), Fate (destinos por nivel), Contractual Recreation, Illusive Mirage, Love Rendezvous, Tool Manipulation, Dark Claw, Cursed Spirit Manipulation (Uzumaki), Disaster Tides (Death Swarm y dominio gratis), Ten Shadows, Idle Transfiguration (alteraciones) y Miracle.
+- **Guía rápida** para todas las técnicas: cada uso de la técnica agrupado por rasgo y nivel, con su tipo de acción y coste en EM, y un botón para usarlo.
+- **Disaster Tides**: Horizon of Captivating Skhanda tenía el mismo fallo que Idle Death Gamble. Ahora Expand Domain cuenta las 2 expansiones gratis por descanso largo y se quita la entrada aparte.
 - Prueba en Foundry en vivo pendiente.
 ## 2.85.0 - Puente con BG3 Inspired HUD
 - En Foundry 14 con D&D 5e 6, BG3 Inspired HUD 0.8.0 desactiva dos funciones propias: sus botones de ventaja y desventaja dejan de afectar las tiradas, y sus filtros de acción adicional y reacción dejan de marcarse como usados. JJK5e las vuelve a hacer funcionar mientras el HUD tenga su camino desactivado.
