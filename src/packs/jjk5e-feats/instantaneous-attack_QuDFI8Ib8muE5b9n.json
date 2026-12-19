@@ -37,7 +37,9 @@
    "forTechniques": [
     "New Shadow Style"
    ],
-   "rev": "bcc34c6c6d"
+   "rev": "dd239ebaf3",
+   "automationNotes": "Once per round after activating Simple Domain, make a melee attack against a creature that enters it.",
+   "automation": "manual"
   }
  },
  "folder": "gFod6wGzEy6UctqC",

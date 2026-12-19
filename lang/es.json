@@ -980,7 +980,8 @@
       "Profane": "{need} Puntos Profanos (te quedan {have})",
       "OnePact": "Solo un Pacto Celestial por criatura",
       "NoCE": "Restricción Celestial: sin energía maldita",
-      "NeedPhysiology": "Fisiología maldita (se despierta en lugar de la RCT)"
+      "NeedPhysiology": "Fisiología maldita (se despierta en lugar de la RCT)",
+      "ManualHP": "{item} aumenta los puntos de golpe máximos, pero el máximo de este personaje está escrito a mano ({max}) y dnd5e ignora el bonificador. Vacía el máximo en la configuración de puntos de golpe para que se calcule según la clase."
     },
     "Group": {
       "focus": "Concentrado (Focus)",

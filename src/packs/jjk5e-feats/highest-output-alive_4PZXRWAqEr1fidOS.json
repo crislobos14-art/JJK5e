@@ -37,7 +37,9 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "6cf946fdec"
+   "rev": "df07784aae",
+   "automationNotes": "Spend extra CE up to your proficiency bonus where a feature allows extra CE; once per turn ignore one Maximum Output requirement.",
+   "automation": "manual"
   }
  },
  "folder": "21KhImE6dWZGP2gJ",

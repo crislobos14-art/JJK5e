@@ -30,14 +30,16 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "rev": "5fd80d5123",
+   "rev": "f09e43ad49",
    "prereq": {
     "techniques": [
      [
       "Cursed Corpse Creation"
      ]
     ]
-   }
+   },
+   "automationNotes": "Downtime: cursed cores and bodies cost a third of the cost or time.",
+   "automation": "manual"
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

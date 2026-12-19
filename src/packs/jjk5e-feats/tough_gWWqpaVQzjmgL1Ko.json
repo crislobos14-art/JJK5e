@@ -27,7 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "91d478d5dd"
+   "rev": "7712c9c93f",
+   "automationNotes": "Hit point maximum +2 per level (applied by dnd5e). It needs the maximum to be worked out from the class: a maximum typed in by hand ignores every bonus, and the module warns when the feat is added.",
+   "automation": "automated"
   }
  },
  "effects": [

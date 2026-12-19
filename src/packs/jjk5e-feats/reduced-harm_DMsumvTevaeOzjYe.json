@@ -37,7 +37,9 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "9f6ed28efc"
+   "rev": "55a730db7b",
+   "automationNotes": "Explosive Flesh costs CON modifier fewer hit points (twice CON modifier + level at 6th, minimum 1).",
+   "automation": "manual"
   }
  },
  "folder": "vYo4tKf7KcEIUKP8",

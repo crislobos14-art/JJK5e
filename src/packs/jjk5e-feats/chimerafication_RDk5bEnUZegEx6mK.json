@@ -37,7 +37,9 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "f829c64b1d"
+   "rev": "70d62857f7",
+   "automationNotes": "Totality can fuse up to half your proficiency bonus (rounded up) + 1 tamed shikigami into a Chimera.",
+   "automation": "manual"
   }
  },
  "folder": "9OwEZW5sd90aZTPm",

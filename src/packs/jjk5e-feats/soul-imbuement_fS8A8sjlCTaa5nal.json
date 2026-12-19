@@ -37,7 +37,9 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "rev": "3f9725892c"
+   "rev": "621989c020",
+   "automationNotes": "Downtime: one soul-imbued corpse (2 at 11th, 3 at 18th); three long rests to imbue, two weeks to become sentient.",
+   "automation": "manual"
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

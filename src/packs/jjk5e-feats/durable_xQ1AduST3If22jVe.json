@@ -27,7 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "6fb87f93af"
+   "rev": "50ed809bd5",
+   "automationNotes": "Constitution +1 is applied. The minimum of twice your CON modifier (at least 2) on Hit Dice is applied by hand.",
+   "automation": "partial"
   }
  },
  "effects": [

@@ -35,7 +35,9 @@
      ]
     ]
    },
-   "rev": "3fe850ceca"
+   "rev": "b3b8730f2f",
+   "automationNotes": "Take one Innate Technique feat you qualify for from the feat list.",
+   "automation": "manual"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

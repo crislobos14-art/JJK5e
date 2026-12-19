@@ -1,4 +1,15 @@
 # Changelog
+## 2.88.0 - Revisión de feats
+- **Tough** funciona: suma 2 PG por nivel mediante el bonificador por nivel de dnd5e. Si el máximo de PG del personaje está escrito a mano, dnd5e ignora ese bonificador y cualquier otro. Ahora el módulo avisa al añadir un objeto que aumenta los PG máximos y explica cómo vaciar el máximo para que se calcule según la clase.
+- **Curse Enhanced Body**: la CA extra (modificador de EM, la mitad con Unarmored Defense) ya no se aplica con armadura ligera, media o pesada equipada.
+- **Dual Wielder**: el +1 a la CA se activa solo al equipar dos armas cuerpo a cuerpo de una mano y se desactiva al quitarlas. Antes había que activarlo a mano.
+- Las armas equipadas o quitadas también actualizan estos efectos, igual que las armaduras.
+- **Linguist** da a elegir tres idiomas, **Chef** da utensilios de cocinero y **Poisoner** da el kit de envenenador, como dice el manual.
+- **Grounded Charge** (Mythical Beast Amber): al desactivar Release se aplican las secuelas de la etapa anterior y la etapa 1 no tiene secuelas. La tabla de Amber lo muestra.
+- **Master of Receipts** (Contractual Recreation): materializar desde un recibo cuesta la mitad de EM, redondeando hacia arriba.
+- **Cursed Inventory**: la capacidad de carga aumenta 3 × nivel.
+- Los 38 feats de técnica y de espíritu maldito que no tenían ninguna nota ahora indican qué automatiza el módulo y qué se resuelve a mano. Se revisaron los feats de barrera, energía maldita, físicos, de habilidad y de TMI contra el manual V.6.
+- Prueba en Foundry en vivo pendiente.
 ## 2.87.0 - Tamaño de las tablas de técnica
 - Las ventanas emergentes de las tablas se pueden redimensionar y mover. Cada tipo de tabla (técnica, guía, Expectativa, Jin) se vuelve a abrir con el tamaño y la posición que dejaste. Una tabla larga se abre como máximo al 85 % del alto de la pantalla y se desplaza por dentro.
 - Botones de tamaño de texto (del 80 % al 160 %) en el panel JJK y en cada ventana, más un botón para volver al tamaño normal y otro para restablecer el tamaño de la ventana. Solo afectan a tu cliente.

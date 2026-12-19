@@ -37,7 +37,9 @@
    "forTechniques": [
     "Mythical Beast Amber"
    ],
-   "rev": "f97766f5ce"
+   "rev": "9a00a95008",
+   "automationNotes": "Deactivating Mythical Beast Amber Release uses the side effects of one stage lower; Stage 1 has none.",
+   "automation": "automated"
   }
  },
  "folder": "84RYYPEHHy0nXTWE",

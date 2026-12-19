@@ -37,7 +37,9 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "ef7d4e042a"
+   "rev": "19b5694199",
+   "automationNotes": "Spend up to twice your CE modifier in HP: each 2 HP raises the acid damage die one step (d8 → d10 → d12).",
+   "automation": "manual"
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

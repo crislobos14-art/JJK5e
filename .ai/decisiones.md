@@ -363,3 +363,7 @@ Las tablas por técnica viven en `scripts/jjk-technique-panels.mjs` (`TECHNIQUE_
 ## Tamaño de las tablas en 2.87.0
 
 El tamaño de texto, las secciones plegadas y el tamaño y la posición de cada tipo de ventana de tabla se guardan en el ajuste de cliente oculto `techTrackerView`. No se escriben en el actor, así que cualquier usuario puede cambiarlos sin permisos. El tamaño del texto usa `zoom` y la adaptación al ancho usa consultas de contenedor.
+
+## Feats que dependen del equipo en 2.88.0
+
+Los efectos de feats que dependen de lo que el personaje lleva puesto usan marcas en `flags.jjk5e`: `requiresHeavyArmor`, `requiresNoArmor` (armadura ligera, media o pesada; un escudo no cuenta) y `requiresDualWield` (dos armas cuerpo a cuerpo de una mano equipadas). `syncHeavyArmorEffects` los activa y desactiva al cambiar armaduras o armas y al recalcular el personaje. Los bonificadores de PG de dnd5e no funcionan con un máximo escrito a mano: el módulo avisa en lugar de sobrescribir el máximo.

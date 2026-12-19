@@ -35,7 +35,9 @@
      ]
     ]
    },
-   "rev": "3c1aa8a7e0"
+   "rev": "3d9214fd4c",
+   "automationNotes": "Replace Cursed Energy Affinity with Increased Affinity on the sheet.",
+   "automation": "manual"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

@@ -37,7 +37,9 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "c371917d80"
+   "rev": "1ad82159bc",
+   "automationNotes": "Damage above your threshold is reduced by your level; damage below it is increased by your level.",
+   "automation": "manual"
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

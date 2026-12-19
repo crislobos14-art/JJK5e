@@ -37,7 +37,9 @@
    "forTechniques": [
     "Seance"
    ],
-   "rev": "ec80704720"
+   "rev": "826870dd6c",
+   "automationNotes": "Instead of losing the seance at 0 CE, spend 5 HP from the maximum at the start of each turn (15 back per long rest).",
+   "automation": "manual"
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

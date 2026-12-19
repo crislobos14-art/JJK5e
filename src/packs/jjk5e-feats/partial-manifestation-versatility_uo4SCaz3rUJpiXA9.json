@@ -37,7 +37,9 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "a2b8ce074c"
+   "rev": "20d7760902",
+   "automationNotes": "Partial manifestation attacks reach 15 ft and can grapple or shove on a hit.",
+   "automation": "manual"
   }
  },
  "folder": "HWYMcdZMnHXtfOxG",

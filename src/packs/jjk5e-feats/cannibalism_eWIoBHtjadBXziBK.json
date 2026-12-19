@@ -37,7 +37,9 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "3fdfa6c68d"
+   "rev": "398491a33f",
+   "automationNotes": "Hunger of the Accursed can take features from dead humanoids (no Domain Expansions).",
+   "automation": "manual"
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

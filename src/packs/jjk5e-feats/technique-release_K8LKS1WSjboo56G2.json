@@ -37,7 +37,9 @@
    "forTechniques": [
     "Blazing Courage"
    ],
-   "rev": "7f5341444b"
+   "rev": "fe58b65c0b",
+   "automationNotes": "On a hit with Ignition, end Ignition to double the fire damage (or add dice equal to the CE spent with Conflagration).",
+   "automation": "manual"
   }
  },
  "folder": "FQaknUUFDMQmvcGr",

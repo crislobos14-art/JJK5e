@@ -37,7 +37,9 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "rev": "48cf8b5594"
+   "rev": "521d513328",
+   "automationNotes": "During Epic Solo, an ally that ends its turn within 15 ft deals proficiency-bonus d4 extra thunder damage on its next attack or technique.",
+   "automation": "manual"
   }
  },
  "folder": "68qyxNdSSfIl8CWR",

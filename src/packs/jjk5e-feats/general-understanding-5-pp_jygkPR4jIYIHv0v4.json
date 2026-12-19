@@ -35,7 +35,9 @@
      ]
     ]
    },
-   "rev": "be500b238b"
+   "rev": "3b665932b3",
+   "automationNotes": "Take one Physical or Skill feat you qualify for from the feat list.",
+   "automation": "manual"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

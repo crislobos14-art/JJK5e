@@ -37,7 +37,9 @@
    "forTechniques": [
     "Cursed Speech"
    ],
-   "rev": "2e29bfead7"
+   "rev": "cf6c0f9358",
+   "automationNotes": "One more word can be used with Interjection.",
+   "automation": "manual"
   }
  },
  "folder": "d9an5RUaI1VEAGca",

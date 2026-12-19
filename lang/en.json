@@ -980,7 +980,8 @@
       "Profane": "{need} Profane Points (you have {have} left)",
       "OnePact": "Only one Heavenly Pact per creature",
       "NoCE": "Heavenly Restriction: no cursed energy",
-      "NeedPhysiology": "Cursed Physiology (awakened instead of RCT)"
+      "NeedPhysiology": "Cursed Physiology (awakened instead of RCT)",
+      "ManualHP": "{item} raises maximum hit points, but this character’s maximum is set by hand ({max}), so dnd5e ignores the bonus. Clear the maximum in the hit point settings so it is worked out from the class."
     },
     "Group": {
       "focus": "Focused",

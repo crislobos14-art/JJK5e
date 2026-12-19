@@ -37,7 +37,9 @@
    "forTechniques": [
     "Faceless God"
    ],
-   "rev": "5e77e8b890"
+   "rev": "77ea845daa",
+   "automationNotes": "Temporary exhaustion at 50 % and 100 % Mental Corruption is applied with the corruption.",
+   "automation": "automated"
   }
  },
  "folder": "ZsSLGfOrda4TafgY",

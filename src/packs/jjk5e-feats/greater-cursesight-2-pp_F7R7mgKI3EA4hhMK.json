@@ -35,7 +35,9 @@
      ]
     ]
    },
-   "rev": "042aea703c"
+   "rev": "f766094753",
+   "automationNotes": "+2 to ability checks to detect cursed energy (+1 at 5th, 8th, 12th and 16th level): add it to the roll.",
+   "automation": "manual"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

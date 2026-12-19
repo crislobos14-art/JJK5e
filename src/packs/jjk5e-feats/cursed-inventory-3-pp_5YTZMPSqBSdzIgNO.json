@@ -35,10 +35,39 @@
      ]
     ]
    },
-   "rev": "dd496c9aac"
+   "rev": "1e3e33f614",
+   "automationNotes": "Carry capacity +3 × level is applied. Objects stored in the body (up to half your carry capacity) are tracked by hand.",
+   "automation": "partial"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",
  "sort": 1900,
- "_key": "!items!5YTZMPSqBSdzIgNO"
+ "_key": "!items!5YTZMPSqBSdzIgNO",
+ "effects": [
+  {
+   "_id": "KYd686FgDjYP2mBS",
+   "name": "Cursed Inventory (carry capacity)",
+   "img": "modules/jjk5e/icons/items/cursed-inventory-3-pp.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.encumbrance.bonuses.overall",
+     "mode": 2,
+     "value": "3 * @details.level",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!5YTZMPSqBSdzIgNO.KYd686FgDjYP2mBS"
+  }
+ ]
 }

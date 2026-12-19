@@ -37,7 +37,9 @@
    "forTechniques": [
     "Disaster Tides"
    ],
-   "rev": "746ced5365"
+   "rev": "c71c377ba6",
+   "automationNotes": "Death Swarm outside the domain, without the sure hit: up to CE modifier shikigami (×2 at 6th, ×3 at 11th, ×4 at 18th).",
+   "automation": "manual"
   }
  },
  "folder": "QUxVHS82lupOHPQu",
