@@ -1,4 +1,10 @@
 # Changelog
+## 2.92.0 - Tablas de técnica compactas
+- Las tablas de técnica muestran primero el estado en fichas pequeñas, después una línea de estado y los botones de uso. Las reglas largas pasan a una marca de información con descripción emergente.
+- Las tablas de consulta (probabilidades, etapas, técnicas de sangre, todas las habilidades, notas de automatización) empiezan plegadas y recuerdan en este cliente si las abriste.
+- Blood Manipulation muestra un botón por técnica conocida. Las técnicas por aprender quedan en «Aprender una técnica» mientras queden elecciones. Su panel pasa de unos 890 px a unos 180 px de alto a 480 px de ancho.
+- Pachinko Fever, Fa Jin, Mythical Beast Amber y Deadly Sentencing usan etiquetas de botón cortas; el coste y el efecto completos están en la descripción emergente. Las técnicas con perfil muestran solo las filas clave y pliegan el resto.
+- Los botones son más pequeños y se adaptan al ancho. No hay desbordes a 300, 340 y 480 px.
 ## 2.91.0 - Rendimiento de combate y modo compacto de Sealed Ink
 - Esta publicación reúne las mejoras previstas para 2.90 y 2.91. Agrupa los cambios de combate, fichas e invocaciones durante 50 ms para actualizar las ventanas afectadas en una sola pasada.
 - Las guías y tablas plegadas se construyen al abrirlas. La búsqueda reutiliza el texto normalizado y los paneles consultan actividades en memoria solo durante el dibujado.

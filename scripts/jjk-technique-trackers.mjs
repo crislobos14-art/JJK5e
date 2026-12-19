@@ -12,7 +12,7 @@ import { bindGuide, combatStrip, restoreGuide as saveGuide, rememberUse, useFrom
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
-import { panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
+import { setViewReader, panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
 export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
@@ -455,6 +455,7 @@ export function viewPrefs() {
   if (saveTimer || writing) return JSON.parse(JSON.stringify(viewMemory));
   try { const v = game.settings.get(ID, VIEW_KEY); return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : {}; } catch { return JSON.parse(JSON.stringify(viewMemory)); }
 }
+setViewReader(viewPrefs);
 async function saveView(prefs) {
   clearTimeout(saveTimer);
   saveTimer = null;
@@ -477,7 +478,8 @@ export function nextScale(current, op) {
   return Math.min(SCALE.max, Math.max(SCALE.min, Math.round(n * 10) / 10));
 }
 const FOLD_DEFAULT = { panel: true, guide: false };
-export const isOpen = (prefs, key) => (typeof prefs?.open?.[key] === "boolean" ? prefs.open[key] : FOLD_DEFAULT[key] ?? true);
+// Reference tables inside a technique table ("ref:…") start folded.
+export const isOpen = (prefs, key) => (typeof prefs?.open?.[key] === "boolean" ? prefs.open[key] : FOLD_DEFAULT[key] ?? !String(key).startsWith("ref:"));
 /** Text size controls for a scope; windows also get a size reset. */
 function zoomBar(scope, { windowed = false, prefs = viewPrefs() } = {}) {
   const scale = scaleOf(prefs, scope);
@@ -495,8 +497,8 @@ function redrawViews(scope) {
   for (const app of foundry.applications?.instances?.values?.() ?? []) {
     if (!app?.rendered) continue;
     if (TrackerWindow && app instanceof TrackerWindow) {
-      if (app.trackerId === scope) app.render();
-    } else if (scope === "inline" && !app._busy && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();
+      if (app.trackerId === scope || scope === "all") app.render();
+    } else if ((scope === "inline" || scope === "all") && !app._busy && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();
   }
 }
 /** View actions (text size, folding, window size): any viewer, nothing on the actor changes. */
@@ -513,7 +515,7 @@ async function viewAct(dataset) {
     }
   } else return false;
   await saveView(prefs);
-  redrawViews(dataset.op === "fold" ? "inline" : scope);
+  redrawViews(dataset.op === "fold" ? (scope.startsWith("ref:") ? "all" : "inline") : scope);
   return true;
 }
 function rememberWindow(trackerId, pos) {

@@ -339,3 +339,37 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 @media (prefers-reduced-motion:reduce) {
   .jjk-tt *, .jjk-tt-zoom * { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
 }
+
+/* 2.92: compact technique tables — state chips, short status, folded references */
+.jjk-tt-strip { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.jjk-tt-stat { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; padding: 1px 7px; border: 1px solid var(--tt-edge, #443b45);
+  border-radius: 999px; font-size: 11px; line-height: 1.6; color: var(--jjk-muted, #c5bdcb); overflow-wrap: anywhere; }
+.jjk-tt-stat b { color: var(--jjk-paper, #f3eee6); font-weight: 700; }
+.jjk-tt-stat.gold { border-color: var(--jjk-gold, #d4ad36); }
+.jjk-tt-stat.gold b { color: var(--jjk-gold, #e5bf76); }
+.jjk-tt-stat.warn { border-color: var(--jjk-seal, #ce1032); }
+.jjk-tt-stat.warn b { color: var(--jjk-seal-2, #ed4560); }
+.jjk-tt-panel .jjk-tt-status { padding: 2px 6px; font-size: 12px; line-height: 1.45; }
+.jjk-tt-info { display: inline-block; margin-inline-start: 2px; color: var(--tt-accent, #ab8bff); cursor: help; }
+.jjk-tt-info:focus-visible { outline: 2px solid var(--tt-accent, #ab8bff); outline-offset: 1px; border-radius: 2px; }
+.jjk-tt-ref { min-width: 0; border: 1px solid var(--tt-edge, #443b45); border-radius: 4px; }
+.jjk-tt-ref > summary { display: flex; align-items: center; gap: 6px; padding: 3px 8px; cursor: pointer; list-style: none;
+  font: 600 12px/1.5 var(--jjk-display, "Arial Narrow", sans-serif); color: var(--jjk-gold, #e5bf76); }
+.jjk-tt-ref > summary::-webkit-details-marker { display: none; }
+.jjk-tt-ref > summary::before { content: "\f054"; font: 900 9px/1 "Font Awesome 6 Free"; color: var(--jjk-faint, #9d9186); transition: transform .15s; }
+.jjk-tt-ref[open] > summary::before { transform: rotate(90deg); }
+.jjk-tt-ref > summary > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.jjk-tt-ref > summary:focus-visible { outline: 2px solid var(--tt-accent, #ab8bff); outline-offset: -2px; }
+.jjk-tt-ref[open] > summary { border-bottom: 1px solid var(--tt-edge, #443b45); }
+.jjk-tt-ref > :is(table, .jjk-tt-uses, .jjk-tt-strip, ul) { margin: 4px; width: calc(100% - 8px); }
+.jjk-tt-count { flex: none; min-width: 1.6em; padding: 0 5px; border-radius: 999px; background: #ffffff10; text-align: center; font-size: 10px; color: var(--jjk-muted, #c5bdcb); }
+.jjk-tt-ref:not([open]) + .hint { display: none; }
+.jjk-tt-panel .jjk-tt-odds :is(th, td) { padding: 3px 5px; line-height: 1.35; }
+.jjk-tt-profile-notes ul { display: grid; gap: 4px; padding-inline-start: 16px; margin: 4px 0; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; font-size: 11px; color: var(--jjk-muted, #c5bdcb); }
+/* Action chips size to their label and wrap, instead of a grid of wide buttons. */
+:is(.jjk-tech-trackers, .jjk5e-tracker-window) .jjk-tt-panel .jjk-tt-use { flex: 0 1 auto; min-height: 24px; padding: 1px 8px; font-size: 11.5px; gap: 5px; }
+:is(.jjk-tech-trackers, .jjk5e-tracker-window) .jjk-tt-panel .jjk-tt-uses { gap: 4px; }
+@media (prefers-reduced-motion: reduce) { .jjk-tt-ref > summary::before { transition: none; } }
+.jjk-tt-panel .jjk-tt-odds th { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.jjk-tt-panel .jjk-tt-odds td.nw { white-space: nowrap; }
+.jjk-tt-panel .jjk-tt-profile-link { min-height: 24px; height: auto; padding: 2px 6px; font-size: 12px; font-weight: 600; line-height: 1.35; text-align: start; justify-content: flex-start; }

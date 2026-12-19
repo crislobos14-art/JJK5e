@@ -384,3 +384,7 @@ Los efectos de feats que dependen de lo que el personaje lleva puesto usan marca
 La autoridad de EM registra en la reserva el contador previo de expansiones gratuitas. Solo se descuenta un uso al confirmar el gasto o al resolver una revisión sin reembolso. La marca en el objeto permite repetir la confirmación si falla la escritura del registro. RCT Output verifica la reserva de curación antes de iniciar la operación. Las tarjetas de dotes con coste de EM y el contador de volcanes usan la misma protección frente a eventos repetidos.
 
 Se leen los objetivos de Midi-QOL desde sus documentos cuando estén disponibles. Con Midi desactivado, el HUD ignora los contadores residuales y los efectos de daño nativos respetan la curación y los PG temporales.
+
+### 2.92.0 · Tablas de técnica compactas
+
+Las tablas de técnica siguen este orden: fichas de estado, una línea de estado, botones de uso y tablas de consulta plegadas. El texto largo de reglas va en `info()` (descripción emergente accesible con teclado) o en el `data-tooltip` del botón, no en el cuerpo del panel. Las tablas de consulta usan `<details class="jjk-tt-ref">` con una clave `ref:<técnica>:<título>|<columnas>` (los números del título se normalizan) guardada en `techTrackerView.open`; las claves `ref:` empiezan cerradas. Los botones siguen apuntando a las mismas actividades; no se elimina ninguna acción.

@@ -58,12 +58,13 @@ test("2 · Blood: known techniques, HP costs, Convergence charge and Quick Conve
   const a = actor("Blood Manipulation", [bt, conv], { level: 6, flags: { bloodKnownV6: ["LQwCsS5mLRIqnXs9", "F4wHJtXWhPY2U4aV", "nope"], convergence: { n: 2 } } });
   assert.deepEqual(JSON.parse(JSON.stringify(pn.bloodKnown(a))), { limit: 5, known: ["LQwCsS5mLRIqnXs9", "F4wHJtXWhPY2U4aV"], open: 3 });
   const html = panel(a);
-  assert.match(html, /conoces 2 de 5 \(eliges 3 al usar una nueva\)/);
+  assert.match(html, /<b>2<\/b> de 5 conocidas/);
+  assert.match(html, /Aprender una técnica \(eliges 3\)/);
   assert.match(html, /Convergence cargada ×2: .*\+6 dados.*\+60 pies/);
   assert.match(html, /Cargar Convergence \(2\/2\)<\/button>/);
   assert.match(html, /data-arg="qNvp8X1IeGQJn56M"\s+disabled/);
   assert.match(html, /3 EM · 2 PG/);
-  assert.match(html, /\+EM \(hasta 1\)/);
+  assert.match(html, /EM ≤ mod\. EM · Libre/);
   const at11 = actor("Blood Manipulation", [bt], { level: 11 });
   assert.equal(pn.bloodKnown(at11).known.length, 7, "all seven at 11th");
 });
