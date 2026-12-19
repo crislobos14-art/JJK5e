@@ -649,7 +649,8 @@ function trackerWindowClass() {
   TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { classes: ["jjk5e-ui", "jjk5e-tracker-window"], window: { icon: "fas fa-dice-d20", resizable: true },
       position: { width: 460, height: "auto" },
-      actions: { techTracker: async function (_event, target) {
+      actions: { techTracker: async function (event, target) {
+        if (target.tagName === "SUMMARY") event?.preventDefault?.();
         if (target.disabled) return;
         target.disabled = true;
         try { await act(this.actor, { ...target.dataset }); } finally { target.disabled = false; }
@@ -677,21 +678,23 @@ function trackerWindowClass() {
       const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
       return `${this.actor?.name ?? ""} — ${def ? L(...def.label) : "JJK 5e"}`;
     }
-    async _renderHTML() {
-      if (VIEWS[this.trackerId]) {
-        const body = VIEWS[this.trackerId](this.actor);
-        return body ? `${zoomBar(this.trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${this.trackerId}" style="zoom: ${scaleOf(viewPrefs(), this.trackerId)}">${body}</section>`
-          : `<p class="jjk-tt-empty">${esc(L("This character no longer has this technique.", "Este personaje ya no tiene esta técnica."))}</p>`;
-      }
-      const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
-      if (!def) return `<p class="jjk-tt-empty">${esc(L("This character no longer has this resource.", "Este personaje ya no tiene este recurso."))}</p>`;
-      return `${zoomBar(this.trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}" style="zoom: ${scaleOf(viewPrefs(), this.trackerId)}">${trackerBody(this.actor, def, { popup: true })}
-        ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
-    }
+    async _renderHTML() { return trackerWindowBody(this.actor, this.trackerId); }
     _replaceHTML(result, content) { restoreGuide(this,content); content.innerHTML = result; bindTrackerSearch(this, content); }
     _onClose(options) { dismissed.add(this.id); return super._onClose?.(options); }
   };
   return TrackerWindow;
+}
+/** Content of a pop-up table (pure: also rendered by the size checks). */
+export function trackerWindowBody(actor, trackerId) {
+  if (VIEWS[trackerId]) {
+    const body = VIEWS[trackerId](actor);
+    return body ? `${zoomBar(trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${trackerId}" style="zoom: ${scaleOf(viewPrefs(), trackerId)}">${body}</section>`
+      : `<p class="jjk-tt-empty">${esc(L("This character no longer has this technique.", "Este personaje ya no tiene esta técnica."))}</p>`;
+  }
+  const def = trackersFor(actor).find((d) => d.id === trackerId);
+  if (!def) return `<p class="jjk-tt-empty">${esc(L("This character no longer has this resource.", "Este personaje ya no tiene este recurso."))}</p>`;
+  return `${zoomBar(trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}" style="zoom: ${scaleOf(viewPrefs(), trackerId)}">${trackerBody(actor, def, { popup: true })}
+    ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
 }
 /** Open (or bring forward) the pop-up table of one tracker. `auto` respects a window the user closed this session. */
 export function openTrackerWindow(actor, trackerId, { auto = false, locate = null } = {}) {

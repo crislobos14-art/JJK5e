@@ -167,6 +167,11 @@ test("8 · pop-up window: opens for the table, the guide and a tracker; its butt
   assert.equal(win.constructor.DEFAULT_OPTIONS.actions.techTracker.length, 2);
   await win.constructor.DEFAULT_OPTIONS.actions.techTracker.call(win, {}, { disabled: false, dataset: { tracker: "panel", op: "use", arg: "ZrZLCkaELzSTs9w3" } });
   assert.deepEqual(used, ["ZrZLCkaELzSTs9w3"]);
+  let prevented = false;
+  await win.constructor.DEFAULT_OPTIONS.actions.techTracker.call(win, { preventDefault: () => { prevented = true; } },
+    { tagName: "SUMMARY", disabled: false, dataset: { tracker: "view", op: "fold", arg: "ref:Deadly Sentencing:test" } });
+  assert.ok(prevented, "a folding summary does not also toggle natively");
+  assert.equal(tt.isOpen(tt.viewPrefs(), "ref:Deadly Sentencing:test"), true, "the fold is saved and the window redraws from it");
   const guide = tt.openTrackerWindow(a, "guide");
   await guide.render();
   assert.match(guide.title, /Guía: Deadly Sentencing/);

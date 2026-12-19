@@ -5915,6 +5915,8 @@ function makePanelClass() {
   const actions = {};
   for (const [name, fn] of Object.entries(PANEL_ACTIONS)) {
     actions[name] = async function (event, target) {
+      // A folding summary opens from the saved view state on redraw, not from the browser's own toggle.
+      if (target?.tagName === "SUMMARY") event?.preventDefault?.();
       // One action at a time: further clicks are ignored until it finishes (no double spending).
       if (this._busy) return;
       if (GM_PANEL_ACTIONS.has(name) && !game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
