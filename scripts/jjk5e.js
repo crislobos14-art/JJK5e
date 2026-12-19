@@ -8785,7 +8785,37 @@ Hooks.once("init", () => {
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, ceUndoAvailable, undoLastCE, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity,
     techniqueBurnout: inBurnout,
-    techniqueLimit: (actor, act) => outputScalingLimit(actor,act,actorOutput(actor)),
+    techniqueLimit: (actor, act) => {
+      const flags=act.item.flags.jjk5e;
+      const need=flags.stepsRequire?.[act.id];
+      if (need && !actor.items.some(i=>baseName(i)===need)) return 0;
+      const cap=outputScalingLimit(actor,act,actorOutput(actor));
+      if (flags.laserLightScaling && !laserLightDicePerCE(techniqueLevel(actor)||characterLevel(actor))) return 0;
+      return cap;
+    },
+    techniquePreviewContext: actor => {
+      const output=actorOutput(actor), jjk=jjkRollData(actor);
+      return { data:{...actor.getRollData(),jjk}, level:techniqueLevel(actor)||characterLevel(actor),
+        targets:game.user.targets?.size??0,
+        distance:feet=>outputDistance(actor,feet),
+        damage:formula=>output.tiers ? reducedDamageDice(formula,output.tiers) : formula,
+        duration:(value,unit)=>output.level ? reducedDuration(value,unit,output.duration) : null };
+    },
+    techniqueMaximum: (actor,activity) => {
+      if (!actor?.isOwner || !setting("autoSpendCE") || !(Number(actor.system.abilities?.[ceAbility(actor)]?.value)>=20)) return [];
+      const highest=maximumActivityCost(actor,activity);
+      if (!highest) return [];
+      return MAXIMUM_NATIVE_BENEFITS.flatMap(benefit=>{
+        const usage={scaling:highest.scaling,jjk5eMaximum:{benefit,itemId:activity.item.id,activityId:activity.id}};
+        const plan=maximumActivityPlan(actor,activity,usage);
+        if (!plan) return [];
+        const profile=activityEnergyProfile(actor,activity,usage);
+        if (profile.blocked) return [];
+        return [{benefit,result:plan.choice.result,cost:profile.cost,scaling:highest.scaling}];
+      });
+    },
+    techniqueVolcanoes: volcanoesLeft,
+    techniqueClaws: actor => ({used:clawCount237(actor),max:clawLimit237(actor),manifested:hasManifestedSpirit(actor)}),
     techniqueWarning: (actor, act) => {
       if (act.item.flags.jjk5e.domainActivity === act.id ? inBurnout(actor) : burnoutBlocks(actor, act.item)) return t("Notify.Burnout");
       if (actor.type === "character" && act.item.flags.jjk5e.reversal && !reversalRequirements(actor,act.item)) return t("Reversal.Requirements");

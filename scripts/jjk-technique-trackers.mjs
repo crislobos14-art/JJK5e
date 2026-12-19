@@ -12,7 +12,7 @@ import { bindGuide, combatStrip, restoreGuide, rememberUse } from "./jjk-techniq
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
-import { panelExtra, findActivity, mainTechnique, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
+import { panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
 export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
@@ -664,16 +664,17 @@ function trackerWindowClass() {
   return TrackerWindow;
 }
 /** Open (or bring forward) the pop-up table of one tracker. `auto` respects a window the user closed this session. */
-export function openTrackerWindow(actor, trackerId, { auto = false } = {}) {
+export function openTrackerWindow(actor, trackerId, { auto = false, locate = null } = {}) {
   if (!actor) return null;
   if (VIEWS[trackerId] ? !VIEWS[trackerId](actor) : !trackersFor(actor).some((d) => d.id === trackerId && d.panel)) return null;
   const id = windowId(actor, trackerId);
   const open = foundry.applications?.instances?.get?.(id);
-  if (open) { open.render({ force: !auto }); if (!auto) open.bringToFront?.(); return open; }
+  if (open) { if (locate) open.guideTarget=locate; open.render({ force: !auto }); if (!auto) open.bringToFront?.(); return open; }
   if (auto && dismissed.has(id)) return null;
   dismissed.delete(id);
   const Win = trackerWindowClass();
   const app = new Win(actor, trackerId);
+  app.guideTarget=locate;
   app.render({ force: true });
   return app;
 }
@@ -700,7 +701,7 @@ const popupWanted = (actor) => {
 export function panelSection(actor) {
   const defs = trackersFor(actor);
   // 2.86: a technique table (Amber, Blood, Deadly Sentencing) and the quick guide of every technique.
-  const table = techniquePanel(actor), guide = techniqueGuide(actor);
+  const table = hasTechniqueTable(actor) ? techniquePanel(actor) : "", guide = techniqueGuide(actor);
   if (!defs.length && !table && !guide) return "";
   const pop = (id) => (actor?.isOwner ? `<button type="button" class="jjk-tt-pop" data-action="techTracker" data-tracker="${id}" data-op="window"
     aria-label="${esc(L("Open the table", "Abrir la tabla"))}" data-tooltip="${esc(L("Open the table", "Abrir la tabla"))}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></button>` : "");
@@ -717,7 +718,14 @@ export function panelSection(actor) {
     ${guide ? fold("guide", L("Quick guide: every use of the technique", "Guía rápida: todos los usos de la técnica"), guide) : ""}</fieldset>`;
 }
 /** Pseudo-trackers with a pop-up: the technique table and the quick guide. */
-const VIEWS = { panel: (a) => techniquePanel(a), guide: (a) => techniqueGuide(a) };
+function panelWithControls(actor) {
+  if (!hasTechniqueTable(actor)) return "";
+  const panel=techniquePanel(actor);
+  if (!panel) return "";
+  const controls=trackersFor(actor).map(def=>`<section class="jjk-tt" data-tracker="${esc(def.id)}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor,def,{popup:true})}</section>`);
+  return controls.join("")+panel;
+}
+const VIEWS = { panel: panelWithControls, guide: (a) => techniqueGuide(a) };
 const viewTitle = (actor, id) => (id === "guide" ? L(`Guide: ${mainTechnique(actor)}`, `Guía: ${mainTechnique(actor)}`) : String(mainTechnique(actor) ?? "JJK 5e"));
 
 /** Panel action: data-tracker, data-op and data-arg on the clicked control. */
@@ -725,6 +733,7 @@ export async function act(actor, dataset = {}) {
   if (dataset.tracker === "view") return viewAct(dataset);
   if (VIEWS[dataset.tracker]) {
     if (!actor?.isOwner) return false;
+    if (dataset.op === "locate" && dataset.tracker==="guide" && findActivity(actor,dataset.arg)) return !!openTrackerWindow(actor,"guide",{locate:dataset.arg});
     if (dataset.op === "window") return !!openTrackerWindow(actor, dataset.tracker);
     if (dataset.op !== "use") return false;
     const activity = findActivity(actor, dataset.arg);

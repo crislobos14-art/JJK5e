@@ -305,3 +305,8 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-ttg-source { display:block; color:var(--jjk-gold,#e5bf76); font-size:12px; margin:4px 0; }
 .jjk-ttg-sorted .jjk-ttg-row { margin-block:3px; }
 .jjk-ttg .jjk-ttg-btn:focus-visible { outline:2px solid var(--tt-accent,#c8abff); outline-offset:1px; }
+
+.jjk-tt-panel .jjk-tt-profile-link { text-align:start; width:100%; overflow-wrap:anywhere; white-space:normal; }
+.jjk-tt-profile-notes details { padding:5px; border-block-start:1px solid var(--tt-edge); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.jjk-tt-profile-notes summary { cursor:pointer; color:var(--tt-accent); }
+.jjk-tt-profile-link:is(:hover,:focus-visible) { outline:1px solid var(--tt-accent); }

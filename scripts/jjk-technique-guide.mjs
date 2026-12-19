@@ -1,3 +1,5 @@
+import { previewStats } from "./jjk-technique-preview.mjs";
+export { previewStats };
 // Client-only technique navigation. Native activities remain responsible for targeting, payment and rolls.
 const es = () => game.i18n?.lang?.startsWith("es");
 const L = (en, spanish) => es() ? spanish : en;
@@ -131,6 +133,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   const settings = el("div","jjk-ttg-prefs");
   settings.hidden = true;
   const strip = combatStrip(actor);
+  const context=api().techniquePreviewContext?.(actor)??{};
   const state = api().combatInteractionState?.(actor);
   const tabs = new Map();
   const session = { host, input, steps: prev?.steps ?? {}, expanded: prev?.expanded ?? new Set(), collapsed: prev?.collapsed ?? new Set() };
@@ -269,6 +272,9 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     const flags=act.item.flags.jjk5e;
     const variable=Number(flags.ceSteps?.[id])>0 && act.consumption?.scaling?.allowed!==false;
     const step=()=>session.steps[id]??0;
+    const limit=()=>api().techniqueLimit?.(actor,act);
+    const cap=variable ? limit() : null;
+    if (cap!=null && step()>cap) session.steps[id]=cap;
     const level=el("span");
     const minus=button("−",L("Decrease","Disminuir"),()=>{session.steps[id]=Math.max(0,step()-1); paint(); refresh();});
     const plus=button("+",L("Increase","Aumentar"),()=>{session.steps[id]=step()+1; paint(); refresh();});
@@ -278,19 +284,22 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       warning.before(scale);
     }
     function query(a, owner) {
+      const maximum=variable ? api().techniqueLimit?.(owner,a) : null;
+      if (maximum!=null && step()>maximum) return {allowed:false,reason:"invalid",warning:L("Scaling limit ","Límite de escalado ")+maximum};
       const q=api().combatInteractionActivity?.(owner,a,null,undefined,step()) ?? {};
       return {...q, warning:api().trackers?.blockReason?.(owner,a) || api().techniqueWarning?.(owner,a)};
     }
     function paint() {
       const q=query(act,actor);
-      const cap=variable ? api().techniqueLimit?.(actor,act) : null;
+
       minus.disabled=!step();
       plus.disabled=cap!=null && step()>=cap;
-      level.textContent="+"+step();
+      level.textContent="+"+step()+(cap!=null?" / "+cap:"");
       const cost=previewCost(q.cost,state?.ce?.value);
       const detail=btn.lastElementChild;
       if (cost) detail.textContent=[btn.dataset.when,cost].filter(Boolean).join(" · ");
-      summary.textContent=previewStats(act,step(),q.range);
+      summary.textContent=previewStats(act,step(),q.range,context);
+      if (variable && cap===0 && flags.stepsRequire?.[id]) plus.title=L("Requires ","Requiere ")+flags.stepsRequire[id];
       scaledPreview.textContent=summary.textContent;
 
       warning.textContent=explain(q,state);
@@ -320,7 +329,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
         if (!a) return ui.notifications.warn(L("Activity no longer available","La habilidad ya no está disponible"));
         const q=query(a,a.item.actor);
         const reason=explain(q,api().combatInteractionState?.(a.item.actor));
-        if (reason && !configure) return ui.notifications.warn(reason);
+        if (reason && (!configure || q.reason==="invalid")) return ui.notifications.warn(reason);
         if (data.confirm>0 && q.cost>=data.confirm && !globalThis.confirm(title.textContent+" · "+q.cost+L(" CE. Continue?"," EM. ¿Continuar?"))) return;
         if (current()!==a) return ui.notifications.warn(L("Reopen the guide","Vuelve a abrir la guía"));
         await a.use(step()?{scaling:step()}:{},configure?{configure:true}:{});
@@ -345,6 +354,19 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       more.querySelector("button")?.focus();
     };
     more.append(button(L("Configure and use","Configurar y usar"),L("Open the native dialog","Abrir el diálogo nativo"),()=>use(true)));
+    if (api().techniqueMaximum) {
+      const output=el("div","jjk-ttg-note");
+      output.hidden=true;
+      more.append(button(L("Preview maximum","Ver potencia máxima"),L("Maximum Output","Potencia máxima"),()=>{
+        output.hidden=!output.hidden;
+        if (output.hidden) return;
+        const options=api().techniqueMaximum(actor,act);
+        output.replaceChildren();
+        if (!options.length) output.textContent=L("No eligible maximum for this activity.","Esta actividad no tiene una opción de potencia máxima disponible.");
+        for (const o of options) output.append(el("div","",[o.result,previewCost(o.cost,api().combatInteractionState(actor)?.ce?.value)].join(" · ")));
+        if (options.length) output.append(button(L("Configure","Configurar"),L("Maximum Output","Potencia máxima"),()=>api().configureMaximumOutput(actor)));
+      }),output);
+    }
     more.append(button(L("Item","Ficha"),L("Open source","Abrir origen"),()=>act.item.sheet.render(true)));
     entry.el.ondragstart=e=>{
       e.stopPropagation();
@@ -390,7 +412,18 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   host.addEventListener("keydown",session.keys);
   refresh();
   if (data.spanish) void translate();
-  if (prev?.scroll!=null) {
+  const target=entries.find(e=>!e.skip && e.id===app.guideTarget);
+  if (target) {
+    app.guideTarget=null;
+    session.expanded.add(target.id);
+    session.collapsed.delete(target.id);
+    switchTo("all");
+    globalThis.requestAnimationFrame?.(()=>{
+      if (visits.get(app)!==session) return;
+      target.btn.scrollIntoView({block:"center"});
+      target.info.focus({preventScroll:true});
+    });
+  } else if (prev?.scroll!=null) {
     host.scrollTop=prev.scroll;
     if (prev.focus) {input.focus({preventScroll:true}); input.setSelectionRange(prev.cursor,prev.cursor);}
   }
@@ -430,16 +463,4 @@ async function spanishText() {
 export function previewCost(cost,balance) {
   if (!Number.isFinite(cost)) return "";
   return cost+L(" CE"," EM")+(Number.isFinite(balance) ? " → "+(balance-cost) : "");
-}
-export function previewStats(a,steps,range) {
-  const parts=Array.from(a.damage?.parts??[]).map(p=>{
-    if (p.custom?.enabled) return p.custom.formula;
-    if (!p.denomination) return p.bonus;
-    const extra=p.scaling?.mode==="whole" ? steps*(Number(p.scaling.number)||0) : 0;
-    return (Number(p.number)+extra)+"d"+p.denomination+(p.bonus ? " + "+p.bonus : "");
-  });
-  const template=a.target?.template;
-  const distance=range || (a.range?.value && [a.range.value,a.range.units].join(" "));
-  const area=template?.size && [template.type,template.size,template.units].join(" ");
-  return [parts.filter(Boolean).join(" + "),distance,area].filter(Boolean).join(" · ");
 }
