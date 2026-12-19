@@ -363,3 +363,7 @@ Las tablas por técnica viven en `scripts/jjk-technique-panels.mjs` (`TECHNIQUE_
 ## Tamaño de las tablas en 2.87.0
 
 El tamaño de texto, las secciones plegadas y el tamaño y la posición de cada tipo de ventana de tabla se guardan en el ajuste de cliente oculto `techTrackerView`. No se escriben en el actor, así que cualquier usuario puede cambiarlos sin permisos. El tamaño del texto usa `zoom` y la adaptación al ancho usa consultas de contenedor.
+
+## Tablas de técnica y HUD · revisión de 2.87.0
+
+Las preferencias de tabla incluyen los cambios pendientes durante los 400 ms de espera. Las escrituras se procesan en orden para que mover otra ventana o cambiar el zoom conserve la posición anterior. El puente BG3 reserva la ventaja o desventaja de un uso por actor mientras el HUD borra su estado. Los filtros de JJK siguen disponibles si falta el ámbito de Midi-QOL.

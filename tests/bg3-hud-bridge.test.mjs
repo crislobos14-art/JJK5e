@@ -73,3 +73,24 @@ test("Midi-QOL action counts mark the filters even when JJK5e has not recorded t
   bridge.sync();
   assert.ok(filters.used.includes(reaction));
 });
+
+test("a pending ADV once clear cannot grant a second roll advantage", async () => {
+  const { actor, bridge } = harness();
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  ui.BG3HUD_APP.components.situationalBonuses = { clearState: () => pending };
+  const first = { subject: actor }, second = { subject: actor };
+  bridge.onRoll(first);
+  bridge.onRoll(second);
+  finish();
+  await pending;
+  assert.equal(first.advantage, true);
+  assert.equal(second.advantage, undefined);
+});
+
+test("filters work without an installed Midi-QOL flag scope", () => {
+  const { actor, filters, bonus, bridge } = harness();
+  actor.getFlag = () => { throw new Error("Invalid scope midi-qol"); };
+  bridge.sync();
+  assert.ok(filters.used.includes(bonus));
+});
