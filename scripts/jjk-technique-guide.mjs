@@ -1,4 +1,4 @@
-import { previewStats } from "./jjk-technique-preview.mjs";
+import { previewStats, areaLabel, adjacentStep } from "./jjk-technique-preview.mjs";
 export { previewStats };
 // Client-only technique navigation. Native activities remain responsible for targeting, payment and rolls.
 const es = () => game.i18n?.lang?.startsWith("es");
@@ -133,7 +133,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   const settings = el("div","jjk-ttg-prefs");
   settings.hidden = true;
   const strip = combatStrip(actor);
-  const context=api().techniquePreviewContext?.(actor)??{};
+  const context={localize:true,...(api().techniquePreviewContext?.(actor)??{data:actor.system})};
   const state = api().combatInteractionState?.(actor);
   const tabs = new Map();
   const session = { host, input, steps: prev?.steps ?? {}, expanded: prev?.expanded ?? new Set(), collapsed: prev?.collapsed ?? new Set() };
@@ -236,7 +236,8 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     if (entry.skip) continue;
     const {act,btn,id}=entry;
     const title=btn.firstElementChild;
-    entry.original=title.textContent;
+    entry.original=areaLabel(act,title.textContent,context);
+    title.textContent=entry.original;
     entry.label=entry.group.querySelector("strong");
     entry.itemName=entry.label.textContent;
     entry.source=el("strong","jjk-ttg-source",entry.itemName);
@@ -276,8 +277,8 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     const cap=variable ? limit() : null;
     if (cap!=null && step()>cap) session.steps[id]=cap;
     const level=el("span");
-    const minus=button("−",L("Decrease","Disminuir"),()=>{session.steps[id]=Math.max(0,step()-1); paint(); refresh();});
-    const plus=button("+",L("Increase","Aumentar"),()=>{session.steps[id]=step()+1; paint(); refresh();});
+    const minus=button("−",L("Decrease","Disminuir"),()=>{session.steps[id]=adjacentStep(id,step(),-1,cap); paint(); refresh();});
+    const plus=button("+",L("Increase","Aumentar"),()=>{session.steps[id]=adjacentStep(id,step(),1,cap); paint(); refresh();});
     if (variable) {
       const scale=el("div","jjk-ttg-scale");
       scale.append(minus,level,plus);
@@ -293,7 +294,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       const q=query(act,actor);
 
       minus.disabled=!step();
-      plus.disabled=cap!=null && step()>=cap;
+      plus.disabled=adjacentStep(id,step(),1,cap)===step();
       level.textContent="+"+step()+(cap!=null?" / "+cap:"");
       const cost=previewCost(q.cost,state?.ce?.value);
       const detail=btn.lastElementChild;
@@ -392,7 +393,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       const source=item._stats?.compendiumSource ?? item.flags?.core?.sourceId ?? "";
       const d=data.spanish && (dict?.byId?.[source.split(".").pop()] ?? dict?.byActivity?.get(e.id));
       e.source.textContent=e.label.textContent=d?.name || e.itemName;
-      e.btn.firstElementChild.textContent=d?.activities?.[e.id] || e.original;
+      e.btn.firstElementChild.textContent=areaLabel(e.act,d?.activities?.[e.id] || e.original,context);
       e.btn.setAttribute("aria-label",L("Use ","Usar ")+e.btn.textContent);
       e.desc.textContent=d?.description ? description(d.description) : e.description;
       e.baseText??=e.text;

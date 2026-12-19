@@ -8791,7 +8791,14 @@ Hooks.once("init", () => {
       if (need && !actor.items.some(i=>baseName(i)===need)) return 0;
       const cap=outputScalingLimit(actor,act,actorOutput(actor));
       if (flags.laserLightScaling && !laserLightDicePerCE(techniqueLevel(actor)||characterLevel(actor))) return 0;
-      return cap;
+      const limits=[cap];
+      if (act.id===VOLCANO_CREATE) limits.push(Math.max(0,Math.max(1,ceMod(actor))-volcanoesLeft(actor)-1));
+      if (act.id===AMBER_BEAM) limits.push(4);
+      if (act.id==="jTp8GXWnG9RHFgGl" || act.id==="Ax6kkdh9ljdOKEzP") limits.push(2);
+      if (act.id==="XwmFtNdk688spebl") limits.push(3);
+      if (act.id==="oDmto0UToZTftTUX") limits.push(7);
+      const known=limits.filter(Number.isFinite);
+      return known.length?Math.min(...known):null;
     },
     techniquePreviewContext: actor => {
       const output=actorOutput(actor), jjk=jjkRollData(actor);

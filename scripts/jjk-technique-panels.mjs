@@ -1,4 +1,5 @@
-import { previewStats } from "./jjk-technique-preview.mjs";
+import { guideSpanish } from "./jjk-technique-guide.mjs";
+import { previewStats, areaLabel } from "./jjk-technique-preview.mjs";
 /**
  * Technique tables (2.86): one friendly table per technique with many moving parts, shown in the JJK panel and in a
  * pop-up. Each reads the state the automation keeps (flags, effects, item uses) and offers buttons that use the
@@ -30,9 +31,9 @@ const usesLeft = (item) => {
   return max > 0 ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : null;
 };
 /** A small table: caption, header cells and rows of cells (already escaped HTML); `on` marks a row. */
-function table(caption, head, rows) {
+function table(caption, head, rows, stack = false) {
   // Four or more columns stack into labelled cards when the panel is narrow (CSS container query).
-  return `<table class="jjk-tt-odds${head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+  return `<table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((r) => {
       const cls = [r.on && "on", r.off && "off"].filter(Boolean).join(" ");
       return `<tr${cls ? ` class="${cls}"` : ""}>${r.cells.map((c, i) => `<td${r.num?.includes(i) ? ' class="jjk-num"' : r.nw?.includes(i) ? ' class="nw"' : ""} data-label="${esc(head[i] ?? "")}"><div>${c}</div></td>`).join("")}</tr>`;
@@ -525,8 +526,7 @@ function liveTechnique(actor) {
   const heading = tech === "Dark and Light" ? L("Constructs and effects","Constructos y efectos") :
     tech === "Vengeful Spirit Manipulation" ? L("Manifestation","Manifestación") : L("Active effects and uses","Efectos activos y usos");
   if (!lines.length && !["Dark and Light","Vengeful Spirit Manipulation","Limitless"].includes(tech)) return "";
-  return `<h4>${esc(heading)}</h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join("")}</ul>`+
-    (lines.length ? "" : `<p class="jjk-tt-sub">${L("No linked effects or uses recorded.","Sin efectos o usos vinculados registrados.")}</p>`);
+  return lines.length ? `<h4>${esc(heading)}</h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join("")}</ul>` : "";
 }
 function companions(actor) {
   if (!actor?.isOwner || profiles.get(mainTechnique(actor))?.[2]!=="summon" && !["Ten Shadows","Cursed Spirit Manipulation"].includes(mainTechnique(actor))) return "";
@@ -647,10 +647,11 @@ function profilePanel(actor) {
       const id=a.id??a._id;
       const base=flags.ceCosts?.[id], step=flags.ceSteps?.[id];
       const price=base!=null || step ? (base??0)+(step?" + "+step+L("/step","/paso"):"") : "—";
-      const name=a.name||item.name;
+      const translation=tech==="Dark and Light" && game.i18n?.lang?.startsWith("es") ? Object.values(guideSpanish).find(d=>d.activities?.[id]) : null;
+      const name=areaLabel(a,translation?.activities?.[id]||a.name||item.name,ctx);
       const activation=ACTIVATION[a.activation?.type];
       const label=actor.isOwner ? '<button type="button" class="jjk-ttg-btn jjk-tt-profile-link" data-action="techTracker" data-tracker="guide" data-op="locate" data-arg="'+esc(id)+'" title="'+L("Open in guide","Ver en la guía")+'">'+esc(name)+'</button>' : esc(name);
-      const detail=previewStats(a,0,"",{...ctx,flags});
+      const detail=previewStats(a,0,"",{...ctx,flags,localize:true,hideBase:true});
       const save=a.save?.ability ? Array.from(typeof a.save.ability==="string"?[a.save.ability]:a.save.ability).join("/").toUpperCase() : "";
       const effect=[save,detail,activation&&L(...activation)].filter(Boolean).join(" · ");
       rows.push({cells:[label,esc(price),esc(effect||item.name)]});
@@ -658,7 +659,7 @@ function profilePanel(actor) {
     if (!acts.length) rows.push({cells:[esc(item.name),"—",esc(L("Passive","Pasiva"))]});
   }
   const extra=notes.length ? '<div class="jjk-tt-profile-notes"><h4>'+L("Automation notes","Notas de automatización")+'</h4>'+notes.join("")+'</div>' : "";
-  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),[L("Ability","Habilidad"),L("Base CE","EM base"),L(...headers[kind])],rows)+extra;
+  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),[L("Ability","Habilidad"),L("Base CE","EM base"),L(...headers[kind])],rows,true)+extra;
 }
 
 /** Tables keyed by technique; "" for a technique without one. */

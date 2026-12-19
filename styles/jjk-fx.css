@@ -310,3 +310,7 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-profile-notes details { padding:5px; border-block-start:1px solid var(--tt-edge); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
 .jjk-tt-profile-notes summary { cursor:pointer; color:var(--tt-accent); }
 .jjk-tt-profile-link:is(:hover,:focus-visible) { outline:1px solid var(--tt-accent); }
+
+.jjk-tt-panel .jjk-tt-odds :is(th,td,td>div) { min-width:0; overflow-wrap:anywhere; }
+.jjk-tt-panel .jjk-tt-profile-link { display:block; max-width:100%; min-width:0; }
+.jjk-tt-panel .jjk-ttg-strip { overflow-wrap:anywhere; }

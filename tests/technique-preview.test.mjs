@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { previewStats,previewFormula } from "../scripts/jjk-technique-preview.mjs";
+import { previewStats,previewFormula,areaLabel,adjacentStep } from "../scripts/jjk-technique-preview.mjs";
 import { TECHNIQUE_PANELS,techniquePanel,hasTechniqueTable } from "../scripts/jjk-technique-panels.mjs";
 globalThis.game={i18n:{lang:"es"},modules:new Map(),user:{id:"test"},settings:{get:()=>false},time:{worldTime:0}};
 const docs=JSON.parse(readFileSync(new URL("../data/jjk5e-techniques.json",import.meta.url),"utf8")).documents;
@@ -62,4 +62,29 @@ test("each shipped technique has a table built from its own features",()=>{
     assert.ok(panel.length>80 && !/NaN|\[object Object\]/.test(panel),tech);
     assert.doesNotMatch(panel,/class="jjk-tt-guide"/);
   }
+});
+test("Rain of Light names use the displayed template at level 8 and reduced output",()=>{
+  const ctx={data:{details:{level:8}}};
+  const rain=actions.get("DoKKYxnV31QiXUSk"), cone=actions.get("OtKbgunrTjifi2uE");
+  assert.equal(areaLabel(rain,"radio de 10 pies",ctx),"radio de 15 pies");
+  assert.equal(areaLabel(cone,"15-ft cone",ctx),"30-ft cone");
+  assert.equal(areaLabel(rain,"radio de 10 pies",{...ctx,distance:()=>10}),"radio de 10 pies");
+});
+test("extra steps preview quantities and non-damage benefits for utility actions",()=>{
+  assert.match(show("UDfkfCSGbLDQ98xX",2),/aturdir \+50/);
+  assert.match(show("UNgkJB1hNYCx1HyF",3),/3 refuerzos/);
+  assert.match(show("suUDV5DHvN6DKUim",1),/6 refuerzos/);
+  assert.match(show("3drv7wD2oocnfAsX",2),/\+15 de daño/);
+  assert.match(show("AnnihilateAction",2),/VD 5–6/);
+  assert.match(show("gFS3FTelaA2euILe",5),/Enorme/);
+  assert.match(show("BbMsDIlRoSMylz1C",2),/3 turnos/);
+});
+test("discrete sizes and grades skip unavailable costs and respect lower output limits",()=>{
+  const grade="oDmto0UToZTftTUX";
+  assert.equal(adjacentStep(grade,1,1),3);
+  assert.equal(adjacentStep(grade,3,1,5),3);
+  assert.equal(adjacentStep(grade,7,-1),3);
+  assert.equal(adjacentStep("gFS3FTelaA2euILe",5,1),9);
+  assert.equal(adjacentStep("Ax6kkdh9ljdOKEzP",0,1),2);
+  assert.match(show("Yvnov7vqStqVLRed",3),/VD o nivel 6–7/);
 });
