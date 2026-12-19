@@ -30,10 +30,11 @@ const usesLeft = (item) => {
 };
 /** A small table: caption, header cells and rows of cells (already escaped HTML); `on` marks a row. */
 function table(caption, head, rows) {
-  return `<table class="jjk-tt-odds"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+  // Four or more columns stack into labelled cards when the panel is narrow (CSS container query).
+  return `<table class="jjk-tt-odds${head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((r) => {
       const cls = [r.on && "on", r.off && "off"].filter(Boolean).join(" ");
-      return `<tr${cls ? ` class="${cls}"` : ""}>${r.cells.map((c, i) => `<td${r.num?.includes(i) ? ' class="jjk-num"' : r.nw?.includes(i) ? ' class="nw"' : ""}>${c}</td>`).join("")}</tr>`;
+      return `<tr${cls ? ` class="${cls}"` : ""}>${r.cells.map((c, i) => `<td${r.num?.includes(i) ? ' class="jjk-num"' : r.nw?.includes(i) ? ' class="nw"' : ""} data-label="${esc(head[i] ?? "")}"><div>${c}</div></td>`).join("")}</tr>`;
     }).join("")}</tbody></table>`;
 }
 const status = (text, tone = "") => `<p class="jjk-tt-status ${tone}">${text}</p>`;
