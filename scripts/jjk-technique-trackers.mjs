@@ -448,13 +448,23 @@ function trackerBody(actor, def, opts = {}) {
 // techTrackerView (kept in memory when the setting is not registered, as in tests).
 const VIEW_KEY = "techTrackerView";
 export const SCALE = { min: 0.8, max: 1.6, step: 0.1 };
-let viewMemory = {};
+let viewMemory = {}, saveTimer = null, writing = null;
 export function viewPrefs() {
+  // Include pending drags when another table moves or the user zooms before the debounce ends.
+  if (saveTimer || writing) return JSON.parse(JSON.stringify(viewMemory));
   try { const v = game.settings.get(ID, VIEW_KEY); return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : {}; } catch { return JSON.parse(JSON.stringify(viewMemory)); }
 }
 async function saveView(prefs) {
+  clearTimeout(saveTimer);
+  saveTimer = null;
   viewMemory = prefs;
-  try { await game.settings.set(ID, VIEW_KEY, prefs); } catch { /* unregistered: memory only */ }
+  const write = async () => {
+    try { await game.settings.set(ID, VIEW_KEY, prefs); } catch { /* unregistered: memory only */ }
+  };
+  const current = writing ? writing.then(write) : write();
+  writing = current;
+  await current;
+  if (writing === current) writing = null;
 }
 /** Text scale of a table scope ("inline" for the JJK panel, else the pop-up's tracker id), clamped (pure, tested). */
 export function scaleOf(prefs, scope) {
@@ -503,12 +513,11 @@ async function viewAct(dataset) {
   redrawViews();
   return true;
 }
-let saveTimer = null;
 function rememberWindow(trackerId, pos) {
-  const keep = ["width", "height", "left", "top"].filter((k) => Number.isFinite(Number(pos?.[k])));
+  const keep = ["width", "height", "left", "top"].filter((k) => pos?.[k] != null && Number.isFinite(Number(pos[k])));
   if (!keep.length) return;
   viewMemory = viewPrefs();
-  viewMemory.windows = { ...(viewMemory.windows ?? {}), [trackerId]: Object.fromEntries(keep.map((k) => [k, Math.round(Number(pos[k]))])) };
+  viewMemory.windows = { ...(viewMemory.windows ?? {}), [trackerId]: { ...viewMemory.windows?.[trackerId], ...Object.fromEntries(keep.map((k) => [k, Math.round(Number(pos[k]))])) } };
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => saveView(viewMemory).catch(() => null), 400);
 }
