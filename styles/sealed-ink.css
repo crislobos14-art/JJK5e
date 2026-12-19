@@ -963,3 +963,21 @@
 }
 .jjk-native-spellbook .jjk-workspace-list[data-section=rct] > summary::before { content: "\f21e"; }
 .jjk-native-spellbook .jjk-workspace-list.jjk-technique-storage > summary::before { content: "\f187"; }
+
+/* 2.91: opt-in client density. Keep native sheet fields and click targets intact. */
+.jjk-compact .jjk-actor-workspace[data-mode=tab] .jjk-workspace-content { padding:6px; gap:4px; }
+.jjk-compact .jjk-actor-workspace .jjk-workspace-entry { padding:3px 5px; gap:4px; }
+.jjk-compact .jjk-actor-workspace .jjk-workspace-list { gap:2px; }
+.jjk-compact .jjk-tt .jjk-tt-odds :is(th,td) { padding:3px 4px; line-height:1.25; }
+.jjk-compact .jjk-tt .jjk-tt-odds caption { padding-block:4px; }
+.jjk-compact .jjk-tt-panel, .jjk-compact .jjk-tt-popup, .jjk-compact .jjk-tt-fold[open] { gap:3px; }
+.jjk-compact .jjk-tt-guide .jjk-tt-guide-use { min-height:28px; padding:3px 5px; }
+:is(.jjk-sealed-sheet,.jjk-sealed-surface) :is(.jjk-workspace-entry,.jjk-tt) button > i:first-child {
+  flex:none; width:1.15em; text-align:center; line-height:1;
+}
+:is(.jjk-sealed-sheet,.jjk-sealed-surface) .jjk-workspace-entry :is(button,select) {
+  min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; min-height:26px;
+}
+:is(.jjk-sealed-sheet,.jjk-sealed-surface):is([data-jjk-motion=off],[data-jjk-motion=performance]) :is(.jjk-tt,.jjk-actor-workspace) * {
+  transition:none !important; animation:none !important;
+}

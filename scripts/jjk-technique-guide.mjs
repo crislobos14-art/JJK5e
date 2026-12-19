@@ -5,6 +5,15 @@ const es = () => game.i18n?.lang?.startsWith("es");
 const L = (en, spanish) => es() ? spanish : en;
 const api = () => game.modules.get("jjk5e")?.api ?? {};
 const memory = new Map(), pending = new Set(), visits = new WeakMap();
+// Shared by guide and table. Release on rejection and cancellation as well as success.
+export async function useFromTable(actor, activity) {
+  if (!actor?.isOwner || typeof activity?.use !== "function") return false;
+  const lock = keyFor(actor)+":"+activity.id;
+  if (pending.has(lock)) return false;
+  pending.add(lock);
+  try { await activity.use({}); return true; }
+  finally { pending.delete(lock); }
+}
 const keyFor = actor => ["jjk5e.guide", game.world?.id, game.user?.id, actor.uuid ?? actor.id].join(":");
 function prefs(actor) {
   const key = keyFor(actor);
@@ -13,6 +22,7 @@ function prefs(actor) {
     try { saved = JSON.parse(globalThis.localStorage?.getItem(key) ?? "{}"); } catch { /* private browsing */ }
     const data = { density: "normal", confirm: 0, shortcuts: true, tab: "all", spanish: es(), ...saved };
     for (const k of ["stars", "history"]) if (!Array.isArray(data[k])) data[k] = [];
+    if (memory.size >= 128) memory.delete(memory.keys().next().value);
     memory.set(key, data);
   }
   return memory.get(key);
@@ -113,9 +123,13 @@ export function combatStrip(actor) {
 export function restoreGuide(app, content) {
   const old = visits.get(app);
   if (old && old.host === content) {
+    old.host.removeEventListener?.("keydown", old.keys);
     old.scroll = content.scrollTop;
     old.focus = content.ownerDocument?.activeElement === old.input;
     old.cursor = old.input.selectionStart;
+    // A folded guide can stay closed for the rest of the session. Keep only plain data.
+    visits.set(app, { steps:old.steps, expanded:old.expanded, collapsed:old.collapsed,
+      focus:old.focus, cursor:old.cursor, scroll:old.scroll });
   }
 }
 export function bindGuide({app, root, bar, entries, input, apply, actor, host}) {
@@ -306,7 +320,10 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       warning.textContent=explain(q,state);
       warning.hidden=!warning.textContent;
       row.dataset.status=warning.hidden ? step() ? "scaled" : "ready" : "blocked";
-      btn.setAttribute("aria-label",useLabel+" "+title.textContent+" "+detail.textContent);
+      const hint = [useLabel+" "+title.textContent,detail.textContent,warning.textContent].filter(Boolean).join(" · ");
+      btn.setAttribute("aria-label",hint);
+      btn.title=hint;
+      row.classList.toggle("jjk-short-ce",q.reason==="energy" || (state?.ce && q.cost>state.ce.value) || false);
     }
     try { paint(); } catch (err) {
       console.warn("jjk5e | preview",id,err);
@@ -401,7 +418,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     }
     apply();
   }
-  if (prev?.keys) host.removeEventListener?.("keydown",prev?.keys);
+  if (prev?.keys) prev.host.removeEventListener?.("keydown",prev.keys);
   session.keys=e=>{
     if (!data.shortcuts || !deck.getClientRects().length) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="f") {
