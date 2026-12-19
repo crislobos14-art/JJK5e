@@ -27,13 +27,15 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "31183d5ead"
+   "rev": "5127e6fca1",
+   "automationNotes": "+1 AC turns itself on while two one-handed melee weapons are equipped.",
+   "automation": "partial"
   }
  },
  "effects": [
   {
    "_id": "Ts8LJh1UruR70nGK",
-   "name": "Dual Wielder (toggle)",
+   "name": "Dual Wielder (a melee weapon in each hand)",
    "img": "modules/jjk5e/icons/feat.svg",
    "changes": [
     {
@@ -49,7 +51,8 @@
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "auto": "toggle",
+     "requiresDualWield": true
     }
    },
    "_key": "!items.effects!3sWDnOZCN8K7yIaO.Ts8LJh1UruR70nGK"

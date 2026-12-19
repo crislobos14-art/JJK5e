@@ -37,7 +37,9 @@
    "forTechniques": [
     "Body Manipulation"
    ],
-   "rev": "a6f9aa7268"
+   "rev": "aaf31adc53",
+   "automationNotes": "Narrative: you remember everything and can store memories in objects.",
+   "automation": "manual"
   }
  },
  "folder": "XJZyFbzkyclVqRZa",

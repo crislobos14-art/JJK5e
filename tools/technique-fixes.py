@@ -9636,6 +9636,115 @@ def pachinko_panels(S):
 TECHNIQUES["_pachinko-panels"] = pachinko_panels
 
 
+def feats_review(S):
+    """2.88 feat review against V.6 (Physical, Skill and Cursed Energy feats)."""
+    F = "jjk5e-feats"
+    tough = S.get("Tough", pack=F)
+    note(tough, "Hit point maximum +2 per level (applied by dnd5e). It needs the maximum to be worked out from the class: "
+                "a maximum typed in by hand ignores every bonus, and the module warns when the feat is added.")
+    mark(tough)
+    ceb = S.get("Curse Enhanced Body", pack=F)
+    for e in ceb["effects"]:
+        if e["name"] == "Curse Enhanced Body (unarmored AC)":
+            e["flags"]["jjk5e"]["requiresNoArmor"] = True
+    note(ceb, "AC + CE modifier (half, rounded up, with Unarmored Defense or a similar feature) only while no light, "
+              "medium or heavy armor is equipped. Unarmed strikes can use the CE modifier. The reaction adds the CE spent to a save.")
+    mark(ceb, "partial")
+    dw = S.get("Dual Wielder", pack=F)
+    for e in dw["effects"]:
+        if e["name"].startswith("Dual Wielder"):
+            e["name"] = "Dual Wielder (a melee weapon in each hand)"
+            e["disabled"] = True
+            e.setdefault("flags", {}).setdefault("jjk5e", {})["requiresDualWield"] = True
+    note(dw, "+1 AC turns itself on while two one-handed melee weapons are equipped.")
+    mark(dw, "partial")
+    def trait(item, key, title, grants=(), choices=()):
+        adv = item["system"].get("advancement") or {}
+        if isinstance(adv, list): adv = {a["_id"]: a for a in adv}
+        aid = sid(item["_id"], "adv", key)
+        adv[aid] = {"_id": aid, "type": "Trait", "level": 0, "title": title, "value": {},
+                    "configuration": {"mode": "default", "allowReplacements": False, "grants": list(grants), "choices": list(choices)}}
+        item["system"]["advancement"] = adv
+    trait(S.get("Linguist", pack=F), "languages", "Languages", choices=[{"count": 3, "pool": ["languages:*"]}])
+    trait(S.get("Chef", pack=F), "cook", "Cook's Utensils", grants=["tool:art:cook"])
+    trait(S.get("Poisoner", pack=F), "pois", "Poisoner's Kit", grants=["tool:pois"])
+    dur = S.get("Durable", pack=F)
+    note(dur, "Constitution +1 is applied. The minimum of twice your CON modifier (at least 2) on Hit Dice is applied by hand.")
+    mark(dur, "partial")
+
+
+    # Technique feats that had no note at all: say what the module does and what stays by hand.
+    auto = {
+        "Master of Receipts": ("automated", "Materializing from a receipt costs half the CE (rounded up). Contractual Control creations last a number of uses equal to your proficiency bonus (track them by hand)."),
+        "Grounded Charge": ("automated", "Deactivating Mythical Beast Amber Release uses the side effects of one stage lower; Stage 1 has none."),
+        "True Mania": ("automated", "Temporary exhaustion at 50 % and 100 % Mental Corruption is applied with the corruption."),
+        "Frostbite": ("automated", "While restrained by your ice: one more temporary exhaustion level and −2 to attack rolls and ability checks."),
+        "Tides of Chaos": ("automated", "Chaos table rolls are made twice; pick the result in the dialog."),
+    }
+    by_hand = {
+        "Double Up": "Summon two Kaichi horns as part of the action: make the extra horn attack by hand.",
+        "Maximum: Kamikaze": "Bird Strike: choose d12 damage dice or an extra d6 that damages a limb (change the roll by hand).",
+        "Sealing Cube": "A creature in your Perfect Cube gains 6 levels of Reduced Output while trapped (apply them by hand).",
+        "Technique Release": "On a hit with Ignition, end Ignition to double the fire damage (or add dice equal to the CE spent with Conflagration).",
+        "Flawless Acting": "Narrative: seven days and 25 gp establish a false identity.",
+        "Memory Bank": "Narrative: you remember everything and can store memories in objects.",
+        "Imbue": "Downtime: imbue an item with a cursed tool's ability for twice the creation cost (1 week, 2/3 weeks, 1 month by level).",
+        "Highest Output Alive": "Spend extra CE up to your proficiency bonus where a feature allows extra CE; once per turn ignore one Maximum Output requirement.",
+        "Expert Maker": "Downtime: cursed cores and bodies cost a third of the cost or time.",
+        "Soul Imbuement": "Downtime: one soul-imbued corpse (2 at 11th, 3 at 18th); three long rests to imbue, two weeks to become sentient.",
+        "Mutate Specialist": "Add your CE modifier to mutation rolls; each point over 20 grants another roll.",
+        "Quick Tongue": "One more word can be used with Interjection.",
+        "Shoal": "Death Swarm outside the domain, without the sure hit: up to CE modifier shikigami (×2 at 6th, ×3 at 11th, ×4 at 18th).",
+        "Ley Line Extension": "Up to CE modifier creatures within 30 ft on the same ground also gain Flow of the Dragon.",
+        "Reduced Harm": "Explosive Flesh costs CON modifier fewer hit points (twice CON modifier + level at 6th, minimum 1).",
+        "Elemental Bomb": "Spend the bomb's CE again to add the same number of fire, cold or lightning dice.",
+        "Web of Fate": "A Fate can bind 1 + proficiency bonus creatures in range (touch each one if it needs Touch).",
+        "Extreme Inverse": "Damage above your threshold is reduced by your level; damage below it is increased by your level.",
+        "Instantaneous Attack": "Once per round after activating Simple Domain, make a melee attack against a creature that enters it.",
+        "Contagious Luck": "Great Luck can be given to another creature you choose.",
+        "Maximum: Ultimate Puppet": "Build a puppet of your Ultimate Puppet with double traits for double resources, time and CE.",
+        "Rock Squad": "During Epic Solo, an ally that ends its turn within 15 ft deals proficiency-bonus d4 extra thunder damage on its next attack or technique.",
+        "Condensed Decay": "Spend up to twice your CE modifier in HP: each 2 HP raises the acid damage die one step (d8 → d10 → d12).",
+        "Piercing Burst": "Piercing Schrift also hits up to proficiency bonus creatures in its path, using the same attack roll.",
+        "Bestial Seance": "Seance on yourself can channel a Beast of CR up to your proficiency bonus while wearing its costume.",
+        "Cling to Life": "Instead of losing the seance at 0 CE, spend 5 HP from the maximum at the start of each turn (15 back per long rest).",
+        "Blessing of Combat": "Allies in your Forbidden Zone add a d4 to attack and damage rolls.",
+        "Massive Push": "After a critical hit, push the creature 30 ft; hitting a solid object deals the remaining distance as fall damage.",
+        "Chimerafication": "Totality can fuse up to half your proficiency bonus (rounded up) + 1 tamed shikigami into a Chimera.",
+        "Tools of the Craft": "Imbued tools use your CE modifier for checks, +1 per CE spent (up to your CE modifier).",
+        "Partial Manifestation Versatility": "Partial manifestation attacks reach 15 ft and can grapple or shove on a hit.",
+        "Technique Storage": "Store twice as many copied techniques; copied features gain uses equal to your CE modifier while the spirit is summoned.",
+        "Cannibalism": "Hunger of the Accursed can take features from dead humanoids (no Domain Expansions).",
+    }
+    # Cursed Spirit attributes (Creeps and Curses) without a note.
+    inv = S.get("Cursed Inventory (3 PP)", pack=F)
+    eid = fx(inv, "carry", "Cursed Inventory (carry capacity)", changes=[("system.attributes.encumbrance.bonuses.overall", 2, "3 * @details.level")], rounds=None)
+    for e in inv["effects"]:
+        if e["_id"] == eid: e["transfer"], e["duration"] = True, {}
+    auto["Cursed Inventory (3 PP)"] = ("partial", "Carry capacity +3 × level is applied. Objects stored in the body (up to half your carry capacity) are tracked by hand.")
+    auto["Greater Affinity (8 PP)"] = ("manual", "Replace Cursed Energy Affinity with Increased Affinity on the sheet.")
+    for name, text in {
+        "Greater Cursesight (2 PP)": "+2 to ability checks to detect cursed energy (+1 at 5th, 8th, 12th and 16th level): add it to the roll.",
+        "Offensive Output (4 PP)": "Cursed Strike deals +1 necrotic per CE spent (2 at 10th level): add it to the damage roll.",
+        "Shifting Form (4 PP)": "Move through 1-inch spaces; advantage on saves against being grappled or restrained (choose it in the roll dialog).",
+        "General Understanding (5 PP)": "Take one Physical or Skill feat you qualify for from the feat list.",
+        "Cursed Energy Understanding (6 PP)": "Take one Cursed Energy feat you qualify for from the feat list.",
+        "Technique Understanding (8 PP)": "Take one Innate Technique feat you qualify for from the feat list.",
+    }.items():
+        by_hand[name] = text
+    for name, (status, text) in auto.items():
+        it = S.get(name, pack=F)
+        note(it, text)
+        mark(it, status)
+    for name, text in by_hand.items():
+        it = S.get(name, pack=F)
+        note(it, text)
+        mark(it, "manual")
+
+
+TECHNIQUES["_feats-review"] = feats_review
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     names = list(TECHNIQUES) if "--all" in args else args

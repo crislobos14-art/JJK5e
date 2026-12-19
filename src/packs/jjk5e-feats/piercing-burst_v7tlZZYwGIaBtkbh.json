@@ -37,7 +37,9 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "879c01cb64"
+   "rev": "c7d95a354a",
+   "automationNotes": "Piercing Schrift also hits up to proficiency bonus creatures in its path, using the same attack roll.",
+   "automation": "manual"
   }
  },
  "folder": "udJs5rzXyPeZN5uV",

@@ -37,7 +37,9 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "3779826964"
+   "rev": "234707d838",
+   "automationNotes": "Up to CE modifier creatures within 30 ft on the same ground also gain Flow of the Dragon.",
+   "automation": "manual"
   }
  },
  "folder": "kdDPAkw4B2QyEnB0",

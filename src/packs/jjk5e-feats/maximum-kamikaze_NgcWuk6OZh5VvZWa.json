@@ -37,7 +37,9 @@
    "forTechniques": [
     "Black Bird Manipulation"
    ],
-   "rev": "52ac0ac5ca"
+   "rev": "f0694827f3",
+   "automationNotes": "Bird Strike: choose d12 damage dice or an extra d6 that damages a limb (change the roll by hand).",
+   "automation": "manual"
   }
  },
  "folder": "vJ6bBNDO9hiSQvl9",

@@ -37,7 +37,9 @@
    "forTechniques": [
     "Auspicious Beast Summon"
    ],
-   "rev": "961dccaa8c"
+   "rev": "132dbf0dd0",
+   "automationNotes": "Summon two Kaichi horns as part of the action: make the extra horn attack by hand.",
+   "automation": "manual"
   }
  },
  "folder": "mHzbbOlvnwQSEnjZ",

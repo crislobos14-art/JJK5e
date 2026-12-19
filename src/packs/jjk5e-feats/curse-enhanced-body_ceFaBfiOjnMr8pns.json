@@ -61,7 +61,9 @@
    "ceSteps": {
     "P9Zs4Ivxat1VaafR": 1
    },
-   "rev": "bc64fbe4e6"
+   "rev": "f50547e7bc",
+   "automationNotes": "AC + CE modifier (half, rounded up, with Unarmored Defense or a similar feature) only while no light, medium or heavy armor is equipped. Unarmed strikes can use the CE modifier. The reaction adds the CE spent to a save.",
+   "automation": "partial"
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",
@@ -91,7 +93,8 @@
        "mode": 2,
        "tpl": "+{CEHALF}"
       }
-     ]
+     ],
+     "requiresNoArmor": true
     }
    },
    "_key": "!items.effects!ceFaBfiOjnMr8pns.bptC7LwCugP1YYNp"

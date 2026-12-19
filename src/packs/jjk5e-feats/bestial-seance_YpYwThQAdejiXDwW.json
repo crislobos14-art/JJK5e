@@ -37,7 +37,9 @@
    "forTechniques": [
     "Seance"
    ],
-   "rev": "3ceb8575e4"
+   "rev": "1fa40f8b2f",
+   "automationNotes": "Seance on yourself can channel a Beast of CR up to your proficiency bonus while wearing its costume.",
+   "automation": "manual"
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

@@ -131,6 +131,21 @@
       "cha"
      ]
     }
+   },
+   "9hydcKk1JsyubxVe": {
+    "_id": "9hydcKk1JsyubxVe",
+    "type": "Trait",
+    "level": 0,
+    "title": "Cook's Utensils",
+    "value": {},
+    "configuration": {
+     "mode": "default",
+     "allowReplacements": false,
+     "grants": [
+      "tool:art:cook"
+     ],
+     "choices": []
+    }
    }
   },
   "prerequisites": {
@@ -141,7 +156,7 @@
  "flags": {
   "jjk5e": {
    "automation": "automated",
-   "rev": "38d2f9a5fb"
+   "rev": "a9976074ce"
   }
  },
  "folder": "EtgHYidIGv42ylfo",

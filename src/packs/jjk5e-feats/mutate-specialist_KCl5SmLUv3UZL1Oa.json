@@ -37,7 +37,9 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "rev": "2871923f44"
+   "rev": "9c7d108ea4",
+   "automationNotes": "Add your CE modifier to mutation rolls; each point over 20 grants another roll.",
+   "automation": "manual"
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

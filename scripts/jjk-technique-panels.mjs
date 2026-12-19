@@ -177,6 +177,10 @@ export function electricDice(actor) {
   const level = sheetStats(actor).level;
   return scale.filter(([min]) => level >= Number(min)).at(-1)?.[1] ?? "1d10";
 }
+function deactivateLabel(actor, stage) {
+  const b = AMBER_STAGES[stage - 1 - (hasNamed(actor, /^Grounded Charge$/i) ? 1 : 0)];
+  return b ? L(`Deactivate (DC ${b.dc} CON)`, `Desactivar (CD ${b.dc} CON)`) : L("Deactivate (no side effects)", "Desactivar (sin secuelas)");
+}
 function amberPanel(actor) {
   const s = sheetStats(actor), st = amberState(actor);
   const release = itemNamed(actor, /^Mythical Beast Amber Release/i);
@@ -196,9 +200,14 @@ function amberPanel(actor) {
           ${suppression ? `· ${esc(L("Suppression running", "Supresión en curso"))}` : ""}`, st.stage >= 4 ? "warn" : "gold")
       : status(esc(spent ? L("Release already used: the body cannot take it again.", "Release ya usado: el cuerpo no lo resiste otra vez.")
         : L("Release (8 CE, action): Stage 1, then one stage every 5 rounds. Expedite: 1 round per 2 CE.", "Release (8 EM, acción): Etapa 1 y luego una etapa cada 5 rondas. Expedite: 1 ronda por cada 2 EM.")));
+    // Grounded Charge: each stage's deactivation uses the side effects of the stage below (Stage 1: none).
+    const grounded = hasNamed(actor, /^Grounded Charge$/i);
+    const backlash = (r) => {
+      const b = grounded ? AMBER_STAGES[r.stage - 2] : r;
+      return b ? L(`DC ${b.dc}: ${b.fail} exh. (${b.save} on success)`, `CD ${b.dc}: ${b.fail} agot. (${b.save} si salvas)`) : L("No side effects", "Sin secuelas");
+    };
     const rows = AMBER_STAGES.map((r) => ({ on: r.stage === st.stage, num: [1, 2],
-      cells: [String(r.stage), `+${r.ability}`, `+${r.speed}`, esc(L(...r.extra)), esc(L(...r.gain)),
-        esc(L(`DC ${r.dc}: ${r.fail} exh. (${r.save} on success)`, `CD ${r.dc}: ${r.fail} agot. (${r.save} si salvas)`))] }));
+      cells: [String(r.stage), `+${r.ability}`, `+${r.speed}`, esc(L(...r.extra)), esc(L(...r.gain)), esc(backlash(r))] }));
     form = now + table(L("Amber Release stages (STR, DEX, CON ignore limits; lightning immunity)", "Etapas de Amber Release (FUE, DES, CON sin límite; inmunidad al relámpago)"),
       [L("Stage", "Etapa"), L("Abil.", "Carac."), L("Speed", "Vel."), L("Extra", "Extra"), L("New", "Nuevo"), L("Deactivate (CON)", "Desactivar (CON)")], rows);
   }
@@ -208,7 +217,7 @@ function amberPanel(actor) {
     st.stage ? useBtn(actor, PANEL, AMBER.expedite, "fa-forward", L("Expedite · 2 CE per round", "Acelerar · 2 EM por ronda"), { disabled: !!suppression }) : "",
     st.stage >= 2 ? useBtn(actor, PANEL, AMBER.blast, "fa-volume-high", L("Loud Blast (action)", "Loud Blast (acción)")) : "",
     st.stage === 5 ? useBtn(actor, PANEL, AMBER.beam, "fa-sun", L("Cursed Beam · 6 CE", "Cursed Beam · 6 EM")) : "",
-    st.stage ? useBtn(actor, PANEL, AMBER.deactivate[st.stage - 1], "fa-power-off", L(`Deactivate (DC ${AMBER_STAGES[st.stage - 1].dc} CON)`, `Desactivar (CD ${AMBER_STAGES[st.stage - 1].dc} CON)`)) : "",
+    st.stage ? useBtn(actor, PANEL, AMBER.deactivate[st.stage - 1], "fa-power-off", deactivateLabel(actor, st.stage)) : "",
     st.stage && !suppression ? useBtn(actor, PANEL, AMBER.suppression, "fa-hand", L("Suppression · 6 CE", "Supresión · 6 EM")) : ""
   ]);
   return head + charges + form + ops;

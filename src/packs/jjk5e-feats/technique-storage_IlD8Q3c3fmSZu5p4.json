@@ -37,7 +37,9 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "920ffb383f"
+   "rev": "2078051593",
+   "automationNotes": "Store twice as many copied techniques; copied features gain uses equal to your CE modifier while the spirit is summoned.",
+   "automation": "manual"
   }
  },
  "folder": "HWYMcdZMnHXtfOxG",

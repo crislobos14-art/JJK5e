@@ -37,7 +37,9 @@
    "forTechniques": [
     "Ice Formation"
    ],
-   "rev": "fe9f4e5a4b"
+   "rev": "e1207995ce",
+   "automationNotes": "While restrained by your ice: one more temporary exhaustion level and −2 to attack rolls and ability checks.",
+   "automation": "automated"
   }
  },
  "folder": "49nTgJGO4NrAusFo",

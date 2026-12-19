@@ -37,7 +37,9 @@
    "forTechniques": [
     "Construction"
    ],
-   "rev": "28994ffc08"
+   "rev": "8dc929bf3e",
+   "automationNotes": "Downtime: imbue an item with a cursed tool's ability for twice the creation cost (1 week, 2/3 weeks, 1 month by level).",
+   "automation": "manual"
   }
  },
  "folder": "kyQQ2jjaJXT8blxH",

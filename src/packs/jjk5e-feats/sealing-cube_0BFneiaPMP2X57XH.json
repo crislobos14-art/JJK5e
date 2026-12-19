@@ -37,7 +37,9 @@
    "forTechniques": [
     "Black Box"
    ],
-   "rev": "8e0e603c9e"
+   "rev": "bf17c1c918",
+   "automationNotes": "A creature in your Perfect Cube gains 6 levels of Reduced Output while trapped (apply them by hand).",
+   "automation": "manual"
   }
  },
  "folder": "hYJ9CtCLF0NIbhhU",

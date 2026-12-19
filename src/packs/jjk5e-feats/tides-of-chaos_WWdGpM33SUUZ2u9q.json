@@ -37,7 +37,9 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "0f1d1a1544"
+   "rev": "d728266df0",
+   "automationNotes": "Chaos table rolls are made twice; pick the result in the dialog.",
+   "automation": "automated"
   }
  },
  "folder": "pzOq88uXswZY9vPv",

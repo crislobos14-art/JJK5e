@@ -37,7 +37,9 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "a0d7cb0f58"
+   "rev": "56650074d3",
+   "automationNotes": "Great Luck can be given to another creature you choose.",
+   "automation": "manual"
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",

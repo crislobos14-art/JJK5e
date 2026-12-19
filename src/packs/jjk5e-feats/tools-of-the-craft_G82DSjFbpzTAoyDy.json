@@ -37,7 +37,9 @@
    "forTechniques": [
     "Tool Manipulation"
    ],
-   "rev": "c00c43a2d8"
+   "rev": "064eb55dd7",
+   "automationNotes": "Imbued tools use your CE modifier for checks, +1 per CE spent (up to your CE modifier).",
+   "automation": "manual"
   }
  },
  "folder": "U8kbD3GeDP98vXc5",

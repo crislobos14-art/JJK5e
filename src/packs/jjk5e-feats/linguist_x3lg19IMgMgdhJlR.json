@@ -23,11 +23,33 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "advancement": {
+   "77nlTwRW2TO3yFLe": {
+    "_id": "77nlTwRW2TO3yFLe",
+    "type": "Trait",
+    "level": 0,
+    "title": "Languages",
+    "value": {},
+    "configuration": {
+     "mode": "default",
+     "allowReplacements": false,
+     "grants": [],
+     "choices": [
+      {
+       "count": 3,
+       "pool": [
+        "languages:*"
+       ]
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "2369e83ecd"
+   "rev": "7e963a39b0"
   }
  },
  "effects": [

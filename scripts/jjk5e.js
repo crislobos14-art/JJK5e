@@ -483,6 +483,8 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
       && actor.items.some((i) => i.effects?.some((e) => e.flags?.jjk5e?.refinedCostHalf && !e.disabled))) {
     base = Math.ceil(base / 2);
   }
+  // 2.88 Master of Receipts (Contractual Recreation): materializing from a receipt costs half, rounded up.
+  if (base > 1 && actor && isRecreation(activity) && hasFeatureNamed(actor, "Master of Receipts")) base = Math.ceil(base / 2);
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
   if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
   if (base > 0 && actor && freeByOwnedItem(actor, activity?.item)) return 0;
@@ -6194,14 +6196,50 @@ const rctHealPerCE = (actor) => rctStrengthOf(actor).perCE;
 function wearsHeavyArmor(actor) {
   return !!actor?.items?.some?.((i) => i.type === "equipment" && i.system?.equipped && i.system?.type?.value === "heavy");
 }
+/** Light, medium or heavy armor equipped (a shield is not armor here). */
+function wearsBodyArmor(actor) {
+  return !!actor?.items?.some?.((i) => i.type === "equipment" && i.system?.equipped && ["light", "medium", "heavy"].includes(i.system?.type?.value));
+}
+/** A separate melee weapon in each hand: two equipped one-handed melee weapons (Dual Wielder). */
+function wieldsTwoMeleeWeapons(actor) {
+  const props = (i) => i.system?.properties;
+  const twoHanded = (i) => (props(i)?.has?.("two") ?? (Array.isArray(props(i)) && props(i).includes("two"))) || false;
+  const melee = (actor?.items ?? []).filter((i) => i.type === "weapon" && i.system?.equipped && /M$/.test(String(i.system?.type?.value ?? "")));
+  return melee.length >= 2 && !melee.some(twoHanded);
+}
+/**
+ * 2.88: effects that depend on what the actor wears or wields. flags.jjk5e.requiresHeavyArmor (Heavy Armor Master),
+ * requiresNoArmor (Curse Enhanced Body: "while not wearing armor"), requiresDualWield (Dual Wielder). Pure, tested.
+ */
+function gearSuppressed(flags, gear) {
+  if (flags?.requiresHeavyArmor) return !gear.heavy;
+  if (flags?.requiresNoArmor) return gear.armored;
+  if (flags?.requiresDualWield) return !gear.dual;
+  return null;
+}
 async function syncHeavyArmorEffects(actor) {
   if (!actor?.isOwner) return;
-  const off = !wearsHeavyArmor(actor);
+  const gear = { heavy: wearsHeavyArmor(actor), armored: wearsBodyArmor(actor), dual: wieldsTwoMeleeWeapons(actor) };
   for (const item of actor.items ?? []) {
     for (const effect of item.effects ?? []) {
-      if (effect.flags?.jjk5e?.requiresHeavyArmor && effect.disabled !== off) await effect.update({ disabled: off });
+      const off = gearSuppressed(effect.flags?.jjk5e, gear);
+      if (off !== null && effect.disabled !== off) await effect.update({ disabled: off });
     }
   }
+}
+
+/**
+ * 2.88: dnd5e ignores every hit point bonus (Tough's +2 per level, Durable…) while the sheet's maximum is typed in by
+ * hand. Adding an item that carries one says so once, instead of silently doing nothing.
+ */
+function hpBonusIgnored(actor, item) {
+  if (actor?.type !== "character" || actor._source?.system?.attributes?.hp?.max == null) return false;
+  return [...(item?.effects ?? [])].some((e) => !e.disabled && e.transfer !== false &&
+    effChanges(e).some((c) => /^system\.attributes\.hp\.(bonuses\.(level|overall)|max)$/.test(c.key)));
+}
+function warnManualHitPoints(item) {
+  if (!hpBonusIgnored(item.actor, item)) return;
+  ui.notifications?.warn?.(t("Feats.ManualHP", { item: item.name, max: item.actor._source.system.attributes.hp.max }), { permanent: true });
 }
 
 async function syncRCTStrength(actor) {
@@ -8752,7 +8790,8 @@ Hooks.once("ready", async () => {
     if (hasReverseEnergyPact(actor)) queueCE(actor, () => syncReverseEnergyPact(actor)).catch(err => reportError("reverse CE pact", err));
   }
   Hooks.on("createItem", (item, options, userId) => {
-    if (userId === game.user.id && item.actor && item.type === "equipment") syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
+    if (userId === game.user.id && item.actor && ["equipment", "weapon"].includes(item.type)) syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
+    if (userId === game.user.id && item.actor) warnManualHitPoints(item);
     if (userId !== game.user.id || !item.actor || !item.flags?.jjk5e) return;
     if (baseName(item) === "Heavenly Pact: Reverse Cursed Energy Generation") {
       queueCE(item.actor, () => syncReverseEnergyPact(item.actor)).catch(err => reportError("reverse CE pact", err));
@@ -8761,7 +8800,7 @@ Hooks.once("ready", async () => {
     setTimeout(() => { const list = [...pending]; pending = new Set(); list.forEach((a) => applyScaling(a)); }, 250);
   });
   Hooks.on("deleteItem", (item, options, userId) => {
-    if (userId === game.user.id && item.actor && item.type === "equipment") syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
+    if (userId === game.user.id && item.actor && ["equipment", "weapon"].includes(item.type)) syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     if (userId === game.user.id && item.actor && (item.flags?.jjk5e?.ceMaxBonus || item.flags?.jjk5e?.cePool || RCT_STRENGTH_ITEMS.test(baseName(item)) || (item.type==="class" && item.system?.identifier==="support-specialist"))) applyScaling(item.actor);
     refreshPanels(item.actor);
   });
@@ -8771,7 +8810,7 @@ Hooks.once("ready", async () => {
     // A Support Specialist level edited by hand changes the RCT tier (pool, healing per CE, Medicine).
     if (userId === game.user.id && item.actor && item.type === "class" && item.system?.identifier === "support-specialist"
       && (changes?.system?.levels !== undefined || changes?.["system.levels"] !== undefined)) applyScaling(item.actor);
-    if (userId === game.user.id && item.actor && item.type === "equipment" && changes?.system && ("equipped" in changes.system || "type" in changes.system)) {
+    if (userId === game.user.id && item.actor && ["equipment", "weapon"].includes(item.type) && changes?.system && ("equipped" in changes.system || "type" in changes.system || "properties" in changes.system)) {
       syncHeavyArmorEffects(item.actor).catch((err) => reportError("heavy armor", err));
     }
     refreshPanels(item.actor);
@@ -20089,16 +20128,24 @@ function loseAmberSuppression(effect, userId) {
   if (current) return resolveAmberDeactivation(actor, current).catch(err => reportError("amber suppression", err));
 }
 
+/** Pure: the stage whose deactivation side effects apply (Grounded Charge lowers it by one). */
+function amberBacklashStage(stage, grounded) {
+  return Math.max(0, (Number(stage) || 0) - (grounded ? 1 : 0));
+}
 async function resolveAmberDeactivation(actor, current) {
   if (!current || amberDeactivating.has(actor)) return false;
   amberDeactivating.add(actor);
   try {
-    const stage = amberStageOf(current);
-    const target = 5 * stage + 5;
-    const rolls = await actor.rollSavingThrow?.({ ability: "con", target }, { configure: false });
-    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
-    if (!Number.isFinite(roll?.total) || amberCurrent(actor)?.id !== current.id) return false;
-    const levels = (stage === 5 ? 6 : stage) - (roll.total >= target ? 1 : 0);
+    // 2.88 Grounded Charge: the side effects are those of one stage lower; Stage 1 then has none.
+    const stage = amberBacklashStage(amberStageOf(current), hasFeatureNamed(actor, "Grounded Charge"));
+    let levels = 0;
+    if (stage > 0) {
+      const target = 5 * stage + 5;
+      const rolls = await actor.rollSavingThrow?.({ ability: "con", target }, { configure: false });
+      const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+      if (!Number.isFinite(roll?.total) || amberCurrent(actor)?.id !== current.id) return false;
+      levels = (stage === 5 ? 6 : stage) - (roll.total >= target ? 1 : 0);
+    }
     if (levels > 0) {
       const exhaustion = Number(actor.system?.attributes?.exhaustion) || 0;
       await actor.update({ "system.attributes.exhaustion": Math.min(6, exhaustion + levels) });

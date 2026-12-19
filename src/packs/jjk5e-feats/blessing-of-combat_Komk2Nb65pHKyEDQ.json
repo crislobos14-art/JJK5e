@@ -37,7 +37,9 @@
    "forTechniques": [
     "Solo Forbidden Zone"
    ],
-   "rev": "c5edeb5f2d"
+   "rev": "362d345255",
+   "automationNotes": "Allies in your Forbidden Zone add a d4 to attack and damage rolls.",
+   "automation": "manual"
   }
  },
  "folder": "B010nMqksvk4lI5S",

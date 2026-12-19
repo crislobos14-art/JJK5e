@@ -37,7 +37,9 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "70a8a3d042"
+   "rev": "dfc0d0b9f6",
+   "automationNotes": "Build a puppet of your Ultimate Puppet with double traits for double resources, time and CE.",
+   "automation": "manual"
   }
  },
  "folder": "tHLyqviVXptUEOWk",

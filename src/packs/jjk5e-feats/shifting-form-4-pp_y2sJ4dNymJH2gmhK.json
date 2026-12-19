@@ -35,7 +35,9 @@
      ]
     ]
    },
-   "rev": "f7a570acb1"
+   "rev": "eacc1c2b54",
+   "automationNotes": "Move through 1-inch spaces; advantage on saves against being grappled or restrained (choose it in the roll dialog).",
+   "automation": "manual"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

@@ -37,7 +37,9 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "76e3db5ff9"
+   "rev": "baa7e786a6",
+   "automationNotes": "Spend the bomb's CE again to add the same number of fire, cold or lightning dice.",
+   "automation": "manual"
   }
  },
  "folder": "vYo4tKf7KcEIUKP8",

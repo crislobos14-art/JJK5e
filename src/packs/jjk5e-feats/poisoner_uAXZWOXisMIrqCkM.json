@@ -87,11 +87,28 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "advancement": {
+   "NRF5ZsDFnqxAeCID": {
+    "_id": "NRF5ZsDFnqxAeCID",
+    "type": "Trait",
+    "level": 0,
+    "title": "Poisoner's Kit",
+    "value": {},
+    "configuration": {
+     "mode": "default",
+     "allowReplacements": false,
+     "grants": [
+      "tool:pois"
+     ],
+     "choices": []
+    }
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "6624e0dc43"
+   "rev": "44f7989988"
   }
  },
  "effects": [

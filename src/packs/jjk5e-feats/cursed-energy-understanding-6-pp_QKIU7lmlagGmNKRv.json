@@ -35,7 +35,9 @@
      ]
     ]
    },
-   "rev": "4e8b9f5453"
+   "rev": "8b82619995",
+   "automationNotes": "Take one Cursed Energy feat you qualify for from the feat list.",
+   "automation": "manual"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",
