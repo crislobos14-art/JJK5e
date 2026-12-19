@@ -156,6 +156,11 @@ test("8 · pop-up window: opens for the table, the guide and a tracker; its butt
     { uses: { max: 1, spent: 0 }, flags: { domainActivity: "MGIi4U05pEvEsoP9" }, used })]);
   const win = tt.openTrackerWindow(a, "panel");
   await win.render();
+  const twin = { ...a, uuid: "Scene.s1.Token.t2.Actor.a1", isToken: true };
+  const second = tt.openTrackerWindow(twin, "panel");
+  assert.notEqual(second.id, win.id, "unlinked tokens sharing a base actor get separate windows");
+  assert.equal(second.actor, twin);
+  await second.close();
   assert.match(win.title, /Deadly Sentencing/);
   assert.match(win.html, /Expandir dominio · gratis \(1\)/);
   assert.equal(win.constructor.DEFAULT_OPTIONS.actions.techTracker.length, 2);

@@ -1,4 +1,12 @@
 # Changelog
+## 2.88.1 - Correcciones de combate, RCT, dominios y compatibilidad
+- **RCT y energía maldita**. Dos curas simultáneas ya no comparten el mismo uso gratuito. Si se bloquea la autocuración desde Cuerpo, se devuelven la EM y la reserva. RCT Output comprueba la reserva antes del cobro y las tarjetas repetidas de dotes con coste de EM no vuelven a cobrar.
+- **Dominios**. Con EM transaccional, Deadly Sentencing, Horizon of Captivating Skhanda e Idle Death Gamble descuentan el uso gratuito una sola vez al confirmar la expansión. Se respetan las cancelaciones y las revisiones del DJ.
+- **Técnicas y reacciones**. Disaster Flames respeta el límite de volcanes. Clash reconoce el daño psíquico y conserva el daño recibido después del golpe original.
+- **Equipo y efectos**. Defensive concede un único +1 a la CA. El módulo recalcula las dotes al cambiar el equipo e ignora efectos de combate suprimidos o caducados.
+- **Interfaz**. Cada token no vinculado abre su propia tabla de técnica. BG3 HUD descarta los contadores de acciones de Midi-QOL cuando está desactivado.
+- **Compatibilidad**. Se reconocen los objetivos de Midi-QOL en colecciones de documentos. Sin Midi-QOL, se distinguen los tipos de ataque y se excluyen las curas y los PG temporales de los críticos y del daño máximo.
+
 ## 2.88.0 - Revisión de feats
 - **Tough** funciona: suma 2 PG por nivel mediante el bonificador por nivel de dnd5e. Si el máximo de PG del personaje está escrito a mano, dnd5e ignora ese bonificador y cualquier otro. Ahora el módulo avisa al añadir un objeto que aumenta los PG máximos y explica cómo vaciar el máximo para que se calcule según la clase.
 - **Curse Enhanced Body**: la CA extra (modificador de EM, la mitad con Unarmored Defense) ya no se aplica con armadura ligera, media o pesada equipada.

@@ -20,9 +20,10 @@ export function bg3BridgeNeeded(g = globalThis.game) {
  * ({bonusActionsUsed, bonusActionsMax, reactionsUsed, reactionsMax}).
  */
 export function bg3MidiSpent(actor) {
+  if (globalThis.game?.modules?.get?.("midi-qol")?.active === false) return { bonus: false, reaction: false };
   let counts = actor?.flags?.["midi-qol"]?.actions;
   // Foundry rejects getFlag for unregistered scopes when Midi-QOL is absent.
-  if (counts == null && globalThis.game?.modules?.get?.("midi-qol")?.active !== false) {
+  if (counts == null) {
     try { counts = actor?.getFlag?.("midi-qol", "actions"); } catch { /* optional integration */ }
   }
   if (!counts || typeof counts !== "object") return { bonus: false, reaction: false };

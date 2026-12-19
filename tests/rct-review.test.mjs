@@ -72,3 +72,22 @@ test("Reverse Cursed Technique Output takes 10 HP per CE from the healing pool",
   await env.settle();
   assert.equal(pool.system.uses.spent, 130);
 });
+
+test("two simultaneous requests cannot spend the same free RCT slot", async () => {
+  const { actor, api, ce } = await setup(10);
+  const results = await Promise.all([1, 2].map(() => api.requestBodyTreatment(actor, "hp", 1)));
+  assert.deepEqual(results, [30, false]);
+  assert.equal(ce.system.uses.spent, 1);
+  assert.equal(api.rctFreeLeft(actor), 0);
+  assert.equal(await api.requestBodyTreatment(actor, "hp", 1), 30);
+  assert.equal(api.combatInteractionState(actor).bonus, true);
+});
+
+test("a blocked RCT heal leaves CE, pool and free use intact", async () => {
+  const { actor, api, ce, pool } = await setup(10);
+  actor.applyDamage = async () => false;
+  assert.equal(await api.requestBodyTreatment(actor, "hp", 1), false);
+  assert.equal(ce.system.uses.spent, 0);
+  assert.equal(pool.system.uses.spent, 0);
+  assert.equal(api.rctFreeLeft(actor), 1);
+});

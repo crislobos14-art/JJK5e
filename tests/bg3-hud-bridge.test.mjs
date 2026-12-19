@@ -94,3 +94,12 @@ test("filters work without an installed Midi-QOL flag scope", () => {
   bridge.sync();
   assert.ok(filters.used.includes(bonus));
 });
+
+test("disabling Midi clears stale action counts in BG3 without removing JJK turn state", () => {
+  const { actor, filters, bonus, reaction, bridge } = harness();
+  globalThis.game.modules.set("midi-qol", { active: false });
+  actor.flags = { "midi-qol": { actions: { reactionsUsed: 1 } } };
+  bridge.sync();
+  assert.ok(filters.used.includes(bonus));
+  assert.ok(!filters.used.includes(reaction));
+});

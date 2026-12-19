@@ -28,6 +28,7 @@ export function createCEEngine({
   validActivityCE,
   commitRestExchange,
   commitBodyTreatment,
+  freeDomainUseLeft,
   consumptionGate
 }) {
   const CE_USAGE_CONTEXT = new WeakMap();
@@ -138,6 +139,21 @@ export function createCEEngine({
       return gm?.query ? await gm.query(CE_AUTH_QUERY,{operation,payload},{timeout:120000}) : false;
     } catch(err) { reportError("CE authority",err); return false; }
   }
+  // The free expansion counter is on the domain item, not the CE pool. Persist the receipt
+  // with the counter so a lost ledger acknowledgement cannot debit the item twice.
+  async function settleExpansion(actor, record, refund = false) {
+    if (record.expansionSpent == null) return true;
+    const item = actor.items.get(record.itemId);
+    const receipt = record.id + ":" + record.created;
+    const applied = item?.getFlag?.(MODULE_ID, "expansionReceipt") === receipt;
+    if (refund ? !applied : applied) return true;
+    if (!item || item.flags?.jjk5e?.domainActivity !== record.activityId) return false;
+    const spent = Number(item.system.uses?.spent ?? 0);
+    if (spent !== record.expansionSpent + (refund ? 1 : 0)) return false;
+    await item.update({ "system.uses.spent": spent + (refund ? -1 : 1),
+      "flags.jjk5e.expansionReceipt": refund ? null : receipt });
+    return Number(item.system.uses.spent) === spent + (refund ? -1 : 1);
+  }
   async function handleCEAuthority(msg,{user}={}) {
     if (!ceAuthorityEnabled() || !isActiveGM() || !user?.active || !msg?.payload ||
         !["reserve","start","commit","review","cancel","settle","adjust","linkCard","restExchange","bodyTreatment"].includes(msg.operation)) return false;
@@ -188,6 +204,7 @@ export function createCEEngine({
         const rec={id:d.id,userId:user.id,actorUuid:actor.uuid,itemId:d.itemId,activityId:d.activityId,
           scaling:d.scaling,...(d.modification ? { modification:d.modification } : {}),cost,state:"reserved",created:Date.now(),protocol:2,nativeStarted:false,expires:Date.now()+120000,
           ...(d.parentId ? {parentId:d.parentId} : {}),
+          ...(freeDomainUseLeft?.(act) ? { expansionSpent: Number(item.system.uses?.spent ?? 0) } : {}),
           sixEyes, minusNext};
         const whole=Math.floor(tx.spent+1e-6);
         // Persist debit and reservation together in the same Item update.
@@ -221,6 +238,7 @@ export function createCEEngine({
         const lateCommit = operation === "commit" && old.state === "review" &&
           old.recovery === "unknown-native-result" && old.protocol === 2 && old.nativeStarted;
         if((old.state!=="reserved" && !lateCommit)||(operation==="commit"&&old.protocol===2&&!old.nativeStarted)) return false;
+        if (operation==="commit" && !await settleExpansion(actor, old)) return false;
         await pool.update({"flags.jjk5e.ceLedger":ceRecord(ledger,{...old,state:operation==="commit"?"committed":"review",ended:Date.now()})},{jjk5eCE:true});
         return true;
       }
@@ -235,6 +253,7 @@ export function createCEEngine({
       if (refund && (!Number.isFinite(old.cost) || old.cost<0)) return false;
       const tx=ceTransaction(poolValue(pool),poolMax(pool),refund?-old.cost:0);
       if(!tx) return false;
+      if (settled && !await settleExpansion(actor, old, refund)) return false;
       const whole=Math.floor(tx.spent+1e-6);
       await pool.update({"system.uses.spent":whole,"flags.jjk5e.fractionalSpent":Math.round((tx.spent-whole)*1000)/1000,
         "flags.jjk5e.ceLedger":ceRecord(ledger,{...old,state:refund?"refunded":"committed",ended:Date.now(),...(unstarted ? { recovery: "cancelled-before-start" } : { settledBy: user.id })})},{jjk5eCE:true});
