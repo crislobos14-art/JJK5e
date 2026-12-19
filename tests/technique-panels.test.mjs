@@ -145,7 +145,8 @@ test("8 · pop-up window: opens for the table, the guide and a tracker; its butt
   const instances = new Map();
   class ApplicationV2 {
     constructor(options = {}) { this.options = options; this.id = options.id; instances.set(this.id, this); }
-    async render() { const html = await this._renderHTML(); const content = { innerHTML: "" }; this._replaceHTML(html, content); this.html = content.innerHTML; this.rendered = true; return this; }
+    setPosition(p) { return { ...(this.options.position ?? {}), ...p }; }
+    async render() { const html = await this._renderHTML(); const content = { innerHTML: "" }; this._replaceHTML(html, content); this.html = content.innerHTML; this.rendered = true; this._onFirstRender?.({}, {}); return this; }
     async close() { instances.delete(this.id); this._onClose({}); }
     _onClose() {}
   }
@@ -169,5 +170,48 @@ test("8 · pop-up window: opens for the table, the guide and a tracker; its butt
   await win.close();
   assert.equal(tt.openTrackerWindow(a, "panel", { auto: true }), null, "a closed window does not reopen by itself");
   assert.ok(tt.openTrackerWindow(a, "panel"), "the button still opens it");
+  delete globalThis.foundry.applications;
+});
+
+test("9 · table size: text scale per table, folding and remembered window size (this client only)", async () => {
+  assert.equal(tt.scaleOf({}, "panel"), 1);
+  assert.equal(tt.scaleOf({ scale: { panel: 9 } }, "panel"), tt.SCALE.max);
+  assert.equal(tt.nextScale(1, "zoomIn"), 1.1);
+  assert.equal(tt.nextScale(tt.SCALE.min, "zoomOut"), tt.SCALE.min);
+  assert.equal(tt.nextScale(1.4, "zoomReset"), 1);
+  assert.equal(tt.isOpen({}, "panel"), true);
+  assert.equal(tt.isOpen({}, "guide"), false);
+  const a = actor("Deadly Sentencing", [item("Domain Expansion: Deadly Sentencing", "Deadly Sentencing", [["MGIi4U05pEvEsoP9", "Expand"]],
+    { uses: { max: 1, spent: 0 }, flags: { domainActivity: "MGIi4U05pEvEsoP9" } })]);
+  let html = tt.panelSection(a);
+  assert.match(html, /<details class="jjk-tt jjk-tt-fold" data-tracker="panel" open>/);
+  assert.match(html, /<details class="jjk-tt jjk-tt-fold" data-tracker="guide" >/);
+  assert.match(html, /style="zoom: 1"/);
+  assert.equal(await tt.act(null, { tracker: "view", op: "zoomIn", arg: "inline" }), true, "no owner needed: only the view changes");
+  await tt.act(a, { tracker: "view", op: "zoomIn", arg: "inline" });
+  await tt.act(a, { tracker: "view", op: "fold", arg: "panel" });
+  await tt.act(a, { tracker: "view", op: "fold", arg: "guide" });
+  html = tt.panelSection(a);
+  assert.match(html, /style="zoom: 1.2"/);
+  assert.match(html, /<span class="jjk-tt-sub jjk-num" aria-live="polite">120 %<\/span>/);
+  assert.match(html, /data-tracker="panel" >/);
+  assert.match(html, /data-tracker="guide" open>/);
+  assert.equal(await tt.act(a, { tracker: "view", op: "nope" }), false);
+  // A pop-up reopens with the size the user left it at, and only saves once it is on screen.
+  // The window class is built once per session, on the stand-in ApplicationV2 of test 8.
+  const instances = new Map();
+  globalThis.foundry.applications = { api: {}, instances };
+  const win = tt.openTrackerWindow(a, "panel");
+  await win.render();
+  assert.match(win.html, /Restablecer el tamaño de la ventana/);
+  win.setPosition({ width: 620, height: 500, left: 40, top: 30 });
+  await new Promise((r) => setTimeout(r, 450));
+  assert.deepEqual(JSON.parse(JSON.stringify(tt.viewPrefs().windows.panel)), { width: 620, height: 500, left: 40, top: 30 });
+  instances.clear();
+  const again = tt.openTrackerWindow(a, "panel");
+  assert.equal(again.options.position.width, 620);
+  await tt.act(a, { tracker: "view", op: "sizeReset", arg: "panel" });
+  assert.equal(tt.viewPrefs().windows.panel, undefined);
+  for (const op of ["zoomReset"]) await tt.act(a, { tracker: "view", op, arg: "inline" });
   delete globalThis.foundry.applications;
 });

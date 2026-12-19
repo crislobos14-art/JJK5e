@@ -89,7 +89,7 @@ test("5 · Pachinko table during an event: highlighted row, countdown, bet locke
   const html = tt.panelSection(actor);
   assert.match(html, /Evento: Seat Argument · dados del jackpot 3d10/);
   assert.match(html, /quedan 4 asalto\(s\)/);
-  assert.match(html, /<tr class="on"><td>10–14<\/td>/);
+  assert.match(html.replace(/ data-label="[^"]*"/g, "").replace(/<\/?div>/g, ""), /<tr class="on"><td>10–14<\/td>/);
   assert.match(html, /data-arg="XqirC5HlyduiZnUJ"\s+disabled/);
   assert.match(html, /Expandir dominio · 20 EM/);
   assert.equal(tt.freeExpansionsLeft(actor), 0);

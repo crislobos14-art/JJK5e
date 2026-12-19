@@ -359,3 +359,7 @@ La oferta de deshacer EM usa la misma validación en ficha, menú, chat y panel 
 Las tablas de recursos de técnica se construyen en `scripts/jjk-technique-trackers.mjs` y se muestran en el panel JJK o en una ventana emergente. Las probabilidades salen de funciones puras de `jjk5e-technique-passives.mjs`, que usan las mismas tablas que la automatización. Las cargas de Jin se guardan en los usos de Store and Release, porque esos usos son los que gastan las actividades. El uso gratis de Idle Death Gamble se cuenta en los usos del objeto con `freeDomainUses`, igual que Deadly Sentencing. Lo mismo vale para Horizon of Captivating Skhanda (Disaster Tides).
 
 Las tablas por técnica viven en `scripts/jjk-technique-panels.mjs` (`TECHNIQUE_PANELS`), que solo genera HTML: lee flags, efectos y usos y usa las actividades de la propia técnica. Las reglas siguen en `jjk5e.js`. Una técnica nueva con muchas opciones añade ahí su tabla; todas tienen además la guía rápida.
+
+## Tamaño de las tablas en 2.87.0
+
+El tamaño de texto, las secciones plegadas y el tamaño y la posición de cada tipo de ventana de tabla se guardan en el ajuste de cliente oculto `techTrackerView`. No se escriben en el actor, así que cualquier usuario puede cambiarlos sin permisos. El tamaño del texto usa `zoom` y la adaptación al ancho usa consultas de contenedor.

@@ -95,11 +95,10 @@ function pachinkoPanel(actor, def, st) {
         <strong>${esc(left ? L(`${left} round(s) left`, `quedan ${left} asalto(s)`) : L("ended: roll the multiplier", "terminado: tira el multiplicador"))}</strong></p>`
     : `<p class="jjk-tt-status">${esc(L("No event running: build expectation, then place your bet (bonus action).", "Sin evento: acumula expectativa y luego apuesta (acción adicional)."))}</p>`;
   const advantage = (k) => (k === 3 ? L(" (best of 3d20)", " (mejor de 3d20)") : k === 2 ? L(" (advantage)", " (ventaja)") : "");
-  const events = pachinkoEventOdds(bonus, keep.bet).map((r) => `<tr class="${event?.key === r.key ? "on" : ""}"><td>${r.range}</td><td>${esc(PACHINKO_EVENT_NAME[r.key])}</td>
-      <td>3d${r.die}</td><td class="jjk-num">${pct(r.chance)}</td><td class="jjk-num">${pct(pachinkoJackpotOdds(r.die, bonus, keep.multiplier))}</td></tr>`).join("");
-  const mults = pachinkoMultiplierOdds(bonus, keep.multiplier).map((r) => `<tr><td>${r.range}</td>
-      <td>${r.rainbow ? esc(L("Rainbow: automatic jackpot", "Arcoíris: jackpot automático")) : `×${r.multiplier} ${esc(L(`(${r.multiplier} re-rolls)`, `(${r.multiplier} repeticiones)`))}`}</td>
-      <td class="jjk-num">${pct(r.chance)}</td></tr>`).join("");
+  const events = pachinkoEventOdds(bonus, keep.bet).map((r) => ({ on: event?.key === r.key, num: [3, 4],
+    cells: [r.range, esc(PACHINKO_EVENT_NAME[r.key]), `3d${r.die}`, pct(r.chance), pct(pachinkoJackpotOdds(r.die, bonus, keep.multiplier))] }));
+  const mults = pachinkoMultiplierOdds(bonus, keep.multiplier).map((r) => ({ num: [2], cells: [r.range,
+    r.rainbow ? esc(L("Rainbow: automatic jackpot", "Arcoíris: jackpot automático")) : `×${r.multiplier} ${esc(L(`(${r.multiplier} re-rolls)`, `(${r.multiplier} repeticiones)`))}`, pct(r.chance)] }));
   const free = freeExpansionsLeft(actor);
   const gamble = gambleItem(actor);
   const domain = gamble ? useBtn(actor, def, gamble.flags[ID].domainActivity, "fa-dungeon",
@@ -112,12 +111,10 @@ function pachinkoPanel(actor, def, st) {
         { disabled: !event, hint: L("When the event ends. The jackpot dice are re-rolled for you.", "Cuando termine el evento. Los dados del jackpot se repiten solos.") })).find(Boolean) ?? ""}</div>` : "";
   return `<div class="jjk-tt-panel jjk-tt-pachinko">${status}
     <p class="jjk-tt-sub">${esc(L(`Bonus +${bonus} (1 per 10 %, max +19)`, `Bonificador +${bonus} (1 por cada 10 %, máx. +19)`))}</p>
-    <table class="jjk-tt-odds"><caption>${esc(L(`Bet: d20 + ${bonus}${advantage(keep.bet)}`, `Apuesta: d20 + ${bonus}${advantage(keep.bet)}`))}</caption>
-      <thead><tr><th>${esc(L("Roll", "Tirada"))}</th><th>${esc(L("Event", "Evento"))}</th><th>${esc(L("Dice", "Dados"))}</th><th>${esc(L("Chance", "Prob."))}</th><th>${esc(L("Jackpot", "Jackpot"))}</th></tr></thead>
-      <tbody>${events}</tbody></table>
-    <table class="jjk-tt-odds"><caption>${esc(L(`Multiplier at the end of the event (d10 rounds): d20 + ${bonus}${advantage(keep.multiplier)}`, `Multiplicador al terminar el evento (d10 asaltos): d20 + ${bonus}${advantage(keep.multiplier)}`))}</caption>
-      <thead><tr><th>${esc(L("Roll", "Tirada"))}</th><th>${esc(L("Result", "Resultado"))}</th><th>${esc(L("Chance", "Prob."))}</th></tr></thead>
-      <tbody>${mults}</tbody></table>
+    ${table(L(`Bet: d20 + ${bonus}${advantage(keep.bet)}`, `Apuesta: d20 + ${bonus}${advantage(keep.bet)}`),
+      [L("Roll", "Tirada"), L("Event", "Evento"), L("Dice", "Dados"), L("Chance", "Prob."), L("Jackpot", "Jackpot")], events)}
+    ${table(L(`Multiplier at the end of the event (d10 rounds): d20 + ${bonus}${advantage(keep.multiplier)}`, `Multiplicador al terminar el evento (d10 asaltos): d20 + ${bonus}${advantage(keep.multiplier)}`),
+      [L("Roll", "Tirada"), L("Result", "Resultado"), L("Chance", "Prob.")], mults)}
     <p class="hint">${esc(L("Jackpot = triples on the 3 dice. The Jackpot column assumes your current expectation when the multiplier is rolled.",
       "Jackpot = triples en los 3 dados. La columna Jackpot supone tu expectativa actual al tirar el multiplicador."))}</p>${ops}</div>`;
 }
@@ -126,10 +123,11 @@ const JIN = { gain: "cbOplIjiLd2Rj3Iu", attack: "7Q6eriB8SlAkXxjM", damage: "KFj
 function jinPanel(actor, def, st) {
   const n = st.value, cap = def.perUse?.(st.s) ?? st.s.prof;
   const maxed = n >= 3 && hasNamed(actor, /^Maximize Potential Energy$/i);
-  const fist = findActivity(actor, JIN.cone) ? `<table class="jjk-tt-odds"><caption>${esc(L(`Fist of Explosive Power with ${Math.max(1, n)} charge(s) (3 CE, action)`, `Fist of Explosive Power con ${Math.max(1, n)} carga(s) (3 EM, acción)`))}</caption>
-      <thead><tr><th>${esc(L("Weapon", "Arma"))}</th><th>${esc(L("Area", "Área"))}</th><th>${esc(L("Save", "Salvación"))}</th><th>${esc(L("Damage", "Daño"))}</th></tr></thead>
-      <tbody><tr><td>${esc(L("Unarmed / bludgeoning", "Desarmado / contundente"))}</td><td>${esc(L(`${maxed ? 45 : 15}-ft cone`, `Cono de ${maxed ? 45 : 15} pies`))}</td><td>${esc(L("CON (prone)", "CON (derribado)"))}</td><td class="jjk-num">${2 * Math.max(1, n)}d6${maxed ? esc(L(" thunder", " trueno")) : ""}</td></tr>
-      <tr><td>${esc(L("Slashing / piercing", "Cortante / perforante"))}</td><td>${esc(L(`${maxed ? 60 : 30}-ft line`, `Línea de ${maxed ? 60 : 30} pies`))}</td><td>DEX</td><td class="jjk-num">${2 * Math.max(1, n)}d10${maxed ? esc(L(" thunder", " trueno")) : ""}</td></tr></tbody></table>` : "";
+  const thunder = maxed ? esc(L(" thunder", " trueno")) : "";
+  const fist = findActivity(actor, JIN.cone) ? table(L(`Fist of Explosive Power with ${Math.max(1, n)} charge(s) (3 CE, action)`, `Fist of Explosive Power con ${Math.max(1, n)} carga(s) (3 EM, acción)`),
+    [L("Weapon", "Arma"), L("Area", "Área"), L("Save", "Salvación"), L("Damage", "Daño")], [
+      { num: [3], cells: [esc(L("Unarmed / bludgeoning", "Desarmado / contundente")), esc(L(`${maxed ? 45 : 15}-ft cone`, `Cono de ${maxed ? 45 : 15} pies`)), esc(L("CON (prone)", "CON (derribado)")), `${2 * Math.max(1, n)}d6${thunder}`] },
+      { num: [3], cells: [esc(L("Slashing / piercing", "Cortante / perforante")), esc(L(`${maxed ? 60 : 30}-ft line`, `Línea de ${maxed ? 60 : 30} pies`)), "DEX", `${2 * Math.max(1, n)}d10${thunder}`] }]) : "";
   const ops = actor?.isOwner ? `<div class="jjk-tt-uses">
       ${useBtn(actor, def, JIN.gain, "fa-bolt", L("Gain 1 (1 CE or forgo movement)", "Ganar 1 (1 EM o renunciar al movimiento)"), { disabled: n >= st.max })}
       ${useBtn(actor, def, JIN.attack, "fa-crosshairs", L(`Spend: +2 to hit each (up to ${cap})`, `Gastar: +2 al ataque cada una (hasta ${cap})`), { disabled: !n })}
