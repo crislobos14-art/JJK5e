@@ -1,4 +1,12 @@
 # Changelog
+## 3.12.1 - Correcciones de técnicas, RCT y Simple Domain
+
+- Se vuelven a comprobar el nivel y los rasgos al pagar una actividad. Proyección evita cobrar dos veces el mantenimiento del turno.
+- Mimicry limita las copias a su forma base y comprueba los usos restantes y las otras técnicas copiadas activas.
+- RCT evita cambiar de autocuración a otro objetivo durante el uso. El DJ puede confirmar una lesión física por cada 10 PG recuperados cuando el módulo identifica la curación de RCT.
+- Simple Domain conserva la absorción del mismo daño de área para los ocupantes originales aunque el primer impacto destruya la barrera.
+- Se añadieron seis pruebas de regresión. Queda pendiente la comprobación en una partida con Foundry, Midi-QOL y DAE.
+
 ## 3.12.0 - Acciones, técnicas innatas, RCT y dominios
 
 Actualización conjunta de los cuatro bloques previstos para 3.9 a 3.12.
