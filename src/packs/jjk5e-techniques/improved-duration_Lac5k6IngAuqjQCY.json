@@ -27,7 +27,8 @@
    "level": 3,
    "automationNotes": "Virtual Mass lasts 2 × CE mod rounds (3× at 11th, 4× at 18th).",
    "automation": "automated",
-   "rev": "ee56369ab8"
+   "rev": "de7624fb16",
+   "automatedBy": "scripts/jjk5e.js"
   }
  },
  "folder": "21st6P4AJoi9hlmG",

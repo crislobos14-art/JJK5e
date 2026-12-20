@@ -25,9 +25,10 @@
   "jjk5e": {
    "technique": "Triple Core",
    "level": 3,
-   "automationNotes": "Choose two more core options (see First Core); only one active at a time.",
+   "automationNotes": "Choose the cores in the Triple Core tracker; only one can be active at a time.",
    "automation": "automated",
-   "rev": "7815471676"
+   "rev": "9369a0310a",
+   "automatedBy": "scripts/jjk-technique-trackers.mjs"
   }
  },
  "folder": "IyJg53UICeEoqtxa",

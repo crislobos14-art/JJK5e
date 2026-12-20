@@ -442,3 +442,9 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - Las tiradas opcionales de Midi-QOL (optional.NOMBRE.*) se aceptan como «solo Midi» en tests/midi-native.test.mjs, porque Midi-QOL es requerido.
 - Interception aplica la reducción desde la tirada de su tarjeta (dnd5e.rollFormulaV2): no se tira dos veces.
 - Grappler (dote) da ventaja contra un objetivo agarrado; dnd5e no registra quién agarra a quién.
+
+## 3.7.0 · Auditoría de técnicas, dotes y RCT
+- tools/audit-wiring.py --check marca conexiones rotas. Un caso intencional se acepta con flags.jjk5e.wiringOk = [código] y una nota.
+- flags.jjk5e.automatedBy = "scripts/archivo" declara que la automatización vive en ese archivo, que debe nombrar el objeto o su técnica.
+- Las actividades radiantes de RCT se reconocen con flags.jjk5e.rctOutput, además del id histórico de RCT Output.
+- Mortal (Reverse Scale) anula la curación con flags.jjk5e.noHealing en dnd5e.preCalculateDamage.

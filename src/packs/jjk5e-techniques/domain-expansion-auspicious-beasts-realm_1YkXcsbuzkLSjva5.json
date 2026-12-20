@@ -172,9 +172,14 @@
    "domainActivity": "eG4EszGJmKw5HLa2",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "9944f9007b",
+   "rev": "477e7eacfd",
    "automationNotes": "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks.",
-   "domainSign": true
+   "domainSign": true,
+   "selfEffects": {
+    "eG4EszGJmKw5HLa2": [
+     "XCy124g3vaSq3hrM"
+    ]
+   }
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",

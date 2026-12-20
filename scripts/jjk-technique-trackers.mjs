@@ -128,7 +128,7 @@ export const TRACKERS = {
     hint: ["Marks last 12 hours (forever for 5 extra CE after Improved Marking).", "Las marcas duran 12 horas (para siempre por 5 EM más tras Improved Marking)."]
   }],
   "Love Rendezvous": [{
-    id: "stars", kind: "stars", label: ["Stars", "Estrellas"], names: ["Imai", "Acrux", "Mimosa", "Ginan", "Gacrux"], max: (s) => s.ceMod,
+    id: "stars", kind: "stars", label: ["Stars", "Estrellas"], names: ["Imai", "Acrux", "Mimosa", "Ginan", "Gacrux"], max: (s, a) => (hasItem(a, /^Shining Stars$/i) ? 2 : 1) * s.ceMod, // 3.7: Shining Stars (11) duplica
     hint: ["Each star can mark up to your CE modifier creatures; one star per creature.", "Cada estrella marca hasta tu modificador de EM criaturas; una estrella por criatura."]
   }],
   "Black Box": [{

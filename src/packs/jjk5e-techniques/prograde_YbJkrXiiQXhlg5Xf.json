@@ -184,7 +184,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "c7e872d851",
+   "rev": "3fb8aa6c46",
    "automationNotes": "Certain Defeat: the first damage the creature takes each round adds (prof)d10 necrotic automatically. Certain Victory: the effect marks the creature; the rerolls rules are applied by the GM."
   }
  },
@@ -212,26 +212,6 @@
     }
    },
    "_key": "!items.effects!YbJkrXiiQXhlg5Xf.njz6PYa1eG6NmV4x"
-  },
-  {
-   "_id": "wJjSDV5lUIZsSV2Y",
-   "name": "Certain Victory",
-   "img": "modules/jjk5e/icons/techniques/retrograde.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Can't gain disadvantage; advantage rolls 3 dice, keep the best.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 10
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Retrograde"
-    }
-   },
-   "_key": "!items.effects!YbJkrXiiQXhlg5Xf.wJjSDV5lUIZsSV2Y"
   },
   {
    "_id": "certainVictory01",

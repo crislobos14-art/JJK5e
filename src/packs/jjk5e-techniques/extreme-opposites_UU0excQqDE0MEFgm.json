@@ -26,8 +26,8 @@
    "technique": "Inverse",
    "level": 3,
    "automationNotes": "Below threshold: vulnerable; above: resistant (even vs bypass). Applied by the GM (the order with Inverse's inversion is not defined in the manual).",
-   "automation": "automated",
-   "rev": "96360282ab"
+   "automation": "partial",
+   "rev": "4dd04ad6cc"
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

@@ -138,7 +138,8 @@
     ]
    },
    "automation": "automated",
-   "rev": "d14758156e"
+   "rev": "25db7c79f1",
+   "automationNotes": "Mortal: the creature cannot regain hit points until it finishes a long rest, fails death saves and takes +CE modifier necrotic damage. Offering: the ally heals 10d4 at the start of each of its turns."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -166,6 +167,12 @@
      "mode": 2,
      "value": "JJKORIGINCEMOD",
      "priority": 20
+    },
+    {
+     "key": "flags.jjk5e.noHealing",
+     "mode": 5,
+     "value": "1",
+     "priority": null
     }
    ],
    "duration": {

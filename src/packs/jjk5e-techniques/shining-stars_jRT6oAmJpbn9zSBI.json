@@ -25,9 +25,10 @@
   "jjk5e": {
    "technique": "Love Rendezvous",
    "level": 11,
-   "automationNotes": "Marks per star: 2 × CE mod.",
+   "automationNotes": "Stars per type: 2 × CE modifier in the Love Rendezvous tracker.",
    "automation": "automated",
-   "rev": "b4546f2d86"
+   "rev": "b52749b2c2",
+   "automatedBy": "scripts/jjk-technique-trackers.mjs"
   }
  },
  "folder": "wSkJnhi22IbLpEbi",

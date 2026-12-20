@@ -1,4 +1,16 @@
 # Changelog
+## 3.7.0 - Auditoría de técnicas, dotes y RCT
+- La auditoría de rasgos inertes ahora también cubre las 586 técnicas. Una auditoría nueva, `tools/audit-wiring.py --check`, busca conexiones rotas en técnicas, dotes, rasgos y equipo. Revisa efectos que ninguna actividad aplica, actividades de daño, curación o salvación sin fórmula, `@scale` y `@jjk` inexistentes, usos sin recuperación y consumos sin usos. Las dos corren en CI.
+- **Fallos reales corregidos:**
+  - **Shining Stars (Love Rendezvous 11):** el contador de estrellas nunca pasaba de tu modificador de EM. Ahora permite 2 × modificador.
+  - **RCT:** Reverse Technique Understanding (10) y Mastered Reverse Technique (17) tienen su actividad de daño radiante, que gasta 10 PG por EM del contador de curación; Mastered hace 20 por EM, como vulnerable. Antes se aplicaba a mano.
+  - **Reverse Scale · Mortal:** la criatura ya no puede recuperar puntos de golpe.
+  - **Resounding Voice (Cursed Speech 11):** coloca el cono de 35 pies y cobra los 3 EM extra.
+  - **Predictable Strikes (G Warstaff 6):** Midi-QOL ofrece convertir el impacto en crítico una vez por turno.
+  - **Auspicious Beasts' Realm:** el lanzador recibe la marca del dominio al expandirlo.
+  - **Prograde:** se quita un «Certain Victory» duplicado que nada aplicaba.
+- **Estado honesto:** 16 técnicas decían estar automatizadas sin hacer nada. Se corrigieron o se marcaron como parciales o manuales con su nota: Immortality, Maximum: Prized Creation, Cleansing of Purity, Highlighted Panels, Extreme Opposites, Break the Strong, Gravity y Fated for Fortune. Grape Choux, Iron Chords, Improved Duration y Triple Threat sí estaban automatizados en sus contadores y ahora lo declaran. Heavenly Pact: Reverse Cursed Energy Generation pasa a parcial.
+- Prueba en Foundry en vivo pendiente.
 ## 3.6.0 - Auditoría: rasgos y dotes que no hacían nada
 - Una auditoría de los 585 rasgos de clase, dotes y rasgos de raza y trasfondo encontró 51 sin efecto en Foundry: no tenían efectos, ni actividades útiles, ni código que los usara. La causa: nada comprobaba que un rasgo con mecánica hiciera algo. Ahora `tools/audit-inert.py --check` corre en CI y falla si un rasgo inerte no se declara manual o parcial con nota, o si dice estar automatizado sin hacer nada.
 - **Ahora funcionan:**

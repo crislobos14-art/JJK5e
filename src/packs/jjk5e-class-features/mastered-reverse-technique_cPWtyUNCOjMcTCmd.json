@@ -44,14 +44,77 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "C3yZiHZrmIfrj3ib": {
+    "_id": "C3yZiHZrmIfrj3ib",
+    "type": "damage",
+    "name": "RCT radiant (1+ CE): 10 per CE, taken as vulnerable (20) (Monstrosity / Undead / Cursed Spirit)",
+    "sort": 200000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "20",
+       "types": [
+        "radiant"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "formula": "20"
+       }
+      }
+     ]
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "839d87d276",
-   "automationNotes": "Healing pool doubled, 35 HP per CE and two free RCT uses per turn.",
-   "automation": "automated"
+   "rev": "6e450450f0",
+   "automationNotes": "Healing pool doubled, 35 HP per CE and two free RCT uses per turn. The radiant activity takes 10 HP per CE from the pool and deals 20 per CE (the target takes it as vulnerable).",
+   "automation": "automated",
+   "ceCosts": {
+    "C3yZiHZrmIfrj3ib": 1
+   },
+   "rctOutput": "C3yZiHZrmIfrj3ib"
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

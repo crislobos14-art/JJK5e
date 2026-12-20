@@ -73,8 +73,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "e3be862794",
-   "heavenlyPact": true
+   "rev": "96f847891e",
+   "heavenlyPact": true,
+   "automation": "partial",
+   "automationNotes": "Reverse Cursed Strike rolls its radiant damage. Using Reverse Cursed Energy in place of CE (1 counts as 2) and the blocked features are tracked by hand."
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

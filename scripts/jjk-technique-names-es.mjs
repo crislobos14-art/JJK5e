@@ -1,6 +1,7 @@
 // Spanish names of technique activities, keyed by the English activity name (2.93).
 // A renamed activity falls back to its English name until this list is updated (tools/check-technique-panels.mjs reports it).
 export const ACTIVITY_ES = Object.freeze({
+  "Cursed Speech as a 35-ft cone (+3 CE)": "Cursed Speech en cono de 35 pies (+3 EM)",
   "11th: knocked prone": "Nivel 11: derribado",
   "90%: roll from the affected creature's JJK panel": "90 %: tira desde el panel JJK de la criatura afectada",
   "Absorb (reaction): reduce the damage by this roll": "Absorber (reacción): reduce el daño según esta tirada",
