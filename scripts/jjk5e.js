@@ -718,7 +718,8 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const plan = modification != null ? creativityPlanFor(actor, activity, modification, creativity) : null;
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
-  const rct = isRCTOutput(activity) || /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
+  const outputRCT = isRCTOutput(activity);
+  const rct = outputRCT || /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
   const positive = rct || flags?.reversal === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
@@ -776,7 +777,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && activity.id === VOLCANO_CREATE && volcanoesLeft(actor) + 1 + scaling > Math.max(1, ceMod(actor))) ||
-    (actor && (name === "Reverse Cursed Technique (Healing Pool)" || isRCTOutput(activity)) &&
+    (actor && (name === "Reverse Cursed Technique (Healing Pool)" || outputRCT) &&
       1 + scaling > Math.max(1, ceMod(actor))));
   const blocked = (modification != null && !plan) || invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
