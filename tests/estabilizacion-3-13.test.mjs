@@ -8,7 +8,7 @@ const docs = pack => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${pack}.j
 const all = ["techniques", "feats", "class-features"].flatMap(docs);
 
 // Una nota que deja una parte a mano contradice «automated». Las excepciones son correcciones opcionales o casos límite.
-const HAND = /not automatic|at the table|track (?:it|them|the)|manually|by hand|resolve (?:it|them|other|the rest) at|not automated|stays? (?:manual|with the GM)|(?:is|are|remains?) manual|the GM (?:decides|resolves|adjudicates|judges|rules|applies|places|moves)|GM resolves|adjudicate|\(GM\)/i;
+const HAND = /not automatic|at the table|track (?:it|them|the)|manually|by hand|resolve (?:it|them|other|the rest) at|not automated|stays? (?:manual|with the GM)|(?:is|are|remains?) manual|the GM (?:decides|resolves|adjudicates|judges|rules|applies|places|moves)|GM resolves|adjudicate|\(GM\)|GM[- ](?:applies|ruled|handles|chooses|confirms|decides|removes|tracks)|(?:applied|handled|decided|ruled|tracked|confirmed) by the GM|for the GM to|adjust (?:the|if|it)|add the rest|edit your|to your inventory|tracked by the player/i;
 const OPTIONAL_HAND = new Set(["Prayer", "Marcado", "Tough", "Irradiated Light"]);
 
 test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () => {

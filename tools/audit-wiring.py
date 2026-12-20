@@ -18,7 +18,7 @@ Un problema se declara aceptado con flags.jjk5e.wiringOk = ["código", ...] y un
 import glob, json, os, re, sys
 
 PACKS = ["jjk5e-techniques", "jjk5e-feats", "jjk5e-class-features", "jjk5e-races", "jjk5e-backgrounds", "jjk5e-equipment"]
-JJK_KEYS = {"ability", "cemod", "cescore", "cedc", "ceattack", "ce", "cemax", "resolveDice"}
+JJK_KEYS = {"ability", "cemod", "cescore", "cedc", "ceattack", "ce", "cemax", "resolveDice", "rctper"}
 REST = re.compile(r"\b(long rest|short rest|per day|each day|once per (long|short) rest|regain all expended|until you finish)\b", re.I)
 
 

@@ -1,0 +1,21 @@
+# Auditoría por tandas de las técnicas restantes
+
+Continúa `docs/auditoria-3-13.md` y `docs/auditoria-3-14.md`. Quedan 72 técnicas sin revisión individual, ordenadas alfabéticamente y repartidas en tandas de 15 a 20. Fuentes: V.6, Creeps and Curses V.3.1 y CT Reversals.
+
+Método por técnica: se leen las frases del manual con cifras (técnica e inversión) junto a los datos del módulo (nivel, costes de EM, dados y escalado, salvaciones, áreas, alcance, duración y estado de automatización). Antes, un script compara cada actividad con su descripción y marca los casos dudosos, que se leen a mano.
+
+## Tanda 1 (18 técnicas)
+
+Antigravity System, Auspicious Beast Summon, Black Bird Manipulation, Black Box, Blazing Courage, Body Manipulation, Boogie Woogie, Centipede Shroud, Clone, Comedian, Construction, Contractual Recreation, Cursed Cannon, Cursed Circuitry, Cursed Corpse Creation, Cursed Speech, Cursed Transmutation y Dark Claw.
+
+Las cifras (niveles, costes, dados, escalado, salvaciones, áreas y alcances) coinciden con el manual. Se comprobaron a mano los casos dudosos: Disorienting Gravity (CON), Boogie como reacción (1 + 2 EM), Perfect Cube (2 + 5 EM), Granite Blast (150/600 pies), cuerdas vocales (1/3 y, a nivel 6, la mitad de los PG), Ignition (límite del bono de competencia) y Barbed Claws (1d6 y 2d6).
+
+### Errores corregidos
+
+1. **Cursed Immutation (inversión de Cursed Transmutation).** Los PG temporales usaban 1d8 por EM + CON. El manual dice que equivalen a la curación de la RCT con esa EM: 10 PG por EM en V.6, o la tasa de Support Specialist. Ahora usa `@scaling * @jjk.rctper`, un dato nuevo de tirada con los PG por EM de la RCT del personaje.
+2. **Clasificación.** Quince rasgos «automated» dejaban partes a mano con formas que la prueba no detectaba («applied by the GM», «GM applies», «adjust the dice», «add the rest», «edit your … actor», «to your inventory», «tracked by the player»). Pasan a parciales y la prueba reconoce esas formas: Construct, Contractual Control, Cursed Corpse Creation, Cursed Crows, Cursed Shield, Domain Expansion: Deadly Sentencing, Domain Expansion: Threefold Affliction, Earthquake, Glass Weakening, Gravity System, Insectoid Armor, Prograde, Stillbirth Colony, Cursed Immutation y Graverobber.
+3. **Graverobber.** Nota nueva: la actividad cobra la EM y la mesa aplica el cambio de cuerpo.
+
+### Pruebas en Foundry
+
+1. Cursed Immutation con 3 EM: 30 PG temporales; con un Support Specialist de nivel 5, 60.

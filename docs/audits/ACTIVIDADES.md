@@ -10,26 +10,26 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | Antigravity System | 5 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 3 | vortex | d9cbb2a7d7e7 |
 | Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | 99b443011485 |
-| Black Bird Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | smoke | ad1aa92af4c5 |
+| Black Bird Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | smoke | c7c4a45e0bc9 |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | afbee05711a1 |
 | Blazing Courage | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | rise | 1ca7ed59e038 |
 | Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | b8082158957b |
-| Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | dc5eac140abf |
+| Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | f3886f330a55 |
-| Centipede Shroud | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 3 | crack | 9b0fa194f724 |
+| Centipede Shroud | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 3 | crack | dedb851f2848 |
 | Clone | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | frames | 9399cc3076f3 |
 | Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | stars | c7e183848f4d |
-| Construction | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | crack | 03f7f05ace63 |
-| Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | 9326710e6ad0 |
+| Construction | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | crack | 037f6047a38e |
+| Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | f7af5363e831 |
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | 062c3b4ccf06 |
 | Cursed Circuitry | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | arcs | 0cd597b68044 |
-| Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | 98d79ec9571e |
+| Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | 30474ebbc7b5 |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | efbddef352cb |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | f46618495fb9 |
 | Cursed Transmutation | 5 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | sigil | a3016cae30cc |
 | Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | fca3cd9a9b8c |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 25adb13130f7 |
-| Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 4f5dbdec53d5 |
+| Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 75a08b2a3dc6 |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 5e51ddf2e471 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 1d4a5e036071 |
 | Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | 07d7dc408839 |

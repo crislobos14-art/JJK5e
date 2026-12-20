@@ -99,8 +99,8 @@
    "technique": "Construction",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "a28cd35940",
+   "automation": "partial",
+   "rev": "0e21b5b622",
    "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk. The free Dash and the extra unarmed damage dice are applied by the GM."
   }
  },

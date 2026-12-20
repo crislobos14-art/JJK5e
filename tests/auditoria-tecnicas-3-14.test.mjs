@@ -37,3 +37,18 @@ test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
     "Projection", "Acceleration", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
 });
+
+test("3.15 · Cursed Immutation da los PG temporales de la RCT del personaje", () => {
+  const item = docs("techniques").find(d => d.name === "Cursed Immutation");
+  const heal = Object.values(item.system.activities).find(a => a.type === "heal");
+  assert.equal(heal.healing.custom.formula, "@scaling * @jjk.rctper");
+  assert.match(src, /resolveDice: mantleOfResolveDice\(actor\), rctper: rctHealPerCE\(actor\) \};/);
+  assert.equal(item.flags.jjk5e.automation, "partial");
+  assert.notEqual(automationNote(item.flags.jjk5e.automationNotes, "es"), item.flags.jjk5e.automationNotes);
+});
+
+test("3.15 · Graverobber deja el cambio de cuerpo a la mesa", () => {
+  const flags = docs("techniques").find(d => d.name === "Graverobber").flags.jjk5e;
+  assert.equal(flags.automation, "partial");
+  assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes);
+});

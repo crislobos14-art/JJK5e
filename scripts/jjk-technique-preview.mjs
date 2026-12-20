@@ -59,6 +59,7 @@ export function readable(text) {
     .replace(/@details\.level|@classes\.\w+\.levels/g,tl("level","nivel"))
     .replace(/@prof\b/g,tl("prof.","bon. comp."))
     .replace(/@(?:jjk\.cemod|mod)\b/g,tl("mod.","mod."))
+    .replace(/@jjk\.rctper\b/g,tl("RCT HP per CE","PG de RCT por EM"))
     .replace(/\(?@([\w.]+)\)?(?=d\d)/g,(m,path)=>DICE_COUNT[path]?tl(...DICE_COUNT[path])+" ":"X");
   for (let i=0;i<4;i++) t=t.replace(/(?:floor|ceil|round)\(([^()]*)\)/g,"$1")
     .replace(/max\(([^(),]+),\s*([^(),]+)\)/g,(m,a,b)=>tl(`best of ${a.trim()}/${b.trim()}`,`el mayor de ${a.trim()}/${b.trim()}`))

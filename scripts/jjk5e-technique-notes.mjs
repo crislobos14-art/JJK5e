@@ -527,6 +527,8 @@ export const NOTES_ES = Object.freeze({
   "3d16a24a": "Elige con el DJ dos rasgos de Técnica Innata, rasgos de Energía Maldita o competencias de cuerpos que hayas habitado (dos más a los niveles 6, 11 y 18) y añádelos a la ficha. Solo puede estar activa una técnica innata a la vez; la mesa lo controla.",
   "bfba4f52": "El panel JJK guarda y retira objetos solo con el ciempiés invocado y aplica el límite de peso (el doble de tu puntuación de EM por tu bonificador de competencia, en libras). La mesa comprueba que ningún objeto sea mayor que un escudo o un arma de asta.",
   "11806dbe": "En una cuadrícula cuadrada, el módulo pide el destino, cobra 1 EM por cada 10 pies (2 EM por cada 10 pies con dos viajeros) y mueve las fichas. En otras cuadrículas, o con 0,0, el DJ las mueve. La mesa confirma el toque, el consentimiento y el círculo preparado.",
+  "dbfb1c6a": "PG temporales iguales a lo que curaría tu Técnica Maldita Inversa con la EM gastada (10 PG por EM, o la tasa de Support Specialist). La inmunidad al daño de extremidades, la ventaja contra efectos que alteran la forma y la protección de objetos se resuelven en la mesa.",
+  "0a7237a4": "La actividad cobra 1 EM durante un descanso largo. Aplica el cambio de cuerpo en la ficha con el DJ: las puntuaciones del cuerpo salvo Inteligencia, Sabiduría y Carisma, sus rasgos raciales y sus rasgos de energía maldita. Otros pueden notarlo con una prueba de Perspicacia CD 30.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {
