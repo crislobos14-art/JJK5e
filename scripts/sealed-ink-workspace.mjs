@@ -111,9 +111,9 @@ function typeLabel(type){
 }
 // Un índice por vista. La búsqueda no carga compendios ni ejecuta actividades.
 export function sheetIndex(actor) {
- return docs(actor.items).map(item=>{
+ return docs(actor.items).filter(item=>!item.isHidden).map(item=>{
   const acts=item.system?.activities;
-  const names=(typeof acts?.values==="function"?[...acts.values()]:Object.values(acts??{})).map(a=>a.name).filter(Boolean);
+  const names=(typeof acts?.values==="function"?[...acts.values()]:Object.values(acts??{})).filter(a=>!a.isHidden).map(a=>a.name).filter(Boolean);
   const f=item.flags?.jjk5e;
   const words=[item.name,typeLabel(item.type),f?.originalName,f?.technique,f?.techniqueRoot,
    f?.reversal?"reversal inversión":"",...names].filter(Boolean);

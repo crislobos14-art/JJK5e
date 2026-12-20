@@ -9,7 +9,10 @@ test("2.98 | busca por actividad, tipo, técnica y nombre sin depender de las ti
   const items=[{id:"a",name:"Luz",type:"feat",flags:{jjk5e:{technique:"Dark and Light",reversal:true}},
     system:{activities:new Map([["1",{name:"Expansión"}]])}},
     {id:"b",name:"Ritual",type:"feat",system:{activities:{a:{name:"Acción adicional"}}}}];
+  items.push({id:"oculto",isHidden:true,name:"No visible"});
+  items[0].system.activities.set("2",{name:"Secreta",isHidden:true});
   const index=sheetIndex({items});
+  assert.equal(matchingEntries(index,"secreta").length,0);
   assert.deepEqual(matchingEntries(index,"  expansion DARK inversión dote ").map(r=>r.id),["a"]);
   assert.deepEqual(matchingEntries(index,"ritual ACCION").map(r=>r.id),["b"]);
   assert.equal(matchingEntries(index," ").length,2);
