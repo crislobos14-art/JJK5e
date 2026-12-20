@@ -59,3 +59,13 @@ test("3.15 · Heat Extinguishment se puede usar como acción o reacción (CT Rev
   assert.deepEqual(acts.map(a => a.activation.type).sort(), ["action", "reaction"]);
   for (const a of acts) assert.equal(item.flags.jjk5e.ceCosts[a._id], 2);
 });
+
+test("3.15 · Stronger Explosions aplica ensordecido y cegado sin una salvación extra", () => {
+  const item = docs("techniques").find(d => d.name === "Stronger Explosions");
+  const acts = Object.values(item.system.activities);
+  assert.equal(acts.length, 2);
+  for (const a of acts) { assert.equal(a.type, "utility"); assert.equal(a.save, undefined); assert.ok(a.effects.length >= 1); }
+  const late = acts.find(a => a.name.startsWith("Aftermath at 18th"));
+  assert.equal(item.flags.jjk5e.activityLevel[late._id], 18);
+  for (const e of item.effects) assert.match(e.changes[0].value, /saveAbility=con/);
+});

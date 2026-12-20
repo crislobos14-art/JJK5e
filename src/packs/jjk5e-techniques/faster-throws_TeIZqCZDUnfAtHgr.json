@@ -55,8 +55,8 @@
    "level": 3,
    "spellFrom": "feat",
    "automationNotes": "Small, Medium and Large throws may be an action or a bonus action (change the activation when you throw).",
-   "automation": "automated",
-   "rev": "7ec17693b0"
+   "automation": "partial",
+   "rev": "8e3f6c6e09"
   }
  },
  "folder": "g4gimERTa06iViza",

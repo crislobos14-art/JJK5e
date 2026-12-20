@@ -30,3 +30,14 @@ Las cifras coinciden con el manual. Se comprobaron a mano el escalado por nivel 
 
 1. **Heat Extinguishment (inversión de Disaster Flames).** CT Reversals permite usarlo como acción o como reacción; el módulo solo tenía la reacción. Se añade la actividad de acción (2 EM).
 2. **Clasificación.** Doce rasgos «automated» pedían arrastrar un actor del compendio o editar una hoja a mano. Pasan a parciales y la prueba reconoce esas formas: Ember Insects, Vermin of Disaster, Almighty Swarm, Strong Destiny, Seance, Fang Versatility, Tyrant Shikigami, Lunar Jellyfish, Fangs of Orochi, Lesser Puppet, Advanced Puppet y Absolute Puppet.
+
+## Tanda 3 (7 técnicas)
+
+Dragon Vein, Earth Manipulation, Eight Heads, Esoteric Art, Explosive Flesh, Fa Jin y Faceless God.
+
+Las cifras coinciden con el manual. Se comprobaron a mano Eight Lives (3 usos, 4 a nivel 3 y 8 a nivel 6) y Collective Will (8 por descanso largo), la tabla de Self-Destruction (coste en PG, alcance, radio y dados por tamaño), Living Bomb (doble coste y dados) y la tabla de corrupción de Faceless God.
+
+### Errores corregidos
+
+1. **Stronger Explosions (Explosive Flesh).** Las dos actividades de secuelas pedían una salvación nueva (CON y DES) antes de ensordecer o cegar. Según V.6, el estado llega al fallar la salvación de DES de la explosión y la CON solo sirve para terminarlo al inicio de cada turno. Ahora aplican el estado directamente y la repetición de CON sigue en el efecto.
+2. **Faster Throws** decía estar automatizado, pero pide cambiar la activación a mano. Pasa a parcial y la prueba reconoce esa forma.

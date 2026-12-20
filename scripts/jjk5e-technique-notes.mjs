@@ -529,6 +529,7 @@ export const NOTES_ES = Object.freeze({
   "11806dbe": "En una cuadrícula cuadrada, el módulo pide el destino, cobra 1 EM por cada 10 pies (2 EM por cada 10 pies con dos viajeros) y mueve las fichas. En otras cuadrículas, o con 0,0, el DJ las mueve. La mesa confirma el toque, el consentimiento y el círculo preparado.",
   "dbfb1c6a": "PG temporales iguales a lo que curaría tu Técnica Maldita Inversa con la EM gastada (10 PG por EM, o la tasa de Support Specialist). La inmunidad al daño de extremidades, la ventaja contra efectos que alteran la forma y la protección de objetos se resuelven en la mesa.",
   "0a7237a4": "La actividad cobra 1 EM durante un descanso largo. Aplica el cambio de cuerpo en la ficha con el DJ: las puntuaciones del cuerpo salvo Inteligencia, Sabiduría y Carisma, sus rasgos raciales y sus rasgos de energía maldita. Otros pueden notarlo con una prueba de Perspicacia CD 30.",
+  "8529f644": "Las explosiones se amplían 5 pies y hacen el triple de daño a objetos. Cuando una criatura falla la salvación de Destreza de una explosión, usa sobre ella la actividad de secuelas: ensordecida (y cegada desde el nivel 18), con una salvación de Constitución al inicio de cada uno de sus turnos para terminarlo.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

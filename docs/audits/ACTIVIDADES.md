@@ -40,7 +40,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Earth Manipulation | 5 | 14 | 0 | 1 | 0 | 1 | 0 | 13 | 0 | 5 | crack | ca07b9e1ce81 |
 | Eight Heads | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | smoke | 8d7d7115cc97 |
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 7 | petals | d692b5c73c87 |
-| Explosive Flesh | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 8 | burst | d581537a0e76 |
+| Explosive Flesh | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 6 | burst | 62f6575e9fb4 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 1d984c6ffc0c |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
 | Fate | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | sigil | 15a8559b5a65 |
