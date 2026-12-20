@@ -246,6 +246,9 @@ function makeApps() {
           catch (err) { console.error(`${ID} | health fix`, err); ui.notifications.error(t("Health.FixFailed")); }
           this.render();
         },
+        monitor: async function () {
+          if (game.user.isGM) return (await import("./jjk-monitor.mjs")).openMonitor();
+        },
         tokyo: async function () {
           if (game.user.isGM && await (await import("./jjk-table.mjs")).showTokyoSetup()) this.render();
         },
@@ -283,7 +286,8 @@ function makeApps() {
         ${["actor","domains","areas","summons","energy","test"].map(k=>`<button type="button" data-action="maintain" data-task="${k}">${label(k)}</button>`).join("")}</div>
         <details><summary>${label("errors")} (${errors.length})</summary><ol style="max-height:12rem;overflow:auto;overflow-wrap:anywhere">
         ${errors.map(r=>`<li><time>${esc(new Date(r.time).toLocaleTimeString())}</time> · <strong>${esc(r.action)}</strong> ×${r.count}<br>${esc(r.message)}</li>`).join("")}</ol></details></section>` : "";
-      return `<section class="jjk-panel jjk-health">${tools}<ul class="jjk-health-list" aria-live="polite">${list}</ul>${moduleSection(true)}${moduleSection(false)}
+      return `<section class="jjk-panel jjk-health">
+        <div class="jjk-watch-nav"><button type="button" data-action="monitor">${game.i18n.lang.startsWith("es")?"Supervisión del combate":"Combat monitor"}</button></div>${tools}<ul class="jjk-health-list" aria-live="polite">${list}</ul>${moduleSection(true)}${moduleSection(false)}
         <button type="button" data-action="tokyo"><i class="fas fa-calendar-days"></i> ${t("Table.Tokyo")}</button>
         <button type="button" data-action="table">${t("Table.Setup")}</button>
         <footer class="btns"><button type="button" data-action="setup"><i class="fas fa-sliders"></i> ${t("Setup.Title")}</button>
