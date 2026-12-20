@@ -1,4 +1,17 @@
 # Changelog
+## 3.15.0 - Auditoría técnica por técnica
+
+- Se revisaron una a una, contra V.6 y CT Reversals, las 72 técnicas que faltaban, en nueve tandas. El detalle está en `docs/auditoria-tandas.md`.
+- **Dados por EM que no escalaban:** en dnd5e 6.1.2, una parte de daño o curación sin modo de escalado no suma dados al gastar EM extra. Treinta y una actividades (Army of the Dictator, Divine Mandate, Granite Blast, Light Techniques, entre otras) tiraban siempre el dado base. Ahora escalan.
+- **Cursed Immutation:** la curación usa los PG por EM de tu RCT (nuevo dato `@jjk.rctper`).
+- **Heat Extinguishment:** añade la versión como acción (2 EM) además de la reacción.
+- **Stronger Explosions:** las secuelas ya no piden una salvación de DES que el manual no tiene.
+- **Blind Luck (Milagro):** la reducción básica es mod. de EM d4, sin bono de competencia.
+- **Dark Fog:** el máximo de EM llega a 5× el mod. a nivel 11.
+- **Creature Manipulation:** desde el nivel 11 afecta a mod. de EM criaturas (mínimo 2).
+- Sesenta rasgos que decían estar automatizados dejaban una parte a mano y pasan a parciales, con notas nuevas en inglés y español.
+- Prueba en Foundry en vivo pendiente; la lista de comprobaciones está en `docs/auditoria-tandas.md`.
+
 ## 3.14.0 - Revisión de técnicas y choque de dominios
 
 - **Star Rage · Mass Impact:** la velocidad del objetivo no bajaba a la mitad (3 de masa) ni a 0 (4 de masa), porque el efecto usaba una clave que dnd5e 6 no lee. Ahora usa el multiplicador de movimiento.

@@ -485,3 +485,7 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - Un cambio de efecto añadido con `updateSource` en `preCreateActiveEffect` no pasa por la conversión de claves de dnd5e 6 (`modernEffectData` lee los datos de creación). Debe escribirse ya con la clave moderna, como hace Mass Impact con `system.attributes.movement.multiplier`.
 - «(GM)», «the GM places/moves/resolves» y «stays manual» en una nota equivalen a una parte manual: el rasgo es parcial.
 
+## 3.15.0 · Auditoría técnica por técnica
+- En dnd5e 6.1.2, `DamageData#scaledFormula` solo escala una parte con `scaling.mode` «whole» o «half». Una parte con dados por EM, carga, estrella o distancia debe llevar «whole»; una prueba lo vigila. Mass Disintegration queda sin escalar a propósito.
+- `@jjk.rctper` expone los PG que cura 1 EM de RCT, para fórmulas que dependen de ella (Cursed Immutation).
+- Robar o copiar rasgos de un bloque de estadísticas (Voracity, Blessing of the Grateful Dead) y elegir el dado del arma son partes manuales: el rasgo es parcial.
