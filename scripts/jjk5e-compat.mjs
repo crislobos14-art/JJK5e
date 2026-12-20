@@ -87,3 +87,40 @@ export function midiVisualTargets(workflow) {
   const hitIds = new Set(hits.map(uuid).filter(Boolean));
   return { hits, targets, isHit: t => hits.includes(t) || hitIds.has(uuid(t)) };
 }
+
+/* ------------------------------------------------------------------ 3.4: contrato de API con los módulos requeridos */
+/**
+ * Lo que JJK llama de cada módulo, comprobado contra el código de las versiones del manifiesto (3.4.0). En una partida
+ * el diagnóstico del DJ revisa que siga ahí. Si un módulo cambia su API al actualizarse, se ve qué integración falla
+ * en lugar de un error silencioso. Solo lee; no llama nada.
+ */
+const has = (root, path) => {
+  let value = root;
+  for (const key of path.split(".")) {
+    if (value == null) return false;
+    value = value[key];
+  }
+  return value !== undefined && value !== null;
+};
+const fn = (root, path) => has(root, path) && typeof path.split(".").reduce((v, k) => v?.[k], root) === "function";
+export const MODULE_API_CONTRACT = Object.freeze([
+  { id: "midi-qol", checks: ["MidiQOL.setActionUsed", "MidiQOL.setBonusActionUsed", "MidiQOL.setReactionUsed",
+    "MidiQOL.hasUsedAction", "MidiQOL.hasUsedReaction", "MidiQOL.Workflow.workflowFor"], data: ["MidiQOL.configSettings"] },
+  { id: "sequencer", checks: ["Sequencer.EffectManager.getEffects", "Sequencer.EffectManager.endEffects", "Sequencer.Database.entryExists"] },
+  { id: "tokenmagic", checks: ["TokenMagic.hasFilterId", "TokenMagic.addUpdateFilters", "TokenMagic.deleteFilters"] },
+  { id: "fxmaster", checks: ["FXMASTER.api.effects.play", "FXMASTER.api.effects.stop"] },
+  { id: "calendaria", checks: ["CALENDARIA.api.getActiveCalendar", "CALENDARIA.api.getCalendar", "CALENDARIA.api.setActiveCalendar",
+    "CALENDARIA.api.getCurrentDateTime", "CALENDARIA.api.setDateTime", "CALENDARIA.api.timestampToDate", "CALENDARIA.api.getAllNotes",
+    "CALENDARIA.api.getNote", "CALENDARIA.api.createNote", "CALENDARIA.api.updateNote", "CALENDARIA.api.deleteNote"] },
+  { id: "bg3-hud-core", data: ["ui.BG3HUD_APP"] }
+]);
+/**
+ * Comprueba el contrato en `root` (globalThis en Foundry). `active(id)` dice si el módulo está activo; los inactivos
+ * no se comprueban. Devuelve [{ id, ok, missing: [rutas] }] (pure, tested).
+ */
+export function moduleApiProbe(root, active) {
+  return MODULE_API_CONTRACT.filter(entry => active(entry.id)).map(entry => {
+    const missing = [...(entry.checks ?? []).filter(path => !fn(root, path)), ...(entry.data ?? []).filter(path => !has(root, path))];
+    return { id: entry.id, ok: !missing.length, missing };
+  });
+}

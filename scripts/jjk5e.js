@@ -45,7 +45,7 @@ import { CREATIVITY_OPTIONS, creativityState, spellRange, creativePlan, prepareC
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, transfigPointPlan, transfigSplitPatch, transfigEven, transfigAbilities, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
-import { midiVisualTargets, aaCustomized, aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff } from "./jjk5e-compat.mjs";
+import { midiVisualTargets, aaCustomized, aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff, moduleApiProbe } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds, SIZE_ORDER } from "./jjk5e-hard-rules.mjs";
 
@@ -598,6 +598,8 @@ function integrationReport(){
   const actors = [...engineActors()];
   return {performance:{...uiStats281,overlaps:effectOverlaps281(actors)},foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
     dependencies:modules.map(id=>({id,active:!!game.modules.get(id)?.active,version:game.modules.get(id)?.version??null})),
+    // 3.4: lo que JJK llama de cada módulo activo sigue existiendo en la versión instalada.
+    apis:moduleApiProbe(globalThis,id=>!!game.modules.get(id)?.active),
     ...ceDiagnostics(null),pending:pendingPools263(actors),
     limitations:["Runtime detection is not a compatibility certification","Unverified resumed Midi workflows remain blocked"]};
 }
@@ -606,14 +608,21 @@ async function showIntegrationDiagnostics(){
   const report=integrationReport(),pending=report.pending;
   const actorName=(uuid)=>{ try { return fromUuidSync(uuid)?.name ?? uuid; } catch { return uuid; } };
   const row=(k,v,cls="")=>`<tr class="${cls}"><td class="name">${k}</td><td>${v}</td></tr>`;
-  const deps=report.dependencies.map(d=>row(esc(d.id),`<span class="jjk-chip ${d.active?"on":""}">${t(d.active?"Diag.Active":"Diag.Inactive")}</span> ${esc(d.version??"—")}`,d.active?"pos":"neg")).join("");
+  const apiOf=id=>report.apis.find(a=>a.id===id);
+  const deps=report.dependencies.map(d=>{
+    const api=apiOf(d.id), broken=d.active&&api&&!api.ok;
+    const note=broken?` <span class="jjk-chip" title="${esc(api.missing.join(", "))}">${qol("API changed: ","API cambiada: ")+esc(String(api.missing.length))}</span>`:"";
+    return row(esc(d.id),`<span class="jjk-chip ${d.active?"on":""}">${t(d.active?"Diag.Active":"Diag.Inactive")}</span> ${esc(d.version??"—")}${note}`,d.active&&!broken?"pos":"neg");
+  }).join("");
+  const brokenApis=report.apis.filter(a=>!a.ok);
   const choices=pending.map((r,i)=>`<option value="${i}">${esc(actorName(r.actorUuid))} · ${esc(String(r.id))} — ${esc(t(`Diag.State.${r.state}`))} — ${esc(String(r.cost))} ${t("CE.Short")}</option>`).join("");
   const info=`<table class="jjk-rep jjk-diag"><thead><tr><th>${t("Diag.Item")}</th><th>${t("Diag.Value")}</th></tr></thead><tbody>
     ${row("Foundry",esc(report.foundry??"—"))}${row("D&amp;D 5e",esc(report.dnd5e??"—"))}${deps}
     ${row(t("Diag.Transactional"),`<span class="jjk-chip ${report.transactional?"on":""}">${t(report.transactional?"Diag.On":"Diag.Off")}</span>`)}
     ${row(t("Diag.Adapters"),report.adapters.length)}${row(t("Diag.Expiry"),esc(report.expiryAuthority))}
     ${row(t("Diag.Unwrapped"),esc(report.unwrappedTypes.join(", ")||"—"))}
-    ${row(t("Diag.Pending"),`<strong class="jjk-num">${pending.length}</strong>`,pending.length?"neg":"pos")}</tbody></table>
+    ${row(t("Diag.Pending"),`<strong class="jjk-num">${pending.length}</strong>`,pending.length?"neg":"pos")}
+    ${row(qol("Module APIs used by JJK","API de módulos que usa JJK"),brokenApis.length?esc(brokenApis.map(a=>a.id+": "+a.missing.join(", ")).join(" · ")):qol("All present","Todas presentes")+" ("+report.apis.length+")",brokenApis.length?"neg":"pos")}</tbody></table>
     <details><summary>${qol("Performance · this client since reload","Rendimiento · este cliente desde la recarga")}</summary>
     <table class="jjk-rep jjk-diag"><tbody>
     ${row(qol("Window refreshes / requests","Redibujos de ventanas / solicitudes"),report.performance.rendered+" / "+report.performance.requested)}

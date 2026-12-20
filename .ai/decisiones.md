@@ -420,3 +420,6 @@ El ajuste al abrir vive en fluid-windows.mjs y reutiliza clampFrame: solo actúa
 
 ## 3.3.0 · Contraste con los manuales (#98 y #174)
 Los manuales se leyeron desde el Drive del usuario y no se copian al repositorio. Los asaltos de Reduced Output se redondean hacia abajo con un mínimo de 1. El manual pide −50 % y un mínimo de 1 asalto, y Foundry trabaja con asaltos enteros. Chaos Amplification ofrece la duración solo en resultados con «X rounds», «1 round» o «1 minute». Las demás duraciones, como «hasta el final de tu próximo turno», quedan para la mesa. Balance y Chaos Control siguen siendo actividades con usos limitados porque el DJ decide el elemento controlado.
+
+## 3.4.0 · Contrato de API con los módulos requeridos
+MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo requerido y se comprobó contra el código de las versiones del manifiesto. Si se añade una llamada a un módulo externo, también se añade al contrato. La comprobación solo lee el espacio global y no llama a nada. Los campos «verified» del manifiesto no se suben solo por esta comprobación: requieren una prueba en Foundry.

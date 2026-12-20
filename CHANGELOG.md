@@ -1,4 +1,10 @@
 # Changelog
+## 3.4.0 - Compatibilidad comprobada con los módulos requeridos
+- Se comprobó el código de Midi-QOL 14.7.3, DAE 14.6.12, Sequencer 4.3.2, Automated Animations 8.0.8, Token Magic FX 0.8.4, FXMaster 8.5.1, Beneos 14.4.13, BG3 HUD 0.8.0, Splatter 7.1.2 y Calendaria 1.1.3. Todo lo que JJK usa de esos módulos (hooks, funciones, ajustes y flags) existe en esas versiones.
+- El diagnóstico del DJ comprueba durante la partida que esas funciones sigan en la versión instalada. Si una actualización de Midi-QOL, Sequencer, Token Magic FX, FXMaster, Calendaria o BG3 HUD cambia su API, el diagnóstico marca el módulo y nombra lo que falta.
+- La hoja de ruta de Sealed Ink 2.0 marca como hechos los paneles por técnica (2.86–2.94).
+- Los issues #212, #176, #169 y #23 ya estaban entregados en versiones anteriores. Solo queda su prueba en vivo.
+- Prueba en Foundry en vivo pendiente.
 ## 3.3.0 - Contraste con los manuales: Output, Chaos y Creatividad
 - Se contrastaron Maximum Output, Reduced Output, la Chaos Table, Mandala of Mutual Paradox, Tides of Chaos, Balance, Chaos Control y Creatividad del Estratega con JJK 5e V.6 y Creeps and Curses V.3.1. Las 100 entradas de la Chaos Table, los costes, los límites y los cálculos coinciden.
 - Chaos Amplification también alarga la duración, como dice Creeps and Curses. Un efecto de X asaltos suma tu modificador de EM y uno de 1 asalto o 1 minuto se duplica. Si el resultado tiene daño y duración (5 y 11), eliges una de las dos. Con el resultado 1 amplificado, las tiradas al inicio de tus turnos duran 2 minutos.

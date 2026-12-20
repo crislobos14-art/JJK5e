@@ -11,8 +11,8 @@ Estado: **hecho** = código, pruebas automáticas y CI; **parcial** = parte entr
 | 2 | Tokens de diseño (`--jjk-si-*`) y variantes por atributo | hecho en `sealed-ink.css`; parcial en `jjk5e.css` | `styles/sealed-ink-tokens.css` |
 | 3 | Ficha compacta: franja de estado, densidad, tamaño de texto, contraste | hecho | `scripts/sealed-ink-status.mjs`, `scripts/sealed-ink-prefs.mjs` |
 | 4 | Libro de técnicas 2.0: orden, lista o tarjetas, solo disponibles, recientes, favoritos, motivo de bloqueo, vista previa | hecho | `scripts/sealed-ink-spellbook2.mjs`, `scripts/sealed-ink-workspace.mjs` |
-| 5 | Paneles propios por técnica | pendiente | — |
-| 6 | Vista previa en combate | parcial: vista previa en el libro, no en el rastreador | `previewLines` |
+| 5 | Paneles propios por técnica | hecho en 2.86–2.94: tabla de las 81 técnicas en el panel JJK y en ventana, guía rápida y revisión de tamaños en CI | `scripts/jjk-technique-panels.mjs`, `scripts/jjk-technique-trackers.mjs`, `tools/ui-qa` |
+| 6 | Vista previa en combate | parcial: vista previa en el libro y en la guía de combate (2.89, escalado y coste); no en el rastreador | `previewLines`, `scripts/jjk-technique-preview.mjs` |
 | 7 | Tablas y progresión | parcial: cabecera fija, cifras tabulares y observador corregido | `sealed-ink-2.css`, `inkTables` |
 | 8 | Panel del DJ 2.0 y HUD de dominio | parcial: medidor de barrera accesible | `barrierMeter` |
 | 9 | Tarjetas de chat | hecho: acento por tipo de tarjeta | `chatKind` |
