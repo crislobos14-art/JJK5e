@@ -1,4 +1,5 @@
 /** Combat Interaction Engine: delegates to the existing JJK and native activity workflow. */
+import { explain } from "./jjk-technique-guide.mjs";
 const ID="jjk5e";
 const strings={
  shared:["Shared HP","PG compartidos"], haste:["Haste","Prisa"], lethargy:["Lethargy","Letargo"], available:["Available","Disponible"],
@@ -115,6 +116,8 @@ export function enhanceCombatInteraction(app,root,active){
      const el=node("div","jjk-combat-row"),info=node("div","");
      info.append(node("strong","",row.name),node("small","",row.itemName+" · "+tr(row.kind)+(row.cost===null?"":" · "+tr(row.energy === "reverseCE" ? "reverseCost" : "cost")+" "+row.cost+(row.variable?"+":""))));
      const inspect=button(tr("inspect"),()=>{if(actor.isOwner)items(actor).find(i=>i.id===row.itemId&&!i.isHidden)?.sheet?.render({force:true});});
+     const reason = explain(row,state) || row.advice;
+     if(reason) info.append(node("small","",reason));
      el.append(info,inspect);
      if(row.domain){
        el.append(button(tr("domain"),()=>{if(actor.isOwner)api.openDomainHUD?.(actor);}));
@@ -126,7 +129,7 @@ export function enhanceCombatInteraction(app,root,active){
          catch(err){console.warn(ID+" | combat interaction",err);ui.notifications.warn(tr("error"));}
          finally{app._busy=false;root.classList.remove("jjk-busy");if(app.rendered)app.render();}
        });
-       run.disabled=!row.allowed||!!app._busy; if(!row.allowed)run.title=tr("blocked");
+       run.disabled=!row.allowed||!!app._busy; if(!row.allowed)run.title=reason||tr("blocked");
        el.append(run);
      }
      list.append(el);

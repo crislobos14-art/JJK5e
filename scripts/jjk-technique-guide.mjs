@@ -55,7 +55,19 @@ export function moveFavorite(list, id, before) {
   next.splice(next.indexOf(before), 0, id);
   return next;
 }
+export function automationDetail(flags = {}) {
+  const labels = {
+    automated: ["Automated","Automática"], partial: ["Partial","Parcial"],
+    assisted: ["Assisted","Asistida"], manual: ["Manual","Manual"]
+  };
+  const label = labels[flags.automation] ?? ["Review with GM","Revisar con el DJ"];
+  const note = flags.automationNotes ? automationNote(flags.automationNotes) : "";
+  return [L(...label),note].filter(Boolean).join(" · ");
+}
 const reasons = {
+  incapacitated:["Incapacitated","Incapacitado"], amplification:["Dismiss Domain Amplification","Desactiva la amplificación de dominio"],
+  followUp:["Requires an active prior effect or concentration","Requiere mantener el efecto previo o la concentración"],
+  rct:["Check healing target and pool","Revisa el objetivo y la reserva de curación"],
   actionUsed:["Action unavailable this turn","Acción no disponible este turno"], reactionUsed:["Reaction spent","Reacción gastada"],
   domain:["Requires an open domain","Requiere dominio activo"], level:["Level too low","Nivel insuficiente"],
   energy:["Check energy and scaling","Revisa la EM y el escalado"], effect:["Check active effects","Revisa los efectos activos"],
@@ -65,7 +77,7 @@ const reasons = {
   inspiration:["Requires inspiration","Requiere inspiración"], fusion:["Not enough creatures","Faltan criaturas"],
   pachinko:["Check the active event","Revisa el evento activo"], goldenWeek:["Time stopped","Tiempo detenido"], detector:["Detector full","Detector lleno"]
 };
-function explain(q, state) {
+export function explain(q, state) {
   if (q.warning) return q.warning;
   if (q.allowed !== false) return "";
   if (q.reason === "energy" && state?.ce && q.cost > state.ce.value)
@@ -286,7 +298,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     entry.info=button("ⓘ",L("Details","Detalles")+" · "+entry.original,toggle);
     row.append(btn,entry.info,entry.star);
     row.after(scaledPreview,warning,more);
-    more.append(summary,desc);
+    more.append(summary,desc,el("p","jjk-ttg-note",automationDetail(act.item.flags.jjk5e)));
     const flags=act.item.flags.jjk5e;
     const variable=Number(flags.ceSteps?.[id])>0 && act.consumption?.scaling?.allowed!==false;
     const step=()=>session.steps[id]??0;
@@ -305,7 +317,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       const maximum=variable ? api().techniqueLimit?.(owner,a) : null;
       if (maximum!=null && step()>maximum) return {allowed:false,reason:"invalid",warning:L("Scaling limit ","Límite de escalado ")+maximum};
       const q=api().combatInteractionActivity?.(owner,a,null,undefined,step()) ?? {};
-      return {...q, warning:api().trackers?.blockReason?.(owner,a) || api().techniqueWarning?.(owner,a)};
+      return {...q, warning:q.warning || api().trackers?.blockReason?.(owner,a) || api().techniqueWarning?.(owner,a)};
     }
     function paint() {
       const q=query(act,actor);
@@ -320,9 +332,10 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       if (variable && cap===0 && flags.stepsRequire?.[id]) plus.title=L("Requires ","Requiere ")+flags.stepsRequire[id];
       scaledPreview.textContent=summary.textContent;
 
-      warning.textContent=explain(q,state);
+      const blocked=explain(q,state);
+      warning.textContent=blocked || q.advice || "";
       warning.hidden=!warning.textContent;
-      row.dataset.status=warning.hidden ? step() ? "scaled" : "ready" : "blocked";
+      row.dataset.status=!blocked ? step() ? "scaled" : "ready" : "blocked";
       const hint = [useLabel+" "+title.textContent,detail.textContent,warning.textContent].filter(Boolean).join(" · ");
       btn.setAttribute("aria-label",hint);
       btn.title=hint;
