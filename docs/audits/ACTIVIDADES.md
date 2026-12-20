@@ -84,8 +84,8 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | 29ffba66f907 |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | f36a29d22e59 |
 | Ten Shadows | 6 | 25 | 0 | 1 | 0 | 0 | 0 | 24 | 14 | 0 | smoke | d7ef360ba249 |
-| Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 60d20b8d7ae8 |
+| Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 091c489d34c8 |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | d5d889390c95 |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 9c78e486f1f0 |
 | Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 8657a90d8a86 |
-| Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | 09b1155c603c |
+| Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | 0402bded1e2a |

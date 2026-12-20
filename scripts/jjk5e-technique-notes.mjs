@@ -534,6 +534,12 @@ export const NOTES_ES = Object.freeze({
   "2e82fdcd": "La actividad gasta tu reacción mientras bailas (Prayer activo). La criatura elegida repite en la mesa la tirada de ataque, de daño o de salvación y usa el nuevo resultado.",
   "9d1bd055": "La actividad cobra la EM y gasta tu reacción. Repite en la mesa la tirada fallida y usa el nuevo resultado, con +2 desde el nivel 3 (+3 a nivel 6, +4 a nivel 11 y +5 a nivel 18). Para una criatura a 30 pies, usa la segunda actividad (+2 EM).",
   "3852ff8e": "La actividad cobra la EM. Hasta tu bonificador de competencia veces por ronda, Reversion no gasta tu reacción; la mesa lleva la cuenta. Con +3 EM, el segundo intento se tira con ventaja.",
+  "015387fc": "El +2 al ataque (efecto Imbued tool) está automatizado, pero se aplica a todos los ataques con arma mientras dura. Sube a mano el dado de daño de la herramienta: un nivel, y otra vez a nivel 6 y 11 (d4 < d6 < d8 < d10 < 2d6 < 2d8). Para una armadura o una herramienta usada para defenderse, usa +1 a la CA.",
+  "ee45aeb3": "El +1 al ataque y al daño por cada EM gastada en la imbuición se suma a mano. La guardia de herramienta usa los valores de tamaño Mediano (+3 CA, reducción 2d6): ajústalos con la tabla de tamaños del panel de la técnica (Tool Mastery suma +1 CA y un dado de reducción).",
+  "2d4614dd": "Concentración; órdenes telepáticas como acción adicional; repite la salvación al recibir daño. Desde el nivel 11 afecta hasta tu mod. de EM en criaturas (mínimo 2).",
+  "8593ae16": "La reacción gasta la EM e inicia el temporizador (1 hora; 24 horas desde el nivel 6). Copia a mano el rasgo, acción, sentido o estadística robado del bloque de la criatura muerta: hasta tu mod. de EM habilidades por cadáver.",
+  "3d1b2e45": "La acción adicional gasta la EM e inicia el temporizador de 1 hora. Copia a mano la habilidad robada de su bloque de estadísticas.",
+  "80f41d14": "Hunger of the Accursed y Regurgitation ya cuestan 1 menos mientras tengas este rasgo. Efficiency, Output, Speed, Reinforcement e Instinct cambian una habilidad robada: ajusta a mano su coste, su EM o su acción.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

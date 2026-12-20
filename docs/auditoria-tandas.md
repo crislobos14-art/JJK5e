@@ -105,3 +105,20 @@ Las cifras coinciden con el manual, salvo lo corregido abajo. Se comprobaron a m
 
 - Gastar EM extra en Army of the Dictator, Granite Blast o Light Techniques y comprobar que la tirada suma dados.
 - Dark Fog a nivel 11: el selector de EM debe llegar a 5× el mod. (en pasos de 2).
+
+## Tanda 9 (5 técnicas)
+
+Teleportation, Tool Manipulation, Triple Core, Vairocana y Voracity. Con esta tanda se completan las 72 técnicas pendientes.
+
+Las cifras coinciden con el manual. Se comprobaron a mano el alcance de Improved Teleport ((mod. de EM + bono de competencia + nivel) × 100 pies), el coste de Mastered Teleport (8 EM), Wind Scythe (3 EM; 4 EM desde una Floating Tool; 3d10 y 6d10 a nivel 11), Energy Blast (2d6 por EM), los PG temporales de Body of the Devourer y el coste de 2 × VD.
+
+### Errores corregidos
+
+1. **Creature Manipulation.** A nivel 11 afecta a tantas criaturas como el mod. de EM (mínimo 2); antes siempre apuntaba a una.
+2. **Guided Control.** El +2 al ataque está automatizado, pero el dado de daño no sube y el bono cuenta para cualquier ataque con arma. Pasa a parcial con una nota.
+3. **Combat Tool Improvement.** El +1 por EM y los valores por tamaño de la guardia se ponen a mano. Pasa a parcial con una nota.
+4. **Voracity.** Hunger of the Accursed, Regurgitation y Digestion gastan la EM y marcan el tiempo, pero la habilidad robada se copia a mano. Body of the Devourer pide escribir los PG temporales. Pasan a parciales.
+
+### Pruebas pendientes en Foundry
+
+- Creature Manipulation a nivel 11: la tarjeta debe permitir elegir varios objetivos.

@@ -100,8 +100,8 @@
    "technique": "Voracity",
    "level": 3,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "56eaa4136d",
+   "automation": "partial",
+   "rev": "2dac3bd997",
    "costWithItem": {
     "Ve8rA5LYWi4pxv0v": {
      "items": [
@@ -109,7 +109,8 @@
      ],
      "cost": 3
     }
-   }
+   },
+   "automationNotes": "The bonus action spends the CE and starts the 1-hour timer. Copy the past stolen ability from its stat block by hand."
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

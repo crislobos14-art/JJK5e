@@ -124,8 +124,8 @@
    "technique": "Voracity",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "1532a192a7",
+   "automation": "partial",
+   "rev": "6f5f01757f",
    "costWithItem": {
     "nCXaUY7ZzL3xGLo4": {
      "items": [
@@ -139,7 +139,8 @@
      ],
      "cost": 2
     }
-   }
+   },
+   "automationNotes": "The reaction spends the CE and starts the timer (1 hour; 24 hours from 6th). Copy the stolen feature, action, sense or statistic from the dead creature's stat block by hand: up to your CE mod abilities per corpse."
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

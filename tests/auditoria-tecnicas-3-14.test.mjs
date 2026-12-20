@@ -117,3 +117,19 @@ test("3.15 · Dark Fog: 2 EM por 10 pies hasta 2×, 4× (6.º) y 5× (11.º) el 
   // pasos de 2 EM: EM total / 2
   assert.deepEqual([at(1, 3), at(6, 3), at(11, 3), at(11, 4)], [3, 6, 7, 10]);
 });
+
+test("3.15 · Creature Manipulation afecta a mod. de EM criaturas (mínimo 2) desde el nivel 11", () => {
+  const d = docs("techniques").find(i => i.name === "Creature Manipulation");
+  const f = d.system.activities.vwrCtHKftm0gQW66.target.affects.count;
+  const at = (l, m) => Function("floor", "min", "max", "return " + f.replaceAll("@details.level", l).replaceAll("max(@abilities.wis.mod, @abilities.cha.mod)", m))(Math.floor, Math.min, Math.max);
+  assert.deepEqual([at(10, 4), at(11, 1), at(11, 4)], [1, 2, 4]);
+});
+
+test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como parcial", () => {
+  const all = docs("techniques");
+  for (const n of ["Guided Control", "Combat Tool Improvement", "Hunger of the Accursed", "Regurgitation", "Digestion", "Maximum: Body of the Devourer"]) {
+    const j = all.find(i => i.name === n).flags.jjk5e;
+    assert.equal(j.automation, "partial", n);
+    assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);
+  }
+});
