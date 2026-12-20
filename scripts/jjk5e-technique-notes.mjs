@@ -522,6 +522,7 @@ export const NOTES_ES = Object.freeze({
   "eda3323f": "Elige ventaja en el diálogo de salvación contra efectos que cambien tu forma.",
   "d4df58ae": "Selecciona ventaja en el diálogo de pruebas de Religión o Conocimiento Arcano sobre espíritus malditos.",
   "2209c05d": "Vengeful Spirit Manifestation lo invoca con la competencia del usuario, CA + bonificador de competencia y PG +10 × bonificador de competencia. El rayo usa el modificador de EM del usuario, que se fija al invocarlo.",
+  "b3f62800": "La tirada usa 4d8 + el doble de FUE (el tier más alto, 2d8, duplicado). Con el martillo de asta agrandado (d10 a d12), tira 2d12. El manual no dice cómo suben de tier el martillo ligero ni el mazo; lo decide el DJ.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

@@ -23,7 +23,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "d1117bb2be"
+   "rev": "ea80891f33"
   }
  },
  "folder": "Jrayu2BI11U3R1zF",
@@ -36,7 +36,7 @@
     {
      "key": "system.attributes.movement.walk",
      "mode": 2,
-     "value": "10",
+     "value": "@scale.scout.speed-bonus",
      "priority": null
     }
    ],

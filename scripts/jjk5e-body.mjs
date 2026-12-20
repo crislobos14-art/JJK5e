@@ -110,3 +110,9 @@ export function fightingStyleLevels(names) {
     twoWeapon: set.has("Improved Two-Weapon Fighting") ? 1 : set.has("Two-Weapon Fighting") ? 0 : null
   };
 }
+
+/** Brutal Blows (Juggernaut): 1 dado extra en críticos cuerpo a cuerpo a nivel 9, 2 a nivel 13 y 3 a nivel 17. */
+export function brutalBlowsDice(juggernautLevel) {
+  const level = Math.floor(Number(juggernautLevel) || 0);
+  return level >= 17 ? 3 : level >= 13 ? 2 : level >= 9 ? 1 : 0;
+}

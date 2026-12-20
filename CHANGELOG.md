@@ -1,4 +1,14 @@
 # Changelog
+## 3.8.0 - Auditoría general contra los manuales
+- Se contrastó todo el módulo con V.6, Creeps and Curses V.3.1 y CT Reversals. Se revisó el texto de 1345 objetos, el daño y su escalado por nivel, las áreas, los costes de EM, los prerrequisitos y los usos por descanso. También las 79 técnicas inversas (108 rasgos, todos presentes), las reglas de RCT y las tablas de las 7 clases.
+- **Fallos reales corregidos:**
+  - **Unparalleled Movement (Scout):** la velocidad extra se quedaba en +10. Ahora sigue la tabla: +15 a nivel 5, +20 a nivel 9, +25 a nivel 13, +30 a nivel 17 y +35 a nivel 20.
+  - **Brutal Blows (Juggernaut):** siempre daba 1 dado extra en críticos cuerpo a cuerpo. Ahora da 2 a nivel 13 y 3 a nivel 17.
+  - **Calamity (Miracle Reversal):** la tabla de marcas se veía como una lista con las celdas partidas. Ahora es una tabla.
+- **Gavel Improvements** pasa a parcial: tira 4d8 + el doble de FUE, pero con el martillo de asta agrandado corresponde 2d12. El manual no dice cómo suben de tier el martillo ligero y el mazo.
+- **Sin cambios, verificado:** RCT (reserva 5 × nivel × modificador de EM; 10, 20, 30 y 35 PG por EM; reserva × modificador a nivel 10 y × 2 a nivel 17; Reverse Cursed Master × 2; 10 PG cada dos rondas; usos libres), las tablas de EM, dado, velocidad y movimiento de las clases, y el daño escalado por nivel de todas las técnicas.
+- Una prueba nueva fija las tablas de clase del manual para que una regresión salte en CI.
+- Prueba en Foundry en vivo pendiente.
 ## 3.7.0 - Auditoría de técnicas, dotes y RCT
 - La auditoría de rasgos inertes ahora también cubre las 586 técnicas. Una auditoría nueva, `tools/audit-wiring.py --check`, busca conexiones rotas en técnicas, dotes, rasgos y equipo. Revisa efectos que ninguna actividad aplica, actividades de daño, curación o salvación sin fórmula, `@scale` y `@jjk` inexistentes, usos sin recuperación y consumos sin usos. Las dos corren en CI.
 - **Fallos reales corregidos:**
