@@ -87,9 +87,9 @@ export function openMonitor() {
     static DEFAULT_OPTIONS={id:"jjk5e-watch",classes:["jjk5e-ui","jjk5e-dialog"],
       window:{resizable:true,title:tr("Supervisión del combate","Combat monitor")},position:{width:740,height:560},
       actions:{sheet:act(a=>a.sheet?.render({force:true})),history:act(history),
-        dashboard(){if(gm())return api().openGMDashboard();},
-        issues(){if(gm()){this.onlyIssues=!this.onlyIssues;this.render();}},
-        refresh(){if(gm())this.render();}}};
+        dashboard: function (){if(gm())return api().openGMDashboard();},
+        issues: function (){if(gm()){this.onlyIssues=!this.onlyIssues;this.render();}},
+        refresh: function (){if(gm())this.render();}}};
     async _renderHTML() {
       if (!gm()) return "";
       const rows=combatSnapshot(game,api()), issues=rows.filter(r=>r.issue);
@@ -206,10 +206,10 @@ export function openUpgrades() {
     static DEFAULT_OPTIONS={id:"jjk5e-upgrades",classes:["jjk5e-ui","jjk5e-dialog"],
       window:{resizable:true,title:tr("Revisión de fichas · 3.0","Actor review · 3.0")},position:{width:720,height:540},
       actions:{
-        scan(){if(gm()&&!this.busy)this.render();},
-        dashboard(){if(gm())return api().openGMDashboard();},
-        sheet(_ev,el){if(gm())return upgradeActors(game).find(a=>a.uuid===el.dataset.uuid)?.sheet?.render({force:true});},
-        async review(_ev,el) {
+        scan: function (){if(gm()&&!this.busy)this.render();},
+        dashboard: function (){if(gm())return api().openGMDashboard();},
+        sheet: function (_ev,el){if(gm())return upgradeActors(game).find(a=>a.uuid===el.dataset.uuid)?.sheet?.render({force:true});},
+        review: async function (_ev,el) {
           if (!gm() || this.busy || el.disabled) return;
           this.busy=true;
           el.disabled=true;
