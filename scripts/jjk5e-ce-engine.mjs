@@ -298,6 +298,8 @@ export function createCEEngine({
     // Once the GM records the start, a native refusal goes to GM review. Refuse here first what native consume()
     // and the JJK consumption gates would refuse anyway (no uses or slots left, action gate, clone limit…).
     if (!await nativePreflight(activity, usageConfig)) return false;
+    // Otro consumo del mismo uso puede haber reservado mientras esperábamos a dnd5e.
+    if (contexts.has(key)) return false;
     if (!isActiveGM() && typeof game.users.activeGM?.query !== "function") {
       ui.notifications.warn(t("Notify.CENoAuthority"));
       return false;

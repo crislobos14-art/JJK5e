@@ -66,17 +66,33 @@ export function createIntegrations({
     excludeDomainWardedTargets(workflow);
     return true;
   }
-  async function linkMidiCard(workflow){
-    const ctx=midiCEContext(workflow);
-    if(ctx?.state!=="committed"||!workflow?.itemCardUuid||workflow.readOnly) return false;
-    const card=await fromUuid(workflow.itemCardUuid).catch(()=>null);
+  // Midi puede emitir ambos eventos mientras sigue pendiente la petición al GM.
+  const pendingLinks = new WeakMap();
+  function linkMidiCard(workflow) {
+    const ctx = midiCEContext(workflow);
+    if (ctx?.state !== "committed" || !workflow?.itemCardUuid || workflow.readOnly) return Promise.resolve(false);
+    const uuid = workflow.itemCardUuid;
+    const current = pendingLinks.get(workflow);
+    if (current?.ctx === ctx && current.uuid === uuid) return current.promise;
+    const promise = writeMidiCard(workflow, ctx, uuid).finally(() => {
+      if (pendingLinks.get(workflow)?.promise === promise) pendingLinks.delete(workflow);
+    });
+    pendingLinks.set(workflow, { ctx, uuid, promise });
+    return promise;
+  }
+  async function writeMidiCard(workflow, ctx, uuid) {
+    const card=await fromUuid(uuid).catch(()=>null);
+    if (workflow.readOnly || workflow.itemCardUuid !== uuid || ctx.state !== "committed") return false;
     if(!card?.isOwner||card.documentName!=="ChatMessage") return false;
     const receipt = card.getFlag(MODULE_ID, "ceReceipt");
     if (receipt && receipt !== ctx.id) return false;
     if (!receipt) await card.setFlag(MODULE_ID, "ceReceipt", ctx.id);
     return ceAuthorityRequest("linkCard",{actorUuid:ctx.actorUuid,id:ctx.id,cardUuid:card.uuid});
   }
+  let midiRegistered = false;
   function registerMidiCEBridge(){
+    if (midiRegistered) return;
+    midiRegistered = true;
     Hooks.on("midi-qol.preItemRollV2",captureMidiUsage);
     Hooks.on("midi-qol.workflowRebuilt", restoreMidiCard);
     Hooks.on("midi-qol.postAwaitItemCard",workflow=>linkMidiCard(workflow).catch(err=>reportError("CE card link",err)));
@@ -117,7 +133,27 @@ export function createIntegrations({
   function externalEffectExpiry(){
     return (Number(game.release?.generation)>=14&&!!game.modules.get("dae")?.active)||!!game.modules.get("times-up")?.active;
   }
-  async function expireEffects() {
+  // Agrupar avisos de reloj y combate, sin perder cambios ocurridos durante un borrado.
+  let expiryRun = null, expiryAgain = false;
+  function expireEffects() {
+    if (expiryRun) {
+      expiryAgain = true;
+      return expiryRun;
+    }
+    expiryRun = drainExpiry();
+    return expiryRun;
+  }
+  async function drainExpiry() {
+    try {
+      do {
+        expiryAgain = false;
+        await scanExpiredEffects();
+      } while (expiryAgain);
+    } finally {
+      expiryRun = null;
+    }
+  }
+  async function scanExpiredEffects() {
     if (!isActiveGM() || !setting("autoExpire") || externalEffectExpiry()) return;
     const actors = new Set();
     game.combat?.combatants?.forEach((c) => c.actor && actors.add(c.actor));

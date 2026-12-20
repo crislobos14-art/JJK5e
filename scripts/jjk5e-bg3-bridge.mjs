@@ -111,10 +111,12 @@ export function registerBG3Bridge({ turnState, enabled, report = () => {} }) {
     }
   };
   const schedule = () => { if (!timer && live()) timer = setTimeout(() => { try { sync(); } catch (err) { report("BG3 HUD filters", err); } }, 120); };
-  for (const hook of ["updateCombat", "deleteCombat", "dnd5e.postUseActivity", "createActiveEffect", "deleteActiveEffect",
+  for (const hook of ["updateCombat", "deleteCombat", "dnd5e.postUseActivity", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect",
     "controlToken", "bg3HudReady", "jjk5e.turnActivity"]) Hooks.on(hook, schedule);
   // Midi-QOL writes its action counts on the actor: follow updates of the actor the HUD shows.
-  Hooks.on("updateActor", actor => {
+  Hooks.on("updateActor", (actor, changes) => {
+    const keys = Object.keys(changes ?? {});
+    if (keys.length && keys.every(key => ["_id", "_stats", "folder", "sort"].includes(key))) return;
     const shown = app()?.components?.filters?.actor ?? app()?.currentActor;
     if (shown && bg3SameActor(shown, actor)) schedule();
   });

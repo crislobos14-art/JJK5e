@@ -1,4 +1,12 @@
 # Changelog
+## 2.96.0 - Consumo de EM y sincronización en combate
+- Dos llamadas simultáneas de una misma actividad con la misma configuración de uso ya no solicitan dos reservas de EM durante la preparación. Los usos independientes conservan su propio coste.
+- Midi-QOL comparte la vinculación pendiente de una tarjeta entre dos eventos del flujo, permite reintentarla después y evita registrar los mismos eventos dos veces.
+- BG3 HUD sincroniza los filtros al editar efectos activos y omite cambios de organización del actor.
+- El GM procesa en serie los barridos locales de efectos vencidos. Se mantiene la delegación a DAE y Times Up.
+## 2.95.0 - Rendimiento de fichas y ventanas de técnica
+- Mover u ordenar actores en carpetas evita trabajo innecesario en Sealed Ink y las ventanas de técnica. Las actualizaciones mixtas siguen procesándose.
+- Al desconectarse una ficha se libera también el observador de Hechizos. Las ventanas de técnica procesan el lote sin copiarlo ni buscar Expectation en cada cambio.
 ## 2.94.0 - Tablas de técnica en español y más claras
 - Las 316 notas de automatización de las técnicas se leen en español en el panel, la guía, la ficha del objeto y los recordatorios del chat. Las notas de rasgos de clase y dotes siguen en inglés.
 - «Todas las habilidades» pasa a ser «Otras habilidades» y ya no repite las filas de la tabla principal.
