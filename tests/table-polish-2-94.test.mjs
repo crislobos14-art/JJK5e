@@ -57,7 +57,8 @@ test("3 · one-word fold titles get a short title of their own", () => {
 test("4 · the guide shows only the cost of a special activation and keeps it for the filter", () => {
   const item = { name: "Domain", flags: { jjk5e: { technique: "Rot", level: 18, ceCosts: { d1: 20 } } }, system: { activities: acts([["d1", "Expand Domain (20 CE)", "special"]]) } };
   const guide = pn.techniqueGuide(actorOf("Rot", [item]));
-  assert.match(guide, /<span data-en="Expand Domain \(20 CE\)">Expandir dominio \(20 EM\)<\/span><span class="jjk-tt-sub">20 EM<\/span>/);
+  // 3.1: el coste ya está en la etiqueta; el nombre visible no lo repite y el title conserva el nombre completo.
+  assert.match(guide, /title="Expandir dominio \(20 EM\)"><span data-en="Expand Domain \(20 CE\)">Expandir dominio<\/span><span class="jjk-tt-sub">20 EM<\/span>/);
   assert.match(guide, /data-activation="special" data-when="Especial"/);
 });
 

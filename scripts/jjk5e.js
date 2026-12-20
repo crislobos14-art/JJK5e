@@ -17,6 +17,7 @@ import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, readBarrierRegist
 import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
+import { jjkUI } from "./jjk5e-notify.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
 import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
@@ -54,6 +55,9 @@ const FOLDER_NAME = "JJK 5e V.6";
 const ICONS = `modules/${MODULE_ID}/icons`;
 
 const log = (...args) => console.log(`${MODULE_ID} |`, ...args);
+// 3.1: todo ui.notifications.* de este archivo pasa por el agrupador de avisos repetidos. «ui» se sombrea solo en
+// este módulo: el resto de Foundry y de módulos sigue usando el ui global sin cambios.
+const ui = jjkUI(globalThis);
 
 /* -------------------------------------------- */
 /*  Helpers                                      */
@@ -828,7 +832,7 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
     const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
     await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} ${t("CE.Short")} `
       + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
-      + (undoId ? ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" data-undo-id="${undoId}" title="${esc(t("Tools.UndoCE"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left"></i></button>` : "") + `</p>`,
+      + (undoId ? ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" data-undo-id="${undoId}" title="${esc(t("Tools.UndoHint"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left" inert></i> ${esc(t("Tools.UndoShort"))}</button>` : "") + `</p>`,
     privateTo(actor));
   }
   return true;
@@ -11676,6 +11680,9 @@ function addCEMeter(app, element) {
   const group = document.createElement("div");
   group.className = "meter-group jjk-ce-group";
   const states = [st.low && "low", st.empty && "empty", st.pending && "pending"].filter(Boolean).join(" ");
+  // 3.1: el último cambio de EM se puede deshacer desde la propia barra (mismas reglas que la tarjeta del chat).
+  const undo = st.editable ? ceUndoAvailable(actor) : null;
+  const undoTip = undo ? t("Tools.UndoTip", { label: undo.label || t("CE.Name"), amount: ceFmt(Math.abs(undo.amount)), sign: undo.amount < 0 ? "−" : "+" }) : "";
   const tip = [t("CE.Name") + ": " + ceFmt(st.value) + " / " + ceFmt(st.max),
     st.reserved ? t("CE.ReservedNote", { n: ceFmt(st.reserved) }) : "",
     st.editable && !st.pending ? t("CE.EditHint") : st.pending ? t("CE.PendingLocked") : ""].filter(Boolean).join(" · ");
@@ -11683,6 +11690,7 @@ function addCEMeter(app, element) {
       ${st.editable ? `<span class="jjk-ce-steps">
         <button type="button" class="unbutton always-interactive" data-jjk-ce="spend" data-tooltip="${esc(t("CE.SpendOne"))}" aria-label="${esc(t("CE.SpendOne"))}"><i class="fas fa-minus" inert></i></button>
         <button type="button" class="unbutton always-interactive" data-jjk-ce="regain" data-tooltip="${esc(t("CE.RegainOne"))}" aria-label="${esc(t("CE.RegainOne"))}"><i class="fas fa-plus" inert></i></button>
+        ${undo ? `<button type="button" class="unbutton always-interactive jjk-ce-undo" data-jjk-ce="undo" data-undo-id="${esc(undo.id)}" data-tooltip="${esc(undoTip)}" aria-label="${esc(undoTip)}"><i class="fas fa-rotate-left" inert></i></button>` : ""}
         <button type="button" class="config-button unbutton always-interactive" data-jjk-ce="panel" data-tooltip="${esc(t("Panel.OpenFull"))}" aria-label="${esc(t("Panel.OpenFull"))}"><i class="fas fa-cog" inert></i></button>
       </span>` : ""}</div>
     <div class="meter sectioned meter-lg jjk-cursed-energy ${states}">
@@ -11728,7 +11736,8 @@ function addCEMeter(app, element) {
     const b = ev.target.closest("[data-jjk-ce]");
     if (!b) return;
     ev.preventDefault(); ev.stopPropagation();
-    const run = { spend: () => spendCE(actor, 1, t("CE.Spent")), regain: () => spendCE(actor, -1, t("CE.Regained")), panel: () => openPanel(actor) }[b.dataset.jjkCe];
+    const run = { spend: () => spendCE(actor, 1, t("CE.Spent")), regain: () => spendCE(actor, -1, t("CE.Regained")), panel: () => openPanel(actor),
+      undo: () => undoLastCE(actor, b.dataset.undoId) }[b.dataset.jjkCe];
     if (run) Promise.resolve(run()).catch((err) => reportError("CE meter", err));
   });
 }

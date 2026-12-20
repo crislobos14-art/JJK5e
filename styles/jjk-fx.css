@@ -404,3 +404,12 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 /* 2.94: untamed shikigami fold under the tamed ones */
 .jjk-tt-roster-more { margin-top: 4px; }
 .jjk-tt-roster-more > summary { cursor: pointer; font-size: 11.5px; color: var(--jjk-muted, #c5bdcb); padding: 2px 4px; }
+/* 3.1: guía rápida. La etiqueta de coste no salta de línea y las acciones automáticas se distinguen de los botones. */
+:is(.jjk-tech-trackers, .jjk5e-tracker-window) .jjk-tt-guide .jjk-tt-guide-use { flex-wrap: nowrap; }
+.jjk-tt-guide .jjk-tt-guide-use > span:first-child { flex: 1 1 auto; }
+.jjk-tt-guide .jjk-tt-guide-use > .jjk-tt-sub { flex: 0 0 auto; max-width: 48%; text-align: end; overflow-wrap: normal; }
+.jjk-tt-guide .jjk-tt-guide-use.is-auto { background: transparent; border-style: dashed; color: #d6cfdc; }
+.jjk-tt-guide .jjk-tt-guide-use.is-auto > .jjk-tt-sub { color: #b9b0c0; font-weight: 500; }
+@container (max-width: 310px) {
+  .jjk-tt-guide .jjk-tt-guide-use > .jjk-tt-sub { max-width: none; text-align: start; white-space: nowrap; }
+}

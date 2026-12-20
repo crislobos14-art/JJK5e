@@ -1,4 +1,12 @@
 # Changelog
+## 3.1.0 - Avisos agrupados, Deshacer EM visible y guía más clara
+- Un mismo aviso de JJK que se repite en pocos segundos ya no abre otra notificación. Si Foundry lo permite, la notificación visible suma la repetición («(×3)»). Los avisos distintos y los permanentes se muestran siempre.
+- La tarjeta de EM del chat muestra «Deshacer» con texto en lugar de solo un icono. Su descripción aclara que devuelve la EM y que el daño, los efectos y las tiradas no cambian.
+- La barra de EM de la ficha tiene un botón para deshacer el último cambio cuando está disponible. Usa las mismas reglas que la tarjeta: solo el último cambio, sin operaciones pendientes y, con EM transaccional, solo el DJ.
+- Guía rápida: el nombre de cada acción ya no repite el coste que muestra su etiqueta («Invocar a Gama» · «Acción · 1 EM»). El nombre completo sigue en la descripción emergente y en la búsqueda.
+- Las acciones que el módulo tira o aplica solo («se tira por ti», «automático») llevan la etiqueta «Automático» y un borde discontinuo. Siguen pudiendo usarse a mano.
+- La etiqueta de coste ya no salta de línea en paneles anchos, y en los estrechos no parte «2 EM».
+- Prueba en Foundry en vivo pendiente.
 ## 3.0.1 - Auditoría de reglas, dotes y herramientas malditas
 - Poisoner, Walloping Ammunition, Wailing Bell, Cursed Soaked Kukri, Spiked Shield, Poison Jar y Kamutoke usan las CD fijas de los manuales. Poisoner termina al final del siguiente turno del origen con DAE. Wailing Bell usa un radio de 15 pies. Selecciona solo espíritus malditos en el área.
 - Kamutoke permite hasta 5 objetivos y 10 EM. La parálisis se aplica con 10 o menos en la salvación de CON contra CD 22. Antes se aplicaba al fallar por cualquier margen.
