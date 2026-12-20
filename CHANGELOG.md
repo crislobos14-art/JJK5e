@@ -1,4 +1,11 @@
 # Changelog
+## 3.2.0 - Ventanas para cualquier pantalla, de 15" a ultrawide
+- Toda ventana y diálogo del módulo que no quepa al abrirse vuelve dentro de la pantalla. Por ejemplo, una ficha Sealed Ink de 1120×800 en un portátil de 15" con escala (1280×720 útiles), o una tabla con la posición guardada en un monitor ultrawide. Solo se mueve, y se encoge solo si es más grande que la pantalla.
+- El ajuste también se aplica a los diálogos y a las ventanas que no se pueden redimensionar, y se repite al cambiar el tamaño del navegador. Funciona aunque «Ventanas fluidas» esté desactivado.
+- Ninguna ventana del módulo supera el ancho ni el alto de la pantalla. El contenido se desplaza dentro.
+- El creador de personaje limita su lista al alto disponible.
+- En ventanas muy anchas, los párrafos no superan unas 80 letras por línea.
+- Revisado con capturas a 1280×720 y 3440×1440. Prueba en Foundry en vivo pendiente, sobre todo con las fichas Sealed Ink en un portátil.
 ## 3.1.0 - Avisos agrupados, Deshacer EM visible y guía más clara
 - Un mismo aviso de JJK que se repite en pocos segundos ya no abre otra notificación. Si Foundry lo permite, la notificación visible suma la repetición («(×3)»). Los avisos distintos y los permanentes se muestran siempre.
 - La tarjeta de EM del chat muestra «Deshacer» con texto en lugar de solo un icono. Su descripción aclara que devuelve la EM y que el daño, los efectos y las tiradas no cambian.

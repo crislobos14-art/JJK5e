@@ -53,3 +53,35 @@ test("loaded, styled, and sheets can shrink with layouts that adapt", () => {
   assert.ok(/@container \(max-width:700px\)/.test(ink) && /@container \(max-width:560px\)/.test(ink));
   assert.ok(!/grid-template-columns:minmax\(0,1fr\)\}\s*\.jjk-sealed-sheet\.dnd5e2\.character \.sheet-header/.test(ink), "sheet parts are not re-stacked");
 });
+
+// 3.2: pantallas de 15" a ultrawide.
+const { fitsViewport } = await import("../scripts/fluid-windows.mjs");
+const laptop = { width: 1280, height: 720 }, ultrawide = { width: 3440, height: 1440 };
+
+test("3.2 · una ventana guardada en ultrawide vuelve dentro de un portátil sin perder tamaño si cabe", () => {
+  const saved = { left: 2600, top: 300, width: 460, height: 600 };
+  assert.equal(fitsViewport(saved, ultrawide), true);
+  assert.equal(fitsViewport(saved, laptop), false);
+  assert.deepEqual(clampFrame(saved, min, laptop), { left: 820, top: 120, width: 460, height: 600 });
+});
+
+test("3.2 · Sealed Ink (1120×800) en 1280×720 se encoge solo en alto y queda arriba", () => {
+  const sheet = { left: 80, top: -40, width: 1120, height: 800 };
+  assert.deepEqual(clampFrame(sheet, { width: 560, height: 460 }, laptop), { left: 80, top: 0, width: 1120, height: 720 });
+});
+
+test("3.2 · una ventana que ya cabe no se toca", () => {
+  const panel = { left: 100, top: 80, width: 460, height: 500 };
+  assert.equal(fitsViewport(panel, laptop), true);
+  assert.equal(fitsViewport(panel, ultrawide), true);
+  assert.equal(fitsViewport({ ...panel, left: -1 }, laptop), false);
+});
+
+test("3.2 · ninguna ventana ni diálogo del módulo pasa del tamaño de la pantalla", () => {
+  assert.match(css, /\.application:is\(\.jjk5e-ui, \.jjk-sealed-sheet, \.jjk-sealed-surface\):not\(\.minimized, \.minimizing, \.maximizing\) \{ max-width: 100vw; max-height: 100vh; \}/);
+  assert.match(css, /\.jjk-builder \{ max-height: min\(620px, calc\(100vh - 170px\)\);/);
+  const src = readFileSync(new URL("../scripts/fluid-windows.mjs", import.meta.url), "utf8");
+  // Se ajustan al abrir antes de comprobar si son redimensionables, y se reinicia al cerrar.
+  assert.ok(src.indexOf("fitOnOpen(app, root);") < src.indexOf("app.options?.window?.resizable === false"));
+  assert.match(src, /app\._jjkFitted = false;/);
+});
