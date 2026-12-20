@@ -18,7 +18,7 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { jjkUI } from "./jjk5e-notify.mjs";
-import { BODY, strengthTechniqueAllowance, martialDieStep, martialDieSteps, jumpMultiplier, reactionAttackRule, unseenAdvantageCleared, destructiveForceTargets, destructiveForceDamage, isStrengthWeaponAttack, greatWeaponParts, twoWeaponParts, fightingStyleLevels } from "./jjk5e-body.mjs";
+import { BODY, strengthTechniqueAllowance, martialDieStep, martialDieSteps, jumpMultiplier, reactionAttackRule, unseenAdvantageCleared, destructiveForceTargets, destructiveForceDamage, isStrengthWeaponAttack, greatWeaponParts, twoWeaponParts, fightingStyleLevels, brutalBlowsDice } from "./jjk5e-body.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
 import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
@@ -26122,8 +26122,17 @@ Hooks.once("setup", () => {
   };
   Object.defineProperty(proto, "__jjk5eBody", { value: true });
 });
+// 3.8: el efecto de Brutal Blows da 1 dado fijo; la tabla del Juggernaut lo sube a 2 (nivel 13) y 3 (nivel 17).
+// La bandera es numérica y dnd5e no resuelve fórmulas en ella, así que se ajusta aquí.
+function applyClassDerived(actor) {
+  const flags = actor?.flags?.dnd5e;
+  if (!flags || !actor.items?.some?.(i => i.type === "feat" && baseName(i) === "Brutal Blows")) return;
+  const dice = brutalBlowsDice(actor.items.find(i => i.type === "class" && i.system?.identifier === "juggernaut")?.system?.levels);
+  if (dice > (Number(flags.meleeCriticalDamageDice) || 0)) flags.meleeCriticalDamageDice = dice;
+}
 function applyBodyDerived(actor) {
   if (!actor?.system?.abilities) return;
+  applyClassDerived(actor);
   const names = bodyRuleNames(actor);
   if (!names.length) return;
   const steps = martialDieSteps(names);

@@ -448,3 +448,10 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - flags.jjk5e.automatedBy = "scripts/archivo" declara que la automatización vive en ese archivo, que debe nombrar el objeto o su técnica.
 - Las actividades radiantes de RCT se reconocen con flags.jjk5e.rctOutput, además del id histórico de RCT Output.
 - Mortal (Reverse Scale) anula la curación con flags.jjk5e.noHealing en dnd5e.preCalculateDamage.
+
+## 3.8.0 · Auditoría general contra los manuales
+- Brutal Blows ajusta flags.dnd5e.meleeCriticalDamageDice en prepareDerivedData, porque dnd5e no resuelve fórmulas en esa bandera numérica. Unparalleled Movement usa @scale.scout.speed-bonus, porque la velocidad sí es un campo de fórmula.
+- Gavel Improvements queda parcial: la escalera de tiers del manual (d8<d10<d12<2d8) no incluye el d4 del martillo ligero ni el 2d6 del mazo.
+- Cursed Projectiles, Shikigami Specialist y Elemental Adept tienen requisitos cualitativos que el módulo no comprueba.
+- La salida radiante de RCT descuenta 10 PG de la reserva por EM para todas las clases. El manual no da otra tasa para la salida ofensiva.
+

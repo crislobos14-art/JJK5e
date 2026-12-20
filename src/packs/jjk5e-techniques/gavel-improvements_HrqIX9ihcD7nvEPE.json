@@ -169,8 +169,9 @@
    "technique": "Deadly Sentencing",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "ada8f5d437"
+   "automation": "partial",
+   "rev": "82a541d600",
+   "automationNotes": "The roll uses 4d8 + twice STR (the top tier, 2d8, doubled). With the enlarged pole hammer (d10 to d12), roll 2d12 instead. The manual does not say how the light hammer or the maul move up the tier ladder; the GM decides."
   }
  },
  "folder": "jvdEqnCHI6BBkSgt",
