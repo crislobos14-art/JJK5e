@@ -133,8 +133,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automationNotes": "+1 minute per extra CE on Fates (1 hour, +1 hour per CE at 11th): edit the Fate duration.",
-   "automation": "automated",
-   "rev": "8468460ed1"
+   "automation": "partial",
+   "rev": "aaf76de02f"
   }
  },
  "effects": [

@@ -19,3 +19,14 @@ Las cifras (niveles, costes, dados, escalado, salvaciones, áreas y alcances) co
 ### Pruebas en Foundry
 
 1. Cursed Immutation con 3 EM: 30 PG temporales; con un Support Specialist de nivel 5, 60.
+
+## Tanda 2 (7 técnicas)
+
+Deadly Sentencing, Disaster Flames, Disaster Storms, Disaster Tides, Disaster Verdure, Disaster Vermin y Divergent Fist.
+
+Las cifras coinciden con el manual. Se comprobaron a mano el escalado por nivel de las ondas (5, 11 y 17), Storms of Disaster (cortante o trueno), Water Defensive Ring (15 × mod. de EM), Tsunami como conjuro de nivel 8 y la CD de Manji Kick (8 + competencia + FUE o DES).
+
+### Errores corregidos
+
+1. **Heat Extinguishment (inversión de Disaster Flames).** CT Reversals permite usarlo como acción o como reacción; el módulo solo tenía la reacción. Se añade la actividad de acción (2 EM).
+2. **Clasificación.** Doce rasgos «automated» pedían arrastrar un actor del compendio o editar una hoja a mano. Pasan a parciales y la prueba reconoce esas formas: Ember Insects, Vermin of Disaster, Almighty Swarm, Strong Destiny, Seance, Fang Versatility, Tyrant Shikigami, Lunar Jellyfish, Fangs of Orochi, Lesser Puppet, Advanced Puppet y Absolute Puppet.

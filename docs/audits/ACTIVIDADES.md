@@ -30,20 +30,20 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | fca3cd9a9b8c |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 25adb13130f7 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 75a08b2a3dc6 |
-| Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 5e51ddf2e471 |
+| Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 5efb5628faad |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 1d4a5e036071 |
 | Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | 07d7dc408839 |
 | Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | fb57d04372d3 |
-| Disaster Vermin | 4 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | drops | 54b697932c8b |
+| Disaster Vermin | 4 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | drops | 3be77d8b5d9b |
 | Divergent Fist | 3 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | burst | b5cfa00c87af |
 | Dragon Vein | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | crack | 7ec0fbc5b609 |
 | Earth Manipulation | 5 | 14 | 0 | 1 | 0 | 1 | 0 | 13 | 0 | 5 | crack | ca07b9e1ce81 |
-| Eight Heads | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | smoke | f106678e45d3 |
+| Eight Heads | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | smoke | 8d7d7115cc97 |
 | Esoteric Art | 5 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 7 | petals | d692b5c73c87 |
 | Explosive Flesh | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 8 | burst | d581537a0e76 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 1d984c6ffc0c |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
-| Fate | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | sigil | 2186d7467c86 |
+| Fate | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | sigil | 15a8559b5a65 |
 | G Warstaff | 2 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | frames | b9b41475c0e9 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 3d70e23cbb91 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 8413e5a62cc1 |
@@ -57,7 +57,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | b8a2af1876bd |
 | Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | f7cdbeff0530 |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 54361ce85718 |
-| Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | drops | f8d473e86ffd |
+| Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | drops | de364053de41 |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ccf952740046 |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 69021d5899fe |
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | 63ed90443e30 |
@@ -65,14 +65,14 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 3dc3bb00c326 |
 | Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 97ded44be34b |
 | Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 8233c87e07e4 |
-| Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 401416385b86 |
+| Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 67cf99d07d21 |
 | Ratio | 3 | 4 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 1 | slash | acc551f36d49 |
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 556f02ef6d3a |
 | Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | b4cd2d8f9e2c |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | cc009539242f |
 | Rot | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 3 | drops | 875519eb1ba6 |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | ce79fc8e8ad6 |
-| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | f194502786df |
+| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 427585cc2658 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | f8a5b15ec70e |
 | Shrine | 5 | 8 | 1 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | slash | 0162d1c4e550 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 0124b885fb3c |

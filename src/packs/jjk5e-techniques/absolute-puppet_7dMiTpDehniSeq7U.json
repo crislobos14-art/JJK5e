@@ -93,8 +93,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automationNotes": "Puppet traits: 2 of each tier incl. Absolute. Drag its actor onto the scene.",
-   "automation": "automated",
-   "rev": "2211c37361"
+   "automation": "partial",
+   "rev": "06f2c17d42"
   }
  },
  "folder": "OLsap1LLdAsbuhbG",

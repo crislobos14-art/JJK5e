@@ -52,3 +52,10 @@ test("3.15 · Graverobber deja el cambio de cuerpo a la mesa", () => {
   assert.equal(flags.automation, "partial");
   assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes);
 });
+
+test("3.15 · Heat Extinguishment se puede usar como acción o reacción (CT Reversals)", () => {
+  const item = docs("techniques").find(d => d.name === "Heat Extinguishment");
+  const acts = Object.values(item.system.activities).filter(a => /^Extinguish flames/.test(a.name));
+  assert.deepEqual(acts.map(a => a.activation.type).sort(), ["action", "reaction"]);
+  for (const a of acts) assert.equal(item.flags.jjk5e.ceCosts[a._id], 2);
+});

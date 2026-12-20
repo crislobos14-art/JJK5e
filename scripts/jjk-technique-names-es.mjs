@@ -288,6 +288,7 @@ export const ACTIVITY_ES = Object.freeze({
   "Extend 2 minutes (2 CE)": "Prolongar 2 minutos (2 EM)",
   "Extend techniques to 60 ft (bonus action)": "Extender técnicas a 60 pies (acción adicional)",
   "Extinguish flames / reduce fire 6d8 (2 CE)": "Extinguir llamas / reducir fuego 6d8 (2 EM)",
+  "Extinguish flames (action, 2 CE)": "Extinguir llamas (acción, 2 EM)",
   "Extra Missile Fists (1 CE each, up to CE mod)": "Missile Fists extra (1 EM cada uno, hasta tu mod. EM)",
   "Extra Sound Blast (1 CE each; 2, or 3 at 11th)": "Sound Blast extra (1 EM cada uno; 2, o 3 a nivel 11)",
   "Eyes at 0 HP: blinded": "Ojos a 0 PG: cegado",

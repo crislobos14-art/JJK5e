@@ -64,8 +64,8 @@
    "technique": "Disaster Vermin",
    "level": 6,
    "automationNotes": "Merged Vermin Swarm: +1 size per extra swarm, combined HP and damage dice (edit the swarm actor).",
-   "automation": "automated",
-   "rev": "4fe2f69da3"
+   "automation": "partial",
+   "rev": "b1e609407f"
   }
  },
  "folder": "THumTyfrAaZo0XzQ",
