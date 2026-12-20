@@ -25,9 +25,10 @@
   "jjk5e": {
    "technique": "Tool Manipulation",
    "level": 6,
-   "rev": "11af2e2858",
+   "rev": "5aaa5882b3",
    "automationNotes": "Header feature: your specialty's improvements are the Combat Tool Improvement and Floating Tool Improvement items, automated there.",
-   "automation": "automated"
+   "automation": "automated",
+   "ruleHeader": true
   }
  },
  "folder": "7tmhlm7tDflRZlKD",

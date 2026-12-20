@@ -26,8 +26,8 @@
    "technique": "G Warstaff",
    "level": 3,
    "automationNotes": "Saves forced by a creature you see 2+ s into: half on fail, none on success (Midi: tick superSaver).",
-   "automation": "automated",
-   "rev": "f15d092e6e"
+   "automation": "partial",
+   "rev": "0f234e92a3"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",

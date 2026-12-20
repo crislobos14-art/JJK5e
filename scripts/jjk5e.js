@@ -776,7 +776,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && activity.id === VOLCANO_CREATE && volcanoesLeft(actor) + 1 + scaling > Math.max(1, ceMod(actor))) ||
-    (actor && (name === "Reverse Cursed Technique (Healing Pool)" || activity.id === RCT_OUTPUT_ACTIVITY) &&
+    (actor && (name === "Reverse Cursed Technique (Healing Pool)" || isRCTOutput(activity)) &&
       1 + scaling > Math.max(1, ceMod(actor))));
   const blocked = (modification != null && !plan) || invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
@@ -939,7 +939,7 @@ async function setExactCE(actor, value) {
 function validActivityCE(actor, activity, usageConfig, { checkPool = true, silent = false, profile } = {}) {
   const { cost, blocked } = profile ?? activityEnergyProfile(actor, activity, usageConfig);
   if (blocked || (cost > 0 && restReview(actor))) return false;
-  if (activity?.id === RCT_OUTPUT_ACTIVITY && !rctOutputAvailable(actor, usageConfig, silent)) return false;
+  if (isRCTOutput(activity) && !rctOutputAvailable(actor, usageConfig, silent)) return false;
   if (!validReducedOutput(actor, activity, usageConfig, silent)) return false;
   if (checkPool && cost > 0) {
     const pool = findPool(actor);
@@ -2628,7 +2628,7 @@ function registerActivityHooks() {
     if (actor?.isOwner && [VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity.id)) {
       await updateVolcanoes(actor, activity, usageConfig).catch(err => reportError("volcanoes", err));
     }
-    if (activity.id === RCT_OUTPUT_ACTIVITY && actor?.isOwner) {
+    if (isRCTOutput(activity) && actor?.isOwner) {
       const pool = rctPoolOf(actor);
       if (pool) await pool.update({ "system.uses.spent": (Number(pool.system.uses?.spent) || 0) + rctOutputHP(usageConfig) })
         .catch(err => reportError("RCT Output pool", err));
@@ -4657,7 +4657,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   if (!canRefillDetector(activity)) return false;
   const actor = activity?.actor ?? activity?.item?.actor;
-  if (activity?.id === RCT_OUTPUT_ACTIVITY && !rctOutputAvailable(actor, usageConfig)) return false;
+  if (isRCTOutput(activity) && !rctOutputAvailable(actor, usageConfig)) return false;
   if (actor && poolHealActivity(activity) && rctNativeOwner(activity,actor) &&
       (!rctMissingHP(actor) || 1+Number(usageConfig?.scaling??0)>rctTreatmentLimit(actor))) {
     ui.notifications.warn(t("RCT.Unavailable"));
@@ -6390,6 +6390,9 @@ function spendRCTFree(actor) {
 }
 const RCT_FREE_CONDITION = "RCT use without an action";
 const RCT_OUTPUT_ACTIVITY = "MXBNujw1pfWIe1iH";
+// 3.7: Reverse Technique Understanding (10) y Mastered Reverse Technique (17) tienen su propia actividad radiante
+// (flags.jjk5e.rctOutput) que también descuenta 10 PG por EM del contador de curación de RCT.
+const isRCTOutput = activity => !!activity?.id && (activity.id === RCT_OUTPUT_ACTIVITY || activity.item?.flags?.jjk5e?.rctOutput === activity.id);
 const rctOutputHP = usage => 10 * (1 + Math.max(0, Math.floor(Number(usage?.scaling) || 0)));
 function rctOutputAvailable(actor, usage, silent = false) {
   const pool = actor && rctPoolOf(actor);
@@ -26344,4 +26347,12 @@ Hooks.on("dnd5e.rollFormulaV2", (rolls, { subject } = {}) => {
     else { ui.notifications.warn(t("Audit.NoGM")); return; }
     await chat(actor, `<p>${t("Audit.InterceptDone", { name: esc(ally.name), total })}</p>`);
   })().catch(err => reportError("interception", err));
+});
+
+// 3.7: Reverse Scale · Mortal: la criatura no recupera puntos de golpe hasta un descanso largo.
+Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
+  try {
+    if (!actor?.flags?.jjk5e?.noHealing || !Array.isArray(damages)) return;
+    for (const d of damages) if (d.type === "healing") d.value = 0;
+  } catch (err) { reportError("reverse scale", err); }
 });

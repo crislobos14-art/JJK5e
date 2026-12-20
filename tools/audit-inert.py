@@ -13,14 +13,16 @@ encabezado de reglas (flags.jjk5e.ruleHeader) con nota. Uno inerte marcado "auto
 """
 import glob, json, os, re, sys
 
-PACKS = ["jjk5e-class-features", "jjk5e-feats", "jjk5e-races", "jjk5e-backgrounds"]
+PACKS = ["jjk5e-class-features", "jjk5e-feats", "jjk5e-races", "jjk5e-backgrounds", "jjk5e-techniques"]
 GENERIC = {"rev", "source", "automation", "automationNotes", "prereq", "originalName", "category", "technique", "level",
            "bodyCost", "bodyCategory", "page", "ceCosts", "featType", "tags", "sourcePage", "repeatable", "priceUSD",
            "manualNotes", "kind", "ruleHeader"}
 ROLLING = {"attack", "damage", "heal", "save", "check", "summon", "transform", "enchant", "forward", "cast"}
 
 
-def useful(activity):
+def useful(activity, costs=None):
+    if activity.get("_id") in (costs or {}) or ((activity.get("target") or {}).get("template") or {}).get("type"):
+        return True
     if activity.get("type") in ROLLING or activity.get("effects") or activity.get("roll", {}).get("formula"):
         return True
     if (activity.get("consumption") or {}).get("targets"):
@@ -34,7 +36,7 @@ def audit():
     rows = []
     for pack in PACKS:
         for d in json.load(open(f"data/{pack}.json", encoding="utf-8"))["documents"]:
-            if d.get("type") != "feat":
+            if d.get("type") not in ("feat", "spell"):
                 continue
             f, s = d["flags"].get("jjk5e", {}), d["system"]
             name = f.get("originalName") or d["name"]
@@ -45,8 +47,12 @@ def audit():
             keys = [k for k in f if k not in GENERIC]
             for e in d.get("effects", []):
                 keys += [k for k in (e.get("flags") or {}).get("jjk5e", {}) if k not in GENERIC]
-            named = re.search(r"[\"'`]" + re.escape(name) + r"[\"'`]", code) or d["_id"] in code
-            inert = not changes and not any(useful(a) for a in acts) and not adv and not named \
+            named = re.search(r"[\"'`]" + re.escape(name) + r"[\"'`]", code) or d["_id"] in code \
+                or re.search(r"/\^" + re.escape(name).replace("\\ ", " ") + r"\$/", code)
+            by = f.get("automatedBy")
+            if by and os.path.exists(by) and (name in open(by, encoding="utf-8").read() or (f.get("technique") or "\0") in open(by, encoding="utf-8").read()):
+                named = True
+            inert = not changes and not any(useful(a, f.get("ceCosts")) for a in acts) and not adv and not named \
                 and not any(referenced(k) for k in keys)
             if not inert:
                 continue

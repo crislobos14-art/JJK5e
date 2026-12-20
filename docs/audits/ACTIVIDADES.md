@@ -9,7 +9,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Técnica | Hechizos | Actividades | V | S | M | C | Sin | ? | Invocar | CD / salvación | Efectos visuales | Revisión |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | Antigravity System | 5 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 3 | vortex | d9cbb2a7d7e7 |
-| Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | ccc6158521a4 |
+| Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | 99b443011485 |
 | Black Bird Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | smoke | ad1aa92af4c5 |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | 6c100b2853c6 |
 | Blazing Courage | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | rise | 1ca7ed59e038 |

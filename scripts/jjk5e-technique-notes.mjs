@@ -1,6 +1,15 @@
 // Spanish automation notes of techniques, class features, feats, equipment, races and summons (2.98), keyed by a hash of the English note so world copies of an item match.
 // A changed English note falls back to English until this list is updated (tools/ui-qa/technique-tables.mjs reports it).
 export const NOTES_ES = Object.freeze({
+  "61b6f208": "El contador de curación se multiplica otra vez por el modificador de EM, 30 PG por EM, un uso gratis de RCT por turno y curación por toque (selecciona a la criatura). La actividad radiante toma 10 PG por EM del contador cuando un golpe sin armas o un arma natural impacta a una monstruosidad, un no muerto o un espíritu maldito.",
+  "f2b86662": "El contador de curación se duplica, 35 PG por EM y dos usos gratis de RCT por turno. La actividad radiante toma 10 PG por EM del contador y hace 20 por EM (el objetivo lo recibe como vulnerable).",
+  "cfd494eb": "Reverse Cursed Strike tira su daño radiante. Usar la energía maldita inversa en lugar de EM (1 cuenta como 2) y los rasgos bloqueados se llevan a mano.",
+  "a7b217f2": "Mortal: la criatura no recupera puntos de golpe hasta terminar un descanso largo, falla las salvaciones contra la muerte y recibe +mod. de EM de daño necrótico. Offering: el aliado se cura 10d4 al inicio de cada uno de sus turnos.",
+  "24d34326": "Narrativo: no envejeces mientras sigas cambiando de cuerpo.",
+  "956dbc2a": "Úsala con la orden que pronuncias: coloca el cono de 35 pies y cobra los 3 EM extra.",
+  "c55d172f": "Midi-QOL ofrece convertir el impacto en crítico una vez por turno. Úsalo solo con G Warstaff contra una criatura cuyo futuro ves 3 segundos; no puede causar un Black Flash.",
+  "e66f7422": "Estrellas por tipo: 2 × modificador de EM en el contador de Love Rendezvous.",
+  "209a6fff": "Elige los núcleos en el contador de Triple Core; solo uno puede estar activo a la vez.",
   "df0ba579": "Selecciona al aliado golpeado y usa la reacción; después tira 1d10 + BC desde la tarjeta: el aliado ignora esa cantidad de daño del golpe.",
   "9e86d767": "Selecciona al aliado golpeado y usa la reacción; después tira 1d12 + BC desde la tarjeta: el aliado ignora esa cantidad de daño del golpe.",
   "62894106": "Tira Perspicacia contra la prueba de Engaño. Si tienes éxito, usa la segunda actividad: ventaja en tus ataques hasta el final del turno.",

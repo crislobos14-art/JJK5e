@@ -64,6 +64,44 @@
      "override": true
     },
     "effects": []
+   },
+   "9OfOZ9XRYrOo3A7j": {
+    "_id": "9OfOZ9XRYrOo3A7j",
+    "type": "utility",
+    "name": "Cursed Speech as a 35-ft cone (+3 CE)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "With a Cursed Speech command"
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {
+     "template": {
+      "type": "cone",
+      "size": "35",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "prompt": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "useConditionText": "false"
    }
   }
  },
@@ -72,11 +110,12 @@
    "technique": "Cursed Speech",
    "level": 11,
    "ceCosts": {
-    "5A73zZA656BJHGfz": 3
+    "5A73zZA656BJHGfz": 3,
+    "9OfOZ9XRYrOo3A7j": 3
    },
-   "automationNotes": "Use the cone template with the Cursed Speech command you speak.",
+   "automationNotes": "Use it with the command you speak: it places the 35-ft cone and spends the 3 extra CE.",
    "automation": "automated",
-   "rev": "c0efa4e81c"
+   "rev": "8db25390fb"
   }
  },
  "folder": "hKdstL12BA2dMsHA",

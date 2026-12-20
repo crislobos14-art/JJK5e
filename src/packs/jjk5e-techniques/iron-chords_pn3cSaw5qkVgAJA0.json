@@ -25,9 +25,10 @@
   "jjk5e": {
    "technique": "Cursed Speech",
    "level": 6,
-   "rev": "19a3f1cc3e",
+   "rev": "7ca1d63b50",
    "automationNotes": "Automated: the Vocal cords tracker uses half your maximum HP (rounded up).",
-   "automation": "automated"
+   "automation": "automated",
+   "automatedBy": "scripts/jjk-technique-trackers.mjs"
   }
  },
  "folder": "hKdstL12BA2dMsHA",

@@ -78,6 +78,6 @@ test("every Midi flag key in the compendium is handled natively or listed as Mid
       if (c.key.startsWith("flags.midi-qol.") && !c.key.includes("OverTime")) keys.add(c.key.slice(15));
   }
   // 3.6: tiradas opcionales de Midi-QOL (repetir o sumar una vez por turno). Solo existen con Midi-QOL, que es un módulo requerido.
-  const midiOnly = /^optional\.\w+\.(attack\.fail\.all|damage\.(all|mwak)|count|label)$/;
+  const midiOnly = /^optional\.\w+\.(attack\.(fail\.)?all|damage\.(all|mwak)|count|label)$/;
   for (const k of keys) assert.ok(handled.test(k) || midiOnly.test(k), `unhandled ${k}`);
 });

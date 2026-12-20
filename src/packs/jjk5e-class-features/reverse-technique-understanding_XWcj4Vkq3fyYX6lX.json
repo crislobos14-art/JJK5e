@@ -44,14 +44,77 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "7428aOdODpmy8OFw": {
+    "_id": "7428aOdODpmy8OFw",
+    "type": "damage",
+    "name": "RCT radiant (1+ CE): 10 radiant per CE (Monstrosity / Undead / Cursed Spirit)",
+    "sort": 200000,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, max(@abilities.wis.mod, @abilities.cha.mod))"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "10",
+       "types": [
+        "radiant"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "formula": "10"
+       }
+      }
+     ]
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "8ce46f3fe9",
-   "automationNotes": "Healing pool multiplied by the CE modifier again, 30 HP per CE, one free RCT use per turn and healing by touch (target the creature). Radiant damage against Monstrosities, Undead and Cursed Spirits: apply by hand.",
-   "automation": "partial"
+   "rev": "16617428b4",
+   "automationNotes": "Healing pool multiplied by the CE modifier again, 30 HP per CE, one free RCT use per turn and healing by touch (target the creature). The radiant activity takes 10 HP per CE from the pool when an unarmed strike or natural weapon hits a Monstrosity, Undead or Cursed Spirit.",
+   "automation": "automated",
+   "ceCosts": {
+    "7428aOdODpmy8OFw": 1
+   },
+   "rctOutput": "7428aOdODpmy8OFw"
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",
