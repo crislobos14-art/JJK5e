@@ -23,7 +23,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "7f78a99311"
+   "rev": "95edf7f259",
+   "automation": "manual",
+   "automationNotes": "Choose Prideful or Vengeful and add its features at 3rd, 9th, 13th and 17th level.",
+   "ruleHeader": true
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

@@ -1,4 +1,13 @@
 # Changelog
+## 3.6.0 - Auditoría: rasgos y dotes que no hacían nada
+- Una auditoría de los 585 rasgos de clase, dotes y rasgos de raza y trasfondo encontró 51 sin efecto en Foundry: no tenían efectos, ni actividades útiles, ni código que los usara. La causa: nada comprobaba que un rasgo con mecánica hiciera algo. Ahora `tools/audit-inert.py --check` corre en CI y falla si un rasgo inerte no se declara manual o parcial con nota, o si dice estar automatizado sin hacer nada.
+- **Ahora funcionan:**
+  - **Movimiento y reacciones:** Swift Movement (Dash, Disengage y Hide como acción adicional); Tactical Retreat; Unfathomable Speed (tu movimiento no provoca ataques de oportunidad); Record Breaker (salto ×2).
+  - **Defensa:** Swift Dodge (usos de ½ BC, ignora el daño del golpe); Protection y su versión mejorada (desventaja al atacante); Interception y su versión mejorada (el aliado ignora el daño que tiras); Defensive Duelist (+BC a la CA); All Things I can Handle (ventaja en la salvación o desventaja al ataque).
+  - **Ataque:** Sharp Eyes (prueba de Perspicacia y ventaja ese turno); Unerring Blows (repetir el ataque fallado una vez por turno); Great Weapon Fighting y su versión mejorada (repite 1–2 o 1–3 a dos manos); Two-Weapon Fighting y su versión mejorada (+modificador a la otra mano); Savage Attacker (repetir el daño una vez por turno y quedarte con el mayor); Grappler (ventaja contra quien agarras).
+  - **Otros:** Tunnel Fighter y su versión mejorada (con la postura, los ataques de oportunidad no gastan la reacción); Improved Cursed Energy Output (+modificador de EM al daño una vez por turno; reacción de 1 EM que reduce el daño en 3 × modificador).
+- Las elecciones, los encabezados de reglas, los ejemplos de Creeps and Curses y las reglas de mesa se marcan como manuales o parciales y explican qué hacer. Refined Domain ya no dice estar automatizado entero: solo Cost Reduction lo está.
+- Prueba en Foundry en vivo pendiente.
 ## 3.5.0 - Body Improvements de Heavenly Restriction automatizadas
 - **Superhuman, Monstrous y Godly Might:** cuentas como 1, 2 o 3 tamaños más para la carga (y el módulo lo guarda para presas y empujones). El dado de artes marciales sube un paso con Monstrous y otro con Godly, después de los aumentos de nivel. Un ajuste de mundo permite que el paso sea un dado más en lugar de un tamaño más. Godly Might hace el doble de daño a barreras y marcadores de barrera.
 - **Destructive Force:** al impactar con un ataque de arma o sin armas de FUE, eliges entre las criaturas a 20 pies del objetivo a las que también alcanza la tirada. Reciben la mitad del daño, redondeada hacia abajo.

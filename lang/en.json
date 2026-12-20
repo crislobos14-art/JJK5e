@@ -3233,6 +3233,11 @@
       "DestructiveApply": "Deal damage",
       "DestructiveSkip": "Skip",
       "DestructiveDone": "Destructive Force: {half} damage to {names}."
+    },
+    "Audit": {
+      "InterceptTarget": "Target the ally that was hit before using Interception.",
+      "NoGM": "A GM must be online to apply the effect to that ally.",
+      "InterceptDone": "Interception: {name} ignores {total} damage from that hit."
     }
   }
 }

@@ -53,7 +53,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "6362f7216d"
+   "rev": "0fc53680e3",
+   "automation": "manual",
+   "automationNotes": "Choose the shikigami and spend its ability points on its sheet; commanding as a free action is resolved at the table.",
+   "ruleHeader": true
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

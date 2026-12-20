@@ -44,10 +44,45 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8ce4f6ea9f"
+   "rev": "133e382861",
+   "automation": "automated",
+   "automationNotes": "Midi-QOL offers the reroll on melee weapon damage, once per turn, keeping the higher total."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",
  "sort": 1900,
- "_key": "!items!JfV44deHPJv82Ubl"
+ "_key": "!items!JfV44deHPJv82Ubl",
+ "effects": [
+  {
+   "_id": "VHQJV6ckuTeCdxQd",
+   "name": "Savage Attacker",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.optional.savage.damage.mwak",
+     "mode": 5,
+     "value": "reroll-kh",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.savage.count",
+     "mode": 5,
+     "value": "turn",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.savage.label",
+     "mode": 5,
+     "value": "Savage Attacker: reroll and keep the higher total",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!JfV44deHPJv82Ubl.VHQJV6ckuTeCdxQd"
+  }
+ ]
 }

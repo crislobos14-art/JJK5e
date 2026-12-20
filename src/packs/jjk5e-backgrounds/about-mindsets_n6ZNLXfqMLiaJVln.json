@@ -23,7 +23,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8be4a1e021"
+   "rev": "cbed1946de",
+   "automation": "manual",
+   "automationNotes": "Rules introduction: choose a mindset from the list.",
+   "ruleHeader": true
   }
  },
  "folder": "ymyii86sdbVo8H5C",

@@ -23,7 +23,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8d2a0b6e72"
+   "rev": "2ae95c8742",
+   "automation": "manual",
+   "automationNotes": "You do not need to breathe, eat, drink or sleep; resting materials are resolved at the table."
   }
  },
  "folder": "Mqs4VShTrWUzPyvN",

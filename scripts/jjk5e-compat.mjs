@@ -105,7 +105,8 @@ const has = (root, path) => {
 const fn = (root, path) => has(root, path) && typeof path.split(".").reduce((v, k) => v?.[k], root) === "function";
 export const MODULE_API_CONTRACT = Object.freeze([
   { id: "midi-qol", checks: ["MidiQOL.setActionUsed", "MidiQOL.setBonusActionUsed", "MidiQOL.setReactionUsed",
-    "MidiQOL.hasUsedAction", "MidiQOL.hasUsedReaction", "MidiQOL.Workflow.workflowFor"], data: ["MidiQOL.configSettings"] },
+    "MidiQOL.hasUsedAction", "MidiQOL.hasUsedReaction", "MidiQOL.Workflow.workflowFor", "MidiQOL.removeReactionUsed",
+    "MidiQOL.createEffects", "MidiQOL.applyTokenDamage"], data: ["MidiQOL.configSettings"] },
   { id: "sequencer", checks: ["Sequencer.EffectManager.getEffects", "Sequencer.EffectManager.endEffects", "Sequencer.Database.entryExists"] },
   { id: "tokenmagic", checks: ["TokenMagic.hasFilterId", "TokenMagic.addUpdateFilters", "TokenMagic.deleteFilters"] },
   { id: "fxmaster", checks: ["FXMASTER.api.effects.play", "FXMASTER.api.effects.stop"] },

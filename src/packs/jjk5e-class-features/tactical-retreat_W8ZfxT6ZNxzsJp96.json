@@ -24,7 +24,7 @@
    "8xTVg1O2sqf620HO": {
     "_id": "8xTVg1O2sqf620HO",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: move up to your speed (twice at 15th level)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -38,15 +38,9 @@
      }
     },
     "range": {
-     "value": "5",
-     "units": "ft"
+     "units": "self"
     },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1"
-     }
-    },
+    "target": {},
     "duration": {
      "units": "inst"
     },
@@ -56,7 +50,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "fc90a49fc5"
+   "rev": "402b3072c0",
+   "automation": "automated",
+   "automationNotes": "The reaction marks your reaction as used; move your token."
   }
  },
  "folder": "Jrayu2BI11U3R1zF",

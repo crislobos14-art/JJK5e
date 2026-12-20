@@ -35,9 +35,9 @@
     ],
     "refinement": 400
    },
-   "automationNotes": "Enable the effect of the benefit you chose. Cost Reduction is automatic while your domain is open.",
-   "automation": "automated",
-   "rev": "304d6bba1a"
+   "automationNotes": "Turn on the effect of the benefit you chose. Only Cost Reduction changes costs automatically; the other benefits are reminders.",
+   "automation": "partial",
+   "rev": "6210e58cee"
   }
  },
  "folder": "w6CtJKH5qYx1fgN4",

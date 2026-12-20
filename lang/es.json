@@ -3233,6 +3233,11 @@
       "DestructiveApply": "Aplicar daño",
       "DestructiveSkip": "Omitir",
       "DestructiveDone": "Destructive Force: {half} de daño a {names}."
+    },
+    "Audit": {
+      "InterceptTarget": "Selecciona como objetivo al aliado golpeado antes de usar Interception.",
+      "NoGM": "Hace falta un DJ conectado para aplicar el efecto a ese aliado.",
+      "InterceptDone": "Interception: {name} ignora {total} de daño de ese golpe."
     }
   }
 }

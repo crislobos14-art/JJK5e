@@ -62,7 +62,9 @@
    "prereq": {
     "level": 6
    },
-   "rev": "5ae8bd3c72"
+   "rev": "e6ec0bf78e",
+   "automation": "manual",
+   "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

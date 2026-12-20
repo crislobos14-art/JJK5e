@@ -24,8 +24,56 @@
    "9K4b8ZZ27mOgJwaA": {
     "_id": "9K4b8ZZ27mOgJwaA",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Dash (bonus action)",
     "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {},
+    "duration": {
+     "units": "inst"
+    }
+   },
+   "vLagwBP60udnidYN": {
+    "_id": "vLagwBP60udnidYN",
+    "type": "utility",
+    "name": "Disengage (bonus action)",
+    "sort": 100000,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {},
+    "duration": {
+     "units": "inst"
+    }
+   },
+   "mcbVSkTzqfDDBryY": {
+    "_id": "mcbVSkTzqfDDBryY",
+    "type": "utility",
+    "name": "Hide (bonus action)",
+    "sort": 200000,
     "activation": {
      "type": "bonus",
      "value": 1,
@@ -49,7 +97,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "fc16f4f35e"
+   "rev": "08a845a289",
+   "automation": "automated",
+   "automationNotes": "Each bonus action marks your bonus action as used in Midi-QOL."
   }
  },
  "folder": "Jrayu2BI11U3R1zF",

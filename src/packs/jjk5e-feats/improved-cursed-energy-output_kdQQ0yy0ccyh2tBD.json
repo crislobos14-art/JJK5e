@@ -24,7 +24,7 @@
    "KwgDnJItx9FjAI8r": {
     "_id": "KwgDnJItx9FjAI8r",
     "type": "utility",
-    "name": "Reaction (1 CE)",
+    "name": "Reaction (1 CE): reduce the next damage",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -44,7 +44,12 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "KgnmXrXLbJe7qekS"
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -60,10 +65,72 @@
    "prereq": {
     "ceScore": 18
    },
-   "rev": "a7e50df3fb"
+   "rev": "3598638c07",
+   "automation": "partial",
+   "automationNotes": "Midi-QOL offers +CE modifier damage once per turn, and the reaction (1 CE) reduces the next damage by 3 × CE modifier. The extra CE you may spend on features is added by hand."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",
  "sort": 900,
- "_key": "!items!kdQQ0yy0ccyh2tBD"
+ "_key": "!items!kdQQ0yy0ccyh2tBD",
+ "effects": [
+  {
+   "_id": "xULCWKHECJdY8U62",
+   "name": "Improved Cursed Energy Output",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.optional.ico.damage.all",
+     "mode": 5,
+     "value": "+@jjk.cemod",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.ico.count",
+     "mode": 5,
+     "value": "turn",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.ico.label",
+     "mode": 5,
+     "value": "Improved Cursed Energy Output: +CE modifier damage",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!kdQQ0yy0ccyh2tBD.xULCWKHECJdY8U62"
+  },
+  {
+   "_id": "KgnmXrXLbJe7qekS",
+   "name": "Improved Cursed Energy Output · shield",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.DR.all",
+     "mode": 2,
+     "value": "3 * @jjk.cemod",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "isDamaged"
+     ]
+    }
+   },
+   "_key": "!items.effects!kdQQ0yy0ccyh2tBD.KgnmXrXLbJe7qekS"
+  }
+ ]
 }

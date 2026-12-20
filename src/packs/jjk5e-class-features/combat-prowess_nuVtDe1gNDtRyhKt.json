@@ -49,7 +49,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "5b8d35878d"
+   "rev": "6afff0a5e1",
+   "automation": "partial",
+   "automationNotes": "The bonus action marks your bonus action as used. Use the class die from the class table for unarmed strikes and class weapons."
   }
  },
  "folder": "7ecbupybBLUFyYzw",

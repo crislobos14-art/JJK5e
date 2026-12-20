@@ -23,7 +23,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "b7c98a8fb6"
+   "rev": "bbf9150133",
+   "automation": "manual",
+   "automationNotes": "Choose one Cursed Energy feat and add it to the sheet.",
+   "ruleHeader": true
   }
  },
  "folder": "FDVrGmw22BclKBnR",

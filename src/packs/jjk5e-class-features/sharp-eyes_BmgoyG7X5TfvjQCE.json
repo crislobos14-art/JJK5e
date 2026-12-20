@@ -23,7 +23,7 @@
   "activities": {
    "Dz3l5YxKUg3vk0Pb": {
     "_id": "Dz3l5YxKUg3vk0Pb",
-    "type": "utility",
+    "type": "check",
     "name": "Insight vs Deception",
     "activation": {
      "type": "bonus",
@@ -36,15 +36,84 @@
      "formula": "1d20 + @skills.ins.total",
      "name": "Insight (Sharp Eyes)",
      "visible": true
+    },
+    "check": {
+     "ability": "wis",
+     "associated": [
+      "ins"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": ""
+     }
     }
+   },
+   "VsGmkMhUdFYaY57U": {
+    "_id": "VsGmkMhUdFYaY57U",
+    "type": "utility",
+    "name": "Advantage after a successful check",
+    "activation": {
+     "type": "special",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": []
+    },
+    "roll": {
+     "formula": "1d20 + @skills.ins.total",
+     "name": "Insight (Sharp Eyes)",
+     "visible": true
+    },
+    "sort": 100000,
+    "effects": [
+     {
+      "_id": "8Em0mLuZD7pIK8zZ"
+     }
+    ],
+    "range": {
+     "units": "self"
+    },
+    "target": {}
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "8e5c52b7b3"
+   "rev": "99c4e9a027",
+   "automation": "automated",
+   "automationNotes": "Roll Insight against the Deception check. On a success, use the second activity: advantage on your attacks until the end of the turn."
   }
  },
  "folder": "Jrayu2BI11U3R1zF",
- "_key": "!items!BmgoyG7X5TfvjQCE"
+ "_key": "!items!BmgoyG7X5TfvjQCE",
+ "effects": [
+  {
+   "_id": "8Em0mLuZD7pIK8zZ",
+   "name": "Sharp Eyes · advantage this turn",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.attack.all",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "turns": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!BmgoyG7X5TfvjQCE.8Em0mLuZD7pIK8zZ"
+  }
+ ]
 }

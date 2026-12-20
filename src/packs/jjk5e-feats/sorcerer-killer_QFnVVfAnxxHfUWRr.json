@@ -60,7 +60,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "fa1ddae1d2"
+   "rev": "fb0e31f32c",
+   "automation": "partial",
+   "automationNotes": "The reaction attack is tracked. Advantage on saves against nearby cursed techniques is applied at the table."
   }
  },
  "folder": "EtgHYidIGv42ylfo",

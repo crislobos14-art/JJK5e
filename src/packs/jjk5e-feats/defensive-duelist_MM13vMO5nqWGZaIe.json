@@ -44,7 +44,12 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "reaction === \"isHit\""
+    "useConditionText": "reaction === \"isHit\"",
+    "effects": [
+     {
+      "_id": "bwWvrLjLE1Q0gbta"
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -59,10 +64,41 @@
      "dex": 13
     }
    },
-   "rev": "b1faf80bc1"
+   "rev": "13a2045eac",
+   "automation": "automated",
+   "automationNotes": "Use the reaction when a melee attack hits you while you wield a finesse weapon: +PB AC against that attack."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",
  "sort": 300,
- "_key": "!items!MM13vMO5nqWGZaIe"
+ "_key": "!items!MM13vMO5nqWGZaIe",
+ "effects": [
+  {
+   "_id": "bwWvrLjLE1Q0gbta",
+   "name": "Defensive Duelist · +PB AC",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+@prof",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "isAttacked"
+     ]
+    }
+   },
+   "_key": "!items.effects!MM13vMO5nqWGZaIe.bwWvrLjLE1Q0gbta"
+  }
+ ]
 }
