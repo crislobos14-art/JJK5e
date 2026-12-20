@@ -1,4 +1,13 @@
 # Changelog
+## 3.0.0 - Revisión de fichas y actualización asistida
+- En el diagnóstico del módulo, «Revisión de fichas · 3.0» busca automatizaciones pendientes en personajes, PNJ y tokens no vinculados de todas las escenas. Identifica orígenes locales para que el DJ pueda inspeccionarlos. El análisis no escribe datos.
+- «Revisar cambios» abre la vista previa existente para una ficha. Vuelve a comprobar la revisión de cada objeto antes de abrirla. Se bloquea en combate, si hay operaciones de EM pendientes o si otro DJ tiene la autoridad.
+- Antes de actualizar, crea una copia de seguridad del mundo. El historial del tablero permite deshacer el último lote disponible en la sesión si los objetos no cambiaron. La opción de actualización automática al inicio sigue siendo independiente.
+- Las pruebas cubren cancelación, conservación de usos, repetición, reversión, fichas ilegibles, bloqueo por permisos y cambios simultáneos.
+## 2.99.0 - Supervisión del combate para el DJ
+- En el diagnóstico del módulo, «Supervisión del combate» muestra PG, EM, acciones usadas, concentración y efectos. Sin combatientes muestra los personajes con propietario jugador.
+- El filtro de incidencias destaca 0 PG, EM pendiente y fichas que no pudieron leerse. Permite abrir el historial de EM y el tablero existente. Los eventos se agrupan mientras la ventana esté abierta.
+- Pruebas simuladas con 10, 20 y 30 combatientes y ráfagas de 600 avisos.
 ## 2.98.0 - Búsqueda en Sealed Ink y notas en español
 - La pestaña Buscar permite localizar objetos de la ficha de PJ y PNJ por nombre, tipo, actividad o técnica. Acepta varias palabras en cualquier orden y omite las tildes. Consultar abre el documento original.
 - Combate y Técnica cuentan los resultados y permiten limpiar los filtros sin borrar los favoritos guardados. Escape borra el texto de búsqueda. Los botones Usar y Consultar identifican su destino al usar un lector de pantalla.
