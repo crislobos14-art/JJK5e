@@ -461,3 +461,10 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - La actividad marcada como rctOutput usa energía positiva, incluso en los dos rasgos de Support Specialist. La marca identifica una actividad concreta, sin extender el beneficio del pacto a las demás (V.6 y Creeps and Curses V.3.1).
 - Grappler requiere que el origen del agarre identifique al atacante. Sin origen comprobable, la ventaja se decide en mesa. Great Weapon Fighting requiere un arma a dos manos o versátil empuñada a dos manos (V.6).
 - Tunnel Fighter requiere confirmar que el ataque fue de oportunidad. Midi también registra ataques fuera de turno que gastan la reacción. Se comprueba el gasto previo y se descarta la devolución si cambió el turno (V.6).
+
+## 2026-12-20 · 3.12.0 · #286
+
+- Las advertencias de distancia y cantidad de objetivos en la guía son informativas. Se conserva el diálogo nativo para ajustar la selección. Las condiciones de estado se revalidan antes de pagar.
+- La reserva de RCT para lesiones se comprueba con su coste de PG real. La previsualización usa el cálculo de energía del módulo.
+- Simple Domain absorbe ataques directos contra su propio token. Solo el daño de área se comparte entre objetivos del círculo.
+- La matriz de cobertura y los casos pendientes en mesa están en docs/auditoria-3-12.md.

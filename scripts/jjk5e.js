@@ -1825,6 +1825,7 @@ function techniqueRefusal(actor, activity) {
   const f=activity.item?.flags?.jjk5e;
   if (!actor || !f?.technique) return null;
   if (techniqueIncapacitated(actor)) return "incapacitated";
+  if (electricEnergySpent(actor,activity)) return "turnLimit";
   if (f.domainActivity === activity.id ? inBurnout(actor) : burnoutBlocks(actor, activity.item)) return "burnout";
   if (hasKind(actor,"domainAmplification")) return "amplification";
   if (f.reversal && actor.type === "character" && !reversalRequirements(actor,activity.item)) return "requirement";
@@ -2659,17 +2660,25 @@ function registerActivityHooks() {
     const fusion = SOUL_FUSION.has(activity.id) && actor?.isOwner && actor.type === "character" && setting("transfiguredCreatures");
     const paid = fusion && setting("autoSpendCE") ? (transactional
       ? cePostCost(activity, usageConfig, results?.message) : activityEnergyProfile(actor, activity, usageConfig).cost) : 0;
+    let outputCost=0;
     if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
-        !(await payActivityCE(actor, activity, usageConfig, vocalStrain))) return;
+        !(await payActivityCE(actor, activity, usageConfig, vocalStrain ?? (cost=>{outputCost=cost;})))) return;
     // A repeated card, failed payment or unconfirmed Midi workflow cannot mutate the tracker.
+    if (activity.id==="RTkzKBIlRPkP4yDy" && actor?.isOwner && item?.flags?.jjk5e?.technique==="Mythical Beast Amber" && reactionTurnKey()) {
+      await actor.setFlag(MODULE_ID,"electricEnergyTurn",reactionTurnKey()).catch(err=>reportError("Electric Energy",err));
+    }
     trackers?.rememberUse?.(activity);
     if (actor?.isOwner && [VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity.id)) {
       await updateVolcanoes(actor, activity, usageConfig).catch(err => reportError("volcanoes", err));
     }
     if (isRCTOutput(activity) && actor?.isOwner) {
-      const pool = rctPoolOf(actor);
-      if (pool) await pool.update({ "system.uses.spent": (Number(pool.system.uses?.spent) || 0) + rctOutputHP(usageConfig) })
-        .catch(err => reportError("RCT Output pool", err));
+      const ok=await debitRCTOutput(actor,usageConfig).catch(err=>{reportError("RCT Output pool",err);return false;});
+      if (!ok) {
+        const cost=transactional ? cePostCost(activity,usageConfig,results?.message) : outputCost;
+        if (cost>0) await spendCE(actor,-cost,item.name);
+        ui.notifications.warn(t("RCT.Unavailable"));
+        return;
+      }
     }
     if (poolHealActivity(activity)) {
       if (rctFreeUse(activity)) spendRCTFree(actor);
@@ -4701,8 +4710,7 @@ function jjkConsumptionGate(activity, usageConfig) {
     ui.notifications.warn(t("RCT.Unavailable"));
     return false;
   }
-  if (actor && poolHealActivity(activity) && rctNativeOwner(activity,actor) &&
-      (!rctMissingHP(actor) || 1+Number(usageConfig?.scaling??0)>rctTreatmentLimit(actor))) {
+  if (actor && poolHealActivity(activity) && rctNativeOwner(activity,actor) && !rctMissingHP(actor)) {
     ui.notifications.warn(t("RCT.Unavailable"));
     return false;
   }
@@ -4710,7 +4718,8 @@ function jjkConsumptionGate(activity, usageConfig) {
   const refusal = techniqueRefusal(actor,activity);
   const effectReason = effectGateRefusal(activity);
   if (refusal || effectReason) {
-    ui.notifications.warn(effectReason || (refusal==="burnout" ? t("Notify.Burnout") :
+    ui.notifications.warn(effectReason || (refusal==="turnLimit" ? qol("Already used this turn","Ya se usó este turno") :
+      refusal==="burnout" ? t("Notify.Burnout") :
       refusal==="amplification" ? t("Domain.AmplificationBlocks") : refusal==="requirement" ? t("Reversal.Requirements") :
       refusal==="followUp" ? t("Reversal.Inactive") : qol("Incapacitated","Incapacitado")));
     return false;
@@ -6458,6 +6467,15 @@ const RCT_OUTPUT_ACTIVITY = "MXBNujw1pfWIe1iH";
 // (flags.jjk5e.rctOutput) que también descuenta 10 PG por EM del contador de curación de RCT.
 const isRCTOutput = activity => !!activity?.id && (activity.id === RCT_OUTPUT_ACTIVITY || activity.item?.flags?.jjk5e?.rctOutput === activity.id);
 const rctOutputHP = usage => 10 * (1 + Math.max(0, Math.floor(Number(usage?.scaling) || 0)));
+// Check again inside the actor queue, after the CE transaction. Never overwrite a concurrent heal.
+function debitRCTOutput(actor,usage) {
+  return queueCE(actor,async()=>{
+    const pool=rctPoolOf(actor), need=rctOutputHP(usage);
+    if (!pool || !Number.isSafeInteger(need) || need<=0 || rctRemaining(actor)<need) return false;
+    await pool.update({"system.uses.spent":Number(pool.system.uses?.spent??0)+need});
+    return true;
+  });
+}
 function rctOutputAvailable(actor, usage, silent = false) {
   const pool = actor && rctPoolOf(actor);
   const need = rctOutputHP(usage);
@@ -6479,7 +6497,10 @@ function rctRecipientAllowed(actor, activity) {
   if (!poolHealActivity(activity) || activity.id!==RCT_POOL_ACTIVITIES[0]) return true;
   const targets=[...(game.user?.targets??[])];
   const bound=rctRecipients.get(activity);
-  if (!bound && !rctTouchSelected(actor,activity)) return !healingProhibited(actor) && !isCursedSpiritBeing(actor);
+  if (!bound && !rctTouchSelected(actor,activity)) {
+    if (activity.target?.affects?.type==="creature" && activity.range?.units==="touch") return false;
+    return !healingProhibited(actor) && !isCursedSpiritBeing(actor);
+  }
   if (targets.length!==1 || !rctTouchSelected(actor,activity)) return false;
   const target=targets[0], ally=target.actor;
   if (bound && bound!==(target.document?.uuid??target.uuid??ally.uuid)) return false;
@@ -6635,8 +6656,8 @@ async function commitBodyTreatment(actor, treatment, units, { free = false } = {
     }
     if (freeTurn) freeTurn.rctFree = (freeTurn.rctFree || 0) + 1;
     if (profile.sixEyes) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
+    if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
     if (treatment==="hp") {
-      if (profile.minusNext) await actor.unsetFlag(MODULE_ID,"costMinusNext");
       if (free) return restored;
       recordTurnActivity(activity,{});
       if (game.combat?.started && midiActive()) {
@@ -13713,7 +13734,7 @@ function moveForcedSaves256(workflow,eligible) {
 }
 function domainGuaranteedTarget(workflow, target) {
   return !!workflow?.actor && setting("domainSureHit") && domainOpen(workflow.actor)
-    && !!workflow.item?.flags?.jjk5e?.technique && !sureHitBlocked(workflow.actor)
+    && (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor,workflow.activity)) && !sureHitBlocked(workflow.actor)
     && !barrierMarkerMeta(target) && insideDomain(getDomain(workflow.actor), target);
 }
 function excludeDomainWardedTargets(workflow) {
@@ -15478,8 +15499,7 @@ function canUseDomainActivity(actor, activity) {
   const state = getDomain(actor);
   if (state.domainItemUuid && activity.item?.uuid !== state.domainItemUuid) return false;
   if (!domainActivities(actor).some((a) => a.id === activity.id)) return false;
-  if ((initiativePulse240(activity) || activity.item?.flags?.jjk5e?.amberCharges?.[activity.id] === "domain") &&
-      sureHitBlocked(actor)) return false;
+  if (initiativePulse240(activity) && sureHitBlocked(actor)) return false;
   return true;
 }
 function uniquePulseV6(tokens) {
@@ -20272,10 +20292,15 @@ function amberClawDamage(config, actor) {
   config.rolls.push({ ...roll, parts: ["1d10"], options: { ...roll.options, type: "lightning", types: ["lightning"] } });
 }
 
+function electricEnergySpent(actor,activity) {
+  const turn=reactionTurnKey();
+  return activity?.id==="RTkzKBIlRPkP4yDy" && !!turn && actor?.getFlag?.(MODULE_ID,"electricEnergyTurn")===turn;
+}
 function amberUseAllowed(actor, activity) {
   if (activity?.item?.flags?.jjk5e?.technique !== "Mythical Beast Amber") return true;
   const id = activity.id;
   const stage = amberStageOf(amberCurrent(actor));
+  if (electricEnergySpent(actor,activity)) return false;
   if (id === AMBER_RELEASE) {
     const item = actor?.items?.get?.(activity.item.id) ?? activity.item;
     return stage === 0 && !(Number(item.system?.uses?.spent) > 0);

@@ -196,3 +196,55 @@ test("3.12 · unresolved clashes and open counter windows suspend guaranteed eff
   await actor.setFlag("jjk5e","domainReactionWindow",{status:"open",openingId:"old"});
   assert.equal(j.sureHitBlocked(actor),false);
 });
+
+test("3.10 · Electric Energy is available once per turn, including a different combatant's turn",async()=>{
+  const {actor,j,env,act,ce}=await setup([tech("Electric Energy")]);
+  const a=act("Electric Energy","RTkzKBIlRPkP4yDy");
+  env.game.combat={started:true,id:"c",round:1,turn:0,combatant:{actor,id:"A"}};
+  assert.equal(j.amberUseAllowed(actor,a),true);
+  await env.Hooks.run("dnd5e.postUseActivity",a,{}, {message:{uuid:"ChatMessage.electric"}});
+  await env.settle();
+  assert.equal(ce.system.uses.spent,1);
+  assert.equal(j.combatInteractionActivity(actor,a).reason,"turnLimit");
+  assert.equal(j.jjkConsumptionGate(a,{}),false);
+  env.game.combat.turn++;
+  assert.equal(j.amberUseAllowed(actor,a),true);
+});
+
+test("3.11 · simultaneous radiant uses cannot overdraw the last 10 HP",async()=>{
+  const {actor,j,pool}=await setup();
+  pool.system.uses.spent=390;
+  const uses=await Promise.all([j.debitRCTOutput(actor,{}),j.debitRCTOutput(actor,{})]);
+  assert.deepEqual(uses,[true,false]);
+  assert.equal(pool.system.uses.spent,400);
+});
+
+test("3.11 · failed radiant pool write refunds CE only once",async()=>{
+  const {actor,act,pool,env,ce}=await setup();
+  const item=actor.items.find(i=>i.name==="Reverse Technique Understanding");
+  const a=act(item.name,item.flags.jjk5e.rctOutput);
+  pool.update=async()=>{throw Error("simulated write failure");};
+  const message={uuid:"ChatMessage.failedOutput"};
+  for(let i=0;i<2;i++){
+    await env.Hooks.run("dnd5e.postUseActivity",a,{}, {message});
+    await env.settle();
+  }
+  assert.equal(ce.system.uses.spent,0);
+});
+
+test("3.12 · Fire of the Heart respects selected Hollow Wicker Basket tokens and clashes",async()=>{
+  const {actor,caster,ally,j}=await wardFixture();
+  const [domain]=await actor.createEmbeddedDocuments("Item",[tech("Domain Expansion: Fire of the Heart")]);
+  await actor.createEmbeddedDocuments("ActiveEffect",[{flags:{jjk5e:{kind:"domain"}}},
+    {flags:{jjk5e:{kind:"hollowWickerProtection",originTokenUuid:caster.uuid,chosenTokens:[ally.uuid],radius:15}}}]);
+  const state={open:true,domainItemUuid:domain.uuid,sceneId:"S",tokenUuid:caster.uuid,x:50,y:50,radius:175};
+  await actor.setFlag("jjk5e","domainState",state);
+  const item={type:"weapon",system:{equipped:true}};
+  const workflow={actor,item,activity:{type:"attack",actionType:"mwak",item},targets:new Set([ally]),hitTargets:new Set([ally])};
+  assert.equal(j.excludeDomainWardedTargets(workflow).length,1);
+  assert.equal(workflow.hitTargets.size,0);
+  workflow.targets.add(ally);
+  await actor.setFlag("jjk5e","domainState",{...state,clash:{resolved:false}});
+  assert.equal(j.excludeDomainWardedTargets(workflow).length,0);
+  assert.equal(workflow.targets.size,1);
+});

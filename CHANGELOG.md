@@ -1,4 +1,14 @@
 # Changelog
+## 3.12.0 - Acciones, técnicas innatas, RCT y dominios
+
+Actualización conjunta de los cuatro bloques previstos para 3.9 a 3.12.
+
+- **Acciones.** La guía y Sealed Ink indican el motivo de bloqueo, los pagos pendientes y las restricciones de energía. Los avisos de alcance y objetivos permiten ajustar la selección en el diálogo nativo. Se vuelven a comprobar los efectos antes del consumo.
+- **Técnicas.** La guía muestra el grado de automatización, las notas de mesa y los rasgos pasivos pendientes de decisión. Se corrige Convergence rápida (1/2/3 EM adicionales), el control del constructo de luz, el límite por turno de Electric Energy y los límites con modificador de EM.
+- **RCT.** La autocuración muestra el origen, la acción, la curación efectiva, el coste y la reserva restante. Se comprueba el destinatario al pagar. Se corrige la curación de lesiones con poca reserva y se serializan los descuentos de salida radiante.
+- **Dominios.** Simple Domain absorbe golpes directos contra su creador y mantiene la absorción compartida de área. Se limpian protecciones al borrar el token de origen. Las armas imbuidas de Fire of the Heart respetan las defensas contra impacto garantizado.
+- Se incluye una auditoría de 81 técnicas en el repositorio y pruebas de regresión. Queda pendiente la prueba en vivo con Foundry, Midi-QOL y DAE.
+
 ## 3.8.1 - Correcciones de RCT, combate y avisos
 - Las actividades de daño radiante de Reverse Technique Understanding y Mastered Reverse Technique reconocen el pacto de energía inversa y la restricción de espíritus malditos. Se mantiene el gasto de la reserva de curación.
 - Grappler solo concede ventaja automática si el origen del agarre identifica al atacante. Sin ese dato, la mesa decide la ventaja.

@@ -66,6 +66,7 @@ export function automationDetail(flags = {}) {
 }
 const reasons = {
   incapacitated:["Incapacitated","Incapacitado"], amplification:["Dismiss Domain Amplification","Desactiva la amplificación de dominio"],
+  turnLimit:["Already used this turn","Ya se usó este turno"],
   followUp:["Requires an active prior effect or concentration","Requiere mantener el efecto previo o la concentración"],
   rct:["Check healing target and pool","Revisa el objetivo y la reserva de curación"],
   actionUsed:["Action unavailable this turn","Acción no disponible este turno"], reactionUsed:["Reaction spent","Reacción gastada"],
@@ -167,7 +168,25 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
   const session = { host, input, steps: prev?.steps ?? {}, expanded: prev?.expanded ?? new Set(), collapsed: prev?.collapsed ?? new Set() };
   visits.set(app, session);
   bar.before(deck);
-  deck.append(strip, nav, controls, settings, bar, root);
+  // Include passive features and manual tasks even when the item has no native activity button.
+  const scope = new Set(entries.map(e=>activities.get(e.el.querySelector(".jjk-tt-guide-use")?.dataset.arg)?.item?.flags?.jjk5e?.technique).filter(Boolean));
+  const review = el("details","jjk-ttg-note");
+  const notes = [];
+  for (const item of actor.items ?? []) {
+    const f=item.flags?.jjk5e;
+    if (!scope.has(f?.technique) || item.isHidden || f.automation==="automated") continue;
+    const name=f.originalName??item.name;
+    const special={
+      "Skill Theft":L("Manual · Choose the inherited features with the GM.","Manual · Elige los rasgos heredados con el DJ."),
+      "Insect Storage":L("Partial · Use the storage panel and check item size.","Parcial · Usa el panel de almacenamiento y comprueba el tamaño del objeto."),
+      "Electric Energy":L("Partial · Trigger after melee damage. The turn limit is tracked.","Parcial · Activa tras infligir daño cuerpo a cuerpo. Se controla el uso por turno."),
+      "Lightning Body":L("Partial · Check the CE modifier in initiative.","Parcial · Comprueba el modificador de EM en iniciativa."),
+      "Divine Dogs":L("Partial · Summon from the activity and issue commands separately.","Parcial · Invoca desde la actividad y da las órdenes por separado.")
+    }[name];
+    notes.push(el("p","jjk-ttg-note",item.name+" · "+(special||automationDetail(f))));
+  }
+  if (notes.length) review.append(el("summary","",L("Table rulings and assistance","Decisiones de mesa y automatización")+" ("+notes.length+")"),...notes);
+  deck.append(strip, nav, controls, settings, ...(notes.length?[review]:[]), bar, root);
   const labels = { all:L("Guide","Guía"), stars:L("★ Favorites","★ Favoritos"), combat:L("Combat","Combate"),
     defense:L("Defense","Defensa"), tech:L("Technique","Técnica"), reverse:L("Reversal","Inversión"),
     domain:L("Domain","Dominio"), history:L("Recent","Recientes") };
