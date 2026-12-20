@@ -26,7 +26,7 @@ import { VOW_PRESETS, MISFORTUNES } from "./jjk5e-vow-data.mjs";
 import { ANIM_THEMES, ANIM_RULES, animPath, damageKind, lightHex, domainVisualSize, TMFX_AURAS, auraKind } from "./jjk5e-anim-data.mjs";
 import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { registerBG3Bridge } from "./jjk5e-bg3-bridge.mjs";
-import { chaosEffect, chaosActivity, chaosImmediateDamage, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
+import { chaosEffect, chaosActivity, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
@@ -1229,7 +1229,7 @@ function maximumActivityPlan(actor, activity, usage) {
   const units = original.duration?.units;
   const unitRounds = { round: 1, minute: 10, hour: 600, day: 14400 }[units];
   const originalRounds = outputNumber(original.duration?.value, actor) * unitRounds;
-  const rounds = originalRounds > 0 ? Math.max(1, originalRounds * output.duration) : 0;
+  const rounds = originalRounds > 0 ? Math.max(1, Math.floor(originalRounds * output.duration)) : 0;
   if (benefit === "duration" && !rounds) return null;
   const feet = outputNumber(original.range?.value, actor);
   if (benefit === "range" && (original.range?.units !== "ft" || !(feet > 0))) return null;
@@ -1246,7 +1246,7 @@ function maximumActivityPlan(actor, activity, usage) {
     total = output.distance < 1 ? reducedDistance(amplified, output.distance) : amplified;
     outputActivityField(changes, "range", original.range, { value: String(total) });
   } else if (benefit === "duration") {
-    total = Math.max(1, (originalRounds + Math.ceil(originalRounds / 2)) * output.duration);
+    total = Math.max(1, Math.floor((originalRounds + Math.ceil(originalRounds / 2)) * output.duration));
     outputActivityField(changes, "duration", original.duration, { value: String(total), units: "round" });
   } else {
     changes[`flags.${MODULE_ID}.maximumCast`] = cast;
@@ -1363,7 +1363,8 @@ function outputDistance(actor, feet) {
 }
 
 function outputRounds(actor, rounds) {
-  return Math.max(1, rounds * actorOutput(actor).duration);
+  // 3.3: V.6 reduce la duración un 50 % (mínimo 1 asalto). Los asaltos son enteros: se redondea hacia abajo.
+  return Math.max(1, Math.floor(rounds * actorOutput(actor).duration));
 }
 
 function validReducedOutput(actor, activity, usage, silent = false) {
@@ -4583,7 +4584,7 @@ async function openDomain(actor, item, barrierlessChoice) {
     const quick = !incomplete && !barrierless && ref >= 400 && quickArmed(actor);
     if (actor.getFlag(MODULE_ID, "quickDomain")) await actor.unsetFlag(MODULE_ID, "quickDomain");
     const origin = domainOrigin(actor);
-    const rounds = Math.max(1, 10 * minutes * actorOutput(actor).duration);
+    const rounds = Math.max(1, Math.floor(10 * minutes * actorOutput(actor).duration));
     await setKindEffect(actor, "domain", {
       name: item?.name ?? t("Domain.Zone"), img: `${ICONS}/domain.svg`,
       duration: barrierless ? {} : quick ? { rounds: 1, turns: 0, seconds: 6 } : { rounds, seconds: 6 * rounds },
@@ -15142,11 +15143,16 @@ async function announceChaos(actor, number, openingId) {
     <p>${esc(effect)}</p><p class="hint">${t("Chaos.Modifier", { mod })}</p>
     ${inMandala ? `<p>${t("Chaos.MandalaTargets", { targets: names.join(", ") || "—" })}</p>` : ""}</article>`);
   const damage = chaosImmediateDamage(number);
+  // 3.3: Chaos Amplification sube los dados de daño o la duración (1 EM). Si el resultado tiene ambos, se elige uno.
+  const knowsAmplification = mod > 0 && actor.items.some(item => baseName(item) === "Chaos Amplification" && item.flags?.jjk5e);
+  const longer = knowsAmplification ? amplifiedChaosDuration(chaosDuration(number), mod) : null;
+  const amplified = knowsAmplification && (damage || longer) ? await chooseChaosAmplification(!!damage, longer, mod) : null;
+  const paid = amplified && await spendCE(actor, 1, t("Chaos.Title"));
+  const amplifiedDuration = paid && amplified === "duration" ? longer : null;
+  if (amplifiedDuration) await chat(actor, `<p>${t("Chaos.AmplifiedDuration", { n: number, duration: chaosDurationLabel(amplifiedDuration) })}</p>`);
   if (damage && mod > 0) {
     const [faces, type] = damage;
-    const knowsAmplification = actor.items.some(item => baseName(item) === "Chaos Amplification" && item.flags?.jjk5e);
-    const amplify = knowsAmplification && await confirmDialog(t("Chaos.Title"), `<p>${t("Chaos.AmplifyDamage", { mod })}</p>`);
-    const count = amplify && await spendCE(actor, 1, t("Chaos.Title")) ? 2 * mod : mod;
+    const count = paid && amplified === "damage" ? 2 * mod : mod;
     const roll = await new Roll(reducedDamageDice(`${count}d${faces}`, actorOutput(actor).tiers)).evaluate();
     const label = CONFIG.DND5E.damageTypes?.[type]?.label ?? type;
     await roll.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Chaos.Damage", { type: esc(label) }) });
@@ -15163,10 +15169,26 @@ async function announceChaos(actor, number, openingId) {
   }
   if (number === 1 && game.combat?.started) {
     const { id, round } = game.combat;
-    const end = round + outputRounds(actor, 10);
+    const end = round + outputRounds(actor, amplifiedDuration ? 20 : 10);
     await actor.setFlag(MODULE_ID, "chaosRecurring", { combatId: id, lastRound: round, end });
   }
   return true;
+}
+
+function chaosDurationLabel(duration) {
+  return t(duration.units === "minute" ? "Chaos.Minutes" : "Chaos.Rounds", { n: duration.value });
+}
+/** "damage", "duration" or null. One question with the result of each option. */
+async function chooseChaosAmplification(damage, longer, mod) {
+  if (damage && !longer) return await confirmDialog(t("Chaos.Title"), `<p>${t("Chaos.AmplifyDamage", { mod })}</p>`) ? "damage" : null;
+  const duration = chaosDurationLabel(longer);
+  if (!damage) return await confirmDialog(t("Chaos.Title"), `<p>${t("Chaos.AmplifyDuration", { duration })}</p>`) ? "duration" : null;
+  const pick = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: t("Chaos.Title") }, content: `<p>${t("Chaos.AmplifyChoose", { mod, duration })}</p>`,
+    buttons: [{ action: "damage", label: t("Chaos.AmplifyDamageButton", { mod }) },
+      { action: "duration", label: t("Chaos.AmplifyDurationButton", { duration }) },
+      { action: "none", label: t("Chaos.AmplifyNone"), default: true }] });
+  return pick === "damage" || pick === "duration" ? pick : null;
 }
 
 function chaosOpening(actor) {

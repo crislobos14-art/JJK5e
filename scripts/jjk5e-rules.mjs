@@ -252,7 +252,8 @@ export function reducedDistance(value, factor) {
 export function reducedDuration(value, units, factor) {
   const seconds = { round: 6, minute: 60, hour: 3600, day: 86400 }[units];
   if (!seconds || !Number.isFinite(value) || value <= 0 || factor === 1) return null;
-  if (units === "round") return { value: Math.max(1, value * factor), units };
-  const rounds = value * factor * seconds / 6;
+  // 3.3: asaltos enteros, redondeando hacia abajo (V.6: −50 %, mínimo 1 asalto).
+  if (units === "round") return { value: Math.max(1, Math.floor(value * factor)), units };
+  const rounds = Math.floor(value * factor * seconds / 6);
   return { value: Math.max(1, rounds), units: "round" };
 }

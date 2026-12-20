@@ -127,3 +127,23 @@ const CHAOS_IMMEDIATE_DAMAGE = {
 export function chaosImmediateDamage(number) {
   return CHAOS_IMMEDIATE_DAMAGE[number] ?? null;
 }
+
+/**
+ * 3.3: Chaos Amplification (Creeps and Curses V.3.1) también alarga la duración. Devuelve la duración del resultado:
+ * «X asaltos» (X = modificador de EM) o una duración fija de 1 asalto o 1 minuto. Null si el resultado no dura.
+ */
+export function chaosDuration(number) {
+  const text = Number.isInteger(number) ? CHAOS_RESULTS[number - 1]?.[0] ?? "" : "";
+  if (/\bX rounds\b/.test(text)) return { kind: "x" };
+  if (/\b1 minute\b/.test(text)) return { kind: "fixed", value: 1, units: "minute" };
+  if (/\b1 round\b/.test(text)) return { kind: "fixed", value: 1, units: "round" };
+  return null;
+}
+
+/** «Aumenta la duración en tu modificador de EM; si dura 1 asalto o 1 minuto, se duplica» (pure, tested). */
+export function amplifiedChaosDuration(duration, mod) {
+  const m = Math.max(0, Math.trunc(Number(mod) || 0));
+  if (duration?.kind === "x") return { value: 2 * m, units: "round" };
+  if (duration?.kind === "fixed") return { value: duration.value * 2, units: duration.units };
+  return null;
+}
