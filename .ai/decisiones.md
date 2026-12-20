@@ -468,3 +468,10 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - La reserva de RCT para lesiones se comprueba con su coste de PG real. La previsualización usa el cálculo de energía del módulo.
 - Simple Domain absorbe ataques directos contra su propio token. Solo el daño de área se comparte entre objetivos del círculo.
 - La matriz de cobertura y los casos pendientes en mesa están en docs/auditoria-3-12.md.
+
+## Seguimiento de 3.12 · #288
+
+- V.6 permite tratar un estado físico por cada 10 PG recuperados mediante RCT. El GM activo selecciona lesiones físicas candidatas tras la curación efectiva. Las extremidades y las lesiones del alma mantienen sus controles propios.
+- La reserva compartida de Simple Domain recuerda en el GM qué tokens cubría el círculo al primer impacto de área. La protección de una tarjeta no se traslada a otra.
+- Los usos de Mimicry se comprueban en el objeto actual. Solo se permite la forma base. Se comprueban concentración y efectos activos del propio actor procedentes de otra técnica copiada.
+- Se vuelven a comprobar nivel, rasgos y mantenimiento de Proyección antes del consumo.

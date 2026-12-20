@@ -137,6 +137,8 @@ test("3.11 · touch heals recheck recipient, healing ban and distance at payment
   const a={actor,id:"BGwzqb2aPck3yZ7U",type:"heal",item:{id:pool.id,name:pool.name},updateSource(){}};
   j.prepareRCTUse(actor,a);
   env.context.MidiQOL={computeDistance:()=>5};
+  assert.equal(j.rctRecipientAllowed(actor,a),false,"full health");
+  target.actor.system.attributes.hp.value=5;
   assert.equal(j.rctRecipientAllowed(actor,a),true);
   env.context.MidiQOL.computeDistance=()=>10;
   assert.equal(j.rctRecipientAllowed(actor,a),false);
@@ -247,4 +249,88 @@ test("3.12 · Fire of the Heart respects selected Hollow Wicker Basket tokens an
   await actor.setFlag("jjk5e","domainState",{...state,clash:{resolved:false}});
   assert.equal(j.excludeDomainWardedTargets(workflow).length,0);
   assert.equal(workflow.targets.size,1);
+});
+
+test("RCT · a prepared self heal cannot silently switch to an ally",async()=>{
+  const {env,actor,j,pool}=await setup();
+  const a={actor,id:"BGwzqb2aPck3yZ7U",type:"heal",item:{id:pool.id,name:pool.name},updateSource(){}};
+  j.prepareRCTUse(actor,a);
+  assert.equal(j.rctRecipientAllowed(actor,a),true);
+  env.game.user.targets.add({actor:env.addActor({system:{attributes:{hp:{value:10,max:50}}}})});
+  assert.equal(j.rctRecipientAllowed(actor,a),false);
+  assert.equal(pool.system.uses.spent,0);
+});
+
+test("RCT · GM confirms physical injuries, only one per ten actual HP",async()=>{
+  const {env,actor,j,pool}=await setup();
+  const [one,two,locked]=await actor.createEmbeddedDocuments("ActiveEffect",[
+    {name:"Concussion"},{name:"Conmoción cerebral"},{name:"Concussion",flags:{jjk5e:{kind:"limb:rarm"}}}]);
+  env.prompts.push([one.id,two.id]);
+  await j.offerRCTConditions(actor,9);
+  assert.equal(env.prompts.length,1);
+  await j.offerRCTConditions(actor,19);
+  assert.ok(actor.effects.has(one.id)&&actor.effects.has(two.id));
+  env.prompts.push([one.id,two.id]);
+  await actor.update({"system.attributes.hp.value":25},{jjk5eHealingItemUuid:pool.uuid});
+  await env.settle();
+  assert.ok(!actor.effects.has(one.id)&&!actor.effects.has(two.id));
+  assert.ok(actor.effects.has(locked.id));
+});
+
+test("Mimicry · base only, active copies from another family and stale uses",async()=>{
+  const items=[tech("Light Techniques"),tech("Blood Techniques")];
+  for(const d of items)d.flags.jjk5e.copied={uses:1,max:3};
+  const {j,actor,act}=await setup(items);
+  const a=act("Light Techniques","DoKKYxnV31QiXUSk");
+  const b=actor.items.find(i=>i.name==="Blood Techniques");
+  assert.equal(j.combatInteractionActivity(actor,a).variable,false);
+  assert.equal(j.combatInteractionActivity(actor,a,null,undefined,1).allowed,false);
+  assert.equal(j.mimicryBaseUseAllowed(a,{}),true);
+  const [fx]=await actor.createEmbeddedDocuments("ActiveEffect",[{origin:b.uuid+".Activity.abc",name:"Other copy"}]);
+  assert.equal(j.mimicryBaseUseAllowed(a,{}),false);
+  fx.disabled=true;
+  assert.equal(j.mimicryBaseUseAllowed(a,{}),true);
+  a.item.flags.jjk5e.copied.uses=0;
+  assert.equal(j.mimicryBaseUseAllowed(a,{}),false);
+});
+
+test("Simple Domain · sequential area damage uses original occupants even after breaking",async()=>{
+  const {caster,ally,effect,a,hit,env,j}=await wardFixture();
+  a.target={template:{type:"cone"}};
+  const outside={...ally,uuid:"Scene.S.Token.C",id:"C",x:500};
+  caster.parent.tokens.set("C",outside);
+  assert.equal((await hit(caster)).overflow,4);
+  assert.equal(effect.disabled,true);
+  const message=env.game.messages.get("card");
+  const src=j.simpleOrigin({originatingMessage:message});
+  assert.equal(j.priorAreaBarrier(ally,src).uuid,effect.uuid);
+  assert.equal((await hit(ally)).overflow,4);
+  outside.x=20;
+  assert.equal(await hit(outside),null);
+  assert.equal(j.priorAreaBarrier(ally,{...src,origin:{id:"new"}}),null);
+  assert.equal(effect.flags.jjk5e.events.length,1);
+});
+
+test("Projection · automatic upkeep cannot be paid again from the sheet",async()=>{
+  const {actor,j,env,ce,act}=await setup([tech("Projection")]);
+  const a=act("Projection","I3xaPqqLKDp84C76");
+  assert.ok(j.upkeepRefusal(actor,a));
+  await actor.createEmbeddedDocuments("ActiveEffect",[{name:"Projection",flags:{jjk5e:{projection:true,upkeep:1}}}]);
+  env.game.combat={started:true,id:"c",turn:0,round:1,combatant:{id:"A",actor}};
+  await j.chargeUpkeep(actor,"c:1:0:A");
+  assert.equal(j.combatInteractionActivity(actor,a).allowed,false);
+  assert.equal(j.jjkConsumptionGate(a,{}),false);
+  assert.equal(ce.system.uses.spent,1);
+  env.game.combat.round++;
+  assert.equal(j.upkeepRefusal(actor,a),"");
+});
+
+test("Light Beam · losing a required feature in the native dialog cancels before payment",async()=>{
+  const {actor,j,act,ce}=await setup([tech("Light Constructs"),tech("Hyperspeed")]);
+  await actor.createEmbeddedDocuments("ActiveEffect",[{name:"Light Construct"}]);
+  const a=act("Light Constructs","LightBeamAct0001");
+  assert.equal(j.combatInteractionActivity(actor,a).allowed,true);
+  actor.items.delete(actor.items.find(i=>i.name==="Hyperspeed").id);
+  assert.equal(j.jjkConsumptionGate(a,{}),false);
+  assert.equal(ce.system.uses.spent,0);
 });
