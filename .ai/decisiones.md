@@ -455,3 +455,9 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - Cursed Projectiles, Shikigami Specialist y Elemental Adept tienen requisitos cualitativos que el módulo no comprueba.
 - La salida radiante de RCT descuenta 10 PG de la reserva por EM para todas las clases. El manual no da otra tasa para la salida ofensiva.
 
+
+## 2026-12-20 · Revisión de 3.1 a 3.8
+
+- La actividad marcada como rctOutput usa energía positiva, incluso en los dos rasgos de Support Specialist. La marca identifica una actividad concreta, sin extender el beneficio del pacto a las demás (V.6 y Creeps and Curses V.3.1).
+- Grappler requiere que el origen del agarre identifique al atacante. Sin origen comprobable, la ventaja se decide en mesa. Great Weapon Fighting requiere un arma a dos manos o versátil empuñada a dos manos (V.6).
+- Tunnel Fighter requiere confirmar que el ataque fue de oportunidad. Midi también registra ataques fuera de turno que gastan la reacción. Se comprueba el gasto previo y se descarta la devolución si cambió el turno (V.6).

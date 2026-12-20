@@ -28,7 +28,7 @@ export function createNotifier(sink, { windowMs = NOTIFY_WINDOW_MS, now = () => 
       return previous.note;
     }
     const note = show.call(target, message, options);
-    recent.set(key, { at: time, count: 1, note });
+    if (!options?.permanent) recent.set(key, { at: time, count: 1, note });
     return note;
   }
   return {
