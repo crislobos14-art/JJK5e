@@ -173,8 +173,8 @@
    "domainActivity": "oDqhu9WCzzgPtrPh",
    "spellFrom": "feat",
    "automationNotes": "Inside the domain your blood techniques may take their HP cost from other creatures in it (GM).",
-   "automation": "automated",
-   "rev": "255eed06e9",
+   "automation": "partial",
+   "rev": "940978528c",
    "domainSign": true
   }
  },

@@ -25166,6 +25166,7 @@ Hooks.on("dnd5e.rollDamageV2",(_rolls,data)=>{
   if (r && r.act.id===act.id && r.act.item.id===act.item?.id) ratioV6.delete(actor);
 });
 
+const MASS_SPEED_KEY="system.attributes.movement.multiplier";
 function virtualMassV6(actor) {
   const effect=actor?.effects?.find?.(e=>e.flags?.jjk5e?.virtualMass===1 && liveWard(e));
   if (!effect) return 0;
@@ -25270,7 +25271,9 @@ Hooks.on("preCreateActiveEffect",(effect)=>{
   }
   if (item && baseName(item)==="Virtual Mass Increase") {
     const mass=virtualMassV6(item.actor);
-    if (mass>=3) effect.updateSource({...fxChanges([...effChanges(effect),{key:"system.attributes.movement.all",
+    // 3.14: dnd5e 6 no lee movement.all y la conversión de claves solo ve los datos de creación, así que se escribe
+    // el multiplicador de movimiento directamente: ×0,5 con 3 de masa y 0 con 4 (V.6, Mass Impact).
+    if (mass>=3) effect.updateSource({...fxChanges([...effChanges(effect),{key:MASS_SPEED_KEY,
       mode:mass>=4?5:1,value:mass>=4?"0":"0.5",priority:30}]),"flags.jjk5e.massSourceV6":item.actor.uuid});
   }
 });
@@ -25294,7 +25297,7 @@ Hooks.on("updateCombat",async(combat,delta)=>{
   await horizonCheckV6(current,true,stamp+"-start");
   for (const unit of combat.combatants??[]) for (const effect of unit.actor?.effects??[]) {
     if (current?.uuid && effect.flags?.jjk5e?.massSourceV6===current.uuid)
-      await effect.update({...fxChanges(effChanges(effect).filter(c=>c.key!=="system.attributes.movement.all")),"flags.jjk5e.massSourceV6":null});
+      await effect.update({...fxChanges(effChanges(effect).filter(c=>c.key!==MASS_SPEED_KEY && c.key!=="system.attributes.movement.all")),"flags.jjk5e.massSourceV6":null});
   }
 });
 

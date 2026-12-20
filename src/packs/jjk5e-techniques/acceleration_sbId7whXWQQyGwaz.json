@@ -125,8 +125,8 @@
   "jjk5e": {
    "technique": "Projection Sorcery",
    "level": 3,
-   "automation": "automated",
-   "rev": "000a6460b3",
+   "automation": "partial",
+   "rev": "b0bd6e251f",
    "automationNotes": "Automated: +10 ft per consecutive turn with Projection active (counted on the Projection effect). The momentum strike stays manual."
   }
  },

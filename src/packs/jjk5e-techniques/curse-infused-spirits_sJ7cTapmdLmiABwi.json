@@ -115,8 +115,8 @@
     "aZSGsRETuS1H0fLZ": 1
    },
    "automationNotes": "Automated for spirits absorbed with this feature: +CE mod to STR/DEX/CON, immune to charmed and frightened, full HP after a rest, and a message when one is exorcised. The sacrifice reaction stays manual.",
-   "automation": "automated",
-   "rev": "77f60a89cb"
+   "automation": "partial",
+   "rev": "8dd62ff173"
   }
  },
  "folder": "f8ljC8WN5acnKcA4",

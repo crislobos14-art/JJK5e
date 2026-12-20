@@ -113,8 +113,8 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "38e49f6a92",
+   "automation": "partial",
+   "rev": "5c7c382047",
    "automationNotes": "Automated: the save before each innate technique feature (failure: its CE is spent with no effect) and the end-of-turn save. Touching the head is a melee reach of 5 ft (GM)."
   }
  },

@@ -180,8 +180,8 @@
     "QdXYPPF95EqhZQSF": 2
    },
    "automation": "partial",
-   "rev": "421e3eb91a",
-   "automationNotes": "Use the one- or two-traveler activity and set the number of 10-ft steps. The GM verifies touch, consent, destination and any prepared circle, then moves the tokens."
+   "rev": "29cdb36e95",
+   "automationNotes": "On a square grid the module asks for the destination, charges 1 CE per 10 ft (2 CE per 10 ft for two travelers) and moves the tokens. On other grids, or with 0,0, the GM moves them. The table confirms touch, consent and any prepared circle."
   }
  },
  "folder": "9dzjvEM8kgWba7oJ",

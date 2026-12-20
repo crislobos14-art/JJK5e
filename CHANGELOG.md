@@ -1,4 +1,12 @@
 # Changelog
+## 3.14.0 - Revisión de técnicas y choque de dominios
+
+- **Star Rage · Mass Impact:** la velocidad del objetivo no bajaba a la mitad (3 de masa) ni a 0 (4 de masa), porque el efecto usaba una clave que dnd5e 6 no lee. Ahora usa el multiplicador de movimiento.
+- Revisión rasgo por rasgo contra V.6 de Ten Shadows, Limitless, Cursed Spirit Manipulation, Idle Transfiguration y Projection Sorcery, y del choque de dominios. Las cifras coinciden con el manual. El detalle está en `docs/auditoria-3-14.md`.
+- Diecinueve rasgos que decían estar automatizados dejaban una parte al DJ o a la mesa y pasan a parciales. La prueba de coherencia reconoce más formas de decirlo.
+- La nota de Teleportation describe el destino, el cobro y el movimiento automáticos en cuadrícula cuadrada.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.13.0 - Auditoría de estabilización
 
 - Se contrastaron con V.6, Creeps and Curses V.3.1 y CT Reversals los dados, el escalado, las áreas y el daño en salvaciones superadas de todo el compendio, y las 77 expansiones de dominio. No hubo discrepancias. El detalle y la matriz de las 81 técnicas están en `docs/auditoria-3-13.md`.
