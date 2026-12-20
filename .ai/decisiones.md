@@ -423,3 +423,13 @@ Los manuales se leyeron desde el Drive del usuario y no se copian al repositorio
 
 ## 3.4.0 · Contrato de API con los módulos requeridos
 MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo requerido y se comprobó contra el código de las versiones del manifiesto. Si se añade una llamada a un módulo externo, también se añade al contrato. La comprobación solo lee el espacio global y no llama a nada. Los campos «verified» del manifiesto no se suben solo por esta comprobación: requieren una prueba en Foundry.
+
+## 3.5.0 · Body Improvements
+- V.6 dice que el dado de artes marciales «aumenta 1 dado». Por defecto sube un tamaño (d10, d12, 2d6, 2d8, 2d10, 2d12; después suma dados). El ajuste de mundo bodyMightDie lo cambia a «un dado más».
+- Lighting Reflexes pide «Hypersonic Reflexes», que no existe en V.6. Se mantiene Supersonic Reflexes como requisito.
+- El dado y el salto se ajustan envolviendo prepareDerivedData, porque dnd5e calcula ambos ahí.
+- Las reacciones extra usan flags.midi-qol.actions.reactionsMax (UPGRADE).
+- Sight y Light Speed tratan como ataque de oportunidad cualquier ataque de reacción. Light Speed lo bloquea solo durante el turno del objetivo.
+- Minor Precognition limpia la ventaja solo si no ser visto es su única fuente.
+- Precognition quita cualquier desventaja de iniciativa, porque en 2024 la sorpresa es esa desventaja.
+- Godly Might duplica el daño a barreras y marcadores de barrera, las estructuras que el módulo modela.

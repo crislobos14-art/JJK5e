@@ -33,7 +33,9 @@
    },
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "cf7db7809d"
+   "rev": "85f611fd19",
+   "automation": "automated",
+   "automationNotes": "Turn the effect on when you can see the source. Disadvantage on your initiative roll (surprise) is removed while you are not blinded, deafened or incapacitated."
   }
  },
  "effects": [

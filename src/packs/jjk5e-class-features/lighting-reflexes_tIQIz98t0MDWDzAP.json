@@ -63,9 +63,31 @@
    },
    "bodyCost": 2,
    "bodyCategory": "dex",
-   "rev": "b35d33ae57"
+   "rev": "8f94b28f83",
+   "automation": "automated"
   }
  },
  "folder": "JeA0bNLBGnvPx6Zr",
- "_key": "!items!tIQIz98t0MDWDzAP"
+ "_key": "!items!tIQIz98t0MDWDzAP",
+ "effects": [
+  {
+   "_id": "Mgk7WkkfMSolE90L",
+   "name": "Lighting Reflexes",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.actions.reactionsMax",
+     "mode": 4,
+     "value": "3",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!tIQIz98t0MDWDzAP.Mgk7WkkfMSolE90L"
+  }
+ ]
 }
