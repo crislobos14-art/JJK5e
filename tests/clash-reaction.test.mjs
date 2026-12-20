@@ -69,7 +69,7 @@ test("the Clash reaction is offered for a reducible hit and not without one", as
 
 test("an attack roll clashed past 0 returns the rest to an attacker in reach, not to one out of reach", async () => {
   for (const [distance, expected] of [[5, 3], [30, 0]]) {
-    const { env, actor, attacker, applied, message, damage } = await setup({ rolled: 9, damage: 6, distance });
+    const { env, actor, applied, message, damage } = await setup({ rolled: 9, damage: 6, distance });
     const clash = env.jjk.clashContext(actor, { originatingMessage: message }, damage);
     env.jjk.rememberClashHit(actor, { clash, damage, before: { value: 20, temp: 0 }, turn: env.jjk.reactionTurnKey(), expires: Date.now() + 30000 });
     const result = await env.jjk.resolveClash(actor);

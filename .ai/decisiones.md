@@ -388,3 +388,7 @@ Se leen los objetivos de Midi-QOL desde sus documentos cuando estén disponibles
 ### 2.92.0 · Tablas de técnica compactas
 
 Las tablas de técnica siguen este orden: fichas de estado, una línea de estado, botones de uso y tablas de consulta plegadas. El texto largo de reglas va en `info()` (descripción emergente accesible con teclado) o en el `data-tooltip` del botón, no en el cuerpo del panel. Las tablas de consulta usan `<details class="jjk-tt-ref">` con una clave `ref:<técnica>:<título>|<columnas>` (los números del título se normalizan) guardada en `techTrackerView.open`; las claves `ref:` empiezan cerradas. Los botones siguen apuntando a las mismas actividades; no se elimina ninguna acción.
+
+### 2.93.0 · Pulido de las tablas de técnica
+
+Los nombres en español de las actividades de técnica están en `scripts/jjk-technique-names-es.mjs`, indexados por el nombre inglés. Si una actividad cambia de nombre, se muestra en inglés hasta actualizar la lista; `tools/ui-qa/technique-tables.mjs` (en CI) lo detecta. Las vistas previas de fórmulas nunca muestran código: reducen la aritmética y, si falta un dato, lo escriben en palabras. Los puntos de golpe se escriben «PG» en todo el módulo. Las notas de automatización de los objetos siguen en inglés (318 textos); su traducción queda pendiente.

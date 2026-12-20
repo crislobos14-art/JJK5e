@@ -56,7 +56,8 @@ test("3 · Blood: one button per known technique, unknown ones grouped under 'Ap
     assert.doesNotMatch(before, new RegExp(`data-op="use" data-arg="${id}"`));
     assert.match(after, new RegExp(`data-op="use" data-arg="${id}"`));
   }
-  assert.match(html, /class="jjk-tt-info"[^>]*aria-label="Cada técnica de sangre cuesta PG/);
+  assert.match(html, /class="jjk-tt-info"><summary aria-label="Cada técnica de sangre cuesta PG/);
+  assert.match(html, /<span class="jjk-tt-info-text">Cada técnica de sangre cuesta PG/, "the rule also opens with a tap");
   assert.match(html, /data-tooltip="1 EM · 1 PG · Acción · 60 pies/, "cost and effect move to the hint");
   const all = pn.techniquePanel(blood(["pyzvctFBrnf7glUx", "LQwCsS5mLRIqnXs9", "fGNq4PZAPtSUfT4N", "F4wHJtXWhPY2U4aV", "PmibjlGyLJHcNUUJ"]));
   assert.doesNotMatch(all, /Aprender una técnica/, "no learn section once every choice is spent");

@@ -20,7 +20,7 @@ test("scaling tokens distinguish selected value and extra steps without rolling"
 });
 test("healing, temporary HP, formula bonuses and extra dice",()=>{
   const part={bonus:"5",types:["temphp"],scaling:{mode:"whole",formula:"5"}};
-  assert.equal(previewStats({healing:part},3),"PV temporales 20");
+  assert.equal(previewStats({healing:part},3),"PG temporales 20");
   assert.equal(previewStats({damage:{parts:[{custom:{enabled:true,formula:"(2 + @prof)d8"},scaling:{mode:"whole",formula:"3d8"}}]}},2,"",{data}),"12d8");
   assert.equal(previewStats({healing:{number:1,denomination:8,scaling:{number:2}}},3),"Curación 7d8");
 });
@@ -31,7 +31,7 @@ test("radii, movement, DC, HP and special quantities are computed without spendi
   assert.match(show("0XCLedJf9yzGwtvr",2),/15 ft/);
   assert.match(show("5B8fy04xt5snjVur",0),/25 ft/);
   assert.match(show("B59JyS0jgQ8whyQG",2),/30 ft/);
-  assert.match(show("wVNUhJj3IichuJs5",2),/PV del constructo 33/);
+  assert.match(show("wVNUhJj3IichuJs5",2),/PG del constructo 33/);
   assert.match(show("2k2T3rPBNDGM0Tcw",3,{targets:3}),/CD 18/);
   assert.match(show("JwvU7XUNyvApOkhe",4),/50 ft/);
   assert.match(show("dcQm0JQlx7Bps7r8",3),/4d8/);

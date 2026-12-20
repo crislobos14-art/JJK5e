@@ -1,4 +1,12 @@
 # Changelog
+## 2.93.0 - Pulido de las tablas de técnica
+- Las tablas de perfil muestran los dados ya calculados para tu nivel. Por ejemplo, Retrograde muestra `2d20kh + 3` en vez de la fórmula completa. Los dados con caras entre paréntesis se reducen (`2d8`). Si falta un dato, se muestra en palabras («mod. FUE», «Persuasión», «PG máx.»), no como código.
+- Las 859 acciones de técnica tienen nombre en español en las tablas y en la guía rápida. Los nombres propios de técnicas y habilidades se conservan. La guía mantiene su interruptor de idioma.
+- Las tablas de perfil unen coste y efecto en una columna, con el coste como etiqueta («3 EM»). Ya no aparecen «—» en una columna de EM vacía ni «Especial» solo. Las unidades salen en español (pies, minutos, asaltos) y los puntos de golpe se escriben siempre «PG».
+- Los títulos largos de las tablas plegadas se acortan; el resto del texto aparece como nota al abrir la tabla.
+- La lista de shikigami de Diez Sombras ya no tiene su propia barra de desplazamiento dentro del panel.
+- La marca ⓘ se abre al tocarla o con el teclado y muestra la regla debajo, también en tabletas. Con ratón sigue mostrando la descripción emergente.
+- Nuevas comprobaciones en `tools/ui-qa/`: `technique-tables.mjs` (todos los botones, valores sin fórmulas y nombres en español; se ejecuta en CI) y `technique-sizes.cjs` (tamaños del panel y de las ventanas con Playwright).
 ## 2.92.0 - Tablas de técnica compactas
 - Las tablas de técnica muestran primero el estado en fichas pequeñas, después una línea de estado y los botones de uso. Las reglas largas pasan a una marca de información con descripción emergente.
 - Las tablas de consulta (probabilidades, etapas, técnicas de sangre, todas las habilidades, notas de automatización) empiezan plegadas y recuerdan en este cliente si las abriste.

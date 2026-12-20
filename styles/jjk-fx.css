@@ -165,7 +165,7 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-toggle { justify-content: flex-start; text-align: start; }
 .jjk-tt-toggle.off { opacity: .7; text-decoration: line-through; border-color: var(--jjk-seal, #ce1032); }
 
-.jjk-tt-roster { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: 340px; overflow-y: auto; }
+.jjk-tt-roster { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .jjk-tt-roster-row { display: grid; grid-template-columns: 1fr auto 96px auto; align-items: center; gap: 6px; padding: 2px 4px; border-left: 3px solid var(--jjk-line-2, #665861); }
 .jjk-tt-roster-row.tamed, .jjk-tt-roster-row.ready { border-left-color: var(--jjk-energy, #ad98ff); }
 .jjk-tt-roster-row.out { border-left-color: var(--jjk-gold, #d4ad36); background: color-mix(in srgb, var(--jjk-gold, #d4ad36) 10%, transparent); }
@@ -357,8 +357,15 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-stat.warn { border-color: var(--jjk-seal, #ce1032); }
 .jjk-tt-stat.warn b { color: var(--jjk-seal-2, #ed4560); }
 .jjk-tt-panel .jjk-tt-status { padding: 2px 6px; font-size: 12px; line-height: 1.45; }
-.jjk-tt-info { display: inline-block; margin-inline-start: 2px; color: var(--tt-accent, #ab8bff); cursor: help; }
-.jjk-tt-info:focus-visible { outline: 2px solid var(--tt-accent, #ab8bff); outline-offset: 1px; border-radius: 2px; }
+.jjk-tt-status.has-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+.jjk-tt-status.has-info > span { min-width: 0; }
+.jjk-tt-info { display: inline-block; color: var(--tt-accent, #ab8bff); }
+.jjk-tt-info > summary { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; min-height: 20px; cursor: help; list-style: none; border-radius: 50%; }
+.jjk-tt-info > summary::-webkit-details-marker { display: none; }
+.jjk-tt-info > summary:focus-visible { outline: 2px solid var(--tt-accent, #ab8bff); outline-offset: 1px; }
+.jjk-tt-info[open] { display: contents; }
+.jjk-tt-info[open] > .jjk-tt-info-text { flex-basis: 100%; }
+.jjk-tt-info-text { display: block; margin-top: 2px; padding: 3px 6px; border-radius: 3px; background: #ffffff0a; color: var(--jjk-muted, #c5bdcb); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .jjk-tt-ref { min-width: 0; border: 1px solid var(--tt-edge, #443b45); border-radius: 4px; }
 .jjk-tt-ref > summary { display: flex; align-items: center; gap: 6px; padding: 3px 8px; cursor: pointer; list-style: none;
   font: 600 12px/1.5 var(--jjk-display, "Arial Narrow", sans-serif); color: var(--jjk-gold, #e5bf76); }
@@ -382,3 +389,8 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-panel .jjk-tt-odds th { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 .jjk-tt-panel .jjk-tt-odds td.nw { white-space: nowrap; }
 .jjk-tt-panel .jjk-tt-profile-link { min-height: 24px; height: auto; padding: 2px 6px; font-size: 12px; font-weight: 600; line-height: 1.35; text-align: start; justify-content: flex-start; }
+
+/* 2.93: profile tables — cost tag before the effect, expandable info notes */
+.jjk-tt-panel .jjk-tt-cost { display: inline-block; margin-inline-end: 4px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--jjk-energy, #ad98ff) 18%, transparent);
+  color: var(--jjk-energy, #c9b8ff); font: 700 10.5px/1.6 var(--jjk-mono, inherit); white-space: nowrap; }
+.jjk-tt-ref > .jjk-tt-ref-note { margin: 4px 8px 0; font-size: 11px; line-height: 1.4; color: var(--jjk-muted, #c5bdcb); overflow-wrap: anywhere; }

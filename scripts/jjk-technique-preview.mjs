@@ -32,6 +32,36 @@ function scalar(raw) {
   const n=sum();
   return pos===tokens.length && Number.isFinite(n) ? n : null;
 }
+function bracketFaces(text) {
+  const at=text.search(/d\(/i);
+  if (at<0) return text;
+  let depth=0, end=-1;
+  for (let i=at+1;i<text.length;i++) { if (text[i]==="(") depth++; else if (text[i]===")" && --depth===0) { end=i; break; } }
+  if (end<0) return text;
+  const f=scalar(text.slice(at+2,end));
+  const head=text.slice(0,at).replace(/^\((\d+)\)$/,"$1");
+  return f!=null && f>0 && Number.isInteger(f) ? head+"d"+f+text.slice(end+1) : text;
+}
+const SKILL={acr:["Acrobatics","Acrobacias"],ath:["Athletics","Atletismo"],dec:["Deception","Engaño"],ins:["Insight","Perspicacia"],itm:["Intimidation","Intimidación"],
+  inv:["Investigation","Investigación"],prc:["Perception","Percepción"],per:["Persuasion","Persuasión"],slt:["Sleight of Hand","Juego de manos"],ste:["Stealth","Sigilo"]};
+// Roll data the preview could not read (an observer's view, a value set at use) reads as words, not code.
+const ABILITY={str:["STR","FUE"],dex:["DEX","DES"],con:["CON","CON"],int:["INT","INT"],wis:["WIS","SAB"],cha:["CHA","CAR"]};
+const tl=(en,es)=>globalThis.game?.i18n?.lang?.startsWith?.("es")?es:en;
+export function readable(text) {
+  let t=String(text);
+  if (!/@|floor\(|ceil\(|round\(|min\(|max\(/.test(t)) return t;
+  t=t.replace(/@abilities\.(\w+)\.mod/g,(m,k)=>tl("mod. ","mod. ")+(ABILITY[k]?tl(...ABILITY[k]):k.toUpperCase()))
+    .replace(/@skills\.(\w+)\.total/g,(m,k)=>SKILL[k]?tl(...SKILL[k]):k)
+    .replace(/@attributes\.hp\.max/g,tl("max HP","PG máx."))
+    .replace(/@details\.level|@classes\.\w+\.levels/g,tl("level","nivel"))
+    .replace(/@prof\b/g,tl("prof.","bon. comp."))
+    .replace(/@(?:jjk\.cemod|mod)\b/g,tl("mod.","mod."))
+    .replace(/\(?@[\w.]+\)?(?=d\d)/g,"X");
+  for (let i=0;i<4;i++) t=t.replace(/(?:floor|ceil|round)\(([^()]*)\)/g,"$1")
+    .replace(/max\(([^(),]+),\s*([^(),]+)\)/g,(m,a,b)=>tl(`best of ${a.trim()}/${b.trim()}`,`el mayor de ${a.trim()}/${b.trim()}`))
+    .replace(/min\(([^(),]+),\s*([^(),]+)\)/g,(m,a,b)=>tl(`lower of ${a.trim()}/${b.trim()}`,`el menor de ${a.trim()}/${b.trim()}`));
+  return t.replace(/\s*\*\s*/g," × ");
+}
 export function previewFormula(value,steps,data={}) {
   if (value==null || value==="") return "";
   const raw=String(value);
@@ -42,13 +72,17 @@ export function previewFormula(value,steps,data={}) {
     const n=path.split(".").reduce((o,k)=>o && Object.hasOwn(o,k)?o[k]:undefined,data);
     return Number.isFinite(n)?String(n):token;
   });
-  const dice=text.match(/^(.+?)d(\d+)(.*)$/i);
-  if (!dice) return String(scalar(text)??text);
+  // Dice modifiers (kh, kl, dh, dl, r, x, min, max) stay with the die; the arithmetic after them is reduced.
+  // The faces may be a bracketed expression: (2)d(6 + 2 * …) → 2d10.
+  const faced=bracketFaces(text);
+  const dice=faced.match(/^(.+?)d(\d+)((?:\s*(?:k[hl]|d[hl]|min|max|r[or]?|x[o]?)\d*)*)(.*)$/i);
+  if (!dice) return String(scalar(text)??readable(text));
   const n=scalar(dice[1]);
-  if (n==null || n<0 || !Number.isInteger(n)) return text;
-  const tail=dice[3].trim();
+  if (n==null || n<0 || !Number.isInteger(n)) return readable(faced);
+  const mods=dice[3].replace(/\s+/g,"");
+  const tail=dice[4].trim();
   const bonus=scalar(tail);
-  return n+"d"+dice[2]+(!tail || bonus===0?"":bonus==null?" "+tail:bonus>0?" + "+bonus:" - "+Math.abs(bonus));
+  return n+"d"+dice[2]+mods+(!tail || bonus===0?"":bonus==null?" "+readable(tail):bonus>0?" + "+bonus:" - "+Math.abs(bonus));
 }
 function combine(base,extra,times) {
   if (!times || !extra || extra==="0") return base;
@@ -86,17 +120,17 @@ function special(id,n,L,level) {
     case "UNgkJB1hNYCx1HyF": case "suUDV5DHvN6DKUim": {
       const r=n-1+(id==="suUDV5DHvN6DKUim"?5:0);
       if (!r) return L("No reinforcements","Sin refuerzos");
-      return r+L(" reinforcements · options: +"," refuerzos · opciones +")+10*r+L(" HP, +"," PV, +")+Math.floor(r/2)+L(" AC, +"," CA, +")+Math.floor(r/3)+L(" min / resist "," min / reducir ")+r+L(" / size +"," / tamaño +")+5*Math.floor(r/2)+" ft";
+      return r+L(" reinforcements · options: +"," refuerzos · opciones +")+10*r+L(" HP, +"," PG, +")+Math.floor(r/2)+L(" AC, +"," CA, +")+Math.floor(r/3)+L(" min / resist "," min / reducir ")+r+L(" / size +"," / tamaño +")+5*Math.floor(r/2)+" ft";
     }
     case "BYmBLfm5BYDJi6wX": return L("Extra properties or ft +","Propiedades extra o pies +")+(n-1);
-    case "UDfkfCSGbLDQ98xX": return L("Stun HP limit +","Límite de PV para aturdir +")+25*(n-1);
+    case "UDfkfCSGbLDQ98xX": return L("Stun HP limit +","Límite de PG para aturdir +")+25*(n-1);
     case "X11WN98Wg3kWsTP8": return ({1:L("Eel","Anguila"),2:L("Piranhas","Pirañas"),4:L("Serpent","Serpiente"),6:L("Killer whale","Orca"),12:L("Sperm whale","Cachalote")})[n]??L("Select a combination for ","Elige una combinación por ")+n+L(" CE"," EM");
     case "iekatqZz8ODvkP4j": return n+L(" stone cubes"," cubos de piedra");
     case "jTp8GXWnG9RHFgGl": return L("Physical painting · ","Pintura física · ")+n+" h · "+(level>=11?1200:level>=6?600:level>=3?120:30)+" ft";
     case "gFS3FTelaA2euILe": return sizes[[1,2,3,4,6,10].indexOf(n)]??L("Check size cost","Revisa el costo por tamaño");
     case "Jf6kX6ukS0BzcayA": return n+L(" willing targets"," objetivos voluntarios");
     case "yn7JrUsDc5H8JdGr": return L("Information × ","Datos × ")+n;
-    case "mhfBeFLgedquCkLf": return L("Enter the form’s HP · 2 × CR or level, cost ","Introduce los PV de la forma · 2 × VD o nivel, costo ")+(n+1);
+    case "mhfBeFLgedquCkLf": return L("Enter the form’s HP · 2 × CR or level, cost ","Introduce los PG de la forma · 2 × VD o nivel, costo ")+(n+1);
     case "I1SyCWcDjCAYCYdl": return L("Chaos Bolt · extra spell levels +","Chaos Bolt · niveles extra +")+n+L(" (max level 9)"," (nivel máximo 9)");
     case "XwmFtNdk688spebl": return sizes[Math.min(5,n+1)];
     case "iDDMRSZhS7reJKiU": case "AnnihilateAction": return L("CR ","VD ")+(2*n-1)+"–"+2*n;
@@ -153,6 +187,16 @@ export function areaLabel(a,text,ctx) {
   const n=areaSize(a,0,ctx);
   return +n>0 ? text.replace(/\d+(?=-ft| pies| ft)/,String(n)) : text;
 }
+// 2.93: units in the reader's language (the table used to show "30 ft · 1 minute" in Spanish).
+const UNITS={ft:["ft","pies"],mi:["mi","millas"],minute:["minute","minuto","minutes","minutos"],hour:["hour","hora","hours","horas"],
+  round:["round","asalto","rounds","asaltos"],turn:["turn","turno","turns","turnos"],day:["day","día","days","días"],
+  inst:["instantaneous","instantáneo"],perm:["permanent","permanente"],spec:["special","especial"]};
+function unitLabel(unit,value,ctx) {
+  const u=UNITS[unit];
+  if (!u || !ctx?.localize) return unit;
+  const many=Number(value)!==1 && u.length>2;
+  return tl(many?u[2]:u[0],many?u[3]:u[1]);
+}
 export function previewStats(a,steps=0,range="",ctx={}) {
   const data=ctx.data??{}, flags=a.item?.flags?.jjk5e??ctx.flags??{}, id=a.id??a._id;
   let roll=data;
@@ -171,7 +215,7 @@ export function previewStats(a,steps=0,range="",ctx={}) {
   if (id==="Ax6kkdh9ljdOKEzP" && steps>0) parts.length=0;
   if (a.healing && id!=="mhfBeFLgedquCkLf") {
     const hp=partText(a.healing,steps,calc);
-    if (hp) parts.push((Array.from(a.healing.types??[]).includes("temphp")?L("Temp HP ","PV temporales "):L("Healing ","Curación "))+hp);
+    if (hp) parts.push((Array.from(a.healing.types??[]).includes("temphp")?L("Temp HP ","PG temporales "):L("Healing ","Curación "))+hp);
   }
   if (a.roll?.formula) parts.push(calc(a.roll.formula));
   const result=[parts.filter(Boolean).join(" + ")];
@@ -180,7 +224,7 @@ export function previewStats(a,steps=0,range="",ctx={}) {
     const number=calc(value);
     if (!number) return "";
     const effective=reduce && unit==="ft" && +number>0 && ctx.distance?ctx.distance(+number):number;
-    return [effective,unit].filter(Boolean).join(" ");
+    return [effective,unitLabel(unit,effective,ctx)].filter(Boolean).join(" ");
   };
   const ft=range?.match?.(/^(.*) ft$/);
   const reach=ft ? measure(ft[1],"ft",true) : range || measure(a.range?.value,a.range?.units,true);
@@ -198,7 +242,8 @@ export function previewStats(a,steps=0,range="",ctx={}) {
   if (a.duration?.value) {
     const value=calc(a.duration.value), unit=a.duration.units;
     const reduced=+value>0 && ctx.duration?.(+value,unit);
-    result.push([reduced?.value??value,reduced?.units??unit].filter(Boolean).join(" "));
+    const shown=reduced?.value??value;
+    result.push([shown,unitLabel(reduced?.units??unit,shown,ctx)].filter(Boolean).join(" "));
   }
   const per=Number(flags.dcSteps?.[id]??0);
   const dc=Number(a.save?.dc?.value || calc(a.save?.dc?.formula));
@@ -206,7 +251,7 @@ export function previewStats(a,steps=0,range="",ctx={}) {
   const increase=run ? Math.max(0,steps-Math.max(0,(ctx.targets??0)-1)) : per*steps;
   const base=run ? data.jjk?.cedc : dc;
   if (base>0 || increase) result.push(L("DC ","CD ")+(base>0?base+increase:"+"+increase));
-  if (flags.trackerUse?.[id]?.op==="unit" && level) result.push(L("Construct HP ","PV del constructo ")+level*Math.max(1,Number(flags.ceCosts?.[id]??0)+Number(flags.ceSteps?.[id]??0)*steps));
+  if (flags.trackerUse?.[id]?.op==="unit" && level) result.push(L("Construct HP ","PG del constructo ")+level*Math.max(1,Number(flags.ceCosts?.[id]??0)+Number(flags.ceSteps?.[id]??0)*steps));
   if (flags.ceSteps?.[id]) {
     const effect=special(id,steps+1,L,level);
     if (effect) result.push(effect);

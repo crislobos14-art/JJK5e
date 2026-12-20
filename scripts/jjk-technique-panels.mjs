@@ -1,5 +1,6 @@
 import { guideSpanish } from "./jjk-technique-guide.mjs";
 import { previewStats, areaLabel } from "./jjk-technique-preview.mjs";
+import { activityNameEs } from "./jjk-technique-names-es.mjs";
 /**
  * Technique tables (2.86): one friendly table per technique with many moving parts, shown in the JJK panel and in a
  * pop-up. Each reads the state the automation keeps (flags, effects, item uses) and offers buttons that use the
@@ -48,9 +49,24 @@ export function table(caption, head, rows, stack = false, { key = refKey(caption
   // Four or more columns stack into labelled cards when the panel is narrow (CSS container query).
   if (flat) return `<table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption>` + tableBody(head, rows) + "</table>";
   const shown = open || refOpen(key);
-  return `<details class="jjk-tt-ref" ${shown ? "open" : ""}><summary data-action="techTracker" data-tracker="view" data-op="fold" data-arg="${esc(key)}">
-    <span>${esc(caption)}</span>${count ? `<span class="jjk-tt-count">${count}</span>` : ""}</summary>
+  const [title, note] = splitCaption(String(caption));
+  return `<details class="jjk-tt-ref" ${shown ? "open" : ""}><summary data-action="techTracker" data-tracker="view" data-op="fold" data-arg="${esc(key)}"${note ? ` title="${esc(caption)}"` : ""}>
+    <span>${esc(title)}</span>${count ? `<span class="jjk-tt-count">${count}</span>` : ""}</summary>${note ? `<p class="jjk-tt-ref-note">${esc(note)}</p>` : ""}
     <table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}">${tableBody(head, rows)}</table></details>`;
+}
+/** A long caption keeps a short title on the fold; the rest is shown as a note when it opens (pure, tested). */
+export function splitCaption(caption, max = 40) {
+  if (caption.length <= max) return [caption, ""];
+  const at = (sep) => { let depth = 0; for (let i = 0; i < caption.length; i++) { const c = caption[i];
+    if (c === "(") { if (!depth && caption.startsWith(sep, i)) return i; depth++; } else if (c === ")") depth--;
+    else if (!depth && caption.startsWith(sep, i)) return i; } return -1; };
+  for (const sep of [": ", " · ", " ("]) {
+    const i = at(sep);
+    if (i < 5 || i > max + 10) continue;
+    const note = caption.slice(i).replace(/^:\s*|^\s*·\s*/, "").trim().replace(/^\((.*)\)$/, "$1").replace(/\)\s*\(/g, " · ");
+    return [caption.slice(0, i).trim(), note];
+  }
+  return [caption, ""];
 }
 function tableBody(head, rows) {
   return `<thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
@@ -60,8 +76,10 @@ function tableBody(head, rows) {
     }).join("")}</tbody>`;
 }
 /** One-line state; `more` (plain text) goes behind an info mark instead of filling the panel. */
-const status = (text, tone = "", more = "") => `<p class="jjk-tt-status ${tone}">${text}${more ? info(more) : ""}</p>`;
-const info = (text) => ` <span class="jjk-tt-info" tabindex="0" role="note" aria-label="${esc(text)}" data-tooltip="${esc(text)}"><i class="fas fa-circle-info" aria-hidden="true"></i></span>`;
+const status = (text, tone = "", more = "") => more
+  ? `<div class="jjk-tt-status has-info ${tone}"><span>${text}</span>${info(more)}</div>` : `<p class="jjk-tt-status ${tone}">${text}</p>`;
+// 2.93: a details toggle, so the rule also opens with a tap or the keyboard (no hover on tablets); the tooltip stays for the mouse.
+const info = (text) => `<details class="jjk-tt-info"><summary aria-label="${esc(text)}" data-tooltip="${esc(text)}"><i class="fas fa-circle-info" aria-hidden="true"></i></summary><span class="jjk-tt-info-text">${esc(text)}</span></details>`;
 /** Key numbers as small chips: [label, value, tone]. */
 const strip = (items) => { const list = items.filter(Boolean); return list.length ? `<div class="jjk-tt-strip">${list.map(([label, value, tone = ""]) =>
   `<span class="jjk-tt-stat ${tone}"><b>${esc(value)}</b> ${esc(label)}</span>`).join("")}</div>` : ""; };
@@ -550,7 +568,7 @@ export function techniqueGuide(actor) {
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
       return `<li><button type="button" class="jjk-tt-guide-use" data-item-id="${esc(item.id)}" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
-        ${actor.isOwner ? "" : "disabled"}><span>${esc(a.name || item.name)}</span><span class="jjk-tt-sub">${esc([when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
+        ${actor.isOwner ? "" : "disabled"}><span data-en="${esc(a.name || item.name)}">${esc(a.name ? L(a.name, activityNameEs(a.name)) : item.name)}</span><span class="jjk-tt-sub">${esc([when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
     }).join("");
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";
     return `<li class="jjk-tt-guide-item"><strong>${esc(item.name)}</strong>${lvl ? ` <span class="jjk-tt-sub">${esc(lvl)}</span>` : ""}<ul>${list}</ul></li>`;
@@ -581,7 +599,7 @@ function companions(actor) {
   if (!actor?.isOwner || profiles.get(mainTechnique(actor))?.[2]!=="summon" && !["Ten Shadows","Cursed Spirit Manipulation"].includes(mainTechnique(actor))) return "";
   const rows = game.modules?.get?.(ID)?.api?.techniqueCompanions?.(actor) ?? [];
   return rows.map(({name,img,hp,ce})=>`<div class="jjk-ttg-strip">${img ? `<img width="28" height="28" alt="" src="${esc(img)}">` : ""}<strong>${esc(name)}</strong>
-    ${hp ? esc(L("HP ","PV ")+hp.value+"/"+hp.max) : ""} ${ce ? esc(L("CE ","EM ")+ce.value+"/"+ce.max) : ""}</div>`).join("")+
+    ${hp ? esc(L("HP ","PG ")+hp.value+"/"+hp.max) : ""} ${ce ? esc(L("CE ","EM ")+ce.value+"/"+ce.max) : ""}</div>`).join("")+
     `<button type="button" class="jjk-ttg-btn jjk-ttg-companions">${L("Manage summons","Gestionar invocaciones")}</button>`;
 }
 // Each profile selects the signature feature to pin and the relevant tactical information.
@@ -622,7 +640,7 @@ const profiles = new Map([
   ["Moon Dregs",["Jellyfish and venom","Medusa y veneno","summon","Lunar Jellyfish"]],
   ["New Shadow Style",["Sword draws and simple domain","Desenvaine y dominio simple","stance","Batto Sword Draw"]],
   ["Pachinko Fever",["Luck and fever","Suerte y fiebre","stance","Great Luck"]],
-  ["Pain Killer",["Analgesia and temporary HP","Analgesia y PV temporales","support","Pain Killer"]],
+  ["Pain Killer",["Analgesia and temporary HP","Analgesia y PG temporales","support","Pain Killer"]],
   ["Paralyzing Gaze",["Targets and gaze saves","Objetivos y salvaciones de mirada","save","Peripheral Vision"]],
   ["Prayer Song",["Rhythm and crescendos","Ritmo y crescendos","stance","Prayer"]],
   ["Projection Sorcery",["Frames and acceleration","Fotogramas y aceleración","move","Projection"]],
@@ -668,10 +686,10 @@ function techniqueSummary(actor,tech,ctx) {
   }
   if (tech==="Dark and Light" && level>=6 && hasNamed(actor,/Hyperspeed/i)) badges.push(L("Extra dice per CE +","Dados por EM extra +")+(1+Number(level>=11)+Number(level>=18)));
   if (tech==="Limitless") badges.push(L("Blue limit ","Límite de Azul ")+Math.max(0,mod)+L(" CE"," EM"));
-  if (tech==="Earth Manipulation") badges.push(L("Cube HP ","PV por cubo ")+5*mod+" · "+L("AC ","CA ")+(8+mod+prof));
+  if (tech==="Earth Manipulation") badges.push(L("Cube HP ","PG por cubo ")+5*mod+" · "+L("AC ","CA ")+(8+mod+prof));
   if (tech==="Disaster Flames" && actor.isOwner && api?.techniqueVolcanoes) badges.push(L("Volcanoes ","Volcanes ")+api.techniqueVolcanoes(actor)+"/"+Math.max(1,mod));
   if (tech==="Construction") badges.push(L("Grades 4 / 3 / 2 / 1 · 3 / 5 / 7 / 9 CE","Grados 4 / 3 / 2 / 1 · 3 / 5 / 7 / 9 EM"));
-  if (tech==="Cursed Transmutation") badges.push(L("Wood, earth, stone, metal · HP +10 / 15 / 20 / 30","Madera, tierra, piedra, metal · PV +10 / 15 / 20 / 30"));
+  if (tech==="Cursed Transmutation") badges.push(L("Wood, earth, stone, metal · HP +10 / 15 / 20 / 30","Madera, tierra, piedra, metal · PG +10 / 15 / 20 / 30"));
   if (tech==="Ratio") badges.push(L("Critical faces · 3 / 7","Caras críticas · 3 / 7"));
   if (tech==="Cursed Speech") badges.push(L("Word scaling +","Escalado de palabras +")+[3,6,11,18].filter(n=>level>=n).length);
   if (tech==="Star Rage") badges.push(L("Mass limit ","Límite de masa ")+Math.max(0,(2+Number(level>=6)+Number(level>=11))*mod));
@@ -695,25 +713,28 @@ function profilePanel(actor) {
     for (const a of acts) {
       const id=a.id??a._id;
       const base=flags.ceCosts?.[id], step=flags.ceSteps?.[id];
-      const price=base!=null || step ? (base??0)+(step?" + "+step+L("/step","/paso"):"") : "—";
+      const price=base!=null || step ? (base??0)+(step?"+":"")+L(" CE"," EM") : "";
       const translation=tech==="Dark and Light" && game.i18n?.lang?.startsWith("es") ? Object.values(guideSpanish).find(d=>d.activities?.[id]) : null;
-      const name=areaLabel(a,translation?.activities?.[id]||a.name||item.name,ctx);
+      const name=areaLabel(a,translation?.activities?.[id]||(a.name?L(a.name,activityNameEs(a.name)):item.name),ctx);
       const activation=ACTIVATION[a.activation?.type];
       const label=actor.isOwner ? '<button type="button" class="jjk-ttg-btn jjk-tt-profile-link" data-action="techTracker" data-tracker="guide" data-op="locate" data-arg="'+esc(id)+'" title="'+L("Open in guide","Ver en la guía")+'">'+esc(name)+'</button>' : esc(name);
       const detail=previewStats(a,0,"",{...ctx,flags,localize:true,hideBase:true});
       const save=a.save?.ability ? Array.from(typeof a.save.ability==="string"?[a.save.ability]:a.save.ability).join("/").toUpperCase() : "";
-      const effect=[save,detail,activation&&L(...activation)].filter(Boolean).join(" · ");
-      rows.push({focus:originalName(item).includes(focus),nw:[1],cells:[label,esc(price),esc(effect||item.name)]});
+      // 2.93: cost and effect share one column; "Special" activation adds nothing and is left out.
+      const when=activation && a.activation?.type!=="special" ? L(...activation) : "";
+      const effect=[save,detail,when].filter(Boolean).join(" · ");
+      const cost=price ? '<b class="jjk-tt-cost">'+esc(price)+'</b>' : "";
+      rows.push({focus:originalName(item).includes(focus),cells:[label,[cost,esc(effect)].filter(Boolean).join(" ")||"—"]});
     }
-    if (!acts.length) rows.push({cells:[esc(item.name),"—",esc(L("Passive","Pasiva"))]});
+    if (!acts.length) rows.push({cells:[esc(item.name),esc(L("Passive","Pasiva"))]});
   }
   // 2.92: the signature feature (up to four uses) stays open; everything else folds into "All abilities".
-  const head=[L("Ability","Habilidad"),L("Base CE","EM base"),L(...headers[kind])];
+  const head=[L("Ability","Habilidad"),L("CE · ","EM · ")+L(...headers[kind]).toLowerCase()];
   const main=rows.filter(r=>r.focus).slice(0,4);
   const lead=main.length ? main : rows.slice(0,3);
   const extra=notes.length ? '<details class="jjk-tt-ref jjk-tt-profile-notes"><summary><span>'+esc(L("Automation notes","Notas de automatización"))+'</span><span class="jjk-tt-count">'+notes.length+'</span></summary><ul>'+notes.join("")+'</ul></details>' : "";
-  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),head,lead,true,{flat:true})
-    +(rows.length>lead.length ? table(L("All abilities","Todas las habilidades"),head,rows,true,{key:"ref:"+tech+":all"}) : "")+extra;
+  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),head,lead,false,{flat:true})
+    +(rows.length>lead.length ? table(L("All abilities","Todas las habilidades"),head,rows,false,{key:"ref:"+tech+":all"}) : "")+extra;
 }
 
 /** Tables keyed by technique; "" for a technique without one. */
