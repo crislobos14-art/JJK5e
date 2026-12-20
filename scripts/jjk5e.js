@@ -718,7 +718,8 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const plan = modification != null ? creativityPlanFor(actor, activity, modification, creativity) : null;
   const flags = activity?.item?.flags?.jjk5e;
   const name = baseName(activity?.item);
-  const rct = /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
+  const outputRCT = isRCTOutput(activity);
+  const rct = outputRCT || /^Reverse Cursed Technique(?: \(Healing Pool\)| Output)?$/.test(name);
   const positive = rct || flags?.reversal === true;
   const positivePool = hasReverseEnergyPact(actor);
   const innateTechnique = !!flags?.technique;
@@ -776,7 +777,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (scaling > 0 && flags?.laserLightScaling && step &&
       (!actor || !laserLightDicePerCE(techniqueLevel(actor) || characterLevel(actor)) || scaling > Math.max(0, ceMod(actor)))) ||
     (actor && activity.id === VOLCANO_CREATE && volcanoesLeft(actor) + 1 + scaling > Math.max(1, ceMod(actor))) ||
-    (actor && (name === "Reverse Cursed Technique (Healing Pool)" || isRCTOutput(activity)) &&
+    (actor && (name === "Reverse Cursed Technique (Healing Pool)" || outputRCT) &&
       1 + scaling > Math.max(1, ceMod(actor))));
   const blocked = (modification != null && !plan) || invalidUsage || (maximumMode && !maximum) || !Number.isFinite(cost) ? "invalid" :
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
@@ -26313,7 +26314,10 @@ Hooks.on("dnd5e.preRollDamageV2", (config) => {
     const style = fightingStyleLevels(featureNames(actor));
     const mode = String(config.attackMode ?? "");
     const melee = activity.attack?.type?.value === "melee";
-    const twoHanded = mode === "twoHanded" || (item.system?.properties?.has?.("two") && !mode.endsWith("offhand"));
+    const props = item.system?.properties;
+    const has = key => props?.has?.(key) ?? (Array.isArray(props) && props.includes(key));
+    const twoHanded = !mode.endsWith("offhand") && (has("two") ||
+      (mode === "twoHanded" && (has("ver") || item.system?.isVersatile)));
     const base = config.rolls[0];
     if (style.greatWeapon && melee && twoHanded && Array.isArray(base?.parts)) base.parts = greatWeaponParts(base.parts, style.greatWeapon);
     if (style.twoWeapon !== null && mode.endsWith("offhand") && Array.isArray(base?.parts)) base.parts = twoWeaponParts(base.parts, style.twoWeapon);
@@ -26326,17 +26330,37 @@ Hooks.once("ready", () => {
     try {
       const actor = workflow?.actor;
       if (!actor?.items?.some(i => i.flags?.jjk5e && baseName(i) === "Grappler" && i.type === "feat" && i.system?.type?.value !== "class")) return;
-      const targets = [...(workflow?.targets ?? [])].map(t => t?.actor ?? t?.document?.actor).filter(Boolean);
-      if (targets.length && targets.every(target => target.statuses?.has?.("grappled"))) workflow.advantage = true;
+      const targets = [...(workflow?.targets ?? [])].map(t => t?.actor ?? t?.document?.actor);
+      // El estado por sí solo no identifica quién mantiene el agarre.
+      const held = target => target?.statuses?.has?.("grappled") &&
+        [...(target.appliedEffects ?? target.effects ?? [])].some(effect =>
+          !effect.disabled && !effect.isSuppressed && effect.statuses?.has?.("grappled") &&
+          (effect.origin === actor.uuid || effect.origin?.startsWith(actor.uuid + ".Item.")));
+      if (actor.uuid && targets.length && targets.every(held)) workflow.advantage = true;
     } catch (err) { reportError("grappler", err); }
   });
-  // Tunnel Fighter: con la postura, el ataque de oportunidad no gasta la reacción.
-  Hooks.on("midi-qol.RollComplete", workflow => {
+  // Tunnel Fighter: Midi también registra ataques fuera de turno que sí consumen la reacción.
+  const candidates = new WeakMap();
+  Hooks.on("midi-qol.preItemRollV2", ({ workflow } = {}) => {
+    const actor = workflow?.actor;
+    if (!actor?.isOwner || !actor.flags?.jjk5e?.tunnelStance || !game.combat?.started ||
+        !game.combat.combatant?.actor || game.combat.combatant.actor.uuid === actor.uuid ||
+        workflow.activity?.attack?.type?.value !== "melee" || workflow.activity?.activation?.type === "reaction" ||
+        typeof globalThis.MidiQOL?.hasUsedReaction !== "function" || midiReactionUsed261(actor)) return;
+    candidates.set(workflow, reactionTurnKey());
+  });
+  Hooks.on("midi-qol.RollComplete", async workflow => {
     try {
-      const actor = workflow?.actor;
-      if (!actor?.isOwner || !actor.flags?.jjk5e?.tunnelStance || game.combat?.combatant?.actor === actor) return;
-      if (workflow.activity?.activation?.type === "reaction" || !workflow.attackRoll) return;
-      if (typeof MidiQOL?.removeReactionUsed === "function") MidiQOL.removeReactionUsed(actor)?.catch?.(err => reportError("tunnel fighter", err));
+      const actor = workflow?.actor, turn = candidates.get(workflow);
+      candidates.delete(workflow);
+      if (!turn || !workflow.attackRoll || typeof globalThis.MidiQOL?.removeReactionUsed !== "function") return;
+      const valid = () => actor?.isOwner && actor.flags?.jjk5e?.tunnelStance && turn === reactionTurnKey() &&
+        MidiQOL.hasUsedReaction(actor) === true;
+      if (valid() && await confirmDialog("Tunnel Fighter", qol(
+        "<p>Was this an opportunity attack? Restore the reaction only for an opportunity attack.</p>",
+        "<p>¿Fue un ataque de oportunidad? Solo en ese caso se recupera la reacción.</p>")) && valid()) {
+        await MidiQOL.removeReactionUsed(actor);
+      }
     } catch (err) { reportError("tunnel fighter", err); }
   });
 });
