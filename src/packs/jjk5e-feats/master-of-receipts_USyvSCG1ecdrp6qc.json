@@ -37,9 +37,9 @@
    "forTechniques": [
     "Contractual Recreation"
    ],
-   "rev": "66a511e467",
+   "rev": "2820987615",
    "automationNotes": "Materializing from a receipt costs half the CE (rounded up). Contractual Control creations last a number of uses equal to your proficiency bonus (track them by hand).",
-   "automation": "automated"
+   "automation": "partial"
   }
  },
  "folder": "UU2pjYTH69wH4knu",

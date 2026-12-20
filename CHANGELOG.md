@@ -1,4 +1,14 @@
 # Changelog
+## 3.13.0 - Auditoría de estabilización
+
+- Se contrastaron con V.6, Creeps and Curses V.3.1 y CT Reversals los dados, el escalado, las áreas y el daño en salvaciones superadas de todo el compendio, y las 77 expansiones de dominio. No hubo discrepancias. El detalle y la matriz de las 81 técnicas están en `docs/auditoria-3-13.md`.
+- Revisión individual de Vengeful Spirit Manipulation, Dark and Light, Star Rage, Blood Manipulation (Convergence), RCT y los antidominios. Las mecánicas coinciden con el manual.
+- Clasificación corregida: ocho rasgos decían estar automatizados y dejaban una parte a mano. Ahora son parciales: Claws Modifications, Ultimate Claws, Flower Field, Pain Killer, Critical Focus, Master of Receipts, Focus y Enhanced Creativity.
+- Partial Manifestation explica lo que el módulo ya hace: cuenta las garras por turno, cobra solo la primera y las bloquea con el espíritu manifestado.
+- Skill Theft (manual) e Insect Storage (parcial) declaran su estado con notas del manual.
+- Pruebas nuevas impiden un rasgo «automated» con partes a mano, un rasgo de técnica sin estado y una salvación que no aplique la mitad indicada en el texto.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.12.1 - Correcciones de técnicas, RCT y Simple Domain
 
 - Se vuelven a comprobar el nivel y los rasgos al pagar una actividad. Proyección evita cobrar dos veces el mantenimiento del turno.
