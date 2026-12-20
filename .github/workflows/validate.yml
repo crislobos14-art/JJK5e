@@ -30,6 +30,7 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts jsdom@26.1.0
           node tools/check-spellbook-dom.mjs
+          node tools/check-monitor-dom.mjs
       - name: Activity data matches the manual text (CE, dice, saves)
         run: node tools/check-description-numbers.mjs
       - name: Pure rules regression tests (includes the full activity and domain smoke runs)
@@ -52,6 +53,8 @@ jobs:
             for(const name of fs.readdirSync("lang").filter(x=>x.endsWith(".json")))JSON.parse(fs.readFileSync("lang/"+name));
             console.log("All JSON parsed");
           '
+      - name: Revisar progresión, técnicas, efectos, EM y tablas
+        run: node tools/audit-content.mjs
       - name: Audit all innate spells against their source files
         run: node tools/audit-techniques.mjs --check
       - name: Static checks of compendium activities and effects

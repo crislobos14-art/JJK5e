@@ -981,3 +981,11 @@
 :is(.jjk-sealed-sheet,.jjk-sealed-surface):is([data-jjk-motion=off],[data-jjk-motion=performance]) :is(.jjk-tt,.jjk-actor-workspace) * {
   transition:none !important; animation:none !important;
 }
+
+/* 2.98 · Mantener el foco visible incluso en fichas estrechas. */
+.jjk-actor-workspace :is(input,select,button):focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:2px;
+}
+.jjk-actor-workspace .jjk-find-count { margin-inline-start:auto; font-variant-numeric:tabular-nums; }
+.jjk-actor-workspace .jjk-workspace-tools button { max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; min-height:26px; }

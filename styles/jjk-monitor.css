@@ -1,0 +1,11 @@
+.jjk-watch {overflow:auto;min-height:0;height:100%;padding:6px;overflow-wrap:anywhere}
+.jjk-watch nav,.jjk-watch header,.jjk-watch-nav {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.jjk-watch button,.jjk-watch-nav button {width:auto;max-width:100%;height:auto;min-height:28px;white-space:normal}
+.jjk-watch button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:1px}
+.jjk-watch details {margin:8px 0}
+.jjk-watch summary {cursor:pointer}
+.jjk-watch-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px;align-items:start}
+.jjk-watch article {border:1px solid #88778988;border-radius:6px;padding:10px;display:grid;gap:5px;min-width:0}
+.jjk-watch article.jjk-watch-alert {border-inline-start:4px solid #d07848}
+.jjk-watch article strong {overflow-wrap:anywhere}
+.jjk-watch button:focus-visible,.jjk-watch-nav button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
