@@ -124,7 +124,9 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  assert.equal(enhanceActorWorkspace(app, root, true), true);
  assert.deepEqual(root.children, [header, body]);
  assert.equal(body.children[1], nativeTab);
- assert.equal(view().children[0].children.length, 10);
+ assert.deepEqual(view().children[0].children.map(b=>b.dataset.section),
+  ["native","combat","technique","progression","body","inventory","vows","summon","domain","effects","search"]);
+ assert.equal(section("search").textContent,"Buscar");
  assert.equal(view().children.length, 1, "a new actor opens with native content first");
  assert.equal(document.activeElement, nativeTab, "mounting preserves native focus");
  await click(section("inventory"));
@@ -158,7 +160,8 @@ test("JJK tools mount once in the native tab body and restore the actor's view w
  assert.equal(body.children[1], nativeTab);
  const npc = new SealedSheet({ ...actor, uuid: "Actor.npc", type: "npc" });
  enhanceActorWorkspace(npc, root, true);
- assert.equal(view().children[0].children.length, 8);
+ assert.deepEqual(view().children[0].children.map(b=>b.dataset.section),
+  ["native","combat","traits","effects","summon","body","inventory","domain","search"]);
  assert.equal(section("technique"), null);
  assert.equal(section("native").attributes.get("aria-pressed"), "true");
  const nativeInventory = new Element("ol");
