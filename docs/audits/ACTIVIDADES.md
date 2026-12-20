@@ -63,10 +63,10 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | 63ed90443e30 |
 | Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | cca59ec75b94 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 3dc3bb00c326 |
-| Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 97ded44be34b |
+| Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 94de4e701f30 |
 | Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 8233c87e07e4 |
-| Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 67cf99d07d21 |
-| Ratio | 3 | 4 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 1 | slash | acc551f36d49 |
+| Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 5b6fb34ab6ab |
+| Ratio | 3 | 4 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 1 | slash | 60e884b8b3b6 |
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 556f02ef6d3a |
 | Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | b4cd2d8f9e2c |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | cc009539242f |

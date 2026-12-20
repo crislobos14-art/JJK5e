@@ -65,3 +65,15 @@ Las cifras coinciden con el manual. Se comprobaron a mano el alcance de Missile 
 3. **Lista de excepciones de cifras.** Se retira la excepción de la salvación de DES de Stronger Explosions, que ya no existe.
 
 Lightning Body sigue como parcial: su efecto suma `@jjk.cemod` a la iniciativa, pero falta confirmar en Foundry que dnd5e resuelve ese dato en el bono de iniciativa.
+
+## Tanda 6 (7 técnicas)
+
+New Shadow Style, Pachinko Fever, Pain Killer, Paralyzing Gaze, Prayer Song, Puppet Manipulation y Ratio.
+
+Las cifras coinciden con el manual. Se comprobaron a mano los PG temporales de Pain Killer (mod. de EM + nivel), el alcance de Practiced Hands (5, 10 y 15 pies), los PG de los ojos de Paralyzing Gaze (1/3 y, a nivel 11, 1/2), las tablas de Prayer y Crescendo, y los dados de expectativas de Idle Death Gamble.
+
+### Errores corregidos
+
+1. **Pain Breaker.** Decía estar automatizado, pero solo aplica la pericia en Medicina. Quitar una condición y estabilizar no lo hace ningún código. Pasa a parcial, con una nota que lo explica.
+2. **Caesura.** Decía estar automatizado, pero el botón solo gasta la reacción. Pasa a parcial, con una nota: la criatura repite la tirada en la mesa.
+3. **Clasificación.** Evening Moon Sword Drawing (usar el dado del arma), Ratio (repetir el daño como crítico), Collapse (marcar el terreno difícil) y Ultimate Mechamaru (construir el títere como actor) pasan a parciales. La prueba reconoce esas formas.

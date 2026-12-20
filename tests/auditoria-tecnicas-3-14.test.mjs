@@ -77,3 +77,11 @@ test("3.15 · Blind Luck básico reduce Xd4 sin bono; la reacción usa d6 y el d
   assert.equal(base.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d4");
   assert.equal(reaction.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d6 + 2 * @prof");
 });
+
+test("3.15 · Pain Breaker y Caesura explican lo que queda a la mesa", () => {
+  for (const name of ["Pain Breaker", "Caesura"]) {
+    const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
+    assert.equal(flags.automation, "partial", name);
+    assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
+  }
+});

@@ -156,8 +156,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automationNotes": "Uses the equipped attack for the critical component plus 3d10. Check custom attack formulas and mark the area as difficult terrain.",
-   "automation": "automated",
-   "rev": "69a03c1043"
+   "automation": "partial",
+   "rev": "cd14085ed2"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",

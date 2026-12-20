@@ -92,13 +92,14 @@
    "technique": "Prayer Song",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "3261e19933",
+   "automation": "partial",
+   "rev": "1474498e0f",
    "needsEffect": {
     "names": [
      "Prayer"
     ]
-   }
+   },
+   "automationNotes": "The activity spends your reaction while you are dancing (Prayer active). The chosen creature rerolls the attack roll, damage roll or saving throw at the table and uses the new result."
   }
  },
  "folder": "LeKt9DxatfKKBe3c",

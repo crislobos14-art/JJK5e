@@ -530,6 +530,8 @@ export const NOTES_ES = Object.freeze({
   "dbfb1c6a": "PG temporales iguales a lo que curaría tu Técnica Maldita Inversa con la EM gastada (10 PG por EM, o la tasa de Support Specialist). La inmunidad al daño de extremidades, la ventaja contra efectos que alteran la forma y la protección de objetos se resuelven en la mesa.",
   "0a7237a4": "La actividad cobra 1 EM durante un descanso largo. Aplica el cambio de cuerpo en la ficha con el DJ: las puntuaciones del cuerpo salvo Inteligencia, Sabiduría y Carisma, sus rasgos raciales y sus rasgos de energía maldita. Otros pueden notarlo con una prueba de Perspicacia CD 30.",
   "8529f644": "Las explosiones se amplían 5 pies y hacen el triple de daño a objetos. Cuando una criatura falla la salvación de Destreza de una explosión, usa sobre ella la actividad de secuelas: ensordecida (y cegada desde el nivel 18), con una salvación de Constitución al inicio de cada uno de sus turnos para terminarlo.",
+  "151b2c97": "Se aplica la pericia en Medicina. Cuando uses Pain Killer sobre una criatura, quítale una condición a tu elección y estabilízala si está haciendo salvaciones contra la muerte.",
+  "2e82fdcd": "La actividad gasta tu reacción mientras bailas (Prayer activo). La criatura elegida repite en la mesa la tirada de ataque, de daño o de salvación y usa el nuevo resultado.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

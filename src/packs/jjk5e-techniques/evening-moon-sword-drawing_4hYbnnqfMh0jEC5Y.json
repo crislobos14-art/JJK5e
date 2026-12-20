@@ -174,8 +174,8 @@
     "chqpgCFu0whYbncy": 1
    },
    "automationNotes": "Once per round per creature. Die shown as d8: use your weapon's.",
-   "automation": "automated",
-   "rev": "78e356e441",
+   "automation": "partial",
+   "rev": "c054f3b9f2",
    "needsEffect": {
     "names": [
      "Simple Domain"
