@@ -57,6 +57,8 @@ test("Dark and Light · Light Beam requiere Hyperspeed y nivel 6",async()=>{
  for(const has of [false,true]){
   const {actor,j,act}=await setup("Light Constructs",...(has?["Hyperspeed"]:[]));
   const a=act("Light Constructs","LightBeamAct0001");
+  assert.equal(j.combatInteractionActivity(actor,a).allowed,false,"sin constructo");
+  actor.effects.set("light",{name:"Light Construct"});
   for(const level of [5,6,8]){
    actor.system.details.level=level;
    assert.equal(j.combatInteractionActivity(actor,a).allowed,has&&level>=6);

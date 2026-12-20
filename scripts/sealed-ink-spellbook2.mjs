@@ -9,6 +9,16 @@ export const RECENT_LIMIT = 6;
 
 /** Engine gate → icon. The text lives in lang/*.json (JJK5E.SealedInk2.Reason.<key> and .<key>Detail). */
 export const REASONS = Object.freeze({
+  rct: "fa-solid fa-heart-pulse",
+  pending: "fa-solid fa-clock",
+  incapacitated: "fa-solid fa-bed",
+  burnout: "fa-solid fa-fire-flame-curved",
+  amplification: "fa-solid fa-shield",
+  followUp: "fa-solid fa-link",
+  turnLimit: "fa-solid fa-hourglass-end",
+  invalid: "fa-solid fa-sliders",
+  vow: "fa-solid fa-handshake",
+  restriction: "fa-solid fa-ban",
   energy: "fa-solid fa-battery-empty",
   actionUsed: "fa-solid fa-hourglass-end",
   reactionUsed: "fa-solid fa-rotate-left",
