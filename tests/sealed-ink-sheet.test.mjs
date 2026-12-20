@@ -207,3 +207,20 @@ test("storage items are found by name when they are world or translated copies",
   const items = [{ name: "Cursed Inventory (3 PP)", uuid: "Actor.A.Item.1" }, { name: "Batería maldita", flags: { jjk5e: { originalName: "Cursed Battery" } }, uuid: "Actor.A.Item.2" }, { name: "Sword", uuid: "Actor.A.Item.3" }];
   assert.equal(fn({ items }).length, 2);
 });
+
+test("2.95 | Sealed Ink omite cambios de carpeta y libera observadores al desconectar la ficha", () => {
+  const calls = [];
+  const app = {};
+  const live = new Map([[app, {isConnected: false}]]);
+  const extract = name => source.match(new RegExp("function " + name + "\\([\\s\\S]*?\\n}"))[0];
+  const scope = { live, linkChanges: new Set(), sheetQueued: false, combatPending: false,
+    queueMicrotask: fn => fn(), stopWatch: () => calls.push("watch"),
+    stopParticles: () => calls.push("particles"), releaseSpellTab: () => calls.push("tab") };
+  const update = runInNewContext(["refreshActorSheet", "refreshLinks", "refreshCombat", "scheduleSheets", "close"]
+    .map(extract).join("\n") + "\nrefreshActorSheet", scope);
+  update({}, {folder:"F", sort:1});
+  assert.equal(live.size, 1);
+  update({}, {folder:"F", system:{attributes:{hp:{value:5}}}});
+  assert.equal(live.size, 0);
+  assert.deepEqual(calls, ["watch", "tab", "particles"]);
+});

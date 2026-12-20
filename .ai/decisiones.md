@@ -396,3 +396,15 @@ Los nombres en español de las actividades de técnica están en `scripts/jjk-te
 ### 2.94.0 · Notas de automatización en español
 
 Las notas de automatización de las técnicas en español están en `scripts/jjk5e-technique-notes.mjs`, indexadas por un hash FNV-1a del texto inglés. Así las copias de un objeto en el mundo (con otro id) encuentran su traducción, y si cambia una nota inglesa se muestra en inglés hasta actualizarla; `tools/ui-qa/technique-tables.mjs` lo detecta en CI. El archivo lleva el prefijo `jjk5e-` porque `scripts/jjk5e.js` lo importa y el arnés de pruebas solo integra módulos con ese prefijo. Las notas de rasgos de clase y de dotes siguen pendientes de traducción.
+
+## Rendimiento e integraciones · 2.95.0 y 2.96.0
+
+Solo se omiten avisos exclusivos de carpeta, orden y metadatos en las fichas Sealed Ink, las ventanas de técnica y el puente BG3. Los campos desconocidos siguen provocando actualización. Las fichas desconectadas liberan también el observador de Hechizos.
+
+La exclusión de consumo se limita a la misma configuración y clave de actividad después de la preparación nativa. Se mantienen los usos independientes y las actividades hijas. Midi comparte solo solicitudes simultáneas del mismo flujo, contexto y tarjeta. El siguiente aviso puede reintentar. Los barridos locales de efectos se serializan y vuelven a consultar la autoridad del GM y la delegación a DAE o Times Up.
+
+## 2.97.0 y 2.98.0 · Auditoría y búsqueda
+El auditor trabaja sobre los documentos de juego agregados de data, excluye diarios y complementa los controles de src/packs y de cifras del manual. No deduce reglas nuevas. La búsqueda se construye solo al abrir Buscar y se limita a los objetos del actor. Las notas en español conservan la clave del texto en inglés y el idioma de reserva. CI comprueba que las cifras no cambien.
+
+## 2.99.0 y 3.0.0 · Supervisión y revisión de fichas
+Se abre desde el diagnóstico del DJ y se carga bajo demanda. El monitor lee el estado de combate del motor y no reconstruye las reglas. Libera sus hooks al cerrar. Las fichas sintéticas se distinguen por UUID. El análisis de actualización es de solo lectura y solo consulta la API existente. La revisión por actor se delega a updateAutomation con prompt y allowUndo desactivado para que un informe obsoleto nunca abra una reversión. Deshacer permanece en el tablero. No hay conversión masiva de referencias locales ni cambios en las reglas de la mesa.

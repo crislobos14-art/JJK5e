@@ -109,11 +109,65 @@ function typeLabel(type){
  const key=globalThis.CONFIG?.Item?.typeLabels?.[type]??"TYPES.Item."+type;
  return type&&game.i18n?.has?.(key)?game.i18n.localize(key):(type??"");
 }
+// Un índice por vista. La búsqueda no carga compendios ni ejecuta actividades.
+export function sheetIndex(actor) {
+ return docs(actor.items).filter(item=>!item.isHidden).map(item=>{
+  const acts=item.system?.activities;
+  const names=(typeof acts?.values==="function"?[...acts.values()]:Object.values(acts??{})).filter(a=>!a.isHidden).map(a=>a.name).filter(Boolean);
+  const f=item.flags?.jjk5e;
+  const words=[item.name,typeLabel(item.type),f?.originalName,f?.technique,f?.techniqueRoot,
+   f?.reversal?"reversal inversión":"",...names].filter(Boolean);
+  return {id:item.id,name:item.name,type:item.type,text:searchKey(words.join(" "))};
+ });
+}
+export function matchingEntries(index,query){
+ const words=searchKey(query).split(/\s+/).filter(Boolean);
+ return index.filter(row=>words.every(word=>row.text.includes(word)));
+}
+function searchStatus(){
+ const status=el("small","jjk-workspace-muted jjk-find-count");
+ status.setAttribute("role","status");
+ status.setAttribute("aria-atomic","true");
+ return status;
+}
+function clearOnEscape(input,clear){
+ input.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||event.isComposing||!input.value)return;
+  event.preventDefault();
+  event.stopPropagation();
+  clear();
+ });
+}
+function drawSheetSearch(target,app,actor,s,index){
+ const tools=el("div","jjk-workspace-tools"), input=el("input",""), status=searchStatus();
+ const results=el("div","jjk-workspace-list");
+ input.type="search";
+ input.placeholder=tr("Name, activity or technique","Nombre, actividad o técnica");
+ input.setAttribute("aria-label",tr("Search this sheet","Buscar en esta ficha"));
+ input.value=s.sheetQuery??"";
+ const clear=()=>{s.sheetQuery=input.value="";paint();input.focus();};
+ const reset=button(tr("Clear","Limpiar"),clear);
+ function paint(){
+  s.sheetQuery=input.value;
+  const matches=matchingEntries(index,input.value);
+  reset.disabled=!input.value;
+  status.textContent=tr("Matches","Resultados")+" · "+matches.length+" / "+index.length;
+  results.replaceChildren();
+  drawItems(results,app,actor,matches);
+ }
+ clearOnEscape(input,clear);
+ input.addEventListener("input",paint);
+ tools.append(input,reset,status);
+ target.append(tools,results);
+ paint();
+}
 function drawItems(target,app,actor,items,addActions){
  if(!items.length)target.append(el("p","jjk-workspace-muted",tr("No entries.","Sin entradas.")));
  for(const item of items){
   const row=el("div","jjk-workspace-entry");
-  row.append(el("span","",item.name),el("small","",typeLabel(item.type)),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id)));
+  const inspect=button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",item.id));
+  inspect.setAttribute("aria-label",inspect.textContent+" · "+item.name);
+  row.append(el("span","",item.name),el("small","",typeLabel(item.type)),inspect);
   addActions?.(row, item);
   target.append(row);
  }
@@ -385,7 +439,7 @@ function makeSpellRow(app, actor, row, { parts, labels, types }) {
     return used;
    }));
   run.disabled = !row.allowed;
-  run.classList.add("jjk-si-use");
+  run.setAttribute("aria-label",run.textContent+" · "+row.itemName+" · "+row.name);run.classList.add("jjk-si-use");
   run.setAttribute("aria-label", run.textContent + " · " + titleText + (why ? " · " + why.label : ""));
   if (why) run.title = why.detail;
   actions.append(run);
@@ -767,13 +821,20 @@ function drawActivities(target,app,actor,s,rows,onlyTechniques=false){
  const favorites=button(tr("Favorites only","Solo favoritos"),()=>{
   s.onlyFavorites=!s.onlyFavorites;favorites.setAttribute("aria-pressed",String(s.onlyFavorites));paint();
  });
- favorites.setAttribute("aria-pressed",String(!!s.onlyFavorites));controls.append(search,filter,favorites);target.append(controls,list);
+ favorites.setAttribute("aria-pressed",String(!!s.onlyFavorites));const status=searchStatus();
+ const reset=button(tr("Reset filters","Limpiar filtros"),()=>{
+  s.query=search.value="";s.kind=filter.value="all";s.onlyFavorites=false;
+  favorites.setAttribute("aria-pressed","false");paint();search.focus();
+ });
+ clearOnEscape(search,()=>{s.query=search.value="";paint();});
+ controls.append(search,filter,favorites,reset,status);target.append(controls,list);
  // Rows belong only to this workspace snapshot. Keep the same controls while typing.
+ const labels=new Map(rows.map(r=>[r,searchKey(r.name+" "+r.itemName)]));
  const controlsByRow=new Map();
  const empty=el("p","jjk-workspace-muted",tr("No matching activities.","Sin actividades coincidentes."));
  let sorted,allKeys,shownKeys,lastOrder;
  function paint(){
-  const q=s.query.trim().toLowerCase();
+  const q=searchKey(s.query);
   const saved=new Set(favoriteKeys());
   if(lastOrder!==s.order || !sorted){
    lastOrder=s.order;
@@ -781,7 +842,9 @@ function drawActivities(target,app,actor,s,rows,onlyTechniques=false){
    allKeys=sorted.map(key);
   }
   const shown=sorted.filter(r=>(!onlyTechniques||techniques.has(r.itemId))&&(!s.onlyFavorites||saved.has(favoriteKey(actor,r)))&&
-    (s.kind==="all"||r.kind===s.kind)&&(!q||(r.name+" "+r.itemName).toLowerCase().includes(q)));
+    (s.kind==="all"||r.kind===s.kind)&&(!q||labels.get(r).includes(q)));
+  reset.disabled=!(s.query||s.kind!=="all"||s.onlyFavorites);
+  status.textContent=tr("Matches","Resultados")+" · "+shown.length;
   shownKeys=shown.map(key);
   const visible=[];
   for(const row of shown){
@@ -810,7 +873,9 @@ function drawActivities(target,app,actor,s,rows,onlyTechniques=false){
    star.setAttribute("aria-pressed",String(selected));star.setAttribute("aria-label",tr("Toggle favorite","Alternar favorito")+" "+row.name);
    // Fixed action columns: rows with and without Use keep their buttons in the same place.
    const actions=el("div","jjk-workspace-actions");
-   actions.append(star,up,down,button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",row.itemId)));
+   const inspect=button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"item",row.itemId));
+   inspect.setAttribute("aria-label",inspect.textContent+" · "+row.itemName+" · "+row.name);
+   actions.append(star,up,down,inspect);
    if(row.direct&&row.allowed){const run=button(tr("Use","Usar"),event=>ownerAction(app,actor.uuid,a=>useCombatActivity(a,api(),row,{event})));run.classList.add("jjk-si-use");actions.append(run);}
    line.append(actions);
    if(!row.allowed){
@@ -869,6 +934,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
  const s=getState(app,actor);
  const tabs=actor.type==="npc"?[["combat",tr("Actions","Acciones")],["traits",tr("Traits","Rasgos")],["effects",tr("Effects","Efectos")],["summon",tr("Link / storage","Vínculo / almacén")],["body",tr("Body","Cuerpo")],["inventory",tr("Inventory","Inventario")],["domain",tr("Domain","Dominio")]]:
     [["combat",tr("Combat","Combate")],["technique",tr("Technique","Técnica")],["progression",tr("Progression","Progresión")],["body",tr("Body & soul","Cuerpo y alma")],["inventory",tr("Inventory","Inventario")],["vows",tr("Vows","Votos")],["summon",tr("Summons","Invocaciones")],["domain",tr("Domain","Dominio")],["effects",tr("Effects","Efectos")]];
+ tabs.push(["search",tr("Search","Buscar")]);
  if(!tabs.some(([id])=>id===s.tab))s.tab=null;
  // In the JJK tab there is no "native" view to show: the rail holds the native tabs. Show the first section.
  const shown=s.tab??(inTab?tabs[0][0]:null);
@@ -876,7 +942,8 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
  const links=shown==="summon"?linkedEntities(actor,canvas?.scene?.tokens,game.user).map(t=>[t.id,t.name,t.actor?.isOwner]):[];
  const list=shown==="combat"||shown==="technique"?combatRows(actor,engine):null;
  const output=shown==="combat"?engine.outputStatus?.(actor):null;
- const signature=JSON.stringify([actor.uuid,inTab,shown,m,list,shown==="combat"?engine.ceHistory?.(actor):null,output,links,game.user.isGM]);
+ const index=shown==="search"?sheetIndex(actor):null;
+ const signature=JSON.stringify([actor.uuid,inTab,shown,m,list,index,shown==="combat"?engine.ceHistory?.(actor):null,output,links,game.user.isGM]);
  const sameApp=workspaceOwners.get(old)===app;
  if(sameApp&&old?.parentElement===host&&old.dataset.signature===signature)return true;
  const focused=document.activeElement;
@@ -952,6 +1019,7 @@ export function enhanceActorWorkspace(app,root,active,resources=()=>[]){
    if(m.ce!==null)drawEnergyHistory(content,app,actor,s);
   }
   else if(shown==="technique"){addCommands(content,app,actor.uuid,[[tr("Choose technique","Elegir técnica"),"chooseTechnique"],[tr("Sync technique","Sincronizar técnica"),"syncTechniqueNow"],["Reversals","openReversals"],...(game.user?.isGM ? [[tr("Grant from compendium (GM)","Conceder desde compendio (DJ)"),"openGMGrant"]] : [])]);drawActivities(content,app,actor,s,list,true);drawItems(content,app,actor,m.items.filter(i=>i.technique));}
+  else if(shown==="search")drawSheetSearch(content,app,actor,s,index);
   else if(shown==="traits")drawItems(content,app,actor,m.items.filter(i=>i.type==="feat"||i.technique));
   else if(shown==="effects"){for(const e of m.effects){const row=el("div","jjk-workspace-entry");row.append(el("span","",e.name),button(tr("Inspect","Consultar"),()=>openDocument(app,actor.uuid,"effect",e.id)));content.append(row);}if(!m.effects.length)content.append(el("p","jjk-workspace-muted",tr("No active effects.","Sin efectos activos.")));}
   else if(shown==="progression"){

@@ -72,14 +72,17 @@ test("Sheet link and combat events share one frame and skip closed sheets",()=>{
   const ctx={live,ROOT:"sheet",nativeActor:app=>app.actor,linksAffectedBy:(actor,doc)=>doc.uuid===actor.uuid,
     requestAnimationFrame:fn=>frames.push(fn),resourceItems:[],renderLinks:()=>calls.push("links"),
     enhanceNativeSpellbook:()=>calls.push("spells"),enhanceActorWorkspace:()=>calls.push("workspace"),
-    stopWatch(){},stopParticles(){},console};
-  vm.runInNewContext(source.slice(start,end),ctx);
+    stopWatch(){},stopParticles(){},releaseSpellTab:sheet=>released.push(sheet),console};
+  const released=[];
+  const closeSheet=source.match(/function close\(app\) \{[\s\S]*?\n\}/)[0];
+  vm.runInNewContext(source.slice(start,end)+"\n"+closeSheet,ctx);
   for(let i=0;i<25;i++){ctx.refreshLinks(app.actor);ctx.refreshCombat();}
   assert.equal(frames.length,1);
   frames.shift()();
   assert.deepEqual(calls,["links","spells","workspace"]);
   ctx.refreshCombat();root.isConnected=false;frames.shift()();
   assert.equal(live.size,0);
+  assert.deepEqual(released,[app]);
   assert.equal(calls.length,3);
 });
 

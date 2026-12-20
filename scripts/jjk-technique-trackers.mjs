@@ -720,7 +720,13 @@ export function openTrackerWindow(actor, trackerId, { auto = false, locate = nul
 }
 // One pass over the currently open windows per burst, even in large combats.
 // Resolve the latest synthetic actor by token UUID, never by base actor ID.
-const refreshBatch = new Map();
+// Solo ignoramos cambios de organización. Un dato desconocido puede afectar una técnica.
+const directoryFields = new Set(["_id", "_stats", "folder", "sort"]);
+function directoryOnly(changes) {
+  const keys = Object.keys(changes ?? {});
+  return keys.length > 0 && keys.every(key => directoryFields.has(key));
+}
+let refreshBatch = new Map();
 let flushTimer = null;
 function refreshWindows(actor, panel = false) {
   if (!actor || (!TrackerWindow && !panel)) return;
@@ -730,8 +736,8 @@ function refreshWindows(actor, panel = false) {
 }
 function flushWindows() {
   flushTimer = null;
-  const changed = new Map(refreshBatch);
-  refreshBatch.clear();
+  const changed = refreshBatch;
+  refreshBatch = new Map();
   const summoners = new Set();
   for (const {actor} of changed.values()) {
     const owner = actor.flags?.jjk5e?.summon?.summonerUuid ?? actor.token?.flags?.jjk5e?.summon?.summonerUuid;
@@ -1436,12 +1442,15 @@ Hooks.once("ready", () => {
   if (midiOn()) Hooks.on("midi-qol.AttackRollComplete", (workflow) => { onMidiAttack(workflow).catch(() => null); });
   // The JJK panel shows these trackers: redraw it when they change.
   onHook("updateActor", (actor, changes) => {
-    refreshWindows(actor);
-    const expectation = defOf(actor, "expectation");
-    if (expectation && foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}.expectation`) && readState(actor, expectation).value > 0 &&
-      popupWanted(actor)) openTrackerWindow(actor, "expectation", { auto: true });
-    if (!foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}`)) return;
+    if (directoryOnly(changes)) return;
+    const trackerChanged = foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}`);
+    refreshWindows(actor, trackerChanged);
+    if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}.expectation`)) {
+      const expectation = defOf(actor, "expectation");
+      if (expectation && readState(actor, expectation).value > 0 && popupWanted(actor))
+        openTrackerWindow(actor, "expectation", { auto: true });
+    }
+    if (!trackerChanged) return;
     if (foundry.utils.hasProperty(changes, `flags.${ID}.${FLAG}.beat`) && writer(actor)) syncBeat(actor).catch((err) => console.warn(`${ID} | prayer`, err));
-    refreshWindows(actor, true);
   });
 });
