@@ -24,7 +24,7 @@
    "sXxNojVtrJCS1fA0": {
     "_id": "sXxNojVtrJCS1fA0",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: attackers at disadvantage",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -42,8 +42,61 @@
     },
     "target": {},
     "duration": {
+     "units": "round",
+     "value": "1"
+    },
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "cUzRlsNqMeei2L4h"
+     }
+    ]
+   },
+   "GnJyHUPaCxEJJxhJ": {
+    "_id": "GnJyHUPaCxEJJxhJ",
+    "type": "utility",
+    "name": "Advantage on a saving throw",
+    "sort": 100000,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "Once per round"
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "activityUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "uses": {
+     "spent": 0,
+     "max": "1",
+     "recovery": [
+      {
+       "period": "turnStart",
+       "type": "recoverAll"
+      }
+     ]
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {},
+    "duration": {
      "units": "inst"
     },
+    "effects": [
+     {
+      "_id": "b4OmLJfZCqOloJgO"
+     }
+    ],
     "useConditionText": "false"
    }
   }
@@ -60,9 +113,75 @@
    },
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "e456a0958b"
+   "rev": "b8a6f0653d",
+   "automation": "automated"
   }
  },
  "folder": "ybhWCA27cbgjKLpN",
- "_key": "!items!1YbxYdixyaLzXZkZ"
+ "_key": "!items!1YbxYdixyaLzXZkZ",
+ "effects": [
+  {
+   "_id": "cUzRlsNqMeei2L4h",
+   "name": "Major Precognition · attackers at disadvantage",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.grants.disadvantage.attack.all",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1,
+    "turns": 0
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
+    },
+    "jjk5e": {
+     "bodyReaction": "majorPrecog"
+    }
+   },
+   "_key": "!items.effects!1YbxYdixyaLzXZkZ.cUzRlsNqMeei2L4h"
+  },
+  {
+   "_id": "b4OmLJfZCqOloJgO",
+   "name": "Major Precognition · advantage on a save",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.ability.save.all",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1,
+    "turns": 0
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "isSave",
+      "turnStart"
+     ]
+    },
+    "jjk5e": {
+     "bodyReaction": "majorPrecogSave"
+    }
+   },
+   "_key": "!items.effects!1YbxYdixyaLzXZkZ.b4OmLJfZCqOloJgO"
+  }
+ ]
 }

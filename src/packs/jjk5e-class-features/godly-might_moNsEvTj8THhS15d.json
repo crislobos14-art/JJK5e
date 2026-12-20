@@ -36,9 +36,43 @@
    },
    "bodyCost": 1,
    "bodyCategory": "str",
-   "rev": "5b00ac65d5"
+   "rev": "4816a9f08f",
+   "automation": "automated"
   }
  },
  "folder": "fG9dHqhvzewoqwrt",
- "_key": "!items!moNsEvTj8THhS15d"
+ "_key": "!items!moNsEvTj8THhS15d",
+ "effects": [
+  {
+   "_id": "efgLi1YeykYaQjcJ",
+   "name": "Godly Might",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.jjk5e.sizeBonus",
+     "mode": 4,
+     "value": "3",
+     "priority": null
+    },
+    {
+     "key": "system.attributes.encumbrance.multipliers.overall",
+     "mode": 1,
+     "value": "2",
+     "priority": null
+    },
+    {
+     "key": "flags.jjk5e.objectDamageMultiplier",
+     "mode": 4,
+     "value": "2",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!moNsEvTj8THhS15d.efgLi1YeykYaQjcJ"
+  }
+ ]
 }

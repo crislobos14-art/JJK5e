@@ -33,7 +33,8 @@
    },
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "f371dd942f"
+   "rev": "4f10886b6d",
+   "automation": "automated"
   }
  },
  "folder": "ybhWCA27cbgjKLpN",
@@ -45,8 +46,8 @@
    "changes": [
     {
      "key": "system.attributes.senses.ranges.blindsight",
-     "mode": 4,
-     "value": "90",
+     "mode": 2,
+     "value": "60",
      "priority": null
     },
     {

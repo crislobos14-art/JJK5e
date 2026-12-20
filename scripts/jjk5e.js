@@ -18,6 +18,7 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { jjkUI } from "./jjk5e-notify.mjs";
+import { BODY, strengthTechniqueAllowance, martialDieStep, martialDieSteps, jumpMultiplier, reactionAttackRule, unseenAdvantageCleared, destructiveForceTargets, destructiveForceDamage, isStrengthWeaponAttack } from "./jjk5e-body.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
 import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
@@ -3361,6 +3362,8 @@ function missingPrereqs(actor, item, context) {
   // Heavenly Restriction body points & per-category limits
   const cost = Number(item.flags?.jjk5e?.bodyCost) || 0;
   if (cost) {
+    const strengthTechnique = strengthTechniqueBlock(actor, item);
+    if (strengthTechnique) missing.push(strengthTechnique);
     const hr = actor.items.find((i) => i.type === "class" && i.system.identifier === "heavenly-restriction");
     const bonus = actor.items.reduce((tot, i) => tot + (Number(i.flags?.jjk5e?.bodyPointBonus) || 0), 0);
     const budget = (Number(hr?.system.levels) || 0) + bonus;
@@ -26083,3 +26086,198 @@ Hooks.once("init", () => registerBG3Bridge({
   enabled: () => setting("bg3HudBridge") !== false,
   report: reportError
 }));
+
+/* -------------------------------------------- */
+/*  3.5: Body Improvements de Heavenly Restriction */
+/* -------------------------------------------- */
+
+/** Nombres de las mejoras de cuerpo del actor (objetos del módulo con coste de puntos de cuerpo). */
+function bodyNames(actor) {
+  return (actor?.items ?? []).filter(item => item.flags?.jjk5e?.bodyCost).map(item => baseName(item));
+}
+Hooks.once("init", () => {
+  game.settings.register(MODULE_ID, "bodyMightDie", {
+    name: "JJK5E.Settings.bodyMightDie.Name", hint: "JJK5E.Settings.bodyMightDie.Hint",
+    scope: "world", config: true, type: String, default: "size",
+    choices: { size: "JJK5E.Settings.bodyMightDie.Size", count: "JJK5E.Settings.bodyMightDie.Count" }
+  });
+});
+// Dado de artes marciales (Monstrous/Godly Might) y salto (Strong Leap): se ajustan al final de los datos derivados.
+Hooks.once("setup", () => {
+  const proto = CONFIG.Actor?.documentClass?.prototype;
+  if (!proto || proto.__jjk5eBody || typeof proto.prepareDerivedData !== "function") return;
+  const original = proto.prepareDerivedData;
+  proto.prepareDerivedData = function (...args) {
+    const result = original.apply(this, args);
+    try { applyBodyDerived(this); } catch (err) { console.warn(`${MODULE_ID} | body improvements`, err); }
+    return result;
+  };
+  Object.defineProperty(proto, "__jjk5eBody", { value: true });
+});
+function applyBodyDerived(actor) {
+  if (!actor?.system?.abilities) return;
+  const names = bodyNames(actor);
+  if (!names.length) return;
+  const steps = martialDieSteps(names);
+  const die = actor.system.scale?.["heavenly-restriction"]?.die;
+  if (steps && die?.faces) {
+    let mode = "size";
+    try { mode = game.settings.get(MODULE_ID, "bodyMightDie") || "size"; } catch { /* before init */ }
+    const next = martialDieStep(die.number, die.faces, steps, mode);
+    const Die = die.constructor;
+    actor.system.scale["heavenly-restriction"].die = typeof Die === "function" && Die !== Object
+      ? new Die({ number: next.number > 1 ? next.number : null, faces: next.faces })
+      : { ...die, number: next.number, faces: next.faces, die: `d${next.faces}`, formula: `${next.number > 1 ? next.number : ""}d${next.faces}`,
+        toString() { return this.formula; } };
+  }
+  const jump = actor.system.attributes?.movement?.speeds;
+  const leap = jumpMultiplier(names);
+  if (leap > 1 && jump && Number.isFinite(Number(jump.jump))) jump.jump = Number(jump.jump) * leap;
+}
+
+// Strength Technique: solo a nivel 2, 5, 11 y 17 de Heavenly Restriction; al ganarla se elige una dote física.
+function strengthTechniqueBlock(actor, item) {
+  if (baseName(item) !== BODY.strength) return null;
+  const hr = actor?.items?.find(i => i.type === "class" && i.system.identifier === "heavenly-restriction");
+  const owned = (actor?.items ?? []).filter(i => i.id !== item.id && baseName(i) === BODY.strength).length;
+  const { allowed, ok } = strengthTechniqueAllowance(hr?.system?.levels, owned);
+  return ok ? null : t("Body.StrengthTechniqueLimit", { allowed });
+}
+Hooks.on("createItem", (item, _options, userId) => {
+  if (userId !== game.user?.id || baseName(item) !== BODY.strength || !item.parent?.isOwner) return;
+  const pack = game.packs?.get?.(`${MODULE_ID}.jjk5e-feats`);
+  chat(item.parent, `<p>${t("Body.StrengthTechniquePick")}${pack ? ` @Compendium[${MODULE_ID}.jjk5e-feats]{${esc(pack.title)}}` : ""}</p>`)
+    .catch(err => reportError("strength technique", err));
+});
+
+// Supersonic Reflexes (DES) y Lighting Reflexes (INT, SAB o CAR, elegida una vez): ventaja en la próxima prueba.
+async function reflexAbility(item) {
+  if (baseName(item) === "Supersonic Reflexes") return "dex";
+  const chosen = item.flags?.[MODULE_ID]?.reflexAbility;
+  if (["int", "wis", "cha"].includes(chosen)) return chosen;
+  const abilities = CONFIG.DND5E?.abilities ?? {};
+  const pick = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: item.name }, content: `<p>${t("Body.ReflexChoose")}</p>`,
+    buttons: ["int", "wis", "cha"].map(k => ({ action: k, label: abilities[k]?.label ?? k.toUpperCase() })) });
+  if (!["int", "wis", "cha"].includes(pick)) return null;
+  await item.setFlag(MODULE_ID, "reflexAbility", pick);
+  return pick;
+}
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const item = activity?.item, actor = item?.parent;
+  if (!actor?.isOwner || activity?.activation?.type !== "reaction" || !item.flags?.jjk5e?.bodyCost) return;
+  if (!["Supersonic Reflexes", BODY.lighting].includes(baseName(item))) return;
+  (async () => {
+    const ability = await reflexAbility(item);
+    if (!ability) return;
+    const label = CONFIG.DND5E?.abilities?.[ability]?.label ?? ability.toUpperCase();
+    await actor.createEmbeddedDocuments("ActiveEffect", [{
+      name: `${item.name} · ${label}`, img: item.img, origin: item.uuid, duration: { rounds: 1 },
+      changes: [{ key: `flags.midi-qol.advantage.ability.check.${ability}`, mode: 5, value: "1" }],
+      flags: { dae: { specialDuration: ["isCheck"] }, [MODULE_ID]: { kind: "bodyReflex" } }
+    }]);
+    await chat(actor, `<p>${t("Body.ReflexReady", { name: esc(item.name), ability: esc(label) })}</p>`);
+  })().catch(err => reportError("body reflexes", err));
+});
+
+// Sight Speed, Light Speed y Minor Precognition en las tiradas de ataque de Midi-QOL.
+Hooks.once("ready", () => {
+  if (!game.modules.get("midi-qol")?.active) return;
+  Hooks.on("midi-qol.preAttackRollConfig", workflow => {
+    try {
+      const targets = [...(workflow?.targets ?? [])].map(t => t?.actor ?? t?.document?.actor).filter(Boolean);
+      if (!targets.length) return;
+      const isReaction = workflow.activity?.activation?.type === "reaction" || !!workflow.workflowOptions?.isReaction;
+      const senses = workflow.actor?.system?.attributes?.senses;
+      const attackerBlindsight = Number(senses?.ranges?.blindsight ?? senses?.blindsight) || 0;
+      const turnActor = game.combat?.combatant?.actor;
+      for (const target of targets) {
+        const names = bodyNames(target);
+        if (!names.length) continue;
+        const rule = reactionAttackRule({ targetNames: names, isReaction, targetsTurn: !!turnActor && turnActor === target, attackerBlindsight });
+        if (rule.block) {
+          ui.notifications.warn(t("Body.LightSpeedBlock", { name: target.name }));
+          return false;
+        }
+        const tracker = workflow.attackRollModifierTracker;
+        if (rule.disadvantage) {
+          if (tracker?.disadvantage?.add) tracker.disadvantage.add("jjk5e-sight-speed", BODY.sight);
+          else workflow.disadvantage = true;
+        }
+        const unseen = !!workflow.actor?.flags?.midi?.evaluated?.advantage?.attack?.invisible?.value;
+        if (unseenAdvantageCleared({ targetNames: names, attackerUnseen: unseen, advantageCount: tracker?.advantage?.count })) {
+          tracker.advantage.clear();
+          workflow.advantage = false;
+        }
+      }
+    } catch (err) { reportError("body improvements", err); }
+  });
+  // Destructive Force: medio daño a las criaturas elegidas a 20 pies del objetivo que la tirada también alcance.
+  Hooks.on("midi-qol.RollComplete", workflow => {
+    destructiveForce(workflow).catch(err => reportError("destructive force", err));
+  });
+});
+const destructiveDone = new Set();
+async function destructiveForce(workflow) {
+  const actor = workflow?.actor;
+  if (!actor?.isOwner || !bodyNames(actor).includes(BODY.destructive)) return;
+  if (!workflow.hitTargets?.size || !workflow.attackRoll || destructiveDone.has(workflow.id)) return;
+  const item = workflow.item ?? workflow.activity?.item;
+  if (!isStrengthWeaponAttack({ itemType: item?.type, attackType: workflow.activity?.attack?.type?.classification, ability: workflow.activity?.ability })) return;
+  destructiveDone.add(workflow.id);
+  const total = Number(workflow.attackTotal ?? workflow.attackRoll?.total);
+  const half = destructiveForceDamage(workflow.damageTotal ?? workflow.damageRoll?.total);
+  if (!half || !canvas?.tokens) return;
+  const attackerToken = workflow.token ?? actor.getActiveTokens?.()[0];
+  const hit = [...workflow.hitTargets].map(asToken).filter(Boolean);
+  const seen = new Map();
+  for (const target of hit) {
+    for (const token of canvas.tokens.placeables) {
+      if (!token.actor || seen.has(token.id)) continue;
+      const distance = tokenDistance(token, target);
+      seen.set(token.id, { token, id: token.id, name: token.name, ac: Number(token.actor.system?.attributes?.ac?.value) || 0, distance,
+        isTarget: hit.some(h => h.id === token.id), isAttacker: token.id === attackerToken?.id });
+    }
+  }
+  const eligible = destructiveForceTargets([...seen.values()], total);
+  if (!eligible.length) return;
+  const hostile = c => c.token.document.disposition !== attackerToken?.document?.disposition;
+  const rows = eligible.map(c => `<label class="jjk-check"><input type="checkbox" name="df" value="${esc(c.id)}"${hostile(c) ? " checked" : ""}> ${esc(c.name)} (${t("Body.AC", { ac: c.ac })})</label>`).join("<br>");
+  const chosen = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+    window: { resizable: true, title: BODY.destructive }, content: `<p>${t("Body.DestructiveChoose", { total, half })}</p>${rows}`,
+    buttons: [{ action: "apply", label: t("Body.DestructiveApply"), default: true,
+      callback: (_e, button) => [...button.form.querySelectorAll('input[name="df"]:checked')].map(i => i.value) },
+    { action: "skip", label: t("Body.DestructiveSkip") }] });
+  const ids = Array.isArray(chosen) ? chosen : [];
+  const tokens = eligible.filter(c => ids.includes(c.id)).map(c => c.token);
+  if (!tokens.length) return;
+  const type = workflow.defaultDamageType ?? workflow.damageDetail?.[0]?.type ?? "bludgeoning";
+  if (typeof MidiQOL?.applyTokenDamage === "function") {
+    await MidiQOL.applyTokenDamage([{ value: half, type }], half, new Set(tokens), item, new Set(), { workflow: undefined });
+  } else {
+    for (const token of tokens) if (token.actor?.isOwner) await token.actor.applyDamage([{ value: half, type }]);
+  }
+  await chat(actor, `<p>${t("Body.DestructiveDone", { half, names: esc(tokens.map(tk => tk.name).join(", ")) })}</p>`);
+}
+
+// Godly Might: el doble de daño a estructuras (marcadores de barrera y ataques a barreras).
+Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+  try {
+    if (!actor?.flags?.jjk5e?.barrierMarker || !Array.isArray(damages)) return;
+    const speaker = options?.originatingMessage?.speaker;
+    const source = speaker?.actor ? game.actors?.get(speaker.actor) : null;
+    const sourceActor = speaker?.token ? (canvas?.tokens?.get(speaker.token)?.actor ?? source) : source;
+    const mult = Number(sourceActor?.flags?.jjk5e?.objectDamageMultiplier) || 1;
+    if (mult > 1) for (const d of damages) if (d.type !== "healing" && d.type !== "temphp") d.value = (Number(d.value) || 0) * mult;
+  } catch (err) { reportError("godly might", err); }
+});
+
+// Precognition: no puedes ser sorprendido mientras estés consciente (V.6), salvo cegado, ensordecido o incapacitado.
+Hooks.on("dnd5e.preConfigureInitiative", (actor, rollConfig) => {
+  try {
+    if (!rollConfig?.options?.disadvantage || !bodyNames(actor).includes("Precognition")) return;
+    const blocked = ["blinded", "deafened", "incapacitated", "unconscious"].some(s => actor.statuses?.has?.(s));
+    if (blocked) return;
+    rollConfig.options.disadvantage = false;
+  } catch (err) { reportError("precognition", err); }
+});

@@ -36,9 +36,37 @@
    },
    "bodyCost": 1,
    "bodyCategory": "str",
-   "rev": "65a9a7505a"
+   "rev": "16e41d0257",
+   "automation": "automated"
   }
  },
  "folder": "fG9dHqhvzewoqwrt",
- "_key": "!items!i3Lf1lJZTzKnHIm0"
+ "_key": "!items!i3Lf1lJZTzKnHIm0",
+ "effects": [
+  {
+   "_id": "lrTOu3oCI6KnQdA6",
+   "name": "Monstrous Might",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.jjk5e.sizeBonus",
+     "mode": 4,
+     "value": "2",
+     "priority": null
+    },
+    {
+     "key": "system.attributes.encumbrance.multipliers.overall",
+     "mode": 1,
+     "value": "2",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!i3Lf1lJZTzKnHIm0.lrTOu3oCI6KnQdA6"
+  }
+ ]
 }

@@ -36,7 +36,8 @@
    },
    "bodyCost": 2,
    "bodyCategory": "con",
-   "rev": "58689a0555"
+   "rev": "ec1480692c",
+   "automation": "automated"
   }
  },
  "folder": "0PwoOvAjGZHw3HqL",
@@ -51,6 +52,12 @@
      "mode": 2,
      "value": "@abilities.con.mod",
      "priority": null
+    },
+    {
+     "key": "system.traits.dm.bypasses",
+     "mode": 2,
+     "value": "-mgc",
+     "priority": 30
     }
    ],
    "disabled": false,

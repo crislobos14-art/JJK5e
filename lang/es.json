@@ -970,6 +970,12 @@
       "techTrackerPopup": {
         "Name": "Tablas emergentes: Pachinko Fever y Fa Jin",
         "Hint": "La tabla de Expectativa (probabilidades de cada evento y multiplicador, botones de apuesta y multiplicador) y la de cargas de Jin se abren solas la primera vez que cambia el recurso. Si cierras una, no vuelve a abrirse hasta que la abras desde el panel JJK."
+      },
+      "bodyMightDie": {
+        "Name": "Monstrous y Godly Might: dado de artes marciales",
+        "Hint": "V.6 dice que el dado «aumenta 1 dado». Tamaño: un tamaño de dado más cada una (d10, d12, 2d6…). Cantidad: un dado más cada una (1d10, 2d10, 3d10).",
+        "Size": "Un tamaño de dado más",
+        "Count": "Un dado más"
       }
     },
     "Feats": {
@@ -3215,6 +3221,18 @@
       "Result": "tiró {amount}; evita {reduced} de daño.",
       "Excess": "{amount} de daño a {name}",
       "ResultExcess": "tiró {amount}; evita {reduced} de daño y devuelve {excess} a {name}."
+    },
+    "Body": {
+      "StrengthTechniqueLimit": "Strength Technique solo se toma en los niveles 2, 5, 11 y 17 de Heavenly Restriction (ahora puedes tener {allowed}).",
+      "StrengthTechniquePick": "Strength Technique: añade una dote física cuyos requisitos cumplas.",
+      "ReflexChoose": "Elige la característica de esta reacción. No se puede cambiar después.",
+      "ReflexReady": "{name}: ventaja en tu próxima prueba de {ability}.",
+      "LightSpeedBlock": "{name} se mueve a Light Speed: solo las criaturas con vista ciega pueden reaccionar a ese movimiento.",
+      "AC": "CA {ac}",
+      "DestructiveChoose": "Destructive Force: la tirada de {total} también alcanza a estas criaturas a 20 pies. Elige quién recibe {half} de daño.",
+      "DestructiveApply": "Aplicar daño",
+      "DestructiveSkip": "Omitir",
+      "DestructiveDone": "Destructive Force: {half} de daño a {names}."
     }
   }
 }

@@ -1,6 +1,7 @@
 // Spanish automation notes of techniques, class features, feats, equipment, races and summons (2.98), keyed by a hash of the English note so world copies of an item match.
 // A changed English note falls back to English until this list is updated (tools/ui-qa/technique-tables.mjs reports it).
 export const NOTES_ES = Object.freeze({
+  "7ef468d1": "Activa el efecto cuando veas el origen. La desventaja en tu tirada de iniciativa (sorpresa) se quita mientras no estés cegado, ensordecido ni incapacitado.",
   "e39b6734": "Lasting Field amplía este uso. Con Boosted System, los objetivos cuya Destreza sea inferior a la CD de salvación de EM del lanzador fallan automáticamente la salvación de Destreza del campo. El DJ resuelve objetos fijos, objetivos, elevación, colisiones y caídas. Resuelve Disorienting Gravity y Nauseating Gravity con sus propias actividades.",
   "36fcc0b9": "Light Fall valida al lanzador y hasta su bonificador de competencia en otras criaturas a 120 pies o menos. Las criaturas en caída bajan 60 pies por asalto. En versiones de dnd5e con daño por caída tipificado, ese daño respeta la inmunidad del efecto y lo termina. En otros aterrizajes, el DJ lo retira al tocar el suelo.",
   "77f01164": "Usa la reacción propia al ser atacado. Mientras esquivas, elige con la otra reacción a otra criatura atacada a 5 pies. La reducción de daño usa el mod. de EM y el nivel del lanzador y excluye el daño psíquico. Los ataques contra la criatura protegida tienen desventaja hasta el inicio del siguiente turno del lanzador.",

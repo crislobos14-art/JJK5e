@@ -1,4 +1,15 @@
 # Changelog
+## 3.5.0 - Body Improvements de Heavenly Restriction automatizadas
+- **Superhuman, Monstrous y Godly Might:** cuentas como 1, 2 o 3 tamaños más para la carga (y el módulo lo guarda para presas y empujones). El dado de artes marciales sube un paso con Monstrous y otro con Godly, después de los aumentos de nivel. Un ajuste de mundo permite que el paso sea un dado más en lugar de un tamaño más. Godly Might hace el doble de daño a barreras y marcadores de barrera.
+- **Destructive Force:** al impactar con un ataque de arma o sin armas de FUE, eliges entre las criaturas a 20 pies del objetivo a las que también alcanza la tirada. Reciben la mitad del daño, redondeada hacia abajo.
+- **Strong Leap:** el salto se triplica.
+- **Strength Technique:** solo se puede tomar en los niveles 2, 5, 11 y 17 de Heavenly Restriction. Al añadirla, el chat recuerda elegir una dote física.
+- **Sight Speed:** los ataques de reacción contra ti tienen desventaja. **Light Speed:** en tu turno, solo quien tenga vista ciega puede atacarte como reacción.
+- **Supersonic Reflexes y Lighting Reflexes:** Midi-QOL permite 2 y 3 reacciones por asalto. La reacción da ventaja en tu próxima prueba de DES (Supersonic) o de la característica que eliges una vez entre INT, SAB y CAR (Lighting).
+- **Adamantine Skin:** la reducción de 3 de Iron Skin también se aplica al daño mágico.
+- **Minor Precognition:** si la única ventaja de un atacante es que no lo ves, la pierde. **Precognition:** se quita la desventaja de iniciativa por sorpresa mientras no estés cegado, ensordecido ni incapacitado. **Major Precognition:** la reacción da desventaja a los atacantes hasta tu próximo turno, y una vez por asalto puedes darte ventaja en una salvación.
+- **Enhanced Senses:** la vista ciega se suma (10, +20, +60), como dice V.6, y el sentido sísmico llega a 30 y 60 pies.
+- Prueba en Foundry en vivo pendiente.
 ## 3.4.0 - Compatibilidad comprobada con los módulos requeridos
 - Se comprobó el código de Midi-QOL 14.7.3, DAE 14.6.12, Sequencer 4.3.2, Automated Animations 8.0.8, Token Magic FX 0.8.4, FXMaster 8.5.1, Beneos 14.4.13, BG3 HUD 0.8.0, Splatter 7.1.2 y Calendaria 1.1.3. Todo lo que JJK usa de esos módulos (hooks, funciones, ajustes y flags) existe en esas versiones.
 - El diagnóstico del DJ comprueba durante la partida que esas funciones sigan en la versión instalada. Si una actualización de Midi-QOL, Sequencer, Token Magic FX, FXMaster, Calendaria o BG3 HUD cambia su API, el diagnóstico marca el módulo y nombra lo que falta.

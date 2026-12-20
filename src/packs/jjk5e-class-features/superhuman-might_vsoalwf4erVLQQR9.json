@@ -30,7 +30,7 @@
    },
    "bodyCost": 1,
    "bodyCategory": "str",
-   "rev": "c88a02f2b1",
+   "rev": "bf603a7b3d",
    "automation": "automated"
   }
  },
@@ -52,6 +52,12 @@
      "mode": 5,
      "value": "true",
      "priority": 20
+    },
+    {
+     "key": "flags.jjk5e.sizeBonus",
+     "mode": 4,
+     "value": "1",
+     "priority": null
     }
    ],
    "duration": {},

@@ -57,9 +57,31 @@
    },
    "bodyCost": 1,
    "bodyCategory": "dex",
-   "rev": "eadbfb320a"
+   "rev": "69069bd091",
+   "automation": "automated"
   }
  },
  "folder": "JeA0bNLBGnvPx6Zr",
- "_key": "!items!3D9z9R5wvV2NvdWq"
+ "_key": "!items!3D9z9R5wvV2NvdWq",
+ "effects": [
+  {
+   "_id": "wXk2xsPRwNRH1RIX",
+   "name": "Supersonic Reflexes",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.actions.reactionsMax",
+     "mode": 4,
+     "value": "2",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!3D9z9R5wvV2NvdWq.wXk2xsPRwNRH1RIX"
+  }
+ ]
 }

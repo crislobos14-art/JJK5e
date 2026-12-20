@@ -970,6 +970,12 @@
       "techTrackerPopup": {
         "Name": "Pop-up tables: Pachinko Fever and Fa Jin",
         "Hint": "The Expectation table (event and multiplier odds, bet and multiplier buttons) and the Jin charges table open by themselves the first time the resource changes. Close one and it stays closed until you open it again from the JJK panel."
+      },
+      "bodyMightDie": {
+        "Name": "Monstrous and Godly Might: martial arts die",
+        "Hint": "V.6 says the die «increases by 1 dice». Size: one die size larger each (d10, d12, 2d6…). Count: one more die each (1d10, 2d10, 3d10).",
+        "Size": "One die size larger",
+        "Count": "One more die"
       }
     },
     "Feats": {
@@ -3215,6 +3221,18 @@
       "Result": "rolled {amount}; {reduced} damage prevented.",
       "Excess": "{amount} damage to {name}",
       "ResultExcess": "rolled {amount}; {reduced} damage prevented and {excess} returned to {name}."
+    },
+    "Body": {
+      "StrengthTechniqueLimit": "Strength Technique can only be taken at Heavenly Restriction levels 2, 5, 11 and 17 (you can have {allowed} now).",
+      "StrengthTechniquePick": "Strength Technique: add one Physical Feat whose prerequisites you meet.",
+      "ReflexChoose": "Choose the ability for this reaction. The choice can't be changed later.",
+      "ReflexReady": "{name}: advantage on your next {ability} check.",
+      "LightSpeedBlock": "{name} moves at Light Speed: only creatures with blindsight can react to that movement.",
+      "AC": "AC {ac}",
+      "DestructiveChoose": "Destructive Force: these creatures within 20 feet are also hit by {total}. Choose who takes {half} damage.",
+      "DestructiveApply": "Deal damage",
+      "DestructiveSkip": "Skip",
+      "DestructiveDone": "Destructive Force: {half} damage to {names}."
     }
   }
 }
