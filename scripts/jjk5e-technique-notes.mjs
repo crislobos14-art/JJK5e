@@ -532,6 +532,8 @@ export const NOTES_ES = Object.freeze({
   "8529f644": "Las explosiones se amplían 5 pies y hacen el triple de daño a objetos. Cuando una criatura falla la salvación de Destreza de una explosión, usa sobre ella la actividad de secuelas: ensordecida (y cegada desde el nivel 18), con una salvación de Constitución al inicio de cada uno de sus turnos para terminarlo.",
   "151b2c97": "Se aplica la pericia en Medicina. Cuando uses Pain Killer sobre una criatura, quítale una condición a tu elección y estabilízala si está haciendo salvaciones contra la muerte.",
   "2e82fdcd": "La actividad gasta tu reacción mientras bailas (Prayer activo). La criatura elegida repite en la mesa la tirada de ataque, de daño o de salvación y usa el nuevo resultado.",
+  "9d1bd055": "La actividad cobra la EM y gasta tu reacción. Repite en la mesa la tirada fallida y usa el nuevo resultado, con +2 desde el nivel 3 (+3 a nivel 6, +4 a nivel 11 y +5 a nivel 18). Para una criatura a 30 pies, usa la segunda actividad (+2 EM).",
+  "3852ff8e": "La actividad cobra la EM. Hasta tu bonificador de competencia veces por ronda, Reversion no gasta tu reacción; la mesa lleva la cuenta. Con +3 EM, el segundo intento se tira con ventaja.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

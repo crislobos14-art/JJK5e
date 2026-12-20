@@ -67,12 +67,12 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 8233c87e07e4 |
 | Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 5b6fb34ab6ab |
 | Ratio | 3 | 4 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 1 | slash | 60e884b8b3b6 |
-| Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | 556f02ef6d3a |
-| Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | b4cd2d8f9e2c |
+| Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | e1cc37eabf79 |
+| Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | 8ee248442791 |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | cc009539242f |
 | Rot | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 3 | drops | 875519eb1ba6 |
-| Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | ce79fc8e8ad6 |
-| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 427585cc2658 |
+| Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 778c50b58b94 |
+| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | eac25f122632 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | f8a5b15ec70e |
 | Shrine | 5 | 8 | 1 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | slash | 0162d1c4e550 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 0124b885fb3c |

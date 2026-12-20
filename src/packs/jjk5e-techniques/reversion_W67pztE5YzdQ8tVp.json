@@ -141,8 +141,9 @@
    "technique": "Retrograde",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "427aa49be3"
+   "automation": "partial",
+   "rev": "8af7ee5b36",
+   "automationNotes": "The activity charges the CE and spends your reaction. Make the failed roll again at the table and use the new result, adding +2 from 3rd level (+3 at 6th, +4 at 11th, +5 at 18th). For a creature within 30 ft, use the second activity (+2 CE)."
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

@@ -85,3 +85,11 @@ test("3.15 · Pain Breaker y Caesura explican lo que queda a la mesa", () => {
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
   }
 });
+
+test("3.15 · Reversion y Enhanced Reversion explican la nueva tirada en la mesa", () => {
+  for (const name of ["Reversion", "Enhanced Reversion"]) {
+    const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
+    assert.equal(flags.automation, "partial", name);
+    assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
+  }
+});

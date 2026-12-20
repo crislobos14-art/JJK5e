@@ -77,3 +77,14 @@ Las cifras coinciden con el manual. Se comprobaron a mano los PG temporales de P
 1. **Pain Breaker.** Decía estar automatizado, pero solo aplica la pericia en Medicina. Quitar una condición y estabilizar no lo hace ningún código. Pasa a parcial, con una nota que lo explica.
 2. **Caesura.** Decía estar automatizado, pero el botón solo gasta la reacción. Pasa a parcial, con una nota: la criatura repite la tirada en la mesa.
 3. **Clasificación.** Evening Moon Sword Drawing (usar el dado del arma), Ratio (repetir el daño como crítico), Collapse (marcar el terreno difícil) y Ultimate Mechamaru (construir el títere como actor) pasan a parciales. La prueba reconoce esas formas.
+
+## Tanda 7 (7 técnicas)
+
+Regalia, Retrograde, Rockstar, Rot, Schrift X, Seance y Shadow Killer.
+
+Las cifras coinciden con el manual. Se comprobaron a mano el daño de Regalia (1d8 a 6d8), el bono de Reversion (+2 a +5), Sound Blast (alcance de 30 y 60 pies, 2d10 a 6d10), los costes en EM y PG de las técnicas de Rot y X-Axis Shot (2d6 a 7d6).
+
+### Errores corregidos
+
+1. **Reversion y Enhanced Reversion (Retrograde).** Decían estar automatizados, pero ningún código hace la nueva tirada ni cuenta los usos sin reacción. Pasan a parciales con notas nuevas.
+2. **Clasificación.** Divine Protection (bajar la reserva), Cursed Wave (daño supuesto), Invert Causality (deshacer el daño), Lifeblood (escribir el daño como curación), X-Axis Shot (tirar el daño del arma), Maximum: Black Seance (anotar los PG del muerto), Blessing of the Grateful Dead (elegir los rasgos del muerto) y Possession (controlar la ficha) pasan a parciales. La prueba reconoce esas formas.

@@ -116,8 +116,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automationNotes": "Guaranteed hit (treat the attack as a hit); ignore range; the trigger is wasted (undo its damage).",
-   "automation": "automated",
-   "rev": "9e7c822c52"
+   "automation": "partial",
+   "rev": "265695c98a"
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

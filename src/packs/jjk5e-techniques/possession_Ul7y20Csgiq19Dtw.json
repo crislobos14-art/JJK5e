@@ -145,8 +145,8 @@
     ]
    },
    "automationNotes": "Willing or helpless target. Control its token; you keep your stats except its technique features and CE.",
-   "automation": "automated",
-   "rev": "1c36fd114b"
+   "automation": "partial",
+   "rev": "5d1fce0fca"
   }
  },
  "effects": [
