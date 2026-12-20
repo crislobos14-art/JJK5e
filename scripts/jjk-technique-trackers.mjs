@@ -430,14 +430,21 @@ function trackerBody(actor, def, opts = {}) {
       ${owner ? `<div class="jjk-tt-ops">${btn("unit", def, "fa-plus", L("Add construct", "Añadir constructo"))}${st.list.length ? btn("zero", def, "fa-eraser", L("Clear", "Vaciar")) : ""}</div>` : ""}`;
   }
   if (def.kind === "roster") {
-    const rows = st.list.map((e, i) => `<li class="jjk-tt-roster-row ${e.state}">
+    const row = (e, i) => `<li class="jjk-tt-roster-row ${e.state}">
         <span class="jjk-tt-roster-name">${esc(e.name)}</span><span class="jjk-tt-sub">${def.entries ? (e.name === "Divine Dogs" ? L("1 CE per dog (1 or 2)", "1 EM por perro (1 o 2)") : e.cost ? L(`${e.cost} CE`, `${e.cost} EM`) : L("free", "gratis")) : L(`CR ${e.cost}`, `VD ${e.cost}`)}</span>
         ${owner ? `<button type="button" class="jjk-tt-state" data-action="techTracker" data-tracker="${def.id}" data-op="cycle" data-arg="${def.entries ? esc(e.name) : i}">${esc(L(...STATE_LABEL[e.state]))}</button>`
           : `<span class="jjk-tt-state">${esc(L(...STATE_LABEL[e.state]))}</span>`}
-        ${owner && !def.entries ? btn("remove", def, "fa-trash", L("Remove", "Quitar"), `data-arg="${i}"`) : ""}</li>`).join("");
+        ${owner && !def.entries ? btn("remove", def, "fa-trash", L("Remove", "Quitar"), `data-arg="${i}"`) : ""}</li>`;
+    // 2.94: a fixed roster (Ten Shadows) folds its untamed entries so the panel shows what you can summon first.
+    const fold = def.entries && def.states?.includes("untamed");
+    const rows = st.list.map((e, i) => (fold && e.state === "untamed" ? "" : row(e, i))).join("");
+    const waiting = fold ? st.list.map((e, i) => (e.state === "untamed" ? row(e, i) : "")).join("") : "";
+    const foldKey = `ref:roster:${def.id}`;
+    const untamed = waiting ? `<details class="jjk-tt-roster-more"${!rows || isOpen(viewPrefs(), foldKey) ? " open" : ""}><summary data-action="techTracker" data-tracker="view" data-op="fold" data-arg="${foldKey}">${esc(L(`Untamed (${st.list.filter((e) => e.state === "untamed").length})`, `Sin domar (${st.list.filter((e) => e.state === "untamed").length})`))}</summary>
+      <ul class="jjk-tt-roster">${waiting}</ul></details>` : "";
     const head = [st.limit !== null ? L(`Out: ${st.out}/${st.limit}`, `Fuera: ${st.out}/${st.limit}`) : "",
       st.threshold ? L(`Consumed: ${st.list.length} (save every ${st.threshold})`, `Consumidos: ${st.list.length} (salvación cada ${st.threshold})`) : ""].filter(Boolean).join(" · ");
-    return `${head ? `<p class="jjk-tt-sub">${esc(head)}</p>` : ""}<ul class="jjk-tt-roster">${rows || `<li class="jjk-tt-empty">${esc(L("None yet.", "Ninguno todavía."))}</li>`}</ul>
+    return `${head ? `<p class="jjk-tt-sub">${esc(head)}</p>` : ""}${rows || !untamed ? `<ul class="jjk-tt-roster">${rows || `<li class="jjk-tt-empty">${esc(L("None yet.", "Ninguno todavía."))}</li>`}</ul>` : ""}${untamed}
       ${owner && def.free ? `<div class="jjk-tt-ops">${btn("add", def, "fa-plus", L("Add spirit", "Añadir espíritu"))}</div>` : ""}`;
   }
   return "";

@@ -5,7 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 let chromium;
-try { ({ chromium } = require(process.env.PLAYWRIGHT ?? "playwright")); } catch { console.log("Playwright not found: set PLAYWRIGHT to the package path."); process.exit(0); }
+try { ({ chromium } = require(process.env.PLAYWRIGHT ?? "playwright")); } catch { console.log("Playwright not found: set PLAYWRIGHT to the package path."); process.exit(process.env.CI ? 1 : 0); }
 const ROOT = path.resolve(__dirname, "../..");
 const OUT = path.join(__dirname, "out");
 const styles = JSON.parse(fs.readFileSync(ROOT + "/module.json", "utf8")).styles.map((f) => `<link rel="stylesheet" href="file://${ROOT}/${f}">`).join("");

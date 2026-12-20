@@ -394,3 +394,13 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-tt-panel .jjk-tt-cost { display: inline-block; margin-inline-end: 4px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--jjk-energy, #ad98ff) 18%, transparent);
   color: var(--jjk-energy, #c9b8ff); font: 700 10.5px/1.6 var(--jjk-mono, inherit); white-space: nowrap; }
 .jjk-tt-ref > .jjk-tt-ref-note { margin: 4px 8px 0; font-size: 11px; line-height: 1.4; color: var(--jjk-muted, #c5bdcb); overflow-wrap: anywhere; }
+
+/* 2.94: ability names in profile tables read as links, not boxed buttons */
+.jjk-tt-panel .jjk-tt-odds .jjk-tt-profile-link { display: inline-block; width: auto; max-width: 100%; min-height: 22px; height: auto; padding: 3px 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--jjk-paper, #f3eee6); font: 600 12px/1.4 inherit; text-align: start;
+  text-decoration: underline dotted color-mix(in srgb, var(--tt-accent, #ab8bff) 60%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.jjk-tt-panel .jjk-tt-odds .jjk-tt-profile-link:is(:hover, :focus-visible) { color: var(--tt-accent, #c9b8ff); text-decoration-style: solid; outline: none; }
+.jjk-tt-panel .jjk-tt-odds .jjk-tt-profile-link:focus-visible { box-shadow: 0 0 0 2px var(--tt-accent, #ab8bff); border-radius: 2px; }
+/* 2.94: untamed shikigami fold under the tamed ones */
+.jjk-tt-roster-more { margin-top: 4px; }
+.jjk-tt-roster-more > summary { cursor: pointer; font-size: 11.5px; color: var(--jjk-muted, #c5bdcb); padding: 2px 4px; }

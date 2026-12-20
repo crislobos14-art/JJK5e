@@ -1,5 +1,6 @@
 import { previewStats, areaLabel, adjacentStep } from "./jjk-technique-preview.mjs";
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
+import { automationNote } from "./jjk5e-technique-notes.mjs";
 export { previewStats };
 // Client-only technique navigation. Native activities remain responsible for targeting, payment and rolls.
 const es = () => game.i18n?.lang?.startsWith("es");
@@ -269,7 +270,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     scaledPreview.hidden=true;
     const warning=el("div","jjk-ttg-warning");
     const desc=entry.desc=el("p","jjk-ttg-note");
-    entry.description=description(act.description?.value || act.item.system?.description?.value || act.item.flags.jjk5e.automationNotes);
+    entry.description=description(act.description?.value || act.item.system?.description?.value || automationNote(act.item.flags.jjk5e.automationNotes));
     desc.textContent=entry.description;
     const favorite=()=>{
       data.stars=data.stars.includes(id) ? data.stars.filter(v=>v!==id) : [...data.stars,id];
@@ -314,7 +315,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       level.textContent="+"+step()+(cap!=null?" / "+cap:"");
       const cost=previewCost(q.cost,state?.ce?.value);
       const detail=btn.lastElementChild;
-      if (cost) detail.textContent=[btn.dataset.when,cost].filter(Boolean).join(" · ");
+      if (cost) detail.textContent=[btn.dataset.activation==="special"?"":btn.dataset.when,cost].filter(Boolean).join(" · ");
       summary.textContent=previewStats(act,step(),q.range,context);
       if (variable && cap===0 && flags.stepsRequire?.[id]) plus.title=L("Requires ","Requiere ")+flags.stepsRequire[id];
       scaledPreview.textContent=summary.textContent;

@@ -392,3 +392,7 @@ Las tablas de técnica siguen este orden: fichas de estado, una línea de estado
 ### 2.93.0 · Pulido de las tablas de técnica
 
 Los nombres en español de las actividades de técnica están en `scripts/jjk-technique-names-es.mjs`, indexados por el nombre inglés. Si una actividad cambia de nombre, se muestra en inglés hasta actualizar la lista; `tools/ui-qa/technique-tables.mjs` (en CI) lo detecta. Las vistas previas de fórmulas nunca muestran código: reducen la aritmética y, si falta un dato, lo escriben en palabras. Los puntos de golpe se escriben «PG» en todo el módulo. Las notas de automatización de los objetos siguen en inglés (318 textos); su traducción queda pendiente.
+
+### 2.94.0 · Notas de automatización en español
+
+Las notas de automatización de las técnicas en español están en `scripts/jjk5e-technique-notes.mjs`, indexadas por un hash FNV-1a del texto inglés. Así las copias de un objeto en el mundo (con otro id) encuentran su traducción, y si cambia una nota inglesa se muestra en inglés hasta actualizarla; `tools/ui-qa/technique-tables.mjs` lo detecta en CI. El archivo lleva el prefijo `jjk5e-` porque `scripts/jjk5e.js` lo importa y el arnés de pruebas solo integra módulos con ese prefijo. Las notas de rasgos de clase y de dotes siguen pendientes de traducción.

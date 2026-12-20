@@ -47,6 +47,9 @@ const SKILL={acr:["Acrobatics","Acrobacias"],ath:["Athletics","Atletismo"],dec:[
 // Roll data the preview could not read (an observer's view, a value set at use) reads as words, not code.
 const ABILITY={str:["STR","FUE"],dex:["DEX","DES"],con:["CON","CON"],int:["INT","INT"],wis:["WIS","SAB"],cha:["CHA","CAR"]};
 const tl=(en,es)=>globalThis.game?.i18n?.lang?.startsWith?.("es")?es:en;
+// 2.94: a die count the viewer cannot read names where it comes from ("Ignition d10"), not "X".
+const DICE_COUNT={"flags.jjk5e.ignition":["Ignition","Ignition"],"jjk.resolveDice":["Resolve","Resolve"],prof:["prof.","bon. comp."],
+  scaling:["CE spent ×","EM gastada ×"],"scaling.value":["CE spent ×","EM gastada ×"]};
 export function readable(text) {
   let t=String(text);
   if (!/@|floor\(|ceil\(|round\(|min\(|max\(/.test(t)) return t;
@@ -56,7 +59,7 @@ export function readable(text) {
     .replace(/@details\.level|@classes\.\w+\.levels/g,tl("level","nivel"))
     .replace(/@prof\b/g,tl("prof.","bon. comp."))
     .replace(/@(?:jjk\.cemod|mod)\b/g,tl("mod.","mod."))
-    .replace(/\(?@[\w.]+\)?(?=d\d)/g,"X");
+    .replace(/\(?@([\w.]+)\)?(?=d\d)/g,(m,path)=>DICE_COUNT[path]?tl(...DICE_COUNT[path])+" ":"X");
   for (let i=0;i<4;i++) t=t.replace(/(?:floor|ceil|round)\(([^()]*)\)/g,"$1")
     .replace(/max\(([^(),]+),\s*([^(),]+)\)/g,(m,a,b)=>tl(`best of ${a.trim()}/${b.trim()}`,`el mayor de ${a.trim()}/${b.trim()}`))
     .replace(/min\(([^(),]+),\s*([^(),]+)\)/g,(m,a,b)=>tl(`lower of ${a.trim()}/${b.trim()}`,`el menor de ${a.trim()}/${b.trim()}`));
