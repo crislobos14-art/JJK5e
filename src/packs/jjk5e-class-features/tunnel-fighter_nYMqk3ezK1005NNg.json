@@ -43,7 +43,12 @@
     "target": {},
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "qKCFlN1Qtl06tyOB"
+     }
+    ]
    }
   }
  },
@@ -51,9 +56,40 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "f791ae1d45"
+   "rev": "b3bf4438d8",
+   "automation": "automated",
+   "automationNotes": "The stance lasts until the start of your next turn. While it is on, your opportunity attacks do not use your reaction."
   }
  },
  "folder": "I1ItOooRBoVLqHCS",
- "_key": "!items!nYMqk3ezK1005NNg"
+ "_key": "!items!nYMqk3ezK1005NNg",
+ "effects": [
+  {
+   "_id": "qKCFlN1Qtl06tyOB",
+   "name": "Tunnel Fighter stance",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.jjk5e.tunnelStance",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
+    }
+   },
+   "_key": "!items.effects!nYMqk3ezK1005NNg.qKCFlN1Qtl06tyOB"
+  }
+ ]
 }

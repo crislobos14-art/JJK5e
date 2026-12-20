@@ -24,7 +24,7 @@
    "Q3VAywokb6Bw2Ggu": {
     "_id": "Q3VAywokb6Bw2Ggu",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: target the attacker",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -50,7 +50,12 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "oMqbRBKGespJcFvj"
+     }
+    ]
    }
   }
  },
@@ -58,9 +63,40 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "121285af31"
+   "rev": "7d621770ff",
+   "automation": "automated",
+   "automationNotes": "Target the attacker and use the reaction: its next attack roll has disadvantage."
   }
  },
  "folder": "I1ItOooRBoVLqHCS",
- "_key": "!items!CWj3eWj8gisfdL1z"
+ "_key": "!items!CWj3eWj8gisfdL1z",
+ "effects": [
+  {
+   "_id": "oMqbRBKGespJcFvj",
+   "name": "Protection · disadvantage on this attack",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.disadvantage.attack.all",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "1Attack"
+     ]
+    }
+   },
+   "_key": "!items.effects!CWj3eWj8gisfdL1z.oMqbRBKGespJcFvj"
+  }
+ ]
 }

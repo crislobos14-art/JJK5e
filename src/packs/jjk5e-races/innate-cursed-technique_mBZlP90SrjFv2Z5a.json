@@ -23,7 +23,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "7bd4e7c422"
+   "rev": "bbf3153eba",
+   "automation": "manual",
+   "automationNotes": "Choose a cantrip that fits your technique and add it to the sheet.",
+   "ruleHeader": true
   }
  },
  "folder": "cUxhy4eiPJek1pHp",

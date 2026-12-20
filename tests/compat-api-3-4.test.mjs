@@ -7,7 +7,8 @@ import { moduleApiProbe, MODULE_API_CONTRACT } from "../scripts/jjk5e-compat.mjs
 const f = () => {};
 function fullRoot() {
   return {
-    MidiQOL: { setActionUsed: f, setBonusActionUsed: f, setReactionUsed: f, hasUsedAction: f, hasUsedReaction: f, Workflow: { workflowFor: f }, configSettings: {} },
+    MidiQOL: { setActionUsed: f, setBonusActionUsed: f, setReactionUsed: f, hasUsedAction: f, hasUsedReaction: f, Workflow: { workflowFor: f },
+      removeReactionUsed: f, createEffects: f, applyTokenDamage: f, configSettings: {} },
     Sequencer: { EffectManager: { getEffects: f, endEffects: f }, Database: { entryExists: f } },
     TokenMagic: { hasFilterId: f, addUpdateFilters: f, deleteFilters: f },
     FXMASTER: { api: { effects: { play: f, stop: f, filters: { stop: f } } } },

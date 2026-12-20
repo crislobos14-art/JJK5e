@@ -18,7 +18,7 @@ import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainCl
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { jjkUI } from "./jjk5e-notify.mjs";
-import { BODY, strengthTechniqueAllowance, martialDieStep, martialDieSteps, jumpMultiplier, reactionAttackRule, unseenAdvantageCleared, destructiveForceTargets, destructiveForceDamage, isStrengthWeaponAttack } from "./jjk5e-body.mjs";
+import { BODY, strengthTechniqueAllowance, martialDieStep, martialDieSteps, jumpMultiplier, reactionAttackRule, unseenAdvantageCleared, destructiveForceTargets, destructiveForceDamage, isStrengthWeaponAttack, greatWeaponParts, twoWeaponParts, fightingStyleLevels } from "./jjk5e-body.mjs";
 import { onHook, HOOK_PRIORITY, hookOrder } from "./jjk5e-hook-bus.mjs";
 import { healthMax262, healthChange253, writeHealth253 } from "./jjk5e-health-rules.mjs";
 import { OPT_RULES, naturalD20, midiFlanking, meleeWeapon, incapacitated, midiAdvantageSources, calledShotThreshold } from "./jjk5e-roll-rules.mjs";
@@ -26095,6 +26095,11 @@ Hooks.once("init", () => registerBG3Bridge({
 function bodyNames(actor) {
   return (actor?.items ?? []).filter(item => item.flags?.jjk5e?.bodyCost).map(item => baseName(item));
 }
+/** 3.6: rasgos del módulo que no son mejoras de cuerpo pero comparten reglas (Record Breaker, Unfathomable Speed). */
+const SHARED_BODY_RULES = new Set(["Record Breaker", "Unfathomable Speed"]);
+function bodyRuleNames(actor) {
+  return [...bodyNames(actor), ...(actor?.items ?? []).filter(item => item.flags?.jjk5e && SHARED_BODY_RULES.has(baseName(item))).map(item => baseName(item))];
+}
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "bodyMightDie", {
     name: "JJK5E.Settings.bodyMightDie.Name", hint: "JJK5E.Settings.bodyMightDie.Hint",
@@ -26116,7 +26121,7 @@ Hooks.once("setup", () => {
 });
 function applyBodyDerived(actor) {
   if (!actor?.system?.abilities) return;
-  const names = bodyNames(actor);
+  const names = bodyRuleNames(actor);
   if (!names.length) return;
   const steps = martialDieSteps(names);
   const die = actor.system.scale?.["heavenly-restriction"]?.die;
@@ -26192,7 +26197,7 @@ Hooks.once("ready", () => {
       const attackerBlindsight = Number(senses?.ranges?.blindsight ?? senses?.blindsight) || 0;
       const turnActor = game.combat?.combatant?.actor;
       for (const target of targets) {
-        const names = bodyNames(target);
+        const names = bodyRuleNames(target);
         if (!names.length) continue;
         const rule = reactionAttackRule({ targetNames: names, isReaction, targetsTurn: !!turnActor && turnActor === target, attackerBlindsight });
         if (rule.block) {
@@ -26280,4 +26285,63 @@ Hooks.on("dnd5e.preConfigureInitiative", (actor, rollConfig) => {
     if (blocked) return;
     rollConfig.options.disadvantage = false;
   } catch (err) { reportError("precognition", err); }
+});
+
+/* -------------------------------------------- */
+/*  3.6: rasgos que no hacían nada (auditoría)    */
+/* -------------------------------------------- */
+function featureNames(actor) {
+  return (actor?.items ?? []).filter(item => item.flags?.jjk5e).map(item => baseName(item));
+}
+// Great Weapon Fighting y Two-Weapon Fighting en el daño de arma.
+Hooks.on("dnd5e.preRollDamageV2", (config) => {
+  try {
+    const activity = config?.subject, item = activity?.item, actor = item?.parent;
+    if (!actor || item?.type !== "weapon" || !Array.isArray(config.rolls) || !config.rolls.length) return;
+    const style = fightingStyleLevels(featureNames(actor));
+    const mode = String(config.attackMode ?? "");
+    const melee = activity.attack?.type?.value === "melee";
+    const twoHanded = mode === "twoHanded" || (item.system?.properties?.has?.("two") && !mode.endsWith("offhand"));
+    const base = config.rolls[0];
+    if (style.greatWeapon && melee && twoHanded && Array.isArray(base?.parts)) base.parts = greatWeaponParts(base.parts, style.greatWeapon);
+    if (style.twoWeapon !== null && mode.endsWith("offhand") && Array.isArray(base?.parts)) base.parts = twoWeaponParts(base.parts, style.twoWeapon);
+  } catch (err) { reportError("fighting style", err); }
+});
+// Grappler (dote): ventaja en ataques contra una criatura que estás agarrando.
+Hooks.once("ready", () => {
+  if (!game.modules.get("midi-qol")?.active) return;
+  Hooks.on("midi-qol.preAttackRollConfig", workflow => {
+    try {
+      const actor = workflow?.actor;
+      if (!actor?.items?.some(i => i.flags?.jjk5e && baseName(i) === "Grappler" && i.type === "feat" && i.system?.type?.value !== "class")) return;
+      const targets = [...(workflow?.targets ?? [])].map(t => t?.actor ?? t?.document?.actor).filter(Boolean);
+      if (targets.length && targets.every(target => target.statuses?.has?.("grappled"))) workflow.advantage = true;
+    } catch (err) { reportError("grappler", err); }
+  });
+  // Tunnel Fighter: con la postura, el ataque de oportunidad no gasta la reacción.
+  Hooks.on("midi-qol.RollComplete", workflow => {
+    try {
+      const actor = workflow?.actor;
+      if (!actor?.isOwner || !actor.flags?.jjk5e?.tunnelStance || game.combat?.combatant?.actor === actor) return;
+      if (workflow.activity?.activation?.type === "reaction" || !workflow.attackRoll) return;
+      if (typeof MidiQOL?.removeReactionUsed === "function") MidiQOL.removeReactionUsed(actor)?.catch?.(err => reportError("tunnel fighter", err));
+    } catch (err) { reportError("tunnel fighter", err); }
+  });
+});
+// Interception: al tirar 1d10 (o 1d12) + BC desde la tarjeta, el aliado seleccionado ignora ese daño del golpe.
+Hooks.on("dnd5e.rollFormulaV2", (rolls, { subject } = {}) => {
+  const item = subject?.item, actor = item?.parent, die = item?.flags?.jjk5e?.interceptDie;
+  const total = Number(rolls?.[0]?.total);
+  if (!die || !actor?.isOwner || !Number.isFinite(total)) return;
+  (async () => {
+    const ally = [...(game.user?.targets ?? [])][0]?.actor;
+    if (!ally || ally === actor) { ui.notifications.warn(t("Audit.InterceptTarget")); return; }
+    const effect = { name: `${item.name} · −${total}`, img: item.img, origin: item.uuid, duration: { rounds: 1 },
+      changes: [{ key: "flags.midi-qol.DR.all", mode: 2, value: String(Math.max(0, total)) }],
+      flags: { dae: { specialDuration: ["isDamaged"] }, [MODULE_ID]: { kind: "interception" } } };
+    if (ally.isOwner) await ally.createEmbeddedDocuments("ActiveEffect", [effect]);
+    else if (typeof MidiQOL?.createEffects === "function") await MidiQOL.createEffects({ actorUuid: ally.uuid, effects: [effect], options: {} });
+    else { ui.notifications.warn(t("Audit.NoGM")); return; }
+    await chat(actor, `<p>${t("Audit.InterceptDone", { name: esc(ally.name), total })}</p>`);
+  })().catch(err => reportError("interception", err));
 });

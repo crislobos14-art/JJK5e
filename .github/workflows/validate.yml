@@ -24,6 +24,8 @@ jobs:
         run: npx --yes eslint@9 scripts tests tools
       - name: Automation revisions stamped (tools/stamp-rev.py)
         run: python3 tools/stamp-rev.py --check
+      - name: Rasgos y dotes sin efecto declarados (3.6)
+        run: python3 tools/audit-inert.py --check
       - name: Verify release recovery
         run: python3 tests/test_rollback.py
       - name: Test spell tab, controls and filters in a DOM

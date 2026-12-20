@@ -24,7 +24,7 @@
    "VVpUKaVdGFuT1a9E": {
     "_id": "VVpUKaVdGFuT1a9E",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: target the ally",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -64,9 +64,10 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": true,
-   "rev": "c2b192bd67",
-   "automationNotes": "Subtract the roll from the damage the ally takes.",
-   "automation": "partial"
+   "rev": "d1565df7fb",
+   "automationNotes": "Target the ally that was hit and use the reaction, then roll 1d12 + PB from the card: the ally ignores that much damage from the hit.",
+   "automation": "automated",
+   "interceptDie": "1d12"
   }
  },
  "folder": "I1ItOooRBoVLqHCS",

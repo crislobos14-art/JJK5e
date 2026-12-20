@@ -37,9 +37,44 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "4a3c0fac14"
+   "rev": "b0000c742a",
+   "automation": "automated",
+   "automationNotes": "Midi-QOL offers the reroll when the attack misses, once per turn."
   }
  },
  "folder": "7ecbupybBLUFyYzw",
- "_key": "!items!wnxCZp0HmbMR8x4b"
+ "_key": "!items!wnxCZp0HmbMR8x4b",
+ "effects": [
+  {
+   "_id": "uPfRYaN8Y8o7K8s9",
+   "name": "Unerring Blows",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.optional.unerring.attack.fail.all",
+     "mode": 5,
+     "value": "reroll",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.unerring.count",
+     "mode": 5,
+     "value": "turn",
+     "priority": null
+    },
+    {
+     "key": "flags.midi-qol.optional.unerring.label",
+     "mode": 5,
+     "value": "Unerring Blows: reroll the missed attack",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": true,
+   "duration": {},
+   "description": "",
+   "flags": {},
+   "_key": "!items.effects!wnxCZp0HmbMR8x4b.uPfRYaN8Y8o7K8s9"
+  }
+ ]
 }

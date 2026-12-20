@@ -23,7 +23,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "5e85d5c145"
+   "rev": "56a11ff9c8",
+   "automation": "manual",
+   "automationNotes": "Your companion acts without commands and you share its senses: resolve it at the table."
   }
  },
  "folder": "69XiiJo14iwd80Zo",

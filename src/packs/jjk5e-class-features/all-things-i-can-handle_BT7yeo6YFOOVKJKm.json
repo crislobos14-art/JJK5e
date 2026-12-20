@@ -24,7 +24,7 @@
    "nYfupPKuaTshaYXn": {
     "_id": "nYfupPKuaTshaYXn",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: advantage on the save",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -44,15 +44,108 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "hwlb0gTiqYn1yVaS"
+     }
+    ]
+   },
+   "0Nui1xxAKFuxx63U": {
+    "_id": "0Nui1xxAKFuxx63U",
+    "type": "utility",
+    "name": "Reaction: the attack has disadvantage",
+    "sort": 100000,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {},
+    "duration": {
+     "units": "inst"
+    },
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "Xy6aPc567WaOKQMl"
+     }
+    ]
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "8872984996"
+   "rev": "8522f807a1",
+   "automation": "automated",
+   "automationNotes": "Use the reaction that matches the spell or technique: advantage on your save, or disadvantage on the attack roll against you."
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",
- "_key": "!items!BT7yeo6YFOOVKJKm"
+ "_key": "!items!BT7yeo6YFOOVKJKm",
+ "effects": [
+  {
+   "_id": "hwlb0gTiqYn1yVaS",
+   "name": "All Things I can Handle · advantage on this save",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.ability.save.all",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "isSave"
+     ]
+    }
+   },
+   "_key": "!items.effects!BT7yeo6YFOOVKJKm.hwlb0gTiqYn1yVaS"
+  },
+  {
+   "_id": "Xy6aPc567WaOKQMl",
+   "name": "All Things I can Handle · attacks at disadvantage",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "changes": [
+    {
+     "key": "flags.midi-qol.grants.disadvantage.attack.all",
+     "mode": 5,
+     "value": "1",
+     "priority": null
+    }
+   ],
+   "disabled": false,
+   "transfer": false,
+   "duration": {
+    "rounds": 1
+   },
+   "description": "",
+   "flags": {
+    "dae": {
+     "specialDuration": [
+      "isAttacked"
+     ]
+    }
+   },
+   "_key": "!items.effects!BT7yeo6YFOOVKJKm.Xy6aPc567WaOKQMl"
+  }
+ ]
 }

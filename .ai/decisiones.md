@@ -433,3 +433,12 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - Minor Precognition limpia la ventaja solo si no ser visto es su única fuente.
 - Precognition quita cualquier desventaja de iniciativa, porque en 2024 la sorpresa es esa desventaja.
 - Godly Might duplica el daño a barreras y marcadores de barrera, las estructuras que el módulo modela.
+
+## 3.6.0 · Auditoría de rasgos inertes
+- tools/audit-inert.py define «inerte»: sin cambios en efectos, sin actividad útil, sin avance, sin clave de flags que lea el código y sin código que lo nombre.
+  - Una actividad útil tira, aplica efectos, consume, o gasta la acción adicional o la reacción.
+  - Todo inerte debe ser manual o parcial con nota, o un encabezado de reglas (ruleHeader) con nota.
+  - Un inerte «automated» siempre es un error.
+- Las tiradas opcionales de Midi-QOL (optional.NOMBRE.*) se aceptan como «solo Midi» en tests/midi-native.test.mjs, porque Midi-QOL es requerido.
+- Interception aplica la reducción desde la tirada de su tarjeta (dnd5e.rollFormulaV2): no se tira dos veces.
+- Grappler (dote) da ventaja contra un objetivo agarrado; dnd5e no registra quién agarra a quién.

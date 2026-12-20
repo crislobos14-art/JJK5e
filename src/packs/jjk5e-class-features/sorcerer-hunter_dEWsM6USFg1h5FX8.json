@@ -56,7 +56,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "72d2f30025"
+   "rev": "25ed24f95f",
+   "automation": "partial",
+   "automationNotes": "The reaction attack is tracked. Concentration disadvantage and advantage on saves against nearby casters are applied at the table."
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",

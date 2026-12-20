@@ -33,9 +33,10 @@ export const BODY = Object.freeze({
   lighting: "Lighting Reflexes"
 });
 
-/** Strong Leap: el salto se triplica. */
+/** Strong Leap triplica el salto; Record Breaker (raza) lo duplica. Se aplica el mayor. */
 export function jumpMultiplier(names) {
-  return new Set(names ?? []).has(BODY.leap) ? 3 : 1;
+  const set = new Set(names ?? []);
+  return set.has(BODY.leap) ? 3 : set.has("Record Breaker") ? 2 : 1;
 }
 
 /** Pasos de dado de artes marciales: Monstrous Might +1 y Godly Might +1 más. */
@@ -53,6 +54,8 @@ export function martialDieSteps(names) {
 export function reactionAttackRule({ targetNames, isReaction, targetsTurn, attackerBlindsight = 0 }) {
   if (!isReaction) return { block: false, disadvantage: false };
   const set = new Set(targetNames ?? []);
+  // 3.6: Unfathomable Speed (Juggernaut 20): el movimiento no provoca ataques de oportunidad, ni siquiera con vista ciega.
+  if (set.has("Unfathomable Speed") && targetsTurn) return { block: true, disadvantage: false };
   if (set.has(BODY.light) && targetsTurn && !(Number(attackerBlindsight) > 0)) return { block: true, disadvantage: false };
   return { block: false, disadvantage: set.has(BODY.sight) || set.has(BODY.light) };
 }
@@ -81,4 +84,29 @@ export function destructiveForceDamage(total) {
 /** Ataque de arma con FUE: arma o golpe sin armas (clasificación weapon o unarmed) cuya característica resuelta es FUE. */
 export function isStrengthWeaponAttack({ itemType, attackType, ability }) {
   return (itemType === "weapon" || attackType === "weapon" || attackType === "unarmed") && ability === "str";
+}
+
+/**
+ * 3.6: estilos de combate. Great Weapon Fighting repite los 1 y 2 (Improved: 1, 2 y 3) de los dados de daño de un
+ * arma cuerpo a cuerpo a dos manos. Two-Weapon Fighting suma el modificador al ataque de la otra mano (Improved: +1).
+ * Devuelve las partes de daño nuevas (pure, tested).
+ */
+export function greatWeaponParts(parts, max) {
+  if (!(max > 0)) return parts;
+  return (parts ?? []).map(part => String(part).replace(/(\b\d*d\d+)(?![\dr])/g, `$1r<=${max}`));
+}
+export function twoWeaponParts(parts, bonus) {
+  if (bonus === null || bonus === undefined) return parts;
+  const list = [...(parts ?? [])];
+  if (!list.some(part => String(part).includes("@mod"))) list.push("@mod");
+  if (bonus > 0) list.push(String(bonus));
+  return list;
+}
+/** Nivel de cada estilo según los rasgos del actor: el mejorado gana. */
+export function fightingStyleLevels(names) {
+  const set = new Set(names ?? []);
+  return {
+    greatWeapon: set.has("Improved Great Weapon Fighting") ? 3 : set.has("Great Weapon Fighting") ? 2 : 0,
+    twoWeapon: set.has("Improved Two-Weapon Fighting") ? 1 : set.has("Two-Weapon Fighting") ? 0 : null
+  };
 }

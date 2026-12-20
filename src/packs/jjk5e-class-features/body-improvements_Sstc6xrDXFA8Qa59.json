@@ -23,7 +23,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "0f4cf9277f"
+   "rev": "c3b7826bee",
+   "automation": "automated",
+   "automationNotes": "Body points and the per-ability limits are checked when you add an improvement.",
+   "ruleHeader": true
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",
