@@ -1,4 +1,14 @@
 # Changelog
+## 2.94.0 - Tablas de técnica en español y más claras
+- Las 316 notas de automatización de las técnicas se leen en español en el panel, la guía, la ficha del objeto y los recordatorios del chat. Las notas de rasgos de clase y dotes siguen en inglés.
+- «Todas las habilidades» pasa a ser «Otras habilidades» y ya no repite las filas de la tabla principal.
+- Los títulos plegados de una sola palabra tienen un título corto propio (p. ej. «Guardia con herramienta (reacción)», «Pruebas y Persuasión»).
+- La guía rápida ya no muestra «Especial»: solo el coste. El filtro por tipo de acción lo sigue reconociendo.
+- Las filas sin tirada ni alcance indican su objetivo y el efecto que aplican («Criatura · Aplica Derribado (…)»). Los estados se nombran en español y las salvaciones usan FUE, DES, CON, INT, SAB y CAR.
+- Un número de dados que depende de un dato de la ficha nombra su origen («Ignition d10», «Resolve d8») en vez de «Xd10».
+- Los nombres de habilidad de las tablas de perfil son enlaces de texto en vez de botones con borde.
+- Diez Sombras pliega los shikigami sin domar debajo de los que puedes invocar y recuerda si dejaste la lista abierta.
+- La revisión de tamaños de las tablas se ejecuta en GitHub en un trabajo aparte (`table-sizes`) con Playwright.
 ## 2.93.0 - Pulido de las tablas de técnica
 - Las tablas de perfil muestran los dados ya calculados para tu nivel. Por ejemplo, Retrograde muestra `2d20kh + 3` en vez de la fórmula completa. Los dados con caras entre paréntesis se reducen (`2d8`). Si falta un dato, se muestra en palabras («mod. FUE», «Persuasión», «PG máx.»), no como código.
 - Las 859 acciones de técnica tienen nombre en español en las tablas y en la guía rápida. Los nombres propios de técnicas y habilidades se conservan. La guía mantiene su interruptor de idioma.

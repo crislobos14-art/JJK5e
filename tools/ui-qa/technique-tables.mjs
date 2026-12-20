@@ -2,7 +2,7 @@
 // panel and in its pop-up windows, then checks that:
 //   - every use button points to an existing activity and act() uses exactly that activity;
 //   - no markup shows undefined, NaN or an unreduced roll formula (floor(, min(, )d(, …);
-//   - every technique activity name has a Spanish label (scripts/jjk-technique-names-es.mjs).
+//   - every technique activity name and automation note has a Spanish text (jjk-technique-names-es.mjs, jjk5e-technique-notes.mjs).
 // Options:
 //   --lang en|es           language of the render (default es)
 //   --out DIR              write panels.json and windows.json for tools/ui-qa/technique-sizes.cjs
@@ -21,6 +21,7 @@ globalThis.game = { i18n: { lang }, user: { id: "p1" }, users: [], combat: null,
 globalThis.foundry = { utils: { hasProperty: () => false } };
 const tt = await import(path.join(root, "scripts/jjk-technique-trackers.mjs"));
 const { ACTIVITY_ES } = await import(path.join(root, "scripts/jjk-technique-names-es.mjs"));
+const { NOTES_ES, noteKey } = await import(path.join(root, "scripts/jjk5e-technique-notes.mjs"));
 await tt.act(null, { tracker: "view", op: "fold", arg: "guide" });
 
 const data = JSON.parse(fs.readFileSync(path.join(root, "data/jjk5e-techniques.json"), "utf8")).documents;
@@ -30,6 +31,7 @@ let clicks = 0;
 
 for (const i of data) if (i.flags?.jjk5e?.technique)
   for (const a of Object.values(i.system?.activities ?? {})) if (a.name && !Object.hasOwn(ACTIVITY_ES, a.name)) problems.push(`no Spanish name: "${a.name}" (${i.name})`);
+for (const i of data) { const n = i.flags?.jjk5e?.technique && i.flags.jjk5e.automationNotes; if (n && !Object.hasOwn(NOTES_ES, noteKey(n))) problems.push(`no Spanish automation note: ${i.name}`); }
 
 const states = (tech) => {
   const base = [{}];

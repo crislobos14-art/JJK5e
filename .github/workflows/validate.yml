@@ -61,3 +61,21 @@ jobs:
           npm install --no-save @foundryvtt/foundryvtt-cli
           node tools/build-packs.mjs
           test -d packs/jjk5e-feats
+  table-sizes:
+    # Technique tables at every panel and pop-up size and text scale (tools/ui-qa/technique-sizes.cjs).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright and Font Awesome
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.63.0 @fortawesome/fontawesome-free@7.3.1
+          npx playwright install --with-deps chromium
+      - name: Render every technique table
+        run: node tools/ui-qa/technique-tables.mjs --out tools/ui-qa/out
+      - name: Check sizes (overflow, clipped text, overlaps, tiny targets)
+        env:
+          FONTAWESOME: ${{ github.workspace }}/node_modules/@fortawesome/fontawesome-free/css/all.min.css
+        run: node tools/ui-qa/technique-sizes.cjs

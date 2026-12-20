@@ -1,6 +1,7 @@
 import { guideSpanish } from "./jjk-technique-guide.mjs";
 import { previewStats, areaLabel } from "./jjk-technique-preview.mjs";
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
+import { automationNote } from "./jjk5e-technique-notes.mjs";
 /**
  * Technique tables (2.86): one friendly table per technique with many moving parts, shown in the JJK panel and in a
  * pop-up. Each reads the state the automation keeps (flags, effects, item uses) and offers buttons that use the
@@ -54,6 +55,16 @@ export function table(caption, head, rows, stack = false, { key = refKey(caption
     <span>${esc(title)}</span>${count ? `<span class="jjk-tt-count">${count}</span>` : ""}</summary>${note ? `<p class="jjk-tt-ref-note">${esc(note)}</p>` : ""}
     <table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}">${tableBody(head, rows)}</table></details>`;
 }
+// 2.94: one word alone says too little on a closed fold; these get a short title of their own.
+const SHORT_TITLES = {
+  Recreation: ["Recreation · CE by size", "Recreation · EM por tamaño"], Uzumaki: ["Uzumaki · extract an action", "Uzumaki · extraer una acción"],
+  Evidence: ["Evidence and contest", "Pruebas y Persuasión"], Pruebas: ["Evidence and contest", "Pruebas y Persuasión"],
+  "Self-Destruction": ["Self-Destruction · DEX save", "Self-Destruction · salvación de DES"],
+  "Object Distortion": ["Object Distortion · CE by size", "Object Distortion · EM por tamaño"],
+  Miracles: ["Miracles · what grants one", "Milagros · qué da uno"], Milagros: ["Miracles · what grants one", "Milagros · qué da uno"],
+  Resonance: ["Resonance · effect by body part", "Resonance · efecto por parte"],
+  Reaction: ["Tool guard (reaction)", "Guardia con herramienta (reacción)"], "Reacción": ["Tool guard (reaction)", "Guardia con herramienta (reacción)"]
+};
 /** A long caption keeps a short title on the fold; the rest is shown as a note when it opens (pure, tested). */
 export function splitCaption(caption, max = 40) {
   if (caption.length <= max) return [caption, ""];
@@ -64,7 +75,8 @@ export function splitCaption(caption, max = 40) {
     const i = at(sep);
     if (i < 5 || i > max + 10) continue;
     const note = caption.slice(i).replace(/^:\s*|^\s*·\s*/, "").trim().replace(/^\((.*)\)$/, "$1").replace(/\)\s*\(/g, " · ");
-    return [caption.slice(0, i).trim(), note];
+    const head = caption.slice(0, i).trim();
+    return [SHORT_TITLES[head] ? L(...SHORT_TITLES[head]) : head, note];
   }
   return [caption, ""];
 }
@@ -568,7 +580,7 @@ export function techniqueGuide(actor) {
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
       return `<li><button type="button" class="jjk-tt-guide-use" data-item-id="${esc(item.id)}" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
-        ${actor.isOwner ? "" : "disabled"}><span data-en="${esc(a.name || item.name)}">${esc(a.name ? L(a.name, activityNameEs(a.name)) : item.name)}</span><span class="jjk-tt-sub">${esc([when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
+        ${actor.isOwner ? "" : "disabled"}><span data-en="${esc(a.name || item.name)}">${esc(a.name ? L(a.name, activityNameEs(a.name)) : item.name)}</span><span class="jjk-tt-sub">${esc([a.activation?.type === "special" ? "" : when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
     }).join("");
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";
     return `<li class="jjk-tt-guide-item"><strong>${esc(item.name)}</strong>${lvl ? ` <span class="jjk-tt-sub">${esc(lvl)}</span>` : ""}<ul>${list}</ul></li>`;
@@ -696,6 +708,25 @@ function techniqueSummary(actor,tech,ctx) {
   if (!badges.length) return "";
   return '<div class="jjk-ttg-strip">'+badges.map(b=>"<span>"+esc(b)+"</span>").join("")+"</div>";
 }
+// 2.94: a row with no roll, save or range says what it does instead of a bare dash: its target and the effect it applies.
+const TARGET = { self: ["On you", "Sobre ti"], creature: ["Creature", "Criatura"], ally: ["Allies", "Aliados"], enemy: ["Enemies", "Enemigos"],
+  object: ["Object", "Objeto"], space: ["Area", "Área"], any: ["Any target", "Cualquier objetivo"], willing: ["Willing creature", "Criatura voluntaria"] };
+// Condition names at the start of an effect name read in Spanish; the source in brackets keeps its proper name.
+const ABILITY_ES = { str: "FUE", dex: "DES", con: "CON", int: "INT", wis: "SAB", cha: "CAR" };
+const CONDITIONS_ES = { Exhausted: "Agotado", Prone: "Derribado", Restrained: "Apresado", Stunned: "Aturdido", Blinded: "Cegado", Deafened: "Ensordecido", Charmed: "Hechizado",
+  Frightened: "Asustado", Poisoned: "Envenenado", Grappled: "Agarrado", Paralyzed: "Paralizado", Disoriented: "Desorientado", Slowed: "Ralentizado",
+  Unconscious: "Inconsciente", Confused: "Confundido", Nauseated: "Con náuseas", Bleeding: "Sangrado", Pushed: "Empujado", Invisible: "Invisible", Asleep: "Dormido" };
+function conditionName(name) {
+  if (!name || !game.i18n?.lang?.startsWith?.("es")) return name;
+  return String(name).replace(/^([A-Z][a-z]+)\b/, (w) => CONDITIONS_ES[w] ?? w);
+}
+function fallbackEffect(a, item) {
+  const kind = a.target?.affects?.type;
+  const ids = Array.from(a.effects ?? []).map((e) => e?._id ?? e?.id).filter(Boolean);
+  const find = (id) => (typeof item.effects?.get === "function" ? item.effects.get(id) : Array.from(item.effects ?? []).find((e) => (e?._id ?? e?.id) === id));
+  const applied = [...new Set(ids.map((id) => conditionName(find(id)?.name)).filter(Boolean))].slice(0, 2);
+  return [TARGET[kind] ? L(...TARGET[kind]) : "", applied.length ? L("Applies ", "Aplica ") + applied.join(", ") : ""].filter(Boolean).join(" · ");
+}
 function profilePanel(actor) {
   const tech=mainTechnique(actor);
   const [en,es,kind,focus]=profiles.get(tech);
@@ -709,7 +740,7 @@ function profilePanel(actor) {
   for (const item of items) {
     const flags=item.flags[ID];
     const acts=Array.from(item.system?.activities?.values?.()??[]);
-    if (flags.automationNotes) notes.push('<li><strong>'+esc(item.name)+'</strong> '+esc(flags.automationNotes)+'</li>');
+    if (flags.automationNotes) notes.push('<li><strong>'+esc(item.name)+'</strong> '+esc(automationNote(flags.automationNotes))+'</li>');
     for (const a of acts) {
       const id=a.id??a._id;
       const base=flags.ceCosts?.[id], step=flags.ceSteps?.[id];
@@ -719,10 +750,10 @@ function profilePanel(actor) {
       const activation=ACTIVATION[a.activation?.type];
       const label=actor.isOwner ? '<button type="button" class="jjk-ttg-btn jjk-tt-profile-link" data-action="techTracker" data-tracker="guide" data-op="locate" data-arg="'+esc(id)+'" title="'+L("Open in guide","Ver en la guía")+'">'+esc(name)+'</button>' : esc(name);
       const detail=previewStats(a,0,"",{...ctx,flags,localize:true,hideBase:true});
-      const save=a.save?.ability ? Array.from(typeof a.save.ability==="string"?[a.save.ability]:a.save.ability).join("/").toUpperCase() : "";
+      const save=a.save?.ability ? Array.from(typeof a.save.ability==="string"?[a.save.ability]:a.save.ability).map(k=>L(String(k).toUpperCase(),ABILITY_ES[k]??String(k).toUpperCase())).join("/") : "";
       // 2.93: cost and effect share one column; "Special" activation adds nothing and is left out.
       const when=activation && a.activation?.type!=="special" ? L(...activation) : "";
-      const effect=[save,detail,when].filter(Boolean).join(" · ");
+      const effect=[save,detail,when].filter(Boolean).join(" · ")||fallbackEffect(a,item);
       const cost=price ? '<b class="jjk-tt-cost">'+esc(price)+'</b>' : "";
       rows.push({focus:originalName(item).includes(focus),cells:[label,[cost,esc(effect)].filter(Boolean).join(" ")||"—"]});
     }
@@ -734,7 +765,8 @@ function profilePanel(actor) {
   const lead=main.length ? main : rows.slice(0,3);
   const extra=notes.length ? '<details class="jjk-tt-ref jjk-tt-profile-notes"><summary><span>'+esc(L("Automation notes","Notas de automatización"))+'</span><span class="jjk-tt-count">'+notes.length+'</span></summary><ul>'+notes.join("")+'</ul></details>' : "";
   return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),head,lead,false,{flat:true})
-    +(rows.length>lead.length ? table(L("All abilities","Todas las habilidades"),head,rows,false,{key:"ref:"+tech+":all"}) : "")+extra;
+    // 2.94: the fold lists only the abilities that are not already in the lead table.
+    +(rows.length>lead.length ? table(L("Other abilities","Otras habilidades"),head,rows.filter(r=>!lead.includes(r)),false,{key:"ref:"+tech+":all"}) : "")+extra;
 }
 
 /** Tables keyed by technique; "" for a technique without one. */

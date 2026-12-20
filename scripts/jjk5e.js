@@ -34,6 +34,7 @@ import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNear
   PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
+import { automationNote } from "./jjk5e-technique-notes.mjs";
 import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToAdd, techniquePreview, reviewCharacter, sorcererExtras,
   multiattackResult, searchReference, referenceExcerpt, canUndo, CURSED_STRIKE_ACTIVITY, cursedStrikeTier, isMeleeWeaponData,
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
@@ -3271,7 +3272,7 @@ async function remindModifiers(actor, item) {
   if (!setting("modifierReminders") || !actor || !item) return;
   // Features that are only partly (or not) automated tell the user what to apply by hand.
   const auto = item.flags?.jjk5e?.automation;
-  const manualNote = item.flags?.jjk5e?.automationNotes;
+  const manualNote = automationNote(item.flags?.jjk5e?.automationNotes);
   if (manualNote && ["partial", "manual"].includes(auto)) {
     await chat(actor, `<p><i class="fas fa-hand"></i> <strong>${esc(item.name)}</strong> — ${t(`Automation.${auto}`)}: ${esc(manualNote)}</p>`, privateTo(actor));
   }
@@ -20743,7 +20744,7 @@ function addAutomationBanner(app, element) {
   const div = document.createElement("div");
   div.className = `jjk-auto-banner ${status}`;
   div.innerHTML = `<i class="fas ${status === "automated" ? "fa-circle-check" : "fa-hand"}"></i> <strong>JJK 5e</strong> · `
-    + `${t(`Automation.${status}`)}${fl.automationNotes ? ` — ${esc(fl.automationNotes)}` : ""}`;
+    + `${t(`Automation.${status}`)}${fl.automationNotes ? ` — ${esc(automationNote(fl.automationNotes))}` : ""}`;
   const anchor = root.querySelector(".tab[data-tab='description'], .tab.description, .window-content");
   anchor?.prepend(div);
 }

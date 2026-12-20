@@ -133,7 +133,8 @@ test("7 · quick guide: every activity of the technique by level, with its actio
   const guide = pn.techniqueGuide(a);
   assert.ok(guide.indexOf("Rot Touch") < guide.indexOf("Domain"), "level order");
   assert.match(guide, /Acción · 2\+ EM/);
-  assert.match(guide, /Especial · 20 EM/);
+  assert.match(guide, /<span class="jjk-tt-sub">20 EM<\/span>/, "2.94: a special activation shows only its cost");
+  assert.match(guide, /data-activation="special" data-when="Especial"/, "the activation filter still knows it");
   assert.doesNotMatch(guide, /Bind/);
   const section = tt.panelSection(a);
   assert.match(section, /Guía rápida: todos los usos de la técnica/);

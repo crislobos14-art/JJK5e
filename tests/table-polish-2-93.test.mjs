@@ -15,7 +15,9 @@ test("1 · formulas: dice modifiers, bracketed faces and unreadable roll data be
   const data = { details: { level: 6 }, prof: 3 };
   assert.equal(pv.previewFormula("2d20kh + (2 * floor(min(@details.level, 3) / 3) + floor(min(@details.level, 6) / 6))", 0, data), "2d20kh + 3");
   assert.equal(pv.previewFormula("(2)d(6 + 2 * (floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)))", 0, data), "2d8");
-  assert.equal(pv.previewFormula("(@jjk.resolveDice)d(6 + 2 * floor(min(@details.level, 6) / 6))", 0, data), "Xd8", "an unknown count reads as X");
+  assert.equal(pv.previewFormula("(@jjk.resolveDice)d(6 + 2 * floor(min(@details.level, 6) / 6))", 0, data), "Resolve d8", "2.94: a die count from roll data names its source");
+  assert.equal(pv.previewFormula("(@flags.jjk5e.ignition)d10", 0, data), "Ignition d10");
+  assert.equal(pv.previewFormula("(@other.count)d8", 0, data), "Xd8", "an unknown count reads as X");
   assert.equal(pv.previewFormula("4d8r1 - 1", 0, data), "4d8r1 - 1");
   assert.equal(pv.previewFormula("1d20 + @skills.per.total", 0, {}), "1d20 + Persuasión");
   assert.equal(pv.previewFormula("3 * max(@abilities.str.mod, @abilities.dex.mod)", 0, {}), "3 × el mayor de mod. FUE/mod. DES");
