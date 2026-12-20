@@ -54,9 +54,9 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | fa3e89e1ef33 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 6dcb5e48c23c |
 | Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | 2b5bc71bb365 |
-| Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | b8a2af1876bd |
-| Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | f7cdbeff0530 |
-| Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 54361ce85718 |
+| Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | 8d1426d02828 |
+| Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | a0e1584b55ec |
+| Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 41fb43ca0208 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | drops | de364053de41 |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ccf952740046 |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 69021d5899fe |

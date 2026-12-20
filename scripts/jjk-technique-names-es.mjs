@@ -78,7 +78,7 @@ export const ACTIVITY_ES = Object.freeze({
   "Binding Plants (1 CE)": "Binding Plants (1 EM)",
   "Blast Away (4+ CE)": "Sal volando (4+ EM)",
   "Blasting Off — on a melee hit (1 CE)": "Blasting Off — al impactar cuerpo a cuerpo (1 EM)",
-  "Blind Luck (Miracle): reduce damage CE-mod d4 + prof": "Blind Luck (Milagro): reduce el daño mod. EM d4 + bon. competencia",
+  "Blind Luck (Miracle): reduce damage CE-mod d4": "Blind Luck (Milagro): reduce el daño mod. EM d4",
   "Blind Luck reaction (Miracle + 1 CE): d6s + 2× prof": "Reacción de Blind Luck (Milagro + 1 EM): d6 + 2× bon. competencia",
   "Blocking Blows (on melee hit taken, 2 CE): resistance": "Blocking Blows (al recibir un impacto cuerpo a cuerpo, 2 EM): resistencia",
   "Blocking creature (DEX): prof d8 + pushed": "Criatura que bloquea (DES): bon. competencia d8 + empujada",

@@ -51,3 +51,17 @@ Las cifras coinciden con el manual. Se comprobaron a mano el bono de Scorpion Ha
 ### Errores corregidos
 
 1. **Clasificación.** Precognition (G Warstaff), Cursed Eyes of Fate y Hands of Love decían estar automatizados, pero dejan a la mesa bajar el umbral de crítico, revelar la información o sustituir el dado. Pasan a parciales y la prueba reconoce esas formas. Ningún código aplica Precognition.
+
+## Tanda 5 (7 técnicas)
+
+Inverse, Laplace’s Demon, Love Rendezvous, Miracle, Missile Fist, Moon Dregs y Mythical Beast Amber.
+
+Las cifras coinciden con el manual. Se comprobaron a mano el alcance de Missile Fist por nivel (20, 30, 50, 70 y 90 pies), Poisonous Cursed Energy (2d6, 4d6, 6d8 y 6d10), Electric Energy (1d10 a 6d10 con los niveles 14 y 18) y las CD de desactivación de Amber (10 a 30).
+
+### Errores corregidos
+
+1. **Blind Luck (Miracle).** La versión básica sumaba el bono de competencia a la reducción. V.6 da Xd4 (X = mod. de EM); solo la reacción con 1 EM usa d6 y suma el bono dos veces.
+2. **Clasificación.** Love Rendezvous (editar el dado de colisión), Domain Expansion: Luck of the Draw (ajustar el coste de 2d20), Maximum: Brutal Bombardment (igualar la salpicadura y quitar el daño contundente si salva) y Leg Aegis (quitar los PG temporales sobrantes) pasan a parciales.
+3. **Lista de excepciones de cifras.** Se retira la excepción de la salvación de DES de Stronger Explosions, que ya no existe.
+
+Lightning Body sigue como parcial: su efecto suma `@jjk.cemod` a la iniciativa, pero falta confirmar en Foundry que dnd5e resuelve ese dato en el bono de iniciativa.
