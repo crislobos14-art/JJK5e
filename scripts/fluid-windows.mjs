@@ -117,9 +117,31 @@ function restore(app, root) {
   app.setPosition(clampFrame({ ...start, width: saved.width, height: saved.height }, minSize(root), viewport()));
 }
 
+/**
+ * 3.2: una ventana que no cabe en la pantalla actual (portátil de 15" con escala, o una posición guardada en un
+ * monitor ultrawide) vuelve dentro al abrirse. Solo se mueve, y se encoge solo si es más grande que la pantalla.
+ * Se aplica a todas las ventanas y diálogos del módulo, también a los que no se pueden redimensionar.
+ */
+export function fitsViewport(frame, view) {
+  return frame.left >= 0 && frame.top >= 0 && frame.left + frame.width <= view.width && frame.top + frame.height <= view.height;
+}
+function fit(app, root) {
+  if (!usable(app, root)) return;
+  const view = viewport(), frame = frameOf(app, root);
+  if (!(view.width > 0 && view.height > 0) || fitsViewport(frame, view)) return;
+  app.setPosition(clampFrame(frame, minSize(root), view));
+}
+function fitOnOpen(app, root) {
+  if (app._jjkFitted) return;
+  app._jjkFitted = true;
+  // Después de restaurar el tamaño guardado y de que Foundry coloque la ventana.
+  requestAnimationFrame(() => requestAnimationFrame(() => { try { fit(app, root); } catch { /* closed meanwhile */ } }));
+}
+
 export function attach(app, element) {
   const root = element instanceof HTMLElement ? element : (element?.[0] ?? app?.element);
   if (!(root instanceof HTMLElement) || !root.matches(SCOPE) || !root.classList.contains("application")) return;
+  fitOnOpen(app, root);
   if (!fluidEnabled() || app.options?.window?.resizable === false) { detach(app); return; }
   root.classList.add("jjk-fluid");
   addHandles(app, root);
@@ -157,6 +179,12 @@ function reflow() {
     const frame = frameOf(app, root), next = clampFrame(frame, minSize(root), viewport());
     if (["left", "top", "width", "height"].some(k => Math.round(frame[k]) !== next[k])) app.setPosition(next);
   }
+  // 3.2: diálogos y ventanas fijas del módulo también vuelven a la pantalla (se mueven, no se redimensionan a mano).
+  for (const app of foundry.applications?.instances?.values?.() ?? []) {
+    const root = app.element;
+    if (tracked.has(app) || !(root instanceof HTMLElement) || !root.matches(SCOPE) || !root.classList.contains("application")) continue;
+    try { fit(app, root); } catch { /* closing */ }
+  }
 }
 
 Hooks.once("init", () => {
@@ -171,7 +199,7 @@ Hooks.once("ready", () => {
     // Sealed Ink adds its classes in a microtask after render: attach after it.
     queueMicrotask(() => { try { attach(app, element); } catch (err) { console.warn(ID + " | fluid window", err); } });
   });
-  Hooks.on("closeApplicationV2", app => { try { const e = tracked.get(app); if (e) remember(app, e.root); detach(app); } catch { /* closing */ } });
+  Hooks.on("closeApplicationV2", app => { try { app._jjkFitted = false; const e = tracked.get(app); if (e) remember(app, e.root); detach(app); } catch { /* closing */ } });
   let queued = 0;
   // @app-lifetime: registered once at startup, lives as long as the page.
   window.addEventListener("resize", () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; reflow(); }); }, { passive: true });
