@@ -173,8 +173,8 @@
    "domainActivity": "iP8D8mWHr81LUj1z",
    "spellFrom": "feat",
    "automationNotes": "Difficult terrain in the domain; summoning your spirits from the reserve costs no CE while it is open; enemy spirits save CHA at turn start or are absorbed (GM).",
-   "automation": "automated",
-   "rev": "bf74368285",
+   "automation": "partial",
+   "rev": "34f443d963",
    "domainSign": true
   }
  },

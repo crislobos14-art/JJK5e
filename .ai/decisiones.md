@@ -481,3 +481,7 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - En dnd5e 6.1, `consumption.scaling.max` es el valor total (aumento + 1). Virtual Mass llega a 2/3/4 × mod. de EM sin error de uno.
 - Skill Theft es manual: la mesa elige y registra los rasgos heredados. Insect Storage es parcial: el panel aplica la invocación y el peso; la mesa comprueba el tamaño del objeto.
 
+## 3.14.0 · Revisión de técnicas
+- Un cambio de efecto añadido con `updateSource` en `preCreateActiveEffect` no pasa por la conversión de claves de dnd5e 6 (`modernEffectData` lee los datos de creación). Debe escribirse ya con la clave moderna, como hace Mass Impact con `system.attributes.movement.multiplier`.
+- «(GM)», «the GM places/moves/resolves» y «stays manual» en una nota equivalen a una parte manual: el rasgo es parcial.
+

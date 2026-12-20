@@ -1,0 +1,39 @@
+// 3.14: revisión individual de Ten Shadows, Limitless, Cursed Spirit, Idle Transfiguration y Projection.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { totalityPlan } from "../scripts/jjk5e-summon-engine.mjs";
+import { automationNote } from "../scripts/jjk5e-technique-notes.mjs";
+
+const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const docs = pack => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${pack}.json`, import.meta.url), "utf8")).documents;
+
+test("3.14 · Mass Impact reduce la velocidad con una clave que dnd5e 6 aplica", () => {
+  assert.match(src, /const MASS_SPEED_KEY="system\.attributes\.movement\.multiplier";/);
+  assert.match(src, /\{key:MASS_SPEED_KEY,\n      mode:mass>=4\?5:1,value:mass>=4\?"0":"0\.5",priority:30\}/);
+  // Un cambio añadido con updateSource no pasa por la conversión de claves: no debe usar movement.all.
+  const late = [...src.matchAll(/updateSource\([^;]*"system\.attributes\.movement\.all"/g)];
+  assert.equal(late.length, 0);
+});
+
+test("3.14 · Totality sigue el ejemplo del manual (Nue 16 + Divine Dog 12 = 17)", () => {
+  const profile = (id, str, extra) => ({ id, key: id, hp: 20, ac: 13, ce: 2, cr: 4, size: "med", speeds: { walk: 30 },
+    abilities: { str, dex: 10, con: 10, wis: 10, cha: 10 }, ...extra });
+  const plan = totalityPlan(profile("nue", 16, { living: true }), profile("dog", 12, { fallen: true, cr: 5, ce: 4 }));
+  assert.equal(plan.abilities.str, 17);
+  assert.equal(plan.cr, 7); // CR mayor (5) + la mitad del menor (4), redondeada hacia arriba
+  assert.equal(plan.cost, 4 + 1);
+  assert.equal(plan.speeds.walk, 60);
+});
+
+test("3.14 · Teleportation describe el movimiento automático en cuadrícula cuadrada", () => {
+  const item = docs("techniques").find(d => d.name === "Teleportation" && d.flags.jjk5e.technique === "Limitless");
+  assert.match(item.flags.jjk5e.automationNotes, /^On a square grid the module asks for the destination/);
+  assert.notEqual(automationNote(item.flags.jjk5e.automationNotes, "es"), item.flags.jjk5e.automationNotes);
+});
+
+test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
+  for (const name of ["Curse Infused Spirits", "Maximum: Uzumaki", "Domain Expansion: Womb Profusion", "Body Clone",
+    "Projection", "Acceleration", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
+    assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
+});
