@@ -39,7 +39,7 @@ The [manifest](module.json) lists the minimum versions and download sources for 
 
 ## Module integrations and automation
 
-The JJK GM integration report shows whether the modules below are active and which versions are present. Detection is separate from live compatibility testing. Keep JJK's native activity flow (and Midi-QOL, when active) in charge of JJK technique costs, targets, damage and effects.
+The JJK GM integration report shows whether the modules below are active and which versions are present. Detection is separate from live compatibility testing. Since 3.4.0 it also checks that every function JJK calls in Midi-QOL, Sequencer, Token Magic FX, FXMaster, Calendaria and BG3 HUD still exists in the installed version, and names any that changed after an update. Keep JJK's native activity flow (and Midi-QOL, when active) in charge of JJK technique costs, targets, damage and effects.
 
 | Module | JJK behavior | Live acceptance check |
 |---|---|---|
