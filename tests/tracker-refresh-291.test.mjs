@@ -92,3 +92,16 @@ test("2.91 | replacing a table keeps scroll on the same tab only",()=>{
   t.bindTrackerSearch(app,content);
   assert.equal(content.scrollTop,0);
 });
+
+test("2.95 | los metadatos de organización no redibujan las técnicas", async () => {
+  apps.clear();
+  const actor = all[0];
+  t.openTrackerWindow(actor, "guide");
+  scans = draws = 0;
+  for (const fn of hooks.updateActor) fn(actor, { _id: actor.id, folder: "F", sort: 100 });
+  await new Promise(resolve => setTimeout(resolve, 80));
+  assert.equal(scans, 0);
+  for (const fn of hooks.updateActor) fn(actor, { sort: 200, "system.attributes.hp.value": 9 });
+  await new Promise(resolve => setTimeout(resolve, 80));
+  assert.equal(draws, 1);
+});

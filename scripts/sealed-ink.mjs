@@ -473,6 +473,13 @@ function linksAffectedBy(actor, doc) {
 // Resolve application roots at flush time: a sheet can be replaced or closed during a burst.
 const linkChanges = new Set();
 let sheetQueued = false, combatPending = false;
+function refreshActorSheet(actor, changes) {
+  if (!live.size) return;
+  const keys = Object.keys(changes ?? {});
+  if (keys.length && keys.every(key => ["_id", "_stats", "folder", "sort"].includes(key))) return;
+  refreshLinks(actor);
+  refreshCombat();
+}
 function refreshLinks(doc) {
   if (!live.size) return;
   linkChanges.add(doc);
@@ -493,7 +500,7 @@ function scheduleSheets() {
     linkChanges.clear();
     combatPending = false;
     for (const [app,root] of live) {
-      if (!root.isConnected) { stopWatch(app); stopParticles(root); live.delete(app); continue; }
+      if (!root.isConnected) { close(app); continue; }
       try {
         const actor = nativeActor(app);
         const sealed = root.classList.contains(ROOT);
@@ -744,7 +751,7 @@ function styleEmbedded(html) {
 }
 function refresh() {
   for (const [app, root] of live) {
-    if (!root.isConnected) { stopWatch(app); stopParticles(root); live.delete(app); continue; }
+    if (!root.isConnected) { close(app); continue; }
     apply(app, root);
   }
   stopParticles();
@@ -873,7 +880,8 @@ Hooks.once("ready", () => {
     });
   }
   for (const hook of ["closeActorSheetV2", "closeApplicationV2", "closeApplication", "closeSealedInkCharacterSheet", "closeSealedInkNPCSheet"]) Hooks.on(hook, close);
-  for (const hook of ["createToken", "updateToken", "deleteToken", "updateActor", "canvasReady"]) Hooks.on(hook, refreshLinks);
+  Hooks.on("updateActor", refreshActorSheet);
+  for (const hook of ["createToken", "updateToken", "deleteToken", "canvasReady"]) Hooks.on(hook, refreshLinks);
   Hooks.on("jjk5e.sealedInkStateChanged", (actor, key, tone) => {
     if (!actor?.isOwner || !["hp0","zone","burnout","domain","lowCE","output","rctRecovery","restReview"].includes(key)) return;
     for (const [app,root] of live) {
@@ -889,7 +897,7 @@ Hooks.once("ready", () => {
   });
   for (const h of ["createItem","updateItem","deleteItem"]) Hooks.on(h, refreshLinks);
   // Turn and movement changes can happen without re-rendering an actor document.
-  for (const hook of ["updateCombat","deleteCombat","createCombat","moveToken","updateActor","createItem","updateItem","deleteItem","createActiveEffect","updateActiveEffect","deleteActiveEffect","dnd5e.postUseActivity","midi-qol.RollComplete"]) Hooks.on(hook,refreshCombat);
+  for (const hook of ["updateCombat","deleteCombat","createCombat","moveToken","createItem","updateItem","deleteItem","createActiveEffect","updateActiveEffect","deleteActiveEffect","dnd5e.postUseActivity","midi-qol.RollComplete"]) Hooks.on(hook,refreshCombat);
   // Foundry 14 only: renderChatMessage is the deprecated jQuery hook and would add a compatibility warning per message.
   Hooks.on("renderChatMessageHTML",(message,html)=>styleChat(message,html));
   Hooks.on("renderTokenHUD",(app,html)=>queueMicrotask(()=>styleEmbedded(html??app.element)));
