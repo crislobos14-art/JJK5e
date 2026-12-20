@@ -124,3 +124,121 @@ export function openMonitor() {
   monitor=new Monitor();
   return monitor.render({force:true});
 }
+
+/** Actualización asistida. El motor del módulo conserva la vista previa y el deshacer. */
+export function upgradeActors(world) {
+  if (!world.user?.isGM) return [];
+  const unique=new Map();
+  function add(a) {
+    if (a?.uuid && ["character","npc"].includes(a.type)) unique.set(a.uuid,a);
+  }
+  for (const actor of world.actors ?? []) add(actor);
+  for (const scene of world.scenes ?? []) for (const token of scene.tokens ?? []) if (!token.actorLink) add(token.actor);
+  return [...unique.values()];
+}
+
+const locked=(world,engine,actor)=>!world.user?.isGM || !actor.isOwner ||
+  (world.users?.activeGM && world.users.activeGM.id!==world.user.id) ||
+  !!world.combat?.started || !!engine.cePending(engine.findPool(actor)) || actor.flags?.jjk5e?.shortRestExchange?.state==="review";
+
+export async function inspectActor(world,engine,actor) {
+  if (!world.user?.isGM) return null;
+  try {
+    const changes=await engine.outdatedItems(actor);
+    if (!world.user.isGM) return null;
+    const old=[...actor.items].filter(item=>[item._stats?.compendiumSource,item.flags?.core?.sourceId]
+      .some(id=>typeof id==="string" && id.startsWith("Compendium.world.jjk5e-")));
+    const signature=JSON.stringify(changes.map(({item,src})=>[item.id,src.pack,src.id,item.flags?.jjk5e?.rev,item._stats?.modifiedTime]));
+    return {uuid:actor.uuid,name:actor.name,items:changes.map(c=>c.item.name),legacy:names(old),
+      blocked:!!locked(world,engine,actor),signature};
+  } catch {
+    return world.user.isGM?{uuid:actor.uuid,name:actor.name,failed:true,blocked:true}:null;
+  }
+}
+
+export async function scanUpgrades(world,engine,alive=()=>true) {
+  const rows=[];
+  for (const actor of upgradeActors(world)) {
+    if (!world.user.isGM || !alive()) return [];
+    const row=await inspectActor(world,engine,actor);
+    if (row) rows.push(row);
+    if (rows.length%20===0) await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  return world.user.isGM && alive()?rows:[];
+}
+
+const updating=new Set();
+export async function reviewUpgrade(world,engine,preview) {
+  if (!world.user?.isGM || !preview?.items?.length || preview.blocked || updating.has(preview.uuid)) return false;
+  updating.add(preview.uuid);
+  try {
+    const actor=upgradeActors(world).find(a=>a.uuid===preview.uuid);
+    if (!actor || locked(world,engine,actor)) return false;
+    const current=await inspectActor(world,engine,actor);
+    if (!current || current.blocked || current.signature!==preview.signature ||
+      !world.user.isGM || !upgradeActors(world).includes(actor)) return false;
+    return await engine.updateAutomation(actor,{prompt:true,allowUndo:false});
+  } finally { updating.delete(preview.uuid); }
+}
+
+function upgradeHTML(rows) {
+  const attention=rows.filter(r=>r.failed || r.items.length || r.legacy.length);
+  const count=rows.reduce((sum,r)=>sum+(r.items?.length??0),0);
+  return `<section class="jjk-watch"><nav><strong>${tr("Fichas revisadas","Actors checked")} · ${rows.length}</strong>
+    <button type="button" data-action="scan">${tr("Volver a revisar","Scan again")}</button>
+    <button type="button" data-action="dashboard">${tr("Tablero del DJ · historial y deshacer","GM dashboard · history & undo")}</button></nav>
+    <p>${tr("Automatizaciones pendientes","Pending automation updates")} · ${count}</p>
+    <p>${tr("El análisis es de solo lectura. Crea una copia de seguridad del mundo antes de actualizar. El DJ activo puede revisar cada cambio fuera del combate y sin operaciones de EM pendientes. Los orígenes locales se muestran para inspección y no se sustituyen en bloque.","The scan is read-only. Back up your world before updating. The active GM can review each change outside combat with no pending CE operations. Local sources are listed for inspection and are not replaced in bulk.")}</p>
+    <div class="jjk-watch-grid">${attention.map(r=>`<article>
+      <header><strong>${esc(r.name)}</strong><button type="button" data-action="sheet" data-uuid="${esc(r.uuid)}">${tr("Ficha","Sheet")}</button></header>
+      ${r.failed?tr("No se pudo revisar esta ficha.","Could not scan this actor."):`
+        ${r.legacy.length?`<details><summary>${tr("Origen local","Local source")} · ${r.legacy.length}</summary>${esc(r.legacy.join(", "))}</details>`:""}
+        ${r.items.length?`<p>${esc(r.items.join(", "))}</p>
+          <button type="button" data-action="review" data-uuid="${esc(r.uuid)}" ${r.blocked?"disabled":""}>${r.blocked?tr("Actualización bloqueada","Update unavailable"):tr("Revisar cambios","Review changes")}</button>`:""}`}
+    </article>`).join("")||tr("Sin cambios detectados por el actualizador.","No changes detected by the updater.")}</div></section>`;
+}
+
+let inspector;
+export function openUpgrades() {
+  if (!gm()) return;
+  if (inspector) { inspector.bringToFront?.(); return; }
+  class Inspector extends foundry.applications.api.ApplicationV2 {
+    static DEFAULT_OPTIONS={id:"jjk5e-upgrades",classes:["jjk5e-ui","jjk5e-dialog"],
+      window:{resizable:true,title:tr("Revisión de fichas · 3.0","Actor review · 3.0")},position:{width:720,height:540},
+      actions:{
+        scan(){if(gm()&&!this.busy)this.render();},
+        dashboard(){if(gm())return api().openGMDashboard();},
+        sheet(_ev,el){if(gm())return upgradeActors(game).find(a=>a.uuid===el.dataset.uuid)?.sheet?.render({force:true});},
+        async review(_ev,el) {
+          if (!gm() || this.busy || el.disabled) return;
+          this.busy=true;
+          el.disabled=true;
+          try {
+            const result=await reviewUpgrade(game,api(),this.rows.find(r=>r.uuid===el.dataset.uuid));
+            if (result===false && gm()) ui.notifications.warn(tr("La ficha o las condiciones cambiaron. Revisa el informe.","Actor or conditions changed. Review the report."));
+          } catch { ui.notifications.error(tr("No se completó la actualización. Revisa la ficha.","Update incomplete. Review the actor.")); }
+          finally { this.busy=false; if (gm() && inspector===this) this.render(); }
+        }
+      }};
+    async _renderHTML() {
+      if (!gm()) return "";
+      this.rows=await scanUpgrades(game,api(),()=>inspector===this);
+      return gm()?upgradeHTML(this.rows):"";
+    }
+    _replaceHTML(html,content) {
+      const top=content.querySelector(".jjk-watch")?.scrollTop??0;
+      content.innerHTML=gm()?html:"";
+      const root=content.querySelector(".jjk-watch");
+      if(root) root.scrollTop=top;
+      this.permissionHook??=Hooks.on("updateUser",()=>{if(!gm())this.close();});
+    }
+    _onClose(options) {
+      if (this.permissionHook!=null) Hooks.off("updateUser",this.permissionHook);
+      if(inspector===this)inspector=null;
+      this.rows=[];
+      return super._onClose(options);
+    }
+  }
+  inspector=new Inspector();
+  return inspector.render({force:true});
+}
