@@ -1,4 +1,11 @@
 # Changelog
+## 2.98.0 - Búsqueda en Sealed Ink y notas en español
+- La pestaña Buscar permite localizar objetos de la ficha de PJ y PNJ por nombre, tipo, actividad o técnica. Acepta varias palabras en cualquier orden y omite las tildes. Consultar abre el documento original.
+- Combate y Técnica cuentan los resultados y permiten limpiar los filtros sin borrar los favoritos guardados. Escape borra el texto de búsqueda. Los botones Usar y Consultar identifican su destino al usar un lector de pantalla.
+- Se traducen 167 notas distintas de automatización de rasgos de clase, dotes, equipo, linajes e invocaciones. Una prueba coteja sus cifras con el texto original.
+## 2.97.0 - Auditoría de contenido
+- La validación de GitHub comprueba los documentos de juego en data, incluidas actividades de invocaciones, costes y escalado de EM, efectos vinculados, referencias de progresión y tablas, niveles y técnicas de las reversals.
+- Es una verificación estructural. No cambia requisitos, costes, tiradas ni reglas.
 ## 2.96.0 - Consumo de EM y sincronización en combate
 - Dos llamadas simultáneas de una misma actividad con la misma configuración de uso ya no solicitan dos reservas de EM durante la preparación. Los usos independientes conservan su propio coste.
 - Midi-QOL comparte la vinculación pendiente de una tarjeta entre dos eventos del flujo, permite reintentarla después y evita registrar los mismos eventos dos veces.
