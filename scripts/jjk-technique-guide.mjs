@@ -1,4 +1,5 @@
 import { previewStats, areaLabel, adjacentStep } from "./jjk-technique-preview.mjs";
+import { activityNameEs } from "./jjk-technique-names-es.mjs";
 export { previewStats };
 // Client-only technique navigation. Native activities remain responsible for targeting, payment and rolls.
 const es = () => game.i18n?.lang?.startsWith("es");
@@ -250,7 +251,8 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     if (entry.skip) continue;
     const {act,btn,id}=entry;
     const title=btn.firstElementChild;
-    entry.original=areaLabel(act,title.textContent,context);
+    // The panel may already show the Spanish name; data-en keeps the English one for the language switch.
+    entry.original=areaLabel(act,title.dataset?.en ?? title.textContent,context);
     title.textContent=entry.original;
     entry.label=entry.group.querySelector("strong");
     entry.itemName=entry.label.textContent;
@@ -410,7 +412,8 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       const source=item._stats?.compendiumSource ?? item.flags?.core?.sourceId ?? "";
       const d=data.spanish && (dict?.byId?.[source.split(".").pop()] ?? dict?.byActivity?.get(e.id));
       e.source.textContent=e.label.textContent=d?.name || e.itemName;
-      e.btn.firstElementChild.textContent=areaLabel(e.act,d?.activities?.[e.id] || e.original,context);
+      const spanishName=data.spanish ? (d?.activities?.[e.id] || activityNameEs(e.act?.name)) : "";
+      e.btn.firstElementChild.textContent=areaLabel(e.act,spanishName && spanishName!==e.act?.name ? spanishName : e.original,context);
       e.btn.setAttribute("aria-label",L("Use ","Usar ")+e.btn.textContent);
       e.desc.textContent=d?.description ? description(d.description) : e.description;
       e.baseText??=e.text;

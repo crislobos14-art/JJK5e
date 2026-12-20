@@ -34,6 +34,8 @@ jobs:
         run: node tools/check-description-numbers.mjs
       - name: Pure rules regression tests (includes the full activity and domain smoke runs)
         run: node --test tests/*.test.mjs
+      - name: Technique tables (every button uses its activity, no raw formulas, Spanish names)
+        run: node tools/ui-qa/technique-tables.mjs
       - name: Validate source JSON and compendium identity
         run: |
           node --input-type=module -e '
