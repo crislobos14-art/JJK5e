@@ -4,11 +4,15 @@ import { pathToFileURL } from "node:url";
 
 export function auditContent(packs) {
   const errors = [], roots = new Set(), ids = new Set();
-  const counts = { documents:0, activities:0, costs:0, advancements:0, links:0, reversals:0, effects:0, tables:0 };
+  const features=new Set(), classes=new Set();
+  const norm=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,"");
+  const counts = { prerequisites:0, bindings:0, documents:0, activities:0, costs:0, advancements:0, links:0, reversals:0, effects:0, tables:0 };
   for (const [pack, rows] of Object.entries(packs)) for (const row of rows) {
     const key = pack + "." + row._id;
     if (!row._id || ids.has(key)) errors.push(key+" · identificador ausente o duplicado");
     ids.add(key);
+    features.add(norm(row.name));
+    if (row.type==="class") classes.add(row.system.identifier);
     const root = row.flags?.jjk5e?.techniqueRoot;
     if (root && roots.has(root)) errors.push(key+" · técnica duplicada "+root);
     if (root) roots.add(root);
@@ -36,6 +40,28 @@ export function auditContent(packs) {
       }
       const effects = new Set((item.effects ?? []).map(e=>e._id));
       counts.effects += effects.size;
+      const pre=f.prereq??{};
+      for(const [kind,entries] of Object.entries(pre)) {
+        if(!["features","classes","prefixes","techniques"].includes(kind))continue;
+        for(const value of entries.flat()){
+          counts.prerequisites++;
+          const ok=kind==="classes"?classes.has(value):kind==="techniques"?roots.has(value):
+            kind==="prefixes"?[...features].some(name=>name.startsWith(norm(value))):features.has(norm(value));
+          if(!ok)fail("requisito sin destino "+kind+" · "+value);
+        }
+      }
+      if(f.domainActivity && !Object.hasOwn(acts,f.domainActivity))fail("dominio sin actividad "+f.domainActivity);
+      for(const field of ["failBy","ceModCaps","activityLevel","dmgScale","trackerUse","activityComponents"]){
+        for(const [id,value] of Object.entries(f[field]??{})){
+          counts.bindings++;
+          if(!Object.hasOwn(acts,id))fail(field+" sin actividad "+id);
+          if(field==="failBy")for(const tier of value){
+            if(!(tier.by>0) || !tier.effects?.length || tier.effects.some(e=>!effects.has(e)))fail("umbral o efecto inválido "+id);
+          }
+          if(field==="dmgScale" && value.some(([level],k)=>!Number.isInteger(level)||level<0||level>20||
+            (k>0 && level<=value[k-1][0])))fail("escalado desordenado "+id);
+        }
+      }
       for (const [id,act] of Object.entries(acts)) {
         counts.activities++;
         if (id!==act._id || !act.type) fail("actividad inválida "+id);
@@ -43,7 +69,7 @@ export function auditContent(packs) {
       }
       for (const field of ["ceCosts","ceSteps"]) for (const [id,cost] of Object.entries(f[field] ?? {})) {
         counts.costs++;
-        if (!Object.hasOwn(acts,id) || !Number.isFinite(cost)) fail(field+" inválido "+id);
+        if (!Object.hasOwn(acts,id) || !Number.isFinite(cost) || cost<0) fail(field+" inválido "+id);
       }
       for (const adv of Object.values(item.system?.advancement ?? {})) {
         counts.advancements++;

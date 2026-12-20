@@ -52,8 +52,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "14"
      }
     },
     "damage": {
@@ -108,7 +108,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "44f7989988"
+   "rev": "1753f7cf3c"
   }
  },
  "effects": [
@@ -123,13 +123,17 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "seconds": 60,
-    "rounds": 10
+    "rounds": 1
    },
    "description": "",
    "flags": {
     "jjk5e": {
      "condition": "poisoned"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEndSource"
+     ]
     }
    },
    "_key": "!items.effects!uAXZWOXisMIrqCkM.BS27hUCRC2xDSPOe"

@@ -92,8 +92,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "13"
      }
     },
     "damage": {
@@ -133,7 +133,7 @@
    "ceCosts": {
     "As7lZm9lkMf5mjZy": 2
    },
-   "rev": "d7e1e21d1d"
+   "rev": "f3e12407ae"
   }
  },
  "effects": [

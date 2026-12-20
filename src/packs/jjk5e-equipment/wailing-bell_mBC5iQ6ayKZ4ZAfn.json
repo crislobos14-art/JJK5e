@@ -26,7 +26,7 @@
    "iV2B9pMCBYbSnoLY": {
     "_id": "iV2B9pMCBYbSnoLY",
     "type": "save",
-    "name": "Action (1 CE)",
+    "name": "Wailing Bell (1 CE): cursed spirits within 15 ft",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -40,13 +40,21 @@
      }
     },
     "range": {
-     "value": "15",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
+     "template": {
+      "type": "radius",
+      "size": "15",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
       "type": "creature",
-      "count": "1"
+      "choice": false,
+      "special": "Cursed spirits only"
      }
     },
     "duration": {
@@ -57,8 +65,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "14"
      }
     },
     "damage": {
@@ -90,7 +98,7 @@
    "ceCosts": {
     "iV2B9pMCBYbSnoLY": 1
    },
-   "rev": "40deebbed1"
+   "rev": "c39c283684"
   }
  },
  "_key": "!items!mBC5iQ6ayKZ4ZAfn"

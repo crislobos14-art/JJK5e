@@ -194,5 +194,37 @@
  "UdVYnIUWtZ7jQTVa.MBFVtqxWvJil5f3W.ce": {
   "where": "Virtual Mass Decrease | Virtual Mass Decrease (X CE)",
   "reason": "Coste compuesto o variable (base + adicional, por unidad, por tamaño o por tabla); revisado contra el manual el 2026-12-13."
+ },
+ "ReMXNeMg9fvewRn1.H7wfIq4qbug7hJOX.ce": {
+  "where": "Shooting Star | Bonus Action (1+ CE): fly 60 ft, CE mod rounds per CE",
+  "reason": "V.6 · Las 2 EM son un ejemplo. Se escala desde 1 hasta el modificador de EM."
+ },
+ "hdsV384kJqqvoiOF.4OrVIBcE4ixwcXL0.ce": {
+  "where": "Repelling Forces | Bonus Action (1+ CE)",
+  "reason": "V.6 · De 1 a 3 EM, 10 pies por EM."
+ },
+ "IceBoustbhnfJLd1.M7SThcbJ6cXlHZdy.ce": {
+  "where": "Maculation | Maculation (1 CE per 5-ft Simple Domain, up to 6)",
+  "reason": "V.6 · Un dominio pequeño por EM, hasta 6."
+ },
+ "1Y20N2NZKbqyPu9e.7nqdeVKsCisGTeOJ.save.dex": {
+  "where": "Spatial Shatter | Spatial Shatter: Thin Ice Breaker on the target",
+  "reason": "V.6 · Aplica Thin Ice Breaker, que usa DES."
+ },
+ "9Dvohq65em23Hx0D.OA3Xx0b7iRQsgfhr.save.con": {
+  "where": "Light Speed Versatility | Light Speed as a bonus action (3 CE): half length and dice",
+  "reason": "CyC 3.1 · Hereda la salvación de CON de Maximum: Light Speed."
+ },
+ "9Dvohq65em23Hx0D.LsvSelfDamage001.save.con": {
+  "where": "Light Speed Versatility | Per thing passed through: CON vs your own DC (10 damage)",
+  "reason": "CyC 3.1 · Hereda la salvación propia de CON y reduce el daño a 10."
+ },
+ "aWy3dBCN6jAKpnzU.tJOonTvdpcL7UqeC.ce": {
+  "where": "Prayer Beads | Amplify Technique (1–3 CE): +1 save DC per CE",
+  "reason": "CyC 3.1 · De 1 a 3 EM para elevar la CD."
+ },
+ "haXVAx3MCizMWfsn.heLHJOaREcBrjcgK.ce": {
+  "where": "Kamutoke | Kamutoke (1–10 CE): up to 5 creatures",
+  "reason": "CyC 3.1 · De 1 a 10 EM, 2d12 por EM."
  }
 }
