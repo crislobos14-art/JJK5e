@@ -1,34 +1,29 @@
 # Jujutsu Kaisen 5e (V.6) — Foundry VTT module
 
 Unofficial, non-commercial conversion of *Jujutsu Kaisen 5e* V.6 (by I watch Anime) for the **D&D 5e** system.
-Content is in English, as in the original document.
+Game content is in English, as in the original document; the interface and the technique tables also come in Spanish.
 
 **[Current version](module.json)** — [release notes](CHANGELOG.md) · [latest release](https://github.com/crislobos14-art/jjk5e/releases/latest)
 
-## Work, missions and inventory in 2.35.2
+## What's new in 2.92–2.94: technique tables
 
-The GM can enable **Ways to Make Money** in the JJK optional rules. Select your character and open
-**Sorcerer Career** (Alt+C) → **Work** to record jobs and review the balance and last 50 transactions.
-The GM sets weekly pay and tracks which in-game week is being paid. Tool Maker sales use the item's
-current price and remove one unit. Successful promotion trials require a grade 1 escort.
+The technique section of the JJK panel and its pop-up windows were rebuilt for the table:
 
-Back up your world before using **Update automation** on existing characters. Test the revised
-Shikigami Feed, Curse Detector and Lesser Warding Talisman on a copy first.
-See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
+- **Compact layout.** Each technique shows status chips, one status line (the long rule sits behind ⓘ), short use
+  buttons and, last, reference tables. Reference tables (odds, stages, blood techniques, other abilities, automation
+  notes) start folded and remember in this client whether you opened them.
+- **Readable values.** Profile tables show dice already worked out for your level (Retrograde shows `2d20kh + 3`, not
+  the raw formula). Missing sheet data is named in words or by its source (`STR mod.`, `Ignition d10`), never as code.
+  Cost and effect share one column with a cost tag (`3 CE`).
+- **Spanish at the table.** With Foundry in Spanish, all 859 technique actions and the 316 technique automation notes
+  read in Spanish; proper names (techniques, abilities, shikigami) stay in English. Hit points are always *PG*.
+- **Touch friendly.** ⓘ opens on tap or with the keyboard; ability names are text links at least 22 px tall.
+- **Ten Shadows** lists the shikigami you can summon first and folds the untamed ones, without its own scroll bar.
+- **Checked sizes.** Panel widths 260–860 px, windows 280×260 to 900×700, text at 80–160 %, tables open and closed:
+  no overflow or clipped text. Every button of the 81 techniques (10 354 simulated clicks) still triggers the same
+  activity as in 2.91.0. A separate GitHub job (`table-sizes`, Playwright) repeats the size check on each PR.
 
-## What's new in 2.33
-
-- **Midi-QOL and DAE are required since 2.59.5.** Native handling remains in the code for recovery and tests.
-- **Verified with Foundry 14.371, dnd5e 6.1.2, Midi-QOL 14.7.2 and DAE 14.6.11.**
-- **BG3 Inspired HUD – D&D5e** (with its Core) is the required action HUD, replacing Argon and Token Action HUD.
-- **Sheet Tailor: Character Sheet Editor** (formerly Freeform Sheets, 0.7) is supported: its roll picker gets a
-  *Jujutsu Kaisen* group and its data paths list Cursed Energy (2.33.3).
-- **Technique audit.** All 81 techniques, their CT Reversals and technique feats were checked against V.6, CT Reversals
-  and Creeps and Curses: CE costs, extra-CE caps (dnd5e 6.1 counts the cap as 1 + extra CE), dice by level, ranges,
-  durations and action types. Rules that used to be left to the GM are now automated: Dismantle's critical range and
-  advantage, week-long Teleport marks, Divebomb's straight-line damage, Fortissimo, Cursed Doll Transformation's shared
-  damage, Fa Jin charges, Digestion and Perfected Teleport discounts, Maximum: Blitz and more. Details per technique:
-  [audit handoffs](docs/INNATE_SPELL_AUDIT_HANDOFFS.md).
+Live testing in Foundry is still pending: report anything that looks off (a screenshot or the F12 console error helps).
 
 ## Requirements
 
@@ -401,7 +396,7 @@ Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Liv
 - Black Flash ignoring resistances and arm-limb disadvantage are reminders, not mechanics.
 - Effects end through Foundry 14 durations, DAE or the module's own expiry (setting *Expire JJK effects*); without them,
   remove long effects by hand.
-- The 2.33 rules were checked with 958 automated tests, not yet in a live game: report anything that looks off.
+- The rules are checked with 1614 automated tests (2.94.0), not yet in a live game: report anything that looks off.
 - Handguns are martial weapons: for Shikigami User, Support Specialist and Strategist tick "Proficient" on the
   weapon by hand (their handgun proficiency has no dnd5e equivalent).
 - Human ASI is 7 points with a cap of 2: pick +2 for one ability and +1 for each of the others.
@@ -419,6 +414,10 @@ mindset, equipment, Intricacies of Sorcery).
 backgrounds and mindsets get Spanish names and descriptions; class features get Spanish names. The English name is
 kept in `flags.jjk5e.originalName`, so prerequisites and automation work in either language. Changing the setting
 asks to re-import. Techniques, feats, equipment and class-feature descriptions are still English (next batches).
+
+**Technique tables (2.93–2.94).** In Spanish, technique action names and technique automation notes are translated
+in the panel, the quick guide, the item sheet and chat reminders. Class-feature and feat notes, and proper effect
+names such as *Nauseated (Antigravity)*, are still English.
 Game content (items, journal) stays in English, as in the original book.
 
 ## License
@@ -433,6 +432,31 @@ The glyphs inside the module's icon seals (`icons/`) come from **Font Awesome Fr
 ## History
 
 Older release notes, kept for reference. The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+### Work, missions and inventory in 2.35.2
+
+The GM can enable **Ways to Make Money** in the JJK optional rules. Select your character and open
+**Sorcerer Career** (Alt+C) → **Work** to record jobs and review the balance and last 50 transactions.
+The GM sets weekly pay and tracks which in-game week is being paid. Tool Maker sales use the item's
+current price and remove one unit. Successful promotion trials require a grade 1 escort.
+
+Back up your world before using **Update automation** on existing characters. Test the revised
+Shikigami Feed, Curse Detector and Lesser Warding Talisman on a copy first.
+See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
+
+### What's new in 2.33
+
+- **Midi-QOL and DAE are required since 2.59.5.** Native handling remains in the code for recovery and tests.
+- **Verified with Foundry 14.371, dnd5e 6.1.2, Midi-QOL 14.7.2 and DAE 14.6.11.**
+- **BG3 Inspired HUD – D&D5e** (with its Core) is the required action HUD, replacing Argon and Token Action HUD.
+- **Sheet Tailor: Character Sheet Editor** (formerly Freeform Sheets, 0.7) is supported: its roll picker gets a
+  *Jujutsu Kaisen* group and its data paths list Cursed Energy (2.33.3).
+- **Technique audit.** All 81 techniques, their CT Reversals and technique feats were checked against V.6, CT Reversals
+  and Creeps and Curses: CE costs, extra-CE caps (dnd5e 6.1 counts the cap as 1 + extra CE), dice by level, ranges,
+  durations and action types. Rules that used to be left to the GM are now automated: Dismantle's critical range and
+  advantage, week-long Teleport marks, Divebomb's straight-line damage, Fortissimo, Cursed Doll Transformation's shared
+  damage, Fa Jin charges, Digestion and Perfected Teleport discounts, Maximum: Blitz and more. Details per technique:
+  [audit handoffs](docs/INNATE_SPELL_AUDIT_HANDOFFS.md).
 
 ## v1.11 — Vows, career, sheet bar, hotbar
 
