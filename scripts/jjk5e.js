@@ -1208,7 +1208,7 @@ function outputScalingLimit(actor, activity, output) {
 
 function maximumActivityCost(actor, activity) {
   const item = activity?.item, flags = item?.flags?.jjk5e;
-  if (!flags?.technique || flags.rawCE || flags.domainActivity === activity.id || isQuickRecovery(activity)) return null;
+  if (!flags?.technique || flags.copied || flags.rawCE || flags.domainActivity === activity.id || isQuickRecovery(activity)) return null;
   const output = actorOutput(actor);
   const base = Number(flags.ceCosts?.[activity.id]) || 0;
   const step = Number(flags.ceSteps?.[activity.id]) || 0;
@@ -1821,6 +1821,27 @@ function targetAdvice(actor, activity, distance) {
       tokenDistance(source,tk) > feet * scale);
   }) ? qol("Check range and line of sight","Revisa alcance y línea de visión") : "";
 }
+function activityRequirement(actor,activity) {
+  const flags=activity?.item?.flags?.jjk5e;
+  if (!actor || !flags) return {};
+  const level=Number(actor.system?.details?.level);
+  const required=Number(flags.activityLevel?.[activity.id]);
+  const min=Number(flags.activityMinLevel?.[activity.id]);
+  if (level>0 && required>level) return {level:required};
+  if (min && actor.type==="character" && (techniqueLevel(actor)||characterLevel(actor))<min) return {level:min};
+  return {missing:flags.activityFeature?.[activity.id] && missingActivityFeature(flags,activity.id,[...(actor.items??[])].map(baseName))};
+}
+function upkeepRefusal(actor,activity) {
+  if (activity?.id!=="I3xaPqqLKDp84C76" || activity.item?.flags?.jjk5e?.technique!=="Projection Sorcery") return "";
+  const fx=actor?.effects?.find(e=>e.flags?.jjk5e?.projection&&liveWard(e));
+  if (!fx) return qol("Activate Projection first","Activa Proyección primero");
+  const c=game.combat;
+  if (!c?.started) return "";
+  if (c.combatant?.actor?.uuid!==actor.uuid) return qol("Upkeep is due on your turn","El mantenimiento se paga en tu turno");
+  if (fx.flags.jjk5e.upkeepTurn===[c.id,c.round,c.turn,c.combatant.id].join(":") || upkeepQueue251.has(actor.uuid))
+    return qol("Upkeep already paid or in progress","Mantenimiento pagado o en curso");
+  return "";
+}
 function techniqueRefusal(actor, activity) {
   const f=activity.item?.flags?.jjk5e;
   if (!actor || !f?.technique) return null;
@@ -1845,14 +1866,10 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   const distance = swapRange(actor, activity);
   const range = distance == null ? "" : [distance, spellRange(activity.item,activity)?.units].filter(Boolean).join(" ");
   const secondaryDomain = activity.item.flags?.jjk5e?.domainActivity && !domain;
-  const level = Number(actor.system?.details?.level);
-  const required = Number(activity.item.flags?.jjk5e?.activityLevel?.[activity.id]);
-  const summon = activity.type === "summon";
-  const min = Number(activity.item.flags?.jjk5e?.activityMinLevel?.[activity.id]);
-  const hasLevel = !(level > 0 && required > level) &&
-    !(min && actor.type === "character" && (techniqueLevel(actor) || characterLevel(actor)) < min);
-  const flags = activity.item.flags?.jjk5e;
-  const missing = flags?.activityFeature?.[activity.id] && missingActivityFeature(flags, activity.id, actor.items.map(baseName));
+  const summon=activity.type==="summon";
+  const flags=activity.item.flags?.jjk5e;
+  const {level:needed,missing}=activityRequirement(actor,activity);
+  const hasLevel=!needed;
   const fusionReady = !SOUL_FUSION.has(activity.id) || actor.type!=="character" || !setting("transfiguredCreatures") ||
     (transfigReserveOf(actor).length>=2 && (activity.id!==ISOMER_ACTIVITY || !!cloneSourceToken(actor,globalThis.canvas?.scene)));
   const mindset=!!flags?.mindset && activity.type==="utility" && type==="special";
@@ -1861,11 +1878,12 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   // Same checks, same order and same short-circuit as before; the first that fails names the reason the
   // interface shows (Sealed Ink 2.0 availability states). allowed === (reason === null).
   const refusal = techniqueRefusal(actor,activity);
-  const effectReason = effectGateRefusal(activity);
+  const effectReason = upkeepRefusal(actor,activity) || effectGateRefusal(activity);
+  const copyIssue = flags?.copied ? copyRefusal(actor,activity,usage) : null;
   const gates = [
     ["inspiration", () => !!inspired], ["level", () => hasLevel], ["fusion", () => fusionReady],
     [refusal, () => !refusal], ["effect", () => !effectReason], ["pachinko", () => pachinkoAllowed(actor,activity)],
-    ["uses", () => !flags?.copied || Number(flags.copied.uses) > 0], ["requirement", () => !missing],
+    ["uses", () => !copyIssue], ["requirement", () => !missing],
     ["goldenWeek", () => !goldenWeekBlocks(actor, activity)], ["detector", () => canRefillDetector(activity)],
     [kind === "reaction" ? "reactionUsed" : "actionUsed", () => actionGate(actor, activity, { quickened:modification === "quickened" })],
     ["domain", () => !secondaryDomain || canUseDomainActivity(actor, activity)],
@@ -1877,8 +1895,8 @@ function combatInteractionActivity(actor, activity, modification = null, creativ
   ];
   const reason = gates.find(([, pass]) => !pass())?.[0] ?? null;
   const allowed = reason === null;
-  return {kind, domain, cost, energy: energy.energy, range, summon, variable:!!activity.item.flags?.jjk5e?.ceSteps?.[activity.id],
-    allowed, reason, warning: reason==="effect" ? effectReason : "",
+  return {kind, domain, cost, energy: energy.energy, range, summon, variable:!flags?.copied && !!flags?.ceSteps?.[activity.id],
+    allowed, reason, warning: reason==="effect" ? effectReason : reason==="uses" ? copyIssue : "",
     advice: allowed ? targetAdvice(actor,activity,distance) : "",
     direct: !domain && (mindset || flags?.signatureChoice===activity.id || !!flags?.allyAlterations?.[activity.id] || !!flags?.creativeActions?.[activity.id] || ["action","bonus","full","free"].includes(kind))};
 }
@@ -2664,6 +2682,12 @@ function registerActivityHooks() {
     if (!quantity && !transactional && setting("autoSpendCE") && actor && item &&
         !(await payActivityCE(actor, activity, usageConfig, vocalStrain ?? (cost=>{outputCost=cost;})))) return;
     // A repeated card, failed payment or unconfirmed Midi workflow cannot mutate the tracker.
+    if (activity.id==="I3xaPqqLKDp84C76" && actor?.isOwner && game.combat?.started && item?.flags?.jjk5e?.technique==="Projection Sorcery") {
+      const fx=actor.effects.find(e=>e.flags?.jjk5e?.projection&&liveWard(e));
+      const c=game.combat;
+      if (fx && c.combatant?.actor?.uuid===actor.uuid)
+        await fx.setFlag(MODULE_ID,"upkeepTurn",[c.id,c.round,c.turn,c.combatant.id].join(":")).catch(err=>reportError("Projection upkeep",err));
+    }
     if (activity.id==="RTkzKBIlRPkP4yDy" && actor?.isOwner && item?.flags?.jjk5e?.technique==="Mythical Beast Amber" && reactionTurnKey()) {
       await actor.setFlag(MODULE_ID,"electricEnergyTurn",reactionTurnKey()).catch(err=>reportError("Electric Energy",err));
     }
@@ -4716,7 +4740,13 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   // Recheck after targeting. An effect or a follow-up can expire while a dialog is open.
   const refusal = techniqueRefusal(actor,activity);
-  const effectReason = effectGateRefusal(activity);
+  const requirement=activityRequirement(actor,activity);
+  if (requirement.level || requirement.missing) {
+    ui.notifications.warn(requirement.level ? t("Notify.ActivityLevel",{level:requirement.level}) :
+      t("Notify.ActivityFeature",{name:requirement.missing}));
+    return false;
+  }
+  const effectReason = upkeepRefusal(actor,activity) || effectGateRefusal(activity);
   if (refusal || effectReason) {
     ui.notifications.warn(effectReason || (refusal==="turnLimit" ? qol("Already used this turn","Ya se usó este turno") :
       refusal==="burnout" ? t("Notify.Burnout") :
@@ -6221,6 +6251,34 @@ function guardHPRecovery(actor, changes, options = {}) {
   else foundry.utils.setProperty(changes, key, hp);
 }
 
+// V.6 RCT. Only the active GM decides which injuries are physical. Limb and soul treatment have their own prices.
+function rctPhysicalCandidates(actor) {
+  return [...(actor.effects??[])].filter(e=>{
+    if (e.transfer || !liveWard(e) || e.flags?.jjk5e?.kind || e.flags?.jjk5e?.burnout || e.flags?.jjk5e?.domainOpen) return false;
+    const statuses=[...(e.statuses??[])];
+    if (statuses.some(s=>["dead","concentrating","exhaustion","unconscious","dying","incapacitated"].includes(s))) return false;
+    return /\b(?:concussion|conmoci[oó]n(?: cerebral)?)\b/i.test(e.name) ||
+      statuses.some(s=>["blinded","deafened","poisoned","paralyzed","stunned"].includes(s));
+  });
+}
+async function offerRCTConditions(actor,gained) {
+  if (!isActiveGM() || !Number.isFinite(gained) || gained<10) return;
+  const choices=rctPhysicalCandidates(actor);
+  const limit=Math.min(choices.length,Math.floor(gained/10));
+  if (!limit) return;
+  const instructions=qol("Only select physical conditions caused by injury. Maximum ","Selecciona solo estados físicos causados por lesiones. Máximo ");
+  const content="<p>"+esc(actor.name)+" · +"+gained+qol(" HP"," PG")+"</p><p>"+instructions+limit+"</p>"+
+    choices.map(e=>'<label><input type="checkbox" name="injury" value="'+esc(e.id)+'"> '+esc(e.name)+'</label><br>').join("");
+  const ids=await foundry.applications.api.DialogV2.prompt({classes:["jjk5e-ui","jjk5e-dialog"],
+    window:{resizable:true,title:qol("RCT · Physical injuries","RCT · Lesiones físicas")},content,rejectClose:false,
+    ok:{label:qol("Heal selected","Curar selección"),callback:(_,button)=>[...button.form.querySelectorAll('input[name="injury"]:checked')].map(el=>el.value)}});
+  if (!isActiveGM() || !Array.isArray(ids) || !ids.length) return;
+  if (ids.length>limit) return ui.notifications.warn(instructions+limit);
+  const live=rctPhysicalCandidates(actor);
+  const selected=choices.filter(e=>ids.includes(e.id)&&live.includes(e)).map(e=>e.id);
+  if (selected.length) await actor.deleteEmbeddedDocuments("ActiveEffect",selected);
+}
+
 const pendingRestHealing = new WeakMap();
 
 function trackBodyRest(actor, result, config) {
@@ -6497,17 +6555,22 @@ function rctRecipientAllowed(actor, activity) {
   if (!poolHealActivity(activity) || activity.id!==RCT_POOL_ACTIVITIES[0]) return true;
   const targets=[...(game.user?.targets??[])];
   const bound=rctRecipients.get(activity);
+  if (bound==="self") return !rctTouchSelected(actor,activity) && !healingProhibited(actor) && !isCursedSpiritBeing(actor);
   if (!bound && !rctTouchSelected(actor,activity)) {
     if (activity.target?.affects?.type==="creature" && activity.range?.units==="touch") return false;
     return !healingProhibited(actor) && !isCursedSpiritBeing(actor);
   }
   if (targets.length!==1 || !rctTouchSelected(actor,activity)) return false;
   const target=targets[0], ally=target.actor;
+  const hp=ally?.system?.attributes?.hp;
+  if (hp && Number(hp.max)>0 && Number(hp.value)>=healthMax262(hp)) return false;
   if (bound && bound!==(target.document?.uuid??target.uuid??ally.uuid)) return false;
   if (healingProhibited(ally) || isCursedSpiritBeing(ally)) return false;
   const tokens=actor.getActiveTokens?.()??[];
-  if (tokens.length!==1) return true;
-  const source=tokens[0], doc=source.document??source, other=target.document??target;
+  const controlled=tokens.filter(t=>t.controlled);
+  const source=controlled.length===1?controlled[0]:tokens.length===1?tokens[0]:null;
+  if (!source) return tokens.length===0;
+  const doc=source.document??source, other=target.document??target;
   if (!doc.parent?.id || !other.parent?.id) return true;
   if (doc.parent.id!==other.parent.id || tokenLevelId(doc)!==tokenLevelId(other)) return false;
   const distance=tokenDistance(source,target);
@@ -6520,7 +6583,7 @@ function prepareRCTUse(actor,activity) {
   if (touch) {
     const token=[...game.user.targets][0];
     rctRecipients.set(activity,token.document?.uuid??token.uuid??token.actor?.uuid);
-  }
+  } else rctRecipients.set(activity,"self");
   const amount=String(rctHealPerCE(actor));
   const patch={"target.override":true,"target.affects.type":touch?"creature":"self",
     "target.affects.count":"1","range.override":true,"range.units":touch?"touch":"self",
@@ -8938,6 +9001,7 @@ Hooks.once("init", () => {
     techniqueBurnout: inBurnout,
     techniqueLimit: (actor, act) => {
       const flags=act.item.flags.jjk5e;
+      if (flags.copied) return 0;
       const need=flags.stepsRequire?.[act.id];
       if (need && !actor.items.some(i=>baseName(i)===need)) return 0;
       const cap=outputScalingLimit(actor,act,actorOutput(actor));
@@ -13251,6 +13315,10 @@ Hooks.once("ready", () => {
     const deathChanged = foundry.utils.hasProperty(changes ?? {}, "system.attributes.death");
     if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp") && !deathChanged) return;
     applyDowned(actor, { prev: options?.jjk5eHPBefore, deathChanged }).catch((err) => reportError("downed status", err));
+    const gained=Number(actor.system?.attributes?.hp?.value)-Number(options?.jjk5eHPBefore);
+    if (isActiveGM() && gained>=10 && !options?.midiUndo && baseName(healingItem(options??{}))==="Reverse Cursed Technique (Healing Pool)") {
+      offerRCTConditions(actor,gained).catch(err=>reportError("RCT injuries",err));
+    }
   });
   Hooks.on("preUpdateActor", guardBarrierMarker);
   Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
@@ -13540,13 +13608,27 @@ function damageToken278(actor,options) {
   const targeted=docs.filter(d=>[...(game.user?.targets??[])].some(t=>(t.document??t).uuid===d.uuid));
   return targeted.length===1 ? targeted[0] : null;
 }
+// The first damage share can exhaust the barrier before the same area reaches the next token.
+function priorAreaBarrier(doc,src) {
+  if (src.ownerOnly) return null;
+  for (const token of doc.parent?.tokens??[]) for (const effect of token.actor?.effects??[]) {
+    const f=effect.flags?.jjk5e;
+    if (f?.kind!=="simpleDomainBarrier" || f.hp!==0 || f.originTokenUuid!==token.uuid) continue;
+    const prefix=src.origin.id+":"+effect.uuid+":";
+    if (f.events?.some(e=>e.id?.startsWith(prefix)&&e.hp===0) &&
+        (isActiveGM() ? SIMPLE_SHARED.get(src.origin.id+":"+effect.uuid)?.members?.includes(doc.uuid) :
+          tokenLevelId(doc)===tokenLevelId(token) && Math.hypot(tokenCenter(doc).x-f.x,tokenCenter(doc).y-f.y)<=ftToPx(doc.parent,f.radius??10)+1))
+      return {uuid:effect.uuid,broken:true};
+  }
+  return null;
+}
 function simpleDomainIntercept(actor,amount,options){
   if(!(amount>0)||!options||options.jjk5eSimpleDone||options.midiUndo)return true;
   const src=simpleOrigin(options);
   if(!src)return true;
   const doc=damageToken278(actor,options);
-  const simple=doc?simpleDomainAt(doc,null,src.ownerOnly):null;
-  if(!simple||!(Number(simple.flags.jjk5e.hp)>0))return true;
+  const simple=doc && (priorAreaBarrier(doc,src)??simpleDomainAt(doc,null,src.ownerOnly));
+  if(!simple)return true;
   // The GM decides how much the barrier takes (one shared record per card and barrier, whoever applies the damage).
   // Without a GM the damage goes through unchanged.
   if(!isActiveGM()&&typeof game.users?.activeGM?.query!=="function")return true;
@@ -13577,8 +13659,11 @@ async function handleSimpleQuery(msg,{user}={}){
   const known=SIMPLE_SHARED.get(`${msg.messageId}:${msg.effectUuid}`);
   const source=simpleOrigin({originatingMessage:message});
   if(!source)return null;
-  const effect=(target?simpleDomainAt(target,null,source.ownerOnly):null)??
-    (known && (!source.ownerOnly || known.targets.has(target?.uuid)) ? {uuid:msg.effectUuid,broken:true}:null);
+  const previous=known && Date.now()-known.at<=600000 &&
+    (known.targets.has(target?.uuid) || (!source.ownerOnly && known.members?.includes(target?.uuid)));
+  const active=target?simpleDomainAt(target,null,source.ownerOnly):null;
+  const effect=previous && active?.uuid!==msg.effectUuid ? {uuid:msg.effectUuid,broken:true} : active;
+  if (known?.members && !source.ownerOnly && !known.members.includes(target?.uuid)) return null;
   if(!effect||!target||!message||!user||!(amount>0)||amount>100000)return null;
   const author=message.author?.id??message.user?.id??message.user;
   if(!user.isGM&&author!==user.id&&!target.actor?.testUserPermission?.(user,"OWNER"))return null;
@@ -13588,17 +13673,21 @@ async function handleSimpleQuery(msg,{user}={}){
   const key=`${message.id}:${effect.uuid}`;
   // Serialized per card and barrier: two clients applying the same card at once share one record.
   const prev=SIMPLE_KEY_QUEUE.get(key)??Promise.resolve();
-  const run=prev.catch(()=>{}).then(()=>simpleShare(key,effect,target,amount));
+  const run=prev.catch(()=>{}).then(()=>simpleShare(key,effect,target,amount,!source.ownerOnly));
   SIMPLE_KEY_QUEUE.set(key,run);
   try{return await run;}finally{if(SIMPLE_KEY_QUEUE.get(key)===run)SIMPLE_KEY_QUEUE.delete(key);}
 }
 const SIMPLE_KEY_QUEUE=new Map();
-async function simpleShare(key,effect,target,amount){
+async function simpleShare(key,effect,target,amount,area=false){
   const entry=SIMPLE_SHARED.get(key)??{shared:null,targets:new Map(),at:Date.now()};
   if(entry.targets.has(target.uuid))return entry.targets.get(target.uuid);
   const ask=simpleDomainAsk(entry.shared,amount);
   let took=0;
   if(ask>0&&!effect.broken){
+    if(area && !entry.members) {
+      const scene=target.parent, sources=wardSources279(scene);
+      entry.members=[...(scene?.tokens??[])].filter(t=>t.actor&&simpleDomainAt(t,sources)?.uuid===effect.uuid).map(t=>t.uuid);
+    }
     const r=await absorbSimpleDomain(effect,ask,`${key}:${amount}`);
     took=r?r.absorbed:0;
   }
@@ -23289,15 +23378,27 @@ onHook("dnd5e.postUseActivity", (activity) => {
   if (!actor?.isOwner || baseName(activity?.item) !== "Mimicry") return;
   if (activity.id === MIMICRY_DNA) recordMimicryDNA(actor).catch((err) => reportError("mimicry", err));
 });
+function copyRefusal(actor,activity,usage) {
+  const flags=activity.item.flags[MODULE_ID];
+  if (!(Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses)>0))
+    return qol("No copied uses left","La copia no tiene usos disponibles");
+  if (maximumModeFor(activity,usage) || Number(usage?.scaling??0)!==0) return t("Mimicry.BaseOnly");
+  // V.6: simultaneous copies must belong to one technique. Ignore passive equipment and expired effects.
+  if (flags.technique && copiedItems(actor).some(other=>{
+    const family=other.flags[MODULE_ID].technique;
+    return family && family!==flags.technique && (concentrating237(actor,other) ||
+      actor.effects?.some(e=>{
+        const origin=effectOriginUuid(e);
+        return !e.transfer && liveWard(e) && (origin===other.uuid || String(origin).startsWith(other.uuid+".Activity."));
+      }));
+  })) return qol("End the other copied technique first","Finaliza primero la otra técnica copiada");
+  return null;
+}
 function mimicryBaseUseAllowed(activity, usage) {
-  const copy = activity?.item?.flags?.[MODULE_ID]?.copied;
-  if (!copy) return true;
-  if (maximumModeFor(activity, usage) || Number(usage?.scaling ?? 0) !== 0) {
-    ui.notifications.warn(t("Mimicry.BaseOnly"));
-    return false;
-  }
-  const actor = activity.actor ?? activity.item.actor;
-  return Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses) > 0;
+  if (!activity?.item?.flags?.[MODULE_ID]?.copied) return true;
+  const why=copyRefusal(activity.actor??activity.item.actor,activity,usage);
+  if (why) ui.notifications.warn(why);
+  return !why;
 }
 
 onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
@@ -24018,7 +24119,7 @@ function effectGateRefusal(activity) {
   return null;
 }
 onHook("dnd5e.preUseActivity", (activity) => {
-  const why = effectGateRefusal(activity);
+  const why = upkeepRefusal(activity.actor??activity.item?.actor,activity) || effectGateRefusal(activity);
   if (!why) return;
   ui.notifications?.warn?.(why);
   return false;
