@@ -1,4 +1,12 @@
 # Changelog
+## 3.8.1 - Correcciones de RCT, combate y avisos
+- Las actividades de daño radiante de Reverse Technique Understanding y Mastered Reverse Technique reconocen el pacto de energía inversa y la restricción de espíritus malditos. Se mantiene el gasto de la reserva de curación.
+- Grappler solo concede ventaja automática si el origen del agarre identifica al atacante. Sin ese dato, la mesa decide la ventaja.
+- Great Weapon Fighting verifica las propiedades del arma y el modo de ataque.
+- Tunnel Fighter conserva las reacciones gastadas previamente. Cuando Midi-QOL registra el gasto en un ataque cuerpo a cuerpo fuera del turno, pide confirmar si fue de oportunidad antes de devolver la reacción.
+- Los avisos temporales ya no sobrescriben los permanentes.
+- Se añadieron seis pruebas de regresión. Queda pendiente la prueba en vivo en Foundry con Midi-QOL y DAE.
+
 ## 3.8.0 - Auditoría general contra los manuales
 - Se contrastó todo el módulo con V.6, Creeps and Curses V.3.1 y CT Reversals. Se revisó el texto de 1345 objetos, el daño y su escalado por nivel, las áreas, los costes de EM, los prerrequisitos y los usos por descanso. También las 79 técnicas inversas (108 rasgos, todos presentes), las reglas de RCT y las tablas de las 7 clases.
 - **Fallos reales corregidos:**
