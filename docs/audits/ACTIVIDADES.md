@@ -43,11 +43,11 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Explosive Flesh | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 6 | burst | 62f6575e9fb4 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 1d984c6ffc0c |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
-| Fate | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | sigil | 15a8559b5a65 |
+| Fate | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | sigil | 08b9433a71bc |
 | G Warstaff | 2 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | frames | b9b41475c0e9 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 3d70e23cbb91 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 8413e5a62cc1 |
-| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | ff34f88ecd3b |
+| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 34cd00c15d80 |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | b520a65c6d8c |
 | Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | c6444f8657e6 |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | dd55c57d6f28 |

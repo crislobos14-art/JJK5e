@@ -41,3 +41,13 @@ Las cifras coinciden con el manual. Se comprobaron a mano Eight Lives (3 usos, 4
 
 1. **Stronger Explosions (Explosive Flesh).** Las dos actividades de secuelas pedían una salvación nueva (CON y DES) antes de ensordecer o cegar. Según V.6, el estado llega al fallar la salvación de DES de la explosión y la CON solo sirve para terminarlo al inicio de cada turno. Ahora aplican el estado directamente y la repetición de CON sigue en el efecto.
 2. **Faster Throws** decía estar automatizado, pero pide cambiar la activación a mano. Pasa a parcial y la prueba reconoce esa forma.
+
+## Tanda 4 (7 técnicas)
+
+Fate, G Warstaff, Golden Hour, Hair Manipulation, Heart Catch, Ice Formation e Illusive Mirage.
+
+Las cifras coinciden con el manual. Se comprobaron a mano el bono de Scorpion Hair (+1 a +4 al ataque y al daño), el escalado de Ice Creation (niveles 3, 6, 10, 14 y 20), la tabla de costes de Object Distortion y el alcance de Hand Shield (5 pies alrededor de las manos, que están a 15 o 30 pies de ti).
+
+### Errores corregidos
+
+1. **Clasificación.** Precognition (G Warstaff), Cursed Eyes of Fate y Hands of Love decían estar automatizados, pero dejan a la mesa bajar el umbral de crítico, revelar la información o sustituir el dado. Pasan a parciales y la prueba reconoce esas formas. Ningún código aplica Precognition.
