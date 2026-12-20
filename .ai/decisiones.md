@@ -417,3 +417,6 @@ Los avisos de scripts/jjk5e.js se agrupan sombreando «ui» solo en ese archivo 
 
 ## 3.2.0 · Pantallas de 15" a ultrawide
 El ajuste al abrir vive en fluid-windows.mjs y reutiliza clampFrame: solo actúa si la ventana se sale de la pantalla y nunca la agranda. Se aplica a todas las ventanas del módulo, aunque las ventanas fluidas estén desactivadas, porque una ventana fuera de la pantalla no se puede usar. Las fichas Sealed Ink no reciben overflow propio en window-content, porque dnd5e gestiona su desplazamiento interno. Solo se limitan con max-width y max-height al tamaño de la pantalla.
+
+## 3.3.0 · Contraste con los manuales (#98 y #174)
+Los manuales se leyeron desde el Drive del usuario y no se copian al repositorio. Los asaltos de Reduced Output se redondean hacia abajo con un mínimo de 1. El manual pide −50 % y un mínimo de 1 asalto, y Foundry trabaja con asaltos enteros. Chaos Amplification ofrece la duración solo en resultados con «X rounds», «1 round» o «1 minute». Las demás duraciones, como «hasta el final de tu próximo turno», quedan para la mesa. Balance y Chaos Control siguen siendo actividades con usos limitados porque el DJ decide el elemento controlado.

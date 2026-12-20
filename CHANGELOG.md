@@ -1,4 +1,9 @@
 # Changelog
+## 3.3.0 - Contraste con los manuales: Output, Chaos y Creatividad
+- Se contrastaron Maximum Output, Reduced Output, la Chaos Table, Mandala of Mutual Paradox, Tides of Chaos, Balance, Chaos Control y Creatividad del Estratega con JJK 5e V.6 y Creeps and Curses V.3.1. Las 100 entradas de la Chaos Table, los costes, los límites y los cálculos coinciden.
+- Chaos Amplification también alarga la duración, como dice Creeps and Curses. Un efecto de X asaltos suma tu modificador de EM y uno de 1 asalto o 1 minuto se duplica. Si el resultado tiene daño y duración (5 y 11), eliges una de las dos. Con el resultado 1 amplificado, las tiradas al inicio de tus turnos duran 2 minutos.
+- Reduced Output de nivel 7 o más ya no deja medios asaltos. La duración se reduce a la mitad hacia abajo, con un mínimo de 1 asalto, también con Maximum Output, dominios y efectos con duración del módulo.
+- Prueba en Foundry en vivo pendiente.
 ## 3.2.0 - Ventanas para cualquier pantalla, de 15" a ultrawide
 - Toda ventana y diálogo del módulo que no quepa al abrirse vuelve dentro de la pantalla. Por ejemplo, una ficha Sealed Ink de 1120×800 en un portátil de 15" con escala (1280×720 útiles), o una tabla con la posición guardada en un monitor ultrawide. Solo se mueve, y se encoge solo si es más grande que la pantalla.
 - El ajuste también se aplica a los diálogos y a las ventanas que no se pueden redimensionar, y se repite al cambiar el tamaño del navegador. Funciona aunque «Ventanas fluidas» esté desactivado.
