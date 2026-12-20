@@ -169,7 +169,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 3
+        "number": 3,
+        "mode": "whole"
        }
       }
      ]
@@ -235,7 +236,7 @@
    "spellFrom": "feat",
    "automationNotes": "Main necrotic assumes attacks per action = 1 (+1 with Extra Attack at 5th). Extra CE (up to your CE modifier) is paid on the main wave: +3d8 each; set the same value on the splash. Bludgeoning only on a failed save (Midi halves it: remove on success).",
    "automation": "partial",
-   "rev": "61c777ba63"
+   "rev": "b03fcb8eb1"
   }
  },
  "effects": [

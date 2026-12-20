@@ -96,7 +96,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -126,7 +127,7 @@
    },
    "automationNotes": "Reverse order; crashing objects/creatures take half.",
    "automation": "automated",
-   "rev": "3e5eea613d"
+   "rev": "85c42e2f74"
   }
  },
  "folder": "sHDJB680OC5pd1by",

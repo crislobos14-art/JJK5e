@@ -81,7 +81,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -149,7 +150,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -217,7 +219,7 @@
    "ceSteps": {},
    "automationNotes": "Scale = combined CR − 2 (no CE). Ignores resistance like Maximum: Uzumaki.",
    "automation": "automated",
-   "rev": "27c45877b6"
+   "rev": "6a7e9d6f0c"
   }
  },
  "folder": "808kDeN1ffx0XP3c",

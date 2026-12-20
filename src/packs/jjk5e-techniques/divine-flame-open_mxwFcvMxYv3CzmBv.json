@@ -83,7 +83,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -150,7 +151,7 @@
    },
    "automationNotes": "Creatures beyond 150 ft save at advantage.",
    "automation": "automated",
-   "rev": "1c33b0b48f"
+   "rev": "ca8a259d9f"
   }
  },
  "folder": "m9ZssDMA8savxH5G",

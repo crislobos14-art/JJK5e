@@ -123,7 +123,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -275,7 +276,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -331,7 +333,7 @@
    "spellFrom": "feat",
    "automationNotes": "One core form at a time (1 minute). Defensive temp HP uses your CE resource: uses the CE resource slot (tertiary by default).",
    "automation": "automated",
-   "rev": "ff81b35316"
+   "rev": "6fb4e0825b"
   }
  },
  "folder": "IyJg53UICeEoqtxa",

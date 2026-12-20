@@ -71,7 +71,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -117,7 +118,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "12e64d95dd"
+   "rev": "f66a9e28a9"
   }
  },
  "folder": "ba0AWxHF6sBvbrZq",

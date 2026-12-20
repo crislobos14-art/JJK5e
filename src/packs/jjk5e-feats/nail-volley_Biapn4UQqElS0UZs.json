@@ -83,7 +83,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -115,7 +116,7 @@
    },
    "automationNotes": "1 CE per nail (scaling = extra nails); the cone grows 10 ft per nail and the damage 1d6 per nail.",
    "automation": "automated",
-   "rev": "1902bfe64b",
+   "rev": "af5d6e3a92",
    "radiusPerStep": {
     "FuwD32PXDnCWS2LR": 10
    }

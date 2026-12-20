@@ -145,7 +145,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -241,7 +242,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "6238535ef9"
+   "rev": "c0cabf5c4b"
   }
  },
  "folder": "sHDJB680OC5pd1by",

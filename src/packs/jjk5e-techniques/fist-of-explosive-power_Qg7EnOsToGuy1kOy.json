@@ -88,7 +88,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -162,7 +163,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -229,7 +231,7 @@
     "5bGgr3ZlxuYKmqhs": 0
    },
    "automation": "automated",
-   "rev": "012c3c213d",
+   "rev": "9a2490c2fe",
    "automationNotes": "Automated: the scaling value is the number of Jin charges used (2 dice each); they are taken from Store and Release and the blast is refused without enough charges. With Maximize Potential Energy, 3+ charges add 30 ft and turn the damage to thunder."
   }
  },

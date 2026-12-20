@@ -64,7 +64,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -174,7 +175,7 @@
    "domainActivity": "ZsIkFbcTF2D2Gi1D",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "768ac558cb",
+   "rev": "8b12c10f89",
    "domainSign": true
   }
  },

@@ -118,7 +118,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -342,7 +343,7 @@
    },
    "automationNotes": "Fail by 5+: speed 0 until end of its turn (GM). Fire reduction shows as temp HP soaking the hit.",
    "automation": "partial",
-   "rev": "3be3b3d719",
+   "rev": "0e50ab7521",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {

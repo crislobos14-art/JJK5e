@@ -93,3 +93,27 @@ test("3.15 · Reversion y Enhanced Reversion explican la nueva tirada en la mesa
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
   }
 });
+
+test("3.15 · los dados por EM, carga, estrella o distancia escalan en dnd5e (scaling.mode «whole»)", () => {
+  // dnd5e 6.1.2 (DamageData#scaledFormula) ignora el aumento si scaling.mode está vacío.
+  const PER = /per (?:extra )?CE|per CE|per star|per orbiting|per charge|dice per|per 1[05] ft|per spirit|per extra|\+1d\d+ per|Xd\d+|2d6 per|2d8 .*per CE|1\+ CE\)|CE up to/i;
+  const SKIP = new Set(["Mass Disintegration (2 CE per cube)"]);
+  const bad = [];
+  for (const pack of ["techniques", "feats"]) for (const d of docs(pack)) for (const a of Object.values(d.system.activities ?? {})) {
+    if (!a.consumption?.scaling?.allowed || SKIP.has(a.name) || !PER.test(a.name)) continue;
+    const parts = [...(a.damage?.parts ?? []), ...(a.type === "heal" && a.healing ? [a.healing] : [])];
+    if (!parts.length || parts.every(p => p.custom?.enabled)) continue;
+    if (!parts.some(p => p.scaling?.mode === "whole")) bad.push(`${d.name}: ${a.name}`);
+  }
+  assert.deepEqual(bad, []);
+  const granite = docs("techniques").find(d => d.name === "Granite Blast");
+  assert.equal(Object.values(granite.system.activities)[0].damage.parts[0].scaling.mode, "whole");
+});
+
+test("3.15 · Dark Fog: 2 EM por 10 pies hasta 2×, 4× (6.º) y 5× (11.º) el mod. EM", () => {
+  const d = docs("techniques").find(i => i._id === "pAmeUGcvFrhgUKu9");
+  const f = d.system.activities["3XdxfxM4hf2eM4ct"].consumption.scaling.max;
+  const at = (l, m) => Function("floor", "min", "max", "return " + f.replaceAll("@details.level", l).replaceAll("max(@abilities.wis.mod, @abilities.cha.mod)", m))(Math.floor, Math.min, Math.max);
+  // pasos de 2 EM: EM total / 2
+  assert.deepEqual([at(1, 3), at(6, 3), at(11, 3), at(11, 4)], [3, 6, 7, 10]);
+});

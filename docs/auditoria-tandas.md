@@ -88,3 +88,20 @@ Las cifras coinciden con el manual. Se comprobaron a mano el daño de Regalia (1
 
 1. **Reversion y Enhanced Reversion (Retrograde).** Decían estar automatizados, pero ningún código hace la nueva tirada ni cuenta los usos sin reacción. Pasan a parciales con notas nuevas.
 2. **Clasificación.** Divine Protection (bajar la reserva), Cursed Wave (daño supuesto), Invert Causality (deshacer el daño), Lifeblood (escribir el daño como curación), X-Axis Shot (tirar el daño del arma), Maximum: Black Seance (anotar los PG del muerto), Blessing of the Grateful Dead (elegir los rasgos del muerto) y Possession (controlar la ficha) pasan a parciales. La prueba reconoce esas formas.
+
+## Tanda 8 (7 técnicas)
+
+Shrine, Sky Manipulation, Solo Forbidden Zone, Star Dictator, Starlight Symphony, Straw Doll Technique y Technique Extermination.
+
+Las cifras coinciden con el manual, salvo lo corregido abajo. Se comprobaron a mano el alcance de Dismantle (120/250 pies), los clavos de Nail Projectile (20/60 pies, 1 EM por los dos primeros y 2 EM por dos más), Hair Pin (1d8 por clavo, +1d8 por EM extra), la escala de Extinguishment (2d12 y 5d12 a nivel 6), Jacob's Ladder (10d12, 200 pies, círculo de 10 pies) y la niebla de Cursed Fog (1×, 2× y 3× el mod. de EM).
+
+### Errores corregidos
+
+1. **Dados por EM que no escalaban (fallo de sistema).** En dnd5e 6.1.2, una parte de daño o curación sin `scaling.mode` no suma dados al gastar EM extra: `scaledFormula` solo escala con «whole» o «half». Treinta y una actividades lo tenían vacío; por ejemplo, Army of the Dictator y Divine Mandate tiraban siempre un dado. Ahora usan «whole» en la parte que escala por EM, carga, estrella o distancia. Mass Disintegration queda sin escalar a propósito (el coste fija los cubos, no el daño).
+2. **Dark Fog.** El máximo de EM no subía a nivel 11. V.6 permite 2×, 4× (nivel 6) y 5× (nivel 11) el mod. de EM, con pasos de 2 EM.
+3. **Clasificación.** Slicing and Severing, Sky Shape y Sky Destruction pasan a parciales. La prueba reconoce esas formas.
+
+### Pruebas pendientes en Foundry
+
+- Gastar EM extra en Army of the Dictator, Granite Blast o Light Techniques y comprobar que la tirada suma dados.
+- Dark Fog a nivel 11: el selector de EM debe llegar a 5× el mod. (en pasos de 2).

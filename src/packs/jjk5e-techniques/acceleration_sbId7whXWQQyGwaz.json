@@ -113,7 +113,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -126,7 +127,7 @@
    "technique": "Projection Sorcery",
    "level": 3,
    "automation": "partial",
-   "rev": "b0bd6e251f",
+   "rev": "97e44cd61d",
    "automationNotes": "Automated: +10 ft per consecutive turn with Projection active (counted on the Projection effect). The momentum strike stays manual."
   }
  },
