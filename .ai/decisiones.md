@@ -411,3 +411,6 @@ Se abre desde el diagnóstico del DJ y se carga bajo demanda. El monitor lee el 
 
 ## 3.0.1 · Reglas y auditoría
 Las CD explícitas usan cálculo fijo. La parálisis de Kamutoke usa el motor de margen con CD 22 y diferencia mínima de 12. No enlazar el efecto también al fallo normal. Las dotes homónimas se distinguen por forTechniques, conservando la comparación por nombre para elementos antiguos sin etiqueta. El validador numérico incluye los compendios de objetos y registra las diferencias revisadas con su explicación. No se distribuyen exportaciones externas de los manuales.
+
+## 3.1.0 · Avisos y Deshacer EM
+Los avisos de scripts/jjk5e.js se agrupan sombreando «ui» solo en ese archivo (jjkUI en scripts/jjk5e-notify.mjs). Así no cambian las 472 llamadas ni las pruebas que extraen funciones con su propio ui simulado. Los demás scripts siguen con el ui global. Deshacer EM no es una función nueva: se reutilizan undoLastCE y ceUndoAvailable y solo se hace visible en el chat y en la barra de EM. Los usos de técnicas con EM transaccional no tienen deshacer propio; el DJ los corrige desde el diagnóstico. En la guía, guideName solo quita del nombre partes «N EM» cuando la fila tiene etiqueta de coste, y guideAuto no desactiva el botón.

@@ -592,7 +592,8 @@ export function bindTrackerSearch(app, content) {
     const entries = rows.map(row => {
       const group = roster ? root : row.closest(guide ? ".jjk-tt-guide-item" : "table");
       const label = group.querySelector(guide ? "strong" : "caption")?.textContent;
-      const text = [...row.children].map(el => el.textContent).join(" ");
+      // 3.1: el nombre completo (title) sigue siendo buscable aunque la fila lo muestre abreviado.
+      const text = [...row.children].map(el => el.textContent).concat(guide ? [row.title ?? ""] : []).join(" ");
       return { el: guide ? row.parentElement : row, group, text: (label ?? "") + " " + text, kind: row.dataset.activation };
     });
     const bar = document.createElement("div");

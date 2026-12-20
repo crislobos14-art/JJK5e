@@ -263,3 +263,22 @@ export function previewStats(a,steps=0,range="",ctx={}) {
   }
   return result.filter(Boolean).join(" · ");
 }
+
+// 3.1: la etiqueta ya muestra el coste y si la acción es automática. El nombre visible no lo repite.
+const GUIDE_AUTO = /\s*\((?:rolled for you|applied for you|automatic|se tiran? por ti|se aplica por ti|automático)\)/i;
+const GUIDE_COST = /^\d+\+?\s*(?:CE|EM)$/i;
+/** True when the module rolls or applies this action by itself (it can still be used by hand). */
+export function guideAuto(name) { return GUIDE_AUTO.test(String(name ?? "")); }
+/** Shown name of a guide row: without the cost parts the tag shows and without the automatic note (pure, tested). */
+export function guideName(name, hasCost = false) {
+  const full = String(name ?? "");
+  let text = full.replace(GUIDE_AUTO, "");
+  if (hasCost) text = text.replace(/\s*\(([^()]*)\)/g, (all, inner) => {
+    const parts = inner.split(/,\s*/);
+    const kept = parts.filter((part) => !GUIDE_COST.test(part.trim()));
+    if (kept.length === parts.length) return all;
+    return kept.length ? ` (${kept.join(", ")})` : "";
+  });
+  text = text.replace(/\s+:/g, ":").trim();
+  return text || full;
+}

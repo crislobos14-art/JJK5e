@@ -1,5 +1,5 @@
 import { guideSpanish } from "./jjk-technique-guide.mjs";
-import { previewStats, areaLabel } from "./jjk-technique-preview.mjs";
+import { previewStats, areaLabel, guideName, guideAuto } from "./jjk-technique-preview.mjs";
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
 import { automationNote } from "./jjk5e-technique-notes.mjs";
 /**
@@ -579,8 +579,11 @@ export function techniqueGuide(actor) {
       const ce = Number(f.ceCosts?.[a.id]) || 0;
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
-      return `<li><button type="button" class="jjk-tt-guide-use" data-item-id="${esc(item.id)}" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}" data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
-        ${actor.isOwner ? "" : "disabled"}><span data-en="${esc(a.name || item.name)}">${esc(a.name ? L(a.name, activityNameEs(a.name)) : item.name)}</span><span class="jjk-tt-sub">${esc([a.activation?.type === "special" ? "" : when, cost].filter(Boolean).join(" · "))}</span></button></li>`;
+      const auto = guideAuto(a.name);
+      const shown = a.name ? L(a.name, activityNameEs(a.name)) : item.name;
+      const tag = [a.activation?.type === "special" ? "" : when, cost].filter(Boolean).join(" · ") || (auto ? L("Automatic", "Automático") : "");
+      return `<li><button type="button" class="jjk-tt-guide-use${auto ? " is-auto" : ""}" data-item-id="${esc(item.id)}" data-activation="${esc(a.activation?.type ?? "")}" data-when="${esc(when)}"${cost ? ` data-ce="${esc(cost)}"` : ""}${auto ? ` data-auto="1"` : ""} data-action="techTracker" data-tracker="guide" data-op="use" data-arg="${esc(a.id)}"
+        ${actor.isOwner ? "" : "disabled"} title="${esc(shown)}"><span data-en="${esc(a.name || item.name)}">${esc(guideName(shown, !!cost))}</span><span class="jjk-tt-sub">${esc(tag)}</span></button></li>`;
     }).join("");
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";
     return `<li class="jjk-tt-guide-item"><strong>${esc(item.name)}</strong>${lvl ? ` <span class="jjk-tt-sub">${esc(lvl)}</span>` : ""}<ul>${list}</ul></li>`;

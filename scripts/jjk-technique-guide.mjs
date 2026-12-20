@@ -1,4 +1,4 @@
-import { previewStats, areaLabel, adjacentStep } from "./jjk-technique-preview.mjs";
+import { previewStats, areaLabel, adjacentStep, guideName } from "./jjk-technique-preview.mjs";
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
 import { automationNote } from "./jjk5e-technique-notes.mjs";
 export { previewStats };
@@ -254,7 +254,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
     const title=btn.firstElementChild;
     // The panel may already show the Spanish name; data-en keeps the English one for the language switch.
     entry.original=areaLabel(act,title.dataset?.en ?? title.textContent,context);
-    title.textContent=entry.original;
+    title.textContent=guideName(entry.original,!!btn.dataset.ce);
     entry.label=entry.group.querySelector("strong");
     entry.itemName=entry.label.textContent;
     entry.source=el("strong","jjk-ttg-source",entry.itemName);
@@ -414,7 +414,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
       const d=data.spanish && (dict?.byId?.[source.split(".").pop()] ?? dict?.byActivity?.get(e.id));
       e.source.textContent=e.label.textContent=d?.name || e.itemName;
       const spanishName=data.spanish ? (d?.activities?.[e.id] || activityNameEs(e.act?.name)) : "";
-      e.btn.firstElementChild.textContent=areaLabel(e.act,spanishName && spanishName!==e.act?.name ? spanishName : e.original,context);
+      e.btn.firstElementChild.textContent=guideName(areaLabel(e.act,spanishName && spanishName!==e.act?.name ? spanishName : e.original,context),!!e.btn.dataset.ce);
       e.btn.setAttribute("aria-label",L("Use ","Usar ")+e.btn.textContent);
       e.desc.textContent=d?.description ? description(d.description) : e.description;
       e.baseText??=e.text;
