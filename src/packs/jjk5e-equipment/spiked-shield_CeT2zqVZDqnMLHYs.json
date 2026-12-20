@@ -70,8 +70,8 @@
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "13"
      }
     },
     "damage": {
@@ -103,7 +103,7 @@
    "ceCosts": {
     "ahkMyGjdj53FtPTY": 3
    },
-   "rev": "a0739a1c50"
+   "rev": "c890ea4397"
   }
  },
  "_key": "!items!CeT2zqVZDqnMLHYs"

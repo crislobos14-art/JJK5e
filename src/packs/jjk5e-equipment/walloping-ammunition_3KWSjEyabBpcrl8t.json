@@ -52,8 +52,8 @@
       "str"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "10"
      }
     },
     "damage": {
@@ -72,7 +72,7 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "ad705e05e6"
+   "rev": "f931d02fcf"
   }
  },
  "effects": [

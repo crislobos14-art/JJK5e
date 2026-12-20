@@ -408,3 +408,6 @@ El auditor trabaja sobre los documentos de juego agregados de data, excluye diar
 
 ## 2.99.0 y 3.0.0 · Supervisión y revisión de fichas
 Se abre desde el diagnóstico del DJ y se carga bajo demanda. El monitor lee el estado de combate del motor y no reconstruye las reglas. Libera sus hooks al cerrar. Las fichas sintéticas se distinguen por UUID. El análisis de actualización es de solo lectura y solo consulta la API existente. La revisión por actor se delega a updateAutomation con prompt y allowUndo desactivado para que un informe obsoleto nunca abra una reversión. Deshacer permanece en el tablero. No hay conversión masiva de referencias locales ni cambios en las reglas de la mesa.
+
+## 3.0.1 · Reglas y auditoría
+Las CD explícitas usan cálculo fijo. La parálisis de Kamutoke usa el motor de margen con CD 22 y diferencia mínima de 12. No enlazar el efecto también al fallo normal. Las dotes homónimas se distinguen por forTechniques, conservando la comparación por nombre para elementos antiguos sin etiqueta. El validador numérico incluye los compendios de objetos y registra las diferencias revisadas con su explicación. No se distribuyen exportaciones externas de los manuales.

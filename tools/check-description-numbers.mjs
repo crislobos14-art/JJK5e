@@ -10,7 +10,7 @@ const allowed = new Set(Object.keys(allow));
 const text = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;| /g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
 const findings = [];
-for (const pack of ["jjk5e-techniques"]) {
+for (const pack of ["jjk5e-techniques","jjk5e-feats","jjk5e-class-features","jjk5e-equipment","jjk5e-backgrounds","jjk5e-races","jjk5e-classes"]) {
   for (const item of JSON.parse(fs.readFileSync(`data/${pack}.json`, "utf8")).documents) {
     const desc = text(item.system?.description?.value);
     const lower = desc.toLowerCase();
@@ -20,6 +20,11 @@ for (const pack of ["jjk5e-techniques"]) {
     const costs = item.flags?.jjk5e?.ceCosts ?? {};
     for (const [id, activity] of Object.entries(item.system?.activities ?? {})) {
       const where = `${item.name} | ${activity.name}`;
+      const fixed=[...desc.matchAll(/\bDC\s+(\d+)\s+(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/gi)];
+      if (fixed.length===1 && activity.type==="save" && Object.keys(item.system.activities).length===1 &&
+          (activity.save?.dc?.calculation || Number(activity.save?.dc?.formula)!==Number(fixed[0][1]) ||
+           !activity.save?.ability?.some(a=>ABILITY[a]===fixed[0][2].toLowerCase())))
+        findings.push({key:`${item._id}.${id}.fixed`,where,what:"Fixed save differs from description"});
       const cost = Number(costs[id]);
       if (Number.isFinite(cost) && cost > 0 && ceNumbers.size && !ceNumbers.has(cost))
         findings.push({ key: `${item._id}.${id}.ce`, where, what: `CE ${cost} not in description (${[...ceNumbers].join(", ")})` });

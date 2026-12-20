@@ -57,8 +57,8 @@
       "cha"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "15"
      }
     },
     "damage": {
@@ -77,7 +77,7 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "986576d29d"
+   "rev": "b62d25f877"
   }
  },
  "_key": "!items!G50exyEsovqssPJQ",

@@ -23,3 +23,14 @@ test("Auditoría | detecta problemas de progresión, técnica, tablas y compendi
   for (const pattern of [/desconocida/, /nivel de avance/, /referencia rota/, /solapado/, /incompleta/])
     assert.match(errors,pattern);
 });
+
+test("Auditoría | detecta requisitos, efectos de margen y escalados sin destino",()=>{
+  const row={_id:"test",name:"Prueba",flags:{jjk5e:{
+    prereq:{features:[["ausente"]],classes:["desconocida"]},
+    failBy:{a:[{by:5,effects:["x"]}]},dmgScale:{a:[[3,"1d6"],[1,"1d4"]]},
+    activityLevel:{b:3},ceCosts:{a:-1}
+  }},system:{activities:{a:{_id:"a",type:"save"}}}};
+  const {errors}=auditContent({feats:[row]});
+  for(const pattern of [/ausente/,/desconocida/,/efecto inválido/,/desordenado/,/sin actividad/,/ceCosts/])
+    assert.match(errors.join(),pattern);
+});

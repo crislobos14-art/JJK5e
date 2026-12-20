@@ -63,7 +63,7 @@
    "heLHJOaREcBrjcgK": {
     "_id": "heLHJOaREcBrjcgK",
     "type": "save",
-    "name": "Action (1+ CE)",
+    "name": "Kamutoke (1–10 CE): up to 5 creatures",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -74,7 +74,7 @@
      "targets": [],
      "scaling": {
       "allowed": true,
-      "max": "20"
+      "max": "10"
      }
     },
     "range": {
@@ -84,7 +84,8 @@
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
+      "count": "5",
+      "choice": true
      }
     },
     "duration": {
@@ -95,8 +96,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "22"
      }
     },
     "damage": {
@@ -120,12 +121,7 @@
       }
      ]
     },
-    "effects": [
-     {
-      "_id": "xVnNKSj0uKxOAqcb",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "rarity": "legendary",
@@ -140,7 +136,17 @@
    "ceSteps": {
     "heLHJOaREcBrjcgK": 1
    },
-   "rev": "52ef35dd0c"
+   "rev": "045a994b9f",
+   "failBy": {
+    "heLHJOaREcBrjcgK": [
+     {
+      "by": 12,
+      "effects": [
+       "xVnNKSj0uKxOAqcb"
+      ]
+     }
+    ]
+   }
   }
  },
  "effects": [
@@ -161,6 +167,11 @@
    "flags": {
     "jjk5e": {
      "condition": "paralyzed"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!haXVAx3MCizMWfsn.xVnNKSj0uKxOAqcb"

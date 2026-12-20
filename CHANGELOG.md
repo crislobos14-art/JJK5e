@@ -1,4 +1,11 @@
 # Changelog
+## 3.0.1 - Auditoría de reglas, dotes y herramientas malditas
+- Poisoner, Walloping Ammunition, Wailing Bell, Cursed Soaked Kukri, Spiked Shield, Poison Jar y Kamutoke usan las CD fijas de los manuales. Poisoner termina al final del siguiente turno del origen con DAE. Wailing Bell usa un radio de 15 pies. Selecciona solo espíritus malditos en el área.
+- Kamutoke permite hasta 5 objetivos y 10 EM. La parálisis se aplica con 10 o menos en la salvación de CON contra CD 22. Antes se aplicaba al fallar por cualquier margen.
+- También se validan los límites de Prayer Beads, Repelling Forces, Maculation y Shooting Star de Disaster Flames al consumir EM.
+- Los selectores distinguen las dotes homónimas de distintas técnicas. Critical Saves deja de modificar el daño de ataques independientes identificados sin salvación.
+- Se amplía el control de requisitos, actividades, efectos por margen de fallo, costes, salvaciones y escalados. Consulta docs/auditoria-3.0.1.md para el alcance.
+- Para objetos antiguos revisa Diagnóstico JJK → Revisión de fichas. Conserva una copia de seguridad antes de actualizar.
 ## 3.0.0 - Revisión de fichas y actualización asistida
 - En el diagnóstico del módulo, «Revisión de fichas · 3.0» busca automatizaciones pendientes en personajes, PNJ y tokens no vinculados de todas las escenas. Identifica orígenes locales para que el DJ pueda inspeccionarlos. El análisis no escribe datos.
 - «Revisar cambios» abre la vista previa existente para una ficha. Vuelve a comprobar la revisión de cada objeto antes de abrirla. Se bloquea en combate, si hay operaciones de EM pendientes o si otro DJ tiene la autoridad.

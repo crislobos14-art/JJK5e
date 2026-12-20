@@ -4648,6 +4648,10 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   if (!nailGateV6(actor,activity) || !sixGateV6(actor,activity,usageConfig)) return false;
   if (activity?.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
+  if (activity?.id === "heLHJOaREcBrjcgK" && game.user.targets?.size > 5) {
+    ui.notifications.warn(esFive() ? "Kamutoke admite hasta 5 objetivos." : "Kamutoke targets up to 5 creatures.");
+    return false;
+  }
   if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity) &&
       (game.user.targets?.size || 0) > 1 + Number(usageConfig?.scaling || 0)) {
     ui.notifications.warn("Run Away · +1 EM / CE per extra target");
@@ -9255,6 +9259,21 @@ async function jjkFeatDocs() {
 
 /** What an eligible feat builds on for this actor: its technique, its race, its class, or nothing in particular. */
 // Local to a single picker render. Confirmation still checks the live actor.
+// V.6 incluye dotes homónimas de técnicas diferentes, por ejemplo Shooting Star.
+function featOrigins301(doc) {
+  return (doc?.flags?.jjk5e?.forTechniques ?? []).map(normName).sort().join("|");
+}
+function featOwned301(actor, doc, owned) {
+  const name = normName(baseName(doc));
+  if (!owned.has(name)) return false;
+  const origin = featOrigins301(doc);
+  if (!origin) return true;
+  return actor.items.some(i => normName(baseName(i)) === name && (!featOrigins301(i) || featOrigins301(i) === origin));
+}
+function featLabel301(doc) {
+  const origins = doc.flags?.jjk5e?.forTechniques;
+  return origins?.length ? doc.name + " · " + origins.join(" / ") : doc.name;
+}
 function featSelectionContext(actor) {
   const items = [...actor.items];
   const owned = new Set(items.map(i => normName(baseName(i))));
@@ -9286,9 +9305,9 @@ function featFit(actor, doc, context) {
 }
 /** Technique feats of the actor's technique that a later technique feature unlocks: shown locked, with what they need. */
 async function lockedTechniqueFeats(actor, docs, owned, context = featSelectionContext(actor)) {
-  const locked = docs.filter((d) => d.system?.type?.value === "feat" && !owned.has(normName(baseName(d)))
+  const locked = docs.filter((d) => d.system?.type?.value === "feat" && !featOwned301(actor, d, owned)
     && !supplementFeatCategory(d) && featFitsTechnique(actor, d, context.techniques) && featFit(actor, d, context) === "technique" && missingPrereqs(actor, d, context).length)
-    .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name) === i)
+    .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name && featOrigins301(o) === featOrigins301(d)) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!locked.length) return [];
   let levels = new Map();
@@ -9310,7 +9329,7 @@ function supplementFeatCategory(doc) {
 
 function lockedSupplementFeats(actor, docs, owned, context = featSelectionContext(actor)) {
   return docs.filter(doc => doc.system?.type?.value === "feat" && supplementFeatCategory(doc) &&
-    !owned.has(normName(baseName(doc))) && featFitsTechnique(actor, doc, context.techniques)).flatMap(doc => {
+    !featOwned301(actor, doc, owned) && featFitsTechnique(actor, doc, context.techniques)).flatMap(doc => {
     const missing = missingPrereqs(actor, doc, context);
     return missing.length ? [{ doc, reason: missing.join("; ") }] : [];
   }).sort((a, b) => a.doc.name.localeCompare(b.doc.name));
@@ -9321,9 +9340,9 @@ function featGroupsHTML(actor, eligible, locked = [], context = featSelectionCon
   const cls = actor.items.filter((i) => i.type === "class").map((i) => i.name).join(" / ");
   const tech = actor.getFlag?.(MODULE_ID, "technique");
   const head = { technique: t("ASI.FitTechnique", { name: tech ?? "—" }), race: t("ASI.FitRace", { name: race?.name ?? "—" }), class: t("ASI.FitClass", { name: cls || "—" }) };
-  const option = (d) => `<option value="${esc(d.uuid)}" data-fit="${featFit(actor, d, context)}">${esc(d.name)}</option>`;
+  const option = (d) => `<option value="${esc(d.uuid)}" data-fit="${featFit(actor, d, context)}">${esc(featLabel301(d))}</option>`;
   const unavailable = ({ doc, reason }) =>
-    `<option value="${esc(doc.uuid)}" disabled data-locked="1" data-reason="${esc(reason)}" data-feat-name="${esc(doc.name)}">${esc(doc.name)} — ${esc(t("ASI.Requires", { list: reason }))}</option>`;
+    `<option value="${esc(doc.uuid)}" disabled data-locked="1" data-reason="${esc(reason)}" data-feat-name="${esc(doc.name)}">${esc(featLabel301(doc))} — ${esc(t("ASI.Requires", { list: reason }))}</option>`;
   const out = [];
   const groupBy = (list, key) => list.reduce((acc, d) => ((acc[key(d)] ??= []).push(d), acc), {});
   const fits = groupBy(eligible.filter(d => !supplementFeatCategory(d)), (d) => featFit(actor, d, context));
@@ -9357,9 +9376,9 @@ async function injectASIFeats(app, element) {
   const context = featSelectionContext(actor);
   const { owned } = context;
   const eligible = docs.filter((d) => d.system?.type?.value === "feat"
-    && (!owned.has(normName(baseName(d))) || d.system?.prerequisites?.repeatable)
+    && (!featOwned301(actor, d, owned) || d.system?.prerequisites?.repeatable)
     && featFitsTechnique(actor, d, context.techniques) && !missingPrereqs(actor, d, context).length)
-    .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name
+    .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name && featOrigins301(o) === featOrigins301(d)
       && o.system?.description?.value === d.system?.description?.value) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
   const locked = [...await lockedTechniqueFeats(actor, docs, owned, context), ...lockedSupplementFeats(actor, docs, owned, context)];
@@ -18322,7 +18341,9 @@ function optionalDamage(actor, damages, options) {
   const original=harmful.reduce((sum,d)=>sum+Number(d.value),0);
   const applied=[];
   const notes = [];
-  const sv = saveNatural(actor);
+  // Una salvación previa no modifica el daño de un ataque independiente.
+  const origin = options?.originatingMessage?.getAssociatedActivity?.();
+  const sv = isAttackActivity(origin) && !origin.save?.ability?.length && !origin.save?.ability?.size ? null : saveNatural(actor);
   if (sv && optOn("criticalSaves") && nowMs() - sv.at < 60000) {
     for (const d of harmful) d.value = sv.nat === 20 ? 0 : Number(d.value) * 2;
     notes.push(t(sv.nat === 20 ? "Opt.CritSave.Twenty" : "Opt.CritSave.One"));
@@ -18617,9 +18638,9 @@ async function eligibleFeats(actor) {
   const context = featSelectionContext(actor);
   const { owned } = context;
   return docs.filter((d) => d.type === "feat" && d.system?.type?.value === "feat"
-    && (!owned.has(normName(baseName(d))) || d.system?.prerequisites?.repeatable)
+    && (!featOwned301(actor, d, owned) || d.system?.prerequisites?.repeatable)
     && featFitsTechnique(actor, d, context.techniques) && !missingPrereqs(actor, d, context).length)
-    .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name) === i)
+    .filter((d, i, arr) => arr.findIndex((o) => o.name === d.name && featOrigins301(o) === featOrigins301(d)) === i)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -24656,6 +24677,11 @@ function isWordV6(act) {
     Object.hasOwn(act.item.flags.jjk5e.ceCosts ?? {},act.id) && baseName(act.item) === "Power of Words";
 }
 function v6Scaling(actor, act) {
+  // CyC V.3.1 y V.6. El primer punto ya está incluido en el coste base.
+  if (act?.id === "heLHJOaREcBrjcgK") return 9; // Kamutoke
+  if (act?.id === "tJOonTvdpcL7UqeC" || act?.id === "4OrVIBcE4ixwcXL0") return 2; // Prayer Beads / Repelling Forces
+  if (act?.id === "M7SThcbJ6cXlHZdy") return 5; // Maculation
+  if (act?.id === "H7wfIq4qbug7hJOX" && actor) return Math.max(0, ceMod(actor) - 1);
   if (!actor || actor.type !== "character") return null;
   const level = characterLevel(actor);
   if (isWordV6(act)) return [3,6,11,18].filter(n=>level>=n).length;
