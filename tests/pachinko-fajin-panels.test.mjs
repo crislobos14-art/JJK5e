@@ -69,11 +69,12 @@ test("4 · Pachinko table: expectation, odds, free expansion and play buttons in
   const used = [];
   const actor = actorWith("Pachinko Fever", [gamble(0, used)], { techTrackers: { expectation: { value: 70 } } });
   const html = tt.panelSection(actor);
-  assert.match(html, /Bonificador \+7/);
+  assert.match(html, /Bonificador \+7: 1 por cada 10 % de expectativa/, "the bonus rule lives in the info tip");
   assert.match(html, /Transport Gate/);
   assert.match(html, /Last Train/);
   assert.match(html, /Arcoíris: jackpot automático/);
-  assert.match(html, /Expandir dominio · gratis \(1\)/);
+  assert.match(html, /Dominio · gratis \(1\)<\/button>/);
+  assert.match(html, /<b>1<\/b> dominio gratis/, "the free domain shows as a chip");
   assert.match(html, /data-op="window"/);
   assert.match(html, /Apostar: d20 \+ 7<\/button>/);
   assert.match(html, /data-arg="lCJvMV7ilsXNpeYs"\s+disabled/, "the multiplier waits for an event");
@@ -91,7 +92,7 @@ test("5 · Pachinko table during an event: highlighted row, countdown, bet locke
   assert.match(html, /quedan 4 asalto\(s\)/);
   assert.match(html.replace(/ data-label="[^"]*"/g, "").replace(/<\/?div>/g, ""), /<tr class="on"><td>10–14<\/td>/);
   assert.match(html, /data-arg="XqirC5HlyduiZnUJ"\s+disabled/);
-  assert.match(html, /Expandir dominio · 20 EM/);
+  assert.match(html, /Dominio · 20 EM<\/button>/);
   assert.equal(tt.freeExpansionsLeft(actor), 0);
 });
 
@@ -107,12 +108,14 @@ test("6 · Fa Jin reads and writes the Store and Release uses the techniques spe
   await tt.act(actor, { tracker: "jin", op: "inc" });
   assert.equal(sr.system.uses.spent, 4, "a charge gained shows on the item");
   const html = tt.panelSection(actor);
-  assert.match(html, /5 de 9 cargas/);
+  assert.equal(tt.readState(actor, def).value, 5, "the tracker shows the charges; the panel no longer repeats them");
   assert.match(html, /10d6/);
   assert.match(html, /10d10/);
-  assert.match(html, /Puño: cono \(CON\)/);
-  assert.match(html, /\+2 al ataque cada una \(hasta 3\)/);
-  assert.doesNotMatch(html, /Ganar 1 \(1 EM/, "Instantaneous Movement is not owned");
+  assert.match(html, /Puño: cono<\/button>/);
+  assert.match(html, /cono, salvación de CON, derribado al fallar/);
+  assert.match(html, /\+2 al ataque por carga, hasta 3\./);
+  assert.doesNotMatch(html, /data-arg="cbOplIjiLd2Rj3Iu"/, "Instantaneous Movement is not owned");
+  assert.doesNotMatch(html, /Ganar 1<\/button>/);
   const flagOnly = actorWith("Fa Jin", []);
   assert.equal(tt.readState(flagOnly, tt.trackersFor(flagOnly)[0]).max, 9, "without the item the flag counter still works");
 });

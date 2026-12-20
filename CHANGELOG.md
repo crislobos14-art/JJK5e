@@ -1,4 +1,13 @@
 # Changelog
+## 2.92.0 - Tablas de técnica compactas
+- Las tablas de técnica muestran primero el estado en fichas pequeñas, después una línea de estado y los botones de uso. Las reglas largas pasan a una marca de información con descripción emergente.
+- Las tablas de consulta (probabilidades, etapas, técnicas de sangre, todas las habilidades, notas de automatización) empiezan plegadas y recuerdan en este cliente si las abriste.
+- Blood Manipulation muestra un botón por técnica conocida. Las técnicas por aprender quedan en «Aprender una técnica» mientras queden elecciones. Su panel pasa de unos 890 px a unos 180 px de alto a 480 px de ancho.
+- Pachinko Fever, Fa Jin, Mythical Beast Amber y Deadly Sentencing usan etiquetas de botón cortas; el coste y el efecto completos están en la descripción emergente. Las técnicas con perfil muestran solo las filas clave y pliegan el resto.
+- Los botones son más pequeños y se adaptan al ancho. Se revisaron el panel (260–860 px) y las ventanas emergentes (280×260 a 900×700) con texto al 80, 100, 130 y 160 % y las tablas abiertas y cerradas: sin desbordes, solapes ni texto cortado.
+- Diez Sombras: en paneles estrechos el nombre y el coste quedan a la izquierda y el botón de estado a la derecha, sin partir la fila. Love Rendezvous: los contadores de estrellas ya no salen del panel con el texto grande.
+- La flecha de las tablas plegadas se dibuja con CSS y no depende de la fuente de iconos. Al pulsar el título de una tabla plegada se usa solo el estado guardado, sin doble apertura.
+- Todos los botones de las 81 técnicas (panel y ventanas, 10 354 pulsaciones simuladas) siguen usando la misma actividad y el mismo estado activado o desactivado que en 2.91.0.
 ## 2.91.0 - Rendimiento de combate y modo compacto de Sealed Ink
 - Esta publicación reúne las mejoras previstas para 2.90 y 2.91. Agrupa los cambios de combate, fichas e invocaciones durante 50 ms para actualizar las ventanas afectadas en una sola pasada.
 - Las guías y tablas plegadas se construyen al abrirlas. La búsqueda reutiliza el texto normalizado y los paneles consultan actividades en memoria solo durante el dibujado.

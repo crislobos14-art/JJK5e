@@ -31,16 +31,40 @@ const usesLeft = (item) => {
   const max = Number(item?.system?.uses?.max) || 0;
   return max > 0 ? Math.max(0, max - (Number(item.system.uses.spent) || 0)) : null;
 };
-/** A small table: caption, header cells and rows of cells (already escaped HTML); `on` marks a row. */
-function table(caption, head, rows, stack = false) {
+/*
+ * 2.92: compact tables. A technique table shows its state and its buttons; every reference table is folded under a
+ * one-line summary (closed until the user opens it, remembered per technique in the client view settings).
+ */
+let readView = () => ({});
+/** The trackers module passes its view settings reader (this module cannot import it). */
+export function setViewReader(fn) { if (typeof fn === "function") readView = fn; }
+let renderingTech = "";
+const refKey = (caption, head) => `ref:${renderingTech}:${String(caption).replace(/[\d+−-]+/g, "#").slice(0, 40)}|${head.join("|")}`;
+export function refOpen(key) {
+  try { return readView()?.open?.[key] === true; } catch { return false; }
+}
+/** A small table folded under its caption: header cells and rows of cells (already escaped HTML); `on` marks a row. */
+export function table(caption, head, rows, stack = false, { key = refKey(caption, head), open = false, count = rows.length, flat = false } = {}) {
   // Four or more columns stack into labelled cards when the panel is narrow (CSS container query).
-  return `<table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+  if (flat) return `<table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}"><caption>${esc(caption)}</caption>` + tableBody(head, rows) + "</table>";
+  const shown = open || refOpen(key);
+  return `<details class="jjk-tt-ref" ${shown ? "open" : ""}><summary data-action="techTracker" data-tracker="view" data-op="fold" data-arg="${esc(key)}">
+    <span>${esc(caption)}</span>${count ? `<span class="jjk-tt-count">${count}</span>` : ""}</summary>
+    <table class="jjk-tt-odds${stack || head.length > 3 ? " wide" : ""}">${tableBody(head, rows)}</table></details>`;
+}
+function tableBody(head, rows) {
+  return `<thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((r) => {
       const cls = [r.on && "on", r.off && "off"].filter(Boolean).join(" ");
       return `<tr${cls ? ` class="${cls}"` : ""}>${r.cells.map((c, i) => `<td${r.num?.includes(i) ? ' class="jjk-num"' : r.nw?.includes(i) ? ' class="nw"' : ""} data-label="${esc(head[i] ?? "")}"><div>${c}</div></td>`).join("")}</tr>`;
-    }).join("")}</tbody></table>`;
+    }).join("")}</tbody>`;
 }
-const status = (text, tone = "") => `<p class="jjk-tt-status ${tone}">${text}</p>`;
+/** One-line state; `more` (plain text) goes behind an info mark instead of filling the panel. */
+const status = (text, tone = "", more = "") => `<p class="jjk-tt-status ${tone}">${text}${more ? info(more) : ""}</p>`;
+const info = (text) => ` <span class="jjk-tt-info" tabindex="0" role="note" aria-label="${esc(text)}" data-tooltip="${esc(text)}"><i class="fas fa-circle-info" aria-hidden="true"></i></span>`;
+/** Key numbers as small chips: [label, value, tone]. */
+const strip = (items) => { const list = items.filter(Boolean); return list.length ? `<div class="jjk-tt-strip">${list.map(([label, value, tone = ""]) =>
+  `<span class="jjk-tt-stat ${tone}"><b>${esc(value)}</b> ${esc(label)}</span>`).join("")}</div>` : ""; };
 const uses = (buttons) => { const b = buttons.filter(Boolean).join(""); return b ? `<div class="jjk-tt-uses">${b}</div>` : ""; };
 
 /* ------------------------------------------------------------------ Pachinko Fever and Fa Jin (2.86.0) */
@@ -105,33 +129,33 @@ function pachinkoPanel(actor, def, st) {
   const left = pachinkoRoundsLeft(event);
   const jackpot = [...(actor?.effects ?? [])].some((e) => e.flags?.[ID]?.jackpot && activeEffect(e));
   const eventName = event ? PACHINKO_EVENT_NAME[event.key] ?? event.key : "";
-  const status = jackpot ? `<p class="jjk-tt-status gold"><i class="fas fa-crown" aria-hidden="true"></i> ${esc(L("JACKPOT active: CE refills, RCT each turn, you cannot drop below 1 HP.", "JACKPOT activo: la EM se rellena, TMI cada turno y no bajas de 1 PG."))}</p>`
-    : event ? `<p class="jjk-tt-status"><i class="fas fa-train-subway" aria-hidden="true"></i> ${esc(L(`Event: ${eventName} · jackpot dice 3d${event.die}`, `Evento: ${eventName} · dados del jackpot 3d${event.die}`))} ·
-        <strong>${esc(left ? L(`${left} round(s) left`, `quedan ${left} asalto(s)`) : L("ended: roll the multiplier", "terminado: tira el multiplicador"))}</strong></p>`
-    : `<p class="jjk-tt-status">${esc(L("No event running: build expectation, then place your bet (bonus action).", "Sin evento: acumula expectativa y luego apuesta (acción adicional)."))}</p>`;
+  const free = freeExpansionsLeft(actor);
+  const head = strip([event ? [L(`3d${event.die}`, `3d${event.die}`), eventName, "gold"] : null,
+    free ? [L("free domain", "dominio gratis"), String(free), "gold"] : null]);
+  const now = jackpot ? status(`<i class="fas fa-crown" aria-hidden="true"></i> ${esc(L("JACKPOT active", "JACKPOT activo"))}`, "gold",
+      L("CE refills, RCT each turn, you cannot drop below 1 HP.", "La EM se rellena, TMI cada turno y no bajas de 1 PG."))
+    : event ? status(`<i class="fas fa-train-subway" aria-hidden="true"></i> ${esc(L(`Event: ${eventName} · jackpot dice 3d${event.die}`, `Evento: ${eventName} · dados del jackpot 3d${event.die}`))} ·
+        <strong>${esc(left ? L(`${left} round(s) left`, `quedan ${left} asalto(s)`) : L("ended: roll the multiplier", "terminado: tira el multiplicador"))}</strong>`)
+    : status(esc(L("No event: build expectation, then bet.", "Sin evento: acumula expectativa y apuesta.")), "",
+      L(`Bonus +${bonus}: 1 per 10 % expectation, max +19. The bet is a bonus action.`, `Bonificador +${bonus}: 1 por cada 10 % de expectativa, máx. +19. Apostar es una acción adicional.`));
   const advantage = (k) => (k === 3 ? L(" (best of 3d20)", " (mejor de 3d20)") : k === 2 ? L(" (advantage)", " (ventaja)") : "");
   const events = pachinkoEventOdds(bonus, keep.bet).map((r) => ({ on: event?.key === r.key, num: [3, 4],
     cells: [r.range, esc(PACHINKO_EVENT_NAME[r.key]), `3d${r.die}`, pct(r.chance), pct(pachinkoJackpotOdds(r.die, bonus, keep.multiplier))] }));
   const mults = pachinkoMultiplierOdds(bonus, keep.multiplier).map((r) => ({ num: [2], cells: [r.range,
     r.rainbow ? esc(L("Rainbow: automatic jackpot", "Arcoíris: jackpot automático")) : `×${r.multiplier} ${esc(L(`(${r.multiplier} re-rolls)`, `(${r.multiplier} repeticiones)`))}`, pct(r.chance)] }));
-  const free = freeExpansionsLeft(actor);
   const gamble = gambleItem(actor);
-  const domain = gamble ? useBtn(actor, def, gamble.flags[ID].domainActivity, "fa-dungeon",
-    free ? L(`Expand domain · free (${free})`, `Expandir dominio · gratis (${free})`) : L("Expand domain · 20 CE", "Expandir dominio · 20 EM"),
-    { hint: L("Free once per long rest (and once more after a jackpot); then 20 CE.", "Gratis una vez por descanso largo (y otra tras un jackpot); después 20 EM.") }) : "";
-  const ops = actor?.isOwner ? `<div class="jjk-tt-uses">${domain}
-      ${PACHINKO_ATTACKS.map(([id, icon, label]) => useBtn(actor, def, id, icon, L(...label))).join("")}
-      ${useBtn(actor, def, PACHINKO_BET, "fa-dice-d20", L(`Bet: d20 + ${bonus}`, `Apostar: d20 + ${bonus}`), { disabled: !!event })}
-      ${[...PACHINKO_MULTIPLIER].map((id) => useBtn(actor, def, id, "fa-xmark", L(`Multiplier: d20 + ${bonus}`, `Multiplicador: d20 + ${bonus}`),
-        { disabled: !event, hint: L("When the event ends. The jackpot dice are re-rolled for you.", "Cuando termine el evento. Los dados del jackpot se repiten solos.") })).find(Boolean) ?? ""}</div>` : "";
-  return `<div class="jjk-tt-panel jjk-tt-pachinko">${status}
-    <p class="jjk-tt-sub">${esc(L(`Bonus +${bonus} (1 per 10 %, max +19)`, `Bonificador +${bonus} (1 por cada 10 %, máx. +19)`))}</p>
-    ${table(L(`Bet: d20 + ${bonus}${advantage(keep.bet)}`, `Apuesta: d20 + ${bonus}${advantage(keep.bet)}`),
+  const ops = uses([
+    gamble ? useBtn(actor, def, gamble.flags[ID].domainActivity, "fa-dungeon", free ? L(`Domain · free (${free})`, `Dominio · gratis (${free})`) : L("Domain · 20 CE", "Dominio · 20 EM"),
+      { hint: L("Expand Idle Death Gamble. Free once per long rest (and once more after a jackpot); then 20 CE.", "Expandir Idle Death Gamble. Gratis una vez por descanso largo (y otra tras un jackpot); después 20 EM.") }) : "",
+    ...PACHINKO_ATTACKS.map(([id, icon, label]) => useBtn(actor, def, id, icon, L(...label))),
+    useBtn(actor, def, PACHINKO_BET, "fa-dice-d20", L(`Bet: d20 + ${bonus}`, `Apostar: d20 + ${bonus}`), { disabled: !!event }),
+    [...PACHINKO_MULTIPLIER].map((id) => useBtn(actor, def, id, "fa-xmark", L("Multiplier", "Multiplicador"),
+      { disabled: !event, hint: L(`d20 + ${bonus} when the event ends. The jackpot dice are re-rolled for you.`, `d20 + ${bonus} al terminar el evento. Los dados del jackpot se repiten solos.`) })).find(Boolean) ?? ""]);
+  return `<div class="jjk-tt-panel jjk-tt-pachinko">${head}${now}${ops}
+    ${table(L(`Bet odds: d20 + ${bonus}${advantage(keep.bet)}`, `Probabilidad de la apuesta: d20 + ${bonus}${advantage(keep.bet)}`),
       [L("Roll", "Tirada"), L("Event", "Evento"), L("Dice", "Dados"), L("Chance", "Prob."), L("Jackpot", "Jackpot")], events)}
-    ${table(L(`Multiplier at the end of the event (d10 rounds): d20 + ${bonus}${advantage(keep.multiplier)}`, `Multiplicador al terminar el evento (d10 asaltos): d20 + ${bonus}${advantage(keep.multiplier)}`),
-      [L("Roll", "Tirada"), L("Result", "Resultado"), L("Chance", "Prob.")], mults)}
-    <p class="hint">${esc(L("Jackpot = triples on the 3 dice. The Jackpot column assumes your current expectation when the multiplier is rolled.",
-      "Jackpot = triples en los 3 dados. La columna Jackpot supone tu expectativa actual al tirar el multiplicador."))}</p>${ops}</div>`;
+    ${table(L(`Multiplier odds (end of the event, d10 rounds)${advantage(keep.multiplier)}`, `Probabilidad del multiplicador (al terminar el evento, d10 asaltos)${advantage(keep.multiplier)}`),
+      [L("Roll", "Tirada"), L("Result", "Resultado"), L("Chance", "Prob.")], mults)}</div>`;
 }
 const JIN = { gain: "cbOplIjiLd2Rj3Iu", attack: "7Q6eriB8SlAkXxjM", damage: "KFjbrbzT5i4VEov2", speed: "aQlY9v16dDN0jPM5",
   move: "uYNLpYVeMNEcRGOe", cone: "fZFMhutSZEES7qco", line: "5bGgr3ZlxuYKmqhs", give: "gg6Cm5uMOgzvt7fn" };
@@ -143,21 +167,22 @@ function jinPanel(actor, def, st) {
     [L("Weapon", "Arma"), L("Area", "Área"), L("Save", "Salvación"), L("Damage", "Daño")], [
       { num: [3], cells: [esc(L("Unarmed / bludgeoning", "Desarmado / contundente")), esc(L(`${maxed ? 45 : 15}-ft cone`, `Cono de ${maxed ? 45 : 15} pies`)), esc(L("CON (prone)", "CON (derribado)")), `${2 * Math.max(1, n)}d6${thunder}`] },
       { num: [3], cells: [esc(L("Slashing / piercing", "Cortante / perforante")), esc(L(`${maxed ? 60 : 30}-ft line`, `Línea de ${maxed ? 60 : 30} pies`)), "DEX", `${2 * Math.max(1, n)}d10${thunder}`] }]) : "";
-  const ops = actor?.isOwner ? `<div class="jjk-tt-uses">
-      ${useBtn(actor, def, JIN.gain, "fa-bolt", L("Gain 1 (1 CE or forgo movement)", "Ganar 1 (1 EM o renunciar al movimiento)"), { disabled: n >= st.max })}
-      ${useBtn(actor, def, JIN.attack, "fa-crosshairs", L(`Spend: +2 to hit each (up to ${cap})`, `Gastar: +2 al ataque cada una (hasta ${cap})`), { disabled: !n })}
-      ${useBtn(actor, def, JIN.damage, "fa-burst", L(`Spend: +1 damage die each (up to ${cap})`, `Gastar: +1 dado de daño cada una (hasta ${cap})`), { disabled: !n })}
-      ${useBtn(actor, def, JIN.speed, "fa-person-running", L("Spend 1: +10 ft speed, triple jump", "Gastar 1: +10 pies de velocidad, salto triple"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.move, "fa-wind", L("Reaction: move 10 ft per charge", "Reacción: moverte 10 pies por carga"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.cone, "fa-hand-fist", L("Fist: cone (CON)", "Puño: cono (CON)"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.line, "fa-hand-fist", L("Fist: line (DEX)", "Puño: línea (DEX)"), { disabled: !n })}
-      ${useBtn(actor, def, JIN.give, "fa-hand-holding", L("Give charges by touch", "Dar cargas por toque"))}</div>` : "";
-  return `<div class="jjk-tt-panel jjk-tt-jin">
-    <p class="jjk-tt-status">${esc(L(`${n} of ${st.max} charges · declare up to ${cap} before an attack (wasted if it misses) · a missed melee attack gains one · all lost on a long rest.`,
-      `${n} de ${st.max} cargas · declara hasta ${cap} antes de atacar (se pierden si falla) · fallar un ataque cuerpo a cuerpo da una · se pierden todas al descansar.`))}</p>
-    ${fist}${ops}</div>`;
+  const ops = uses([
+    useBtn(actor, def, JIN.gain, "fa-bolt", L("Gain 1", "Ganar 1"), { disabled: n >= st.max, hint: L("1 CE, or forgo your movement at the start of the turn.", "1 EM, o renunciar a tu movimiento al empezar el turno.") }),
+    useBtn(actor, def, JIN.attack, "fa-crosshairs", L("+2 to hit", "+2 al ataque"), { disabled: !n, hint: L(`+2 to hit per charge, up to ${cap}.`, `+2 al ataque por carga, hasta ${cap}.`) }),
+    useBtn(actor, def, JIN.damage, "fa-burst", L("+1 damage die", "+1 dado de daño"), { disabled: !n, hint: L(`+1 damage die per charge, up to ${cap}.`, `+1 dado de daño por carga, hasta ${cap}.`) }),
+    useBtn(actor, def, JIN.speed, "fa-person-running", L("+10 ft", "+10 pies"), { disabled: !n, hint: L("Spend 1: +10 ft speed and triple jump distance.", "Gasta 1: +10 pies de velocidad y salto triple.") }),
+    useBtn(actor, def, JIN.move, "fa-wind", L("Reaction move", "Moverse (reacción)"), { disabled: !n, hint: L("Reaction: move 10 ft per charge.", "Reacción: moverte 10 pies por carga.") }),
+    useBtn(actor, def, JIN.cone, "fa-hand-fist", L("Fist: cone", "Puño: cono"), { disabled: !n, hint: L("Unarmed or bludgeoning: cone, CON save, prone on a failure.", "Desarmado o contundente: cono, salvación de CON, derribado al fallar.") }),
+    useBtn(actor, def, JIN.line, "fa-hand-fist", L("Fist: line", "Puño: línea"), { disabled: !n, hint: L("Slashing or piercing: line, DEX save.", "Cortante o perforante: línea, salvación de DES.") }),
+    useBtn(actor, def, JIN.give, "fa-hand-holding", L("Give charges", "Dar cargas"), { hint: L("Give charges by touch.", "Dar cargas por toque.") })]);
+  // The tracker above already shows the charges and the per-attack limit.
+  return `<div class="jjk-tt-panel jjk-tt-jin">${status(esc(L("A missed melee attack gains one.", "Fallar un ataque cuerpo a cuerpo da una.")), "",
+      L("Declare charges before the attack: they are lost if it misses. All charges are lost on a long rest.", "Declara las cargas antes del ataque: se pierden si falla. Se pierden todas al descansar."))}
+    ${ops}${fist}</div>`;
 }
 export function panelExtra(actor, def, st) {
+  renderingTech = def.id;
   if (def.panel === "pachinko") return pachinkoPanel(actor, def, st);
   if (def.panel === "jin") return jinPanel(actor, def, st);
   return "";
@@ -201,20 +226,22 @@ function amberPanel(actor) {
   const release = itemNamed(actor, /^Mythical Beast Amber Release/i);
   const spent = Number(release?.system?.uses?.spent) > 0;
   const suppression = liveEffect(actor, (e) => Number.isSafeInteger(e.flags?.[ID]?.amberSuppression?.left));
-  const head = status(`<i class="fas fa-bolt" aria-hidden="true"></i> ${esc(L(
-    `Electric Energy: +${electricDice(actor)} lightning once per turn on melee damage (1 CE).`,
-    `Electric Energy: +${electricDice(actor)} de relámpago una vez por turno al dañar cuerpo a cuerpo (1 EM).`))}`);
-  const charges = hasNamed(actor, /^Lightning Discharge$/i) ? status(esc(L(
-    `Lightning Discharge: up to ${2 * s.ceMod} positive charges per creature (1 minute). The bolt deals 1d12 per charge on its target.`,
-    `Lightning Discharge: hasta ${2 * s.ceMod} cargas positivas por criatura (1 minuto). El rayo hace 1d12 por carga a su objetivo.`))) : "";
-  let form = "";
+  const discharge = hasNamed(actor, /^Lightning Discharge$/i);
+  const head = strip([[L("Electric Energy", "Electric Energy"), `+${electricDice(actor)}`],
+    discharge ? [L("charges per target", "cargas por objetivo"), String(2 * s.ceMod)] : null,
+    st.stage ? [L("stage", "etapa"), String(st.stage), st.stage >= 4 ? "warn" : "gold"] : null]);
+  const charges = "";
+  const tips = [L(`Electric Energy: +${electricDice(actor)} lightning once per turn on melee damage (1 CE).`, `Electric Energy: +${electricDice(actor)} de relámpago una vez por turno al dañar cuerpo a cuerpo (1 EM).`),
+    discharge ? L("Lightning Discharge: positive charges last 1 minute; the bolt deals 1d12 per charge on its target.", "Lightning Discharge: las cargas positivas duran 1 minuto; el rayo hace 1d12 por carga a su objetivo.") : ""].filter(Boolean).join(" ");
+  let form = "", now = release ? "" : status(esc(L("Electric Energy: once per turn, 1 CE.", "Electric Energy: una vez por turno, 1 EM.")), "", tips);
   if (release) {
-    const now = st.stage
+    now = st.stage
       ? status(`<i class="fas fa-bolt-lightning" aria-hidden="true"></i> ${esc(L(`Stage ${st.stage}: ${st.left} round(s) to the next stage`, `Etapa ${st.stage}: ${st.left} ronda(s) para la siguiente`))}
           ${st.stage === 5 ? `· <strong>${esc(L(`death in ${st.left} round(s)`, `muerte en ${st.left} ronda(s)`))}</strong>` : `· ${esc(L(`death in ${st.toDeath} rounds if never deactivated`, `muerte en ${st.toDeath} rondas si no la desactivas`))}`}
           ${suppression ? `· ${esc(L("Suppression running", "Supresión en curso"))}` : ""}`, st.stage >= 4 ? "warn" : "gold")
       : status(esc(spent ? L("Release already used: the body cannot take it again.", "Release ya usado: el cuerpo no lo resiste otra vez.")
-        : L("Release (8 CE, action): Stage 1, then one stage every 5 rounds. Expedite: 1 round per 2 CE.", "Release (8 EM, acción): Etapa 1 y luego una etapa cada 5 rondas. Expedite: 1 ronda por cada 2 EM.")));
+        : L("Release ready (8 CE, action).", "Release listo (8 EM, acción).")), "",
+        L(`Stage 1, then one stage every 5 rounds; Expedite adds 1 round per 2 CE. ${tips}`, `Etapa 1 y luego una etapa cada 5 rondas; acelerar suma 1 ronda por cada 2 EM. ${tips}`));
     // Grounded Charge: each stage's deactivation uses the side effects of the stage below (Stage 1: none).
     const grounded = hasNamed(actor, /^Grounded Charge$/i);
     const backlash = (r) => {
@@ -223,7 +250,7 @@ function amberPanel(actor) {
     };
     const rows = AMBER_STAGES.map((r) => ({ on: r.stage === st.stage, num: [1, 2],
       cells: [String(r.stage), `+${r.ability}`, `+${r.speed}`, esc(L(...r.extra)), esc(L(...r.gain)), esc(backlash(r))] }));
-    form = now + table(L("Amber Release stages (STR, DEX, CON ignore limits; lightning immunity)", "Etapas de Amber Release (FUE, DES, CON sin límite; inmunidad al relámpago)"),
+    form = table(L("Release stages", "Etapas de Release"),
       [L("Stage", "Etapa"), L("Abil.", "Carac."), L("Speed", "Vel."), L("Extra", "Extra"), L("New", "Nuevo"), L("Deactivate (CON)", "Desactivar (CON)")], rows);
   }
   const ops = uses([
@@ -235,7 +262,7 @@ function amberPanel(actor) {
     st.stage ? useBtn(actor, PANEL, AMBER.deactivate[st.stage - 1], "fa-power-off", deactivateLabel(actor, st.stage)) : "",
     st.stage && !suppression ? useBtn(actor, PANEL, AMBER.suppression, "fa-hand", L("Suppression · 6 CE", "Supresión · 6 EM")) : ""
   ]);
-  return head + charges + form + ops;
+  return head + charges + now + ops + form;
 }
 
 /* ------------------------------------------------------------------ Blood Manipulation */
@@ -273,36 +300,35 @@ function bloodPanel(actor) {
   const convergence = hasNamed(actor, /^Convergence$/i);
   const charged = Math.min(2, Math.max(0, Number(actor?.getFlag?.(ID, "convergence")?.n) || 0));
   const scale = liveEffect(actor, (e) => /^Flowing Red Scale$/i.test(String(e.name ?? "")));
-  const lines = [status(esc(L("Every Blood Technique costs HP. You can ignore the HP cost with another source of blood: a Blood Bag, or other creatures inside Bloodbath.",
-    "Cada técnica de sangre cuesta PG. Puedes ignorar ese coste con otra fuente de sangre: una bolsa de sangre, o las criaturas dentro de Bloodbath.")))];
-  if (convergence) lines.push(status(charged
-    ? `<i class="fas fa-droplet" aria-hidden="true"></i> ${esc(L(`Convergence charged ×${charged}: next action technique +${s.prof * charged} dice, ${charged} die step(s) up, +${30 * charged} ft${charged > 1 ? ", advantage or disadvantage on the first save" : ""}.`,
-      `Convergence cargada ×${charged}: la próxima técnica de una acción gana +${s.prof * charged} dados, ${charged} grado(s) de dado y +${30 * charged} pies${charged > 1 ? ", ventaja o desventaja en la primera salvación" : ""}.`))}`
-    : esc(L(`Convergence: charge with bonus action, reaction and movement, or pay up to ${quickCE(s.level)} extra CE (not both).`,
-      `Convergence: carga con acción adicional, reacción y movimiento, o paga hasta ${quickCE(s.level)} EM extra (no ambas).`)), charged ? "gold" : ""));
-  if (scale) lines.push(status(esc(L("Flowing Red Scale active: double speed, +2 AC, advantage on DEX saves and STR checks, one extra limited action.",
-    "Flowing Red Scale activo: velocidad doble, +2 CA, ventaja en salvaciones de DES y pruebas de FUE, una acción limitada extra.")), "gold"));
-  if (technique) {
-    const head = [L("Technique", "Técnica"), L("Cost", "Coste"), L("Use", "Uso"), L("Effect", "Efecto")];
-    if (convergence) head.push(L(`+CE (up to ${quickCE(s.level)})`, `+EM (hasta ${quickCE(s.level)})`));
-    const rows = BLOOD.map((b) => {
-      const knows = known.includes(b.id);
-      const effect = esc(L(...b.effect)) + (convergence && b.conv ? `<br><span class="jjk-tt-sub">${esc(L("Convergence: ", "Convergence: "))}${esc(L(...b.conv))}</span>` : "");
-      const cells = [`${knows ? "" : "<span class='jjk-tt-sub'>✕</span> "}${esc(b.name)}`, esc(L(...b.cost)), esc(L(...b.use)), effect];
-      if (convergence) cells.push(esc(L(...b.quick)));
-      return { off: !knows, nw: [1], cells };
-    });
-    lines.push(table(L(`Blood Techniques: ${known.length} of ${limit} known${open ? ` (${open} to choose on first use)` : ""}`,
-      `Técnicas de sangre: conoces ${known.length} de ${limit}${open ? ` (eliges ${open} al usar una nueva)` : ""}`), head, rows));
-  }
-  const pick = (b) => known.includes(b.id) || open > 0;
+  const lines = [strip([technique ? [L(`of ${limit} known`, `de ${limit} conocidas`), String(known.length)] : null,
+    convergence ? ["Convergence", `${charged}/2`, charged ? "gold" : ""] : null,
+    scale ? [L("active", "activo"), "Flowing Red Scale", "gold"] : null])];
+  const hpRule = L("Every Blood Technique costs HP. Another source of blood (a Blood Bag, or creatures inside Bloodbath) can pay it instead.",
+    "Cada técnica de sangre cuesta PG. Otra fuente de sangre (una bolsa, o las criaturas dentro de Bloodbath) puede pagarlo.");
+  if (convergence && charged) lines.push(status(`<i class="fas fa-droplet" aria-hidden="true"></i> ${esc(L(`Convergence charged ×${charged}: next action technique +${s.prof * charged} dice, ${charged} die step(s) up, +${30 * charged} ft${charged > 1 ? ", advantage or disadvantage on the first save" : ""}.`,
+      `Convergence cargada ×${charged}: la próxima técnica de una acción gana +${s.prof * charged} dados, ${charged} grado(s) de dado y +${30 * charged} pies${charged > 1 ? ", ventaja o desventaja en la primera salvación" : ""}.`))}`, "gold", hpRule));
+  else lines.push(status(esc(L("Each technique costs HP.", "Cada técnica cuesta PG.")), "", hpRule + (convergence ? " " + L(
+    `Convergence: charge with bonus action, reaction and movement, or pay up to ${quickCE(s.level)} extra CE (not both).`,
+    `Convergence: carga con acción adicional, reacción y movimiento, o paga hasta ${quickCE(s.level)} EM extra (no ambas).`) : "")));
+  // Buttons for what the character knows; the rest wait under "to learn" while choices are open.
+  const hint = (b) => [L(...b.use), L(...b.effect), convergence && b.conv ? "Convergence: " + L(...b.conv) : "", convergence ? L("Extra CE: ", "EM extra: ") + L(...b.quick) : ""].filter(Boolean).join(" · ");
+  const btn = (b) => useBtn(actor, PANEL, b.id, "fa-droplet", b.name, { hint: `${L(...b.cost)} · ${hint(b)}` });
   lines.push(uses([
-    useBtn(actor, PANEL, "wVNUhJj3IichuJs5", "fa-cube", L(`Blood construct (HP = ${s.level} × CE)`, `Constructo de sangre (PG = ${s.level} × EM)`)),
-    ...BLOOD.filter(pick).map((b) => useBtn(actor, PANEL, b.id, "fa-droplet", `${b.name} · ${L(...b.cost)}`)),
+    ...BLOOD.filter((b) => known.includes(b.id)).map(btn),
     convergence ? useBtn(actor, PANEL, "qNvp8X1IeGQJn56M", "fa-compress", L(`Charge Convergence (${charged}/2)`, `Cargar Convergence (${charged}/2)`), { disabled: charged >= 2 }) : "",
-    !scale ? useBtn(actor, PANEL, "SBbp4UPlSVhFiioL", "fa-heart-pulse", L("Flowing Red Scale · 3 CE", "Flowing Red Scale · 3 EM")) : "",
-    useBtn(actor, PANEL, "4LA53X4gsUOzmo1s", "fa-grip-lines", L("Piercing Blood · 8 CE, 5 HP (10d8)", "Piercing Blood · 8 EM, 5 PG (10d8)"))
+    !scale ? useBtn(actor, PANEL, "SBbp4UPlSVhFiioL", "fa-heart-pulse", "Flowing Red Scale", { hint: L("3 CE: double speed, +2 AC, advantage on DEX saves and STR checks, one extra limited action.", "3 EM: velocidad doble, +2 CA, ventaja en salvaciones de DES y pruebas de FUE, una acción limitada extra.") }) : "",
+    useBtn(actor, PANEL, "wVNUhJj3IichuJs5", "fa-cube", L("Construct", "Constructo"), { hint: L(`Blood construct: HP = ${s.level} × CE spent.`, `Constructo de sangre: PG = ${s.level} × EM gastada.`) }),
+    useBtn(actor, PANEL, "4LA53X4gsUOzmo1s", "fa-grip-lines", "Piercing Blood", { hint: L("8 CE, 5 HP: 10d8.", "8 EM, 5 PG: 10d8.") })
   ]));
+  if (open > 0) {
+    const toLearn = BLOOD.filter((b) => !known.includes(b.id)).map(btn).filter(Boolean);
+    if (toLearn.length) lines.push(`<details class="jjk-tt-ref"><summary><span>${esc(L(`Learn a technique (${open} to choose)`, `Aprender una técnica (eliges ${open})`))}</span><span class="jjk-tt-count">${toLearn.length}</span></summary><div class="jjk-tt-uses">${toLearn.join("")}</div></details>`);
+  }
+  if (technique) {
+    const rows = BLOOD.filter((b) => known.includes(b.id)).map((b) => ({ nw: [1], cells: [`<span data-tooltip="${esc(hint(b))}">${esc(b.name)}</span>`, esc(L(...b.cost)), esc(L(...b.effect))] }));
+    if (rows.length) lines.push(table(L(`Your Blood Techniques: ${known.length} of ${limit}`, `Tus técnicas de sangre: ${known.length} de ${limit}`),
+      [L("Technique", "Técnica"), L("Cost", "Coste"), L("Effect", "Efecto")], rows));
+  }
   return lines.join("");
 }
 
@@ -345,25 +371,29 @@ function trialPanel(actor) {
   const improved = hasNamed(actor, /^Gavel Improvements$/i);
   const enlarged = !!liveEffect(actor, (e) => e.name === "Enlarged Gavel");
   const freeSummon = usesLeft(gavelItem);
-  const lines = [];
+  const lines = [strip([domain ? [L("free domain", "dominio gratis"), String(free ?? 0), free ? "gold" : ""] : null,
+    domain ? [L("evidence dice", "dados de pruebas"), keep > 1 ? L(`best of ${keep}`, `mejor de ${keep}`) : "1d20"] : null,
+    enlarged ? [L("gavel", "mazo"), L("enlarged", "agrandado"), "gold"] : null])];
+  const refs = [];
+  const confiscation = L("Confiscation: magic items first, then the innate technique, then CE. Death Penalty: the Executioner's Sword kills the accused on a hit. Either one spares you Technique Burnout.",
+    "Confiscación: primero los objetos mágicos, luego la técnica innata y si no la EM. Pena de muerte: la Espada del Verdugo mata al acusado al impactar. Cualquiera de las dos te libra del Technique Burnout.");
   if (domain) {
     lines.push(status(`<i class="fas fa-scale-balanced" aria-hidden="true"></i> ${esc(free
       ? L(`Domain: ${free} free expansion(s) left this long rest.`, `Dominio: te quedan ${free} expansión(es) gratis este descanso largo.`)
-      : L("Domain: no free expansion left; it costs 20 CE.", "Dominio: sin expansiones gratis; cuesta 20 EM."))}
-      ${esc(L("No one can take offensive actions inside. Target one defendant, then start the trial.", "Dentro nadie puede atacar. Marca a un solo acusado y empieza el juicio."))}`, free ? "gold" : ""));
+      : L("Domain: no free expansion left; it costs 20 CE.", "Dominio: sin expansiones gratis; cuesta 20 EM."))}`, free ? "gold" : "",
+      L("No one can take offensive actions inside. Target one defendant, then start the trial. ", "Dentro nadie puede atacar. Marca a un solo acusado y empieza el juicio. ") + confiscation));
     const odds = evidenceOdds(keep);
-    lines.push(table(L(`Evidence: d20${keep > 1 ? `, best of ${keep}` : ""} · then contested Persuasion`, `Pruebas: d20${keep > 1 ? `, la mejor de ${keep}` : ""} · luego Persuasión enfrentada`),
+    refs.push(table(L(`Evidence: d20${keep > 1 ? `, best of ${keep}` : ""} · then contested Persuasion`, `Pruebas: d20${keep > 1 ? `, la mejor de ${keep}` : ""} · luego Persuasión enfrentada`),
       [L("Roll", "Tirada"), L("Verdict", "Veredicto"), L("Your Persuasion", "Tu Persuasión"), L("Sentence (1 minute)", "Condena (1 minuto)"), L("Chance", "Prob.")],
       odds.map((o) => { const t = TIER_TEXT[o.key]; return { num: [4], cells: [t.roll, esc(L(...t.name)), esc(L(...t.trial)), esc(L(...t.sentence)), pct(o.chance)] }; })));
-    lines.push(`<p class="hint">${esc(L("Confiscation: magic items first, then the innate technique, then CE. Death Penalty: the Executioner's Sword kills the accused on a hit. Either one spares you Technique Burnout.",
-      "Confiscación: primero los objetos mágicos, luego la técnica innata y si no la EM. Pena de muerte: la Espada del Verdugo mata al acusado al impactar. Cualquiera de las dos te libra del Technique Burnout."))}</p>`);
   }
   if (gavelItem) {
     lines.push(status(esc(freeSummon ? L("Judge's Gavel: free summon available (1 per long rest).", "Mazo del Juez: invocación gratis disponible (1 por descanso largo).")
       : improved ? L("Judge's Gavel: re-summon as a free action (1 CE).", "Mazo del Juez: reinvócalo como acción libre (1 EM).") : L("Judge's Gavel: re-summon for 1 CE (action).", "Mazo del Juez: reinvócalo por 1 EM (acción)."))));
+
     const head = [L("Form", "Forma"), L("Damage", "Daño")];
     if (improved) head.push(L("Enlarged", "Agrandado"), L("Slam (DEX, 10-ft square)", "Golpe (DES, cuadrado de 10 pies)"));
-    lines.push(table(L(enlarged ? "Gavel forms · enlarged (1 minute)" : "Gavel forms", enlarged ? "Formas del mazo · agrandado (1 minuto)" : "Formas del mazo"), head,
+    refs.push(table(L(enlarged ? "Gavel forms · enlarged (1 minute)" : "Gavel forms", enlarged ? "Formas del mazo · agrandado (1 minuto)" : "Formas del mazo"), head,
       GAVEL.map(([, name, base, big]) => ({ on: enlarged, cells: [esc(L(...name)), base, ...(improved ? [big, twice(big)] : [])] }))));
   }
   lines.push(uses([
@@ -376,7 +406,7 @@ function trialPanel(actor) {
     improved && !enlarged ? useBtn(actor, PANEL, TRIAL.enlarge, "fa-up-right-and-down-left-from-center", L("Enlarge gavel · 2 CE", "Agrandar mazo · 2 EM")) : "",
     improved ? useBtn(actor, PANEL, TRIAL.slam, "fa-arrows-down-to-line", L("Slam (action)", "Golpe en área (acción)"), { disabled: !enlarged }) : ""
   ]));
-  return lines.join("");
+  return lines.join("") + refs.join("");
 }
 
 /* ------------------------------------------------------------------ Lookup tables (2.86): the manual's tables, worked out for the sheet */
@@ -413,8 +443,8 @@ const CORRUPTION = [[10, ["−1 AC", "−1 CA"]], [20, ["−1 to saves", "−1 a
   [80, ["−4 AC and saves", "−4 a CA y salvaciones"]], [90, ["WIS save each turn or moves in a random direction", "Salvación de SAB cada turno o se mueve en dirección aleatoria"]], [100, ["Cannot talk, only scream; paranoia every turn", "No puede hablar, solo gritar; paranoia cada turno"]]];
 function facelessPanel(actor) {
   const s = sheetStats(actor), cap = s.level >= 18 ? 100 : s.level >= 11 ? 75 : s.level >= 6 ? 50 : 25;
-  return status(esc(L(`Madness Inducement (3 CE, 1 minute): +5 % Mental Corruption to each creature that ends its turn within 60 ft and sees you. Your cap: ${cap} %.`,
-    `Madness Inducement (3 EM, 1 minuto): +5 % de Corrupción Mental a cada criatura que termine su turno a 60 pies y te vea. Tu límite: ${cap} %.`)))
+  return status(esc(L(`Your cap: ${cap} %.`, `Tu límite: ${cap} %.`)), "", L(`Madness Inducement (3 CE, 1 minute): +5 % Mental Corruption to each creature that ends its turn within 60 ft and sees you. Your cap: ${cap} %.`,
+    `Madness Inducement (3 EM, 1 minuto): +5 % de Corrupción Mental a cada criatura que termine su turno a 60 pies y te vea. Tu límite: ${cap} %.`))
     + table(L("Mental Corruption (effects add up)", "Corrupción Mental (los efectos se suman)"), [L("Rate", "Nivel"), L("Effect", "Efecto")],
       CORRUPTION.map(([n, text]) => ({ off: n > cap, cells: [`${n} %`, esc(L(...text))] })))
     + `<p class="hint">${esc(L("Out of your sight a creature makes a WIS save each turn to lose 5 %; above 25 % it cannot drop below 25 % until a long rest save.",
@@ -425,8 +455,9 @@ const FORESIGHT = [["Its attacks against you have disadvantage", "Sus ataques co
   ["… at the end of your turn", "… al final de tu turno"], ["… at the start of your turn", "… al empezar tu turno"]];
 function warstaffPanel(actor) {
   const s = sheetStats(actor);
-  return status(esc(L(`Each hit with G Warstaff adds 1 second of foresight on that creature (up to ${s.prof} s, on up to ${s.ceMod} creatures). Bonus action or reaction, 1 CE: view it again.`,
-    `Cada impacto con G Warstaff suma 1 segundo de previsión sobre esa criatura (hasta ${s.prof} s, en hasta ${s.ceMod} criaturas). Acción adicional o reacción, 1 EM: vuelve a mirar.`)))
+  return status(esc(L(`Foresight up to ${s.prof} s, on up to ${s.ceMod} creatures.`, `Previsión hasta ${s.prof} s, en hasta ${s.ceMod} criaturas.`)), "",
+    L(`Each hit with G Warstaff adds 1 second of foresight on that creature (up to ${s.prof} s, on up to ${s.ceMod} creatures). Bonus action or reaction, 1 CE: view it again.`,
+    `Cada impacto con G Warstaff suma 1 segundo de previsión sobre esa criatura (hasta ${s.prof} s, en hasta ${s.ceMod} criaturas). Acción adicional o reacción, 1 EM: vuelve a mirar.`))
     + table(L("Foresight until the start of your next turn (earlier seconds included)", "Previsión hasta el inicio de tu próximo turno (incluye los segundos anteriores)"),
       [L("Seconds", "Segundos"), L("Foresight", "Previsión")], FORESIGHT.map((t, i) => ({ off: i + 1 > s.prof, cells: [String(i + 1), esc(L(...t))] })));
 }
@@ -438,8 +469,9 @@ const FATES = [["Bonds", 1, false, ["+2 AC to both", "+2 a la CA de ambos"]], ["
   ["Destined Death", 11, true, ["Both have advantage or disadvantage on saves against each other", "Ambos tienen ventaja o desventaja en salvaciones entre sí"]]];
 function fatePanel(actor) {
   const s = sheetStats(actor);
-  return status(esc(L(`Fate Manipulation (action, 2 CE, 1 minute): bind two creatures within 30 ft. One Fate, +1 per 2 extra CE, up to ${s.prof}.`,
-    `Fate Manipulation (acción, 2 EM, 1 minuto): ata a dos criaturas a 30 pies. Un Destino, +1 por cada 2 EM extra, hasta ${s.prof}.`)))
+  return status(esc(L(`Up to ${s.prof} Fates per binding.`, `Hasta ${s.prof} destinos por unión.`)), "",
+    L(`Fate Manipulation (action, 2 CE, 1 minute): bind two creatures within 30 ft. One Fate, +1 per 2 extra CE, up to ${s.prof}.`,
+    `Fate Manipulation (acción, 2 EM, 1 minuto): ata a dos criaturas a 30 pies. Un Destino, +1 por cada 2 EM extra, hasta ${s.prof}.`))
     + table(L("Fates (while both stay within 30 ft)", "Destinos (mientras sigan a 30 pies)"), [L("Fate", "Destino"), L("Effect", "Efecto"), L("Needs", "Requiere")],
       FATES.map(([name, lvl, touch, text]) => ({ off: s.level < lvl, cells: [esc(name), esc(L(...text)), esc([lvl > 1 ? L(`level ${lvl}`, `nivel ${lvl}`) : "", touch ? L("touch", "toque") : ""].filter(Boolean).join(", ") || "—")] })));
 }
@@ -538,8 +570,12 @@ function liveTechnique(actor) {
   }
   const heading = tech === "Dark and Light" ? L("Constructs and effects","Constructos y efectos") :
     tech === "Vengeful Spirit Manipulation" ? L("Manifestation","Manifestación") : L("Active effects and uses","Efectos activos y usos");
-  if (!lines.length && !["Dark and Light","Vengeful Spirit Manipulation","Limitless"].includes(tech)) return "";
-  return lines.length ? `<h4>${esc(heading)}</h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join("")}</ul>` : "";
+  if (!lines.length) return "";
+  // 2.92: active effects and uses as chips; more than four fold away.
+  const chip = line => `<span class="jjk-tt-stat">${esc(line)}</span>`;
+  const head = lines.slice(0, 4).map(chip).join(""), rest = lines.slice(4);
+  return `<div class="jjk-tt-strip" aria-label="${esc(heading)}">${head}</div>` + (rest.length
+    ? `<details class="jjk-tt-ref"><summary><span>${esc(heading)}</span><span class="jjk-tt-count">${rest.length}</span></summary><div class="jjk-tt-strip">${rest.map(chip).join("")}</div></details>` : "");
 }
 function companions(actor) {
   if (!actor?.isOwner || profiles.get(mainTechnique(actor))?.[2]!=="summon" && !["Ten Shadows","Cursed Spirit Manipulation"].includes(mainTechnique(actor))) return "";
@@ -655,7 +691,7 @@ function profilePanel(actor) {
   for (const item of items) {
     const flags=item.flags[ID];
     const acts=Array.from(item.system?.activities?.values?.()??[]);
-    if (flags.automationNotes) notes.push('<details><summary>'+esc(item.name)+'</summary><p>'+esc(flags.automationNotes)+'</p></details>');
+    if (flags.automationNotes) notes.push('<li><strong>'+esc(item.name)+'</strong> '+esc(flags.automationNotes)+'</li>');
     for (const a of acts) {
       const id=a.id??a._id;
       const base=flags.ceCosts?.[id], step=flags.ceSteps?.[id];
@@ -667,12 +703,17 @@ function profilePanel(actor) {
       const detail=previewStats(a,0,"",{...ctx,flags,localize:true,hideBase:true});
       const save=a.save?.ability ? Array.from(typeof a.save.ability==="string"?[a.save.ability]:a.save.ability).join("/").toUpperCase() : "";
       const effect=[save,detail,activation&&L(...activation)].filter(Boolean).join(" · ");
-      rows.push({cells:[label,esc(price),esc(effect||item.name)]});
+      rows.push({focus:originalName(item).includes(focus),nw:[1],cells:[label,esc(price),esc(effect||item.name)]});
     }
     if (!acts.length) rows.push({cells:[esc(item.name),"—",esc(L("Passive","Pasiva"))]});
   }
-  const extra=notes.length ? '<div class="jjk-tt-profile-notes"><h4>'+L("Automation notes","Notas de automatización")+'</h4>'+notes.join("")+'</div>' : "";
-  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),[L("Ability","Habilidad"),L("Base CE","EM base"),L(...headers[kind])],rows,true)+extra;
+  // 2.92: the signature feature (up to four uses) stays open; everything else folds into "All abilities".
+  const head=[L("Ability","Habilidad"),L("Base CE","EM base"),L(...headers[kind])];
+  const main=rows.filter(r=>r.focus).slice(0,4);
+  const lead=main.length ? main : rows.slice(0,3);
+  const extra=notes.length ? '<details class="jjk-tt-ref jjk-tt-profile-notes"><summary><span>'+esc(L("Automation notes","Notas de automatización"))+'</span><span class="jjk-tt-count">'+notes.length+'</span></summary><ul>'+notes.join("")+'</ul></details>' : "";
+  return techniqueSummary(actor,tech,ctx)+liveTechnique(actor)+table(L(en,es),head,lead,true,{flat:true})
+    +(rows.length>lead.length ? table(L("All abilities","Todas las habilidades"),head,rows,true,{key:"ref:"+tech+":all"}) : "")+extra;
 }
 
 /** Tables keyed by technique; "" for a technique without one. */
@@ -690,6 +731,7 @@ export function techniquePanel(actor) {
   const fn = Object.hasOwn(TECHNIQUE_PANELS,tech) && TECHNIQUE_PANELS[tech];
   if (!fn) return "";
   renderLookups.set(actor, new Map());
+  renderingTech = tech;
   try {
     return `<div class="jjk-tt-panel jjk-tt-${tech.toLowerCase().replace(/[^a-z]+/g, "-")}">${fn(actor)}${companions(actor)}</div>`;
   } finally { renderLookups.delete(actor); }

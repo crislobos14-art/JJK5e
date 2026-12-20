@@ -12,7 +12,7 @@ import { bindGuide, combatStrip, restoreGuide as saveGuide, rememberUse, useFrom
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
-import { panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
+import { setViewReader, panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
 export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
@@ -455,6 +455,7 @@ export function viewPrefs() {
   if (saveTimer || writing) return JSON.parse(JSON.stringify(viewMemory));
   try { const v = game.settings.get(ID, VIEW_KEY); return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : {}; } catch { return JSON.parse(JSON.stringify(viewMemory)); }
 }
+setViewReader(viewPrefs);
 async function saveView(prefs) {
   clearTimeout(saveTimer);
   saveTimer = null;
@@ -477,7 +478,8 @@ export function nextScale(current, op) {
   return Math.min(SCALE.max, Math.max(SCALE.min, Math.round(n * 10) / 10));
 }
 const FOLD_DEFAULT = { panel: true, guide: false };
-export const isOpen = (prefs, key) => (typeof prefs?.open?.[key] === "boolean" ? prefs.open[key] : FOLD_DEFAULT[key] ?? true);
+// Reference tables inside a technique table ("ref:…") start folded.
+export const isOpen = (prefs, key) => (typeof prefs?.open?.[key] === "boolean" ? prefs.open[key] : FOLD_DEFAULT[key] ?? !String(key).startsWith("ref:"));
 /** Text size controls for a scope; windows also get a size reset. */
 function zoomBar(scope, { windowed = false, prefs = viewPrefs() } = {}) {
   const scale = scaleOf(prefs, scope);
@@ -495,8 +497,8 @@ function redrawViews(scope) {
   for (const app of foundry.applications?.instances?.values?.() ?? []) {
     if (!app?.rendered) continue;
     if (TrackerWindow && app instanceof TrackerWindow) {
-      if (app.trackerId === scope) app.render();
-    } else if (scope === "inline" && !app._busy && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();
+      if (app.trackerId === scope || scope === "all") app.render();
+    } else if ((scope === "inline" || scope === "all") && !app._busy && /JJKPanel/.test(app.constructor?.name ?? "")) app.render();
   }
 }
 /** View actions (text size, folding, window size): any viewer, nothing on the actor changes. */
@@ -513,7 +515,7 @@ async function viewAct(dataset) {
     }
   } else return false;
   await saveView(prefs);
-  redrawViews(dataset.op === "fold" ? "inline" : scope);
+  redrawViews(dataset.op === "fold" ? (scope.startsWith("ref:") ? "all" : "inline") : scope);
   return true;
 }
 function rememberWindow(trackerId, pos) {
@@ -647,7 +649,8 @@ function trackerWindowClass() {
   TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { classes: ["jjk5e-ui", "jjk5e-tracker-window"], window: { icon: "fas fa-dice-d20", resizable: true },
       position: { width: 460, height: "auto" },
-      actions: { techTracker: async function (_event, target) {
+      actions: { techTracker: async function (event, target) {
+        if (target.tagName === "SUMMARY") event?.preventDefault?.();
         if (target.disabled) return;
         target.disabled = true;
         try { await act(this.actor, { ...target.dataset }); } finally { target.disabled = false; }
@@ -675,21 +678,23 @@ function trackerWindowClass() {
       const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
       return `${this.actor?.name ?? ""} — ${def ? L(...def.label) : "JJK 5e"}`;
     }
-    async _renderHTML() {
-      if (VIEWS[this.trackerId]) {
-        const body = VIEWS[this.trackerId](this.actor);
-        return body ? `${zoomBar(this.trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${this.trackerId}" style="zoom: ${scaleOf(viewPrefs(), this.trackerId)}">${body}</section>`
-          : `<p class="jjk-tt-empty">${esc(L("This character no longer has this technique.", "Este personaje ya no tiene esta técnica."))}</p>`;
-      }
-      const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
-      if (!def) return `<p class="jjk-tt-empty">${esc(L("This character no longer has this resource.", "Este personaje ya no tiene este recurso."))}</p>`;
-      return `${zoomBar(this.trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}" style="zoom: ${scaleOf(viewPrefs(), this.trackerId)}">${trackerBody(this.actor, def, { popup: true })}
-        ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
-    }
+    async _renderHTML() { return trackerWindowBody(this.actor, this.trackerId); }
     _replaceHTML(result, content) { restoreGuide(this,content); content.innerHTML = result; bindTrackerSearch(this, content); }
     _onClose(options) { dismissed.add(this.id); return super._onClose?.(options); }
   };
   return TrackerWindow;
+}
+/** Content of a pop-up table (pure: also rendered by the size checks). */
+export function trackerWindowBody(actor, trackerId) {
+  if (VIEWS[trackerId]) {
+    const body = VIEWS[trackerId](actor);
+    return body ? `${zoomBar(trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${trackerId}" style="zoom: ${scaleOf(viewPrefs(), trackerId)}">${body}</section>`
+      : `<p class="jjk-tt-empty">${esc(L("This character no longer has this technique.", "Este personaje ya no tiene esta técnica."))}</p>`;
+  }
+  const def = trackersFor(actor).find((d) => d.id === trackerId);
+  if (!def) return `<p class="jjk-tt-empty">${esc(L("This character no longer has this resource.", "Este personaje ya no tiene este recurso."))}</p>`;
+  return `${zoomBar(trackerId, { windowed: true })}<section class="jjk-tt jjk-tt-popup" data-tracker="${def.id}" style="zoom: ${scaleOf(viewPrefs(), trackerId)}">${trackerBody(actor, def, { popup: true })}
+    ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`;
 }
 /** Open (or bring forward) the pop-up table of one tracker. `auto` respects a window the user closed this session. */
 export function openTrackerWindow(actor, trackerId, { auto = false, locate = null } = {}) {
