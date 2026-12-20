@@ -210,8 +210,8 @@
     ]
    },
    "automationNotes": "Brutal is a toggle effect on the item: one extra claw damage die of the current size (it applies to melee weapon attacks, so keep it off while using other weapons). Absorbing Claws heals the rolled necrotic total automatically. Elemental/Pure: change the claw damage type or ignore resistance by hand.",
-   "automation": "automated",
-   "rev": "0de7b6e775"
+   "automation": "partial",
+   "rev": "a83f87b7fd"
   }
  },
  "folder": "TJotg7cBr19cOkoJ",

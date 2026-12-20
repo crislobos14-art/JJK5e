@@ -27,13 +27,13 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | efbddef352cb |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | 0f119ba1eb09 |
 | Cursed Transmutation | 5 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | sigil | a3016cae30cc |
-| Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 0396fc677d26 |
+| Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | fca3cd9a9b8c |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 25adb13130f7 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 4f5dbdec53d5 |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 890e86495318 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 1d4a5e036071 |
 | Disaster Tides | 5 | 9 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | 3 | wave | 07d7dc408839 |
-| Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | b0715209b862 |
+| Disaster Verdure | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 3 | petals | fb57d04372d3 |
 | Disaster Vermin | 4 | 5 | 0 | 1 | 0 | 0 | 0 | 4 | 0 | 0 | drops | 54b697932c8b |
 | Divergent Fist | 3 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | burst | b5cfa00c87af |
 | Dragon Vein | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | crack | 7ec0fbc5b609 |
@@ -61,7 +61,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ccf952740046 |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 1fc0a5ee22a4 |
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | 63ed90443e30 |
-| Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 4d2a12163d56 |
+| Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | cca59ec75b94 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 3dc3bb00c326 |
 | Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 97ded44be34b |
 | Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 046b4196ce15 |
@@ -87,5 +87,5 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 60d20b8d7ae8 |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | ede8cc988f6b |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 9c78e486f1f0 |
-| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 1adc2936ed0f |
+| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 8657a90d8a86 |
 | Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | 09b1155c603c |

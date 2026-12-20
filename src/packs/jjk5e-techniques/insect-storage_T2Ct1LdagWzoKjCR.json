@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Centipede Shroud",
    "level": 3,
-   "rev": "4639db6fd0"
+   "rev": "206b77a873",
+   "automation": "partial",
+   "automationNotes": "The JJK panel stores and withdraws items only while the centipede is summoned and enforces the weight limit (twice your CE score times your proficiency bonus, in pounds). The table checks that each item is no larger than a shield or polearm."
   }
  },
  "folder": "CxDLBZfVDaXb8XWS",

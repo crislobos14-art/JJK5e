@@ -1,0 +1,72 @@
+// 3.13: auditoría de estabilización. Coherencia entre la clasificación declarada, las notas y los datos.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { automationNote } from "../scripts/jjk5e-technique-notes.mjs";
+
+const docs = pack => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${pack}.json`, import.meta.url), "utf8")).documents;
+const all = ["techniques", "feats", "class-features"].flatMap(docs);
+
+// Una nota que deja una parte a mano contradice «automated». Las excepciones son correcciones opcionales o casos límite.
+const HAND = /not automatic|at the table|track (?:it|them|the)|manually|by hand|resolve (?:it|them|other|the rest) at|not automated/i;
+const OPTIONAL_HAND = new Set(["Prayer", "Marcado", "Tough", "Irradiated Light"]);
+
+test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () => {
+  const wrong = all.filter(d => d.flags?.jjk5e?.automation === "automated" && !OPTIONAL_HAND.has(d.name) &&
+    HAND.test(d.flags.jjk5e.automationNotes ?? "")).map(d => d.name);
+  assert.deepEqual(wrong, []);
+});
+
+test("3.13 · los rasgos reclasificados son parciales y conservan su nota traducida", () => {
+  for (const name of ["Claws Modifications", "Ultimate Claws", "Flower Field", "Pain Killer", "Critical Focus",
+    "Master of Receipts", "Focus", "Enhanced Creativity"]) {
+    const flags = all.find(d => d.name === name).flags.jjk5e;
+    assert.equal(flags.automation, "partial", name);
+    assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, `${name}: traducción`);
+  }
+});
+
+test("3.13 · Partial Manifestation describe lo que el módulo ya automatiza", () => {
+  const item = docs("techniques").find(d => d.name === "Partial Manifestation" && d.flags.jjk5e.technique === "Vengeful Spirit Manipulation");
+  assert.doesNotMatch(item.flags.jjk5e.automationNotes, /track the additional claws/);
+  assert.match(item.flags.jjk5e.automationNotes, /charges 1 CE only for the first/);
+  assert.notEqual(automationNote(item.flags.jjk5e.automationNotes, "es"), item.flags.jjk5e.automationNotes);
+  const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+  assert.match(src, /function clawLimit237\(actor\) \{\n  const level=characterLevel\(actor\);\n  return 1\+Number\(level>=6\)\+Number\(level>=11\);/);
+  assert.match(src, /if \(partialClaw237\(activity\) && clawCount237\(actor\)>0\) return 0;/);
+});
+
+test("3.13 · una salvación con «half as much» en su frase aplica la mitad", () => {
+  // Frases del manual verificadas una por una: la mitad pertenece a otra actividad del mismo rasgo o no existe.
+  const NONE_OK = new Set(["Blood Burst (1 CE, 1 HP)", "Blood Spit (1 CE, 2 HP)", "Rain of Light (3 CE): 10-ft radius",
+    "Rain of Light (3 CE): 15-ft cone", "Per thing passed through: CON vs your own DC", "Pit Trap (DEX): 2d6 + prone",
+    "Spike Trap (DEX): 2d10 piercing + prone", "Object / vehicle receipt — Small (4 CE)", "Object / vehicle receipt — Medium (6 CE)",
+    "Object / vehicle receipt — Large (8 CE)", "Action (5 CE)"]);
+  const bad = [];
+  for (const d of [...all, ...docs("equipment")]) {
+    const text = String(d.system?.description?.value ?? "").toLowerCase();
+    if (!/half as much|half damage|half the damage/.test(text)) continue;
+    for (const a of Object.values(d.system?.activities ?? {})) {
+      if (a.type === "save" && a.damage?.parts?.length && a.damage.onSave !== "half" && !NONE_OK.has(a.name)) bad.push(`${d.name}: ${a.name}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("3.13 · las expansiones de dominio usan 20 EM, 175 pies y 1 minuto", () => {
+  const odd = [];
+  for (const d of docs("techniques")) {
+    const f = d.flags.jjk5e, id = f.domainActivity;
+    if (!id || d.name.startsWith("Incomplete")) continue;
+    const a = d.system.activities[id], t = a.target?.template ?? {};
+    if (f.ceCosts?.[id] !== 20 || t.type !== "radius" || String(t.size) !== "175" || String(a.duration?.value) !== "1" || a.duration?.units !== "minute")
+      odd.push(d.name);
+  }
+  assert.deepEqual(odd, []);
+});
+
+test("3.13 · cada rasgo de técnica declara su estado de automatización", () => {
+  const missing = docs("techniques").filter(d => d.flags?.jjk5e?.technique && d.name !== d.flags.jjk5e.technique &&
+    !["automated", "partial", "assisted", "manual"].includes(d.flags.jjk5e.automation)).map(d => d.name);
+  assert.deepEqual(missing, []);
+});

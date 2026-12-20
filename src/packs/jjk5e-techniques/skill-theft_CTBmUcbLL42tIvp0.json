@@ -25,7 +25,9 @@
   "jjk5e": {
    "technique": "Body Manipulation",
    "level": 3,
-   "rev": "fe46d3bf7c"
+   "rev": "98f40cad18",
+   "automation": "manual",
+   "automationNotes": "Choose two Innate Technique features, Cursed Energy features or proficiencies from bodies you have inhabited (two more at levels 6, 11 and 18) and add them to the sheet with the GM. Only one innate technique can be active at a time; the table tracks it."
   }
  },
  "folder": "suKJQVV38yYdZJCL",

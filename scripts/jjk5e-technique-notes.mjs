@@ -523,6 +523,9 @@ export const NOTES_ES = Object.freeze({
   "d4df58ae": "Selecciona ventaja en el diálogo de pruebas de Religión o Conocimiento Arcano sobre espíritus malditos.",
   "2209c05d": "Vengeful Spirit Manifestation lo invoca con la competencia del usuario, CA + bonificador de competencia y PG +10 × bonificador de competencia. El rayo usa el modificador de EM del usuario, que se fija al invocarlo.",
   "b3f62800": "La tirada usa 4d8 + el doble de FUE (el tier más alto, 2d8, duplicado). Con el martillo de asta agrandado (d10 a d12), tira 2d12. El manual no dice cómo suben de tier el martillo ligero ni el mazo; lo decide el DJ.",
+  "f98e356b": "El módulo cuenta las garras de cada turno (una, dos desde el nivel 6, tres desde el nivel 11), cobra 1 EM solo por la primera y las bloquea mientras el espíritu está manifestado. La mesa confirma que cada garra forma parte de la acción de Ataque.",
+  "3d16a24a": "Elige con el DJ dos rasgos de Técnica Innata, rasgos de Energía Maldita o competencias de cuerpos que hayas habitado (dos más a los niveles 6, 11 y 18) y añádelos a la ficha. Solo puede estar activa una técnica innata a la vez; la mesa lo controla.",
+  "bfba4f52": "El panel JJK guarda y retira objetos solo con el ciempiés invocado y aplica el límite de peso (el doble de tu puntuación de EM por tu bonificador de competencia, en libras). La mesa comprueba que ningún objeto sea mayor que un escudo o un arma de asta.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

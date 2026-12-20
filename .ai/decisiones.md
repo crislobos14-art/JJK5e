@@ -475,3 +475,9 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - La reserva compartida de Simple Domain recuerda en el GM qué tokens cubría el círculo al primer impacto de área. La protección de una tarjeta no se traslada a otra.
 - Los usos de Mimicry se comprueban en el objeto actual. Solo se permite la forma base. Se comprueban concentración y efectos activos del propio actor procedentes de otra técnica copiada.
 - Se vuelven a comprobar nivel, rasgos y mantenimiento de Proyección antes del consumo.
+
+## 3.13.0 · Auditoría de estabilización
+- Un rasgo es «automated» solo si su nota no deja una parte a mano. Las correcciones opcionales (Prayer, Marcado), los casos límite (Tough) o lo que solo falta sin Midi-QOL (Irradiated Light) no cuentan.
+- En dnd5e 6.1, `consumption.scaling.max` es el valor total (aumento + 1). Virtual Mass llega a 2/3/4 × mod. de EM sin error de uno.
+- Skill Theft es manual: la mesa elige y registra los rasgos heredados. Insect Storage es parcial: el panel aplica la invocación y el peso; la mesa comprueba el tamaño del objeto.
+
