@@ -494,3 +494,11 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-choice-tools details,.jjk-choice-tools output { flex:1 0 100%; min-width:0; overflow-wrap:anywhere; font-size:12px; }
 .jjk-choice-tools summary { cursor:pointer; }
 .jjk-choice-tools output:not(:empty) { display:block; height:3em; line-height:1.4; overflow:auto; padding-inline:4px; border-inline-start:2px solid var(--tt-accent,#bca3f0); }
+
+/* 3.22 · Technique Inspector (GM). */
+.jjk5e-inspector .jjk-insp { width: 100%; border-collapse: collapse; font-size: 12px; }
+.jjk5e-inspector .jjk-insp :is(th, td) { padding: 4px 6px; text-align: start; vertical-align: top; border-block-end: 1px solid #ffffff14; overflow-wrap: anywhere; }
+.jjk5e-inspector .jjk-insp tr.is-error td:first-child { color: #ff8f8f; font-weight: 600; }
+.jjk5e-inspector .jjk-insp tr.is-warn td:first-child { color: #e5bf76; font-weight: 600; }
+.jjk5e-inspector .jjk-insp-summary { font-weight: 600; }
+.jjk5e-inspector .window-content { max-height: 80vh; overflow: auto; }

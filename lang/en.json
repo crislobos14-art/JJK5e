@@ -2649,7 +2649,8 @@
       "ReferenceEmpty": "Nothing found for “{q}”.",
       "ReferenceFound": "{n} page(s) for “{q}”:",
       "ImportOrPaste": "…or paste the JSON:",
-      "SelfTest": "Module self-test"
+      "SelfTest": "Module self-test",
+      "Inspector": "Technique Inspector"
     },
     "CursedStrike": {
       "Activity": "Cursed Strike (1+ CE): +{dice} necrotic per CE"

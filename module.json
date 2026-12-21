@@ -240,7 +240,8 @@
     "scripts/jjk-bridges.mjs",
     "scripts/jjk-midi-native.mjs",
     "scripts/jjk-sheet-tailor.mjs",
-    "scripts/jjk5e-selftest.mjs"
+    "scripts/jjk5e-selftest.mjs",
+    "scripts/jjk-inspector.mjs"
   ],
   "license": "LICENSE.txt",
   "readme": "README.md",
