@@ -1,4 +1,4 @@
-import { bindGuide, combatStrip, restoreGuide as saveGuide, rememberUse, useFromTable } from "./jjk-technique-guide.mjs";
+import { bindChoiceTools, bindGuide, combatStrip, restoreGuide as saveGuide, rememberUse, useFromTable } from "./jjk-technique-guide.mjs";
 /**
  * Technique trackers: the resources V.6 gives some techniques (Jin charges, vocal cords, Miracles, fever points,
  * shikigami rosters…) shown as controls in the JJK panel and kept by the module where the rule says when they change.
@@ -747,8 +747,10 @@ function directoryOnly(changes) {
 }
 let refreshBatch = new Map();
 let flushTimer = null;
+let choiceCount = 0;
+const activeChoices = new WeakMap();
 function refreshWindows(actor, panel = false) {
-  if (!actor || (!TrackerWindow && !panel)) return;
+  if (!actor || (!TrackerWindow && !panel && !choiceCount)) return;
   const key = actor.uuid || actor;
   refreshBatch.set(key, { actor, panel: panel || !!refreshBatch.get(key)?.panel });
   if (flushTimer === null) flushTimer = setTimeout(flushWindows, 50);
@@ -764,6 +766,17 @@ function flushWindows() {
   }
   for (const app of foundry.applications?.instances?.values?.() ?? []) {
     if (!app?.rendered) continue;
+    const choice = activeChoices.get(app);
+    if (choice) {
+      const current = app.item?.actor;
+      if (!current || !changed.has(current.uuid || current)) continue;
+      if (!current.isOwner || !current.items.get(app.item.id) || mainTechnique(current) !== app.item.flags?.jjk5e?.technique) {
+        app.close?.();
+      } else if (choice.menu.isConnected && !choice.element.querySelector(".jjk-choice-live:disabled:focus")) {
+        refreshChoice(app, choice.element, choice.menu);
+      }
+      continue;
+    }
     const popup = TrackerWindow && app instanceof TrackerWindow;
     if (!popup && !/JJKPanel/.test(app.constructor?.name ?? "")) continue;
     const actor = app.actor;
@@ -893,15 +906,26 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
   if (!covered.size && !live.size && !wrapper.querySelector("table")) return;
   const item = app.item, actor = item.actor, tech = mainTechnique(actor);
   tidyChoice(wrapper, actor);
+  bindChoiceTools(app, wrapper, item, async () => {
+    const view = menu.ownerDocument.defaultView;
+    const width = Math.min(560, Math.max(1,view.innerWidth-24));
+    app.setPosition?.({width,height:"auto",left:(view.innerWidth-width)/2});
+    await viewAct({op:"sizeReset",arg:"choice"});
+  });
   wrapper.addEventListener("click", async event => {
     const counter = event.target.closest?.("button.jjk-choice-live");
     if (counter) {
       event.preventDefault();
       event.stopPropagation();
-      if (counter.disabled || !actor.isOwner || mainTechnique(actor) !== tech) return;
+      if (counter.disabled || !actor.isOwner || mainTechnique(actor) !== tech || !actor.items.get(item.id)) return;
       counter.disabled = true;
-      try { await act(actor, { ...counter.dataset }); } finally { counter.disabled = false; }
-      refreshChoice(app, element, menu);
+      try {
+        await act(actor, { ...counter.dataset });
+      } catch (error) {
+        console.warn(ID + " | counter", error);
+        globalThis.ui?.notifications?.warn?.(L("Check the counter before retrying.", "Revisa el contador antes de repetir la operación."));
+      } finally { counter.disabled = false; }
+      if (wrapper.parentElement && actor.isOwner && mainTechnique(actor) === tech) refreshChoice(app, element, menu);
       return;
     }
     const button = event.target.closest?.("button[data-activity-id]");
@@ -914,6 +938,15 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
     }
   }, true);
   menu.before(wrapper);
+  if (app.addEventListener) {
+    if (!activeChoices.has(app)) {
+      choiceCount++;
+      app.addEventListener("close", () => {
+        if (activeChoices.delete(app)) choiceCount--;
+      }, { once:true });
+    }
+    activeChoices.set(app, {element,menu});
+  }
   // Keep unrepresented options, including additional activities from other modules.
   // Covered options leave the menu but are kept, so the selector can be rebuilt after a counter changes.
   menu.jjkCovered = [...(menu.jjkCovered ?? []), ...[...covered].map(id => choices.get(id).closest("li")).filter(Boolean)];
@@ -934,11 +967,16 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
 function refreshChoice(app, element, menu) {
   const box = element?.querySelector?.(".window-content");
   const top = box?.scrollTop ?? 0;
+  const query = element.querySelector(".jjk-choice-tools input")?.value;
   element.querySelector(".jjk-activity-table")?.remove();
   for (const li of menu.jjkCovered ?? []) menu.append(li);
   menu.jjkCovered = [];
   menu.style.display = "";
   renderTechniqueChoice(app, element, { keepSize: true });
+  if (query) {
+    const input = element.querySelector(".jjk-choice-tools input");
+    if (input) { input.value = query; input.oninput?.(); }
+  }
   if (box) box.scrollTop = top;
 }
 
@@ -994,6 +1032,7 @@ function resizableChoice(app) {
     if (box.width > 0 && box.height > 0) rememberWindow("choice", { width: box.width, height: box.height });
   });
   observer.observe(el);
+  app.addEventListener?.("close", () => observer.disconnect(), { once: true });
 }
 
 export function panelSection(actor, { resourcesOnly = false } = {}) {
@@ -1612,7 +1651,7 @@ Hooks.once("ready", () => {
   Hooks.on("renderActivityChoiceDialog", renderTechniqueChoice);
   Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);

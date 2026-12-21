@@ -486,3 +486,11 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-activity-table .jjk-choice-counter .jjk-tt-ops button.jjk-tt-step { width: auto; min-width: 40px; white-space: nowrap; padding: 0 6px; }
 .jjk-tt-ops button.jjk-tt-step { width: auto; min-width: 40px; padding: 0 5px; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
 .jjk-tt-ops:has(.jjk-tt-step) { flex-wrap: wrap; }
+
+.jjk-choice-tools { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:6px; }
+.jjk-choice-tools :is(input,select) { flex:1 1 130px; min-width:0; max-width:100%; width:100%; font-size:12px; }
+.jjk-choice-tools button { flex:0 1 auto; width:auto; min-height:26px; font-size:12px; white-space:normal; }
+.jjk-choice-tools button[aria-pressed=true] { color:var(--jjk-gold,#ecbf73); }
+.jjk-choice-tools details,.jjk-choice-tools output { flex:1 0 100%; min-width:0; overflow-wrap:anywhere; font-size:12px; }
+.jjk-choice-tools summary { cursor:pointer; }
+.jjk-choice-tools output:not(:empty) { display:block; height:3em; line-height:1.4; overflow:auto; padding-inline:4px; border-inline-start:2px solid var(--tt-accent,#bca3f0); }
