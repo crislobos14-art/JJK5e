@@ -81,7 +81,10 @@ module.exports = async browser => {
         }
         const clean = root.cloneNode(true);
         const fired = [];
-        root.onclick = e => fired.push(e.target.closest("[data-action=choose]")?.dataset.activityId);
+        root.onclick = e => {
+          const choice = e.target.closest("[data-action=choose]");
+          if (choice) fired.push(choice.dataset.activityId);
+        };
         tt.renderTechniqueChoice({ item }, root);
         tt.renderTechniqueChoice({ item }, root);
         if (fired.length || root.querySelectorAll(".jjk-activity-table").length !== 1 ||
@@ -183,6 +186,19 @@ module.exports = async browser => {
   await page.evaluate(() => checkKeyboard());
   const id = await page.evaluate(() => mountSelector());
   const action = page.locator('[data-activity-id="' + id + '"]').first();
+  const search=page.locator(".jjk-choice-tools input");
+  await search.fill("zzz-no-match");
+  assert.equal(await page.locator(".jjk-choice-tools option").count(),1);
+  await search.fill("");
+  await search.press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.activityId != null),true);
+  const star=page.locator(".jjk-choice-tools button[aria-pressed]");
+  await star.click();
+  assert.equal(await star.getAttribute("aria-pressed"),"true");
+  assert.equal(await page.locator('.jjk-choice-tools optgroup[label="Favoritos"] option').count(),1);
+  await star.click();
+  assert.equal(await star.getAttribute("aria-pressed"),"false");
+  assert.deepEqual(await page.evaluate(()=>selections),[]);
   await action.press("Space");
   await action.dblclick({timeout: 3000});
   assert.deepEqual(await page.evaluate(() => selections), [id, id]);

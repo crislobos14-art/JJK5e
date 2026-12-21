@@ -4715,7 +4715,8 @@ async function onDeleteEffect(effect) {
   const others = actor.effects?.some((e) => e.id !== effect.id && (e.flags?.jjk5e?.kind === "domain" || e.flags?.jjk5e?.domainOpen)) ?? false;
   if (state?.openingId && state.openingId !== effect.uuid && others) return;
   if (actor.getFlag(MODULE_ID, "lastDomainBurnout") === effect.uuid) return;
-  return finishDomain(actor, effect.uuid, !!effect.flags?.jjk5e?.incomplete);
+  // A restored world may have a different effect UUID for the same opening.
+  return finishDomain(actor, state?.openingId ?? effect.uuid, !!effect.flags?.jjk5e?.incomplete);
   });
 }
 
@@ -24004,10 +24005,11 @@ async function paidTechniqueState(actor, activity, usage, trackers) {
       await actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now() });
       await chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`);
     });
-  } else if (usage?.jjk5eConverged && convergenceTarget(activity)) {
+  } else if (usage?.jjk5eConverged) {
     await serial(actor, async () => {
       const current = actor.getFlag(MODULE_ID, "convergence");
-      if (!current || current.at !== usage.jjk5eConvergenceStamp) return;
+      if (!current || current.n !== usage.jjk5eConverged) return;
+      if (usage.jjk5eConvergenceStamp != null && current.at !== usage.jjk5eConvergenceStamp) return;
       await actor.unsetFlag(MODULE_ID,"convergence");
       for (const e of actor.effects.filter(x => x.flags?.[MODULE_ID]?.convergence)) await safeDelete(e);
     });
