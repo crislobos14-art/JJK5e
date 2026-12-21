@@ -82,8 +82,8 @@ export const TRACKERS = {
     id: "bags", kind: "count", label: ["Blood in Blood Bags (HP)", "Sangre en bolsas (PG)"], requires: /^Blood Constructs$/i,
     max: (s, a) => Math.max(0, Number(a?.system?.abilities?.con?.mod) || 0) * s.prof,
     derived: (n, s) => [L(`Bags: up to ${Math.max(0, Number(s.con) || 0)}`, `Bolsas: hasta ${Math.max(0, Number(s.con) || 0)}`)],
-    hint: ["During a long rest, $100 and up to your proficiency bonus in HP fill one bag (one per CON modifier, 5 days without a fridge). Spend −1 per HP a Blood Technique takes from a bag.",
-      "Durante un descanso largo, $100 y hasta tu bonificador de competencia en PG llenan una bolsa (una por modificador de CON, 5 días sin nevera). Gasta −1 por cada PG que una técnica tome de la bolsa."]
+    hint: ["During a long rest, $100 and up to your proficiency bonus in HP fill one bag (one per CON modifier, 5 days without a fridge). Enable bag payment to use stored blood when it covers the full cost. Otherwise the actor pays HP.",
+      "Durante un descanso largo, $100 y hasta tu bonificador de competencia en PG llenan una bolsa (una por modificador de CON, 5 días sin nevera). Activa el pago con bolsas para usar la sangre guardada si cubre todo el coste. Si falta sangre, se gastan PG propios."]
   }, {
     id: "constructs", kind: "units", label: ["Blood constructs", "Constructos de sangre"], requires: /Blood Constructs/i, limit: 20,
     unitName: ["Construct", "Constructo"],
@@ -410,6 +410,7 @@ function trackerBody(actor, def, opts = {}) {
     const shown = st.max >= 99 ? `${st.value}` : `${st.value} / ${st.max}`;
     const extra = def.derived ? `<ul class="jjk-tt-derived">${def.derived(st.value, st.s, actor).map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
     return `<div class="jjk-tt-count"><strong class="jjk-num">${shown}</strong>
+        ${def.id==="bags" && owner ? btn("payBlood",def,"fa-droplet",actor.getFlag(ID,"payBloodBags") ? L("Bags first · on","Priorizar bolsas · sí") : L("Bags first · off","Priorizar bolsas · no")) : ""}
         ${def.perUse ? `<span class="jjk-tt-sub">${esc(L(`up to ${def.perUse(st.s)} per attack`, `hasta ${def.perUse(st.s)} por ataque`))}</span>` : ""}
         ${def.toggle ? `<span class="jjk-chip ${st.active ? "on gold" : ""}">${st.active ? L("Active", "Activo") : L("Inactive", "Inactivo")}</span>` : ""}</div>
       ${owner ? `<div class="jjk-tt-ops">${def.toggle ? btn("toggle", def, st.active ? "fa-stop" : "fa-play", st.active ? L("End", "Terminar") : L("Start", "Empezar")) : ""}
@@ -1130,6 +1131,11 @@ export async function act(actor, dataset = {}) {
   }
   const def = trackersFor(actor).find((d) => d.id === dataset.tracker);
   if (!def || !actor?.isOwner) return false;
+  if (def.id==="bags" && dataset.op==="payBlood") return serializeTracker(actor,async()=>{
+    await actor.setFlag(ID,"payBloodBags",!actor.getFlag(ID,"payBloodBags"));
+    refreshWindows(actor);
+    return true;
+  });
   if (dataset.op === "window") return !!openTrackerWindow(actor, def.id);
   if (dataset.op === "use") {
     const activity = findActivity(actor, dataset.arg);

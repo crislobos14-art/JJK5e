@@ -20068,6 +20068,7 @@ async function createTotalityDraft(message) {
     const profiles = await shikigamiFusionProfiles(owner);
     const base = profiles.find(entry => entry.id === request.baseId);
     const donor = profiles.find(entry => entry.id === request.donorId);
+    if (!base?.living || base.totality || base.excluded || !donor?.fallen || donor.excluded || base.id===donor.id) return false;
     const plan = totalityPlan(base, donor);
     if (!plan) return false;
     const source = await fromUuid(base.uuid).catch(() => null);
@@ -20892,6 +20893,15 @@ Hooks.once("ready", () => {
     if (costHP <= 0) return;
     const value = cur - Math.max(1, Math.ceil(costHP * f));
     if (flat) u[key] = value; else foundry.utils.setProperty(u, key, value);
+  });
+  // V.6 pp. 63–64. Redirect only the native HP cost, after Less Blood.
+  Hooks.on("dnd5e.activityConsumption",(activity,_usage,_message,updates)=>{
+    if (activity?.item?.flags?.jjk5e?.technique!=="Blood Manipulation") return;
+    const actor=activity.actor??activity.item.actor;
+    if (!actor?.getFlag?.(MODULE_ID,"payBloodBags")) return;
+    const targets=activity.consumption?.targets;
+    if (!Array.from(targets??[]).some(t=>t.type==="attribute" && t.target==="attributes.hp.value")) return;
+    payFromBloodBagsV6(actor,updates?.actor);
   });
   // Output Burnout: Technique Burnout gives 2 temporary levels of Reduced Output.
   Hooks.on("createActiveEffect", async (effect, options, userId) => {
@@ -24154,6 +24164,55 @@ onHook("dnd5e.preUseActivity", (activity) => {
  * Generic item gates: flags.jjk5e.needsEffect = [effect names] (one of them must be active on the user) and
  * flags.jjk5e.blockedBy = [effect names] (none of them may be active). Optional ".activities" restricts the gate.
  */
+// Creeps and Curses: one minute even when formed outside initiative.
+Hooks.on("preCreateActiveEffect",(effect,data)=>{
+  if (game.combat?.started || effect.parent?.documentName!=="Actor") return;
+  const sources=[data?.origin,effect.origin,data?.flags?.core?.sourceId,data?._stats?.compendiumSource];
+  if (sources.some(id=>typeof id==="string" && id.endsWith(".ActiveEffect.sPeGpWAiD6mGsa6M")))
+    setTechniqueDuration(effect,60,"seconds");
+});
+function payFromBloodBagsV6(actor,update) {
+  if (!update) return false;
+  const key="system.attributes.hp.value", flat=key in update;
+  const hp=actor.system?.attributes?.hp?.value;
+  const next=flat ? update[key] : update.system?.attributes?.hp?.value;
+  const available=actor.getFlag(MODULE_ID,"techTrackers")?.bags?.value;
+  const cost=hp-next;
+  if (![hp,next,available,cost].every(Number.isSafeInteger) || next<0 || cost<=0 || cost>available) return false;
+  // One native actor update, so cancelling never debits the counter separately.
+  if (flat) update[key]=hp;
+  else update.system.attributes.hp.value=hp;
+  update["flags.jjk5e.techTrackers.bags.value"]=available-cost;
+  return true;
+}
+Hooks.on("renderActivityUsageDialog",(app,element)=>{
+  const root=element?.[0]??element, activity=app.activity??app.document;
+  const actor=activity?.actor??activity?.item?.actor;
+  if (!actor?.isOwner || !activity?.item?.flags?.jjk5e || !root?.querySelector) return;
+  const footer=root.querySelector("footer, .form-footer");
+  if (!footer || root.querySelector(".jjk-final-cost")) return;
+  const output=root.ownerDocument.createElement("output");
+  output.className="jjk-final-cost";
+  output.setAttribute("aria-live","polite");
+  const refresh=()=>{
+    if (!output.isConnected) return;
+    const field=root.querySelector('[name="scaling"], [name="usage.scaling"]');
+    const usage=app.usage??app.config??{};
+    const scaling=Number(field?.value??usage.scaling??0);
+    if (!Number.isFinite(scaling)) { output.textContent=""; return; }
+    const q=combatInteractionActivity(actor,activity,usage.jjk5eModification,undefined,scaling);
+    if (!q || q.cost==null) { output.textContent=""; return; }
+    const unit=q.energy==="reverseCE"?qol("reverse CE","EM inversa"):qol("CE","EM");
+    output.textContent=[q.cost+" "+unit,q.warning||game.modules.get(MODULE_ID)?.api?.techniqueWarning?.(actor,activity)].filter(Boolean).join(" · ");
+  };
+  footer.before(output);
+  const form=footer.closest("form")??root;
+  form._jjkCostCleanup?.();
+  form._jjkCostCleanup=()=>{form.removeEventListener("input",refresh);form.removeEventListener("change",refresh);};
+  form.addEventListener("input",refresh);
+  form.addEventListener("change",refresh);
+  refresh();
+});
 function chargeRefusalV6(actor,activity) {
   if (!actor || activity?.id!==CONVERGENCE_CHARGE) return null;
   const current=actor.getFlag(MODULE_ID,"convergence");
