@@ -1,4 +1,10 @@
 # Changelog
+## 3.17.0 - Tablas en las técnicas inversas
+
+- Al elegir una actividad de una técnica inversa (Dark Fog y las demás), el selector de D&D5e muestra la tabla de sus usos, igual que en la técnica innata.
+- El botón de tabla junto al nombre también aparece en las técnicas inversas.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.16.2 - Botones de técnicas innatas
 
 - Las acciones bloqueadas en la tabla permanecen deshabilitadas en el selector, incluso al completar la lista con la guía rápida.
