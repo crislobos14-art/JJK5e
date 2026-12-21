@@ -795,7 +795,7 @@ function ceHistory(actor) {
   if (!actor?.isOwner) return [];
   const pool = findPool(actor);
   const manual = pool?.getFlag?.(MODULE_ID, "ceHistory");
-  return [...(Array.isArray(manual) ? manual : []), ...ceLedger(pool).map(entry => {
+  return [...(Array.isArray(manual) ? manual.filter(Boolean) : []), ...ceLedger(pool).filter(Boolean).map(entry => {
     const item = actor.items?.get?.(entry.itemId);
     const activity = ceFromItem(actor,entry.itemId,entry.activityId);
     return { label: activity?.name ?? item?.name ?? "", amount: entry.cost, state: entry.state,
@@ -7988,6 +7988,10 @@ function pachinkoAllowed(actor,act) {
   if (PACHINKO_JACKPOT_DICE.has(act.id) || act.id==="d995EM1EwEGI1PlX") return false;
   const event=actor.getFlag(MODULE_ID,"pachinkoEvent");
   if (act.id===PACHINKO_BET) return !event;
+  if (PACHINKO_MULTIPLIER.has(act.id) && event?.roller && event.roller!==game.user?.id) {
+    const player=game.users?.get?.(event.roller);
+    if (player?.active && actor.testUserPermission?.(player,"OWNER")) return false;
+  }
   return !PACHINKO_MULTIPLIER.has(act.id) || ([6,8,10,12].includes(Number(event?.die)) && eventReady237(actor,event));
 }
 async function chooseMultiplierV6(actor,roll) {
@@ -8029,6 +8033,7 @@ async function resolvePachinkoRoll(actor,activity,roll) {
     const before=actor.getFlag(MODULE_ID,"pachinkoEvent");
     const total=await chooseMultiplierV6(actor,roll);
     const current=actor.getFlag(MODULE_ID,"pachinkoEvent");
+    if (before?.opening && getDomain(actor)?.open && getDomain(actor)?.openingId!==before.opening) return;
     if (before && (!current || ["eventId","opening","combat","round","turn","time","die","key"].some(k=>before[k]!==current[k]))) return;
     if (actor.getFlag(MODULE_ID,"pachinkoChoice")) await actor.unsetFlag(MODULE_ID,"pachinkoChoice");
     // The event is over: the expectation is spent, On a Roll's advantage too.
@@ -8042,6 +8047,43 @@ async function resolvePachinkoRoll(actor,activity,roll) {
   await grantJackpot(actor, activity.item);
 }
 /** The bet: the event type (and its jackpot die) from the roll, and how many rounds it lasts (d10). */
+// V.6 p.191: resolve when the rolled rounds elapse or the originating domain closes.
+async function autoPachinkoV6(actor) {
+  const event=actor?.getFlag?.(MODULE_ID,"pachinkoEvent");
+  if (!event?.eventId || !event.opening || !actor.isOwner || resolvingPachinko.has(actor) ||
+      ![6,8,10,12].includes(event.die) || !eventReady237(actor,event)) return;
+  const roller=game.users?.get?.(event.roller);
+  if (roller?.active && actor.testUserPermission?.(roller,"OWNER") ? game.user.id!==roller.id : !isActiveGM()) return;
+  const state=getDomain(actor);
+  if (state?.open && state.openingId!==event.opening) return;
+  if (state?.open && !domainOpen(actor)) return;
+  const item=actor.items.find(i=>i.flags?.jjk5e?.technique==="Pachinko Fever" && i.flags.jjk5e.domainActivity);
+  const activity=item?.system?.activities?.get?.("lCJvMV7ilsXNpeYs");
+  if (!activity) return;
+  resolvingPachinko.add(actor);
+  try {
+    const config={subject:activity,rolls:[{parts:["1d20"]}]};
+    pachinkoPreRoll(config);
+    const roll=await new Roll(config.rolls[0].parts.join(" + ")).evaluate();
+    if (actor.getFlag(MODULE_ID,"pachinkoEvent")?.eventId!==event.eventId) return;
+    await resolvePachinkoRoll(actor,activity,roll);
+  } finally { resolvingPachinko.delete(actor); }
+}
+function tickFeverV6(actor) {
+  autoPachinkoV6(actor).catch(err=>reportError("Pachinko event",err));
+}
+Hooks.on("updateActor",(actor,changes)=>{
+  if (changes?.flags?.jjk5e && Object.keys(changes.flags.jjk5e).some(k=>k==="domainState" || k==="-=domainState")) tickFeverV6(actor);
+});
+Hooks.on("updateCombat",(combat,changes)=>{
+  if (combat.started && (changes?.round!=null || changes?.turn!=null))
+    for (const c of combat.combatants??[]) tickFeverV6(c.actor);
+});
+Hooks.on("updateWorldTime",()=>{
+  if (!game.combat?.started) for (const actor of game.actors??[]) {
+    if (actor.flags?.jjk5e?.pachinkoEvent) tickFeverV6(actor);
+  }
+});
 async function startPachinkoEvent(actor, total) {
   const ev = pachinkoEvent(total);
   const length = await new Roll("1d10").evaluate();
@@ -8050,7 +8092,7 @@ async function startPachinkoEvent(actor, total) {
   await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t(`Pachinko.Event.${ev.key}`)} (${rounds})`, img: "icons/svg/clockwork.svg",
     duration: { rounds, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null, startTime: game.time?.worldTime ?? 0 },
     description: `<p>${t("Pachinko.EventHint", { die: ev.die })}</p>`, flags: { jjk5e: { pachinkoEvent: { key: ev.key, die: ev.die } } } })]);
-  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die, rounds, eventId:foundry.utils.randomID(),
+  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die, rounds, eventId:foundry.utils.randomID(),roller:game.user.id,
     opening:getDomain(actor)?.openingId, combat:game.combat?.started?game.combat.id:null,
     round:game.combat?.round,turn:game.combat?.turn,time:game.time?.worldTime??0 });
   await chat(actor, `<p>🎰 <strong>${t(`Pachinko.Event.${ev.key}`)}</strong> — ${t("Pachinko.EventStart", { total, rounds, die: ev.die })}</p>`);
@@ -8095,7 +8137,7 @@ async function grantJackpot(actor, item) {
   const spent = Number(gamble?.system?.uses?.spent) || 0;
   if (gamble && spent > 0) await gamble.update({ "system.uses.spent": spent - 1 });
   const state = getDomain(actor);
-  if (state?.open && gamble) {
+  if (state?.open && gamble && domainOpen(actor)) {
     await actor.setFlag(MODULE_ID, "burnoutSpared", state.openingId);
     await requestDomainAuthority("close", { actorUuid: actor.uuid, openingId: state.openingId });
   }
@@ -24186,7 +24228,7 @@ function payFromBloodBagsV6(actor,update) {
   return true;
 }
 Hooks.on("renderActivityUsageDialog",(app,element)=>{
-  const root=element?.[0]??element, activity=app.activity??app.document;
+  const root=element?.querySelector ? element : element?.[0], activity=app.activity??app.document;
   const actor=activity?.actor??activity?.item?.actor;
   if (!actor?.isOwner || !activity?.item?.flags?.jjk5e || !root?.querySelector) return;
   const footer=root.querySelector("footer, .form-footer");

@@ -45,3 +45,12 @@ test("Convergence requires a different turn to double the charge",async()=>{
   env.game.combat.round++;
   assert.equal(await charge(),2);
 });
+
+test("Partial Manifestation uses the V.6 attack limits",async()=>{
+  const env=createEnv();
+  await env.boot();
+  for (const [level,max] of [[1,1],[5,1],[6,2],[10,2],[11,3]]) {
+    const actor=env.addActor({type:"character",name:"Spirit "+level,system:{details:{level}}});
+    assert.equal(env.game.modules.get("jjk5e").api.techniqueClaws(actor).max,max);
+  }
+});
