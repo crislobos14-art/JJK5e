@@ -776,7 +776,9 @@ function hasGuide(actor) {
 // Render the table inside that dialog. Never call activity.use or spend resources here.
 export function choiceTable(item) {
   const actor = item?.actor, flags = item?.flags?.[ID];
-  if (!actor?.isOwner || !flags?.technique || flags.reversal || flags.technique !== mainTechnique(actor)) return "";
+  if (!actor?.isOwner || !flags?.technique || flags.technique !== mainTechnique(actor)) return "";
+  // 3.17: inverse techniques list their own uses with the quick guide.
+  if (flags.reversal) return techniqueGuide(actor, item);
   const extra = trackersFor(actor).filter(def => def.panel)
     .map(def => panelExtra(actor, def, readState(actor, def))).join("");
   return extra || techniquePanel(actor) || techniqueGuide(actor, item);
@@ -793,7 +795,7 @@ export function addTechniqueTableButtons(app, element) {
   const tech = mainTechnique(actor);
   for (const row of root.querySelectorAll('[data-item-id]')) {
     const item = actor.items.get(row.dataset.itemId);
-    if (item?.flags?.[ID]?.technique !== tech || item.flags[ID].reversal) continue;
+    if (item?.flags?.[ID]?.technique !== tech) continue;
     const host = row.querySelector(".item-name");
     if (!host || host.querySelector(".jjk-open-tech-table")) continue;
     const button = row.ownerDocument.createElement("button");
