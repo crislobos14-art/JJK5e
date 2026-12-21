@@ -20,7 +20,8 @@ const frame = (mode, w, h, html) => mode === "inline"
   ? `<div class="application jjk5e-ui jjk5e-panel-app" style="width:${w}px;margin:6px"><section class="window-content" style="padding:8px;overflow:hidden auto">${html}</section></div>`
   : `<div class="application jjk5e-ui jjk5e-tracker-window" style="width:${w}px;height:${h}px;display:flex;flex-direction:column;margin:6px"><section class="window-content" style="flex:1">${html}</section></div>`;
 (async () => {
-  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1000, height: 900 } });
+  const b = await chromium.launch();
+  await require("./technique-selector.cjs")(b); const pg = await b.newPage({ viewport: { width: 1000, height: 900 } });
   const all = {};
   const runs = [];
   for (const w of [260, 320, 400, 480, 640, 860]) for (const z of [0.8, 1, 1.3, 1.6]) for (const open of [false, true]) runs.push(["inline", w, 0, z, open]);

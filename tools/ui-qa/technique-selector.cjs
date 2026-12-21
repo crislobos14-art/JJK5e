@@ -1,0 +1,81 @@
+// Exercise the actual module in Chromium with the D&D5e inventory and choice markup.
+const path = require("node:path");
+const assert = require("node:assert/strict");
+module.exports = async browser => {
+  const page = await browser.newPage({ viewport: { width: 1030, height: 662 } });
+  const origin = "https://jjk.test";
+  await page.route("**/*", route => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><body></body>" });
+    if (!/^\/scripts\/[a-z0-9-]+\.mjs$/i.test(pathname)) return route.abort();
+    return route.fulfill({ path: path.join(__dirname, "../..", pathname), contentType: "text/javascript" });
+  });
+  await page.goto(origin);
+  const docs = require("../../data/jjk5e-techniques.json").documents.filter(i => i.flags?.jjk5e?.technique);
+  const counts = await page.evaluate(async documents => {
+    globalThis.Hooks = { once() {}, on() {} };
+    globalThis.game = { i18n: { lang: "es" }, user: { id: "p1" }, users: [], combat: null, time: { worldTime: 0 },
+      settings: { get: () => ({}) }, modules: { get: () => ({ api: {} }) } };
+    let opened = 0;
+    globalThis.foundry = { utils: { hasProperty: () => false }, applications: { api: {
+      ApplicationV2: class { render() { opened++; } }
+    } } };
+    const tt = await import("/scripts/jjk-technique-trackers.mjs");
+    const names = new Set(documents.map(i => i.flags.jjk5e.technique));
+    let rows = 0, selectors = 0, clicks = 0;
+    for (const tech of names) {
+      const items = documents.filter(i => i.flags.jjk5e.technique === tech && !i.flags.jjk5e.reversal);
+      const actor = { id: "actor", isOwner: true, items, effects: [], getFlag: (_, k) => k === "technique" ? tech : undefined,
+        system: { details: { level: 20 }, attributes: { prof: 6, hp: { max: 200 } } } };
+      items.get = id => items.find(i => i.id === id);
+      for (const item of items) {
+        item.id = item._id;
+        item.actor = actor;
+        item.system.activities = new Map(Object.entries(item.system.activities ?? {}).map(([id, a]) => [id, { ...a, id }]));
+      }
+      if (!items.length || !tt.trackerWindowBody(actor, "panel").includes("jjk-tt-panel")) throw Error("Missing table: " + tech);
+      for (const item of items) {
+        const key = tech + " / " + item.name;
+        document.body.innerHTML = '<li data-item-id="' + item.id + '"><div class="item-name" role="button"></div></li>';
+        const before = opened;
+        let bubbled = false;
+        document.querySelector(".item-name").onclick = () => { bubbled = true; };
+        tt.addTechniqueTableButtons({ actor }, document.body);
+        tt.addTechniqueTableButtons({ actor }, document.body);
+        const buttons = document.querySelectorAll(".jjk-open-tech-table");
+        if (buttons.length !== 1) throw Error("Missing or duplicate table button: " + key);
+        buttons[0].click();
+        if (opened !== before + 1 || bubbled) throw Error("Table button triggered item or failed: " + key);
+        rows++;
+        if (!item.system.activities.size) continue;
+        document.body.innerHTML = '<div class="activity-choice"><section class="window-content"><menu></menu></section></div>';
+        const root = document.querySelector(".activity-choice");
+        const ids = [...item.system.activities.keys()];
+        for (const id of [...ids, "extra"]) {
+          const li = document.createElement("li");
+          li.innerHTML = '<button data-action="choose" data-activity-id="' + id + '">' + id + '</button>';
+          root.querySelector("menu").append(li);
+        }
+        const fired = [];
+        root.onclick = e => fired.push(e.target.closest("[data-action=choose]")?.dataset.activityId);
+        tt.renderTechniqueChoice({ item }, root);
+        tt.renderTechniqueChoice({ item }, root);
+        if (fired.length || root.querySelectorAll(".jjk-activity-table").length !== 1 ||
+            !root.querySelector('menu [data-activity-id="extra"]')) throw Error("Selector missing or changed on render: " + key);
+        const choices = [...root.querySelectorAll('.jjk-activity-table [data-action="choose"]:enabled')];
+        const shown = choices.map(b => b.dataset.activityId);
+        if (ids.some(id => !shown.includes(id)) || shown.some(id => !ids.includes(id))) throw Error("Wrong activities: " + key);
+        for (const button of choices) {
+          button.click();
+          if (fired.length !== 1 || fired.pop() !== button.dataset.activityId) throw Error("Wrong click: " + key);
+          clicks++;
+        }
+        selectors++;
+      }
+    }
+    return { techniques: names.size, rows, selectors, clicks };
+  }, docs);
+  console.log("Technique selector", counts);
+  assert.equal(counts.techniques, 81);
+  await page.close();
+};

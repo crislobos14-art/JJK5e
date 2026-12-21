@@ -413,3 +413,15 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 @container (max-width: 310px) {
   .jjk-tt-guide .jjk-tt-guide-use > .jjk-tt-sub { max-width: none; text-align: start; white-space: nowrap; }
 }
+
+/* Native D&D5e child dialogs can be constrained by the actor sheet. */
+.activity-choice .window-content:has(.jjk-activity-table) { overflow-y: auto; max-height: 76vh; }
+.activity-choice .jjk-activity-table { width: 100%; min-width: 0; margin-block-end: 8px; }
+.activity-choice .jjk-activity-table button[data-action="choose"] { white-space: normal; height: auto; overflow-wrap: anywhere; }
+
+.item-name .jjk-open-tech-table {
+  display: inline-grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px;
+  padding: 0; margin-inline-start: 3px; color: var(--color-text-emphatic, inherit);
+}
+.item-name .jjk-open-tech-table i { margin: 0; pointer-events: none; }
+.item-name .jjk-open-tech-table:is(:hover, :focus-visible) { outline: 1px solid currentColor; border-radius: 4px; }

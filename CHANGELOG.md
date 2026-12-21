@@ -1,4 +1,10 @@
 # Changelog
+## 3.16.0 - Tablas de las 81 técnicas en Hechizos
+
+- Al elegir una actividad de la técnica innata principal, la tabla aparece en el selector de D&D5e. Las opciones usan la selección nativa y conservan los usos del objeto.
+- Un botón de tabla junto al nombre permite consultarla también en rasgos pasivos o con una sola actividad, sin activar la habilidad. El panel JJK conserva los contadores.
+- Se comprueban en Chromium los accesos a las tablas y la correspondencia entre filas y actividades del compendio. Pendiente de prueba dentro de Foundry con Midi-QOL.
+
 ## 3.15.0 - Auditoría técnica por técnica
 
 - Se revisaron una a una, contra V.6 y CT Reversals, las 72 técnicas que faltaban, en nueve tandas. El detalle está en `docs/auditoria-tandas.md`.
