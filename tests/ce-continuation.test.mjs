@@ -269,3 +269,19 @@ for (const started of [false,true]) test("lost CE start acknowledgment, nativeSt
   assert.equal(balance(),started?14:20);
   assert.equal(ledger()[0].state,started?"reserved":"refunded");
 });
+
+test("unconfirmed activities cannot advance trackers and a replayed paid card advances them once",async()=>{
+  const {env,activity,card}=await setup();
+  const api=env.game.modules.get("jjk5e").api;
+  let updated=0;
+  api.trackers={onActivityUsed:async()=>{updated++;}};
+  const act=activity(), usage={}, message={};
+  await env.Hooks.run("dnd5e.postUseActivity",act,{}, {});
+  assert.equal(updated,0);
+  await act.consume(usage,message);
+  const original=card(act,message);
+  await env.Hooks.run("dnd5e.postCreateUsageMessage",act,original);
+  await env.Hooks.run("dnd5e.postUseActivity",act,usage,{message:original});
+  await env.Hooks.run("dnd5e.postUseActivity",act,{}, {message:original});
+  assert.equal(updated,1);
+});

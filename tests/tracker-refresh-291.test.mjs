@@ -159,3 +159,28 @@ test("tracker clicks read the result of the prior write, recover after failure a
     assert.equal(writes,4);
   } finally { game.user=old; delete game.users.activeGM; globalThis.fromUuid=oldResolve; }
 });
+
+test("copied technique shows only the stored action, no scaling or family controls",()=>{
+  const actor=all[0];
+  const item={ actor, name:"Stored copy", id:"copied", flags:{jjk5e:{technique:"Pachinko Fever",copied:{uses:2,max:3},ceCosts:{x:2},ceSteps:{x:1}}},
+    system:{activities:new Map([["x",{id:"x",name:"Stored action"}]])} };
+  const html=t.choiceTable(item);
+  assert.match(html,/data-arg="x"/);
+  assert.match(html,/2 EM/);
+  assert.doesNotMatch(html,/2\+ EM|jjk-choice-counter|jjk-tt-pachinko/);
+});
+
+test("10, 20 and 40 actors: 100 queued counter steps per actor, independent state and no dropped writes", async()=>{
+  for (const size of [10,20,40]) {
+    const actors=Array.from({length:size},(_,i)=>{
+      let value=0;
+      return {uuid:"Actor.stress"+i,isOwner:true,items:[{name:"Idle Death Gamble"}],
+        getFlag:(_,k)=>k==="technique"?"Pachinko Fever":{expectation:{value}},
+        async update(patch){await Promise.resolve();value=patch["flags.jjk5e.techTrackers.expectation"].value}};
+    });
+    const start=performance.now(), memory=process.memoryUsage().heapUsed;
+    await Promise.all(actors.flatMap(actor=>Array.from({length:100},()=>t.act(actor,{tracker:"expectation",op:"inc"}))));
+    for(const actor of actors)assert.equal(actor.getFlag("jjk5e","techTrackers").expectation.value,100);
+    console.log("JJK counter stress",size,"actors",size*100,"updates",Math.round(performance.now()-start),"ms",process.memoryUsage().heapUsed-memory,"heap delta");
+  }
+});

@@ -770,9 +770,9 @@ function flushWindows() {
     if (choice) {
       const current = app.item?.actor;
       if (!current || !changed.has(current.uuid || current)) continue;
-      if (!current.isOwner || !current.items.get(app.item.id) || mainTechnique(current) !== app.item.flags?.jjk5e?.technique) {
+      if (!current.isOwner || !current.items.get(app.item.id) || mainTechnique(current) !== choice.tech) {
         app.close?.();
-      } else if (choice.menu.isConnected && !choice.element.querySelector(".jjk-choice-live:disabled:focus")) {
+      } else if (choice.menu.isConnected && !choice.element.querySelector("[aria-busy=true]")) {
         refreshChoice(app, choice.element, choice.menu);
       }
       continue;
@@ -807,7 +807,11 @@ function hasGuide(actor) {
 // Render the table inside that dialog. Never call activity.use or spend resources here.
 export function choiceTable(item) {
   const actor = item?.actor, flags = item?.flags?.[ID];
-  if (!actor?.isOwner || !flags?.technique || flags.technique !== mainTechnique(actor)) return "";
+  if (!actor?.isOwner || !flags?.technique) return "";
+  // A copied feature belongs to its original family. Never show that family's
+  // unowned actions, counters or scaling to the caster.
+  if (flags.copied) return techniqueGuide(actor, item);
+  if (flags.technique !== mainTechnique(actor)) return "";
   // 3.17: inverse techniques list their own uses with the quick guide.
   if (flags.reversal) return techniqueGuide(actor, item);
   const extra = trackersFor(actor).filter(def => def.panel)
@@ -919,19 +923,20 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
       event.stopPropagation();
       if (counter.disabled || !actor.isOwner || mainTechnique(actor) !== tech || !actor.items.get(item.id)) return;
       counter.disabled = true;
+      counter.setAttribute("aria-busy","true");
       try {
         await act(actor, { ...counter.dataset });
       } catch (error) {
         console.warn(ID + " | counter", error);
         globalThis.ui?.notifications?.warn?.(L("Check the counter before retrying.", "Revisa el contador antes de repetir la operación."));
-      } finally { counter.disabled = false; }
-      if (wrapper.parentElement && actor.isOwner && mainTechnique(actor) === tech) refreshChoice(app, element, menu);
+      } finally { counter.disabled = false; counter.removeAttribute("aria-busy"); }
+      if (wrapper.parentElement && !wrapper.querySelector("[aria-busy=true]") && actor.isOwner && mainTechnique(actor) === tech) refreshChoice(app, element, menu);
       return;
     }
     const button = event.target.closest?.("button[data-activity-id]");
     if (!button) return;
     const activity = item.system.activities.get(button.dataset.activityId);
-    if (event.detail > 1 || button.disabled || !actor.isOwner || mainTechnique(actor) !== tech ||
+    if (wrapper.querySelector("[aria-busy=true]") || event.detail > 1 || button.disabled || !actor.isOwner || mainTechnique(actor) !== tech ||
         !actor.items.get(item.id) || !activity || activity.canUse === false) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -945,7 +950,7 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
         if (activeChoices.delete(app)) choiceCount--;
       }, { once:true });
     }
-    activeChoices.set(app, {element,menu});
+    activeChoices.set(app, {element,menu,tech});
   }
   // Keep unrepresented options, including additional activities from other modules.
   // Covered options leave the menu but are kept, so the selector can be rebuilt after a counter changes.
@@ -967,16 +972,23 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
 function refreshChoice(app, element, menu) {
   const box = element?.querySelector?.(".window-content");
   const top = box?.scrollTop ?? 0;
-  const query = element.querySelector(".jjk-choice-tools input")?.value;
+  const field = element.querySelector(".jjk-choice-tools input");
+  const query = field?.value;
+  const focused = field && field.ownerDocument.activeElement === field;
+  const cursor = field?.selectionStart;
+  const history = element.querySelector(".jjk-choice-tools details")?.open;
   element.querySelector(".jjk-activity-table")?.remove();
   for (const li of menu.jjkCovered ?? []) menu.append(li);
   menu.jjkCovered = [];
   menu.style.display = "";
   renderTechniqueChoice(app, element, { keepSize: true });
-  if (query) {
+  if (query || focused) {
     const input = element.querySelector(".jjk-choice-tools input");
     if (input) { input.value = query; input.oninput?.(); }
+    if (input && focused) { input.focus({preventScroll:true}); input.setSelectionRange(cursor,cursor); }
   }
+  const details = element.querySelector(".jjk-choice-tools details");
+  if (history && details) details.open = true;
   if (box) box.scrollTop = top;
 }
 
@@ -1251,7 +1263,7 @@ export async function onMidiAttack(workflow) {
   const def = trackersFor(actor).find((d) => d.auto?.meleeMiss);
   if (!def || !isMelee(workflow.activity, item) || workflow.isCritical) return false;
   if (!(workflow.targets?.size) || (workflow.hitTargets?.size ?? 0) > 0) return false;
-  return write(actor, def, applyOp(actor, def, "add", def.auto.meleeMiss));
+  return serializeTracker(actor, () => write(actor, def, applyOp(actor, def, "add", def.auto.meleeMiss)));
 }
 
 export async function onAttackCard(message) {
@@ -1273,7 +1285,7 @@ export async function onAttackCard(message) {
   const roll = message.rolls?.[0];
   const targets = [...(src.targets ?? [])].filter((t) => Number.isFinite(Number(t.ac)));
   if (!melee || !roll || roll.isCritical || !targets.length) return;
-  if (targets.every((t) => Number(roll.total) < Number(t.ac))) await write(actor, def, applyOp(actor, def, "add", def.auto.meleeMiss));
+  if (targets.every((t) => Number(roll.total) < Number(t.ac))) await serializeTracker(actor, () => write(actor, def, applyOp(actor, def, "add", def.auto.meleeMiss)));
 }
 
 /* ------------------------------------------------------------------ activities that move a tracker */

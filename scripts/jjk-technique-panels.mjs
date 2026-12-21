@@ -571,7 +571,7 @@ export function mainTechnique(actor) {
 }
 /** Every activity of the technique, grouped by feature in level order, with its action and CE cost. */
 export function techniqueGuide(actor, selectedItem = null, activityIds = null) {
-  const technique = mainTechnique(actor);
+  const technique = selectedItem?.flags?.[ID]?.copied ? selectedItem.flags[ID].technique : mainTechnique(actor);
   if (!technique) return "";
   const items = (selectedItem ? [selectedItem] : [...(actor.items ?? [])]).filter((i) => i.flags?.[ID]?.technique === technique && i.system?.activities?.size)
     .sort((a, b) => (Number(!!a.flags[ID].reversal) - Number(!!b.flags[ID].reversal)) || ((Number(a.flags[ID].level) || 99) - (Number(b.flags[ID].level) || 99)));
@@ -582,7 +582,7 @@ export function techniqueGuide(actor, selectedItem = null, activityIds = null) {
     if (!acts.length) return "";
     const list = acts.map((a) => {
       const ce = Number(f.ceCosts?.[a.id]) || 0;
-      const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
+      const cost = ce ? `${ce}${!f.copied && f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
       const when = ACTIVATION[a.activation?.type] ? L(...ACTIVATION[a.activation.type]) : "";
       const auto = guideAuto(a.name);
       const shown = a.name ? L(a.name, activityNameEs(a.name)) : item.name;

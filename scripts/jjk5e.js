@@ -6653,7 +6653,13 @@ async function promptRCTHealth(actor) {
       (r.energy==="reverseCE"?qol(" reverse CE"," EM inversa"):qol(" CE"," EM"))+qol(" · Pool left "," · Reserva restante ")+r.remaining+'</option>').join("");
     const summary=esc(rctSourceLabel(actor))+" · "+(rows[0].free?qol("Free action","Acción libre"):qol("Bonus action","Acción adicional"));
     const units=Number(await promptField(t("RCT.SelfHeal"),'<p>'+summary+'</p><select name="units">'+options+'</select>',"units"));
-    if (!rows.some(r=>r.units===units) || (turn?.active && rows[0].free!==(rctFreeLeft(actor)>0))) return false;
+    const quote=rows.find(r=>r.units===units);
+    if (!quote) return false;
+    const fresh=rctHealOptions(actor).find(r=>r.units===units);
+    if (!fresh || ["cost","energy","restored","remaining","free"].some(k=>fresh[k]!==quote[k])) {
+      ui.notifications.warn(qol("Healing or cost changed. Check the new preview.","Cambió la curación o el coste. Revisa la nueva vista previa."));
+      return false;
+    }
     const healed=await requestBodyTreatment(actor,"hp",units);
     if (healed===false) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
     if (healed>0) await chat(actor,"<p>"+esc(t("RCT.Restored",{name:actor.name,hp:healed}))+"</p>");
@@ -23997,7 +24003,11 @@ async function paidTechniqueState(actor, activity, usage, trackers) {
   if (!actor?.isOwner) return;
   const serial = trackers?.serializeTracker ?? queueCE;
   if (pachinkoItem(activity) && Object.hasOwn(PACHINKO_GAIN, activity.id)) {
-    await serial(actor, () => setExpectation(actor, pachinkoAdd(expectationOf(actor), activity.id)));
+    const step = PACHINKO_GAIN[activity.id];
+    if (trackers?.act && trackers?.trackersFor && actor.getFlag(MODULE_ID,"technique")==="Pachinko Fever" &&
+        trackers.trackersFor(actor).some(def => def.id==="expectation" && def.quick?.includes(step))) {
+      await trackers.act(actor, { tracker:"expectation", op:"add", arg:step });
+    } else await serial(actor, () => setExpectation(actor, pachinkoAdd(expectationOf(actor), activity.id)));
   }
   if (activity.id === CONVERGENCE_CHARGE) {
     await serial(actor, async () => {

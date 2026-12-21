@@ -202,6 +202,28 @@ module.exports = async browser => {
   await action.press("Space");
   await action.dblclick({timeout: 3000});
   assert.deepEqual(await page.evaluate(() => selections), [id, id]);
+  await page.evaluate(async()=>{
+    const tt=await import("/scripts/jjk-technique-trackers.mjs");
+    const actor={uuid:"Actor.reopen",items:[],effects:[],system:{details:{level:11}},isOwner:true,getFlag:(_,k)=>k==="technique"?"Dark and Light":undefined};
+    const item={id:"copy",name:"Test",actor,flags:{jjk5e:{copied:{uses:2,max:3},technique:"Blood Manipulation"}},system:{activities:new Map([["a",{name:"First",id:"a"}]])}};
+    actor.items.push(item);
+    actor.items.get=id=>id===item.id?item:null;
+    let live=0;
+    const Native=window.ResizeObserver;
+    try {
+      window.ResizeObserver=class { observe(){live++;} disconnect(){live--;} };
+      for(let i=0;i<100;i++){
+        const app=new EventTarget();
+        const root=app.element=document.createElement("section");
+        root.innerHTML='<menu><li><button data-action="choose" data-activity-id="a">First</button></li></menu>';
+        app.item=item;
+        tt.renderTechniqueChoice(app,root);
+        if (!root.querySelector(".jjk-choice-tools output")?.textContent.includes("2/3")) throw Error("Lost copy count");
+        app.dispatchEvent(new Event("close"));
+      }
+      if (live!==0) throw Error("Resize observers retained after close: "+live);
+    } finally { window.ResizeObserver=Native; }
+  });
   await page.setViewportSize({ width: 1030, height: 662 });
   await page.evaluate(async () => {
     Hooks.once = (event, fn) => { if (event === "ready") fn(); };

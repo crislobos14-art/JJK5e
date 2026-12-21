@@ -574,10 +574,13 @@ export function bindChoiceTools(app, wrapper, item, reset) {
       const q = mod.combatInteractionActivity?.(actor, a);
       const why = mod.trackers?.blockReason?.(actor,a) || mod.techniqueWarning?.(actor,a) ||
         (q && explain(q, q.reason === "energy" ? mod.combatInteractionState?.(actor) : null));
-      const cost = q?.cost != null ? q.cost + (q.variable ? "+" : "") + L(" CE"," EM") : "";
+      const unit = q?.energy === "reverseCE" ? L(" reverse CE"," EM inversa") : L(" CE"," EM");
+      const cost = q?.cost != null ? q.cost + (q.variable ? "+" : "") + unit : "";
       note = [cost, why || (row.button.disabled ? L("Unavailable","No disponible") : q?.advice)].filter(Boolean).join(" · ");
     } catch { /* An incomplete preview must not interrupt a native use. */ }
-    feedback.textContent = [row.label, note].filter(Boolean).join(" · ");
+    const copy = item.flags?.jjk5e?.copied;
+    const copyLeft = copy ? L("Copy uses","Usos de copia") + " " + copy.uses + "/" + copy.max : "";
+    feedback.textContent = [row.label, note, copyLeft].filter(Boolean).join(" · ");
   }
   function jump(row) {
     if (!row) return;
@@ -596,7 +599,7 @@ export function bindChoiceTools(app, wrapper, item, reset) {
   });
   star.setAttribute("aria-label",L("Toggle favorite","Cambiar favorito"));
   if (!rows.length) star.remove();
-  add(L("Guide","Guía"), () => api().trackers?.openWindow?.(actor,"guide"));
+  if (!item.flags?.jjk5e?.copied) add(L("Guide","Guía"), () => api().trackers?.openWindow?.(actor,"guide"));
   add(L("Reset size","Restaurar tamaño"),reset);
   const history = doc.createElement("details");
   const summary = doc.createElement("summary");
