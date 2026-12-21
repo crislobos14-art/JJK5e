@@ -540,6 +540,7 @@ export const NOTES_ES = Object.freeze({
   "8593ae16": "La reacción gasta la EM e inicia el temporizador (1 hora; 24 horas desde el nivel 6). Copia a mano el rasgo, acción, sentido o estadística robado del bloque de la criatura muerta: hasta tu mod. de EM habilidades por cadáver.",
   "3d1b2e45": "La acción adicional gasta la EM e inicia el temporizador de 1 hora. Copia a mano la habilidad robada de su bloque de estadísticas.",
   "80f41d14": "Hunger of the Accursed y Regurgitation ya cuestan 1 menos mientras tengas este rasgo. Efficiency, Output, Speed, Reinforcement e Instinct cambian una habilidad robada: ajusta a mano su coste, su EM o su acción.",
+  "d93a713c": "Golpe desarmado con ventaja: el ataque suma el daño de Lapse Blue (2d8 + 1d8 por EM). Aplica la atracción de Lapse Blue al impactar. Con Reversal Red, usa «Red on the fist» para su daño (4d8 con 2 EM, +2d8 por EM extra) y la salvación de FUE.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

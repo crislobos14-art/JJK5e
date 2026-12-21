@@ -89,7 +89,7 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "e9b2e65aa8",
+   "rev": "e39231aa76",
    "ceCosts": {
     "tJOonTvdpcL7UqeC": 1
    },
@@ -97,7 +97,7 @@
     "tJOonTvdpcL7UqeC": 1
    },
    "automationNotes": "Advantage on saves against frightened and charmed: apply by hand.",
-   "automation": "automated"
+   "automation": "partial"
   }
  },
  "_key": "!items!aWy3dBCN6jAKpnzU",

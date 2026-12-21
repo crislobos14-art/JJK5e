@@ -90,6 +90,35 @@
         "formula": ""
        },
        "scaling": {}
+      },
+      {
+       "number": 2,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      },
+      {
+       "number": 1,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "number": 1
+       }
       }
      ]
     }
@@ -164,6 +193,88 @@
      "requireIdentification": false,
      "requireMagic": false
     }
+   },
+   "SkirmishRedDmg01": {
+    "_id": "SkirmishRedDmg01",
+    "type": "damage",
+    "name": "Red on the fist (on hit, 2+ CE): Reversal Red damage",
+    "img": "modules/jjk5e/icons/techniques/limitless.svg",
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "On a hit with the Red-imbued unarmed strike",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, max(@abilities.wis.mod, @abilities.cha.mod) - 1)"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "concentration": false,
+     "override": true
+    },
+    "effects": [],
+    "range": {
+     "units": "touch",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "template": {},
+     "override": true,
+     "prompt": true
+    },
+    "damage": {
+     "critical": {
+      "allow": true,
+      "bonus": ""
+     },
+     "parts": [
+      {
+       "number": 4,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "number": 2
+       }
+      }
+     ]
+    },
+    "description": {
+     "chatFlavor": ""
+    },
+    "sort": -1,
+    "uses": {
+     "spent": 0,
+     "recovery": []
+    },
+    "visibility": {
+     "identifier": "",
+     "level": {
+      "min": null,
+      "max": null
+     },
+     "requireAttunement": false,
+     "requireIdentification": false,
+     "requireMagic": false
+    }
    }
   }
  },
@@ -179,14 +290,16 @@
    "forTechniques": [
     "Limitless"
    ],
-   "automationNotes": "Roll with advantage; apply the Lapse Blue pull from Lapse Blue on a hit.",
+   "automationNotes": "Unarmed strike with advantage: the attack adds the Lapse Blue damage (2d8 + 1d8 per CE). Apply the Lapse Blue pull from Lapse Blue on a hit. With Reversal Red, use \"Red on the fist\" for its damage (4d8 at 2 CE, +2d8 per extra CE) and the STR save.",
    "automation": "partial",
-   "rev": "ab419141f7",
+   "rev": "e86014fafa",
    "ceCosts": {
-    "uOweOCwhKYX1KgkR": 1
+    "uOweOCwhKYX1KgkR": 1,
+    "SkirmishRedDmg01": 2
    },
    "ceSteps": {
-    "uOweOCwhKYX1KgkR": 1
+    "uOweOCwhKYX1KgkR": 1,
+    "SkirmishRedDmg01": 1
    }
   }
  },

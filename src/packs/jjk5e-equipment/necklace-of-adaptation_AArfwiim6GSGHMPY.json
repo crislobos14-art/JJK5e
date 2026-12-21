@@ -55,9 +55,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "a6c259946b",
+   "rev": "869ee228fd",
    "automationNotes": "Breathe in any environment; advantage on saves to avoid or end Poisoned: apply by hand.",
-   "automation": "automated"
+   "automation": "partial"
   }
  },
  "_key": "!items!AArfwiim6GSGHMPY"

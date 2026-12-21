@@ -84,8 +84,8 @@
     "Rot"
    ],
    "automationNotes": "Apply it once per qualifying failed save; it stacks up to 3 effects.",
-   "automation": "automated",
-   "rev": "9356b8ac5c"
+   "automation": "partial",
+   "rev": "3850755f0f"
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

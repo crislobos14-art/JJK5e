@@ -6,13 +6,14 @@ import { automationNote } from "../scripts/jjk5e-technique-notes.mjs";
 
 const docs = pack => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${pack}.json`, import.meta.url), "utf8")).documents;
 const all = ["techniques", "feats", "class-features"].flatMap(docs);
+const withGear = [...all, ...docs("equipment")];
 
 // Una nota que deja una parte a mano contradice «automated». Las excepciones son correcciones opcionales o casos límite.
-const HAND = /not automatic|at the table|track (?:it|them|the)|manually|by hand|resolve (?:it|them|other|the rest) at|not automated|stays? (?:manual|with the GM)|(?:is|are|remains?) manual|the GM (?:decides|resolves|adjudicates|judges|rules|applies|places|moves)|GM resolves|adjudicate|\(GM\)|GM[- ](?:applies|ruled|handles|chooses|confirms|decides|removes|tracks)|(?:applied|handled|decided|ruled|tracked|confirmed) by the GM|for the GM to|adjust (?:the|if|it)|add the rest|edit your|to your inventory|tracked by the player|drag (?:the|its)\b[^.]{0,40}\bactor|edit (?:the|your) \w+|change the activation|replace (?:it |them )?with your|GM reveals|lower the crit|use your weapon's|Build the \w+ as|re-roll (?:the )?damage as|mark the area|Enter the \w+'s damage|Also roll your|enter the dead's|Control its token|changing its activation|\(enter them\)|— multiply|enter its HP|Copy the (?:past )?stolen/i;
+const HAND = /not automatic|at the table|track (?:it|them|the)|manually|by hand|resolve (?:it|them|other|the rest) at|not automated|stays? (?:manual|with the GM)|(?:is|are|remains?) manual|the GM (?:decides|resolves|adjudicates|judges|rules|applies|places|moves)|GM resolves|adjudicate|\(GM\)|GM[- ](?:applies|ruled|handles|chooses|confirms|decides|removes|tracks)|(?:applied|handled|decided|ruled|tracked|confirmed) by the GM|for the GM to|adjust (?:the|if|it)|add the rest|edit your|to your inventory|tracked by the player|drag (?:the|its)\b[^.]{0,40}\bactor|edit (?:the|your) \w+|change the activation|replace (?:it |them )?with your|GM reveals|lower the crit|use your weapon's|Build the \w+ as|re-roll (?:the )?damage as|mark the area|Enter the \w+'s damage|Also roll your|enter the dead's|Control its token|changing its activation|\(enter them\)|— multiply|enter its HP|Copy the (?:past )?stolen|add it on the roll|add your CE modifier to the damage|remove the \+5|Add the creature's|then apply the outcome|Apply it once per|subtract it from|roll the attack as/i;
 const OPTIONAL_HAND = new Set(["Prayer", "Marcado", "Tough", "Irradiated Light"]);
 
 test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () => {
-  const wrong = all.filter(d => d.flags?.jjk5e?.automation === "automated" && !OPTIONAL_HAND.has(d.name) &&
+  const wrong = withGear.filter(d => d.flags?.jjk5e?.automation === "automated" && !OPTIONAL_HAND.has(d.name) &&
     HAND.test(d.flags.jjk5e.automationNotes ?? "")).map(d => d.name);
   assert.deepEqual(wrong, []);
 });

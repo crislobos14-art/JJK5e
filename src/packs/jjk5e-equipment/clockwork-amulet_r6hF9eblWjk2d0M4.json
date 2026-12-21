@@ -84,9 +84,9 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "c1216efc8f",
+   "rev": "9e71416be9",
    "automationNotes": "Use it, then roll the attack as a 10 on the d20.",
-   "automation": "automated"
+   "automation": "partial"
   }
  },
  "_key": "!items!r6hF9eblWjk2d0M4"

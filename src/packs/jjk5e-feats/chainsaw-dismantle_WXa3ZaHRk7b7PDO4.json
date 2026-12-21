@@ -148,8 +148,8 @@
     ]
    },
    "automationNotes": "Reaction (11th): roll Dismantle for the CE spent and subtract it from the damage; 0 = nullified.",
-   "automation": "automated",
-   "rev": "e430bc1ac6",
+   "automation": "partial",
+   "rev": "e7f66f9031",
    "activityLevel": {
     "XTgNgezPZBAD98dt": 11
    }
