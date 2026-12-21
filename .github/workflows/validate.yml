@@ -68,6 +68,10 @@ jobs:
           npm install --no-save @foundryvtt/foundryvtt-cli
           node tools/build-packs.mjs
           test -d packs/jjk5e-feats
+      - name: Package the module and check every file the manifest needs (3.22)
+        run: |
+          zip -r -q module.zip module.json LICENSE.txt README.md CHANGELOG.md scripts styles templates lang data icons fonts packs sounds effects textures
+          python3 tools/check-package.py module.zip
   table-sizes:
     # Technique tables at every panel and pop-up size and text scale (tools/ui-qa/technique-sizes.cjs).
     runs-on: ubuntu-latest
