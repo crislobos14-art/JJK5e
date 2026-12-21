@@ -109,6 +109,7 @@ export const TRACKERS = {
   ],
   "Pachinko Fever": [{
     id: "expectation", kind: "count", label: ["Expectation %", "Expectativa %"], max: () => 190, requires: /Idle Death Gamble/i, panel: "pachinko",
+    quick: [-10, 10, 25, 50], unit: "%",
     derived: (n) => [L(`Bet and multiplier +${Math.min(19, Math.floor(n / 10))}`, `Apuesta y multiplicador +${Math.min(19, Math.floor(n / 10))}`)],
     hint: ["Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 % (added automatically). Spent by the multiplier roll.",
       "Bolas verdes +10 %, Vara roja +25 %, Puerta del tren dorado +50 % (se suman solas). La tirada de multiplicador la gasta."]
@@ -371,6 +372,12 @@ function healVocalCords(actor, updates, healed, { rct = false } = {}) {
 const btn = (op, def, icon, label, extra = "") => `<button type="button" data-action="techTracker" data-tracker="${def.id}" data-op="${op}" ${extra}
   aria-label="${esc(label)}" data-tooltip="${esc(label)}"><i class="fas ${icon}" aria-hidden="true"></i></button>`;
 
+/** 3.19: labelled steps for counters that move in jumps (Expectation: −10, +10, +25, +50). */
+function quickSteps(def) {
+  return (def.quick ?? []).map((n) => `<button type="button" class="jjk-tt-step" data-action="techTracker" data-tracker="${def.id}" data-op="add" data-arg="${n}"
+    aria-label="${esc((n > 0 ? "+" : "") + n + (def.unit ?? ""))}">${n > 0 ? "+" : "−"}${Math.abs(n)}${esc(def.unit ?? "")}</button>`).join("");
+}
+
 function trackerBody(actor, def, opts = {}) {
   if (def.id === "charges" && amberUsesTargetCharges(actor)) {
     const rows = liveCharges(actor);
@@ -406,7 +413,7 @@ function trackerBody(actor, def, opts = {}) {
         ${def.perUse ? `<span class="jjk-tt-sub">${esc(L(`up to ${def.perUse(st.s)} per attack`, `hasta ${def.perUse(st.s)} por ataque`))}</span>` : ""}
         ${def.toggle ? `<span class="jjk-chip ${st.active ? "on gold" : ""}">${st.active ? L("Active", "Activo") : L("Inactive", "Inactivo")}</span>` : ""}</div>
       ${owner ? `<div class="jjk-tt-ops">${def.toggle ? btn("toggle", def, st.active ? "fa-stop" : "fa-play", st.active ? L("End", "Terminar") : L("Start", "Empezar")) : ""}
-        ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}
+        ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${quickSteps(def)}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}
         ${def.panel && !opts.popup && !opts.resourcesOnly ? btn("window", def, "fa-up-right-from-square", L("Open the table", "Abrir la tabla")) : ""}</div>` : ""}${extra}${opts.resourcesOnly ? "" : panelExtra(actor, def, st)}`;
   }
   if (def.kind === "stars") {
@@ -657,7 +664,8 @@ function trackerWindowClass() {
   TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { classes: ["jjk5e-ui", "jjk5e-tracker-window"], window: { icon: "fas fa-dice-d20", resizable: true },
       position: { width: 460, height: "auto" },
-      actions: { techTracker: async function (event, target) {
+      actions: { jjkMinimize: function () { return this.minimized ? this.maximize() : this.minimize(); },
+        techTracker: async function (event, target) {
         if (target.tagName === "SUMMARY") event?.preventDefault?.();
         if (target.disabled) return;
         target.disabled = true;
@@ -685,6 +693,16 @@ function trackerWindowClass() {
       if (VIEWS[this.trackerId]) return `${this.actor?.name ?? ""} — ${viewTitle(this.actor, this.trackerId)}`;
       const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
       return `${this.actor?.name ?? ""} — ${def ? L(...def.label) : "JJK 5e"}`;
+    }
+    // 3.17.1: a visible minimise button beside the close button (double-clicking the title still works).
+    async _renderFrame(options) {
+      const frame = await super._renderFrame(options);
+      const close = frame?.querySelector?.('.window-header [data-action="close"]');
+      if (close && !frame.querySelector('[data-action="jjkMinimize"]')) {
+        const label = L("Minimize", "Minimizar");
+        close.insertAdjacentHTML("beforebegin", `<button type="button" class="header-control icon fa-solid fa-window-minimize" data-action="jjkMinimize" data-tooltip="${esc(label)}" aria-label="${esc(label)}"></button>`);
+      }
+      return frame;
     }
     async _renderHTML() { return trackerWindowBody(this.actor, this.trackerId); }
     _replaceHTML(result, content) { restoreGuide(this,content); content.innerHTML = result; bindTrackerSearch(this, content); }
@@ -781,7 +799,15 @@ export function choiceTable(item) {
   if (flags.reversal) return techniqueGuide(actor, item);
   const extra = trackersFor(actor).filter(def => def.panel)
     .map(def => panelExtra(actor, def, readState(actor, def))).join("");
-  return extra || techniquePanel(actor) || techniqueGuide(actor, item);
+  return choiceCounters(actor) + (extra || techniquePanel(actor) || techniqueGuide(actor, item));
+}
+
+/** 3.19: the technique's own counters (Expectation, Jin charges, Miracles…) at the top of the selector, with working buttons. */
+export function choiceCounters(actor) {
+  const defs = trackersFor(actor);
+  if (!defs.length) return "";
+  return `<div class="jjk-choice-counters">${defs.map((def) => `<section class="jjk-tt jjk-choice-counter" data-tracker="${def.id}">
+    <h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def, { resourcesOnly: true, popup: true })}</section>`).join("")}</div>`;
 }
 
 // Single-activity and passive items bypass ActivityChoiceDialog entirely.
@@ -818,7 +844,7 @@ export function addTechniqueTableButtons(app, element) {
   }
 }
 
-export function renderTechniqueChoice(app, element) {
+export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
   const menu = element?.querySelector?.("menu:has(button[data-activity-id])");
   if (!menu || menu.previousElementSibling?.classList.contains("jjk-activity-table")) return;
   const choices = new Map(Array.from(menu.querySelectorAll("button[data-activity-id]:enabled"))
@@ -835,6 +861,11 @@ export function renderTechniqueChoice(app, element) {
   const missing = new Set([...choices.keys()].filter(id => !linked.has(id)));
   if (missing.size) wrapper.firstElementChild.insertAdjacentHTML("beforeend", techniqueGuide(app.item.actor, app.item, missing));
   const covered = new Set();
+  const live = new Set(wrapper.querySelectorAll('.jjk-choice-counters [data-action="techTracker"]'));
+  for (const control of live) {
+    control.removeAttribute("data-action");
+    control.classList.add("jjk-choice-live");
+  }
   for (const control of wrapper.querySelectorAll('[data-action="techTracker"]')) {
     const { op, arg } = control.dataset;
     control.removeAttribute("data-action");
@@ -859,12 +890,20 @@ export function renderTechniqueChoice(app, element) {
   for (const group of wrapper.querySelectorAll(".jjk-tt-uses:empty")) {
     (group.closest("details") ?? group).remove();
   }
-  if (!covered.size && !wrapper.querySelector("table")) return;
-  const first = wrapper.querySelector("details.jjk-tt-ref:has(table)");
-  if (first) first.open = true;
-  for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
+  if (!covered.size && !live.size && !wrapper.querySelector("table")) return;
   const item = app.item, actor = item.actor, tech = mainTechnique(actor);
-  wrapper.addEventListener("click", event => {
+  tidyChoice(wrapper, actor);
+  wrapper.addEventListener("click", async event => {
+    const counter = event.target.closest?.("button.jjk-choice-live");
+    if (counter) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (counter.disabled || !actor.isOwner || mainTechnique(actor) !== tech) return;
+      counter.disabled = true;
+      try { await act(actor, { ...counter.dataset }); } finally { counter.disabled = false; }
+      refreshChoice(app, element, menu);
+      return;
+    }
     const button = event.target.closest?.("button[data-activity-id]");
     if (!button) return;
     const activity = item.system.activities.get(button.dataset.activityId);
@@ -876,12 +915,85 @@ export function renderTechniqueChoice(app, element) {
   }, true);
   menu.before(wrapper);
   // Keep unrepresented options, including additional activities from other modules.
-  for (const id of covered) choices.get(id).closest("li")?.remove();
+  // Covered options leave the menu but are kept, so the selector can be rebuilt after a counter changes.
+  menu.jjkCovered = [...(menu.jjkCovered ?? []), ...[...covered].map(id => choices.get(id).closest("li")).filter(Boolean)];
+  for (const li of menu.jjkCovered) li.remove();
   if (!menu.querySelector("button")) menu.style.display = "none";
   // Detached sheets have their own viewport. Never expand past its edges.
+  // 3.18: the user can resize the selector; it reopens at the size they left it.
+  if (keepSize) return;
   const view = menu.ownerDocument.defaultView;
-  const width = Math.min(650, Math.max(1, view.innerWidth - 24));
-  app.setPosition?.({ width, height: "auto", left: (view.innerWidth - width) / 2 });
+  const saved = viewPrefs().windows?.choice ?? {};
+  const width = Math.min(Number(saved.width) || 560, Math.max(1, view.innerWidth - 24));
+  const height = Number(saved.height) ? Math.min(Number(saved.height), Math.max(1, view.innerHeight - 16)) : "auto";
+  app.setPosition?.({ width, height, left: (view.innerWidth - width) / 2 });
+  resizableChoice(app);
+}
+
+/** Rebuilds the table after a counter changed (the new value changes the odds and the buttons). */
+function refreshChoice(app, element, menu) {
+  const box = element?.querySelector?.(".window-content");
+  const top = box?.scrollTop ?? 0;
+  element.querySelector(".jjk-activity-table")?.remove();
+  for (const li of menu.jjkCovered ?? []) menu.append(li);
+  menu.jjkCovered = [];
+  menu.style.display = "";
+  renderTechniqueChoice(app, element, { keepSize: true });
+  if (box) box.scrollTop = top;
+}
+
+/** 3.18: fewer things open at once. Actions stay visible; reference tables and automatic effects fold away. */
+function tidyChoice(wrapper, actor) {
+  const doc = wrapper.ownerDocument;
+  for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
+  // Reference tables open as the user last left them (shared with the panel and the pop-up tables).
+  for (const details of wrapper.querySelectorAll("details.jjk-tt-ref")) {
+    if (details.querySelector("button[data-activity-id]")) continue;
+    const key = details.querySelector(":scope > summary")?.dataset.arg;
+    if (!key?.startsWith("ref:")) continue;
+    details.open = isOpen(viewPrefs(), key);
+    details.addEventListener("toggle", () => {
+      if (details.open !== isOpen(viewPrefs(), key)) act(actor, { tracker: "view", op: "fold", arg: key }).catch(() => null);
+    });
+  }
+  // Effects that apply on their own are listed once, folded, at the end.
+  const autos = [...wrapper.querySelectorAll(".jjk-tt-guide li:has(> button.is-auto)")];
+  if (autos.length) {
+    const fold = doc.createElement("details");
+    fold.className = "jjk-tt-ref jjk-choice-auto";
+    fold.innerHTML = `<summary><span>${esc(L("Applied for you", "Se aplican solos"))}</span><span class="jjk-tt-count">${autos.length}</span></summary><p class="jjk-tt-ref-note">${esc(L("The module rolls or applies these when the technique calls for them. You don't need to pick them.", "El módulo los tira o aplica cuando la técnica lo pide. No hace falta elegirlos."))}</p><ul class="jjk-tt-guide jjk-choice-auto-list"></ul>`;
+    const list = fold.querySelector("ul");
+    for (const li of autos) {
+      const owner = li.closest(".jjk-tt-guide-item")?.querySelector(":scope > strong")?.textContent;
+      const button = li.querySelector("button");
+      if (owner && button && !button.title.includes(owner)) button.title = `${owner} · ${button.title}`;
+      list.append(li);
+    }
+    for (const item of wrapper.querySelectorAll(".jjk-tt-guide-item")) if (!item.querySelector("li")) item.remove();
+    for (const guide of wrapper.querySelectorAll(".jjk-tt-guide:not(.jjk-choice-auto-list)")) if (!guide.querySelector("li")) guide.remove();
+    wrapper.firstElementChild.append(fold);
+  }
+  const hint = doc.createElement("p");
+  hint.className = "jjk-choice-hint";
+  hint.textContent = L("Pick an action to use it. Hover over it to see its details.", "Elige una acción para usarla. Pasa el ratón por encima para ver sus detalles.");
+  wrapper.prepend(hint);
+}
+
+/** Corner grip on the selector window; its size is remembered like the pop-up tables. */
+function resizableChoice(app) {
+  const el = app.element;
+  if (!el?.classList || el.classList.contains("jjk-choice-resizable")) return;
+  el.classList.add("jjk-choice-resizable");
+  const View = el.ownerDocument?.defaultView;
+  if (!View?.ResizeObserver) return;
+  let first = true;
+  const observer = new View.ResizeObserver(([entry]) => {
+    if (first) { first = false; return; }
+    if (!el.isConnected) { observer.disconnect(); return; }
+    const box = entry.target.getBoundingClientRect();
+    if (box.width > 0 && box.height > 0) rememberWindow("choice", { width: box.width, height: box.height });
+  });
+  observer.observe(el);
 }
 
 export function panelSection(actor, { resourcesOnly = false } = {}) {

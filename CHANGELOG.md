@@ -1,4 +1,26 @@
 # Changelog
+## 3.19.0 - Contadores de técnica en el selector
+
+- Las 22 técnicas con contadores propios los muestran arriba del selector, con botones que funcionan: Expectativa y puntos de fiebre (Pachinko Fever), cargas de Jin (Fa Jin), Milagros, cuervos, clavos, estrellas, núcleos y los demás. Al cambiar un contador, la tabla se vuelve a calcular sin cerrar la ventana.
+- Pachinko Fever: pasos rápidos de expectativa (−10, +10, +25 y +50 %), que actualizan al momento la probabilidad de la apuesta y del jackpot. Con un evento activo aparece el botón «Jackpot: tirar 3dN» con los dados de ese evento.
+- Los pasos rápidos también aparecen en el panel JJK y en las ventanas de tabla.
+- Prueba en Foundry en vivo pendiente.
+
+## 3.18.0 - Selector de técnicas más claro
+
+- Una línea al principio explica cómo usarlo: elige una acción y pasa el ratón por encima para ver sus detalles.
+- Las tablas de consulta abren plegadas y recuerdan cómo las dejaste, igual que en el panel y en las ventanas de tabla.
+- Los efectos que el módulo tira o aplica solo se agrupan al final en «Se aplican solos», plegado.
+- Las filas de una tabla que se pueden usar parecen botones (▶).
+- La ventana se puede redimensionar desde la esquina y vuelve a abrirse con el tamaño que le diste.
+- Incluye el botón de minimizar de las ventanas de tabla (3.17.1).
+- Prueba en Foundry en vivo pendiente.
+
+## 3.17.1 - Botón de minimizar en las tablas
+
+- La ventana de la tabla de técnica tiene un botón de minimizar junto al de cerrar. Al pulsarlo otra vez, la ventana vuelve a abrirse. El doble clic en el título sigue funcionando.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.17.0 - Tablas en las técnicas inversas
 
 - Al elegir una actividad de una técnica inversa (Dark Fog y las demás), el selector de D&D5e muestra la tabla de sus usos, igual que en la técnica innata.

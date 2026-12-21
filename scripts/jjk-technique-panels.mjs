@@ -124,6 +124,8 @@ function useBtn(actor, def, id, icon, label, { disabled = false, hint = "" } = {
   return `<button type="button" class="jjk-tt-use" data-action="techTracker" data-tracker="${def.id}" data-op="use" data-arg="${esc(id)}"
     ${disabled ? "disabled" : ""} data-tooltip="${esc(hint || label)}"><i class="fas ${icon}" aria-hidden="true"></i> ${esc(label)}</button>`;
 }
+/** 3.19: jackpot dice of each event (the activity that rolls 3dN). */
+const PACHINKO_JACKPOT = { 12: "SJauT0beJfqGoXwS", 10: "JfyV0rpkejrL2IBd", 8: "lXMK1RskNkp5PhpW", 6: "3kdkGNbt0P3vooG1" };
 const PACHINKO_EVENT_NAME = { transport: "Transport Gate", seat: "Seat Argument", squeeze: "Tight Squeeze", lastTrain: "Last Train" };
 const PACHINKO_ATTACKS = [["TXwXx9fXzICCIwJX", "fa-circle", ["Green Balls · 1 CE · +10 %", "Bolas verdes · 1 EM · +10 %"]],
   ["2YBYxZ5VY36SuFOh", "fa-grip-lines-vertical", ["Red Rod · 3 CE · +25 %", "Vara roja · 3 EM · +25 %"]],
@@ -180,7 +182,9 @@ function pachinkoPanel(actor, def, st) {
     ...PACHINKO_ATTACKS.map(([id, icon, label]) => useBtn(actor, def, id, icon, L(...label))),
     useBtn(actor, def, PACHINKO_BET, "fa-dice-d20", L(`Bet: d20 + ${bonus}`, `Apostar: d20 + ${bonus}`), { disabled: !!event }),
     [...PACHINKO_MULTIPLIER].map((id) => useBtn(actor, def, id, "fa-xmark", L("Multiplier", "Multiplicador"),
-      { disabled: !event, hint: L(`d20 + ${bonus} when the event ends. The jackpot dice are re-rolled for you.`, `d20 + ${bonus} al terminar el evento. Los dados del jackpot se repiten solos.`) })).find(Boolean) ?? ""]);
+      { disabled: !event, hint: L(`d20 + ${bonus} when the event ends. The jackpot dice are re-rolled for you.`, `d20 + ${bonus} al terminar el evento. Los dados del jackpot se repiten solos.`) })).find(Boolean) ?? "",
+    event && PACHINKO_JACKPOT[event.die] ? useBtn(actor, def, PACHINKO_JACKPOT[event.die], "fa-crown", L(`Jackpot: roll 3d${event.die}`, `Jackpot: tirar 3d${event.die}`),
+      { hint: L(`Roll the jackpot dice of ${eventName} now. Three equal dice are a jackpot.`, `Tira ahora los dados del jackpot de ${eventName}. Tres dados iguales son jackpot.`) }) : ""]);
   return `<div class="jjk-tt-panel jjk-tt-pachinko">${head}${now}${ops}
     ${table(L(`Bet odds: d20 + ${bonus}${advantage(keep.bet)}`, `Probabilidad de la apuesta: d20 + ${bonus}${advantage(keep.bet)}`),
       [L("Roll", "Tirada"), L("Event", "Evento"), L("Dice", "Dados"), L("Chance", "Prob."), L("Jackpot", "Jackpot")], events)}
