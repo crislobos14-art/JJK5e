@@ -121,3 +121,19 @@ test("Losing Support levels keeps a previous awakening and disables class-only t
   assert.equal(api.rctHealPerCE(actor),10);
   assert.equal(actor.items.find(i=>i.name==="Reverse Cursed Technique").effects.find(()=>true).disabled,true);
 });
+
+test("concurrent RCT self heals re-read missing HP and never over-heal", async()=>{
+  const {actor,api,pool,env}=await setup(10,false);
+  env.game.modules.get("midi-qol").active=false;
+  const act={id:"BGwzqb2aPck3yZ7U",item:pool,actor,type:"heal",target:{affects:{type:"self"}}};
+  actor.system.attributes.hp.value=110;
+  const heals=[];
+  actor.applyDamage=async ([part])=>{
+    heals.push(part.value);
+    await new Promise(resolve=>setTimeout(resolve,3));
+    actor.system.attributes.hp.value+=part.value;
+  };
+  await Promise.all([api.finishRCTHealth(actor,act,{}),api.finishRCTHealth(actor,act,{}),api.finishRCTHealth(actor,act,{consume:false})]);
+  assert.deepEqual(heals,[30,10]);
+  assert.equal(actor.system.attributes.hp.value,150);
+});

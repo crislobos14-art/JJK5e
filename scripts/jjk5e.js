@@ -2691,9 +2691,6 @@ function registerActivityHooks() {
     if (activity.id==="RTkzKBIlRPkP4yDy" && actor?.isOwner && item?.flags?.jjk5e?.technique==="Mythical Beast Amber" && reactionTurnKey()) {
       await actor.setFlag(MODULE_ID,"electricEnergyTurn",reactionTurnKey()).catch(err=>reportError("Electric Energy",err));
     }
-    trackers?.rememberUse?.(activity);
-    try { await trackers?.onActivityUsed?.(activity, usageConfig); }
-    catch (err) { reportError("paid technique trackers", err); }
     if (actor?.isOwner && [VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity.id)) {
       await updateVolcanoes(actor, activity, usageConfig).catch(err => reportError("volcanoes", err));
     }
@@ -2717,6 +2714,11 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Transfig.FusionStopped"));
       return;
     }
+    trackers?.rememberUse?.(activity);
+    try {
+      await trackers?.onActivityUsed?.(activity, usageConfig);
+      await paidTechniqueState(actor, activity, usageConfig, trackers);
+    } catch (err) { reportError("paid technique trackers", err); }
     if (transactional && vocalStrain) await queueCE(actor, () => vocalStrain(cePostCost(activity, usageConfig, results?.message)));
     if (quantity) {
       const selected = CLONE_SELECTIONS.get(usageConfig);
@@ -4844,7 +4846,10 @@ async function finishDomain(actor, openingId, incomplete) {
 }
 async function finishDomainNow(actor, openingId, incomplete) {
   const state = getDomain(actor);
+  if (state?.openingId && openingId && state.openingId !== openingId) return;
   await domainClosed(actor);
+  const current = getDomain(actor);
+  if (current?.open && current.openingId !== state?.openingId) return;
   if (openingId && actor.getFlag(MODULE_ID, "lastDomainBurnout") === openingId) return;
   if (openingId) await actor.setFlag(MODULE_ID, "lastDomainBurnout", openingId);
   // Deadly Sentencing: convicting with Confiscation or Death Penalty spares the judge Technique Burnout.
@@ -9044,6 +9049,19 @@ Hooks.once("init", () => {
     techniqueVolcanoes: volcanoesLeft,
     techniqueClaws: actor => ({used:clawCount237(actor),max:clawLimit237(actor),manifested:hasManifestedSpirit(actor)}),
     techniqueWarning: (actor, act) => {
+      if (partialClaw237(act)) {
+        if (hasManifestedSpirit(actor)) return qol("Spirit already manifested","El espíritu ya está manifestado");
+        if (clawCount237(actor) >= clawLimit237(actor)) return qol("No claw attacks left this turn","Sin ataques de garra disponibles este turno");
+      }
+      if (act.type === "summon" && act.item.flags.jjk5e.technique === "Ten Shadows") {
+        const reason = tenShadowsCapacityReason(actor, act);
+        if (reason) return t(reason);
+      }
+      if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id))
+        return qol("Learn this blood technique first","Primero debes aprender esta técnica de sangre");
+      if (act.item.flags.jjk5e.copied) return copyRefusal(actor,act,{}) || "";
+      const need = effectGateRefusal(act);
+      if (need) return need;
       if (act.item.flags.jjk5e.domainActivity === act.id ? inBurnout(actor) : burnoutBlocks(actor, act.item)) return t("Notify.Burnout");
       if (actor.type === "character" && act.item.flags.jjk5e.reversal && !reversalRequirements(actor,act.item)) return t("Reversal.Requirements");
       return "";
@@ -13192,11 +13210,7 @@ Hooks.once("ready", () => {
   });
   Hooks.on("dnd5e.preRollFormulaV2", (config) => { try { infinityRoll237(config); pachinkoPreRoll(config); } catch (err) { reportError("pachinko", err); } });
   Hooks.on("dnd5e.rollFormulaV2", (rolls, data) => { pachinkoAfterRoll(rolls, data?.subject).catch((err) => reportError("pachinko", err)); });
-  onHook("dnd5e.postUseActivity", (activity) => {
-    if (!pachinkoItem(activity) || !(activity.id in PACHINKO_GAIN)) return;
-    const actor = activity.actor ?? activity.item?.actor;
-    if (actor?.isOwner) setExpectation(actor, pachinkoAdd(expectationOf(actor), activity.id)).catch((err) => reportError("pachinko", err));
-  });
+
   onHook("updateActor", (actor, changes, options) => {
     if (options?.jjk5eJackpotFloor && actor.isOwner && game.user.id === options?.jjk5eJackpotUser) feverPoint(actor).catch((err) => reportError("the fever", err));
   });
@@ -23417,7 +23431,8 @@ async function spendMimicryUse(actor, itemId, message, usedItem) {
   return queueCE(actor, async () => {
     const embedded = actor.items.get(itemId);
     const copy = embedded?.flags?.[MODULE_ID]?.copied;
-    if (!copy) return;
+    if (!copy || !(Number(copy.uses) > 0)) return;
+    if (usedItem?.flags?.jjk5e?.copied?.at != null && copy.at !== usedItem.flags.jjk5e.copied.at) return;
     const left = Number(copy.uses) - 1;
     if (!(left > 0)) {
       if (typeof message?.update === "function") {
@@ -23976,15 +23991,28 @@ function convergenceTarget(activity) {
   return f?.technique === "Blood Manipulation" && !f.reversal && activity?.activation?.type === "action" &&
     ["attack", "save", "damage"].includes(activity.type);
 }
-onHook("dnd5e.postUseActivity", (activity) => {
-  const actor = activity?.actor ?? activity?.item?.actor;
-  if (activity?.id !== CONVERGENCE_CHARGE || !actor?.isOwner) return;
-  // Charging again before spending it is "an additional turn" of charging: the benefits apply twice.
-  const n = Math.min(2, convergenceCharges(actor) + 1);
-  actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now() })
-    .then(() => chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`))
-    .catch((err) => reportError("convergence", err));
-});
+// Only after the central use receipt has been claimed and payment succeeded.
+async function paidTechniqueState(actor, activity, usage, trackers) {
+  if (!actor?.isOwner) return;
+  const serial = trackers?.serializeTracker ?? queueCE;
+  if (pachinkoItem(activity) && Object.hasOwn(PACHINKO_GAIN, activity.id)) {
+    await serial(actor, () => setExpectation(actor, pachinkoAdd(expectationOf(actor), activity.id)));
+  }
+  if (activity.id === CONVERGENCE_CHARGE) {
+    await serial(actor, async () => {
+      const n = Math.min(2, convergenceCharges(actor) + 1);
+      await actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now() });
+      await chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`);
+    });
+  } else if (usage?.jjk5eConverged && convergenceTarget(activity)) {
+    await serial(actor, async () => {
+      const current = actor.getFlag(MODULE_ID, "convergence");
+      if (!current || current.at !== usage.jjk5eConvergenceStamp) return;
+      await actor.unsetFlag(MODULE_ID,"convergence");
+      for (const e of actor.effects.filter(x => x.flags?.[MODULE_ID]?.convergence)) await safeDelete(e);
+    });
+  }
+}
 onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
   try {
     const actor = activity?.actor ?? activity?.item?.actor;
@@ -23999,17 +24027,13 @@ onHook("dnd5e.preUseActivity", (activity, usageConfig) => {
     // "You cannot use both methods of Convergence on the same technique": no extra CE on a charged use.
     if (activity.consumption?.scaling?.allowed) changes["consumption.scaling.allowed"] = false;
     updateOutputActivity(actor, activity, changes);
-    if (usageConfig) usageConfig.jjk5eConverged = n;
+    if (usageConfig) {
+      usageConfig.jjk5eConverged = n;
+      usageConfig.jjk5eConvergenceStamp = actor.getFlag(MODULE_ID,"convergence")?.at;
+    }
   } catch (err) { reportError("convergence", err); }
 });
-onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
-  const actor = activity?.actor ?? activity?.item?.actor;
-  if (!usageConfig?.jjk5eConverged || !actor?.isOwner) return;
-  (async () => {
-    await actor.unsetFlag(MODULE_ID, "convergence");
-    for (const e of actor.effects.filter((x) => x.flags?.[MODULE_ID]?.convergence)) await safeDelete(e);
-  })().catch((err) => reportError("convergence", err));
-});
+
 
 function sizeForLevel(steps, actor) {
   const level = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
@@ -24114,7 +24138,7 @@ function effectGateRefusal(activity) {
   const templateName=construct && actor.items?.find(i=>i.flags?.jjk5e?.technique==="Dark and Light" &&
     i.effects?.get?.("sPeGpWAiD6mGsa6M"))?.effects.get("sPeGpWAiD6mGsa6M")?.name;
   if (construct && !live.has("Light Construct") && !(templateName && live.has(templateName)) && !actor.effects.some(e=>liveWard(e) &&
-      (e.flags?.core?.sourceId?.endsWith?.(".ActiveEffect.sPeGpWAiD6mGsa6M") || e._stats?.compendiumSource?.endsWith?.(".ActiveEffect.sPeGpWAiD6mGsa6M")))) {
+      (e.origin?.endsWith?.(".ActiveEffect.sPeGpWAiD6mGsa6M") || e.flags?.core?.sourceId?.endsWith?.(".ActiveEffect.sPeGpWAiD6mGsa6M") || e._stats?.compendiumSource?.endsWith?.(".ActiveEffect.sPeGpWAiD6mGsa6M")))) {
     return qol("Form a Light Construct first","Primero forma un constructo de luz");
   }
   const need = f.needsEffect;

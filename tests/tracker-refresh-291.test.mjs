@@ -127,3 +127,35 @@ test("the JJK panel keeps counters and the native selector owns technique tables
   }
   assert.equal(t.choiceTable({actor:all[0]}), "");
 });
+
+test("tracker clicks read the result of the prior write, recover after failure and reject stale permissions",async()=>{
+  let value=0, writes=0, fail=true;
+  const actor={...all[0],uuid:"Actor.counter",items:[{name:"Idle Death Gamble"}],
+    getFlag:(_,k)=>k==="technique"?"Pachinko Fever":{expectation:{value}},
+    async update(changes){
+      await new Promise(resolve=>setTimeout(resolve,2));
+      if (fail) { fail=false; throw Error("rejected"); }
+      writes++;
+      value=changes["flags.jjk5e.techTrackers.expectation"].value;
+    }};
+  const add=arg=>t.act(actor,{tracker:"expectation",op:"add",arg});
+  const results=await Promise.allSettled([add(10),add(25),add(50)]);
+  assert.equal(results[0].status,"rejected");
+  assert.equal(value,75);
+  const old=game.user, gm={id:"gm",isGM:true,active:true};
+  const oldResolve=globalThis.fromUuid;
+  try {
+    game.user=gm; game.users.activeGM=gm;
+    const user={id:"u1",active:true};
+    actor.testUserPermission=u=>u===user;
+    globalThis.fromUuid=async()=>actor;
+    const msg={actorUuid:actor.uuid,tech:"Pachinko Fever",tracker:"expectation",id:"1234567890abcdef",op:"add",arg:10};
+    const send=(id,arg=10,u=user)=>t.handleCounterStep({...msg,id,arg},{user:u});
+    await Promise.all([send(msg.id),send(msg.id),send("1234567890abcdff",25)]);
+    assert.equal(value,110);
+    assert.equal(writes,4);
+    assert.equal(await send("1234567890abcdfe",999),false);
+    assert.equal(await send("1234567890abcdfd",10,{id:"other",active:true}),false);
+    assert.equal(writes,4);
+  } finally { game.user=old; delete game.users.activeGM; globalThis.fromUuid=oldResolve; }
+});
