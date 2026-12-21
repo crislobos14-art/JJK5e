@@ -208,3 +208,12 @@ test("reopening a clipped scene with the right two layers does not restart the d
   await fx.syncDomainFloor(zone,false,{keep:true});
   assert.equal(plays.length+ended.length,0);
 });
+
+test("Sequencer: async collections from the current scene keep existing layers",async()=>{
+  const {scene,plays,ended}=visualFixture();
+  const zone={...region,parent:scene};
+  scene.regions.set(zone.id,zone);
+  globalThis.Sequencer.EffectManager.getEffects=async()=>new Set([{data:{sceneId:scene.id}}]);
+  await fx.syncDomainFloor(zone,false,{keep:true});
+  assert.equal(plays.length+ended.length,0);
+});

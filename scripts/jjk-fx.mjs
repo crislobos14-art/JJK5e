@@ -692,8 +692,8 @@ function endNamed(names, sceneId) {
   if (!mgr?.endEffects) return Promise.resolve();
   return Promise.all(names.map((name) => { try { return Promise.resolve(mgr.endEffects({ name, sceneId })).catch(() => null); } catch { return null; } }));
 }
-function hasNamed(name, sceneId) {
-  try { return (effectManager()?.getEffects?.({ name, sceneId }) ?? []).length > 0; } catch { return false; }
+async function hasNamed(name, sceneId) {
+  try { return Array.from(await effectManager()?.getEffects?.({ name, sceneId }) ?? []).some(e => !e?.data?.sceneId || e.data.sceneId===sceneId); } catch { return false; }
 }
 const viewing = (sceneId) => !!sceneId && globalThis.canvas?.scene?.id === sceneId;
 const viewingLevel = (levels) => !levels.length || !globalThis.canvas?.level?.id || levels.includes(globalThis.canvas.level.id);
@@ -726,7 +726,8 @@ async function writeDomainFloor(zone, deleted, { keep = false },job) {
   if (keep && !deleted && visible) {
     const clipped=zoneShape(zone)?.type==="polygon";
     // A clipped domain has no wall layer. Do not replay all effects every time the GM changes scenes.
-    if (layers.every((name,i)=>hasNamed(name,sceneId)===!(clipped&&i===1))) return;
+    const present=await Promise.all(layers.map(name=>hasNamed(name,sceneId)));
+    if (job.obsolete || present.every((found,i)=>found===!(clipped&&i===1))) return;
   }
   // Wait for the old layers to end, or the new ones (same names) could be ended with them.
   await endNamed(layers, sceneId);
