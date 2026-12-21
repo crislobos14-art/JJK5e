@@ -443,3 +443,32 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk-activity-table .jjk-tt-uses .jjk-tt-use { max-width: 100%; flex-wrap: wrap; }
 .item-name:has(> .jjk-open-tech-table) .name { min-width: 0; overflow-wrap: anywhere; }
 .item-name .jjk-open-tech-table:focus-visible { outline-offset: -2px; }
+
+/* 3.18 · Activity selector: one line of help, actions first, reference folded, resizable window. */
+.jjk-activity-table .jjk-choice-hint {
+  margin: 0 0 8px; padding: 0; font-size: 12px; line-height: 1.4; color: #c9c0d2;
+}
+.activity-choice.jjk-choice-resizable {
+  resize: both; overflow: hidden; min-inline-size: min(320px, calc(100vw - 24px)); min-block-size: 220px;
+}
+.activity-choice.jjk-choice-resizable .window-content:has(.jjk-activity-table) { flex: 1 1 auto; max-height: none; }
+.activity-choice.jjk-choice-resizable::after {
+  content: ""; position: absolute; inset-inline-end: 2px; inset-block-end: 2px; width: 10px; height: 10px; pointer-events: none;
+  border-inline-end: 2px solid #ab8bff99; border-block-end: 2px solid #ab8bff99; border-end-end-radius: 3px;
+}
+.jjk-activity-table .jjk-tt-uses .jjk-tt-use { justify-content: flex-start; text-align: start; gap: 6px; }
+.jjk-activity-table .jjk-choice-auto { margin-block-start: 8px; }
+.jjk-activity-table .jjk-choice-auto-list { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.jjk-activity-table .jjk-choice-auto-list .jjk-tt-guide-use.is-auto {
+  min-height: 0; padding: 3px 6px; border: 0; border-inline-start: 2px solid #ffffff22; border-radius: 0; font-size: 12px; cursor: default;
+}
+.jjk-activity-table .jjk-choice-auto-list .jjk-tt-guide-use.is-auto > .jjk-tt-sub { display: none; }
+/* Rows of a reference table that can be used in this selector look like buttons. */
+.activity-choice .jjk-activity-table .jjk-tt table button[data-action="choose"] {
+  display: inline-flex; align-items: center; gap: 6px; width: auto; max-width: 100%; min-height: 26px; padding: 3px 8px;
+  border: 1px solid #ab8bff66; border-radius: 4px; background: #ab8bff14; color: var(--jjk-paper, #f3eee6); font-weight: 600; text-align: start;
+}
+.activity-choice .jjk-activity-table .jjk-tt table button[data-action="choose"]::before {
+  content: "\f04b"; font-family: "Font Awesome 7 Free", "Font Awesome 6 Free"; font-weight: 900; font-size: 9px; color: #c7b7ff;
+}
+.activity-choice .jjk-activity-table .jjk-tt table button[data-action="choose"]:is(:hover, :focus-visible) { border-color: #c7b7ff; background: #ab8bff2e; outline: none; }

@@ -871,10 +871,8 @@ export function renderTechniqueChoice(app, element) {
     (group.closest("details") ?? group).remove();
   }
   if (!covered.size && !wrapper.querySelector("table")) return;
-  const first = wrapper.querySelector("details.jjk-tt-ref:has(table)");
-  if (first) first.open = true;
-  for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
   const item = app.item, actor = item.actor, tech = mainTechnique(actor);
+  tidyChoice(wrapper, actor);
   wrapper.addEventListener("click", event => {
     const button = event.target.closest?.("button[data-activity-id]");
     if (!button) return;
@@ -890,9 +888,67 @@ export function renderTechniqueChoice(app, element) {
   for (const id of covered) choices.get(id).closest("li")?.remove();
   if (!menu.querySelector("button")) menu.style.display = "none";
   // Detached sheets have their own viewport. Never expand past its edges.
+  // 3.18: the user can resize the selector; it reopens at the size they left it.
   const view = menu.ownerDocument.defaultView;
-  const width = Math.min(650, Math.max(1, view.innerWidth - 24));
-  app.setPosition?.({ width, height: "auto", left: (view.innerWidth - width) / 2 });
+  const saved = viewPrefs().windows?.choice ?? {};
+  const width = Math.min(Number(saved.width) || 560, Math.max(1, view.innerWidth - 24));
+  const height = Number(saved.height) ? Math.min(Number(saved.height), Math.max(1, view.innerHeight - 16)) : "auto";
+  app.setPosition?.({ width, height, left: (view.innerWidth - width) / 2 });
+  resizableChoice(app);
+}
+
+/** 3.18: fewer things open at once. Actions stay visible; reference tables and automatic effects fold away. */
+function tidyChoice(wrapper, actor) {
+  const doc = wrapper.ownerDocument;
+  for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
+  // Reference tables open as the user last left them (shared with the panel and the pop-up tables).
+  for (const details of wrapper.querySelectorAll("details.jjk-tt-ref")) {
+    if (details.querySelector("button[data-activity-id]")) continue;
+    const key = details.querySelector(":scope > summary")?.dataset.arg;
+    if (!key?.startsWith("ref:")) continue;
+    details.open = isOpen(viewPrefs(), key);
+    details.addEventListener("toggle", () => {
+      if (details.open !== isOpen(viewPrefs(), key)) act(actor, { tracker: "view", op: "fold", arg: key }).catch(() => null);
+    });
+  }
+  // Effects that apply on their own are listed once, folded, at the end.
+  const autos = [...wrapper.querySelectorAll(".jjk-tt-guide li:has(> button.is-auto)")];
+  if (autos.length) {
+    const fold = doc.createElement("details");
+    fold.className = "jjk-tt-ref jjk-choice-auto";
+    fold.innerHTML = `<summary><span>${esc(L("Applied for you", "Se aplican solos"))}</span><span class="jjk-tt-count">${autos.length}</span></summary><p class="jjk-tt-ref-note">${esc(L("The module rolls or applies these when the technique calls for them. You don't need to pick them.", "El módulo los tira o aplica cuando la técnica lo pide. No hace falta elegirlos."))}</p><ul class="jjk-tt-guide jjk-choice-auto-list"></ul>`;
+    const list = fold.querySelector("ul");
+    for (const li of autos) {
+      const owner = li.closest(".jjk-tt-guide-item")?.querySelector(":scope > strong")?.textContent;
+      const button = li.querySelector("button");
+      if (owner && button && !button.title.includes(owner)) button.title = `${owner} · ${button.title}`;
+      list.append(li);
+    }
+    for (const item of wrapper.querySelectorAll(".jjk-tt-guide-item")) if (!item.querySelector("li")) item.remove();
+    for (const guide of wrapper.querySelectorAll(".jjk-tt-guide:not(.jjk-choice-auto-list)")) if (!guide.querySelector("li")) guide.remove();
+    wrapper.firstElementChild.append(fold);
+  }
+  const hint = doc.createElement("p");
+  hint.className = "jjk-choice-hint";
+  hint.textContent = L("Pick an action to use it. Hover over it to see its details.", "Elige una acción para usarla. Pasa el ratón por encima para ver sus detalles.");
+  wrapper.prepend(hint);
+}
+
+/** Corner grip on the selector window; its size is remembered like the pop-up tables. */
+function resizableChoice(app) {
+  const el = app.element;
+  if (!el?.classList || el.classList.contains("jjk-choice-resizable")) return;
+  el.classList.add("jjk-choice-resizable");
+  const View = el.ownerDocument?.defaultView;
+  if (!View?.ResizeObserver) return;
+  let first = true;
+  const observer = new View.ResizeObserver(([entry]) => {
+    if (first) { first = false; return; }
+    if (!el.isConnected) { observer.disconnect(); return; }
+    const box = entry.target.getBoundingClientRect();
+    if (box.width > 0 && box.height > 0) rememberWindow("choice", { width: box.width, height: box.height });
+  });
+  observer.observe(el);
 }
 
 export function panelSection(actor, { resourcesOnly = false } = {}) {
