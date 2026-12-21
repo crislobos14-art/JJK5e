@@ -1,4 +1,9 @@
 # Changelog
+## 3.17.1 - Botón de minimizar en las tablas
+
+- La ventana de la tabla de técnica tiene un botón de minimizar junto al de cerrar. Al pulsarlo otra vez, la ventana vuelve a abrirse. El doble clic en el título sigue funcionando.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.17.0 - Tablas en las técnicas inversas
 
 - Al elegir una actividad de una técnica inversa (Dark Fog y las demás), el selector de D&D5e muestra la tabla de sus usos, igual que en la técnica innata.

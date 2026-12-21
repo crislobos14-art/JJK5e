@@ -657,7 +657,8 @@ function trackerWindowClass() {
   TrackerWindow = class JJKTrackerWindow extends foundry.applications.api.ApplicationV2 {
     static DEFAULT_OPTIONS = { classes: ["jjk5e-ui", "jjk5e-tracker-window"], window: { icon: "fas fa-dice-d20", resizable: true },
       position: { width: 460, height: "auto" },
-      actions: { techTracker: async function (event, target) {
+      actions: { jjkMinimize: function () { return this.minimized ? this.maximize() : this.minimize(); },
+        techTracker: async function (event, target) {
         if (target.tagName === "SUMMARY") event?.preventDefault?.();
         if (target.disabled) return;
         target.disabled = true;
@@ -685,6 +686,16 @@ function trackerWindowClass() {
       if (VIEWS[this.trackerId]) return `${this.actor?.name ?? ""} — ${viewTitle(this.actor, this.trackerId)}`;
       const def = trackersFor(this.actor).find((d) => d.id === this.trackerId);
       return `${this.actor?.name ?? ""} — ${def ? L(...def.label) : "JJK 5e"}`;
+    }
+    // 3.17.1: a visible minimise button beside the close button (double-clicking the title still works).
+    async _renderFrame(options) {
+      const frame = await super._renderFrame(options);
+      const close = frame?.querySelector?.('.window-header [data-action="close"]');
+      if (close && !frame.querySelector('[data-action="jjkMinimize"]')) {
+        const label = L("Minimize", "Minimizar");
+        close.insertAdjacentHTML("beforebegin", `<button type="button" class="header-control icon fa-solid fa-window-minimize" data-action="jjkMinimize" data-tooltip="${esc(label)}" aria-label="${esc(label)}"></button>`);
+      }
+      return frame;
     }
     async _renderHTML() { return trackerWindowBody(this.actor, this.trackerId); }
     _replaceHTML(result, content) { restoreGuide(this,content); content.innerHTML = result; bindTrackerSearch(this, content); }
