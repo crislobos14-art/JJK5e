@@ -407,7 +407,7 @@ function trackerBody(actor, def, opts = {}) {
         ${def.toggle ? `<span class="jjk-chip ${st.active ? "on gold" : ""}">${st.active ? L("Active", "Activo") : L("Inactive", "Inactivo")}</span>` : ""}</div>
       ${owner ? `<div class="jjk-tt-ops">${def.toggle ? btn("toggle", def, st.active ? "fa-stop" : "fa-play", st.active ? L("End", "Terminar") : L("Start", "Empezar")) : ""}
         ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}
-        ${def.panel && !opts.popup ? btn("window", def, "fa-up-right-from-square", L("Open the table", "Abrir la tabla")) : ""}</div>` : ""}${extra}${panelExtra(actor, def, st)}`;
+        ${def.panel && !opts.popup && !opts.resourcesOnly ? btn("window", def, "fa-up-right-from-square", L("Open the table", "Abrir la tabla")) : ""}</div>` : ""}${extra}${opts.resourcesOnly ? "" : panelExtra(actor, def, st)}`;
   }
   if (def.kind === "stars") {
     return `<div class="jjk-tt-stars">${def.names.map((n) => `<div class="jjk-tt-star"><span><i class="fas fa-star" aria-hidden="true"></i> ${n}</span>
@@ -772,10 +772,66 @@ function hasGuide(actor) {
   }
   return false;
 }
-export function panelSection(actor) {
+// D&D5e resolves the original Item.use promise through its "choose" action.
+// Render the table inside that dialog. Never call activity.use or spend resources here.
+export function choiceTable(item) {
+  const actor = item?.actor, flags = item?.flags?.[ID];
+  if (!actor?.isOwner || !flags?.technique || flags.reversal || flags.technique !== mainTechnique(actor)) return "";
+  const extra = trackersFor(actor).filter(def => def.panel)
+    .map(def => panelExtra(actor, def, readState(actor, def))).join("");
+  return extra || techniquePanel(actor) || techniqueGuide(actor, item);
+}
+
+export function renderTechniqueChoice(app, element) {
+  const menu = element?.querySelector?.("menu");
+  if (!menu || menu.previousElementSibling?.classList.contains("jjk-activity-table")) return;
+  const choices = new Map(Array.from(menu.querySelectorAll('button[data-action="choose"][data-activity-id]'),
+    button => [button.dataset.activityId, button]));
+  if (!choices.size) return;
+  const html = choiceTable(app.item);
+  if (!html) return;
+  const wrapper = menu.ownerDocument.createElement("div");
+  wrapper.className = "jjk-activity-table jjk5e-ui jjk5e-tracker-window";
+  wrapper.innerHTML = '<div class="jjk-tt jjk-tt-popup">' + html + '</div>';
+  const covered = new Set();
+  for (const control of wrapper.querySelectorAll('[data-action="techTracker"]')) {
+    const { op, arg } = control.dataset;
+    control.removeAttribute("data-action");
+    if (op === "fold") continue; // native details
+    const native = choices.get(arg);
+    if (!native || !["use", "locate"].includes(op)) {
+      // Other features may be listed for reference, but cannot be selected on this item.
+      if (control.closest(".jjk-tt-uses")) control.remove();
+      else control.replaceWith(control.textContent);
+      continue;
+    }
+    control.dataset.action = "choose";
+    control.dataset.activityId = arg;
+    if (op === "locate") control.removeAttribute("title");
+    const uses = native.querySelector(".uses");
+    if (uses) control.append(" ", uses.cloneNode(true));
+    if (!control.disabled) covered.add(arg);
+  }
+  for (const button of wrapper.querySelectorAll(".jjk-ttg-companions")) button.remove();
+  for (const group of wrapper.querySelectorAll(".jjk-tt-uses:empty")) {
+    (group.closest("details") ?? group).remove();
+  }
+  if (!covered.size) return;
+  const first = wrapper.querySelector("details.jjk-tt-ref:has(table)");
+  if (first) first.open = true;
+  for (const details of wrapper.querySelectorAll('details:has([data-action="choose"])')) details.open = true;
+  menu.before(wrapper);
+  // Keep unrepresented options, including additional activities from other modules.
+  for (const id of covered) choices.get(id).closest("li")?.remove();
+  if (!menu.querySelector("button")) menu.style.display = "none";
+  const width = Math.min(650, window.innerWidth - 32);
+  if (width > 350) app.setPosition?.({ width, height: "auto", left: Math.max(0, (window.innerWidth - width) / 2) });
+}
+
+export function panelSection(actor, { resourcesOnly = false } = {}) {
   const defs = trackersFor(actor);
   // 2.86: a technique table (Amber, Blood, Deadly Sentencing) and the quick guide of every technique.
-  const table = hasTechniqueTable(actor), guide = hasGuide(actor);
+  const table = !resourcesOnly && hasTechniqueTable(actor), guide = !resourcesOnly && hasGuide(actor);
   if (!defs.length && !table && !guide) return "";
   const pop = (id) => (actor?.isOwner ? `<button type="button" class="jjk-tt-pop" data-action="techTracker" data-tracker="${id}" data-op="window"
     aria-label="${esc(L("Open the table", "Abrir la tabla"))}" data-tooltip="${esc(L("Open the table", "Abrir la tabla"))}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></button>` : "");
@@ -787,7 +843,7 @@ export function panelSection(actor) {
     ${zoomBar("inline", { prefs })}
     ${guide && actor?.isOwner ? `<button type="button" class="jjk-ttg-btn" data-action="techTracker" data-tracker="guide" data-op="window">${L("Open quick guide","Abrir guía rápida")}</button>` : ""}
     ${table ? fold("panel", L("Technique table", "Tabla de la técnica"), isOpen(prefs, "panel") ? techniquePanel(actor) : "") : ""}
-    ${defs.map((def) => `<section class="jjk-tt" data-tracker="${def.id}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def)}
+    ${defs.map((def) => `<section class="jjk-tt" data-tracker="${def.id}"><h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def, { resourcesOnly })}
       ${def.hint ? `<p class="hint">${esc(L(...def.hint))}</p>` : ""}</section>`).join("")}
     ${guide ? fold("guide", L("Quick guide: every use of the technique", "Guía rápida: todos los usos de la técnica"), isOpen(prefs, "guide") ? techniqueGuide(actor) : "") : ""}</fieldset>`;
 }
@@ -1337,8 +1393,9 @@ export async function applyRewind(message) {
 
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
+  Hooks.on("renderActivityChoiceDialog", renderTechniqueChoice);
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, panelSection, act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);

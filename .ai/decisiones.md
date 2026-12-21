@@ -489,3 +489,7 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 - En dnd5e 6.1.2, `DamageData#scaledFormula` solo escala una parte con `scaling.mode` «whole» o «half». Una parte con dados por EM, carga, estrella o distancia debe llevar «whole»; una prueba lo vigila. Mass Disintegration queda sin escalar a propósito.
 - `@jjk.rctper` expone los PG que cura 1 EM de RCT, para fórmulas que dependen de ella (Cursed Immutation).
 - Robar o copiar rasgos de un bloque de estadísticas (Voracity, Blessing of the Grateful Dead) y elegir el dado del arma son partes manuales: el rasgo es parcial.
+
+### Selector de actividades de técnica (#293)
+
+El panel JJK mantiene los controles de recursos. En la ficha, las tablas se integran en ActivityChoiceDialog de dnd5e. Solo se pueden elegir los ID que ofrece el menú de ese objeto. D&D5e conserva el control de la selección, el gasto y la cancelación.

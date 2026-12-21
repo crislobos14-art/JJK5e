@@ -105,3 +105,25 @@ test("2.95 | los metadatos de organización no redibujan las técnicas", async (
   await new Promise(resolve => setTimeout(resolve, 80));
   assert.equal(draws, 1);
 });
+
+test("the JJK panel keeps counters and the native selector owns technique tables", () => {
+  assert.ok(hooks.renderActivityChoiceDialog.includes(t.renderTechniqueChoice));
+  for (const [tech, name, cls] of [["Blood Manipulation", /Blood Techniques/i, "jjk-tt-blood-manipulation"],
+    ["Pachinko Fever", /Idle Death Gamble/i, "jjk-tt-pachinko"]]) {
+    const actor = { ...all[0], getFlag: (_, key) => key === "technique" ? tech : undefined, items: [] };
+    for (const source of docs.filter(i => i.flags.jjk5e.technique === tech)) {
+      const item = structuredClone(source);
+      item.actor = actor;
+      item.system.activities = new Map(Object.entries(item.system.activities ?? {}).map(([id,a]) => [id,{...a,id}]));
+      actor.items.push(item);
+    }
+    const item = actor.items.find(i => name.test(i.name));
+    assert.match(t.choiceTable(item), new RegExp(cls));
+    const panel = api.trackers.panelSection(actor);
+    assert.doesNotMatch(panel, /jjk-tt-panel|jjk-tt-guide|jjk-tt-fold|jjk-tt-odds/);
+    if (tech === "Pachinko Fever") assert.match(panel, /data-tracker="expectation"/);
+    actor.isOwner = false;
+    assert.equal(t.choiceTable(item), "");
+  }
+  assert.equal(t.choiceTable({actor:all[0]}), "");
+});

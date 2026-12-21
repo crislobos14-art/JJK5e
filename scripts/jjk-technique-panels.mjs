@@ -566,10 +566,10 @@ export function mainTechnique(actor) {
   return actor?.getFlag?.(ID, "technique") ?? actor?.items?.find?.((i) => i.flags?.[ID]?.technique && !i.flags[ID].reversal)?.flags?.[ID]?.technique ?? null;
 }
 /** Every activity of the technique, grouped by feature in level order, with its action and CE cost. */
-export function techniqueGuide(actor) {
+export function techniqueGuide(actor, selectedItem = null) {
   const technique = mainTechnique(actor);
   if (!technique) return "";
-  const items = [...(actor.items ?? [])].filter((i) => i.flags?.[ID]?.technique === technique && i.system?.activities?.size)
+  const items = (selectedItem ? [selectedItem] : [...(actor.items ?? [])]).filter((i) => i.flags?.[ID]?.technique === technique && i.system?.activities?.size)
     .sort((a, b) => (Number(!!a.flags[ID].reversal) - Number(!!b.flags[ID].reversal)) || ((Number(a.flags[ID].level) || 99) - (Number(b.flags[ID].level) || 99)));
   if (!items.length) return "";
   const rows = items.map((item) => {

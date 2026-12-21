@@ -65,6 +65,34 @@ const frame = (mode, w, h, html) => mode === "inline"
     const list2 = (mode === "inline" ? inline : wins).filter((p) => !only || only.test(p.key));
     for (const [k, m] of issues) { const key = `${mode} ${w}${h ? "×" + h : ""} z${z}${open ? " open" : ""}`; (all[m.replace(/\d+px/g, "Npx")] ??= new Set()).add(`${list2[k].key.replace(/ L\d+.*?(\[|$)/, " $1")} @ ${key}`); }
   }
+  // D&D5e 6.1 ActivityChoiceDialog delegates clicks on [data-action=choose].
+  const file = path.join(OUT, "choices.json");
+  if (fs.existsSync(file)) {
+    const fixtures = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (fixtures.cases.length !== 2) throw Error("Missing activity selector fixtures");
+    await pg.addScriptTag({ content: "const choiceTable = item => item.html; " + fixtures.render });
+    for (const fixture of fixtures.cases) await pg.evaluate(item => {
+      document.body.innerHTML = '<div class="activity-choice"><section class="window-content"><menu></menu></section></div>';
+      const root = document.querySelector(".activity-choice");
+      const ids = [...item.ids, "extra"];
+      for (const id of ids) {
+        const li = document.createElement("li");
+        li.innerHTML = '<button data-action="choose" data-activity-id="' + id + '">' + id + '</button>';
+        root.querySelector("menu").append(li);
+      }
+      const clicks = [];
+      root.onclick = e => clicks.push(e.target.closest("[data-action=choose]")?.dataset.activityId);
+      renderTechniqueChoice({ item }, root);
+      renderTechniqueChoice({ item }, root);
+      const button = root.querySelector('.jjk-activity-table [data-action="choose"]:enabled');
+      const shown = [...root.querySelectorAll('[data-action="choose"]:enabled')].map(b => b.dataset.activityId);
+      if (!button || clicks.length || root.querySelectorAll(".jjk-activity-table").length !== 1 ||
+          ids.some(id => !shown.includes(id)) || shown.some(id => !ids.includes(id))) throw Error("Invalid technique choices");
+      button.click();
+      if (clicks.length !== 1 || clicks[0] !== button.dataset.activityId) throw Error("Incorrect selection");
+    }, fixture);
+    console.log("Native choice fixtures passed");
+  }
   await b.close();
   const keys = Object.keys(all);
   console.log(`issue kinds: ${keys.length}`);
