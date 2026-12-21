@@ -81,7 +81,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -194,7 +195,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "d2f5da1dc6",
+   "rev": "ad74388be3",
    "automationNotes": "Automated: after the line the user falls into Technique Burnout until the end of the next turn (innate technique features are blocked). Objects and structures take maximum damage (GM)."
   }
  },

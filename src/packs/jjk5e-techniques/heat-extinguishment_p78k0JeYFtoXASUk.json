@@ -118,7 +118,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -274,6 +275,44 @@
       "onSave": false
      }
     ]
+   },
+   "HeatExtinguishAc": {
+    "_id": "HeatExtinguishAc",
+    "type": "utility",
+    "name": "Extinguish flames (action, 2 CE)",
+    "sort": 1,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "cube",
+      "size": "10",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     }
+    },
+    "duration": {
+     "units": "inst"
+    }
    }
   }
  },
@@ -284,7 +323,8 @@
    },
    "ceCosts": {
     "g24VOuJAXhXeFMkD": 2,
-    "TwHrX3jWHk1dqtBs": 1
+    "TwHrX3jWHk1dqtBs": 1,
+    "HeatExtinguishAc": 2
    },
    "technique": "Disaster Flames",
    "reversal": true,
@@ -303,7 +343,7 @@
    },
    "automationNotes": "Fail by 5+: speed 0 until end of its turn (GM). Fire reduction shows as temp HP soaking the hit.",
    "automation": "partial",
-   "rev": "1fabdf51e2",
+   "rev": "0e50ab7521",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {

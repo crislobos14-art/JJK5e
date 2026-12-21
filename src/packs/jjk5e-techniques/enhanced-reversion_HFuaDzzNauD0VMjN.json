@@ -125,8 +125,9 @@
    "technique": "Retrograde",
    "level": 6,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "df960bc4b9"
+   "automation": "partial",
+   "rev": "46b4f60a3c",
+   "automationNotes": "The activity charges the CE. Up to your proficiency bonus times per round, Reversion does not use your reaction; the table tracks the count. With +3 CE the second attempt is rolled with advantage."
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

@@ -183,8 +183,8 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "3fb8aa6c46",
+   "automation": "partial",
+   "rev": "6967d1f119",
    "automationNotes": "Certain Defeat: the first damage the creature takes each round adds (prof)d10 necrotic automatically. Certain Victory: the effect marks the creature; the rerolls rules are applied by the GM."
   }
  },

@@ -37,3 +37,99 @@ test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
     "Projection", "Acceleration", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
 });
+
+test("3.15 · Cursed Immutation da los PG temporales de la RCT del personaje", () => {
+  const item = docs("techniques").find(d => d.name === "Cursed Immutation");
+  const heal = Object.values(item.system.activities).find(a => a.type === "heal");
+  assert.equal(heal.healing.custom.formula, "@scaling * @jjk.rctper");
+  assert.match(src, /resolveDice: mantleOfResolveDice\(actor\), rctper: rctHealPerCE\(actor\) \};/);
+  assert.equal(item.flags.jjk5e.automation, "partial");
+  assert.notEqual(automationNote(item.flags.jjk5e.automationNotes, "es"), item.flags.jjk5e.automationNotes);
+});
+
+test("3.15 · Graverobber deja el cambio de cuerpo a la mesa", () => {
+  const flags = docs("techniques").find(d => d.name === "Graverobber").flags.jjk5e;
+  assert.equal(flags.automation, "partial");
+  assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes);
+});
+
+test("3.15 · Heat Extinguishment se puede usar como acción o reacción (CT Reversals)", () => {
+  const item = docs("techniques").find(d => d.name === "Heat Extinguishment");
+  const acts = Object.values(item.system.activities).filter(a => /^Extinguish flames/.test(a.name));
+  assert.deepEqual(acts.map(a => a.activation.type).sort(), ["action", "reaction"]);
+  for (const a of acts) assert.equal(item.flags.jjk5e.ceCosts[a._id], 2);
+});
+
+test("3.15 · Stronger Explosions aplica ensordecido y cegado sin una salvación extra", () => {
+  const item = docs("techniques").find(d => d.name === "Stronger Explosions");
+  const acts = Object.values(item.system.activities);
+  assert.equal(acts.length, 2);
+  for (const a of acts) { assert.equal(a.type, "utility"); assert.equal(a.save, undefined); assert.ok(a.effects.length >= 1); }
+  const late = acts.find(a => a.name.startsWith("Aftermath at 18th"));
+  assert.equal(item.flags.jjk5e.activityLevel[late._id], 18);
+  for (const e of item.effects) assert.match(e.changes[0].value, /saveAbility=con/);
+});
+
+test("3.15 · Blind Luck básico reduce Xd4 sin bono; la reacción usa d6 y el doble del bono", () => {
+  const item = docs("techniques").find(d => d.name === "Blind Luck");
+  const [base, reaction] = ["Blind Luck (Miracle): reduce damage CE-mod d4", "Blind Luck reaction (Miracle + 1 CE): d6s + 2× prof"]
+    .map(name => Object.values(item.system.activities).find(a => a.name === name));
+  assert.equal(base.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d4");
+  assert.equal(reaction.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d6 + 2 * @prof");
+});
+
+test("3.15 · Pain Breaker y Caesura explican lo que queda a la mesa", () => {
+  for (const name of ["Pain Breaker", "Caesura"]) {
+    const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
+    assert.equal(flags.automation, "partial", name);
+    assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
+  }
+});
+
+test("3.15 · Reversion y Enhanced Reversion explican la nueva tirada en la mesa", () => {
+  for (const name of ["Reversion", "Enhanced Reversion"]) {
+    const flags = docs("techniques").find(d => d.name === name).flags.jjk5e;
+    assert.equal(flags.automation, "partial", name);
+    assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, name);
+  }
+});
+
+test("3.15 · los dados por EM, carga, estrella o distancia escalan en dnd5e (scaling.mode «whole»)", () => {
+  // dnd5e 6.1.2 (DamageData#scaledFormula) ignora el aumento si scaling.mode está vacío.
+  const PER = /per (?:extra )?CE|per CE|per star|per orbiting|per charge|dice per|per 1[05] ft|per spirit|per extra|\+1d\d+ per|Xd\d+|2d6 per|2d8 .*per CE|1\+ CE\)|CE up to/i;
+  const SKIP = new Set(["Mass Disintegration (2 CE per cube)"]);
+  const bad = [];
+  for (const pack of ["techniques", "feats"]) for (const d of docs(pack)) for (const a of Object.values(d.system.activities ?? {})) {
+    if (!a.consumption?.scaling?.allowed || SKIP.has(a.name) || !PER.test(a.name)) continue;
+    const parts = [...(a.damage?.parts ?? []), ...(a.type === "heal" && a.healing ? [a.healing] : [])];
+    if (!parts.length || parts.every(p => p.custom?.enabled)) continue;
+    if (!parts.some(p => p.scaling?.mode === "whole")) bad.push(`${d.name}: ${a.name}`);
+  }
+  assert.deepEqual(bad, []);
+  const granite = docs("techniques").find(d => d.name === "Granite Blast");
+  assert.equal(Object.values(granite.system.activities)[0].damage.parts[0].scaling.mode, "whole");
+});
+
+test("3.15 · Dark Fog: 2 EM por 10 pies hasta 2×, 4× (6.º) y 5× (11.º) el mod. EM", () => {
+  const d = docs("techniques").find(i => i._id === "pAmeUGcvFrhgUKu9");
+  const f = d.system.activities["3XdxfxM4hf2eM4ct"].consumption.scaling.max;
+  const at = (l, m) => Function("floor", "min", "max", "return " + f.replaceAll("@details.level", l).replaceAll("max(@abilities.wis.mod, @abilities.cha.mod)", m))(Math.floor, Math.min, Math.max);
+  // pasos de 2 EM: EM total / 2
+  assert.deepEqual([at(1, 3), at(6, 3), at(11, 3), at(11, 4)], [3, 6, 7, 10]);
+});
+
+test("3.15 · Creature Manipulation afecta a mod. de EM criaturas (mínimo 2) desde el nivel 11", () => {
+  const d = docs("techniques").find(i => i.name === "Creature Manipulation");
+  const f = d.system.activities.vwrCtHKftm0gQW66.target.affects.count;
+  const at = (l, m) => Function("floor", "min", "max", "return " + f.replaceAll("@details.level", l).replaceAll("max(@abilities.wis.mod, @abilities.cha.mod)", m))(Math.floor, Math.min, Math.max);
+  assert.deepEqual([at(10, 4), at(11, 1), at(11, 4)], [1, 2, 4]);
+});
+
+test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como parcial", () => {
+  const all = docs("techniques");
+  for (const n of ["Guided Control", "Combat Tool Improvement", "Hunger of the Accursed", "Regurgitation", "Digestion", "Maximum: Body of the Devourer"]) {
+    const j = all.find(i => i.name === n).flags.jjk5e;
+    assert.equal(j.automation, "partial", n);
+    assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);
+  }
+});

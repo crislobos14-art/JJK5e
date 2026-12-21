@@ -104,8 +104,8 @@
    "level": 3,
    "spellFrom": "feat",
    "automationNotes": "Soul channelling: 2 of the dead's features, keeping your own (not from two techniques at once).",
-   "automation": "automated",
-   "rev": "66f51805dc"
+   "automation": "partial",
+   "rev": "186e3b57c0"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

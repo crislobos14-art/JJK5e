@@ -8274,7 +8274,7 @@ function jjkRollData(actor) {
   const pool = findPool(actor);
   const cescore = Number(actor.system?.abilities?.[ability]?.value) || 0;
   return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0,
-    cemax: pool ? poolMax(pool) : 0, resolveDice: mantleOfResolveDice(actor) };
+    cemax: pool ? poolMax(pool) : 0, resolveDice: mantleOfResolveDice(actor), rctper: rctHealPerCE(actor) };
 }
 
 function mantleOfResolveDice(actor) {

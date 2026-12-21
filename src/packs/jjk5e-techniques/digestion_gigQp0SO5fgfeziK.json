@@ -119,9 +119,9 @@
    "technique": "Voracity",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Hunger of the Accursed and Regurgitation already cost 1 less while you have this feature.",
-   "automation": "automated",
-   "rev": "9840e37da7"
+   "automationNotes": "Hunger of the Accursed and Regurgitation already cost 1 less while you have this feature. Efficiency, Output, Speed, Reinforcement and Instinct change a stolen ability: adjust its cost, CE or action by hand.",
+   "automation": "partial",
+   "rev": "b8cc844eb3"
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",

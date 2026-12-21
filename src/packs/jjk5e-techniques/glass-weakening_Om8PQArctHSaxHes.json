@@ -112,8 +112,8 @@
     "level": 3
    },
    "automationNotes": "Roll with Glass Box's shatter: extra slashing per weakening. Fragility/Size are applied by the GM.",
-   "automation": "automated",
-   "rev": "1e496f6557"
+   "automation": "partial",
+   "rev": "98b581adf6"
   }
  },
  "folder": "sHDJB680OC5pd1by",

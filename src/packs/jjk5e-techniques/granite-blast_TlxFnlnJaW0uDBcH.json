@@ -70,7 +70,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -140,7 +141,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -218,7 +220,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "b77563edaa",
+   "rev": "18380e3869",
    "activityFeature": {
     "awxsvgBcsMNap7x9": "Grape Choux"
    }

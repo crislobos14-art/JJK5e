@@ -101,9 +101,9 @@
    "technique": "Body Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Body swap is a character-sheet change (ability scores except INT/WIS/CHA, racial features, technique). Others spot it with a DC 30 Insight check (advantage if they knew the body's owner).",
-   "automation": "automated",
-   "rev": "fb8cf1ccb3"
+   "automationNotes": "The activity charges 1 CE during a long rest. Apply the body swap on the sheet with the GM: the body's ability scores except Intelligence, Wisdom and Charisma, its racial features and its cursed energy features. Others can notice with a DC 30 Insight check.",
+   "automation": "partial",
+   "rev": "4e06e50f0e"
   }
  },
  "folder": "suKJQVV38yYdZJCL",

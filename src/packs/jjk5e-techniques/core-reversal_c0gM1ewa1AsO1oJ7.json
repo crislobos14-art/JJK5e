@@ -172,7 +172,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 4
+        "number": 4,
+        "mode": "whole"
        }
       }
      ]
@@ -246,7 +247,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "7e9762185d",
+   "rev": "45032cc154",
    "automationNotes": "Offensive Form: +2 × your current CE to melee damage; it charges 2 CE at the start of each of your turns and ends when you cannot pay."
   }
  },

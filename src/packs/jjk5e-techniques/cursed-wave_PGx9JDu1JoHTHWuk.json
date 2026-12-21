@@ -128,8 +128,8 @@
    "level": 3,
    "spellFrom": "feat",
    "automationNotes": "Damage = your Regalia's damage (1d8 + STR + bonus assumed).",
-   "automation": "automated",
-   "rev": "229a5bf4d4",
+   "automation": "partial",
+   "rev": "80b48b60d4",
    "needsEffect": {
     "names": [
      "Regalia"

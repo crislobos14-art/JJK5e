@@ -18,7 +18,7 @@
   "activities": {
    "wENdbq2O9vRdPcPp": {
     "_id": "wENdbq2O9vRdPcPp",
-    "type": "save",
+    "type": "utility",
     "name": "Explosion aftermath (on failed DEX)",
     "sort": 0,
     "activation": {
@@ -52,19 +52,6 @@
      "concentration": false,
      "override": true
     },
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    },
     "effects": [
      {
       "_id": "oavaaJ63thw5ibXF",
@@ -74,7 +61,7 @@
    },
    "bwpuhaTd2EhJg5bc": {
     "_id": "bwpuhaTd2EhJg5bc",
-    "type": "save",
+    "type": "utility",
     "name": "Aftermath at 18th (deafened + blinded)",
     "sort": 0,
     "img": null,
@@ -117,20 +104,7 @@
       "_id": "T5GLe3zyx3FjMbHC",
       "onSave": false
      }
-    ],
-    "save": {
-     "ability": [
-      "dex"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    }
+    ]
    }
   },
   "uses": {
@@ -172,9 +146,9 @@
    "technique": "Explosive Flesh",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Explosions +5 ft radius and triple damage to objects.",
+   "automationNotes": "Explosions widen by 5 ft and deal triple damage to objects. After a creature fails an explosion's Dexterity save, use the aftermath activity on it: deafened (and blinded from 18th level) with a Constitution save at the start of each of its turns to end it.",
    "automation": "automated",
-   "rev": "680f824385",
+   "rev": "e17bb3248e",
    "activityLevel": {
     "bwpuhaTd2EhJg5bc": 18
    }

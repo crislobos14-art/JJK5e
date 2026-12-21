@@ -76,7 +76,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -102,7 +103,7 @@
    ],
    "automationNotes": "Divebomb applies +15 ft per CE and +4 AC automatically while you own this feat. Scale = 10-ft steps − 1.",
    "automation": "automated",
-   "rev": "1e8c3c9314"
+   "rev": "6434bce8fd"
   }
  },
  "effects": [],

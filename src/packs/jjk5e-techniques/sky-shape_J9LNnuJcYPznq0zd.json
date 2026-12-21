@@ -198,8 +198,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automationNotes": "Redirect deals the missed attack's damage and effects (enter them). While Dodging: protect allies within 5 ft.",
-   "automation": "automated",
-   "rev": "913907f736"
+   "automation": "partial",
+   "rev": "bc389589f7"
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

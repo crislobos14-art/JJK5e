@@ -101,8 +101,9 @@
    "ceSteps": {
     "gC0eBQ0A4zsYoz5F": 1
    },
-   "automation": "automated",
-   "rev": "a1192dd2ca"
+   "automation": "partial",
+   "rev": "cdb632eaac",
+   "automationNotes": "The +2 attack bonus (Imbued tool effect) is automated but applies to every weapon attack while active. Raise the tool's damage die by hand: one tier, again at 6th and 11th (d4 < d6 < d8 < d10 < 2d6 < 2d8). For armor or a tool used defensively, use +1 AC instead."
   }
  },
  "folder": "7tmhlm7tDflRZlKD",

@@ -287,7 +287,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 2
+        "number": 2,
+        "mode": "whole"
        }
       }
      ]
@@ -383,8 +384,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automationNotes": "Marks per star = CE mod (2× at 11th). Collision die by size: edit (d6 assumed). Scale +1 per extra 10 ft.",
-   "automation": "automated",
-   "rev": "b889625697"
+   "automation": "partial",
+   "rev": "c9d70bb214"
   }
  },
  "folder": "wSkJnhi22IbLpEbi",

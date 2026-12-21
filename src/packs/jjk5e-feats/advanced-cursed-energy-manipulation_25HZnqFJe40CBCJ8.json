@@ -69,7 +69,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -246,7 +247,7 @@
     ],
     "breakthroughs": 4
    },
-   "rev": "836b73f07b",
+   "rev": "5d41d8682a",
    "ceEfficiency": 1,
    "automationNotes": "Efficiency: the module lowers innate technique base costs by 1 (minimum 1).",
    "automation": "automated"

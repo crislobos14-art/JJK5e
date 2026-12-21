@@ -86,8 +86,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automationNotes": "Use Dismantle's activity, changing its activation. Max Cleave (10 CE) can target a limb (Limb Damage table).",
-   "automation": "automated",
-   "rev": "73a5bf848f"
+   "automation": "partial",
+   "rev": "781d7c0e7c"
   }
  },
  "folder": "m9ZssDMA8savxH5G",

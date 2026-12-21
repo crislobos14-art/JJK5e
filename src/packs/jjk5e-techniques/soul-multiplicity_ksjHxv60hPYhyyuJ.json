@@ -79,7 +79,8 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "number": 1,
+        "mode": "whole"
        }
       }
      ]
@@ -168,7 +169,7 @@
    "spellFrom": "feat",
    "automationNotes": "Scale +1d8 per extra transfigured creature; split dice for extra attacks. Self-Alteration is free on your turn.",
    "automation": "automated",
-   "rev": "cdf61e58e5"
+   "rev": "323c30fc98"
   }
  },
  "folder": "sz7xFTLSgxx5bxtq",

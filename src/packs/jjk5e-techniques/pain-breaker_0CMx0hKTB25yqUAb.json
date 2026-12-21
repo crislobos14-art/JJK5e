@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Pain Killer",
    "level": 6,
-   "automationNotes": "Pain Killer also removes one condition and stabilizes a dying creature.",
-   "automation": "automated",
-   "rev": "0cdc20d7f0"
+   "automationNotes": "Medicine expertise is applied. When you use Pain Killer on a creature, remove one condition of your choice from it and stabilize it if it is making death saving throws.",
+   "automation": "partial",
+   "rev": "e567dd9f1e"
   }
  },
  "folder": "dNStemY1SSBJjSwq",

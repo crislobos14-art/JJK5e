@@ -160,8 +160,8 @@
    },
    "domainActivity": "K7qkfsGXThBaVanR",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "b4f70975ac",
+   "automation": "partial",
+   "rev": "0cecc943cc",
    "freeInDomain": [
     "Construct",
     "Cursed Creation",

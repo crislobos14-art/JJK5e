@@ -101,8 +101,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automationNotes": "Summons the Ember Insects Swarm (drag its actor from the compendium); it acts right after your turn.",
-   "automation": "automated",
-   "rev": "2d41b1ac61"
+   "automation": "partial",
+   "rev": "b2f39455a0"
   }
  },
  "folder": "Xs1qvLjpsB4bwM5D",
