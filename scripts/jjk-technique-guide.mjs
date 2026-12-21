@@ -548,7 +548,11 @@ export function bindChoiceTools(app, wrapper, item, reset) {
   let selected;
   function populate() {
     const filter = normalize(search.value.trim());
-    const matches = rows.filter(r => normalize(r.label+" "+(r.activity?.name ?? "")).includes(filter));
+    const terms = filter.split(/\s+/);
+    const matches = rows.filter(r => {
+      const text = normalize([r.label,r.activity?.name,item.name,item.flags?.jjk5e?.technique].join(" "));
+      return terms.every(term => text.includes(term));
+    });
     list.replaceChildren();
     const option = (parent, label, value) => {
       const o = doc.createElement("option"); o.value = value; o.textContent = label; parent.append(o);
@@ -575,12 +579,19 @@ export function bindChoiceTools(app, wrapper, item, reset) {
       const why = mod.trackers?.blockReason?.(actor,a) || mod.techniqueWarning?.(actor,a) ||
         (q && explain(q, q.reason === "energy" ? mod.combatInteractionState?.(actor) : null));
       const unit = q?.energy === "reverseCE" ? L(" reverse CE"," EM inversa") : L(" CE"," EM");
-      const cost = q?.cost != null ? q.cost + (q.variable ? "+" : "") + unit : "";
-      note = [cost, why || (row.button.disabled ? L("Unavailable","No disponible") : q?.advice)].filter(Boolean).join(" · ");
+      const balance = mod.combatInteractionState?.(actor)?.ce?.value;
+      const cost = q?.cost == null ? "" : q.variable ? L("From ","Desde ")+q.cost+unit :
+        q.energy==="reverseCE" ? q.cost+unit : previewCost(q.cost,balance);
+      note = [cost, why || (row.button.disabled ? row.button.title || L("Unavailable","No disponible") : q?.advice)].filter(Boolean).join(" · ");
     } catch { /* An incomplete preview must not interrupt a native use. */ }
     const copy = item.flags?.jjk5e?.copied;
     const copyLeft = copy ? L("Copy uses","Usos de copia") + " " + copy.uses + "/" + copy.max : "";
-    feedback.textContent = [row.label, note, copyLeft].filter(Boolean).join(" · ");
+    const claws = a?.id==="Mxbd9ukf5kpkbMqD" && mod.techniqueClaws?.(actor);
+    const remaining = claws ? L("Claws left ","Garras restantes ")+Math.max(0,claws.max-claws.used)+"/"+claws.max : "";
+    const flags=item.flags?.jjk5e ?? {};
+    const mode=automationDetail({...flags,automationNotes:null});
+    feedback.title=automationDetail(flags);
+    feedback.textContent = [row.label, note, copyLeft, remaining,mode].filter(Boolean).join(" · ");
   }
   function jump(row) {
     if (!row) return;
@@ -613,7 +624,7 @@ export function bindChoiceTools(app, wrapper, item, reset) {
       const line = doc.createElement("div");
       const amount = Number(entry.amount);
       const state = ({review:L("Review","Revisar"),reserved:L("Reserved","Reserva"),refunded:L("Refunded","Reembolso"),committed:L("Paid","Pagado")})[entry.state];
-      const amountText = Number.isFinite(amount) ? String(entry.state==="refunded" ? Math.abs(amount) : -amount) : "";
+      const amountText = Number.isFinite(amount) ? (entry.state==="refunded" || amount<0 ? "+" : amount>0 ? "−" : "")+Math.abs(amount)+L(" CE"," EM") : "";
       line.textContent = [entry.label,amountText,state].filter(Boolean).join(" · ");
       history.append(line);
     }

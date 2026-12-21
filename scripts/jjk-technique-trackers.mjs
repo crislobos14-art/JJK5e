@@ -897,8 +897,12 @@ export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
     // Disabled table actions must never be reintroduced through the guide or menu.
     covered.add(arg);
     control.dataset.activityId = arg;
+    if (native.disabled || native.getAttribute?.("aria-disabled")==="true") {
+      control.disabled = true;
+      if (native.title) control.title = native.title;
+    }
     if (!control.disabled) control.dataset.action = native.dataset.action;
-    if (op === "locate") control.removeAttribute("title");
+    if (op === "locate" && !control.disabled) control.removeAttribute("title");
     const uses = native.querySelector(".uses");
     if (uses) control.append(" ", uses.cloneNode(true));
 

@@ -6571,7 +6571,7 @@ function rctRecipientAllowed(actor, activity) {
   if (targets.length!==1 || !rctTouchSelected(actor,activity)) return false;
   const target=targets[0], ally=target.actor;
   const hp=ally?.system?.attributes?.hp;
-  if (hp && Number(hp.max)>0 && Number(hp.value)>=healthMax262(hp)) return false;
+  if (!hp || !Number.isFinite(hp.value) || !(Number(hp.max)>0) || Number(hp.value)>=healthMax262(hp)) return false;
   if (bound && bound!==(target.document?.uuid??target.uuid??ally.uuid)) return false;
   if (healingProhibited(ally) || isCursedSpiritBeing(ally)) return false;
   const tokens=actor.getActiveTokens?.()??[];
@@ -8026,7 +8026,10 @@ async function resolvePachinkoRoll(actor,activity,roll) {
     return startPachinkoEvent(actor, Number(roll.total));
   }
   if (PACHINKO_MULTIPLIER.has(activity.id)) {
+    const before=actor.getFlag(MODULE_ID,"pachinkoEvent");
     const total=await chooseMultiplierV6(actor,roll);
+    const current=actor.getFlag(MODULE_ID,"pachinkoEvent");
+    if (before && (!current || ["eventId","opening","combat","round","turn","time","die","key"].some(k=>before[k]!==current[k]))) return;
     if (actor.getFlag(MODULE_ID,"pachinkoChoice")) await actor.unsetFlag(MODULE_ID,"pachinkoChoice");
     // The event is over: the expectation is spent, On a Roll's advantage too.
     await setExpectation(actor, 0);
@@ -8047,7 +8050,7 @@ async function startPachinkoEvent(actor, total) {
   await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t(`Pachinko.Event.${ev.key}`)} (${rounds})`, img: "icons/svg/clockwork.svg",
     duration: { rounds, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null, startTime: game.time?.worldTime ?? 0 },
     description: `<p>${t("Pachinko.EventHint", { die: ev.die })}</p>`, flags: { jjk5e: { pachinkoEvent: { key: ev.key, die: ev.die } } } })]);
-  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die, rounds,
+  await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die, rounds, eventId:foundry.utils.randomID(),
     opening:getDomain(actor)?.openingId, combat:game.combat?.started?game.combat.id:null,
     round:game.combat?.round,turn:game.combat?.turn,time:game.time?.worldTime??0 });
   await chat(actor, `<p>🎰 <strong>${t(`Pachinko.Event.${ev.key}`)}</strong> — ${t("Pachinko.EventStart", { total, rounds, die: ev.die })}</p>`);
@@ -9063,7 +9066,12 @@ Hooks.once("init", () => {
       if (act.type === "summon" && act.item.flags.jjk5e.technique === "Ten Shadows") {
         const reason = tenShadowsCapacityReason(actor, act);
         if (reason) return t(reason);
+        if (!tenShadowsTrialAllowed(actor,act)) return isTenShadowsRitual(act)
+          ? qol("No untamed spirit available for this trial","No quedan espíritus disponibles para esta prueba")
+          : qol("Requires a tamed, surviving shikigami","Requiere un shikigami domesticado que siga vivo");
       }
+      if (!pachinkoAllowed(actor,act)) return qol("Check the active event and its remaining rounds","Revisa el evento activo y los asaltos restantes");
+      if (poolHealActivity(act) && !rctRecipientAllowed(actor,act)) return qol("Check healing eligibility, missing HP and touch range","Revisa el objetivo, sus PG faltantes y el alcance de toque");
       if (bloodPlayerV6(actor,act) && bloodLimitV6(actor)<7 && !bloodKnownV6(actor).includes(act.id))
         return qol("Learn this blood technique first","Primero debes aprender esta técnica de sangre");
       if (act.item.flags.jjk5e.copied) return copyRefusal(actor,act,{}) || "";
@@ -14620,7 +14628,14 @@ function clashReady265(state) {
     [state.x,state.y,state.radius].every(Number.isFinite) && state.refinement!=null &&
     String(state.refinement).trim()!=="" && Number.isFinite(Number(state.refinement)) && Number(state.refinement)>=0;
 }
+// Serialize overlapping openings on the GM. Re-read all participants after earlier writes.
+let clashQueueV6 = Promise.resolve();
 async function detectClash(actor) {
+  const pending = clashQueueV6.then(() => resolveOpeningV6(actor));
+  clashQueueV6 = pending.catch(() => {});
+  return pending;
+}
+async function resolveOpeningV6(actor) {
   const mine = getDomain(actor);
   if (!isActiveGM() || !clashReady265(mine)) return;
   const scene = game.scenes?.get?.(mine.sceneId);
@@ -23416,7 +23431,7 @@ function copyRefusal(actor,activity,usage) {
     return family && family!==flags.technique && (concentrating237(actor,other) ||
       actor.effects?.some(e=>{
         const origin=effectOriginUuid(e);
-        return !e.transfer && liveWard(e) && (origin===other.uuid || String(origin).startsWith(other.uuid+".Activity."));
+        return !e.transfer && liveWard(e) && (origin===other.uuid || String(origin).startsWith(other.uuid+".Activity.") || String(origin).startsWith(other.uuid+".ActiveEffect."));
       }));
   })) return qol("End the other copied technique first","Finaliza primero la otra técnica copiada");
   return null;
@@ -24012,8 +24027,9 @@ async function paidTechniqueState(actor, activity, usage, trackers) {
   }
   if (activity.id === CONVERGENCE_CHARGE) {
     await serial(actor, async () => {
+      if (chargeRefusalV6(actor,activity)) return;
       const n = Math.min(2, convergenceCharges(actor) + 1);
-      await actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now() });
+      await actor.setFlag(MODULE_ID, "convergence", { n, at: Date.now(), turn:turnStamp() });
       await chat(actor, `<p><i class="fas fa-droplet"></i> ${t("Blood.Charged", { n })}</p>`);
     });
   } else if (usage?.jjk5eConverged) {
@@ -24138,7 +24154,18 @@ onHook("dnd5e.preUseActivity", (activity) => {
  * Generic item gates: flags.jjk5e.needsEffect = [effect names] (one of them must be active on the user) and
  * flags.jjk5e.blockedBy = [effect names] (none of them may be active). Optional ".activities" restricts the gate.
  */
+function chargeRefusalV6(actor,activity) {
+  if (!actor || activity?.id!==CONVERGENCE_CHARGE) return null;
+  const current=actor.getFlag(MODULE_ID,"convergence");
+  if (current?.n>=2) return qol("Convergence already fully charged","Convergence ya tiene dos cargas");
+  const now=turnStamp(), last=current?.turn;
+  if (current?.n && now.combat && now.combat===last?.combat && now.round===last.round && now.turn===last.turn)
+    return qol("The second charge needs another turn","La segunda carga requiere otro turno");
+  return null;
+}
 function effectGateRefusal(activity) {
+  const charge=chargeRefusalV6(activity?.actor??activity?.item?.actor,activity);
+  if (charge) return charge;
   const f = activity?.item?.flags?.[MODULE_ID];
   const actor = activity?.actor ?? activity?.item?.actor;
   if (!f || !actor?.effects) return null;
