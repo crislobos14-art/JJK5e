@@ -497,3 +497,9 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 ## 3.20.0 · Auditoría completa
 - La comprobación de `scaling.mode` y la de notas «automated» que piden trabajo a mano cubren todos los compendios, equipo incluido.
 - Un daño que el manual aplica «al impactar» va en el ataque, no en la salvación del efecto secundario (Hands of Madness).
+
+## 3.22.0 · Pulido y estabilidad
+- La release solo se publica si «Validate JJK V6» pasó en el mismo commit; el zip se comprueba contra el manifiesto con `tools/check-package.py`.
+- Un rasgo con actividades o efectos sin `automation` cuenta como «pendiente», nunca como automatizado (`tools/coverage-matrix.mjs`).
+- El Inspector solo lee: cualquier reparación se hace con las herramientas existentes y con confirmación.
+- No se unifican los hooks de chat y combate sin medir su coste en un mundo real.

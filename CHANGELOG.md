@@ -1,4 +1,12 @@
 # Changelog
+## 3.22.0 - Pulido y estabilidad: CI, matriz de automatización e Inspector
+
+- **Publicación más segura:** la release espera a que la validación completa pase en el mismo commit y comprueba que el zip contenga todos los archivos que pide el manifiesto. La validación de cada PR también construye y comprueba el paquete.
+- **Matriz de automatización** (`docs/matriz-automatizacion.md`): por compendio y por técnica innata, cuánto está automatizado, es nativo de dnd5e, parcial, asistido, manual o pendiente de clasificar. La CI la mantiene al día.
+- **Inspector de técnicas** (menú JJK, solo GM): revisa todos los actores sin cambiar nada y exporta el informe en JSON. Detecta costes rotos, orígenes perdidos, versiones antiguas, duplicados, efectos huérfanos y técnicas sin rasgos, y dice cómo arreglar cada cosa.
+- Informe completo en `docs/pulido-3-22.md`.
+- Prueba en Foundry en vivo pendiente: abrir el Inspector en un mundo con varios actores y exportar el informe.
+
 ## 3.21.0 - Estabilidad en combate y selector de técnicas
 
 - Contadores sincronizados, protección de pagos de EM y curaciones RCT simultáneas.
