@@ -40,15 +40,35 @@ test("Midi | una sola vinculación simultánea y reintento si falla el GM", asyn
   bridge.registerMidiCEBridge();
   hooks.get("midi-qol.preItemRollV2")({ workflow, usage: {} });
   const first = hooks.get("midi-qol.postAwaitItemCard"), last = hooks.get("midi-qol.postCleanup");
-  await Promise.all([first(workflow), last(workflow)]);
+  // #309: Midi awaits these state hooks and cancels on `false`; they must return nothing, the link runs on its own.
+  const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+  assert.equal(first(workflow), undefined);
+  assert.equal(last(workflow), undefined);
+  await settle();
   assert.equal(writes, 1);
   assert.equal(links, 1);
-  await last(workflow);
+  last(workflow);
+  await settle();
   assert.equal(links, 2);
   workflow.readOnly = true;
-  await last(workflow);
+  last(workflow);
+  await settle();
   assert.equal(links, 2);
   bridge.registerMidiCEBridge();
+});
+
+test("Midi | los hooks de estado no cancelan el workflow sin EM comprometida (#309)", async () => {
+  const hooks = new Map();
+  globalThis.Hooks = { on(name, cb) { hooks.set(name, cb); } };
+  globalThis.fromUuid = async () => null;
+  const bridge = createIntegrations({ ceUsageKey: () => "a", ceContext: () => null, ceAuthorityRequest: async () => false,
+    reportError: (_, err) => { throw err; } });
+  bridge.registerMidiCEBridge();
+  for (const name of ["midi-qol.postAwaitItemCard", "midi-qol.postCleanup"]) {
+    const result = hooks.get(name)({ activity: {}, itemCardUuid: "ChatMessage.A" });
+    assert.notEqual(result, false, name);
+    assert.equal(typeof result?.then, "undefined", `${name} returns a promise Midi would await`);
+  }
 });
 
 test("DAE | delega la expiración y serializa los barridos locales superpuestos", async () => {

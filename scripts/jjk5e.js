@@ -2550,7 +2550,10 @@ function registerActivityHooks() {
     }
     if (facelessActivity(activity, "rumination") && !prepareRumination(actor, messageConfig, activity)) return false;
     if (!actionGate(actor,activity)) {
-      ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
+      // #309: an optional action blocked by its rule says so, instead of blaming the actor's state.
+      const optionalOff = activity?.item?.flags?.[MODULE_ID]?.optAction && !optOn("additionalActions");
+      if (optionalOff) ui.notifications.warn(t("Notify.OptionalActionOff", { name: activity.item.name, rule: t("Opt.additionalActions.Name") }));
+      else ui.notifications.warn(t(goldenWeekBlocks(actor, activity) ? "Notify.GoldenWeekTimeStop" : "Notify.CombatActivityUnavailable"));
       return false;
     }
     if (shadowAttackMode(activity) && !shadowAttackPlan(actor, activity, usageConfig)) {
@@ -4767,7 +4770,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity) &&
       (game.user.targets?.size || 0) > 1 + Number(usageConfig?.scaling || 0)) {
-    ui.notifications.warn("Run Away · +1 EM / CE per extra target");
+    ui.notifications.warn(t("Notify.RunAwayTargets"));
     return false;
   }
   if ([SPIRIT_ABSORB, SPIRIT_ABSORB_ACTION].includes(activity?.id) &&
@@ -6411,19 +6414,44 @@ function warnManualHitPoints(item) {
   ui.notifications?.warn?.(t("Feats.ManualHP", { item: item.name, max: item.actor._source.system.attributes.hp.max }), { permanent: true });
 }
 
+/** RCT from a source other than Support Specialist 5: a breakthrough (awakening) or the Heavenly Pact. */
+function otherRCTSource(actor) {
+  const ledger = readLedger(actor.flags?.[MODULE_ID]);
+  return !!actor.getFlag(MODULE_ID, "rctUnlocked") || ledger.events.some((e) => e.kind === "rct" && e.delta > 0) ||
+    ledger.folded.includes("rct:" + actor.id) || hasReverseEnergyPact(actor);
+}
+/**
+ * The healing pool syncRCTStrength granted for Support Specialist 5, and nothing else: never one from an advancement
+ * or kept by another RCT source. Flagged since 3.24; an older, unflagged one is recognised on a Support Specialist
+ * below 5 that no longer has Reverse Cursed Technique (what a level down leaves).
+ */
+function autoRCTPool(actor, pool) {
+  if (!pool || pool.flags?.dnd5e?.advancementOrigin || otherRCTSource(actor)) return false;
+  if (pool.flags?.[MODULE_ID]?.autoRCTPool) return true;
+  const level = supportSpecialistLevel(actor);
+  return level > 0 && level < 5 && !findItemByName(actor, "Reverse Cursed Technique");
+}
+
 async function syncRCTStrength(actor) {
   if (!actor?.isOwner) return;
   const feature = findItemByName(actor, "Reverse Cursed Technique");
   const ss = supportSpecialistLevel(actor) >= 5;
-  if (feature && ss && !rctPoolOf(actor) && !isCursedSpiritPC(actor)) {
+  const eligible = !!feature && ss && !isCursedSpiritPC(actor);
+  const key = actor.uuid ?? actor.id;
+  if (eligible && !rctPoolOf(actor)) {
     // One grant per actor at a time: overlapping applyScaling runs would otherwise grant the pool twice. A separate
     // lock from queueCE, because applyScaling can run inside a CE queue task.
-    const key = actor.uuid ?? actor.id;
     if (!RCT_POOL_GRANTS.has(key)) {
       RCT_POOL_GRANTS.set(key, grantByName(actor, "jjk5e-class-features", "Reverse Cursed Technique (Healing Pool)")
+        .then((item) => item?.setFlag(MODULE_ID, "autoRCTPool", true))
         .finally(() => RCT_POOL_GRANTS.delete(key)));
     }
     await RCT_POOL_GRANTS.get(key);
+  } else if (!eligible && !RCT_POOL_GRANTS.has(key)) {
+    // #309: the pool this function granted goes when the actor no longer qualifies (level down below Support
+    // Specialist 5, RCT removed). dnd5e cannot undo it: the grant has no advancement origin.
+    const pool = rctPoolOf(actor);
+    if (pool && autoRCTPool(actor, pool)) await actor.deleteEmbeddedDocuments("Item", [pool.id], { jjk5eSync: true });
   }
   const medicine = feature?.effects?.find?.((e) => effChanges(e).some((c) => c.key === "system.skills.med.value"));
   if (medicine) {
@@ -23058,7 +23086,7 @@ Hooks.on("dnd5e.preActivityConsumption", (activity, usageConfig) => {
     if (activity?.id === "2k2T3rPBNDGM0Tcw" && isWordV6(activity)) {
       const extra = Math.max(0,(game.user.targets?.size ?? 0)-1);
       const dc = jjkRollData(activity.actor ?? activity.item.actor).cedc + Math.max(0, steps-extra);
-      if (steps && !activity.save?.dc) ui.notifications.info("Run Away · DC/CD " + dc);
+      if (steps && !activity.save?.dc) ui.notifications.info(t("Notify.RunAwayDC", { dc }));
       if (activity.save?.dc) activity.save.dc.value = dc;
       return;
     }
@@ -25193,10 +25221,10 @@ async function chooseInterjectionV6(actor) {
   const item = actor.items.find(i=>i.flags?.jjk5e?.technique==="Cursed Speech" && baseName(i)==="Power of Words");
   const acts = item?.system?.activities;
   const words = (acts?.contents ?? Object.values(acts ?? {})).filter(isWordV6);
-  if (!words.length) return ui.notifications.warn("Interjection · Power of Words");
+  if (!words.length) return ui.notifications.warn(t("Notify.InterjectionNoWords"));
   const locked = actor.getFlag(MODULE_ID,"interjectionWord");
   const options = words.filter(a=>!locked || a.id===locked);
-  if (!options.length) return ui.notifications.warn("Interjection · Power of Words");
+  if (!options.length) return ui.notifications.warn(t("Notify.InterjectionLocked"));
   const result = await foundry.applications.api.DialogV2.prompt({
     classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Interjection" },rejectClose:false,
     content:'<select name="word">'+options.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("")+
@@ -25217,7 +25245,7 @@ function prepareFiveV6(act,usage) {
   const actor=act?.actor ?? act?.item?.actor;
   if (!actor) return true;
   if (limitedBeatV6(actor,act.activation?.type)) {
-    ui.notifications.warn("Crescendo · "+(esFive()?"Solo acción, acción adicional o movimiento.":"Only action, bonus action or movement."));
+    ui.notifications.warn(t("Notify.CrescendoTiming"));
     return false;
   }
   if (!act.item?.flags?.jjk5e?.technique) return true;
@@ -25236,7 +25264,7 @@ function prepareFiveV6(act,usage) {
   if (act.id==="1wNx9Qj41WZSGVIR") {
     const target=[...(game.user?.targets??[])][0]?.actor;
     const hp=Number(target?.system?.attributes?.hp?.max);
-    ui.notifications.info("Resonance · "+resonanceThresholdsV6(hp));
+    ui.notifications.info(t("Notify.ResonanceThresholds", { thresholds: resonanceThresholdsV6(hp) }));
   }
   const limit=v6Scaling(actor,act);
   const edits={};
@@ -25541,7 +25569,7 @@ Hooks.on("renderChatMessageHTML",(msg,html)=>{
       const mass=virtualMassV6(source);
       if (!token?.actor || mass<2 || targets.length!==1 || !other?.actor || other.actor.uuid===token.actor.uuid ||
           !tokenWithinFeet(token,other,5) || !Number.isSafeInteger(wave.amount) || wave.amount<1)
-        return ui.notifications.warn("Mass Impact · 1 "+(esFive()?"objetivo a 5 pies":"target within 5 ft"));
+        return ui.notifications.warn(t("Notify.MassImpactTarget"));
       const save=await other.actor.rollSavingThrow({ability:"con",target:wave.dc});
       const total=Number((Array.isArray(save)?save[0]:save)?.total);
       if (!Number.isFinite(total)) return;
@@ -25688,7 +25716,7 @@ function prepareSixV6(act,usage) {
       return false;
     }
     if (act.id==="YcdY6qSwX3tuOvYg" && !activeEffectNamed(actor,"Enlarged Gavel")) {
-      ui.notifications.warn("Gavel Improvements · Enlarged Gavel");
+      ui.notifications.warn(t("Notify.GavelEnlarged"));
       return false;
     }
     if (f.technique==="Limitless" && ["JwvU7XUNyvApOkhe","QdXYPPF95EqhZQSF"].includes(act.id) && actor.isOwner && original?.use && !usage?.jjkTravel237 && globalThis.canvas?.scene?.grid?.type===1) {
@@ -25814,7 +25842,7 @@ async function commitClaw277(actor,usage) {
     const count=clawCount237(actor)+1;
     if (count>clawLimit237(actor)) return;
     await actor.setFlag(MODULE_ID,"partialClaws237",{key,count});
-    ui.notifications.info("Partial Manifestation · "+count+"/"+clawLimit237(actor));
+    ui.notifications.info(t("Notify.PartialManifestation", { count, max: clawLimit237(actor) }));
   });
   clawWrites277.set(actor,work);
   try { await work; }
@@ -26319,7 +26347,7 @@ async function chooseSignatureMove(actor) {
   const current=options.find(a=>a.item.id===picked?.itemId && a.id===picked.activityId);
   const label=a=>a.item.name+" · "+a.name;
   if (current && !game.user.isGM) {
-    ui.notifications.info("Signature Move · "+label(current));
+    ui.notifications.info(t("Notify.SignatureMoveChosen", { name: label(current) }));
     return false;
   }
   if (!options.length) { ui.notifications.warn(t("Creativity.Unavailable")); return false; }

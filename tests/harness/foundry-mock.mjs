@@ -54,7 +54,8 @@ class Collection extends Map {
   get size() { return super.size; }
 }
 
-export function createEnv({ settings: overrides = {} } = {}) {
+// `load: false` builds the world without running scripts/jjk5e.js (tools/emulator loads every esmodule itself).
+export function createEnv({ settings: overrides = {}, load = true } = {}) {
   const hooks = new Map();
   const Hooks = {
     on(name, fn) { if (!hooks.has(name)) hooks.set(name, []); hooks.get(name).push(fn); return fn; },
@@ -216,7 +217,8 @@ export function createEnv({ settings: overrides = {} } = {}) {
     evaluateSync() {
       const results = [];
       const groups = [];
-      const take = (faces) => (dice.length ? dice.shift() : Math.ceil(faces / 2));
+      // env.randomDice (tools/emulator): unscripted dice roll at random instead of taking the average.
+      const take = (faces) => (dice.length ? dice.shift() : env.randomDice ? 1 + Math.floor(Math.random() * faces) : Math.ceil(faces / 2));
       const expr = this.formula.replace(/\[[^\]]*\]/g, "").replace(/@([\w.]+)/g, (_, k) => String(Number(getProperty(this.data, k)) || 0));
       let parsed;
       try {
@@ -357,7 +359,7 @@ export function createEnv({ settings: overrides = {} } = {}) {
   context.__rules = rules;
   context.__expose = (o) => { env.jjk = o; };
   vm.createContext(context);
-  (moduleScript ??= compileModule()).runInContext(context);
+  if (load) (moduleScript ??= compileModule()).runInContext(context);
   env.boot = async () => { for (const h of ["init", "setup", "ready"]) await Hooks.run(h); await env.settle(); };
   return env;
 }

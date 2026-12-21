@@ -95,8 +95,11 @@ export function createIntegrations({
     midiRegistered = true;
     Hooks.on("midi-qol.preItemRollV2",captureMidiUsage);
     Hooks.on("midi-qol.workflowRebuilt", restoreMidiCard);
-    Hooks.on("midi-qol.postAwaitItemCard",workflow=>linkMidiCard(workflow).catch(err=>reportError("CE card link",err)));
-    Hooks.on("midi-qol.postCleanup",workflow=>linkMidiCard(workflow).catch(err=>reportError("CE card link",err)));
+    // Midi awaits every handler of its pre/post state hooks and cancels the transition when one resolves `false`
+    // (asyncHooksCall). linkMidiCard resolves false when no CE use is committed: returning its promise kept the
+    // workflow from reaching Completed (no triggered activities, RollComplete repeated up to 250 transitions). #309
+    Hooks.on("midi-qol.postAwaitItemCard",workflow=>{ linkMidiCard(workflow).catch(err=>reportError("CE card link",err)); });
+    Hooks.on("midi-qol.postCleanup",workflow=>{ linkMidiCard(workflow).catch(err=>reportError("CE card link",err)); });
     for(const stage of MIDI_GUARD_STAGES) Hooks.on(`midi-qol.${stage}`,midiDomainGuard);
   }
 

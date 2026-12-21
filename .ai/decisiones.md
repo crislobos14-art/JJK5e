@@ -503,3 +503,9 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un rasgo con actividades o efectos sin `automation` cuenta como «pendiente», nunca como automatizado (`tools/coverage-matrix.mjs`).
 - El Inspector solo lee: cualquier reparación se hace con las herramientas existentes y con confirmación.
 - No se unifican los hooks de chat y combate sin medir su coste en un mundo real.
+
+## 3.24.0 · Auditoría con emulador (#309)
+- Los hooks de estado de Midi-QOL (`midi-qol.pre<Estado>`, `midi-qol.post<Estado>`, `targetingComplete`) se esperan y un `false`, también el de una promesa, cancela la transición. Un handler que no pretende cancelar no devuelve nada: `workflow=>{ tarea().catch(...); }`.
+- Un objeto que el módulo concede fuera del `AdvancementManager` (sin `advancementOrigin`) no lo retira una bajada de nivel de dnd5e: quien lo concede también lo retira. La reserva de RCT de Support Specialist lleva `flags.jjk5e.autoRCTPool`.
+- Los avisos pasan por `t()` con claves en `lang/en.json` y `lang/es.json`; una prueba rechaza `ui.notifications.*("texto fijo")`.
+- `tools/emulator` (Node, jsdom) emula Foundry 14, dnd5e 6.1.2 y Midi-QOL 14.7.4 a partir de su código; `node tools/emulator/audit.mjs` recorre todos los compendios, las clases 1 → 20 → 1 y los hooks. No sustituye la prueba en vivo: canvas, macros de Midi y reacciones quedan fuera.
