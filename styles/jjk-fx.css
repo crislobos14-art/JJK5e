@@ -472,3 +472,17 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
   content: "\f04b"; font-family: "Font Awesome 7 Free", "Font Awesome 6 Free"; font-weight: 900; font-size: 9px; color: #c7b7ff;
 }
 .activity-choice .jjk-activity-table .jjk-tt table button[data-action="choose"]:is(:hover, :focus-visible) { border-color: #c7b7ff; background: #ab8bff2e; outline: none; }
+
+/* 3.19 · Counters at the top of the selector (Expectation, Jin charges, Miracles…). */
+.jjk-activity-table .jjk-choice-counters { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 8px; }
+.jjk-activity-table .jjk-choice-counter {
+  flex: 1 1 210px; min-width: 0; margin: 0; padding: 6px 8px; border: 1px solid #c9a85c55; border-radius: 5px; background: #c9a85c0d;
+}
+.jjk-activity-table .jjk-choice-counter > h4 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--jjk-gold, #e5bf76); border: 0; }
+.jjk-activity-table .jjk-choice-counter .jjk-tt-ops { display: flex; flex-wrap: wrap; gap: 4px; }
+.jjk-activity-table .jjk-choice-counter .jjk-tt-ops button { min-width: 28px; height: 26px; padding: 0 6px; flex: 0 0 auto; }
+.jjk-activity-table .jjk-choice-counter .jjk-tt-step { font-size: 12px; font-variant-numeric: tabular-nums; }
+.jjk-activity-table .jjk-choice-counter .jjk-tt-derived { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: #c9c0d2; }
+.jjk-activity-table .jjk-choice-counter .jjk-tt-ops button.jjk-tt-step { width: auto; min-width: 40px; white-space: nowrap; padding: 0 6px; }
+.jjk-tt-ops button.jjk-tt-step { width: auto; min-width: 40px; padding: 0 5px; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+.jjk-tt-ops:has(.jjk-tt-step) { flex-wrap: wrap; }

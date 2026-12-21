@@ -109,6 +109,7 @@ export const TRACKERS = {
   ],
   "Pachinko Fever": [{
     id: "expectation", kind: "count", label: ["Expectation %", "Expectativa %"], max: () => 190, requires: /Idle Death Gamble/i, panel: "pachinko",
+    quick: [-10, 10, 25, 50], unit: "%",
     derived: (n) => [L(`Bet and multiplier +${Math.min(19, Math.floor(n / 10))}`, `Apuesta y multiplicador +${Math.min(19, Math.floor(n / 10))}`)],
     hint: ["Green Balls +10 %, Red Rod +25 %, Golden Train Door +50 % (added automatically). Spent by the multiplier roll.",
       "Bolas verdes +10 %, Vara roja +25 %, Puerta del tren dorado +50 % (se suman solas). La tirada de multiplicador la gasta."]
@@ -371,6 +372,12 @@ function healVocalCords(actor, updates, healed, { rct = false } = {}) {
 const btn = (op, def, icon, label, extra = "") => `<button type="button" data-action="techTracker" data-tracker="${def.id}" data-op="${op}" ${extra}
   aria-label="${esc(label)}" data-tooltip="${esc(label)}"><i class="fas ${icon}" aria-hidden="true"></i></button>`;
 
+/** 3.19: labelled steps for counters that move in jumps (Expectation: −10, +10, +25, +50). */
+function quickSteps(def) {
+  return (def.quick ?? []).map((n) => `<button type="button" class="jjk-tt-step" data-action="techTracker" data-tracker="${def.id}" data-op="add" data-arg="${n}"
+    aria-label="${esc((n > 0 ? "+" : "") + n + (def.unit ?? ""))}">${n > 0 ? "+" : "−"}${Math.abs(n)}${esc(def.unit ?? "")}</button>`).join("");
+}
+
 function trackerBody(actor, def, opts = {}) {
   if (def.id === "charges" && amberUsesTargetCharges(actor)) {
     const rows = liveCharges(actor);
@@ -406,7 +413,7 @@ function trackerBody(actor, def, opts = {}) {
         ${def.perUse ? `<span class="jjk-tt-sub">${esc(L(`up to ${def.perUse(st.s)} per attack`, `hasta ${def.perUse(st.s)} por ataque`))}</span>` : ""}
         ${def.toggle ? `<span class="jjk-chip ${st.active ? "on gold" : ""}">${st.active ? L("Active", "Activo") : L("Inactive", "Inactivo")}</span>` : ""}</div>
       ${owner ? `<div class="jjk-tt-ops">${def.toggle ? btn("toggle", def, st.active ? "fa-stop" : "fa-play", st.active ? L("End", "Terminar") : L("Start", "Empezar")) : ""}
-        ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}
+        ${btn("dec", def, "fa-minus", L("−1", "−1"))}${btn("inc", def, "fa-plus", L("+1", "+1"))}${quickSteps(def)}${btn("zero", def, "fa-eraser", L("Clear", "Vaciar"))}
         ${def.panel && !opts.popup && !opts.resourcesOnly ? btn("window", def, "fa-up-right-from-square", L("Open the table", "Abrir la tabla")) : ""}</div>` : ""}${extra}${opts.resourcesOnly ? "" : panelExtra(actor, def, st)}`;
   }
   if (def.kind === "stars") {
@@ -792,7 +799,15 @@ export function choiceTable(item) {
   if (flags.reversal) return techniqueGuide(actor, item);
   const extra = trackersFor(actor).filter(def => def.panel)
     .map(def => panelExtra(actor, def, readState(actor, def))).join("");
-  return extra || techniquePanel(actor) || techniqueGuide(actor, item);
+  return choiceCounters(actor) + (extra || techniquePanel(actor) || techniqueGuide(actor, item));
+}
+
+/** 3.19: the technique's own counters (Expectation, Jin charges, Miracles…) at the top of the selector, with working buttons. */
+export function choiceCounters(actor) {
+  const defs = trackersFor(actor);
+  if (!defs.length) return "";
+  return `<div class="jjk-choice-counters">${defs.map((def) => `<section class="jjk-tt jjk-choice-counter" data-tracker="${def.id}">
+    <h4>${esc(L(...def.label))}</h4>${trackerBody(actor, def, { resourcesOnly: true, popup: true })}</section>`).join("")}</div>`;
 }
 
 // Single-activity and passive items bypass ActivityChoiceDialog entirely.
@@ -829,7 +844,7 @@ export function addTechniqueTableButtons(app, element) {
   }
 }
 
-export function renderTechniqueChoice(app, element) {
+export function renderTechniqueChoice(app, element, { keepSize = false } = {}) {
   const menu = element?.querySelector?.("menu:has(button[data-activity-id])");
   if (!menu || menu.previousElementSibling?.classList.contains("jjk-activity-table")) return;
   const choices = new Map(Array.from(menu.querySelectorAll("button[data-activity-id]:enabled"))
@@ -846,6 +861,11 @@ export function renderTechniqueChoice(app, element) {
   const missing = new Set([...choices.keys()].filter(id => !linked.has(id)));
   if (missing.size) wrapper.firstElementChild.insertAdjacentHTML("beforeend", techniqueGuide(app.item.actor, app.item, missing));
   const covered = new Set();
+  const live = new Set(wrapper.querySelectorAll('.jjk-choice-counters [data-action="techTracker"]'));
+  for (const control of live) {
+    control.removeAttribute("data-action");
+    control.classList.add("jjk-choice-live");
+  }
   for (const control of wrapper.querySelectorAll('[data-action="techTracker"]')) {
     const { op, arg } = control.dataset;
     control.removeAttribute("data-action");
@@ -870,10 +890,20 @@ export function renderTechniqueChoice(app, element) {
   for (const group of wrapper.querySelectorAll(".jjk-tt-uses:empty")) {
     (group.closest("details") ?? group).remove();
   }
-  if (!covered.size && !wrapper.querySelector("table")) return;
+  if (!covered.size && !live.size && !wrapper.querySelector("table")) return;
   const item = app.item, actor = item.actor, tech = mainTechnique(actor);
   tidyChoice(wrapper, actor);
-  wrapper.addEventListener("click", event => {
+  wrapper.addEventListener("click", async event => {
+    const counter = event.target.closest?.("button.jjk-choice-live");
+    if (counter) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (counter.disabled || !actor.isOwner || mainTechnique(actor) !== tech) return;
+      counter.disabled = true;
+      try { await act(actor, { ...counter.dataset }); } finally { counter.disabled = false; }
+      refreshChoice(app, element, menu);
+      return;
+    }
     const button = event.target.closest?.("button[data-activity-id]");
     if (!button) return;
     const activity = item.system.activities.get(button.dataset.activityId);
@@ -885,16 +915,31 @@ export function renderTechniqueChoice(app, element) {
   }, true);
   menu.before(wrapper);
   // Keep unrepresented options, including additional activities from other modules.
-  for (const id of covered) choices.get(id).closest("li")?.remove();
+  // Covered options leave the menu but are kept, so the selector can be rebuilt after a counter changes.
+  menu.jjkCovered = [...(menu.jjkCovered ?? []), ...[...covered].map(id => choices.get(id).closest("li")).filter(Boolean)];
+  for (const li of menu.jjkCovered) li.remove();
   if (!menu.querySelector("button")) menu.style.display = "none";
   // Detached sheets have their own viewport. Never expand past its edges.
   // 3.18: the user can resize the selector; it reopens at the size they left it.
+  if (keepSize) return;
   const view = menu.ownerDocument.defaultView;
   const saved = viewPrefs().windows?.choice ?? {};
   const width = Math.min(Number(saved.width) || 560, Math.max(1, view.innerWidth - 24));
   const height = Number(saved.height) ? Math.min(Number(saved.height), Math.max(1, view.innerHeight - 16)) : "auto";
   app.setPosition?.({ width, height, left: (view.innerWidth - width) / 2 });
   resizableChoice(app);
+}
+
+/** Rebuilds the table after a counter changed (the new value changes the odds and the buttons). */
+function refreshChoice(app, element, menu) {
+  const box = element?.querySelector?.(".window-content");
+  const top = box?.scrollTop ?? 0;
+  element.querySelector(".jjk-activity-table")?.remove();
+  for (const li of menu.jjkCovered ?? []) menu.append(li);
+  menu.jjkCovered = [];
+  menu.style.display = "";
+  renderTechniqueChoice(app, element, { keepSize: true });
+  if (box) box.scrollTop = top;
 }
 
 /** 3.18: fewer things open at once. Actions stay visible; reference tables and automatic effects fold away. */
