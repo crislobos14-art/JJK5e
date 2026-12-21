@@ -2692,6 +2692,8 @@ function registerActivityHooks() {
       await actor.setFlag(MODULE_ID,"electricEnergyTurn",reactionTurnKey()).catch(err=>reportError("Electric Energy",err));
     }
     trackers?.rememberUse?.(activity);
+    try { await trackers?.onActivityUsed?.(activity, usageConfig); }
+    catch (err) { reportError("paid technique trackers", err); }
     if (actor?.isOwner && [VOLCANO_CREATE, VOLCANO_ERUPT].includes(activity.id)) {
       await updateVolcanoes(actor, activity, usageConfig).catch(err => reportError("volcanoes", err));
     }
@@ -6614,7 +6616,10 @@ async function finishRCTHealth(actor,activity,usage) {
       usage?.consume?.resources===false || usage?.consume?.itemUses===false) return;
   const units=1+Number(usage?.scaling??0);
   if (!Number.isSafeInteger(units) || units<1 || units>Math.max(1,ceMod(actor))) return;
-  await restoreRCTHP(actor,activity.item,rctHealPerCE(actor)*units);
+  await queueCE(actor, async () => {
+    if (!actor.isOwner || !rctNativeOwner(activity,actor)) return;
+    await restoreRCTHP(actor,activity.item,rctHealPerCE(actor)*units);
+  });
 }
 const rctHealthDialogs=new WeakSet();
 function rctHealOptions(actor) {

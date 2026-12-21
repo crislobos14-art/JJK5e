@@ -1027,6 +1027,42 @@ const VIEWS = { panel: panelWithControls, guide: (a) => techniqueGuide(a) };
 const viewTitle = (actor, id) => (id === "guide" ? L(`Guide: ${mainTechnique(actor)}`, `Guía: ${mainTechnique(actor)}`) : String(mainTechnique(actor) ?? "JJK 5e"));
 
 /** Panel action: data-tracker, data-op and data-arg on the clicked control. */
+// Serialize reads and writes, not just update(). Never retry a timed-out GM
+// request on the player: the original update may already have been committed.
+const mutations = new Map();
+const counterQuery = "jjk5e.counterStep";
+const receipts = new Map();
+export function serializeTracker(actor, task) {
+  const key = actor.uuid || actor;
+  const previous = mutations.get(key) ?? Promise.resolve();
+  const next = previous.catch(() => {}).then(task);
+  mutations.set(key, next);
+  return next.finally(() => { if (mutations.get(key) === next) mutations.delete(key); });
+}
+function simpleStep(def, op, arg) {
+  return def?.kind === "count" && (["inc","dec","zero"].includes(op) ||
+    (op === "toggle" && !!def.toggle) ||
+    (op === "add" && Number.isFinite(Number(arg)) && def.quick?.includes(Number(arg))));
+}
+export async function handleCounterStep(msg, { user } = {}) {
+  if (!user?.active || !game.user.isGM || game.users.activeGM?.id !== game.user.id ||
+      !/^[a-zA-Z0-9]{16}$/.test(msg?.id ?? "") ||
+      !/^(Actor\.[a-zA-Z0-9_-]+|Scene\.[a-zA-Z0-9_-]+\.Token\.[a-zA-Z0-9_-]+\.Actor\.[a-zA-Z0-9_-]+)$/.test(msg.actorUuid)) return false;
+  const actor = await fromUuid(msg.actorUuid);
+  if (!actor?.testUserPermission?.(user,"OWNER") || actor.uuid !== msg.actorUuid) return false;
+  const key = [user.id, actor.uuid, msg.id].join(":");
+  if (receipts.has(key)) return receipts.get(key);
+  const job = serializeTracker(actor, () => {
+    const def = defOf(actor, msg.tracker);
+    if (!actor.testUserPermission(user, "OWNER") || mainTechnique(actor) !== msg.tech ||
+        !simpleStep(def, msg.op, msg.arg)) return false;
+    return write(actor, def, applyOp(actor, def, msg.op, msg.arg));
+  });
+  receipts.set(key, job);
+  try { return await job; }
+  finally { if (receipts.size > 256) receipts.delete(receipts.keys().next().value); }
+}
+
 export async function act(actor, dataset = {}) {
   if (dataset.tracker === "view") return viewAct(dataset);
   if (VIEWS[dataset.tracker]) {
@@ -1070,7 +1106,15 @@ export async function act(actor, dataset = {}) {
     if (!data?.name) return false;
     arg = data;
   }
-  return write(actor, def, applyOp(actor, def, op, arg));
+  const tech = mainTechnique(actor);
+  const gm = game.users?.activeGM;
+  if (simpleStep(def, op, arg) && gm?.query && gm.id !== game.user.id && actor.uuid && globalThis.CONFIG?.queries?.[counterQuery]) {
+    return gm.query(counterQuery, { actorUuid:actor.uuid, tech, tracker:def.id, op, arg, id:foundry.utils.randomID() }, { timeout:30000 });
+  }
+  return serializeTracker(actor, () => {
+    if (!actor.isOwner || mainTechnique(actor) !== tech || !defOf(actor, def.id)) return false;
+    return write(actor, def, applyOp(actor, def, op, arg));
+  });
 }
 
 /* ------------------------------------------------------------------ automation */
@@ -1322,6 +1366,9 @@ export function blockReason(actor, activity, tokens = aimedTokens()) {
 export async function onActivityUsed(activity, usageConfig = {}) {
   const actor = ownerOf(activity);
   if (!actor?.isOwner) return false;
+  return serializeTracker(actor, () => applyPaidTrackers(actor, activity, usageConfig));
+}
+async function applyPaidTrackers(actor, activity, usageConfig) {
   const amber = amberRule(activity);
   if (amber === "mark") {
     const token = usageConfig.jjkAmberMark;
@@ -1561,6 +1608,7 @@ export async function applyRewind(message) {
 
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
+  if (globalThis.CONFIG?.queries) CONFIG.queries[counterQuery] = handleCounterStep;
   Hooks.on("renderActivityChoiceDialog", renderTechniqueChoice);
   Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
@@ -1580,7 +1628,7 @@ Hooks.once("ready", () => {
       foundry.utils.setProperty(messageConfig.data, `flags.${ID}.amberChargeTarget`, chargeTarget(tokens[0]));
     }
   });
-  onHook("dnd5e.postUseActivity", (activity, usageConfig) => { onActivityUsed(activity, usageConfig).catch((err) => console.warn(`${ID} | trackers`, err)); });
+  // The paid activity handler dispatches tracker updates after payment and deduplication.
   // The dice count is set from jjk5e.js's own preRollDamageV2 handler, before crits, Black Flash and domain potency read the parts.
   Hooks.on("dnd5e.rollDamageV2", (rolls, data) => { onDamageRolled(rolls, data).catch((err) => console.warn(`${ID} | trackers`, err)); });
   Hooks.on("createActiveEffect", (effect) => { onCondition(effect).catch(() => null); });
