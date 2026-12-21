@@ -1,4 +1,12 @@
 # Changelog
+## 3.23.0 - Combate, energía maldita y selector de técnicas
+
+- El motor de EM conserva los recibos duplicados para revisión y evita reembolsos ambiguos.
+- Blood Manipulation permite priorizar bolsas si cubren el coste completo. Convergence exige otro turno para la segunda carga.
+- Pachinko Fever inicia la resolución al vencer el evento o cerrar el dominio. Se revisan Totality, constructos de luz, copias, garras, choques de dominio y objetivos de RCT.
+- El selector muestra costes, saldo previsto y automatización. Mejora la búsqueda, el historial de EM y la restauración de ventanas.
+- Las bolsas se contabilizan en conjunto. Queda pendiente la comprobación multijugador en Foundry con Midi-QOL y DAE.
+
 ## 3.22.0 - Pulido y estabilidad: CI, matriz de automatización e Inspector
 
 - **Publicación más segura:** la release espera a que la validación completa pase en el mismo commit y comprueba que el zip contenga todos los archivos que pide el manifiesto. La validación de cada PR también construye y comprueba el paquete.
