@@ -98,13 +98,14 @@ export function createCEEngine({
     return Array.isArray(data) ? foundry.utils.deepClone(data) : [];
   }
   function restReview(actor){return actor?.getFlag?.(MODULE_ID,"shortRestExchange")?.state==="review";}
-  function cePending(pool) { return restReview(pool?.actor ?? pool?.parent) || ceLedger(pool).some((x) => x.state === "reserved" || x.state === "review"); }
+  function cePending(pool) { return restReview(pool?.actor ?? pool?.parent) || ceLedger(pool).some((x) => x?.state === "reserved" || x?.state === "review"); }
   function canReserve(pool, parentId, userId, itemId, activityId) {
     if (restReview(pool?.actor ?? pool?.parent)) return false;
-    const open = ceLedger(pool).filter(rec => rec.state === "reserved" || rec.state === "review");
+    const open = ceLedger(pool).filter(rec => rec?.state === "reserved" || rec?.state === "review");
     if (!parentId) return open.length === 0;
     // A nested use may run inside its caller. Unrelated casts and sibling branches still wait.
     const chain = new Map(open.map(rec => [rec.id, rec]));
+    if (chain.size !== open.length) return false;
     let next = parentId;
     while (next) {
       const rec = chain.get(next);
@@ -116,10 +117,10 @@ export function createCEEngine({
     return chain.size === 0;
   }
   function ceRecord(ledger, record) {
-    const others = ledger.filter((x)=>x.id!==record.id);
+    const others = ledger.filter((x)=>x?.id!==record.id);
     // Never discard open reservations. Bound only closed history.
-    return [...others.filter(x=>["reserved","review"].includes(x.state)),
-      ...others.filter(x=>!["reserved","review"].includes(x.state)).slice(-199),record];
+    return [...others.filter(x=>["reserved","review"].includes(x?.state)),
+      ...others.filter(x=>!["reserved","review"].includes(x?.state)).slice(-199),record];
   }
   function ceUsageKey(activity) { return `${(activity?.actor??activity?.item?.actor)?.uuid??""}:${activity?.item?.id}:${activity?.id}`; }
   function ceContext(activity, usageConfig) {
@@ -182,7 +183,11 @@ export function createCEEngine({
       if (!isActiveGM() || !canDirectDomain(user,actor)) return false;
       const pool=findPool(actor);
       if (!pool) return false;
-      const ledger=ceLedger(pool), old=ledger.find(x=>x.id===d.id);
+      const ledger=ceLedger(pool);
+      // Never let ceRecord collapse conflicting evidence before GM review.
+      const matches=ledger.filter(x=>x?.id===d.id);
+      if (matches.length>1) return false;
+      const [old]=matches;
       if(operation==="reserve"){
         if(old) return false; // replay must not authorize native effects a second time
         if(!canReserve(pool, d.parentId, user.id, d.itemId, d.activityId)) return false;
@@ -375,7 +380,7 @@ export function createCEEngine({
   async function recoverCEActor(actor,now=Date.now()){
     if(!isActiveGM()||!ceAuthorityEnabled()) return [];
     return queueCE(actor,async()=>{
-      if(!isActiveGM()) return [];
+      if(!isActiveGM() || !ceAuthorityEnabled()) return [];
       const pool=findPool(actor); if(!pool) return [];
       let ledger=ceLedger(pool), balance=poolValue(pool), changed=[];
       const processed=new Set();
@@ -388,7 +393,7 @@ export function createCEEngine({
           ledger=ceRecord(ledger,next);changed.push(next);continue;
         }
         // Only protocol 2 explicitly unstarted reservations are provably safe to refund.
-        const safe=Number.isFinite(rec.created)&&rec.protocol===2&&rec.nativeStarted===false&&Number.isFinite(rec.expires)&&now>=rec.expires &&
+        const safe=Number.isFinite(rec.created)&&rec.protocol===2&&rec.nativeStarted===false&&Number.isFinite(rec.expires)&&rec.expires>rec.created&&now>=rec.expires &&
           Number.isFinite(rec.cost)&&rec.cost>=0;
         const tx=safe?ceTransaction(balance,poolMax(pool),-rec.cost):null;
         if(tx) balance=tx.remaining;
