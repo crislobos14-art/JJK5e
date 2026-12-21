@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
 const generic = img => !img || /^icons\/svg\/(mystery-man|d20|d20-black|d20-grey|aura|item-bag|book|chest|daze|cancel)\.svg$/.test(img);
 
 function walk(dir) {
