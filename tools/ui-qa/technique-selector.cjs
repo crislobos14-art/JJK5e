@@ -68,6 +68,7 @@ module.exports = async browser => {
         tt.addTechniqueTableButtons({ actor }, document.body);
         if (host.querySelector(".jjk-open-tech-table")) throw Error("Lost permission: " + key);
         actor.isOwner = true;
+        tt.addTechniqueTableButtons({ actor }, document.body);
         rows++;
         if (!item.system.activities.size) continue;
         document.body.innerHTML = '<div class="activity-choice"><header><menu></menu></header><section class="window-content"><menu></menu></section></div>';
