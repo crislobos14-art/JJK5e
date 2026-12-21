@@ -136,6 +136,24 @@ module.exports = async browser => {
   await action.press("Space");
   await action.click({timeout: 3000});
   assert.deepEqual(await page.evaluate(() => selections), [id, id]);
+  await page.setViewportSize({ width: 1030, height: 662 });
+  await page.evaluate(async () => {
+    Hooks.once = (event, fn) => { if (event === "ready") fn(); };
+    await import("/scripts/fluid-windows.mjs");
+    const element = document.querySelector(".activity-choice");
+    element.classList.add("application");
+    const app = { element, position: { left: 340, top: 180, width: 650, height: 400 },
+      setPosition(next) { this.position = next; Object.assign(element.style, {
+        position: "fixed", left: next.left + "px", top: next.top + "px", width: next.width + "px", height: next.height + "px"
+      }); } };
+    app.setPosition(app.position);
+    foundry.applications.instances = new Map([["choice", app]]);
+  });
+  await page.setViewportSize({ width: 320, height: 440 });
+  await page.waitForFunction(() => {
+    const box = document.querySelector(".activity-choice").getBoundingClientRect();
+    return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+  }, null, { timeout: 3000 });
   assert.equal(counts.failures, 0);
   await page.close();
 };

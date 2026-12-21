@@ -3,7 +3,7 @@
  * container queries (styles/jjk5e.css and styles/sealed-ink.css); this file only moves and sizes frames.
  */
 const ID = "jjk5e";
-const SCOPE = ".jjk5e-ui, .jjk-sealed-sheet, .jjk-sealed-surface";
+const SCOPE = ".jjk5e-ui, .jjk-sealed-sheet, .jjk-sealed-surface, .activity-choice:has(.jjk-activity-table)";
 const DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 const tracked = new Map(); // app -> { root, observer, timer }
 
