@@ -244,3 +244,44 @@ test("a forwarded activity (dnd5e clones the usage config) links to its parent t
   assert.ok(ledger().some((x) => x.parentId));
   void balance;
 });
+
+for (const started of [false,true]) test("lost CE start acknowledgment, nativeStarted="+started, async () => {
+  const {env, actor, activity, balance, ledger} = await setup();
+  const gm=env.game.user, user={id:"owner",active:true,isGM:false};
+  actor.testUserPermission = u => u===user || u===gm;
+  const ops=[];
+  gm.query=async (_name,msg)=>{
+    ops.push(msg.operation);
+    env.game.user=gm;
+    try {
+      if (msg.operation==="start" && !started) return false;
+      const result=await env.jjk.handleCEAuthority(msg,{user});
+      return msg.operation==="start" ? false : result;
+    } finally { env.game.user=user; }
+  };
+  env.game.user=user;
+  const act=activity();
+  let calls=0;
+  act.nativeUse=()=>{ calls++; return {}; };
+  assert.equal(await act.consume({},{}),false);
+  assert.equal(calls,0);
+  assert.deepEqual(ops,["reserve","start","cancel"]);
+  assert.equal(balance(),started?14:20);
+  assert.equal(ledger()[0].state,started?"reserved":"refunded");
+});
+
+test("unconfirmed activities cannot advance trackers and a replayed paid card advances them once",async()=>{
+  const {env,activity,card}=await setup();
+  const api=env.game.modules.get("jjk5e").api;
+  let updated=0;
+  api.trackers={onActivityUsed:async()=>{updated++;}};
+  const act=activity(), usage={}, message={};
+  await env.Hooks.run("dnd5e.postUseActivity",act,{}, {});
+  assert.equal(updated,0);
+  await act.consume(usage,message);
+  const original=card(act,message);
+  await env.Hooks.run("dnd5e.postCreateUsageMessage",act,original);
+  await env.Hooks.run("dnd5e.postUseActivity",act,usage,{message:original});
+  await env.Hooks.run("dnd5e.postUseActivity",act,{}, {message:original});
+  assert.equal(updated,1);
+});

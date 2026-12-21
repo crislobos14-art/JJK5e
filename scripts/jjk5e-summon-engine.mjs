@@ -141,12 +141,13 @@ export function pruneSummons(reg) {
  * (6 seconds per round), so a summon made outside combat still expires.
  */
 export function expiringSummons(reg, combatId, round, worldTime = null) {
-  return activeEntries(reg).filter((e) => {
+  return activeEntries(reg).filter(e => summonDue(e, combatId, round, worldTime));
+}
+function summonDue(e, combatId, round, worldTime) {
     if (e.rules?.seconds) return worldTime !== null && Number.isFinite(e.worldTime) && worldTime >= e.worldTime + e.rules.seconds;
     if (!e.rules?.rounds) return false;
     if (e.combat?.id) return e.combat.id === combatId && round >= (e.combat.round ?? 0) + e.rules.rounds;
     return worldTime !== null && Number.isFinite(e.worldTime) && worldTime >= e.worldTime + e.rules.rounds * 6;
-  });
 }
 /** Is the summoner dead for the "summoner death" rule? PCs: 3 failed death saves or the dead status; others: 0 HP. */
 export function summonerDead(actor) {
@@ -211,7 +212,8 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     const after = await fn(before);
     if (after && JSON.stringify(after) !== was) {
       await write(actor, after, before);
-      remember(actor);
+      if (activeEntries(after).length) remember(actor);
+      else known?.delete(actor.uuid);
       // Other systems (binding vows) hear about summons that just ended.
       for (const e of Object.values(after.entries)) if (states[e.id] === "active" && e.state !== "active") Hooks.callAll?.("jjk5e.summonEnded", actor, e);
     }
@@ -305,10 +307,11 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
   }
 
   /** End one summon: delete its token (GM) and record the reason. */
-  async function end(summoner, id, state = "dismissed") {
+  async function end(summoner, id, state = "dismissed", expected = null) {
     let entry = null;
     await update(summoner, (r) => {
       if (r.entries[id]?.state !== "active") return r;          // someone else ended it first
+      if (expected && (r.entries[id].tokenUuid !== expected.tokenUuid || !expected.test(r.entries[id]))) return r;
       entry = r.entries[id];
       return summonTransition(r, id, state);
     });
@@ -321,7 +324,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
   /** End every active summon of a summoner that matches a test. */
   async function endWhere(summoner, test, state, why) {
     const ended = [];
-    for (const e of activeEntries(readRegistry(summoner, ID)).filter(test)) if (await end(summoner, e.id, state)) ended.push(e);
+    for (const e of activeEntries(readRegistry(summoner, ID)).filter(test)) if (await end(summoner, e.id, state, { tokenUuid:e.tokenUuid, test })) ended.push(e);
     if (ended.length && why) await chat(summoner, `<p><i class="fas fa-ghost" aria-hidden="true"></i> ${esc(why)}: ${ended.map((e) => esc(e.name)).join(", ")}</p>`);
     return ended.length;
   }
@@ -444,6 +447,10 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     Hooks.on("createToken", (doc, options, userId) => { if (doc.flags?.[ID]?.summon) register(doc, userId).catch((err) => reportError("summon register", err)); });
     Hooks.on("deleteToken", (doc, options) => { if (doc.flags?.[ID]?.summon && !options?.jjk5eSummon) onDeleteToken(doc).catch((err) => reportError("summon delete", err)); });
     onHook("updateActor", (actor, changes) => {
+      if (known && foundry.utils.hasProperty(changes ?? {}, "flags." + ID + "." + SUMMON_FLAG)) {
+        if (activeEntries(readRegistry(actor, ID)).length) remember(actor);
+        else known.delete(actor.uuid);
+      }
       if (!foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp.value") && !foundry.utils.hasProperty(changes ?? {}, "system.attributes.death")) return;
       if (actor.isToken && actor.token?.flags?.[ID]?.summon) onSummonHP(actor).catch((err) => reportError("summon hp", err));
       else if (!actor.isToken && actor.getActiveTokens?.(false, true)?.some?.((tk) => tk.flags?.[ID]?.summon)) onSummonHP(actor).catch(() => null);
@@ -453,7 +460,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
     const expireNow = (combatId, round, worldTime) => {
       for (const actor of summoners()) {
         const due = new Set(expiringSummons(readRegistry(actor, ID), combatId, round, worldTime).map((e) => e.id));
-        if (due.size) endWhere(actor, (e) => due.has(e.id), "expired", t("Summon.EndExpired")).catch(() => null);
+        if (due.size) endWhere(actor, (e) => due.has(e.id) && summonDue(e, combatId, round, worldTime), "expired", t("Summon.EndExpired")).catch(() => null);
       }
     };
     Hooks.on("updateCombat", (combat, changes) => {

@@ -329,6 +329,10 @@ export function createCEEngine({
       return false;
     }
     if (!reserve?.id || !await ceAuthorityRequest("start", { actorUuid: actor.uuid, id })) {
+      // The GM accepts cancel only while nativeStarted is still false. A lost
+      // start acknowledgement must never grant a second use or a blind refund.
+      const cancelled = reserve?.id && await ceAuthorityRequest("cancel", {actorUuid:actor.uuid, id});
+      ctx.state = cancelled ? "cancelled" : "review";
       ui.notifications.warn(t("Notify.CEAuthorizationFailed"));
       return false;
     }
@@ -347,6 +351,9 @@ export function createCEEngine({
       if(messageConfig && typeof messageConfig==="object") {
         foundry.utils.setProperty(messageConfig,"data.flags.jjk5e.ceReceipt",id);
         if (messageConfig.create !== false) {
+          const now = Date.now();
+          for (const [key, entry] of awaitingCards) if (entry.cardDeadline < now) awaitingCards.delete(key);
+          ctx.cardDeadline = now + 300000;
           if (awaitingCards.size >= 200) awaitingCards.delete(awaitingCards.keys().next().value);
           awaitingCards.set(id, ctx);
         }

@@ -518,3 +518,118 @@ export function previewCost(cost,balance) {
   if (!Number.isFinite(cost)) return "";
   return cost+L(" CE"," EM")+(Number.isFinite(balance) ? " → "+(balance-cost) : "");
 }
+
+// Share preferences with the guide. Jump to the real button, never create a second use path.
+export function bindChoiceTools(app, wrapper, item, reset) {
+  const actor = item.actor, doc = wrapper.ownerDocument;
+  const bar = doc.createElement("div");
+  bar.className = "jjk-choice-tools";
+  const data = prefs(actor);
+  const rows = [...wrapper.querySelectorAll("button[data-activity-id]")].map(button => {
+    const id = button.dataset.activityId, activity = item.system.activities.get(id);
+    return { button, id, activity, label: button.textContent.trim().replace(/\s+/g, " ") || activity?.name || item.name };
+  });
+  const search = doc.createElement("input");
+  search.type = "search";
+  search.placeholder = L("Find action…","Buscar acción…");
+  search.setAttribute("aria-label", search.placeholder);
+  const list = doc.createElement("select");
+  list.setAttribute("aria-label", L("Go to action","Ir a la acción"));
+  const feedback = doc.createElement("output");
+  feedback.setAttribute("aria-live","polite");
+  const add = (label, handler) => {
+    const b = doc.createElement("button");
+    b.type = "button"; b.textContent = label;
+    b.onclick = event => { event.stopPropagation(); handler(); };
+    bar.append(b);
+    return b;
+  };
+  const normalize = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  let selected;
+  function populate() {
+    const filter = normalize(search.value.trim());
+    const matches = rows.filter(r => normalize(r.label+" "+(r.activity?.name ?? "")).includes(filter));
+    list.replaceChildren();
+    const option = (parent, label, value) => {
+      const o = doc.createElement("option"); o.value = value; o.textContent = label; parent.append(o);
+    };
+    option(list, matches.length ? L("Go to action","Ir a la acción") : L("No results","Sin resultados"), "");
+    for (const [label, ids] of [[L("Favorites","Favoritos"),data.stars],[L("Recent","Recientes"),data.history],[L("All","Todas"),matches.map(r=>r.id)]]) {
+      const group = doc.createElement("optgroup"); group.label = label;
+      for (const id of ids) {
+        const row = matches.find(r => r.id === id);
+        if (row) option(group, row.label, id);
+      }
+      if (group.children.length) list.append(group);
+    }
+    return matches;
+  }
+  function preview(row) {
+    selected = row;
+    star.textContent = data.stars.includes(row.id) ? "★" : "☆";
+    star.setAttribute("aria-pressed", String(data.stars.includes(row.id)));
+    const a = row.activity, mod = api();
+    let note = "";
+    try {
+      const q = mod.combatInteractionActivity?.(actor, a);
+      const why = mod.trackers?.blockReason?.(actor,a) || mod.techniqueWarning?.(actor,a) ||
+        (q && explain(q, q.reason === "energy" ? mod.combatInteractionState?.(actor) : null));
+      const unit = q?.energy === "reverseCE" ? L(" reverse CE"," EM inversa") : L(" CE"," EM");
+      const cost = q?.cost != null ? q.cost + (q.variable ? "+" : "") + unit : "";
+      note = [cost, why || (row.button.disabled ? L("Unavailable","No disponible") : q?.advice)].filter(Boolean).join(" · ");
+    } catch { /* An incomplete preview must not interrupt a native use. */ }
+    const copy = item.flags?.jjk5e?.copied;
+    const copyLeft = copy ? L("Copy uses","Usos de copia") + " " + copy.uses + "/" + copy.max : "";
+    feedback.textContent = [row.label, note, copyLeft].filter(Boolean).join(" · ");
+  }
+  function jump(row) {
+    if (!row) return;
+    for (let e=row.button.parentElement; e && e!==wrapper; e=e.parentElement) if (e.tagName==="DETAILS") e.open=true;
+    row.button.focus({preventScroll:true});
+    row.button.scrollIntoView({block:"nearest"});
+    preview(row);
+    list.value="";
+  }
+  if (rows.length) bar.append(search,list);
+  const star = add("☆", () => {
+    if (!selected) return;
+    const id = selected.id;
+    data.stars = data.stars.includes(id) ? data.stars.filter(k=>k!==id) : [...data.stars,id];
+    save(actor); populate(); preview(selected);
+  });
+  star.setAttribute("aria-label",L("Toggle favorite","Cambiar favorito"));
+  if (!rows.length) star.remove();
+  if (!item.flags?.jjk5e?.copied) add(L("Guide","Guía"), () => api().trackers?.openWindow?.(actor,"guide"));
+  add(L("Reset size","Restaurar tamaño"),reset);
+  const history = doc.createElement("details");
+  const summary = doc.createElement("summary");
+  summary.textContent=L("CE history","Historial de EM");
+  history.append(summary);
+  history.ontoggle = () => {
+    if (!history.open) return;
+    history.replaceChildren(summary);
+    const records = actor.isOwner ? api().ceHistory?.(actor)?.slice(0,10) ?? [] : [];
+    for (const entry of records) {
+      const line = doc.createElement("div");
+      const amount = Number(entry.amount);
+      const state = ({review:L("Review","Revisar"),reserved:L("Reserved","Reserva"),refunded:L("Refunded","Reembolso"),committed:L("Paid","Pagado")})[entry.state];
+      const amountText = Number.isFinite(amount) ? String(entry.state==="refunded" ? Math.abs(amount) : -amount) : "";
+      line.textContent = [entry.label,amountText,state].filter(Boolean).join(" · ");
+      history.append(line);
+    }
+    if (!records.length) history.append(L("No entries","Sin movimientos"));
+  };
+  bar.append(history,feedback);
+  search.oninput = populate;
+  search.onkeydown = e => {
+    if (e.key==="Enter") { e.preventDefault(); e.stopPropagation(); jump(populate()[0]); }
+  };
+  list.onchange = () => jump(rows.find(r=>r.id===list.value));
+  for (const r of rows) {
+    r.button.addEventListener("focus",()=>preview(r));
+    r.button.addEventListener("mouseenter",()=>preview(r));
+  }
+  populate();
+  if (rows.length) preview(rows.find(r=>!r.button.disabled) ?? rows[0]);
+  wrapper.prepend(bar);
+}

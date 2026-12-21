@@ -81,7 +81,10 @@ module.exports = async browser => {
         }
         const clean = root.cloneNode(true);
         const fired = [];
-        root.onclick = e => fired.push(e.target.closest("[data-action=choose]")?.dataset.activityId);
+        root.onclick = e => {
+          const choice = e.target.closest("[data-action=choose]");
+          if (choice) fired.push(choice.dataset.activityId);
+        };
         tt.renderTechniqueChoice({ item }, root);
         tt.renderTechniqueChoice({ item }, root);
         if (fired.length || root.querySelectorAll(".jjk-activity-table").length !== 1 ||
@@ -183,9 +186,44 @@ module.exports = async browser => {
   await page.evaluate(() => checkKeyboard());
   const id = await page.evaluate(() => mountSelector());
   const action = page.locator('[data-activity-id="' + id + '"]').first();
+  const search=page.locator(".jjk-choice-tools input");
+  await search.fill("zzz-no-match");
+  assert.equal(await page.locator(".jjk-choice-tools option").count(),1);
+  await search.fill("");
+  await search.press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.activityId != null),true);
+  const star=page.locator(".jjk-choice-tools button[aria-pressed]");
+  await star.click();
+  assert.equal(await star.getAttribute("aria-pressed"),"true");
+  assert.equal(await page.locator('.jjk-choice-tools optgroup[label="Favoritos"] option').count(),1);
+  await star.click();
+  assert.equal(await star.getAttribute("aria-pressed"),"false");
+  assert.deepEqual(await page.evaluate(()=>selections),[]);
   await action.press("Space");
   await action.dblclick({timeout: 3000});
   assert.deepEqual(await page.evaluate(() => selections), [id, id]);
+  await page.evaluate(async()=>{
+    const tt=await import("/scripts/jjk-technique-trackers.mjs");
+    const actor={uuid:"Actor.reopen",items:[],effects:[],system:{details:{level:11}},isOwner:true,getFlag:(_,k)=>k==="technique"?"Dark and Light":undefined};
+    const item={id:"copy",name:"Test",actor,flags:{jjk5e:{copied:{uses:2,max:3},technique:"Blood Manipulation"}},system:{activities:new Map([["a",{name:"First",id:"a"}]])}};
+    actor.items.push(item);
+    actor.items.get=id=>id===item.id?item:null;
+    let live=0;
+    const Native=window.ResizeObserver;
+    try {
+      window.ResizeObserver=class { observe(){live++;} disconnect(){live--;} };
+      for(let i=0;i<100;i++){
+        const app=new EventTarget();
+        const root=app.element=document.createElement("section");
+        root.innerHTML='<menu><li><button data-action="choose" data-activity-id="a">First</button></li></menu>';
+        app.item=item;
+        tt.renderTechniqueChoice(app,root);
+        if (!root.querySelector(".jjk-choice-tools output")?.textContent.includes("2/3")) throw Error("Lost copy count");
+        app.dispatchEvent(new Event("close"));
+      }
+      if (live!==0) throw Error("Resize observers retained after close: "+live);
+    } finally { window.ResizeObserver=Native; }
+  });
   await page.setViewportSize({ width: 1030, height: 662 });
   await page.evaluate(async () => {
     Hooks.once = (event, fn) => { if (event === "ready") fn(); };

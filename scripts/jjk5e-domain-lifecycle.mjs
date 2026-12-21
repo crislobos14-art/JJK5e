@@ -127,7 +127,20 @@ export function createDomainLifecycle({
     try { return await fn(); } catch (err) { reportError(name, err); return null; }
   }
 
+  const closing = new Map();
   async function domainClosed(actor) {
+    const id = getDomain(actor)?.openingId;
+    if (!isActiveGM() || !id) return cleanOpening(actor);
+    const key = actor.uuid + ":" + id;
+    if (closing.has(key)) return closing.get(key);
+    const job = Promise.resolve().then(() => {
+      if (getDomain(actor)?.openingId === id) return cleanOpening(actor);
+    }).finally(() => closing.delete(key));
+    closing.set(key, job);
+    return job;
+  }
+
+  async function cleanOpening(actor) {
     if (!isActiveGM()) return;
     const state = getDomain(actor);
     if (!state) return;
@@ -150,7 +163,7 @@ export function createDomainLifecycle({
         survivors.push(responder);
       }
     }
-    await actor.unsetFlag(MODULE_ID, "domainReactionWindow");
+    if (getDomain(actor)?.openingId === state.openingId) await actor.unsetFlag(MODULE_ID, "domainReactionWindow");
     });
     await step("domain conditions", async () => {
     const actors = [...new Map([...(game.actors?.contents ?? []), ...[...(scene?.tokens ?? [])].map((tk)=>tk.actor)]
@@ -163,7 +176,8 @@ export function createDomainLifecycle({
     const peers = state.clash?.with ? [state.clash.with].flat() : [];
     const reclash = [];
     await step("domain clash", async () => {
-    for (const uuid of peers) {
+    for (const uuid of new Set(peers)) {
+      if (getDomain(actor)?.openingId !== state.openingId) return;
       const other = await fromUuid(uuid).catch(() => null);
       const os = getDomain(other);
       if (os?.clash && [os.clash.with].flat().includes(actor.uuid)) {
@@ -182,6 +196,7 @@ export function createDomainLifecycle({
       }
     }
     });
+    if (getDomain(actor)?.openingId !== state.openingId) return;
     await setDomain(actor, null);
     await step("domain clash", async () => {
       for (const other of reclash) if (getDomain(other)?.open && !getDomain(other)?.clash) await detectClash(other);
