@@ -10539,6 +10539,7 @@ const MENU_ACTIONS = [
   ["cleanup", "fa-solid fa-broom", "Cleanup.Title", (a) => clearTechniqueEffects(a)],
   ["updateAll", "fa-solid fa-arrows-rotate", "Update.AllActors", () => updateAllAutomation(), true, true],
   ["selfTest", "fa-solid fa-vial-circle-check", "Tools.SelfTest", () => game.modules.get(MODULE_ID)?.api?.selfTest?.(), true, true],
+  ["inspector", "fa-solid fa-stethoscope", "Tools.Inspector", () => game.modules.get(MODULE_ID)?.api?.inspector?.open?.(), true, true],
   ["reference", "fa-solid fa-book-open", "Tools.Reference", () => openReference(), false, true],
   ["groupRest", "fa-solid fa-campground", "Tools.GroupRest", () => groupRest(), true, true],
   ["gmTable", "fa-solid fa-table-list", "Tools.GMTable", () => openGMTable(), true, true],

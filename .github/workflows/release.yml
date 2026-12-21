@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: jjk5e-release
@@ -33,6 +34,24 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; echo "$TAG already released"; fi
           node -e "const m=require('./module.json'); if(!m.download.includes('/releases/download/$TAG/')) { console.error('download URL does not match $TAG'); process.exit(1); }"
 
+      - name: Wait for the full validation of this commit
+        # 3.22: nothing is published unless "Validate JJK V6" (lint, packs, UI checks, every test) passed on this exact commit.
+        if: steps.v.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in $(seq 1 80); do
+            state="$(gh run list --workflow validate.yml --commit "$GITHUB_SHA" --event push --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"')"
+            echo "Validation: ${state:-not started}"
+            case "$state" in
+              "completed success") exit 0 ;;
+              "completed "*) echo "::error::Validation failed on $GITHUB_SHA ($state); the release is not published."; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "::error::Validation did not finish in 40 minutes; the release is not published."
+          exit 1
+
       - name: Validate before publishing
         run: |
           node --input-type=module --check < scripts/jjk5e.js
@@ -50,6 +69,10 @@ jobs:
         run: |
           zip -r -q release-module.zip module.json LICENSE.txt README.md CHANGELOG.md scripts styles templates lang data icons fonts packs sounds effects textures
           mv release-module.zip module.zip
+
+      - name: Check the zip has every file the manifest needs
+        if: steps.v.outputs.exists != 'true'
+        run: python3 tools/check-package.py module.zip
 
       - name: Release notes
         if: steps.v.outputs.exists != 'true'
