@@ -145,6 +145,23 @@ export function attach(app, element) {
   if (!fluidEnabled() || app.options?.window?.resizable === false) { detach(app); return; }
   root.classList.add("jjk-fluid");
   addHandles(app, root);
+  const header = root.querySelector?.(":scope > .window-header");
+  if (header && !header.querySelector(".jjk-size-reset") && !root.matches(".activity-choice")) {
+    const original = app._jjkOpeningSize ??= frameOf(app,root);
+    const button = root.ownerDocument.createElement("button");
+    button.type="button";
+    button.className="header-control icon fa-solid fa-up-right-and-down-left-from-center jjk-size-reset";
+    button.title=game.i18n?.lang==="es" ? "Restaurar tamaño" : "Reset size";
+    button.setAttribute("aria-label",button.title);
+    button.addEventListener("pointerdown",e=>e.stopPropagation());
+    button.onclick=e=>{
+      e.preventDefault(); e.stopPropagation();
+      if (!usable(app,root)) return;
+      const frame=frameOf(app,root);
+      app.setPosition(clampFrame({...frame,width:original.width,height:original.height},minSize(root),viewport()));
+    };
+    header.insertBefore(button,header.querySelector('[data-action="close"]')?.closest(".window-header > *") ?? null);
+  }
   const known = tracked.get(app);
   if (known?.root === root) return;
   detach(app);
@@ -167,6 +184,7 @@ export function detach(app) {
   entry.observer?.disconnect();
   window.clearTimeout(entry.timer);
   entry.root.classList.remove("jjk-fluid");
+  entry.root.querySelector?.(":scope > .window-header .jjk-size-reset")?.remove();
   for (const handle of entry.root.querySelectorAll(":scope > .jjk-edge")) handle.remove();
   tracked.delete(app);
 }
