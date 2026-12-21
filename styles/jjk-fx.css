@@ -425,3 +425,21 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 }
 .item-name .jjk-open-tech-table i { margin: 0; pointer-events: none; }
 .item-name .jjk-open-tech-table:is(:hover, :focus-visible) { outline: 1px solid currentColor; border-radius: 4px; }
+
+/* The activity selector initially measures 350px in dnd5e. Keep the action list
+   inside the viewport even when the window is narrowed after opening it. */
+.activity-choice:has(.jjk-activity-table) {
+  min-inline-size: 0; max-inline-size: calc(100vw - 24px); max-block-size: calc(100dvh - 16px);
+}
+.activity-choice .window-content:has(.jjk-activity-table) {
+  min-height: 0; min-width: 0; overscroll-behavior: contain; scroll-padding-block: 8px;
+}
+.activity-choice .jjk-activity-table { flex: 0 0 auto; }
+.jjk-activity-table .jjk-tt-popup { grid-template-columns: minmax(0, 1fr); }
+.jjk-activity-table button .uses { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jjk-activity-table .jjk-tt-panel .jjk-tt-odds th { position: static; }
+.jjk-activity-table .jjk-tt .jjk-tt-guide-use:has(.uses) { flex-wrap: wrap; }
+.jjk-activity-table .jjk-tt .jjk-tt-guide-use > .jjk-tt-sub { white-space: normal; overflow-wrap: anywhere; }
+.jjk-activity-table .jjk-tt-uses .jjk-tt-use { max-width: 100%; flex-wrap: wrap; }
+.item-name:has(> .jjk-open-tech-table) .name { min-width: 0; overflow-wrap: anywhere; }
+.item-name .jjk-open-tech-table:focus-visible { outline-offset: -2px; }

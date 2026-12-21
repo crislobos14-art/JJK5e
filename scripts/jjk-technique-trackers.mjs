@@ -799,7 +799,9 @@ export function addTechniqueTableButtons(app, element) {
     button.title = L("Technique table", "Tabla de la técnica") + " · " + tech;
     button.setAttribute("aria-label", button.title);
     button.innerHTML = '<i class="fas fa-table" aria-hidden="true"></i>';
-    button.addEventListener("keydown", event => event.stopPropagation());
+    button.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+    });
     button.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
@@ -857,8 +859,10 @@ export function renderTechniqueChoice(app, element) {
   // Keep unrepresented options, including additional activities from other modules.
   for (const id of covered) choices.get(id).closest("li")?.remove();
   if (!menu.querySelector("button")) menu.style.display = "none";
-  const width = Math.min(650, window.innerWidth - 32);
-  if (width > 350) app.setPosition?.({ width, height: "auto", left: Math.max(0, (window.innerWidth - width) / 2) });
+  // Detached sheets have their own viewport. Never expand past its edges.
+  const view = menu.ownerDocument.defaultView;
+  const width = Math.min(650, Math.max(1, view.innerWidth - 24));
+  app.setPosition?.({ width, height: "auto", left: (view.innerWidth - width) / 2 });
 }
 
 export function panelSection(actor, { resourcesOnly = false } = {}) {

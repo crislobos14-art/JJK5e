@@ -11,6 +11,8 @@ module.exports = async browser => {
     return route.fulfill({ path: path.join(__dirname, "../..", pathname), contentType: "text/javascript" });
   });
   await page.goto(origin);
+  await page.addStyleTag({ content: "* { box-sizing:border-box } body { margin:0 } .window-content { padding: 10px; display:flex; flex-direction:column } .item-name { display:flex; align-items:center; gap:8px }" });
+  for (const file of require("../../module.json").styles) await page.addStyleTag({ path: path.resolve(__dirname, "../..", file) });
   const docs = require("../../data/jjk5e-techniques.json").documents.filter(i => i.flags?.jjk5e?.technique);
   const counts = await page.evaluate(async documents => {
     globalThis.Hooks = { once() {}, on() {} };
@@ -22,6 +24,8 @@ module.exports = async browser => {
     } } };
     const tt = await import("/scripts/jjk-technique-trackers.mjs");
     const names = new Set(documents.map(i => i.flags.jjk5e.technique));
+    const problems = new Set();
+    let targets = 0, folds = 0;
     let rows = 0, selectors = 0, clicks = 0;
     for (const tech of names) {
       const items = documents.filter(i => i.flags.jjk5e.technique === tech && !i.flags.jjk5e.reversal);
@@ -36,7 +40,10 @@ module.exports = async browser => {
       if (!items.length || !tt.trackerWindowBody(actor, "panel").includes("jjk-tt-panel")) throw Error("Missing table: " + tech);
       for (const item of items) {
         const key = tech + " / " + item.name;
-        document.body.innerHTML = '<li data-item-id="' + item.id + '"><div class="item-name" role="button"></div></li>';
+        document.body.innerHTML = '<li data-item-id="' + item.id + '"><div class="item-name" role="button"><span class="name"></span></div></li>';
+        const host = document.querySelector(".item-name");
+        host.style.width = "140px";
+        host.querySelector(".name").textContent = item.name;
         const before = opened;
         let bubbled = false;
         document.querySelector(".item-name").onclick = () => { bubbled = true; };
@@ -44,6 +51,17 @@ module.exports = async browser => {
         tt.addTechniqueTableButtons({ actor }, document.body);
         const buttons = document.querySelectorAll(".jjk-open-tech-table");
         if (buttons.length !== 1) throw Error("Missing or duplicate table button: " + key);
+        if (host.scrollWidth > host.clientWidth + 1 || buttons[0].offsetWidth < 20) problems.add("row: " + key);
+        if (item.name === "Blood Techniques") {
+          globalThis.checkKeyboard = () => {
+            if (opened !== before + 1 || bubbled) throw Error("Opening table activated the item");
+          };
+          globalThis.mountRow = () => {
+            document.body.replaceChildren(host);
+            bubbled = false;
+            opened = before;
+          };
+        }
         buttons[0].click();
         if (opened !== before + 1 || bubbled) throw Error("Table button triggered item or failed: " + key);
         rows++;
@@ -53,7 +71,7 @@ module.exports = async browser => {
         const ids = [...item.system.activities.keys()];
         for (const id of [...ids, "extra"]) {
           const li = document.createElement("li");
-          li.innerHTML = '<button data-action="choose" data-activity-id="' + id + '">' + id + '</button>';
+          li.innerHTML = '<button data-action="choose" data-activity-id="' + id + '">' + id + '<span class="uses">12 / 12</span></button>';
           root.querySelector("menu").append(li);
         }
         const fired = [];
@@ -65,6 +83,38 @@ module.exports = async browser => {
         const choices = [...root.querySelectorAll('.jjk-activity-table [data-action="choose"]:enabled')];
         const shown = choices.map(b => b.dataset.activityId);
         if (ids.some(id => !shown.includes(id)) || shown.some(id => !ids.includes(id))) throw Error("Wrong activities: " + key);
+        if (item.name === "Blood Techniques") {
+          globalThis.mountSelector = () => {
+            document.body.replaceChildren(root);
+            root.querySelector(".jjk-activity-table").style.zoom = "1";
+            fired.length = 0;
+            return ids[0];
+          };
+          globalThis.selections = fired;
+        }
+        const wc = root.querySelector(".window-content");
+        const table = root.querySelector(".jjk-activity-table");
+        for (const summary of table.querySelectorAll("details > summary")) {
+          const details = summary.parentElement, old = details.open;
+          summary.click();
+          if (details.open === old || fired.pop() !== undefined) throw Error("Fold selected activity: " + key);
+          details.open = true;
+          folds++;
+        }
+        for (const [width, zoom] of [[280,1.6], [360,1], [480,1.3], [650,0.8]]) {
+          root.style.width = width + "px";
+          table.style.zoom = zoom;
+          const label = key + " at " + width + " / " + zoom;
+          if (wc.scrollWidth > wc.clientWidth + 1) problems.add("overflow: " + label);
+          for (const button of choices) {
+            button.scrollIntoView({block:"center", behavior:"instant"});
+            const box = button.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            if (!button.contains(hit)) problems.add("obscured: " + label);
+            if (button.scrollHeight > button.clientHeight + 2 || button.scrollWidth > button.clientWidth + 2) problems.add("clipped: " + label);
+            targets++;
+          }
+        }
         for (const button of choices) {
           button.click();
           if (fired.length !== 1 || fired.pop() !== button.dataset.activityId) throw Error("Wrong click: " + key);
@@ -73,9 +123,37 @@ module.exports = async browser => {
         selectors++;
       }
     }
-    return { techniques: names.size, rows, selectors, clicks };
+    return { techniques: names.size, rows, selectors, clicks, targets, folds, failures: problems.size, examples: [...problems].slice(0, 10) };
   }, docs);
   console.log("Technique selector", counts);
   assert.equal(counts.techniques, 81);
+  await page.setViewportSize({width: 320, height: 440});
+  await page.evaluate(() => mountRow());
+  await page.locator(".jjk-open-tech-table").press("Enter");
+  await page.evaluate(() => checkKeyboard());
+  const id = await page.evaluate(() => mountSelector());
+  const action = page.locator('[data-activity-id="' + id + '"]').first();
+  await action.press("Space");
+  await action.click({timeout: 3000});
+  assert.deepEqual(await page.evaluate(() => selections), [id, id]);
+  await page.setViewportSize({ width: 1030, height: 662 });
+  await page.evaluate(async () => {
+    Hooks.once = (event, fn) => { if (event === "ready") fn(); };
+    await import("/scripts/fluid-windows.mjs");
+    const element = document.querySelector(".activity-choice");
+    element.classList.add("application");
+    const app = { element, position: { left: 340, top: 180, width: 650, height: 400 },
+      setPosition(next) { this.position = next; Object.assign(element.style, {
+        position: "fixed", left: next.left + "px", top: next.top + "px", width: next.width + "px", height: next.height + "px"
+      }); } };
+    app.setPosition(app.position);
+    foundry.applications.instances = new Map([["choice", app]]);
+  });
+  await page.setViewportSize({ width: 320, height: 440 });
+  await page.waitForFunction(() => {
+    const box = document.querySelector(".activity-choice").getBoundingClientRect();
+    return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+  }, null, { timeout: 3000 });
+  assert.equal(counts.failures, 0);
   await page.close();
 };
