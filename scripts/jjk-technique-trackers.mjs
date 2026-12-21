@@ -785,8 +785,9 @@ export function choiceTable(item) {
 export function renderTechniqueChoice(app, element) {
   const menu = element?.querySelector?.("menu");
   if (!menu || menu.previousElementSibling?.classList.contains("jjk-activity-table")) return;
-  const choices = new Map(Array.from(menu.querySelectorAll('button[data-action="choose"][data-activity-id]'),
-    button => [button.dataset.activityId, button]));
+  const choices = new Map(Array.from(menu.querySelectorAll("button[data-activity-id]:enabled"))
+    .filter(button => button.dataset.action === "choose")
+    .map(button => [button.dataset.activityId, button]));
   if (!choices.size) return;
   const html = choiceTable(app.item);
   if (!html) return;
@@ -805,7 +806,7 @@ export function renderTechniqueChoice(app, element) {
       else control.replaceWith(control.textContent);
       continue;
     }
-    control.dataset.action = "choose";
+    control.dataset.action = native.dataset.action;
     control.dataset.activityId = arg;
     if (op === "locate") control.removeAttribute("title");
     const uses = native.querySelector(".uses");
@@ -819,7 +820,7 @@ export function renderTechniqueChoice(app, element) {
   if (!covered.size) return;
   const first = wrapper.querySelector("details.jjk-tt-ref:has(table)");
   if (first) first.open = true;
-  for (const details of wrapper.querySelectorAll('details:has([data-action="choose"])')) details.open = true;
+  for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
   menu.before(wrapper);
   // Keep unrepresented options, including additional activities from other modules.
   for (const id of covered) choices.get(id).closest("li")?.remove();
