@@ -566,7 +566,7 @@ export function mainTechnique(actor) {
   return actor?.getFlag?.(ID, "technique") ?? actor?.items?.find?.((i) => i.flags?.[ID]?.technique && !i.flags[ID].reversal)?.flags?.[ID]?.technique ?? null;
 }
 /** Every activity of the technique, grouped by feature in level order, with its action and CE cost. */
-export function techniqueGuide(actor, selectedItem = null) {
+export function techniqueGuide(actor, selectedItem = null, activityIds = null) {
   const technique = mainTechnique(actor);
   if (!technique) return "";
   const items = (selectedItem ? [selectedItem] : [...(actor.items ?? [])]).filter((i) => i.flags?.[ID]?.technique === technique && i.system?.activities?.size)
@@ -574,7 +574,8 @@ export function techniqueGuide(actor, selectedItem = null) {
   if (!items.length) return "";
   const rows = items.map((item) => {
     const f = item.flags[ID];
-    const acts = [...item.system.activities.values()].sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
+    const acts = [...item.system.activities.values()].filter(a => !activityIds || activityIds.has(a.id)).sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
+    if (!acts.length) return "";
     const list = acts.map((a) => {
       const ce = Number(f.ceCosts?.[a.id]) || 0;
       const cost = ce ? `${ce}${f.ceSteps?.[a.id] ? "+" : ""} ${L("CE", "EM")}` : "";
@@ -588,7 +589,7 @@ export function techniqueGuide(actor, selectedItem = null) {
     const lvl = f.reversal ? L("Reversal", "Inversión") : f.level ? L(`Level ${f.level}`, `Nivel ${f.level}`) : "";
     return `<li class="jjk-tt-guide-item"><strong>${esc(item.name)}</strong>${lvl ? ` <span class="jjk-tt-sub">${esc(lvl)}</span>` : ""}<ul>${list}</ul></li>`;
   }).join("");
-  return `<ul class="jjk-tt-guide">${rows}</ul>`;
+  return rows ? `<ul class="jjk-tt-guide">${rows}</ul>` : "";
 }
 
 function liveTechnique(actor) {

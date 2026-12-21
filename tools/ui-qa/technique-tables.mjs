@@ -12,7 +12,6 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const choices = new Map();
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const arg = (name, fallback = null) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : fallback; };
 const lang = arg("--lang", "es");
@@ -74,10 +73,6 @@ for (const tech of techs) for (const level of [1, 3, 6, 11, 18, 20]) for (const 
     system: { details: { level }, attributes: { prof: Math.floor((level + 7) / 4), hp: { max: 10 * level } },
       abilities: Object.fromEntries(["str", "dex", "con", "int", "wis", "cha"].map((k) => [k, { mod: 3 }])) } };
   const key = `${tech} L${level}${extra.flags || extra.effects ? " (state)" : ""}`;
-  if (level === 11 && !choices.has(tech) && ["Pachinko Fever", "Blood Manipulation"].includes(tech)) {
-    const item = items.find(i => /Idle Death Gamble|^Blood Techniques$/i.test(i.name));
-    if (item) choices.set(tech, { html: tt.choiceTable({ ...item, actor }), ids: [...item.system.activities.keys()] });
-  }
   let html;
   try { html = tt.panelSection(actor); } catch (e) { problems.push(`${key}: panel threw ${e.message}`); continue; }
   if (!html) continue;
@@ -97,7 +92,6 @@ for (const tech of techs) for (const level of [1, 3, 6, 11, 18, 20]) for (const 
 const out = arg("--out");
 if (out) {
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, "choices.json"), JSON.stringify({ render: tt.renderTechniqueChoice.toString(), cases: [...choices.values()] }));
   fs.writeFileSync(path.join(out, "panels.json"), JSON.stringify(panels));
   fs.writeFileSync(path.join(out, "windows.json"), JSON.stringify(windows));
 }

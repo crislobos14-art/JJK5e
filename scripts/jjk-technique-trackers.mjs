@@ -782,6 +782,33 @@ export function choiceTable(item) {
   return extra || techniquePanel(actor) || techniqueGuide(actor, item);
 }
 
+// Single-activity and passive items bypass ActivityChoiceDialog entirely.
+export function addTechniqueTableButtons(app, element) {
+  const actor = app?.actor ?? app?.document;
+  const root = element?.[0] ?? element;
+  if (!actor?.isOwner || !root?.querySelectorAll || !hasTechniqueTable(actor)) return;
+  const tech = mainTechnique(actor);
+  for (const row of root.querySelectorAll('[data-item-id]')) {
+    const item = actor.items.get(row.dataset.itemId);
+    if (item?.flags?.[ID]?.technique !== tech || item.flags[ID].reversal) continue;
+    const host = row.querySelector(".item-name");
+    if (!host || host.querySelector(".jjk-open-tech-table")) continue;
+    const button = row.ownerDocument.createElement("button");
+    button.type = "button";
+    button.className = "unbutton jjk-open-tech-table";
+    button.title = L("Technique table", "Tabla de la técnica") + " · " + tech;
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = '<i class="fas fa-table" aria-hidden="true"></i>';
+    button.addEventListener("keydown", event => event.stopPropagation());
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openTrackerWindow(actor, "panel");
+    });
+    host.append(button);
+  }
+}
+
 export function renderTechniqueChoice(app, element) {
   const menu = element?.querySelector?.("menu");
   if (!menu || menu.previousElementSibling?.classList.contains("jjk-activity-table")) return;
@@ -794,6 +821,10 @@ export function renderTechniqueChoice(app, element) {
   const wrapper = menu.ownerDocument.createElement("div");
   wrapper.className = "jjk-activity-table jjk5e-ui jjk5e-tracker-window";
   wrapper.innerHTML = '<div class="jjk-tt jjk-tt-popup">' + html + '</div>';
+  // Reference tables (e.g. Ten Shadows) have no action links of their own.
+  const linked = new Set(Array.from(wrapper.querySelectorAll('button[data-op="use"]:enabled, button[data-op="locate"]:enabled'), b => b.dataset.arg));
+  const missing = new Set([...choices.keys()].filter(id => !linked.has(id)));
+  if (missing.size) wrapper.firstElementChild.insertAdjacentHTML("beforeend", techniqueGuide(app.item.actor, app.item, missing));
   const covered = new Set();
   for (const control of wrapper.querySelectorAll('[data-action="techTracker"]')) {
     const { op, arg } = control.dataset;
@@ -812,12 +843,13 @@ export function renderTechniqueChoice(app, element) {
     const uses = native.querySelector(".uses");
     if (uses) control.append(" ", uses.cloneNode(true));
     if (!control.disabled) covered.add(arg);
+    else control.remove();
   }
   for (const button of wrapper.querySelectorAll(".jjk-ttg-companions")) button.remove();
   for (const group of wrapper.querySelectorAll(".jjk-tt-uses:empty")) {
     (group.closest("details") ?? group).remove();
   }
-  if (!covered.size) return;
+  if (!covered.size && !wrapper.querySelector("table")) return;
   const first = wrapper.querySelector("details.jjk-tt-ref:has(table)");
   if (first) first.open = true;
   for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
@@ -1395,6 +1427,7 @@ export async function applyRewind(message) {
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
   Hooks.on("renderActivityChoiceDialog", renderTechniqueChoice);
+  Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
   if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
