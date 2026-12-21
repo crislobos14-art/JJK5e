@@ -1,4 +1,10 @@
 # Changelog
+## 3.16.2 - Botones de técnicas innatas
+
+- Las acciones bloqueadas en la tabla permanecen deshabilitadas en el selector, incluso al completar la lista con la guía rápida.
+- El selector descarta el segundo clic de un doble clic y comprueba los permisos, la técnica y la actividad antes de aceptar la selección.
+- Se probaron los cambios de estado de Fa Jin y Pachinko Fever y los botones de las 81 técnicas en Chromium.
+
 ## 3.16.1 - Tablas de técnica en ventanas pequeñas
 
 - El selector se ajusta al ancho disponible y vuelve a la pantalla al reducir la ventana.
