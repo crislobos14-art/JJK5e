@@ -1,4 +1,11 @@
 # Changelog
+## 3.21.0 - Estabilidad en combate y selector de técnicas
+
+- Contadores sincronizados, protección de pagos de EM y curaciones RCT simultáneas.
+- Correcciones en técnicas, copias, invocaciones y cierre de dominios.
+- Búsqueda, favoritos, recientes, costes, motivos de bloqueo e historial de EM en el selector.
+- Pendiente validar con GM y jugador en Foundry con Midi-QOL y DAE.
+
 ## 3.20.0 - Auditoría completa del módulo
 
 - Se revisó el módulo entero con todas las herramientas del repositorio y con comprobaciones nuevas en todos los compendios: escalado por EM, salvaciones, costes, áreas, alcances, claves de efecto y notas de automatización. La interfaz se probó en Chromium (102 casos, sin hallazgos). El detalle está en `docs/auditoria-tandas.md`.
