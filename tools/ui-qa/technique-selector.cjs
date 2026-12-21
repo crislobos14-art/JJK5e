@@ -52,6 +52,16 @@ module.exports = async browser => {
         const buttons = document.querySelectorAll(".jjk-open-tech-table");
         if (buttons.length !== 1) throw Error("Missing or duplicate table button: " + key);
         if (host.scrollWidth > host.clientWidth + 1 || buttons[0].offsetWidth < 20) problems.add("row: " + key);
+        if (item.name === "Blood Techniques") {
+          globalThis.checkKeyboard = () => {
+            if (opened !== before + 1 || bubbled) throw Error("Opening table activated the item");
+          };
+          globalThis.mountRow = () => {
+            document.body.replaceChildren(host);
+            bubbled = false;
+            opened = before;
+          };
+        }
         buttons[0].click();
         if (opened !== before + 1 || bubbled) throw Error("Table button triggered item or failed: " + key);
         rows++;
@@ -73,6 +83,15 @@ module.exports = async browser => {
         const choices = [...root.querySelectorAll('.jjk-activity-table [data-action="choose"]:enabled')];
         const shown = choices.map(b => b.dataset.activityId);
         if (ids.some(id => !shown.includes(id)) || shown.some(id => !ids.includes(id))) throw Error("Wrong activities: " + key);
+        if (item.name === "Blood Techniques") {
+          globalThis.mountSelector = () => {
+            document.body.replaceChildren(root);
+            root.querySelector(".jjk-activity-table").style.zoom = "1";
+            fired.length = 0;
+            return ids[0];
+          };
+          globalThis.selections = fired;
+        }
         const wc = root.querySelector(".window-content");
         const table = root.querySelector(".jjk-activity-table");
         for (const summary of table.querySelectorAll("details > summary")) {
@@ -108,6 +127,15 @@ module.exports = async browser => {
   }, docs);
   console.log("Technique selector", counts);
   assert.equal(counts.techniques, 81);
+  await page.setViewportSize({width: 320, height: 440});
+  await page.evaluate(() => mountRow());
+  await page.locator(".jjk-open-tech-table").press("Enter");
+  await page.evaluate(() => checkKeyboard());
+  const id = await page.evaluate(() => mountSelector());
+  const action = page.locator('[data-activity-id="' + id + '"]').first();
+  await action.press("Space");
+  await action.click({timeout: 3000});
+  assert.deepEqual(await page.evaluate(() => selections), [id, id]);
   assert.equal(counts.failures, 0);
   await page.close();
 };
