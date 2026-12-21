@@ -1,4 +1,13 @@
 # Changelog
+## 3.24.0 - Auditoría con emulador: workflows de Midi, reserva de RCT y avisos
+
+- **Midi-QOL:** los workflows vuelven a terminar. El enlace de la tarjeta de EM devolvía `false` en `midi-qol.postCleanup` cuando no había EM comprometida, y Midi repetía el final del workflow hasta su límite de 250 transiciones. Ahora se lanzan las actividades encadenadas (Maximum: Railgun, Hundred Leg Catastrophe, Maximum: Granita Lusso, Bird Strike y otras 15), `RollComplete` se dispara una vez y Midi ya no registra el error «exceeded 250 iterations».
+- **Support Specialist:** al bajar de nivel 5, o al perder Reverse Cursed Technique, desaparece la reserva de curación que el módulo concedió. Se conserva si el RCT viene de un breakthrough, del Heavenly Pact o de un avance.
+- **Acciones adicionales:** Distract, Sunder, Coup de Grace y Charge avisan de que la regla opcional está desactivada, en vez de culpar al estado del personaje.
+- **Avisos:** diez avisos con texto fijo pasan a `lang/en.json` y `lang/es.json` y explican qué falta (Interjection, Run Away, Crescendo, Mass Impact, Gavel Improvements y otros).
+- **Emulador** (`tools/emulator`): Foundry 14 + dnd5e 6.1.2 + Midi-QOL 14.7.4 en Node para probar el módulo sin abrir Foundry: uso de actividades, subidas de nivel, fichas, descansos y combate. `node tools/emulator/audit.mjs` repite la auditoría completa.
+- Prueba en Foundry en vivo pendiente: con Midi-QOL, un ataque de Maximum: Railgun que impacte debe lanzar su salvación.
+
 ## 3.23.0 - Combate, energía maldita y selector de técnicas
 
 - El motor de EM conserva los recibos duplicados para revisión y evita reembolsos ambiguos.

@@ -5,3 +5,4 @@ module.zip
 /release-module.zip
 __pycache__/
 tools/ui-qa/out/
+tools/emulator/out/

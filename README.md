@@ -531,7 +531,7 @@ This release corrects several critical V.6 / Creeps and Curses mismatches but **
 
 **Compendium corrections:** Overgeneration, Cursed Lover (Dormant), and Partial Manifestation are synchronized in both source packs and JSON fallback. Other Creeps and Curses mechanics require additional implementation.
 
-**Testing:** `node --test tests/*.test.mjs`. GitHub Actions validates source JSON and rebuilds compendiums. These tests do **not** replace live tests in Foundry V14 with two player clients and optional integrations.
+**Testing:** `node --test tests/*.test.mjs`. Without Foundry: `node tools/emulator/emu.mjs` (use an activity, level up, render a sheet, Midi-QOL workflows) and `node tools/emulator/audit.mjs` (full audit); see `tools/emulator/README.md`. GitHub Actions validates source JSON and rebuilds compendiums. These tests do **not** replace live tests in Foundry V14 with two player clients and optional integrations.
 
 **Important outstanding work:** tests with Foundry and optional integrations for Maximum Output, Chaos, three-plus
 domain countdowns and the expansion blast. Other bespoke technique behaviors and supplement-specific effects need

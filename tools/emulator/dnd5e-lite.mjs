@@ -1,0 +1,709 @@
+/**
+ * dnd5e-lite: the parts of the D&D 5e system (6.x) that JJK5e calls, rebuilt for the emulator.
+ *
+ * Covered, with the hooks dnd5e 6 fires and in its order:
+ *  - CONFIG.DND5E (abilities, skills, damage types, conditions, activity types, sizes, schools, properties, ...);
+ *  - activities as an ActivityCollection of per-type classes, with use() → consume() → usage card → postUseActivity,
+ *    rollAttack(), rollDamage(), rollHealing(), save DC and attack bonus as dnd5e computes them;
+ *  - actor derived data (ability mods, saves, skills, proficiency, spell DC, AC, HP), statuses;
+ *  - Actor: applyDamage/calculateDamage (resistances, immunities, vulnerabilities, temp HP, healing),
+ *    rollSavingThrow, rollAbilityCheck, rollSkill, rollConcentration, rollDeathSave, shortRest/longRest
+ *    (use recovery), toggleStatusEffect, beginConcentrating/endConcentration;
+ *  - a minimal libWrapper, which Midi-QOL requires at a real table and the module uses for CE adapters.
+ *
+ * Not covered: sheets and advancement apps, measured templates, summoning tokens, spell slots, hit dice,
+ * enchantments, Midi-QOL's own workflow. Rules follow the 2024 PHB where dnd5e 6 does.
+ */
+
+/* ---------------------------------------------------------------- CONFIG.DND5E */
+
+const lab = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" ? { label: v } : v]));
+
+export const DND5E = {
+  abilities: {
+    str: { label: "Strength", abbreviation: "str", type: "physical" }, dex: { label: "Dexterity", abbreviation: "dex", type: "physical" },
+    con: { label: "Constitution", abbreviation: "con", type: "physical" }, int: { label: "Intelligence", abbreviation: "int", type: "mental" },
+    wis: { label: "Wisdom", abbreviation: "wis", type: "mental" }, cha: { label: "Charisma", abbreviation: "cha", type: "mental" }
+  },
+  skills: {
+    acr: { label: "Acrobatics", ability: "dex" }, ani: { label: "Animal Handling", ability: "wis" }, arc: { label: "Arcana", ability: "int" },
+    ath: { label: "Athletics", ability: "str" }, dec: { label: "Deception", ability: "cha" }, his: { label: "History", ability: "int" },
+    ins: { label: "Insight", ability: "wis" }, itm: { label: "Intimidation", ability: "cha" }, inv: { label: "Investigation", ability: "int" },
+    med: { label: "Medicine", ability: "wis" }, nat: { label: "Nature", ability: "int" }, prc: { label: "Perception", ability: "wis" },
+    prf: { label: "Performance", ability: "cha" }, per: { label: "Persuasion", ability: "cha" }, rel: { label: "Religion", ability: "int" },
+    slt: { label: "Sleight of Hand", ability: "dex" }, ste: { label: "Stealth", ability: "dex" }, sur: { label: "Survival", ability: "wis" }
+  },
+  damageTypes: lab({ acid: "Acid", bludgeoning: { label: "Bludgeoning", isPhysical: true }, cold: "Cold", fire: "Fire", force: "Force",
+    lightning: "Lightning", necrotic: "Necrotic", piercing: { label: "Piercing", isPhysical: true }, poison: "Poison", psychic: "Psychic",
+    radiant: "Radiant", slashing: { label: "Slashing", isPhysical: true }, thunder: "Thunder" }),
+  healingTypes: lab({ healing: "Healing", temphp: "Temporary Hit Points" }),
+  conditionTypes: lab({ blinded: "Blinded", charmed: "Charmed", deafened: "Deafened", exhaustion: { label: "Exhaustion", levels: 6 },
+    frightened: "Frightened", grappled: "Grappled", incapacitated: "Incapacitated", invisible: "Invisible", paralyzed: "Paralyzed",
+    petrified: "Petrified", poisoned: "Poisoned", prone: "Prone", restrained: "Restrained", stunned: "Stunned", unconscious: "Unconscious" }),
+  statusEffects: lab({ bleeding: "Bleeding", burning: "Burning", concentrating: "Concentrating", cursed: "Cursed", dead: "Dead",
+    flying: "Flying", hovering: "Hovering", marked: "Marked", silenced: "Silenced", sleeping: "Sleeping", surprised: "Surprised",
+    transformed: "Transformed", ethereal: "Ethereal", burrowing: "Burrowing" }),
+  activityActivationTypes: lab({ action: { label: "Action", group: "standard" }, bonus: { label: "Bonus Action", group: "standard" },
+    reaction: { label: "Reaction", group: "standard" }, minute: "Minute", hour: "Hour", day: "Day", legendary: "Legendary Action",
+    mythic: "Mythic Action", lair: "Lair Action", crew: "Crew Action", special: "Special", "": "None" }),
+  actorSizes: {
+    tiny: { label: "Tiny", abbreviation: "T", hitDie: 4, token: 0.5 }, sm: { label: "Small", abbreviation: "S", hitDie: 6, token: 1 },
+    med: { label: "Medium", abbreviation: "M", hitDie: 8, token: 1 }, lg: { label: "Large", abbreviation: "L", hitDie: 10, token: 2 },
+    huge: { label: "Huge", abbreviation: "H", hitDie: 12, token: 3 }, grg: { label: "Gargantuan", abbreviation: "G", hitDie: 20, token: 4 }
+  },
+  movementTypes: lab({ walk: "Walk", burrow: "Burrow", climb: "Climb", fly: "Fly", swim: "Swim" }),
+  spellSchools: lab({ abj: "Abjuration", con: "Conjuration", div: "Divination", enc: "Enchantment", evo: "Evocation", ill: "Illusion",
+    nec: "Necromancy", trs: "Transmutation" }),
+  spellcasting: { spell: { label: "Spellcasting", order: 0 }, pact: { label: "Pact Magic", order: 10 }, innate: { label: "Innate", order: 20 },
+    atwill: { label: "At-Will", order: 30 }, ritual: { label: "Ritual", order: 40 } },
+  itemProperties: lab({ ada: "Adamantine", amm: "Ammunition", fin: "Finesse", fir: "Firearm", foc: "Focus", hvy: "Heavy", lgt: "Light",
+    lod: "Loading", mgc: "Magical", rch: "Reach", rel: "Reload", ret: "Returning", sil: "Silvered", spc: "Special", thr: "Thrown",
+    two: "Two-Handed", ver: "Versatile", concentration: "Concentration", material: "Material", ritual: "Ritual", somatic: "Somatic",
+    vocal: "Verbal" }),
+  featureTypes: {
+    background: { label: "Background Feature" }, class: { label: "Class Feature", subtypes: {} }, monster: { label: "Monster Feature" },
+    race: { label: "Species Feature" }, enchantment: { label: "Enchantment" },
+    feat: { label: "Feat", subtypes: { general: "General", origin: "Origin", fightingStyle: "Fighting Style", epicBoon: "Epic Boon" } },
+    supernaturalGift: { label: "Supernatural Gift" }
+  },
+  CHARACTER_EXP_LEVELS: [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000,
+    195000, 225000, 265000, 305000, 355000],
+  CHARACTER: { defaultImg: "systems/dnd5e/tokens/heroes/MonkStaff.webp" },
+  restTypes: { short: { label: "Short Rest", recoverPeriods: ["sr"] }, long: { label: "Long Rest", recoverPeriods: ["lr", "sr"] } },
+  limitedUsePeriods: lab({ sr: "Short Rest", lr: "Long Rest", day: "Day", dawn: "Dawn", dusk: "Dusk", turn: "Turn", round: "Round", recharge: "Recharge" })
+};
+
+/* ---------------------------------------------------------------- helpers */
+
+const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+const asSet = (v) => new Set(v instanceof Set ? v : Array.isArray(v) ? v : v?.value ? asSet(v.value) : []);
+const getPath = (o, p) => p.split(".").reduce((a, s) => a?.[s], o);
+const HEALING = new Set(["healing", "temphp"]);
+/** JSON-safe copy: Sets become arrays, getters and non-enumerable links are dropped. */
+const plain = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v instanceof Set ? [...v] : v)));
+
+/** Install dnd5e-lite into an emulator world built by createEnv(). */
+export function installDnd5e(env) {
+  const { context: ctx, game, Hooks, Actor, Item } = env;
+  const { Roll, ChatMessage } = ctx;
+  // dnd5e's simplifyBonus: @paths may contain hyphens (@scale.juggernaut.cursed-energy), as in Roll.replaceFormulaData.
+  ctx.dnd5e.utils.simplifyBonus = (f, data = {}) => {
+    if (f === "" || f == null) return 0;
+    if (Number.isFinite(Number(f))) return Number(f);
+    const text = String(f).replace(/@([a-z.0-9_-]+)/gi, (_, p) => { const v = getPath(data, p); return Number.isFinite(Number(v)) ? String(Number(v)) : "0"; });
+    if (!/^[\d\s+\-*/().,]*(?:(?:floor|ceil|round|abs|min|max)[\d\s+\-*/().,]*)*$/.test(text)) return 0;
+    try { return Number(Function("floor", "ceil", "round", "abs", "min", "max", `return (${text});`)(Math.floor, Math.ceil, Math.round, Math.abs, Math.min, Math.max)) || 0; }
+    catch { return 0; }
+  };
+  const simplify = (f, data) => (f === "" || f == null ? 0 : ctx.dnd5e.utils.simplifyBonus(String(f), data));
+
+  // Foundry's flattenObject (the harness's returns its input unchanged).
+  ctx.foundry.utils.flattenObject = function flatten(obj, depth = 0) {
+    const out = {};
+    for (const [k, v] of Object.entries(obj ?? {})) {
+      if (v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Set) && Object.keys(v).length && depth < 100 && !v.__forced) {
+        for (const [k2, v2] of Object.entries(flatten(v, depth + 1))) out[`${k}.${k2}`] = v2;
+      } else out[k] = v;
+    }
+    return out;
+  };
+  CONFIG().DND5E = structuredClone(DND5E);
+  CONFIG().statusEffects = [...Object.entries(DND5E.conditionTypes), ...Object.entries(DND5E.statusEffects)]
+    .map(([id, c]) => ({ id, _id: `dnd5e${id}`.padEnd(16, "0").slice(0, 16), name: c.label, img: `systems/dnd5e/icons/svg/statuses/${id}.svg` }));
+  function CONFIG() { return ctx.CONFIG; }
+
+  /* -------------------------------------------- dice */
+
+  async function d20(bonus, { advantage = false, disadvantage = false, target, data = {}, flavor } = {}) {
+    const die = advantage && !disadvantage ? "2d20kh" : disadvantage && !advantage ? "2d20kl" : "1d20";
+    const roll = new Roll(`${die} + ${bonus}`, data);
+    await roll.evaluate();
+    roll.options = { target, flavor, advantage, disadvantage };
+    Object.defineProperties(roll, {
+      isSuccess: { get() { return target === undefined ? undefined : this.total >= target; }, configurable: true },
+      isFailure: { get() { return target === undefined ? undefined : this.total < target; }, configurable: true },
+      d20: { get() { return this.dice[0]; }, configurable: true }
+    });
+    return roll;
+  }
+  async function toChat(roll, actor, flavor, create = true) {
+    if (create !== false) await ChatMessage.create({ content: `<div class="dice-roll"><div class="dice-formula">${roll.formula}</div><h4 class="dice-total">${roll.total}</h4></div>`,
+      flavor, speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll], roll, flags: { dnd5e: { roll: { type: flavor } } } });
+  }
+
+  /* -------------------------------------------- activities */
+
+  class Activity {
+    static metadata = { type: "base" };
+    constructor(data, item) {
+      Object.assign(this, plain(data));
+      this._id ??= data.id;
+      Object.defineProperty(this, "item", { value: item, enumerable: false, writable: true });
+      this.uses ??= {};
+      this.consumption ??= { targets: [], scaling: { allowed: false } };
+      this.consumption.targets ??= [];
+      this.effects ??= [];
+    }
+    get id() { return this._id; }
+    get actor() { return this.item?.actor ?? null; }
+    get parent() { return this.item?.system; }
+    get uuid() { return `${this.item?.uuid}.Activity.${this.id}`; }
+    get relativeUUID() { return `.Item.${this.item?.id}.Activity.${this.id}`; }
+    get isSpell() { return this.item?.type === "spell"; }
+    get messageFlags() { return { activity: { type: this.type, id: this.id, uuid: this.uuid }, item: { type: this.item?.type, id: this.item?.id, uuid: this.item?.uuid } }; }
+    get ability() {
+      if (this.save?.dc?.calculation && DND5E.abilities[this.save.dc.calculation]) return this.save.dc.calculation;
+      if (this.attack?.ability && DND5E.abilities[this.attack.ability]) return this.attack.ability;
+      if (this.isSpell || this.save?.dc?.calculation === "spellcasting" || this.attack?.ability === "spellcasting") return spellAbility(this.actor, this.item);
+      const fin = asSet(this.item?.system?.properties).has("fin"), a = this.actor?.system?.abilities;
+      if (this.item?.type === "weapon" && fin && a) return num(a.dex?.mod) > num(a.str?.mod) ? "dex" : "str";
+      return this.item?.type === "weapon" && /^r/.test(this.item?.system?.type?.value ?? "") ? "dex" : "str";
+    }
+    getRollData() {
+      const data = this.actor?.getRollData?.() ?? {};
+      data.item = { ...(this.item?.system ?? {}), level: num(this.item?.system?.level) };
+      data.activity = { uses: { ...this.uses } };
+      data.mod = num(this.actor?.system?.abilities?.[this.ability]?.mod);
+      return data;
+    }
+    /** dnd5e 6 Activity#use(usage, dialog, message). */
+    async use(usage = {}, dialog = {}, message = {}) {
+      if (!this.item?.isOwner) return undefined;
+      // Live objects (a Midi workflow, an event) are kept by reference: the merge clones plain data only.
+      const { workflow, event, ...rest } = usage;
+      const usageConfig = ctx.foundry.utils.mergeObject({ create: {}, concentration: { begin: !!this.duration?.concentration },
+        consume: { resources: true, spellSlot: true }, scaling: 0 }, rest, { inplace: false });
+      usageConfig.event = event ?? null;
+      if (workflow) usageConfig.workflow = workflow;
+      const dialogConfig = { configure: false, ...dialog };
+      const messageConfig = ctx.foundry.utils.mergeObject({ create: true, data: { flags: { dnd5e: { ...this.messageFlags, messageType: "usage" } } },
+        hasConsumption: this.consumption.targets.length > 0 }, message, { inplace: false });
+      if (workflow) messageConfig.workflow ??= undefined;
+      if (Hooks.call("dnd5e.preUseActivity", this, usageConfig, dialogConfig, messageConfig) === false) return undefined;
+      const updates = await this.consume(usageConfig, messageConfig);
+      if (updates === false) return undefined;
+      const results = { effects: [], templates: [], updates, message: null };
+      if (usageConfig.concentration?.begin && this.actor) await this.actor.beginConcentrating(this);
+      if (Hooks.call("dnd5e.preCreateUsageMessage", this, messageConfig) !== false && messageConfig.create !== false) {
+        results.message = await ChatMessage.create(ctx.foundry.utils.mergeObject({
+          content: usageCard(this), speaker: ChatMessage.getSpeaker({ actor: this.actor }) }, messageConfig.data ?? {}, { inplace: false }));
+        Hooks.callAll("dnd5e.postCreateUsageMessage", this, results.message);
+      }
+      Hooks.callAll("dnd5e.postUseActivity", this, usageConfig, results);
+      return results;
+    }
+    /** dnd5e 6 Activity#consume(usage, message): resolves consumption targets into actor, item and activity updates. */
+    async consume(usageConfig = {}, messageConfig = {}) {
+      if (Hooks.call("dnd5e.preActivityConsumption", this, usageConfig, messageConfig) === false) return false;
+      const updates = { activity: {}, actor: {}, create: [], delete: [], item: [], rolls: [] };
+      if (usageConfig.consume?.resources !== false) {
+        const scale = num(usageConfig.scaling);
+        for (const t of this.consumption.targets) {
+          const amount = num(simplify(t.value || 1, this.getRollData())) + num(simplify(t.scaling?.formula || 0, this.getRollData())) * scale;
+          if (t.type === "activityUses" || (t.type === "itemUses" && !t.target)) {
+            const self = t.type === "activityUses";
+            const uses = self ? this.uses : this.item.system.uses ?? {};
+            const max = num(simplify(uses.max, this.getRollData()));
+            if (max && num(uses.spent) + amount > max) return failure(this, `${this.item.name}: no uses left`);
+            if (self) updates.activity["uses.spent"] = num(uses.spent) + amount;
+            else updates.item.push({ _id: this.item.id, "system.uses.spent": num(uses.spent) + amount });
+          } else if (t.type === "itemUses") {
+            const other = this.actor?.items.get(t.target) ?? this.actor?.items.find((i) => i.uuid === t.target || i.system?.identifier === t.target);
+            if (!other) return failure(this, `${this.item.name}: missing item ${t.target}`);
+            const max = num(simplify(other.system.uses?.max, this.getRollData()));
+            if (max && num(other.system.uses?.spent) + amount > max) return failure(this, `${other.name}: no uses left`);
+            updates.item.push({ _id: other.id, "system.uses.spent": num(other.system.uses?.spent) + amount });
+          } else if (t.type === "attribute" && this.actor) {
+            const cur = num(getPath(this.actor.system, t.target));
+            if (cur - amount < 0) return failure(this, `${this.item.name}: not enough ${t.target}`);
+            updates.actor[`system.${t.target}`] = cur - amount;
+          }
+        }
+      }
+      if (Hooks.call("dnd5e.activityConsumption", this, usageConfig, messageConfig, updates) === false) return false;
+      // _mergeActivityUpdates: activity changes become changes of its item.
+      if (Object.keys(updates.activity).length) {
+        const patch = { _id: this.item.id };
+        for (const [k, v] of Object.entries(updates.activity)) patch[`system.activities.${this.id}.${k}`] = v;
+        const same = updates.item.find((u) => u._id === this.item.id);
+        if (same) Object.assign(same, patch); else updates.item.push(patch);
+      }
+      // ActorDeltasField.getDeltas: what was consumed, stored on the usage card as message.system.deltas.
+      const deltaOf = (doc, changes) => Object.entries(ctx.foundry.utils.flattenObject?.(changes) ?? changes).flatMap(([keyPath, value]) => {
+        const cur = keyPath.startsWith("system.activities") ? getPath(doc.system.activities?.get(keyPath.slice(18).split(".")[0]) ?? {}, keyPath.slice(18).split(".").slice(1).join("."))
+          : getPath(doc, keyPath);
+        const delta = Number(value) - Number(cur);
+        return delta && !Number.isNaN(delta) ? [{ keyPath, delta }] : [];
+      });
+      const consumed = { actor: deltaOf(this.actor, updates.actor), item: {} };
+      for (const { _id, ...changes } of updates.item) { const d = deltaOf(this.actor.items.get(_id), changes); if (d.length) consumed.item[_id] = d; }
+      if (!consumed.actor.length) delete consumed.actor;
+      if (!Object.keys(consumed.item).length) delete consumed.item;
+      if (Object.keys(updates.actor).length) await this.actor.update(updates.actor);
+      if (updates.item.length) await this.actor.updateEmbeddedDocuments("Item", updates.item);
+      Object.assign(this.uses, this.item.system.activities.get(this.id)?.uses ?? {});
+      if (Object.keys(consumed).length) ctx.foundry.utils.setProperty(messageConfig, "data.system.deltas", consumed);
+      Hooks.callAll("dnd5e.postActivityConsumption", this, usageConfig, messageConfig, updates);
+      return updates;
+    }
+    /** DataModel#updateSource: dotted or nested changes applied to this activity in place. */
+    updateSource(changes = {}) {
+      const flat = ctx.foundry.utils.expandObject(changes);
+      ctx.foundry.utils.mergeObject(this, flat);
+      return changes;
+    }
+    get damageParts() { return this.damage?.parts ?? []; }
+    /** Damage formula of one part, as dnd5e builds it. */
+    partFormula(p, scaling = 0) {
+      if (p.custom?.enabled) return p.custom.formula || "0";
+      let n = num(p.number);
+      if (scaling && p.scaling?.number) n += num(p.scaling.number) * scaling;
+      const dice = n && p.denomination ? `${n}d${p.denomination}` : "";
+      return [dice, p.bonus].filter((x) => x !== "" && x != null).join(" + ") || "0";
+    }
+    getDamageConfig(config = {}) {
+      const scaling = num(config.scaling);
+      const parts = this.type === "heal" && this.healing ? [this.healing] : this.damageParts;
+      return { ...config, rolls: parts.map((p) => ({ parts: [this.partFormula(p, scaling)], data: this.getRollData(),
+        options: { type: [...asSet(p.types)][0] ?? (this.type === "heal" ? "healing" : ""), types: [...asSet(p.types)] } })), subject: this, scaling };
+    }
+    async rollDamage(config = {}, dialog = {}, message = {}) {
+      const cfg = this.getDamageConfig(config);
+      if (!cfg.rolls.length) return null;
+      if (Hooks.call(this.type === "heal" ? "dnd5e.preRollHealing" : "dnd5e.preRollDamage", cfg, dialog, message) === false) return null;
+      Hooks.callAll("dnd5e.postDamageRollConfiguration", cfg.rolls, cfg, dialog, message);
+      const rolls = [];
+      // dnd5e default critical: every die term rolls twice as many dice (bonuses are not doubled).
+      const crit = (f) => (config.isCritical ? f.replace(/(\d*)d(\d+)/g, (m, n, d) => `${2 * (Number(n) || 1)}d${d}`) : f);
+      for (const r of cfg.rolls) {
+        const roll = new Roll(crit(r.parts.join(" + ")), r.data);
+        await roll.evaluate();
+        roll.options = { ...r.options, critical: !!config.isCritical };
+        rolls.push(roll);
+      }
+      if (message.create !== false) await ChatMessage.create({ flavor: `${this.item.name} — ${this.type === "heal" ? "Healing" : "Damage"}`,
+        content: rolls.map((r) => `<div class="dice-roll"><h4 class="dice-total">${r.total}</h4> ${r.options.type}</div>`).join(""),
+        speaker: ChatMessage.getSpeaker({ actor: this.actor }), rolls, roll: rolls[0], flags: { dnd5e: { ...this.messageFlags, roll: { type: "damage" } } } });
+      Hooks.callAll(this.type === "heal" ? "dnd5e.rollHealing" : "dnd5e.rollDamage", rolls, { subject: this });
+      return rolls;
+    }
+    rollHealing(config, dialog, message) { return this.rollDamage(config, dialog, message); }
+    get labels() {
+      return { activation: DND5E.activityActivationTypes[this.activation?.type]?.label ?? "", save: this.save?.dc ? `DC ${this.save.dc.value}` : "",
+        toHit: this.attack ? `${this.attackBonus >= 0 ? "+" : ""}${this.attackBonus}` : "" };
+    }
+  }
+
+  class AttackActivity extends Activity {
+    static metadata = { type: "attack" };
+    get attackBonus() {
+      const a = this.actor, data = this.getRollData();
+      const bonus = num(simplify(this.attack?.bonus, data));
+      if (this.attack?.flat) return bonus;
+      return num(a?.system?.abilities?.[this.ability]?.mod) + num(a?.system?.attributes?.prof) + bonus;
+    }
+    getAttackData() { return { ability: this.ability, bonus: this.attackBonus, type: this.attack?.type ?? {} }; }
+    async rollAttack(config = {}, dialog = {}, message = {}) {
+      const cfg = { advantage: false, disadvantage: false, ...config, subject: this };
+      if (Hooks.call("dnd5e.preRollAttack", cfg, dialog, message) === false) return null;
+      const roll = await d20(this.attackBonus, { ...cfg, target: config.target, data: this.getRollData() });
+      Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result === 20); }, configurable: true });
+      await toChat(roll, this.actor, `${this.item.name} — Attack`, message.create);
+      Hooks.callAll("dnd5e.rollAttack", [roll], { subject: this, ammoUpdate: null });
+      return [roll];
+    }
+  }
+  class SaveActivity extends Activity {
+    static metadata = { type: "save" };
+    constructor(data, item) {
+      super(data, item);
+      this.save ??= {};
+      this.save.ability = asSet(this.save.ability);
+      this.save.dc ??= { calculation: "spellcasting", formula: "" };
+      const self = this;
+      Object.defineProperty(this.save.dc, "value", { get() { return saveDC(self); }, enumerable: false, configurable: true });
+    }
+  }
+  const named = (type, Base = Activity) => ({ [type]: class extends Base { static metadata = { type }; } })[type];
+  const classes = { attack: AttackActivity, save: SaveActivity, damage: named("damage"), heal: named("heal"), utility: named("utility"),
+    check: named("check"), summon: named("summon"), cast: named("cast"), enchant: named("enchant"), forward: named("forward"),
+    order: named("order"), transform: named("transform") };
+  CONFIG().DND5E.activityTypes = Object.fromEntries(Object.entries(classes).map(([k, cls]) => [k, { documentClass: cls, label: k[0].toUpperCase() + k.slice(1) }]));
+
+  function saveDC(act) {
+    const dc = act.save?.dc ?? {}, a = act.actor;
+    if (!a) return 8;
+    if (dc.calculation === "" || dc.calculation == null) return num(simplify(dc.formula, act.getRollData()), 8);
+    const ab = dc.calculation === "spellcasting" ? spellAbility(a, act.item) : dc.calculation;
+    return 8 + num(a.system.attributes?.prof) + num(a.system.abilities?.[ab]?.mod);
+  }
+  function spellAbility(actor, item) {
+    return item?.system?.ability || actor?.system?.attributes?.spellcasting || "int";
+  }
+  function failure(act, msg) { ctx.ui.notifications.warn(msg); return false; }
+  function usageCard(act) {
+    const dc = act.save?.dc ? `<p class="save">${[...act.save.ability].map((k) => DND5E.abilities[k]?.label ?? k).join("/")} save DC ${act.save.dc.value}</p>` : "";
+    const hit = act.type === "attack" ? `<p class="attack">To hit ${act.labels.toHit}</p>` : "";
+    return `<div class="dnd5e2 chat-card activation-card" data-activity-uuid="${act.uuid}"><section class="card-header"><strong>${act.item.name}</strong> — ${act.name ?? act.type}</section>${hit}${dc}</div>`;
+  }
+
+  class ActivityCollection extends Map {
+    [Symbol.iterator]() { return this.values(); }
+    get contents() { return [...this.values()]; }
+    getByType(type) { return this.contents.filter((a) => a.type === type); }
+    find(fn) { return this.contents.find(fn); }
+    filter(fn) { return this.contents.filter(fn); }
+    some(fn) { return this.contents.some(fn); }
+    map(fn) { return this.contents.map(fn); }
+    toObject() {
+      return Object.fromEntries(this.contents.map((a) => {
+        const o = plain(a);
+        if (o.uses && Object.hasOwn(a.uses ?? {}, "_formula")) { o.uses.max = a.uses._formula; delete o.uses.value; }
+        return [a.id, o];
+      }));
+    }
+  }
+  ctx.dnd5e.dataModels = { activity: Object.fromEntries(Object.entries(classes).map(([k, c]) => [`${k[0].toUpperCase()}${k.slice(1)}ActivityData`, c])) };
+  ctx.dnd5e.documents = { activity: classes, Actor5e: Actor, Item5e: Item };
+  ctx.dnd5e.applications = { actor: {}, advancement: {} };
+  ctx.dnd5e.config = CONFIG().DND5E;
+  game.dnd5e = ctx.dnd5e;
+
+  /** Plain activity data (and leftovers of a dotted update) → ActivityCollection of Activity instances. */
+  function syncActivities(item) {
+    const sys = item.system ??= {};
+    const src = sys.activities;
+    let coll = src instanceof ActivityCollection ? src : null;
+    const entries = coll ? Object.entries(coll) : Object.entries(src ?? {});
+    if (!coll) coll = new ActivityCollection();
+    for (const [id, data] of entries) {
+      if (coll === src) delete coll[id];
+      if (id.startsWith("-=")) { coll.delete(id.slice(2)); continue; }
+      const prev = coll.get(id);
+      const merged = prev ? ctx.foundry.utils.mergeObject(plain(prev), plain(data), { inplace: false }) : { ...plain(data), _id: data._id ?? id };
+      const Cls = ctx.CONFIG.DND5E.activityTypes?.[merged.type]?.documentClass ?? classes[merged.type] ?? Activity;
+      coll.set(id, new Cls(merged, item));
+    }
+    sys.activities = coll;
+  }
+
+  /* -------------------------------------------- items */
+
+  const baseItemToObject = Item.prototype.toObject;
+  /** dnd5e 6 prepares uses.max from its formula (kept here as a hidden copy) and derives uses.value. */
+  function prepareUses(uses, data) {
+    if (!uses || typeof uses !== "object") return;
+    const hidden = (k, v) => Object.defineProperty(uses, k, { value: v, writable: true, enumerable: false, configurable: true });
+    // An update that wrote uses.max (anything but the number prepared last time) replaces the formula.
+    if (!Object.hasOwn(uses, "_formula") || uses.max !== uses._prepared) hidden("_formula", uses.max);
+    const f = uses._formula;
+    uses.max = f === "" || f == null ? "" : Number.isFinite(Number(f)) ? Number(f) : num(simplify(f, data));
+    hidden("_prepared", uses.max);
+    uses.spent = num(uses.spent);
+    uses.value = uses.max === "" ? null : Math.max(0, uses.max - uses.spent);
+  }
+  Item.prototype.prepare = function () {
+    syncActivities(this);
+    const data = this.actor?.getRollData?.() ?? {};
+    prepareUses(this.system.uses, data);
+    for (const a of this.system.activities ?? []) prepareUses(a.uses, data);
+  };
+  Item.prototype.toObject = function () {
+    const acts = this.system?.activities;
+    const o = baseItemToObject.call(this);
+    if (acts instanceof ActivityCollection) o.system.activities = acts.toObject();
+    // Source data, as dnd5e serializes it: the uses formula, not the prepared number.
+    const uses = this.system?.uses;
+    if (uses && Object.hasOwn(uses, "_formula") && o.system?.uses) { o.system.uses.max = uses._formula; delete o.system.uses.value; }
+    return o;
+  };
+  Item.prototype.use = async function (config = {}, dialog = {}, message = {}) {
+    const act = this.system.activities?.contents?.[0];
+    return act ? act.use(config, dialog, message) : undefined;
+  };
+  Object.defineProperty(Item.prototype, "isActive", { get() { return !!this.system?.activities?.size; }, configurable: true });
+
+  /* -------------------------------------------- actors */
+
+  const basePrepare = Actor.prototype.prepare;
+  Actor.prototype.prepare = function () {
+    basePrepare.call(this);
+    const s = this.system, attr = s.attributes ??= {};
+    const lvl = num(s.details?.level, 1);
+    if (this.type === "character") attr.prof = Math.floor((lvl + 7) / 4);
+    else if (s.details?.cr !== undefined) attr.prof = Math.max(2, Math.floor((num(s.details.cr) + 7) / 4));
+    for (const [k, a] of Object.entries(s.abilities ??= {})) {
+      a.value = num(a.value, 10);
+      a.mod = Math.floor((a.value - 10) / 2);
+      a.proficient = num(a.proficient);
+      a.save = { value: a.mod + a.proficient * num(attr.prof) + num(s.bonuses?.abilities?.save) };
+      a.dc = 8 + a.mod + num(attr.prof);
+      if (!DND5E.abilities[k]) continue;
+    }
+    s.skills ??= {};
+    for (const [k, def] of Object.entries(DND5E.skills)) {
+      const sk = s.skills[k] ??= {};
+      sk.ability ||= def.ability;
+      sk.value = num(sk.value);
+      sk.mod = num(s.abilities[sk.ability]?.mod);
+      sk.total = sk.mod + Math.floor(sk.value * num(attr.prof));
+      sk.passive = 10 + sk.total;
+    }
+    attr.hp ??= { value: 10, max: 10, temp: 0 };
+    attr.hp.temp = num(attr.hp.temp);
+    attr.hp.tempmax = num(attr.hp.tempmax);
+    attr.hp.effectiveMax = num(attr.hp.max) + attr.hp.tempmax;
+    // No clamp here: dnd5e clamps HP in derived data only, and this emulator keeps one copy (source = derived).
+    // applyDamage, rests and updates keep HP within bounds as dnd5e does.
+    attr.hp.value = num(attr.hp.value);
+    attr.ac ??= {};
+    attr.ac.value ??= num(attr.ac.flat, 10 + num(s.abilities.dex?.mod)) + num(attr.ac.bonus);
+    attr.exhaustion = num(attr.exhaustion);
+    attr.death ??= { success: 0, failure: 0 };
+    attr.movement ??= { walk: 30, units: "ft" };
+    attr.senses ??= { ranges: {}, units: "ft" };
+    attr.senses.ranges ??= {};
+    attr.inspiration ??= false;
+    const sc = attr.spellcasting || (this.type === "character" ? "" : "int");
+    attr.spell = { ...(attr.spell ?? {}), abilityLabel: sc, mod: num(s.abilities[sc]?.mod), dc: 8 + num(attr.prof) + num(s.abilities[sc]?.mod) + num(s.bonuses?.spell?.dc) };
+    attr.concentration ??= { ability: "con", limit: 1 };
+    s.traits ??= {};
+    for (const t of ["di", "dr", "dv", "ci"]) s.traits[t] ??= { value: [] };
+    for (const i of this.items ?? []) i.prepare();
+  };
+  // Foundry: item effects apply to their actor only when transfer is true (the harness yields them all).
+  Actor.prototype.allApplicableEffects = function* () {
+    yield* this.effects;
+    for (const i of this.items) for (const e of i.effects ?? []) if (e.transfer) yield e;
+  };
+  Object.defineProperty(Actor.prototype, "statuses", { configurable: true, get() {
+    const out = new Set();
+    for (const e of this.allApplicableEffects()) if (!e.disabled) for (const id of e.statuses ?? []) out.add(id);
+    return out;
+  } });
+  Object.defineProperty(Actor.prototype, "concentration", { configurable: true, get() {
+    const effects = new Set([...this.effects].filter((e) => (e.statuses ?? []).includes("concentrating")));
+    return { effects, items: new Set() };
+  } });
+  const baseRollData = Actor.prototype.getRollData;
+  Actor.prototype.getRollData = function () {
+    const d = baseRollData.call(this);
+    d.prof = num(this.system.attributes?.prof);
+    d.attributes = { ...d.attributes, prof: d.prof };
+    d.details = { ...d.details, level: num(this.system.details?.level) };
+    return d;
+  };
+
+  async function savingRoll(actor, kind, bonus, config, dialog, message, flavor) {
+    const pre = { "save": "dnd5e.preRollSavingThrow", "check": "dnd5e.preRollAbilityCheck", "skill": "dnd5e.preRollSkill",
+      "concentration": "dnd5e.preRollConcentration", "death": "dnd5e.preRollDeathSave" }[kind];
+    const cfg = { ...config, subject: actor };
+    if (Hooks.call(pre, cfg, dialog, message) === false) return null;
+    const roll = await d20(bonus, { ...cfg, data: actor.getRollData(), flavor });
+    await toChat(roll, actor, flavor, message?.create);
+    return [roll];
+  }
+  Actor.prototype.rollSavingThrow = async function (config = {}, dialog = {}, message = {}) {
+    if (typeof config === "string") config = { ability: config };
+    const ab = config.ability;
+    const rolls = await savingRoll(this, "save", num(this.system.abilities[ab]?.save?.value), config, dialog, message, `${DND5E.abilities[ab]?.label ?? ab} Saving Throw`);
+    if (rolls) Hooks.callAll("dnd5e.rollSavingThrow", rolls, { ability: ab, subject: this });
+    return rolls;
+  };
+  Actor.prototype.rollAbilityCheck = async function (config = {}, dialog = {}, message = {}) {
+    if (typeof config === "string") config = { ability: config };
+    const ab = config.ability;
+    const rolls = await savingRoll(this, "check", num(this.system.abilities[ab]?.mod), config, dialog, message, `${DND5E.abilities[ab]?.label ?? ab} Check`);
+    if (rolls) Hooks.callAll("dnd5e.rollAbilityCheck", rolls, { ability: ab, subject: this });
+    return rolls;
+  };
+  Actor.prototype.rollSkill = async function (config = {}, dialog = {}, message = {}) {
+    if (typeof config === "string") config = { skill: config };
+    const sk = this.system.skills[config.skill];
+    const rolls = await savingRoll(this, "skill", num(sk?.total), config, dialog, message, `${DND5E.skills[config.skill]?.label ?? config.skill} Check`);
+    if (rolls) Hooks.callAll("dnd5e.rollSkill", rolls, { skill: config.skill, subject: this });
+    return rolls;
+  };
+  Actor.prototype.rollConcentration = async function (config = {}, dialog = {}, message = {}) {
+    const rolls = await savingRoll(this, "concentration", num(this.system.abilities.con?.save?.value), { target: 10, ...config }, dialog, message, "Concentration");
+    if (rolls) Hooks.callAll("dnd5e.rollConcentration", rolls, { subject: this });
+    return rolls;
+  };
+  Actor.prototype.rollDeathSave = async function (config = {}, dialog = {}, message = {}) {
+    if (num(this.system.attributes.hp.value) > 0) return null;
+    const rolls = await savingRoll(this, "death", 0, { target: 10, ...config }, dialog, message, "Death Saving Throw");
+    if (!rolls) return null;
+    const r = rolls[0], d = r.dice[0]?.results?.find((x) => x.active)?.result ?? r.total;
+    const death = this.system.attributes.death, details = {};
+    if (d === 20) { details.updates = { "system.attributes.death.success": 0, "system.attributes.death.failure": 0, "system.attributes.hp.value": 1 }; details.chatString = "DND5E.DeathSaveCriticalSuccess"; }
+    else if (r.total >= 10) details.updates = { "system.attributes.death.success": Math.min(3, num(death.success) + 1) };
+    else details.updates = { "system.attributes.death.failure": Math.min(3, num(death.failure) + (d === 1 ? 2 : 1)) };
+    if (Hooks.call("dnd5e.rollDeathSave", rolls, details) !== false) await this.update(details.updates);
+    return rolls;
+  };
+
+  /** dnd5e 6 Actor5e#calculateDamage. Returns the adjusted damages, or false when a hook cancelled. */
+  Actor.prototype.calculateDamage = function (damages, options = {}) {
+    if (Hooks.call("dnd5e.preCalculateDamage", this, damages, options) === false) return false;
+    const traits = this.system.traits ?? {};
+    const di = asSet(traits.di), dr = asSet(traits.dr), dv = asSet(traits.dv);
+    const mult = num(options.multiplier, 1);
+    for (const d of damages) {
+      d.active ??= {};
+      let m = HEALING.has(d.type) ? 1 : mult;
+      if (!options.ignore && !HEALING.has(d.type)) {
+        if (di.has(d.type)) { m = 0; d.active.immunity = true; }
+        else {
+          if (dr.has(d.type)) { m *= 0.5; d.active.resistance = true; }
+          if (dv.has(d.type)) { m *= 2; d.active.vulnerability = true; }
+        }
+      }
+      d.active.multiplier = m;
+      d.value = Math.floor(num(d.value) * m);
+    }
+    Hooks.callAll("dnd5e.calculateDamage", this, damages, options);
+    return damages;
+  };
+  /** dnd5e 6 Actor5e#applyDamage(damages, options). Positive = damage, healing types heal. */
+  Actor.prototype.applyDamage = async function (damages, options = {}) {
+    const hp = this.system.attributes.hp;
+    if (Number.isFinite(Number(damages))) {
+      damages = [{ value: Math.abs(Number(damages)), type: Number(damages) < 0 ? "healing" : "none", properties: new Set() }];
+    }
+    damages = this.calculateDamage(damages.map((d) => ({ ...d, properties: asSet(d.properties) })), options);
+    if (!damages) return this;
+    let amount = 0, temp = 0;
+    for (const d of damages) {
+      if (d.type === "temphp") temp += num(d.value);
+      else if (d.type === "healing") amount -= num(d.value);
+      else amount += num(d.value);
+    }
+    const deltaTemp = amount > 0 ? Math.min(num(hp.temp), amount) : 0;
+    const deltaHP = Math.max(-(num(hp.effectiveMax ?? hp.max) - num(hp.value)), Math.min(amount - deltaTemp, num(hp.value)));
+    const updates = { "system.attributes.hp.temp": Math.max(num(hp.temp) - deltaTemp, temp), "system.attributes.hp.value": num(hp.value) - deltaHP };
+    if (Hooks.call("dnd5e.preApplyDamage", this, amount, updates, options) === false) return this;
+    await this.update(updates, { dhp: -deltaHP, damages, ...options });
+    Hooks.callAll("dnd5e.applyDamage", this, amount, options);
+    return this;
+  };
+  Actor.prototype.applyTempHP = function (amount = 0) {
+    const hp = this.system.attributes.hp;
+    return amount > num(hp.temp) ? this.update({ "system.attributes.hp.temp": amount }) : this;
+  };
+  Actor.prototype.toggleStatusEffect = async function (statusId, { active, overlay = false } = {}) {
+    const existing = [...this.effects].filter((e) => (e.statuses ?? []).includes(statusId));
+    const want = active ?? !existing.length;
+    if (!want) { if (existing.length) await this.deleteEmbeddedDocuments("ActiveEffect", existing.map((e) => e.id)); return false; }
+    if (existing.length) return existing[0];
+    const def = ctx.CONFIG.statusEffects.find((s) => s.id === statusId) ?? { id: statusId, name: statusId };
+    const [effect] = await this.createEmbeddedDocuments("ActiveEffect", [{ name: def.name, img: def.img, statuses: [statusId], flags: { core: { overlay } } }]);
+    return effect;
+  };
+  Actor.prototype.beginConcentrating = async function (activity, effectData = {}) {
+    const data = { name: `Concentrating: ${activity?.item?.name ?? ""}`, statuses: ["concentrating"], ...effectData,
+      flags: { dnd5e: { item: { type: activity?.item?.type, id: activity?.item?.id, uuid: activity?.item?.uuid }, activity: { uuid: activity?.uuid } } } };
+    if (Hooks.call("dnd5e.preBeginConcentrating", this, data, activity) === false) return null;
+    const limit = num(this.system.attributes.concentration?.limit, 1);
+    const current = [...this.concentration.effects];
+    if (current.length >= limit) await this.endConcentration(current[0]);
+    const [effect] = await this.createEmbeddedDocuments("ActiveEffect", [data]);
+    Hooks.callAll("dnd5e.beginConcentrating", this, effect, activity);
+    return effect;
+  };
+  Actor.prototype.endConcentration = async function (target) {
+    const all = [...this.concentration.effects];
+    const pick = !target ? all : all.filter((e) => e === target || e.id === target?.id || e.flags?.dnd5e?.item?.uuid === target?.uuid);
+    if (Hooks.call("dnd5e.preEndConcentration", this, pick) === false) return [];
+    if (pick.length) await this.deleteEmbeddedDocuments("ActiveEffect", pick.map((e) => e.id));
+    Hooks.callAll("dnd5e.endConcentration", this, pick);
+    return pick;
+  };
+
+  async function rest(actor, type, config = {}) {
+    config = { type, dialog: false, chat: false, newDay: type === "long", ...config };
+    if (Hooks.call(type === "long" ? "dnd5e.preLongRest" : "dnd5e.preShortRest", actor, config) === false) return false;
+    const periods = new Set(DND5E.restTypes[type].recoverPeriods);
+    if (config.newDay) periods.add("day");
+    const hp = actor.system.attributes.hp;
+    const result = { type, clone: actor, deltas: { hitPoints: 0, hitDice: 0 }, newDay: config.newDay, rolls: [], updateData: {}, updateItems: [] };
+    if (type === "long") {
+      result.deltas.hitPoints = num(hp.max) - num(hp.value);
+      result.updateData["system.attributes.hp.value"] = num(hp.max);
+      result.updateData["system.attributes.hp.tempmax"] = 0;
+      if (num(actor.system.attributes.exhaustion) > 0) result.updateData["system.attributes.exhaustion"] = num(actor.system.attributes.exhaustion) - 1;
+      result.updateData["system.attributes.death.success"] = 0;
+      result.updateData["system.attributes.death.failure"] = 0;
+    }
+    const recovers = (uses) => (Array.isArray(uses?.recovery) ? uses.recovery : []).some((r) => periods.has(r.period))
+      || periods.has(uses?.per) || (type === "long" && uses?.recovery === undefined && false);
+    for (const item of actor.items) {
+      const upd = {};
+      if (recovers(item.system.uses) && num(item.system.uses?.spent)) upd["system.uses.spent"] = 0;
+      for (const act of item.system.activities ?? []) if (recovers(act.uses) && num(act.uses?.spent)) upd[`system.activities.${act.id}.uses.spent`] = 0;
+      if (Object.keys(upd).length) result.updateItems.push({ _id: item.id, ...upd });
+    }
+    if (Hooks.call("dnd5e.preRestCompleted", actor, result, config) === false) return result;
+    if (Object.keys(result.updateData).length) await actor.update(result.updateData, { isRest: true });
+    if (result.updateItems.length) await actor.updateEmbeddedDocuments("Item", result.updateItems, { isRest: true });
+    Hooks.callAll("dnd5e.restCompleted", actor, result, config);
+    return result;
+  }
+  Actor.prototype.shortRest = function (config) { return rest(this, "short", config); };
+  Actor.prototype.longRest = function (config) { return rest(this, "long", config); };
+
+  /* -------------------------------------------- sheets (classes only; tools/emulator/sheet.mjs renders them) */
+
+  const AppV2 = ctx.foundry.applications.api.ApplicationV2;
+  class DocumentSheetV2 extends AppV2 {
+    constructor(options = {}) { super(options); this.document = options.document; this.tabGroups = { primary: options.tab ?? "details" }; }
+    get actor() { return this.document; }
+    get id() { return `${this.constructor.name}-${this.document?.id}`; }
+    get isEditable() { return true; }
+  }
+  class ActorSheetV2 extends DocumentSheetV2 {}
+  class BaseActorSheet extends ActorSheetV2 {
+    static PARTS = { header: {}, sidebar: {}, tabs: {},
+      ...Object.fromEntries(["details", "inventory", "features", "spells", "effects", "biography"].map((t) => [t, { container: { classes: ["tab-body"], id: "tabs" } }])) };
+  }
+  class CharacterActorSheet extends BaseActorSheet {
+    static TABS = ["details", "inventory", "features", "spells", "effects", "biography"].map((tab) => ({ tab, label: `DND5E.Tab${tab[0].toUpperCase()}${tab.slice(1)}` }));
+  }
+  class NPCActorSheet extends BaseActorSheet {
+    static TABS = ["features", "inventory", "spells", "effects", "biography"].map((tab) => ({ tab, label: tab }));
+  }
+  ctx.dnd5e.applications.actor = { BaseActorSheet, CharacterActorSheet, NPCActorSheet };
+  ctx.foundry.applications.api.DocumentSheetV2 = DocumentSheetV2;
+  ctx.foundry.applications.sheets = { ActorSheetV2 };
+  ctx.CONFIG.Actor.sheetClasses = { character: { "dnd5e.CharacterActorSheet": { id: "dnd5e.CharacterActorSheet", cls: CharacterActorSheet, default: true } },
+    npc: { "dnd5e.NPCActorSheet": { id: "dnd5e.NPCActorSheet", cls: NPCActorSheet, default: true } } };
+  ctx.foundry.applications.apps = { ...(ctx.foundry.applications.apps ?? {}), DocumentSheetConfig: {
+    registerSheet(doc, scope, cls, { types = [], makeDefault = false, label } = {}) {
+      for (const t of types) (ctx.CONFIG.Actor.sheetClasses[t] ??= {})[`${scope}.${cls.name}`] = { id: `${scope}.${cls.name}`, cls, default: makeDefault, label };
+    },
+    unregisterSheet() {}
+  } };
+
+  /* -------------------------------------------- libWrapper */
+
+  if (!ctx.libWrapper) {
+    const registered = [];
+    ctx.libWrapper = {
+      version: "1.13.2-emu", registered,
+      register(pkg, target, fn, type = "MIXED") {
+        const keys = target.split("."), key = keys.pop();
+        const owner = keys.reduce((o, k) => o?.[k], ctx);
+        if (!owner || typeof owner[key] !== "function") throw new Error(`libWrapper (emulated): ${target} is not a function`);
+        const wrapped = owner[key];
+        owner[key] = type === "OVERRIDE" ? fn : function (...args) { return fn.call(this, (...a) => wrapped.apply(this, a), ...args); };
+        registered.push({ pkg, target, type });
+        return registered.length;
+      },
+      unregister() {}, unregister_all() {}, ignore_conflicts() {}
+    };
+    game.modules.set("lib-wrapper", { id: "lib-wrapper", active: true, title: "libWrapper (emulated)" });
+  }
+
+  // Existing actors (if any) get their derived data and activity collections.
+  for (const a of game.actors) a.prepare();
+  return { classes, ActivityCollection, d20, sheets: { DocumentSheetV2, ActorSheetV2, BaseActorSheet, CharacterActorSheet, NPCActorSheet } };
+}
