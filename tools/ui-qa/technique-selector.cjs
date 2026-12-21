@@ -25,7 +25,7 @@ module.exports = async browser => {
     const tt = await import("/scripts/jjk-technique-trackers.mjs");
     const names = new Set(documents.map(i => i.flags.jjk5e.technique));
     const problems = new Set();
-    let targets = 0, folds = 0;
+    let targets = 0, folds = 0, blocked = 0, transitions = 0;
     let rows = 0, selectors = 0, clicks = 0;
     for (const tech of names) {
       const items = documents.filter(i => i.flags.jjk5e.technique === tech && !i.flags.jjk5e.reversal);
@@ -64,16 +64,21 @@ module.exports = async browser => {
         }
         buttons[0].click();
         if (opened !== before + 1 || bubbled) throw Error("Table button triggered item or failed: " + key);
+        actor.isOwner = false;
+        tt.addTechniqueTableButtons({ actor }, document.body);
+        if (host.querySelector(".jjk-open-tech-table")) throw Error("Lost permission: " + key);
+        actor.isOwner = true;
         rows++;
         if (!item.system.activities.size) continue;
-        document.body.innerHTML = '<div class="activity-choice"><section class="window-content"><menu></menu></section></div>';
+        document.body.innerHTML = '<div class="activity-choice"><header><menu></menu></header><section class="window-content"><menu></menu></section></div>';
         const root = document.querySelector(".activity-choice");
         const ids = [...item.system.activities.keys()];
         for (const id of [...ids, "extra"]) {
           const li = document.createElement("li");
           li.innerHTML = '<button data-action="choose" data-activity-id="' + id + '">' + id + '<span class="uses">12 / 12</span></button>';
-          root.querySelector("menu").append(li);
+          root.querySelector(".window-content menu").append(li);
         }
+        const clean = root.cloneNode(true);
         const fired = [];
         root.onclick = e => fired.push(e.target.closest("[data-action=choose]")?.dataset.activityId);
         tt.renderTechniqueChoice({ item }, root);
@@ -81,7 +86,50 @@ module.exports = async browser => {
         if (fired.length || root.querySelectorAll(".jjk-activity-table").length !== 1 ||
             !root.querySelector('menu [data-activity-id="extra"]')) throw Error("Selector missing or changed on render: " + key);
         const choices = [...root.querySelectorAll('.jjk-activity-table [data-action="choose"]:enabled')];
-        const shown = choices.map(b => b.dataset.activityId);
+        const disabled = [...root.querySelectorAll(".jjk-activity-table button[data-activity-id]:disabled")];
+        for (const b of disabled) {
+          b.click();
+          if (fired.length || b.dataset.action || root.querySelector('button[data-activity-id="' + b.dataset.activityId + '"]:enabled')) throw Error("Blocked option reactivated: " + key);
+          blocked++;
+        }
+        const shown = [...choices, ...disabled].map(b => b.dataset.activityId);
+        if (choices.length) {
+          const activity = item.system.activities.get(choices[0].dataset.activityId);
+          activity.canUse = false;
+          choices[0].click();
+          delete activity.canUse;
+          actor.isOwner = false;
+          choices[0].click();
+          actor.isOwner = true;
+          const read = actor.getFlag;
+          actor.getFlag = () => "Changed";
+          choices[0].click();
+          actor.getFlag = read;
+          if (fired.length) throw Error("Stale selection: " + key);
+        }
+        const checkState = (id, off) => {
+          const dialog = clean.cloneNode(true);
+          tt.renderTechniqueChoice({ item }, dialog);
+          const buttons = dialog.querySelectorAll('[data-activity-id="' + id + '"]');
+          if (buttons.length !== 1 || buttons[0].disabled !== off) throw Error("Incorrect state: " + key + " / " + id);
+          transitions++;
+        };
+        if (ids.includes("XqirC5HlyduiZnUJ")) {
+          const read = actor.getFlag;
+          actor.getFlag = (n,k) => k === "pachinkoEvent" ? {key:"transport", die: 8} : read(n,k);
+          checkState("XqirC5HlyduiZnUJ", true);
+          actor.getFlag = read;
+          checkState("XqirC5HlyduiZnUJ", false);
+        }
+        if (ids.includes("7Q6eriB8SlAkXxjM")) {
+          const held = items.find(i => /Store and Release/i.test(i.name));
+          const uses = held.system.uses;
+          held.system.uses = {max: 3, spent: 3};
+          checkState("7Q6eriB8SlAkXxjM", true);
+          held.system.uses.spent = 2;
+          checkState("7Q6eriB8SlAkXxjM", false);
+          held.system.uses = uses;
+        }
         if (ids.some(id => !shown.includes(id)) || shown.some(id => !ids.includes(id))) throw Error("Wrong activities: " + key);
         if (item.name === "Blood Techniques") {
           globalThis.mountSelector = () => {
@@ -123,10 +171,11 @@ module.exports = async browser => {
         selectors++;
       }
     }
-    return { techniques: names.size, rows, selectors, clicks, targets, folds, failures: problems.size, examples: [...problems].slice(0, 10) };
+    return { techniques: names.size, rows, selectors, clicks, targets, folds, blocked, transitions, failures: problems.size, examples: [...problems].slice(0, 10) };
   }, docs);
   console.log("Technique selector", counts);
   assert.equal(counts.techniques, 81);
+  assert.ok(counts.transitions >= 4);
   await page.setViewportSize({width: 320, height: 440});
   await page.evaluate(() => mountRow());
   await page.locator(".jjk-open-tech-table").press("Enter");
@@ -134,7 +183,7 @@ module.exports = async browser => {
   const id = await page.evaluate(() => mountSelector());
   const action = page.locator('[data-activity-id="' + id + '"]').first();
   await action.press("Space");
-  await action.click({timeout: 3000});
+  await action.dblclick({timeout: 3000});
   assert.deepEqual(await page.evaluate(() => selections), [id, id]);
   await page.setViewportSize({ width: 1030, height: 662 });
   await page.evaluate(async () => {

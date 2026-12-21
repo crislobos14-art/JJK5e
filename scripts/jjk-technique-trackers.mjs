@@ -786,7 +786,10 @@ export function choiceTable(item) {
 export function addTechniqueTableButtons(app, element) {
   const actor = app?.actor ?? app?.document;
   const root = element?.[0] ?? element;
-  if (!actor?.isOwner || !root?.querySelectorAll || !hasTechniqueTable(actor)) return;
+  if (!root?.querySelectorAll) return;
+  // Partial sheet renders can reuse a row for a new item or change permissions.
+  for (const old of root.querySelectorAll(".jjk-open-tech-table")) old.remove();
+  if (!actor?.isOwner || !hasTechniqueTable(actor)) return;
   const tech = mainTechnique(actor);
   for (const row of root.querySelectorAll('[data-item-id]')) {
     const item = actor.items.get(row.dataset.itemId);
@@ -805,6 +808,8 @@ export function addTechniqueTableButtons(app, element) {
     button.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
+      if (event.detail > 1 || !actor.isOwner || mainTechnique(actor) !== tech ||
+          actor.items.get(row.dataset.itemId) !== item) return;
       openTrackerWindow(actor, "panel");
     });
     host.append(button);
@@ -812,7 +817,7 @@ export function addTechniqueTableButtons(app, element) {
 }
 
 export function renderTechniqueChoice(app, element) {
-  const menu = element?.querySelector?.("menu");
+  const menu = element?.querySelector?.("menu:has(button[data-activity-id])");
   if (!menu || menu.previousElementSibling?.classList.contains("jjk-activity-table")) return;
   const choices = new Map(Array.from(menu.querySelectorAll("button[data-activity-id]:enabled"))
     .filter(button => button.dataset.action === "choose")
@@ -824,7 +829,7 @@ export function renderTechniqueChoice(app, element) {
   wrapper.className = "jjk-activity-table jjk5e-ui jjk5e-tracker-window";
   wrapper.innerHTML = '<div class="jjk-tt jjk-tt-popup">' + html + '</div>';
   // Reference tables (e.g. Ten Shadows) have no action links of their own.
-  const linked = new Set(Array.from(wrapper.querySelectorAll('button[data-op="use"]:enabled, button[data-op="locate"]:enabled'), b => b.dataset.arg));
+  const linked = new Set(Array.from(wrapper.querySelectorAll('button[data-op="use"], button[data-op="locate"]'), b => b.dataset.arg));
   const missing = new Set([...choices.keys()].filter(id => !linked.has(id)));
   if (missing.size) wrapper.firstElementChild.insertAdjacentHTML("beforeend", techniqueGuide(app.item.actor, app.item, missing));
   const covered = new Set();
@@ -839,13 +844,14 @@ export function renderTechniqueChoice(app, element) {
       else control.replaceWith(control.textContent);
       continue;
     }
-    control.dataset.action = native.dataset.action;
+    // Disabled table actions must never be reintroduced through the guide or menu.
+    covered.add(arg);
     control.dataset.activityId = arg;
+    if (!control.disabled) control.dataset.action = native.dataset.action;
     if (op === "locate") control.removeAttribute("title");
     const uses = native.querySelector(".uses");
     if (uses) control.append(" ", uses.cloneNode(true));
-    if (!control.disabled) covered.add(arg);
-    else control.remove();
+
   }
   for (const button of wrapper.querySelectorAll(".jjk-ttg-companions")) button.remove();
   for (const group of wrapper.querySelectorAll(".jjk-tt-uses:empty")) {
@@ -855,6 +861,17 @@ export function renderTechniqueChoice(app, element) {
   const first = wrapper.querySelector("details.jjk-tt-ref:has(table)");
   if (first) first.open = true;
   for (const details of wrapper.querySelectorAll("details:has(button[data-activity-id])")) details.open = true;
+  const item = app.item, actor = item.actor, tech = mainTechnique(actor);
+  wrapper.addEventListener("click", event => {
+    const button = event.target.closest?.("button[data-activity-id]");
+    if (!button) return;
+    const activity = item.system.activities.get(button.dataset.activityId);
+    if (event.detail > 1 || button.disabled || !actor.isOwner || mainTechnique(actor) !== tech ||
+        !actor.items.get(item.id) || !activity || activity.canUse === false) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   menu.before(wrapper);
   // Keep unrepresented options, including additional activities from other modules.
   for (const id of covered) choices.get(id).closest("li")?.remove();
