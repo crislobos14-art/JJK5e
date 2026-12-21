@@ -50,7 +50,7 @@
    "Dlvh9vifewh1plqH": {
     "_id": "Dlvh9vifewh1plqH",
     "type": "save",
-    "name": "Left Hand hit: 1d6 psychic + WIS or frightened",
+    "name": "Left Hand hit: WIS or frightened (1 minute)",
     "sort": 100000,
     "activation": {
      "type": "special",
@@ -85,21 +85,7 @@
     },
     "damage": {
      "onSave": "full",
-     "parts": [
-      {
-       "number": 1,
-       "denomination": 6,
-       "bonus": "",
-       "types": [
-        "psychic"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {}
-      }
-     ]
+     "parts": []
     },
     "effects": [
      {
@@ -180,7 +166,7 @@
    "hYqKqbPGgdyE1IH6": {
     "_id": "hYqKqbPGgdyE1IH6",
     "type": "attack",
-    "name": "Left Hand: unarmed strike",
+    "name": "Left Hand: unarmed strike (1d6 psychic)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -229,7 +215,21 @@
     },
     "damage": {
      "includeBase": false,
-     "parts": []
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 6,
+       "bonus": "@mod",
+       "types": [
+        "psychic"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
     },
     "midiProperties": {
      "triggeredActivityId": "Dlvh9vifewh1plqH",
@@ -300,7 +300,7 @@
    ],
    "automationNotes": "Hand attacks raise Mental Corruption by 5% once per turn. Right Hand: advantage vs 50%+ corruption.",
    "automation": "automated",
-   "rev": "ca3cdc51ef",
+   "rev": "548d71f2ff",
    "activityLevel": {
     "dlkVVavNHXbgxejI": 11
    }

@@ -122,8 +122,8 @@
     ]
    },
    "automationNotes": "Target inside the Sunny Day radius: add your CE modifier to the damage.",
-   "automation": "automated",
-   "rev": "16a77e0ae7"
+   "automation": "partial",
+   "rev": "aaec639dca"
   }
  },
  "folder": "sHDJB680OC5pd1by",

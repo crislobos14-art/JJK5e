@@ -133,3 +133,23 @@ test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como pa
     assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);
   }
 });
+
+test("3.20 · Spatial Skirmishing suma el daño de Lapse Blue y Red tiene su daño", () => {
+  const d = docs("feats").find(i => i.name === "Spatial Skirmishing");
+  const parts = d.system.activities.uOweOCwhKYX1KgkR.damage.parts;
+  assert.deepEqual(parts.slice(1).map(p => [p.number, p.denomination, p.types[0], p.scaling?.mode ?? null]),
+    [[2, 8, "force", null], [1, 8, "force", "whole"]]);
+  const red = d.system.activities.SkirmishRedDmg01;
+  assert.equal(red.type, "damage");
+  assert.deepEqual([red.damage.parts[0].number, red.damage.parts[0].denomination, red.damage.parts[0].scaling.number], [4, 8, 2]);
+  assert.equal(d.flags.jjk5e.ceCosts.SkirmishRedDmg01, 2);
+});
+
+test("3.20 · la mano izquierda de Hands of Madness hace 1d6 psíquico al impactar; la salvación solo asusta", () => {
+  const d = docs("feats").find(i => i.name === "Hands of Madness");
+  const acts = Object.values(d.system.activities);
+  const left = acts.find(a => a.name.startsWith("Left Hand: unarmed strike"));
+  assert.deepEqual([left.damage.parts[0].number, left.damage.parts[0].denomination, left.damage.parts[0].types[0]], [1, 6, "psychic"]);
+  const save = acts.find(a => a.type === "save" && a.name.startsWith("Left Hand hit"));
+  assert.equal(save.damage.parts.length, 0);
+});

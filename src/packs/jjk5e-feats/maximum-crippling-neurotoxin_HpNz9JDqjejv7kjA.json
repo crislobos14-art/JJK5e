@@ -210,8 +210,8 @@
    "ceCosts": {
     "3cba2pcNizaydYT7": 8
    },
-   "automation": "automated",
-   "rev": "aa46724aaf",
+   "automation": "partial",
+   "rev": "d7802f07a4",
    "automationNotes": "Spend the +8 CE when you use Poisonous Cursed Energy, then apply the outcome of the Noxious Poison save. The poison counts as 3 levels of exhaustion while it lasts."
   }
  },

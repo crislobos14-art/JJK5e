@@ -493,3 +493,7 @@ MODULE_API_CONTRACT (jjk5e-compat.mjs) recoge lo que JJK llama de cada módulo r
 ### Selector de actividades de técnica (#293)
 
 El panel JJK mantiene los controles de recursos. En la ficha, las tablas se integran en ActivityChoiceDialog de dnd5e. Solo se pueden elegir los ID que ofrece el menú de ese objeto. D&D5e conserva el control de la selección, el gasto y la cancelación.
+
+## 3.20.0 · Auditoría completa
+- La comprobación de `scaling.mode` y la de notas «automated» que piden trabajo a mano cubren todos los compendios, equipo incluido.
+- Un daño que el manual aplica «al impactar» va en el ataque, no en la salvación del efecto secundario (Hands of Madness).

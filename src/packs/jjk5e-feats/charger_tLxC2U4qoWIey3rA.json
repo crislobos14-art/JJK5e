@@ -91,9 +91,9 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "automated",
+   "automation": "partial",
    "automationNotes": "+5 damage only after a 10-ft straight-line move (remove the +5 otherwise).",
-   "rev": "8b6b6b1fba"
+   "rev": "0769b0cf5d"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

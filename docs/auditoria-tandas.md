@@ -122,3 +122,32 @@ Las cifras coinciden con el manual. Se comprobaron a mano el alcance de Improved
 ### Pruebas pendientes en Foundry
 
 - Creature Manipulation a nivel 11: la tarjeta debe permitir elegir varios objetivos.
+
+## Auditoría completa (3.20.0)
+
+Revisión del módulo entero tras 3.19.0, con las herramientas del repositorio y comprobaciones nuevas en todos los compendios.
+
+### Comprobaciones automáticas
+
+- `node --test tests/*.test.mjs`, eslint 9, `validate-packs.py`, `audit-inert.py`, `audit-wiring.py`, `audit-content.mjs`, `audit-techniques.mjs --check`, `check-description-numbers.mjs`, `stamp-rev.py --check` y `test_rollback.py`: sin errores.
+- `tools/ui-qa/run.mjs` (102 casos de interfaz), `technique-tables.mjs` y `technique-sizes.cjs` en Chromium: sin hallazgos.
+
+### Comprobaciones nuevas en todos los compendios
+
+- Partes de daño o curación que no escalaban con EM extra (el fallo de `scaling.mode` de la tanda 8), ahora también en dotes, rasgos de clase y equipo.
+- Salvaciones sin CD o sin característica, escalados sin máximo y costes de EM que no coinciden con el nombre de la acción o apuntan a acciones que ya no existen.
+- Áreas y alcances del nombre de cada acción frente a su plantilla y su alcance.
+- Claves de efecto obsoletas: las de movimiento (`movement.walk` y similares) las convierte el propio módulo al crear el efecto o el objeto.
+- Notas de rasgos «automated» que piden hacer algo a mano, ahora también en el equipo.
+- Los avisos del contraste numérico de las descripciones (grados de Improved Items, Shikigami Feed, armas) se revisaron a mano: eran párrafos mal emparejados por la herramienta.
+
+### Errores corregidos
+
+1. **Spatial Skirmishing.** El golpe no sumaba el daño de Lapse Blue (2d8 + 1d8 de fuerza por EM). Ahora lo suma. Además, hay una nueva acción «Red on the fist» con el daño de Reversal Red (4d8 con 2 EM, +2d8 por EM extra).
+2. **Hands of Madness.** El golpe de la mano izquierda no hacía daño, y los 1d6 psíquicos estaban en la salvación de miedo, que los reducía a la mitad al superarla. Ahora el golpe hace 1d6 psíquico + mod., y la salvación solo asusta.
+3. **Clasificación.** Pasan a parciales diez rasgos cuya nota pide hacer algo a mano: Cursed Projectiles, Sunshine, Charger, Healer, Maximum: Crippling Neurotoxin, Blackened Blood, Chainsaw Dismantle, Clockwork Amulet, Prayer Beads y Necklace of Adaptation. La prueba de notas cubre ahora también el equipo.
+
+### Pruebas pendientes en Foundry
+
+- Spatial Skirmishing: atacar con 1 y con 3 EM y comprobar 3d8 y 5d8 de fuerza; usar «Red on the fist» con 2 y 3 EM.
+- Hands of Madness: atacar con la mano izquierda y hacer la salvación de miedo.

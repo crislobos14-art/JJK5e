@@ -1,4 +1,12 @@
 # Changelog
+## 3.20.0 - Auditoría completa del módulo
+
+- Se revisó el módulo entero con todas las herramientas del repositorio y con comprobaciones nuevas en todos los compendios: escalado por EM, salvaciones, costes, áreas, alcances, claves de efecto y notas de automatización. La interfaz se probó en Chromium (102 casos, sin hallazgos). El detalle está en `docs/auditoria-tandas.md`.
+- **Spatial Skirmishing:** el golpe suma el daño de Lapse Blue (2d8 + 1d8 por EM). Nueva acción «Red on the fist» con el daño de Reversal Red.
+- **Hands of Madness:** la mano izquierda hace 1d6 psíquico al impactar; la salvación solo asusta.
+- Diez rasgos cuya nota pide hacer algo a mano pasan a parciales.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.19.0 - Contadores de técnica en el selector
 
 - Las 22 técnicas con contadores propios los muestran arriba del selector, con botones que funcionan: Expectativa y puntos de fiebre (Pachinko Fever), cargas de Jin (Fa Jin), Milagros, cuervos, clavos, estrellas, núcleos y los demás. Al cambiar un contador, la tabla se vuelve a calcular sin cerrar la ventana.
