@@ -1,4 +1,12 @@
 # Changelog
+## 3.24.1 - Compatibilidad con módulos de Foundry 14
+
+- Calendaria actualiza la privacidad de las notas de pactos aunque la fecha no cambie y conserva la referencia si falla la eliminación.
+- Token Magic FX sincroniza las auras en orden y descarta efectos vencidos o suprimidos. Sequencer conserva las capas vigentes del dominio.
+- Monk's TokenBar evita solicitudes duplicadas para el mismo objetivo y rechaza datos inválidos.
+- El diagnóstico del GM incluye los módulos activos, admite la API alternativa de FXMaster y aísla errores al consultar integraciones.
+- Arranque probado con un perfil simulado de 28 módulos. Pendiente validar los complementos reales en una partida multijugador.
+
 ## 3.24.0 - Auditoría con emulador: workflows de Midi, reserva de RCT y avisos
 
 - **Midi-QOL:** los workflows vuelven a terminar. El enlace de la tarjeta de EM devolvía `false` en `midi-qol.postCleanup` cuando no había EM comprometida, y Midi repetía el final del workflow hasta su límite de 250 transiciones. Ahora se lanzan las actividades encadenadas (Maximum: Railgun, Hundred Leg Catastrophe, Maximum: Granita Lusso, Bird Strike y otras 15), `RollComplete` se dispara una vez y Midi ya no registra el error «exceeded 250 iterations».
