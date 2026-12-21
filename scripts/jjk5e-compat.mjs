@@ -74,8 +74,10 @@ export function jjkCalendarEvents({ vows = [], exhaustion = null } = {}) {
 /** What to create and delete to go from the notes we made (key → note id) to the events we want. */
 export function calendarDiff(existing = {}, wanted = []) {
   const want = new Map(wanted.map((e) => [e.key, e]));
-  const create = wanted.filter((e) => !existing[e.key] || existing[e.key].at !== e.at);
-  const remove = Object.entries(existing).filter(([k, v]) => !want.has(k) || want.get(k).at !== v.at).map(([k, v]) => ({ key: k, id: v.id }));
+  const changed = (old, event) => !old || !event || old.at !== event.at ||
+    (old.visibility ?? "visible") !== (event.visibility ?? "visible");
+  const create = wanted.filter((e) => changed(existing[e.key], e));
+  const remove = Object.entries(existing).filter(([k, v]) => changed(v, want.get(k))).map(([k, v]) => ({ key: k, id: v.id }));
   return { create, remove };
 }
 
@@ -94,15 +96,13 @@ export function midiVisualTargets(workflow) {
  * el diagnóstico del DJ revisa que siga ahí. Si un módulo cambia su API al actualizarse, se ve qué integración falla
  * en lugar de un error silencioso. Solo lee; no llama nada.
  */
-const has = (root, path) => {
-  let value = root;
-  for (const key of path.split(".")) {
-    if (value == null) return false;
-    value = value[key];
-  }
-  return value !== undefined && value !== null;
+const readApi = (root, path) => {
+  try {
+    return path.split(".").reduce((value, key) => value?.[key], root);
+  } catch { return undefined; }
 };
-const fn = (root, path) => has(root, path) && typeof path.split(".").reduce((v, k) => v?.[k], root) === "function";
+const has = (root, path) => readApi(root, path) != null;
+const fn = (root, path) => typeof readApi(root, path) === "function";
 export const MODULE_API_CONTRACT = Object.freeze([
   { id: "midi-qol", checks: ["MidiQOL.setActionUsed", "MidiQOL.setBonusActionUsed", "MidiQOL.setReactionUsed",
     "MidiQOL.hasUsedAction", "MidiQOL.hasUsedReaction", "MidiQOL.Workflow.workflowFor", "MidiQOL.removeReactionUsed",
@@ -121,7 +121,8 @@ export const MODULE_API_CONTRACT = Object.freeze([
  */
 export function moduleApiProbe(root, active) {
   return MODULE_API_CONTRACT.filter(entry => active(entry.id)).map(entry => {
-    const missing = [...(entry.checks ?? []).filter(path => !fn(root, path)), ...(entry.data ?? []).filter(path => !has(root, path))];
+    const missing = [...(entry.checks ?? []).filter(path => !fn(root, path) &&
+      !(path === "FXMASTER.api.effects.stop" && fn(root, "FXMASTER.api.effects.filters.stop"))), ...(entry.data ?? []).filter(path => !has(root, path))];
     return { id: entry.id, ok: !missing.length, missing };
   });
 }

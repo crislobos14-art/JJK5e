@@ -890,7 +890,7 @@ async function sweepFloors(scene) {
   const mgr = effectManager();
   if (!mgr?.getEffects) return;
   let effects = [];
-  try { effects = mgr.getEffects({ sceneId: scene.id }) ?? []; } catch { return; }
+  try { effects = Array.from(await mgr.getEffects({ sceneId: scene.id }) ?? []); } catch { return; }
   const stale = [];
   // Sequencer's getEffects ignores sceneId and returns the viewed scene's effects: judge only this scene's own.
   for (const e of effects.filter((x) => x?.data?.sceneId === scene.id)) {

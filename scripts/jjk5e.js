@@ -594,7 +594,7 @@ function integrationReport(){
     if (dependency.id && !modules.includes(dependency.id)) modules.push(dependency.id);
   }
   for (const [id,m] of game.modules.entries?.() ?? []) {
-    if (/system abstraction/i.test(m.title ?? "") && !modules.includes(id)) modules.push(id);
+    if ((m.active || /system abstraction/i.test(m.title ?? "")) && id!==MODULE_ID && !modules.includes(id)) modules.push(id);
   }
   const actors = [...engineActors()];
   return {performance:{...uiStats281,overlaps:effectOverlaps281(actors)},foundry:game.version??game.release?.version??null,dnd5e:game.system?.version??null,
@@ -13156,21 +13156,24 @@ async function syncCalendarNotesOnce(actor) {
   if (!create.length && !remove.length) return 0;
   const next = { ...existing };
   for (const r of remove) {
-    try { await api.deleteNote?.(r.id); } catch { /* already gone */ }
+    try {
+      if (typeof api.deleteNote !== "function" || await api.deleteNote(r.id) === false) continue;
+    } catch (err) { reportError("calendaria delete",err); continue; }
     delete next[r.key];
   }
   for (const e of create) {
-    const date = api.timestampToDate?.(e.at);
+    if (next[e.key] || typeof api.createNote !== "function") continue;
+    const date = await api.timestampToDate?.(e.at);
     if (!date) continue;
     const name = e.kind === "vow" ? t("Compat.VowEnds", { actor: actor.name, vow: e.name }) : t("Compat.ExhaustionEnds", { actor: actor.name });
-    const note = await api.createNote({ name, content: "", startDate: date, allDay: false, icon: "fas fa-handshake", color: "#7952e7",
+    const note = await Promise.resolve().then(()=>api.createNote({ name, content: "", startDate: date, allDay: false, icon: "fas fa-handshake", color: "#7952e7",
       visibility: e.visibility ?? "visible",
-      subjects: [actor.uuid], openSheet: false }).catch((err) => { reportError("calendaria note", err); return null; });
-    if (note?.id) next[e.key] = { id: note.id, at: e.at };
+      subjects: [actor.uuid], openSheet: false })).catch((err) => { reportError("calendaria note", err); return null; });
+    if (note?.id) next[e.key] = { id: note.id, at: e.at, ...(e.visibility==="secret" ? {visibility:"secret"} : {}) };
   }
   const R = foundry.data?.operators?.ForcedReplacement;
   await actor.update({ [`flags.${MODULE_ID}.calendarNotes`]: R ? R.create(next) : next });
-  return create.length + remove.length;
+  return create.filter(e=>next[e.key] && next[e.key]!==existing[e.key]).length + remove.filter(r=>next[r.key]!==existing[r.key]).length;
 }
 onHook("updateActor", (actor, changes) => {
   if (!globalThis.CALENDARIA?.api || !isActiveGM()) return;
@@ -18408,15 +18411,24 @@ async function domainSceneFX(scene, on, exceptUuid = null) {
 
 
 
-async function syncTokenAuras(actor) {
+const auraQueue = new WeakMap();
+function syncTokenAuras(actor) {
+  if (!actor) return Promise.resolve();
+  const next=(auraQueue.get(actor) ?? Promise.resolve()).then(()=>refreshTokenAuras(actor))
+    .catch(err=>reportError("Token Magic FX",err));
+  auraQueue.set(actor,next);
+  return next;
+}
+async function refreshTokenAuras(actor) {
   if (!modActive("tokenmagic") || !globalThis.TokenMagic || !setting("tmfxAuras") || !actor?.isOwner) return;
-  const active = new Set(actor.effects.filter((e) => !e.disabled).map(auraKind).filter(Boolean));
+  const active = new Set(actor.effects.filter(liveWard).map(auraKind).filter(Boolean));
   for (const token of actor.getActiveTokens?.() ?? []) {
     // Clones inherit their creator's effects: a glow filter on every clone costs frames and shows nothing new.
     const clone = !!token.document?.flags?.[MODULE_ID]?.cloneOrigin;
     for (const [kind, params] of Object.entries(TMFX_AURAS)) {
       try {
-        const has = globalThis.TokenMagic.hasFilterId?.(token, params.filterId);
+        if (typeof globalThis.TokenMagic.hasFilterId !== "function") continue;
+        const has = await globalThis.TokenMagic.hasFilterId(token, params.filterId);
         if (active.has(kind) && !has && !clone) await globalThis.TokenMagic.addUpdateFilters(token, [foundry.utils.deepClone(params)]);
         if ((!active.has(kind) || clone) && has) await globalThis.TokenMagic.deleteFilters(token, params.filterId);
       } catch (err) { console.warn(`${MODULE_ID} | Token Magic FX`, err); }

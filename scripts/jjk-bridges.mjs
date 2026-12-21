@@ -152,7 +152,10 @@ export function groupSaveContent({ ability, dc, label = "", names = [] }) {
 /** Ask the targeted (or else selected) tokens for one saving throw. */
 export async function requestGroupSave({ tokens = null, ability = "wis", dc = 15, label = "" } = {}) {
   if (!game.user?.isGM) return null;
-  const list = tokens ?? ([...(game.user.targets ?? [])].length ? [...game.user.targets] : [...(canvas?.tokens?.controlled ?? [])]);
+  if (!SAVE_KEYS.includes(ability) || !Number.isFinite(Number(dc))) return null;
+  const targets = Array.from(game.user.targets ?? []);
+  const selected = tokens ?? (targets.length ? targets : globalThis.canvas?.tokens?.controlled ?? []);
+  const list = [...new Map(Array.from(selected).filter(Boolean).map(tk=>[tk.document?.uuid ?? tk.uuid ?? tk,tk])).values()];
   if (!list.length) { ui.notifications.warn(t("Bridge.NoTokens")); return null; }
   if (active("monks-tokenbar") && typeof game.MonksTokenBar?.requestRoll === "function") {
     return game.MonksTokenBar.requestRoll(list, { request: `save:${ability}`, dc: Math.round(Number(dc)), showdc: true, silent: true, fastForward: false,
