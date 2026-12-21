@@ -1,4 +1,11 @@
 # Changelog
+## 3.16.1 - Tablas de técnica en ventanas pequeñas
+
+- El selector se ajusta al ancho disponible y vuelve a la pantalla al reducir la ventana.
+- Los nombres largos, los costes y los usos restantes se adaptan al espacio de cada botón.
+- El acceso a la tabla conserva los atajos de teclado de la ficha y evita activar la habilidad al abrir la tabla.
+- Se ampliaron las pruebas en Chromium para comprobar los botones, los desplegables y el zoom de las 81 técnicas.
+
 ## 3.16.0 - Tablas de las 81 técnicas en Hechizos
 
 - Al elegir una actividad de la técnica innata principal, la tabla aparece en el selector de D&D5e. Las opciones usan la selección nativa y conservan los usos del objeto.
