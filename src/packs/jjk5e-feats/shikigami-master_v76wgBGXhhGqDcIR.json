@@ -24,7 +24,7 @@
    "ZOp1Gk4QdnKLmzzz": {
     "_id": "ZOp1Gk4QdnKLmzzz",
     "type": "heal",
-    "name": "Special",
+    "name": "Summoned shikigami: 30 temporary HP",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,9 +38,17 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -71,7 +79,7 @@
    "prereq": {
     "level": 20
    },
-   "rev": "bec5b3efe6"
+   "rev": "cf5802bfce"
   }
  },
  "folder": "BuykVM3mAwDd71E2",

@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -78,7 +83,7 @@
    "forTechniques": [
     "Black Bird Manipulation"
    ],
-   "rev": "3576587f6a"
+   "rev": "bf7fd3c33a"
   }
  },
  "folder": "vJ6bBNDO9hiSQvl9",

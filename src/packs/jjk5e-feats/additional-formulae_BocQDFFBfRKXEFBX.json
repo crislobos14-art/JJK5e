@@ -38,12 +38,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
-     "units": "inst"
-    }
+     "value": "1",
+     "units": "minute",
+     "concentration": true,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "g6yiYes2B5G72upT",
+      "onSave": false
+     }
+    ]
    },
    "80J8JI5DclCqX99g": {
     "_id": "80J8JI5DclCqX99g",
@@ -198,10 +213,40 @@
     ]
    },
    "automation": "automated",
-   "rev": "ac47e39902"
+   "rev": "cbb21ef86d"
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",
  "sort": 200,
- "_key": "!items!BocQDFFBfRKXEFBX"
+ "_key": "!items!BocQDFFBfRKXEFBX",
+ "effects": [
+  {
+   "_id": "g6yiYes2B5G72upT",
+   "name": "Pressurization",
+   "img": "modules/jjk5e/icons/techniques/cursed-transmutation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "15 + 10 * floor(min(@details.level, 6) / 6) + 15 * floor(min(@details.level, 11) / 11) + 20 * floor(min(@details.level, 18) / 18)",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!BocQDFFBfRKXEFBX.g6yiYes2B5G72upT"
+  }
+ ]
 }

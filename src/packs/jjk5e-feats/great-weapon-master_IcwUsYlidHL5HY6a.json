@@ -24,7 +24,7 @@
    "8xYlLAZU0ykT5Q4u": {
     "_id": "8xYlLAZU0ykT5Q4u",
     "type": "attack",
-    "name": "Bonus Action",
+    "name": "Attack after a critical hit or a kill",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -54,12 +54,12 @@
      "units": "inst"
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "",
      "bonus": "",
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -116,8 +116,9 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "automated",
-   "rev": "8b4255fdec"
+   "automation": "partial",
+   "rev": "d27b6b78a9",
+   "automationNotes": "The bonus action rolls the attack: add your weapon's damage. The −5/+10 effect applies to your next melee weapon attack. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

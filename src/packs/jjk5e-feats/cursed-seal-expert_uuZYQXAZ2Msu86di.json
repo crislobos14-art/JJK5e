@@ -24,7 +24,7 @@
    "gREHp2AvrJqd5Tup": {
     "_id": "gREHp2AvrJqd5Tup",
     "type": "save",
-    "name": "Bonus Action (3 CE)",
+    "name": "Blinding Mark (3 CE): CON save on a hit",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -71,6 +71,67 @@
       "onSave": false
      }
     ]
+   },
+   "pzjoyTHmRJygAZSo": {
+    "_id": "pzjoyTHmRJygAZSo",
+    "type": "save",
+    "name": "Crippling Mark (3 CE): CON save on a hit",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "PPie2Hj7pLeEgTYm",
+      "onSave": false
+     },
+     {
+      "_id": "NeQZUnECLsUhyFZk",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -81,7 +142,8 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "gREHp2AvrJqd5Tup": 3
+    "gREHp2AvrJqd5Tup": 3,
+    "pzjoyTHmRJygAZSo": 3
    },
    "prereq": {
     "features": [
@@ -93,7 +155,10 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "4a9db875f4"
+   "rev": "461099987d",
+   "chooseEffects": {
+    "pzjoyTHmRJygAZSo": {}
+   }
   }
  },
  "effects": [
@@ -125,6 +190,74 @@
     }
    },
    "_key": "!items.effects!uuZYQXAZ2Msu86di.9kpW42DtRBrO6IUt"
+  },
+  {
+   "_id": "PPie2Hj7pLeEgTYm",
+   "name": "Crippling Mark: speed halved",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "0.5",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=con, saveDC=JJKORIGINDC, label=Crippling Mark",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!uuZYQXAZ2Msu86di.PPie2Hj7pLeEgTYm"
+  },
+  {
+   "_id": "NeQZUnECLsUhyFZk",
+   "name": "Crippling Mark: disadvantage on attacks",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.disadvantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=con, saveDC=JJKORIGINDC, label=Crippling Mark",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!uuZYQXAZ2Msu86di.NeQZUnECLsUhyFZk"
   }
  ],
  "folder": "udJs5rzXyPeZN5uV",

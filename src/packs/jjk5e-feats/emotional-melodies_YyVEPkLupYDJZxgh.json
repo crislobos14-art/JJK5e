@@ -23,8 +23,8 @@
   "activities": {
    "nMif4Gdew9q0HrFo": {
     "_id": "nMif4Gdew9q0HrFo",
-    "type": "save",
-    "name": "Bonus Action (5 CE)",
+    "type": "utility",
+    "name": "Start a vibe (5 CE, concentration)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,14 +38,58 @@
      }
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
+     "concentration": true,
+     "override": true
+    },
+    "effects": []
+   },
+   "nxBmzSQ9Z7ELgGH5": {
+    "_id": "nxBmzSQ9Z7ELgGH5",
+    "type": "save",
+    "name": "Happy Vibes (Sound Blast hit): CHA save or charmed",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "save": {
      "ability": [
@@ -64,9 +108,117 @@
      {
       "_id": "pj881GKSU7zKWxYJ",
       "onSave": false
+     }
+    ]
+   },
+   "m4NhwrmBR3D9YHLj": {
+    "_id": "m4NhwrmBR3D9YHLj",
+    "type": "save",
+    "name": "Sad Vibes (Sound Blast hit): CHA save or prone, speed 0",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
      },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "cha"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
      {
       "_id": "vC7jRxtPsVQtQAjG",
+      "onSave": false
+     }
+    ]
+   },
+   "g2hvggCsrEgUds6u": {
+    "_id": "g2hvggCsrEgUds6u",
+    "type": "save",
+    "name": "Angry Vibes (Sound Blast hit): CHA save or berserk",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "cha"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "RpUymfGgqSEdxZSF",
       "onSave": false
      }
     ]
@@ -92,7 +244,9 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "rev": "90c0a25ef7"
+   "rev": "711e3f50e3",
+   "automation": "partial",
+   "automationNotes": "Start the vibe for 5 CE, then use its save when your Sound Blast hits. Only one vibe at a time; deafened creatures succeed. The GM runs the berserk creature's forced attacks."
   }
  },
  "effects": [
@@ -159,6 +313,34 @@
     }
    },
    "_key": "!items.effects!YyVEPkLupYDJZxgh.vC7jRxtPsVQtQAjG"
+  },
+  {
+   "_id": "RpUymfGgqSEdxZSF",
+   "name": "Berserk (Emotional Melodies)",
+   "img": "modules/jjk5e/icons/techniques/rockstar.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, saveAbility=cha, saveDC=JJKORIGINDC, label=Angry Vibes",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!YyVEPkLupYDJZxgh.RpUymfGgqSEdxZSF"
   }
  ],
  "folder": "68qyxNdSSfIl8CWR",

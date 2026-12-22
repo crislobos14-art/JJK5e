@@ -534,3 +534,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `flags.jjk5e.versusOrigin` (`disadvantage`, `grantsAdvantage`, `both`) limita un efecto a su portador y a quien lo aplicó. Los flags de ataque de Midi-QOL no tienen ese límite.
 - `flags.jjk5e.saveOnDamage` repite la salvación al recibir daño.
 - Un OverTime cuya salvación no termina el efecto lleva `saveRemove=false`.
+
+## 3.25.3 · RCT y dotes
+- Midi-QOL elige objetivos antes de `dnd5e.preUseActivity` y no mira `range.units: "self"`. Una actividad que afecta a quien la usa necesita `target.affects.type: "self"` en los datos. Si el objetivo depende del momento (RCT), se cambia en `midi-qol.preTargeting`.
+- Midi-QOL aplica todos los efectos de una actividad. Cuando la regla dice «elige uno», la actividad se declara en `flags.jjk5e.chooseEffects` (`{ [activityId]: {} }`, o `{ perStep: 1 }` si cada paso de EM añade un efecto).
+- RCT ignora como destinatario a un token hostil a quien cura: es el objetivo del ataque que quedó seleccionado.
+- `flags.jjk5e.versusOrigin: "others"` da desventaja contra todos menos quien aplicó el efecto. `flags.jjk5e.atHalfHP` activa un efecto pasivo a la mitad de los PG o menos.
+- Una fórmula personalizada de daño sustituye la parte completa: dnd5e no suma `bonus`. El modificador va dentro de la fórmula.
+- `@attributes.movement.walk` en un cambio de otra velocidad ya incluye los multiplicadores del mismo efecto.

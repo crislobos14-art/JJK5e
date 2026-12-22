@@ -3999,7 +3999,7 @@ async function applyCEEffects(actor) {
       let dirty = false;
       if (tpls?.length) {
         changes = tpls.map((c) => ({ key: c.key, mode: c.mode, priority: null,
-          value: c.tpl.replace("{CEHALF}", hasUD ? `ceil(${mod} / 2)` : mod).replace("{CE}", mod) }));
+          value: c.tpl.replace("{CEHALF}", hasUD ? `ceil(${mod} / 2)` : mod).replace("{CE}", mod).replace("{SCORE}", `@abilities.${ab}.value`) }));
         dirty = JSON.stringify(changes.map((c) => c.value)) !== JSON.stringify(effChanges(effect).map((c) => c.value));
       } else if (effChanges(effect).some((c) => String(c.value).includes(CE_TOKEN))) {
         changes = effChanges(effect).map((c) => ({ ...c, value: String(c.value).split(CE_TOKEN).join(mod) }));
@@ -4233,7 +4233,8 @@ function onPreRollAttack(config, message) {
   if (recklessTargets.length === 1 && recklessTargets[0].actor && activeGroups(recklessTargets[0].actor).includes("reckless")) {
     config.advantage = true; sources++;
   }
-  if (isRawCE(config?.subject?.item, config?.subject?.id) && traitChoice(actor, "ceTrait") === "rough") addPart(config, "1");
+  if (isRawCE(config?.subject?.item, config?.subject?.id) && traitChoice(actor, "ceTrait") === "rough" &&
+      traitChoice(actor, "ceUltimate") !== "rough") addPart(config, "1");
   // Lance: disadvantage against a target within 5 ft.
   if (config?.subject?.item?.flags?.jjk5e?.closeDisadvantage) {
     const me = actor.getActiveTokens?.()?.[0];
@@ -4290,10 +4291,15 @@ function gearChanged(changes) {
 function rawCEDamageBonus(actor) {
   const mastery = traitChoice(actor, "ceMastery");
   const trait = traitChoice(actor, "ceTrait");
+  // Ultimate Cursed Energy Trait (level 20 boon): the CE score replaces the bonus of the Trait and its Mastery.
+  const ultimate = traitChoice(actor, "ceUltimate");
+  const score = `@abilities.${ceAbility(actor)}.value`;
   const parts = [];
-  if (mastery === "rough") parts.push(`2 + @abilities.${ceAbility(actor)}.mod`);
+  if (ultimate === "rough") parts.push(score);
+  else if (mastery === "rough") parts.push(`2 + @abilities.${ceAbility(actor)}.mod`);
   else if (trait === "rough") parts.push("2");
-  if (trait === "elemental") parts.push("@prof");
+  if (ultimate === "elemental") parts.push(score);
+  else if (trait === "elemental") parts.push("@prof");
   return parts;
 }
 
@@ -6596,7 +6602,10 @@ const rctFreeUse = activity => activity?.id === RCT_POOL_ACTIVITIES[0] && activi
 function rctTouchSelected(actor, activity) {
   if (activity.id!==RCT_POOL_ACTIVITIES[0] ||
       !(rctStrengthOf(actor).ceTimes || findItemByName(actor,"Reverse Technique Prodigy"))) return false;
-  return [...(game.user.targets??[])].some(token=>token.actor?.uuid && token.actor.uuid!==actor.uuid);
+  // The enemy you were attacking stays selected: it is never who you meant to heal, so the use goes to yourself.
+  const side=Number((actorToken(actor)?.document ?? actor.token ?? actor.prototypeToken)?.disposition) || 0;
+  return [...(game.user.targets??[])].some(token=>token.actor?.uuid && token.actor.uuid!==actor.uuid &&
+    !(side*(Number((token.document ?? token).disposition) || 0)<0));
 }
 // Configure the temporary activity before dnd5e builds its card and Midi picks a recipient.
 const rctRecipients = new WeakMap();
@@ -10062,13 +10071,16 @@ function omenAttackAdvantage(actor, targets) {
 /**
  * flags.jjk5e.versusOrigin: an effect that only matters between its bearer and the creature that applied it. Midi's
  * attack flags have no such limit, so a Foresight gave the whole table advantage. "disadvantage": the bearer attacks its
- * origin at disadvantage; "grantsAdvantage": the origin attacks the bearer with advantage; "both".
+ * origin at disadvantage; "grantsAdvantage": the origin attacks the bearer with advantage; "both". "others": the bearer
+ * attacks anyone but its origin at disadvantage (Fighting Words).
  */
 function versusOriginPlan(actor, targets) {
   const selected = [...(targets?.documents ?? targets ?? [])], target = selected.length === 1 ? selected[0]?.actor : null;
   const has = (bearer, other, kind) => !!(bearer && other) && [...(bearer.effects ?? [])].some(e =>
     [kind, "both"].includes(e.flags?.[MODULE_ID]?.versusOrigin) && liveWard(e) && originActor(e)?.uuid === other.uuid);
-  return { advantage: has(target, actor, "grantsAdvantage"), disadvantage: has(actor, target, "disadvantage") };
+  const taunted = !!(actor && target) && [...(actor.effects ?? [])].some(e =>
+    e.flags?.[MODULE_ID]?.versusOrigin === "others" && liveWard(e) && originActor(e) && originActor(e).uuid !== target.uuid);
+  return { advantage: has(target, actor, "grantsAdvantage"), disadvantage: has(actor, target, "disadvantage") || taunted };
 }
 
 /** Midi 14.7+ hands workflows TokenDocuments (14.8+ always); older builds hand Token placeables. */
@@ -10280,6 +10292,11 @@ function registerMidiHooks() {
     const actor = activity?.actor ?? activity?.item?.actor;
     const plan = actor?.isOwner && creativityPlanFor(actor, activity, key);
     if (plan) prepareCreativeCast(actor, activity, plan);
+  });
+  // Midi also picks its targets before dnd5e.preUseActivity: with an enemy selected, the RCT heal went to the enemy.
+  Hooks.on("midi-qol.preTargeting", ({ activity } = {}) => {
+    const actor = activity?.actor ?? activity?.item?.actor;
+    if (actor && poolHealActivity(activity)) prepareRCTUse(actor, activity);
   });
   Hooks.on("midi-qol.preDamageRoll", carryUnarmedAttackAbility);
   Hooks.on("midi-qol.preItemRollV2", (context) => {
@@ -23117,6 +23134,69 @@ onHook("updateActor", (actor, changes) => {
   const ids = actor.effects.filter((e) => e.flags?.[MODULE_ID]?.endsWithTempHP).map((e) => e.id);
   if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("temporary HP effects", err));
 });
+
+/* Effects active only at half the hit points or lower (Survivor): flags.jjk5e.atHalfHP on an item's passive effect. */
+async function syncHalfHPEffects(actor) {
+  const hp = actor?.system?.attributes?.hp;
+  if (!(Number(hp?.max) > 0)) return;
+  const disabled = Number(hp.value) > Number(hp.max) / 2;
+  for (const item of actor.items ?? []) for (const effect of item.effects ?? []) {
+    if (effect.flags?.[MODULE_ID]?.atHalfHP && effect.disabled !== disabled) await effect.update({ disabled });
+  }
+}
+onHook("updateActor", (actor, changes) => {
+  if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp")) return;
+  syncHalfHPEffects(actor).catch((err) => reportError("half HP effects", err));
+});
+
+/* ---- flags.jjk5e.chooseEffects = { activityId: { perStep? } }: the user picks which of the activity's effects apply ----
+ * Midi-QOL applies every effect of an activity, so "choose one" options (Blessing of the Hydra, the elemental rider,
+ * Fate) all landed at once. The choice comes before anything is paid; the use then runs with only the chosen effects.
+ * perStep: one more effect per scaling step (Fate: +1 Fate per 2 CE), up to the scaling maximum. */
+const effectChoicePending = new Set();
+function effectChoiceOptions(actor, item, activity) {
+  const level = characterLevel(actor);
+  return (activity.effects ?? []).map((profile) => item.effects?.get?.(profile._id)).filter((effect) => {
+    const need = Number(effect?.flags?.[MODULE_ID]?.minLevel) || 0;
+    return effect && (!need || !level || level >= need);
+  });
+}
+async function chooseActivityEffects(actor, original, usage, rule) {
+  if (effectChoicePending.has(original.uuid)) return;
+  effectChoicePending.add(original.uuid);
+  try {
+    const options = effectChoiceOptions(actor, original.item, original);
+    if (!options.length) return;
+    const scaling = original.consumption?.scaling;
+    const max = rule.perStep ? Math.max(1, Math.floor(Number(new Roll(String(scaling?.max || "1"), actor.getRollData()).evaluateSync({ strict: false }).total) || 1)) : 1;
+    const type = max > 1 ? "checkbox" : "radio";
+    const content = `<p>${t(max > 1 ? "EffectChoice.Many" : "EffectChoice.One", { n: max })}</p><div class="jjk-effect-choice">` + options.map((effect, i) =>
+      `<label style="display:block"><input type="${type}" name="effect" value="${esc(effect.id)}" ${i ? "" : "checked"}> ${esc(effect.name)}</label>`).join("") + "</div>";
+    const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
+      window: { resizable: true, title: original.item.name }, content,
+      ok: { callback: (_e, b) => [...b.form.querySelectorAll('input[name="effect"]:checked')].map((x) => x.value) } });
+    if (!picked) return;
+    if (!picked.length || picked.length > max) return ui.notifications.warn(t("EffectChoice.Invalid", { n: max }));
+    const next = { ...usage, jjkEffects: picked };
+    if (rule.perStep) next.scaling = picked.length - 1;
+    // The number of effects sets the cost: the usage dialog must not change it afterwards.
+    return await original.use(next, { configure: !rule.perStep }, {});
+  } finally { effectChoicePending.delete(original.uuid); }
+}
+onHook("dnd5e.preUseActivity", (activity, usage) => {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  const rule = activity?.item?.flags?.[MODULE_ID]?.chooseEffects?.[activity.id];
+  if (!rule || !actor?.isOwner) return;
+  const picked = usage?.jjkEffects;
+  if (Array.isArray(picked)) {
+    updateOutputActivity(actor, activity, { effects: (activity.toObject?.() ?? activity).effects.filter((e) => picked.includes(e._id)) });
+    return;
+  }
+  const original = actor.items?.get?.(activity.item.id)?.system?.activities?.get?.(activity.id);
+  if (!original) return;
+  chooseActivityEffects(actor, original, usage, rule).catch((err) => reportError("effect choice", err));
+  return false;
+}, { priority: HOOK_PRIORITY.late, label: "effect choice" });
 
 /* ======================================================================================================== */
 /*  2.31.0 — Complex techniques, batch 3 (Cursed Speech, Projection Sorcery)                                  */

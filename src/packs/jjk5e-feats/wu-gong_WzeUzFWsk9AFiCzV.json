@@ -27,9 +27,10 @@
     "name": "Melee hit (1 CE): CON save",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -102,7 +103,7 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "7d2244fada"
+   "rev": "5a53e81b38"
   }
  },
  "effects": [

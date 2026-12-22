@@ -27,9 +27,10 @@
     "name": "Extra necrotic (1 CE per creature): your Cursed Energy score",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -38,9 +39,17 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -131,7 +140,7 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "2cb4c53cc4"
+   "rev": "8251ce7224"
   }
  },
  "effects": [

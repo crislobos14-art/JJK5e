@@ -24,7 +24,7 @@
    "Etcz8UIKyLWnipwh": {
     "_id": "Etcz8UIKyLWnipwh",
     "type": "utility",
-    "name": "Special",
+    "name": "Blindsight: 10 ft per crow within 60 ft",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -34,25 +34,27 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
-     }
+      "allowed": true,
+      "max": "20"
+     },
+     "spellSlot": false
     },
     "range": {
-     "value": "60",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
     },
     "effects": [
      {
-      "_id": "6km3LRu00FAd4uCu",
+      "_id": "3AJkNA7DmcvU4iGR",
       "onSave": false
      }
     ]
@@ -75,28 +77,36 @@
    "forTechniques": [
     "Black Bird Manipulation"
    ],
-   "rev": "7ceeab21e1"
+   "rev": "7ba32573f6",
+   "automation": "automated",
+   "automationNotes": "Set the scaling to the number of crows within 60 ft of you that are not incapacitated: 10 ft of blindsight for each. Seeing through the crows no longer blinds you: remove Blinded if Cursed Crows applied it."
   }
  },
  "effects": [
   {
-   "_id": "6km3LRu00FAd4uCu",
-   "name": "Blinded (All Seeing)",
+   "_id": "3AJkNA7DmcvU4iGR",
+   "name": "All Seeing (blindsight)",
    "img": "modules/jjk5e/icons/techniques/black-bird-manipulation.svg",
-   "statuses": [
-    "blinded"
-   ],
-   "changes": [],
+   "type": "base",
    "transfer": false,
    "disabled": false,
-   "duration": {},
+   "statuses": [],
    "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.senses.ranges.blindsight",
+     "mode": 4,
+     "value": "10 * JJKSCALING",
+     "priority": 20
+    }
+   ],
+   "duration": {},
    "flags": {
     "jjk5e": {
-     "condition": "blinded"
+     "technique": null
     }
    },
-   "_key": "!items.effects!TVPk2kxwWrPa9Dsi.6km3LRu00FAd4uCu"
+   "_key": "!items.effects!TVPk2kxwWrPa9Dsi.3AJkNA7DmcvU4iGR"
   }
  ],
  "folder": "vJ6bBNDO9hiSQvl9",

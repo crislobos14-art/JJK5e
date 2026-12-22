@@ -88,7 +88,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -115,7 +120,7 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "984b4f223e"
+   "rev": "18d593764f"
   }
  },
  "_key": "!items!SRofjDO3VkcUAnTf"

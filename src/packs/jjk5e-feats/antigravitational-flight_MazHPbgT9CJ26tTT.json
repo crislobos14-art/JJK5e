@@ -38,14 +38,28 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "touch",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "value": "10",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "VjrwrNM5c2LwgfJ5",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -68,10 +82,45 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "891826b72b"
+   "rev": "95b16f828c"
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",
  "sort": 300,
- "_key": "!items!MazHPbgT9CJ26tTT"
+ "_key": "!items!MazHPbgT9CJ26tTT",
+ "effects": [
+  {
+   "_id": "VjrwrNM5c2LwgfJ5",
+   "name": "Antigravitational Flight",
+   "img": "modules/jjk5e/icons/techniques/antigravity-system.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "60",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.hover",
+     "mode": 5,
+     "value": "true",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!MazHPbgT9CJ26tTT.VjrwrNM5c2LwgfJ5"
+  }
+ ]
 }

@@ -42,10 +42,19 @@
      "units": "ft"
     },
     "target": {
+     "template": {
+      "type": "line",
+      "size": "200",
+      "width": "20",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "choice": false
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -101,7 +110,7 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "b2840ad8b4"
+   "rev": "b6c6ec41c6"
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",

@@ -35,11 +35,13 @@
      "spellSlot": false
     },
     "range": {
-     "value": "100",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
@@ -237,7 +239,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a6a5484228"
+   "rev": "acd750f568"
   }
  },
  "folder": "jfP5e1LgOxgMmS1g",

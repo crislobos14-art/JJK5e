@@ -24,7 +24,7 @@
    "0Vjrb7iLxemtxZzP": {
     "_id": "0Vjrb7iLxemtxZzP",
     "type": "save",
-    "name": "Bonus Action (2 CE)",
+    "name": "Lotus (2 CE): explodes when you take damage",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,14 +38,22 @@
      }
     },
     "range": {
-     "value": "10",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
+     "template": {
+      "type": "radius",
+      "size": "10",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "enemy",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "value": "1",
@@ -93,7 +101,7 @@
    "ceCosts": {
     "0Vjrb7iLxemtxZzP": 2
    },
-   "rev": "ad05440fef"
+   "rev": "abf021dae1"
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

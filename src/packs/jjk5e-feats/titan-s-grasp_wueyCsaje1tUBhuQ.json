@@ -50,7 +50,13 @@
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "roll": {
+     "formula": "(1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))d8 + max(@abilities.wis.mod, @abilities.cha.mod)",
+     "name": "",
+     "prompt": false,
+     "visible": true
+    }
    }
   },
   "prerequisites": {
@@ -75,7 +81,7 @@
    ],
    "automationNotes": "Reduce the damage by your Missile Fist damage roll.",
    "automation": "automated",
-   "rev": "e443113978"
+   "rev": "163c2d862e"
   }
  },
  "folder": "NrFEIsdcWt7L52EL",

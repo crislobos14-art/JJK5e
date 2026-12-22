@@ -23,7 +23,7 @@
   "activities": {
    "rT7tfxCL5NRnfvoo": {
     "_id": "rT7tfxCL5NRnfvoo",
-    "type": "utility",
+    "type": "save",
     "name": "Action (3 CE)",
     "sort": 0,
     "activation": {
@@ -38,12 +38,40 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "100",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "save": {
+     "ability": [
+      "wis"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "DPzSjsCCVi6gT69c",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -66,10 +94,51 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "87915949d7"
+   "rev": "877f6193ab",
+   "automation": "partial",
+   "automationNotes": "Flower Field on one creature: charmed, attacks against it have advantage, and it repeats the Wisdom save at the start of its turn and when it takes damage. The GM applies the disadvantage on its other saves."
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",
  "sort": 200,
- "_key": "!items!BSQjbv5lPottvmMR"
+ "_key": "!items!BSQjbv5lPottvmMR",
+ "effects": [
+  {
+   "_id": "DPzSjsCCVi6gT69c",
+   "name": "Charmed (Bouquet)",
+   "img": "modules/jjk5e/icons/techniques/disaster-verdure.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "charmed"
+   ],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, saveAbility=wis, saveDC=JJKORIGINDC, label=Bouquet",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.grants.advantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "condition": "charmed",
+     "saveOnDamage": "wis"
+    }
+   },
+   "_key": "!items.effects!BSQjbv5lPottvmMR.DPzSjsCCVi6gT69c"
+  }
+ ]
 }

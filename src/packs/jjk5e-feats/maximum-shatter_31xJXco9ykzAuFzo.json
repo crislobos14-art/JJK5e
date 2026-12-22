@@ -24,7 +24,7 @@
    "I9MTDVPfHhF18WdD": {
     "_id": "I9MTDVPfHhF18WdD",
     "type": "utility",
-    "name": "Action",
+    "name": "Shatter: the restrained creature loses a limb",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -50,12 +50,7 @@
     "duration": {
      "units": "inst"
     },
-    "effects": [
-     {
-      "_id": "G4yBjmqIzHX7V9ih",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "prerequisites": {
@@ -75,30 +70,15 @@
    "forTechniques": [
     "Ice Formation"
    ],
-   "rev": "be34555f8c"
+   "rev": "046442702e",
+   "limbRoll": [
+    "I9MTDVPfHhF18WdD"
+   ],
+   "automation": "partial",
+   "automationNotes": "Use it on a creature restrained by your ice within 5 ft: the module rolls the arm or leg on the Limb Damage table. Then remove its Restrained effect."
   }
  },
- "effects": [
-  {
-   "_id": "G4yBjmqIzHX7V9ih",
-   "name": "Restrained (Maximum: Shatter)",
-   "img": "modules/jjk5e/icons/techniques/ice-formation.svg",
-   "statuses": [
-    "restrained"
-   ],
-   "changes": [],
-   "transfer": false,
-   "disabled": false,
-   "duration": {},
-   "description": "",
-   "flags": {
-    "jjk5e": {
-     "condition": "restrained"
-    }
-   },
-   "_key": "!items.effects!31xJXco9ykzAuFzo.G4yBjmqIzHX7V9ih"
-  }
- ],
+ "effects": [],
  "folder": "49nTgJGO4NrAusFo",
  "sort": 300,
  "_key": "!items!31xJXco9ykzAuFzo"

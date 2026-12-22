@@ -43,9 +43,11 @@
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "ally",
+      "count": "6",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -53,17 +55,15 @@
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "",
+     "bonus": "@details.level + @abilities.cha.mod",
      "types": [
       "temphp"
      ],
      "custom": {
-      "enabled": true,
-      "formula": "@details.level"
+      "enabled": false,
+      "formula": ""
      },
-     "scaling": {
-      "number": 1
-     }
+     "scaling": {}
     }
    }
   },
@@ -79,7 +79,7 @@
      "cha": 13
     }
    },
-   "rev": "f88bc5c2ca"
+   "rev": "7f7e2a7caa"
   }
  },
  "folder": "EtgHYidIGv42ylfo",

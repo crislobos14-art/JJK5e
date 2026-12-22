@@ -24,7 +24,7 @@
    "D8txMJ59TpkZZyXb": {
     "_id": "D8txMJ59TpkZZyXb",
     "type": "save",
-    "name": "Action (5 CE)",
+    "name": "Slash: 15-ft cone (5 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -69,19 +69,81 @@
      "onSave": "half",
      "parts": [
       {
-       "number": 3,
-       "denomination": 6,
+       "number": null,
+       "denomination": null,
        "bonus": "",
        "types": [
         "necrotic"
        ],
        "custom": {
-        "enabled": false,
-        "formula": ""
+        "enabled": true,
+        "formula": "(max(1, max(@abilities.wis.mod, @abilities.cha.mod)))d6"
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
+      }
+     ]
+    }
+   },
+   "FvLN6shNiMrCmuUm": {
+    "_id": "FvLN6shNiMrCmuUm",
+    "type": "save",
+    "name": "Slash: 30-ft line (5 CE)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {
+     "template": {
+      "type": "line",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false,
+      "width": "5"
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     }
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(max(1, max(@abilities.wis.mod, @abilities.cha.mod)))d6"
+       },
+       "scaling": {}
       }
      ]
     }
@@ -95,10 +157,11 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "D8txMJ59TpkZZyXb": 5
+    "D8txMJ59TpkZZyXb": 5,
+    "FvLN6shNiMrCmuUm": 5
    },
    "rawCE": true,
-   "rev": "543b5be50e",
+   "rev": "9d3b44fb84",
    "prereq": {
     "features": [
      [
@@ -106,7 +169,9 @@
       "Cursed Enhancement"
      ]
     ]
-   }
+   },
+   "automation": "partial",
+   "automationNotes": "Rolls the additional necrotic dice (CE modifier, d6 shown): change the die to your weapon's and add the weapon's normal damage on the damage roll."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

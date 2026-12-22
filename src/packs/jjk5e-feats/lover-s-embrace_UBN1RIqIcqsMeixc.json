@@ -24,7 +24,7 @@
    "ql7ybvIAPS9ElguY": {
     "_id": "ql7ybvIAPS9ElguY",
     "type": "utility",
-    "name": "Special",
+    "name": "Grappled by a Love Hand",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,9 +38,17 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -125,7 +133,7 @@
     "Heart Catch"
    ],
    "automation": "automated",
-   "rev": "6583a197cc"
+   "rev": "cfa26d0099"
   }
  },
  "effects": [

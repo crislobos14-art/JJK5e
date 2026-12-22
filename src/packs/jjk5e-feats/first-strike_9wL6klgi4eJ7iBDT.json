@@ -24,7 +24,7 @@
    "IzT1v2jQiJcth44V": {
     "_id": "IzT1v2jQiJcth44V",
     "type": "attack",
-    "name": "Special",
+    "name": "Attack when you roll initiative",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -54,12 +54,12 @@
      "units": "inst"
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "",
      "bonus": "",
      "flat": false,
      "type": {
-      "value": "ranged",
-      "classification": "spell"
+      "value": "melee",
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -85,8 +85,9 @@
    "forTechniques": [
     "New Shadow Style"
    ],
-   "automation": "automated",
-   "rev": "b1effdef66"
+   "automation": "partial",
+   "rev": "0e531b212f",
+   "automationNotes": "Rolls the attack: add your weapon's damage. To open Simple Domain instead, use it without spending an action. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
   }
  },
  "folder": "gFod6wGzEy6UctqC",

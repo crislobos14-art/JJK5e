@@ -24,7 +24,7 @@
    "gD4vUQQAiYyMLXan": {
     "_id": "gD4vUQQAiYyMLXan",
     "type": "attack",
-    "name": "Bonus Action",
+    "name": "Melee attack after a Dash",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -54,12 +54,12 @@
      "units": "inst"
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "",
      "bonus": "",
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -92,8 +92,8 @@
  "flags": {
   "jjk5e": {
    "automation": "partial",
-   "automationNotes": "+5 damage only after a 10-ft straight-line move (remove the +5 otherwise).",
-   "rev": "0769b0cf5d"
+   "automationNotes": "+5 damage only after a 10-ft straight-line move (remove the +5 otherwise). Add your weapon's damage. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself.",
+   "rev": "4b628bafda"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

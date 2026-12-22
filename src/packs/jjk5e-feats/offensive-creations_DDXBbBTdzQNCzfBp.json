@@ -146,14 +146,14 @@
      "parts": [
       {
        "number": null,
-       "denomination": 4,
-       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
+       "denomination": null,
+       "bonus": "",
        "types": [
         "necrotic"
        ],
        "custom": {
         "enabled": true,
-        "formula": "(@prof)d4"
+        "formula": "(@prof)d4 + max(@abilities.wis.mod, @abilities.cha.mod)"
        },
        "scaling": {}
       }
@@ -253,7 +253,7 @@
    ],
    "automationNotes": "Dark Press pushes creatures that fail to the end of the line; an impact deals the remaining distance as fall damage (GM).",
    "automation": "partial",
-   "rev": "6b71393efa"
+   "rev": "ce3b445dc0"
   }
  },
  "effects": [

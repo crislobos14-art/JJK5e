@@ -108,13 +108,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "6e450450f0",
+   "rev": "c6a2aeaf94",
    "automationNotes": "Healing pool doubled, 35 HP per CE and two free RCT uses per turn. The radiant activity takes 10 HP per CE from the pool and deals 20 per CE (the target takes it as vulnerable).",
    "automation": "automated",
    "ceCosts": {
     "C3yZiHZrmIfrj3ib": 1
    },
-   "rctOutput": "C3yZiHZrmIfrj3ib"
+   "rctOutput": "C3yZiHZrmIfrj3ib",
+   "ceSteps": {
+    "C3yZiHZrmIfrj3ib": 1
+   }
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

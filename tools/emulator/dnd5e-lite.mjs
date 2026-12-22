@@ -203,6 +203,8 @@ export function installDnd5e(env) {
         hasConsumption: this.consumption.targets.length > 0 }, message, { inplace: false });
       if (workflow) messageConfig.workflow ??= undefined;
       if (Hooks.call("dnd5e.preUseActivity", this, usageConfig, dialogConfig, messageConfig) === false) return undefined;
+      // _prepareUsageScaling: the item copy remembers the scaling and its damage and healing rolls read it.
+      if (num(usageConfig.scaling)) ctx.foundry.utils.setProperty(this.item, "flags.dnd5e.scaling", num(usageConfig.scaling));
       const updates = await this.consume(usageConfig, messageConfig);
       if (updates === false) return undefined;
       const results = { effects: [], templates: [], updates, message: null };
@@ -282,10 +284,12 @@ export function installDnd5e(env) {
       let n = num(p.number);
       if (scaling && p.scaling?.number) n += num(p.scaling.number) * scaling;
       const dice = n && p.denomination ? `${n}d${p.denomination}` : "";
-      return [dice, p.bonus].filter((x) => x !== "" && x != null).join(" + ") || "0";
+      // DamageData#scaledFormula: a custom scaling formula is altered by the increase and appended.
+      const extra = scaling && p.scaling?.mode === "whole" && p.scaling?.formula ? `${scaling} * (${p.scaling.formula})` : "";
+      return [dice, p.bonus, extra].filter((x) => x !== "" && x != null).join(" + ") || "0";
     }
     getDamageConfig(config = {}) {
-      const scaling = num(config.scaling);
+      const scaling = num(config.scaling ?? this.item?.flags?.dnd5e?.scaling);
       const parts = this.type === "heal" && this.healing ? [this.healing] : this.damageParts;
       return { ...config, rolls: parts.map((p) => ({ parts: [this.partFormula(p, scaling)], data: this.getRollData(),
         options: { type: [...asSet(p.types)][0] ?? (this.type === "heal" ? "healing" : ""), types: [...asSet(p.types)] } })), subject: this, scaling };

@@ -24,7 +24,7 @@
    "RqM7OIxGfjhw9PuY": {
     "_id": "RqM7OIxGfjhw9PuY",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Advantage on one roll again (2 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -75,11 +75,63 @@
      "prompt": false,
      "visible": true
     }
+   },
+   "3yN8VBMeLPq2MxXT": {
+    "_id": "3yN8VBMeLPq2MxXT",
+    "type": "utility",
+    "name": "Advantage on one roll (limited, no CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "uses": {
+   "max": "1",
+   "spent": 0,
+   "recovery": [
+    {
+     "period": "lr",
+     "type": "recoverAll"
+    }
+   ]
   }
  },
  "flags": {
@@ -98,7 +150,7 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "b5ef840bd1"
+   "rev": "b0b01763de"
   }
  },
  "folder": "pzOq88uXswZY9vPv",

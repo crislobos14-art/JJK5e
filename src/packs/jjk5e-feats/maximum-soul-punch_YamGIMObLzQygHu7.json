@@ -24,12 +24,13 @@
    "qQMwHAu6G1iOYmvT": {
     "_id": "qQMwHAu6G1iOYmvT",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Before your unarmed strikes (5 CE)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -78,7 +79,7 @@
    "forTechniques": [
     "Divergent Fist"
    ],
-   "rev": "61fc9a133e",
+   "rev": "9ef6f949e6",
    "automation": "automated"
   }
  },

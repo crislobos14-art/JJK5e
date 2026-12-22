@@ -24,7 +24,7 @@
    "BRAjjurH92eMbIxw": {
     "_id": "BRAjjurH92eMbIxw",
     "type": "damage",
-    "name": "Action",
+    "name": "People Spikes: walking through the area",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -88,7 +88,9 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "rev": "fe4db14629"
+   "rev": "479ccbde9a",
+   "automation": "partial",
+   "automationNotes": "People Spikes rolls its damage. Remote Transfiguration, Wall of Flesh and Human Weapon are resolved at the table."
   }
  },
  "folder": "AzMxVgHP2Otjp6Ju",

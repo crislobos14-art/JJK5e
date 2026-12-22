@@ -41,7 +41,13 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "ally",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -79,7 +85,7 @@
    "forTechniques": [
     "Blazing Courage"
    ],
-   "rev": "d5be52fdd8"
+   "rev": "cab4bfe86a"
   }
  },
  "folder": "FQaknUUFDMQmvcGr",

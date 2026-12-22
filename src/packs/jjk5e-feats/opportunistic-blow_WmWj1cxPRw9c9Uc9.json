@@ -24,7 +24,7 @@
    "6myPwHvhmbp9J5bi": {
     "_id": "6myPwHvhmbp9J5bi",
     "type": "attack",
-    "name": "Reaction",
+    "name": "Reaction attack with advantage",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -54,12 +54,12 @@
      "units": "inst"
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "",
      "bonus": "",
      "flat": false,
      "type": {
-      "value": "ranged",
-      "classification": "spell"
+      "value": "melee",
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -92,8 +92,9 @@
    "forTechniques": [
     "Divergent Fist"
    ],
-   "automation": "automated",
-   "rev": "ca632127b9"
+   "automation": "partial",
+   "rev": "08e98d9fa3",
+   "automationNotes": "After a Divergent Flow the enemy rolls a Cursed Energy check against your DC. If it fails, this reaction attacks with advantage: add your weapon's damage. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
   }
  },
  "folder": "wZIFQphpPzNuXv3W",

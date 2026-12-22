@@ -51,7 +51,10 @@
      "override": true
     },
     "duration": {
-     "units": "inst"
+     "value": "1",
+     "units": "minute",
+     "concentration": true,
+     "override": true
     },
     "save": {
      "ability": [
@@ -109,7 +112,7 @@
     "Disaster Storms"
    ],
    "automation": "automated",
-   "rev": "88604b41f3"
+   "rev": "e00cbe42f7"
   }
  },
  "effects": [

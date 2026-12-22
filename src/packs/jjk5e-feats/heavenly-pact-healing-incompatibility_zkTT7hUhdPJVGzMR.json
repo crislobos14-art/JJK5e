@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/pact.svg",
  "system": {
   "description": {
-   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Heavenly Restriction or Heavenly Pact refers to a binding vow forced on a sorcerer's body at birth. This usually affects their cursed energy in exchange for limitations or improvements on their body. The most notable is the absolute physicality of Zenin Toji, but there are many different types of Heavenly Pacts. A creature can only have one Heavenly Pact. If the limitations of the Heavenly Pact are superseded, anything gained becomes null.</em></p>\n<p>People with this Heavenly Restriction are unable to be healed by any means and must rely on their body’s natural recovery in order to heal wounds. This does not stop them from receiving other benefits of cursed techniques, it specifically prevents healing.</p>\n<p><strong>Healing Limitation</strong></p>\n<ul>\n<li>\n<p>You are unable to regain hit points or remove conditions via cursed techniques or reverse cursed technique.</p>\n</li>\n<li>\n<p>Any attempt to heal you causes the cursed energy to be wasted and you take necrotic damage equal to the CE spent.</p>\n</li>\n</ul>\n<p><strong>Sturdiness Increase</strong></p>\n<p>In exchange for being incompatible with restorative techniques, your body is naturally sturdy and hard to take down.</p>\n<ul>\n<li>\n<p>When you expend a hit die to regain hit points, you gain twice the amount.</p>\n</li>\n<li>\n<p>You have advantage on Death saves.</p>\n</li>\n<li>\n<p>You gain a bonus to your maximum HP equal to twice your level.</p>\n</li>\n<li>\n<p>When reduced to 0 hit points, you can remain at 1 hit point once per long rest. Increases to twice at 5th level and 4 times at 11th level.</p>\n</li>\n<li>\n<p>At 6th level, it takes twice the damage to injure or remove a limb when targeted by a limb removing effect.</p>\n</li>\n</ul><p><em>Uses: 1 (set it to 2 at 5th level and 4 at 11th level for the 'remain at 1 hit point' benefit).</em></p>",
+   "value": "<p><em>Creeps and Curses V.3.1</em></p><p><em>Heavenly Restriction or Heavenly Pact refers to a binding vow forced on a sorcerer's body at birth. This usually affects their cursed energy in exchange for limitations or improvements on their body. The most notable is the absolute physicality of Zenin Toji, but there are many different types of Heavenly Pacts. A creature can only have one Heavenly Pact. If the limitations of the Heavenly Pact are superseded, anything gained becomes null.</em></p>\n<p>People with this Heavenly Restriction are unable to be healed by any means and must rely on their body’s natural recovery in order to heal wounds. This does not stop them from receiving other benefits of cursed techniques, it specifically prevents healing.</p>\n<p><strong>Healing Limitation</strong></p>\n<ul>\n<li>\n<p>You are unable to regain hit points or remove conditions via cursed techniques or reverse cursed technique.</p>\n</li>\n<li>\n<p>Any attempt to heal you causes the cursed energy to be wasted and you take necrotic damage equal to the CE spent.</p>\n</li>\n</ul>\n<p><strong>Sturdiness Increase</strong></p>\n<p>In exchange for being incompatible with restorative techniques, your body is naturally sturdy and hard to take down.</p>\n<ul>\n<li>\n<p>When you expend a hit die to regain hit points, you gain twice the amount.</p>\n</li>\n<li>\n<p>You have advantage on Death saves.</p>\n</li>\n<li>\n<p>You gain a bonus to your maximum HP equal to twice your level.</p>\n</li>\n<li>\n<p>When reduced to 0 hit points, you can remain at 1 hit point once per long rest. Increases to twice at 5th level and 4 times at 11th level.</p>\n</li>\n<li>\n<p>At 6th level, it takes twice the damage to injure or remove a limb when targeted by a limb removing effect.</p>\n</li>\n</ul>",
    "chat": ""
   },
   "source": {
@@ -21,7 +21,7 @@
   },
   "requirements": "Heavenly Pact (only one per creature)",
   "uses": {
-   "max": "1",
+   "max": "1 + floor(min(@details.level, 5) / 5) + 2 * floor(min(@details.level, 11) / 11)",
    "spent": 0,
    "recovery": [
     {
@@ -34,7 +34,7 @@
    "JjNvne2ZABHFEKCX": {
     "_id": "JjNvne2ZABHFEKCX",
     "type": "utility",
-    "name": "Use",
+    "name": "Remain at 1 hit point",
     "activation": {
      "type": "special",
      "condition": ""
@@ -60,7 +60,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "d32e8ebfa2",
+   "rev": "1f5e1fd442",
    "heavenlyPact": true
   }
  },
@@ -76,6 +76,12 @@
      "mode": 2,
      "value": "2",
      "priority": null
+    },
+    {
+     "key": "system.attributes.death.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
     }
    ],
    "disabled": false,

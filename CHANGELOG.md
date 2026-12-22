@@ -1,4 +1,45 @@
 # Changelog
+## 3.25.3 - RCT y dotes según el manual
+
+Lectura de las 397 dotes y de los rasgos de RCT contra V.6 y Creeps and Curses, y uso de cada actividad en el emulador.
+
+### Con un enemigo seleccionado (Midi-QOL)
+- **RCT:** Heal de la reserva cura a quien lo usa. Antes, con el enemigo aún seleccionado, la curación iba al enemigo y la EM y la reserva se gastaban igual. Desde nivel 10 sigue curando por toque a un aliado seleccionado.
+- **Reacciones y mejoras propias:** Defensive Duelist, el escudo de Improved Cursed Energy Output, Swift Dodge, Major Precognition, All Things I can Handle, Sharp Eyes, Tunnel Fighter, Great Luck, Scavenger, You Lost to a Monkey, Quick Inversion, Divine Protection, Blood Spear y Spiritual Nature se aplican a quien las usa y no al enemigo.
+
+### Elegir una opción
+- Blessing of the Hydra, el efecto elemental de Cursed Energy Trait Mastery, Malevolent Cursed Energy, Fate Manipulation, Get Twisted y Crippling Mark preguntan qué efecto aplicar. Antes Midi-QOL los aplicaba todos a la vez (22 en Hydra, 7 en Fate).
+- Fate Manipulation cobra 2 EM más por cada Destino adicional elegido. Cerrar la ventana no gasta nada.
+
+### RCT
+- El daño radiante de Reverse Technique Understanding y Mastered Reverse Technique cobra 1 EM por cada 10 PG que saca de la reserva. Antes solo cobraba la primera.
+
+### Efectos equivocados
+- **Soul Alteration:** curarse como reacción ya no te deja incapacitado.
+- **All Seeing** da vista ciega en lugar de cegar. **Athlete** ya no derriba. **Maximum: Shatter** rompe una extremidad en lugar de apresar. **Arms of the Giant** reduce la velocidad a la mitad.
+- **Wing King Imitation y Maximum: Wing King:** la velocidad de vuelo es la mitad de la de andar ya cuadruplicada. Antes era el doble.
+- **Fighting Words:** la desventaja solo cuenta contra criaturas distintas de quien usó la palabra.
+
+### Partes que faltaban
+- Pressurization, Antigravitational Flight y Air Brush aplican su vuelo o su CA. Smooth (rasgo, maestría y versión definitiva) suma la CA de la reacción.
+- Bouquet pide la salvación de Flower Field y hechiza. Cursed Seal Expert tiene Crippling Mark. Emotional Melodies separa el inicio (5 EM, concentración) de la salvación de cada ambiente.
+- GG True Warstaff, Croquembouche y Gnarled Fist tienen su ataque. Judgeman Release acumula la penalización. Maximum: Panacea deja a la criatura en 10 PG. Tides of Harmony tiene su uso gratuito por descanso largo.
+- **Healing Incompatibility:** 1, 2 o 4 usos según el nivel y ventaja en salvaciones de muerte.
+- **Ultimate Cursed Energy Trait:** un efecto por rasgo. Rough y Elemental suman la puntuación de EM al daño, Smooth reduce daño por esa puntuación, y ninguno se acumula con la versión anterior.
+- **Survivor** se activa solo al bajar a la mitad de los PG.
+- Maximum: Deadly Ratio tira la extremidad perdida.
+
+### Números, áreas y tiempos
+- Block Strike suma el modificador de EM. Immortal Jellyfish da 10 PG temporales por EM desde nivel 11. Inspiring Leader suma Carisma. Imbued Weapon suma un dado por carga. Cursed Energy Slash usa tantos dados como tu modificador de EM y tiene su línea de 30 pies.
+- Maximum: Love Train (línea de 200 × 20 pies), Dragon Pulse (radio de 120 pies, como acción) y Cursed Lotus (radio de 10 pies) usan su área.
+- Los aturdimientos de Dragon Pulse y Sword of Retrograde duran hasta el final de tu siguiente turno.
+- Soul Punch, Wu Gong, Parfait Singulier, Poisonous Weapon, la garra maldita y Unstoppable Legion ya no gastan la acción. La garra solo cuesta EM si el sangrado es necrótico.
+- Charger, Great Weapon Master, Sentinel, First Strike y Opportunistic Blow son ataques con arma, no de técnica maldita.
+
+### Pruebas
+- `tests/emulator-3-25-3.test.mjs` cubre RCT en niveles 5, 10, 17 y 20 con y sin Midi-QOL, las elecciones, los objetivos y los datos corregidos.
+- El emulador aplica ahora el escalado al tirar daño y curación, igual que dnd5e. Antes todas las tiradas salían sin escalar.
+
 ## 3.25.2 - Técnicas innatas según el manual
 
 Lectura completa de los 505 rasgos de las 81 técnicas e inversiones contra el texto de V.6, Creeps and Curses y Reversals.

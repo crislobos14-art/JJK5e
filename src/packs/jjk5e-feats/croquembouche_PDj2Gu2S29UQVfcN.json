@@ -23,26 +23,71 @@
   "activities": {
    "v9ss24w8aOAbQREB": {
     "_id": "v9ss24w8aOAbQREB",
-    "type": "utility",
-    "name": "Action (1 CE)",
+    "type": "attack",
+    "name": "Granite Blast in melee (1 CE, replaces an attack)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
-     }
+      "allowed": true,
+      "max": "1 + max(@abilities.wis.mod, @abilities.cha.mod)"
+     },
+     "spellSlot": false
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    },
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "spell"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 6,
+       "bonus": "@mod",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "number": 1
+       }
+      }
+     ]
     }
    }
   },
@@ -66,7 +111,34 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "4eea97a324"
+   "rev": "609c6c9095",
+   "dmgScale": {
+    "v9ss24w8aOAbQREB": [
+     [
+      1,
+      "2d6"
+     ],
+     [
+      3,
+      "3d6"
+     ],
+     [
+      6,
+      "4d8"
+     ],
+     [
+      11,
+      "5d10"
+     ],
+     [
+      18,
+      "6d12"
+     ]
+    ]
+   },
+   "ceSteps": {
+    "v9ss24w8aOAbQREB": 1
+   }
   }
  },
  "folder": "21KhImE6dWZGP2gJ",

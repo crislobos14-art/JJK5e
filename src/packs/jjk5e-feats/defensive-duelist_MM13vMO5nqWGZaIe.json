@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -64,7 +69,7 @@
      "dex": 13
     }
    },
-   "rev": "13a2045eac",
+   "rev": "30306dd609",
    "automation": "automated",
    "automationNotes": "Use the reaction when a melee attack hits you while you wield a finesse weapon: +PB AC against that attack."
   }

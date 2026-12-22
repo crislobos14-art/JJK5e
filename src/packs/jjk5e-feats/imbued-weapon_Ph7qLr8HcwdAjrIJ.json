@@ -84,6 +84,7 @@
         "formula": ""
        },
        "scaling": {
+        "mode": "whole",
         "number": 1
        }
       }
@@ -110,7 +111,7 @@
    ],
    "automationNotes": "Imbued Weapon bolt: 1d12 per charge (scale = charges − 1).",
    "automation": "automated",
-   "rev": "eacb4cd64a"
+   "rev": "609012ed3d"
   }
  },
  "folder": "84RYYPEHHy0nXTWE",
