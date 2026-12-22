@@ -24,7 +24,7 @@
    "wHZGMpzazgQpVQVa": {
     "_id": "wHZGMpzazgQpVQVa",
     "type": "utility",
-    "name": "Bonus Action (6 CE)",
+    "name": "Bonus Action (6 CE): Festering Life Sword",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "c14360e6af"
+   "rev": "3b075315f6"
   }
  },
  "folder": "miB06u1JGRXhMd1e",

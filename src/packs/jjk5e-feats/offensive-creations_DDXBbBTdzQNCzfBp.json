@@ -24,7 +24,7 @@
    "0qPLmN9WDQh8Dh1E": {
     "_id": "0qPLmN9WDQh8Dh1E",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): STR save, 5d10 necrotic, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -163,7 +163,7 @@
    "33kVB9IBtSw0Hv1c": {
     "_id": "33kVB9IBtSw0Hv1c",
     "type": "save",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): DEX save, 6d8 necrotic",
     "sort": 200000,
     "activation": {
      "type": "action",
@@ -253,7 +253,7 @@
    ],
    "automationNotes": "Dark Press pushes creatures that fail to the end of the line; an impact deals the remaining distance as fall damage (GM).",
    "automation": "partial",
-   "rev": "ce3b445dc0"
+   "rev": "324fed0741"
   }
  },
  "effects": [

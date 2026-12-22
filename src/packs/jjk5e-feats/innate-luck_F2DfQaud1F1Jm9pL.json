@@ -34,7 +34,7 @@
    "xC6PDked1zmxJQoj": {
     "_id": "xC6PDked1zmxJQoj",
     "type": "utility",
-    "name": "Use",
+    "name": "Use: Innate Luck",
     "activation": {
      "type": "special",
      "condition": ""
@@ -70,7 +70,7 @@
    "forTechniques": [
     "Miracle"
    ],
-   "rev": "1a5caf99c4"
+   "rev": "a315c85890"
   }
  },
  "folder": "Ja2gS6J7aZ9mXHwS",

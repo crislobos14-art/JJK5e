@@ -23,31 +23,31 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "6d8e095a9f"
+   "rev": "a1f67fa46d",
+   "automation": "automated",
+   "automationNotes": "Proficiency in Athletics, or expertise if you already have it."
   }
  },
  "folder": "FDVrGmw22BclKBnR",
  "effects": [
   {
    "_id": "e6HnwxTCFJObiRCE",
-   "name": "Natural Athlete (toggle)",
+   "name": "Natural Athlete",
    "img": "modules/jjk5e/icons/trait-race.svg",
    "changes": [
     {
      "key": "system.skills.ath.value",
-     "mode": 4,
+     "mode": 2,
      "value": "1",
      "priority": null
     }
    ],
    "transfer": true,
-   "disabled": true,
+   "disabled": false,
    "duration": {},
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
-    "jjk5e": {
-     "auto": "toggle"
-    }
+    "jjk5e": {}
    },
    "_key": "!items.effects!agfrMySS2pJXJKoy.e6HnwxTCFJObiRCE"
   }

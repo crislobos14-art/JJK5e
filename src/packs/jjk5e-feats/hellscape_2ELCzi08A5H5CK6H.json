@@ -24,7 +24,7 @@
    "IEN7JyEj9hDNJAgs": {
     "_id": "IEN7JyEj9hDNJAgs",
     "type": "utility",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): Hellscape",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -208,7 +208,7 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "a7f9bd5aa1"
+   "rev": "30d5c6ac87"
   }
  },
  "folder": "4qq7EY8SFVGjnL4g",

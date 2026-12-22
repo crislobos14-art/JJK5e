@@ -24,7 +24,7 @@
    "weu7XX5L5A1Fh0qY": {
     "_id": "weu7XX5L5A1Fh0qY",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Puppet Armor",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -75,7 +75,7 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "deec5c2a47",
+   "rev": "45d0c5d567",
    "automationNotes": "The activity applies +2 AC while worn. Add the puppet's HP as temporary HP and its traits/physical scores by hand; remove the effect when you take it off."
   }
  },

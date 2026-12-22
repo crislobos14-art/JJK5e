@@ -84,7 +84,7 @@
    "9cSExV3daZJ4NcQJ": {
     "_id": "9cSExV3daZJ4NcQJ",
     "type": "save",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): DEX save, 8d12 cold",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -203,7 +203,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a633a15502"
+   "rev": "a65a813265"
   }
  },
  "folder": "Ao9OCl7PHP0hxQBD",

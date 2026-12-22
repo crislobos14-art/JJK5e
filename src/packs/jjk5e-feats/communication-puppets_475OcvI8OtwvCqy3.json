@@ -24,7 +24,7 @@
    "QYlA5GiB5Oxm1Gkm": {
     "_id": "QYlA5GiB5Oxm1Gkm",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Communication Puppets",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -63,7 +63,7 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "bd23f480ba"
+   "rev": "5f2ba98d46"
   }
  },
  "folder": "tHLyqviVXptUEOWk",

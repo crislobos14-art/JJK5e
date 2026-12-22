@@ -24,7 +24,7 @@
    "4X6RNuHFao1ebYqd": {
     "_id": "4X6RNuHFao1ebYqd",
     "type": "utility",
-    "name": "Bonus Action (6 CE)",
+    "name": "Bonus Action (6 CE): Mythical Beast Suppression",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -78,7 +78,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "a95cfd5ac0",
+   "rev": "8d2c7d68e8",
    "automationNotes": "Start while Amber is active. Keep concentration for the number of rounds equivalent to your current stage and progress, including any rounds gained through Expedite. Stage advancement pauses during reversal. Completion ends Release without backlash. Losing concentration forces the current stage's Constitution save.",
    "amberSuppression": true
   }

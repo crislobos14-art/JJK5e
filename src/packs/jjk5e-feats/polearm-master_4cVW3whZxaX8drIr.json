@@ -24,7 +24,7 @@
    "137m0OJ1MTIpo7cw": {
     "_id": "137m0OJ1MTIpo7cw",
     "type": "attack",
-    "name": "Bonus Action",
+    "name": "Bonus Action: attack, 1d4 bludgeoning",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -90,7 +90,7 @@
  "flags": {
   "jjk5e": {
    "automation": "automated",
-   "rev": "8eb11d0ac9"
+   "rev": "6d44fb7d73"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

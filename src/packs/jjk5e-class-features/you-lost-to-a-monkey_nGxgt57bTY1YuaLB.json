@@ -24,7 +24,7 @@
    "csjt7Gy7xkJ3o44m": {
     "_id": "csjt7Gy7xkJ3o44m",
     "type": "heal",
-    "name": "Special",
+    "name": "You drop a creature to 0: temporary hit points equal to your level",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -65,14 +65,91 @@
       "number": 1
      }
     }
+   },
+   "JvWw5JGFVVAQHPTc": {
+    "_id": "JvWw5JGFVVAQHPTc",
+    "type": "utility",
+    "name": "Once per round: this hit is critical",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "R8ayd4sHP92crRFB",
+      "onSave": false
+     }
+    ]
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "345d8d41d5"
+   "rev": "bd7e1af783",
+   "automation": "partial",
+   "automationNotes": "Use the critical before you attack: if the attack misses, use it again without counting it."
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",
- "_key": "!items!nGxgt57bTY1YuaLB"
+ "_key": "!items!nGxgt57bTY1YuaLB",
+ "effects": [
+  {
+   "_id": "R8ayd4sHP92crRFB",
+   "name": "You Lost to a Monkey: the next hit is critical",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.critical.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack"
+     ]
+    }
+   },
+   "_key": "!items.effects!nGxgt57bTY1YuaLB.R8ayd4sHP92crRFB"
+  }
+ ]
 }

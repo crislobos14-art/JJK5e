@@ -24,7 +24,7 @@
    "YfvTDAvlmnAmYiQd": {
     "_id": "YfvTDAvlmnAmYiQd",
     "type": "damage",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): 20d4 necrotic",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -81,7 +81,7 @@
    "VDxsevdc9gN9npym": {
     "_id": "VDxsevdc9gN9npym",
     "type": "save",
-    "name": "Action",
+    "name": "Action: DEX save, 20d4 necrotic",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -214,7 +214,7 @@
    "forTechniques": [
     "Cursed Transmutation"
    ],
-   "rev": "8f2fadd261"
+   "rev": "9874bf6636"
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

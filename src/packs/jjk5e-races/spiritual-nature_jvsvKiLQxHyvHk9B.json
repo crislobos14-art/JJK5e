@@ -24,7 +24,7 @@
    "RiuG2uSxTy17JIxL": {
     "_id": "RiuG2uSxTy17JIxL",
     "type": "utility",
-    "name": "Special",
+    "name": "Invisible to creatures without cursed energy",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -62,7 +62,18 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8350bd751c"
+   "rev": "6c52233910",
+   "automation": "partial",
+   "automationNotes": "The immunity, the resistance and the advantage against poison are automatic. Use Invisible only in front of creatures without cursed energy.",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "poisoned",
+      "diseased"
+     ]
+    }
+   ]
   }
  },
  "effects": [

@@ -24,7 +24,7 @@
    "hR28AIOLDMaVNRec": {
     "_id": "hR28AIOLDMaVNRec",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Cursed Projectiles",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -110,7 +110,7 @@
   "jjk5e": {
    "automationNotes": "Imbue up to CE mod projectiles (action). Their damage is the ammunition's/weapon's: add it on the roll. Ignore half and three-quarters cover.",
    "automation": "partial",
-   "rev": "efa0502b97"
+   "rev": "8bb1894545"
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

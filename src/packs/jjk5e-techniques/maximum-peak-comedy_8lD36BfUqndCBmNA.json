@@ -19,7 +19,7 @@
    "n7uJBt6ZtFcH011J": {
     "_id": "n7uJBt6ZtFcH011J",
     "type": "utility",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): Peak Comedy",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -218,7 +218,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "c319c00a3a",
+   "rev": "20b0ea939a",
    "blockedBy": {
     "names": [
      "Straight Man"

@@ -24,7 +24,7 @@
    "SzjOEAamhOfqhc6z": {
     "_id": "SzjOEAamhOfqhc6z",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): CON save, fire damage, Boiled",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -129,7 +129,7 @@
    },
    "automationNotes": "Soul Damage: the HP this deals also lowers the target's maximum HP (Midi-QOL; otherwise use the JJK panel). RCT and regeneration cannot restore it.",
    "automation": "automated",
-   "rev": "ed614cd61d",
+   "rev": "8275dcdf8d",
    "soulDamage": true,
    "soulLasting": true
   }

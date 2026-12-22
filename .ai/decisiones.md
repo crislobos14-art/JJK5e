@@ -542,3 +542,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `flags.jjk5e.versusOrigin: "others"` da desventaja contra todos menos quien aplicó el efecto. `flags.jjk5e.atHalfHP` activa un efecto pasivo a la mitad de los PG o menos.
 - Una fórmula personalizada de daño sustituye la parte completa: dnd5e no suma `bonus`. El modificador va dentro de la fórmula.
 - `@attributes.movement.walk` en un cambio de otra velocidad ya incluye los multiplicadores del mismo efecto.
+
+## 3.26.0 · Invocaciones y salvaciones según su causa
+- Una criatura del manual lleva `flags.jjk5e.summonActor` y se coloca con una actividad `summon` nativa. Lo que hereda de quien la invoca se calcula en `summonInheritance` (`scripts/jjk5e-summon-engine.mjs`), no en cada técnica.
+- Solo se crean bloques que están en los manuales o en el SRD 5.1. Greater Ink Wolf y las criaturas de Disaster Tides sin bloque libre se colocan a mano.
+- La ventaja en una salvación que depende de su causa va en `scripts/jjk5e-save-edges.mjs`: `saveEdges` en el objeto de quien salva, `saveVersus` (`origin`, `bearer`, `others`) en un efecto y `saveByLevel` en el objeto que la pide. Si no se conoce la causa, no se aplica nada.
+- Las criaturas del mundo tienen su propia versión (ajuste `creatureVersion`, constante `SHIKIGAMI_AUTOMATION`). Súbela al añadir criaturas o corregir sus rasgos. `DATA_VERSION` no se sube para eso: borra y rehace tablas y macros.
+- `target.affects.type: "ally"` no filtra objetivos en Midi-QOL. El módulo lo hace en `midi-qol.preTargeting` y corrige también la copia de objetivos que Midi guarda al empezar.
+- El nombre de una actividad dice qué hace. El tiempo y el coste van delante porque varias pruebas y la guía buscan por ese prefijo.
+- `scripts/jjk5e.js` no se divide de una vez: comparte estado entre secciones y el riesgo no compensa sin pruebas en vivo. La lógica nueva se escribe en módulos aparte.

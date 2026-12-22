@@ -34,7 +34,7 @@
    "q9SlLM8CvWlHCKnt": {
     "_id": "q9SlLM8CvWlHCKnt",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Resistance to the damage and move with your companion",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -54,9 +54,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -66,7 +72,15 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "201d65bf0d"
+   "rev": "a17a375f9a",
+   "damageReaction": {
+    "activity": "q9SlLM8CvWlHCKnt",
+    "formula": "half",
+    "label": "Swift Escape",
+    "uses": true
+   },
+   "automation": "partial",
+   "automationNotes": "The reaction appears when you take damage and gives back half of it. Move your token and the companion's by hand."
   }
  },
  "folder": "69XiiJo14iwd80Zo",

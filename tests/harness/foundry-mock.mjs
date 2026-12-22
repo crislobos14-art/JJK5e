@@ -279,7 +279,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
   const settingsStore = new Map();
   const settings = {
     register(mod, key, cfg) { if (settingsStore.has(`${mod}.${key}`)) return;
-      const boot = { importedVersion: env.jjk?.DATA_VERSION, lastSeenVersion: "test" };
+      const boot = { importedVersion: env.jjk?.DATA_VERSION, lastSeenVersion: "test", creatureVersion: Infinity };
       settingsStore.set(`${mod}.${key}`, overrides[key] ?? boot[key] ?? cfg.default); },
     registerMenu() {},
     get(mod, key) { return settingsStore.get(`${mod}.${key}`); },
@@ -370,7 +370,7 @@ let moduleScript;
 function compileModule() {
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands)\.mjs)";\r?$/gm,
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {

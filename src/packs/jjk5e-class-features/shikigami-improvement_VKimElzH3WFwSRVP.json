@@ -24,7 +24,7 @@
    "EABrXqzQOyoSE0lY": {
     "_id": "EABrXqzQOyoSE0lY",
     "type": "damage",
-    "name": "Special",
+    "name": "Weapon form: extra necrotic damage on a hit",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -41,7 +41,14 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -69,7 +76,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "e5ee0c9bba"
+   "rev": "96f60f80c5",
+   "automation": "partial",
+   "automationNotes": "The module gives the summoned companion its hover speed and the extra 1d6 necrotic damage. Choose its size or weapon form on its sheet."
   }
  },
  "folder": "69XiiJo14iwd80Zo",

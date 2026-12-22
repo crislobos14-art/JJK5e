@@ -19,7 +19,7 @@
    "JlbrFRiWuFCCoI5D": {
     "_id": "JlbrFRiWuFCCoI5D",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Judge’s Gavel",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -49,7 +49,7 @@
    "7dh0pRNk1WUwM33y": {
     "_id": "7dh0pRNk1WUwM33y",
     "type": "utility",
-    "name": "Use (limited, no CE)",
+    "name": "Use (limited, no CE): Judge’s Gavel",
     "activation": {
      "type": "special",
      "condition": "",
@@ -325,7 +325,7 @@
    "spellFrom": "feat",
    "automationNotes": "First summon per long rest is free (limited-use activity); later summons cost 1 CE. Gavel Improvements makes it free.",
    "automation": "automated",
-   "rev": "67893048cd"
+   "rev": "57eeb9ff8c"
   }
  },
  "folder": "jvdEqnCHI6BBkSgt",

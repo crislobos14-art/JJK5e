@@ -24,7 +24,7 @@
    "lvRnwmx0gSDEZnIc": {
     "_id": "lvRnwmx0gSDEZnIc",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Blood Production",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "rev": "a82c930350"
+   "rev": "1369702858"
   }
  },
  "folder": "nBcvifZT3OePW2PN",

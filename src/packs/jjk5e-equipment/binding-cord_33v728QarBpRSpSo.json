@@ -24,7 +24,9 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "d335fbd3b9"
+   "rev": "89e697ebd9",
+   "automation": "manual",
+   "automationNotes": "It holds low-grade curses. The table resolves it."
   }
  },
  "_key": "!items!33v728QarBpRSpSo"

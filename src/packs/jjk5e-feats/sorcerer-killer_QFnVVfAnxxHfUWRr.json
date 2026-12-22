@@ -24,7 +24,7 @@
    "zUD30hjVLHPg5s75": {
     "_id": "zUD30hjVLHPg5s75",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Sorcerer Killer",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -60,9 +60,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "fb0e31f32c",
-   "automation": "partial",
-   "automationNotes": "The reaction attack is tracked. Advantage on saves against nearby cursed techniques is applied at the table."
+   "rev": "a098456f97",
+   "automation": "automated",
+   "automationNotes": "The reaction attack is tracked. Advantage on saves against cursed techniques used within 15 ft is automatic.",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "technique": true,
+     "within": 15
+    }
+   ]
   }
  },
  "folder": "EtgHYidIGv42ylfo",

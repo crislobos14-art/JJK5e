@@ -24,7 +24,7 @@
    "VpOKyQ5a2t0ycPpz": {
     "_id": "VpOKyQ5a2t0ycPpz",
     "type": "save",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): STR save, bludgeoning damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -154,7 +154,7 @@
    },
    "automationNotes": "Damage: 2 × CE mod per creature/size it collides with (shown once — multiply).",
    "automation": "partial",
-   "rev": "e62b5feacf",
+   "rev": "7bfc4d094d",
    "failBy": {
     "VpOKyQ5a2t0ycPpz": [
      {

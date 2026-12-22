@@ -24,7 +24,7 @@
    "u6JQ8b6JHWR9htGb": {
     "_id": "u6JQ8b6JHWR9htGb",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): CON save, 25d4 force, Star Crossed: +1 exhaustion",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -102,7 +102,7 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "d8605b9046"
+   "rev": "a08eb48636"
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

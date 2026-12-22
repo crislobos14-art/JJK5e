@@ -24,7 +24,7 @@
    "Db3MfNDft4wx6loX": {
     "_id": "Db3MfNDft4wx6loX",
     "type": "utility",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): Soul Swap",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -68,7 +68,7 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "2ba1774f36"
+   "rev": "4ff4e81594"
   }
  },
  "folder": "giRwgEP8Enx3V3vx",

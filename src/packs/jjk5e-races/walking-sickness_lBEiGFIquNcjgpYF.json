@@ -34,7 +34,7 @@
    "T6YUhcwbVLvylbHD": {
     "_id": "T6YUhcwbVLvylbHD",
     "type": "save",
-    "name": "Action",
+    "name": "Sicken every creature within 30 ft",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -54,14 +54,23 @@
      }
     },
     "range": {
-     "value": "30",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
+     "template": {
+      "type": "radius",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "choice": false
+     },
+     "override": true,
+     "prompt": true
     },
     "duration": {
      "value": "1",
@@ -92,7 +101,8 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1ddaded466"
+   "rev": "9dc3051cc1",
+   "automation": "automated"
   }
  },
  "effects": [
@@ -103,12 +113,19 @@
    "statuses": [
     "poisoned"
    ],
-   "changes": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=con, saveDC=JJKORIGINDC, label=Walking Sickness",
+     "priority": 20
+    }
+   ],
    "transfer": false,
    "disabled": false,
    "duration": {
-    "seconds": 60,
-    "rounds": 10
+    "rounds": 10,
+    "seconds": 60
    },
    "description": "",
    "flags": {

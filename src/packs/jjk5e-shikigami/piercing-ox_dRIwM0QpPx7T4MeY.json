@@ -118,7 +118,72 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "Sc9oHmSqfXdt9maB": {
+      "_id": "Sc9oHmSqfXdt9maB",
+      "type": "damage",
+      "name": "Charge: 1d12 per 10 ft in a straight line (on a gore hit)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "20"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": true
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 1,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""

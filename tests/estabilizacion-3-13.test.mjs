@@ -42,7 +42,7 @@ test("3.13 · una salvación con «half as much» en su frase aplica la mitad", 
   const NONE_OK = new Set(["Blood Burst (1 CE, 1 HP)", "Blood Spit (1 CE, 2 HP)", "Rain of Light (3 CE): 10-ft radius",
     "Rain of Light (3 CE): 15-ft cone", "Per thing passed through: CON vs your own DC", "Pit Trap (DEX): 2d6 + prone",
     "Spike Trap (DEX): 2d10 piercing + prone", "Object / vehicle receipt — Small (4 CE)", "Object / vehicle receipt — Medium (6 CE)",
-    "Object / vehicle receipt — Large (8 CE)", "Action (5 CE)"]);
+    "Object / vehicle receipt — Large (8 CE)", "Action (5 CE): DEX save, 6d8 necrotic"]);
   const bad = [];
   for (const d of [...all, ...docs("equipment")]) {
     const text = String(d.system?.description?.value ?? "").toLowerCase();

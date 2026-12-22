@@ -1,0 +1,419 @@
+{
+ "_id": "JDW5PcdaLqAjDBwG",
+ "name": "Fang of Orochi",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 10,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 16,
+    "proficient": 0
+   },
+   "con": {
+    "value": 14,
+    "proficient": 0
+   },
+   "int": {
+    "value": 1,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 8,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 1,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 13
+   },
+   "hp": {
+    "value": 10,
+    "max": 10,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 0,
+    "fly": 40,
+    "swim": 40,
+    "units": "ft",
+    "hover": true
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 10
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.25,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Fang of Orochi</em> — Fangs of Orochi. Armor Class 13 + your proficiency bonus (15 with Fang Versatility); hit points 10 (20 from 11th level) + twice your proficiency bonus. Command any number of them with a bonus action.</p>"
+   }
+  },
+  "traits": {
+   "size": "tiny",
+   "dr": {
+    "value": []
+   },
+   "ci": {
+    "value": [
+     "blinded",
+     "charmed",
+     "frightened",
+     "prone",
+     "unconscious"
+    ]
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [
+     "poison",
+     "psychic"
+    ],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "nRtfwxuDLBHJNMUk",
+   "name": "Offensive Shikigami",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>The Fang has advantage on a melee attack against a creature if an ally that is not incapacitated is within 5 ft of it.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "Q8ym5JiMU8qz4nZ4",
+     "name": "Offensive Shikigami",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.all",
+       "mode": 0,
+       "value": "findNearbyCount(fromUuidSync(tokenUuid).disposition, targetUuid, 5, {relative: false, includeIncapacitated: false}) - (computeDistance(tokenUuid, targetUuid) <= 5 ? 1 : 0) >= 1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!JDW5PcdaLqAjDBwG.nRtfwxuDLBHJNMUk.Q8ym5JiMU8qz4nZ4"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!JDW5PcdaLqAjDBwG.nRtfwxuDLBHJNMUk"
+  },
+  {
+   "_id": "yYctZHQcfbaqPQK3",
+   "name": "Fang Versatility",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>If its user has the feat Fang Versatility, the Fang has +2 AC and its Pierce deals 2d4 more poison damage. The module applies it when the Fang is summoned.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "9PyqbcJMxHrwFnAy",
+     "name": "Fang Versatility: +2 AC",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.ac.bonus",
+       "mode": 2,
+       "value": "2",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {
+       "whenSummoner": "versatility"
+      }
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!JDW5PcdaLqAjDBwG.yYctZHQcfbaqPQK3.9PyqbcJMxHrwFnAy"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!JDW5PcdaLqAjDBwG.yYctZHQcfbaqPQK3"
+  },
+  {
+   "_id": "Qj7i79ADqtcn3g8X",
+   "name": "Pierce",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>It uses your cursed energy attack bonus if it is higher.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "euZShZSMJJMpbZhG": {
+      "_id": "euZShZSMJJMpbZhG",
+      "type": "attack",
+      "name": "Pierce",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "max(0, @flags.jjk5e.summonerCEMod - @abilities.dex.mod)",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "3d4 + @prof"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "poison"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "(2 * @flags.jjk5e.summonerFeats.versatility)d4"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!JDW5PcdaLqAjDBwG.Qj7i79ADqtcn3g8X"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Fang of Orochi",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 0.5,
+  "height": 0.5,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/eight-heads.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true,
+   "summonerFeats": {
+    "versatility": 0
+   },
+   "summonerFeatNames": {
+    "versatility": "Fang Versatility"
+   }
+  }
+ },
+ "folder": null,
+ "_key": "!actors!JDW5PcdaLqAjDBwG"
+}

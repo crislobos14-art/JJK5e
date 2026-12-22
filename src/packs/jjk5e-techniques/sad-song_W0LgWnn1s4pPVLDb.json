@@ -24,7 +24,7 @@
    "uWopKwYgMekMXnVs": {
     "_id": "uWopKwYgMekMXnVs",
     "type": "utility",
-    "name": "Bonus Action (6 CE)",
+    "name": "Bonus Action (6 CE): Sad Song",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -82,7 +82,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "f30fd2052e"
+   "rev": "31b02ff5db"
   }
  },
  "folder": "sHDJB680OC5pd1by",

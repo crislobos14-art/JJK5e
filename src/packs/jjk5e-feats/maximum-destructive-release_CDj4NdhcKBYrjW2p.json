@@ -24,7 +24,7 @@
    "jALubHKBdpPNG0Zi": {
     "_id": "jALubHKBdpPNG0Zi",
     "type": "damage",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): 1d6 bludgeoning",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -86,7 +86,7 @@
    "forTechniques": [
     "Fa Jin"
    ],
-   "rev": "7defe8e534"
+   "rev": "acb596df7f"
   }
  },
  "folder": "qac6h84zrmqbsWnq",

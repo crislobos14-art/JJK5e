@@ -24,7 +24,7 @@
    "948kxgWCA3zVDMq0": {
     "_id": "948kxgWCA3zVDMq0",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Infinity (Minor Innate Technique)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -48,7 +48,7 @@
    "89RHP9jfnTmd7wEY": {
     "_id": "89RHP9jfnTmd7wEY",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Infinity (Minor Innate Technique)",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -81,7 +81,7 @@
     "948kxgWCA3zVDMq0": 1,
     "89RHP9jfnTmd7wEY": 1
    },
-   "rev": "b1a16bf12c",
+   "rev": "4801930519",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

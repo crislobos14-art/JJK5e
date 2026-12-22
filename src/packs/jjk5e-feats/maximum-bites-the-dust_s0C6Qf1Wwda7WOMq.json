@@ -24,7 +24,7 @@
    "3uRL0UCei479AbzW": {
     "_id": "3uRL0UCei479AbzW",
     "type": "save",
-    "name": "Action (1+ CE)",
+    "name": "Action (1+ CE): DEX save, force damage, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -120,7 +120,7 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "2e8975e75b",
+   "rev": "aa46091fbc",
    "automationNotes": "Base cost = the body part's CE (adjust the base in the dialog); each extra CE (up to half prof, rounded up) adds Xd12 (X = CE mod). The save is at disadvantage."
   }
  },

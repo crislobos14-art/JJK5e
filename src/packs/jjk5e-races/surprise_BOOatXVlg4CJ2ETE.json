@@ -33,8 +33,8 @@
   "activities": {
    "ANdWDDI1OKrLyHN2": {
     "_id": "ANdWDDI1OKrLyHN2",
-    "type": "utility",
-    "name": "Use",
+    "type": "save",
+    "name": "Reveal yourself: WIS save or stunned",
     "activation": {
      "type": "special",
      "condition": ""
@@ -47,15 +47,77 @@
        "value": "1"
       }
      ]
-    }
+    },
+    "range": {
+     "value": "10",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "wis"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "10 + @prof + @abilities.cha.mod"
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "KJ5pmFjoge2omrYP",
+      "onSave": false
+     }
+    ]
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "6c31667c27"
+   "rev": "5f9099fe64",
+   "automation": "automated"
   }
  },
  "folder": "Mqs4VShTrWUzPyvN",
- "_key": "!items!BOOatXVlg4CJ2ETE"
+ "_key": "!items!BOOatXVlg4CJ2ETE",
+ "effects": [
+  {
+   "_id": "KJ5pmFjoge2omrYP",
+   "name": "Stunned (Surprise)",
+   "img": "modules/jjk5e/icons/trait-race.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "stunned"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
+    }
+   },
+   "_key": "!items.effects!BOOatXVlg4CJ2ETE.KJ5pmFjoge2omrYP"
+  }
+ ]
 }

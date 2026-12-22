@@ -29,7 +29,7 @@
    "EbuWTdqjrNErXGpC": {
     "_id": "EbuWTdqjrNErXGpC",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Necklace of Adaptation",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -55,9 +55,17 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "869ee228fd",
-   "automationNotes": "Breathe in any environment; advantage on saves to avoid or end Poisoned: apply by hand.",
-   "automation": "partial"
+   "rev": "3f521adb5f",
+   "automationNotes": "Breathe in any environment. Advantage on saves to avoid or end the poisoned condition is automatic while it is equipped and attuned.",
+   "automation": "automated",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "poisoned"
+     ]
+    }
+   ]
   }
  },
  "_key": "!items!AArfwiim6GSGHMPY"

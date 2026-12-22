@@ -19,7 +19,7 @@
    "8rBkNLHOAFcQBe5m": {
     "_id": "8rBkNLHOAFcQBe5m",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Forbidden Zone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -113,7 +113,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "087836a794"
+   "rev": "a7a94a8dc4"
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",

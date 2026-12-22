@@ -19,7 +19,7 @@
    "TOiqVr1p4VytfTdo": {
     "_id": "TOiqVr1p4VytfTdo",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Reiki: dark water",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -58,7 +58,7 @@
    "b2gex8XcWCXeP4G3": {
     "_id": "b2gex8XcWCXeP4G3",
     "type": "utility",
-    "name": "Reaction (2 CE)",
+    "name": "Reaction (2 CE): Reiki: dark water",
     "sort": 100000,
     "activation": {
      "type": "reaction",
@@ -139,7 +139,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b9a67561e9",
+   "rev": "20573a4716",
    "automationNotes": "Spend 1 CE as a bonus action to double movement until the end of your next turn, or 2 CE as a reaction for +5 AC until the start of your next turn."
   }
  },

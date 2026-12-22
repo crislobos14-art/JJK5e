@@ -58,34 +58,6 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
-    }
-   },
-   "EgGjXxWjNBptsiwY": {
-    "_id": "EgGjXxWjNBptsiwY",
-    "type": "damage",
-    "name": "Special",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": ""
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {},
-    "duration": {
-     "units": "inst"
-    },
-    "damage": {
      "parts": [
       {
        "number": 1,
@@ -113,7 +85,8 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "d93e89a14e"
+   "rev": "5ad295d770",
+   "automation": "automated"
   }
  },
  "_key": "!items!CYIYdPsyDtmdrcrA"

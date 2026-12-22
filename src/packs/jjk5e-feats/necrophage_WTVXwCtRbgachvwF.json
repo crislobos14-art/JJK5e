@@ -24,7 +24,7 @@
    "cHsNwLZJedsxz2O3": {
     "_id": "cHsNwLZJedsxz2O3",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Necrophage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "095c8067b0"
+   "rev": "54ea931558"
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

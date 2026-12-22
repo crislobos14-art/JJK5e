@@ -18,7 +18,7 @@
   "activities": {
    "fF1W1iUfbBN0i5bR": {
     "_id": "fF1W1iUfbBN0i5bR",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon pouch insect (2 CE each, up to 2)",
     "sort": 0,
     "activation": {
@@ -41,15 +41,49 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "@details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "KzvvdBQBw66AbTLX",
+      "count": "@scaling",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Ootheca Shikigami",
+      "types": [],
+      "uuid": "Actor.znHsFQjqrHDeb5fU"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -100,12 +134,17 @@
    "technique": "Disaster Vermin",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Swarms allowed = proficiency bonus; command all swarms and shikigami with one bonus action.",
+   "automationNotes": "Swarms allowed = proficiency bonus; command all swarms and shikigami with one bonus action. The Ootheca bursts from its own sheet.",
    "automation": "automated",
    "ceSteps": {
     "fF1W1iUfbBN0i5bR": 2
    },
-   "rev": "f98395f315"
+   "rev": "bed3d6b353",
+   "summons": {
+    "fF1W1iUfbBN0i5bR": {
+     "name": "Ootheca Shikigami"
+    }
+   }
   }
  },
  "folder": "THumTyfrAaZo0XzQ",

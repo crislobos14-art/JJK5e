@@ -24,7 +24,7 @@
    "wwjUOeAohIbRQrMH": {
     "_id": "wwjUOeAohIbRQrMH",
     "type": "utility",
-    "name": "Reaction (4 CE)",
+    "name": "Reaction (4 CE): Simple Domain (Minor Cursed Technique)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -59,7 +59,7 @@
    "ceCosts": {
     "wwjUOeAohIbRQrMH": 4
    },
-   "rev": "5476421a5b",
+   "rev": "1e48fc7abb",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

@@ -79,10 +79,12 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "09e509e921",
+   "rev": "5abdfee620",
    "feedAdvantage": {
     "bQrbwhsRUHH1teXx": "minute"
-   }
+   },
+   "automation": "automated",
+   "automationNotes": "Put it on the sheet of the shikigami and use it there. Advantage on attacks and skill checks for 1 minute."
   }
  },
  "_key": "!items!ipotsu3ZfbfCQcm1"

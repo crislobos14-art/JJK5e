@@ -18,7 +18,7 @@
   "activities": {
    "7d2VFbEUkGc1ICIn": {
     "_id": "7d2VFbEUkGc1ICIn",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon Fangs (1 CE each, up to 8)",
     "sort": 0,
     "activation": {
@@ -41,15 +41,49 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "2 * @prof + 10 * floor(min(@details.level, 11) / 11)",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "HykfTe2BpGTCz6fs",
+      "count": "@scaling",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Fang of Orochi",
+      "types": [],
+      "uuid": "Actor.JDW5PcdaLqAjDBwG"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -103,9 +137,19 @@
    "ceSteps": {
     "7d2VFbEUkGc1ICIn": 1
    },
-   "automationNotes": "Drag the Fang of Orochi actor; command all as a bonus action; HP 20 at 11th; destroyed fangs return after 1 minute.",
+   "automationNotes": "Choose how many Fangs to summon: 1 CE each, up to 8 out. Hit points 10 (20 from 11th level) + twice your proficiency bonus; Fang Versatility is applied by the module. Command all as a bonus action. They vanish if you fall unconscious; a destroyed Fang returns after 1 minute.",
    "automation": "partial",
-   "rev": "949258202e"
+   "rev": "dea15e5301",
+   "summons": {
+    "7d2VFbEUkGc1ICIn": {
+     "name": "Fang of Orochi"
+    }
+   },
+   "summonRules": {
+    "7d2VFbEUkGc1ICIn": {
+     "limit": 8
+    }
+   }
   }
  },
  "folder": "DMcMPNJMAkcTYNF8",

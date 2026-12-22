@@ -24,7 +24,7 @@
    "EXI2n1xQ1b4mh8fm": {
     "_id": "EXI2n1xQ1b4mh8fm",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): DEX save, 20d12 force, Hollow Purple: +1 exhaustion",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -116,7 +116,7 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "0c012caa80"
+   "rev": "ab8f60c686"
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",

@@ -24,7 +24,7 @@
    "Ri01OLpTb9kW8AR9": {
     "_id": "Ri01OLpTb9kW8AR9",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Energized",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -63,7 +63,7 @@
    "rZTE8uPTRoUmB24x": {
     "_id": "rZTE8uPTRoUmB24x",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Energized",
     "sort": 100000,
     "activation": {
      "type": "bonus",
@@ -121,7 +121,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "80896eb7eb"
+   "rev": "cd23954b94"
   }
  },
  "folder": "sHDJB680OC5pd1by",

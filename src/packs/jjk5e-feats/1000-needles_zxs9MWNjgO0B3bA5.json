@@ -24,7 +24,7 @@
    "kNdoADZ27W75lF15": {
     "_id": "kNdoADZ27W75lF15",
     "type": "damage",
-    "name": "Special",
+    "name": "Special: 1d8 piercing",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -109,7 +109,7 @@
    "forTechniques": [
     "Straw Doll Technique"
    ],
-   "rev": "a521e2b94f"
+   "rev": "45986fa0e7"
   }
  },
  "folder": "Z9rCGnehs0OjjdOk",

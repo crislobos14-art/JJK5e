@@ -18,7 +18,7 @@
   "activities": {
    "BWeIMjTm6woMQob1": {
     "_id": "BWeIMjTm6woMQob1",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon Inari (full turn, 8 CE, 1 minute)",
     "sort": 0,
     "activation": {
@@ -40,16 +40,50 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "value": "1",
      "units": "minute",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "4 * @prof",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "nYjYxbRzLYqPmt9L",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Inari",
+      "types": [],
+      "uuid": "Actor.NpzgUSbUZduvzLim"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -101,7 +135,18 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6a21865d58"
+   "rev": "a49695bef6",
+   "summons": {
+    "BWeIMjTm6woMQob1": {
+     "name": "Inari",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "BWeIMjTm6woMQob1": {
+     "limit": 1
+    }
+   }
   }
  },
  "folder": "MxqACO3emHCjwL5R",

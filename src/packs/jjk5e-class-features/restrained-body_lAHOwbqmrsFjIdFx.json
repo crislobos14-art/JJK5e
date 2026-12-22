@@ -24,7 +24,7 @@
    "DDfMBhK8f4CZQUth": {
     "_id": "DDfMBhK8f4CZQUth",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Restrained Body",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -50,9 +50,18 @@
  "flags": {
   "jjk5e": {
    "hrAbilityMax": true,
-   "rev": "e248648273",
-   "automationNotes": "Advantage on saving throws against disease and the poisoned condition: apply by hand.",
-   "automation": "partial"
+   "rev": "2146b27567",
+   "automationNotes": "Advantage on saves against disease and the poisoned condition is automatic.",
+   "automation": "automated",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "poisoned",
+      "diseased"
+     ]
+    }
+   ]
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

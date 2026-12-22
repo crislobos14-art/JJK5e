@@ -19,7 +19,7 @@
    "bNBcgNDbBlDvJeU3": {
     "_id": "bNBcgNDbBlDvJeU3",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): STR save, 8d10 piercing",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -217,7 +217,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "77fb467eb7",
+   "rev": "240a5774a9",
    "automationNotes": "The action uses 10 CE and rolls 8d10 piercing on a failed Strength save. The separate bonus action issues an order without summoning Ryu again. The GM places Ryu and starts its tracker. The GM handles Dodging, unconsciousness and the ten-minute lockout after destruction."
   }
  },

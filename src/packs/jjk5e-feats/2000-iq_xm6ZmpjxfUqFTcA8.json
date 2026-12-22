@@ -24,7 +24,7 @@
    "fO1HNFlBET47Ttji": {
     "_id": "fO1HNFlBET47Ttji",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: 2000 IQ",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -56,7 +56,7 @@
    "prereq": {
     "skill": "arc"
    },
-   "rev": "de86431da5"
+   "rev": "633573a373"
   }
  },
  "effects": [

@@ -58,7 +58,21 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "3 * (@abilities.str.mod + 4)"
+       },
+       "scaling": {}
+      }
+     ]
     }
    }
   },
@@ -68,8 +82,37 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "872047ebf9"
+   "rev": "32b46c04ce",
+   "automation": "automated",
+   "automationNotes": "The hit adds 3 × (Strength modifier + 4). +1 AC while it is equipped."
   }
  },
- "_key": "!items!M41SkChkor3Pepj3"
+ "_key": "!items!M41SkChkor3Pepj3",
+ "effects": [
+  {
+   "_id": "RiUfKHoBsX9Wtg58",
+   "name": "Playful Cloud: +1 AC",
+   "img": "modules/jjk5e/icons/items/playful-cloud.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!M41SkChkor3Pepj3.RiUfKHoBsX9Wtg58"
+  }
+ ]
 }

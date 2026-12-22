@@ -19,7 +19,7 @@
    "WVjxC1vFewIJD6uf": {
     "_id": "WVjxC1vFewIJD6uf",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Cursed Eyes of Fate",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -96,7 +96,7 @@
    "spellFrom": "feat",
    "automationNotes": "GM reveals one: resistances/immunities, CR/level, current HP, AC or an ability mod, emotions — or the target's threads.",
    "automation": "partial",
-   "rev": "19d9a8ac2a"
+   "rev": "9b04af19c3"
   }
  },
  "folder": "UdYh82jLla1edrDf",

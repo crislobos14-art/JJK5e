@@ -24,7 +24,7 @@
    "fXHReIXZFiVL6DE8": {
     "_id": "fXHReIXZFiVL6DE8",
     "type": "utility",
-    "name": "Special",
+    "name": "Your focus lasts until you fall unconscious or end it",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -52,7 +58,8 @@
    "modifies": [
     "Focus"
    ],
-   "rev": "69561f3d36"
+   "rev": "cdd9225fad",
+   "automation": "automated"
   }
  },
  "folder": "1ipDZJ01igqpFdub",

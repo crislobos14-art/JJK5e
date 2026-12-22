@@ -24,7 +24,7 @@
    "aM69oK0ZIb9m7gIb": {
     "_id": "aM69oK0ZIb9m7gIb",
     "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "name": "Bonus Action (3 CE): Hands of Madness",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -300,7 +300,7 @@
    ],
    "automationNotes": "Hand attacks raise Mental Corruption by 5% once per turn. Right Hand: advantage vs 50%+ corruption.",
    "automation": "automated",
-   "rev": "548d71f2ff",
+   "rev": "e67db07b3b",
    "activityLevel": {
     "dlkVVavNHXbgxejI": 11
    }

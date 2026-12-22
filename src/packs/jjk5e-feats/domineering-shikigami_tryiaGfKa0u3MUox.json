@@ -37,9 +37,9 @@
    "forTechniques": [
     "Star Dictator"
    ],
-   "automationNotes": "Use the shikigami customizer (JJK menu) to raise Bite and DEX.",
-   "automation": "manual",
-   "rev": "3546b12836"
+   "automationNotes": "The module applies the Dexterity, the Bite die and the evasion to every Minor Star Shikigami you summon.",
+   "automation": "automated",
+   "rev": "2e15386903"
   }
  },
  "folder": "bGKgrFplZpNnclwX",

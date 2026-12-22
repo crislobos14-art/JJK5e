@@ -19,7 +19,7 @@
    "d6TJzaH1XAfXpiJ0": {
     "_id": "d6TJzaH1XAfXpiJ0",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Overclocked",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -138,7 +138,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f2ec7cf847",
+   "rev": "51ab77df8a",
    "needsEffect": {
     "names": [
      "Overclocked"

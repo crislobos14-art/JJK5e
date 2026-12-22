@@ -24,7 +24,7 @@
    "lMwA3yguXJ5mNKjO": {
     "_id": "lMwA3yguXJ5mNKjO",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): Cursed Tracking",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -48,7 +48,7 @@
    "0CqqZSVeJWHC5n5W": {
     "_id": "0CqqZSVeJWHC5n5W",
     "type": "utility",
-    "name": "Extra (3 CE)",
+    "name": "Extra (3 CE): Cursed Tracking",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -84,7 +84,7 @@
    "forTechniques": [
     "Illusive Mirage"
    ],
-   "rev": "c863fe51a4"
+   "rev": "a46fee36fe"
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",

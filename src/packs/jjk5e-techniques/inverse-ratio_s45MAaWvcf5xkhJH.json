@@ -24,7 +24,7 @@
    "h3qR8T6z2MB3v5Dm": {
     "_id": "h3qR8T6z2MB3v5Dm",
     "type": "utility",
-    "name": "Bonus Action (8 CE)",
+    "name": "Bonus Action (8 CE): Inverse Ratio",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -164,7 +164,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "e19943ba24"
+   "rev": "ea5a14c8b7"
   }
  },
  "folder": "sHDJB680OC5pd1by",

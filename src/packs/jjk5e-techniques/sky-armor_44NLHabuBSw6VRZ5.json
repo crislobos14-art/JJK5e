@@ -19,7 +19,7 @@
    "s0Kr9fzi8LOIBbKi": {
     "_id": "s0Kr9fzi8LOIBbKi",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Sky Armor",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -101,7 +101,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "484a90328f"
+   "rev": "983c8f0ee1"
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

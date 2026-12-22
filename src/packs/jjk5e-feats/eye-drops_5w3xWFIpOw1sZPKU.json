@@ -34,7 +34,7 @@
    "n5KWHTsynSVi18hB": {
     "_id": "n5KWHTsynSVi18hB",
     "type": "utility",
-    "name": "Use",
+    "name": "Use: Eye Drops",
     "activation": {
      "type": "special",
      "condition": ""
@@ -70,7 +70,7 @@
    "forTechniques": [
     "Paralyzing Gaze"
    ],
-   "rev": "6855859810"
+   "rev": "2b8fcabae0"
   }
  },
  "folder": "4cwsl1cPyRP6EWgd",

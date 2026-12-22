@@ -24,7 +24,7 @@
    "rwIMxM8ebIsy49k9": {
     "_id": "rwIMxM8ebIsy49k9",
     "type": "heal",
-    "name": "Special (1+ CE)",
+    "name": "Special (1+ CE): temporary hit points",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -94,7 +94,7 @@
    "forTechniques": [
     "Moon Dregs"
    ],
-   "rev": "3b70d8f8ab"
+   "rev": "c04667c03e"
   }
  },
  "folder": "xS0EmCX82T9CW9Eg",

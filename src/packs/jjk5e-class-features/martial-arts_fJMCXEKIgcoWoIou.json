@@ -24,7 +24,7 @@
    "KGAPKHkAuAjP2CGW": {
     "_id": "KGAPKHkAuAjP2CGW",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "One more unarmed strike (bonus action)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -49,7 +49,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "12652b76eb"
+   "rev": "96bc4a4220",
+   "automation": "automated",
+   "automationNotes": "The bonus action only marks its use: make the attack with your unarmed strike or weapon."
   }
  },
  "folder": "69XiiJo14iwd80Zo",

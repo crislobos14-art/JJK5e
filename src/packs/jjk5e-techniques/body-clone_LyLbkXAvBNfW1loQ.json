@@ -19,7 +19,7 @@
    "mnV7x8492brd81Dd": {
     "_id": "mnV7x8492brd81Dd",
     "type": "utility",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): Body Clone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -90,7 +90,7 @@
    "spellFrom": "feat",
    "automationNotes": "Action (6 CE): the GM places a clone token next to you with half your current and max HP and half your CE (you lose them while it exists). One at a time. It can only use Self-Alteration. The chat card has Rejoin: you get back the max HP and its remaining CE.",
    "automation": "partial",
-   "rev": "4a27b26f53",
+   "rev": "0ba5bc6ce1",
    "cloneSpawn": {
     "mnV7x8492brd81Dd": true
    },

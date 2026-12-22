@@ -19,7 +19,7 @@
    "tS0tCzG54ZOcmyBA": {
     "_id": "tS0tCzG54ZOcmyBA",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): INT save, 5d10 psychic, stunned",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -130,7 +130,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "9ef26c8072"
+   "rev": "f4bf8ed4d2"
   }
  },
  "effects": [

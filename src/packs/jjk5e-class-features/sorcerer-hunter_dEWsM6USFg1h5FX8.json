@@ -24,7 +24,7 @@
    "9q8TUJUvLGGIw2R3": {
     "_id": "9q8TUJUvLGGIw2R3",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Sorcerer Hunter",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -56,9 +56,17 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "25ed24f95f",
+   "rev": "7b9d86b288",
    "automation": "partial",
-   "automationNotes": "The reaction attack is tracked. Concentration disadvantage and advantage on saves against nearby casters are applied at the table."
+   "automationNotes": "The reaction attack is tracked. Advantage on saves against techniques and spells used within 10 ft is automatic. The disadvantage on the concentration of a creature you damage is applied at the table.",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "technique": true,
+     "spells": true,
+     "within": 10
+    }
+   ]
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",

@@ -24,7 +24,7 @@
    "Jwx6Nh8ta3KxG7Bm": {
     "_id": "Jwx6Nh8ta3KxG7Bm",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Soft Beats Hard",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -189,7 +189,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "859b5262f7"
+   "rev": "c4142947ef"
   }
  },
  "folder": "sHDJB680OC5pd1by",

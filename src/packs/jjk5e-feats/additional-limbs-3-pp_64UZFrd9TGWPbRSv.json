@@ -24,7 +24,7 @@
    "yORThY1HOT0aWGOY": {
     "_id": "yORThY1HOT0aWGOY",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Additional Limbs (3 PP)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -61,7 +61,7 @@
      ]
     ]
    },
-   "rev": "2e91352df3"
+   "rev": "a871b6304c"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

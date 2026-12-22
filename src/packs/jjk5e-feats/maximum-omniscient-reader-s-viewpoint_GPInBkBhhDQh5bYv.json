@@ -24,7 +24,7 @@
    "6STTnzQChOqS8D13": {
     "_id": "6STTnzQChOqS8D13",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Omniscient Reader’s Viewpoint",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -64,7 +64,7 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "ed43f81fb6"
+   "rev": "23560d422c"
   }
  },
  "folder": "hKb2rJntQlJugE10",

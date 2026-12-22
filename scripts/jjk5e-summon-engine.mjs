@@ -13,6 +13,7 @@
  *
  * Rules are declared per activity in the item flag summonRules[activityId] =
  *   { limit, unique, upkeep, rounds, ends: { combatEnd, rest, summonerDeath } }
+ * `limit` may be a formula of the summoner ("@prof"), read again on every use.
  * A summon activity with a duration in rounds or minutes gets `rounds` from it. No limit is universal: only
  * declared rules apply (V.6 limits differ per technique). Concentration is dnd5e's own: dnd5e deletes the
  * dependent tokens when concentration ends, and this engine records the dismissal.
@@ -47,6 +48,55 @@ export function cleanRules(r = {}) {
     ends: { combatEnd: !!r?.ends?.combatEnd, rest: !!r?.ends?.rest, summonerDeath: r?.ends?.summonerDeath !== false } };
 }
 
+/** A limit written as a formula of the summoner. Without a summoner to read it from, there is no limit to enforce. */
+function limitFormula(formula, actor) {
+  const data = actor?.getRollData?.();
+  if (!data || !globalThis.Roll) return 0;
+  return Number(new Roll(formula, data).evaluateSync({ strict: false }).total) || 0;
+}
+
+/**
+ * What a summoned creature takes from its summoner besides dnd5e's own bonuses (pure).
+ * The creature's flags.jjk5e declare what it wants: summonerLevel, summonerClass, summonerFeats + summonerFeatNames,
+ * copyMental. Its items hold the improvements as disabled effects with whenSummoner (a feat key) or
+ * whenSummonerClassLevel (a level); the ones that apply come back enabled, with their formulas already resolved.
+ * @returns {{flags: object, abilities: object, items: object[]}}
+ */
+export function summonInheritance(creature, summoner, { level = 0, cemod = 0, names = new Set(), forced = {}, resolve = (v) => v } = {}) {
+  const own = creature?.flags?.jjk5e ?? {};
+  if (!own.summonActor) return { flags: {}, abilities: {}, items: [] };
+  const feats = {};
+  for (const key of Object.keys(own.summonerFeats ?? {})) {
+    feats[key] = Number(forced?.[key]) || Number(names.has(own.summonerFeatNames?.[key]));
+  }
+  let classLevel = 0;
+  if (own.summonerClass) for (const item of summoner?.items ?? []) {
+    if (item.type === "class" && item.system?.identifier === own.summonerClass) classLevel = Math.max(classLevel, Number(item.system.levels) || 0);
+  }
+  const flags = { summonerCEMod: cemod, summonerLevel: level, ...(Object.keys(feats).length ? { summonerFeats: feats } : {}),
+    ...(own.summonerClass ? { summonerClassLevel: classLevel } : {}) };
+  const abilities = {};
+  if (own.copyMental) for (const key of ["int", "wis", "cha"]) {
+    const value = Number(summoner?.system?.abilities?.[key]?.value);
+    if (Number.isFinite(value)) abilities[key] = value;
+  }
+  const items = [];
+  for (const item of creature.items ?? []) {
+    const source = [...(item.effects ?? [])].map((e) => (typeof e.toObject === "function" ? e.toObject() : structuredClone(e)));
+    let on = false;
+    for (const e of source) {
+      const f = e.flags?.jjk5e ?? {};
+      const applies = f.whenSummoner ? feats[f.whenSummoner] > 0 : f.whenSummonerClassLevel ? classLevel >= f.whenSummonerClassLevel : false;
+      if (!applies) continue;
+      on = true;
+      e.disabled = false;
+      for (const c of e.system?.changes ?? e.changes ?? []) c.value = resolve(c.value, { flags: { jjk5e: { ...own, ...flags } } });
+    }
+    if (on) items.push({ _id: item._id ?? item.id, effects: source });
+  }
+  return { flags, abilities, items };
+}
+
 /** Rules of one summon activity: declared flags first, then the activity's own duration. */
 export function summonRules(item, activity) {
   const declared = item?.flags?.jjk5e?.summonRules?.[activity?.id] ?? {};
@@ -57,8 +107,9 @@ export function summonRules(item, activity) {
   const dur = activity?.duration ?? {};
   const value = Number(dur.value) || 0;
   const fromDuration = dur.concentration ? 0 : dur.units === "round" ? value : dur.units === "minute" ? value * 10 : 0;
+  const limit = typeof declared.limit === "string" ? limitFormula(declared.limit, item?.actor ?? activity?.actor) : declared.limit;
   const tenShadowsHours = !dur.concentration && dur.units === "hour" && item?.flags?.jjk5e?.technique === "Ten Shadows" ? value * 3600 : 0;
-  return cleanRules({ ...declared, rounds: declared.rounds ?? fromDuration, seconds: declared.seconds ?? tenShadowsHours });
+  return cleanRules({ ...declared, limit, rounds: declared.rounds ?? fromDuration, seconds: declared.seconds ?? tenShadowsHours });
 }
 
 /** Entries that still count as out (active). */
@@ -421,6 +472,18 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       const why = limitReason(readRegistry(summoner, ID), { itemId: activity.item?.id, rules: { limit: rules.limit } }, L);
       if (!why) return;
       ui.notifications.warn(why);
+      return false;
+    });
+    // The number of creatures is chosen in the usage dialog: refuse here, before the cursed energy is spent, what would not fit.
+    Hooks.on("dnd5e.preActivityConsumption", (activity, usage) => {
+      if (activity?.type !== "summon" || !activity.profiles?.some?.((p) => String(p.count ?? "").includes("@scaling"))) return;
+      const summoner = activity.actor ?? activity.item?.actor;
+      const rules = summoner ? summonRules(activity.item, activity) : null;
+      if (!rules?.limit) return;
+      const out = activeEntries(readRegistry(summoner, ID)).filter((e) => e.itemId === activity.item?.id && !e.gardenCopy).length;
+      const wanted = 1 + (Number(usage?.scaling) || 0);
+      if (out + wanted <= rules.limit) return;
+      ui.notifications.warn(L(`Only ${rules.limit - out} more can be summoned (limit ${rules.limit}).`, `Solo puedes invocar ${rules.limit - out} más (límite ${rules.limit}).`));
       return false;
     });
     // Uniqueness with the profile actually chosen; one use that places several tokens stops at the limit.

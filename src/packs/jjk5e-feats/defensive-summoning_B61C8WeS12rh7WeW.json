@@ -24,7 +24,7 @@
    "Z5wpDoHkIKL5iMj4": {
     "_id": "Z5wpDoHkIKL5iMj4",
     "type": "utility",
-    "name": "Reaction (5 CE)",
+    "name": "Reaction (5 CE): Defensive Summoning",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -73,7 +73,7 @@
    "forTechniques": [
     "Cursed Spirit Manipulation"
    ],
-   "rev": "7ae2db0647"
+   "rev": "f34e0240d5"
   }
  },
  "folder": "808kDeN1ffx0XP3c",

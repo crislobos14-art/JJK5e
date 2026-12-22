@@ -24,7 +24,7 @@
    "uzaPSkvTozqMkPuD": {
     "_id": "uzaPSkvTozqMkPuD",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Shadow User",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -72,7 +72,7 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "ee02060948"
+   "rev": "7021570dae"
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",

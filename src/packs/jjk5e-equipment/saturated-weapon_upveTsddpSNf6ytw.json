@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "73506db01b"
+   "rev": "98a45b3552",
+   "automation": "manual",
+   "automationNotes": "Add 1d6 necrotic damage to the weapon you choose. The creature cannot regain hit points until the end of its turn."
   }
  },
  "_key": "!items!upveTsddpSNf6ytw"

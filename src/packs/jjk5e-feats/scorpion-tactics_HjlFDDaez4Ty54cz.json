@@ -24,7 +24,7 @@
    "ld1Mhzg11Unkh2UE": {
     "_id": "ld1Mhzg11Unkh2UE",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Scorpion Tactics",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -64,7 +64,7 @@
    "forTechniques": [
     "Hair Manipulation"
    ],
-   "rev": "5cd1ad2a19"
+   "rev": "ab691d55cf"
   }
  },
  "folder": "vK6vTr2zkjipQvME",

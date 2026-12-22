@@ -24,7 +24,7 @@
    "68pMhkYT3BamKJYG": {
     "_id": "68pMhkYT3BamKJYG",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Defensive Duelist · +PB AC",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -69,7 +69,7 @@
      "dex": 13
     }
    },
-   "rev": "30306dd609",
+   "rev": "5134eff7f6",
    "automation": "automated",
    "automationNotes": "Use the reaction when a melee attack hits you while you wield a finesse weapon: +PB AC against that attack."
   }

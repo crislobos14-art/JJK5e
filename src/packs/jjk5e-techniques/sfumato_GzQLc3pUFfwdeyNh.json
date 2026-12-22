@@ -24,7 +24,7 @@
    "dU7rYj2gszT21wPa": {
     "_id": "dU7rYj2gszT21wPa",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): CON save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -98,7 +98,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "266d7c38c1"
+   "rev": "ddb4ef50e8"
   }
  },
  "effects": [

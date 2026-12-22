@@ -70,7 +70,9 @@
   "jjk5e": {
    "priceUSD": "$1,000",
    "closeDisadvantage": true,
-   "rev": "dcf285a495"
+   "rev": "b814809c9e",
+   "automation": "automated",
+   "automationNotes": "Disadvantage against creatures within 5 ft is automatic. It needs two hands when you are not mounted."
   }
  },
  "_key": "!items!e5ElXi1K7zKZWSGN"

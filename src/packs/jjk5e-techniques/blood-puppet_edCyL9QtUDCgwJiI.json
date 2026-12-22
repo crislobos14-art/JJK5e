@@ -24,7 +24,7 @@
    "FDkIfSPeFZDwdErl": {
     "_id": "FDkIfSPeFZDwdErl",
     "type": "save",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): CON save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -136,7 +136,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "7456cab317"
+   "rev": "b8dd992952"
   }
  },
  "folder": "sHDJB680OC5pd1by",

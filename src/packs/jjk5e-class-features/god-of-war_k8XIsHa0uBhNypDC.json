@@ -34,7 +34,7 @@
    "Sn7U4YJvB4gidLmA": {
     "_id": "Sn7U4YJvB4gidLmA",
     "type": "utility",
-    "name": "Use",
+    "name": "Use: God of War",
     "activation": {
      "type": "special",
      "condition": ""
@@ -53,7 +53,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "f65b8bcb96",
+   "rev": "db411981f8",
    "automationNotes": "Inevitable Triumph (once per long rest, stay at 1 HP) is the Use button. Resistance to other nonmagical damage and immunity to magical aging are applied by hand.",
    "automation": "partial"
   }

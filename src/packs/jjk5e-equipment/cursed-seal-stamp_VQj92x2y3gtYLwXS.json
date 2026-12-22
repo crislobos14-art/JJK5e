@@ -25,7 +25,7 @@
    "dvDy9od7p5h6klPz": {
     "_id": "dvDy9od7p5h6klPz",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Seal a contract (1 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -54,7 +54,9 @@
    "ceCosts": {
     "dvDy9od7p5h6klPz": 1
    },
-   "rev": "8b4fd4fc4c"
+   "rev": "d5dc844b05",
+   "automation": "partial",
+   "automationNotes": "Record the binding vow in the vow manager."
   }
  },
  "_key": "!items!VQj92x2y3gtYLwXS"

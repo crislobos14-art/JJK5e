@@ -70,7 +70,8 @@
   "jjk5e": {
    "priceUSD": "$500",
    "fist": true,
-   "rev": "d7704bca68"
+   "rev": "c10e328210",
+   "automation": "automated"
   }
  },
  "effects": [

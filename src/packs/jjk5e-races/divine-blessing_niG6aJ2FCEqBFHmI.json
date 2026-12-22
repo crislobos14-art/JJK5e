@@ -52,13 +52,24 @@
      "formula": "1d4",
      "name": "Divine Blessing",
      "visible": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "354c0239f0"
+   "rev": "bcdaad2f5b",
+   "automation": "automated"
   }
  },
  "folder": "cUxhy4eiPJek1pHp",

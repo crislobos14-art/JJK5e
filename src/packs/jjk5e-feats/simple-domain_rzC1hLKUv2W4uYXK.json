@@ -24,7 +24,7 @@
    "tHOSbbzwvdYegJ6X": {
     "_id": "tHOSbbzwvdYegJ6X",
     "type": "utility",
-    "name": "Reaction (4 CE)",
+    "name": "Reaction (4 CE): Simple Domain",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -57,7 +57,7 @@
    "Xhqw9vlmxYG46a6s": {
     "_id": "Xhqw9vlmxYG46a6s",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Simple Domain",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -105,7 +105,7 @@
    },
    "automationNotes": "Independent shared barrier HP and movement expiry; custom domain damage routed. GM adjudicates ordinary Midi-QOL attacks and area overlap.",
    "automation": "partial",
-   "rev": "a7fee2178e",
+   "rev": "b72722003c",
    "simpleDomainBarrier": true
   }
  },

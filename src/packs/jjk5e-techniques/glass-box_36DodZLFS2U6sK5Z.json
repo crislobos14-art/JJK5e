@@ -24,7 +24,7 @@
    "wzFfstEZv4KfN2ty": {
     "_id": "wzFfstEZv4KfN2ty",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save, Trapped in Glass Box",
     "sort": 0,
     "img": null,
     "activation": {
@@ -88,7 +88,7 @@
    "Z6NkFzlwwXNqq4K0": {
     "_id": "Z6NkFzlwwXNqq4K0",
     "type": "save",
-    "name": "Reaction (6 CE)",
+    "name": "Reaction (6 CE): DEX save, Trapped in Glass Box",
     "sort": 0,
     "img": null,
     "activation": {
@@ -247,7 +247,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "41f985ade3",
+   "rev": "faa4d60b2e",
    "automationNotes": "The action and reaction use your CE save DC. Size is capped at 20 feet. When the cube shatters, the GM confirms targets, disadvantage for occupants, and extra slashing from weakenings."
   }
  },

@@ -19,7 +19,7 @@
    "egehxj5u7W8TYE5K": {
     "_id": "egehxj5u7W8TYE5K",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Golden Week",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -139,7 +139,7 @@
     }
    },
    "automation": "automated",
-   "rev": "135f8f18ee"
+   "rev": "d199799d66"
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",

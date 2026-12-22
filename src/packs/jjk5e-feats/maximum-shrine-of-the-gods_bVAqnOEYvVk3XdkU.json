@@ -24,7 +24,7 @@
    "DlyQnPcP8oIF3FhT": {
     "_id": "DlyQnPcP8oIF3FhT",
     "type": "utility",
-    "name": "Extra (3 CE)",
+    "name": "Extra (3 CE): Shrine of The Gods",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -59,7 +59,7 @@
    "forTechniques": [
     "Solo Forbidden Zone"
    ],
-   "rev": "1f153f5f1d"
+   "rev": "cea93feb35"
   }
  },
  "folder": "B010nMqksvk4lI5S",

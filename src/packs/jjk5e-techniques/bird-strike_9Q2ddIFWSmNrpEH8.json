@@ -19,7 +19,7 @@
    "QwWYu4v3lWvMwTb9": {
     "_id": "QwWYu4v3lWvMwTb9",
     "type": "save",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): DEX save, 10d10 necrotic, Bird Strike: damaged limb",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -178,7 +178,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "e886ca4251",
+   "rev": "bb0d280cc7",
    "automationNotes": "Resolve the Dexterity save and apply the limb roll only on failure. The GM confirms the crow's flying range and records its death after the strike. In Black Mahakala, use up to three targets at initiative 20 with no CE cost."
   }
  },

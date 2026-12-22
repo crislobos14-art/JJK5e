@@ -1,0 +1,459 @@
+{
+ "_id": "eKEHLvWP9ZpSn69V",
+ "name": "Insect Swarm",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 3,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 13,
+    "proficient": 0
+   },
+   "con": {
+    "value": 14,
+    "proficient": 0
+   },
+   "int": {
+    "value": 1,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 7,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 1,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 10
+   },
+   "hp": {
+    "value": 5,
+    "max": 5,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 20,
+    "climb": 20,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 30
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.5,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "beast",
+    "subtype": "",
+    "swarm": "tiny",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Insect Swarm</em> — Vermin of Disaster. Armor Class 10 + your proficiency bonus; hit points 5 + 3 × your level. It is made of real insects, not a shikigami.</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "dr": {
+    "value": [
+     "bludgeoning",
+     "piercing",
+     "slashing"
+    ]
+   },
+   "ci": {
+    "value": [
+     "charmed",
+     "frightened",
+     "grappled",
+     "paralyzed",
+     "petrified",
+     "prone",
+     "restrained",
+     "stunned"
+    ]
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "mjgVNUAuwbAmBb2y",
+   "name": "Insect Crawl",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "system": {
+    "description": {
+     "value": "<p>The swarm climbs difficult surfaces, ceilings included, without an ability check.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Disaster Vermin"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!eKEHLvWP9ZpSn69V.mjgVNUAuwbAmBb2y"
+  },
+  {
+   "_id": "UhNLwMTfR3Gpkg2r",
+   "name": "Swarm",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "system": {
+    "description": {
+     "value": "<p>The swarm can occupy the space of another creature and the other way round, and moves through any opening big enough for a Tiny insect. It cannot regain hit points or gain temporary hit points.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Disaster Vermin"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!eKEHLvWP9ZpSn69V.UhNLwMTfR3Gpkg2r"
+  },
+  {
+   "_id": "SgBQiNtVLGxcJ9LL",
+   "name": "Bites",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "system": {
+    "description": {
+     "value": "<p>While the swarm has more than half its hit points.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Disaster Vermin"
+    },
+    "activities": {
+     "mxqNW94PhAiGFKBx": {
+      "_id": "mxqNW94PhAiGFKBx",
+      "type": "attack",
+      "name": "Bites",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 2,
+      "denomination": 4,
+      "bonus": "",
+      "types": [
+       "piercing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!eKEHLvWP9ZpSn69V.SgBQiNtVLGxcJ9LL"
+  },
+  {
+   "_id": "XQwqzUPWGGGZZtP9",
+   "name": "Bites (bloodied)",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "system": {
+    "description": {
+     "value": "<p>While the swarm has half its hit points or fewer.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Disaster Vermin"
+    },
+    "activities": {
+     "hL8qz8AtKP5ARHLU": {
+      "_id": "hL8qz8AtKP5ARHLU",
+      "type": "attack",
+      "name": "Bites (bloodied)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 1,
+      "denomination": 4,
+      "bonus": "",
+      "types": [
+       "piercing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!eKEHLvWP9ZpSn69V.XQwqzUPWGGGZZtP9"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Insect Swarm",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/disaster-vermin.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!eKEHLvWP9ZpSn69V"
+}

@@ -32,7 +32,7 @@
    "6VbBH1TF2733wp2l": {
     "_id": "6VbBH1TF2733wp2l",
     "type": "utility",
-    "name": "Consume",
+    "name": "Eat the peach: 3 years of ripening (+2 maximum CE)",
     "activation": {
      "type": "action",
      "value": 1
@@ -45,6 +45,88 @@
        "value": "1"
       }
      ]
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "hpNWA68EynsmrHWg": {
+    "_id": "hpNWA68EynsmrHWg",
+    "type": "utility",
+    "name": "Eat the peach: 6 years of ripening (+3 maximum CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ]
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "vNgMVMkQzNX54qGp": {
+    "_id": "vNgMVMkQzNX54qGp",
+    "type": "utility",
+    "name": "Eat the peach: 9 years of ripening (+5 maximum CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ]
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   }
@@ -52,7 +134,14 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "aa8ae8b080"
+   "rev": "a308cf2449",
+   "ceMaxGrant": {
+    "6VbBH1TF2733wp2l": 2,
+    "hpNWA68EynsmrHWg": 3,
+    "vNgMVMkQzNX54qGp": 5
+   },
+   "automation": "automated",
+   "automationNotes": "Use the option that matches how long the fruit ripened. Your maximum cursed energy goes up for good."
   }
  },
  "_key": "!items!idRH9Fu06o5H2f6S"

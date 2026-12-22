@@ -24,7 +24,7 @@
    "M0J6GhFeC1nwwwwB": {
     "_id": "M0J6GhFeC1nwwwwB",
     "type": "utility",
-    "name": "Reaction (4 CE)",
+    "name": "Reaction (4 CE): Meant to be Expendable",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -67,7 +67,7 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "db788fb927"
+   "rev": "8ab9f148aa"
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

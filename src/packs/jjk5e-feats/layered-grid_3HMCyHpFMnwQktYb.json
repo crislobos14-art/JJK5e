@@ -24,7 +24,7 @@
    "mnYVVOtslwxcsv1e": {
     "_id": "mnYVVOtslwxcsv1e",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Layered Grid",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "28b4db10ef"
+   "rev": "29db24e6fa"
   }
  },
  "folder": "G6JMovZa1ygvOgXz",

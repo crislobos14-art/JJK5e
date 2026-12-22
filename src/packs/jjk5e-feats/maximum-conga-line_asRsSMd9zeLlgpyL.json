@@ -24,7 +24,7 @@
    "c5u2yeQ5NMlLCZS7": {
     "_id": "c5u2yeQ5NMlLCZS7",
     "type": "utility",
-    "name": "Special (8 CE)",
+    "name": "Special (8 CE): Conga Line",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "219f6e7ef4"
+   "rev": "c57f02d067"
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

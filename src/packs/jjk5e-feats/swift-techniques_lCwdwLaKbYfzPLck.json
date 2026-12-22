@@ -24,7 +24,7 @@
    "9r9Gu8ca9eKKN6xk": {
     "_id": "9r9Gu8ca9eKKN6xk",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Swift Techniques",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -56,7 +56,7 @@
    "prereq": {
     "level": 20
    },
-   "rev": "3fcac87aa8",
+   "rev": "0e5a8ab3e5",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

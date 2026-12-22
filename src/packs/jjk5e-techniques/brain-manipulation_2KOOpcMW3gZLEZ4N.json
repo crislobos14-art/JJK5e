@@ -24,7 +24,7 @@
    "rv0eJkh5Z7W5C7uN": {
     "_id": "rv0eJkh5Z7W5C7uN",
     "type": "save",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): CON save, 8d8 psychic, Neural disruption",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -114,7 +114,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "5c7c382047",
+   "rev": "b9214ad5f5",
    "automationNotes": "Automated: the save before each innate technique feature (failure: its CE is spent with no effect) and the end-of-turn save. Touching the head is a melee reach of 5 ft (GM)."
   }
  },

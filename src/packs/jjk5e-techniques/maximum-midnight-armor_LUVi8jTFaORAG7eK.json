@@ -19,7 +19,7 @@
    "nRKiEvk8BGn2WkHh": {
     "_id": "nRKiEvk8BGn2WkHh",
     "type": "heal",
-    "name": "Action (6+ CE)",
+    "name": "Action (6+ CE): temporary hit points",
     "sort": 0,
     "img": null,
     "activation": {
@@ -189,7 +189,7 @@
     "nRKiEvk8BGn2WkHh": 1
    },
    "automation": "partial",
-   "rev": "db52294b53",
+   "rev": "e635e67d4d",
    "automationNotes": "The card rolls the base cube's HP, plus 10 per extra CE shown as Persistence. The unarmed strike uses your chosen CE ability for its attack and damage. The GM allocates Persistence or Toughness, adjudicates their effect on armor and removes the armor when its temporary HP are gone."
   }
  },

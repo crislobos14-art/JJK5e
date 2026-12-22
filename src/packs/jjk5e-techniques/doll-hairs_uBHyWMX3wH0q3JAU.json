@@ -24,7 +24,7 @@
    "O8Nk2PrZ1n3LEdde": {
     "_id": "O8Nk2PrZ1n3LEdde",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -96,7 +96,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "6873cd2ab1"
+   "rev": "896d3c32b9"
   }
  },
  "folder": "sHDJB680OC5pd1by",

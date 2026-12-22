@@ -19,7 +19,7 @@
    "K5tMSDrkCbisKcMD": {
     "_id": "K5tMSDrkCbisKcMD",
     "type": "save",
-    "name": "Action (6+ CE)",
+    "name": "Action (6+ CE): DEX save, necrotic damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -195,7 +195,7 @@
     ]
    },
    "automation": "partial",
-   "rev": "ad74388be3",
+   "rev": "e5d071f8ab",
    "automationNotes": "Automated: after the line the user falls into Technique Burnout until the end of the next turn (innate technique features are blocked). Objects and structures take maximum damage (GM)."
   }
  },

@@ -19,7 +19,7 @@
    "PjW4MhuJXtZcWTEL": {
     "_id": "PjW4MhuJXtZcWTEL",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): CON save, 10d12 fire, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -190,7 +190,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "fa40627638",
+   "rev": "73fb407286",
    "failBy": {
     "PjW4MhuJXtZcWTEL": [
      {

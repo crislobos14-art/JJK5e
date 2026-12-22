@@ -24,7 +24,7 @@
    "QzFDMV0IXGLPeejj": {
     "_id": "QzFDMV0IXGLPeejj",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): grappled",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -60,7 +60,7 @@
    "saNRHq0C4UVYRRca": {
     "_id": "saNRHq0C4UVYRRca",
     "type": "utility",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): Vermin Techniques",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -109,7 +109,7 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "c15f2dd424"
+   "rev": "4c4adf106d"
   }
  },
  "effects": [

@@ -65,7 +65,59 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
+   },
+   "xb5DvxrbCmFE9YUx": {
+    "_id": "xb5DvxrbCmFE9YUx",
+    "type": "utility",
+    "name": "Advantage on an attack or a saving throw",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ZkhMXn7UQRW7idFw",
+      "onSave": false
+     }
+    ]
    }
   },
   "magicalBonus": 3,
@@ -85,8 +137,51 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "77ebfd6640"
+   "rev": "037752fdf3",
+   "automation": "automated",
+   "automationNotes": "Use it before the roll: it ends with your next attack or save. Proficiency bonus uses per long rest."
   }
  },
- "_key": "!items!3FJJtpPZUyrZ2uP5"
+ "_key": "!items!3FJJtpPZUyrZ2uP5",
+ "effects": [
+  {
+   "_id": "ZkhMXn7UQRW7idFw",
+   "name": "Fuko: advantage on the next attack or save",
+   "img": "modules/jjk5e/icons/items/fuko.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.advantage.save.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack",
+      "isSave"
+     ]
+    }
+   },
+   "_key": "!items.effects!3FJJtpPZUyrZ2uP5.ZkhMXn7UQRW7idFw"
+  }
+ ]
 }

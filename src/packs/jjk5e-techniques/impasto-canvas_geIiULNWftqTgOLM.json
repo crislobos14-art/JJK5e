@@ -88,7 +88,7 @@
    },
    "U2P7BTV8Ey6KHkeh": {
     "_id": "U2P7BTV8Ey6KHkeh",
-    "type": "utility",
+    "type": "summon",
     "name": "Ink Shikigami: Ink Wolves (1 CE each)",
     "sort": 0,
     "img": null,
@@ -111,16 +111,50 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "value": "60",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
-    "effects": []
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "dRvzdrdSjjVruW7f",
+      "count": "@scaling",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Ink Wolf",
+      "types": [],
+      "uuid": "Actor.szxmpv9bMRmMmL6G"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "QPLJl0OXoy9LFcOr": {
     "_id": "QPLJl0OXoy9LFcOr",
@@ -500,7 +534,7 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "63aefa48ef",
+   "rev": "85f8ec3760",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [
@@ -544,7 +578,13 @@
       "8d10"
      ]
     ]
-   }
+   },
+   "summons": {
+    "U2P7BTV8Ey6KHkeh": {
+     "name": "Ink Wolf"
+    }
+   },
+   "automationNotes": "The wolves appear anywhere inside your painting, act on your initiative and obey verbal commands."
   }
  },
  "effects": [

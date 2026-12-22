@@ -24,7 +24,7 @@
    "FuwD32PXDnCWS2LR": {
     "_id": "FuwD32PXDnCWS2LR",
     "type": "save",
-    "name": "Action",
+    "name": "Action: DEX save, piercing damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -116,7 +116,7 @@
    },
    "automationNotes": "1 CE per nail (scaling = extra nails); the cone grows 10 ft per nail and the damage 1d6 per nail.",
    "automation": "automated",
-   "rev": "af5d6e3a92",
+   "rev": "a362de5163",
    "radiusPerStep": {
     "FuwD32PXDnCWS2LR": 10
    }

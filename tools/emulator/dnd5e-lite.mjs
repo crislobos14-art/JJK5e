@@ -11,7 +11,7 @@
  *    (use recovery), toggleStatusEffect, beginConcentrating/endConcentration;
  *  - a minimal libWrapper, which Midi-QOL requires at a real table and the module uses for CE adapters.
  *
- * Not covered: sheets and advancement apps, measured templates, summoning tokens, spell slots, hit dice,
+ * Not covered: sheets and advancement apps, measured templates, placing summons with the mouse, spell slots, hit dice,
  * enchantments, Midi-QOL's own workflow. Rules follow the 2024 PHB where dnd5e 6 does.
  */
 
@@ -182,6 +182,9 @@ export function installDnd5e(env) {
       const data = this.actor?.getRollData?.() ?? {};
       data.item = { ...(this.item?.system ?? {}), level: num(this.item?.system?.level) };
       data.activity = { uses: { ...this.uses } };
+      // dnd5e's Scaling: @scaling is the number of steps counting the first, @scaling.increase the steps above it.
+      const increase = num(this.item?.flags?.dnd5e?.scaling);
+      data.scaling = { increase, value: 1 + increase, valueOf: () => 1 + increase, toString: () => String(1 + increase) };
       data.mod = num(this.actor?.system?.abilities?.[this.ability]?.mod);
       return data;
     }
@@ -214,6 +217,7 @@ export function installDnd5e(env) {
           content: usageCard(this), speaker: ChatMessage.getSpeaker({ actor: this.actor }) }, messageConfig.data ?? {}, { inplace: false }));
         Hooks.callAll("dnd5e.postCreateUsageMessage", this, results.message);
       }
+      await this._finalizeUsage?.(usageConfig, results);
       Hooks.callAll("dnd5e.postUseActivity", this, usageConfig, results);
       return results;
     }
@@ -351,9 +355,49 @@ export function installDnd5e(env) {
       Object.defineProperty(this.save.dc, "value", { get() { return saveDC(self); }, enumerable: false, configurable: true });
     }
   }
+  /** dnd5e SummonActivity: the same changes per token (AC, HP, proficiency, size, flags) and the same hooks. Needs openCanvas(). */
+  class SummonActivity extends Activity {
+    static metadata = { type: "summon" };
+    get canSummon() { return true; }
+    get availableProfiles() { return this.profiles ?? []; }
+    async _finalizeUsage(usage, results) {
+      if (!ctx.canvas?.scene || usage.create?.summons === false) return;
+      results.summoned = await this.placeSummons({ profile: usage.summons?.profile ?? this.profiles?.[0]?._id, ...usage.summons });
+    }
+    async placeSummons(options) {
+      const profile = this.profiles.find((p) => p._id === options.profile), data = this.getRollData();
+      if (Hooks.call("dnd5e.preSummon", this, profile, options) === false) return undefined;
+      const actor = await ctx.fromUuid(profile.uuid);
+      if (!actor) throw new Error(`Summon profile without an actor: ${profile.uuid}`);
+      const rollData = { ...data, summon: { ...actor.getRollData(), flags: actor.flags } }, tokens = [];
+      const value = (f) => { const v = new Roll(String(f), rollData); v.evaluateSync(); return v.total; };
+      const count = profile.count ? value(profile.count) : 1;
+      for (let i = 0; i < count; i++) {
+        const actorUpdates = { effects: [], items: [] }, tokenUpdates = {};
+        const at = actor.system.attributes;
+        actorUpdates["flags.dnd5e.summon"] = { mod: data.mod, origin: this.item.uuid, activity: this.id, profile: profile._id };
+        const fx = (id, key, mode, v) => actorUpdates.effects.push({ _id: id, name: key, changes: [{ key, mode, value: String(v), priority: 20 }] });
+        if (this.match?.proficiency) fx("dnd5eMatchProfic", "system.attributes.prof", 5, num(this.actor.system.attributes.prof));
+        if (this.bonuses?.ac && value(this.bonuses.ac)) fx("dnd5eACBonus0000", "system.attributes.ac.bonus", 2, value(this.bonuses.ac));
+        const hp = this.bonuses?.hp ? value(this.bonuses.hp) : 0;
+        if (hp) { actorUpdates["system.attributes.hp.max"] = num(at.hp.max) + hp; actorUpdates["system.attributes.hp.value"] = num(at.hp.value) + hp; }
+        const size = [...(this.creatureSizes ?? [])][0];
+        if (size) actorUpdates["system.traits.size"] = size;
+        const config = { actor, placement: { x: 1000 + 100 * i, y: 1200 }, tokenUpdates, actorUpdates };
+        if (Hooks.call("dnd5e.preSummonToken", this, profile, config, options) === false) continue;
+        const token = (await actor.getTokenDocument({ ...config.placement, ...config.tokenUpdates })).toObject();
+        token.delta = config.actorUpdates;
+        Hooks.callAll("dnd5e.summonToken", this, profile, token, options);
+        tokens.push(token);
+      }
+      const made = await ctx.canvas.scene.createEmbeddedDocuments("Token", tokens, {});
+      Hooks.callAll("dnd5e.postSummon", this, profile, made, options);
+      return made;
+    }
+  }
   const named = (type, Base = Activity) => ({ [type]: class extends Base { static metadata = { type }; } })[type];
   const classes = { attack: AttackActivity, save: SaveActivity, damage: named("damage"), heal: named("heal"), utility: named("utility"),
-    check: named("check"), summon: named("summon"), cast: named("cast"), enchant: named("enchant"), forward: named("forward"),
+    check: named("check"), summon: SummonActivity, cast: named("cast"), enchant: named("enchant"), forward: named("forward"),
     order: named("order"), transform: named("transform") };
   CONFIG().DND5E.activityTypes = Object.fromEntries(Object.entries(classes).map(([k, cls]) => [k, { documentClass: cls, label: k[0].toUpperCase() + k.slice(1) }]));
 
@@ -641,6 +685,8 @@ export function installDnd5e(env) {
       "concentration": "dnd5e.preRollConcentration", "death": "dnd5e.preRollDeathSave" }[kind];
     const cfg = { ...config, subject: actor };
     if (Hooks.call(pre, cfg, dialog, message) === false) return null;
+    // dnd5e calls each name twice, plain and with V2.
+    if (Hooks.call(`${pre}V2`, cfg, dialog, message) === false) return null;
     const roll = await d20(bonus, { ...cfg, data: actor.getRollData(), flavor });
     await toChat(roll, actor, flavor, message?.create);
     return [roll];

@@ -24,7 +24,7 @@
    "4fGoAilFJG37SiGQ": {
     "_id": "4fGoAilFJG37SiGQ",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Closed Circuit",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -63,7 +63,7 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "3b46429e84"
+   "rev": "f5d748215d"
   }
  },
  "folder": "G6JMovZa1ygvOgXz",

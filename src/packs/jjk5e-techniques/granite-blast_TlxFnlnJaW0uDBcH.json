@@ -19,7 +19,7 @@
    "GRtFwNVKyLM2wqbq": {
     "_id": "GRtFwNVKyLM2wqbq",
     "type": "attack",
-    "name": "Action (1+ CE)",
+    "name": "Action (1+ CE): attack, necrotic damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -220,7 +220,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "18380e3869",
+   "rev": "50b296d829",
    "activityFeature": {
     "awxsvgBcsMNap7x9": "Grape Choux"
    }

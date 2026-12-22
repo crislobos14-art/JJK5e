@@ -24,7 +24,7 @@
    "9kDVMwHhVoxkAnBH": {
     "_id": "9kDVMwHhVoxkAnBH",
     "type": "save",
-    "name": "Reaction",
+    "name": "Poison the creature: poison damage and DC 10 CON",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -39,13 +39,16 @@
     },
     "range": {
      "value": "5",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -55,13 +58,27 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "10"
      }
     },
     "damage": {
-     "onSave": "none",
-     "parts": []
+     "onSave": "full",
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "poison"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "@prof"
+       },
+       "scaling": {}
+      }
+     ]
     },
     "effects": [
      {
@@ -75,7 +92,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "6a46a3f2d1"
+   "rev": "62cb971eb0",
+   "automation": "automated",
+   "automationNotes": "Only a creature with an injury or below its maximum hit points can be poisoned: ignore the save otherwise."
   }
  },
  "effects": [
@@ -96,6 +115,11 @@
    "flags": {
     "jjk5e": {
      "condition": "poisoned"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
     }
    },
    "_key": "!items.effects!vewaJbNU2EcSmPJi.4caMnOrPPnHTxYFK"

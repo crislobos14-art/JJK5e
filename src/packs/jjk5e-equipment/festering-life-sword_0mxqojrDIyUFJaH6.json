@@ -67,12 +67,13 @@
      "triggeredActivityConsume": false,
      "triggeredActivityConfigure": false,
      "triggeredActivityConditionText": ""
-    }
+    },
+    "otherActivityId": "none"
    },
    "Sfs317SeiXn7Rmzx": {
     "_id": "Sfs317SeiXn7Rmzx",
     "type": "save",
-    "name": "Special",
+    "name": "On a hit: CON save or 6d10 necrotic",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -130,7 +131,9 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "3bed2d1b78"
+   "rev": "5d35dea081",
+   "automation": "automated",
+   "automationNotes": "Every hit asks for the save with your cursed energy save DC."
   }
  },
  "_key": "!items!0mxqojrDIyUFJaH6"

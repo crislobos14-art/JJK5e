@@ -24,7 +24,7 @@
    "2d71dBWNOR7QBdAg": {
     "_id": "2d71dBWNOR7QBdAg",
     "type": "save",
-    "name": "Special (3 CE)",
+    "name": "Special (3 CE): CON save",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -75,7 +75,7 @@
    "Qdo8ya8fv7uRRg6k": {
     "_id": "Qdo8ya8fv7uRRg6k",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Blazing Courage (Major Innate Technique)",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -99,7 +99,7 @@
    "9CcGcgFfjpTUGers": {
     "_id": "9CcGcgFfjpTUGers",
     "type": "damage",
-    "name": "Bonus Action (1+ CE)",
+    "name": "Bonus Action (1+ CE): fire damage",
     "sort": 200000,
     "activation": {
      "type": "bonus",
@@ -161,7 +161,7 @@
     "Qdo8ya8fv7uRRg6k": 1,
     "9CcGcgFfjpTUGers": 1
    },
-   "rev": "210ad7c00f"
+   "rev": "dd86553465"
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

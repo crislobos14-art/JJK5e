@@ -296,7 +296,13 @@
        },
        "includeBase": true,
        "parts": []
-      }
+      },
+      "effects": [
+       {
+        "_id": "5tg4PLysEcZan2gL",
+        "onSave": false
+       }
+      ]
      }
     },
     "type": {
@@ -348,7 +354,34 @@
      "denomination": "gp"
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "5tg4PLysEcZan2gL",
+     "name": "Grappled and restrained (Great Serpent)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "grappled",
+      "restrained"
+     ],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.OverTime",
+       "mode": 0,
+       "value": "turn=start, rollType=skill, saveAbility=ath|acr, saveDC=16, actionSave=dialog, label=Escape Great Serpent (Athletics or Acrobatics)",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/constrict.svg",
+     "_key": "!actors.items.effects!WoDYZcWCNnDrfqf8.DHs1inFEJAokoP0j.5tg4PLysEcZan2gL"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

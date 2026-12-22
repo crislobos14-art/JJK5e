@@ -69,8 +69,8 @@
    },
    "lcujxNIodYoHszUf": {
     "_id": "lcujxNIodYoHszUf",
-    "type": "utility",
-    "name": "Reaction",
+    "type": "attack",
+    "name": "When hit: attack with advantage (reaction)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -84,9 +84,18 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "20",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -96,16 +105,39 @@
       "onSave": false
      }
     ],
-    "useConditionText": "reaction === \"isHit\""
+    "useConditionText": "reaction === \"isHit\"",
+    "attack": {
+     "ability": "",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": true,
+     "parts": []
+    },
+    "otherActivityId": "none"
    }
   },
   "rarity": "legendary",
-  "attunement": ""
+  "attunement": "",
+  "magicalBonus": 4
  },
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "2d6b895e3b"
+   "rev": "ccefd3f891",
+   "attackAdvantage": [
+    "lcujxNIodYoHszUf"
+   ],
+   "automation": "automated",
+   "automationNotes": "The reaction attacks with advantage and knocks the creature prone on a hit. Thrown, Hiten returns to your hand."
   }
  },
  "effects": [

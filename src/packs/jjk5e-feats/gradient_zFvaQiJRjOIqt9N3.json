@@ -24,7 +24,7 @@
    "zT7Fbp86ixwt1t6A": {
     "_id": "zT7Fbp86ixwt1t6A",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): Gradient",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -122,7 +122,7 @@
     "Esoteric Art"
    ],
    "automation": "automated",
-   "rev": "dedd6d78a5"
+   "rev": "b9c4fdde79"
   }
  },
  "folder": "0WVL6in6ehAyEIQ5",

@@ -59,7 +59,8 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    }
   },
   "rarity": "uncommon",
@@ -69,8 +70,37 @@
   "jjk5e": {
    "grade": "3rd Grade",
    "fist": true,
-   "rev": "83e589613e"
+   "rev": "90024826e2",
+   "automation": "automated",
+   "automationNotes": "Strength 17 while they are equipped and attuned, unless yours is higher."
   }
  },
- "_key": "!items!UDxxuxWPamlQMi8e"
+ "_key": "!items!UDxxuxWPamlQMi8e",
+ "effects": [
+  {
+   "_id": "a6k3ufHkxY4BXYDx",
+   "name": "Gauntlets of Oni Power: Strength 17",
+   "img": "modules/jjk5e/icons/items/gauntlets-of-oni-power.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.abilities.str.value",
+     "mode": 4,
+     "value": "17",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!UDxxuxWPamlQMi8e.a6k3ufHkxY4BXYDx"
+  }
+ ]
 }

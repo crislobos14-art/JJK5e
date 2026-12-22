@@ -24,7 +24,7 @@
    "43Ojh7ndxiT7qinl": {
     "_id": "43Ojh7ndxiT7qinl",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Tavern Brawler",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -73,7 +73,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "67e882aac0"
+   "rev": "dd5b2e1629"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

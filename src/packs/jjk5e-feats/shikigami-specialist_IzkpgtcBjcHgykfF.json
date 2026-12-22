@@ -24,7 +24,7 @@
    "zGvMLQ7kf2bxQ60b": {
     "_id": "zGvMLQ7kf2bxQ60b",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Shikigami Specialist",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -53,7 +53,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "0fc53680e3",
+   "rev": "ec914eb439",
    "automation": "manual",
    "automationNotes": "Choose the shikigami and spend its ability points on its sheet; commanding as a free action is resolved at the table.",
    "ruleHeader": true

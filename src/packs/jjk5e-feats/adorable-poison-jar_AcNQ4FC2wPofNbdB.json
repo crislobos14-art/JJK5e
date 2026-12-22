@@ -24,7 +24,7 @@
    "URxs6nfpFnfqcIkA": {
     "_id": "URxs6nfpFnfqcIkA",
     "type": "damage",
-    "name": "Special",
+    "name": "Special: poison damage",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -165,7 +165,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "0406908db3"
+   "rev": "101f01e60a"
   }
  },
  "folder": "xS0EmCX82T9CW9Eg",

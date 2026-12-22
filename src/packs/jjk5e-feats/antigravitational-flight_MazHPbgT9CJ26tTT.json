@@ -24,7 +24,7 @@
    "hfNIPB6hSYoaX7Yh": {
     "_id": "hfNIPB6hSYoaX7Yh",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Antigravitational Flight",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -82,7 +82,7 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "95b16f828c"
+   "rev": "65df7e512a"
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",

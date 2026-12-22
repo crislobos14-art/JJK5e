@@ -26,7 +26,7 @@
    "yIHWSLAyYIeEiqhe": {
     "_id": "yIHWSLAyYIeEiqhe",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Hit by necrotic or a technique: −4d4 damage (reaction)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -40,21 +40,73 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "reaction === \"isDamaged\""
+    "useConditionText": "reaction === \"isDamaged\"",
+    "roll": {
+     "formula": "4d4",
+     "name": "Damage reduced",
+     "prompt": false,
+     "visible": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "270b2f930d"
+   "rev": "6c5a72ea57",
+   "damageReaction": {
+    "activity": "yIHWSLAyYIeEiqhe",
+    "formula": "4d4",
+    "label": "Gradient Armor"
+   },
+   "automation": "partial",
+   "automationNotes": "Enable its effect while you wear the armor and equip the base armor. The reaction appears when you take damage: use it only against necrotic damage or a cursed technique."
   }
  },
- "_key": "!items!00svp0IVyb6hUUB9"
+ "_key": "!items!00svp0IVyb6hUUB9",
+ "effects": [
+  {
+   "_id": "Ga9TKMiG3pfiGJyg",
+   "name": "Gradient Armor: +2 AC and necrotic resistance (enable while you wear it)",
+   "img": "modules/jjk5e/icons/items/gradient-armor-of-curse-resistance.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "necrotic",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!00svp0IVyb6hUUB9.Ga9TKMiG3pfiGJyg"
+  }
+ ]
 }

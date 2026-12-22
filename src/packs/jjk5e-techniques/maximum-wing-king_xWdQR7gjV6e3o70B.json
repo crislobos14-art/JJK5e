@@ -19,7 +19,7 @@
    "OdcZP46Jv7sO5dYd": {
     "_id": "OdcZP46Jv7sO5dYd",
     "type": "utility",
-    "name": "Bonus Action (8 CE)",
+    "name": "Bonus Action (8 CE): Wing King",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -168,7 +168,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "bc560d924f"
+   "rev": "e8f284408d"
   }
  },
  "folder": "TOdSvSBhuENKcEJX",

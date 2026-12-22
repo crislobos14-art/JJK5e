@@ -19,7 +19,7 @@
    "Q10wnI3nwWfIB73w": {
     "_id": "Q10wnI3nwWfIB73w",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Quick Spender",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -87,7 +87,7 @@
    "spellFrom": "feat",
    "automationNotes": "Use any Recreation activity as a bonus action (free action at 18th).",
    "automation": "automated",
-   "rev": "50e28a5ac9"
+   "rev": "cf653aab09"
   }
  },
  "folder": "1Ch8dLVYSEvwWjZr",

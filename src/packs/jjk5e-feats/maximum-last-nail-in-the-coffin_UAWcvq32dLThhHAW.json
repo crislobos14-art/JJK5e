@@ -24,7 +24,7 @@
    "pav6nE60w7CBq3wQ": {
     "_id": "pav6nE60w7CBq3wQ",
     "type": "utility",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): Last Nail in the Coffin",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Straw Doll Technique"
    ],
-   "rev": "6121f3353e"
+   "rev": "913a7a0584"
   }
  },
  "folder": "Z9rCGnehs0OjjdOk",

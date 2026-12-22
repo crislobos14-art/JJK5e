@@ -24,7 +24,7 @@
    "UX7ZWMtZY2aIPUvy": {
     "_id": "UX7ZWMtZY2aIPUvy",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Embodiment",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -65,7 +65,7 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "0ff04736fe"
+   "rev": "ccb21a6611"
   }
  },
  "folder": "9OwEZW5sd90aZTPm",

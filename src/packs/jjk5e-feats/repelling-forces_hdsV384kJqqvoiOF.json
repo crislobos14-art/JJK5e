@@ -24,7 +24,7 @@
    "4OrVIBcE4ixwcXL0": {
     "_id": "4OrVIBcE4ixwcXL0",
     "type": "damage",
-    "name": "Bonus Action (1+ CE)",
+    "name": "Bonus Action (1+ CE): bludgeoning damage",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -91,7 +91,7 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "9f5d3da46b"
+   "rev": "adcaf2e7ad"
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

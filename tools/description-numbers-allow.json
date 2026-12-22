@@ -236,7 +236,19 @@
   "reason": "El empujón del manual es una prueba enfrentada de Atletismo contra Atletismo o Acrobacias; se resuelve como salvación de FUE o DES del objetivo. Revisado contra el manual el 2026-12-22."
  },
  "BSQjbv5lPottvmMR.rT7tfxCL5NRnfvoo.save.wis": {
-  "where": "Bouquet | Action (3 CE)",
+  "where": "Bouquet | Action (3 CE): WIS save, charmed",
   "reason": "La salvación viene de Flower Field, la técnica base que la dote aplica a una criatura. Revisado contra el manual el 2026-12-22."
+ },
+ "JTgtkz5kerB8bPLi.s1yxGwSFUCL8Lz30.ce": {
+  "where": "Tyrant Shikigami | Summon a Large Major Star (7 CE)",
+  "reason": "Suma los 6 EM de invocar un Major Star y el coste adicional de la dote (1, 2 o 4 EM). Revisado contra el manual el 2026-12-22."
+ },
+ "JTgtkz5kerB8bPLi.U7dCDoRwangASdoi.ce": {
+  "where": "Tyrant Shikigami | Summon a Huge Major Star (8 CE, 11th)",
+  "reason": "Suma los 6 EM de invocar un Major Star y el coste adicional de la dote (1, 2 o 4 EM). Revisado contra el manual el 2026-12-22."
+ },
+ "JTgtkz5kerB8bPLi.PUDr0AlANXceBj0C.ce": {
+  "where": "Tyrant Shikigami | Summon a Gargantuan Major Star (10 CE, 18th)",
+  "reason": "Suma los 6 EM de invocar un Major Star y el coste adicional de la dote (1, 2 o 4 EM). Revisado contra el manual el 2026-12-22."
  }
 }

@@ -24,7 +24,7 @@
    "2246Pp7cSYce93YC": {
     "_id": "2246Pp7cSYce93YC",
     "type": "utility",
-    "name": "Bonus Action (4 CE)",
+    "name": "Bonus Action (4 CE): Power Inversion",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -107,7 +107,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "54a96cf136",
+   "rev": "2289e68c94",
    "automationNotes": "Automated while active: damage you deal is inverted around your threshold and limit when it is applied from your chat card."
   }
  },

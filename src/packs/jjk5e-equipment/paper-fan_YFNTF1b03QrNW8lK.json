@@ -22,9 +22,9 @@
   "damage": {
    "base": {
     "number": 1,
-    "denomination": 6,
+    "denomination": 8,
     "types": [
-     "bludgeoning"
+     "slashing"
     ]
    }
   },
@@ -35,9 +35,10 @@
    "reach": 5
   },
   "properties": [
+   "def",
+   "fin",
    "lgt",
-   "mgc",
-   "def"
+   "mgc"
   ],
   "proficient": null,
   "quantity": 1,
@@ -59,12 +60,13 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "Upgg7wDfCaglC07r": {
     "_id": "Upgg7wDfCaglC07r",
-    "type": "damage",
-    "name": "Reaction (2 CE)",
+    "type": "attack",
+    "name": "Retribution (reaction, 2 CE)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -79,18 +81,22 @@
     },
     "range": {
      "value": "30",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
     },
     "damage": {
+     "includeBase": false,
      "parts": [
       {
        "number": 4,
@@ -103,17 +109,35 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "ranged",
+      "classification": "spell"
+     }
+    },
+    "otherActivityId": "none",
+    "effects": [
+     {
+      "_id": "CNsYsqra6isL5Gf9",
+      "onSave": false
+     }
+    ]
    }
   },
   "rarity": "rare",
-  "attunement": ""
+  "attunement": "",
+  "magicalBonus": 1
  },
  "flags": {
   "jjk5e": {
@@ -121,8 +145,67 @@
    "ceCosts": {
     "Upgg7wDfCaglC07r": 2
    },
-   "rev": "f8f0460355"
+   "rev": "26583575d3",
+   "automation": "automated"
   }
  },
- "_key": "!items!YFNTF1b03QrNW8lK"
+ "_key": "!items!YFNTF1b03QrNW8lK",
+ "effects": [
+  {
+   "_id": "CNsYsqra6isL5Gf9",
+   "name": "Retribution: speed 0",
+   "img": "modules/jjk5e/icons/items/paper-fan.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.swim",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.climb",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.burrow",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!YFNTF1b03QrNW8lK.CNsYsqra6isL5Gf9"
+  }
+ ]
 }

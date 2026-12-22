@@ -24,7 +24,7 @@
    "HspT4B97VzoXgETZ": {
     "_id": "HspT4B97VzoXgETZ",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Freedom",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -82,7 +82,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "1a2846cb63"
+   "rev": "17b6edc8c7"
   }
  },
  "folder": "sHDJB680OC5pd1by",

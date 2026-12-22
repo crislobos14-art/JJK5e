@@ -24,7 +24,7 @@
    "9Y5nut3bEi6LyH58": {
     "_id": "9Y5nut3bEi6LyH58",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): Basic Curtain",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -74,7 +74,7 @@
    "prereq": {
     "ceScore": 14
    },
-   "rev": "438d0810ea",
+   "rev": "214f22fd55",
    "ceSteps": {
     "9Y5nut3bEi6LyH58": 1
    },

@@ -24,7 +24,7 @@
    "wvjNTu8uZjNNy7Vj": {
     "_id": "wvjNTu8uZjNNy7Vj",
     "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "name": "Bonus Action (3 CE): Blood Crystallization",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -120,7 +120,7 @@
     "Blood Manipulation"
    ],
    "automation": "automated",
-   "rev": "7b39c8c930"
+   "rev": "ffd58badca"
   }
  },
  "folder": "nBcvifZT3OePW2PN",

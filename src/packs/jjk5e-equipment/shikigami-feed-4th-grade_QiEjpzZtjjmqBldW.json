@@ -79,7 +79,9 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "3b313d8c46"
+   "rev": "8dab8b1038",
+   "automation": "automated",
+   "automationNotes": "Put it on the sheet of the shikigami and use it there."
   }
  },
  "_key": "!items!QiEjpzZtjjmqBldW"

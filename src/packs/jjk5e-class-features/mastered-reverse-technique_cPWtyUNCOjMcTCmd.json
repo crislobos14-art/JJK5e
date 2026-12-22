@@ -24,7 +24,7 @@
    "feXedzM9Gg6Y2djY": {
     "_id": "feXedzM9Gg6Y2djY",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Mastered Reverse Technique",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -108,7 +108,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "c6a2aeaf94",
+   "rev": "600b875712",
    "automationNotes": "Healing pool doubled, 35 HP per CE and two free RCT uses per turn. The radiant activity takes 10 HP per CE from the pool and deals 20 per CE (the target takes it as vulnerable).",
    "automation": "automated",
    "ceCosts": {

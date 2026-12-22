@@ -24,7 +24,7 @@
    "43gAxkU856GL819t": {
     "_id": "43gAxkU856GL819t",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Beguiling Tactics",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -118,7 +118,7 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "rev": "1a6fbdda2b"
+   "rev": "fba9331876"
   }
  },
  "folder": "lYPG7qB66tA5vtjF",

@@ -37,9 +37,9 @@
    "forTechniques": [
     "Starlight Symphony"
    ],
-   "automationNotes": "Fox shikigami last until 0 HP and add your proficiency to their saves (edit the summon).",
-   "automation": "manual",
-   "rev": "0e1ee96c81"
+   "automationNotes": "The module adds your proficiency bonus to the saves of the foxes you summon. Ignore the 24-hour limit.",
+   "automation": "automated",
+   "rev": "90b1c0a549"
   }
  },
  "folder": "W3c86qCvNyFi2g3Q",

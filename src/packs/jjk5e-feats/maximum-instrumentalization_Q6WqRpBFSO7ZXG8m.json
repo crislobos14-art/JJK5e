@@ -24,7 +24,7 @@
    "sbWFhy3jzZunCQjG": {
     "_id": "sbWFhy3jzZunCQjG",
     "type": "save",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): DEX save, 10d10 necrotic, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -169,7 +169,7 @@
     "Regalia"
    ],
    "automation": "automated",
-   "rev": "086218e2b5",
+   "rev": "4aa61c9a8a",
    "soulDamage": [
     "sbWFhy3jzZunCQjG"
    ],

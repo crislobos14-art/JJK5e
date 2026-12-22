@@ -19,7 +19,7 @@
    "crsVEjXnAjWFoEnP": {
     "_id": "crsVEjXnAjWFoEnP",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Forbidden Zone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -158,7 +158,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d14554cf83",
+   "rev": "3f16bdad88",
    "activityComponents": {
     "crsVEjXnAjWFoEnP": {
      "properties": [

@@ -24,7 +24,7 @@
    "4l6CkELEGQKliwOB": {
     "_id": "4l6CkELEGQKliwOB",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Musical Climax",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -65,7 +65,7 @@
    ],
    "automationNotes": "Each action spent playing adds 2 damage dice to the released Sound Blast/Wave (reaction); ignores resistance.",
    "automation": "automated",
-   "rev": "fdc9c0cef2"
+   "rev": "980d8874e4"
   }
  },
  "folder": "68qyxNdSSfIl8CWR",

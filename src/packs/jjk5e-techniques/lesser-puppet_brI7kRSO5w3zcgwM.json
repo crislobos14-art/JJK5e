@@ -18,7 +18,7 @@
   "activities": {
    "ONuQCDWThGyf0Zjw": {
     "_id": "ONuQCDWThGyf0Zjw",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon Lesser Puppet (3 CE)",
     "sort": 0,
     "activation": {
@@ -40,15 +40,85 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "@details.level * (@summon.flags.jjk5e.puppetDie / 2 + 1 + @summon.abilities.con.mod) - 1",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "TrXeyvqe84cd6yfP",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Wooden Puppet",
+      "types": [],
+      "uuid": "Actor.SAgGWJARBH2Kvk5B"
+     },
+     {
+      "_id": "uSEhQNhgZcHNVopF",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Stone Puppet",
+      "types": [],
+      "uuid": "Actor.hHrMG8LLPTMGfxE6"
+     },
+     {
+      "_id": "b2QTEHKZMUKN5gXB",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Iron Puppet",
+      "types": [],
+      "uuid": "Actor.DjUa6BNVrfgfyeBf"
+     },
+     {
+      "_id": "Q6ubDSjVQzxoGVf2",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Modern Metal Puppet",
+      "types": [],
+      "uuid": "Actor.dC4c5ohophg9kFt5"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -92,9 +162,15 @@
    "technique": "Puppet Manipulation",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Puppet traits: 2 Minor + 2 Lesser. Drag its actor onto the scene.",
+   "automationNotes": "Choose the material on use. On the puppet's sheet, distribute your CE modifier in points among Strength, Dexterity and Constitution and enable its 2 Minor and 2 Lesser traits. It acts with your bonus action and reacts with your reaction.",
    "automation": "partial",
-   "rev": "5c316a6103"
+   "rev": "730b39d88f",
+   "summons": {
+    "ONuQCDWThGyf0Zjw": {
+     "name": "Wooden Puppet",
+     "count": 1
+    }
+   }
   }
  },
  "folder": "OLsap1LLdAsbuhbG",

@@ -1,0 +1,653 @@
+{
+ "_id": "mEnZVsbuhvzqGQaw",
+ "name": "Kitsune",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 2,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 16,
+    "proficient": 1
+   },
+   "con": {
+    "value": 12,
+    "proficient": 0
+   },
+   "int": {
+    "value": 9,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 16,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 10,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 13
+   },
+   "hp": {
+    "value": 5,
+    "max": 5,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 40,
+    "climb": 20,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {},
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.25,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Kitsune</em> — Kitsune Creation. Armor Class 13 + your proficiency bonus; hit points 5 + your level. It lasts 24 hours.</p>"
+   }
+  },
+  "traits": {
+   "size": "sm",
+   "dr": {
+    "value": [
+     "poison"
+    ]
+   },
+   "ci": {
+    "value": [
+     "charmed"
+    ]
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "acr": {
+    "value": 1,
+    "ability": "dex"
+   },
+   "prc": {
+    "value": 1,
+    "ability": "wis"
+   },
+   "ste": {
+    "value": 1,
+    "ability": "dex"
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "eAqJho88YnMGpEp3",
+   "name": "Fog Creation",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "system": {
+    "description": {
+     "value": "<p>Kitsune sees normally in fog.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Starlight Symphony"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!mEnZVsbuhvzqGQaw.eAqJho88YnMGpEp3"
+  },
+  {
+   "_id": "UVLm9s6gXM2q6FLN",
+   "name": "Death Burst",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "system": {
+    "description": {
+     "value": "<p>When it dies it explodes. Each creature within 10 ft makes a Dexterity save: your proficiency bonus in d4 of necrotic damage, or half as much on a success. It also leaves 10 ft of fog until the end of your next turn. The manual gives no DC: the module uses your cursed energy save DC.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Starlight Symphony"
+    },
+    "activities": {
+     "MyWEaw95Dj89n68k": {
+      "_id": "MyWEaw95Dj89n68k",
+      "type": "save",
+      "name": "Death Burst",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "radius",
+        "size": "10",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "8 + @prof + @flags.jjk5e.summonerCEMod"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "(@prof)d4"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!mEnZVsbuhvzqGQaw.UVLm9s6gXM2q6FLN"
+  },
+  {
+   "_id": "PUfVQpqxvcai7SLW",
+   "name": "Cunning Action",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "system": {
+    "description": {
+     "value": "<p>On each of its turns it can Dash, Disengage or Hide as a bonus action.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Starlight Symphony"
+    },
+    "activities": {
+     "NKVDABepQv44YxSC": {
+      "_id": "NKVDABepQv44YxSC",
+      "type": "utility",
+      "name": "Dash, Disengage or Hide",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!mEnZVsbuhvzqGQaw.PUfVQpqxvcai7SLW"
+  },
+  {
+   "_id": "nM6hr429ULq8Dc36",
+   "name": "Support Shikigami",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "system": {
+    "description": {
+     "value": "<p>The Kitsune can take the Help action as a bonus action.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Starlight Symphony"
+    },
+    "activities": {
+     "yq8eRCGGFqKw3JnB": {
+      "_id": "yq8eRCGGFqKw3JnB",
+      "type": "utility",
+      "name": "Help",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!mEnZVsbuhvzqGQaw.nM6hr429ULq8Dc36"
+  },
+  {
+   "_id": "aebi9HrhdeGGV7Nk",
+   "name": "Enduring Shikigami",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "system": {
+    "description": {
+     "value": "<p>If its user has this feat it has no time limit and adds your proficiency bonus to every save. The module applies the saves when it is summoned.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Starlight Symphony"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "escR8t4fpvnMUd4v",
+     "name": "Enduring Shikigami: +proficiency to saves",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.abilities.str.save.roll.bonus",
+       "mode": 2,
+       "value": "+@prof",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.con.save.roll.bonus",
+       "mode": 2,
+       "value": "+@prof",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.int.save.roll.bonus",
+       "mode": 2,
+       "value": "+@prof",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.wis.save.roll.bonus",
+       "mode": 2,
+       "value": "+@prof",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.cha.save.roll.bonus",
+       "mode": 2,
+       "value": "+@prof",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {
+       "whenSummoner": "enduring"
+      }
+     },
+     "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+     "_key": "!actors.items.effects!mEnZVsbuhvzqGQaw.aebi9HrhdeGGV7Nk.escR8t4fpvnMUd4v"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!mEnZVsbuhvzqGQaw.aebi9HrhdeGGV7Nk"
+  },
+  {
+   "_id": "EXy8E3DBwqZr3s7t",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+   "system": {
+    "description": {
+     "value": "<p></p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Starlight Symphony"
+    },
+    "activities": {
+     "obxUKPERpWKeVncQ": {
+      "_id": "obxUKPERpWKeVncQ",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "1d4 + 3 + @prof"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!mEnZVsbuhvzqGQaw.EXy8E3DBwqZr3s7t"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Kitsune",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/starlight-symphony.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true,
+   "summonerFeats": {
+    "enduring": 0
+   },
+   "summonerFeatNames": {
+    "enduring": "Enduring Shikigami"
+   }
+  }
+ },
+ "folder": null,
+ "_key": "!actors!mEnZVsbuhvzqGQaw"
+}

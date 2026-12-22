@@ -24,7 +24,7 @@
    "ti1l9yJ2isF0L3RF": {
     "_id": "ti1l9yJ2isF0L3RF",
     "type": "utility",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): charmed",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -81,7 +81,7 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "932c90c4a7",
+   "rev": "8d3a7c76f3",
    "automationNotes": "Applies Cutie Honey's charm (WIS save at the start of each of its turns ends it) to a creature you can see, no hit or restraint needed."
   }
  },

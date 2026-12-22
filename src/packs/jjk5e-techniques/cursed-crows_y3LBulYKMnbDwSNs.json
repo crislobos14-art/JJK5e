@@ -19,7 +19,7 @@
    "9AKrMGlQ0JWWWCRg": {
     "_id": "9AKrMGlQ0JWWWCRg",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Imbue a raven (1 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -92,6 +92,76 @@
       "onSave": false
      }
     ]
+   },
+   "YmBwxzL6q9QaRkr7": {
+    "_id": "YmBwxzL6q9QaRkr7",
+    "type": "summon",
+    "name": "Place one of your crows on the map (no cost)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "JBcWo5Z8WJKABYAe",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Cursed Crow",
+      "types": [],
+      "uuid": "Actor.2AmohV6vZDtB5mAd"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -135,9 +205,15 @@
    "technique": "Black Bird Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Crow count is tracked by the player (you start with 3).",
+   "automationNotes": "Crow count is tracked by the player (you start with 3). Placing a crow does not create a new one.",
    "automation": "partial",
-   "rev": "c541edb634"
+   "rev": "a9b8a7e920",
+   "summons": {
+    "YmBwxzL6q9QaRkr7": {
+     "name": "Cursed Crow",
+     "count": 1
+    }
+   }
   }
  },
  "effects": [

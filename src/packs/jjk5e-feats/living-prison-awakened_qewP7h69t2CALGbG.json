@@ -24,7 +24,7 @@
    "a4vIFvbKAFdBYJbF": {
     "_id": "a4vIFvbKAFdBYJbF",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Living Prison (Awakened)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -56,7 +56,7 @@
    "prereq": {
     "level": 14
    },
-   "rev": "1f87223ff3"
+   "rev": "c4a974e066"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

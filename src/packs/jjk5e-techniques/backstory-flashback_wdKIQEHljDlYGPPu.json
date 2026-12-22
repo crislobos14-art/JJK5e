@@ -24,7 +24,7 @@
    "1irvq4NUXJqrRk2p": {
     "_id": "1irvq4NUXJqrRk2p",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Backstory Flashback",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -76,7 +76,7 @@
    },
    "automationNotes": "See its past: 1 week per second marked.",
    "automation": "automated",
-   "rev": "3e731b6b9d"
+   "rev": "b59e4d51d7"
   }
  },
  "folder": "sHDJB680OC5pd1by",

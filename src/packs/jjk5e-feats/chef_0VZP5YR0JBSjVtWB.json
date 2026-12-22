@@ -24,7 +24,7 @@
    "3Oo9z7wg2UUR8fL8": {
     "_id": "3Oo9z7wg2UUR8fL8",
     "type": "heal",
-    "name": "Bonus Action",
+    "name": "Bonus Action: temporary hit points",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -156,7 +156,7 @@
  "flags": {
   "jjk5e": {
    "automation": "automated",
-   "rev": "a9976074ce"
+   "rev": "b342af7d6e"
   }
  },
  "folder": "EtgHYidIGv42ylfo",

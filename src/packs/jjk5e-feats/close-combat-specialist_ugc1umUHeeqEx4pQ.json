@@ -24,7 +24,7 @@
    "vAxZSiVj1XXHJslT": {
     "_id": "vAxZSiVj1XXHJslT",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Close Combat Specialist",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -69,7 +69,7 @@
    "forTechniques": [
     "Dark Claw"
    ],
-   "rev": "559a0b9bbc"
+   "rev": "f92dae15f1"
   }
  },
  "folder": "zt8ujvT8aBbmfDqZ",

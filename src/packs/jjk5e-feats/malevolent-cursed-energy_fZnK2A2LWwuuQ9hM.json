@@ -89,12 +89,17 @@
    "prereq": {
     "ceScore": 20
    },
-   "rev": "9e0789ad3f",
+   "rev": "1519829b1f",
    "chooseEffects": {
     "Qow7wShO8KXFuFPm": {}
    },
    "automation": "partial",
-   "automationNotes": "Choose the detriment on use. The creature repeats the Wisdom save at the end of its turns. The GM applies the disadvantage on saves against you, the advantage or disadvantage by level or CR and the 24-hour immunity."
+   "automationNotes": "Choose the detriment on use. The advantage or disadvantage by level or CR, the disadvantage on saves against you and the repeated save at the end of its turns are automatic. The GM applies the 24-hour immunity.",
+   "saveByLevel": {
+    "Qow7wShO8KXFuFPm": {
+     "below": 3
+    }
+   }
   }
  },
  "effects": [
@@ -122,7 +127,8 @@
    ],
    "flags": {
     "jjk5e": {
-     "condition": "frightened"
+     "condition": "frightened",
+     "saveVersus": "origin"
     }
    },
    "_key": "!items.effects!fZnK2A2LWwuuQ9hM.qMl3cyWISxSXKgRU"

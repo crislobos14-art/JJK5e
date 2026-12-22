@@ -140,7 +140,31 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "9dEzFzHknvSeAWDn",
+     "name": "Keen Hearing and Smell",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.skills.prc.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/keen-hearing-and-smell.svg",
+     "_key": "!actors.items.effects!WnMpN5dDtG00cBTw.XukPExMKDhRdfJHp.9dEzFzHknvSeAWDn"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -159,7 +183,65 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "nST58fHC8nX6bxyj": {
+      "_id": "nST58fHC8nX6bxyj",
+      "type": "save",
+      "name": "After 20 ft in a line and a claw hit: STR save or prone",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "igbLHWdijMK8JdYU",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "16"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -172,7 +254,26 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "igbLHWdijMK8JdYU",
+     "name": "Prone (Mourning Tiger)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/pounce.svg",
+     "_key": "!actors.items.effects!WnMpN5dDtG00cBTw.xudujCtvuwKbmsOr.igbLHWdijMK8JdYU"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -191,7 +292,68 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "xE42Uw3jXveyZpRK": {
+      "_id": "xE42Uw3jXveyZpRK",
+      "type": "damage",
+      "name": "Ends its turn inside an object: 2d4 force",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 4,
+         "bonus": "",
+         "types": [
+          "force"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -539,7 +701,7 @@
      "ylXxkZFYNYBcG7gj": {
       "_id": "ylXxkZFYNYBcG7gj",
       "type": "save",
-      "name": "",
+      "name": "Mourning Roar",
       "sort": 0,
       "activation": {
        "type": "action",
@@ -587,6 +749,7 @@
       },
       "save": {
        "ability": [
+        "wis",
         "cha"
        ],
        "dc": {
@@ -615,7 +778,13 @@
          }
         }
        ]
-      }
+      },
+      "effects": [
+       {
+        "_id": "EeSodPtUBdGjqQ2Y",
+        "onSave": false
+       }
+      ]
      }
     },
     "type": {
@@ -636,7 +805,33 @@
      ]
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "EeSodPtUBdGjqQ2Y",
+     "name": "Paralyzed (Mourning Roar)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "paralyzed"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "turnEnd"
+       ]
+      }
+     },
+     "img": "modules/jjk5e/icons/items/mourning-roar-recharge-6.svg",
+     "_key": "!actors.items.effects!WnMpN5dDtG00cBTw.32tJkUkBkrRSFEXi.EeSodPtUBdGjqQ2Y"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

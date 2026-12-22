@@ -58,12 +58,13 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "MKGFquLGvOrejmKg": {
     "_id": "MKGFquLGvOrejmKg",
-    "type": "attack",
-    "name": "Special",
+    "type": "damage",
+    "name": "Once per turn, on a hit: 1d6 necrotic",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -77,24 +78,25 @@
      }
     },
     "range": {
-     "units": "spec",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "attack": {
-     "ability": "spellcasting",
-     "bonus": "",
-     "flat": false,
-     "type": {
-      "value": "ranged",
-      "classification": "spell"
-     }
-    },
     "damage": {
-     "includeBase": false,
+     "critical": {
+      "allow": true
+     },
      "parts": [
       {
        "number": 1,
@@ -113,6 +115,50 @@
       }
      ]
     }
+   },
+   "SfkzCyZgczQnE4wr": {
+    "_id": "SfkzCyZgczQnE4wr",
+    "type": "utility",
+    "name": "Critical hit: disadvantage on its attacks against you",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ihc3qbgjFWEzjD5n",
+      "onSave": false
+     }
+    ]
    }
   },
   "rarity": "rare",
@@ -122,8 +168,38 @@
   "jjk5e": {
    "grade": "2nd Grade",
    "fist": true,
-   "rev": "6cb5932934"
+   "rev": "499809b6a6",
+   "automation": "partial",
+   "automationNotes": "The Attack action gives one more attack with them: make it by hand."
   }
  },
- "_key": "!items!A9XgEe7MCjeuMkwD"
+ "_key": "!items!A9XgEe7MCjeuMkwD",
+ "effects": [
+  {
+   "_id": "ihc3qbgjFWEzjD5n",
+   "name": "Dragonfly Knuckles: disadvantage against you",
+   "img": "modules/jjk5e/icons/items/dragonfly-knuckles.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "versusOrigin": "disadvantage"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!A9XgEe7MCjeuMkwD.ihc3qbgjFWEzjD5n"
+  }
+ ]
 }

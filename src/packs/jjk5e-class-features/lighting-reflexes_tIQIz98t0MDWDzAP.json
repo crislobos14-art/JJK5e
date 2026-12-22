@@ -24,7 +24,7 @@
    "rYItz1ipvPTvbNC5": {
     "_id": "rYItz1ipvPTvbNC5",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Lighting Reflexes",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -63,7 +63,7 @@
    },
    "bodyCost": 2,
    "bodyCategory": "dex",
-   "rev": "8f94b28f83",
+   "rev": "e725a4ba74",
    "automation": "automated"
   }
  },

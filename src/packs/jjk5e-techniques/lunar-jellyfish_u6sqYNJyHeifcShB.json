@@ -18,7 +18,7 @@
   "activities": {
    "dq2jkz88K1ENjer5": {
     "_id": "dq2jkz88K1ENjer5",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon Moon Dregs (5 CE)",
     "sort": 0,
     "activation": {
@@ -35,24 +35,64 @@
      "spellSlot": false
     },
     "range": {
-     "units": "self",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "value": "8",
      "units": "hour",
+     "concentration": false,
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "10 * (@details.level - 1)",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "tKuYeQea2aSbiPBX",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Moon Dregs",
+      "types": [],
+      "uuid": "Actor.eQbzLZSUmq99g2N6"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "6EhaTiNh5i430gxE": {
     "_id": "6EhaTiNh5i430gxE",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon Moon Dregs (free, 1 per long rest)",
     "activation": {
-     "type": "special",
+     "type": "action",
+     "value": 1,
      "condition": "",
      "override": true
     },
@@ -72,8 +112,54 @@
     "duration": {
      "value": "8",
      "units": "hour",
+     "concentration": false,
      "override": true
-    }
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "10 * (@details.level - 1)",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "XavrLf8MBtpirepe",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Moon Dregs",
+      "types": [],
+      "uuid": "Actor.eQbzLZSUmq99g2N6"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "lbjhKTFXWzgbE8FW": {
     "_id": "lbjhKTFXWzgbE8FW",
@@ -161,9 +247,27 @@
    "technique": "Moon Dregs",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Drag the Moon Dregs actor; it Dodges unless commanded (bonus action). Destroyed: 1 minute before resummoning.",
+   "automationNotes": "Summons the Moon Dregs of the manual with your proficiency bonus and 10 hit points per level. It Dodges unless commanded with a bonus action. Resizing it changes the size on its sheet by hand. Destroyed: 1 minute before resummoning.",
    "automation": "partial",
-   "rev": "46532e7fe6"
+   "rev": "5c113c22f2",
+   "summons": {
+    "dq2jkz88K1ENjer5": {
+     "name": "Moon Dregs",
+     "count": 1
+    },
+    "6EhaTiNh5i430gxE": {
+     "name": "Moon Dregs",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "dq2jkz88K1ENjer5": {
+     "limit": 1
+    },
+    "6EhaTiNh5i430gxE": {
+     "limit": 1
+    }
+   }
   }
  },
  "folder": "z6mgJlgIkKDRJURh",

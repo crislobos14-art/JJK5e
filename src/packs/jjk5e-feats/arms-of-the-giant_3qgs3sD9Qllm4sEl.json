@@ -24,7 +24,7 @@
    "loc8Fm68hVKXOWHj": {
     "_id": "loc8Fm68hVKXOWHj",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Arms of the Giant",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -118,7 +118,7 @@
    "forTechniques": [
     "Earth Manipulation"
    ],
-   "rev": "65e394115f",
+   "rev": "36882cdc7a",
    "automation": "partial",
    "automationNotes": "No concentration for Stone Arms; 1 CE each turn keeps the hands. The halved speed ends after 1 minute: remove it earlier if the creature regains hit points. The Bigby's Hand options are resolved at the table."
   }

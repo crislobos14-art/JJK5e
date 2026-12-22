@@ -24,7 +24,7 @@
    "m1pKmeD0oIONFdGZ": {
     "_id": "m1pKmeD0oIONFdGZ",
     "type": "save",
-    "name": "Special",
+    "name": "Special: CON save, 2d6 poison, poisoned",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -99,9 +99,9 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "automationNotes": "Fangs: AC 15 + prof and +2d4 poison on a hit (edit the shikigami).",
-   "automation": "partial",
-   "rev": "f1360072ee"
+   "automationNotes": "The module gives summoned Fangs +2 AC and 2d4 more poison damage. The save is for the Fang you wield as a weapon.",
+   "automation": "automated",
+   "rev": "33aca1dee7"
   }
  },
  "effects": [

@@ -24,7 +24,7 @@
    "gCstaBNOw05DrClZ": {
     "_id": "gCstaBNOw05DrClZ",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Reverse Technique Prodigy",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -60,7 +60,7 @@
      ]
     ]
    },
-   "rev": "ab507bb932",
+   "rev": "1c6b37132c",
    "automationNotes": "Heal Myself with RCT and the healing pool's Heal use one free RCT use per turn before the bonus action. Target a creature to heal it by touch.",
    "automation": "automated"
   }

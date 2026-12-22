@@ -33,13 +33,14 @@
   "activities": {
    "Fq4ht9Tnu6EiFROE": {
     "_id": "Fq4ht9Tnu6EiFROE",
-    "type": "utility",
-    "name": "Action (3 CE)",
+    "type": "summon",
+    "name": "Summon your companion (3 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
      "value": 1,
-     "condition": ""
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -48,26 +49,63 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "30",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "override": true,
+     "prompt": false
+    },
     "duration": {
      "units": "inst"
     },
-    "effects": [
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "5 * @classes.shikigami-user.levels",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
      {
-      "_id": "noGPctbZKT8oiCFl",
-      "onSave": false
+      "_id": "Huz2m392anUaBuoD",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Shikigami Companion",
+      "types": [],
+      "uuid": "Actor.krcsRCusxigYxYFW"
      }
-    ]
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "gU2qQeiE9L9aQNs5": {
     "_id": "gU2qQeiE9L9aQNs5",
-    "type": "utility",
-    "name": "Use (limited, no CE)",
+    "type": "summon",
+    "name": "Summon your companion (free once per long rest)",
     "activation": {
-     "type": "special",
-     "condition": ""
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [
@@ -77,7 +115,52 @@
        "value": "1"
       }
      ]
-    }
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "5 * @classes.shikigami-user.levels",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "u5DeLWRV2UBr9UqJ",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Shikigami Companion",
+      "types": [],
+      "uuid": "Actor.krcsRCusxigYxYFW"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   }
  },
@@ -86,7 +169,27 @@
    "ceCosts": {
     "Fq4ht9Tnu6EiFROE": 3
    },
-   "rev": "14d218f8bd"
+   "rev": "4930361ce6",
+   "summons": {
+    "Fq4ht9Tnu6EiFROE": {
+     "name": "Shikigami Companion",
+     "count": 1
+    },
+    "gU2qQeiE9L9aQNs5": {
+     "name": "Shikigami Companion",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "Fq4ht9Tnu6EiFROE": {
+     "limit": 1
+    },
+    "gU2qQeiE9L9aQNs5": {
+     "limit": 1
+    }
+   },
+   "automation": "automated",
+   "automationNotes": "The companion keeps its appearance if you make a personal copy with Customize Shikigami. It Dodges unless commanded with a bonus action. To summon it again while it is out, dismiss it first."
   }
  },
  "effects": [

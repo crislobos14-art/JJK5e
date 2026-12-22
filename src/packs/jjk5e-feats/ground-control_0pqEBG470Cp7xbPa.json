@@ -24,7 +24,7 @@
    "OCwqJpynM10CcBJ4": {
     "_id": "OCwqJpynM10CcBJ4",
     "type": "save",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): DEX save, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -91,7 +91,7 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "380b8a98a4"
+   "rev": "ec175d533f"
   }
  },
  "effects": [

@@ -24,7 +24,9 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "72a810418a"
+   "rev": "27bf746544",
+   "automation": "manual",
+   "automationNotes": "You see curses while you wear them."
   }
  },
  "_key": "!items!82i4odYFKjJizXzC"

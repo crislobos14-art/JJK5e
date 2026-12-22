@@ -24,7 +24,7 @@
    "NCbBrxA6yXpLpfKl": {
     "_id": "NCbBrxA6yXpLpfKl",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Cursed Lover (Dormant)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -59,7 +59,7 @@
    "prereq": {
     "level": 1
    },
-   "rev": "2ff89fc616",
+   "rev": "7737025b30",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

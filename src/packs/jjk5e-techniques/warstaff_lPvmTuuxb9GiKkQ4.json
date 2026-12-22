@@ -386,6 +386,94 @@
      }
     ],
     "useConditionText": "reaction === \"isAttacked\""
+   },
+   "3kHjqkVXKFRV5sxd": {
+    "_id": "3kHjqkVXKFRV5sxd",
+    "type": "utility",
+    "name": "Foresight 2 s: you have advantage on saves against it (1 CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "120",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "Hy27krSiE7Z2tNaW",
+      "onSave": false
+     }
+    ]
+   },
+   "k4NRn59a7soTaGx9": {
+    "_id": "k4NRn59a7soTaGx9",
+    "type": "utility",
+    "name": "Foresight 2 s: you have advantage on saves against it (1 CE, reaction)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "120",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "Hy27krSiE7Z2tNaW",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -429,14 +517,16 @@
     "goNV077dC7CKHtnH": 1,
     "U7F4yTcIZ447z471": 1,
     "eZpx6XSp6yxWOe7X": 1,
-    "h3AOjB7J7vTbtnKY": 1
+    "h3AOjB7J7vTbtnKY": 1,
+    "3kHjqkVXKFRV5sxd": 1,
+    "k4NRn59a7soTaGx9": 1
    },
    "technique": "G Warstaff",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 3 s needs a targeted creature with that many seconds from you. 2 s: advantage on saves against it; 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
+   "automationNotes": "Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 2 s / 3 s needs a targeted creature with that many seconds from you. 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
    "automation": "automated",
-   "rev": "9abc2df276"
+   "rev": "fd8e5ed210"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",
@@ -514,6 +604,32 @@
     }
    },
    "_key": "!items.effects!lPvmTuuxb9GiKkQ4.veSbMBontrTEK1Ym"
+  },
+  {
+   "_id": "Hy27krSiE7Z2tNaW",
+   "name": "Foresight (2 s)",
+   "img": "modules/jjk5e/icons/techniques/g-warstaff.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>1 s: its attacks vs you at disadvantage</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "G Warstaff",
+     "saveVersus": "bearer"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!lPvmTuuxb9GiKkQ4.Hy27krSiE7Z2tNaW"
   }
  ]
 }

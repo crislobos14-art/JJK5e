@@ -34,7 +34,7 @@
    "56K5LAfFNrfexh9D": {
     "_id": "56K5LAfFNrfexh9D",
     "type": "utility",
-    "name": "Use",
+    "name": "Mark the creature: 19–20 critical range for 1 minute",
     "activation": {
      "type": "special",
      "condition": ""
@@ -47,15 +47,127 @@
        "value": "1"
       }
      ]
-    }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "2QVVR5dhQuf3CMZ5",
+      "onSave": false
+     }
+    ]
+   },
+   "bS6kSHE2DrSakBc5": {
+    "_id": "bS6kSHE2DrSakBc5",
+    "type": "utility",
+    "name": "Critical hit on the marked creature: prone",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ZKZNhGo8irbKA3E7",
+      "onSave": false
+     }
+    ]
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "3c0ff33399"
+   "rev": "aa0a511640",
+   "automation": "partial",
+   "automationNotes": "The critical range applies to every weapon attack while the effect lasts: use it only against the creature you marked. Add one more weapon damage die by hand on each hit."
   }
  },
  "folder": "vonv3wc4YmJGEBE1",
- "_key": "!items!tMtaW7UwJwxumRv5"
+ "_key": "!items!tMtaW7UwJwxumRv5",
+ "effects": [
+  {
+   "_id": "2QVVR5dhQuf3CMZ5",
+   "name": "Bloodlust: critical on 19–20 (against the marked creature)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.dnd5e.weaponCriticalThreshold",
+     "mode": 5,
+     "value": "19",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!tMtaW7UwJwxumRv5.2QVVR5dhQuf3CMZ5"
+  },
+  {
+   "_id": "ZKZNhGo8irbKA3E7",
+   "name": "Prone (Bloodlust)",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "prone"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!tMtaW7UwJwxumRv5.ZKZNhGo8irbKA3E7"
+  }
+ ]
 }

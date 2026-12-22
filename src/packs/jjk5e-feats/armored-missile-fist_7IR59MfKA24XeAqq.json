@@ -24,7 +24,7 @@
    "5UyKWltuIsrIygmt": {
     "_id": "5UyKWltuIsrIygmt",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Armored Missile Fist",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -68,7 +68,7 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "a821699280"
+   "rev": "03fe08c97b"
   }
  },
  "effects": [

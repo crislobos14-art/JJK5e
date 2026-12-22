@@ -65,18 +65,165 @@
     "damage": {
      "includeBase": true,
      "parts": []
+    },
+    "otherActivityId": "none"
+   },
+   "APm4ceHYEtimy8Es": {
+    "_id": "APm4ceHYEtimy8Es",
+    "type": "utility",
+    "name": "Critical hit: absorb 1d4 cursed energy",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "-min(1d4, @item.uses.spent)",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     }
+   },
+   "nSeaBPbKQZk2eVVQ": {
+    "_id": "nSeaBPbKQZk2eVVQ",
+    "type": "utility",
+    "name": "Spend stored cursed energy: +1 to the attack for each (up to 3)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "amount",
+        "formula": "1"
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": true,
+      "max": "3"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "VFEKcjzQegZTaWaF",
+      "onSave": false
+     }
+    ]
    }
   },
   "magicalBonus": 2,
   "rarity": "veryRare",
-  "attunement": ""
+  "attunement": "",
+  "uses": {
+   "max": "6",
+   "spent": 6,
+   "recovery": []
+  }
  },
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "db754b40c5"
+   "rev": "55e3e7f7c5",
+   "automation": "partial",
+   "automationNotes": "Its uses are the cursed energy inside the sword (empty at first, up to 6). On a critical hit it absorbs 1d4: take the same amount from the target by hand. Once per turn spend up to 3 before an attack."
   }
  },
- "_key": "!items!LMyOmZN0EyllkS3Y"
+ "_key": "!items!LMyOmZN0EyllkS3Y",
+ "effects": [
+  {
+   "_id": "VFEKcjzQegZTaWaF",
+   "name": "Seki: bonus to the next attack",
+   "img": "modules/jjk5e/icons/items/seki.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "+JJKSCALING",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "value": "+JJKSCALING",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack"
+     ]
+    }
+   },
+   "_key": "!items.effects!LMyOmZN0EyllkS3Y.VFEKcjzQegZTaWaF"
+  }
+ ]
 }

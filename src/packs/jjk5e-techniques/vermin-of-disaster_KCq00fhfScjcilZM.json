@@ -18,7 +18,7 @@
   "activities": {
    "gPedh4LMUYgWqxzh": {
     "_id": "gPedh4LMUYgWqxzh",
-    "type": "utility",
+    "type": "summon",
     "name": "Create Insect Swarm (2 CE)",
     "sort": 0,
     "activation": {
@@ -40,15 +40,49 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "3 * @details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "NnXcYSXZpec2Saz9",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Insect Swarm",
+      "types": [],
+      "uuid": "Actor.eKEHLvWP9ZpSn69V"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -99,9 +133,20 @@
    "technique": "Disaster Vermin",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Drag the Insect Swarm actor from the compendium; one at a time; command it as a bonus action or it Dodges.",
-   "automation": "partial",
-   "rev": "e99348fa84"
+   "automationNotes": "One swarm at a time, as many as your proficiency bonus from 3rd level. Command it as a bonus action or it Dodges.",
+   "automation": "automated",
+   "rev": "fd93be9ccf",
+   "summons": {
+    "gPedh4LMUYgWqxzh": {
+     "name": "Insect Swarm",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "gPedh4LMUYgWqxzh": {
+     "limit": "max(1, @prof * floor(min(@details.level, 3) / 3))"
+    }
+   }
   }
  },
  "folder": "THumTyfrAaZo0XzQ",

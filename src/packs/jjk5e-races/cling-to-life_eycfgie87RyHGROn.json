@@ -33,8 +33,8 @@
   "activities": {
    "jcR8cxw6ebjaU3Ml": {
     "_id": "jcR8cxw6ebjaU3Ml",
-    "type": "utility",
-    "name": "Use",
+    "type": "heal",
+    "name": "Remain at 1 hit point",
     "activation": {
      "type": "special",
      "condition": ""
@@ -47,13 +47,37 @@
        "value": "1"
       }
      ]
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "1",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": false,
+      "formula": ""
+     },
+     "scaling": {}
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "9814cb26f6"
+   "rev": "3ebd8bf058",
+   "automation": "automated"
   }
  },
  "folder": "A3CBV9dvsdKk3l4V",

@@ -24,7 +24,7 @@
    "Vw8ulIM7DOVsFGQy": {
     "_id": "Vw8ulIM7DOVsFGQy",
     "type": "heal",
-    "name": "Special",
+    "name": "Special: temporary hit points",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -83,7 +83,7 @@
    "forTechniques": [
     "Black Bird Manipulation"
    ],
-   "rev": "bf7fd3c33a"
+   "rev": "698b60e9c2"
   }
  },
  "folder": "vJ6bBNDO9hiSQvl9",

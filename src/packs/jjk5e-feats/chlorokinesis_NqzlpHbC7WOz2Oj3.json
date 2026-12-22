@@ -24,7 +24,7 @@
    "R1GB4lB5WdOHB1H2": {
     "_id": "R1GB4lB5WdOHB1H2",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Chlorokinesis",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -63,7 +63,7 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "0b047fe63b"
+   "rev": "b77c6f51fd"
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",

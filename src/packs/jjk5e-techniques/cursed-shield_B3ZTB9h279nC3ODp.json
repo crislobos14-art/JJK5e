@@ -24,7 +24,7 @@
    "qWHnHecd13R6ExwJ": {
     "_id": "qWHnHecd13R6ExwJ",
     "type": "save",
-    "name": "Reaction",
+    "name": "Reaction: CON save",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -92,7 +92,7 @@
    },
    "automationNotes": "DC = 10 + half the CE spent on the incoming effect (the activity uses 10: add the rest when rolling). Success: gain that CE and negate it; failure: it hits / you fail the save. Not against Maximums, barriers or domains.",
    "automation": "partial",
-   "rev": "46b95ebcb5"
+   "rev": "6c9acde383"
   }
  },
  "folder": "sHDJB680OC5pd1by",

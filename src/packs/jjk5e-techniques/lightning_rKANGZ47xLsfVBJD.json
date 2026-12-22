@@ -19,7 +19,7 @@
    "QQS0doGNBq7dmJc8": {
     "_id": "QQS0doGNBq7dmJc8",
     "type": "attack",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): attack, lightning damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -220,7 +220,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "1b05845ca1"
+   "rev": "ef7f80afbc"
   }
  },
  "folder": "5WRl9NqkIbDZzpyp",

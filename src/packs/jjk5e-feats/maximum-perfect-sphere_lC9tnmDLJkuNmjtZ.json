@@ -24,7 +24,7 @@
    "nOA9sEDrloAdk6D4": {
     "_id": "nOA9sEDrloAdk6D4",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): DEX save, 8d12 force",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -166,7 +166,7 @@
     "Construction"
    ],
    "automation": "automated",
-   "rev": "2c7b5f6879"
+   "rev": "c2b2cd2dc3"
   }
  },
  "folder": "kyQQ2jjaJXT8blxH",

@@ -70,7 +70,7 @@
    "JZbNd4NqnBXAZ7oI": {
     "_id": "JZbNd4NqnBXAZ7oI",
     "type": "attack",
-    "name": "Action",
+    "name": "Bind with cursed energy (50 ft)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -85,13 +85,16 @@
     },
     "range": {
      "value": "50",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -108,16 +111,26 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none",
+    "effects": [
+     {
+      "_id": "ohKwwXnEd8fHy5ry",
+      "onSave": false
+     }
+    ]
    }
   },
   "rarity": "legendary",
-  "attunement": ""
+  "attunement": "",
+  "magicalBonus": 4
  },
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "85d3d36b6e"
+   "rev": "62fd546e95",
+   "automation": "automated",
+   "automationNotes": "A bound creature cannot use cursed energy until it escapes: DC 20, +1 for every 10 cursed energy it has."
   }
  },
  "_key": "!items!dhj8CjuSUL36AMbj",
@@ -141,6 +154,34 @@
     }
    },
    "_key": "!items.effects!dhj8CjuSUL36AMbj.itYpdhEurcSWiacS"
+  },
+  {
+   "_id": "ohKwwXnEd8fHy5ry",
+   "name": "Bound by the Chains of Heaven: no cursed energy",
+   "img": "modules/jjk5e/icons/items/chains-of-heaven.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, rollType=skill, saveAbility=ath|acr, saveDC=20 + floor(@jjk.ce / 10), actionSave=dialog, label=Chains of Heaven",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "Chains of Heaven",
+     "noCE": true
+    }
+   },
+   "_key": "!items.effects!dhj8CjuSUL36AMbj.ohKwwXnEd8fHy5ry"
   }
  ]
 }

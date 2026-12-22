@@ -19,7 +19,7 @@
    "HHt4hG5MQzCTafuK": {
     "_id": "HHt4hG5MQzCTafuK",
     "type": "utility",
-    "name": "Reaction (2 CE)",
+    "name": "Reaction (2 CE): Antigravity Shield",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -147,7 +147,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "894aed1ca7",
+   "rev": "4599abab1b",
    "antigravityShieldAlly": "t7LJ1kATAFwWTpMQ",
    "automationNotes": "Use the self reaction when attacked. While dodging, target another attacked creature within 5 ft with the separate reaction. Damage reduction uses the caster's CE modifier and level and excludes psychic damage. Attacks against the protected creature have disadvantage until the start of the caster's next turn."
   }

@@ -24,7 +24,7 @@
    "hEFO1wfArD3emuSQ": {
     "_id": "hEFO1wfArD3emuSQ",
     "type": "utility",
-    "name": "Bonus Action (6 CE)",
+    "name": "Bonus Action (6 CE): Inverted Field",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -74,7 +74,7 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "ca898d38f1"
+   "rev": "feb91ea94d"
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

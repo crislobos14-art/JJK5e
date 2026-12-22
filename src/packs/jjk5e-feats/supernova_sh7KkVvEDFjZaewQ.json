@@ -24,7 +24,7 @@
    "wFXXw8tjAvu2ji9m": {
     "_id": "wFXXw8tjAvu2ji9m",
     "type": "save",
-    "name": "Reaction (5 CE)",
+    "name": "Reaction (5 CE): DEX save, 8d8 piercing, prone",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -198,7 +198,7 @@
    ],
    "automationNotes": "Each orb costs 5 CE and 5 HP (up to prof orbs); use once per orb.",
    "automation": "automated",
-   "rev": "897911cd7a"
+   "rev": "00c12ad590"
   }
  },
  "effects": [

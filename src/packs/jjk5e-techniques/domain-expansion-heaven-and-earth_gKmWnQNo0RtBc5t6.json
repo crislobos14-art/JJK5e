@@ -19,7 +19,7 @@
    "gQ4rvsWTaXEAfjf5": {
     "_id": "gQ4rvsWTaXEAfjf5",
     "type": "damage",
-    "name": "Special",
+    "name": "Special: 5d10 cold",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -215,7 +215,7 @@
    "domainActivity": "hc5hx91yOCJV9Eeh",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "47b26ea3b0",
+   "rev": "ae9ed3d16b",
    "domainSign": true
   }
  },

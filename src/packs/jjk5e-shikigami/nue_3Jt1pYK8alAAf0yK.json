@@ -168,7 +168,31 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "rYXKLFyVRC8Jszqe",
+     "name": "Keen Hearing and Sight",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.skills.prc.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/keen-hearing-and-sight.svg",
+     "_key": "!actors.items.effects!3Jt1pYK8alAAf0yK.UXtXbx29HLT7kGBj.rYXKLFyVRC8Jszqe"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -187,7 +211,128 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "uBaDcw4evvYg5Let": {
+      "_id": "uBaDcw4evvYg5Let",
+      "type": "save",
+      "name": "Boosted wings (its user spends the CE): 1d8 lightning and CON save, +1 DC per CE",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "@prof"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "QDoDBS4TTVrwb3hu",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "con"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "12 + @scaling"
+       }
+      },
+      "damage": {
+       "onSave": "full",
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 8,
+         "bonus": "",
+         "types": [
+          "lightning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     },
+     "7uiYHjJUqNxRAaa8": {
+      "_id": "7uiYHjJUqNxRAaa8",
+      "type": "utility",
+      "name": "With 3 or more CE and a failed save: stunned",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "EnNnui8x2KcmfLf4",
+        "onSave": false
+       }
+      ]
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -200,7 +345,71 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "QDoDBS4TTVrwb3hu",
+     "name": "Disadvantage on STR and DEX saves (Nue)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.disadvantage.save.str",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      },
+      {
+       "key": "flags.midi-qol.disadvantage.save.dex",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      },
+      {
+       "key": "flags.midi-qol.OverTime",
+       "mode": 0,
+       "value": "turn=start, saveAbility=con, saveDC=12, label=Electrified Wings",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 10,
+      "seconds": 60
+     },
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/cursed-energy-boost.svg",
+     "_key": "!actors.items.effects!3Jt1pYK8alAAf0yK.gwNXGCSPq06Wa2PX.QDoDBS4TTVrwb3hu"
+    },
+    {
+     "_id": "EnNnui8x2KcmfLf4",
+     "name": "Stunned (Nue, 3 or more CE)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "stunned"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "turnStart"
+       ]
+      }
+     },
+     "img": "modules/jjk5e/icons/items/cursed-energy-boost.svg",
+     "_key": "!actors.items.effects!3Jt1pYK8alAAf0yK.gwNXGCSPq06Wa2PX.EnNnui8x2KcmfLf4"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -336,12 +545,13 @@
        },
        "includeBase": true,
        "parts": []
-      }
+      },
+      "otherActivityId": "kgdIky77uJ5uDVsa"
      },
      "kgdIky77uJ5uDVsa": {
       "_id": "kgdIky77uJ5uDVsa",
       "type": "save",
-      "name": "Saving Throw",
+      "name": "CON save or no reactions",
       "sort": 0,
       "activation": {
        "type": "special",
@@ -362,10 +572,17 @@
        "override": false
       },
       "range": {
-       "override": false
+       "value": "5",
+       "units": "ft",
+       "override": true
       },
       "target": {
-       "override": false,
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
        "prompt": true
       },
       "save": {
@@ -380,7 +597,13 @@
       "damage": {
        "onSave": "none",
        "parts": []
-      }
+      },
+      "effects": [
+       {
+        "_id": "US9KEfFZK6AqeHhb",
+        "onSave": false
+       }
+      ]
      }
     },
     "type": {
@@ -432,7 +655,40 @@
      "denomination": "gp"
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "US9KEfFZK6AqeHhb",
+     "name": "No reactions (Electrified Wings)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.noReactions",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {
+       "noReaction": true
+      },
+      "dae": {
+       "specialDuration": [
+        "turnStart"
+       ]
+      }
+     },
+     "img": "modules/jjk5e/icons/items/electrified-wings.svg",
+     "_key": "!actors.items.effects!3Jt1pYK8alAAf0yK.zm76Lvkd7UzONmVo.US9KEfFZK6AqeHhb"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

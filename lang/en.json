@@ -73,7 +73,8 @@
       "PendingLocked": "CE has reservations pending GM confirmation; it can be edited once they are settled.",
       "ReservedNote": "{n} reserved",
       "Upkeep": "upkeep",
-      "UpkeepEnded": "{name} ends: not enough Cursed Energy to maintain it."
+      "UpkeepEnded": "{name} ends: not enough Cursed Energy to maintain it.",
+      "MaxRaised": "maximum cursed energy raised by {n}, for good."
     },
     "Technique": {
       "Title": "Choose Innate Technique",
@@ -507,7 +508,8 @@
         "orphanToken": "Token without a summoner",
         "unrecorded": "Summon token not recorded"
       },
-      "UpkeepDeferred": "{name}: the upkeep could not be charged now; it stays out and is charged again next turn."
+      "UpkeepDeferred": "{name}: the upkeep could not be charged now; it stays out and is charged again next turn.",
+      "Proficiency": "Proficiency of the summoner"
     },
     "Panel": {
       "Open": "Open JJK panel",
@@ -629,7 +631,8 @@
       "QueuedForGM": "JJK 5e: no GM is online. {name} will be done as soon as one connects.",
       "GMQueueFull": "JJK 5e: {max} actions are already waiting for the GM.",
       "QueuedDone": "Done now that the GM is online: {name}.",
-      "QueuedFailed": "Could not be done when the GM connected: {name}. Any CE it cost was refunded."
+      "QueuedFailed": "Could not be done when the GM connected: {name}. Any CE it cost was refunded.",
+      "AllyOnly": "{name}: choose an ally, not an enemy."
     },
     "Settings": {
       "autoSpendCE": {

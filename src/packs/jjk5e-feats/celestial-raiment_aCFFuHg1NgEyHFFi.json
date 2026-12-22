@@ -24,7 +24,7 @@
    "ugMYOnC1IkP2DdE4": {
     "_id": "ugMYOnC1IkP2DdE4",
     "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "name": "Bonus Action (3 CE): Celestial Raiment",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -108,7 +108,7 @@
     "Regalia"
    ],
    "automation": "automated",
-   "rev": "f9492b92ca"
+   "rev": "a295de409c"
   }
  },
  "folder": "8Lhg7pdvWFL32xJj",

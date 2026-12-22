@@ -23,14 +23,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "601cd0fa1b"
+   "rev": "3825610dc0",
+   "automation": "automated",
+   "automationNotes": "Enable the second effect while you attack a frightened creature."
   }
  },
  "folder": "MrUJYYzCm8S5kHBr",
  "effects": [
   {
    "_id": "v4k08bCEkqB25af3",
-   "name": "Fearmonger (toggle)",
+   "name": "Fearmonger: proficiency in Intimidation",
    "img": "modules/jjk5e/icons/trait-race.svg",
    "changes": [
     {
@@ -41,15 +43,81 @@
     }
    ],
    "transfer": true,
-   "disabled": true,
+   "disabled": false,
    "duration": {},
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!items.effects!RbGmIA5NHRkkjmEp.v4k08bCEkqB25af3"
+  },
+  {
+   "_id": "Tj5UgzjzKt4Lu2mC",
+   "name": "Fearmonger: +1 to attack and damage against frightened creatures (enable it)",
+   "img": "modules/jjk5e/icons/trait-race.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.damage",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.damage",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
     "jjk5e": {
+     "technique": null,
      "auto": "toggle"
     }
    },
-   "_key": "!items.effects!RbGmIA5NHRkkjmEp.v4k08bCEkqB25af3"
+   "_key": "!items.effects!RbGmIA5NHRkkjmEp.Tj5UgzjzKt4Lu2mC"
   }
  ],
  "_key": "!items!RbGmIA5NHRkkjmEp"

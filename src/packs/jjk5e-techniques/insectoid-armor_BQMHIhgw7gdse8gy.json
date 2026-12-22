@@ -19,7 +19,7 @@
    "zDVP8kBDUxuwVc4I": {
     "_id": "zDVP8kBDUxuwVc4I",
     "type": "utility",
-    "name": "Bonus Action (10 CE)",
+    "name": "Bonus Action (10 CE): Insectoid Armor",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -100,7 +100,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "0e21b5b622",
+   "rev": "a072882752",
    "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk. The free Dash and the extra unarmed damage dice are applied by the GM."
   }
  },

@@ -19,7 +19,7 @@
    "0nxTBCkURsXi2ZOJ": {
     "_id": "0nxTBCkURsXi2ZOJ",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Angel's wings",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -101,7 +101,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6d462040e9"
+   "rev": "7d4fb02ab4"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",

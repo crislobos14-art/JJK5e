@@ -59,12 +59,13 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "W5RzpkS6kKvHkSeA": {
     "_id": "W5RzpkS6kKvHkSeA",
     "type": "attack",
-    "name": "Bonus Action",
+    "name": "Remote strike (bonus action, 100 ft)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -118,7 +119,8 @@
        }
       }
      ]
-    }
+    },
+    "otherActivityId": "none"
    }
   },
   "magicalBonus": 2,
@@ -127,7 +129,9 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "ea4ae08027"
+   "rev": "59b738fec3",
+   "automation": "partial",
+   "automationNotes": "The remote strike uses your cursed energy modifier and adds no ability modifier to the damage. The advantage against being disarmed is applied at the table."
   }
  },
  "_key": "!items!oy1VhQwXnIo5g8jX"

@@ -241,7 +241,13 @@
        },
        "includeBase": true,
        "parts": []
-      }
+      },
+      "effects": [
+       {
+        "_id": "26BnNUrSEpU57Gsv",
+        "onSave": false
+       }
+      ]
      }
     },
     "type": {
@@ -293,7 +299,34 @@
      "denomination": "gp"
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "26BnNUrSEpU57Gsv",
+     "name": "Grappled and restrained (Gama)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "grappled",
+      "restrained"
+     ],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.OverTime",
+       "mode": 0,
+       "value": "turn=start, rollType=skill, saveAbility=ath|acr, saveDC=11, actionSave=dialog, label=Escape Gama (Athletics or Acrobatics)",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/tongue.svg",
+     "_key": "!actors.items.effects!tMGu9BVVfpcFPwvD.kUtvJNJNZZocMLv4.26BnNUrSEpU57Gsv"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

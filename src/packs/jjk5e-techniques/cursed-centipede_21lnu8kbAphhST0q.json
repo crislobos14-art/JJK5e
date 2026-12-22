@@ -19,7 +19,7 @@
    "SbWpjaFLpf5qQ5YQ": {
     "_id": "SbWpjaFLpf5qQ5YQ",
     "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "name": "Centipede Shroud (3 CE)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -58,7 +58,7 @@
    "KE4lL8uxh0YyqQcB": {
     "_id": "KE4lL8uxh0YyqQcB",
     "type": "utility",
-    "name": "Bonus Action (free once per long rest)",
+    "name": "Centipede Shroud (free once per long rest)",
     "activation": {
      "type": "bonus",
      "condition": "",
@@ -94,6 +94,151 @@
       "onSave": false
      }
     ]
+   },
+   "KS4KSeWm3NqGBdGH": {
+    "_id": "KS4KSeWm3NqGBdGH",
+    "type": "summon",
+    "name": "Send the centipede out as a token (3 CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "3 * @details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "pdaeMLSq5GPcEoL2",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Cursed Centipede",
+      "types": [],
+      "uuid": "Actor.xEUMpdiXd3y833wZ"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
+   },
+   "mmeUeocioyjMqD9Y": {
+    "_id": "mmeUeocioyjMqD9Y",
+    "type": "summon",
+    "name": "Send the centipede out as a token (free once per long rest)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1"
+      }
+     ],
+     "spellSlot": false,
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "3 * @details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "YNN8w9Cj6NPmjhv8",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Cursed Centipede",
+      "types": [],
+      "uuid": "Actor.xEUMpdiXd3y833wZ"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -137,13 +282,33 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "SbWpjaFLpf5qQ5YQ": 3
+    "SbWpjaFLpf5qQ5YQ": 3,
+    "KS4KSeWm3NqGBdGH": 3
    },
    "technique": "Centipede Shroud",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "f29efc4637"
+   "automation": "partial",
+   "rev": "4f80394f96",
+   "summons": {
+    "KS4KSeWm3NqGBdGH": {
+     "name": "Cursed Centipede",
+     "count": 1
+    },
+    "mmeUeocioyjMqD9Y": {
+     "name": "Cursed Centipede",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "KS4KSeWm3NqGBdGH": {
+     "limit": 1
+    },
+    "mmeUeocioyjMqD9Y": {
+     "limit": 1
+    }
+   },
+   "automationNotes": "Choose between the shroud (effect on you) and the creature on the map. To change from one to the other, remove the effect or the token and use the option you want without paying again. Redirecting damage between both is done by hand."
   }
  },
  "folder": "CxDLBZfVDaXb8XWS",

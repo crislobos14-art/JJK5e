@@ -24,7 +24,7 @@
    "1fxW5LIOvnfrRs1h": {
     "_id": "1fxW5LIOvnfrRs1h",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save, 5d6 bludgeoning, frightened",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -119,7 +119,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "0cf2211ce5"
+   "rev": "62dd65dff9"
   }
  },
  "effects": [

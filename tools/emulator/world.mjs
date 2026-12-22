@@ -68,7 +68,7 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", m
   const prof = PROFILES[profile];
   if (!prof) throw new Error(`Unknown profile "${profile}". Use: ${Object.keys(PROFILES).join(", ")}`);
 
-  const imported = firstRun ? {} : { importedVersion: dataVersion(), lastSeenVersion: MANIFEST.version };
+  const imported = firstRun ? { creatureVersion: 0 } : { importedVersion: dataVersion(), lastSeenVersion: MANIFEST.version, creatureVersion: Infinity };
   const env = createEnv({ settings: { ...imported, ...settings }, load: false });
   const { context: ctx, game } = env;
 

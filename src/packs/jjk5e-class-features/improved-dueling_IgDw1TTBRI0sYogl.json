@@ -25,7 +25,9 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": true,
-   "rev": "cbbf1aa6ce"
+   "rev": "10e379a62a",
+   "automation": "automated",
+   "automationNotes": "Enable its effect while you fight with one melee weapon in one hand and no other."
   }
  },
  "effects": [

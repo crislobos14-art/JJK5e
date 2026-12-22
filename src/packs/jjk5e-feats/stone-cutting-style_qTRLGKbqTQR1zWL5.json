@@ -24,7 +24,7 @@
    "gXjQ5nPlPm82bOvl": {
     "_id": "gXjQ5nPlPm82bOvl",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Stone Cutting Style",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -48,7 +48,7 @@
    "nSIsTg5133ypiAhL": {
     "_id": "nSIsTg5133ypiAhL",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Stone Cutting Style",
     "sort": 100000,
     "activation": {
      "type": "bonus",
@@ -81,7 +81,7 @@
     "gXjQ5nPlPm82bOvl": 2,
     "nSIsTg5133ypiAhL": 2
    },
-   "rev": "19ad2f9451",
+   "rev": "33cfbe1050",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

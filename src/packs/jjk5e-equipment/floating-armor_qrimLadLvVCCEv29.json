@@ -26,7 +26,7 @@
    "dq2pNheReoezcT7e": {
     "_id": "dq2pNheReoezcT7e",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Jump (2 CE): triple jump distance for 1 minute",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -40,12 +40,70 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
-     "units": "inst"
-    }
+     "value": "1",
+     "units": "minute",
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "jUQmzGaxwHvseRwf",
+      "onSave": false
+     }
+    ]
+   },
+   "AGixdKZv3jnJndf4": {
+    "_id": "AGixdKZv3jnJndf4",
+    "type": "utility",
+    "name": "Levitate (4 CE, concentration, 10 minutes)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "10",
+     "units": "minute",
+     "concentration": true,
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "ATCBeisVZBR8WLBL",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -53,10 +111,63 @@
   "jjk5e": {
    "grade": "3rd Grade",
    "ceCosts": {
-    "dq2pNheReoezcT7e": 2
+    "dq2pNheReoezcT7e": 2,
+    "AGixdKZv3jnJndf4": 4
    },
-   "rev": "e8f35981cd"
+   "rev": "5a899ee3c3",
+   "automation": "partial",
+   "automationNotes": "Move up or down 20 ft when you levitate. Equip the base armor to have its Armor Class."
   }
  },
- "_key": "!items!qrimLadLvVCCEv29"
+ "_key": "!items!qrimLadLvVCCEv29",
+ "effects": [
+  {
+   "_id": "jUQmzGaxwHvseRwf",
+   "name": "Floating Armor: jump distance tripled",
+   "img": "modules/jjk5e/icons/items/floating-armor.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!qrimLadLvVCCEv29.jUQmzGaxwHvseRwf"
+  },
+  {
+   "_id": "ATCBeisVZBR8WLBL",
+   "name": "Floating Armor: levitating",
+   "img": "modules/jjk5e/icons/items/floating-armor.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.hover",
+     "mode": 5,
+     "value": "true",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!qrimLadLvVCCEv29.ATCBeisVZBR8WLBL"
+  }
+ ]
 }

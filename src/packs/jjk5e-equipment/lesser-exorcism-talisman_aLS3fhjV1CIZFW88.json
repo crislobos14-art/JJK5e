@@ -26,7 +26,7 @@
    "AUu0ilftBosiOYoe": {
     "_id": "AUu0ilftBosiOYoe",
     "type": "attack",
-    "name": "Action",
+    "name": "Slap it onto a cursed spirit",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -34,17 +34,35 @@
      "condition": ""
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
      "scaling": {
       "allowed": false
-     }
+     },
+     "spellSlot": false
     },
     "range": {
      "value": "5",
      "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -78,12 +96,20 @@
      ]
     }
    }
+  },
+  "uses": {
+   "max": "1",
+   "spent": 0,
+   "autoDestroy": true,
+   "recovery": []
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "a1a33ee6db"
+   "rev": "8aca49bfac",
+   "automation": "automated",
+   "automationNotes": "It only works against cursed spirits. Each use spends one talisman."
   }
  },
  "_key": "!items!aLS3fhjV1CIZFW88"

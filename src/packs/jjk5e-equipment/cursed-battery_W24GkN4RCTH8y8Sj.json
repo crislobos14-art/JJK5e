@@ -1,7 +1,7 @@
 {
  "_id": "W24GkN4RCTH8y8Sj",
  "name": "Cursed Battery",
- "type": "loot",
+ "type": "equipment",
  "img": "modules/jjk5e/icons/items/cursed-battery.svg",
  "folder": "pB7mLAOAtbyDQKeT",
  "system": {
@@ -19,13 +19,132 @@
   "quantity": 1,
   "attunement": "required",
   "type": {
-   "value": "gear"
+   "value": "trinket",
+   "baseItem": ""
+  },
+  "equipped": false,
+  "attuned": false,
+  "armor": {
+   "value": null,
+   "magicalBonus": null,
+   "dex": null
+  },
+  "uses": {
+   "max": "@prof + max(@abilities.wis.mod, @abilities.cha.mod)",
+   "spent": 0,
+   "recovery": []
+  },
+  "activities": {
+   "7VCL3zcYogreepXn": {
+    "_id": "7VCL3zcYogreepXn",
+    "type": "utility",
+    "name": "Store cursed energy (1 CE each, at the start of a long rest)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "-1",
+       "scaling": {
+        "mode": "amount",
+        "formula": "-1"
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, @item.uses.spent)"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "AZv3i8krePxSVHY6": {
+    "_id": "AZv3i8krePxSVHY6",
+    "type": "utility",
+    "name": "Regain the stored cursed energy",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "@item.uses.value",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "b846e3031e"
+   "rev": "17b8f04c0f",
+   "ceCosts": {
+    "7VCL3zcYogreepXn": 1
+   },
+   "ceSteps": {
+    "7VCL3zcYogreepXn": 1
+   },
+   "ceRegain": {
+    "AZv3i8krePxSVHY6": "consumed"
+   },
+   "automation": "partial",
+   "automationNotes": "A new battery comes full. Its uses are the cursed energy inside: using it gives back what it holds. Fill it at the start of a long rest; what you store does not return with that rest, so spend it again from your pool afterwards.",
+   "wiringOk": [
+    "no-recovery"
+   ]
   }
  },
  "_key": "!items!W24GkN4RCTH8y8Sj"

@@ -23,7 +23,7 @@
   "activities": {
    "atOXd8RilzAdWkxZ": {
     "_id": "atOXd8RilzAdWkxZ",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon Sun Dregs (10 CE)",
     "sort": 0,
     "activation": {
@@ -38,14 +38,56 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "override": true,
+     "prompt": false
+    },
     "duration": {
      "value": "8",
      "units": "hour",
-     "concentration": false
-    }
+     "concentration": false,
+     "override": true
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "10 * (@details.level - 1)",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "kgZ2WZAanArPesPh",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Sun Dregs",
+      "types": [],
+      "uuid": "Actor.iwLTSj4KxRXafVGh"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   }
  },
@@ -69,9 +111,20 @@
      ]
     ]
    },
-   "automationNotes": "Not alongside Moon Dregs before 18th. 2 attacks at 6th. Destroyed: 2 minutes before resummoning.",
-   "automation": "automated",
-   "rev": "d3cfa42f16"
+   "automationNotes": "Summons Sun Dregs with the stat block of Moon Dregs. Not alongside Moon Dregs before 18th level. Two attacks at 6th. Destroyed: 2 minutes before resummoning.",
+   "automation": "partial",
+   "rev": "972c7f6b94",
+   "summons": {
+    "atOXd8RilzAdWkxZ": {
+     "name": "Sun Dregs",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "atOXd8RilzAdWkxZ": {
+     "limit": 1
+    }
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",

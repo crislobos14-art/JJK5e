@@ -134,7 +134,31 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "twknN6MJZvqr6sw5",
+     "name": "Keen Hearing and Smell",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.skills.prc.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/keen-hearing-and-smell.svg",
+     "_key": "!actors.items.effects!H2btjtKNz70aUpXr.5nbeAoqHMicrdTKM.twknN6MJZvqr6sw5"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -166,7 +190,31 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "n9XSVKESpTgBGk26",
+     "name": "Pack Tactics",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.all",
+       "mode": 0,
+       "value": "findNearbyCount(fromUuidSync(tokenUuid).disposition, targetUuid, 5, {relative: false, includeIncapacitated: false}) - (computeDistance(tokenUuid, targetUuid) <= 5 ? 1 : 0) >= 1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/pack-tactics.svg",
+     "_key": "!actors.items.effects!H2btjtKNz70aUpXr.5JrSRuC54keXmHUN.n9XSVKESpTgBGk26"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -238,6 +286,64 @@
        },
        "includeBase": true,
        "parts": []
+      },
+      "otherActivityId": "q7NfymRLEN42whhh"
+     },
+     "q7NfymRLEN42whhh": {
+      "_id": "q7NfymRLEN42whhh",
+      "type": "save",
+      "name": "STR save or prone",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "kbWi3UMjKqGQjQyy",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "11"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
       }
      }
     },
@@ -290,7 +396,26 @@
      "denomination": "gp"
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "kbWi3UMjKqGQjQyy",
+     "name": "Prone (Divine Dog Totality)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/bite.svg",
+     "_key": "!actors.items.effects!H2btjtKNz70aUpXr.TIq5omfTaSksh3Un.kbWi3UMjKqGQjQyy"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

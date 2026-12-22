@@ -24,7 +24,7 @@
    "yQVvUdaDotrdZIST": {
     "_id": "yQVvUdaDotrdZIST",
     "type": "utility",
-    "name": "Bonus Action (4 CE)",
+    "name": "Bonus Action (4 CE): GG True Warstaff",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -142,7 +142,7 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "d2ea9a8518",
+   "rev": "9d64ab673b",
    "critByLevel": {
     "73MXEjLFdFJ2k2RA": [
      [

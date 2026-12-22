@@ -24,7 +24,7 @@
    "rT7tfxCL5NRnfvoo": {
     "_id": "rT7tfxCL5NRnfvoo",
     "type": "save",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): WIS save, charmed",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -94,9 +94,9 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "877f6193ab",
+   "rev": "b00872b54f",
    "automation": "partial",
-   "automationNotes": "Flower Field on one creature: charmed, attacks against it have advantage, and it repeats the Wisdom save at the start of its turn and when it takes damage. The GM applies the disadvantage on its other saves."
+   "automationNotes": "Flower Field on one creature: charmed, attacks against it have advantage, its other saves have disadvantage, and it repeats the Wisdom save at the start of its turn and when it takes damage. The table decides which of its actions would help in the battle."
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",
@@ -135,7 +135,8 @@
     "jjk5e": {
      "technique": null,
      "condition": "charmed",
-     "saveOnDamage": "wis"
+     "saveOnDamage": "wis",
+     "saveVersus": "others"
     }
    },
    "_key": "!items.effects!BSQjbv5lPottvmMR.DPzSjsCCVi6gT69c"

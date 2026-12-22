@@ -24,12 +24,13 @@
    "mPdXgB8wiil1u8EZ": {
     "_id": "mPdXgB8wiil1u8EZ",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Modification of 1 CE (Careful, Distant, Empowered, Extended, Subtle, Transmuted)",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -38,9 +39,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -48,12 +55,13 @@
    "PmI3AYJd9zTu2Bhd": {
     "_id": "PmI3AYJd9zTu2Bhd",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Heightened Technique (3 CE)",
     "sort": 100000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -62,9 +70,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -72,12 +86,13 @@
    "J74PIcGi69RvOKmH": {
     "_id": "J74PIcGi69RvOKmH",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Quickened Technique (2 CE)",
     "sort": 200000,
     "activation": {
-     "type": "bonus",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -86,22 +101,29 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
    },
    "x73JBR4iOeoOrmmH": {
     "_id": "x73JBR4iOeoOrmmH",
-    "type": "attack",
-    "name": "Action (2 CE)",
+    "type": "utility",
+    "name": "Seeking Technique (2 CE): reroll a missed attack",
     "sort": 300000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -110,26 +132,17 @@
      }
     },
     "range": {
-     "value": "5",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    },
-    "attack": {
-     "ability": "spellcasting",
-     "bonus": "",
-     "flat": false,
-     "type": {
-      "value": "ranged",
-      "classification": "spell"
-     }
-    },
-    "damage": {
-     "includeBase": true,
-     "parts": []
     }
    }
   }
@@ -142,7 +155,9 @@
     "J74PIcGi69RvOKmH": 2,
     "x73JBR4iOeoOrmmH": 2
    },
-   "rev": "7d079907b9"
+   "rev": "474570ff2c",
+   "automation": "partial",
+   "automationNotes": "Choose your modifications and use them from the creativity window. These actions only spend the CE when you resolve one by hand."
   }
  },
  "folder": "D1jub3NHW0Fbryho",

@@ -24,7 +24,7 @@
    "buhtkpQkaUgv5ZEm": {
     "_id": "buhtkpQkaUgv5ZEm",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): Calculate Scenario",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -68,7 +68,7 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "03c551fe5c"
+   "rev": "4108ca8ec5"
   }
  },
  "folder": "LY5kMspFULfnXfB0",

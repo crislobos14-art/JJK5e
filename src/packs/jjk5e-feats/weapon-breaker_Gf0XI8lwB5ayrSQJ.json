@@ -24,7 +24,7 @@
    "mO03FVBZbC4mtnDz": {
     "_id": "mO03FVBZbC4mtnDz",
     "type": "save",
-    "name": "Reaction (5 CE)",
+    "name": "Reaction (5 CE): DEX save, Weapon broken",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -95,7 +95,7 @@
     "Ratio"
    ],
    "automation": "automated",
-   "rev": "ce2709b58d"
+   "rev": "498eca9337"
   }
  },
  "folder": "b0K9kretIN46uAAM",

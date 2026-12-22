@@ -34,7 +34,7 @@
    "yFkqBrDn36650lTT": {
     "_id": "yFkqBrDn36650lTT",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reduce the damage by 1d12 + CON",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -54,19 +54,39 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "reaction === \"isDamaged\""
+    "useConditionText": "reaction === \"isDamaged\"",
+    "roll": {
+     "formula": "1d12 + @abilities.con.mod",
+     "name": "",
+     "prompt": false,
+     "visible": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "9857841baf"
+   "rev": "2bfb23a9ca",
+   "damageReaction": {
+    "activity": "yFkqBrDn36650lTT",
+    "formula": "1d12 + @abilities.con.mod",
+    "label": "Uncanny Endurance",
+    "uses": true
+   },
+   "automation": "automated",
+   "automationNotes": "The reaction appears when you take damage and gives back what it reduces."
   }
  },
  "folder": "FDVrGmw22BclKBnR",

@@ -19,7 +19,7 @@
    "8hp6SOVXqIlsCq8r": {
     "_id": "8hp6SOVXqIlsCq8r",
     "type": "save",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): CHA save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -182,7 +182,7 @@
    },
    "automationNotes": "At 6th: up to CE mod targets (scale 2 CE each).",
    "automation": "automated",
-   "rev": "287e8045fe"
+   "rev": "4f92add1bd"
   }
  },
  "folder": "8b1T5CIAvTiipny3",

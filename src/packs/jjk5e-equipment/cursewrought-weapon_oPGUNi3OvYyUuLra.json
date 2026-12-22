@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "ad63bfc3fe"
+   "rev": "3dfb31e887",
+   "automation": "manual",
+   "automationNotes": "Every hit against a construct or an object is critical: mark it in the attack roll."
   }
  },
  "_key": "!items!oPGUNi3OvYyUuLra"

@@ -24,7 +24,7 @@
    "u5U7oemdPT2z1E4M": {
     "_id": "u5U7oemdPT2z1E4M",
     "type": "utility",
-    "name": "Bonus Action (4 CE)",
+    "name": "Bonus Action (4 CE): Hollow Wicker Basket",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -62,7 +62,7 @@
    "BbUgtza9oIWhQmqr": {
     "_id": "BbUgtza9oIWhQmqr",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Hollow Wicker Basket",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -151,7 +151,7 @@
     "XOSfycPUVPyc96rl": 4
    },
    "automation": "automated",
-   "rev": "2dae0035f8"
+   "rev": "24301a39a7"
   }
  },
  "folder": "w6CtJKH5qYx1fgN4",

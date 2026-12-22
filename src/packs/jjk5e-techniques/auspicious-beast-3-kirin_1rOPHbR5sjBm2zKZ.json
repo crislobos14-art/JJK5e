@@ -19,7 +19,7 @@
    "5Zbe2Fgjfbs6ILFe": {
     "_id": "5Zbe2Fgjfbs6ILFe",
     "type": "heal",
-    "name": "Bonus Action (1+ CE)",
+    "name": "Bonus Action (1+ CE): temporary hit points, Kirin: rooted",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -118,7 +118,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "0cd3a153f7",
+   "rev": "45c45988b2",
    "automationNotes": "Gain 5 temporary HP per CE. Your speed is 0 until the start of your next turn. The GM ignores exhaustion while you still have temporary HP from this Kirin use."
   }
  },
