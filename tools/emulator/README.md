@@ -117,6 +117,26 @@ Informa de:
 
 Escribe `tools/emulator/out/audit.md` y `audit.json`.
 
+## Técnicas enteras (`kits.mjs`)
+
+`node tools/emulator/kits.mjs` juega cada técnica innata con todos sus rasgos dentro de un combate: uno por turno, dos vueltas, 12 rondas más, fin del combate y descanso largo.
+
+| Opción | Efecto |
+|---|---|
+| `--levels 1,3,6,11,18` | Niveles del personaje (por defecto, 18). Cada nivel tarda alrededor de un minuto. |
+| `--user player` | Como jugador, con el DJ conectado. |
+| `--no-midi` | Sin Midi-QOL. |
+| `--technique "Heart Catch"` | Solo esa técnica. |
+| `--buttons` | Pulsa también todos los botones de las tarjetas. |
+
+Falla con errores, efectos con valores sin resolver o EM fuera de sus límites. «Never used» lista las actividades que no hicieron nada y el aviso que dio el módulo; suelen necesitar un estado que ese orden no alcanza.
+
+Usa tres ayudas de `world.mjs` que también sirven en las pruebas:
+
+- `w.foundryExtra.openCanvas()`: escena con distancias y fichas.
+- `w.foundryExtra.autoDialogs()`: responde los diálogos con su botón principal.
+- `await w.startCombat(actor, enemigo)`: combate con `next()` y `end()`; `next()` avanza turnos, rondas y tiempo.
+
 ## Consola (`repl`)
 
 ```js

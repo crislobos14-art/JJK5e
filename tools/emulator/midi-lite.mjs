@@ -391,6 +391,10 @@ export function installMidi(env) {
   const hasUsedAction = (a) => actions(a).action;
   const hasUsedReaction = (a) => num(actions(a).reactionsUsed) >= num(actions(a).reactionsMax, 1);
   const hasUsedBonusAction = (a) => num(actions(a).bonusActionsUsed) >= num(actions(a).bonusActionsMax, 1);
+  // The "used" markers last until the actor's next turn starts (processTurnOverTime + DAE's turnStart) or the combat ends.
+  const refresh = async (a) => { if (a?.getFlag?.(FLAG, "actions")) await a.setFlag(FLAG, "actions", { ...actions(a), action: false, bonusActionsUsed: 0, bonus: false, reactionsUsed: 0, reaction: false }); };
+  ctx.Hooks.on("combatTurnChange", (combat) => refresh(combat.combatant?.actor));
+  ctx.Hooks.on("deleteCombat", async (combat) => { for (const c of combat.combatants ?? []) await refresh(c.actor); });
 
   async function applyTokenDamage(damageDetail, totalDamage, targets, item, saves, options = {}) {
     const list = [];
@@ -413,7 +417,7 @@ export function installMidi(env) {
     setActionUsed, removeActionUsed, setBonusActionUsed, removeBonusActionUsed, setReactionUsed, removeReactionUsed,
     hasUsedAction, hasUsedReaction, hasUsedBonusAction, applyTokenDamage, createEffects, asyncHooksCall, asyncHooksCallAll,
     completeActivityUse: async (activity, config = {}, dialog = {}, message = {}) => activity.use(config, dialog, message),
-    getConcentrationEffect: (actor) => [...actor.effects].find((e) => (e.statuses ?? []).includes("concentrating")),
+    getConcentrationEffect: (actor) => [...actor.effects].find((e) => [...(e.statuses ?? [])].includes("concentrating")),
     tokenForActor: (actor) => actor?.getActiveTokens?.()[0] ?? null, emulated: true };
   // Midi's world settings, read by game.settings.get("midi-qol", "ConfigSettings").
   const get = game.settings.get.bind(game.settings);

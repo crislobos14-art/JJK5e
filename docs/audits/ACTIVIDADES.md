@@ -59,7 +59,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 1f68506e48b1 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | drops | de364053de41 |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ccf952740046 |
-| New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 69021d5899fe |
+| New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 9d9865070a23 |
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | 63ed90443e30 |
 | Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | cca59ec75b94 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 3dc3bb00c326 |
@@ -73,7 +73,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Rot | 6 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 3 | drops | 875519eb1ba6 |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 778c50b58b94 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | eac25f122632 |
-| Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | f8a5b15ec70e |
+| Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 57c19c40534c |
 | Shrine | 5 | 8 | 1 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | slash | 466fa2ab7be7 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 4cdc28f0026c |
 | Solo Forbidden Zone | 5 | 8 | 1 | 2 | 0 | 2 | 0 | 6 | 0 | 1 | ring | 7bd9dfd0d906 |

@@ -1,4 +1,22 @@
 # Changelog
+## 3.25.1 - Técnicas innatas en combate
+
+Auditoría de las 81 técnicas e inversiones con su lista completa de rasgos, usados en orden dentro de un combate del emulador. Salieron fallos que no se ven al probar cada rasgo por separado.
+
+### Corregido
+- **New Shadow Style:** su Simple Domain de nivel 1 solo ponía un icono. Ahora crea la barrera real de 15 pies, gratis, con sus PG, y permite Interception.
+- **Comedian:** Deadpan no se podía usar nunca, porque Straight Man no llegaba a quien lo lanzaba. Ahora lo recibe y lo pierde al terminar la concentración.
+- **Shadow Killer:** Pass Without Trace también te afecta a ti.
+- **Blazing Courage y Cursed Cannon:** repetir Ignition, Freezing Resolve o Dessert Deluge con otra cantidad de EM sustituye el efecto anterior. Antes se sumaban.
+- **Aviso equivocado:** con Intangibility activa, el módulo decía que habías roto un voto. Ahora nombra el estado que bloquea la acción.
+
+### Para la mesa
+- En personajes ya creados hay que pulsar **Actualizar automatización** para recibir los cambios de New Shadow Style, Comedian y Shadow Killer.
+
+### Emulador
+- `tools/emulator/kits.mjs` juega cada técnica entera en combate, con fichas, diálogos y descansos.
+- El emulador devuelve las acciones de Midi-QOL al empezar el turno, aplica los efectos activos a los datos, hace pasar el tiempo y respeta los hooks previos a la creación.
+
 ## 3.25.0 - Strategist, manos de Heart Catch y yenes japoneses
 
 ### Strategist

@@ -191,9 +191,14 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "386653373d",
+   "rev": "d7760f5bda",
    "voidStepsHide": "YgXQZUcwA6N7kZuc",
-   "automationNotes": "Pass Without Trace requires concentration for up to one hour. Confirm lighting and that you took Hide before applying Void Steps invisibility. Use End Void Steps invisibility when entering bright light. The GM adjudicates vision through magical darkness and tracking."
+   "automationNotes": "Pass Without Trace requires concentration for up to one hour. Confirm lighting and that you took Hide before applying Void Steps invisibility. Use End Void Steps invisibility when entering bright light. The GM adjudicates vision through magical darkness and tracking.",
+   "selfEffects": {
+    "fGhCrm4JNr846uYP": [
+     "Ex5W8tUvIJ5ie3eG"
+    ]
+   }
   }
  },
  "effects": [

@@ -2584,7 +2584,9 @@ function registerActivityHooks() {
       return false;
     }
     if (blocked === "vow") {
-      ui.notifications.warn(t("Notify.VowBlocksUse"));
+      // The same block comes from vows and from states of the techniques themselves (Intangibility): name the state.
+      const state = actor?.effects?.find?.(e => liveWard(e) && e.flags?.jjk5e?.technique && (e.flags.jjk5e.noTechnique || e.flags.jjk5e.noCE));
+      ui.notifications.warn(state ? t("Notify.StateBlocksUse", { name: state.name }) : t("Notify.VowBlocksUse"));
       return false;
     }
     // Domain-only activities cannot be launched from an inactive or different domain item.
@@ -13905,7 +13907,9 @@ async function activateDomainProtection(actor, item, activity) {
     return setKindEffect(actor,"fallingBlossomOffense",{name:"Falling Blossom Emotion (Offense)",img:`${ICONS}/domain.svg`,
       duration,description:`<p>${t("Domain.Ward.FallingBlossomOffense")}</p>`});
   }
-  const simple=name==="Simple Domain"&&item.flags?.jjk5e?.simpleDomainBarrier===true&&cost===4;
+  // New Shadow Style (V.6, 1st level) uses the same barrier for free, as a bonus action and up to 15 ft.
+  const shadowStyle=activity.id==="7e9fHJhPwYm4YhHv"&&item.flags?.jjk5e?.technique==="New Shadow Style";
+  const simple=shadowStyle||(name==="Simple Domain"&&item.flags?.jjk5e?.simpleDomainBarrier===true&&cost===4);
   if (!simple&&(name !== "Hollow Wicker Basket" || cost !== 4)) return;
   const selected = [...(canvas?.tokens?.controlled ?? [])].filter((tk) => tk.actor?.uuid === actor.uuid);
   const tokens = actor.getActiveTokens?.() ?? [];
@@ -13916,7 +13920,7 @@ async function activateDomainProtection(actor, item, activity) {
   if(simple){
     const hp=simpleDomainHP(actor),center=tokenCenter(origin);
     if(!(hp>0))return false;
-    const radius=outputDistance(actor,10);
+    const radius=outputDistance(actor,shadowStyle?15:10);
     return setKindEffect(actor,"simpleDomainBarrier",{name:`Simple Domain (${radius} ft)`,img:`${ICONS}/domain.svg`,
       disabled:false,duration,
       description:`<p>${t("Domain.Ward.SimpleDomain",{hp})}</p>`,
@@ -23263,6 +23267,15 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
   if (other.length) effect.parent.deleteEmbeddedDocuments("ActiveEffect", other.map((e) => e.id)).catch((err) => reportError("size change", err));
 });
 
+/* ---- One activity per CE amount (Ignition 1–6 CE): using another amount replaces the effect, it never adds up ---- */
+const CE_VARIANTS = /^(Ignition|Freezing Resolve|Dessert Deluge) (?:\(\d+ CE\)|\+\d+)$/;
+Hooks.on("createActiveEffect", (effect, _options, userId) => {
+  const family = CE_VARIANTS.exec(baseName(effect))?.[1];
+  if (!family || userId !== game.user.id || effect.parent?.documentName !== "Actor") return;
+  const ids = [...effect.parent.effects].filter((e) => e.id !== effect.id && CE_VARIANTS.exec(baseName(e))?.[1] === family).map((e) => e.id);
+  if (ids.length) return effect.parent.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("CE variants", err));
+});
+
 /* ---- 3.24.2: Self-Alteration Wings (V.6): +2 AC while at least 15 feet away. Read as 15 ft of elevation. ---- */
 const WINGS_ALOFT_BUSY = new Set();
 /** Pure: does a token at this elevation (scene units) count as 15 ft away? */
@@ -25106,11 +25119,25 @@ onHook("dnd5e.postUseActivity", (activity) => {
   const data = sources.map((source) => {
     const d = source.toObject?.() ?? structuredClone(source);
     delete d._id;
+    foundry.utils.setProperty(d, `flags.${MODULE_ID}.selfEffect`, true);
     return { ...d, duration: castDuration(activity, d.duration), origin: activity.item.uuid, transfer: false, disabled: false };
   });
   Promise.resolve(stale.length ? actor.deleteEmbeddedDocuments("ActiveEffect", stale) : null)
     .then(() => actor.createEmbeddedDocuments("ActiveEffect", data))
     .catch((err) => reportError("self effects", err));
+});
+// The caster's own share of a concentration technique ends with the concentration. Casting it again also ends the old
+// one, so look a moment later whether the caster is still concentrating on it.
+Hooks.on("deleteActiveEffect", (effect, _options, userId) => {
+  if (userId !== game.user.id || effect.parent?.documentName !== "Actor" || !(effect.system?.type === "concentrating" || effect.statuses?.has?.("concentrating"))) return;
+  const actor = effect.parent, origin = effectOriginUuid(effect) ?? effect.flags?.dnd5e?.item?.uuid;
+  const item = [...(actor.items ?? [])].find((i) => origin && (i.uuid === origin || String(origin).startsWith(`${i.uuid}.Activity.`)));
+  if (!item?.flags?.[MODULE_ID]?.selfEffects) return;
+  setTimeout(() => {
+    if (concentrating237(actor, item)) return;
+    const ids = [...actor.effects].filter((e) => e.origin === item.uuid && e.flags?.[MODULE_ID]?.selfEffect).map((e) => e.id);
+    if (ids.length) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("self effects", err));
+  }, 300);
 });
 
 /* ======================================================================================================== */
