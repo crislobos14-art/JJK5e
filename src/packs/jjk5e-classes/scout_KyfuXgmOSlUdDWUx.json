@@ -214,7 +214,8 @@
       "weapon:sim",
       "weapon:mar:longsword",
       "weapon:mar:rapier",
-      "weapon:mar:shortsword"
+      "weapon:mar:shortsword",
+      "weapon:mar:handgun"
      ],
      "choices": []
     }
@@ -763,7 +764,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "2e2d9c1ac5"
+   "rev": "378fdd867b"
   }
  },
  "folder": null,

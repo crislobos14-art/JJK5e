@@ -108,8 +108,9 @@ test("The dialog chooses the creatures: Careful can protect the caster, Heighten
   assert.deepEqual({ ...(await J.chooseCreativeTargets(actor, cast, "quickened")) }, {});
 });
 
-test("V.6: the Strategist is proficient with handguns", () => {
-  const cls = docs("classes").find(d => d.name === "Strategist");
-  const grants = Object.values(cls.system.advancement).filter(a => a.type === "Trait").flatMap(a => a.configuration.grants);
-  for (const key of ["sim:dagger", "sim:dart", "sim:sling", "sim:quarterstaff", "mar:handgun"]) assert.ok(grants.includes("weapon:" + key), key);
+test("V.6: Scout, Strategist, Shikigami User and Support Specialist are proficient with handguns", () => {
+  const grants = name => Object.values(docs("classes").find(d => d.name === name).system.advancement)
+    .filter(a => a.type === "Trait").flatMap(a => a.configuration.grants);
+  for (const name of ["Scout", "Strategist", "Shikigami User", "Support Specialist"]) assert.ok(grants(name).includes("weapon:mar:handgun"), name);
+  for (const key of ["dagger", "dart", "sling", "quarterstaff"]) assert.ok(grants("Strategist").includes("weapon:sim:" + key), key);
 });

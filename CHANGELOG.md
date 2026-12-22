@@ -8,7 +8,6 @@
 - **Quickened con Midi-QOL** gasta la acción adicional y respeta si ya la usaste. **Subtle** evita el bloqueo de Midi por silencio o por no poder gesticular.
 - **Extended** alarga también el efecto aplicado desde la tarjeta sin Midi y los que crea el módulo (Flowing Red Scale, Golden Week, Storm Creation y Sunny Day).
 - **Distant** cuenta en las distancias que mide el módulo (Cursed Spirit Absorption, Rumination, Summon Dispelling, Light Fall y Antigravity Shield).
-- El Strategist es competente con pistolas (V.6).
 
 ### Heart Catch
 - **Las Love Hands son criaturas con su token.** Al crearlas aparecen dos constructos medianos con la CA y los PG de V.6, que se pueden seleccionar y atacar. Recibes una décima parte de su daño. Una mano a 0 PG desaparece y, cuando caen las dos, termina el efecto. Usarlo otra vez sustituye la pareja. Depende del ajuste de invocaciones.
@@ -18,13 +17,16 @@
 ### Idle Transfiguration
 - Long Arms alarga también Transfigure, que V.6 mide con tu alcance cuerpo a cuerpo.
 
+### Clases
+- Scout, Strategist, Shikigami User y Support Specialist son competentes con pistolas, como dice V.6.
+
 ### Yenes
 
 - **Yenes en lugar de monedas de D&D** (ajuste del mundo «Yenes japoneses en lugar de monedas de D&D», activo por defecto): las cinco monedas de dnd5e pasan a ser monedas de ¥1, ¥10 y ¥100 y billetes de ¥1.000 y ¥10.000, con sus propios iconos. Las cantidades guardadas no cambian.
 - **Con Currency Manager (DnD5e):** JJK5e pone su perfil Custom con los valores del yen (1, 10, 100, 1.000 y 10.000) y deja que ese módulo haga las conversiones. JJK5e solo cambia los nombres y los iconos. Sin Currency Manager, JJK5e hace también la conversión.
 
 ### Para la mesa
-- En personajes ya creados hay que pulsar **Actualizar automatización** para recibir los alcances nuevos. La competencia con pistolas se añade a mano en los Strategist existentes.
+- En personajes ya creados hay que pulsar **Actualizar automatización** para recibir los alcances nuevos. La competencia con pistolas se marca a mano en el arma de los personajes existentes.
 - El emulador usa copias de los objetos, como dnd5e y Midi-QOL. Antes daba por fallidos todos los lanzamientos modificados.
 - Prueba en Foundry en vivo pendiente.
 

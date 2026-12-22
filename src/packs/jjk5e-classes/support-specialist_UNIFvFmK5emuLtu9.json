@@ -151,7 +151,8 @@
       "weapon:sim:dagger",
       "weapon:sim:dart",
       "weapon:sim:sling",
-      "weapon:sim:quarterstaff"
+      "weapon:sim:quarterstaff",
+      "weapon:mar:handgun"
      ],
      "choices": []
     }
@@ -647,7 +648,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "4887917605"
+   "rev": "2ef2e8dd2e"
   }
  },
  "folder": null,
