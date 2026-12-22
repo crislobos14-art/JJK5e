@@ -135,7 +135,7 @@
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -436,7 +436,7 @@
    "spellFrom": "feat",
    "automationNotes": "Automated: each Ink use attaches one manga panel (one second), up to your proficiency bonus per creature. Foresight 1 s / 3 s needs a targeted creature with that many seconds from you. 2 s: advantage on saves against it; 4–6 s: the GM tells you its next actions. Affects up to CE mod creatures.",
    "automation": "automated",
-   "rev": "b526e2a0f7"
+   "rev": "9abc2df276"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",
@@ -472,20 +472,14 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>1 s: its attacks vs you at disadvantage</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.disadvantage.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 1
    },
    "flags": {
     "jjk5e": {
-     "technique": "G Warstaff"
+     "technique": "G Warstaff",
+     "versusOrigin": "disadvantage"
     },
     "dae": {
      "specialDuration": [
@@ -504,20 +498,14 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>3 s: you have advantage vs it</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.grants.advantage.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 1
    },
    "flags": {
     "jjk5e": {
-     "technique": "G Warstaff"
+     "technique": "G Warstaff",
+     "versusOrigin": "grantsAdvantage"
     },
     "dae": {
      "specialDuration": [

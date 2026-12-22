@@ -110,7 +110,7 @@
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -176,7 +176,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "b83bec2f78",
+   "rev": "3301432a5a",
    "automationNotes": "Bonus action (4 CE, 1 minute); 4d8 necrotic + CE mod, thrown 20/60. On a hit the target's speed is halved until the end of its next turn (does not stack)."
   }
  },

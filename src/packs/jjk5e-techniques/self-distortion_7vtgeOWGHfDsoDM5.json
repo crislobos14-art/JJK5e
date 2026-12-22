@@ -198,7 +198,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "8a4a1ea945"
+   "rev": "d10ce5a09b"
   }
  },
  "folder": "8b1T5CIAvTiipny3",
@@ -226,7 +226,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Illusive Mirage"
+     "technique": "Illusive Mirage",
+     "durationCEModRounds": true
     }
    },
    "_key": "!items.effects!7vtgeOWGHfDsoDM5.123TUae5DeH2hHa4"

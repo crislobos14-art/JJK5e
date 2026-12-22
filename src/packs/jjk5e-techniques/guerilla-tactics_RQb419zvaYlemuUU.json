@@ -19,18 +19,26 @@
    "cDZqmBgEf1AjCNHG": {
     "_id": "cDZqmBgEf1AjCNHG",
     "type": "save",
-    "name": "Instant explosion (reaction on melee hit given/received)",
+    "name": "Instant explosion: Small part (ear, nose) (2 CE + HP)",
     "sort": 0,
     "activation": {
      "type": "reaction",
      "value": 1,
-     "condition": "Pay the body part's cost; size = small here (change radius/die for others). Disadvantage unless their passive Perception beats your DC.",
+     "condition": "Reaction to receiving or hitting with a melee attack. Targets save with disadvantage unless their passive Perception beats your DC.",
      "override": true
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "max(1, @abilities.con.mod) * floor(@details.level / 2)",
+       "scaling": {}
+      }
+     ],
      "scaling": {
-      "allowed": false
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -83,7 +91,257 @@
       }
      ]
     },
-    "useConditionText": "reaction === \"isHit\""
+    "useConditionText": "reaction === \"isHit\"",
+    "effects": [
+     {
+      "_id": "GuerillaProneFx1",
+      "onSave": false
+     }
+    ]
+   },
+   "GuerillaTinyPart": {
+    "_id": "GuerillaTinyPart",
+    "type": "save",
+    "name": "Instant explosion: Tiny part (tooth, finger, hair) (1 CE + HP)",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "Reaction to receiving or hitting with a melee attack. Targets save with disadvantage unless their passive Perception beats your DC.",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "max(1, @abilities.con.mod)",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "5",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": null,
+       "denomination": 6,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(max(@abilities.wis.mod, @abilities.cha.mod))d6"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "useConditionText": "reaction === \"isHit\"",
+    "effects": []
+   },
+   "GuerillaMedPart1": {
+    "_id": "GuerillaMedPart1",
+    "type": "save",
+    "name": "Instant explosion: Medium part (hand, foot) (4 CE + HP)",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "Reaction to receiving or hitting with a melee attack. Targets save with disadvantage unless their passive Perception beats your DC.",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "max(1, @abilities.con.mod) * @details.level",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "15",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": null,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(max(@abilities.wis.mod, @abilities.cha.mod))d10"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "useConditionText": "reaction === \"isHit\"",
+    "effects": [
+     {
+      "_id": "GuerillaProneFx1",
+      "onSave": false
+     }
+    ]
+   },
+   "GuerillaLargePrt": {
+    "_id": "GuerillaLargePrt",
+    "type": "save",
+    "name": "Instant explosion: Large part (arm, leg) (6 CE + HP)",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "Reaction to receiving or hitting with a melee attack. Targets save with disadvantage unless their passive Perception beats your DC.",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "max(1, @abilities.con.mod) * @details.level",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "20",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": null,
+       "denomination": 12,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "(max(@abilities.wis.mod, @abilities.cha.mod))d12"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "useConditionText": "reaction === \"isHit\"",
+    "effects": [
+     {
+      "_id": "GuerillaProneFx1",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -125,12 +383,36 @@
    "level": 6,
    "spellFrom": "feat",
    "ceCosts": {
-    "cDZqmBgEf1AjCNHG": 2
+    "cDZqmBgEf1AjCNHG": 2,
+    "GuerillaTinyPart": 1,
+    "GuerillaMedPart1": 4,
+    "GuerillaLargePrt": 6
    },
    "automation": "automated",
-   "rev": "a60a4e611f"
+   "rev": "b15cf5215d"
   }
  },
  "folder": "g4gimERTa06iViza",
- "_key": "!items!RQb419zvaYlemuUU"
+ "_key": "!items!RQb419zvaYlemuUU",
+ "effects": [
+  {
+   "_id": "GuerillaProneFx1",
+   "name": "Prone (Guerilla Tactics)",
+   "img": "modules/jjk5e/icons/techniques/explosive-flesh.svg",
+   "statuses": [
+    "prone"
+   ],
+   "changes": [],
+   "transfer": false,
+   "disabled": false,
+   "duration": {},
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "prone"
+    }
+   },
+   "_key": "!items.effects!RQb419zvaYlemuUU.GuerillaProneFx1"
+  }
+ ]
 }

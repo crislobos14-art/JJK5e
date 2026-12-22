@@ -119,7 +119,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "22097fd198"
+   "rev": "0cf2211ce5"
   }
  },
  "effects": [
@@ -135,7 +135,7 @@
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
      "priority": 20,
-     "value": "turn=end, saveAbility=wis, saveDC=JJKORIGINDC, label=Fine Line"
+     "value": "turn=end, saveAbility=dex, saveDC=JJKORIGINDC, label=Fine Line"
     }
    ],
    "transfer": false,

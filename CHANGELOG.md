@@ -1,4 +1,41 @@
 # Changelog
+## 3.25.2 - Técnicas innatas según el manual
+
+Lectura completa de los 505 rasgos de las 81 técnicas e inversiones contra el texto de V.6, Creeps and Curses y Reversals.
+
+### Opciones que faltaban
+- **Explosive Flesh:** Guerilla Tactics permite explotar cualquiera de las cuatro partes del cuerpo, con su coste de EM y PG y el derribo. Antes solo estaba la pequeña y no cobraba PG. Living Bomb añade diente/dedo, oreja/nariz y brazo/pierna.
+- **Star Rage:** Virtual Mass Decrease también se activa como reacción. Desde 6 reducciones da Evasión, ventaja en Destreza, CA y el cambio en Fuerza. Amplía el crítico cuerpo a cuerpo.
+- **Rot:** Blood Soak tiene su golpe sin armas de 2d6 + mod. de EM de ácido.
+- **Centipede Shroud:** el segundo ciempiés del nivel 11 suma +3 CA.
+- **Fate:** Fate Control (8 EM, 1 minuto) y el ritual de una semana, que no cuesta EM, son actividades distintas.
+
+### Efectos incompletos
+- **Paralyzing Gaze:** el dominio también resta a las tiradas de ataque.
+- **Straw Doll Technique:** el dominio aplica el sello de Improved Resonance.
+- **Solo Forbidden Zone:** Hallowed Zone suma el daño de Ritual Zone al máximo de EM.
+- **Disaster Storms:** Divine Storm Sovereign incluye los efectos de Storm Creation. El bono de EM va solo al daño de relámpago o trueno contra una criatura dentro de la tormenta.
+- **Fa Jin:** la línea de Fist of Absorbing Power también da Jin negativo, que ahora resta en ataques a distancia.
+- **Illusive Mirage:** Cursed Illusion da desventaja en salvaciones de INT, SAB y CAR desde el nivel 6.
+- **Black Box:** Perfect Cube ciega a quien queda dentro, como Dark Cube.
+- **Idle Transfiguration:** el dominio y Soul Splitting Weapon reducen también los PG máximos.
+
+### Efectos que hacían de más
+- **G Warstaff y Fate:** Foresight, Storyboard Dominion y Destined Foe solo cuentan entre quien los usa y la criatura marcada. Antes toda la mesa ganaba ventaja.
+- **Cursed Transmutation:** Immutable ya no da ventaja en todas las salvaciones.
+- **Cursed Corpse Creation:** Cooperative Tactics vale para un ataque o una salvación.
+- **Duraciones:** Blurring e Inverse Ratio duran tantas rondas como tu mod. de EM.
+- **Maximum: Sacrifice, Storm Creation, Depletion Zone y Comedic Foil:** superar una salvación ya no termina el efecto.
+
+### Reglas corregidas
+- **New Shadow Style:** Interception no gasta la reacción.
+- **Heart Catch:** la salvación repetida de Fine Line es de Destreza.
+- **Tool Manipulation y Disaster Verdure:** Creature Manipulation repite la salvación al recibir daño y no cada turno. Flower Field la repite al recibir daño en vez de terminar sin más.
+- **Dark and Light y G Warstaff:** la barra de luz, la de oscuridad y el Warstaff atacan como armas cuerpo a cuerpo y usan Ataque adicional.
+
+### Para la mesa
+- En personajes ya creados hay que pulsar **Actualizar automatización**.
+
 ## 3.25.1 - Técnicas innatas en combate
 
 Auditoría de las 81 técnicas e inversiones con su lista completa de rasgos, usados en orden dentro de un combate del emulador. Salieron fallos que no se ven al probar cada rasgo por separado.

@@ -164,7 +164,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "5db1ea160b"
+   "rev": "e19943ba24"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -186,7 +186,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Ratio"
+     "technique": "Ratio",
+     "durationCEModRounds": true
     }
    },
    "_key": "!items.effects!s45MAaWvcf5xkhJH.sYdz5NIPjBoE8Qoj"

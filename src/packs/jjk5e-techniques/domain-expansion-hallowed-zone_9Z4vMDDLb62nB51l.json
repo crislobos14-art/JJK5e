@@ -162,7 +162,7 @@
    "domainActivity": "eZrJThFKGBH5rbZf",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "742299686a",
+   "rev": "662f816204",
    "domainSign": true
   }
  },
@@ -183,6 +183,18 @@
      "key": "flags.midi-qol.advantage.all",
      "mode": 0,
      "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "+ (5 * (JJKORIGINCEMOD + JJKORIGINPROF))",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.damage",
+     "mode": 2,
+     "value": "+ (5 * (JJKORIGINCEMOD + JJKORIGINPROF))",
      "priority": 20
     }
    ],

@@ -862,6 +862,18 @@ export const ACTIVITY_ES = Object.freeze({
   "Y-Axis Block (6 CE): a ranged attack misses": "Y-Axis Block (6 EM): un ataque a distancia falla",
   "You lie prone until your next turn": "Quedas derribado hasta tu siguiente turno",
   "Your body falls unconscious": "Tu cuerpo cae inconsciente",
+  "Second centipede in the shroud (3 CE): +3 AC, two bonus attacks": "Segundo ciempiés en el manto (3 EM): +3 CA, dos ataques adicionales",
+  "Instant explosion: Tiny part (tooth, finger, hair) (1 CE + HP)": "Explosión instantánea: parte Diminuta (diente, dedo, pelo) (1 EM + PG)",
+  "Instant explosion: Small part (ear, nose) (2 CE + HP)": "Explosión instantánea: parte Pequeña (oreja, nariz) (2 EM + PG)",
+  "Instant explosion: Medium part (hand, foot) (4 CE + HP)": "Explosión instantánea: parte Mediana (mano, pie) (4 EM + PG)",
+  "Instant explosion: Large part (arm, leg) (6 CE + HP)": "Explosión instantánea: parte Grande (brazo, pierna) (6 EM + PG)",
+  "Fate Control (8 CE, 1 minute)": "Control del destino (8 EM, 1 minuto)",
+  "Karmic Entanglement (1-week ritual, no CE)": "Karmic Entanglement (ritual de 1 semana, sin EM)",
+  "Blood Soak: unarmed hit (replaces the strike damage)": "Blood Soak: golpe sin armas (sustituye el daño del golpe)",
+  "Living Bomb: tooth, finger, hair (2 CE): CE save": "Bomba viviente: diente, dedo, pelo (2 EM): salvación de EM",
+  "Living Bomb: ear, nose (4 CE): CE save": "Bomba viviente: oreja, nariz (4 EM): salvación de EM",
+  "Living Bomb: arm, leg (12 CE): CE save": "Bomba viviente: brazo, pierna (12 EM): salvación de EM",
+  "Virtual Mass Decrease as a reaction (X CE)": "Virtual Mass Decrease como reacción (X EM)",
 });
 /** Spanish label of an activity name, or the name itself. */
 export const activityNameEs = (name) => (Object.hasOwn(ACTIVITY_ES, String(name ?? "")) ? ACTIVITY_ES[name] : name);

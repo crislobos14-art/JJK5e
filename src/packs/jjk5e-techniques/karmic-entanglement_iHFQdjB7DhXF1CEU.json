@@ -19,11 +19,46 @@
    "dz82WwVrCykNwCWW": {
     "_id": "dz82WwVrCykNwCWW",
     "type": "utility",
-    "name": "Karmic Entanglement (1 week ritual, 8 CE)",
+    "name": "Fate Control (8 CE, 1 minute)",
     "sort": 0,
     "activation": {
      "type": "action",
      "value": 1,
+     "condition": "3 fate points at the start of each of your turns; one gives -5 to a roll within 30 ft.",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "concentration": false,
+     "override": true
+    }
+   },
+   "KarmicEntangle01": {
+    "_id": "KarmicEntangle01",
+    "type": "utility",
+    "name": "Karmic Entanglement (1-week ritual, no CE)",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
      "condition": "Uninterrupted week; up to prof creatures (you included).",
      "override": true
     },
@@ -47,8 +82,7 @@
      "override": true
     },
     "duration": {
-     "value": "1",
-     "units": "minute",
+     "units": "perm",
      "concentration": false,
      "override": true
     }
@@ -103,8 +137,9 @@
    "technique": "Fate",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "93f87eaf91"
+   "automation": "partial",
+   "rev": "c67911f446",
+   "automationNotes": "Fate Control costs 8 CE and lasts 1 minute: count its fate points in the JJK panel and subtract 5 from the roll at the table. While it is active, double the damage dice of Strong Destiny. The entanglement itself is a one-week ritual without CE cost."
   }
  },
  "folder": "UdYh82jLla1edrDf",

@@ -28,8 +28,8 @@
     "sort": 0,
     "img": null,
     "activation": {
-     "type": "reaction",
-     "value": 1,
+     "type": "special",
+     "value": null,
      "condition": "",
      "override": true
     },
@@ -176,7 +176,7 @@
    },
    "automationNotes": "Once per round per creature. Die shown as d8: use your weapon's.",
    "automation": "partial",
-   "rev": "33cfd2d89a",
+   "rev": "a8ceaa74ca",
    "needsEffect": {
     "names": [
      "Simple Domain"

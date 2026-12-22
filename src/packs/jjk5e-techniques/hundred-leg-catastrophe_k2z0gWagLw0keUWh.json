@@ -147,6 +147,44 @@
      "onSave": "none",
      "parts": []
     }
+   },
+   "SecondCentipede1": {
+    "_id": "SecondCentipede1",
+    "type": "utility",
+    "name": "Second centipede in the shroud (3 CE): +3 AC, two bonus attacks",
+    "sort": 0,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "SecondCentFx0001"
+     }
+    ]
    }
   },
   "uses": {
@@ -192,13 +230,22 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "Xxh4SKTAnNz37Osw": 8
+    "Xxh4SKTAnNz37Osw": 8,
+    "SecondCentipede1": 3
    },
    "technique": "Centipede Shroud",
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ee0540cb08"
+   "rev": "38c588538b",
+   "needsEffect": {
+    "names": [
+     "Centipede Shroud"
+    ],
+    "activities": [
+     "SecondCentipede1"
+    ]
+   }
   }
  },
  "effects": [
@@ -220,6 +267,31 @@
     }
    },
    "_key": "!items.effects!k2z0gWagLw0keUWh.e5sccugYjQz2rIrq"
+  },
+  {
+   "_id": "SecondCentFx0001",
+   "name": "Centipede Shroud: second centipede",
+   "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>The centipede floats around you: +1d10 on melee hits, +proficiency to AC, an extra melee attack as a bonus action, and you can redirect damage between you and it. Delete when dismissed. With two centipedes (11th): AC +3 + proficiency and two bonus-action attacks (GM).</p>",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+3",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "Centipede Shroud"
+    }
+   },
+   "_key": "!items.effects!k2z0gWagLw0keUWh.SecondCentFx0001"
   }
  ],
  "folder": "CxDLBZfVDaXb8XWS",

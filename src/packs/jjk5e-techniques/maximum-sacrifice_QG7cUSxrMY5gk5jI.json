@@ -101,7 +101,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d9ad6ab66c"
+   "rev": "8e49e3218f"
   }
  },
  "folder": "DMcMPNJMAkcTYNF8",
@@ -120,7 +120,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=start, saveAbility=JJKCESAVE, saveDC=JJKORIGINDC, saveDamage=halfdamage, damageRoll=10d4, damageType=necrotic, label=Sacrifice",
+     "value": "turn=start, saveAbility=JJKCESAVE, saveDC=JJKORIGINDC, saveDamage=halfdamage, damageRoll=10d4, damageType=necrotic, saveRemove=false, label=Sacrifice",
      "priority": 20
     }
    ],

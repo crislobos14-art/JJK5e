@@ -100,7 +100,7 @@
    },
    "automationNotes": "Concentration; telepathic commands as a bonus action; repeats the save when damaged. From 11th level it targets up to your CE modifier in creatures (minimum 2).",
    "automation": "automated",
-   "rev": "afde9a9c29"
+   "rev": "3bae8f5aa6"
   }
  },
  "effects": [
@@ -111,14 +111,7 @@
    "statuses": [
     "charmed"
    ],
-   "changes": [
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "value": "turn=end, saveAbility=wis, saveDC=JJKORIGINDC, saveCount=1-, label=\"Charmed (Creature Manipulation)\"",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {
@@ -127,7 +120,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "charmed"
+     "condition": "charmed",
+     "saveOnDamage": "wis"
     },
     "dae": {
      "specialDuration": []

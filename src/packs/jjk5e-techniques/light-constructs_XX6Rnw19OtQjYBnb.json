@@ -105,7 +105,7 @@
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -241,7 +241,7 @@
    "spellFrom": "feat",
    "automationNotes": "Bonus action: form the bar (2 CE, 1 minute) and attack with it; finesse, light, thrown 20/60, reappears in your hand. Not automatic: learning the Light cantrip (add it from the spell compendium). Light Beam (Hyperspeed, 6th level): 1 CE, ranged spell attack at advantage within 60 ft from this item.",
    "automation": "partial",
-   "rev": "76cdbd87bc",
+   "rev": "001de11e72",
    "attackAdvantage": [
     "LightBeamAct0001"
    ],

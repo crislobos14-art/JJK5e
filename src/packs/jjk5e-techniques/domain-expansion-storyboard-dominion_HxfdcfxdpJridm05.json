@@ -162,7 +162,7 @@
    "domainActivity": "1uLrGy50KQML8hMP",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "33005d35be",
+   "rev": "94dd37fd46",
    "domainSign": true
   }
  },
@@ -178,26 +178,14 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>All 6 seconds of foresight against the caster.</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.disadvantage.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    },
-    {
-     "key": "flags.midi-qol.grants.advantage.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 10
    },
    "flags": {
     "jjk5e": {
-     "technique": "G Warstaff"
+     "technique": "G Warstaff",
+     "versusOrigin": "both"
     }
    },
    "_key": "!items.effects!HxfdcfxdpJridm05.SYc0GBtKB4FAyOJB"
