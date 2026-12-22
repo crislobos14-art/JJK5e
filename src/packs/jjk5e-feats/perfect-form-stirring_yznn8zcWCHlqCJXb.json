@@ -44,6 +44,70 @@
     "duration": {
      "units": "inst"
     }
+   },
+   "PFormStirStrk001": {
+    "_id": "PFormStirStrk001",
+    "type": "attack",
+    "name": "Natural Weapons: unarmed strike (1d12)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": false
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "attack": {
+     "ability": "str",
+     "bonus": "",
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "unarmed"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 12,
+       "bonus": "@mod",
+       "types": [
+        "bludgeoning",
+        "slashing",
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
    }
   },
   "prerequisites": {
@@ -56,7 +120,9 @@
    "prereq": {
     "level": 6
    },
-   "rev": "a526a98db2"
+   "rev": "f999d20b3e",
+   "automation": "partial",
+   "automationNotes": "The unarmed strike rises to 1d12 + STR and the HP and ability bonuses are automated. Lower a technique's action cost, the extra attack, the grapple as a bonus action and the larger size by hand."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

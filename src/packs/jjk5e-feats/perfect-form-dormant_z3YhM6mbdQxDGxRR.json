@@ -24,12 +24,13 @@
    "p4MatFdn0YYXTP2K": {
     "_id": "p4MatFdn0YYXTP2K",
     "type": "attack",
-    "name": "Special",
+    "name": "Natural Weapons: unarmed strike (1d8)",
     "sort": 0,
     "activation": {
-     "type": "special",
-     "value": null,
-     "condition": ""
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": false
     },
     "consumption": {
      "targets": [],
@@ -42,17 +43,23 @@
      "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": false
+    },
     "duration": {
      "units": "inst"
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "str",
      "bonus": "",
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "unarmed"
      }
     },
     "damage": {
@@ -61,9 +68,11 @@
       {
        "number": 1,
        "denomination": 8,
-       "bonus": "",
+       "bonus": "@mod",
        "types": [
-        "bludgeoning"
+        "bludgeoning",
+        "slashing",
+        "piercing"
        ],
        "custom": {
         "enabled": false,
@@ -87,7 +96,9 @@
    "prereq": {
     "level": 1
    },
-   "rev": "9f3ff6a67b"
+   "rev": "67368d20ea",
+   "automation": "partial",
+   "automationNotes": "The natural-weapon unarmed strike (1d8 + STR) and the HP and Perception bonuses are automated. Lower a technique's action cost, the extra attack and the larger size by hand."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

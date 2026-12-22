@@ -1,4 +1,12 @@
 # Changelog
+## 3.24.2 - Arreglos de la primera sesión
+
+- **Cursed Strike ya no se tira solo.** Midi-QOL emparejaba cada ataque con arma con la única otra acción compatible del objeto, que era Cursed Strike. Ahora está marcada como no compatible y las armas existentes se actualizan al cargar el mundo.
+- **PNJ y PJ muertos al cambiar de escena:** al entrar en una escena, el GM quita los estados de muerto o inconsciente que puso el módulo a quien tiene PG por encima de 0. Antes solo se revisaba al crear un token. Cada estado guarda ahora por qué se puso (PG antes y después), y el Inspector avisa de las marcas sobrantes, también en PNJ sin rasgos de JJK5e.
+- **Alas de Alteration:** suman +2 a la CA mientras el token está a 15 pies de altura o más (4,5 m), como dice V.6.
+- **Perfect Form:** el golpe desarmado de armas naturales usa Fuerza y suma su modificador (antes usaba la característica de lanzamiento y no sumaba nada). Stirring (1d12) y Awakened (2d8) tienen por fin su ataque. Los tres pasan a parciales con una nota de lo que queda a mano.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.24.1 - Compatibilidad con módulos de Foundry 14
 
 - Calendaria actualiza la privacidad de las notas de pactos aunque la fecha no cambie y conserva la referencia si falla la eliminación.

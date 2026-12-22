@@ -23,6 +23,72 @@
   "prerequisites": {
    "level": 14,
    "repeatable": false
+  },
+  "activities": {
+   "PFormAwakStrk001": {
+    "_id": "PFormAwakStrk001",
+    "type": "attack",
+    "name": "Natural Weapons: unarmed strike (2d8)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": false
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": false
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "attack": {
+     "ability": "str",
+     "bonus": "",
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "unarmed"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 8,
+       "bonus": "@mod",
+       "types": [
+        "bludgeoning",
+        "slashing",
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
@@ -30,7 +96,9 @@
    "prereq": {
     "level": 14
    },
-   "rev": "67563c7741"
+   "rev": "df11e59f6f",
+   "automation": "partial",
+   "automationNotes": "The unarmed strike rises to 2d8 + STR and the HP and ability bonuses are automated. Lower a technique's action cost, the two extra attacks, grapple advantage and chanting limits by hand."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
