@@ -222,5 +222,13 @@
  "haXVAx3MCizMWfsn.heLHJOaREcBrjcgK.ce": {
   "where": "Kamutoke | Kamutoke (1–10 CE): up to 5 creatures",
   "reason": "CyC 3.1 · De 1 a 10 EM, 2d12 por EM."
+ },
+ "k2z0gWagLw0keUWh.SecondCentipede1.ce": {
+  "where": "Hundred Leg Catastrophe | Second centipede in the shroud (3 CE): +3 AC, two bonus attacks",
+  "reason": "V.6 · Invocar otro ciempiés cuesta 3 EM, según Cursed Centipede."
+ },
+ "UdVYnIUWtZ7jQTVa.MassDecreaseReac.ce": {
+  "where": "Virtual Mass Decrease | Virtual Mass Decrease as a reaction (X CE)",
+  "reason": "CT Reversals · Coste variable: una reducción por cada EM, como la acción adicional."
  }
 }
