@@ -1,7 +1,8 @@
 /**
  * Foundry pieces the advancement and Midi layers need: the module's compendiums read from data/*.json (index,
  * getDocument, fromUuid of "Compendium.jjk5e.<pack>.<Type>.<id>"), game.items.fromCompendium, and a scene with
- * tokens (TokenDocument + Token placeable) so actors can be targeted. No canvas is drawn: `canvas` stays null.
+ * tokens (TokenDocument + Token placeable) so actors can be targeted. Nothing is drawn. `canvas` stays null until
+ * openCanvas(), which adds what the module reads from it: grid distances, placeables, targets and token creation.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -178,10 +179,12 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
 
   class TokenDocument {
     static documentName = "Token";
-    constructor({ actor, x = 0, y = 0, disposition = 1, name }) {
+    constructor({ actor, x = 0, y = 0, disposition = 1, name, ...rest }) {
       this._id = `emuToken${String(++tokenN).padStart(8, "0")}`;
-      Object.assign(this, { actorId: actor.id, actorLink: true, x, y, width: 1, height: 1, elevation: 0, disposition, hidden: false, name: name ?? actor.name, flags: {} });
-      Object.defineProperty(this, "_actor", { value: actor, enumerable: false });
+      Object.assign(this, { actorId: actor.id, actorLink: true, x, y, width: 1, height: 1, elevation: 0, disposition, hidden: false, name: name ?? actor.name, flags: {},
+        baseActor: game.actors.get(actor.id) ?? actor });
+      for (const k of ["width", "height", "elevation", "hidden", "flags", "actorLink"]) if (rest[k] !== undefined) this[k] = structuredClone(rest[k]);
+      Object.defineProperty(this, "_actor", { value: actor, enumerable: false, configurable: true });
       this.object = new Token(this);
     }
     get id() { return this._id; }
@@ -195,7 +198,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; }
     async update(changes = {}) { Object.assign(this, ctx.foundry.utils.expandObject(changes)); env.Hooks.callAll("updateToken", this, changes, {}, game.user.id); return this; }
     async delete() { scene.tokens.delete(this.id); env.Hooks.callAll("deleteToken", this, {}, game.user.id); return this; }
-    toObject() { const o = { ...this }; delete o.object; return structuredClone(o); }
+    toObject() { const o = { ...this }; delete o.object; delete o.baseActor; return structuredClone(o); }
   }
   class Token {
     constructor(document) { Object.defineProperty(this, "document", { value: document, enumerable: false }); }
@@ -250,7 +253,121 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     game.user.targets.clear();
     for (const a of actors.flat()) (a.getActiveTokens()[0] ?? placeToken(a)).setTarget(true, { releaseOthers: false });
   }
-  return { scene, placeToken, target, TokenDocument, Token, EmuPack };
+
+  /* -------------------------------------------- canvas (opt-in) */
+
+  Object.defineProperty(Actor.prototype, "isToken", { configurable: true, get() { return !!this.token; } });
+  /** The synthetic actor of an unlinked token: the base actor's data with the token's delta on top. */
+  function syntheticActor(base, delta = {}, token) {
+    const data = base.toObject();
+    data.items = [...base.items].map((i) => i.toObject());
+    data.effects = [];
+    const changes = ctx.foundry.utils.expandObject(structuredClone(delta));
+    for (const change of changes.items ?? []) {
+      const item = data.items.find((i) => i._id === change._id);
+      if (item) ctx.foundry.utils.mergeObject(item, ctx.foundry.utils.expandObject(change)); else data.items.push(change);
+    }
+    const effects = [...[...base.effects].map((e) => e.toObject()), ...(changes.effects ?? [])];
+    delete changes.items; delete changes.effects;
+    const actor = new Actor(ctx.foundry.utils.mergeObject(data, changes));
+    Object.defineProperty(actor, "token", { value: token, configurable: true });
+    Object.defineProperty(actor, "uuid", { get: () => `${token.uuid}.Actor.${actor.id}`, configurable: true });
+    for (const e of effects) { const doc = new ctx.ActiveEffect(e, actor); actor.effects.set(doc.id, doc); }
+    actor.prepare();
+    return actor;
+  }
+  function openCanvas() {
+    const fromUuidBase = ctx.fromUuid, fromUuidSyncBase = ctx.fromUuidSync;
+    const synthetic = (uuid) => { for (const t of scene.tokens.values()) { const a = t.actor; if (!a?.isToken) continue;
+      if (a.uuid === uuid) return a;
+      for (const d of [...a.items, ...a.effects]) if (d.uuid === uuid) return d; } };
+    ctx.fromUuid = async (uuid, o) => synthetic(uuid) ?? fromUuidBase(uuid, o);
+    ctx.fromUuidSync = (uuid, o) => synthetic(uuid) ?? fromUuidSyncBase(uuid, o);
+    game.actors.importFromCompendium = async (pack, id, updates = {}) => {
+      const data = structuredClone(pack._load().get(id));
+      const actor = env.addActor({ ...data, ...updates, _id: ctx.foundry.utils.randomID(), folder: game.folders.get(updates.folder) ?? null });
+      env.Hooks.callAll("createActor", actor, {}, game.user.id);
+      return actor;
+    };
+    Actor.prototype.getTokenDocument = async function (extra = {}) {
+      const proto = structuredClone(this.prototypeToken ?? {});
+      return { toObject: () => ctx.foundry.utils.mergeObject({ ...proto, name: proto.name ?? this.name, actorId: this.id }, structuredClone(extra)) };
+    };
+    const createOther = scene.createEmbeddedDocuments, deleteOther = scene.deleteEmbeddedDocuments;
+    scene.createEmbeddedDocuments = async (type, list = [], options = {}) => {
+      if (type !== "Token") return createOther(type, list, options);
+      return list.map((data) => {
+        const base = game.actors.get(data.actorId);
+        if (!base) throw new Error(`Token without a world actor: ${data.name ?? data.actorId}`);
+        const doc = new TokenDocument({ actor: base, ...data });
+        if (!data.actorLink) Object.defineProperty(doc, "_actor", { value: syntheticActor(base, data.delta, doc), enumerable: false });
+        scene.tokens.set(doc.id, doc);
+        env.Hooks.callAll("createToken", doc, options, game.user.id);
+        return doc;
+      });
+    };
+    scene.deleteEmbeddedDocuments = async (type, ids = [], options = {}) => {
+      if (type !== "Token") return deleteOther(type, ids, options);
+      return ids.map((id) => { const d = scene.tokens.get(id); if (d) { scene.tokens.delete(id); env.Hooks.callAll("deleteToken", d, options, game.user.id); } return d; }).filter(Boolean);
+    };
+    const { size, distance } = scene.grid;
+    Object.assign(scene.dimensions, { width: 10000, height: 10000, sceneRect: { x: 0, y: 0, width: 10000, height: 10000 }, distancePixels: size / distance });
+    scene.grid.type ??= 1;
+    const placeables = () => [...scene.tokens.values()].map((t) => t.object);
+    ctx.canvas = {
+      ready: true, scene, dimensions: scene.dimensions,
+      grid: { type: 1, size, distance, units: scene.grid.units,
+        // 5e grid: a diagonal costs the same as a straight step.
+        measurePath: (points) => ({ distance: points.slice(1).reduce((sum, p, i) =>
+          sum + Math.max(Math.abs(p.x - points[i].x), Math.abs(p.y - points[i].y)) / size * distance, 0) }) },
+      tokens: { get placeables() { return placeables(); }, controlled: [], get: (id) => scene.tokens.get(id)?.object ?? null,
+        setTargets: (ids) => game.user.updateTokenTargets(ids) },
+      stage: { scale: { x: 1 }, pivot: { x: 0, y: 0 } }, interface: { addChild() {} }, animatePan: async () => {}
+    };
+    return ctx.canvas;
+  }
+
+  /**
+   * Answer every DialogV2 as a player who accepts it: the content becomes a real form, empty choices take their first
+   * option, and the main button's own callback reads it. `pick(form, options)` can change the answers first.
+   * Returns the log of dialogs: { kind, title, answer }.
+   */
+  function autoDialogs({ pick = () => {} } = {}) {
+    const { DialogV2 } = ctx.foundry.applications.api, seen = [];
+    const dialog = (options) => {
+      const doc = ctx.document, root = doc.createElement("dialog"), form = doc.createElement("form");
+      if (typeof options.content === "string") form.innerHTML = options.content; else if (options.content) form.append(options.content);
+      root.append(form);
+      doc.body.append(root);
+      options.render?.({ target: { element: root } }, { element: root });
+      const groups = new Set();
+      for (const el of form.querySelectorAll("input, select")) {
+        if (el.type === "radio" && !groups.has(el.name)) { groups.add(el.name);
+          if (!form.querySelector(`input[type=radio][name="${el.name}"]:checked`)) el.checked = true; }
+        if (el.type === "number" && el.value === "") el.value = el.min || "1";
+      }
+      const boxes = [...form.querySelectorAll("input[type=checkbox]:not(:disabled)")];
+      if (boxes.length && !boxes.some((b) => b.checked)) boxes[0].checked = true;
+      pick(form, options);
+      return { root, form };
+    };
+    const press = async (kind, options, button) => {
+      const { root, form } = dialog(options);
+      const target = ctx.document.createElement("button");
+      target.dataset.action = button?.action ?? "ok";
+      form.append(target);
+      // As DialogV2: a callback reads the form, a button without one answers with its action.
+      const answer = button?.callback ? await button.callback({ target, currentTarget: target, preventDefault() {} }, Object.assign(target, {}), { element: root }) : button?.action ?? true;
+      root.remove();
+      seen.push({ kind, title: options.window?.title ?? "", answer });
+      return answer;
+    };
+    DialogV2.confirm = (options = {}) => press("confirm", options, options.yes?.callback ? options.yes : { action: true });
+    DialogV2.prompt = (options = {}) => press("prompt", options, options.ok ?? { action: "ok" });
+    DialogV2.wait = (options = {}) => { const list = options.buttons ?? []; return press("wait", options, list.find((b) => b.default) ?? list[0]); };
+    return seen;
+  }
+  return { scene, placeToken, target, openCanvas, autoDialogs, TokenDocument, Token, EmuPack };
 }
 
 function collectionOf(game) {

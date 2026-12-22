@@ -131,6 +131,25 @@ export function installDnd5e(env) {
       flavor, speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll], roll, flags: { dnd5e: { roll: { type: flavor } } } });
   }
 
+  ctx.CONFIG.Dice ??= {};
+  /** dnd5e DamageRoll, as the module builds it: new DamageRoll(formula, data, { type, isCritical }). Criticals double the dice. */
+  ctx.CONFIG.Dice.DamageRoll ??= class DamageRoll extends Roll {
+    constructor(formula, data = {}, options = {}) {
+      super(options.isCritical ? String(formula).replace(/(\d*)d(\d+)/g, (_, n, f) => `${2 * (Number(n) || 1)}d${f}`) : formula, data);
+      this.options = { ...options };
+    }
+    get isCritical() { return !!this.options.isCritical; }
+    static async build(config = {}, _dialog = {}, message = {}) {
+      const rolls = [];
+      for (const r of config.rolls ?? []) {
+        const roll = new this(r.parts.join(" + "), r.data ?? {}, { ...r.options, isCritical: config.isCritical });
+        rolls.push(await roll.evaluate() ?? roll);
+      }
+      if (message.create !== false) await ChatMessage.create({ rolls, ...(message.data ?? {}) });
+      return rolls;
+    }
+  };
+
   /* -------------------------------------------- activities */
 
   class Activity {
@@ -445,10 +464,107 @@ export function installDnd5e(env) {
   };
   Object.defineProperty(Item.prototype, "isActive", { get() { return !!this.system?.activities?.size; }, configurable: true });
 
+  /* -------------------------------------------- creation */
+
+  game.time ??= { worldTime: 0, async advance(seconds) {
+    this.worldTime += seconds;
+    env.fire("updateWorldTime", this.worldTime, seconds, {}, game.user.id);
+    // ActiveEffect5e#_onUpdate: out of combat an expired effect is deleted; in combat it stays, inactive.
+    for (const actor of new Set([...game.actors, ...[...game.scenes].flatMap((sc) => [...sc.tokens.values()].map((t) => t.actor))].filter(Boolean))) {
+      const over = [...actor.effects ?? []].filter((e) => e.duration?.expired && !e.flags?.dnd5e?.dependentOn);
+      if (over.length && !(game.combat?.combatants ?? []).some((c) => c.actor === actor)) await actor.deleteEmbeddedDocuments("ActiveEffect", over.map((e) => e.id));
+      else if (over.length) actor.prepare?.();
+    }
+    return this.worldTime;
+  } };
+  const SECONDS = { seconds: 1, rounds: 6, minutes: 60, hours: 3600, days: 86400 };
+  const lasts = (d) => (SECONDS[d?.units] ? num(d.value) * SECONDS[d.units] : num(d?.seconds) || num(d?.rounds) * 6) || null;
+  /** Foundry 14: an effect knows when it started, how long remains, and that it has expired. */
+  function trackDuration(effect) {
+    const d = effect.duration ??= {};
+    effect.start ??= { time: game.time.worldTime, combat: game.combat?.id ?? null, round: game.combat?.round ?? null, turn: game.combat?.turn ?? null };
+    d.startTime ??= game.time.worldTime;
+    const left = () => { const total = lasts(d); return total ? total - (game.time.worldTime - (effect.start?.time ?? d.startTime)) : null; };
+    Object.defineProperties(d, { remaining: { get: () => left() ?? Infinity, configurable: true, enumerable: false }, expired: { get: () => (left() ?? 1) <= 0, set() {}, configurable: true, enumerable: false } });
+  }
+  /**
+   * A started combat between actors with tokens, in turn order. next() ends the current turn: it moves the clock 6 s per
+   * round and fires the hooks Foundry fires (combatTurn or combatRound, updateCombat, combatTurnChange).
+   */
+  env.startCombat = async (...actors) => {
+    const combatants = actors.map((actor, i) => { const token = actor.getActiveTokens(false, true)[0];
+      return { id: `emuCombatant${String(i).padStart(4, "0")}`, actor, actorId: actor.id, token, tokenId: token?.id, initiative: 20 - i, isOwner: true, isDefeated: false }; });
+    const combat = { id: "emuCombat0000001", started: true, active: true, round: 1, turn: 0, flags: {}, combatants, turns: combatants, combatant: combatants[0],
+      previous: { round: 0, turn: null }, current: { round: 1, turn: 0 }, getFlag(s, k) { return this.flags[s]?.[k]; }, async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; },
+      async unsetFlag(s, k) { delete this.flags[s]?.[k]; return this; }, async update(c) { ctx.foundry.utils.mergeObject(this, ctx.foundry.utils.expandObject(c)); return this; } };
+    const fire = async (name, ...args) => { env.fire(name, ...args); await env.settle(); };
+    game.combats.set(combat.id, combat);
+    game.combat = combat;
+    combat.next = async () => {
+      combat.previous = { round: combat.round, turn: combat.turn, combatantId: combat.combatant.id };
+      const wraps = combat.turn + 1 >= combatants.length, change = { round: combat.round + Number(wraps), turn: wraps ? 0 : combat.turn + 1 };
+      Object.assign(combat, change, { combatant: combatants[change.turn], current: { ...change, combatantId: combatants[change.turn].id } });
+      await fire(wraps ? "combatRound" : "combatTurn", combat, change, { direction: 1 });
+      await fire("updateCombat", combat, change, { direction: 1 }, game.user.id);
+      await fire("combatTurnChange", combat, combat.previous, combat.current);
+      if (wraps) await game.time.advance(6);
+      await env.settle();
+    };
+    combat.end = async () => { game.combats.delete(combat.id); game.combat = null; await fire("deleteCombat", combat, {}, game.user.id); };
+    await fire("combatStart", combat, { round: 1, turn: 0 });
+    return combat;
+  };
+
+  /** Document.create: preCreate<Type> sees the document before it exists, may change it with updateSource, or cancel it. */
+  const Owner = Object.getPrototypeOf(Item);
+  Owner.prototype.createEmbeddedDocuments = async function (type, list = [], options = {}) {
+    const Cls = type === "Item" ? Item : ctx.ActiveEffect, coll = type === "Item" ? this.items : this.effects, out = [];
+    for (const source of list) {
+      const data = plain(source?.toObject?.() ?? source);
+      if (!options.keepId) delete data._id;
+      const doc = new Cls(ctx.foundry.utils.expandObject(data), this);
+      if (type === "ActiveEffect") { doc.statuses = asSet(doc.statuses); trackDuration(doc); }
+      if (Hooks.call(`preCreate${type}`, doc, data, options, game.user.id) === false) continue;
+      coll.set(doc.id, doc);
+      out.push(doc);
+    }
+    this.prepare?.();
+    // Not awaited, as Hooks.callAll: a handler may wait for work this very creation is part of.
+    for (const doc of out) env.fire(`create${type}`, doc, options, game.user.id);
+    return out;
+  };
+
   /* -------------------------------------------- actors */
 
+  /**
+   * Active effects change the prepared data, as Actor#applyActiveEffects does. The emulator keeps one copy of the data,
+   * so each preparation first puts back what the last one changed (unless an update has written it since).
+   */
+  const MODES = { 0: "custom", 1: "multiply", 2: "add", 3: "downgrade", 4: "upgrade", 5: "override" };
+  const applied = new WeakMap();
+  function applyEffects(actor) {
+    const { getProperty, setProperty } = ctx.foundry.utils;
+    for (const [key, { before, after }] of applied.get(actor) ?? []) if (getProperty(actor, key) === after) setProperty(actor, key, before);
+    const overlay = new Map();
+    applied.set(actor, overlay);
+    const effects = [...actor.effects ?? [], ...[...actor.items ?? []].flatMap((i) => [...i.effects ?? []].filter((e) => e.transfer))].filter((e) => !e.disabled && !e.isSuppressed && !e.duration?.expired);
+    for (const e of effects) for (const c of e.changes?.length ? e.changes : e.system?.changes ?? []) {
+      if (!/^(?:flags|system)\./.test(c.key) || /JJK[A-Z]/.test(String(c.value))) continue;
+      const mode = c.type ?? MODES[c.mode] ?? "add", now = getProperty(actor, c.key), raw = String(c.value);
+      const n = /^[\s\d@+*/().-]*$|@/.test(raw) ? simplify(raw.replace(/^\s*\+/, ""), actor.getRollData()) : NaN;
+      let next;
+      if (c.key.startsWith("system.bonuses.")) next = [now, raw].filter(Boolean).join(" ");
+      else if (mode === "override" || mode === "custom") next = Number.isFinite(n) && raw.trim() !== "" ? n : raw;
+      else if (!Number.isFinite(n)) continue;
+      else next = mode === "multiply" ? num(now) * n : mode === "upgrade" ? Math.max(num(now), n) : mode === "downgrade" ? Math.min(num(now), n) : num(now) + n;
+      if (now && typeof now === "object") continue;
+      overlay.set(c.key, { before: overlay.has(c.key) ? overlay.get(c.key).before : now, after: next });
+      setProperty(actor, c.key, next);
+    }
+  }
   const basePrepare = Actor.prototype.prepare;
   Actor.prototype.prepare = function () {
+    if (this.items) applyEffects(this);
     basePrepare.call(this);
     const s = this.system, attr = s.attributes ??= {};
     const lvl = num(s.details?.level, 1);
@@ -504,7 +620,7 @@ export function installDnd5e(env) {
     return out;
   } });
   Object.defineProperty(Actor.prototype, "concentration", { configurable: true, get() {
-    const effects = new Set([...this.effects].filter((e) => (e.statuses ?? []).includes("concentrating")));
+    const effects = new Set([...this.effects].filter((e) => [...(e.statuses ?? [])].includes("concentrating")));
     return { effects, items: new Set() };
   } });
   const baseRollData = Actor.prototype.getRollData;
@@ -613,7 +729,7 @@ export function installDnd5e(env) {
     return amount > num(hp.temp) ? this.update({ "system.attributes.hp.temp": amount }) : this;
   };
   Actor.prototype.toggleStatusEffect = async function (statusId, { active, overlay = false } = {}) {
-    const existing = [...this.effects].filter((e) => (e.statuses ?? []).includes(statusId));
+    const existing = [...this.effects].filter((e) => [...(e.statuses ?? [])].includes(statusId));
     const want = active ?? !existing.length;
     if (!want) { if (existing.length) await this.deleteEmbeddedDocuments("ActiveEffect", existing.map((e) => e.id)); return false; }
     if (existing.length) return existing[0];
@@ -622,7 +738,8 @@ export function installDnd5e(env) {
     return effect;
   };
   Actor.prototype.beginConcentrating = async function (activity, effectData = {}) {
-    const data = { name: `Concentrating: ${activity?.item?.name ?? ""}`, statuses: ["concentrating"], ...effectData,
+    const data = { name: `Concentrating: ${activity?.item?.name ?? ""}`, statuses: ["concentrating"], origin: activity?.item?.uuid, system: { type: "concentrating" },
+      duration: { value: activity?.duration?.value, units: `${activity?.duration?.units}s` }, ...effectData,
       flags: { dnd5e: { item: { type: activity?.item?.type, id: activity?.item?.id, uuid: activity?.item?.uuid }, activity: { uuid: activity?.uuid } } } };
     if (Hooks.call("dnd5e.preBeginConcentrating", this, data, activity) === false) return null;
     const limit = num(this.system.attributes.concentration?.limit, 1);

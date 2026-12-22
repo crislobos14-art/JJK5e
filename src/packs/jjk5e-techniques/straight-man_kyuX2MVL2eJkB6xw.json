@@ -91,11 +91,16 @@
     ]
    },
    "automation": "automated",
-   "rev": "101cca813d",
+   "rev": "5453361430",
    "blockedBy": {
     "names": [
      "Comedy (active)",
      "Peak Comedy"
+    ]
+   },
+   "selfEffects": {
+    "C5z0pFYun9FQgV6E": [
+     "Q2iE25qFhLGauFHp"
     ]
    }
   }

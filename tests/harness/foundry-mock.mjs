@@ -343,7 +343,7 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
     return null;
   }
 
-  const env = { context, game, Hooks, hooks, chat, dice, notes, prompts, errors: [], Actor, Item, ActiveEffect,
+  const env = { context, game, Hooks, hooks, chat, dice, notes, prompts, errors: [], Actor, Item, ActiveEffect, fire,
     async settle() {
       // Hooks that do not return their promise still finish within a few macrotasks.
       for (let i = 0; i < 30; i++) { await Promise.allSettled([...pending]); await new Promise((r) => setImmediate(r)); }

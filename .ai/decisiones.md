@@ -521,3 +521,9 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Midi-QOL lee el tipo de acción y los componentes antes de `dnd5e.preUseActivity`; alcance y número de objetivos, después. Solo Quickened y Subtle se adelantan, en `midi-qol.preTargeting`.
 - Una duración o distancia que el módulo fija en código pasa por `castDuration` o `castFeet`.
 - Las Love Hands usan el motor de invocación del módulo (`gmSummon`), con `flags.jjk5e.loveHand` en el actor y `summonedBy` en el token. Sin dado de artes marciales se mantiene el 1d4 anterior.
+
+## 3.25.1 · Técnicas enteras en combate
+- `audit.mjs` prueba cada actividad sola; `kits.mjs`, la técnica completa en combate. «Never used» es información, no un fallo: casi siempre falta un estado previo que ese orden no alcanza.
+- `flags.jjk5e.selfEffects` sirve también para técnicas con concentración que incluyen a quien las lanza: las copias llevan `selfEffect` y terminan con esa concentración.
+- Las variantes por EM de una misma técnica (`CE_VARIANTS`) se sustituyen, no se acumulan.
+- El emulador no espera a los hooks `create*`, `updateCombat` ni `updateWorldTime`, igual que Foundry. Esperarlos creaba bloqueos falsos en la cola de dominios.
