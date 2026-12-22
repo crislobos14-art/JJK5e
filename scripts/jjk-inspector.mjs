@@ -32,7 +32,8 @@ export function inspectWorld(world, index = new Map()) {
   for (const actor of list(world.actors)) {
     const items = list(actor.items);
     const jjk = items.filter((i) => i.flags?.[ID]);
-    if (!jjk.length && !actor.flags?.[ID]?.technique) continue;
+    const marked = list(actor.effects).some((e) => e.flags?.[ID]?.autoDowned || e.flags?.dnd5e?.autoDowned);
+    if (!jjk.length && !actor.flags?.[ID]?.technique && !marked) continue;
     const ids = new Set(items.map((i) => i.id ?? i._id));
     const technique = actor.flags?.[ID]?.technique ?? null;
     const techItems = jjk.filter((i) => i.flags[ID].technique);
@@ -65,7 +66,11 @@ export function inspectWorld(world, index = new Map()) {
         seen.set(key, (seen.get(key) ?? 1) + 1);
       }
     }
+    const hp = Number(actor.system?.attributes?.hp?.value);
     for (const effect of list(actor.effects)) {
+      const downed = (effect.flags?.[ID]?.autoDowned || effect.flags?.dnd5e?.autoDowned) && [...(effect.statuses ?? [])].some((st) => st === "dead" || st === "unconscious");
+      if (downed && hp > 0) add("warn", "stale-downed", actor, null, tr(`Tiene «${effect.name}» del módulo pero ${hp} PG.`, `It has the module's "${effect.name}" but ${hp} HP.`),
+        tr("Entra en su escena (el módulo lo quita solo) o borra el estado a mano.", "Open its scene (the module clears it) or remove the status by hand."));
       const m = /^Actor\.([A-Za-z0-9]{16})\.Item\.([A-Za-z0-9]{16})/.exec(effect.origin ?? "");
       if (m && m[1] === actor.id && !ids.has(m[2]) && !effect.disabled)
         add("warn", "orphan-effect", actor, null, tr(`El efecto «${effect.name}» viene de un rasgo que ya no está en la ficha.`, `The effect "${effect.name}" comes from a feature that is no longer on the sheet.`),

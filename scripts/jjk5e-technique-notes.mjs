@@ -541,6 +541,9 @@ export const NOTES_ES = Object.freeze({
   "3d1b2e45": "La acción adicional gasta la EM e inicia el temporizador de 1 hora. Copia a mano la habilidad robada de su bloque de estadísticas.",
   "80f41d14": "Hunger of the Accursed y Regurgitation ya cuestan 1 menos mientras tengas este rasgo. Efficiency, Output, Speed, Reinforcement e Instinct cambian una habilidad robada: ajusta a mano su coste, su EM o su acción.",
   "d93a713c": "Golpe desarmado con ventaja: el ataque suma el daño de Lapse Blue (2d8 + 1d8 por EM). Aplica la atracción de Lapse Blue al impactar. Con Reversal Red, usa «Red on the fist» para su daño (4d8 con 2 EM, +2d8 por EM extra) y la salvación de FUE.",
+  "8450b71b": "El golpe desarmado de armas naturales (1d8 + FUE) y los bonos de PG y Percepción están automatizados. Reduce a mano el coste de acción de una técnica, el ataque extra y el tamaño mayor.",
+  "4be4447f": "El golpe desarmado sube a 1d12 + FUE y los bonos de PG y características están automatizados. Reduce a mano el coste de acción de una técnica, el ataque extra, la presa como acción adicional y el tamaño mayor.",
+  "eaff1451": "El golpe desarmado sube a 2d8 + FUE y los bonos de PG y características están automatizados. Reduce a mano el coste de acción de una técnica, los dos ataques extra, la ventaja para agarrar y los límites de los cánticos.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

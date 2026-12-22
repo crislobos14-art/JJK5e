@@ -8481,7 +8481,9 @@ async function applyDowned(actor, { prev, deathChanged = false } = {}) {
   const AE = CONFIG.ActiveEffect.documentClass;
   if (typeof AE?.fromStatusEffect !== "function") return;
   const effect = await AE.fromStatusEffect(plan.apply);
-  effect.updateSource({ flags: { jjk5e: { autoDowned: true }, dnd5e: { autoDowned: true }, ...(plan.apply === "dead" ? { core: { overlay: true } } : {}) } });
+  // 3.24.2: the reason is kept on the effect, so a creature found dead later can be explained (Inspector, sheet).
+  effect.updateSource({ flags: { jjk5e: { autoDowned: true, autoDownedWhy: { hpBefore: prev ?? null, hp: Number(hp.value), failures: Number(actor.system?.attributes?.death?.failure) || 0,
+    deathChanged: !!deathChanged, at: Date.now(), scene: globalThis.canvas?.scene?.id ?? null } }, dnd5e: { autoDowned: true }, ...(plan.apply === "dead" ? { core: { overlay: true } } : {}) } });
   // Foundry 14.371 refuses keepId when that id already exists: a status toggled by hand keeps the same id.
   const keepId = !actor.effects?.get?.(effect.id);
   await AE.create(effect.toObject(), { parent: actor, keepId });
@@ -13074,7 +13076,8 @@ async function syncCursedStrikes(actor) {
     }
     const part = current?.damage?.parts?.[0];
     const same = current && current.name === label && part?.number === tier.number && part?.denomination === tier.denomination
-      && Number(item.flags?.jjk5e?.ceCosts?.[CURSED_STRIKE_ACTIVITY]) === 1;
+      && Number(item.flags?.jjk5e?.ceCosts?.[CURSED_STRIKE_ACTIVITY]) === 1
+      && (!game.modules?.get?.("midi-qol")?.active || current.midiProperties?.otherActivityCompatible === false);
     if (same) continue;
     await item.update({ [`system.activities.${CURSED_STRIKE_ACTIVITY}`]: cursedStrikeActivity(tier, label),
       [`flags.jjk5e.ceCosts.${CURSED_STRIKE_ACTIVITY}`]: 1, [`flags.jjk5e.ceSteps.${CURSED_STRIKE_ACTIVITY}`]: 1,
@@ -23249,6 +23252,35 @@ Hooks.on("createActiveEffect", (effect, _options, userId) => {
   if (other.length) effect.parent.deleteEmbeddedDocuments("ActiveEffect", other.map((e) => e.id)).catch((err) => reportError("size change", err));
 });
 
+/* ---- 3.24.2: Self-Alteration Wings (V.6): +2 AC while at least 15 feet away. Read as 15 ft of elevation. ---- */
+const WINGS_ALOFT_BUSY = new Set();
+/** Pure: does a token at this elevation (scene units) count as 15 ft away? */
+function wingsAloft(elevation, units = "ft") {
+  const metric = /^m(?:eters?|etres?|etros?)?$/i.test(String(units ?? ""));
+  return Number(elevation) >= (metric ? 4.5 : 15);
+}
+async function syncWingsAC(actor) {
+  if (!isActiveGM() || !actor?.effects || WINGS_ALOFT_BUSY.has(actor.uuid)) return;
+  WINGS_ALOFT_BUSY.add(actor.uuid);
+  try {
+    const wings = [...actor.effects].some((e) => liveWard(e) && baseName(e) === "Wings" && !e.flags?.[MODULE_ID]?.wingsAloft);
+    const token = actor.getActiveTokens?.(false, true)?.[0];
+    const high = wings && !!token && wingsAloft(token.elevation, token.parent?.grid?.units);
+    const mine = [...actor.effects].filter((e) => e.flags?.[MODULE_ID]?.wingsAloft);
+    if (high && !mine.length) {
+      await actor.createEmbeddedDocuments("ActiveEffect", [{ name: qol("Wings: aloft (+2 AC)", "Alas: en el aire (+2 CA)"),
+        img: "icons/creatures/abilities/wing-batlike-white-blue.webp", transfer: false,
+        changes: [{ key: "system.attributes.ac.bonus", mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: "+2" }],
+        flags: { [MODULE_ID]: { wingsAloft: true } } }]);
+    } else if (!high && mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map((e) => e.id));
+  } catch (err) { reportError("Wings AC", err); }
+  finally { WINGS_ALOFT_BUSY.delete(actor.uuid); }
+}
+Hooks.on("updateToken", (token, changes) => { if ("elevation" in (changes ?? {}) && token.actor) syncWingsAC(token.actor); });
+for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, (effect) => {
+  if (effect.parent?.documentName === "Actor" && baseName(effect) === "Wings" && !effect.flags?.[MODULE_ID]?.wingsAloft) syncWingsAC(effect.parent);
+});
+
 /* ---- Vengeful Spirit Manifestation and Mimicry ---- */
 const VENGEFUL_SUMMONS = new Set(["oCCxKr1vIWc7C6QN", "6a1PKvsLrgOQ3ntG"]);
 const VENGEFUL_TECHNIQUE = "Vengeful Spirit Manipulation";
@@ -24011,6 +24043,23 @@ function staleDownedEffects(actor) {
   return [...(actor.effects ?? [])].filter((e) => e.flags?.jjk5e?.autoDownedRider || ((e.flags?.jjk5e?.autoDowned || e.flags?.dnd5e?.autoDowned) &&
     [...(e.statuses ?? [])].some((s) => st.has(s))));
 }
+// 3.24.2: entering a scene also clears the module's own dead/unconscious marks on creatures that have HP again. Before,
+// only a new token was checked, so a creature healed or restored elsewhere still showed the skull in the next scene.
+Hooks.on("canvasReady", (cv) => {
+  if (!isActiveGM() || !cv?.scene) return;
+  const scene = cv.scene;
+  setTimeout(() => {
+    if (canvas?.scene !== scene) return;
+    const seen = new Set();
+    for (const token of scene.tokens ?? []) {
+      const actor = token.actor;
+      if (!actor || seen.has(actor.uuid)) continue;
+      seen.add(actor.uuid);
+      const stale = staleDownedEffects(actor);
+      if (stale.length) actor.deleteEmbeddedDocuments("ActiveEffect", stale.map((e) => e.id)).catch((err) => reportError("downed status", err));
+    }
+  }, 500);
+});
 Hooks.on("createToken", (token) => {
   if (!isActiveGM()) return;
   setTimeout(() => {

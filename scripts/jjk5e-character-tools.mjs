@@ -176,7 +176,10 @@ export function cursedStrikeActivity(tier, label) {
     duration: { units: "inst", override: true },
     damage: { critical: { allow: true }, parts: [{ number: tier.number, denomination: tier.denomination, bonus: "", types: ["necrotic"],
       custom: { enabled: false, formula: "" }, scaling: { mode: "whole", number: tier.number } }] },
-    effects: [], description: { chatFlavor: "" }
+    effects: [], description: { chatFlavor: "" },
+    // 3.24.2: Midi-QOL pairs an attack with the only other compatible activity of its item, so every weapon attack rolled
+    // Cursed Strike on its own. It is an optional CE spend: never an automatic "other activity".
+    midiProperties: { otherActivityCompatible: false }, otherActivityId: "none"
   };
 }
 
