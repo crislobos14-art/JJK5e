@@ -4197,6 +4197,14 @@ function onPreRollAttack(config, message) {
       r.options.criticalSuccess=Math.max(2,(Number(r.options.criticalSuccess)||20)-Math.floor(mass/4));
     }
   }
+  // Virtual Mass Decrease (CT Reversals): «Your critical range increases by 2 for every four mass decreases».
+  const lighter = 2 * Math.floor(massDecrease(actor) / 4);
+  if (lighter && config.subject?.attack?.type?.value === "melee") for (const r of config.rolls ?? []) {
+    r.options ??= {};
+    r.options.criticalSuccess = Math.max(2, (Number(r.options.criticalSuccess) || 20) - lighter);
+  }
+  const versus = versusOriginPlan(actor, game.user?.targets);
+  if (versus.disadvantage) config.disadvantage = true;
   if (!midiActive() && zeroGravityDisoriented(actor)) config.disadvantage = true;
   if (!midiActive()) {
     const targets = [...(game.user?.targets ?? [])];
@@ -4210,6 +4218,7 @@ function onPreRollAttack(config, message) {
   let sources = 0;
   if (!midiActive() && omenAttackAdvantage(actor, game.user?.targets)) { config.advantage = true; sources++; }
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
+  if (versus.advantage) { config.advantage = true; sources++; }
   // Activities whose attack is always made with advantage (Hyperspeed: Light Beam).
   if ((config?.subject?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(config?.subject?.id)) { config.advantage = true; sources++; }
   if (actor.getFlag?.(MODULE_ID, "applauseAdvantage")) {
@@ -10048,6 +10057,18 @@ function omenAttackAdvantage(actor, targets) {
   const selected = [...(targets?.documents ?? targets ?? [])];
   return selected.length === 1 && selected[0]?.actor?.statuses?.has?.("frightened") &&
     actor?.items?.some(item => item.flags?.[MODULE_ID]?.omenFrightenedAttack);
+}
+
+/**
+ * flags.jjk5e.versusOrigin: an effect that only matters between its bearer and the creature that applied it. Midi's
+ * attack flags have no such limit, so a Foresight gave the whole table advantage. "disadvantage": the bearer attacks its
+ * origin at disadvantage; "grantsAdvantage": the origin attacks the bearer with advantage; "both".
+ */
+function versusOriginPlan(actor, targets) {
+  const selected = [...(targets?.documents ?? targets ?? [])], target = selected.length === 1 ? selected[0]?.actor : null;
+  const has = (bearer, other, kind) => !!(bearer && other) && [...(bearer.effects ?? [])].some(e =>
+    [kind, "both"].includes(e.flags?.[MODULE_ID]?.versusOrigin) && liveWard(e) && originActor(e)?.uuid === other.uuid);
+  return { advantage: has(target, actor, "grantsAdvantage"), disadvantage: has(actor, target, "disadvantage") };
 }
 
 /** Midi 14.7+ hands workflows TokenDocuments (14.8+ always); older builds hand Token placeables. */
@@ -25034,12 +25055,63 @@ function virtualMassRounds(actor, factor = 1) {
   const mult = level >= 18 ? 4 : level >= 11 ? 3 : level >= 3 ? 2 : 1;
   return Math.max(1, mult * Math.max(1, ceMod(actor))) * Math.max(1, Number(factor) || 1);
 }
+// Before the duration hook below, which has the last word on the source.
+Hooks.on("preCreateActiveEffect",(effect)=>{
+  if (effect.flags?.jjk5e?.virtualMass!==2 || effect.parent?.documentName!=="Actor") return;
+  // CT Reversals, Increased Evasion: from 6 decreases; +2 to Dexterity rolls and AC, −1 to Strength ones, per further one.
+  const n=originScaling(effect), extra=Math.max(0,n-6);
+  const changes=effChanges(effect).map(c=>({...c,value:String(c.value).replaceAll("JJKSCALING",String(n))}));
+  if (n>=6) {
+    changes.push({key:"flags.midi-qol.superSaver.dex",mode:0,value:"1",priority:20});
+    for (const what of ["check","save"]) {
+      changes.push({key:"flags.midi-qol.advantage.ability."+what+".dex",mode:0,value:"1",priority:20});
+      if (extra) changes.push({key:"system.abilities.dex.bonuses."+what,mode:2,value:String(2*extra),priority:20},
+        {key:"system.abilities.str.bonuses."+what,mode:2,value:String(-extra),priority:20});
+    }
+    if (extra) changes.push({key:"system.attributes.ac.bonus",mode:2,value:String(2*extra),priority:20});
+  }
+  effect.updateSource({...fxChanges(changes),"flags.jjk5e.massDecrease":n});
+});
 Hooks.on("preCreateActiveEffect", (effect) => {
   const factor = effect.flags?.[MODULE_ID]?.virtualMass;
   const actor = effect.parent;
   if (!factor || actor?.documentName !== "Actor") return;
   const rounds = virtualMassRounds(actor, factor);
   setTechniqueDuration(effect, rounds, "rounds");
+});
+
+/* ---- Disaster Storms — V.6 Storm Creation: +CE modifier to lightning or thunder damage on a creature in the storm ---- */
+Hooks.on("dnd5e.preRollDamageV2", (config) => {
+  const activity = config?.subject, actor = activity?.actor ?? activity?.item?.actor;
+  const targets = [...(game.user?.targets ?? [])];
+  if (!actor || targets.length !== 1 || activity?.type === "heal") return;
+  if (![...(targets[0].actor?.effects ?? [])].some((e) => e.flags?.[MODULE_ID]?.stormCaught && liveWard(e) && originActor(e)?.uuid === actor.uuid)) return;
+  const electric = (config.rolls ?? []).find((r) => {
+    const types = r?.options?.type ? [r.options.type] : [...(r?.options?.types ?? [])];
+    return types.length && types.every((type) => ["lightning", "thunder"].includes(type));
+  });
+  if (!electric || !ceMod(actor)) return;
+  electric.parts ??= [];
+  electric.parts.push(String(ceMod(actor)));
+});
+
+/* ---- flags.jjk5e.saveOnDamage = ability: taking damage repeats the save that ends the effect (Creature Manipulation, Flower Field) ---- */
+const DAMAGE_SAVES = new Set();
+Hooks.on("dnd5e.applyDamage", (actor, amount) => {
+  if (!(Number(amount) > 0) || !actor?.isOwner) return;
+  for (const effect of actor.effects ?? []) {
+    const ability = effect.flags?.[MODULE_ID]?.saveOnDamage;
+    if (!ability || !liveWard(effect) || DAMAGE_SAVES.has(effect.uuid)) continue;
+    DAMAGE_SAVES.add(effect.uuid);
+    (async () => {
+      const dc = originSaveDC(effect);
+      const rolls = await actor.rollSavingThrow({ ability, target: dc }, { configure: false });
+      const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total);
+      if (!Number.isFinite(total) || total < dc || !actor.effects.has(effect.id)) return;
+      await effect.delete();
+      await chat(actor, `<p>${t("OverTime.Ended", { name: esc(effect.name) })}</p>`);
+    })().catch((err) => reportError("save on damage", err)).finally(() => DAMAGE_SAVES.delete(effect.uuid));
+  }
 });
 
 /* ---- flags.jjk5e.radiusPerStep = { activityId: feet }: the template grows with the scaling value (V.6 Cursed Fog) ---- */
@@ -25484,6 +25556,11 @@ function massStrikeV6(config,actor) {
   }
   roll.parts.push(String(mass));
   roll.options={...roll.options,massV6:true};
+}
+/** Virtual Mass Decrease in effect on an actor: CE spent, 0 without it. */
+function massDecrease(actor) {
+  const effect = actor?.effects?.find?.((e) => e.flags?.jjk5e?.virtualMass === 2 && liveWard(e));
+  return Math.max(0, Number(effect?.flags?.jjk5e?.massDecrease) || 0);
 }
 function offBeatV6(actor) {
   const effect=actor?.effects?.find?.(e=>e.flags?.jjk5e?.offBeatV6 && liveWard(e));

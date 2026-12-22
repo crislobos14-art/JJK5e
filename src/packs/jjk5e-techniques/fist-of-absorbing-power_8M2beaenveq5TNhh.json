@@ -141,7 +141,12 @@
      },
      "override": true
     },
-    "effects": [],
+    "effects": [
+     {
+      "_id": "GjYQAmbhVsBDsNly",
+      "onSave": false
+     }
+    ],
     "save": {
      "ability": [
       "wis",
@@ -197,7 +202,7 @@
    },
    "automationNotes": "You gain 3 Jin charges per creature that fails.",
    "automation": "automated",
-   "rev": "099fe078f5"
+   "rev": "0675061781"
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -222,6 +227,18 @@
     },
     {
      "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "- 3d6",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.damage",
+     "mode": 2,
+     "value": "- 3d6",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.damage",
      "mode": 2,
      "value": "- 3d6",
      "priority": 20

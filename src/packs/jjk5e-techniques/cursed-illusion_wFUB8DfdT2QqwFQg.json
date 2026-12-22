@@ -182,7 +182,7 @@
    },
    "automationNotes": "At 6th: up to CE mod targets (scale 2 CE each).",
    "automation": "automated",
-   "rev": "b71162adf6"
+   "rev": "287e8045fe"
   }
  },
  "folder": "8b1T5CIAvTiipny3",
@@ -202,6 +202,24 @@
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
      "value": "turn=end, saveAbility=cha, saveDC=JJKORIGINDC, label=Cursed Illusion",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.disadvantage.ability.save.int",
+     "mode": 0,
+     "value": "floor(min(JJKORIGINLEVEL, 6) / 6)",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.disadvantage.ability.save.wis",
+     "mode": 0,
+     "value": "floor(min(JJKORIGINLEVEL, 6) / 6)",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.disadvantage.ability.save.cha",
+     "mode": 0,
+     "value": "floor(min(JJKORIGINLEVEL, 6) / 6)",
      "priority": 20
     }
    ],

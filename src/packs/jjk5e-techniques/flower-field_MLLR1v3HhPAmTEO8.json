@@ -129,9 +129,9 @@
    "technique": "Disaster Verdure",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Ends on damage (simplified: RAW allows a repeat save). Disadvantage on other saves: apply by hand.",
+   "automationNotes": "The charmed creature repeats the Wisdom save at the start of its turn and whenever it takes damage. Apply disadvantage on its other saving throws by hand.",
    "automation": "partial",
-   "rev": "f7c422bc31"
+   "rev": "a1131fac1b"
   }
  },
  "effects": [
@@ -154,12 +154,6 @@
      "mode": 0,
      "value": "1",
      "priority": 20
-    },
-    {
-     "key": "flags.dae.specialDuration",
-     "mode": 2,
-     "value": "isDamaged",
-     "priority": 20
     }
    ],
    "transfer": false,
@@ -170,7 +164,8 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "charmed"
+     "condition": "charmed",
+     "saveOnDamage": "wis"
     }
    },
    "_key": "!items.effects!MLLR1v3HhPAmTEO8.51wXQEJbwvjC2CY1"

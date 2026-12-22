@@ -527,3 +527,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `flags.jjk5e.selfEffects` sirve también para técnicas con concentración que incluyen a quien las lanza: las copias llevan `selfEffect` y terminan con esa concentración.
 - Las variantes por EM de una misma técnica (`CE_VARIANTS`) se sustituyen, no se acumulan.
 - El emulador no espera a los hooks `create*`, `updateCombat` ni `updateWorldTime`, igual que Foundry. Esperarlos creaba bloqueos falsos en la cola de dominios.
+
+## 3.25.2 · Contraste con el texto del manual
+- Las descripciones de los objetos son paráfrasis. Para auditar una técnica se compara su actividad con V.6, Creeps and Curses o Reversals, no con la descripción. Corrige lo anotado en 2.82.0.
+- `system.traits.dr.all` y `system.attributes.movement.all` son válidas en los compendios: `jjkModernChange` las traduce al crear el efecto.
+- `flags.jjk5e.versusOrigin` (`disadvantage`, `grantsAdvantage`, `both`) limita un efecto a su portador y a quien lo aplicó. Los flags de ataque de Midi-QOL no tienen ese límite.
+- `flags.jjk5e.saveOnDamage` repite la salvación al recibir daño.
+- Un OverTime cuya salvación no termina el efecto lleva `saveRemove=false`.

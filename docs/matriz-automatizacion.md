@@ -18,7 +18,7 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 348 | 0 | 152 | 1 | 4 | 0 | 81 | 69 % automatizado, 99 % con ayuda |
+| Técnicas innatas | 586 | 343 | 0 | 157 | 1 | 4 | 0 | 81 | 68 % automatizado, 99 % con ayuda |
 | Dotes | 397 | 123 | 0 | 39 | 2 | 65 | 158 | 10 | 32 % automatizado, 42 % con ayuda |
 | Rasgos de clase | 142 | 49 | 5 | 9 | 0 | 4 | 56 | 19 | 44 % automatizado, 51 % con ayuda |
 | Equipo | 150 | 7 | 52 | 3 | 0 | 0 | 45 | 43 | 55 % automatizado, 58 % con ayuda |
@@ -39,7 +39,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Blood Manipulation | 7 | 18 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Body Manipulation | 4 | 2 | 0 | 2 | 2 | 0 | 1 | 0 | 0 |
 | Boogie Woogie | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Centipede Shroud | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Centipede Shroud | 6 | 11 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Clone | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Comedian | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Construction | 6 | 11 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
@@ -63,10 +63,10 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Earth Manipulation | 8 | 21 | 8 | 0 | 0 | 0 | 3 | 0 | 1 |
 | Eight Heads | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Esoteric Art | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Explosive Flesh | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Explosive Flesh | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 0 | 6 | 0 | 0 | 1 | 1 | 1 |
-| Fate | 6 | 8 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Fate | 6 | 9 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | G Warstaff | 6 | 12 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
 | Golden Hour | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Hair Manipulation | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -93,18 +93,18 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Regalia | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Retrograde | 6 | 13 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Rot | 7 | 18 | 5 | 2 | 0 | 0 | 1 | 1 | 1 |
+| Rot | 7 | 19 | 5 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 10 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Seance | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 0 | 7 | 0 | 0 | 2 | 0 | 1 |
 | Shrine | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Sky Manipulation | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Solo Forbidden Zone | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Solo Forbidden Zone | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Star Dictator | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Star Rage | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
+| Star Rage | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Starlight Symphony | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Straw Doll Technique | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Technique Extermination | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
+| Technique Extermination | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ten Shadows | 7 | 30 | 0 | 7 | 0 | 0 | 1 | 0 | 1 |
 | Tool Manipulation | 9 | 14 | 7 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -142,9 +142,9 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Disaster Verdure**: Flower Field (parcial).
 - **Disaster Vermin**: Almighty Swarm (parcial), Stillbirth Colony (parcial), Vermin of Disaster (parcial).
 - **Eight Heads**: Fangs of Orochi (parcial).
-- **Explosive Flesh**: Faster Throws (parcial).
+- **Explosive Flesh**: Faster Throws (parcial), Living Bomb (parcial).
 - **Faceless God**: Domain Expansion: Theia Mania (parcial), Face of Wisdom (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
-- **Fate**: Cursed Eyes of Fate (parcial), Strong Destiny (parcial).
+- **Fate**: Cursed Eyes of Fate (parcial), Karmic Entanglement (parcial), Strong Destiny (parcial).
 - **G Warstaff**: Highlighted Panels (parcial), Precognition (parcial), Predictable Strikes (asistido).
 - **Heart Catch**: Hands of Love (parcial).
 - **Idle Transfiguration**: Body Clone (parcial).
@@ -169,7 +169,10 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Shadow Killer**: Dark Binding (parcial), Domain Expansion: Zero Hour (parcial), Merciful Shadow (parcial), Shadow Release (parcial), Shadow Strike (parcial), Shadows of Mortality (parcial), Void Steps (parcial).
 - **Shrine**: Slicing and Severing (parcial).
 - **Sky Manipulation**: Sky Destruction (parcial), Sky Shape (parcial).
+- **Solo Forbidden Zone**: Depletion Zone (parcial).
+- **Star Rage**: Virtual Mass Decrease (parcial).
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
+- **Technique Extermination**: Technique Ignition (parcial).
 - **Ten Shadows**: Divine Dogs (parcial), Domain Expansion: Chimera Shadow Garden (parcial), Light Manipulation (parcial), Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
 - **Tool Manipulation**: Combat Tool Improvement (parcial), Guided Control (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial), Mimicry (parcial), Partial Manifestation (parcial), Stronger Bond (parcial), Vengeful Spirit Manifestation (parcial).

@@ -681,6 +681,65 @@
      "scaling": {}
     },
     "useConditionText": "reaction === \"isDamaged\""
+   },
+   "BloodSoakStrike1": {
+    "_id": "BloodSoakStrike1",
+    "type": "damage",
+    "name": "Blood Soak: unarmed hit (replaces the strike damage)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [],
+    "damage": {
+     "critical": {
+      "allow": true
+     },
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 6,
+       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
+       "types": [
+        "acid"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "useConditionText": "reaction === \"isHit\""
    }
   },
   "uses": {
@@ -742,14 +801,23 @@
    "ceSteps": {
     "uzDaQvE1ULCQVbLA": 1
    },
-   "automationNotes": "HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Crimson Rain damage: check the full text (1d10 shown). Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
+   "automationNotes": "HP costs are charged automatically: untick them in the dialog when using a Blood Bag. Blood Shield reducing a melee hit to 0: attacker CON or 2d8 acid.",
    "automation": "automated",
-   "rev": "99fc9c6a76",
+   "rev": "7e69172ba1",
    "activityLevel": {
     "M4koMpds2bkyDNdV": 6,
     "79Ig7qRY4aiwWyWO": 6,
     "WOgVDndEdLBWSmr6": 11,
-    "cXkMDciIera9V8e3": 11
+    "cXkMDciIera9V8e3": 11,
+    "BloodSoakStrike1": 6
+   },
+   "needsEffect": {
+    "names": [
+     "Blood Soak"
+    ],
+    "activities": [
+     "BloodSoakStrike1"
+    ]
    }
   }
  },

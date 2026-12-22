@@ -98,6 +98,10 @@
      {
       "_id": "E6HRgeDrCN9HUMiW",
       "onSave": false
+     },
+     {
+      "_id": "WaraNingyoSeal01",
+      "onSave": false
      }
     ],
     "damage": {
@@ -179,7 +183,7 @@
    "domainActivity": "QkS287LpGr22Dfps",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "54add019f1",
+   "rev": "d874b41182",
    "domainSign": true
   }
  },
@@ -207,6 +211,33 @@
     }
    },
    "_key": "!items.effects!5cJeAI1z9NwuCHIx.E6HRgeDrCN9HUMiW"
+  },
+  {
+   "_id": "WaraNingyoSeal01",
+   "name": "Resonance seal",
+   "img": "modules/jjk5e/icons/techniques/straw-doll-technique.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Using CE: CHA save at disadvantage or the feature fails and the CE is wasted.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=cha, saveDC=JJKORIGINDC, label=Resonance seal (disadvantage)",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Straw Doll Technique"
+    }
+   },
+   "_key": "!items.effects!5cJeAI1z9NwuCHIx.WaraNingyoSeal01"
   }
  ]
 }

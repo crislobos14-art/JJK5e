@@ -136,8 +136,9 @@
      ]
     ]
    },
-   "automation": "automated",
-   "rev": "6c298707a0"
+   "automation": "partial",
+   "rev": "4558153bb5",
+   "automationNotes": "The caster's CE modifier is added to technique attack damage. Raise the damage dice by one tier by hand, and apply Extinguishment and the maximum CE loss when the minute ends."
   }
  },
  "folder": "sHDJB680OC5pd1by",

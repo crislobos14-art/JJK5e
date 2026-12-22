@@ -276,7 +276,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a45f0d6fdb"
+   "rev": "28f996eb22"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",
@@ -314,7 +314,9 @@
     },
     "dae": {
      "specialDuration": [
-      "turnStartSource"
+      "turnStartSource",
+      "1Attack",
+      "isSave"
      ]
     }
    },

@@ -176,7 +176,7 @@
    "domainActivity": "lhfTwYPZ1WPJEfRp",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "28d043fb04",
+   "rev": "90783e0c4a",
    "domainSign": true
   }
  },
@@ -190,7 +190,9 @@
    "type": "base",
    "transfer": false,
    "disabled": false,
-   "statuses": [],
+   "statuses": [
+    "blinded"
+   ],
    "description": "<p>Trapped in a Perfect Cube with reinforcements up to the caster's CE modifier, until the domain ends. Cube: AC = your CE save DC + 5 (+1 per 2 reinforcements), HP = proficiency × 2 × CE modifier (+10 per reinforcement), immune to psychic and poison; −1 damage taken per reinforcement.</p>",
    "changes": [],
    "duration": {

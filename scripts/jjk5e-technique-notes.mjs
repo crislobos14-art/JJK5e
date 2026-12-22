@@ -1,6 +1,13 @@
 // Spanish automation notes of techniques, class features, feats, equipment, races and summons (2.98), keyed by a hash of the English note so world copies of an item match.
 // A changed English note falls back to English until this list is updated (tools/ui-qa/technique-tables.mjs reports it).
 export const NOTES_ES = Object.freeze({
+  "89088d24": "La criatura hechizada repite la salvación de Sabiduría al inicio de su turno y cada vez que recibe daño. Aplica a mano la desventaja en sus demás salvaciones.",
+  "3bff0932": "Fate Control cuesta 8 EM y dura 1 minuto: cuenta sus puntos de destino en el panel JJK y resta 5 a la tirada en la mesa. Mientras está activo, duplica los dados de daño de Strong Destiny. El entrelazamiento en sí es un ritual de una semana sin coste de EM.",
+  "ca97fbed": "Los costes de PG se cobran solos: desmárcalos en el diálogo si usas una bolsa de sangre. Si Blood Shield reduce a 0 un golpe cuerpo a cuerpo, el atacante salva CON o recibe 2d8 de ácido.",
+  "3021c48d": "Cada parte del cuerpo tiene su actividad: el doble del coste de la parte original y el doble de dados de daño. La primera es para una mano o un pie (8 EM). Las demás criaturas cercanas al objetivo se resuelven en la mesa con el radio de Self-Destruction que corresponda.",
+  "8570638a": "La tarjeta pide la salvación de EM cada turno y superarla no termina la zona. Si falla, el DJ resta a la criatura la EM que gastaste en la zona.",
+  "38cdefd9": "Desde 6 reducciones de masa: Evasión, ventaja en pruebas y salvaciones de Destreza, +2 a ellas y a la CA y -1 a las pruebas y salvaciones de Fuerza por cada reducción adicional. El rango de crítico aumenta en 2 por cada cuatro. Zero Virtual Mass y el bono de daño en línea recta se resuelven en la mesa.",
+  "e3085ddc": "El modificador de EM del lanzador se suma al daño de los ataques de técnica. Sube a mano un nivel los dados de daño y aplica Extinguishment y la pérdida de EM máxima al terminar el minuto.",
   "61b6f208": "El contador de curación se multiplica otra vez por el modificador de EM, 30 PG por EM, un uso gratis de RCT por turno y curación por toque (selecciona a la criatura). La actividad radiante toma 10 PG por EM del contador cuando un golpe sin armas o un arma natural impacta a una monstruosidad, un no muerto o un espíritu maldito.",
   "f2b86662": "El contador de curación se duplica, 35 PG por EM y dos usos gratis de RCT por turno. La actividad radiante toma 10 PG por EM del contador y hace 20 por EM (el objetivo lo recibe como vulnerable).",
   "cfd494eb": "Reverse Cursed Strike tira su daño radiante. Usar la energía maldita inversa en lugar de EM (1 cuenta como 2) y los rasgos bloqueados se llevan a mano.",

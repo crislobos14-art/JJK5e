@@ -139,7 +139,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6b8e7758d5",
+   "rev": "98213fd5f5",
    "blockedBy": {
     "names": [
      "Sunny Day"
@@ -172,7 +172,7 @@
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
-     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, label=Storm (prone on fail)",
+     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveRemove=false, label=Storm (prone on fail)",
      "priority": 20
     },
     {
@@ -193,7 +193,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Disaster Storms"
+     "technique": "Disaster Storms",
+     "stormCaught": true
     }
    },
    "_key": "!items.effects!ujyEsUgfQSrgLbJD.xb6NIuuTd01v8ftr"
@@ -206,15 +207,8 @@
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>+CE mod to lightning/thunder damage on creatures in the storm (applies to your CE attacks).</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.rsak.damage",
-     "mode": 2,
-     "value": "+ max(@abilities.wis.mod, @abilities.cha.mod)",
-     "priority": 20
-    }
-   ],
+   "description": "<p>+CE mod to lightning and thunder damage on creatures caught in the storm.</p>",
+   "changes": [],
    "duration": {
     "rounds": 10
    },

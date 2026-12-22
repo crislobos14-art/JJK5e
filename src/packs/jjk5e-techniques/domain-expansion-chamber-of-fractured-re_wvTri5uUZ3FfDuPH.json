@@ -171,7 +171,7 @@
    "spellFrom": "feat",
    "automationNotes": "Guaranteed hit: domain effect (no save). Line of sight can't be broken inside.",
    "automation": "automated",
-   "rev": "82fe9fa9c4",
+   "rev": "6225ecb933",
    "domainSign": true
   }
  },
@@ -196,6 +196,30 @@
     },
     {
      "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
      "mode": 2,
      "value": "-JJKORIGINCEMOD",
      "priority": 20

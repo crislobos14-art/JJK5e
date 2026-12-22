@@ -165,10 +165,13 @@
     ]
    },
    "automation": "automated",
-   "rev": "d4375a44e3",
+   "rev": "b55e278438",
    "activityLevel": {
     "NkfJzYQfdGx0r59c": 6
-   }
+   },
+   "soulDamage": [
+    "NkfJzYQfdGx0r59c"
+   ]
   }
  },
  "folder": "sHDJB680OC5pd1by",

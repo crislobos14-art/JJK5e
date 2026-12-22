@@ -63,6 +63,9 @@
      {
       "_id": "rUbl0JNvbnT7bw3K",
       "onSave": false
+     },
+     {
+      "_id": "DivineStormCaugh"
      }
     ]
    },
@@ -149,7 +152,7 @@
    "spellFrom": "feat",
    "automationNotes": "Use Lightning's attack after paying the 2 CE here.",
    "automation": "automated",
-   "rev": "535cb0818d",
+   "rev": "900fa22902",
    "blockedBy": {
     "names": [
      "Sunny Day"
@@ -189,6 +192,46 @@
     }
    },
    "_key": "!items.effects!3mJStu8usYRZi2wT.rUbl0JNvbnT7bw3K"
+  },
+  {
+   "_id": "DivineStormCaugh",
+   "name": "Divine Storm (caught)",
+   "img": "modules/jjk5e/icons/techniques/disaster-storms.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Difficult terrain; STR save at turn start or prone; ranged attacks against it have disadvantage.</p>",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveRemove=false, label=Storm (prone on fail)",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.grants.disadvantage.attack.rwak",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.grants.disadvantage.attack.rsak",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Disaster Storms",
+     "stormCaught": true
+    }
+   },
+   "_key": "!items.effects!3mJStu8usYRZi2wT.DivineStormCaugh"
   }
  ]
 }

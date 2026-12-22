@@ -57,6 +57,44 @@
       "onSave": false
      }
     ]
+   },
+   "MassDecreaseReac": {
+    "_id": "MassDecreaseReac",
+    "type": "utility",
+    "name": "Virtual Mass Decrease as a reaction (X CE)",
+    "sort": 0,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "2 * (2 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11)) * max(@abilities.wis.mod, @abilities.cha.mod)"
+     }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "effects": [
+     {
+      "_id": "8n9k3H8k8Xq1xWx2",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -78,22 +116,26 @@
     ]
    },
    "ceCosts": {
-    "MBFVtqxWvJil5f3W": 1
+    "MBFVtqxWvJil5f3W": 1,
+    "MassDecreaseReac": 1
    },
    "ceSteps": {
-    "MBFVtqxWvJil5f3W": 1
+    "MBFVtqxWvJil5f3W": 1,
+    "MassDecreaseReac": 1
    },
-   "automation": "automated",
-   "rev": "8db9c237a0",
+   "automation": "partial",
+   "rev": "8dadc1f577",
    "blockedBy": {
     "names": [
      "Virtual Mass",
      "Mass Decrease"
     ],
     "activities": [
-     "MBFVtqxWvJil5f3W"
+     "MBFVtqxWvJil5f3W",
+     "MassDecreaseReac"
     ]
-   }
+   },
+   "automationNotes": "From 6 mass decreases: Evasion, advantage on Dexterity checks and saves, +2 to them and to AC and -1 to Strength checks and saves per further decrease. The critical range grows by 2 for every four. Zero Virtual Mass and the straight-line damage bonus are resolved at the table."
   }
  },
  "folder": "sHDJB680OC5pd1by",
