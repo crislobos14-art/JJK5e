@@ -23,8 +23,8 @@
   "activities": {
    "egVbqXMSscvG7AQE": {
     "_id": "egVbqXMSscvG7AQE",
-    "type": "utility",
-    "name": "Reaction (4 CE)",
+    "type": "heal",
+    "name": "Panacea (reaction, 4 CE): remain at 10 HP",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -39,18 +39,34 @@
     },
     "range": {
      "value": "10",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "10",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": false,
+      "formula": ""
+     },
+     "scaling": {}
+    }
    }
   },
   "prerequisites": {
@@ -73,7 +89,9 @@
    "forTechniques": [
     "Pain Killer"
    ],
-   "rev": "d381d94db8"
+   "rev": "740d001a9a",
+   "automation": "partial",
+   "automationNotes": "Use it when a creature within 10 ft drops to 0: it goes to 10 hit points. Then give it the benefits of Pain Killer."
   }
  },
  "folder": "Maq8utaMhQSZRR4y",

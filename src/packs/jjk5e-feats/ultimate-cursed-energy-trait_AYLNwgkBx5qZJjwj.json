@@ -24,7 +24,7 @@
    "m8yLfY2XwWJwr41w": {
     "_id": "m8yLfY2XwWJwr41w",
     "type": "utility",
-    "name": "Reaction (1 CE)",
+    "name": "Smooth: AC + 3× CE mod (1 CE)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -38,13 +38,25 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "pHPHmqCwndCYRkUU",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -60,45 +72,155 @@
    "prereq": {
     "level": 20
    },
-   "rev": "ab37587d3b"
+   "rev": "e880822bea",
+   "automation": "partial",
+   "automationNotes": "Keep your Cursed Energy Trait and its Mastery enabled and enable the matching Ultimate effect: its numbers replace theirs. The elemental penalty on a successful save and until a long rest is applied by hand."
   }
  },
  "folder": "BuykVM3mAwDd71E2",
  "effects": [
   {
-   "_id": "Wz86grPoXKFlsSzB",
-   "name": "Ultimate Cursed Energy Trait (toggle)",
+   "_id": "GbjC2Uv9m4fKCg4H",
+   "name": "Ultimate: Rough",
    "img": "modules/jjk5e/icons/boon.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
    "changes": [
     {
      "key": "system.bonuses.mwak.attack",
      "mode": 2,
      "value": "+3",
-     "priority": null
+     "priority": 20
     },
     {
      "key": "system.bonuses.rwak.attack",
      "mode": 2,
      "value": "+3",
-     "priority": null
+     "priority": 20
     },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "+3",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "value": "+3",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "ceUltimate": "rough"
+    }
+   },
+   "_key": "!items.effects!AYLNwgkBx5qZJjwj.GbjC2Uv9m4fKCg4H"
+  },
+  {
+   "_id": "4krQWRNcaMDuKtJy",
+   "name": "Ultimate: Smooth",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [
     {
      "key": "system.attributes.movement.walk",
      "mode": 2,
-     "value": "15",
-     "priority": null
+     "value": "5",
+     "priority": 20
     }
    ],
-   "transfer": true,
-   "disabled": true,
    "duration": {},
-   "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "technique": null,
+     "ceUltimate": "smooth",
+     "ceChanges": [
+      {
+       "key": "system.traits.dm.amount.bludgeoning",
+       "mode": 2,
+       "tpl": "-({SCORE} - {CE})"
+      },
+      {
+       "key": "system.traits.dm.amount.piercing",
+       "mode": 2,
+       "tpl": "-({SCORE} - {CE})"
+      },
+      {
+       "key": "system.traits.dm.amount.slashing",
+       "mode": 2,
+       "tpl": "-({SCORE} - {CE})"
+      },
+      {
+       "key": "system.attributes.movement.walk",
+       "mode": 2,
+       "tpl": "5"
+      }
+     ]
     }
    },
-   "_key": "!items.effects!AYLNwgkBx5qZJjwj.Wz86grPoXKFlsSzB"
+   "_key": "!items.effects!AYLNwgkBx5qZJjwj.4krQWRNcaMDuKtJy"
+  },
+  {
+   "_id": "HKPBz3BznAUPfSCC",
+   "name": "Ultimate: Elemental",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "ceUltimate": "elemental"
+    }
+   },
+   "_key": "!items.effects!AYLNwgkBx5qZJjwj.HKPBz3BznAUPfSCC"
+  },
+  {
+   "_id": "pHPHmqCwndCYRkUU",
+   "name": "Smooth (Ultimate): +3 × CE modifier AC",
+   "img": "modules/jjk5e/icons/boon.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+3 * max(@abilities.wis.mod, @abilities.cha.mod)",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
+    }
+   },
+   "_key": "!items.effects!AYLNwgkBx5qZJjwj.pHPHmqCwndCYRkUU"
   }
  ],
  "sort": 100,

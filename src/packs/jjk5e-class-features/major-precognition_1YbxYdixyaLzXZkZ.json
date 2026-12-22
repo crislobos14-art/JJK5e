@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "round",
      "value": "1"
@@ -88,7 +93,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -113,7 +123,7 @@
    },
    "bodyCost": 1,
    "bodyCategory": "wis",
-   "rev": "b8a6f0653d",
+   "rev": "ea27c00ed0",
    "automation": "automated"
   }
  },

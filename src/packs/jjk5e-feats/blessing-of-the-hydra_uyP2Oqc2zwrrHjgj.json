@@ -166,9 +166,12 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "rev": "21c57ebbd0",
-   "automationNotes": "Apply only the one effect you chose (damage type that dropped you, or a harmful condition you had).",
-   "automation": "manual"
+   "rev": "7d23919b4f",
+   "automationNotes": "On use, choose the damage type that dropped you or the harmful condition you had: only that effect is applied, for 1 hour.",
+   "automation": "automated",
+   "chooseEffects": {
+    "AUSU1ZqtwJnHxnLD": {}
+   }
   }
  },
  "folder": "ScNBVqds1jNrXfTg",

@@ -32,8 +32,9 @@ test("Offensive Creations: Block Strike deals proficiency d4s + CE modifier necr
   const item = feat("Offensive Creations");
   const block = item.system.activities.ChC5AhkO9RUqc50p.damage.parts[0];
   assert.deepEqual(block.types, ["necrotic"]);
-  assert.equal(block.custom.formula, "(@prof)d4");
-  assert.equal(block.bonus, CE);
+  // 3.25.3: a custom formula replaces the whole part, so a separate bonus was never rolled.
+  assert.equal(block.custom.formula, `(@prof)d4 + ${CE}`);
+  assert.equal(block.bonus, "");
   const crush = item.system.activities["0qPLmN9WDQh8Dh1E"].target.template;
   assert.equal(crush.type, "cylinder");
   assert.equal(crush.height, "30");
@@ -49,7 +50,7 @@ test("Wing King Imitation quadruples walking speed, flies at half of it and adds
   assert.equal(effect.duration.rounds, 10);
   assert.deepEqual(effect.changes.map(change => [change.key, change.mode, change.value]), [
     ["system.attributes.movement.walk", 1, "4"],
-    ["system.attributes.movement.fly", 4, "floor(@attributes.movement.walk * 2)"]
+    ["system.attributes.movement.fly", 4, "floor(@attributes.movement.walk / 2)"]
   ]);
   assert.equal(item.system.activities.VUfvQg06LTflb0f5.damage.parts[0].bonus, CE);
   assert.equal(item.flags.jjk5e.automation, "partial");

@@ -39,6 +39,9 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
@@ -97,7 +100,7 @@
    },
    "automationNotes": "Extra Inverse-only reactions: ½ prof (prof at 18th).",
    "automation": "automated",
-   "rev": "408b92ac71"
+   "rev": "2920bfd568"
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",

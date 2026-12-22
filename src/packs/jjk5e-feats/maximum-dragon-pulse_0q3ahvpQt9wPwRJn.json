@@ -27,9 +27,10 @@
     "name": "Full-turn action (8 CE)",
     "sort": 0,
     "activation": {
-     "type": "bonus",
+     "type": "action",
      "value": 1,
-     "condition": ""
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -38,14 +39,22 @@
      }
     },
     "range": {
-     "value": "120",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
+     "template": {
+      "type": "radius",
+      "size": "120",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "choice": false
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -162,7 +171,7 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "cd674f5ccd"
+   "rev": "3deb9f40f3"
   }
  },
  "effects": [
@@ -178,12 +187,13 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "rounds": 1
+    "rounds": 2
    },
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "prone"
+     "condition": "prone",
+     "originTurnEnd": true
     }
    },
    "_key": "!items.effects!0q3ahvpQt9wPwRJn.LIeRwnC60l1mPkNZ"

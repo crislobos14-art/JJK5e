@@ -192,9 +192,14 @@
    "ceSteps": {
     "y0xkFff9ta46MTeq": 2
    },
-   "automationNotes": "Pick the Fate effects in the usage dialog (one per 2 CE above the base, up to prof). Soul damage cuts the thread; no effect on creatures without CE.",
+   "automationNotes": "Choose the Fates on use: the first costs 2 CE and each additional one 2 CE more, up to your proficiency bonus. Soul damage cuts the thread; no effect on creatures without CE.",
    "automation": "automated",
-   "rev": "fe5ffa5815"
+   "rev": "cb605d6351",
+   "chooseEffects": {
+    "y0xkFff9ta46MTeq": {
+     "perStep": 1
+    }
+   }
   }
  },
  "folder": "UdYh82jLla1edrDf",

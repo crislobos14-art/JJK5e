@@ -23,6 +23,51 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "tudYme6YCENLUXv8": {
+    "_id": "tudYme6YCENLUXv8",
+    "type": "utility",
+    "name": "Give Great Luck to another creature",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "b9pAXxoY2c8C6Vpi",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +82,46 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "56650074d3",
-   "automationNotes": "Great Luck can be given to another creature you choose.",
-   "automation": "manual"
+   "rev": "0182c855d1",
+   "automationNotes": "Use this in place of Great Luck: the chosen creature's next roll is critical (no Black Flash). It spends your Great Luck use of the long rest: mark it by hand.",
+   "automation": "partial"
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",
  "sort": 100,
- "_key": "!items!vlk8MX6BA2oTv98g"
+ "_key": "!items!vlk8MX6BA2oTv98g",
+ "effects": [
+  {
+   "_id": "b9pAXxoY2c8C6Vpi",
+   "name": "Great Luck (Contagious)",
+   "img": "modules/jjk5e/icons/techniques/pachinko-fever.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.critical.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack"
+     ]
+    }
+   },
+   "_key": "!items.effects!vlk8MX6BA2oTv98g.b9pAXxoY2c8C6Vpi"
+  }
+ ]
 }

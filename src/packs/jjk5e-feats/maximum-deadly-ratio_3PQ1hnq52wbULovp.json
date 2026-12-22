@@ -24,7 +24,7 @@
    "RfUnN5aUzdEcVdep": {
     "_id": "RfUnN5aUzdEcVdep",
     "type": "utility",
-    "name": "Extra (6 CE)",
+    "name": "Deadly Ratio (critical hit, 6 CE): the target loses a limb",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -36,6 +36,18 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     }
    }
   },
@@ -59,7 +71,12 @@
    "forTechniques": [
     "Ratio"
    ],
-   "rev": "0046206d22"
+   "rev": "c980593811",
+   "limbRoll": [
+    "RfUnN5aUzdEcVdep"
+   ],
+   "automation": "automated",
+   "automationNotes": "Use it on a critical hit with Ratio: the module rolls the arm or leg on the Limb Damage table."
   }
  },
  "folder": "b0K9kretIN46uAAM",

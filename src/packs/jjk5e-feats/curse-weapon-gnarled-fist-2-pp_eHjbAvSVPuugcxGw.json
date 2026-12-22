@@ -74,6 +74,74 @@
       }
      ]
     }
+   },
+   "9Xg9Aq8VdV4M3Jpe": {
+    "_id": "9Xg9Aq8VdV4M3Jpe",
+    "type": "attack",
+    "name": "Gnarled fist attack",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "attack": {
+     "ability": "str",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "unarmed"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 8,
+       "bonus": "@mod",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    }
    }
   },
   "prerequisites": {
@@ -93,6 +161,20 @@
       10,
       "2d4"
      ]
+    ],
+    "9Xg9Aq8VdV4M3Jpe": [
+     [
+      1,
+      "1d8"
+     ],
+     [
+      5,
+      "1d10"
+     ],
+     [
+      10,
+      "1d12"
+     ]
     ]
    },
    "profaneCost": 2,
@@ -103,7 +185,7 @@
      ]
     ]
    },
-   "rev": "3d455de29c"
+   "rev": "9ec6af68bb"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

@@ -38,13 +38,87 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
+    }
+   },
+   "73MXEjLFdFJ2k2RA": {
+    "_id": "73MXEjLFdFJ2k2RA",
+    "type": "attack",
+    "name": "GG True Warstaff strike (15 ft)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "15",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "attack": {
+     "ability": "spellcasting",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 2,
+       "denomination": 4,
+       "bonus": "max(@abilities.wis.mod, @abilities.cha.mod)",
+       "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
     }
    }
   },
@@ -68,7 +142,17 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "c959740369"
+   "rev": "d2ea9a8518",
+   "critByLevel": {
+    "73MXEjLFdFJ2k2RA": [
+     [
+      1,
+      19
+     ]
+    ]
+   },
+   "automation": "partial",
+   "automationNotes": "For 1 minute use this strike instead of the Warstaff's: one more damage die, 15 ft and a critical on 19 or 20. On a critical hit use Ink twice to mark 2 seconds."
   }
  },
  "folder": "hKb2rJntQlJugE10",

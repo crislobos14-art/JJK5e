@@ -24,12 +24,13 @@
    "aA7NdoeFhaEe1XXe": {
     "_id": "aA7NdoeFhaEe1XXe",
     "type": "save",
-    "name": "Action (1 CE)",
+    "name": "Natural weapon hit (1 CE): CON save",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -50,8 +51,8 @@
       "con"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "8 + @prof + max(@abilities.con.mod, max(@abilities.wis.mod, @abilities.cha.mod))"
      }
     },
     "damage": {
@@ -100,7 +101,7 @@
      ]
     ]
    },
-   "rev": "c75ac6efde",
+   "rev": "2dde7a26c6",
    "dmgScale": {
     "aA7NdoeFhaEe1XXe": [
      [

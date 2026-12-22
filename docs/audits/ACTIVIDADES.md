@@ -24,7 +24,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | c584c79733af |
 | Cursed Circuitry | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | arcs | 0cd597b68044 |
 | Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | 57bf1f3ec2ae |
-| Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | efbddef352cb |
+| Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 1addb48ce4a1 |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | 7090fb653dc9 |
 | Cursed Transmutation | 5 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | sigil | a3016cae30cc |
 | Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | fca3cd9a9b8c |
@@ -43,7 +43,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 9bb6b0ee883b |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 7204cd349653 |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
-| Fate | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | sigil | 3402fe01a108 |
+| Fate | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | sigil | 30b7d0b90761 |
 | G Warstaff | 2 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | frames | 8bd106b4c500 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 3d70e23cbb91 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 8413e5a62cc1 |
@@ -51,7 +51,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | b520a65c6d8c |
 | Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | b99ff2d93218 |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 99425188a6c7 |
-| Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | fa3e89e1ef33 |
+| Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 0f1cbd8fa889 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 6dcb5e48c23c |
 | Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | 2b5bc71bb365 |
 | Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | a2298947e6ad |
@@ -60,17 +60,17 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | drops | de364053de41 |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ccf952740046 |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 9d9865070a23 |
-| Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | 63ed90443e30 |
+| Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | ec07eebc21e5 |
 | Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | cca59ec75b94 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | e0a840685fa9 |
 | Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 94de4e701f30 |
 | Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 8233c87e07e4 |
 | Puppet Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 0 | frames | 5b6fb34ab6ab |
 | Ratio | 3 | 4 | 0 | 1 | 0 | 0 | 0 | 3 | 0 | 1 | slash | 60e884b8b3b6 |
-| Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | e1cc37eabf79 |
+| Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | f486ac0dfcec |
 | Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | 8ee248442791 |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | cc009539242f |
-| Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | af0bf48ff8f2 |
+| Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | c4faad6e72e9 |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 778c50b58b94 |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | eac25f122632 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 57c19c40534c |

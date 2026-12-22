@@ -42,14 +42,21 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
     "healing": {
      "number": null,
      "denomination": null,
-     "bonus": "5",
+     "bonus": "5 * (1 + floor(min(@details.level, 11) / 11))",
      "types": [
       "temphp"
      ],
@@ -59,7 +66,7 @@
      },
      "scaling": {
       "mode": "whole",
-      "formula": "5"
+      "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
    }
@@ -87,7 +94,7 @@
    "forTechniques": [
     "Moon Dregs"
    ],
-   "rev": "2f393f5320"
+   "rev": "3b70d8f8ab"
   }
  },
  "folder": "xS0EmCX82T9CW9Eg",

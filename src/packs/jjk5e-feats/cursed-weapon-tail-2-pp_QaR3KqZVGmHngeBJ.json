@@ -27,9 +27,10 @@
     "name": "Tail swipe with CE (reaction, 1 CE): +1d6 +2 (+4 at 10th) AC",
     "sort": 0,
     "activation": {
-     "type": "action",
+     "type": "reaction",
      "value": 1,
-     "condition": ""
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -113,7 +114,7 @@
      ]
     ]
    },
-   "rev": "daab71f868"
+   "rev": "9ab54e077c"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

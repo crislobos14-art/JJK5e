@@ -30,7 +30,7 @@
    "prereq": {
     "level": 20
    },
-   "rev": "59e3503370",
+   "rev": "d11971f8d6",
    "automation": "automated"
   }
  },
@@ -46,7 +46,7 @@
    "transfer": true,
    "disabled": true,
    "statuses": [],
-   "description": "<p>Enable while you are at half your hit points or lower.</p>",
+   "description": "<p>Active while you are at half your hit points or lower (automatic).</p>",
    "changes": [
     {
      "key": "system.traits.dr.value",
@@ -130,7 +130,8 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "atHalfHP": true
     }
    },
    "_key": "!items.effects!iAlQG6kOGL9vw3aG.P4Q95c8nR4YA5eKj"

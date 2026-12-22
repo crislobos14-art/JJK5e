@@ -38,14 +38,63 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
     }
+   },
+   "4tMT7Uthdyr4FYuN": {
+    "_id": "4tMT7Uthdyr4FYuN",
+    "type": "utility",
+    "name": "Assault penalty: −1 to attacks and saves (each time it attacks you)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "GxKVw6SKt4FAaEuo",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -68,10 +117,69 @@
    "forTechniques": [
     "Deadly Sentencing"
    ],
-   "rev": "ec394aae25"
+   "rev": "dc4ef1bbcb",
+   "automation": "partial",
+   "automationNotes": "Use the assault penalty each time the creature attacks you: it adds up. The −1 to the CE save DC of a creature that targets you with a technique without an attack roll is applied by the GM. Remove the penalties when Judgeman disappears."
   }
  },
  "folder": "cq0B0G5hxGuaBi5H",
  "sort": 300,
- "_key": "!items!ZfaSX0sU8REP2bqV"
+ "_key": "!items!ZfaSX0sU8REP2bqV",
+ "effects": [
+  {
+   "_id": "GxKVw6SKt4FAaEuo",
+   "name": "Judgeman: assault (−1)",
+   "img": "modules/jjk5e/icons/techniques/deadly-sentencing.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.abilities.save",
+     "mode": 2,
+     "value": "-1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "-1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "value": "-1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "-1",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "value": "-1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "stackable": "multi"
+    }
+   },
+   "_key": "!items.effects!ZfaSX0sU8REP2bqV.GxKVw6SKt4FAaEuo"
+  }
+ ]
 }

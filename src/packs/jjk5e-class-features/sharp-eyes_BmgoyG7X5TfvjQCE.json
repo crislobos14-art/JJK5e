@@ -74,13 +74,18 @@
     "range": {
      "units": "self"
     },
-    "target": {}
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "99c4e9a027",
+   "rev": "4e33fb0f23",
    "automation": "automated",
    "automationNotes": "Roll Insight against the Deception check. On a success, use the second activity: advantage on your attacks until the end of the turn."
   }

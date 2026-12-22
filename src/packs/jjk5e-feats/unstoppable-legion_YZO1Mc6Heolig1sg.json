@@ -24,12 +24,13 @@
    "JT0YIl3UDHgR51KB": {
     "_id": "JT0YIl3UDHgR51KB",
     "type": "damage",
-    "name": "Bonus Action — rider",
+    "name": "Flanking with a Clone: extra damage",
     "sort": 0,
     "activation": {
-     "type": "bonus",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -85,7 +86,7 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "0e3ef62755"
+   "rev": "35c8c3e8ea"
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

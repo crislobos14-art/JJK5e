@@ -108,7 +108,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1753f7cf3c"
+   "rev": "0ba3752c6d"
   }
  },
  "effects": [
@@ -123,7 +123,7 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "rounds": 1
+    "rounds": 2
    },
    "description": "",
    "flags": {

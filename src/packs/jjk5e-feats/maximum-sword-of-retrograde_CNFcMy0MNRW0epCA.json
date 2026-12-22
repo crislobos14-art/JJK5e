@@ -83,7 +83,7 @@
    "forTechniques": [
     "Retrograde"
    ],
-   "rev": "6739997798"
+   "rev": "4c23feeaad"
   }
  },
  "effects": [
@@ -98,12 +98,13 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "rounds": 1
+    "rounds": 2
    },
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "stunned"
+     "condition": "stunned",
+     "originTurnEnd": true
     }
    },
    "_key": "!items.effects!CNFcMy0MNRW0epCA.BRp1Zr5kDnIH4Hnr"

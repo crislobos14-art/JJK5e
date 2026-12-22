@@ -108,13 +108,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "16617428b4",
+   "rev": "1b0aec97f7",
    "automationNotes": "Healing pool multiplied by the CE modifier again, 30 HP per CE, one free RCT use per turn and healing by touch (target the creature). The radiant activity takes 10 HP per CE from the pool when an unarmed strike or natural weapon hits a Monstrosity, Undead or Cursed Spirit.",
    "automation": "automated",
    "ceCosts": {
     "7428aOdODpmy8OFw": 1
    },
-   "rctOutput": "7428aOdODpmy8OFw"
+   "rctOutput": "7428aOdODpmy8OFw",
+   "ceSteps": {
+    "7428aOdODpmy8OFw": 1
+   }
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

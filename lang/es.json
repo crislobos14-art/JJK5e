@@ -2920,6 +2920,11 @@
       "ApplyDamage": "Aplicar {amount} de daño necrótico a {name}",
       "ApplyHealing": "Curar {amount} PG a {name}"
     },
+    "EffectChoice": {
+      "One": "Elige el efecto que se aplica.",
+      "Many": "Elige hasta {n} efectos.",
+      "Invalid": "Elige entre 1 y {n} efectos."
+    },
     "DamageReaction": {
       "Prompt": "{name} recibió {n} de daño. ¿Usar una reacción para reducirlo?",
       "Used": "Esta criatura ya usó su reacción este asalto.",

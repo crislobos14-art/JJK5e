@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -70,7 +75,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -85,7 +95,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "8522f807a1",
+   "rev": "36f687d9d9",
    "automation": "automated",
    "automationNotes": "Use the reaction that matches the spell or technique: advantage on your save, or disadvantage on the attack roll against you."
   }

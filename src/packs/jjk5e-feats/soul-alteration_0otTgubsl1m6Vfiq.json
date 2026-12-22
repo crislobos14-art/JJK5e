@@ -51,12 +51,7 @@
     "duration": {
      "units": "inst"
     },
-    "effects": [
-     {
-      "_id": "6goaMKV3yMUlt5Fx",
-      "onSave": false
-     }
-    ],
+    "effects": [],
     "useConditionText": "false",
     "healing": {
      "number": null,
@@ -124,6 +119,47 @@
       "formula": "5 * (1 + floor(min(@details.level, 11) / 11))"
      }
     }
+   },
+   "fahjD5rqUct8Aa6H": {
+    "_id": "fahjD5rqUct8Aa6H",
+    "type": "utility",
+    "name": "Reduced to 0 HP with 1+ CE: incapacitated, no death saves",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "6goaMKV3yMUlt5Fx",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -149,7 +185,7 @@
    ],
    "automationNotes": "Spend up to your CE modifier (scaling): 5 HP per CE, 10 at 11th; the reaction unlocks at 11th. Limb: 2 CE (1 CE at 11th).",
    "automation": "automated",
-   "rev": "1a4a756ee1",
+   "rev": "efd571fda3",
    "activityLevel": {
     "sZQ9cxbXdyslRPl6": 11
    },

@@ -38,17 +38,61 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
     },
+    "effects": []
+   },
+   "BNDkuUrBsnC2M8tV": {
+    "_id": "BNDkuUrBsnC2M8tV",
+    "type": "utility",
+    "name": "Restrained by your Stone Arms: speed halved (1 minute)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "effects": [
      {
-      "_id": "3m7UcVTkRunc9eki",
+      "_id": "W7PyYAHNAs7DgCPq",
       "onSave": false
      }
     ]
@@ -74,31 +118,39 @@
    "forTechniques": [
     "Earth Manipulation"
    ],
-   "rev": "0e3173ceba"
+   "rev": "65e394115f",
+   "automation": "partial",
+   "automationNotes": "No concentration for Stone Arms; 1 CE each turn keeps the hands. The halved speed ends after 1 minute: remove it earlier if the creature regains hit points. The Bigby's Hand options are resolved at the table."
   }
  },
  "effects": [
   {
-   "_id": "3m7UcVTkRunc9eki",
-   "name": "Restrained (Arms of the Giant)",
+   "_id": "W7PyYAHNAs7DgCPq",
+   "name": "Crushed by Stone Arms (speed halved)",
    "img": "modules/jjk5e/icons/techniques/earth-manipulation.svg",
-   "statuses": [
-    "restrained"
-   ],
-   "changes": [],
+   "type": "base",
    "transfer": false,
    "disabled": false,
-   "duration": {
-    "seconds": 60,
-    "rounds": 10
-   },
+   "statuses": [],
    "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "0.5",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "technique": null
     }
    },
-   "_key": "!items.effects!3qgs3sD9Qllm4sEl.3m7UcVTkRunc9eki"
+   "_key": "!items.effects!3qgs3sD9Qllm4sEl.W7PyYAHNAs7DgCPq"
   }
  ],
  "folder": "CvsPtOy5HUgba8G0",

@@ -24,7 +24,7 @@
    "IFXp8uqTP12H8U9q": {
     "_id": "IFXp8uqTP12H8U9q",
     "type": "attack",
-    "name": "Reaction",
+    "name": "Reaction attack",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -53,12 +53,12 @@
      "units": "inst"
     },
     "attack": {
-     "ability": "spellcasting",
+     "ability": "",
      "bonus": "",
      "flat": false,
      "type": {
       "value": "melee",
-      "classification": "spell"
+      "classification": "weapon"
      }
     },
     "damage": {
@@ -75,8 +75,9 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "automated",
-   "rev": "fb21caf00e"
+   "automation": "partial",
+   "rev": "62be9f1ab2",
+   "automationNotes": "The reaction rolls the attack: add your weapon's damage. On an opportunity attack, the GM sets the creature's speed to 0. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
   }
  },
  "folder": "EtgHYidIGv42ylfo",

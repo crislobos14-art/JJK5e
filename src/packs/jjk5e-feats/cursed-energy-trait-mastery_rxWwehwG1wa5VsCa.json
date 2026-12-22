@@ -46,7 +46,23 @@
      "name": "AC bonus",
      "visible": true
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "effects": [
+     {
+      "_id": "AzjR4ZYeivtXtxGY",
+      "onSave": false
+     }
+    ],
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    },
    "OAalhcbCD5UTCA78": {
     "_id": "OAalhcbCD5UTCA78",
@@ -66,24 +82,50 @@
     },
     "effects": [
      {
-      "_id": "ULjEpRFCVdLyYnbC"
+      "_id": "ULjEpRFCVdLyYnbC",
+      "onSave": false
      },
      {
-      "_id": "3Lw1d5geM92Yd60T"
+      "_id": "3Lw1d5geM92Yd60T",
+      "onSave": false
      },
      {
-      "_id": "y3qL9F8nMTt5ozgi"
+      "_id": "y3qL9F8nMTt5ozgi",
+      "onSave": false
      },
      {
-      "_id": "tjtqbMBZS8PiJyMn"
+      "_id": "70rt2v4YjpgbwPaP",
+      "onSave": false
      },
      {
-      "_id": "70rt2v4YjpgbwPaP"
+      "_id": "1XT1GIDbeH8xGdzY",
+      "onSave": false
      },
      {
-      "_id": "1XT1GIDbeH8xGdzY"
+      "_id": "kta7XeVAYnvrrFyE",
+      "onSave": false
+     },
+     {
+      "_id": "NnQzkCyeJnYZ3Ggh",
+      "onSave": false
+     },
+     {
+      "_id": "zYndTX9AcXuLtuiv",
+      "onSave": false
      }
-    ]
+    ],
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -96,14 +138,19 @@
    "ceCosts": {
     "sUe5ynj33eA6bhwN": 1
    },
-   "rev": "ffb9acd148",
+   "rev": "1df7b2205c",
    "prereq": {
     "features": [
      [
       "Cursed Energy Trait"
      ]
     ]
-   }
+   },
+   "chooseEffects": {
+    "OAalhcbCD5UTCA78": {}
+   },
+   "automation": "partial",
+   "automationNotes": "Enable the trait you chose. The elemental rider asks which effect to apply and lasts CE modifier rounds. The extra fire damage, the lost reactions, the ignored resistance and the 10-ft push of force are resolved at the table."
   }
  },
  "effects": [
@@ -216,7 +263,8 @@
    ],
    "flags": {
     "jjk5e": {
-     "condition": "poisoned"
+     "condition": "poisoned",
+     "durationCEModRounds": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.ULjEpRFCVdLyYnbC"
@@ -237,14 +285,15 @@
    ],
    "flags": {
     "jjk5e": {
-     "condition": "frightened"
+     "condition": "frightened",
+     "durationCEModRounds": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.3Lw1d5geM92Yd60T"
   },
   {
    "_id": "y3qL9F8nMTt5ozgi",
-   "name": "Prone (Thunder, Elemental Mastery)",
+   "name": "Prone and deafened (Thunder, Elemental Mastery)",
    "img": "modules/jjk5e/icons/feat.svg",
    "changes": [],
    "transfer": false,
@@ -254,11 +303,12 @@
    },
    "description": "",
    "statuses": [
-    "prone"
+    "prone",
+    "deafened"
    ],
    "flags": {
     "jjk5e": {
-     "condition": "prone"
+     "durationCEModRounds": true
     }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.y3qL9F8nMTt5ozgi"
@@ -304,7 +354,9 @@
    "description": "",
    "statuses": [],
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "durationCEModRounds": true
+    }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.70rt2v4YjpgbwPaP"
   },
@@ -328,9 +380,106 @@
    "description": "",
    "statuses": [],
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "durationCEModRounds": true
+    }
    },
    "_key": "!items.effects!rxWwehwG1wa5VsCa.1XT1GIDbeH8xGdzY"
+  },
+  {
+   "_id": "kta7XeVAYnvrrFyE",
+   "name": "Fire: +2 fire damage from the user's cursed energy (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModRounds": true
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.kta7XeVAYnvrrFyE"
+  },
+  {
+   "_id": "NnQzkCyeJnYZ3Ggh",
+   "name": "Lightning: no reactions (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModRounds": true
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.NnQzkCyeJnYZ3Ggh"
+  },
+  {
+   "_id": "zYndTX9AcXuLtuiv",
+   "name": "Bludgeoning, piercing or slashing: resistance ignored (Elemental Mastery)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "durationCEModRounds": true
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.zYndTX9AcXuLtuiv"
+  },
+  {
+   "_id": "AzjR4ZYeivtXtxGY",
+   "name": "Smooth (Mastery): +2 × CE modifier AC",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+2 * max(@abilities.wis.mod, @abilities.cha.mod)",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "isAttacked"
+     ]
+    }
+   },
+   "_key": "!items.effects!rxWwehwG1wa5VsCa.AzjR4ZYeivtXtxGY"
   }
  ],
  "folder": "58RlNbYPWxO2Xi4E",

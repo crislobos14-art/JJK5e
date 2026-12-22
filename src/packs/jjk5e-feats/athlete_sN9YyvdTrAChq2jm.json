@@ -24,7 +24,7 @@
    "lc2iqyE70ynSBzEO": {
     "_id": "lc2iqyE70ynSBzEO",
     "type": "utility",
-    "name": "Special",
+    "name": "Stand up with 5 ft of movement",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,18 +38,19 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
-    "effects": [
-     {
-      "_id": "kJdfJWpK8892qYOx",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "advancement": {
@@ -79,30 +80,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "2b7d13cbe0"
+   "rev": "ef988167bb"
   }
  },
- "effects": [
-  {
-   "_id": "kJdfJWpK8892qYOx",
-   "name": "Prone (Athlete)",
-   "img": "modules/jjk5e/icons/feat.svg",
-   "statuses": [
-    "prone"
-   ],
-   "changes": [],
-   "transfer": false,
-   "disabled": false,
-   "duration": {},
-   "description": "",
-   "flags": {
-    "jjk5e": {
-     "condition": "prone"
-    }
-   },
-   "_key": "!items.effects!sN9YyvdTrAChq2jm.kJdfJWpK8892qYOx"
-  }
- ],
+ "effects": [],
  "folder": "cxPIGjcxqJdZTMQ5",
  "sort": 100,
  "_key": "!items!sN9YyvdTrAChq2jm"

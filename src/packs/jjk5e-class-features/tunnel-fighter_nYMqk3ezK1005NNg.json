@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -56,7 +61,7 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "b3bf4438d8",
+   "rev": "64ba7a5dd3",
    "automation": "automated",
    "automationNotes": "The stance lasts until the start of your next turn. While it is on, your opportunity attacks do not use your reaction."
   }

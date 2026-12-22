@@ -230,5 +230,13 @@
  "UdVYnIUWtZ7jQTVa.MassDecreaseReac.ce": {
   "where": "Virtual Mass Decrease | Virtual Mass Decrease as a reaction (X CE)",
   "reason": "CT Reversals · Coste variable: una reducción por cada EM, como la acción adicional."
+ },
+ "NwKIStf7NFVWznPx.u3lSZYWizw8CTbQB.save.str": {
+  "where": "Shield Master | Shield shove: STR or DEX save, or prone",
+  "reason": "El empujón del manual es una prueba enfrentada de Atletismo contra Atletismo o Acrobacias; se resuelve como salvación de FUE o DES del objetivo. Revisado contra el manual el 2026-12-22."
+ },
+ "BSQjbv5lPottvmMR.rT7tfxCL5NRnfvoo.save.wis": {
+  "where": "Bouquet | Action (3 CE)",
+  "reason": "La salvación viene de Flower Field, la técnica base que la dote aplica a una criatura. Revisado contra el manual el 2026-12-22."
  }
 }

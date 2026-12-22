@@ -38,10 +38,15 @@
      }
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -65,7 +70,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "34e67b3adb"
+   "rev": "345d8d41d5"
   }
  },
  "folder": "dKzsnD6daLKk9Ah9",

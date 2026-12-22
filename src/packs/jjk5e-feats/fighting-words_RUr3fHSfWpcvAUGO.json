@@ -96,7 +96,7 @@
     "Cursed Speech"
    ],
    "automation": "automated",
-   "rev": "489f4deead"
+   "rev": "c3c094d41b"
   }
  },
  "folder": "d9an5RUaI1VEAGca",
@@ -116,7 +116,8 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": null
+     "technique": null,
+     "versusOrigin": "others"
     }
    },
    "_key": "!items.effects!RUr3fHSfWpcvAUGO.ONWjYARf5dtcSuZl"

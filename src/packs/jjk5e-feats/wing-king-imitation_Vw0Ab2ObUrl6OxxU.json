@@ -145,7 +145,7 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "rev": "05f3447b95",
+   "rev": "3d28aa30ca",
    "automationNotes": "Three lines of blood as a free action each turn: use the Line of Blood attack three times. Piercing Blood cannot be used while the wings are active.",
    "automation": "partial"
   }
@@ -173,7 +173,7 @@
     {
      "key": "system.attributes.movement.fly",
      "mode": 4,
-     "value": "floor(@attributes.movement.walk * 2)",
+     "value": "floor(@attributes.movement.walk / 2)",
      "priority": 20
     }
    ],

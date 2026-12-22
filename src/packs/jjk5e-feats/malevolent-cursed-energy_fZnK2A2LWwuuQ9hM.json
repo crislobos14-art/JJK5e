@@ -89,15 +89,27 @@
    "prereq": {
     "ceScore": 20
    },
-   "rev": "9cb246d8de"
+   "rev": "9e0789ad3f",
+   "chooseEffects": {
+    "Qow7wShO8KXFuFPm": {}
+   },
+   "automation": "partial",
+   "automationNotes": "Choose the detriment on use. The creature repeats the Wisdom save at the end of its turns. The GM applies the disadvantage on saves against you, the advantage or disadvantage by level or CR and the 24-hour immunity."
   }
  },
  "effects": [
   {
    "_id": "qMl3cyWISxSXKgRU",
-   "name": "Frightened (Malevolent Cursed Energy)",
+   "name": "Frightened: disadvantage on saves against you (Malevolent Cursed Energy)",
    "img": "modules/jjk5e/icons/feat.svg",
-   "changes": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=wis, saveDC=JJKORIGINDC, label=Malevolent Cursed Energy",
+     "priority": 20
+    }
+   ],
    "transfer": false,
    "disabled": false,
    "duration": {
@@ -117,9 +129,52 @@
   },
   {
    "_id": "1lNeDQ8h5PhEdx26",
-   "name": "Suffocating presence (−CE mod to checks, saves, attacks)",
+   "name": "Frightened: −CE modifier to checks, saves and attacks (Malevolent Cursed Energy)",
    "img": "modules/jjk5e/icons/feat.svg",
-   "changes": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=wis, saveDC=JJKORIGINDC, label=Malevolent Cursed Energy",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.abilities.check",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.abilities.save",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.mwak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "value": "-JJKORIGINCEMOD",
+     "priority": 20
+    }
+   ],
    "transfer": false,
    "disabled": false,
    "duration": {
@@ -127,9 +182,13 @@
     "rounds": 10
    },
    "description": "<p>Ability checks, saving throws and attack rolls are reduced by the caster's CE modifier.</p>",
-   "statuses": [],
+   "statuses": [
+    "frightened"
+   ],
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "condition": "frightened"
+    }
    },
    "_key": "!items.effects!fZnK2A2LWwuuQ9hM.1lNeDQ8h5PhEdx26"
   }

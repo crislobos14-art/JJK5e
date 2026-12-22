@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "4",
      "units": "hour",
@@ -57,7 +62,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "517eb53133"
+   "rev": "8350bd751c"
   }
  },
  "effects": [

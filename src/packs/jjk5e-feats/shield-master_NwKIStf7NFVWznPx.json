@@ -24,7 +24,7 @@
    "u3lSZYWizw8CTbQB": {
     "_id": "u3lSZYWizw8CTbQB",
     "type": "save",
-    "name": "Shield shove (contested)",
+    "name": "Shield shove: STR or DEX save, or prone",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -54,11 +54,12 @@
     },
     "save": {
      "ability": [
+      "str",
       "dex"
      ],
      "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
+      "calculation": "",
+      "formula": "8 + @prof + @abilities.str.mod"
      }
     },
     "damage": {
@@ -74,7 +75,7 @@
    },
    "scKwxXb1hFgBOxPf": {
     "_id": "scKwxXb1hFgBOxPf",
-    "type": "save",
+    "type": "utility",
     "name": "Interpose shield: no damage on a successful DEX save",
     "sort": 100000,
     "activation": {
@@ -101,19 +102,6 @@
     "duration": {
      "units": "inst"
     },
-    "save": {
-     "ability": [
-      "dex"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "half",
-     "parts": []
-    },
     "useConditionText": "reaction === \"isSave\"",
     "effects": [
      {
@@ -130,8 +118,9 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "automated",
-   "rev": "f9aa831146"
+   "automation": "partial",
+   "rev": "5439590c99",
+   "automationNotes": "The shove is resolved as a save against 8 + proficiency + Strength modifier in place of the contested check. Use the reaction when you roll a Dexterity save for half damage. Add your shield's AC bonus to Dexterity saves that target only you."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

@@ -2920,6 +2920,11 @@
       "ApplyDamage": "Apply {amount} necrotic damage to {name}",
       "ApplyHealing": "Heal {name} for {amount} HP"
     },
+    "EffectChoice": {
+      "One": "Choose the effect that applies.",
+      "Many": "Choose up to {n} effects.",
+      "Invalid": "Choose between 1 and {n} effects."
+    },
     "DamageReaction": {
       "Prompt": "{name} took {n} damage. Use a reaction to reduce it?",
       "Used": "This creature already used its reaction this round.",

@@ -113,7 +113,9 @@
    "forTechniques": [
     "Earth Manipulation"
    ],
-   "rev": "f5c5554c8a"
+   "rev": "3cc680282e",
+   "automation": "partial",
+   "automationNotes": "The extra dice cost 1 CE each. With no CE spent, a creature that saves takes no damage: undo its half on the card."
   }
  },
  "effects": [

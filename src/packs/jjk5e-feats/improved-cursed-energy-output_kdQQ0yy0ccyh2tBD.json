@@ -40,7 +40,12 @@
     "range": {
      "units": "self"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -65,7 +70,7 @@
    "prereq": {
     "ceScore": 18
    },
-   "rev": "3598638c07",
+   "rev": "64eba538b5",
    "automation": "partial",
    "automationNotes": "Midi-QOL offers +CE modifier damage once per turn, and the reaction (1 CE) reduces the next damage by 3 × CE modifier. The extra CE you may spend on features is added by hand."
   }

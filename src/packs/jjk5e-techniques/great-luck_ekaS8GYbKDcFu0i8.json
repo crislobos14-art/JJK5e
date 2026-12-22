@@ -43,7 +43,17 @@
       "_id": "E5UaQECEJ2tewNFx",
       "onSave": false
      }
-    ]
+    ],
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -88,7 +98,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "3f536d5806"
+   "rev": "9969177c4f"
   }
  },
  "folder": "30lfiZHWDrH4G6F5",

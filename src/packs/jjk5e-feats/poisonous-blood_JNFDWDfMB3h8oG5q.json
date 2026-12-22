@@ -23,8 +23,8 @@
   "activities": {
    "cXl6nEdQJGtd0bFV": {
     "_id": "cXl6nEdQJGtd0bFV",
-    "type": "save",
-    "name": "Special",
+    "type": "utility",
+    "name": "Hit or failed save by 5 or more: poisoned (1 minute)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -41,24 +41,18 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
-    },
-    "save": {
-     "ability": [
-      "con"
-     ],
-     "dc": {
-      "calculation": "spellcasting",
-      "formula": ""
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
     },
     "effects": [
      {
@@ -85,7 +79,7 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "rev": "fb79964cd1"
+   "rev": "2c57888125"
   }
  },
  "effects": [
@@ -96,7 +90,14 @@
    "statuses": [
     "poisoned"
    ],
-   "changes": [],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=end, saveAbility=con, saveDC=JJKORIGINDC, label=Poisonous Blood",
+     "priority": 20
+    }
+   ],
    "transfer": false,
    "disabled": false,
    "duration": {

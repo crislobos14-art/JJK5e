@@ -63,7 +63,7 @@ test("Soul Alteration charges 1 CE per step and heals 10 per CE from 11th", () =
   const d = byName(feats, "Soul Alteration");
   assert.deepEqual(Object.keys(d.flags.jjk5e.ceSteps).sort(), ["4TlcXjYSMnEVpSam", "sZQ9cxbXdyslRPl6"]);
   assert.equal(d.flags.jjk5e.activityLevel.sZQ9cxbXdyslRPl6, 11);
-  for (const a of Object.values(d.system.activities)) assert.match(a.healing.scaling.formula, /floor\(min\(@details\.level, 11\) \/ 11\)/);
+  for (const a of Object.values(d.system.activities).filter((x) => x.type === "heal")) assert.match(a.healing.scaling.formula, /floor\(min\(@details\.level, 11\) \/ 11\)/);
 });
 
 test("Curse Restoration heals 10 per CE from 11th", () => {
