@@ -42,7 +42,8 @@ import { ARCHETYPES, ABILITY_ORDER, archetype, archetypeAbilityUpdate, levelsToA
   cursedStrikeActivity, attackAbilityExtras, clearableTechniqueEffect, JJK_BASE_WEAPONS, defensiveBonus, countsAsUnarmed } from "./jjk5e-character-tools.mjs";
 import { createInspiration, hasteActivity } from "./jjk5e-inspiration.mjs";
 import { liveMindset, professionalChanges, justAdvantage, addRushBonus, ensureCheckSucceeds, useTen, rushDamageTargets } from "./jjk5e-mindsets.mjs";
-import { CREATIVITY_OPTIONS, creativityState, spellRange, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, tableActivities } from "./jjk5e-creativity.mjs";
+import { LOVE_HANDS_CREATE, LOVE_HAND_STRIKE, LOVE_HAND_ACTOR, loveHandStats, loveHandShare, unarmedDie } from "./jjk5e-love-hands.mjs";
+import { CREATIVITY_OPTIONS, creativityState, spellRange, creativePlan, prepareCreativeCast, applyTransmutedDamage, transmutationOptions, extendedDuration, tableActivities } from "./jjk5e-creativity.mjs";
 import { TRANSFIG_FOLDER, transfigDamageTypes, transfigSource, transfigEligible, transfigCap, transfigRoom, transfiguredActorData, transfigReserve,
   transfigRedistribute, transfigPointPlan, transfigSplitPatch, transfigEven, transfigAbilities, downedStatus } from "./jjk5e-transfiguration.mjs";
 import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, cloneActivityGate, cloneSwapHP } from "./jjk5e-clone-rules.mjs";
@@ -1582,7 +1583,7 @@ async function spendFullTurn(actor,activity){
  * instead of being silently cancelled, which used to stop domains from opening.
  */
 function ceTransactional(activity){
-  if(!ceAuthorityEnabled()||!setting("autoSpendCE")||(!managedCE(activity) && !creativeUsage.has(activity))) return false;
+  if(!ceAuthorityEnabled()||!setting("autoSpendCE")||(!managedCE(activity) && !creativePlanOf(activity))) return false;
   return CE_ADAPTER_TARGETS.has(`CONFIG.DND5E.activityTypes.${activity?.type}.documentClass.prototype.consume`);
 }
 // V.6 Amber Release: stages 2–3 add an attack, 4–5 add whole actions instead.
@@ -1906,7 +1907,7 @@ async function startSunnyDay(actor, activity) {
   const existing = actor.effects.filter(effect => effect.flags?.jjk5e?.kind === "sunnyDaySource");
   const [source] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
     name: activity.item.name, img: activity.item.img, origin: activity.item.uuid,
-    duration: { seconds: 120 }, flags: { jjk5e: { kind: "sunnyDaySource" } }
+    duration: castDuration(activity,{ seconds: 120 }), flags: { jjk5e: { kind: "sunnyDaySource" } }
   })]);
   if (source) for (const effect of existing) await safeDelete(effect);
 }
@@ -2440,7 +2441,7 @@ function registerActivityHooks() {
     if (usageConfig?.jjk5eModification != null) {
       const plan = creativityPlanFor(user, activity, usageConfig.jjk5eModification);
       if (plan && ["twinned","careful","heightened"].includes(plan.key)) {
-        const targets = selectedCreativeTargets(user, plan.key);
+        const targets = selectedCreativeTargets(user, plan.key, usageConfig.jjk5eCreativeTargets);
         if (!targets) {
           ui.notifications.warn(esFive() ? "Marca los objetivos con T antes de usar esta modificación." : "Target the creatures before using this modification.");
           return false;
@@ -2454,7 +2455,7 @@ function registerActivityHooks() {
         ui.notifications.warn(t("Creativity.Unavailable"));
         return false;
       }
-      creativeUsage.set(activity,plan);
+      creativeUsage.set(activity.item,plan);
       if (messageConfig) {
         messageConfig.data ??= {};
         foundry.utils.setProperty(messageConfig.data, "flags.jjk5e.creativeCast", plan);
@@ -2469,7 +2470,7 @@ function registerActivityHooks() {
       if (!selectedSwap(activity)) return false;
       // dnd5e passes a usage clone. Expose the upgraded range to downstream workflows.
       const caster = activity.actor ?? activity.item.actor;
-      if (creativeUsage.get(activity)?.key!=="distant" && caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
+      if (creativePlanOf(activity)?.key!=="distant" && caster?.items?.get?.(activity.item.id) !== activity.item && activity.range) activity.range.value = swapRange(caster, activity);
     }
     const actor = activity.actor ?? activity.item?.actor;
     if (isTenShadowsRitual(activity) && !prepareTrialChoice(actor, activity, usageConfig)) {
@@ -2781,6 +2782,7 @@ function registerActivityHooks() {
     if (item?.flags?.jjk5e?.technique === "Mythical Beast Amber") {
       await amberActivity(activity, usageConfig).catch(err => reportError("amber", err));
     }
+    if (actor?.isOwner && activity.id === LOVE_HANDS_CREATE) await placeLoveHands(actor).catch(err => reportError("Love Hands", err));
     if (chaosActivity(activity)) await resolveChaosUse(actor, activity).catch(err => reportError("chaos", err));
     if(isFullTurn(activity)&&actor?.isOwner&&!isClaimedDomainReaction(actor,activity))await spendFullTurn(actor,activity);
     await startSunnyDay(actor, activity);
@@ -3335,7 +3337,7 @@ async function applySpellSelfBuff(actor, item, activity) {
   for (const key of advantages) changes.push({ key: "flags.midi-qol.advantage.ability." + key, type: "custom", value: "1" });
   const [created] = await actor.createEmbeddedDocuments("ActiveEffect", [fxData({
     name: item.name, img: item.img, transfer: false, disabled: false,
-    duration: { rounds: Number(spec.rounds) || 10 },
+    duration: castDuration(activity,{ rounds: Number(spec.rounds) || 10 }),
     changes: changes.map((c) => ({ key: c.key, mode: TYPE_MODES[c.type], value: String(c.value) })),
     flags: { jjk5e: { spellBuffItem: item.uuid, spellBuffActivity: activity.id } }
   })]);
@@ -4775,7 +4777,7 @@ function jjkConsumptionGate(activity, usageConfig) {
   }
   if ([SPIRIT_ABSORB, SPIRIT_ABSORB_ACTION].includes(activity?.id) &&
       activity.item?.flags?.jjk5e?.technique === "Cursed Spirit Manipulation") {
-    const target = selectedAbsorptionTarget(actor);
+    const target = selectedAbsorptionTarget(actor, castFeet(activity, 120));
     if (!target || (usageConfig?.jjk5eAbsorbTarget && usageConfig.jjk5eAbsorbTarget !== target.uuid)) {
       ui.notifications.warn(t("Spirits.NeedTarget"));
       return false;
@@ -5273,7 +5275,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer"]);
+const TECH_ACTIONS = new Set(["mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer", "loveHands", "loveHandShare"]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -9089,7 +9091,7 @@ Hooks.once("init", () => {
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
     combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, ceUndoAvailable, undoLastCE, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
-    creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity,
+    creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity, chooseCreativeTargets,
     techniqueBurnout: inBurnout,
     techniqueLimit: (actor, act) => {
       const flags=act.item.flags.jjk5e;
@@ -10087,7 +10089,7 @@ function lightFallAllowed(actor, activity) {
   const limit = Math.max(0, Number(actor?.system?.attributes?.prof) || 0) + 1;
   return targets.length <= limit && actors.includes(actor?.uuid) && actors.every(Boolean) && new Set(actors).size === actors.length &&
     targets.every(token => (token.document ?? token).actor?.uuid === actor.uuid ?
-      (token.document ?? token).uuid === (source?.document ?? source)?.uuid : tokenWithinFeet(source, token, 120));
+      (token.document ?? token).uuid === (source?.document ?? source)?.uuid : tokenWithinFeet(source, token, castFeet(activity, 120)));
 }
 
 const LIGHT_FALL_LANDINGS = new WeakMap();
@@ -10127,7 +10129,7 @@ function antigravityShieldAllyAllowed(actor, activity) {
   const dodging = ["dodge", "dodging"].some(status => actor.statuses?.has?.(status)) || actor.effects?.some(effect =>
     liveWard(effect) && (/^(?:dodge|dodge action|esquivar)$/i.test(baseName(effect)) ||
       [...(effect.statuses ?? [])].some(status => ["dodge", "dodging"].includes(status))));
-  return (game.user.isGM || dodging) && tokenWithinFeet(source, target, 5);
+  return (game.user.isGM || dodging) && tokenWithinFeet(source, target, castFeet(activity, 5));
 }
 
 function sweepingGravityProfile(activity) {
@@ -10247,6 +10249,15 @@ function carryUnarmedAttackAbility(workflow, activity, damageConfig) {
 function registerMidiHooks() {
   if (!midiActive()) return;
   registerMidiCEBridge();
+  // Midi reads the action type and the V/S components from its own copy before dnd5e.preUseActivity runs: Quickened
+  // has to be a bonus action, and Subtle silent, by then. The rest of the options are read afterwards.
+  Hooks.on("midi-qol.preTargeting", ({ activity, config } = {}) => {
+    const key = config?.jjk5eModification;
+    if (key !== "quickened" && key !== "subtle") return;
+    const actor = activity?.actor ?? activity?.item?.actor;
+    const plan = actor?.isOwner && creativityPlanFor(actor, activity, key);
+    if (plan) prepareCreativeCast(actor, activity, plan);
+  });
   Hooks.on("midi-qol.preDamageRoll", carryUnarmedAttackAbility);
   Hooks.on("midi-qol.preItemRollV2", (context) => {
     if (!corruptionAllowsActivity(context?.workflow?.activity)) return false;
@@ -20226,7 +20237,7 @@ function prepareSummonDispelling(activity, usage, dialog) {
   const source = caster.token?.object ?? actorToken(caster);
   const cost = summonDispellingCost(token?.actor);
   const summon = token && (game.user.isGM || dispellingSummoner(token));
-  if (!usage || !summon || cost == null || (source && targets[0]?.center && tokenDistance(source, targets[0]) > 120)) {
+  if (!usage || !summon || cost == null || (source && targets[0]?.center && tokenDistance(source, targets[0]) > castFeet(activity, 120))) {
     ui.notifications.warn(t("SummonDispelling.Target"));
     return false;
   }
@@ -22436,7 +22447,7 @@ function prepareRumination(actor, messageConfig, activity) {
   const target = targets.length === 1 && targets[0];
   const total = target ? corruptionTotalOf(target.actor) : 0;
   const source = actorToken(actor);
-  if (!target?.actor || !total || (source?.center && target.center && tokenDistance(source, target) > 30)) {
+  if (!target?.actor || !total || (source?.center && target.center && tokenDistance(source, target) > castFeet(activity, 30))) {
     ui.notifications.warn(t("Corruption.RuminationTarget"));
     return false;
   }
@@ -23720,13 +23731,13 @@ GM_EXTRA.releaseSpirits = async ({ actorUuid, ids = [] }) => {
 for (const a of ["absorbSpirit", "deploySpirit", "storeSpirit", "releaseSpirits"]) TECH_ACTIONS.add(a);
 
 /** Absorb the targeted spirits: eat above your level with a CON save; a failure costs 2 exhaustion and CR d12 necrotic. */
-function selectedAbsorptionTarget(caster) {
+function selectedAbsorptionTarget(caster, feet = 120) {
   const targets = [...(game.user?.targets ?? [])];
   const token = targets[0], doc = token?.document ?? token;
   const spirit = doc?.actor;
   if (targets.length !== 1 || !spirit || !caster || spirit.uuid === caster.uuid ||
       token.visible === false || spirit.flags?.jjk5e?.cursedSpirit?.caster === caster.uuid ||
-      !tokenWithinFeet(caster.token ?? actorToken(caster), token, 120)) return null;
+      !tokenWithinFeet(caster.token ?? actorToken(caster), token, feet)) return null;
   return spiritAbsorbable({cr:spirit.system?.details?.cr,hp:spirit.system?.attributes?.hp?.value,
     prof:caster.system?.attributes?.prof,level:characterLevel(caster),isSpirit:isCursedSpiritData(spirit)}).ok ? doc : null;
 }
@@ -25095,7 +25106,7 @@ onHook("dnd5e.postUseActivity", (activity) => {
   const data = sources.map((source) => {
     const d = source.toObject?.() ?? structuredClone(source);
     delete d._id;
-    return { ...d, origin: activity.item.uuid, transfer: false, disabled: false };
+    return { ...d, duration: castDuration(activity, d.duration), origin: activity.item.uuid, transfer: false, disabled: false };
   });
   Promise.resolve(stale.length ? actor.deleteEmbeddedDocuments("ActiveEffect", stale) : null)
     .then(() => actor.createEmbeddedDocuments("ActiveEffect", data))
@@ -25761,7 +25772,8 @@ function prepareSixV6(act,usage) {
   const choice=usage?.jjkSix;
   const type=act.attack?.type?.value;
   const changes={};
-  if (act.type==="attack" && type==="melee" && act.updateSource && original!==act && actor.items) {
+  // Transfigure is a save against "a creature within your reach": Long Arms lengthens it like any melee attack.
+  if (((act.type==="attack" && type==="melee") || act.id==="PDD97g8ETyVvBxYc") && act.updateSource && original!==act && actor.items) {
     const metal=liquidStepsV6(actor,act.item);
     const extra=metal*10+(activeEffectNamed(actor,"Long Arms")?10:0);
     if (extra && (!act.range?.units || act.range.units==="ft" || act.range.units==="touch")) {
@@ -26423,24 +26435,78 @@ async function chooseSignatureMove(actor) {
   await actor.setFlag(MODULE_ID,"signatureMove",{itemId:act.item.id,activityId:act.id});
   return true;
 }
+// Keyed by the temporary item of the cast: changing its source makes dnd5e build new activity objects on it.
 const creativeUsage = new WeakMap();
+const creativePlanOf = activity => activity?.item ? creativeUsage.get(activity.item) : undefined;
+/** Range a module check measures with, doubled when the cast is Distant. */
+const castFeet = (activity,feet) => creativePlanOf(activity)?.key==="distant" ? feet*2 : feet;
+/** Duration of an effect the module creates itself, doubled when the cast is Extended. */
+function castDuration(activity,duration) {
+  const out={...duration};
+  for (const [path,value] of Object.entries(extendedDuration(out,creativePlanOf(activity)))) out[path.split(".")[1]]=value;
+  return out;
+}
 function creativePriceLabel(key) {
   const ce=esFive()?" EM":" CE";
   if (key==="twinned") return esFive()?"Coste de la técnica (mín. 1 EM)":"Technique cost (min. 1 CE)";
   return ({heightened:3,seeking:2,quickened:2}[key]??1)+ce;
 }
-function selectedCreativeTargets(actor,key) {
-  const ids=[...new Set(Array.from(game.user.targets??[],target=>(target.actor??target.document?.actor)?.uuid).filter(Boolean))];
-  if (key==="twinned") return ids.length===2 ? ids : null;
-  const max=key==="careful"?Math.max(1,ceMod(actor)):1;
-  return ids.length && ids.length<=max && !ids.includes(actor.uuid) ? ids : null;
+const CREATIVE_TARGETED = new Set(["twinned","careful","heightened"]);
+function creativeTargetLimit(actor,key) {
+  return key==="twinned" ? 2 : key==="careful" ? Math.max(1,ceMod(actor)) : 1;
+}
+/** Creatures a modification applies to: the ones chosen in its dialog, or else the user's targets. */
+function selectedCreativeTargets(actor,key,chosen=null) {
+  const ids=[...new Set(Array.isArray(chosen) ? chosen.filter(id=>typeof id==="string") :
+    Array.from(game.user.targets??[],target=>(target.actor??target.document?.actor)?.uuid).filter(Boolean))];
+  const limit=creativeTargetLimit(actor,key);
+  if (key==="twinned") return ids.length===limit ? ids : null;
+  // V.6 lets Careful protect any creature forced to save, the caster included.
+  return ids.length && ids.length<=limit && (key==="careful" || !ids.includes(actor.uuid)) ? ids : null;
+}
+/**
+ * Ask who the modification affects when the user's targets do not say it. Returns the extra usage data, or null if closed.
+ * Careful without an area always asks: there the user's targets are the creatures attacked, not the ones protected.
+ */
+async function chooseCreativeTargets(actor,activity,key) {
+  if (!CREATIVE_TARGETED.has(key)) return {};
+  const area=!!((activity.target?.override===false ? activity.item.system.target : activity.target) ?? activity.item.system.target)?.template?.type;
+  if (selectedCreativeTargets(actor,key) && (key!=="careful" || area)) return {};
+  const own=new Set(actor.getActiveTokens?.()??[]);
+  const marked=new Set(Array.from(game.user.targets??[],tk=>tk.id ?? tk.document?.id));
+  const usable=tk=>tk?.actor && !tk.document?.hidden && tk.visible!==false && (key==="careful" || (!own.has(tk) && tk.actor.uuid!==actor.uuid));
+  const placed=(canvas?.tokens?.placeables??[]).filter(usable);
+  const limited=key!=="twinned" && !area && placed.filter(tk=>marked.has(tk.id));
+  const tokens=limited?.length ? limited : placed;
+  // Without a scene there is nothing to list: preUseActivity asks to mark the targets.
+  if (tokens.length<(key==="twinned"?2:1)) return {};
+  const limit=creativeTargetLimit(actor,key);
+  const hint=key==="twinned" ? (esFive()?"Elige las dos criaturas.":"Choose both creatures.") :
+    key==="careful" ? (esFive()?"Superan la salvación. Máximo: ":"They succeed on the save. Maximum: ")+limit :
+    (esFive()?"Elige quién tiene desventaja en su primera salvación.":"Choose who has disadvantage on its first save.");
+  const type=limit===1?"radio":"checkbox";
+  const picked=await foundry.applications.api.DialogV2.prompt({
+    classes:["jjk5e-ui","jjk5e-dialog"],window:{resizable:true,title:t("Creativity."+key)},rejectClose:false,
+    content:"<p>"+hint+'</p><div class="jjk-creativity-options">'+tokens.map(tk=>
+      `<label><input type="${type}" name="creature" value="${esc(tk.id)}" ${marked.has(tk.id)&&(limit>1||marked.size===1)?"checked":""}> ${esc(tk.name ?? tk.document?.name ?? "")}</label>`).join("")+"</div>",
+    ok:{label:t("Common.OK"),callback:(_e,b)=>Array.from(b.form.querySelectorAll('[name="creature"]:checked'),el=>el.value)}
+  });
+  if (!Array.isArray(picked)) return null;
+  const chosen=tokens.filter(tk=>picked.includes(tk.id));
+  const uuids=[...new Set(chosen.map(tk=>tk.actor.uuid))];
+  if (!selectedCreativeTargets(actor,key,uuids)) {
+    ui.notifications.warn(hint);
+    return null;
+  }
+  if (key==="twinned" && typeof canvas?.tokens?.setTargets==="function") canvas.tokens.setTargets(chosen.map(tk=>tk.id));
+  return {jjk5eCreativeTargets:uuids};
 }
 function creativeChoices(actor,key) {
   const options=[];
   const state=creativityState(actor);
   if (!state?.active.includes(key)) return options;
   for (const item of actor.items) {
-    if (item.type!=="spell" || item.isHidden || !item.flags?.jjk5e?.technique) continue;
+    if (item.isHidden || !item.flags?.jjk5e?.technique) continue;
     const acts=item.system.activities;
     for (const act of acts?.values?.() ?? Object.values(acts??{})) {
       if (!act?.use || !act.id) continue;
@@ -26449,7 +26515,8 @@ function creativeChoices(actor,key) {
         const plan=creativityPlanFor(actor,act,variant.key,state);
         if (!plan) continue;
         const meta=combatInteractionActivity(actor,act,variant.key,state);
-        if (!meta?.allowed || !meta.direct) continue;
+        // Reactions and on-hit casts are not in the quick buttons, but the player can start them here.
+        if (!meta?.allowed || meta.domain) continue;
         const change=plan.key==="distant" ? " · "+plan.value+" "+plan.units : variant.from ? " · "+[variant.from,variant.to].map(k=>t("Creativity.Elements."+k)).join(" → ") : "";
         options.push({act,key:variant.key,label:item.name+" · "+act.name+change+" · "+meta.cost+(meta.variable?"+":"")+(esFive()?" EM":" CE")});
       }
@@ -26481,8 +26548,81 @@ async function launchCreativity(actor,key) {
   const item=actor.items.get(selected.act.item.id);
   const act=item?.system.activities?.get?.(selected.act.id) ?? item?.system.activities?.[selected.act.id];
   if (!act || !creativityPlanFor(actor,act,selected.key) || !combatInteractionActivity(actor,act,selected.key)?.allowed) return false;
-  return act.use({jjk5eModification:selected.key},{configure:true},{});
+  const targets=await chooseCreativeTargets(actor,act,key);
+  if (!targets) return false;
+  return act.use({jjk5eModification:selected.key,...targets},{configure:true},{});
 }
+/* ---- Heart Catch: the Love Hands are creatures, so they get their own tokens ---- */
+const isLoveHand = actor => !!actor?.flags?.jjk5e?.loveHand;
+function loveHandTokens(caster) {
+  const out=[];
+  for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) {
+    if (isLoveHand(token.actor) && token.flags?.jjk5e?.summonedBy===caster?.uuid) out.push(token);
+  }
+  return out;
+}
+async function placeLoveHands(actor) {
+  const scene=globalThis.canvas?.scene;
+  if (!setting("enableSummoning") || !scene || !actor.getActiveTokens?.().length) return false;
+  return viaTech("loveHands",{actorUuid:actor.uuid,sceneId:scene.id});
+}
+GM_EXTRA.loveHands = async ({actorUuid,sceneId,userId}) => {
+  const caster=await fromUuid(actorUuid).catch(()=>null);
+  if (!caster?.items?.some?.(i=>i.system?.activities?.get?.(LOVE_HANDS_CREATE))) return false;
+  const data=caster.getRollData?.().jjk ?? {};
+  const stats=loveHandStats({dc:data.cedc,score:data.cescore,level:techniqueLevel(caster)||characterLevel(caster),prof:caster.system.attributes?.prof});
+  if (!stats) return false;
+  // Creating them again replaces the pair, it never adds a third hand.
+  for (const token of loveHandTokens(caster)) await token.delete({jjk5eLoveHands:true});
+  return gmSummon({actorUuid,name:LOVE_HAND_ACTOR,count:2,userId,sceneId,stats});
+};
+GM_EXTRA.loveHandShare = async ({actorUuid,tokenUuid,amount}) => {
+  const [caster,token]=await Promise.all([actorUuid,tokenUuid].map(uuid=>fromUuid(uuid).catch(()=>null)));
+  const share=loveHandShare(amount);
+  if (!share || !caster || !isLoveHand(token?.actor) || token.flags?.jjk5e?.summonedBy!==caster.uuid) return false;
+  await caster.applyDamage(share,{jjk5eReaction:true});
+  await chat(caster,"<p>"+esc(caster.name)+(esFive()?" recibe ":" takes ")+share+(esFive()?" de daño: una décima parte del que recibe su mano.":" damage: a tenth of what the hand took.")+"</p>");
+  return true;
+};
+Hooks.on("dnd5e.applyDamage",(actor,amount,options)=>{
+  if (!isLoveHand(actor) || !(amount>0) || options?.midiUndo) return;
+  const token=actor.token, owner=token?.flags?.jjk5e?.summonedBy;
+  if (!owner || !loveHandShare(amount)) return;
+  viaTech("loveHandShare",{actorUuid:owner,tokenUuid:token.uuid,amount})?.catch?.(err=>reportError("Love Hands",err));
+});
+// A hand at 0 HP is gone; with both gone the technique has nothing left to strike with.
+Hooks.on("updateActor",(actor,changes)=>{
+  if (!isActiveGM() || !isLoveHand(actor) || !actor.token || !(Number(foundry.utils.getProperty(changes,"system.attributes.hp.value"))<=0)) return;
+  (async()=>{
+    const caster=await fromUuid(actor.token.flags?.jjk5e?.summonedBy ?? "").catch(()=>null);
+    await actor.token.delete({jjk5eLoveHands:true});
+    if (caster && !loveHandTokens(caster).length) for (const effect of loveHandEffects(caster)) await safeDelete(effect);
+  })().catch(err=>reportError("Love Hands",err));
+});
+const loveHandEffects = actor => [...(actor?.effects ?? [])].filter(e=>e.flags?.jjk5e?.technique==="Heart Catch" && e.name==="Love Hands");
+Hooks.on("deleteActiveEffect",effect=>{
+  if (!isActiveGM() || effect.flags?.jjk5e?.technique!=="Heart Catch" || effect.name!=="Love Hands" || effect.parent?.documentName!=="Actor") return;
+  // The use that replaces the pair may drop the previous effect while the new one is already there.
+  if (loveHandEffects(effect.parent).some(e=>e.id!==effect.id)) return;
+  (async()=>{ for (const token of loveHandTokens(effect.parent)) await token.delete({jjk5eLoveHands:true}); })().catch(err=>reportError("Love Hands",err));
+});
+// "These hands deal your unarmed damage": the martial arts die of the class replaces the base 1d4.
+Hooks.on("dnd5e.preRollDamageV2",config=>{
+  const activity=config?.subject;
+  if (activity?.id!==LOVE_HAND_STRIKE) return;
+  const die=unarmedDie((activity.actor ?? activity.item?.actor)?.system?.scale);
+  const parts=config.rolls?.[0]?.parts;
+  if (die && Array.isArray(parts)) config.rolls[0].parts=parts.map(part=>String(part).replace(/\b1d4\b/,die));
+});
+
+// Without Midi, the card applies the item's own effect, not the one of the extended cast.
+Hooks.on("preCreateActiveEffect",effect=>{
+  const uuid=effect.system?.origin?.message;
+  const plan=typeof uuid==="string" ? game.messages?.get?.(uuid.replace(/^ChatMessage\./,""))?.flags?.jjk5e?.creativeCast : null;
+  if (plan?.key!=="extended") return;
+  const changes=extendedDuration(effect.duration,plan);
+  if (Object.keys(changes).length) effect.updateSource(changes);
+});
 
 // Save modifications are tied to the originating card, never to the caster's next unrelated spell.
 const firstCreativeSaves=new WeakMap();
@@ -26508,7 +26648,7 @@ Hooks.on("dnd5e.preRollSavingThrowV2",(config,_dialog,message)=>{
 Hooks.on("midi-qol.preTargetSave",(target,workflow,details)=>{
   const actor=target?.actor ?? target?.document?.actor;
   const card=typeof workflow?.itemCard==="object" ? workflow.itemCard : game.messages?.get?.(workflow?.itemCardId ?? workflow?.itemCard);
-  const plan=card?.flags?.jjk5e?.creativeCast ?? creativeUsage.get(workflow?.activity);
+  const plan=card?.flags?.jjk5e?.creativeCast ?? creativePlanOf(workflow?.activity);
   const key=creativeSave(card??workflow,plan,actor);
   if (!key || !details) return;
   if (key==="heightened") {
@@ -26585,7 +26725,7 @@ async function resolveCreativeRoll(rolls,config) {
     return;
   }
   const act=config?.subject, item=act?.item;
-  if (item?.type!=="spell" || !item.flags?.jjk5e?.technique || act.type==="heal") return;
+  if (!["spell","feat"].includes(item?.type) || !item.flags?.jjk5e?.technique || act.type==="heal") return;
   const key=config.hookNames?.includes("attack") ? "seeking" : config.hookNames?.includes("damage") ? "empowered" : null;
   if (key) await creativeReroll(act.actor??item.actor,key,rolls);
 }

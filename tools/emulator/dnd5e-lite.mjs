@@ -169,6 +169,10 @@ export function installDnd5e(env) {
     /** dnd5e 6 Activity#use(usage, dialog, message). */
     async use(usage = {}, dialog = {}, message = {}) {
       if (!this.item?.isOwner) return undefined;
+      return this.item.clone().system.activities.get(this.id).runUse(usage, dialog, message);
+    }
+    /** The rest of Activity#use, on the clone dnd5e makes: a hook that changes it never reaches the sheet. */
+    async runUse(usage, dialog, message) {
       // Live objects (a Midi workflow, an event) are kept by reference: the merge clones plain data only.
       const { workflow, event, ...rest } = usage;
       const usageConfig = ctx.foundry.utils.mergeObject({ create: {}, concentration: { begin: !!this.duration?.concentration },
@@ -241,7 +245,7 @@ export function installDnd5e(env) {
       if (!Object.keys(consumed.item).length) delete consumed.item;
       if (Object.keys(updates.actor).length) await this.actor.update(updates.actor);
       if (updates.item.length) await this.actor.updateEmbeddedDocuments("Item", updates.item);
-      Object.assign(this.uses, this.item.system.activities.get(this.id)?.uses ?? {});
+      Object.assign(this.uses, this.actor.items.get(this.item.id)?.system.activities.get(this.id)?.uses ?? {});
       if (Object.keys(consumed).length) ctx.foundry.utils.setProperty(messageConfig, "data.system.deltas", consumed);
       Hooks.callAll("dnd5e.postActivityConsumption", this, usageConfig, messageConfig, updates);
       return updates;
@@ -416,6 +420,24 @@ export function installDnd5e(env) {
     const uses = this.system?.uses;
     if (uses && Object.hasOwn(uses, "_formula") && o.system?.uses) { o.system.uses.max = uses._formula; delete o.system.uses.value; }
     return o;
+  };
+  /** Document#clone({}, {keepId: true}): same ids and parent, its own data. dnd5e and Midi use an activity on such a copy. */
+  Item.prototype.clone = function (changes = {}) {
+    const copy = new Item(ctx.foundry.utils.mergeObject(this.toObject(), changes), this.parent);
+    const uses = this.system.uses;
+    copy.prepare();
+    if (uses?._formula !== undefined && copy.system.uses) copy.system.uses.spent = uses.spent;
+    return copy;
+  };
+  /** DataModel#updateSource on a document: dotted paths, activities included, without hooks. */
+  const Doc = Object.getPrototypeOf(Object.getPrototypeOf(Item)); // the base every document, effects included, extends
+  Doc.prototype.updateSource ??= function (changes = {}) {
+    for (const [path, value] of Object.entries(changes)) {
+      const act = this.system?.activities?.get && /^system\.activities\.([^.]+)\.(.+)$/.exec(path);
+      const target = act ? this.system.activities.get(act[1]) : this;
+      if (target) ctx.foundry.utils.setProperty(target, act ? act[2] : path, value);
+    }
+    return changes;
   };
   Item.prototype.use = async function (config = {}, dialog = {}, message = {}) {
     const act = this.system.activities?.contents?.[0];

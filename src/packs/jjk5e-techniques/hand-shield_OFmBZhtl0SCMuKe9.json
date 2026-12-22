@@ -46,7 +46,7 @@
      "override": true
     },
     "range": {
-     "value": "15",
+     "value": "35",
      "units": "ft",
      "override": true
     },
@@ -90,7 +90,7 @@
      "override": true
     },
     "range": {
-     "value": "15",
+     "value": "35",
      "units": "ft",
      "override": true
     },
@@ -115,7 +115,7 @@
    "technique": "Heart Catch",
    "level": 6,
    "automation": "automated",
-   "rev": "8ef4c1f2e7"
+   "rev": "605f1f511e"
   }
  },
  "folder": "AAtWazy4xXecJci4",

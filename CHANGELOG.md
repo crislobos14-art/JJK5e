@@ -1,4 +1,35 @@
 # Changelog
+## 3.25.0 - Strategist, manos de Heart Catch y yenes japoneses
+
+### Strategist
+- **Technique Creativity vale para todas las técnicas.** Antes solo aceptaba las que Foundry guarda como hechizo: las inversiones, las dotes de técnica, las reacciones y los lanzamientos al golpear quedaban fuera. Se suman 362 combinaciones comprobadas de técnica y modificación.
+- **Las diez opciones están en la barra del grimorio.** Cada una abre la lista de técnicas compatibles con su coste.
+- **Twinned, Careful y Heightened preguntan a quién afectan** cuando los objetivos marcados no lo aclaran. Careful ya puede protegerte a ti, como permite V.6.
+- **Quickened con Midi-QOL** gasta la acción adicional y respeta si ya la usaste. **Subtle** evita el bloqueo de Midi por silencio o por no poder gesticular.
+- **Extended** alarga también el efecto aplicado desde la tarjeta sin Midi y los que crea el módulo (Flowing Red Scale, Golden Week, Storm Creation y Sunny Day).
+- **Distant** cuenta en las distancias que mide el módulo (Cursed Spirit Absorption, Rumination, Summon Dispelling, Light Fall y Antigravity Shield).
+
+### Heart Catch
+- **Las Love Hands son criaturas con su token.** Al crearlas aparecen dos constructos medianos con la CA y los PG de V.6, que se pueden seleccionar y atacar. Recibes una décima parte de su daño. Una mano a 0 PG desaparece y, cuando caen las dos, termina el efecto. Usarlo otra vez sustituye la pareja. Depende del ajuste de invocaciones.
+- Los golpes usan tu dado de artes marciales y llegan 5 pies más allá de las manos: 20 pies, o 35 desde el nivel 3.
+- Handy pasa de «yo mismo» a 35 pies y Hand Shield de 15 a 35.
+
+### Idle Transfiguration
+- Long Arms alarga también Transfigure, que V.6 mide con tu alcance cuerpo a cuerpo.
+
+### Clases
+- Scout, Strategist, Shikigami User y Support Specialist son competentes con pistolas, como dice V.6.
+
+### Yenes
+
+- **Yenes en lugar de monedas de D&D** (ajuste del mundo «Yenes japoneses en lugar de monedas de D&D», activo por defecto): las cinco monedas de dnd5e pasan a ser monedas de ¥1, ¥10 y ¥100 y billetes de ¥1.000 y ¥10.000, con sus propios iconos. Las cantidades guardadas no cambian.
+- **Con Currency Manager (DnD5e):** JJK5e pone su perfil Custom con los valores del yen (1, 10, 100, 1.000 y 10.000) y deja que ese módulo haga las conversiones. JJK5e solo cambia los nombres y los iconos. Sin Currency Manager, JJK5e hace también la conversión.
+
+### Para la mesa
+- En personajes ya creados hay que pulsar **Actualizar automatización** para recibir los alcances nuevos. La competencia con pistolas se marca a mano en el arma de los personajes existentes.
+- El emulador usa copias de los objetos, como dnd5e y Midi-QOL. Antes daba por fallidos todos los lanzamientos modificados.
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.24.2 - Arreglos de la primera sesión
 
 - **Cursed Strike ya no se tira solo.** Midi-QOL emparejaba cada ataque con arma con la única otra acción compatible del objeto, que era Cursed Strike. Ahora está marcada como no compatible y las armas existentes se actualizan al cargar el mundo.

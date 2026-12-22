@@ -704,6 +704,14 @@ export function enhanceNativeSpellbook(app, root) {
      tr("Prepare a missed attack reroll · 2 CE","Preparar repetición de ataque fallido · 2 EM");
     tools.append(toggle);
    }
+   // The other options start a cast: every eligible technique, reversals, reactions and on-hit casts included.
+   for (const key of creativity.active ?? []) {
+    if (key === "empowered" || key === "seeking") continue;
+    const launch = command(app,actor.uuid,game.i18n.localize("JJK5E.Creativity."+key),"launchCreativity",[key]);
+    if (!launch) continue;
+    launch.title = tr("Choose the technique to cast with this modification","Elegir la técnica que se lanza con esta modificación");
+    tools.append(launch);
+   }
    if (creativity.known.length > creativity.limit) tools.append(el("small","",tr("Review choices after level change","Revisa las opciones al cambiar de nivel")));
   }
   panel.append(tools);

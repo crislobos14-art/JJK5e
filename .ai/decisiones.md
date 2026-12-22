@@ -509,3 +509,15 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un objeto que el módulo concede fuera del `AdvancementManager` (sin `advancementOrigin`) no lo retira una bajada de nivel de dnd5e: quien lo concede también lo retira. La reserva de RCT de Support Specialist lleva `flags.jjk5e.autoRCTPool`.
 - Los avisos pasan por `t()` con claves en `lang/en.json` y `lang/es.json`; una prueba rechaza `ui.notifications.*("texto fijo")`.
 - `tools/emulator` (Node, jsdom) emula Foundry 14, dnd5e 6.1.2 y Midi-QOL 14.7.4 a partir de su código; `node tools/emulator/audit.mjs` recorre todos los compendios, las clases 1 → 20 → 1 y los hooks. No sustituye la prueba en vivo: canvas, macros de Midi y reacciones quedan fuera.
+
+## 3.25.0 · Yenes
+- Las cinco monedas de dnd5e representan ¥1, ¥10, ¥100, ¥1.000 y ¥10.000; nunca se reescriben las cantidades guardadas.
+- Con Currency Manager (DnD5e) activo, la conversión es suya: JJK5e solo cambia nombres e iconos y ajusta su perfil Custom.
+- Los iconos de moneda no usan `<text>`: el «¥» se dibuja con trazos.
+
+## 3.25.0 · Strategist y Heart Catch
+- Cuenta como lanzamiento de técnica toda acción o acción adicional, y las reacciones o acciones especiales que cuestan EM. No depende de que el objeto sea `spell` o `feat`. Los añadidos gratuitos, el mantenimiento y los dominios quedan fuera.
+- El plan de una modificación se guarda por el objeto temporal del lanzamiento (`creativePlanOf(activity)`), no por la actividad: `item.updateSource` hace que dnd5e cree actividades nuevas.
+- Midi-QOL lee el tipo de acción y los componentes antes de `dnd5e.preUseActivity`; alcance y número de objetivos, después. Solo Quickened y Subtle se adelantan, en `midi-qol.preTargeting`.
+- Una duración o distancia que el módulo fija en código pasa por `castDuration` o `castFeet`.
+- Las Love Hands usan el motor de invocación del módulo (`gmSummon`), con `flags.jjk5e.loveHand` en el actor y `summonedBy` en el token. Sin dado de artes marciales se mantiene el 1d4 anterior.

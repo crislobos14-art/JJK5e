@@ -118,6 +118,10 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       env.Hooks.callAll("updateChatMessage", this, changes, {}, game.user.id);
       return this;
     }
+    // dnd5e ChatMessage5e: the documents a card came from.
+    getAssociatedActivity() { const f = this.flags?.dnd5e?.activity; return f ? this.getAssociatedItem()?.system.activities?.get?.(f.id) ?? null : null; }
+    getAssociatedItem() { const uuid = this.flags?.dnd5e?.item?.uuid; return uuid ? ctx.fromUuidSync(uuid) : null; }
+    getAssociatedActor() { return this.getAssociatedItem()?.actor ?? null; }
     async delete() { game.messages.delete(this.id); env.Hooks.callAll("deleteChatMessage", this, {}, game.user.id); return this; }
     toObject() { const o = { ...this }; delete o.author; return structuredCloneSafe(o); }
   }
