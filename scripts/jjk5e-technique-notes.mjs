@@ -443,6 +443,7 @@ export const NOTES_ES = Object.freeze({
   "1f8d3e44": "Con ventaja de técnica, tira 3d20 y conserva el mayor. Usa 3d20kh en la tirada.",
   "c08e2cd7": "Minute Hand se usa una vez por asalto. Para la salvación de EM se usa la mejor entre SAB y CAR del objetivo.",
   "38a6745f": "Línea de 80 pies con salvación de DES para recibir la mitad de 6d10/8d10/10d10 de daño según el nivel. El DJ aplica el daño máximo a objetos e ignora la cobertura media y de tres cuartos.",
+  "0c3ec9b3": "Al crear las manos se colocan dos tokens con su CA y sus PG (ajuste de invocaciones); recibes una décima parte del daño que reciban y el efecto termina cuando caen las dos. Los golpes usan tu dado de artes marciales, o 1d4 si no tienes, y alcanzan 5 pies más allá del alcance de las manos. Al nivel 3: +mod. de EM al daño y apresado = inmovilizado. Mantén tú las manos dentro del alcance.",
   "6dcc2c05": "Aplica el hechizo de Cutie Honey a una criatura que puedas ver sin tener que impactarla ni apresarla. Una salvación de SAB exitosa al inicio de cualquiera de sus turnos termina el efecto.",
   "4037e864": "Mientras tu hielo inmovilice al objetivo, este recibe un nivel adicional de agotamiento temporal y −2 a tiradas de ataque y pruebas de característica.",
   "34d5635f": "Gasta hasta tu modificador de EM mediante escalado. Curas 5 PG por EM y 10 desde el nivel 11. La reacción se desbloquea al nivel 11. Una extremidad cuesta 2 EM (1 EM al nivel 11).",

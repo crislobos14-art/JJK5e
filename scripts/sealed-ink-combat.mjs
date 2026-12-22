@@ -25,11 +25,16 @@ export function isNativeActivityAvailable(activity) {
  return typeof activity?.use === "function" && activity.canUse !== false && activity.isHidden !== true;
 }
 
-export async function invokeSealedActivity(actor, activity, event = null, modification = null) {
+export async function invokeSealedActivity(actor, activity, event = null, modification = null, api = null) {
  const key = actor?.uuid ?? actor;
  if (!actor?.isOwner || !isNativeActivityAvailable(activity) || pendingActors.has(key)) return false;
  pendingActors.add(key);
- try { return await activity.use(modification ? { event, jjk5eModification:modification } : {event},{configure:true},{}); }
+ try {
+  if (!modification) return await activity.use({event},{configure:true},{});
+  // Twinned, Careful and Heightened need to know whom they affect.
+  const targets = await api?.chooseCreativeTargets?.(actor, activity, modification) ?? (api?.chooseCreativeTargets ? null : {});
+  return targets ? await activity.use({ event, jjk5eModification:modification, ...targets },{configure:true},{}) : false;
+ }
  finally { pendingActors.delete(key); }
 }
 export function combatRows(actor,api,itemIds,describe = null) {
@@ -61,7 +66,7 @@ export async function useCombatActivity(actor,api,row,{busy=false,event=null,mod
  // Special and reaction triggers stay with native context/Midi or the domain HUD.
  if(!meta?.allowed||!meta.direct)return false;
  if (modification != null && !api.creativityPlanFor?.(actor,activity,modification)) return false;
- return invokeSealedActivity(actor,activity,event,modification);
+ return invokeSealedActivity(actor,activity,event,modification,api);
 }
 export function enhanceCombatInteraction(app,root,active){
  const panel=root.querySelector(".jjk-panel[data-tab]");

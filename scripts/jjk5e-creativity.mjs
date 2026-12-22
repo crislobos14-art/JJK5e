@@ -78,15 +78,27 @@ export function spellRange(item,activity) {
   return item?.system?.range??local;
 }
 
+/**
+ * V.6 speaks of casting a technique, whatever its casting time or item type. Reversals and many features are feats.
+ * Reactions and on-hit casts count when they cost CE; free riders and upkeep are not casts.
+ */
+function castsTechnique(item, source) {
+  const flags = item?.flags?.jjk5e;
+  if (!["spell","feat"].includes(item?.type) || !flags?.technique || flags.domainActivity) return false;
+  const type = String(source.activation?.type ?? "");
+  if (type === "action" || type === "bonus") return true;
+  return (type === "special" || type.startsWith("reaction")) && Number(flags.ceCosts?.[source.id ?? source._id]) > 0;
+}
+
 /** Resolve from the owned activity, even when the caller holds an already modified usage clone. */
 export function creativePlan(actor, activity, key, state, rangeFor) {
   if (typeof key !== "string" || !state?.active.includes(key.split(":")[0])) return null;
   const item = actor.items?.get?.(activity.item?.id);
   const flags = item?.flags?.jjk5e;
-  if (item?.type !== "spell" || !flags?.technique || flags.domainActivity) return null;
+  if (!item) return null;
   const id = activity.id;
   const source = item.system.activities?.get?.(id) ?? item.system.activities?.[id];
-  if (!source || source.isHidden || source.canUse === false || !["action","bonus"].includes(source.activation?.type)) return null;
+  if (!source || source.isHidden || source.canUse === false || !castsTechnique(item,source)) return null;
   if (key === "careful" || key === "heightened") {
     if (source.type !== "save") return null;
     return { key, cost:key === "careful" ? 1 : 3 };
@@ -135,6 +147,20 @@ export function creativePlan(actor, activity, key, state, rangeFor) {
   return { key, cost:1, value:value * 2, units:range.units, ...(Number.isFinite(long) && long > 0 ? { long:long * 2 } : {}) };
 }
 
+/** Changes that double an effect lasting exactly as long as the cast. Shorter riders and already doubled effects stay. */
+export function extendedDuration(duration, plan) {
+  const multiplier = { minute:60, hour:3600, round:6 }[plan?.units];
+  const changes = {};
+  if (plan?.key !== "extended" || !multiplier) return changes;
+  const modern = { seconds:1, rounds:6, minutes:60, hours:3600 }[duration?.units];
+  if (modern) {
+    if (Number(duration.value) * modern === plan.original * multiplier) changes["duration.value"] = plan.value * multiplier / modern;
+  } else for (const [field, seconds] of [["seconds",1],["rounds",6]]) {
+    if (Number(duration?.[field]) * seconds === plan.original * multiplier) changes["duration." + field] = plan.value * multiplier / seconds;
+  }
+  return changes;
+}
+
 /** Apply only to the temporary item supplied by dnd5e.use. Never write to the character's spell. */
 export function prepareCreativeCast(actor, activity, plan) {
   const item = activity.item;
@@ -169,18 +195,10 @@ export function prepareCreativeCast(actor, activity, plan) {
           "duration.concentration":!!activity.duration?.concentration } :
         { "range.override": true, "range.units": plan.units, "range.value": String(plan.value) };
     if (plan.key === "extended") {
-      const multiplier = { minute:60, hour:3600, round:6 }[plan.units];
       const linked = new Set(Array.from(activity.effects ?? [], e => e._id ?? e.id));
       for (const effect of item.effects ?? []) {
         if (!linked.has(effect.id ?? effect._id) || !effect.updateSource) continue;
-        const changes = {};
-        const modern = { seconds:1, rounds:6, minutes:60, hours:3600 }[effect.duration?.units];
-        if (modern && Number(effect.duration.value) * modern === plan.original * multiplier)
-          changes["duration.value"] = plan.value * multiplier / modern;
-        if (!modern) for (const [field, seconds] of [["seconds",1],["rounds",6]]) {
-          if (Number(effect.duration?.[field]) * seconds === plan.original * multiplier)
-            changes["duration." + field] = plan.value * multiplier / seconds;
-        }
+        const changes = extendedDuration(effect.duration, plan);
         if (Object.keys(changes).length) effect.updateSource(changes);
       }
     }

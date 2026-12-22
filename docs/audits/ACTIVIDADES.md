@@ -47,7 +47,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | G Warstaff | 2 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | frames | b9b41475c0e9 |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 3d70e23cbb91 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 8413e5a62cc1 |
-| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 139747ae7aff |
+| Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 23b2528611c6 |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | b520a65c6d8c |
 | Idle Transfiguration | 5 | 24 | 0 | 1 | 0 | 0 | 0 | 23 | 0 | 2 | vortex | a4218d374f90 |
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | dd55c57d6f28 |

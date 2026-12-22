@@ -272,6 +272,9 @@ export function installMidi(env) {
         this.damageList.push(entry);
         (this.targetDamage[doc.uuid] ??= []).push(entry);
         await asyncHooksCallAll("midi-qol.preTargetDamageApplication", doc.object ?? doc, { item: this.item, workflow: this, damageItem: entry, ditem: entry });
+        // withDamageOrigin (GMAction.ts): dnd5e's damage hooks carry Midi's card, not enumerable.
+        const card = this.itemCard;
+        if (card) for (const key of ["origin", "originatingMessage"]) Object.defineProperty(options, key, { value: card, enumerable: false, configurable: true, writable: true });
         await actor.applyDamage(damages, options);
         entry.newHP = actor.system.attributes.hp.value;
         entry.newTempHP = actor.system.attributes.hp.temp;
@@ -312,6 +315,9 @@ export function installMidi(env) {
     if (fn) Object.defineProperty(fn, "name", { value: `WorkflowState_${s}` });
   }
 
+  // As Midi does per use: the workflow follows the copy dnd5e works with, so its range and target checks see it.
+  env.Hooks.on("dnd5e.preUseActivity", (act, cfg) => { if (cfg?.workflow instanceof Workflow) { cfg.workflow.activity = act; cfg.workflow.item = act.item; } });
+
   /* -------------------------------------------- Midi activities */
 
   for (const cfg of Object.values(ctx.CONFIG.DND5E.activityTypes)) {
@@ -319,6 +325,10 @@ export function installMidi(env) {
     const Midi = ({ [`Midi${Base.name}`]: class extends Base {
       async use(usage = {}, dialog = {}, message = {}) {
         if (!midiOn()) return super.use(usage, dialog, message);
+        // Midi runs its checks and hooks on its own clone; dnd5e then clones that clone.
+        return this.item.clone().system.activities.get(this.id).midiUse(usage, dialog, message);
+      }
+      async midiUse(usage, dialog, message) {
         usage = { ...usage, midiOptions: { ...(usage.midiOptions ?? {}) } };
         const workflow = usage.workflow ?? new Workflow(this.actor, this, { actor: this.actor?.id }, game.user.targets ?? [], { workflowOptions: usage.midiOptions.workflowOptions });
         usage.workflow = workflow;
@@ -332,6 +342,8 @@ export function installMidi(env) {
           await workflow.performState(workflow.WorkflowState_Abort);
           return false;
         }
+        // Midi classifies the bonus action here, before dnd5e's hooks, from the activity as it stands (preChatChecks).
+        workflow.itemUsesBonusAction = this.activation?.type === "bonus";
         const results = await super.use(usage, dialog, foundry().utils.mergeObject(message, { data: { flags: { "midi-qol": { messageType: "attack", workflowId: workflow.id } } } }, { inplace: false }));
         if (!results) { Workflow.removeWorkflow(workflow.id); return false; }
         workflow.itemCardUuid = results.message?.uuid ?? `ChatMessage.${workflow.id}`;
@@ -340,7 +352,7 @@ export function installMidi(env) {
         Workflow.addWorkflow(workflow);
         workflow.itemUseComplete = true;
         if (this.activation?.type === "reaction" && this.actor && !hasUsedReaction(this.actor)) await setReactionUsed(this.actor);
-        if (this.activation?.type === "bonus" && this.actor && !hasUsedBonusAction(this.actor)) await setBonusActionUsed(this.actor);
+        if (workflow.itemUsesBonusAction && this.actor && !hasUsedBonusAction(this.actor)) await setBonusActionUsed(this.actor);
         await workflow.performState(workflow.WorkflowState_Start);
         results.workflow = workflow;
         return results;

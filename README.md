@@ -397,7 +397,7 @@ Details and rule sources: `docs/design/breakthrough-and-barrier-engines.md`. Liv
 - Effects end through Foundry 14 durations, DAE or the module's own expiry (setting *Expire JJK effects*); without them,
   remove long effects by hand.
 - The rules are checked with 1614 automated tests (2.94.0), not yet in a live game: report anything that looks off.
-- Handguns are martial weapons: for Shikigami User, Support Specialist and Strategist tick "Proficient" on the
+- Handguns are martial weapons: a new Strategist is proficient on its own (3.25); for Shikigami User, Support Specialist and older Strategists tick "Proficient" on the
   weapon by hand (their handgun proficiency has no dnd5e equivalent).
 - Human ASI is 7 points with a cap of 2: pick +2 for one ability and +1 for each of the others.
 - Prices in gp follow the book's conversion table ($1 = 1 cp, $10 = 1 sp, $100 = 1 gp).

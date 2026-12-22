@@ -53,7 +53,7 @@ test("3.25 · el módulo carga jjk-yen.mjs y el ajuste se puede desactivar", () 
 test("3.25 · Heart Catch: Handy y Hand Shield alcanzan hasta donde llegan las manos", () => {
   const docs = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url), "utf8")).documents;
   const act = (name, id) => docs.find((d) => d.name === name).system.activities[id];
-  // V.6: the hands stay within 30 ft from 3rd level (Handy); Hand Shield guards a creature within 5 ft of the hands.
-  assert.deepEqual(act("Handy", "ZFV8r0xzxQdNPza1").range, { value: "30", units: "ft", override: true });
+  // V.6: the hands stay within 30 ft from 3rd level (Handy); they reach, and Hand Shield guards, 5 ft beyond.
+  assert.deepEqual(act("Handy", "ZFV8r0xzxQdNPza1").range, { value: "35", units: "ft", override: true });
   for (const id of ["t53HbueGk1VDDjdT", "handShieldHalfAc"]) assert.equal(act("Hand Shield", id).range.value, "35");
 });

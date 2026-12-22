@@ -514,3 +514,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Las cinco monedas de dnd5e representan ¥1, ¥10, ¥100, ¥1.000 y ¥10.000; nunca se reescriben las cantidades guardadas.
 - Con Currency Manager (DnD5e) activo, la conversión es suya: JJK5e solo cambia nombres e iconos y ajusta su perfil Custom.
 - Los iconos de moneda no usan `<text>`: el «¥» se dibuja con trazos.
+
+## 3.25.0 · Strategist y Heart Catch
+- Cuenta como lanzamiento de técnica toda acción o acción adicional, y las reacciones o acciones especiales que cuestan EM. No depende de que el objeto sea `spell` o `feat`. Los añadidos gratuitos, el mantenimiento y los dominios quedan fuera.
+- El plan de una modificación se guarda por el objeto temporal del lanzamiento (`creativePlanOf(activity)`), no por la actividad: `item.updateSource` hace que dnd5e cree actividades nuevas.
+- Midi-QOL lee el tipo de acción y los componentes antes de `dnd5e.preUseActivity`; alcance y número de objetivos, después. Solo Quickened y Subtle se adelantan, en `midi-qol.preTargeting`.
+- Una duración o distancia que el módulo fija en código pasa por `castDuration` o `castFeet`.
+- Las Love Hands usan el motor de invocación del módulo (`gmSummon`), con `flags.jjk5e.loveHand` en el actor y `summonedBy` en el token. Sin dado de artes marciales se mantiene el 1d4 anterior.
