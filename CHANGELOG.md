@@ -1,4 +1,11 @@
 # Changelog
+## 3.25.0 - Yenes japoneses y arreglos de Heart Catch
+
+- **Yenes en lugar de monedas de D&D** (ajuste del mundo «Yenes japoneses en lugar de monedas de D&D», activo por defecto): las cinco monedas de dnd5e pasan a ser monedas de ¥1, ¥10 y ¥100 y billetes de ¥1.000 y ¥10.000, con sus propios iconos. Las cantidades guardadas no cambian.
+- **Con Currency Manager (DnD5e):** JJK5e pone su perfil Custom con los valores del yen (1, 10, 100, 1.000 y 10.000) y deja que ese módulo haga las conversiones. JJK5e solo cambia los nombres y los iconos. Sin Currency Manager, JJK5e hace también la conversión.
+- **Heart Catch:** «Agarrado por una mano» (Handy) tenía el alcance en «yo mismo» y ahora llega a 30 pies. Hand Shield pasa de 15 a 35 pies (manos a 30 pies más los 5 de alrededor).
+- Prueba en Foundry en vivo pendiente.
+
 ## 3.24.2 - Arreglos de la primera sesión
 
 - **Cursed Strike ya no se tira solo.** Midi-QOL emparejaba cada ataque con arma con la única otra acción compatible del objeto, que era Cursed Strike. Ahora está marcada como no compatible y las armas existentes se actualizan al cargar el mundo.

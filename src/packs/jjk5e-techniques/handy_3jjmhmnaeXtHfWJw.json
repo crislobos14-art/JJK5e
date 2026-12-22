@@ -35,7 +35,8 @@
      "spellSlot": false
     },
     "range": {
-     "units": "self",
+     "value": "30",
+     "units": "ft",
      "override": true
     },
     "target": {
@@ -97,7 +98,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ba28803b61"
+   "rev": "072d03a3b0"
   }
  },
  "effects": [

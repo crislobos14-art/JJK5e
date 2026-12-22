@@ -509,3 +509,8 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un objeto que el módulo concede fuera del `AdvancementManager` (sin `advancementOrigin`) no lo retira una bajada de nivel de dnd5e: quien lo concede también lo retira. La reserva de RCT de Support Specialist lleva `flags.jjk5e.autoRCTPool`.
 - Los avisos pasan por `t()` con claves en `lang/en.json` y `lang/es.json`; una prueba rechaza `ui.notifications.*("texto fijo")`.
 - `tools/emulator` (Node, jsdom) emula Foundry 14, dnd5e 6.1.2 y Midi-QOL 14.7.4 a partir de su código; `node tools/emulator/audit.mjs` recorre todos los compendios, las clases 1 → 20 → 1 y los hooks. No sustituye la prueba en vivo: canvas, macros de Midi y reacciones quedan fuera.
+
+## 3.25.0 · Yenes
+- Las cinco monedas de dnd5e representan ¥1, ¥10, ¥100, ¥1.000 y ¥10.000; nunca se reescriben las cantidades guardadas.
+- Con Currency Manager (DnD5e) activo, la conversión es suya: JJK5e solo cambia nombres e iconos y ajusta su perfil Custom.
+- Los iconos de moneda no usan `<text>`: el «¥» se dibuja con trazos.
