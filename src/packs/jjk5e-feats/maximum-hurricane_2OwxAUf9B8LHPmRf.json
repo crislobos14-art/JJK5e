@@ -24,7 +24,7 @@
    "qoGbPh8r9dEtutfO": {
     "_id": "qoGbPh8r9dEtutfO",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): STR save, Launched 1000 ft",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -155,7 +155,7 @@
     "Sky Manipulation"
    ],
    "automation": "automated",
-   "rev": "4339f659a1"
+   "rev": "9b08018b60"
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",

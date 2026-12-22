@@ -98,7 +98,9 @@
    "ceCosts": {
     "iV2B9pMCBYbSnoLY": 1
    },
-   "rev": "c39c283684"
+   "rev": "008a17f292",
+   "automation": "automated",
+   "automationNotes": "Only cursed spirits are affected: choose them as targets."
   }
  },
  "_key": "!items!mBC5iQ6ayKZ4ZAfn"

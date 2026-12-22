@@ -24,7 +24,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "a8482f0cdf"
+   "rev": "36c5a0ee62",
+   "automation": "manual",
+   "automationNotes": "Cuts a 5-ft hole in a weak barrier, 3 times."
   }
  },
  "_key": "!items!0Rf7uBFLIBYFF4ua"

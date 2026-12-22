@@ -24,7 +24,7 @@
    "7cjgbs0OFwmtgeIL": {
     "_id": "7cjgbs0OFwmtgeIL",
     "type": "utility",
-    "name": "Reaction (4 CE)",
+    "name": "Reaction (4 CE): Antithesis",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -127,7 +127,7 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "13db462e78"
+   "rev": "a54ce38e9f"
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

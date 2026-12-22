@@ -24,7 +24,7 @@
    "yEQoJcApquibG2ry": {
     "_id": "yEQoJcApquibG2ry",
     "type": "save",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): DEX save, slashing damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -124,7 +124,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "0712888fcb"
+   "rev": "04f287bc36"
   }
  },
  "folder": "vK6vTr2zkjipQvME",

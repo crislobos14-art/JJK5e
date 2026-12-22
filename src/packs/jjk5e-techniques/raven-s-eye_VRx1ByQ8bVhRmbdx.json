@@ -19,7 +19,7 @@
    "PAHl55et5iDbsZr5": {
     "_id": "PAHl55et5iDbsZr5",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Raven’s Eye",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -87,7 +87,7 @@
    "spellFrom": "feat",
    "automationNotes": "Passive Perception bonus reads the Crows counter of the JJK panel (flags.jjk5e.techTrackers.crows).",
    "automation": "automated",
-   "rev": "9c41910b3a"
+   "rev": "7256a67d53"
   }
  },
  "folder": "51kqIFJDFNS150R8",

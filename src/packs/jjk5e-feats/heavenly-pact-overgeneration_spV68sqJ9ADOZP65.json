@@ -24,7 +24,7 @@
    "HwQY3lZJUPuF7vK3": {
     "_id": "HwQY3lZJUPuF7vK3",
     "type": "save",
-    "name": "Special",
+    "name": "Special: WIS save, charmed",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -80,7 +80,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "9ad76599d6",
+   "rev": "0620182831",
    "heavenlyPact": true
   }
  },

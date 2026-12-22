@@ -23,8 +23,8 @@
   "activities": {
    "Bnbf1HdDs6ASM8jO": {
     "_id": "Bnbf1HdDs6ASM8jO",
-    "type": "damage",
-    "name": "Special",
+    "type": "utility",
+    "name": "Your companion moves and attacks (part of your Attack action)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,38 +38,26 @@
      }
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    },
-    "damage": {
-     "parts": [
-      {
-       "number": 1,
-       "denomination": 6,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
     }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "dae494e82a"
+   "rev": "df92ebbb32",
+   "automation": "partial",
+   "automationNotes": "Use the Strike of the companion from its own sheet."
   }
  },
  "folder": "69XiiJo14iwd80Zo",

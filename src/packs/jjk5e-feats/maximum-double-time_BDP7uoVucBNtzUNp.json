@@ -24,7 +24,7 @@
    "bxh1XZth9g8WlIOL": {
     "_id": "bxh1XZth9g8WlIOL",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Double Time",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Prayer Song"
    ],
-   "rev": "ebc4bfdd7c"
+   "rev": "96da8db89c"
   }
  },
  "folder": "gzL8Vv0WJ18xaevn",

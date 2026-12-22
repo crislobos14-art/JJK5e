@@ -24,7 +24,7 @@
    "N2DCsbsy6rqenjPE": {
     "_id": "N2DCsbsy6rqenjPE",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Perfect Form (Stirring)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -120,7 +120,7 @@
    "prereq": {
     "level": 6
    },
-   "rev": "f999d20b3e",
+   "rev": "749dc7eba3",
    "automation": "partial",
    "automationNotes": "The unarmed strike rises to 1d12 + STR and the HP and ability bonuses are automated. Lower a technique's action cost, the extra attack, the grapple as a bonus action and the larger size by hand."
   }

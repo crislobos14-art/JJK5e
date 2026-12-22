@@ -24,7 +24,7 @@
    "hiEIVuUx3uZX9ZAk": {
     "_id": "hiEIVuUx3uZX9ZAk",
     "type": "save",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): CON save",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -103,7 +103,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "0f4a00a558"
+   "rev": "e418f6d46b"
   }
  },
  "folder": "sHDJB680OC5pd1by",

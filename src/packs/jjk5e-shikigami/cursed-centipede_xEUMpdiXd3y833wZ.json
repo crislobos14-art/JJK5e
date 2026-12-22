@@ -1,0 +1,559 @@
+{
+ "_id": "xEUMpdiXd3y833wZ",
+ "name": "Cursed Centipede",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 14,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 14,
+    "proficient": 0
+   },
+   "con": {
+    "value": 17,
+    "proficient": 1
+   },
+   "int": {
+    "value": 2,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 10,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 5,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 12
+   },
+   "hp": {
+    "value": 10,
+    "max": 10,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 20,
+    "climb": 20,
+    "fly": 40,
+    "units": "ft",
+    "hover": true
+   },
+   "senses": {
+    "ranges": {},
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 1,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Cursed Centipede</em> — Centipede Shroud. Armor Class 12 + your proficiency bonus; hit points 10 + 3 × your level. While it acts as your shroud it cannot be attacked: remove its token and keep the Centipede Shroud effect on you.</p>"
+   }
+  },
+  "traits": {
+   "size": "sm",
+   "dr": {
+    "value": [
+     "poison"
+    ]
+   },
+   "ci": {
+    "value": []
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "MvSbLrqanc8VyYK4",
+   "name": "Grappler",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+   "system": {
+    "description": {
+     "value": "<p>The Centipede has advantage on attacks against a creature it has grappled.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Centipede Shroud"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "nPPD8PLQ3qxvRnak",
+     "name": "Grappler (Centipede)",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.all",
+       "mode": 0,
+       "value": "target.effects.some(e => e.name.startsWith('Constricted (Cursed Centipede)') && String(e.origin ?? '').includes(actorId))",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+     "_key": "!actors.items.effects!xEUMpdiXd3y833wZ.MvSbLrqanc8VyYK4.nPPD8PLQ3qxvRnak"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!xEUMpdiXd3y833wZ.MvSbLrqanc8VyYK4"
+  },
+  {
+   "_id": "zLb634NSwTSnDok2",
+   "name": "Support Shikigami",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+   "system": {
+    "description": {
+     "value": "<p>The Centipede has advantage on an attack against a creature if one of its allies that is not incapacitated is within 5 ft of it.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Centipede Shroud"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "8sYHEWHVmbj4QT4y",
+     "name": "Support Shikigami",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.all",
+       "mode": 0,
+       "value": "findNearbyCount(fromUuidSync(tokenUuid).disposition, targetUuid, 5, {relative: false, includeIncapacitated: false}) - (computeDistance(tokenUuid, targetUuid) <= 5 ? 1 : 0) >= 1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+     "_key": "!actors.items.effects!xEUMpdiXd3y833wZ.zLb634NSwTSnDok2.8sYHEWHVmbj4QT4y"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!xEUMpdiXd3y833wZ.zLb634NSwTSnDok2"
+  },
+  {
+   "_id": "Sz4fjGU79mehpq9f",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+   "system": {
+    "description": {
+     "value": "<p></p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Centipede Shroud"
+    },
+    "activities": {
+     "S8GU4ZoSLBmWbGU9": {
+      "_id": "S8GU4ZoSLBmWbGU9",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": false,
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "1d4 + 2 + @prof"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 1,
+         "denomination": 4,
+         "bonus": "",
+         "types": [
+          "poison"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": null,
+      "denomination": null,
+      "bonus": "",
+      "types": [],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!xEUMpdiXd3y833wZ.Sz4fjGU79mehpq9f"
+  },
+  {
+   "_id": "WZaeWaS26SizyF5i",
+   "name": "Constrict",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+   "system": {
+    "description": {
+     "value": "<p>On a hit the creature is grappled (escape DC equal to your cursed energy save DC).</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Centipede Shroud"
+    },
+    "activities": {
+     "wTvbFSYyFFFq4U5F": {
+      "_id": "wTvbFSYyFFFq4U5F",
+      "type": "attack",
+      "name": "Constrict",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [
+       {
+        "_id": "GpYyoD7Ph5aG8VKZ",
+        "onSave": false
+       }
+      ],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 1,
+      "denomination": 6,
+      "bonus": "",
+      "types": [
+       "bludgeoning"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [
+    {
+     "_id": "GpYyoD7Ph5aG8VKZ",
+     "name": "Constricted (Cursed Centipede)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "grappled"
+     ],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.OverTime",
+       "mode": 0,
+       "value": "turn=start, rollType=skill, saveAbility=ath|acr, saveDC=JJKORIGINDC, actionSave=dialog, label=Escape the Centipede (Athletics or Acrobatics)",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+     "_key": "!actors.items.effects!xEUMpdiXd3y833wZ.WZaeWaS26SizyF5i.GpYyoD7Ph5aG8VKZ"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!xEUMpdiXd3y833wZ.WZaeWaS26SizyF5i"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Cursed Centipede",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/centipede-shroud.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!xEUMpdiXd3y833wZ"
+}

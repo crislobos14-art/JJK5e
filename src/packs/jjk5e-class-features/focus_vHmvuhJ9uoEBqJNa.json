@@ -34,7 +34,7 @@
    "cTKLS76Vlq4KUnZH": {
     "_id": "cTKLS76Vlq4KUnZH",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Focus",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -70,7 +70,7 @@
    "activatesGroup": {
     "cTKLS76Vlq4KUnZH": "focus"
    },
-   "rev": "2f6d4ea76b",
+   "rev": "9f8a9d1544",
    "automationNotes": "The damage bonus applies to every melee weapon attack: remove it by hand for a Dexterity attack. Focus does not work in heavy armor.",
    "automation": "partial"
   }

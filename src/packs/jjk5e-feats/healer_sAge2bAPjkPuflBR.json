@@ -24,7 +24,7 @@
    "EY4trL2oiporW6xd": {
     "_id": "EY4trL2oiporW6xd",
     "type": "heal",
-    "name": "Action",
+    "name": "Action: 1d6 healing",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -76,7 +76,7 @@
   "jjk5e": {
    "automationNotes": "Add the creature's maximum number of Hit Dice to the healing. Once per creature per short or long rest.",
    "automation": "partial",
-   "rev": "841918ce37"
+   "rev": "3c4037194e"
   }
  },
  "folder": "EtgHYidIGv42ylfo",

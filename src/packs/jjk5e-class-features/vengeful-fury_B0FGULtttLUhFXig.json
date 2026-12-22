@@ -24,7 +24,7 @@
    "Gk4aDS22a26nkhHN": {
     "_id": "Gk4aDS22a26nkhHN",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Enter or leave your fury (bonus action)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -54,7 +54,8 @@
    "activatesGroup": {
     "Gk4aDS22a26nkhHN": "fury"
    },
-   "rev": "dc350cd760"
+   "rev": "593af84f7b",
+   "automation": "automated"
   }
  },
  "folder": "vonv3wc4YmJGEBE1",

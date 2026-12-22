@@ -25,8 +25,8 @@
   "activities": {
    "MPBMWPX286C1blFz": {
     "_id": "MPBMWPX286C1blFz",
-    "type": "utility",
-    "name": "Action",
+    "type": "summon",
+    "name": "Golden Lion (1 hour)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -41,24 +41,294 @@
     },
     "range": {
      "value": "60",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+     "override": true,
+     "prompt": false
     },
     "duration": {
-     "units": "inst"
-    }
+     "value": "1",
+     "units": "hour",
+     "concentration": false,
+     "override": true
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [
+     "construct"
+    ],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "bKvUtNTKmbsw2Xrj",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Lion",
+      "types": [],
+      "uuid": "Compendium.dnd5e.monsters.Actor.hjhERRzafCiFFVLA"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
+   },
+   "d5Mi9XVER5k6Peqy": {
+    "_id": "d5Mi9XVER5k6Peqy",
+    "type": "summon",
+    "name": "Both Golden Lions (1 hour)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "hour",
+     "concentration": false,
+     "override": true
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [
+     "construct"
+    ],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "DG9bM3pJgfTYv69E",
+      "count": "2",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Lion",
+      "types": [],
+      "uuid": "Compendium.dnd5e.monsters.Actor.hjhERRzafCiFFVLA"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
+   },
+   "3iLgsN2CdyvCBBdB": {
+    "_id": "3iLgsN2CdyvCBBdB",
+    "type": "summon",
+    "name": "Marble Elephant (24 hours)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "value": "24",
+     "units": "hour",
+     "concentration": false,
+     "override": true
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [
+     "construct"
+    ],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "4SChFmMEQhTPq7p4",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Elephant",
+      "types": [],
+      "uuid": "Compendium.dnd5e.monsters.Actor.jLPhaBnMtAbB5dp1"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
+   },
+   "gPuam95CkcLqRrdJ": {
+    "_id": "gPuam95CkcLqRrdJ",
+    "type": "summon",
+    "name": "Bronze Griffon (6 hours)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "60",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "value": "6",
+     "units": "hour",
+     "concentration": false,
+     "override": true
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [
+     "construct"
+    ],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "nc4nXKJpcBtqeE8T",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Griffon",
+      "types": [],
+      "uuid": "Compendium.dnd5e.monsters.Actor.h052EIIUmRwJum65"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "5e6c1a4e47"
+   "rev": "c7f7212335",
+   "summons": {
+    "MPBMWPX286C1blFz": {
+     "name": "Lion",
+     "count": 1
+    },
+    "d5Mi9XVER5k6Peqy": {
+     "name": "Lion",
+     "count": 2
+    },
+    "3iLgsN2CdyvCBBdB": {
+     "name": "Elephant",
+     "count": 1
+    },
+    "gPuam95CkcLqRrdJ": {
+     "name": "Griffon",
+     "count": 1
+    }
+   },
+   "automation": "partial",
+   "automationNotes": "Use the figurine you have. The creature comes from the monster compendium of D&D 5e, as a construct. The lions and the elephant rest 7 days, the griffon 5."
   }
  },
  "_key": "!items!IdDpcMNtXVKZGjTB"

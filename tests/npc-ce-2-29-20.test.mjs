@@ -50,7 +50,11 @@ test("every shikigami of the compendium has its own cursed energy pool", () => {
   const docs = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-shikigami.json", import.meta.url), "utf8")).documents;
   // The Transfigured Creature base has no cursed energy (V.6: it loses supernatural abilities).
   // A Love Hand (3.25) is a construct made of its user's technique: it spends nothing on its own.
-  for (const d of docs.filter((x) => !x.flags?.jjk5e?.transfiguredBase && !x.flags?.jjk5e?.loveHand)) {
+  // The V.6 summons of 3.26 have no cursed energy in their stat blocks, except Yamata no Orochi: 48.
+  const summons = docs.filter((x) => x.flags?.jjk5e?.summonActor);
+  assert.deepEqual(summons.filter((d) => d.items.some((i) => i.flags?.jjk5e?.cePool)).map((d) => d.name), ["Yamata no Orochi Incarnate"]);
+  assert.equal(summons.find((d) => d.name === "Yamata no Orochi Incarnate").items.find((i) => i.flags.jjk5e.cePool).system.uses.max, "48");
+  for (const d of docs.filter((x) => !x.flags?.jjk5e?.transfiguredBase && !x.flags?.jjk5e?.loveHand && !x.flags?.jjk5e?.summonActor)) {
     const p = d.items.filter((i) => i.flags?.jjk5e?.cePool);
     assert.equal(p.length, 1, d.name);
     assert.ok(Number(p[0].system.uses.max) >= 4 || /@prof/.test(p[0].system.uses.max), d.name);

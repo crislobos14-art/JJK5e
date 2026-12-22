@@ -24,7 +24,7 @@
    "8MW88xtWEsUB2n0x": {
     "_id": "8MW88xtWEsUB2n0x",
     "type": "damage",
-    "name": "Special",
+    "name": "Weapon form: extra necrotic damage on a hit",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -41,7 +41,14 @@
      "units": "spec",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -69,7 +76,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1ca4e01eb0"
+   "rev": "d9b7e12821",
+   "automation": "partial",
+   "automationNotes": "The module raises the necrotic damage of the companion's Strike to 2d6. Distribute the 4 ability points and choose its size or weapon form on a personal copy."
   }
  },
  "folder": "69XiiJo14iwd80Zo",

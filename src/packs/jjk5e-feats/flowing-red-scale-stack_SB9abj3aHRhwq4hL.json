@@ -24,7 +24,7 @@
    "t5X8c1RKR66NtqAe": {
     "_id": "t5X8c1RKR66NtqAe",
     "type": "utility",
-    "name": "Bonus Action (6 CE)",
+    "name": "Bonus Action (6 CE): Flowing Red Scale: Stack",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -123,7 +123,7 @@
     "Blood Manipulation"
    ],
    "automation": "automated",
-   "rev": "9d86fdd426"
+   "rev": "190ce96856"
   }
  },
  "effects": [

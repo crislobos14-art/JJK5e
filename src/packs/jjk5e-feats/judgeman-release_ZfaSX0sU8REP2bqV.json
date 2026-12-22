@@ -24,7 +24,7 @@
    "2oLyKSVyKo9SgPup": {
     "_id": "2oLyKSVyKo9SgPup",
     "type": "utility",
-    "name": "Bonus Action (5 CE)",
+    "name": "Bonus Action (5 CE): Judgeman Release",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -117,7 +117,7 @@
    "forTechniques": [
     "Deadly Sentencing"
    ],
-   "rev": "dc4ef1bbcb",
+   "rev": "66b6b65e8c",
    "automation": "partial",
    "automationNotes": "Use the assault penalty each time the creature attacks you: it adds up. The −1 to the CE save DC of a creature that targets you with a technique without an attack roll is applied by the GM. Remove the penalties when Judgeman disappears."
   }

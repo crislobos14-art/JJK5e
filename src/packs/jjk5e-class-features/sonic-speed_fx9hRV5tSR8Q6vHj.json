@@ -24,7 +24,7 @@
    "J4cI01jJ0xf0gnFP": {
     "_id": "J4cI01jJ0xf0gnFP",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Sonic Speed",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -56,7 +56,7 @@
    },
    "bodyCost": 1,
    "bodyCategory": "dex",
-   "rev": "57dec72086",
+   "rev": "9a03b43d4d",
    "automation": "automated"
   }
  },

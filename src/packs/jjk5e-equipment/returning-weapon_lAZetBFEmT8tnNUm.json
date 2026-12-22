@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "cd78a307a5"
+   "rev": "bfdb528c64",
+   "automation": "manual",
+   "automationNotes": "Put a magical bonus of 1 on a weapon with Thrown. It returns to your hand."
   }
  },
  "_key": "!items!lAZetBFEmT8tnNUm"

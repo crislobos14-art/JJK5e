@@ -24,7 +24,7 @@
    "qeHzFKGFnqMXxdju": {
     "_id": "qeHzFKGFnqMXxdju",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Retrograde Station",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Retrograde"
    ],
-   "rev": "d7240330df"
+   "rev": "0ef0e07b76"
   }
  },
  "folder": "xdlt8ITade4Eg7u9",

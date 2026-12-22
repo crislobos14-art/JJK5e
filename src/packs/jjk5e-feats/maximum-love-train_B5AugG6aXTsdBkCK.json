@@ -24,7 +24,7 @@
    "UcxQErDZckiyqstj": {
     "_id": "UcxQErDZckiyqstj",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): DEX save, 15d6 bludgeoning",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -110,7 +110,7 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "b6c6ec41c6"
+   "rev": "5a8c17cb2e"
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",

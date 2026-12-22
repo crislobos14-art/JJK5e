@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "88272878f4"
+   "rev": "cf7730295d",
+   "automation": "manual",
+   "automationNotes": "Ignores half and three-quarters cover and the disadvantage of long range."
   }
  },
  "_key": "!items!a2B6PiPfgBADGMlj"

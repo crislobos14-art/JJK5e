@@ -18,7 +18,7 @@
   "activities": {
    "sb7OhoI9bvpaEuhF": {
     "_id": "sb7OhoI9bvpaEuhF",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon the major star (6 CE)",
     "sort": 0,
     "activation": {
@@ -35,18 +35,54 @@
      "spellSlot": false
     },
     "range": {
-     "units": "self",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
-     "value": "1",
-     "units": "hour",
-     "concentration": false,
+     "units": "perm",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "5 * @details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "L4j3sv9vyznvQjz8",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Major Star Shikigami",
+      "types": [],
+      "uuid": "Actor.wz9fSXPfwBhfnZj4"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -93,7 +129,18 @@
    "spellFrom": "feat",
    "automationNotes": "One at a time (two at 11th); killed: 1 hour before resummoning. Full turn: special pseudo-domain where minor stars move freely.",
    "automation": "automated",
-   "rev": "1cf5029d05"
+   "rev": "56078587e5",
+   "summons": {
+    "sb7OhoI9bvpaEuhF": {
+     "name": "Major Star Shikigami",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "sb7OhoI9bvpaEuhF": {
+     "limit": "1 + floor(min(@details.level, 11) / 11)"
+    }
+   }
   }
  },
  "folder": "ba0AWxHF6sBvbrZq",

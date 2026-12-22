@@ -19,7 +19,7 @@
    "g0O4BVsbYrP8wuHQ": {
     "_id": "g0O4BVsbYrP8wuHQ",
     "type": "utility",
-    "name": "Bonus Action (6 CE)",
+    "name": "Bonus Action (6 CE): Intangible",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -103,7 +103,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6ace1a198f"
+   "rev": "5201aa0e30"
   }
  },
  "folder": "sHIaW6mkEHmwduDu",

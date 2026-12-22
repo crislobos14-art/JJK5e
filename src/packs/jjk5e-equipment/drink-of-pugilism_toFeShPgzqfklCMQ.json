@@ -32,7 +32,7 @@
    "ZP5vWvnFsmNRbp2l": {
     "_id": "ZP5vWvnFsmNRbp2l",
     "type": "utility",
-    "name": "Consume",
+    "name": "Drink it (10 minutes)",
     "activation": {
      "type": "action",
      "value": 1
@@ -45,12 +45,34 @@
        "value": "1"
       }
      ]
-    }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "duration": {
+     "value": "10",
+     "units": "minute",
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "oxiqWBaqVDRkGJMc",
+      "onSave": false
+     }
+    ]
    },
    "y76LdE93QVZ74wI1": {
     "_id": "y76LdE93QVZ74wI1",
     "type": "damage",
-    "name": "Special",
+    "name": "Unarmed hit: 1d6 necrotic",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -64,10 +86,18 @@
      }
     },
     "range": {
-     "units": "spec",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -96,8 +126,33 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "033cbd595c"
+   "rev": "18b287ce72",
+   "automation": "automated",
+   "automationNotes": "Drink it and roll the 1d6 after each unarmed hit during 10 minutes."
   }
  },
- "_key": "!items!toFeShPgzqfklCMQ"
+ "_key": "!items!toFeShPgzqfklCMQ",
+ "effects": [
+  {
+   "_id": "oxiqWBaqVDRkGJMc",
+   "name": "Drink of Pugilism: unarmed strikes deal 1d6 necrotic more",
+   "img": "modules/jjk5e/icons/items/drink-of-pugilism.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 100,
+    "seconds": 600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!toFeShPgzqfklCMQ.oxiqWBaqVDRkGJMc"
+  }
+ ]
 }

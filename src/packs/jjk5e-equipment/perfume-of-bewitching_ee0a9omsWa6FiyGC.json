@@ -1,7 +1,7 @@
 {
  "_id": "ee0a9omsWa6FiyGC",
  "name": "Perfume of Bewitching",
- "type": "loot",
+ "type": "consumable",
  "img": "modules/jjk5e/icons/items/perfume-of-bewitching.svg",
  "folder": "RVpkkOiLvLva4ZNf",
  "system": {
@@ -19,14 +19,113 @@
   "quantity": 1,
   "attunement": "",
   "type": {
-   "value": "gear"
+   "value": "potion",
+   "subtype": ""
+  },
+  "uses": {
+   "max": "1",
+   "spent": 0,
+   "autoDestroy": true,
+   "recovery": []
+  },
+  "activities": {
+   "JZVAh9wN2nSCZnye": {
+    "_id": "JZVAh9wN2nSCZnye",
+    "type": "utility",
+    "name": "Apply it (1 hour)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "hour",
+     "concentration": false,
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "Ge5JGKFtZ6KCvMKG",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "212e4389fd"
+   "rev": "82a2be30ea",
+   "automation": "automated",
+   "automationNotes": "It counts only to influence a creature within 5 ft of you."
   }
  },
- "_key": "!items!ee0a9omsWa6FiyGC"
+ "_key": "!items!ee0a9omsWa6FiyGC",
+ "effects": [
+  {
+   "_id": "Ge5JGKFtZ6KCvMKG",
+   "name": "Perfume of Bewitching: advantage on Deception and Persuasion within 5 ft",
+   "img": "modules/jjk5e/icons/items/perfume-of-bewitching.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.skills.dec.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.skills.per.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!ee0a9omsWa6FiyGC.Ge5JGKFtZ6KCvMKG"
+  }
+ ]
 }

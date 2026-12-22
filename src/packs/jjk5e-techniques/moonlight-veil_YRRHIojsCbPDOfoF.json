@@ -19,7 +19,7 @@
    "ySn9I0P30nQZ2e2n": {
     "_id": "ySn9I0P30nQZ2e2n",
     "type": "utility",
-    "name": "Bonus Action (1 CE)",
+    "name": "Bonus Action (1 CE): Moonlight Veil",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -101,7 +101,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "7c44d604c1"
+   "rev": "9575a0f490"
   }
  },
  "folder": "afNhLz8cb88QgbyD",

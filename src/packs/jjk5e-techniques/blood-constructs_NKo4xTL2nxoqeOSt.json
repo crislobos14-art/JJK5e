@@ -19,7 +19,7 @@
    "wVNUhJj3IichuJs5": {
     "_id": "wVNUhJj3IichuJs5",
     "type": "utility",
-    "name": "Action (1+ CE, 1+ HP)",
+    "name": "Action (1+ CE, 1+ HP): Blood Constructs",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -104,7 +104,7 @@
    },
    "automationNotes": "Each use adds a construct to the JJK panel with HP = your level × CE spent. Untick the HP cost when you use another blood source. Blood Bags are tracked as inventory.",
    "automation": "automated",
-   "rev": "720d6f472d",
+   "rev": "85f562b2c1",
    "trackerUse": {
     "wVNUhJj3IichuJs5": {
      "tracker": "constructs",

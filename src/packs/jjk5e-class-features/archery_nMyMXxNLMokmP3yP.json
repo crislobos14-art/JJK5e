@@ -25,7 +25,8 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "b6ce573c4a"
+   "rev": "dac5ae9233",
+   "automation": "automated"
   }
  },
  "effects": [

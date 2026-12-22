@@ -24,7 +24,7 @@
    "T6X7yeGI9SaTmrzD": {
     "_id": "T6X7yeGI9SaTmrzD",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Levitation System",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -48,7 +48,7 @@
    "HNDMKo055frRbOTz": {
     "_id": "HNDMKo055frRbOTz",
     "type": "utility",
-    "name": "Extra (2 CE)",
+    "name": "Extra (2 CE): Levitation System",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -84,7 +84,7 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "16058e25f4"
+   "rev": "30b6ef4a4f"
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",

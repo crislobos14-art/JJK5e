@@ -19,7 +19,7 @@
    "g5wT5D5gGs3zfogG": {
     "_id": "g5wT5D5gGs3zfogG",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): CHA save, 10d12 radiant, Extinguished",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -251,7 +251,7 @@
    "spellFrom": "feat",
    "automationNotes": "Undead, cursed spirits and evil creatures save at disadvantage. On a hit the object/barrier is destroyed and neutralized.",
    "automation": "automated",
-   "rev": "efcf5b69c6"
+   "rev": "08f2e2e7eb"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",

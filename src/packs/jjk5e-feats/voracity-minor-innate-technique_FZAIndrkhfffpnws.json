@@ -24,7 +24,7 @@
    "4VXzppRSbxohfbta": {
     "_id": "4VXzppRSbxohfbta",
     "type": "utility",
-    "name": "Reaction (3 CE)",
+    "name": "Reaction (3 CE): Voracity (Minor Innate Technique)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -51,7 +51,7 @@
    "Chz6aCyGXfgOXoSG": {
     "_id": "Chz6aCyGXfgOXoSG",
     "type": "utility",
-    "name": "Extra (3 CE)",
+    "name": "Extra (3 CE): Voracity (Minor Innate Technique)",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -77,7 +77,7 @@
     "4VXzppRSbxohfbta": 3,
     "Chz6aCyGXfgOXoSG": 3
    },
-   "rev": "245ddd278a",
+   "rev": "47162d6e9d",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

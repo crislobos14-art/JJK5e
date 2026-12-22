@@ -24,7 +24,7 @@
    "c6shKEQ7q7E5XRk7": {
     "_id": "c6shKEQ7q7E5XRk7",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Handy Dandy",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -63,7 +63,7 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "21b0a95fb5"
+   "rev": "235536c83d"
   }
  },
  "folder": "KjinDnRWPvOPNN3Z",

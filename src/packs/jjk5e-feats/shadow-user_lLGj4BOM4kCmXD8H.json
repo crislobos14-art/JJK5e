@@ -24,7 +24,7 @@
    "kuA3cfcogTqEo5lL": {
     "_id": "kuA3cfcogTqEo5lL",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Shadow User",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -54,7 +54,7 @@
    "ciXDfDhKit2nz2JO": {
     "_id": "ciXDfDhKit2nz2JO",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Shadow User",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -78,7 +78,7 @@
    "ob4aL0vEOTKn1k5C": {
     "_id": "ob4aL0vEOTKn1k5C",
     "type": "save",
-    "name": "Reaction (1 CE)",
+    "name": "Reaction (1 CE): DEX save, prone",
     "sort": 200000,
     "activation": {
      "type": "reaction",
@@ -128,7 +128,7 @@
    "FnR02810yOmG8buU": {
     "_id": "FnR02810yOmG8buU",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Shadow User",
     "sort": 300000,
     "activation": {
      "type": "action",
@@ -173,7 +173,7 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "555a985136"
+   "rev": "94a84f4d3c"
   }
  },
  "effects": [

@@ -82,7 +82,7 @@
    "bOAgQsAIU18CM1hb": {
     "_id": "bOAgQsAIU18CM1hb",
     "type": "utility",
-    "name": "Extra (3 CE)",
+    "name": "Extra (3 CE): Fox Fire",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -118,7 +118,7 @@
     "Starlight Symphony"
    ],
    "automation": "automated",
-   "rev": "d1e2d0158c"
+   "rev": "2a4d5d104d"
   }
  },
  "folder": "W3c86qCvNyFi2g3Q",

@@ -19,7 +19,7 @@
    "OrQWkPQeSEHnEua1": {
     "_id": "OrQWkPQeSEHnEua1",
     "type": "utility",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): Imaginary Demon Brain",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -146,7 +146,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "24dcd8e6cf"
+   "rev": "cf70ec1bde"
   }
  },
  "folder": "uhouPoPESjs6aBsz",

@@ -24,7 +24,7 @@
    "4iTk2NZ3xOhqro3O": {
     "_id": "4iTk2NZ3xOhqro3O",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Instant Manifestation",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -76,7 +76,7 @@
    "forTechniques": [
     "Black Box"
    ],
-   "rev": "5dea1791a0"
+   "rev": "c49279606c"
   }
  },
  "folder": "hYJ9CtCLF0NIbhhU",

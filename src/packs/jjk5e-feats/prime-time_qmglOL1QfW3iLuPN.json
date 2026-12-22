@@ -24,7 +24,7 @@
    "BG3CqygYdRPvci25": {
     "_id": "BG3CqygYdRPvci25",
     "type": "utility",
-    "name": "Extra (3 CE)",
+    "name": "Extra (3 CE): Prime Time",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -59,7 +59,7 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "ac07c61ea8"
+   "rev": "da2b6ebdd3"
   }
  },
  "effects": [

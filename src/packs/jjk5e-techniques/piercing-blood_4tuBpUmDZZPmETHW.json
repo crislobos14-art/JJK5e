@@ -19,7 +19,7 @@
    "4LA53X4gsUOzmo1s": {
     "_id": "4LA53X4gsUOzmo1s",
     "type": "save",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): DEX save, 10d8 piercing",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -219,7 +219,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "c722446b55"
+   "rev": "f92f081d80"
   }
  },
  "folder": "WIi7n6E644owqihn",

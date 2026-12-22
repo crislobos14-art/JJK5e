@@ -30,13 +30,15 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "b637d76c57"
+   "rev": "d5a0a5a133",
+   "automation": "automated",
+   "automationNotes": "Active while the item is equipped and attuned. You breathe underwater."
   }
  },
  "effects": [
   {
    "_id": "WWglzAHfwYIImaTW",
-   "name": "Garb of the Deep Swimmer (toggle)",
+   "name": "Garb of the Deep Swimmer",
    "img": "modules/jjk5e/icons/items/garb-of-the-deep-swimmer.svg",
    "changes": [
     {
@@ -47,7 +49,7 @@
     }
    ],
    "transfer": true,
-   "disabled": true,
+   "disabled": false,
    "duration": {},
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {

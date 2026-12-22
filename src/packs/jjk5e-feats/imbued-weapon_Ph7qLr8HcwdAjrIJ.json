@@ -24,7 +24,7 @@
    "dPfNwfDDp5XEG2nu": {
     "_id": "dPfNwfDDp5XEG2nu",
     "type": "save",
-    "name": "Bonus Action",
+    "name": "Bonus Action: DEX save, 1d12 lightning",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -111,7 +111,7 @@
    ],
    "automationNotes": "Imbued Weapon bolt: 1d12 per charge (scale = charges − 1).",
    "automation": "automated",
-   "rev": "609012ed3d"
+   "rev": "d612caeb61"
   }
  },
  "folder": "84RYYPEHHy0nXTWE",

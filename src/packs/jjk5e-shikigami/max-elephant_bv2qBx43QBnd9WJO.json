@@ -117,7 +117,83 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "rJAZn5a2ZWG8QEhk": {
+      "_id": "rJAZn5a2ZWG8QEhk",
+      "type": "save",
+      "name": "After 20 ft in a line and a gore hit: 2d6 and STR save or prone",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "dLTtf6Fk348MCnCb",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "16"
+       }
+      },
+      "damage": {
+       "onSave": "full",
+       "parts": [
+        {
+         "number": 2,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -130,7 +206,26 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "dLTtf6Fk348MCnCb",
+     "name": "Prone (Max Elephant)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/trampling-charge.svg",
+     "_key": "!actors.items.effects!bv2qBx43QBnd9WJO.k8VwM5NZFh62kwVA.dLTtf6Fk348MCnCb"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -401,7 +496,7 @@
      "Xn35VsShA7TS00eT": {
       "_id": "Xn35VsShA7TS00eT",
       "type": "save",
-      "name": "",
+      "name": "Flood",
       "sort": 0,
       "activation": {
        "type": "action",
@@ -477,7 +572,13 @@
          }
         }
        ]
-      }
+      },
+      "effects": [
+       {
+        "_id": "YB9X3LYRhRVKQVvQ",
+        "onSave": false
+       }
+      ]
      }
     },
     "type": {
@@ -498,7 +599,26 @@
      ]
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "YB9X3LYRhRVKQVvQ",
+     "name": "Prone (Flood)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/flood-recharge-6.svg",
+     "_key": "!actors.items.effects!bv2qBx43QBnd9WJO.mpjTkLb9e0Brq1WK.YB9X3LYRhRVKQVvQ"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

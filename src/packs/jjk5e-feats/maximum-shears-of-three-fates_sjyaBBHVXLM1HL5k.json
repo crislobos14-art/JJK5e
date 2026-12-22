@@ -24,7 +24,7 @@
    "rRkusxhkwfhLPpLl": {
     "_id": "rRkusxhkwfhLPpLl",
     "type": "utility",
-    "name": "Action (15 CE)",
+    "name": "Action (15 CE): Severed thread of fate",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -120,7 +120,7 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "1968f76192"
+   "rev": "c3913de1ae"
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",

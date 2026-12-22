@@ -24,7 +24,7 @@
    "05BHuZDRjY7sV5HJ": {
     "_id": "05BHuZDRjY7sV5HJ",
     "type": "utility",
-    "name": "Special",
+    "name": "Special: Reverse Technique Understanding",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -108,7 +108,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1b0aec97f7",
+   "rev": "094a880d34",
    "automationNotes": "Healing pool multiplied by the CE modifier again, 30 HP per CE, one free RCT use per turn and healing by touch (target the creature). The radiant activity takes 10 HP per CE from the pool when an unarmed strike or natural weapon hits a Monstrosity, Undead or Cursed Spirit.",
    "automation": "automated",
    "ceCosts": {

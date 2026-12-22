@@ -19,7 +19,7 @@
    "SBbp4UPlSVhFiioL": {
     "_id": "SBbp4UPlSVhFiioL",
     "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "name": "Bonus Action (3 CE): Flowing Red Scale: advantages",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -119,7 +119,7 @@
     }
    },
    "automation": "automated",
-   "rev": "11da552ecb"
+   "rev": "f717eb4692"
   }
  },
  "folder": "WIi7n6E644owqihn",

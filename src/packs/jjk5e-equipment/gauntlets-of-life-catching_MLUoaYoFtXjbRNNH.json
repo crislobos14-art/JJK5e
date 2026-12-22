@@ -59,17 +59,19 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "3KnvRUUE1qcztVHV": {
     "_id": "3KnvRUUE1qcztVHV",
     "type": "damage",
-    "name": "Action (1 CE)",
+    "name": "On a hit: 2d10 necrotic",
     "sort": 0,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -78,10 +80,18 @@
      }
     },
     "range": {
-     "units": "spec",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -104,6 +114,95 @@
       }
      ]
     }
+   },
+   "fzEmzYxsJGYzreus": {
+    "_id": "fzEmzYxsJGYzreus",
+    "type": "heal",
+    "name": "Catch the life (1 CE): regain the necrotic damage dealt",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "20"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "@scaling"
+     },
+     "scaling": {}
+    }
+   },
+   "3KWd4kkKbS93EpCT": {
+    "_id": "3KWd4kkKbS93EpCT",
+    "type": "utility",
+    "name": "Catch the life (1 CE): advantage on one roll",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "7bWGYYspKropcfpn",
+      "onSave": false
+     }
+    ]
    }
   },
   "rarity": "veryRare",
@@ -113,11 +212,76 @@
   "jjk5e": {
    "grade": "1st Grade",
    "ceCosts": {
-    "3KnvRUUE1qcztVHV": 1
+    "fzEmzYxsJGYzreus": 1,
+    "3KWd4kkKbS93EpCT": 1
    },
    "fist": true,
-   "rev": "e59b8d8107"
+   "rev": "8955cac4c5",
+   "automation": "automated",
+   "automationNotes": "After a hit roll the 2d10. To heal, set the scaling to the necrotic damage dealt: it still costs 1 CE."
   }
  },
- "_key": "!items!MLUoaYoFtXjbRNNH"
+ "_key": "!items!MLUoaYoFtXjbRNNH",
+ "effects": [
+  {
+   "_id": "nSjXGpuqqEheU7fD",
+   "name": "Gauntlets of Life Catching: Constitution 20",
+   "img": "modules/jjk5e/icons/items/gauntlets-of-life-catching.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.abilities.con.value",
+     "mode": 4,
+     "value": "20",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!MLUoaYoFtXjbRNNH.nSjXGpuqqEheU7fD"
+  },
+  {
+   "_id": "7bWGYYspKropcfpn",
+   "name": "Life Catching: advantage on one roll",
+   "img": "modules/jjk5e/icons/items/gauntlets-of-life-catching.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack",
+      "isSave",
+      "isCheck",
+      "isSkill"
+     ]
+    }
+   },
+   "_key": "!items.effects!MLUoaYoFtXjbRNNH.7bWGYYspKropcfpn"
+  }
+ ]
 }

@@ -24,7 +24,7 @@
    "NkpGTrgGejeOvWax": {
     "_id": "NkpGTrgGejeOvWax",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Blood Production",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "cec38c5b47"
+   "rev": "7d0ecf1ca1"
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

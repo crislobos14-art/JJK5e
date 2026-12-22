@@ -22,7 +22,7 @@
   "damage": {
    "base": {
     "number": 1,
-    "denomination": 4,
+    "denomination": 6,
     "types": [
      "piercing"
     ]
@@ -59,17 +59,19 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "wGSE6tuNfMG5mRJ5": {
     "_id": "wGSE6tuNfMG5mRJ5",
     "type": "attack",
-    "name": "Reaction",
+    "name": "If it makes the attack miss: attack with the tanto",
     "sort": 0,
     "activation": {
-     "type": "reaction",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -98,7 +100,49 @@
      "includeBase": true,
      "parts": []
     },
-    "useConditionText": "false"
+    "useConditionText": "false",
+    "otherActivityId": "none"
+   },
+   "CFKsJsRLJxkGgtY4": {
+    "_id": "CFKsJsRLJxkGgtY4",
+    "type": "utility",
+    "name": "Reaction: add 1d6 to your AC against the attack",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "roll": {
+     "formula": "1d6",
+     "name": "AC",
+     "prompt": false,
+     "visible": true
+    }
    }
   },
   "rarity": "rare",
@@ -107,7 +151,9 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "48c20a8821"
+   "rev": "b8bdd6d464",
+   "automation": "partial",
+   "automationNotes": "Roll the reaction and compare your AC plus the 1d6 with the attack. Honorable Death is resolved at the table."
   }
  },
  "_key": "!items!ZVlLCVMlMdZnHdaD"

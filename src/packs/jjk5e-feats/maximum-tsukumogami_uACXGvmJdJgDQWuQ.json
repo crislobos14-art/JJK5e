@@ -24,7 +24,7 @@
    "FOEfL5V75e4Wv1xM": {
     "_id": "FOEfL5V75e4Wv1xM",
     "type": "utility",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): Tsukumogami",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -68,7 +68,7 @@
    "forTechniques": [
     "Tool Manipulation"
    ],
-   "rev": "a301ca6c48"
+   "rev": "c36ff88248"
   }
  },
  "folder": "U8kbD3GeDP98vXc5",

@@ -54,21 +54,126 @@
      "type": {
       "value": "melee",
       "classification": "weapon"
-     }
+     },
+     "bonus": "-@item.uses.spent"
     },
     "damage": {
      "includeBase": true,
-     "parts": []
-    }
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "-@item.uses.spent"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "otherActivityId": "none"
+   },
+   "uxmgWmXY4SPEmxgy": {
+    "_id": "uxmgWmXY4SPEmxgy",
+    "type": "utility",
+    "name": "Charged hit: magic and cursed energy off, −1 to the rope",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "itemUses",
+       "target": "",
+       "value": "1",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "10",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "o5wE5JQBKAynjKru",
+      "onSave": false
+     }
+    ]
    }
   },
-  "rarity": "veryRare"
+  "rarity": "veryRare",
+  "uses": {
+   "max": "5",
+   "spent": 0,
+   "recovery": []
+  }
  },
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "6cbc6e6d74"
+   "rev": "501ed67bf9",
+   "automation": "partial",
+   "automationNotes": "Use the charge when a charged attack hits: from then on the rope has −1 to attack and damage for each one. At −5 it burns away. The manual gives no duration: the effect lasts until the end of your turn, and the table decides what else it turns off."
   }
  },
- "_key": "!items!87bfgnJa2lFiOwjU"
+ "_key": "!items!87bfgnJa2lFiOwjU",
+ "effects": [
+  {
+   "_id": "o5wE5JQBKAynjKru",
+   "name": "Touched by the Black Rope: cursed energy off",
+   "img": "modules/jjk5e/icons/items/black-rope.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Black Rope",
+     "noCE": true
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEndSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!87bfgnJa2lFiOwjU.o5wE5JQBKAynjKru"
+  }
+ ]
 }

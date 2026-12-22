@@ -24,7 +24,7 @@
    "z8EpHsiJixPFZ0Mv": {
     "_id": "z8EpHsiJixPFZ0Mv",
     "type": "damage",
-    "name": "Special",
+    "name": "Special: psychic damage",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -104,7 +104,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "e522e77db6"
+   "rev": "59392f391b"
   }
  },
  "folder": "4cwsl1cPyRP6EWgd",

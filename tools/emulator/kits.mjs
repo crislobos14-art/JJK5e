@@ -29,6 +29,7 @@ const only = opt("technique", null), user = opt("user", "gm"), midi = !argv.incl
 
 const docs = JSON.parse(fs.readFileSync(path.join(ROOT, "data/jjk5e-techniques.json"), "utf8")).documents;
 const techniques = [...new Set(docs.map((d) => d.flags?.jjk5e?.technique).filter(Boolean))].filter((t) => !only || t === only);
+const creatures = JSON.parse(fs.readFileSync(path.join(ROOT, "data/jjk5e-shikigami.json"), "utf8")).documents;
 const rejected = [];
 process.on("unhandledRejection", (e) => rejected.push(e?.stack ?? String(e)));
 
@@ -49,6 +50,8 @@ async function play(technique, level) {
   w.foundryExtra.placeToken(actor, { x: 1000, y: 1000 });
   const enemy = addTarget(w, { name: "Enemy", hp: 90000 });
   w.foundryExtra.placeToken(enemy, { x: 1100, y: 1000, disposition: -1 });
+  // The module copies its creatures to the world on first load; the summon activities point at those actors.
+  for (const d of creatures) w.addActor(structuredClone(d));
   w.foundryExtra.openCanvas();
   w.foundryExtra.autoDialogs();
   await w.api.applyScaling(actor);

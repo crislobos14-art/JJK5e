@@ -67,12 +67,13 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "6kxfDPGM37iNUW7I": {
     "_id": "6kxfDPGM37iNUW7I",
     "type": "heal",
-    "name": "Special",
+    "name": "Reduced to 0 hit points: 2d6 temporary hit points",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -120,7 +121,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "18d593764f"
+   "rev": "6d4f19c0d2",
+   "automation": "automated",
+   "automationNotes": "Use it when a melee hit with the spear drops the target to 0."
   }
  },
  "_key": "!items!SRofjDO3VkcUAnTf"

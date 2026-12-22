@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "105751dd71"
+   "rev": "0af0057abd",
+   "automation": "manual",
+   "automationNotes": "Mark the weapon you choose as magical."
   }
  },
  "_key": "!items!5bryxK9UmOU9PGzH"

@@ -24,7 +24,7 @@
    "k1Vk3VuVDJ4dyLUC": {
     "_id": "k1Vk3VuVDJ4dyLUC",
     "type": "heal",
-    "name": "Special",
+    "name": "Special: temporary hit points",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -79,7 +79,7 @@
      "cha": 13
     }
    },
-   "rev": "7f7e2a7caa"
+   "rev": "8055ea9567"
   }
  },
  "folder": "EtgHYidIGv42ylfo",

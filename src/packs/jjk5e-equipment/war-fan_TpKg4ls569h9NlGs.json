@@ -69,7 +69,8 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$300",
-   "rev": "a942dae306"
+   "rev": "82d7e5a320",
+   "automation": "automated"
   }
  },
  "effects": [

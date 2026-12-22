@@ -19,7 +19,7 @@
    "B0ox2OBVuO4ILdAJ": {
     "_id": "B0ox2OBVuO4ILdAJ",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Ember Insects",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -102,7 +102,7 @@
    "spellFrom": "feat",
    "automationNotes": "Summons the Ember Insects Swarm (drag its actor from the compendium); it acts right after your turn.",
    "automation": "partial",
-   "rev": "b2f39455a0"
+   "rev": "ec28e77112"
   }
  },
  "folder": "Xs1qvLjpsB4bwM5D",

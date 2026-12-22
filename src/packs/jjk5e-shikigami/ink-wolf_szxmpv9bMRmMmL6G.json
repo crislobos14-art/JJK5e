@@ -1,0 +1,450 @@
+{
+ "_id": "szxmpv9bMRmMmL6G",
+ "name": "Ink Wolf",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 12,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 15,
+    "proficient": 0
+   },
+   "con": {
+    "value": 12,
+    "proficient": 0
+   },
+   "int": {
+    "value": 3,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 12,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 6,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 13
+   },
+   "hp": {
+    "value": 11,
+    "max": 11,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 40,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {},
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.25,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Ink Wolf</em> — Impasto Canvas. The manual uses the wolf for it. Statistics from the System Reference Document 5.1 (CC BY 4.0).</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "dr": {
+    "value": []
+   },
+   "ci": {
+    "value": []
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "prc": {
+    "value": 1,
+    "ability": "wis"
+   },
+   "ste": {
+    "value": 1,
+    "ability": "dex"
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "sAAbPkbEcZqbCWFn",
+   "name": "Keen Hearing and Smell",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+   "system": {
+    "description": {
+     "value": "<p>Advantage on Wisdom (Perception) checks that rely on hearing or smell.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Esoteric Art"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "ozj2HgJMxYymwyHp",
+     "name": "Keen Hearing and Smell",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.skills.prc.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+     "_key": "!actors.items.effects!szxmpv9bMRmMmL6G.sAAbPkbEcZqbCWFn.ozj2HgJMxYymwyHp"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!szxmpv9bMRmMmL6G.sAAbPkbEcZqbCWFn"
+  },
+  {
+   "_id": "ewZ3toiwRa3yEeNv",
+   "name": "Pack Tactics",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+   "system": {
+    "description": {
+     "value": "<p>Advantage on an attack against a creature if an ally that is not incapacitated is within 5 ft of it.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Esoteric Art"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "Vp4TQuriBE4A2vzY",
+     "name": "Pack Tactics",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.all",
+       "mode": 0,
+       "value": "findNearbyCount(fromUuidSync(tokenUuid).disposition, targetUuid, 5, {relative: false, includeIncapacitated: false}) - (computeDistance(tokenUuid, targetUuid) <= 5 ? 1 : 0) >= 1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+     "_key": "!actors.items.effects!szxmpv9bMRmMmL6G.ewZ3toiwRa3yEeNv.Vp4TQuriBE4A2vzY"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!szxmpv9bMRmMmL6G.ewZ3toiwRa3yEeNv"
+  },
+  {
+   "_id": "UBDGYWogzJHujQkZ",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+   "system": {
+    "description": {
+     "value": "<p>A creature that is hit makes a DC 11 Strength save or falls prone.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Esoteric Art"
+    },
+    "activities": {
+     "9r4gskGCZGG8eqPq": {
+      "_id": "9r4gskGCZGG8eqPq",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "oXVTurFsPwXBU7Fk"
+     },
+     "oXVTurFsPwXBU7Fk": {
+      "_id": "oXVTurFsPwXBU7Fk",
+      "type": "save",
+      "name": "STR save or prone",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "fSJAYsFZ5mU2KyMC",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "str"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "11"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 2,
+      "denomination": 4,
+      "bonus": "",
+      "types": [
+       "piercing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [
+    {
+     "_id": "fSJAYsFZ5mU2KyMC",
+     "name": "Prone (Ink Wolf)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+     "_key": "!actors.items.effects!szxmpv9bMRmMmL6G.UBDGYWogzJHujQkZ.fSJAYsFZ5mU2KyMC"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!szxmpv9bMRmMmL6G.UBDGYWogzJHujQkZ"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Ink Wolf",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/esoteric-art.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!szxmpv9bMRmMmL6G"
+}

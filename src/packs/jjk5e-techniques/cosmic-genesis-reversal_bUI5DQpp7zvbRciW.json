@@ -19,7 +19,7 @@
    "V9CwF0Urv5nbWupG": {
     "_id": "V9CwF0Urv5nbWupG",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Cosmic Genesis rule",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -119,7 +119,7 @@
    "reversal": true,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "12f327c929"
+   "rev": "da518a703f"
   }
  },
  "folder": "CcReversalFold01",

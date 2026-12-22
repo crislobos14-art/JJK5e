@@ -24,7 +24,7 @@
    "Ovo9aSb2P8IrfR9F": {
     "_id": "Ovo9aSb2P8IrfR9F",
     "type": "utility",
-    "name": "Reaction (4 CE)",
+    "name": "Reaction (4 CE): Chaos Theory",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -125,7 +125,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "2eb9c5966d"
+   "rev": "a98cb46f35"
   }
  },
  "folder": "sHDJB680OC5pd1by",

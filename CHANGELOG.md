@@ -1,4 +1,38 @@
 # Changelog
+## 3.26.0 - Invocaciones del manual, equipo y salvaciones según su causa
+
+### Invocaciones
+- 20 criaturas nuevas con las estadísticas del manual: Moon Dregs, Sun Dregs, Fang y Head of Orochi, Yamata no Orochi, el compañero de Shikigami User, enjambre de insectos, ooteca, Cursed Centipede, Minor y Major Star Shikigami, Kitsune, Inari, Ink Wolf, Ink Crow, Cursed Crow y las cuatro marionetas.
+- Su técnica o dote las coloca en el mapa, cobra la EM y les da tu bonificador de competencia, tus puntos de golpe y tu CD. Antes había que crear cada criatura a mano.
+- El límite de criaturas a la vez puede ser una fórmula y se comprueba antes de cobrar.
+- Tyrant Shikigami, Domineering Shikigami, Enduring Shikigami, Fang Versatility y las mejoras del compañero cambian la criatura invocada.
+
+### Shikigami de Ten Shadows
+- **Round Deer y Chimera Agito** curan a un aliado o a sí mismos. Con Midi-QOL y un enemigo seleccionado, curaban al enemigo.
+- Los rasgos que solo eran texto tienen su actividad o su efecto: derribos tras una carga, cobertura, regeneración, Lingering Hatred, Flood y Mourning Roar, entre otros.
+- Las copias que ya están en el mundo se actualizan solas una vez. Las que editaste a mano se respetan.
+
+### Salvaciones con ventaja o desventaja según su causa
+- **Prayer Beads** (asustado y hechizado), **Necklace of Adaptation**, **Restrained Body**, **Rotten Blood** y **Spiritual Nature** (envenenado): la ventaja solo cuenta contra esas condiciones.
+- **Sorcerer Killer** (15 pies) y **Sorcerer Hunter** (10 pies): ventaja contra técnicas usadas cerca.
+- **Malevolent Cursed Energy:** ventaja o desventaja según el nivel o VD de la criatura, y desventaja contra tus salvaciones si elegiste ese perjuicio.
+- **Flower Field y Bouquet:** desventaja en las demás salvaciones de la criatura hechizada.
+- **Warstaff:** se añade Foresight 2 s, con ventaja en salvaciones contra esa criatura.
+
+### Equipo, clases y razas
+- Se revisaron los 45 objetos, 56 rasgos de clase, 20 de raza y 16 trasfondos que quedaban sin clasificar. Ya no queda ninguno: cada uno indica si es automático, parcial o manual, y qué hace la mesa.
+- Reciben actividades o efectos, entre otros, Cursed Battery, Eternal Peach, Kamutoke, las figurillas, Staff of the Python, los collares, las armas con efecto al impactar y las reacciones que reducen daño.
+- **Paper Fan:** la velocidad 0 de Retribution ahora se aplica.
+
+### Nombres
+- 294 actividades que se llamaban solo «Action», «Special» o «Reaction (2 CE)» dicen qué hacen: «Action (4 CE): DEX save, 6d8 cold, restrained». El coste sigue en el nombre y las de técnica están traducidas.
+
+### Al actualizar
+- Los mundos que ya usaban el módulo reciben las criaturas nuevas y los rasgos corregidos la primera vez que entra el DJ. Tablas y macros no se tocan.
+- Cursed Battery y Perfume of Bewitching cambian de tipo de objeto. Quien ya los tenga debe volver a añadirlos desde el compendio.
+
+### Pendiente de comprobar en Foundry
+- Todo se probó en el emulador, no en una mesa. Falta ver en vivo la colocación de las invocaciones por un jugador sin permisos, la curación de Round Deer con Midi-QOL y las salvaciones con ventaja en su ventana.
 ## 3.25.3 - RCT y dotes según el manual
 
 Lectura de las 397 dotes y de los rasgos de RCT contra V.6 y Creeps and Curses, y uso de cada actividad en el emulador.

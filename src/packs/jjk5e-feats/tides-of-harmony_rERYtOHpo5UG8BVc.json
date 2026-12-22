@@ -48,7 +48,7 @@
    "R5VRdUUoutV0TRTV": {
     "_id": "R5VRdUUoutV0TRTV",
     "type": "utility",
-    "name": "Reaction (2 CE)",
+    "name": "Reaction (2 CE): Tides of Harmony",
     "sort": 100000,
     "activation": {
      "type": "reaction",
@@ -150,7 +150,7 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "b0b01763de"
+   "rev": "ccc3a8f8b5"
   }
  },
  "folder": "pzOq88uXswZY9vPv",

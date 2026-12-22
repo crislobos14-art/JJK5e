@@ -18,12 +18,12 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 343 | 0 | 157 | 1 | 4 | 0 | 81 | 68 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 120 | 0 | 59 | 2 | 63 | 143 | 10 | 31 % automatizado, 47 % con ayuda |
-| Rasgos de clase | 142 | 49 | 5 | 9 | 0 | 4 | 56 | 19 | 44 % automatizado, 51 % con ayuda |
-| Equipo | 150 | 7 | 52 | 3 | 0 | 0 | 45 | 43 | 55 % automatizado, 58 % con ayuda |
-| Orígenes | 48 | 8 | 0 | 1 | 0 | 4 | 20 | 15 | 24 % automatizado, 27 % con ayuda |
-| Trasfondos | 22 | 0 | 0 | 0 | 0 | 1 | 16 | 5 | 0 % automatizado, 0 % con ayuda |
+| Técnicas innatas | 586 | 341 | 0 | 159 | 1 | 4 | 0 | 81 | 68 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 124 | 0 | 57 | 2 | 61 | 143 | 10 | 32 % automatizado, 47 % con ayuda |
+| Rasgos de clase | 142 | 100 | 0 | 19 | 0 | 4 | 0 | 19 | 81 % automatizado, 97 % con ayuda |
+| Equipo | 150 | 48 | 35 | 24 | 0 | 15 | 1 | 27 | 67 % automatizado, 87 % con ayuda |
+| Orígenes | 48 | 27 | 0 | 2 | 0 | 4 | 0 | 15 | 82 % automatizado, 88 % con ayuda |
+| Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
 ## Por técnica innata
 
@@ -33,13 +33,13 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 |---|---|---|---|---|---|---|---|---|---|
 | Antigravity System | 6 | 16 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
 | Auspicious Beast Summon | 6 | 12 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
-| Black Bird Manipulation | 6 | 12 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
+| Black Bird Manipulation | 6 | 13 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 10 | 2 | 5 | 0 | 0 | 2 | 1 | 1 |
 | Blazing Courage | 7 | 19 | 3 | 4 | 0 | 0 | 2 | 1 | 1 |
 | Blood Manipulation | 7 | 18 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Body Manipulation | 4 | 2 | 0 | 2 | 2 | 0 | 1 | 0 | 0 |
 | Boogie Woogie | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Centipede Shroud | 6 | 11 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Centipede Shroud | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Clone | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Comedian | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
 | Construction | 6 | 11 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
@@ -57,17 +57,17 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Disaster Storms | 7 | 11 | 6 | 1 | 0 | 0 | 2 | 1 | 1 |
 | Disaster Tides | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Verdure | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Disaster Vermin | 6 | 7 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
+| Disaster Vermin | 6 | 7 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Divergent Fist | 5 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Dragon Vein | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Earth Manipulation | 8 | 21 | 8 | 0 | 0 | 0 | 3 | 0 | 1 |
 | Eight Heads | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
-| Esoteric Art | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
+| Esoteric Art | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Explosive Flesh | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 0 | 6 | 0 | 0 | 1 | 1 | 1 |
 | Fate | 6 | 9 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
-| G Warstaff | 6 | 12 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
+| G Warstaff | 6 | 14 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
 | Golden Hour | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Hair Manipulation | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Heart Catch | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
@@ -80,7 +80,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Love Rendezvous | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Miracle | 7 | 10 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
-| Moon Dregs | 7 | 10 | 5 | 1 | 1 | 0 | 2 | 0 | 1 |
+| Moon Dregs | 7 | 10 | 4 | 2 | 1 | 0 | 2 | 0 | 1 |
 | Mythical Beast Amber | 6 | 20 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -125,7 +125,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Blood Manipulation**: Blood Techniques (parcial), Domain Expansion: Bloodbath (parcial).
 - **Body Manipulation**: Brain Manipulation (parcial), Graverobber (parcial), Immortality (manual), Skill Theft (manual).
 - **Boogie Woogie**: Boogie (parcial).
-- **Centipede Shroud**: Earthquake (parcial), Insect Storage (parcial).
+- **Centipede Shroud**: Cursed Centipede (parcial), Earthquake (parcial), Insect Storage (parcial).
 - **Clone**: Four is a Party (parcial).
 - **Construction**: Construct (parcial), Domain Expansion: Threefold Affliction (parcial), Insectoid Armor (parcial).
 - **Contractual Recreation**: Contractual Control (parcial).
@@ -140,8 +140,9 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Disaster Storms**: Sunshine (parcial).
 - **Disaster Tides**: Dehydration (parcial).
 - **Disaster Verdure**: Flower Field (parcial).
-- **Disaster Vermin**: Almighty Swarm (parcial), Stillbirth Colony (parcial), Vermin of Disaster (parcial).
+- **Disaster Vermin**: Almighty Swarm (parcial), Stillbirth Colony (parcial).
 - **Eight Heads**: Fangs of Orochi (parcial).
+- **Esoteric Art**: Sgraffito (parcial).
 - **Explosive Flesh**: Faster Throws (parcial), Living Bomb (parcial).
 - **Faceless God**: Domain Expansion: Theia Mania (parcial), Face of Wisdom (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
 - **Fate**: Cursed Eyes of Fate (parcial), Karmic Entanglement (parcial), Strong Destiny (parcial).
@@ -153,7 +154,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Love Rendezvous**: Gravity (parcial), Love Rendezvous (parcial).
 - **Miracle**: Domain Expansion: Luck of the Draw (parcial), Fated for Fortune (parcial).
 - **Missile Fist**: Leg Aegis (parcial), Maximum: Brutal Bombardment (parcial).
-- **Moon Dregs**: Cleansing of Purity (manual), Lunar Jellyfish (parcial).
+- **Moon Dregs**: Cleansing of Purity (manual), Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
 - **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Electric Energy (parcial), Lightning Body (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
 - **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
 - **Pain Killer**: Pain Breaker (parcial), Pain Killer (parcial).

@@ -19,7 +19,7 @@
    "hHZRC41mn5brBCkQ": {
     "_id": "hHZRC41mn5brBCkQ",
     "type": "save",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): DEX save, Immobilized",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -210,7 +210,7 @@
    "spellFrom": "feat",
    "automationNotes": "Item uses = eye HP (⅓ max HP; ½ at 11th). Eyes lose 1 per point a target beats your DC by; regain 1 at your turn start.",
    "automation": "automated",
-   "rev": "2e576e3861"
+   "rev": "7c71ac0670"
   }
  },
  "effects": [

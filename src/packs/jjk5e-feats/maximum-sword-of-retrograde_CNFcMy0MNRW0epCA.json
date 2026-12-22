@@ -24,7 +24,7 @@
    "ituThRVwnzec0iui": {
     "_id": "ituThRVwnzec0iui",
     "type": "save",
-    "name": "Special",
+    "name": "Special: CON save, stunned",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -83,7 +83,7 @@
    "forTechniques": [
     "Retrograde"
    ],
-   "rev": "4c23feeaad"
+   "rev": "456142a799"
   }
  },
  "effects": [

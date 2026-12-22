@@ -24,7 +24,7 @@
    "zfcCJEgwCu4K3hYx": {
     "_id": "zfcCJEgwCu4K3hYx",
     "type": "save",
-    "name": "Special",
+    "name": "Special: STR save, bludgeoning damage",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -185,7 +185,7 @@
      ]
     ]
    },
-   "rev": "9ec6af68bb"
+   "rev": "bc3ff4801b"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

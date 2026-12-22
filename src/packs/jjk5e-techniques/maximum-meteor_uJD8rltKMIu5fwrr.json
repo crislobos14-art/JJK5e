@@ -19,7 +19,7 @@
    "455HEYu0KXZmQGyn": {
     "_id": "455HEYu0KXZmQGyn",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): DEX save, 10d4 bludgeoning, 10d6 fire, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -200,7 +200,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "0334afc7b8"
+   "rev": "d140d53100"
   }
  },
  "effects": [

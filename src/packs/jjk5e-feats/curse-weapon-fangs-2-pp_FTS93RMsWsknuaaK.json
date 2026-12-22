@@ -24,7 +24,7 @@
    "zzIU25oDtaB1Ikmh": {
     "_id": "zzIU25oDtaB1Ikmh",
     "type": "save",
-    "name": "Special",
+    "name": "Special: STR save, prone",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -81,7 +81,7 @@
      ]
     ]
    },
-   "rev": "aaf9902a9c"
+   "rev": "a5cdef088a"
   }
  },
  "effects": [

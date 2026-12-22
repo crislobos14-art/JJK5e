@@ -24,7 +24,7 @@
    "LmttiJzj4t54PglX": {
     "_id": "LmttiJzj4t54PglX",
     "type": "save",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): DEX save, Pulled into the ring",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -102,7 +102,7 @@
     "Cursed Cannon"
    ],
    "automation": "automated",
-   "rev": "37d045acb8"
+   "rev": "2c6824cdcd"
   }
  },
  "folder": "21KhImE6dWZGP2gJ",

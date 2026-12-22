@@ -65,12 +65,13 @@
       "_id": "hTGzL7nU2CZDypYD",
       "onSave": false
      }
-    ]
+    ],
+    "otherActivityId": "none"
    },
    "KpEsS6pFzLtrUP0Q": {
     "_id": "KpEsS6pFzLtrUP0Q",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Extend the chain: +60 ft (one end covered)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -98,7 +99,9 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "889142d5e2"
+   "rev": "cc70eafdac",
+   "automation": "partial",
+   "automationNotes": "The attack restrains on a hit. The 60 ft of range and the light weapon on its end are applied at the table."
   }
  },
  "_key": "!items!xU1jrMwhLHpr7RpQ",

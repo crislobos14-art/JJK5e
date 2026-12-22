@@ -24,7 +24,7 @@
    "Ace4lJ3fTqUVE65i": {
     "_id": "Ace4lJ3fTqUVE65i",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Leisure Time",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -80,7 +80,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "91cc131365"
+   "rev": "b92754a68a"
   }
  },
  "folder": "sHDJB680OC5pd1by",

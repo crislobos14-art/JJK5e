@@ -24,7 +24,7 @@
    "onP8BwiFSEOWGej5": {
     "_id": "onP8BwiFSEOWGej5",
     "type": "utility",
-    "name": "Reaction (1 CE)",
+    "name": "Reaction (1 CE): Kinetic Absorption",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -67,7 +67,7 @@
    "forTechniques": [
     "Fa Jin"
    ],
-   "rev": "0023cb0822",
+   "rev": "53a86365c0",
    "damageReaction": {
     "activity": "onP8BwiFSEOWGej5",
     "formula": "@jjk.cescore",

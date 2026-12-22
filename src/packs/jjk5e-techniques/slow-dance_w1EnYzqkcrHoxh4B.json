@@ -24,7 +24,7 @@
    "bBXvb2CNLAATvN2K": {
     "_id": "bBXvb2CNLAATvN2K",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): stunned",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -63,7 +63,7 @@
    "lqWqzltvC3KT6ja3": {
     "_id": "lqWqzltvC3KT6ja3",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): stunned",
     "sort": 0,
     "img": null,
     "activation": {
@@ -107,7 +107,7 @@
    "yRbeconVovNYASXp": {
     "_id": "yRbeconVovNYASXp",
     "type": "utility",
-    "name": "Reaction (2 CE)",
+    "name": "Reaction (2 CE): stunned",
     "sort": 0,
     "img": null,
     "activation": {
@@ -175,7 +175,7 @@
    },
    "automationNotes": "Targets: yourself and two other creatures or objects.",
    "automation": "automated",
-   "rev": "c4f0f3267f"
+   "rev": "ee5d205e0a"
   }
  },
  "effects": [

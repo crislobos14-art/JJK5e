@@ -59,12 +59,13 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "As7lZm9lkMf5mjZy": {
     "_id": "As7lZm9lkMf5mjZy",
-    "type": "save",
-    "name": "Bonus Action (2 CE)",
+    "type": "utility",
+    "name": "Coat the blade (2 CE, 1 minute)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -78,14 +79,64 @@
      }
     },
     "range": {
-     "units": "spec",
+     "units": "self",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "MENYSDJEccpyRETD",
+      "onSave": false
+     }
+    ]
+   },
+   "qLLnSC6zZF29Tgg5": {
+    "_id": "qLLnSC6zZF29Tgg5",
+    "type": "save",
+    "name": "On a hit with the coated blade: CON save or 2d8 poison and poisoned",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "save": {
      "ability": [
@@ -110,9 +161,7 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
     },
@@ -133,7 +182,9 @@
    "ceCosts": {
     "As7lZm9lkMf5mjZy": 2
    },
-   "rev": "f3e12407ae"
+   "rev": "84dc704452",
+   "automation": "automated",
+   "automationNotes": "Coat the blade first. On the next hit use the save: the coating ends with that hit."
   }
  },
  "effects": [
@@ -148,8 +199,8 @@
    "transfer": false,
    "disabled": false,
    "duration": {
-    "seconds": 60,
-    "rounds": 10
+    "rounds": 10,
+    "seconds": 60
    },
    "description": "",
    "flags": {
@@ -158,6 +209,32 @@
     }
    },
    "_key": "!items.effects!ub6suT6xgSVxYInl.F7oIJTtwXK923DO0"
+  },
+  {
+   "_id": "MENYSDJEccpyRETD",
+   "name": "Poisoned blade (Cursed Soaked Kukri)",
+   "img": "modules/jjk5e/icons/items/cursed-soaked-kukri.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Hit"
+     ]
+    }
+   },
+   "_key": "!items.effects!ub6suT6xgSVxYInl.MENYSDJEccpyRETD"
   }
  ],
  "_key": "!items!ub6suT6xgSVxYInl"

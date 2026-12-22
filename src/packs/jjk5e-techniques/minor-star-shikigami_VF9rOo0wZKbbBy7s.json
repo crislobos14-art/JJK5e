@@ -18,7 +18,7 @@
   "activities": {
    "JhTld6NhLQKLlaBT": {
     "_id": "JhTld6NhLQKLlaBT",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon minor stars (1 CE each, up to prof)",
     "sort": 0,
     "activation": {
@@ -41,16 +41,49 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "units": "inst",
      "override": true
     },
-    "effects": []
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "@details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "vvkNMcipqXewyLkb",
+      "count": "@scaling",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Minor Star Shikigami",
+      "types": [],
+      "uuid": "Actor.MLiNPp6tVHmJLSfd"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "uqiZgJakMBLg5EPq": {
     "_id": "uqiZgJakMBLg5EPq",
@@ -149,9 +182,19 @@
    "technique": "Star Dictator",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Command all with a bonus action; otherwise they Dodge. Max prof minor stars (3 × prof at 11th).",
+   "automationNotes": "Choose how many to summon: 1 CE each, up to your proficiency bonus at once. No more than your proficiency bonus can be out (three times that from 11th level). Command all with a bonus action; otherwise they Dodge.",
    "automation": "automated",
-   "rev": "d4e9994e21"
+   "rev": "589ddb412e",
+   "summons": {
+    "JhTld6NhLQKLlaBT": {
+     "name": "Minor Star Shikigami"
+    }
+   },
+   "summonRules": {
+    "JhTld6NhLQKLlaBT": {
+     "limit": "@prof * (1 + 2 * floor(min(@details.level, 11) / 11))"
+    }
+   }
   }
  },
  "effects": [

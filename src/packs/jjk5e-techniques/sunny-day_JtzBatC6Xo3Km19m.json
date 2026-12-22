@@ -24,7 +24,7 @@
    "OM31HL66a1JtFZY2": {
     "_id": "OM31HL66a1JtFZY2",
     "type": "utility",
-    "name": "Action (6+ CE)",
+    "name": "Action (6+ CE): Sunny Day",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -151,7 +151,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "02ccfafbb8",
+   "rev": "b8c5053973",
    "blockedBy": {
     "names": [
      "Storm Creation (caster)"

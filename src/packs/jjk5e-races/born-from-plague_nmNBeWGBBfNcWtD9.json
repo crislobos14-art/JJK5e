@@ -24,7 +24,7 @@
    "02XXGRek1bjbL9mL": {
     "_id": "02XXGRek1bjbL9mL",
     "type": "damage",
-    "name": "Special",
+    "name": "Unarmed hit: 1d4 poison",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,10 +38,18 @@
      }
     },
     "range": {
-     "units": "spec",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -69,9 +77,49 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "ca4d6de7fa"
+   "rev": "7a498ad353",
+   "automation": "automated"
   }
  },
  "folder": "MrUJYYzCm8S5kHBr",
- "_key": "!items!nmNBeWGBBfNcWtD9"
+ "_key": "!items!nmNBeWGBBfNcWtD9",
+ "effects": [
+  {
+   "_id": "uWym7EsTxiXZ4WrT",
+   "name": "Born from Plague",
+   "img": "modules/jjk5e/icons/trait-race.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "poison",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "poisoned",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "diseased",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!nmNBeWGBBfNcWtD9.uWym7EsTxiXZ4WrT"
+  }
+ ]
 }

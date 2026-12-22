@@ -1,0 +1,1358 @@
+{
+ "_id": "dC4c5ohophg9kFt5",
+ "name": "Modern Metal Puppet",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 15,
+    "proficient": 1
+   },
+   "dex": {
+    "value": 13,
+    "proficient": 1
+   },
+   "con": {
+    "value": 14,
+    "proficient": 1
+   },
+   "int": {
+    "value": 10,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 10,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 10,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "default",
+    "flat": null
+   },
+   "hp": {
+    "value": 1,
+    "max": 1,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 30,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {},
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.25,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "construct",
+    "subtype": "",
+    "swarm": "",
+    "custom": ""
+   },
+   "biography": {
+    "value": "<p><em>Modern Metal Puppet</em> — Puppet Manipulation. Hit dice: one d10 per level of its user (modern metal). Distribute points equal to your CE modifier among Strength, Dexterity and Constitution, then enable the traits it has. Use Customize Shikigami to keep a personal copy. The manual gives the hit dice but not the total: the module uses the average of each die plus Constitution.</p>"
+   }
+  },
+  "traits": {
+   "size": "med",
+   "dr": {
+    "value": []
+   },
+   "ci": {
+    "value": [
+     "charmed",
+     "poisoned"
+    ]
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "cbBx5RXC7C79a6CX",
+   "name": "Puppet",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>It can only take an action if you command it with your bonus action, and a reaction only with yours. It takes bonus actions on its own. You can see, hear and speak through it. It uses your proficiency bonus and your mental scores.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.cbBx5RXC7C79a6CX"
+  },
+  {
+   "_id": "XzBhWcbLArTnxMsV",
+   "name": "Enhanced Defense (Minor)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Armor Class 10 + Dexterity modifier + your CE modifier.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "9uNHfKSS4h6u8PEd",
+     "name": "Enhanced Defense",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.ac.bonus",
+       "mode": 2,
+       "value": "+@flags.jjk5e.summonerCEMod",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.XzBhWcbLArTnxMsV.9uNHfKSS4h6u8PEd"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.XzBhWcbLArTnxMsV"
+  },
+  {
+   "_id": "xJoG7rWPKtF4HCZ7",
+   "name": "Basic Weapon Training (Minor)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Proficiency with simple weapons and shields.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "QwJhTkSxhh8LwS4v",
+     "name": "Basic Weapon Training",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.traits.weaponProf.value",
+       "mode": 2,
+       "value": "sim",
+       "priority": 20
+      },
+      {
+       "key": "system.traits.armorProf.value",
+       "mode": 2,
+       "value": "shl",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.xJoG7rWPKtF4HCZ7.QwJhTkSxhh8LwS4v"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.xJoG7rWPKtF4HCZ7"
+  },
+  {
+   "_id": "sLFymvSUSrPEVicF",
+   "name": "Faster Movement (Minor)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>+10 ft of walking speed.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "bsf7K3jUxdXdqnD9",
+     "name": "Faster Movement",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.movement.walk",
+       "mode": 2,
+       "value": "10",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.sLFymvSUSrPEVicF.bsf7K3jUxdXdqnD9"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.sLFymvSUSrPEVicF"
+  },
+  {
+   "_id": "5oUv6JxB7f5xEZFx",
+   "name": "Heightened Senses (Minor)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>60 ft of darkvision and advantage on Perception checks against living things.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "mBbuHTs2UMmZMjMg",
+     "name": "Heightened Senses",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.senses.ranges.darkvision",
+       "mode": 4,
+       "value": "60",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.5oUv6JxB7f5xEZFx.mBbuHTs2UMmZMjMg"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.5oUv6JxB7f5xEZFx"
+  },
+  {
+   "_id": "tRNFP73hYBTX4v9H",
+   "name": "Improved Reach (Lesser)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>+5 ft of melee reach.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.tRNFP73hYBTX4v9H"
+  },
+  {
+   "_id": "MpVEcmrQFRyEn9eX",
+   "name": "Advanced Weapon Training (Lesser)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Proficiency with martial weapons.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "fR3qLuN6V9UP3iMy",
+     "name": "Advanced Weapon Training",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.traits.weaponProf.value",
+       "mode": 2,
+       "value": "mar",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.MpVEcmrQFRyEn9eX.fR3qLuN6V9UP3iMy"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.MpVEcmrQFRyEn9eX"
+  },
+  {
+   "_id": "7EiHEhefkjCrjbob",
+   "name": "Hardened Shell (Lesser)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Resistance to nonmagical bludgeoning, slashing or piercing damage.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "cvTnARfajdWN76Py",
+     "name": "Hardened Shell",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.traits.dr.value",
+       "mode": 2,
+       "value": "bludgeoning",
+       "priority": 20
+      },
+      {
+       "key": "system.traits.dr.value",
+       "mode": 2,
+       "value": "piercing",
+       "priority": 20
+      },
+      {
+       "key": "system.traits.dr.value",
+       "mode": 2,
+       "value": "slashing",
+       "priority": 20
+      },
+      {
+       "key": "system.traits.dr.bypasses",
+       "mode": 2,
+       "value": "mgc",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.7EiHEhefkjCrjbob.cvTnARfajdWN76Py"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.7EiHEhefkjCrjbob"
+  },
+  {
+   "_id": "Lmw4q3wZ2EfC6kgq",
+   "name": "Deflect Missiles (Lesser)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>As a reaction it reduces the damage of a projectile by 1d12 + your level. Use Deflect Missiles from Ultimate Mechamaru on the sheet of its user.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.Lmw4q3wZ2EfC6kgq"
+  },
+  {
+   "_id": "YQy6ucJWfdKRUp5N",
+   "name": "Minor Magic (Lesser)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>One cantrip and one 1st-level wizard spell (no healing), with your CE modifier. Add the spells to this sheet.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.YQy6ucJWfdKRUp5N"
+  },
+  {
+   "_id": "nQb3W8YKtCaqi6VZ",
+   "name": "Colossus (Advanced)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>It becomes Large, as with enlarge: advantage on Strength checks and saves and 1d4 more damage with its weapons.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "ppAPpssWzpqZZCRp",
+     "name": "Colossus",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.traits.size",
+       "mode": 5,
+       "value": "lg",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.str.check.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.str.save.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      },
+      {
+       "key": "system.bonuses.mwak.damage",
+       "mode": 2,
+       "value": "+1d4",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.nQb3W8YKtCaqi6VZ.ppAPpssWzpqZZCRp"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.nQb3W8YKtCaqi6VZ"
+  },
+  {
+   "_id": "WAwA5wUbLq4qvcGd",
+   "name": "Flying Behemoth (Advanced)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>A flying speed equal to its speed.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "mMaczHDrrXm9g3pY",
+     "name": "Flying Behemoth",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.movement.fly",
+       "mode": 4,
+       "value": "@attributes.movement.walk",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.WAwA5wUbLq4qvcGd.mMaczHDrrXm9g3pY"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.WAwA5wUbLq4qvcGd"
+  },
+  {
+   "_id": "vVn6xyvZ7tki9BGL",
+   "name": "Major Magic (Advanced)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>One cantrip and one spell of 1st, 2nd and 3rd level from the wizard list (no healing), each once per long rest. Add the spells to this sheet.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.vVn6xyvZ7tki9BGL"
+  },
+  {
+   "_id": "qBrkDDuxKb2cPpCo",
+   "name": "Armor Training (Advanced)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Proficiency with all armor.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "93Z69HzWPo6DL24Q",
+     "name": "Armor Training",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.traits.armorProf.value",
+       "mode": 2,
+       "value": "lgt",
+       "priority": 20
+      },
+      {
+       "key": "system.traits.armorProf.value",
+       "mode": 2,
+       "value": "med",
+       "priority": 20
+      },
+      {
+       "key": "system.traits.armorProf.value",
+       "mode": 2,
+       "value": "hvy",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.qBrkDDuxKb2cPpCo.93Z69HzWPo6DL24Q"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.qBrkDDuxKb2cPpCo"
+  },
+  {
+   "_id": "eZWD2DGEGf9Kiapi",
+   "name": "Mech (Absolute)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>It becomes Gargantuan and its hit dice are d12. You control it from inside, under full cover. Raise its hit points by hand.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "6fxdcP6P2DcJb3BY",
+     "name": "Mech",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.traits.size",
+       "mode": 5,
+       "value": "grg",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+     "_key": "!actors.items.effects!dC4c5ohophg9kFt5.eZWD2DGEGf9Kiapi.6fxdcP6P2DcJb3BY"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.eZWD2DGEGf9Kiapi"
+  },
+  {
+   "_id": "gNtyhcTWWY39Ks7A",
+   "name": "Energy Cannon (Absolute)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>20d6 necrotic damage for 6 cursed energy, recharge 5–6. Use Energy Cannon from Ultimate Mechamaru on the sheet of its user.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.gNtyhcTWWY39Ks7A"
+  },
+  {
+   "_id": "2UQSsej8tNrGzp9o",
+   "name": "Energy Volley (Absolute)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Five orbs of 6d6 necrotic damage for 4 cursed energy, recharge 5–6. Use Energy Volley from Ultimate Mechamaru on the sheet of its user.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.2UQSsej8tNrGzp9o"
+  },
+  {
+   "_id": "UZDtYMWpqsHWVVxa",
+   "name": "Unarmed Strike",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p></p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {
+     "pJaRtL8kRnnU2qjx": {
+      "_id": "pJaRtL8kRnnU2qjx",
+      "type": "attack",
+      "name": "Unarmed Strike",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 1,
+      "denomination": 6,
+      "bonus": "",
+      "types": [
+       "bludgeoning"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.UZDtYMWpqsHWVVxa"
+  },
+  {
+   "_id": "Y6cp6crQfTeQTnP2",
+   "name": "Stronger Strikes (Minor)",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Replaces its unarmed strike: piercing, slashing or bludgeoning, overcomes resistance. It can use Dexterity.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {
+     "cGiuPrwMHLmq5s33": {
+      "_id": "cGiuPrwMHLmq5s33",
+      "type": "attack",
+      "name": "Stronger Strikes (Minor)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 1,
+      "denomination": 8,
+      "bonus": "",
+      "types": [
+       "bludgeoning",
+       "piercing",
+       "slashing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [
+     "mgc",
+     "fin"
+    ],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.Y6cp6crQfTeQTnP2"
+  },
+  {
+   "_id": "SeXMB85mpfjmh33d",
+   "name": "High Caliber Striker (Advanced)",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+   "system": {
+    "description": {
+     "value": "<p>Replaces its unarmed strike: piercing, slashing or bludgeoning. It can use Dexterity.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Puppet Manipulation"
+    },
+    "activities": {
+     "ZQiQKJHZ8WmETpeZ": {
+      "_id": "ZQiQKJHZ8WmETpeZ",
+      "type": "attack",
+      "name": "High Caliber Striker (Advanced)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 2,
+      "denomination": 8,
+      "bonus": "",
+      "types": [
+       "bludgeoning",
+       "piercing",
+       "slashing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [
+     "mgc",
+     "fin"
+    ],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!dC4c5ohophg9kFt5.SeXMB85mpfjmh33d"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Modern Metal Puppet",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/puppet-manipulation.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true,
+   "puppetDie": 10,
+   "copyMental": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!dC4c5ohophg9kFt5"
+}

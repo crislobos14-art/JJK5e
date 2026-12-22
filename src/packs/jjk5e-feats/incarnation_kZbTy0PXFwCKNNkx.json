@@ -23,8 +23,8 @@
   "activities": {
    "2VWUpsb1r3TIwJ5X": {
     "_id": "2VWUpsb1r3TIwJ5X",
-    "type": "utility",
-    "name": "Action (3 CE): summon the Head",
+    "type": "summon",
+    "name": "Summon the Head of Orochi (3 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -39,12 +39,53 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "10",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "override": true,
+     "prompt": false
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "3 * @prof",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "ugwUeYzQiepEerRc",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Head of Orochi",
+      "types": [],
+      "uuid": "Actor.wCbhQjErQve7z8XR"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "5aoV1hPsSMn0KUGt": {
     "_id": "5aoV1hPsSMn0KUGt",
@@ -81,6 +122,76 @@
      "override": true
     },
     "effects": []
+   },
+   "zAd6coUHBFjED9x5": {
+    "_id": "zAd6coUHBFjED9x5",
+    "type": "summon",
+    "name": "Incarnate Yamata no Orochi (full turn, eight heads)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "Full-turn action (Action + Bonus Action + Movement), with the eight heads",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "10",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "20 * @prof",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "EvQcXyH5EP5jF34P",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Yamata no Orochi Incarnate",
+      "types": [],
+      "uuid": "Actor.6SiXz9VB3w9vhNSP"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "prerequisites": {
@@ -103,8 +214,25 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "automation": "automated",
-   "rev": "dfcd5ff212"
+   "automation": "partial",
+   "rev": "19773146c7",
+   "summons": {
+    "2VWUpsb1r3TIwJ5X": {
+     "name": "Head of Orochi",
+     "count": 1
+    },
+    "zAd6coUHBFjED9x5": {
+     "name": "Yamata no Orochi Incarnate",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "2VWUpsb1r3TIwJ5X": {},
+    "zAd6coUHBFjED9x5": {
+     "unique": true
+    }
+   },
+   "automationNotes": "The first Head appears for free when Sacrifice kills a humanoid: use the summon and recover the 3 CE. Each Head replaces one of your Fangs. Yamata no Orochi keeps its own proficiency bonus and is berserk: you command it with a DC 20 Cursed Energy check."
   }
  },
  "folder": "ScNBVqds1jNrXfTg",

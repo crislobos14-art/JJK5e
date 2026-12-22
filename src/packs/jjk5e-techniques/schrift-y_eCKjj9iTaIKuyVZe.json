@@ -24,7 +24,7 @@
    "jaLUqT7JrFbjYlre": {
     "_id": "jaLUqT7JrFbjYlre",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Schrift Y",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -83,7 +83,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "36c8e1e97e"
+   "rev": "39cb076d5c"
   }
  },
  "folder": "sHDJB680OC5pd1by",

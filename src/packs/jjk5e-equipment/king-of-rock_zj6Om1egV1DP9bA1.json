@@ -26,7 +26,7 @@
    "XQUOxF4HKVhoEwDE": {
     "_id": "XQUOxF4HKVhoEwDE",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Play it: +3 Performance for 1 hour (1 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -40,14 +40,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "hour",
-     "concentration": false
-    }
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "uUJQntZZuwAtNBy8",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -57,8 +70,76 @@
    "ceCosts": {
     "XQUOxF4HKVhoEwDE": 1
    },
-   "rev": "9edd896e1a"
+   "rev": "da0cf09990",
+   "automation": "automated",
+   "automationNotes": "Enable the second effect if your innate technique relates to music."
   }
  },
- "_key": "!items!zj6Om1egV1DP9bA1"
+ "_key": "!items!zj6Om1egV1DP9bA1",
+ "effects": [
+  {
+   "_id": "uUJQntZZuwAtNBy8",
+   "name": "King of Rock: +3 to Performance",
+   "img": "modules/jjk5e/icons/items/king-of-rock.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.skills.prf.bonuses.check",
+     "mode": 2,
+     "value": "+3",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!zj6Om1egV1DP9bA1.uUJQntZZuwAtNBy8"
+  },
+  {
+   "_id": "VPavrMhdBgHCDD3s",
+   "name": "King of Rock: +2 to CE attacks and save DC (musical technique)",
+   "img": "modules/jjk5e/icons/items/king-of-rock.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.spell.dc",
+     "mode": 2,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!zj6Om1egV1DP9bA1.VPavrMhdBgHCDD3s"
+  }
+ ]
 }

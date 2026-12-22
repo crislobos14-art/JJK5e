@@ -24,7 +24,7 @@
    "arsz7ETOYgXEqntl": {
     "_id": "arsz7ETOYgXEqntl",
     "type": "utility",
-    "name": "Bonus Action (10 CE)",
+    "name": "Bonus Action (10 CE): Wing King Imitation",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -145,7 +145,7 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "rev": "3d28aa30ca",
+   "rev": "6af2e06c7f",
    "automationNotes": "Three lines of blood as a free action each turn: use the Line of Blood attack three times. Piercing Blood cannot be used while the wings are active.",
    "automation": "partial"
   }

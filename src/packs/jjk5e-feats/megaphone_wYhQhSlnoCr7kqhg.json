@@ -24,7 +24,7 @@
    "eymckJJNupFHfYdt": {
     "_id": "eymckJJNupFHfYdt",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Megaphone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -80,7 +80,7 @@
    "forTechniques": [
     "Cursed Speech"
    ],
-   "rev": "0159fb00f6"
+   "rev": "9208b79795"
   }
  },
  "folder": "d9an5RUaI1VEAGca",

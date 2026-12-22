@@ -19,7 +19,7 @@
    "5Ame8xIferM4mbzE": {
     "_id": "5Ame8xIferM4mbzE",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Interjection",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -89,7 +89,7 @@
    "spellFrom": "feat",
    "automationNotes": "Choose a word and use it as a bonus action or reaction. The choice resets after a long rest.",
    "automation": "automated",
-   "rev": "cf406c7578"
+   "rev": "6ec2ea4f65"
   }
  },
  "folder": "hKdstL12BA2dMsHA",

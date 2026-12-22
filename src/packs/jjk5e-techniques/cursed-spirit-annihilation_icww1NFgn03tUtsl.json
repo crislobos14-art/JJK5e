@@ -24,7 +24,7 @@
    "iDDMRSZhS7reJKiU": {
     "_id": "iDDMRSZhS7reJKiU",
     "type": "save",
-    "name": "Reaction",
+    "name": "Reaction: CON save, Annihilated",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -78,7 +78,7 @@
    "AnnihilateAction": {
     "_id": "AnnihilateAction",
     "type": "save",
-    "name": "Action",
+    "name": "Action: CON save, Annihilated",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -158,7 +158,7 @@
     "AnnihilateAction": 1
    },
    "automation": "automated",
-   "rev": "c5717b6d7d"
+   "rev": "2df33cb305"
   }
  },
  "folder": "sHDJB680OC5pd1by",

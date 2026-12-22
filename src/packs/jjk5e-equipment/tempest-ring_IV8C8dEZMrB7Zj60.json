@@ -59,12 +59,13 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "sPdy9D0VysJf877b": {
     "_id": "sPdy9D0VysJf877b",
-    "type": "damage",
-    "name": "Action (3 CE)",
+    "type": "save",
+    "name": "Tempest (3 CE): 60-ft cone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -97,6 +98,7 @@
      "units": "inst"
     },
     "damage": {
+     "onSave": "half",
      "parts": [
       {
        "number": 8,
@@ -109,11 +111,18 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1
-       }
+       "scaling": {}
       }
      ]
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "17"
+     }
     }
    }
   },
@@ -127,7 +136,8 @@
    "ceCosts": {
     "sPdy9D0VysJf877b": 3
    },
-   "rev": "12d095b657"
+   "rev": "ddff64a3b1",
+   "automation": "automated"
   }
  },
  "_key": "!items!IV8C8dEZMrB7Zj60"

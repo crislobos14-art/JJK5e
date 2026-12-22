@@ -25,8 +25,8 @@
   "activities": {
    "3mYRPzcYqxpbl4ep": {
     "_id": "3mYRPzcYqxpbl4ep",
-    "type": "utility",
-    "name": "Action",
+    "type": "summon",
+    "name": "Throw the staff: Giant Venomous Snake",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -41,52 +41,107 @@
     },
     "range": {
      "value": "10",
-     "units": "ft"
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "override": true,
+     "prompt": false
+    },
+    "duration": {
+     "units": "perm",
+     "override": true
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [
+     "construct"
+    ],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "osVdgQhj4T4dHdAT",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Giant Poisonous Snake",
+      "types": [],
+      "uuid": "Compendium.dnd5e.monsters.Actor.ZW39DE2zI3TXVYC9"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
+   },
+   "yMiHCHNwQyLVVUki": {
+    "_id": "yMiHCHNwQyLVVUki",
+    "type": "utility",
+    "name": "Back to a staff",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
-    },
-    "duration": {
-     "units": "inst"
-    },
-    "effects": [
-     {
-      "_id": "954psVf9tXMLW6V8",
-      "onSave": false
-     }
-    ]
+      "type": "self"
+     },
+     "override": true
+    }
    }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "cfc09b488d"
-  }
- },
- "effects": [
-  {
-   "_id": "954psVf9tXMLW6V8",
-   "name": "Incapacitated (Staff of the Python)",
-   "img": "systems/dnd5e/icons/svg/statuses/incapacitated.svg",
-   "statuses": [
-    "incapacitated"
-   ],
-   "changes": [],
-   "transfer": false,
-   "disabled": false,
-   "duration": {},
-   "description": "",
-   "flags": {
-    "jjk5e": {
-     "condition": "incapacitated"
+   "rev": "be19a4d8d0",
+   "summons": {
+    "3mYRPzcYqxpbl4ep": {
+     "name": "Giant Poisonous Snake",
+     "count": 1
     }
    },
-   "_key": "!items.effects!r5PjvtMsGJTOqe22.954psVf9tXMLW6V8"
+   "automation": "partial",
+   "automationNotes": "The snake comes from the monster compendium of D&D 5e, as a construct. To turn it back into a staff, remove its token: 1 hour before the next use. At 0 hit points the staff is destroyed."
   }
- ],
+ },
+ "effects": [],
  "_key": "!items!r5PjvtMsGJTOqe22"
 }

@@ -24,7 +24,7 @@
    "tIk2VrYDmbnX3k6P": {
     "_id": "tIk2VrYDmbnX3k6P",
     "type": "utility",
-    "name": "Action (1+ CE)",
+    "name": "Create a barrier (1 CE per step)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -68,7 +68,9 @@
    "ceCosts": {
     "tIk2VrYDmbnX3k6P": 1
    },
-   "rev": "0c0302c88d"
+   "rev": "374a6ca547",
+   "automation": "partial",
+   "automationNotes": "Each CE adds 10 ft of width and height and 10 hit points (20 from 9th level). Place the barrier on the map: it lasts your CE modifier in minutes."
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

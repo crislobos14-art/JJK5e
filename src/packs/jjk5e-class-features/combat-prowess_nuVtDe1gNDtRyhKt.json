@@ -24,7 +24,7 @@
    "9BP2JVAQ2MUKakWA": {
     "_id": "9BP2JVAQ2MUKakWA",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Combat Prowess",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -49,7 +49,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "6afff0a5e1",
+   "rev": "186c7a017e",
    "automation": "partial",
    "automationNotes": "The bonus action marks your bonus action as used. Use the class die from the class table for unarmed strikes and class weapons."
   }

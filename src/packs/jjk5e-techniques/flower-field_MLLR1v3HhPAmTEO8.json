@@ -19,7 +19,7 @@
    "l7JoSf52R5Q74d2w": {
     "_id": "l7JoSf52R5Q74d2w",
     "type": "save",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): WIS save, charmed",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -129,9 +129,9 @@
    "technique": "Disaster Verdure",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "The charmed creature repeats the Wisdom save at the start of its turn and whenever it takes damage. Apply disadvantage on its other saving throws by hand.",
+   "automationNotes": "The charmed creature repeats the Wisdom save at the start of its turn and whenever it takes damage. Its other saves have disadvantage. The table decides which of its actions would help in the battle.",
    "automation": "partial",
-   "rev": "a1131fac1b"
+   "rev": "3a51d35de3"
   }
  },
  "effects": [
@@ -165,7 +165,8 @@
    "flags": {
     "jjk5e": {
      "condition": "charmed",
-     "saveOnDamage": "wis"
+     "saveOnDamage": "wis",
+     "saveVersus": "others"
     }
    },
    "_key": "!items.effects!MLLR1v3HhPAmTEO8.51wXQEJbwvjC2CY1"

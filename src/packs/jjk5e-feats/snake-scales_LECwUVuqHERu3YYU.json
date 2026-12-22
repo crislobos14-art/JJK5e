@@ -24,7 +24,7 @@
    "DIxO4bedCYwZ6Y7q": {
     "_id": "DIxO4bedCYwZ6Y7q",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Snake Scales",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -80,7 +80,7 @@
    "forTechniques": [
     "Eight Heads"
    ],
-   "rev": "097c43a56c"
+   "rev": "7d73e709e8"
   }
  },
  "folder": "ScNBVqds1jNrXfTg",

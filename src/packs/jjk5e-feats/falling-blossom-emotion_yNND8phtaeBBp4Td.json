@@ -24,7 +24,7 @@
    "OzAsTpmgXLCCfngk": {
     "_id": "OzAsTpmgXLCCfngk",
     "type": "utility",
-    "name": "Reaction (5 CE)",
+    "name": "Reaction (5 CE): Falling Blossom Emotion",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -51,7 +51,7 @@
    "bXDmGd838GaKDl6t": {
     "_id": "bXDmGd838GaKDl6t",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Falling Blossom Emotion",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -120,7 +120,7 @@
      ]
     ]
    },
-   "rev": "744d04763f",
+   "rev": "306490370c",
    "automation": "partial",
    "automationNotes": "Defensive guaranteed-hit protection and offensive readiness are automated; GM adjudicates the actual reaction attack."
   }

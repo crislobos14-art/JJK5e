@@ -19,7 +19,7 @@
    "IM9qKBX6wgzaffo1": {
     "_id": "IM9qKBX6wgzaffo1",
     "type": "attack",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): attack, 8d12 piercing",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -324,7 +324,7 @@
    "spellFrom": "feat",
    "automationNotes": "Half damage on a miss (roll damage anyway). Hit triggers the STR save: push 30 ft and prone.",
    "automation": "automated",
-   "rev": "14a02b55a4"
+   "rev": "eaa0834856"
   }
  },
  "effects": [

@@ -24,7 +24,7 @@
    "r8NfgdbKZy771re3": {
     "_id": "r8NfgdbKZy771re3",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Reinforced Vermin",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -68,7 +68,7 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "4a4dd8fdc6"
+   "rev": "a880f86618"
   }
  },
  "folder": "miB06u1JGRXhMd1e",

@@ -24,7 +24,7 @@
    "douy3a4rcRjk6FVc": {
     "_id": "douy3a4rcRjk6FVc",
     "type": "save",
-    "name": "Action (2+ CE)",
+    "name": "Action (2+ CE): STR save, force damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -153,7 +153,7 @@
    },
    "automationNotes": "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The GM resolves launch distance and collision damage. Use Collision to apply prone.",
    "automation": "partial",
-   "rev": "df98e8e15a",
+   "rev": "252944ddeb",
    "ceModCaps": {
     "douy3a4rcRjk6FVc": 2
    }

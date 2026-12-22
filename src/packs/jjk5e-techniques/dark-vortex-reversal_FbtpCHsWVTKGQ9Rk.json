@@ -19,7 +19,7 @@
    "z0ZuXBlsQJj8QDH1": {
     "_id": "z0ZuXBlsQJj8QDH1",
     "type": "save",
-    "name": "Action (12 CE)",
+    "name": "Action (12 CE): STR save, necrotic damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -266,7 +266,7 @@
    "spellFrom": "feat",
    "automationNotes": "Concentration, 1 minute. Maintain: repeat the save as an action. Absorb (reaction): rolls the vortex dice; reduce the damage by that much (0 nullifies it; a melee weapon below Grade 1 is destroyed). Not automatic: the 10-ft pull on a failed save, and the Limb Removing Effect at Maximum Output.",
    "automation": "partial",
-   "rev": "ee7d879814",
+   "rev": "7f977277d0",
    "dmgScale": {
     "z0ZuXBlsQJj8QDH1": [
      [

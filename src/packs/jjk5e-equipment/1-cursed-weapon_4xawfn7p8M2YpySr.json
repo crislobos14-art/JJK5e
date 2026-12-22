@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "02124d3317"
+   "rev": "720c466301",
+   "automation": "manual",
+   "automationNotes": "Put a magical bonus of 1 on the weapon you choose."
   }
  },
  "_key": "!items!4xawfn7p8M2YpySr"

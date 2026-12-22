@@ -19,7 +19,7 @@
    "G3dpZLmajvGLLBkj": {
     "_id": "G3dpZLmajvGLLBkj",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save, 3d10 bludgeoning, bludgeoning damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -157,7 +157,7 @@
    "spellFrom": "feat",
    "automationNotes": "Uses the equipped attack for the critical component plus 3d10. Check custom attack formulas and mark the area as difficult terrain.",
    "automation": "partial",
-   "rev": "cd14085ed2"
+   "rev": "91625badcd"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",

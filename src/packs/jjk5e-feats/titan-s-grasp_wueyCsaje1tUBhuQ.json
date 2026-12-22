@@ -24,7 +24,7 @@
    "9cgIKbRvFRf4lz2s": {
     "_id": "9cgIKbRvFRf4lz2s",
     "type": "utility",
-    "name": "Reaction (3 CE)",
+    "name": "Reaction (3 CE): Titan’s Grasp",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -81,7 +81,7 @@
    ],
    "automationNotes": "Reduce the damage by your Missile Fist damage roll.",
    "automation": "automated",
-   "rev": "163c2d862e"
+   "rev": "06ddc822b6"
   }
  },
  "folder": "NrFEIsdcWt7L52EL",

@@ -24,7 +24,7 @@
    "GkBeM89Ln4COqNbF": {
     "_id": "GkBeM89Ln4COqNbF",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): White Bird Manipulation",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -211,7 +211,7 @@
    },
    "automationNotes": "Track crows and doves separately. Measure healing and ward distances from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.",
    "automation": "partial",
-   "rev": "d69e3ea5fb",
+   "rev": "56d735a07b",
    "ceModCaps": {
     "xX0DRqjTwBBubzWs": 2,
     "R0kHEutSLm5A1lhi": 2

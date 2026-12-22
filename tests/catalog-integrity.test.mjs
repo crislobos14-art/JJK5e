@@ -9,6 +9,16 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const json = file => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
 const packs = json("module.json").packs.filter(p => p.type === "Item");
 const profiles = new Set(json("data/jjk5e-shikigami.json").documents.map(d => d._id));
+// Figurines and staffs summon creatures of the system's own SRD compendium; each id was checked in dnd5e 6.1.2.
+const SRD_MONSTERS = new Set([
+  "Compendium.dnd5e.monsters.Actor.LPdX5YLlwci0NDZx",
+  "Compendium.dnd5e.monsters.Actor.VVXly3ue0i3YgGrB",
+  "Compendium.dnd5e.monsters.Actor.YTpL2c3NO4sOn2UA",
+  "Compendium.dnd5e.monsters.Actor.ZW39DE2zI3TXVYC9",
+  "Compendium.dnd5e.monsters.Actor.h052EIIUmRwJum65",
+  "Compendium.dnd5e.monsters.Actor.hjhERRzafCiFFVLA",
+  "Compendium.dnd5e.monsters.Actor.jLPhaBnMtAbB5dp1",
+  "Compendium.dnd5e.monsters.Actor.rLl22hYeAH3ljhdI"]);
 const activityMaps = ["ceCosts", "ceSteps", "activityLevel", "activityMinLevel", "activityFeature", "ceRegain",
   "selfBuffs", "summons", "tokenSwap", "dmgScale", "feedAdvantage"];
 const effects = doc => (doc.effects ?? []).map(({ _key, _stats, ...data }) => data);
@@ -54,7 +64,7 @@ for (const { name } of packs) test("Catalog parity and activity links / " + name
       if (a.type === "save") assert.ok(a.save?.ability?.length, id);
       if (a.type === "summon") {
         assert.ok(a.profiles?.length, id);
-        for (const p of a.profiles) assert.ok(profiles.has(p.uuid?.split(".").at(-1)), id + " " + p.uuid);
+        for (const p of a.profiles) assert.ok(SRD_MONSTERS.has(p.uuid) || profiles.has(p.uuid?.split(".").at(-1)), id + " " + p.uuid);
       }
     }
   }

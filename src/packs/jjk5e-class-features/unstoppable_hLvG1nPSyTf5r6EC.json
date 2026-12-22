@@ -47,13 +47,25 @@
        "value": "1"
       }
      ]
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "f1c3dfc612"
+   "rev": "dbb2ac167a",
+   "automation": "automated",
+   "automationNotes": "Use it and roll the save again: the new roll counts."
   }
  },
  "folder": "7ecbupybBLUFyYzw",

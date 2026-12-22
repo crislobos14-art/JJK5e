@@ -24,7 +24,7 @@
    "MumDhe0oyfjknxBO": {
     "_id": "MumDhe0oyfjknxBO",
     "type": "save",
-    "name": "Special",
+    "name": "STR save or moved 15 ft and prone",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -39,13 +39,16 @@
     },
     "range": {
      "value": "5",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -61,6 +64,56 @@
     },
     "damage": {
      "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "idtfWijv9gcDbPri",
+      "onSave": false
+     }
+    ]
+   },
+   "EZjfah4mPFVna7fo": {
+    "_id": "EZjfah4mPFVna7fo",
+    "type": "damage",
+    "name": "1d8 necrotic to the target of the attack",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "damage": {
+     "critical": {
+      "allow": false
+     },
      "parts": [
       {
        "number": 1,
@@ -78,10 +131,45 @@
        }
       }
      ]
+    }
+   },
+   "3CTgd7Tu4jARbzaT": {
+    "_id": "3CTgd7Tu4jARbzaT",
+    "type": "utility",
+    "name": "Your companion moves you 5 ft: half cover",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     },
     "effects": [
      {
-      "_id": "idtfWijv9gcDbPri",
+      "_id": "MWFBz4KBsCkumjkf",
       "onSave": false
      }
     ]
@@ -90,7 +178,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "04ca70f86d"
+   "rev": "3af727bb83",
+   "automation": "automated",
+   "automationNotes": "One option once per turn, after an attack, with the companion within 5 ft of you or the target. The movement is done on the map."
   }
  },
  "effects": [
@@ -114,6 +204,44 @@
     }
    },
    "_key": "!items.effects!2trzvoegPbodgYgl.idtfWijv9gcDbPri"
+  },
+  {
+   "_id": "MWFBz4KBsCkumjkf",
+   "name": "United Front: half cover",
+   "img": "modules/jjk5e/icons/feature.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.dex.save.roll.bonus",
+     "mode": 2,
+     "value": "+2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
+    }
+   },
+   "_key": "!items.effects!2trzvoegPbodgYgl.MWFBz4KBsCkumjkf"
   }
  ],
  "folder": "69XiiJo14iwd80Zo",

@@ -73,7 +73,8 @@
       "PendingLocked": "La EM tiene reservas pendientes de confirmar por el DJ; se podrá editar cuando se resuelvan.",
       "ReservedNote": "{n} reservada",
       "Upkeep": "mantenimiento",
-      "UpkeepEnded": "{name} termina: no hay Energía Maldita suficiente para mantenerlo."
+      "UpkeepEnded": "{name} termina: no hay Energía Maldita suficiente para mantenerlo.",
+      "MaxRaised": "EM máxima aumentada en {n}, para siempre."
     },
     "Technique": {
       "Title": "Elegir Técnica Innata",
@@ -507,7 +508,8 @@
         "orphanToken": "Token sin invocador",
         "unrecorded": "Token de invocación sin registrar"
       },
-      "UpkeepDeferred": "{name}: no se pudo cobrar el mantenimiento ahora; sigue invocado y se cobra de nuevo el próximo turno."
+      "UpkeepDeferred": "{name}: no se pudo cobrar el mantenimiento ahora; sigue invocado y se cobra de nuevo el próximo turno.",
+      "Proficiency": "Competencia del invocador"
     },
     "Panel": {
       "Open": "Abrir panel JJK",
@@ -629,7 +631,8 @@
       "QueuedForGM": "JJK 5e: no hay DJ conectado. {name} se hará en cuanto se conecte uno.",
       "GMQueueFull": "JJK 5e: ya hay {max} acciones esperando al DJ.",
       "QueuedDone": "Hecho ahora que el DJ está conectado: {name}.",
-      "QueuedFailed": "No se pudo hacer al conectarse el DJ: {name}. Se devolvió la EM que costó."
+      "QueuedFailed": "No se pudo hacer al conectarse el DJ: {name}. Se devolvió la EM que costó.",
+      "AllyOnly": "{name}: elige a un aliado, no a un enemigo."
     },
     "Settings": {
       "autoSpendCE": {

@@ -24,7 +24,7 @@
    "IHuT45QMkzUHUswk": {
     "_id": "IHuT45QMkzUHUswk",
     "type": "save",
-    "name": "Bonus Action",
+    "name": "Bonus Action: CON save, 2d8 poison, poisoned",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -108,7 +108,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "0ba3752c6d"
+   "rev": "5f22ff28db"
   }
  },
  "effects": [

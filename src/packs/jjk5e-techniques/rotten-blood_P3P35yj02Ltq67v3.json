@@ -130,11 +130,19 @@
      ]
     ]
    },
-   "automationNotes": "Once per turn on a hit while below your hit point maximum (refused at full HP). Advantage on saves vs poisoned (GM). Blood Bags: alternate HP source for Rot costs (untick the HP cost).",
+   "automationNotes": "Once per turn on a hit while below your hit point maximum (refused at full HP). Advantage on saves against the poisoned condition is automatic. Blood Bags: alternate HP source for Rot costs (untick the HP cost).",
    "automation": "partial",
-   "rev": "afb01d3699",
+   "rev": "280348314c",
    "needsHurt": [
     "qxwr7MCLQF64tLOc"
+   ],
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "poisoned"
+     ]
+    }
    ]
   }
  },

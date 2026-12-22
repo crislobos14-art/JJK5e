@@ -75,7 +75,9 @@
  "flags": {
   "jjk5e": {
    "priceUSD": "$2,000",
-   "rev": "2b5897aba9"
+   "rev": "7bf5c81bef",
+   "automation": "automated",
+   "automationNotes": "The restrained creature escapes as the special property of the weapon says."
   }
  },
  "_key": "!items!WbToRkqrrG7j5Ifd",

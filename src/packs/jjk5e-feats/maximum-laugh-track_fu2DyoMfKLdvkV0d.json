@@ -24,7 +24,7 @@
    "fXil3kew42lcs1rq": {
     "_id": "fXil3kew42lcs1rq",
     "type": "utility",
-    "name": "Bonus Action (3 CE)",
+    "name": "Bonus Action (3 CE): Laugh Track",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -72,7 +72,7 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "3752e22d40"
+   "rev": "8b79165db4"
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

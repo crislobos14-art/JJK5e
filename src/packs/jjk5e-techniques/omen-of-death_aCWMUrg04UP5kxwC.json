@@ -19,7 +19,7 @@
    "7iJWff7wrgkdEqqV": {
     "_id": "7iJWff7wrgkdEqqV",
     "type": "save",
-    "name": "Bonus Action",
+    "name": "Bonus Action: WIS save, frightened",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -123,7 +123,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ed24c9ccfd",
+   "rev": "137d9f98be",
    "omenFrightenedAttack": true,
    "automationNotes": "Use your CE save DC to frighten the chosen visible creatures. When exactly one frightened target is selected, your attack has advantage regardless of who caused the condition."
   }

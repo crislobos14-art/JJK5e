@@ -24,7 +24,7 @@
    "LLpvCGK1cFWc0aJF": {
     "_id": "LLpvCGK1cFWc0aJF",
     "type": "save",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): CON save, necrotic damage, Suffocating",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -112,7 +112,7 @@
     "Disaster Storms"
    ],
    "automation": "automated",
-   "rev": "e00cbe42f7"
+   "rev": "8800902268"
   }
  },
  "effects": [

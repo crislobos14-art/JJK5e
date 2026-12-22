@@ -19,7 +19,7 @@
    "nEXujY3lN2V10UUJ": {
     "_id": "nEXujY3lN2V10UUJ",
     "type": "utility",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): Illusive Terrain",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -119,7 +119,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "bdfb395380"
+   "rev": "45556177b1"
   }
  },
  "folder": "8b1T5CIAvTiipny3",

@@ -24,7 +24,7 @@
    "Z2342JUFJUjXiDHT": {
     "_id": "Z2342JUFJUjXiDHT",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save, force damage, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -116,7 +116,7 @@
    "forTechniques": [
     "Projection Sorcery"
    ],
-   "rev": "d60b9d6c0e"
+   "rev": "7a046e4eaf"
   }
  },
  "effects": [

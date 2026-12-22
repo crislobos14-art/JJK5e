@@ -24,7 +24,7 @@
    "IEzwtJesWIj39TzJ": {
     "_id": "IEzwtJesWIj39TzJ",
     "type": "utility",
-    "name": "Reaction (5 CE)",
+    "name": "Reaction (5 CE): Falling Blossom Emotion (Major Cursed Technique)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -51,7 +51,7 @@
    "qBFeI24c97Icjpe1": {
     "_id": "qBFeI24c97Icjpe1",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Falling Blossom Emotion (Major Cursed Technique)",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -86,7 +86,7 @@
     "IEzwtJesWIj39TzJ": 5,
     "qBFeI24c97Icjpe1": 4
    },
-   "rev": "c84a4684eb",
+   "rev": "0dfbf5fa49",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

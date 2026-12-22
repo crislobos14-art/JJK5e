@@ -24,7 +24,7 @@
    "rNTRIz6W9Je9hCTR": {
     "_id": "rNTRIz6W9Je9hCTR",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Regalia Versatility",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -63,7 +63,7 @@
    "forTechniques": [
     "Regalia"
    ],
-   "rev": "a2c31d6ada"
+   "rev": "68c581fd3c"
   }
  },
  "folder": "8Lhg7pdvWFL32xJj",

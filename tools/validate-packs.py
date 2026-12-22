@@ -41,7 +41,8 @@ for fn in glob.glob('src/packs/jjk5e-*/*.json'):
             if c['key']=='flags.midi-qol.OverTime':
                 m=re.search(r'damageType=([a-z]+)',v)
                 if m and m.group(1) not in DMG|HEAL|{'none'}: bad(n,f"ot-type:{m.group(1)}")
-                if '|' in v: bad(n,f"ot-multi:{e['name']}")
+                # Midi separa con | las opciones de saveAbility y rollType; en otro campo sería una segunda regla.
+                if '|' in re.sub(r'(saveAbility|rollType)=[^,]*','',v): bad(n,f"ot-multi:{e['name']}")
     for eid in effs:
         if not re.fullmatch(r'[A-Za-z0-9]{16}',str(eid)): bad(n,f"effect-id:{eid}")
     for e in (d.get('effects') or []):

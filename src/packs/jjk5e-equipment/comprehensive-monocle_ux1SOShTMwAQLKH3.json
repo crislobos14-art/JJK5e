@@ -29,7 +29,7 @@
    "YuU4aAmlojFTZtgl": {
     "_id": "YuU4aAmlojFTZtgl",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Comprehend Languages for 1 minute (2 CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -43,14 +43,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
-    }
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "FB2ij4PJadd2MDcc",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -60,9 +73,32 @@
    "ceCosts": {
     "YuU4aAmlojFTZtgl": 2
    },
-   "rev": "dbf64b669d"
+   "rev": "0410323429",
+   "automation": "automated"
   }
  },
  "_key": "!items!ux1SOShTMwAQLKH3",
- "effects": []
+ "effects": [
+  {
+   "_id": "FB2ij4PJadd2MDcc",
+   "name": "Comprehensive Monocle: you understand any language",
+   "img": "modules/jjk5e/icons/items/comprehensive-monocle.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!ux1SOShTMwAQLKH3.FB2ij4PJadd2MDcc"
+  }
+ ]
 }

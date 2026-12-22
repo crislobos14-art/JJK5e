@@ -24,7 +24,7 @@
    "Mauk5jgpXHDy9Hv2": {
     "_id": "Mauk5jgpXHDy9Hv2",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Supersonic Reflexes",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -57,7 +57,7 @@
    },
    "bodyCost": 1,
    "bodyCategory": "dex",
-   "rev": "69069bd091",
+   "rev": "6d99dc18a4",
    "automation": "automated"
   }
  },

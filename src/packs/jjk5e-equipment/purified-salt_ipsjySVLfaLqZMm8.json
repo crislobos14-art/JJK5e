@@ -32,7 +32,7 @@
    "4vN18DteZLmUcoKf": {
     "_id": "4vN18DteZLmUcoKf",
     "type": "utility",
-    "name": "Consume",
+    "name": "Finish the pouch",
     "activation": {
      "type": "action",
      "value": 1
@@ -50,7 +50,7 @@
    "hdnQNvQ7r7vfdkRC": {
     "_id": "hdnQNvQ7r7vfdkRC",
     "type": "utility",
-    "name": "Action",
+    "name": "Scatter pinches of salt (up to 5, 5 ft each)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -76,7 +76,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "e83550aa96"
+   "rev": "e784ec589b",
+   "automation": "manual",
+   "automationNotes": "The pouch has 1d4+1 pinches. The GM decides which cursed spirits refuse to cross the line."
   }
  },
  "_key": "!items!ipsjySVLfaLqZMm8"

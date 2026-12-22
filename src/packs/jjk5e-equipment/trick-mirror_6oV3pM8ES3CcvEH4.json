@@ -24,7 +24,9 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "80882e2131"
+   "rev": "14e146edf1",
+   "automation": "manual",
+   "automationNotes": "It shows curses in its reflection."
   }
  },
  "_key": "!items!6oV3pM8ES3CcvEH4"

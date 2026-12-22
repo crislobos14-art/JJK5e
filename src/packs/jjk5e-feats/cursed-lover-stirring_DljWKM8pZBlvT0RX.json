@@ -24,7 +24,7 @@
    "OBtrREkjx1p45w61": {
     "_id": "OBtrREkjx1p45w61",
     "type": "utility",
-    "name": "Reaction (1 CE)",
+    "name": "Reaction (1 CE): Cursed Lover (Stirring)",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -62,7 +62,7 @@
    "prereq": {
     "level": 6
    },
-   "rev": "e6ec0bf78e",
+   "rev": "a37fbc6e0a",
    "automation": "manual",
    "automationNotes": "Creeps and Curses example for the GM: resolve it at the table."
   }

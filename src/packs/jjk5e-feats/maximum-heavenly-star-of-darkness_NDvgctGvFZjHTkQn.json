@@ -24,7 +24,7 @@
    "uqlF7RijoPwUgNkT": {
     "_id": "uqlF7RijoPwUgNkT",
     "type": "damage",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): 4d6 necrotic",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -81,7 +81,7 @@
    "Uqb7QWLmSrAeykw4": {
     "_id": "Uqb7QWLmSrAeykw4",
     "type": "utility",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): Heavenly Star of Darkness",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -130,7 +130,7 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "06d14795bf"
+   "rev": "dcfe0b6a01"
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",

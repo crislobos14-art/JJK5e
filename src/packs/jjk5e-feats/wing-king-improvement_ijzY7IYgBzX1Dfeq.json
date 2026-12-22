@@ -24,7 +24,7 @@
    "xJ0az6DjMDaOX5hi": {
     "_id": "xJ0az6DjMDaOX5hi",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Wing King Improvement",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -63,7 +63,7 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "70f397721a"
+   "rev": "1be5824268"
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

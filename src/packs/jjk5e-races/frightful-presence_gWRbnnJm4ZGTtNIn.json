@@ -34,7 +34,7 @@
    "2yFGpo3xL2Ng6Lk9": {
     "_id": "2yFGpo3xL2Ng6Lk9",
     "type": "save",
-    "name": "Action",
+    "name": "Frighten every creature within 30 ft",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -54,14 +54,23 @@
      }
     },
     "range": {
-     "value": "30",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
+     "template": {
+      "type": "radius",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "choice": false
+     },
+     "override": true,
+     "prompt": true
     },
     "duration": {
      "value": "1",
@@ -92,7 +101,8 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "06747793ff"
+   "rev": "43d3eaf5f3",
+   "automation": "automated"
   }
  },
  "effects": [

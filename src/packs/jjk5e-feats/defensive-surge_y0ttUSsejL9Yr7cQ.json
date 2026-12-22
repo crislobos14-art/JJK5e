@@ -24,7 +24,7 @@
    "JipUNDpondqnAqQ3": {
     "_id": "JipUNDpondqnAqQ3",
     "type": "save",
-    "name": "Reaction (2 CE)",
+    "name": "Reaction (2 CE): CON save, stunned",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -87,7 +87,7 @@
    "forTechniques": [
     "Mythical Beast Amber"
    ],
-   "rev": "25e19be806"
+   "rev": "16571bbe38"
   }
  },
  "effects": [

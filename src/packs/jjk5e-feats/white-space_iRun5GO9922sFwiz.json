@@ -24,7 +24,7 @@
    "wULP20V5Tn2w6el5": {
     "_id": "wULP20V5Tn2w6el5",
     "type": "utility",
-    "name": "Reaction (2 CE)",
+    "name": "Reaction (2 CE): White Space",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -67,7 +67,7 @@
    "forTechniques": [
     "Projection Sorcery"
    ],
-   "rev": "33353f8814",
+   "rev": "71477293d9",
    "damageReaction": {
     "activity": "wULP20V5Tn2w6el5",
     "formula": "(2 + @jjk.cemod)d10",

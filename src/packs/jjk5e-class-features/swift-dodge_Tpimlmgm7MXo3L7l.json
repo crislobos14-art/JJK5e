@@ -24,7 +24,7 @@
    "fkHopZ1Z0Cn7V7H3": {
     "_id": "fkHopZ1Z0Cn7V7H3",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Swift Dodge · ignore this damage",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -77,7 +77,7 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "4f8df91f0d",
+   "rev": "328d38fc3f",
    "automation": "automated",
    "automationNotes": "Use it when an attack hits you and before damage is applied: the next damage you take is ignored."
   }

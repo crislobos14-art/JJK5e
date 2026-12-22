@@ -58,7 +58,8 @@
     "damage": {
      "includeBase": true,
      "parts": []
-    }
+    },
+    "otherActivityId": "none"
    },
    "heLHJOaREcBrjcgK": {
     "_id": "heLHJOaREcBrjcgK",
@@ -125,7 +126,8 @@
    }
   },
   "rarity": "legendary",
-  "attunement": ""
+  "attunement": "",
+  "magicalBonus": 4
  },
  "flags": {
   "jjk5e": {
@@ -136,7 +138,7 @@
    "ceSteps": {
     "heLHJOaREcBrjcgK": 1
    },
-   "rev": "045a994b9f",
+   "rev": "1961348bb2",
    "failBy": {
     "heLHJOaREcBrjcgK": [
      {
@@ -146,7 +148,9 @@
       ]
      }
     ]
-   }
+   },
+   "automation": "automated",
+   "automationNotes": "Choose the CE on use: 2d12 for each one, up to 5 creatures. A creature that fails with a 10 or less on the save is paralyzed until the end of its next turn."
   }
  },
  "effects": [

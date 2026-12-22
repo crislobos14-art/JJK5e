@@ -24,7 +24,7 @@
    "Q4hNzr5oUT9ae2ZS": {
     "_id": "Q4hNzr5oUT9ae2ZS",
     "type": "utility",
-    "name": "Extra (2 CE)",
+    "name": "Extra (2 CE): Lasting Laughs",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -59,7 +59,7 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "50463784bc"
+   "rev": "8315cb4d73"
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

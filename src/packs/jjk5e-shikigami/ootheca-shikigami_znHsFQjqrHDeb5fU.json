@@ -1,0 +1,389 @@
+{
+ "_id": "znHsFQjqrHDeb5fU",
+ "name": "Ootheca Shikigami",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 8,
+    "proficient": 0
+   },
+   "dex": {
+    "value": 18,
+    "proficient": 0
+   },
+   "con": {
+    "value": 14,
+    "proficient": 0
+   },
+   "int": {
+    "value": 3,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 8,
+    "proficient": 0
+   },
+   "cha": {
+    "value": 12,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 12
+   },
+   "hp": {
+    "value": 1,
+    "max": 1,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 10,
+    "fly": 50,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {},
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 0.5,
+   "alignment": "Unaligned",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Ootheca Shikigami</em> — the pouch insect of Earthen Insect Trance. Armor Class 12 + your proficiency bonus; hit points 1 + your level.</p>"
+   }
+  },
+  "traits": {
+   "size": "sm",
+   "dr": {
+    "value": []
+   },
+   "ci": {
+    "value": []
+   },
+   "languages": {
+    "value": [],
+    "custom": "Understands Common"
+   },
+   "di": {
+    "value": [],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {},
+  "resources": {
+   "legact": {
+    "max": 0,
+    "spent": 0
+   },
+   "legres": {
+    "max": 0,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "JHMQJvmTzDKgSM5k",
+   "name": "Blinding Goop",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "system": {
+    "description": {
+     "value": "<p>When it is killed, or when you use your reaction to kill it, its sac bursts. Creatures within 5 ft make a Dexterity save or are blinded for 1 minute, until they spend an action to clean their eyes. From your 6th level a creature that fails also takes 2d8 acid damage. The manual gives no DC: the module uses your cursed energy save DC.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Disaster Vermin"
+    },
+    "activities": {
+     "kLN3TQvr3PSYXGER": {
+      "_id": "kLN3TQvr3PSYXGER",
+      "type": "save",
+      "name": "Burst: DEX save or blinded",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "radius",
+        "size": "5",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [
+       {
+        "_id": "2xuVZ2x4KQWQtwgC",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "8 + @prof + @flags.jjk5e.summonerCEMod"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": [
+        {
+         "number": null,
+         "denomination": null,
+         "bonus": "",
+         "types": [
+          "acid"
+         ],
+         "custom": {
+          "enabled": true,
+          "formula": "(2 * floor(min(@flags.jjk5e.summonerLevel, 6) / 6))d8"
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "2xuVZ2x4KQWQtwgC",
+     "name": "Blinded by the goop (an action removes it)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "blinded"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {
+      "rounds": 10,
+      "seconds": 60
+     },
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+     "_key": "!actors.items.effects!znHsFQjqrHDeb5fU.JHMQJvmTzDKgSM5k.2xuVZ2x4KQWQtwgC"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!znHsFQjqrHDeb5fU.JHMQJvmTzDKgSM5k"
+  },
+  {
+   "_id": "t2hW5W9ZHAi5DA68",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+   "system": {
+    "description": {
+     "value": "<p></p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Disaster Vermin"
+    },
+    "activities": {
+     "P6FgBzPLFubA2pdH": {
+      "_id": "P6FgBzPLFubA2pdH",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "dex",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "dex",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 1,
+      "denomination": 6,
+      "bonus": "",
+      "types": [
+       "piercing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 5,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!znHsFQjqrHDeb5fU.t2hW5W9ZHAi5DA68"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Ootheca Shikigami",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 1,
+  "height": 1,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/disaster-vermin.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!znHsFQjqrHDeb5fU"
+}

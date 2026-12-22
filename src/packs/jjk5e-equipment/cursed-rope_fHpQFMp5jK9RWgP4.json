@@ -25,8 +25,8 @@
   "activities": {
    "cukzhLcdNGfaX0P7": {
     "_id": "cukzhLcdNGfaX0P7",
-    "type": "utility",
-    "name": "Action",
+    "type": "save",
+    "name": "Entangle a creature (20 ft)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -40,11 +40,74 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "20",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "15"
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "nTsCKLuBC6eAzLFv",
+      "onSave": false
+     }
+    ]
+   },
+   "LUpZDYnwAjmEfevd": {
+    "_id": "LUpZDYnwAjmEfevd",
+    "type": "utility",
+    "name": "Release the creature",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   }
@@ -52,8 +115,39 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "4f35bea076"
+   "rev": "be2c2eef07",
+   "automation": "partial",
+   "automationNotes": "The creature can use its action to escape with a DC 15 Strength or Dexterity check. To release it, remove the effect. The rope has AC 20 and 20 hit points."
   }
  },
- "_key": "!items!fHpQFMp5jK9RWgP4"
+ "_key": "!items!fHpQFMp5jK9RWgP4",
+ "effects": [
+  {
+   "_id": "nTsCKLuBC6eAzLFv",
+   "name": "Restrained by the Cursed Rope",
+   "img": "modules/jjk5e/icons/items/cursed-rope.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "restrained"
+   ],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "value": "turn=start, rollType=check, saveAbility=str|dex, saveDC=15, actionSave=dialog, label=Cursed Rope",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!fHpQFMp5jK9RWgP4.nTsCKLuBC6eAzLFv"
+  }
+ ]
 }

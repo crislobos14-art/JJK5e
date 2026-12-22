@@ -19,7 +19,7 @@
    "Bqu7NpZJKf3s2nSO": {
     "_id": "Bqu7NpZJKf3s2nSO",
     "type": "save",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): CHA save, radiant damage, Extinguished",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -152,7 +152,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "9d05423506"
+   "rev": "b9d5659171"
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",

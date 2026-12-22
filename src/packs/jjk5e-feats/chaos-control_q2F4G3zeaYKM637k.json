@@ -34,7 +34,7 @@
    "lfSm7N1aPvKPbmH8": {
     "_id": "lfSm7N1aPvKPbmH8",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Chaos Control",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -58,7 +58,7 @@
    "FtCxfSEzvNc4b7yP": {
     "_id": "FtCxfSEzvNc4b7yP",
     "type": "utility",
-    "name": "Use (limited, no CE)",
+    "name": "Use (limited, no CE): Chaos Control",
     "activation": {
      "type": "special",
      "condition": ""
@@ -97,7 +97,7 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "d2f3f16ebd"
+   "rev": "a5caebf8a3"
   }
  },
  "folder": "pzOq88uXswZY9vPv",

@@ -86,6 +86,7 @@ export function installMidi(env) {
   const byUuid = new Map();
 
   class Workflow {
+    setTargets(targets) { this.targets = new TokenDocumentSet([...targets].map((x) => x.document ?? x)); }
     static get workflows() { return env.workflows; }
     static workflowFor(ref) { const key = ref?.uuid ?? ref; return byUuid.get(key) ?? env.workflows.find((w) => w.itemCardUuid === key || w.id === key); }
     static getWorkflow(id) { return this.workflowFor(id); }

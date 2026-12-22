@@ -25,8 +25,43 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "6d9b9fdee2"
+   "rev": "0dfbed9375",
+   "automation": "partial",
+   "automationNotes": "Enable its effect while you wear the armor and equip the base armor."
   }
  },
- "_key": "!items!ylkcWZkjbaJguanL"
+ "_key": "!items!ylkcWZkjbaJguanL",
+ "effects": [
+  {
+   "_id": "xSByHGuBvMxRjnai",
+   "name": "Cursewrought Armor: +1 AC, critical hits become normal hits (enable while you wear it)",
+   "img": "modules/jjk5e/icons/items/cursewrought-armor.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.grants.noCritical.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!ylkcWZkjbaJguanL.xSByHGuBvMxRjnai"
+  }
+ ]
 }

@@ -26,7 +26,7 @@
    "mwyPpc7bcwDNrHZv": {
     "_id": "mwyPpc7bcwDNrHZv",
     "type": "save",
-    "name": "Special",
+    "name": "On a hit: STR save or prone",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -72,7 +72,8 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "f931d02fcf"
+   "rev": "a6bfed17f7",
+   "automation": "automated"
   }
  },
  "effects": [

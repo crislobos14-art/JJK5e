@@ -1,0 +1,1590 @@
+{
+ "_id": "6SiXz9VB3w9vhNSP",
+ "name": "Yamata no Orochi Incarnate",
+ "type": "npc",
+ "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 34,
+    "proficient": 1
+   },
+   "dex": {
+    "value": 20,
+    "proficient": 0
+   },
+   "con": {
+    "value": 28,
+    "proficient": 1
+   },
+   "int": {
+    "value": 6,
+    "proficient": 0
+   },
+   "wis": {
+    "value": 27,
+    "proficient": 1
+   },
+   "cha": {
+    "value": 8,
+    "proficient": 0
+   }
+  },
+  "attributes": {
+   "ac": {
+    "calc": "flat",
+    "flat": 19
+   },
+   "hp": {
+    "value": 465,
+    "max": 465,
+    "formula": ""
+   },
+   "movement": {
+    "walk": 50,
+    "climb": 40,
+    "swim": 40,
+    "units": "ft",
+    "hover": false
+   },
+   "senses": {
+    "ranges": {
+     "blindsight": 30,
+     "darkvision": 120,
+     "tremorsense": 60,
+     "truesight": 10
+    },
+    "units": "ft",
+    "special": ""
+   }
+  },
+  "details": {
+   "cr": 25,
+   "alignment": "Chaotic Evil",
+   "type": {
+    "value": "monstrosity",
+    "subtype": "",
+    "swarm": "",
+    "custom": "Shikigami"
+   },
+   "biography": {
+    "value": "<p><em>Yamata no Orochi Incarnate</em> — Incarnation, once you have the eight heads. Armor Class 19 + your proficiency bonus; hit points 465 + 20 × your proficiency bonus. It keeps its own proficiency bonus.</p>"
+   }
+  },
+  "traits": {
+   "size": "huge",
+   "dr": {
+    "value": [
+     "cold",
+     "fire",
+     "lightning"
+    ]
+   },
+   "ci": {
+    "value": [
+     "frightened",
+     "paralyzed",
+     "poisoned"
+    ]
+   },
+   "languages": {
+    "value": [],
+    "custom": ""
+   },
+   "di": {
+    "value": [
+     "poison"
+    ],
+    "bypasses": [],
+    "custom": ""
+   }
+  },
+  "skills": {
+   "ath": {
+    "value": 1,
+    "ability": "str"
+   },
+   "dec": {
+    "value": 2,
+    "ability": "cha"
+   },
+   "prc": {
+    "value": 1,
+    "ability": "wis"
+   },
+   "ste": {
+    "value": 1,
+    "ability": "dex"
+   }
+  },
+  "resources": {
+   "legact": {
+    "max": 3,
+    "spent": 0
+   },
+   "legres": {
+    "max": 8,
+    "spent": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "_id": "L6geN2RbsB8Siok6",
+   "name": "Cursed Energy (NPC)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/ce.svg",
+   "system": {
+    "description": {
+     "value": "<p>Yamata no Orochi has 48 cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "48",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "cePool": true
+    }
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.L6geN2RbsB8Siok6"
+  },
+  {
+   "_id": "edEa6PyaG7bWZQm8",
+   "name": "Legendary Resistance (8/day)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>If Orochi fails a saving throw, it can choose to succeed instead.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.edEa6PyaG7bWZQm8"
+  },
+  {
+   "_id": "EzzovztmxisVAto6",
+   "name": "Curse Resistance",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi has advantage on saving throws against cursed techniques and other magical effects.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "JD4HNwEFgrxNfbRy",
+     "name": "Curse Resistance",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.magicResistance.all",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!6SiXz9VB3w9vhNSP.EzzovztmxisVAto6.JD4HNwEFgrxNfbRy"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.EzzovztmxisVAto6"
+  },
+  {
+   "_id": "g7jrmy9ceXA6ntzv",
+   "name": "Eight Heads",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi has advantage on Wisdom (Perception) checks. When it makes an Intelligence, Wisdom or Charisma check it rolls 8 times and keeps the highest.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "9MTMdPXPAkUngfnn",
+     "name": "Eight Heads",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.skills.prc.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!6SiXz9VB3w9vhNSP.g7jrmy9ceXA6ntzv.9MTMdPXPAkUngfnn"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.g7jrmy9ceXA6ntzv"
+  },
+  {
+   "_id": "SmpCoGdaDa7SxHtF",
+   "name": "Eight Lives",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>When reduced to 0 hit points or killed outright, Orochi revives with half its maximum hit points, without injuries or harmful conditions. It loses one head: its Multiattack and its other features go down by one. It becomes immune for 8 days to what killed it. It has 8 lives and regains one after eight days.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "6yWS4sHL6yWmCiKc": {
+      "_id": "6yWS4sHL6yWmCiKc",
+      "type": "heal",
+      "name": "Revive with half its hit points",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "",
+         "value": "1",
+         "scaling": {}
+        }
+       ],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "floor(@attributes.hp.max / 2)"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "8",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.SmpCoGdaDa7SxHtF"
+  },
+  {
+   "_id": "AAhcwMqiGXCEca2N",
+   "name": "Uncontrollable Shikigami",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi keeps its personality. As an action within 30 ft you can make a DC 20 Cursed Energy check to command it for 1 turn. It acts at the end of your turn and is berserk when summoned. After existing for 1 year without being commanded it becomes a cursed spirit again.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {},
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.AAhcwMqiGXCEca2N"
+  },
+  {
+   "_id": "Dw52zNuEDiGta5Ut",
+   "name": "Multiattack",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi makes eight bite attacks, one fewer for each head lost.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "vsx4Stpyu9H5oqBs": {
+      "_id": "vsx4Stpyu9H5oqBs",
+      "type": "utility",
+      "name": "Multiattack (eight bites)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.Dw52zNuEDiGta5Ut"
+  },
+  {
+   "_id": "C2vD323C64b2XwHa",
+   "name": "Bite",
+   "type": "weapon",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Reach 15 ft. On a hit Orochi can spend up to 8 cursed energy to deal 1d12 more necrotic damage for each one. If it spends 8, the creature makes a DC 25 Constitution save or is paralyzed for 1 minute and takes 1d12 poison damage at the start of its turns. It repeats the save at the end of its turns.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "njiZV58EJkNYdR9r": {
+      "_id": "njiZV58EJkNYdR9r",
+      "type": "attack",
+      "name": "Bite",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "override": false
+      },
+      "target": {
+       "override": false,
+       "prompt": true,
+       "affects": {
+        "count": "1",
+        "type": "creature"
+       }
+      },
+      "effects": [],
+      "attack": {
+       "ability": "str",
+       "bonus": "",
+       "critical": {
+        "threshold": null
+       },
+       "flat": false,
+       "type": {
+        "value": "melee",
+        "classification": "weapon"
+       }
+      },
+      "damage": {
+       "critical": {
+        "bonus": ""
+       },
+       "includeBase": true,
+       "parts": [
+        {
+         "number": 3,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "poison"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      },
+      "otherActivityId": "none"
+     },
+     "GJ3ATtfhVkQjD9N7": {
+      "_id": "GJ3ATtfhVkQjD9N7",
+      "type": "damage",
+      "name": "Cursed venom (1 to 8 CE, on a hit): 1d12 necrotic per CE",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "8"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "15",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": false
+       },
+       "parts": [
+        {
+         "number": 1,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "necrotic"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 1,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     },
+     "M8WUSM5FZyZEPGZw": {
+      "_id": "M8WUSM5FZyZEPGZw",
+      "type": "save",
+      "name": "With 8 CE: CON save or paralyzed",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "15",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "SGoSbJNoqieqLc3K",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "con"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "25"
+       }
+      },
+      "damage": {
+       "onSave": "none",
+       "parts": []
+      }
+     }
+    },
+    "type": {
+     "value": "natural",
+     "baseItem": ""
+    },
+    "ability": "str",
+    "proficient": 1,
+    "equipped": true,
+    "damage": {
+     "base": {
+      "number": 4,
+      "denomination": 6,
+      "bonus": "",
+      "types": [
+       "piercing"
+      ],
+      "custom": {
+       "enabled": false,
+       "formula": ""
+      },
+      "scaling": {
+       "mode": "",
+       "number": null,
+       "formula": ""
+      }
+     }
+    },
+    "range": {
+     "reach": 15,
+     "value": null,
+     "long": null,
+     "units": "ft"
+    },
+    "magicalBonus": null,
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    },
+    "quantity": 1,
+    "weight": {
+     "value": 0,
+     "units": "lb"
+    },
+    "price": {
+     "value": 0,
+     "denomination": "gp"
+    }
+   },
+   "effects": [
+    {
+     "_id": "SGoSbJNoqieqLc3K",
+     "name": "Paralyzed (Bite of Orochi)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "paralyzed"
+     ],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.OverTime",
+       "mode": 0,
+       "value": "turn=start, damageRoll=1d12, damageType=poison, label=Venom of Orochi",
+       "priority": 20
+      },
+      {
+       "key": "flags.midi-qol.OverTime",
+       "mode": 0,
+       "value": "turn=end, saveAbility=con, saveDC=25, label=Bite of Orochi",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 10,
+      "seconds": 60
+     },
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!6SiXz9VB3w9vhNSP.C2vD323C64b2XwHa.SGoSbJNoqieqLc3K"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "GJ3ATtfhVkQjD9N7": 1
+     },
+     "ceSteps": {
+      "GJ3ATtfhVkQjD9N7": 1
+     }
+    }
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.C2vD323C64b2XwHa"
+  },
+  {
+   "_id": "RtCT7UX9aJ9RWfD2",
+   "name": "Cursed Energy Affinity (bonus action)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi can spend up to 8 cursed energy and regain 10 hit points for each one.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "RPJKWCxwJWinMMam": {
+      "_id": "RPJKWCxwJWinMMam",
+      "type": "heal",
+      "name": "Regain 10 hit points per CE (1 to 8 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "8"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "RPJKWCxwJWinMMam": 1
+     },
+     "ceSteps": {
+      "RPJKWCxwJWinMMam": 1
+     }
+    }
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.RtCT7UX9aJ9RWfD2"
+  },
+  {
+   "_id": "P66YT2k4Fa6t6qnz",
+   "name": "Cursed Energy Affinity (reaction)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>When it takes damage, Orochi can spend up to 8 cursed energy as a reaction and regain 10 hit points for each one.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "4vve4Yp2DzXFoEZt": {
+      "_id": "4vve4Yp2DzXFoEZt",
+      "type": "heal",
+      "name": "Regain 10 hit points per CE (1 to 8 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "reaction",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "8"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "4vve4Yp2DzXFoEZt": 1
+     },
+     "ceSteps": {
+      "4vve4Yp2DzXFoEZt": 1
+     }
+    }
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.P66YT2k4Fa6t6qnz"
+  },
+  {
+   "_id": "3HWZwCrkgJbVgjSK",
+   "name": "Innate Domain",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi creates an unrefined innate domain 100 ft around itself for 1 hour per cursed energy spent. It has no barrier, no sure hit and a refinement of 0. Orochi has advantage on attack rolls and creatures inside have disadvantage on saves against it. When it ends, Orochi has Technique Burnout for 5 rounds, 2 temporary levels of exhaustion and cannot use cursed energy.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "JJWr5FVkL9wh4gPV": {
+      "_id": "JJWr5FVkL9wh4gPV",
+      "type": "utility",
+      "name": "Innate Domain (1 CE per hour, up to 8)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": true,
+        "max": "8"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "value": "1",
+       "units": "hour",
+       "concentration": false,
+       "override": true
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": [
+       {
+        "_id": "bs5cwkNMqQPxDUuS",
+        "onSave": false
+       }
+      ]
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "bs5cwkNMqQPxDUuS",
+     "name": "Innate Domain: advantage on attacks",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "flags.midi-qol.advantage.attack.all",
+       "mode": 0,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!6SiXz9VB3w9vhNSP.3HWZwCrkgJbVgjSK.bs5cwkNMqQPxDUuS"
+    }
+   ],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "JJWr5FVkL9wh4gPV": 1
+     },
+     "ceSteps": {
+      "JJWr5FVkL9wh4gPV": 1
+     }
+    }
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.3HWZwCrkgJbVgjSK"
+  },
+  {
+   "_id": "VddXMUzSmSa4zNXw",
+   "name": "Poison Breath (Recharge 5–6)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi spends up to 8 cursed energy and exhales poison in a 90-ft cone. Each creature makes a DC 24 Constitution save and takes 3d6 poison damage per cursed energy spent, or half as much on a success.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "LJHg4AytCVNg2PY9": {
+      "_id": "LJHg4AytCVNg2PY9",
+      "type": "save",
+      "name": "Poison Breath (1 to 8 CE)",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "",
+         "value": "1",
+         "scaling": {}
+        }
+       ],
+       "scaling": {
+        "allowed": true,
+        "max": "8"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "cone",
+        "size": "90",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "con"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "24"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": 3,
+         "denomination": 6,
+         "bonus": "",
+         "types": [
+          "poison"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "whole",
+          "number": 3,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "1",
+     "recovery": [
+      {
+       "period": "recharge",
+       "formula": "5",
+       "type": "recoverAll"
+      }
+     ],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {
+     "ceCosts": {
+      "LJHg4AytCVNg2PY9": 1
+     },
+     "ceSteps": {
+      "LJHg4AytCVNg2PY9": 1
+     }
+    }
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.VddXMUzSmSa4zNXw"
+  },
+  {
+   "_id": "5sjcjbofC4yeHDtz",
+   "name": "Legendary: Bite",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi makes a bite attack against a creature in range.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "jbSwEgyoYDFZ4j5d": {
+      "_id": "jbSwEgyoYDFZ4j5d",
+      "type": "utility",
+      "name": "Bite (1 legendary action)",
+      "sort": 0,
+      "activation": {
+       "type": "legendary",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.5sjcjbofC4yeHDtz"
+  },
+  {
+   "_id": "dAAtQxvzwpf97sak",
+   "name": "Legendary: Stride (Costs 2 Actions)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>Orochi moves up to its speed without provoking opportunity attacks. A Large or smaller creature in its way makes a DC 25 Dexterity save: 4d12 bludgeoning damage and prone, or half as much damage and not prone. A prone creature fails automatically.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "MfkpYZLoLVAK6jqn": {
+      "_id": "MfkpYZLoLVAK6jqn",
+      "type": "save",
+      "name": "Stride (2 legendary actions)",
+      "sort": 0,
+      "activation": {
+       "type": "legendary",
+       "value": 2,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "LubxF4MvbFqUJtdw",
+        "onSave": false
+       }
+      ],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "25"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": 4,
+         "denomination": 12,
+         "bonus": "",
+         "types": [
+          "bludgeoning"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [
+    {
+     "_id": "LubxF4MvbFqUJtdw",
+     "name": "Prone (Stride of Orochi)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [
+      "prone"
+     ],
+     "description": "",
+     "changes": [],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+     "_key": "!actors.items.effects!6SiXz9VB3w9vhNSP.dAAtQxvzwpf97sak.LubxF4MvbFqUJtdw"
+    }
+   ],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.dAAtQxvzwpf97sak"
+  },
+  {
+   "_id": "ZviDg7b8R4NKutLy",
+   "name": "Legendary: Fangs of Orochi (Costs 2 Actions)",
+   "type": "feat",
+   "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+   "system": {
+    "description": {
+     "value": "<p>A head launches its fangs in a line 5 ft wide and 120 ft long. Each creature makes a DC 24 Dexterity save: 10d4 piercing and 10d4 poison damage, or half as much on a success.</p>",
+     "chat": ""
+    },
+    "source": {
+     "custom": "Eight Heads"
+    },
+    "activities": {
+     "qo3vqaa2TrCCXcDi": {
+      "_id": "qo3vqaa2TrCCXcDi",
+      "type": "save",
+      "name": "Fangs of Orochi (2 legendary actions)",
+      "sort": 0,
+      "activation": {
+       "type": "legendary",
+       "value": 2,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "override": true,
+       "prompt": true,
+       "template": {
+        "type": "line",
+        "size": "120",
+        "units": "ft",
+        "count": "1",
+        "contiguous": false,
+        "width": "5"
+       },
+       "affects": {
+        "type": "creature",
+        "choice": false
+       }
+      },
+      "effects": [],
+      "save": {
+       "ability": [
+        "dex"
+       ],
+       "dc": {
+        "calculation": "",
+        "formula": "24"
+       }
+      },
+      "damage": {
+       "onSave": "half",
+       "parts": [
+        {
+         "number": 10,
+         "denomination": 4,
+         "bonus": "",
+         "types": [
+          "piercing"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        },
+        {
+         "number": 10,
+         "denomination": 4,
+         "bonus": "",
+         "types": [
+          "poison"
+         ],
+         "custom": {
+          "enabled": false,
+          "formula": ""
+         },
+         "scaling": {
+          "mode": "",
+          "number": null,
+          "formula": ""
+         }
+        }
+       ]
+      }
+     }
+    },
+    "type": {
+     "value": "monster",
+     "subtype": ""
+    },
+    "requirements": "",
+    "properties": [],
+    "uses": {
+     "max": "",
+     "recovery": [],
+     "spent": 0
+    }
+   },
+   "effects": [],
+   "flags": {
+    "jjk5e": {}
+   },
+   "_key": "!actors.items!6SiXz9VB3w9vhNSP.ZviDg7b8R4NKutLy"
+  }
+ ],
+ "effects": [],
+ "prototypeToken": {
+  "name": "Yamata no Orochi Incarnate",
+  "actorLink": false,
+  "disposition": 1,
+  "width": 3,
+  "height": 3,
+  "texture": {
+   "src": "modules/jjk5e/icons/techniques/eight-heads.svg"
+  },
+  "displayName": 20,
+  "displayBars": 20,
+  "bar1": {
+   "attribute": "attributes.hp"
+  },
+  "sight": {
+   "enabled": true
+  }
+ },
+ "flags": {
+  "jjk5e": {
+   "summonerCEMod": 0,
+   "summonerLevel": 1,
+   "summonActor": true
+  }
+ },
+ "folder": null,
+ "_key": "!actors!6SiXz9VB3w9vhNSP"
+}

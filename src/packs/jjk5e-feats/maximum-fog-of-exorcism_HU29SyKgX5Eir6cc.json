@@ -24,7 +24,7 @@
    "fMS4oydbBIcANVBR": {
     "_id": "fMS4oydbBIcANVBR",
     "type": "save",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): CON save, cold damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -105,7 +105,7 @@
    "forTechniques": [
     "Starlight Symphony"
    ],
-   "rev": "caffc86efc",
+   "rev": "bf26da756c",
    "automationNotes": "Cursed spirits: the damage ignores cold resistance and they save with disadvantage (automatic failure at Maximum Output).",
    "automation": "partial"
   }

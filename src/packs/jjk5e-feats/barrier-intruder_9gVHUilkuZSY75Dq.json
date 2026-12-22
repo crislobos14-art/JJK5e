@@ -24,7 +24,7 @@
    "hxKjBvIhc00EKF0e": {
     "_id": "hxKjBvIhc00EKF0e",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Barrier Intruder",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -56,7 +56,7 @@
    "prereq": {
     "ceScore": 18
    },
-   "rev": "e1595436ce",
+   "rev": "fc1323b197",
    "automationNotes": "2.23: the activity picks the nearest physical barrier. From outside, the GM rolls the CE check against the creator's CE save DC and grants one entry; the creator is told. From inside, choose the change first; on a success the GM applies it.",
    "automation": "assisted"
   }

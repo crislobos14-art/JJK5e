@@ -24,7 +24,7 @@
    "1DuqBfRrOURQRadZ": {
     "_id": "1DuqBfRrOURQRadZ",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Soulfire",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -78,7 +78,7 @@
    "forTechniques": [
     "Blazing Courage"
    ],
-   "rev": "0aa7e9424d",
+   "rev": "c5693316e2",
    "automation": "automated"
   }
  },

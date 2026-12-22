@@ -29,7 +29,8 @@ import { createIntegrations } from "./jjk5e-integrations.mjs";
 import { registerBG3Bridge } from "./jjk5e-bg3-bridge.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
-import { createSummonEngine, activeEntries, summonerDead, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
+import { saveEdges, activityStatuses } from "./jjk5e-save-edges.mjs";
+import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
@@ -375,9 +376,10 @@ function applyDataLanguage(data, packName, langData) {
 function baseName(item) { return item?.flags?.jjk5e?.originalName ?? item?.name ?? ""; }
 
 /** Roll tables and macros also go to the world sidebar, so they can be rolled and dragged to the hotbar directly. */
-async function importWorldCopies() {
+async function importWorldCopies(only = null) {
   for (const [type, file] of [["RollTable", "data/jjk5e-tables.json"], ["Macro", "data/jjk5e-macros.json"],
     ["Actor", "data/jjk5e-shikigami.json"]]) {
+    if (only && type !== only) continue;
     const data = toWorldUuidsIfImported(await fetchJSON(file));
     const Cls = docClass(type);
     const coll = type === "Macro" ? game.macros : type === "Actor" ? game.actors : game.tables;
@@ -394,11 +396,53 @@ async function importWorldCopies() {
       o.folder = folder?.id ?? null;
       o.ownership = { default: keepId ? 3 : 2 };
       foundry.utils.setProperty(o, "flags.jjk5e.worldCopy", true);
+      if (keepId) foundry.utils.setProperty(o, "flags.jjk5e.automationVersion", SHIKIGAMI_AUTOMATION);
       if (Array.isArray(o.results)) o.results = o.results.map(({ _id, ...r }) => r);
       return o;
     });
     if (docs.length) await Cls.createDocuments(docs, { keepId });
+    if (keepId) for (const d of data.documents) if (keepIds.has(d._id)) {
+      const actor = coll.get(d._id);
+      try { await refreshShikigamiCopy(actor, d); } catch (err) { console.error(`${MODULE_ID} | shikigami copy ${d.name}`, err); }
+    }
   }
+}
+
+const SHIKIGAMI_AUTOMATION = 326;
+/**
+ * Bring the traits of a shikigami already in the world up to date, once per automation change. Statistics, names, images
+ * and tokens stay as the table left them. A trait renamed, rewritten or with other base damage was edited: it is not touched.
+ */
+async function refreshShikigamiCopy(actor, source) {
+  if (!actor || Number(actor.flags?.jjk5e?.automationVersion) >= SHIKIGAMI_AUTOMATION) return 0;
+  const R = foundry.data?.operators?.ForcedReplacement;
+  const text = (item) => String(item.system?.description?.value ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  const dice = (item) => { const b = item.system?.damage?.base; return b ? [b.number ?? 0, b.denomination ?? 0, b.bonus ?? ""].join("|") : ""; };
+  let changed = 0;
+  for (const fresh of source.items ?? []) {
+    const item = actor.items?.get?.(fresh._id);
+    if (!item || item.name !== fresh.name || text(item) !== text(fresh) || dice(item) !== dice(fresh)) continue;
+    const activities = foundry.utils.deepClone(fresh.system.activities ?? {});
+    const uses = fresh.system.uses ? { max: fresh.system.uses.max, recovery: fresh.system.uses.recovery } : {};
+    await item.update({ "system.activities": R ? R.create(activities) : activities, "system.uses": uses });
+    const missing = (fresh.effects ?? []).filter((e) => !item.effects?.some?.((x) => x.id === e._id));
+    if (missing.length) await item.createEmbeddedDocuments("ActiveEffect", missing.map((e) => fxData(foundry.utils.deepClone(e))), { keepId: true });
+    changed++;
+  }
+  await actor.update({ "flags.jjk5e.automationVersion": SHIKIGAMI_AUTOMATION,
+    ...(source.flags?.jjk5e?.summonerCEMod !== undefined && actor.flags?.jjk5e?.summonerCEMod === undefined ? { "flags.jjk5e.summonerCEMod": 0 } : {}) });
+  return changed;
+}
+
+/**
+ * 3.26: a world imported before keeps its tables and macros, but needs the creatures added since and the corrected traits.
+ * DATA_VERSION stays as it is: raising it would delete and rebuild those tables and macros.
+ */
+async function updateWorldCreatures() {
+  if (Number(setting("creatureVersion")) >= SHIKIGAMI_AUTOMATION) return false;
+  await importWorldCopies("Actor");
+  await game.settings.set(MODULE_ID, "creatureVersion", SHIKIGAMI_AUTOMATION);
+  return true;
 }
 
 async function promptImport(reimport = false) {
@@ -2804,9 +2848,21 @@ function registerActivityHooks() {
     const ids = item?.flags?.jjk5e?.costMinusNext;
     if (actor?.isOwner && Array.isArray(ids) && ids.includes(activity.id)) await actor.setFlag(MODULE_ID,"costMinusNext",true);
     const rawRegain = item?.flags?.jjk5e?.ceRegain?.[activity.id] ?? 0;
-    const regain = typeof rawRegain === "string" && actor
+    // "consumed": what this use took from the item's own uses (Cursed Battery gives back the cursed energy it holds).
+    const regain = rawRegain === "consumed"
+      ? (results?.message?.system?.deltas?.item?.[item.id] ?? results?.updates?.item?.filter?.((x) => x._id === item.id)
+          .map((x) => ({ keyPath: "system.uses.spent", delta: (Number(x["system.uses.spent"]) || 0) - (Number(item.system.uses?.spent) || 0) })) ?? [])
+        .filter((x) => x.keyPath === "system.uses.spent").reduce((n, x) => n + Math.max(0, Number(x.delta) || 0), 0)
+      : typeof rawRegain === "string" && actor
       ? Number(dnd5e.utils.simplifyBonus(rawRegain, actor.getRollData())) || 0 : Number(rawRegain) || 0;
     if (actor && regain > 0) await spendCE(actor, -regain, `${item.name} — ${t("CE.Regained")}`);
+    // Eternal Peach: a permanent rise of the maximum cursed energy, kept on the character.
+    const gift = Number(item?.flags?.jjk5e?.ceMaxGrant?.[activity.id]) || 0;
+    if (actor?.isOwner && gift > 0) {
+      await actor.setFlag(MODULE_ID, "ceMaxGifts", (Number(actor.getFlag(MODULE_ID, "ceMaxGifts")) || 0) + gift);
+      await applyScaling(actor);
+      await chat(actor, `<p><strong>${esc(item.name)}</strong> — ${t("CE.MaxRaised", { n: gift })}</p>`);
+    }
     if (item?.flags?.jjk5e?.reload?.[activity.id] && Number(item.system?.uses?.spent) > 0) {
       await item.update({ "system.uses.spent": 0 });
     }
@@ -3958,6 +4014,8 @@ async function applyScaling(actor) {
   const vowCE = getVows(actor).filter((v) => v.active)
     .flatMap((v) => v.terms ?? []).filter((x) => x.type === "ceMax").reduce((sum, x) => sum + (Number(x.value) || 0), 0);
   if (vowCE) bonusParts.push(`(${vowCE})`);
+  const gifts = Number(actor.getFlag(MODULE_ID, "ceMaxGifts")) || 0;
+  if (gifts) bonusParts.push(String(gifts));
   // Multiclassing: only the highest level class's Cursed Energy, scaling with the total character level.
   const mcClass = ceClass(actor);
   const mcBase = mcClass ? `${classScaleAt(mcClass, "cursed-energy", characterLevel(actor))} + ${CE_TOKEN}`
@@ -5194,6 +5252,28 @@ function scaleVengefulSpirit(delta, spirit, summoner) {
   return true;
 }
 
+/** What a V.6 summon takes from its summoner (level, CE modifier, feats of the technique), as token delta data. */
+function summonInheritanceOf(creature, summoner, item = null, activityId = null) {
+  return summonInheritance(creature, summoner, { level: characterLevel(summoner), cemod: ceMod(summoner),
+    names: new Set([...(summoner?.items ?? [])].map(baseName)), forced: item?.flags?.[MODULE_ID]?.summonFeats?.[activityId] ?? {},
+    resolve: (value, data) => {
+      if (typeof value !== "string" || !value.includes("@flags.jjk5e.summoner")) return value;
+      return String(new Roll(value, data).evaluateSync({ strict: false }).total);
+    } });
+}
+function inheritSummonDelta(target, creature, summoner, item, activityId) {
+  const { flags, abilities, items } = summonInheritanceOf(creature, summoner, item, activityId);
+  for (const [key, value] of Object.entries(flags)) target[`flags.jjk5e.${key}`] = value;
+  for (const [key, value] of Object.entries(abilities)) target[`system.abilities.${key}.value`] = value;
+  target.items ??= [];
+  for (const update of items) {
+    const known = target.items.find((owned) => owned._id === update._id);
+    if (known) known.effects = [...(known.effects ?? []).filter((e) => !update.effects.some((x) => x._id === e._id)), ...update.effects];
+    else target.items.push(update);
+  }
+  return Object.keys(flags).length > 0;
+}
+
 async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = null, sourceUuid = null, itemUuid = null, activityId = null }) {
   if(!game.user.isGM || !setting("enableSummoning") || typeof name!=="string" || !name.trim() || !Number.isSafeInteger(count) || count<1 || count>20)return false;
   const summoner=await domainActor(actorUuid);
@@ -5242,6 +5322,20 @@ async function gmSummon({ actorUuid, name, count = 1, userId, sceneId, stats = n
       extra.actorLink = false;
       extra.delta = { system: { attributes: {
         hp: { value: stats.hp, max: stats.hp }, ac: { calc: "flat", flat: stats.ac } } } };
+    }
+    if (actor.flags?.jjk5e?.summonActor) {
+      const delta = {};
+      inheritSummonDelta(delta, actor, summoner, controlledItem, activityId);
+      // The same proficiency override dnd5e's own summon activity writes.
+      if (srcAct?.match?.proficiency) delta.effects = [{ _id: "dnd5eMatchProfic", name: t("Summon.Proficiency"), img: actor.img,
+        changes: [{ key: "system.attributes.prof", mode: 5, value: String(Number(summoner.system?.attributes?.prof) || 2), priority: 20 }] }];
+      const size = [...(srcAct?.creatureSizes ?? [])][0];
+      if (size && SHIKIGAMI_TOKEN_SIZES[size]) {
+        delta["system.traits.size"] = size;
+        extra.width = extra.height = SHIKIGAMI_TOKEN_SIZES[size];
+      }
+      extra.actorLink = false;
+      extra.delta = foundry.utils.mergeObject(extra.delta ?? {}, foundry.utils.expandObject(delta));
     }
     if (actor.flags?.jjk5e?.vengefulSpirit) {
       const delta = {};
@@ -6658,6 +6752,30 @@ function prepareRCTUse(actor,activity) {
       ? {...x,value:amount,scaling:{...x.scaling,mode:"amount",formula:amount}} : x);
   }
   updateOutputActivity(actor,activity,patch);
+}
+/**
+ * An activity for allies ("target.affects.type": "ally", no template) used with an enemy still targeted: Midi-QOL does not
+ * check the side, so the enemy got the heal or the cover. Release the enemies; a heal left without targets goes to its user.
+ * Returns false (which cancels the use) when nobody is left to receive anything else.
+ */
+function allyTargetsOnly(actor, activity, config) {
+  if (!activity?.item?.flags?.jjk5e || activity.target?.affects?.type !== "ally" || activity.target?.template?.type) return;
+  const source = actorToken(actor), side = Number(source?.document?.disposition ?? 0);
+  const targets = [...(game.user?.targets ?? [])];
+  const hostile = side ? targets.filter((token) => Number(token.document?.disposition) === -side) : [];
+  if (!hostile.length) return;
+  for (const token of hostile) token.setTarget?.(false, { releaseOthers: false });
+  const left = targets.filter((token) => !hostile.includes(token));
+  if (!left.length && activity.type === "heal" && source?.setTarget) {
+    source.setTarget(true, { releaseOthers: false });
+    left.push(source);
+  }
+  // Midi-QOL remembers the targets of the moment the use began: correct that copy too.
+  const remembered = config?.midiOptions?.workflowOptions;
+  if (remembered?.preSelectedTargetUuids) remembered.preSelectedTargetUuids = left.map((token) => token.document.uuid);
+  if (left.length) { config?.workflow?.setTargets?.(new Set(left)); return; }
+  ui.notifications.warn(t("Notify.AllyOnly", { name: activity.item.name }));
+  return false;
 }
 function rctNativeOwner(activity, actor) {
   if (!poolHealActivity(activity) || !setting("selfHealAuto")) return false;
@@ -9039,6 +9157,7 @@ Hooks.once("init", () => {
     scope: "world", config: true, type, default: def, ...extra
   });
   game.settings.register(MODULE_ID, "importedVersion", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(MODULE_ID, "creatureVersion", { scope: "world", config: false, type: Number, default: 0 });
   reg("dataLanguage", String, "auto", {
     choices: { auto: "JJK5E.Settings.dataLanguage.Auto", en: "JJK5E.Settings.dataLanguage.En",
       es: "JJK5E.Settings.dataLanguage.Es" },
@@ -9409,6 +9528,9 @@ Hooks.once("ready", async () => {
   if (isActiveGM() && setting("importedVersion") !== DATA_VERSION) {
     if (needsWorldImport()) await promptImport(false);
     else await setupFromModulePacks();
+  }
+  if (isActiveGM() && setting("importedVersion") === DATA_VERSION) {
+    try { await updateWorldCreatures(); } catch (err) { console.error(`${MODULE_ID} | world creatures`, err); }
   }
 });
 
@@ -10294,9 +10416,10 @@ function registerMidiHooks() {
     if (plan) prepareCreativeCast(actor, activity, plan);
   });
   // Midi also picks its targets before dnd5e.preUseActivity: with an enemy selected, the RCT heal went to the enemy.
-  Hooks.on("midi-qol.preTargeting", ({ activity } = {}) => {
+  Hooks.on("midi-qol.preTargeting", ({ activity, config } = {}) => {
     const actor = activity?.actor ?? activity?.item?.actor;
     if (actor && poolHealActivity(activity)) prepareRCTUse(actor, activity);
+    else if (actor) return allyTargetsOnly(actor, activity, config);
   });
   Hooks.on("midi-qol.preDamageRoll", carryUnarmedAttackAbility);
   Hooks.on("midi-qol.preItemRollV2", (context) => {
@@ -10511,16 +10634,16 @@ async function summonFallback(activity) {
   const name = info?.name ?? profile?.name;
   if (!name) return;
   const actor = activity.actor;
-  const rollData = activity.getRollData?.() ?? actor.getRollData();
-  const evalF = async (f) => (f ? (await new Roll(String(f), rollData).evaluate()).total : 0);
   const src = (profile?.uuid && fromUuidSync?.(profile.uuid)) || game.actors.find((a) => a.name === name);
+  const rollData = { ...(activity.getRollData?.() ?? actor.getRollData()), summon: src?.getRollData?.() ?? {} };
+  const evalF = async (f) => (f ? (await new Roll(String(f), rollData).evaluate()).total : 0);
   const base = src?.system?.attributes ?? {};
   const stats = {
     hp: (Number(base.hp?.max) || 0) + (await evalF(activity.bonuses?.hp)),
     ac: (Number(base.ac?.flat ?? base.ac?.value) || 10) + (await evalF(activity.bonuses?.ac))
   };
   return viaGM("summon", { actorUuid: actor.uuid, name: src?.name ?? name, sourceUuid: src?.uuid ?? null,
-    count: Number(info?.count ?? profile?.count) || 1, userId: game.user.id, sceneId: canvas?.scene?.id, stats,
+    count: Number(info?.count) || Number(await evalF(profile?.count)) || 1, userId: game.user.id, sceneId: canvas?.scene?.id, stats,
     itemUuid: activity.item?.uuid ?? null, activityId: activity.id });
 }
 
@@ -18182,6 +18305,8 @@ function originSaveDC(effect) {
   try { origin = effectOriginUuid(effect) ? fromUuidSync(effectOriginUuid(effect)) : null; } catch { origin = null; }
   const item=origin?.documentName==="Item"?origin:origin?.item;
   const actor = item?.actor ?? origin?.actor ?? (origin?.documentName === "Actor" ? origin : null);
+  // A V.6 summon uses its summoner's cursed energy save DC.
+  if (actor?.flags?.jjk5e?.summonActor) return 8 + (Number(actor.system?.attributes?.prof) || 2) + (Number(actor.flags.jjk5e.summonerCEMod) || 0);
   const dc = Number(actor?.system?.attributes?.spell?.dc) || Number(actor?.system?.attributes?.spelldc);
   if (dc && !item?.flags?.jjk5e) return dc;
   const prof = Number(actor?.system?.attributes?.prof) || 2;
@@ -18529,6 +18654,11 @@ Hooks.once("init", () => {
     if (actorUpdates && tokenUpdates && scaleVengefulSpirit(actorUpdates, actor, activity?.actor ?? activity?.item?.actor)) {
       tokenUpdates.actorLink = false;
     }
+  });
+  Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => {
+    const summoner = activity?.actor ?? activity?.item?.actor;
+    if (config?.actorUpdates && summoner && config.actor?.flags?.jjk5e?.summonActor)
+      inheritSummonDelta(config.actorUpdates, config.actor, summoner, activity.item, activity.id);
   });
   Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareMaximumSummon(activity, config));
   Hooks.on("dnd5e.preSummonToken", (activity, _profile, config) => prepareTenShadowsRitualToken(activity, config?.tokenUpdates));
@@ -23019,15 +23149,20 @@ async function rollCorruptionDirection(actor) {
 }
 
 /* ---- Reactions that reduce damage you take (2.30.0) ----
- * Items declare flags.jjk5e.damageReaction = { activity, formula, types?, label }. After dnd5e applies damage to a
+ * Items declare flags.jjk5e.damageReaction = { activity, formula, types?, label, uses? }; the formula "half" is resistance to
+ * that damage, and `uses` spends a use of the item. After dnd5e applies damage to a
  * creature that has one (Midi-QOL applies through dnd5e too), its owners and the GM get a card: the button spends the
  * activity's CE, rolls the reduction and gives the hit points back, once per round. */
+const damageReactionUses = (item) => Math.floor(Number(new Roll(String(item.system?.uses?.max || "0"), item.actor?.getRollData?.() ?? {})
+  .evaluateSync({ strict: false }).total) || 0) - (Number(item.system?.uses?.spent) || 0);
 function damageReactionsOf(actor) {
   return [...(actor?.items ?? [])].filter((i) => {
     const r = i.flags?.[MODULE_ID]?.damageReaction;
     if (!r?.formula || !i.system?.activities?.get?.(r.activity)) return false;
     // Dark Vortex's Absorb: only while the creature keeps concentrating on the vortex.
     if (r.whileConcentrating && !concentrating237(actor,i)) return false;
+    // "uses": the reaction spends a use of its item (Uncanny Endurance, Swift Escape).
+    if (r.uses && !(damageReactionUses(i) > 0)) return false;
     return true;
   });
 }
@@ -23083,9 +23218,12 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const cost = Number(item.flags?.[MODULE_ID]?.ceCosts?.[r.activity]??0);
   if (!Number.isSafeInteger(cost) || cost<0) return false;
   const data = actor.getRollData?.() ?? {};
-  const roll = await new Roll(safeFormula(r.formula, data), data).evaluate();
+  if (r.uses && !(damageReactionUses(item) > 0)) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
+  const whole = Math.max(0, Math.floor(Number(lost?.hp) || 0)) + Math.max(0, Math.floor(Number(lost?.temp) || 0));
+  const roll = await new Roll(r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
   if (!Number.isFinite(roll.total) || stamp!==reactionStamp252(actor) || (stamp && reactionSpent(actor))) return false;
   if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
+  if (r.uses) await item.update({ "system.uses.spent": (Number(item.system.uses?.spent) || 0) + 1 });
   // Give back what the hit took: hit points first, then the temporary ones it ate.
   const lostHP = Math.max(0, Math.floor(Number(lost?.hp) || 0)), lostTemp = Math.max(0, Math.floor(Number(lost?.temp) || 0));
   const back = Math.max(0, Math.min(lostHP + lostTemp, Math.floor(roll.total)));
@@ -24974,7 +25112,8 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 /* ======================================================================================================== */
 /*  G Warstaff — manga panels: seconds marked per caster, capped by proficiency; foresight needs them         */
 /* ======================================================================================================== */
-const FORESIGHT_SECONDS = { goNV077dC7CKHtnH: 1, eZpx6XSp6yxWOe7X: 1, U7F4yTcIZ447z471: 3, h3AOjB7J7vTbtnKY: 3 };
+const FORESIGHT_SECONDS = { goNV077dC7CKHtnH: 1, eZpx6XSp6yxWOe7X: 1, U7F4yTcIZ447z471: 3, h3AOjB7J7vTbtnKY: 3,
+  "3kHjqkVXKFRV5sxd": 2, k4NRn59a7soTaGx9: 2 };
 /** Seconds of the target's future the caster can see: one per manga panel the caster attached, up to the proficiency bonus. */
 function secondsMarked(target, caster) {
   const panels = target?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.mangaPanel && originActor(e)?.uuid === caster?.uuid).length ?? 0;
@@ -26846,6 +26985,44 @@ Hooks.on("midi-qol.preTargetSave",(target,workflow,details)=>{
     else {
       choice.hasDisadvantage=true;
       tracker?.addAttribution?.("DIS","jjk5e.heightened",t("Creativity.heightened"));
+    }
+  }
+});
+
+/* ---- 3.26: saves with advantage or disadvantage by their cause (scripts/jjk5e-save-edges.mjs) ---- */
+const effectSource = (effect) => ({ item: originItem(effect), actor: originActor(effect) });
+/** What asks for this save: an activity, or the effect whose repeated save Midi-QOL is rolling. */
+function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, saverToken = null) {
+  let effect = null;
+  if (overTimeUuid) try { effect = fromUuidSync(overTimeUuid); } catch { effect = null; }
+  const item = effect ? originItem(effect) : activity?.item ?? null;
+  const source = effect ? originActor(effect) : activity?.actor ?? activity?.item?.actor ?? null;
+  const from = sourceToken ?? source?.token?.object ?? actorToken(source), to = saverToken ?? saver?.token?.object ?? actorToken(saver);
+  const metric = /^m(?:eters?|etres?|etros?)?$/i.test((to?.document ?? to)?.parent?.grid?.units ?? "");
+  return { saver, source, item, activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1),
+    statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
+}
+const saveEdgesOf = (cause) => saveEdges(cause, effectSource, liveWard);
+Hooks.on("dnd5e.preRollSavingThrowV2", (config, _dialog, message) => {
+  const saver = config?.subject;
+  // With Midi-QOL its own hook below decides, once, for the saves of a workflow.
+  if (!saver?.items || config.workflow || config.midiOptions?.workflow) return;
+  const activity = originatingActivityCard(message)?.getAssociatedActivity?.();
+  if (!activity) return;
+  const plan = saveEdgesOf(saveCause(saver, activity));
+  if (plan.advantage.length) config.advantage = true;
+  if (plan.disadvantage.length) config.disadvantage = true;
+});
+Hooks.on("midi-qol.preTargetSave", (target, workflow, details) => {
+  const saver = target?.actor ?? target?.document?.actor;
+  if (!saver || !details) return;
+  const plan = saveEdgesOf(saveCause(saver, workflow?.activity, workflow?.workflowOptions?.overTimeEffectUuid, workflow?.token, asToken(target)));
+  for (const [mode, code, flag] of [["advantage", "ADV", "hasAdvantage"], ["disadvantage", "DIS", "hasDisadvantage"]]) {
+    if (!plan[mode].length) continue;
+    details[mode] = true;
+    for (const choice of [details, ...Object.values(details.advantageByChoice ?? {})]) {
+      choice[flag] = true;
+      for (const name of plan[mode]) (choice.modifierTracker ?? choice.tracker)?.addAttribution?.(code, `jjk5e.save.${name}`, name);
     }
   }
 });

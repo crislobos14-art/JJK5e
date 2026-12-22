@@ -26,7 +26,7 @@
    "jcUpDxyQCJkygqG4": {
     "_id": "jcUpDxyQCJkygqG4",
     "type": "utility",
-    "name": "Special",
+    "name": "Riding: attacks against the mount have disadvantage",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -40,20 +40,64 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "nb6txKaYJrv67nC9",
+      "onSave": false
+     }
+    ]
    }
   }
  },
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "0830a14957"
+   "rev": "748964569c",
+   "automation": "automated",
+   "automationNotes": "Use it on the mount when you get on; remove the effect when you get off."
   }
  },
- "_key": "!items!26VtgUwy20Ovro0l"
+ "_key": "!items!26VtgUwy20Ovro0l",
+ "effects": [
+  {
+   "_id": "nb6txKaYJrv67nC9",
+   "name": "Saddle of the Cavalier: attacks against the mount have disadvantage",
+   "img": "modules/jjk5e/icons/items/saddle-of-the-cavalier.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.grants.disadvantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!26VtgUwy20Ovro0l.nb6txKaYJrv67nC9"
+  }
+ ]
 }

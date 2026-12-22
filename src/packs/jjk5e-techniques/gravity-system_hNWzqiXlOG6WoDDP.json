@@ -24,7 +24,7 @@
    "Was3HiWmu550Xw12": {
     "_id": "Was3HiWmu550Xw12",
     "type": "save",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): STR save, force damage, Crushed, Heavy Gravity",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -101,7 +101,7 @@
    "opXNTcnURCTa93yu": {
     "_id": "opXNTcnURCTa93yu",
     "type": "utility",
-    "name": "Reaction (6 CE)",
+    "name": "Reaction (6 CE): Gravity System",
     "sort": 0,
     "img": null,
     "activation": {
@@ -222,7 +222,7 @@
    },
    "automationNotes": "Reaction: reduce the triggering damage by a Gravity System damage roll (GM applies). Perfect Gravity (18th) disadvantage/exhaustion is GM-ruled.",
    "automation": "partial",
-   "rev": "e5e3272f20",
+   "rev": "ff960bb7f1",
    "failBy": {
     "Was3HiWmu550Xw12": [
      {

@@ -19,7 +19,7 @@
    "4Kinngzzx56fO6IL": {
     "_id": "4Kinngzzx56fO6IL",
     "type": "damage",
-    "name": "Special",
+    "name": "Special: 8d8 force, prone",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -179,7 +179,7 @@
    "domainActivity": "qJtwkBijxCyLQTMG",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "96cc486f2a",
+   "rev": "d3efa56579",
    "domainSign": true
   }
  },

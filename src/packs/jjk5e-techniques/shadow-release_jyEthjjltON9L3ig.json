@@ -24,7 +24,7 @@
    "jwGAvYjpOP58OqlB": {
     "_id": "jwGAvYjpOP58OqlB",
     "type": "utility",
-    "name": "Bonus Action (2 CE)",
+    "name": "Bonus Action (2 CE): Shadow Release",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -136,7 +136,7 @@
     "level": 3
    },
    "automation": "partial",
-   "rev": "5f304a6e47",
+   "rev": "b2dd1643fc",
    "automationNotes": "Use the bonus action for a normal CE check, or spend your full turn for advantage. Resolve binding DC and removal at the table."
   }
  },

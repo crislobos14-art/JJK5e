@@ -24,7 +24,7 @@
    "JT234T44PNaxfWeZ": {
     "_id": "JT234T44PNaxfWeZ",
     "type": "utility",
-    "name": "Reaction (5 CE)",
+    "name": "Reaction (5 CE): Quick Pose",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -67,7 +67,7 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "9464476958"
+   "rev": "2a4d0f27d4"
   }
  },
  "folder": "d3tvju1gFLiRbf1c",

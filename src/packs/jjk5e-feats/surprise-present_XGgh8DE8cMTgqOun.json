@@ -24,7 +24,7 @@
    "VEM2rDGIcThDiozK": {
     "_id": "VEM2rDGIcThDiozK",
     "type": "save",
-    "name": "Reaction",
+    "name": "Reaction: DEX save, 2d10 bludgeoning",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -101,7 +101,7 @@
    ],
    "automationNotes": "Object damage by size (2d10 shown, Medium). Weapon instead: attack the attacker at advantage. Cost: twice the receipt's CE.",
    "automation": "automated",
-   "rev": "de0a838db9"
+   "rev": "7b69230f23"
   }
  },
  "folder": "UU2pjYTH69wH4knu",

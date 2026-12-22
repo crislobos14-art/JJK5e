@@ -29,7 +29,7 @@
    "AuolEaFbEPsKgU0N": {
     "_id": "AuolEaFbEPsKgU0N",
     "type": "utility",
-    "name": "Action",
+    "name": "Pluck a bead: advantage on Athletics for 1 minute",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -50,14 +50,27 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
-     "concentration": false
-    }
+     "concentration": false,
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "QC5kfdHOBRm69PDz",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -70,14 +83,14 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "e03d6c5fb1",
+   "rev": "bad884fc8a",
    "automation": "automated"
   }
  },
  "effects": [
   {
    "_id": "QC5kfdHOBRm69PDz",
-   "name": "Crystal Bracelet (toggle)",
+   "name": "Crystal Bracelet: advantage on Athletics",
    "img": "modules/jjk5e/icons/items/crystal-bracelet.svg",
    "changes": [
     {
@@ -87,9 +100,12 @@
      "priority": null
     }
    ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {

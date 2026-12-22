@@ -23,7 +23,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "5d863de770"
+   "rev": "5bf127a903",
+   "automation": "automated",
+   "automationNotes": "Enable the effect when you attack a creature of the race you hate."
   }
  },
  "folder": "MrUJYYzCm8S5kHBr",

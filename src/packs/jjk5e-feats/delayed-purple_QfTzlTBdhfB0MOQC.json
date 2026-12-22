@@ -24,7 +24,7 @@
    "ioYrXlMkJHpr07YM": {
     "_id": "ioYrXlMkJHpr07YM",
     "type": "utility",
-    "name": "Reaction",
+    "name": "Reaction: Delayed Purple",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -76,7 +76,7 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "2da488c3ef"
+   "rev": "4415d2e7c6"
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",

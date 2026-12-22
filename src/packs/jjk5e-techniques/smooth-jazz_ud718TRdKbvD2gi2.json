@@ -24,7 +24,7 @@
    "NvEh1lLuCxnIKlFh": {
     "_id": "NvEh1lLuCxnIKlFh",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): deafened",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -91,7 +91,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "487fa13b12"
+   "rev": "30a5dd2862"
   }
  },
  "effects": [

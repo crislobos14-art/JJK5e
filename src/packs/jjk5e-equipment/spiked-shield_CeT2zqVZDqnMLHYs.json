@@ -33,7 +33,7 @@
    "ahkMyGjdj53FtPTY": {
     "_id": "ahkMyGjdj53FtPTY",
     "type": "save",
-    "name": "Action (3 CE)",
+    "name": "Spike Salvo (3 CE): 30-ft cone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -94,6 +94,75 @@
       }
      ]
     }
+   },
+   "tcGFV9pLgwCNa9fz": {
+    "_id": "tcGFV9pLgwCNa9fz",
+    "type": "attack",
+    "name": "Shield Bash (replaces an attack)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "attack": {
+     "ability": "str",
+     "bonus": "",
+     "critical": {
+      "threshold": null
+     },
+     "flat": false,
+     "type": {
+      "value": "melee",
+      "classification": "weapon"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 6,
+       "bonus": "@mod",
+       "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "otherActivityId": "none"
    }
   }
  },
@@ -103,7 +172,8 @@
    "ceCosts": {
     "ahkMyGjdj53FtPTY": 3
    },
-   "rev": "c890ea4397"
+   "rev": "6c124668a0",
+   "automation": "automated"
   }
  },
  "_key": "!items!CeT2zqVZDqnMLHYs"

@@ -24,7 +24,7 @@
    "T5hurwXjygV2WPIv": {
     "_id": "T5hurwXjygV2WPIv",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): invisible",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -81,7 +81,7 @@
    "forTechniques": [
     "Sky Manipulation"
    ],
-   "rev": "e239a01fa0"
+   "rev": "927d6e7cd9"
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",

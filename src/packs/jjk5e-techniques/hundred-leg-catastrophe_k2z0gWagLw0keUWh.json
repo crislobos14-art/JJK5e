@@ -19,7 +19,7 @@
    "Xxh4SKTAnNz37Osw": {
     "_id": "Xxh4SKTAnNz37Osw",
     "type": "attack",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): attack, 8d10 necrotic",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -237,7 +237,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "38c588538b",
+   "rev": "6569871139",
    "needsEffect": {
     "names": [
      "Centipede Shroud"

@@ -128,7 +128,7 @@
    },
    "eDs9XGrpWdPma7os": {
     "_id": "eDs9XGrpWdPma7os",
-    "type": "utility",
+    "type": "summon",
     "name": "Ink Crow (3 CE)",
     "sort": 0,
     "img": null,
@@ -151,16 +151,50 @@
      "override": true
     },
     "range": {
-     "units": "self",
+     "value": "60",
+     "units": "ft",
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
-    "effects": []
+    "bonuses": {
+     "ac": "",
+     "hp": "",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": false,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "wHds5QGhbcZo2tu2",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Ink Crow",
+      "types": [],
+      "uuid": "Actor.ER9QeXoCsmausPH2"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -219,9 +253,15 @@
    "technique": "Esoteric Art",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Painting manipulation is now a bonus action; traps +2 dice (+4 at 11th); 30-ft terrain; sturdier structures.",
-   "automation": "automated",
-   "rev": "e2b2f46fc7"
+   "automationNotes": "Painting manipulation is now a bonus action; traps +2 dice (+4 at 11th); 30-ft terrain; sturdier structures. The manual uses the young winter wolf for the Greater Ink Wolf: its stat block is not in the SRD, so place that creature by hand.",
+   "automation": "partial",
+   "rev": "2c64d99d1b",
+   "summons": {
+    "eDs9XGrpWdPma7os": {
+     "name": "Ink Crow",
+     "count": 1
+    }
+   }
   }
  },
  "effects": [

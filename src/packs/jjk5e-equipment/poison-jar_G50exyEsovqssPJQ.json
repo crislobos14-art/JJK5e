@@ -26,7 +26,7 @@
    "6Lu97codsFnGxfVu": {
     "_id": "6Lu97codsFnGxfVu",
     "type": "save",
-    "name": "Action",
+    "name": "Seal a cursed spirit: DC 15 CHA",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -41,13 +41,16 @@
     },
     "range": {
      "value": "5",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -77,7 +80,9 @@
  "flags": {
   "jjk5e": {
    "grade": "2nd Grade",
-   "rev": "b62d25f877"
+   "rev": "2ee2bbb17b",
+   "automation": "partial",
+   "automationNotes": "A cursed spirit of CR lower than 1 fails and one of CR higher than 2 succeeds without rolling. The jar holds a combined CR of 5: the GM removes the sealed spirit."
   }
  },
  "_key": "!items!G50exyEsovqssPJQ",

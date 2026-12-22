@@ -18,7 +18,7 @@
   "activities": {
    "hqsMkT3umtujwRFp": {
     "_id": "hqsMkT3umtujwRFp",
-    "type": "utility",
+    "type": "summon",
     "name": "Summon a fox shikigami (2 CE)",
     "sort": 0,
     "activation": {
@@ -40,15 +40,51 @@
      "override": true
     },
     "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
-     "units": "inst",
+     "value": "24",
+     "units": "hour",
+     "concentration": false,
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "@prof",
+     "hp": "@details.level",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "k4T8s8EUKZRcnQf3",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Kitsune",
+      "types": [],
+      "uuid": "Actor.mEnZVsbuhvzqGQaw"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    }
   },
   "uses": {
@@ -92,9 +128,20 @@
    "technique": "Starlight Symphony",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Up to prof foxes, 24 h; command all as a bonus action.",
+   "automationNotes": "Up to your proficiency bonus in foxes, 24 hours each. Command all as a bonus action. Enduring Shikigami is applied by the module.",
    "automation": "automated",
-   "rev": "06f50f50a4"
+   "rev": "c13716f400",
+   "summons": {
+    "hqsMkT3umtujwRFp": {
+     "name": "Kitsune",
+     "count": 1
+    }
+   },
+   "summonRules": {
+    "hqsMkT3umtujwRFp": {
+     "limit": "@prof"
+    }
+   }
   }
  },
  "folder": "MxqACO3emHCjwL5R",

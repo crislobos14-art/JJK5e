@@ -19,7 +19,7 @@
    "9BMtt8kVD9uxtCUt": {
     "_id": "9BMtt8kVD9uxtCUt",
     "type": "save",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): DEX save, force damage, prone",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -148,7 +148,7 @@
    "spellFrom": "feat",
    "automationNotes": "While you fly, creatures save at disadvantage.",
    "automation": "automated",
-   "rev": "147529cb2c"
+   "rev": "8886fb6be0"
   }
  },
  "effects": [

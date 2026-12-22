@@ -24,7 +24,7 @@
    "x1njwhz2S4Rktgmy": {
     "_id": "x1njwhz2S4Rktgmy",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): Written on your Face",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -62,7 +62,7 @@
    "w5K5QTjL35xhH2GJ": {
     "_id": "w5K5QTjL35xhH2GJ",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Super Gag",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -111,7 +111,7 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "8291b07737"
+   "rev": "a43c6867d5"
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

@@ -140,7 +140,31 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "so6fYKCWZqc8zAkd",
+     "name": "Keen Hearing",
+     "type": "base",
+     "transfer": true,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.skills.prc.roll.mode",
+       "mode": 2,
+       "value": "1",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {}
+     },
+     "img": "modules/jjk5e/icons/items/keen-hearing.svg",
+     "_key": "!actors.items.effects!7rW9n8RAYixAqSVJ.ZEc0WuLb6uMOJn3G.so6fYKCWZqc8zAkd"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -351,7 +375,7 @@
      "yKIU3ZZXlU6WAtWv": {
       "_id": "yKIU3ZZXlU6WAtWv",
       "type": "utility",
-      "name": "",
+      "name": "Living Cover: three-quarters cover",
       "sort": 0,
       "activation": {
        "type": "reaction",
@@ -372,12 +396,69 @@
        "override": false
       },
       "range": {
-       "override": false
+       "value": "5",
+       "units": "ft",
+       "override": true
       },
       "target": {
-       "override": false,
+       "affects": {
+        "type": "ally",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
        "prompt": true
-      }
+      },
+      "effects": [
+       {
+        "_id": "MaoSeoz69LDrrMpr",
+        "onSave": false
+       }
+      ]
+     },
+     "v6m2dLDfZBWEd3vC": {
+      "_id": "v6m2dLDfZBWEd3vC",
+      "type": "utility",
+      "name": "Living Cover (bloodied): half cover",
+      "sort": 0,
+      "activation": {
+       "type": "action",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "ally",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [
+       {
+        "_id": "fXwShjKNyvfmaVWC",
+        "onSave": false
+       }
+      ]
      }
     },
     "type": {
@@ -392,7 +473,80 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "MaoSeoz69LDrrMpr",
+     "name": "Living Cover: three-quarters cover (+5 AC and DEX saves)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.ac.bonus",
+       "mode": 2,
+       "value": "5",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.dex.save.roll.bonus",
+       "mode": 2,
+       "value": "+5",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "turnStart"
+       ]
+      }
+     },
+     "img": "modules/jjk5e/icons/items/living-cover.svg",
+     "_key": "!actors.items.effects!7rW9n8RAYixAqSVJ.GV2PhajyJWkLy9Us.MaoSeoz69LDrrMpr"
+    },
+    {
+     "_id": "fXwShjKNyvfmaVWC",
+     "name": "Living Cover: half cover (+2 AC and DEX saves)",
+     "type": "base",
+     "transfer": false,
+     "disabled": false,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.ac.bonus",
+       "mode": 2,
+       "value": "2",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.dex.save.roll.bonus",
+       "mode": 2,
+       "value": "+2",
+       "priority": 20
+      }
+     ],
+     "duration": {
+      "rounds": 1
+     },
+     "flags": {
+      "jjk5e": {},
+      "dae": {
+       "specialDuration": [
+        "turnStart"
+       ]
+      }
+     },
+     "img": "modules/jjk5e/icons/items/living-cover.svg",
+     "_key": "!actors.items.effects!7rW9n8RAYixAqSVJ.GV2PhajyJWkLy9Us.fXwShjKNyvfmaVWC"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },

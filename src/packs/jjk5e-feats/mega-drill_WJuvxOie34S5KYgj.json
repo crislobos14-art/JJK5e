@@ -24,7 +24,7 @@
    "UE65tqQSh7vdAcpJ": {
     "_id": "UE65tqQSh7vdAcpJ",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save, piercing damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -110,7 +110,7 @@
    "forTechniques": [
     "Hair Manipulation"
    ],
-   "rev": "c895a4f350",
+   "rev": "f7b45acf47",
    "dmgScale": {
     "UE65tqQSh7vdAcpJ": [
      [

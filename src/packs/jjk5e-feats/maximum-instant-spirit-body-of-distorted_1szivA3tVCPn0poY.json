@@ -24,7 +24,7 @@
    "enNw25iDlwHChB9h": {
     "_id": "enNw25iDlwHChB9h",
     "type": "utility",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): Instant Spirit Body",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -151,7 +151,7 @@
     "Idle Transfiguration"
    ],
    "automation": "automated",
-   "rev": "d65ce0ace4"
+   "rev": "c56974a400"
   }
  },
  "folder": "AzMxVgHP2Otjp6Ju",

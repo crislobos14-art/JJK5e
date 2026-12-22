@@ -19,7 +19,7 @@
    "8VEriIq1GcuVBmFT": {
     "_id": "8VEriIq1GcuVBmFT",
     "type": "attack",
-    "name": "Action (1 CE)",
+    "name": "Action (1 CE): attack, cold damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -154,7 +154,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "b6f40d9c4f"
+   "rev": "343faf7d91"
   }
  },
  "folder": "Ao9OCl7PHP0hxQBD",

@@ -24,7 +24,7 @@
    "4sVxMKPbHWephdo1": {
     "_id": "4sVxMKPbHWephdo1",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Tunnel Fighter stance",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -61,7 +61,7 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": false,
-   "rev": "64ba7a5dd3",
+   "rev": "802bb7919e",
    "automation": "automated",
    "automationNotes": "The stance lasts until the start of your next turn. While it is on, your opportunity attacks do not use your reaction."
   }

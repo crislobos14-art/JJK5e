@@ -24,7 +24,7 @@
    "gsGlvp1km0gsDLv0": {
     "_id": "gsGlvp1km0gsDLv0",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Action (5 CE): Sapping Roots",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -68,7 +68,7 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "9d91d2d114"
+   "rev": "18651a3ba3"
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",

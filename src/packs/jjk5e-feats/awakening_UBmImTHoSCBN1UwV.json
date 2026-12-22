@@ -24,7 +24,7 @@
    "CJBefRQAhzm9XYU8": {
     "_id": "CJBefRQAhzm9XYU8",
     "type": "utility",
-    "name": "Action (10 CE)",
+    "name": "Action (10 CE): Awakening",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Idle Transfiguration"
    ],
-   "rev": "5259b6d9f4"
+   "rev": "67f60247aa"
   }
  },
  "folder": "AzMxVgHP2Otjp6Ju",

@@ -19,7 +19,7 @@
    "i3XrSuMfGBZEYwb7": {
     "_id": "i3XrSuMfGBZEYwb7",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Enlarged Gavel",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -60,7 +60,7 @@
    "YcdY6qSwX3tuOvYg": {
     "_id": "YcdY6qSwX3tuOvYg",
     "type": "save",
-    "name": "Action",
+    "name": "Action: DEX save, 4d8 bludgeoning",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -170,7 +170,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "82a541d600",
+   "rev": "9e9b426473",
    "automationNotes": "The roll uses 4d8 + twice STR (the top tier, 2d8, doubled). With the enlarged pole hammer (d10 to d12), roll 2d12 instead. The manual does not say how the light hammer or the maul move up the tier ladder; the GM decides."
   }
  },

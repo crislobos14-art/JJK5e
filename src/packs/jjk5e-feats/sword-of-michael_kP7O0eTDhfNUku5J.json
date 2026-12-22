@@ -24,7 +24,7 @@
    "teDztV4apu9WTrK7": {
     "_id": "teDztV4apu9WTrK7",
     "type": "attack",
-    "name": "Action (8 CE)",
+    "name": "Action (8 CE): attack, 10d12 radiant, Extinguished",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -112,7 +112,7 @@
     "Technique Extermination"
    ],
    "automation": "automated",
-   "rev": "cc114341cb"
+   "rev": "7f045d4be8"
   }
  },
  "folder": "gjva3zbKGp06jB9X",

@@ -72,7 +72,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "a01279304c"
+   "rev": "0e11f33743",
+   "automation": "partial",
+   "automationNotes": "Place the barrier on the map: AC 15, 30 hit points, immune to poison and psychic damage, 1 minute."
   }
  },
  "_key": "!items!hjQesjqaSrmQJip1"

@@ -43,6 +43,7 @@
   },
   "properties": [
    "mgc",
+   "rch",
    "ver"
   ],
   "proficient": null,
@@ -64,13 +65,28 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
-    }
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 12,
+       "bonus": "",
+       "types": [
+        "lightning"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "otherActivityId": "none"
    },
    "3BclauINRlQQM2t9": {
     "_id": "3BclauINRlQQM2t9",
     "type": "utility",
-    "name": "Special (1 CE)",
+    "name": "Positive charge (1 CE, Mythical Beast Amber)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -94,7 +110,7 @@
    "IJuBTGiUyXbRuMRA": {
     "_id": "IJuBTGiUyXbRuMRA",
     "type": "save",
-    "name": "Action",
+    "name": "Lightning bolt to the staff: 1d12 per charge",
     "sort": 100000,
     "activation": {
      "type": "action",
@@ -104,18 +120,21 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "20"
      }
     },
     "range": {
      "value": "30",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -144,7 +163,9 @@
         "formula": ""
        },
        "scaling": {
-        "number": 1
+        "mode": "whole",
+        "number": 1,
+        "formula": ""
        }
       }
      ]
@@ -161,7 +182,9 @@
    "ceCosts": {
     "3BclauINRlQQM2t9": 1
    },
-   "rev": "a9a9a8dd72"
+   "rev": "67ad33a959",
+   "automation": "partial",
+   "automationNotes": "The hit adds 1d12 lightning. Count the charges and set them as the scaling of the bolt; choose the creatures between you and the staff."
   }
  },
  "_key": "!items!yMf8wQuycSMp1VuC"

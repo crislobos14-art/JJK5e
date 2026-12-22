@@ -24,7 +24,7 @@
    "ehCW5uRuORIepfxY": {
     "_id": "ehCW5uRuORIepfxY",
     "type": "utility",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): Diptych",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -66,7 +66,7 @@
    "forTechniques": [
     "Esoteric Art"
    ],
-   "rev": "bc080db29b"
+   "rev": "a4a9071351"
   }
  },
  "folder": "0WVL6in6ehAyEIQ5",

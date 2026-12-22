@@ -89,15 +89,24 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "e39231aa76",
+   "rev": "df0caf39b9",
    "ceCosts": {
     "tJOonTvdpcL7UqeC": 1
    },
    "ceSteps": {
     "tJOonTvdpcL7UqeC": 1
    },
-   "automationNotes": "Advantage on saves against frightened and charmed: apply by hand.",
-   "automation": "partial"
+   "automationNotes": "Advantage on saves against the frightened and charmed conditions is automatic while they are equipped and attuned.",
+   "automation": "automated",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "frightened",
+      "charmed"
+     ]
+    }
+   ]
   }
  },
  "_key": "!items!aWy3dBCN6jAKpnzU",

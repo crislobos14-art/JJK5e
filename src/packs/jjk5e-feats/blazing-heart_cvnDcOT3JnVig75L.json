@@ -24,7 +24,7 @@
    "dcLwrkX5oUKQ2XB1": {
     "_id": "dcLwrkX5oUKQ2XB1",
     "type": "heal",
-    "name": "Special",
+    "name": "Special: temporary hit points",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -85,7 +85,7 @@
    "forTechniques": [
     "Blazing Courage"
    ],
-   "rev": "cab4bfe86a"
+   "rev": "2b08bde092"
   }
  },
  "folder": "FQaknUUFDMQmvcGr",

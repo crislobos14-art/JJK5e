@@ -68,7 +68,9 @@
  "flags": {
   "jjk5e": {
    "grade": "Special Grade",
-   "rev": "7d81c228af"
+   "rev": "455358ee92",
+   "automation": "partial",
+   "automationNotes": "The table turns off the magic and the cursed energy features that this weapon touches."
   }
  },
  "_key": "!items!lxAhc2L4bHVYA1Xs"

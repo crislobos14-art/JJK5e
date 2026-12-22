@@ -18,7 +18,7 @@
   "activities": {
    "EKcGWGZTKptdIRSC": {
     "_id": "EKcGWGZTKptdIRSC",
-    "type": "utility",
+    "type": "summon",
     "name": "Imbue a puppet (1 CE, 2 Minor traits)",
     "sort": 0,
     "activation": {
@@ -40,12 +40,85 @@
      "override": true
     },
     "target": {
-     "override": true
+     "override": true,
+     "prompt": false
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "bonuses": {
+     "ac": "",
+     "hp": "@details.level * (@summon.flags.jjk5e.puppetDie / 2 + 1 + @summon.abilities.con.mod) - 1",
+     "attackDamage": "",
+     "hd": "",
+     "saveDamage": "",
+     "healing": ""
+    },
+    "creatureSizes": [],
+    "creatureTypes": [],
+    "match": {
+     "proficiency": true,
+     "disposition": true,
+     "attacks": false,
+     "saves": false,
+     "ability": ""
+    },
+    "profiles": [
+     {
+      "_id": "BgJNkwmFKZ3Ghs5N",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Wooden Puppet",
+      "types": [],
+      "uuid": "Actor.SAgGWJARBH2Kvk5B"
+     },
+     {
+      "_id": "NZ4zq89KyLAxqxrj",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Stone Puppet",
+      "types": [],
+      "uuid": "Actor.hHrMG8LLPTMGfxE6"
+     },
+     {
+      "_id": "4J3G9owt5uohPCH3",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Iron Puppet",
+      "types": [],
+      "uuid": "Actor.DjUa6BNVrfgfyeBf"
+     },
+     {
+      "_id": "oRifLWtJGWcMJo9v",
+      "count": "1",
+      "cr": "",
+      "level": {
+       "min": null,
+       "max": null
+      },
+      "name": "Modern Metal Puppet",
+      "types": [],
+      "uuid": "Actor.dC4c5ohophg9kFt5"
+     }
+    ],
+    "summon": {
+     "mode": "",
+     "prompt": true
+    },
+    "tempHP": ""
    },
    "jzPwmId29fqDnLPW": {
     "_id": "jzPwmId29fqDnLPW",
@@ -305,9 +378,15 @@
    "technique": "Puppet Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Build the puppet as a Construct actor (STR 15 / CON 14 / DEX 13 + CE mod points, AC 10 + DEX, your HD by material). Command: bonus action (actions), reaction (reactions). Cannon/Volley recharge 5–6; attack bonuses follow the text.",
+   "automationNotes": "Choose the material on use. On the puppet's sheet, distribute your CE modifier in points among Strength, Dexterity and Constitution and enable its 2 Minor traits. It acts with your bonus action and reacts with your reaction.",
    "automation": "partial",
-   "rev": "126d6c3203"
+   "rev": "78f6e7da2d",
+   "summons": {
+    "EKcGWGZTKptdIRSC": {
+     "name": "Wooden Puppet",
+     "count": 1
+    }
+   }
   }
  },
  "folder": "OLsap1LLdAsbuhbG",

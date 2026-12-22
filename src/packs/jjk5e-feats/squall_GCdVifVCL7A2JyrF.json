@@ -34,7 +34,7 @@
    "8yGUxl9UxrO5mMJ0": {
     "_id": "8yGUxl9UxrO5mMJ0",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Squall",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -79,7 +79,7 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "fe73ac28a1"
+   "rev": "154299d018"
   }
  },
  "effects": [

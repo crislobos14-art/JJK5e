@@ -24,7 +24,7 @@
    "pLtu13s5ZPKDJYTu": {
     "_id": "pLtu13s5ZPKDJYTu",
     "type": "attack",
-    "name": "Bonus Action",
+    "name": "Bonus Action: attack, 4d6 lightning",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -179,7 +179,7 @@
     "FTfDx7P9383cnbMR": 2
    },
    "automation": "automated",
-   "rev": "e59bcc64b5"
+   "rev": "5b77d5bea4"
   }
  },
  "folder": "QUxVHS82lupOHPQu",

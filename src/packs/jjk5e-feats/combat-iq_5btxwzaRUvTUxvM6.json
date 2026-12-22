@@ -24,7 +24,7 @@
    "SiejWGgxs13QdBxS": {
     "_id": "SiejWGgxs13QdBxS",
     "type": "utility",
-    "name": "Reaction (1 CE)",
+    "name": "Reaction (1 CE): Combat IQ",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -67,7 +67,7 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "aeda4b5522",
+   "rev": "2f18a2d215",
    "needsEffect": {
     "names": [
      "Overclocked"

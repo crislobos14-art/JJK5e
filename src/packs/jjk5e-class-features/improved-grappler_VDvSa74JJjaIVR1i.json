@@ -24,7 +24,7 @@
    "o1lpe4BhdYAbbpWG": {
     "_id": "o1lpe4BhdYAbbpWG",
     "type": "damage",
-    "name": "Special",
+    "name": "Start of your turn: 1d8 to a creature you grapple",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,10 +38,18 @@
      }
     },
     "range": {
-     "units": "spec",
+     "value": "5",
+     "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -71,7 +79,8 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": true,
-   "rev": "52b61b28b6"
+   "rev": "38e4d90e13",
+   "automation": "automated"
   }
  },
  "folder": "I1ItOooRBoVLqHCS",

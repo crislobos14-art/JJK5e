@@ -24,7 +24,7 @@
    "acmaIpHw7Z4eipIV": {
     "_id": "acmaIpHw7Z4eipIV",
     "type": "save",
-    "name": "Action (3+ CE)",
+    "name": "Action (3+ CE): DEX save, force damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -172,7 +172,7 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "92b46fb458",
+   "rev": "c13dcf1a06",
    "automationNotes": "Damage ignores resistance (GM). 6th level: each extra CE raises the die one step, up to d12. Double damage when teleported into a structure."
   }
  },

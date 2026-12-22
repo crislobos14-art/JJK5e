@@ -26,7 +26,7 @@
    "Ji6sZbl1q31ifBzO": {
     "_id": "Ji6sZbl1q31ifBzO",
     "type": "utility",
-    "name": "Action",
+    "name": "Zip or unzip: a 5-ft hole",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -52,7 +52,9 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "1878b2b2c9"
+   "rev": "211444a360",
+   "automation": "manual",
+   "automationNotes": "The hole and the limb it holds in place are resolved at the table."
   }
  },
  "_key": "!items!iXnKt8BoaWd732aU"

@@ -19,7 +19,7 @@
    "qlZCvvTLSeKyofm6": {
     "_id": "qlZCvvTLSeKyofm6",
     "type": "save",
-    "name": "Action (4 CE)",
+    "name": "Action (4 CE): DEX save, 6d8 cold, restrained",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -149,7 +149,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "7a8a0f95b0"
+   "rev": "5d545b3d91"
   }
  },
  "effects": [

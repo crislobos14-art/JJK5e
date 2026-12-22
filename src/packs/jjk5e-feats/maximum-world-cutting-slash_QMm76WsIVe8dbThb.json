@@ -24,7 +24,7 @@
    "Ma9Xn3ATLzZzVBv0": {
     "_id": "Ma9Xn3ATLzZzVBv0",
     "type": "save",
-    "name": "Action",
+    "name": "Action: CON save, slashing damage",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -101,7 +101,7 @@
    ],
    "automationNotes": "Maximum Dismantle damage (12 per die: base dice + prof extra CE), ignoring resistances, immunities and temp HP. Limb damaging.",
    "automation": "automated",
-   "rev": "f10fef8c7c"
+   "rev": "f335a108c0"
   }
  },
  "folder": "2XiAKaCJUnpH62hA",

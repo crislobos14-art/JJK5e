@@ -113,7 +113,51 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "ohpmFLcsXazvwzTG": {
+      "_id": "ohpmFLcsXazvwzTG",
+      "type": "utility",
+      "name": "Start of its turn: 10 points back to the pool",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "7W6FqnPCBS5Qcy5p",
+         "value": "-10",
+         "scaling": {}
+        }
+       ],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "units": "self",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "effects": []
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -121,8 +165,13 @@
     "requirements": "",
     "properties": [],
     "uses": {
-     "max": "",
-     "recovery": [],
+     "max": "@abilities.cha.value * @prof",
+     "recovery": [
+      {
+       "period": "lr",
+       "type": "recoverAll"
+      }
+     ],
      "spent": 0
     }
    },
@@ -145,7 +194,71 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "vEp5ryYPCjxNXSL9": {
+      "_id": "vEp5ryYPCjxNXSL9",
+      "type": "heal",
+      "name": "Aura: heal one creature inside (10 points)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "7W6FqnPCBS5Qcy5p",
+         "value": "10",
+         "scaling": {}
+        }
+       ],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "10",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "ally",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -177,7 +290,75 @@
     "source": {
      "custom": "Ten Shadows"
     },
-    "activities": {},
+    "activities": {
+     "grUPC7kifw5rkhyz": {
+      "_id": "grUPC7kifw5rkhyz",
+      "type": "heal",
+      "name": "RCT through it (its user spends 1 CE per 10 points)",
+      "sort": 0,
+      "activation": {
+       "type": "bonus",
+       "value": 1,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "7W6FqnPCBS5Qcy5p",
+         "value": "10",
+         "scaling": {
+          "mode": "amount",
+          "formula": "10"
+         }
+        }
+       ],
+       "scaling": {
+        "allowed": true,
+        "max": "max(1, @flags.jjk5e.summonerCEMod)"
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "10",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "ally",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
+      }
+     }
+    },
     "type": {
      "value": "monster",
      "subtype": ""
@@ -261,6 +442,52 @@
         "bonus": ""
        },
        "includeBase": true,
+       "parts": []
+      },
+      "otherActivityId": "none"
+     },
+     "87SSyEGGcPR8uMWd": {
+      "_id": "87SSyEGGcPR8uMWd",
+      "type": "damage",
+      "name": "Against a cursed spirit: 5d10 radiant (on a hit)",
+      "sort": 0,
+      "activation": {
+       "type": "special",
+       "value": null,
+       "condition": "",
+       "override": false
+      },
+      "consumption": {
+       "targets": [],
+       "scaling": {
+        "allowed": false
+       },
+       "spellSlot": false
+      },
+      "duration": {
+       "units": "inst",
+       "concentration": false,
+       "override": false
+      },
+      "range": {
+       "value": "5",
+       "units": "ft",
+       "override": true
+      },
+      "target": {
+       "affects": {
+        "type": "creature",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
+       "prompt": true
+      },
+      "effects": [],
+      "damage": {
+       "critical": {
+        "allow": true
+       },
        "parts": [
         {
          "number": 5,
@@ -355,7 +582,7 @@
      "6A8fdJD6E07EMEtK": {
       "_id": "6A8fdJD6E07EMEtK",
       "type": "heal",
-      "name": "",
+      "name": "Heal a creature (10 points per step)",
       "sort": 0,
       "activation": {
        "type": "action",
@@ -364,9 +591,20 @@
        "override": false
       },
       "consumption": {
-       "targets": [],
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "7W6FqnPCBS5Qcy5p",
+         "value": "10",
+         "scaling": {
+          "mode": "amount",
+          "formula": "10"
+         }
+        }
+       ],
        "scaling": {
-        "allowed": false
+        "allowed": true,
+        "max": "@prof"
        },
        "spellSlot": false
       },
@@ -376,12 +614,17 @@
        "override": false
       },
       "range": {
-       "units": "ft",
        "value": "10",
-       "override": false
+       "units": "ft",
+       "override": true
       },
       "target": {
-       "override": false,
+       "affects": {
+        "type": "ally",
+        "count": "1",
+        "choice": true
+       },
+       "override": true,
        "prompt": true
       },
       "healing": {
@@ -393,7 +636,7 @@
        ],
        "custom": {
         "enabled": true,
-        "formula": "10 * @prof"
+        "formula": "10 * @scaling"
        },
        "scaling": {
         "mode": "",
@@ -437,8 +680,8 @@
     "activities": {
      "zeO49BwOMpzac3eF": {
       "_id": "zeO49BwOMpzac3eF",
-      "type": "utility",
-      "name": "",
+      "type": "heal",
+      "name": "Heal itself (reaction, 10 points per step)",
       "sort": 0,
       "activation": {
        "type": "reaction",
@@ -447,9 +690,20 @@
        "override": false
       },
       "consumption": {
-       "targets": [],
+       "targets": [
+        {
+         "type": "itemUses",
+         "target": "7W6FqnPCBS5Qcy5p",
+         "value": "10",
+         "scaling": {
+          "mode": "amount",
+          "formula": "10"
+         }
+        }
+       ],
        "scaling": {
-        "allowed": false
+        "allowed": true,
+        "max": "@prof"
        },
        "spellSlot": false
       },
@@ -459,11 +713,32 @@
        "override": false
       },
       "range": {
-       "override": false
+       "units": "self",
+       "override": true
       },
       "target": {
-       "override": false,
-       "prompt": true
+       "affects": {
+        "type": "self"
+       },
+       "override": true,
+       "prompt": false
+      },
+      "healing": {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "healing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "10 * @scaling"
+       },
+       "scaling": {
+        "mode": "",
+        "number": null,
+        "formula": ""
+       }
       }
      }
     },
@@ -550,7 +825,8 @@
    "ceCost": 9,
    "hpPerProf": 4,
    "dmgProf": false,
-   "ceAbility": "wis"
+   "ceAbility": "wis",
+   "summonerCEMod": 0
   }
  },
  "folder": null,

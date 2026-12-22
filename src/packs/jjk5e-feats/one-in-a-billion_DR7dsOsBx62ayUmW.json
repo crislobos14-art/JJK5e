@@ -34,7 +34,7 @@
    "vBXGeu47k2YfldAn": {
     "_id": "vBXGeu47k2YfldAn",
     "type": "utility",
-    "name": "Use",
+    "name": "Use: One In A Billion",
     "activation": {
      "type": "special",
      "condition": ""
@@ -65,7 +65,7 @@
     "level": 15,
     "breakthroughs": 1
    },
-   "rev": "3ed0c78135"
+   "rev": "47681b124e"
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

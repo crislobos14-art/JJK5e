@@ -26,7 +26,9 @@
    "modifies": [
     "Focus"
    ],
-   "rev": "4bb49db04b"
+   "rev": "e07e42163e",
+   "automation": "partial",
+   "automationNotes": "Advantage on initiative is automatic. If you are surprised, enter your focus first and act normally: the GM removes the surprise."
   }
  },
  "folder": "1ipDZJ01igqpFdub",

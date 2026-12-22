@@ -24,7 +24,7 @@
    "RLfZLyOlsXe8m7ty": {
     "_id": "RLfZLyOlsXe8m7ty",
     "type": "utility",
-    "name": "Action (5 CE)",
+    "name": "Lower a curtain (5 CE, +1 minute per extra CE)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -34,7 +34,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "20"
      }
     },
     "range": {
@@ -66,7 +67,12 @@
    "ceCosts": {
     "RLfZLyOlsXe8m7ty": 5
    },
-   "rev": "05564b1750"
+   "rev": "b954becf0c",
+   "ceSteps": {
+    "RLfZLyOlsXe8m7ty": 1
+   },
+   "automation": "partial",
+   "automationNotes": "10 minutes, 1 more for each extra CE. The GM decides who can see inside."
   }
  },
  "folder": "8dvEkkHwQxeLRi3Y",

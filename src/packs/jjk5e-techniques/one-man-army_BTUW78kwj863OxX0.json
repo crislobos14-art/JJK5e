@@ -19,7 +19,7 @@
    "qFQ7sw16JZ7fimWD": {
     "_id": "qFQ7sw16JZ7fimWD",
     "type": "utility",
-    "name": "Action (3 CE)",
+    "name": "Action (3 CE): One Man Army",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -105,7 +105,7 @@
    "spellFrom": "feat",
    "automationNotes": "Clone tokens are created on the scene by the module (HP 1/4, 1/2 at 6th, full at 11th; 8 hours). Limit: proficiency bonus living clones, −1 for 1 minute for each clone that dies.",
    "automation": "automated",
-   "rev": "6d4a738153"
+   "rev": "92deb48b6b"
   }
  },
  "folder": "FD3rp7a4OW9fKrOc",

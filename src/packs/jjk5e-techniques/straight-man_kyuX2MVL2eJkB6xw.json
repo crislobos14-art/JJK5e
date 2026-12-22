@@ -24,7 +24,7 @@
    "C5z0pFYun9FQgV6E": {
     "_id": "C5z0pFYun9FQgV6E",
     "type": "utility",
-    "name": "Action (2 CE)",
+    "name": "Action (2 CE): Straight Man",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -91,7 +91,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "5453361430",
+   "rev": "497b8bd11d",
    "blockedBy": {
     "names": [
      "Comedy (active)",

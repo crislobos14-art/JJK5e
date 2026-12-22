@@ -25,7 +25,9 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "dce8ae5df4"
+   "rev": "c5d3abb5cd",
+   "automation": "manual",
+   "automationNotes": "Minor magical lock for 8 hours, DC 18."
   }
  },
  "_key": "!items!iE4bz6ZI6l5lDHUx"

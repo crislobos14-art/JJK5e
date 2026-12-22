@@ -24,7 +24,7 @@
    "FCkQlTod8Y5VBUK6": {
     "_id": "FCkQlTod8Y5VBUK6",
     "type": "utility",
-    "name": "Special",
+    "name": "Immune to disease and poisoned",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -49,7 +55,8 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "43d8c32718"
+   "rev": "d183ac610e",
+   "automation": "automated"
   }
  },
  "folder": "hWqAX9TqrOvuq1FE",

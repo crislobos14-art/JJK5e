@@ -24,7 +24,7 @@
    "vwrCtHKftm0gQW66": {
     "_id": "vwrCtHKftm0gQW66",
     "type": "save",
-    "name": "Action (6 CE)",
+    "name": "Action (6 CE): WIS save, charmed",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -100,7 +100,7 @@
    },
    "automationNotes": "Concentration; telepathic commands as a bonus action; repeats the save when damaged. From 11th level it targets up to your CE modifier in creatures (minimum 2).",
    "automation": "automated",
-   "rev": "3bae8f5aa6"
+   "rev": "23f5f57f21"
   }
  },
  "effects": [

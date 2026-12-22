@@ -24,7 +24,7 @@
    "KEi2TT9lebrDpJRl": {
     "_id": "KEi2TT9lebrDpJRl",
     "type": "utility",
-    "name": "Action",
+    "name": "Action: Grappler",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -58,7 +58,7 @@
      "str": 13
     }
    },
-   "rev": "fcc8a5a525"
+   "rev": "f14609f7f3"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

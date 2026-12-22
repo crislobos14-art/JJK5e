@@ -58,34 +58,6 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
-    }
-   },
-   "oZlW6JbC9FQ7U5vw": {
-    "_id": "oZlW6JbC9FQ7U5vw",
-    "type": "damage",
-    "name": "Special",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": ""
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     }
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {},
-    "duration": {
-     "units": "inst"
-    },
-    "damage": {
      "parts": [
       {
        "number": 2,
@@ -103,6 +75,40 @@
        }
       }
      ]
+    },
+    "otherActivityId": "none"
+   },
+   "oZlW6JbC9FQ7U5vw": {
+    "_id": "oZlW6JbC9FQ7U5vw",
+    "type": "utility",
+    "name": "Critical hit: the target loses a limb",
+    "sort": 0,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": ""
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst"
     }
    }
   },
@@ -113,7 +119,12 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "8698bff4bb"
+   "rev": "c9d29d608a",
+   "limbRoll": [
+    "oZlW6JbC9FQ7U5vw"
+   ],
+   "automation": "automated",
+   "automationNotes": "The 2d6 necrotic goes with the hit. On a critical hit use the limb roll."
   }
  },
  "_key": "!items!6saiHqPvIY1YMOXW"

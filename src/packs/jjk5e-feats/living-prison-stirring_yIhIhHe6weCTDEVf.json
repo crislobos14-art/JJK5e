@@ -24,7 +24,7 @@
    "a879YbtIkbWAYARV": {
     "_id": "a879YbtIkbWAYARV",
     "type": "utility",
-    "name": "Bonus Action",
+    "name": "Bonus Action: Living Prison (Stirring)",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -56,7 +56,7 @@
    "prereq": {
     "level": 6
    },
-   "rev": "bae10ca5eb"
+   "rev": "a34f3abecd"
   }
  },
  "folder": "WpMvDh8sKw65orZ9",
