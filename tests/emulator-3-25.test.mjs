@@ -1,9 +1,13 @@
 // 3.25.0: end-to-end uses through tools/emulator, which now works on clones as dnd5e 6 and Midi-QOL do.
+// Skipped when jsdom is not installed, as in the Release job; "Validate JJK V6" installs it and the release waits for it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
+const hasJsdom = (() => { try { createRequire(import.meta.url).resolve("jsdom"); return true; } catch { return false; } })();
+const skip = !hasJsdom && "jsdom not installed";
 const root = new URL("../", import.meta.url);
 /** The emulator links ES modules through node:vm, which needs its flag: each scenario runs in its own process. */
 function run(body, midi = true) {
@@ -24,7 +28,7 @@ function run(body, midi = true) {
   return out;
 }
 
-for (const midi of [true, false]) test(`A modified cast charges its price and leaves the sheet as it was (Midi ${midi ? "on" : "off"})`, () => {
+for (const midi of [true, false]) test(`A modified cast charges its price and leaves the sheet as it was (Midi ${midi ? "on" : "off"})`, { skip }, () => {
   const out = run(`
     const a = addCharacter(w, { items: [strategist(), "Technique Creativity", "Antigravity"], flags: { jjk5e: { creativity: ["quickened"], technique: "Antigravity System" } } });
     w.foundryExtra.placeToken(a); w.foundryExtra.target(addTarget(w, {}));
@@ -35,7 +39,7 @@ for (const midi of [true, false]) test(`A modified cast charges its price and le
   assert.deepEqual(out, { used: true, spent: 5, sheet: "action", bonus: midi ? true : null });
 });
 
-for (const midi of [true, false]) test(`Extended doubles the buff the module creates by itself (Midi ${midi ? "on" : "off"})`, () => {
+for (const midi of [true, false]) test(`Extended doubles the buff the module creates by itself (Midi ${midi ? "on" : "off"})`, { skip }, () => {
   const out = run(`
     const a = addCharacter(w, { items: [strategist(), "Technique Creativity", "Flowing Red Scale"], flags: { jjk5e: { creativity: ["extended"], technique: "Blood Manipulation" } } });
     w.foundryExtra.placeToken(a);
@@ -45,7 +49,7 @@ for (const midi of [true, false]) test(`Extended doubles the buff the module cre
   assert.ok(out.every(s => s === 120), JSON.stringify(out));
 });
 
-test("Idle Transfiguration: the damage lowers the maximum HP and a creature dropped to 0 joins the reserve", () => {
+test("Idle Transfiguration: the damage lowers the maximum HP and a creature dropped to 0 joins the reserve", { skip }, () => {
   const body = hp => `
     w.game.settings.set("jjk5e", "transfigOffer", false);
     const a = addCharacter(w, { level: 11, items: ["Transfiguration"], flags: { jjk5e: { technique: "Idle Transfiguration" } } });
@@ -58,7 +62,7 @@ test("Idle Transfiguration: the damage lowers the maximum HP and a creature drop
   assert.deepEqual(run(body(2)), { lost: 2, soul: true, copy: true });
 });
 
-test("Long Arms lengthens Transfigure: V.6 asks for a creature within your reach", () => {
+test("Long Arms lengthens Transfigure: V.6 asks for a creature within your reach", { skip }, () => {
   const out = run(`
     const a = addCharacter(w, { level: 11, items: ["Transfiguration", "Alteration"], flags: { jjk5e: { technique: "Idle Transfiguration" } } });
     w.foundryExtra.placeToken(a); w.foundryExtra.target(addTarget(w, {}));
@@ -71,7 +75,7 @@ test("Long Arms lengthens Transfigure: V.6 asks for a creature within your reach
   assert.deepEqual(out, [5, 15, 5]);
 });
 
-test("Distant also reaches past the module's own distance checks", () => {
+test("Distant also reaches past the module's own distance checks", { skip }, () => {
   const out = run(`
     const a = addCharacter(w, { items: [strategist(), "Technique Creativity", "Cursed Spirit Absorption"], flags: { jjk5e: { creativity: ["distant"], technique: "Cursed Spirit Manipulation" } } });
     w.foundryExtra.placeToken(a, { x: 0, y: 0 });
