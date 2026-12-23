@@ -175,10 +175,40 @@
    "spellFrom": "feat",
    "automationNotes": "Difficult terrain for everyone but you.",
    "automation": "automated",
-   "rev": "adcdbf90d2",
-   "domainSign": true
+   "rev": "e905297498",
+   "domainSign": true,
+   "domainTerrain": {
+    "type": "jjkSilkenStrand"
+   }
   }
  },
  "folder": "gqEhAM7a9IFAzEwy",
- "_key": "!items!2ACdzLEnWCXja6i9"
+ "_key": "!items!2ACdzLEnWCXja6i9",
+ "effects": [
+  {
+   "_id": "4hfTgTtEscuvM98a",
+   "name": "Walks freely on its own difficult terrain",
+   "img": "modules/jjk5e/icons/techniques/hair-manipulation-domain.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.ignoredDifficultTerrain",
+     "mode": 2,
+     "value": "jjkSilkenStrand",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!2ACdzLEnWCXja6i9.4hfTgTtEscuvM98a"
+  }
+ ]
 }

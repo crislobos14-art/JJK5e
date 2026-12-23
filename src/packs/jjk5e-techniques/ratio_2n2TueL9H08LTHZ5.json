@@ -102,9 +102,9 @@
    "ceSteps": {
     "O3ZJjRkxSG0e9WMs": 1
    },
-   "automationNotes": "At 11th: 2d10 plus one more per extra CE. On 3/7 re-roll damage as a critical.",
+   "automationNotes": "Use it after you hit. At 11th: 2d10 plus one more per extra CE. On a 3 or 7 the next damage roll of that attack is critical: roll its damage after Ratio. If the damage was already applied, undo it on its card and roll again.",
    "automation": "partial",
-   "rev": "a8ceea6f3a"
+   "rev": "72d533da83"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",

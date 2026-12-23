@@ -230,10 +230,13 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
           if (eat(/^\(/)) { const v = sum(); if (!eat(/^\)/)) throw Error("paren"); return v; }
           let m = eat(/^(floor|ceil|round|abs|min|max)\(/);
           if (m) { const args = [sum()]; while (eat(/^,/)) args.push(sum()); if (!eat(/^\)/)) throw Error("fn"); return fns[m[1]](...args); }
-          m = eat(/^(\d*)d(\d+)(k[hl]\d*)?(?:min(\d+))?/i);
+          m = eat(/^(\d*)d(\d+)(?:r<=(\d+))?(k[hl]\d*)?(?:min(\d+))?/i);
+          if (m) { const [low] = m.splice(3, 1); m.low = Number(low) || 0; }
           if (m) {
             const n = Number(m[1] || 1), faces = Number(m[2]);
-            const rolled = Array.from({ length: n }, () => ({ result: Math.max(Number(m[4]) || 0, take(faces)), active: true }));
+            // r<=N: a die at N or under rolls once more and keeps the second result.
+            const one = () => { const v = take(faces); return v <= m.low ? take(faces) : v; };
+            const rolled = Array.from({ length: n }, () => ({ result: Math.max(Number(m[4]) || 0, one()), active: true }));
             if (m[3]) {
               const keep = Number(m[3].slice(2)) || 1, low = /kl/i.test(m[3]);
               const order = [...rolled].sort((a, b) => (low ? a.result - b.result : b.result - a.result));
@@ -369,9 +372,12 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
 let moduleScript;
 function compileModule() {
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
+  const main = src;
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|technique-rules|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
-    (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "\.\/jjk5e-[\w-]+\.mjs";\n/gm, "").replace(/^export /gm, ""));
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|technique-rules|table-rules|table-wiring|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
+    (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "(\.\/jjk5e-[\w-]+\.mjs)";\n/gm, (_line, inner) =>
+      // A module used only by another module comes in with it; the ones jjk5e.js also imports are already there.
+      (main.includes(`from "${inner}"`) ? "" : `${fs.readFileSync(path.join(ROOT, "scripts", inner), "utf8")}\n`)).replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {
     names.push(...binding.split(",").map(name => name.trim()).filter(Boolean));

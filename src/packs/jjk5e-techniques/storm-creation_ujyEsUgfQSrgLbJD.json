@@ -77,7 +77,21 @@
     "damage": {
      "onSave": "none",
      "parts": []
-    }
+    },
+    "behaviors": [
+     {
+      "_id": "cMSQJXJBgVJjpvRk",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    }
   },
   "uses": {
@@ -139,7 +153,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "98213fd5f5",
+   "rev": "c1b1549b87",
    "blockedBy": {
     "names": [
      "Sunny Day"

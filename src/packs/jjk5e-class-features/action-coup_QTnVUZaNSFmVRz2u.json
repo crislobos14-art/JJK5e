@@ -72,7 +72,8 @@
   "jjk5e": {
    "optAction": "coup",
    "automation": "partial",
-   "rev": "b13b8a4bfb"
+   "rev": "3c113a376d",
+   "automationNotes": "Spends your action, bonus action and movement. Make the attack, and then the target rolls a Constitution save with a DC equal to the damage taken, or dies."
   }
  },
  "_key": "!items!QTnVUZaNSFmVRz2u"

@@ -110,9 +110,14 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "9f0146c2ad",
+   "rev": "82ca63774b",
    "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "automationNotes": "The damage, the save and the 200 ft launch are automatic. Objects and limbs are resolved at the table.",
+   "forcedMove": {
+    "UcxQErDZckiyqstj": {
+     "feet": 200
+    }
+   }
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",

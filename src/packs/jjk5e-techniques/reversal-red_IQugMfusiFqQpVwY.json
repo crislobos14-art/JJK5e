@@ -151,11 +151,20 @@
      ]
     ]
    },
-   "automationNotes": "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The GM resolves launch distance and collision damage. Use Collision to apply prone.",
-   "automation": "partial",
-   "rev": "252944ddeb",
+   "automationNotes": "Starts at 4d8 for 2 CE and gains 2d8 per additional 2 CE, to a maximum of twice your chosen CE modifier. The module launches each creature 20 ft per 2 CE, half on a success. If a wall stops it, the card offers the GM the fall damage of the distance left and prone. Collision applies prone when it hits something the map does not show.",
+   "automation": "automated",
+   "rev": "f2bb423a26",
    "ceModCaps": {
     "douy3a4rcRjk6FVc": 2
+   },
+   "forcedMove": {
+    "douy3a4rcRjk6FVc": {
+     "feet": 20,
+     "perStep": 20,
+     "success": "half",
+     "impact": "fall",
+     "prone": true
+    }
    }
   }
  },

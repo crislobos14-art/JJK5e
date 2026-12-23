@@ -37,9 +37,13 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "c56556ea7e",
+   "rev": "55d92462d8",
    "automation": "partial",
-   "automationNotes": "Enable the effect if you chose the resistance. Reroll the 1s by hand. If you chose spells, add them to the sheet."
+   "automationNotes": "Fire damage of your techniques repeats its 1s once. Enable the effect if you chose the resistance. If you chose spells, add them to the sheet.",
+   "rerollLow": {
+    "max": 1,
+    "only": "fire"
+   }
   }
  },
  "effects": [

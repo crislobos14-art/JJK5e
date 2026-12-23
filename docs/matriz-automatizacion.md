@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 349 | 0 | 152 | 1 | 3 | 0 | 81 | 69 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 177 | 0 | 184 | 2 | 34 | 0 | 0 | 45 % automatizado, 91 % con ayuda |
+| Técnicas innatas | 586 | 355 | 0 | 146 | 1 | 3 | 0 | 81 | 70 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 179 | 0 | 182 | 2 | 34 | 0 | 0 | 45 % automatizado, 91 % con ayuda |
 | Rasgos de clase | 142 | 100 | 0 | 19 | 0 | 4 | 0 | 19 | 81 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -53,9 +53,9 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Dark and Light | 8 | 19 | 3 | 5 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 15 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Disaster Flames | 6 | 14 | 3 | 3 | 0 | 0 | 1 | 1 | 1 |
+| Disaster Flames | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Storms | 7 | 11 | 6 | 1 | 0 | 0 | 2 | 1 | 1 |
-| Disaster Tides | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
+| Disaster Tides | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Verdure | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Disaster Vermin | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Divergent Fist | 5 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -76,12 +76,12 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Illusive Mirage | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Inverse | 6 | 8 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Laplace’s Demon | 7 | 15 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Limitless | 6 | 17 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
+| Limitless | 6 | 17 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
 | Love Rendezvous | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Miracle | 7 | 10 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Moon Dregs | 7 | 10 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
-| Mythical Beast Amber | 6 | 20 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
+| Mythical Beast Amber | 6 | 20 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Pain Killer | 7 | 9 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
@@ -89,9 +89,9 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Prayer Song | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Projection Sorcery | 6 | 9 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Puppet Manipulation | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
-| Ratio | 6 | 7 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Ratio | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Regalia | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Retrograde | 6 | 13 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
+| Retrograde | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Rot | 7 | 19 | 5 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 10 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
@@ -136,9 +136,8 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Dark and Light**: Dark Vortex (Reversal) (parcial), Hyperspeed (parcial), Light Constructs (parcial), Light Techniques (parcial), Maximum: Light Speed (parcial).
 - **Dark Claw**: Claws Modifications (parcial), Ultimate Claws (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
-- **Disaster Flames**: Ember Insects (parcial), Erupting Volcanoes (parcial), Heat Extinguishment (parcial).
+- **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
 - **Disaster Storms**: Sunshine (parcial).
-- **Disaster Tides**: Dehydration (parcial).
 - **Disaster Verdure**: Flower Field (parcial).
 - **Disaster Vermin**: Stillbirth Colony (parcial).
 - **Eight Heads**: Fangs of Orochi (parcial).
@@ -150,20 +149,20 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Heart Catch**: Hands of Love (parcial).
 - **Idle Transfiguration**: Body Clone (parcial).
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
-- **Limitless**: Domain Expansion: Unlimited Void (parcial), Infinity (parcial), Lapse Blue (parcial), Offensive Infinity (parcial), Reversal Red (parcial), Teleportation (parcial).
+- **Limitless**: Domain Expansion: Unlimited Void (parcial), Infinity (parcial), Lapse Blue (parcial), Offensive Infinity (parcial), Teleportation (parcial).
 - **Love Rendezvous**: Gravity (parcial), Love Rendezvous (parcial).
 - **Miracle**: Domain Expansion: Luck of the Draw (parcial), Fated for Fortune (parcial).
 - **Missile Fist**: Maximum: Brutal Bombardment (parcial).
 - **Moon Dregs**: Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
-- **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Electric Energy (parcial), Lightning Body (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
+- **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Electric Energy (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
 - **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
 - **Pain Killer**: Pain Breaker (parcial).
 - **Prayer Song**: Caesura (parcial).
 - **Projection Sorcery**: Acceleration (parcial), Projection (parcial).
 - **Puppet Manipulation**: Absolute Puppet (parcial), Advanced Puppet (parcial), Lesser Puppet (parcial), Ultimate Mechamaru (parcial).
-- **Ratio**: Collapse (parcial), Ratio (parcial).
+- **Ratio**: Ratio (parcial).
 - **Regalia**: Cursed Wave (parcial), Divine Protection (parcial).
-- **Retrograde**: Enhanced Reversion (parcial), Invert Causality (parcial), Prograde (parcial), Reversion (parcial).
+- **Retrograde**: Enhanced Reversion (parcial), Invert Causality (parcial), Reversion (parcial).
 - **Rot**: Lifeblood (parcial), Rotten Blood (parcial).
 - **Schrift X**: X-Axis Shot (parcial).
 - **Seance**: Blessing of the Grateful Dead (parcial), Maximum: Black Seance (parcial), Possession (parcial), Seance (parcial).

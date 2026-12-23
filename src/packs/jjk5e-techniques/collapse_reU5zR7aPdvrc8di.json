@@ -98,7 +98,21 @@
      "critical": {
       "allow": true
      }
-    }
+    },
+    "behaviors": [
+     {
+      "_id": "eJcRzGKvxKNdu4PK",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    }
   },
   "uses": {
@@ -155,9 +169,9 @@
    "technique": "Ratio",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Uses the equipped attack for the critical component plus 3d10. Check custom attack formulas and mark the area as difficult terrain.",
-   "automation": "partial",
-   "rev": "91625badcd"
+   "automationNotes": "Uses the last attack or the equipped weapon for the critical component, plus 3d10. Check custom attack formulas. The area stays on the map as difficult terrain; delete it when it no longer matters.",
+   "automation": "automated",
+   "rev": "ae9b041109"
   }
  },
  "folder": "SXVh9xBdNDfszcIg",

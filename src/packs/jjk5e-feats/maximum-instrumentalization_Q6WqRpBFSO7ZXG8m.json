@@ -169,11 +169,17 @@
     "Regalia"
    ],
    "automation": "automated",
-   "rev": "4aa61c9a8a",
+   "rev": "160ed242ed",
    "soulDamage": [
     "sbWFhy3jzZunCQjG"
    ],
-   "automationNotes": "Soul Damage: the HP this deals also lowers the target's maximum HP (Midi-QOL; otherwise use the JJK panel). RCT and regeneration cannot restore it. Ends on a long rest."
+   "automationNotes": "Soul Damage: the HP this deals also lowers the target's maximum HP (Midi-QOL; otherwise use the JJK panel). RCT and regeneration cannot restore it. Ends on a long rest.",
+   "forcedMove": {
+    "sbWFhy3jzZunCQjG": {
+     "feet": 30,
+     "impact": "3d6"
+    }
+   }
   }
  },
  "effects": [

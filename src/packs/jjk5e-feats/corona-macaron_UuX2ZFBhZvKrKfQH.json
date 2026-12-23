@@ -102,7 +102,13 @@
     "Cursed Cannon"
    ],
    "automation": "automated",
-   "rev": "2c6824cdcd"
+   "rev": "80488693f9",
+   "forcedMove": {
+    "LmttiJzj4t54PglX": {
+     "feet": 5,
+     "pull": true
+    }
+   }
   }
  },
  "folder": "21KhImE6dWZGP2gJ",

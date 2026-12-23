@@ -571,3 +571,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Los tokens se dibujan en `tools/build-tokens.mjs` y viven en `icons/tokens/`. Son dibujos originales: no se copian diseños del manga ni del anime. Los shikigami con nombre propio usan animales genéricos.
 - Los iconos salen de `icons/ICONS.tsv` (archivo, familia y dibujo) con `node tools/build-icons.mjs`; los dibujos están en `tools/icon-art.mjs`. Ya no usan glifos de Font Awesome (sustituye las notas de 2.16 y 2.22.1). `#1` a `#4` o `#s` tras el dibujo muestran el grado. Una prueba exige que cada archivo coincida con la lista.
 - `scripts/jjk5e.js` se divide solo por funciones sin estado ni globales de Foundry. El bloque del turno y el de las tablas se quedan: varias pruebas leen su código como texto. El resto espera a la prueba en vivo.
+
+## 3.29.0 · Empujones, repeticiones y terreno difícil
+- Las reglas están en `scripts/jjk5e-table-rules.mjs` (puras) y su conexión en `scripts/jjk5e-table-wiring.mjs`, fuera de `jjk5e.js`, que solo le pasa sus ayudas.
+- `flags.jjk5e.forcedMove` describe el movimiento por actividad. El cliente que usa la técnica lee quién falló y el DJ activo mueve los tokens, comprobando que la actividad pertenece a quien la pide.
+- El daño del choque nunca se aplica solo: lo confirma el DJ con el botón de la tarjeta.
+- En cuadrícula, una diagonal cuenta como una casilla.
+- Cada criatura guarda su última tirada de ataque, salvación y daño en `flags.jjk5e.lastRolls`, solo si alguien en la escena puede repetir tiradas. La repetición no corrige lo que Midi-QOL ya aplicó: el DJ lo deshace en su tarjeta.
+- El terreno difícil de un área es un `behavior` nativo de dnd5e en la actividad. Un área con `behavior` no se borra sola. En un dominio lo añade el módulo según `flags.jjk5e.domainTerrain`.
+- Quien ignora su propio terreno lleva un efecto pasivo con el mismo tipo en `movement.ignoredDifficultTerrain`.

@@ -167,7 +167,12 @@
    },
    "automationNotes": "Failed save: pushed 20 ft. Sound Blast range is 60 ft from 6th.",
    "automation": "automated",
-   "rev": "3ca86256c3"
+   "rev": "8512722b53",
+   "forcedMove": {
+    "kvvCnOOckSlxEV93": {
+     "feet": 20
+    }
+   }
   }
  },
  "folder": "vosb36eMO9PhuX42",

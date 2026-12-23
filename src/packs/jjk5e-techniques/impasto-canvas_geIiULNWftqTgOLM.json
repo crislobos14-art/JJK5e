@@ -234,7 +234,21 @@
      "override": true,
      "prompt": true
     },
-    "effects": []
+    "effects": [],
+    "behaviors": [
+     {
+      "_id": "HbU6WizUVsbCLyuV",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    },
    "Thd38HRhxvSFDvVD": {
     "_id": "Thd38HRhxvSFDvVD",
@@ -534,7 +548,7 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "85f8ec3760",
+   "rev": "4c9c51efcc",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [

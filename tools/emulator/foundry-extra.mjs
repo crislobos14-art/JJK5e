@@ -142,8 +142,11 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
   ChatMessage.implementation = ChatMessage;
   const fromUuidPrev = ctx.fromUuid, fromUuidSyncPrev = ctx.fromUuidSync;
   const message = (uuid) => (/^ChatMessage\.([^.]+)$/.exec(String(uuid)) ? game.messages.get(String(uuid).split(".")[1]) ?? null : undefined);
-  ctx.fromUuid = async (uuid, o) => { const m = message(uuid); return m !== undefined ? m : fromUuidPrev(uuid, o); };
-  ctx.fromUuidSync = (uuid, o) => { const m = message(uuid); return m !== undefined ? m : fromUuidSyncPrev(uuid, o); };
+  // dnd5e activities are pseudo-documents: <item uuid>.Activity.<id> resolves through their item.
+  const activityOf = (item, uuid) => { const id = /\.Activity\.([^.]+)$/.exec(String(uuid ?? ""))?.[1]; return id ? item?.system?.activities?.get?.(id) ?? null : undefined; };
+  const parentUuid = (uuid) => String(uuid ?? "").replace(/\.Activity\.[^.]+$/, "");
+  ctx.fromUuid = async (uuid, o) => { const m = message(uuid); return m !== undefined ? m : parentUuid(uuid) !== uuid && uuid ? activityOf(await ctx.fromUuid(parentUuid(uuid), o), uuid) : fromUuidPrev(uuid, o); };
+  ctx.fromUuidSync = (uuid, o) => { const m = message(uuid); return m !== undefined ? m : parentUuid(uuid) !== uuid && uuid ? activityOf(ctx.fromUuidSync(parentUuid(uuid), o), uuid) : fromUuidSyncPrev(uuid, o); };
 
   /* -------------------------------------------- scene and tokens */
 

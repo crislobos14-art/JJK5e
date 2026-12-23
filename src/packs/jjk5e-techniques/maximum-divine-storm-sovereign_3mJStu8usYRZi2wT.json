@@ -67,6 +67,22 @@
      {
       "_id": "DivineStormCaugh"
      }
+    ],
+    "behaviors": [
+     {
+      "_id": "uYp8bp3PgEaQBx3U",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": [
+        "jjkStormSovereign"
+       ]
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
     ]
    },
    "MnsCHVI8HS7kbXrd": {
@@ -152,7 +168,7 @@
    "spellFrom": "feat",
    "automationNotes": "Use Lightning's attack after paying the 2 CE here.",
    "automation": "automated",
-   "rev": "900fa22902",
+   "rev": "d497650725",
    "blockedBy": {
     "names": [
      "Sunny Day"
@@ -232,6 +248,31 @@
     }
    },
    "_key": "!items.effects!3mJStu8usYRZi2wT.DivineStormCaugh"
+  },
+  {
+   "_id": "xcAxWtEVrGLCjQxu",
+   "name": "Walks freely on its own difficult terrain",
+   "img": "modules/jjk5e/icons/techniques/disaster-storms.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.ignoredDifficultTerrain",
+     "mode": 2,
+     "value": "jjkStormSovereign",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!3mJStu8usYRZi2wT.xcAxWtEVrGLCjQxu"
   }
  ]
 }

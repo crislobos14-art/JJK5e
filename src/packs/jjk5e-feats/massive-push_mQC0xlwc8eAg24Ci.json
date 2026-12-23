@@ -84,6 +84,43 @@
       }
      ]
     }
+   },
+   "qEursYqRWfkMCZKN": {
+    "_id": "qEursYqRWfkMCZKN",
+    "type": "utility",
+    "name": "After a critical hit: push the creature 30 ft",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    }
   }
  },
@@ -99,9 +136,16 @@
    "forTechniques": [
     "Star Rage"
    ],
-   "rev": "461ee7e096",
-   "automationNotes": "Move the creature 30 ft by hand. If it hits something solid, use the activity with one step per 10 ft it had left.",
-   "automation": "partial"
+   "rev": "89faa3d4dc",
+   "automationNotes": "After a critical hit, target the creature and use the push: the module moves it 30 ft. If a wall stops it, the card offers the GM the fall damage of the distance left. The impact damage is for something the map does not show.",
+   "automation": "automated",
+   "forcedMove": {
+    "qEursYqRWfkMCZKN": {
+     "feet": 30,
+     "onUse": true,
+     "impact": "fall"
+    }
+   }
   }
  },
  "folder": "8WZAgQOeGTbPipxv",

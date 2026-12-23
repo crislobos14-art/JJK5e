@@ -57,7 +57,21 @@
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "behaviors": [
+     {
+      "_id": "5xjBBTb84Dz9gKDq",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    },
    "AuEcnTkTPSeA0KJa": {
     "_id": "AuEcnTkTPSeA0KJa",
@@ -135,6 +149,20 @@
       "_id": "wPSk250Rrx6Njjxk",
       "onSave": false
      }
+    ],
+    "behaviors": [
+     {
+      "_id": "DMd4ZkN6ioegGQUj",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
     ]
    }
   },
@@ -195,10 +223,10 @@
    "ceSteps": {
     "3Z7NwylVtsjnbOEp": 2
    },
-   "automation": "partial",
-   "rev": "bfb5ffaa0b",
+   "automation": "automated",
+   "rev": "4070cc156a",
    "needsVolcano": true,
-   "automationNotes": "Automated: creating volcanoes counts them (1 + extra steps, up to your CE modifier); each Erupt needs a volcano left and spends one. The magma area becomes difficult terrain (GM)."
+   "automationNotes": "Automated: creating volcanoes counts them (1 + extra steps, up to your CE modifier); each Erupt needs a volcano left and spends one. The areas of the volcanoes and of the magma are difficult terrain on the map; delete them when they no longer matter."
   }
  },
  "effects": [

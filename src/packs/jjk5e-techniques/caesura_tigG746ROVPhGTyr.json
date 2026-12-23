@@ -93,13 +93,13 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "1474498e0f",
+   "rev": "7835012d9f",
    "needsEffect": {
     "names": [
      "Prayer"
     ]
    },
-   "automationNotes": "The activity spends your reaction while you are dancing (Prayer active). The chosen creature rerolls the attack roll, damage roll or saving throw at the table and uses the new result."
+   "automationNotes": "The activity spends your reaction while you are dancing (Prayer active) and repeats the last attack roll, damage roll or saving throw of the creature you choose. If the first result was already applied, undo it on its card."
   }
  },
  "folder": "LeKt9DxatfKKBe3c",

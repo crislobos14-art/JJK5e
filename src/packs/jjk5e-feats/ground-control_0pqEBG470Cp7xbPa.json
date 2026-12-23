@@ -69,6 +69,120 @@
       "onSave": false
      }
     ]
+   },
+   "dfJg9L3uvQhZzFqU": {
+    "_id": "dfJg9L3uvQhZzFqU",
+    "type": "utility",
+    "name": "Action (3 CE): difficult terrain within 30 ft",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "",
+     "units": "perm",
+     "concentration": false,
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "30",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "",
+      "count": "",
+      "choice": false
+     },
+     "override": true,
+     "prompt": true
+    },
+    "behaviors": [
+     {
+      "_id": "vUBDzhaohUaQy8bt",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": [
+        "jjkGroundControl"
+       ]
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
+   },
+   "P8aVzzktjXVBDXHc": {
+    "_id": "P8aVzzktjXVBDXHc",
+    "type": "save",
+    "name": "Action (3 CE): wave of earth, 20 ft",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    }
    }
   },
   "prerequisites": {
@@ -79,7 +193,9 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "OCwqJpynM10CcBJ4": 3
+    "OCwqJpynM10CcBJ4": 3,
+    "dfJg9L3uvQhZzFqU": 3,
+    "P8aVzzktjXVBDXHc": 3
    },
    "prereq": {
     "features": [
@@ -91,9 +207,15 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "e03259f98f",
+   "rev": "39a0fc2577",
    "automation": "partial",
-   "automationNotes": "The option with a save is automatic. Difficult terrain, cover and movement are placed on the map."
+   "automationNotes": "Knocking prone, difficult terrain (you ignore it) and the wave of earth, which pushes or pulls 20 ft, are automatic. Place the earthen walls that give cover on the map.",
+   "forcedMove": {
+    "P8aVzzktjXVBDXHc": {
+     "feet": 20,
+     "choose": true
+    }
+   }
   }
  },
  "effects": [
@@ -117,6 +239,31 @@
     }
    },
    "_key": "!items.effects!0pqEBG470Cp7xbPa.Z9585BK1w8DxJi8T"
+  },
+  {
+   "_id": "kg3uVnKpBNHLTizi",
+   "name": "Walks freely on its own difficult terrain",
+   "img": "modules/jjk5e/icons/techniques/dragon-vein.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.ignoredDifficultTerrain",
+     "mode": 2,
+     "value": "jjkGroundControl",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!0pqEBG470Cp7xbPa.kg3uVnKpBNHLTizi"
   }
  ],
  "folder": "kdDPAkw4B2QyEnB0",

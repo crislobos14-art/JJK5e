@@ -65,9 +65,13 @@
     "level": 15,
     "breakthroughs": 1
    },
-   "rev": "238a4ada73",
+   "rev": "0c668548fb",
    "automation": "partial",
-   "automationNotes": "The activity tracks the use. Reroll 1s and 2s, maximize the damage or cancel the cost by hand."
+   "automationNotes": "The damage of your features repeats its 1s and 2s once. The activity tracks the use: maximize the damage or cancel the cost by hand.",
+   "rerollLow": {
+    "max": 2,
+    "only": "feature"
+   }
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",
