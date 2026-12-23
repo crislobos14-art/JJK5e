@@ -1691,7 +1691,7 @@ export async function applyRewind(message) {
       await pool.update({ "system.uses.spent": clamp(Math.floor(t.ce.spent + extra), 0, max), [`flags.${ID}.fractionalSpent`]: t.ce.frac }, { jjk5eCE: true });
     }
   }
-  if (moves.length) await scene.updateEmbeddedDocuments("Token", moves, { animate: false, jjk5eRewind: true });
+  if (moves.length) await scene.updateEmbeddedDocuments("Token", moves, { animate: false, jjk5eRewind: true, bypass: true });
   await message.update({ [`flags.${ID}.rewind.done`]: true });
   await ChatMessage.create({ speaker: message.speaker, content: `<div class="jjk5e-card"><p><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> ${esc(L(`Time rewound: ${moves.length} creature(s) back to round ${snap.round}.`, `Tiempo retrocedido: ${moves.length} criatura(s) vuelven a la ronda ${snap.round}.`))}</p></div>` });
   return true;

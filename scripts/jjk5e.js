@@ -2426,7 +2426,9 @@ function registerActivityHooks() {
       ui.notifications.warn(t("Notify.FullTurnUsed"));return false;
     }
   });
-  Hooks.on("moveToken",(token,movement)=>{
+  Hooks.on("moveToken",(token,movement,operation)=>{
+    // Being pushed or pulled is not moving: it must not lock a full-turn action.
+    if (operation?.jjk5eForcedMove) return;
     const state=actionTurn(token.actor);
     if(state&&movement?.recorded&&Number(movement.passed?.cost)>0)state.moved=true;
   });
@@ -5471,7 +5473,7 @@ GM_EXTRA.tokenSwap = async ({ sceneId, sourceId, targetId, pairs, actorUuid, use
   }
   const before = new Map(swaps.flat().map((d) => [d.id, { x: d.x, y: d.y, elevation: d.elevation }]));
   const updates = swaps.flatMap(([a, b]) => [{ _id: a.id, ...before.get(b.id) }, { _id: b.id, ...before.get(a.id) }]);
-  await scene.updateEmbeddedDocuments("Token", updates, { animate: false, jjk5eTokenSwap: true });
+  await scene.updateEmbeddedDocuments("Token", updates, { animate: false, teleport: true, jjk5eTokenSwap: true });
   // Woogie: an enemy teleported is disoriented and loses its reaction.
   if (woogie) await woogieDisorient(actor, source, swaps.flat().filter((d) => d.id !== source.id)).catch((err) => reportError("woogie", err));
   if (hasBoogieFeature(actor, "Round of Applause")) await applauseAfterSwap(actor, scene, source, before).catch((err) => reportError("round of applause", err));
@@ -16874,7 +16876,8 @@ async function enforceBarrierMove(doc, changes, options, userId) {
   const facts = barrierFacts(doc);
   const blocked = list.find((b) => barrierCrossings(b, from, to, ppf, { teleport }).some((dir) => !accessDecision(b, facts, dir).allowed));
   if (!blocked) { BARRIER_LAST_POS.set(doc.uuid, now); return false; }
-  await doc.update(before, { jjk5eBarrierRevert: true, animate: false });
+  // Undoing a move is not walking back: "bypass" keeps Monk's Active Tile Triggers from firing the same trap again.
+  await doc.update(before, { jjk5eBarrierRevert: true, animate: false, bypass: true });
   await chat(doc.actor, `<p><i class="fas fa-torii-gate"></i> ${t("Barrier.Reverted", { name: esc(doc.name), barrier: esc(blocked.name) })}</p>`,
     { whisper: game.users.filter((u) => u.isGM || u.id === userId).map((u) => u.id) });
   return true;

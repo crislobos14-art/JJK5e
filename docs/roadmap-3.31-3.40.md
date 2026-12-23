@@ -94,3 +94,13 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/emulator-3-36.test.mjs`.
 - **Ambigüedades:** muerte o inconsciencia de quien mantiene el dominio.
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-36.md`; pérdida del DJ a mitad de un choque con dos navegadores.
+
+## Etapa 7 · 3.37.0 · Movimiento y compatibilidad
+
+- **Estado:** hecha en Node y en el emulador. La compatibilidad con módulos se revisó leyendo su código, no ejecutándolos.
+- **Problemas encontrados:** hexágonos con las ocho direcciones de la cuadrícula cuadrada; choques con criaturas a otra altura; tokens grandes que se metían en la pared por las esquinas; dos objetivos en línea chocaban entre sí; un empuje en tu turno contaba como tu movimiento; deshacer un movimiento activaba otra vez una trampa de Active Tile Triggers; el empuje de una copia de Multilevel Tokens se perdía.
+- **Comprobado en el emulador:** cuadrícula cuadrada, hexagonal y sin cuadrícula; elevación; tokens de 3×3; pared; borde de escena; varios objetivos; un solo movimiento y un solo aviso de choque por empuje.
+- **Módulos leídos:** Monk's Active Tile Triggers 14.01, Multilevel Tokens 1.7.0, Point of Interest Teleporter 0.3.0, Beneos, Vision 5e 3.2.3, Sequencer, Token Magic FX y Midi-QOL. Point of Interest Teleporter y Vision 5e no escuchan el movimiento de tokens en sus ganchos.
+- **Archivos:** `scripts/jjk5e-table-rules.mjs`, `scripts/jjk5e-table-wiring.mjs`, `scripts/jjk5e.js`, `scripts/jjk-technique-trackers.mjs`.
+- **Pruebas:** `tests/emulator-3-37.test.mjs` y `tests/table-rules-3-29.test.mjs`.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-37.md`: puertas, niveles nativos de Foundry 14 y los módulos en ejecución.

@@ -1,4 +1,13 @@
 # Changelog
+## 3.37.0 - movimiento forzado y módulos de movimiento
+
+- **Empujar y atraer:** la criatura cae en el centro de un hexágono, choca solo con criaturas a su altura y, si es grande, se detiene por el borde del token y no por el centro.
+- **Varios objetivos:** se mueve primero quien va delante, así que dos criaturas en línea recorren toda la distancia sin chocar entre sí.
+- **Turno:** ser empujado en tu turno ya no cuenta como tu movimiento ni bloquea las técnicas de turno completo.
+- **Monk's Active Tile Triggers:** deshacer un cruce de barrera o rebobinar una escena no vuelve a activar la trampa. Las trampas siguen activas en los movimientos normales, los empujes y los intercambios.
+- **Multilevel Tokens:** si empujas la copia de un token en otra planta, se mueve el token original.
+- **Boogie Woogie:** el intercambio se envía como teletransporte.
+
 ## 3.36.0 - Dominios probados de principio a fin y recibo de RCT
 
 ### Dominios

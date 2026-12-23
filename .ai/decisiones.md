@@ -632,3 +632,8 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un combate sin escena hace avanzar los choques de sus combatientes en cualquier escena; con escena, solo los de esa escena, como antes.
 - El recibo de RCT lee los puntos de golpe antes y después, así que muestra lo que se curó de verdad y no lo tirado.
 - Muerte o inconsciencia del usuario de un dominio: ambiguo en V.6. Botón para el DJ, nunca cierre automático.
+
+## 3.37.0 · movimiento forzado y módulos de movimiento
+- En hexágonos el empuje sigue la recta y ajusta la casilla final. En cuadrícula cuadrada se mantienen las ocho direcciones de la 3.29.
+- La altura de un token es la elevación más su profundidad, o su tamaño si no tiene profundidad. Dos tokens chocan solo si esas alturas se cruzan.
+- `bypass` de Monk's Active Tile Triggers se usa solo al deshacer un movimiento. Nunca en un movimiento nuevo: caer en una trampa por un empuje es una consecuencia válida.
