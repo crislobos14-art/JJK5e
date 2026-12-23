@@ -81,8 +81,7 @@ button.jjk5e-levelup { display: block; margin: 4px auto 0; padding: 2px 10px; fo
 .jjk5e-vows .jjk-vow .del { position: absolute; top: 6px; right: 8px; opacity: .6; }
 .jjk5e-vows .btns, .jjk5e-career .btns { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
 .jjk5e-vows .btns button, .jjk5e-career .btns button { flex: 0 1 auto; width: auto; }
-.jjk5e-vow-form label { display: block; margin-bottom: 4px; }
-.jjk5e-vow-form .jjk-vow-term { display: flex; gap: 4px; margin-bottom: 3px; } .jjk5e-vow-form .jjk-vow-term input { width: 70px; }
+.jjk5e-vow-form .jjk-vow-term { display: flex; align-items: end; gap: 6px; margin-bottom: 3px; } .jjk5e-vow-form .jjk-vow-term > select { flex: 1 1 auto; min-width: 0; } .jjk5e-vow-form .jjk-vow-term > input { flex: 0 0 72px; width: 72px; }
 .jjk5e-career .jjk-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
 .jjk5e-career .jjk-tabs a { padding: 2px 4px; } .jjk5e-career .jjk-tabs a.active { font-weight: bold; border-bottom: 2px solid #b48ae6; }
 .jjk5e-career .jjk-grade { display: flex; gap: 8px; align-items: center; font-size: 16px; }
@@ -183,7 +182,7 @@ button.jjk5e-levelup { display: block; margin: 4px auto 0; padding: 2px 10px; fo
 .jjk5e-ui button.jjk-primary { background: var(--jjk-seal); border-color: var(--jjk-seal-2); color: #fff; font-weight: 700; letter-spacing: .04em; }
 .jjk5e-ui button.jjk-primary i { color: #fff; }
 .jjk5e-ui button.jjk-primary:hover { background: var(--jjk-seal-2); }
-.jjk5e-ui input[type="text"], .jjk5e-ui input[type="number"], .jjk5e-ui select, .jjk5e-ui textarea {
+.jjk5e-ui input:is([type="text"], [type="search"], [type="number"], [type="date"], :not([type])), .jjk5e-ui select, .jjk5e-ui textarea {
   background: #0d0b10; color: var(--jjk-bone); border: 1px solid var(--jjk-line-2); border-radius: var(--jjk-r); min-height: 28px; padding: 0 8px;
 }
 .jjk5e-ui input:focus, .jjk5e-ui select:focus, .jjk5e-ui textarea:focus { outline: none; border-color: var(--jjk-ce-2); box-shadow: 0 0 0 2px rgba(124, 92, 255, .25); }
@@ -384,7 +383,7 @@ button.jjk5e-levelup { display: block; margin: 4px auto 0; padding: 2px 10px; fo
 .jjk-pointbuy .jjk-pb-chip { border-color: var(--jjk-line, #3a3340); background: rgba(255,255,255,.03); }
 .jjk-pointbuy .jjk-pb td { padding: 3px 6px; }
 .jjk-pointbuy .jjk-pb-step { display: flex; gap: 4px; justify-content: center; align-items: center; }
-.jjk-pointbuy .jjk-pb-step input { width: 3.4em; text-align: center; }
+.jjk-pointbuy .jjk-pb-step input { width: 3.8em; padding-inline: 2px; text-align: center; }
 .jjk-pointbuy .jjk-pb-step button { width: 26px; height: 26px; padding: 0; line-height: 1; }
 .jjk-pointbuy .jjk-pb-over { color: var(--jjk-seal, #c8102e); font-weight: 700; margin: 6px 0 0; }
 .jjk-pointbuy .jjk-pb-tools { display: flex; justify-content: flex-end; margin-top: 6px; }
@@ -617,7 +616,10 @@ table.jjk-ink-table a.content-link, table.jjk-ink-table a.inline-roll { backgrou
 /* Only the scroll view makes the wrapper a scroll box: elsewhere sticky table headers keep following the window. */
 :where([data-jjk-tables=scroll]) .jjk-table-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .jjk-table-wrap > table.jjk-fit { width: 100%; margin: 0; table-layout: auto; }
-table.jjk-fit :is(th, td) { overflow-wrap: anywhere; hyphens: auto; vertical-align: top; }
+/* break-word keeps the longest word as the minimum width of a column: "anywhere" let a column shrink to two letters. */
+table.jjk-fit :is(th, td) { overflow-wrap: break-word; vertical-align: top; }
+table.jjk-fit th { hyphens: manual; }
+table.jjk-fit tr:has(button, input) > :is(th, td) { vertical-align: middle; }
 table.jjk-fit td > strong { overflow-wrap: normal; hyphens: none; }
 table.jjk-fit :is(td, th) img { max-width: 100%; height: auto; }
 
@@ -873,7 +875,7 @@ table.jjk-fit tr { box-sizing: border-box; }
 .jjk5e-ui .jjk-domain-preview { overflow-wrap: anywhere; }
 .jjk5e-ui .jjk-domain-preview dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
   margin: .75rem 0;
 }
@@ -1008,3 +1010,24 @@ table.jjk-fit tr { box-sizing: border-box; }
 body.jjk-light-visuals :is(.jjk5e-ui, .jjk5e-ui *, .jjk-sealed-event-dock, .jjk-sealed-event-panel, .jjk-sealed-event-panel *, .jjk-sealed-event-toast, .jjk-ct-bar, .jjk-ct-bar *) {
   transition: none !important; animation: none !important; backdrop-filter: none !important;
 }
+
+/* 3.41: a direction is chosen on a compass, not on a row of eight buttons. */
+.jjk-compass .form-footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.jjk-compass .form-footer > button { min-width: 0; min-height: 34px; margin: 0; }
+.jjk-compass .form-footer > button:nth-child(5) { grid-column: 3; }
+/* 3.41: a choice always says what it is for, and two of them never touch. */
+.jjk5e-ui .jjk-pick { display: grid; grid-template-columns: minmax(110px, 2fr) minmax(0, 3fr); align-items: center; gap: 4px 10px; margin: 0 0 6px; }
+.jjk5e-ui .jjk-form-grid { row-gap: 8px; }
+.jjk5e-ui .jjk-form-grid > label > :is(select, input) { margin-top: 3px; }
+.jjk-effect-choice label { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; }
+.jjk-effect-choice.many { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 0 12px; }
+.jjk-dir-ne { rotate: 45deg; } .jjk-dir-e { rotate: 90deg; } .jjk-dir-se { rotate: 135deg; } .jjk-dir-s { rotate: 180deg; }
+.jjk-dir-sw { rotate: 225deg; } .jjk-dir-w { rotate: 270deg; } .jjk-dir-nw { rotate: 315deg; }
+/* A note is two lines tall and grows by hand; only a whole JSON takes the big box. */
+.jjk5e-ui.jjk5e-dialog label textarea { min-height: 3.6rem; padding: 5px 8px; font: inherit; }
+.jjk5e-ui.jjk5e-dialog label:has(> textarea) { align-items: start; }
+.jjk5e-ui .form-footer > button { display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+/* 3.41: the quick setup questions and the folds of the diagnostics do not touch their neighbours. */
+.jjk-setup-quick .jjk-setup-q { margin: 8px 0 0; }
+.jjk-setup-quick .btns { margin-top: 10px; }
+.jjk-session-errors { margin: 10px 0; }

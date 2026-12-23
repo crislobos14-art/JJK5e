@@ -28,6 +28,8 @@ export async function setup({ lang = "es", settings = {} } = {}) {
   // Documents the hotbar button creates in a real world.
   env.context.CONFIG.Macro = { documentClass: { create: async (data) => ({ ...data, id: "macro" + Math.random().toString(36).slice(2) }) } };
   env.game.macros = [];
+  env.game.settings.settings ??= new Map();
+  env.context.foundry.utils.saveDataToFile ??= () => {};
   env.game.user.assignHotbarMacro = async () => true;
   const registered = {};
   env.context.foundry.applications.apps = { DocumentSheetConfig: { registerSheet: (doc, scope, cls, opts) => { registered[opts.types[0]] = cls; } } };
@@ -107,7 +109,7 @@ function installApplications(env) {
     if (config.content instanceof Node) form.append(config.content);
     const footer = document.createElement("footer"); footer.className = "form-footer";
     const buttons = config.buttons ?? [config.ok ?? { action: "ok", label: "OK" }, ...(kind === "confirm" ? [{ action: "no", label: "No" }] : [])];
-    for (const b of buttons) { const el = document.createElement("button"); el.type = "button"; el.dataset.action = b.action ?? "ok"; el.textContent = b.label ?? b.action; footer.append(el); }
+    for (const b of buttons) { const el = document.createElement("button"); el.type = "button"; el.dataset.action = b.action ?? "ok"; el.textContent = b.label ?? (kind === "prompt" ? "Confirm" : b.action); if (b.icon) { const i = document.createElement("i"); i.className = b.icon; el.prepend(i, " "); } footer.append(el); }
     form.append(footer); content.append(form);
     const app = { element: root, options: opts, rendered: true, close: async () => root.remove() };
     config.render?.(new Event("render"), app);

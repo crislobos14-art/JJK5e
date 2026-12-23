@@ -12,7 +12,7 @@ export const VOW_PRESETS = {
     restriction: { en: "You explain your technique to a creature that understands you (once per creature).",
       es: "Explicas tu técnica a una criatura que te entienda (una vez por criatura)." },
     benefit: { en: "+3 to attack and damage rolls with the revealed technique until combat ends, plus a GM bonus.",
-      es: "+3 al ataque y al daño con la técnica revelada hasta el final del combate, más un bonificador del GM." } },
+      es: "+3 al ataque y al daño con la técnica revelada hasta el final del combate, más un bonificador del DJ." } },
   mind: { name: { en: "Mind Over Matter", es: "La mente sobre la materia" }, kind: "personal",
     terms: [{ type: "ceMax", value: 5 }],
     restriction: { en: "You give up the use of one limb (no prosthetics).", es: "Renuncias al uso de una extremidad (sin prótesis)." },

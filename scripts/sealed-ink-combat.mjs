@@ -102,7 +102,8 @@ export function enhanceCombatInteraction(app,root,active){
    tile.append(node("small","",tr("attacks")),node("span","",state.attacks.available+" / "+state.attacks.max));
    economy.append(tile);
  }
- for(const key of ["action","bonus","reaction","free","full","movement"]){
+ // Outside a combat nothing is recorded: six tiles saying "no data" would only push the actions down.
+ if(state.active)for(const key of ["action","bonus","reaction","free","full","movement"]){
    const tile=node("div","jjk-combat-state");
    const value=key==="movement"?(state.lockMovement?"locked":state.moved?"moved":state.moved===false?"clear":"unknown"):
      !state.active?"unknown":state[key]===true?"used":state[key]===false?"clear":"unknown";
@@ -146,7 +147,7 @@ export function enhanceCombatInteraction(app,root,active){
  search.addEventListener("input",()=>{app._jjkCombatSearch=search.value;draw();});
  filter.addEventListener("change",()=>{app._jjkCombatKind=filter.value;draw();});
  search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();}});
- container.append(head,resources,economy);
+ container.append(head,resources);if(economy.children.length)container.append(economy);
  if(state.ce?.pending)container.append(node("p","jjk-combat-warning",tr("pending")));
  try{container.append(liveSections(actor,api));}catch(err){console.warn(ID+" | live sections",err);}
  container.append(search,filter,list,node("p","jjk-combat-hint",tr("hint")));draw();

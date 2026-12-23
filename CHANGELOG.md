@@ -1,4 +1,32 @@
 # Changelog
+## 3.41.0 - Full audit: texts, windows and tables
+
+A top to bottom review of the module: every window, dialog, chat card, table and button, and every number in the compendiums against V.6, Creeps and Curses V.3.1 and CT Reversals.
+
+**Fixed**
+- Blood Manipulation: the notices for stored blood and for a target that is too large showed their internal key since 3.34.0. The texts are back in both languages.
+- Dialogs that wrapped their content in a second form lost their styles, so the select and number pairs of a new vow were stacked. They are in one row again.
+- Eleven dialogs opened without the style of the module.
+- The direction dialogs (3 x 3 compass) used arrows that only exist in Font Awesome Pro and their footer overflowed. They use free, rotated arrows.
+- Tables broke words in half in narrow columns ("VALO/R"). They wrap between words.
+- "Diagnóstico de integración": inactive optional modules looked like errors, and a report with nothing to confirm asked Yes or No. Only required modules are marked and the report has a Close button.
+- A critical or Black Flash range of 20 read "20–20".
+- "3 actor(es)", "1 ronda(s)" and similar texts now agree with the number.
+- The self-heal receipt in Spanish reads "se cura".
+- A cost of zero no longer reads "−0".
+
+**Improved**
+- Choices that were a bare list now have a label (Commit to the Bit, Interjection, the gavel, weapon, timing and luck).
+- Long effect lists use columns and drop the words that every option repeats.
+- "Modificado por tus dotes" is a fold in the chat card instead of a cut paragraph.
+- The economy tiles of the panel appear only in combat.
+- Spanish texts use "DJ" and "coste" throughout.
+- Deleting a domain profile asks a real question with the name of the profile.
+
+**Checks**
+- New: `tools/emulator/surfaces.mjs` collects every dialog and chat card the activities open, and the Chrome check draws them at several widths.
+- `tools/audit-universal.mjs` also finds missing short keys, repeated keys, forms inside dialogs and dialogs without the style of the module.
+
 ## 3.40.0 - inspector del actor, Emulador 2.0 y auditoría final
 
 ### Inspector del actor (solo DJ)

@@ -653,3 +653,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La copia de una reparación se escribe antes de borrar. Si la copia falla, no se borra nada. Se guardan las diez últimas.
 - El Emulador 2.0 cubre todos los pares técnica × clase, técnica × nivel y clase × nivel. No cubre todos los tríos.
 - `unsetFlag` del entorno de pruebas borra ahora solo la última parte de una clave anidada, como Foundry.
+
+## 3.41.0 · Full audit: texts, windows and tables
+- El contenido de un DialogV2 no lleva `<form>`: DialogV2 ya crea uno y el navegador descarta el segundo con sus clases. `audit-universal` lo vigila.
+- Todo diálogo del módulo lleva las clases `jjk5e-ui` y `jjk5e-dialog`; `audit-universal` lo vigila.
+- En el diagnóstico de integración solo se marca como problema un módulo inactivo que `module.json` exige.
+- Los plurales "(s)" y "(es)" los resuelve `countWords` en `t()`. Si el texto lleva un verbo en plural y el número es 1, se deja como está.
+- La auditoría de los números de los compendios contra los tres manuales no encontró diferencias. No se cambió ningún dato de los compendios.

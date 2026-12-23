@@ -558,7 +558,7 @@ function drawPanelNow(automatic = false) {
   const tabs = [];
   if (settings("sealedEventCenter")) tabs.push(["events",L("Notices","Avisos")]);
   if (settings("sealedCombatHUD")) tabs.push(["hud","Combat HUD"]);
-  if (game.user.isGM && settings("sealedCombatHUD")) tabs.push(["gm","GM"]);
+  if (game.user.isGM && settings("sealedCombatHUD")) tabs.push(["gm",L("GM","DJ")]);
   tabs.push(["library",L("Reference","Consulta")]);
   if (!tabs.some(t => t[0] === activeTab)) activeTab = tabs[0]?.[0] ?? "events";
   const navIcons = { events:"fa-bell", hud:"fa-crosshairs", gm:"fa-chess-king", library:"fa-book-open" };
@@ -572,7 +572,7 @@ function drawPanelNow(automatic = false) {
   if (activeTab === "hud") { drawHUD(body); return; }
   if (activeTab === "library") { void drawLibrary(body); return; }
   if (activeTab === "gm" && game.user.isGM) {
-    if (api()?.openGMStart) body.append(button(L("GM center and pending reviews","Centro del GM y revisiones pendientes"), () => api().openGMStart()));
+    if (api()?.openGMStart) body.append(button(L("GM center and pending reviews","Centro del DJ y revisiones pendientes"), () => api().openGMStart()));
     body.append(el("p","", L("Current combat","Combate actual")));
     for (const c of combatants()) body.append(actorCard(c.actor,c.initiative));
     if (!combatants().length) body.append(el("p","",L("No combatants","Sin combatientes")));

@@ -63,14 +63,14 @@ const strings = {
   native:["Selections are saved by native advancement as each step is completed. This review does not grant items or certify every prerequisite.","Las elecciones se guardan mediante el avance nativo al completar cada paso. Esta revisión no otorga objetos ni certifica todos los requisitos."],
   duplicateRace:["More than one race; review the actor.","Hay más de una raza; revisa el actor."],
   duplicateBackground:["More than one background; review the actor.","Hay más de un trasfondo; revisa el actor."],
-  duplicateMindset:["More than one mindset; review with the GM.","Hay más de una mentalidad; revisa con el GM."],
+  duplicateMindset:["More than one mindset; review with the GM.","Hay más de una mentalidad; revisa con el DJ."],
   invalidAbilities:["An ability value is missing or invalid.","Hay un atributo ausente o inválido."],
   invalidCEAbility:["CE ability is invalid; choose WIS or CHA.","El atributo de EM no es válido; elige SAB o CAR."],
-  hrTechnique:["Heavenly Restriction actor still has a technique flag; review with the GM.","El actor con restricción celestial conserva una técnica; revisa con el GM."],
+  hrTechnique:["Heavenly Restriction actor still has a technique flag; review with the GM.","El actor con restricción celestial conserva una técnica; revisa con el DJ."],
   missingTechniqueItems:["No owned items match the selected technique; check native synchronization.","No hay objetos propios de la técnica elegida; revisa la sincronización nativa."],
   missingPool:["No CE pool item detected; check class advancement.","No se detecta reserva de EM; revisa el avance de clase."],
   pointBuyCaution:["Point buy edits current ability scores. After grants, use the native sheet to avoid overwriting bonuses.","La compra por puntos edita valores actuales. Tras recibir avances, usa la hoja nativa para no sobrescribir bonos."],
-  gm:["GM authority","Autoridad del GM"]
+  gm:["GM authority","Autoridad del DJ"]
 };
 const tr = key => strings[key]?.[game.i18n.lang.startsWith("es") ? 1 : 0] ?? key;
 function node(tag,cls,text) {
@@ -90,7 +90,7 @@ export function enhanceCharacterCreation(app,root,active) {
   const box=node("section","jjk-creation-engine");
   const header=node("header","jjk-creation-heading");
   const lead=node("div","jjk-creation-lead");
-  lead.append(node("span","jjk-creation-kicker","SEALED INK / 01"),node("h2","",tr("title")));
+  lead.append(node("h2","",tr("title")));
   if(game.user.isGM) lead.append(node("small","jjk-creation-gm",tr("gm")));
   const counter=node("div","jjk-creation-counter",review.done+" / "+review.total);
   counter.setAttribute("aria-label",tr("progress"));

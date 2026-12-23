@@ -273,7 +273,7 @@ export function createInspiration({
         if (!plan.partner || !user.active || !actor.testUserPermission?.(user,"OWNER")) return false;
         // A player must not be able to write another actor's HP by sending a fabricated damage amount.
         if (!plan.partner.testUserPermission?.(user,"OWNER")) {
-          const yes=await foundry.applications.api.DialogV2.confirm({window:{title:"Exceptional",resizable:true},rejectClose:false,defaultYes:false,
+          const yes=await foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{title:"Exceptional",resizable:true},rejectClose:false,defaultYes:false,
             content:"<p>"+t("Table.PoolRequest",{actor:esc(actor.name),ally:esc(plan.partner.name),amount,
               before:plan.other.value,after:plan.split.other})+"</p>"});
           if (yes!==true || Date.now()>=expires || !same(actor,plan.hp) || !same(plan.partner,plan.other) ||

@@ -104,7 +104,7 @@ export function reportHTML(findings) {
 }
 
 export async function openInspector() {
-  if (!game.user?.isGM) return ui.notifications?.warn(tr("El Inspector es solo para el GM.", "The Inspector is GM-only."));
+  if (!game.user?.isGM) return ui.notifications?.warn(tr("El Inspector es solo para el DJ.", "The Inspector is GM-only."));
   const findings = inspectWorld({ actors: game.actors ?? [] }, await packIndex(game));
   const report = { module: ID, version: game.modules.get(ID)?.version, foundry: game.version, system: `${game.system?.id} ${game.system?.version}`,
     date: new Date().toISOString(), findings };
@@ -112,7 +112,7 @@ export async function openInspector() {
     classes: ["jjk5e-ui", "jjk5e-dialog", "jjk5e-inspector"], window: { title: tr("Inspector de técnicas", "Technique Inspector"), resizable: true },
     position: { width: 820 }, content: reportHTML(findings), rejectClose: false,
     buttons: [{ action: "actor", label: tr("Inspeccionar un actor", "Inspect one actor"), icon: "fa-solid fa-user-gear" }, { action: "export", label: tr("Exportar informe", "Export report"), icon: "fa-solid fa-file-export" },
-      { action: "close", label: tr("Cerrar", "Close"), default: true }]
+      { action: "close", label: tr("Cerrar", "Close"), icon: "fa-solid fa-xmark", default: true }]
   });
   if (result === "export") foundry.utils.saveDataToFile(JSON.stringify(report, null, 2), "application/json", `jjk5e-inspector-${report.date.slice(0, 10)}.json`);
   if (result === "actor") await openActorInspector();

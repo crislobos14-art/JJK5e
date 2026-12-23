@@ -919,6 +919,8 @@ export const NOTES_ES = Object.freeze({
   "aa408333": "Los espíritus malditos hacen la salvación con desventaja y fallan automáticamente con Maximum Output (con Midi-QOL). El DJ ignora su resistencia al frío.",
   "036de951": "Apunta a la criatura antes de usarlo. Durante 1 minuto tus ataques con arma contra ella tienen +1 al rango de crítico y un dado de daño más; los ataques a otras no cambian. Tras un crítico contra ella, usa la segunda actividad para derribarla.",
   "7dfd35a3": "El bonificador al daño se activa mientras la única arma que llevas equipada es un arma cuerpo a cuerpo de una mano.",
+  "b853ee2a": "Una acción limitada más cada turno: un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto. Foundry no controla esta acción extra.",
+  "1f6e0123": "Una acción limitada más cada turno: un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto. No puedes detener el tiempo mientras Golden Week esté activa. El DJ decide sobre estas restricciones.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {
