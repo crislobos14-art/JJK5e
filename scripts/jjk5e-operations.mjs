@@ -4,7 +4,7 @@
  *   { ce, item, activity, message, at, turn, limits: [key], extra, trackers: [{ id, from, to }], acted: { key, add, set }, reaction }
  */
 export const OPERATIONS_KEPT = 8;
-const COUNTERS = ["attacks", "actionsSpent", "bonusesSpent", "receipts"], SWITCHES = ["action", "bonus", "free", "haste", "full"];
+const COUNTERS = ["attacks", "actionsSpent", "bonusesSpent", "receipts", "extraActions"], SWITCHES = ["action", "bonus", "free", "haste", "full"];
 
 /** What one use changed on the turn's state. */
 export function turnDelta(before, after) {
@@ -30,7 +30,7 @@ export function undoTurn(state, delta) {
 export function mergeTurn(mine, theirs) {
   if (!theirs || mine?.key !== theirs.key) return mine;
   const out = { ...mine };
-  for (const k of COUNTERS) out[k] = Math.max(Number(mine[k]) || 0, Number(theirs[k]) || 0);
+  for (const k of COUNTERS) if (k !== "extraActions" || mine[k] || theirs[k]) out[k] = Math.max(Number(mine[k]) || 0, Number(theirs[k]) || 0);
   for (const k of [...SWITCHES, "moved", "lockMovement"]) out[k] = !!mine[k] || !!theirs[k];
   out.actionBy = mine.actionBy ?? theirs.actionBy;
   return out;

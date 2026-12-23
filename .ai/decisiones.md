@@ -660,3 +660,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - En el diagnóstico de integración solo se marca como problema un módulo inactivo que `module.json` exige.
 - Los plurales "(s)" y "(es)" los resuelve `countWords` en `t()`. Si el texto lleva un verbo en plural y el número es 1, se deja como está.
 - La auditoría de los números de los compendios contra los tres manuales no encontró diferencias. No se cambió ningún dato de los compendios.
+
+## 3.42.0 · Techniques that need a state first
+- Un contador del panel que ya existe como usos de un objeto lee y escribe esos usos (`itemUses`). Con `counts: "spent"` muestra los gastados. No se guardan dos copias.
+- Las acciones de más de un turno salen de `extraEconomy`. Las que concede un uso (`ACTION_GRANTS`) cuentan solo en ese turno.
+- La acción limitada de Flowing Red Scale, Golden Week y Sakuga usa el mismo hueco que la mentalidad Professional: la toma el primer uso que encaje.
+- Blind Luck básico suma la competencia (V.6: «You add your proficiency bonus to the rolled amount»). La corrección de la 3.15 era un error.
+- Se cambió una prueba: la de Blind Luck de la 3.15 fijaba la fórmula equivocada.

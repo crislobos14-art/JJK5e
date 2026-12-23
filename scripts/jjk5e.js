@@ -1666,8 +1666,19 @@ function amberEconomy(actor) {
   return { attacks: stage === 2 || stage === 3 ? 1 : 0,
     actions: stage === 5 ? 2 : stage === 4 ? 1 : 0, bonus: stage >= 3 ? 1 : 0 };
 }
+const activeNamed = (actor, name) => !!actor?.effects?.some?.((e) => e.name === name && liveWard(e));
+/**
+ * Whole actions and bonus actions of this turn beyond the first: Amber stages, Flowing Red Scale: Stack, Energizing Gaze on
+ * you, and the ones a use has granted this turn (Fighter's Drive, a fever point).
+ */
+function extraEconomy(actor, state) {
+  const amber = amberEconomy(actor);
+  return { actions: amber.actions + Number(activeNamed(actor, "Flowing Red Scale: Stack")) + (Number(state?.extraActions) || 0),
+    bonus: amber.bonus + Number(activeNamed(actor, "Energized")) };
+}
+const ACTION_GRANTS = new Set(["wC1Gs0wUW6UEk2BI", "OU2bVHsPPgu1ybaL"]);
 function remainingAction(actor, state) {
-  return !state.action || (state.actionsSpent || 1) < 1 + amberEconomy(actor).actions;
+  return !state.action || (state.actionsSpent || 1) < 1 + extraEconomy(actor, state).actions;
 }
 /** Attack slots in the current Attack action, or the next one when another action is available. */
 function attackBudget261(actor,state) {
@@ -1696,7 +1707,13 @@ function prepareHasteUse(activity,usage) {
   if (usage.consume && typeof usage.consume==="object") usage.consume.action=false;
 }
 function hasteReady(actor,state) {
-  return !!state && !!actor?.effects?.size && !state.haste && !state.full && state.gardenAction!=="action" && !!timedMindset(actor,"professional");
+  return !!state && !!actor?.effects?.size && !state.haste && !state.full && state.gardenAction!=="action" && hasteSource(actor);
+}
+/** «An additional action on each of your turns», only for one weapon attack, Dash, Disengage, Hide or Use an Object. */
+const HASTE_BUFFS = new Set(["SBbp4UPlSVhFiioL", "egehxj5u7W8TYE5K"]);
+function hasteSource(actor) {
+  return !!timedMindset(actor,"professional") || !!actor?.effects?.some?.((e) => liveWard(e) &&
+    (HASTE_BUFFS.has(e.flags?.jjk5e?.spellBuffActivity) || e.name === "Maximum: Sakuga"));
 }
 function useHasteSlot(actor,state,activity) {
   return hasteReady(actor,state) && hasteActivity(activity) && !attackReplacement(activity) && !isFullTurn(activity);
@@ -1724,6 +1741,7 @@ function recordTurnActivity(activity, usage) {
   }
   const state = actionTurn(actor);
   if (!state) return;
+  if (ACTION_GRANTS.has(activity.id)) { state.extraActions = (state.extraActions || 0) + 1; return; }
   // Reserve the first eligible action for Haste. Only a completed use reaches this point.
   if (useHasteSlot(actor,state,activity)) { state.haste=true; return; }
   if (isJJKFree(activity) && !unlimitedDomainSwap(activity)) state.free = true;
@@ -1748,7 +1766,7 @@ function recordTurnActivity(activity, usage) {
     state.action = true;
   }
   if (activity.activation?.type === "bonus") {
-    if (state.bonus && (state.bonusesSpent || 1)>=1+amberEconomy(actor).bonus) spendFreeChoice(actor);
+    if (state.bonus && (state.bonusesSpent || 1)>=1+extraEconomy(actor,state).bonus) spendFreeChoice(actor);
     state.bonusesSpent = (state.bonusesSpent || 0) + 1;
     state.bonus = true;
   }
@@ -1839,11 +1857,11 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   }
   if (game.combat?.started && flags?.technique) {
     if (activationType==="bonus" && state?.bonus && timedMindset(actor,"free") && !freeChoice(actor)
-      && (state.bonusesSpent||1)>=1+amberEconomy(actor).bonus) return false;
+      && (state.bonusesSpent||1)>=1+extraEconomy(actor,state).bonus) return false;
     if (attackReplacement(activity) || (!midiActive() && state && !isFullTurn(activity))) {
       if (attackReplacement(activity)) return (attackBudget261(actor,state)?.available ?? 0)>0;
       if (activationType === "bonus" && state.bonus &&
-          (state.bonusesSpent || 1) >= 1 + amberEconomy(actor).bonus && !freeChoice(actor)) return false;
+          (state.bonusesSpent || 1) >= 1 + extraEconomy(actor, state).bonus && !freeChoice(actor)) return false;
       if (activationType === "action" && !haste && !remainingAction(actor, state) &&
           (!usesAttackSlot(activity) || !state.attacks || state.attacks >= 1 + extraAttacks(actor)) &&
           !(isRecreation(activity) && splurgeAllows({ actionBy: state.actionBy, uses: state.receipts },
@@ -1869,10 +1887,10 @@ function combatInteractionState(actor) {
   const pool = findPool(actor);
   return { active, ownTurn: !!state, round: active ? game.combat.round : null,
     attacks: attackBudget261(actor,state), sharedHP:inspiration.pool(actor),
-    haste:state && timedMindset(actor,"professional") ? hasteReady(actor,state) : null,
+    haste:state && hasteSource(actor) ? hasteReady(actor,state) : null,
     lethargy:inspiration.fatigued(actor),
-    action: state?.action || state?.full || state?.gardenAction === "action" ? true : used("hasUsedAction"),
-    bonus: state?.bonus && !state.full && freeChoice(actor) ? false : state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
+    action: state?.full || state?.gardenAction === "action" ? true : state?.action ? !remainingAction(actor,state) : used("hasUsedAction"),
+    bonus: state?.bonus && !state.full && (freeChoice(actor) || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus) ? false : state?.bonus || state?.full || state?.gardenAction === "bonus" ? true : used("hasUsedBonusAction"),
     reaction: active ? reactionSpent(actor) : used("hasUsedReaction"), free: state ? !!state.free : null,
     moved: state ? !!state.moved : null, full: state ? !!state.full : null,
     lockMovement: inspiration.fatigued(actor) || (state ? !!state.lockMovement : null),
@@ -19472,16 +19490,19 @@ async function shikigamiFusionProfiles(actor) {
 }
 
 async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
-  if (!bases.length || !donors.length) {
+  // The two have to be different: the first proposal already is, and without such a pair there is nothing to choose.
+  const differ = (base, donor) => base.id !== donor.id && (!base.key || base.key !== donor.key);
+  const first = bases.find(base => donors.some(donor => differ(base, donor)));
+  if (!first) {
     ui.notifications.warn(t("Shikigami.NoFusionProfiles"));
     return null;
   }
-  const options = entries => entries.map(entry => `<option value="${esc(entry.id)}">${esc(entry.name)}</option>`).join("");
+  const options = (entries, chosen) => entries.map(entry => `<option value="${esc(entry.id)}"${entry === chosen ? " selected" : ""}>${esc(entry.name)}</option>`).join("");
   const quantity = proficiency === null ? "" :
     `<label>${t("Shikigami.FusionCount")} <input type="number" name="count" min="1" max="${proficiency}" value="1" step="1" required></label>
       <label><input name="shrink" type="checkbox"> ${t("Shikigami.FusionShrink")}</label>`;
-  const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases)}</select></label>
-    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors)}</select></label>${quantity}`;
+  const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases, first)}</select></label>
+    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${quantity}`;
   const pick = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title }, content: form, rejectClose: false,
     ok: { callback: (_event, button) => {
@@ -26853,5 +26874,5 @@ connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isAct
 // 3.30: uses per turn, extra reactions, tool sizes, pins, Shears and the Lapse Blue sphere (scripts/jjk5e-limit-wiring.mjs).
 LIMITS = connectLimits({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
   fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction,
-  bonusLeft: (actor, state) => !state.bonus || (state.bonusesSpent || 1) < 1 + amberEconomy(actor).bonus,
+  bonusLeft: (actor, state) => !state.bonus || (state.bonusesSpent || 1) < 1 + extraEconomy(actor, state).bonus,
   lastAttack: (actor) => lastAttackV6.get(actor)?.act, latestCEUndo, reactionSpent, clearReaction });

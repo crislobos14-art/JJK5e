@@ -115,11 +115,11 @@
        "value": "2"
       }
      ],
-     "manual": "Advantage on Dexterity saving throws and Strength checks. Additional limited action each turn: one weapon attack, Dash, Disengage, Hide or Use an Object. Foundry does not enforce this extra action."
+     "manual": "Advantage on Dexterity saving throws and Strength checks. The extra action of each turn fits one weapon attack, Dash, Disengage, Hide or Use an Object: the first use that fits takes it."
     }
    },
    "automation": "automated",
-   "rev": "f717eb4692"
+   "rev": "36d0d2aea8"
   }
  },
  "folder": "WIi7n6E644owqihn",

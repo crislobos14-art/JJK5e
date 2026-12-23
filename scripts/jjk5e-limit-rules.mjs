@@ -21,6 +21,7 @@ export const USE_LIMITS = Object.freeze({
   // Twice when the user has not moved since its last turn.
   wqNmo3B5pwpFvfao: turn({ n: 2 }),
   D941KeaQof2fVEWL: round({ group: "prowess" }), nRz5TtM7pnHLQl3u: round({ group: "prowess" }), Qf6ypgza9y6wPskF: round({ group: "prowess" }),
+  wC1Gs0wUW6UEk2BI: turn(),
   "7I2bFGdGpPZaTmFh": round(), T9ncbeSRuf9g99Ja: round(), IeeSqAIKV25sYw2C: round({ target: true }), "9WjeHauKpt0kOIgs": round({ target: true }),
   LibkVXhrWQuBNhX9: round({ target: true }), ETOPgLOKqEaLcAOg: round({ target: true }),
   // Feats
@@ -67,9 +68,12 @@ export function limitAdd(activityId, itemId, used, now, targets = []) {
 /** Reactions a feature adds for one use only: Boogie Down (Boogie, 2) and Tool Mastery (Combat Tool Improvement, 1). */
 export const EXTRA_REACTIONS = Object.freeze([
   { feature: "Boogie Down", n: 2, technique: "Boogie Woogie" },
-  { feature: "Tool Mastery", n: 1, activities: ["akoyaBelu1j40XNt", "XfNxQcO26sDUAC0J"] }
+  { feature: "Tool Mastery", n: 1, activities: ["akoyaBelu1j40XNt", "XfNxQcO26sDUAC0J"] },
+  // «You gain one extra action and reaction»: any reaction, while the effect lasts.
+  { feature: "Flowing Red Scale: Stack", n: 1, effect: true }
 ]);
-export const extraReactionRule = (activityId, flags, has) => EXTRA_REACTIONS.find((r) => has(r.feature) &&
+/** `has`: the actor owns that feature. `active`: an effect with that name is on the actor. */
+export const extraReactionRule = (activityId, flags, has, active = () => false) => EXTRA_REACTIONS.find((r) => r.effect ? active(r.feature) : has(r.feature) &&
   (r.activities ? r.activities.includes(activityId) : flags?.technique === r.technique && !!flags.tokenSwap?.[activityId])) ?? null;
 
 /** Combat Tool Improvement by the size of the tool; Tool Mastery adds +1 AC and one die; the tool's own bonuses count. */

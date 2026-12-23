@@ -862,25 +862,31 @@ export function installDnd5e(env) {
     const [effect] = await this.createEmbeddedDocuments("ActiveEffect", [{ name: def.name, img: def.img, statuses: [statusId], flags: { core: { overlay } } }]);
     return effect;
   };
+  // Every actor of the emulator belongs to the player: isOwner is always true in the harness.
+  Actor.prototype.testUserPermission ??= () => true;
   Actor.prototype.beginConcentrating = async function (activity, effectData = {}) {
     const data = { name: `Concentrating: ${activity?.item?.name ?? ""}`, statuses: ["concentrating"], origin: activity?.item?.uuid, system: { type: "concentrating" },
       duration: { value: activity?.duration?.value, units: `${activity?.duration?.units}s` }, ...effectData,
       flags: { dnd5e: { item: { type: activity?.item?.type, id: activity?.item?.id, uuid: activity?.item?.uuid }, activity: { uuid: activity?.uuid } } } };
-    if (Hooks.call("dnd5e.preBeginConcentrating", this, data, activity) === false) return null;
+    if (Hooks.call("dnd5e.preBeginConcentrating", this, activity?.item, data, activity) === false) return null;
     const limit = num(this.system.attributes.concentration?.limit, 1);
     const current = [...this.concentration.effects];
     if (current.length >= limit) await this.endConcentration(current[0]);
     const [effect] = await this.createEmbeddedDocuments("ActiveEffect", [data]);
-    Hooks.callAll("dnd5e.beginConcentrating", this, effect, activity);
+    Hooks.callAll("dnd5e.beginConcentrating", this, activity?.item, effect, activity);
     return effect;
   };
   Actor.prototype.endConcentration = async function (target) {
     const all = [...this.concentration.effects];
     const pick = !target ? all : all.filter((e) => e === target || e.id === target?.id || e.flags?.dnd5e?.item?.uuid === target?.uuid);
-    if (Hooks.call("dnd5e.preEndConcentration", this, pick) === false) return [];
-    if (pick.length) await this.deleteEmbeddedDocuments("ActiveEffect", pick.map((e) => e.id));
-    Hooks.callAll("dnd5e.endConcentration", this, pick);
-    return pick;
+    const ended = [];
+    for (const effect of pick) {
+      if (Hooks.call("dnd5e.preEndConcentration", this, effect) === false) continue;
+      await this.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
+      Hooks.callAll("dnd5e.endConcentration", this, effect);
+      ended.push(effect);
+    }
+    return ended;
   };
 
   async function rest(actor, type, config = {}) {

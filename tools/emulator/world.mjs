@@ -14,6 +14,7 @@
  * Needs Node 22 with --experimental-vm-modules, and jsdom in node_modules (npm install --no-save jsdom@26.1.0).
  */
 import fs from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 import vm from "node:vm";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,7 +65,7 @@ const DOM_GLOBALS = ["window", "document", "navigator", "HTMLElement", "Element"
  * @param {boolean} [o.firstRun=false]      Run the first-start world import (tables, macros). Off by default, as in the tests:
  *                                          the mock has no RollTable/Macro documents, so it fails for emulator reasons.
  */
-export async function createWorld({ profile = "v14", midi = true, user = "gm", modules = [], lang = "en", settings = {}, only, firstRun = false, dnd5e = true, randomDice = false, onEnv, transform } = {}) {
+export async function createWorld({ profile = "v14", midi = true, user = "gm", gmClient = false, modules = [], lang = "en", settings = {}, only, firstRun = false, dnd5e = true, randomDice = false, onEnv, transform } = {}) {
   const prof = PROFILES[profile];
   if (!prof) throw new Error(`Unknown profile "${profile}". Use: ${Object.keys(PROFILES).join(", ")}`);
 
@@ -111,6 +112,21 @@ export async function createWorld({ profile = "v14", midi = true, user = "gm", m
       game.user = { ...gm, isSelf: true, targets: player.targets };
       try { return await ctx.CONFIG.queries[key]?.(payload, { user: player }); } finally { game.user = player; }
     } };
+  }
+
+  // gmClient: the GM's own client also hears what a player's client writes, and answers its queries. The same handlers run a
+  // second time as the GM, with the player's id as the author; whatever they await goes on as the GM (AsyncLocalStorage).
+  if (user === "player" && gmClient) {
+    const client = new AsyncLocalStorage(), player = game.user, gm = { ...game.users.activeGM, isGM: true, targets: player.targets };
+    Object.defineProperty(gm, "isSelf", { get: () => client.getStore() === "gm" });
+    gm.query = (key, payload) => client.run("gm", async () => ctx.CONFIG.queries[key]?.(payload, { user: player }));
+    Object.defineProperty(game, "user", { configurable: true, get: () => (client.getStore() === "gm" ? gm : player), set() {} });
+    game.users.activeGM = gm; game.users.set(gm.id, gm);
+    const both = /^(create|update|delete)[A-Z]|^combat(Start|Turn|Round|TurnChange)/, on = env.Hooks.on;
+    env.Hooks.on = env.Hooks.once = (name, fn) => on(name, !both.test(name) ? fn : (...args) => {
+      const own = fn(...args), other = client.run(client.getStore() === "gm" ? "player" : "gm", () => fn(...args));
+      return own?.then || other?.then ? Promise.all([own, other]) : own;
+    });
   }
 
   // DOM.
