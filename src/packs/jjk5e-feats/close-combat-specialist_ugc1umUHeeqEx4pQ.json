@@ -69,7 +69,9 @@
    "forTechniques": [
     "Dark Claw"
    ],
-   "rev": "f92dae15f1"
+   "rev": "5854ad378d",
+   "automation": "partial",
+   "automationNotes": "The activity marks the action and its cost. Resolve the grapple with Grapple and the damage of each turn by hand."
   }
  },
  "folder": "zt8ujvT8aBbmfDqZ",

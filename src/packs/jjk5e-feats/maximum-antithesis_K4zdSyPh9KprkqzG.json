@@ -127,7 +127,9 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "a54ce38e9f"
+   "rev": "e654dacf6d",
+   "automation": "partial",
+   "automationNotes": "The pain you transfer is automatic. For the reaction, apply half the damage to the attacker by hand."
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

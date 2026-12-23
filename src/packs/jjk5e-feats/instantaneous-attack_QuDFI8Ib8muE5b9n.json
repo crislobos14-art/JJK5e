@@ -23,6 +23,60 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "6FkuNP5b8qvrCMpF": {
+    "_id": "6FkuNP5b8qvrCMpF",
+    "type": "utility",
+    "name": "Mark the attack of this round",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "activityUses",
+       "target": "",
+       "value": "1",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "uses": {
+     "max": "1",
+     "spent": 0,
+     "recovery": [
+      {
+       "period": "turnStart",
+       "type": "recoverAll"
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +91,14 @@
    "forTechniques": [
     "New Shadow Style"
    ],
-   "rev": "dd239ebaf3",
-   "automationNotes": "Once per round after activating Simple Domain, make a melee attack against a creature that enters it.",
-   "automation": "manual"
+   "rev": "c58227e63f",
+   "automationNotes": "The activity checks that your Simple Domain is active and that you have not used it this round. Then make the attack with your weapon.",
+   "automation": "partial",
+   "needsEffect": {
+    "names": [
+     "Simple Domain"
+    ]
+   }
   }
  },
  "folder": "gFod6wGzEy6UctqC",

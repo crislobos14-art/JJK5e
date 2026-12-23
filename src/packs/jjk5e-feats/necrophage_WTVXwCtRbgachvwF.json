@@ -66,7 +66,9 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "54ea931558"
+   "rev": "d1badde023",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

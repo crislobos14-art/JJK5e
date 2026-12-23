@@ -23,6 +23,56 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "ZTpacrTfn8E5oDtW": {
+    "_id": "ZTpacrTfn8E5oDtW",
+    "type": "heal",
+    "name": "Regurgitation: temporary HP (set the scaling to half the creature's HP)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, floor(@attributes.hp.max / 2))"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "temphp"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "min(@scaling, floor(@attributes.hp.max / 2))"
+     },
+     "scaling": {}
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +87,9 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "307138f296",
-   "automationNotes": "Regurgitation: gain temp HP = half the devoured creature's HP (max half your HP).",
-   "automation": "manual"
+   "rev": "09cb622e9c",
+   "automationNotes": "After Regurgitation, set the scaling to half the hit points of the devoured creature. The module stops at half your maximum.",
+   "automation": "partial"
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

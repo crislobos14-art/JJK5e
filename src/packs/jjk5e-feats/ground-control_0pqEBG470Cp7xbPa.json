@@ -91,7 +91,9 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "ec175d533f"
+   "rev": "e03259f98f",
+   "automation": "partial",
+   "automationNotes": "The option with a save is automatic. Difficult terrain, cover and movement are placed on the map."
   }
  },
  "effects": [

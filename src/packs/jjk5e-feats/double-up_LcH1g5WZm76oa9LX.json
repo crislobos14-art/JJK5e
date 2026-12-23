@@ -23,6 +23,76 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "kvyrxc6KJ8jMmdY6": {
+    "_id": "kvyrxc6KJ8jMmdY6",
+    "type": "attack",
+    "name": "Second Kaichi horn (extra attack)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "Once per turn while Kaichi is summoned",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": true
+    },
+    "effects": [],
+    "attack": {
+     "ability": "none",
+     "bonus": "@jjk.ceattack",
+     "critical": {
+      "threshold": null
+     },
+     "flat": true,
+     "type": {
+      "value": "melee",
+      "classification": "spell"
+     }
+    },
+    "damage": {
+     "includeBase": false,
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 6,
+       "bonus": "",
+       "types": [
+        "piercing"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +107,38 @@
    "forTechniques": [
     "Auspicious Beast Summon"
    ],
-   "rev": "132dbf0dd0",
-   "automationNotes": "Summon two Kaichi horns as part of the action: make the extra horn attack by hand.",
-   "automation": "manual"
+   "rev": "725f6a6da6",
+   "automationNotes": "One more horn attack while Kaichi is summoned. Each horn attacks once per turn.",
+   "automation": "automated",
+   "dmgScale": {
+    "kvyrxc6KJ8jMmdY6": [
+     [
+      0,
+      "1d6"
+     ],
+     [
+      3,
+      "1d8"
+     ],
+     [
+      6,
+      "1d10"
+     ],
+     [
+      11,
+      "1d12"
+     ],
+     [
+      18,
+      "3d6"
+     ]
+    ]
+   },
+   "needsEffect": {
+    "names": [
+     "Kaichi (summoned)"
+    ]
+   }
   }
  },
  "folder": "mHzbbOlvnwQSEnjZ",

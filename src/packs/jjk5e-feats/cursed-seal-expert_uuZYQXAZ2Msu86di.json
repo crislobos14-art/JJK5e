@@ -155,10 +155,11 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "461099987d",
+   "rev": "7190baf671",
    "chooseEffects": {
     "pzjoyTHmRJygAZSo": {}
-   }
+   },
+   "automation": "automated"
   }
  },
  "effects": [

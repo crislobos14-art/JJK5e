@@ -19,15 +19,122 @@
    "value": "race",
    "subtype": ""
   },
-  "requirements": "Cursed Vessel"
+  "requirements": "Cursed Vessel",
+  "activities": {
+   "bYTRvofxKShGGckM": {
+    "_id": "bYTRvofxKShGGckM",
+    "type": "utility",
+    "name": "Against a form-changing effect: advantage on the next save",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "S5RegJdBsVZDZQSb",
+      "onSave": false
+     }
+    ]
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "33497b7c31",
-   "automationNotes": "Advantage on saves against form-changing effects: choose advantage in the save dialog.",
+   "rev": "9b024f2736",
+   "automationNotes": "Use it before the save. Without DAE, remove the effect after the roll.",
    "automation": "partial"
   }
  },
  "folder": "A3CBV9dvsdKk3l4V",
- "_key": "!items!akVkjIzoHyDUfdie"
+ "_key": "!items!akVkjIzoHyDUfdie",
+ "effects": [
+  {
+   "_id": "S5RegJdBsVZDZQSb",
+   "name": "This Body Is Mine",
+   "img": "modules/jjk5e/icons/trait-race.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.abilities.str.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.dex.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.con.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.int.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.wis.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.cha.save.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "isSave"
+     ]
+    }
+   },
+   "_key": "!items.effects!akVkjIzoHyDUfdie.S5RegJdBsVZDZQSb"
+  }
+ ]
 }

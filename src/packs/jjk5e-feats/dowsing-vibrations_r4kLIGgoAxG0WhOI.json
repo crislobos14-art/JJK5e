@@ -37,8 +37,9 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "080d8f1c77",
-   "automationNotes": "Toggle it while your centipede is summoned: tremorsense 100/150/200/300 ft by level and +2 to attacks (only against creatures in your tremorsense)."
+   "rev": "155590adf6",
+   "automationNotes": "Toggle it while your centipede is summoned: tremorsense 100/150/200/300 ft by level and +2 to attacks (only against creatures in your tremorsense).",
+   "automation": "partial"
   }
  },
  "effects": [

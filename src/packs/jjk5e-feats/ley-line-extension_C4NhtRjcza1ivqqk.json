@@ -23,6 +23,52 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "CYYdrc5Zt6CTBsqU": {
+    "_id": "CYYdrc5Zt6CTBsqU",
+    "type": "utility",
+    "name": "Allies within 30 ft: Flow of the Dragon (up to CE modifier)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "ally",
+      "count": "max(@abilities.wis.mod, @abilities.cha.mod)",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "578x6QwVJjNg46uy",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +83,52 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "234707d838",
-   "automationNotes": "Up to CE modifier creatures within 30 ft on the same ground also gain Flow of the Dragon.",
-   "automation": "manual"
+   "rev": "25fb119dce",
+   "automationNotes": "Use it when you create the Ley Line. The effect adds proficiency to melee damage. Remove it if the ally leaves the area; the advantage against being moved is applied at the table.",
+   "automation": "partial",
+   "needsEffect": {
+    "names": [
+     "Ley Line"
+    ]
+   }
   }
  },
  "folder": "kdDPAkw4B2QyEnB0",
  "sort": 100,
- "_key": "!items!C4NhtRjcza1ivqqk"
+ "_key": "!items!C4NhtRjcza1ivqqk",
+ "effects": [
+  {
+   "_id": "578x6QwVJjNg46uy",
+   "name": "Flow of the Dragon (Ley Line)",
+   "img": "modules/jjk5e/icons/techniques/dragon-vein.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "+@prof",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "+@prof",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!C4NhtRjcza1ivqqk.578x6QwVJjNg46uy"
+  }
+ ]
 }

@@ -37,9 +37,9 @@
    "forTechniques": [
     "Cursed Speech"
    ],
-   "rev": "cf6c0f9358",
-   "automationNotes": "One more word can be used with Interjection.",
-   "automation": "manual"
+   "rev": "cb977e2307",
+   "automationNotes": "Interjection lets you choose two words until the long rest.",
+   "automation": "automated"
   }
  },
  "folder": "d9an5RUaI1VEAGca",

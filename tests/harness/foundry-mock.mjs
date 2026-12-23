@@ -230,10 +230,10 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
           if (eat(/^\(/)) { const v = sum(); if (!eat(/^\)/)) throw Error("paren"); return v; }
           let m = eat(/^(floor|ceil|round|abs|min|max)\(/);
           if (m) { const args = [sum()]; while (eat(/^,/)) args.push(sum()); if (!eat(/^\)/)) throw Error("fn"); return fns[m[1]](...args); }
-          m = eat(/^(\d*)d(\d+)(k[hl]\d*)?/i);
+          m = eat(/^(\d*)d(\d+)(k[hl]\d*)?(?:min(\d+))?/i);
           if (m) {
             const n = Number(m[1] || 1), faces = Number(m[2]);
-            const rolled = Array.from({ length: n }, () => ({ result: take(faces), active: true }));
+            const rolled = Array.from({ length: n }, () => ({ result: Math.max(Number(m[4]) || 0, take(faces)), active: true }));
             if (m[3]) {
               const keep = Number(m[3].slice(2)) || 1, low = /kl/i.test(m[3]);
               const order = [...rolled].sort((a, b) => (low ? a.result - b.result : b.result - a.result));
@@ -370,7 +370,7 @@ let moduleScript;
 function compileModule() {
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges)\.mjs)";\r?$/gm,
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {

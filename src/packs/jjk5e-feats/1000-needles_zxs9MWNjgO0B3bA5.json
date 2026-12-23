@@ -109,7 +109,9 @@
    "forTechniques": [
     "Straw Doll Technique"
    ],
-   "rev": "45986fa0e7"
+   "rev": "7b9f965138",
+   "automation": "partial",
+   "automationNotes": "The damage, the cost and the effects have their activities. Choose who they apply to and any disadvantage at the table."
   }
  },
  "folder": "Z9rCGnehs0OjjdOk",

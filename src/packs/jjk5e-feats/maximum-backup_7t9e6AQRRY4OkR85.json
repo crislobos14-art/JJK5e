@@ -63,7 +63,9 @@
    "forTechniques": [
     "Body Manipulation"
    ],
-   "rev": "da02588abf"
+   "rev": "753c08fd0e",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "XJZyFbzkyclVqRZa",

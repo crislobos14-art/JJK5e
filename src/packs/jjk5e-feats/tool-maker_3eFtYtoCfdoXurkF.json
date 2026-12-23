@@ -31,7 +31,9 @@
     "ceScore": 16,
     "skill": "arc"
    },
-   "rev": "7f81977445"
+   "rev": "4bd032ae25",
+   "automation": "partial",
+   "automationNotes": "The ability or skill bonus is automatic. The rest is resolved at the table."
   }
  },
  "effects": [

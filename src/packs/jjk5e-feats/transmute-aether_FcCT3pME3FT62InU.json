@@ -214,7 +214,9 @@
    "forTechniques": [
     "Cursed Transmutation"
    ],
-   "rev": "9874bf6636"
+   "rev": "dd572cd72e",
+   "automation": "partial",
+   "automationNotes": "The damage and the saves are automatic. Place the area and decide who touches it at the table."
   }
  },
  "folder": "duKUqjyWPQ4gLCYh",

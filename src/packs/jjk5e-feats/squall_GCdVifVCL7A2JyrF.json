@@ -79,7 +79,9 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "154299d018"
+   "rev": "5aad8ef4bb",
+   "automation": "partial",
+   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
   }
  },
  "effects": [

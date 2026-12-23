@@ -161,7 +161,9 @@
     "Qdo8ya8fv7uRRg6k": 1,
     "9CcGcgFfjpTUGers": 1
    },
-   "rev": "dd86553465"
+   "rev": "087a331c46",
+   "automation": "partial",
+   "automationNotes": "The damage and the save are automatic. Enable the effect while the mantle is active."
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

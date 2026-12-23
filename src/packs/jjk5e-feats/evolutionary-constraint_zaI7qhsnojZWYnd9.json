@@ -27,14 +27,16 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "dd22963a6b",
+   "rev": "f026663d42",
    "prereq": {
     "features": [
      [
       "Cursed Spirit (Cursed Womb)"
      ]
     ]
-   }
+   },
+   "automation": "partial",
+   "automationNotes": "Enable the effect if your constraint uses it. Write the others on the sheet."
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

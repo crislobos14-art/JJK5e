@@ -37,9 +37,9 @@
    "forTechniques": [
     "New Shadow Style"
    ],
-   "rev": "1ad435a18f",
-   "automationNotes": "The Simple Domain gets +2 × CE mod HP.",
-   "automation": "manual"
+   "rev": "bf2d68841e",
+   "automationNotes": "Your Simple Domain has 2 × CE modifier more hit points.",
+   "automation": "automated"
   }
  },
  "folder": "gFod6wGzEy6UctqC",

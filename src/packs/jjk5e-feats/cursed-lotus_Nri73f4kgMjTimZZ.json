@@ -101,7 +101,9 @@
    "ceCosts": {
     "0Vjrb7iLxemtxZzP": 2
    },
-   "rev": "abf021dae1"
+   "rev": "01acf9936d",
+   "automation": "partial",
+   "automationNotes": "Use it when you take damage with the lotus active: it asks for the save and rolls the damage."
   }
  },
  "folder": "PUm8acbqVGSo8Rm6",

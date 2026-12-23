@@ -64,7 +64,9 @@
    "forTechniques": [
     "Hair Manipulation"
    ],
-   "rev": "ab691d55cf"
+   "rev": "ad050c7d30",
+   "automation": "partial",
+   "automationNotes": "The activity marks the action and its cost. Resolve the grapple with Grapple and the damage of each turn by hand."
   }
  },
  "folder": "vK6vTr2zkjipQvME",

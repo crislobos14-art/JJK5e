@@ -59,7 +59,9 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "da2b6ebdd3"
+   "rev": "0bf1713be1",
+   "automation": "partial",
+   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
   }
  },
  "effects": [

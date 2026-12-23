@@ -23,6 +23,90 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "Xeaq4PZwgc5M6h6w": {
+    "_id": "Xeaq4PZwgc5M6h6w",
+    "type": "utility",
+    "name": "Roll mutation with your CE modifier",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "roll": {
+     "formula": "1d20 + max(@abilities.wis.mod, @abilities.cha.mod)",
+     "name": "Mutation check (20 or more)",
+     "prompt": false,
+     "visible": true
+    }
+   },
+   "TWckCNhR85bF9dtQ": {
+    "_id": "TWckCNhR85bF9dtQ",
+    "type": "utility",
+    "name": "Mutation table (d12)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "roll": {
+     "formula": "1d12",
+     "name": "Mutation",
+     "prompt": false,
+     "visible": true
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +121,9 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "rev": "9c7d108ea4",
-   "automationNotes": "Add your CE modifier to mutation rolls; each point over 20 grants another roll.",
-   "automation": "manual"
+   "rev": "0e364d598b",
+   "automationNotes": "Use this roll instead of the one in Cursed Corpse Mutation. On 20 roll one mutation, and one more per number above 20. Repeated ones are rolled again.",
+   "automation": "partial"
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

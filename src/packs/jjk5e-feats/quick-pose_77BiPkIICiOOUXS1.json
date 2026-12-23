@@ -67,7 +67,9 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "2a4d0f27d4"
+   "rev": "bb04871c0d",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. The additional movement, actions or turns are resolved at the table."
   }
  },
  "folder": "d3tvju1gFLiRbf1c",

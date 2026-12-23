@@ -59,7 +59,9 @@
    "forTechniques": [
     "Solo Forbidden Zone"
    ],
-   "rev": "cea93feb35"
+   "rev": "dcf7efed5c",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Change the duration of the main effect by hand."
   }
  },
  "folder": "B010nMqksvk4lI5S",

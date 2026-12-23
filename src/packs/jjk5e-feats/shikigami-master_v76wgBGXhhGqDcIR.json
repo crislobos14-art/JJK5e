@@ -79,7 +79,9 @@
    "prereq": {
     "level": 20
    },
-   "rev": "cf5802bfce"
+   "rev": "a714cc2bfe",
+   "automation": "partial",
+   "automationNotes": "The temporary hit points are automatic. Spend the ability points on the shikigami's sheet."
   }
  },
  "folder": "BuykVM3mAwDd71E2",

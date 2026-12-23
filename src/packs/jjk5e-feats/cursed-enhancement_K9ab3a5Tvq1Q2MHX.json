@@ -61,7 +61,10 @@
    "ceSteps": {
     "vWlMeRrE78kKoqgu": 1
    },
-   "rev": "36d5a693f6"
+   "rev": "993d1426f9",
+   "enhanceWeapon": "vWlMeRrE78kKoqgu",
+   "automation": "automated",
+   "automationNotes": "Choose the CE and then the weapon. The bonus lasts 1 hour, stops at half your proficiency bonus (up to 3) and does not add to the weapon's own bonus."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

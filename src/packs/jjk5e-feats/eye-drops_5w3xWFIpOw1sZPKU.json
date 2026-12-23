@@ -70,7 +70,9 @@
    "forTechniques": [
     "Paralyzing Gaze"
    ],
-   "rev": "2b8fcabae0"
+   "rev": "bee5646f45",
+   "automation": "partial",
+   "automationNotes": "The activity tracks the uses. Halve the damage to your eyes and make the save by hand."
   }
  },
  "folder": "4cwsl1cPyRP6EWgd",

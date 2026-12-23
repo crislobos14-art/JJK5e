@@ -80,8 +80,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "0620182831",
-   "heavenlyPact": true
+   "rev": "1320483816",
+   "heavenlyPact": true,
+   "automation": "partial",
+   "automationNotes": "The save of the cursed spirit is automatic. The CE regained by the hour and with hit dice is added by hand."
   }
  },
  "effects": [

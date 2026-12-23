@@ -3279,6 +3279,13 @@
       "InterceptTarget": "Selecciona como objetivo al aliado golpeado antes de usar Interception.",
       "NoGM": "Hace falta un DJ conectado para aplicar el efecto a ese aliado.",
       "InterceptDone": "Interception: {name} ignora {total} de daño de ese golpe."
+    },
+    "Feat": {
+      "DecayLimit": "Condensed Decay: puedes gastar hasta {hp} PG (el doble de tu modificador de Energía Maldita).",
+      "EnhanceLimit": "Cursed Enhancement: hasta {n} EM con tu bonificador de competencia.",
+      "NoWeapon": "No hay un arma adecuada en la ficha. Añádela y arrastra el objeto otra vez.",
+      "PickWeapon": "Elige el arma.",
+      "WeaponReady": "{name} está lista."
     }
   }
 }

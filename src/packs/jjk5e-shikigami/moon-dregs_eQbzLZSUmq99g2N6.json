@@ -138,7 +138,51 @@
      "spent": 0
     }
    },
-   "effects": [],
+   "effects": [
+    {
+     "_id": "3d2MkvKgfypaH3CC",
+     "name": "Cleansing of Purity",
+     "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+     "type": "base",
+     "transfer": true,
+     "disabled": true,
+     "statuses": [],
+     "description": "",
+     "changes": [
+      {
+       "key": "system.attributes.ac.flat",
+       "mode": 2,
+       "value": "@flags.jjk5e.summonerCEMod",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.str.value",
+       "mode": 2,
+       "value": "@flags.jjk5e.summonerCEMod",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.dex.value",
+       "mode": 2,
+       "value": "@flags.jjk5e.summonerCEMod",
+       "priority": 20
+      },
+      {
+       "key": "system.abilities.con.value",
+       "mode": 2,
+       "value": "@flags.jjk5e.summonerCEMod",
+       "priority": 20
+      }
+     ],
+     "duration": {},
+     "flags": {
+      "jjk5e": {
+       "whenSummoner": "purity"
+      }
+     },
+     "_key": "!actors.items.effects!eQbzLZSUmq99g2N6.Q5JCoQBL2qpmWfFc.3d2MkvKgfypaH3CC"
+    }
+   ],
    "flags": {
     "jjk5e": {}
    },
@@ -548,7 +592,13 @@
   "jjk5e": {
    "summonerCEMod": 0,
    "summonerLevel": 1,
-   "summonActor": true
+   "summonActor": true,
+   "summonerFeats": {
+    "purity": 0
+   },
+   "summonerFeatNames": {
+    "purity": "Cleansing of Purity"
+   }
   }
  },
  "folder": null,

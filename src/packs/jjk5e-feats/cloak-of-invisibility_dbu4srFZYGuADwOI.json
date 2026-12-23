@@ -81,7 +81,9 @@
    "forTechniques": [
     "Sky Manipulation"
    ],
-   "rev": "927d6e7cd9"
+   "rev": "3103c3f3da",
+   "automation": "partial",
+   "automationNotes": "The invisibility is automatic. From level 3, enable Sky Armor by hand while you are invisible."
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",

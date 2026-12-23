@@ -23,6 +23,52 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "3Gi8wNsqNmKiJEwG": {
+    "_id": "3Gi8wNsqNmKiJEwG",
+    "type": "utility",
+    "name": "Ally that ended its turn within 15 ft: thunder on its next attack",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "15",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "gjkBAzGYxKFeutpt",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +83,69 @@
    "forTechniques": [
     "Rockstar"
    ],
-   "rev": "521d513328",
-   "automationNotes": "During Epic Solo, an ally that ends its turn within 15 ft deals proficiency-bonus d4 extra thunder damage on its next attack or technique.",
-   "automation": "manual"
+   "rev": "0a0a70c597",
+   "automationNotes": "Use it on the ally when its turn ends. The bonus covers its next attack roll. For a technique with a saving throw, add the d4 by hand.",
+   "automation": "partial",
+   "needsEffect": {
+    "names": [
+     "Epic Solo"
+    ]
+   }
   }
  },
  "folder": "68qyxNdSSfIl8CWR",
  "sort": 300,
- "_key": "!items!N0SbXlpggWTIxjjt"
+ "_key": "!items!N0SbXlpggWTIxjjt",
+ "effects": [
+  {
+   "_id": "gjkBAzGYxKFeutpt",
+   "name": "Rock Squad: +thunder on the next attack",
+   "img": "modules/jjk5e/icons/techniques/rockstar.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.bonuses.mwak.damage",
+     "mode": 2,
+     "value": "+(JJKORIGINPROF)d4[thunder]",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rwak.damage",
+     "mode": 2,
+     "value": "+(JJKORIGINPROF)d4[thunder]",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.msak.damage",
+     "mode": 2,
+     "value": "+(JJKORIGINPROF)d4[thunder]",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.damage",
+     "mode": 2,
+     "value": "+(JJKORIGINPROF)d4[thunder]",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack"
+     ]
+    }
+   },
+   "_key": "!items.effects!N0SbXlpggWTIxjjt.gjkBAzGYxKFeutpt"
+  }
+ ]
 }

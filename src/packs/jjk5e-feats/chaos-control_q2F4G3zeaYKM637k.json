@@ -97,7 +97,9 @@
    "forTechniques": [
     "Vairocana"
    ],
-   "rev": "a5caebf8a3"
+   "rev": "a1da288681",
+   "automation": "partial",
+   "automationNotes": "The use and its cost are automatic. Apply the advantage, the die or the change at the table."
   }
  },
  "folder": "pzOq88uXswZY9vPv",

@@ -111,7 +111,7 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "609c6c9095",
+   "rev": "d7c8b35cbc",
    "dmgScale": {
     "v9ss24w8aOAbQREB": [
      [
@@ -138,7 +138,8 @@
    },
    "ceSteps": {
     "v9ss24w8aOAbQREB": 1
-   }
+   },
+   "automation": "automated"
   }
  },
  "folder": "21KhImE6dWZGP2gJ",

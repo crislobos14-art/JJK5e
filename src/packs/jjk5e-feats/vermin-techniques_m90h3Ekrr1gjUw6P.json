@@ -109,7 +109,9 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "4c4adf106d"
+   "rev": "683e4246fb",
+   "automation": "partial",
+   "automationNotes": "The activity marks the action and its cost. Resolve the grapple with Grapple and the damage of each turn by hand."
   }
  },
  "effects": [

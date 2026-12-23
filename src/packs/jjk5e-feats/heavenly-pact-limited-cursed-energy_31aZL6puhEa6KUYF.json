@@ -27,8 +27,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "9255899a05",
-   "heavenlyPact": true
+   "rev": "a96fd8cf6f",
+   "heavenlyPact": true,
+   "automation": "manual",
+   "automationNotes": "Apply the limits and the benefits of the pact on the sheet."
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

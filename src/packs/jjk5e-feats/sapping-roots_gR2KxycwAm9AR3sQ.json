@@ -68,7 +68,9 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "18651a3ba3"
+   "rev": "caef24f2f2",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. For 1 minute, take 1 CE from each creature you hit or damage and add it to yours by hand."
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",

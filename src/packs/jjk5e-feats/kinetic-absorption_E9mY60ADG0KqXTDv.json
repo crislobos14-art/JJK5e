@@ -67,7 +67,7 @@
    "forTechniques": [
     "Fa Jin"
    ],
-   "rev": "53a86365c0",
+   "rev": "a8339fb075",
    "damageReaction": {
     "activity": "onP8BwiFSEOWGej5",
     "formula": "@jjk.cescore",
@@ -77,7 +77,8 @@
      "slashing"
     ],
     "label": "Kinetic Absorption"
-   }
+   },
+   "automation": "automated"
   }
  },
  "folder": "qac6h84zrmqbsWnq",

@@ -25,9 +25,15 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "3dfb31e887",
-   "automation": "manual",
-   "automationNotes": "Every hit against a construct or an object is critical: mark it in the attack roll."
+   "rev": "c3d23275e3",
+   "automation": "partial",
+   "automationNotes": "When a character receives it, choose one of their weapons: it becomes magical. Every hit against a construct is critical. For objects and ammunition, mark it in the attack roll.",
+   "weaponImbue": {
+    "critVersus": [
+     "construct"
+    ],
+    "melee": true
+   }
   }
  },
  "_key": "!items!oPGUNi3OvYyUuLra"

@@ -27,7 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "e5e5bf64f2"
+   "rev": "629486f82a",
+   "automation": "partial",
+   "automationNotes": "The ability or skill bonus is automatic. The rest is resolved at the table."
   }
  },
  "effects": [

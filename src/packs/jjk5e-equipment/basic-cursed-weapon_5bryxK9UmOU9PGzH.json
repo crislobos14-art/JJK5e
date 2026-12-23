@@ -25,9 +25,10 @@
  "flags": {
   "jjk5e": {
    "grade": "4th Grade",
-   "rev": "0af0057abd",
-   "automation": "manual",
-   "automationNotes": "Mark the weapon you choose as magical."
+   "rev": "e4d80acb72",
+   "automation": "automated",
+   "automationNotes": "When a character receives it, choose one of their weapons: it becomes magical.",
+   "weaponImbue": {}
   }
  },
  "_key": "!items!5bryxK9UmOU9PGzH"

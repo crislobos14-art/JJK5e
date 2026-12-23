@@ -37,9 +37,9 @@
    "forTechniques": [
     "Black Box"
    ],
-   "rev": "bf17c1c918",
-   "automationNotes": "A creature in your Perfect Cube gains 6 levels of Reduced Output while trapped (apply them by hand).",
-   "automation": "manual"
+   "rev": "94a7b9b1a0",
+   "automationNotes": "The effect of the Perfect Cube adds 6 levels of Reduced Output and takes them away when it ends. The module's limit is level 9.",
+   "automation": "automated"
   }
  },
  "folder": "hYJ9CtCLF0NIbhhU",

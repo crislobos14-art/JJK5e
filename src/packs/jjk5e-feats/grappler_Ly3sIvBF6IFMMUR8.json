@@ -58,7 +58,9 @@
      "str": 13
     }
    },
-   "rev": "f14609f7f3"
+   "rev": "4f295eff81",
+   "automation": "partial",
+   "automationNotes": "The advantage against a creature you grapple is automatic with Midi-QOL. Pinning needs another grapple check: apply restrained to both by hand."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

@@ -3279,6 +3279,13 @@
       "InterceptTarget": "Target the ally that was hit before using Interception.",
       "NoGM": "A GM must be online to apply the effect to that ally.",
       "InterceptDone": "Interception: {name} ignores {total} damage from that hit."
+    },
+    "Feat": {
+      "DecayLimit": "Condensed Decay: you can spend up to {hp} HP (twice your Cursed Energy modifier).",
+      "EnhanceLimit": "Cursed Enhancement: up to {n} CE with your proficiency bonus.",
+      "NoWeapon": "There is no suitable weapon on the sheet. Add it and drag the item again.",
+      "PickWeapon": "Choose the weapon.",
+      "WeaponReady": "{name} is ready."
     }
   }
 }

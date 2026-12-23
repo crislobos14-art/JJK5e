@@ -72,7 +72,9 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "8b79165db4"
+   "rev": "8161293d2a",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Apply by hand the disadvantage on saves against your techniques and your advantage to keep the technique."
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

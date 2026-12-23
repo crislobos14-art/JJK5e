@@ -118,7 +118,9 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "rev": "fba9331876"
+   "rev": "7567febaa4",
+   "automation": "partial",
+   "automationNotes": "The save after the swap is automatic. The fake clap and the advantage on later saves are resolved at the table."
   }
  },
  "folder": "lYPG7qB66tA5vtjF",

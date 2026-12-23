@@ -108,7 +108,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "5f22ff28db"
+   "rev": "380863ac2a",
+   "automation": "partial",
+   "automationNotes": "Your damage ignores resistance to poison, and the activity asks for the save. Track the doses by hand."
   }
  },
  "effects": [

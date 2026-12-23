@@ -19,15 +19,98 @@
    "value": "race",
    "subtype": ""
   },
-  "requirements": "Sumerian (Rumelian)"
+  "requirements": "Sumerian (Rumelian)",
+  "activities": {
+   "jkT4J3hzg65aiqog": {
+    "_id": "jkT4J3hzg65aiqog",
+    "type": "utility",
+    "name": "About cursed spirits: advantage on the next Religion or Arcana check",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "7ABDCxApwdUzZmAt",
+      "onSave": false
+     }
+    ]
+   }
+  }
  },
  "flags": {
   "jjk5e": {
-   "rev": "30a3412edd",
-   "automationNotes": "Advantage on Religion/Arcana checks about cursed spirits: choose it in the roll dialog.",
-   "automation": "manual"
+   "rev": "d583d29723",
+   "automationNotes": "Use it before the check. Without DAE, remove the effect after the roll. How unintelligent curses react and the warning of a death are up to the GM.",
+   "automation": "partial"
   }
  },
  "folder": "cUxhy4eiPJek1pHp",
- "_key": "!items!LDvswkDWtZossfq3"
+ "_key": "!items!LDvswkDWtZossfq3",
+ "effects": [
+  {
+   "_id": "7ABDCxApwdUzZmAt",
+   "name": "Worshipper of Kalyan",
+   "img": "modules/jjk5e/icons/trait-race.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.skills.rel.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.skills.arc.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "isSkill"
+     ]
+    }
+   },
+   "_key": "!items.effects!LDvswkDWtZossfq3.7ABDCxApwdUzZmAt"
+  }
+ ]
 }

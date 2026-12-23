@@ -551,3 +551,12 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `target.affects.type: "ally"` no filtra objetivos en Midi-QOL. El módulo lo hace en `midi-qol.preTargeting` y corrige también la copia de objetivos que Midi guarda al empezar.
 - El nombre de una actividad dice qué hace. El tiempo y el coste van delante porque varias pruebas y la guía buscan por ese prefijo.
 - `scripts/jjk5e.js` no se divide de una vez: comparte estado entre secciones y el riesgo no compensa sin pruebas en vivo. La lógica nueva se escribe en módulos aparte.
+
+## 3.27.0 · Dotes y armas con regla clara
+- Las reglas nuevas son funciones puras en `scripts/jjk5e-feat-rules.mjs`; `scripts/jjk5e.js` solo las conecta a los hooks.
+- Lo que se decide antes de tirar (Elemental Bomb, Condensed Decay, Bulk Buyer, Mounted Combatant) es un efecto con una marca en `flags.jjk5e`. La tirada lo lee y, si era de un uso, lo borra.
+- Extreme Inverse se aplica después de la inversión, comparando el daño original con el umbral. El manual no fija el orden.
+- Un arma maldita genérica lleva `flags.jjk5e.weaponImbue` y convierte un arma de la ficha al recibirla. Cancelar deja el objeto como estaba.
+- El emulador debe llamar a cada hook de tirada con su nombre y con V2, como `BasicRoll` en dnd5e 6.
+- Los nombres en español de actividades que no son de técnica van en `scripts/jjk-activity-names-es.mjs`. Una prueba exige que no falte ninguno.
+- La división de `scripts/jjk5e.js` espera a la prueba en vivo.

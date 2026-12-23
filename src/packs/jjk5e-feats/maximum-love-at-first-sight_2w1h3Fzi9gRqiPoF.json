@@ -81,8 +81,9 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "8d3a7c76f3",
-   "automationNotes": "Applies Cutie Honey's charm (WIS save at the start of each of its turns ends it) to a creature you can see, no hit or restraint needed."
+   "rev": "c52caf509d",
+   "automationNotes": "Applies Cutie Honey's charm (WIS save at the start of each of its turns ends it) to a creature you can see, no hit or restraint needed.",
+   "automation": "automated"
   }
  },
  "folder": "KjinDnRWPvOPNN3Z",

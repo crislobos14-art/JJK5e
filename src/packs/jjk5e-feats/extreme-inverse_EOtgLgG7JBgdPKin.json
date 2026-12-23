@@ -37,9 +37,9 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "1ad82159bc",
-   "automationNotes": "Damage above your threshold is reduced by your level; damage below it is increased by your level.",
-   "automation": "manual"
+   "rev": "7102e6b557",
+   "automationNotes": "While Inverse is active, your level is subtracted from damage above the threshold and added below it, after the inversion.",
+   "automation": "automated"
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

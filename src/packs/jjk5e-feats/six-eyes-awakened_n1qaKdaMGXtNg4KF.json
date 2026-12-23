@@ -30,7 +30,9 @@
    "prereq": {
     "level": 14
    },
-   "rev": "ede82b8b90"
+   "rev": "434318fa67",
+   "automation": "partial",
+   "automationNotes": "CE costs are divided by 10 automatically. The rest of the traits are resolved at the table."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

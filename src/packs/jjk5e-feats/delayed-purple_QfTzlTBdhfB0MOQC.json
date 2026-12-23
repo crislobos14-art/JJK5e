@@ -76,7 +76,9 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "4415d2e7c6"
+   "rev": "e51027520b",
+   "automation": "partial",
+   "automationNotes": "The activity marks the reaction. Use Maximum: Hollow Purple with its damage at maximum for the explosion."
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",

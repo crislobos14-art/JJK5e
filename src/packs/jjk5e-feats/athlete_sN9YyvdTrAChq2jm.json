@@ -80,7 +80,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "ef988167bb"
+   "rev": "d1e980d83f",
+   "automation": "partial",
+   "automationNotes": "The bonuses are automatic. Standing up, climbing, jumping and opportunity attacks are resolved on the map."
   }
  },
  "effects": [],

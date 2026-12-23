@@ -23,16 +23,200 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "bYeGa6KdUrsztLHV": {
+    "_id": "bYeGa6KdUrsztLHV",
+    "type": "utility",
+    "name": "Mount up (Medium mount)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "wmJYxDKbqucyVc6k",
+      "onSave": false
+     }
+    ]
+   },
+   "9njZhuL9P9teqvw4": {
+    "_id": "9njZhuL9P9teqvw4",
+    "type": "utility",
+    "name": "Mount up (Large mount)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "XdyCVrgGbJRxVgev",
+      "onSave": false
+     }
+    ]
+   },
+   "WtCi4zA3YAwQbgHH": {
+    "_id": "WtCi4zA3YAwQbgHH",
+    "type": "utility",
+    "name": "Mount up (Huge mount)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "sqfAEkQhh9DzEVcs",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "automationNotes": "Mounted: advantage against smaller unmounted creatures (choose it in the roll dialog).",
-   "automation": "manual",
-   "rev": "d6d6c1a6ce"
+   "automationNotes": "Use the size of your mount and remove the effect when you dismount. Melee attacks against smaller unmounted creatures have advantage. Redirecting attacks and the mount's Dexterity saves are resolved at the table.",
+   "automation": "partial",
+   "rev": "9cf992623f"
   }
  },
  "folder": "EtgHYidIGv42ylfo",
  "sort": 1100,
- "_key": "!items!gDxXLiJDVOe95yKU"
+ "_key": "!items!gDxXLiJDVOe95yKU",
+ "effects": [
+  {
+   "_id": "wmJYxDKbqucyVc6k",
+   "name": "Mounted (Medium)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "mountedSize": "med"
+    }
+   },
+   "_key": "!items.effects!gDxXLiJDVOe95yKU.wmJYxDKbqucyVc6k"
+  },
+  {
+   "_id": "XdyCVrgGbJRxVgev",
+   "name": "Mounted (Large)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "mountedSize": "lg"
+    }
+   },
+   "_key": "!items.effects!gDxXLiJDVOe95yKU.XdyCVrgGbJRxVgev"
+  },
+  {
+   "_id": "sqfAEkQhh9DzEVcs",
+   "name": "Mounted (Huge)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "mountedSize": "huge"
+    }
+   },
+   "_key": "!items.effects!gDxXLiJDVOe95yKU.sqfAEkQhh9DzEVcs"
+  }
+ ]
 }

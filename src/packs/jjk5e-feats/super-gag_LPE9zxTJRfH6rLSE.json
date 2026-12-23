@@ -111,7 +111,9 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "a43c6867d5"
+   "rev": "24cdb61620",
+   "automation": "partial",
+   "automationNotes": "Written on your Face applies its disadvantage. The costume is resolved at the table."
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

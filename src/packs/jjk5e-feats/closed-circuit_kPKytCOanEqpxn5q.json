@@ -63,7 +63,9 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "f5d748215d"
+   "rev": "85e5545380",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "G6JMovZa1ygvOgXz",

@@ -140,7 +140,9 @@
    "forTechniques": [
     "Cursed Cannon"
    ],
-   "rev": "8251ce7224"
+   "rev": "168128007d",
+   "automation": "partial",
+   "automationNotes": "The damage, the cost and the effects have their activities. Choose who they apply to and any disadvantage at the table."
   }
  },
  "effects": [

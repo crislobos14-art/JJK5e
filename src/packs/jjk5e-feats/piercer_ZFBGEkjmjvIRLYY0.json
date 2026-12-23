@@ -47,7 +47,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "c130d3b10b"
+   "rev": "74532a0ff1",
+   "automation": "partial",
+   "automationNotes": "The additional die of a critical hit is automatic. Reroll one damage die by hand, once per turn."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

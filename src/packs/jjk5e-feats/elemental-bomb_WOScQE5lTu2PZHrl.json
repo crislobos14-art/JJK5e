@@ -23,6 +23,131 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "LbWi4ghn8QX9K6wN": {
+    "_id": "LbWi4ghn8QX9K6wN",
+    "type": "utility",
+    "name": "Next bomb: add fire damage (costs its CE again)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "dp2RPDeaT55DwcU2",
+      "onSave": false
+     }
+    ]
+   },
+   "k7cAJmPhXE7SSFZB": {
+    "_id": "k7cAJmPhXE7SSFZB",
+    "type": "utility",
+    "name": "Next bomb: add cold damage (costs its CE again)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "MqD7XK5VK6oJ6Lhy",
+      "onSave": false
+     }
+    ]
+   },
+   "HCG8mUx4wMP27Cxt": {
+    "_id": "HCG8mUx4wMP27Cxt",
+    "type": "utility",
+    "name": "Next bomb: add lightning damage (costs its CE again)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "Ha4tMos34v2YokgH",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +162,77 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "baa7e786a6",
-   "automationNotes": "Spend the bomb's CE again to add the same number of fire, cold or lightning dice.",
-   "automation": "manual"
+   "rev": "95d6ac7354",
+   "automationNotes": "Choose the element before you use the bomb. The next explosion costs double CE and adds the same dice of that type.",
+   "automation": "automated"
   }
  },
  "folder": "vYo4tKf7KcEIUKP8",
  "sort": 200,
- "_key": "!items!WOScQE5lTu2PZHrl"
+ "_key": "!items!WOScQE5lTu2PZHrl",
+ "effects": [
+  {
+   "_id": "dp2RPDeaT55DwcU2",
+   "name": "Elemental Bomb: fire",
+   "img": "modules/jjk5e/icons/techniques/explosive-flesh.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bombElement": "fire"
+    }
+   },
+   "_key": "!items.effects!WOScQE5lTu2PZHrl.dp2RPDeaT55DwcU2"
+  },
+  {
+   "_id": "MqD7XK5VK6oJ6Lhy",
+   "name": "Elemental Bomb: cold",
+   "img": "modules/jjk5e/icons/techniques/explosive-flesh.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bombElement": "cold"
+    }
+   },
+   "_key": "!items.effects!WOScQE5lTu2PZHrl.MqD7XK5VK6oJ6Lhy"
+  },
+  {
+   "_id": "Ha4tMos34v2YokgH",
+   "name": "Elemental Bomb: lightning",
+   "img": "modules/jjk5e/icons/techniques/explosive-flesh.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bombElement": "lightning"
+    }
+   },
+   "_key": "!items.effects!WOScQE5lTu2PZHrl.Ha4tMos34v2YokgH"
+  }
+ ]
 }

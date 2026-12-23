@@ -27,7 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1f283a1df2"
+   "rev": "90069775fb",
+   "automation": "partial",
+   "automationNotes": "Enable the effect to attack with −5 and add 10 to the damage. Ignore cover and the disadvantage of long range by hand."
   }
  },
  "folder": "EtgHYidIGv42ylfo",

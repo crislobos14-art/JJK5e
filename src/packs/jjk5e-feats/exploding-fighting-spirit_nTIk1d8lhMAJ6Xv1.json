@@ -98,7 +98,9 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "d18d14f56d"
+   "rev": "b0278b3570",
+   "automation": "partial",
+   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
   }
  },
  "effects": [

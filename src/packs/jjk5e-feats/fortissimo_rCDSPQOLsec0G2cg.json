@@ -67,7 +67,7 @@
    "forTechniques": [
     "Prayer Song"
    ],
-   "rev": "e251a67c70",
+   "rev": "c4af2000f7",
    "needsEffect": {
     "names": [
      "Prayer"
@@ -76,7 +76,8 @@
    "automationNotes": "Use it after a hit while Prayer is active (refused otherwise); your next damage roll is rolled at maximum.",
    "maximizeNext": [
     "jtwAr9qjqwfeHwW5"
-   ]
+   ],
+   "automation": "automated"
   }
  },
  "folder": "gzL8Vv0WJ18xaevn",

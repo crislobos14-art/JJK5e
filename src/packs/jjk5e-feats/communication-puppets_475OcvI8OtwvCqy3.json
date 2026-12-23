@@ -63,7 +63,9 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "5f2ba98d46"
+   "rev": "7a4fa412ed",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "tHLyqviVXptUEOWk",

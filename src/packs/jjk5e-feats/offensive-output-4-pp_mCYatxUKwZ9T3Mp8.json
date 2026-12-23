@@ -35,9 +35,9 @@
      ]
     ]
    },
-   "rev": "d31142340a",
-   "automationNotes": "Cursed Strike deals +1 necrotic per CE spent (2 at 10th level): add it to the damage roll.",
-   "automation": "manual"
+   "rev": "93f3a2a68c",
+   "automationNotes": "Added to the Cursed Strike roll: 1 per CE spent, 2 from level 10.",
+   "automation": "automated"
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",
