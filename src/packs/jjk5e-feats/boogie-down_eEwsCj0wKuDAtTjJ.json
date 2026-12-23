@@ -80,9 +80,9 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "automationNotes": "The two extra Boogie-only reactions are tracked by hand.",
-   "automation": "partial",
-   "rev": "2e16adf826"
+   "automationNotes": "In combat, your first two Boogie reactions of each round use the extra reactions, so your own reaction stays free.",
+   "automation": "automated",
+   "rev": "1e3cb0e280"
   }
  },
  "folder": "lYPG7qB66tA5vtjF",

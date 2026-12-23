@@ -180,9 +180,9 @@
  "flags": {
   "jjk5e": {
    "grade": "1st Grade",
-   "rev": "55e3e7f7c5",
+   "rev": "88c13f7ce3",
    "automation": "partial",
-   "automationNotes": "Its uses are the cursed energy inside the sword (empty at first, up to 6). On a critical hit it absorbs 1d4: take the same amount from the target by hand. Once per turn spend up to 3 before an attack."
+   "automationNotes": "Its uses are the cursed energy inside the sword (empty at first, up to 6). On a critical hit it absorbs 1d4: take the same amount from the target by hand. Spend up to 3 before an attack, once per turn: the module refuses a second time."
   }
  },
  "_key": "!items!LMyOmZN0EyllkS3Y",

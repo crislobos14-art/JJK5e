@@ -120,8 +120,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "20"
+      "allowed": false,
+      "max": ""
      }
     },
     "range": {
@@ -182,9 +182,24 @@
    "ceCosts": {
     "3BclauINRlQQM2t9": 1
    },
-   "rev": "67ad33a959",
+   "rev": "4f8c3d3d80",
    "automation": "partial",
-   "automationNotes": "The hit adds 1d12 lightning. Count the charges and set them as the scaling of the bolt; choose the creatures between you and the staff."
+   "automationNotes": "The hit adds 1d12 lightning. The panel of Mythical Beast Amber counts the charges (one per turn), and the bolt rolls 1d12 for each and spends them all. Choose the creatures between you and the staff.",
+   "trackerUse": {
+    "3BclauINRlQQM2t9": {
+     "tracker": "staff",
+     "op": "add",
+     "n": 1
+    }
+   },
+   "trackerDice": {
+    "IJuBTGiUyXbRuMRA": {
+     "tracker": "staff",
+     "die": "d12",
+     "after": "zero",
+     "need": 1
+    }
+   }
   }
  },
  "_key": "!items!yMf8wQuycSMp1VuC"

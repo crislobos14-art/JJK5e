@@ -97,9 +97,9 @@
    "technique": "Seance",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Physical Overload: enter the dead's HP as temp HP. Soul Overload: all its features (minimum CE costs, no domain).",
+   "automationNotes": "Physical Overload: the temporary hit points are the hit points of the creature you targeted when the Seance began (the module asks if there was none). Soul Overload: the GM gives the target the dead's features (minimum CE costs, no domain).",
    "automation": "partial",
-   "rev": "be174a9ef4"
+   "rev": "0ee328dc1e"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

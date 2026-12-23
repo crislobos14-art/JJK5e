@@ -27,9 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "90069775fb",
-   "automation": "partial",
-   "automationNotes": "Enable the effect to attack with −5 and add 10 to the damage. Ignore cover and the disadvantage of long range by hand."
+   "rev": "02a78d7768",
+   "automation": "automated",
+   "automationNotes": "Enable the effect to attack with −5 and add 10 to the damage. With Midi-QOL your ranged weapons ignore half and three-quarters cover and the disadvantage of long range."
   }
  },
  "folder": "EtgHYidIGv42ylfo",
@@ -62,6 +62,32 @@
     }
    ],
    "_key": "!items.effects!snGqzHCmJ7dNIy01.E04rVUDJPQLiaGmM"
+  },
+  {
+   "_id": "pSDEgbmyvVJhUPaQ",
+   "name": "Sharpshooter: cover and long range",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.sharpShooter",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "auto": "passive"
+    }
+   },
+   "_key": "!items.effects!snGqzHCmJ7dNIy01.pSDEgbmyvVJhUPaQ"
   }
  ],
  "sort": 1400,

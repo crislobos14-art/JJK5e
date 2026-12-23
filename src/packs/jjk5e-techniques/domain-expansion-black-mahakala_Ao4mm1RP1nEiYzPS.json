@@ -190,9 +190,18 @@
    "domainActivity": "OKLquje7vIKyamYA",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "20769974ed",
-   "automationNotes": "Resolve the Dexterity save and apply the limb roll only on failure. The GM confirms the crow's flying range and records its death after the strike. In Black Mahakala, use up to three targets at initiative 20 with no CE cost.",
-   "domainSign": true
+   "rev": "15979e4015",
+   "automationNotes": "At initiative 20 target up to three creatures: no CE cost, and the panel takes off one crow per target. On a failed save, roll the damaged limb.",
+   "domainSign": true,
+   "trackerUse": {
+    "iMFF4Zfh88cqKlZ3": {
+     "tracker": "crows",
+     "op": "add",
+     "n": -1,
+     "need": 1,
+     "perTarget": true
+    }
+   }
   }
  },
  "folder": "51kqIFJDFNS150R8",

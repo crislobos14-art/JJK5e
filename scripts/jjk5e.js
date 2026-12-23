@@ -36,13 +36,13 @@ import { chaosEffect, chaosActivity, chaosImmediateDamage, chaosDuration, amplif
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { saveEdges, activityStatuses } from "./jjk5e-save-edges.mjs";
 import { connectTableRules } from "./jjk5e-table-wiring.mjs";
-import { imbuedToolChanges, ignitedDice, ignitionRanOut, collisionDice, fateRounds, connectedSwarms, mergedSwarm, devourableAbilities, devourRefusal } from "./jjk5e-technique-rules.mjs";
+import { connectLimits } from "./jjk5e-limit-wiring.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
-  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, marginOutcomes, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
+  PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
 import { GRADES, FACTIONS, REP_LABELS, nextGrade, needsTrials, MISSION_TABLES, MISSION_PAY, pick, CR_AC, CR_ATK, CR_DC, CR_PROF, CR_HP, CR_DPR,
   GRADE_CR, CURSE_KINDS } from "./jjk5e-generators.mjs";
 import { automationNote } from "./jjk5e-technique-notes.mjs";
@@ -59,6 +59,8 @@ import { CLONE_CREATORS, FOUR_IS_A_PARTY_SWAP, isCombatClone, cloneTurnKey, clon
 import { midiVisualTargets, aaCustomized, aaShouldDefer, splatterColor, groupRestOptions, jjkCalendarEvents, calendarDiff, moduleApiProbe } from "./jjk5e-compat.mjs";
 import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchingRules, addAlert, durationOver, WATCH_TEMPLATES, VOW_FINAL } from "./jjk5e-vow-engine.mjs";
 import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds, SIZE_ORDER } from "./jjk5e-hard-rules.mjs";
+import { connectSheetRules } from "./jjk5e-sheet-wiring.mjs";
+import { connectSaveMargins } from "./jjk5e-save-margins.mjs";
 
 const DATA_VERSION = "1.25.2";
 const FOLDER_NAME = "JJK 5e V.6";
@@ -1504,6 +1506,8 @@ const isFullTurn = activity => (activity?.activation?.type==="special" && /^full
 const ownTurn = (actor) => !!game.combat?.started && !!actor && game.combat.combatant?.actor?.uuid === actor.uuid;
 // Local turn ledger, complementary to Midi's native action/bonus tracking.
 // Only explicit JJK free actions are counted; ordinary object interactions are separate.
+/** Set at the end of this file by connectLimits: once per turn, extra reactions, Faster Throws, Piercer. */
+let LIMITS=null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -1781,7 +1785,9 @@ function clawLimit237(actor) {
   return 1+Number(level>=6)+Number(level>=11);
 }
 function actionGate(actor,activity,{recheck=false,quickened=false}={}){
-  const activationType = quickened ? "bonus" : activity.activation?.type;
+  // Faster Throws: with the action spent, the throw is a bonus action, and the other way round.
+  const thrown = quickened ? null : LIMITS?.throwChoice(actor,activity);
+  const activationType = quickened ? "bonus" : thrown && thrown!=="ask" ? thrown : activity.activation?.type;
   const state=actionTurn(actor);
   if (blockedByRest(actor,activity)) return false;
   const haste=activationType==="action" && useHasteSlot(actor,state,activity);
@@ -1798,7 +1804,7 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   if (actor?.type === "character" && flags?.reversal && !reversalRequirements(actor, activity.item)) return false;
   if (!reversalFollowUpAllowed(actor, activity) || !lapseBlueMoveAllowed(actor, activity) || goldenWeekBlocks(actor, activity)) return false;
   if (game.combat?.started && (flags?.technique || isDamageReaction(activity)) && activityReaction(actor, activity)) {
-    return !reactionSpent(actor, { recheck });
+    return !reactionSpent(actor, { recheck }) || LIMITS?.extraLeft(actor, activity) > 0;
   }
   if (game.combat?.started && flags?.technique) {
     if (activationType==="bonus" && state?.bonus && timedMindset(actor,"free") && !freeChoice(actor)
@@ -1886,7 +1892,7 @@ function techniqueRefusal(actor, activity) {
   const f=activity.item?.flags?.jjk5e;
   if (!actor || !f?.technique) return null;
   if (techniqueIncapacitated(actor)) return "incapacitated";
-  if (electricEnergySpent(actor,activity)) return "turnLimit";
+  if (electricEnergySpent(actor,activity) || LIMITS?.spent(actor,activity)) return "turnLimit";
   if (f.domainActivity === activity.id ? inBurnout(actor) : burnoutBlocks(actor, activity.item)) return "burnout";
   if (hasKind(actor,"domainAmplification")) return "amplification";
   if (f.reversal && actor.type === "character" && !reversalRequirements(actor,activity.item)) return "requirement";
@@ -12104,6 +12110,7 @@ async function undoLastCE(actor, id = null) {
     }
     const ok=await doSpendCE(actor,poolValue(current)-record.before,t("Tools.UndoLabel",{label:record.label}),{exact:true});
     if (ok && CE_UNDO.get(actor.uuid)?.id===record.id) CE_UNDO.delete(actor.uuid);
+    if (ok) Hooks.callAll("jjk5e.ceUndone",actor);
     return ok;
   });
 }
@@ -15829,6 +15836,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.queueWithoutGM.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "forcedMovement", { name: "JJK5E.Settings.forcedMovement.Name",
     hint: "JJK5E.Settings.forcedMovement.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "useLimits", { name: "JJK5E.Settings.useLimits.Name",
+    hint: "JJK5E.Settings.useLimits.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
     hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false,
     onChange: () => { if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app); } });
@@ -22098,76 +22107,9 @@ async function addExhaustionOutcome(effect) {
 }
 Hooks.on("createActiveEffect", (effect) => { addExhaustionOutcome(effect).catch((err) => console.warn(`${MODULE_ID} | exhaustion`, err)); });
 
-/* ---- "If it fails the save by 5 or more" (2.30.0) ----
- * Items map a save activity to the extra effects a big failure earns: flags.jjk5e.failBy = { [activityId]: [{ by, effects }] }.
- * Native dnd5e: the active GM reads each save message (type "save", system.activity, the roll's target DC).
- * Midi-QOL: the workflow's client reads the failed saves at postCheckSaves and asks the GM to apply them. */
-const MARGIN_DONE = new Set();   // "<use>|<target>": a re-rolled or re-posted save never applies its extra effects twice
-async function applyMarginOutcome({ activityUuid, targetUuid, total, dc: rolledDC = null, useKey = null }) {
-  if (!game.user.isGM) return false;
-  const activity = await fromUuid(activityUuid).catch(() => null);
-  const item = activity?.item;
-  const tiers = item?.flags?.[MODULE_ID]?.failBy?.[activity?.id];
-  const dc = rolledDC !== null && Number.isFinite(Number(rolledDC)) ? Number(rolledDC) : Number(activity?.save?.dc?.value);
-  if (!tiers || !Number.isFinite(dc)) return false;
-  const ids = marginOutcomes(tiers, total, dc);
-  if (!ids.length) return false;
-  let target = await fromUuid(targetUuid).catch(() => null);
-  target = target?.actor ?? target;
-  if (target?.documentName !== "Actor") return false;
-  if (useKey) {
-    const key = `${useKey}|${target.uuid}`;
-    if (MARGIN_DONE.has(key)) return false;
-    MARGIN_DONE.add(key);
-    if (MARGIN_DONE.size > 500) MARGIN_DONE.delete(MARGIN_DONE.values().next().value);
-  }
-  const data = ids.map((id) => item.effects.get(id)).filter(Boolean).map((e) => {
-    const d = e.toObject();
-    delete d._id;
-    Object.assign(d, { transfer: false, disabled: false, origin: item.uuid });
-    return fxData(d);
-  });
-  if (!data.length) return false;
-  await target.createEmbeddedDocuments("ActiveEffect", data);
-  await chat(target, `<p><strong>${esc(item.name)}</strong>: ${t("FailBy.Applied", { n: dc - Number(total), effects: esc(data.map((d) => d.name).join(", ")) })}</p>`);
-  return true;
-}
-GM_EXTRA.marginOutcome = async ({ actorUuid, activityUuid, targetUuid, total, useKey }) => {
-  const activity = await fromUuid(activityUuid).catch(() => null);
-  if (!activity?.item?.actor || activity.item.actor.uuid !== actorUuid) return false;   // only the caster's own activity
-  // The DC comes from the activity itself here, never from the request.
-  return applyMarginOutcome({ activityUuid, targetUuid, total, useKey: useKey ? String(useKey) : null });
-};
-TECH_ACTIONS.add("marginOutcome");
-Hooks.on("createChatMessage", (message) => {
-  // With Midi-QOL the workflow hook below owns it (Midi may also post save cards: never count a save twice).
-  if (!isActiveGM() || message?.type !== "save" || game.modules.get("midi-qol")?.active) return;
-  const activityUuid = message.system?.activity?.uuid;
-  const roll = message.rolls?.[0];
-  if (!activityUuid || !roll || !Number.isFinite(Number(roll.options?.target))) return;
-  const actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker);
-  if (!actor) return;
-  // The roll's own target is the DC the save was made against (the card's DC, Maximum Output and all).
-  const useKey = message.system?.origin ? `msg:${message.system.origin}` : null;
-  applyMarginOutcome({ activityUuid, targetUuid: actor.uuid, total: roll.total, dc: Number(roll.options.target), useKey })
-    .catch((err) => reportError("fail by 5", err));
-});
-Hooks.on("midi-qol.postCheckSaves", (workflow) => {
-  try {
-    const activity = workflow?.activity;
-    if (!activity?.item?.flags?.[MODULE_ID]?.failBy?.[activity.id] || !activity.item.actor?.isOwner) return;
-    // Midi keeps Token placeables in some versions and TokenDocuments in others: compare by document.
-    const docOf = (tk) => tk?.document ?? tk;
-    const failed = new Set([...(workflow.failedSaves?.documents ?? workflow.failedSaves ?? [])].map((tk) => docOf(tk)?.uuid).filter(Boolean));
-    for (const row of workflow.saveDisplayData ?? []) {
-      const token = docOf(row?.target ?? row?.token);
-      const total = Number(row?.rollTotal ?? row?.total);
-      if (!token?.uuid || !Number.isFinite(total) || !failed.has(token.uuid)) continue;
-      const targetUuid = token.actor?.uuid;
-      if (targetUuid) viaTech("marginOutcome", { actorUuid: activity.item.actor.uuid, activityUuid: activity.uuid, targetUuid, total,
-        useKey: `midi:${workflow.id ?? workflow.uuid ?? ""}:${workflow.itemCardUuid ?? ""}` });
-    }
-  } catch (err) { reportError("fail by 5", err); }
+// JJK5e — extra effects of a save failed by 5 or more (2.30).
+connectSaveMargins({
+  t, docClass, esc, isActiveGM, reportError, chat, fxData, GM_EXTRA, TECH_ACTIONS, viaTech
 });
 
 /* ---- Effects that tick every turn, without Midi-QOL (2.30.0) ----
@@ -22672,6 +22614,7 @@ onHook("updateActor", (actor, changes) => {
   if (!isActiveGM() || !foundry.utils.hasProperty(changes ?? {}, "system.attributes.hp")) return;
   syncHalfHPEffects(actor).catch((err) => reportError("half HP effects", err));
 });
+
 
 /* ---- flags.jjk5e.chooseEffects = { activityId: { perStep? } }: the user picks which of the activity's effects apply ----
  * Midi-QOL applies every effect of an activity, so "choose one" options (Blessing of the Hydra, the elemental rider,
@@ -26465,214 +26408,11 @@ onHook("deleteActiveEffect", async (effect) => {
   if (added && isActiveGM() && actor?.documentName === "Actor") await setReducedOutput(actor, Math.max(0, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) - added));
 });
 
-/* ---- 3.28: techniques that asked to edit a sheet (scripts/jjk5e-technique-rules.mjs) ---- */
-const TOOL_IMBUE = "gC0eBQ0A4zsYoz5F", FATE_BIND = "y0xkFff9ta46MTeq", SEANCE_START = "yn7JrUsDc5H8JdGr", SEANCE_SAVE = "JitvMjiNFYyLPFjU",
-  SWARM_MERGE = "lDwyWz0voH9ZBfYQ", DEVOUR = "nCXaUY7ZzL3xGLo4", DEVOUR_MORE = "RLvJZSjxqfsF9Swz", REGURGITATE = "Ve8rA5LYWi4pxv0v";
-const originalActivity = (activity) => (activity?.actor ?? activity?.item?.actor)?.items?.get?.(activity.item.id)?.system?.activities?.get?.(activity.id) ?? activity;
-const selectedActors = () => [...(game.user?.targets ?? [])].map((tk) => tk.actor).filter(Boolean);
-
-/** Guided Control: the bonuses belong to the tool that was imbued, not to every weapon. */
-async function imbueTool(actor, item, ce) {
-  const tools = actor.items.filter((i) => (i.type === "weapon" && !i.flags?.[MODULE_ID]?.basicStrike && i.system?.type?.value !== "natural") ||
-    (i.type === "equipment" && ["light", "medium", "heavy", "shield"].includes(i.system?.type?.value)));
-  const tool = await pickWeapon(item.name, tools);
-  if (!tool) return null;
-  // A tool imbued again takes the new imbuement; its dice are read without the old one.
-  const old = [...tool.effects].filter((e) => e.flags?.[MODULE_ID]?.imbuedTool).map((e) => e.id);
-  if (old.length) await tool.deleteEmbeddedDocuments("ActiveEffect", old);
-  const changes = imbuedToolChanges(tool.toObject(), { level: characterLevel(actor), ce, combat: hasFeatureNamed(actor, "Combat Tool Improvement") });
-  const [effect] = await tool.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t("Tech.ImbuedTool")} (${ce} CE)`, img: item.img, type: "enchantment", origin: item.uuid,
-    transfer: false, duration: { seconds: 3600 * ce }, flags: { [MODULE_ID]: { imbuedTool: ce, technique: "Tool Manipulation" } }, changes: changes.map((c) => ({ ...c, priority: 20 })) })]);
-  return effect ?? null;
-}
-
-/** Seance: the save against the dead uses the dead's own proficiency and Charisma. */
-async function askSeanceDC(actor, item) {
-  const dead = selectedActors().find((a) => a !== actor), s = dead?.system;
-  const known = s ? 8 + (Number(s.attributes?.prof) || 0) + (Number(s.abilities?.cha?.mod) || 0) : "";
-  const dc = await promptField(item.name, `<p>${t(dead ? "Tech.SeanceKnown" : "Tech.SeanceAsk", { name: esc(dead?.name ?? "") })}</p><input type="number" name="dc" min="1" max="40" step="1" value="${known}">`, "dc", true);
-  if (Number.isInteger(dc) && dc > 0) await actor.setFlag(MODULE_ID, "seanceDC", dc);
-}
-
-/** Almighty Swarm: one token keeps the joined swarm; the others stay hidden, so they still count towards the limit. */
-async function mergeSwarms(actor) {
-  const mine = (canvas?.scene?.tokens ? [...canvas.scene.tokens] : []).filter((tk) => tk.flags?.[MODULE_ID]?.summon?.summonerUuid === actor.uuid &&
-    tk.flags[MODULE_ID].summon.activityId === "gPedh4LMUYgWqxzh" && !tk.hidden && !tk.flags[MODULE_ID].mergedSwarm && Number(tk.actor?.system?.attributes?.hp?.value) > 0);
-  const chosen = new Set([...(game.user?.targets ?? [])].map((tk) => tk.document?.id ?? tk.id));
-  const group = connectedSwarms([...mine].sort((a, b) => Number(chosen.has(b.id)) - Number(chosen.has(a.id))), (a, b) => tokenDistance(a.object ?? a, b.object ?? b));
-  const plan = mergedSwarm(group.map((tk) => ({ hp: tk.actor.system.attributes.hp.value, max: tk.actor.system.attributes.hp.max, size: tk.actor.system.traits?.size })));
-  if (!plan) { ui.notifications.warn(t("Tech.SwarmNear")); return null; }
-  const [first, ...others] = group, body = first.actor;
-  const bites = body.items.filter((i) => i.type === "weapon" && Number(i.system?.damage?.base?.number) > 0)
-    .map((i) => ({ _id: i.id, "system.damage.base.number": i.system.damage.base.number * plan.count }));
-  await body.update({ "system.attributes.hp.max": plan.max, "system.attributes.hp.value": plan.hp, "system.traits.size": plan.size });
-  if (bites.length) await body.updateEmbeddedDocuments("Item", bites);
-  await first.update({ name: "Vermin Swarm", width: plan.width, height: plan.width, [`flags.${MODULE_ID}.mergedSwarm`]: { parts: others.map((tk) => tk.id) } });
-  for (const tk of others) await tk.update({ hidden: true, [`flags.${MODULE_ID}.mergedSwarm`]: { into: first.id } });
-  await chat(actor, `<p>${t("Tech.SwarmMerged", { n: plan.count, hp: plan.hp })}</p>`);
-  return plan;
-}
-Hooks.on("deleteToken", (token) => {
-  const parts = token.flags?.[MODULE_ID]?.mergedSwarm?.parts, scene = token.parent;
-  const ids = isActiveGM() && Array.isArray(parts) ? parts.filter((id) => scene?.tokens?.get?.(id)) : [];
-  if (ids.length) scene.deleteEmbeddedDocuments("Token", ids).catch((err) => reportError("vermin swarm", err));
+// JJK5e — techniques that used to need a sheet edit: imbued tools, Seance, merged swarms, devoured abilities, ignition (3.28).
+const _sheetRules = connectSheetRules({
+  ui, t, esc, isActiveGM, promptField, reportError, chat, fxData, setTechniqueDuration, updateOutputActivity, applyScaling, tokenDistance, originItem, originActor, pickWeapon
 });
 
-/* Voracity: choose what to take from the corpse before paying. */
-const DEVOUR_PENDING = new Set();
-const devoured = (actor) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && e.flags?.[MODULE_ID]?.devoured).map((e) => ({ id: e.id, ...e.flags[MODULE_ID].devoured }));
-const DEVOUR_GROUPS = ["feature", "attack", "movement", "sense", "resistance", "immunity", "condition", "statistic"];
-function devourLabel(key, kind) {
-  const D = CONFIG.DND5E ?? {};
-  if (kind === "movement") return t(`Tech.Move.${key}`);
-  if (kind === "statistic") return t("Tech.AC");
-  const entry = { sense: D.senses, damage: D.damageTypes, condition: D.conditionTypes, ability: D.abilities }[kind]?.[key];
-  return game.i18n.localize(String((typeof entry === "string" ? entry : entry?.label ?? entry?.name) ?? key));
-}
-function devourContent(options, { source, held, limit }) {
-  const groups = DEVOUR_GROUPS.map((group) => [group, options.filter((o) => o.group === group)]).filter(([, list]) => list.length);
-  const row = (o) => `<label class="jjk-devour-row"><input type="radio" name="ability" value="${esc(o.key)}"><span class="jjk-devour-name">${esc(o.name)}</span>${o.detail ? `<span class="jjk-devour-value">${esc(o.detail)}</span>` : ""}</label>`;
-  return `<div class="jjk-devour"><p class="jjk-devour-head"><strong>${esc(source)}</strong><span>${t("Tech.DevourHeld", { n: held, max: limit })}</span></p>
-    <div class="jjk-devour-list">${groups.map(([group, list]) => `<fieldset><legend>${t(`Tech.Group.${group}`)}</legend>${list.map(row).join("")}</fieldset>`).join("")}</div>
-    <label class="jjk-devour-row jjk-devour-manual"><input type="radio" name="ability" value="manual"><span class="jjk-devour-name">${t("Tech.DevourManual")}</span></label></div>`;
-}
-async function chooseDevoured(actor, activity, usage, message) {
-  const past = activity.id === REGURGITATE, item = activity.item;
-  if (DEVOUR_PENDING.has(actor.uuid)) return null;
-  DEVOUR_PENDING.add(actor.uuid);
-  try {
-    let options, source, sourceUuid = null, donor = null;
-    if (past) {
-      const memory = actor.getFlag(MODULE_ID, "devourMemory") ?? [], active = new Set(devoured(actor).map((d) => d.memory));
-      options = memory.filter((m) => !active.has(m.memory)).map((m) => ({ ...m, key: m.memory, detail: m.from }));
-      source = t("Tech.DevourPast");
-      if (!options.length) { ui.notifications.warn(t("Tech.DevourNoPast")); return null; }
-      if (characterLevel(actor) < 6 && active.size >= Math.max(1, ceMod(actor))) { ui.notifications.warn(t("Tech.DevourLimit.total")); return null; }
-    } else {
-      donor = selectedActors().filter((a) => a !== actor);
-      if (donor.length !== 1 || Number(donor[0].system?.attributes?.hp?.value) > 0) { ui.notifications.warn(t("Tech.DevourTarget")); return null; }
-      [donor] = donor;
-      sourceUuid = donor.uuid; source = donor.name;
-      const taken = new Set(devoured(actor).filter((d) => d.source === sourceUuid).map((d) => d.key));
-      options = devourableAbilities(donor, devourLabel).filter((o) => !taken.has(o.key));
-      const why = devourRefusal(devoured(actor).map((d) => ({ source: d.source })), sourceUuid, { cemod: ceMod(actor), level: characterLevel(actor) });
-      if (why) { ui.notifications.warn(t(`Tech.DevourLimit.${why}`)); return null; }
-    }
-    const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name }, position: { width: 420 }, rejectClose: false,
-      content: devourContent(options, { source, held: devoured(actor).length, limit: Math.max(1, ceMod(actor)) }),
-      ok: { label: t(past ? "Tech.Regurgitate" : "Tech.Devour"), callback: (_event, button) => button.form?.querySelector?.('input[name="ability"]:checked')?.value ?? null } });
-    if (!picked) return null;
-    const option = options.find((o) => o.key === picked);
-    if (picked !== "manual" && !option) return null;
-    const choice = option ? { key: option.key, group: option.group, name: option.name, changes: option.changes ?? null, memory: option.memory ?? null,
-      from: past ? option.from : source, source: past ? option.source : sourceUuid, data: past ? option.data ?? null : option.item ? donor.items.get(option.item)?.toObject() ?? null : null } : { manual: true, from: source, source: sourceUuid };
-    return await activity.use({ ...usage, jjkDevour: choice }, { configure: false }, message ?? {});
-  } finally { DEVOUR_PENDING.delete(actor.uuid); }
-}
-async function applyDevoured(actor, activity, choice) {
-  const item = activity.item, rounds = activity.id !== REGURGITATE && characterLevel(actor) >= 6 ? 14400 : 600;
-  const memory = choice.memory ?? foundry.utils.randomID(), name = choice.manual ? t("Tech.DevourManualName") : choice.name;
-  if (choice.data) {
-    const data = foundry.utils.deepClone(choice.data);
-    for (const key of ["_id", "folder", "sort", "ownership", "_stats"]) delete data[key];
-    foundry.utils.setProperty(data, `flags.${MODULE_ID}.devouredCopy`, memory);
-    await actor.createEmbeddedDocuments("Item", [data]);
-  }
-  await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${name} (${choice.from})`, img: item.img, origin: item.uuid, duration: { rounds }, changes: (choice.changes ?? []).map((c) => ({ ...c, priority: 20 })),
-    flags: { [MODULE_ID]: { technique: "Voracity", devoured: { key: choice.key ?? "manual", source: choice.source, from: choice.from, memory } } } })]);
-  if (choice.manual || choice.memory) return;
-  const past = (actor.getFlag(MODULE_ID, "devourMemory") ?? []).filter((m) => !(m.source === choice.source && m.name === choice.name));
-  await actor.setFlag(MODULE_ID, "devourMemory", [...past, { memory, group: choice.group, name: choice.name, from: choice.from, source: choice.source, changes: choice.changes, data: choice.data }].slice(-30));
-}
-onHook("deleteActiveEffect", async (effect, _options, userId) => {
-  const memory = effect?.flags?.[MODULE_ID]?.devoured?.memory, actor = effect?.parent;
-  if (!memory || userId !== game.user.id || actor?.documentName !== "Actor") return;
-  const copies = actor.items.filter((i) => i.flags?.[MODULE_ID]?.devouredCopy === memory).map((i) => i.id);
-  if (copies.length) await actor.deleteEmbeddedDocuments("Item", copies);
-});
-
-const FATE_EXTRA = new Map();
-onHook("dnd5e.preUseActivity", (activity, usage, _dialog, message) => {
-  const actor = activity?.actor ?? activity?.item?.actor, technique = activity?.item?.flags?.[MODULE_ID]?.technique;
-  if (!actor || !technique) return;
-  if ([DEVOUR, DEVOUR_MORE, REGURGITATE].includes(activity.id) && !usage?.jjkDevour) {
-    if (actor.isOwner) chooseDevoured(actor, originalActivity(activity), { ...usage }, message).catch((err) => reportError("voracity", err));
-    return false;
-  }
-  if (activity.id === SEANCE_SAVE && Number(actor.getFlag(MODULE_ID, "seanceDC")) > 0 && activity.updateSource)
-    updateOutputActivity(actor, activity, { "save.dc.calculation": "", "save.dc.formula": String(actor.getFlag(MODULE_ID, "seanceDC")) });
-  if (activity.id === FATE_BIND) {
-    const extra = Number(actor.getFlag(MODULE_ID, "fateExtra")) || 0, item = originalActivity(activity).item;
-    FATE_EXTRA.set(item.uuid, extra);
-    if (item.isOwner && (Number(item.getFlag(MODULE_ID, "fateExtra")) || 0) !== extra) item.setFlag(MODULE_ID, "fateExtra", extra).catch((err) => reportError("fate", err));
-  }
-});
-onHook("dnd5e.postUseActivity", async (activity, usage) => {
-  const item = activity?.item, actor = activity?.actor ?? item?.actor, steps = 1 + (Number(usage?.scaling) || 0);
-  if (!item?.flags?.[MODULE_ID]?.technique || !actor?.isOwner) return;
-  if (activity.id === TOOL_IMBUE) await imbueTool(actor, item, steps);
-  else if (activity.id === SEANCE_START) await askSeanceDC(actor, item);
-  else if (activity.id === SWARM_MERGE) await mergeSwarms(actor);
-  else if (usage?.jjkDevour) await applyDevoured(actor, activity, usage.jjkDevour);
-  else if (item.flags[MODULE_ID].fateExtend === activity.id) await actor.setFlag(MODULE_ID, "fateExtra", steps);
-  else if (activity.id === FATE_BIND && actor.getFlag(MODULE_ID, "fateExtra")) await actor.unsetFlag(MODULE_ID, "fateExtra");
-});
-Hooks.on("preCreateActiveEffect", (effect) => {
-  const flags = effect.flags?.[MODULE_ID];
-  if (effect.parent?.documentName !== "Actor" || !flags) return;
-  if (flags.fate) {
-    const item = originItem(effect), caster = item?.actor;
-    const extra = Number(FATE_EXTRA.get(item?.uuid) ?? item?.getFlag?.(MODULE_ID, "fateExtra")) || 0;
-    // Without extra cursed energy the base duration stands (one minute, one hour from level 11).
-    if (extra > 0 && caster && hasFeatureNamed(caster, "Strong Destiny")) setTechniqueDuration(effect, 6 * fateRounds(characterLevel(caster), extra), "seconds");
-  }
-  if (flags.ignited) effect.updateSource({ [`flags.${MODULE_ID}.ignited`]: { time: Number(game.time?.worldTime) || 0, combat: game.combat?.started ? game.combat.id : null, round: game.combat?.round ?? 0 } });
-});
-/** Pain Killer stops the damage over time the creature already has. */
-onHook("createActiveEffect", async (effect) => {
-  const actor = effect?.parent;
-  if (!effect?.flags?.[MODULE_ID]?.stopsDamageOverTime || !isActiveGM() || actor?.documentName !== "Actor") return;
-  const ids = [...actor.effects].filter((e) => e.id !== effect.id && effChanges(e).some((c) => c.key === "flags.midi-qol.OverTime" && /damageRoll\s*=/.test(String(c.value)))).map((e) => e.id);
-  if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
-});
-onHook("deleteActiveEffect", async (effect) => {
-  const actor = effect?.parent, flags = effect?.flags?.[MODULE_ID];
-  if (!flags || !isActiveGM() || actor?.documentName !== "Actor") return;
-  // Leg Aegis, Pain Killer: what is left of their temporary hit points ends with them.
-  if (flags.endsTempHP && Number(actor.system?.attributes?.hp?.temp) > 0) await actor.update({ "system.attributes.hp.temp": 0 });
-  const now = { time: Number(game.time?.worldTime) || 0, combat: game.combat?.id ?? null, round: game.combat?.round ?? 0 };
-  if (!flags.ignited || !(effect.duration?.expired === true || ignitionRanOut(flags.ignited, now))) return;
-  const caster = originActor(effect), loss = Math.max(0, caster ? ceMod(caster) : 0);
-  await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: "Extinguished", img: effect.img, origin: effect.origin, duration: { rounds: 10 }, description: `<p>${t("Tech.IgnitionAfter")}</p>`,
-    flags: { [MODULE_ID]: { technique: "Technique Extermination", noCE: true } } })]);
-  if (loss) { await actor.setFlag(MODULE_ID, "ceMaxLoss", Math.max(loss, Number(actor.getFlag(MODULE_ID, "ceMaxLoss")) || 0)); await applyScaling(actor); }
-});
-onHook("dnd5e.restCompleted", async (actor, result) => {
-  if (!actor?.isOwner || !result?.longRest) return;
-  if (actor.getFlag(MODULE_ID, "seanceDC")) await actor.unsetFlag(MODULE_ID, "seanceDC");
-  if (actor.getFlag(MODULE_ID, "ceMaxLoss")) { await actor.unsetFlag(MODULE_ID, "ceMaxLoss"); await applyScaling(actor); }
-});
-Hooks.on("dnd5e.preRollDamageV2", (config) => {
-  const activity = config?.subject, item = activity?.item, actor = activity?.actor ?? item?.actor, rolls = config?.rolls;
-  if (!actor || !Array.isArray(rolls) || !rolls.length || activity.type === "heal") return;
-  try {
-    const flags = item?.flags?.[MODULE_ID] ?? {}, ignited = flags.technique && [...actor.effects].find((e) => liveWard(e) && e.flags?.[MODULE_ID]?.ignited);
-    if (ignited) {
-      for (const roll of rolls) roll.parts = (roll.parts ?? []).map(ignitedDice);
-      // Technique attacks already add the modifier through the effect's bonuses.
-      const bonus = activity.type === "attack" && activity.attack?.type?.classification === "spell" ? 0 : ceMod(originActor(ignited) ?? actor);
-      if (bonus > 0) (rolls[0].parts ??= []).push(String(bonus));
-    }
-    if (flags.sizeDie?.includes?.(activity.id)) {
-      const [target] = selectedActors();
-      if (target) rolls[0].parts = (rolls[0].parts ?? []).map((p) => collisionDice(p, target.system?.traits?.size));
-    }
-    // Ratio: dnd5e only adds its extra critical dice to melee weapon attacks.
-    const extra = Number(actor.flags?.dnd5e?.meleeCriticalDamageDice) || 0;
-    if (extra && activity.type === "attack" && hasFeatureNamed(actor, "Critical Focus") && !(activity.attack?.type?.value === "melee" && activity.attack?.type?.classification !== "spell"))
-      (rolls[0].options ??= {}).critical = { ...(rolls[0].options.critical ?? {}), bonusDice: (Number(rolls[0].options.critical?.bonusDice) || 0) + extra };
-  } catch (err) { reportError("technique damage", err); }
-});
 
 async function creativeReroll(actor,key,rolls) {
   const field="creative"+key;
@@ -26722,6 +26462,7 @@ async function resolveCreativeRoll(rolls,config) {
     return;
   }
   const act=config?.subject, item=act?.item;
+  if (config.hookNames?.includes("damage")) await LIMITS?.piercer(rolls,config);
   if (!["spell","feat"].includes(item?.type) || !item.flags?.jjk5e?.technique || act.type==="heal") return;
   const key=config.hookNames?.includes("attack") ? "seeking" : config.hookNames?.includes("damage") ? "empowered" : null;
   if (key) await creativeReroll(act.actor??item.actor,key,rolls);
@@ -27049,3 +26790,9 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
 
 // 3.29: pushes, pulls, rerolls and difficult terrain (scripts/jjk5e-table-wiring.mjs).
 connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass });
+
+// 3.30: uses per turn, extra reactions, tool sizes, pins, Shears and the Lapse Blue sphere (scripts/jjk5e-limit-wiring.mjs).
+LIMITS = connectLimits({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
+  fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction,
+  bonusLeft: (actor, state) => !state.bonus || (state.bonusesSpent || 1) < 1 + amberEconomy(actor).bonus,
+  lastAttack: (actor) => lastAttackV6.get(actor)?.act });

@@ -200,9 +200,9 @@
    "technique": "Auspicious Beast Summon",
    "level": 1,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "b6bf54d3d8",
-   "automationNotes": "Summon Kaichi for 1 CE and use the extra melee CE attack while the horn is active. Resolve its once-per-turn limit at the table."
+   "automation": "automated",
+   "rev": "55594e412a",
+   "automationNotes": "Summon Kaichi for 1 CE and use the extra melee CE attack while the horn is active, once per turn: the module refuses a second one."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",

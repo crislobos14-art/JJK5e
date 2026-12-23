@@ -217,8 +217,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "240a5774a9",
-   "automationNotes": "The action uses 10 CE and rolls 8d10 piercing on a failed Strength save. The separate bonus action issues an order without summoning Ryu again. The GM places Ryu and starts its tracker. The GM handles Dodging, unconsciousness and the ten-minute lockout after destruction."
+   "rev": "9f17808240",
+   "automationNotes": "The action uses 10 CE, rolls 8d10 piercing on a failed Strength save and starts the ten minutes of Ryu, one at a time, until they pass or you drop to 0 hit points. The bonus action issues an order. The manual gives no stat block: the GM places the token, plays its Dodge and keeps the ten-minute lockout after its destruction."
   }
  },
  "folder": "brFOPY7ZHkwkGj1z",
@@ -239,7 +239,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Auspicious Beast Summon"
+     "technique": "Auspicious Beast Summon",
+     "ryu": true
     }
    },
    "_key": "!items.effects!NcFMNwa5YsVhp9y3.yNPPUiOLQN7dVIro"

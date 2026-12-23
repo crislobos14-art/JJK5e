@@ -995,6 +995,10 @@
       "forcedMovement": {
         "Name": "Move creatures that are pushed or pulled",
         "Hint": "When a technique pushes or pulls a creature, the module moves its token, stops it at walls and offers the GM the crash damage. Turn it off to move them by hand."
+      },
+      "useLimits": {
+        "Name": "Limit uses per turn and round",
+        "Hint": "In combat, the module blocks abilities that the rules allow once per turn or round after that use, before they cost cursed energy. Turn it off to keep count at the table."
       }
     },
     "Feats": {
@@ -3366,6 +3370,48 @@
           "no": "{name} fails the save."
         }
       }
+    },
+    "Limit": {
+      "Spent": "{item}: already used. The rules allow it once per turn or round.",
+      "SpentOn": "{item}: already used on {names} in this turn or round.",
+      "ExtraReaction": "{name}: extra reaction used ({n} left this round).",
+      "Tool": "Imbued tool",
+      "ToolSize": "Size of the tool",
+      "Size": {
+        "tiny": "Tiny",
+        "sm": "Small",
+        "med": "Medium",
+        "lg": "Large",
+        "huge": "Huge"
+      },
+      "SeanceHP": "Hit points of the dead creature. Target it when you start the Seance and the module reads them.",
+      "PiercerAsk": "The lowest die is a {n} on a {die}. Reroll it? You must use the new result.",
+      "Reroll": "Reroll",
+      "Keep": "Keep",
+      "PinTarget": "Target one creature that you are grappling.",
+      "Pinned": "Pinned (Grappler)",
+      "PinYes": "{name} is pinned ({mine} against {theirs}). Both are restrained until the grapple ends.",
+      "PinNo": "{name} resists the pin ({mine} against {theirs}).",
+      "ShearsImmune": "{name} is immune to Shears of Three Fates.",
+      "ShearsSafe": "Immune to Shears of Three Fates",
+      "ShearsTurn": "{name} rolls {roll}. Successes {success} of 3, failures {failure} of 3.",
+      "ShearsDeath": "{name} rolls {roll}. Third failure: it drops to 0 hit points and dies. Cursed techniques cannot revive it.",
+      "ShearsFree": "{name} rolls {roll}. Third success: the thread holds and it is immune for 3 days.",
+      "RyuActive": "Ryu is already summoned. Remove its effect if it was destroyed.",
+      "Feet": "Distance (ft)",
+      "Direction": "Choose the direction. Creatures stuck in the sphere move with it.",
+      "Compass": {
+        "nw": "Northwest",
+        "n": "North",
+        "ne": "Northeast",
+        "w": "West",
+        "e": "East",
+        "sw": "Southwest",
+        "s": "South",
+        "se": "Southeast"
+      },
+      "NoSphere": "There is no Lapse Blue: Maximum Output area on this scene.",
+      "SphereMoved": "the sphere moves {feet} ft. Moved with it: {names}."
     }
   }
 }

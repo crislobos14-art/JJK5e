@@ -27,9 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "346f2a984d",
-   "automation": "partial",
-   "automationNotes": "The Dexterity bonus is automatic. Ignore the loading property and the disadvantage within 5 ft by hand."
+   "rev": "1fdde6408e",
+   "automation": "automated",
+   "automationNotes": "The Dexterity bonus is automatic. With Midi-QOL, a hostile creature within 5 ft does not give disadvantage to your ranged attacks. The module never limits the loading property."
   }
  },
  "effects": [
@@ -43,6 +43,12 @@
      "mode": 2,
      "value": "1",
      "priority": null
+    },
+    {
+     "key": "flags.midi-qol.ignoreNearbyFoes",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
     }
    ],
    "transfer": true,

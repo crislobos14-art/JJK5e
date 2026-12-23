@@ -7,7 +7,7 @@ import { bindChoiceTools, bindGuide, combatStrip, restoreGuide as saveGuide, rem
  * flags.jjk5e.techTrackers.<id> (or in an item's own uses when `itemUses` names it); only owners write it. Automation
  * (all from documents every client sees, written by one owner): long/short rests, end of combat, start of the actor's
  * turn, a missed melee attack for Fa Jin, and the activities that declare it in their item flags:
- *   flags.jjk5e.trackerUse.<activityId>  = rule | [rules]  — { tracker, op: add|set|start|unit|rewind, n, need, perScaling, active }
+ *   flags.jjk5e.trackerUse.<activityId>  = rule | [rules]  — { tracker, op: add|set|start|unit|rewind, n, need, needPerScaling, perScaling, perTarget, active }
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
@@ -63,12 +63,20 @@ export const TRACKERS = {
     id: "crows", kind: "count", label: ["Crows", "Cuervos"], max: () => 99, start: 3,
     hint: ["Crows you currently have. Raven's Eye (6th) adds +1 passive Perception per crow.",
       "Cuervos que tienes ahora. Raven's Eye (nivel 6) suma +1 a Percepción pasiva por cuervo."]
+  }, {
+    id: "doves", kind: "count", label: ["Doves", "Palomas"], max: () => 99, requires: /^White Bird Manipulation$/i,
+    hint: ["Doves you currently have. They follow the rules of crows but cannot be used for Bird Strike; healing with one spends it.",
+      "Palomas que tienes ahora. Siguen las reglas de los cuervos, pero no sirven para Bird Strike; curar con una la gasta."]
   }],
   "Mythical Beast Amber": [{
     id: "charges", kind: "count", label: ["Positive charges", "Cargas positivas"], max: (s) => 2 * s.ceMod, requires: /Lightning Discharge/i,
     reset: { combatEnd: "zero", lr: "zero" }, derived: (n) => [L(`Discharge bolt: ${n}d12`, `Rayo de descarga: ${n}d12`)],
     hint: ["Positive charge on an Electric Energy hit adds one (1 minute, up to twice your CE modifier). The bolt spends them all.",
       "Carga positiva al acertar con Electric Energy suma una (1 minuto, hasta el doble de tu modificador de EM). El rayo las gasta todas."]
+  }, {
+    id: "staff", kind: "count", label: ["Nyoi Staff charges", "Cargas del Nyoi Staff"], max: () => 99, requires: /^Nyoi Staff$/i, derived: (n) => [L(`Bolt to the staff: ${n}d12`, `Rayo al bastón: ${n}d12`)],
+    hint: ["Positive charges in the Nyoi Staff: one per turn for 1 CE. The bolt to the staff spends them all.",
+      "Cargas positivas del Nyoi Staff: una por turno por 1 EM. El rayo al bastón las gasta todas."]
   }],
   "Disaster Tides": [{
     id: "tsunami", kind: "count", label: ["Tsunami (rounds)", "Tsunami (rondas)"], max: () => 6, toggle: true, requires: /Maximum: Tsunami/i,
@@ -1401,7 +1409,7 @@ export async function onCursedWordPaid(activity, cost) {
 }
 
 /** Why this activity cannot be used now (missing charges, nails, Miracles…), or "" (pure, tested). */
-export function blockReason(actor, activity, tokens = aimedTokens()) {
+export function blockReason(actor, activity, tokens = aimedTokens(), scaling = 0) {
   const amber = amberRule(activity);
   if (amber === "mark" || amber === "bolt") {
     if (tokens.length !== 1) return amberTargetWarning();
@@ -1416,7 +1424,7 @@ export function blockReason(actor, activity, tokens = aimedTokens()) {
     if (!def) continue;
     const st = readState(actor, def), name = L(...def.label);
     if (rule.active && !st.active) return L(`${name}: not active.`, `${name}: no está activo.`);
-    const need = Number(rule.need) || 0;
+    const need = (Number(rule.need) || 0) * (rule.needPerScaling ? 1 + Math.max(0, Number(scaling) || 0) : 1);
     if (need && st.value < need) return L(`${name}: ${st.value} of ${need} needed.`, `${name}: tienes ${st.value} y necesitas ${need}.`);
     if (rule.op === "add" && rule.cap !== false && Number(rule.n) > 0 && st.max !== null && st.max < 99 && st.value >= st.max) return L(`${name}: already at the maximum (${st.max}).`, `${name}: ya está al máximo (${st.max}).`);
   }
@@ -1452,7 +1460,7 @@ async function applyPaidTrackers(actor, activity, usageConfig) {
       data = applyOp(actor, def, "unit", { hp: stats(actor).level * Math.max(1, ce), size: ce > 1 ? L(`${5 * ce} ft`, `${5 * ce} pies`) : "" });
     } else if (rule.op === "add" && rule.cap === false && usesItem(actor, def)) {
       data = { value: readState(actor, def).value + (Number(rule.n) || 0) + (Number(rule.perScaling) || 0) * scaling };
-    } else if (rule.op === "add") data = applyOp(actor, def, "add", (Number(rule.n) || 0) + (Number(rule.perScaling) || 0) * scaling);
+    } else if (rule.op === "add") data = applyOp(actor, def, "add", ((Number(rule.n) || 0) + (Number(rule.perScaling) || 0) * scaling) * (rule.perTarget ? Math.max(1, aimedTokens().length) : 1));
     else if (rule.op === "set" || rule.op === "start") data = applyOp(actor, def, def.toggle ? "start" : rule.op, rule.n);
     else continue;
     done = (await write(actor, def, data)) || done;
@@ -1678,7 +1686,7 @@ Hooks.once("ready", () => {
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);
     const tokens = aimedTokens();
-    const why = actor && blockReason(actor, activity, tokens);
+    const why = actor && blockReason(actor, activity, tokens, usageConfig?.scaling);
     if (why) { ui.notifications?.warn?.(why); return false; }
     const amber = amberRule(activity);
     if (amber === "mark" && usageConfig) {

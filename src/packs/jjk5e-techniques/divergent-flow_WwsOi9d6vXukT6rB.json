@@ -120,8 +120,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "990a20a825",
-   "automationNotes": "Automated: use it on a creature you just hit; the damage of your last weapon or unarmed hit is stored and dealt as necrotic at the start of the target's turn (with Extreme Divergent Flow, the CON save against disorientation follows). The once-per-turn limit and the no-Black-Flash rule are checked by the GM."
+   "rev": "4fc2eeb3e7",
+   "automationNotes": "Automated: use it on a creature you just hit; the damage of your last weapon or unarmed hit is stored and dealt as necrotic at the start of the target's turn (with Extreme Divergent Flow, the CON save against disorientation follows). The module refuses a second use in the same turn; such a strike cannot be a Black Flash."
   }
  },
  "folder": "z0OBRtMvDoArKlLl",

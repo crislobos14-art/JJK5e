@@ -174,9 +174,9 @@
     "Yu9mgJ1mdFKudMBa": 1,
     "chqpgCFu0whYbncy": 1
    },
-   "automationNotes": "Once per round per creature. Die shown as d8: use your weapon's.",
+   "automationNotes": "Target the creature that crosses your Simple Domain: the module allows one draw per creature and round. Make the weapon attack, and on a hit spend CE on more damage (the die of the weapon you attacked with) or on AC and saves.",
    "automation": "partial",
-   "rev": "a8ceaa74ca",
+   "rev": "f64cc47409",
    "needsEffect": {
     "names": [
      "Simple Domain"
@@ -184,7 +184,10 @@
     "activities": [
      "LibkVXhrWQuBNhX9"
     ]
-   }
+   },
+   "weaponDie": [
+    "Yu9mgJ1mdFKudMBa"
+   ]
   }
  },
  "folder": "afNhLz8cb88QgbyD",

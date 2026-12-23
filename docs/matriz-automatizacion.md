@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 355 | 0 | 146 | 1 | 3 | 0 | 81 | 70 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 179 | 0 | 182 | 2 | 34 | 0 | 0 | 45 % automatizado, 91 % con ayuda |
+| Técnicas innatas | 586 | 360 | 0 | 141 | 1 | 3 | 0 | 81 | 71 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 186 | 0 | 175 | 2 | 34 | 0 | 0 | 47 % automatizado, 91 % con ayuda |
 | Rasgos de clase | 142 | 100 | 0 | 19 | 0 | 4 | 0 | 19 | 81 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -32,8 +32,8 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Técnica | Rasgos | Acciones | Automatizado | Parcial | Asistido / manual | Pendiente | Inversiones | Maximum | Dominio |
 |---|---|---|---|---|---|---|---|---|---|
 | Antigravity System | 6 | 16 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
-| Auspicious Beast Summon | 6 | 12 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
-| Black Bird Manipulation | 6 | 13 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
+| Auspicious Beast Summon | 6 | 12 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
+| Black Bird Manipulation | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Black Box | 7 | 10 | 2 | 5 | 0 | 0 | 2 | 1 | 1 |
 | Blazing Courage | 7 | 19 | 3 | 4 | 0 | 0 | 2 | 1 | 1 |
 | Blood Manipulation | 7 | 18 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -63,7 +63,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Earth Manipulation | 8 | 21 | 8 | 0 | 0 | 0 | 3 | 0 | 1 |
 | Eight Heads | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Esoteric Art | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
-| Explosive Flesh | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Explosive Flesh | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 0 | 6 | 0 | 0 | 1 | 1 | 1 |
 | Fate | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -81,7 +81,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Miracle | 7 | 10 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Moon Dregs | 7 | 10 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
-| Mythical Beast Amber | 6 | 20 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
+| Mythical Beast Amber | 6 | 20 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Pain Killer | 7 | 9 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
@@ -93,7 +93,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Regalia | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Retrograde | 6 | 13 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Rot | 7 | 19 | 5 | 2 | 0 | 0 | 1 | 1 | 1 |
+| Rot | 7 | 21 | 5 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 10 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Seance | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 0 | 7 | 0 | 0 | 2 | 0 | 1 |
@@ -107,7 +107,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Technique Extermination | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ten Shadows | 7 | 30 | 0 | 7 | 0 | 0 | 1 | 0 | 1 |
-| Tool Manipulation | 9 | 14 | 8 | 1 | 0 | 0 | 1 | 0 | 1 |
+| Tool Manipulation | 9 | 14 | 9 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Triple Core | 6 | 15 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Vairocana | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Vengeful Spirit Manipulation | 6 | 11 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
@@ -118,8 +118,8 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en la tabla de la técnica, explica qué hacer.
 
 - **Antigravity System**: Antigravity (parcial), Antigravity Shield (parcial), Boosted System (parcial), Domain Expansion: Zero Gravity (parcial), Gravity Field (parcial), Gravity System (parcial).
-- **Auspicious Beast Summon**: Auspicious Beast #1: Kaichi (parcial), Auspicious Beast #3: Kirin (parcial), Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial), Inauspicious Beast Banishment (parcial).
-- **Black Bird Manipulation**: Bird Strike (parcial), Cursed Crows (parcial), Domain Expansion: Black Mahakala (parcial), White Bird Manipulation (parcial).
+- **Auspicious Beast Summon**: Auspicious Beast #3: Kirin (parcial), Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial), Inauspicious Beast Banishment (parcial).
+- **Black Bird Manipulation**: Bird Strike (parcial), Domain Expansion: Black Mahakala (parcial), White Bird Manipulation (parcial).
 - **Black Box**: Dark Cube (parcial), Glass Box (parcial), Glass Weakening (parcial), Maximum: Midnight Armor (parcial), Perfect Cube (parcial).
 - **Blazing Courage**: Domain Expansion: Fire of the Heart (parcial), Freezing Resolve (parcial), Mantle of Resolve (parcial), Maximum: Conflagration (parcial).
 - **Blood Manipulation**: Blood Techniques (parcial), Domain Expansion: Bloodbath (parcial).
@@ -142,7 +142,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Disaster Vermin**: Stillbirth Colony (parcial).
 - **Eight Heads**: Fangs of Orochi (parcial).
 - **Esoteric Art**: Sgraffito (parcial).
-- **Explosive Flesh**: Faster Throws (parcial), Living Bomb (parcial).
+- **Explosive Flesh**: Living Bomb (parcial).
 - **Faceless God**: Domain Expansion: Theia Mania (parcial), Face of Wisdom (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
 - **Fate**: Cursed Eyes of Fate (parcial), Karmic Entanglement (parcial).
 - **G Warstaff**: Highlighted Panels (parcial), Precognition (parcial), Predictable Strikes (asistido).
@@ -154,7 +154,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Miracle**: Domain Expansion: Luck of the Draw (parcial), Fated for Fortune (parcial).
 - **Missile Fist**: Maximum: Brutal Bombardment (parcial).
 - **Moon Dregs**: Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
-- **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Electric Energy (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
+- **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
 - **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
 - **Pain Killer**: Pain Breaker (parcial).
 - **Prayer Song**: Caesura (parcial).
@@ -174,6 +174,5 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
 - **Technique Extermination**: Technique Ignition (parcial).
 - **Ten Shadows**: Divine Dogs (parcial), Domain Expansion: Chimera Shadow Garden (parcial), Light Manipulation (parcial), Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
-- **Tool Manipulation**: Combat Tool Improvement (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial), Mimicry (parcial), Partial Manifestation (parcial), Stronger Bond (parcial), Vengeful Spirit Manifestation (parcial).
 - **Voracity**: Digestion (parcial), Hunger of the Accursed (parcial), Maximum: Body of the Devourer (parcial).

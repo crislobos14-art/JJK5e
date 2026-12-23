@@ -205,13 +205,20 @@
    "technique": "Black Bird Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Crow count is tracked by the player (you start with 3). Placing a crow does not create a new one.",
-   "automation": "partial",
-   "rev": "a9b8a7e920",
+   "automationNotes": "The panel counts your crows: you start with 3, imbuing a raven adds one and Bird Strike takes one away. Placing a crow on the map does not change the count.",
+   "automation": "automated",
+   "rev": "72b6c889b0",
    "summons": {
     "YmBwxzL6q9QaRkr7": {
      "name": "Cursed Crow",
      "count": 1
+    }
+   },
+   "trackerUse": {
+    "9AKrMGlQ0JWWWCRg": {
+     "tracker": "crows",
+     "op": "add",
+     "n": 1
     }
    }
   }

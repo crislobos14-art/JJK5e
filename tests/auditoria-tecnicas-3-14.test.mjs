@@ -129,7 +129,9 @@ test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como pa
   const all = docs("techniques");
   // 3.28: Guided Control and Regurgitation no longer leave anything to do by hand (tests/emulator-3-28.test.mjs uses both).
   for (const n of ["Guided Control", "Regurgitation"]) assert.equal(all.find(i => i.name === n).flags.jjk5e.automation, "automated", n);
-  for (const n of ["Combat Tool Improvement", "Hunger of the Accursed", "Digestion", "Maximum: Body of the Devourer"]) {
+  // 3.30: the guard of Combat Tool Improvement asks for the size and does the sum (tests/emulator-3-30.test.mjs).
+  assert.equal(all.find(i => i.name === "Combat Tool Improvement").flags.jjk5e.automation, "automated");
+  for (const n of ["Hunger of the Accursed", "Digestion", "Maximum: Body of the Devourer"]) {
     const j = all.find(i => i.name === n).flags.jjk5e;
     assert.equal(j.automation, "partial", n);
     assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);

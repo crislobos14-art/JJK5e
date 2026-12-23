@@ -79,5 +79,7 @@ test("every Midi flag key in the compendium is handled natively or listed as Mid
   }
   // 3.6: tiradas opcionales de Midi-QOL (repetir o sumar una vez por turno). Solo existen con Midi-QOL, que es un módulo requerido.
   const midiOnly = /^optional\.\w+\.(attack\.(fail\.)?all|damage\.(all|mwak)|count|label)$/;
-  for (const k of keys) assert.ok(handled.test(k) || midiOnly.test(k), `unhandled ${k}`);
+  // 3.30: Sharpshooter and Gunner lift penalties that only Midi-QOL applies (cover, long range, a hostile creature within 5 ft).
+  const midiPenalty = /^(sharpShooter|ignoreNearbyFoes)$/;
+  for (const k of keys) assert.ok(handled.test(k) || midiOnly.test(k) || midiPenalty.test(k), `unhandled ${k}`);
 });

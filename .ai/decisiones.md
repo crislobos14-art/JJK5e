@@ -580,3 +580,14 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Cada criatura guarda su última tirada de ataque, salvación y daño en `flags.jjk5e.lastRolls`, solo si alguien en la escena puede repetir tiradas. La repetición no corrige lo que Midi-QOL ya aplicó: el DJ lo deshace en su tarjeta.
 - El terreno difícil de un área es un `behavior` nativo de dnd5e en la actividad. Un área con `behavior` no se borra sola. En un dominio lo añade el módulo según `flags.jjk5e.domainTerrain`.
 - Quien ignora su propio terreno lleva un efecto pasivo con el mismo tipo en `movement.ignoredDifficultTerrain`.
+
+## 3.30.0 · Límites por turno, contadores y dotes
+- Las reglas están en `scripts/jjk5e-limit-rules.mjs` (puras) y su conexión en `scripts/jjk5e-limit-wiring.mjs`. `jjk5e.js` guarda el objeto `LIMITS` y le pregunta antes de un uso.
+- `USE_LIMITS` va por identificador de actividad, no por bandera del objeto: así cubre también los objetos que los personajes ya tenían. El uso se cuenta en `flags.jjk5e.useLimits`, solo en combate. La ronda empieza en el turno del propio personaje.
+- Si un rasgo permite repetir tras fallar (You Lost to a Monkey), no se limita.
+- Las reacciones extra de un solo rasgo cambian el tipo de activación de la copia que se usa, nunca el del objeto. Se gastan antes que la reacción normal.
+- Shears of Three Fates: un 1 natural cuenta como dos fallos, como en cualquier salvación de muerte de 5e.
+- Una tanda de Poisoner llena las dosis; el coste de 50 po se descuenta a mano.
+- Ryu no tiene bloque de estadísticas en el manual. No se inventa uno.
+- `trackerUse` admite `needPerScaling` y `perTarget`. `failBy` admite `level`.
+- Los bloques con estado salen de `jjk5e.js` como `connect…(d)`, llamados en el mismo sitio para conservar el orden de los hooks. Las claves de efectos y las reacciones de daño se quedan: diez pruebas usan sus funciones internas.

@@ -26,7 +26,7 @@ test("Guided Control: the imbuement lasts 1 hour per CE spent", async () => {
   const item = [...a.items].find((i) => i.name === "Guided Control"), axe = [...a.items].find((i) => i.name === "Axe");
   env.context.foundry.applications.api.DialogV2.prompt = async () => axe.id;
   // 3.28: the effect belongs to the tool; the character gets no bonus for every weapon.
-  const { duration } = await env.jjk.imbueTool(a, item, 3);
+  const { duration } = await env.jjk._sheetRules.imbueTool(a, item, 3);
   assert.equal(duration.value ?? duration.seconds, 3 * 3600);
   assert.equal([...axe.effects].length, 1);
   assert.equal([...a.effects].length, 0);

@@ -80,11 +80,11 @@
     "G0keUGeOLwqn2zt8": 1
    },
    "automation": "partial",
-   "rev": "76897f410e",
+   "rev": "12507e2a9e",
    "facelessActivities": {
     "enhancement": "G0keUGeOLwqn2zt8"
    },
-   "automationNotes": "Use after a confirmed melee hit while Madness Inducement is active. CE scaling increases the corruption applied to the chosen target. The normal cap still applies."
+   "automationNotes": "Use after a confirmed melee hit while Madness Inducement is active. CE scaling increases the corruption applied to the chosen target. The normal cap still applies. Once per turn: the module refuses a second use."
   }
  },
  "folder": "TxiITYXHPOTbqkOW",
