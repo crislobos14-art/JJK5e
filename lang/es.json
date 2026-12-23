@@ -3107,7 +3107,34 @@
       "NotEnough": "No hay cargas Jin suficientes: hacen falta {need} y tienes {have}."
     },
     "Fate": {
-      "Level": "{name} requiere que el lanzador sea de nivel {level}."
+      "Level": "{name} requiere que el lanzador sea de nivel {level}.",
+      "promised": "Promised Time: ataques entre sí",
+      "destined": "Destined Death: salvaciones entre sí",
+      "shared": "Shared Strengths: qué comparten",
+      "Advantage": "Ventaja",
+      "Disadvantage": "Desventaja",
+      "Resistance": "Resistencia a daño",
+      "Immunity": "Inmunidad a daño",
+      "Vulnerability": "Vulnerabilidad a daño",
+      "Condition": "Inmunidad a estado",
+      "Type": "Daño o estado",
+      "Damage": "Daño",
+      "Conditions": "Estados",
+      "Bind": "Vincular",
+      "NobodyHas": "Ningún objetivo tiene ese rasgo. Elige uno que ya tenga alguno de ellos.",
+      "Touch": "Uno de estos Fates requiere contacto: debes haber tocado a cada objetivo.",
+      "NeedTwo": "Solo hay un objetivo: el Fate se aplica, pero ningún hilo lo une a otra criatura. Marca a las dos criaturas para vincularlas.",
+      "TooMany": "Demasiados objetivos: este vínculo une a {n} criaturas como máximo.",
+      "Far": "A más de 30 pies de ti: {names}.",
+      "Hollow": "Sin energía maldita, Fate no puede vincular a: {names}.",
+      "Free": "{name} está libre del destino: no recibe la penalización.",
+      "NoStack": "{name} ya tiene un punto de destino contra su próxima tirada. No se acumula.",
+      "Mirror": "Mirrored: el próximo d20 de {name} será un {n} natural.",
+      "Suffers": "Linked Suffering: {name} recibe {n} de daño de lo que sufrió {from}.",
+      "Cut": "El alma de {name} recibió daño: se cortan sus hilos del destino.",
+      "NeedFate": "Strong Destiny necesita un objetivo bajo uno de tus Fates.",
+      "PickOne": "Marca a la criatura que tocas, distinta de ti.",
+      "DestinedOne": "{name} es tu Destined One."
     },
     "Warstaff": {
       "NeedSeconds": "Selecciona una criatura de la que veas al menos {need} s de futuro (paneles de manga de tus golpes con el Warstaff)."

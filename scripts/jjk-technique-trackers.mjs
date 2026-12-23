@@ -11,6 +11,7 @@ import { bindChoiceTools, bindGuide, combatStrip, restoreGuide as saveGuide, rem
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
+import { liveWard } from "./jjk5e-base.mjs";
 import { livesState } from "./jjk5e-technique-numbers.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
 import { setViewReader, panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
@@ -136,10 +137,11 @@ export const TRACKERS = {
       "Una vez por ronda al quedar a 1 punto de golpe. Gasta uno: crítico elegido, una acción extra o +10 a una salvación o prueba. Se pierden al terminar el combate."]
   }],
   Fate: [{
-    id: "fate", kind: "count", label: ["Fate points", "Puntos de destino"], max: () => 99, requires: /Karmic Entanglement/i, toggle: true,
+    id: "fate", kind: "count", label: ["Fate points", "Puntos de destino"], max: () => 3, requires: /Karmic Entanglement/i, toggle: true, whileEffect: "fateControl",
+    // «Unused fate points disappear at the start of your turn»: three each turn, never more.
     reset: { combatEnd: "zero" }, auto: { turnStartWhileOn: +3 },
-    hint: ["Fate Control (8 CE, 1 minute): +3 at the start of your turns. Spend one for −5 to a roll you can see within 30 ft.",
-      "Control del destino (8 EM, 1 minuto): +3 al empezar tus turnos. Gasta uno para dar −5 a una tirada que veas a 30 pies."]
+    hint: ["Fate Control (8 CE, 1 minute): 3 at the start of your turns; the ones you did not use are lost. Spend one for −5 to the next roll of a creature you see within 30 ft.",
+      "Control del destino (8 EM, 1 minuto): 3 al empezar tus turnos; los que no usaste se pierden. Gasta uno para dar −5 a la próxima tirada de una criatura que veas a 30 pies."]
   }],
   Teleportation: [{
     id: "marks", kind: "count", label: ["Marks", "Marcas"], itemUses: /^Teleport$/i, counts: "spent", adopted: true, max: (s, a) => s.ceMod * (hasItem(a, /Improved Marking/i) ? 3 : 2),
@@ -1248,6 +1250,9 @@ export async function onTurnStart(actor) {
     if (usesItem(actor, def)) continue;
     const st = readState(actor, def);
     if (def.auto?.turnStart && st.value > 0 && st.value < st.max) updates[`flags.${ID}.${FLAG}.${def.id}`] = applyOp(actor, def, "add", def.auto.turnStart);
+    // Fate Control ran out: its counter stops. A counter turned on by hand, without the effect, goes on.
+    const spell = def.whileEffect ? [...(actor.effects ?? [])].filter((e) => e.flags?.[ID]?.[def.whileEffect]) : [];
+    if (st.active && spell.length && !spell.some((e) => liveWard(e))) { updates[`flags.${ID}.${FLAG}.${def.id}`] = applyOp(actor, def, "zero"); continue; }
     if (def.auto?.turnStartWhileOn && st.active) {
       const next = applyOp(actor, def, "add", def.auto.turnStartWhileOn);
       if (def.endAtMax && next.value >= st.max) { Object.assign(next, { active: false, value: 0 }); ended.push(def); }

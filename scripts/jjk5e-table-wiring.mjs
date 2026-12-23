@@ -23,7 +23,7 @@ export function connectTableRules(d) {
   const impactContent = (rows) => rows.map((r) => `<p>${r.moved ? t(r.pull ? "Board.Pulled" : "Board.Pushed", { name: esc(r.name), n: r.moved }) : t("Board.NotMoved", { name: esc(r.name) })}${r.hit ? ` ${t("Board.Crash", { n: r.left })}` : ""}</p>${
     r.hit && (r.formula || r.prone) ? `<button type="button" data-jjk5e-crash="${esc(r.uuid)}"><i class="fas fa-explosion"></i> ${t("Board.CrashApply", { what: esc([r.formula, r.prone ? t("Board.Prone") : ""].filter(Boolean).join(" + ")) })}</button>` : ""}`).join("");
 
-  GM_EXTRA.forcedMove = async ({ actorUuid, activityUuid, results = [], steps = 1, pull = null, center = null, key = null }) => {
+  GM_EXTRA.forcedMove = async ({ actorUuid, activityUuid, results = [], steps = 1, pull = null, center = null, centerSize = 0, key = null }) => {
     if (!isActiveGM() || !setting("forcedMovement")) return false;
     const activity = await fromUuid(activityUuid).catch(() => null), actor = actorOf(activity), spec = specOf(activity);
     if (!spec || actor?.uuid !== actorUuid || (key && !once(key))) return false;
@@ -54,7 +54,7 @@ export function connectTableRules(d) {
       const feet = forcedFeet(spec, { failed: failed !== false, steps: Math.min(30, Math.max(1, Number(steps) || 1)), level, distance: tokenDistance(source.object ?? source, token.object ?? token) });
       if (!(feet > 0)) continue;
       const mine = body(token), others = [...scene.tokens].filter((o) => o.id !== token.id && !o.hidden && sameHeight(mine, body(o)));
-      const path = forcedPath({ from: unit(from), origin: unit(at), squares: feet / foot, size: Math.max(w, h), originSize: area ? 0 : Number(source.width) || 1, pull: towards, gridless: gridless || hex, ...(hex ? { snap: snapTo(w, h) } : {}),
+      const path = forcedPath({ from: unit(from), origin: unit(at), squares: feet / foot, size: Math.max(w, h), originSize: area ? Number(centerSize) || 0 : Number(source.width) || 1, pull: towards, gridless: gridless || hex, ...(hex ? { snap: snapTo(w, h) } : {}),
         blocked: (a, b) => {
           const to = { x: b.x * size, y: b.y * size };
           if (rect && (to.x - w * size / 2 < rect.x - 1 || to.y - h * size / 2 < rect.y - 1 || to.x + w * size / 2 > rect.x + rect.width + 1 || to.y + h * size / 2 > rect.y + rect.height + 1)) return true;
@@ -122,7 +122,7 @@ export function connectTableRules(d) {
   };
   Hooks.on("midi-qol.postCheckSaves", (workflow) => {
     const activity = workflow?.activity, spec = specOf(activity);
-    if (!spec || spec.onHit || spec.onUse || !actorOf(activity)?.isOwner || !setting("forcedMovement")) return;
+    if (!spec || spec.onHit || spec.onUse || spec.onTurn || !actorOf(activity)?.isOwner || !setting("forcedMovement")) return;
     const uuids = (set) => [...(set?.documents ?? set ?? [])].map((tk) => docOf(tk)?.uuid).filter(Boolean), failed = uuids(workflow.failedSaves);
     const results = [...failed.map((uuid) => ({ uuid, failed: true })), ...uuids(workflow.saves).filter((uuid) => !failed.includes(uuid)).map((uuid) => ({ uuid, failed: false }))];
     if (results.length) Promise.resolve(request(activity, results, `midi:${workflow.id ?? workflow.uuid}:${workflow.itemCardUuid ?? ""}`)).catch((err) => reportError("push", err));
@@ -139,7 +139,7 @@ export function connectTableRules(d) {
     if (!uuid || !Number.isFinite(dc)) return;
     try {
       const activity = await fromUuid(uuid), actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker), token = docOf(actorToken(actor));
-      if (!specOf(activity) || specOf(activity).onHit || !token) return;
+      if (!specOf(activity) || specOf(activity).onHit || specOf(activity).onTurn || !token) return;
       const card = game.messages?.get?.(message.system?.origin), scaling = Number(card?.flags?.dnd5e?.scaling ?? card?.system?.scaling);
       await request(activity, [{ uuid: token.uuid, failed: roll.total < dc }], `msg:${message.system?.origin ?? message.id}|${token.uuid}`, Number.isFinite(scaling) ? 1 + scaling : null);
     } catch (err) { reportError("push", err); }

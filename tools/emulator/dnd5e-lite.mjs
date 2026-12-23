@@ -116,9 +116,10 @@ export function installDnd5e(env) {
 
   /** dnd5e BasicRoll.buildConfigure: each hook name is called twice, plain and with V2. */
   const preRoll = (name, ...args) => Hooks.call(`dnd5e.preRoll${name}`, ...args) !== false && Hooks.call(`dnd5e.preRoll${name}V2`, ...args) !== false;
-  async function d20(bonus, { advantage = false, disadvantage = false, elvenAccuracy = false, target, data = {}, flavor } = {}) {
+  async function d20(bonus, { advantage = false, disadvantage = false, elvenAccuracy = false, target, data = {}, flavor, minimum, maximum } = {}) {
+    const range = `${minimum ? `min${minimum}` : ""}${maximum ? `max${maximum}` : ""}`; // D20Roll#applyRange
     const die = advantage && !disadvantage ? (elvenAccuracy ? "3d20kh" : "2d20kh") : disadvantage && !advantage ? "2d20kl" : "1d20";
-    const roll = new Roll(`${die} + ${bonus}`, data);
+    const roll = new Roll(`${die}${range} + ${bonus}`, data);
     await roll.evaluate();
     roll.options = { target, flavor, advantage, disadvantage };
     Object.defineProperties(roll, {
@@ -363,7 +364,7 @@ export function installDnd5e(env) {
       cfg.rolls = [{ parts: [String(this.attackBonus)], data: this.getRollData(), options: { criticalSuccess: Number(this.attack?.critical?.threshold) || 20 } }];
       if (!preRoll("Attack", cfg, dialog, message)) return null;
       const [first] = cfg.rolls, threshold = Number(first.options?.criticalSuccess) || 20;
-      const roll = await d20(first.parts.join(" + "), { ...cfg, target: config.target, data: first.data, elvenAccuracy: first.options?.elvenAccuracy === true });
+      const roll = await d20(first.parts.join(" + "), { ...cfg, target: config.target, data: first.data, elvenAccuracy: first.options?.elvenAccuracy === true, minimum: first.options?.minimum, maximum: first.options?.maximum });
       Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result >= threshold); }, configurable: true });
       await toChat(roll, this.actor, `${this.item.name} — Attack`, message.create);
       Hooks.callAll("dnd5e.rollAttack", [roll], { subject: this, ammoUpdate: null });
@@ -758,11 +759,14 @@ export function installDnd5e(env) {
   async function savingRoll(actor, kind, bonus, config, dialog, message, flavor) {
     const pre = { "save": "dnd5e.preRollSavingThrow", "check": "dnd5e.preRollAbilityCheck", "skill": "dnd5e.preRollSkill",
       "concentration": "dnd5e.preRollConcentration", "death": "dnd5e.preRollDeathSave" }[kind];
-    const cfg = { ...config, subject: actor };
+    const [asked] = config?.rolls ?? [];
+    // As dnd5e: the first roll carries the parts and options that the hooks can change.
+    const cfg = { ...config, subject: actor, rolls: [{ ...asked, parts: [String(bonus), ...(asked?.parts ?? [])], data: actor.getRollData(), options: { ...asked?.options } }] };
     if (Hooks.call(pre, cfg, dialog, message) === false) return null;
     // dnd5e calls each name twice, plain and with V2.
     if (Hooks.call(`${pre}V2`, cfg, dialog, message) === false) return null;
-    const roll = await d20(bonus, { ...cfg, data: actor.getRollData(), flavor });
+    const { parts, options = {} } = cfg.rolls[0];
+    const roll = await d20(parts.join(" + "), { ...cfg, data: actor.getRollData(), flavor, minimum: options.minimum, maximum: options.maximum });
     await toChat(roll, actor, flavor, message?.create);
     return [roll];
   }

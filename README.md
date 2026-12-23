@@ -480,6 +480,8 @@ Version 3.40 adds an inspector for one actor with repairs that can be undone, se
 Version 3.41 adds a full audit: missing Blood Manipulation texts restored, dialogs and tables that lost their layout fixed, a clearer integration report and new automatic checks for texts, dialogs and chat cards.
 
 Version 3.42 adds the technique actions that need a state first now have their own scenarios; The Fever, extra actions, Blind Luck, Eight Heads, Teleportation and the shikigami fusions are fixed.
+
+Version 3.43 adds Fate now works: linked creatures, all seven Fates, fate points, Destined Foe, Freedom, Destined One and Web of Fate.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

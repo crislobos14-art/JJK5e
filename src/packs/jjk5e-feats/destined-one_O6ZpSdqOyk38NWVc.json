@@ -28,7 +28,7 @@
    "Jd57kaNpTBURdDFd": {
     "_id": "Jd57kaNpTBURdDFd",
     "type": "utility",
-    "name": "Once per round: +prof to AC or a save",
+    "name": "Once per round: +prof to AC",
     "sort": 0,
     "img": null,
     "activation": {
@@ -65,6 +65,85 @@
       "onSave": false
      }
     ]
+   },
+   "DestinedOneSave1": {
+    "_id": "DestinedOneSave1",
+    "type": "utility",
+    "name": "Once per round: +prof to your next save",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "FrFQZZCZMQgCgwCy",
+      "onSave": false
+     }
+    ]
+   },
+   "DestinedOnePick1": {
+    "_id": "DestinedOnePick1",
+    "type": "utility",
+    "name": "Choose your Destined One (touch)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    }
   }
  },
@@ -80,9 +159,19 @@
    "forTechniques": [
     "Fate"
    ],
-   "automationNotes": "Within 30 ft of your Destined One: advantage on saves against charmed and frightened.",
+   "automationNotes": "Target the creature you touch and choose it as your Destined One. Within 30 ft of it you have advantage on saves against being charmed or frightened. Once per round, add your proficiency bonus to your AC against an attack or to a saving throw; use it before the save is rolled.",
    "automation": "automated",
-   "rev": "565c8b375f"
+   "rev": "8f3453fb3c",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "charmed",
+      "frightened"
+     ],
+     "destinedOne": true
+    }
+   ]
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",
@@ -120,6 +209,27 @@
     }
    },
    "_key": "!items.effects!O6ZpSdqOyk38NWVc.XtfBUU7gCTGVqEFu"
+  },
+  {
+   "_id": "FrFQZZCZMQgCgwCy",
+   "name": "Thread of Fate (+prof save)",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "fateBonus": "prof"
+    }
+   },
+   "_key": "!items.effects!O6ZpSdqOyk38NWVc.FrFQZZCZMQgCgwCy"
   }
  ]
 }

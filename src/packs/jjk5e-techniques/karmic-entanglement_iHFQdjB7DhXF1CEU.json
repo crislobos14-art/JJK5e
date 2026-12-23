@@ -49,7 +49,13 @@
      "units": "minute",
      "concentration": false,
      "override": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "4bpfUAMxF32HRnLZ",
+      "onSave": false
+     }
+    ]
    },
    "KarmicEntangle01": {
     "_id": "KarmicEntangle01",
@@ -86,6 +92,50 @@
      "concentration": false,
      "override": true
     }
+   },
+   "rH6mxRKWMak4vkfp": {
+    "_id": "rH6mxRKWMak4vkfp",
+    "type": "utility",
+    "name": "Spend 1 fate point: −5 to its next roll",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "W7uHwbniJtoJzY82",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -138,10 +188,66 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "c67911f446",
-   "automationNotes": "Fate Control costs 8 CE and lasts 1 minute: count its fate points in the JJK panel and subtract 5 from the roll at the table. While it is active, double the damage dice of Strong Destiny. The entanglement itself is a one-week ritual without CE cost."
+   "rev": "63b92dc190",
+   "automationNotes": "Fate Control turns on the fate points: 3 at the start of each of your turns, and the unused ones are lost. Spend one on a creature you see within 30 ft before it rolls: −5 to its next attack roll, ability check or saving throw, once at a time. While it lasts, Strong Destiny deals twice its dice. The entanglement itself is a one-week ritual without CE cost, resolved at the table.",
+   "trackerUse": {
+    "dz82WwVrCykNwCWW": {
+     "tracker": "fate",
+     "op": "start"
+    },
+    "rH6mxRKWMak4vkfp": {
+     "tracker": "fate",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    }
+   }
   }
  },
  "folder": "UdYh82jLla1edrDf",
- "_key": "!items!iHFQdjB7DhXF1CEU"
+ "_key": "!items!iHFQdjB7DhXF1CEU",
+ "effects": [
+  {
+   "_id": "4bpfUAMxF32HRnLZ",
+   "name": "Fate Control",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Fate",
+     "fateControl": true
+    }
+   },
+   "_key": "!items.effects!iHFQdjB7DhXF1CEU.4bpfUAMxF32HRnLZ"
+  },
+  {
+   "_id": "W7uHwbniJtoJzY82",
+   "name": "Unlucky twist: −5",
+   "img": "modules/jjk5e/icons/techniques/fate.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Fate",
+     "fatePenalty": 5
+    }
+   },
+   "_key": "!items.effects!iHFQdjB7DhXF1CEU.W7uHwbniJtoJzY82"
+  }
+ ]
 }

@@ -29,7 +29,7 @@ export const USE_LIMITS = Object.freeze({
   "9uxA45C9ZGg2cRX2": turn(), "5eTNqTjccswcW8MH": turn(), SkirmishRedSave1: turn(), SkirmishRedDmg01: turn(), jtwAr9qjqwfeHwW5: turn(), jhXeoMft6mfwjmwu: turn(),
   E2691k5Yf4n2s6Mo: turn({ group: "restoration" }), goucRF7q8lO8Eqfq: turn({ group: "restoration" }), LgfKAKNtRpT2rQAi: turn({ group: "restoration" }),
   vXJ7VUUI2HuWUNSd: turn({ group: "claw" }), aP7sv8u8JpsgokPZ: turn({ group: "claw" }), zzIU25oDtaB1Ikmh: turn(), zfcCJEgwCu4K3hYx: turn(), aA7NdoeFhaEe1XXe: turn(),
-  fLz0HrhMYVdW03nQ: round(), "9r9Gu8ca9eKKN6xk": round(), LVL4VC62KVY6gFsb: round(), Jd57kaNpTBURdDFd: round(),
+  fLz0HrhMYVdW03nQ: round(), "9r9Gu8ca9eKKN6xk": round(), LVL4VC62KVY6gFsb: round(), Jd57kaNpTBURdDFd: round({ group: "destined" }), DestinedOneSave1: round({ group: "destined" }),
   // Class features and cursed tools
   xn3NjuJcSAg2sDW9: round(),
   MumDhe0oyfjknxBO: turn({ group: "front" }), EZjfah4mPFVna7fo: turn({ group: "front" }), "3CTgd7Tu4jARbzaT": turn({ group: "front" }),

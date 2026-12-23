@@ -69,7 +69,7 @@ test("only applied, active effects count", () => {
 
 test("every Midi flag key in the compendium is handled natively or listed as Midi-only", () => {
   // Since 2.33.1 every Midi flag in the compendium has a native counterpart.
-  const handled = /^(superSaver\.\w+|magicResistance\.all|max\.damage\.all|ignoreCover|grants\.disadvantage\.save\.all)$|^(advantage|disadvantage)\.(all|attack\.(all|mwak|rwak|msak|rsak)|ability\.(save|check)\.(all|str|dex|con|int|wis|cha)|skill\.\w+|deathSave)$|^grants\.(advantage|disadvantage)\.attack\.\w+$|^fail\.(attack\.\w+|ability\.save\.\w+|deathSave)$|^(grants\.)?critical\.all$|^DR\.all$/;
+  const handled = /^(superSaver\.\w+|magicResistance\.all|max\.damage\.all|ignoreCover|grants\.disadvantage\.save\.all)$|^(advantage|disadvantage)\.(all|attack\.(all|mwak|rwak|msak|rsak)|ability\.(save|check)\.(all|str|dex|con|int|wis|cha)|skill\.\w+|deathSave)$|^grants\.(advantage|disadvantage)\.attack\.\w+$|^fail\.(attack\.\w+|ability\.save\.\w+|deathSave)$|^(grants\.)?critical\.all$|^DR\.all$|^noDisadvantage\.all$/; // noDisadvantage: Freedom, jjk5e-fate.mjs
   const keys = new Set();
   for (const f of ["techniques", "feats", "features", "items", "classes"]) {
     let docs = [];

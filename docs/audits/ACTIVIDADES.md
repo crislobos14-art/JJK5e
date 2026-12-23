@@ -43,7 +43,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 309cfda06cb2 |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 7204cd349653 |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
-| Fate | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 2 | sigil | 4801f6ffdac9 |
+| Fate | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | sigil | edd9f9e266d9 |
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 98b5c8e3c59a |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | ed323da48a77 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 0d267937ce1b |
