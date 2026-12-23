@@ -33,8 +33,14 @@ export const USE_LIMITS = Object.freeze({
   xn3NjuJcSAg2sDW9: round(),
   MumDhe0oyfjknxBO: turn({ group: "front" }), EZjfah4mPFVna7fo: turn({ group: "front" }), "3CTgd7Tu4jARbzaT": turn({ group: "front" }),
   PeWX3XacVt63a86H: turn(), MKGFquLGvOrejmKg: turn(), "3BclauINRlQQM2t9": turn(), nSeaBPbKQZk2eVVQ: turn(),
+  // 3.32: found by reading every "once per turn" of the manuals again. Wing King Imitation shoots three lines as its one free action.
+  "2cUDqkMm4IqTNfDG": turn(), yeV8F2czuJFM8Ed2: turn(), v9ss24w8aOAbQREB: turn(), "6Y20vzbRskj57gj8": turn(), ahsdDDLy7vI1nanY: turn(), AetherSplitCube1: turn({ target: true }),
+  VUfvQg06LTflb0f5: turn({ n: 3 }),
   piercer: turn()
 });
+/** Uses that take the place of one attack of the Attack action: they spend an attack, not an action (3.32). */
+export const REPLACES_ATTACK = Object.freeze(new Set(["r345egQt42krWnAD", "MnsCHVI8HS7kbXrd", "651MhZdeI7xhonCW", "BiUJjyUJ5oqD5tRp", "4paFjPNu3b466ZR7", "v9ss24w8aOAbQREB", "6Y20vzbRskj57gj8", "ahsdDDLy7vI1nanY",
+  "fLz0HrhMYVdW03nQ", "QzFDMV0IXGLPeejj"]));
 /** Where a use is counted: one entry per limit and, when it is per creature, per target. */
 export function limitKeys(activityId, itemId, targets = []) {
   const rule = USE_LIMITS[activityId];

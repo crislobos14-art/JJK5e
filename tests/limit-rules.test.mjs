@@ -11,7 +11,7 @@ test("every limited activity exists and its text has a limit per turn or round",
   for (const id of Object.keys(USE_LIMITS).filter((x) => x !== "piercer")) {
     const d = byActivity.get(id);
     assert.ok(d, id);
-    assert.match(d.system.description.value.replace(/<[^>]+>/g, " "), /once|twice|per (turn|round)|as part of your turn/i, d.name);
+    assert.match(d.system.description.value.replace(/<[^>]+>/g, " "), /once|twice|per (turn|round)|as part of your turn|as a free action on your turn/i, d.name);
   }
   for (const id of [...THROW_CHOICE.activities, ...EXTRA_REACTIONS.flatMap((r) => r.activities ?? [])]) assert.ok(byActivity.has(id), id);
 });

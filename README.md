@@ -458,6 +458,8 @@ Version 3.29 adds a [10-minute test of pushes, rerolls and difficult terrain](do
 Version 3.30 adds a [15-minute test of turn limits, counters and feats](docs/testing/prueba-en-vivo-3-30.md).
 
 Version 3.31 adds a [10-minute test of Reduced Output and effects that end during combat](docs/testing/prueba-en-vivo-3-31.md).
+
+Version 3.32 adds a [10-minute multiplayer test](docs/testing/prueba-en-vivo-3-32.md): double clicks, two owners, two GMs and exact undo.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

@@ -3309,7 +3309,18 @@
       "EnhanceLimit": "Cursed Enhancement: hasta {n} EM con tu bonificador de competencia.",
       "NoWeapon": "No hay un arma adecuada en la ficha. Añádela y arrastra el objeto otra vez.",
       "PickWeapon": "Elige el arma.",
-      "WeaponReady": "{name} está lista."
+      "WeaponReady": "{name} está lista.",
+      "PassedAsk": "¿Cuántas criaturas, objetos o estructuras atravesaste? Haces una salvación por cada una.",
+      "Passed": "{n} salvaciones contra CD {dc}: {failed} fallidas, {damage} de daño.",
+      "TempPerFail": "Fallaron {failed} criaturas: {n} puntos de golpe temporales.",
+      "StepAsk": "Teletranspórtate hasta {feet} pies a un espacio libre que veas. Cierra para quedarte.",
+      "StepBlocked": "Ese espacio está ocupado o no lo ves.",
+      "NoUses": "No quedan usos de {name}.",
+      "NeedsEffect": "{name} no está activo.",
+      "Extended": "{name} dura ahora {n} {unit}.",
+      "Rounds": "rondas",
+      "Minutes": "minutos",
+      "WhichWeapon": "¿Con qué arma atacas?"
     },
     "Tech": {
       "ImbuedTool": "Herramienta imbuida",
@@ -3425,7 +3436,16 @@
         "se": "Sureste"
       },
       "NoSphere": "No hay un área de Lapse Blue: Maximum Output en esta escena.",
-      "SphereMoved": "la esfera se mueve {feet} pies. Se mueven con ella: {names}."
+      "SphereMoved": "la esfera se mueve {feet} pies. Se mueven con ella: {names}.",
+      "Busy": "{item}: este uso todavía se está resolviendo."
+    },
+    "Undo": {
+      "Limit": "su uso del turno o ronda",
+      "Reaction": "la reacción",
+      "Action": "la acción",
+      "Bonus": "la acción adicional",
+      "Counter": "su contador",
+      "Returned": "Deshecho. También se devolvió: {what}."
     }
   }
 }

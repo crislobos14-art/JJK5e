@@ -3,6 +3,8 @@ import {runInNewContext} from "node:vm";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {ceTransaction} from "../scripts/jjk5e-rules.mjs";
+import {REPLACES_ATTACK} from "../scripts/jjk5e-limit-rules.mjs";
+import {mergeTurn} from "../scripts/jjk5e-operations.mjs";
 const src=readFileSync(new URL("../scripts/jjk5e.js",import.meta.url),"utf8");
 const extract=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);assert.ok(i>=0&&j>i);return src.slice(i,j)};
 test("turn ledger separates explicit free actions, ordinary actions, movement and domain reactions",async()=>{
@@ -10,7 +12,7 @@ test("turn ledger separates explicit free actions, ordinary actions, movement an
   const game={combat:{id:"c",started:true,round:1,turn:0,combatant:{id:"c1",actor}},user:{isGM:false}};
   let optional=false;
   const x=runInNewContext(extract("const JJK_FULL_TURN_IDS","function registerActivityHooks")+";({actionGate,actionTurn,recordTurnActivity,spendFullTurn,isFullTurn,isJJKFree});",{
-    game,MODULE_ID:"jjk5e",nowMs:()=>100,optOn:()=>optional,MidiQOL:{},reportError(){},baseName:x=>x.name
+    game,MODULE_ID:"jjk5e",nowMs:()=>100,optOn:()=>optional,MidiQOL:{},reportError(){},baseName:x=>x.name,REPLACES_ATTACK,mergeTurn
   });
   const act=(type,condition="",flags={},id="a")=>({id,actor,activation:{type,condition},item:{name:"Test",flags:{jjk5e:flags}}});
   const free=act("special","Free Action"),full=act("special","Full-Turn Action"),lesser=act("special","Full Turn Action (action + bonus action only)");

@@ -39,6 +39,8 @@ import { connectTableRules } from "./jjk5e-table-wiring.mjs";
 import { connectLimits } from "./jjk5e-limit-wiring.mjs";
 import { connectOutput } from "./jjk5e-output-wiring.mjs";
 import { effectSeconds } from "./jjk5e-output-engine.mjs";
+import { mergeTurn } from "./jjk5e-operations.mjs";
+import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
@@ -63,6 +65,7 @@ import { normalizeVow, applyTransition, transitionDenied, vowFingerprint, matchi
 import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacementCount, isCursedSpiritData, crValue, spiritAbsorbable, spiritSummonCost, spiritGlutDue, spiritGlutExhaustion, uzumakiScale, projectionWalk, convergeDamageParts, sizeExceeds, SIZE_ORDER } from "./jjk5e-hard-rules.mjs";
 import { connectSheetRules } from "./jjk5e-sheet-wiring.mjs";
 import { connectSaveMargins } from "./jjk5e-save-margins.mjs";
+import { connectFeats } from "./jjk5e-feat-wiring.mjs";
 
 const DATA_VERSION = "1.25.2";
 const FOLDER_NAME = "JJK 5e V.6";
@@ -1560,6 +1563,16 @@ function reactionSpent(actor, { recheck = false, ordinary = false } = {}) {
     (!recheck && midiReactionUsed261(actor));
   return used && (ordinary || !freeChoice(actor));
 }
+/** What the turn looked like before a use, for its record (jjk5e-operations.mjs). */
+function turnSnapshot(actor) {
+  const state = actionTurn(actor);
+  return { turn: state ? { ...state } : null, reaction: reactionSpent(actor, { ordinary: true, recheck: true }) };
+}
+async function clearReaction(actor) {
+  COMBAT_REACTIONS.get(game.combat?.id)?.delete(actor.uuid);
+  if (actor.getFlag(MODULE_ID,"reactionCycle252")) await actor.unsetFlag(MODULE_ID,"reactionCycle252");
+  await globalThis.MidiQOL?.removeReactionUsed?.(actor);
+}
 function recordReaction(actor,already=reactionSpent(actor,{ordinary:true,recheck:true})) {
   const cycle = reactionCycle(actor);
   if (cycle === null) return;
@@ -1571,6 +1584,7 @@ function recordReaction(actor,already=reactionSpent(actor,{ordinary:true,recheck
 function attackReplacement(activity) {
   if (activity?.item?.flags?.jjk5e?.technique==="Cursed Speech" && ["EUqi3lvwbvbvBCCf","7oQehAPpiUeAQzXx","2k2T3rPBNDGM0Tcw","MAGtF3ZAPGxVqSvx"].includes(activity.id))
     return activity.activation?.type!=="bonus" && !String(activity.activation?.type??"").startsWith("reaction");
+  if (REPLACES_ATTACK.has(activity?.id)) return true;
   return activity?.id === "vvg0y1Ga9QXl6bXU" && activity.item?.flags?.jjk5e?.reversal === true;
 }
 function usesAttackSlot(activity) {
@@ -1588,7 +1602,10 @@ function actionTurn(actor){
   if(!ownTurn(actor))return null;
   const c=game.combat, key=[c.id,c.round,c.turn,c.combatant.id].join(":");
   let state=ACTION_TURNS.get(c.id);
-  if(state?.key!==key){state={key,action:false,bonus:false,free:false,moved:false,full:false,lockMovement:false,attacks:0};ACTION_TURNS.set(c.id,state);}
+  if(state?.key!==key){state={key,action:false,bonus:false,free:false,moved:false,full:false,lockMovement:false,attacks:0};
+    // Another owner's client, or this one before a reload, may already have spent part of the turn.
+    const stored=actor.getFlag?.(MODULE_ID,"turnState"); if(stored?.key===key)state=mergeTurn(state,stored);
+    ACTION_TURNS.set(c.id,state);}
   const garden = actor.getFlag?.(MODULE_ID, "gardenCopyTurn");
   state.gardenAction = garden?.turn === key && ["action", "bonus"].includes(garden.activation) ? garden.activation : null;
   return state;
@@ -2796,12 +2813,14 @@ function registerActivityHooks() {
       await objectTransfigure(actor, budget, { refundable: setting("autoSpendCE") }).catch((err) => reportError("object transfiguration", err));
     }
     if (actor?.isOwner) {
+      const turnBefore = turnSnapshot(actor);
       recordTurnActivity(activity, usageConfig);
       if (activityReaction(actor,activity) && (usageConfig?.consume?.action!==false || isClaimedDomainReaction(actor,activity))) {
         const stamp=reactionStamp252(actor);
         if (stamp && actor.getFlag(MODULE_ID,"reactionCycle252")!==stamp)
           await actor.setFlag(MODULE_ID,"reactionCycle252",stamp).catch(err=>reportError("reaction sync",err));
       }
+      await LIMITS?.journal(activity, usageConfig, results, turnBefore).catch(err=>reportError("operation record",err));
       nailRecordV6(actor,activity);
       await commitSixV6(actor,activity,usageConfig).catch(error=>reportError("V.6",error));
       if (activity.id === "6vfB7yNFal6DmnTZ" && reactionTurnKey()) marcadoV6.set(actor,reactionTurnKey());
@@ -5356,8 +5375,9 @@ async function handleTechQuery(msg, { user } = {}) {
 const DEFERRABLE_TECH = new Set(["deployTransfigured", "storeTransfigured", "releaseTransfigured", "deploySpirit", "storeSpirit", "releaseSpirits"]);
 const GM_QUEUE_MAX = 20;
 function viaTech(action, payload, { deferrable = false, refund = 0, label = "" } = {}) {
-  if (game.user.isGM) return GM_EXTRA[action](payload);
   const gm = game.users.activeGM;
+  // A second GM asks the active one, like a player: most of these actions only run on the active GM's client.
+  if (game.user.isGM && (isActiveGM() || typeof gm?.query !== "function" || !TECH_ACTIONS.has(action))) return GM_EXTRA[action](payload);
   if ((!gm || typeof gm.query !== "function") && deferrable && DEFERRABLE_TECH.has(action) && setting("queueWithoutGM"))
     return queueGMRequest(action, payload, { refund, label });
   if (!gm || typeof gm.query !== "function") return ui.notifications.warn(t("Notify.NoGM"));
@@ -12091,7 +12111,7 @@ async function undoLastCE(actor, id = null) {
     }
     const ok=await doSpendCE(actor,poolValue(current)-record.before,t("Tools.UndoLabel",{label:record.label}),{exact:true});
     if (ok && CE_UNDO.get(actor.uuid)?.id===record.id) CE_UNDO.delete(actor.uuid);
-    if (ok) Hooks.callAll("jjk5e.ceUndone",actor);
+    if (ok) Hooks.callAll("jjk5e.ceUndone",actor,record.id);
     return ok;
   });
 }
@@ -26735,6 +26755,10 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
   } catch (err) { reportError("reverse scale", err); }
 });
 
+// 3.33 to 3.35: teleports after a hit, saves of the user, shared uses, weapon attacks of feats (scripts/jjk5e-feat-wiring.mjs).
+connectFeats({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
+  characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula });
+
 // 3.29: pushes, pulls, rerolls and difficult terrain (scripts/jjk5e-table-wiring.mjs).
 connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass });
 
@@ -26742,4 +26766,4 @@ connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isAct
 LIMITS = connectLimits({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
   fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction,
   bonusLeft: (actor, state) => !state.bonus || (state.bonusesSpent || 1) < 1 + amberEconomy(actor).bonus,
-  lastAttack: (actor) => lastAttackV6.get(actor)?.act });
+  lastAttack: (actor) => lastAttackV6.get(actor)?.act, latestCEUndo, reactionSpent, clearReaction });

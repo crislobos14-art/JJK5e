@@ -598,3 +598,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Los datos antiguos se leen sin inventar fechas: el reloj empieza la primera vez que se ven.
 - Un efecto del módulo marcado con `duration.expired` se borra, porque toda la limpieza depende del borrado. Se respeta el modo «suppress» de DAE.
 - Plan completo y estado de cada etapa: `docs/roadmap-3.31-3.40.md`.
+
+## 3.32.0 · Una operación, un gasto
+- Cada uso con coste deja un registro en `flags.jjk5e.operations` (los ocho últimos), unido al registro de deshacer de EM por su identificador. `jjk5e-operations.mjs` calcula qué devolver; nunca se restaura una copia completa.
+- `flags.jjk5e.turnState` comparte el turno entre los clientes que controlan el mismo personaje. Al unir dos versiones gana el mayor gasto.
+- Un uso queda reservado desde que se va a pagar hasta que termina. Si el resultado nunca llega, la reserva caduca a los tres segundos y no se devuelve nada.
+- Deshacer no borra daño, efectos ni invocaciones: eso lo revisa el DJ.
+- `REPLACES_ATTACK` reúne las actividades que ocupan un ataque de la acción de ataque.
+- Las líneas de Maximum: Wing King (Rot) no tienen tope de tres, porque el manual permite además cambiar ataques por líneas.

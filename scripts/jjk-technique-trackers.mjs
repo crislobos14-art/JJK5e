@@ -1437,6 +1437,12 @@ export async function onActivityUsed(activity, usageConfig = {}) {
   if (!actor?.isOwner) return false;
   return serializeTracker(actor, () => applyPaidTrackers(actor, activity, usageConfig));
 }
+/** Undo of one use: `next` receives the current value, so later changes stay. */
+async function restore(actor, id, next) {
+  const def = defOf(actor, id);
+  if (!def || !actor?.isOwner) return false;
+  return serializeTracker(actor, () => write(actor, def, { value: next(readState(actor, def).value) }));
+}
 async function applyPaidTrackers(actor, activity, usageConfig) {
   const amber = amberRule(activity);
   if (amber === "mark") {
@@ -1463,7 +1469,10 @@ async function applyPaidTrackers(actor, activity, usageConfig) {
     } else if (rule.op === "add") data = applyOp(actor, def, "add", ((Number(rule.n) || 0) + (Number(rule.perScaling) || 0) * scaling) * (rule.perTarget ? Math.max(1, aimedTokens().length) : 1));
     else if (rule.op === "set" || rule.op === "start") data = applyOp(actor, def, def.toggle ? "start" : rule.op, rule.n);
     else continue;
+    const from = readState(actor, def).value;
     done = (await write(actor, def, data)) || done;
+    const to = readState(actor, def).value;
+    if (usageConfig && from !== to) (usageConfig.jjkTrackerOps ??= []).push({ id: def.id, from, to });
   }
   return done;
 }
@@ -1681,7 +1690,7 @@ Hooks.once("ready", () => {
   Hooks.on("renderActivityChoiceDialog", renderTechniqueChoice);
   Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { restore, bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);

@@ -3309,7 +3309,18 @@
       "EnhanceLimit": "Cursed Enhancement: up to {n} CE with your proficiency bonus.",
       "NoWeapon": "There is no suitable weapon on the sheet. Add it and drag the item again.",
       "PickWeapon": "Choose the weapon.",
-      "WeaponReady": "{name} is ready."
+      "WeaponReady": "{name} is ready.",
+      "PassedAsk": "How many creatures, objects or structures did you pass through? You save once for each.",
+      "Passed": "{n} saves against DC {dc}: {failed} failed, {damage} damage.",
+      "TempPerFail": "{failed} creatures failed: {n} temporary hit points.",
+      "StepAsk": "Teleport up to {feet} ft to a free space you can see. Close to stay.",
+      "StepBlocked": "That space is occupied or out of sight.",
+      "NoUses": "{name} has no uses left.",
+      "NeedsEffect": "{name} is not active.",
+      "Extended": "{name} now lasts {n} {unit}.",
+      "Rounds": "rounds",
+      "Minutes": "minutes",
+      "WhichWeapon": "Which weapon do you attack with?"
     },
     "Tech": {
       "ImbuedTool": "Imbued tool",
@@ -3425,7 +3436,16 @@
         "se": "Southeast"
       },
       "NoSphere": "There is no Lapse Blue: Maximum Output area on this scene.",
-      "SphereMoved": "the sphere moves {feet} ft. Moved with it: {names}."
+      "SphereMoved": "the sphere moves {feet} ft. Moved with it: {names}.",
+      "Busy": "{item}: this use is still being resolved."
+    },
+    "Undo": {
+      "Limit": "its use this turn or round",
+      "Reaction": "the reaction",
+      "Action": "the action",
+      "Bonus": "the bonus action",
+      "Counter": "its counter",
+      "Returned": "Undone. Also returned: {what}."
     }
   }
 }

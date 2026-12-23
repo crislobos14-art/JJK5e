@@ -2,11 +2,12 @@
  * JJK5e — connects the limits and choices of jjk5e-limit-rules.mjs to Foundry (3.30). jjk5e.js calls connectLimits once and
  * hands over its helpers; it keeps the returned object to ask, before a use, whether a limit is spent.
  */
-import { limitSpent, limitAdd, extraReactionRule, toolGuard, TOOL_SIZES, THROW_CHOICE, throwType, durableHitDie, piercerDie, fateSave, compassStep } from "./jjk5e-limit-rules.mjs";
+import { limitSpent, limitAdd, limitKeys, extraReactionRule, toolGuard, TOOL_SIZES, THROW_CHOICE, throwType, durableHitDie, piercerDie, fateSave, compassStep } from "./jjk5e-limit-rules.mjs";
+import { turnDelta, undoTurn, limitUndo, trackerUndo, operationAdd, operationOf } from "./jjk5e-operations.mjs";
 
 export function connectLimits(d) {
   const { MODULE_ID: ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet,
-    fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction, bonusLeft, lastAttack } = d;
+    fxData, originActor, originItem, reactionCycle, updateOutputActivity, promptField, actionTurn, remainingAction, bonusLeft, lastAttack, latestCEUndo, reactionSpent, clearReaction } = d;
   const docOf = (token) => token?.document ?? token;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor;
   const originalOf = (activity) => actorOf(activity)?.items?.get?.(activity?.item?.id)?.system?.activities?.get?.(activity.id) ?? activity;
@@ -21,7 +22,7 @@ export function connectLimits(d) {
   };
 
   /* ---- once per turn, once per round ---- */
-  const LOCAL = new Map(), BEFORE = new Map(), COUNTED = new Set();
+  const LOCAL = new Map(), TAKEN = new WeakMap(), COUNTED = new Set();
   const now = (actor) => (game.combat?.started ? { turn: `${game.combat.id}:${game.combat.round}:${game.combat.turn}`, round: `${game.combat.id}:r${reactionCycle(actor) ?? game.combat.round}` } : null);
   const ledger = (actor) => {
     // This client may be ahead of its own save, and another owner ahead of this client: the current turn wins.
@@ -47,12 +48,79 @@ export function connectLimits(d) {
     const actor = actorOf(activity), id = results?.message?.id;
     if (!actor?.isOwner || !activity.item || (id && COUNTED.has(id))) return;
     if (id) { COUNTED.add(id); if (COUNTED.size > 200) COUNTED.delete(COUNTED.values().next().value); }
-    const before = ledger(actor), next = setting("useLimits") ? limitAdd(activity.id, activity.item.id, before, now(actor), uuids()) : null;
-    if (Number(activity.item.flags?.[ID]?.ceCosts?.[activity.id]) > 0 || next) BEFORE.set(actor.uuid, next ? before : null);
-    if (next) save(actor, next);
+    const at = now(actor), next = setting("useLimits") ? limitAdd(activity.id, activity.item.id, ledger(actor), at, uuids()) : null;
+    if (!next) return;
+    if (usage) TAKEN.set(usage, limitKeys(activity.id, activity.item.id, uuids()).map((key) => ({ key, at: next[key].at })));
+    save(actor, next);
   }, { priority: 90, label: "count limited uses" });
-  /** Undoing the cursed energy of a use gives the use back. */
-  Hooks.on("jjk5e.ceUndone", (actor) => { const before = BEFORE.get(actor?.uuid); BEFORE.delete(actor?.uuid); if (before && actor.isOwner) save(actor, before); });
+
+  /** Another owner's client used this actor: what it spent this turn counts here too. */
+  Hooks.on("updateActor", (actor, changes, _options, userId) => {
+    if (userId === game.user?.id || !foundry.utils.getProperty(changes ?? {}, "flags.jjk5e.turnState") || !game.combat?.started) return;
+    const state = actionTurn(actor), stored = actor.getFlag(ID, "turnState");
+    if (state?.key && stored?.key === state.key) Object.assign(state, stored);
+  });
+
+  /* ---- one use at a time: a double click pays once ---- */
+  const PENDING = new Map(), PENDING_MS = 3000;
+  const pending = (actor) => (PENDING.get(actor?.uuid) ?? []).filter((row) => Date.now() - row.since < PENDING_MS);
+  const timed = (activity) => ["action", "bonus"].includes(activity.activation?.type);
+  /** Runs last, once the cost is known and before it is written. A use whose result never arrives stops counting after 3 seconds. */
+  Hooks.once("ready", () => Hooks.on("dnd5e.activityConsumption", (activity, usage, message) => {
+    const actor = actorOf(activity);
+    if (!actor || !activity.item?.flags?.[ID] || !usage || message?.message) return;
+    // The limit may have been spent while the dialog was open.
+    if (spent(actor, activity).length) { ui.notifications.warn(t("Limit.Spent", { item: activity.item.name })); return false; }
+    const rows = pending(actor).filter((row) => row.usage !== usage), same = `${activity.item.id}.${activity.id}`;
+    const state = game.combat?.started ? actionTurn(actor) : null, type = timed(activity) && activity.type !== "attack" && state ? activity.activation.type : null;
+    // Another action of this actor has been paid and is not on its turn yet: only a second whole action may start.
+    const busy = type && rows.some((row) => row.type === type) && !(type === "action" ? remainingAction(actor, { ...state, action: true, actionsSpent: (state.actionsSpent || 0) + 1 })
+      : bonusLeft(actor, { ...state, bonus: true, bonusesSpent: (state.bonusesSpent || 0) + 1 }));
+    if (rows.some((row) => row.same === same) || busy) { ui.notifications.warn(t("Limit.Busy", { item: activity.item.name })); return false; }
+    PENDING.set(actor.uuid, [...rows, { usage, same, type, since: Date.now() }]);
+  }));
+  onHook("dnd5e.postUseActivity", (activity, usage) => {
+    const actor = actorOf(activity), rows = pending(actor).filter((row) => row.usage !== usage);
+    if (rows.length) PENDING.set(actor.uuid, rows); else PENDING.delete(actor?.uuid);
+  }, { priority: 95, label: "end of a use" });
+
+  /* ---- one record per use: undoing it returns exactly what it took ---- */
+  /** Called once a use is paid and counted. `before` is the turn's state just before jjk5e.js recorded the action. */
+  async function journal(activity, usage, results, before) {
+    const actor = actorOf(activity);
+    if (!actor?.isOwner || !game.combat?.started) return;
+    const state = actionTurn(actor), acted = turnDelta(before?.turn, state), changes = {};
+    const reaction = !before?.reaction && reactionSpent(actor, { ordinary: true, recheck: true });
+    if (acted) changes["flags.jjk5e.turnState"] = { ...state };
+    const last = Number(activity.item?.flags?.[ID]?.ceCosts?.[activity.id]) > 0 || Number(usage?.scaling) > 0 ? latestCEUndo(actor) : null;
+    // The change of cursed energy belongs to this use only when it is recent and no other use claimed it.
+    const ce = last?.id && Date.now() - Number(last.at) < 60000 && !operationOf(actor.getFlag(ID, "operations"), last.id) ? last.id : null;
+    if (ce) changes["flags.jjk5e.operations"] = operationAdd(actor.getFlag(ID, "operations"), { ce, item: activity.item.id, activity: activity.id, message: results?.message?.id ?? null, at: Date.now(),
+      limits: TAKEN.get(usage) ?? [], extra: usage?.jjkExtraKey ?? null, trackers: usage?.jjkTrackerOps ?? [], acted, reaction });
+    if (Object.keys(changes).length) await actor.update(changes);
+  }
+  async function undo(actor, ceId) {
+    const op = actor?.isOwner ? operationOf(actor.getFlag(ID, "operations"), ceId) : null;
+    if (!op) return;
+    const back = [], changes = { "flags.jjk5e.operations": (actor.getFlag(ID, "operations") ?? []).filter((o) => o.ce !== ceId) };
+    if (op.limits.length) { const used = limitUndo(ledger(actor), op.limits); LOCAL.set(actor.uuid, used); changes["flags.jjk5e.useLimits"] = Object.entries(used).map(([key, row]) => ({ key, ...row })); back.push(t("Undo.Limit")); }
+    if (op.extra) { const { at, ...used } = extraUsed(actor); if (at === op.extra.at && used[op.extra.key] > 0) { changes["flags.jjk5e.extraReactions"] = { at, used: { ...used, [op.extra.key]: used[op.extra.key] - 1 } }; back.push(t("Undo.Reaction")); } }
+    const state = actionTurn(actor), turn = undoTurn(state, op.acted);
+    if (turn) {
+      const had = { action: state.action, bonus: state.bonus };
+      for (const k of Object.keys(state)) if (!(k in turn)) delete state[k];
+      Object.assign(state, turn);
+      changes["flags.jjk5e.turnState"] = { ...turn };
+      if (had.action && !turn.action) { back.push(t("Undo.Action")); await globalThis.MidiQOL?.removeActionUsed?.(actor); }
+      if (had.bonus && !turn.bonus) { back.push(t("Undo.Bonus")); await globalThis.MidiQOL?.removeBonusActionUsed?.(actor); }
+    }
+    await actor.update(changes);
+    if (op.reaction && now(actor)) { await clearReaction(actor); back.push(t("Undo.Reaction")); }
+    const trackers = game.modules.get(ID)?.api?.trackers;
+    for (const row of op.trackers) if (await trackers?.restore?.(actor, row.id, (value) => trackerUndo(value, row))) back.push(t("Undo.Counter"));
+    if (back.length) ui.notifications.info(t("Undo.Returned", { what: [...new Set(back)].join(", ") }));
+  }
+  Hooks.on("jjk5e.ceUndone", (actor, ceId) => { undo(actor, ceId).catch((err) => reportError("undo", err)); });
 
   /* ---- reactions for one feature only: they go first, so the ordinary reaction stays free ---- */
   const extraUsed = (actor) => { const row = actor.getFlag?.(ID, "extraReactions"), at = now(actor)?.round; return row?.at === at ? { at, ...row.used } : { at }; };
@@ -73,6 +141,7 @@ export function connectLimits(d) {
     const { at, ...used } = extraUsed(actor), key = rule.feature.replaceAll(" ", "");
     if (!at) return;
     used[key] = (Number(used[key]) || 0) + 1;
+    usage.jjkExtraKey = { key, at };
     await actor.setFlag(ID, "extraReactions", { at, used });
     ui.notifications.info(t("Limit.ExtraReaction", { name: rule.feature, n: rule.n - used[key] }));
   });
@@ -312,5 +381,5 @@ export function connectLimits(d) {
   };
   TECH_ACTIONS.add("moveSphere");
 
-  return { spent: (actor, activity) => spent(actor, activity).length > 0, extraLeft, throwChoice, piercer };
+  return { spent: (actor, activity) => spent(actor, activity).length > 0, extraLeft, throwChoice, piercer, journal };
 }

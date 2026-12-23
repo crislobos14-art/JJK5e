@@ -34,3 +34,18 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/output-engine.test.mjs` (unitario) y `tests/emulator-3-31.test.mjs` (emulador).
 - **Pendiente:** Foundry real, con la guía `docs/testing/prueba-en-vivo-3-31.md`.
 - **Riesgo:** un efecto del módulo que otra herramienta marque como caducado se borra. DAE en modo «suppress» se respeta.
+
+## Etapa 2 · 3.32.0 · Economía de acciones y multijugador
+
+- **Estado:** hecha en Node y en el emulador.
+- **Problemas encontrados:**
+  - Dos clics seguidos pagaban dos veces y saltaban el límite por turno y la acción.
+  - Deshacer restauraba una copia completa de los límites y borraba usos posteriores.
+  - Deshacer no devolvía la acción, la reacción ni los contadores.
+  - Un segundo DJ que no era el activo ejecutaba la acción en su cliente, donde se descartaba.
+  - Diez actividades que reemplazan un ataque no gastaban ninguno.
+  - Siete actividades «una vez por turno» no tenían límite.
+- **Archivos:** `scripts/jjk5e-operations.mjs`, `scripts/jjk5e-limit-wiring.mjs`, `scripts/jjk5e-limit-rules.mjs`, `scripts/jjk-technique-trackers.mjs`, `scripts/jjk5e.js`.
+- **Pruebas:** `tests/operations.test.mjs` (unitario) y `tests/emulator-3-32.test.mjs` (emulador).
+- **Pendiente:** latencia real, GM que se desconecta a mitad de un uso y tokens no vinculados con dos navegadores (`docs/testing/prueba-en-vivo-3-32.md`).
+- **Riesgo:** dos clientes que pagan en el mismo instante todavía pueden coincidir si «Autoridad de EM del DJ» está desactivada; la reserva es por cliente.

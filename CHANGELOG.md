@@ -1,4 +1,20 @@
 # Changelog
+## 3.32.0 - Una operación, un gasto
+
+### Doble clic y peticiones repetidas
+- Dos clics seguidos en la misma actividad gastan y se ejecutan una sola vez. También dos acciones distintas pulsadas a la vez en el mismo turno.
+- El límite por turno se comprueba otra vez al confirmar el diálogo, por si se gastó mientras estaba abierto.
+- Dos jugadores con el mismo personaje comparten la acción, la acción adicional y los ataques del turno. Una recarga en mitad del turno los conserva.
+- Con dos DJ conectados, lo que pide el que no es el activo llega al activo. Antes, empujar o sellar desde el segundo DJ no hacía nada.
+
+### Deshacer
+- Deshacer el gasto de EM devuelve lo que gastó **ese** uso: la acción o la reacción, su límite, su reacción extra y su contador. Lo que hiciste después se queda.
+- Antes se restauraba una copia completa de los límites, y eso devolvía también usos posteriores.
+
+### Economía de acciones
+- Diez actividades que «reemplazan un ataque» gastan un ataque y no quedan libres: aguijón de Scorpion Hair, Drill Hair, Helicopter Hair, Croquembouche, Drill Claws, Air Brush, Shooting Star, Vermin Techniques, Divine Storm Sovereign y Contractual Control.
+- Siete límites nuevos: Savage Attacker, Unerring Blows, Croquembouche, Drill Claws, Air Brush, los cubos de Transmute Aether y las tres líneas de Wing King Imitation.
+
 ## 3.31.0 - Reduced Output por origen
 
 ### Reduced Output
