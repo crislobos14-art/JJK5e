@@ -36,6 +36,16 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
@@ -59,9 +69,17 @@
    "forTechniques": [
     "Solo Forbidden Zone"
    ],
-   "rev": "dcf7efed5c",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. Change the duration of the main effect by hand."
+   "rev": "c33f21baa5",
+   "automation": "automated",
+   "automationNotes": "Use it right after creating your Ritual Zone: it rolls 1d10 + your CE modifier and the zone lasts that many rounds without maintaining it.",
+   "extendEffect": {
+    "DlyQnPcP8oIF3FhT": {
+     "names": [
+      "Ritual Zone"
+     ],
+     "rounds": "1d10 + max(@abilities.wis.mod, @abilities.cha.mod)"
+    }
+   }
   }
  },
  "folder": "B010nMqksvk4lI5S",

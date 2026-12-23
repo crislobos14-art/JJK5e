@@ -34,7 +34,7 @@
    "56K5LAfFNrfexh9D": {
     "_id": "56K5LAfFNrfexh9D",
     "type": "utility",
-    "name": "Mark the creature: 19–20 critical range for 1 minute",
+    "name": "Mark the creature: critical range and one more die for 1 minute",
     "activation": {
      "type": "special",
      "condition": ""
@@ -113,9 +113,15 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "aa0a511640",
-   "automation": "partial",
-   "automationNotes": "The critical range applies to every weapon attack while the effect lasts: use it only against the creature you marked. Add one more weapon damage die by hand on each hit."
+   "rev": "aa91a0b447",
+   "automation": "automated",
+   "automationNotes": "Target the creature before using it. For 1 minute your weapon attacks against it have +1 critical range and one more damage die; attacks on others do not change. After a critical hit on it, use the second activity to knock it prone.",
+   "quarry": {
+    "56K5LAfFNrfexh9D": {
+     "crit": 1,
+     "die": 1
+    }
+   }
   }
  },
  "folder": "vonv3wc4YmJGEBE1",
@@ -123,21 +129,14 @@
  "effects": [
   {
    "_id": "2QVVR5dhQuf3CMZ5",
-   "name": "Bloodlust: critical on 19–20 (against the marked creature)",
+   "name": "Bloodlust",
    "img": "modules/jjk5e/icons/feature.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,
    "statuses": [],
    "description": "",
-   "changes": [
-    {
-     "key": "flags.dnd5e.weaponCriticalThreshold",
-     "mode": 5,
-     "value": "19",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 10,
     "seconds": 60

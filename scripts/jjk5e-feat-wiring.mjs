@@ -3,7 +3,7 @@
  * jjk5e.js calls connectFeats once and hands over its helpers. Everything is declared on the item, by activity id:
  *   hitStep        { feet, feature, level }          a short teleport offered after a hit
  *   selfSaves      { ability, damage, type, with }    the user saves once per thing it passes through; `with`: { feature: damage }
- *   maxOutputFail  "con"                              at Maximum Output, creatures whose score is under the user's CE score fail
+ *   maxOutputFail  "con" | "spirit"                   at Maximum Output, creatures whose score is under the user's CE score fail, or cursed spirits do
  *   limbFail       { maximum, within }                failed saves roll the limb table (only at Maximum Output, only that near)
  *   tempPerFail    5                                  temporary hit points for each creature that fails
  *   spendsUse      "Great Luck"                       it also spends a use of that feature, and needs one
@@ -37,6 +37,7 @@ export function connectFeats(d) {
   /* ---- maxOutputFail ---- */
   const failsAtMaximum = (activity, saver) => {
     const key = flagOf(activity, "maxOutputFail"), user = actorOf(activity);
+    if (key === "spirit") return atMaximum(activity) && d.isSpirit(saver);
     return !!key && atMaximum(activity) && (Number(saver?.system?.abilities?.[key]?.value) || 0) < (Number(user?.system?.abilities?.[ceAbility(user)]?.value) || 0);
   };
   Hooks.on("midi-qol.preTargetSave", quiet("maximum output", (target, workflow, details) => {

@@ -1,4 +1,23 @@
 # Changelog
+## 3.35.0 - Dotes con regla clara
+
+### Ataques con tu arma
+- **Great Weapon Master**, **Charger**, **First Strike**, **Sentinel** y **Opportunistic Blow** atacan con el arma cuerpo a cuerpo que llevas equipada: su daño, su característica y su bonificador mágico. Con varias armas preguntan cuál. Charger pregunta si te moviste 10 pies en línea recta.
+- **Bloodlust** solo mejora los ataques contra la criatura marcada, y suma el dado de daño.
+
+### Se encienden solos
+- **Combat IQ**, **Dowsing Vibrations**, **Flying Nimbus**, **Squall**, **Dueling** e **Improved Dueling** se activan mientras se cumple su condición.
+- **Combat IQ** suma además la competencia a todas las salvaciones y ofrece la Inteligencia al daño una vez por ronda.
+
+### Más automatización
+- **Sapping Roots** roba 1 EM por cada criatura que dañas. **Judgeman Release** penaliza cada ataque contra ti y retira las penalizaciones al terminar.
+- **Laugh Track** da desventaja contra tus técnicas a 30 pies. **Scorpion Tactics** suma tu modificador y tiene su reacción y su agarre.
+- **Improved Cursed Energy Output** permite 1, 2 o 3 EM extra en todo rasgo que admite EM adicional.
+- **Healer** suma los Dados de Golpe del objetivo, una vez por descanso. **Dragon Pulse** da los puntos de golpe temporales por criatura.
+- **Instant Manifestation** y **Meant to be Expendable** devuelven todo el daño desde la tarjeta. **Overclock** reduce el daño.
+- **Lasting Laughs** y **Shrine of The Gods** alargan su efecto. **Cloak of Invisibility** incluye Sky Armor desde el nivel 3.
+- **Bites the Dust**, **Absolute Perspective** y, contra espíritus malditos, **Fog of Exorcism** piden la salvación con desventaja.
+
 ## 3.34.0 - Bolsas de sangre, Blood Production y Technique Storage
 
 ### Bolsas de sangre (Blood Manipulation y Rot)

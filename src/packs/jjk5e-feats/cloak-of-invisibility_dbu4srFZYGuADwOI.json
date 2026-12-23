@@ -57,6 +57,10 @@
      {
       "_id": "vPbkFZQtWnZMsPTM",
       "onSave": false
+     },
+     {
+      "_id": "Pis2mxE4ShXZ4489",
+      "onSave": false
      }
     ]
    }
@@ -81,9 +85,9 @@
    "forTechniques": [
     "Sky Manipulation"
    ],
-   "rev": "3103c3f3da",
-   "automation": "partial",
-   "automationNotes": "The invisibility is automatic. From level 3, enable Sky Armor by hand while you are invisible."
+   "rev": "d193c9c238",
+   "automation": "automated",
+   "automationNotes": "You are invisible for up to 1 hour. From level 3 you also gain the benefits of Sky Armor."
   }
  },
  "folder": "CIlfZOL4m5ZkufHa",
@@ -110,6 +114,46 @@
     }
    },
    "_key": "!items.effects!dbu4srFZYGuADwOI.vPbkFZQtWnZMsPTM"
+  },
+  {
+   "_id": "Pis2mxE4ShXZ4489",
+   "name": "Sky Armor (Cloak of Invisibility)",
+   "img": "modules/jjk5e/icons/techniques/sky-manipulation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.calc",
+     "mode": 5,
+     "value": "custom",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.ac.formula",
+     "mode": 5,
+     "value": "11 + max(@abilities.wis.mod, @abilities.cha.mod) + @prof",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 4,
+     "value": "@attributes.movement.walk",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "minLevel": 3
+    }
+   },
+   "_key": "!items.effects!dbu4srFZYGuADwOI.Pis2mxE4ShXZ4489"
   }
  ]
 }

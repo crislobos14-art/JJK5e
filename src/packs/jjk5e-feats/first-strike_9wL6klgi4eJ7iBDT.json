@@ -64,7 +64,24 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
+     "critical": {},
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
     }
    }
   },
@@ -85,9 +102,12 @@
    "forTechniques": [
     "New Shadow Style"
    ],
-   "automation": "partial",
-   "rev": "0e531b212f",
-   "automationNotes": "Rolls the attack: add your weapon's damage. To open Simple Domain instead, use it without spending an action. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
+   "automation": "automated",
+   "rev": "30b3474996",
+   "automationNotes": "Rolls the attack with the melee weapon you have equipped: its damage, ability and magical bonus. With several it asks which one. To open Simple Domain instead, use it without spending an action.",
+   "weaponStrike": {
+    "IzT1v2jQiJcth44V": {}
+   }
   }
  },
  "folder": "gFod6wGzEy6UctqC",

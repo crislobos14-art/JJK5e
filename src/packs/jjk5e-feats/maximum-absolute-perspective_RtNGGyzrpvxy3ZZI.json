@@ -147,9 +147,12 @@
    "forTechniques": [
     "Illusive Mirage"
    ],
-   "rev": "665caa0e64",
+   "rev": "c573d05654",
    "automation": "partial",
-   "automationNotes": "The save, the effect and the damage have their activities. Choose disadvantage on the save."
+   "automationNotes": "partial",
+   "saveHarder": {
+    "hNxdeIY6wB70pybA": true
+   }
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",

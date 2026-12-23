@@ -620,3 +620,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - El coste se paga entero con sangre o entero con el cuerpo, porque el manual no describe un pago mixto.
 - La bolsa se llena después del descanso: los puntos de golpe gastados no vuelven con ese mismo descanso.
 - `needsFeature` en un efecto lo aplica solo si quien lo causa tiene ese rasgo.
+
+## 3.35.0 · Dotes con regla clara
+- `weaponStrike` cambia la tirada, nunca el objeto: lee el arma equipada en el momento de atacar.
+- `quarry` guarda la presa en el personaje (`flags.jjk5e.quarry`) durante un minuto; el crítico y el dado solo valen si es el único objetivo.
+- `whileEffect`, `whileCentipede` y `requiresDuel` son pasivos que el módulo enciende y apaga. En un personaje existente hacen falta los objetos actualizados.
+- `drainCE` y las penalizaciones de Judgeman las aplica el DJ activo, que comprueba el efecto de quien las pide.
+- Siguen a mano las dotes que piden elegir otra dote, crear objetos en semanas de trabajo o decidir en la narración.

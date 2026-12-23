@@ -63,9 +63,69 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
+     "critical": {},
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
     },
     "useConditionText": "false"
+   },
+   "iJTXUfYXG9b9xaV8": {
+    "_id": "iJTXUfYXG9b9xaV8",
+    "type": "utility",
+    "name": "Opportunity attack hit: speed 0",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "7NMh4Wjzwdr5Rj2v",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -75,12 +135,73 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "partial",
-   "rev": "62be9f1ab2",
-   "automationNotes": "The reaction rolls the attack: add your weapon's damage. On an opportunity attack, the GM sets the creature's speed to 0. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
+   "automation": "automated",
+   "rev": "7f734fd668",
+   "automationNotes": "The reaction attacks with the melee weapon you have equipped: its damage, ability and magical bonus. With several it asks which one. After you hit with an opportunity attack, use the second activity to set the speed of the creature to 0 until the turn ends.",
+   "weaponStrike": {
+    "IFXp8uqTP12H8U9q": {}
+   }
   }
  },
  "folder": "EtgHYidIGv42ylfo",
  "sort": 1600,
- "_key": "!items!f4PSKSys0cXpHlqq"
+ "_key": "!items!f4PSKSys0cXpHlqq",
+ "effects": [
+  {
+   "_id": "7NMh4Wjzwdr5Rj2v",
+   "name": "Held by Sentinel",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.swim",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.climb",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.burrow",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!f4PSKSys0cXpHlqq.7NMh4Wjzwdr5Rj2v"
+  }
+ ]
 }

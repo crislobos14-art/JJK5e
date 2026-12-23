@@ -79,15 +79,15 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "5aad8ef4bb",
+   "rev": "a55d4debcc",
    "automation": "partial",
-   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
+   "automationNotes": "The +20 ft of speed turns on while your storm is active. The teleport inside the storm and the return at 1 hit point are resolved at the table."
   }
  },
  "effects": [
   {
    "_id": "tiRR1WjPFuvcotiL",
-   "name": "Squall (toggle)",
+   "name": "Squall",
    "img": "modules/jjk5e/icons/techniques/disaster-storms.svg",
    "changes": [
     {
@@ -103,7 +103,10 @@
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "whileEffect": [
+      "Storm Creation (caster)",
+      "Divine Storm Sovereign"
+     ]
     }
    },
    "_key": "!items.effects!GCdVifVCL7A2JyrF.tiRR1WjPFuvcotiL"

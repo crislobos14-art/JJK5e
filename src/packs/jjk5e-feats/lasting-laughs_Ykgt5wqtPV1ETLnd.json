@@ -36,6 +36,16 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
@@ -59,9 +69,17 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "f69380e3c7",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. Change the duration of the main effect by hand."
+   "rev": "1bf58fc337",
+   "automation": "automated",
+   "automationNotes": "Use it right after Comedy: the effect lasts 10 minutes. It is refused without Comedy active, so it does not work with Peak Comedy.",
+   "extendEffect": {
+    "Q4hNzr5oUT9ae2ZS": {
+     "names": [
+      "Comedy (active)"
+     ],
+     "seconds": 600
+    }
+   }
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

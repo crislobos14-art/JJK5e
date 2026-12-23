@@ -26165,7 +26165,7 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
   const source = effect ? originActor(effect) : activity?.actor ?? activity?.item?.actor ?? null;
   const from = sourceToken ?? source?.token?.object ?? actorToken(source), to = saverToken ?? saver?.token?.object ?? actorToken(saver);
   const metric = /^m(?:eters?|etres?|etros?)?$/i.test((to?.document ?? to)?.parent?.grid?.units ?? "");
-  return { saver, source, item, activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1),
+  return { saver, source, item, spirit: isCursedSpiritData(saver), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1),
     statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
 }
 const saveEdgesOf = (cause) => saveEdges(cause, effectSource, liveWard);
@@ -26759,7 +26759,7 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });
 // 3.33 to 3.35: teleports after a hit, saves of the user, shared uses, weapon attacks of feats (scripts/jjk5e-feat-wiring.mjs).
 connectFeats({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
-  characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula, originActor, originItem, hasCentipede: (actor) => hasCursedCentipede(actor) });
+  characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula, originActor, originItem, hasCentipede: (actor) => hasCursedCentipede(actor), isSpirit: (actor) => isCursedSpiritData(actor) });
 
 // 3.29: pushes, pulls, rerolls and difficult terrain (scripts/jjk5e-table-wiring.mjs).
 connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass });

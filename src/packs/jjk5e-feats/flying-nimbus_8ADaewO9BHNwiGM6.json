@@ -37,8 +37,8 @@
    "forTechniques": [
     "Disaster Storms"
    ],
-   "rev": "951b433f86",
-   "automationNotes": "Enable the toggle while Storm Creation is active. The free 10-ft move after Storms of Disaster is yours to take.",
+   "rev": "4d8cd9f1e8",
+   "automationNotes": "The flying speed and the hover turn on while Storm Creation is active. The free 10-ft move after Storms of Disaster is yours to take.",
    "automation": "partial"
   }
  },
@@ -48,7 +48,7 @@
  "effects": [
   {
    "_id": "g6ccghEx0aLe0tlE",
-   "name": "Flying Nimbus (toggle)",
+   "name": "Flying Nimbus",
    "img": "modules/jjk5e/icons/techniques/disaster-storms.svg",
    "type": "base",
    "transfer": true,
@@ -72,7 +72,9 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "whileEffect": [
+      "Storm Creation (caster)"
+     ]
     }
    },
    "_key": "!items.effects!8ADaewO9BHNwiGM6.g6ccghEx0aLe0tlE"

@@ -25,15 +25,15 @@
   "jjk5e": {
    "fightingStyle": true,
    "improved": true,
-   "rev": "10e379a62a",
+   "rev": "e00a417a51",
    "automation": "automated",
-   "automationNotes": "Enable its effect while you fight with one melee weapon in one hand and no other."
+   "automationNotes": "The damage bonus turns on while the only weapon you have equipped is a one-handed melee weapon."
   }
  },
  "effects": [
   {
    "_id": "XUdecmYsuajI8TLP",
-   "name": "Improved Dueling (toggle)",
+   "name": "Improved Dueling",
    "img": "modules/jjk5e/icons/feature.svg",
    "changes": [
     {
@@ -49,7 +49,7 @@
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "requiresDuel": true
     }
    },
    "_key": "!items.effects!IgDw1TTBRI0sYogl.XUdecmYsuajI8TLP"

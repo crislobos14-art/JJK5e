@@ -73,3 +73,13 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/blood-bags.test.mjs` y `tests/emulator-3-34.test.mjs`.
 - **A mano:** Bloodbath con PG de otras criaturas; sacar una copia guardada del espíritu.
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-34.md`.
+
+## Etapa 5 · 3.35.0 · Dotes
+
+- **Estado:** hecha en Node y en el emulador para las dotes con resolución determinista. Quedan dotes parciales y manuales.
+- **Matriz de dotes:** de 186 automatizadas, 175 parciales, 2 asistidas y 34 manuales (3.30) a 208, 153, 2 y 34.
+- **Problemas encontrados:** cinco dotes atacaban sin el arma; Bloodlust mejoraba todos los ataques; nueve efectos había que encenderlos a mano; Sapping Roots, Laugh Track, Lasting Laughs, Shrine of The Gods, Contagious Luck y Judgeman no hacían nada; tres notas describían como manual algo ya automático (Heavy Armor Master, Shooting Star, la duración del vuelo).
+- **Archivos:** `scripts/jjk5e-feat-wiring.mjs`, `scripts/jjk5e-feat-rules.mjs`, `scripts/jjk5e-save-edges.mjs`, `scripts/jjk5e.js`.
+- **Pruebas:** `tests/emulator-3-35.test.mjs`.
+- **Siguen manuales:** las que eligen otra dote (cuatro), las de creación entre sesiones, las narrativas y los ejemplos de Creeps and Curses para el DJ (ocho).
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-35.md`.

@@ -76,9 +76,14 @@
    "forTechniques": [
     "Black Box"
    ],
-   "rev": "0f0af71e70",
+   "rev": "73fbdc0254",
    "automation": "partial",
-   "automationNotes": "The activity marks the reaction and its cost. The damage taken in your place is resolved at the table."
+   "automationNotes": "Saves against being trapped in your Dark Cube have disadvantage. When you are hit, the damage card offers the reaction and gives back the whole damage; then create the cube around you with Dark Cube and subtract that damage from its hit points.",
+   "damageReaction": {
+    "activity": "4iTk2NZ3xOhqro3O",
+    "formula": "all",
+    "label": "Dark Cube takes the hit"
+   }
   }
  },
  "folder": "hYJ9CtCLF0NIbhhU",

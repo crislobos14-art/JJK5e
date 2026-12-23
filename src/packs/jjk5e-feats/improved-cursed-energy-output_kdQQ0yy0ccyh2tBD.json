@@ -70,9 +70,9 @@
    "prereq": {
     "ceScore": 18
    },
-   "rev": "64eba538b5",
-   "automation": "partial",
-   "automationNotes": "Midi-QOL offers +CE modifier damage once per turn, and the reaction (1 CE) reduces the next damage by 3 × CE modifier. The extra CE you may spend on features is added by hand."
+   "rev": "210f8151de",
+   "automation": "automated",
+   "automationNotes": "Midi-QOL offers +CE modifier damage once per turn, and the reaction (1 CE) reduces the next damage by 3 × CE modifier. Every feature that accepts extra CE takes 1 more, 2 from level 6 and 3 from level 11."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

@@ -64,7 +64,24 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
+     "critical": {},
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
     }
    },
    "IZpyuAHrHGXIruOr": {
@@ -116,9 +133,12 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "partial",
-   "rev": "d27b6b78a9",
-   "automationNotes": "The bonus action rolls the attack: add your weapon's damage. The −5/+10 effect applies to your next melee weapon attack. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
+   "automation": "automated",
+   "rev": "4fa435bf2a",
+   "automationNotes": "The bonus action attacks with the melee weapon you have equipped: its damage, ability and magical bonus. With several it asks which one. The −5/+10 effect applies to your next melee weapon attack.",
+   "weaponStrike": {
+    "8xYlLAZU0ykT5Q4u": {}
+   }
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

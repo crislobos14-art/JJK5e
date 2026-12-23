@@ -38,14 +38,26 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "eofVtLRkvPfNZvaE",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -68,12 +80,36 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "caef24f2f2",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. For 1 minute, take 1 CE from each creature you hit or damage and add it to yours by hand."
+   "rev": "cb79582207",
+   "automation": "automated",
+   "automationNotes": "For 1 minute, each creature you damage with a melee attack or with your technique loses 1 CE and you gain it. A creature without cursed energy gives nothing."
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",
  "sort": 300,
- "_key": "!items!gR2KxycwAm9AR3sQ"
+ "_key": "!items!gR2KxycwAm9AR3sQ",
+ "effects": [
+  {
+   "_id": "eofVtLRkvPfNZvaE",
+   "name": "Sapping Roots",
+   "img": "modules/jjk5e/icons/techniques/disaster-verdure.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "drainCE": 1
+    }
+   },
+   "_key": "!items.effects!gR2KxycwAm9AR3sQ.eofVtLRkvPfNZvaE"
+  }
+ ]
 }

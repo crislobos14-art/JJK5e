@@ -171,9 +171,12 @@
    "forTechniques": [
     "Dragon Vein"
    ],
-   "rev": "991c963bc4",
+   "rev": "677cf4e8b0",
    "automation": "partial",
-   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
+   "automationNotes": "The damage, the save and its conditions are automatic. With Midi-QOL you gain 5 temporary hit points for each creature that fails; without it, use the second activity. Damage to objects is resolved at the table.",
+   "tempPerFail": {
+    "xzilpwLBafTSWovb": 5
+   }
   }
  },
  "effects": [
