@@ -1,4 +1,20 @@
 # Changelog
+## 3.31.0 - Reduced Output por origen
+
+### Reduced Output
+- Cada causa guarda sus propios niveles: sobreuso de Maximum Output, Sealing Cube, Soul Punch, burnout y ajuste del DJ. El efecto muestra de dónde viene cada nivel y cuándo termina.
+- Pasar minutos sin gastar EM recupera solo el sobreuso. Antes también borraba los seis niveles de Sealing Cube.
+- **Sealing Cube** pregunta si sellas el output de la criatura atrapada. Al terminar el cubo se van sus niveles y quedan los demás.
+- **Maximum: Soul Punch** aplica un nivel por golpe que hace daño, hasta tu modificador de EM en cada objetivo, hasta un descanso.
+- Los personajes que ya tenían Reduced Output conservan su total.
+
+### Efectos que caducan durante el combate
+- DAE marca los efectos caducados y los conserva hasta que acaba el combate. El módulo ahora los termina en su momento: dominios, agotamiento del burnout, venenos y puntos de golpe temporales de técnicas.
+- Un descanso termina los efectos del módulo que duran menos que él, aunque no avances el reloj.
+
+### Reglas
+- **Beguiling Tactics** sigue el texto actual de V.6: la salvación cuenta una vez por ronda para cada criatura.
+
 ## 3.30.0 - Límites por turno, contadores y dotes de combate
 
 ### Una vez por turno o ronda

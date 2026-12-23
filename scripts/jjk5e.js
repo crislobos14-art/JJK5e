@@ -14,7 +14,7 @@ import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, point
 import { featureAttackExtras, readBuilderForm, builderDraft, featLabel301, supplementFeatCategory, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
 import { pachinkoItem, expectationOf, setExpectation, jackpotHealAmount, jackpotTurns277, sweepingGravityFails, carryUnarmedAttackAbility, money, workHistory, moneyChanges, TOOL_MULT, saleQuote, ABYSS_ALTERATIONS, isAbyssFusion, ABYSS_USES, abyssUsePlan, SHADOW_ATTACK_USES, shadowAttackMode, shadowWeaponAttacks, shadowDexV6, ABYSS_DONOR_FEATURES, SHIKIGAMI_TOKEN_SIZES, ABYSS_CARD_BUSY, ABYSS_REGISTERING_CASTERS, abyssGroup240, isSummonDispelling, summonDispellingCost, evidenceTier, itemSeized277, confiscationOf, isTrialItem, evidenceDice, isAmberSuppression, amberClawDamage, amberProgress, cursedSpeechHpLimit, ALTERATION_CONFLICTS, alterationConflict, sizeForLevel, neuralDisruptionOf, EARTHQUAKE_BONUS, shroudKind, shroudConflict, levelSwapChanges, GRANITA_LUSSO, openCircuitDamage, openCircuitOf, EIGHT_LIVES, livesState, invertDamage, inversionNumbers, activeEffectNamed, HEALING_TYPES, virtualMassRounds, isWordV6, v6Scaling, resonanceThresholdsV6, pendingInterjections, massDecrease, offBeatChangesV6, horizonCheckV6, metalDiceV6, creativeDice } from "./jjk5e-technique-numbers.mjs";
 import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blackFlashCount, blackFlashTarget, blackFlashSucceeds,
-  blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, reducedOutputAfter, understandingStatus, understandingEfficiency,
+  blackFlashEligible, BLACK_FLASH_MULTIPLIER, zoneAfter, zoneThresholds, understandingStatus, understandingEfficiency,
   efficientCost, rctPoolFormula, rctUnitsFor, rctAwakeningPath, diagnoseBreakthroughs, BT_FLAG, BT_GRANTS_ZONE } from "./jjk5e-breakthrough-engine.mjs";
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
   activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
@@ -37,6 +37,8 @@ import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.
 import { saveEdges, activityStatuses } from "./jjk5e-save-edges.mjs";
 import { connectTableRules } from "./jjk5e-table-wiring.mjs";
 import { connectLimits } from "./jjk5e-limit-wiring.mjs";
+import { connectOutput } from "./jjk5e-output-wiring.mjs";
+import { effectSeconds } from "./jjk5e-output-engine.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
@@ -3877,7 +3879,7 @@ async function shortRestCE(actor) {
 }
 
 /** GM-side handlers for player requests (filled where each feature lives; see GM_EXTRA). */
-const GM_EXTRA_LATE = {};
+const GM_EXTRA_LATE = {}, TECH_ACTIONS_LATE = [];
 async function negativeEmotion(actor) {
   actor = requireActor(actor);
   if (!actor || !actor.isOwner) return false;
@@ -4173,16 +4175,10 @@ async function enterZone(actor, { kind, eventId }) {
   for (const item of actor.items.filter((i) => /Reverse Cursed Technique \(Healing Pool\)/i.test(baseName(i)))) {
     if (Number(item.system?.uses?.spent) > 0) await item.update({ "system.uses.spent": 0 });
   }
-  // Recover Technique Burnout; read and subtract the Output Burnout levels here (one write), so the burnout delete
-  // hook does not race this one. Then lower Reduced Output by 1 level.
-  const added = Number(actor.getFlag(MODULE_ID, "burnoutRO")) || 0;
+  // Recover Technique Burnout with its Output Burnout levels, then lower Reduced Output by 1 level.
   const burnout = actor.effects.filter((e) => e.flags?.jjk5e?.kind === "burnout" || e.flags?.jjk5e?.burnout).map((e) => e.id);
-  const ro = Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0;
-  const fromBurnout = burnout.length ? added : 0;
-  if (fromBurnout) await actor.unsetFlag(MODULE_ID, "burnoutRO");
   if (burnout.length) await actor.deleteEmbeddedDocuments("ActiveEffect", burnout, { jjk5eZone: true });
-  const roNext = reducedOutputAfter({ current: ro, fromBurnout });
-  if (roNext !== ro) await setReducedOutput(actor, roNext);
+  if (actorOutput(actor).level) await flashReducedOutput(actor);
   Hooks.callAll("jjk5e.zone", actor, { stacks: next, kind, eventId });
   return true;
 }
@@ -4753,7 +4749,7 @@ async function burnoutExhaustion(actor, delta) {
   }
 }
 
-async function onDeleteEffect(effect) {
+async function onDeleteEffect(effect, options) {
   if (!isActiveGM() || !(effect.flags?.jjk5e?.domainOpen || effect.flags?.jjk5e?.kind === "domain")) return;
   const actor = effect.parent;
   if (actor?.documentName !== "Actor") return;
@@ -4764,8 +4760,14 @@ async function onDeleteEffect(effect) {
   if (state?.openingId && state.openingId !== effect.uuid && others) return;
   if (actor.getFlag(MODULE_ID, "lastDomainBurnout") === effect.uuid) return;
   // A restored world may have a different effect UUID for the same opening.
-  return finishDomain(actor, state?.openingId ?? effect.uuid, !!effect.flags?.jjk5e?.incomplete);
+  return finishDomain(actor, state?.openingId ?? effect.uuid, !!effect.flags?.jjk5e?.incomplete, options?.jjk5eRest || burnoutPassed(effect));
   });
+}
+
+/** The clock jumped past the domain's end and the minute of burnout that followed it. */
+function burnoutPassed(effect) {
+  const start = Number(effect.start?.time ?? effect.duration?.startTime), length = effectSeconds(effect.duration);
+  return Number.isFinite(start) && length > 0 && (Number(game.time?.worldTime) || 0) - (start + length) >= 60;
 }
 
 // One finish per opening at a time: two GM closes (HUD click + recovery/clash tick) used to run burnout twice.
@@ -4887,13 +4889,13 @@ function jjkConsumptionGate(activity, usageConfig) {
   return true;   // the action gate runs in the CE engine (transactional) and in preUseActivity
 }
 
-async function finishDomain(actor, openingId, incomplete) {
+async function finishDomain(actor, openingId, incomplete, passed = false) {
   const key = openingId ? `${actor.uuid}:${openingId}` : null;
   if (key && FINISHING_DOMAINS.has(key)) return;
   if (key) FINISHING_DOMAINS.add(key);
-  try { await finishDomainNow(actor, openingId, incomplete); } finally { if (key) FINISHING_DOMAINS.delete(key); }
+  try { await finishDomainNow(actor, openingId, incomplete, passed); } finally { if (key) FINISHING_DOMAINS.delete(key); }
 }
-async function finishDomainNow(actor, openingId, incomplete) {
+async function finishDomainNow(actor, openingId, incomplete, passed = false) {
   const state = getDomain(actor);
   if (state?.openingId && openingId && state.openingId !== openingId) return;
   await domainClosed(actor);
@@ -4907,6 +4909,7 @@ async function finishDomainNow(actor, openingId, incomplete) {
     await actor.unsetFlag(MODULE_ID, "burnoutSpared");
     if (spared === state?.openingId || spared === openingId) { await chat(actor, `<p><i class="fas fa-scale-balanced"></i> ${t("Trial.NoBurnout")}</p>`); return; }
   }
+  if (passed) return;
   const short = incomplete; // Incomplete Domain: 5 rounds of burnout
   await setKindEffect(actor, "burnout", {
     name: t("Burnout.Name"), img: `${ICONS}/burnout.svg`, duration: short ? { rounds: 5, seconds: 30 } : { rounds: 10, seconds: 60 },
@@ -4922,36 +4925,13 @@ async function finishDomainNow(actor, openingId, incomplete) {
 /*  Maximum / Reduced Output                     */
 /* -------------------------------------------- */
 
-async function setReducedOutput(actor, level) {
-  level = reducedOutputLimits(level).level;
-  const burnout = Number(actor.getFlag(MODULE_ID, "burnoutRO")) || 0;
-  const changes = { "flags.jjk5e.reducedOutput": level };
-  if (burnout > level) changes["flags.jjk5e.burnoutRO"] = level;
-  await actor.update(changes);
-  await setKindEffect(actor, "reduced", level ? {
-    name: `${t("Output.Reduced")} ${level}`, img: `${ICONS}/reduced.svg`,
-    description: `<p><strong>${RO_ROWS[level]}</strong></p><p>${t("Output.ReducedDescription")}</p>`
-  } : null);
-  return level;
-}
-
-/** Lowers Reduced Output by 1 for every full minute of world time without spending CE (GM, on world time). */
-async function decayReducedOutput(now = Number(game.time?.worldTime) || 0) {
-  // World actors plus unlinked tokens of the scenes in use: cheap enough for every world-time tick.
-  const scenes = [...new Set([game.scenes?.active, canvas?.scene].filter(Boolean))];
-  const actors = [...(game.actors ?? []), ...scenes.flatMap((sc) => [...(sc.tokens ?? [])].filter((tk) => !tk.actorLink).map((tk) => tk.actor))];
-  for (const actor of new Set(actors.filter(Boolean))) {
-    const ro = actorOutput(actor).level;
-    const overuse = ro - (Number(actor.getFlag(MODULE_ID, "burnoutRO")) || 0);
-    if (overuse <= 0) continue;
-    const last = actor.getFlag(MODULE_ID, "lastCESpendTime");
-    if (!Number.isFinite(last)) { await actor.setFlag(MODULE_ID, "lastCESpendTime", now); continue; }
-    const minutes = Math.floor((now - last) / 60);
-    if (minutes < 1) continue;
-    await setReducedOutput(actor, ro - Math.min(minutes, overuse));
-    await actor.setFlag(MODULE_ID, "lastCESpendTime", last + 60 * minutes);
-  }
-}
+// Reduced Output by source, and effects that ran out: scripts/jjk5e-output-wiring.mjs.
+const { addReducedOutput, flashReducedOutput, soulPunchOutput, outputSourcesOf, ...OUTPUT } = connectOutput({
+  MODULE_ID, t, esc, onHook, reportError, isActiveGM, RO_ROWS, ICONS, setKindEffect, safeDelete, liveWard, originActor, originItem, hasFeatureNamed, ceMod, deciders, confirmDialog,
+  viaTech, GM_EXTRA: GM_EXTRA_LATE, TECH_ACTIONS: { add: (name) => TECH_ACTIONS_LATE.push(name) }, isBurnoutFx: (effect) => isBurnoutFx(effect), optOn: (key) => optOn(key)
+});
+function setReducedOutput(actor, level) { return OUTPUT.setReducedOutput(actor, level); }
+function decayReducedOutput(now) { return OUTPUT.decayReducedOutput(now); }
 
 const MAXIMUM_OUTPUT_PENDING = new Set();
 
@@ -5060,7 +5040,7 @@ async function recordMaximumOutput(actor, ro, extra, choice) {
     const r = await new Roll(`1d20 + ${ceMod(actor)}`).evaluate();
     await r.toMessage({ speaker: docClass("ChatMessage").getSpeaker({ actor }), flavor: t("Output.Check", { dc }) });
     if (r.total < dc) {
-      await setReducedOutput(actor, ro + 1);
+      await addReducedOutput(actor, { id: "overuse", kind: "overuse", item: choice?.item ?? null });
       await actor.setFlag(MODULE_ID, "lastCESpendTime", Number(game.time?.worldTime) || 0);
       if (ro < 9) ui.notifications.warn(t("Output.GainedRO", { level: ro + 1 }));
     }
@@ -5354,7 +5334,7 @@ const GM_QUERY = `${MODULE_ID}.gmRequest`;
  * payload), so no approval dialog and no "player requests" setting are needed.
  */
 const TECH_QUERY = `${MODULE_ID}.technique`;
-const TECH_ACTIONS = new Set(["mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer", "loveHands", "loveHandShare"]);
+const TECH_ACTIONS = new Set(["mindsetGroup","allyAlter", "createClone", "rejoinClone", "transfigureTarget", "cloneSwap", "deployTransfigured", "storeTransfigured", "releaseTransfigured", "tokenSwap", "fuseIsomer", "loveHands", "loveHandShare", ...TECH_ACTIONS_LATE]);
 async function handleTechQuery(msg, { user } = {}) {
   if (!isActiveGM() || !user?.active || !TECH_ACTIONS.has(msg?.action)) return false;
   const actor = msg.payload?.actorUuid ? await fromUuid(msg.payload.actorUuid).catch(() => null) : null;
@@ -6755,7 +6735,7 @@ function captureSoulHit(actor, amount, updates, options) {
   const before = Number(actor.system?.attributes?.hp?.value);
   const key = "system.attributes.hp.value";
   const after = Number(updates[key] ?? foundry.utils.getProperty(updates, key));
-  if (Number.isFinite(before) && Number.isFinite(after) && before > after) {
+  if (Number.isFinite(before) && Number.isFinite(after) && (before > after || hit.output)) {
     // Midi and dnd5e can clone the updates before writing. The apply event retains the same options.
     let targets = pendingSoulHits.get(options);
     if (!targets) pendingSoulHits.set(options, targets = new Map());
@@ -6771,6 +6751,7 @@ async function resolveSoulHit(actor, amount, options) {
   targets.delete(actor.uuid);
   const after = Math.max(pending.after, Number(actor.system?.attributes?.hp?.value));
   const loss = pending.before - after;
+  if (pending.hit.output) await soulPunchOutput(actor, pending.hit.attacker, pending.hit.source);
   if (loss > 0) await applySoulDamage(actor, loss, { untilRest: !pending.hit.lasting, source: pending.hit.source });
 }
 
@@ -8943,7 +8924,7 @@ Hooks.once("init", () => {
         ce:pool ? {value:poolValue(pool),max:poolMax(pool)} : null}];
     }),
     activityEnergyProfile, applyScaling, openPanel, maximumOutput, configureMaximumOutput: (actor) => maximumOutput(actor, true),
-    outputStatus, setReducedOutput, setSoulAwareness, setLimb, rollLimb,
+    outputStatus, setReducedOutput, addReducedOutput, flashReducedOutput, outputSourcesOf, setSoulAwareness, setLimb, rollLimb,
     summon, dismissSummons, openSummons, summons: SUMMONS, openInsectStorage, hasInsectStorage, openVowManager, openBreakthroughs, recordManualBreakthroughs,
     amberDomainTick,
     vows: { get: (a) => getVows(requireActor(a)), act: (a, id, action, o) => vowAction(requireActor(a), id, action, o), approve: approveVow, accept: acceptVow,
@@ -15904,7 +15885,7 @@ Hooks.once("ready", () => {
       for (const actor of engineActors()) {
         try {
           // An effect that expired (disabled) while no GM was online counts as gone: deleting it runs the normal close.
-          const expired = actor.effects?.filter(e => e.disabled && (e.flags?.jjk5e?.domainOpen || e.flags?.jjk5e?.kind === "domain")) ?? [];
+          const expired = actor.effects?.filter(e => (e.disabled || e.duration?.expired === true) && (e.flags?.jjk5e?.domainOpen || e.flags?.jjk5e?.kind === "domain")) ?? [];
           for (const e of expired) await safeDelete(e);
           const effect = actor.effects?.find(e => !e.disabled && (e.flags?.jjk5e?.domainOpen || e.flags?.jjk5e?.kind === "domain"));
           const state = getDomain(actor);
@@ -20565,25 +20546,6 @@ Hooks.once("ready", () => {
     const targets=activity.consumption?.targets;
     if (!Array.from(targets??[]).some(t=>t.type==="attribute" && t.target==="attributes.hp.value")) return;
     payFromBloodBagsV6(actor,updates?.actor);
-  });
-  // Output Burnout: Technique Burnout gives 2 temporary levels of Reduced Output.
-  Hooks.on("createActiveEffect", async (effect, options, userId) => {
-    if (userId !== game.user.id || !isBurnoutFx(effect) || !optOn("outputBurnout")) return;
-    const actor = effect.parent;
-    if (actor?.documentName !== "Actor" || actor.getFlag(MODULE_ID, "burnoutRO")) return;
-    const level = actorOutput(actor).level;
-    const added = Math.min(2, 9 - level);
-    if (!added) return;
-    await actor.setFlag(MODULE_ID, "burnoutRO", added);
-    await setReducedOutput(actor, level + added);
-  });
-  Hooks.on("deleteActiveEffect", async (effect, options, userId) => {
-    if (userId !== game.user.id || !isBurnoutFx(effect) || options?.jjk5eZone) return;
-    const actor = effect.parent;
-    const added = Number(actor?.getFlag?.(MODULE_ID, "burnoutRO")) || 0;
-    if (!added || actor.documentName !== "Actor") return;
-    await actor.unsetFlag(MODULE_ID, "burnoutRO");
-    await setReducedOutput(actor, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) - added);
   });
   // RCT moments: reduced from max HP to 0 in one hit; nat 20 after two failed death saves.
   Hooks.on("preUpdateActor", (actor, changes, options) => {
@@ -26393,21 +26355,6 @@ Hooks.on("preCreateActiveEffect", (effect) => {
   const own = effect.system?.changes ?? effect.changes ?? [];
   effect.updateSource(fxV14() ? { "system.changes": [...own, ...toTypedChanges(extra)] } : { changes: [...own, ...extra] });
 });
-/** Sealing Cube: 6 more levels of Reduced Output while the creature is trapped in your Perfect Cube. */
-const SEALED_OUTPUT = 6;
-onHook("createActiveEffect", async (effect) => {
-  const actor = effect?.parent;
-  if (!isActiveGM() || actor?.documentName !== "Actor" || effect.name !== "Trapped in a Perfect Cube" || !hasFeatureNamed(originActor(effect), "Sealing Cube")) return;
-  const level = actorOutput(actor).level, added = Math.min(SEALED_OUTPUT, 9 - level);
-  if (!(added > 0)) return;
-  await effect.setFlag(MODULE_ID, "sealedOutput", added);
-  await setReducedOutput(actor, level + added);
-});
-onHook("deleteActiveEffect", async (effect) => {
-  const actor = effect?.parent, added = Number(effect?.flags?.[MODULE_ID]?.sealedOutput) || 0;
-  if (added && isActiveGM() && actor?.documentName === "Actor") await setReducedOutput(actor, Math.max(0, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) - added));
-});
-
 // JJK5e — techniques that used to need a sheet edit: imbued tools, Seance, merged swarms, devoured abilities, ignition (3.28).
 const _sheetRules = connectSheetRules({
   ui, t, esc, isActiveGM, promptField, reportError, chat, fxData, setTechniqueDuration, updateOutputActivity, applyScaling, tokenDistance, originItem, originActor, pickWeapon

@@ -114,7 +114,8 @@ export function installMidi(env) {
     get uuid() { return this.id; }
     get saveActivity() { return this.activity?.save ? this.activity : null; }
     get hasSave() { return !!this.activity?.save?.ability?.size || (Array.isArray(this.activity?.save?.ability) && this.activity.save.ability.length > 0); }
-    get hasDamage() { return !!(this.activity?.damage?.parts?.length || this.activity?.healing); }
+    get hasDamage() { return !!(this.activity?.damage?.parts?.length || this.activity?.healing ||
+      (this.activity?.damage?.includeBase && Number(this.item?.system?.damage?.base?.denomination) > 0)); }
     get damageTotal() { return this.damageRolls.reduce((a, r) => a + num(r.total), 0); }
     get damageRoll() { return this.damageRolls[0]; }
     get attackTotal() { return this.attackRoll?.total; }

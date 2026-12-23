@@ -241,7 +241,7 @@ export function soulDamageSource(workflow) {
   const fx = workflow?.actor?.effects?.find((e) => liveWard(e) && e.flags?.jjk5e?.soulStrike);
   const strike = fx?.flags?.jjk5e?.soulStrike;
   if (!strike) return null;
-  const hit = { source: fx.name, lasting: !!fx.flags.jjk5e.soulLasting };
+  const hit = { source: fx.name, lasting: !!fx.flags.jjk5e.soulLasting, output: !!fx.flags.jjk5e.outputPunch, attacker: workflow.actor };
   const unarmed = activity?.attack?.type?.classification === "unarmed" || item?.system?.type?.value === "natural"
     || /unarmed/i.test(item?.name ?? "");
   const types = new Set([...(workflow?.damageRolls ?? [])].flatMap((r) => [r.options?.type, ...(r.options?.types ?? [])]).filter(Boolean));

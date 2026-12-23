@@ -405,7 +405,21 @@
       "AdvanceMinuteHint": "World time moves 60 s: Reduced Output drops for those who spent no CE and timed effects expire.",
       "SustainPrompt": "Does the Maximum Output technique stay active after this turn (an effect with a duration)? If so, another Maximum Output while it lasts asks for the Reduced Output check.",
       "Sustained": "Maximum Output active",
-      "ResetReduced": "Clear Reduced Output"
+      "ResetReduced": "Clear Reduced Output",
+      "Source": {
+        "overuse": "Maximum Output overused",
+        "manual": "Set by hand",
+        "burnout": "Technique Burnout",
+        "cube": "Sealing Cube",
+        "punch": "Soul Punch"
+      },
+      "Until": {
+        "minute": "1 level less per minute without spending CE",
+        "effect": "until its effect ends",
+        "rest": "until a short or long rest",
+        "burnout": "until the burnout ends"
+      },
+      "SealAsk": "Seal {name}'s output? It gains 6 levels of Reduced Output while trapped."
     },
     "Soul": {
       "Name": "Soul Damage",

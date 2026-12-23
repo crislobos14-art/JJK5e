@@ -870,6 +870,9 @@ export const NOTES_ES = Object.freeze({
   "ea249b29": "Al empezar cada turno del objetivo, el módulo tira la salvación de muerte sin ventaja ni bonificadores, cuenta éxitos y fallos y suma el agotamiento (un 1 natural son dos fallos). Tres fallos lo matan; tres éxitos, o que tú caigas a 0 puntos de golpe, terminan la técnica y lo hacen inmune 3 días. La prohibición de revivirlo con técnicas malditas queda en manos del DJ.",
   "0b73d158": "El impacto suma 1d12 de relámpago. El panel de Mythical Beast Amber cuenta las cargas (una por turno) y el rayo tira 1d12 por cada una y las gasta todas. Elige las criaturas entre tú y el bastón.",
   "011ce26f": "Sus usos son la energía maldita dentro de la espada (vacía al principio, hasta 6). Con un crítico absorbe 1d4: quita la misma cantidad al objetivo a mano. Gasta hasta 3 antes de un ataque, una vez por turno: el módulo rechaza una segunda vez.",
+  "ab9b0c34": "Cuando una criatura queda atrapada en tu Perfect Cube, el módulo pregunta si sellas su output. Sus 6 niveles de Reduced Output duran hasta que termina el efecto del cubo; la tabla se detiene en el nivel 9.",
+  "6afbb4d0": "Mientras dure el efecto, el daño de tus golpes desarmados también reduce los puntos de golpe máximos. Cada golpe que hace daño da al objetivo 1 nivel de Reduced Output, hasta tu modificador de Energía Maldita en ese objetivo, hasta que haga un descanso corto o largo.",
+  "9fd8b4a9": "La salvación tras el intercambio es automática y cuenta una vez por ronda para cada criatura. La finta con la palmada y la ventaja en la siguiente salvación dentro de 1 minuto se resuelven en la mesa.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

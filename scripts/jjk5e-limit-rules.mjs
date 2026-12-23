@@ -22,7 +22,7 @@ export const USE_LIMITS = Object.freeze({
   wqNmo3B5pwpFvfao: turn({ n: 2 }),
   D941KeaQof2fVEWL: round({ group: "prowess" }), nRz5TtM7pnHLQl3u: round({ group: "prowess" }), Qf6ypgza9y6wPskF: round({ group: "prowess" }),
   "7I2bFGdGpPZaTmFh": round(), T9ncbeSRuf9g99Ja: round(), IeeSqAIKV25sYw2C: round({ target: true }), "9WjeHauKpt0kOIgs": round({ target: true }),
-  LibkVXhrWQuBNhX9: round({ target: true }),
+  LibkVXhrWQuBNhX9: round({ target: true }), ETOPgLOKqEaLcAOg: round({ target: true }),
   // Feats
   OAalhcbCD5UTCA78: turn(), ZIfIXZTAqUmXmR9u: turn(), DNKYEefgorqt0CC3: turn(), gCstaBNOw05DrClZ: turn(), Vw8ulIM7DOVsFGQy: turn(),
   "9uxA45C9ZGg2cRX2": turn(), "5eTNqTjccswcW8MH": turn(), SkirmishRedSave1: turn(), SkirmishRedDmg01: turn(), jtwAr9qjqwfeHwW5: turn(), jhXeoMft6mfwjmwu: turn(),

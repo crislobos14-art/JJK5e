@@ -456,6 +456,8 @@ For versions 3.26 and 3.27, follow the [20-minute live test (Spanish)](docs/test
 Version 3.28 adds a [10-minute test of its techniques and tokens](docs/testing/prueba-en-vivo-3-28.md).
 Version 3.29 adds a [10-minute test of pushes, rerolls and difficult terrain](docs/testing/prueba-en-vivo-3-29.md).
 Version 3.30 adds a [15-minute test of turn limits, counters and feats](docs/testing/prueba-en-vivo-3-30.md).
+
+Version 3.31 adds a [10-minute test of Reduced Output and effects that end during combat](docs/testing/prueba-en-vivo-3-31.md).
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

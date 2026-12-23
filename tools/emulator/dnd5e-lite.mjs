@@ -594,7 +594,11 @@ export function installDnd5e(env) {
     for (const actor of new Set([...game.actors, ...[...game.scenes].flatMap((sc) => [...sc.tokens.values()].map((t) => t.actor))].filter(Boolean))) {
       const over = [...actor.effects ?? []].filter((e) => e.duration?.expired && !e.flags?.dnd5e?.dependentOn);
       if (over.length && !(game.combat?.combatants ?? []).some((c) => c.actor === actor)) await actor.deleteEmbeddedDocuments("ActiveEffect", over.map((e) => e.id));
-      else if (over.length) actor.prepare?.();
+      else if (over.length) {
+        actor.prepare?.();
+        // Core marks it once (DAE's default action); it is dnd5e that deletes it when combat ends.
+        for (const e of over) if (!e._emuExpired) { e._emuExpired = true; await env.fire("updateActiveEffect", e, { duration: { expired: true } }, {}, game.user.id); }
+      }
     }
     return this.worldTime;
   } };

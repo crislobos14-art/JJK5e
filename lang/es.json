@@ -405,7 +405,21 @@
       "AdvanceMinuteHint": "El tiempo del mundo avanza 60 s: baja el Reduced Output de quien no gastó EM y caducan los efectos por tiempo.",
       "SustainPrompt": "¿La técnica con máxima potencia sigue activa después de este turno (efecto con duración)? Si es así, otra máxima potencia mientras dure pedirá la tirada de Reduced Output.",
       "Sustained": "Máxima potencia activa",
-      "ResetReduced": "Quitar Reduced Output"
+      "ResetReduced": "Quitar Reduced Output",
+      "Source": {
+        "overuse": "Exceso de Maximum Output",
+        "manual": "Puesto a mano",
+        "burnout": "Technique Burnout",
+        "cube": "Sealing Cube",
+        "punch": "Soul Punch"
+      },
+      "Until": {
+        "minute": "baja 1 nivel por minuto sin gastar EM",
+        "effect": "hasta que termine su efecto",
+        "rest": "hasta un descanso corto o largo",
+        "burnout": "hasta que termine el Burnout"
+      },
+      "SealAsk": "¿Sellar la salida de {name}? Gana 6 niveles de Reduced Output mientras esté atrapada."
     },
     "Soul": {
       "Name": "Daño al alma",

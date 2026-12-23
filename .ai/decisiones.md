@@ -591,3 +591,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Ryu no tiene bloque de estadísticas en el manual. No se inventa uno.
 - `trackerUse` admite `needPerScaling` y `perTarget`. `failBy` admite `level`.
 - Los bloques con estado salen de `jjk5e.js` como `connect…(d)`, llamados en el mismo sitio para conservar el orden de los hooks. Las claves de efectos y las reacciones de daño se quedan: diez pruebas usan sus funciones internas.
+
+## 3.31.0 · Reduced Output por origen
+- `flags.jjk5e.outputSources.<id>` guarda cada causa; `flags.jjk5e.reducedOutput` es solo el total calculado. Las reglas están en `jjk5e-output-engine.mjs` y la conexión en `jjk5e-output-wiring.mjs`.
+- Cada causa tiene su recuperación: minutos sin gastar EM (sobreuso y ajuste manual), fin del burnout, fin del efecto (cubo) o descanso (Soul Punch).
+- Los datos antiguos se leen sin inventar fechas: el reloj empieza la primera vez que se ven.
+- Un efecto del módulo marcado con `duration.expired` se borra, porque toda la limpieza depende del borrado. Se respeta el modo «suppress» de DAE.
+- Plan completo y estado de cada etapa: `docs/roadmap-3.31-3.40.md`.
