@@ -37,8 +37,8 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "815c4e28d5",
-   "automationNotes": "Mimicry keeps twice as many copies. The action to retrieve one and the extra uses while the spirit is summoned are tracked at the table.",
+   "rev": "6b482173f9",
+   "automationNotes": "Mimicry keeps twice as many copies. While your spirit is summoned, each copy has as many additional uses as your CE modifier; they are spent first and do not come back when you summon it again. The action to retrieve a stored copy within 5 ft of the spirit is resolved at the table.",
    "automation": "partial"
   }
  },

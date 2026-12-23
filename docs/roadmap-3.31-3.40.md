@@ -62,3 +62,14 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/emulator-3-33.test.mjs`.
 - **A mano:** panel de Defensive Constructs, objetos destruidos, Chimerafication, órdenes a los shikigami.
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-33.md`, sobre todo el orden de Infinity con otras reacciones de Midi-QOL.
+
+## Etapa 4 · 3.34.0 · Vengeful Spirit, Copy y Blood Manipulation
+
+- **Estado:** hecha en Node y en el emulador, con los límites de abajo.
+- **Problemas encontrados:** la sangre era un solo número sin caducidad; Rot no podía pagar con bolsas; Blood Production no pagaba nada; Contagious Luck no gastaba Great Luck; Technique Storage no daba usos adicionales; Piercing Blood se podía usar con las alas.
+- **Comprobado sin cambios:** Partial Manifestation (1d12 cortante; 1, 2 y 3 ataques a niveles 1, 6 y 11; 1 EM por turno, no por ataque; bloqueada con el espíritu fuera); Mimicry (CD de EM + 2, 3 EM, límite por modificador, usos por competencia, doble con una parte del cuerpo, coste base, sin dominios ni invocaciones de CR 5 o más); Pachinko Fever (cada tirada, multiplicador y Jackpot se cuenta una vez).
+- **Migración:** la sangre anterior pasa a una bolsa sin fecha. Es repetible y no borra nada.
+- **Archivos:** `scripts/jjk5e-blood-bags.mjs`, `scripts/jjk-technique-trackers.mjs`, `scripts/jjk5e-feat-wiring.mjs`, `scripts/jjk5e.js`.
+- **Pruebas:** `tests/blood-bags.test.mjs` y `tests/emulator-3-34.test.mjs`.
+- **A mano:** Bloodbath con PG de otras criaturas; sacar una copia guardada del espíritu.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-34.md`.

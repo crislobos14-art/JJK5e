@@ -219,7 +219,12 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f92f081d80"
+   "rev": "11e1db85d6",
+   "blockedBy": {
+    "names": [
+     "Wing King Imitation"
+    ]
+   }
   }
  },
  "folder": "WIi7n6E644owqihn",

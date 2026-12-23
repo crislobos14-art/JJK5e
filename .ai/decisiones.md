@@ -612,3 +612,11 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La actividad de 1 EM de Infinity es mantenimiento en tu turno y un 6 automático fuera de él: es la misma en el manual y así no hace falta otro botón.
 - `jjk5e-feat-wiring.mjs` reúne reglas que solo dependen del resultado de un uso. Se declaran en el objeto por actividad: `hitStep`, `selfSaves`, `maxOutputFail`, `limbFail`, `tempPerFail`, `spendsUse`, `extendEffect`, `weaponStrike`; y en un efecto, `whileEffect` y `drainCE`.
 - El ritual nunca doma solo: el módulo informa y el DJ decide.
+
+## 3.34.0 · Bolsas de sangre, Blood Production y Technique Storage
+- `flags.jjk5e.bloodBags` guarda cada bolsa. El contador antiguo (`techTrackers.bags.value`) sigue siendo su total, y si alguien lo cambia a mano las bolsas se ajustan.
+- La sangre anterior se convierte en una bolsa sin fecha (`at: null`): no se inventa cuándo se llenó.
+- Se gasta primero lo que antes se pierde: Blood Production, la bolsa más cercana a caducar y al final la que no tiene fecha.
+- El coste se paga entero con sangre o entero con el cuerpo, porque el manual no describe un pago mixto.
+- La bolsa se llena después del descanso: los puntos de golpe gastados no vuelven con ese mismo descanso.
+- `needsFeature` en un efecto lo aplica solo si quien lo causa tiene ese rasgo.

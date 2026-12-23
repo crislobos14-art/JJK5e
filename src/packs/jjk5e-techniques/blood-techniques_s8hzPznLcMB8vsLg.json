@@ -127,7 +127,12 @@
      },
      "override": true
     },
-    "effects": [],
+    "effects": [
+     {
+      "_id": "tt5f8jIoxc6uLYKJ",
+      "onSave": false
+     }
+    ],
     "save": {
      "ability": [
       "dex"
@@ -616,9 +621,9 @@
     "r1ByqvEfwSQ6F5Cy": 1,
     "pyzvctFBrnf7glUx": 1
    },
-   "automationNotes": "You know three techniques (+2 at 6th and 11th): use only the ones you chose. Quick Convergence (6th, with the Convergence feature): spend extra CE in the use dialog (1, 2 at 11th, 3 at 18th): +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone (GM).",
-   "automation": "partial",
-   "rev": "928ae53354",
+   "automationNotes": "You know three techniques, five from level 6 and seven from level 11: the first use asks which ones and refuses the rest. Quick Convergence (level 6, with Convergence): spend extra CE in the use dialog, 1, 2 from level 11 and 3 from level 18, for +1 die (Slicing, Burst, Meteorite), +1 DC (Binding) or +1 per die (Rain, Geyser). With Convergence, Crimson Rain also knocks prone. Blood Bags or Blood Production pay the hit points when you give them priority in the table.",
+   "automation": "automated",
+   "rev": "d6c2a64346",
    "stepsRequire": {
     "LQwCsS5mLRIqnXs9": "Convergence",
     "PmibjlGyLJHcNUUJ": "Convergence",
@@ -700,7 +705,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blood Manipulation"
+     "technique": "Blood Manipulation",
+     "needsFeature": "Convergence"
     }
    },
    "_key": "!items.effects!s8hzPznLcMB8vsLg.tt5f8jIoxc6uLYKJ"

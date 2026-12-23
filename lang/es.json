@@ -33,7 +33,9 @@
       "Days": "días",
       "Edit": "Editar",
       "Reminder": "Recordatorio",
-      "Save": "Guardar"
+      "Save": "Guardar",
+      "Yes": "Sí",
+      "No": "No"
     },
     "Import": {
       "Start": "JJK 5e: importando {n} compendios… puede tardar un minuto.",
@@ -2996,7 +2998,8 @@
       "Tag": "Mimicry",
       "Copied": "Mimicry: {name} copiada de {from}, {uses} usos (solo en su forma base).",
       "BaseOnly": "JJK 5e: Una técnica copiada solo se usa en su forma base (sin Maximum ni EM extra).",
-      "WornOut": "Mimicry: {name} se queda sin usos y desaparece."
+      "WornOut": "Mimicry: {name} se queda sin usos y desaparece.",
+      "Extra": "{name}: un uso de Technique Storage con el espíritu fuera (quedan {n})."
     },
     "Spirits": {
       "Reserve": "Espíritus malditos",
@@ -3025,8 +3028,25 @@
       "UzumakiPick": "Elige los espíritus de la espiral (al menos 2). Se destruyen."
     },
     "Blood": {
-      "Charged": "Convergence cargada ×{n}: tu próxima técnica de sangre de una acción gana +competencia dados de daño, un dado mayor y +30 pies de alcance (×{n}).",
-      "TooLarge": "{name} es demasiado grande para {effect}: no le afecta."
+      "Title": "Bolsas de sangre",
+      "Produced": "Hay 10 puntos de golpe de sangre listos. Pagan los siguientes costes de sangre.",
+      "NoRoom": "Puedes tener {n} bolsas de sangre a la vez.",
+      "NoHP": "Necesitas más puntos de golpe para llenar esa bolsa.",
+      "NoMoney": "Llenar una bolsa de sangre cuesta $100.",
+      "Filled": "una bolsa con {hp} puntos de golpe de sangre, por $100. Dura cinco días fuera de la nevera.",
+      "FillAsk": "¿Llenas una bolsa de sangre? Cuesta $100 y hasta {n} de tus puntos de golpe. Deja 0 para no llenarla.",
+      "Count": "{n} de {max} bolsas, {hp} puntos de golpe de sangre en total.",
+      "HP": "PG",
+      "Production": "Blood Production: no caduca",
+      "Undated": "Sin fecha de llenado",
+      "Left": "Le quedan {d} d {h} h fuera de la nevera",
+      "Cold": "en la nevera",
+      "Fridge": "Guardarla en una nevera",
+      "StartNow": "Contar sus cinco días desde ahora",
+      "Discard": "Tirarla",
+      "None": "No tienes sangre guardada.",
+      "Save": "Guardar",
+      "Spoiled": "{n} se estropearon tras cinco días fuera de la nevera ({hp} puntos de golpe de sangre)."
     },
     "Brain": {
       "Wasted": "Disrupción neural: {name} desperdiciada",
@@ -3324,7 +3344,11 @@
       "Extended": "{name} dura ahora {n} {unit}.",
       "Rounds": "rondas",
       "Minutes": "minutos",
-      "WhichWeapon": "¿Con qué arma atacas?"
+      "WhichWeapon": "¿Con qué arma atacas?",
+      "QuarryTarget": "Apunta a la criatura que persigues antes de usarlo.",
+      "Quarry": "{name} es tu presa durante 1 minuto.",
+      "HealedOnce": "Esa criatura ya recuperó puntos de golpe con esta dote desde su último descanso.",
+      "StraightAsk": "¿Te moviste al menos 10 pies en línea recta justo antes de este ataque?"
     },
     "Tech": {
       "ImbuedTool": "Herramienta imbuida",

@@ -145,9 +145,9 @@
    "forTechniques": [
     "Blood Manipulation"
    ],
-   "rev": "6af2e06c7f",
-   "automationNotes": "Three lines of blood as a free action each turn: use the Line of Blood attack three times. Piercing Blood cannot be used while the wings are active.",
-   "automation": "partial"
+   "rev": "3a65f01848",
+   "automationNotes": "Three lines of blood as a free action each turn: use the Line of Blood attack up to three times. Piercing Blood is refused while the wings are active.",
+   "automation": "automated"
   }
  },
  "folder": "nBcvifZT3OePW2PN",

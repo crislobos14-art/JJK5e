@@ -130,9 +130,9 @@
      ]
     ]
    },
-   "automationNotes": "Once per turn on a hit while below your hit point maximum (refused at full HP). Advantage on saves against the poisoned condition is automatic. Blood Bags: alternate HP source for Rot costs (untick the HP cost).",
-   "automation": "partial",
-   "rev": "280348314c",
+   "automationNotes": "Once per turn on a hit while below your hit point maximum (refused at full HP). Advantage on saves against the poisoned condition is automatic. After a long rest the module offers to fill a Blood Bag, and the Blood Bags table decides whether they pay the HP of your Rot features first.",
+   "automation": "automated",
+   "rev": "df05a77b89",
    "needsHurt": [
     "qxwr7MCLQF64tLOc"
    ],

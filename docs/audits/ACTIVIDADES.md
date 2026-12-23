@@ -13,7 +13,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | f88812cfb1c3 |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | fa6177fb4869 |
 | Blazing Courage | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | rise | 36b32eeb0ae1 |
-| Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | 1d4b0ccb1242 |
+| Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | abb8c9618607 |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | a7831fade7fa |
 | Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | 165280077a2b |
@@ -70,7 +70,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | f486ac0dfcec |
 | Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | 27ec4e03e066 |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | 424368db06b1 |
-| Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | 0e71e6e38a85 |
+| Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | d2f181d7a17d |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 41fdfcfaab3d |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 5c11e21070bc |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 57c19c40534c |

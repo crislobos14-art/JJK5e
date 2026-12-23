@@ -8,8 +8,12 @@
  *   tempPerFail    5                                  temporary hit points for each creature that fails
  *   spendsUse      "Great Luck"                       it also spends a use of that feature, and needs one
  *   extendEffect   { names, seconds, rounds }         it changes how long a named effect of the user lasts
- *   weaponStrike   { bonusOnly }                      the attack is made with the equipped melee weapon
- * And on an effect: whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy).
+ *   weaponStrike   { straight: "+5" }                the attack is made with the equipped melee weapon; `straight`: damage after 10 ft in a line
+ *   quarry         { crit, die }                      its target is the user's quarry for a minute: critical range and weapon dice against it only
+ *   healsHitDice   true                               the healing adds the target's hit dice, once per creature until it rests
+ * On an item: turnBonus { to: [activity ids], formula } adds damage to the first of those uses each turn.
+ * And on an effect: needsFeature "Convergence" (applied only when its user has that feature), whileEffect [names] (a passive that needs another effect), drainCE n (its bearer steals cursed energy),
+ * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), whileCentipede true.
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
 
@@ -146,7 +150,7 @@ export function connectFeats(d) {
   });
 
   /* ---- weaponStrike: the attack of a feat uses the weapon in hand ---- */
-  const HELD = new Map();
+  const HELD = new Map(), STRAIGHT = new Map();
   const melee = (actor) => [...(actor?.items ?? [])].filter((i) => i.type === "weapon" && i.system?.equipped && !/R$/.test(String(i.system?.type?.value ?? "")));
   const attackOf = (weapon) => [...(weapon?.system?.activities?.values?.() ?? weapon?.system?.activities ?? [])].find((a) => a?.type === "attack");
   function heldWeapon(activity) {
@@ -158,10 +162,21 @@ export function connectFeats(d) {
   }
   onHook("dnd5e.preUseActivity", (activity, usage, _dialog, message) => {
     if (flagOf(activity, "weaponStrike") === undefined || usage?.jjkWeapon) return;
-    const weapons = melee(actorOf(activity));
-    if (weapons.length < 2) { HELD.delete(originalOf(activity).uuid); return; }
-    dialog(activity.item.name, `<p>${t("Feat.WhichWeapon")}</p>`, weapons.slice(0, 8).map((w) => ({ action: w.id, label: esc(w.name), icon: "fas fa-khanda" })))
-      .then((id) => { if (!weapons.some((w) => w.id === id)) return; HELD.set(originalOf(activity).uuid, id); return again(activity, usage, message, { jjkWeapon: id }); }).catch((err) => reportError("weapon", err));
+    const weapons = melee(actorOf(activity)), straight = flagOf(activity, "weaponStrike").straight, uuid = originalOf(activity).uuid;
+    STRAIGHT.delete(uuid);
+    if (weapons.length < 2) HELD.delete(uuid);
+    if (weapons.length < 2 && !straight) return;
+    (async () => {
+      const id = weapons.length < 2 ? weapons[0]?.id ?? "none" : await dialog(activity.item.name, `<p>${t("Feat.WhichWeapon")}</p>`, weapons.slice(0, 8).map((w) => ({ action: w.id, label: esc(w.name), icon: "fas fa-khanda" })));
+      if (id !== "none" && !weapons.some((w) => w.id === id)) return;
+      if (straight) {
+        const moved = await dialog(activity.item.name, `<p>${t("Feat.StraightAsk")}</p>`, [{ action: "yes", label: t("Common.Yes"), icon: "fas fa-check", default: true }, { action: "no", label: t("Common.No"), icon: "fas fa-xmark" }]);
+        if (moved !== "yes" && moved !== "no") return;
+        if (moved === "yes") STRAIGHT.set(uuid, straight);
+      }
+      HELD.set(uuid, id);
+      await again(activity, usage, message, { jjkWeapon: id });
+    })().catch((err) => reportError("weapon", err));
     return false;
   }, { priority: -60, label: "weapon in hand" });
   Hooks.on("dnd5e.preRollAttackV2", quiet("weapon", (config) => {
@@ -173,9 +188,95 @@ export function connectFeats(d) {
   Hooks.on("dnd5e.preRollDamageV2", quiet("weapon", (config) => {
     const held = flagOf(config?.subject, "weaponStrike") !== undefined && heldWeapon(config.subject), roll = config?.rolls?.[0];
     if (!held) return;
+    const extra = STRAIGHT.get(originalOf(config.subject).uuid);
+    if (extra) held.magic += Number(extra);
     if (!roll) config.rolls = [{ parts: strikeParts(held), data: actorOf(config.subject).getRollData?.() ?? {}, options: { type: held.types[0], types: held.types } }];
     else { roll.parts = strikeParts(held, roll.parts ?? []); if (held.types.length) roll.options = { ...(roll.options ?? {}), type: held.types[0], types: held.types }; }
   }));
+
+  /* ---- quarry: Bloodlust ---- */
+  const quarry = (actor, uuids) => { const mark = actor?.getFlag?.(ID, "quarry"); return mark && mark.until > (Number(game.time?.worldTime) || 0) && uuids.length === 1 && uuids[0] === mark.uuid ? mark : null; };
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    const rule = flagOf(activity, "quarry"), actor = actorOf(activity), [target] = targets();
+    if (!rule || !actor?.isOwner) return;
+    if (!target) return ui.notifications.warn(t("Feat.QuarryTarget"));
+    await actor.setFlag(ID, "quarry", { uuid: target.actor.uuid, until: (Number(game.time?.worldTime) || 0) + 60, crit: rule.crit, die: rule.die, name: activity.item.name });
+    ui.notifications.info(t("Feat.Quarry", { name: target.name }));
+  });
+  const aimed = (activity) => activity?.item?.type === "weapon" && quarry(actorOf(activity), targets().map((tk) => tk.actor.uuid));
+  Hooks.on("dnd5e.preRollAttackV2", quiet("quarry", (config) => {
+    const mark = aimed(config?.subject), roll = config?.rolls?.[0];
+    if (mark && roll) roll.options = { ...(roll.options ?? {}), criticalSuccess: Math.max(2, (Number(roll.options?.criticalSuccess) || 20) - mark.crit) };
+  }));
+  Hooks.on("dnd5e.preRollDamageV2", quiet("quarry", (config) => {
+    const mark = config?.subject?.type === "attack" && aimed(config.subject), roll = config?.rolls?.[0], at = (roll?.parts ?? []).findIndex((part) => /\d*d\d+/.test(String(part)));
+    if (mark && at >= 0) roll.parts = roll.parts.map((part, i) => (i === at ? `${part} + ${mark.die}d${/d(\d+)/.exec(String(part))[1]}` : part));
+  }));
+
+  /* ---- turnBonus: Split Ends ---- */
+  const BONUS = new Map();
+  Hooks.on("dnd5e.preRollDamageV2", quiet("turn bonus", (config) => {
+    const activity = config?.subject, actor = actorOf(activity), roll = config?.rolls?.[0];
+    if (!actor || !roll) return;
+    for (const item of actor.items ?? []) {
+      const rule = item.flags?.[ID]?.turnBonus;
+      if (!rule?.to?.includes?.(activity.id)) continue;
+      const key = `${actor.uuid}|${item.id}`, turn = game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : null;
+      if (turn && BONUS.get(key) === turn) continue;
+      if (turn) BONUS.set(key, turn);
+      roll.parts = [...(roll.parts ?? []), rule.formula];
+    }
+  }));
+
+  /* ---- healsHitDice: Healer ---- */
+  const healed = (target) => target?.getFlag?.(ID, "healerUsed") === true;
+  onHook("dnd5e.preUseActivity", (activity) => {
+    if (!flagOf(activity, "healsHitDice") || !targets().some((tk) => healed(tk.actor))) return;
+    ui.notifications.warn(t("Feat.HealedOnce"));
+    return false;
+  }, { priority: -60, label: "healer" });
+  Hooks.on("dnd5e.preRollDamageV2", quiet("healer", (config) => {
+    const hd = flagOf(config?.subject, "healsHitDice") && targets()[0]?.actor?.system?.attributes?.hd, n = Number(hd?.max ?? hd?.formula?.match?.(/^\d+/)?.[0] ?? targets()[0]?.actor?.system?.details?.level) || 0, roll = config?.rolls?.[0];
+    if (hd && roll && n > 0) roll.parts = [...(roll.parts ?? []), String(n)];
+  }));
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    if (!flagOf(activity, "healsHitDice")) return;
+    for (const tk of targets()) await viaTech("healerUsed", { actorUuid: actorOf(activity).uuid, targetUuid: tk.uuid, itemId: activity.item.id });
+  });
+  GM_EXTRA.healerUsed = async ({ actorUuid, targetUuid, itemId }) => {
+    const actor = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(targetUuid).catch(() => null))?.actor;
+    if (!isActiveGM() || !target || !Object.keys(actor?.items?.get?.(itemId)?.flags?.[ID]?.healsHitDice ?? {}).length) return false;
+    await target.setFlag(ID, "healerUsed", true);
+    return true;
+  };
+  TECH_ACTIONS.add("healerUsed");
+  onHook("dnd5e.restCompleted", async (actor) => { if (actor?.isOwner && healed(actor)) await actor.unsetFlag(ID, "healerUsed"); });
+
+  /* ---- punish: Judgeman Release ---- */
+  const punishers = (actor) => [...(actor?.effects ?? [])].filter((e) => !e.transfer && liveWard(e) && e.flags?.[ID]?.punish);
+  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => {
+    const attacker = actorOf(data?.subject);
+    if (!attacker?.isOwner) return;
+    for (const tk of targets()) if (tk.actor.uuid !== attacker.uuid && punishers(tk.actor).length) Promise.resolve(viaTech("punish", { actorUuid: attacker.uuid, targetUuid: tk.uuid })).catch((err) => reportError("penalty", err));
+  });
+  GM_EXTRA.punish = async ({ actorUuid, targetUuid }) => {
+    const attacker = await fromUuid(actorUuid).catch(() => null), target = (await fromUuid(targetUuid).catch(() => null))?.actor;
+    if (!isActiveGM() || !attacker || !target) return false;
+    for (const ward of punishers(target)) {
+      const item = d.originItem(ward), source = [...(item?.effects ?? [])].find((e) => e.name === ward.flags[ID].punish);
+      if (!source) continue;
+      const { _id, ...effect } = source.toObject(), left = Number(ward.duration?.remaining);
+      await attacker.createEmbeddedDocuments("ActiveEffect", [{ ...effect, transfer: false, disabled: false, origin: item.uuid, flags: { ...effect.flags, [ID]: { ...effect.flags?.[ID], punishedBy: ward.uuid } } }], { jjk5eLeft: left });
+    }
+    return true;
+  };
+  TECH_ACTIONS.add("punish");
+  // The penalties last until Judgeman disappears.
+  onHook("deleteActiveEffect", async (ward) => {
+    if (!isActiveGM() || !ward?.flags?.[ID]?.punish) return;
+    const actors = new Set([...(game.actors ?? []), ...[...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor)].filter(Boolean));
+    for (const actor of actors) for (const e of [...actor.effects].filter((x) => x.flags?.[ID]?.punishedBy === ward.uuid)) await e.delete();
+  });
 
   /* ---- drainCE: Sapping Roots ---- */
   const drains = (actor) => [...(actor?.effects ?? [])].filter((e) => !e.transfer && liveWard(e) && Number(e.flags?.[ID]?.drainCE) > 0);
@@ -196,15 +297,21 @@ export function connectFeats(d) {
   };
   TECH_ACTIONS.add("drainCE");
 
+  /* ---- needsFeature ---- */
+  Hooks.on("preCreateActiveEffect", (effect) => {
+    const need = effect.flags?.[ID]?.needsFeature, user = need && effect.parent?.documentName === "Actor" ? d.originActor(effect) : null;
+    if (user && !hasFeatureNamed(user, need)) return false;
+  });
+
   /* ---- whileEffect and duel: passives that turn themselves on ---- */
   const SYNC = new Map();
   async function syncPassives(actor) {
-    const rows = [...(actor.items ?? [])].flatMap((item) => [...(item.effects ?? [])].filter((e) => e.transfer !== false && (e.flags?.[ID]?.whileEffect || e.flags?.[ID]?.requiresDuel)));
+    const rows = [...(actor.items ?? [])].flatMap((item) => [...(item.effects ?? [])].filter((e) => e.transfer !== false && (e.flags?.[ID]?.whileEffect || e.flags?.[ID]?.requiresDuel || e.flags?.[ID]?.whileCentipede)));
     if (!rows.length) return;
     const active = new Set([...(actor.effects ?? [])].filter((e) => !e.transfer && liveWard(e)).map((e) => e.name));
     const held = [...(actor.items ?? [])].filter((i) => i.type === "weapon" && i.system?.equipped).map((i) => ({ properties: i.system.properties, melee: !/R$/.test(String(i.system.type?.value ?? "")) }));
     for (const effect of rows) {
-      const f = effect.flags[ID], off = f.whileEffect ? waitsForEffect(f.whileEffect, active) : !duels(held);
+      const f = effect.flags[ID], off = f.whileEffect ? waitsForEffect(f.whileEffect, active) : f.whileCentipede ? !d.hasCentipede(actor) : !duels(held);
       if (effect.disabled !== off) await effect.update({ disabled: off });
     }
   }
@@ -217,6 +324,8 @@ export function connectFeats(d) {
   for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(hook, (effect) => { if (effect?.parent?.documentName === "Actor") queue(effect.parent); });
   for (const hook of ["createItem", "deleteItem"]) Hooks.on(hook, (item) => { if (item?.parent?.documentName === "Actor") queue(item.parent); });
   Hooks.on("updateItem", (item, changes) => { if (item?.parent?.documentName === "Actor" && item.type === "weapon" && foundry.utils.hasProperty(changes ?? {}, "system.equipped")) queue(item.parent); });
+
+  for (const hook of ["jjk5e.summoned", "jjk5e.summonEnded"]) Hooks.on(hook, (summoner) => { queue(summoner); });
 
   return { syncPassives, offerStep, heldWeapon };
 }

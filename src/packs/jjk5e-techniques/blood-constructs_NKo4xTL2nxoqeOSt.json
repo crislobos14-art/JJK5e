@@ -102,9 +102,9 @@
    "ceSteps": {
     "wVNUhJj3IichuJs5": 1
    },
-   "automationNotes": "Each use adds a construct to the JJK panel with HP = your level × CE spent. Untick the HP cost when you use another blood source. Blood Bags are tracked as inventory.",
+   "automationNotes": "Each use adds a construct to the JJK panel with HP = your level × CE spent. After a long rest the module offers to fill a Blood Bag: $100 and hit points up to your proficiency bonus. Each bag keeps its own date, its five days out of the fridge and whether it is in one. The Blood Bags table lists them and decides whether they pay first.",
    "automation": "automated",
-   "rev": "85f562b2c1",
+   "rev": "73193379c8",
    "trackerUse": {
     "wVNUhJj3IichuJs5": {
      "tracker": "constructs",

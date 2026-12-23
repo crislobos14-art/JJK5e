@@ -68,6 +68,7 @@ import { connectSaveMargins } from "./jjk5e-save-margins.mjs";
 import { connectFeats } from "./jjk5e-feat-wiring.mjs";
 import { connectInfinity } from "./jjk5e-infinity.mjs";
 import { connectRitual } from "./jjk5e-ritual.mjs";
+import { connectBloodBags, hundredDollars } from "./jjk5e-blood-bags.mjs";
 
 const DATA_VERSION = "1.25.2";
 const FOLDER_NAME = "JJK 5e V.6";
@@ -1249,10 +1250,12 @@ function outputScalingLimit(actor, activity, output) {
   return Math.max(0, Math.floor(maximum));
 }
 
-/** Highest Output Alive: up to the proficiency bonus in CE over what a feature lets you add. */
+/** CE over what a feature lets you add: Highest Output Alive (proficiency) and Improved Cursed Energy Output (1, 2 at 6, 3 at 11). */
 function extraOutputSteps(actor, activity) {
   const step = Number(activity?.item?.flags?.jjk5e?.ceSteps?.[activity?.id]) || 0;
-  return step > 0 && hasFeatureNamed(actor, "Highest Output Alive") ? Math.floor((Number(actor.system?.attributes?.prof) || 0) / step) : 0;
+  if (!(step > 0)) return 0;
+  const level = characterLevel(actor), improved = hasFeatureNamed(actor, "Improved Cursed Energy Output") ? (level >= 11 ? 3 : level >= 6 ? 2 : 1) : 0;
+  return Math.floor(((hasFeatureNamed(actor, "Highest Output Alive") ? Number(actor.system?.attributes?.prof) || 0 : 0) + improved) / step);
 }
 
 function maximumActivityCost(actor, activity) {
@@ -20563,15 +20566,14 @@ Hooks.once("ready", () => {
     const value = cur - Math.max(1, Math.ceil(costHP * f));
     if (flat) u[key] = value; else foundry.utils.setProperty(u, key, value);
   });
-  // V.6 pp. 63–64. Redirect only the native HP cost, after Less Blood.
-  Hooks.on("dnd5e.activityConsumption",(activity,_usage,_message,updates)=>{
-    if (activity?.item?.flags?.jjk5e?.technique!=="Blood Manipulation") return;
-    const actor=activity.actor??activity.item.actor;
-    if (!actor?.getFlag?.(MODULE_ID,"payBloodBags")) return;
-    const targets=activity.consumption?.targets;
-    if (!Array.from(targets??[]).some(t=>t.type==="attribute" && t.target==="attributes.hp.value")) return;
-    payFromBloodBagsV6(actor,updates?.actor);
-  });
+  // V.6 pp. 63–64: Blood Bags pay only the native HP cost, after Less Blood (scripts/jjk5e-blood-bags.mjs).
+  const bags = connectBloodBags({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, hasFeatureNamed, privateTo, promptField, priceOf: (actor) => {
+    if (optOn("moneyRules")) return money(actor) >= 100 ? moneyChanges(actor, -100, "Blood Bag") : null;
+    const purse = hundredDollars(actor.system?.currency);
+    return purse && Object.fromEntries(Object.entries(purse).map(([key, value]) => [`system.currency.${key}`, value]));
+  } });
+  const bagApi = game.modules.get(MODULE_ID)?.api;
+  if (bagApi) bagApi.bloodBags = bags;
   // RCT moments: reduced from max HP to 0 in one hit; nat 20 after two failed death saves.
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     const hp = foundry.utils.getProperty(changes, "system.attributes.hp.value");
@@ -22535,7 +22537,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   const data = actor.getRollData?.() ?? {};
   if (r.uses && !(damageReactionUses(item) > 0)) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const whole = Math.max(0, Math.floor(Number(lost?.hp) || 0)) + Math.max(0, Math.floor(Number(lost?.temp) || 0));
-  const roll = await new Roll(r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
+  const roll = await new Roll(r.formula === "all" ? String(whole) : r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
   if (!Number.isFinite(roll.total) || stamp!==reactionStamp252(actor) || (stamp && reactionSpent(actor))) return false;
   if (cost && !(await spendCE(actor, cost, r.label ?? item.name))) return false;
   if (r.uses) await item.update({ "system.uses.spent": (Number(item.system.uses?.spent) || 0) + 1 });
@@ -23147,6 +23149,13 @@ async function spendMimicryUse(actor, itemId, message, usedItem) {
     const copy = embedded?.flags?.[MODULE_ID]?.copied;
     if (!copy || !(Number(copy.uses) > 0)) return;
     if (usedItem?.flags?.jjk5e?.copied?.at != null && copy.at !== usedItem.flags.jjk5e.copied.at) return;
+    // Technique Storage: while the spirit is out, each copy has CE modifier more uses. They go first and never come back.
+    const extra = hasFeatureNamed(actor, "Technique Storage") && hasManifestedSpirit(actor) ? ceMod(actor) - (Number(copy.extra) || 0) : 0;
+    if (extra > 0) {
+      await embedded.update({ "flags.jjk5e.copied.extra": (Number(copy.extra) || 0) + 1 });
+      ui.notifications.info(t("Mimicry.Extra", { name: baseName(embedded), n: extra - 1 }));
+      return;
+    }
     const left = Number(copy.uses) - 1;
     if (!(left > 0)) {
       if (typeof message?.update === "function") {
@@ -23840,20 +23849,6 @@ Hooks.on("preCreateActiveEffect",(effect,data)=>{
   if (sources.some(id=>typeof id==="string" && id.endsWith(".ActiveEffect.sPeGpWAiD6mGsa6M")))
     setTechniqueDuration(effect,60,"seconds");
 });
-function payFromBloodBagsV6(actor,update) {
-  if (!update) return false;
-  const key="system.attributes.hp.value", flat=key in update;
-  const hp=actor.system?.attributes?.hp?.value;
-  const next=flat ? update[key] : update.system?.attributes?.hp?.value;
-  const available=actor.getFlag(MODULE_ID,"techTrackers")?.bags?.value;
-  const cost=hp-next;
-  if (![hp,next,available,cost].every(Number.isSafeInteger) || next<0 || cost<=0 || cost>available) return false;
-  // One native actor update, so cancelling never debits the counter separately.
-  if (flat) update[key]=hp;
-  else update.system.attributes.hp.value=hp;
-  update["flags.jjk5e.techTrackers.bags.value"]=available-cost;
-  return true;
-}
 Hooks.on("renderActivityUsageDialog",(app,element)=>{
   const root=element?.querySelector ? element : element?.[0], activity=app.activity??app.document;
   const actor=activity?.actor??activity?.item?.actor;
@@ -26764,7 +26759,7 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });
 // 3.33 to 3.35: teleports after a hit, saves of the user, shared uses, weapon attacks of feats (scripts/jjk5e-feat-wiring.mjs).
 connectFeats({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
-  characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula });
+  characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula, originActor, originItem, hasCentipede: (actor) => hasCursedCentipede(actor) });
 
 // 3.29: pushes, pulls, rerolls and difficult terrain (scripts/jjk5e-table-wiring.mjs).
 connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass });

@@ -1,4 +1,20 @@
 # Changelog
+## 3.34.0 - Bolsas de sangre, Blood Production y Technique Storage
+
+### Bolsas de sangre (Blood Manipulation y Rot)
+- Cada bolsa guarda su sangre, cuándo se llenó, el tiempo fuera de la nevera y si está en una. A los cinco días fuera se estropea y el módulo la retira.
+- Al terminar un descanso largo, el módulo ofrece llenar una: $100 y puntos de golpe hasta tu bonificador de competencia, si te queda sitio.
+- «Ver cada bolsa», en la tabla de la técnica, las enumera y permite refrigerarlas o tirarlas.
+- La sangre que ya tenías se conserva sin fecha. No caduca hasta que elijas contar sus cinco días.
+- **Rot** también paga con bolsas. Antes solo podía Blood Manipulation.
+- **Blood Production** guarda sus 10 PG de sangre y paga antes que las bolsas.
+
+### Otras técnicas
+- **Crimson Rain** derriba si tienes Convergence.
+- **Piercing Blood** se rechaza mientras Wing King Imitation está activo.
+- **Contagious Luck** gasta tu uso de Great Luck.
+- **Technique Storage**: con el espíritu invocado, cada copia tiene tantos usos adicionales como tu modificador de EM.
+
 ## 3.33.0 - Infinity, Light Constructs y rituales
 
 ### Limitless
