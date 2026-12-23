@@ -1013,6 +1013,10 @@
       "useLimits": {
         "Name": "Limitar los usos por turno y ronda",
         "Hint": "En combate, el módulo bloquea las habilidades que las reglas permiten una vez por turno o ronda después de ese uso, antes de que cuesten energía maldita. Desactívalo para llevar la cuenta en la mesa."
+      },
+      "infinityRoll": {
+        "Name": "Tirar Infinity automáticamente",
+        "Hint": "Con Midi-QOL, una Infinity activa tira su d6 contra cada ataque que impacta y cada salvación, y quita a quien la lleva de lo que detiene."
       }
     },
     "Feats": {
@@ -3446,6 +3450,20 @@
       "Bonus": "la acción adicional",
       "Counter": "su contador",
       "Returned": "Deshecho. También se devolvió: {what}."
+    },
+    "Infinity": {
+      "Next": "La próxima tirada de Infinity será un 6.",
+      "Stops": "d6 {roll}, necesita {need}: {name} no toca a quien la lleva.",
+      "Passes": "d6 {roll}, necesita {need}: {name} pasa."
+    },
+    "Ritual": {
+      "Alone": "{who} derrotó a {name} sin ayuda: el ritual está completo.",
+      "Doubt": "{name} cayó en el ritual de {who}. Comprueba quién participó antes de domarlo.",
+      "OwnShikigami": "otro shikigami del invocador le hizo daño",
+      "Dealt": "le hizo daño",
+      "Near": "estuvo a 50 pies o menos",
+      "Tame": "Marcar como domado",
+      "Tamed": "{who} ya puede invocar a {name}."
     }
   }
 }

@@ -1013,6 +1013,10 @@
       "useLimits": {
         "Name": "Limit uses per turn and round",
         "Hint": "In combat, the module blocks abilities that the rules allow once per turn or round after that use, before they cost cursed energy. Turn it off to keep count at the table."
+      },
+      "infinityRoll": {
+        "Name": "Roll Infinity automatically",
+        "Hint": "With Midi-QOL, an active Infinity rolls its d6 against each attack that hits and each saving throw, and removes its bearer from what it stops."
       }
     },
     "Feats": {
@@ -3446,6 +3450,20 @@
       "Bonus": "the bonus action",
       "Counter": "its counter",
       "Returned": "Undone. Also returned: {what}."
+    },
+    "Infinity": {
+      "Next": "The next Infinity roll is a 6.",
+      "Stops": "d6 {roll}, needs {need}: {name} does not touch its bearer.",
+      "Passes": "d6 {roll}, needs {need}: {name} gets through."
+    },
+    "Ritual": {
+      "Alone": "{who} defeated {name} alone: the ritual is complete.",
+      "Doubt": "{name} fell in the ritual of {who}. Check who took part before taming it.",
+      "OwnShikigami": "another shikigami of the summoner hurt it",
+      "Dealt": "hurt it",
+      "Near": "was within 50 ft",
+      "Tame": "Mark as tamed",
+      "Tamed": "{who} can now summon {name}."
     }
   }
 }

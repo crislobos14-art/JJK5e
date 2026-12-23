@@ -606,3 +606,9 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Deshacer no borra daño, efectos ni invocaciones: eso lo revisa el DJ.
 - `REPLACES_ATTACK` reúne las actividades que ocupan un ataque de la acción de ataque.
 - Las líneas de Maximum: Wing King (Rot) no tienen tope de tres, porque el manual permite además cambiar ataques por líneas.
+
+## 3.33.0 · Infinity, Light Constructs y rituales
+- `jjk5e-infinity.mjs` quita objetivos del workflow de Midi-QOL; sin Midi-QOL, Infinity se tira a mano como antes.
+- La actividad de 1 EM de Infinity es mantenimiento en tu turno y un 6 automático fuera de él: es la misma en el manual y así no hace falta otro botón.
+- `jjk5e-feat-wiring.mjs` reúne reglas que solo dependen del resultado de un uso. Se declaran en el objeto por actividad: `hitStep`, `selfSaves`, `maxOutputFail`, `limbFail`, `tempPerFail`, `spendsUse`, `extendEffect`, `weaponStrike`; y en un efecto, `whileEffect` y `drainCE`.
+- El ritual nunca doma solo: el módulo informa y el DJ decide.

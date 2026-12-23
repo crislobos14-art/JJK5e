@@ -264,9 +264,9 @@
    "technique": "Dark and Light",
    "reversal": true,
    "spellFrom": "feat",
-   "automationNotes": "Concentration, 1 minute. Maintain: repeat the save as an action. Absorb (reaction): rolls the vortex dice; reduce the damage by that much (0 nullifies it; a melee weapon below Grade 1 is destroyed). Not automatic: the 10-ft pull on a failed save, and the Limb Removing Effect at Maximum Output.",
+   "automationNotes": "Concentration, 1 minute. Maintaining it repeats the save as an action. A failed save pulls the creature 10 ft, and at Maximum Output the limb table is rolled for each creature within 5 ft that fails. Absorb (reaction) gives back the damage it reduces. The GM destroys a melee weapon below Grade 1.",
    "automation": "partial",
-   "rev": "f72d66218a",
+   "rev": "180b5c3eec",
    "dmgScale": {
     "z0ZuXBlsQJj8QDH1": [
      [
@@ -319,6 +319,16 @@
     "HYyYEzjQxtbFtOSu": {
      "feet": 10,
      "pull": true
+    }
+   },
+   "limbFail": {
+    "z0ZuXBlsQJj8QDH1": {
+     "maximum": true,
+     "within": 5
+    },
+    "HYyYEzjQxtbFtOSu": {
+     "maximum": "z0ZuXBlsQJj8QDH1",
+     "within": 5
     }
    }
   }

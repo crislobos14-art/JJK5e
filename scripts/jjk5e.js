@@ -66,6 +66,8 @@ import { mimicryDC, mimicryUses, mimicryCap, mimicryEligible, mimicryReplacement
 import { connectSheetRules } from "./jjk5e-sheet-wiring.mjs";
 import { connectSaveMargins } from "./jjk5e-save-margins.mjs";
 import { connectFeats } from "./jjk5e-feat-wiring.mjs";
+import { connectInfinity } from "./jjk5e-infinity.mjs";
+import { connectRitual } from "./jjk5e-ritual.mjs";
 
 const DATA_VERSION = "1.25.2";
 const FOLDER_NAME = "JJK 5e V.6";
@@ -10075,6 +10077,7 @@ function registerMidiHooks() {
     if (domainWard(target) || barrierMarkerMeta(target)) return false;
     return !!state && !!target && insideDomain(state, target);
   };
+  connectInfinity({ MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor) });
   // Midi decides each target's hit here (after cover, AC bonuses and reactions).
   Hooks.on("midi-qol.premades.checkHitTarget", (hitCheck) => {
     try {
@@ -15839,6 +15842,8 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.forcedMovement.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "useLimits", { name: "JJK5E.Settings.useLimits.Name",
     hint: "JJK5E.Settings.useLimits.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "infinityRoll", { name: "JJK5E.Settings.infinityRoll.Name",
+    hint: "JJK5E.Settings.infinityRoll.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
     hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false,
     onChange: () => { if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app); } });
@@ -26755,6 +26760,8 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
   } catch (err) { reportError("reverse scale", err); }
 });
 
+// 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
+connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });
 // 3.33 to 3.35: teleports after a hit, saves of the user, shared uses, weapon attacks of feats (scripts/jjk5e-feat-wiring.mjs).
 connectFeats({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
   characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, docClass, promptField, safeFormula });

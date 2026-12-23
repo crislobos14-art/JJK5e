@@ -1,4 +1,20 @@
 # Changelog
+## 3.33.0 - Infinity, Light Constructs y rituales
+
+### Limitless
+- **Infinity** tira su d6 sola contra cada ataque que impacta y cada salvación, y quita a quien la lleva de lo que detiene (con Midi-QOL). Usa 4, 3 o 2 según el nivel, y ventaja al esquivar.
+- Deja pasar los golpes seguros, los ataques cuerpo a cuerpo de Domain Amplification y, antes del nivel 6, el veneno y a los atacantes que no ves. El ajuste «Tirar Infinity automáticamente» lo desactiva.
+- **Spatial Skirmishing** se usa una vez por turno y atrae al objetivo.
+
+### Dark and Light
+- **Hyperspeed** ofrece su teletransporte de 10 pies tras un impacto cuerpo a cuerpo con el Light Construct.
+- **Maximum: Light Speed** pregunta cuántas cosas atravesaste, tira una salvación por cada una y aplica el daño. Con Light Speed Versatility son 10 en vez de 20.
+- Con Maximum Output, Light Speed hace fallar a las criaturas con menos Constitución que tu puntuación de EM, y **Dark Vortex** tira la tabla de extremidades por cada criatura a 5 pies que falla.
+- **Dazzling Glare** aplica la desventaja al ataque.
+
+### Ten Shadows
+- Cuando cae el shikigami de un ritual, el DJ recibe una tarjeta con quién le hizo daño y quién estuvo a 50 pies, y un botón para marcarlo como domado.
+
 ## 3.32.0 - Una operación, un gasto
 
 ### Doble clic y peticiones repetidas

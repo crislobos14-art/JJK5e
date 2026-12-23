@@ -290,9 +290,9 @@
    "forTechniques": [
     "Limitless"
    ],
-   "automationNotes": "Unarmed strike with advantage: the attack adds the Lapse Blue damage (2d8 + 1d8 per CE). Apply the Lapse Blue pull from Lapse Blue on a hit. With Reversal Red, use \"Red on the fist\" for its damage (4d8 at 2 CE, +2d8 per extra CE) and then the STR save, which launches the target the same distance as that Red.",
-   "automation": "partial",
-   "rev": "97aa48d786",
+   "automationNotes": "Once per turn: unarmed strike at advantage that adds the Lapse Blue damage (2d8 + 1d8 per CE) and pulls the target towards you on a hit. With Reversal Red, use \"Red on the fist\" for its damage and then its save, which launches the target like that Red.",
+   "automation": "automated",
+   "rev": "c2400afe14",
    "ceCosts": {
     "uOweOCwhKYX1KgkR": 1,
     "SkirmishRedDmg01": 2
@@ -309,6 +309,12 @@
      "impact": "fall",
      "prone": true,
      "stepsFrom": "SkirmishRedDmg01"
+    },
+    "uOweOCwhKYX1KgkR": {
+     "feet": 5,
+     "perStep": 5,
+     "pull": true,
+     "onHit": true
     }
    }
   }

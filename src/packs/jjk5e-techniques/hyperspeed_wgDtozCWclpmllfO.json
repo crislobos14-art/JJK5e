@@ -134,9 +134,9 @@
    "technique": "Dark and Light",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Radiant resistance is passive. Light Beam (1 CE) rolls the ranged construct attack with advantage. Not automatic: the 10-ft teleport after a melee hit with the construct.",
-   "automation": "partial",
-   "rev": "c2fbd04378",
+   "automationNotes": "Radiant resistance is passive. Light Beam (1 CE) attacks at advantage within 60 ft. After a melee hit with the Light Construct, the module offers a teleport of up to 10 ft to a free space you can see (with Midi-QOL). The extra dice of Light Techniques are paid in their own use dialog.",
+   "automation": "automated",
+   "rev": "1275dd0ab0",
    "attackAdvantage": [
     "IF6ShpMab1LGYOdF"
    ]

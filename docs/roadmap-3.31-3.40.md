@@ -49,3 +49,16 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/operations.test.mjs` (unitario) y `tests/emulator-3-32.test.mjs` (emulador).
 - **Pendiente:** latencia real, GM que se desconecta a mitad de un uso y tokens no vinculados con dos navegadores (`docs/testing/prueba-en-vivo-3-32.md`).
 - **Riesgo:** dos clientes que pagan en el mismo instante todavía pueden coincidir si «Autoridad de EM del DJ» está desactivada; la reserva es por cliente.
+
+## Etapa 3 · 3.33.0 · Ten Shadows, Dark and Light y Limitless
+
+- **Estado:** hecha en Node y en el emulador, con los límites de abajo.
+- **Problemas encontrados:** Infinity no hacía nada contra ataques ni salvaciones; Hyperspeed, Light Speed y Dark Vortex dejaban a mano reglas exactas; Spatial Skirmishing no tenía su límite por turno; el ritual no registraba quién participó.
+- **Comprobado sin cambios:** costes y requisitos de los diez shikigami, dos Divine Dogs y Rabbit Escape como un solo grupo, límite de medio nivel, exclusión de caídos y de Mahoraga y Rabbit Escape en Totality, movimiento de la esfera de Lapse Blue.
+- **Warrior de nivel 8** (dos ataques, Carisma 20, Immense Cursed Energy, Genius, Irradiated Light): el constructo gasta la acción adicional y sus dos ataques comparten una acción.
+- **Archivos:** `scripts/jjk5e-infinity.mjs`, `scripts/jjk5e-ritual.mjs`, `scripts/jjk5e-feat-wiring.mjs`, `scripts/jjk5e-feat-rules.mjs`.
+- **Reglas:** V.6, Limitless y Ten Shadows; Creeps and Curses V.3.1, Dark and Light.
+- **Ambigüedades:** Infinity al esquivar puede cubrir a las criaturas a tu alcance; no se automatiza porque el jugador elige a quién.
+- **Pruebas:** `tests/emulator-3-33.test.mjs`.
+- **A mano:** panel de Defensive Constructs, objetos destruidos, Chimerafication, órdenes a los shikigami.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-33.md`, sobre todo el orden de Infinity con otras reacciones de Midi-QOL.

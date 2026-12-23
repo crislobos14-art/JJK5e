@@ -34,7 +34,7 @@ export const USE_LIMITS = Object.freeze({
   MumDhe0oyfjknxBO: turn({ group: "front" }), EZjfah4mPFVna7fo: turn({ group: "front" }), "3CTgd7Tu4jARbzaT": turn({ group: "front" }),
   PeWX3XacVt63a86H: turn(), MKGFquLGvOrejmKg: turn(), "3BclauINRlQQM2t9": turn(), nSeaBPbKQZk2eVVQ: turn(),
   // 3.32: found by reading every "once per turn" of the manuals again. Wing King Imitation shoots three lines as its one free action.
-  "2cUDqkMm4IqTNfDG": turn(), yeV8F2czuJFM8Ed2: turn(), v9ss24w8aOAbQREB: turn(), "6Y20vzbRskj57gj8": turn(), ahsdDDLy7vI1nanY: turn(), AetherSplitCube1: turn({ target: true }),
+  "2cUDqkMm4IqTNfDG": turn(), yeV8F2czuJFM8Ed2: turn(), v9ss24w8aOAbQREB: turn(), "6Y20vzbRskj57gj8": turn(), ahsdDDLy7vI1nanY: turn(), AetherSplitCube1: turn({ target: true }), uOweOCwhKYX1KgkR: turn(),
   VUfvQg06LTflb0f5: turn({ n: 3 }),
   piercer: turn()
 });

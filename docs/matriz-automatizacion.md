@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 360 | 0 | 141 | 1 | 3 | 0 | 81 | 71 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 186 | 0 | 175 | 2 | 34 | 0 | 0 | 47 % automatizado, 91 % con ayuda |
+| Técnicas innatas | 586 | 361 | 0 | 140 | 1 | 3 | 0 | 81 | 71 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 188 | 0 | 173 | 2 | 34 | 0 | 0 | 47 % automatizado, 91 % con ayuda |
 | Rasgos de clase | 142 | 100 | 0 | 19 | 0 | 4 | 0 | 19 | 81 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -50,7 +50,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Cursed Speech | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Spirit Manipulation | 6 | 14 | 3 | 3 | 0 | 0 | 1 | 1 | 1 |
 | Cursed Transmutation | 6 | 18 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
-| Dark and Light | 8 | 19 | 3 | 5 | 0 | 0 | 3 | 1 | 1 |
+| Dark and Light | 8 | 19 | 4 | 4 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 15 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Disaster Flames | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
@@ -133,7 +133,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Maximum: Prized Creation (manual).
 - **Cursed Spirit Manipulation**: Curse Infused Spirits (parcial), Domain Expansion: Womb Profusion (parcial), Maximum: Uzumaki (parcial).
 - **Cursed Transmutation**: Cursed Immutation (parcial).
-- **Dark and Light**: Dark Vortex (Reversal) (parcial), Hyperspeed (parcial), Light Constructs (parcial), Light Techniques (parcial), Maximum: Light Speed (parcial).
+- **Dark and Light**: Dark Vortex (Reversal) (parcial), Light Constructs (parcial), Light Techniques (parcial), Maximum: Light Speed (parcial).
 - **Dark Claw**: Claws Modifications (parcial), Ultimate Claws (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).

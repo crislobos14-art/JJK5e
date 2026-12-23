@@ -47,7 +47,8 @@ export function connectFeats(d) {
   const wants = (activity) => ["limbFail", "tempPerFail"].some((key) => flagOf(activity, key) !== undefined);
   async function savesDone(activity, results) {
     const user = actorOf(activity), failed = results.filter((r) => r.failed).map((r) => r.token), limb = flagOf(activity, "limbFail"), temp = Number(flagOf(activity, "tempPerFail")) || 0;
-    if (limb && (!limb.maximum || atMaximum(activity))) for (const token of failed) {
+    const maximum = !limb?.maximum || (typeof limb.maximum === "string" ? MAXED.has(`${originalOf(activity).item?.uuid}.Activity.${limb.maximum}`) : atMaximum(activity));
+    if (limb && maximum) for (const token of failed) {
       const near = !limb.within || tokenDistance(actorToken(user), token.object ?? token) / (/^m/i.test(token.parent?.grid?.units ?? "") ? 0.3048 : 1) <= limb.within;
       if (near) await rollLimb(token.actor, { limitToLimbs: true });
     }
