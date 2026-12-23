@@ -2,7 +2,7 @@
  "_id": "JDW5PcdaLqAjDBwG",
  "name": "Fang of Orochi",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+ "img": "modules/jjk5e/icons/tokens/fang-of-orochi.svg",
  "system": {
   "abilities": {
    "str": {
@@ -390,7 +390,7 @@
   "width": 0.5,
   "height": 0.5,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/eight-heads.svg"
+   "src": "modules/jjk5e/icons/tokens/fang-of-orochi.svg"
   },
   "displayName": 20,
   "displayBars": 20,

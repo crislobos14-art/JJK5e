@@ -14,7 +14,7 @@
    "description": "<p><strong>Heavenly Restriction</strong> — 0 CE: no cursed energy; relies on physical prowess.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     1,
@@ -30,7 +30,7 @@
    "description": "<p><strong>Normal Person</strong> — ½ CE: barely detectable; unaware of curses.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     2,
@@ -46,7 +46,7 @@
    "description": "<p><strong>Normal Person (Despair)</strong> — 1 CE: a temporary surge from intense emotion.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     3,
@@ -62,7 +62,7 @@
    "description": "<p><strong>Grade 4</strong> — [[/r 1d5]] CE (1–5)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     4,
@@ -78,7 +78,7 @@
    "description": "<p><strong>Grade 3</strong> — [[/r 1d10 + 5]] CE (6–15)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     5,
@@ -94,7 +94,7 @@
    "description": "<p><strong>Grade 2</strong> — [[/r 1d15 + 15]] CE (16–30)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     6,
@@ -110,7 +110,7 @@
    "description": "<p><strong>Grade 1</strong> — [[/r 1d20 + 30]] CE (31–50)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     7,
@@ -126,7 +126,7 @@
    "description": "<p><strong>Special Grade</strong> — 50+ CE</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     8,

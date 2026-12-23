@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#e9ebee" stroke="#7e8692" stroke-width="4"/><circle cx="32" cy="32" r="21" fill="none" stroke="#7e8692" stroke-width="1.5" opacity=".55"/><path d="M23.8 20.2 L32.0 31.4 L40.2 20.2 M32.0 31.4 V43.8 M25.5 34.4 H38.5 M25.5 38.5 H38.5" fill="none" stroke="#7e8692" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- JJK 5e currency, original drawing. -->
+<circle cx="32" cy="32" r="28.5" fill="#efe6d6"/><path d="M32 3.5A28.5 28.5 0 0 1 32 60.5Z" fill="#b9ab96"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="#121015" stroke-width="3.5"/><circle cx="32" cy="32" r="22.5" fill="none" stroke="#121015" stroke-width="1.5" stroke-opacity=".5"/><path d="M22.4 18.8L32 30.8L41.6 18.8M32 30.8V45.2M24.2 34.6H39.8M24.2 39.7H39.8" fill="none" stroke="#121015" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,7 +1,7 @@
 {
  "name": "Transfigured Creature (base)",
  "type": "npc",
- "img": "modules/jjk5e/icons/items/transfigured-creature-base.svg",
+ "img": "modules/jjk5e/icons/tokens/transfigured-creature.svg",
  "folder": null,
  "system": {
   "abilities": {
@@ -66,7 +66,7 @@
   {
    "name": "Transfigured Strike",
    "type": "weapon",
-   "img": "icons/skills/melee/unarmed-punch-fist.webp",
+   "img": "modules/jjk5e/icons/items/transfigured-strike.svg",
    "system": {
     "type": {
      "value": "natural",
@@ -133,7 +133,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/items/transfigured-creature-base.svg"
+   "src": "modules/jjk5e/icons/tokens/transfigured-creature.svg"
   },
   "displayName": 20,
   "displayBars": 20,

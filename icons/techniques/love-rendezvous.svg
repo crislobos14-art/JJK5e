@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="love rendezvous">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-heart-pulse (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(48,70%,58%)"/><stop offset="68%" stop-color="hsl(48,70%,22%)"/>
-<stop offset="100%" stop-color="hsl(48,70%,10%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(48,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(48,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="19.8" y1="38.5" x2="16.4" y2="36.5"/><line x1="38.5" y1="19.8" x2="36.5" y2="16.4"/><line x1="64.0" y1="13.0" x2="64.0" y2="9.0"/><line x1="89.5" y1="19.8" x2="91.5" y2="16.4"/><line x1="108.2" y1="38.5" x2="111.6" y2="36.5"/><line x1="115.0" y1="64.0" x2="119.0" y2="64.0"/><line x1="108.2" y1="89.5" x2="111.6" y2="91.5"/><line x1="89.5" y1="108.2" x2="91.5" y2="111.6"/><line x1="64.0" y1="115.0" x2="64.0" y2="119.0"/><line x1="38.5" y1="108.2" x2="36.5" y2="111.6"/><line x1="19.8" y1="89.5" x2="16.4" y2="91.5"/><line x1="13.0" y1="64.0" x2="9.0" y2="64.0"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(48,45%,88%)" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>
-<g transform="translate(33.00 33.00) scale(0.12109)" fill="hsl(48,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="41.3" paint-order="stroke">
-<path d="M256 107.9L241 87.1C216 52.5 175.9 32 133.1 32 59.6 32 0 91.6 0 165.1l0 2.6c0 23.6 6.2 48 16.6 72.3l106 0c3.2 0 6.1-1.9 7.4-4.9l31.8-76.3c3.7-8.8 12.3-14.6 21.8-14.8s18.3 5.4 22.2 14.1l51.3 113.9 41.4-82.8c4.1-8.1 12.4-13.3 21.5-13.3s17.4 5.1 21.5 13.3l23.2 46.3c1.4 2.7 4.1 4.4 7.2 4.4l123.6 0c10.5-24.3 16.6-48.7 16.6-72.3l0-2.6C512 91.6 452.4 32 378.9 32 336.2 32 296 52.5 271 87.1l-15 20.7zM469.6 288l-97.8 0c-21.2 0-40.6-12-50.1-31l-1.7-3.4-42.5 85.1c-4.1 8.3-12.7 13.5-22 13.3s-17.6-5.7-21.4-14.1l-49.3-109.5-10.5 25.2c-8.7 20.9-29.1 34.5-51.7 34.5l-80.2 0c47.2 73.8 123 141.7 170.4 177.9 12.4 9.4 27.6 14.1 43.1 14.1s30.8-4.6 43.1-14.1C346.6 429.7 422.4 361.8 469.6 288z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="love rendezvous">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(48,70%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(48,70%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 132) rotate(0) scale(0.96) translate(-128 -128)"><path d="M128 226Q30 156 30 92Q34 42 80 40Q114 42 128 76Q142 42 176 40Q222 42 226 92Q226 156 128 226Z" fill="hsl(48,70%,62%)"/></g><path d="M128 48L134.4 71.6L158 78L134.4 84.4L128 108L121.6 84.4L98 78L121.6 71.6Z" fill="#efe6d6"/><path d="M128 169L133.7 188.3L153 194L133.7 199.7L128 219L122.3 199.7L103 194L122.3 188.3Z" fill="#efe6d6"/><path d="M78 93L83.7 112.3L103 118L83.7 123.7L78 143L72.3 123.7L53 118L72.3 112.3Z" fill="#efe6d6"/><path d="M178 93L183.7 112.3L203 118L183.7 123.7L178 143L172.3 123.7L153 118L172.3 112.3Z" fill="#efe6d6"/><path d="M152 133L156.2 145.8L169 150L156.2 154.2L152 167L147.8 154.2L135 150L147.8 145.8Z" fill="#efe6d6"/></g>
+</svg>

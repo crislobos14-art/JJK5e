@@ -88,6 +88,41 @@
      }
     ],
     "useConditionText": "false"
+   },
+   "cZqvxeBinbpn6jWx": {
+    "_id": "cZqvxeBinbpn6jWx",
+    "type": "utility",
+    "name": "Strengthen the next Fate (1 CE per step)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "20"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -127,14 +162,19 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "LBVlO7eNrfULztpx": 2
+    "LBVlO7eNrfULztpx": 2,
+    "cZqvxeBinbpn6jWx": 1
    },
    "technique": "Fate",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "+1 minute per extra CE on Fates (1 hour, +1 hour per CE at 11th): edit the Fate duration.",
-   "automation": "partial",
-   "rev": "aaf76de02f"
+   "automationNotes": "Use Strengthen the next Fate before binding: each CE adds 1 minute to the next Fates. From 11th, Fates last 1 hour and each CE adds 1 hour more.",
+   "automation": "automated",
+   "rev": "67ace80cbb",
+   "ceSteps": {
+    "cZqvxeBinbpn6jWx": 1
+   },
+   "fateExtend": "cZqvxeBinbpn6jWx"
   }
  },
  "effects": [

@@ -2,7 +2,7 @@
  "_id": "JjkClashReact01a",
  "name": "Clash",
  "type": "feat",
- "img": "icons/skills/melee/swords-parry-block-yellow.webp",
+ "img": "modules/jjk5e/icons/items/clash.svg",
  "folder": null,
  "system": {
   "description": {
@@ -83,7 +83,7 @@
    "clash": true,
    "automation": "automated",
    "automationNotes": "Offered after you take damage: roll a melee weapon's damage, recover that much of the hit and return the excess of an attack to the attacker within the weapon's reach. Psychic damage only with a feature that deals psychic damage.",
-   "rev": "949c3c3db1"
+   "rev": "4f7549f130"
   }
  },
  "_key": "!items!JjkClashReact01a"

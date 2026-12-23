@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="drink of pugilism">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-wine-bottle (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(150,50%,45%)"/><stop offset="68%" stop-color="hsl(150,50%,17%)"/>
-<stop offset="100%" stop-color="hsl(150,50%,8%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(150,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(150,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="64.0" y1="115.0" x2="64.0" y2="119.0"/><line x1="38.5" y1="108.2" x2="36.5" y2="111.6"/><line x1="19.8" y1="89.5" x2="16.4" y2="91.5"/><line x1="13.0" y1="64.0" x2="9.0" y2="64.0"/><line x1="19.8" y1="38.5" x2="16.4" y2="36.5"/><line x1="38.5" y1="19.8" x2="36.5" y2="16.4"/><line x1="64.0" y1="13.0" x2="64.0" y2="9.0"/><line x1="89.5" y1="19.8" x2="91.5" y2="16.4"/><line x1="108.2" y1="38.5" x2="111.6" y2="36.5"/><line x1="115.0" y1="64.0" x2="119.0" y2="64.0"/><line x1="108.2" y1="89.5" x2="111.6" y2="91.5"/><line x1="89.5" y1="108.2" x2="91.5" y2="111.6"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(150,45%,88%)" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>
-<g transform="translate(44.63 33.00) scale(0.12109)" fill="hsl(150,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="41.3" paint-order="stroke">
-<path d="M80-32c0-17.7 14.3-32 32-32l96 0c17.7 0 32 14.3 32 32 0 11.8-6.4 22.2-16 27.7l0 145.6c56.5 24.7 96 81.1 96 146.7l0 224c0 35.3-28.7 64-64 64L64 576c-35.3 0-64-28.7-64-64L0 288c0-65.6 39.5-122 96-146.7L96-4.3C86.4-9.8 80-20.2 80-32zM96 288c-17.7 0-32 14.3-32 32l0 128c0 17.7 14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-128c0-17.7-14.3-32-32-32L96 288z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="drink of pugilism">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(150,50%,58%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(150,50%,58%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><rect x="108" y="8" width="40" height="34" rx="5" fill="hsl(150,50%,58%)"/><path d="M112 40H144V86Q180 104 180 140V228Q180 242 166 242H90Q76 242 76 228V140Q76 104 112 86Z" fill="#3a3340"/><rect x="76" y="142" width="104" height="64" rx="3" fill="#efe6d6"/><g transform="translate(128 174) rotate(0) scale(0.24) translate(-128 -128)"><rect x="82" y="176" width="92" height="62" rx="8" fill="#3a3340"/><rect x="76" y="178" width="104" height="18" rx="5" fill="hsl(150,50%,58%)"/><path d="M52 92Q52 66 76 66H184Q206 66 206 92V146Q204 184 170 186H88Q54 184 52 146Z" fill="#efe6d6"/><path d="M91 68V114M129 66V114M167 68V114" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="118" width="106" height="34" rx="16" fill="#b9ab96"/><path d="M136 128L144 142" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>

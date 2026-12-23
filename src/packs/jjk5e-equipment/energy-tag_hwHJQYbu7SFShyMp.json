@@ -2,7 +2,7 @@
  "_id": "hwHJQYbu7SFShyMp",
  "name": "Energy Tag",
  "type": "consumable",
- "img": "icons/sundries/scrolls/scroll-runed-brown-purple.webp",
+ "img": "modules/jjk5e/icons/items/energy-tag.svg",
  "folder": "5TkjeIlCFmk1GLJi",
  "system": {
   "description": {
@@ -77,7 +77,7 @@
    "ceRegain": {
     "LG1vw2xLYE5A8OJx": 3
    },
-   "rev": "fa59a720bc",
+   "rev": "3d10c6b696",
    "automation": "automated"
   }
  },

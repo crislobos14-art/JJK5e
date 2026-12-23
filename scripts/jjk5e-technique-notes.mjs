@@ -801,6 +801,18 @@ export const NOTES_ES = Object.freeze({
   "24ea3d98": "Cuando un personaje la recibe, elige una de sus armas: se vuelve mágica con un bonificador de 3.",
   "b8bd4632": "Úsala antes de la salvación. Sin DAE, quita el efecto después de la tirada.",
   "63f2d230": "Úsala antes de la prueba. Sin DAE, quita el efecto después de la tirada. Cómo reaccionan las maldiciones sin inteligencia y el aviso de una muerte dependen del DJ.",
+  "72c1ed55": "Une tus enjambres a 5 pies unos de otros (primero el que tengas seleccionado): puntos de golpe y dados de daño combinados, un tamaño más por enjambre adicional. Los demás quedan ocultos en la escena y cuentan para tu máximo.",
+  "cacaddca": "Usa Reforzar el próximo Fate antes de vincular: cada EM suma 1 minuto a los próximos Fates. Desde nivel 11, los Fates duran 1 hora y cada EM suma 1 hora más.",
+  "8485f828": "Marcas por estrella = mod. de EM (2× desde nivel 11). El dado de la colisión sigue el tamaño de la criatura seleccionada. Sube la escala +1 por cada 10 pies extra. La mesa vigila el orden de las estrellas.",
+  "07de43bc": "Quita el daño continuo que el objetivo ya tiene y da puntos de golpe temporales durante 1 hora. No detiene efectos nuevos.",
+  "6d618e20": "+1 al rango de crítico. Cada rasgo de Ratio (Critical Focus, Ratio, Collapse, Improved Ratio) suma un dado de daño crítico extra a todos los ataques.",
+  "4579b0a0": "Selecciona al humanoide muerto al usar Seance, o escribe su CD: la salvación de Soul Information la usa hasta tu próximo descanso largo. La mesa copia los rasgos, puntuaciones y técnica del cuerpo.",
+  "1eab786e": "Elige el arma, armadura o escudo al usarla. Un arma gana +2 al ataque y su dado de daño sube un grado (dos desde nivel 6, tres desde nivel 11: d4 < d6 < d8 < d10 < 2d6 < 2d8); una armadura gana +1 CA. Dura 1 hora por EM.",
+  "2c5e679a": "El +1 al ataque y al daño por EM gastada va con la herramienta imbuida (Guided Control). La guardia usa valores medianos (+3 CA, reducción 2d6): ajústalos con la tabla de tamaños del panel de técnica (Tool Mastery suma +1 CA y un dado de reducción).",
+  "ac1cc7f6": "Selecciona a la criatura muerta y elige qué robar de su ficha: se añade a la tuya durante 1 hora (24 horas desde nivel 6) y se quita al terminar. Los límites por modificador de EM se comprueban. Los cambios del cuerpo y el tipo de criatura se describen en la mesa; una habilidad que no esté en la ficha se puede tomar a mano.",
+  "730b4313": "Elige una de las habilidades que robaste antes: vuelve durante 1 hora y se quita al terminar.",
+  "c4cc96bb": "La pierna son puntos de golpe temporales: lo que quede desaparece al inicio de tu próximo turno. Su CA es tu CD de salvación de EM.",
+  "b5a92807": "Automático: los dados de daño de técnica suben un grado, el modificador de EM de quien la lanza se suma al daño de técnica y, al terminar el minuto completo, Extinguishment durante 1 minuto con el máximo de EM reducido hasta un descanso largo. La mesa vigila que no recupere energía maldita hasta el final de su próximo turno.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

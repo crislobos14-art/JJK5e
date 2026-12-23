@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="stone puppet">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#7d9464" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#7d9464"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M66 40L112 22L176 30L212 74L206 150L214 214L150 236L60 226L42 160L48 86Z" fill="#efe6d6"/><path d="M176 30L212 74L206 150L214 214L150 236L170 160L160 80Z" fill="#b9ab96"/><path d="M66 108L116 114L112 138L72 134ZM140 114L190 106L186 134L144 138Z" fill="#121015"/><circle cx="94" cy="124" r="6" fill="#7d9464"/><circle cx="163" cy="123" r="6" fill="#7d9464"/><path d="M84 176H172V198H84Z" fill="#121015"/><path d="M106 176V198M128 176V198M150 176V198" fill="none" stroke="#efe6d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 24L104 52L122 70L112 92M206 150L184 156L190 172M50 176L68 166" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 226Q48 204 62 192Q70 206 86 204Q92 218 110 232Z" fill="#7d9464"/><path d="M176 30Q190 24 204 62Q186 66 176 52Z" fill="#7d9464"/></g>
+</svg>

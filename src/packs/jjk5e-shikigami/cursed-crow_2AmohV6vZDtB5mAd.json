@@ -2,7 +2,7 @@
  "_id": "2AmohV6vZDtB5mAd",
  "name": "Cursed Crow",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/black-bird-manipulation.svg",
+ "img": "modules/jjk5e/icons/tokens/cursed-crow.svg",
  "system": {
   "abilities": {
    "str": {
@@ -284,7 +284,7 @@
   "width": 0.5,
   "height": 0.5,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/black-bird-manipulation.svg"
+   "src": "modules/jjk5e/icons/tokens/cursed-crow.svg"
   },
   "displayName": 20,
   "displayBars": 20,

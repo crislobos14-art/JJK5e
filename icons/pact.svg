@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="pact">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-scale-balanced (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(50,80%,45%)"/><stop offset="68%" stop-color="hsl(50,80%,17%)"/>
-<stop offset="100%" stop-color="hsl(50,80%,8%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(50,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(50,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="108.2" y1="89.5" x2="111.6" y2="91.5"/><line x1="89.5" y1="108.2" x2="91.5" y2="111.6"/><line x1="64.0" y1="115.0" x2="64.0" y2="119.0"/><line x1="38.5" y1="108.2" x2="36.5" y2="111.6"/><line x1="19.8" y1="89.5" x2="16.4" y2="91.5"/><line x1="13.0" y1="64.0" x2="9.0" y2="64.0"/><line x1="19.8" y1="38.5" x2="16.4" y2="36.5"/><line x1="38.5" y1="19.8" x2="36.5" y2="16.4"/><line x1="64.0" y1="13.0" x2="64.0" y2="9.0"/><line x1="89.5" y1="19.8" x2="91.5" y2="16.4"/><line x1="108.2" y1="38.5" x2="111.6" y2="36.5"/><line x1="115.0" y1="64.0" x2="119.0" y2="64.0"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(50,45%,88%)" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>
-<g transform="translate(33.00 39.20) scale(0.09688)" fill="hsl(50,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="51.6" paint-order="stroke">
-<path d="M384 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L398.4 96c-5.2 25.8-22.9 47.1-46.4 57.3l0 294.7 160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-384 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l160 0 0-294.7c-23.5-10.3-41.2-31.6-46.4-57.3L128 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l128 0c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288L584.4 320 512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9zM126.8 195.8L54.4 320 199.3 320 126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9S11.7 382 .9 337.1z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="pact">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(50,72%,58%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(50,72%,58%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 28V214" fill="none" stroke="#121015" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 28V214" fill="none" stroke="#d4af37" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 62H216" fill="none" stroke="#121015" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 62H216" fill="none" stroke="#d4af37" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M44 64L18 146M44 64L74 146" fill="none" stroke="#efe6d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 146H82Q76 186 46 186Q16 186 10 146Z" fill="hsl(50,72%,58%)"/></g><g transform="translate(256 0) scale(-1 1)"><path d="M44 64L18 146M44 64L74 146" fill="none" stroke="#efe6d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 146H82Q76 186 46 186Q16 186 10 146Z" fill="hsl(50,72%,58%)"/></g><rect x="80" y="210" width="96" height="23" rx="5" fill="#d4af37"/><circle cx="128" cy="26" r="15" fill="#d4af37"/></g>
+</svg>

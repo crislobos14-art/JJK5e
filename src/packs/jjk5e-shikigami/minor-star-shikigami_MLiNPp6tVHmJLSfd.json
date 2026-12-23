@@ -2,7 +2,7 @@
  "_id": "MLiNPp6tVHmJLSfd",
  "name": "Minor Star Shikigami",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/star-dictator.svg",
+ "img": "modules/jjk5e/icons/tokens/minor-star.svg",
  "system": {
   "abilities": {
    "str": {
@@ -409,7 +409,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/star-dictator.svg"
+   "src": "modules/jjk5e/icons/tokens/minor-star.svg"
   },
   "displayName": 20,
   "displayBars": 20,

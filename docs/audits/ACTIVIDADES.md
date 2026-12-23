@@ -43,7 +43,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Explosive Flesh | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 9 | burst | 9bb6b0ee883b |
 | Fa Jin | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | burst | 7204cd349653 |
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
-| Fate | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | sigil | 1dcbc89103d7 |
+| Fate | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 2 | sigil | 4801f6ffdac9 |
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 98b5c8e3c59a |
 | Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 52d76e635a2d |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 8413e5a62cc1 |
@@ -54,14 +54,14 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 0f1cbd8fa889 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 771fad9863c5 |
 | Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | 2b5bc71bb365 |
-| Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | a2298947e6ad |
+| Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | 15a05d591479 |
 | Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | a0e1584b55ec |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 1f68506e48b1 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 2 | 1 | drops | 28e53515fdd5 |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | ccf952740046 |
 | New Shadow Style | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | slash | 6bc32a71d0f0 |
 | Pachinko Fever | 3 | 15 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 1 | stars | ec07eebc21e5 |
-| Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | cca59ec75b94 |
+| Pain Killer | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 9717fd3868f3 |
 | Paralyzing Gaze | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 4 | ring | 77d49006d8b7 |
 | Prayer Song | 4 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | ring | 94de4e701f30 |
 | Projection Sorcery | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | frames | 8233c87e07e4 |
@@ -72,7 +72,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | f235662a0ba2 |
 | Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | 0e71e6e38a85 |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 41fdfcfaab3d |
-| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | eac25f122632 |
+| Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 1fbeae73cdd1 |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 57c19c40534c |
 | Shrine | 5 | 8 | 1 | 1 | 0 | 0 | 0 | 6 | 0 | 2 | slash | 466fa2ab7be7 |
 | Sky Manipulation | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 1 | wave | 8e85d0f32e11 |
@@ -84,8 +84,8 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | aec25035b65c |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | f36a29d22e59 |
 | Ten Shadows | 6 | 25 | 0 | 1 | 0 | 0 | 0 | 24 | 14 | 0 | smoke | d7ef360ba249 |
-| Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 091c489d34c8 |
+| Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 9a8f396ec616 |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | d5d889390c95 |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 32045511bf24 |
 | Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | 8657a90d8a86 |
-| Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | 0402bded1e2a |
+| Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | 74ef11a1b7a7 |

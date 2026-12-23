@@ -2,7 +2,7 @@
  "_id": "6SiXz9VB3w9vhNSP",
  "name": "Yamata no Orochi Incarnate",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/eight-heads.svg",
+ "img": "modules/jjk5e/icons/tokens/yamata-no-orochi.svg",
  "system": {
   "abilities": {
    "str": {
@@ -1567,7 +1567,7 @@
   "width": 3,
   "height": 3,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/eight-heads.svg"
+   "src": "modules/jjk5e/icons/tokens/yamata-no-orochi.svg"
   },
   "displayName": 20,
   "displayBars": 20,

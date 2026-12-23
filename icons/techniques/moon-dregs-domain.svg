@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moon dregs domain">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-moon (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(48,70%,58%)"/><stop offset="68%" stop-color="hsl(48,70%,22%)"/>
-<stop offset="100%" stop-color="hsl(48,70%,10%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(48,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(48,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="115.0" y1="64.0" x2="119.0" y2="64.0"/><line x1="108.2" y1="89.5" x2="111.6" y2="91.5"/><line x1="89.5" y1="108.2" x2="91.5" y2="111.6"/><line x1="64.0" y1="115.0" x2="64.0" y2="119.0"/><line x1="38.5" y1="108.2" x2="36.5" y2="111.6"/><line x1="19.8" y1="89.5" x2="16.4" y2="91.5"/><line x1="13.0" y1="64.0" x2="9.0" y2="64.0"/><line x1="19.8" y1="38.5" x2="16.4" y2="36.5"/><line x1="38.5" y1="19.8" x2="36.5" y2="16.4"/><line x1="64.0" y1="13.0" x2="64.0" y2="9.0"/><line x1="89.5" y1="19.8" x2="91.5" y2="16.4"/><line x1="108.2" y1="38.5" x2="111.6" y2="36.5"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(48,45%,88%)" stroke-opacity=".85" stroke-width="3" />
-<circle cx="64" cy="64" r="40" fill="none" stroke="hsl(48,45%,88%)" stroke-opacity=".5" stroke-width="1.2"/>
-<g transform="translate(39.00 39.00) scale(0.09766)" fill="hsl(48,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="51.2" paint-order="stroke">
-<path d="M256 0C114.6 0 0 114.6 0 256S114.6 512 256 512c68.8 0 131.3-27.2 177.3-71.4 7.3-7 9.4-17.9 5.3-27.1s-13.7-14.9-23.8-14.1c-4.9 .4-9.8 .6-14.8 .6-101.6 0-184-82.4-184-184 0-72.1 41.5-134.6 102.1-164.8 9.1-4.5 14.3-14.3 13.1-24.4S322.6 8.5 312.7 6.3C294.4 2.2 275.4 0 256 0z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="moon dregs domain">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="118" fill="hsl(48,70%,62%)"/><circle cx="128" cy="128" r="109" fill="#121015"/><circle cx="128" cy="128" r="100" fill="hsl(48,70%,62%)"/><circle cx="128" cy="128" r="94" fill="#121015"/><circle cx="128" cy="128" r="94" fill="hsl(48,70%,62%)" fill-opacity="0.38"/>
+<g fill="#efe6d6" stroke="#121015" stroke-width="3"><g transform="rotate(0 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(45 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(90 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(135 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(180 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(225 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(270 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(315 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g></g>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(0.76) translate(-128 -128)"><path d="M148 14Q54 24 42 122Q42 222 142 242Q200 242 226 196Q130 198 116 122Q108 62 148 14Z" fill="#efe6d6"/><circle cx="84" cy="122" r="13" fill="#b9ab96"/><circle cx="112" cy="188" r="10" fill="#b9ab96"/><circle cx="78" cy="168" r="7" fill="#b9ab96"/><path d="M188 40L195.8 66.2L222 74L195.8 81.8L188 108L180.2 81.8L154 74L180.2 66.2Z" fill="hsl(48,70%,62%)"/><path d="M216 109L220.2 121.8L233 126L220.2 130.2L216 143L211.8 130.2L199 126L211.8 121.8Z" fill="hsl(48,70%,62%)"/></g></g>
+</svg>

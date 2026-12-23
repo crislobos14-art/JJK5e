@@ -3286,6 +3286,45 @@
       "NoWeapon": "No hay un arma adecuada en la ficha. Añádela y arrastra el objeto otra vez.",
       "PickWeapon": "Elige el arma.",
       "WeaponReady": "{name} está lista."
+    },
+    "Tech": {
+      "ImbuedTool": "Herramienta imbuida",
+      "AC": "Clase de Armadura",
+      "SeanceKnown": "CD de la salvación del alma de {name}: 8 + competencia + Carisma.",
+      "SeanceAsk": "CD de la salvación contra el humanoide muerto: 8 + su competencia + su modificador de Carisma.",
+      "SwarmNear": "Necesitas dos o más de tus enjambres a 5 pies unos de otros.",
+      "SwarmMerged": "{n} enjambres se unen en un Vermin Swarm con {hp} puntos de golpe.",
+      "Devour": "Devorar",
+      "Regurgitate": "Regurgitar",
+      "DevourHeld": "Activas: {n}, modificador de EM: {max}",
+      "DevourPast": "Robadas antes",
+      "DevourNoPast": "No hay ninguna habilidad robada antes que no esté ya activa.",
+      "DevourTarget": "Selecciona un espíritu maldito, shikigami o cadáver maldito con 0 puntos de golpe.",
+      "DevourManual": "Otra habilidad, copiada a mano de su ficha",
+      "DevourManualName": "Habilidad devorada",
+      "DevourLimit": {
+        "corpse": "Ya tienes de este cadáver tantas habilidades como tu modificador de EM.",
+        "total": "Ya tienes activas tantas habilidades robadas como tu modificador de EM.",
+        "creatures": "Ya tienes habilidades de tantas criaturas como tu modificador de EM + 2."
+      },
+      "Group": {
+        "feature": "Rasgos",
+        "attack": "Ataques",
+        "movement": "Movimiento",
+        "sense": "Sentidos",
+        "resistance": "Resistencias",
+        "immunity": "Inmunidades",
+        "condition": "Inmunidad a estados",
+        "statistic": "Clase de Armadura y características"
+      },
+      "Move": {
+        "walk": "Caminar",
+        "fly": "Volar",
+        "swim": "Nadar",
+        "climb": "Trepar",
+        "burrow": "Excavar"
+      },
+      "IgnitionAfter": "La ignición duró el minuto completo: técnica extinguida durante 1 minuto, sin recuperar energía maldita hasta el final de su próximo turno y máximo reducido hasta un descanso largo."
     }
   }
 }

@@ -2,7 +2,7 @@
  "_id": "DjUa6BNVrfgfyeBf",
  "name": "Iron Puppet",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+ "img": "modules/jjk5e/icons/tokens/iron-puppet.svg",
  "system": {
   "abilities": {
    "str": {
@@ -1333,7 +1333,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/puppet-manipulation.svg"
+   "src": "modules/jjk5e/icons/tokens/iron-puppet.svg"
   },
   "displayName": 20,
   "displayBars": 20,

@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="blazing courage">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-fire-flame-curved (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(18,85%,45%)"/><stop offset="68%" stop-color="hsl(18,85%,17%)"/>
-<stop offset="100%" stop-color="hsl(18,85%,8%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(18,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(18,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="89.5" y1="108.2" x2="91.5" y2="111.6"/><line x1="64.0" y1="115.0" x2="64.0" y2="119.0"/><line x1="38.5" y1="108.2" x2="36.5" y2="111.6"/><line x1="19.8" y1="89.5" x2="16.4" y2="91.5"/><line x1="13.0" y1="64.0" x2="9.0" y2="64.0"/><line x1="19.8" y1="38.5" x2="16.4" y2="36.5"/><line x1="38.5" y1="19.8" x2="36.5" y2="16.4"/><line x1="64.0" y1="13.0" x2="64.0" y2="9.0"/><line x1="89.5" y1="19.8" x2="91.5" y2="16.4"/><line x1="108.2" y1="38.5" x2="111.6" y2="36.5"/><line x1="115.0" y1="64.0" x2="119.0" y2="64.0"/><line x1="108.2" y1="89.5" x2="111.6" y2="91.5"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(18,45%,88%)" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>
-<g transform="translate(40.75 33.00) scale(0.12109)" fill="hsl(18,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="41.3" paint-order="stroke">
-<path d="M153.6 29.9l16-21.3C173.6 3.2 180 0 186.7 0 198.4 0 208 9.6 208 21.3l0 22.1c0 13.1 5.4 25.7 14.9 34.7L307.6 159C356.4 205.6 384 270.2 384 337.7 384 434 306 512 209.7 512L192 512C86 512 0 426 0 320l0-3.8c0-48.8 19.4-95.6 53.9-130.1l3.5-3.5c4.2-4.2 10-6.6 16-6.6 12.5 0 22.6 10.1 22.6 22.6L96 288c0 35.3 28.7 64 64 64s64-28.7 64-64l0-3.9c0-18-7.2-35.3-19.9-48l-38.6-38.6c-24-24-37.5-56.7-37.5-90.7 0-27.7 9-54.8 25.6-76.9z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="blazing courage">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(18,72%,58%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(18,72%,58%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(1) translate(-128 -128)"><path d="M134 12Q142 58 178 92Q212 128 198 176Q182 234 128 238Q72 236 58 184Q48 142 78 112Q86 134 98 138Q88 70 134 12Z" fill="hsl(18,72%,58%)"/><path d="M132 100Q136 128 156 148Q172 168 162 194Q152 222 128 224Q100 222 92 194Q88 172 104 158Q112 170 120 168Q112 134 132 100Z" fill="#efe6d6"/></g><g transform="translate(128 178) rotate(0) scale(0.36) translate(-128 -128)"><rect x="82" y="176" width="92" height="62" rx="8" fill="#3a3340"/><rect x="76" y="178" width="104" height="18" rx="5" fill="hsl(18,72%,58%)"/><path d="M52 92Q52 66 76 66H184Q206 66 206 92V146Q204 184 170 186H88Q54 184 52 146Z" fill="#efe6d6"/><path d="M91 68V114M129 66V114M167 68V114" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="118" width="106" height="34" rx="16" fill="#b9ab96"/><path d="M136 128L144 142" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>

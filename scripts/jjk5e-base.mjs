@@ -1,0 +1,95 @@
+/**
+ * JJK5e — small helpers shared by the main script and its modules: names, levels, effects and escapes. No Foundry globals.
+ * Moved out of jjk5e.js in 3.28 without changes.
+ */
+
+export const MODULE_ID = "jjk5e";
+
+export const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+/** English name of an item, whatever language the compendium was imported in. */
+export function baseName(item) { return item?.flags?.jjk5e?.originalName ?? item?.name ?? ""; }
+
+export function ceAbility(actor) {
+  const a = actor.system.abilities ?? {};
+  return actor.getFlag(MODULE_ID, "ceAbility") ?? ((a.cha?.mod ?? 0) > (a.wis?.mod ?? 0) ? "cha" : "wis");
+}
+
+export function ceMod(actor) {
+  return Number(actor.system.abilities?.[ceAbility(actor)]?.mod) || 0;
+}
+
+export const hasReverseEnergyPact = actor => !!findItemByName(actor, "Heavenly Pact: Reverse Cursed Energy Generation");
+
+export const effChanges = (e) => e?.system?.changes ?? e?.changes ?? [];
+
+export function techniqueLevel(actor) {
+  const classes = actor.items.filter((i) => i.type === "class" && i.system.identifier !== "heavenly-restriction");
+  return Math.max(0, ...classes.map((c) => Number(c.system.levels) || 0));
+}
+
+export function characterLevel(actor) {
+  return Number(actor.system?.details?.level) || techniqueLevel(actor) || 0;
+}
+
+export const CE_TOKEN = "max(@abilities.wis.mod, @abilities.cha.mod)";
+
+export function laserLightDicePerCE(level) {
+  if (level >= 18) return 3;
+  if (level >= 11) return 2;
+  return level >= 6 ? 1 : 0;
+}
+
+// dnd5e picks the best of the abilities an attack may use. Martial Arts, Quick Strikes, Cursed Imbuement and Curse
+// Enhanced Body widen that set (Dex or the CE ability), so the attack and damage use the higher modifier.
+// Feat names per actor, kept until the actor's items change: the getter runs for every attack on every data preparation.
+export const FEAT_NAMES = new WeakMap();
+
+export function liveWard(effect) {
+  return !!effect && !effect.disabled && effect.isExpired!==true && effect.isSuppressed!==true && effect.duration?.expired !== true &&
+    (effect.duration?.remaining == null || effect.duration.remaining > 0);
+}
+
+export const DOMAIN_PROFILE_TYPES = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
+
+export const DOMAIN_PROFILE_SAVES = ["none", "str", "dex", "con", "int", "wis", "cha"];
+
+export const DOMAIN_PROFILE_CONDITIONS = ["none", "restrained", "poisoned", "prone", "frightened", "blinded", "deafened", "stunned"];
+
+export function sourceItemId(item) {
+  const source = item?._stats?.compendiumSource ?? item?.flags?.core?.sourceId;
+  return typeof source === "string" && source.startsWith("Compendium.") ? source.split(".").at(-1) : null;
+}
+
+export const findItemByName = (actor, name) => actor?.items?.find?.((i) => baseName(i) === name);
+
+/** Awaken the Reverse Cursed Technique: grant its features and 1 Breakthrough (Awakened Understanding). */
+export const isCursedSpiritPC = (actor) => !!actor?.items?.some((i) => i.type === "race" && /^Cursed Spirit \(/i.test(baseName(i)));
+
+export const AMBER_ROUNDS = 5;
+
+export const AMBER_SUPPRESSION = "4X6RNuHFao1ebYqd";
+
+export const amberStageOf = (effect) => Number(effect?.flags?.jjk5e?.amberStage) || 0;
+
+export const amberEffects = (actor) => actor?.effects?.filter?.((e) => amberStageOf(e) > 0) ?? [];
+
+export const amberCurrent = (actor) => amberEffects(actor).filter(liveWard).sort((x, y) => amberStageOf(y) - amberStageOf(x))[0] ?? null;
+
+export const amberItem = (actor) => actor?.items?.find?.((i) => /^Mythical Beast Amber Release/i.test(baseName(i)));
+
+export const AMBER_CLAW_TYPES = ["thunder", "lightning", "fire", "force", "cold"];
+
+export const hasFeatureNamed = (actor, name) => !!actor?.items?.some?.((i) => baseName(i) === name);
+
+/** Charges of Convergence waiting for the next action technique: 1, or 2 after charging an additional turn. */
+export const convergenceCharges = (actor) => Math.min(2, Math.max(0, Number(actor?.getFlag?.(MODULE_ID, "convergence")?.n) || 0));
+
+/** Blood Manipulation techniques Convergence can enhance: those with a casting time of one action (V.6). */
+export function convergenceTarget(activity) {
+  const f = activity?.item?.flags?.[MODULE_ID];
+  return f?.technique === "Blood Manipulation" && !f.reversal && activity?.activation?.type === "action" &&
+    ["attack", "save", "damage"].includes(activity.type);
+}
+
+export const ceSaveDCOf = (actor) => 8 + (Number(actor?.system?.attributes?.prof) || 2) + (Number(actor?.system?.abilities?.[ceAbility(actor)]?.mod) || 0);

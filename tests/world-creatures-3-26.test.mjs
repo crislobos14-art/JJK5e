@@ -35,3 +35,19 @@ test("An imported world gets the new creatures and keeps what the table edited",
   assert.deepEqual(read, ["data/jjk5e-shikigami.json"], "tables and macros are not rebuilt");
   assert.equal(await J.updateWorldCreatures(), false);
 });
+
+test("3.28 · Each creature has its own picture; a world keeps the images the table chose", async () => {
+  const tokens = creatures.filter(d => d.img.includes("/icons/tokens/"));
+  assert.equal(tokens.length, 22);
+  assert.equal(new Set(creatures.map(d => d.img)).size, creatures.length, "two creatures share a picture");
+  for (const d of tokens) assert.equal(d.prototypeToken.texture.src, d.img, d.name);
+  const env = createEnv({});
+  await env.boot();
+  const source = creatures.find(d => d.name === "Kitsune"), old = "modules/jjk5e/icons/techniques/starlight-symphony.svg";
+  const make = (id, img, src) => env.addActor({ ...structuredClone(source), _id: id, img, prototypeToken: { texture: { src } }, flags: { jjk5e: { automationVersion: 327 } } });
+  const plain = make("plainKitsune0001", old, old), edited = make("ourKitsune000001", old, "worlds/ours/fox.webp");
+  await env.jjk.refreshShikigamiCopy(plain, source);
+  await env.jjk.refreshShikigamiCopy(edited, source);
+  assert.deepEqual([plain.img, plain.prototypeToken.texture.src], [source.img, source.img]);
+  assert.deepEqual([edited.img, edited.prototypeToken.texture.src], [source.img, "worlds/ours/fox.webp"]);
+});

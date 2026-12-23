@@ -127,7 +127,9 @@ test("3.15 · Creature Manipulation afecta a mod. de EM criaturas (mínimo 2) de
 
 test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como parcial", () => {
   const all = docs("techniques");
-  for (const n of ["Guided Control", "Combat Tool Improvement", "Hunger of the Accursed", "Regurgitation", "Digestion", "Maximum: Body of the Devourer"]) {
+  // 3.28: Guided Control and Regurgitation no longer leave anything to do by hand (tests/emulator-3-28.test.mjs uses both).
+  for (const n of ["Guided Control", "Regurgitation"]) assert.equal(all.find(i => i.name === n).flags.jjk5e.automation, "automated", n);
+  for (const n of ["Combat Tool Improvement", "Hunger of the Accursed", "Digestion", "Maximum: Body of the Devourer"]) {
     const j = all.find(i => i.name === n).flags.jjk5e;
     assert.equal(j.automation, "partial", n);
     assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);

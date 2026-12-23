@@ -2,7 +2,7 @@
  "_id": "xEUMpdiXd3y833wZ",
  "name": "Cursed Centipede",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
+ "img": "modules/jjk5e/icons/tokens/cursed-centipede.svg",
  "system": {
   "abilities": {
    "str": {
@@ -536,7 +536,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/centipede-shroud.svg"
+   "src": "modules/jjk5e/icons/tokens/cursed-centipede.svg"
   },
   "displayName": 20,
   "displayBars": 20,

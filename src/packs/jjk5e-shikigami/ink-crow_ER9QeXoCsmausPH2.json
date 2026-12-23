@@ -2,7 +2,7 @@
  "_id": "ER9QeXoCsmausPH2",
  "name": "Ink Crow",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+ "img": "modules/jjk5e/icons/tokens/ink-crow.svg",
  "system": {
   "abilities": {
    "str": {
@@ -487,7 +487,7 @@
   "width": 2,
   "height": 2,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/esoteric-art.svg"
+   "src": "modules/jjk5e/icons/tokens/ink-crow.svg"
   },
   "displayName": 20,
   "displayBars": 20,

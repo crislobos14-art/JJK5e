@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="blood manipulation domain">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-droplet (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(352,75%,41%)"/><stop offset="68%" stop-color="hsl(352,75%,16%)"/>
-<stop offset="100%" stop-color="hsl(352,75%,7%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(352,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(352,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="77.2" y1="14.7" x2="78.2" y2="10.9"/><line x1="100.1" y1="27.9" x2="102.9" y2="25.1"/><line x1="113.3" y1="50.8" x2="117.1" y2="49.8"/><line x1="113.3" y1="77.2" x2="117.1" y2="78.2"/><line x1="100.1" y1="100.1" x2="102.9" y2="102.9"/><line x1="77.2" y1="113.3" x2="78.2" y2="117.1"/><line x1="50.8" y1="113.3" x2="49.8" y2="117.1"/><line x1="27.9" y1="100.1" x2="25.1" y2="102.9"/><line x1="14.7" y1="77.2" x2="10.9" y2="78.2"/><line x1="14.7" y1="50.8" x2="10.9" y2="49.8"/><line x1="27.9" y1="27.9" x2="25.1" y2="25.1"/><line x1="50.8" y1="14.7" x2="49.8" y2="10.9"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(352,45%,88%)" stroke-opacity=".85" stroke-width="3" />
-<circle cx="64" cy="64" r="40" fill="none" stroke="hsl(352,45%,88%)" stroke-opacity=".5" stroke-width="1.2"/>
-<g transform="translate(45.25 39.00) scale(0.09766)" fill="hsl(352,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="51.2" paint-order="stroke">
-<path d="M192 512C86 512 0 426 0 320 0 228.8 130.2 45.9 166.6-3.5 172.5-11.5 181.8-16 191.8-16l.4 0c10 0 19.3 4.5 25.2 12.5 36.4 49.4 166.6 232.3 166.6 323.5 0 106-86 192-192 192zM112 312c0-13.3-10.7-24-24-24s-24 10.7-24 24c0 75.1 60.9 136 136 136 13.3 0 24-10.7 24-24s-10.7-24-24-24c-48.6 0-88-39.4-88-88z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="blood manipulation domain">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="118" fill="hsl(352,72%,52%)"/><circle cx="128" cy="128" r="109" fill="#121015"/><circle cx="128" cy="128" r="100" fill="hsl(352,72%,52%)"/><circle cx="128" cy="128" r="94" fill="#121015"/><circle cx="128" cy="128" r="94" fill="hsl(352,72%,52%)" fill-opacity="0.38"/>
+<g fill="#efe6d6" stroke="#121015" stroke-width="3"><g transform="rotate(0 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(45 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(90 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(135 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(180 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(225 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(270 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(315 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g></g>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(0.76) translate(-128 -128)"><path d="M128 14Q200 108 200 162Q198 234 128 238Q58 234 56 162Q56 108 128 14Z" fill="hsl(352,72%,52%)"/><path d="M88 158Q86 204 126 214Q100 218 82 196Q72 178 88 158Z" fill="#efe6d6"/><path d="M146 112L153.8 138.2L180 146L153.8 153.8L146 180L138.2 153.8L112 146L138.2 138.2Z" fill="#efe6d6"/></g></g>
+</svg>

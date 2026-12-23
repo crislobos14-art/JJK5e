@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="cursed shot ammunition">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(24,48%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(24,48%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M46 110Q48 50 68 24Q88 50 90 110Z" fill="#b9ab96"/><rect x="45" y="108" width="46" height="100" rx="3" fill="#d4af37"/><rect x="41" y="206" width="54" height="16" rx="3" fill="#b9ab96"/><path d="M58 122V196" fill="none" stroke="#efe6d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 110Q108 50 128 24Q148 50 150 110Z" fill="hsl(24,48%,62%)"/><rect x="105" y="108" width="46" height="100" rx="3" fill="#d4af37"/><rect x="101" y="206" width="54" height="16" rx="3" fill="#b9ab96"/><path d="M118 122V196" fill="none" stroke="#efe6d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 110Q168 50 188 24Q208 50 210 110Z" fill="#b9ab96"/><rect x="165" y="108" width="46" height="100" rx="3" fill="#d4af37"/><rect x="161" y="206" width="54" height="16" rx="3" fill="#b9ab96"/><path d="M178 122V196" fill="none" stroke="#efe6d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

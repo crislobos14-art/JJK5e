@@ -3286,6 +3286,45 @@
       "NoWeapon": "There is no suitable weapon on the sheet. Add it and drag the item again.",
       "PickWeapon": "Choose the weapon.",
       "WeaponReady": "{name} is ready."
+    },
+    "Tech": {
+      "ImbuedTool": "Imbued tool",
+      "AC": "Armor Class",
+      "SeanceKnown": "Soul save DC of {name}: 8 + proficiency + Charisma.",
+      "SeanceAsk": "DC of the soul save against the dead humanoid: 8 + its proficiency + its Charisma modifier.",
+      "SwarmNear": "You need two or more of your swarms within 5 ft of each other.",
+      "SwarmMerged": "{n} swarms merge into a Vermin Swarm with {hp} hit points.",
+      "Devour": "Devour",
+      "Regurgitate": "Regurgitate",
+      "DevourHeld": "Active: {n}, CE modifier: {max}",
+      "DevourPast": "Stolen before",
+      "DevourNoPast": "There is no past stolen ability that is not already active.",
+      "DevourTarget": "Target one cursed spirit, shikigami or cursed corpse at 0 hit points.",
+      "DevourManual": "Another ability, copied by hand from the stat block",
+      "DevourManualName": "Devoured ability",
+      "DevourLimit": {
+        "corpse": "You already have as many abilities from this corpse as your CE modifier.",
+        "total": "You already have as many stolen abilities active as your CE modifier.",
+        "creatures": "You already have abilities from as many creatures as your CE modifier + 2."
+      },
+      "Group": {
+        "feature": "Features",
+        "attack": "Attacks",
+        "movement": "Movement",
+        "sense": "Senses",
+        "resistance": "Resistances",
+        "immunity": "Immunities",
+        "condition": "Condition immunities",
+        "statistic": "Armor Class and abilities"
+      },
+      "Move": {
+        "walk": "Walk",
+        "fly": "Fly",
+        "swim": "Swim",
+        "climb": "Climb",
+        "burrow": "Burrow"
+      },
+      "IgnitionAfter": "The ignition ran its full minute: technique extinguished for 1 minute, no cursed energy regained until the end of its next turn and maximum reduced until a long rest."
     }
   }
 }

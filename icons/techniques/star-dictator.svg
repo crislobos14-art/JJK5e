@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="star dictator">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-star (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(48,70%,58%)"/><stop offset="68%" stop-color="hsl(48,70%,22%)"/>
-<stop offset="100%" stop-color="hsl(48,70%,10%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(48,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(48,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="77.2" y1="113.3" x2="78.2" y2="117.1"/><line x1="50.8" y1="113.3" x2="49.8" y2="117.1"/><line x1="27.9" y1="100.1" x2="25.1" y2="102.9"/><line x1="14.7" y1="77.2" x2="10.9" y2="78.2"/><line x1="14.7" y1="50.8" x2="10.9" y2="49.8"/><line x1="27.9" y1="27.9" x2="25.1" y2="25.1"/><line x1="50.8" y1="14.7" x2="49.8" y2="10.9"/><line x1="77.2" y1="14.7" x2="78.2" y2="10.9"/><line x1="100.1" y1="27.9" x2="102.9" y2="25.1"/><line x1="113.3" y1="50.8" x2="117.1" y2="49.8"/><line x1="113.3" y1="77.2" x2="117.1" y2="78.2"/><line x1="100.1" y1="100.1" x2="102.9" y2="102.9"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(48,45%,88%)" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>
-<g transform="translate(33.00 36.44) scale(0.10764)" fill="hsl(48,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="46.5" paint-order="stroke">
-<path d="M309.5-18.9c-4.1-8-12.4-13.1-21.4-13.1s-17.3 5.1-21.4 13.1L193.1 125.3 33.2 150.7c-8.9 1.4-16.3 7.7-19.1 16.3s-.5 18 5.8 24.4l114.4 114.5-25.2 159.9c-1.4 8.9 2.3 17.9 9.6 23.2s16.9 6.1 25 2L288.1 417.6 432.4 491c8 4.1 17.7 3.3 25-2s11-14.2 9.6-23.2L441.7 305.9 556.1 191.4c6.4-6.4 8.6-15.8 5.8-24.4s-10.1-14.9-19.1-16.3L383 125.3 309.5-18.9z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="star dictator">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(48,70%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(48,70%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M40 196L82 92L140 140L176 46L220 114" fill="none" stroke="#b9ab96" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 162L47.8 188.2L74 196L47.8 203.8L40 230L32.2 203.8L6 196L32.2 188.2Z" fill="#efe6d6"/><path d="M82 54L91.2 82.8L120 92L91.2 101.2L82 130L72.8 101.2L44 92L72.8 82.8Z" fill="hsl(48,70%,62%)"/><path d="M140 106L147.8 132.2L174 140L147.8 147.8L140 174L132.2 147.8L106 140L132.2 132.2Z" fill="#efe6d6"/><path d="M176 2L186.6 35.4L220 46L186.6 56.6L176 90L165.4 56.6L132 46L165.4 35.4Z" fill="hsl(48,70%,62%)"/><path d="M218 82L226.5 109.5L254 118L226.5 126.5L218 154L209.5 126.5L182 118L209.5 109.5Z" fill="#efe6d6"/><path d="M188 190L192.9 205.1L208 210L192.9 214.9L188 230L183.1 214.9L168 210L183.1 205.1Z" fill="hsl(48,70%,62%)"/></g>
+</svg>

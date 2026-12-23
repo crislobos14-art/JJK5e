@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="ootheca">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#9bc53d" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#9bc53d"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 16Q196 38 200 128Q198 214 128 242Q58 214 56 128Q60 38 128 16Z" fill="#efe6d6"/><path d="M128 16Q196 38 200 128Q198 214 128 242Q166 200 166 128Q164 54 128 16Z" fill="#b9ab96"/><path d="M79.3 58Q128 74 176.7 58" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M69.8 86Q128 102 186.2 86" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M71.3 176Q128 192 184.7 176" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82.3 204Q128 220 173.7 204" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 132Q128 88 184 132Q128 172 72 132Z" fill="#121015"/><circle cx="128" cy="131" r="17" fill="#9bc53d"/><path d="M128 116Q137 131 128 146Q119 131 128 116Z" fill="#121015"/></g>
+</svg>

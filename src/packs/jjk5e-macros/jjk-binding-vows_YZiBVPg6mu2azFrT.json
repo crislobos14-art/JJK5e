@@ -2,7 +2,7 @@
  "_id": "YZiBVPg6mu2azFrT",
  "name": "JJK: Binding Vows",
  "type": "script",
- "img": "icons/magic/symbols/runes-triangle-blue.webp",
+ "img": "modules/jjk5e/icons/items/jjk-binding-vows.svg",
  "scope": "global",
  "command": "game.modules.get(\"jjk5e\").api.openVows();",
  "flags": {

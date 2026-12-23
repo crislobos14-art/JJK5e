@@ -2,7 +2,7 @@
  "_id": "iVSTDndkLUGGJOwi",
  "name": "Cursed Shot Ammunition",
  "type": "consumable",
- "img": "icons/weapons/ammunition/bullets-cartridge-shell-gray.webp",
+ "img": "modules/jjk5e/icons/items/cursed-shot-ammunition.svg",
  "folder": "pB7mLAOAtbyDQKeT",
  "system": {
   "description": {
@@ -89,7 +89,7 @@
   "jjk5e": {
    "grade": "Grade 3",
    "automation": "automated",
-   "rev": "0c1a5b9d4e"
+   "rev": "e6d78ba0ab"
   }
  },
  "_key": "!items!iVSTDndkLUGGJOwi"

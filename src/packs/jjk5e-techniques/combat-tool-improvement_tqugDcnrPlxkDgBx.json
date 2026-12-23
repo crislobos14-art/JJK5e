@@ -145,9 +145,9 @@
    "technique": "Tool Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "The +1 to attack and damage per CE spent on the imbuement is added by hand. Tool guard uses Medium values (+3 AC, 2d6 reduction): adjust them with the size table in the technique panel (Tool Mastery adds +1 AC and one reduction die).",
+   "automationNotes": "The +1 to attack and damage per CE spent goes with the imbued tool (Guided Control). Tool guard uses Medium values (+3 AC, 2d6 reduction): adjust them with the size table in the technique panel (Tool Mastery adds +1 AC and one reduction die).",
    "automation": "partial",
-   "rev": "231690149d"
+   "rev": "95d680a290"
   }
  },
  "folder": "7tmhlm7tDflRZlKD",

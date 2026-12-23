@@ -55,7 +55,12 @@
      },
      "override": true
     },
-    "effects": [],
+    "effects": [
+     {
+      "_id": "SgR9Lc4jxsAMLbot",
+      "onSave": false
+     }
+    ],
     "healing": {
      "number": null,
      "denomination": null,
@@ -96,12 +101,40 @@
    "ceSteps": {
     "FvH5I4W3ZUZWcWcO": 1
    },
-   "automationNotes": "Absorption as temp HP until the start of your next turn (remove the rest then). Leg AC = your CE DC.",
-   "automation": "partial",
-   "rev": "5fd1961359"
+   "automationNotes": "The leg is temporary hit points: what is left disappears at the start of your next turn. Its AC is your CE save DC.",
+   "automation": "automated",
+   "rev": "67a9368381"
   }
  },
  "folder": "sHDJB680OC5pd1by",
  "sort": 0,
- "_key": "!items!WUlUvXIFO5zX8MG7"
+ "_key": "!items!WUlUvXIFO5zX8MG7",
+ "effects": [
+  {
+   "_id": "SgR9Lc4jxsAMLbot",
+   "name": "Leg Aegis",
+   "img": "modules/jjk5e/icons/techniques/missile-fist.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Missile Fist",
+     "endsTempHP": true
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStart"
+     ]
+    }
+   },
+   "_key": "!items.effects!WUlUvXIFO5zX8MG7.SgR9Lc4jxsAMLbot"
+  }
+ ]
 }

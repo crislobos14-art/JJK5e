@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="clash">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(14,70%,60%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(14,70%,60%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(45) scale(0.98) translate(-128 -128)"><path d="M128 10L144 35.6V174H112V35.6Z" fill="#efe6d6"/><path d="M128 10L144 35.6V174H128Z" fill="#b9ab96"/><rect x="120" y="176" width="16" height="60" rx="3" fill="#3a3340"/><path d="M121 196L135 204M121 210L135 218" fill="none" stroke="#b9ab96" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="170" width="64" height="13" rx="5" fill="hsl(14,70%,60%)"/><circle cx="128" cy="238" r="9" fill="hsl(14,70%,60%)"/></g><g transform="translate(128 128) rotate(-45) scale(0.98) translate(-128 -128)"><path d="M128 10L144 35.6V174H112V35.6Z" fill="#efe6d6"/><path d="M128 10L144 35.6V174H128Z" fill="#b9ab96"/><rect x="120" y="176" width="16" height="60" rx="3" fill="#3a3340"/><path d="M121 196L135 204M121 210L135 218" fill="none" stroke="#b9ab96" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="170" width="64" height="13" rx="5" fill="hsl(14,70%,60%)"/><circle cx="128" cy="238" r="9" fill="hsl(14,70%,60%)"/></g></g>
+</svg>

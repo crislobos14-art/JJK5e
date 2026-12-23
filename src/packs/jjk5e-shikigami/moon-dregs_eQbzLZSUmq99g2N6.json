@@ -2,7 +2,7 @@
  "_id": "eQbzLZSUmq99g2N6",
  "name": "Moon Dregs",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/moon-dregs.svg",
+ "img": "modules/jjk5e/icons/tokens/moon-dregs.svg",
  "system": {
   "abilities": {
    "str": {
@@ -577,7 +577,7 @@
   "width": 0.5,
   "height": 0.5,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/moon-dregs.svg"
+   "src": "modules/jjk5e/icons/tokens/moon-dregs.svg"
   },
   "displayName": 20,
   "displayBars": 20,
