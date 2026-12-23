@@ -1,4 +1,18 @@
 # Changelog
+## 3.40.0 - inspector del actor, Emulador 2.0 y auditoría final
+
+### Inspector del actor (solo DJ)
+- En **Herramientas → Inspector → Inspeccionar un actor**: recursos, estadísticas, de dónde sale cada modificador, acciones bloqueadas y su motivo, EM pendiente, invocaciones, dominio, versiones, funciones que faltan en otros módulos y errores de la sesión.
+- **Reparaciones una a una:** efectos huérfanos, repetidos o caducados, estados de caído con PG y costes que apuntan a acciones que ya no existen.
+- Antes de reparar se ve qué cambia y se pide confirmación. Se guarda una copia en el actor y se puede deshacer. No toca contenido que no sea del módulo.
+
+### Emulador 2.0
+- Combates de diez rondas con semilla, para las 81 técnicas, las siete clases, las dos subclases y nueve niveles.
+- La misma semilla da siempre el mismo combate, así que un fallo se puede repetir.
+
+### Auditoría universal
+- `tools/audit-universal.mjs` revisa archivos, enlaces, macros, textos en los dos idiomas, ajustes y ventanas. Forma parte de la validación de cada cambio.
+
 ## 3.39.0 - panel de combate, vista previa e historial
 
 ### Panel de combate y Combat HUD

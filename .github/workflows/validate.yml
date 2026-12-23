@@ -59,6 +59,8 @@ jobs:
           '
       - name: Revisar progresión, técnicas, efectos, EM y tablas
         run: node tools/audit-content.mjs
+      - name: Archivos, enlaces, macros, textos, ajustes y ventanas (3.40)
+        run: node tools/audit-universal.mjs --check
       - name: Audit all innate spells against their source files
         run: node tools/audit-techniques.mjs --check
       - name: Automation coverage matrix is up to date (docs/matriz-automatizacion.md)

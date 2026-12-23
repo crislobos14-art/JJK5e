@@ -647,3 +647,9 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La vista previa lee el mismo cálculo que cobra (`activityEnergyProfile`) y la misma comprobación que el botón Usar. No repite fórmulas.
 - El botón Terminar solo aparece en beneficios que el propio personaje se puso con un rasgo suyo. No aparece en estados, Burnout, Reduced Output, Zone, votos ni dominios.
 - El historial de acciones se lee del chat. No se guarda otra copia en el actor.
+
+## 3.40.0 · inspector del actor, Emulador 2.0 y auditoría final
+- El inspector repara solo lo que lleva la marca de JJK5e. Un efecto ajeno o casero nunca aparece como reparable.
+- La copia de una reparación se escribe antes de borrar. Si la copia falla, no se borra nada. Se guardan las diez últimas.
+- El Emulador 2.0 cubre todos los pares técnica × clase, técnica × nivel y clase × nivel. No cubre todos los tríos.
+- `unsetFlag` del entorno de pruebas borra ahora solo la última parte de una clave anidada, como Foundry.

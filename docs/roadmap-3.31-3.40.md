@@ -139,3 +139,42 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/emulator-3-39.test.mjs` y `node tools/ui-qa/run.mjs --case=sizes`.
 - **Límites:** el historial pierde lo que se borra del chat. La página de pruebas no carga los estilos de Foundry.
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-39.md`.
+
+## Etapa 10 · 3.40.0 · Inspector, Emulador 2.0 y auditoría final
+
+- **Estado:** hecha en Node y en el emulador.
+- **Inspector:** `scripts/jjk-actor-inspector.mjs`. Leer no escribe nada (probado). Las reparaciones se repiten sin efecto y se deshacen.
+- **Emulador 2.0** (`tools/emulator/combat.mjs`, semilla 1): 365 combates de diez rondas, 14 600 turnos, 18 379 usos, 3646 reacciones, 290 invocaciones, 51 dominios, 365 caídas a 0 PG y 343 usos cancelados. Cero errores, cero valores sin resolver, cero PG o EM fuera de límite y cero transacciones o dominios abiertos al final. Los seis combates repetidos dieron el mismo resultado.
+- **Cobertura:** 81 técnicas, siete clases, dos subclases, nueve niveles, 586 rasgos de técnica, 397 dotes, 142 rasgos de clase, 150 objetos y 51 rasgos de origen están en algún personaje. 934 objetos distintos se usaron al menos una vez.
+- **Límites del emulador:** 14 258 intentos fueron rechazados por las reglas del módulo (sin EM, acción gastada, requisito que falta). Solo hubo dos Black Flash, porque salen de la tirada; sus reglas se prueban aparte. Ocho criaturas del compendio de dnd5e se sustituyen por otra. No mide lienzo, red ni varios clientes a la vez.
+
+- **Auditoría del emulador** (`audit.mjs`): 1728 actividades en cinco pasadas (Midi sí y no, DJ y jugador, inglés y español), arranque en ocho perfiles y siete clases del 1 al 20 y vuelta. Cero errores.
+- **Técnicas enteras** (`kits.mjs`): niveles 5, 10, 17 y 20, 2776 usos y 731 botones de tarjeta. Cero errores.
+- **Auditoría universal:** 527 archivos, 516 enlaces, 19 macros, 2779 textos por idioma, 1415 referencias a actividades, 172 usos de ajustes, 104 ventanas, 225 carpetas y 14 consultas entre clientes, sin errores.
+- **Pruebas:** `tests/emulator-3-40.test.mjs` y `tests/emulator-2.test.mjs`.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-40.md`.
+
+## Commits y suites completas
+
+| Versión | Commit | Suite completa antes del commit |
+|---|---|---|
+| 3.31.0 | `3358d009` | 1933 pasan |
+| 3.32.0 | `df28d065` | 1948 pasan |
+| 3.33.0 | `9f6d3f91` | 1953 pasan |
+| 3.34.0 | `88e4412a` | 1962 pasan, 1 corregida y repetida |
+| 3.35.0 | `6c103120` | 1967 pasan, 4 corregidas y repetidas |
+| 3.36.0 | `bdf8bd1b` | 1975 pasan, 1 corregida y repetida |
+| 3.37.0 | `e765309e` | 1982 pasan |
+| 3.38.0 | `9e804d68` | 1985 pasan |
+| 3.39.0 | `362172e1` | 1986 pasan, 2 corregidas y repetidas |
+| 3.40.0 | el siguiente a `362172e1` | 1993 pasan |
+
+## Matriz inicial y final
+
+| Grupo | 3.30.0 (automática / parcial / asistida / manual) | 3.40.0 |
+|---|---|---|
+| Rasgos de técnica | 360 / 141 / 1 / 3 | 363 / 138 / 1 / 3 |
+| Dotes | 186 / 175 / 2 / 34 | 208 / 153 / 2 / 34 |
+| Rasgos de clase | 100 / 19 / 0 / 4 | 101 / 18 / 0 / 4 |
+
+Un rasgo «parcial» funciona, pero deja una decisión o un paso al DJ o al jugador. El módulo no está completamente automatizado.

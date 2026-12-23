@@ -91,7 +91,8 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
     static get metadata() { return { collection: this.documentName === "Item" ? "items" : "effects" }; }
     getFlag(s, k) { return getProperty(this.flags, `${s}.${k}`); }
     setFlag(s, k, v) { return this.update({ [`flags.${s}.${k}`]: v }); }
-    unsetFlag(s, k) { return this.update({ [`flags.${s}.-=${k}`]: null }); }
+    // As Foundry: a nested key deletes only its last part.
+    unsetFlag(s, k) { const parts = k.split("."), last = parts.pop(); return this.update({ [["flags", s, ...parts, `-=${last}`].join(".")]: null }); }
     toObject() {
       const o = {};
       for (const [k, v] of Object.entries(this)) if (k !== "parent" && !(v instanceof Collection) && !k.startsWith("_jjk")) o[k] = deepClone(v);
