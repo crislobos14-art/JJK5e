@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="star rage domain">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-meteor (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(48,70%,58%)"/><stop offset="68%" stop-color="hsl(48,70%,22%)"/>
-<stop offset="100%" stop-color="hsl(48,70%,10%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(48,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(48,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="14.7" y1="77.2" x2="10.9" y2="78.2"/><line x1="14.7" y1="50.8" x2="10.9" y2="49.8"/><line x1="27.9" y1="27.9" x2="25.1" y2="25.1"/><line x1="50.8" y1="14.7" x2="49.8" y2="10.9"/><line x1="77.2" y1="14.7" x2="78.2" y2="10.9"/><line x1="100.1" y1="27.9" x2="102.9" y2="25.1"/><line x1="113.3" y1="50.8" x2="117.1" y2="49.8"/><line x1="113.3" y1="77.2" x2="117.1" y2="78.2"/><line x1="100.1" y1="100.1" x2="102.9" y2="102.9"/><line x1="77.2" y1="113.3" x2="78.2" y2="117.1"/><line x1="50.8" y1="113.3" x2="49.8" y2="117.1"/><line x1="27.9" y1="100.1" x2="25.1" y2="102.9"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(48,45%,88%)" stroke-opacity=".85" stroke-width="3" />
-<circle cx="64" cy="64" r="40" fill="none" stroke="hsl(48,45%,88%)" stroke-opacity=".5" stroke-width="1.2"/>
-<g transform="translate(39.00 39.00) scale(0.09766)" fill="hsl(48,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="51.2" paint-order="stroke">
-<path d="M493.7 .9l-194.2 74.7 2.3-29.3c1-12.8-12.8-21.5-24-15.1L101.3 133.4C38.6 169.7 0 236.6 0 309 0 421.1 90.9 512 203 512 275.4 512 342.3 473.4 378.6 410.7L480.8 234.3c6.5-11.1-2.2-25-15.1-24l-29.3 2.3 74.7-194.2c.6-1.5 .9-3.2 .9-4.8 0-7.5-6-13.5-13.5-13.5-1.7 0-3.3 .3-4.8 .9zM192 192a128 128 0 1 1 0 256 128 128 0 1 1 0-256zm0 96a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm16 96a16 16 0 1 0 0-32 16 16 0 1 0 0 32z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="star rage domain">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="118" fill="hsl(48,70%,62%)"/><circle cx="128" cy="128" r="109" fill="#121015"/><circle cx="128" cy="128" r="100" fill="hsl(48,70%,62%)"/><circle cx="128" cy="128" r="94" fill="#121015"/><circle cx="128" cy="128" r="94" fill="hsl(48,70%,62%)" fill-opacity="0.38"/>
+<g fill="#efe6d6" stroke="#121015" stroke-width="3"><g transform="rotate(0 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(45 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(90 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(135 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(180 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(225 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(270 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(315 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g></g>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(0.76) translate(-128 -128)"><path d="M242 6L148 76L190 76L104 134L72 176Q36 190 34 220Q62 240 96 222Q130 208 138 172L212 116L178 116Z" fill="hsl(48,70%,62%)"/><circle cx="82" cy="176" r="60" fill="#b9ab96"/><circle cx="64" cy="160" r="13" fill="#121015"/><circle cx="100" cy="192" r="10" fill="#121015"/><circle cx="98" cy="156" r="6" fill="#121015"/></g></g>
+</svg>

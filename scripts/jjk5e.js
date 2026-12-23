@@ -5473,7 +5473,7 @@ async function woogieDisorient(actor, source, moved) {
   for (const d of moved) {
     const enemy = mine !== 0 && Number(d.disposition) === -mine;
     if (!enemy || !d.actor) continue;
-    const data = src ? src.toObject() : { name: "Disoriented (Boogie Woogie)", img: "icons/svg/daze.svg", duration: { rounds: 1 } };
+    const data = src ? src.toObject() : { name: "Disoriented (Boogie Woogie)", img: "modules/jjk5e/icons/states/dazed.svg", duration: { rounds: 1 } };
     delete data._id;
     Object.assign(data, { transfer: false, disabled: false, origin: item?.uuid ?? null });
     foundry.utils.setProperty(data, "flags.jjk5e.noReaction", true);
@@ -7952,7 +7952,7 @@ async function startPachinkoEvent(actor, total) {
   const length = await new Roll("1d10").evaluate();
   const rounds = Number(length.total) || 1;
   for (const e of actor.effects.filter((x) => x.flags?.jjk5e?.pachinkoEvent)) await safeDelete(e);
-  await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t(`Pachinko.Event.${ev.key}`)} (${rounds})`, img: "icons/svg/clockwork.svg",
+  await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t(`Pachinko.Event.${ev.key}`)} (${rounds})`, img: "modules/jjk5e/icons/states/expectation.svg",
     duration: { rounds, startRound: game.combat?.round ?? null, startTurn: game.combat?.turn ?? null, startTime: game.time?.worldTime ?? 0 },
     description: `<p>${t("Pachinko.EventHint", { die: ev.die })}</p>`, flags: { jjk5e: { pachinkoEvent: { key: ev.key, die: ev.die } } } })]);
   await actor.setFlag(MODULE_ID, "pachinkoEvent", { key: ev.key, die: ev.die, rounds, eventId:foundry.utils.randomID(),roller:game.user.id,
@@ -8247,7 +8247,7 @@ async function reconcileDefensiveWeapon(actor) {
   const want = !transferred && defensiveBonus(actor.items.filter((i) => i.type === "weapon").map((i) => ({ equipped: !!i.system?.equipped, properties: [...(i.system?.properties ?? [])] })));
   const have = actor.effects.filter((e) => e.flags?.jjk5e?.defensiveWeapon);
   if (want && !have.length) {
-    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("WeaponProperty.DefensiveEffect"), img: "icons/svg/shield.svg",
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("WeaponProperty.DefensiveEffect"), img: "modules/jjk5e/icons/states/defense.svg",
       changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "+1", priority: 20 }], flags: { jjk5e: { defensiveWeapon: true } } })]);
   } else if (!want && have.length) {
     await actor.deleteEmbeddedDocuments("ActiveEffect", have.map((e) => e.id));
@@ -10856,17 +10856,17 @@ async function vowPunishment(actor) {
     const s = clamp((await new Roll("1d4").evaluate()).total, 1, 4);
     line += `: ${L(SENSES[s - 1])}.`;
     // Sight lost is blindness; the other senses are recorded as a permanent effect for the table.
-    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t("Vow.Misfortune")}: ${L(SENSES[s - 1])}`, img: "icons/svg/blind.svg",
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t("Vow.Misfortune")}: ${L(SENSES[s - 1])}`, img: "modules/jjk5e/icons/states/blind.svg",
       statuses: s === 4 ? ["blinded"] : [], flags: { jjk5e: { vowPunishment: true, lostSense: ["touch", "taste", "smell", "sight"][s - 1] } } })]);
   } else if (n === 4) {
-    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Vow.Misfortune"), img: "icons/svg/downgrade.svg",
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Vow.Misfortune"), img: "modules/jjk5e/icons/reduced.svg",
       changes: ["str", "dex", "con", "int", "wis", "cha"].map((a) => ({ key: `system.abilities.${a}.value`, mode: 2, value: "-2" })),
       flags: { jjk5e: { vowPunishment: true } } })]);
   } else if (n === 5 || n === 6) {
     const d = await days(n === 5 ? "8d4" : "6d4");
     line += ` (${d} ${t("Common.Days")})`;
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${t("Vow.Misfortune")}: ${L(MISFORTUNES[n - 1])}`,
-      img: "icons/svg/cancel.svg", duration: { seconds: d * 86400 }, flags: { jjk5e: { vowPunishment: true, noCE: n === 5, noTechnique: n === 6 } } })]);
+      img: "modules/jjk5e/icons/states/forbidden.svg", duration: { seconds: d * 86400 }, flags: { jjk5e: { vowPunishment: true, noCE: n === 5, noTechnique: n === 6 } } })]);
   }
   return `<p><strong>${t("Vow.MisfortuneRoll")} (d6 = ${n}):</strong> ${esc(line)}</p>`;
 }
@@ -11923,7 +11923,7 @@ async function setNpcMultiattack(actor, input = null) {
   if (!input) return null;
   const count = clamp(Math.floor(Number(input.count) || 0), 2, 8);
   const item = input.itemId ? choices.find((i) => i.id === input.itemId) ?? null : null;
-  const data = { name: t("NpcQuick.MultiName"), type: "feat", img: "icons/svg/sword.svg",
+  const data = { name: t("NpcQuick.MultiName"), type: "feat", img: "modules/jjk5e/icons/states/multiattack.svg",
     system: { description: { value: `<p>${esc(multiattackText(count, item))}</p>` }, type: { value: "monster", subtype: "" },
       activities: { jjkMultiattack00: { _id: "jjkMultiattack00", type: "utility", name: t("NpcQuick.MultiName"),
         activation: { type: "action", value: 1 } } } },
@@ -14250,7 +14250,7 @@ async function formWeakHole(caster, seeker, data) {
   if (ok) {
     await setDomain(caster, { ...getDomain(caster), weakHole: [...new Set([...(state.weakHole ?? []), seeker.uuid])] });
     // The hole stays open while the seeker concentrates: dropping this effect (or concentration) closes it.
-    await seeker.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Domain.WeakHoleEffect", { domain: caster.name }), img: "icons/svg/door-exit.svg",
+    await seeker.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Domain.WeakHoleEffect", { domain: caster.name }), img: "modules/jjk5e/icons/states/escape.svg",
       statuses: ["concentrating"], flags: { jjk5e: { kind: "domainWeakHole", casterUuid: caster.uuid, openingId: state.openingId } } })]);
   }
   await chat(seeker, `<p><i class="fas fa-door-open"></i> ${t(ok ? "Domain.WeakHoleOpen" : "Domain.WeakHoleFail", { name: esc(seeker.name), domain: esc(caster.name) })}</p>`);
@@ -15647,11 +15647,11 @@ function curseData({ grade = "3", kind = "vengeful", cr = null, name = "" } = {}
   const low = ["4", "3"].includes(String(grade));
   const lbl = L(k.name);
   const traitTxt = (o) => L(o).replace(/\{dc\}/g, dc);
-  const feat = (fname, html) => ({ name: fname, type: "feat", img: "icons/svg/aura.svg",
+  const feat = (fname, html) => ({ name: fname, type: "feat", img: "modules/jjk5e/icons/ce.svg",
     system: { description: { value: html }, type: { value: "monster", subtype: "" }, activities: {} }, flags: { jjk5e: {} } });
   const actId = newId();
   const items = [
-    { name: L({ en: "Cursed strike", es: "Golpe maldito" }), type: "weapon", img: "icons/svg/claw.svg",
+    { name: L({ en: "Cursed strike", es: "Golpe maldito" }), type: "weapon", img: "modules/jjk5e/icons/states/claws.svg",
       system: { type: { value: "natural", baseItem: "" }, equipped: true, proficient: 1, ability: attackAbility,
         damage: { base: { number: n, denomination: die, bonus: "", types: [k.dmg] } }, range: { reach: 5, units: "ft" },
         activities: { [actId]: { _id: actId, type: "attack", activation: { type: "action", value: 1 },
@@ -15674,7 +15674,7 @@ function curseData({ grade = "3", kind = "vengeful", cr = null, name = "" } = {}
   }
   const hp = CR_HP(cr);
   return {
-    name: name || `${lbl} (${gradeLabel(String(grade))})`, type: "npc", img: "icons/svg/terror.svg",
+    name: name || `${lbl} (${gradeLabel(String(grade))})`, type: "npc", img: "modules/jjk5e/icons/states/curse.svg",
     system: { abilities, attributes: { ac: { calc: "flat", flat: CR_AC(cr) + (kind === "womb" ? 1 : 0) }, hp: { value: hp, max: hp, formula: "" },
         movement: { walk: 30, fly: kind === "imaginary" ? 30 : 0, units: "ft", hover: kind === "imaginary" } },
       details: { cr, alignment: L({ en: "Chaotic evil", es: "Caótico malvado" }), type: { value: "undead", subtype: "", custom: "" },
@@ -15687,7 +15687,7 @@ function curseData({ grade = "3", kind = "vengeful", cr = null, name = "" } = {}
     },
     items,
     prototypeToken: { name: name || lbl, disposition: -1, actorLink: false, displayBars: 20, bar1: { attribute: "attributes.hp" },
-      texture: { src: "icons/svg/terror.svg" }, width: cr >= 8 ? 2 : 1, height: cr >= 8 ? 2 : 1 },
+      texture: { src: "modules/jjk5e/icons/states/curse.svg" }, width: cr >= 8 ? 2 : 1, height: cr >= 8 ? 2 : 1 },
     flags: { jjk5e: { curse: { grade: String(grade), kind, cr } } }
   };
 }
@@ -20023,7 +20023,7 @@ async function runTrial(judge, defendant, { evidenceOnly = false } = {}) {
       // V.6: magic items first; without them the innate technique; a creature without either loses its CE.
       const plan = confiscationPlan(defendant);
       const src = item?.effects?.find?.((e) => /confiscation/i.test(e.name));
-      const data = src ? src.toObject() : { name: "Confiscation", img: "icons/svg/padlock.svg", duration: { rounds: 10 } };
+      const data = src ? src.toObject() : { name: "Confiscation", img: "modules/jjk5e/icons/states/confiscation.svg", duration: { rounds: 10 } };
       delete data._id;
       Object.assign(data, { transfer: false, disabled: false, origin: item?.uuid ?? null });
       foundry.utils.setProperty(data, "flags.jjk5e.trialOf", judge.uuid);
@@ -21867,7 +21867,7 @@ async function writeCorruptionSummary(actor, led) {
   // True Mania (feat of the Faceless God): 1 temporary exhaustion level at 50%, 2 at 100%.
   const exhaustion = led.mania ? corruptionExhaustion(total) : 0;
   const data = fxData({
-    name: `${t("Corruption.Name")} ${total}%`, img: "icons/svg/daze.svg", changes: stage.changes, statuses: stage.statuses,
+    name: `${t("Corruption.Name")} ${total}%`, img: "modules/jjk5e/icons/states/dazed.svg", changes: stage.changes, statuses: stage.statuses,
     description: stage.notes.length ? `<ul>${stage.notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "",
     flags: { [MODULE_ID]: { mentalCorruptionState: total, tempExhaustion: exhaustion || null } }
   });
@@ -22783,7 +22783,7 @@ async function applyCrushLoss(actor, amount) {
   const n = Math.floor(Number(amount));
   if (!actor?.isOwner || !(n > 0)) return 0;
   const total = (Number(crushEffect(actor)?.flags?.[MODULE_ID]?.crushTotal) || 0) + n;
-  await setKindEffect(actor, "crushLoss", { name: `${t("CursedSpeech.CrushName")} (-${total})`, img: "icons/svg/downgrade.svg",
+  await setKindEffect(actor, "crushLoss", { name: `${t("CursedSpeech.CrushName")} (-${total})`, img: "modules/jjk5e/icons/reduced.svg",
     changes: [{ key: "system.attributes.hp.tempmax", mode: 2, value: String(-total) }],
     description: `<p>${t("CursedSpeech.CrushHint", { total })}</p>`, flags: { jjk5e: { crushTotal: total } } });
   const hp = actor.system?.attributes?.hp ?? {};

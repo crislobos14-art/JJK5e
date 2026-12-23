@@ -14,7 +14,7 @@
    "description": "<p><strong>Grade 4</strong> — [[/r (1d16 + 4) * 100]] dollars ($500–2,000)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     1,
@@ -30,7 +30,7 @@
    "description": "<p><strong>Grade 3</strong> — [[/r (1d71 + 29) * 100]] dollars ($3,000–10,000)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     2,
@@ -46,7 +46,7 @@
    "description": "<p><strong>Grade 2</strong> — [[/r (1d151 + 99) * 100]] dollars ($10,000–25,000)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     3,
@@ -62,7 +62,7 @@
    "description": "<p><strong>Grade 1</strong> — [[/r (1d401 + 99) * 1000]] dollars ($100,000–500,000)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     4,
@@ -78,7 +78,7 @@
    "description": "<p><strong>Special Grade</strong> — $1,000,000 or more (GM)</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     5,

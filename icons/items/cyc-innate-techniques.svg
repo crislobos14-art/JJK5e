@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="cyc innate techniques">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-dice-d20 (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(268,55%,48%)"/><stop offset="68%" stop-color="hsl(268,55%,19%)"/>
-<stop offset="100%" stop-color="hsl(268,55%,9%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(268,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(268,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="64.0" y1="115.0" x2="64.0" y2="119.0"/><line x1="38.5" y1="108.2" x2="36.5" y2="111.6"/><line x1="19.8" y1="89.5" x2="16.4" y2="91.5"/><line x1="13.0" y1="64.0" x2="9.0" y2="64.0"/><line x1="19.8" y1="38.5" x2="16.4" y2="36.5"/><line x1="38.5" y1="19.8" x2="36.5" y2="16.4"/><line x1="64.0" y1="13.0" x2="64.0" y2="9.0"/><line x1="89.5" y1="19.8" x2="91.5" y2="16.4"/><line x1="108.2" y1="38.5" x2="111.6" y2="36.5"/><line x1="115.0" y1="64.0" x2="119.0" y2="64.0"/><line x1="108.2" y1="89.5" x2="111.6" y2="91.5"/><line x1="89.5" y1="108.2" x2="91.5" y2="111.6"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(268,45%,88%)" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 5"/>
-<g transform="translate(33.00 33.00) scale(0.12109)" fill="hsl(268,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="41.3" paint-order="stroke">
-<path d="M224.4-8.2c19.6-11.1 43.6-11.1 63.1 0l192 108.8c20 11.4 32.4 32.6 32.4 55.7l0 215.6c0 23-12.4 44.3-32.4 55.7l-192 108.8c-19.6 11.1-43.6 11.1-63.1 0L32.4 427.5C12.4 416.1 0 394.8 0 371.8L0 156.2c0-23 12.4-44.3 32.4-55.7L224.4-8.2zm52 73.2C267 49.8 245 49.8 235.6 65l-76.6 123.7-85.4-46.3-3.8-1.6c-8.9-2.7-18.8 1.1-23.4 9.6s-2.4 18.9 4.7 24.8l3.3 2.3 83.4 45.2-74.6 120.6C55.3 356.2 61 373 75 378.4l161 61.9 0 39.7c0 11 9 20 20 20s20-9 20-20l0-39.7 161-61.9c14-5.4 19.7-22.2 11.8-35l-74.7-120.6 83.4-45.2c9.7-5.3 13.3-17.4 8.1-27.1s-17.4-13.3-27.1-8.1L353 188.7 276.4 65zm-47 329.9l-122-46.9 54.5-88.1 67.5 135zM404.6 348l-122 46.9 67.5-135 54.5 88.1zM319.3 232L256 358.6 192.7 232 319.3 232zM308 192l-104.1 0 52-84 52 84z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="cyc innate techniques">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(268,55%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(268,55%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 6L234 66V190L128 250L22 190V66Z" fill="hsl(268,55%,62%)"/><path d="M128 58L196 172H60Z" fill="#efe6d6"/><path d="M128 6V58M22 66L128 58L234 66M22 190L60 172L22 66M234 190L196 172L234 66M60 172L128 250L196 172" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 106L134.4 127.6L156 134L134.4 140.4L128 162L121.6 140.4L100 134L121.6 127.6Z" fill="hsl(268,55%,62%)"/></g>
+</svg>

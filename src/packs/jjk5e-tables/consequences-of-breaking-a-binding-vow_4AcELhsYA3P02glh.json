@@ -13,7 +13,7 @@
    "text": "<p><strong>Death.</strong></p>",
    "description": "<p><strong>Death.</strong></p>",
    "name": "Death.",
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     1,
@@ -28,7 +28,7 @@
    "text": "<p><strong>You lose a limb.</strong></p>",
    "description": "<p><strong>You lose a limb.</strong></p>",
    "name": "You lose a limb.",
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     2,
@@ -43,7 +43,7 @@
    "text": "<p><strong>You lose a sense(D4: 1.Touch, 2. Taste, 3. Smell, 4. Sight)</strong></p>",
    "description": "<p><strong>You lose a sense(D4: 1.Touch, 2. Taste, 3. Smell, 4. Sight)</strong></p>",
    "name": "You lose a sense(D4: 1.Touch, 2. Taste, 3. Smell, 4. Sight)",
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     3,
@@ -58,7 +58,7 @@
    "text": "<p><strong>Your stats are reduced by 2.</strong></p>",
    "description": "<p><strong>Your stats are reduced by 2.</strong></p>",
    "name": "Your stats are reduced by 2.",
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     4,
@@ -73,7 +73,7 @@
    "text": "<p><strong>You cannot use Cursed Energy for 8d4 days.</strong></p>",
    "description": "<p><strong>You cannot use Cursed Energy for 8d4 days.</strong></p>",
    "name": "You cannot use Cursed Energy for 8d4 days.",
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     5,
@@ -88,7 +88,7 @@
    "text": "<p><strong>Your Innate Technique is confiscated for 6d4 days.</strong></p>",
    "description": "<p><strong>Your Innate Technique is confiscated for 6d4 days.</strong></p>",
    "name": "Your Innate Technique is confiscated for 6d4 days.",
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     6,

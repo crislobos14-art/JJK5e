@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="blind">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(320,60%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(320,60%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g opacity="0.45"><g transform="translate(128 72) rotate(0) scale(0.7) translate(-128 -128)"><path d="M14 128Q70 56 128 56Q186 56 242 128Q186 200 128 200Q70 200 14 128Z" fill="#efe6d6"/><circle cx="128" cy="128" r="52" fill="hsl(320,60%,62%)"/><circle cx="128" cy="128" r="25" fill="#121015"/><circle cx="144" cy="110" r="11" fill="#efe6d6"/></g></g><g opacity="0.7"><g transform="translate(128 106) rotate(0) scale(0.76) translate(-128 -128)"><path d="M14 128Q70 56 128 56Q186 56 242 128Q186 200 128 200Q70 200 14 128Z" fill="#efe6d6"/><circle cx="128" cy="128" r="52" fill="hsl(320,60%,62%)"/><circle cx="128" cy="128" r="25" fill="#121015"/><circle cx="144" cy="110" r="11" fill="#efe6d6"/></g></g><g transform="translate(128 158) rotate(0) scale(0.86) translate(-128 -128)"><path d="M14 128Q70 56 128 56Q186 56 242 128Q186 200 128 200Q70 200 14 128Z" fill="#efe6d6"/><circle cx="128" cy="128" r="52" fill="hsl(320,60%,62%)"/><circle cx="128" cy="128" r="25" fill="#121015"/><circle cx="144" cy="110" r="11" fill="#efe6d6"/></g></g>
+</svg>

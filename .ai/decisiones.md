@@ -568,5 +568,6 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Por debajo de nivel 6 el límite de Voracity es el modificador de EM en total; desde nivel 6 se cuentan criaturas (modificador de EM + 2). En ambos casos, por cadáver, el modificador de EM.
 - Technique Ignition deja secuelas solo si dura el minuto completo. Si acaba antes por la salvación, no hay secuelas.
 - `flags.jjk5e.endsTempHP` borra los puntos de golpe temporales al terminar el efecto. `flags.jjk5e.ceMaxLoss` baja el máximo de EM hasta un descanso largo.
-- Los tokens se dibujan en `tools/build-tokens.mjs` y viven en `icons/tokens/`. Son dibujos originales: no se copian diseños del manga ni del anime. Los shikigami con nombre propio conservan su sello.
+- Los tokens se dibujan en `tools/build-tokens.mjs` y viven en `icons/tokens/`. Son dibujos originales: no se copian diseños del manga ni del anime. Los shikigami con nombre propio usan animales genéricos.
+- Los iconos salen de `icons/ICONS.tsv` (archivo, familia y dibujo) con `node tools/build-icons.mjs`; los dibujos están en `tools/icon-art.mjs`. Ya no usan glifos de Font Awesome (sustituye las notas de 2.16 y 2.22.1). `#1` a `#4` o `#s` tras el dibujo muestran el grado. Una prueba exige que cada archivo coincida con la lista.
 - `scripts/jjk5e.js` se divide solo por funciones sin estado ni globales de Foundry. El bloque del turno y el de las tablas se quedan: varias pruebas leen su código como texto. El resto espera a la prueba en vivo.

@@ -11,19 +11,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { n, INK, BONE, SHADE, SEAL, GOLD, CE, RCT, VENOM, STEEL, MOSS, WOOD, mirror, turn, p, line, dot, star, frame } from "./icon-art.mjs";
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "icons", "tokens");
-const INK = "#121015", BONE = "#efe6d6", SHADE = "#b9ab96", SEAL = "#c8243f", GOLD = "#d4af37", CE = "#a58adf", RCT = "#68d8bd", VENOM = "#9bc53d", STEEL = "#8fa3b8", MOSS = "#7d9464", WOOD = "#b98552";
-const n = (x) => Number(x.toFixed(1));
-/** A half and its reflection. The narrow strip in the middle is painted again without outline, so no seam is left. */
-const mirror = (half) => { const both = `<g>${half}</g><g transform="translate(256 0) scale(-1 1)">${half}</g>`; return `${both}<g clip-path="url(#seam)" stroke="none">${both}</g>`; };
-const turn = (count, shape, from = 0, step = 360 / count) => Array.from({ length: count }, (_, i) => `<g transform="rotate(${n(from + i * step)} 128 128)">${shape}</g>`).join("");
-const p = (d, fill = BONE, more = "") => `<path d="${d}" fill="${fill}"${more && ` ${more}`}/>`;
-const line = (d, stroke = INK, width = 4, more = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${more && ` ${more}`}/>`;
-const dot = (x, y, r, fill = INK, more = "") => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}"${more && ` ${more}`}/>`;
-const star = (points, outer, inner, fill, x = 128, y = 128, from = -90) => p(`M${Array.from({ length: points * 2 }, (_, i) => {
-  const a = (from + i * 180 / points) * Math.PI / 180, r = i % 2 ? inner : outer; return `${n(x + r * Math.cos(a))} ${n(y + r * Math.sin(a))}`; }).join("L")}Z`, fill);
-
 /* ---- creatures ---- */
 const foxHead = (x = "") => mirror(p("M129 92L106 88L68 34Q56 74 62 112Q62 144 92 172L129 210Z") + p("M74 54Q68 84 74 100L96 90Z", SEAL) + p("M129 210L104 184Q112 160 129 156Z", SHADE)
   + p("M78 128Q96 122 112 140Q92 146 78 128Z", INK) + line("M70 150L92 156M74 164L94 165", SEAL, 4)) + p("M118 192Q128 186 138 192L128 204Z", INK) + x;
@@ -48,7 +38,7 @@ const centipede = () => {
 const jelly = (body, rim) => mirror(line("M116 160Q96 190 112 214Q120 228 106 240M98 154Q70 178 78 204Q84 220 66 224M80 142Q50 154 50 178", BONE, 9)) + body + rim;
 const joint = (x, y) => dot(x, y, 9, INK) + dot(x, y, 5, GOLD);
 
-const CREATURES = {
+export const CREATURES = {
   "transfigured-creature": [CE, p("M70 58Q92 18 134 34Q176 16 196 62Q236 88 218 132Q236 178 196 200Q172 238 132 220Q88 240 66 200Q22 182 42 138Q22 96 70 58Z")
     + p("M70 58Q52 98 74 128Q58 170 66 200Q22 182 42 138Q22 96 70 58Z", SHADE) + dot(104, 92, 20, INK) + dot(108, 90, 9, CE) + dot(164, 76, 12, INK) + dot(166, 76, 5, CE) + dot(182, 122, 8, INK) + dot(183, 122, 3.4, CE)
     + p("M84 158Q128 138 184 164Q170 200 130 196Q96 194 84 158Z", "#3a1420") + [98, 120, 142, 163].map((x) => p(`M${x - 8} 153L${x} 172L${x + 9} 154Z`)).join("") + [108, 131, 153].map((x) => p(`M${x - 8} 194L${x} 177L${x + 8} 194Z`)).join("")
@@ -86,19 +76,6 @@ const CREATURES = {
   "modern-metal-puppet": [RCT, p("M172 48L196 4L188 60Z", STEEL) + p("M70 70L108 34H164L206 84L200 164L160 226H98L56 164Z") + p("M164 34L206 84L200 164L160 226H140L164 150Z", SHADE) + p("M60 100L206 88L202 132L58 138Z", INK) + dot(158, 112, 22, STEEL) + dot(158, 112, 14, INK) + dot(158, 112, 7, RCT) + line("M76 122H122", RCT, 6) + dot(134, 119, 4, RCT)
     + line("M98 160L122 226M158 160L142 226M108 34L114 86", INK, 4) + line("M112 176H146M116 192H142M120 208H138", INK, 6) + p("M40 118L60 108V152L40 144Z", STEEL) + dot(72, 156, 4, INK) + dot(188, 150, 4, INK)]
 };
-
-/** The seal behind the creature: a disc and a brushed ring that opens at the bottom right, like a stroke that lifts. */
-function frame(accent, art, label) {
-  const paper = accent === "paper", ground = paper ? "#d9cdb8" : INK, ring = paper ? INK : accent;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="${label}">
-<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
-${art.includes("#seam") ? '<clipPath id="seam"><rect x="123" y="0" width="10" height="256"/></clipPath>\n' : ""}<circle cx="128" cy="128" r="112" fill="${ground}"/>
-<circle cx="128" cy="128" r="84" fill="${paper ? BONE : accent}" fill-opacity="${paper ? 1 : 0.2}"/>
-<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="${ring}"/>
-<g stroke="${paper ? BONE : INK}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${art}</g>
-</svg>
-`;
-}
 
 export const TOKENS = Object.fromEntries(Object.entries(CREATURES).map(([name, [accent, art]]) => [name, frame(accent, art, name.replaceAll("-", " "))]));
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

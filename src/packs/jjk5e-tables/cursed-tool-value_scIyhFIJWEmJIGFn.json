@@ -14,7 +14,7 @@
    "description": "<p><strong>Grade 4</strong> — Weapon/armor value × 1</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     1,
@@ -30,7 +30,7 @@
    "description": "<p><strong>Grade 3</strong> — Weapon/armor value × 10</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     2,
@@ -46,7 +46,7 @@
    "description": "<p><strong>Grade 2</strong> — Weapon/armor value × 25</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     3,
@@ -62,7 +62,7 @@
    "description": "<p><strong>Grade 1</strong> — Weapon/armor value × 50</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     4,

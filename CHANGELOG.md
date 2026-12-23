@@ -15,6 +15,12 @@
 - 22 criaturas que compartían el icono de su técnica tienen un token propio, dibujado para el módulo: Kitsune, Inari, Ink Wolf, las marionetas, las criaturas de Orochi, los Dregs y otras.
 - En un mundo existente cambia solo la imagen que venía con el módulo. Las que haya puesto la mesa se quedan. Los tokens ya colocados en una escena no cambian.
 
+### Iconos
+- Todos los iconos de técnicas, dominios, objetos, clases, shikigamis, macros y estados propios se dibujaron de nuevo con el estilo de los tokens: 486 en total. Cada arma muestra su forma y cada técnica su propia imagen.
+- Los dominios llevan un anillo cerrado con ocho puertas. Los objetos que solo cambian de grado muestran de uno a cuatro puntos, o una estrella si son de grado especial.
+- Los yenes usan el mismo trazo. Los estados de D&D (derribado, aturdido y demás) conservan el icono del sistema.
+- Los archivos conservan su nombre, así que los mundos existentes los muestran al actualizar.
+
 ### Emulador
 - Aplica los encantamientos al objeto y a sus actividades, los efectos sobre la CA y sobre listas de resistencias, el daño base del arma y los bonificadores de ataque y daño del personaje.
 

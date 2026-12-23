@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="laplace s demon domain">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-chess-knight (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(320,60%,55%)"/><stop offset="68%" stop-color="hsl(320,60%,21%)"/>
-<stop offset="100%" stop-color="hsl(320,60%,10%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(320,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(320,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="14.7" y1="50.8" x2="10.9" y2="49.8"/><line x1="27.9" y1="27.9" x2="25.1" y2="25.1"/><line x1="50.8" y1="14.7" x2="49.8" y2="10.9"/><line x1="77.2" y1="14.7" x2="78.2" y2="10.9"/><line x1="100.1" y1="27.9" x2="102.9" y2="25.1"/><line x1="113.3" y1="50.8" x2="117.1" y2="49.8"/><line x1="113.3" y1="77.2" x2="117.1" y2="78.2"/><line x1="100.1" y1="100.1" x2="102.9" y2="102.9"/><line x1="77.2" y1="113.3" x2="78.2" y2="117.1"/><line x1="50.8" y1="113.3" x2="49.8" y2="117.1"/><line x1="27.9" y1="100.1" x2="25.1" y2="102.9"/><line x1="14.7" y1="77.2" x2="10.9" y2="78.2"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(320,45%,88%)" stroke-opacity=".85" stroke-width="3" />
-<circle cx="64" cy="64" r="40" fill="none" stroke="hsl(320,45%,88%)" stroke-opacity=".5" stroke-width="1.2"/>
-<g transform="translate(45.25 39.00) scale(0.09766)" fill="hsl(320,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="51.2" paint-order="stroke">
-<path d="M192-32c106 0 192 86 192 192l0 133.5c0 17-6.8 33.2-18.7 45.2L320 384 370.8 434.7c8.5 8.5 13.2 20 13.2 32 0 25-20.3 45.2-45.2 45.3L45.3 512c-25 0-45.2-20.3-45.2-45.3 0-12 4.8-23.5 13.2-32L64 384 64 349.4c0-18.7 8.2-36.4 22.3-48.6l89.7-76.8-48 0-12.1 12.1c-12.7 12.7-30 19.9-48 19.9-37.5 0-67.9-30.4-67.9-67.9l0-8.7c0-22.8 8.2-44.9 23.1-62.3L96 32 96 0c0-17.7 14.3-32 32-32l64 0zM160 72a24 24 0 1 0 0 48 24 24 0 1 0 0-48z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="laplace s demon domain">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="118" fill="hsl(320,60%,62%)"/><circle cx="128" cy="128" r="109" fill="#121015"/><circle cx="128" cy="128" r="100" fill="hsl(320,60%,62%)"/><circle cx="128" cy="128" r="94" fill="#121015"/><circle cx="128" cy="128" r="94" fill="hsl(320,60%,62%)" fill-opacity="0.38"/>
+<g fill="#efe6d6" stroke="#121015" stroke-width="3"><g transform="rotate(0 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(45 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(90 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(135 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(180 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(225 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(270 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(315 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g></g>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(0.76) translate(-128 -128)"><circle cx="128" cy="128" r="110" fill="#3a3340"/><g fill="none" stroke="hsl(320,60%,62%)" stroke-width="4"><ellipse cx="128" cy="128" rx="40" ry="104"/><ellipse cx="128" cy="128" rx="104" ry="40"/><circle cx="128" cy="128" r="80"/></g><g transform="translate(128 126) rotate(0) scale(0.62) translate(-128 -128)"><path d="M84 214Q80 162 122 130Q92 132 78 154L46 132Q48 86 92 58L96 20L128 46Q196 58 202 138Q202 184 188 214Z" fill="#efe6d6"/><path d="M128 46Q196 58 202 138Q202 184 188 214H146Q170 130 128 46Z" fill="#b9ab96"/><circle cx="106" cy="86" r="8" fill="#121015"/><rect x="66" y="208" width="140" height="30" rx="6" fill="hsl(320,60%,62%)"/></g></g></g>
+</svg>

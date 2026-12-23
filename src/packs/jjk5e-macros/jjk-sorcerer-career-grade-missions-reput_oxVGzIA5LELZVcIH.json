@@ -2,7 +2,7 @@
  "_id": "oxVGzIA5LELZVcIH",
  "name": "JJK: Sorcerer Career (Grade, Missions, Reputation)",
  "type": "script",
- "img": "icons/commodities/treasure/medal-ribbon-gold-blue.webp",
+ "img": "modules/jjk5e/icons/items/jjk-sorcerer-career.svg",
  "scope": "global",
  "command": "game.modules.get(\"jjk5e\").api.openCareer();",
  "flags": {

@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><radialGradient id="g" cx="50%" cy="40%" r="65%">
-<stop offset="0%" stop-color="hsl(0,65%,42%)"/><stop offset="70%" stop-color="hsl(0,75%,16%)"/>
-<stop offset="100%" stop-color="hsl(0,65%,8%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="56" fill="url(#g)"/>
-<circle cx="64" cy="64" r="56" fill="none" stroke="#e8d9ff" stroke-width="4"/>
-<circle cx="64" cy="64" r="48" fill="none" stroke="#e8d9ff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 5"/>
-<g transform="rotate(-35 64 64)" fill="#f2efe6" stroke="#3a1010" stroke-width="3"><rect x="44" y="56" width="40" height="16" rx="6"/><circle cx="40" cy="56" r="10"/><circle cx="40" cy="72" r="10"/><circle cx="88" cy="56" r="10"/><circle cx="88" cy="72" r="10"/></g><path d="M60 40 L70 60 L58 70 L68 90" fill="none" stroke="#d01010" stroke-width="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="limb">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(352,72%,52%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(352,72%,52%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="rotate(45 128 128)"><rect x="110" y="62" width="36" height="132" rx="3" fill="#efe6d6"/><circle cx="106" cy="50" r="25" fill="#efe6d6"/><circle cx="150" cy="50" r="25" fill="#efe6d6"/><circle cx="106" cy="206" r="25" fill="#efe6d6"/><circle cx="150" cy="206" r="25" fill="#efe6d6"/><path d="M108 124L132 116L122 142L148 134" fill="none" stroke="hsl(352,72%,52%)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>

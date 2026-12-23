@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><radialGradient id="g" cx="50%" cy="40%" r="65%">
-<stop offset="0%" stop-color="hsl(0,65%,42%)"/><stop offset="70%" stop-color="hsl(0,75%,16%)"/>
-<stop offset="100%" stop-color="hsl(0,65%,8%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="56" fill="url(#g)"/>
-<circle cx="64" cy="64" r="56" fill="none" stroke="#e8d9ff" stroke-width="4"/>
-<circle cx="64" cy="64" r="48" fill="none" stroke="#e8d9ff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 5"/>
-<path d="M76 14 L36 70 L60 70 L50 116 L94 52 L68 52 Z" fill="#111" stroke="#ff3030" stroke-width="5" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="zone">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(14,70%,60%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(14,70%,60%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(0.96) translate(-128 -128)"><g transform="translate(128 128) rotate(0) scale(1) translate(-128 -128)"><path d="M14 128Q70 56 128 56Q186 56 242 128Q186 200 128 200Q70 200 14 128Z" fill="#efe6d6"/><circle cx="128" cy="128" r="52" fill="hsl(14,70%,60%)"/><circle cx="128" cy="128" r="25" fill="#121015"/><circle cx="144" cy="110" r="11" fill="#efe6d6"/></g></g><g transform="translate(128 128) rotate(0) scale(0.34) translate(-128 -128)"><path d="M150 8L54 140H112L92 248L204 98H140Z" fill="#efe6d6"/></g></g>
+</svg>

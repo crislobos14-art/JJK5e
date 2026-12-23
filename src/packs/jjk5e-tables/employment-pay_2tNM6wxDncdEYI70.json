@@ -14,7 +14,7 @@
    "description": "<p><strong>Minimum Wage Employment</strong> — 10–40 hours per week: [[/r (1d43 + 7) * 10]] dollars ($80–500). The GM adjusts by proficiencies.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     1,
@@ -30,7 +30,7 @@
    "description": "<p><strong>Special Employment</strong> — Innate Technique or RCT: CE modifier × d4 × $100 per workweek (roll [[/r 1d4 * 100]] per point of CE modifier). Reverse Technique Prodigy or Mastered Reverse Technique: $10,000 per week.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     2,

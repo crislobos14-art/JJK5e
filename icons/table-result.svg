@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="table result">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(268,55%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(268,55%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 6L234 66V190L128 250L22 190V66Z" fill="hsl(268,55%,62%)"/><path d="M128 58L196 172H60Z" fill="#efe6d6"/><path d="M128 6V58M22 66L128 58L234 66M22 190L60 172L22 66M234 190L196 172L234 66M60 172L128 250L196 172" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 106L134.4 127.6L156 134L134.4 140.4L128 162L121.6 140.4L100 134L121.6 127.6Z" fill="hsl(268,55%,62%)"/></g>
+</svg>

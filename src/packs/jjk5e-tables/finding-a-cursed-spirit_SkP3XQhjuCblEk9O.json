@@ -14,7 +14,7 @@
    "description": "<p><strong>Grade 4</strong> — A weak curse.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 50,
    "range": [
     1,
@@ -30,7 +30,7 @@
    "description": "<p><strong>Grade 3</strong> — A lesser cursed spirit.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 25,
    "range": [
     51,
@@ -46,7 +46,7 @@
    "description": "<p><strong>Semi-Grade 2</strong></p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 15,
    "range": [
     76,
@@ -62,7 +62,7 @@
    "description": "<p><strong>Grade 2</strong> — A strong cursed spirit.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 9,
    "range": [
     91,
@@ -78,7 +78,7 @@
    "description": "<p><strong>Semi-Grade 1</strong> — A dangerous cursed spirit.</p>",
    "documentUuid": null,
    "flags": {},
-   "img": "icons/svg/d20-black.svg",
+   "img": "modules/jjk5e/icons/table-result.svg",
    "weight": 1,
    "range": [
     100,

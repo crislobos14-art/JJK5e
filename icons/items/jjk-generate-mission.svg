@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="jjk generate mission">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(240,55%,62%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(240,55%,62%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M60 44H196V212H60Z" fill="#efe6d6"/><rect x="40" y="22" width="176" height="30" rx="14" fill="#b9ab96"/><rect x="40" y="204" width="176" height="30" rx="14" fill="#b9ab96"/><path d="M84 78H172M84 104H172M84 130H140" fill="none" stroke="#121015" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="168" r="21" fill="hsl(240,55%,62%)"/></g>
+</svg>

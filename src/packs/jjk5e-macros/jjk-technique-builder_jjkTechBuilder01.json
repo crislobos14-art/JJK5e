@@ -2,7 +2,7 @@
  "_id": "jjkTechBuilder01",
  "name": "JJK: Technique Builder",
  "type": "script",
- "img": "icons/magic/symbols/question-stone-yellow.webp",
+ "img": "modules/jjk5e/icons/items/jjk-technique-builder.svg",
  "scope": "global",
  "command": "game.modules.get(\"jjk5e\").api.techniqueBuilder(canvas.tokens.controlled[0]?.actor ?? game.user.character ?? null);",
  "flags": {

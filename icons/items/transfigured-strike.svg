@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="transfigured strike">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="hsl(95,50%,50%)" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="hsl(95,50%,50%)"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><rect x="82" y="176" width="92" height="62" rx="8" fill="#b98552"/><rect x="76" y="178" width="104" height="18" rx="5" fill="hsl(95,50%,50%)"/><path d="M52 92Q52 66 76 66H184Q206 66 206 92V146Q204 184 170 186H88Q54 184 52 146Z" fill="#efe6d6"/><path d="M91 68V114M129 66V114M167 68V114" fill="none" stroke="#121015" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="118" width="106" height="34" rx="16" fill="#b9ab96"/><path d="M136 128L144 142" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M66 74L52 34L88 66ZM110 64L112 20L130 64Z" fill="hsl(95,50%,50%)"/></g><g transform="translate(256 0) scale(-1 1)"><path d="M66 74L52 34L88 66ZM110 64L112 20L130 64Z" fill="hsl(95,50%,50%)"/></g></g>
+</svg>

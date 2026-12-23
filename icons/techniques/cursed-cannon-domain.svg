@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="cursed cannon domain">
-<!-- JJK 5e glyph seal (tools/build-icons.mjs). Glyph: Font Awesome Free fa-bullseye (CC BY 4.0, https://fontawesome.com/license/free). -->
-<defs><radialGradient id="g" cx="50%" cy="38%" r="68%">
-<stop offset="0%" stop-color="hsl(24,25%,50%)"/><stop offset="68%" stop-color="hsl(24,25%,19%)"/>
-<stop offset="100%" stop-color="hsl(24,25%,9%)"/></radialGradient></defs>
-<rect width="128" height="128" rx="18" fill="#0d0a12"/>
-<circle cx="64" cy="64" r="57" fill="url(#g)"/>
-<circle cx="64" cy="64" r="57" fill="none" stroke="hsl(24,45%,88%)" stroke-width="3.5"/>
-<g stroke="hsl(24,45%,88%)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><line x1="100.1" y1="27.9" x2="102.9" y2="25.1"/><line x1="113.3" y1="50.8" x2="117.1" y2="49.8"/><line x1="113.3" y1="77.2" x2="117.1" y2="78.2"/><line x1="100.1" y1="100.1" x2="102.9" y2="102.9"/><line x1="77.2" y1="113.3" x2="78.2" y2="117.1"/><line x1="50.8" y1="113.3" x2="49.8" y2="117.1"/><line x1="27.9" y1="100.1" x2="25.1" y2="102.9"/><line x1="14.7" y1="77.2" x2="10.9" y2="78.2"/><line x1="14.7" y1="50.8" x2="10.9" y2="49.8"/><line x1="27.9" y1="27.9" x2="25.1" y2="25.1"/><line x1="50.8" y1="14.7" x2="49.8" y2="10.9"/><line x1="77.2" y1="14.7" x2="78.2" y2="10.9"/></g>
-<circle cx="64" cy="64" r="46" fill="none" stroke="hsl(24,45%,88%)" stroke-opacity=".85" stroke-width="3" />
-<circle cx="64" cy="64" r="40" fill="none" stroke="hsl(24,45%,88%)" stroke-opacity=".5" stroke-width="1.2"/>
-<g transform="translate(39.00 39.00) scale(0.09766)" fill="hsl(24,40%,95%)" stroke="#000" stroke-opacity=".45" stroke-width="51.2" paint-order="stroke">
-<path d="M448 256a192 192 0 1 0 -384 0 192 192 0 1 0 384 0zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm256 80a80 80 0 1 0 0-160 80 80 0 1 0 0 160zm0-224a144 144 0 1 1 0 288 144 144 0 1 1 0-288zM224 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128" role="img" aria-label="cursed cannon domain">
+<!-- JJK 5e icon, original drawing (tools/build-icons.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="118" fill="hsl(24,48%,62%)"/><circle cx="128" cy="128" r="109" fill="#121015"/><circle cx="128" cy="128" r="100" fill="hsl(24,48%,62%)"/><circle cx="128" cy="128" r="94" fill="#121015"/><circle cx="128" cy="128" r="94" fill="hsl(24,48%,62%)" fill-opacity="0.38"/>
+<g fill="#efe6d6" stroke="#121015" stroke-width="3"><g transform="rotate(0 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(45 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(90 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(135 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(180 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(225 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(270 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g><g transform="rotate(315 128 128)"><path d="M128 3L138 17L128 31L118 17Z"/></g></g>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><g transform="translate(128 128) rotate(0) scale(0.76) translate(-128 -128)"><g transform="rotate(45 128 128)"><path d="M84 214L98 30H158L172 214Q128 246 84 214Z" fill="#3a3340"/><rect x="86" y="14" width="84" height="32" rx="7" fill="#efe6d6"/><rect x="88" y="96" width="80" height="18" rx="3" fill="hsl(24,48%,62%)"/><rect x="82" y="158" width="92" height="18" rx="3" fill="hsl(24,48%,62%)"/><circle cx="128" cy="206" r="12" fill="#efe6d6"/></g><path d="M218 6L223.4 25.1L240.6 15.4L230.9 32.6L250 38L230.9 43.4L240.6 60.6L223.4 50.9L218 70L212.6 50.9L195.4 60.6L205.1 43.4L186 38L205.1 32.6L195.4 15.4L212.6 25.1Z" fill="hsl(24,48%,62%)"/><circle cx="76" cy="194" r="28" fill="#b9ab96"/><circle cx="76" cy="194" r="11" fill="#121015"/></g></g>
+</svg>

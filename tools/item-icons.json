@@ -1,1058 +1,1058 @@
 {
  "Battleaxe": [
   "weapon",
-  "fa-trowel"
+  "battleaxe"
  ],
  "Club": [
   "weapon",
-  "fa-baseball-bat-ball"
+  "club"
  ],
  "Dagger": [
   "weapon",
-  "fa-pen-fancy"
+  "dagger"
  ],
  "Flail": [
   "weapon",
-  "fa-link"
+  "flail"
  ],
  "Glaive": [
   "weapon",
-  "fa-khanda"
+  "glaive"
  ],
  "Great club": [
   "weapon",
-  "fa-baseball"
+  "great-club"
  ],
  "Greataxe": [
   "weapon",
-  "fa-trowel-bricks"
+  "battleaxe"
  ],
  "Greatsword": [
   "weapon",
-  "fa-khanda"
+  "greatsword"
  ],
  "Halberd": [
   "weapon",
-  "fa-staff-snake"
+  "halberd"
  ],
  "Handaxe": [
   "weapon",
-  "fa-hammer"
+  "axe"
  ],
  "Javelin": [
   "weapon",
-  "fa-location-arrow"
+  "javelin"
  ],
  "Lance": [
   "weapon",
-  "fa-chess-knight"
+  "lance"
  ],
  "Light Crossbow": [
   "weapon",
-  "fa-crosshairs"
+  "crossbow"
  ],
  "Light Hammer": [
   "weapon",
-  "fa-hammer"
+  "hammer"
  ],
  "Longbow": [
   "weapon",
-  "fa-bullseye"
+  "longbow"
  ],
  "Longsword": [
   "weapon",
-  "fa-khanda"
+  "sword"
  ],
  "Mace": [
   "weapon",
-  "fa-gavel"
+  "mace"
  ],
  "Maul": [
   "weapon",
-  "fa-gavel"
+  "maul"
  ],
  "Morningstar": [
   "weapon",
-  "fa-sun"
+  "morningstar"
  ],
  "Pike": [
   "weapon",
-  "fa-arrow-up-long"
+  "pike"
  ],
  "Quarterstaff": [
   "weapon",
-  "fa-grip-lines-vertical"
+  "staff"
  ],
  "Rapier": [
   "weapon",
-  "fa-pen-nib"
+  "rapier"
  ],
  "Scimitar": [
   "weapon",
-  "fa-moon"
+  "scimitar"
  ],
  "Shortbow": [
   "weapon",
-  "fa-bullseye"
+  "bow"
  ],
  "Shortsword": [
   "weapon",
-  "fa-scissors"
+  "shortsword"
  ],
  "Sickle": [
   "weapon",
-  "fa-wheat-awn"
+  "sickle"
  ],
  "Sling": [
   "weapon",
-  "fa-circle-dot"
+  "sling"
  ],
  "Spear": [
   "weapon",
-  "fa-arrow-up-long"
+  "spear"
  ],
  "Trident": [
   "weapon",
-  "fa-utensils"
+  "trident"
  ],
  "War Hammer": [
   "weapon",
-  "fa-hammer"
+  "warhammer"
  ],
  "War Pick": [
   "weapon",
-  "fa-person-digging"
+  "pick"
  ],
  "Whip": [
   "weapon",
-  "fa-wave-square"
+  "whip"
  ],
  "Katana": [
   "weapon",
-  "fa-khanda"
+  "katana"
  ],
  "Tonfa": [
   "weapon",
-  "fa-grip-lines"
+  "tonfa"
  ],
  "Knuckle Dusters": [
   "fist",
-  "fa-hand-fist"
+  "knuckles"
  ],
  "Gauntlets": [
   "fist",
-  "fa-hand-back-fist"
+  "gauntlet"
  ],
  "Throwing Knives": [
   "weapon",
-  "fa-burst"
+  "throwing-knives"
  ],
  "Weighted Chain": [
   "weapon",
-  "fa-link"
+  "flail"
  ],
  "Three Segment Staff": [
   "weapon",
-  "fa-grip-vertical"
+  "three-section-staff"
  ],
  "War Fan": [
   "weapon",
-  "fa-fan"
+  "war-fan"
  ],
  "Paper Fan": [
   "weapon",
-  "fa-fan"
+  "paper-fan"
  ],
  "Hand Sword": [
   "weapon",
-  "fa-hand"
+  "claw-hand"
  ],
  "Handgun": [
   "gun",
-  "fa-gun"
+  "pistol"
  ],
  "Revolver": [
   "gun",
-  "fa-gun"
+  "revolver"
  ],
  "Rifle": [
   "gun",
-  "fa-crosshairs"
+  "rifle"
  ],
  "Black Rope": [
   "tool",
-  "fa-link"
+  "rope"
  ],
  "Blood Spear": [
   "tool",
-  "fa-droplet"
+  "blood-spear"
  ],
  "Chain of 1000 Miles": [
   "tool",
-  "fa-link-slash"
+  "endless-chain"
  ],
  "Chains of Heaven": [
   "tool",
-  "fa-link"
+  "chain"
  ],
  "Claws of Calamity": [
   "tool",
-  "fa-paw"
+  "claw-hand"
  ],
  "Cursed Soaked Kukri": [
   "tool",
-  "fa-skull"
+  "kukri"
  ],
  "Cursed Tanto": [
   "tool",
-  "fa-khanda"
+  "tanto"
  ],
  "Demon-Culling Greatsword": [
   "tool",
-  "fa-dragon"
+  "greatsword"
  ],
  "Dragon Bone": [
   "tool",
-  "fa-bone"
+  "dragon-bone"
  ],
  "Dragonfly Knuckles": [
   "tool",
-  "fa-hand-fist"
+  "dragonfly-knuckles"
  ],
  "Festering Life Sword": [
   "tool",
-  "fa-biohazard"
+  "scimitar"
  ],
  "Fuko": [
   "tool",
-  "fa-wind"
+  "sickle"
  ],
  "Gauntlets of Life Catching": [
   "tool",
-  "fa-hand-holding-heart"
+  "life-gauntlet"
  ],
  "Gauntlets of Oni Power": [
   "tool",
-  "fa-hand-back-fist"
+  "oni-gauntlet"
  ],
  "Hiten": [
   "tool",
-  "fa-feather"
+  "trident"
  ],
  "Inverted Spear of Heaven": [
   "tool",
-  "fa-arrow-down-long"
+  "zigzag-blade"
  ],
  "Kamutoke": [
   "tool",
-  "fa-bolt-lightning"
+  "trident"
  ],
  "Nyoi Staff": [
   "tool",
-  "fa-up-down"
+  "extending-staff"
  ],
  "Playful Cloud": [
   "tool",
-  "fa-cloud"
+  "three-section-staff"
  ],
  "Seki": [
   "tool",
-  "fa-gem"
+  "seki"
  ],
  "Slaughter Demon": [
   "tool",
-  "fa-skull-crossbones"
+  "tanto"
  ],
  "Soul Split Katana": [
   "tool",
-  "fa-ghost"
+  "soul-katana"
  ],
  "Sword of Extermination": [
   "tool",
-  "fa-ban"
+  "greatsword"
  ],
  "Tempest Ring": [
   "tool",
-  "fa-hurricane"
+  "storm-ring"
  ],
  "Bulletproof Jacket": [
   "equipment",
-  "fa-vest"
+  "vest"
  ],
  "Bulletproof Suit": [
   "equipment",
-  "fa-user-shield"
+  "bulletproof-suit"
  ],
  "Chainmail": [
   "equipment",
-  "fa-vest-patches"
+  "mail"
  ],
  "Dense Coat": [
   "equipment",
-  "fa-shirt"
+  "coat"
  ],
  "Hide": [
   "equipment",
-  "fa-paw"
+  "hide"
  ],
  "Light Bulletproof Shirt": [
   "equipment",
-  "fa-shirt"
+  "vest"
  ],
  "Plate": [
   "equipment",
-  "fa-shield-halved"
+  "plate"
  ],
  "Ring Mail": [
   "equipment",
-  "fa-ring"
+  "ring-mail"
  ],
  "Shield": [
   "equipment",
-  "fa-shield"
+  "shield"
  ],
  "Thick Shirt": [
   "equipment",
-  "fa-shirt"
+  "shirt"
  ],
  "Cellphone": [
   "loot",
-  "fa-mobile-screen"
+  "phone"
  ],
  "Burglar's Pack": [
   "container",
-  "fa-mask"
+  "burglar-mask"
  ],
  "Diplomat’s Pack": [
   "container",
-  "fa-handshake"
+  "handshake"
  ],
  "Dungeoneer's Pack": [
   "container",
-  "fa-dungeon"
+  "dungeon"
  ],
  "Entertainer's Pack": [
   "container",
-  "fa-masks-theater"
+  "masks"
  ],
  "Explorer's Pack": [
   "container",
-  "fa-compass"
+  "backpack"
  ],
  "Priest’s Pack": [
   "container",
-  "fa-place-of-worship"
+  "temple"
  ],
  "Scholar's Pack": [
   "container",
-  "fa-book-open"
+  "books"
  ],
  "Ability Improvement (1 PP)": [
   "curse",
-  "fa-arrow-trend-up"
+  "growth-arrow"
  ],
  "Additional Limbs (3 PP)": [
   "curse",
-  "fa-hands"
+  "arms"
  ],
  "Alternate Movement (3 PP)": [
   "curse",
-  "fa-shoe-prints"
+  "steps"
  ],
  "Alternate Movement Improvement (2 PP)": [
   "curse",
-  "fa-person-running"
+  "run"
  ],
  "Ambush Predator (1 PP)": [
   "curse",
-  "fa-user-ninja"
+  "ambush"
  ],
  "Curse Weapon (1 PP)": [
   "curse",
-  "fa-khanda"
+  "katana"
  ],
  "Curse Weapon: Claw (2 PP)": [
   "curse",
-  "fa-paw"
+  "claw-hand"
  ],
  "Curse Weapon: Fangs (2 PP)": [
   "curse",
-  "fa-tooth"
+  "fangs"
  ],
  "Curse Weapon: Gnarled Fist (2 PP)": [
   "curse",
-  "fa-hand-fist"
+  "gnarled-fist"
  ],
  "Cursed Armor (4 PP)": [
   "curse",
-  "fa-shield-virus"
+  "cursed-shield"
  ],
  "Cursed Energy Understanding (6 PP)": [
   "curse",
-  "fa-yin-yang"
+  "energy"
  ],
  "Cursed Inventory (3 PP)": [
   "curse",
-  "fa-box-open"
+  "inventory"
  ],
  "Cursed Weapon: Tail (2 PP)": [
   "curse",
-  "fa-worm"
+  "tail"
  ],
  "Darkvision (1 PP)": [
   "curse",
-  "fa-eye-low-vision"
+  "darkvision"
  ],
  "Flight (6 PP)": [
   "curse",
-  "fa-feather-pointed"
+  "wings"
  ],
  "Flight Improvement (3 PP)": [
   "curse",
-  "fa-plane-up"
+  "wings"
  ],
  "General Understanding (5 PP)": [
   "curse",
-  "fa-book-skull"
+  "cursed-book"
  ],
  "Greater Affinity (8 PP)": [
   "curse",
-  "fa-star-of-david"
+  "hexagram"
  ],
  "Greater Cursesight (2 PP)": [
   "curse",
-  "fa-eye"
+  "cursed-eye"
  ],
  "Greater Flight Improvement (4 PP)": [
   "curse",
-  "fa-jet-fighter-up"
+  "greater-wings"
  ],
  "Horrifying Form (1 PP)": [
   "curse",
-  "fa-face-dizzy"
+  "face-dizzy"
  ],
  "Increased Speed (1 PP)": [
   "curse",
-  "fa-gauge-high"
+  "run"
  ],
  "Multiple Eyes (3 PP)": [
   "curse",
-  "fa-eye-dropper"
+  "eyes"
  ],
  "Offensive Output (4 PP)": [
   "curse",
-  "fa-burst"
+  "output-burst"
  ],
  "Poisonous Weapon (2 PP)": [
   "curse",
-  "fa-flask-vial"
+  "jar"
  ],
  "Powerful Build (2 PP)": [
   "curse",
-  "fa-dumbbell"
+  "muscle"
  ],
  "Shifting Form (4 PP)": [
   "curse",
-  "fa-shuffle"
+  "shapeshift"
  ],
  "Size Increase (4 PP)": [
   "curse",
-  "fa-up-right-and-down-left-from-center"
+  "grow"
  ],
  "Technique Understanding (8 PP)": [
   "curse",
-  "fa-brain"
+  "brain"
  ],
  "Shikigami Improvement": [
   "class-shikigami-user",
-  "fa-arrow-up-right-dots"
+  "growth"
  ],
  "JJK: Choose Innate Technique": [
   "spell",
-  "fa-hand-sparkles"
+  "hand-spark"
  ],
  "JJK: Create Character": [
   "spell",
-  "fa-user-plus"
+  "character"
  ],
  "JJK: Fill JJK Hotbar": [
   "spell",
-  "fa-table-cells-large"
+  "grid"
  ],
  "JJK: Import / Update Compendiums": [
   "spell",
-  "fa-file-import"
+  "import"
  ],
  "JJK: Set Cursed Energy Ability": [
   "spell",
-  "fa-sliders"
+  "sliders"
  ],
  "Aggressive": [
   "shadow",
-  "fa-angles-right"
+  "forward"
  ],
  "Amphibious": [
   "shadow",
-  "fa-water"
+  "gills"
  ],
  "Bite": [
   "fist",
-  "fa-tooth"
+  "bite"
  ],
  "Bite (Serpent)": [
   "fist",
-  "fa-worm"
+  "snake"
  ],
  "Bite (Tiger)": [
   "fist",
-  "fa-cat"
+  "fangs"
  ],
  "Claw": [
   "fist",
-  "fa-paw"
+  "claws"
  ],
  "Conditional Adaptation": [
   "shadow",
-  "fa-dharmachakra"
+  "wheel"
  ],
  "Constrict": [
   "fist",
-  "fa-circle-notch"
+  "constrict"
  ],
  "Cursed Energy Beam": [
   "shadow",
-  "fa-bolt"
+  "beam"
  ],
  "Cursed Energy Boost": [
   "shadow",
-  "fa-angles-up"
+  "energy-up"
  ],
  "Cursed Storage (6th level)": [
   "shadow",
-  "fa-box-archive"
+  "storage-box"
  ],
  "Eight Handled Wheel": [
   "shadow",
-  "fa-dharmachakra"
+  "wheel"
  ],
  "Electrified Wings": [
   "shadow",
-  "fa-bolt-lightning"
+  "electric-wings"
  ],
  "Flood (Recharge 6)": [
   "shadow",
-  "fa-house-flood-water"
+  "flood"
  ],
  "Flurry (Costs 1 Action)": [
   "fist",
-  "fa-hands-clapping"
+  "claws"
  ],
  "Flyby": [
   "shadow",
-  "fa-feather"
+  "wing"
  ],
  "Gore": [
   "fist",
-  "fa-cow"
+  "ox"
  ],
  "Horn": [
   "fist",
-  "fa-horse-head"
+  "horn"
  ],
  "Incorporeal": [
   "shadow",
-  "fa-ghost"
+  "ghost"
  ],
  "Keen Hearing": [
   "shadow",
-  "fa-ear-listen"
+  "ear"
  ],
  "Keen Hearing and Sight": [
   "shadow",
-  "fa-binoculars"
+  "eye-ear"
  ],
  "Keen Hearing and Smell": [
   "shadow",
-  "fa-ear-deaf"
+  "ear-nose"
  ],
  "Keen Smell": [
   "shadow",
-  "fa-wind"
+  "nose"
  ],
  "Kick": [
   "fist",
-  "fa-shoe-prints"
+  "kick"
  ],
  "Legendary Resistance (5/day)": [
   "shadow",
-  "fa-crown"
+  "holy-medal"
  ],
  "Lingering Hatred": [
   "shadow",
-  "fa-face-angry"
+  "rage"
  ],
  "Living Cover": [
   "shadow",
-  "fa-shield-heart"
+  "living-cover"
  ],
  "Magic Weapons": [
   "shadow",
-  "fa-wand-sparkles"
+  "wand"
  ],
  "Mourning Roar (Recharge 6)": [
   "shadow",
-  "fa-volume-high"
+  "roar"
  ],
  "Multiattack": [
   "fist",
-  "fa-layer-group"
+  "layers"
  ],
  "Obstacle Adaptation": [
   "shadow",
-  "fa-road-barrier"
+  "adaptive-cover"
  ],
  "Pack Tactics": [
   "shadow",
-  "fa-people-group"
+  "pack"
  ],
  "Pounce": [
   "fist",
-  "fa-person-falling-burst"
+  "pounce"
  ],
  "Quick Adaptation (Costs 3 Actions)": [
   "shadow",
-  "fa-forward-fast"
+  "forward"
  ],
  "RCT Pool": [
   "shadow",
-  "fa-heart-pulse"
+  "pulse"
  ],
  "Regeneration": [
   "shadow",
-  "fa-arrows-rotate"
+  "cycle"
  ],
  "Reverse Cursed Energy Aura": [
   "shadow",
-  "fa-sun"
+  "heal"
  ],
  "Reverse Cursed Technique": [
   "shadow",
-  "fa-heart-circle-plus"
+  "heal"
  ],
  "Reverse Cursed Technique (Self)": [
   "shadow",
-  "fa-kit-medical"
+  "medkit"
  ],
  "Slam": [
   "fist",
-  "fa-explosion"
+  "slam"
  ],
  "Standing Leap": [
   "shadow",
-  "fa-person-arrow-up-from-line"
+  "leap"
  ],
  "Stomp": [
   "fist",
-  "fa-shoe-prints"
+  "stomp"
  ],
  "Swarm": [
   "shadow",
-  "fa-bugs"
+  "insects"
  ],
  "Swoop": [
   "shadow",
-  "fa-crow"
+  "dive"
  ],
  "Tongue": [
   "fist",
-  "fa-frog"
+  "tongue"
  ],
  "Totality": [
   "shadow",
-  "fa-shield-dog"
+  "ink-hound"
  ],
  "Trampling Charge": [
   "fist",
-  "fa-hippo"
+  "charge"
  ],
  "Unrelenting Charge": [
   "fist",
-  "fa-person-running"
+  "charge"
  ],
  "Unarmed Strike (Heavenly Restriction)": [
   "class-heavenly-restriction",
-  "fa-hand-fist"
+  "punch"
  ],
  "Unarmed Strike (Juggernaut)": [
   "class-juggernaut",
-  "fa-hand-fist"
+  "punch"
  ],
  "Unarmed Strike (Scout)": [
   "class-scout",
-  "fa-hand-fist"
+  "punch"
  ],
  "Unarmed Strike (Shikigami User)": [
   "class-shikigami-user",
-  "fa-hand-fist"
+  "punch"
  ],
  "Unarmed Strike (Warrior)": [
   "class-warrior",
-  "fa-hand-fist"
+  "punch"
  ],
  "+1 Cursed Weapon": [
   "weapon",
-  "fa-plus"
+  "shortsword"
  ],
  "+2 Cursed Weapon": [
   "weapon",
-  "fa-square-plus"
+  "katana"
  ],
  "+3 Cursed Weapon": [
   "weapon",
-  "fa-circle-plus"
+  "greatsword"
  ],
  "Basic Cursed Tool Knife": [
   "tool",
-  "fa-scissors"
+  "knife"
  ],
  "Basic Cursed Weapon": [
   "weapon",
-  "fa-khanda"
+  "sword"
  ],
  "Binding Cord": [
   "tool",
-  "fa-link"
+  "rope"
  ],
  "Clockwork Amulet": [
   "loot",
-  "fa-clock"
+  "amulet"
  ],
  "Collar of the Chained": [
   "loot",
-  "fa-circle-notch"
+  "collar"
  ],
  "Comprehensive Monocle": [
   "loot",
-  "fa-magnifying-glass"
+  "monocle"
  ],
  "Crystal Bracelet": [
   "loot",
-  "fa-gem"
+  "bracelet"
  ],
  "Curse Detector": [
   "loot",
-  "fa-satellite-dish"
+  "radar"
  ],
  "Cursed Battery": [
   "loot",
-  "fa-battery-full"
+  "battery"
  ],
  "Cursed Glasses": [
   "loot",
-  "fa-glasses"
+  "glasses"
  ],
  "Cursed Lantern": [
   "loot",
-  "fa-lightbulb"
+  "lantern"
  ],
  "Cursed Rope": [
   "tool",
-  "fa-link"
+  "rope"
  ],
  "Cursed Seal Stamp": [
   "loot",
-  "fa-stamp"
+  "stamp"
  ],
  "Cursed Tattoo": [
   "loot",
-  "fa-signature"
+  "tattoo"
  ],
  "Cursed Zipper": [
   "loot",
-  "fa-grip-lines"
+  "zipper"
  ],
  "Cursewrought Armor": [
   "equipment",
-  "fa-shield-halved"
+  "cursed-plate"
  ],
  "Cursewrought Weapon": [
   "weapon",
-  "fa-khanda"
+  "greatsword"
  ],
  "Dread Helm": [
   "equipment",
-  "fa-helmet-un"
+  "helm"
  ],
  "Drink of Pugilism": [
   "consumable",
-  "fa-wine-bottle"
+  "wine"
  ],
  "Eternal Peach": [
   "consumable",
-  "fa-apple-whole"
+  "peach"
  ],
  "Floating Armor": [
   "equipment",
-  "fa-cloud"
+  "floating-armor"
  ],
  "Garb of the Deep Swimmer": [
   "equipment",
-  "fa-person-swimming"
+  "swimsuit"
  ],
  "Gradient Armor of Curse Resistance": [
   "equipment",
-  "fa-shield-virus"
+  "gradient-plate"
  ],
  "Helm of Awareness": [
   "equipment",
-  "fa-eye"
+  "eye-helm"
  ],
  "Imbued Items (4th Grade)": [
   "loot",
-  "fa-star-half-stroke"
+  "half-star"
  ],
  "Improved Items (1st Grade)": [
   "loot",
-  "fa-star"
+  "star"
  ],
  "Improved Items (2nd Grade)": [
   "loot",
-  "fa-star"
+  "star"
  ],
  "Improved Items (3rd Grade)": [
   "loot",
-  "fa-star"
+  "star"
  ],
  "Improved Items (Special Grade)": [
   "loot",
-  "fa-crown"
+  "crown"
  ],
  "King of Rock": [
   "loot",
-  "fa-guitar"
+  "rockstar"
  ],
  "Lesser Exorcism Talisman": [
   "loot",
-  "fa-scroll"
+  "exorcism-talisman"
  ],
  "Lesser Sealing Talisman": [
   "loot",
-  "fa-stamp"
+  "sealing-talisman"
  ],
  "Lesser Warding Talisman": [
   "loot",
-  "fa-shield"
+  "warding-talisman"
  ],
  "Major Technique Items (1st Grade)": [
   "loot",
-  "fa-wand-magic-sparkles"
+  "wand"
  ],
  "Minor Technique Items (3rd Grade)": [
   "loot",
-  "fa-wand-magic"
+  "minor-magic"
  ],
  "Necklace of Adaptation": [
   "loot",
-  "fa-dharmachakra"
+  "wheel-necklace"
  ],
  "Par Technique Items (2nd Grade)": [
   "loot",
-  "fa-wand-sparkles"
+  "wand"
  ],
  "Perfume of Bewitching": [
   "consumable",
-  "fa-spray-can-sparkles"
+  "perfume"
  ],
  "Poison Jar": [
   "consumable",
-  "fa-jar"
+  "jar"
  ],
  "Prayer Beads": [
   "loot",
-  "fa-circle-nodes"
+  "beads"
  ],
  "Purified Salt": [
   "consumable",
-  "fa-mortar-pestle"
+  "salt"
  ],
  "Repurposed Cursed Corpse (2nd Grade)": [
   "tool",
-  "fa-skull"
+  "corpse"
  ],
  "Repurposed Cursed Corpse (3rd Grade)": [
   "tool",
-  "fa-skull"
+  "corpse"
  ],
  "Returning Weapon": [
   "weapon",
-  "fa-rotate-left"
+  "returning-blade"
  ],
  "Saddle of the Cavalier": [
   "equipment",
-  "fa-horse"
+  "saddle"
  ],
  "Saturated Weapon": [
   "weapon",
-  "fa-droplet"
+  "tanto"
  ],
  "Shikigami Feed (1st Grade)": [
   "consumable",
-  "fa-bowl-food"
+  "bowl"
  ],
  "Shikigami Feed (2nd Grade)": [
   "consumable",
-  "fa-bowl-food"
+  "bowl"
  ],
  "Shikigami Feed (3rd Grade)": [
   "consumable",
-  "fa-bowl-food"
+  "bowl"
  ],
  "Shikigami Feed (4th Grade)": [
   "consumable",
-  "fa-bowl-food"
+  "bowl"
  ],
  "Spiked Shield": [
   "equipment",
-  "fa-shield"
+  "spiked-shield"
  ],
  "Staff of the Python": [
   "tool",
-  "fa-staff-snake"
+  "python-staff"
  ],
  "Top Technique Items (Special Grade)": [
   "loot",
-  "fa-crown"
+  "crown"
  ],
  "Trick Mirror": [
   "loot",
-  "fa-clone"
+  "mirror"
  ],
  "Wailing Bell": [
   "loot",
-  "fa-bell"
+  "bell"
  ],
  "Walloping Ammunition": [
   "gun",
-  "fa-bomb"
+  "bomb"
  ],
  "Whistling Bullets": [
   "gun",
-  "fa-volume-high"
+  "whistling-bullet"
  ],
  "Advanced Cursed Energy Manipulation": [
   "ce",
-  "fa-atom"
+  "energy-orb"
  ],
  "Mastered Cursed Energy Manipulation": [
   "ce",
-  "fa-yin-yang"
+  "energy-mastery"
  ],
  "Skilled Cursed Energy Manipulation": [
   "ce",
-  "fa-circle-nodes"
+  "energy-nodes"
  ],
  "JJK: Customize Shikigami": [
   "spell",
-  "fa-dog"
+  "ink-scroll"
  ],
  "JJK: Generate Curse (GM)": [
   "spell",
-  "fa-skull"
+  "monster"
  ],
  "JJK: Negative Emotion Recovery": [
   "spell",
-  "fa-face-angry"
+  "feeding"
  ],
  "JJK: Regain Cursed Energy": [
   "spell",
-  "fa-battery-full"
+  "energy-regain"
  ],
  "JJK: Short Rest CE Recovery": [
   "spell",
-  "fa-mug-hot"
+  "tea"
  ],
  "JJK: Spend Cursed Energy": [
   "spell",
-  "fa-fire"
+  "energy-spend"
  ],
  "Average Cursed Energy": [
   "background",
-  "fa-chart-simple"
+  "energy-dial"
  ],
  "Consequences of Breaking a Binding Vow": [
   "vow",
-  "fa-handshake-slash"
+  "broken"
  ],
  "Cursed Tool Sale Value": [
   "background",
-  "fa-coins"
+  "coins"
  ],
  "Cursed Upon Death (madness check)": [
   "background",
-  "fa-skull"
+  "madness"
  ],
  "Domain Expansion: Deadly Sentencing": [
   "domain",
-  "fa-gavel"
+  "judgement"
  ],
  "Employment Pay (Ways to Make Money)": [
   "background",
-  "fa-money-bill"
+  "money"
  ],
  "Finding a Cursed Spirit": [
   "background",
-  "fa-magnifying-glass"
+  "lens"
  ],
  "Limb Damage Table": [
   "background",
-  "fa-bone"
+  "limb"
  ],
  "Mission Rewards (Taking Missions)": [
   "background",
-  "fa-trophy"
+  "trophy"
  ],
  "CyC: Innate Techniques": [
   "ce",
-  "fa-dice-d20"
+  "d20"
  ],
  "CyC: CT Reversals": [
   "ce",
-  "fa-arrows-rotate"
+  "reversal"
  ],
  "CyC: Feats & Character Options": [
   "background",
-  "fa-feather-pointed"
+  "quill"
  ],
  "CyC: Cursed Tools (1st Grade)": [
   "tool",
-  "fa-dice"
+  "dice"
  ],
  "CyC: Cursed Tools (2nd Grade)": [
   "tool",
-  "fa-dice"
+  "dice"
  ],
  "CyC: Cursed Tools (3rd Grade)": [
   "tool",
-  "fa-dice"
+  "dice"
  ],
  "CyC: Cursed Tools (4th Grade)": [
   "tool",
-  "fa-dice"
+  "dice"
  ],
  "CyC: Cursed Tools (Special Grade)": [
   "tool",
-  "fa-dice"
+  "dice"
  ],
  "CyC: Cursed Tools (Varies)": [
   "tool",
-  "fa-dice"
+  "dice"
  ],
  "Cursed Technique Reversals (All)": [
   "ce",
-  "fa-arrows-rotate"
+  "reversal"
  ],
  "Transfigured Creature (base)": [
   "curse",
-  "fa-hand"
+  "monster"
  ]
 }
