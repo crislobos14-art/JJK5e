@@ -502,3 +502,19 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk5e-inspector .jjk-insp tr.is-warn td:first-child { color: #e5bf76; font-weight: 600; }
 .jjk5e-inspector .jjk-insp-summary { font-weight: 600; }
 .jjk5e-inspector .window-content { max-height: 80vh; overflow: auto; }
+
+/* Voracity: what to take from the devoured creature */
+.jjk5e-dialog .jjk-devour { display: grid; gap: 8px; }
+.jjk5e-dialog .jjk-devour-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin: 0; }
+.jjk5e-dialog .jjk-devour-head > span { font-size: 12px; color: #c9c0d2; font-variant-numeric: tabular-nums; }
+.jjk5e-dialog .jjk-devour-list { display: grid; gap: 8px; max-height: min(52vh, 460px); overflow-y: auto; scrollbar-gutter: stable; }
+.jjk5e-dialog .jjk-devour fieldset { margin: 0; padding: 4px 8px 6px; min-width: 0; border: 1px solid rgb(239 230 214 / .18); border-radius: 4px; }
+.jjk5e-dialog .jjk-devour legend { padding: 0 4px; font-size: 12px; color: var(--jjk-gold, #e5bf76); }
+.jjk5e-dialog .jjk-devour-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 28px; padding: 2px 4px; border-radius: 3px; cursor: pointer; }
+.jjk5e-dialog .jjk-devour-row > input { margin: 0; accent-color: var(--jjk-seal-2, #c8243f); }
+.jjk5e-dialog .jjk-devour-row:hover { background: rgb(239 230 214 / .08); }
+.jjk5e-dialog .jjk-devour-row:has(:checked) { background: rgb(200 36 63 / .22); }
+.jjk5e-dialog .jjk-devour-row:has(:focus-visible) { outline: 2px solid var(--jjk-gold, #e5bf76); outline-offset: -2px; }
+.jjk5e-dialog .jjk-devour-name { overflow-wrap: anywhere; }
+.jjk5e-dialog .jjk-devour-value { font-size: 12px; color: #c9c0d2; font-variant-numeric: tabular-nums; }
+.jjk5e-dialog .jjk-devour-manual { border-top: 1px solid rgb(239 230 214 / .18); padding-top: 6px; border-radius: 0; }

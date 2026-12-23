@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="modern metal puppet">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#68d8bd" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#68d8bd"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M172 48L196 4L188 60Z" fill="#8fa3b8"/><path d="M70 70L108 34H164L206 84L200 164L160 226H98L56 164Z" fill="#efe6d6"/><path d="M164 34L206 84L200 164L160 226H140L164 150Z" fill="#b9ab96"/><path d="M60 100L206 88L202 132L58 138Z" fill="#121015"/><circle cx="158" cy="112" r="22" fill="#8fa3b8"/><circle cx="158" cy="112" r="14" fill="#121015"/><circle cx="158" cy="112" r="7" fill="#68d8bd"/><path d="M76 122H122" fill="none" stroke="#68d8bd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="134" cy="119" r="4" fill="#68d8bd"/><path d="M98 160L122 226M158 160L142 226M108 34L114 86" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 176H146M116 192H142M120 208H138" fill="none" stroke="#121015" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 118L60 108V152L40 144Z" fill="#8fa3b8"/><circle cx="72" cy="156" r="4" fill="#121015"/><circle cx="188" cy="150" r="4" fill="#121015"/></g>
+</svg>

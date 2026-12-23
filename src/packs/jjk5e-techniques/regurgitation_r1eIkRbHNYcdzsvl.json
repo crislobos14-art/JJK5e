@@ -50,12 +50,7 @@
      "concentration": false,
      "override": true
     },
-    "effects": [
-     {
-      "_id": "SgihuIVvGLwOpsER",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -100,8 +95,8 @@
    "technique": "Voracity",
    "level": 3,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "2dac3bd997",
+   "automation": "automated",
+   "rev": "b9d479fab1",
    "costWithItem": {
     "Ve8rA5LYWi4pxv0v": {
      "items": [
@@ -110,31 +105,10 @@
      "cost": 3
     }
    },
-   "automationNotes": "The bonus action spends the CE and starts the 1-hour timer. Copy the past stolen ability from its stat block by hand."
+   "automationNotes": "Choose one of the abilities you have stolen before: it returns for 1 hour and is removed at the end."
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",
  "_key": "!items!r1eIkRbHNYcdzsvl",
- "effects": [
-  {
-   "_id": "SgihuIVvGLwOpsER",
-   "name": "Regurgitated ability",
-   "img": "modules/jjk5e/icons/techniques/voracity.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Edit to add the stolen ability.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 600
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Voracity"
-    }
-   },
-   "_key": "!items.effects!r1eIkRbHNYcdzsvl.SgihuIVvGLwOpsER"
-  }
- ]
+ "effects": []
 }

@@ -283,6 +283,11 @@ export function installDnd5e(env) {
       ctx.foundry.utils.mergeObject(this, flat);
       return changes;
     }
+    /** dnd5e Activity#getActionType: mwak, rwak, msak or rsak. */
+    get actionType() {
+      const type = this.attack?.type ?? {}, classification = type.classification || (this.item?.type === "weapon" ? "weapon" : "spell");
+      return this.type === "attack" ? `${type.value === "ranged" ? "r" : "m"}${classification === "spell" ? "s" : "w"}ak` : this.type;
+    }
     get damageParts() { return this.damage?.parts ?? []; }
     /** Damage formula of one part, as dnd5e builds it. */
     partFormula(p, scaling = 0) {
@@ -297,8 +302,20 @@ export function installDnd5e(env) {
     getDamageConfig(config = {}) {
       const scaling = num(config.scaling ?? this.item?.flags?.dnd5e?.scaling);
       const parts = this.type === "heal" && this.healing ? [this.healing] : this.damageParts;
-      return { ...config, rolls: parts.map((p) => ({ parts: [this.partFormula(p, scaling)], data: this.getRollData(),
-        options: { type: [...asSet(p.types)][0] ?? (this.type === "heal" ? "healing" : ""), types: [...asSet(p.types)] } })), subject: this, scaling };
+      const sys = this.item?.system ?? {}, weapon = this.type === "attack" && this.item?.type === "weapon";
+      // AttackActivity#_getDamageParts and #_processDamagePart: the weapon's own damage, the modifier and the actor's bonuses.
+      const base = weapon && this.damage?.includeBase !== false && (num(sys.damage?.base?.number) || sys.damage?.base?.custom?.enabled || sys.damage?.base?.bonus) ? sys.damage.base : null;
+      const extras = (index) => {
+        const bonus = index === 0 && this.type === "attack" ? this.actor?.system?.bonuses?.[this.actionType]?.damage : "", out = [];
+        if (bonus && !/^0+$/.test(bonus)) out.push(String(bonus).replace(/^\s*\+\s*/, ""));
+        if (index !== 0 || !base) return out;
+        const natural = this.attack?.type?.classification === "spell" && sys.type?.value === "natural";
+        if (/d\d/.test(this.partFormula(base, 0)) && !natural && !/@mod/.test(this.partFormula(base, 0))) out.push("@mod");
+        if (num(sys.magicalBonus) && asSet(sys.properties).has("mgc")) out.push(String(num(sys.magicalBonus)));
+        return out;
+      };
+      return { ...config, rolls: [...(base ? [base] : []), ...parts].map((p, index) => ({ parts: [this.partFormula(p, p === base ? 0 : scaling), ...extras(index)], data: this.getRollData(),
+        ...(p === base ? { base: true } : {}), options: { type: [...asSet(p.types)][0] ?? (this.type === "heal" ? "healing" : ""), types: [...asSet(p.types)] } })), subject: this, scaling };
     }
     async rollDamage(config = {}, dialog = {}, message = {}) {
       const cfg = this.getDamageConfig(config);
@@ -336,7 +353,9 @@ export function installDnd5e(env) {
       const a = this.actor, data = this.getRollData();
       const bonus = num(simplify(this.attack?.bonus, data));
       if (this.attack?.flat) return bonus;
-      return num(a?.system?.abilities?.[this.ability]?.mod) + num(a?.system?.attributes?.prof) + bonus;
+      const all = num(simplify(String(a?.system?.bonuses?.[this.actionType]?.attack ?? "").replace(/^\s*\+\s*/, "") || "0", data));
+      const magic = this.item?.type === "weapon" && asSet(this.item.system.properties).has("mgc") ? num(this.item.system.magicalBonus) : 0;
+      return num(a?.system?.abilities?.[this.ability]?.mod) + num(a?.system?.attributes?.prof) + bonus + all + magic;
     }
     getAttackData() { return { ability: this.ability, bonus: this.attackBonus, type: this.attack?.type ?? {} }; }
     async rollAttack(config = {}, dialog = {}, message = {}) {
@@ -469,6 +488,46 @@ export function installDnd5e(env) {
   /* -------------------------------------------- items */
 
   const baseItemToObject = Item.prototype.toObject;
+  /** Enchantments (dnd5e EnchantmentData): their changes apply to the item's prepared data and its activities, never to its source. */
+  const enchanted = new WeakMap();
+  const { getProperty: readPath, setProperty: writePath } = ctx.foundry.utils;
+  function disenchant(item) {
+    for (const { doc, key, before, after } of [...enchanted.get(item) ?? []].reverse()) if (readPath(doc, key) === after) writePath(doc, key, before);
+    enchanted.delete(item);
+  }
+  function enchant(item) {
+    disenchant(item);
+    const log = [], data = item.actor?.getRollData?.() ?? {};
+    for (const e of item.effects ?? []) {
+      if (e.type !== "enchantment" || e.disabled || e.duration?.expired) continue;
+      for (const c of e.changes?.length ? e.changes : e.system?.changes ?? []) {
+        const inActivity = /^activities\[([^\]]+)\]\.(.+)$/.exec(c.key);
+        const docs = inActivity ? [...item.system.activities ?? []].filter((a) => a.type === inActivity[1]) : [item], key = inActivity?.[2] ?? c.key;
+        for (const doc of docs) {
+          const now = readPath(doc, key), after = changed(now, c, data, /\.bonus$/.test(key));
+          if (after === undefined) continue;
+          log.push({ doc, key, before: now, after }); writePath(doc, key, after);
+        }
+      }
+    }
+    if (log.length) enchanted.set(item, log);
+  }
+  const FX_MODES = { 0: "custom", 1: "multiply", 2: "add", 3: "downgrade", 4: "upgrade", 5: "override" };
+  /** New value of one change, or undefined when it has nothing to do. Sets and lists gain (or replace) their entry. */
+  function changed(now, c, data, formula = false) {
+    const mode = c.type ?? FX_MODES[c.mode] ?? "add", raw = String(c.value);
+    if (now instanceof Set || Array.isArray(now)) {
+      const list = mode === "override" ? [] : [...now], entries = raw.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+      const next = [...new Set([...list, ...entries])];
+      return now instanceof Set ? new Set(next) : next;
+    }
+    if (now && typeof now === "object") return undefined;
+    if (formula) return mode === "override" ? raw : [now, raw].filter((x) => x !== "" && x != null).join(" ").replace(/^\s*\+\s*/, "");
+    const n = /^[\s\d@+*/().-]*$|@/.test(raw) ? simplify(raw.replace(/^\s*\+/, ""), data) : NaN;
+    if (mode === "override" || mode === "custom") return Number.isFinite(n) && raw.trim() !== "" ? n : raw;
+    if (!Number.isFinite(n)) return undefined;
+    return mode === "multiply" ? num(now) * n : mode === "upgrade" ? Math.max(num(now), n) : mode === "downgrade" ? Math.min(num(now), n) : num(now) + n;
+  }
   /** dnd5e 6 prepares uses.max from its formula (kept here as a hidden copy) and derives uses.value. */
   function prepareUses(uses, data) {
     if (!uses || typeof uses !== "object") return;
@@ -483,11 +542,17 @@ export function installDnd5e(env) {
   }
   Item.prototype.prepare = function () {
     syncActivities(this);
+    enchant(this);
     const data = this.actor?.getRollData?.() ?? {};
     prepareUses(this.system.uses, data);
     for (const a of this.system.activities ?? []) prepareUses(a.uses, data);
   };
   Item.prototype.toObject = function () {
+    const worn = enchanted.has(this);
+    disenchant(this);
+    try { return itemSource.call(this); } finally { if (worn) enchant(this); }
+  };
+  const itemSource = function () {
     const acts = this.system?.activities;
     const o = baseItemToObject.call(this);
     if (acts instanceof ActivityCollection) o.system.activities = acts.toObject();
@@ -596,7 +661,6 @@ export function installDnd5e(env) {
    * Active effects change the prepared data, as Actor#applyActiveEffects does. The emulator keeps one copy of the data,
    * so each preparation first puts back what the last one changed (unless an update has written it since).
    */
-  const MODES = { 0: "custom", 1: "multiply", 2: "add", 3: "downgrade", 4: "upgrade", 5: "override" };
   const applied = new WeakMap();
   function applyEffects(actor) {
     const { getProperty, setProperty } = ctx.foundry.utils;
@@ -606,18 +670,14 @@ export function installDnd5e(env) {
     const effects = [...actor.effects ?? [], ...[...actor.items ?? []].flatMap((i) => [...i.effects ?? []].filter((e) => e.transfer))].filter((e) => !e.disabled && !e.isSuppressed && !e.duration?.expired);
     for (const e of effects) for (const c of e.changes?.length ? e.changes : e.system?.changes ?? []) {
       if (!/^(?:flags|system)\./.test(c.key) || /JJK[A-Z]/.test(String(c.value))) continue;
-      const mode = c.type ?? MODES[c.mode] ?? "add", now = getProperty(actor, c.key), raw = String(c.value);
-      const n = /^[\s\d@+*/().-]*$|@/.test(raw) ? simplify(raw.replace(/^\s*\+/, ""), actor.getRollData()) : NaN;
-      let next;
-      if (c.key.startsWith("system.bonuses.")) next = [now, raw].filter(Boolean).join(" ");
-      else if (mode === "override" || mode === "custom") next = Number.isFinite(n) && raw.trim() !== "" ? n : raw;
-      else if (!Number.isFinite(n)) continue;
-      else next = mode === "multiply" ? num(now) * n : mode === "upgrade" ? Math.max(num(now), n) : mode === "downgrade" ? Math.min(num(now), n) : num(now) + n;
-      if (now && typeof now === "object") continue;
+      const now = getProperty(actor, c.key) ?? (/^system\.traits\.\w+\.value$/.test(c.key) ? [] : undefined);
+      const next = c.key.startsWith("system.bonuses.") ? [now, c.value].filter(Boolean).join(" ") : changed(now, c, actor.getRollData());
+      if (next === undefined) continue;
       overlay.set(c.key, { before: overlay.has(c.key) ? overlay.get(c.key).before : now, after: next });
       setProperty(actor, c.key, next);
     }
   }
+  const armor = new WeakMap();
   const basePrepare = Actor.prototype.prepare;
   Actor.prototype.prepare = function () {
     if (this.items) applyEffects(this);
@@ -651,7 +711,10 @@ export function installDnd5e(env) {
     // applyDamage, rests and updates keep HP within bounds as dnd5e does.
     attr.hp.value = num(attr.hp.value);
     attr.ac ??= {};
-    attr.ac.value ??= num(attr.ac.flat, 10 + num(s.abilities.dex?.mod)) + num(attr.ac.bonus);
+    // Armor Class: what the sheet had, plus the bonus and floor that effects add. A value written later is the new base.
+    const seen = armor.get(attr.ac), base = seen && attr.ac.value === seen.total ? seen.base : attr.ac.value ?? num(attr.ac.flat, 10 + num(s.abilities.dex?.mod));
+    attr.ac.value = Math.max(num(base) + num(simplify(String(attr.ac.bonus || 0).replace(/^\s*\+/, ""), this.getRollData())), num(attr.ac.min));
+    armor.set(attr.ac, { base: num(base), total: attr.ac.value });
     attr.exhaustion = num(attr.exhaustion);
     attr.death ??= { success: 0, failure: 0 };
     attr.movement ??= { walk: 30, units: "ft" };

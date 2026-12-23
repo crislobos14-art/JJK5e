@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="fang of orochi">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#9bc53d" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#9bc53d"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M172 214C92 236 52 190 96 164C140 140 206 152 192 108C182 78 146 84 128 96" fill="none" stroke="#efe6d6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 214C92 236 52 190 96 164C140 140 206 152 192 108C182 78 146 84 128 96" fill="none" stroke="#b9ab96" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 13"/><path d="M140 74Q104 48 66 66Q40 80 34 102L78 112Q122 126 142 106Z" fill="#efe6d6"/><path d="M36 104L54 104L45 146ZM66 109L82 112L73 142Z" fill="#efe6d6"/><path d="M84 76Q98 72 108 86Q92 92 84 76Z" fill="#121015"/><circle cx="97" cy="82" r="3.6" fill="#9bc53d"/><circle cx="52" cy="88" r="3" fill="#121015"/><path d="M38 106L78 113Q116 124 138 108" fill="none" stroke="#121015" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

@@ -46,16 +46,16 @@ test("Hunger of the Accursed: devoured abilities last 1 hour, 24 hours from 6th 
   const env = createEnv();
   await env.boot();
   const d = byName(techs, "Hunger of the Accursed");
-  const fx = d.effects.find((e) => e.name === "Devoured ability");
-  const rounds = (level) => {
+  // 3.28: the effect is created with the chosen ability, so its duration is read from the real creation.
+  const activity = (item) => ({ id: "nCXaUY7ZzL3xGLo4", item });
+  const rounds = async (level) => {
     const a = env.addActor({ type: "character", name: `V${level}`, system: { details: { level } }, items: [{ name: d.name, type: "feat", flags: d.flags }] });
-    const item = [...a.items].find((i) => i.name === d.name);
-    let out = {};
-    env.jjk.resolveOverTimeDC({ parent: a, flags: fx.flags, origin: item.uuid, changes: fx.changes, _source: { changes: fx.changes }, updateSource: (u) => { out = u; } }, { changes: fx.changes });
-    return out["duration.value"] ?? out["duration.rounds"];
+    await env.jjk.applyDevoured(a, activity([...a.items].find((i) => i.name === d.name)), { manual: true, from: "Curse", source: "Actor.x" });
+    const { duration } = [...a.effects].find((e) => e.flags?.jjk5e?.devoured);
+    return duration.value ?? duration.rounds;
   };
-  assert.equal(rounds(5), 600);
-  assert.equal(rounds(6), 14400);
+  assert.equal(await rounds(5), 600);
+  assert.equal(await rounds(6), 14400);
 });
 
 test("Supernova: orb within 30 ft, 10-ft explosion; Bites the Dust: 20-ft blast, up to ⌈prof/2⌉ extra CE", () => {

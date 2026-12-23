@@ -1,4 +1,31 @@
 # Changelog
+## 3.28.0 - Técnicas sin cálculos a mano y tokens propios
+
+### Técnicas que se hacían a mano
+- **Guided Control** pide el arma, la armadura o el escudo que imbuyes. El +2 al ataque, el dado mayor y el +1 por EM de Combat Tool Improvement van solo en esa arma; una armadura gana +1 CA. Antes el +2 se sumaba a todas las armas.
+- **Technique Ignition** sube un grado los dados de daño de técnica y suma el modificador de EM de quien la lanza. Si dura el minuto completo, aplica Extinguishment y baja el máximo de EM hasta un descanso largo.
+- **Strong Destiny** tiene la actividad «Reforzar el próximo Fate»: cada EM alarga los próximos Fates 1 minuto, o 1 hora desde nivel 11.
+- **Almighty Swarm** une los enjambres a 5 pies: suma puntos de golpe y dados, y aumenta el tamaño. Los demás quedan ocultos y siguen contando para el máximo.
+- **Voracity** abre una ventana con las habilidades de la criatura muerta. La elegida se añade a tu ficha y se quita sola al terminar. **Regurgitation** ofrece las que ya robaste. Los límites se comprueban antes de cobrar.
+- **Seance** usa la CD del humanoide muerto. **Leg Aegis** y **Pain Killer** retiran sus puntos de golpe temporales al terminar. **Pain Killer** quita el daño continuo.
+- **Critical Focus** y los demás rasgos de Ratio suman sus dados de crítico a todos los ataques, no solo a los de arma cuerpo a cuerpo.
+- **Love Rendezvous** ajusta el dado de la colisión al tamaño del objetivo.
+
+### Tokens
+- 22 criaturas que compartían el icono de su técnica tienen un token propio, dibujado para el módulo: Kitsune, Inari, Ink Wolf, las marionetas, las criaturas de Orochi, los Dregs y otras.
+- En un mundo existente cambia solo la imagen que venía con el módulo. Las que haya puesto la mesa se quedan. Los tokens ya colocados en una escena no cambian.
+
+### Emulador
+- Aplica los encantamientos al objeto y a sus actividades, los efectos sobre la CA y sobre listas de resistencias, el daño base del arma y los bonificadores de ataque y daño del personaje.
+
+### Código
+- Unas 800 líneas de `scripts/jjk5e.js` pasan a cinco módulos: ayudas comunes, RCT, áreas, dotes y números de técnicas. No cambia su comportamiento.
+
+### Al actualizar
+- Actualiza los objetos de los personajes con el botón del chat. Si alguien tenía activo el efecto antiguo «Imbued tool», bórralo y vuelve a usar Guided Control.
+
+### Pendiente de comprobar en Foundry
+- Todo se probó en el emulador. La guía está en `docs/testing/prueba-en-vivo-3-28.md`.
 ## 3.27.0 - Dotes automáticas, armas malditas y prueba en vivo
 
 ### Dotes y rasgos que se hacían a mano

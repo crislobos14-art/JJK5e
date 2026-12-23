@@ -3,6 +3,7 @@
 import { OTHER_ACTIVITY_ES } from "./jjk-activity-names-es.mjs";
 
 export const ACTIVITY_ES = Object.freeze({
+  "Strengthen the next Fate (1 CE per step)": "Reforzar el próximo Fate (1 EM por paso)",
   "Cursed Speech as a 35-ft cone (+3 CE)": "Cursed Speech en cono de 35 pies (+3 EM)",
   "11th: knocked prone": "Nivel 11: derribado",
   "90%: roll from the affected creature's JJK panel": "90 %: tira desde el panel JJK de la criatura afectada",

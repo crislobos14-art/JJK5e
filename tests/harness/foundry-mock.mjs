@@ -370,8 +370,8 @@ let moduleScript;
 function compileModule() {
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules)\.mjs)";\r?$/gm,
-    (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^export /gm, ""));
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|technique-rules|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
+    (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "\.\/jjk5e-[\w-]+\.mjs";\n/gm, "").replace(/^export /gm, ""));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {
     names.push(...binding.split(",").map(name => name.trim()).filter(Boolean));

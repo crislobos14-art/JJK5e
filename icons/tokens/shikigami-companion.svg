@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="shikigami companion">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#c8243f" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#c8243f"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 16Q160 18 160 50Q160 68 146 78L232 88L226 136L172 130L198 236L142 226L128 176L114 226L58 236L84 130L30 136L24 88L110 78Q96 68 96 50Q96 18 128 16Z" fill="#efe6d6"/><path d="M96 170L92 226M160 170L164 226M44 92L42 128M212 92L214 128" fill="none" stroke="#b9ab96" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="116" cy="48" r="5" fill="#121015"/><circle cx="140" cy="48" r="5" fill="#121015"/><rect x="108" y="92" width="40" height="58" rx="3" fill="#c8243f"/><path d="M118 106H138M128 106V138M118 122H138M117 138L139 138" fill="none" stroke="#efe6d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

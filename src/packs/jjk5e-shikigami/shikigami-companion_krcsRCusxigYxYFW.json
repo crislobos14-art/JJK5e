@@ -2,7 +2,7 @@
  "_id": "krcsRCusxigYxYFW",
  "name": "Shikigami Companion",
  "type": "npc",
- "img": "modules/jjk5e/icons/shikigami/divine-dogs.svg",
+ "img": "modules/jjk5e/icons/tokens/shikigami-companion.svg",
  "system": {
   "abilities": {
    "str": {
@@ -476,7 +476,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/shikigami/divine-dogs.svg"
+   "src": "modules/jjk5e/icons/tokens/shikigami-companion.svg"
   },
   "displayName": 20,
   "displayBars": 20,

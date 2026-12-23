@@ -560,3 +560,13 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - El emulador debe llamar a cada hook de tirada con su nombre y con V2, como `BasicRoll` en dnd5e 6.
 - Los nombres en español de actividades que no son de técnica van en `scripts/jjk-activity-names-es.mjs`. Una prueba exige que no falte ninguno.
 - La división de `scripts/jjk5e.js` espera a la prueba en vivo.
+
+## 3.28.0 · Técnicas, tokens y primera división del script
+- Las reglas de las técnicas están en `scripts/jjk5e-technique-rules.mjs` (funciones puras). `scripts/jjk5e.js` las conecta a los hooks.
+- Lo que mejora un arma o una armadura concreta es un encantamiento de dnd5e en ese objeto, no un efecto del personaje. Para la CA se usa `system.armor.value`: `magicalBonus` solo cuenta en objetos mágicos sintonizados.
+- Voracity copia el objeto con `flags.jjk5e.devouredCopy` y crea un efecto con `flags.jjk5e.devoured`. Borrar el efecto borra la copia. La memoria de Regurgitation guarda las 30 últimas en `devourMemory`.
+- Por debajo de nivel 6 el límite de Voracity es el modificador de EM en total; desde nivel 6 se cuentan criaturas (modificador de EM + 2). En ambos casos, por cadáver, el modificador de EM.
+- Technique Ignition deja secuelas solo si dura el minuto completo. Si acaba antes por la salvación, no hay secuelas.
+- `flags.jjk5e.endsTempHP` borra los puntos de golpe temporales al terminar el efecto. `flags.jjk5e.ceMaxLoss` baja el máximo de EM hasta un descanso largo.
+- Los tokens se dibujan en `tools/build-tokens.mjs` y viven en `icons/tokens/`. Son dibujos originales: no se copian diseños del manga ni del anime. Los shikigami con nombre propio conservan su sello.
+- `scripts/jjk5e.js` se divide solo por funciones sin estado ni globales de Foundry. El bloque del turno y el de las tablas se quedan: varias pruebas leen su código como texto. El resto espera a la prueba en vivo.

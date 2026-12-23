@@ -383,9 +383,12 @@
    "technique": "Love Rendezvous",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Marks per star = CE mod (2× at 11th). Collision die by size: edit (d6 assumed). Scale +1 per extra 10 ft.",
+   "automationNotes": "Marks per star = CE mod (2× at 11th). The collision die follows the size of the targeted creature. Scale +1 per extra 10 ft. The table watches the order of the stars.",
    "automation": "partial",
-   "rev": "c9d70bb214"
+   "rev": "d38379880e",
+   "sizeDie": [
+    "xZwAlOU4sAysJNPt"
+   ]
   }
  },
  "folder": "wSkJnhi22IbLpEbi",

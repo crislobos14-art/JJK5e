@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="major star">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#d4af37" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#d4af37"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M128 6L149.4 76.3L214.3 41.7L179.7 106.6L250 128L179.7 149.4L214.3 214.3L149.4 179.7L128 250L106.6 179.7L41.7 214.3L76.3 149.4L6 128L76.3 106.6L41.7 41.7L106.6 76.3Z" fill="#efe6d6"/><path d="M160.1 50.4L163.4 92.6L205.6 95.9L178 128L205.6 160.1L163.4 163.4L160.1 205.6L128 178L95.9 205.6L92.6 163.4L50.4 160.1L78 128L50.4 95.9L92.6 92.6L95.9 50.4L128 78Z" fill="#d4af37"/><circle cx="128" cy="128" r="48" fill="#121015"/><ellipse cx="128" cy="128" rx="34" ry="20" fill="#efe6d6"/><circle cx="128" cy="128" r="13" fill="#121015"/><circle cx="128" cy="128" r="5.5" fill="#d4af37"/><ellipse cx="128" cy="128" rx="116" ry="42" fill="none" stroke="#121015" stroke-width="4" transform="rotate(-24 128 128)"/><ellipse cx="128" cy="128" rx="116" ry="42" fill="none" stroke="#121015" stroke-width="4" transform="rotate(28 128 128)"/><circle cx="234" cy="81" r="10" fill="#c8243f"/><circle cx="27" cy="74" r="8" fill="#c8243f"/></g>
+</svg>

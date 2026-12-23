@@ -2,7 +2,7 @@
  "_id": "hHrMG8LLPTMGfxE6",
  "name": "Stone Puppet",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
+ "img": "modules/jjk5e/icons/tokens/stone-puppet.svg",
  "system": {
   "abilities": {
    "str": {
@@ -1333,7 +1333,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/puppet-manipulation.svg"
+   "src": "modules/jjk5e/icons/tokens/stone-puppet.svg"
   },
   "displayName": 20,
   "displayBars": 20,

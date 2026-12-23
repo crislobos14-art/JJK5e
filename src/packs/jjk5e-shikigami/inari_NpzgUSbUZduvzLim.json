@@ -2,7 +2,7 @@
  "_id": "NpzgUSbUZduvzLim",
  "name": "Inari",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+ "img": "modules/jjk5e/icons/tokens/inari.svg",
  "system": {
   "abilities": {
    "str": {
@@ -822,7 +822,7 @@
   "width": 3,
   "height": 3,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/starlight-symphony.svg"
+   "src": "modules/jjk5e/icons/tokens/inari.svg"
   },
   "displayName": 20,
   "displayBars": 20,

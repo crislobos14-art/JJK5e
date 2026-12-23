@@ -18,7 +18,7 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 342 | 0 | 159 | 1 | 3 | 0 | 81 | 68 % automatizado, 99 % con ayuda |
+| Técnicas innatas | 586 | 349 | 0 | 152 | 1 | 3 | 0 | 81 | 69 % automatizado, 99 % con ayuda |
 | Dotes | 397 | 177 | 0 | 184 | 2 | 34 | 0 | 0 | 45 % automatizado, 91 % con ayuda |
 | Rasgos de clase | 142 | 100 | 0 | 19 | 0 | 4 | 0 | 19 | 81 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
@@ -57,7 +57,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Disaster Storms | 7 | 11 | 6 | 1 | 0 | 0 | 2 | 1 | 1 |
 | Disaster Tides | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Disaster Verdure | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
-| Disaster Vermin | 6 | 7 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Disaster Vermin | 6 | 7 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Divergent Fist | 5 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Dragon Vein | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Earth Manipulation | 8 | 21 | 8 | 0 | 0 | 0 | 3 | 0 | 1 |
@@ -66,7 +66,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Explosive Flesh | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Fa Jin | 7 | 14 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Faceless God | 6 | 14 | 0 | 6 | 0 | 0 | 1 | 1 | 1 |
-| Fate | 6 | 9 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
+| Fate | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | G Warstaff | 6 | 14 | 3 | 2 | 1 | 0 | 1 | 0 | 1 |
 | Golden Hour | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Hair Manipulation | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -79,17 +79,17 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Limitless | 6 | 17 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
 | Love Rendezvous | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Miracle | 7 | 10 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
-| Missile Fist | 6 | 13 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
+| Missile Fist | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Moon Dregs | 7 | 10 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
 | Mythical Beast Amber | 6 | 20 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Pain Killer | 7 | 9 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
+| Pain Killer | 7 | 9 | 6 | 1 | 0 | 0 | 2 | 0 | 1 |
 | Paralyzing Gaze | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Prayer Song | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Projection Sorcery | 6 | 9 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Puppet Manipulation | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
-| Ratio | 6 | 7 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
+| Ratio | 6 | 7 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Regalia | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Retrograde | 6 | 13 | 2 | 4 | 0 | 0 | 1 | 0 | 1 |
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
@@ -107,11 +107,11 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Technique Extermination | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Ten Shadows | 7 | 30 | 0 | 7 | 0 | 0 | 1 | 0 | 1 |
-| Tool Manipulation | 9 | 14 | 7 | 2 | 0 | 0 | 1 | 0 | 1 |
+| Tool Manipulation | 9 | 14 | 8 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Triple Core | 6 | 15 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Vairocana | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Vengeful Spirit Manipulation | 6 | 11 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
-| Voracity | 6 | 9 | 2 | 4 | 0 | 0 | 1 | 1 | 1 |
+| Voracity | 6 | 9 | 3 | 3 | 0 | 0 | 1 | 1 | 1 |
 
 ## Qué queda a mano en cada técnica
 
@@ -140,12 +140,12 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Disaster Storms**: Sunshine (parcial).
 - **Disaster Tides**: Dehydration (parcial).
 - **Disaster Verdure**: Flower Field (parcial).
-- **Disaster Vermin**: Almighty Swarm (parcial), Stillbirth Colony (parcial).
+- **Disaster Vermin**: Stillbirth Colony (parcial).
 - **Eight Heads**: Fangs of Orochi (parcial).
 - **Esoteric Art**: Sgraffito (parcial).
 - **Explosive Flesh**: Faster Throws (parcial), Living Bomb (parcial).
 - **Faceless God**: Domain Expansion: Theia Mania (parcial), Face of Wisdom (parcial), Madness Enhancement (parcial), Madness Inducement (parcial), Maximum: Rumination (parcial), Obsession and Insanity (parcial).
-- **Fate**: Cursed Eyes of Fate (parcial), Karmic Entanglement (parcial), Strong Destiny (parcial).
+- **Fate**: Cursed Eyes of Fate (parcial), Karmic Entanglement (parcial).
 - **G Warstaff**: Highlighted Panels (parcial), Precognition (parcial), Predictable Strikes (asistido).
 - **Heart Catch**: Hands of Love (parcial).
 - **Idle Transfiguration**: Body Clone (parcial).
@@ -153,15 +153,15 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Limitless**: Domain Expansion: Unlimited Void (parcial), Infinity (parcial), Lapse Blue (parcial), Offensive Infinity (parcial), Reversal Red (parcial), Teleportation (parcial).
 - **Love Rendezvous**: Gravity (parcial), Love Rendezvous (parcial).
 - **Miracle**: Domain Expansion: Luck of the Draw (parcial), Fated for Fortune (parcial).
-- **Missile Fist**: Leg Aegis (parcial), Maximum: Brutal Bombardment (parcial).
+- **Missile Fist**: Maximum: Brutal Bombardment (parcial).
 - **Moon Dregs**: Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
 - **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Electric Energy (parcial), Lightning Body (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
 - **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
-- **Pain Killer**: Pain Breaker (parcial), Pain Killer (parcial).
+- **Pain Killer**: Pain Breaker (parcial).
 - **Prayer Song**: Caesura (parcial).
 - **Projection Sorcery**: Acceleration (parcial), Projection (parcial).
 - **Puppet Manipulation**: Absolute Puppet (parcial), Advanced Puppet (parcial), Lesser Puppet (parcial), Ultimate Mechamaru (parcial).
-- **Ratio**: Collapse (parcial), Critical Focus (parcial), Ratio (parcial).
+- **Ratio**: Collapse (parcial), Ratio (parcial).
 - **Regalia**: Cursed Wave (parcial), Divine Protection (parcial).
 - **Retrograde**: Enhanced Reversion (parcial), Invert Causality (parcial), Prograde (parcial), Reversion (parcial).
 - **Rot**: Lifeblood (parcial), Rotten Blood (parcial).
@@ -175,6 +175,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
 - **Technique Extermination**: Technique Ignition (parcial).
 - **Ten Shadows**: Divine Dogs (parcial), Domain Expansion: Chimera Shadow Garden (parcial), Light Manipulation (parcial), Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
-- **Tool Manipulation**: Combat Tool Improvement (parcial), Guided Control (parcial).
+- **Tool Manipulation**: Combat Tool Improvement (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial), Mimicry (parcial), Partial Manifestation (parcial), Stronger Bond (parcial), Vengeful Spirit Manifestation (parcial).
-- **Voracity**: Digestion (parcial), Hunger of the Accursed (parcial), Maximum: Body of the Devourer (parcial), Regurgitation (parcial).
+- **Voracity**: Digestion (parcial), Hunger of the Accursed (parcial), Maximum: Body of the Devourer (parcial).

@@ -180,9 +180,9 @@
    "ceSteps": {
     "yn7JrUsDc5H8JdGr": 2
    },
-   "automationNotes": "Soul save DC should use the dead humanoid's prof + CHA: edit the formula.",
+   "automationNotes": "Target the dead humanoid when you use Seance, or write its DC: the Soul Information save uses it until your next long rest. The body's traits, scores and technique are copied by the table.",
    "automation": "partial",
-   "rev": "518ada5b23",
+   "rev": "3d6b276cd0",
    "activityComponents": {
     "yn7JrUsDc5H8JdGr": {
      "properties": [

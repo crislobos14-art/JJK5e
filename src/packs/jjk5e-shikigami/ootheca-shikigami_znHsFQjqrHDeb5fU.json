@@ -2,7 +2,7 @@
  "_id": "znHsFQjqrHDeb5fU",
  "name": "Ootheca Shikigami",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/disaster-vermin.svg",
+ "img": "modules/jjk5e/icons/tokens/ootheca.svg",
  "system": {
   "abilities": {
    "str": {
@@ -366,7 +366,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/disaster-vermin.svg"
+   "src": "modules/jjk5e/icons/tokens/ootheca.svg"
   },
   "displayName": 20,
   "displayBars": 20,

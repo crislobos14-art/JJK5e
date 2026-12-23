@@ -49,12 +49,7 @@
      "units": "inst",
      "override": true
     },
-    "effects": [
-     {
-      "_id": "V49ECG9s1pXj3vVP",
-      "onSave": false
-     }
-    ]
+    "effects": []
    }
   },
   "uses": {
@@ -101,47 +96,12 @@
    "ceSteps": {
     "gC0eBQ0A4zsYoz5F": 1
    },
-   "automation": "partial",
-   "rev": "cdb632eaac",
-   "automationNotes": "The +2 attack bonus (Imbued tool effect) is automated but applies to every weapon attack while active. Raise the tool's damage die by hand: one tier, again at 6th and 11th (d4 < d6 < d8 < d10 < 2d6 < 2d8). For armor or a tool used defensively, use +1 AC instead."
+   "automation": "automated",
+   "rev": "811e940f6a",
+   "automationNotes": "Choose the weapon, armor or shield when you use it. A weapon gains +2 to attack and its damage die goes up one tier (two from 6th, three from 11th: d4 < d6 < d8 < d10 < 2d6 < 2d8); armor gains +1 AC. Lasts 1 hour per CE."
   }
  },
  "folder": "7tmhlm7tDflRZlKD",
- "effects": [
-  {
-   "_id": "V49ECG9s1pXj3vVP",
-   "name": "Imbued tool",
-   "img": "modules/jjk5e/icons/techniques/tool-manipulation.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>+2 attack with the tool (or +1 AC if armor/defensive); damage die +1 tier (again at 6th and 11th).</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.attack",
-     "mode": 2,
-     "value": "+2",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.rwak.attack",
-     "mode": 2,
-     "value": "+2",
-     "priority": 20
-    }
-   ],
-   "duration": {
-    "rounds": 600
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Tool Manipulation",
-     "durationPerScaling": 600
-    }
-   },
-   "_key": "!items.effects!st3cozIWTsDaaE5B.V49ECG9s1pXj3vVP"
-  }
- ],
+ "effects": [],
  "_key": "!items!st3cozIWTsDaaE5B"
 }

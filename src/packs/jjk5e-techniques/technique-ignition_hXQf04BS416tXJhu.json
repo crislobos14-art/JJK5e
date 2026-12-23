@@ -137,8 +137,8 @@
     ]
    },
    "automation": "partial",
-   "rev": "c762785e81",
-   "automationNotes": "The caster's CE modifier is added to technique attack damage. Raise the damage dice by one tier by hand, and apply Extinguishment and the maximum CE loss when the minute ends."
+   "rev": "21fb53421a",
+   "automationNotes": "Automatic: technique damage dice one tier higher, the caster's CE modifier added to technique damage and, when the full minute ends, Extinguishment for 1 minute with the maximum CE reduced until a long rest. The table watches that it regains no cursed energy until the end of its next turn."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -173,7 +173,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Technique Extermination"
+     "technique": "Technique Extermination",
+     "ignited": true
     }
    },
    "_key": "!items.effects!hXQf04BS416tXJhu.kWBcJyxJ6Fq8Yduc"
@@ -212,7 +213,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Technique Extermination"
+     "technique": "Technique Extermination",
+     "ignited": true
     }
    },
    "_key": "!items.effects!hXQf04BS416tXJhu.IgnitedUnwilling"

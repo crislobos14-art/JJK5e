@@ -54,12 +54,7 @@
      "override": true
     },
     "useConditionText": "false",
-    "effects": [
-     {
-      "_id": "ymdyNrrD7kg8pKma",
-      "onSave": false
-     }
-    ]
+    "effects": []
    },
    "RLvJZSjxqfsF9Swz": {
     "_id": "RLvJZSjxqfsF9Swz",
@@ -78,7 +73,8 @@
       "allowed": false
      },
      "spellSlot": false
-    }
+    },
+    "effects": []
    }
   },
   "uses": {
@@ -125,7 +121,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "6f5f01757f",
+   "rev": "b6fb928f3b",
    "costWithItem": {
     "nCXaUY7ZzL3xGLo4": {
      "items": [
@@ -140,41 +136,10 @@
      "cost": 2
     }
    },
-   "automationNotes": "The reaction spends the CE and starts the timer (1 hour; 24 hours from 6th). Copy the stolen feature, action, sense or statistic from the dead creature's stat block by hand: up to your CE mod abilities per corpse."
+   "automationNotes": "Target the dead creature and choose what to steal from its sheet: it is added to yours for 1 hour (24 hours from 6th) and removed at the end. Limits by CE modifier are checked. Body changes and creature type are described at the table; an ability missing from the sheet can be taken by hand."
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",
  "_key": "!items!i2elcnfEM3PqD4Xu",
- "effects": [
-  {
-   "_id": "ymdyNrrD7kg8pKma",
-   "name": "Devoured ability",
-   "img": "modules/jjk5e/icons/techniques/voracity.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>One stolen feature/trait/stat for 1 hour (edit this effect to add it).</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 600
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Voracity",
-     "durationByLevel": [
-      [
-       1,
-       600
-      ],
-      [
-       6,
-       14400
-      ]
-     ]
-    }
-   },
-   "_key": "!items.effects!i2elcnfEM3PqD4Xu.ymdyNrrD7kg8pKma"
-  }
- ]
+ "effects": []
 }

@@ -258,5 +258,9 @@
  "NgcWuk6OZh5VvZWa.YCGyAJnFzKQFSizZ.save.dex": {
   "where": "Maximum: Kamikaze | Bird Strike with another limb die",
   "reason": "Es la salvación de Destreza de Bird Strike, la técnica que mejora la dote. Revisado contra el manual el 2026-12-22."
+ },
+ "0cwUM0MVo8t1hBck.cZqvxeBinbpn6jWx.ce": {
+  "where": "Strong Destiny | Strengthen the next Fate (1 CE per step)",
+  "reason": "«1 minute per additional cursed energy spent» y, a nivel 11, «1 hour per additional cursed energy spent»: 1 EM por paso. El texto lo dice sin número."
  }
 }

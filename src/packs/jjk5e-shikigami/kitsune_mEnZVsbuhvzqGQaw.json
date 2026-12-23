@@ -2,7 +2,7 @@
  "_id": "mEnZVsbuhvzqGQaw",
  "name": "Kitsune",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/starlight-symphony.svg",
+ "img": "modules/jjk5e/icons/tokens/kitsune.svg",
  "system": {
   "abilities": {
    "str": {
@@ -624,7 +624,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/starlight-symphony.svg"
+   "src": "modules/jjk5e/icons/tokens/kitsune.svg"
   },
   "displayName": 20,
   "displayBars": 20,

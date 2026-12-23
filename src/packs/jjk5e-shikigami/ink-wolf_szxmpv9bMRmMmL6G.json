@@ -2,7 +2,7 @@
  "_id": "szxmpv9bMRmMmL6G",
  "name": "Ink Wolf",
  "type": "npc",
- "img": "modules/jjk5e/icons/techniques/esoteric-art.svg",
+ "img": "modules/jjk5e/icons/tokens/ink-wolf.svg",
  "system": {
   "abilities": {
    "str": {
@@ -427,7 +427,7 @@
   "width": 1,
   "height": 1,
   "texture": {
-   "src": "modules/jjk5e/icons/techniques/esoteric-art.svg"
+   "src": "modules/jjk5e/icons/tokens/ink-wolf.svg"
   },
   "displayName": 20,
   "displayBars": 20,

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="cursed crow">
+<!-- JJK 5e token, original drawing (tools/build-tokens.mjs). -->
+<circle cx="128" cy="128" r="112" fill="#121015"/>
+<circle cx="128" cy="128" r="84" fill="#a58adf" fill-opacity="0.2"/>
+<path d="M209 205A112 112 0 1 1 224 185L217 181A104 105 0 1 0 204 199Z" fill="#a58adf"/>
+<g stroke="#121015" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><path d="M160 74L250 108Q214 124 164 126Z" fill="#d4af37"/><path d="M168 104L236 110" fill="none" stroke="#121015" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 122Q160 146 162 176Q168 214 196 236Q120 252 72 214Q32 176 40 118L22 108L48 96L38 78L64 78Q84 40 126 42Q166 46 180 84Q184 106 176 122Z" fill="#121015" stroke="#efe6d6"/><path d="M40 118Q32 176 72 214Q120 252 196 236Q112 220 88 160Q80 134 82 112Z" fill="#37304a"/><circle cx="134" cy="92" r="22" fill="#a58adf"/><circle cx="134" cy="92" r="12" fill="#121015"/><circle cx="139" cy="87" r="4" fill="#efe6d6"/><path d="M112 156L126 170M104 178L122 194M130 150L142 162M126 200L144 214" fill="none" stroke="#a58adf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

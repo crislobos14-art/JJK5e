@@ -19,11 +19,21 @@ test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () 
 });
 
 test("3.13 · los rasgos reclasificados son parciales y conservan su nota traducida", () => {
-  for (const name of ["Claws Modifications", "Ultimate Claws", "Flower Field", "Pain Killer", "Critical Focus",
+  for (const name of ["Claws Modifications", "Ultimate Claws", "Flower Field",
     "Master of Receipts", "Focus", "Enhanced Creativity"]) {
     const flags = all.find(d => d.name === name).flags.jjk5e;
     assert.equal(flags.automation, "partial", name);
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, `${name}: traducción`);
+  }
+});
+
+test("3.28 · Pain Killer y Critical Focus hacen lo que antes pedían a mano", () => {
+  const [pain, focus] = ["Pain Killer", "Critical Focus"].map(name => all.find(d => d.name === name));
+  assert.ok(pain.effects.some(e => e.flags.jjk5e?.stopsDamageOverTime && e.flags.jjk5e.endsTempHP));
+  assert.ok(focus.effects.some(e => e.changes.some(c => c.key === "flags.dnd5e.meleeCriticalDamageDice")));
+  for (const { name, flags } of [pain, focus]) {
+    assert.equal(flags.jjk5e.automation, "automated", name);
+    assert.notEqual(automationNote(flags.jjk5e.automationNotes, "es"), flags.jjk5e.automationNotes, `${name}: traducción`);
   }
 });
 

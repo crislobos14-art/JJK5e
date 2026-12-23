@@ -22,10 +22,12 @@ test("Guided Control: the imbuement lasts 1 hour per CE spent", async () => {
   const env = createEnv();
   await env.boot();
   const gc = doc("st3cozIWTsDaaE5B");
-  const a = env.addActor({ type: "npc", name: "Imbuer", items: [{ name: gc.name, type: "feat", flags: { ...gc.flags, jjk5e: { ...gc.flags.jjk5e, lastScaling: 3 } } }] });
-  const item = [...a.items].find((i) => i.name === "Guided Control");
-  const fx = gc.effects.find((e) => e.name === "Imbued tool");
-  let out = {};
-  env.jjk.resolveOverTimeDC({ parent: a, flags: fx.flags, origin: item.uuid, changes: fx.changes, _source: { changes: fx.changes }, updateSource: (u) => { out = u; } }, { changes: fx.changes });
-  assert.equal(out["duration.value"] ?? out["duration.rounds"], 1800);
+  const a = env.addActor({ type: "npc", name: "Imbuer", items: [{ name: gc.name, type: "feat", flags: gc.flags }, { name: "Axe", type: "weapon", system: { damage: { base: { number: 1, denomination: 6 } } } }] });
+  const item = [...a.items].find((i) => i.name === "Guided Control"), axe = [...a.items].find((i) => i.name === "Axe");
+  env.context.foundry.applications.api.DialogV2.prompt = async () => axe.id;
+  // 3.28: the effect belongs to the tool; the character gets no bonus for every weapon.
+  const { duration } = await env.jjk.imbueTool(a, item, 3);
+  assert.equal(duration.value ?? duration.seconds, 3 * 3600);
+  assert.equal([...axe.effects].length, 1);
+  assert.equal([...a.effects].length, 0);
 });
