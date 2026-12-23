@@ -65,7 +65,9 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "ccb21a6611"
+   "rev": "f30a66f3d9",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "9OwEZW5sd90aZTPm",

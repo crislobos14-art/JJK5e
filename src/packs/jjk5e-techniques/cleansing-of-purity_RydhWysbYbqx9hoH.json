@@ -25,9 +25,10 @@
   "jjk5e": {
    "technique": "Moon Dregs",
    "level": 11,
-   "automationNotes": "Edit the Moon Dregs actor: +CE mod to AC, STR, DEX, CON; 3 attacks.",
-   "automation": "manual",
-   "rev": "bfe04d958b"
+   "automationNotes": "The summoned Moon Dregs gain your CE modifier to AC, Strength, Dexterity and Constitution. Make three Sting or Tendrils attacks with its Attack action.",
+   "automation": "automated",
+   "rev": "735ec47223",
+   "automatedBy": "data/jjk5e-shikigami.json"
   }
  },
  "folder": "z6mgJlgIkKDRJURh",

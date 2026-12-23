@@ -73,7 +73,9 @@
    "forTechniques": [
     "Cursed Spirit Manipulation"
    ],
-   "rev": "f34e0240d5"
+   "rev": "3bbad97d96",
+   "automation": "partial",
+   "automationNotes": "The activity marks the reaction and its cost. The damage taken in your place is resolved at the table."
   }
  },
  "folder": "808kDeN1ffx0XP3c",

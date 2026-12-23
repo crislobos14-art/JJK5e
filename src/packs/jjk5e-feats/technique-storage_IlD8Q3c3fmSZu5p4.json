@@ -37,9 +37,9 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "2078051593",
-   "automationNotes": "Store twice as many copied techniques; copied features gain uses equal to your CE modifier while the spirit is summoned.",
-   "automation": "manual"
+   "rev": "815c4e28d5",
+   "automationNotes": "Mimicry keeps twice as many copies. The action to retrieve one and the extra uses while the spirit is summoned are tracked at the table.",
+   "automation": "partial"
   }
  },
  "folder": "HWYMcdZMnHXtfOxG",

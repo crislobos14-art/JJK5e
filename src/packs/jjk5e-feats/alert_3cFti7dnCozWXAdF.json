@@ -27,7 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "7660eb1783"
+   "rev": "d23b6609ba",
+   "automation": "partial",
+   "automationNotes": "The initiative bonus is automatic. Surprise and the advantage of unseen attackers are resolved at the table."
   }
  },
  "effects": [

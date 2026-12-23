@@ -37,7 +37,9 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "1060f7a636"
+   "rev": "c56556ea7e",
+   "automation": "partial",
+   "automationNotes": "Enable the effect if you chose the resistance. Reroll the 1s by hand. If you chose spells, add them to the sheet."
   }
  },
  "effects": [

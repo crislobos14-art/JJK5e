@@ -116,7 +116,9 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "ab8f60c686"
+   "rev": "637718afb9",
+   "automation": "partial",
+   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
   }
  },
  "folder": "MYCXBgSVkzwVdmJj",

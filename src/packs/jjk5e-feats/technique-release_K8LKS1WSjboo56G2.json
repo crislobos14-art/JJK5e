@@ -23,6 +23,122 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "HvDU6Z4kuG6vFexN": {
+    "_id": "HvDU6Z4kuG6vFexN",
+    "type": "damage",
+    "name": "On a hit: release Ignition, its fire dice again",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 6,
+       "bonus": "",
+       "types": [
+        "fire"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    }
+   },
+   "DZX97qanmWwxhkLp": {
+    "_id": "DZX97qanmWwxhkLp",
+    "type": "damage",
+    "name": "On a hit: release Ignition with Conflagration, 1d12 fire per CE",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 12,
+       "bonus": "",
+       "types": [
+        "fire"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +153,18 @@
    "forTechniques": [
     "Blazing Courage"
    ],
-   "rev": "fe58b65c0b",
-   "automationNotes": "On a hit with Ignition, end Ignition to double the fire damage (or add dice equal to the CE spent with Conflagration).",
-   "automation": "manual"
+   "rev": "856526310e",
+   "automationNotes": "Use it after a hit while Ignition is active. The dice follow the CE spent on Ignition and your level, and Ignition ends.",
+   "automation": "automated",
+   "ignitionRelease": {
+    "HvDU6Z4kuG6vFexN": "dice",
+    "DZX97qanmWwxhkLp": "conflagration"
+   },
+   "needsEffect": {
+    "names": [
+     "Ignition"
+    ]
+   }
   }
  },
  "folder": "FQaknUUFDMQmvcGr",

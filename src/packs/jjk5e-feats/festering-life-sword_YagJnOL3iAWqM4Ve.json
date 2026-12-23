@@ -66,7 +66,9 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "3b075315f6"
+   "rev": "c2ee72e9a7",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "miB06u1JGRXhMd1e",

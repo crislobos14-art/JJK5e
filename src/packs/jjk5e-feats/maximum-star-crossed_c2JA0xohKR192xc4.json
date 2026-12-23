@@ -102,7 +102,9 @@
    "forTechniques": [
     "Love Rendezvous"
    ],
-   "rev": "a08eb48636"
+   "rev": "de539091b7",
+   "automation": "partial",
+   "automationNotes": "The damage and the save are automatic. Movement, objects and limbs are resolved at the table."
   }
  },
  "folder": "pD3ZDzAduni2nSWL",

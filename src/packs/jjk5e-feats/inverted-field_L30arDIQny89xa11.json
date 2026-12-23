@@ -74,7 +74,9 @@
    "forTechniques": [
     "Inverse"
    ],
-   "rev": "feb91ea94d"
+   "rev": "f18f23faf4",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Apply the Inverse effect by hand to whoever is within 30 ft."
   }
  },
  "folder": "DzKuT4Xc8CSjGmeg",

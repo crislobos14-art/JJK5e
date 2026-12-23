@@ -2,7 +2,7 @@
   "id": "jjk5e",
   "title": "Jujutsu Kaisen 5e (V.6) — Compendium",
   "description": "Unofficial, non-commercial fan conversion of the Jujutsu Kaisen 5e homebrew (V.6) by I watch Anime for the D&D 5e system: 7 classes with level advancement, 2 subclasses, 81 Innate Techniques, races, feats, backgrounds, mindsets, equipment, cursed tools and the full rules journal. Includes Cursed Energy pool automation. Also includes feats and options from Creeps and Curses V.3.1 (Special Grade Boons, Special Traits, Heavenly Pacts, new techniques). Licensed CC BY-NC-SA 4.0.",
-  "version": "3.26.0",
+  "version": "3.27.0",
   "authors": [
     {
       "name": "I watch Anime",
@@ -33,7 +33,7 @@
         "reason": "Automates attacks, saves, damage, reactions and domain effects in D&D 5e 6.1.",
         "compatibility": {
           "minimum": "14.7.2",
-          "verified": "14.7.2"
+          "verified": "14.7.4"
         },
         "manifest": "https://github.com/tposney/midi-qol/releases/download/v14.7.3/module.json"
       },
@@ -289,7 +289,7 @@
   "socket": true,
   "url": "https://github.com/crislobos14-art/jjk5e",
   "manifest": "https://raw.githubusercontent.com/crislobos14-art/jjk5e/main/module.json",
-  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v3.26.0/module.zip",
+  "download": "https://github.com/crislobos14-art/JJK5e/releases/download/v3.27.0/module.zip",
   "packs": [
     {
       "name": "jjk5e-classes",

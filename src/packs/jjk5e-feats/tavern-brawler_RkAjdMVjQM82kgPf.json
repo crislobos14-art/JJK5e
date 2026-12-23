@@ -73,7 +73,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "b131c2b7b0"
+   "rev": "390d97f86d",
+   "automation": "partial",
+   "automationNotes": "The activity marks the bonus action. Make the attempt with Grapple."
   }
  },
  "folder": "EtgHYidIGv42ylfo",

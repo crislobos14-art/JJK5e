@@ -88,10 +88,11 @@
    "forTechniques": [
     "Technique Extermination"
    ],
-   "rev": "3fc90f78c7",
+   "rev": "59a44b8a7b",
    "ceSteps": {
     "CoDekGZ15uizp6rY": 1
-   }
+   },
+   "automation": "automated"
   }
  },
  "folder": "gjva3zbKGp06jB9X",

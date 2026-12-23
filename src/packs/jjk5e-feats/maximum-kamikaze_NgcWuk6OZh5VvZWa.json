@@ -23,6 +23,246 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "YbpVpty6BooWAxEi": {
+    "_id": "YbpVpty6BooWAxEi",
+    "type": "utility",
+    "name": "Damaged limb (d6)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [],
+    "roll": {
+     "formula": "1d6",
+     "name": "Limb",
+     "prompt": false,
+     "visible": true
+    }
+   },
+   "dPxM9rysqjcsaXRg": {
+    "_id": "dPxM9rysqjcsaXRg",
+    "type": "utility",
+    "name": "Two damaged limbs (2d6)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [],
+    "roll": {
+     "formula": "2d6",
+     "name": "Limb",
+     "prompt": false,
+     "visible": true
+    }
+   },
+   "9vESjy3EQx4p9KeF": {
+    "_id": "9vESjy3EQx4p9KeF",
+    "type": "save",
+    "name": "Bird Strike with d12 (8 CE): DEX save, 10d12 necrotic",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 10,
+       "denomination": 12,
+       "bonus": "",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    },
+    "effects": [
+     {
+      "_id": "XhGXPDx8gtXhUmLX",
+      "onSave": false
+     }
+    ],
+    "midiProperties": {
+     "triggeredActivityId": "YbpVpty6BooWAxEi",
+     "triggeredActivityTargets": "failedSaves",
+     "triggeredActivityRollAs": "self",
+     "triggeredActivityConsume": false,
+     "triggeredActivityConfigure": false,
+     "triggeredActivityConditionText": ""
+    }
+   },
+   "YCGyAJnFzKQFSizZ": {
+    "_id": "YCGyAJnFzKQFSizZ",
+    "type": "save",
+    "name": "Bird Strike with another limb die (8 CE): DEX save, 10d10 necrotic",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     },
+     "spellSlot": false
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     },
+     "override": true
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 10,
+       "denomination": 10,
+       "bonus": "",
+       "types": [
+        "necrotic"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 1
+       }
+      }
+     ]
+    },
+    "effects": [
+     {
+      "_id": "XhGXPDx8gtXhUmLX",
+      "onSave": false
+     }
+    ],
+    "midiProperties": {
+     "triggeredActivityId": "dPxM9rysqjcsaXRg",
+     "triggeredActivityTargets": "failedSaves",
+     "triggeredActivityRollAs": "self",
+     "triggeredActivityConsume": false,
+     "triggeredActivityConfigure": false,
+     "triggeredActivityConditionText": ""
+    }
+   }
   }
  },
  "flags": {
@@ -37,12 +277,36 @@
    "forTechniques": [
     "Black Bird Manipulation"
    ],
-   "rev": "f0694827f3",
-   "automationNotes": "Bird Strike: choose d12 damage dice or an extra d6 that damages a limb (change the roll by hand).",
-   "automation": "manual"
+   "rev": "a09e15a5f4",
+   "automationNotes": "Use these versions instead of Bird Strike. The GM applies the damaged limbs and records the crow's death.",
+   "automation": "partial",
+   "ceCosts": {
+    "9vESjy3EQx4p9KeF": 8,
+    "YCGyAJnFzKQFSizZ": 8
+   }
   }
  },
  "folder": "vJ6bBNDO9hiSQvl9",
  "sort": 300,
- "_key": "!items!NgcWuk6OZh5VvZWa"
+ "_key": "!items!NgcWuk6OZh5VvZWa",
+ "effects": [
+  {
+   "_id": "XhGXPDx8gtXhUmLX",
+   "name": "Bird Strike: damaged limb",
+   "img": "modules/jjk5e/icons/techniques/black-bird-manipulation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!NgcWuk6OZh5VvZWa.XhGXPDx8gtXhUmLX"
+  }
+ ]
 }

@@ -23,6 +23,104 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "EfW5FHhjkWFttcPH": {
+    "_id": "EfW5FHhjkWFttcPH",
+    "type": "utility",
+    "name": "Spend 2 HP: acid dice of the next Rot technique up 1 tier",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "2",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "V3ajjdDMjqohFByV",
+      "onSave": false
+     }
+    ]
+   },
+   "cGxaf3djTy2G3mtE": {
+    "_id": "cGxaf3djTy2G3mtE",
+    "type": "utility",
+    "name": "Spend 4 HP: acid dice of the next Rot technique up 2 tiers",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [
+      {
+       "type": "attribute",
+       "target": "attributes.hp.value",
+       "value": "4",
+       "scaling": {}
+      }
+     ],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "JJLaXxDJCmzij7r7",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +135,60 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "19b5694199",
-   "automationNotes": "Spend up to twice your CE modifier in HP: each 2 HP raises the acid damage die one step (d8 → d10 → d12).",
-   "automation": "manual"
+   "rev": "325ff80b51",
+   "automationNotes": "Use it before the Rot technique. The dice go from d8 to d10 to d12, up to twice your CE modifier in HP.",
+   "automation": "automated",
+   "decayUse": {
+    "EfW5FHhjkWFttcPH": 1,
+    "cGxaf3djTy2G3mtE": 2
+   }
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",
  "sort": 200,
- "_key": "!items!NHXIxo8NvAG6OCNS"
+ "_key": "!items!NHXIxo8NvAG6OCNS",
+ "effects": [
+  {
+   "_id": "V3ajjdDMjqohFByV",
+   "name": "Condensed Decay +1",
+   "img": "modules/jjk5e/icons/techniques/rot.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "decaySteps": 1
+    }
+   },
+   "_key": "!items.effects!NHXIxo8NvAG6OCNS.V3ajjdDMjqohFByV"
+  },
+  {
+   "_id": "JJLaXxDJCmzij7r7",
+   "name": "Condensed Decay +2",
+   "img": "modules/jjk5e/icons/techniques/rot.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "decaySteps": 2
+    }
+   },
+   "_key": "!items.effects!NHXIxo8NvAG6OCNS.JJLaXxDJCmzij7r7"
+  }
+ ]
 }

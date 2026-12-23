@@ -44,9 +44,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "e5dbbc7886",
-   "automationNotes": "Set the armor's DEX cap to 3 on the armor item.",
-   "automation": "manual"
+   "rev": "954ac682c8",
+   "automationNotes": "Your medium armors count up to 3 Dexterity and have no disadvantage on Stealth. Losing the feat puts them back.",
+   "automation": "automated"
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

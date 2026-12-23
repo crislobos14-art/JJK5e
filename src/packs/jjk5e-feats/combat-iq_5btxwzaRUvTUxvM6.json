@@ -67,7 +67,7 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "2f18a2d215",
+   "rev": "c45f1915ac",
    "needsEffect": {
     "names": [
      "Overclocked"
@@ -75,7 +75,9 @@
     "activities": [
      "SiejWGgxs13QdBxS"
     ]
-   }
+   },
+   "automation": "partial",
+   "automationNotes": "The initiative bonus and the cost of the reaction are automatic. Add proficiency to saves and Intelligence to the damage by hand."
   }
  },
  "folder": "LY5kMspFULfnXfB0",

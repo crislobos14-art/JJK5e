@@ -1,5 +1,7 @@
 // Spanish names of technique activities, keyed by the English activity name (2.93).
 // A renamed activity falls back to its English name until this list is updated (tools/check-technique-panels.mjs reports it).
+import { OTHER_ACTIVITY_ES } from "./jjk-activity-names-es.mjs";
+
 export const ACTIVITY_ES = Object.freeze({
   "Cursed Speech as a 35-ft cone (+3 CE)": "Cursed Speech en cono de 35 pies (+3 EM)",
   "11th: knocked prone": "Nivel 11: derribado",
@@ -990,4 +992,4 @@ export const ACTIVITY_ES = Object.freeze({
   "Foresight 2 s: you have advantage on saves against it (1 CE, reaction)": "Foresight 2 s: tienes ventaja en salvaciones contra ella (1 EM, reacción)",
 });
 /** Spanish label of an activity name, or the name itself. */
-export const activityNameEs = (name) => (Object.hasOwn(ACTIVITY_ES, String(name ?? "")) ? ACTIVITY_ES[name] : name);
+export const activityNameEs = (name) => [ACTIVITY_ES, OTHER_ACTIVITY_ES].find((list) => Object.hasOwn(list, String(name ?? "")))?.[name] ?? name;

@@ -86,7 +86,9 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "35c8c3e8ea"
+   "rev": "9977fde604",
+   "automation": "partial",
+   "automationNotes": "The extra damage has its activity. The clones as a bonus action, their cost and the shorter wait are resolved at the table."
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

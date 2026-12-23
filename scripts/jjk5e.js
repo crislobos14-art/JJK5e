@@ -30,6 +30,7 @@ import { registerBG3Bridge } from "./jjk5e-bg3-bridge.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { saveEdges, activityStatuses } from "./jjk5e-save-edges.mjs";
+import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
@@ -408,7 +409,7 @@ async function importWorldCopies(only = null) {
   }
 }
 
-const SHIKIGAMI_AUTOMATION = 326;
+const SHIKIGAMI_AUTOMATION = 327;
 /**
  * Bring the traits of a shikigami already in the world up to date, once per automation change. Statistics, names, images
  * and tokens stay as the table left them. A trait renamed, rewritten or with other base damage was edited: it is not touched.
@@ -430,7 +431,8 @@ async function refreshShikigamiCopy(actor, source) {
     changed++;
   }
   await actor.update({ "flags.jjk5e.automationVersion": SHIKIGAMI_AUTOMATION,
-    ...(source.flags?.jjk5e?.summonerCEMod !== undefined && actor.flags?.jjk5e?.summonerCEMod === undefined ? { "flags.jjk5e.summonerCEMod": 0 } : {}) });
+    ...Object.fromEntries(["summonerCEMod", "summonerFeats", "summonerFeatNames"].filter((key) => source.flags?.jjk5e?.[key] !== undefined && actor.flags?.jjk5e?.[key] === undefined)
+      .map((key) => [`flags.jjk5e.${key}`, source.flags.jjk5e[key]])) });
   return changed;
 }
 
@@ -515,6 +517,9 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
     if (withItem.cost != null) base = Math.min(base, Math.max(0, Number(withItem.cost) || 0));
     if (withItem.minusCEMod) base = Math.max(1, base - Math.max(0, ceMod(actor)));
   }
+  // Elemental Bomb: as much CE again. Bulk Buyer: 1 CE less per receipt of the purchase.
+  if (base > 0 && actor && bombElement(actor, activity)) base *= 2;
+  if (base > 1 && actor && isRecreation(activity)) base = bulkReceiptCost(base, featEffectValue(actor, "bulkReceipts"));
   // V.6 Pure Barrier: an authorised creature inside it casts a Curtain for 1 CE.
   if (base > 1 && actor && baseName(activity.item) === "Basic Curtain") base = pureBarrierCurtainBase(actor, base);
   if (base > 0 && actor && activity?.item?.flags?.jjk5e?.domainActivity === activity.id) {
@@ -1244,11 +1249,18 @@ function outputScalingLimit(actor, activity, output) {
   let maximum = v6Scaling(actor, activity) ?? (outputNumber(raw, actor) - 1);
   if (!Number.isFinite(maximum)) return null;
   if (v6Scaling(actor,activity) == null && String(raw).includes("@")) maximum -= Math.ceil(output.level / step);
+  maximum += extraOutputSteps(actor, activity);
   if (output.max !== null) {
     const base = Number(flags?.ceCosts?.[activity.id]) || 0;
     maximum = Math.min(maximum, Math.floor((output.max - base) / step));
   }
   return Math.max(0, Math.floor(maximum));
+}
+
+/** Highest Output Alive: up to the proficiency bonus in CE over what a feature lets you add. */
+function extraOutputSteps(actor, activity) {
+  const step = Number(activity?.item?.flags?.jjk5e?.ceSteps?.[activity?.id]) || 0;
+  return step > 0 && hasFeatureNamed(actor, "Highest Output Alive") ? Math.floor((Number(actor.system?.attributes?.prof) || 0) / step) : 0;
 }
 
 function maximumActivityCost(actor, activity) {
@@ -4276,7 +4288,11 @@ function onPreRollAttack(config, message) {
   let sources = 0;
   if (!midiActive() && omenAttackAdvantage(actor, game.user?.targets)) { config.advantage = true; sources++; }
   if (setting("zoneAdvantage") && zoneEffect(actor) && !zoneEffect(actor).disabled) { config.advantage = true; sources++; }
-  if (versus.advantage) { config.advantage = true; sources++; }
+  if (versus.advantage) {
+    config.advantage = true; sources++;
+    // Greater Foresight: three dice when the advantage comes from the technique.
+    if (hasFeatureNamed(actor, "Greater Foresight")) for (const r of config.rolls ?? []) (r.options ??= {}).elvenAccuracy = true;
+  }
   // Activities whose attack is always made with advantage (Hyperspeed: Light Beam).
   if ((config?.subject?.item?.flags?.jjk5e?.attackAdvantage ?? []).includes(config?.subject?.id)) { config.advantage = true; sources++; }
   if (actor.getFlag?.(MODULE_ID, "applauseAdvantage")) {
@@ -13826,7 +13842,7 @@ function insideDomain(state, token) {
  * a finite barrier, so it must not be treated as unconditional immunity. */
 const DOMAIN_WARD_KINDS = new Set(["fallingBlossomDefense", "fallingBlossomOffense", "hollowWickerProtection", "domainAmplification","simpleDomainBarrier"]);
 const SIMPLE_DOMAIN_QUEUES=new Map();
-function simpleDomainHP(actor){return Math.max(0,(Number(actor?.system?.attributes?.prof)||0)*2*ceMod(actor));}
+function simpleDomainHP(actor){return Math.max(0,(Number(actor?.system?.attributes?.prof)||0)*2*ceMod(actor)+(hasFeatureNamed(actor,"True New Shadow Style")?2*ceMod(actor):0));}
 // Local to a single synchronous render or targeting pass. Never reuse after document changes.
 function wardSources279(scene) {
   const simple=[], wicker=[];
@@ -23681,8 +23697,10 @@ async function recordMimicryDNA(actor) {
   await chat(actor, `<p><i class="fas fa-dna"></i> ${t("Mimicry.DNA", { names: esc(target.name) })}</p>`);
   return true;
 }
+/** Technique Storage: twice as many copies, the additional ones inside the spirit. */
+const mimicryCapacity = (actor) => mimicryCap(ceMod(actor)) * (hasFeatureNamed(actor, "Technique Storage") ? 2 : 1);
 function validMimicrySelection(actor, plan) {
-  const cap = mimicryCap(ceMod(actor));
+  const cap = mimicryCapacity(actor);
   if (!cap || !plan?.item || plan.src.items.get(plan.item.id) !== plan.item) return false;
   const copies = copiedItems(actor);
   if (!mimicryEligible(plan.item, { level: techniqueLevel(actor) || characterLevel(actor),
@@ -23700,7 +23718,7 @@ function mimicryPlan(actor, activity, usage) {
 
 async function promptMimicry(actor, activity, usage, message) {
   if (!actor?.isOwner || typeof activity.use !== "function" || MIMICRY_USES.has(actor.uuid)) return false;
-  const cap = mimicryCap(ceMod(actor));
+  const cap = mimicryCapacity(actor);
   if (!cap) { ui.notifications.warn(t("Mimicry.NoCapacity")); return false; }
   const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid };
   MIMICRY_USES.set(actor.uuid, plan);
@@ -25196,7 +25214,10 @@ Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => {
     // Inversion on the target.
     if (activeEffectNamed(actor, "Inverse") || activeEffectNamed(actor, "Inverse (quick)")) {
       // Extreme Opposites is left to the GM: the manual does not say whether it applies before or after the inversion.
-      rescaleDamages(damages, invertDamage(total(), inversionNumbers(actor)));
+      const taken = total(), numbers = inversionNumbers(actor);
+      let next = invertDamage(taken, numbers);
+      if (hasFeatureNamed(actor, "Extreme Inverse")) next = extremeInverseDamage(taken, next, numbers.threshold, characterLevel(actor));
+      rescaleDamages(damages, next);
     }
   } catch (err) { reportError("inverse", err); }
 });
@@ -25612,8 +25633,10 @@ async function chooseInterjectionV6(actor) {
   const acts = item?.system?.activities;
   const words = (acts?.contents ?? Object.values(acts ?? {})).filter(isWordV6);
   if (!words.length) return ui.notifications.warn(t("Notify.InterjectionNoWords"));
-  const locked = actor.getFlag(MODULE_ID,"interjectionWord");
-  const options = words.filter(a=>!locked || a.id===locked);
+  // Quick Tongue: one more word until the long rest.
+  const chosen = [actor.getFlag(MODULE_ID,"interjectionWord") ?? []].flat();
+  const locked = chosen.length >= (hasFeatureNamed(actor,"Quick Tongue") ? 2 : 1);
+  const options = words.filter(a=>!locked || chosen.includes(a.id));
   if (!options.length) return ui.notifications.warn(t("Notify.InterjectionLocked"));
   const result = await foundry.applications.api.DialogV2.prompt({
     classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Interjection" },rejectClose:false,
@@ -25624,8 +25647,8 @@ async function chooseInterjectionV6(actor) {
   });
   const word = options.find(a=>a.id===result?.word);
   if (!word || !["bonus","reaction"].includes(result.mode) || !actor.isOwner) return;
-  if (!locked) await actor.setFlag(MODULE_ID,"interjectionWord",word.id);
-  if (actor.getFlag(MODULE_ID,"interjectionWord")===word.id) return word.use({jjkInterjection:result.mode},{configure:true},{});
+  if (!chosen.includes(word.id)) await actor.setFlag(MODULE_ID,"interjectionWord",chosen.length ? [...chosen,word.id] : word.id);
+  if ([actor.getFlag(MODULE_ID,"interjectionWord")].flat().includes(word.id)) return word.use({jjkInterjection:result.mode},{configure:true},{});
 }
 Hooks.on("dnd5e.restCompleted",(actor,result)=>{
   if (actor?.isOwner && result?.longRest && actor.getFlag(MODULE_ID,"interjectionWord"))
@@ -25656,7 +25679,7 @@ function prepareFiveV6(act,usage) {
     const hp=Number(target?.system?.attributes?.hp?.max);
     ui.notifications.info(t("Notify.ResonanceThresholds", { thresholds: resonanceThresholdsV6(hp) }));
   }
-  const limit=v6Scaling(actor,act);
+  const ownLimit=v6Scaling(actor,act), limit=ownLimit===null ? null : ownLimit+extraOutputSteps(actor,act);
   const edits={};
   if (limit!==null) {
     edits["consumption.scaling.max"]=String(limit+1);
@@ -25666,7 +25689,7 @@ function prepareFiveV6(act,usage) {
     edits["target.affects.count"]=String(Math.max(1,game.user?.targets?.size||0));
   }
   if (usage?.jjkInterjection && isWordV6(act)) {
-    if (!hasFeatureNamed(actor,"Interjection") || actor.getFlag(MODULE_ID,"interjectionWord")!==act.id ||
+    if (!hasFeatureNamed(actor,"Interjection") || ![actor.getFlag(MODULE_ID,"interjectionWord")].flat().includes(act.id) ||
         !["bonus","reaction"].includes(usage.jjkInterjection) || !act.updateSource) return false;
     edits["activation.type"]=usage.jjkInterjection;
     edits["activation.override"]=true;
@@ -25935,7 +25958,7 @@ async function offerMassImpactV6(w) {
   const token=[...w.hitTargets][0];
   const uuid=(token.document??token).uuid;
   const amount=Math.max(0,Math.floor((Number(w.damageTotal)||0)/2));
-  const type=w.damageDetail?.[0]?.type ?? w.damageRolls?.[0]?.options?.type ?? "none";
+  const type= w.damageRolls?.[0]?.options?.type ?? "none";
   if (!uuid || !token.actor) return;
   impactWorkflowsV6.add(w);
   const hint=esFive()?"DJ · Para la onda selecciona un objetivo a 5 pies del impacto.":"GM · Target one creature within 5 ft of the impact for the shockwave.";
@@ -27027,6 +27050,203 @@ Hooks.on("midi-qol.preTargetSave", (target, workflow, details) => {
   }
 });
 
+/* ---- 3.27: feats and equipment with a clear rule (scripts/jjk5e-feat-rules.mjs) ---- */
+const EXPLOSIONS = new Set(["NLcCKxIkkfcTz8Aw", "lEBikCWWNICLhYT8", "NU0xajTEMJzTa0in", "c0cqZN6p0L2MLGKd",
+  "GuerillaTinyPart", "cDZqmBgEf1AjCNHG", "GuerillaMedPart1", "GuerillaLargePrt"]);
+const featEffects = (actor, key) => [...(actor?.effects ?? [])].filter((e) => !e.transfer && liveWard(e) && e.flags?.[MODULE_ID]?.[key] !== undefined);
+const featEffectValue = (actor, key) => featEffects(actor, key).at(-1)?.flags[MODULE_ID][key];
+const bombElement = (actor, activity) => (EXPLOSIONS.has(activity?.id) ? featEffectValue(actor, "bombElement") ?? null : null);
+const spendFeatEffects = (actor, effects, context) => {
+  const ids = effects.map((e) => e.id).filter((id) => actor.effects.has(id));
+  if (ids.length && actor.isOwner) actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError(context, err));
+};
+const rollTypes = (roll) => (roll?.options?.type ? [roll.options.type] : [...(roll?.options?.types ?? [])]);
+const adeptElements = (actor) => new Set([...(actor?.items ?? [])].filter((i) => baseName(i) === "Elemental Adept")
+  .map((i) => i.flags?.[MODULE_ID]?.elementType).filter(Boolean));
+const isTechniqueOrSpell = (item) => !!item?.flags?.[MODULE_ID]?.technique || item?.type === "spell";
+
+Hooks.on("dnd5e.preRollDamageV2", (config) => {
+  const activity = config?.subject, item = activity?.item, actor = activity?.actor ?? item?.actor, rolls = config?.rolls;
+  if (!actor || !item || !Array.isArray(rolls) || !rolls.length || activity.type === "heal") return;
+  try {
+    const flags = item.flags?.[MODULE_ID] ?? {}, level = characterLevel(actor);
+    if (flags.ignitionRelease) {
+      const dice = ignitionReleaseDice(actor.flags?.[MODULE_ID]?.ignition, level, flags.ignitionRelease[activity.id] === "conflagration");
+      if (!dice) return false;
+      rolls[0].parts = [dice];
+      spendFeatEffects(actor, [...actor.effects].filter((e) => liveWard(e) && /^Ignition(?: |$)/.test(e.name)), "technique release");
+    }
+    if ([CURSED_STRIKE_ACTIVITY, "TcDPZiFJlMAb6Qcq"].includes(activity.id) && hasFeatureNamed(actor, "Offensive Output (4 PP)"))
+      (rolls[0].parts ??= []).push(level >= 10 ? "2 * @scaling" : "@scaling");
+    const element = bombElement(actor, activity);
+    if (element) {
+      rolls.push({ ...rolls[0], parts: [...(rolls[0].parts ?? [])], options: { ...rolls[0].options, type: element, types: [element] } });
+      spendFeatEffects(actor, featEffects(actor, "bombElement"), "elemental bomb");
+    }
+    const decay = flags.technique === "Rot" ? featEffects(actor, "decaySteps") : [];
+    const acid = decay.length ? rolls.filter((r) => rollTypes(r).includes("acid")) : [];
+    if (acid.length) {
+      const steps = decay.reduce((sum, e) => sum + Number(e.flags[MODULE_ID].decaySteps), 0);
+      for (const roll of acid) roll.parts = (roll.parts ?? []).map((p) => decayDice(p, steps));
+      spendFeatEffects(actor, decay, "condensed decay");
+    }
+    const elements = isTechniqueOrSpell(item) ? adeptElements(actor) : new Set();
+    if (elements.size) for (const roll of rolls) if (rollTypes(roll).some((type) => elements.has(type))) roll.parts = (roll.parts ?? []).map(elementalMinimum);
+    // Weapons: Piercer adds a die to a critical hit; a cursewrought weapon always hits constructs critically.
+    if (item.type === "weapon" && activity.type === "attack") {
+      if (hasFeatureNamed(actor, "Piercer") && rollTypes(rolls[0]).includes("piercing"))
+        (rolls[0].options ??= {}).critical = { ...(rolls[0].options.critical ?? {}), bonusDice: (Number(rolls[0].options.critical?.bonusDice) || 0) + 1 };
+      const kinds = flags.weaponImbued?.critVersus, targets = [...(game.user?.targets ?? [])];
+      if (kinds && targets.length === 1 && kinds.includes(targets[0].actor?.system?.details?.type?.value)) {
+        config.isCritical = true;
+        for (const roll of rolls) (roll.options ??= {}).isCritical = true;
+      }
+    }
+  } catch (err) { reportError("feat damage", err); }
+});
+/** Resistances ignored: Elemental Adept (its type), Scarlet Rot (acid; immunity counts as resistance at 18th), Poisoner. */
+Hooks.on("dnd5e.preCalculateDamage", (actor, damages, options) => {
+  try {
+    const source = damageCardSource(options?.originatingMessage);
+    if (!source || !damages?.some?.((d) => Number(d.value) > 0) || options.ignore === true) return;
+    const types = isTechniqueOrSpell(source.item) ? adeptElements(source.actor) : new Set();
+    const rot = source.item.flags?.[MODULE_ID]?.technique === "Rot" && hasFeatureNamed(source.actor, "Scarlet Rot");
+    if (rot) types.add("acid");
+    if (hasFeatureNamed(source.actor, "Poisoner")) types.add("poison");
+    if (!damages.some((d) => types.has(d.type))) return;
+    options.ignore = options.ignore && typeof options.ignore === "object" ? options.ignore : {};
+    const known = options.ignore.resistance;
+    // dnd5e reads a downgraded immunity as a resistance, so that type must keep its resistance.
+    const downgrade = rot && characterLevel(source.actor) >= 18 && actor.system?.traits?.di?.value?.has?.("acid");
+    if (downgrade) {
+      types.delete("acid");
+      if (options.downgrade !== true) options.downgrade = new Set([...(options.downgrade ?? []), "acid"]);
+    }
+    if (known !== true) options.ignore.resistance = new Set([...(known instanceof Set ? known : []), ...types]);
+  } catch (err) { reportError("feat resistances", err); }
+});
+/** Mounted Combatant: the mount's size is in the effect applied by «Mounted». */
+Hooks.on("dnd5e.preRollAttackV2", (config) => {
+  const actor = config?.subject?.actor ?? config?.subject?.item?.actor, size = actor && featEffectValue(actor, "mountedSize");
+  if (!size || config.subject.attack?.type?.value !== "melee") return;
+  const targets = [...(game.user?.targets ?? [])].filter((tk) => tk.actor)
+    .map((tk) => ({ size: tk.actor.system?.traits?.size, riding: !!tk.actor.statuses?.has?.("riding") || featEffects(tk.actor, "mountedSize").length > 0 }));
+  if (mountedAdvantage(size, targets)) config.advantage = true;
+});
+/** Cursesight: Cursed Energy Perception (+5) and Greater Cursesight. */
+Hooks.on("dnd5e.preRollFormulaV2", (config) => {
+  const activity = config?.subject, actor = activity?.item?.actor;
+  if (!actor || baseName(activity.item) !== "Cursesight" || !config.rolls?.[0]) return;
+  const bonus = (hasFeatureNamed(actor, "Cursed Energy Perception") ? 5 : 0) +
+    (hasFeatureNamed(actor, "Greater Cursesight (2 PP)") ? greaterCursesightBonus(characterLevel(actor)) : 0);
+  if (bonus) (config.rolls[0].parts ??= []).push(String(bonus));
+});
+onHook("dnd5e.preUseActivity", (activity, usage) => {
+  const item = activity?.item, actor = activity?.actor ?? item?.actor, flags = item?.flags?.[MODULE_ID];
+  if (!flags || !actor) return;
+  if (EXPLOSIONS.has(activity.id) && hasFeatureNamed(actor, "Reduced Harm") && activity.updateSource) {
+    const targets = [...(activity.consumption?.targets ?? [])].map((row) => row.toObject?.() ?? { ...row });
+    const cost = targets.find((row) => row.type === "attribute" && row.target === "attributes.hp.value");
+    if (cost) {
+      const loss = outputNumber(cost.value, actor);
+      if (Number.isFinite(loss)) {
+        cost.value = String(reducedHarmLoss(loss, { con: actor.system?.abilities?.con?.mod, level: characterLevel(actor) }));
+        updateOutputActivity(actor, activity, { "consumption.targets": targets });
+      }
+    }
+  }
+  if (activity.id === "Mxbd9ukf5kpkbMqD" && hasFeatureNamed(actor, "Partial Manifestation Versatility") && activity.updateSource)
+    updateOutputActivity(actor, activity, { "range.value": "15", "range.override": true });
+  const steps = flags.decayUse?.[activity.id];
+  if (steps && steps > ceMod(actor)) { ui.notifications.warn(t("Feat.DecayLimit", { hp: 2 * Math.max(0, ceMod(actor)) })); return false; }
+  const cap = flags.enhanceWeapon === activity.id ? Math.max(1, Math.min(3, Math.floor((Number(actor.system?.attributes?.prof) || 2) / 2))) : 0;
+  if (cap && 1 + (Number(usage?.scaling) || 0) > cap) { ui.notifications.warn(t("Feat.EnhanceLimit", { n: cap })); return false; }
+});
+onHook("dnd5e.postUseActivity", (activity, usage) => {
+  const item = activity?.item, actor = activity?.actor ?? item?.actor, flags = item?.flags?.[MODULE_ID];
+  if (!flags || !actor?.isOwner) return;
+  if (flags.elementChoice === activity.id) chooseAdeptElement(item).catch((err) => reportError("elemental adept", err));
+  if (flags.enhanceWeapon === activity.id) enhanceWeapon(actor, item, 1 + (Number(usage?.scaling) || 0)).catch((err) => reportError("cursed enhancement", err));
+});
+async function chooseAdeptElement(item) {
+  const types = ["acid", "cold", "fire", "lightning", "thunder"], now = item.flags?.[MODULE_ID]?.elementType;
+  const label = (type) => { const l = CONFIG.DND5E?.damageTypes?.[type]?.label ?? type; return game.i18n.localize(l); };
+  const type = await promptField(item.name, `<select name="type">${types.map((x) => `<option value="${x}"${x === now ? " selected" : ""}>${esc(label(x))}</option>`).join("")}</select>`, "type");
+  if (types.includes(type)) await item.setFlag(MODULE_ID, "elementType", type);
+}
+async function pickWeapon(title, weapons) {
+  if (!weapons.length) { ui.notifications.warn(t("Feat.NoWeapon")); return null; }
+  const id = await promptField(title, `<p>${t("Feat.PickWeapon")}</p><select name="weapon">${weapons.map((w) => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("")}</select>`, "weapon");
+  return weapons.find((w) => w.id === id) ?? null;
+}
+/** Cursed Enhancement: +1 per CE to one weapon for an hour. It does not add to a bonus the weapon already has. */
+async function enhanceWeapon(actor, item, bonus) {
+  const weapon = await pickWeapon(item.name, actor.items.filter((i) => i.type === "weapon" && !i.flags?.[MODULE_ID]?.basicStrike));
+  if (!weapon) return null;
+  const [effect] = await weapon.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${baseName(item)} +${bonus}`, img: item.img, type: "enchantment",
+    origin: item.uuid, transfer: false, duration: { seconds: 3600 }, flags: { [MODULE_ID]: { enhancedWeapon: bonus } },
+    changes: [{ key: "system.magicalBonus", mode: 4, value: String(bonus), priority: 20 }, { key: "system.properties", mode: 2, value: "mgc", priority: 20 }] })]);
+  return effect ?? null;
+}
+/** A «+1 Cursed Weapon» and the like are any weapon: whoever gets one chooses which of theirs it is. */
+async function imbueOwnedWeapon(item) {
+  const actor = item?.actor, rule = item?.flags?.[MODULE_ID]?.weaponImbue;
+  if (!rule || !actor?.isOwner) return null;
+  const weapon = await pickWeapon(item.name, actor.items.filter((i) => imbuableWeapon({ ...i.toObject(), flags: i.flags }, rule)));
+  if (!weapon || !actor.items.has(item.id)) return null;
+  const update = imbuedWeaponUpdate(weapon.toObject(), rule, item.name);
+  await weapon.update({ ...update, "flags.jjk5e.originalName": baseName(weapon) });
+  if (rule.noHealing) {
+    const [effect] = await weapon.createEmbeddedDocuments("ActiveEffect", [fxData({ name: item.name, img: item.img, transfer: false, duration: { rounds: 1 },
+      changes: [{ key: "flags.jjk5e.noHealing", mode: 5, value: "1", priority: 20 }], flags: { dae: { specialDuration: ["turnEnd"] } } })]);
+    const links = {};
+    for (const activity of weapon.system.activities ?? []) if (activity.type === "attack")
+      links[`system.activities.${activity.id}.effects`] = [...(activity.effects ?? []).map((row) => ({ _id: row._id, onSave: false })), { _id: effect.id, onSave: false }];
+    if (effect && Object.keys(links).length) await weapon.update(links);
+  }
+  if ((Number(item.system?.quantity) || 1) > 1) await item.update({ "system.quantity": item.system.quantity - 1 });
+  else await item.delete();
+  ui.notifications.info(t("Feat.WeaponReady", { name: weapon.name }));
+  return weapon;
+}
+async function syncMediumArmor(actor) {
+  if (!actor?.isOwner || actor.type !== "character") return 0;
+  const has = hasFeatureNamed(actor, "Medium Armor Master"), updates = [];
+  for (const armor of actor.items) {
+    const change = mediumArmorChange({ type: armor.type, flags: armor.flags, system: armor.system }, has);
+    if (change) updates.push({ _id: armor.id, ...change });
+  }
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  return updates.length;
+}
+for (const event of ["createItem", "deleteItem"]) onHook(event, (item, _options, userId) => {
+  if (userId !== game.user.id || !item?.actor?.isOwner) return;
+  if (baseName(item) === "Medium Armor Master" || item.system?.type?.value === "medium") syncMediumArmor(item.actor).catch((err) => reportError("medium armor", err));
+  if (event === "createItem" && item.flags?.[MODULE_ID]?.weaponImbue) imbueOwnedWeapon(item).catch((err) => reportError("cursed weapon", err));
+});
+/** Blessing of Combat: allies in your Forbidden Zone add 1d4 to attack and damage rolls. */
+Hooks.on("preCreateActiveEffect", (effect) => {
+  if (effect.parent?.documentName !== "Actor" || !/^(Forbidden|Ritual) Zone/.test(effect.name) || effect.flags?.[MODULE_ID]?.technique !== "Solo Forbidden Zone") return;
+  if (!hasFeatureNamed(originActor(effect), "Blessing of Combat")) return;
+  const extra = ["mwak", "rwak", "msak", "rsak"].flatMap((kind) => ["attack", "damage"].map((roll) => ({ key: `system.bonuses.${kind}.${roll}`, mode: 2, value: "+1d4", priority: 20 })));
+  const own = effect.system?.changes ?? effect.changes ?? [];
+  effect.updateSource(fxV14() ? { "system.changes": [...own, ...toTypedChanges(extra)] } : { changes: [...own, ...extra] });
+});
+/** Sealing Cube: 6 more levels of Reduced Output while the creature is trapped in your Perfect Cube. */
+const SEALED_OUTPUT = 6;
+onHook("createActiveEffect", async (effect) => {
+  const actor = effect?.parent;
+  if (!isActiveGM() || actor?.documentName !== "Actor" || effect.name !== "Trapped in a Perfect Cube" || !hasFeatureNamed(originActor(effect), "Sealing Cube")) return;
+  const level = actorOutput(actor).level, added = Math.min(SEALED_OUTPUT, 9 - level);
+  if (!(added > 0)) return;
+  await effect.setFlag(MODULE_ID, "sealedOutput", added);
+  await setReducedOutput(actor, level + added);
+});
+onHook("deleteActiveEffect", async (effect) => {
+  const actor = effect?.parent, added = Number(effect?.flags?.[MODULE_ID]?.sealedOutput) || 0;
+  if (added && isActiveGM() && actor?.documentName === "Actor") await setReducedOutput(actor, Math.max(0, (Number(actor.getFlag(MODULE_ID, "reducedOutput")) || 0) - added));
+});
+
 function creativeDice(rolls,key) {
   const choices=[];
   for (const roll of rolls) {
@@ -27290,7 +27510,7 @@ async function destructiveForce(workflow) {
   const ids = Array.isArray(chosen) ? chosen : [];
   const tokens = eligible.filter(c => ids.includes(c.id)).map(c => c.token);
   if (!tokens.length) return;
-  const type = workflow.defaultDamageType ?? workflow.damageDetail?.[0]?.type ?? "bludgeoning";
+  const type = workflow.defaultDamageType ?? workflow.damageRolls?.[0]?.options?.type ?? "bludgeoning";
   if (typeof MidiQOL?.applyTokenDamage === "function") {
     await MidiQOL.applyTokenDamage([{ value: half, type }], half, new Set(tokens), item, new Set(), { workflow: undefined });
   } else {

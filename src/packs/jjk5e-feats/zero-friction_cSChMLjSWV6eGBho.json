@@ -37,7 +37,9 @@
    "forTechniques": [
     "Auspicious Beast Summon"
    ],
-   "rev": "5ab1109602"
+   "rev": "3ba06a4b9b",
+   "automation": "partial",
+   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
   }
  },
  "effects": [

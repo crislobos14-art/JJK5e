@@ -120,8 +120,9 @@
    "forTechniques": [
     "Explosive Flesh"
    ],
-   "rev": "aa46091fbc",
-   "automationNotes": "Base cost = the body part's CE (adjust the base in the dialog); each extra CE (up to half prof, rounded up) adds Xd12 (X = CE mod). The save is at disadvantage."
+   "rev": "80aaeb84a2",
+   "automationNotes": "Base cost = the body part's CE (adjust the base in the dialog); each extra CE (up to half prof, rounded up) adds Xd12 (X = CE mod). The save is at disadvantage.",
+   "automation": "partial"
   }
  },
  "effects": [

@@ -68,7 +68,9 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "a880f86618"
+   "rev": "c1f6627606",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Raise the size and the damage dice of the swarm on its token by hand."
   }
  },
  "folder": "miB06u1JGRXhMd1e",

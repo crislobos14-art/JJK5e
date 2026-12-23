@@ -25,9 +25,16 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "bfdb528c64",
-   "automation": "manual",
-   "automationNotes": "Put a magical bonus of 1 on a weapon with Thrown. It returns to your hand."
+   "rev": "7e96b2d82c",
+   "automation": "automated",
+   "automationNotes": "When a character receives it, choose one of their weapons: it becomes magical with a bonus of 1. It returns to your hand.",
+   "weaponImbue": {
+    "bonus": 1,
+    "thrown": true,
+    "properties": [
+     "ret"
+    ]
+   }
   }
  },
  "_key": "!items!lAZetBFEmT8tnNUm"

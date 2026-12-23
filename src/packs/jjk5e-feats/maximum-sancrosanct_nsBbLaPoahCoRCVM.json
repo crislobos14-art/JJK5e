@@ -82,10 +82,12 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "073066cbba",
+   "rev": "a6c95d5b94",
    "ceCosts": {
     "2QT3KaSjEpi2lbx4": 6
-   }
+   },
+   "automation": "partial",
+   "automationNotes": "The resistances and the cost are automatic. The free Piercing Schrift of each turn is counted at the table."
   }
  },
  "folder": "udJs5rzXyPeZN5uV",

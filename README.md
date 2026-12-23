@@ -452,6 +452,7 @@ current price and remove one unit. Successful promotion trials require a grade 1
 
 Back up your world before using **Update automation** on existing characters. Test the revised
 Shikigami Feed, Curse Detector and Lesser Warding Talisman on a copy first.
+For versions 3.26 and 3.27, follow the [20-minute live test (Spanish)](docs/testing/prueba-en-vivo-3-27.md).
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

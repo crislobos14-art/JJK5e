@@ -101,7 +101,7 @@
      ]
     ]
    },
-   "rev": "2dde7a26c6",
+   "rev": "5b4326d8d7",
    "dmgScale": {
     "aA7NdoeFhaEe1XXe": [
      [
@@ -117,7 +117,8 @@
       "4d4"
      ]
     ]
-   }
+   },
+   "automation": "automated"
   }
  },
  "effects": [

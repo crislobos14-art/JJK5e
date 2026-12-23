@@ -68,7 +68,9 @@
    "forTechniques": [
     "Tool Manipulation"
    ],
-   "rev": "c36ff88248"
+   "rev": "12d33b6261",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "U8kbD3GeDP98vXc5",

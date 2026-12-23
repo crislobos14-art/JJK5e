@@ -63,7 +63,9 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "1be5824268"
+   "rev": "3f73b8bbec",
+   "automation": "partial",
+   "automationNotes": "The activity marks the bonus action. Use the lines of blood and the Rot technique from their own features."
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

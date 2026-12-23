@@ -63,7 +63,9 @@
    "forTechniques": [
     "Disaster Verdure"
    ],
-   "rev": "b77c6f51fd"
+   "rev": "87f7e633ec",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "CXn6lpeOi1EKQe5u",

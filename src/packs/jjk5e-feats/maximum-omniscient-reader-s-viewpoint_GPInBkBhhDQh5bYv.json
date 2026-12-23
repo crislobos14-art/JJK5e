@@ -64,7 +64,9 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "23560d422c"
+   "rev": "e1bba33bdf",
+   "automation": "partial",
+   "automationNotes": "Roll the d20 at the beginning of your turn. The reaction marks the change: replace the roll at the table."
   }
  },
  "folder": "hKb2rJntQlJugE10",

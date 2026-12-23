@@ -65,7 +65,9 @@
     "level": 15,
     "breakthroughs": 1
    },
-   "rev": "47681b124e"
+   "rev": "238a4ada73",
+   "automation": "partial",
+   "automationNotes": "The activity tracks the use. Reroll 1s and 2s, maximize the damage or cancel the cost by hand."
   }
  },
  "folder": "58RlNbYPWxO2Xi4E",

@@ -120,7 +120,9 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "c3913de1ae"
+   "rev": "7337ad9f5a",
+   "automation": "partial",
+   "automationNotes": "The effect reminds you of the death save each turn. Count the successes and failures at the table."
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",

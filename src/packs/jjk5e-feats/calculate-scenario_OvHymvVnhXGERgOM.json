@@ -68,7 +68,9 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "4108ca8ec5"
+   "rev": "eaf12d75c1",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "LY5kMspFULfnXfB0",

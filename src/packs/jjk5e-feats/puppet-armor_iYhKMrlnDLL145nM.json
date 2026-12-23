@@ -75,8 +75,9 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "45d0c5d567",
-   "automationNotes": "The activity applies +2 AC while worn. Add the puppet's HP as temporary HP and its traits/physical scores by hand; remove the effect when you take it off."
+   "rev": "e230ec4b75",
+   "automationNotes": "The activity applies +2 AC while worn. Add the puppet's HP as temporary HP and its traits/physical scores by hand; remove the effect when you take it off.",
+   "automation": "partial"
   }
  },
  "folder": "tHLyqviVXptUEOWk",

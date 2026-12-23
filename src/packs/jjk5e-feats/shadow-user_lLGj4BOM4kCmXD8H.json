@@ -173,7 +173,9 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "94a84f4d3c"
+   "rev": "a06f70e29a",
+   "automation": "partial",
+   "automationNotes": "The costs and the save are automatic. Movement between shadows and cover are resolved on the map."
   }
  },
  "effects": [

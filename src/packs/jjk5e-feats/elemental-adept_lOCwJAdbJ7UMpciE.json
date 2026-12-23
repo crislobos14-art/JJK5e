@@ -23,13 +23,51 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "V73ZYVyEa3v2DyUK": {
+    "_id": "V73ZYVyEa3v2DyUK",
+    "type": "utility",
+    "name": "Choose the damage type",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "f390ce932c",
-   "automationNotes": "Choose the damage type; resistance ignored and 1s count as 2 for that type (by hand).",
-   "automation": "manual"
+   "rev": "413fb1d76f",
+   "automationNotes": "Use it once to choose the type. Your techniques and spells of that type ignore resistance and count each 1 on a damage die as a 2.",
+   "automation": "automated",
+   "elementChoice": "V73ZYVyEa3v2DyUK"
   }
  },
  "folder": "EtgHYidIGv42ylfo",

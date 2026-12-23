@@ -56,7 +56,9 @@
    "prereq": {
     "skill": "arc"
    },
-   "rev": "633573a373"
+   "rev": "da65f9dee3",
+   "automation": "partial",
+   "automationNotes": "Enable the effect and make the Arcana check from your sheet with an Intelligence of 22. The DC is the CE save DC of the other creature."
   }
  },
  "effects": [

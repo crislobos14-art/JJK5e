@@ -185,7 +185,9 @@
      ]
     ]
    },
-   "rev": "bc3ff4801b"
+   "rev": "bd4620b60c",
+   "automation": "partial",
+   "automationNotes": "The attack and the save are automatic. Move the creature by hand and apply the damage only if it hits something."
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

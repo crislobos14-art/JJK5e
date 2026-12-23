@@ -66,7 +66,9 @@
    "forTechniques": [
     "Prayer Song"
    ],
-   "rev": "96da8db89c"
+   "rev": "3be79ee311",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. The additional movement, actions or turns are resolved at the table."
   }
  },
  "folder": "gzL8Vv0WJ18xaevn",

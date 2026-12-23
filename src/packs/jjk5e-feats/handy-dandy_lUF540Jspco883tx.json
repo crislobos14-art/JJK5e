@@ -63,7 +63,9 @@
    "forTechniques": [
     "Heart Catch"
    ],
-   "rev": "235536c83d"
+   "rev": "d3c42189bb",
+   "automation": "partial",
+   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
   }
  },
  "folder": "KjinDnRWPvOPNN3Z",

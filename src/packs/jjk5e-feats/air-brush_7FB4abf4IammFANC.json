@@ -181,7 +181,7 @@
    "forTechniques": [
     "Esoteric Art"
    ],
-   "rev": "fff05126e8",
+   "rev": "2ea56f9bc7",
    "dmgScale": {
     "ahsdDDLy7vI1nanY": [
      [
@@ -197,7 +197,9 @@
       "5d10"
      ]
     ]
-   }
+   },
+   "automation": "partial",
+   "automationNotes": "The bonus to AC and the attack are automatic. The attack kept in the painting is resolved at the table."
   }
  },
  "folder": "0WVL6in6ehAyEIQ5",

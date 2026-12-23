@@ -84,7 +84,9 @@
    "forTechniques": [
     "Illusive Mirage"
    ],
-   "rev": "a46fee36fe"
+   "rev": "788dfdc001",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. The mark and the check to notice it are resolved at the table."
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",

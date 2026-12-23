@@ -59,7 +59,9 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "8315cb4d73"
+   "rev": "f69380e3c7",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Change the duration of the main effect by hand."
   }
  },
  "folder": "ofzydWsjnAAHHzU3",

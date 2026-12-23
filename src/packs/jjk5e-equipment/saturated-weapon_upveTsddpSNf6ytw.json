@@ -25,9 +25,17 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "98a45b3552",
-   "automation": "manual",
-   "automationNotes": "Add 1d6 necrotic damage to the weapon you choose. The creature cannot regain hit points until the end of its turn."
+   "rev": "e997297905",
+   "automation": "automated",
+   "automationNotes": "When a character receives it, choose one of their weapons: it becomes magical. It adds 1d6 necrotic damage. With Midi-QOL the creature hit cannot regain hit points until the end of its turn; without it, apply the effect from the card.",
+   "weaponImbue": {
+    "damage": [
+     1,
+     6,
+     "necrotic"
+    ],
+    "noHealing": true
+   }
   }
  },
  "_key": "!items!upveTsddpSNf6ytw"

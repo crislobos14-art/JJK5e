@@ -172,8 +172,9 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "c13dcf1a06",
-   "automationNotes": "Damage ignores resistance (GM). 6th level: each extra CE raises the die one step, up to d12. Double damage when teleported into a structure."
+   "rev": "842f03b014",
+   "automationNotes": "Damage ignores resistance (GM). 6th level: each extra CE raises the die one step, up to d12. Double damage when teleported into a structure.",
+   "automation": "partial"
   }
  },
  "effects": [

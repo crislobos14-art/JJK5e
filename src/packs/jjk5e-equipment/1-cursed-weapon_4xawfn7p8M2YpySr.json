@@ -25,9 +25,12 @@
  "flags": {
   "jjk5e": {
    "grade": "3rd Grade",
-   "rev": "720c466301",
-   "automation": "manual",
-   "automationNotes": "Put a magical bonus of 1 on the weapon you choose."
+   "rev": "f3eaa5ca6d",
+   "automation": "automated",
+   "automationNotes": "When a character receives it, choose one of their weapons: it becomes magical with a bonus of 1.",
+   "weaponImbue": {
+    "bonus": 1
+   }
   }
  },
  "_key": "!items!4xawfn7p8M2YpySr"

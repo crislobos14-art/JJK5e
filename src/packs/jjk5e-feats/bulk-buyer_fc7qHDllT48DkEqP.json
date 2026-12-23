@@ -23,6 +23,106 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "XxizWwmqdziEuYmb": {
+    "_id": "XxizWwmqdziEuYmb",
+    "type": "utility",
+    "name": "Announce the purchase: choose how many receipts",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "SvzVP6LpZECDbX9R",
+      "onSave": false
+     },
+     {
+      "_id": "7kd6eVaEnWcCWoPj",
+      "onSave": false
+     },
+     {
+      "_id": "3ZhWjoLKwgp47XMr",
+      "onSave": false
+     },
+     {
+      "_id": "oDRPRfNbaYsCz2Sv",
+      "onSave": false
+     },
+     {
+      "_id": "nMYzFLcwJoPNh9tf",
+      "onSave": false
+     }
+    ]
+   },
+   "bDL9Qt3s8e82UBCM": {
+    "_id": "bDL9Qt3s8e82UBCM",
+    "type": "utility",
+    "name": "Receipts of the same type: advantage for 1 minute",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "sRikQPkH9ARLiaYm",
+      "onSave": false
+     }
+    ]
+   }
   }
  },
  "flags": {
@@ -37,12 +137,180 @@
    "forTechniques": [
     "Contractual Recreation"
    ],
-   "rev": "d979feb5fa",
-   "automationNotes": "Two or more receipts: −1 CE per receipt each (min 1); same type: advantage for 1 minute.",
-   "automation": "manual"
+   "rev": "11cc1d5fc3",
+   "automationNotes": "Announce the purchase before the first receipt: each one costs that many CE less (minimum 1) this turn. The advantage applies to every attack and check while active: turn it off when you do not use those creations.",
+   "automation": "partial",
+   "chooseEffects": {
+    "XxizWwmqdziEuYmb": {}
+   }
   }
  },
  "folder": "UU2pjYTH69wH4knu",
  "sort": 200,
- "_key": "!items!fc7qHDllT48DkEqP"
+ "_key": "!items!fc7qHDllT48DkEqP",
+ "effects": [
+  {
+   "_id": "SvzVP6LpZECDbX9R",
+   "name": "Bulk Buyer: 2 receipts",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bulkReceipts": 2
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!fc7qHDllT48DkEqP.SvzVP6LpZECDbX9R"
+  },
+  {
+   "_id": "7kd6eVaEnWcCWoPj",
+   "name": "Bulk Buyer: 3 receipts",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bulkReceipts": 3
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!fc7qHDllT48DkEqP.7kd6eVaEnWcCWoPj"
+  },
+  {
+   "_id": "3ZhWjoLKwgp47XMr",
+   "name": "Bulk Buyer: 4 receipts",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bulkReceipts": 4
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!fc7qHDllT48DkEqP.3ZhWjoLKwgp47XMr"
+  },
+  {
+   "_id": "oDRPRfNbaYsCz2Sv",
+   "name": "Bulk Buyer: 5 receipts",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bulkReceipts": 5
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!fc7qHDllT48DkEqP.oDRPRfNbaYsCz2Sv"
+  },
+  {
+   "_id": "nMYzFLcwJoPNh9tf",
+   "name": "Bulk Buyer: 6 receipts",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "bulkReceipts": 6
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!fc7qHDllT48DkEqP.nMYzFLcwJoPNh9tf"
+  },
+  {
+   "_id": "sRikQPkH9ARLiaYm",
+   "name": "Bulk Buyer: same type",
+   "img": "modules/jjk5e/icons/techniques/contractual-recreation.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.advantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.advantage.ability.check.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!fc7qHDllT48DkEqP.sRikQPkH9ARLiaYm"
+  }
+ ]
 }

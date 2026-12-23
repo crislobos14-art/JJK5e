@@ -31,7 +31,9 @@
     "skill": "prc"
    },
    "ceSenseRange": 90,
-   "rev": "bdff423165"
+   "rev": "fe6d24b7cd",
+   "automation": "automated",
+   "automationNotes": "Expertise in Perception is automatic, and Cursesight adds the +5."
   }
  },
  "effects": [

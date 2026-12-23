@@ -61,7 +61,9 @@
      ]
     ]
    },
-   "rev": "a871b6304c"
+   "rev": "7f6dbae592",
+   "automation": "partial",
+   "automationNotes": "Add the bonuses of the arm or the leg by hand."
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

@@ -644,3 +644,17 @@ export function bindChoiceTools(app, wrapper, item, reset) {
   if (rows.length) preview(rows.find(r=>!r.button.disabled) ?? rows[0]);
   wrapper.prepend(bar);
 }
+
+/** dnd5e's window to choose an activity shows the English names of the compendium: in Spanish, show ours. */
+export function translateActivityChoices(app, element) {
+  if (!es() || !app?.item?.flags?.jjk5e) return 0;
+  let changed = 0;
+  for (const button of element?.querySelectorAll?.('button[data-action="choose"][data-activity-id]') ?? []) {
+    const label = button.querySelector(".name"), name = label?.textContent?.trim(), spanish = activityNameEs(name);
+    if (!label || spanish === name) continue;
+    label.textContent = spanish;
+    changed++;
+  }
+  return changed;
+}
+globalThis.Hooks?.on?.("renderActivityChoiceDialog", translateActivityChoices);

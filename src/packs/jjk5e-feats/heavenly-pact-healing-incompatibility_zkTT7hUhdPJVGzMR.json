@@ -60,8 +60,10 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "1f5e1fd442",
-   "heavenlyPact": true
+   "rev": "9eefd478e0",
+   "heavenlyPact": true,
+   "automation": "partial",
+   "automationNotes": "The hit points, the advantage on death saves and the reaction at 0 are automatic. The table applies the damage of a wasted healing and doubles the hit dice."
   }
  },
  "folder": "TuD75Es2qNSvVZN6",

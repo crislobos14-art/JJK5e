@@ -65,7 +65,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "e85e14c5c2"
+   "rev": "40a71fa2a5",
+   "automation": "partial",
+   "automationNotes": "The activity rolls the superiority die. Choose the maneuvers and resolve them at the table."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

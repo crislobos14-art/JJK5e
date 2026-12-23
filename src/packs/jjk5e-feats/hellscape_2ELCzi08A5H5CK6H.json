@@ -208,7 +208,9 @@
    "forTechniques": [
     "Disaster Flames"
    ],
-   "rev": "30d5c6ac87"
+   "rev": "cfa694a4cc",
+   "automation": "partial",
+   "automationNotes": "The damage and the saves are automatic. Place the area and decide who touches it at the table."
   }
  },
  "folder": "4qq7EY8SFVGjnL4g",

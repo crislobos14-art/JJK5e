@@ -250,5 +250,13 @@
  "JTgtkz5kerB8bPLi.PUDr0AlANXceBj0C.ce": {
   "where": "Tyrant Shikigami | Summon a Gargantuan Major Star (10 CE, 18th)",
   "reason": "Suma los 6 EM de invocar un Major Star y el coste adicional de la dote (1, 2 o 4 EM). Revisado contra el manual el 2026-12-22."
+ },
+ "NgcWuk6OZh5VvZWa.9vESjy3EQx4p9KeF.save.dex": {
+  "where": "Maximum: Kamikaze | Bird Strike with d12",
+  "reason": "Es la salvación de Destreza de Bird Strike, la técnica que mejora la dote. Revisado contra el manual el 2026-12-22."
+ },
+ "NgcWuk6OZh5VvZWa.YCGyAJnFzKQFSizZ.save.dex": {
+  "where": "Maximum: Kamikaze | Bird Strike with another limb die",
+  "reason": "Es la salvación de Destreza de Bird Strike, la técnica que mejora la dote. Revisado contra el manual el 2026-12-22."
  }
 }

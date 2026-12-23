@@ -56,7 +56,9 @@
    "prereq": {
     "level": 14
    },
-   "rev": "c4a974e066"
+   "rev": "639d2e067f",
+   "automation": "partial",
+   "automationNotes": "The hit points, the speed and the resistances are automatic. The activity tracks its use; its result is resolved at the table."
   }
  },
  "folder": "WpMvDh8sKw65orZ9",

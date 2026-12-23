@@ -76,7 +76,9 @@
    "forTechniques": [
     "Black Box"
    ],
-   "rev": "c49279606c"
+   "rev": "0f0af71e70",
+   "automation": "partial",
+   "automationNotes": "The activity marks the reaction and its cost. The damage taken in your place is resolved at the table."
   }
  },
  "folder": "hYJ9CtCLF0NIbhhU",

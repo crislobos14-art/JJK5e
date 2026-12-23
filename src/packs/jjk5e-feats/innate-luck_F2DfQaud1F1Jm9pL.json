@@ -70,7 +70,9 @@
    "forTechniques": [
     "Miracle"
    ],
-   "rev": "a315c85890"
+   "rev": "36b415407c",
+   "automation": "partial",
+   "automationNotes": "The activity tracks the maximized miracle die. Roll the dice of your technique twice by hand and keep the better."
   }
  },
  "folder": "Ja2gS6J7aZ9mXHwS",

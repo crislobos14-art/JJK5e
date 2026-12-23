@@ -100,8 +100,9 @@
    "forTechniques": [
     "Triple Core"
    ],
-   "rev": "31a04cddc7",
-   "automationNotes": "The resistance ends when the temporary hit points are gone (automatic)."
+   "rev": "dfd5a31d31",
+   "automationNotes": "The resistance ends when the temporary hit points are gone (automatic).",
+   "automation": "automated"
   }
  },
  "folder": "82rPUBoGJ4IokyPC",

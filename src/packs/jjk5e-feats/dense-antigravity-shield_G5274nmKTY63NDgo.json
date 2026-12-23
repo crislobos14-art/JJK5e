@@ -59,7 +59,9 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "fe13775ef4"
+   "rev": "d6126a276f",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Subtract half the fall dice from each damage by hand until your next turn."
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",

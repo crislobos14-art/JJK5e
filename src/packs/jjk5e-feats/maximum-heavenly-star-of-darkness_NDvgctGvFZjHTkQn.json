@@ -130,7 +130,9 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "dcfe0b6a01"
+   "rev": "34d65676ba",
+   "automation": "partial",
+   "automationNotes": "The damage and the saves are automatic. Place the area and decide who touches it at the table."
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",

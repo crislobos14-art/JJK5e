@@ -35,9 +35,18 @@
      ]
     ]
    },
-   "rev": "eacc1c2b54",
-   "automationNotes": "Move through 1-inch spaces; advantage on saves against being grappled or restrained (choose it in the roll dialog).",
-   "automation": "manual"
+   "rev": "9060ae9234",
+   "automationNotes": "Advantage on saves against being grappled or restrained is automatic.",
+   "automation": "automated",
+   "saveEdges": [
+    {
+     "mode": "advantage",
+     "statuses": [
+      "grappled",
+      "restrained"
+     ]
+    }
+   ]
   }
  },
  "folder": "ar3Bgj4YHvYRp8DL",

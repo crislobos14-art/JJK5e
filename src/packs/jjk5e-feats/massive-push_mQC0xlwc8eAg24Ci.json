@@ -23,6 +23,68 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "ZKmPwzyvcqwbwD2h": {
+    "_id": "ZKmPwzyvcqwbwD2h",
+    "type": "damage",
+    "name": "After a critical hit: impact damage, 1d6 per 10 ft left (scaling 1 to 3)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "3"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": 1,
+       "denomination": 6,
+       "bonus": "",
+       "types": [
+        "bludgeoning"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "mode": "whole",
+        "number": 1
+       }
+      }
+     ]
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +99,9 @@
    "forTechniques": [
     "Star Rage"
    ],
-   "rev": "6bb841df33",
-   "automationNotes": "After a critical hit, push the creature 30 ft; hitting a solid object deals the remaining distance as fall damage.",
-   "automation": "manual"
+   "rev": "461ee7e096",
+   "automationNotes": "Move the creature 30 ft by hand. If it hits something solid, use the activity with one step per 10 ft it had left.",
+   "automation": "partial"
   }
  },
  "folder": "8WZAgQOeGTbPipxv",

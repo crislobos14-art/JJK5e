@@ -37,9 +37,9 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "20d7760902",
-   "automationNotes": "Partial manifestation attacks reach 15 ft and can grapple or shove on a hit.",
-   "automation": "manual"
+   "rev": "a0ef07796a",
+   "automationNotes": "The claw reaches 15 ft. Use Grapple or Shove after a hit; it costs no attack.",
+   "automation": "partial"
   }
  },
  "folder": "HWYMcdZMnHXtfOxG",

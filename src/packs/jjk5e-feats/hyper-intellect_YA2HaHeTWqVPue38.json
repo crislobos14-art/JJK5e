@@ -63,7 +63,9 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "5a8070d8c0"
+   "rev": "92fd5dacf4",
+   "automation": "partial",
+   "automationNotes": "The first bonus and the maximum are automatic. Raise Intelligence by hand at levels 6, 11 and 18 and choose the skill."
   }
  },
  "effects": [

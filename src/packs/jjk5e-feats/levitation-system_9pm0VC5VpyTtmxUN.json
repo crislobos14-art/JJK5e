@@ -84,7 +84,9 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "30b6ef4a4f"
+   "rev": "675b2a1f3d",
+   "automation": "partial",
+   "automationNotes": "The activity spends the CE. Levitate is resolved at the table. The second option gives disadvantage on the save."
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",

@@ -114,8 +114,10 @@ export function installDnd5e(env) {
 
   /* -------------------------------------------- dice */
 
-  async function d20(bonus, { advantage = false, disadvantage = false, target, data = {}, flavor } = {}) {
-    const die = advantage && !disadvantage ? "2d20kh" : disadvantage && !advantage ? "2d20kl" : "1d20";
+  /** dnd5e BasicRoll.buildConfigure: each hook name is called twice, plain and with V2. */
+  const preRoll = (name, ...args) => Hooks.call(`dnd5e.preRoll${name}`, ...args) !== false && Hooks.call(`dnd5e.preRoll${name}V2`, ...args) !== false;
+  async function d20(bonus, { advantage = false, disadvantage = false, elvenAccuracy = false, target, data = {}, flavor } = {}) {
+    const die = advantage && !disadvantage ? (elvenAccuracy ? "3d20kh" : "2d20kh") : disadvantage && !advantage ? "2d20kl" : "1d20";
     const roll = new Roll(`${die} + ${bonus}`, data);
     await roll.evaluate();
     roll.options = { target, flavor, advantage, disadvantage };
@@ -301,21 +303,24 @@ export function installDnd5e(env) {
     async rollDamage(config = {}, dialog = {}, message = {}) {
       const cfg = this.getDamageConfig(config);
       if (!cfg.rolls.length) return null;
-      if (Hooks.call(this.type === "heal" ? "dnd5e.preRollHealing" : "dnd5e.preRollDamage", cfg, dialog, message) === false) return null;
+      if (this.type === "heal" && Hooks.call("dnd5e.preRollHealing", cfg, dialog, message) === false) return null;
+      if (!preRoll("Damage", cfg, dialog, message)) return null;
       Hooks.callAll("dnd5e.postDamageRollConfiguration", cfg.rolls, cfg, dialog, message);
       const rolls = [];
       // dnd5e default critical: every die term rolls twice as many dice (bonuses are not doubled).
-      const crit = (f) => (config.isCritical ? f.replace(/(\d*)d(\d+)/g, (m, n, d) => `${2 * (Number(n) || 1)}d${d}`) : f);
+      const isCritical = cfg.isCritical ?? config.isCritical;
+      const crit = (f) => (isCritical ? f.replace(/(\d*)d(\d+)/g, (m, n, d) => `${2 * (Number(n) || 1)}d${d}`) : f);
       for (const r of cfg.rolls) {
         const roll = new Roll(crit(r.parts.join(" + ")), r.data);
         await roll.evaluate();
-        roll.options = { ...r.options, critical: !!config.isCritical };
+        roll.options = { ...r.options, critical: !!isCritical };
         rolls.push(roll);
       }
       if (message.create !== false) await ChatMessage.create({ flavor: `${this.item.name} — ${this.type === "heal" ? "Healing" : "Damage"}`,
         content: rolls.map((r) => `<div class="dice-roll"><h4 class="dice-total">${r.total}</h4> ${r.options.type}</div>`).join(""),
         speaker: ChatMessage.getSpeaker({ actor: this.actor }), rolls, roll: rolls[0], flags: { dnd5e: { ...this.messageFlags, roll: { type: "damage" } } } });
       Hooks.callAll(this.type === "heal" ? "dnd5e.rollHealing" : "dnd5e.rollDamage", rolls, { subject: this });
+      Hooks.callAll("dnd5e.rollDamageV2", rolls, { subject: this });
       return rolls;
     }
     rollHealing(config, dialog, message) { return this.rollDamage(config, dialog, message); }
@@ -336,11 +341,14 @@ export function installDnd5e(env) {
     getAttackData() { return { ability: this.ability, bonus: this.attackBonus, type: this.attack?.type ?? {} }; }
     async rollAttack(config = {}, dialog = {}, message = {}) {
       const cfg = { advantage: false, disadvantage: false, ...config, subject: this };
-      if (Hooks.call("dnd5e.preRollAttack", cfg, dialog, message) === false) return null;
-      const roll = await d20(this.attackBonus, { ...cfg, target: config.target, data: this.getRollData() });
-      Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result === 20); }, configurable: true });
+      cfg.rolls = [{ parts: [String(this.attackBonus)], data: this.getRollData(), options: { criticalSuccess: Number(this.attack?.critical?.threshold) || 20 } }];
+      if (!preRoll("Attack", cfg, dialog, message)) return null;
+      const [first] = cfg.rolls, threshold = Number(first.options?.criticalSuccess) || 20;
+      const roll = await d20(first.parts.join(" + "), { ...cfg, target: config.target, data: first.data, elvenAccuracy: first.options?.elvenAccuracy === true });
+      Object.defineProperty(roll, "isCritical", { get() { return this.d20?.results?.some((r) => r.active && r.result >= threshold); }, configurable: true });
       await toChat(roll, this.actor, `${this.item.name} — Attack`, message.create);
       Hooks.callAll("dnd5e.rollAttack", [roll], { subject: this, ammoUpdate: null });
+      Hooks.callAll("dnd5e.rollAttackV2", [roll], { subject: this, ammoUpdate: null });
       return [roll];
     }
   }

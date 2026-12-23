@@ -67,7 +67,9 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "8ab9f148aa"
+   "rev": "4b2f13a48a",
+   "automation": "partial",
+   "automationNotes": "The activity marks the reaction and its cost. The damage taken in your place is resolved at the table."
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

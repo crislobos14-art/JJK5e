@@ -72,7 +72,9 @@
    "forTechniques": [
     "Shadow Killer"
    ],
-   "rev": "7021570dae"
+   "rev": "e50b18ef5d",
+   "automation": "partial",
+   "automationNotes": "The costs and the save are automatic. Movement between shadows and cover are resolved on the map."
   }
  },
  "folder": "yU2uxvCgVRVwhJwX",

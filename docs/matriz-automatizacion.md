@@ -18,11 +18,11 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 341 | 0 | 159 | 1 | 4 | 0 | 81 | 68 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 124 | 0 | 57 | 2 | 61 | 143 | 10 | 32 % automatizado, 47 % con ayuda |
+| Técnicas innatas | 586 | 342 | 0 | 159 | 1 | 3 | 0 | 81 | 68 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 177 | 0 | 184 | 2 | 34 | 0 | 0 | 45 % automatizado, 91 % con ayuda |
 | Rasgos de clase | 142 | 100 | 0 | 19 | 0 | 4 | 0 | 19 | 81 % automatizado, 97 % con ayuda |
-| Equipo | 150 | 48 | 35 | 24 | 0 | 15 | 1 | 27 | 67 % automatizado, 87 % con ayuda |
-| Orígenes | 48 | 27 | 0 | 2 | 0 | 4 | 0 | 15 | 82 % automatizado, 88 % con ayuda |
+| Equipo | 150 | 55 | 35 | 25 | 0 | 8 | 0 | 27 | 73 % automatizado, 93 % con ayuda |
+| Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
 | Trasfondos | 22 | 16 | 0 | 0 | 0 | 1 | 0 | 5 | 94 % automatizado, 94 % con ayuda |
 
 ## Por técnica innata
@@ -80,7 +80,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Love Rendezvous | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Miracle | 7 | 10 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
-| Moon Dregs | 7 | 10 | 4 | 2 | 1 | 0 | 2 | 0 | 1 |
+| Moon Dregs | 7 | 10 | 5 | 2 | 0 | 0 | 2 | 0 | 1 |
 | Mythical Beast Amber | 6 | 20 | 0 | 6 | 0 | 0 | 1 | 0 | 1 |
 | New Shadow Style | 5 | 8 | 3 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Pachinko Fever | 6 | 19 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -154,7 +154,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Love Rendezvous**: Gravity (parcial), Love Rendezvous (parcial).
 - **Miracle**: Domain Expansion: Luck of the Draw (parcial), Fated for Fortune (parcial).
 - **Missile Fist**: Leg Aegis (parcial), Maximum: Brutal Bombardment (parcial).
-- **Moon Dregs**: Cleansing of Purity (manual), Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
+- **Moon Dregs**: Lunar Jellyfish (parcial), Solar Jellyfish (parcial).
 - **Mythical Beast Amber**: Domain Expansion: Lightning God’s Realm (parcial), Electric Energy (parcial), Lightning Body (parcial), Lightning Discharge (parcial), Mythical Beast Amber Release (parcial), Mythical Beast Suppression (parcial).
 - **New Shadow Style**: Evening Moon Sword Drawing (parcial), Perfect Shadow Style (parcial).
 - **Pain Killer**: Pain Breaker (parcial), Pain Killer (parcial).

@@ -37,9 +37,9 @@
    "forTechniques": [
     "Solo Forbidden Zone"
    ],
-   "rev": "362d345255",
-   "automationNotes": "Allies in your Forbidden Zone add a d4 to attack and damage rolls.",
-   "automation": "manual"
+   "rev": "132bcb439f",
+   "automationNotes": "The Forbidden Zone and Ritual Zone effects on your allies add 1d4 to weapon and technique attack rolls and their damage.",
+   "automation": "automated"
   }
  },
  "folder": "B010nMqksvk4lI5S",

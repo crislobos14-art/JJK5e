@@ -1,4 +1,36 @@
 # Changelog
+## 3.27.0 - Dotes automáticas, armas malditas y prueba en vivo
+
+### Dotes y rasgos que se hacían a mano
+- **Daño:** Elemental Adept, Offensive Output, Blessing of Combat, Technique Release, Elemental Bomb y Condensed Decay se suman solos a la tirada. Kamikaze, Rock Squad, Massive Push y Double Up tienen su actividad.
+- **Resistencias:** Elemental Adept, Scarlet Rot (a nivel 18, la inmunidad cuenta como resistencia) y Poisoner las ignoran al aplicar el daño.
+- **Ventaja:** Greater Foresight tira 3d20, Mounted Combatant compara tamaños y Shifting Form cuenta contra agarrado y apresado. This Body Is Mine y Worshipper of Kalyan dan ventaja en la próxima tirada.
+- **Defensa y costes:** Extreme Inverse, True New Shadow Style, Reduced Harm, Sealing Cube, Medium Armor Master, Bulk Buyer, Highest Output Alive, Quick Tongue y Technique Storage.
+- **Cleansing of Purity:** los Moon Dregs invocados suman tu modificador de EM a la CA, la Fuerza, la Destreza y la Constitución.
+- **Cursesight** suma el +5 de Cursed Energy Perception y el bonificador de Greater Cursesight.
+- **Piercer** añade su dado en los críticos.
+
+### Armas malditas
+- Basic, +1, +2, +3, Cursewrought, Saturated y Returning Weapon piden elegir un arma de la ficha al recibirlas y la convierten.
+- **Cursed Enhancement** pide el arma y le da el bonificador durante 1 hora. Antes solo gastaba la EM.
+
+### Dotes clasificadas
+- Las 153 dotes sin clasificar indican si son automáticas, parciales o manuales, y qué hace la mesa.
+
+### Español
+- 633 nombres de actividades de dotes, clases, equipo, razas e invocaciones se muestran en español en la ventana para elegir actividad.
+
+### Compatibilidad
+- Midi-QOL 14.7.4 figura como versión verificada en el emulador. Se dejan de leer dos campos antiguos de Midi.
+
+### Emulador
+- Ahora lanza los hooks V2 de ataque y daño, como dnd5e 6. Antes no lo hacía, así que esas reglas del módulo solo tenían pruebas sueltas. Con el cambio no apareció ningún error.
+
+### Al actualizar
+- Actualiza los objetos de los personajes con el botón del chat. Las armas malditas que ya estén en una ficha se convierten al volver a añadirlas.
+
+### Pendiente de comprobar en Foundry
+- Todo se probó en el emulador. La guía de 20 minutos está en `docs/testing/prueba-en-vivo-3-27.md`.
 ## 3.26.0 - Invocaciones del manual, equipo y salvaciones según su causa
 
 ### Invocaciones

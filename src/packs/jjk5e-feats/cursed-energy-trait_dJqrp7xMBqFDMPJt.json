@@ -78,7 +78,9 @@
    "ceCosts": {
     "4QRGT4GbewQF1Xwt": 1
    },
-   "rev": "24ad9efa34"
+   "rev": "925aff8b34",
+   "automation": "partial",
+   "automationNotes": "Enable only the effect of the trait you chose. Rough, Smooth and its reaction are automatic. Choose the damage type of Elemental in the roll."
   }
  },
  "effects": [
