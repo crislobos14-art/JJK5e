@@ -72,11 +72,24 @@ for (const key of new Set([...Object.keys(en), ...Object.keys(es)])) { counts.ke
 const known = new Set(Object.keys(en).flatMap((key) => key.split(".").map((_, i, parts) => parts.slice(0, i + 1).join("."))));
 for (const [name, text] of Object.entries(code)) for (const m of text.matchAll(/["'`](JJK5E\.[A-Za-z0-9_.]+[A-Za-z0-9_])["'`]/g)) { counts.usedKeys++; if (!known.has(m[1])) fail(name, `text key not found: ${m[1]}`); }
 
+// Short keys: t("Blood.Charged") is JJK5E.Blood.Charged, or a key of the group a helper adds (Live, SealedInk2…).
+const groups = [...new Set([...known].filter((key) => key.split(".").length === 2))];
+for (const [name, text] of Object.entries(code)) for (const m of text.matchAll(/(?<![\w.$])(?:t|L|tt)\(\s*(["'`])([A-Z]\w*(?:\.[\w-]+)*)(\.\$\{)?(?=[^\w-])/g)) {
+  const [, quote, key, dynamic] = m;
+  if (quote !== "`" && !key.includes(".") || quote === "`" && !dynamic) continue;
+  counts.usedKeys++;
+  if (!known.has(`JJK5E.${key}`) && !groups.some((group) => known.has(`${group}.${key}`))) fail(name, `text key not found: ${key}`);
+}
+for (const file of ["lang/en.json", "lang/es.json"]) { const keys = new Map(); let depth = []; for (const line of read(file).split("\n")) { const open = /^(\s*)"([^"]+)":/.exec(line); if (!open) continue; depth = depth.slice(0, open[1].length / 2 - 1); depth.push(open[2]); const at = depth.join("."); if (keys.has(at)) fail(file, `key written twice: ${at}`); keys.set(at, true); } }
+
 /* settings, windows, queries */
 const registered = new Set([...all.matchAll(/settings\.register(?:Menu)?\(\s*(?:MODULE_ID|ID|"jjk5e")\s*,\s*["'](\w+)["']/g), ...all.matchAll(/\breg(?:ister)?\(\s*["'](\w+)["']/g), ...all.matchAll(/^\s*\[\s*["'](\w+)["']\s*,/gm)].map((m) => m[1]));
 for (const m of all.matchAll(/["'](\w+)["']\s*(?=[,:\]])/g)) registered.add(m[1]);
 for (const [name, text] of Object.entries(code)) for (const m of text.matchAll(/\bsetting\(\s*"(\w+)"/g)) { counts.settings++; if (!registered.has(m[1])) fail(name, `setting not registered: ${m[1]}`); }
 for (const [name, text] of Object.entries(code)) for (const m of text.matchAll(/DialogV2\.(?:wait|confirm|prompt)\(\s*\{/g)) { counts.windows++; const body = text.slice(m.index, m.index + 700); if (!/resizable:\s*true/.test(body) && !/\.\.\./.test(body.slice(0, 120))) fail(name, `a dialog cannot be resized: ${body.slice(0, 90).replace(/\s+/g, " ")}`); }
+// DialogV2 already wraps its content in a form: the browser drops a second one, with its class and its styles.
+for (const [name, text] of Object.entries(code)) if (/DialogV2/.test(text)) for (const m of text.matchAll(/<form\b/g)) if (!/jjk-setup-quick/.test(text.slice(m.index, m.index + 60))) fail(name, `a form inside a dialog: ${text.slice(m.index, m.index + 60)}`);
+for (const [name, text] of Object.entries(code)) for (const m of text.matchAll(/DialogV2\??\.(?:wait|confirm|prompt)\(\s*\{/g)) if (!/jjk5e-(?:ui|dialog)/.test(text.slice(m.index, m.index + 900))) fail(name, `a dialog without the module's style: ${text.slice(m.index, m.index + 90).replace(/\s+/g, " ")}`);
 const queries = new Set([...all.matchAll(/CONFIG\.queries\[\s*([^\]]+)\]/g)].map((m) => m[1].replace(/\s/g, "")));
 for (const m of all.matchAll(/\.query\(\s*([\w$`"'.{}]+)\s*,/g)) { counts.queries++; const asked = m[1]; if (/^[A-Z_0-9]+$/.test(asked) && !queries.has(asked)) fail("scripts", `query without a handler: ${asked}`); }
 

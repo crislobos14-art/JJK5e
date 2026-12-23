@@ -26,6 +26,7 @@
     },
     "Common": {
       "OK": "OK",
+      "Close": "Close",
       "End": "End",
       "Wisdom": "Wisdom",
       "Charisma": "Charisma",
@@ -184,6 +185,7 @@
       "ProfileImport": "Import JSON",
       "ProfileExport": "Export JSON",
       "ProfileClear": "Remove custom profile",
+      "ProfileClearAsk": "Delete the profile \"{name}\"? The domain goes back to its standard rules. Export it first if you want to keep a copy.",
       "ProfileHint": "GM-approved homebrew profile. Applied manually to selected targets; edit only while the domain is closed.",
       "ProfileName": "Profile name",
       "ProfileDamageType": "Damage type",
@@ -1949,7 +1951,7 @@
       "Decline": "Decline",
       "Declined": "The GM declines the Reverse Cursed Technique awakening for {name}.",
       "Receipt": "{healer} heals {target}: +{hp} HP · {cost} {unit} · {source}: {left} of {max} left",
-      "Self": "itself",
+      "ReceiptSelf": "{healer} heals itself: +{hp} HP · {cost} {unit} · {source}: {left} of {max} left",
       "UnitCE": "CE",
       "UnitReverse": "reverse CE"
     },
@@ -3056,7 +3058,9 @@
       "Discard": "Discard it",
       "None": "You have no blood stored.",
       "Save": "Save",
-      "Spoiled": "{n} spoiled after five days out of the fridge ({hp} hit points of blood)."
+      "Spoiled": "{n} spoiled after five days out of the fridge ({hp} hit points of blood).",
+      "Charged": "Convergence charged ×{n}: your next Blood technique with a casting time of one action gets +proficiency damage dice, a larger die and +30 ft range (×{n}).",
+      "TooLarge": "{name} is too large for {effect}: nothing happens."
     },
     "Brain": {
       "Wasted": "Neural disruption: {name} wasted",

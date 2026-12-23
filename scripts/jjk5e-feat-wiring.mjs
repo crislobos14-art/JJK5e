@@ -25,7 +25,7 @@ export function connectFeats(d) {
   const flagOf = (activity, key) => activity?.item?.flags?.[ID]?.[key]?.[activity?.id];
   const originalOf = (activity) => actorOf(activity)?.items?.get?.(activity?.item?.id)?.system?.activities?.get?.(activity.id) ?? activity;
   const targets = () => [...(game.user?.targets ?? [])].map(docOf).filter((tk) => tk?.actor);
-  const dialog = (title, content, buttons) => foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title }, position: { width: 420 }, rejectClose: false, content, buttons });
+  const dialog = (title, content, buttons, extra = []) => foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog", ...extra], window: { resizable: true, title }, position: { width: 420 }, rejectClose: false, content, buttons });
   const again = (activity, usage, message, extra) => { const { workflow: _old, ...rest } = usage ?? {}; return originalOf(activity).use({ ...rest, ...extra }, { configure: false }, message ?? {}); };
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
 
@@ -94,13 +94,13 @@ export function connectFeats(d) {
   });
 
   /* ---- hitStep: Hyperspeed ---- */
-  const COMPASS = { nw: [-1, -1, "up-left"], n: [0, -1, "up"], ne: [1, -1, "up-right"], w: [-1, 0, "left"], e: [1, 0, "right"], sw: [-1, 1, "down-left"], s: [0, 1, "down"], se: [1, 1, "down-right"] };
+  const COMPASS = { nw: [-1, -1], n: [0, -1], ne: [1, -1], w: [-1, 0], e: [1, 0], sw: [-1, 1], s: [0, 1], se: [1, 1] };
   async function offerStep(activity, feet) {
     const token = docOf(actorToken(actorOf(activity))), scene = token?.parent;
     if (!token?.isOwner || !scene) return;
     const foot = Number(squareFeet(scene)) || 5, size = Number(scene.grid?.size) || 100, steps = Array.from({ length: Math.floor(feet / foot) }, (_, i) => (i + 1) * foot).reverse();
     const answer = await dialog(activity.item.name, `<p>${t("Feat.StepAsk", { feet })}</p><label>${t("Limit.Feet")} <select name="feet">${steps.map((n) => `<option value="${n}">${n}</option>`).join("")}</select></label>`,
-      Object.entries(COMPASS).map(([dir, [, , arrow]]) => ({ action: dir, label: t(`Limit.Compass.${dir}`), icon: `fas fa-arrow-${arrow}`, callback: (_event, button) => ({ dir, feet: Number(button.form?.querySelector?.('[name="feet"]')?.value) || steps[0] }) })));
+      Object.entries(COMPASS).map(([dir]) => ({ action: dir, label: t(`Limit.Compass.${dir}`), icon: `fas fa-arrow-up jjk-dir-${dir}`, callback: (_event, button) => ({ dir, feet: Number(button.form?.querySelector?.('[name="feet"]')?.value) || steps[0] }) })), ["jjk-compass"]);
     const [dx, dy] = COMPASS[answer?.dir ?? answer] ?? [];
     if (dx === undefined) return;
     const by = Math.min(feet, Number(answer.feet) || feet) / foot * size, to = { x: token.x + dx * by, y: token.y + dy * by }, w = Number(token.width) || 1, h = Number(token.height) || 1;

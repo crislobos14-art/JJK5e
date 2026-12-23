@@ -131,14 +131,14 @@ function special(id,n,L,level) {
     case "X11WN98Wg3kWsTP8": return ({1:L("Eel","Anguila"),2:L("Piranhas","Pirañas"),4:L("Serpent","Serpiente"),6:L("Killer whale","Orca"),12:L("Sperm whale","Cachalote")})[n]??L("Select a combination for ","Elige una combinación por ")+n+L(" CE"," EM");
     case "iekatqZz8ODvkP4j": return n+L(" stone cubes"," cubos de piedra");
     case "jTp8GXWnG9RHFgGl": return L("Physical painting · ","Pintura física · ")+n+" h · "+(level>=11?1200:level>=6?600:level>=3?120:30)+" ft";
-    case "gFS3FTelaA2euILe": return sizes[[1,2,3,4,6,10].indexOf(n)]??L("Check size cost","Revisa el costo por tamaño");
+    case "gFS3FTelaA2euILe": return sizes[[1,2,3,4,6,10].indexOf(n)]??L("Check size cost","Revisa el coste por tamaño");
     case "Jf6kX6ukS0BzcayA": return n+L(" willing targets"," objetivos voluntarios");
     case "yn7JrUsDc5H8JdGr": return L("Information × ","Datos × ")+n;
-    case "mhfBeFLgedquCkLf": return L("Enter the form’s HP · 2 × CR or level, cost ","Introduce los PG de la forma · 2 × VD o nivel, costo ")+(n+1);
+    case "mhfBeFLgedquCkLf": return L("Enter the form’s HP · 2 × CR or level, cost ","Introduce los PG de la forma · 2 × VD o nivel, coste ")+(n+1);
     case "I1SyCWcDjCAYCYdl": return L("Chaos Bolt · extra spell levels +","Chaos Bolt · niveles extra +")+n+L(" (max level 9)"," (nivel máximo 9)");
     case "XwmFtNdk688spebl": return sizes[Math.min(5,n+1)];
     case "iDDMRSZhS7reJKiU": case "AnnihilateAction": return L("CR ","VD ")+(2*n-1)+"–"+2*n;
-    case "Ax6kkdh9ljdOKEzP": return n===1?L("Hand or foot","Mano o pie"):n===3?L("Arm or leg","Brazo o pierna"):L("Check body part cost","Revisa el costo de la extremidad");
+    case "Ax6kkdh9ljdOKEzP": return n===1?L("Hand or foot","Mano o pie"):n===3?L("Arm or leg","Brazo o pierna"):L("Check body part cost","Revisa el coste de la extremidad");
     case "BbMsDIlRoSMylz1C": return L("Slow · ","Ralentización · ")+n+L(" turns"," turnos");
     case "vEcHzLX4wvXVsrEe": return n+L(" properties · special costs 3"," propiedades · especial cuesta 3");
     case "3drv7wD2oocnfAsX": return "+"+5*n+L(" psychic damage"," de daño psíquico");

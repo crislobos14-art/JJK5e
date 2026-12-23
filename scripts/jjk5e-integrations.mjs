@@ -66,7 +66,7 @@ export function createIntegrations({
     excludeDomainWardedTargets(workflow);
     return true;
   }
-  // Midi puede emitir ambos eventos mientras sigue pendiente la petición al GM.
+  // Midi puede emitir ambos eventos mientras sigue pendiente la petición al DJ.
   const pendingLinks = new WeakMap();
   function linkMidiCard(workflow) {
     const ctx = midiCEContext(workflow);

@@ -145,7 +145,7 @@ export function repairPreview(actor, row) {
 
 let shown = null;
 export function openActorInspector(actor = null) {
-  if (!game.user?.isGM) return ui.notifications?.warn(tr("El Inspector es solo para el GM.", "The Inspector is GM-only."));
+  if (!game.user?.isGM) return ui.notifications?.warn(tr("El Inspector es solo para el DJ.", "The Inspector is GM-only."));
   const target = actor ?? canvas?.tokens?.controlled?.[0]?.actor ?? list(game.actors).find((entry) => entry.type === "character");
   if (!target) return ui.notifications?.warn(tr("No hay ningún actor que inspeccionar.", "There is no actor to inspect."));
   if (shown?.rendered) { shown.actor = target; shown.bringToFront?.(); return shown.render({ force: true }); }

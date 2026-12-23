@@ -178,3 +178,6 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 | Rasgos de clase | 100 / 19 / 0 / 4 | 101 / 18 / 0 / 4 |
 
 Un rasgo «parcial» funciona, pero deja una decisión o un paso al DJ o al jugador. El módulo no está completamente automatizado.
+
+## 3.41.0 · Auditoría completa
+Ventanas, diálogos, tarjetas, tablas, botones y números de los compendios. Ver `CHANGELOG.md` y `docs/testing/prueba-en-vivo-3-41.md`.

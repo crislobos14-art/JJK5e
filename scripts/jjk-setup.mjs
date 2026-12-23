@@ -5,9 +5,10 @@
  * Pure parts (FEATURE_GROUPS, groupOf, presetChanges, compatibilityIssues, versionAtLeast, whatsNewFor)
  * are exported for the tests; everything that touches Foundry runs only after "ready".
  */
+import { countWords } from "./jjk5e-rules.mjs";
 const ID = "jjk5e";
 const api = () => game.modules.get(ID)?.api ?? {};
-const t = (key, data) => (data ? game.i18n.format(`JJK5E.${key}`, data) : game.i18n.localize(`JJK5E.${key}`));
+const t = (key, data) => (data ? countWords(game.i18n.format(`JJK5E.${key}`, data)) : game.i18n.localize(`JJK5E.${key}`));
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const setting = (key, fallback = null) => { try { return game.settings.get(ID, key); } catch { return fallback; } };
 
@@ -257,7 +258,7 @@ function makeApps() {
         },
         table: async function () {
           if (!game.user.isGM) return;
-          const ok = await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:t("Table.Apply")},
+          const ok = await foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:t("Table.Apply")},
             content:"<p>"+esc(t("Table.Hint"))+"</p>",rejectClose:false});
           if (!ok) return;
           try { await (await import("./jjk-table.mjs")).applyTable(); }
@@ -287,7 +288,7 @@ function makeApps() {
       const tools=api().maintenance?.run ? `<section><h3>${label("Title")}</h3><p class="hint">${label("hint")}</p>
         <div class="btns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px">
         ${["actor","domains","areas","summons","energy","test"].map(k=>`<button type="button" data-action="maintain" data-task="${k}">${label(k)}</button>`).join("")}</div>
-        <details><summary>${label("errors")} (${errors.length})</summary><ol style="max-height:12rem;overflow:auto;overflow-wrap:anywhere">
+        <details class="jjk-session-errors"><summary>${label("errors")} (${errors.length})</summary><ol style="max-height:12rem;overflow:auto;overflow-wrap:anywhere">
         ${errors.map(r=>`<li><time>${esc(new Date(r.time).toLocaleTimeString())}</time> · <strong>${esc(r.action)}</strong> ×${r.count}<br>${esc(r.message)}</li>`).join("")}</ol></details></section>` : "";
       return `<section class="jjk-panel jjk-health">
         <div class="jjk-watch-nav"><button type="button" data-action="monitor">${game.i18n.lang.startsWith("es")?"Supervisión del combate":"Combat monitor"}</button>

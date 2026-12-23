@@ -257,3 +257,18 @@ export function reducedDuration(value, units, factor) {
   const rounds = Math.floor(value * factor * seconds / 6);
   return { value: Math.max(1, rounds), units: "round" };
 }
+
+/**
+ * "3 actor(es)" → "3 actores", "1 ronda(s)" → "1 ronda". It follows the last number written before the word and leaves the
+ * text alone when there is none, or when one thing is followed by a plural verb the text cannot conjugate (pure, tested).
+ */
+export function countWords(text) {
+  if (typeof text !== "string" || !/\((?:s|es)\)/.test(text)) return text;
+  return text.replace(/([\p{L}]+)\((s|es)\)(?=(\s+[\p{L}]+)?)/gu, (all, word, end, next, at) => {
+    const number = [...text.slice(0, at).replace(/\{\w+\}/g, "").matchAll(/\d+(?:[.,]\d+)?/g)].at(-1)?.[0];
+    if (number === undefined) return all;
+    if (Number(number) === 1) return /(?:an|en|on|have|need|are|were|os|as)$/i.test(next ?? "") ? all : word;
+    // Spanish drops the accent of a last syllable that is no longer last: región, regiones.
+    return end === "es" ? `${word.replace(/ón$/, "on").replace(/án$/, "an")}es` : `${word}s`;
+  });
+}

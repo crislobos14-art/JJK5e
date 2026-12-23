@@ -353,13 +353,13 @@ export function connectLimits(d) {
   });
 
   /* ---- Lapse Blue, Maximum Output: the sphere moves with whoever is stuck in it ---- */
-  const COMPASS = ["nw", "n", "ne", "w", "e", "sw", "s", "se"], ARROW = { nw: "up-left", n: "up", ne: "up-right", w: "left", e: "right", sw: "down-left", s: "down", se: "down-right" };
+  const COMPASS = ["nw", "n", "ne", "w", "e", "sw", "s", "se"];
   onHook("dnd5e.postUseActivity", async (activity) => {
     const blue = activity?.item?.flags?.[ID]?.lapseBlue, actor = actorOf(activity);
     if (!blue?.move || blue.move !== activity.id || !actor?.isOwner) return;
-    const answer = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 420 }, rejectClose: false,
+    const answer = await foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog", "jjk-compass"], window: { resizable: true, title: activity.item.name }, position: { width: 420 }, rejectClose: false,
       content: `<label>${t("Limit.Feet")} <input type="number" name="feet" min="5" max="30" step="5" value="30"></label><p>${t("Limit.Direction")}</p>`,
-      buttons: COMPASS.map((dir) => ({ action: dir, label: t(`Limit.Compass.${dir}`), icon: `fas fa-arrow-${ARROW[dir]}`,
+      buttons: COMPASS.map((dir) => ({ action: dir, label: t(`Limit.Compass.${dir}`), icon: `fas fa-arrow-up jjk-dir-${dir}`,
         callback: (_event, button) => ({ dir, feet: Number(button.form?.querySelector?.('[name="feet"]')?.value) || 30 }) })) });
     const dir = answer?.dir ?? (COMPASS.includes(answer) ? answer : null);
     if (dir) await viaTech("moveSphere", { actorUuid: actor.uuid, itemId: activity.item.id, dir, feet: Math.min(30, Math.max(5, Number(answer.feet) || 30)) });

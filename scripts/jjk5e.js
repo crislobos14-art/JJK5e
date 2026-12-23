@@ -8,6 +8,7 @@
  *   Technique Burnout), Maximum / Reduced Output, Soul Awareness, Limb Damage, summons.
  * - JJK panel on character sheets, Spanish / English UI, effect expiry (unless Times Up is active).
  */
+import { activityNameEs } from "./jjk-technique-names-es.mjs";
 import { MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, AMBER_SUPPRESSION, amberStageOf, amberEffects, amberCurrent, amberItem, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
 import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, regionShape, sceneRectOf, domainFits, clippedDomainPolygon, CLASH_ZONE_COLOR, clashPeers256, validateDomainProfile, sceneBarriers, tokenPoint, curtainRules } from "./jjk5e-areas.mjs";
@@ -19,7 +20,7 @@ import { readLedger, recordEvent, correctTotal, markRecovered, ledgerTotal, blac
 import { BARRIER_FLAG, BARRIER_PROFILES, BARRIER_DAMAGE_TYPES, pruneBarrierRegistry, cleanBarrier, cleanAccessRules,
   activeBarriers, barrierContains, barrierCrossings, accessDecision, curtainStats, glassBoxStats, glassWeakeningCap, curtainCost, resolveBarrierDamage, endBarrier,
   expiredBarriers, intruderOutcome, wallEnclosure, ENCLOSURE_MATERIALS, alterBarrier, applyBarrierVow, removeBarrierVow, barrierLog, diagnoseBarriers, simpleDomainAsk, simpleDomainAfter } from "./jjk5e-barrier-engine.mjs";
-import { activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
+import { countWords, activityCECost, ceTransaction, clashRoundsFromRefinement, multiDomainClash, vowBlocksUsage, buildTechniqueItems, TECHNIQUE_SLOTS,
   reducedOutputLimits, reducedDamageDice, maximumDamageDice, reducedDistance, reducedDuration, techniqueComponents } from "./jjk5e-rules.mjs";
 import { createCEEngine } from "./jjk5e-ce-engine.mjs";
 import { jjkUI } from "./jjk5e-notify.mjs";
@@ -87,7 +88,7 @@ const ui = jjkUI(globalThis);
 function t(key, data) {
   const k = `JJK5E.${key}`;
   if (!game.i18n?.has?.(k)) return data ? `${key} ${JSON.stringify(data)}` : key;
-  return data ? game.i18n.format(k, data) : game.i18n.localize(k);
+  return data ? countWords(game.i18n.format(k, data)) : game.i18n.localize(k);
 }
 
 const docClass = (type) => CONFIG[type]?.documentClass ?? globalThis[type];
@@ -655,10 +656,12 @@ async function showIntegrationDiagnostics(){
   const actorName=(uuid)=>{ try { return fromUuidSync(uuid)?.name ?? uuid; } catch { return uuid; } };
   const row=(k,v,cls="")=>`<tr class="${cls}"><td class="name">${k}</td><td>${v}</td></tr>`;
   const apiOf=id=>report.apis.find(a=>a.id===id);
+  // Only a module JJK5e requires is a problem when it is off: the optional ones stay neutral.
+  const required=new Set([...(game.modules.get(MODULE_ID)?.relationships?.requires??[])].map(r=>r.id));
   const deps=report.dependencies.map(d=>{
     const api=apiOf(d.id), broken=d.active&&api&&!api.ok;
     const note=broken?` <span class="jjk-chip" title="${esc(api.missing.join(", "))}">${qol("API changed: ","API cambiada: ")+esc(String(api.missing.length))}</span>`:"";
-    return row(esc(d.id),`<span class="jjk-chip ${d.active?"on":""}">${t(d.active?"Diag.Active":"Diag.Inactive")}</span> ${esc(d.version??"—")}${note}`,d.active&&!broken?"pos":"neg");
+    return row(esc(d.id),`<span class="jjk-chip ${d.active?"on":""}">${t(d.active?"Diag.Active":"Diag.Inactive")}</span> ${esc(d.version??"—")}${note}`,broken||!d.active&&required.has(d.id)?"neg":d.active?"pos":"");
   }).join("");
   const brokenApis=report.apis.filter(a=>!a.ok);
   const choices=pending.map((r,i)=>`<option value="${i}">${esc(actorName(r.actorUuid))} · ${esc(String(r.id))} — ${esc(t(`Diag.State.${r.state}`))} — ${esc(String(r.cost))} ${t("CE.Short")}</option>`).join("");
@@ -678,7 +681,9 @@ async function showIntegrationDiagnostics(){
     ${row(qol("Possible overlapping JJK effects now","Posibles efectos JJK repetidos ahora"),report.performance.overlaps)}
     </tbody></table><p class="hint">${qol("Effects may stack intentionally. Check the source before changing them.","Algunos efectos se acumulan por regla. Revisa su origen antes de modificarlos.")}</p></details>
     <p class="hint">${t("Diag.NotCertification")}</p>`;
-  if(!pending.length) return confirmDialog(t("Diag.Title"),info);
+  // A report has nothing to confirm: one button closes it.
+  if(!pending.length) { await foundry.applications.api.DialogV2.wait({window:{resizable:true,title:t("Diag.Title")},classes:["jjk5e-ui","jjk5e-dialog"],position:{width:560},rejectClose:false,content:info,
+    buttons:[{action:"close",label:t("Common.Close"),icon:"fas fa-xmark",default:true}]}); return true; }
   const answer=await foundry.applications.api.DialogV2.prompt({window:{resizable:true,title:t("Diag.Title")},classes:["jjk5e-ui","jjk5e-dialog"],rejectClose:false,
     content:info+`<label>${t("Diag.Transaction")}<select name="tx">${choices}</select></label>
     <label>${t("Diag.Decision")}<select name="decision"><option value="none">${t("Diag.ReviewOnly")}</option><option value="commit">${t("Diag.Commit")}</option><option value="refund">${t("Diag.Refund")}</option></select></label>`,
@@ -886,7 +891,7 @@ async function doSpendCE(actor, amount, label = "", { exact = false, quiet = fal
   const undoId = undo ? recordCEUndo(actor, undo) : null;
   if (discount && actor.getFlag(MODULE_ID, "sixEyesNext")) await actor.unsetFlag(MODULE_ID, "sixEyesNext");
   if (!quiet && setting("ceChat")) {
-    const verb = actual >= 0 ? `−${actual}` : `+${-actual}`;
+    const verb = actual > 0 ? `−${actual}` : `+${Math.abs(actual)}`;
     await chat(actor, `<p><strong>${esc(label || t("CE.Name"))}</strong>: ${verb} ${t("CE.Short")} `
       + `<span style="opacity:.8">(${t("CE.Remaining", { value: result.remaining, max: maximum })})</span>`
       + (undoId ? ` <button type="button" class="jjk-undo-ce" data-jjk5e-ce-undo="${esc(actor.uuid)}" data-undo-id="${undoId}" title="${esc(t("Tools.UndoHint"))}" aria-label="${esc(t("Tools.UndoCE"))}"><i class="fas fa-rotate-left" inert></i> ${esc(t("Tools.UndoShort"))}</button>` : "") + `</p>`,
@@ -2173,7 +2178,7 @@ async function showDamageReaction(offer, { user } = {}) {
   damageReactionPrompts.add(actor.uuid);
   let timeout;
   try {
-    const options = choices.map((activity, index) => `<option value="${index}">${esc(activity.item.name)} — ${esc(activity.name)}</option>`).join("");
+    const options = choices.map((activity, index) => `<option value="${index}">${esc(activity.item.name)} — ${esc(activityLabel(activity))}</option>`).join("");
     const choice = await foundry.applications.api.DialogV2.wait({
       classes: ["jjk5e-ui", "jjk5e-dialog"],
       window: { resizable: true, title: t("ReactionPrompt.Title") },
@@ -3409,7 +3414,7 @@ async function applySpellSelfBuff(actor, item, activity) {
   for (const effect of original) await safeDelete(effect);
   const reminder = advantages.length ? spec.manual?.replace(/^Advantage on Dexterity saving throws[^.]*\.\s*/i, "") : spec.manual;
   if (reminder) await chat(actor,
-    `<p><strong>${esc(item.name)} — ${t("Common.Reminder")}</strong></p><p>${esc(reminder)}</p>`);
+    `<p><strong>${esc(item.name)} — ${t("Common.Reminder")}</strong></p><p>${esc(automationNote(reminder))}</p>`);
 }
 
 /* -------------------------------------------- */
@@ -3439,10 +3444,11 @@ async function remindModifiers(actor, item) {
   if (!mods.length) return;
   const rows = mods.map((m) => {
     let txt = plainText(String(m.system.description?.value ?? "").replace(/<p>\s*<em>[\s\S]*?<\/em>\s*<\/p>/gi, ""));
-    if (txt.length > 260) txt = `${txt.slice(0, 257)}…`;
-    return `<li><strong>${esc(m.name)}</strong>: ${esc(txt)}</li>`;
+    // Folded: the names say what changed, the text is one click away and never cut in the middle of a word.
+    if (txt.length > 420) txt = `${txt.slice(0, 420).replace(/\s+\S*$/, "")}…`;
+    return `<details class="jjk-mod-note"><summary>${esc(m.name)}</summary><p>${esc(txt)}</p></details>`;
   }).join("");
-  await chat(actor, `<p><strong>${t("Feats.ModifiedBy", { name: esc(item.name) })}</strong></p><ul>${rows}</ul>`);
+  await chat(actor, `<p><strong>${t("Feats.ModifiedBy", { name: esc(item.name) })}</strong></p>${rows}`);
 }
 
 function missingPrereqs(actor, item, context) {
@@ -6008,7 +6014,7 @@ function panelHTML(actor, tab = "combat") {
     <header class="jjk-head">
       <img src="${ICONS}/seal-ju.svg" alt="">
       <div>
-        <div class="jjk-name">${esc(actor.name)} <span class="jjk-role ${gm ? "gm" : ""}">${gm ? "GM" : t("Panel.Player")}</span></div>
+        <div class="jjk-name">${esc(actor.name)} <span class="jjk-role ${gm ? "gm" : ""}">${gm ? t("Panel.TabGM") : t("Panel.Player")}</span></div>
         <div class="jjk-sub">${hr ? t("Panel.HR") : `${t("Panel.Technique")}: <strong>${esc(tech ?? t("Panel.None"))}</strong>`}
           ${hr ? "" : ` · ${t("Panel.CEAbility")}: <strong>${ab ? ab.toUpperCase() : "?"}</strong>`}</div>
       </div>
@@ -6606,7 +6612,7 @@ async function finishRCTHealth(actor,activity,usage) {
 async function rctReceipt(healer, target, hp, activity, usage) {
   if (!(hp > 0)) return;
   const pool = rctPoolOf(healer), cost = usage ? activityEnergyProfile(healer, activity, usage) : activity;
-  return chat(healer, `<p>${esc(t("RCT.Receipt", { healer: healer.name, target: target.uuid === healer.uuid ? t("RCT.Self") : target.name, hp, cost: cost?.cost ?? 0,
+  return chat(healer, `<p>${esc(t(target.uuid === healer.uuid ? "RCT.ReceiptSelf" : "RCT.Receipt", { healer: healer.name, target: target.name, hp, cost: cost?.cost ?? 0,
     unit: t(cost?.energy === "reverseCE" ? "RCT.UnitReverse" : "RCT.UnitCE"), source: baseName(pool) || "RCT", left: rctRemaining(healer), max: Number(pool?.system?.uses?.max) || 0 }))}</p>`);
 }
 // Healing by touch reaches its target through dnd5e or Midi-QOL: the card says what it cost.
@@ -8797,7 +8803,7 @@ async function openGMStart() {
     if (rest?.state === "review") pending.push(`<li>${esc(actor.name)} · ${qol("Rest exchange under review","Intercambio de descanso en revisión")}</li>`);
   }
   const choices = stale.map(({actor, count}, index) => `<option value="${index}">${esc(actor.name)} · ${count}</option>`).join("");
-  const result = await promptField(qol("JJK GM center","Centro del GM JJK"),
+  const result = await promptField(qol("JJK GM center","Centro del DJ JJK"),
     `<p>Foundry ${esc(report.foundry ?? "—")} · D&amp;D 5e ${esc(report.dnd5e ?? "—")}</p>
     <details><summary>${qol("Dependencies","Dependencias")}</summary><ul>${rows}</ul></details>
     <details><summary>${qol("World settings","Ajustes del mundo")}</summary><ul>${settings}</ul></details>
@@ -8876,7 +8882,7 @@ Hooks.once("init", () => {
     hint: "JJK5E.Settings.importMenu.Hint", icon: "fas fa-file-import", type: JJKImportMenu, restricted: true
   });
   game.settings.registerMenu(MODULE_ID, "gmStartMenu", {
-    name: qol("JJK GM center","Centro del GM JJK"), label: qol("Open","Abrir"),
+    name: qol("JJK GM center","Centro del DJ JJK"), label: qol("Open","Abrir"),
     icon: "fas fa-clipboard-list", type: JJKGMStartMenu, restricted: true
   });
   game.settings.registerMenu(MODULE_ID, "updateMenu", {
@@ -10679,7 +10685,7 @@ function presetForm(actor) {
     .map((a) => `<option value="${a.uuid}">${esc(a.name)}</option>`).join("");
   const row = (i) => `<div class="jjk-vow-term"><select name="t${i}">${termOpts}</select>`
     + `<input type="number" name="v${i}" value="0" step="1"></div>`;
-  return `<form class="jjk5e-vow-form">
+  return `<div class="jjk5e-vow-form">
     <label>${t("Vow.Preset")}<select name="preset">${opts}</select></label>
     <label>${t("Vow.Name")}<input type="text" name="name" placeholder="${t("Vow.FromPreset")}"></label>
     <label>${t("Vow.Kind")}<select name="kind"><option value="">${t("Vow.FromPreset")}</option>
@@ -10705,7 +10711,7 @@ function presetForm(actor) {
       <label>${t("Vow.Visibility")}<select name="visibility"><option value="public">${t("Vow.Public")}</option><option value="gm">${t("Vow.GMOnly")}</option></select></label>
       <p class="hint">${t("Vow.RulesHint")}</p>
     </fieldset>
-  </form>`;
+  </div>`;
 }
 
 function readVowForm(form) {
@@ -11111,10 +11117,10 @@ async function generateMission(opts = {}) {
       + `${sel.includes(a) ? "checked" : ""}> ${esc(a.name)} <em>(${esc(gradeLabel(getCareer(a).grade))})</em></label>`).join("");
     const res = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
       window: { resizable: true, title: t("Mission.Generate") }, rejectClose: false,
-      content: `<form><label>${t("Mission.Grade")}<select name="grade">${gradeOpts}</select></label>`
+      content: `<label>${t("Mission.Grade")}<select name="grade">${gradeOpts}</select></label>`
         + `<fieldset><legend>${t("Mission.Assign")}</legend>${actorOpts || `<p>—</p>`}</fieldset>`
         + `<label class="jjk-check"><input type="checkbox" name="trial"> ${t("Mission.Trial")}</label>`
-        + `<label class="jjk-check"><input type="checkbox" name="curse" checked> ${t("Mission.MakeCurse")}</label></form>`,
+        + `<label class="jjk-check"><input type="checkbox" name="curse" checked> ${t("Mission.MakeCurse")}</label>`,
       ok: { label: t("Mission.Roll"), callback: (event, button) => {
         const f = button.form;
         return { grade: f.elements.grade.value, trial: !!f.elements.trial?.checked, curse: !!f.elements.curse?.checked,
@@ -11296,7 +11302,7 @@ function makeVowClass() {
       }).join("");
       const head = this.actor
         ? `<p>${t("Vow.Count", { n: getVows(this.actor).filter((v) => v.active).length, max: vowLimit(this.actor) })}${setting("vowApproval") ? ` · ${t("Vow.ApprovalOn")}` : ""}</p>`
-        : `<p>${t("Vow.GMQueue", { n: vowGMQueue().length })}</p>`;
+        : vowGMQueue().length ? `<p>${t("Vow.GMQueue", { n: vowGMQueue().length })}</p>` : "";
       const foot = this.actor ? `<div class="btns"><button type="button" data-action="add"><i class="fas fa-plus"></i> ${t("Vow.New")}</button>
         ${gm ? `<button type="button" data-action="unlock"><i class="fas fa-lock-open"></i> ${t("Vow.UnlockAll")}</button>` : ""}</div>` : "";
       return `<section class="jjk-panel">${head}${groups || `<p class="hint">${t("Vow.None")}</p>`}${foot}</section>`;
@@ -14622,7 +14628,7 @@ Hooks.on("createActiveEffect", (effect) => {
   if (!isActiveGM() || !fell || !state?.open || FALLEN_DOMAINS.has(`${state.openingId}|${fell}`)) return;
   FALLEN_DOMAINS.add(`${state.openingId}|${fell}`);
   const Chat = docClass("ChatMessage");
-  Chat.create({ whisper: game.users.filter((u) => u.isGM).map((u) => u.id), speaker: Chat.getSpeaker?.({ actor }),
+  Chat.create({ whisper: game.users.filter((u) => u.isGM).map((u) => u.id), speaker: Chat.getSpeaker?.({ actor }), flags: { [MODULE_ID]: { domain: true, sealedInkChat: true } },
     content: `<div class="jjk5e-dmgreact"><p>${t(fell === "dead" ? "Domain.UserDead" : "Domain.UserOut", { name: esc(actor.name) })}</p>
       <button type="button" data-jjk5e-close-domain="${esc(actor.uuid)}" data-opening="${esc(state.openingId)}"><i class="fas fa-circle-xmark"></i> ${t("Domain.Close")}</button></div>` })
     ?.catch?.((err) => reportError("domain of a fallen user", err));
@@ -14775,7 +14781,7 @@ async function editDomainProfile(actor, mode = "form") {
     return true;
   }
   if (mode === "clear") {
-    if (!(await confirmDialog(t("Domain.ProfileClear"), `<p>${t("Domain.ProfileHint")}</p>`))) return false;
+    if (!(await confirmDialog(t("Domain.ProfileClear"), `<p>${t("Domain.ProfileClearAsk", { name: esc(profile.name) })}</p>`))) return false;
     await actor.unsetFlag(MODULE_ID,"customDomainProfile");
     return true;
   }
@@ -14936,7 +14942,7 @@ async function castMutualLove(message) {
     }
     const choices = mutualLoveChoices(actor);
     if (!choices.length) { ui.notifications.warn(t("TrueMutualLove.ManualOnly")); return false; }
-    const options = choices.map(({ item, activity }, index) => `<option value="${index}">${esc(item.name)} · ${esc(activity.name)}</option>`).join("");
+    const options = choices.map(({ item, activity }, index) => `<option value="${index}">${esc(item.name)} · ${esc(activityLabel(activity))}</option>`).join("");
     const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
       window: { resizable: true, title: t("TrueMutualLove.Cast") }, rejectClose: false,
       content: `<label>${t("TrueMutualLove.Choose")} <select name="copy">${options}</select></label>`,
@@ -15270,7 +15276,7 @@ async function chooseChaosEffects(maximum, count = 1, choices = null) {
   const list = choices ?? Array.from({ length: maximum }, (_, index) => index + 1);
   const options = list.map(number => `<option value="${number}">${number} · ${esc(chaosText(number))}</option>`).join("");
   const fields = Array.from({ length: count }, (_, index) => `<label>${t("Chaos.Choice", { n: index + 1 })}
-    <select name="chaos${index}" required><option value=""></option>${options}</select></label>`).join("");
+    <select name="chaos${index}" required><option value="">—</option>${options}</select></label>`).join("");
   const values = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
     window: { resizable: true, title: t("Chaos.Title") }, content: fields,
     ok: { callback: (_event, button) => Array.from({ length: count }, (_, index) => Number(button.form.elements[`chaos${index}`].value)) }
@@ -16345,8 +16351,8 @@ function makeBreakthroughManagerClass() {
         <div class="jjk-bt-stats">
           ${stat(t("Breakthrough.Name"), v.total)}
           ${stat(t("Breakthrough.BlackFlashes"), v.bf)}
-          ${stat(t("Breakthrough.CritRange"), `${v.crit}–20`)}
-          ${stat(t("Breakthrough.BFRange"), `${v.bfTarget}–20`)}
+          ${stat(t("Breakthrough.CritRange"), v.crit>=20?"20":`${v.crit}–20`)}
+          ${stat(t("Breakthrough.BFRange"), v.bfTarget>=20?"20":`${v.bfTarget}–20`)}
           ${stat(t("Breakthrough.Chance"), `${(v.chance * 100).toFixed(1)} %`, t("Breakthrough.ChanceHint"))}
           ${stat(t("Zone.Name"), v.zone ? `×${v.stacks}` : "—", v.zone ? t("Breakthrough.SecondsLeft", { n: left }) : "")}
           ${stat(t("Breakthrough.RCTState"), v.rct === "awakened" ? esc(rctSourceLabel(a)) : t(`Breakthrough.RCTStatus.${v.rct}`), v.pool ? esc(rctReadout(a,v.pool)) : "")}
@@ -19543,7 +19549,7 @@ async function promptShadowAttack(actor, activity, usage, message) {
   const plan = { id: foundry.utils.randomID(), activityUuid: activity.uuid, targetKey: shadowTargetKey(targets), targets };
   SHADOW_ATTACK_USES.set(actor.uuid, plan);
   try {
-    const options = attacks.map((attack, index) => `<option value="${index}">${esc(attack.item.name)} · ${esc(attack.name)}</option>`).join("");
+    const options = attacks.map((attack, index) => `<option value="${index}">${esc(attack.item.name)} · ${esc(activityLabel(attack))}</option>`).join("");
     const picked = await foundry.applications.api.DialogV2.prompt({
       classes: ["jjk5e-ui", "jjk5e-dialog"], window: { title: activity.item.name, resizable: true }, rejectClose: false,
       content: `<p>${t(mode === "zero" ? "ShadowKiller.PulseSource" : mode === "binding" ? "ShadowKiller.ConfirmBinding" : "ShadowKiller.ConfirmHit")}</p>
@@ -22700,8 +22706,10 @@ async function chooseActivityEffects(actor, original, usage, rule) {
     const scaling = original.consumption?.scaling;
     const max = rule.perStep ? Math.max(1, Math.floor(Number(new Roll(String(scaling?.max || "1"), actor.getRollData()).evaluateSync({ strict: false }).total) || 1)) : 1;
     const type = max > 1 ? "checkbox" : "radio";
-    const content = `<p>${t(max > 1 ? "EffectChoice.Many" : "EffectChoice.One", { n: max })}</p><div class="jjk-effect-choice">` + options.map((effect, i) =>
-      `<label style="display:block"><input type="${type}" name="effect" value="${esc(effect.id)}" ${i ? "" : "checked"}> ${esc(effect.name)}</label>`).join("") + "</div>";
+    // "Hydra: resistance to acid" × 22: what every option repeats goes away.
+    const prefix = /^[^:]+: /.exec(options[0].name)?.[0] ?? "", same = !!prefix && options.length > 1 && options.every((effect) => effect.name.startsWith(prefix));
+    const content = `<p>${t(max > 1 ? "EffectChoice.Many" : "EffectChoice.One", { n: max })}</p><div class="jjk-effect-choice${options.length > 8 ? " many" : ""}">` + options.map((effect, i) =>
+      `<label><input type="${type}" name="effect" value="${esc(effect.id)}" ${i ? "" : "checked"}> ${esc(same ? effect.name.slice(prefix.length) : effect.name)}</label>`).join("") + "</div>";
     const picked = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], rejectClose: false,
       window: { resizable: true, title: original.item.name }, content,
       ok: { callback: (_e, b) => [...b.form.querySelectorAll('input[name="effect"]:checked')].map((x) => x.value) } });
@@ -24888,8 +24896,8 @@ async function chooseInterjectionV6(actor) {
   if (!options.length) return ui.notifications.warn(t("Notify.InterjectionLocked"));
   const result = await foundry.applications.api.DialogV2.prompt({
     classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Interjection" },rejectClose:false,
-    content:'<select name="word">'+options.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("")+
-      '</select><select name="mode"><option value="bonus">'+(esFive()?"Acción adicional":"Bonus action")+'</option><option value="reaction">'+(esFive()?"Reacción":"Reaction")+'</option></select><p>'+
+    content:sixSelectV6("word",options.map(a=>[a.id,activityLabel(a)]),esFive()?"Palabra":"Word")+
+      sixSelectV6("mode",[["bonus",esFive()?"Acción adicional":"Bonus action"],["reaction",esFive()?"Reacción":"Reaction"]],esFive()?"Cuándo":"When")+'<p>'+
       (esFive()?"La palabra elegida se conserva hasta el descanso largo.":"Choose one word until the next long rest.")+'</p>',
     ok:{callback:(_e,b)=>({word:b.form.elements.word.value,mode:b.form.elements.mode.value})}
   });
@@ -25283,9 +25291,12 @@ function sixGateV6(actor,act,usage) {
   if (act.id==="QAL2FXDt3LBc2P1d" && (!Number.isInteger(Number(usage?.scaling??0)) || Number(usage?.scaling??0)<0 || Number(usage?.scaling??0)>3)) return false;
   return true;
 }
-function sixSelectV6(name,entries) {
-  return '<select name="'+name+'">'+entries.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("")+'</select>';
+function sixSelectV6(name,entries,title="") {
+  const select='<select name="'+name+'">'+entries.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("")+'</select>';
+  return title ? '<label class="jjk-pick"><span>'+esc(title)+'</span>'+select+'</label>' : select;
 }
+/** The name of an activity as the reader's language writes it. */
+const activityLabel = (activity) => (esFive() ? activityNameEs(activity?.name) : activity?.name) || activity?.name || "";
 function punchChoiceV6(pick) {
   return ["str","dex","con"].includes(pick?.ability) && ["bludgeoning","piercing","slashing","psychic"].includes(pick?.type);
 }
@@ -25302,18 +25313,18 @@ async function sixDialogV6(actor,original,usage,mode) {
         BLOOD_FORMS_V6.map(id=>'<label><input name="blood" type="checkbox" value="'+id+'" '+
           (prior.includes(id)?"checked disabled":"")+"> "+esc(item.system.activities.get(id)?.name??id)+"</label><br>").join("");
     } else if (mode==="punch") {
-      content=sixSelectV6("ability",[["str","STR / FUE"],["dex","DEX / DES"],["con","CON"]])+
-        sixSelectV6("type",[["bludgeoning","Bludgeoning / Contundente"],["piercing","Piercing / Perforante"],["slashing","Slashing / Cortante"],["psychic","Psychic / Psíquico"]]);
+      content=sixSelectV6("ability",["str","dex","con"].map(k=>[k,game.i18n.localize(CONFIG.DND5E?.abilities?.[k]?.label??k)]),esFive()?"Característica":"Ability")+
+        sixSelectV6("type",[["bludgeoning","Bludgeoning","Contundente"],["piercing","Piercing","Perforante"],["slashing","Slashing","Cortante"],["psychic","Psychic","Psíquico"]].map(([k,en,es])=>[k,esFive()?es:en]),esFive()?"Tipo de daño":"Damage type");
     } else if (mode==="slam") {
-      content=sixSelectV6("gavel",Object.entries(GAVEL_V6).map(([key,die],i)=>[key,["Light hammer","Maul","Pole hammer"][i]+" · "+die]));
+      content=sixSelectV6("gavel",Object.entries(GAVEL_V6).map(([key,die],i)=>[key,(esFive()?["Martillo ligero","Mazo","Martillo de asta"]:["Light hammer","Maul","Pole hammer"])[i]+" · "+die]),esFive()?"Forma del mazo":"Gavel form");
     } else if (mode==="metal") {
       const weapons=actor.items.filter(i=>i.type==="weapon" && !i.isHidden &&
         (i.system?.activities?.contents??Object.values(i.system?.activities??{})).some(a=>a.type==="attack"&&a.attack?.type?.value==="melee"));
       if (!weapons.length) return ui.notifications.warn(esFive()?"Añade primero el arma creada a la ficha.":"Add the constructed melee weapon first.");
-      content=sixSelectV6("weapon",weapons.map(i=>[i.id,i.name]));
+      content=sixSelectV6("weapon",weapons.map(i=>[i.id,i.name]),esFive()?"Arma":"Weapon");
     } else if (mode==="throw") {
-      content=sixSelectV6("timing",[["action",esFive()?"Acción":"Action"],["bonus",esFive()?"Acción adicional":"Bonus action"]]);
-    } else content=sixSelectV6("luck",[["event","On a Roll · Event / Evento"],["multiplier","On a Roll · Multiplier / Multiplicador"]]);
+      content=sixSelectV6("timing",[["action",esFive()?"Acción":"Action"],["bonus",esFive()?"Acción adicional":"Bonus action"]],esFive()?"Cuándo":"When");
+    } else content=sixSelectV6("luck",[["event","On a Roll · "+(esFive()?"Evento":"Event")],["multiplier","On a Roll · "+(esFive()?"Multiplicador":"Multiplier")]],esFive()?"Qué mejora":"What it improves");
     const choice=await foundry.applications.api.DialogV2.prompt({
       classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name },
       content,rejectClose:false,ok:{callback:(_e,b)=>{
@@ -25470,7 +25481,7 @@ async function prepareTravel237(actor,act,usage) {
 async function moveLimitlessV6(actor,act,usage) {
   const plan=usage?.jjkTravel237;
   if (!plan || plan.manual) return;
-  if (!validTravel237(actor,act,usage)) return ui.notifications.warn(esFive()?"Las fichas cambiaron. Resuelve el movimiento con el GM.":"Tokens changed. Resolve movement with the GM.");
+  if (!validTravel237(actor,act,usage)) return ui.notifications.warn(esFive()?"Las fichas cambiaron. Resuelve el movimiento con el DJ.":"Tokens changed. Resolve movement with the GM.");
   const scene=canvas.scene;
   const moves=travelOffsetV6(scene,travelDocs237(actor,act),plan.dx,plan.dy,10*(1+Number(usage.scaling??0)));
   await scene.updateEmbeddedDocuments("Token",moves,{animate:false,teleport:true});
@@ -25712,7 +25723,7 @@ async function resolveMindsetRoll(rolls,config) {
   if (!timedMindset(actor,"earnest")) return;
   for (const roll of rolls) {
     if (!roll.d20 || roll.d20.total===10) continue;
-    const apply=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:"Earnest"},rejectClose:false,
+    const apply=await foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:"Earnest"},rejectClose:false,
       content:esFive()?"¿Sustituir el d20 por un 10 y mantener los modificadores?":"Treat the d20 as 10 and keep all modifiers?"});
     if (apply && timedMindset(actor,"earnest")) useTen(roll);
   }
@@ -25786,7 +25797,7 @@ async function useMindset(actor, item) {
         [...(e.statuses ?? [])].some(s => s !== "dead" && conditions.has(s))).map(e => e.id);
       if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
     } else {
-      const confirmed=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:item.name},rejectClose:false,
+      const confirmed=await foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:item.name},rejectClose:false,
         content:"<p>"+t("Table.Manual")+"</p><p>"+(esFive()?"¿Gastar inspiración para resolverlo en mesa?":"Spend inspiration to resolve at the table?")+"</p>"});
       if (!confirmed) return false;
     }
@@ -25892,7 +25903,7 @@ function validAllyForm(actor, picks, skin) {
 }
 async function confirmAllyForm(target, caster, picks, skin) {
   const labels = picks.map(allyLabel).join(", ") + (picks.includes("skin") ? " ("+skin+")" : "");
-  return foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:esFive()?"Aceptar alteraciones":"Accept alterations"},
+  return foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:esFive()?"Aceptar alteraciones":"Accept alterations"},
     content:"<p>"+esc(caster.name)+" → "+esc(target.name)+"</p><p>"+esc(labels)+"</p>",rejectClose:false});
 }
 Hooks.once("init",()=>{
@@ -25933,7 +25944,7 @@ async function chooseAllyForm(actor,key) {
   const choices=Object.keys(ALLY_FORMS).map(k=>`<label><input type="checkbox" name="part" value="${k}" ${key===k||old?.picks?.includes(k)?"checked":""}> ${allyLabel(k)}</label>`).join("");
   const types=ALLY_SKIN.map((k,i)=>`<option value="${k}" ${k===old?.skin?"selected":""}>${esFive()?["Contundente","Perforante","Cortante"][i]:k}</option>`).join("");
   const hint=esFive()?"Descanso corto o largo · Máximo de alteraciones":"Short or long rest · Maximum alterations";
-  const result=await foundry.applications.api.DialogV2.prompt({rejectClose:false,window:{resizable:true,title:"Ally Alteration · "+target.name},
+  const result=await foundry.applications.api.DialogV2.prompt({classes:["jjk5e-ui","jjk5e-dialog"],rejectClose:false,window:{resizable:true,title:"Ally Alteration · "+target.name},
     content:`<p>${hint} ${allyLimit(actor)}</p><div class="jjk-creativity-options">${choices}</div><label>${allyLabel("skin")}<select name="skin">${types}</select></label>`,
     ok:{label:esFive()?"Aplicar durante el descanso":"Apply during rest",callback:(_e,b)=>({
       picks:Array.from(b.form.querySelectorAll('[name="part"]:checked'),el=>el.value),skin:b.form.elements.skin.value})}});
@@ -25948,7 +25959,7 @@ async function sensoryCheck(actor,config) {
   if (config?.skill!=="prc" || config.advantage || !actor.isOwner || !hasKind(actor,"allyAlteration")) return config;
   const senses=kindEffect(actor,"allyAlteration").flags.jjk5e.ally.picks.filter(k=>["sight","hearing","smell"].includes(k));
   if (!senses.length) return config;
-  const ok=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:esFive()?"Percepción con ventaja":"Perception with advantage"},
+  const ok=await foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:esFive()?"Percepción con ventaja":"Perception with advantage"},
     content:"<p>"+(esFive()?"¿Interviene alguno de estos sentidos? ":"Does this check use one of these senses? ")+senses.map(allyLabel).join(", ")+"</p>",rejectClose:false});
   return ok ? {...config,advantage:true} : config;
 }
@@ -25988,7 +25999,7 @@ async function chooseSignatureMove(actor) {
   }
   if (!options.length) { ui.notifications.warn(t("Creativity.Unavailable")); return false; }
   const answer=await foundry.applications.api.DialogV2.prompt({
-    window:{resizable:true,title:"Signature Move"},rejectClose:false,
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:"Signature Move"},rejectClose:false,
     content:"<p>"+(esFive()?"Solo el uso mínimo es gratuito. El DJ puede cambiar la elección.":"Only minimum input is free. The GM can change the selection.")+
       '</p><select name="technique">'+options.map((a,i)=>`<option value="${i}" ${a===current?"selected":""}>${esc(label(a))}</option>`).join("")+'</select>',
     ok:{label:esFive()?"Elegir":"Choose",callback:(_e,b)=>Number(b.form.elements.technique.value)}
@@ -26102,7 +26113,7 @@ async function launchCreativity(actor,key) {
   const opts=creativeChoices(actor,key);
   if (!opts.length) { ui.notifications.warn(t("Creativity.Unavailable")); return false; }
   const prompt=await foundry.applications.api.DialogV2.prompt({
-    window:{resizable:true,title:t("Creativity."+key)},rejectClose:false,
+    classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title:t("Creativity."+key)},rejectClose:false,
     content:'<select name="technique">'+opts.map((o,i)=>`<option value="${i}">${esc(o.label)}</option>`).join("")+'</select>',
     ok:{label:esFive()?"Usar técnica":"Cast technique",callback:(_e,b)=>Number(b.form.elements.technique.value)}
   });
@@ -26464,9 +26475,9 @@ async function creativeReroll(actor,key,rolls) {
   const limit=seeking?1:Math.max(1,ceMod(actor));
   const title=t("Creativity."+key)+" · "+creativePriceLabel(key);
   const selected=seeking ?
-    (await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title},rejectClose:false,
+    (await foundry.applications.api.DialogV2.confirm({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title},rejectClose:false,
       content:esFive()?"¿Ha fallado el ataque? Repetir el d20 obliga a usar el resultado nuevo.":"Did the attack miss? The new d20 result must be used."})?[0]:null) :
-    await foundry.applications.api.DialogV2.prompt({window:{resizable:true,title},rejectClose:false,
+    await foundry.applications.api.DialogV2.prompt({classes: ["jjk5e-ui", "jjk5e-dialog"], window:{resizable:true,title},rejectClose:false,
       content:"<p>"+(esFive()?"Máximo de dados":"Maximum dice")+" "+limit+"</p>"+choices.map(({die,result},i)=>
         `<label><input type="checkbox" name="die" value="${i}">d${die.faces} · ${result.result}</label>`).join(" "),
       ok:{label:esFive()?"Repetir":"Reroll",callback:(_e,b)=>Array.from(b.form.querySelectorAll('[name="die"]:checked'),n=>Number(n.value))}});

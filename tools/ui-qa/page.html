@@ -4,6 +4,8 @@
 <style>
 /* Stand-in for Foundry core: dark window chrome and the system font stack only. */
 :root { color-scheme: dark; font-size: 14px; }
+*, *::before, *::after { box-sizing: border-box; }
+input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; min-height: 26px; }
 body { margin: 0; padding: 12px; background: #1b1b22; color: #ddd; font-family: Signika, "Segoe UI", Arial, sans-serif; }
 .application { position: relative; display: flex; flex-direction: column; background: #22232b; border: 1px solid #000; margin: 0 0 16px; overflow: hidden; }
 .window-header { height: 30px; display: flex; align-items: center; padding: 0 8px; background: #111; }

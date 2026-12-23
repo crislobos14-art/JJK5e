@@ -107,14 +107,38 @@ const fixtures = {
   async npc() { const actor = makeActor("npc"); const { app, root } = sheet(actor, NPCActorSheet); await fire(app, root); return root; }
 };
 
+const MODULES = { monitor: () => import("../../scripts/jjk-monitor.mjs"), setup: () => import("../../scripts/jjk-setup.mjs"), inspector: () => import("../../scripts/jjk-inspector.mjs"), actorInspector: () => import("../../scripts/jjk-actor-inspector.mjs") };
+// Dialogs and chat cards collected by tools/emulator/surfaces.mjs, drawn with the real styles.
+const surfaces = async () => (await fetch("/modules/jjk5e/tools/ui-qa/out/surfaces.json")).json();
+fixtures.dialogs = async () => {
+  const { dialogs } = await surfaces(), DialogV2 = globalThis.foundry.applications.api.DialogV2;
+  for (const d of dialogs) await DialogV2.wait({ classes: d.classes, window: { title: d.title }, position: { width: Math.min(width, d.width ?? 480) }, content: d.content, buttons: d.buttons.map((b, i) => ({ ...b, action: `${b.action}-${i}` })) });
+  for (const [i, w] of (globalThis.QA_WINDOWS ?? []).entries()) w.element.dataset.site = dialogs[i]?.site ?? "";
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return null;
+};
+fixtures.cards = async () => {
+  const { cards } = await surfaces(), sidebar = el("section", "sidebar-tab chat-sidebar"), log = el("ol", "chat-log");
+  sidebar.style.width = width + "px"; sidebar.append(log); stage.append(sidebar);
+  for (const [i, card] of cards.entries()) {
+    const li = el("li", "chat-message message flexcol", `<header class="message-header"><h4 class="message-sender">${card.alias}</h4></header><div class="message-content">${card.content}</div>`);
+    li.dataset.messageId = "s" + i; li.dataset.where = card.where; log.append(li);
+    env.Hooks.callAll("renderChatMessageHTML", { id: "s" + i, getFlag: (scope, key) => key.split(".").reduce((o, k) => o?.[k], card.flags?.[scope]), rolls: [], isAuthor: true, isOwner: true, content: card.content, flags: card.flags, speaker: { alias: card.alias } }, li, {});
+  }
+  await new Promise((r) => setTimeout(r, 200));
+  return sidebar;
+};
+
 // One module window or dialog: the API method opens it for a prepared character (or NPC with &npc=1).
 fixtures.app = async () => {
   const actor = makeActor(params.get("npc") ? "npc" : "character");
   const method = params.get("app");
   const api = env.game.modules.get("jjk5e").api;
   const extra = (params.get("args") ?? "").split(",").filter(Boolean);
-  const result = api[method]?.(actor, ...extra);
-  if (!api[method]) errors.push("no api method " + method);
+  // "setup.open" reaches a function inside an API group; "monitor.openMonitor" one the module loads on demand.
+  const fn = MODULES[method.split(".")[0]] ? (await MODULES[method.split(".")[0]]())[method.split(".")[1]] : method.split(".").reduce((o, k) => o?.[k], api);
+  if (!fn) errors.push("no api method " + method);
+  const result = fn?.call(api, ...(params.get("noactor") ? [] : [actor]), ...extra);
   await Promise.race([Promise.resolve(result).catch((e) => errors.push(method + ": " + (e?.stack ?? e))), new Promise((r) => setTimeout(r, 400))]);
   await new Promise((r) => setTimeout(r, 80));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
