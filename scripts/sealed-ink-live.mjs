@@ -57,7 +57,7 @@ export function extraReactions(actor, stamp) {
   const names = new Set(list(actor?.items).map((item) => flagsOf(item).originalName ?? item.name)), row = flagsOf(actor).extraReactions, out = new Map();
   for (const item of list(actor?.items)) for (const activity of activitiesOf(item)) {
     if (!String(activity.activation?.type ?? "").startsWith("reaction")) continue;
-    const rule = extraReactionRule(activity.id, flagsOf(item), (name) => names.has(name));
+    const rule = extraReactionRule(activity.id, flagsOf(item), (name) => names.has(name), (name) => list(actor?.effects).some((e) => e.name === name && !e.disabled));
     if (rule) out.set(rule.feature, { name: rule.feature, max: rule.n, left: Math.max(0, rule.n - (row?.at === stamp ? Number(row.used?.[rule.feature.replaceAll(" ", "")]) || 0 : 0)) });
   }
   return [...out.values()];

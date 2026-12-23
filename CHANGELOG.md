@@ -1,4 +1,21 @@
 # Changelog
+## 3.42.0 - Techniques that need a state first
+
+The combat check left 81 different technique actions unused because they need something first: an open domain, a creature at 0 HP, a stored Miracle. Each one now has its own scenario, played as the GM, as a player and without Midi-QOL.
+
+**Fixed**
+- **The Fever (Pachinko Fever):** the options spent the uses of the item, which started full and never came back, while the fever points you gained went to a counter nothing could spend. They now need and spend a fever point.
+- **Extra actions:** Fighter's Drive and the additional action of The Fever did not give an action to the module's turn control, so a second technique could be refused. Flowing Red Scale, Golden Week and Maximum: Sakuga now give their limited action each turn, Flowing Red Scale: Stack a whole action and a reaction, and Energizing Gaze a bonus action.
+- **Blind Luck:** the basic version adds your proficiency bonus again, as V.6 says. 3.15 had removed it by mistake.
+- **Eight Heads:** the lives and revivals of the panel follow Eight Lives. They stayed full after you came back.
+- **Teleportation:** the marks of the panel follow the Mark action.
+- **Well's Unknown Abyss and the other fusions:** the window proposed the same shikigami twice, so accepting it as it came always failed.
+- Fighter's Drive can be used only once per turn.
+
+**Checks**
+- New: `tools/emulator/scenarios.mjs`, with 69 scenarios.
+- The emulator can run the GM's client next to the player's, so what a player starts and the GM finishes (domains, summons) is checked too.
+
 ## 3.41.0 - Full audit: texts, windows and tables
 
 A top to bottom review of the module: every window, dialog, chat card, table and button, and every number in the compendiums against V.6, Creeps and Curses V.3.1 and CT Reversals.

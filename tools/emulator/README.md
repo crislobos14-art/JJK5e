@@ -137,6 +137,10 @@ Son pares, no todas las combinaciones de tres. Los niveles son 1, 5, 6, 8, 10, 1
 
 `node --experimental-vm-modules --no-warnings tools/emulator/bench.mjs [--json] [--writes]` mide en Node el tiempo del módulo, sus escrituras y sus lecturas de tamaño. Sirve para comparar dos versiones en el mismo equipo (copia el archivo en la otra). No mide el lienzo, la red ni los fotogramas por segundo.
 
+## Acciones que piden un estado previo (`scenarios.mjs`)
+
+`node tools/emulator/scenarios.mjs [--user player] [--no-midi] [--only "Miracle"] [--verbose]` prepara lo que pide cada acción (dominio abierto, criatura a 0 PG, un Milagro guardado) y comprueba que funciona. Los casos están en `scenarios-list.mjs`. Con `--user player`, el cliente del DJ también oye lo que escribe el del jugador (`gmClient`).
+
 ## Técnicas enteras (`kits.mjs`)
 
 `node tools/emulator/kits.mjs` juega cada técnica innata con todos sus rasgos dentro de un combate: uno por turno, dos vueltas, 12 rondas más, fin del combate y descanso largo.

@@ -13,7 +13,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | f88812cfb1c3 |
 | Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | f695beb738b2 |
 | Blazing Courage | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | rise | 36b32eeb0ae1 |
-| Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | abb8c9618607 |
+| Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | 443e22b36e5e |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | a7831fade7fa |
 | Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | 165280077a2b |
@@ -45,7 +45,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Faceless God | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 2 | vortex | f44468419c2a |
 | Fate | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 2 | sigil | 4801f6ffdac9 |
 | G Warstaff | 2 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 0 | frames | 98b5c8e3c59a |
-| Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | 52d76e635a2d |
+| Golden Hour | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | frames | ed323da48a77 |
 | Hair Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 0d267937ce1b |
 | Heart Catch | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 1 | ring | 23b2528611c6 |
 | Ice Formation | 4 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | crack | a2fd48b38bcc |
@@ -55,7 +55,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 771fad9863c5 |
 | Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | a5900823cd49 |
 | Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | 15a05d591479 |
-| Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | a0e1584b55ec |
+| Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | b531e078b7a8 |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 1f68506e48b1 |
 | Moon Dregs | 4 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 2 | 1 | drops | 2f261c951e64 |
 | Mythical Beast Amber | 4 | 19 | 0 | 1 | 0 | 0 | 0 | 18 | 0 | 2 | arcs | 3e1d458556c1 |

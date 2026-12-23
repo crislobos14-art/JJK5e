@@ -135,11 +135,11 @@
        "value": "3"
       }
      ],
-     "manual": "Advantage on Dexterity saving throws. Extra limited action each turn: one weapon attack, Dash, Disengage, Hide or Use an Object. Cannot stop time while Golden Week is active. These restrictions need GM adjudication."
+     "manual": "Advantage on Dexterity saving throws. You cannot stop time while Golden Week is active. The extra action of each turn fits one weapon attack, Dash, Disengage, Hide or Use an Object: the first use that fits takes it."
     }
    },
    "automation": "automated",
-   "rev": "d199799d66"
+   "rev": "57c2937918"
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",

@@ -11,12 +11,14 @@ import { bindChoiceTools, bindGuide, combatStrip, restoreGuide as saveGuide, rem
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
+import { livesState } from "./jjk5e-technique-numbers.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
 import { setViewReader, panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
 export { findActivity, pachinkoRoundsLeft, pachinkoKeep, freeExpansionsLeft } from "./jjk-technique-panels.mjs";
 
 const ID = "jjk5e";
-const FLAG = "techTrackers";
+const FLAG = "techTrackers", LIVES = "eightLives";
+const livesTime = () => Number(globalThis.game?.time?.worldTime) || 0;
 const L = (en, es) => (game.i18n?.lang?.startsWith?.("es") ? es : en);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -140,7 +142,7 @@ export const TRACKERS = {
       "Control del destino (8 EM, 1 minuto): +3 al empezar tus turnos. Gasta uno para dar −5 a una tirada que veas a 30 pies."]
   }],
   Teleportation: [{
-    id: "marks", kind: "count", label: ["Marks", "Marcas"], max: (s, a) => s.ceMod * (hasItem(a, /Improved Marking/i) ? 3 : 2),
+    id: "marks", kind: "count", label: ["Marks", "Marcas"], itemUses: /^Teleport$/i, counts: "spent", adopted: true, max: (s, a) => s.ceMod * (hasItem(a, /Improved Marking/i) ? 3 : 2),
     hint: ["Marks last 12 hours (forever for 5 extra CE after Improved Marking).", "Las marcas duran 12 horas (para siempre por 5 EM más tras Improved Marking)."]
   }],
   "Love Rendezvous": [{
@@ -167,9 +169,9 @@ export const TRACKERS = {
       "Doma cada shikigami en una prueba en solitario. Fuera a la vez: la mitad de tu nivel, redondeando hacia arriba (Perros divinos y Conejos cuentan como uno)."]
   }],
   "Eight Heads": [
-    { id: "lives", kind: "pips", label: ["Lives", "Vidas"], max: () => 8, start: "full",
+    { id: "lives", kind: "pips", label: ["Lives", "Vidas"], max: () => 8, start: "full", lives: true,
       hint: ["Spend 1 CE at 0 hit points to return at half your hit points. One life returns after eight days.", "Gasta 1 EM a 0 PG para volver con la mitad de tus PG. Recuperas una vida tras ocho días."] },
-    { id: "revivals", kind: "pips", label: ["Revivals this long rest", "Resurrecciones por descanso largo"], max: (s) => (s.level >= 6 ? 8 : s.level >= 3 ? 4 : 3), start: "full", reset: { lr: "full" } }
+    { id: "revivals", kind: "pips", label: ["Revivals this long rest", "Resurrecciones por descanso largo"], max: (s) => (s.level >= 6 ? 8 : s.level >= 3 ? 4 : 3), itemUses: /^Eight Lives$/i, adopted: true }
   ],
   "Prayer Song": [{
     id: "beat", kind: "count", label: ["Beat (turns active)", "Ritmo (turnos activo)"], max: (s, a) => (crescendoOf(a) ? 10 : 5), toggle: true, onValue: 1,
@@ -257,8 +259,13 @@ export function readState(actor, def) {
     // Above the item's maximum (Luck of the Draw has no cap) the extra is kept in flags.jjk5e.techTrackers.<id>Over.
     const max = Math.floor(Number(held.system.uses.max));
     const over = Math.max(0, Math.floor(Number(actor.getFlag?.(ID, FLAG)?.[`${def.id}Over`]) || 0));
-    return { value: clamp(max - (Number(held.system.uses.spent) || 0), 0, max) + over, max: max + over, over, active: false, s, item: held };
+    const spent = clamp(Number(held.system.uses.spent) || 0, 0, max);
+    // counts "spent": the item's uses are what is left to place (Teleport), and the tracker shows what is out.
+    if (def.counts === "spent") return { value: spent, max, over: 0, active: false, s, item: held };
+    return { value: max - spent + over, max: max + over, over, active: false, s, item: held };
   }
+  // Eight Lives keeps its lives (and the day one returns) in its own flag; the panel reads and writes that one.
+  if (def.lives) return { value: livesState(actor?.getFlag?.(ID, LIVES), livesTime()).n, max: 8, active: false, s };
   const max = def.max ? Math.max(0, Math.floor(def.max(s, actor))) : null;
   if (def.kind === "units") {
     const list = [...(raw.items ?? [])].map((u) => ({ hp: clamp(Number(u.hp) || 0, 0, 9999), max: clamp(Number(u.max) || 0, 0, 9999), size: String(u.size ?? "") }));
@@ -345,9 +352,15 @@ async function write(actor, def, data) {
   if (held) {
     const max = Math.floor(Number(held.system.uses.max));
     const value = Math.max(0, Math.floor(Number(data?.value) || 0));
+    if (def.counts === "spent") { await held.update({ "system.uses.spent": clamp(value, 0, max) }); return true; }
     const over = Math.max(0, value - max), was = readState(actor, def).over;
     await held.update({ "system.uses.spent": clamp(max - value, 0, max) });
     if (over !== was) await actor.update({ [`flags.${ID}.${FLAG}.${def.id}Over`]: over });
+    return true;
+  }
+  if (def.lives) {
+    const saved = livesState(actor.getFlag(ID, LIVES), livesTime());
+    await actor.setFlag(ID, LIVES, { n: clamp(Math.floor(Number(data?.value) || 0), 0, 8), last: saved.n >= 8 ? livesTime() : saved.last });
     return true;
   }
   const updates = {};
@@ -1276,7 +1289,8 @@ export async function migrateItemCounters(actor) {
     if (!held || stored[def.id] === undefined) continue;
     const old = Math.floor(Number(stored[def.id]?.value) || 0);
     const st = readState(actor, def);
-    if (old > st.value) await write(actor, def, { value: Math.min(old, st.max) });
+    // An adopted counter ran apart from the item's uses, which are the right ones: only the old copy goes away.
+    if (!def.adopted && old > st.value) await write(actor, def, { value: Math.min(old, st.max) });
     await actor.unsetFlag(ID, `${FLAG}.${def.id}`);
     done = true;
   }
@@ -1810,7 +1824,7 @@ Hooks.once("ready", () => {
   onHook("updateActor", (actor, changes) => {
     if (directoryOnly(changes)) return;
     const trackerChanged = foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}`);
-    refreshWindows(actor, trackerChanged);
+    refreshWindows(actor, trackerChanged || foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${LIVES}`));
     if (foundry.utils.hasProperty(changes ?? {}, `flags.${ID}.${FLAG}.expectation`)) {
       const expectation = defOf(actor, "expectation");
       if (expectation && readState(actor, expectation).value > 0 && popupWanted(actor))

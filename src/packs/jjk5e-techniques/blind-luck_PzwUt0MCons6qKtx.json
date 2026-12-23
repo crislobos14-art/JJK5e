@@ -19,7 +19,7 @@
    "7I2bFGdGpPZaTmFh": {
     "_id": "7I2bFGdGpPZaTmFh",
     "type": "heal",
-    "name": "Blind Luck (Miracle): reduce damage CE-mod d4",
+    "name": "Blind Luck (Miracle): reduce damage CE-mod d4 + prof",
     "sort": 0,
     "img": null,
     "activation": {
@@ -60,7 +60,7 @@
      ],
      "custom": {
       "enabled": true,
-      "formula": "(max(@abilities.wis.mod, @abilities.cha.mod))d4"
+      "formula": "(max(@abilities.wis.mod, @abilities.cha.mod))d4 + @prof"
      },
      "scaling": {}
     },
@@ -160,7 +160,7 @@
    },
    "automationNotes": "Reduction applied as temp HP. Each use spends a Miracle from Little Miracles.",
    "automation": "automated",
-   "rev": "7411ad88c0",
+   "rev": "c8bbca169c",
    "trackerUse": {
     "7I2bFGdGpPZaTmFh": {
      "tracker": "miracles",

@@ -126,7 +126,7 @@ export function connectLimits(d) {
   const extraUsed = (actor) => { const row = actor.getFlag?.(ID, "extraReactions"), at = now(actor)?.round; return row?.at === at ? { at, ...row.used } : { at }; };
   const extraLeft = (actor, activity) => {
     if (!actor || !now(actor) || !String(activity?.activation?.type ?? "").startsWith("reaction")) return 0;
-    const rule = extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name));
+    const rule = extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name), (name) => [...(actor.effects ?? [])].some((e) => e.name === name && liveWard(e)));
     return rule ? Math.max(0, rule.n - (Number(extraUsed(actor)[rule.feature.replaceAll(" ", "")]) || 0)) : 0;
   };
   early((activity, usage) => {
@@ -136,7 +136,7 @@ export function connectLimits(d) {
     updateOutputActivity(actor, activity, { "activation.type": "special", "activation.override": true });
   }, "extra reactions");
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
-    const actor = actorOf(activity), rule = usage?.jjkExtraReaction && actor?.isOwner && extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name));
+    const actor = actorOf(activity), rule = usage?.jjkExtraReaction && actor?.isOwner && extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name), (name) => [...(actor.effects ?? [])].some((e) => e.name === name && liveWard(e)));
     if (!rule) return;
     const { at, ...used } = extraUsed(actor), key = rule.feature.replaceAll(" ", "");
     if (!at) return;

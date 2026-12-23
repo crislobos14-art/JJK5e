@@ -181,3 +181,6 @@ Un rasgo «parcial» funciona, pero deja una decisión o un paso al DJ o al juga
 
 ## 3.41.0 · Auditoría completa
 Ventanas, diálogos, tarjetas, tablas, botones y números de los compendios. Ver `CHANGELOG.md` y `docs/testing/prueba-en-vivo-3-41.md`.
+
+## 3.42.0 · Acciones que piden un estado previo
+69 escenarios nuevos en el emulador y correcciones de contadores y acciones adicionales. Ver `CHANGELOG.md` y `docs/testing/prueba-en-vivo-3-42.md`.

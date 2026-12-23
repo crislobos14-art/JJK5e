@@ -21,7 +21,7 @@
   },
   "requirements": "Pachinko Fever 11",
   "uses": {
-   "max": "@prof",
+   "max": "",
    "spent": 0,
    "recovery": []
   },
@@ -39,14 +39,7 @@
      "override": true
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1",
-       "scaling": {}
-      }
-     ],
+     "targets": [],
      "scaling": {
       "allowed": false
      }
@@ -85,14 +78,7 @@
      "override": true
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1",
-       "scaling": {}
-      }
-     ],
+     "targets": [],
      "scaling": {
       "allowed": false
      }
@@ -131,14 +117,7 @@
      "override": true
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1",
-       "scaling": {}
-      }
-     ],
+     "targets": [],
      "scaling": {
       "allowed": false
      }
@@ -165,9 +144,29 @@
   "jjk5e": {
    "technique": "Pachinko Fever",
    "level": 11,
-   "automationNotes": "Uses = fever points (gain one per round when dropped to 1 HP during the Jackpot; lost at the end of combat).",
+   "automationNotes": "Each option spends one of the fever points shown in the JJK panel. You gain one per round when you drop to 1 HP during the Jackpot, and lose them when combat ends.",
    "automation": "automated",
-   "rev": "b720237b66"
+   "rev": "eeae71c4fa",
+   "trackerUse": {
+    "kGzQOLngrWodA6pr": {
+     "tracker": "fever",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    },
+    "3LdPAIgkV8BAwaLP": {
+     "tracker": "fever",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    },
+    "OU2bVHsPPgu1ybaL": {
+     "tracker": "fever",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    }
+   }
   }
  },
  "folder": "30lfiZHWDrH4G6F5",

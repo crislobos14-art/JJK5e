@@ -921,6 +921,11 @@ export const NOTES_ES = Object.freeze({
   "7dfd35a3": "El bonificador al daño se activa mientras la única arma que llevas equipada es un arma cuerpo a cuerpo de una mano.",
   "b853ee2a": "Una acción limitada más cada turno: un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto. Foundry no controla esta acción extra.",
   "1f6e0123": "Una acción limitada más cada turno: un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto. No puedes detener el tiempo mientras Golden Week esté activa. El DJ decide sobre estas restricciones.",
+  "7d65d750": "Ventaja en salvaciones de Destreza y pruebas de Fuerza. La acción extra de cada turno sirve para un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto: la toma el primer uso que encaje.",
+  "d666bdf0": "La acción extra de cada turno sirve para un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto: la toma el primer uso que encaje.",
+  "028d3816": "Ventaja en salvaciones de Destreza. No puedes detener el tiempo mientras Golden Week esté activa. La acción extra de cada turno sirve para un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto: la toma el primer uso que encaje.",
+  "e11eaf3f": "No puedes detener el tiempo mientras Golden Week esté activa. La acción extra de cada turno sirve para un ataque con arma, Correr, Destrabarse, Esconderse o Usar un objeto: la toma el primer uso que encaje.",
+  "b648febe": "Cada opción gasta uno de los puntos de fiebre del panel JJK. Ganas uno por ronda al quedar a 1 PG durante el Jackpot y los pierdes al terminar el combate.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

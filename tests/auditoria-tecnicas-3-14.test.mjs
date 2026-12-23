@@ -70,11 +70,12 @@ test("3.15 · Stronger Explosions aplica ensordecido y cegado sin una salvación
   for (const e of item.effects) assert.match(e.changes[0].value, /saveAbility=con/);
 });
 
-test("3.15 · Blind Luck básico reduce Xd4 sin bono; la reacción usa d6 y el doble del bono", () => {
+// 3.42: V.6 dice «You add your proficiency bonus to the rolled amount» en la versión básica y «twice» en la reacción.
+test("Blind Luck básico reduce Xd4 + competencia; la reacción usa d6 y el doble del bono", () => {
   const item = docs("techniques").find(d => d.name === "Blind Luck");
-  const [base, reaction] = ["Blind Luck (Miracle): reduce damage CE-mod d4", "Blind Luck reaction (Miracle + 1 CE): d6s + 2× prof"]
+  const [base, reaction] = ["Blind Luck (Miracle): reduce damage CE-mod d4 + prof", "Blind Luck reaction (Miracle + 1 CE): d6s + 2× prof"]
     .map(name => Object.values(item.system.activities).find(a => a.name === name));
-  assert.equal(base.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d4");
+  assert.equal(base.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d4 + @prof");
   assert.equal(reaction.healing.custom.formula, "(max(@abilities.wis.mod, @abilities.cha.mod))d6 + 2 * @prof");
 });
 
