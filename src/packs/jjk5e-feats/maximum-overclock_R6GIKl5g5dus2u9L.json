@@ -77,8 +77,8 @@
    "forTechniques": [
     "Cursed Circuitry"
    ],
-   "rev": "cd8e6fafac",
-   "automationNotes": "Damage reduction equal to half your current CE (minimum 2 + CE modifier) and 1 CE counting as 5 CE are applied by hand. When the minute ends the Circuit ends and you cannot use or apply a Circuit for 1 minute.",
+   "rev": "7463370b20",
+   "automationNotes": "The 2d12 necrotic damage and the damage reduction (half your current CE, minimum 2 + CE modifier) are automatic. Counting 1 CE as 5 CE is applied by hand. When the minute ends the Circuit ends and you cannot use or apply a Circuit for 1 minute.",
    "automation": "partial"
   }
  },
@@ -107,6 +107,12 @@
      "mode": 2,
      "value": "+ 2d12[necrotic]",
      "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.DR.all",
+     "mode": 2,
+     "priority": 20,
+     "value": "max(2 + max(@abilities.wis.mod, @abilities.cha.mod), floor(@jjk.ce / 2))"
     }
    ],
    "duration": {

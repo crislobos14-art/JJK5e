@@ -13,7 +13,9 @@
  *   "origin"   its bearer has disadvantage on saves against the creature that applied it
  *   "bearer"   the creature that applied it has advantage on saves against its bearer
  *   "others"   its bearer has disadvantage on every save except those of the feature that applied it
- * On the item that asks for the save, flags.jjk5e.saveByLevel = { [activityId]: { below } }: a creature of its user's level
+ *   "techniques"  with `within`: creatures that near have disadvantage on saves against its bearer's techniques
+ * On the item that asks for the save, flags.jjk5e.saveHarder = { [activityId]: "Feature" | "spirit" | true }: disadvantage
+ * when its user has that feature, for cursed spirits, or always; and flags.jjk5e.saveByLevel = { [activityId]: { below } }: a creature of its user's level
  * or CR, or higher, has advantage; `below` levels under it, or lower, disadvantage.
  */
 
@@ -41,7 +43,7 @@ function itemWorks(item) {
  * @param {(effect: object) => boolean} live
  * @returns {{advantage: string[], disadvantage: string[]}} the names of what applies
  */
-export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN }, originOf, live = () => true) {
+export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false }, originOf, live = () => true) {
   const out = { advantage: [], disadvantage: [] };
   if (!saver) return out;
   const add = (mode, name) => { if (!out[mode].includes(name)) out[mode].push(name); };
@@ -69,6 +71,13 @@ export function saveEdges({ saver, source = null, item = null, activityId = null
     if (effect.flags?.jjk5e?.saveVersus !== "bearer" || effect.transfer || effect.disabled || !live(effect)) continue;
     if (originOf(effect).actor?.uuid === saver.uuid) add("advantage", effect.name);
   }
+  if (source && source.uuid !== saver.uuid && technique) for (const effect of source.effects ?? []) {
+    const f = effect.flags?.jjk5e;
+    if (f?.saveVersus === "techniques" && !effect.transfer && !effect.disabled && live(effect) && (!f.within || (feet >= 0 && feet <= f.within))) add("disadvantage", effect.name);
+  }
+  const harder = activityId ? item?.flags?.jjk5e?.saveHarder?.[activityId] : null;
+  if (harder === true || (harder === "spirit" && spirit)) add("disadvantage", item.name);
+  else if (harder && harder !== "spirit" && [...(source?.items ?? [])].some((i) => i.name === harder || String(i.name).startsWith(`${harder} (`))) add("disadvantage", harder);
   const byLevel = activityId ? item?.flags?.jjk5e?.saveByLevel?.[activityId] : null;
   const mine = levelOf(source), theirs = levelOf(saver);
   if (byLevel && mine !== null && theirs !== null) {

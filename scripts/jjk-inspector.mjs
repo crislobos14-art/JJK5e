@@ -6,6 +6,8 @@
  *
  * inspectWorld() is pure: it takes plain actor/item/effect data and the compendium index, so it runs in Node tests.
  */
+import { openActorInspector, inspectActor, repairs, applyRepair, undoRepair, modifierOrigins } from "./jjk-actor-inspector.mjs";
+
 const ID = "jjk5e";
 const SEVERITY = { error: 0, warn: 1, info: 2 };
 const tr = (es, en) => (globalThis.game?.i18n?.lang ?? "en").startsWith("es") ? es : en;
@@ -109,14 +111,15 @@ export async function openInspector() {
   const result = await foundry.applications.api.DialogV2.wait({
     classes: ["jjk5e-ui", "jjk5e-dialog", "jjk5e-inspector"], window: { title: tr("Inspector de técnicas", "Technique Inspector"), resizable: true },
     position: { width: 820 }, content: reportHTML(findings), rejectClose: false,
-    buttons: [{ action: "export", label: tr("Exportar informe", "Export report"), icon: "fa-solid fa-file-export" },
+    buttons: [{ action: "actor", label: tr("Inspeccionar un actor", "Inspect one actor"), icon: "fa-solid fa-user-gear" }, { action: "export", label: tr("Exportar informe", "Export report"), icon: "fa-solid fa-file-export" },
       { action: "close", label: tr("Cerrar", "Close"), default: true }]
   });
   if (result === "export") foundry.utils.saveDataToFile(JSON.stringify(report, null, 2), "application/json", `jjk5e-inspector-${report.date.slice(0, 10)}.json`);
+  if (result === "actor") await openActorInspector();
   return report;
 }
 
 Hooks.once("ready", () => {
   const mod = game.modules.get(ID);
-  if (mod?.api) mod.api.inspector = { open: openInspector, inspectWorld, packIndex };
+  if (mod?.api) mod.api.inspector = { open: openInspector, inspectWorld, packIndex, openActor: openActorInspector, inspectActor, repairs, applyRepair, undoRepair, modifierOrigins };
 });

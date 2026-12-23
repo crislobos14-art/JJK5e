@@ -105,9 +105,15 @@
    "forTechniques": [
     "Starlight Symphony"
    ],
-   "rev": "bf26da756c",
-   "automationNotes": "Cursed spirits: the damage ignores cold resistance and they save with disadvantage (automatic failure at Maximum Output).",
-   "automation": "partial"
+   "rev": "82b676a525",
+   "automationNotes": "Cursed spirits save with disadvantage and fail automatically at Maximum Output (with Midi-QOL). The GM ignores their cold resistance.",
+   "automation": "partial",
+   "saveHarder": {
+    "fMS4oydbBIcANVBR": "spirit"
+   },
+   "maxOutputFail": {
+    "fMS4oydbBIcANVBR": "spirit"
+   }
   }
  },
  "folder": "W3c86qCvNyFi2g3Q",

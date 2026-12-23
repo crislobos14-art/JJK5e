@@ -147,9 +147,12 @@
    "forTechniques": [
     "Illusive Mirage"
    ],
-   "rev": "665caa0e64",
+   "rev": "5c522374c7",
    "automation": "partial",
-   "automationNotes": "The save, the effect and the damage have their activities. Choose disadvantage on the save."
+   "automationNotes": "The CE save has disadvantage and a failure fools the senses of the creature for 1 minute. The harmful illusion rolls its damage once per turn. The GM decides what the creature believes.",
+   "saveHarder": {
+    "hNxdeIY6wB70pybA": true
+   }
   }
  },
  "folder": "0zKSvuqnQNE6NMsP",

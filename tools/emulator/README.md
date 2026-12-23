@@ -117,6 +117,26 @@ Informa de:
 
 Escribe `tools/emulator/out/audit.md` y `audit.json`.
 
+## Combates con semilla (`combat.mjs`)
+
+`node tools/emulator/combat.mjs` (unos 10 minutos) juega 365 combates de diez rondas con dos personajes. Cada par técnica × clase, técnica × nivel y clase × nivel aparece al menos una vez, y cada dote, rasgo de origen y objeto está en algún personaje. Alterna Midi, DJ o jugador y reglas opcionales.
+
+Cada combate incluye acciones, reacciones, un personaje a 0 PG que se recupera, un uso cancelado, una desconexión, un dominio cerrado, la EM agotada y un descanso largo. Tras cada turno comprueba errores, valores sin resolver y los límites de PG y EM.
+
+| Opción | Efecto |
+|---|---|
+| `--runs 20` | Solo los primeros 20 combates. |
+| `--seed 7` | Otra semilla: otros dados, otras decisiones y otro reparto. |
+| `--only 12` | Solo el combate 12, para repetir un fallo. |
+| `--repeat 6` | Juega otra vez los 6 primeros y exige el mismo resultado. |
+| `--json archivo.json` | Guarda el informe completo. |
+
+Son pares, no todas las combinaciones de tres. Los niveles son 1, 5, 6, 8, 10, 11, 15, 17 y 20.
+
+## Rendimiento (`bench.mjs`)
+
+`node --experimental-vm-modules --no-warnings tools/emulator/bench.mjs [--json] [--writes]` mide en Node el tiempo del módulo, sus escrituras y sus lecturas de tamaño. Sirve para comparar dos versiones en el mismo equipo (copia el archivo en la otra). No mide el lienzo, la red ni los fotogramas por segundo.
+
 ## Técnicas enteras (`kits.mjs`)
 
 `node tools/emulator/kits.mjs` juega cada técnica innata con todos sus rasgos dentro de un combate: uno por turno, dos vueltas, 12 rondas más, fin del combate y descanso largo.

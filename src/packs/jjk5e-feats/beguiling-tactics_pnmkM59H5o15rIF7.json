@@ -5,7 +5,7 @@
  "img": "modules/jjk5e/icons/techniques/boogie-woogie.svg",
  "system": {
   "description": {
-   "value": "<p><em>Prerequisite: Must have Woogie</em></p>\n<p>The tricky timing and misdirection with <em>Woogie</em> has improved. After getting swapped, the enemy creature must make an Intelligence save or be stunned until the end of their next turn. On a success, a creature gains advantage on future saves against this feature. Additionally, as an action you can fake clap, forcing a creature that has experienced your technique to make an Insight check versus your Deception or Performance. On a failure, they waste their next attack by attacking in the wrong direction.</p>",
+   "value": "<p><em>Prerequisite: Must have Woogie</em></p>\n<p>The tricky timing and misdirection with <em>Woogie</em> has improved. After getting swapped, an enemy creature must make an Intelligence save or be stunned until the end of their next turn. On a success, a creature gains advantage on the next save against this feature that happens within 1 minute. A creature can only be forced to make this save once per round. Additionally, as an action you can fake clap, forcing a creature that has experienced your technique to make a Wisdom (Insight) check against your Charisma (Deception) or (Performance). On a failure, they waste their next attack by attacking in the wrong direction.</p>",
    "chat": ""
   },
   "source": {
@@ -118,9 +118,9 @@
    "forTechniques": [
     "Boogie Woogie"
    ],
-   "rev": "7567febaa4",
+   "rev": "95cb5914ee",
    "automation": "partial",
-   "automationNotes": "The save after the swap is automatic. The fake clap and the advantage on later saves are resolved at the table."
+   "automationNotes": "The save after the swap is automatic and counts once per round for each creature. The fake clap and the advantage on the next save within 1 minute are resolved at the table."
   }
  },
  "folder": "lYPG7qB66tA5vtjF",

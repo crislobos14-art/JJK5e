@@ -27,9 +27,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "a51a4eda47",
-   "automation": "partial",
-   "automationNotes": "The Strength bonus is automatic. Turn off the damage reduction while you do not wear heavy armor."
+   "rev": "b94451af31",
+   "automation": "automated",
+   "automationNotes": "The Strength bonus is passive. The damage reduction works only while you wear heavy armor."
   }
  },
  "effects": [

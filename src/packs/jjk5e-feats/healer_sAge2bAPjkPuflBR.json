@@ -74,9 +74,12 @@
  },
  "flags": {
   "jjk5e": {
-   "automationNotes": "Add the creature's maximum number of Hit Dice to the healing. Once per creature per short or long rest.",
-   "automation": "partial",
-   "rev": "3c4037194e"
+   "automationNotes": "Target one creature: 1d6 + 4 plus its maximum number of Hit Dice. The module refuses a second use on the same creature until it rests.",
+   "automation": "automated",
+   "rev": "3dd551aecf",
+   "healsHitDice": {
+    "EY4trL2oiporW6xd": true
+   }
   }
  },
  "folder": "EtgHYidIGv42ylfo",

@@ -98,6 +98,13 @@ export const TRACKERS = {
     hint: ["Each Blood Constructs use adds one with HP equal to your level × CE spent. At 0 HP it breaks.",
       "Cada uso de Blood Constructs añade uno con PG iguales a tu nivel × EM gastada. A 0 PG se rompe."]
   }],
+  Rot: [{
+    id: "bags", kind: "count", label: ["Blood in Blood Bags (HP)", "Sangre en bolsas (PG)"], requires: /^Rotten Blood$/i,
+    max: (s, a) => Math.max(0, Number(a?.system?.abilities?.con?.mod) || 0) * s.prof,
+    derived: (n, s) => [L(`Bags: up to ${Math.max(0, Number(s.con) || 0)}`, `Bolsas: hasta ${Math.max(0, Number(s.con) || 0)}`)],
+    hint: ["During a long rest, $100 and up to your proficiency bonus in HP fill one bag (one per CON modifier, 5 days without a fridge). Enable bag payment to use stored blood when it covers the full cost. Otherwise the actor pays HP.",
+      "Durante un descanso largo, $100 y hasta tu bonificador de competencia en PG llenan una bolsa (una por modificador de CON, 5 días sin nevera). Activa el pago con bolsas para usar la sangre guardada si cubre todo el coste. Si falta sangre, se gastan PG propios."]
+  }],
   "Straw Doll Technique": [
     { id: "nails", kind: "count", label: ["Nails", "Clavos"], max: () => 99, start: 24,
       hint: ["You start with 24. Each nail attack and each nail you drive spends one; +1 when you recover one (DC 10 Dexterity at 6th).",
@@ -418,6 +425,7 @@ function trackerBody(actor, def, opts = {}) {
     const shown = st.max >= 99 ? `${st.value}` : `${st.value} / ${st.max}`;
     const extra = def.derived ? `<ul class="jjk-tt-derived">${def.derived(st.value, st.s, actor).map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
     return `<div class="jjk-tt-count"><strong class="jjk-num">${shown}</strong>
+        ${def.id==="bags" && owner ? btn("bagList",def,"fa-list",L("See each bag","Ver cada bolsa")) : ""}
         ${def.id==="bags" && owner ? btn("payBlood",def,"fa-droplet",actor.getFlag(ID,"payBloodBags") ? L("Bags first · on","Priorizar bolsas · sí") : L("Bags first · off","Priorizar bolsas · no")) : ""}
         ${def.perUse ? `<span class="jjk-tt-sub">${esc(L(`up to ${def.perUse(st.s)} per attack`, `hasta ${def.perUse(st.s)} por ataque`))}</span>` : ""}
         ${def.toggle ? `<span class="jjk-chip ${st.active ? "on gold" : ""}">${st.active ? L("Active", "Activo") : L("Inactive", "Inactivo")}</span>` : ""}</div>
@@ -1139,6 +1147,11 @@ export async function act(actor, dataset = {}) {
   }
   const def = trackersFor(actor).find((d) => d.id === dataset.tracker);
   if (!def || !actor?.isOwner) return false;
+  if (def.id==="bags" && dataset.op==="bagList") {
+    const saved = await game.modules.get(ID)?.api?.bloodBags?.open?.(actor);
+    refreshWindows(actor);
+    return !!saved;
+  }
   if (def.id==="bags" && dataset.op==="payBlood") return serializeTracker(actor,async()=>{
     await actor.setFlag(ID,"payBloodBags",!actor.getFlag(ID,"payBloodBags"));
     refreshWindows(actor);
@@ -1437,6 +1450,12 @@ export async function onActivityUsed(activity, usageConfig = {}) {
   if (!actor?.isOwner) return false;
   return serializeTracker(actor, () => applyPaidTrackers(actor, activity, usageConfig));
 }
+/** Undo of one use: `next` receives the current value, so later changes stay. */
+async function restore(actor, id, next) {
+  const def = defOf(actor, id);
+  if (!def || !actor?.isOwner) return false;
+  return serializeTracker(actor, () => write(actor, def, { value: next(readState(actor, def).value) }));
+}
 async function applyPaidTrackers(actor, activity, usageConfig) {
   const amber = amberRule(activity);
   if (amber === "mark") {
@@ -1463,7 +1482,10 @@ async function applyPaidTrackers(actor, activity, usageConfig) {
     } else if (rule.op === "add") data = applyOp(actor, def, "add", ((Number(rule.n) || 0) + (Number(rule.perScaling) || 0) * scaling) * (rule.perTarget ? Math.max(1, aimedTokens().length) : 1));
     else if (rule.op === "set" || rule.op === "start") data = applyOp(actor, def, def.toggle ? "start" : rule.op, rule.n);
     else continue;
+    const from = readState(actor, def).value;
     done = (await write(actor, def, data)) || done;
+    const to = readState(actor, def).value;
+    if (usageConfig && from !== to) (usageConfig.jjkTrackerOps ??= []).push({ id: def.id, from, to });
   }
   return done;
 }
@@ -1669,7 +1691,7 @@ export async function applyRewind(message) {
       await pool.update({ "system.uses.spent": clamp(Math.floor(t.ce.spent + extra), 0, max), [`flags.${ID}.fractionalSpent`]: t.ce.frac }, { jjk5eCE: true });
     }
   }
-  if (moves.length) await scene.updateEmbeddedDocuments("Token", moves, { animate: false, jjk5eRewind: true });
+  if (moves.length) await scene.updateEmbeddedDocuments("Token", moves, { animate: false, jjk5eRewind: true, bypass: true });
   await message.update({ [`flags.${ID}.rewind.done`]: true });
   await ChatMessage.create({ speaker: message.speaker, content: `<div class="jjk5e-card"><p><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> ${esc(L(`Time rewound: ${moves.length} creature(s) back to round ${snap.round}.`, `Tiempo retrocedido: ${moves.length} criatura(s) vuelven a la ronda ${snap.round}.`))}</p></div>` });
   return true;
@@ -1681,7 +1703,7 @@ Hooks.once("ready", () => {
   Hooks.on("renderActivityChoiceDialog", renderTechniqueChoice);
   Hooks.on("renderActorSheetV2", addTechniqueTableButtons);
   const api = game.modules.get(ID)?.api;
-  if (api) api.trackers = { bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
+  if (api) api.trackers = { restore, bindTrackerSearch, restoreGuide, rememberUse(activity) { rememberUse(activity); refreshWindows(activity?.item?.actor); }, TRACKERS, trackersFor, readState, serializeTracker, panelSection: actor => panelSection(actor, { resourcesOnly: true }), act, onMidiAttack, blockReason, onActivityUsed,
     isCursedWord, cursedWordBlockReason, onCursedWordPaid, healVocalCords, applyRewind, preRollDamage: onPreRollDamage, openWindow: openTrackerWindow, panels: TECHNIQUE_PANELS };
   onHook("dnd5e.preUseActivity", (activity, usageConfig, _dialogConfig, messageConfig) => {
     const actor = ownerOf(activity);

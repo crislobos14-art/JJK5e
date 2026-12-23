@@ -38,18 +38,24 @@
      }
     },
     "range": {
-     "value": "30",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "xozoETQk9QUbFT5V",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -72,12 +78,50 @@
    "forTechniques": [
     "Comedian"
    ],
-   "rev": "8161293d2a",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. Apply by hand the disadvantage on saves against your techniques and your advantage to keep the technique."
+   "rev": "31637be809",
+   "automation": "automated",
+   "automationNotes": "For 1 minute, creatures within 30 ft have disadvantage on saves against your techniques, and you have advantage on concentration saves. It needs Comedy or Peak Comedy active.",
+   "needsEffect": {
+    "names": [
+     "Comedy (active)",
+     "Peak Comedy"
+    ]
+   }
   }
  },
  "folder": "ofzydWsjnAAHHzU3",
  "sort": 300,
- "_key": "!items!fu2DyoMfKLdvkV0d"
+ "_key": "!items!fu2DyoMfKLdvkV0d",
+ "effects": [
+  {
+   "_id": "xozoETQk9QUbFT5V",
+   "name": "Laugh Track",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.concentration.roll.mode",
+     "mode": 2,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "saveVersus": "techniques",
+     "within": 30
+    }
+   },
+   "_key": "!items.effects!fu2DyoMfKLdvkV0d.xozoETQk9QUbFT5V"
+  }
+ ]
 }

@@ -1,7 +1,7 @@
 // 3.29: pure rules of pushes, pulls and rerolls.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { forcedFeet, forcedPath, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "../scripts/jjk5e-table-rules.mjs";
+import { forcedFeet, forcedPath, forcedOrder, sameHeight, bodyPoints, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "../scripts/jjk5e-table-rules.mjs";
 
 test("Distance: cursed energy, level, half on a success and the end of a line", () => {
   const red = { feet: 20, perStep: 20, success: "half" };
@@ -54,4 +54,13 @@ test("Low damage dice roll once more", () => {
   assert.equal(rerollLow("2d6 + 1d12 + 3"), "2d6r<=2 + 1d12r<=2 + 3");
   assert.equal(rerollLow("(@prof)d10", 1), "(@prof)d10r<=1");
   assert.equal(rerollLow("2d6r<=2"), "2d6r<=2");
+});
+
+test("3.37 · order of several creatures, heights and the corners of a big token", () => {
+  const rows = [{ id: "near", distance: 1 }, { id: "far", distance: 3 }];
+  assert.deepEqual(forcedOrder(rows, false).map((r) => r.id), ["far", "near"]); assert.deepEqual(forcedOrder(rows, true).map((r) => r.id), ["near", "far"]);
+  assert.equal(sameHeight({ bottom: 0, height: 5 }, { bottom: 5, height: 5 }), false); assert.equal(sameHeight({ bottom: 0, height: 10 }, { bottom: 5, height: 5 }), true);
+  assert.equal(bodyPoints(1, 1).length, 1); assert.equal(bodyPoints(3, 3).length, 5);
+  const big = forcedPath({ from: { x: 5, y: 5 }, origin: { x: 1, y: 5 }, squares: 6, size: 3, gridless: true, snap: (p) => ({ x: Math.round(p.x), y: p.y }) });
+  assert.deepEqual([big.x, big.y, big.moved], [11, 5, 6]);
 });

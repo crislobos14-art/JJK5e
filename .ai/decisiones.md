@@ -591,3 +591,65 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Ryu no tiene bloque de estadísticas en el manual. No se inventa uno.
 - `trackerUse` admite `needPerScaling` y `perTarget`. `failBy` admite `level`.
 - Los bloques con estado salen de `jjk5e.js` como `connect…(d)`, llamados en el mismo sitio para conservar el orden de los hooks. Las claves de efectos y las reacciones de daño se quedan: diez pruebas usan sus funciones internas.
+
+## 3.31.0 · Reduced Output por origen
+- `flags.jjk5e.outputSources.<id>` guarda cada causa; `flags.jjk5e.reducedOutput` es solo el total calculado. Las reglas están en `jjk5e-output-engine.mjs` y la conexión en `jjk5e-output-wiring.mjs`.
+- Cada causa tiene su recuperación: minutos sin gastar EM (sobreuso y ajuste manual), fin del burnout, fin del efecto (cubo) o descanso (Soul Punch).
+- Los datos antiguos se leen sin inventar fechas: el reloj empieza la primera vez que se ven.
+- Un efecto del módulo marcado con `duration.expired` se borra, porque toda la limpieza depende del borrado. Se respeta el modo «suppress» de DAE.
+- Plan completo y estado de cada etapa: `docs/roadmap-3.31-3.40.md`.
+
+## 3.32.0 · Una operación, un gasto
+- Cada uso con coste deja un registro en `flags.jjk5e.operations` (los ocho últimos), unido al registro de deshacer de EM por su identificador. `jjk5e-operations.mjs` calcula qué devolver; nunca se restaura una copia completa.
+- `flags.jjk5e.turnState` comparte el turno entre los clientes que controlan el mismo personaje. Al unir dos versiones gana el mayor gasto.
+- Un uso queda reservado desde que se va a pagar hasta que termina. Si el resultado nunca llega, la reserva caduca a los tres segundos y no se devuelve nada.
+- Deshacer no borra daño, efectos ni invocaciones: eso lo revisa el DJ.
+- `REPLACES_ATTACK` reúne las actividades que ocupan un ataque de la acción de ataque.
+- Las líneas de Maximum: Wing King (Rot) no tienen tope de tres, porque el manual permite además cambiar ataques por líneas.
+
+## 3.33.0 · Infinity, Light Constructs y rituales
+- `jjk5e-infinity.mjs` quita objetivos del workflow de Midi-QOL; sin Midi-QOL, Infinity se tira a mano como antes.
+- La actividad de 1 EM de Infinity es mantenimiento en tu turno y un 6 automático fuera de él: es la misma en el manual y así no hace falta otro botón.
+- `jjk5e-feat-wiring.mjs` reúne reglas que solo dependen del resultado de un uso. Se declaran en el objeto por actividad: `hitStep`, `selfSaves`, `maxOutputFail`, `limbFail`, `tempPerFail`, `spendsUse`, `extendEffect`, `weaponStrike`; y en un efecto, `whileEffect` y `drainCE`.
+- El ritual nunca doma solo: el módulo informa y el DJ decide.
+
+## 3.34.0 · Bolsas de sangre, Blood Production y Technique Storage
+- `flags.jjk5e.bloodBags` guarda cada bolsa. El contador antiguo (`techTrackers.bags.value`) sigue siendo su total, y si alguien lo cambia a mano las bolsas se ajustan.
+- La sangre anterior se convierte en una bolsa sin fecha (`at: null`): no se inventa cuándo se llenó.
+- Se gasta primero lo que antes se pierde: Blood Production, la bolsa más cercana a caducar y al final la que no tiene fecha.
+- El coste se paga entero con sangre o entero con el cuerpo, porque el manual no describe un pago mixto.
+- La bolsa se llena después del descanso: los puntos de golpe gastados no vuelven con ese mismo descanso.
+- `needsFeature` en un efecto lo aplica solo si quien lo causa tiene ese rasgo.
+
+## 3.35.0 · Dotes con regla clara
+- `weaponStrike` cambia la tirada, nunca el objeto: lee el arma equipada en el momento de atacar.
+- `quarry` guarda la presa en el personaje (`flags.jjk5e.quarry`) durante un minuto; el crítico y el dado solo valen si es el único objetivo.
+- `whileEffect`, `whileCentipede` y `requiresDuel` son pasivos que el módulo enciende y apaga. En un personaje existente hacen falta los objetos actualizados.
+- `drainCE` y las penalizaciones de Judgeman las aplica el DJ activo, que comprueba el efecto de quien las pide.
+- Siguen a mano las dotes que piden elegir otra dote, crear objetos en semanas de trabajo o decidir en la narración.
+
+## 3.36.0 · Dominios probados de principio a fin y recibo de RCT
+- Un combate sin escena hace avanzar los choques de sus combatientes en cualquier escena; con escena, solo los de esa escena, como antes.
+- El recibo de RCT lee los puntos de golpe antes y después, así que muestra lo que se curó de verdad y no lo tirado.
+- Muerte o inconsciencia del usuario de un dominio: ambiguo en V.6. Botón para el DJ, nunca cierre automático.
+
+## 3.37.0 · movimiento forzado y módulos de movimiento
+- En hexágonos el empuje sigue la recta y ajusta la casilla final. En cuadrícula cuadrada se mantienen las ocho direcciones de la 3.29.
+- La altura de un token es la elevación más su profundidad, o su tamaño si no tiene profundidad. Dos tokens chocan solo si esas alturas se cruzan.
+- `bypass` de Monk's Active Tile Triggers se usa solo al deshacer un movimiento. Nunca en un movimiento nuevo: caer en una trampa por un empuje es una consecuencia válida.
+
+## 3.38.0 · rendimiento y efectos ligeros
+- La EM de las estadísticas es el único dato que espera para escribirse. Si el equipo del DJ se cierra, se pierden como mucho 30 segundos de esa cifra. La EM real nunca espera.
+- `lightVisuals` es un ajuste del cliente. Las animaciones que lanza otro cliente se siguen viendo.
+- Las cifras de `bench.mjs` son simuladas en Node. No se presentan como fotogramas por segundo ni como medidas de un servidor.
+
+## 3.39.0 · panel de combate, vista previa e historial
+- La vista previa lee el mismo cálculo que cobra (`activityEnergyProfile`) y la misma comprobación que el botón Usar. No repite fórmulas.
+- El botón Terminar solo aparece en beneficios que el propio personaje se puso con un rasgo suyo. No aparece en estados, Burnout, Reduced Output, Zone, votos ni dominios.
+- El historial de acciones se lee del chat. No se guarda otra copia en el actor.
+
+## 3.40.0 · inspector del actor, Emulador 2.0 y auditoría final
+- El inspector repara solo lo que lleva la marca de JJK5e. Un efecto ajeno o casero nunca aparece como reparable.
+- La copia de una reparación se escribe antes de borrar. Si la copia falla, no se borra nada. Se guardan las diez últimas.
+- El Emulador 2.0 cubre todos los pares técnica × clase, técnica × nivel y clase × nivel. No cubre todos los tríos.
+- `unsetFlag` del entorno de pruebas borra ahora solo la última parte de una clave anidada, como Foundry.

@@ -518,3 +518,17 @@ li.combatant.jjk-ct-has-ce .token-name > .combatant-controls { order: 2; }
 .jjk5e-dialog .jjk-devour-name { overflow-wrap: anywhere; }
 .jjk5e-dialog .jjk-devour-value { font-size: 12px; color: #c9c0d2; font-variant-numeric: tabular-nums; }
 .jjk5e-dialog .jjk-devour-manual { border-top: 1px solid rgb(239 230 214 / .18); padding-top: 6px; border-radius: 0; }
+/* 3.40: inspector of one actor. */
+.jjk-insp-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.jjk-insp-bar select { flex: 1 1 180px; min-width: 0; }
+.jjk-insp-bar button { flex: 0 0 auto; width: auto; }
+.jjk-actor-insp { display: grid; gap: 6px; margin-top: 8px; }
+.jjk-actor-insp details { border: 1px solid #ffffff1f; min-width: 0; }
+.jjk-actor-insp summary { padding: 6px 8px; margin: 0; cursor: pointer; font-weight: 600; }
+.jjk-actor-insp :is(dl, ul, p) { margin: 0; padding: 0 8px 8px; list-style: none; }
+.jjk-actor-insp dl { display: grid; grid-template-columns: minmax(110px, 34%) minmax(0, 1fr); gap: 3px 10px; font-size: 12px; }
+.jjk-actor-insp :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
+.jjk-actor-insp dt { opacity: .8; }
+.jjk-insp-repairs li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 0; border-block-start: 1px solid #ffffff14; }
+.jjk-insp-repairs li > div { flex: 1 1 200px; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.jjk-insp-repairs button { flex: 0 0 auto; width: auto; }

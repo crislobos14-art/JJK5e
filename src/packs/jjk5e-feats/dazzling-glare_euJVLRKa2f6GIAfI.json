@@ -38,19 +38,25 @@
      }
     },
     "range": {
-     "value": "30",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
     },
-    "useConditionText": "reaction === \"isAttacked\""
+    "useConditionText": "reaction === \"isAttacked\"",
+    "effects": [
+     {
+      "_id": "tztJMoDGX3GC8S2N",
+      "onSave": false
+     }
+    ]
    },
    "DazzlingGlareDmg": {
     "_id": "DazzlingGlareDmg",
@@ -122,7 +128,7 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "039a64d0ac",
+   "rev": "698915ade8",
    "dmgScale": {
     "DazzlingGlareDmg": [
      [
@@ -139,10 +145,49 @@
     "DazzlingGlareDmg": 6
    },
    "automation": "partial",
-   "automationNotes": "Use it when a creature within 30 ft attacks you. From 6th level use the damage option (2d8, 4d8 at 11th). Apply the disadvantage to the attack yourself; a creature that can't be blinded is immune."
+   "automationNotes": "Use it when a creature within 30 ft attacks you: the attack has disadvantage (with Midi-QOL). From level 6 use the damage option on the attacker: 2d8 radiant, 4d8 from level 11. The GM ignores it for a creature that cannot be blinded.",
+   "selfEffects": {
+    "DazzlingGlareDmg": [
+     "tztJMoDGX3GC8S2N"
+    ]
+   }
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",
  "sort": 100,
- "_key": "!items!euJVLRKa2f6GIAfI"
+ "_key": "!items!euJVLRKa2f6GIAfI",
+ "effects": [
+  {
+   "_id": "tztJMoDGX3GC8S2N",
+   "name": "Dazzling Glare: disadvantage",
+   "img": "modules/jjk5e/icons/techniques/and-light.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.grants.disadvantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "isAttacked"
+     ]
+    }
+   },
+   "_key": "!items.effects!euJVLRKa2f6GIAfI.tztJMoDGX3GC8S2N"
+  }
+ ]
 }

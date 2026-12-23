@@ -67,7 +67,7 @@
    "forTechniques": [
     "Laplace’s Demon"
    ],
-   "rev": "c45f1915ac",
+   "rev": "4b9ee5b8c5",
    "needsEffect": {
     "names": [
      "Overclocked"
@@ -76,8 +76,8 @@
      "SiejWGgxs13QdBxS"
     ]
    },
-   "automation": "partial",
-   "automationNotes": "The initiative bonus and the cost of the reaction are automatic. Add proficiency to saves and Intelligence to the damage by hand."
+   "automation": "automated",
+   "automationNotes": "Intelligence to initiative is passive. While you are Overclocked, every save adds your proficiency bonus and Midi-QOL offers your Intelligence modifier on one damage roll each round. The activity (1 CE) pays an additional reaction."
   }
  },
  "folder": "LY5kMspFULfnXfB0",
@@ -103,6 +103,82 @@
    "description": "",
    "flags": {},
    "_key": "!items.effects!5btxwzaRUvTUxvM6.uivnKJZ1q0IPmIJi"
+  },
+  {
+   "_id": "kjixWGosFiV5rRfW",
+   "name": "Combat IQ: overclocked",
+   "img": "modules/jjk5e/icons/techniques/laplace-s-demon.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": true,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.abilities.str.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.dex.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.con.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.int.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.wis.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "system.abilities.cha.proficient",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.optional.combatiq.damage.all",
+     "mode": 5,
+     "value": "+@abilities.int.mod",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.optional.combatiq.count",
+     "mode": 5,
+     "value": "each-round",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.optional.combatiq.label",
+     "mode": 5,
+     "value": "Combat IQ: +Intelligence damage",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "whileEffect": [
+      "Overclocked"
+     ]
+    }
+   },
+   "_key": "!items.effects!5btxwzaRUvTUxvM6.kjixWGosFiV5rRfW"
   }
  ]
 }

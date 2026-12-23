@@ -140,7 +140,10 @@ const jb2aOn = () => !!(game.modules.get("JB2A_DnD5e")?.active || game.modules.g
 export function visualMode() { return setting("techniqueFX", "auto"); }
 export const ownImpacts = () => visualMode() === "own" || (visualMode() === "auto" && !jb2aOn());
 
+/** This client asked for light visuals: no loops, no camera shake, no layered choreographies. */
+const lightVisuals = () => setting("lightVisuals", false) === true;
 function reducedMotion() {
+  if (lightVisuals()) return true;
   try { return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch { return false; }
 }
 
@@ -184,7 +187,7 @@ const centerOf = (p) => p?.center ?? p?.object?.center ?? (Number.isFinite(p?.x)
 /** True when this client draws a choreography: Sequencer on, effects not off, animations allowed. */
 export const choreoOn = () => sequencerOn() && visualMode() !== "off" && setting("animations", true) !== false;
 /** Choreographed activities skip the JB2A layer in jjk5e.js (pure apart from the settings read). */
-export const hasChoreo = (item, activity) => choreoOn() && !!choreoFor(activity) && !aaHandles(item, activity);
+export const hasChoreo = (item, activity) => !lightVisuals() && choreoOn() && !!choreoFor(activity) && !aaHandles(item, activity);
 
 /**
  * Plays one moment of a choreography. The audience follows the caster (a hidden caster stays GM-only),
@@ -945,10 +948,12 @@ Hooks.once("init", () => {
   reg("domainBackdropAlpha", { scope: "world", type: Number, default: 0.25, range: { min: 0, max: 1, step: 0.05 } });
   reg("domainFloorFX", { scope: "world", type: Boolean, default: true });
   reg("screenShake", { scope: "client", type: Boolean, default: true });
+  reg("lightVisuals", { scope: "client", type: Boolean, default: false, onChange: (on) => globalThis.document?.body?.classList?.toggle("jjk-light-visuals", !!on) });
 });
 
 Hooks.once("ready", () => {
   if (game.system?.id !== "dnd5e") return;
+  globalThis.document?.body?.classList?.toggle("jjk-light-visuals", lightVisuals());
   const mod = game.modules.get(ID)?.api;
   if (mod) mod.fx = { fxFor, playSound, shakeScreen, eventSound, chooseBackdrop, sweepBackdrops, ownImpacts, visualMode, techniqueOf,
     animateDomainClash, hasChoreo, runChoreo, table: FX_TABLE };

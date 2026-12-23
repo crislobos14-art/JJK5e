@@ -188,9 +188,16 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "a60d926448",
-   "automation": "partial",
-   "automationNotes": "Bonus action (3 CE): a Light Speed line of half length (60/100/150 ft) and 9d10 radiant. With this feature, a failed body-tearing save deals 10 instead of 20: use the 10-damage activity. Cannot be used with Maximum Output."
+   "rev": "d601ad8f14",
+   "automation": "automated",
+   "automationNotes": "Bonus action (3 CE): a Light Speed line of half length and 9d10 radiant. The module rolls the save of each thing you pass through, for 10 damage instead of 20. It cannot be used with Maximum Output.",
+   "selfSaves": {
+    "OA3Xx0b7iRQsgfhr": {
+     "ability": "con",
+     "damage": 10,
+     "type": "bludgeoning"
+    }
+   }
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",

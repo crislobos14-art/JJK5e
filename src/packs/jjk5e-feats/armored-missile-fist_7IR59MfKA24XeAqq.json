@@ -38,14 +38,26 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "minute",
      "concentration": false
-    }
+    },
+    "effects": [
+     {
+      "_id": "mN8PW205IgDJ4EHh",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -68,15 +80,15 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "1cc77e3237",
+   "rev": "6dec854377",
    "automation": "partial",
-   "automationNotes": "Enable the effect only while its condition is met. The rest of the feat is resolved at the table."
+   "automationNotes": "The activity gives +2 AC for 1 minute; remove it if you hold a weapon or a shield. Make your unarmed strikes with Missile Fist: same damage, CE modifier and 10 ft of reach."
   }
  },
  "effects": [
   {
    "_id": "mN8PW205IgDJ4EHh",
-   "name": "Armored Missile Fist (toggle)",
+   "name": "Armored Missile Fist",
    "img": "modules/jjk5e/icons/techniques/missile-fist.svg",
    "changes": [
     {
@@ -86,14 +98,15 @@
      "priority": null
     }
    ],
-   "transfer": true,
-   "disabled": true,
-   "duration": {},
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10,
+    "seconds": 60
+   },
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
-    "jjk5e": {
-     "auto": "toggle"
-    }
+    "jjk5e": {}
    },
    "_key": "!items.effects!7IR59MfKA24XeAqq.mN8PW205IgDJ4EHh"
   }

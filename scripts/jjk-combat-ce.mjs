@@ -95,6 +95,7 @@ export function barHTML(st, name = "") {
 const lastPct = new Map();   // combatant id → last drawn percentage, for the ghost of what was spent
 
 function reducedMotion() {
+  if (globalThis.document?.body?.classList?.contains("jjk-light-visuals")) return true;
   try { return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch { return false; }
 }
 

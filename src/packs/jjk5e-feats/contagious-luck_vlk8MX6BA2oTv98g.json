@@ -82,9 +82,12 @@
    "forTechniques": [
     "Pachinko Fever"
    ],
-   "rev": "0182c855d1",
-   "automationNotes": "Use this in place of Great Luck: the chosen creature's next roll is critical (no Black Flash). It spends your Great Luck use of the long rest: mark it by hand.",
-   "automation": "partial"
+   "rev": "3cb66a21d4",
+   "automationNotes": "Use it in place of Great Luck: the next roll of the chosen creature is critical (no Black Flash). It spends your Great Luck of the long rest and is refused without one.",
+   "automation": "automated",
+   "spendsUse": {
+    "tudYme6YCENLUXv8": "Great Luck"
+   }
   }
  },
  "folder": "UYi4Xs2gTgIgFdZ7",

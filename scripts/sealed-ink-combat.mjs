@@ -1,5 +1,6 @@
 /** Combat Interaction Engine: delegates to the existing JJK and native activity workflow. */
 import { explain } from "./jjk-technique-guide.mjs";
+import { liveSections, previewBox } from "./sealed-ink-live.mjs";
 const ID="jjk5e";
 const strings={
  shared:["Shared HP","PG compartidos"], haste:["Haste","Prisa"], lethargy:["Lethargy","Letargo"], available:["Available","Disponible"],
@@ -137,6 +138,8 @@ export function enhanceCombatInteraction(app,root,active){
        run.disabled=!row.allowed||!!app._busy; if(!row.allowed)run.title=reason||tr("blocked");
        el.append(run);
      }
+     const source=items(actor).find(i=>i.id===row.itemId),act=source&&(source.system?.activities?.get?.(row.id)??activities(source).find(a=>a?.id===row.id));
+     if(act&&!row.domain)el.append(previewBox(actor,act,api,tr(row.kind)));
      list.append(el);
    }
  }
@@ -145,6 +148,7 @@ export function enhanceCombatInteraction(app,root,active){
  search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();}});
  container.append(head,resources,economy);
  if(state.ce?.pending)container.append(node("p","jjk-combat-warning",tr("pending")));
+ try{container.append(liveSections(actor,api));}catch(err){console.warn(ID+" | live sections",err);}
  container.append(search,filter,list,node("p","jjk-combat-hint",tr("hint")));draw();
  // Preserve current keyboard focus during event-driven refresh.
  const focused=previous?.contains(document.activeElement)?document.activeElement:null;

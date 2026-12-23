@@ -33,7 +33,9 @@
       "Days": "days",
       "Edit": "Edit",
       "Reminder": "Reminder",
-      "Save": "Save"
+      "Save": "Save",
+      "Yes": "Yes",
+      "No": "No"
     },
     "Import": {
       "Start": "JJK 5e: importing {n} compendiums… this can take a minute.",
@@ -312,7 +314,9 @@
         "mid": "Damaged",
         "low": "Cracking",
         "broken": "Broken"
-      }
+      },
+      "UserDead": "{name} died with an open domain. The manual does not say whether it ends: decide it here.",
+      "UserOut": "{name} is unconscious with an open domain. The manual does not say whether it ends: decide it here."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -405,7 +409,21 @@
       "AdvanceMinuteHint": "World time moves 60 s: Reduced Output drops for those who spent no CE and timed effects expire.",
       "SustainPrompt": "Does the Maximum Output technique stay active after this turn (an effect with a duration)? If so, another Maximum Output while it lasts asks for the Reduced Output check.",
       "Sustained": "Maximum Output active",
-      "ResetReduced": "Clear Reduced Output"
+      "ResetReduced": "Clear Reduced Output",
+      "Source": {
+        "overuse": "Maximum Output overused",
+        "manual": "Set by hand",
+        "burnout": "Technique Burnout",
+        "cube": "Sealing Cube",
+        "punch": "Soul Punch"
+      },
+      "Until": {
+        "minute": "1 level less per minute without spending CE",
+        "effect": "until its effect ends",
+        "rest": "until a short or long rest",
+        "burnout": "until the burnout ends"
+      },
+      "SealAsk": "Seal {name}'s output? It gains 6 levels of Reduced Output while trapped."
     },
     "Soul": {
       "Name": "Soul Damage",
@@ -999,6 +1017,14 @@
       "useLimits": {
         "Name": "Limit uses per turn and round",
         "Hint": "In combat, the module blocks abilities that the rules allow once per turn or round after that use, before they cost cursed energy. Turn it off to keep count at the table."
+      },
+      "infinityRoll": {
+        "Name": "Roll Infinity automatically",
+        "Hint": "With Midi-QOL, an active Infinity rolls its d6 against each attack that hits and each saving throw, and removes its bearer from what it stops."
+      },
+      "lightVisuals": {
+        "Name": "Light visuals on this computer",
+        "Hint": "For modest computers: no looping domain floors, camera shake or layered animations started from here, and no moving interface. Rules, sounds and what the others see do not change."
       }
     },
     "Feats": {
@@ -1921,7 +1947,11 @@
       "NoChance": "Only in a near-death moment the GM allows.",
       "Physiology": "{name} is a Cursed Spirit: instead of Reverse Cursed Technique it awakens its Cursed Physiology ({points} Profane Points, +1 per level).",
       "Decline": "Decline",
-      "Declined": "The GM declines the Reverse Cursed Technique awakening for {name}."
+      "Declined": "The GM declines the Reverse Cursed Technique awakening for {name}.",
+      "Receipt": "{healer} heals {target}: +{hp} HP · {cost} {unit} · {source}: {left} of {max} left",
+      "Self": "itself",
+      "UnitCE": "CE",
+      "UnitReverse": "reverse CE"
     },
     "GMRequest": {
       "Title": "JJK 5e: player request",
@@ -2978,7 +3008,8 @@
       "Tag": "Mimicry",
       "Copied": "Mimicry: {name} copied from {from}, {uses} uses (base form only).",
       "BaseOnly": "JJK 5e: A copied technique is used only in its base form (no Maximum, no extra CE).",
-      "WornOut": "Mimicry: {name} has no uses left and disappears."
+      "WornOut": "Mimicry: {name} has no uses left and disappears.",
+      "Extra": "{name}: a use of Technique Storage while the spirit is out ({n} left)."
     },
     "Spirits": {
       "Reserve": "Cursed spirits",
@@ -3007,8 +3038,25 @@
       "UzumakiPick": "Choose the spirits for the spiral (at least 2). They are destroyed."
     },
     "Blood": {
-      "Charged": "Convergence charged ×{n}: your next Blood technique with a casting time of one action gets +proficiency damage dice, a larger die and +30 ft range (×{n}).",
-      "TooLarge": "{name} is too large for {effect}: nothing happens."
+      "Title": "Blood Bags",
+      "Produced": "10 hit points of blood are ready. They pay the next blood costs.",
+      "NoRoom": "You can keep {n} Blood Bags at once.",
+      "NoHP": "You need more hit points to fill that bag.",
+      "NoMoney": "Filling a Blood Bag costs $100.",
+      "Filled": "one bag with {hp} hit points of blood, for $100. It lasts five days out of a fridge.",
+      "FillAsk": "Fill a Blood Bag? It costs $100 and up to {n} of your hit points. Leave 0 to skip it.",
+      "Count": "{n} of {max} bags, {hp} hit points of blood in all.",
+      "HP": "HP",
+      "Production": "Blood Production: it does not spoil",
+      "Undated": "No filling date",
+      "Left": "{d} d {h} h left out of the fridge",
+      "Cold": "in the fridge",
+      "Fridge": "Keep it in a fridge",
+      "StartNow": "Count its five days from now",
+      "Discard": "Discard it",
+      "None": "You have no blood stored.",
+      "Save": "Save",
+      "Spoiled": "{n} spoiled after five days out of the fridge ({hp} hit points of blood)."
     },
     "Brain": {
       "Wasted": "Neural disruption: {name} wasted",
@@ -3295,7 +3343,22 @@
       "EnhanceLimit": "Cursed Enhancement: up to {n} CE with your proficiency bonus.",
       "NoWeapon": "There is no suitable weapon on the sheet. Add it and drag the item again.",
       "PickWeapon": "Choose the weapon.",
-      "WeaponReady": "{name} is ready."
+      "WeaponReady": "{name} is ready.",
+      "PassedAsk": "How many creatures, objects or structures did you pass through? You save once for each.",
+      "Passed": "{n} saves against DC {dc}: {failed} failed, {damage} damage.",
+      "TempPerFail": "{failed} creatures failed: {n} temporary hit points.",
+      "StepAsk": "Teleport up to {feet} ft to a free space you can see. Close to stay.",
+      "StepBlocked": "That space is occupied or out of sight.",
+      "NoUses": "{name} has no uses left.",
+      "NeedsEffect": "{name} is not active.",
+      "Extended": "{name} now lasts {n} {unit}.",
+      "Rounds": "rounds",
+      "Minutes": "minutes",
+      "WhichWeapon": "Which weapon do you attack with?",
+      "QuarryTarget": "Target the creature you hunt before using it.",
+      "Quarry": "{name} is your quarry for 1 minute.",
+      "HealedOnce": "That creature already regained hit points from this feat since its last rest.",
+      "StraightAsk": "Did you move at least 10 feet in a straight line right before this attack?"
     },
     "Tech": {
       "ImbuedTool": "Imbued tool",
@@ -3411,7 +3474,90 @@
         "se": "Southeast"
       },
       "NoSphere": "There is no Lapse Blue: Maximum Output area on this scene.",
-      "SphereMoved": "the sphere moves {feet} ft. Moved with it: {names}."
+      "SphereMoved": "the sphere moves {feet} ft. Moved with it: {names}.",
+      "Busy": "{item}: this use is still being resolved."
+    },
+    "Undo": {
+      "Limit": "its use this turn or round",
+      "Reaction": "the reaction",
+      "Action": "the action",
+      "Bonus": "the bonus action",
+      "Counter": "its counter",
+      "Returned": "Undone. Also returned: {what}."
+    },
+    "Infinity": {
+      "Next": "The next Infinity roll is a 6.",
+      "Stops": "d6 {roll}, needs {need}: {name} does not touch its bearer.",
+      "Passes": "d6 {roll}, needs {need}: {name} gets through."
+    },
+    "Ritual": {
+      "Alone": "{who} defeated {name} alone: the ritual is complete.",
+      "Doubt": "{name} fell in the ritual of {who}. Check who took part before taming it.",
+      "OwnShikigami": "another shikigami of the summoner hurt it",
+      "Dealt": "hurt it",
+      "Near": "was within 50 ft",
+      "Tame": "Mark as tamed",
+      "Tamed": "{who} can now summon {name}."
+    },
+    "Live": {
+      "Preview": {
+        "Title": "What it costs and does",
+        "base": "Base cost",
+        "scaling": "Scaling",
+        "increase": "Increase",
+        "discount": "Discount",
+        "final": "Final cost",
+        "left": "CE left",
+        "hp": "HP spent",
+        "hitDice": "Hit dice spent",
+        "uses": "Uses left",
+        "action": "Action",
+        "targets": "Targets",
+        "effect": "Effect",
+        "ByVow": "{n} by a vow",
+        "Waived": "Free this time",
+        "Factor": "−{n} %",
+        "Blocked": "Blocked right now",
+        "Less": "Less energy",
+        "More": "More energy",
+        "Steps": "+{n}"
+      },
+      "UnitCE": "CE",
+      "UnitReverse": "reverse CE",
+      "Status": "Current status",
+      "Movement": "Movement this turn",
+      "Feet": "{used} / {speed} ft",
+      "ExtraReaction": "Extra reactions: {name}",
+      "Concentration": "Concentration",
+      "Active": "Active effects ({n})",
+      "Left": "{time} left",
+      "Upkeep": "{n} CE each turn",
+      "Summons": "Summons ({n})",
+      "HP": "HP {value} / {max}",
+      "Find": "Find",
+      "Sheet": "Sheet",
+      "End": "End",
+      "EndSure": "End it?",
+      "EndNamed": "End {name}",
+      "EndFailed": "The effect could not be ended. Remove it from the native sheet.",
+      "Actions": "Action history",
+      "Energy": "Energy spent and recovered",
+      "NoActions": "No uses of this actor in the chat.",
+      "NoEnergy": "No energy spent or recovered yet.",
+      "NoLabel": "Manual change",
+      "LongRest": "Last long rest",
+      "ShortRest": "Last short rest",
+      "NoRest": "The rest changed nothing.",
+      "Rest": {
+        "hp": "Hit points",
+        "hd": "Hit dice",
+        "ce": "Cursed energy",
+        "rct": "RCT pool",
+        "output": "Reduced Output",
+        "burnout": "Burnout"
+      },
+      "Yes": "yes",
+      "No": "no"
     }
   }
 }

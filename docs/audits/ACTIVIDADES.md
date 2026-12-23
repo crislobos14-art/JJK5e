@@ -11,9 +11,9 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Antigravity System | 5 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 3 | vortex | 1072b7e13d13 |
 | Auspicious Beast Summon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | sigil | 40460d9cf8ec |
 | Black Bird Manipulation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 1 | 3 | smoke | f88812cfb1c3 |
-| Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | fa6177fb4869 |
+| Black Box | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 3 | frames | f695beb738b2 |
 | Blazing Courage | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | rise | 36b32eeb0ae1 |
-| Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | 1d4b0ccb1242 |
+| Blood Manipulation | 6 | 16 | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 6 | drops | abb8c9618607 |
 | Body Manipulation | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | vortex | fc3eb4acbc70 |
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | a7831fade7fa |
 | Centipede Shroud | 4 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 2 | 3 | crack | 165280077a2b |
@@ -28,7 +28,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | 6f0b9fb23aaa |
 | Cursed Transmutation | 5 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | sigil | 798d6a96e5a8 |
 | Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | fca3cd9a9b8c |
-| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 49b82ff05bfe |
+| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | f2f0ec542f99 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 22b0d39e26ee |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | ab1d76414b40 |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 1e1e63cb8b6a |
@@ -53,7 +53,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 7e5e9fd17b21 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 0f1cbd8fa889 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | 771fad9863c5 |
-| Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | 8fea19e52471 |
+| Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | a5900823cd49 |
 | Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | 15a05d591479 |
 | Miracle | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | stars | a0e1584b55ec |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 1f68506e48b1 |
@@ -70,7 +70,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Regalia | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | sigil | f486ac0dfcec |
 | Retrograde | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | vortex | 27ec4e03e066 |
 | Rockstar | 5 | 8 | 0 | 1 | 1 | 0 | 0 | 6 | 0 | 2 | ring | 424368db06b1 |
-| Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | 0e71e6e38a85 |
+| Rot | 6 | 18 | 0 | 1 | 0 | 0 | 0 | 17 | 0 | 3 | drops | d2f181d7a17d |
 | Schrift X | 5 | 8 | 0 | 1 | 0 | 1 | 0 | 7 | 0 | 0 | slash | 41fdfcfaab3d |
 | Seance | 4 | 6 | 0 | 1 | 1 | 0 | 0 | 4 | 0 | 1 | smoke | 5c11e21070bc |
 | Shadow Killer | 5 | 10 | 0 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | smoke | 57c19c40534c |
@@ -83,7 +83,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Straw Doll Technique | 5 | 14 | 0 | 1 | 8 | 0 | 0 | 5 | 0 | 3 | burst | 8b49e70871db |
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | aec25035b65c |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | f36a29d22e59 |
-| Ten Shadows | 6 | 25 | 0 | 1 | 0 | 0 | 0 | 24 | 14 | 0 | smoke | 5621f3919f0e |
+| Ten Shadows | 6 | 25 | 0 | 1 | 0 | 0 | 0 | 24 | 14 | 0 | smoke | 620b12dd467c |
 | Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | 8db283154cd6 |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | d5d889390c95 |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 32045511bf24 |

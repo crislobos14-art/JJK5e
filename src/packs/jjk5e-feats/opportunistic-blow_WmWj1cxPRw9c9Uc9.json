@@ -64,7 +64,24 @@
     },
     "damage": {
      "includeBase": true,
-     "parts": []
+     "critical": {},
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
     },
     "useConditionText": "false",
     "effects": [
@@ -93,8 +110,11 @@
     "Divergent Fist"
    ],
    "automation": "partial",
-   "rev": "08e98d9fa3",
-   "automationNotes": "After a Divergent Flow the enemy rolls a Cursed Energy check against your DC. If it fails, this reaction attacks with advantage: add your weapon's damage. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself."
+   "rev": "807cb8fad1",
+   "automationNotes": "After a Divergent Flow the enemy rolls a Cursed Energy check against your DC. If it fails, this reaction attacks with advantage with the melee weapon you have equipped: its damage, ability and magical bonus. The table rolls the check.",
+   "weaponStrike": {
+    "6myPwHvhmbp9J5bi": {}
+   }
   }
  },
  "folder": "wZIFQphpPzNuXv3W",

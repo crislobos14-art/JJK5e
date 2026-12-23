@@ -456,6 +456,26 @@ For versions 3.26 and 3.27, follow the [20-minute live test (Spanish)](docs/test
 Version 3.28 adds a [10-minute test of its techniques and tokens](docs/testing/prueba-en-vivo-3-28.md).
 Version 3.29 adds a [10-minute test of pushes, rerolls and difficult terrain](docs/testing/prueba-en-vivo-3-29.md).
 Version 3.30 adds a [15-minute test of turn limits, counters and feats](docs/testing/prueba-en-vivo-3-30.md).
+
+Version 3.31 adds a [10-minute test of Reduced Output and effects that end during combat](docs/testing/prueba-en-vivo-3-31.md).
+
+Version 3.32 adds a [10-minute multiplayer test](docs/testing/prueba-en-vivo-3-32.md): double clicks, two owners, two GMs and exact undo.
+
+Version 3.33 adds a [15-minute test of Infinity, Light Constructs and the taming ritual](docs/testing/prueba-en-vivo-3-33.md).
+
+Version 3.34 adds a [10-minute test of Blood Bags and shared uses](docs/testing/prueba-en-vivo-3-34.md).
+
+Version 3.35 adds a [15-minute test of feats that use your weapon or turn themselves on](docs/testing/prueba-en-vivo-3-35.md).
+
+Version 3.36 adds a [15-minute test of domain clashes and healing receipts](docs/testing/prueba-en-vivo-3-36.md).
+
+Version 3.37 adds hexagons, heights, big tokens and several creatures in a line to pushes and pulls, and stops undone moves from firing the same trap twice.
+
+Version 3.38 adds a light-visuals setting for modest computers and removes most of the screen measuring and some of the writes during combat.
+
+Version 3.39 adds what is running, a preview of the cost and effect of each action, and the history of actions, energy and rests to the combat panel and HUD.
+
+Version 3.40 adds an inspector for one actor with repairs that can be undone, seeded ten-round combats in the emulator and a universal audit.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

@@ -67,9 +67,14 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "4b2f13a48a",
+   "rev": "840e48d7b4",
    "automation": "partial",
-   "automationNotes": "The activity marks the reaction and its cost. The damage taken in your place is resolved at the table."
+   "automationNotes": "When you take damage, the card offers the reaction (4 CE) and gives back the whole damage. Place the clone, move 5 ft and apply the damage to the clone at the table.",
+   "damageReaction": {
+    "activity": "M0J6GhFeC1nwwwwB",
+    "formula": "all",
+    "label": "A clone takes the damage"
+   }
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

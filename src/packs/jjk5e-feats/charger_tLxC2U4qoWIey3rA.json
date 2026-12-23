@@ -64,6 +64,7 @@
     },
     "damage": {
      "includeBase": true,
+     "critical": {},
      "parts": [
       {
        "number": null,
@@ -76,7 +77,7 @@
        ],
        "custom": {
         "enabled": true,
-        "formula": "5"
+        "formula": "0"
        },
        "scaling": {}
       }
@@ -91,9 +92,14 @@
  },
  "flags": {
   "jjk5e": {
-   "automation": "partial",
-   "automationNotes": "+5 damage only after a 10-ft straight-line move (remove the +5 otherwise). Add your weapon's damage. It is a melee weapon attack: it uses Strength; if your weapon uses another ability, attack with the weapon itself.",
-   "rev": "4b628bafda"
+   "automation": "automated",
+   "automationNotes": "Attacks with the melee weapon you have equipped, and asks whether you moved 10 ft in a straight line to add the +5. With several weapons it asks which one. To shove instead, use Shove.",
+   "rev": "cc3de5c157",
+   "weaponStrike": {
+    "gD4vUQQAiYyMLXan": {
+     "straight": "5"
+    }
+   }
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

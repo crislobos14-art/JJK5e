@@ -76,7 +76,7 @@ test("feats automated in 2.30.0", () => {
 
 test("damage reactions are declared with a formula and an existing activity", () => {
   const all = [...techs, ...feats].filter((d) => d.flags?.jjk5e?.damageReaction);
-  assert.equal(all.length, 5);
+  assert.equal(all.length, 7);   // 3.35: Instant Manifestation and Meant to be Expendable
   for (const d of all) {
     const r = d.flags.jjk5e.damageReaction;
     assert.ok(d.system.activities[r.activity], d.name);

@@ -53,7 +53,7 @@ test("Wing King Imitation quadruples walking speed, flies at half of it and adds
     ["system.attributes.movement.fly", 4, "floor(@attributes.movement.walk / 2)"]
   ]);
   assert.equal(item.system.activities.VUfvQg06LTflb0f5.damage.parts[0].bonus, CE);
-  assert.equal(item.flags.jjk5e.automation, "partial");
+  assert.equal(item.flags.jjk5e.automation, "automated");
 });
 
 test("Maximum: Overclock adds 2d12 necrotic to weapon attacks for 1 minute", () => {
@@ -62,7 +62,8 @@ test("Maximum: Overclock adds 2d12 necrotic to weapon attacks for 1 minute", () 
   assert.equal(use.type, "utility");
   const effect = item.effects.find(entry => entry._id === use.effects[0]._id);
   assert.equal(effect.duration.rounds, 10);
-  assert.deepEqual(effect.changes.map(change => change.value), ["+ 2d12[necrotic]", "+ 2d12[necrotic]"]);
+  assert.deepEqual(effect.changes.map(change => change.value), ["+ 2d12[necrotic]", "+ 2d12[necrotic]",
+    "max(2 + max(@abilities.wis.mod, @abilities.cha.mod), floor(@jjk.ce / 2))"]);
   assert.match(item.flags.jjk5e.automationNotes, /half your current CE/);
 });
 

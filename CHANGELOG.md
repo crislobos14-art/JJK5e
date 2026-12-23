@@ -1,4 +1,144 @@
 # Changelog
+## 3.40.0 - inspector del actor, Emulador 2.0 y auditoría final
+
+### Inspector del actor (solo DJ)
+- En **Herramientas → Inspector → Inspeccionar un actor**: recursos, estadísticas, de dónde sale cada modificador, acciones bloqueadas y su motivo, EM pendiente, invocaciones, dominio, versiones, funciones que faltan en otros módulos y errores de la sesión.
+- **Reparaciones una a una:** efectos huérfanos, repetidos o caducados, estados de caído con PG y costes que apuntan a acciones que ya no existen.
+- Antes de reparar se ve qué cambia y se pide confirmación. Se guarda una copia en el actor y se puede deshacer. No toca contenido que no sea del módulo.
+
+### Emulador 2.0
+- Combates de diez rondas con semilla, para las 81 técnicas, las siete clases, las dos subclases y nueve niveles.
+- La misma semilla da siempre el mismo combate, así que un fallo se puede repetir.
+
+### Auditoría universal
+- `tools/audit-universal.mjs` revisa archivos, enlaces, macros, textos en los dos idiomas, ajustes y ventanas. Forma parte de la validación de cada cambio.
+
+## 3.39.0 - panel de combate, vista previa e historial
+
+### Panel de combate y Combat HUD
+- **Estado del turno:** pies movidos y velocidad, reacciones extra por rasgo, concentración, reserva de RCT, Burnout, Reduced Output, Zone y dominio.
+- **Efectos activos:** cada uno con lo que le queda y su mantenimiento. Los que te has puesto tú se pueden terminar desde ahí, con dos clics.
+- **Invocaciones:** PG, botón para encontrarlas en la escena y acceso a su ficha.
+- **Historial:** todas las acciones del personaje que siguen en el chat, y la energía gastada y recuperada.
+- **Descansos:** qué cambió en el último descanso corto o largo.
+
+### Vista previa
+- «Qué cuesta y qué hace», en cada acción: coste base, escalado, descuentos, incrementos, coste final, EM restante, usos, objetivos, daño, CD, duración, avisos y motivo de bloqueo.
+- Se puede subir y bajar la energía antes de usarla. La vista previa nunca gasta nada.
+
+### Tamaños
+- En fichas estrechas los botones y la energía pasan a otra línea en vez de partir palabras.
+
+## 3.38.0 - rendimiento y efectos ligeros
+
+- **Interfaz en combate:** el botón flotante de Sealed Ink solo se redibuja y mide la pantalla cuando cambia algo suyo. Antes lo hacía tras cada cambio de cualquier actor.
+- **Mover tokens** ya no redibuja el panel de Sealed Ink.
+- **Estadísticas de sesión:** la EM gastada se escribe al terminar el combate, al abrir la tabla o cada 30 segundos. Antes, una vez por uso.
+- **Efectos ligeros en este equipo:** ajuste nuevo por cliente. Quita los bucles, el temblor de cámara y las animaciones por capas. No cambia reglas, sonidos ni lo que ven los demás.
+- **Medidas repetibles:** `tools/emulator/bench.mjs` compara dos versiones del módulo.
+
+## 3.37.0 - movimiento forzado y módulos de movimiento
+
+- **Empujar y atraer:** la criatura cae en el centro de un hexágono, choca solo con criaturas a su altura y, si es grande, se detiene por el borde del token y no por el centro.
+- **Varios objetivos:** se mueve primero quien va delante, así que dos criaturas en línea recorren toda la distancia sin chocar entre sí.
+- **Turno:** ser empujado en tu turno ya no cuenta como tu movimiento ni bloquea las técnicas de turno completo.
+- **Monk's Active Tile Triggers:** deshacer un cruce de barrera o rebobinar una escena no vuelve a activar la trampa. Las trampas siguen activas en los movimientos normales, los empujes y los intercambios.
+- **Multilevel Tokens:** si empujas la copia de un token en otra planta, se mueve el token original.
+- **Boogie Woogie:** el intercambio se envía como teletransporte.
+
+## 3.36.0 - Dominios probados de principio a fin y recibo de RCT
+
+### Dominios
+- En un combate que no está vinculado a una escena, el choque de dominios ahora avanza: el perdedor encoge 15 pies por ronda y cae cuando toca. Antes se quedaba abierto hasta agotar su minuto.
+- **0.2 Second Expansion** termina con el turno de quien la usa también sin DAE.
+- Si quien mantiene un dominio cae inconsciente o muere, el DJ recibe un botón para cerrarlo. El manual no dice si termina, así que el módulo no decide.
+
+### RCT
+- Cada curación dice quién curó, a quién, cuántos puntos de golpe, cuánta EM costó y cuánto queda en la reserva. Vale para curarte y para curar por toque.
+
+## 3.35.0 - Dotes con regla clara
+
+### Ataques con tu arma
+- **Great Weapon Master**, **Charger**, **First Strike**, **Sentinel** y **Opportunistic Blow** atacan con el arma cuerpo a cuerpo que llevas equipada: su daño, su característica y su bonificador mágico. Con varias armas preguntan cuál. Charger pregunta si te moviste 10 pies en línea recta.
+- **Bloodlust** solo mejora los ataques contra la criatura marcada, y suma el dado de daño.
+
+### Se encienden solos
+- **Combat IQ**, **Dowsing Vibrations**, **Flying Nimbus**, **Squall**, **Dueling** e **Improved Dueling** se activan mientras se cumple su condición.
+- **Combat IQ** suma además la competencia a todas las salvaciones y ofrece la Inteligencia al daño una vez por ronda.
+
+### Más automatización
+- **Sapping Roots** roba 1 EM por cada criatura que dañas. **Judgeman Release** penaliza cada ataque contra ti y retira las penalizaciones al terminar.
+- **Laugh Track** da desventaja contra tus técnicas a 30 pies. **Scorpion Tactics** suma tu modificador y tiene su reacción y su agarre.
+- **Improved Cursed Energy Output** permite 1, 2 o 3 EM extra en todo rasgo que admite EM adicional.
+- **Healer** suma los Dados de Golpe del objetivo, una vez por descanso. **Dragon Pulse** da los puntos de golpe temporales por criatura.
+- **Instant Manifestation** y **Meant to be Expendable** devuelven todo el daño desde la tarjeta. **Overclock** reduce el daño.
+- **Lasting Laughs** y **Shrine of The Gods** alargan su efecto. **Cloak of Invisibility** incluye Sky Armor desde el nivel 3.
+- **Bites the Dust**, **Absolute Perspective** y, contra espíritus malditos, **Fog of Exorcism** piden la salvación con desventaja.
+
+## 3.34.0 - Bolsas de sangre, Blood Production y Technique Storage
+
+### Bolsas de sangre (Blood Manipulation y Rot)
+- Cada bolsa guarda su sangre, cuándo se llenó, el tiempo fuera de la nevera y si está en una. A los cinco días fuera se estropea y el módulo la retira.
+- Al terminar un descanso largo, el módulo ofrece llenar una: $100 y puntos de golpe hasta tu bonificador de competencia, si te queda sitio.
+- «Ver cada bolsa», en la tabla de la técnica, las enumera y permite refrigerarlas o tirarlas.
+- La sangre que ya tenías se conserva sin fecha. No caduca hasta que elijas contar sus cinco días.
+- **Rot** también paga con bolsas. Antes solo podía Blood Manipulation.
+- **Blood Production** guarda sus 10 PG de sangre y paga antes que las bolsas.
+
+### Otras técnicas
+- **Crimson Rain** derriba si tienes Convergence.
+- **Piercing Blood** se rechaza mientras Wing King Imitation está activo.
+- **Contagious Luck** gasta tu uso de Great Luck.
+- **Technique Storage**: con el espíritu invocado, cada copia tiene tantos usos adicionales como tu modificador de EM.
+
+## 3.33.0 - Infinity, Light Constructs y rituales
+
+### Limitless
+- **Infinity** tira su d6 sola contra cada ataque que impacta y cada salvación, y quita a quien la lleva de lo que detiene (con Midi-QOL). Usa 4, 3 o 2 según el nivel, y ventaja al esquivar.
+- Deja pasar los golpes seguros, los ataques cuerpo a cuerpo de Domain Amplification y, antes del nivel 6, el veneno y a los atacantes que no ves. El ajuste «Tirar Infinity automáticamente» lo desactiva.
+- **Spatial Skirmishing** se usa una vez por turno y atrae al objetivo.
+
+### Dark and Light
+- **Hyperspeed** ofrece su teletransporte de 10 pies tras un impacto cuerpo a cuerpo con el Light Construct.
+- **Maximum: Light Speed** pregunta cuántas cosas atravesaste, tira una salvación por cada una y aplica el daño. Con Light Speed Versatility son 10 en vez de 20.
+- Con Maximum Output, Light Speed hace fallar a las criaturas con menos Constitución que tu puntuación de EM, y **Dark Vortex** tira la tabla de extremidades por cada criatura a 5 pies que falla.
+- **Dazzling Glare** aplica la desventaja al ataque.
+
+### Ten Shadows
+- Cuando cae el shikigami de un ritual, el DJ recibe una tarjeta con quién le hizo daño y quién estuvo a 50 pies, y un botón para marcarlo como domado.
+
+## 3.32.0 - Una operación, un gasto
+
+### Doble clic y peticiones repetidas
+- Dos clics seguidos en la misma actividad gastan y se ejecutan una sola vez. También dos acciones distintas pulsadas a la vez en el mismo turno.
+- El límite por turno se comprueba otra vez al confirmar el diálogo, por si se gastó mientras estaba abierto.
+- Dos jugadores con el mismo personaje comparten la acción, la acción adicional y los ataques del turno. Una recarga en mitad del turno los conserva.
+- Con dos DJ conectados, lo que pide el que no es el activo llega al activo. Antes, empujar o sellar desde el segundo DJ no hacía nada.
+
+### Deshacer
+- Deshacer el gasto de EM devuelve lo que gastó **ese** uso: la acción o la reacción, su límite, su reacción extra y su contador. Lo que hiciste después se queda.
+- Antes se restauraba una copia completa de los límites, y eso devolvía también usos posteriores.
+
+### Economía de acciones
+- Diez actividades que «reemplazan un ataque» gastan un ataque y no quedan libres: aguijón de Scorpion Hair, Drill Hair, Helicopter Hair, Croquembouche, Drill Claws, Air Brush, Shooting Star, Vermin Techniques, Divine Storm Sovereign y Contractual Control.
+- Siete límites nuevos: Savage Attacker, Unerring Blows, Croquembouche, Drill Claws, Air Brush, los cubos de Transmute Aether y las tres líneas de Wing King Imitation.
+
+## 3.31.0 - Reduced Output por origen
+
+### Reduced Output
+- Cada causa guarda sus propios niveles: sobreuso de Maximum Output, Sealing Cube, Soul Punch, burnout y ajuste del DJ. El efecto muestra de dónde viene cada nivel y cuándo termina.
+- Pasar minutos sin gastar EM recupera solo el sobreuso. Antes también borraba los seis niveles de Sealing Cube.
+- **Sealing Cube** pregunta si sellas el output de la criatura atrapada. Al terminar el cubo se van sus niveles y quedan los demás.
+- **Maximum: Soul Punch** aplica un nivel por golpe que hace daño, hasta tu modificador de EM en cada objetivo, hasta un descanso.
+- Los personajes que ya tenían Reduced Output conservan su total.
+
+### Efectos que caducan durante el combate
+- DAE marca los efectos caducados y los conserva hasta que acaba el combate. El módulo ahora los termina en su momento: dominios, agotamiento del burnout, venenos y puntos de golpe temporales de técnicas.
+- Un descanso termina los efectos del módulo que duran menos que él, aunque no avances el reloj.
+
+### Reglas
+- **Beguiling Tactics** sigue el texto actual de V.6: la salvación cuenta una vez por ronda para cada criatura.
+
 ## 3.30.0 - Límites por turno, contadores y dotes de combate
 
 ### Una vez por turno o ronda

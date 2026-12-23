@@ -29,9 +29,10 @@ export function forcedFeet(spec, { failed = true, steps = 1, level = 1, distance
 /**
  * Where a creature ends. Everything in squares: `from` and `origin` are centres, `size` its side.
  * blocked(a, b) says whether something solid is between two centres; occupied(c) whether another creature holds that space.
+ * snap(point) puts a point of a hexagonal grid on its nearest centre; without it, `gridless` moves in a straight line.
  * It stops at the last free space before the obstacle. { x, y, moved, left, hit }: squares travelled, squares left, obstacle.
  */
-export function forcedPath({ from, origin, squares, size = 1, originSize = 1, pull = false, gridless = false, blocked = () => false, occupied = () => false }) {
+export function forcedPath({ from, origin, squares, size = 1, originSize = 1, pull = false, gridless = false, blocked = () => false, occupied = () => false, snap = (point) => point }) {
   const total = Math.floor(Number(squares) + 1e-6);
   let dx = (from.x - origin.x) * (pull ? -1 : 1), dy = (from.y - origin.y) * (pull ? -1 : 1);
   const none = { x: from.x, y: from.y, moved: 0, left: Math.max(0, total), hit: false };
@@ -46,12 +47,22 @@ export function forcedPath({ from, origin, squares, size = 1, originSize = 1, pu
   for (let i = 1; i <= limit; i++) {
     const far = pull && i > reach ? reach : i;
     const off = gridless ? (v) => v : (v) => Math.round(v);
-    const next = { x: from.x + off(dx * far), y: from.y + off(dy * far) };
+    const next = snap({ x: from.x + off(dx * far), y: from.y + off(dy * far) });
     if (blocked(at, next)) return { ...last, left: total - (i - 1), hit: true };
     at = next;
     if (!occupied(next)) last = { ...next, moved: i, left: total - i, hit: false };
   }
   return { ...last, left: pull ? 0 : last.left };
+}
+/** Several creatures at once: the front one moves first, so nobody stops against a space that is about to be free. */
+export const forcedOrder = (rows, pull) => [...rows].sort((a, b) => (pull ? a.distance - b.distance : b.distance - a.distance));
+/** Two creatures share a space only when their heights meet. `bottom` and `height` in the units of the scene. */
+export const sameHeight = (a, b) => a.bottom < b.bottom + b.height - 0.01 && b.bottom < a.bottom + a.height - 0.01;
+/** Points of a creature that a wall can stop, in squares from its centre: the centre alone up to Medium, the corners too if it is bigger. */
+export function bodyPoints(width, height) {
+  if (width <= 1 && height <= 1) return [[0, 0]];
+  const x = Math.max(0, width / 2 - 0.4), y = Math.max(0, height / 2 - 0.4);
+  return [[0, 0], [-x, -y], [x, -y], [-x, y], [x, y]];
 }
 /** Dice of a crash: a fall of the distance left, or the feature's own formula. */
 export function impactFormula(spec, feetLeft, level = 1) {

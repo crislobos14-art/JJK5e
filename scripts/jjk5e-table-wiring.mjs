@@ -2,7 +2,7 @@
  * JJK5e — connects pushes, pulls, rerolls and difficult terrain to Foundry (3.29). jjk5e.js calls connectTableRules once and
  * hands over its helpers; the rules themselves are pure functions in jjk5e-table-rules.mjs.
  */
-import { forcedFeet, forcedPath, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "./jjk5e-table-rules.mjs";
+import { forcedFeet, forcedPath, forcedOrder, sameHeight, bodyPoints, impactFormula, rerollFormula, reversionBonus, rerollable, rerollOutcome, rerollLow } from "./jjk5e-table-rules.mjs";
 
 export function connectTableRules(d) {
   const { MODULE_ID: ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass } = d;
@@ -34,22 +34,34 @@ export function connectTableRules(d) {
     if (spec.origin === "template" && !area) return false;
     const at = area ?? tokenCenter(source), rows = [], updates = [], seen = new Set();
     const rect = scene.dimensions?.sceneRect, unit = (c) => ({ x: c.x / size, y: c.y / size });
+    const type = Number(scene.grid?.type) || 0, hex = type >= 2, deck = Number(scene.grid?.distance) || 5;
+    // Hexagons have no eight directions: the creature goes straight and lands on the nearest hexagon.
+    const snapTo = (w, h) => (c) => { const p = scene.grid?.getSnappedPoint?.({ x: c.x * size, y: c.y * size }, { mode: globalThis.CONST?.GRID_SNAPPING_MODES?.CENTER ?? 1, resolution: 1 }); return p && w <= 1 && h <= 1 ? { x: p.x / size, y: p.y / size } : c; };
+    const body = (o) => ({ bottom: Number(o.elevation) || 0, height: deck * Math.max(1, Number(o.depth) || Math.max(Number(o.width) || 1, Number(o.height) || 1)) });
+    const moving = [];
     for (const { uuid, failed } of results.slice(0, 50)) {
-      const token = docOf(await fromUuid(uuid).catch(() => null));
+      const found = docOf(await fromUuid(uuid).catch(() => null));
+      // Multilevel Tokens draws copies of a token on other floors and only lets the original move.
+      const token = scene.tokens.get(found?.flags?.["multilevel-tokens"]?.stoken) ?? found;
       if (!token || token.parent !== scene || token.id === source.id || seen.has(token.id)) continue;
       seen.add(token.id);
+      const c = tokenCenter(token);
+      moving.push({ token, failed, distance: Math.hypot(c.x - at.x, c.y - at.y) });
+    }
+    const placed = new Map();
+    for (const { token, failed } of forcedOrder(moving, towards)) {
       const w = Number(token.width) || 1, h = Number(token.height) || 1, from = tokenCenter(token);
       const feet = forcedFeet(spec, { failed: failed !== false, steps: Math.min(30, Math.max(1, Number(steps) || 1)), level, distance: tokenDistance(source.object ?? source, token.object ?? token) });
       if (!(feet > 0)) continue;
-      const others = [...scene.tokens].filter((o) => o.id !== token.id && !o.hidden);
-      const path = forcedPath({ from: unit(from), origin: unit(at), squares: feet / foot, size: Math.max(w, h), originSize: area ? 0 : Number(source.width) || 1, pull: towards, gridless,
+      const mine = body(token), others = [...scene.tokens].filter((o) => o.id !== token.id && !o.hidden && sameHeight(mine, body(o)));
+      const path = forcedPath({ from: unit(from), origin: unit(at), squares: feet / foot, size: Math.max(w, h), originSize: area ? 0 : Number(source.width) || 1, pull: towards, gridless: gridless || hex, ...(hex ? { snap: snapTo(w, h) } : {}),
         blocked: (a, b) => {
           const to = { x: b.x * size, y: b.y * size };
           if (rect && (to.x - w * size / 2 < rect.x - 1 || to.y - h * size / 2 < rect.y - 1 || to.x + w * size / 2 > rect.x + rect.width + 1 || to.y + h * size / 2 > rect.y + rect.height + 1)) return true;
-          return !!token.object?.checkCollision?.(to, { origin: { x: a.x * size, y: a.y * size }, type: "move", mode: "any" });
+          return bodyPoints(w, h).some(([x, y]) => !!token.object?.checkCollision?.({ x: to.x + x * size, y: to.y + y * size }, { origin: { x: (a.x + x) * size, y: (a.y + y) * size }, type: "move", mode: "any" }));
         },
-        occupied: (c) => others.some((o) => { const m = tokenCenter(o); return Math.abs(m.x / size - c.x) < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y / size - c.y) < (h + (Number(o.height) || 1)) / 2 - 0.01; }) });
-      if (path.moved) updates.push({ _id: token.id, x: Math.round(path.x * size - w * size / 2), y: Math.round(path.y * size - h * size / 2) });
+        occupied: (c) => others.some((o) => { const m = placed.get(o.id) ?? tokenCenter(o); return Math.abs(m.x / size - c.x) < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y / size - c.y) < (h + (Number(o.height) || 1)) / 2 - 0.01; }) });
+      if (path.moved) { updates.push({ _id: token.id, x: Math.round(path.x * size - w * size / 2), y: Math.round(path.y * size - h * size / 2) }); placed.set(token.id, { x: path.x * size, y: path.y * size }); }
       const left = Math.round(path.left * foot);
       rows.push({ uuid: token.uuid, name: token.name, moved: Math.round(path.moved * foot), left, hit: path.hit, pull: towards, formula: path.hit ? impactFormula(spec, left, level) : "", prone: path.hit && !!spec.prone });
     }

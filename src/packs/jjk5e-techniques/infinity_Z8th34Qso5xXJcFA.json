@@ -249,9 +249,9 @@
    "technique": "Limitless",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Track the automatic 6s for the turn after paying 2 CE instead of the normal 1 CE upkeep. The 1 CE choice also covers a single automatic 6. Resolve Dodge, eligible incoming effects and negation with the GM.",
+   "automationNotes": "With Midi-QOL, an active Infinity rolls its d6 against each attack that hits and each saving throw, and removes you from what it stops: 4 or more, 3 from level 6, 2 from level 11. Dodging gives advantage. It lets through a sure hit, the melee attacks of Domain Amplification and, before level 6, poison and attackers you cannot see. The 1 CE activity, used outside your turn, makes the next roll a 6; the 2 CE one makes every roll a 6 until your next turn. Protecting the creatures in your reach while dodging is resolved by the GM.",
    "automation": "partial",
-   "rev": "a41842c1e6",
+   "rev": "5911f78687",
    "activityLevel": {
     "bnixF7T8xqXctZ5h": 11,
     "ZJCylOjU0rD0bJAx": 11

@@ -903,7 +903,7 @@
    },
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "c11867d599",
+   "rev": "c574e72fbd",
    "tenShadowsTrial": {
     "ritual": "GIb9Yt3s4aeTqp4K",
     "paid": {
@@ -929,7 +929,7 @@
      "oiuFSKVwu1YsOEav": "Divine General Mahoraga"
     }
    },
-   "automationNotes": "Use the free ritual to place a hostile untamed shikigami. The GM judges participation and solo victory. Mark the chosen shikigami tamed in the roster before using the corresponding paid summon. The GM can override the roster for existing campaigns."
+   "automationNotes": "Use the free ritual to place a hostile untamed shikigami. When it falls, the GM gets a card with who hurt it and who was within 50 ft, and marks it as tamed with a button; the module never tames it alone. A tamed shikigami can be summoned with its paid activity. The GM can also change the roster for existing campaigns. The table keeps the rule of the death saves with several participants."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

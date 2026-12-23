@@ -66,9 +66,9 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "284c45fe4b",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. Use those 10 HP to pay the blood costs instead of yours, by hand."
+   "rev": "a5eab6dc0e",
+   "automation": "automated",
+   "automationNotes": "Each use stores 10 hit points of blood that do not spoil. They pay the next blood costs of the technique before your Blood Bags and your own hit points, and never heal you."
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

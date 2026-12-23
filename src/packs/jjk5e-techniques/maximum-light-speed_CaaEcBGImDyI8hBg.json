@@ -202,8 +202,21 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "8939d7d54d",
-   "automationNotes": "Line 120 ft (200 at 18th, 300 at 20th), CON save, 18d10 radiant and prone. Roll the self-damage activity once per creature, object or structure passed through (10 damage with Light Speed Versatility). Not automatic: at Maximum Output, objects take maximum damage and creatures with a lower Constitution score than your CE score fail automatically."
+   "rev": "56b789ce09",
+   "automationNotes": "Line of 120 ft (200 at level 18, 300 at level 20). After the use, the module asks how many creatures, objects or structures you passed through, rolls one Constitution save for each and applies the damage. At Maximum Output, creatures with a lower Constitution score than your CE score fail automatically (with Midi-QOL). Move your token to the end of the line; the damage to objects is applied at the table.",
+   "selfSaves": {
+    "tW4lM8f36bJueMrg": {
+     "ability": "con",
+     "damage": 20,
+     "type": "bludgeoning",
+     "with": {
+      "Light Speed Versatility": 10
+     }
+    }
+   },
+   "maxOutputFail": {
+    "tW4lM8f36bJueMrg": "con"
+   }
   }
  },
  "effects": [

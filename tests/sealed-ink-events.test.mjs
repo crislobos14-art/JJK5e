@@ -14,7 +14,9 @@ function fixture(storage = new Map(), persisted = false) {
   const exposed = runInNewContext(source.replace(/^import [^\r\n]*\r?\n/gm, "") + "\n({delta,visible,useHUDActivity,drawHUD,drawLibrary,history,unread,saveHistory,loadHistory});", { document: { createElement:tag=>({tag,style:{},children:[],classList:{add(){}},
     append(...children){this.children.push(...children);},replaceChildren(){this.children=[];},
     setAttribute(){},addEventListener(name,fn){this[name]=fn;},querySelector(){return null;}
-  }) }, Hooks: { once: (k,f) => hooks.set(k,f) }, game, invokeSealedActivity, isNativeActivityAvailable, canvas: null, fromUuidSync: () => ({ isOwner: false }), window: { localStorage: {
+  }) }, Hooks: { once: (k,f) => hooks.set(k,f) }, game, invokeSealedActivity, isNativeActivityAvailable,
+    // 3.39: the live sections and the preview have their own tests (emulator-3-39).
+    liveSections: () => ({ tag: "div", children: [] }), previewBox: () => ({ tag: "details", children: [] }), canvas: null, fromUuidSync: () => ({ isOwner: false }), window: { localStorage: {
     getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key)
   } } });
   hooks.get("init")();

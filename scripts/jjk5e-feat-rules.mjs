@@ -98,3 +98,22 @@ export function imbuedWeaponUpdate(item, rule, label) {
   }
   return update;
 }
+
+/* ---- 3.33 to 3.35 ---- */
+/** Attacks made "with your weapon" by a feat: what the weapon adds. `weapon` = { mod, magic, base, types }. */
+export function strikeParts(weapon, own = []) {
+  const bonus = WHOLE(weapon.mod) + WHOLE(weapon.magic);
+  return [weapon.base || "1", ...(bonus ? [String(bonus)] : []), ...own.filter((part) => part && part !== "0")];
+}
+/** Light Speed: one save for each thing passed through. Returns how many failed and the damage they add up to. */
+export function tearing(totals, dc, damage) {
+  const failed = totals.filter((total) => total < dc).length;
+  return { failed, damage: failed * damage };
+}
+/** Is a passive effect with `whileEffect: [names]` off? Only the names of effects that work now count. */
+export const waitsForEffect = (names, active) => !(Array.isArray(names) ? names : [names]).some((name) => active.has(name));
+/** One melee weapon in one hand and nothing else in the other (Dueling). */
+export function duels(weapons) {
+  const has = (w, p) => w.properties?.has?.(p) ?? (Array.isArray(w.properties) && w.properties.includes(p));
+  return weapons.length === 1 && weapons[0].melee && !has(weapons[0], "two");
+}

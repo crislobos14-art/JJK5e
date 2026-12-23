@@ -37,15 +37,15 @@
    "forTechniques": [
     "Centipede Shroud"
    ],
-   "rev": "155590adf6",
-   "automationNotes": "Toggle it while your centipede is summoned: tremorsense 100/150/200/300 ft by level and +2 to attacks (only against creatures in your tremorsense).",
-   "automation": "partial"
+   "rev": "aed85e6e52",
+   "automationNotes": "The tremorsense (100/150/200/300 ft by level) and the +2 to attacks turn on while your centipede is summoned. Turn it off if you are not standing on the ground.",
+   "automation": "automated"
   }
  },
  "effects": [
   {
    "_id": "hst4MthGRpnoS0Ww",
-   "name": "Dowsing Vibrations (toggle)",
+   "name": "Dowsing Vibrations",
    "img": "modules/jjk5e/icons/techniques/centipede-shroud.svg",
    "changes": [
     {
@@ -73,7 +73,7 @@
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
     "jjk5e": {
-     "auto": "toggle"
+     "whileCentipede": true
     }
    },
    "_key": "!items.effects!r4kLIGgoAxG0WhOI.hst4MthGRpnoS0Ww"

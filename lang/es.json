@@ -33,7 +33,9 @@
       "Days": "días",
       "Edit": "Editar",
       "Reminder": "Recordatorio",
-      "Save": "Guardar"
+      "Save": "Guardar",
+      "Yes": "Sí",
+      "No": "No"
     },
     "Import": {
       "Start": "JJK 5e: importando {n} compendios… puede tardar un minuto.",
@@ -312,7 +314,9 @@
         "mid": "Dañada",
         "low": "Agrietada",
         "broken": "Rota"
-      }
+      },
+      "UserDead": "{name} murió con un dominio abierto. El manual no dice si termina: decídelo aquí.",
+      "UserOut": "{name} está inconsciente con un dominio abierto. El manual no dice si termina: decídelo aquí."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -405,7 +409,21 @@
       "AdvanceMinuteHint": "El tiempo del mundo avanza 60 s: baja el Reduced Output de quien no gastó EM y caducan los efectos por tiempo.",
       "SustainPrompt": "¿La técnica con máxima potencia sigue activa después de este turno (efecto con duración)? Si es así, otra máxima potencia mientras dure pedirá la tirada de Reduced Output.",
       "Sustained": "Máxima potencia activa",
-      "ResetReduced": "Quitar Reduced Output"
+      "ResetReduced": "Quitar Reduced Output",
+      "Source": {
+        "overuse": "Exceso de Maximum Output",
+        "manual": "Puesto a mano",
+        "burnout": "Technique Burnout",
+        "cube": "Sealing Cube",
+        "punch": "Soul Punch"
+      },
+      "Until": {
+        "minute": "baja 1 nivel por minuto sin gastar EM",
+        "effect": "hasta que termine su efecto",
+        "rest": "hasta un descanso corto o largo",
+        "burnout": "hasta que termine el Burnout"
+      },
+      "SealAsk": "¿Sellar la salida de {name}? Gana 6 niveles de Reduced Output mientras esté atrapada."
     },
     "Soul": {
       "Name": "Daño al alma",
@@ -999,6 +1017,14 @@
       "useLimits": {
         "Name": "Limitar los usos por turno y ronda",
         "Hint": "En combate, el módulo bloquea las habilidades que las reglas permiten una vez por turno o ronda después de ese uso, antes de que cuesten energía maldita. Desactívalo para llevar la cuenta en la mesa."
+      },
+      "infinityRoll": {
+        "Name": "Tirar Infinity automáticamente",
+        "Hint": "Con Midi-QOL, una Infinity activa tira su d6 contra cada ataque que impacta y cada salvación, y quita a quien la lleva de lo que detiene."
+      },
+      "lightVisuals": {
+        "Name": "Efectos ligeros en este equipo",
+        "Hint": "Para equipos modestos: sin suelos de dominio en bucle, temblor de cámara ni animaciones por capas lanzadas desde aquí, y sin interfaz en movimiento. Las reglas, los sonidos y lo que ven los demás no cambian."
       }
     },
     "Feats": {
@@ -1921,7 +1947,11 @@
       "NoChance": "Solo en un momento de casi muerte que el GM permita.",
       "Physiology": "{name} es un Espíritu maldito: en lugar de Reverse Cursed Technique despierta su Fisiología maldita ({points} Puntos profanos, +1 por nivel).",
       "Decline": "Rechazar",
-      "Declined": "El DJ rechaza el despertar de la Técnica Maldita Inversa de {name}."
+      "Declined": "El DJ rechaza el despertar de la Técnica Maldita Inversa de {name}.",
+      "Receipt": "{healer} cura a {target}: +{hp} PG · {cost} {unit} · {source}: quedan {left} de {max}",
+      "Self": "sí mismo",
+      "UnitCE": "EM",
+      "UnitReverse": "EM inversa"
     },
     "GMRequest": {
       "Title": "JJK 5e: petición de jugador",
@@ -2978,7 +3008,8 @@
       "Tag": "Mimicry",
       "Copied": "Mimicry: {name} copiada de {from}, {uses} usos (solo en su forma base).",
       "BaseOnly": "JJK 5e: Una técnica copiada solo se usa en su forma base (sin Maximum ni EM extra).",
-      "WornOut": "Mimicry: {name} se queda sin usos y desaparece."
+      "WornOut": "Mimicry: {name} se queda sin usos y desaparece.",
+      "Extra": "{name}: un uso de Technique Storage con el espíritu fuera (quedan {n})."
     },
     "Spirits": {
       "Reserve": "Espíritus malditos",
@@ -3007,8 +3038,25 @@
       "UzumakiPick": "Elige los espíritus de la espiral (al menos 2). Se destruyen."
     },
     "Blood": {
-      "Charged": "Convergence cargada ×{n}: tu próxima técnica de sangre de una acción gana +competencia dados de daño, un dado mayor y +30 pies de alcance (×{n}).",
-      "TooLarge": "{name} es demasiado grande para {effect}: no le afecta."
+      "Title": "Bolsas de sangre",
+      "Produced": "Hay 10 puntos de golpe de sangre listos. Pagan los siguientes costes de sangre.",
+      "NoRoom": "Puedes tener {n} bolsas de sangre a la vez.",
+      "NoHP": "Necesitas más puntos de golpe para llenar esa bolsa.",
+      "NoMoney": "Llenar una bolsa de sangre cuesta $100.",
+      "Filled": "una bolsa con {hp} puntos de golpe de sangre, por $100. Dura cinco días fuera de la nevera.",
+      "FillAsk": "¿Llenas una bolsa de sangre? Cuesta $100 y hasta {n} de tus puntos de golpe. Deja 0 para no llenarla.",
+      "Count": "{n} de {max} bolsas, {hp} puntos de golpe de sangre en total.",
+      "HP": "PG",
+      "Production": "Blood Production: no caduca",
+      "Undated": "Sin fecha de llenado",
+      "Left": "Le quedan {d} d {h} h fuera de la nevera",
+      "Cold": "en la nevera",
+      "Fridge": "Guardarla en una nevera",
+      "StartNow": "Contar sus cinco días desde ahora",
+      "Discard": "Tirarla",
+      "None": "No tienes sangre guardada.",
+      "Save": "Guardar",
+      "Spoiled": "{n} se estropearon tras cinco días fuera de la nevera ({hp} puntos de golpe de sangre)."
     },
     "Brain": {
       "Wasted": "Disrupción neural: {name} desperdiciada",
@@ -3295,7 +3343,22 @@
       "EnhanceLimit": "Cursed Enhancement: hasta {n} EM con tu bonificador de competencia.",
       "NoWeapon": "No hay un arma adecuada en la ficha. Añádela y arrastra el objeto otra vez.",
       "PickWeapon": "Elige el arma.",
-      "WeaponReady": "{name} está lista."
+      "WeaponReady": "{name} está lista.",
+      "PassedAsk": "¿Cuántas criaturas, objetos o estructuras atravesaste? Haces una salvación por cada una.",
+      "Passed": "{n} salvaciones contra CD {dc}: {failed} fallidas, {damage} de daño.",
+      "TempPerFail": "Fallaron {failed} criaturas: {n} puntos de golpe temporales.",
+      "StepAsk": "Teletranspórtate hasta {feet} pies a un espacio libre que veas. Cierra para quedarte.",
+      "StepBlocked": "Ese espacio está ocupado o no lo ves.",
+      "NoUses": "No quedan usos de {name}.",
+      "NeedsEffect": "{name} no está activo.",
+      "Extended": "{name} dura ahora {n} {unit}.",
+      "Rounds": "rondas",
+      "Minutes": "minutos",
+      "WhichWeapon": "¿Con qué arma atacas?",
+      "QuarryTarget": "Apunta a la criatura que persigues antes de usarlo.",
+      "Quarry": "{name} es tu presa durante 1 minuto.",
+      "HealedOnce": "Esa criatura ya recuperó puntos de golpe con esta dote desde su último descanso.",
+      "StraightAsk": "¿Te moviste al menos 10 pies en línea recta justo antes de este ataque?"
     },
     "Tech": {
       "ImbuedTool": "Herramienta imbuida",
@@ -3411,7 +3474,90 @@
         "se": "Sureste"
       },
       "NoSphere": "No hay un área de Lapse Blue: Maximum Output en esta escena.",
-      "SphereMoved": "la esfera se mueve {feet} pies. Se mueven con ella: {names}."
+      "SphereMoved": "la esfera se mueve {feet} pies. Se mueven con ella: {names}.",
+      "Busy": "{item}: este uso todavía se está resolviendo."
+    },
+    "Undo": {
+      "Limit": "su uso del turno o ronda",
+      "Reaction": "la reacción",
+      "Action": "la acción",
+      "Bonus": "la acción adicional",
+      "Counter": "su contador",
+      "Returned": "Deshecho. También se devolvió: {what}."
+    },
+    "Infinity": {
+      "Next": "La próxima tirada de Infinity será un 6.",
+      "Stops": "d6 {roll}, necesita {need}: {name} no toca a quien la lleva.",
+      "Passes": "d6 {roll}, necesita {need}: {name} pasa."
+    },
+    "Ritual": {
+      "Alone": "{who} derrotó a {name} sin ayuda: el ritual está completo.",
+      "Doubt": "{name} cayó en el ritual de {who}. Comprueba quién participó antes de domarlo.",
+      "OwnShikigami": "otro shikigami del invocador le hizo daño",
+      "Dealt": "le hizo daño",
+      "Near": "estuvo a 50 pies o menos",
+      "Tame": "Marcar como domado",
+      "Tamed": "{who} ya puede invocar a {name}."
+    },
+    "Live": {
+      "Preview": {
+        "Title": "Qué cuesta y qué hace",
+        "base": "Coste base",
+        "scaling": "Escalado",
+        "increase": "Incremento",
+        "discount": "Descuento",
+        "final": "Coste final",
+        "left": "EM restante",
+        "hp": "PG que gastas",
+        "hitDice": "Dados de golpe que gastas",
+        "uses": "Usos restantes",
+        "action": "Acción",
+        "targets": "Objetivos",
+        "effect": "Efecto",
+        "ByVow": "{n} por un voto",
+        "Waived": "Gratis esta vez",
+        "Factor": "−{n} %",
+        "Blocked": "Bloqueada ahora",
+        "Less": "Menos energía",
+        "More": "Más energía",
+        "Steps": "+{n}"
+      },
+      "UnitCE": "EM",
+      "UnitReverse": "EM inversa",
+      "Status": "Estado actual",
+      "Movement": "Movimiento del turno",
+      "Feet": "{used} / {speed} pies",
+      "ExtraReaction": "Reacciones extra: {name}",
+      "Concentration": "Concentración",
+      "Active": "Efectos activos ({n})",
+      "Left": "queda {time}",
+      "Upkeep": "{n} EM por turno",
+      "Summons": "Invocaciones ({n})",
+      "HP": "PG {value} / {max}",
+      "Find": "Buscar",
+      "Sheet": "Ficha",
+      "End": "Terminar",
+      "EndSure": "¿Terminar?",
+      "EndNamed": "Terminar {name}",
+      "EndFailed": "No se pudo terminar el efecto. Quítalo desde la ficha nativa.",
+      "Actions": "Historial de acciones",
+      "Energy": "Energía gastada y recuperada",
+      "NoActions": "No hay usos de este personaje en el chat.",
+      "NoEnergy": "Aún no se ha gastado ni recuperado energía.",
+      "NoLabel": "Cambio manual",
+      "LongRest": "Último descanso largo",
+      "ShortRest": "Último descanso corto",
+      "NoRest": "El descanso no cambió nada.",
+      "Rest": {
+        "hp": "Puntos de golpe",
+        "hd": "Dados de golpe",
+        "ce": "Energía maldita",
+        "rct": "Reserva de RCT",
+        "output": "Reduced Output",
+        "burnout": "Burnout"
+      },
+      "Yes": "sí",
+      "No": "no"
     }
   }
 }

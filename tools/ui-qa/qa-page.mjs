@@ -11,6 +11,7 @@ const height = Number(params.get("h") ?? 900);
 const tab = params.get("tab") ?? "spells";
 const lang = params.get("lang") ?? "es";
 const body = document.body;
+if (params.get("zoom")) document.documentElement.style.zoom = params.get("zoom");
 for (const [k, v] of params) if (k.startsWith("pref.")) body.dataset[k.slice(5)] = v;
 
 const manifest = await (await fetch("/modules/jjk5e/module.json")).json();
@@ -48,6 +49,13 @@ function makeActor(type) {
       { type: "weapon", name: "Katana maldita" }, { type: "equipment", name: "Uniforme de Jujutsu Tech" },
       ...spells] });
   for (const item of actor.items) for (const [id, act] of Object.entries(item.system.activities ?? {})) Object.assign(act, { id, actor, item, use() { return { message: true }; } });
+  if (params.get("open")) {
+    // A busy turn: own effects with time left and upkeep, a rest behind and uses in the chat.
+    const own = actor.items.at?.(-1) ?? [...actor.items].at(-1);
+    for (const [name, remaining, upkeep] of [["Postura ofensiva de la Reversión del núcleo", 7, 2], ["Infinity", 60, 0], ["Mantle of Resolve con un nombre muy largo que ocupa dos líneas", 3, 1]])
+      (actor.effects.set ? (e) => actor.effects.set(e.id, e) : (e) => actor.effects.push(e))({ id: name.slice(0, 12), name, origin: own.uuid ?? `${actor.uuid}.Item.${own.id}`, statuses: new Set(), flags: { jjk5e: { upkeep } }, duration: { remaining, label: remaining + " asaltos" } });
+    actor.flags.jjk5e.lastRest = { long: true, at: 1, changes: [{ key: "hp", from: 12, to: 88 }, { key: "ce", from: 3, to: 40 }, { key: "burnout", from: true, to: false }] };
+  }
   return actor;
 }
 

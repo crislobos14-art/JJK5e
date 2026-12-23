@@ -186,7 +186,7 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-actor-workspace .jjk-workspace-action-label .jjk-si-availability,
 .jjk-actor-workspace .jjk-workspace-action-label .jjk-workspace-route { justify-self: start; }
 .jjk-actor-workspace .jjk-workspace-actions {
-  display: grid; grid-template-columns: repeat(3, 26px) minmax(0, auto) minmax(26px, 4.5rem); gap: 4px; align-items: center; margin-inline-start: auto;
+  display: grid; grid-template-columns: repeat(3, 26px) minmax(min-content, auto) minmax(26px, 4.5rem); gap: 4px; align-items: center; margin-inline-start: auto;
 }
 .jjk-actor-workspace .jjk-workspace-actions > button { min-width: 26px; min-height: 26px; justify-content: center; text-align: center; }
 .jjk-actor-workspace .jjk-workspace-actions > .jjk-si-use { width: 100%; }
@@ -221,7 +221,7 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 }
 .jjk-actor-workspace .jjk-workspace-actions > button {
   display: inline-flex; align-items: center; margin: 0; box-sizing: border-box;
-  padding-inline: 3px; overflow-wrap: anywhere; white-space: normal; height: auto;
+  padding-inline: 3px; overflow-wrap: break-word; white-space: normal; height: auto;
 }
 .jjk-actor-workspace .jjk-workspace-actions > button:nth-child(-n+3),
 .jjk-native-spellbook .jjk-technique-shortcut > button.jjk-si-star,

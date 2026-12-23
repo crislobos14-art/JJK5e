@@ -79,8 +79,9 @@
    "forTechniques": [
     "Divergent Fist"
    ],
-   "rev": "9ef6f949e6",
-   "automation": "automated"
+   "rev": "b361c93a22",
+   "automation": "automated",
+   "automationNotes": "While the effect lasts, the damage of your unarmed strikes also reduces the maximum hit points. Each strike that deals damage gives the target 1 level of Reduced Output, up to your Cursed Energy modifier on that target, until it takes a short or long rest."
   }
  },
  "folder": "wZIFQphpPzNuXv3W",
@@ -104,7 +105,8 @@
     "jjk5e": {
      "technique": null,
      "soulStrike": "unarmed",
-     "soulLasting": true
+     "soulLasting": true,
+     "outputPunch": true
     },
     "dae": {
      "specialDuration": [

@@ -343,7 +343,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
       if (typeof options.content === "string") form.innerHTML = options.content; else if (options.content) form.append(options.content);
       root.append(form);
       doc.body.append(root);
-      options.render?.({ target: { element: root } }, { element: root });
+      options.render?.({ target: { element: root } }, { element: root, close: async () => {} });
       const groups = new Set();
       for (const el of form.querySelectorAll("input, select")) {
         if (el.type === "radio" && !groups.has(el.name)) { groups.add(el.name);
