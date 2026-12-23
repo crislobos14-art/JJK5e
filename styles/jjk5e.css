@@ -460,7 +460,7 @@ button.jjk5e-levelup { display: block; margin: 4px auto 0; padding: 2px 10px; fo
   overflow-wrap: anywhere;
 }
 .jjk-sealed-sheet .jjk-sheetcard.in-sidebar .jjk-sc-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6rem), 1fr));
 }
 .jjk-sealed-sheet .jjk-sheetcard.in-sidebar .jjk-sc-grid button {
   min-height: 30px;
@@ -618,6 +618,7 @@ table.jjk-ink-table a.content-link, table.jjk-ink-table a.inline-roll { backgrou
 :where([data-jjk-tables=scroll]) .jjk-table-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .jjk-table-wrap > table.jjk-fit { width: 100%; margin: 0; table-layout: auto; }
 table.jjk-fit :is(th, td) { overflow-wrap: anywhere; hyphens: auto; vertical-align: top; }
+table.jjk-fit td > strong { overflow-wrap: normal; hyphens: none; }
 table.jjk-fit :is(td, th) img { max-width: 100%; height: auto; }
 
 /* Comfortable: wide windows get room to breathe. */

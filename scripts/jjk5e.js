@@ -827,7 +827,9 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
     (actor && isHeavenlyOnly(actor) && (costsCE || innateTechnique)) ||
     (positivePool && !positive && (costsCE || innateTechnique)) || (rct && isCursedSpiritPC(actor)) ? "restriction" :
     vowBlocksUsage(actor?.effects, { costsCE, innateTechnique }) ? "vow" : null;
-  return { base, step, cost, blocked, energy: positivePool ? "reverseCE" : "CE",
+  // What the preview explains line by line (3.39): the same figures the cost above was made of.
+  const breakdown = { base, scaled: Math.max(0, nominal - base), vow: vowDelta && adjusted - nominal, extra: (maximum?.extra ?? 0) + surcharge, waived, factor: ceDiscountFactor(actor) / (positivePool && positive ? 2 : 1) };
+  return { base, step, cost, blocked, parts: breakdown, energy: positivePool ? "reverseCE" : "CE",
     sixEyes: costsCE && !!actor?.getFlag(MODULE_ID, "sixEyesNext") && !findItemByName(actor, "Six Eyes (Awakened)"),
     minusNext: costsCE && innateTechnique && !!actor?.getFlag(MODULE_ID, "costMinusNext") &&
       base < activityCost(activity, actor, { ignoreNext: true, outsideDomain }) };
@@ -8911,7 +8913,7 @@ Hooks.once("init", () => {
       midiNeedsGMForArea, techniqueUseNeedsGM, domainGeometry, feetToUnits, soulRepelTake },
     importAll, promptImport, spendCE, dataLanguage, baseName,
     regainCE: (actor, amount, label) => spendCE(actor, -Math.abs(amount), label || t("CE.Regained")),
-    combatInteractionState, combatInteractionActivity, eligibleSummons, ceHistory, ceUndoAvailable, undoLastCE, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
+    combatInteractionState, combatInteractionActivity, energyProfile: activityEnergyProfile, reactionRound: actor => (game.combat?.started ? `${game.combat.id}:r${reactionCycle(actor) ?? game.combat.round}` : null), eligibleSummons, ceHistory, ceUndoAvailable, undoLastCE, findPool, poolValue, poolMax, cePending, resolveRestExchange, chooseTechnique, syncTechnique, syncCharacterTechniques, syncTechniqueNow, promptCE, shortRestCE, chooseCEAbility, negativeEmotion,
     creativityState: creativitySheetState, creativityPlanFor, configureCreativity, launchCreativity, chooseCreativeTargets,
     techniqueBurnout: inBurnout,
     techniqueLimit: (actor, act) => {

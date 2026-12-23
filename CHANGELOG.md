@@ -1,4 +1,20 @@
 # Changelog
+## 3.39.0 - panel de combate, vista previa e historial
+
+### Panel de combate y Combat HUD
+- **Estado del turno:** pies movidos y velocidad, reacciones extra por rasgo, concentración, reserva de RCT, Burnout, Reduced Output, Zone y dominio.
+- **Efectos activos:** cada uno con lo que le queda y su mantenimiento. Los que te has puesto tú se pueden terminar desde ahí, con dos clics.
+- **Invocaciones:** PG, botón para encontrarlas en la escena y acceso a su ficha.
+- **Historial:** todas las acciones del personaje que siguen en el chat, y la energía gastada y recuperada.
+- **Descansos:** qué cambió en el último descanso corto o largo.
+
+### Vista previa
+- «Qué cuesta y qué hace», en cada acción: coste base, escalado, descuentos, incrementos, coste final, EM restante, usos, objetivos, daño, CD, duración, avisos y motivo de bloqueo.
+- Se puede subir y bajar la energía antes de usarla. La vista previa nunca gasta nada.
+
+### Tamaños
+- En fichas estrechas los botones y la energía pasan a otra línea en vez de partir palabras.
+
 ## 3.38.0 - rendimiento y efectos ligeros
 
 - **Interfaz en combate:** el botón flotante de Sealed Ink solo se redibuja y mide la pantalla cuando cambia algo suyo. Antes lo hacía tras cada cambio de cualquier actor.

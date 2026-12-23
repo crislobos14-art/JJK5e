@@ -1,6 +1,7 @@
 /** Sealed Ink: client-local notification center and encounter HUD.
  * Read confirmed document state. No new combat resolution, socket, or document writes.
  */
+import { liveSections, previewBox } from "./sealed-ink-live.mjs";
 import { invokeSealedActivity, isNativeActivityAvailable } from "./sealed-ink-combat.mjs";
 
 const ID = "jjk5e";
@@ -431,6 +432,7 @@ function drawHUD(body) {
     body.append(el("p","",L("Linked summon: use the original sheet and resolve summoner commands before executing attacks.","Invocación vinculada: utiliza la ficha original y resuelve las órdenes del invocador antes de atacar.")));
     return;
   }
+  try { body.append(liveSections(actor, api(), { summons: false })); } catch (error) { console.warn(ID+" | HUD live sections", error); }
   const tokens = [...(canvas?.scene?.tokens ?? [])].filter(token => {
     const origin = token.flags?.dnd5e?.summon?.origin ?? token.actor?.flags?.dnd5e?.summon?.origin;
     return visible(token.actor,token) && (token.flags?.jjk5e?.summonedBy === actor.uuid || actor.items.some(item => item.uuid === origin));
@@ -471,6 +473,7 @@ function drawHUD(body) {
       star.setAttribute("aria-pressed", String(isFavorite(key)));
       star.setAttribute("aria-label", L("Toggle favorite","Alternar favorito") + " · " + a.name);
       row.append(star,b,el("small","",details.join(" · ")));
+      if (meta && !meta.domain) row.append(previewBox(actor,a,api(),displayAction(meta.kind)));
       rows.append(row);
     }
     if (matches.length > limit) rows.append(button(L("Show more","Mostrar más")+" ("+(matches.length-limit)+")", () => {

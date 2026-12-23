@@ -642,3 +642,8 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - La EM de las estadísticas es el único dato que espera para escribirse. Si el equipo del DJ se cierra, se pierden como mucho 30 segundos de esa cifra. La EM real nunca espera.
 - `lightVisuals` es un ajuste del cliente. Las animaciones que lanza otro cliente se siguen viendo.
 - Las cifras de `bench.mjs` son simuladas en Node. No se presentan como fotogramas por segundo ni como medidas de un servidor.
+
+## 3.39.0 · panel de combate, vista previa e historial
+- La vista previa lee el mismo cálculo que cobra (`activityEnergyProfile`) y la misma comprobación que el botón Usar. No repite fórmulas.
+- El botón Terminar solo aparece en beneficios que el propio personaje se puso con un rasgo suyo. No aparece en estados, Burnout, Reduced Output, Zone, votos ni dominios.
+- El historial de acciones se lee del chat. No se guarda otra copia en el actor.

@@ -472,6 +472,8 @@ Version 3.36 adds a [15-minute test of domain clashes and healing receipts](docs
 Version 3.37 adds hexagons, heights, big tokens and several creatures in a line to pushes and pulls, and stops undone moves from firing the same trap twice.
 
 Version 3.38 adds a light-visuals setting for modest computers and removes most of the screen measuring and some of the writes during combat.
+
+Version 3.39 adds what is running, a preview of the cost and effect of each action, and the history of actions, energy and rests to the combat panel and HUD.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

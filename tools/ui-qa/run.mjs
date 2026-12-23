@@ -18,6 +18,7 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.resolve(here, "../..");
 const args = process.argv.slice(2);
 const shots = args.includes("--shots");
+const pick = args.find((a) => a.startsWith("--case="))?.slice(7);
 const only = args.find((a) => a.startsWith("--only="))?.slice(7)?.split(",");
 const port = 8765 + Math.floor(Math.random() * 200);
 // Foundry serves the module at /modules/jjk5e/; its stylesheets use paths relative to that root.
@@ -51,6 +52,11 @@ for (const c of [{ s: "character", tab: "spells", w: 420 }, { s: "sc", tab: "jjk
   CASES.push({ ...c, h: 860, lang: "en" });
 for (const prefs of ["jjkSiDensity=compact", "jjkSiText=large", "jjkSiContrast=high", "jjkSiDensity=spacious&pref.jjkSiText=large"])
   CASES.push({ s: "character", tab: "spells", w: 560, h: 860, prefs });
+
+// 3.39: the sheet and the panel at every width of the plan and at 100, 125 and 150 % of interface scale, folds open.
+for (const ws of ["combat", "technique"]) for (const w of [360, 480, 600, 768, 1024, 1280, 1920]) for (const zoom of [1, 1.25, 1.5])
+  CASES.push({ s: "sc", tab: "jjk", ws, w, h: 900, zoom, open: true });
+for (const w of [360, 480, 600, 768, 1024, 1280, 1920]) for (const zoom of [1, 1.25, 1.5]) CASES.push({ s: "app", app: "openPanel", args: "combat", w, h: 900, zoom, open: true });
 
 function inspect() {
   const all = [];
@@ -106,6 +112,15 @@ function inspect() {
         const dx = Math.abs((c.left + c.right) / 2 - (r.left + r.right) / 2), dy = Math.abs((c.top + c.bottom) / 2 - (r.top + r.bottom) / 2);
         if ((dx > 3 && c.width < r.width - 8) || dy > 3) out.push({ kind: "off-centre", where: where(b), text: name(b).slice(0, 30), dx: Math.round(dx), dy: Math.round(dy) });
       }
+    }
+  }
+  // A word split across two lines inside a button or a figure: readable to a machine, not to a person.
+  for (const b of nodes.filter((n) => n.matches("button, strong, small, dt, .jjk-workspace-energy span"))) {
+    const walk = document.createTreeWalker(b, 4 /* text nodes */);
+    for (let text = walk.nextNode(); text; text = walk.nextNode()) for (const m of text.data.matchAll(/[\p{L}]{4,}/gu)) {
+      const range = document.createRange(); range.setStart(text, m.index); range.setEnd(text, m.index + m[0].length);
+      const tops = new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top)));
+      if (tops.size > 1) out.push({ kind: "broken-word", where: where(b), text: m[0] });
     }
   }
   // Overlap between interactive controls.
@@ -171,15 +186,16 @@ const report = [];
 const outDir = path.join(here, "out", "shots");
 mkdirSync(outDir, { recursive: true });
 try {
-  for (const c of CASES.filter((c) => !only || only.includes(c.s))) {
-    const page = await browser.newPage({ viewport: { width: Math.max(c.w + 40, 640), height: c.h + 60 } });
-    const q = new globalThis.URLSearchParams({ s: c.s, tab: c.tab, w: c.w, h: c.h, ...(c.ws ? { ws: c.ws } : {}), ...(c.app ? { app: c.app } : {}), ...(c.args ? { args: c.args } : {}), ...(c.lang ? { lang: c.lang } : {}) });
+  for (const c of CASES.filter((c) => (!only || only.includes(c.s)) && (!pick || (pick === "sizes" ? c.open : !c.open)))) {
+    const page = await browser.newPage({ viewport: { width: Math.round((c.open && c.app ? c.w : Math.max(c.w + 40, 640)) * (c.app ? 1 : c.zoom ?? 1)), height: Math.round((c.h + 60) * (c.app ? 1 : c.zoom ?? 1)) } });
+    const q = new globalThis.URLSearchParams({ s: c.s, tab: c.tab, w: c.w, h: c.h, ...(c.ws ? { ws: c.ws } : {}), ...(c.app ? { app: c.app } : {}), ...(c.args ? { args: c.args } : {}), ...(c.lang ? { lang: c.lang } : {}), ...(c.zoom ? { zoom: c.zoom } : {}), ...(c.open ? { open: 1 } : {}) });
     const url = `http://127.0.0.1:${port}/modules/jjk5e/tools/ui-qa/page.html?${q}${c.prefs ? "&pref." + c.prefs : ""}`;
     await page.goto(url);
     await page.waitForFunction(() => window.QA?.ready === true, null, { timeout: 30000 });
+    if (c.open) await page.evaluate(async () => { for (const d of document.querySelectorAll(".jjk-live-fold, .jjk-combat-row:nth-child(-n+3) .jjk-live-preview")) d.open = true; await new Promise((r) => setTimeout(r, 60)); });
     const findings = await page.evaluate(inspect);
     const errors = await page.evaluate(() => window.QA.errors.slice());
-    const label = c.s === "chat" || c.s === "journal" ? `${c.s}-${c.w}` : c.app ? `app-${c.app}${c.args ? "-" + c.args : ""}` : `${c.s}-${c.tab}${c.ws ? "-" + c.ws : ""}-${c.w}${c.prefs ? "-" + c.prefs.replace(/[^a-z0-9]+/gi, "_") : ""}`;
+    const label = (c.open ? `z${c.zoom}-w${c.w}-` : "") + (c.s === "chat" || c.s === "journal" ? `${c.s}-${c.w}` : c.app ? `app-${c.app}${c.args ? "-" + c.args : ""}` : `${c.s}-${c.tab}${c.ws ? "-" + c.ws : ""}-${c.w}${c.prefs ? "-" + c.prefs.replace(/[^a-z0-9]+/gi, "_") : ""}`);
     if (shots) await (c.s === "journal" ? page.screenshot({ path: path.join(outDir, label + ".png"), fullPage: true }) : c.s === "chat" ? page.locator(".chat-sidebar").screenshot({ path: path.join(outDir, label + ".png") }) : c.app ? page.screenshot({ path: path.join(outDir, label + ".png"), fullPage: true }) : page.locator(".application").first().screenshot({ path: path.join(outDir, label + ".png") }));
     const clicks = await clickAll(page);
     report.push({ case: label + (c.lang ? "-" + c.lang : ""), findings, errors, clicks });

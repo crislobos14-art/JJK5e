@@ -127,3 +127,15 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Archivos:** `scripts/jjk5e.js`, `scripts/sealed-ink-events.mjs`, `scripts/jjk-fx.mjs`, `scripts/jjk-combat-ce.mjs`, `scripts/jjk-setup.mjs`, `tools/emulator/bench.mjs`.
 - **Pruebas:** `tests/emulator-3-38.test.mjs`.
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-38.md`: fotogramas, memoria y sockets.
+
+## Etapa 9 · 3.39.0 · Sealed Ink y calidad de vida
+
+- **Estado:** hecha en Node, en el emulador y en Chrome con la página de pruebas de la interfaz.
+- **Añadido:** estado del turno, efectos activos con botón para terminar, invocaciones, vista previa, historiales y resumen de descansos, en el panel y en el Combat HUD.
+- **Tablas de las 81 técnicas:** `tools/ui-qa/technique-tables.mjs` pulsa cada botón y comprueba su actividad, sus textos en español y que no quede una fórmula sin resolver.
+- **Tamaños probados en Chrome:** 360, 480, 600, 768, 1024, 1280 y 1920 px, cada uno al 100, 125 y 150 %. 63 casos, sin hallazgos. La prueba nueva de palabras partidas encontró 72, ya corregidas.
+- **Ya existía y se conserva:** favoritos, recientes, buscador, contadores, reinicio, etiquetas de automatización, atajos de teclado y el puente con BG3 HUD.
+- **Archivos:** `scripts/sealed-ink-live.mjs`, `scripts/sealed-ink-combat.mjs`, `scripts/sealed-ink-events.mjs`, `scripts/jjk5e.js`, `styles/sealed-ink.css`.
+- **Pruebas:** `tests/emulator-3-39.test.mjs` y `node tools/ui-qa/run.mjs --case=sizes`.
+- **Límites:** el historial pierde lo que se borra del chat. La página de pruebas no carga los estilos de Foundry.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-39.md`.
