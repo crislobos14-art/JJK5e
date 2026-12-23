@@ -37,9 +37,13 @@
    "forTechniques": [
     "Dark Claw"
    ],
-   "rev": "d7923035eb",
-   "automationNotes": "The critical range applies to weapon attacks (use it with your Claws). Reroll 1s and 2s on the claw damage by hand.",
-   "automation": "partial"
+   "rev": "0ddd6f8d54",
+   "automationNotes": "Claw damage repeats its 1s and 2s once. The critical range applies to every weapon attack: count it only with your Claws.",
+   "automation": "partial",
+   "rerollLow": {
+    "max": 2,
+    "only": "claws"
+   }
   }
  },
  "folder": "zt8ujvT8aBbmfDqZ",

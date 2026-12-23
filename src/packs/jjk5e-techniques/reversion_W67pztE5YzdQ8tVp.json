@@ -142,8 +142,8 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "8af7ee5b36",
-   "automationNotes": "The activity charges the CE and spends your reaction. Make the failed roll again at the table and use the new result, adding +2 from 3rd level (+3 at 6th, +4 at 11th, +5 at 18th). For a creature within 30 ft, use the second activity (+2 CE)."
+   "rev": "2aa1f75662",
+   "automationNotes": "The activity charges the CE, spends your reaction and repeats the roll: it offers your last attack or save, or the last attack against you, and adds +2 to your own second attempt from 3rd level (+3 at 6th, +4 at 11th, +5 at 18th). For a creature within 30 ft, use the second activity (+2 CE). If the first result was already applied, undo it on its card."
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

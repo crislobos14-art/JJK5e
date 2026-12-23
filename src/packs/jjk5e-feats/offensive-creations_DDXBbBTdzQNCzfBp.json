@@ -251,9 +251,15 @@
    "forTechniques": [
     "Black Box"
    ],
-   "automationNotes": "Dark Press pushes creatures that fail to the end of the line; an impact deals the remaining distance as fall damage (GM).",
-   "automation": "partial",
-   "rev": "324fed0741"
+   "automationNotes": "Dark Press pushes creatures that fail to the end of the line. If a wall stops one, the card offers the GM the remaining distance as fall damage.",
+   "automation": "automated",
+   "rev": "82662e1391",
+   "forcedMove": {
+    "33kVB9IBtSw0Hv1c": {
+     "toEnd": 60,
+     "impact": "fall"
+    }
+   }
   }
  },
  "effects": [

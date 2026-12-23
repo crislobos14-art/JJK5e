@@ -88,7 +88,21 @@
        }
       }
      ]
-    }
+    },
+    "behaviors": [
+     {
+      "_id": "aVGGMqqerb84joKv",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    }
   }
  },
@@ -141,7 +155,7 @@
     "5rKgXD7CCIyON09Q": 2
    },
    "automation": "automated",
-   "rev": "6371b93005"
+   "rev": "52f4d7e64d"
   }
  },
  "folder": "sHDJB680OC5pd1by",

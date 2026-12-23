@@ -341,9 +341,9 @@
      ]
     ]
    },
-   "automationNotes": "Fail by 5+: speed 0 until end of its turn (GM). Fire reduction shows as temp HP soaking the hit.",
+   "automationNotes": "Failing by 5 or more leaves its speed at 0 until the end of its turn, automatically. Fire reduction shows as temp HP soaking the hit.",
    "automation": "partial",
-   "rev": "0e50ab7521",
+   "rev": "2b8a4f1c0a",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {

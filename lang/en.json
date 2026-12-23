@@ -991,6 +991,10 @@
         "Hint": "V.6 says the die «increases by 1 dice». Size: one die size larger each (d10, d12, 2d6…). Count: one more die each (1d10, 2d10, 3d10).",
         "Size": "One die size larger",
         "Count": "One more die"
+      },
+      "forcedMovement": {
+        "Name": "Move creatures that are pushed or pulled",
+        "Hint": "When a technique pushes or pulls a creature, the module moves its token, stops it at walls and offers the GM the crash damage. Turn it off to move them by hand."
       }
     },
     "Feats": {
@@ -3035,7 +3039,9 @@
       "Left": "Volcanoes standing: {n}"
     },
     "Stillbirth": {
-      "Rejected": "Stillbirth Colony: {name} fails the Constitution save (DC {dc}); the body rejects the healing."
+      "Rejected": "Stillbirth Colony: {name} fails the Constitution save (DC {dc}); the body rejects the healing.",
+      "Shutdown": "Body shutting down",
+      "ShutdownHint": "Disadvantage on Constitution saves. No bonus action or reaction until the end of its next turn."
     },
     "Lives": {
       "None": "Eight Lives: no life left (one returns every eight days).",
@@ -3325,6 +3331,41 @@
         "burrow": "Burrow"
       },
       "IgnitionAfter": "The ignition ran its full minute: technique extinguished for 1 minute, no cursed energy regained until the end of its next turn and maximum reduced until a long rest."
+    },
+    "Board": {
+      "Pushed": "{name} is pushed {n} ft.",
+      "Pulled": "{name} is pulled {n} ft.",
+      "NotMoved": "{name} does not move.",
+      "Crash": "Something solid stops it with {n} ft left.",
+      "CrashApply": "Apply the crash: {what}",
+      "CrashRoll": "{name} crashes",
+      "Prone": "prone",
+      "Direction": "Which way does the creature move if it fails?",
+      "Push": "Away from you",
+      "Pull": "Towards you",
+      "NoRoll": "there is no recent roll it can repeat. Repeat the roll by hand if the table agrees.",
+      "WhichRoll": "Choose the roll to repeat.",
+      "Reroll": "Repeat the roll",
+      "Rerolled": "{name} repeats its {kind}: {old} becomes {total}",
+      "UseNew": "Use the new result.",
+      "Correct": "If the first result was already applied, undo it on its card and apply the new one.",
+      "EnhancedSpent": "You have already used Reversion without a reaction as many times as your proficiency bonus this round.",
+      "Terrain": "Difficult terrain",
+      "Kind": {
+        "attack": "attack roll",
+        "save": "saving throw",
+        "damage": "damage roll"
+      },
+      "Outcome": {
+        "attack": {
+          "yes": "It hits {name}.",
+          "no": "It misses {name}."
+        },
+        "save": {
+          "yes": "{name} succeeds on the save.",
+          "no": "{name} fails the save."
+        }
+      }
     }
   }
 }

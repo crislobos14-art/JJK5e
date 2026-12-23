@@ -3,6 +3,9 @@
  * The names of technique activities are in jjk-technique-names-es.mjs. A name missing here is shown in English.
  */
 export const OTHER_ACTIVITY_ES = Object.freeze({
+  "Action (3 CE): difficult terrain within 30 ft": "Acción (3 EM): terreno difícil a 30 pies",
+  "Action (3 CE): wave of earth, 20 ft": "Acción (3 EM): ola de tierra, 20 pies",
+  "After a critical hit: push the creature 30 ft": "Tras un crítico: empujar a la criatura 30 pies",
   "1d8 necrotic to the target of the attack": "1d8 necrótico al objetivo del ataque",
   "About cursed spirits: advantage on the next Religion or Arcana check": "Sobre espíritus malditos: ventaja en la próxima prueba de Religión o Arcanos",
   "Action (1 CE) — rider": "Acción (1 EM): daño adicional",

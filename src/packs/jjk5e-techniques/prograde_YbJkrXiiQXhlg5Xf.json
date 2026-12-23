@@ -183,9 +183,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "6967d1f119",
-   "automationNotes": "Certain Defeat: the first damage the creature takes each round adds (prof)d10 necrotic automatically. Certain Victory: the effect marks the creature; the rerolls rules are applied by the GM."
+   "automation": "automated",
+   "rev": "97b5c25de0",
+   "automationNotes": "Certain Defeat: the first damage the creature takes each round adds (prof)d10 necrotic, it cannot gain advantage and the module does not repeat its rolls. Certain Victory: it cannot gain disadvantage and rolls three d20 when it has advantage. After a failed save without damage, use Certain Defeat damage."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -227,7 +227,9 @@
     "rounds": 10
    },
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "certainVictory": true
+    }
    },
    "_key": "!items.effects!YbJkrXiiQXhlg5Xf.certainVictory01"
   }

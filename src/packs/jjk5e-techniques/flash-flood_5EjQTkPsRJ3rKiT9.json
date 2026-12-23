@@ -203,7 +203,13 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a65a813265"
+   "rev": "75c12bb5c5",
+   "forcedMove": {
+    "MobgRH7arUrSxRwt": {
+     "feet": 80,
+     "onHit": true
+    }
+   }
   }
  },
  "folder": "Ao9OCl7PHP0hxQBD",

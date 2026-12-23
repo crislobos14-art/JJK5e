@@ -35,6 +35,7 @@ import { registerBG3Bridge } from "./jjk5e-bg3-bridge.mjs";
 import { chaosEffect, chaosActivity, chaosImmediateDamage, chaosDuration, amplifiedChaosDuration, MANDALA_CHAOS_ACTIVITY } from "./jjk5e-chaos.mjs";
 import { createDomainLifecycle, domainGeometry } from "./jjk5e-domain-lifecycle.mjs";
 import { saveEdges, activityStatuses } from "./jjk5e-save-edges.mjs";
+import { connectTableRules } from "./jjk5e-table-wiring.mjs";
 import { imbuedToolChanges, ignitedDice, ignitionRanOut, collisionDice, fateRounds, connectedSwarms, mergedSwarm, devourableAbilities, devourRefusal } from "./jjk5e-technique-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
@@ -15826,6 +15827,8 @@ Hooks.once("init", () => {
     range: { min: 0, max: 60, step: 1 } });
   game.settings.register(MODULE_ID, "queueWithoutGM", { name: "JJK5E.Settings.queueWithoutGM.Name",
     hint: "JJK5E.Settings.queueWithoutGM.Hint", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "forcedMovement", { name: "JJK5E.Settings.forcedMovement.Name",
+    hint: "JJK5E.Settings.forcedMovement.Hint", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "transfigAtZero", { name: "JJK5E.Settings.transfigAtZero.Name",
     hint: "JJK5E.Settings.transfigAtZero.Hint", scope: "world", config: true, type: Boolean, default: false,
     onChange: () => { if (TRANSFIG_APP.app?.rendered) renderSoon(TRANSFIG_APP.app); } });
@@ -24251,6 +24254,12 @@ Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
       return actor.update(held,{jjk5eHealingAccepted:true});
     }
     await chat(actor, `<p><i class="fas fa-bug"></i> ${t("Stillbirth.Rejected", { name: esc(actor.name), dc })}</p>`);
+    // «fails this saving throw by 5 or more»: disadvantage on Constitution saves, and no bonus action or reaction until the end of its next turn.
+    if (!(dc - total >= 5) || actor.effects.some((e) => e.flags?.[MODULE_ID]?.shutdown)) return;
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: t("Stillbirth.Shutdown"), img: effect.img, origin: effect.origin, duration: { rounds: 1 }, description: `<p>${t("Stillbirth.ShutdownHint")}</p>`,
+      changes: [{ key: "flags.midi-qol.disadvantage.ability.save.con", mode: 5, value: "1", priority: 20 }], flags: { [MODULE_ID]: { shutdown: true }, dae: { specialDuration: ["turnEnd"] } } })]);
+    await globalThis.MidiQOL?.setReactionUsed?.(actor);
+    await globalThis.MidiQOL?.setBonusActionUsed?.(actor);
   })().catch((err) => reportError("stillbirth colony", err));
   return false;
 });
@@ -27037,3 +27046,6 @@ Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => {
     for (const d of damages) if (d.type === "healing") d.value = 0;
   } catch (err) { reportError("reverse scale", err); }
 });
+
+// 3.29: pushes, pulls, rerolls and difficult terrain (scripts/jjk5e-table-wiring.mjs).
+connectTableRules({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, baseName, liveWard, tokenDistance, tokenCenter, actorToken, squareFeet, docClass });

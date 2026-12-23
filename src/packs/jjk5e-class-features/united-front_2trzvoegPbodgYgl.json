@@ -178,9 +178,15 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "3af727bb83",
+   "rev": "2c265ac651",
    "automation": "automated",
-   "automationNotes": "One option once per turn, after an attack, with the companion within 5 ft of you or the target. The movement is done on the map."
+   "automationNotes": "One option once per turn, after an attack, with the companion within 5 ft of you or the target. The movement is done on the map.",
+   "forcedMove": {
+    "MumDhe0oyfjknxBO": {
+     "feet": 15,
+     "choose": true
+    }
+   }
   }
  },
  "effects": [

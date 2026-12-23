@@ -120,14 +120,15 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "ueJph2JGyPKrbpjB": 3
+    "ueJph2JGyPKrbpjB": 3,
+    "lzbo6ZrJFbpS0kof": 1
    },
    "technique": "Retrograde",
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "46b4f60a3c",
-   "automationNotes": "The activity charges the CE. Up to your proficiency bonus times per round, Reversion does not use your reaction; the table tracks the count. With +3 CE the second attempt is rolled with advantage."
+   "rev": "64f3124eb8",
+   "automationNotes": "Reversion without a reaction costs its 1 CE, repeats the roll and stops at your proficiency bonus each round. For advantage, use Reroll with advantage (+3 CE) first: it applies to your next Reversion. If the first result was already applied, undo it on its card."
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

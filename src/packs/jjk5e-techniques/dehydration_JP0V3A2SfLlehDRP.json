@@ -194,9 +194,9 @@
     "FbMipC8WWqQSgfdW": 2,
     "xAteEEccbxv1k3ub": 1
    },
-   "automationNotes": "Fail by 5+: gain 1 exhaustion level (GM). No effect on creatures without water.",
-   "automation": "partial",
-   "rev": "ecfdbcf44b",
+   "automationNotes": "Failing by 5 or more adds 1 level of exhaustion, automatically. No effect on creatures without water.",
+   "automation": "automated",
+   "rev": "b00650dc93",
    "failBy": {
     "xAteEEccbxv1k3ub": [
      {

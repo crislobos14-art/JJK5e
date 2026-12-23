@@ -218,13 +218,18 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "8e2f1a3914",
+   "rev": "1af49a2a09",
    "activityComponents": {
     "CdEOvhfEdsw1Axiq": {
      "properties": [
       "material"
      ],
      "material": "Held instrument with proficiency"
+    }
+   },
+   "forcedMove": {
+    "4rqeXMwiiEKlho4p": {
+     "feet": 10
     }
    }
   }

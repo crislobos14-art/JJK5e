@@ -84,7 +84,21 @@
     "damage": {
      "onSave": "none",
      "parts": []
-    }
+    },
+    "behaviors": [
+     {
+      "_id": "xgQ2DsGFhSXB3roR",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    }
   }
  },
@@ -102,7 +116,7 @@
    ],
    "automationNotes": "+1 CE: Cleave as a 30-ft cone vs objects/structures (critical); creatures DEX or prone.",
    "automation": "automated",
-   "rev": "fed1044c77",
+   "rev": "b230c6ee51",
    "ceCosts": {
     "57bREGK9GUPPD9x7": 1
    }

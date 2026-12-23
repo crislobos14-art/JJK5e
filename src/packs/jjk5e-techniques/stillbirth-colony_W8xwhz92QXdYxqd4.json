@@ -103,8 +103,8 @@
     ]
    },
    "automation": "partial",
-   "rev": "a399a4875a",
-   "automationNotes": "Automated: affected creatures save before any healing or temporary hit points applied through the damage/healing workflow; a failure wastes it. Failing by 5 or more (disadvantage on CON saves, no bonus action or reaction) is applied by the GM. Healing written straight to the sheet bypasses the check."
+   "rev": "17d850904e",
+   "automationNotes": "Automated: affected creatures save before any healing or temporary hit points applied through the damage/healing workflow; a failure wastes it. Failing by 5 or more also gives disadvantage on CON saves and spends its bonus action and reaction. Healing written straight to the sheet bypasses the check."
   }
  },
  "folder": "sHDJB680OC5pd1by",

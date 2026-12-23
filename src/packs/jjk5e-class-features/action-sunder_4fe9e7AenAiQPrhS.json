@@ -72,7 +72,8 @@
   "jjk5e": {
    "optAction": "sunder",
    "automation": "partial",
-   "rev": "dd9b89d136"
+   "rev": "15f14adb94",
+   "automationNotes": "Make a melee attack and use this instead of one of your attacks. The table applies the damage to the object, its hardness, the broken condition and the opportunity attack."
   }
  },
  "_key": "!items!4fe9e7AenAiQPrhS"

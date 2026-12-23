@@ -327,7 +327,21 @@
      "units": "inst",
      "override": true
     },
-    "effects": []
+    "effects": [],
+    "behaviors": [
+     {
+      "_id": "UU9cgMso5VCWnCPL",
+      "type": "difficultTerrain",
+      "name": "Difficult terrain",
+      "config": {
+       "types": []
+      },
+      "level": {
+       "min": null,
+       "max": null
+      }
+     }
+    ]
    }
   },
   "uses": {
@@ -392,7 +406,7 @@
    },
    "automationNotes": "Each option is its own activity and costs 6 CE. Explosive: prime the ground, then detonate it as an action on your next turn (the detonation needs the primed ground and spends it). Spikey damage (2d4 per 5 ft walked) is rolled with its activity.",
    "automation": "automated",
-   "rev": "fb0138b325",
+   "rev": "b7e52fb179",
    "needsEffect": {
     "names": [
      "Primed ground (Explosive)"

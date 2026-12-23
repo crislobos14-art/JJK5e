@@ -237,7 +237,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6569871139",
+   "rev": "d62d61b0b0",
    "needsEffect": {
     "names": [
      "Centipede Shroud"
@@ -245,6 +245,12 @@
     "activities": [
      "SecondCentipede1"
     ]
+   },
+   "forcedMove": {
+    "YKBdysIvig4y4aKL": {
+     "feet": 30,
+     "choose": true
+    }
    }
   }
  },

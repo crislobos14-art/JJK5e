@@ -309,13 +309,25 @@
     "0XCLedJf9yzGwtvr": 1,
     "5B8fy04xt5snjVur": 1
    },
-   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The GM resolves placement, pulling and moving creatures, repeat saves for creatures starting inside, and the maximum-damage and restraint result from level 11.",
+   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The table resolves moving the sphere with its creatures, saves for creatures that start inside, and the maximum damage and restraint result from level 11.",
    "automation": "partial",
-   "rev": "52d46ac68f",
+   "rev": "7e6612ad3e",
    "lapseBlue": {
     "cast": "0XCLedJf9yzGwtvr",
     "maximum": "5B8fy04xt5snjVur",
     "move": "7ViH07o10Fb0QsyT"
+   },
+   "forcedMove": {
+    "0XCLedJf9yzGwtvr": {
+     "feet": 500,
+     "pull": true,
+     "origin": "template"
+    },
+    "5B8fy04xt5snjVur": {
+     "feet": 500,
+     "pull": true,
+     "origin": "template"
+    }
    }
   }
  },

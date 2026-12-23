@@ -140,7 +140,14 @@
     "Star Rage"
    ],
    "automation": "automated",
-   "rev": "a420939172"
+   "rev": "1474b2d369",
+   "forcedMove": {
+    "OXYLIUIDnZkcZyQg": {
+     "feet": 50,
+     "success": 25,
+     "pull": true
+    }
+   }
   }
  },
  "folder": "8WZAgQOeGTbPipxv",

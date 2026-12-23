@@ -1,4 +1,33 @@
 # Changelog
+## 3.29.0 - Empujones, repetición de tiradas y terreno difícil
+
+### Empujar y atraer
+- Cuando una técnica empuja o atrae a una criatura, el módulo mueve su token. Tiene en cuenta la EM gastada, el nivel y la mitad de distancia si supera la salvación.
+- El movimiento se detiene en los muros, en el borde de la escena y antes de un espacio ocupado. Si choca, la tarjeta ofrece al DJ un botón con el daño del choque y derribado.
+- Lo usan 26 actividades: Reversal Red, Lapse Blue, Offensive Infinity, Dark Vortex, Blast Away, Wind Scythe, Flash Flood, Sound Blast, Gnarled Fist y otras. Hundred Leg Catastrophe y United Front preguntan si empujan o atraen.
+- **Ground Control** suma sus opciones de terreno difícil y ola de tierra. **Massive Push** suma su empuje.
+- El ajuste «Mover a las criaturas empujadas o atraídas» lo desactiva.
+
+### Repetir tiradas
+- **Reversion** y **Caesura** ofrecen las últimas tiradas que pueden repetir y tiran de nuevo. Reversion suma su bonificador. El DJ recibe en privado si el nuevo resultado impacta o supera la salvación.
+- **Enhanced Reversion** cobra su 1 EM y se detiene en tu bonificador de competencia por ronda. «Repetir con ventaja» se aplica a la próxima Reversion.
+- **Prograde:** Certain Defeat impide ganar ventaja y repetir tiradas. Certain Victory quita la desventaja y tira tres d20 con ventaja.
+- **One In A Billion**, **Cutting Edge** y **Pyrokinesis** repiten solos los dados bajos de daño.
+
+### Terreno difícil
+- Collapse, Erupting Volcanoes, Storm Creation, Mass Disintegration, Spiderweb, Typhoon y otras áreas quedan marcadas como terreno difícil en el mapa. También cuatro dominios.
+
+### Fallar por 5 o más
+- **Stillbirth Colony** aplica el colapso del cuerpo. Heat Extinguishment y Dehydration ya lo hacían: su nota decía por error que era tarea del DJ.
+
+### Notas
+- Electric Energy, Lightning Body, Divine Dogs, Sunder y Coup de Grace explican qué hace el módulo y qué queda a la mesa.
+
+### Al actualizar
+- Actualiza los objetos de los personajes con el botón del chat.
+
+### Pendiente de comprobar en Foundry
+- Todo se probó en el emulador. La guía está en `docs/testing/prueba-en-vivo-3-29.md`.
 ## 3.28.0 - Técnicas sin cálculos a mano y tokens propios
 
 ### Técnicas que se hacían a mano

@@ -991,6 +991,10 @@
         "Hint": "V.6 dice que el dado «aumenta 1 dado». Tamaño: un tamaño de dado más cada una (d10, d12, 2d6…). Cantidad: un dado más cada una (1d10, 2d10, 3d10).",
         "Size": "Un tamaño de dado más",
         "Count": "Un dado más"
+      },
+      "forcedMovement": {
+        "Name": "Mover a las criaturas empujadas o atraídas",
+        "Hint": "Cuando una técnica empuja o atrae a una criatura, el módulo mueve su token, lo detiene en los muros y ofrece al DJ el daño del choque. Desactívalo para moverlas a mano."
       }
     },
     "Feats": {
@@ -3035,7 +3039,9 @@
       "Left": "Volcanes en pie: {n}"
     },
     "Stillbirth": {
-      "Rejected": "Colonia mortinata: {name} falla la salvación de Constitución (CD {dc}); el cuerpo rechaza la curación."
+      "Rejected": "Colonia mortinata: {name} falla la salvación de Constitución (CD {dc}); el cuerpo rechaza la curación.",
+      "Shutdown": "Cuerpo en colapso",
+      "ShutdownHint": "Desventaja en salvaciones de Constitución. Sin acción adicional ni reacción hasta el final de su próximo turno."
     },
     "Lives": {
       "None": "Ocho vidas: no quedan vidas (vuelve una cada ocho días).",
@@ -3325,6 +3331,41 @@
         "burrow": "Excavar"
       },
       "IgnitionAfter": "La ignición duró el minuto completo: técnica extinguida durante 1 minuto, sin recuperar energía maldita hasta el final de su próximo turno y máximo reducido hasta un descanso largo."
+    },
+    "Board": {
+      "Pushed": "{name} se aleja {n} pies.",
+      "Pulled": "{name} se acerca {n} pies.",
+      "NotMoved": "{name} no se mueve.",
+      "Crash": "Algo sólido lo detiene con {n} pies restantes.",
+      "CrashApply": "Aplicar el choque: {what}",
+      "CrashRoll": "{name} choca",
+      "Prone": "derribado",
+      "Direction": "¿Hacia dónde se mueve la criatura si falla?",
+      "Push": "Lejos de ti",
+      "Pull": "Hacia ti",
+      "NoRoll": "no hay ninguna tirada reciente que pueda repetir. Repite la tirada a mano si la mesa está de acuerdo.",
+      "WhichRoll": "Elige la tirada que se repite.",
+      "Reroll": "Repetir la tirada",
+      "Rerolled": "{name} repite su {kind}: {old} pasa a {total}",
+      "UseNew": "Usa el nuevo resultado.",
+      "Correct": "Si el primer resultado ya se aplicó, deshazlo en su tarjeta y aplica el nuevo.",
+      "EnhancedSpent": "Ya usaste Reversion sin reacción tantas veces como tu bonificador de competencia en esta ronda.",
+      "Terrain": "Terreno difícil",
+      "Kind": {
+        "attack": "tirada de ataque",
+        "save": "tirada de salvación",
+        "damage": "tirada de daño"
+      },
+      "Outcome": {
+        "attack": {
+          "yes": "Impacta a {name}.",
+          "no": "Falla contra {name}."
+        },
+        "save": {
+          "yes": "{name} supera la salvación.",
+          "no": "{name} falla la salvación."
+        }
+      }
     }
   }
 }

@@ -224,12 +224,21 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "71d64f2c65",
+   "rev": "479a9d5c12",
    "ceModCaps": {
     "080Ss5xCYIYFDac7": 1,
     "hmDEOeOosWC6PZ1p": 1
    },
-   "automationNotes": "Both attacks spend at most your chosen CE modifier before discounts. Repel deals 2d8 per CE. Crush deals 3d8 per CE and applies restrained on failure. The GM resolves forced movement, solid surfaces and Maximum Output riders."
+   "automationNotes": "Both attacks spend at most your chosen CE modifier before discounts. Repel deals 2d8 per CE and pushes 10 ft. Crush deals 3d8 per CE, pushes up to 10 ft (5 ft on a success) and applies restrained on failure. The table checks that there is a wall behind the target and resolves the Maximum Output riders.",
+   "forcedMove": {
+    "080Ss5xCYIYFDac7": {
+     "feet": 10
+    },
+    "hmDEOeOosWC6PZ1p": {
+     "feet": 10,
+     "success": 5
+    }
+   }
   }
  },
  "effects": [
