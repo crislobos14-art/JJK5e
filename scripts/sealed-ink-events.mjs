@@ -274,9 +274,15 @@ function updateTurn() {
   if (key && key !== turnKey && visible(c.actor,c.token) && (game.user.isGM || !c.hidden)) record("turn","info",c.actor);
   turnKey = key;
 }
+let dockState = "";
 function updateDock() {
   if (!dock) return;
   const count = history.filter(n=>unread.has(n.id)&&(!n.actor||visible(n.actor))).length;
+  const off = !settings("sealedEventCenter") && !settings("sealedCombatHUD");
+  // Redraw and measure only when something on the button changed: this runs after every change of an actor.
+  const now = [count, !!panel, off, L("en","es")].join("|");
+  if (now === dockState) return;
+  dockState = now;
   const icon = el("i","fa-solid fa-yin-yang"); icon.setAttribute("aria-hidden","true");
   const badge = el("span","jjk-sealed-dock-badge",count > 99 ? "99+" : String(count));
   badge.hidden = !count;
@@ -284,8 +290,8 @@ function updateDock() {
   dock.setAttribute("aria-label", L("JJK controls","Controles JJK") + (count ? " · " + count + " " + L("unread","sin leer") : ""));
   dock.setAttribute("aria-expanded", String(!!panel));
   dock.classList.toggle("has-unread", count > 0);
-  dock.hidden = !settings("sealedEventCenter") && !settings("sealedCombatHUD");
-  place();
+  dock.hidden = off;
+  placeSoon();
 }
 function bar(title,value,max,energy=false) {
   const wrap = el("div","jjk-sealed-hud-meter");
@@ -655,7 +661,9 @@ Hooks.once("ready",() => {
   let turnFrame=0;
   const turnChanged=()=>{ if(turnFrame) return; turnFrame=window.requestAnimationFrame(()=>{ turnFrame=0;
     updateTurn();updateDock();if(panel&&["hud","gm"].includes(activeTab))drawPanel(true); }); };
-  for(const h of ["updateCombat","combatStart","combatTurn","deleteCombat","controlToken","updateToken","canvasReady","createCombatant","updateCombatant","deleteCombatant"]) Hooks.on(h,turnChanged);
+  for(const h of ["updateCombat","combatStart","combatTurn","deleteCombat","controlToken","canvasReady","createCombatant","updateCombatant","deleteCombatant"]) Hooks.on(h,turnChanged);
+  // Moving a token changes nothing the dock or the HUD shows.
+  Hooks.on("updateToken",(_token,changes)=>{ if(Object.keys(changes??{}).some(key=>!["_id","x","y","elevation","rotation","sort","_movementHistory"].includes(key))) turnChanged(); });
   if (game.user.isGM) {
     // Midi-QOL is optional; DAE is only missing when Midi-QOL is on.
     const missing=game.modules.get("midi-qol")?.active&&!game.modules.get("dae")?.active?["dae"]:[];

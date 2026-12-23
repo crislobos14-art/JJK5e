@@ -1021,6 +1021,10 @@
       "infinityRoll": {
         "Name": "Roll Infinity automatically",
         "Hint": "With Midi-QOL, an active Infinity rolls its d6 against each attack that hits and each saving throw, and removes its bearer from what it stops."
+      },
+      "lightVisuals": {
+        "Name": "Light visuals on this computer",
+        "Hint": "For modest computers: no looping domain floors, camera shake or layered animations started from here, and no moving interface. Rules, sounds and what the others see do not change."
       }
     },
     "Feats": {

@@ -470,6 +470,8 @@ Version 3.35 adds a [15-minute test of feats that use your weapon or turn themse
 Version 3.36 adds a [15-minute test of domain clashes and healing receipts](docs/testing/prueba-en-vivo-3-36.md).
 
 Version 3.37 adds hexagons, heights, big tokens and several creatures in a line to pushes and pulls, and stops undone moves from firing the same trap twice.
+
+Version 3.38 adds a light-visuals setting for modest computers and removes most of the screen measuring and some of the writes during combat.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

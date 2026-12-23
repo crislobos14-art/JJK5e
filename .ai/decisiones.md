@@ -637,3 +637,8 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - En hexágonos el empuje sigue la recta y ajusta la casilla final. En cuadrícula cuadrada se mantienen las ocho direcciones de la 3.29.
 - La altura de un token es la elevación más su profundidad, o su tamaño si no tiene profundidad. Dos tokens chocan solo si esas alturas se cruzan.
 - `bypass` de Monk's Active Tile Triggers se usa solo al deshacer un movimiento. Nunca en un movimiento nuevo: caer en una trampa por un empuje es una consecuencia válida.
+
+## 3.38.0 · rendimiento y efectos ligeros
+- La EM de las estadísticas es el único dato que espera para escribirse. Si el equipo del DJ se cierra, se pierden como mucho 30 segundos de esa cifra. La EM real nunca espera.
+- `lightVisuals` es un ajuste del cliente. Las animaciones que lanza otro cliente se siguen viendo.
+- Las cifras de `bench.mjs` son simuladas en Node. No se presentan como fotogramas por segundo ni como medidas de un servidor.

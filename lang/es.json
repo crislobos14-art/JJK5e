@@ -1021,6 +1021,10 @@
       "infinityRoll": {
         "Name": "Tirar Infinity automáticamente",
         "Hint": "Con Midi-QOL, una Infinity activa tira su d6 contra cada ataque que impacta y cada salvación, y quita a quien la lleva de lo que detiene."
+      },
+      "lightVisuals": {
+        "Name": "Efectos ligeros en este equipo",
+        "Hint": "Para equipos modestos: sin suelos de dominio en bucle, temblor de cámara ni animaciones por capas lanzadas desde aquí, y sin interfaz en movimiento. Las reglas, los sonidos y lo que ven los demás no cambian."
       }
     },
     "Feats": {

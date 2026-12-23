@@ -117,6 +117,10 @@ Informa de:
 
 Escribe `tools/emulator/out/audit.md` y `audit.json`.
 
+## Rendimiento (`bench.mjs`)
+
+`node --experimental-vm-modules --no-warnings tools/emulator/bench.mjs [--json] [--writes]` mide en Node el tiempo del módulo, sus escrituras y sus lecturas de tamaño. Sirve para comparar dos versiones en el mismo equipo (copia el archivo en la otra). No mide el lienzo, la red ni los fotogramas por segundo.
+
 ## Técnicas enteras (`kits.mjs`)
 
 `node tools/emulator/kits.mjs` juega cada técnica innata con todos sus rasgos dentro de un combate: uno por turno, dos vueltas, 12 rondas más, fin del combate y descanso largo.

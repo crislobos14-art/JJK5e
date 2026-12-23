@@ -104,3 +104,26 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Archivos:** `scripts/jjk5e-table-rules.mjs`, `scripts/jjk5e-table-wiring.mjs`, `scripts/jjk5e.js`, `scripts/jjk-technique-trackers.mjs`.
 - **Pruebas:** `tests/emulator-3-37.test.mjs` y `tests/table-rules-3-29.test.mjs`.
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-37.md`: puertas, niveles nativos de Foundry 14 y los módulos en ejecución.
+
+## Etapa 8 · 3.38.0 · Rendimiento
+
+- **Estado:** hecha con medidas simuladas en Node. No hay medidas en Foundry real.
+- **Escenario:** diez rondas, una técnica por personaje y turno, en el mismo equipo y con el mismo guion. 3.30.0 frente a 3.38.0, mediana de tres ejecuciones.
+
+| Escenario | Usar una técnica (ms) | Pasar turno (ms) | Diez rondas (ms) | Lecturas de tamaño de la pantalla | Escrituras de actor |
+|---|---:|---:|---:|---:|---:|
+| 1 personaje y 1 enemigo | 10.0 → 7.0 | 0.47 → 0.50 | 150 → 112 | 340 → 5 | 31 → 32 |
+| 6 personajes y 6 enemigos | 9.3 → 7.0 | 0.44 → 0.41 | 590 → 478 | 1415 → 5 | 155 → 160 |
+| 20 tokens | 8.5 → 7.2 | 0.30 → 0.38 | 569 → 503 | 1410 → 5 | 155 → 160 |
+| 40 tokens | 8.4 → 7.4 | 0.29 → 0.36 | 632 → 613 | 1430 → 5 | 155 → 160 |
+| 60 tokens | 8.3 → 7.2 | 0.33 → 0.44 | 697 → 729 | 1460 → 5 | 155 → 160 |
+| 60 tokens y 400 actores más en el mundo | 8.3 → 7.1 | 0.45 → 0.55 | 820 → 838 | 1495 → 5 | 155 → 160 |
+
+- **Qué se midió además:** arranque, creación de personajes y dibujo de las tablas de técnica (486 paneles y ventanas en alrededor de un segundo), sin diferencias mayores que el ruido.
+- **Lo que mejora:** usar una técnica tarda entre un 12 y un 30 % menos, y casi desaparecen las lecturas de tamaño, que en un navegador obligan a recalcular la página.
+- **Lo que no mejora:** pasar turno cuesta hasta 0,11 ms más por las comprobaciones añadidas desde la 3.31.0. Con 60 tokens, el total de diez rondas queda igual o hasta un 5 % peor.
+- **Escrituras:** la 3.32.0 añadió una escritura por uso para poder deshacer. La 3.38.0 quita otra, así que el total vuelve a ser casi el de la 3.30.0.
+- **Memoria:** el emulador no da una cifra fiable. Las colecciones que crecían por ataque tienen ahora un límite.
+- **Archivos:** `scripts/jjk5e.js`, `scripts/sealed-ink-events.mjs`, `scripts/jjk-fx.mjs`, `scripts/jjk-combat-ce.mjs`, `scripts/jjk-setup.mjs`, `tools/emulator/bench.mjs`.
+- **Pruebas:** `tests/emulator-3-38.test.mjs`.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-38.md`: fotogramas, memoria y sockets.

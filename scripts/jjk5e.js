@@ -4360,8 +4360,25 @@ async function bumpStat(actor, key, n = 1, extra = {}) {
   stats[key] = Math.round(((Number(stats[key]) || 0) + n) * 1000) / 1000;
   await actor.setFlag(MODULE_ID, "sessionStats", stats);
 }
-function openSessionStats() {
+/**
+ * The CE of the statistics is written in one go (30 s, the end of the combat or opening the table), not once per use:
+ * every write of an actor travels to all the clients and redraws its sheets. Only this figure waits; CE itself never does.
+ */
+const SPENT_CE = new Map();
+let spentTimer = null;
+function countSpentCE(actor, n) {
+  SPENT_CE.set(actor, (SPENT_CE.get(actor) ?? 0) + n);
+  spentTimer ??= setTimeout(() => { flushSpentCE().catch((err) => reportError("session stats", err)); }, 30000);
+}
+async function flushSpentCE() {
+  clearTimeout(spentTimer); spentTimer = null;
+  const rows = [...SPENT_CE]; SPENT_CE.clear();
+  for (const [actor, n] of rows) if (actor.isToken || game.actors?.get?.(actor.id)) await bumpStat(actor, "ce", n);
+}
+Hooks.on("deleteCombat", () => { flushSpentCE().catch((err) => reportError("session stats", err)); });
+async function openSessionStats() {
   if (!game.user.isGM) return ui.notifications.warn(t("Notify.GMOnly"));
+  await flushSpentCE();
   const rows = [...(game.actors ?? [])].map((a) => [a, a.getFlag(MODULE_ID, "sessionStats")]).filter(([, st]) => st)
     .sort((x, y) => (y[1].ce || 0) - (x[1].ce || 0));
   const body = rows.length ? `<table class="jjk-refinement-log"><thead><tr><th>${t("Stats.Actor")}</th><th>${t("Stats.CE")}</th><th>${t("Stats.BF")}</th><th>${t("Stats.Domains")}</th><th>${t("Stats.Clashes")}</th></tr></thead><tbody>`
@@ -9138,7 +9155,7 @@ Hooks.once("ready", async () => {
     if (!isActiveGM() || options?.jjk5eSpentBefore === undefined) return;
     const actor = item.parent;
     const delta = options.jjk5eSpentBefore - poolValue(item);
-    if (actor?.documentName === "Actor" && delta > 0) bumpStat(actor, "ce", delta).catch((err) => reportError("session stats", err));
+    if (actor?.documentName === "Actor" && delta > 0) countSpentCE(actor, delta);
     if (actor?.documentName !== "Actor" || !(Number(actor.getFlag(MODULE_ID, "reducedOutput")) > 0)) return;
     if (delta > 0) actor.setFlag(MODULE_ID, "lastCESpendTime", Number(game.time?.worldTime) || 0);
   });
@@ -26662,6 +26679,7 @@ async function destructiveForce(workflow) {
   if (!workflow.hitTargets?.size || !workflow.attackRoll || destructiveDone.has(workflow.id)) return;
   const item = workflow.item ?? workflow.activity?.item;
   if (!isStrengthWeaponAttack({ itemType: item?.type, attackType: workflow.activity?.attack?.type?.classification, ability: workflow.activity?.ability })) return;
+  if (destructiveDone.size > 200) destructiveDone.clear();
   destructiveDone.add(workflow.id);
   const total = Number(workflow.attackTotal ?? workflow.attackRoll?.total);
   const half = destructiveForceDamage(workflow.damageTotal ?? workflow.damageRoll?.total);

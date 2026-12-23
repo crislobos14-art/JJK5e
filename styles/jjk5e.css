@@ -1002,3 +1002,8 @@ table.jjk-fit tr { box-sizing: border-box; }
 .application:is(.jjk5e-ui, .jjk-sealed-sheet, .jjk-sealed-surface):not(.minimized, .minimizing, .maximizing) { max-width: 100vw; max-height: 100vh; }
 .jjk5e-ui.application .window-content :is(p, .hint, .notes):not(table *) { max-inline-size: 80ch; }
 .jjk5e-ui.jjk5e-dialog .window-content { max-height: calc(100vh - 60px); }
+
+/* 3.38: "Light visuals on this computer". Same result as the reduced-motion preference, chosen in the module's settings. */
+body.jjk-light-visuals :is(.jjk5e-ui, .jjk5e-ui *, .jjk-sealed-event-dock, .jjk-sealed-event-panel, .jjk-sealed-event-panel *, .jjk-sealed-event-toast, .jjk-ct-bar, .jjk-ct-bar *) {
+  transition: none !important; animation: none !important; backdrop-filter: none !important;
+}

@@ -1,4 +1,12 @@
 # Changelog
+## 3.38.0 - rendimiento y efectos ligeros
+
+- **Interfaz en combate:** el botón flotante de Sealed Ink solo se redibuja y mide la pantalla cuando cambia algo suyo. Antes lo hacía tras cada cambio de cualquier actor.
+- **Mover tokens** ya no redibuja el panel de Sealed Ink.
+- **Estadísticas de sesión:** la EM gastada se escribe al terminar el combate, al abrir la tabla o cada 30 segundos. Antes, una vez por uso.
+- **Efectos ligeros en este equipo:** ajuste nuevo por cliente. Quita los bucles, el temblor de cámara y las animaciones por capas. No cambia reglas, sonidos ni lo que ven los demás.
+- **Medidas repetibles:** `tools/emulator/bench.mjs` compara dos versiones del módulo.
+
 ## 3.37.0 - movimiento forzado y módulos de movimiento
 
 - **Empujar y atraer:** la criatura cae en el centro de un hexágono, choca solo con criaturas a su altura y, si es grande, se detiene por el borde del token y no por el centro.

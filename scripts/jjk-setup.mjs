@@ -18,7 +18,7 @@ export const FEATURE_GROUPS = [
   ["combat", "fas fa-hand-fist", ["blackFlash", "blackFlashDamage", "zoneAdvantage", "zoneRefresh", "summonBlackFlash", "modifierReminders", "autoSelfEffects", "autoTokenBar", "turnSummary",
     "autoExpire", "enableSummoning", "nativeOverTime", "nativeMidiFlags", "damageReactions", "transfiguredCreatures", "transfigOffer", "transfigAtZero", "queueWithoutGM", "techniqueAreaCleanup"]],
   ["domain", "fas fa-dharmachakra", ["domainTracking", "domainSureHit", "domainCrossings", "domainPreview", "domainZones", "domainZoneVisibility", "domainFloorFX", "domainBackdrops", "fxDomains"]],
-  ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "tmfxAuras",
+  ["fx", "fas fa-wand-sparkles", ["animations", "techniqueFX", "jjkAnimationsFirst", "animFamilyTint", "sfxEnabled", "sfxVolume", "screenShake", "lightVisuals", "tmfxAuras",
     "diceColors"]],
   ["build", "fas fa-user-plus", ["dataLanguage", "checkPrereqs", "strictPrereqs", "asiFeatPicker", "levelUpButton", "pointBuyBudget",
     "pointBuyMin", "pointBuyMax", "pointBuyDoubleFrom"]],
