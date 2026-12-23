@@ -1,4 +1,14 @@
 # Changelog
+## 3.36.0 - Dominios probados de principio a fin y recibo de RCT
+
+### Dominios
+- En un combate que no está vinculado a una escena, el choque de dominios ahora avanza: el perdedor encoge 15 pies por ronda y cae cuando toca. Antes se quedaba abierto hasta agotar su minuto.
+- **0.2 Second Expansion** termina con el turno de quien la usa también sin DAE.
+- Si quien mantiene un dominio cae inconsciente o muere, el DJ recibe un botón para cerrarlo. El manual no dice si termina, así que el módulo no decide.
+
+### RCT
+- Cada curación dice quién curó, a quién, cuántos puntos de golpe, cuánta EM costó y cuánto queda en la reserva. Vale para curarte y para curar por toque.
+
 ## 3.35.0 - Dotes con regla clara
 
 ### Ataques con tu arma

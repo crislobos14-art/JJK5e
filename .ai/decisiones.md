@@ -627,3 +627,8 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - `whileEffect`, `whileCentipede` y `requiresDuel` son pasivos que el módulo enciende y apaga. En un personaje existente hacen falta los objetos actualizados.
 - `drainCE` y las penalizaciones de Judgeman las aplica el DJ activo, que comprueba el efecto de quien las pide.
 - Siguen a mano las dotes que piden elegir otra dote, crear objetos en semanas de trabajo o decidir en la narración.
+
+## 3.36.0 · Dominios probados de principio a fin y recibo de RCT
+- Un combate sin escena hace avanzar los choques de sus combatientes en cualquier escena; con escena, solo los de esa escena, como antes.
+- El recibo de RCT lee los puntos de golpe antes y después, así que muestra lo que se curó de verdad y no lo tirado.
+- Muerte o inconsciencia del usuario de un dominio: ambiguo en V.6. Botón para el DJ, nunca cierre automático.

@@ -6576,9 +6576,27 @@ async function finishRCTHealth(actor,activity,usage) {
   if (!Number.isSafeInteger(units) || units<1 || units>Math.max(1,ceMod(actor))) return;
   await queueCE(actor, async () => {
     if (!actor.isOwner || !rctNativeOwner(activity,actor)) return;
+    const before = Number(actor.system?.attributes?.hp?.value) || 0;
     await restoreRCTHP(actor,activity.item,rctHealPerCE(actor)*units);
+    await rctReceipt(actor, actor, (Number(actor.system?.attributes?.hp?.value) || 0) - before, activity, usage);
   });
 }
+/** Who healed whom, how much, what it cost and what is left in which pool. */
+async function rctReceipt(healer, target, hp, activity, usage) {
+  if (!(hp > 0)) return;
+  const pool = rctPoolOf(healer), cost = usage ? activityEnergyProfile(healer, activity, usage) : activity;
+  return chat(healer, `<p>${esc(t("RCT.Receipt", { healer: healer.name, target: target.uuid === healer.uuid ? t("RCT.Self") : target.name, hp, cost: cost?.cost ?? 0,
+    unit: t(cost?.energy === "reverseCE" ? "RCT.UnitReverse" : "RCT.UnitCE"), source: baseName(pool) || "RCT", left: rctRemaining(healer), max: Number(pool?.system?.uses?.max) || 0 }))}</p>`);
+}
+// Healing by touch reaches its target through dnd5e or Midi-QOL: the card says what it cost.
+const RCT_BEFORE = new WeakMap();
+Hooks.on("dnd5e.preApplyDamage", (target, _amount, _updates, options) => { if (options && typeof options === "object") RCT_BEFORE.set(options, Number(target?.system?.attributes?.hp?.value) || 0); });
+Hooks.on("dnd5e.applyDamage", (target, amount, options) => {
+  const card = options?.originatingMessage ?? options?.origin, activity = !options?.midiUndo && Number(amount) < 0 ? card?.getAssociatedActivity?.() : null, healer = activity?.actor ?? activity?.item?.actor;
+  if (!healer || !poolHealActivity(activity) || !RCT_BEFORE.has(options)) return;
+  const scaling = Number(card?.flags?.dnd5e?.scaling ?? card?.system?.scaling ?? 0) || 0;
+  rctReceipt(healer, target, (Number(target.system?.attributes?.hp?.value) || 0) - RCT_BEFORE.get(options), activity, { scaling }).catch((err) => reportError("RCT receipt", err));
+});
 function rctHealOptions(actor) {
   const pool = rctPoolOf(actor), energy = findPool(actor);
   if (!pool || !energy || cePending(energy) || techniqueIncapacitated(actor)) return [];
@@ -6613,7 +6631,7 @@ async function promptRCTHealth(actor) {
     }
     const healed=await requestBodyTreatment(actor,"hp",units);
     if (healed===false) { ui.notifications.warn(t("RCT.Unavailable")); return false; }
-    if (healed>0) await chat(actor,"<p>"+esc(t("RCT.Restored",{name:actor.name,hp:healed}))+"</p>");
+    if (healed>0) await rctReceipt(actor,actor,healed,{cost:fresh.cost,energy:fresh.energy});
     return healed;
   } finally { rctHealthDialogs.delete(actor); }
 }
@@ -14535,7 +14553,8 @@ async function tickClashes(combat = game.combat) {
   if (!isActiveGM() || !combat?.id) return;
   const sceneId = combat.scene?.id ?? (typeof combat.scene === "string" ? combat.scene : combat.sceneId);
   const round = Number(combat.round);
-  if (!sceneId || !Number.isInteger(round) || round < 1) return;
+  // A combat that is not linked to a scene ticks the clashes of its combatants wherever they are.
+  if (!Number.isInteger(round) || round < 1) return;
   const key = combat.id;
   const participants = [...new Map([...(combat.combatants ?? [])].map((c) => c.actor)
     .filter((a) => a?.uuid).map((a) => [a.uuid, a])).values()].map(actor=>{
@@ -14548,7 +14567,7 @@ async function tickClashes(combat = game.combat) {
     for (const {actor:a,opening,clashId,wasOpen} of participants) {
       const s = getDomain(a);
       if (!wasOpen || !s?.open || s.openingId!==opening || s.clash?.id!==clashId ||
-          s.sceneId !== sceneId || s.clash?.role !== "loser" || s.clash.resolved) continue;
+          (sceneId && s.sceneId !== sceneId) || s.clash?.role !== "loser" || s.clash.resolved) continue;
       const last = s.clash.lastTick;
       // Another live combat on the scene does not tick this clash; once that combat is gone, a new one restarts the count.
       const sameCombat = last?.combatId === key;
@@ -14573,6 +14592,39 @@ async function tickClashes(combat = game.combat) {
   try { await next; }
   finally { if (CLASH_TICK_QUEUES.get(key) === next) CLASH_TICK_QUEUES.delete(key); }
 }
+
+// V.6 does not say what happens to a domain when its user falls: the GM gets a button, and nothing closes by itself.
+const FALLEN_DOMAINS = new Set();
+Hooks.on("createActiveEffect", (effect) => {
+  const actor = effect?.parent, state = actor?.documentName === "Actor" ? getDomain(actor) : null;
+  const fell = ["dead", "unconscious"].find((status) => effect.statuses?.has?.(status));
+  if (!isActiveGM() || !fell || !state?.open || FALLEN_DOMAINS.has(`${state.openingId}|${fell}`)) return;
+  FALLEN_DOMAINS.add(`${state.openingId}|${fell}`);
+  const Chat = docClass("ChatMessage");
+  Chat.create({ whisper: game.users.filter((u) => u.isGM).map((u) => u.id), speaker: Chat.getSpeaker?.({ actor }),
+    content: `<div class="jjk5e-dmgreact"><p>${t(fell === "dead" ? "Domain.UserDead" : "Domain.UserOut", { name: esc(actor.name) })}</p>
+      <button type="button" data-jjk5e-close-domain="${esc(actor.uuid)}" data-opening="${esc(state.openingId)}"><i class="fas fa-circle-xmark"></i> ${t("Domain.Close")}</button></div>` })
+    ?.catch?.((err) => reportError("domain of a fallen user", err));
+});
+Hooks.on("renderChatMessageHTML", (_message, html) => {
+  for (const b of html?.querySelectorAll?.("[data-jjk5e-close-domain]") ?? []) {
+    b.disabled = !game.user.isGM;
+    b.addEventListener("click", async (event) => {
+      event.preventDefault();
+      if (b.disabled) return;
+      b.disabled = true;
+      const actor = await fromUuid(b.dataset.jjk5eCloseDomain).catch(() => null), state = getDomain(actor);
+      if (state?.open && state.openingId === b.dataset.opening) await closeDomainOf(actor).catch((err) => { b.disabled = false; reportError("close domain", err); });
+    });
+  }
+});
+
+/** 0.2 Second Expansion ends with its user's turn. DAE does it too when it is active; a second close does nothing. */
+Hooks.on("combatTurnChange", (combat, prior) => {
+  const actor = combat?.combatants?.get?.(prior?.combatantId)?.actor ?? [...(combat?.combatants ?? [])].find((c) => c.id === prior?.combatantId)?.actor;
+  if (!isActiveGM() || !actor?.effects || !getDomain(actor)?.open || !actor.effects.some((e) => liveWard(e) && e.flags?.[MODULE_ID]?.domainOpen && e.flags[MODULE_ID].quick)) return;
+  closeDomainOf(actor).catch((err) => reportError("0.2 second domain", err));
+});
 
 /** Barrierless Domain: 1/3 of max HP in one instance → CON save DC 15 + half the damage or the domain is destroyed. */
 async function barrierlessHit(actor, dmg) {
@@ -21110,7 +21162,7 @@ async function offerDomainClash(opener) {
   const candidates = clashCandidates(opener);
   const combat = game.combat;
   const sceneId = combat?.scene?.id ?? (typeof combat?.scene === "string" ? combat.scene : combat?.sceneId);
-  const sameCombat = combat?.id && sceneId === state.sceneId;
+  const sameCombat = combat?.id && (!sceneId || sceneId === state.sceneId);
   const win = { status: "open", openingId: state.openingId, expires: nowMs() + 120000,
     combatId: sameCombat ? combat.id : null, round: sameCombat ? combat.round : null, turn: sameCombat ? combat.turn : null,
     offers: candidates.map((a) => ({ actorUuid: a.uuid, status: "pending" })) };

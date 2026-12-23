@@ -314,7 +314,9 @@
         "mid": "Dañada",
         "low": "Agrietada",
         "broken": "Rota"
-      }
+      },
+      "UserDead": "{name} murió con un dominio abierto. El manual no dice si termina: decídelo aquí.",
+      "UserOut": "{name} está inconsciente con un dominio abierto. El manual no dice si termina: decídelo aquí."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -1941,7 +1943,11 @@
       "NoChance": "Solo en un momento de casi muerte que el GM permita.",
       "Physiology": "{name} es un Espíritu maldito: en lugar de Reverse Cursed Technique despierta su Fisiología maldita ({points} Puntos profanos, +1 por nivel).",
       "Decline": "Rechazar",
-      "Declined": "El DJ rechaza el despertar de la Técnica Maldita Inversa de {name}."
+      "Declined": "El DJ rechaza el despertar de la Técnica Maldita Inversa de {name}.",
+      "Receipt": "{healer} cura a {target}: +{hp} PG · {cost} {unit} · {source}: quedan {left} de {max}",
+      "Self": "sí mismo",
+      "UnitCE": "EM",
+      "UnitReverse": "EM inversa"
     },
     "GMRequest": {
       "Title": "JJK 5e: petición de jugador",

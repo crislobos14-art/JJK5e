@@ -83,3 +83,14 @@ Cómo se etiqueta cada comprobación: **estático** (lectura del código y audit
 - **Pruebas:** `tests/emulator-3-35.test.mjs`.
 - **Siguen manuales:** las que eligen otra dote (cuatro), las de creación entre sesiones, las narrativas y los ejemplos de Creeps and Curses para el DJ (ocho).
 - **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-35.md`.
+
+## Etapa 6 · 3.36.0 · Dominios y RCT
+
+- **Estado:** hecha en Node y en el emulador.
+- **Problemas encontrados:** el choque no avanzaba en combates sin escena; 0.2 Second Expansion dependía de DAE para terminar; un dominio quedaba abierto sin aviso si su usuario caía; la curación no decía su coste ni la reserva.
+- **Comprobado en el emulador:** dos y tres dominios con igual refinamiento; 20 y 100 puntos de diferencia; barrera destruida; recarga; doble cierre con un solo burnout; Falling Blossom Emotion suspende el golpe seguro solo mientras dura.
+- **Comprobado antes y sin cambios** (`tests/domain-*.test.mjs`, `tests/clash-*.test.mjs`, `tests/rct-*.test.mjs`, `tests/emulator-3-25-3.test.mjs`): dominios no letales, sin barrera e incompletos; Simple Domain, Hollow Wicker Basket y Domain Amplification; recuperación sin DJ; reservas y límites de RCT de Support Specialist 5, 6, 11, 17 y 20; curación a aliados; heridas del alma y extremidades.
+- **Archivos:** `scripts/jjk5e.js`.
+- **Pruebas:** `tests/emulator-3-36.test.mjs`.
+- **Ambigüedades:** muerte o inconsciencia de quien mantiene el dominio.
+- **Pendiente:** Foundry real con `docs/testing/prueba-en-vivo-3-36.md`; pérdida del DJ a mitad de un choque con dos navegadores.

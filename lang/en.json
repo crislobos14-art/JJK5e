@@ -314,7 +314,9 @@
         "mid": "Damaged",
         "low": "Cracking",
         "broken": "Broken"
-      }
+      },
+      "UserDead": "{name} died with an open domain. The manual does not say whether it ends: decide it here.",
+      "UserOut": "{name} is unconscious with an open domain. The manual does not say whether it ends: decide it here."
     },
     "Burnout": {
       "Name": "Technique Burnout",
@@ -1941,7 +1943,11 @@
       "NoChance": "Only in a near-death moment the GM allows.",
       "Physiology": "{name} is a Cursed Spirit: instead of Reverse Cursed Technique it awakens its Cursed Physiology ({points} Profane Points, +1 per level).",
       "Decline": "Decline",
-      "Declined": "The GM declines the Reverse Cursed Technique awakening for {name}."
+      "Declined": "The GM declines the Reverse Cursed Technique awakening for {name}.",
+      "Receipt": "{healer} heals {target}: +{hp} HP · {cost} {unit} · {source}: {left} of {max} left",
+      "Self": "itself",
+      "UnitCE": "CE",
+      "UnitReverse": "reverse CE"
     },
     "GMRequest": {
       "Title": "JJK 5e: player request",
