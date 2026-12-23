@@ -141,9 +141,9 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "10a27abf42",
-   "automationNotes": "Use it when you hit with a melee attack: it charges 1 CE and rolls the lightning damage of your level. The table checks that it is once per turn."
+   "automation": "automated",
+   "rev": "f99811ef61",
+   "automationNotes": "Use it when you hit with a melee attack: it charges 1 CE and rolls the lightning damage of your level. The module refuses a second use in the same turn."
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",

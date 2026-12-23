@@ -995,6 +995,10 @@
       "forcedMovement": {
         "Name": "Mover a las criaturas empujadas o atraídas",
         "Hint": "Cuando una técnica empuja o atrae a una criatura, el módulo mueve su token, lo detiene en los muros y ofrece al DJ el daño del choque. Desactívalo para moverlas a mano."
+      },
+      "useLimits": {
+        "Name": "Limitar los usos por turno y ronda",
+        "Hint": "En combate, el módulo bloquea las habilidades que las reglas permiten una vez por turno o ronda después de ese uso, antes de que cuesten energía maldita. Desactívalo para llevar la cuenta en la mesa."
       }
     },
     "Feats": {
@@ -3366,6 +3370,48 @@
           "no": "{name} falla la salvación."
         }
       }
+    },
+    "Limit": {
+      "Spent": "{item}: ya se usó. Las reglas lo permiten una vez por turno o ronda.",
+      "SpentOn": "{item}: ya se usó sobre {names} en este turno o ronda.",
+      "ExtraReaction": "{name}: reacción extra usada (quedan {n} esta ronda).",
+      "Tool": "Herramienta imbuida",
+      "ToolSize": "Tamaño de la herramienta",
+      "Size": {
+        "tiny": "Diminuta",
+        "sm": "Pequeña",
+        "med": "Mediana",
+        "lg": "Grande",
+        "huge": "Enorme"
+      },
+      "SeanceHP": "Puntos de golpe de la criatura muerta. Si la marcas como objetivo al empezar la Seance, el módulo los lee.",
+      "PiercerAsk": "El dado más bajo es un {n} en un {die}. ¿Lo repites? Tendrás que usar el nuevo resultado.",
+      "Reroll": "Repetir",
+      "Keep": "Conservar",
+      "PinTarget": "Marca como objetivo a una criatura que estés agarrando.",
+      "Pinned": "Inmovilizada (Grappler)",
+      "PinYes": "{name} queda inmovilizada ({mine} contra {theirs}). Ambos estáis apresados hasta que termine el agarre.",
+      "PinNo": "{name} resiste ({mine} contra {theirs}).",
+      "ShearsImmune": "{name} es inmune a Shears of Three Fates.",
+      "ShearsSafe": "Inmune a Shears of Three Fates",
+      "ShearsTurn": "{name} saca {roll}. Éxitos {success} de 3, fallos {failure} de 3.",
+      "ShearsDeath": "{name} saca {roll}. Tercer fallo: cae a 0 PG y muere. Las técnicas malditas no pueden revivirla.",
+      "ShearsFree": "{name} saca {roll}. Tercer éxito: el hilo resiste y es inmune durante 3 días.",
+      "RyuActive": "Ryu ya está invocado. Quita su efecto si fue destruido.",
+      "Feet": "Distancia (pies)",
+      "Direction": "Elige la dirección. Las criaturas atrapadas en la esfera se mueven con ella.",
+      "Compass": {
+        "nw": "Noroeste",
+        "n": "Norte",
+        "ne": "Noreste",
+        "w": "Oeste",
+        "e": "Este",
+        "sw": "Suroeste",
+        "s": "Sur",
+        "se": "Sureste"
+      },
+      "NoSphere": "No hay un área de Lapse Blue: Maximum Output en esta escena.",
+      "SphereMoved": "la esfera se mueve {feet} pies. Se mueven con ella: {names}."
     }
   }
 }

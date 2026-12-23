@@ -170,9 +170,9 @@
      ]
     ]
    },
-   "automationNotes": "Hasn't moved since last turn: extra damage twice per turn, speed 0 until your next turn.",
+   "automationNotes": "The module allows two uses per turn: the second one is only for a user who has not moved since the start of its last turn, and it leaves the speed at 0 until the next turn.",
    "automation": "automated",
-   "rev": "f0c5d345fe"
+   "rev": "84aeee049a"
   }
  },
  "folder": "xkcQZ0iOxpoEyfI2",

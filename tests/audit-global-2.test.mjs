@@ -50,7 +50,7 @@ test("Hunger of the Accursed: devoured abilities last 1 hour, 24 hours from 6th 
   const activity = (item) => ({ id: "nCXaUY7ZzL3xGLo4", item });
   const rounds = async (level) => {
     const a = env.addActor({ type: "character", name: `V${level}`, system: { details: { level } }, items: [{ name: d.name, type: "feat", flags: d.flags }] });
-    await env.jjk.applyDevoured(a, activity([...a.items].find((i) => i.name === d.name)), { manual: true, from: "Curse", source: "Actor.x" });
+    await env.jjk._sheetRules.applyDevoured(a, activity([...a.items].find((i) => i.name === d.name)), { manual: true, from: "Curse", source: "Actor.x" });
     const { duration } = [...a.effects].find((e) => e.flags?.jjk5e?.devoured);
     return duration.value ?? duration.rounds;
   };

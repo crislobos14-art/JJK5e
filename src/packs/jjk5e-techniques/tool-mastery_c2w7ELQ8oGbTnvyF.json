@@ -129,9 +129,9 @@
    "technique": "Tool Manipulation",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Riders on Floating Tools: advantage on DEX saves. Combat Tool Improvement: +1 AC, +1 reduction die, extra guard reaction.",
+   "automationNotes": "Riders on Floating Tools: advantage on DEX saves. Combat Tool Improvement: +1 AC, +1 reduction die, and the first guard of each round uses the extra reaction.",
    "automation": "automated",
-   "rev": "a8b13bee68"
+   "rev": "46dd90ee50"
   }
  },
  "folder": "7tmhlm7tDflRZlKD",

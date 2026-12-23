@@ -32,7 +32,17 @@
      "condition": ""
     },
     "consumption": {
-     "targets": [],
+     "targets": [
+      {
+       "type": "itemUses",
+       "value": "1",
+       "target": "",
+       "scaling": {
+        "mode": "",
+        "formula": ""
+       }
+      }
+     ],
      "scaling": {
       "allowed": false
      }
@@ -82,6 +92,41 @@
       "onSave": false
      }
     ]
+   },
+   "QcKquJfzcKkg56nm": {
+    "_id": "QcKquJfzcKkg56nm",
+    "type": "utility",
+    "name": "Make doses (1 hour, poisoner's kit, 50 gp)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -104,13 +149,19 @@
      "choices": []
     }
    }
+  },
+  "uses": {
+   "max": "@prof",
+   "spent": 6,
+   "recovery": []
   }
  },
  "flags": {
   "jjk5e": {
-   "rev": "380863ac2a",
-   "automation": "partial",
-   "automationNotes": "Your damage ignores resistance to poison, and the activity asks for the save. Track the doses by hand."
+   "rev": "c5e4f5465f",
+   "automation": "automated",
+   "automationNotes": "Its uses are your doses: make a batch (1 hour, 50 gp of materials) to fill them up to your proficiency bonus, and each coating spends one. Your damage ignores resistance to poison, and the activity asks for the save.",
+   "refillUses": "QcKquJfzcKkg56nm"
   }
  },
  "effects": [

@@ -58,9 +58,9 @@
      "str": 13
     }
    },
-   "rev": "4f295eff81",
-   "automation": "partial",
-   "automationNotes": "The advantage against a creature you grapple is automatic with Midi-QOL. Pinning needs another grapple check: apply restrained to both by hand."
+   "rev": "7179ea3660",
+   "automation": "automated",
+   "automationNotes": "The advantage against a creature you grapple is automatic with Midi-QOL. To pin, target it: the module rolls your Athletics against its better Athletics or Acrobatics, restrains both on a success and frees them when the grapple ends."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

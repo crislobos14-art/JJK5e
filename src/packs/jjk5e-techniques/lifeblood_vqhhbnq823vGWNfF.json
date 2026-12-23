@@ -71,6 +71,97 @@
      },
      "scaling": {}
     }
+   },
+   "iwVA4q8ifEz5Fzsa": {
+    "_id": "iwVA4q8ifEz5Fzsa",
+    "type": "utility",
+    "name": "Lifeblood: your next Rot technique heals",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "GCDjRspCLsRFqwbh",
+      "onSave": false
+     }
+    ]
+   },
+   "ruSH5pQHcFMtcXvD": {
+    "_id": "ruSH5pQHcFMtcXvD",
+    "type": "heal",
+    "name": "Extra healing after a successful CON save (2 CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "healing": {
+     "number": null,
+     "denomination": null,
+     "bonus": "",
+     "types": [
+      "healing"
+     ],
+     "custom": {
+      "enabled": true,
+      "formula": "2 * (1 + min(1, floor(@details.level / 3)) + min(1, floor(@details.level / 6)) + min(1, floor(@details.level / 11)))d8"
+     },
+     "scaling": {}
+    }
    }
   }
  },
@@ -91,12 +182,36 @@
      ]
     ]
    },
-   "automationNotes": "Enter the technique's damage as the heal. +2 CE: the target saves CON; on a success it regains 2 × Rotten Blood damage more.",
+   "automationNotes": "Before a Rot technique, use \"your next Rot technique heals\": its whole damage heals instead. The extra healing costs 2 CE and rolls twice your Rotten Blood dice; use it after the target succeeds on its Constitution save.",
    "automation": "partial",
-   "rev": "2d29903cdc"
+   "rev": "6d5e2c9bca",
+   "ceCosts": {
+    "ruSH5pQHcFMtcXvD": 2
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",
  "sort": 0,
- "_key": "!items!vqhhbnq823vGWNfF"
+ "_key": "!items!vqhhbnq823vGWNfF",
+ "effects": [
+  {
+   "_id": "GCDjRspCLsRFqwbh",
+   "name": "Lifeblood",
+   "img": "modules/jjk5e/icons/techniques/rot.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "Rot",
+     "lifeblood": true
+    }
+   },
+   "_key": "!items.effects!vqhhbnq823vGWNfF.GCDjRspCLsRFqwbh"
+  }
+ ]
 }

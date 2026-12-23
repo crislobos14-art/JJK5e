@@ -1,0 +1,85 @@
+/**
+ * JJK5e — extra effects of a save failed by 5 or more (2.30).
+ * Moved out of jjk5e.js in 3.30; jjk5e.js calls connectSaveMargins once, in the same place, with its helpers. Behaviour is the same.
+ */
+import { MODULE_ID, characterLevel } from "./jjk5e-base.mjs";
+import { marginOutcomes } from "./jjk5e-technique-passives.mjs";
+
+export function connectSaveMargins(d) {
+  const {
+    t, docClass, esc, isActiveGM, reportError, chat, fxData, GM_EXTRA, TECH_ACTIONS, viaTech
+  } = d;
+
+  /* ---- "If it fails the save by 5 or more" (2.30.0) ----
+   * Items map a save activity to the extra effects a big failure earns: flags.jjk5e.failBy = { [activityId]: [{ by, effects }] }.
+   * Native dnd5e: the active GM reads each save message (type "save", system.activity, the roll's target DC).
+   * Midi-QOL: the workflow's client reads the failed saves at postCheckSaves and asks the GM to apply them. */
+  const MARGIN_DONE = new Set();   // "<use>|<target>": a re-rolled or re-posted save never applies its extra effects twice
+  async function applyMarginOutcome({ activityUuid, targetUuid, total, dc: rolledDC = null, useKey = null }) {
+    if (!game.user.isGM) return false;
+    const activity = await fromUuid(activityUuid).catch(() => null);
+    const item = activity?.item;
+    const tiers = item?.flags?.[MODULE_ID]?.failBy?.[activity?.id];
+    const dc = rolledDC !== null && Number.isFinite(Number(rolledDC)) ? Number(rolledDC) : Number(activity?.save?.dc?.value);
+    if (!tiers || !Number.isFinite(dc)) return false;
+    // A tier can need a level: Lapse Blue restrains from the 11th.
+    const ids = marginOutcomes(tiers.filter((tier) => !(Number(tier?.level) > characterLevel(item.actor))), total, dc);
+    if (!ids.length) return false;
+    let target = await fromUuid(targetUuid).catch(() => null);
+    target = target?.actor ?? target;
+    if (target?.documentName !== "Actor") return false;
+    if (useKey) {
+      const key = `${useKey}|${target.uuid}`;
+      if (MARGIN_DONE.has(key)) return false;
+      MARGIN_DONE.add(key);
+      if (MARGIN_DONE.size > 500) MARGIN_DONE.delete(MARGIN_DONE.values().next().value);
+    }
+    const data = ids.map((id) => item.effects.get(id)).filter(Boolean).map((e) => {
+      const d = e.toObject();
+      delete d._id;
+      Object.assign(d, { transfer: false, disabled: false, origin: item.uuid });
+      return fxData(d);
+    });
+    if (!data.length) return false;
+    await target.createEmbeddedDocuments("ActiveEffect", data);
+    await chat(target, `<p><strong>${esc(item.name)}</strong>: ${t("FailBy.Applied", { n: dc - Number(total), effects: esc(data.map((d) => d.name).join(", ")) })}</p>`);
+    return true;
+  }
+  GM_EXTRA.marginOutcome = async ({ actorUuid, activityUuid, targetUuid, total, useKey }) => {
+    const activity = await fromUuid(activityUuid).catch(() => null);
+    if (!activity?.item?.actor || activity.item.actor.uuid !== actorUuid) return false;   // only the caster's own activity
+    // The DC comes from the activity itself here, never from the request.
+    return applyMarginOutcome({ activityUuid, targetUuid, total, useKey: useKey ? String(useKey) : null });
+  };
+  TECH_ACTIONS.add("marginOutcome");
+  Hooks.on("createChatMessage", (message) => {
+    // With Midi-QOL the workflow hook below owns it (Midi may also post save cards: never count a save twice).
+    if (!isActiveGM() || message?.type !== "save" || game.modules.get("midi-qol")?.active) return;
+    const activityUuid = message.system?.activity?.uuid;
+    const roll = message.rolls?.[0];
+    if (!activityUuid || !roll || !Number.isFinite(Number(roll.options?.target))) return;
+    const actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker);
+    if (!actor) return;
+    // The roll's own target is the DC the save was made against (the card's DC, Maximum Output and all).
+    const useKey = message.system?.origin ? `msg:${message.system.origin}` : null;
+    applyMarginOutcome({ activityUuid, targetUuid: actor.uuid, total: roll.total, dc: Number(roll.options.target), useKey })
+      .catch((err) => reportError("fail by 5", err));
+  });
+  Hooks.on("midi-qol.postCheckSaves", (workflow) => {
+    try {
+      const activity = workflow?.activity;
+      if (!activity?.item?.flags?.[MODULE_ID]?.failBy?.[activity.id] || !activity.item.actor?.isOwner) return;
+      // Midi keeps Token placeables in some versions and TokenDocuments in others: compare by document.
+      const docOf = (tk) => tk?.document ?? tk;
+      const failed = new Set([...(workflow.failedSaves?.documents ?? workflow.failedSaves ?? [])].map((tk) => docOf(tk)?.uuid).filter(Boolean));
+      for (const row of workflow.saveDisplayData ?? []) {
+        const token = docOf(row?.target ?? row?.token);
+        const total = Number(row?.rollTotal ?? row?.total);
+        if (!token?.uuid || !Number.isFinite(total) || !failed.has(token.uuid)) continue;
+        const targetUuid = token.actor?.uuid;
+        if (targetUuid) viaTech("marginOutcome", { actorUuid: activity.item.actor.uuid, activityUuid: activity.uuid, targetUuid, total,
+          useKey: `midi:${workflow.id ?? workflow.uuid ?? ""}:${workflow.itemCardUuid ?? ""}` });
+      }
+    } catch (err) { reportError("fail by 5", err); }
+  });
+}

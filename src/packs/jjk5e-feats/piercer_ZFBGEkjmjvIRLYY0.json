@@ -47,9 +47,9 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "74532a0ff1",
-   "automation": "partial",
-   "automationNotes": "The additional die of a critical hit is automatic. Reroll one damage die by hand, once per turn."
+   "rev": "f51c7ae6ae",
+   "automation": "automated",
+   "automationNotes": "The additional die of a critical hit is automatic. When a die of a piercing attack rolls low, the module offers to reroll the lowest one, once per turn (it needs libWrapper)."
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",

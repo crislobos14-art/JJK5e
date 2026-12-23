@@ -169,6 +169,7 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     const doc = { ...structuredClone(data), _id: id, id, documentName: type, parent: scene, uuid: `${scene.uuid}.${type}.${id}`, flags: data.flags ?? {},
       getFlag(s, k) { return this.flags?.[s]?.[k]; }, async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; },
       async update(c) { ctx.foundry.utils.mergeObject(this, ctx.foundry.utils.expandObject(c)); return this; },
+      toObject() { const { parent: _p, ...data } = this; return JSON.parse(JSON.stringify(data)); },
       async delete() { coll.delete(id); env.Hooks.callAll(`delete${type}`, this, {}, game.user.id); return this; } };
     coll.set(id, doc);
     env.Hooks.callAll(`create${type}`, doc, {}, game.user.id);

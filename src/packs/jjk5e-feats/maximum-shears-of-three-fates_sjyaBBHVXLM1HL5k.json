@@ -120,9 +120,9 @@
    "forTechniques": [
     "Fate"
    ],
-   "rev": "7337ad9f5a",
+   "rev": "42e192da87",
    "automation": "partial",
-   "automationNotes": "The effect reminds you of the death save each turn. Count the successes and failures at the table."
+   "automationNotes": "At the start of each of the target's turns the module rolls the death save, with no advantage or bonus, counts successes and failures and adds the exhaustion (a natural 1 is two failures). Three failures kill it; three successes, or dropping you to 0 hit points, end the technique and make it immune for 3 days. The ban on being revived by cursed techniques is up to the GM."
   }
  },
  "folder": "MeEjv8rwdOA6DSvK",
@@ -134,19 +134,16 @@
    "name": "Severed thread of fate",
    "img": "modules/jjk5e/icons/techniques/fate.svg",
    "statuses": [],
-   "changes": [
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "priority": 20,
-     "value": "turn=start, label=Death saving throw (no advantage, bonuses or penalties)"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {},
    "description": "<p>At the start of each of its turns it makes a death saving throw. Each failure: 1 level of exhaustion. Three failures: it dies and cannot be revived by cursed techniques. Three successes: the technique ends and it is immune for 3 days.</p>",
-   "flags": {},
+   "flags": {
+    "jjk5e": {
+     "shears": true
+    }
+   },
    "_key": "!items.effects!sjyaBBHVXLM1HL5k.A3mlU801MzoijiKz"
   },
   {

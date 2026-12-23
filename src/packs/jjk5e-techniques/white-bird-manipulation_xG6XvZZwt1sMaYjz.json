@@ -209,12 +209,41 @@
      ]
     ]
    },
-   "automationNotes": "Track crows and doves separately. Measure healing and ward distances from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.",
+   "automationNotes": "The panel counts crows and doves: taming, turning crows into doves and healing with a dove change the count. Measure the 5 ft of the healing and the 30 ft of the ward from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.",
    "automation": "partial",
-   "rev": "56d735a07b",
+   "rev": "44117bd659",
    "ceModCaps": {
     "xX0DRqjTwBBubzWs": 2,
     "R0kHEutSLm5A1lhi": 2
+   },
+   "trackerUse": {
+    "GkBeM89Ln4COqNbF": {
+     "tracker": "doves",
+     "op": "add",
+     "n": 1
+    },
+    "xX0DRqjTwBBubzWs": [
+     {
+      "tracker": "crows",
+      "op": "add",
+      "n": -1,
+      "perScaling": -1,
+      "need": 1,
+      "needPerScaling": true
+     },
+     {
+      "tracker": "doves",
+      "op": "add",
+      "n": 1,
+      "perScaling": 1
+     }
+    ],
+    "R0kHEutSLm5A1lhi": {
+     "tracker": "doves",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    }
    }
   }
  },

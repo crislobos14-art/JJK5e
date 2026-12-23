@@ -309,9 +309,9 @@
     "0XCLedJf9yzGwtvr": 1,
     "5B8fy04xt5snjVur": 1
    },
-   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. The table resolves moving the sphere with its creatures, saves for creatures that start inside, and the maximum damage and restraint result from level 11.",
+   "automationNotes": "The pull radius is 5 ft per selected CE step, before discounts. Creatures that fail are dragged to the sphere and grappled. Maximum Output starts at 5 CE and uses concentration for up to 1 minute. Its bonus action moves the area up to 30 ft in the direction you choose, with the creatures stuck in it. The GM asks for the save of a creature that starts its turn in range. From level 11 a failure by 5 or more also restrains; the GM applies its maximum damage.",
    "automation": "partial",
-   "rev": "7e6612ad3e",
+   "rev": "28d40d5f52",
    "lapseBlue": {
     "cast": "0XCLedJf9yzGwtvr",
     "maximum": "5B8fy04xt5snjVur",
@@ -328,6 +328,26 @@
      "pull": true,
      "origin": "template"
     }
+   },
+   "failBy": {
+    "0XCLedJf9yzGwtvr": [
+     {
+      "by": 5,
+      "level": 11,
+      "effects": [
+       "R7XEUiVRxXz9GYEJ"
+      ]
+     }
+    ],
+    "5B8fy04xt5snjVur": [
+     {
+      "by": 5,
+      "level": 11,
+      "effects": [
+       "jMHiarohcN4sdVWH"
+      ]
+     }
+    ]
    }
   }
  },
@@ -393,6 +413,55 @@
     }
    },
    "_key": "!items.effects!kKlEBs83oZmc1GgC.JDo5m1pnuCTGFNfR"
+  },
+  {
+   "_id": "R7XEUiVRxXz9GYEJ",
+   "name": "Restrained (Lapse Blue, failure by 5)",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "restrained"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Limitless"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!kKlEBs83oZmc1GgC.R7XEUiVRxXz9GYEJ"
+  },
+  {
+   "_id": "jMHiarohcN4sdVWH",
+   "name": "Restrained (Maximum Output: Lapse Blue, failure by 5)",
+   "img": "modules/jjk5e/icons/techniques/limitless.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "restrained"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Limitless"
+    }
+   },
+   "_key": "!items.effects!kKlEBs83oZmc1GgC.jMHiarohcN4sdVWH"
   }
  ],
  "folder": "9dzjvEM8kgWba7oJ",

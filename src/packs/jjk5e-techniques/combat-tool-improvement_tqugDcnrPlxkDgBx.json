@@ -59,7 +59,7 @@
    "XfNxQcO26sDUAC0J": {
     "_id": "XfNxQcO26sDUAC0J",
     "type": "heal",
-    "name": "Tool guard: reduce damage (2d6 medium)",
+    "name": "Tool guard: reduce damage (dice by size)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -145,9 +145,9 @@
    "technique": "Tool Manipulation",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "The +1 to attack and damage per CE spent goes with the imbued tool (Guided Control). Tool guard uses Medium values (+3 AC, 2d6 reduction): adjust them with the size table in the technique panel (Tool Mastery adds +1 AC and one reduction die).",
-   "automation": "partial",
-   "rev": "95d680a290"
+   "automationNotes": "The +1 to attack and damage per CE spent goes with the imbued tool (Guided Control). Tool guard asks for the size of the tool once per imbuement, takes its AC or damage dice from the table, adds the bonuses of the tool and, with Tool Mastery, +1 AC and one die.",
+   "automation": "automated",
+   "rev": "7dde7ef90b"
   }
  },
  "folder": "7tmhlm7tDflRZlKD",
@@ -175,7 +175,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Tool Manipulation"
+     "technique": "Tool Manipulation",
+     "toolGuard": true
     },
     "dae": {
      "specialDuration": [

@@ -1,4 +1,36 @@
 # Changelog
+## 3.30.0 - Límites por turno, contadores y dotes de combate
+
+### Una vez por turno o ronda
+- En combate, el módulo rechaza el segundo uso de 69 actividades que las reglas limitan por turno o ronda, antes de cobrar EM. Entre ellas: Kaichi, Rotten Blood, Divergent Flow, Barbed Claws, Living Bomb, Martial Prowess, Crusher, Slasher y Curse Restoration.
+- Las opciones de un mismo rasgo comparten el límite. Evening Moon Sword Drawing lo cuenta por criatura. Earth Dragon Soul permite dos.
+- Deshacer el gasto de EM devuelve también el uso. El ajuste «Limitar los usos por turno y ronda» lo desactiva.
+- Electric Energy ya tenía su límite: su nota decía por error que lo revisaba la mesa.
+
+### Contadores
+- **Black Bird Manipulation** cuenta cuervos y palomas: imbuir, domar, convertir, curar con una paloma, Bird Strike y Black Mahakala cambian la cuenta.
+- **Nyoi Staff** cuenta sus cargas, y el rayo tira 1d12 por cada una y las gasta.
+- **Boogie Down** y **Tool Mastery** usan primero sus reacciones extra, así que la reacción normal queda libre.
+- **Poisoner** guarda las dosis como usos del objeto. Una actividad nueva prepara la tanda. Empieza sin dosis.
+- **Shears of Three Fates** tira la salvación de muerte al empezar el turno del objetivo, cuenta éxitos y fallos, suma el agotamiento y aplica la muerte o la inmunidad de 3 días.
+
+### Dotes
+- **Sharpshooter** ignora la cobertura y el alcance largo, y **Gunner** la desventaja a 5 pies (con Midi-QOL).
+- **Piercer** ofrece repetir el dado más bajo una vez por turno. **Durable** aplica el mínimo de los Dados de Golpe.
+- **Grappler** tira la prueba para inmovilizar, apresa a ambos y los libera cuando termina el agarre.
+
+### Valores que se escribían a mano
+- **Combat Tool Improvement** pregunta el tamaño de la herramienta y calcula la CA o los dados, con los bonificadores de la herramienta y Tool Mastery.
+- **Maximum: Black Seance** toma los PG de la criatura muerta. **Lifeblood** convierte en curación la siguiente técnica de Rot y suma su curación extra.
+- **Evening Moon Sword Drawing** usa el dado del arma con la que atacaste. **Faster Throws** elige solo la acción que te queda. Con Midi-QOL, lanzar con la acción adicional gastaba la acción: corregido.
+
+### Mapa
+- **Lapse Blue: Maximum Output** mueve su esfera hasta 30 pies con las criaturas atrapadas. Desde el nivel 11, fallar por 5 o más también apresa.
+- **Ryu** inicia sus diez minutos al invocarlo, de uno en uno, y termina si caes a 0 PG. El manual no trae su bloque de estadísticas, así que el DJ sigue colocando el token.
+
+### Interno
+- Las reglas nuevas están en `jjk5e-limit-rules.mjs` y `jjk5e-limit-wiring.mjs`. Dos bloques salieron de `jjk5e.js`: `jjk5e-sheet-wiring.mjs` y `jjk5e-save-margins.mjs`.
+
 ## 3.29.0 - Empujones, repetición de tiradas y terreno difícil
 
 ### Empujar y atraer
