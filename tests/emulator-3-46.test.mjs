@@ -140,3 +140,38 @@ test("No dialog reads a field called item through elements.item, which is a meth
   for (const file of readdirSync(new URL("../scripts/", import.meta.url)).filter((f) => f.endsWith(".mjs") || f.endsWith(".js")))
     assert.doesNotMatch(readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8"), /(?:elements|\bf|fields)\.(?:item|length)\.(?:value|checked)/, file);
 });
+
+const SPIRIT = `for (const x of docs("shikigami")) w.addActor({ ...structuredClone(x), folder: { name: "JJK Shikigami" } }); const spirit = () => [...w.foundryExtra.scene.tokens].find(k => /Vengeful Spirit/.test(k.name)), hurt = async (x, n) => { await x.applyDamage([{ value: n, type: "slashing" }]); await calm(16); };`;
+
+test("Vengeful Spirit: comes out on a failed save, obeys, goes berserk, is calmed, and stays dead until a long rest", { skip }, () => {
+  for (const player of [false, true]) {
+    const out = run(HELP + SPIRIT + `const res = {}; const [a, e] = kit("Vengeful Spirit Manipulation", [], { level: 6, hp: 200 }), mod = Math.max(a.system.abilities.wis.mod, a.system.abilities.cha.mod); const c = await w.startCombat(a, e); await calm(); w.dice.length = 0; w.dice.push(20); await hurt(a, 60); res.held = !!spirit(); w.dice.length = 0; w.dice.push(1); await hurt(a, 60); w.dice.length = 0; res.out = !!spirit(); const mark = () => spirit()?.flags.jjk5e.vengeful; res.rounds = mark()?.rounds === mod; res.wild0 = mark()?.berserk;
+      for (let i = 0; i < 2 * mod; i++) await c.next(); await calm(12); res.wild = mark()?.berserk; res.says = [...w.game.messages].some(m => /goes for Enemy/.test(m.content ?? ""));
+      const calmIt = act(a, "Vengeful Spirit Manifestation", "Calm"); w.dice.push(1); await use(calmIt); await calm(12); w.dice.length = 0; res.still = !!spirit(); res.once = !!(await use(calmIt)); await c.next(); await c.next(); await calm(); w.dice.length = 0; w.dice.push(20); await use(calmIt); await calm(14); w.dice.length = 0; res.gone = !spirit();
+      w.dice.push(1); await a.update({ "system.attributes.hp.value": 200 }); await hurt(a, 60); w.dice.length = 0; const s = spirit(); await s.actor.update({ "system.attributes.hp.value": 0 }); await calm(12); await s.delete(); await calm(12); const api = w.game.modules.get("jjk5e").api; w.dice.push(1); await a.update({ "system.attributes.hp.value": 200 }); await hurt(a, 60); w.dice.length = 0; res.dead = !spirit(); await a.longRest({ dialog: false, chat: false }); await calm(12); w.dice.push(1); await hurt(a, 60); res.back = !!spirit(); return res;`, true, player);
+    assert.deepEqual(out, { held: false, out: true, rounds: true, wild0: false, wild: true, says: true, still: true, once: false, gone: true, dead: true, back: true }, player ? "player" : "GM");
+  }
+});
+
+test("Partial Manifestation needs the Attack action; Technique Storage keeps the extra copies in the spirit", { skip }, async () => {
+  const { berserkTarget, controlRounds, calmDC, goesToSpirit, turnsWild } = await import("../scripts/jjk5e-vengeful.mjs");
+  assert.deepEqual([controlRounds(5, 4), controlRounds(6, 4), calmDC(5), calmDC(6), goesToSpirit(4, 4, true), goesToSpirit(4, 4, false), goesToSpirit(3, 4, true)], [0, 4, 20, 15, true, false, false]);
+  assert.equal(berserkTarget([{ uuid: "a", feet: 10 }, { uuid: "b", feet: 60 }], "b").uuid, "b"); assert.equal(berserkTarget([{ uuid: "a", feet: 10 }, { uuid: "b", feet: 260 }], "b").uuid, "a"); assert.equal(berserkTarget([{ uuid: "a", feet: 300 }], null), null);
+  assert.deepEqual([turnsWild({ rounds: 3, from: { round: 2 } }, 4), turnsWild({ rounds: 3, from: { round: 2 } }, 5)], [false, true]);
+  const out = run(HELP + SWORD + SPIRIT + `const res = {}; const [a, e] = kit("Vengeful Spirit Manipulation", ["Technique Storage"], { level: 11, hp: 200 }); await own(a); const c = await w.startCombat(a, e); await calm(); const claw = act(a, "Partial Manifestation", "Additional"); w.foundryExtra.target(e); await use(claw); await calm(); res.first = a.flags.jjk5e.partialClaws237?.count;
+    await c.next(); await c.next(); await calm(); await use(act(a, "Mimicry", "Replicate")); await calm(); const dash = a.items.find(i => i.name === "Technique Storage"); const [made] = await a.createEmbeddedDocuments("Item", [{ name: "Slash (copy)", type: "feat", system: { activities: {} }, flags: { jjk5e: { technique: "Shrine", copied: { from: "x", uses: 3, max: 3, at: 5, stored: true } } } }]);
+    const fetch = act(a, "Technique Storage", "Take"); res.alone = !!(await use(fetch)); res.stored = made.flags.jjk5e.copied.stored; return res;`);
+  assert.deepEqual(out, { first: 1, alone: false, stored: true });
+});
+
+test("Uzumaki: the chosen actions are paid, keep the spirit's numbers, work once; cancelling keeps the spirits", { skip }, async () => {
+  const { carriedActivity, ownNumbers } = await import("../scripts/jjk5e-uzumaki.mjs");
+  assert.equal(ownNumbers("1d6 + @mod + @prof + @abilities.dex.mod", { mod: 3, prof: 2, abilities: { dex: { mod: 1 } } }), "1d6 + 3 + 2 + 1");
+  assert.deepEqual(carriedActivity({ type: "save", save: { ability: ["dex"], dc: { calculation: "con" } }, activation: { type: "legendary" } }, { dc: 15 }).save.dc, { calculation: "", formula: "15" });
+  const out = run(HELP + `const res = {}; const [a, e] = kit("Cursed Spirit Manipulation", [], { level: 11 }); const claw = (id, type) => ({ name: "Claw " + type, type: "weapon", system: { equipped: true, type: { value: "natural" }, damage: { base: { number: 2, denomination: 6, types: ["slashing"] } }, activities: { [id]: { _id: id, type: "attack", name: "Claw", activation: { type }, attack: { ability: "str", type: { value: "melee", classification: "weapon" } }, damage: { includeBase: true, parts: [] } } } } });
+    const make = (n) => w.addActor({ name: "Ghoul " + n, type: "npc", system: { details: { cr: 3 }, abilities: { str: { value: 18 } }, attributes: { hp: { value: 30, max: 30 }, prof: 2 } }, items: [claw("clawclawclaw0001", "action"), claw("clawclawclaw0002", "bonus")], flags: { jjk5e: { cursedSpirit: { caster: a.uuid } } } }); make(1); make(2); const left = () => [...w.game.actors].filter(x => /^Ghoul/.test(x.name)).length;
+    const cone = [...a.items.find(i => i.name === "Maximum: Uzumaki").system.activities.values()].find(x => x.id === "21BCJjjeljm7BkO9"); const ce = ceOf(a).value;
+    let mode = "none"; w.foundryExtra.autoDialogs({ pick: form => { for (const b of form.querySelectorAll('[name="s"]')) b.checked = mode !== "none"; const x = [...form.querySelectorAll('[name="extract"]')]; if (mode === "take" && x.length) { x[0].checked = true; x[1].checked = true; } } }); await use(cone); await calm(12); res.cancel = [left(), ceOf(a).value === ce];
+    mode = "take"; const base = ceOf(a).value; await use(cone); await calm(20); const got = [...a.items].filter(i => i.flags?.jjk5e?.extracted); res.n = got.length; res.left = left(); res.cost = got.reduce((n, i) => n + i.flags.jjk5e.extracted.cost, 0); const x = [...got[0].system.activities.values()][0]; res.atk = [x.attack.flat, x.attack.bonus, x.damage.parts[0].custom.formula]; w.foundryExtra.target(e); res.use1 = !!(await use(x)); await calm(); res.use2 = !!(await use(x)); await a.longRest({ dialog: false, chat: false }); await calm(12); res.clean = [...a.items].filter(i => i.flags?.jjk5e?.extracted).length; return res;`);
+  assert.deepEqual(out, { cancel: [2, true], n: 2, left: 0, cost: 7, atk: [true, "6", "2d6 + 4"], use1: true, use2: false, clean: 1 });
+});

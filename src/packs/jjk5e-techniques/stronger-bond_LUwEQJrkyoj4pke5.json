@@ -114,9 +114,9 @@
   "jjk5e": {
    "technique": "Vengeful Spirit Manipulation",
    "level": 11,
-   "automationNotes": "Choose two different abilities. Future manifestations add 2 to those scores and their maximums and gain temporary HP equal to half your current HP. Your CE ability score and maximum gain 2 while a full manifestation is registered.",
-   "automation": "partial",
-   "rev": "ab7e362ebe",
+   "automationNotes": "Choose two different abilities once: each manifestation adds 2 to them and to their maximums, and gives the spirit temporary hit points equal to half your current hit points. Your CE score and its maximum rise by 2 while the spirit is manifested.",
+   "automation": "automated",
+   "rev": "71f2a72e09",
    "strongerBondConfig": "DiKon26liAafUcCl"
   }
  },

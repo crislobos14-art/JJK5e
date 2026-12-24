@@ -3133,6 +3133,37 @@
       "NoPlace": "Los clones necesitan tu token en esta escena, el dominio abierto y un DJ conectado.",
       "Locked": "{name} no puede invocarse durante {n} asalto(s) más."
     },
+    "Vengeful": {
+      "Risen": "La tensión te supera: tu Vengeful Spirit se manifiesta.",
+      "Dead": "Tu Vengeful Spirit murió. Vuelve tras tu próximo descanso largo.",
+      "Berserk": "Fuera de control",
+      "Wild": "{name} pierde el control. Ataca a quien te hirió por última vez y después a la criatura más cercana a ti.",
+      "Attacks": "{name} está fuera de control y va a por {target}.",
+      "Nobody": "No hay criaturas a 200 pies: {name} se detiene y desaparece.",
+      "NotOut": "Tu Vengeful Spirit no está manifestado.",
+      "Tried": "Ya has intentado calmarlo este asalto.",
+      "Calmed": "{name} deja de atacar y desaparece.",
+      "NotCalmed": "{name} no se calma (CD {dc}).",
+      "ClawMissed": "La garra falla contra {name}: no hay ADN.",
+      "InSpirit": "Esta copia está dentro de tu Vengeful Spirit. Usa una acción a 5 pies de él para sacarla.",
+      "NothingStored": "No hay copias dentro de tu Vengeful Spirit.",
+      "TooFar": "Tienes que estar a 5 pies de tu Vengeful Spirit manifestado.",
+      "Take": "Copia que sacas",
+      "Leave": "Copia que dejas dentro",
+      "Taken": "Sacas {name} de tu Vengeful Spirit.",
+      "NoAttackAction": "La garra es parte de tu acción de Atacar y ya has gastado tu acción en otra cosa."
+    },
+    "Uzumaki": {
+      "Title": "Uzumaki: acciones de los espíritus",
+      "Hint": "Elige las acciones que conservas. Cada una se puede usar una vez. Tienes {n} EM.",
+      "Take": "Extraer",
+      "bonus": "acción adicional",
+      "action": "acción",
+      "reaction": "reacción",
+      "legendary": "acción legendaria",
+      "Short": "Esas acciones cuestan {n} EM y no las tienes.",
+      "Taken": "Extrae {names} por {n} EM."
+    },
     "Extra": {
       "EyeDamage": "Daño a tus ojos, antes de reducirlo a la mitad",
       "Eyes": "Los ojos de {name} reciben {n} de daño y quedan en {left}.",

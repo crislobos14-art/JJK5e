@@ -74,7 +74,7 @@
    "T9ncbeSRuf9g99Ja": {
     "_id": "T9ncbeSRuf9g99Ja",
     "type": "utility",
-    "name": "Calm the spirit (free, once per round)",
+    "name": "Calm the spirit (Persuasion, once per round)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -324,9 +324,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Applied damage above your level + CE mod automatically rolls a DC 20 Wisdom save. On failure, place the spirit with the existing failed-save summon activity. At level 6, count controlled rounds equal to your CE modifier and use DC 15 to calm it. At-will uses are half your CE modifier, rounded up, per long rest. The GM handles berserk targeting, calming and recovery after death.",
-   "automation": "partial",
-   "rev": "da0331ef4d",
+   "automationNotes": "Damage above your level + CE modifier rolls the DC 20 Wisdom save. On a failure the spirit appears next to you. From level 6 it obeys you for as many rounds as your CE modifier; after that, and always before level 6, it goes berserk: at the start of your turn the module names its target, and it leaves when no creature is within 200 feet. Calm it with Persuasion, DC 20, or 15 from level 6, once per round. From level 11 you can manifest it as a bonus action for 1 minute. If it is killed it returns after a long rest. Move and roll its attacks from its own sheet.",
+   "automation": "automated",
+   "rev": "76c6c794f1",
    "summons": {
     "oCCxKr1vIWc7C6QN": {
      "name": "Vengeful Spirit",

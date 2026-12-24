@@ -45,6 +45,8 @@ import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
+import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
+import { connectVengeful, goesToSpirit } from "./jjk5e-vengeful.mjs";
 import { connectShadows, chimeraPlan, chimeraLimit } from "./jjk5e-shadows.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
@@ -1534,7 +1536,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null; let SHADOWS = null;
+let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -1839,6 +1841,8 @@ function clawCount237(actor) {
   const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
   return key && data?.key===key && Number.isSafeInteger(data.count) && data.count>0 ? data.count : 0;
 }
+/** «As part of your Attack action»: with the action already spent on something else there is no attack for the claw to join. */
+const clawWithoutAttack = (state) => !!state?.action && !state.attacks && !state.haste;
 function clawLimit237(actor) {
   const level=characterLevel(actor);
   return 1+Number(level>=6)+Number(level>=11);
@@ -1852,7 +1856,7 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   const haste=activationType==="action" && useHasteSlot(actor,state,activity);
   if (activationType==="action" && state?.action && (state.haste || hasteReady(actor,state)) && !remainingAction(actor,state) && !haste &&
     !(usesAttackSlot(activity) && state.attacks>0 && state.attacks<1+extraAttacks(actor)) && !isRecreation(activity)) return false;
-  if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor))) return false;
+  if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor) || clawWithoutAttack(state))) return false;
   if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
@@ -9001,6 +9005,7 @@ Hooks.once("init", () => {
     techniqueWarning: (actor, act) => {
       if (partialClaw237(act)) {
         if (hasManifestedSpirit(actor)) return qol("Spirit already manifested","El espíritu ya está manifestado");
+        if (clawWithoutAttack(actionTurn(actor))) return t("Vengeful.NoAttackAction");
         if (clawCount237(actor) >= clawLimit237(actor)) return qol("No claw attacks left this turn","Sin ataques de garra disponibles este turno");
       }
       if (act.type === "summon" && act.item.flags.jjk5e.technique === "Ten Shadows") {
@@ -23105,6 +23110,7 @@ async function resolveVengefulDamage(actor, damage) {
   const roll = Array.isArray(rolls) ? rolls[0] : rolls;
   if (!Number.isFinite(roll?.total) || roll.total >= dc || hasManifestedSpirit(actor)) return;
   const control = level >= 6 ? Math.max(0, ceMod(actor)) : 0;
+  if (await VENGEFUL?.rise(actor)) return chat(actor, `<p>${t("Vengeful.Risen")}</p>${control > 0 ? `<p>${t("VengefulSpirit.Control", { rounds: control })}</p>` : ""}`, privateTo(actor));
   await chat(actor, `<p>${t("VengefulSpirit.Failed")}</p>` +
     (control > 0 ? `<p>${t("VengefulSpirit.Control", { rounds: control })}</p>` : ""), privateTo(actor));
 }
@@ -23142,7 +23148,9 @@ onHook("dnd5e.preUseActivity", activity => {
 async function recordMimicryDNA(actor) {
   const target = mimicryClawTarget(actor);
   if (!target) return false;
-  const confirmed = await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
+  const rolled = await VENGEFUL?.claw(actor, target) ?? null;
+  if (rolled === false) { ui.notifications.info(t("Vengeful.ClawMissed", { name: target.name })); return false; }
+  const confirmed = rolled || await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
   if (!confirmed || mimicryClawTarget(actor)?.uuid !== target.uuid) return false;
   const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
   if (dna.some(d => d.uuid === target.uuid)) return false;
@@ -23262,7 +23270,10 @@ async function replicateTechnique(actor, plan) {
     delete data._id;
     data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
     foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
-    foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
+    // Technique Storage: what goes over the plain limit waits inside the spirit.
+    const carried = copiedItems(actor).filter(copy => !copy.flags[MODULE_ID].copied.stored && !replace.includes(copy.id)).length;
+    const stored = goesToSpirit(carried, mimicryCap(ceMod(actor)), hasFeatureNamed(actor, "Technique Storage"));
+    foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now(), ...(stored ? { stored: true } : {}) });
     const [created] = await actor.createEmbeddedDocuments("Item", [data]);
     if (!created) return false;
     if (replace.length) {
@@ -23283,6 +23294,7 @@ function copyRefusal(actor,activity,usage) {
   const flags=activity.item.flags[MODULE_ID];
   if (!(Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses)>0))
     return qol("No copied uses left","La copia no tiene usos disponibles");
+  if (flags.copied?.stored) return t("Vengeful.InSpirit");
   if (maximumModeFor(activity,usage) || Number(usage?.scaling??0)!==0) return t("Mimicry.BaseOnly");
   // V.6: simultaneous copies must belong to one technique. Ignore passive equipment and expired effects.
   if (flags.technique && copiedItems(actor).some(other=>{
@@ -23606,6 +23618,8 @@ onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
     if (!validUzumaki(actor, ids)) return ui.notifications.warn(t("Spirits.UzumakiNeed"));
     // The GM handler processes at most fifty records per request.
     (async () => {
+      // The cone is out: what is taken from the spirits is chosen and paid before they are gone.
+      await UZUMAKI_TAKE?.extract(actor, ids.map(id => game.actors.get(id)).filter(Boolean)).catch(err => reportError("uzumaki actions", err));
       for (let i = 0; i < ids.length; i += 50) {
         const batch = ids.slice(i, i + 50);
         const removed = await viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: batch });
@@ -26966,6 +26980,12 @@ EXTRAS = connectExtras({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveG
 // 3.46: Ten Shadows: rituals, Embodiment, shadow storage, the clones of the domain (scripts/jjk5e-shadows.mjs).
 SHADOWS = connectShadows({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, docClass, baseName, ceMod, fxData, liveWard, hasFeatureNamed, getDomain, domainOpen, clonePositions, spendCE,
   storage: SHADOW_STORAGE, profilesOf: shikigamiFusionProfiles });
+
+// 3.46: the actions that Maximum: Uzumaki takes from the spirits it kills (scripts/jjk5e-uzumaki.mjs).
+UZUMAKI_TAKE = connectUzumaki({ MODULE_ID, t, esc, chat, onHook, spendCE, poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
+// 3.46: the spirit of Vengeful Spirit Manipulation (scripts/jjk5e-vengeful.mjs).
+VENGEFUL = connectVengeful({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, midiActive, summons: SUMMONS, activeEntries, present: summonPresent277, manifested: hasManifestedSpirit, characterLevel, ceMod, actorToken, fxData, gmSummon,
+  feetBetween: (a, b) => (a && b ? tokenDistance(a.object ?? a, b.object ?? b) / (/^m/i.test((b.parent ?? a.parent ?? canvas?.scene)?.grid?.units ?? "") ? 0.3048 : 1) : Infinity), isBarrier: (token) => !!barrierMarkerMeta(token) });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

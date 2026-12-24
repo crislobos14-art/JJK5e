@@ -902,6 +902,8 @@ export const ACTIVITY_ES = Object.freeze({
   "Shadow Ridge (1 CE): DEX save, prone and disadvantage": "Shadow Ridge (1 EM): salvación de DES, derribado y desventaja",
   "Shadow Ridge (3 CE): the save has disadvantage": "Shadow Ridge (3 EM): la salvación tiene desventaja",
   "Embodiment (half the cost of the shikigami)": "Embodiment (la mitad del coste del shikigami)",
+  "Calm the spirit (Persuasion, once per round)": "Calmar al espíritu (Persuasión, una vez por asalto)",
+  "Take a stored copy out of the spirit (within 5 ft)": "Sacar del espíritu una copia guardada (a 5 pies)",
   "Spend 1 fate point: −5 to its next roll": "Gastar 1 punto de destino: −5 a su próxima tirada",
   "Once per round: +prof to AC": "Una vez por ronda: +competencia a la CA",
   "Once per round: +prof to your next save": "Una vez por ronda: +competencia a tu próxima salvación",

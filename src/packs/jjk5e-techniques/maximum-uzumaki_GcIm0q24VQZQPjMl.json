@@ -140,9 +140,9 @@
    "technique": "Cursed Spirit Manipulation",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "7328d75d21",
-   "automationNotes": "Automated: choose 2+ stored spirits; +1d12 and +5 ft of cone per spirit above 2; the spirits are destroyed. Extracting their actions (3/4/5/10 CE) stays with the GM."
+   "automation": "automated",
+   "rev": "827d9cafe0",
+   "automationNotes": "Choose two or more stored spirits. Each one above 2 adds 1d12 and 5 ft of cone. After the cone, choose which of their actions you keep: 3 CE for a bonus action, 4 for an action, 5 for a reaction, 10 for a legendary action. They go to your sheet with the numbers of the spirit and can be used once. Then the spirits die. Cancelling before the cone keeps the spirits."
   }
  },
  "folder": "f8ljC8WN5acnKcA4",

@@ -3133,6 +3133,37 @@
       "NoPlace": "The clones need your token on this scene, the open domain and a GM connected.",
       "Locked": "{name} cannot be summoned for {n} more round(s)."
     },
+    "Vengeful": {
+      "Risen": "The strain is too much: your Vengeful Spirit manifests.",
+      "Dead": "Your Vengeful Spirit was killed. It returns after your next long rest.",
+      "Berserk": "Berserk",
+      "Wild": "{name} goes berserk. It attacks whoever hurt you last, then the creature closest to you.",
+      "Attacks": "{name} is berserk and goes for {target}.",
+      "Nobody": "There is no creature within 200 feet: {name} stops and unmanifests.",
+      "NotOut": "Your Vengeful Spirit is not manifested.",
+      "Tried": "You already tried to calm it this round.",
+      "Calmed": "{name} stops attacking and unmanifests.",
+      "NotCalmed": "{name} does not calm down (DC {dc}).",
+      "ClawMissed": "The Claw misses {name}: there is no DNA.",
+      "InSpirit": "This copy is inside your Vengeful Spirit. Use an action within 5 ft of it to take it out.",
+      "NothingStored": "There are no copies inside your Vengeful Spirit.",
+      "TooFar": "You must be within 5 ft of your manifested Vengeful Spirit.",
+      "Take": "Copy you take out",
+      "Leave": "Copy you leave inside",
+      "Taken": "You take {name} out of your Vengeful Spirit.",
+      "NoAttackAction": "The claw is part of your Attack action, and you have already spent your action on something else."
+    },
+    "Uzumaki": {
+      "Title": "Uzumaki: actions of the spirits",
+      "Hint": "Choose the actions you keep. Each one can be used once. You have {n} CE.",
+      "Take": "Extract",
+      "bonus": "bonus action",
+      "action": "action",
+      "reaction": "reaction",
+      "legendary": "legendary action",
+      "Short": "Those actions cost {n} CE and you do not have it.",
+      "Taken": "Extracts {names} for {n} CE."
+    },
     "Extra": {
       "EyeDamage": "Damage to your eyes, before halving it",
       "Eyes": "The eyes of {name} take {n} damage and stay at {left}.",
