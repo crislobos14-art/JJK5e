@@ -23,12 +23,13 @@ Qué hace JJK 5e con cada módulo y qué pasa sin él. **Solo se ha probado sin 
 
 El informe de integración del DJ dice qué módulos están activos y si falta alguna función que JJK necesita.
 
-## Migrar a 3.49.0
+## Migrar a 3.50.0
 
 1. Haz una copia del mundo.
 2. Instala la versión y recarga con F5 en todos los navegadores.
 3. Abre el asistente JJK de cada personaje y pulsa **Actualizar automatizaciones**. Conserva usos, EM, shikigami domados y Totalities ya hechas. Repetirlo no cambia nada.
    Quien use Dark Claw debe elegir sus opciones de garra una vez: el interruptor antiguo valía para cualquier arma y se quita al elegir.
+   Quien ya tenga una Cursewrought Armor, Gradient Armor o Floating Armor debe quitarla y añadirla otra vez para elegir su armadura.
 4. Las criaturas invocadas antes de actualizar siguen con su registro anterior. Si una da problemas, devuélvela y vuelve a invocarla.
 
-No hay cambio de datos del mundo: se puede volver a la 3.48.0 con `rollback-v3.48.0.zip`.
+No hay cambio de datos del mundo: se puede volver a la 3.49.0 con `rollback-v3.49.0.zip`.

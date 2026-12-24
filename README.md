@@ -496,6 +496,8 @@ Version 3.47 adds automation for Puppet Manipulation, Clone, Cursed Corpse Creat
 Version 3.48 adds rolled grapples and shoves, the shared damage of the Cursed Centipede, and automation for 8 techniques and 15 feats.
 
 Version 3.49 adds attack rolls through the shadow, reversals that ask for their choices, and a window for whatever keeps you standing at 0 hit points.
+
+Version 3.50 adds cursed tools and items that act by themselves, the collisions of Sky Destruction, the explosions of Living Bomb and the vibes of Emotional Melodies.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

@@ -17,7 +17,7 @@
  * On an effect: vibe { key, item }, vibeFrom uuid, extraTurn { at }, limbCount { arms, legs }.
  * On an actor: collide { at, bodies }, bombed { token, activity, at }.
  */
-import { askInk, inkCard, inkGroup, inkPick, inkStepper } from "./jjk5e-ink-forms.mjs";
+import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
 const BODY_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 /** Sky Destruction: twice the CE modifier for each other creature, and once more for each size it has over Tiny. Pure. */
 export const collisionDamage = (mod, others) => others.reduce((sum, size) => sum + mod * (2 + Math.max(0, BODY_SIZES.indexOf(size))), 0);
@@ -203,9 +203,9 @@ export function connectEncore(d) {
     if (!mark?.at || deciders(actor)[0] !== game.user?.id) return;
     const now = flags(actor).bombed, item = actor.items.get(now.item), rule = flags(item).bombs?.[now.activity], center = await fromUuid(now.token).catch(() => null);
     if (!rule || !center?.parent) return;
-    const near = [...center.parent.tokens].filter((tk) => tk.actor && tk.id !== center.id && !tk.hidden && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(center, tk) <= rule.feet), limbs = rule.limbs ? ["rarm", "larm", "rleg", "lleg"].filter((key) => flags(center.actor).limbs?.[key] !== "lost") : [];
+    const feet = rule.feet + (hasFeatureNamed(actor, "Stronger Explosions") ? 5 : 0), near = [...center.parent.tokens].filter((tk) => tk.actor && tk.id !== center.id && !tk.hidden && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(center, tk) <= feet), limbs = rule.limbs ? ["rarm", "larm", "rleg", "lleg"].filter((key) => flags(center.actor).limbs?.[key] !== "lost") : [];
     if (!near.length && !limbs.length) return;
-    const out = await askInk({ title: item.name, width: 440, action: t("Encore.Explode"), icon: "fas fa-bomb", cancel: t("Encore.NoMore"), content: (limbs.length ? inkGroup(t("Encore.WhichPart", { name: center.name }), cards("limb", limbs.map((key) => [key, t(`Limb.${key}`)]))) : "") + (near.length ? inkGroup(t("Encore.Near", { n: rule.feet }), near.map((tk) => inkCard({ name: "near", value: tk.id, label: tk.name, checked: true })).join("")) : ""), read: (form) => ({ limb: picked(form, "limb"), ids: [...form.querySelectorAll('input[name="near"]')].filter((x) => x.checked).map((x) => x.value) }) });
+    const out = await askInk({ title: item.name, width: 440, action: t("Encore.Explode"), icon: "fas fa-bomb", cancel: t("Encore.NoMore"), content: (limbs.length ? inkGroup(t("Encore.WhichPart", { name: center.name }), cards("limb", limbs.map((key) => [key, t(`Limb.${key}`)]))) : "") + (near.length ? inkGroup(t("Encore.Near", { n: feet }), near.map((tk) => inkCard({ name: "near", value: tk.id, label: tk.name, checked: true })).join("")) : ""), read: (form) => ({ limb: picked(form, "limb"), ids: [...form.querySelectorAll('input[name="near"]')].filter((x) => x.checked).map((x) => x.value) }) });
     if (!out) return;
     if (out.limb) await viaTech("bombLimb", { actorUuid: actor.uuid, tokenUuid: center.uuid, limb: out.limb });
     if (out.ids.length) { await aim(out.ids); await item.system.activities.get(rule.splash)?.use({}, { configure: false }, {}); }

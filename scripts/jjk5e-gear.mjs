@@ -152,7 +152,7 @@ export function connectGear(d) {
       if (!lost.length) return refuse("Gear.NoLimb", { name: actor.name });
       return ask(activity, usage, "jjkLimb", { action: t("Gear.Zip"), icon: "fas fa-link", content: inkGroup(t("Gear.WhichLimb"), cards("limb", lost.map((l) => [l.key, t(`Limb.${l.key}`)]))), read: (form) => picked(form, "limb") });
     }
-    if (f.honorable === id && !usage?.jjkSure) return ask(activity, usage, "jjkSure", { action: t("Gear.Die"), icon: "fas fa-skull", content: `<p>${t("Gear.DieAsk", { name: esc(actor.name) })}</p>`, read: () => true });
+    if (f.honorable === id && !usage?.jjkSure) return ask(activity, usage, "jjkSure", { risky: true, action: t("Gear.Die"), icon: "fas fa-skull", content: `<p>${t("Gear.DieAsk", { name: esc(actor.name) })}</p>`, read: () => true });
     if (f.jar?.seal === id) {
       const list = marks(), target = list[0], me = docOf(actorToken(actor));
       if (list.length !== 1) return refuse("Contest.One");

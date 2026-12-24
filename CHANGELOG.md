@@ -1,4 +1,27 @@
 # Changelog
+## 3.50.0 - Cursed tools that act by themselves, vibes, explosions and collisions
+
+**Cursed tools and items**
+- **Cursewrought Armor**, **Gradient Armor** and **Floating Armor** ask which of your armors they are, and work while you wear it.
+- **Black Rope** is charged before the attack: each hit turns off the cursed energy of the target and wears the rope out. **Dragon Bone** remembers its last cut and adds a third of it where you choose.
+- **Seki** takes cursed energy on a critical hit. **Dragonfly Knuckles** add their die, their second attack and their disadvantage. **Sword of Extermination** rolls the save of the cursed spirit.
+- **Cursed Tanto** adds its die to your AC, and has Honorable Death. **Chain of 1000 Miles** gains its 60 ft.
+- **Poison Jar** seals cursed spirits by their CR and gives them back when it breaks. **Cursed Rope** frees its target. **Cursed Zipper** holds a lost arm or leg.
+- **Lesser Warding Talisman** puts its barrier on the map. **Basic Cursed Tool Knife** cuts a hole in a Curtain.
+- **Repurposed Cursed Corpses** and **Staff of the Python** respect their days or hours of rest. **Whistling Bullets** can be loaded. **Cursed Seal Stamp** opens your binding vows.
+
+**Techniques**
+- **Sky Destruction**: each creature takes damage for every other one in the area, by its size.
+- **Living Bomb**: when the save fails, a window shows who is near and rolls their save. An arm or a leg can be lost.
+- **Excavation**, **Wall of Stone**, **Stone Arms** and **Basic Transmutation** say the AC and the hit points of what they create, with **Density Manipulation** and **Amplified Transmute**.
+
+**Feats and class features**
+- **Emotional Melodies** asks for the vibe, and each Sound Blast rolls the save. It all ends with your concentration.
+- **Quick Pose** ends its extra turn and gives Golden Week as a bonus action. **Regalia Versatility** changes between melee, ranged and shield.
+- **Additional Limbs** asks how many are arms and legs, and counts in grapples, shoves and saves.
+- **Cursed Projectiles** are spent only when they hit. **Master of Receipts** counts the uses of each creation.
+- **You Lost to a Monkey**: with Midi-QOL, it offers the critical after the hit.
+
 ## 3.49.0 - Attacks through the shadow, reversals that ask, and what keeps you standing at 0 hit points
 
 **Techniques**
