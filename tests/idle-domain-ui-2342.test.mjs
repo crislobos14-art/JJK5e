@@ -93,7 +93,7 @@ test("Spell shortcuts preserve both Divine Dogs costs and exclude hidden actions
   assert.deepEqual(shortcuts.filter(row => row.summon).map(row => row.cost).sort(), [1, 2]);
   assert.equal(shortcuts.filter(row => row.level === 11 && row.cost === 5).length, 2);
   actor.items.find(i => i.name === soul.name).system.activities.DkMPUGZUeB2uIync.isHidden = true;
-  assert.equal(techniqueShortcuts(actor, api).length, 3);
+  assert.equal(techniqueShortcuts(actor, api).length, 5);   // 3.46: two more, the orders to your shikigami
 });
 
 test("Visual presets use active providers and retain the rules area with visuals off", () => {

@@ -130,7 +130,7 @@ export function connectAdvanced(d) {
   const redrawPulses = () => {
     for (const button of globalThis.document?.querySelectorAll?.("[data-jjk5e-pulse][data-pulse-actor]") ?? []) { let actor = null; try { actor = fromUuidSync(button.dataset.pulseActor); } catch { /* the actor is gone */ } drawPulse(button, actor); }
   };
-  Hooks.on("updateActor", quiet("domain pulse", (_actor, changes) => { if (changes?.flags?.[ID] && ("pulseDone" in changes.flags[ID] || "domainState" in changes.flags[ID])) redrawPulses(); }));
+  Hooks.on("updateActor", quiet("domain pulse", (_actor, changes) => { if (changes?.flags?.[ID] && ("pulseDone" in changes.flags[ID] || "domainState" in changes.flags[ID] || "-=domainState" in changes.flags[ID])) redrawPulses(); }));
   Hooks.on("updateCombat", quiet("domain pulse", (_combat, changes) => { if ("round" in (changes ?? {})) redrawPulses(); }));
   Hooks.on("deleteCombat", quiet("domain pulse", redrawPulses));
   Hooks.on("renderChatMessageHTML", (message, html) => {

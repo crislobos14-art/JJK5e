@@ -541,11 +541,35 @@ function tidesPanel(actor) {
     + table(L(`Death Swarm (in the domain, action): up to ${s.ceMod} sea shikigami, each makes one sure hit`, `Death Swarm (en el dominio, acción): hasta ${s.ceMod} shikigami marinos, cada uno da un golpe seguro`),
       [L("Shikigami", "Shikigami"), L("CE", "EM")], [["Giant Sea Eel", 1], ["Swarm of Piranhas", 2], ["River Serpent", 4], ["Killer Whale", 6], ["Sperm Whale", 12]].map(([n, c]) => ({ cells: [esc(n), String(c)] })));
 }
-const tenShadowsPanel = costPanel(["Shikigami: CE to summon", "Shikigami: EM para invocar"], [["Shikigami", "Shikigami"], ["CE", "EM"], ["After taming", "Tras domarlo"]],
-  () => [["Divine Dogs", "1 / dog", "1 / perro", ["Pack Tactics", "Tácticas de manada"]], ["Gama", "1", "1", ["Standing Leap", "Salto sin carrerilla"]], ["Nue", "2", "2", ["60 ft fly", "Vuelo 60 pies"]],
-    ["Great Serpent", "4", "4", ["+15 HP, Constrict", "+15 PG, Constreñir"]], ["Rabbit Escape", "6", "6", ["—", "—"]], ["Mourn Tiger", "7", "7", ["Mourning Roar", "Rugido de luto"]],
-    ["Max Elephant", "8", "8", ["+50 HP", "+50 PG"]], ["Round Deer", "9", "9", ["Antler attack", "Ataque de astas"]], ["Piercing Ox", "10", "10", ["Unrelenting Charge", "Carga implacable"]],
-    ["Divine General Mahoraga", "20", "20", ["—", "—"]]].map(([n, en, es, alt]) => ({ cells: [esc(n), esc(L(en, es)), esc(L(...alt))] })));
+const SHADOW_ROWS = [["Divine Dogs", "1", ["Pack Tactics", "Tácticas de manada"], "mcfefVYZhnhS45Sw"], ["Gama", "1", ["Standing Leap", "Salto sin carrerilla"], "CgMIB2UA7oyD1B7b"], ["Nue", "2", ["60 ft fly", "Vuelo 60 pies"], "WiGe14HGuDNFK3oT"],
+  ["Great Serpent", "4", ["+15 HP, Constrict", "+15 PG, Constreñir"], "EYNXif8dlmqnAGSU"], ["Rabbit Escape", "6", ["—", "—"], "y1WkAUYBMEjnrzyj"], ["Mourn Tiger", "7", ["Mourning Roar", "Rugido de luto"], "mZEglaN8EEboJKdr"],
+  ["Max Elephant", "8", ["+50 HP", "+50 PG"], "SuazGsEn6RwAuSlo"], ["Round Deer", "9", ["Antler attack", "Ataque de astas"], "ZOCLEJjcHkbpPPJH"], ["Piercing Ox", "10", ["Unrelenting Charge", "Carga implacable"], "IRTS95BmUOD4S1x2"],
+  ["Divine General Mahoraga", "20", ["—", "—"], "EEmAyNxjNLkLCRhI"]];
+const SHADOW_STATE = { untamed: ["Untamed", "Sin domar"], tamed: ["Ready", "Disponible"], out: ["Out", "Fuera"], lost: ["Dead", "Muerto"], recalled: ["Until a long rest", "Hasta el descanso largo"], locked: ["Dispelled", "Disipado"] };
+/** Where each shikigami is now: the roster of the sheet, the summons on the map, the dead, the recalled and the dispelled. Pure. */
+export function shadowStates({ list = {}, fallen = [], recalled = [], locks = [], out = [], now = 0 }) {
+  const has = (names, name) => names.some((n) => String(n).toLowerCase().replace("mourning tiger", "mourn tiger").replace(/^mahoraga/, "divine general mahoraga") === name.toLowerCase());
+  return Object.fromEntries(SHADOW_ROWS.map(([name, , , id]) => {
+    const here = out.filter((e) => e.activityId === id || (id === "mcfefVYZhnhS45Sw" && e.activityId === "ajQ0RdpMMz5EBr4j")), lock = locks.find((l) => l.activity === id && Number(l.until) > now);
+    const state = has(fallen, name) || list[name] === "lost" ? "lost" : here.length ? "out" : has(recalled, name) ? "recalled" : lock ? "locked" : name === "Divine Dogs" || ["tamed", "out"].includes(list[name]) ? "tamed" : "untamed";
+    return [name, { state, out: here, rounds: lock ? Math.ceil((Number(lock.until) - now) / 6) : 0 }];
+  }));
+}
+function tenShadowsPanel(actor) {
+  const f = actor?.flags?.[ID] ?? {}, registry = Object.values(f.summonRegistry?.entries ?? {}).filter((e) => e.state === "active"), def = { id: "shadows" };
+  const states = shadowStates({ list: f.techTrackers?.shadows?.list, fallen: f.fallenShikigami, recalled: f.recalledShikigami, locks: f.dispelledSummons, out: registry, now: Number(globalThis.game?.time?.worldTime) || 0 });
+  const hp = (e) => { let a = null; try { a = globalThis.fromUuidSync?.(e.tokenUuid)?.actor; } catch { /* the token is on another scene or gone */ } const v = a?.system?.attributes?.hp; return v ? `${v.value}/${v.effectiveMax ?? v.max}` : ""; };
+  const text = (s) => `${esc(L(...SHADOW_STATE[s.state]))}${s.out.length && s.state === "out" ? ` ${esc(s.out.map(hp).filter(Boolean).join(" · "))}` : s.rounds && s.state === "locked" ? ` (${s.rounds})` : ""}`;
+  const button = (id, off) => (id ? useBtn(actor, def, id, "fa-ghost", L("Summon", "Invocar"), { disabled: off }) : "");
+  const rows = SHADOW_ROWS.map(([name, ce, alt, id]) => { const s = states[name], idle = !["tamed", "out"].includes(s.state) || (s.state === "out" && name !== "Divine Dogs"); return { on: s.state === "out", off: idle && s.state !== "out", nw: [1], cells: [esc(name), name === "Divine Dogs" ? esc(L("1 / dog", "1 / perro")) : ce, text(s), esc(L(...alt)), button(id, idle)] }; });
+  for (const item of actor?.items ?? []) for (const [id, ce] of Object.entries(item.flags?.[ID]?.totalityMade ? item.flags[ID].ceCosts ?? {} : {})) {
+    const here = registry.filter((e) => e.activityId === id);
+    rows.push({ on: !!here.length, cells: [esc(item.name), String(ce), text({ state: here.length ? "out" : "tamed", out: here, rounds: 0 }), "—", button(id, !!here.length)] });
+  }
+  const body = [...(actor?.effects ?? [])].find((e) => !e.disabled && e.flags?.[ID]?.embodied), stored = [...(actor?.items ?? [])].filter((i) => i.system?.container === "JjkShadowStorage").length;
+  return strip([[L("out at once", "a la vez"), `${registry.filter((e) => e.technique === "Ten Shadows" && !e.gardenCopy).length} / ${Math.ceil(sheetStats(actor).level / 2)}`], stored ? [L("stored in your shadow", "en tu sombra"), String(stored)] : null, body ? [L("embodied", "encarnado"), body.name.replace(/^[^:]+:\s*/, "")] : null])
+    + table(L("Shikigami: state and CE to summon", "Shikigami: estado y EM para invocar"), [L("Shikigami", "Shikigami"), L("CE", "EM"), L("State", "Estado"), L("Gives when fused", "Aporta al fusionarse"), L("Action", "Acción")], rows);
+}
 const IDLE_ALTER = [["Sword Arms", 2, ["Unarmed strikes slash; light, finesse, martial", "Golpes sin armas cortantes; ligeros, sutiles, marciales"], ["No Spike Hands or Wings", "Sin Spike Hands ni Wings"]],
   ["Spike Hands", 2, ["Unarmed strikes pierce, + proficiency damage", "Golpes sin armas perforantes, + competencia al daño"], ["No Sword Arms or Wings", "Sin Sword Arms ni Wings"]],
   ["Arm Shields", 2, ["+2 AC", "+2 CA"], ["No Wings", "Sin Wings"]], ["Long Arms", 2, ["+10 ft melee reach", "+10 pies de alcance"], ["No Wings", "Sin Wings"]],

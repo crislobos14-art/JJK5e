@@ -61,7 +61,7 @@ test("Totality combines eligible profiles and retains fractional CE independentl
     abilities: { str: 16, dex: 14, con: 12, int: 6, wis: 10, cha: 14 }, speeds: { walk: 10, fly: 80 } };
   const donor = { id: "ox", fallen: true, hp: 40, ac: 15, ce: 9, cr: 5, size: "lg",
     abilities: { str: 12, dex: 8, con: 12, int: 18, wis: 8, cha: 12 }, speeds: { walk: 30 } };
-  assert.deepEqual(S.totalityPlan(base, donor), { abilities: { str: 17, dex: 13, con: 13, wis: 9, cha: 15 },
+  assert.deepEqual(S.totalityPlan(base, donor), { abilities: { str: 17, dex: 14, con: 13, wis: 10, cha: 15 },
     speeds: { walk: 40, burrow: 0, climb: 0, fly: 80, swim: 0 }, ac: 15, hp: 70, cost: 10, cr: 7, sizes: ["med", "lg"] });
   assert.equal(S.totalityPlan({ ...base, ce: 1 }, donor).cost, 9.5);
   assert.equal(S.totalityPlan({ ...base, totality: true }, donor), null);

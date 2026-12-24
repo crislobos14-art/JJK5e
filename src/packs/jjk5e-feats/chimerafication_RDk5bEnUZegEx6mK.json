@@ -37,9 +37,9 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "70d62857f7",
-   "automationNotes": "Totality can fuse up to half your proficiency bonus (rounded up) + 1 tamed shikigami into a Chimera.",
-   "automation": "manual"
+   "rev": "8fa7e68d24",
+   "automationNotes": "When you plan a Totality you can choose a tamed shikigami too, and mark several: up to half your proficiency bonus, rounded up, + 1 besides the base. Hit points and speeds add up, each score is the highest plus the modifiers of the others, and the cost is the highest plus half of each other. A tamed shikigami that goes into it is recorded as dead when the GM confirms the ritual. The second alteration of Well’s Unknown Abyss is applied by the GM on the altered sheet.",
+   "automation": "partial"
   }
  },
  "folder": "9OwEZW5sd90aZTPm",

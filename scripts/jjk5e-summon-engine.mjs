@@ -147,7 +147,8 @@ export function totalityPlan(base, donor) {
   for (const key of TOTALITY_ABILITIES) {
     const a = base.abilities?.[key], b = donor.abilities?.[key];
     if (![a, b].every(Number.isFinite)) return null;
-    abilities[key] = Math.max(a, b) + Math.floor((Math.min(a, b) - 10) / 2);
+    // «They gain a bonus»: a negative modifier takes nothing away. The Divine Dog Totality of V.6 keeps its Charisma of 6.
+    abilities[key] = Math.max(a, b) + Math.max(0, Math.floor((Math.min(a, b) - 10) / 2));
   }
   const speedFeet = (profile, key) => {
     const value = n0(profile.speeds?.[key]);
@@ -627,7 +628,9 @@ export function inheritTotality(draft, donor, abilities) {
     for (const [part, delta] of dice) if (delta > 0) part.number += delta;
   };
   draft.items ??= [];
-  for (const item of draft.items) adjust(item, base);
+  // With several donors the items of the base grow once, on the first pass.
+  if (!draft.jjkGrown) for (const item of draft.items) adjust(item, base);
+  Object.defineProperty(draft, "jjkGrown", { value: true, configurable: true, enumerable: false });
   for (const source of donor.items ?? []) {
     if (source.flags?.jjk5e?.cePool) continue;
     const item = structuredClone(source);

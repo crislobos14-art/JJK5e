@@ -152,6 +152,85 @@
     "description": {
      "chatFlavor": "The target automatically fails the Acrobatics check inside your domain. Apply the linked effect to the target."
     }
+   },
+   "ShadowStoreItem1": {
+    "_id": "ShadowStoreItem1",
+    "type": "utility",
+    "name": "Shadow Storage: put an object in (no CE)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "ShadowTrapDark01": {
+    "_id": "ShadowTrapDark01",
+    "type": "utility",
+    "name": "Before the trap: target in complete darkness or a veil",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "PuKBPcCWXBtLyQwQ",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -198,9 +277,13 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "de3f201f56",
-   "automationNotes": "Apply the trap on a failed Acrobatics check. Roll with disadvantage in darkness or a veil. Use the domain activity to skip that check for a target inside your domain. The escape reminder defaults to the stronger Strength or Dexterity save; the creature can opt to roll the other manually. Track load, breath and reappearance prone within 5 ft with the GM.",
-   "shadowTrapDomain": "nF2O7kg7R8KzG5xw"
+   "rev": "b1bed7a7c6",
+   "automationNotes": "Putting an object in costs nothing; taking one out costs 1 CE and asks which. What is inside stays on your sheet, counts for your carrying capacity and cannot be used until you take it out. For the trap, the target rolls Acrobatics against your DC: use the darkness option on it first if it applies, or the domain option to skip the roll. The trapped creature repeats a Strength or Dexterity save at the end of its turns. The table keeps the weight of a trapped creature, its breath and where it reappears.",
+   "shadowTrapDomain": "nF2O7kg7R8KzG5xw",
+   "shadowStore": {
+    "48qkc8s1CPwBVvK0": "withdraw",
+    "ShadowStoreItem1": "deposit"
+   }
   }
  },
  "folder": "gEGcEQE7nJFCsor6",
@@ -234,6 +317,32 @@
     }
    },
    "_key": "!items.effects!Msi6iz1TGSA7DnZl.ox7U9rokaQeYgWdN"
+  },
+  {
+   "_id": "PuKBPcCWXBtLyQwQ",
+   "name": "Darkness: disadvantage on the next check",
+   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "mode": "disadvantage",
+      "kinds": [
+       "check"
+      ]
+     }
+    }
+   },
+   "_key": "!items.effects!Msi6iz1TGSA7DnZl.PuKBPcCWXBtLyQwQ"
   }
  ]
 }

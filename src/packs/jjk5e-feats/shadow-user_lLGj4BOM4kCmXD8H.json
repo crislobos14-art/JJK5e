@@ -24,7 +24,7 @@
    "kuA3cfcogTqEo5lL": {
     "_id": "kuA3cfcogTqEo5lL",
     "type": "utility",
-    "name": "Action (2 CE): Shadow User",
+    "name": "Shadow Skulker (2 CE): enter the shadows",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -38,28 +38,35 @@
      }
     },
     "range": {
-     "value": "10",
-     "units": "ft"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "self"
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "KQWGcibNTtKoLhZ6",
+      "onSave": false
+     }
+    ]
    },
    "ciXDfDhKit2nz2JO": {
     "_id": "ciXDfDhKit2nz2JO",
     "type": "utility",
-    "name": "Action (1 CE): Shadow User",
+    "name": "Shadow Skulker (1 CE): stay in the shadow, start of your turn",
     "sort": 100000,
     "activation": {
-     "type": "action",
-     "value": 1,
-     "condition": ""
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
     },
     "consumption": {
      "targets": [],
@@ -68,17 +75,29 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": [
+     {
+      "_id": "KQWGcibNTtKoLhZ6",
+      "onSave": false
+     }
+    ]
    },
    "ob4aL0vEOTKn1k5C": {
     "_id": "ob4aL0vEOTKn1k5C",
     "type": "save",
-    "name": "Reaction (1 CE): DEX save, prone",
+    "name": "Shadow Ridge (1 CE): DEX save, prone and disadvantage",
     "sort": 200000,
     "activation": {
      "type": "reaction",
@@ -121,17 +140,21 @@
      {
       "_id": "8eFkxQ9czoPaSqGB",
       "onSave": false
+     },
+     {
+      "_id": "kFbhrdNGUzVuv2Vy",
+      "onSave": false
      }
     ],
     "useConditionText": "false"
    },
    "FnR02810yOmG8buU": {
     "_id": "FnR02810yOmG8buU",
-    "type": "utility",
-    "name": "Action (3 CE): Shadow User",
+    "type": "save",
+    "name": "Shadow Ridge (3 CE): the save has disadvantage",
     "sort": 300000,
     "activation": {
-     "type": "action",
+     "type": "reaction",
      "value": 1,
      "condition": ""
     },
@@ -142,12 +165,42 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "10",
+     "units": "ft"
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1"
+     }
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "none",
+     "parts": []
+    },
+    "effects": [
+     {
+      "_id": "8eFkxQ9czoPaSqGB",
+      "onSave": false
+     },
+     {
+      "_id": "kFbhrdNGUzVuv2Vy",
+      "onSave": false
+     }
+    ],
+    "useConditionText": "false"
    }
   },
   "prerequisites": {
@@ -173,9 +226,12 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "a06f70e29a",
+   "rev": "37edc35046",
    "automation": "partial",
-   "automationNotes": "The costs and the save are automatic. Movement between shadows and cover are resolved on the map."
+   "automationNotes": "Use the option you chose. Shadow Skulker gives full cover until the start of your next turn; pay 1 CE then to stay. Shadow Ridge is used before the attack is rolled: a failed save leaves the attacker prone and with disadvantage on that attack. The table decides where you come out and whether the shadow is lit. Add the two spells to your sheet if you chose them.",
+   "saveHarder": {
+    "FnR02810yOmG8buU": true
+   }
   }
  },
  "effects": [
@@ -197,6 +253,59 @@
     }
    },
    "_key": "!items.effects!lLGj4BOM4kCmXD8H.8eFkxQ9czoPaSqGB"
+  },
+  {
+   "_id": "KQWGcibNTtKoLhZ6",
+   "name": "Shadow Skulker: full cover",
+   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "coverTotal"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnStartSource"
+     ]
+    }
+   },
+   "_key": "!items.effects!lLGj4BOM4kCmXD8H.KQWGcibNTtKoLhZ6"
+  },
+  {
+   "_id": "kFbhrdNGUzVuv2Vy",
+   "name": "Shadow Ridge: disadvantage on this attack",
+   "img": "modules/jjk5e/icons/techniques/ten-shadows.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "nextD20": {
+      "mode": "disadvantage",
+      "kinds": [
+       "attack"
+      ]
+     }
+    }
+   },
+   "_key": "!items.effects!lLGj4BOM4kCmXD8H.kFbhrdNGUzVuv2Vy"
   }
  ],
  "folder": "9OwEZW5sd90aZTPm",

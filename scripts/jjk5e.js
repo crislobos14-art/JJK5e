@@ -45,6 +45,7 @@ import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
+import { connectShadows, chimeraPlan, chimeraLimit } from "./jjk5e-shadows.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
   PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
@@ -1533,7 +1534,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null;
+let EXTRAS=null; let SHADOWS = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -5600,6 +5601,12 @@ const INSECT_STORAGE = createInsectStorage({ onHook,
     <ul>${items.map(item => `<li>${esc(item.name)}</li>`).join("")}</ul>`)
 });
 
+/** Ten Shadows: the same storage, without a weight limit of its own. What is inside still counts for carrying capacity (V.6). */
+const SHADOW_STORAGE = createInsectStorage({ onHook, MODULE_ID, isSummoned: () => true, isDead: () => false, ceAbility, isActiveGM, label: (en, es) => qol(en, es), reportError, onSpill: () => {},
+  hasFeature: (actor) => !!actor?.items?.some((item) => item.flags?.jjk5e?.shadowStore), containerId: "JjkShadowStorage", flag: "shadowStorage", name: ["Shadow Storage", "Almacén en la sombra"],
+  img: `modules/${MODULE_ID}/icons/techniques/ten-shadows.svg`, properties: [], capacityOf: () => Infinity, spills: false,
+  blocked: ["This item is inside your shadow. Use Shadow Storage (1 CE) to take it out.", "Este objeto está dentro de tu sombra. Usa Shadow Storage (1 EM) para sacarlo."] });
+
 async function openInsectStorage(actor) {
   const current = liveActor(actor);
   if (!current?.isOwner || !hasInsectStorage(current)) return false;
@@ -7060,7 +7067,7 @@ async function objectTransfigure(actor, paid, { refundable = true } = {}) {
     window: { resizable: true, title: t("ObjTransfig.Title"), icon: "fas fa-hammer" }, content, rejectClose: false,
     ok: { label: t("ObjTransfig.Apply"), callback: (_e, b) => { const f = b.form.elements;
       const sel = (n) => [...(f[n]?.selectedOptions ?? [])].map((o) => o.value);
-      return { item: f.item.value, add: sel("add"), remove: sel("remove"), steps: Number(f.steps.value) || 0, special: f.special.value }; } } });
+      return { item: f.namedItem("item").value, add: sel("add"), remove: sel("remove"), steps: Number(f.steps.value) || 0, special: f.special.value }; } } });
   if (!plan) { await refund(paid); return false; }
   return applyObjectTransfig(actor, plan, paid, { refundable });
 }
@@ -8919,6 +8926,7 @@ Hooks.once("init", () => {
   });
   SUMMONS.install();
   INSECT_STORAGE.install();
+  SHADOW_STORAGE.install();
   installVowMonitor();
   Hooks.once("ready", () => { seedVowLedger().catch((err) => reportError("vow ledger", err)); });
   onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${MODULE_ID}.summonRegistry`)) { refreshSummonApps(); refreshPanels(actor); } });
@@ -12018,7 +12026,7 @@ async function setNpcMultiattack(actor, input = null) {
     content: `<label>${t("NpcQuick.MultiCount")}<input type="number" name="count" min="2" max="8" step="1" value="${existing?.flags.jjk5e.multiattack.count ?? 2}"></label>
       <label>${t("NpcQuick.MultiWith")}<select name="item"><option value="">${t("NpcQuick.MultiAnyOption")}</option>
       ${choices.map((i) => `<option value="${i.id}" ${existing?.flags.jjk5e.multiattack.itemId === i.id ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select></label>`,
-    ok: { label: t("NpcQuick.Save"), callback: (e, b) => ({ count: b.form.elements.count.value, itemId: b.form.elements.item.value }) } });
+    ok: { label: t("NpcQuick.Save"), callback: (e, b) => ({ count: b.form.elements.count.value, itemId: b.form.elements.namedItem("item").value }) } });
   if (!input) return null;
   const count = clamp(Math.floor(Number(input.count) || 0), 2, 8);
   const item = input.itemId ? choices.find((i) => i.id === input.itemId) ?? null : null;
@@ -19092,7 +19100,7 @@ async function chooseWork(actor) {
     const res = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Opt.Money.Tool") }, rejectClose: false,
       content: `<label>${t("Opt.Money.Item")}<select name="item">${items.map((i) => `<option value="${i.id}">${esc(i.name)} (${fmtMoney(saleQuote(i, "4").value)})</option>`).join("")}</select></label>
         <label>${t("Mission.Grade")}<select name="grade">${Object.keys(TOOL_MULT).reverse().map((g) => `<option value="${g}">${esc(gradeLabel(g))} ×${TOOL_MULT[g]}</option>`).join("")}</select></label>`,
-      ok: { label: t("Opt.Money.Sell"), callback: (e, b) => ({ item: b.form.elements.item.value, grade: b.form.elements.grade.value }) } });
+      ok: { label: t("Opt.Money.Sell"), callback: (e, b) => ({ item: b.form.elements.namedItem("item").value, grade: b.form.elements.grade.value }) } });
     const item = res && items.find(i => i.id === res.item);
     const quote = item && saleQuote(item, res.grade);
     if (!quote || !(await confirmDialog(t("Opt.Money.Tool"), `<p>${t("Opt.Money.SellConfirm", { item: esc(item.name), n: fmtMoney(quote.value) })}</p>`))) return;
@@ -19513,7 +19521,7 @@ async function shikigamiFusionProfiles(actor) {
   return profiles;
 }
 
-async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
+async function chooseShikigamiFusion(title, bases, donors, proficiency = null, most = 1) {
   // The two have to be different: the first proposal already is, and without such a pair there is nothing to choose.
   const differ = (base, donor) => base.id !== donor.id && (!base.key || base.key !== donor.key);
   const first = bases.find(base => donors.some(donor => differ(base, donor)));
@@ -19526,12 +19534,13 @@ async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
     `<label>${t("Shikigami.FusionCount")} <input type="number" name="count" min="1" max="${proficiency}" value="1" step="1" required></label>
       <label><input name="shrink" type="checkbox"> ${t("Shikigami.FusionShrink")}</label>`;
   const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases, first)}</select></label>
-    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${quantity}`;
+    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${quantity}${most > 1 ? `<fieldset><legend>${t("Shadow.More", { n: most })}</legend>${donors.map(entry => `<label class="jjk-check"><input type="checkbox" name="more" value="${esc(entry.id)}"> ${esc(entry.name)}</label>`).join("")}</fieldset>` : ""}`;
   const pick = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title }, content: form, rejectClose: false,
     ok: { callback: (_event, button) => {
       const fields = button.form.elements;
-      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked };
+      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked,
+        ...(most > 1 ? { more: [...button.form.querySelectorAll('input[name="more"]:checked')].map(box => box.value) } : {}) };
     } }
   });
   if (!pick) return null;
@@ -19896,21 +19905,35 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 async function promptTotalityPlan(actor) {
   if (!actor?.isOwner || optOn("totalityAlt")) return;
   const profiles = (await shikigamiFusionProfiles(actor)).filter(entry => !entry.excluded);
+  // Chimerafication: tamed shikigami can be sacrificed too, and more than one can go into the fusion.
+  const chimeric = hasFeatureNamed(actor, "Chimerafication"), most = chimeric ? chimeraLimit(actor.system?.attributes?.prof) : 1;
   const picked = await chooseShikigamiFusion("Totality", profiles.filter(entry => entry.living && !entry.totality),
-    profiles.filter(entry => entry.fallen));
+    profiles.filter(entry => entry.fallen || (chimeric && entry.living && !entry.totality)), null, most);
   if (!picked) return;
-  const plan = totalityPlan(picked.base, picked.donor);
+  const donors = [...new Set([picked.donor, ...(picked.more ?? []).map(id => profiles.find(entry => entry.id === id))])].filter(entry => entry && entry.id !== picked.base?.id);
+  const plan = donors.length > 1 || (donors[0] && !donors[0].fallen) ? (donors.length <= most ? chimeraPlan(picked.base, donors, totalityPlan) : null) : totalityPlan(picked.base, picked.donor);
   if (!plan) { ui.notifications.warn(t("Shikigami.NoFusionProfiles")); return; }
   const abilities = Object.entries(plan.abilities).map(([key, value]) => `${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase())} ${value}`);
   const speeds = Object.entries(plan.speeds).filter(([, speed]) => speed > 0).map(([key, speed]) =>
     `${esc(CONFIG.DND5E?.movementTypes?.[key]?.label ?? key)} ${speed} ft`);
   const sizes = plan.sizes.map(size => esc(CONFIG.DND5E?.actorSizes?.[size]?.label ?? size));
-  await chat(actor, `<div class="jjk5e-card"><h4>${esc(picked.base.name)} + ${esc(picked.donor.name)}</h4>
+  const size = plan.sizes.length > 1 ? await chooseTotalitySize(plan.sizes) : plan.sizes[0];
+  if (plan.sizes.length > 1 && !size) return;
+  await chat(actor, `<div class="jjk5e-card"><h4>${esc(picked.base.name)} + ${donors.map(entry => esc(entry.name)).join(" + ")}</h4>
     <p>${t("Shikigami.TotalityStats", plan)}</p><p>${[...abilities, ...speeds, ...sizes].join(" · ")}</p>
     <p>${t("Shikigami.TotalityManual")}</p>
-    <button type="button" data-jjk5e-totality-draft>${t("Shikigami.TotalityDraft")}</button></div>`, {
-    flags: { jjk5e: { totalityDraft: { actorUuid: actor.uuid, baseId: picked.base.id, donorId: picked.donor.id } } }
+    <button type="button" data-jjk5e-totality-draft>${t("Shikigami.TotalityDraft")}</button>
+    <button type="button" data-jjk5e-totality-done>${t("Shadow.RitualDone")}</button></div>`, {
+    flags: { jjk5e: { totalityDraft: { actorUuid: actor.uuid, baseId: picked.base.id, donorId: donors[0].id, ...(size ? { size } : {}),
+      ...(donors.length > 1 || !donors[0].fallen ? { donorIds: donors.map(entry => entry.id), sacrificed: donors.filter(entry => !entry.fallen).map(entry => entry.key ?? entry.name) } : {}) } } }
   });
+}
+/** «Their size can be either of the shikigami.» */
+async function chooseTotalitySize(sizes) {
+  const label = (size) => CONFIG.DND5E?.actorSizes?.[size]?.label ?? size;
+  return foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Totality" }, rejectClose: false,
+    content: `<label>${t("Shadow.Size")} <select name="size">${sizes.map(size => `<option value="${esc(size)}">${esc(label(size))}</option>`).join("")}</select></label>`,
+    ok: { callback: (_event, button) => button.form.elements.size.value } });
 }
 
 const totalityDrafts = new Set();
@@ -19924,16 +19947,25 @@ async function createTotalityDraft(message) {
     const profiles = await shikigamiFusionProfiles(owner);
     const base = profiles.find(entry => entry.id === request.baseId);
     const donor = profiles.find(entry => entry.id === request.donorId);
-    if (!base?.living || base.totality || base.excluded || !donor?.fallen || donor.excluded || base.id===donor.id) return false;
-    const plan = totalityPlan(base, donor);
+    const donors = request.donorIds?.length ? request.donorIds.map(id => profiles.find(entry => entry.id === id)) : [donor];
+    const chimeric = request.donorIds?.length && hasFeatureNamed(owner, "Chimerafication") && donors.length <= chimeraLimit(owner.system?.attributes?.prof);
+    if (!base?.living || base.totality || base.excluded || donors.some(entry => !entry || !(entry.fallen || (chimeric && entry.living && !entry.totality)) || entry.excluded || entry.id === base.id)) return false;
+    const plan = chimeric ? chimeraPlan(base, donors, totalityPlan) : totalityPlan(base, donor);
     if (!plan) return false;
     const source = await fromUuid(base.uuid).catch(() => null);
     if (!source) return false;
-    const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donor.name });
+    const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donors.map(entry => entry.name).join(" + ") });
     const draft = await personalShikigamiData(owner, source, null, name);
-    const fallenSource = await fromUuid(donor.uuid).catch(() => null);
-    if (!fallenSource || fallenSource.uuid === source.uuid) return false;
-    inheritTotality(draft, fallenSource.toObject(), plan.abilities);
+    for (const entry of donors) {
+      const other = await fromUuid(entry.uuid).catch(() => null);
+      if (!other || other.uuid === source.uuid) return false;
+      inheritTotality(draft, other.toObject(), plan.abilities);
+    }
+    if (request.size && plan.sizes.includes(request.size)) {
+      draft.system.traits.size = request.size;
+      const squares = SHIKIGAMI_TOKEN_SIZES[request.size];
+      if (squares && draft.prototypeToken) draft.prototypeToken.width = draft.prototypeToken.height = squares;
+    }
     for (const [key, value] of Object.entries(plan.abilities)) draft.system.abilities[key].value = value;
     draft.system.attributes.hp = { ...draft.system.attributes.hp, max: plan.hp, value: plan.hp };
     draft.system.attributes.ac = { ...draft.system.attributes.ac, calc: "flat", flat: plan.ac };
@@ -20021,7 +20053,7 @@ async function postSummonDispelling(activity, usage) {
   const notice = summoner ? t("SummonDispelling.Request", { name: esc(summoner.name), summon: esc(token.name), dc }) :
     t("SummonDispelling.Manual", { summon: esc(token.name), dc });
   await chat(caster, `<div class="jjk5e-card"><p>${notice}</p>${button}</div>`, {
-    flags: { jjk5e: { summonDispelling: { summonerUuid: summoner?.uuid, targetUuid: token.uuid, dc, rounds } } }
+    flags: { jjk5e: { summonDispelling: { summonerUuid: summoner?.uuid, itemUuid: activity.item.uuid, targetUuid: token.uuid, dc, rounds } } }
   });
 }
 
@@ -20039,6 +20071,7 @@ async function rollSummonDispelling(message) {
   const roll = Array.isArray(result) ? result[0] : result;
   if (!Number.isFinite(roll?.total)) return false;
   const margin = request.dc - roll.total;
+  if (margin > 0) await viaTech("dispelSummon", { actorUuid: summoner.uuid, messageUuid: message.uuid, margin });
   const key = margin >= 5 ? "Dismiss" : margin > 0 ? "Invert" : "Saved";
   await chat(summoner, `<p>${t(`SummonDispelling.${key}`, { name: esc(token.name), rounds: request.rounds })}</p>`,
     { flags: { jjk5e: { dispellingReply: message.uuid } } });
@@ -22603,6 +22636,7 @@ function damageReactionsOf(actor) {
     if (!r?.formula || !i.system?.activities?.get?.(r.activity)) return false;
     // Dark Vortex's Absorb: only while the creature keeps concentrating on the vortex.
     if (r.whileConcentrating && !concentrating237(actor,i)) return false;
+    if (r.swapClone && !SHADOWS?.clonesOf(actor).length) return false;
     // "uses": the reaction spends a use of its item (Uncanny Endurance, Swift Escape).
     if (r.uses && !(damageReactionUses(i) > 0)) return false;
     return !ADVANCED || ADVANCED.reactionReady(actor, i, r);
@@ -22663,7 +22697,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   if (r.uses && !(damageReactionUses(item) > 0)) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const whole = Math.max(0, Math.floor(Number(lost?.hp) || 0)) + Math.max(0, Math.floor(Number(lost?.temp) || 0));
   // How much CE, which spirit or how many hit points of the pool: asked before anything is paid.
-  const asked = ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
+  const asked = r.swapClone ? await SHADOWS?.swapReaction(actor, item) : ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
   if (!asked) return false;
   const price = asked.cost ?? cost;
   const roll = await new Roll(asked.formula ? safeFormula(asked.formula, data) : r.formula === "all" ? String(whole) : r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
@@ -26928,6 +26962,10 @@ EXTRAS = connectExtras({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveG
   minutes: (_effect, n) => (fxV14() ? { value: n * 60, units: "seconds" } : { seconds: n * 60, rounds: n * 10 }),
   initiativePulse: initiativePulse240, corruptionOf: corruptionTotalOf, packItem: packDocByName, ownDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor),
   poolRoom: (actor) => { const pool = findPool(actor); return pool ? Math.max(0, poolMax(pool) - poolValue(pool)) : 0; } });
+
+// 3.46: Ten Shadows: rituals, Embodiment, shadow storage, the clones of the domain (scripts/jjk5e-shadows.mjs).
+SHADOWS = connectShadows({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, docClass, baseName, ceMod, fxData, liveWard, hasFeatureNamed, getDomain, domainOpen, clonePositions, spendCE,
+  storage: SHADOW_STORAGE, profilesOf: shikigamiFusionProfiles });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

@@ -83,7 +83,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Straw Doll Technique | 5 | 14 | 0 | 1 | 8 | 0 | 0 | 5 | 0 | 3 | burst | 510294737e27 |
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | 6d355a8c3740 |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
-| Ten Shadows | 6 | 25 | 0 | 1 | 0 | 0 | 0 | 24 | 14 | 0 | smoke | 3836c776777f |
+| Ten Shadows | 6 | 29 | 0 | 1 | 0 | 0 | 0 | 28 | 14 | 0 | smoke | e3b810f8992d |
 | Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | bf8f4097547b |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | d5d889390c95 |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 579897fcc7dd |

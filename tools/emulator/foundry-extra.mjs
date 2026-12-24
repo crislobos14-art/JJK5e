@@ -269,7 +269,8 @@ export function installFoundryExtra(env, { ROOT, MANIFEST }) {
     const changes = ctx.foundry.utils.expandObject(structuredClone(delta));
     for (const change of changes.items ?? []) {
       const item = data.items.find((i) => i._id === change._id);
-      if (item) ctx.foundry.utils.mergeObject(item, ctx.foundry.utils.expandObject(change)); else data.items.push(change);
+      if (change._tombstone) data.items = data.items.filter((i) => i._id !== change._id);
+      else if (item) ctx.foundry.utils.mergeObject(item, ctx.foundry.utils.expandObject(change)); else data.items.push(change);
     }
     const effects = [...[...base.effects].map((e) => e.toObject()), ...(changes.effects ?? [])];
     delete changes.items; delete changes.effects;

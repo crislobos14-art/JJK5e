@@ -1,5 +1,4 @@
-/** V6 Insect Storage. The container stays on the summoner, even when the summon ends. */
-const INSECT_CONTAINER_ID = "JjkInsectStorage";
+/** V6 Insect Storage, and since 3.46 the Shadow Storage of Ten Shadows. The container stays on the summoner, even when the summon ends. */
 const INSECT_ITEM_TYPES = new Set(["weapon", "equipment", "consumable", "container", "loot", "tool"]);
 const KG_PER_LB = 0.45359237;
 
@@ -18,22 +17,25 @@ export function insectWeightLb(item) {
 }
 
 export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead, ceAbility, isActiveGM, label, reportError, onSpill,
+  containerId = "JjkInsectStorage", flag = "insectStorage", name = ["Insect Storage", "Almacén del ciempiés"], img = `modules/${MODULE_ID}/icons/techniques/centipede-shroud.svg`, properties = ["weightlessContents"],
+  capacityOf = (actor) => insectStorageCapacity(Number(actor.system?.abilities?.[ceAbility(actor)]?.value), Number(actor.system?.attributes?.prof)), spills = true,
+  blocked = ["Withdraw this item from Insect Storage first.", "Retira este objeto del almacén del ciempiés para usarlo."],
   onHook = (event, fn) => Hooks.on(event, fn) }) {
-  const query = `${MODULE_ID}.insectStorage`;
+  const query = `${MODULE_ID}.${flag}`;
   const pending = new Map();
-  const isContainer = item => item?.id === INSECT_CONTAINER_ID && item.type === "container" && item.flags?.[MODULE_ID]?.insectStorage === true;
+  const isContainer = item => item?.id === containerId && item.type === "container" && item.flags?.[MODULE_ID]?.[flag] === true;
   const containerOf = actor => {
-    const item = actor?.items?.get(INSECT_CONTAINER_ID);
+    const item = actor?.items?.get(containerId);
     return isContainer(item) ? item : null;
   };
-  const stored = item => item?.system?.container === INSECT_CONTAINER_ID && !!containerOf(item.actor);
+  const stored = item => item?.system?.container === containerId && !!containerOf(item.actor);
   const freeForStorage = (item, occupied) => INSECT_ITEM_TYPES.has(item.type) && !isContainer(item) &&
     Number(item.system.quantity ?? 1) === 1 && !item.system.equipped && !item.system.attuned &&
     !Object.values(item.system.currency ?? {}).some(amount => Number(amount) > 0) &&
     !occupied.has(item.id) && Number.isFinite(insectWeightLb(item));
 
   function summary(actor) {
-    const capacity = insectStorageCapacity(Number(actor.system?.abilities?.[ceAbility(actor)]?.value), Number(actor.system?.attributes?.prof));
+    const capacity = capacityOf(actor);
     const items = actor.items.filter(stored);
     const occupied = new Set(actor.items.map(item => item.system?.container).filter(Boolean));
     return {
@@ -76,12 +78,12 @@ export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead,
       if (operation !== "deposit" || !state.available.includes(item)) return "item";
       if (!(state.capacity > 0) || state.weight + insectWeightLb(item) > state.capacity + 1e-8) return "capacity";
       if (!containerOf(actor)) {
-        if (actor.items.get(INSECT_CONTAINER_ID)) return "unavailable";
+        if (actor.items.get(containerId)) return "unavailable";
         await actor.createEmbeddedDocuments("Item", [{
-          _id: INSECT_CONTAINER_ID, name: label("Insect Storage", "Almacén del ciempiés"),
-          type: "container", img: `modules/${MODULE_ID}/icons/techniques/centipede-shroud.svg`,
-          system: { weight: { value: 0, units: "lb" }, properties: ["weightlessContents"], quantity: 1 },
-          flags: { [MODULE_ID]: { insectStorage: true } }
+          _id: containerId, name: label(...name),
+          type: "container", img,
+          system: { weight: { value: 0, units: "lb" }, properties, quantity: 1 },
+          flags: { [MODULE_ID]: { [flag]: true } }
         }], { keepId: true, jjk5eInsectStorage: true });
         state = summary(actor);
       }
@@ -89,7 +91,7 @@ export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead,
       if (!state.summoned || !containerOf(actor)) return "unavailable";
       if (!state.available.includes(item)) return "item";
       if (!(state.capacity > 0) || state.weight + insectWeightLb(item) > state.capacity + 1e-8) return "capacity";
-      await item.update({ "system.container": INSECT_CONTAINER_ID }, { jjk5eInsectStorage: true });
+      await item.update({ "system.container": containerId }, { jjk5eInsectStorage: true });
       return stored(actor.items.get(id)) ? "ok" : "item";
     });
     pending.set(actor.uuid, { task, operation });
@@ -126,7 +128,7 @@ export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead,
     if (CONFIG.queries) CONFIG.queries[query] = handleQuery;
     onHook("dnd5e.preUseActivity", activity => {
       if (!stored(activity?.item)) return;
-      ui.notifications.warn(label("Withdraw this item from Insect Storage first.", "Retira este objeto del almacén del ciempiés para usarlo."));
+      ui.notifications.warn(label(...blocked));
       return false;
     });
     Hooks.on("preCreateItem", (item, data, options) => {
@@ -156,7 +158,7 @@ export function createInsectStorage({ MODULE_ID, hasFeature, isSummoned, isDead,
         await transact(actor, "spill").catch(error => reportError("insect storage spill", error));
       }
     };
-    for (const event of ["updateActor", "createActiveEffect", "updateActiveEffect"]) Hooks.on(event, spill);
+    if (spills) for (const event of ["updateActor", "createActiveEffect", "updateActiveEffect"]) Hooks.on(event, spill);
   }
 
   return { install, summary, move, handleQuery };

@@ -3106,6 +3106,33 @@
     "Jin": {
       "NotEnough": "No hay cargas Jin suficientes: hacen falta {need} y tienes {have}."
     },
+    "Shadow": {
+      "Summon": "Invocar {name} ({n} EM)",
+      "MadeText": "{name}, creado con el ritual de Totality. Dura 1 hora y no sirve para otra Totality ni para Well’s Unknown Abyss.",
+      "MadeNote": "Invoca durante 1 hora la ficha que creó el ritual, con el coste que calcula el módulo. Cuenta para tu límite de shikigamis.",
+      "Made": "El ritual ha terminado. Ya puedes invocar a {name} por {n} EM.",
+      "RitualDone": "El ritual de una hora ha terminado: añadir a la ficha",
+      "NoSheet": "Crea primero la ficha separada y conserva el rasgo Totality en el personaje.",
+      "Size": "Tamaño de la Totality",
+      "More": "Shikigamis que se fusionan, hasta {n} además de la base",
+      "NoTamed": "No tienes shikigamis domados que encarnar.",
+      "Which": "Shikigami",
+      "Ability": "Característica que obtienes",
+      "Embodying": "Embodiment: {name}",
+      "Embodied": "Obtiene el movimiento, las acciones y los rasgos de {name} durante 1 hora.",
+      "Store": "Objeto que guardas",
+      "Take": "Objeto que sacas",
+      "Other": "Algo que no está en la ficha",
+      "NothingToStore": "No hay nada que guardar. Desequipa el objeto y separa su pila antes.",
+      "Stored": "{name} entra en la sombra.",
+      "Taken": "{name} sale de la sombra.",
+      "NotMoved": "No se pudo mover el objeto. Revisa el inventario.",
+      "Ejected": "La sombra se vuelve inestable: {name} sale despedido a 5 pies como mucho.",
+      "Clone": "clon de sombra",
+      "WhichClone": "Clon que recibe el golpe",
+      "NoPlace": "Los clones necesitan tu token en esta escena, el dominio abierto y un DJ conectado.",
+      "Locked": "{name} no puede invocarse durante {n} asalto(s) más."
+    },
     "Extra": {
       "EyeDamage": "Daño a tus ojos, antes de reducirlo a la mitad",
       "Eyes": "Los ojos de {name} reciben {n} de daño y quedan en {left}.",

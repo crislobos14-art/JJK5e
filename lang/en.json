@@ -3106,6 +3106,33 @@
     "Jin": {
       "NotEnough": "Not enough Jin charges: {need} needed, {have} stored."
     },
+    "Shadow": {
+      "Summon": "Summon {name} ({n} CE)",
+      "MadeText": "{name}, made with the Totality ritual. It lasts 1 hour and cannot be used for another Totality or for Well’s Unknown Abyss.",
+      "MadeNote": "Summons the sheet made by the ritual, for 1 hour, with the cost worked out by the module. It counts towards your limit of shikigami.",
+      "Made": "The ritual is done. {name} can be summoned for {n} CE.",
+      "RitualDone": "The one-hour ritual is done: add it to the sheet",
+      "NoSheet": "Create the separate sheet first, and keep the Totality feature on the character.",
+      "Size": "Size of the Totality",
+      "More": "Shikigami that go into it, up to {n} besides the base",
+      "NoTamed": "You have no tamed shikigami to embody.",
+      "Which": "Shikigami",
+      "Ability": "Ability score you take",
+      "Embodying": "Embodiment: {name}",
+      "Embodied": "Takes on the movement, actions and features of {name} for 1 hour.",
+      "Store": "Object to store",
+      "Take": "Object to take out",
+      "Other": "Something that is not on the sheet",
+      "NothingToStore": "Nothing can be stored. Unequip the object and split its stack first.",
+      "Stored": "{name} goes into the shadow.",
+      "Taken": "{name} comes out of the shadow.",
+      "NotMoved": "The object could not be moved. Check the inventory.",
+      "Ejected": "The shadow becomes unstable: {name} is ejected within 5 feet.",
+      "Clone": "shadow clone",
+      "WhichClone": "Clone that takes the hit",
+      "NoPlace": "The clones need your token on this scene, the open domain and a GM connected.",
+      "Locked": "{name} cannot be summoned for {n} more round(s)."
+    },
     "Extra": {
       "EyeDamage": "Damage to your eyes, before halving it",
       "Eyes": "The eyes of {name} take {n} damage and stay at {left}.",
