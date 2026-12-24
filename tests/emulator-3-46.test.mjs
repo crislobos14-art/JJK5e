@@ -132,8 +132,8 @@ test("A finished Totality is added to the sheet once; Chimerafication joins seve
   assert.deepEqual([plan.hp, plan.speeds.walk, plan.speeds.fly, plan.speeds.burrow, plan.speeds.climb, plan.abilities.str, plan.abilities.con, plan.abilities.cha, Math.ceil(plan.cost)], [370, 110, 80, 30, 25, 27, 29, 20, 16]);
   assert.equal(chimeraPlan(row("Nue"), [row("Nue")], totalityPlan), null); assert.deepEqual([2, 4, 6].map(chimeraLimit), [2, 3, 4]);
   const out = run(HELP + SHADOW + `const res = {}; const [a] = await shadows(["Chimerafication"]); await a.update({ "flags.jjk5e.fallenShikigami": ["Gama"] }); w.foundryExtra.autoDialogs({ pick: form => { const b = form.querySelector('[name="base"]'); if (b) { b.value = [...b.options].find(o => /Divine/.test(o.textContent)).value; const x = form.querySelector('[name="donor"]'); x.value = [...x.options].find(o => /Gama/.test(o.textContent)).value; for (const box of form.querySelectorAll('[name="more"]')) box.checked = /Nue/.test(box.parentElement.textContent); } } });
-    await use(act(a, "Totality", "Plan")); await calm(10); const card = cards("totalityDraft").at(-1); await press(card, "[data-jjk5e-totality-draft]"); await calm(10); await press(card, "[data-jjk5e-totality-done]"); await press(card, "[data-jjk5e-totality-done]"); const made = [...a.items].filter(i => i.flags?.jjk5e?.totalityMade); res.n = made.length; const [x] = [...made[0].system.activities.values()]; res.cost = Object.values(made[0].flags.jjk5e.ceCosts); res.type = x.type; const actor = await w.context.fromUuid(x.profiles[0].uuid); res.hp = actor.system.attributes.hp.max; res.lost = a.flags.jjk5e.fallenShikigami.slice().sort(); res.nue = a.flags.jjk5e.techTrackers.shadows.list.Nue; return res;`);
-  assert.deepEqual(out, { n: 1, cost: [3], type: "summon", hp: 80, lost: ["Gama", "Nue"], nue: "lost" });
+    await use(act(a, "Totality", "Plan")); await calm(10); const card = cards("totalityDraft").at(-1); await press(card, "[data-jjk5e-totality-draft]"); await calm(10); await press(card, "[data-jjk5e-totality-done]"); await press(card, "[data-jjk5e-totality-done]"); const made = [...a.items].filter(i => i.flags?.jjk5e?.totalityMade); res.n = made.length; res.name = made[0].name; const [x] = [...made[0].system.activities.values()]; res.cost = Object.values(made[0].flags.jjk5e.ceCosts); res.type = x.type; const actor = await w.context.fromUuid(x.profiles[0].uuid); res.hp = actor.system.attributes.hp.max; res.lost = a.flags.jjk5e.fallenShikigami.slice().sort(); res.nue = a.flags.jjk5e.techTrackers.shadows.list.Nue; return res;`);
+  assert.deepEqual(out, { n: 1, name: "Totality: Divine Dogs + Gama + Nue", cost: [3], type: "summon", hp: 80, lost: ["Gama", "Nue"], nue: "lost" });
 });
 
 test("No dialog reads a field called item through elements.item, which is a method of the collection", () => {
@@ -208,4 +208,68 @@ test("Dark and Light: the panel is a barrier, the cantrip lights the token, the 
       e.system.traits ??= {}; e.system.traits.ci = { value: new Set(["blinded"]) }; w.foundryExtra.target(e); res.immune = !!(await use(act(a, "Dazzling Glare", "Reaction (2 CE): dis"))); return res;`, true, player);
     assert.deepEqual(out, { panel: [true, true, 5], open: 1, solid: 0, light: [20, 40], dark: [0, 0], immune: false }, player ? "player" : "GM");
   }
+});
+
+test("Level 8 Warrior with Dark and Light, Irradiated Light and 18 CE: costs, attack, Reduced Output, reversal, no and exact CE", { skip }, () => {
+  // Without Midi-QOL the effect of the card is applied by hand, as with any dnd5e activity.
+  for (const [midi, player] of [[true, false], [false, false], [true, true]]) {
+    const out = run(HELP + SWORD + `const res = {}; const cls = docs("classes").find(d => d.name === "Warrior"); cls.system.levels = 8; const [a, e] = kit("Dark and Light", [cls, "Immense Cursed Energy", "Irradiated Light", "Reverse Cursed Technique", "Cursed Technique Reversal"], { level: 8, hp: 76, ce: 18, system: { abilities: { str: { value: 16 }, dex: { value: 14 }, con: { value: 14 }, int: { value: 10 }, wis: { value: 12 }, cha: { value: 20 } }, attributes: { prof: 3, spellcasting: "cha", hp: { value: 76, max: 76 } }, details: { level: 8 } } }); const api = w.game.modules.get("jjk5e").api;
+    const left = () => ceOf(a).value, dice = async (it, n) => (await rolled(() => act(a, it, n).rollDamage({}, { configure: false }, {})))?.map(x => x[0].split(" ")[0] + " " + x[1]).join();
+    res.none = !!(await use(act(a, "Light Constructs", "Light Construct strike"))); await use(act(a, "Light Constructs", "Form")); await calm(12); res.bar = left(); res.strike = await dice("Light Constructs", "Light Construct strike"); const [r] = await act(a, "Light Constructs", "Light Construct strike").rollAttack({}, { configure: false }, {}); await calm(10); res.atk = r.formula; 
+    await use(act(a, "Light Constructs", "Light Beam")); await calm(12); res.beam = left();
+    await a.setFlag("jjk5e", "reducedOutput", 2); await calm(); res.ro = [await dice("Light Constructs", "Light Construct strike"), await dice("Light Constructs", "Light Beam")]; await a.setFlag("jjk5e", "reducedOutput", 0); await calm(10); res.ro0 = [a.flags.jjk5e.reducedOutput ?? 0, names(a)];
+    res.free = !!(await use(act(a, "Light Constructs", "Form"))); await calm(12); await use(act(a, "Dark Constructs (Reversal)", "Form")); await calm(12); res.dark = left(); res.darkDmg = await dice("Dark Constructs (Reversal)", "Dark Construct strike"); res.irrNo = !!(await use(act(a, "Irradiated Light", "After"))); await calm(12); res.irr = [left(), names(e)]; 
+    const pool = [...a.items].find(i => i.flags?.jjk5e?.cePool); await pool.update({ "system.uses.spent": 18 }); await calm(); res.empty = !!(await use(act(a, "Light Techniques", "Dark of Dawn"))); await pool.update({ "system.uses.spent": 16 }); res.exact = !!(await use(act(a, "Light Techniques", "Dark of Dawn"))); await calm(12); res.end = left(); return res;`, midi, player);
+    assert.deepEqual(out, { none: false, bar: 16, strike: "2d8 radiant", atk: "1d20 + 8", beam: 15, ro: ["2d6 radiant", "2d6 radiant"], ro0: [0, ["Light Construct"]], free: true, dark: 9, darkDmg: "4d8 necrotic", irrNo: true, irr: [8, midi ? ["Irradiated Light"] : []], empty: false, exact: true, end: 0 }, `Midi ${midi}, player ${player}`);
+  }
+});
+
+test("Infinity gives way to Domain Amplification on either side; Healing Incompatibility refuses RCT before it is paid", { skip }, () => {
+  const out = run(HELP + SWORD + `const res = {}; const api = w.game.modules.get("jjk5e").api; const [a, e] = kit("Limitless", ["Reverse Cursed Technique", "Reverse Cursed Technique (Healing Pool)", "Heavenly Pact: Healing Incompatibility"], { level: 18, hp: 200 }); await own(e);
+    await use(act(a, "Infinity", "Activate Infinity (1 CE, +1")); await calm(); const hit = async (who = e, on = a) => { w.foundryExtra.target(on); const was = hp(on); w.dice.length = 0; w.dice.push(19, 6, 6); await use(act(who, "Blade", "Swing")); await calm(12); w.dice.length = 0; return was - hp(on); };
+    const wear = who => who.createEmbeddedDocuments("ActiveEffect", [{ name: "Domain Amplification", flags: { jjk5e: { kind: "domainAmplification" } } }]), off = who => who.deleteEmbeddedDocuments("ActiveEffect", [...who.effects].filter(x => /Ampl/.test(x.name)).map(x => x.id));
+    res.inf = await hit(); await wear(e); res.amp = await hit(); await off(e);
+    await wear(a); await calm(); res.own = await hit(); w.foundryExtra.target(e); res.blueBlocked = !(await use(act(a, "Lapse Blue", "Lapse Blue")));
+    await off(a); res.again = await hit(); await a.update({ "system.attributes.hp.value": 100 }); const heal = act(a, "Reverse Cursed Technique (Healing Pool)", "Heal (1+"); const ce = ceOf(a).value; w.foundryExtra.target(a); const u = await use(heal); await calm(20); res.rct = [!!u, ce - ceOf(a).value, hp(a)]; return res;`);
+  assert.deepEqual(out, { inf: 0, amp: 6, own: 6, blueBlocked: true, again: 0, rct: [false, 0, 100] });
+});
+
+test("Technique Burnout leaves only the summons of its owner inert, and they wake with it", { skip }, () => {
+  const out = run(HELP + SHADOW + `const res = {}; const api = w.game.modules.get("jjk5e").api;
+    { const [a, e] = await shadows([], { level: 20 }); const mine = other("Nue"), theirs = other("Dog"); for (const [t, u] of [[mine, a.uuid], [theirs, "Actor.zzz"]]) await tokenOf(t).update({ "flags.jjk5e.summonedBy": u });
+     await expand(a); await calm(); res.open = names(a); await api.closeDomain(a); await calm(20); res.burnt = names(a); res.mine = names(mine); res.theirs = names(theirs); const s = act(a, "Divine Dogs", "Summon 1") ?? act(a, "Nue", "Summon"); res.use = !!(s && await use(s)); await a.deleteEmbeddedDocuments("ActiveEffect", [...a.effects].filter(k => /Burnout/.test(k.name)).map(k => k.id)); await calm(20); res.after = [names(a), names(mine)]; }
+    return res;`);
+  assert.deepEqual(out, { open: ["Domain Expansion: Chimera Shadow Garden"], burnt: ["Technique Burnout"], mine: ["Inert (Technique Burnout)"], theirs: [], use: false, after: [[], []] });
+  const spirit = run(HELP + SWORD + SPIRIT + `const res = {}; const api = w.game.modules.get("jjk5e").api; 
+    { const [a, e] = kit("Vengeful Spirit Manipulation", ["Technique Storage", "Domain Clash"].slice(0, 1), { level: 18, hp: 200 }); await own(a); const c = await w.startCombat(a, e); w.dice.push(1); await hurt(a, 100); w.dice.length = 0; res.out = !!spirit(); const s = spirit().actor;
+     const d = a.items.find(i => i.flags?.jjk5e?.domainActivity); res.dom = d?.name; if (d) { await expand(a); await api.closeDomain(a); await calm(20); res.fx = names(a); res.spirit = names(s); res.calm = !!(await use(act(a, "Vengeful Spirit Manifestation", "Calm"))); for (let i = 0; i < 24; i++) await c.next(); await calm(20); res.after = [names(a), spirit() && names(spirit().actor)]; }
+     }
+    return res;`);
+  assert.deepEqual(spirit, { out: true, dom: "Domain Expansion: True Mutual Love", fx: ["Stronger Bond", "Technique Burnout"], spirit: ["Inert (Technique Burnout)"], calm: false, after: [["Stronger Bond"], ["Berserk"]] });
+});
+
+test("Chimera Shadow Garden: tamed shikigami and a finished Totality cost nothing inside it", { skip }, () => {
+  const out = run(HELP + SHADOW + `const res = {}; for (const x of w.game.actors) x.folder ??= { name: "JJK Shikigami" };
+     const [a, e] = await shadows(["Totality", "Chimerafication"], { level: 20 }); const row = async (it, n, u) => { const x = act(a, it, n); const c = ceOf(a).value; const r = await use(x, u); await calm(16); return [!!r, c - ceOf(a).value]; }; const tok = () => [...w.foundryExtra.scene.tokens].map(k => k.name);
+     await a.update({ "flags.jjk5e.fallenShikigami": ["Gama"] }); w.foundryExtra.autoDialogs({ pick: form => { const b = form.querySelector('[name="base"]'); if (b) { b.value = [...b.options].find(o => /Divine/.test(o.textContent)).value; const x = form.querySelector('[name="donor"]'); x.value = [...x.options].find(o => /Gama/.test(o.textContent)).value; } } });
+     await use(act(a, "Totality", "Plan")); await calm(10); const card = cards("totalityDraft").at(-1); await press(card, "[data-jjk5e-totality-draft]"); await calm(10); await press(card, "[data-jjk5e-totality-done]"); const made = [...a.items].find(i => i.flags?.jjk5e?.totalityMade);
+     res.made = made.name; const mk = [...made.system.activities.values()][0]; const c0 = ceOf(a).value; res.out = !!(await use(mk)); await calm(16); res.outCost = c0 - ceOf(a).value; res.tok = tok(); for (const k of [...w.foundryExtra.scene.tokens].slice(2)) await k.delete(); await calm(10);
+     await expand(a); await calm(16); res.nue = await row("Trial", "Summon Nue"); const c1 = ceOf(a).value; res.inG = !!(await use(mk)); await calm(16); res.inCost = c1 - ceOf(a).value; res.tok2 = tok(); return res;`);
+  const name = "Totality: Divine Dogs + Gama";
+  assert.deepEqual(out, { made: name, out: true, outCost: 2, tok: ["Tester", "Enemy", name], nue: [true, 0], inG: true, inCost: 0, tok2: ["Tester", "Enemy", "Nue", name] });
+});
+
+test("A domain survives its owner leaving and a reload; closing it takes the clones and leaves the shikigami", { skip }, () => {
+  const out = run(HELP + SHADOW + `const res = {}; const api = w.game.modules.get("jjk5e").api; const [a, e] = await shadows([], { level: 20 }); const users = [...w.game.users];
+    let pl = users.find(u => !u.isGM); if (!pl) { pl = { id: "player1", isGM: false, active: true, name: "P" }; } 
+    await expand(a); await use(act(a, "Domain Expansion: Chimera Shadow Garden", "Shadow Clones"), { scaling: 1 }); await calm(14); await use(act(a, "Trial", "Summon Nue")); await calm(14); const n = () => [...w.foundryExtra.scene.tokens].length; res.before = [n(), !!a.flags.jjk5e.domainState?.open, w.foundryExtra.scene.regions.size];
+    pl.active = false; w.Hooks.callAll("userConnected", pl, false); await calm(14); res.off = [n(), !!a.flags.jjk5e.domainState?.open]; w.Hooks.callAll("canvasReady", w.context.canvas); w.Hooks.callAll("ready"); await calm(14); res.reload = [n(), !!a.flags.jjk5e.domainState?.open];
+    await api.closeDomain(a); await calm(20); res.closed = [n(), !!a.flags.jjk5e.domainState?.open, w.foundryExtra.scene.regions.size, names(a)]; const reg = Object.values(a.flags.jjk5e.summonRegistry?.entries ?? {}).filter(x => x.state === "active"); res.reg = reg.length; const nue = [...w.foundryExtra.scene.tokens].find(k => /Nue/.test(k.name)); await nue.delete(); await calm(14); res.gone = Object.values(a.flags.jjk5e.summonRegistry?.entries ?? {}).filter(x => x.state === "active").length; return res;`);
+  assert.deepEqual(out, { before: [5, true, 1], off: [5, true], reload: [5, true], closed: [3, false, 0, ["Technique Burnout"]], reg: 1, gone: 0 });
+});
+
+test("The Ten Shadows panel knows which shikigami is out, dead, recalled, dispelled or never tamed", async () => {
+  const { shadowStates } = await import("../scripts/jjk-technique-panels.mjs");
+  const s = shadowStates({ list: { Gama: "tamed", Nue: "tamed", "Mourn Tiger": "tamed" }, fallen: ["Great Serpent", "Mahoraga"], recalled: ["divine dogs"], locks: [{ activity: "none", until: 99 }], out: [], now: 0 });
+  assert.deepEqual(["Gama", "Great Serpent", "Divine General Mahoraga", "Divine Dogs", "Rabbit Escape"].map((n) => s[n].state), ["tamed", "lost", "lost", "recalled", "untamed"]);
 });

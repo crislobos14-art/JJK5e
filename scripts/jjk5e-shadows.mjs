@@ -69,6 +69,9 @@ export function connectShadows(d) {
     try {
       const owner = await fromUuid(request.actorUuid).catch(() => null), made = await fromUuid(request.actor).catch(() => null), item = [...(owner?.items ?? [])].find((i) => i.flags?.[ID]?.totalityPlan && i.system?.activities?.get?.(SOURCE));
       if (!item || !made) { ui.notifications.warn(t("Shadow.NoSheet")); return false; }
+      // The draft's name says it is one; a name that the GM already changed is kept.
+      const draft = t("Shikigami.TotalityDraftName", { name: "\u0001", donor: "" }).split("\u0001")[0];
+      if (draft && made.name.startsWith(draft)) { const name = `Totality: ${made.name.slice(draft.length)}`; await made.update({ name, "prototypeToken.name": name }); }
       const known = [...owner.items].find((i) => flags(i).totalityMade?.use === message.uuid), cost = Math.max(1, Math.ceil(Number(flags(made).totalityDraft?.cost) || 1));
       if (!known) {
         const id = foundry.utils.randomID(), source = item.toObject().system.activities[SOURCE], data = item.toObject();

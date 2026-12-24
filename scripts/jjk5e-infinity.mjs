@@ -17,7 +17,8 @@ export function infinityBypass({ level = 1, seen = true, poison = false, amplifi
 export function connectInfinity(d) {
   const { MODULE_ID: ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained, feetBetween = () => Infinity } = d;
   const docOf = (token) => token?.document ?? token, list = (set) => [...(set?.documents ?? set ?? [])];
-  const active = (actor) => [...(actor?.effects ?? [])].some((e) => liveWard(e) && !e.transfer && e.name === "Infinity");
+  // «You can not use your Innate Technique unless you dismiss Domain Amplification»: Infinity rests while its bearer wears a domain.
+  const active = (actor) => !hasKind(actor, "domainAmplification") && [...(actor?.effects ?? [])].some((e) => liveWard(e) && !e.transfer && e.name === "Infinity");
   const ROLLED = new WeakMap();
   const dodging = (actor) => ["dodge", "dodging"].some((s) => actor?.statuses?.has?.(s)) || [...(actor?.effects ?? [])].some((e) => liveWard(e) && /^(dodge|dodge action|esquivar)$/i.test(e.name));
   /** Whose Infinity covers this token: its own, or that of a dodging ally that has it within reach («you can grant its benefits to any creatures within your reach»). */

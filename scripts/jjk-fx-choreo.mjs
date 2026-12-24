@@ -50,6 +50,7 @@ const rainOfLight = {
 export const CHOREO = {
   // Light Constructs: forming the bar, the strike/throw, the beam (6th level).
   S6EdYAtrPkgs1rHd: { cast: [S("rise", "source", { color: LIGHT, scale: 1.5 }), S("flare", "source", { color: LIGHT, scale: 1.1, delay: 300 })] },
+  LightCantrip0001: { cast: [S("flare", "source", { color: LIGHT, scale: 1.3 })] },
   LWbfaI1BvAmLEHo5: strike(LIGHT, DAWN),
   LightBeamAct0001: lightBeam,
   IF6ShpMab1LGYOdF: lightBeam,                                   // Hyperspeed: Light Beam
