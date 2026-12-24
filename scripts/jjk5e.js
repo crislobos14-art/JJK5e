@@ -51,6 +51,8 @@ import "./jjk5e-ink-forms.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
 import { connectFinishers } from "./jjk5e-finishers.mjs";
 import { connectEncore } from "./jjk5e-encore.mjs";
+import { connectStanding } from "./jjk5e-standing.mjs";
+import { connectDetails } from "./jjk5e-details.mjs";
 import { connectGear } from "./jjk5e-gear.mjs";
 import { connectGrit } from "./jjk5e-grit.mjs";
 import { connectInversion } from "./jjk5e-inversion.mjs";
@@ -579,6 +581,8 @@ function activityCost(activity, actor = activity?.actor ?? activity?.item?.actor
   // Domains whose features cost nothing inside them (V.6 Black Friday, Threefold Affliction): flags.jjk5e.freeInDomain = [item names].
   if (base > 0 && actor && !outsideDomain && freeInOwnDomain(actor, activity?.item)) return 0;
   if (base > 0 && actor && freeByOwnedItem(actor, activity?.item)) return 0;
+  // Digestion, Efficiency: a stolen ability costs 1 less (minimum 1).
+  if (base > 1 && actor && DETAILS?.efficient(actor, activity?.item)) base -= 1;
   base = optionalCost(activity, base, actor, { ignoreNext });
   return circuitCost(activity, base, actor);
 }
@@ -1555,7 +1559,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null;
+let EXTRAS=null, SHADE=null, REVERSALS=null, FOLLOW=null, INVERSION=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, CONTESTS = null, MASTERY = null, FINISHERS = null, RULES = null, ENCORE = null, STANDING = null, DETAILS = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -2853,6 +2857,7 @@ function registerActivityHooks() {
       return;
     }
     trackers?.rememberUse?.(activity);
+    await DETAILS?.paid(actor, activity);
     try {
       await trackers?.onActivityUsed?.(activity, usageConfig);
       await paidTechniqueState(actor, activity, usageConfig, trackers);
@@ -4075,6 +4080,9 @@ async function applyScaling(actor) {
   // Technique Ignition: its aftermath lowers the maximum until a long rest.
   const lost = Number(actor.getFlag(MODULE_ID, "ceMaxLoss")) || 0;
   if (lost > 0) bonusParts.push(`(-${lost})`);
+  // 3.51: temporary cursed energy (Ritual Zone, Hallowed Zone, Ceremonial Sea of Light).
+  const lent = Object.values(actor.getFlag(MODULE_ID, "ceTemp") ?? {}).reduce((sum, row) => sum + (Number(row?.n) || 0), 0);
+  if (lent > 0) bonusParts.push(String(lent));
   // Multiclassing: only the highest level class's Cursed Energy, scaling with the total character level.
   const mcClass = ceClass(actor);
   const mcBase = mcClass ? `${classScaleAt(mcClass, "cursed-energy", characterLevel(actor))} + ${CE_TOKEN}`
@@ -8337,6 +8345,8 @@ function jjkRollData(actor) {
   const cescore = Number(actor.system?.abilities?.[ability]?.value) || 0;
   return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0,
     cemax: pool ? poolMax(pool) : 0, bare: bareHands(actor) ? 1 : 0,
+    // Attacks of the Attack action (Unrelenting Fury).
+    attacks: 1 + extraAttacks(actor),
     resolveDice: mantleOfResolveDice(actor), rctper: rctHealPerCE(actor) };
 }
 /** Holds no weapon and no shield; claws and unarmed strikes are not held. */
@@ -9683,9 +9693,14 @@ function applySureHit(actor, config) {
     (config.rolls[0].options ??= {}).criticalFailure = -1;
     return addPart(config, `99[${t("Domain.SureHitShort")}]`);
   }
-  if (!setting("domainSureHit") || !domainOpen(actor) || game.modules.get("midi-qol")?.active) return;
+  if (!setting("domainSureHit") || game.modules.get("midi-qol")?.active) return;
   const item = config?.subject?.item;
   const targets = [...(game.user?.targets ?? [])];
+  if (targets.length === 1 && config?.rolls?.[0] && STANDING?.sure(actor, config.subject, targets[0])) {
+    (config.rolls[0].options ??= {}).criticalFailure = -1;
+    return addPart(config, `99[${t("Domain.SureHitShort")}]`);
+  }
+  if (!domainOpen(actor)) return;
   if (!(destinedFoeRule(actor, targets[0]?.actor) ?? (item?.flags?.jjk5e?.technique || domainAttackImbued(actor, config?.subject)))) return;
   if (sureHitBlocked(actor)) return;
   const state = getDomain(actor);
@@ -10223,7 +10238,7 @@ function registerMidiHooks() {
   // Domain sure-hit: every target of an innate-technique attack is hit.
   const sureHit = (workflow, target) => {
     const foe = destinedFoeRule(workflow?.actor, target?.actor ?? target?.document?.actor);
-    if (ADVANCED?.cannotMiss(workflow?.actor, workflow?.activity) || EXTRAS?.cannotMiss(workflow?.actor, workflow?.activity)) return true;
+    if (ADVANCED?.cannotMiss(workflow?.actor, workflow?.activity) || EXTRAS?.cannotMiss(workflow?.actor, workflow?.activity) || STANDING?.sure(workflow?.actor, workflow?.activity, target)) return true;
     if (!(workflow && setting("domainSureHit") && domainOpen(workflow.actor)
       && (foe ?? (workflow.item?.flags?.jjk5e?.technique || domainAttackImbued(workflow.actor, workflow.activity))) && !sureHitBlocked(workflow.actor))) return false;
     const state = getDomain(workflow.actor);
@@ -18252,10 +18267,14 @@ function resolveOverTimeDC(effect, data) {
     else upd["duration.rounds"] = rounds;
   }
   const needsFix = (list) => list?.some?.((c) => ORIGIN_TOKENS.test(String(c?.value)) || (swapVals && c?.key in swapVals));
-  const top = data?.changes ?? effect?._source?.changes;
-  if (needsFix(top)) upd.changes = fix(top);
-  const sys = data?.system?.changes ?? effect?._source?.system?.changes;
-  if (needsFix(sys)) upd["system.changes"] = fix(sys);
+  // What the effect holds now, with what earlier hooks added to it; the creation data only when it holds nothing.
+  const now = upd["system.changes"] ?? upd.changes ?? effChanges(effect);
+  if (now.length) { if (needsFix(now)) Object.assign(upd, fxChanges(fix(now))); }
+  else {
+    const top = data?.changes ?? effect?._source?.changes, sys = data?.system?.changes ?? effect?._source?.system?.changes;
+    if (needsFix(top)) upd.changes = fix(top);
+    if (needsFix(sys)) upd["system.changes"] = fix(sys);
+  }
   if (Object.keys(upd).length) effect.updateSource(upd);
 }
 
@@ -26468,7 +26487,7 @@ function saveCause(saver, activity, overTimeUuid = null, sourceToken = null, sav
   const source = effect ? originActor(effect) : activity?.actor ?? activity?.item?.actor ?? null;
   const from = sourceToken ?? source?.token?.object ?? actorToken(source), to = saverToken ?? saver?.token?.object ?? actorToken(saver);
   const metric = /^m(?:eters?|etres?|etros?)?$/i.test((to?.document ?? to)?.parent?.grid?.units ?? "");
-  return { saver, source, item, spirit: isCursedSpiritData(saver), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1), dc: source ? jjkRollData(source).cedc : NaN,
+  return { saver, source, item, spirit: isCursedSpiritData(saver), flying: !!source && (["flying", "hovering"].some((s) => source.statuses?.has?.(s)) || Number((from?.document ?? from)?.elevation) > 0), activityId: effect ? null : activity?.id ?? null, feet: tokenDistance(from, to) / (metric ? 0.3048 : 1), dc: source ? jjkRollData(source).cedc : NaN,
     statuses: effect ? new Set([...(effect.statuses ?? []), effect.flags?.jjk5e?.condition].filter(Boolean)) : activityStatuses(activity) };
 }
 const saveEdgesOf = (cause) => {
@@ -27080,7 +27099,7 @@ ADVANCED = connectAdvanced({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   aim: async (ids) => (typeof canvas?.tokens?.setTargets === "function" ? canvas.tokens.setTargets(ids) : game.user?.updateTokenTargets?.(ids)) });
 
 // 3.45: one-roll effects, the weapon behind a technique, Refined Domain and two Heavenly Pacts (scripts/jjk5e-extras.mjs).
-EXTRAS = connectExtras({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, originActor, baseName, ceMod, jjkRollData, spendCE, activityCost, updateOutputActivity,
+EXTRAS = connectExtras({ fxData, MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, originActor, baseName, ceMod, jjkRollData, spendCE, activityCost, updateOutputActivity,
   midiActive, ceAbility, steps: originScaling, threshold: (actor) => inversionNumbers(actor).threshold, openingOf: (actor) => getDomain(actor)?.openingId ?? null,
   near: (actor, token, feet) => tokenWithinFeet(actorToken(actor), token, feet), summonerUuid: (token) => token.flags?.jjk5e?.summon?.summonerUuid ?? token.flags?.jjk5e?.summonedBy ?? token.actor?.flags?.jjk5e?.summonedBy ?? (/^(.*?Actor\.[^.]+)\./.exec(String(token.actor?.flags?.dnd5e?.summon?.origin ?? ""))?.[1] ?? null),
   poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, decides: (actor) => deciders(actor)[0] === game.user.id,
@@ -27119,12 +27138,12 @@ connectSeance({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTec
   poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, inOwnDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor) });
 
 // 3.47: what follows a save or a d20 for some feats (scripts/jjk5e-outcomes.mjs).
-connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, originItem, docClass, midiActive, offered: (...args) => !!FOLLOW?.offered(...args),
+connectOutcomes({ strain: (actor, n) => EXTRAS.strainEyes(actor, n), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, originItem, docClass, midiActive, offered: (...args) => !!FOLLOW?.offered(...args),
   characterLevel: (actor) => techniqueLevel(actor) || characterLevel(actor), seconds: secondsMarked, updateActivity: updateOutputActivity, outcomes: rerollOutcome });
 
 // 3.48: grapples, shoves and the fake clap (scripts/jjk5e-contests.mjs); feats that sharpen another feature (scripts/jjk5e-mastery.mjs).
 const summonTokens = (actor) => [...((actorToken(actor)?.document ?? actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.flags?.[MODULE_ID]?.summon?.summonerUuid === actor?.uuid);
-CONTESTS = connectContests({ limbsOf: (actor) => ENCORE?.limbsOf(actor), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
+CONTESTS = connectContests({ limbsOf: (actor) => ENCORE?.limbsOf(actor), beaten: (actor, item) => DETAILS?.loseControl(actor, item), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, ceMod, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, baseName, summonTokens });
 MASTERY = connectMastery({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, ceMod, ceAbility, ceDC: ceSaveDCOf, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor, isRawCE,
   updateActivity: updateOutputActivity, summonTokens, tokenSize: (size) => SHIKIGAMI_TOKEN_SIZES[size] ?? 1 });
 
@@ -27170,6 +27189,16 @@ connectGear({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech,
 
 // 3.48: the hit points of the Cursed Centipede and the damage it shares (scripts/jjk5e-centipede.mjs).
 connectCentipede({ MODULE_ID, t, esc, docClass, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, characterLevel, liveWard, chat });
+
+// 3.51: what a domain does while it is open (scripts/jjk5e-standing.mjs).
+STANDING = connectStanding({ MODULE_ID, t, esc, chat, setting, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, baseName, getDomain, domainOpen, insideDomain, domainWard, sureHitBlocked, isBarrier: (token) => !!barrierMarkerMeta(token),
+  actorToken, tokenCenter, squareFeet, docClass, ceDC: ceSaveDCOf, checkBonus: (actor) => CONTESTS.bonusOf(actor, "ce"), originActor, levelOf: technicalLevel, aim: aimAt, updateActivity: updateOutputActivity,
+  summonerOf: (token) => token?.flags?.[MODULE_ID]?.summon?.summonerUuid ?? token?.flags?.[MODULE_ID]?.summonedBy ?? token?.flags?.[MODULE_ID]?.cloneOrigin ?? null });
+
+// 3.51: the small print of the techniques (scripts/jjk5e-details.mjs).
+DETAILS = connectDetails({ damageSource: damageSourceOf, fullTurn: (activity) => JJK_FULL_TURN_IDS.has(activity.id), strain: (actor, n) => EXTRAS.strainEyes(actor, n), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf: effChanges, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: technicalLevel, hasFeatureNamed,
+  actorToken, feetBetween: tokenFeet, originActor, originItem, docClass, jjkRollData, updateActivity: updateOutputActivity, findPool, syncPool: applyScaling, loseMaximum: (actor, n, source) => applySoulDamage(actor, n, { source }),
+  secondsOf: secondsMarked, openingOf: (actor) => (domainOpen(actor) ? getDomain(actor)?.openingId ?? null : null), stepsOf: originScaling });
 
 // 3.48: the last steps of Heart Catch, Blazing Courage, Shrine and Technique Extermination (scripts/jjk5e-finishers.mjs).
 FINISHERS = connectFinishers({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, actorToken, feetBetween: tokenFeet, tokenCenter, baseName, originActor,

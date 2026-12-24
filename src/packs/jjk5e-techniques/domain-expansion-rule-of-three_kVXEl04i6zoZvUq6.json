@@ -62,7 +62,7 @@
    "aN5HBckCeR7g3F7i": {
     "_id": "aN5HBckCeR7g3F7i",
     "type": "utility",
-    "name": "Domain: all three cores active",
+    "name": "Domain: all three cores active (+2 AC if one is Divebomb)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -160,9 +160,10 @@
    },
    "domainActivity": "YMmMMuxUqyMUTdvA",
    "spellFrom": "feat",
-   "automation": "automated",
-   "rev": "830e6cc6c8",
-   "domainSign": true
+   "automation": "partial",
+   "rev": "e421aa0c2c",
+   "domainSign": true,
+   "automationNotes": "Use it if Divebomb is one of your three cores: it gives +2 AC until the domain closes. Defensive Form and the rest are used from First Core, without ending each other."
   }
  },
  "folder": "IyJg53UICeEoqtxa",
@@ -190,7 +191,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Triple Core"
+     "technique": "Triple Core",
+     "endsWithDomain": true
     }
    },
    "_key": "!items.effects!kVXEl04i6zoZvUq6.Nk1OrEsBDeEb50Mi"

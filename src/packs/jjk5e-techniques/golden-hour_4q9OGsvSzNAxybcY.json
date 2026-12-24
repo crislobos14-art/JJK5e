@@ -140,7 +140,15 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "337ab7bc53"
+   "rev": "9f98b8c505",
+   "blockedBy": {
+    "names": [
+     "Golden Week"
+    ],
+    "activities": [
+     "kZc1uthKYagtyfvi"
+    ]
+   }
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",

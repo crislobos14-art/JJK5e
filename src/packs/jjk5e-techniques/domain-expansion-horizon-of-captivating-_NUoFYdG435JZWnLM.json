@@ -167,9 +167,15 @@
    },
    "automationNotes": "Death Swarm costs: eel 1, piranhas 2, serpent 4, killer whale 6, sperm whale 12 CE; each summon makes one guaranteed hit. Lasts indefinitely if no hostile creature is caught.",
    "automation": "automated",
-   "rev": "9e5acbc3e7",
+   "rev": "63df2a8f67",
    "domainSign": true,
-   "freeDomainUses": true
+   "freeDomainUses": true,
+   "domainRules": {
+    "sure": {
+     "summons": true,
+     "level": 18
+    }
+   }
   }
  },
  "folder": "Ao9OCl7PHP0hxQBD",

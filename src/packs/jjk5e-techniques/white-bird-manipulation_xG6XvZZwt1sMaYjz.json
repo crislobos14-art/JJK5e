@@ -209,9 +209,9 @@
      ]
     ]
    },
-   "automationNotes": "The panel counts crows and doves: taming, turning crows into doves and healing with a dove change the count. Measure the 5 ft of the healing and the 30 ft of the ward from the dove. The ward marks protected allies for the GM to apply condition-specific advantage, stabilization and suppression.",
+   "automationNotes": "The panel counts crows and doves: taming, turning crows into doves and healing with a dove change the count. Whoever receives the ward has advantage on saves against being frightened or charmed, and is stabilized when it drops to 0 hit points. Measure the 5 ft of the healing and the 30 ft of the ward from the dove. The GM suppresses a charm or a fear while the dove stays near.",
    "automation": "partial",
-   "rev": "44117bd659",
+   "rev": "28f67214ae",
    "ceModCaps": {
     "xX0DRqjTwBBubzWs": 2,
     "R0kHEutSLm5A1lhi": 2
@@ -261,7 +261,17 @@
    "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": "Black Bird Manipulation"
+     "technique": "Black Bird Manipulation",
+     "saveEdges": [
+      {
+       "mode": "advantage",
+       "statuses": [
+        "frightened",
+        "charmed"
+       ]
+      }
+     ],
+     "stabilizes": true
     }
    },
    "_key": "!items.effects!xG6XvZZwt1sMaYjz.1DOcTG47upVk4RHo"

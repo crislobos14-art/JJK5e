@@ -190,8 +190,11 @@
    },
    "automationNotes": "Each touch: −1 attack/damage (weapon) or AC (armor); at −3 it crumbles.",
    "automation": "automated",
-   "rev": "8888ea630a",
+   "rev": "ddb85afcaa",
    "activityLevel": {
+    "p7fcuymVzpAu8NwL": 11,
+    "Jkp96IkWbBmwVRmQ": 6,
+    "7snVRA0htNuDtBgA": 11,
     "eEo9E2p8NB9u8sws": 18
    }
   }

@@ -98,7 +98,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "ddb4ef50e8"
+   "rev": "157244a923"
   }
  },
  "effects": [
@@ -158,7 +158,10 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Esoteric Art"
+     "technique": "Esoteric Art",
+     "fades": {
+      "effect": "VX3ajMhyJDity4uf"
+     }
     }
    },
    "_key": "!items.effects!GzQLc3pUFfwdeyNh.Ur52Su9wMuMYNubB"

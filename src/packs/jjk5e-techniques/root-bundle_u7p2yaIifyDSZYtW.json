@@ -213,7 +213,27 @@
     "byhp12bF0dv8SYJL": 2
    },
    "automation": "automated",
-   "rev": "c5ef6e9b6d"
+   "rev": "31cf7282e9",
+   "trackerUse": {
+    "byhp12bF0dv8SYJL": {
+     "tracker": "woodBalls",
+     "op": "add",
+     "n": 2
+    },
+    "lxIvbpHMossbpRUd": {
+     "tracker": "woodBalls",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    },
+    "UIN34A5Bi05T9em5": {
+     "tracker": "woodBalls",
+     "op": "add",
+     "n": 0,
+     "need": 1
+    }
+   },
+   "automationNotes": "The panel counts your wooden balls. Each use makes two; sending one, hit or miss, spends it."
   }
  },
  "folder": "iWhpioZs4gSAxzA7",

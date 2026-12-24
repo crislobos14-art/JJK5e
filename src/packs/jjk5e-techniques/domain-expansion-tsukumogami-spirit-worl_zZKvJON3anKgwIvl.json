@@ -59,48 +59,6 @@
      "override": true
     }
    },
-   "pIuBbs0OqgqmowsM": {
-    "_id": "pIuBbs0OqgqmowsM",
-    "type": "utility",
-    "name": "Domain: others' weapon attacks miss",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "choice": false
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "g2hi2GmdMoNHjQQd",
-      "onSave": false
-     }
-    ]
-   },
    "trP9Vf5Q2197anFz": {
     "_id": "trP9Vf5Q2197anFz",
     "type": "utility",
@@ -198,13 +156,19 @@
    "domainActivity": "VlPB9t0LmWOIBZvO",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d2b2442844",
+   "rev": "cd5456cd3b",
    "domainSign": true,
    "domainPulse": {
     "trP9Vf5Q2197anFz": {
      "who": "self"
     }
-   }
+   },
+   "domainRules": {
+    "others": [
+     "g2hi2GmdMoNHjQQd"
+    ]
+   },
+   "automationNotes": "The weapon attacks of everyone else inside miss. At initiative 20, move your Floating Tools up to 60 ft and attack with each, or use Wind Scythe on everyone."
   }
  },
  "folder": "7tmhlm7tDflRZlKD",
@@ -233,9 +197,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Tool Manipulation"

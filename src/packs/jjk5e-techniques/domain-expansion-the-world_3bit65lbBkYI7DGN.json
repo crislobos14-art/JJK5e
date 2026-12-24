@@ -162,12 +162,20 @@
    "spellFrom": "feat",
    "automationNotes": "Each time stop in the domain lasts one extra turn.",
    "automation": "automated",
-   "rev": "40b00fb51e",
+   "rev": "51d4c3e78d",
    "domainSign": true,
    "domainPulse": {
     "L1Xd7TAwZi7Dyj3y": {
      "who": "self"
     }
+   },
+   "blockedBy": {
+    "names": [
+     "Golden Week"
+    ],
+    "activities": [
+     "L1Xd7TAwZi7Dyj3y"
+    ]
    }
   }
  },

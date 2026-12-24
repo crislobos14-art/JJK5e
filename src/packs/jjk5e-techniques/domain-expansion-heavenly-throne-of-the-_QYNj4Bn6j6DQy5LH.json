@@ -173,13 +173,17 @@
    "domainActivity": "LyNaI7ZUTiOt52pq",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d3743e49d5",
+   "rev": "f88c66c273",
    "domainSign": true,
    "domainPulse": {
     "W34gUJDAv6OCDkM2": {
      "who": "all"
     }
-   }
+   },
+   "domainRules": {
+    "reach": true
+   },
+   "automationNotes": "The attacks and saves of your technique aim at every creature inside, without a template. At initiative 20, 6d12 lightning to everyone else."
   }
  },
  "folder": "5WRl9NqkIbDZzpyp",

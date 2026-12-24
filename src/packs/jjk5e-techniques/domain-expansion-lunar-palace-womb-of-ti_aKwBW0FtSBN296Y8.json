@@ -16,60 +16,6 @@
    "rules": "2014"
   },
   "activities": {
-   "qseTIQ0W3Se2Ycwc": {
-    "_id": "qseTIQ0W3Se2Ycwc",
-    "type": "damage",
-    "name": "Moves or acts: 8d10 necrotic",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "damage": {
-     "parts": [
-      {
-       "number": 8,
-       "denomination": 10,
-       "bonus": "",
-       "types": [
-        "necrotic"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
-   },
    "aNDviS5sJDua2iKr": {
     "_id": "aNDviS5sJDua2iKr",
     "type": "utility",
@@ -174,8 +120,15 @@
    "domainActivity": "aNDviS5sJDua2iKr",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f0812241c2",
-   "domainSign": true
+   "rev": "b691fe0392",
+   "domainSign": true,
+   "domainRules": {
+    "acts": {
+     "dice": "8d10",
+     "type": "necrotic"
+    }
+   },
+   "automationNotes": "Everyone else inside takes 8d10 necrotic when it moves, takes an action, a bonus action or a reaction: once per turn for each."
   }
  },
  "folder": "RqqBayaXFFZrEuE3",

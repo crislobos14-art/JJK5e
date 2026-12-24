@@ -47,7 +47,7 @@
       "contiguous": false
      },
      "affects": {
-      "type": "enemy",
+      "type": "creature",
       "choice": false
      },
      "override": true
@@ -200,7 +200,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d140d53100"
+   "rev": "9f49c4ec22"
   }
  },
  "effects": [

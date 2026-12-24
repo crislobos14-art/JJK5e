@@ -3633,6 +3633,19 @@
       "WhichPart": "Qué pierde {name}",
       "Near": "A {n} pies"
     },
+    "Standing": {
+      "Falls": "{domain} termina: {name} cae y sufre {n} contundente.",
+      "NoSummons": "No tienes ningún {name} dentro del dominio.",
+      "SenseCheck": "Prueba de energía maldita, CD {dc}"
+    },
+    "Detail": {
+      "TempCE": "{name} gana {n} EM temporal.",
+      "Saved": "salvado",
+      "Failed": "fallado",
+      "Trapped": "{name} está atrapado por {effect}. Puede usar su acción para tirar una prueba y soltarse.",
+      "BreakFree": "Usar la acción para soltarse",
+      "Free": "Ya nada retiene a esa criatura."
+    },
     "Space": {
       "MoveByHand": "Mueve tu ficha al final de la línea.",
       "DarknessGone": "Oscuridad mágica disipada: {n}.",

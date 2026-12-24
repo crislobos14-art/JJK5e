@@ -208,9 +208,14 @@
    "technique": "Paralyzing Gaze",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Item uses = eye HP (⅓ max HP; ½ at 11th). Eyes lose 1 per point a target beats your DC by; regain 1 at your turn start.",
+   "automationNotes": "The panel counts your eyes. A creature that beats your DC hurts them by itself: 1 for each point above it. Healing reaches them too. At 0 you are blinded.",
    "automation": "automated",
-   "rev": "7c71ac0670"
+   "rev": "6cf22503bf",
+   "onSuccess": {
+    "hHZRC41mn5brBCkQ": {
+     "strain": 1
+    }
+   }
   }
  },
  "effects": [

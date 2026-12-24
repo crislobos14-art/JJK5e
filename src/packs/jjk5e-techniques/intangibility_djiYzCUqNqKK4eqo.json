@@ -103,7 +103,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5201aa0e30"
+   "rev": "79ed1bf2f2"
   }
  },
  "folder": "sHIaW6mkEHmwduDu",
@@ -138,9 +138,57 @@
      "priority": 20
     },
     {
-     "key": "system.traits.dr.all",
-     "mode": 0,
-     "value": "1",
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "acid",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "cold",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "fire",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "force",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "lightning",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "necrotic",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "poison",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "radiant",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.dr.value",
+     "mode": 2,
+     "value": "thunder",
      "priority": 20
     }
    ],

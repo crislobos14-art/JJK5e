@@ -75,8 +75,7 @@
      }
     },
     "range": {
-     "value": "160",
-     "units": "ft",
+     "units": "spec",
      "override": true
     },
     "target": {
@@ -247,7 +246,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "45032cc154",
+   "rev": "ec02e73a1f",
    "automationNotes": "Offensive Form: +2 × your current CE to melee damage; it charges 2 CE at the start of each of your turns and ends when you cannot pay."
   }
  },

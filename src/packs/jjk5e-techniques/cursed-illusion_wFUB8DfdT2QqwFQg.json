@@ -182,7 +182,7 @@
    },
    "automationNotes": "At 6th: up to CE mod targets (scale 2 CE each).",
    "automation": "automated",
-   "rev": "4f92add1bd"
+   "rev": "d21135295a"
   }
  },
  "folder": "8b1T5CIAvTiipny3",
@@ -228,7 +228,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Illusive Mirage"
+     "technique": "Illusive Mirage",
+     "breaksConcentration": 6
     }
    },
    "_key": "!items.effects!wFUB8DfdT2QqwFQg.giVE7QR5TwgxrbHP"

@@ -30,8 +30,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "20"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -63,10 +63,7 @@
         "enabled": false,
         "formula": ""
        },
-       "scaling": {
-        "number": 1,
-        "mode": "whole"
-       }
+       "scaling": {}
       }
      ]
     }
@@ -175,13 +172,21 @@
    "domainActivity": "ZsIkFbcTF2D2Gi1D",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d4bece498a",
+   "rev": "b800cac132",
    "domainSign": true,
    "domainPulse": {
     "vvbMyowtvHkpfGxJ": {
      "who": "choice"
     }
-   }
+   },
+   "domainRules": {
+    "count": {
+     "activity": "vvbMyowtvHkpfGxJ",
+     "name": "Star Shikigami",
+     "die": "d12"
+    }
+   },
+   "automationNotes": "At initiative 20 the module counts your star shikigami inside the domain and rolls 1d12 slashing for each."
   }
  },
  "folder": "ba0AWxHF6sBvbrZq",

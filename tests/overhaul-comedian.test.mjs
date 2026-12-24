@@ -28,7 +28,8 @@ test("Gags need Comedy active; Straight Man and Comedy exclude each other", asyn
   const b = env.addActor({ type: "character", name: "Straight", items: [{ name: "Cursed Energy", type: "feat", system: { uses: { max: "30", spent: 0 } }, flags: { jjk5e: { cePool: true } } }] });
   await b.createEmbeddedDocuments("ActiveEffect", [{ name: "Straight Man" }]);
   assert.equal(env.Hooks.call("dnd5e.preUseActivity", { id: actOf(comedy, "Action"), actor: b, item: { flags: comedy.flags } }, {}, {}, {}), false);
-  assert.notEqual(env.Hooks.call("dnd5e.preUseActivity", { id: actOf(comedy, "Regain"), actor: b, item: { flags: comedy.flags } }, {}, {}, {}), false, "only the activation is gated");
+  // 3.51: the save to regain control is rolled by the module at the end of the turn; its activity is gone.
+  assert.deepEqual(comedy.flags.jjk5e.blockedBy.activities, [actOf(comedy, "Action")], "only the activation is gated");
 });
 
 test("Gag dodge negates one hit, not a whole round", async () => {

@@ -218,10 +218,11 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "20b0ea939a",
+   "rev": "5e8228f1a8",
    "blockedBy": {
     "names": [
-     "Straight Man"
+     "Straight Man",
+     "Lost confidence"
     ],
     "activities": [
      "n7uJBt6ZtFcH011J"
@@ -283,6 +284,31 @@
     }
    },
    "_key": "!items.effects!8lD36BfUqndCBmNA.cGk3hrOjESNo1wFP"
+  },
+  {
+   "_id": "958rHgy4orRmDEmQ",
+   "name": "Comedy (Expertise)",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.skills.prf.value",
+     "mode": 4,
+     "value": "2",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!8lD36BfUqndCBmNA.958rHgy4orRmDEmQ"
   }
  ]
 }

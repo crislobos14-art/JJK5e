@@ -493,7 +493,7 @@ export const guideSpanish = {
   CaaEcBGImDyI8hBg: {name:"Máxima · Velocidad de la luz",description:"Te desplazas en una línea de 120 pies de largo y 5 de ancho. Las criaturas en la trayectoria hacen una salvación de Constitución.",activities:{
     tW4lM8f36bJueMrg:"Desplazamiento a velocidad de la luz",BGCv2fqxUr3ijgOo:"Por cada obstáculo atravesado · CON contra tu CD"}},
   YkSDOUb7CYJvTBFE: {name:"Expansión de dominio · Trascendencia inversa",description:"La expansión ocupa el turno completo. Al finalizar el dominio sufres agotamiento de técnica.",activities:{
-    uGMRYbw6JHekj9j3:"Teletransporte · 4d12 a una criatura en un extremo",DczLnYNBf6SfDsgC:"Expandir dominio","4wGVlzePJGLw8ttL":"Iniciativa 20 · 6d12 de daño radiante a todos",fOoK7bag54lCrpur:"Velocidad doble y movimiento sin reacciones"}},
+    uGMRYbw6JHekj9j3:"Teletransporte · 4d12 a una criatura en un extremo",DczLnYNBf6SfDsgC:"Expandir dominio","4wGVlzePJGLw8ttL":"Iniciativa 20 · 6d12 de daño radiante a todos"}},
   RyTWIhz0ek8SiIp7: {name:"████ y oscuridad",description:"La inversión requiere RCT. Puedes lanzar Oscuridad como acción.",activities:{"8LJXdv7in6ukvTx8":"Oscuridad"}},
   HXiFoYwsPXElvgDk: {name:"Constructos oscuros",description:"Como acción adicional, forma una barra de oscuridad en una mano libre. Dura un minuto e inflige daño necrótico.",activities:{
     "7B4chJWglItc6EQW":"Formar barra de oscuridad (1 min)","2gksxrFeEWdqmcnT":"Golpear o lanzar (20/60 pies)"}},

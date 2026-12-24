@@ -123,7 +123,12 @@
    "spellFrom": "feat",
    "automationNotes": "Creatures under Immobilizing Eyes fail automatically.",
    "automation": "automated",
-   "rev": "bcc79eb9de"
+   "rev": "eef6ce19f6",
+   "onSuccess": {
+    "5rA6Nn0tE6dkoFCV": {
+     "strain": 1
+    }
+   }
   }
  },
  "folder": "NgfqZW5WmZKy5Fbs",

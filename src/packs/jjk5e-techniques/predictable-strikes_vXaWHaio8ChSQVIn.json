@@ -20,88 +20,19 @@
    "subtype": ""
   },
   "requirements": "G Warstaff 6",
-  "activities": {
-   "bkcIrYBCpEEIGt1r": {
-    "_id": "bkcIrYBCpEEIGt1r",
-    "type": "utility",
-    "name": "Turn Warstaff hit into a critical (3+ s, once per turn)",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [],
-    "useConditionText": "reaction === \"isHit\""
-   }
-  }
+  "activities": {}
  },
  "flags": {
   "jjk5e": {
    "technique": "G Warstaff",
    "level": 6,
-   "automation": "assisted",
-   "rev": "1ef4e77d0b",
-   "automationNotes": "Midi-QOL offers to turn the hit into a critical once per turn. Use it only with G Warstaff against a creature you see 3 seconds into the future; it cannot cause a Black Flash."
+   "automation": "automated",
+   "rev": "ca3e953e50",
+   "automationNotes": "The first hit of each turn with G Warstaff against a creature you see 3 seconds ahead is a critical. It does not cause a Black Flash.",
+   "foreseenCritical": 3
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",
  "_key": "!items!vXaWHaio8ChSQVIn",
- "effects": [
-  {
-   "_id": "GJaJuHQwK2KwCpfd",
-   "name": "Predictable Strikes",
-   "img": "modules/jjk5e/icons/techniques/g-warstaff.svg",
-   "changes": [
-    {
-     "key": "flags.midi-qol.optional.predictable.attack.all",
-     "mode": 5,
-     "value": "critical",
-     "priority": null
-    },
-    {
-     "key": "flags.midi-qol.optional.predictable.count",
-     "mode": 5,
-     "value": "turn",
-     "priority": null
-    },
-    {
-     "key": "flags.midi-qol.optional.predictable.label",
-     "mode": 5,
-     "value": "Predictable Strikes: critical (G Warstaff, a creature you see 3 s ahead)",
-     "priority": null
-    }
-   ],
-   "disabled": false,
-   "transfer": true,
-   "duration": {},
-   "description": "",
-   "flags": {},
-   "_key": "!items.effects!vXaWHaio8ChSQVIn.GJaJuHQwK2KwCpfd"
-  }
- ]
+ "effects": []
 }

@@ -134,7 +134,9 @@ test("3.15 · Tool Manipulation y Voracity: lo que se hace a mano figura como pa
   for (const n of ["Guided Control", "Regurgitation"]) assert.equal(all.find(i => i.name === n).flags.jjk5e.automation, "automated", n);
   // 3.30: the guard of Combat Tool Improvement asks for the size and does the sum (tests/emulator-3-30.test.mjs).
   assert.equal(all.find(i => i.name === "Combat Tool Improvement").flags.jjk5e.automation, "automated");
-  for (const n of ["Hunger of the Accursed", "Digestion", "Maximum: Body of the Devourer"]) {
+  // 3.51: the five benefits of Digestion change the stolen ability by themselves (tests/emulator-3-51.test.mjs).
+  assert.equal(all.find(i => i.name === "Digestion").flags.jjk5e.automation, "automated");
+  for (const n of ["Hunger of the Accursed", "Maximum: Body of the Devourer"]) {
     const j = all.find(i => i.name === n).flags.jjk5e;
     assert.equal(j.automation, "partial", n);
     assert.notEqual(automationNote(j.automationNotes, "es"), j.automationNotes, `${n}: nota sin traducir`);

@@ -108,8 +108,22 @@
      }
     },
     "damage": {
-     "includeBase": true,
-     "parts": []
+     "includeBase": false,
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "0"
+       },
+       "scaling": {}
+      }
+     ]
     }
    },
    "HAUTaVBXz8e6wh8n": {
@@ -197,9 +211,12 @@
    "technique": "Sky Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Redirect deals the missed attack's damage and effects (enter them). While Dodging: protect allies within 5 ft.",
+   "automationNotes": "After the +4 AC makes a ranged attack miss, target the attacker and use the redirect: it rolls the damage of that attack. Its other effects, the stuck limb and protecting an ally within 5 ft while you dodge are resolved at the table.",
    "automation": "partial",
-   "rev": "bc389589f7"
+   "rev": "4fe539bc21",
+   "redirects": {
+    "jPkDtAI1rYiDEXZ1": "ranged"
+   }
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

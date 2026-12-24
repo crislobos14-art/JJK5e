@@ -276,7 +276,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "28f996eb22"
+   "rev": "2873d8ba72"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",
@@ -333,9 +333,9 @@
    "description": "<p>Offensive Tactics until the start of your next turn.</p>",
    "changes": [
     {
-     "key": "system.bonuses.mwak.damage",
+     "key": "flags.jjk5e.fx.extraDice",
      "mode": 2,
-     "value": "+ 1d8",
+     "value": "1",
      "priority": 20
     }
    ],

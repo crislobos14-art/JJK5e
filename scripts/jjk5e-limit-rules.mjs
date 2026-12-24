@@ -12,12 +12,12 @@ const turn = (extra = {}) => ({ per: "turn", n: 1, ...extra }), round = (extra =
 export const USE_LIMITS = Object.freeze({
   // Techniques
   hWdEU61tFCDYEOJ5: turn(), qxwr7MCLQF64tLOc: turn(), ouA0eQeNTPbAg5Zb: turn(), haVK6Y2XrWnA1sBw: turn(), r345egQt42krWnAD: turn(),
-  mPzLOB6LwDMub0oR: turn(), zWZRzJ7xwCIZO67r: turn(), gZAPVoQZiZ4rkhTu: turn(), G0keUGeOLwqn2zt8: turn(), bkcIrYBCpEEIGt1r: turn(),
+  mPzLOB6LwDMub0oR: turn(), zWZRzJ7xwCIZO67r: turn(), gZAPVoQZiZ4rkhTu: turn(), G0keUGeOLwqn2zt8: turn(),
   JVgDGXhMR3fNB5BQ: turn({ group: "spray" }), juuzoROFZzMH1knm: turn({ group: "spray" }),
   NmXVtv6gLY8sVL2e: turn(), "6n7ztqbNWA03K4hw": turn(), A9PRkjaMadqhfm1a: turn(), "11e01xD5dgvWWq2W": turn(), V7fED709mCReQflf: turn(),
-  plhNIcwccxFsLMJP: turn(), l71aF9Qo5eXCITwG: turn({ group: "digestion" }), QYRnTygBGHGnzYOb: turn({ group: "digestion" }),
+  plhNIcwccxFsLMJP: turn(), l71aF9Qo5eXCITwG: turn({ group: "digestion" }), QYRnTygBGHGnzYOb: turn({ group: "digestion" }), DigestionSpeed01: turn({ group: "digestion" }), DigestionGuard01: turn({ group: "digestion" }), DigestionHurry01: turn({ group: "digestion" }),
   Ax6kkdh9ljdOKEzP: turn({ group: "bomb" }), LivingBombTiny01: turn({ group: "bomb" }), LivingBombSmall1: turn({ group: "bomb" }), LivingBombLarge1: turn({ group: "bomb" }),
-  ZeEZxJQIvCJbhNXh: turn(), BbMsDIlRoSMylz1C: turn(), NkfJzYQfdGx0r59c: turn(), WM0j8F1YA0qCZcLT: turn(), snl3KBJuHFmvdVAU: turn({ target: true }),
+  ZeEZxJQIvCJbhNXh: turn(), BbMsDIlRoSMylz1C: turn(), NkfJzYQfdGx0r59c: turn(), WM0j8F1YA0qCZcLT: turn(),
   // Twice when the user has not moved since its last turn.
   wqNmo3B5pwpFvfao: turn({ n: 2 }),
   D941KeaQof2fVEWL: round({ group: "prowess" }), nRz5TtM7pnHLQl3u: round({ group: "prowess" }), Qf6ypgza9y6wPskF: round({ group: "prowess" }),
@@ -72,8 +72,15 @@ export const EXTRA_REACTIONS = Object.freeze([
   { feature: "Boogie Down", n: 2, technique: "Boogie Woogie" },
   { feature: "Tool Mastery", n: 1, activities: ["akoyaBelu1j40XNt", "XfNxQcO26sDUAC0J"] },
   // «You gain one extra action and reaction»: any reaction, while the effect lasts.
-  { feature: "Flowing Red Scale: Stack", n: 1, effect: true }
+  { feature: "Flowing Red Scale: Stack", n: 1, effect: true },
+  // «additional reactions equal to half of your proficiency bonus (rounded up) […] At 18th level […] equal to your proficiency bonus.»
+  { feature: "Quick Inversion", byProficiency: 18, activities: ["PGfjGscigHI5RyTB"] }
 ]);
+/** How many of those reactions somebody has each round. Pure. */
+export const extraReactionsOf = (rule, actor) => {
+  const prof = Number(actor?.system?.attributes?.prof) || 2, level = Number(actor?.system?.details?.level) || 1;
+  return rule?.byProficiency ? (level >= rule.byProficiency ? prof : Math.ceil(prof / 2)) : rule?.n ?? 0;
+};
 /** `has`: the actor owns that feature. `active`: an effect with that name is on the actor. */
 export const extraReactionRule = (activityId, flags, has, active = () => false) => EXTRA_REACTIONS.find((r) => r.effect ? active(r.feature) : has(r.feature) &&
   (r.activities ? r.activities.includes(activityId) : flags?.technique === r.technique && !!flags.tokenSwap?.[activityId])) ?? null;

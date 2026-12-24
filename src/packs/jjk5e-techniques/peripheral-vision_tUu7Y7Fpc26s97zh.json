@@ -161,7 +161,12 @@
    },
    "automationNotes": "Use Immobilizing Eyes' save for each target.",
    "automation": "automated",
-   "rev": "6e4c51c265"
+   "rev": "9a55068dea",
+   "onSuccess": {
+    "By1iifz3o9klqhw7": {
+     "strain": 1
+    }
+   }
   }
  },
  "folder": "NgfqZW5WmZKy5Fbs",

@@ -265,7 +265,7 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "0998f9e9e4"
+   "rev": "06a69dc186"
   }
  },
  "effects": [
@@ -318,7 +318,22 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "endsWithOrigin": [
+      "poisoned",
+      "incapacitated",
+      "unconscious"
+     ],
+     "withFeature": {
+      "name": "Extreme Cold",
+      "changes": [
+       {
+        "key": "system.attributes.exhaustion",
+        "mode": 2,
+        "value": "1"
+       }
+      ]
+     }
     }
    },
    "_key": "!items.effects!wkzTg4f1GGLksKAv.zHG47wYGd8WKGahy"

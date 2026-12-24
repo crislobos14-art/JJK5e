@@ -93,6 +93,65 @@
      "concentration": false,
      "override": true
     }
+   },
+   "StarsOfTheDomain": {
+    "_id": "StarsOfTheDomain",
+    "type": "utility",
+    "name": "Initiative 20: mark with a star",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "mVRDWvYTz2ZWYDQi",
+      "onSave": false
+     },
+     {
+      "_id": "sgoxS3BKzVXeHvp2",
+      "onSave": false
+     },
+     {
+      "_id": "Ns2EqUAq2uoamWPQ",
+      "onSave": false
+     },
+     {
+      "_id": "z6qA8JWevzc69Q8z",
+      "onSave": false
+     },
+     {
+      "_id": "RQamdC3gUSg6zUgn",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -154,12 +213,127 @@
    },
    "domainActivity": "pORCTJVENP1H9qmz",
    "spellFrom": "feat",
-   "automationNotes": "Initiative 20: mark any creatures with your stars (use the mark activities, free).",
+   "automationNotes": "At initiative 20, choose the creatures and their star. Those marks end with the domain. As an action, pull a marked creature 30 ft toward another, and use the collision of Love Rendezvous if they meet.",
    "automation": "automated",
-   "rev": "9636ef11a0",
-   "domainSign": true
+   "rev": "55e1e1c339",
+   "domainSign": true,
+   "chooseEffects": {
+    "StarsOfTheDomain": {}
+   },
+   "domainPulse": {
+    "StarsOfTheDomain": {
+     "who": "choice"
+    }
+   }
   }
  },
  "folder": "wSkJnhi22IbLpEbi",
- "_key": "!items!Z9I5KdkmVysGWEBn"
+ "_key": "!items!Z9I5KdkmVysGWEBn",
+ "effects": [
+  {
+   "_id": "mVRDWvYTz2ZWYDQi",
+   "name": "★Imai",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Marked with ★Imai (order Imai → Acrux → Mimosa → Ginan → Gacrux). Must touch the next star in order before approaching others.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Love Rendezvous",
+     "endsWithDomain": true
+    }
+   },
+   "_key": "!items.effects!Z9I5KdkmVysGWEBn.mVRDWvYTz2ZWYDQi"
+  },
+  {
+   "_id": "sgoxS3BKzVXeHvp2",
+   "name": "★Acrux",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Marked with ★Acrux (order Imai → Acrux → Mimosa → Ginan → Gacrux). Must touch the next star in order before approaching others.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Love Rendezvous",
+     "endsWithDomain": true
+    }
+   },
+   "_key": "!items.effects!Z9I5KdkmVysGWEBn.sgoxS3BKzVXeHvp2"
+  },
+  {
+   "_id": "Ns2EqUAq2uoamWPQ",
+   "name": "★Mimosa",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Marked with ★Mimosa (order Imai → Acrux → Mimosa → Ginan → Gacrux). Must touch the next star in order before approaching others.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Love Rendezvous",
+     "endsWithDomain": true
+    }
+   },
+   "_key": "!items.effects!Z9I5KdkmVysGWEBn.Ns2EqUAq2uoamWPQ"
+  },
+  {
+   "_id": "z6qA8JWevzc69Q8z",
+   "name": "★Ginan",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Marked with ★Ginan (order Imai → Acrux → Mimosa → Ginan → Gacrux). Must touch the next star in order before approaching others.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Love Rendezvous",
+     "endsWithDomain": true
+    }
+   },
+   "_key": "!items.effects!Z9I5KdkmVysGWEBn.z6qA8JWevzc69Q8z"
+  },
+  {
+   "_id": "RQamdC3gUSg6zUgn",
+   "name": "★Gacrux",
+   "img": "modules/jjk5e/icons/techniques/love-rendezvous.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Marked with ★Gacrux (order Imai → Acrux → Mimosa → Ginan → Gacrux). Must touch the next star in order before approaching others.</p>",
+   "changes": [],
+   "duration": {
+    "rounds": null
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Love Rendezvous",
+     "endsWithDomain": true
+    }
+   },
+   "_key": "!items.effects!Z9I5KdkmVysGWEBn.RQamdC3gUSg6zUgn"
+  }
+ ]
 }

@@ -58,47 +58,6 @@
      "concentration": false,
      "override": true
     }
-   },
-   "GfdvRWNz0YveAnAx": {
-    "_id": "GfdvRWNz0YveAnAx",
-    "type": "utility",
-    "name": "Domain: every attack is a critical",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "xc1aHnKCI3ESKn8d",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -161,8 +120,14 @@
    "domainActivity": "R8rpJlKCb3IiQedc",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d95e692b99",
-   "domainSign": true
+   "rev": "9840bbff95",
+   "domainSign": true,
+   "domainRules": {
+    "self": [
+     "xc1aHnKCI3ESKn8d"
+    ]
+   },
+   "automationNotes": "While you are inside, every hit of yours is a critical, with 5 additional damage dice."
   }
  },
  "folder": "SXVh9xBdNDfszcIg",
@@ -185,9 +150,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Ratio"

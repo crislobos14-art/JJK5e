@@ -10,6 +10,7 @@
  *   reach            feet from the user, or from the creature of `from`; nothing is measured without it
  *   from             name of the summoned creature that does it: +1 and +5 ft for each size over Medium
  *   advantage        the user rolls twice
+ *   loses            «If they roll higher, your technique deactivates»: the item says what the user loses (losesControl)
  *   known            only against a creature that the user's swaps have already moved
  * } }
  * On an effect: clawHold { by, item, activity }: that activity's damage at the start of each turn of whoever is held.
@@ -82,7 +83,8 @@ export function connectContests(d) {
     const won = mine.total > theirs.total;
     const result = won ? t(rule.known ? "Contest.Fooled" : `Contest.Won.${act}`, { name: token.name }) : t("Contest.Lost", { name: token.name });
     await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>${inkVersus({ mine: mine.total, theirs: theirs.total, me: actorToken(actor)?.name ?? actor.name, other: token.name, won, text: result })}</div>`, { rolls: [mine, theirs] });
-    if (!won) return false;
+    if (rule.loses && theirs.total > mine.total) await d.beaten?.(actor, activity.item);
+    if (!won || !rule.effect && rule.loses) return false;
     if (act === "prone") await target.toggleStatusEffect?.("prone", { active: true });
     else if (act === "push") await GM_EXTRA.forcedMove({ actorUuid, activityUuid, results: [{ uuid: token.uuid, failed: true }], steps: rule.love && hasFeatureNamed(actor, "Lover’s Embrace") ? 2 : 1 });
     else {

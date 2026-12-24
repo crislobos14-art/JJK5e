@@ -143,7 +143,15 @@
     "8vWFnEg9QnfiwtPh": 3
    },
    "automation": "automated",
-   "rev": "f73501510f"
+   "rev": "62f92f95c3",
+   "blockedBy": {
+    "names": [
+     "Golden Week"
+    ],
+    "activities": [
+     "8vWFnEg9QnfiwtPh"
+    ]
+   }
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",

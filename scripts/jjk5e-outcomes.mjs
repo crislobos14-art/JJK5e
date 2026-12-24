@@ -5,8 +5,9 @@
  * On an item, flags.jjk5e:
  *   blackened     { effect, max }                              a CON save against the technique failed by 5 gives that effect
  *   neurotoxin    { ready, save, success, fail, badly }        `ready`: the activity that pays; `save`: [item, activityId] it replaces; lists of effect ids
- *   onSuccess     { [activityId]: { effect?, immune? } }      a success gives that effect, or seconds of immunity to the item's effects
+ *   onSuccess     { [activityId]: { effect?, immune?, strain? } }  `strain`: the eyes of the user take that damage for each point over the DC. A success gives that effect, or seconds of immunity to the item's effects
  *   failAlso      { item, activity | [activities], effect, offered? }                 a failed save against that activity of another item also gives this effect
+ *                 or { technique, effect, whileEffect? }                         the same for every save of that technique, only while that effect lasts
  *   omniscient    { store, swap }                              the activity that rolls the die, and the one that uses it
  * On an effect: wary true: advantage on the next save against the item it comes from.
  * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }, immuneTo { [caster_item]: world time }.
@@ -37,8 +38,12 @@ export function connectOutcomes(d) {
   const DONE = new Set();
   const blackenedFor = (activity) => { const item = withFlag(actorOf(activity), "blackened"); return item && flags(activity.item).technique === "Rot" && [...(activity.save?.ability ?? [])].includes("con") ? item : null; };
   const neuroFor = (activity) => { const actor = actorOf(activity), item = withFlag(actor, "neurotoxin"), save = flags(item).neurotoxin?.save; return save && baseName(activity.item) === save[0] && activity.id === save[1] && live(actor, (f) => f.neuroReady).length ? item : null; };
-  const wants = (activity) => activity?.type === "save" && (blackenedFor(activity) || neuroFor(activity) || winFor(activity) || chainFor(activity));
-  const chainFor = (activity) => [...(actorOf(activity)?.items ?? [])].find((i) => { const r = flags(i).failAlso; return r && [r.activity].flat().includes(activity.id) && r.item === baseName(activity.item); }) ?? null;
+  const wants = (activity) => activity?.type === "save" && (blackenedFor(activity) || neuroFor(activity) || winFor(activity) || chainsFor(activity).length);
+  const chainsFor = (activity) => [...(actorOf(activity)?.items ?? [])].filter((i) => {
+    const r = flags(i).failAlso;
+    if (r?.technique) return flags(activity.item).technique === r.technique && (!r.whileEffect || live(actorOf(activity), (_f, e) => e.name === r.whileEffect).length > 0);
+    return r && [r.activity].flat().includes(activity.id) && r.item === baseName(activity.item);
+  });
   const winFor = (activity) => (activity?.id ? flags(activity.item).onSuccess?.[activity.id] : null) ?? null;
   async function outcome({ activityUuid, targetUuid, total, dc: rolled = null, useKey }) {
     const activity = await fromUuid(activityUuid).catch(() => null), found = await fromUuid(targetUuid).catch(() => null), target = found?.actor ?? found, dc = Number(rolled ?? activity?.save?.dc?.value);
@@ -49,10 +54,13 @@ export function connectOutcomes(d) {
     if (DONE.size > 500) DONE.delete(DONE.values().next().value);
     const actor = actorOf(activity), black = blackenedFor(activity), neuro = neuroFor(activity);
     const give = (item, ids, extra = {}) => target.createEmbeddedDocuments("ActiveEffect", ids.map((id) => item.effects.get(id)).filter(Boolean).map((e) => { const { _id, ...data } = e.toObject(); return fxData({ ...data, transfer: false, disabled: false, origin: item.uuid, flags: { ...(data.flags ?? {}), [ID]: { ...(data.flags?.[ID] ?? {}), ...extra } } }); }));
-    const linked = total < dc ? chainFor(activity) : null, mark = flags(linked).failAlso?.offered, chain = linked && (!mark || d.offered(actor, mark, target.uuid)) ? linked : null;
-    if (chain) await give(chain, [flags(chain).failAlso.effect]);
+    for (const linked of total < dc ? chainsFor(activity) : []) {
+      const { effect, offered } = flags(linked).failAlso;
+      if ((!offered || d.offered(actor, offered, target.uuid)) && !live(target, (_f, e) => e.name === linked.effects.get(effect)?.name && originItem(e)?.uuid === linked.uuid).length) await give(linked, [effect]);
+    }
     const win = total >= dc ? winFor(activity) : null;
     if (win?.effect) await give(activity.item, [win.effect]);
+    if (win?.strain && total > dc) await d.strain(actor, (total - dc) * win.strain);
     if (win?.immune) await immunize(target, activity.item, win.immune);
     if (black && dc - total >= 5) {
       const rule = flags(black).blackened, next = blackenedNext(flags(target).blackened?.[actor.id], target.system?.attributes?.exhaustion, rule.max);

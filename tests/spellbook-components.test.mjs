@@ -179,8 +179,10 @@ test("explicit exemptions, conditional materials and concentration belong to the
   assert.deepEqual(parts(spell("Sound Amplification")), [["material"],[]]);
   for (const name of ["Gravity Field","Madness Inducement","Maximum: Epic Solo"])
     assert.ok(parts(spell(name)).every(values => !values.includes("concentration")), name);
-  for (const name of ["Ritual Dance","Living Fog","Bless","Intangibility","Stone Arms","Maximum: Paralyzing Gaze","Lapse Blue"])
+  for (const name of ["Ritual Dance","Bless","Intangibility","Stone Arms","Maximum: Paralyzing Gaze","Lapse Blue"])
     assert.equal(parts(spell(name)).filter(values => values.includes("concentration")).length, 1, name);
+  // 3.51: the fog can also be invisible from the start; both ways need concentration.
+  assert.equal(parts(spell("Living Fog")).filter(values => values.includes("concentration")).length, 2);
   for (const name of ["Ritual of Resurrection","Creature Manipulation","Smooth Jazz","Cursed Silence"])
     assert.equal(Object.values(docs.find(i => i.name === name).system.activities)[0].duration.concentration, true, name);
 });

@@ -183,9 +183,9 @@
    "ceSteps": {
     "3OANy2KyMvwhz2io": 1
    },
-   "automationNotes": "Concentration; move ≤ 10 ft; maintain with a bonus action.",
+   "automationNotes": "While the effect lasts, the techniques of your allies deal 5 more damage for each CE you spent, and features that take additional CE accept as much more as their CE modifier. Each ally gains the CE you spent as temporary CE, which leaves with the effect. The table watches the 50 ft and your 10 ft of movement.",
    "automation": "automated",
-   "rev": "e378d61f83"
+   "rev": "18f7fa4a55"
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",
@@ -228,15 +228,21 @@
      "priority": 20
     },
     {
-     "key": "system.bonuses.msak.damage",
+     "key": "flags.jjk5e.fx.techniqueBonus",
      "mode": 2,
-     "value": "+ (5 * JJKSCALING)",
+     "value": "5 * JJKSCALING",
      "priority": 20
     },
     {
-     "key": "system.bonuses.rsak.damage",
+     "key": "flags.jjk5e.fx.tempCE",
      "mode": 2,
-     "value": "+ (5 * JJKSCALING)",
+     "value": "JJKSCALING",
+     "priority": 20
+    },
+    {
+     "key": "flags.jjk5e.fx.extraCE",
+     "mode": 2,
+     "value": "max(1, @jjk.cemod)",
      "priority": 20
     }
    ],

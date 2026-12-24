@@ -59,47 +59,6 @@
      "override": true
     }
    },
-   "A8ATzCGq5bB9t206": {
-    "_id": "A8ATzCGq5bB9t206",
-    "type": "utility",
-    "name": "Domain: permanent Circuit",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "XUakKtGg0dTFyHsU",
-      "onSave": false
-     }
-    ]
-   },
    "4CixCLX6ufqghCLk": {
     "_id": "4CixCLX6ufqghCLk",
     "type": "damage",
@@ -215,13 +174,19 @@
    "domainActivity": "HxmAR9Wsg6o8LZ9e",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "bc96858f17",
+   "rev": "3c7ef11bbf",
    "domainSign": true,
    "domainPulse": {
     "4CixCLX6ufqghCLk": {
      "who": "choice"
     }
-   }
+   },
+   "domainRules": {
+    "self": [
+     "XUakKtGg0dTFyHsU"
+    ]
+   },
+   "automationNotes": "Your Circuit is always on while you are inside. At initiative 20, each creature you choose takes necrotic damage equal to its current CE."
   }
  },
  "folder": "hm057iS0RUqvPJaN",
@@ -237,9 +202,7 @@
    "statuses": [],
    "description": "<p>You are always under your Circuit in the domain.</p>",
    "changes": [],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Cursed Circuitry",

@@ -26,7 +26,8 @@ test("Air Brush: 3d10, 4d10 at 6th, 5d10 at 11th; replaces an attack", () => {
 });
 
 test("Oomukade Banzai: centipedes add 2d10 to attacks against restrained creatures", () => {
-  assert.deepEqual(dice(byName(techs, "Domain Expansion: Oomukade Banzai").system.activities.OomukadeAssist01), ["2d10"]);
+  // 3.51: each attack against somebody the centipedes hold adds the 2d10 by itself; no activity is needed any more.
+  assert.equal(byName(techs, "Domain Expansion: Oomukade Banzai").effects.find((e) => e.name.startsWith("Restrained")).flags.jjk5e.attackedHarder.dice, "2d10");
 });
 
 test("Dowsing Vibrations: tremorsense 100/150/200/300 ft by level", () => {

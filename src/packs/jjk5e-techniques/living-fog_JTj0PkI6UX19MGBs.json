@@ -119,6 +119,53 @@
      "override": true,
      "concentration": true
     }
+   },
+   "LivingFogUnseen1": {
+    "_id": "LivingFogUnseen1",
+    "type": "utility",
+    "name": "Become fog and invisible (6 CE, concentration 1 hour)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "hour",
+     "concentration": true,
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "c5pF6cnMduVGNKpm",
+      "onSave": false
+     },
+     {
+      "_id": "aii9VYcIiNtzz0iO",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -160,13 +207,14 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "KCqJ5jPUyH5LMlo2": 3
+    "KCqJ5jPUyH5LMlo2": 3,
+    "LivingFogUnseen1": 6
    },
    "technique": "Starlight Symphony",
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ff58ef149a"
+   "rev": "0182439c9e"
   }
  },
  "effects": [
@@ -180,7 +228,9 @@
    "changes": [],
    "transfer": false,
    "disabled": false,
-   "duration": {},
+   "duration": {
+    "rounds": 600
+   },
    "description": "",
    "flags": {
     "jjk5e": {

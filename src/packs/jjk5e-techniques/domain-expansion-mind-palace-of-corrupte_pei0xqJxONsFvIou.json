@@ -112,6 +112,43 @@
       }
      ]
     }
+   },
+   "RotBloodDonor001": {
+    "_id": "RotBloodDonor001",
+    "type": "utility",
+    "name": "Choose whose blood you use",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -173,17 +210,45 @@
    },
    "domainActivity": "mdf9OuF8ur6ZzfH5",
    "spellFrom": "feat",
-   "automationNotes": "Everyone is under Decay; your Rot HP costs can be paid by other creatures in the domain.",
+   "automationNotes": "Everyone else inside is under Decay, and takes its damage once more at initiative 20. To pay the hit points of a Rot technique with those of another creature inside, choose it first with the donor activity.",
    "automation": "automated",
-   "rev": "bbc1a49b2d",
+   "rev": "edc5d08310",
    "domainSign": true,
    "domainPulse": {
     "XlGhIaBBHpao2FW2": {
      "who": "all"
     }
-   }
+   },
+   "domainRules": {
+    "others": [
+     "3B5CwHtzJDVKnktE"
+    ]
+   },
+   "soulDamage": true,
+   "soulLasting": true
   }
  },
  "folder": "TOdSvSBhuENKcEJX",
- "_key": "!items!pei0xqJxONsFvIou"
+ "_key": "!items!pei0xqJxONsFvIou",
+ "effects": [
+  {
+   "_id": "3B5CwHtzJDVKnktE",
+   "name": "Decay",
+   "img": "modules/jjk5e/icons/techniques/rot.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Rotten Blood damage at the start of the caster's turn (applied at its own turn start). At 6th: poisoned and max HP reduced.</p>",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": "Rot",
+     "decays": true
+    }
+   },
+   "_key": "!items.effects!pei0xqJxONsFvIou.3B5CwHtzJDVKnktE"
+  }
+ ]
 }

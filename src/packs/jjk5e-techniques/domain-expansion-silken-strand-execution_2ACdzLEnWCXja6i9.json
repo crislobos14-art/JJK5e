@@ -16,60 +16,6 @@
    "rules": "2014"
   },
   "activities": {
-   "sjMhQBxYfnW8VLez": {
-    "_id": "sjMhQBxYfnW8VLez",
-    "type": "damage",
-    "name": "Hair cuts: 2d10 per 5 ft moved",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "damage": {
-     "parts": [
-      {
-       "number": 2,
-       "denomination": 10,
-       "bonus": "",
-       "types": [
-        "slashing"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
-   },
    "seDdYTzDG66y3yxB": {
     "_id": "seDdYTzDG66y3yxB",
     "type": "utility",
@@ -173,12 +119,19 @@
    },
    "domainActivity": "seDdYTzDG66y3yxB",
    "spellFrom": "feat",
-   "automationNotes": "Difficult terrain for everyone but you.",
+   "automationNotes": "Everyone else takes 2d10 slashing for every 5 ft it moves inside, and the ground is difficult for it.",
    "automation": "automated",
-   "rev": "e905297498",
+   "rev": "511def3293",
    "domainSign": true,
    "domainTerrain": {
     "type": "jjkSilkenStrand"
+   },
+   "domainRules": {
+    "steps": {
+     "dice": "2d10",
+     "type": "slashing",
+     "feet": 5
+    }
    }
   }
  },

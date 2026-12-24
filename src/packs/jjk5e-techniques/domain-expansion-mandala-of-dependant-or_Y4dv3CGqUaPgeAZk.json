@@ -113,6 +113,140 @@
      "onSave": "none",
      "parts": []
     }
+   },
+   "MandalaExplosive": {
+    "_id": "MandalaExplosive",
+    "type": "save",
+    "name": "Initiative 20: domain-wide Explosive",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "save": {
+     "ability": [
+      "con"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 8,
+       "denomination": 6,
+       "bonus": "",
+       "types": [
+        "fire"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {}
+      }
+     ]
+    }
+   },
+   "MandalaSpikey001": {
+    "_id": "MandalaSpikey001",
+    "type": "utility",
+    "name": "Initiative 20: domain-wide Spikey",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "MandalaShifting1": {
+    "_id": "MandalaShifting1",
+    "type": "utility",
+    "name": "Initiative 20: domain-wide Shifting",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -174,13 +308,40 @@
    },
    "domainActivity": "Wv0rgb6DlzxFgTTW",
    "spellFrom": "feat",
-   "automationNotes": "Any Areal Transmute may be chosen instead; Transmute Self works on willing creatures in the domain.",
-   "automation": "automated",
-   "rev": "facfe40595",
+   "automationNotes": "At initiative 20, choose one Areal Transmute for the whole domain: Slippery, Explosive (8d6 fire), Spikey (2d4 piercing for every 5 ft moved) or Shifting (difficult terrain). Spikey and Shifting last until you choose another. Transmute Self can also be used on willing creatures: the GM applies it.",
+   "automation": "partial",
+   "rev": "285f86ce18",
    "domainSign": true,
    "domainPulse": {
     "4i3XvqQROHCh2yK8": {
-     "who": "choice"
+     "who": "all"
+    },
+    "MandalaExplosive": {
+     "who": "all"
+    },
+    "MandalaSpikey001": {
+     "who": "self"
+    },
+    "MandalaShifting1": {
+     "who": "self"
+    }
+   },
+   "domainRules": {
+    "modes": {
+     "4i3XvqQROHCh2yK8": {},
+     "MandalaExplosive": {},
+     "MandalaSpikey001": {
+      "steps": {
+       "dice": "2d4",
+       "type": "piercing",
+       "feet": 5
+      }
+     },
+     "MandalaShifting1": {
+      "others": [
+       "KxrNZTBvPxFx4wrD"
+      ]
+     }
     }
    }
   }
@@ -209,6 +370,31 @@
     }
    },
    "_key": "!items.effects!Y4dv3CGqUaPgeAZk.J3VdwmZIG3gJAj4T"
+  },
+  {
+   "_id": "KxrNZTBvPxFx4wrD",
+   "name": "Shifting ground",
+   "img": "modules/jjk5e/icons/techniques/cursed-transmutation-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "0.5",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!Y4dv3CGqUaPgeAZk.KxrNZTBvPxFx4wrD"
   }
  ]
 }

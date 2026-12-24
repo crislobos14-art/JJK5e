@@ -154,9 +154,14 @@
    "technique": "Paralyzing Gaze",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Concentration. Escape check: your eyes take 2 per point it beats your DC. Eye HP = ½ max HP.",
+   "automationNotes": "At the end of its turn the creature rolls Athletics: a success ends the paralysis and hurts your eyes, 2 for each point above your DC.",
    "automation": "automated",
-   "rev": "a566021513"
+   "rev": "b6f36434de",
+   "onSuccess": {
+    "1DZCHVnlatlYFYfG": {
+     "strain": 1
+    }
+   }
   }
  },
  "effects": [
@@ -173,12 +178,6 @@
      "mode": 2,
      "value": "-JJKORIGINCEMOD",
      "priority": 20
-    },
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "priority": 20,
-     "value": "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Paralyzing Gaze (Athletics)"
     }
    ],
    "transfer": false,
@@ -189,7 +188,11 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "paralyzed"
+     "condition": "paralyzed",
+     "wrench": {
+      "skill": "ath",
+      "strain": 2
+     }
     }
    },
    "_key": "!items.effects!L9RcJelTKo86oVLG.Qo6WErARjd9ahkuW"

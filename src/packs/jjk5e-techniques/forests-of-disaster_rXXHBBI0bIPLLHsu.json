@@ -265,7 +265,7 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ce5b72d8d5"
+   "rev": "fa9cf39e76"
   }
  },
  "effects": [
@@ -281,7 +281,7 @@
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
      "priority": 20,
-     "value": "turn=end, saveAbility=str, saveDC=JJKORIGINDC, label=Binding Plants (STR check in RAW)"
+     "value": "turn=end, rollType=check, saveAbility=str, saveDC=JJKORIGINDC, label=Binding Plants"
     }
    ],
    "transfer": false,

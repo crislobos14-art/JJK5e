@@ -57,58 +57,6 @@
      }
     ]
    },
-   "Ofx2k99ZDib0k6fO": {
-    "_id": "Ofx2k99ZDib0k6fO",
-    "type": "save",
-    "name": "Regain control (end of turn, DC 15 WIS)",
-    "sort": 100000,
-    "activation": {
-     "type": "special",
-     "value": 1,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "save": {
-     "ability": [
-      "wis"
-     ],
-     "dc": {
-      "calculation": "",
-      "formula": "15"
-     }
-    },
-    "damage": {
-     "onSave": "none",
-     "parts": []
-    },
-    "effects": [
-     {
-      "_id": "Pn2VoB0otO9sAEhm",
-      "onSave": false
-     }
-    ]
-   },
    "tpClhmu9pI4LbleE": {
     "_id": "tpClhmu9pI4LbleE",
     "type": "utility",
@@ -150,6 +98,43 @@
      }
     ],
     "useConditionText": "reaction === \"isDamaged\""
+   },
+   "ComedyChallenge1": {
+    "_id": "ComedyChallenge1",
+    "type": "utility",
+    "name": "Somebody deconstructs your humor",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -198,10 +183,11 @@
    "level": 1,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "9dd55607c2",
+   "rev": "43b5afda6b",
    "blockedBy": {
     "names": [
-     "Straight Man"
+     "Straight Man",
+     "Lost confidence"
     ],
     "activities": [
      "QoOS1sIRL8Cqt5zX"
@@ -215,7 +201,28 @@
     "activities": [
      "tpClhmu9pI4LbleE"
     ]
-   }
+   },
+   "contest": {
+    "ComedyChallenge1": {
+     "mine": [
+      "prf"
+     ],
+     "theirs": [
+      "per",
+      "ins"
+     ],
+     "loses": true
+    }
+   },
+   "losesControl": {
+    "off": [
+     "Comedy (active)",
+     "Peak Comedy"
+    ],
+    "effect": "BEZZmMHF3bqxmvys",
+    "dc": 15
+   },
+   "automationNotes": "You are proficient in Performance. When a creature that knows your technique uses its action to deconstruct your humor, target it and use the activity: both roll. If it wins, Comedy stops and cannot be used until you make the DC 15 Wisdom save at the end of one of your turns."
   }
  },
  "folder": "8AlwpNPBMedHlchF",
@@ -229,14 +236,7 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>Reality bends to your comedy for 1 minute (concentration). Performance proficiency (expertise at 11th: set by hand).</p>",
-   "changes": [
-    {
-     "key": "system.skills.prf.value",
-     "mode": 4,
-     "value": "1",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 10
    },
@@ -274,24 +274,47 @@
    "_key": "!items.effects!Jl4NsvTGrLe6S2DE.8veGEGXUXiPCrwwK"
   },
   {
-   "_id": "Pn2VoB0otO9sAEhm",
-   "name": "Back in control",
+   "_id": "eF3B2qZesNjGBXmq",
+   "name": "Comedy",
+   "img": "modules/jjk5e/icons/techniques/comedian.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.skills.prf.value",
+     "mode": 4,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!Jl4NsvTGrLe6S2DE.eF3B2qZesNjGBXmq"
+  },
+  {
+   "_id": "BEZZmMHF3bqxmvys",
+   "name": "Lost confidence",
    "img": "modules/jjk5e/icons/techniques/comedian.svg",
    "type": "base",
    "transfer": false,
    "disabled": false,
    "statuses": [],
-   "description": "<p>Success: you regain control of yourself.</p>",
+   "description": "",
    "changes": [],
-   "duration": {
-    "rounds": 1
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
-     "technique": "Comedian"
+     "technique": null
     }
    },
-   "_key": "!items.effects!Jl4NsvTGrLe6S2DE.Pn2VoB0otO9sAEhm"
+   "_key": "!items.effects!Jl4NsvTGrLe6S2DE.BEZZmMHF3bqxmvys"
   }
  ],
  "_key": "!items!Jl4NsvTGrLe6S2DE"
