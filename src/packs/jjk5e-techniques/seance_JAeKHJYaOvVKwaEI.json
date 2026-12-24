@@ -18,7 +18,7 @@
   "activities": {
    "yn7JrUsDc5H8JdGr": {
     "_id": "yn7JrUsDc5H8JdGr",
-    "type": "heal",
+    "type": "utility",
     "name": "Seance (full turn, 2 CE per information)",
     "sort": 0,
     "activation": {
@@ -36,15 +36,12 @@
      "spellSlot": false
     },
     "range": {
-     "value": "15",
-     "units": "ft",
+     "units": "self",
      "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
@@ -52,25 +49,7 @@
      "units": "inst",
      "override": true
     },
-    "healing": {
-     "number": null,
-     "denomination": null,
-     "bonus": "",
-     "types": [
-      "temphp"
-     ],
-     "custom": {
-      "enabled": true,
-      "formula": "@prof"
-     },
-     "scaling": {}
-    },
-    "effects": [
-     {
-      "_id": "4VljXQGrql7EYY9B",
-      "onSave": false
-     }
-    ]
+    "effects": []
    },
    "JitvMjiNFYyLPFjU": {
     "_id": "JitvMjiNFYyLPFjU",
@@ -180,9 +159,9 @@
    "ceSteps": {
     "yn7JrUsDc5H8JdGr": 2
    },
-   "automationNotes": "Target the dead humanoid when you use Seance, or write its DC: the Soul Information save uses it until your next long rest. The body's traits, scores and technique are copied by the table.",
-   "automation": "partial",
-   "rev": "3d6b276cd0",
+   "automationNotes": "The window asks which dead creature on the scene you call, who receives it, and whether it brings its body, its soul or both: 2 CE each. The body gives its Strength, Dexterity and Constitution, proficiencies, features and temporary hit points. The soul gives one feature of its technique, and each turn a Charisma save against its DC. The module takes 1 CE per turn, blocks your own technique, and removes everything when the seance ends. For a dead creature that is not on the scene, use its DC.",
+   "automation": "automated",
+   "rev": "ad6be9dd1e",
    "activityComponents": {
     "yn7JrUsDc5H8JdGr": {
      "properties": [
@@ -191,32 +170,13 @@
      "material": "Small sample from the deceased",
      "consumed": true
     }
-   }
+   },
+   "seanceStart": "yn7JrUsDc5H8JdGr"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",
  "_key": "!items!JAeKHJYaOvVKwaEI",
  "effects": [
-  {
-   "_id": "4VljXQGrql7EYY9B",
-   "name": "Seance",
-   "img": "modules/jjk5e/icons/techniques/seance.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Channelling a dead humanoid (Physical: body, traits, STR/DEX/CON; Soul: memories + 1 feature). No own innate technique. 1 CE per turn to maintain.</p>",
-   "changes": [],
-   "duration": {
-    "rounds": null
-   },
-   "flags": {
-    "jjk5e": {
-     "technique": "Seance"
-    }
-   },
-   "_key": "!items.effects!JAeKHJYaOvVKwaEI.4VljXQGrql7EYY9B"
-  },
   {
    "_id": "o1oEeRoQbT8mJu3D",
    "name": "Possessed by the dead",

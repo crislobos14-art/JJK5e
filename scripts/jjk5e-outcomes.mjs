@@ -1,0 +1,173 @@
+/**
+ * JJK5e — what follows a save or a d20 (3.47): Blackened Blood, Crippling Neurotoxin, the third die of Greater Foresight, the
+ * stored die of Omniscient Reader's Viewpoint and the bare hands of Armored Missile Fist. jjk5e.js calls connectOutcomes once.
+ *
+ * On an item, flags.jjk5e:
+ *   blackened     { effect, max }                              a CON save against the technique failed by 5 gives that effect
+ *   neurotoxin    { ready, save, success, fail, badly }        `ready`: the activity that pays; `save`: [item, activityId] it replaces; lists of effect ids
+ *   omniscient    { store, swap }                              the activity that rolls the die, and the one that uses it
+ * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }.
+ */
+/** Which outcome of Crippling Neurotoxin a save earns. Pure. */
+export const neuroTier = (total, dc) => (total >= dc ? "success" : dc - total >= 5 ? "badly" : "fail");
+/** Whether another level is due: `kept` counts only while the creature still has that exhaustion. Pure. */
+export const blackenedNext = (kept, exhaustion, max = 3) => { const n = Math.min(Math.max(0, Number(kept) || 0), Math.max(0, Number(exhaustion) || 0)); return n < max ? n + 1 : null; };
+/** The total of a roll whose d20 is replaced. Pure. */
+export const swappedTotal = (roll, die) => (Number.isFinite(Number(roll?.natural)) && roll?.natural !== null ? Number(roll.total) - Number(roll.natural) + die : null);
+/** The damage of an unarmed strike with another die: its first term changes, what is added to it stays. Pure. */
+export function fistFormula(formula, dice) {
+  const [first, ...rest] = String(formula ?? "").split(/\s+\+\s+/);
+  return [dice, ...(/^@mod$/.test(first.trim()) ? [first.trim()] : []), ...rest].join(" + ");
+}
+
+export function connectOutcomes(d) {
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel, liveWard, hasFeatureNamed, actorToken, originActor, docClass, seconds, midiActive, updateActivity } = d;
+  const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
+  const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
+  const live = (actor, test) => [...(actor?.effects ?? [])].filter((e) => liveWard(e) && test(flags(e), e));
+  const withFlag = (actor, key) => [...(actor?.items ?? [])].find((i) => flags(i)[key]) ?? null;
+  const stamp = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
+  const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return false; };
+
+  /* ---- every save against a technique, once ---- */
+  const DONE = new Set();
+  const blackenedFor = (activity) => { const item = withFlag(actorOf(activity), "blackened"); return item && flags(activity.item).technique === "Rot" && [...(activity.save?.ability ?? [])].includes("con") ? item : null; };
+  const neuroFor = (activity) => { const actor = actorOf(activity), item = withFlag(actor, "neurotoxin"), save = flags(item).neurotoxin?.save; return save && baseName(activity.item) === save[0] && activity.id === save[1] && live(actor, (f) => f.neuroReady).length ? item : null; };
+  const wants = (activity) => activity?.type === "save" && (blackenedFor(activity) || neuroFor(activity));
+  async function outcome({ activityUuid, targetUuid, total, dc: rolled = null, useKey }) {
+    const activity = await fromUuid(activityUuid).catch(() => null), found = await fromUuid(targetUuid).catch(() => null), target = found?.actor ?? found, dc = Number(rolled ?? activity?.save?.dc?.value);
+    if (!activity || target?.documentName !== "Actor" || !Number.isFinite(dc) || !Number.isFinite(Number(total))) return false;
+    const key = `${useKey}|${target.uuid}`;
+    if (DONE.has(key) || !wants(activity)) return false;
+    DONE.add(key);
+    if (DONE.size > 500) DONE.delete(DONE.values().next().value);
+    const actor = actorOf(activity), black = blackenedFor(activity), neuro = neuroFor(activity);
+    const give = (item, ids, extra = {}) => target.createEmbeddedDocuments("ActiveEffect", ids.map((id) => item.effects.get(id)).filter(Boolean).map((e) => { const { _id, ...data } = e.toObject(); return fxData({ ...data, transfer: false, disabled: false, origin: item.uuid, flags: { ...(data.flags ?? {}), [ID]: { ...(data.flags?.[ID] ?? {}), ...extra } } }); }));
+    if (black && dc - total >= 5) {
+      const rule = flags(black).blackened, next = blackenedNext(flags(target).blackened?.[actor.id], target.system?.attributes?.exhaustion, rule.max);
+      if (next) { await target.setFlag(ID, `blackened.${actor.id}`, next); await give(black, [rule.effect]); }
+    }
+    if (neuro) {
+      const rule = flags(neuro).neurotoxin, tier = neuroTier(total, dc), weak = () => [...target.effects].filter((e) => e.name === `Poisoned (${rule.save[0]})` && originActor(e)?.uuid === actor.uuid).map((e) => e.id);
+      await actor.deleteEmbeddedDocuments("ActiveEffect", live(actor, (f) => f.neuroReady).map((e) => e.id));
+      const made = await give(neuro, rule[tier], { neuroAt: stamp() });
+      if (weak().length) await target.deleteEmbeddedDocuments("ActiveEffect", weak());
+      await chat(target, `<p><strong>${esc(neuro.name)}</strong>: ${esc(made.map((e) => e.name).join(", "))}</p>`);
+    }
+    return true;
+  }
+  GM_EXTRA.saveOutcome = async ({ actorUuid, activityUuid, targetUuid, total, useKey }) => {
+    const activity = await fromUuid(activityUuid).catch(() => null);
+    return actorOf(activity)?.uuid === actorUuid ? outcome({ activityUuid, targetUuid, total: Number(total), useKey: String(useKey) }) : false;
+  };
+  TECH_ACTIONS.add("saveOutcome");
+  Hooks.on("midi-qol.postCheckSaves", quiet("save outcome", (workflow) => {
+    const activity = workflow?.activity;
+    if (!wants(activity) || !actorOf(activity)?.isOwner) return;
+    const dc = Number(activity.save?.dc?.value), saved = new Set([...(workflow.saves?.documents ?? workflow.saves ?? [])].map((tk) => docOf(tk)?.uuid));
+    for (const row of workflow.saveDisplayData ?? []) {
+      const token = docOf(row?.target ?? row?.token), target = token?.actor, text = String(row?.rollTotal ?? row?.total ?? "");
+      // Midi writes "∞" for a save that succeeds or fails without a number: it has no margin.
+      const total = text === "∞" ? (saved.has(token?.uuid) ? dc : dc - 1) : text.trim() ? Number(text) : NaN;
+      if (target && Number.isFinite(total)) viaTech("saveOutcome", { actorUuid: actorOf(activity).uuid, activityUuid: activity.uuid, targetUuid: target.uuid, total, useKey: `midi:${workflow.id ?? workflow.uuid ?? ""}:${workflow.itemCardUuid ?? ""}` });
+    }
+  }));
+  Hooks.on("createChatMessage", (message) => {
+    if (!isActiveGM() || message?.type !== "save" || midiActive()) return;
+    const activityUuid = message.system?.activity?.uuid, roll = message.rolls?.[0], dc = Number(roll?.options?.target), actor = docClass("ChatMessage").getSpeakerActor?.(message.speaker);
+    if (!activityUuid || !actor || !Number.isFinite(dc)) return;
+    outcome({ activityUuid, targetUuid: actor.uuid, total: Number(roll.total), dc, useKey: `msg:${message.system.origin ?? message.id}` }).catch((err) => reportError("save outcome", err));
+  });
+
+  /* ---- Crippling Neurotoxin: paid before the save, and stronger than the poison it replaces ---- */
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    const actor = actorOf(activity);
+    if (!activity?.id || flags(activity.item).neurotoxin?.ready !== activity.id || !actor?.isOwner || live(actor, (f) => f.neuroReady).length) return;
+    await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: activity.item.name, img: activity.item.img, origin: activity.item.uuid, transfer: false, disabled: false, duration: { turns: 1 }, flags: { [ID]: { neuroReady: true } } })]);
+  });
+  Hooks.on("preCreateActiveEffect", quiet("neurotoxin", (effect) => {
+    const target = effect?.parent, from = target?.documentName === "Actor" && /^Poisoned \(/.test(effect.name) ? originActor(effect) : null, save = from && flags(withFlag(from, "neurotoxin")).neurotoxin?.save;
+    if (save && effect.name === `Poisoned (${save[0]})` && live(target, (f, e) => f.neuroAt === stamp() && originActor(e)?.uuid === from.uuid).length) return false;
+  }));
+
+  /* ---- Greater Foresight: three dice too for the enemy that has disadvantage because of it ---- */
+  Hooks.on("dnd5e.postAttackRollConfiguration", quiet("greater foresight", (rolls, config) => {
+    const actor = actorOf(config?.subject), targets = [...(game.user?.targets ?? [])], target = targets.length === 1 ? targets[0].actor : null;
+    if (!actor || !target || !hasFeatureNamed(target, "Greater Foresight") || !live(actor, (f, e) => f.versusOrigin === "disadvantage" && f.technique === "G Warstaff" && originActor(e)?.uuid === target.uuid).length) return;
+    for (const roll of rolls ?? []) {
+      const die = roll?.d20, i = die?.modifiers?.indexOf?.("dis") ?? -1;
+      if (i < 0) continue;
+      die.modifiers[i] = "dis2";
+      roll.resetFormula?.();
+    }
+  }));
+
+  /* ---- Omniscient Reader's Viewpoint ---- */
+  const runsHere = (actor) => { const player = [...(game.users ?? [])].filter((u) => u.active && !u.isGM && actor?.testUserPermission?.(u, "OWNER")).sort((a, b) => a.id.localeCompare(b.id))[0]; return player ? player.id === game.user?.id : isActiveGM(); };
+  const marked = (actor) => [...(actorToken(actor)?.parent?.tokens ?? docOf(actorToken(actor))?.parent?.tokens ?? [])].filter((tk) => tk.actor && tk.actor.uuid !== actor.uuid && !tk.hidden && seconds(tk.actor, actor) >= 6);
+  const STORING = new Set();
+  async function store(actor, item) {
+    if (STORING.has(actor.uuid)) return false;
+    STORING.add(actor.uuid);
+    try {
+      const list = marked(actor);
+      if (!list.length) return refuse("Outcome.NoneMarked");
+      const id = list.length === 1 ? list[0].id : await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name }, position: { width: 400 }, rejectClose: false,
+        content: `<label class="jjk-pick"><span>${t("Outcome.Whose")}</span><select name="creature">${list.map((tk) => `<option value="${esc(tk.id)}">${esc(tk.name)}</option>`).join("")}</select></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => button.form.elements.creature.value } });
+      const token = list.find((tk) => tk.id === id);
+      if (!token) return false;
+      const roll = await new Roll("1d20").evaluate();
+      await actor.setFlag(ID, "storedDie", { target: token.actor.uuid, name: token.name, die: roll.total, at: stamp() });
+      await chat(actor, `<p>${t("Outcome.Stored", { name: esc(token.name), die: roll.total })}</p>`, { rolls: [roll] });
+      return true;
+    } finally { STORING.delete(actor.uuid); }
+  }
+  Hooks.on("updateCombat", (combat, changes) => {
+    const actor = combat?.combatant?.actor, item = combat?.started && ("turn" in (changes ?? {}) || "round" in (changes ?? {})) ? withFlag(actor, "omniscient") : null;
+    if (!item || !runsHere(actor)) return;
+    // «At the beginning of your turn, you lose any unused rolls.»
+    (async () => { if (flags(actor).storedDie) await actor.unsetFlag(ID, "storedDie"); if (marked(actor).length) await store(actor, item); })().catch((err) => reportError("omniscient", err));
+  });
+  const lastOf = (uuid) => { const target = fromUuidSync(uuid); return Object.values(flags(target?.actor ?? target).lastRolls ?? {}).filter((r) => ["attack", "save"].includes(r?.type) && Date.now() - r.at < 180000 && swappedTotal(r, 1) !== null).sort((a, b) => b.at - a.at)[0] ?? null; };
+  onHook("dnd5e.preUseActivity", (activity) => {
+    const actor = actorOf(activity), rule = activity?.id && flags(activity.item).omniscient, held = flags(actor).storedDie;
+    if (!rule) return;
+    if (activity.id === rule.store && game.combat?.started && (game.combat.combatant?.actor?.uuid !== actor.uuid || held)) return refuse(held ? "Outcome.Held" : "Outcome.NotYourTurn");
+    if (activity.id !== rule.swap) return;
+    if (!held) return refuse("Outcome.NoDie");
+    if (!lastOf(held.target)) return refuse("Outcome.NoRoll", { name: held.name });
+  }, { priority: -91, label: "omniscient" });
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    const actor = actorOf(activity), rule = activity?.id && flags(activity.item).omniscient, held = flags(actor).storedDie;
+    if (!rule || !actor?.isOwner) return;
+    if (activity.id === rule.store) return void await store(actor, activity.item);
+    const roll = activity.id === rule.swap && held ? lastOf(held.target) : null;
+    if (!roll) return;
+    const total = swappedTotal(roll, held.die), whisper = [...(game.users ?? [])].filter((u) => u.isGM).map((u) => u.id);
+    await actor.unsetFlag(ID, "storedDie");
+    await chat(actor, `<p>${t("Outcome.Swapped", { name: esc(held.name), kind: t(`Board.Kind.${roll.type}`), old: roll.total, die: held.die, total })}</p>`);
+    const lines = d.outcomes({ ...roll, name: held.name }, total, held.die).map((o) => t(`Board.Outcome.${roll.type}.${o.ok ? "yes" : "no"}`, { name: esc(o.name) }));
+    if (lines.length && whisper.length) await chat(actor, `<p>${lines.join(" ")}</p>`, { whisper });
+  });
+
+  /* ---- Armored Missile Fist: the unarmed strikes are Missile Fists ---- */
+  const fists = (activity) => { const actor = actorOf(activity); return activity?.type === "attack" && activity.item?.type === "weapon" && activity.attack?.type?.classification === "unarmed" && live(actor, (f) => f.missileHands).length ? actor : null; };
+  const modOf = (activity, actor) => Number(actor.system?.abilities?.[activity.ability]?.mod) || 0;
+  onHook("dnd5e.preUseActivity", (activity) => {
+    const actor = fists(activity);
+    if (actor) updateActivity(actor, activity, { "range.value": "10", "range.units": "ft", "range.override": true });
+  }, { priority: -20, label: "missile hands" });
+  Hooks.on("dnd5e.preRollAttackV2", quiet("missile hands", (config) => {
+    const activity = config?.subject, actor = fists(activity), more = actor ? ceMod(actor) - modOf(activity, actor) : 0;
+    if (more > 0 && config.rolls?.[0]) (config.rolls[0].parts ??= []).push(String(more));
+  }));
+  Hooks.on("dnd5e.preRollDamageV2", quiet("missile hands", (config) => {
+    const activity = config?.subject, actor = fists(activity), roll = config?.rolls?.[0];
+    if (!actor || !roll?.parts?.length) return;
+    const level = characterLevel(actor), dice = `${1 + [6, 11, 18].filter((n) => level >= n).length}d8`, more = ceMod(actor) - modOf(activity, actor);
+    roll.parts = [fistFormula(roll.parts[0], dice), ...roll.parts.slice(1), ...(more > 0 ? [String(more)] : [])];
+    roll.options = { ...(roll.options ?? {}), type: "necrotic", types: ["necrotic"] };
+  }));
+
+  return { neuroFor, blackenedFor };
+}

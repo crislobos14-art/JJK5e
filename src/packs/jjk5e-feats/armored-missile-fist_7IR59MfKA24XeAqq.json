@@ -80,9 +80,9 @@
    "forTechniques": [
     "Missile Fist"
    ],
-   "rev": "6dec854377",
-   "automation": "partial",
-   "automationNotes": "The activity gives +2 AC for 1 minute; remove it if you hold a weapon or a shield. Make your unarmed strikes with Missile Fist: same damage, CE modifier and 10 ft of reach."
+   "rev": "34ae7449a4",
+   "automation": "automated",
+   "automationNotes": "+2 AC while you hold no weapon or shield. For 1 minute your unarmed strikes deal the necrotic damage of Missile Fist, reach 10 ft, and use your CE modifier when it is higher."
   }
  },
  "effects": [
@@ -94,8 +94,8 @@
     {
      "key": "system.attributes.ac.bonus",
      "mode": 2,
-     "value": "+2",
-     "priority": null
+     "priority": 20,
+     "value": "+ 2 * @jjk.bare"
     }
    ],
    "transfer": false,
@@ -106,7 +106,9 @@
    },
    "description": "<p>Conditional bonus: enable this effect while its condition applies.</p>",
    "flags": {
-    "jjk5e": {}
+    "jjk5e": {
+     "missileHands": true
+    }
    },
    "_key": "!items.effects!7IR59MfKA24XeAqq.mN8PW205IgDJ4EHh"
   }

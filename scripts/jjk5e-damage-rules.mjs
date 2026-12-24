@@ -124,8 +124,8 @@ export function connectDamageRules(d) {
     // Love Rendezvous, Gravity: the collision becomes force.
     if (flags(activity.item).sizeDie?.includes?.(activity.id) && hasFeatureNamed(actor, "Gravity") && characterLevel(actor) >= 11) for (const roll of rolls) roll.options = { ...(roll.options ?? {}), type: "force", types: ["force"] };
     const wave = flags(activity.item).waveSplash;
-    if (wave?.from === activity.id) WAVE.set(actor.uuid, String(rolls[0].parts?.join(" + ") ?? ""));
-    if (wave?.to === activity.id && WAVE.get(actor.uuid)) rolls[0].parts = [WAVE.get(actor.uuid)];
+    if (wave && wave.from === activity.id) WAVE.set(actor.uuid, String(rolls[0].parts?.join(" + ") ?? ""));
+    if (wave && wave.to === activity.id && WAVE.get(actor.uuid)) rolls[0].parts = [WAVE.get(actor.uuid)];
   }));
 
   /* ---- how it is taken ---- */

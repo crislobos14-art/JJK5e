@@ -38,156 +38,20 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
+      "type": "self"
      },
      "override": true
     },
     "duration": {
-     "value": "8",
-     "units": "hour",
-     "concentration": false
+     "units": "inst",
+     "override": true
     },
     "effects": []
-   },
-   "vdU0XZAf3XHIB94q": {
-    "_id": "vdU0XZAf3XHIB94q",
-    "type": "utility",
-    "name": "Failed the Noxious Poison save: stunned until the end of its next turn, poisoned 8 hours",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "xcoMh3YhkugwYaFK",
-      "onSave": false
-     },
-     {
-      "_id": "7iHSAxPa3XW2WgiQ",
-      "onSave": false
-     }
-    ]
-   },
-   "4cvgZA2yhnr1v4Rm": {
-    "_id": "4cvgZA2yhnr1v4Rm",
-    "type": "utility",
-    "name": "Succeeded: poisoned 1 minute",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "MsTqXb0M28n3kdnq",
-      "onSave": false
-     }
-    ]
-   },
-   "fUsYxCpuxEMAYjD9": {
-    "_id": "fUsYxCpuxEMAYjD9",
-    "type": "utility",
-    "name": "Failed by 5 or more: paralyzed until the end of its next turn, poisoned 24 hours",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "wUFfZ3W1a9LLMV3E",
-      "onSave": false
-     },
-     {
-      "_id": "Iu4YoQFvkNJnGgge",
-      "onSave": false
-     }
-    ]
    }
   },
   "prerequisites": {
@@ -210,9 +74,27 @@
    "ceCosts": {
     "3cba2pcNizaydYT7": 8
    },
-   "automation": "partial",
-   "rev": "d7802f07a4",
-   "automationNotes": "Spend the +8 CE when you use Poisonous Cursed Energy, then apply the outcome of the Noxious Poison save. The poison counts as 3 levels of exhaustion while it lasts."
+   "automation": "automated",
+   "rev": "41140d2992",
+   "automationNotes": "Pay the 8 CE when you use Poisonous Cursed Energy, then roll the save of Noxious Poison that same turn. The module applies the outcome: poisoned for 1 minute on a success, stunned and 8 hours on a failure, paralyzed and 24 hours if it fails by 5 or more. It replaces the normal poison. While it lasts it counts as 3 levels of exhaustion. No technique can remove it.",
+   "neurotoxin": {
+    "ready": "3cba2pcNizaydYT7",
+    "save": [
+     "Noxious Poison",
+     "JAkRy5x5J986g5i9"
+    ],
+    "success": [
+     "MsTqXb0M28n3kdnq"
+    ],
+    "fail": [
+     "xcoMh3YhkugwYaFK",
+     "7iHSAxPa3XW2WgiQ"
+    ],
+    "badly": [
+     "wUFfZ3W1a9LLMV3E",
+     "Iu4YoQFvkNJnGgge"
+    ]
+   }
   }
  },
  "effects": [

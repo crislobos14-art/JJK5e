@@ -151,8 +151,10 @@ test("Feat data: areas, dice, timing and attack classes of the manual", () => {
   const get = n => feats.find(d => d.name === n), first = (n, s) => Object.values(get(n).system.activities).find(a => a.name.startsWith(s));
   for (const [n, s] of [["Charger", "Melee"], ["Great Weapon Master", "Attack"], ["Sentinel", "Reaction"], ["First Strike", "Attack"], ["Opportunistic Blow", "Reaction"]])
     assert.deepEqual(first(n, s).attack.type, { value: "melee", classification: "weapon" }, n);
-  for (const [n, s] of [["Maximum: Soul Punch", "Before"], ["Parfait Singulier", "Extra"], ["Wu Gong", "Melee"], ["Poisonous Weapon (2 PP)", "Natural"], ["Unstoppable Legion", "Flanking"], ["Croquembouche", "Granite"]])
+  for (const [n, s] of [["Maximum: Soul Punch", "Before"], ["Parfait Singulier", "Extra"], ["Wu Gong", "Melee"], ["Poisonous Weapon (2 PP)", "Natural"], ["Croquembouche", "Granite"]])
     assert.equal(first(n, s).activation.type, "special", n);
+  // Since 3.47 the module adds the flanking damage by itself; what remains on the sheet is the bonus action.
+  assert.equal(first("Unstoppable Legion", "Create clones").activation.type, "bonus");
   assert.equal(first("Maximum: Dragon Pulse", "Full-turn").activation.type, "action");
   assert.deepEqual([first("Maximum: Love Train", "Action").target.template.size, first("Maximum: Love Train", "Action").target.template.width], ["200", "20"]);
   assert.match(first("Immortal Jellyfish", "Special").healing.scaling.formula, /11/);

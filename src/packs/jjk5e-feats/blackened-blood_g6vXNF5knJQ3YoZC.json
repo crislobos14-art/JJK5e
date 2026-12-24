@@ -24,52 +24,7 @@
    "level": null,
    "repeatable": false
   },
-  "activities": {
-   "AKfrbctCod3nIdsV": {
-    "_id": "AKfrbctCod3nIdsV",
-    "type": "utility",
-    "name": "Blackened Blood: +1 exhaustion (failed CON save by 5+, max 3)",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "value": "60",
-     "units": "ft",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "8wICxrfga73Os7BD",
-      "onSave": false
-     }
-    ]
-   }
-  }
+  "activities": {}
  },
  "flags": {
   "jjk5e": {
@@ -83,9 +38,13 @@
    "forTechniques": [
     "Rot"
    ],
-   "automationNotes": "Apply it once per qualifying failed save; it stacks up to 3 effects.",
-   "automation": "partial",
-   "rev": "3850755f0f"
+   "automationNotes": "A creature that fails a Constitution save against Rot by 5 or more gains 1 level of exhaustion by itself, up to 3 from this feat.",
+   "automation": "automated",
+   "rev": "89c8787fe1",
+   "blackened": {
+    "effect": "8wICxrfga73Os7BD",
+    "max": 3
+   }
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

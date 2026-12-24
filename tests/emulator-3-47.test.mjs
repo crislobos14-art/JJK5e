@@ -3,7 +3,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const hasJsdom = (() => { try { createRequire(import.meta.url).resolve("jsdom"); return true; } catch { return false; } })();
@@ -156,4 +155,66 @@ test("Bird Strike rolls its limb, the armour dashes, Gourmand feeds", { skip }, 
     { const [a, e] = kit("Voracity", ["Gourmand"], { level: 11, hp: 100 }); await a.setFlag("jjk5e", "devourMemory", [{ memory: "m1", group: "sense", name: "Old sense", from: "Ogre", source: "x", changes: [], data: null, hp: 60 }]); w.foundryExtra.autoDialogs({ pick: f => { const r = f.querySelector('[name="ability"]'); if (r) r.checked = true; } }); await use(act(a, "Regurgitation", "Regurg")); await calm(16); res.temp = a.system.attributes.hp.temp; }
     return res;`);
   assert.deepEqual(out, { bird: [true, 1], kami: [true, 2], crows: { value: 2 }, no: false, dash: [["Insectoid Armor", "Insectoid Dash"], { "system.attributes.movement.all": "2" }], temp: 30 });
+});
+
+test("Seance: whom, what and the price first; each turn 1 CE and a save; everything leaves at the end", { skip }, async () => {
+  const S = await import("../scripts/jjk5e-seance.mjs");
+  assert.deepEqual([S.seanceLimit(5, 3, false), S.seanceLimit(5, 3, true), S.soulRoom(true), S.soulRoom(false), S.soulDC({ prof: 4, cha: 3, perfect: 5 }), S.bodyTemp({ level: 5, prof: 3 }), S.bodyTemp({ level: 5, prof: 3, blessed: true }), S.bodyTemp({ level: 5, prof: 3, overload: true, hp: 88 })], [6, 8, 2, 1, 10, 3, 8, 88]);
+  const out = run(HELP + SWORD + WORLD + `const res = {}; const [a, e] = kit("Seance", ["Cling to Life", "Perfect Ritual"], { level: 11, hp: 100, ce: 9 }); answer(); await a.createEmbeddedDocuments("Item", [{ name: "Own trick", type: "feat", system: { activities: { owntrick00000001: { _id: "owntrick00000001", type: "utility", name: "Trick", activation: { type: "special" } } } }, flags: { jjk5e: { technique: "Shrine" } } }]);
+    const dead = addCharacter(w, { name: "Old Master", level: 12, items: ["Dismantle", "Cleave", "Domain Expansion: Malevolent Shrine"].filter(n => docs("techniques").some(d => d.name === n)), system: { abilities: { str: { value: 19 }, dex: { value: 9 }, con: { value: 15 }, cha: { value: 16 }, wis: { value: 10 }, int: { value: 10 } }, attributes: { prof: 4, hp: { value: 0, max: 88 } }, details: { level: 12 } } }); await dead.createEmbeddedDocuments("Item", [{ name: "Keen Eye", type: "feat", system: {} }]); w.foundryExtra.placeToken(dead, { x: 1000, y: 1100 });
+    const start = act(a, "Seance", "Seance (full"), trick = act(a, "Own trick", "Trick"); const id = tokenOf(dead).id; picks = { dead: id, physical: ["on"], soul: [], vessel: "" };
+    w.foundryExtra.autoDialogs({ pick: f => { const q = n => f.querySelector('[name="' + n + '"]'); if (q("dead")) { q("dead").value = id; q("soul").checked = true; q("physical").checked = true; } const list = [...f.querySelectorAll('[name="feature"]')]; res.offer ??= list.length || undefined; list.slice(0, 2).forEach(b => { b.checked = true; }); } });
+    const ce = ceOf(a).value; await use(start); await calm(20); res.ce = ce - ceOf(a).value; res.fx = names(a); res.str = a.system.abilities.str.value; res.temp = a.system.attributes.hp.temp; res.items = [...a.items].filter(i => i.flags?.jjk5e?.seanced).map(i => i.name); res.own = !!(await use(trick)); res.dc = a.effects.find ? [...a.effects].find(x => x.flags?.jjk5e?.seance).flags.jjk5e.seance.dc : null;
+    const n0 = ceOf(a).value; w.dice.length = 0; w.dice.push(20, 20, 20); const c = await w.startCombat(a, e); await calm(); w.dice.length = 0; w.dice.push(20); await c.next(); w.dice.length = 0; w.dice.push(1); await c.next(); await calm(12); res.turn = [n0 - ceOf(a).value, names(a)]; const pool = [...a.items].find(i => i.flags?.jjk5e?.cePool); await pool.update({ "system.uses.spent": Number(pool.system.uses.max) }); const was = hp(a); await c.next(); await c.next(); await calm(12); res.cling = [was - hp(a), a.system.attributes.hp.tempmax, names(a).length]; await a.items.find(i => i.name === "Cling to Life").delete(); await c.next(); await c.next(); await calm(14); res.end = [names(a), [...a.items].filter(i => i.flags?.jjk5e?.seanced).length]; await a.longRest({ dialog: false, chat: false }); await calm(); res.rest = [a.system.attributes.hp.tempmax, a.flags.jjk5e.clingLoss]; return res;`);
+  assert.deepEqual(out, { offer: 3, ce: 4, fx: ["Seance: Old Master"], str: 19, temp: 15, items: ["Dismantle", "Cleave", "Keen Eye"], own: true, dc: 10, turn: [1, ["Seance: Old Master", "Possessed by Old Master"]], cling: [5, -5, 2], end: [[], 0], rest: [0, 0] });
+  const plain = run(HELP + SWORD + WORLD + `const res = {}; const [a, e] = kit("Seance", [], { level: 2, hp: 30 }); await a.deleteEmbeddedDocuments("Item", [...a.items].filter(i => /Blessing|Black|Ritual/.test(i.name)).map(i => i.id)); await a.createEmbeddedDocuments("Item", [{ name: "Own trick", type: "feat", system: { activities: { owntrick00000001: { _id: "owntrick00000001", type: "utility", name: "Trick", activation: { type: "special" } } } }, flags: { jjk5e: { technique: "Shrine" } } }]); await e.update({ "system.attributes.hp.value": 0, "system.details.cr": 9 });
+    const start = act(a, "Seance", "Seance (full"), trick = act(a, "Own trick", "Trick"), ce = ceOf(a).value; let list = [], both = false; w.foundryExtra.autoDialogs({ pick: f => { const q = n => f.querySelector('[name="' + n + '"]'); if (q("dead")) { list = [...q("dead").options].map(o => o.textContent); q("physical").checked = both; } } });
+    await use(start); await calm(16); res.strong = [list.length, names(a).length, ceOf(a).value === ce]; both = true; await e.update({ "system.details.cr": 3 }); await use(start); await calm(16); res.on = [list.length, names(a), ce - ceOf(a).value]; res.own = !!(await use(trick)); await a.deleteEmbeddedDocuments("ActiveEffect", [...a.effects].map(x => x.id)); await calm(); res.after = !!(await use(trick)); return res;`);
+  assert.deepEqual(plain, { strong: [1, 0, true], on: [2, ["Seance: Enemy"], 2], own: false, after: true });
+});
+
+test("Pure rules of what follows a save or a d20", async () => {
+  const O = await import("../scripts/jjk5e-outcomes.mjs");
+  assert.deepEqual([O.neuroTier(17, 17), O.neuroTier(13, 17), O.neuroTier(12, 17)], ["success", "fail", "badly"]);
+  assert.deepEqual([O.blackenedNext(0, 0), O.blackenedNext(undefined, 4), O.blackenedNext(3, 3), O.blackenedNext(3, 1)], [1, 1, null, 2]);
+  assert.deepEqual([O.swappedTotal({ total: 25, natural: 18 }, 3), O.swappedTotal({ total: 9, natural: null }, 3)], [10, null]);
+  assert.deepEqual(["@scale.warrior.die + @mod", "1 + @mod", "1d4", "@mod"].map((x) => O.fistFormula(x, "3d8")), ["3d8 + @mod", "3d8 + @mod", "3d8", "3d8 + @mod"]);
+});
+
+test("Blackened Blood and Crippling Neurotoxin follow the save, as GM and as player, and without Midi-QOL", { skip }, () => {
+  for (const player of [false, true]) {
+    const black = run(HELP + SWORD + WORLD + `const res = {}; const [a, e] = kit("Rot", ["Blackened Blood"], { level: 11, hp: 100 }); await e.update({ "system.attributes.exhaustion": 0 }); const spit = act(a, "Rot Techniques", "Blood Spit"), wave = act(a, "Rot Techniques", "Crimson Rain");
+    const save = async (activity, die) => { w.dice.length = 0; w.dice.push(...Array(12).fill(die)); await use(activity); await calm(12); w.dice.length = 0; return [e.system.attributes.exhaustion, e.flags.jjk5e?.blackened?.[a.id] ?? 0]; };
+    res.dc = spit.save.dc.value; res.near = await save(spit, res.dc - 3); res.bad = await save(spit, 1); res.dex = await save(wave, 1); res.two = await save(spit, 1); res.three = await save(spit, 1); res.cap = await save(spit, 1); await e.update({ "system.attributes.exhaustion": 1 }); res.again = await save(spit, 1); return res;`, true, player);
+    assert.deepEqual(black, { dc: 17, near: [0, 0], bad: [1, 1], dex: [1, 1], two: [2, 2], three: [3, 3], cap: [3, 3], again: [2, 2] }, `player: ${player}`);
+    const neuro = run(HELP + SWORD + WORLD + `const res = {}; for (const [k, die] of [["ok", 19], ["fail", 13], ["bad", 1], ["plain", 1]]) { const [a, e] = kit("Moon Dregs", ["Maximum: Crippling Neurotoxin"], { level: 11, hp: 100 }); await w.startCombat(a, e); await calm(); const ready = act(a, "Maximum: Crippling Neurotoxin", "Enhance"), nox = act(a, "Noxious Poison", "Noxious"); const ce = ceOf(a).value; w.foundryExtra.target(e); if (k !== "plain") await use(ready); await calm(8); const paid = ce - ceOf(a).value, had = names(a).filter(n => /Neurotoxin/.test(n)).length; w.foundryExtra.target(e); w.dice.length = 0; w.dice.push(...Array(8).fill(die)); await use(nox); await calm(14); w.dice.length = 0; res[k] = [paid, had, names(e), names(a).filter(n => /Neurotoxin/.test(n)).length, nox.save.dc.value]; await w.game.combat?.delete?.(); }
+    return res;`, true, player);
+    assert.deepEqual(neuro, { ok: [8, 1, ["Neurotoxin: poisoned 1 minute (3 exhaustion)"], 0, 17], fail: [8, 1, ["Stunned (Crippling Neurotoxin)", "Neurotoxin: poisoned 8 hours (3 exhaustion)"], 0, 17],
+      bad: [8, 1, ["Paralyzed (Crippling Neurotoxin)", "Neurotoxin: poisoned 24 hours (3 exhaustion)"], 0, 17], plain: [0, 0, ["Poisoned (Noxious Poison)"], 0, 17] }, `player: ${player}`);
+  }
+  const native = run(HELP + SWORD + WORLD + `const [a, e] = kit("Rot", ["Blackened Blood"], { level: 11, hp: 100 }), spit = act(a, "Rot Techniques", "Blood Spit"), res = [];
+    for (const [origin, total] of [["A", 2], ["A", 2], ["B", 15], ["C", 1]]) { w.Hooks.callAll("createChatMessage", { id: "m" + origin, type: "save", speaker: { actor: e.id, token: tokenOf(e).id }, system: { activity: { uuid: spit.uuid }, origin }, rolls: [{ total, options: { target: 17 } }] }, {}, w.game.user.id); await calm(8); res.push(e.system.attributes.exhaustion); } return res;`, false);
+  assert.deepEqual(native, [1, 1, 1, 2]);
+});
+
+test("Armored Missile Fist: AC only with bare hands, and the unarmed strikes are Missile Fists", { skip }, () => {
+  const out = run(HELP + SWORD + WORLD + `const res = {}; const [a, e] = kit("Missile Fist", ["Armored Missile Fist"], { level: 11, hp: 100, system: { abilities: { str: { value: 12 }, dex: { value: 14 }, con: { value: 14 }, wis: { value: 20 }, int: { value: 10 }, cha: { value: 10 } }, details: { level: 11 } } });
+    await a.createEmbeddedDocuments("Item", [{ ...docs("class-features").find(d => d.name === "Unarmed Strike (Warrior)") }]); const fist = () => [...a.items.find(i => /^Unarmed Strike/.test(i.name)).system.activities.values()][0]; res.ability = fist().ability;
+    const ac = () => a.system.attributes.ac.value; const before = ac(); res.first = await rolled(() => fist().rollDamage({}, { configure: false }, {}));
+    await use(act(a, "Armored Missile Fist", "Bonus")); await calm(8); res.ac = ac() - before; res.val = changes(a, "Armored Missile Fist"); res.rd = a.getRollData().jjk.bare;
+    let atk = null; const id = w.Hooks.on("dnd5e.preRollAttackV2", c => queueMicrotask(() => { atk ??= c.rolls[0].parts; })); await fist().rollAttack({}, { configure: false }, {}); await calm(2); res.atk = atk; res.dmg = await rolled(() => fist().rollDamage({}, { configure: false }, {}));
+    const b = await own(a); await calm(); res.held = [a.getRollData().jjk.bare, ac() - before]; await b.update({ "system.equipped": false }); await a.update({ "flags.x.y": 1 }); await calm(); res.free = [a.getRollData().jjk.bare, ac() - before]; return res;`);
+  assert.deepEqual(out, { ability: "str", first: [["@scale.warrior.die + @mod", "bludgeoning"]], ac: 2, val: { "system.attributes.ac.bonus": "+ 2 * @jjk.bare" }, rd: 1, atk: ["5", "4"], dmg: [["3d8 + @mod + 4", "necrotic"]], held: [0, 0], free: [1, 2] });
+});
+
+test("Omniscient Reader's Viewpoint keeps a d20 per turn and puts it in the last roll; Greater Foresight gives the enemy a third die", { skip }, () => {
+  const out = run(HELP + SWORD + WORLD + `const res = {}; const F = "Maximum: Omniscient Reader’s Viewpoint"; const [a, e] = kit("G Warstaff", [F, "Greater Foresight"], { level: 20, hp: 100, system: { attributes: { prof: 6, hp: { value: 100, max: 100 } }, details: { level: 20 } } }); const ink = [...a.items].find(i => i.flags?.jjk5e?.technique === "G Warstaff");
+    const panel = () => ({ name: "Manga panel", origin: ink.uuid, flags: { jjk5e: { mangaPanel: true, technique: "G Warstaff" } } }); const sword = await own(e), swing = () => [...e.items.find(i => i.name === "Blade").system.activities.values()][0];
+    const c = await w.startCombat(a, e); await calm(); const swap = act(a, F, "Reaction"), store = act(a, F, "Start"); res.none = !!(await use(store)); await e.createEmbeddedDocuments("ActiveEffect", [panel(), panel(), panel(), panel(), panel()]); await c.next(); await c.next(); await calm(8); res.five = a.flags.jjk5e.storedDie ?? null;
+    await e.createEmbeddedDocuments("ActiveEffect", [panel()]); await c.next(); w.dice.length = 0; w.dice.push(3); await c.next(); await calm(10); w.dice.length = 0; res.kept = a.flags.jjk5e.storedDie?.die; res.noRoll = !!(await use(swap));
+    await c.next(); w.foundryExtra.target(a); w.dice.push(18); await swing().rollAttack({}, { configure: false }, {}); await calm(8); w.dice.length = 0; const last = e.flags.jjk5e.lastRolls?.attack; res.nat = last?.natural; const seen = w.chat.length; await use(swap); await calm(10); res.left = a.flags.jjk5e.storedDie ?? null; res.text = w.chat.slice(seen).map(m => String(m.content ?? m).replace(/<[^>]+>/g, "")).filter(x => /d20/.test(x)); res.want = [last.total, last.total - 15];
+    res.unused = await (async () => { w.dice.push(9); await c.next(); await calm(8); const one = a.flags.jjk5e.storedDie?.die; await c.next(); w.dice.length = 0; w.dice.push(11); await c.next(); await calm(8); return [one, a.flags.jjk5e.storedDie?.die]; })();
+    const roll = () => ({ d20: { modifiers: ["dis"] }, resetFormula() { this.done = true; } }), fire = () => { const r = roll(); w.Hooks.callAll("dnd5e.postAttackRollConfiguration", [r], { subject: swing() }, {}, {}); return [r.d20.modifiers[0], !!r.done]; };
+    w.foundryExtra.target(a); res.before = fire(); await e.createEmbeddedDocuments("ActiveEffect", [{ name: "Foresight", origin: ink.uuid, flags: { jjk5e: { versusOrigin: "disadvantage", technique: "G Warstaff" } } }]); res.three = fire(); return res;`);
+  assert.deepEqual(out, { none: true, five: null, kept: 3, noRoll: false, nat: 18, left: null, text: ["Enemy, attack roll: the d20 becomes 3. Total 21, now 6."], want: [21, 6], unused: [9, 11], before: ["dis", false], three: ["dis2", true] });
 });

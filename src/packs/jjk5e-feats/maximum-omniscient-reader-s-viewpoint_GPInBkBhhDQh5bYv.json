@@ -24,7 +24,7 @@
    "6STTnzQChOqS8D13": {
     "_id": "6STTnzQChOqS8D13",
     "type": "utility",
-    "name": "Reaction: Omniscient Reader’s Viewpoint",
+    "name": "Reaction: replace its last roll with your die",
     "sort": 0,
     "activation": {
      "type": "reaction",
@@ -38,13 +38,54 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
     "useConditionText": "false"
+   },
+   "OmniscientDie001": {
+    "_id": "OmniscientDie001",
+    "type": "utility",
+    "name": "Start of your turn: roll and keep a d20",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "prerequisites": {
@@ -64,9 +105,13 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "e1bba33bdf",
-   "automation": "partial",
-   "automationNotes": "Roll the d20 at the beginning of your turn. The reaction marks the change: replace the roll at the table."
+   "rev": "3344a37a95",
+   "automation": "automated",
+   "automationNotes": "At the start of your turn the module drops the unused die, asks which creature marked by 6 seconds you choose, and rolls the d20. The reaction puts that die in the last attack or save of that creature: the chat gives the new total, and the GM is told whether it hits or saves.",
+   "omniscient": {
+    "store": "OmniscientDie001",
+    "swap": "6STTnzQChOqS8D13"
+   }
   }
  },
  "folder": "hKb2rJntQlJugE10",

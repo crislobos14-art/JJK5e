@@ -914,6 +914,8 @@ export const ACTIVITY_ES = Object.freeze({
   "Create clones as a bonus action (4 CE each)": "Crear clones como acción adicional (4 EM cada uno)",
   "The next die of your technique rolls its maximum (1/long rest)": "El siguiente dado de tu técnica saca su máximo (1/descanso largo)",
   "Into a Large object or structure (11th, +6 CE): double damage, restrained in it": "Dentro de un objeto o estructura Grande (nivel 11, +6 EM): doble daño, apresado en él",
+  "Reaction: replace its last roll with your die": "Reacción: sustituye su última tirada por tu dado",
+  "Start of your turn: roll and keep a d20": "Inicio de tu turno: tira y guarda un d20",
   "Spend 1 fate point: −5 to its next roll": "Gastar 1 punto de destino: −5 a su próxima tirada",
   "Once per round: +prof to AC": "Una vez por ronda: +competencia a la CA",
   "Once per round: +prof to your next save": "Una vez por ronda: +competencia a tu próxima salvación",

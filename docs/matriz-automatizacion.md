@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 408 | 0 | 94 | 1 | 2 | 0 | 81 | 81 % automatizado, 100 % con ayuda |
-| Dotes | 397 | 251 | 0 | 112 | 2 | 32 | 0 | 0 | 63 % automatizado, 92 % con ayuda |
+| Técnicas innatas | 586 | 411 | 0 | 91 | 1 | 2 | 0 | 81 | 81 % automatizado, 100 % con ayuda |
+| Dotes | 397 | 257 | 0 | 108 | 2 | 30 | 0 | 0 | 65 % automatizado, 92 % con ayuda |
 | Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -95,7 +95,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Rockstar | 6 | 9 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Rot | 7 | 21 | 6 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Schrift X | 7 | 10 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Seance | 6 | 10 | 2 | 4 | 0 | 0 | 1 | 1 | 1 |
+| Seance | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Shadow Killer | 7 | 13 | 0 | 7 | 0 | 0 | 2 | 0 | 1 |
 | Shrine | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Sky Manipulation | 6 | 10 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -153,7 +153,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Ratio**: Ratio (parcial).
 - **Retrograde**: Enhanced Reversion (parcial), Reversion (parcial).
 - **Rot**: Lifeblood (parcial).
-- **Seance**: Blessing of the Grateful Dead (parcial), Maximum: Black Seance (parcial), Possession (parcial), Seance (parcial).
+- **Seance**: Possession (parcial).
 - **Shadow Killer**: Dark Binding (parcial), Domain Expansion: Zero Hour (parcial), Merciful Shadow (parcial), Shadow Release (parcial), Shadow Strike (parcial), Shadows of Mortality (parcial), Void Steps (parcial).
 - **Shrine**: Slicing and Severing (parcial).
 - **Sky Manipulation**: Sky Destruction (parcial), Sky Shape (parcial).

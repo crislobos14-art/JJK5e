@@ -37,9 +37,9 @@
    "forTechniques": [
     "Seance"
    ],
-   "rev": "826870dd6c",
-   "automationNotes": "Instead of losing the seance at 0 CE, spend 5 HP from the maximum at the start of each turn (15 back per long rest).",
-   "automation": "manual"
+   "rev": "4c31e81514",
+   "automationNotes": "When nobody can pay the CE of the turn, the vessel loses 5 hit points and 5 from its maximum and the seance goes on. A long rest gives back up to 15 of that maximum.",
+   "automation": "automated"
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

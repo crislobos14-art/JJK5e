@@ -47,6 +47,8 @@ import { createSummonEngine, activeEntries, summonerDead, summonInheritance, sum
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { rerollOutcome } from "./jjk5e-table-rules.mjs";
 import { connectMinions } from "./jjk5e-minions.mjs";
+import { connectOutcomes } from "./jjk5e-outcomes.mjs";
+import { connectSeance } from "./jjk5e-seance.mjs";
 import { connectDamageRules } from "./jjk5e-damage-rules.mjs";
 import { connectSpaceLight } from "./jjk5e-space-light.mjs";
 import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
@@ -8288,7 +8290,7 @@ for (const h of ["createItem", "updateItem", "deleteItem"]) {
 }
 
 /**
- * Formula shortcuts: @jjk.cemod, @jjk.cedc, @jjk.ceattack, @jjk.ce, @jjk.cemax, @jjk.cescore, @jjk.ability. Macros, other modules and
+ * Formula shortcuts: @jjk.bare (1 while no weapon or shield is held), @jjk.cemod, @jjk.cedc, @jjk.ceattack, @jjk.ce, @jjk.cemax, @jjk.cescore, @jjk.ability. Macros, other modules and
  * homebrew items can use them instead of max(@abilities.wis.mod, @abilities.cha.mod).
  */
 function jjkRollData(actor) {
@@ -8298,7 +8300,12 @@ function jjkRollData(actor) {
   const pool = findPool(actor);
   const cescore = Number(actor.system?.abilities?.[ability]?.value) || 0;
   return { ability, cemod, cescore, cedc: 8 + cemod + prof, ceattack: cemod + prof, ce: pool ? poolValue(pool) : 0,
-    cemax: pool ? poolMax(pool) : 0, resolveDice: mantleOfResolveDice(actor), rctper: rctHealPerCE(actor) };
+    cemax: pool ? poolMax(pool) : 0, resolveDice: mantleOfResolveDice(actor), rctper: rctHealPerCE(actor), bare: bareHands(actor) ? 1 : 0 };
+}
+/** Holds no weapon and no shield; claws and unarmed strikes are not held. */
+function bareHands(actor) {
+  return ![...(actor?.items ?? [])].some((i) => i.system?.equipped && ((i.type === "equipment" && i.system.type?.value === "shield")
+    || (i.type === "weapon" && i.system.type?.value !== "natural" && i.system.type?.baseItem !== "unarmed" && !/^unarmed strike|^golpe sin armas/i.test(i.name))));
 }
 
 function mantleOfResolveDice(actor) {
@@ -27034,6 +27041,14 @@ MINIONS = connectMinions({ MODULE_ID, t, esc, chat, onHook, reportError, isActiv
 // 3.47: claw options, dice rolled twice, resistances a feature ignores, damage that a success avoids (scripts/jjk5e-damage-rules.mjs).
 RULES = connectDamageRules({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel: (actor) => techniqueLevel(actor) || characterLevel(actor), liveWard, hasFeatureNamed, actorToken, originItem, queueCE, outcomes: rerollOutcome,
   feetBetween: tokenFeet, isSpirit: (actor) => isCursedSpiritBeing(actor) || isCursedSpiritData(actor) });
+
+// 3.47: Seance, from who is called to what leaves with it (scripts/jjk5e-seance.mjs).
+connectSeance({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, liveWard, hasFeatureNamed, characterLevel, ceMod, actorToken, spendCE, feetBetween: tokenFeet,
+  poolValueOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; }, inOwnDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor) });
+
+// 3.47: what follows a save or a d20 for some feats (scripts/jjk5e-outcomes.mjs).
+connectOutcomes({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, liveWard, hasFeatureNamed, actorToken, originActor, docClass, midiActive,
+  characterLevel: (actor) => techniqueLevel(actor) || characterLevel(actor), seconds: secondsMarked, updateActivity: updateOutputActivity, outcomes: rerollOutcome });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

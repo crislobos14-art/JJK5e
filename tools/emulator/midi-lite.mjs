@@ -243,6 +243,8 @@ export function installMidi(env) {
         if (roll.total >= dc) { this.saves.add(doc); this.failedSaves.delete(doc); }
         if (roll.d20?.results?.find((r) => r.active)?.result === 20) this.criticalSaves.add(doc);
         (this.saveRolls ??= []).push(roll);
+        // Workflow#addSaveDisplayData: the total is a text, and "∞" when it is not finite.
+        (this.saveDisplayData ??= []).push({ target: doc, id: doc.id, rollTotal: Number.isFinite(roll.total) ? String(roll.total) : "∞" });
       }
       await this.callMidiHooks("midi-qol.postCheckSaves");
       return this.aborted ? this.WorkflowState_Abort : this.WorkflowState_SavesComplete;

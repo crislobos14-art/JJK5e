@@ -167,7 +167,7 @@ export function connectSheetRules(d) {
     const item = activity?.item, actor = activity?.actor ?? item?.actor, steps = 1 + (Number(usage?.scaling) || 0);
     if (!item?.flags?.[MODULE_ID]?.technique || !actor?.isOwner) return;
     if (activity.id === TOOL_IMBUE) await imbueTool(actor, item, steps);
-    else if (activity.id === SEANCE_START) await askSeanceDC(actor, item);
+    else if (activity.id === SEANCE_START && !usage?.jjkSeance) await askSeanceDC(actor, item);
     else if (activity.id === SWARM_MERGE) await mergeSwarms(actor);
     else if (usage?.jjkDevour) await applyDevoured(actor, activity, usage.jjkDevour);
     else if (item.flags[MODULE_ID].fateExtend === activity.id) await actor.setFlag(MODULE_ID, "fateExtra", steps);

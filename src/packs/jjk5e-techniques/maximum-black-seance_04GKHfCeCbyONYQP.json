@@ -97,9 +97,9 @@
    "technique": "Seance",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Physical Overload: the temporary hit points are the hit points of the creature you targeted when the Seance began (the module asks if there was none). Soul Overload: the GM gives the target the dead's features (minimum CE costs, no domain).",
-   "automation": "partial",
-   "rev": "0ee328dc1e"
+   "automationNotes": "After the ritual, the window of Seance offers the overload for 5 CE more: the hit points of the dead as temporary hit points, or every feature of its technique except its domain. This activity adds the temporary hit points alone.",
+   "automation": "automated",
+   "rev": "225735b034"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",
