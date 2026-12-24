@@ -51,7 +51,7 @@ export function askInk({ title, content, action, icon = "fas fa-check", cancel, 
       const root = dialog?.element ?? event?.target?.element, form = root?.querySelector?.("form") ?? root;
       if (!form?.querySelector) return;
       line = form.querySelector(".jjk-ink-line");
-      main = root.querySelector('button[data-action="ok"]');
+      main = root.querySelector('button[data-action="apply"]');
       main?.setAttribute("aria-describedby", lineId);
       form.addEventListener("input", () => update(form));
       form.addEventListener("change", () => update(form));
@@ -61,6 +61,6 @@ export function askInk({ title, content, action, icon = "fas fa-check", cancel, 
       });
       update(form);
     },
-    buttons: [{ action: "cancel", label: cancel, icon: "fas fa-times", callback: () => null }, { action: "ok", label: action, icon, default: true, callback: (_event, button) => read(button.form) }]
+    buttons: [{ action: "cancel", label: cancel, icon: "fas fa-times", callback: () => null }, { action: "apply", label: action, icon, default: true, callback: (_event, button) => read(button.form) }]
   }).then((answer) => (answer === "cancel" || answer === undefined ? null : answer));
 }

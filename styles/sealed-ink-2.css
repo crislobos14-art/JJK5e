@@ -279,8 +279,8 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-ink-form .jjk-ink-line.is-blocked { color: var(--jjk-si-warning); border-color: var(--jjk-si-warning); }
 .jjk-ink-window .form-footer { display: flex; gap: var(--jjk-si-space-2); margin-block-start: var(--jjk-si-space-2); }
 .jjk-ink-window .form-footer > button { flex: 1 1 0; min-height: 34px; margin: 0; }
-.jjk-ink-window .form-footer > button[data-action="ok"] { flex-grow: 2; color: #fff; background: var(--jjk-si-seal); border-color: var(--jjk-si-seal); }
-.jjk-ink-window .form-footer > button[data-action="ok"]:disabled { color: var(--jjk-si-text-muted); background: var(--jjk-si-sunken); border: var(--jjk-si-border-w) dashed var(--jjk-si-border-strong); opacity: 1; cursor: not-allowed; }
+.jjk-ink-window .form-footer > button[data-action="apply"] { flex-grow: 2; color: #fff; background: var(--jjk-si-seal); border-color: var(--jjk-si-seal); }
+.jjk-ink-window .form-footer > button[data-action="apply"]:disabled { color: var(--jjk-si-text-muted); background: var(--jjk-si-sunken); border: var(--jjk-si-border-w) dashed var(--jjk-si-border-strong); opacity: 1; cursor: not-allowed; }
 @container (max-width: 380px) {
   .jjk5e-ui.jjk5e-dialog .jjk-ink-form .jjk-ink-pick { grid-template-columns: 1fr; gap: 2px; }
   .jjk-ink-form .jjk-ink-step { grid-template-columns: minmax(0, 1fr) 32px 44px 32px 34px; }
