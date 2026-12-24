@@ -9,7 +9,7 @@
  * - JJK panel on character sheets, Spanish / English UI, effect expiry (unless Times Up is active).
  */
 import { activityNameEs } from "./jjk-technique-names-es.mjs";
-import { MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, AMBER_SUPPRESSION, amberStageOf, amberEffects, amberCurrent, amberItem, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
+import { turnStep, MODULE_ID, clamp, baseName, ceAbility, ceMod, hasReverseEnergyPact, effChanges, techniqueLevel, characterLevel, CE_TOKEN, laserLightDicePerCE, FEAT_NAMES, liveWard, DOMAIN_PROFILE_TYPES, DOMAIN_PROFILE_SAVES, DOMAIN_PROFILE_CONDITIONS, sourceItemId, findItemByName, isCursedSpiritPC, AMBER_ROUNDS, AMBER_SUPPRESSION, amberStageOf, amberEffects, amberCurrent, amberItem, hasFeatureNamed, convergenceCharges, convergenceTarget, ceSaveDCOf } from "./jjk5e-base.mjs";
 import { soulEffect, soulInjury, soulDamageOf, healingProhibited, isCursedSpiritBeing, rctHealingItem, rctPhysicalCandidates, pendingRestHealing, rctPoolOf, RCT_STRENGTH_ITEMS, RCT_POOL_GRANTS, RCT_POOL_ACTIVITIES, RCT_POOL_BASE, supportSpecialistLevel, rctStrengthOf, rctCapacity, rctHealPerCE, syncHeavyArmorEffects, wearsHeavyArmor, hpBonusIgnored, otherRCTSource, soulTreatmentReady268, rctRemaining, rctInjuryLimit, rctTreatmentLimit, rctMissingHP, restoreRCTHP, poolHealActivity, rctFreeUses, RCT_FREE_CONDITION, RCT_OUTPUT_ACTIVITY, rctOutputHP, rctFreeUse, rctRecipients, rctHealthDialogs, soulDamageSource, pendingSoulHits, amplificationOutcome } from "./jjk5e-rct-lookup.mjs";
 import { effectOverlaps281, isBodyClone, clonePositions, selfAreaActivity, pointInArea, regionShape, sceneRectOf, domainFits, clippedDomainPolygon, CLASH_ZONE_COLOR, clashPeers256, validateDomainProfile, sceneBarriers, tokenPoint, curtainRules } from "./jjk5e-areas.mjs";
 import { featureAttackExtras, readBuilderForm, builderDraft, featLabel301, supplementFeatCategory, REVERSAL_FEAT, REVERSAL_FEAT_ID, REVERSAL_QUERY, reversalQueues, reversalFeatGrants, choiceDocCache } from "./jjk5e-feat-fit.mjs";
@@ -53,6 +53,7 @@ import { connectFinishers } from "./jjk5e-finishers.mjs";
 import { connectEncore } from "./jjk5e-encore.mjs";
 import { connectStanding } from "./jjk5e-standing.mjs";
 import { connectDetails } from "./jjk5e-details.mjs";
+import { RETIRED } from "./jjk5e-retired.mjs";
 import { connectGear } from "./jjk5e-gear.mjs";
 import { connectGrit } from "./jjk5e-grit.mjs";
 import { connectInversion } from "./jjk5e-inversion.mjs";
@@ -5195,8 +5196,8 @@ async function setSoulAwareness(actor, level) {
   await actor.setFlag(MODULE_ID, "soulAwareness", level);
   const list = SOUL_ABILITIES.slice(0, level).map((n, i) => `<li>${i + 1}. ${n}</li>`).join("");
   await setKindEffect(actor, "soulAwareness", level ? {
-    name: `${t("Soul.Name")} ${level}`, img: `${ICONS}/soul.svg`,
-    description: `<ul>${list}</ul><p>${t("Soul.Description")}</p>`
+    name: `${t("Soul.Awareness")} ${level}`, img: `${ICONS}/soul.svg`,
+    description: `<ul>${list}</ul>`
   } : null);
   return level;
 }
@@ -8629,7 +8630,7 @@ async function packRevs(packId) {
 async function outdatedItems(actor) {
   const out = [];
   for (const item of actor?.items ?? []) {
-    if (!UPDATABLE_TYPES.has(item.type)) continue;
+    if (!UPDATABLE_TYPES.has(item.type) || isTransformed(item)) continue;
     const src = await itemSource(item);
     if (!src) continue;
     const rev = (await packRevs(src.pack)).get(src.id);
@@ -8641,7 +8642,7 @@ async function outdatedItems(actor) {
 /** Whether an item's JJK automation matches its compendium entry: "current", "outdated", "custom" (JJK, no source) or "none". */
 async function itemAutomationStatus(item) {
   if (!item || !UPDATABLE_TYPES.has(item.type)) return { state: item?.flags?.jjk5e ? "custom" : "none" };
-  const src = await itemSource(item);
+  const src = isTransformed(item) ? null : await itemSource(item);
   if (!src) return { state: item.flags?.jjk5e ? "custom" : "none" };
   const rev = (await packRevs(src.pack)).get(src.id);
   return { state: rev && rev !== item.flags?.jjk5e?.rev ? "outdated" : "current", src };
@@ -8649,7 +8650,12 @@ async function itemAutomationStatus(item) {
 
 const KEEP_SYSTEM = ["quantity", "equipped", "attuned", "attunement", "prepared", "identified", "container", "uses.spent"];
 // "copied": a Mimicry copy stays a copy (with its uses) when its source technique is updated from the compendium.
-const KEEP_JJK = ["lastScaling", "fractionalSpent", "copied", "originalName"];
+// The rest is what happened to that item at the table: sealed spirits, days of rest, choices, stolen abilities, its own animation.
+const KEEP_JJK = ["lastScaling", "fractionalSpent", "copied", "originalName", "devouredCopy", "embodied", "extracted", "borrowed", "custom", "sealed", "resting", "lastSlash", "shattered", "foretelling",
+  "elementType", "reflexAbility", "fateExtra", "masteryOriginal", "openTechnique", "techniqueFeat", "autoRCTPool", "rctRegenRound", "ceLedger", "ceHistory", "ceUndo", "expansionReceipt", "personalFor", "anim", "animTheme"];
+/** Items that a feature has turned into something else: an update would undo it, so they wait until they are themselves again. */
+const TRANSFORMED = ["weaponImbued", "armorImbued", "transformed", "transformedFrom", "constructed", "totalityMade"];
+const isTransformed = (item) => TRANSFORMED.some((key) => item?.flags?.jjk5e?.[key]);
 
 function freshData(item, fresh) {
   const old = item.toObject();
@@ -8806,8 +8812,9 @@ async function updateAutomation(actor, { prompt = true, allowUndo = true } = {})
     if (item.type === "spell" && fresh.type === "feat" && item.flags?.jjk5e?.techniqueFeat) fresh = featAsSpell(fresh, item.system?.level);
     const oldActivities = before.system.activities ?? {}, nextActivities = fresh.system.activities ?? {};
     const oldEffects = before.effects ?? [], nextEffects = fresh.effects ?? [];
-    const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities)).map(id => oldActivities[id].name ?? id);
-    const extraEffects = oldEffects.filter(e => !nextEffects.some(next => next._id === e._id)).map(e => e.name);
+    // What a new version of the module retired goes away with the update; what the table added asks first.
+    const removed = Object.keys(oldActivities).filter(id => !(id in nextActivities) && !RETIRED.has(id)).map(id => oldActivities[id].name ?? id);
+    const extraEffects = oldEffects.filter(e => !nextEffects.some(next => next._id === e._id) && !RETIRED.has(e._id)).map(e => e.name);
     plans.push({id:item.id, name:item.name, fresh, before, removed, extraEffects});
   }
   let selected = plans;
@@ -8818,7 +8825,7 @@ async function updateAutomation(actor, { prompt = true, allowUndo = true } = {})
       return `<li><label><input type="checkbox" name="item" value="${i}" ${risky ? "" : "checked"}> ${esc(name)}</label>
       <details><summary>${qol("Preview","Vista previa")}</summary><p>${qol("Activities after update","Actividades tras actualizar")}: ${list || "—"}</p>
       <p>${qol("Effects","Efectos")}: ${before.effects?.length ?? 0} → ${fresh.effects?.length ?? 0}</p>
-      ${risky ? `<p>${qol("Local entries or entries removed by this revision","Entradas locales o retiradas por esta revisión")}: ${[...removed,...extraEffects].map(esc).join(", ")}</p>` : ""}</details></li>`;
+      ${risky ? `<p>${qol("Added at your table: the update removes them","Añadido en tu mesa: la actualización lo quita")}: ${[...removed,...extraEffects].map(esc).join(", ")}</p>` : ""}</details></li>`;
     }).join("");
     const result = await foundry.applications.api.DialogV2.prompt({ classes:["jjk5e-ui","jjk5e-dialog"],
       window:{title:t("Update.Title"),resizable:true}, rejectClose:false,
@@ -11602,6 +11609,7 @@ function installVowMonitor() {
   Hooks.on("updateCombat", (combat, changes) => {
     if (!combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
     const key = `${combat.id}:${combat.round}:${combat.turn}`;
+    if (!turnStep(combat).forward) return void lastTurn.set(combat.id, { actor: combat.combatant?.actor, key });
     const prev = lastTurn.get(combat.id);
     if (prev?.actor && prev.key !== key) vowEvent(prev.actor, "turnEnd", { combat: { round: combat.round } }, prev.key);
     const actor = combat.combatant?.actor;
@@ -13268,7 +13276,7 @@ Hooks.once("ready", () => {
     if (options?.jjk5eJackpotFloor && actor.isOwner && game.user.id === options?.jjk5eJackpotUser) feverPoint(actor).catch((err) => reportError("the fever", err));
   });
   Hooks.on("combatTurnChange", (combat) => {
-    if (!isActiveGM()) return;
+    if (!isActiveGM() || !turnStep(combat).forward) return;
     const actor = combat?.combatant?.actor;
     if (actor && jackpotEffectOf(actor)) payJackpot277(actor,combat).catch((err) => reportError("jackpot", err));
   });
@@ -16111,7 +16119,7 @@ Hooks.once("ready", () => {
   // start of the bearer's turn; without enough CE the effect ends.
   Hooks.on("updateCombat", (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-    const actor = combat.combatant?.actor;
+    const actor = turnStep(combat).forward ? combat.combatant?.actor : null;
     if (actor) chargeUpkeep(actor,[combat.id,combat.round,combat.turn,combat.combatant?.id].join(":")).catch((err) => reportError("CE upkeep", err));
   });
   const recover = () => {
@@ -22569,7 +22577,7 @@ Hooks.on("updateCombat", (combat, changes) => {
   const prev = otLastTurn.get(combat.id) ?? fromCore;
   const now = { round, turn, actor: combat.combatant?.actor ?? null };
   otLastTurn.set(combat.id, now);
-  if (prev && (prev.round > round || (prev.round === round && prev.turn >= turn))) return;   // same turn, or the GM stepped back
+  if (!turnStep(combat).forward || (prev && (prev.round > round || (prev.round === round && prev.turn >= turn)))) return;   // same turn, or the GM stepped back
   (async () => {
     if (prev?.actor) await postOverTime(prev.actor, "end", `${combat.id}:${prev.round}:${prev.turn}`);
     if (now.actor) await postOverTime(now.actor, "start", `${combat.id}:${round}:${turn}`);
@@ -23054,9 +23062,7 @@ Hooks.on("dnd5e.applyDamage", (actor, amount, options) => {
 Hooks.on("updateCombat", (combat, changes) => {
   if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
   // Only a real start of turn: the GM stepping back does not crush again.
-  const prev = combat.previous;
-  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
-      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  if (!turnStep(combat).forward) return;
   const actor = combat.combatant?.actor;
   const effect = actor?.effects?.find?.((e) => e.flags?.[MODULE_ID]?.crushed && !e.disabled);
   if (!effect) return;
@@ -24430,9 +24436,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 /** V.6 Cursed Buds: «At the beginning of the creature's turns it loses … your CE modifier and you steal 1 CE from the target». */
 Hooks.on("updateCombat", (combat, changes) => {
   if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-  const prev = combat.previous;
-  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
-      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  if (!turnStep(combat).forward) return;
   const actor = combat.combatant?.actor;
   const buds = cursedBudsOf(actor);
   if (!buds.length) return;
@@ -24526,9 +24530,7 @@ Hooks.on("preCreateActiveEffect", (effect) => {
 });
 Hooks.on("updateCombat", (combat, changes) => {
   if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-  const prev = combat.previous;
-  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
-      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  if (!turnStep(combat).forward) return;
   const actor = combat.combatant?.actor;
   const flows = actor?.effects?.filter?.((e) => !e.disabled && e.flags?.[MODULE_ID]?.divergentFlow) ?? [];
   if (flows.length) resolveDivergentFlow(actor, flows).catch((err) => reportError("divergent flow", err));
@@ -24565,9 +24567,7 @@ function worldAnchorTemp(actor) {
 }
 Hooks.on("updateCombat", (combat, changes) => {
   if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-  const prev = combat.previous;
-  if (prev && Number.isFinite(Number(prev.round)) && (Number(combat.round) < Number(prev.round) ||
-      (Number(combat.round) === Number(prev.round) && Number(combat.turn) <= Number(prev.turn)))) return;
+  if (!turnStep(combat).forward) return;
   const actor = combat.combatant?.actor;
   if (!actor?.items?.some?.((i) => baseName(i) === "World Anchor" && i.flags?.[MODULE_ID]?.technique === "Dragon Vein")) return;
   // «while your feet are touching the ground»: a token raised above the ground does not anchor.
@@ -24771,7 +24771,7 @@ onHook("dnd5e.postUseActivity", (activity) => {
 });
 /** «Until the end of your turn»: the window closes when the combat turn moves on. */
 Hooks.on("updateCombat", (combat, changes) => {
-  if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+  if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
   for (const c of combat.combatants ?? []) {
     const ids = c.actor?.effects?.filter?.((e) => e.flags?.[MODULE_ID]?.missileFists).map((e) => e.id) ?? [];
     if (ids.length && c.id !== combat.combatant?.id) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch((err) => reportError("missile fist", err));
@@ -25375,7 +25375,7 @@ Hooks.on("preCreateActiveEffect",(effect)=>{
   }
 });
 Hooks.on("updateCombat",async(combat,delta)=>{
-  if (!isActiveGM() || !combat.started || (delta.turn===undefined && delta.round===undefined)) return;
+  if (!isActiveGM() || !combat.started || (delta.turn===undefined && delta.round===undefined) || !turnStep(combat).forward) return;
   const current=combat.combatant?.actor, prev=combat.combatants?.get?.(combat.previous?.combatantId)?.actor;
   const stamp=[combat.id,combat.round,combat.turn].join(":");
   await horizonCheckV6(prev,false,stamp+"-end");

@@ -1,4 +1,14 @@
 # Changelog
+## 3.51.1 - Bugs found by going over the whole module again
+
+**Update your characters after installing this version.** Until now, "Update automations" skipped, without saying so, every feature from which a version had removed an activity or an effect. Most domains corrected in 3.51.0 were among them.
+
+- **Update automations** now reaches those features too. It only asks about what your table added.
+- **Update automations** keeps what happened to an item at the table: sealed spirits, days of rest, the chosen element, its own animation, and the mark of a stolen ability. It leaves imbued, transformed and constructed items alone until they are themselves again.
+- **Turns**: stepping back a turn, starting a combat or changing an initiative no longer triggers damage, saves, upkeep or counters of the start or the end of a turn.
+- **Soul awareness**: its effect has the right name and no longer shows "{total}".
+- **Domains**: effects and temporary cursed energy left behind by a domain that closed with no GM connected are removed when the scene loads.
+
 ## 3.51.0 - Every innate technique and its reversal, read again against the manual
 
 All 81 innate techniques and their reversals were compared with the manual, feature by feature, and used in the emulator. 86 features of 51 techniques changed, many of them marked as automated without doing everything they say.

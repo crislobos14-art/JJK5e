@@ -2,6 +2,7 @@
  * JJK5e — connects the limits and choices of jjk5e-limit-rules.mjs to Foundry (3.30). jjk5e.js calls connectLimits once and
  * hands over its helpers; it keeps the returned object to ask, before a use, whether a limit is spent.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 import { limitSpent, limitAdd, limitKeys, extraReactionRule, extraReactionsOf, toolGuard, TOOL_SIZES, THROW_CHOICE, throwType, durableHitDie, piercerDie, fateSave, compassStep } from "./jjk5e-limit-rules.mjs";
 import { turnDelta, undoTurn, limitUndo, trackerUndo, operationAdd, operationOf } from "./jjk5e-operations.mjs";
 
@@ -326,7 +327,7 @@ export function connectLimits(d) {
   const TURNS = new Set();
   Hooks.on("combatTurnChange", (combat) => {
     const actor = combat?.combatant?.actor, key = `${combat?.id}:${combat?.round}:${combat?.turn}`;
-    if (!isActiveGM() || !cut(actor) || TURNS.has(key)) return;
+    if (!isActiveGM() || !cut(actor) || TURNS.has(key) || !turnStep(combat).forward) return;
     TURNS.add(key);
     shearsTurn(actor).catch((err) => reportError("shears", err));
   });

@@ -93,3 +93,16 @@ export function convergenceTarget(activity) {
 }
 
 export const ceSaveDCOf = (actor) => 8 + (Number(actor?.system?.attributes?.prof) || 2) + (Number(actor?.system?.abilities?.[ceAbility(actor)]?.mod) || 0);
+
+/**
+ * What a change of turn means, from the record that Foundry keeps of the turn before. Pure.
+ * `forward` is false when the GM steps back, and when a new initiative only moves the same creature to another place of the order:
+ * nothing starts or ends then. `before` is the combatant whose turn ended; null when the combat has just begun.
+ */
+export function turnStep(combat) {
+  const was = combat?.previous, now = { round: Number(combat?.round) || 0, turn: Number(combat?.turn) || 0 }, round = Number(was?.round) || 0;
+  if (!(round > 0)) return { forward: true, before: null };
+  const turn = Number(was.turn) || 0, same = !!was.combatantId && was.combatantId === combat.combatant?.id && round === now.round;
+  const list = combat.combatants, before = was.combatantId ? list?.get?.(was.combatantId) ?? [...(list ?? [])].find((c) => c.id === was.combatantId) ?? null : [...(combat.turns ?? [])][turn] ?? null;
+  return { forward: !same && (now.round > round || (now.round === round && now.turn > turn)), before };
+}

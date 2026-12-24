@@ -774,3 +774,10 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un mapa de posiciones de fichas se guarda solo en clientes DJ: `preUpdateToken` no llega a los demás.
 - Siguen parciales o del DJ: Ryu sin ficha, efectos y extremidad atascada de Sky Shape, orden de las estrellas de Love Rendezvous, Extreme Opposites, transformación de Body of the Devourer, Rule of Three, Transmute Self en el dominio de Cursed Transmutation, si un ataque encaja en la broma de Stand Up Comedy.
 - Pruebas adaptadas porque cambia el comportamiento, con una comprobación equivalente: `audit-global-2`, `audit-wiring-3-7`, `auditoria-tecnicas-3-14`, `emulator-3-25-2`, `emulator-3-46`, `emulator-3-47`, `overhaul-comedian`, `spellbook-components`.
+
+## 3.51.1 · Bugs found by going over the whole module again
+- `turnStep(combat)` en `jjk5e-base.mjs` decide si un cambio de `updateCombat` empieza o acaba un turno. Todo código nuevo que actúe al empezar o acabar un turno debe usarlo. Volver atrás, empezar el combate o reordenar la iniciativa no acaban ni empiezan turnos.
+- `scripts/jjk5e-retired.mjs` guarda los ids que las versiones publicadas tenían y ya no existen. Si una versión retira una actividad o un efecto, ejecuta `node tools/retired-ids.mjs` antes de publicarla. Sin eso, el actualizador cree que lo añadió la mesa y se salta el objeto.
+- Al actualizar se conserva el estado de mesa de cada objeto (`KEEP_JJK`). Una marca nueva que guarde estado en un objeto debe añadirse ahí.
+- Un objeto imbuido, transformado o construido (`TRANSFORMED`) no se actualiza hasta que vuelve a ser el original.
+- El emulador lanza `updateCombat` al empezar el combate, como Foundry. Por eso Seance cuenta también el primer turno en su prueba.

@@ -11,6 +11,7 @@
  *   freedom       no disadvantage and no fate points against its bearer
  * On the caster, flags.jjk5e.fateLink = { id, members, mode: { promised, destined }, share: { trait, type } }: its last binding.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 export const FATE_BIND = "y0xkFff9ta46MTeq", FATE_PULL = "USf5hohC6x77pG3F", UNLUCKY = "LBVlO7eNrfULztpx", DESTINED_PICK = "DestinedOnePick1";
 const TOGGLED = new Set(["bonds", "shared"]), TOUCH = new Set(["magnetic", "suffering", "destined"]);
 
@@ -235,7 +236,7 @@ export function connectFate(d) {
 
   /* ---- Magnetic: at the start of a turn the ends come 10 ft closer; within 5 ft they tangle ---- */
   onHook("updateCombat", async (combat, changes) => {
-    if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const actor = combat.combatant?.actor, token = docOf(tokenOf(actor)), key = [combat.id, combat.round, combat.turn].join(":");
     for (const thread of threads(actor, "magnetic")) for (const other of linkedTo(thread)) {
       const end = docOf(tokenOf(other)), item = originItem(thread), pull = item?.system?.activities?.get?.(FATE_PULL);

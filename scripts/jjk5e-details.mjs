@@ -26,6 +26,7 @@
  * Change keys that the module adds up itself: flags.jjk5e.fx.techniqueBonus, .extraDice, .tempCE, .extraCE.
  * On an actor: ceTemp { [key]: { n, spent } }.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 const KEY = "flags.jjk5e.fx.";
 /** Statuses that also leave a creature incapacitated. */
 const DOWN = { incapacitated: ["incapacitated", "stunned", "paralyzed", "petrified", "unconscious"] };
@@ -167,6 +168,11 @@ export function connectDetails(d) {
     if (n > 0) await grantCE(holder, effect.id, n);
   });
   onHook("deleteActiveEffect", async (effect) => { if (isActiveGM() && effect.parent?.documentName === "Actor" && flags(effect.parent).ceTemp?.[effect.id]) await endCE(effect.parent, effect.id); });
+  // Energy that was lent and whose effect or domain ended with no GM connected.
+  onHook("canvasReady", async () => {
+    if (!isActiveGM()) return;
+    for (const actor of everyone()) for (const key of Object.keys(flags(actor).ceTemp ?? {})) if (key.startsWith("domain_") ? !openingOf(actor) : ![...actor.effects].some((e) => e.id === key)) await endCE(actor, key);
+  });
   GM_EXTRA.tempCE = async ({ actorUuid, n }) => { const actor = await fromUuid(actorUuid).catch(() => null), key = `domain_${stamp().replace(/\W/g, "_")}`; return actor && openingOf(actor) ? grantCE(actor, key, Math.floor(Number(n))) : false; };
   TECH_ACTIONS.add("tempCE");
   onHook("dnd5e.rollDamageV2", async (rolls, data) => {
@@ -278,11 +284,10 @@ export function connectDetails(d) {
     const uuid = flags(message).breakFree, button = uuid && html?.querySelector?.("[data-jjk5e-break-free]");
     button?.addEventListener("click", (event) => { event.preventDefault(); button.disabled = true; breakFree(uuid).catch((err) => reportError("break free", err)); });
   }));
-  let last = null;
   onHook("updateCombat", async (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-    const tokenOf = (c) => c?.token ?? docOf(actorToken(c?.actor)), turns = [...(combat.turns ?? [])], before = last?.combat === combat.id ? last.token : tokenOf(turns[(Number(combat.turn) - 1 + turns.length) % turns.length]), now = tokenOf(combat.combatant);
-    last = { combat: combat.id, token: now };
+    const tokenOf = (c) => c?.token ?? docOf(actorToken(c?.actor)), step = turnStep(combat), before = step.before ? tokenOf(step.before) : null, now = tokenOf(combat.combatant);
+    if (!step.forward) return;
     if (before?.actor) { await around(before, "end"); await regain(before.actor); await wrench(before.actor); }
     if (!now?.actor) return;
     await around(now, "start");

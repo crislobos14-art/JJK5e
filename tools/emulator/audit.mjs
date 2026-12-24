@@ -12,7 +12,7 @@
  *  5. i18n: JJK5E.* keys the module asks for that lang/en.json or lang/es.json lack
  *  6. classes 1 → 20 → 1 through the module's level-up/down, rests, sheet render, a short combat
  *
- * --quick runs one pack and skips the player passes.
+ * --quick runs one pack and skips the player passes. With little memory, run it in two halves: --only=activities and --only=classes.
  */
 import vm from "node:vm";
 import { spawnSync } from "node:child_process";
@@ -28,7 +28,7 @@ const { createWorld, addCharacter, addTarget, useActivity, ceOf, PROFILES, ROOT,
 const { renderSheet } = await import("./sheet.mjs");
 
 const argv = process.argv.slice(2);
-const QUICK = argv.includes("--quick");
+const QUICK = argv.includes("--quick"), ONLY = argv.find((a) => a.startsWith("--only="))?.slice(7) ?? null;
 const OUT = argv.includes("--out") ? argv[argv.indexOf("--out") + 1] : path.join(ROOT, "tools/emulator/out/audit.md");
 const t0 = Date.now();
 const log = (m) => process.stderr.write(`[audit ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}\n`);
@@ -169,9 +169,10 @@ async function sweep(name, o) {
 }
 
 // A candidate fix can be tried without editing files: sweep(name, { midi: true, transform: (rel, src) => newSrc }).
-const base = await sweep("Midi off · GM", { midi: false });
-const midi = await sweep("Midi on · GM", { midi: true });
-if (!QUICK) {
+const NONE = { name: "—", options: {}, total: 0, used: 0, cancelled: 0, errors: new Map(), notes: new Map(), chatErrors: new Map(), cost: [], ce: new Map(), triggerLost: [], triggerRun: 0, incomplete: 0 };
+const base = ONLY === "classes" ? NONE : await sweep("Midi off · GM", { midi: false });
+const midi = ONLY === "classes" ? NONE : await sweep("Midi on · GM", { midi: true });
+if (!QUICK && ONLY !== "classes") {
   await sweep("Midi off · player (GM online)", { midi: false, user: "player" });
   await sweep("Midi on · player (GM online)", { midi: true, user: "player" });
   await sweep("Midi off · GM · español", { midi: false, lang: "es" });
@@ -183,7 +184,7 @@ for (const [k, v] of base.ce) { const m = midi.ce.get(k); if (m && !v.cancelled 
 /* ---------------------------------------------------------------- 6. classes, rests, sheets, combat */
 
 const CLASSES = docsOf("jjk5e-classes").filter((d) => d.type === "class");
-for (const cls of QUICK ? CLASSES.slice(0, 2) : CLASSES) {
+for (const cls of ONLY === "activities" ? [] : QUICK ? CLASSES.slice(0, 2) : CLASSES) {
   log(`class ${cls.name}: 1 → 20 → 1, rests, sheet, combat`);
   const w = await makeWorld({ midi: false });
   const errs = () => [...w.errors.map((e) => e?.stack ?? String(e)), ...w.log.filter((l) => l.level === "error").map((l) => l.text)];
