@@ -24,7 +24,7 @@
    "UX7ZWMtZY2aIPUvy": {
     "_id": "UX7ZWMtZY2aIPUvy",
     "type": "utility",
-    "name": "Action: Embodiment",
+    "name": "Embodiment (half the cost of the shikigami)",
     "sort": 0,
     "activation": {
      "type": "action",
@@ -34,13 +34,20 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
+      "allowed": true,
+      "max": "20"
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "value": "1",
      "units": "hour",
@@ -65,9 +72,16 @@
    "forTechniques": [
     "Ten Shadows"
    ],
-   "rev": "f30a66f3d9",
-   "automation": "partial",
-   "automationNotes": "The activity marks the use and its cost. The result is resolved at the table."
+   "rev": "0f27d2b222",
+   "automation": "automated",
+   "automationNotes": "Choose a tamed shikigami and an ability score. For half its cost, at least 1 CE, you gain its movement, that score, and its actions and features on your sheet for 1 hour. Embodying another, or ending the effect, removes them. Its attacks use your own modifiers. Legendary actions have no counter on a character sheet: use them at the end of another creature’s turn.",
+   "embodies": "UX7ZWMtZY2aIPUvy",
+   "ceCosts": {
+    "UX7ZWMtZY2aIPUvy": 0
+   },
+   "ceSteps": {
+    "UX7ZWMtZY2aIPUvy": 0.5
+   }
   }
  },
  "folder": "9OwEZW5sd90aZTPm",

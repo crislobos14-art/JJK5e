@@ -18,8 +18,8 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 384 | 0 | 117 | 1 | 3 | 0 | 81 | 76 % automatizado, 99 % con ayuda |
-| Dotes | 397 | 231 | 0 | 131 | 2 | 33 | 0 | 0 | 58 % automatizado, 92 % con ayuda |
+| Técnicas innatas | 586 | 395 | 0 | 106 | 1 | 3 | 0 | 81 | 78 % automatizado, 99 % con ayuda |
+| Dotes | 397 | 236 | 0 | 127 | 2 | 32 | 0 | 0 | 59 % automatizado, 92 % con ayuda |
 | Rasgos de clase | 142 | 101 | 0 | 18 | 0 | 4 | 0 | 19 | 82 % automatizado, 97 % con ayuda |
 | Equipo | 150 | 56 | 35 | 24 | 0 | 8 | 0 | 27 | 74 % automatizado, 93 % con ayuda |
 | Orígenes | 48 | 27 | 0 | 3 | 0 | 3 | 0 | 15 | 82 % automatizado, 91 % con ayuda |
@@ -48,9 +48,9 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Cursed Circuitry | 6 | 11 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Corpse Creation | 5 | 9 | 3 | 1 | 1 | 0 | 0 | 1 | 0 |
 | Cursed Speech | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Cursed Spirit Manipulation | 6 | 14 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
+| Cursed Spirit Manipulation | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Cursed Transmutation | 6 | 18 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
-| Dark and Light | 8 | 19 | 4 | 4 | 0 | 0 | 3 | 1 | 1 |
+| Dark and Light | 8 | 20 | 6 | 2 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 15 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Disaster Flames | 6 | 14 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
@@ -76,7 +76,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Illusive Mirage | 6 | 13 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Inverse | 6 | 8 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Laplace’s Demon | 7 | 15 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Limitless | 6 | 17 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
+| Limitless | 6 | 18 | 3 | 3 | 0 | 0 | 1 | 0 | 1 |
 | Love Rendezvous | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Miracle | 7 | 11 | 5 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Missile Fist | 6 | 13 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
@@ -106,11 +106,11 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Straw Doll Technique | 6 | 16 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Technique Extermination | 6 | 9 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
 | Teleportation | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Ten Shadows | 7 | 30 | 0 | 7 | 0 | 0 | 1 | 0 | 1 |
+| Ten Shadows | 7 | 34 | 2 | 5 | 0 | 0 | 1 | 0 | 1 |
 | Tool Manipulation | 9 | 14 | 9 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Triple Core | 6 | 15 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Vairocana | 7 | 11 | 7 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Vengeful Spirit Manipulation | 6 | 11 | 1 | 5 | 0 | 0 | 1 | 0 | 1 |
+| Vengeful Spirit Manipulation | 6 | 11 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Voracity | 6 | 9 | 3 | 3 | 0 | 0 | 1 | 1 | 1 |
 
 ## Qué queda a mano en cada técnica
@@ -130,9 +130,8 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Contractual Recreation**: Contractual Control (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Maximum: Prized Creation (manual).
-- **Cursed Spirit Manipulation**: Maximum: Uzumaki (parcial).
 - **Cursed Transmutation**: Cursed Immutation (parcial).
-- **Dark and Light**: Dark Vortex (Reversal) (parcial), Light Constructs (parcial), Light Techniques (parcial), Maximum: Light Speed (parcial).
+- **Dark and Light**: Dark Vortex (Reversal) (parcial), Maximum: Light Speed (parcial).
 - **Dark Claw**: Claws Modifications (parcial), Ultimate Claws (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
@@ -147,7 +146,7 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Heart Catch**: Hands of Love (parcial).
 - **Idle Transfiguration**: Body Clone (parcial).
 - **Inverse**: Break the Strong (parcial), Extreme Opposites (parcial).
-- **Limitless**: Domain Expansion: Unlimited Void (parcial), Infinity (parcial), Lapse Blue (parcial), Offensive Infinity (parcial), Teleportation (parcial).
+- **Limitless**: Lapse Blue (parcial), Offensive Infinity (parcial), Teleportation (parcial).
 - **Love Rendezvous**: Gravity (parcial), Love Rendezvous (parcial).
 - **Miracle**: Domain Expansion: Luck of the Draw (parcial), Fated for Fortune (parcial).
 - **Missile Fist**: Maximum: Brutal Bombardment (parcial).
@@ -165,6 +164,6 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Sky Manipulation**: Sky Destruction (parcial), Sky Shape (parcial).
 - **Straw Doll Technique**: Cursed Doll Transformation (parcial).
 - **Technique Extermination**: Technique Ignition (parcial).
-- **Ten Shadows**: Divine Dogs (parcial), Domain Expansion: Chimera Shadow Garden (parcial), Light Manipulation (parcial), Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
-- **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial), Mimicry (parcial), Partial Manifestation (parcial), Stronger Bond (parcial), Vengeful Spirit Manifestation (parcial).
+- **Ten Shadows**: Light Manipulation (parcial), Shadow Manipulation (parcial), Totality (parcial), Trial (parcial), Well’s Unknown Abyss (parcial).
+- **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial).
 - **Voracity**: Digestion (parcial), Hunger of the Accursed (parcial), Maximum: Body of the Devourer (parcial).

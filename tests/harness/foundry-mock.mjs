@@ -349,9 +349,11 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
   }
 
   const env = { context, game, Hooks, hooks, chat, dice, notes, prompts, errors: [], Actor, Item, ActiveEffect, fire,
-    async settle() {
+    /** `inside`: called from work that a hook may itself be waiting for, so it does not wait for that hook for ever. */
+    async settle(inside = false) {
+      const tick = () => new Promise((r) => setImmediate(r)), some = async () => { for (let n = 0; n < 20; n++) await tick(); };
       // Hooks that do not return their promise still finish within a few macrotasks.
-      for (let i = 0; i < 30; i++) { await Promise.allSettled([...pending]); await new Promise((r) => setImmediate(r)); }
+      for (let i = 0; i < 30; i++) { const all = Promise.allSettled([...pending]); await (inside === true ? Promise.race([all, some()]) : all); await tick(); }
     },
     addActor(data) { const a = new Actor(data); actors.set(a.id, a); return a; },
     async combatRound(round, combat = {}) {
@@ -378,7 +380,7 @@ function compileModule() {
   const main = src;
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk-technique-names-es\.mjs";\r?$/m, (_, names) => `const {${names}} = __namesEs;`);
-  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|sheet-wiring|save-margins|fate|advanced|extras|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
+  src = src.replace(/^import \{[^}]+\} from "(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "(\.\/jjk5e-[\w-]+\.mjs)";\n/gm, (_line, inner) =>
       // A module used only by another module comes in with it; the ones jjk5e.js also imports are already there.
       (main.includes(`from "${inner}"`) ? "" : `${fs.readFileSync(path.join(ROOT, "scripts", inner), "utf8")}\n`)).replace(/^export /gm, ""));

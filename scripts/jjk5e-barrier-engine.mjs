@@ -36,6 +36,8 @@ export const BARRIER_PROFILES = {
     source: "JJK 5e V.6 — Black Box, Cursed Technique Reversal: Glass Box" },
   darkCube: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: ["poison", "psychic"],
     source: "JJK 5e V.6 — Black Box: Dark Cube, Black Box Reinforcement" },
+  lightPanel: { physical: true, attackable: true, shape: "cube", autoFailSaves: false, immune: ["radiant", "poison", "psychic"],
+    source: "Creeps and Curses V.3.1 — Dark and Light: Defensive Constructs" },
   pureBarrier: { physical: false, attackable: false, shape: "circle", autoFailSaves: false, immune: [],
     source: "JJK 5e V.6 — Optional Rules: Pure Barrier" },
   enclosure: { physical: true, attackable: true, shape: "circle", autoFailSaves: false, immune: [],

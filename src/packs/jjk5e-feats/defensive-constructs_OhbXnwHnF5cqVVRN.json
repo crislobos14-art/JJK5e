@@ -167,7 +167,7 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "09ba996efc",
+   "rev": "e8ba053852",
    "ceCosts": {
     "LightShieldAct01": 2,
     "LightPanelAct001": 2
@@ -184,8 +184,8 @@
      "rounds": 10
     }
    },
-   "automation": "partial",
-   "automationNotes": "Shield of light: +2 AC for 1 minute (the activity applies it). Panel of light: AC = your CE save DC, HP = your level × CE modifier, immune to radiant, poison and psychic; place it as a wall or token yourself."
+   "automation": "automated",
+   "automationNotes": "Shield of light: +2 AC for 1 minute. Panel of light: a barrier of 5 ft where you target, or next to you, with your CE save DC as AC, your level × CE modifier in hit points and immunity to radiant, poison and psychic damage, for 1 minute. The bonus action makes it solid or not. Attack it from the Barrier Manager."
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",

@@ -304,15 +304,21 @@
     ]
    },
    "automation": "partial",
-   "rev": "e7dad7a31e",
+   "rev": "9078bcc681",
    "activityMinLevel": {
     "fgxXZQ4ZSv8P6Qef": 11
    },
-   "automationNotes": "At level 11, centre Shadow flash on your shadow or a connected visible shadow. Summon Dispelling uses half of the selected summon's CR or level, rounded down. The summoner uses their CE ability against your CE DC. Apply Summon Inverted to the summon on a failure by less than 5. On a failure by 5 or more, the GM dismisses the summon and tracks the recall lock for your CE modifier in rounds. Adjudicate the shadow connection, storage and concentration with the GM. For Light Ridge, the GM resolves the triggering attack as a miss on a failed save. The blindness expires when the combat turn in which it was applied ends. The basic flash targets a visible shadow.",
+   "automationNotes": "Summon Dispelling uses half of the CR or level of the selected summon, rounded down. Its summoner rolls a CE save against your DC: on a failure the summon is inverted; failing by 5 or more unsummons it and blocks that summon for your CE modifier in rounds. After each use, if your shadow holds an object, the module rolls the DC 15 concentration and ejects a random one on a failure. For Light Ridge, the table turns the attack into a miss on a failed save. The table decides which shadows you see and are connected to.",
    "summonDispelling": "Yvnov7vqStqVLRed",
    "ceSteps": {
     "Yvnov7vqStqVLRed": 1
-   }
+   },
+   "shadowEject": [
+    "owERaLJRp4nQCRC0",
+    "9RB9GWZCe7RgRGt9",
+    "Yvnov7vqStqVLRed",
+    "fgxXZQ4ZSv8P6Qef"
+   ]
   }
  },
  "effects": [

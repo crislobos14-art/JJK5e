@@ -168,6 +168,83 @@
     "description": {
      "chatFlavor": "Choose a creature within 5 ft and within 10 ft of a wall. Push it against that wall on a failure or 5 ft back on a success. End the restraint early if you move more than 10 ft away."
     }
+   },
+   "CrushMaintain001": {
+    "_id": "CrushMaintain001",
+    "type": "save",
+    "name": "Keep crushing (Maximum Output, start of your turn)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "max(1, @jjk.cemod)"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "value": "5",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "5qH2Hjd2KG8siwpn",
+      "onSave": false
+     }
+    ],
+    "save": {
+     "ability": [
+      "str"
+     ],
+     "dc": {
+      "calculation": "",
+      "formula": "@jjk.cedc"
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": 3,
+       "denomination": 8,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": false,
+        "formula": ""
+       },
+       "scaling": {
+        "number": 3,
+        "mode": "whole"
+       }
+      }
+     ]
+    },
+    "description": {
+     "chatFlavor": "Choose a creature within 5 ft and within 10 ft of a wall. Push it against that wall on a failure or 5 ft back on a success. End the restraint early if you move more than 10 ft away."
+    }
    }
   },
   "uses": {
@@ -214,22 +291,25 @@
   "jjk5e": {
    "ceSteps": {
     "080Ss5xCYIYFDac7": 1,
-    "hmDEOeOosWC6PZ1p": 1
+    "hmDEOeOosWC6PZ1p": 1,
+    "CrushMaintain001": 1
    },
    "ceCosts": {
     "080Ss5xCYIYFDac7": 1,
-    "hmDEOeOosWC6PZ1p": 1
+    "hmDEOeOosWC6PZ1p": 1,
+    "CrushMaintain001": 1
    },
    "technique": "Limitless",
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "479a9d5c12",
+   "rev": "c4b157fbb7",
    "ceModCaps": {
     "080Ss5xCYIYFDac7": 1,
-    "hmDEOeOosWC6PZ1p": 1
+    "hmDEOeOosWC6PZ1p": 1,
+    "CrushMaintain001": 1
    },
-   "automationNotes": "Both attacks spend at most your chosen CE modifier before discounts. Repel deals 2d8 per CE and pushes 10 ft. Crush deals 3d8 per CE, pushes up to 10 ft (5 ft on a success) and applies restrained on failure. The table checks that there is a wall behind the target and resolves the Maximum Output riders.",
+   "automationNotes": "Both attacks spend at most your CE modifier before discounts. Repel deals 2d8 per CE and pushes 10 ft; at Maximum Output, creatures within 5 ft save with disadvantage (with Midi-QOL). Crush deals 3d8 per CE, pushes up to 10 ft, or 5 ft on a success, and restrains on a failure. At Maximum Output, keep crushing at the start of your turn: it repeats the save. The table checks that there is a wall within 10 ft of the target and that you are no more than 10 ft from it.",
    "forcedMove": {
     "080Ss5xCYIYFDac7": {
      "feet": 10
@@ -237,6 +317,15 @@
     "hmDEOeOosWC6PZ1p": {
      "feet": 10,
      "success": 5
+    },
+    "CrushMaintain001": {
+     "feet": 10,
+     "success": 5
+    }
+   },
+   "maxOutputHarder": {
+    "080Ss5xCYIYFDac7": {
+     "within": 5
     }
    }
   }

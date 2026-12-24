@@ -25,10 +25,10 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Circuitry | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | arcs | a1c347751c0d |
 | Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | 57bf1f3ec2ae |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 2b14153eecab |
-| Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ded26283617f |
+| Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
 | Cursed Transmutation | 5 | 17 | 0 | 1 | 0 | 0 | 0 | 16 | 0 | 6 | sigil | 98b1306d0e81 |
 | Dark Claw | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | slash | 5ab09474a13f |
-| Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 31fbb3d2de01 |
+| Dark and Light | 8 | 20 | 0 | 1 | 0 | 2 | 0 | 19 | 0 | 7 | rise | f53c368dc3c1 |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 22b0d39e26ee |
 | Disaster Flames | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 3 | rise | 5443f57e3cfc |
 | Disaster Storms | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 2 | arcs | 07d7794c8cc5 |
@@ -53,7 +53,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Illusive Mirage | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | frames | 920426b842a3 |
 | Inverse | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | ring | 82b375f53227 |
 | Laplace’s Demon | 5 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 1 | frames | daa5b6e69961 |
-| Limitless | 5 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 5 | vortex | 3cb61e7236f8 |
+| Limitless | 5 | 16 | 0 | 1 | 0 | 1 | 0 | 15 | 0 | 6 | vortex | 22cba5d993c0 |
 | Love Rendezvous | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | stars | 15a05d591479 |
 | Miracle | 3 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | stars | 847ce393e6c2 |
 | Missile Fist | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 3 | burst | 35f1684474be |
@@ -83,9 +83,9 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Straw Doll Technique | 5 | 14 | 0 | 1 | 8 | 0 | 0 | 5 | 0 | 3 | burst | 510294737e27 |
 | Technique Extermination | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 3 | ring | 6d355a8c3740 |
 | Teleportation | 5 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 0 | 1 | ring | 8a2bf4f5a9cb |
-| Ten Shadows | 6 | 25 | 0 | 1 | 0 | 0 | 0 | 24 | 14 | 0 | smoke | 3836c776777f |
+| Ten Shadows | 6 | 29 | 0 | 1 | 0 | 0 | 0 | 28 | 14 | 0 | smoke | e3b810f8992d |
 | Tool Manipulation | 6 | 13 | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 2 | slash | bf8f4097547b |
 | Triple Core | 3 | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 | 0 | burst | d5d889390c95 |
 | Vairocana | 7 | 11 | 2 | 2 | 1 | 1 | 1 | 7 | 0 | 0 | sigil | 579897fcc7dd |
-| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | e512238feaec |
+| Vengeful Spirit Manipulation | 4 | 9 | 0 | 1 | 0 | 0 | 0 | 8 | 2 | 1 | smoke | ae7a519a4a5b |
 | Voracity | 5 | 8 | 0 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | vortex | bc13a1ec57d8 |

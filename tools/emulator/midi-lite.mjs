@@ -172,7 +172,7 @@ export function installMidi(env) {
       // Midi records this as an error (TroubleShooter) when a hook keeps cancelling the same transition.
       if (this.stateTransitionCount >= this.maxTransitionCount)
         env.errors.push(new Error(`performState | ${this.workflowName} Workflow ${this.id} exceeded ${this.maxTransitionCount} iterations`));
-      await env.settle();
+      await env.settle(true);
     }
 
     async WorkflowState_Start() { return this.WorkflowState_AoETargetConfirmation; }

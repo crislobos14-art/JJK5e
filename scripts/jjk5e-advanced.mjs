@@ -73,12 +73,32 @@ export function connectAdvanced(d) {
       const key = `${getDomain(actor).openingId}:${combat.id}:${combat.round}`, list = pulses(actor).filter((a) => canUseDomainActivity(actor, a));
       if (PASSED.has(key) || !list.length) continue;
       PASSED.add(key);
+      // After a reload, or when another GM becomes the active one, the card of this round is already in the chat.
+      if ([...(game.messages ?? [])].slice(-200).some((m) => flags(m).pulse?.key === key)) continue;
       const buttons = list.map((a) => `<button type="button" data-jjk5e-pulse="${esc(a.id)}"><i class="fas fa-dharmachakra"></i> ${esc(d.activityLabel(a))}</button>`).join("");
       await docClass("ChatMessage").create({ whisper: owners(actor), speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flags: { [ID]: { pulse: { actor: actor.uuid, key } } },
         content: `<div class="jjk5e-card"><p>${t("Adv.Pulse", { name: esc(getDomain(actor).name ?? actor.name) })}</p>${buttons}</div>` });
     }
   });
-  async function pulse(actor, id) {
+  /** The card is only good for its own opening of the domain, in its own round of its own combat. */
+  const pulseLive = (actor, key) => {
+    const [round, fight, ...opening] = String(key ?? "").split(":").reverse(), combat = game.combats?.get?.(fight) ?? (game.combat?.id === fight ? game.combat : null);
+    return !!combat?.started && Number(combat.round) === Number(round) && opening.length === 1 && getDomain(actor)?.openingId === opening[0] && !!getDomain(actor)?.open;
+  };
+  const pulseSpent = (actor, key) => { const f = actor?.getFlag?.(ID, "pulseDone"); return (f?.key === key ? f.ids : (f?.past ?? []).find((row) => row.key === key)?.ids) ?? []; };
+  /** The active GM decides who uses it: two clicks, or the GM and the player at once, get one use. "free" gives it back when the use did not happen. */
+  const CLAIMS = new Map();
+  GM_EXTRA.pulseClaim = async ({ actorUuid, key, id, free = false }) => {
+    const actor = await fromUuid(actorUuid).catch(() => null), claim = `${actorUuid}|${key}|${id}`;
+    if (!actor || (free ? !CLAIMS.has(claim) : CLAIMS.has(claim) || !pulseLive(actor, key) || pulseSpent(actor, key).includes(id) || !pulses(actor).some((a) => a.id === id))) return false;
+    if (free) CLAIMS.delete(claim); else CLAIMS.set(claim, true);
+    const f = actor.getFlag(ID, "pulseDone"), rows = [...(f?.key ? [{ key: f.key, ids: f.ids ?? [] }] : []), ...(f?.past ?? [])], ids = pulseSpent(actor, key).filter((x) => x !== id);
+    await actor.setFlag(ID, "pulseDone", { key, ids: free ? ids : [...ids, id], past: rows.filter((row) => row.key !== key).slice(0, 3) });
+    return true;
+  };
+  TECH_ACTIONS.add("pulseClaim");
+  const claimPulse = (payload) => (game.users?.activeGM ? viaTech("pulseClaim", payload) : GM_EXTRA.pulseClaim(payload));
+  async function pulse(actor, id, key = null) {
     const activity = domainActivities(actor).find((a) => a.id === id);
     if (!activity || !canUseDomainActivity(actor, activity)) { ui.notifications.warn(t("Adv.PulseOver")); return false; }
     const { rule, tokens, side } = rowsFor(actor, activity);
@@ -97,27 +117,43 @@ export function connectAdvanced(d) {
       if (!aim.length) { ui.notifications.info(t("Adv.PulseNobody")); return false; }
       await d.aim(aim.map((tk) => tk.id));
     }
-    return activity.use({}, { configure: false }, {});
+    if (!key) return activity.use({}, { configure: false }, {});
+    const claim = { actorUuid: actor.uuid, key, id };
+    if (await claimPulse(claim) !== true) { ui.notifications.warn(t("Adv.PulseOver")); return false; }
+    let used = null;
+    try { used = await activity.use({}, { configure: false }, {}); }
+    finally { if (!used) await claimPulse({ ...claim, free: true }); }
+    return used ?? false;
   }
+  /** Cards already drawn follow the combat, the domain and what somebody else has used. */
+  const drawPulse = (button, actor) => { button.disabled = button.dataset.busy === "1" || !actor || !pulseLive(actor, button.dataset.pulseKey) || pulseSpent(actor, button.dataset.pulseKey).includes(button.dataset.jjk5ePulse); };
+  const redrawPulses = () => {
+    for (const button of globalThis.document?.querySelectorAll?.("[data-jjk5e-pulse][data-pulse-actor]") ?? []) { let actor = null; try { actor = fromUuidSync(button.dataset.pulseActor); } catch { /* the actor is gone */ } drawPulse(button, actor); }
+  };
+  Hooks.on("updateActor", quiet("domain pulse", (_actor, changes) => { if (changes?.flags?.[ID] && ("pulseDone" in changes.flags[ID] || "domainState" in changes.flags[ID] || "-=domainState" in changes.flags[ID])) redrawPulses(); }));
+  Hooks.on("updateCombat", quiet("domain pulse", (_combat, changes) => { if ("round" in (changes ?? {})) redrawPulses(); }));
+  Hooks.on("deleteCombat", quiet("domain pulse", redrawPulses));
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const data = flags(message).pulse;
     // Kept on the caster: the card belongs to the GM and its player could not write on it.
     let owner = null;
     try { owner = data ? fromUuidSync(data.actor) : null; } catch { /* the actor is gone */ }
-    const spent = (actor) => { const f = actor?.getFlag?.(ID, "pulseDone"); return f?.key === data.key ? f.ids ?? [] : []; };
     if (data) for (const button of html?.querySelectorAll?.("[data-jjk5e-pulse]") ?? []) {
       const id = button.dataset.jjk5ePulse;
-      button.disabled = spent(owner).includes(id);
+      Object.assign(button.dataset, { pulseKey: data.key, pulseActor: data.actor });
+      drawPulse(button, owner);
       button.addEventListener("click", async (event) => {
         event.preventDefault();
         if (button.disabled) return;
         button.disabled = true;
+        button.dataset.busy = "1";
+        let actor = null;
         try {
-          const actor = await fromUuid(data.actor).catch(() => null);
-          const done = actor?.isOwner && getDomain(actor)?.openingId && data.key.startsWith(`${getDomain(actor).openingId}:`) && !spent(actor).includes(id) ? await pulse(actor, id) : (ui.notifications.warn(t("Adv.PulseOver")), false);
-          if (done === false || done === undefined) button.disabled = false;
-          else await actor.setFlag(ID, "pulseDone", { key: data.key, ids: [...spent(actor), id] });
-        } catch (err) { button.disabled = false; reportError("domain pulse", err); }
+          actor = await fromUuid(data.actor).catch(() => null);
+          if (actor?.isOwner && pulseLive(actor, data.key) && !pulseSpent(actor, data.key).includes(id)) await pulse(actor, id, data.key);
+          else ui.notifications.warn(t("Adv.PulseOver"));
+        } catch (err) { reportError("domain pulse", err); }
+        finally { delete button.dataset.busy; drawPulse(button, actor); }
       });
     }
   });

@@ -90,6 +90,77 @@
       "onSave": false
      }
     ]
+   },
+   "DelayedAsAction1": {
+    "_id": "DelayedAsAction1",
+    "type": "save",
+    "name": "Action: Delayed Purple (100 ft, maximum damage)",
+    "sort": 0,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false
+     }
+    },
+    "range": {
+     "units": "self"
+    },
+    "target": {
+     "template": {
+      "type": "radius",
+      "size": "100",
+      "units": "ft",
+      "count": "1",
+      "contiguous": false
+     },
+     "affects": {
+      "type": "creature",
+      "choice": false
+     }
+    },
+    "duration": {
+     "units": "inst"
+    },
+    "useConditionText": "false",
+    "save": {
+     "ability": [
+      "dex"
+     ],
+     "dc": {
+      "calculation": "spellcasting",
+      "formula": ""
+     }
+    },
+    "damage": {
+     "onSave": "half",
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "240"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "effects": [
+     {
+      "_id": "6ZotcDzhAEEVncVK",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -109,11 +180,20 @@
    "forTechniques": [
     "Limitless"
    ],
-   "rev": "b117aa9f18",
+   "rev": "25935986db",
    "automation": "partial",
-   "automationNotes": "Use it with a Lapse Blue in range: every creature within 100 ft of the source saves and takes the maximum of Hollow Purple, 240, or half. A failure also costs one level of exhaustion and rolls the Limb Damage table. Pay your Reversal Red as usual. Place the area on the Blue, and include yourself if you are inside.",
+   "automationNotes": "Needs one of your Blues on the scene, and its area goes to the centre of that Blue. It pays the 2 CE of the Red. Every creature within 100 ft saves, you included, and takes the maximum of Hollow Purple, 240, or half. A failure also costs one level of exhaustion and rolls the Limb Damage table. The table checks that the Blue is within reach of your Red.",
    "limbFail": {
-    "ioYrXlMkJHpr07YM": {}
+    "ioYrXlMkJHpr07YM": {},
+    "DelayedAsAction1": {}
+   },
+   "needsBlue": [
+    "ioYrXlMkJHpr07YM",
+    "DelayedAsAction1"
+   ],
+   "ceCosts": {
+    "ioYrXlMkJHpr07YM": 2,
+    "DelayedAsAction1": 2
    }
   }
  },

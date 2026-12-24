@@ -1156,6 +1156,13 @@ export async function act(actor, dataset = {}) {
     if (!actor?.isOwner) return false;
     if (dataset.op === "locate" && dataset.tracker==="guide" && findActivity(actor,dataset.arg)) return !!openTrackerWindow(actor,"guide",{locate:dataset.arg});
     if (dataset.op === "window") return !!openTrackerWindow(actor, dataset.tracker);
+    // Constructs of light: only what the row names, and only its own.
+    if (dataset.op === "finish") {
+      const [what, id] = String(dataset.arg ?? "").split(":");
+      if (!actor?.isOwner || !id) return false;
+      if (what === "effect") { const effect = actor.effects?.get?.(id); if (!effect) return false; await effect.delete(); return true; }
+      return !!(what === "barrier" && await game.modules.get(ID)?.api?.barriers?.request?.("close", { sceneId: globalThis.canvas?.scene?.id, barrierId: id }));
+    }
     if (dataset.op !== "use") return false;
     const activity = findActivity(actor, dataset.arg);
     return useFromTable(actor, activity);

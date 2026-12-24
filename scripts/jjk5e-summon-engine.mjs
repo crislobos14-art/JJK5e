@@ -147,7 +147,8 @@ export function totalityPlan(base, donor) {
   for (const key of TOTALITY_ABILITIES) {
     const a = base.abilities?.[key], b = donor.abilities?.[key];
     if (![a, b].every(Number.isFinite)) return null;
-    abilities[key] = Math.max(a, b) + Math.floor((Math.min(a, b) - 10) / 2);
+    // «They gain a bonus»: a negative modifier takes nothing away. The Divine Dog Totality of V.6 keeps its Charisma of 6.
+    abilities[key] = Math.max(a, b) + Math.max(0, Math.floor((Math.min(a, b) - 10) / 2));
   }
   const speedFeet = (profile, key) => {
     const value = n0(profile.speeds?.[key]);
@@ -215,6 +216,17 @@ export function matchesSummonToken(entry,token,owner,id="jjk5e") {
   const identity=token?.flags?.[id]?.summon;
   return !!token?.uuid && !!owner && !!entry?.id && entry.tokenUuid===token.uuid && identity?.id===entry.id &&
     identity.summonerUuid===owner && (!entry.summonerUuid || entry.summonerUuid===owner);
+}
+
+/**
+ * Who a creature made by any technique belongs to: { family, owner } or null (pure). Each family keeps its own rules and
+ * flags; this is the one place that reads them all, for the diagnosis and for whatever undoes a creature.
+ */
+export function summonLink(token, id = "jjk5e") {
+  const f = token?.flags?.[id] ?? {}, own = token?.actor?.flags?.[id] ?? {};
+  const rows = [["summon", f.summon?.summonerUuid], ["shadowClone", f.shadowClone?.origin], ["clone", f.cloneOrigin], ["hand", f.loveHand?.caster], ["summon", f.summonedBy ?? own.summonedBy]];
+  const hit = rows.find(([, owner]) => typeof owner === "string" && owner);
+  return hit ? { family: hit[0], owner: hit[1] } : null;
 }
 
 export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spendCE, canPay = () => false, reportError,
@@ -414,7 +426,12 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       if (!e.tokenUuid || !live.has(e.tokenUuid)) out.push({ kind: "orphanRecord", actor, entry: e });
     for (const tk of tokens) {
       const s = tk.flags?.[ID]?.summon;
-      if (!s?.id) continue;
+      if (!s?.id) {
+        // Clones, shadow clones and hands have no record: what can break is the creature they belong to.
+        const link = summonLink(tk, ID);
+        if (link && !fromUuidSync?.(link.owner)) out.push({ kind: "orphanToken", token: tk, entry: { family: link.family, summonerUuid: link.owner } });
+        continue;
+      }
       const owner = s.summonerUuid ? fromUuidSync?.(s.summonerUuid) : null;
       if (!owner) out.push({ kind: "orphanToken", token: tk, entry: s });
       else {
@@ -441,8 +458,9 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       }
       else if (p.kind === "unrecorded") { if (await register(p.token)) n++; }
       else if (p.kind === "orphanToken" && deleteOrphanTokens) {
-        const live=p.token.flags?.[ID]?.summon;
-        if (!live?.id || live.id!==p.entry.id || !live.summonerUuid || globalThis.fromUuidSync?.(live.summonerUuid)) continue;
+        const live=p.token.flags?.[ID]?.summon, link=summonLink(p.token, ID);
+        if (p.entry.family ? link?.owner!==p.entry.summonerUuid || globalThis.fromUuidSync?.(link.owner)
+          : !live?.id || live.id!==p.entry.id || !live.summonerUuid || globalThis.fromUuidSync?.(live.summonerUuid)) continue;
         try { await p.token.delete({jjk5eSummon:true}); n++; }
         catch(err){reportError("summon repair",err);}
       }
@@ -627,7 +645,9 @@ export function inheritTotality(draft, donor, abilities) {
     for (const [part, delta] of dice) if (delta > 0) part.number += delta;
   };
   draft.items ??= [];
-  for (const item of draft.items) adjust(item, base);
+  // With several donors the items of the base grow once, on the first pass.
+  if (!draft.jjkGrown) for (const item of draft.items) adjust(item, base);
+  Object.defineProperty(draft, "jjkGrown", { value: true, configurable: true, enumerable: false });
   for (const source of donor.items ?? []) {
     if (source.flags?.jjk5e?.cePool) continue;
     const item = structuredClone(source);

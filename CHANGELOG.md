@@ -1,4 +1,37 @@
 # Changelog
+## 3.46.0 - Ten Shadows, Vengeful Spirit, Limitless, Dark and Light and Uzumaki
+
+**Fixed**
+- The initiative 20 card of a domain works once, in its own round, combat and opening of the domain. Two clicks, or the GM and a player at once, get one use.
+- Undoing a repair in the inspector checks that Foundry put it back. If not, the copy stays.
+- A bonus to the next damage roll is no longer lost when you close the damage window.
+- Infinity rests while its bearer wears Domain Amplification.
+- A negative modifier no longer lowers the scores of a Totality.
+- The windows for NPC multiattacks, Tool Maker sales and object transfiguration keep the item you choose.
+
+**Ten Shadows**
+- A finished Totality ritual adds the summon to your sheet. **Chimerafication** joins several shikigami.
+- **Embodiment**, **Shadow Storage** and the **Shadow Clones** of the domain work by themselves.
+- **Summon Dispelling** inverts or removes the summon and blocks it for some rounds.
+- New panel: state, cost and Summon button of each shikigami.
+
+**Vengeful Spirit Manipulation**
+- The spirit comes out on a failed save, obeys for its rounds, then goes berserk and gets a target. You can calm it once a round.
+- With Midi-QOL, Mimicry rolls the spirit's Claw. **Technique Storage** keeps the extra copies inside it.
+
+**Limitless**
+- **Lapse Blue** at Maximum Output saves whoever starts its turn in reach.
+- **Infinity** covers an ally within reach while you dodge. Six Eyes counts the successes that make it free.
+- **Unlimited Void** repeats its save each minute. **Delayed Purple** forms on your Blue.
+
+**Dark and Light**
+- The **panel of light** is a barrier with its own hit points. The Light cantrip lights your token.
+- **Light Speed** takes you to the end of the line. **Dark of Dawn** ends magical darkness near by.
+- New panel of constructs, with their remaining time and an End button.
+
+**Cursed Spirit Manipulation**
+- **Maximum: Uzumaki** lets you keep actions of the spirits it spends. You pay each one and use it once.
+
 ## 3.45.0 - Twenty-seven more techniques and feats work by themselves
 
 **Techniques**

@@ -4,6 +4,7 @@
  *   hitStep        { feet, feature, level }          a short teleport offered after a hit
  *   selfSaves      { ability, damage, type, with }    the user saves once per thing it passes through; `with`: { feature: damage }
  *   maxOutputFail  "con" | "spirit"                   at Maximum Output, creatures whose score is under the user's CE score fail, or cursed spirits do
+ *   maxOutputHarder { within: 5 }                     at Maximum Output, creatures that near save with disadvantage
  *   limbFail       { maximum, within }                failed saves roll the limb table (only at Maximum Output, only that near)
  *   tempPerFail    5                                  temporary hit points for each creature that fails
  *   spendsUse      "Great Luck"                       it also spends a use of that feature, and needs one
@@ -16,6 +17,16 @@
  * punish "effect name" (who attacks its bearer gets that effect of the same item; it adds up), whileCentipede true.
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
+
+/** Whether a visible token at about the same height already stands where this one would be centred. */
+export function spaceTaken(scene, token, center, tokenCenter, foot = 5) {
+  const size = Number(scene.grid?.size) || 100, w = Number(token.width) || 1, h = Number(token.height) || 1;
+  return [...scene.tokens].some((o) => {
+    if (o.id === token.id || o.hidden || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false;
+    const m = tokenCenter(o);
+    return Math.abs(m.x - center.x) / size < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y - center.y) / size < (h + (Number(o.height) || 1)) / 2 - 0.01;
+  });
+}
 
 export function connectFeats(d) {
   const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
@@ -41,6 +52,11 @@ export function connectFeats(d) {
     return !!key && atMaximum(activity) && (Number(saver?.system?.abilities?.[key]?.value) || 0) < (Number(user?.system?.abilities?.[ceAbility(user)]?.value) || 0);
   };
   Hooks.on("midi-qol.preTargetSave", quiet("maximum output", (target, workflow, details) => {
+    const harder = details && flagOf(workflow?.activity, "maxOutputHarder");
+    if (harder && atMaximum(workflow.activity) && tokenDistance(actorToken(actorOf(workflow.activity)), target?.object ?? target) / (/^m/i.test(docOf(target)?.parent?.grid?.units ?? "") ? 0.3048 : 1) <= harder.within) {
+      details.disadvantage = true;
+      for (const choice of [details, ...Object.values(details.advantageByChoice ?? {})]) { choice.hasDisadvantage = true; (choice.modifierTracker ?? choice.tracker)?.addAttribution?.("DIS", "jjk5e.maximum", t("Output.Max")); }
+    }
     if (!details || !failsAtMaximum(workflow?.activity, target?.actor ?? target?.document?.actor)) return;
     for (const choice of [details, ...Object.values(details.advantageByChoice ?? {})]) {
       const tracker = choice.modifierTracker ?? choice.tracker;
@@ -105,8 +121,7 @@ export function connectFeats(d) {
     if (dx === undefined) return;
     const by = Math.min(feet, Number(answer.feet) || feet) / foot * size, to = { x: token.x + dx * by, y: token.y + dy * by }, w = Number(token.width) || 1, h = Number(token.height) || 1;
     const center = { x: to.x + w * size / 2, y: to.y + h * size / 2 };
-    const taken = [...scene.tokens].some((o) => { if (o.id === token.id || o.hidden || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false; const m = tokenCenter(o);
-      return Math.abs(m.x - center.x) / size < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y - center.y) / size < (h + (Number(o.height) || 1)) / 2 - 0.01; });
+    const taken = spaceTaken(scene, token, center, tokenCenter, foot);
     const seen = !token.object?.checkCollision?.(center, { origin: tokenCenter(token), type: "sight", mode: "any" });
     if (taken || !seen) return ui.notifications.warn(t("Feat.StepBlocked"));
     await token.update(to, { animate: false, teleport: true });

@@ -33,10 +33,10 @@ test("3.14 · Teleportation describe el movimiento automático en cuadrícula cu
 });
 
 test("3.14 · rasgos que dejan una parte al DJ quedan como parciales", () => {
-  for (const name of ["Maximum: Uzumaki", "Body Clone", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
+  for (const name of ["Body Clone", "Boogie", "Dark Cube", "Cursed Doll Transformation"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "partial", name);
-  // 3.44 completed these four; tests/emulator-3-44.test.mjs uses each one.
-  for (const name of ["Curse Infused Spirits", "Domain Expansion: Womb Profusion", "Projection", "Acceleration"])
+  // 3.44 completed the first four and 3.46 Uzumaki; tests/emulator-3-44 and -3-46 use each one.
+  for (const name of ["Curse Infused Spirits", "Domain Expansion: Womb Profusion", "Projection", "Acceleration", "Maximum: Uzumaki"])
     assert.equal(docs("techniques").find(d => d.name === name).flags.jjk5e.automation, "automated", name);
 });
 

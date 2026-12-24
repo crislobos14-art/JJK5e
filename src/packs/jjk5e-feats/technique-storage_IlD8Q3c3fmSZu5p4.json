@@ -23,6 +23,43 @@
   "prerequisites": {
    "level": null,
    "repeatable": false
+  },
+  "activities": {
+   "TechStoreFetch01": {
+    "_id": "TechStoreFetch01",
+    "type": "utility",
+    "name": "Take a stored copy out of the spirit (within 5 ft)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   }
   }
  },
  "flags": {
@@ -37,9 +74,9 @@
    "forTechniques": [
     "Vengeful Spirit Manipulation"
    ],
-   "rev": "6b482173f9",
-   "automationNotes": "Mimicry keeps twice as many copies. While your spirit is summoned, each copy has as many additional uses as your CE modifier; they are spent first and do not come back when you summon it again. The action to retrieve a stored copy within 5 ft of the spirit is resolved at the table.",
-   "automation": "partial"
+   "rev": "9854067917",
+   "automationNotes": "Mimicry keeps twice as many copies. Those over your CE modifier wait inside the spirit and cannot be used: take one out with an action within 5 ft of it, and choose which copy goes in if your hands are full. While your spirit is summoned, each copy has as many additional uses as your CE modifier; they are spent first and do not come back when you summon it again.",
+   "automation": "automated"
   }
  },
  "folder": "HWYMcdZMnHXtfOxG",

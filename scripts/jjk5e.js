@@ -45,6 +45,10 @@ import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
 import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
+import { connectSpaceLight } from "./jjk5e-space-light.mjs";
+import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
+import { connectVengeful, goesToSpirit } from "./jjk5e-vengeful.mjs";
+import { connectShadows, chimeraPlan, chimeraLimit } from "./jjk5e-shadows.mjs";
 import { missingActivityFeature, ignitionDie, eternalFlamesOn, eternalFlamesNearMiss, cloneDownRegain, splurgeAllows, reinforcementCap, cleanReinforcements,
   darkCubeStats, applauseAdvantage, applausePairs, APPLAUSE_MAX_CREATURES, featShownAsSpell, featAsSpell,
   PACHINKO_GAIN, PACHINKO_BET, PACHINKO_MULTIPLIER, PACHINKO_JACKPOT_DICE, PACHINKO_JACKPOT_EFFECT, pachinkoBonus, pachinkoAdd, jackpotTriple, pachinkoEvent, pachinkoMultiplier, corruptionLedger, corruptionParanoia, corruptionStage, corruptionExhaustion, frostbiteChanges, parseOverTime, overTimeDamage } from "./jjk5e-technique-passives.mjs";
@@ -787,7 +791,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const signature = !scaling && !maximumMode && actor?.getFlag?.(MODULE_ID,"signatureMove");
   const freeSignature = signature && signature.itemId === activity.item.id && signature.activityId === activity.id &&
     hasSignature(actor) && eligibleSignature(activity);
-  const domainWaivesCE = freeSignature || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = freeSignature || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
@@ -1533,7 +1537,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null;
+let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -1831,6 +1835,8 @@ function lapseBlueMoveAllowed(actor, activity) {
       effect.flags?.dnd5e?.item?.id === item.id;
   });
 }
+/** Feet between two tokens, whatever the units of their scene. */
+const tokenFeet = (a, b) => (a && b ? tokenDistance(a.object ?? a, b.object ?? b) / (/^m/i.test((b.document ?? b).parent?.grid?.units ?? "") ? 0.3048 : 1) : Infinity);
 function partialClaw237(act) {
   return act?.id==="Mxbd9ukf5kpkbMqD" && act.item?.flags?.jjk5e?.technique==="Vengeful Spirit Manipulation";
 }
@@ -1838,6 +1844,8 @@ function clawCount237(actor) {
   const key=reactionTurnKey(), data=actor?.getFlag?.(MODULE_ID,"partialClaws237");
   return key && data?.key===key && Number.isSafeInteger(data.count) && data.count>0 ? data.count : 0;
 }
+/** «As part of your Attack action»: with the action already spent on something else there is no attack for the claw to join. */
+const clawWithoutAttack = (state) => !!state?.action && !state.attacks && !state.haste;
 function clawLimit237(actor) {
   const level=characterLevel(actor);
   return 1+Number(level>=6)+Number(level>=11);
@@ -1851,7 +1859,7 @@ function actionGate(actor,activity,{recheck=false,quickened=false}={}){
   const haste=activationType==="action" && useHasteSlot(actor,state,activity);
   if (activationType==="action" && state?.action && (state.haste || hasteReady(actor,state)) && !remainingAction(actor,state) && !haste &&
     !(usesAttackSlot(activity) && state.attacks>0 && state.attacks<1+extraAttacks(actor)) && !isRecreation(activity)) return false;
-  if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor))) return false;
+  if (actor && partialClaw237(activity) && (clawCount237(actor)>=clawLimit237(actor) || hasManifestedSpirit(actor) || clawWithoutAttack(state))) return false;
   if (activity.item?.flags?.jjk5e?.technique==="Straw Doll Technique" && !nailGateV6(actor,activity)) return false;
   if (activity.id === "6vfB7yNFal6DmnTZ" && markedV6(actor)) return false;
   const flags = activity?.item?.flags?.jjk5e;
@@ -5600,6 +5608,12 @@ const INSECT_STORAGE = createInsectStorage({ onHook,
     <ul>${items.map(item => `<li>${esc(item.name)}</li>`).join("")}</ul>`)
 });
 
+/** Ten Shadows: the same storage, without a weight limit of its own. What is inside still counts for carrying capacity (V.6). */
+const SHADOW_STORAGE = createInsectStorage({ onHook, MODULE_ID, isSummoned: () => true, isDead: () => false, ceAbility, isActiveGM, label: (en, es) => qol(en, es), reportError, onSpill: () => {},
+  hasFeature: (actor) => !!actor?.items?.some((item) => item.flags?.jjk5e?.shadowStore), containerId: "JjkShadowStorage", flag: "shadowStorage", name: ["Shadow Storage", "Almacén en la sombra"],
+  img: `modules/${MODULE_ID}/icons/techniques/ten-shadows.svg`, properties: [], capacityOf: () => Infinity, spills: false,
+  blocked: ["This item is inside your shadow. Use Shadow Storage (1 CE) to take it out.", "Este objeto está dentro de tu sombra. Usa Shadow Storage (1 EM) para sacarlo."] });
+
 async function openInsectStorage(actor) {
   const current = liveActor(actor);
   if (!current?.isOwner || !hasInsectStorage(current)) return false;
@@ -7060,7 +7074,7 @@ async function objectTransfigure(actor, paid, { refundable = true } = {}) {
     window: { resizable: true, title: t("ObjTransfig.Title"), icon: "fas fa-hammer" }, content, rejectClose: false,
     ok: { label: t("ObjTransfig.Apply"), callback: (_e, b) => { const f = b.form.elements;
       const sel = (n) => [...(f[n]?.selectedOptions ?? [])].map((o) => o.value);
-      return { item: f.item.value, add: sel("add"), remove: sel("remove"), steps: Number(f.steps.value) || 0, special: f.special.value }; } } });
+      return { item: f.namedItem("item").value, add: sel("add"), remove: sel("remove"), steps: Number(f.steps.value) || 0, special: f.special.value }; } } });
   if (!plan) { await refund(paid); return false; }
   return applyObjectTransfig(actor, plan, paid, { refundable });
 }
@@ -8919,6 +8933,7 @@ Hooks.once("init", () => {
   });
   SUMMONS.install();
   INSECT_STORAGE.install();
+  SHADOW_STORAGE.install();
   installVowMonitor();
   Hooks.once("ready", () => { seedVowLedger().catch((err) => reportError("vow ledger", err)); });
   onHook("updateActor", (actor, changes) => { if (foundry.utils.hasProperty(changes ?? {}, `flags.${MODULE_ID}.summonRegistry`)) { refreshSummonApps(); refreshPanels(actor); } });
@@ -8993,6 +9008,7 @@ Hooks.once("init", () => {
     techniqueWarning: (actor, act) => {
       if (partialClaw237(act)) {
         if (hasManifestedSpirit(actor)) return qol("Spirit already manifested","El espíritu ya está manifestado");
+        if (clawWithoutAttack(actionTurn(actor))) return t("Vengeful.NoAttackAction");
         if (clawCount237(actor) >= clawLimit237(actor)) return qol("No claw attacks left this turn","Sin ataques de garra disponibles este turno");
       }
       if (act.type === "summon" && act.item.flags.jjk5e.technique === "Ten Shadows") {
@@ -10165,7 +10181,8 @@ function registerMidiHooks() {
     if (domainWard(target) || barrierMarkerMeta(target)) return false;
     return !!state && !!target && insideDomain(state, target);
   };
-  connectInfinity({ MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor) });
+  INFINITY = connectInfinity({ MODULE_ID, t, esc, chat, setting, reportError, onHook, liveWard, characterLevel, hasKind, sureHit, sustained: (actor) => infinity237(actor),
+    feetBetween: (a, b) => tokenFeet(a, b) });
   // Midi decides each target's hit here (after cover, AC bonuses and reactions).
   Hooks.on("midi-qol.premades.checkHitTarget", (hitCheck) => {
     try {
@@ -12018,7 +12035,7 @@ async function setNpcMultiattack(actor, input = null) {
     content: `<label>${t("NpcQuick.MultiCount")}<input type="number" name="count" min="2" max="8" step="1" value="${existing?.flags.jjk5e.multiattack.count ?? 2}"></label>
       <label>${t("NpcQuick.MultiWith")}<select name="item"><option value="">${t("NpcQuick.MultiAnyOption")}</option>
       ${choices.map((i) => `<option value="${i.id}" ${existing?.flags.jjk5e.multiattack.itemId === i.id ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select></label>`,
-    ok: { label: t("NpcQuick.Save"), callback: (e, b) => ({ count: b.form.elements.count.value, itemId: b.form.elements.item.value }) } });
+    ok: { label: t("NpcQuick.Save"), callback: (e, b) => ({ count: b.form.elements.count.value, itemId: b.form.elements.namedItem("item").value }) } });
   if (!input) return null;
   const count = clamp(Math.floor(Number(input.count) || 0), 2, 8);
   const item = input.itemId ? choices.find((i) => i.id === input.itemId) ?? null : null;
@@ -16631,11 +16648,11 @@ const BARRIER_OPS = {
     const actor = await fromUuid(msg.actorUuid).catch(() => null);
     const token = await fromUuid(msg.tokenUuid).catch(() => null);
     if (!actor || !ownsActor(user, actor) || token?.actor?.uuid !== actor.uuid || token.parent?.id !== scene.id) return { refused: true };
-    if (!["curtain", "glassBox", "darkCube"].includes(msg.kind)) return { refused: true };
+    if (!["curtain", "glassBox", "darkCube", "lightPanel"].includes(msg.kind)) return { refused: true };
     // The barrier must come from a real use of the actor's own feature: the item is on the actor and its usage card is
     // recent and not used before. A player cannot raise a Curtain through the API without using (and paying for) it.
     const item = typeof msg.itemUuid === "string" ? await fromUuid(msg.itemUuid).catch(() => null) : null;
-    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube" }[msg.kind];
+    const itemName = { curtain: "Basic Curtain", glassBox: "Glass Box", darkCube: "Dark Cube", lightPanel: "Defensive Constructs" }[msg.kind];
     const perfectCast = msg.kind === "darkCube" && baseName(item) === "Perfect Cube" && item?.flags?.[MODULE_ID]?.perfectCubeCast;
     if (item?.parent?.uuid !== actor.uuid || (baseName(item) !== itemName && !perfectCast)) return { refused: true };
     let paidScaling = Number(msg.extra) || 0;
@@ -16657,9 +16674,9 @@ const BARRIER_OPS = {
     const extra = msg.kind === "curtain" ? clamp(Math.floor(paidScaling), 0, maxExtra) : 0;
     const now = Number(game.time?.worldTime) || 0;
     const id = foundry.utils.randomID();
-    const placed = msg.kind === "glassBox" || msg.kind === "darkCube";
+    const placed = ["glassBox", "darkCube", "lightPanel"].includes(msg.kind);
     const at = placed && msg.point && [msg.point.x, msg.point.y].every(Number.isFinite) ? msg.point : tokenPoint(token);
-    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.reaction ? 10 : 30)) + 1) return { refused: true };
+    if (placed && Math.hypot(at.x - tokenPoint(token).x, at.y - tokenPoint(token).y) > ftToPx(scene, outputDistance(actor, msg.kind === "lightPanel" ? 20 : msg.reaction ? 10 : 30)) + 1) return { refused: true };
     // Glass Weakening: the GM charges 2 CE per weakening itself (capped by the rule); refused CE means no weakening.
     let weakenings = 0;
     if (msg.kind === "glassBox" && actor.items.some((i) => baseName(i) === "Glass Weakening")) {
@@ -16675,8 +16692,9 @@ const BARRIER_OPS = {
     const perfect = !!perfectCast || !!(domain?.sceneId === scene.id && insideDomain(domain, { parent: scene, level: token.level, center: at }));
     const stats = msg.kind === "curtain" ? curtainStats({ ceMod: ceMod(actor), level: characterLevel(actor), ceDC: domainSaveDC(actor), extra })
       : msg.kind === "darkCube" ? darkCubeStats({ prof: actor.system?.attributes?.prof, ceMod: ceMod(actor), ceDC: jjkRollData(actor).cedc, ...reinforce })
+      : msg.kind === "lightPanel" ? { hp: Math.max(1, characterLevel(actor) * ceMod(actor)), ac: jjkRollData(actor).cedc, size: 5, minutes: 1 }
       : glassBoxStats({ prof: actor.system?.attributes?.prof, ceDC: jjkRollData(actor).cedc, weakenings });
-    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf" }[msg.kind];
+    const nameKey = perfect ? "Barrier.PerfectCubeOf" : { curtain: "Barrier.CurtainOf", glassBox: "Barrier.GlassBoxOf", darkCube: "Barrier.DarkCubeOf", lightPanel: "Barrier.LightPanelOf" }[msg.kind];
     const b = cleanBarrier({ id, kind: msg.kind, name: t(nameKey, { name: actor.name }), reduce: stats.reduce ?? 0, perfect,
       ownerUuid: actor.uuid, sceneId: scene.id, itemUuid: typeof msg.itemUuid === "string" ? msg.itemUuid : null, source: BARRIER_PROFILES[msg.kind].source,
       x: at.x, y: at.y, elevation: Number(token.elevation) || 0, radius: stats.radius ? outputDistance(actor, stats.radius) : 0, size: stats.size ?? 10,
@@ -16686,7 +16704,7 @@ const BARRIER_OPS = {
     const vowed = barrierVowSync(b, actor);
     vowed.regionId = await drawBarrier(scene, vowed);
     await withBarriers(scene, (reg) => { reg.entries[id] = vowed; });
-    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp" }[msg.kind],
+    await chat(actor, `<p><i class="fas fa-torii-gate"></i> ${t(perfect ? "Barrier.PerfectCubeUp" : { curtain: "Barrier.CurtainUp", glassBox: "Barrier.GlassBoxUp", darkCube: "Barrier.DarkCubeUp", lightPanel: "Barrier.LightPanelUp" }[msg.kind],
       { name: esc(actor.name), hp: vowed.hp, ac: vowed.ac, minutes: Math.round((vowed.expiresAt - now) / 60), size: vowed.size, reduce: vowed.reduce })}${weakenings
       ? ` ${t("Barrier.Weakened", { n: weakenings, dmg: weakenings * Math.max(0, ceMod(actor)) })}` : ""}</p>`);
     Hooks.callAll("jjk5e.barrierCreated", scene, vowed);
@@ -16718,6 +16736,17 @@ const BARRIER_OPS = {
   async damage(scene, msg, user) {
     if (!user?.isGM) return null;
     return damageSceneBarrier(scene, msg.barrierId, Number(msg.amount), String(msg.type ?? ""), `dmg:${msg.requestId}`, user.name);
+  },
+  /** Defensive Constructs: solid or not, as a bonus action. */
+  async panel(scene, msg, user) {
+    const owner = await fromUuid(msg.actorUuid).catch(() => null);
+    if (!ownsActor(user, owner)) return null;
+    const panels = Object.values(sceneBarriers(scene).entries).filter((b) => b.kind === "lightPanel" && b.state === "active" && b.ownerUuid === owner.uuid);
+    if (!panels.length) return null;
+    const open = !panels.some((b) => b.rules?.enter?.allow?.length);
+    await withBarriers(scene, (reg) => { for (const { id } of panels) reg.entries[id] = { ...reg.entries[id], rules: open ? { enter: { allow: [{ by: "any" }], deny: [] }, exit: { allow: [{ by: "any" }], deny: [] } } : { enter: { allow: [], deny: [] }, exit: { allow: [], deny: [] } } }; });
+    await chat(owner, `<p>${t(open ? "Space.PanelOpen" : "Space.PanelSolid")}</p>`);
+    return { ok: true };
   },
   async close(scene, msg, user) {
     const b = sceneBarriers(scene).entries[msg.barrierId];
@@ -17010,6 +17039,11 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     }
     request = { kind: "darkCube", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point, extra, split };
   }
+  if (name === "Defensive Constructs" && activity.id === "LightPanelAct001") {
+    const target = [...(game.user?.targets ?? [])][0];
+    request = { kind: "lightPanel", sceneId, actorUuid: actor.uuid, tokenUuid: token.uuid, itemUuid: item.uuid, point: target ? tokenPoint(target.document ?? target) : panelPoint(token) };
+  }
+  if (name === "Defensive Constructs" && activity.id === "V7nPaQEVLbt2dL1a") return barrierRequest("panel", { sceneId, actorUuid: actor.uuid }).then((out) => { if (!out?.ok) ui.notifications.warn(t("Space.NoPanel")); return out; });
   if (request) {
     request.requestId = foundry.utils.randomID();
     request.messageId = typeof messageId === "string" ? messageId : null;
@@ -17019,6 +17053,11 @@ async function activateBarrierFeature(actor, item, activity, usage, messageId = 
     return finishBarrierRequest(actor, item, activity, usage, request);
   }
   if (name === "Barrier Intruder") return promptBarrierIntruder(actor, token);
+}
+/** Without a target, the panel goes in front of its maker: the free square next to the token. */
+function panelPoint(token) {
+  const at = clonePositions(token.parent, token, 1)[0], size = Number(token.parent?.grid?.size) || 100;
+  return at ? { x: at.x + size / 2, y: at.y + size / 2 } : null;
 }
 async function finishBarrierRequest(actor, item, activity, usage, request) {
   {
@@ -19092,7 +19131,7 @@ async function chooseWork(actor) {
     const res = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: t("Opt.Money.Tool") }, rejectClose: false,
       content: `<label>${t("Opt.Money.Item")}<select name="item">${items.map((i) => `<option value="${i.id}">${esc(i.name)} (${fmtMoney(saleQuote(i, "4").value)})</option>`).join("")}</select></label>
         <label>${t("Mission.Grade")}<select name="grade">${Object.keys(TOOL_MULT).reverse().map((g) => `<option value="${g}">${esc(gradeLabel(g))} ×${TOOL_MULT[g]}</option>`).join("")}</select></label>`,
-      ok: { label: t("Opt.Money.Sell"), callback: (e, b) => ({ item: b.form.elements.item.value, grade: b.form.elements.grade.value }) } });
+      ok: { label: t("Opt.Money.Sell"), callback: (e, b) => ({ item: b.form.elements.namedItem("item").value, grade: b.form.elements.grade.value }) } });
     const item = res && items.find(i => i.id === res.item);
     const quote = item && saleQuote(item, res.grade);
     if (!quote || !(await confirmDialog(t("Opt.Money.Tool"), `<p>${t("Opt.Money.SellConfirm", { item: esc(item.name), n: fmtMoney(quote.value) })}</p>`))) return;
@@ -19513,7 +19552,7 @@ async function shikigamiFusionProfiles(actor) {
   return profiles;
 }
 
-async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
+async function chooseShikigamiFusion(title, bases, donors, proficiency = null, most = 1) {
   // The two have to be different: the first proposal already is, and without such a pair there is nothing to choose.
   const differ = (base, donor) => base.id !== donor.id && (!base.key || base.key !== donor.key);
   const first = bases.find(base => donors.some(donor => differ(base, donor)));
@@ -19526,12 +19565,13 @@ async function chooseShikigamiFusion(title, bases, donors, proficiency = null) {
     `<label>${t("Shikigami.FusionCount")} <input type="number" name="count" min="1" max="${proficiency}" value="1" step="1" required></label>
       <label><input name="shrink" type="checkbox"> ${t("Shikigami.FusionShrink")}</label>`;
   const form = `<label>${t("Shikigami.FusionBase")} <select name="base">${options(bases, first)}</select></label>
-    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${quantity}`;
+    <label>${t("Shikigami.FusionDonor")} <select name="donor">${options(donors, donors.find(donor => differ(first, donor)))}</select></label>${quantity}${most > 1 ? `<fieldset><legend>${t("Shadow.More", { n: most })}</legend>${donors.map(entry => `<label class="jjk-check"><input type="checkbox" name="more" value="${esc(entry.id)}"> ${esc(entry.name)}</label>`).join("")}</fieldset>` : ""}`;
   const pick = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"],
     window: { resizable: true, title }, content: form, rejectClose: false,
     ok: { callback: (_event, button) => {
       const fields = button.form.elements;
-      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked };
+      return { base: fields.base.value, donor: fields.donor.value, count: fields.count?.valueAsNumber, shrink: fields.shrink?.checked,
+        ...(most > 1 ? { more: [...button.form.querySelectorAll('input[name="more"]:checked')].map(box => box.value) } : {}) };
     } }
   });
   if (!pick) return null;
@@ -19896,21 +19936,35 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 async function promptTotalityPlan(actor) {
   if (!actor?.isOwner || optOn("totalityAlt")) return;
   const profiles = (await shikigamiFusionProfiles(actor)).filter(entry => !entry.excluded);
+  // Chimerafication: tamed shikigami can be sacrificed too, and more than one can go into the fusion.
+  const chimeric = hasFeatureNamed(actor, "Chimerafication"), most = chimeric ? chimeraLimit(actor.system?.attributes?.prof) : 1;
   const picked = await chooseShikigamiFusion("Totality", profiles.filter(entry => entry.living && !entry.totality),
-    profiles.filter(entry => entry.fallen));
+    profiles.filter(entry => entry.fallen || (chimeric && entry.living && !entry.totality)), null, most);
   if (!picked) return;
-  const plan = totalityPlan(picked.base, picked.donor);
+  const donors = [...new Set([picked.donor, ...(picked.more ?? []).map(id => profiles.find(entry => entry.id === id))])].filter(entry => entry && entry.id !== picked.base?.id);
+  const plan = donors.length > 1 || (donors[0] && !donors[0].fallen) ? (donors.length <= most ? chimeraPlan(picked.base, donors, totalityPlan) : null) : totalityPlan(picked.base, picked.donor);
   if (!plan) { ui.notifications.warn(t("Shikigami.NoFusionProfiles")); return; }
   const abilities = Object.entries(plan.abilities).map(([key, value]) => `${esc(CONFIG.DND5E?.abilities?.[key]?.label ?? key.toUpperCase())} ${value}`);
   const speeds = Object.entries(plan.speeds).filter(([, speed]) => speed > 0).map(([key, speed]) =>
     `${esc(CONFIG.DND5E?.movementTypes?.[key]?.label ?? key)} ${speed} ft`);
   const sizes = plan.sizes.map(size => esc(CONFIG.DND5E?.actorSizes?.[size]?.label ?? size));
-  await chat(actor, `<div class="jjk5e-card"><h4>${esc(picked.base.name)} + ${esc(picked.donor.name)}</h4>
+  const size = plan.sizes.length > 1 ? await chooseTotalitySize(plan.sizes) : plan.sizes[0];
+  if (plan.sizes.length > 1 && !size) return;
+  await chat(actor, `<div class="jjk5e-card"><h4>${esc(picked.base.name)} + ${donors.map(entry => esc(entry.name)).join(" + ")}</h4>
     <p>${t("Shikigami.TotalityStats", plan)}</p><p>${[...abilities, ...speeds, ...sizes].join(" · ")}</p>
     <p>${t("Shikigami.TotalityManual")}</p>
-    <button type="button" data-jjk5e-totality-draft>${t("Shikigami.TotalityDraft")}</button></div>`, {
-    flags: { jjk5e: { totalityDraft: { actorUuid: actor.uuid, baseId: picked.base.id, donorId: picked.donor.id } } }
+    <button type="button" data-jjk5e-totality-draft>${t("Shikigami.TotalityDraft")}</button>
+    <button type="button" data-jjk5e-totality-done>${t("Shadow.RitualDone")}</button></div>`, {
+    flags: { jjk5e: { totalityDraft: { actorUuid: actor.uuid, baseId: picked.base.id, donorId: donors[0].id, ...(size ? { size } : {}),
+      ...(donors.length > 1 || !donors[0].fallen ? { donorIds: donors.map(entry => entry.id), sacrificed: donors.filter(entry => !entry.fallen).map(entry => entry.key ?? entry.name) } : {}) } } }
   });
+}
+/** «Their size can be either of the shikigami.» */
+async function chooseTotalitySize(sizes) {
+  const label = (size) => CONFIG.DND5E?.actorSizes?.[size]?.label ?? size;
+  return foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: "Totality" }, rejectClose: false,
+    content: `<label>${t("Shadow.Size")} <select name="size">${sizes.map(size => `<option value="${esc(size)}">${esc(label(size))}</option>`).join("")}</select></label>`,
+    ok: { callback: (_event, button) => button.form.elements.size.value } });
 }
 
 const totalityDrafts = new Set();
@@ -19924,16 +19978,25 @@ async function createTotalityDraft(message) {
     const profiles = await shikigamiFusionProfiles(owner);
     const base = profiles.find(entry => entry.id === request.baseId);
     const donor = profiles.find(entry => entry.id === request.donorId);
-    if (!base?.living || base.totality || base.excluded || !donor?.fallen || donor.excluded || base.id===donor.id) return false;
-    const plan = totalityPlan(base, donor);
+    const donors = request.donorIds?.length ? request.donorIds.map(id => profiles.find(entry => entry.id === id)) : [donor];
+    const chimeric = request.donorIds?.length && hasFeatureNamed(owner, "Chimerafication") && donors.length <= chimeraLimit(owner.system?.attributes?.prof);
+    if (!base?.living || base.totality || base.excluded || donors.some(entry => !entry || !(entry.fallen || (chimeric && entry.living && !entry.totality)) || entry.excluded || entry.id === base.id)) return false;
+    const plan = chimeric ? chimeraPlan(base, donors, totalityPlan) : totalityPlan(base, donor);
     if (!plan) return false;
     const source = await fromUuid(base.uuid).catch(() => null);
     if (!source) return false;
-    const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donor.name });
+    const name = t("Shikigami.TotalityDraftName", { name: base.name, donor: donors.map(entry => entry.name).join(" + ") });
     const draft = await personalShikigamiData(owner, source, null, name);
-    const fallenSource = await fromUuid(donor.uuid).catch(() => null);
-    if (!fallenSource || fallenSource.uuid === source.uuid) return false;
-    inheritTotality(draft, fallenSource.toObject(), plan.abilities);
+    for (const entry of donors) {
+      const other = await fromUuid(entry.uuid).catch(() => null);
+      if (!other || other.uuid === source.uuid) return false;
+      inheritTotality(draft, other.toObject(), plan.abilities);
+    }
+    if (request.size && plan.sizes.includes(request.size)) {
+      draft.system.traits.size = request.size;
+      const squares = SHIKIGAMI_TOKEN_SIZES[request.size];
+      if (squares && draft.prototypeToken) draft.prototypeToken.width = draft.prototypeToken.height = squares;
+    }
     for (const [key, value] of Object.entries(plan.abilities)) draft.system.abilities[key].value = value;
     draft.system.attributes.hp = { ...draft.system.attributes.hp, max: plan.hp, value: plan.hp };
     draft.system.attributes.ac = { ...draft.system.attributes.ac, calc: "flat", flat: plan.ac };
@@ -20021,7 +20084,7 @@ async function postSummonDispelling(activity, usage) {
   const notice = summoner ? t("SummonDispelling.Request", { name: esc(summoner.name), summon: esc(token.name), dc }) :
     t("SummonDispelling.Manual", { summon: esc(token.name), dc });
   await chat(caster, `<div class="jjk5e-card"><p>${notice}</p>${button}</div>`, {
-    flags: { jjk5e: { summonDispelling: { summonerUuid: summoner?.uuid, targetUuid: token.uuid, dc, rounds } } }
+    flags: { jjk5e: { summonDispelling: { summonerUuid: summoner?.uuid, itemUuid: activity.item.uuid, targetUuid: token.uuid, dc, rounds } } }
   });
 }
 
@@ -20039,6 +20102,7 @@ async function rollSummonDispelling(message) {
   const roll = Array.isArray(result) ? result[0] : result;
   if (!Number.isFinite(roll?.total)) return false;
   const margin = request.dc - roll.total;
+  if (margin > 0) await viaTech("dispelSummon", { actorUuid: summoner.uuid, messageUuid: message.uuid, margin });
   const key = margin >= 5 ? "Dismiss" : margin > 0 ? "Invert" : "Saved";
   await chat(summoner, `<p>${t(`SummonDispelling.${key}`, { name: esc(token.name), rounds: request.rounds })}</p>`,
     { flags: { jjk5e: { dispellingReply: message.uuid } } });
@@ -22603,6 +22667,7 @@ function damageReactionsOf(actor) {
     if (!r?.formula || !i.system?.activities?.get?.(r.activity)) return false;
     // Dark Vortex's Absorb: only while the creature keeps concentrating on the vortex.
     if (r.whileConcentrating && !concentrating237(actor,i)) return false;
+    if (r.swapClone && !SHADOWS?.clonesOf(actor).length) return false;
     // "uses": the reaction spends a use of its item (Uncanny Endurance, Swift Escape).
     if (r.uses && !(damageReactionUses(i) > 0)) return false;
     return !ADVANCED || ADVANCED.reactionReady(actor, i, r);
@@ -22663,7 +22728,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   if (r.uses && !(damageReactionUses(item) > 0)) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const whole = Math.max(0, Math.floor(Number(lost?.hp) || 0)) + Math.max(0, Math.floor(Number(lost?.temp) || 0));
   // How much CE, which spirit or how many hit points of the pool: asked before anything is paid.
-  const asked = ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
+  const asked = r.swapClone ? await SHADOWS?.swapReaction(actor, item) : ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
   if (!asked) return false;
   const price = asked.cost ?? cost;
   const roll = await new Roll(asked.formula ? safeFormula(asked.formula, data) : r.formula === "all" ? String(whole) : r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
@@ -23071,6 +23136,7 @@ async function resolveVengefulDamage(actor, damage) {
   const roll = Array.isArray(rolls) ? rolls[0] : rolls;
   if (!Number.isFinite(roll?.total) || roll.total >= dc || hasManifestedSpirit(actor)) return;
   const control = level >= 6 ? Math.max(0, ceMod(actor)) : 0;
+  if (await VENGEFUL?.rise(actor)) return chat(actor, `<p>${t("Vengeful.Risen")}</p>${control > 0 ? `<p>${t("VengefulSpirit.Control", { rounds: control })}</p>` : ""}`, privateTo(actor));
   await chat(actor, `<p>${t("VengefulSpirit.Failed")}</p>` +
     (control > 0 ? `<p>${t("VengefulSpirit.Control", { rounds: control })}</p>` : ""), privateTo(actor));
 }
@@ -23108,7 +23174,9 @@ onHook("dnd5e.preUseActivity", activity => {
 async function recordMimicryDNA(actor) {
   const target = mimicryClawTarget(actor);
   if (!target) return false;
-  const confirmed = await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
+  const rolled = await VENGEFUL?.claw(actor, target) ?? null;
+  if (rolled === false) { ui.notifications.info(t("Vengeful.ClawMissed", { name: target.name })); return false; }
+  const confirmed = rolled || await confirmDialog(t("Mimicry.ClawTitle"), `<p>${t("Mimicry.ClawHit", { name: esc(target.name) })}</p>`);
   if (!confirmed || mimicryClawTarget(actor)?.uuid !== target.uuid) return false;
   const dna = [...(actor.getFlag(MODULE_ID, "mimicryDNA") ?? [])];
   if (dna.some(d => d.uuid === target.uuid)) return false;
@@ -23228,7 +23296,10 @@ async function replicateTechnique(actor, plan) {
     delete data._id;
     data.name = `${baseName(item)} (${t("Mimicry.Tag")} ${uses}/${uses})`;
     foundry.utils.setProperty(data, "flags.jjk5e.originalName", baseName(item));
-    foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now() });
+    // Technique Storage: what goes over the plain limit waits inside the spirit.
+    const carried = copiedItems(actor).filter(copy => !copy.flags[MODULE_ID].copied.stored && !replace.includes(copy.id)).length;
+    const stored = goesToSpirit(carried, mimicryCap(ceMod(actor)), hasFeatureNamed(actor, "Technique Storage"));
+    foundry.utils.setProperty(data, "flags.jjk5e.copied", { from: src.name, uses, max: uses, at: Date.now(), ...(stored ? { stored: true } : {}) });
     const [created] = await actor.createEmbeddedDocuments("Item", [data]);
     if (!created) return false;
     if (replace.length) {
@@ -23249,6 +23320,7 @@ function copyRefusal(actor,activity,usage) {
   const flags=activity.item.flags[MODULE_ID];
   if (!(Number(actor?.items?.get?.(activity.item.id)?.flags?.[MODULE_ID]?.copied?.uses)>0))
     return qol("No copied uses left","La copia no tiene usos disponibles");
+  if (flags.copied?.stored) return t("Vengeful.InSpirit");
   if (maximumModeFor(activity,usage) || Number(usage?.scaling??0)!==0) return t("Mimicry.BaseOnly");
   // V.6: simultaneous copies must belong to one technique. Ignore passive equipment and expired effects.
   if (flags.technique && copiedItems(actor).some(other=>{
@@ -23572,6 +23644,8 @@ onHook("dnd5e.postUseActivity", (activity, usageConfig) => {
     if (!validUzumaki(actor, ids)) return ui.notifications.warn(t("Spirits.UzumakiNeed"));
     // The GM handler processes at most fifty records per request.
     (async () => {
+      // The cone is out: what is taken from the spirits is chosen and paid before they are gone.
+      await UZUMAKI_TAKE?.extract(actor, ids.map(id => game.actors.get(id)).filter(Boolean)).catch(err => reportError("uzumaki actions", err));
       for (let i = 0; i < ids.length; i += 50) {
         const batch = ids.slice(i, i + 50);
         const removed = await viaTech("releaseSpirits", { actorUuid: actor.uuid, ids: batch });
@@ -26928,6 +27002,23 @@ EXTRAS = connectExtras({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveG
   minutes: (_effect, n) => (fxV14() ? { value: n * 60, units: "seconds" } : { seconds: n * 60, rounds: n * 10 }),
   initiativePulse: initiativePulse240, corruptionOf: corruptionTotalOf, packItem: packDocByName, ownDomain: (actor) => !!getDomain(actor)?.open && domainOpen(actor),
   poolRoom: (actor) => { const pool = findPool(actor); return pool ? Math.max(0, poolMax(pool) - poolValue(pool)) : 0; } });
+
+// 3.46: Ten Shadows: rituals, Embodiment, shadow storage, the clones of the domain (scripts/jjk5e-shadows.mjs).
+SHADOWS = connectShadows({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, docClass, baseName, ceMod, fxData, liveWard, hasFeatureNamed, getDomain, domainOpen, clonePositions, spendCE,
+  paidFor: (activity, usage, message) => (!setting("autoSpendCE") ? 0 : ceTransactional(activity) ? cePostCost(activity, usage, message) : activityEnergyProfile(activity.actor, activity, usage)?.cost),
+  storage: SHADOW_STORAGE, profilesOf: shikigamiFusionProfiles });
+
+// 3.46: the actions that Maximum: Uzumaki takes from the spirits it kills (scripts/jjk5e-uzumaki.mjs).
+UZUMAKI_TAKE = connectUzumaki({ MODULE_ID, t, esc, chat, onHook, spendCE, poolOf: (actor) => { const pool = findPool(actor); return pool ? poolValue(pool) : 0; } });
+// 3.46: the spirit of Vengeful Spirit Manipulation (scripts/jjk5e-vengeful.mjs).
+VENGEFUL = connectVengeful({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, midiActive, summons: SUMMONS, activeEntries, present: summonPresent277, manifested: hasManifestedSpirit, characterLevel, ceMod, actorToken, fxData, gmSummon,
+  feetBetween: tokenFeet, isBarrier: (token) => !!barrierMarkerMeta(token) });
+
+// 3.46: Limitless and Dark and Light (scripts/jjk5e-space-light.mjs).
+SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, actorToken, updateOutputActivity, concentrating: concentrating237,
+  pxPerFoot: (scene) => ftToPx(scene, 1), infinityStops: (actor, name) => INFINITY?.stops(actor, name) ?? false, hasRCT: (actor) => hasFeatureNamed(actor, "Reverse Cursed Technique"),
+  minuteSave: (effect) => timedEffect250(effect.uuid, "minute"), spellTargets: () => [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk),
+  hasAura: (token) => (token?.flags?.tokenmagic?.filters ?? []).some((f) => String(f?.tmFilters?.tmFilterId ?? "").startsWith("jjk5e-")), syncAuras: syncTokenAuras });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

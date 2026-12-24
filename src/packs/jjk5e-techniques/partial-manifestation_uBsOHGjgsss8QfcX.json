@@ -124,9 +124,9 @@
    "technique": "Vengeful Spirit Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "The module counts the claws each turn (one, two from level 6, three from level 11), charges 1 CE only for the first and blocks them while the spirit is manifested. The table confirms that each claw is made as part of the Attack action.",
-   "automation": "partial",
-   "rev": "8232ed658c"
+   "automationNotes": "The module counts the claws each turn (one, two from level 6, three from level 11) and charges 1 CE only for the first. It blocks them while the spirit is manifested, and when you have spent your action on something other than attacking.",
+   "automation": "automated",
+   "rev": "1d35360eda"
   }
  },
  "folder": "fx5WSQ1mGtKNDLmm",

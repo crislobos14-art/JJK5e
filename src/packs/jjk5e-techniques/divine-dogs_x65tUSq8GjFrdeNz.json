@@ -155,6 +155,76 @@
      "prompt": true
     },
     "tempHP": ""
+   },
+   "ShikigamiCommand": {
+    "_id": "ShikigamiCommand",
+    "type": "utility",
+    "name": "Command your shikigami",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "bonus",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
+   },
+   "ShikigamiOrder01": {
+    "_id": "ShikigamiOrder01",
+    "type": "utility",
+    "name": "Order your shikigami to do something for longer",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "action",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    }
    }
   },
   "uses": {
@@ -215,9 +285,9 @@
     }
    },
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "7ce3e43bd0",
-   "automationNotes": "Summons one or two dogs for 1 CE each and respects your limit of shikigami. When one drops to 0 hit points the GM gets a window to unsummon it with your reaction or record it as lost. The table resolves the orders you give them."
+   "automation": "automated",
+   "rev": "3a4491931e",
+   "automationNotes": "Summons one or two dogs for 1 CE each, for 1 hour, within your limit of shikigami. Commanding them spends your bonus action; an order that lasts longer spends your action. Dismiss them from the Summoning Manager. When one drops to 0 hit points the GM gets a window: unsummon it with your reaction, which blocks it until your next long rest, or record it as dead."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

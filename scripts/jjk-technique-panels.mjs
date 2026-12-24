@@ -541,11 +541,35 @@ function tidesPanel(actor) {
     + table(L(`Death Swarm (in the domain, action): up to ${s.ceMod} sea shikigami, each makes one sure hit`, `Death Swarm (en el dominio, acción): hasta ${s.ceMod} shikigami marinos, cada uno da un golpe seguro`),
       [L("Shikigami", "Shikigami"), L("CE", "EM")], [["Giant Sea Eel", 1], ["Swarm of Piranhas", 2], ["River Serpent", 4], ["Killer Whale", 6], ["Sperm Whale", 12]].map(([n, c]) => ({ cells: [esc(n), String(c)] })));
 }
-const tenShadowsPanel = costPanel(["Shikigami: CE to summon", "Shikigami: EM para invocar"], [["Shikigami", "Shikigami"], ["CE", "EM"], ["After taming", "Tras domarlo"]],
-  () => [["Divine Dogs", "1 / dog", "1 / perro", ["Pack Tactics", "Tácticas de manada"]], ["Gama", "1", "1", ["Standing Leap", "Salto sin carrerilla"]], ["Nue", "2", "2", ["60 ft fly", "Vuelo 60 pies"]],
-    ["Great Serpent", "4", "4", ["+15 HP, Constrict", "+15 PG, Constreñir"]], ["Rabbit Escape", "6", "6", ["—", "—"]], ["Mourn Tiger", "7", "7", ["Mourning Roar", "Rugido de luto"]],
-    ["Max Elephant", "8", "8", ["+50 HP", "+50 PG"]], ["Round Deer", "9", "9", ["Antler attack", "Ataque de astas"]], ["Piercing Ox", "10", "10", ["Unrelenting Charge", "Carga implacable"]],
-    ["Divine General Mahoraga", "20", "20", ["—", "—"]]].map(([n, en, es, alt]) => ({ cells: [esc(n), esc(L(en, es)), esc(L(...alt))] })));
+const SHADOW_ROWS = [["Divine Dogs", "1", ["Pack Tactics", "Tácticas de manada"], "mcfefVYZhnhS45Sw"], ["Gama", "1", ["Standing Leap", "Salto sin carrerilla"], "CgMIB2UA7oyD1B7b"], ["Nue", "2", ["60 ft fly", "Vuelo 60 pies"], "WiGe14HGuDNFK3oT"],
+  ["Great Serpent", "4", ["+15 HP, Constrict", "+15 PG, Constreñir"], "EYNXif8dlmqnAGSU"], ["Rabbit Escape", "6", ["—", "—"], "y1WkAUYBMEjnrzyj"], ["Mourn Tiger", "7", ["Mourning Roar", "Rugido de luto"], "mZEglaN8EEboJKdr"],
+  ["Max Elephant", "8", ["+50 HP", "+50 PG"], "SuazGsEn6RwAuSlo"], ["Round Deer", "9", ["Antler attack", "Ataque de astas"], "ZOCLEJjcHkbpPPJH"], ["Piercing Ox", "10", ["Unrelenting Charge", "Carga implacable"], "IRTS95BmUOD4S1x2"],
+  ["Divine General Mahoraga", "20", ["—", "—"], "EEmAyNxjNLkLCRhI"]];
+const SHADOW_STATE = { untamed: ["Untamed", "Sin domar"], tamed: ["Ready", "Disponible"], out: ["Out", "Fuera"], lost: ["Dead", "Muerto"], recalled: ["Until a long rest", "Hasta el descanso largo"], locked: ["Dispelled", "Disipado"] };
+/** Where each shikigami is now: the roster of the sheet, the summons on the map, the dead, the recalled and the dispelled. Pure. */
+export function shadowStates({ list = {}, fallen = [], recalled = [], locks = [], out = [], now = 0 }) {
+  const has = (names, name) => names.some((n) => String(n).toLowerCase().replace("mourning tiger", "mourn tiger").replace(/^mahoraga/, "divine general mahoraga") === name.toLowerCase());
+  return Object.fromEntries(SHADOW_ROWS.map(([name, , , id]) => {
+    const here = out.filter((e) => e.activityId === id || (id === "mcfefVYZhnhS45Sw" && e.activityId === "ajQ0RdpMMz5EBr4j")), lock = locks.find((l) => l.activity === id && Number(l.until) > now);
+    const state = has(fallen, name) || list[name] === "lost" ? "lost" : here.length ? "out" : has(recalled, name) ? "recalled" : lock ? "locked" : name === "Divine Dogs" || ["tamed", "out"].includes(list[name]) ? "tamed" : "untamed";
+    return [name, { state, out: here, rounds: lock ? Math.ceil((Number(lock.until) - now) / 6) : 0 }];
+  }));
+}
+function tenShadowsPanel(actor) {
+  const f = actor?.flags?.[ID] ?? {}, registry = Object.values(f.summonRegistry?.entries ?? {}).filter((e) => e.state === "active"), def = { id: "shadows" };
+  const states = shadowStates({ list: f.techTrackers?.shadows?.list, fallen: f.fallenShikigami, recalled: f.recalledShikigami, locks: f.dispelledSummons, out: registry, now: Number(globalThis.game?.time?.worldTime) || 0 });
+  const hp = (e) => { let a = null; try { a = globalThis.fromUuidSync?.(e.tokenUuid)?.actor; } catch { /* the token is on another scene or gone */ } const v = a?.system?.attributes?.hp; return v ? `${v.value}/${v.effectiveMax ?? v.max}` : ""; };
+  const text = (s) => `${esc(L(...SHADOW_STATE[s.state]))}${s.out.length && s.state === "out" ? ` ${esc(s.out.map(hp).filter(Boolean).join(" · "))}` : s.rounds && s.state === "locked" ? ` (${s.rounds})` : ""}`;
+  const button = (id, off) => (id ? useBtn(actor, def, id, "fa-ghost", L("Summon", "Invocar"), { disabled: off }) : "");
+  const rows = SHADOW_ROWS.map(([name, ce, alt, id]) => { const s = states[name], idle = !["tamed", "out"].includes(s.state) || (s.state === "out" && name !== "Divine Dogs"); return { on: s.state === "out", off: idle && s.state !== "out", nw: [1], cells: [esc(name), name === "Divine Dogs" ? esc(L("1 / dog", "1 / perro")) : ce, text(s), esc(L(...alt)), button(id, idle)] }; });
+  for (const item of actor?.items ?? []) for (const [id, ce] of Object.entries(item.flags?.[ID]?.totalityMade ? item.flags[ID].ceCosts ?? {} : {})) {
+    const here = registry.filter((e) => e.activityId === id);
+    rows.push({ on: !!here.length, cells: [esc(item.name), String(ce), text({ state: here.length ? "out" : "tamed", out: here, rounds: 0 }), "—", button(id, !!here.length)] });
+  }
+  const body = [...(actor?.effects ?? [])].find((e) => !e.disabled && e.flags?.[ID]?.embodied), stored = [...(actor?.items ?? [])].filter((i) => i.system?.container === "JjkShadowStorage").length;
+  return strip([[L("out at once", "a la vez"), `${registry.filter((e) => e.technique === "Ten Shadows" && !e.gardenCopy).length} / ${Math.ceil(sheetStats(actor).level / 2)}`], stored ? [L("stored in your shadow", "en tu sombra"), String(stored)] : null, body ? [L("embodied", "encarnado"), body.name.replace(/^[^:]+:\s*/, "")] : null])
+    + table(L("Shikigami: state and CE to summon", "Shikigami: estado y EM para invocar"), [L("Shikigami", "Shikigami"), L("CE", "EM"), L("State", "Estado"), L("Gives when fused", "Aporta al fusionarse"), L("Action", "Acción")], rows);
+}
 const IDLE_ALTER = [["Sword Arms", 2, ["Unarmed strikes slash; light, finesse, martial", "Golpes sin armas cortantes; ligeros, sutiles, marciales"], ["No Spike Hands or Wings", "Sin Spike Hands ni Wings"]],
   ["Spike Hands", 2, ["Unarmed strikes pierce, + proficiency damage", "Golpes sin armas perforantes, + competencia al daño"], ["No Sword Arms or Wings", "Sin Sword Arms ni Wings"]],
   ["Arm Shields", 2, ["+2 AC", "+2 CA"], ["No Wings", "Sin Wings"]], ["Long Arms", 2, ["+10 ft melee reach", "+10 pies de alcance"], ["No Wings", "Sin Wings"]],
@@ -779,11 +803,30 @@ function profilePanel(actor) {
 }
 
 /** Tables keyed by technique; "" for a technique without one. */
+/** Dark and Light: what is made of light right now, how long it lasts, what it can do and how to end it. */
+function lightPanel(actor) {
+  const api = game.modules?.get?.(ID)?.api, s = sheetStats(actor), effects = [...(actor?.effects ?? [])].filter(activeEffect);
+  const effect = (test) => effects.find((e) => test(String(e.name ?? ""), e)), left = (e) => e?.duration?.label || L("active", "activo");
+  const end = (what, id) => (actor?.isOwner && id ? `<button type="button" class="jjk-tt-use" data-action="techTracker" data-tracker="${PANEL.id}" data-op="finish" data-arg="${esc(`${what}:${id}`)}"><i class="fas fa-xmark" aria-hidden="true"></i> ${esc(L("End", "Finalizar"))}</button>` : "");
+  const act = (id, icon, label) => { const a = findActivity(actor, id), why = a && api?.techniqueWarning?.(actor, a); return a ? useBtn(actor, PANEL, id, icon, label, { disabled: !!why, hint: why || "" }) : ""; };
+  const why = (id) => { const a = findActivity(actor, id); return (a && api?.techniqueWarning?.(actor, a)) || ""; };
+  const bar = effect((n, e) => n === "Light Construct" || String(e.origin ?? "").endsWith("sPeGpWAiD6mGsa6M")), shield = effect((n) => n === "Shield of light"), vortex = effect((n, e) => e.statuses?.has?.("concentrating") && String(e.origin ?? "").startsWith(`${findActivity(actor, "HYyYEzjQxtbFtOSu")?.item?.uuid}`));
+  const panels = Object.values(api?.barriers?.read?.(globalThis.canvas?.scene)?.entries ?? {}).filter((b) => b.kind === "lightPanel" && b.state === "active" && b.ownerUuid === actor?.uuid), now = Number(globalThis.game?.time?.worldTime) || 0;
+  const idle = L("Not formed", "Sin formar"), row = (on, name, ce, state, stats, buttons, blocked) => ({ on: !!on, nw: [1], cells: [esc(name), ce, blocked && !on ? `<span class="jjk-tt-sub">${esc(blocked)}</span>` : esc(on ? state : idle), esc(stats), `<div class="jjk-tt-uses">${buttons.filter(Boolean).join("")}</div>`] });
+  const rows = [row(bar, L("Bar of light", "Barra de luz"), "2", left(bar), L(`2d8 + ${s.ceMod} radiant, 20/60 ft`, `2d8 + ${s.ceMod} radiante, 20/60 pies`), bar ? [act("LWbfaI1BvAmLEHo5", "fa-khanda", L("Strike", "Golpear")), act("LightBeamAct0001", "fa-bolt", L("Beam", "Rayo")), end("effect", bar.id)] : [act("S6EdYAtrPkgs1rHd", "fa-wand-sparkles", L("Form", "Formar"))], why("S6EdYAtrPkgs1rHd"))];
+  if (findActivity(actor, "LightShieldAct01")) {
+    rows.push(row(shield, L("Shield of light", "Escudo de luz"), "2", left(shield), L("+2 AC", "+2 CA"), [shield ? end("effect", shield.id) : act("LightShieldAct01", "fa-shield-halved", L("Form", "Formar"))], why("LightShieldAct01")));
+    for (const b of panels) rows.push(row(b, L("Panel of light", "Panel de luz"), "2", `${Math.max(0, Math.ceil((b.expiresAt - now) / 6))} ${L("rounds", "asaltos")} · ${b.rules?.enter?.allow?.length ? L("not solid", "no sólido") : L("solid", "sólido")}`, L(`${b.hp}/${b.max} HP, AC ${b.ac}`, `${b.hp}/${b.max} PG, CA ${b.ac}`), [act("V7nPaQEVLbt2dL1a", "fa-person-walking-arrow-right", L("Solid or not", "Sólido o no")), end("barrier", b.id)]));
+    if (!panels.length) rows.push(row(null, L("Panel of light", "Panel de luz"), "2", "", L(`${Math.max(1, s.level * s.ceMod)} HP, AC ${8 + s.prof + s.ceMod}`, `${Math.max(1, s.level * s.ceMod)} PG, CA ${8 + s.prof + s.ceMod}`), [act("LightPanelAct001", "fa-square", L("Raise", "Levantar"))], why("LightPanelAct001")));
+  }
+  if (findActivity(actor, "z0ZuXBlsQJj8QDH1")) rows.push(row(vortex, L("Dark Vortex", "Dark Vortex"), "12", left(vortex), L("Concentration; an action each turn repeats the save", "Concentración; una acción cada turno repite la salvación"), vortex ? [act("HYyYEzjQxtbFtOSu", "fa-rotate", L("Maintain", "Mantener")), end("effect", vortex.id)] : [act("z0ZuXBlsQJj8QDH1", "fa-tornado", L("Open", "Abrir"))], why("z0ZuXBlsQJj8QDH1")));
+  return table(L("Constructs of light", "Constructos de luz"), [L("Construct", "Constructo"), L("CE", "EM"), L("State", "Estado"), L("Statistics", "Estadísticas"), L("Actions", "Acciones")], rows) + profilePanel(actor);
+}
 export const TECHNIQUE_PANELS = { ...Object.fromEntries([...profiles.keys()].map(tech=>[tech,profilePanel])), "Mythical Beast Amber": amberPanel, "Blood Manipulation": bloodPanel, "Deadly Sentencing": trialPanel,
   "Explosive Flesh": explosiveFleshPanel, "Straw Doll Technique": strawDollPanel, "Faceless God": facelessPanel, "G Warstaff": warstaffPanel,
   Fate: fatePanel, "Contractual Recreation": contractualPanel, "Illusive Mirage": mirageObjectPanel, "Love Rendezvous": lovePanel,
   "Tool Manipulation": toolPanel, "Dark Claw": darkClawPanel, "Cursed Spirit Manipulation": spiritPanel, "Disaster Tides": tidesPanel,
-  "Ten Shadows": tenShadowsPanel, "Idle Transfiguration": idlePanel, Miracle: miraclePanel };
+  "Ten Shadows": tenShadowsPanel, "Dark and Light": lightPanel, "Idle Transfiguration": idlePanel, Miracle: miraclePanel };
 export function hasTechniqueTable(actor) {
   const tech=mainTechnique(actor);
   return Object.hasOwn(TECHNIQUE_PANELS,tech) && (!profiles.has(tech) || [...(actor?.items??[])].some(i=>i.flags?.[ID]?.technique===tech));

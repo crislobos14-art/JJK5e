@@ -202,8 +202,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "56b789ce09",
-   "automationNotes": "Line of 120 ft (200 at level 18, 300 at level 20). After the use, the module asks how many creatures, objects or structures you passed through, rolls one Constitution save for each and applies the damage. At Maximum Output, creatures with a lower Constitution score than your CE score fail automatically (with Midi-QOL). Move your token to the end of the line; the damage to objects is applied at the table.",
+   "rev": "394db0ea8b",
+   "automationNotes": "Line of 120 ft (200 at level 18, 300 at level 20). Your token goes to the end of the line, or to the last free space before it. Then the module asks how many creatures, objects or structures you passed through, rolls one Constitution save for each and applies the damage. At Maximum Output, creatures with a lower Constitution score than your CE score fail automatically (with Midi-QOL). The table applies the damage to objects and structures.",
    "selfSaves": {
     "tW4lM8f36bJueMrg": {
      "ability": "con",
@@ -216,7 +216,10 @@
    },
    "maxOutputFail": {
     "tW4lM8f36bJueMrg": "con"
-   }
+   },
+   "lineMove": [
+    "tW4lM8f36bJueMrg"
+   ]
   }
  },
  "effects": [

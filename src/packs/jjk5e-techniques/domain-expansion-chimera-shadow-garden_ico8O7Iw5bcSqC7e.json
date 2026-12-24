@@ -337,9 +337,9 @@
    },
    "domainActivity": "54DcdQU6TiXml8lI",
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "9e88b1a5d4",
-   "automationNotes": "Hostile creatures that end their turn inside the domain roll Acrobatics by themselves and sink on a failure; the escape with Athletics is rolled at the start of their turn. The domain is difficult terrain for everyone outside your side and normal shikigami cost no CE in it. Pay for personal clones through Shadow Clones, then place them; the CE modifier caps the number per use and sets the hit points of each. Use Shikigami Clones to quote the original price per copy and have the GM place the copies. The table moves the clones and decides when one takes a hit for you.",
+   "automation": "automated",
+   "rev": "d5a24eb835",
+   "automationNotes": "Hostile creatures that end their turn inside roll Acrobatics by themselves and sink on a failure; they roll Athletics to escape at the start of their turn. The domain is difficult terrain for everyone outside your side, and normal shikigami cost no CE in it. Shadow Clones places one clone next to you for each CE: your features and scores, no weapons, no CE, hit points equal to your CE modifier. When you take damage, the card offers your reaction to swap places with a clone, which takes the hit. Shikigami Clones quotes the original price, and a button on the card of the GM puts the copies on the map. Clones disappear at 0 hit points and when the domain closes.",
    "ceSteps": {
     "sRX9BbTTQJ3Dyvq3": 1
    },
@@ -353,6 +353,13 @@
     "who": "hostile",
     "check": "acr",
     "effect": "cUDNZ2wp51caZGDA"
+   },
+   "shadowClones": "sRX9BbTTQJ3Dyvq3",
+   "damageReaction": {
+    "activity": "xdpd9QdX79p9bzLF",
+    "formula": "all",
+    "label": "Shadow Clone",
+    "swapClone": true
    }
   }
  },

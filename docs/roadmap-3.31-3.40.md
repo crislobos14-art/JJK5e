@@ -193,3 +193,6 @@ Iniciativa 20 de los dominios, reacciones al daño y otros rasgos parciales. Seg
 
 ## 3.45.0 · Técnicas y dotes, segunda entrega
 27 rasgos completados y 13 mejorados. Seguimiento en `docs/advanced-technique-automation.md`.
+
+## 3.46.0 · Cinco técnicas complejas
+Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 16 rasgos pasan a automáticos. Seguimiento en `docs/advanced-technique-automation.md`.
