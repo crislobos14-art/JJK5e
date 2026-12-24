@@ -163,11 +163,16 @@ export function connectShadows(d) {
     if (!body || !game.users?.activeGM) return refuse("Shadow.NoPlace");
     if (clonePositions(scene, body, n).length < n) return refuse("Clone.NoSpace");
   }, { priority: -70, label: "shadow clones" });
-  onHook("dnd5e.postUseActivity", async (activity, usage) => {
+  onHook("dnd5e.postUseActivity", async (activity, usage, results) => {
     const actor = actorOf(activity);
     if (!activity?.id || flags(activity.item).shadowClones !== activity.id || !actor?.isOwner) return;
     const n = 1 + Math.max(0, Number(usage?.scaling) || 0);
-    if (await viaTech("shadowClones", { actorUuid: actor.uuid, sceneId: canvas?.scene?.id, count: n }) !== true) { await d.spendCE(actor, -n, activity.item.name); refuse("Shadow.NoPlace"); }
+    if (await viaTech("shadowClones", { actorUuid: actor.uuid, sceneId: canvas?.scene?.id, count: n }) !== true) {
+      // Only what the module took for this use goes back.
+      const paid = Number(d.paidFor(activity, usage, results?.message)) || 0;
+      if (paid > 0) await d.spendCE(actor, -paid, activity.item.name);
+      refuse("Shadow.NoPlace");
+    }
   });
   GM_EXTRA.shadowClones = async ({ actorUuid, sceneId, count }) => {
     const actor = await fromUuid(actorUuid).catch(() => null), scene = game.scenes.get(sceneId), body = bodyOf(actor, scene), hp = Math.max(1, ceMod(actor));

@@ -188,16 +188,19 @@
    "forTechniques": [
     "Dark and Light"
    ],
-   "rev": "d601ad8f14",
+   "rev": "0d635fb06f",
    "automation": "automated",
-   "automationNotes": "Bonus action (3 CE): a Light Speed line of half length and 9d10 radiant. The module rolls the save of each thing you pass through, for 10 damage instead of 20. It cannot be used with Maximum Output.",
+   "automationNotes": "Bonus action (3 CE): a Light Speed line of half length and 9d10 radiant. Your token goes to its end. The module rolls the save of each thing you pass through, for 10 damage instead of 20. It cannot be used with Maximum Output.",
    "selfSaves": {
     "OA3Xx0b7iRQsgfhr": {
      "ability": "con",
      "damage": 10,
      "type": "bludgeoning"
     }
-   }
+   },
+   "lineMove": [
+    "OA3Xx0b7iRQsgfhr"
+   ]
   }
  },
  "folder": "mlZiXvNnBJnPDxwe",

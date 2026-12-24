@@ -8,8 +8,13 @@
  *   needsBlue      [activityId]                         it needs one of the user's Blues on the scene, and its area goes there
  *   practice       activityId                           Six Eyes: a success towards optimizing Infinity
  *   needsBlindable [activityId]                         useless against a creature that cannot be blinded
+ *   lineMove       [activityId]                         the user goes to the end of its line
+ *   dispelsDark    { activityId: feet }                 magical darkness that reaches so close to the user ends
+ *   magicDarkness  [activityId]                         its area is magical darkness (as is that of the spell Darkness)
  * On an effect, flags.jjk5e.tokenLight = { bright, dim }: the tokens of its bearer shine while it lasts.
  */
+import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
+
 export const MONTH = 30 * 24 * 3600, PRACTICE = 12;
 /** One success a month at most; twelve and Infinity costs nothing. Pure. */
 export const practiceWait = (last, now) => (Number.isFinite(last) ? Math.max(0, Math.ceil((last + MONTH - now) / 86400)) : 0);
@@ -22,6 +27,14 @@ export function areaOf(area, pxPerFoot) {
   const px = Number(shape.radius ?? shape.radiusX);
   return { x, y, feet: Number.isFinite(px) && pxPerFoot > 0 ? Math.round(px / pxPerFoot) : Number(area.distance ?? shape.distance) || 0 };
 }
+/** The two ends of a line of the scene, in pixels: a Foundry 14 region or a measured template. Null for anything else. Pure. */
+export function lineOf(area, pxPerFoot) {
+  const shape = area?.shapes?.[0] ?? area, length = area?.shapes?.length ? Number(shape.length) : Number(shape?.distance) * pxPerFoot, angle = Number(shape?.rotation ?? shape?.direction) * Math.PI / 180, x = Number(shape?.x), y = Number(shape?.y);
+  if ((shape?.type ?? shape?.t) !== "line" && shape?.t !== "ray") return null;
+  return [x, y, length, angle].every(Number.isFinite) && length > 0 ? { x, y, length, dx: Math.cos(angle), dy: Math.sin(angle) } : null;
+}
+/** The points where a token of `size` pixels can stop on a line, from its end back to its start. Pure. */
+export const stopsOf = (line, size) => Array.from({ length: Math.max(0, Math.floor(line.length / size)) }, (_, i) => line.length - size * (i + 0.5)).map((far) => ({ x: line.x + line.dx * far, y: line.y + line.dy * far }));
 
 export function connectSpaceLight(d) {
   const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, GM_EXTRA, fxData, jjkRollData, characterLevel, tokenCenter, pxPerFoot, concentrating, infinityStops, spellTargets } = d;
@@ -134,6 +147,49 @@ export function connectSpaceLight(d) {
     const safe = spellTargets().find((tk) => tk.actor?.system?.traits?.ci?.value?.has?.("blinded"));
     if (safe) return refuse("Space.NotBlindable", { name: safe.name });
   }, { priority: -85, label: "dazzling glare" });
+
+  /* ---- Light Speed: «you instantaneously move in a 5 ft wide line» ---- */
+  onHook("dnd5e.postUseActivity", async (activity, _usage, results) => {
+    const actor = actorOf(activity);
+    if (!(flags(activity?.item).lineMove ?? []).includes?.(activity.id) || !actor?.isOwner) return;
+    const token = docOf(d.actorToken(actor)), scene = token?.parent, area = [...(results?.templates ?? [])].at(-1) ?? areasOf(scene, activity.uuid).at(-1);
+    const line = token && area && lineOf(area.toObject?.() ?? area, pxPerFoot(scene));
+    if (!line || !token.isOwner) return ui.notifications.info(t("Space.MoveByHand"));
+    const size = Number(scene.grid?.size) || 100, w = (Number(token.width) || 1) * size, h = (Number(token.height) || 1) * size, map = scene.dimensions?.sceneRect ?? { x: 0, y: 0, width: Number(scene.dimensions?.width ?? scene.width) || Infinity, height: Number(scene.dimensions?.height ?? scene.height) || Infinity };
+    for (const at of stopsOf(line, size)) {
+      const raw = { x: at.x - w / 2, y: at.y - h / 2 }, to = token.getSnappedPosition?.(raw) ?? { x: Math.round(raw.x / size) * size, y: Math.round(raw.y / size) * size }, centre = { x: to.x + w / 2, y: to.y + h / 2 };
+      if (centre.x < map.x || centre.y < map.y || centre.x > map.x + map.width || centre.y > map.y + map.height || spaceTaken(scene, token, centre, tokenCenter)) continue;
+      return token.update({ x: to.x, y: to.y }, { animate: false, teleport: true });
+    }
+    ui.notifications.info(t("Space.MoveByHand"));
+  });
+
+  /* ---- Dark of Dawn: «any magical darkness within 30 feet of you is dispelled» ---- */
+  const isDarkness = (activity) => { const item = activity?.item; return !!item && ((flags(item).magicDarkness ?? []).includes?.(activity.id) || (item.type === "spell" && (item.system?.identifier === "darkness" || /^(darkness|oscuridad)$/i.test(item.name)))); };
+  GM_EXTRA.dispelDarkness = async ({ actorUuid, sceneId, feet }) => {
+    const actor = await fromUuid(actorUuid).catch(() => null), token = docOf(d.actorToken(actor)), scene = game.scenes?.get?.(sceneId) ?? token?.parent;
+    if (!token || token.parent?.id !== scene?.id || !(feet > 0)) return false;
+    const c = tokenCenter(token), gone = [];
+    for (const area of [...(scene.regions ?? []), ...(scene.templates ?? [])]) {
+      let source = null;
+      try { source = fromUuidSync(area.flags?.dnd5e?.activity ?? area.flags?.dnd5e?.origin ?? ""); } catch { continue; }
+      const at = isDarkness(source) && areaOf(area, pxPerFoot(scene));
+      if (at && Math.hypot(at.x - c.x, at.y - c.y) / pxPerFoot(scene) - at.feet <= feet) gone.push({ area, source });
+    }
+    for (const { area, source } of gone) {
+      const caster = actorOf(source), held = [...(caster?.effects ?? [])].filter((e) => [...(e.statuses ?? [])].includes("concentrating") && (String(e.origin ?? "").startsWith(source.item.uuid) || e.flags?.dnd5e?.item?.id === source.item.id)).map((e) => e.id);
+      if (held.length) await caster.deleteEmbeddedDocuments("ActiveEffect", held);
+      // Ending the concentration may have taken the area with it.
+      if ((scene.regions?.get?.(area.id) ?? scene.templates?.get?.(area.id)) === area) await area.delete();
+    }
+    if (gone.length) await chat(actor, `<p>${t("Space.DarknessGone", { n: gone.length })}</p>`);
+    return gone.length > 0;
+  };
+  d.TECH_ACTIONS.add("dispelDarkness");
+  onHook("dnd5e.postUseActivity", async (activity) => {
+    const actor = actorOf(activity), feet = Number(flags(activity?.item).dispelsDark?.[activity?.id]) || 0;
+    if (feet && actor?.isOwner) await d.viaTech("dispelDarkness", { actorUuid: actor.uuid, sceneId: docOf(d.actorToken(actor))?.parent?.id, feet });
+  });
 
   /* ---- light on the token while an effect lasts ---- */
   const shine = async (actor) => {

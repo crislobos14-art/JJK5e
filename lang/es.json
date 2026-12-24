@@ -3168,6 +3168,8 @@
       "Taken": "Extrae {names} por {n} EM."
     },
     "Space": {
+      "MoveByHand": "Mueve tu ficha al final de la línea.",
+      "DarknessGone": "Oscuridad mágica disipada: {n}.",
       "BluePulls": "{name} empieza su turno al alcance, falla la salvación y recibe {n} de daño de fuerza.",
       "BlueHeld": "{name} empieza su turno al alcance, resiste la atracción y recibe {n} de daño de fuerza.",
       "NoBlue": "Delayed Purple necesita uno de tus Blue en la escena.",

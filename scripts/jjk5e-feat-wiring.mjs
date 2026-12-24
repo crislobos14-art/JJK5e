@@ -18,6 +18,16 @@
  */
 import { strikeParts, tearing, waitsForEffect, duels } from "./jjk5e-feat-rules.mjs";
 
+/** Whether a visible token at about the same height already stands where this one would be centred. */
+export function spaceTaken(scene, token, center, tokenCenter, foot = 5) {
+  const size = Number(scene.grid?.size) || 100, w = Number(token.width) || 1, h = Number(token.height) || 1;
+  return [...scene.tokens].some((o) => {
+    if (o.id === token.id || o.hidden || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false;
+    const m = tokenCenter(o);
+    return Math.abs(m.x - center.x) / size < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y - center.y) / size < (h + (Number(o.height) || 1)) / 2 - 0.01;
+  });
+}
+
 export function connectFeats(d) {
   const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, midiActive, viaTech, GM_EXTRA, TECH_ACTIONS, hasFeatureNamed, liveWard, actorToken, squareFeet, tokenCenter, tokenDistance,
     characterLevel, baseName, ceAbility, jjkRollData, rollLimb, spendCE, poolValueOf, docClass, promptField, safeFormula } = d;
@@ -111,8 +121,7 @@ export function connectFeats(d) {
     if (dx === undefined) return;
     const by = Math.min(feet, Number(answer.feet) || feet) / foot * size, to = { x: token.x + dx * by, y: token.y + dy * by }, w = Number(token.width) || 1, h = Number(token.height) || 1;
     const center = { x: to.x + w * size / 2, y: to.y + h * size / 2 };
-    const taken = [...scene.tokens].some((o) => { if (o.id === token.id || o.hidden || Math.abs((Number(o.elevation) || 0) - (Number(token.elevation) || 0)) >= foot) return false; const m = tokenCenter(o);
-      return Math.abs(m.x - center.x) / size < (w + (Number(o.width) || 1)) / 2 - 0.01 && Math.abs(m.y - center.y) / size < (h + (Number(o.height) || 1)) / 2 - 0.01; });
+    const taken = spaceTaken(scene, token, center, tokenCenter, foot);
     const seen = !token.object?.checkCollision?.(center, { origin: tokenCenter(token), type: "sight", mode: "any" });
     if (taken || !seen) return ui.notifications.warn(t("Feat.StepBlocked"));
     await token.update(to, { animate: false, teleport: true });

@@ -3168,6 +3168,8 @@
       "Taken": "Extracts {names} for {n} CE."
     },
     "Space": {
+      "MoveByHand": "Move your token to the end of the line.",
+      "DarknessGone": "Magical darkness dispelled: {n}.",
       "BluePulls": "{name} starts its turn within reach, fails the save and takes {n} force damage.",
       "BlueHeld": "{name} starts its turn within reach, resists the pull and takes {n} force damage.",
       "NoBlue": "Delayed Purple needs one of your Blues on the scene.",

@@ -273,3 +273,23 @@ test("The Ten Shadows panel knows which shikigami is out, dead, recalled, dispel
   const s = shadowStates({ list: { Gama: "tamed", Nue: "tamed", "Mourn Tiger": "tamed" }, fallen: ["Great Serpent", "Mahoraga"], recalled: ["divine dogs"], locks: [{ activity: "none", until: 99 }], out: [], now: 0 });
   assert.deepEqual(["Gama", "Great Serpent", "Divine General Mahoraga", "Divine Dogs", "Rabbit Escape"].map((n) => s[n].state), ["tamed", "lost", "lost", "recalled", "untamed"]);
 });
+
+test("Shadow Clones that cannot be placed give back what was paid, and nothing when the table keeps the CE by hand", { skip }, () => {
+  const out = run(HELP + SHADOW + `const res = {}; const [a] = await shadows([], { level: 20 }); await expand(a); const scene = w.foundryExtra.scene, make = scene.createEmbeddedDocuments; scene.createEmbeddedDocuments = async (type, ...rest) => (type === "Token" ? [] : make.call(scene, type, ...rest)); const x = act(a, "Domain Expansion: Chimera Shadow Garden", "Shadow Clones");
+    const go = async () => { const ce = ceOf(a).value; await use(x, { scaling: 1 }); await calm(14); return ceOf(a).value - ce; }; res.auto = await go(); await w.game.settings.set("jjk5e", "autoSpendCE", false); res.hand = await go(); return res;`);
+  assert.deepEqual(out, { auto: 0, hand: 0 });
+});
+
+test("Light Speed takes its user to the end of the line; Dark of Dawn ends the magical darkness near by and nothing else", { skip }, async () => {
+  const { lineOf, stopsOf } = await import("../scripts/jjk5e-space-light.mjs");
+  assert.deepEqual(stopsOf(lineOf({ t: "ray", x: 0, y: 0, distance: 15, direction: 0 }, 20), 100), [{ x: 250, y: 0 }, { x: 150, y: 0 }, { x: 50, y: 0 }]);
+  assert.equal(lineOf({ shapes: [{ type: "circle", x: 0, y: 0, radius: 5 }] }, 20), null);
+  for (const player of [false, true]) {
+    const out = run(HELP + `const res = {}; const [a, e] = kit("Dark and Light", ["Reverse Cursed Technique", "Cursed Technique Reversal", "Light Speed Versatility"], { level: 11, hp: 300 }); const scene = w.foundryExtra.scene, line = act(a, "Maximum: Light Speed", "Action"), area = (id, activity, shape) => scene.regions.set(id, { id, flags: { dnd5e: { activity: activity.uuid } }, shapes: [shape], parent: scene, delete: async () => scene.regions.delete(id) });
+      await at(a, 200, 1000); area("line000000000001", line, { type: "line", x: 250, y: 1050, length: 1200, width: 100, rotation: 0 }); w.foundryExtra.autoDialogs({ pick: f => { const n = f.querySelector('[name="n"]'); if (n) n.value = "0"; } }); await use(line); await calm(12); res.end = [tokenOf(a).x, tokenOf(a).y];
+      await at(a, 200, 1000); await at(e, 1400, 1000); await use(line); await calm(12); res.busy = [tokenOf(a).x, tokenOf(a).y];
+      const foe = addCharacter(w, { level: 11, ce: 100, items: ["████ and Dark"], flags: { jjk5e: { technique: "Dark and Light" } } }); w.foundryExtra.placeToken(foe, { x: 3000, y: 3000, disposition: -1 }); const dark = [...foe.items.find(i => /and Dark/.test(i.name)).system.activities.values()][0]; await at(a, 1000, 1000);
+      area("dark000000000001", dark, { type: "circle", x: 1500, y: 1050, radius: 300 }); area("dark000000000002", dark, { type: "circle", x: 3500, y: 1050, radius: 300 }); area("othe000000000001", line, { type: "circle", x: 1000, y: 1050, radius: 300 }); await use(act(a, "Light Techniques", "Dark of Dawn")); await calm(14); res.left = [...scene.regions.keys?.() ?? []].filter(k => /^(dark|othe)/.test(k)); return res;`, true, player);
+    assert.deepEqual(out, { end: [1400, 1000], busy: [1300, 1000], left: ["dark000000000002", "othe000000000001"] }, player ? "player" : "GM");
+  }
+});

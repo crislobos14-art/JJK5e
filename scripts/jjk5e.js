@@ -27005,6 +27005,7 @@ EXTRAS = connectExtras({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveG
 
 // 3.46: Ten Shadows: rituals, Embodiment, shadow storage, the clones of the domain (scripts/jjk5e-shadows.mjs).
 SHADOWS = connectShadows({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, docClass, baseName, ceMod, fxData, liveWard, hasFeatureNamed, getDomain, domainOpen, clonePositions, spendCE,
+  paidFor: (activity, usage, message) => (!setting("autoSpendCE") ? 0 : ceTransactional(activity) ? cePostCost(activity, usage, message) : activityEnergyProfile(activity.actor, activity, usage)?.cost),
   storage: SHADOW_STORAGE, profilesOf: shikigamiFusionProfiles });
 
 // 3.46: the actions that Maximum: Uzumaki takes from the spirits it kills (scripts/jjk5e-uzumaki.mjs).
@@ -27014,7 +27015,7 @@ VENGEFUL = connectVengeful({ MODULE_ID, t, esc, chat, onHook, reportError, isAct
   feetBetween: tokenFeet, isBarrier: (token) => !!barrierMarkerMeta(token) });
 
 // 3.46: Limitless and Dark and Light (scripts/jjk5e-space-light.mjs).
-SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, updateOutputActivity, concentrating: concentrating237,
+SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, jjkRollData, characterLevel, tokenCenter, actorToken, updateOutputActivity, concentrating: concentrating237,
   pxPerFoot: (scene) => ftToPx(scene, 1), infinityStops: (actor, name) => INFINITY?.stops(actor, name) ?? false, hasRCT: (actor) => hasFeatureNamed(actor, "Reverse Cursed Technique"),
   minuteSave: (effect) => timedEffect250(effect.uuid, "minute"), spellTargets: () => [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk),
   hasAura: (token) => (token?.flags?.tokenmagic?.filters ?? []).some((f) => String(f?.tmFilters?.tmFilterId ?? "").startsWith("jjk5e-")), syncAuras: syncTokenAuras });
