@@ -39,7 +39,7 @@ test("Partial Manifestation is exactly 1d12: V.6 does not add the user's CE modi
   assert.deepEqual(attack.damage.parts[0], {
     number: 1, denomination: 12, bonus: "", types: ["slashing"], custom: { enabled: false, formula: "" }, scaling: {}
   });
-  assert.equal(partial.flags.jjk5e.automation, "partial", "attack-count and manifestation exclusion are still table-managed");
+  assert.equal(partial.flags.jjk5e.automation, "automated", "3.46: the count, the exclusion and the Attack action are checked; tests/emulator-3-46 uses them");
 });
 
 test("Mimicry commands the manifested spirit's real Claw instead of inventing a user attack", () => {
@@ -50,8 +50,8 @@ test("Mimicry commands the manifested spirit's real Claw instead of inventing a 
   assert.equal(command.range.units, "spec");
   assert.equal(command.attack, undefined);
   assert.equal(command.damage, undefined);
-  assert.match(mimicry.flags.jjk5e.automationNotes, /Confirm its Claw hit/);
-  assert.equal(mimicry.flags.jjk5e.automation, "partial");
+  assert.match(mimicry.flags.jjk5e.automationNotes, /confirm the hit/);
+  assert.equal(mimicry.flags.jjk5e.automation, "automated");
 });
 
 test("Vengeful Spirit Manifestation summons it: on a failed save, and at will from 11th level", () => {

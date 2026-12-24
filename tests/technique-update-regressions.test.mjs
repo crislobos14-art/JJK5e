@@ -173,3 +173,33 @@ test("only one technique selector can be open per actor and changes invalidate a
   assert.ok(actor.items.some(entry => entry.name === "Light Constructs"));
   assert.ok(actor.items.some(entry => entry.name === "Light Techniques"));
 });
+
+test("an existing character of the five 3.46 techniques gets the new activities once, and keeps its uses, trackers and own Totality", async () => {
+  const env = createEnv();
+  await env.boot();
+  const names = ["Ten Shadows", "Vengeful Spirit Manipulation", "Limitless", "Dark and Light", "Cursed Spirit Manipulation"];
+  const fresh = techniques.filter((item) => names.includes(item.flags.jjk5e.technique) && item.flags.jjk5e.rev);
+  setPack(env, packId, fresh);
+  const old = fresh.map((item) => {
+    const copy = structuredClone(item), last = Object.keys(copy.system.activities ?? {}).at(-1);
+    if (Object.keys(copy.system.activities ?? {}).length > 1) delete copy.system.activities[last];
+    copy.flags.jjk5e.rev = "previous-version";
+    copy.flags.core = { sourceId: uuidFor(item) };
+    copy.system.uses = { ...copy.system.uses, spent: 1 };
+    return copy;
+  });
+  const made = { type: "feat", name: "Totality: Divine Dogs + Gama", system: { activities: {} }, flags: { jjk5e: { technique: "Ten Shadows", originalName: "Totality", totalityMade: { use: "ChatMessage.x" } } } };
+  const actor = env.addActor({ type: "character", flags: { jjk5e: { techTrackers: { shadows: { list: { Nue: "tamed" } } } } }, system: { details: { level: 11 } }, items: [...old, made] });
+  const before = [...actor.items].length;
+  assert.equal(await env.jjk.updateAutomation(actor, { prompt: false }), fresh.length);
+  assert.equal(await env.jjk.updateAutomation(actor, { prompt: false }), 0, "a second run changes nothing");
+  assert.equal([...actor.items].length, before);
+  for (const item of fresh) {
+    const mine = [...actor.items].filter((entry) => entry.flags.jjk5e.rev === item.flags.jjk5e.rev && entry.name === item.name), acts = mine[0]?.system.activities;
+    assert.equal(mine.length, 1, item.name);
+    assert.equal(mine[0].system.uses.spent, 1, item.name);
+    for (const id of Object.keys(item.system.activities ?? {})) assert.ok(acts?.get?.(id) ?? acts?.[id], `${item.name} ${id}`);
+  }
+  assert.ok([...actor.items].some((entry) => entry.flags.jjk5e.totalityMade));
+  assert.deepEqual(actor.flags.jjk5e.techTrackers.shadows.list, { Nue: "tamed" });
+});

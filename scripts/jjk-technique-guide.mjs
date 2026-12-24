@@ -485,7 +485,7 @@ export function bindGuide({app, root, bar, entries, input, apply, actor, host}) 
 // Local guide summaries only. Keep compendium documents and automation identifiers untouched.
 export const guideSpanish = {
   XX6Rnw19OtQjYBnb: {name:"Constructos de luz",description:"Con una mano libre, usa tu acción adicional para formar una barra de luz durante un minuto. Puedes atacar con ella o lanzarla.",activities:{
-    S6EdYAtrPkgs1rHd:"Formar barra de luz (1 min)",LWbfaI1BvAmLEHo5:"Golpear o lanzar (20/60 pies)",LightBeamAct0001:"Rayo de luz · nivel 6, con ventaja (60 pies)"}},
+    S6EdYAtrPkgs1rHd:"Formar barra de luz (1 min)",LWbfaI1BvAmLEHo5:"Golpear o lanzar (20/60 pies)",LightBeamAct0001:"Rayo de luz · nivel 6, con ventaja (60 pies)",LightCantrip0001:"Luz (truco) · 20 pies de luz brillante y 20 de tenue, 1 hora"}},
   HTujAuWtwUzZQr2G: {name:"Técnicas de luz",description:"Elige la forma del ataque antes de gastar EM. Lluvia de luz exige una salvación de Destreza. Revisa el área y los objetivos en la ficha.",activities:{
     DoKKYxnV31QiXUSk:"Lluvia de luz · radio de 10 pies",OtKbgunrTjifi2uE:"Lluvia de luz · cono de 15 pies",dVjIsbJKfQ0R0yOC:"Oscuridad del alba · 30 pies"}},
   wgDtozCWclpmllfO: {name:"Hipervelocidad",description:"Obtienes resistencia al daño radiante. Al atacar con el constructo puedes gastar 1 EM para lanzarlo con ventaja. El rayo también aparece en Constructos de luz.",activities:{

@@ -1024,6 +1024,7 @@ export const NOTES_ES = Object.freeze({
   "780f39b7": "Desde el nivel 6, gasta hasta tu modificador de EM en EM adicional: +1 dado por cada uno, +2 desde el nivel 11 y +3 desde el 18. Rain of Light apresa si se falla y repite la salvación al final de cada turno. Dark of Dawn ciega hasta el final del turno del objetivo y acaba con la oscuridad mágica que llegue a 30 pies o menos de ti: la del conjuro y la de la inversión de esta técnica.",
   "ceef10bd": "Línea de 120 pies (200 en el nivel 18, 300 en el 20). Tu ficha va al final de la línea, o al último espacio libre antes de él. Después el módulo pregunta cuántas criaturas, objetos o estructuras has atravesado, tira una salvación de Constitución por cada uno y aplica el daño. Con Salida máxima, las criaturas con una puntuación de Constitución menor que tu puntuación de EM fallan automáticamente (con Midi-QOL). La mesa aplica el daño a objetos y estructuras.",
   "926e42c7": "Acción adicional (3 EM): una línea de Light Speed con la mitad de longitud y 9d10 radiante. Tu ficha va a su final. El módulo tira la salvación de cada cosa que atraviesas, por 10 de daño en lugar de 20. No se puede usar con Salida máxima.",
+  "f8f462e8": "El módulo cuenta las garras de cada turno (una, dos desde el nivel 6, tres desde el 11) y cobra 1 EM solo por la primera. Las impide mientras el espíritu está manifestado, y cuando has gastado tu acción en algo que no es atacar.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {
