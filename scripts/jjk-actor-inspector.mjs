@@ -99,22 +99,38 @@ export async function applyRepair(actor, id) {
   if (!row) return null;
   const { change } = row, item = change.itemId && actor.items.get(change.itemId), effect = change.type === "effect" && actor.effects.get(change.id);
   if (change.type === "effect" ? !effect : !item) return null;
-  const backup = { id: `${Date.now()}`, at: Date.now(), name: row.name, kind: row.kind, ...(effect ? { type: "effect", data: plain(effect) } : { type: "cost", itemId: change.itemId, key: change.key, value: item.flags[ID].ceCosts[change.key] }) };
+  const backup = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, at: Date.now(), name: row.name, kind: row.kind, ...(effect ? { type: "effect", data: plain(effect) } : { type: "cost", itemId: change.itemId, key: change.key, value: item.flags[ID].ceCosts[change.key] }) };
   // The copy is written first: if that fails nothing is removed.
   await actor.setFlag(ID, "inspectorBackups", [backup, ...list(flagsOf(actor).inspectorBackups)].slice(0, BACKUPS));
   if (effect) await effect.delete();
   else if (typeof item.unsetFlag === "function") await item.unsetFlag(ID, `ceCosts.${change.key}`);
   return backup;
 }
-/** Puts back what one repair removed and drops its copy. */
+const undoing = new Set();
+/**
+ * Puts back what one repair removed. The copy is dropped only after reading back that it is there.
+ * Returns true, or false with a notice that says why; the copy then stays.
+ */
 export async function undoRepair(actor, backupId) {
+  const stay = (es, en) => { globalThis.ui?.notifications?.warn?.(`${tr(es, en)} ${tr("La copia sigue guardada.", "The copy is still stored.")}`); return false; };
   if (!globalThis.game?.user?.isGM) return false;
-  const rows = list(flagsOf(actor).inspectorBackups), backup = rows.find((row) => row.id === backupId);
-  if (!backup) return false;
-  if (backup.type === "effect") await actor.createEmbeddedDocuments("ActiveEffect", [backup.data], { keepId: true });
-  else await actor.items.get(backup.itemId)?.setFlag(ID, `ceCosts.${backup.key}`, backup.value);
-  await actor.setFlag(ID, "inspectorBackups", rows.filter((row) => row.id !== backupId));
-  return true;
+  const find = () => list(flagsOf(actor).inspectorBackups).find((row) => row.id === backupId), backup = find(), lock = `${actor?.uuid}|${backupId}`;
+  if (!backup || undoing.has(lock)) return false;
+  undoing.add(lock);
+  try {
+    if (backup.type === "effect") {
+      const there = () => !!actor.effects.get(idOf(backup.data));
+      if (!there()) await actor.createEmbeddedDocuments("ActiveEffect", [backup.data], { keepId: true });
+      if (!there()) return stay(`Foundry no ha creado «${backup.name}».`, `Foundry did not create "${backup.name}".`);
+    } else {
+      const item = actor.items.get(backup.itemId);
+      if (!item) return stay(`El objeto de «${backup.name}» ya no está en la ficha.`, `The item of "${backup.name}" is no longer on the sheet.`);
+      await item.setFlag(ID, `ceCosts.${backup.key}`, backup.value);
+      if (actor.items.get(backup.itemId)?.flags?.[ID]?.ceCosts?.[backup.key] !== backup.value) return stay(`No se ha podido escribir «${backup.name}».`, `"${backup.name}" could not be written.`);
+    }
+    await actor.setFlag(ID, "inspectorBackups", list(flagsOf(actor).inspectorBackups).filter((row) => row.id !== backupId));
+    return true;
+  } finally { undoing.delete(lock); }
 }
 
 /* ------------------------------------------------------------------ window */
@@ -165,7 +181,7 @@ export function openActorInspector(actor = null) {
         undo: async function (_event, button) {
           if (this.busy) return;
           this.busy = true;
-          try { await undoRepair(this.actor, button.dataset.id); }
+          try { if (await undoRepair(this.actor, button.dataset.id)) ui.notifications.info(tr("Reparación deshecha.", "Repair undone.")); }
           catch (err) { console.error(`${ID} | actor inspector`, err); ui.notifications.error(tr("No se pudo deshacer. La copia sigue guardada.", "Could not undo. The copy is still stored.")); }
           finally { this.busy = false; this.render(); }
         },

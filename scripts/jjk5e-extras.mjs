@@ -118,7 +118,7 @@ export function connectExtras(d) {
     return false;
   }, { priority: -55, label: "weapon damage" });
   const moreDice = (part, extra) => String(part).replace(/(\d*)d(\d+)/, (_m, n, faces) => `${(Number(n) || 1) + extra}d${faces}`);
-  const TURNED = new WeakSet();
+  const TURNED = new WeakSet(), PAID = new WeakMap();
   Hooks.on("dnd5e.preRollDamageV2", quiet("extra damage", (config) => {
     const activity = config?.subject, actor = actorOf(activity), rolls = config?.rolls;
     if (!actor || !Array.isArray(rolls) || !rolls.length || TURNED.has(config)) return;
@@ -139,10 +139,18 @@ export function connectExtras(d) {
     if (activity.type !== "heal") {
       const rows = live(actor, (f) => f.nextDamage);
       for (const e of rows) config.rolls.push({ parts: [String(flags(e).nextDamage.formula)], data: actor.getRollData?.() ?? {}, options: { type: flags(e).nextDamage.type, types: [flags(e).nextDamage.type] } });
-      spend(actor, rows);
+      if (rows.length) PAID.set(actor, rows); else PAID.delete(actor);
       const mod = Math.max(0, ceMod(actor)), pulse = d.initiativePulse(activity), chosen = actor.getFlag?.(ID, "refinedTechnique") === activity.item?.id;
       if (mod && ((pulse && refined(actor, "dice")) || (chosen && refined(actor, "technique")))) config.rolls[0].parts = (config.rolls[0].parts ?? []).map((p, i) => (i ? p : moreDice(p, mod)));
     }
+  }));
+
+  // Spent when the dice are rolled: closing the damage window keeps the effect.
+  Hooks.on("dnd5e.rollDamageV2", quiet("extra damage", (rolls, data) => {
+    const actor = rollerOf(data), rows = PAID.get(actor);
+    if (!rolls?.length || !rows) return;
+    PAID.delete(actor);
+    spend(actor, rows);
   }));
 
   /* ---- Refined Domain: each benefit is an effect of the feat that its owner turns on ---- */
