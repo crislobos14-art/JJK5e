@@ -419,6 +419,10 @@ button.jjk5e-levelup { display: block; margin: 4px auto 0; padding: 2px 10px; fo
 .jjk-sheetcard .jjk-sc-grid button { display: flex; align-items: center; gap: 5px; justify-content: flex-start; width: 100%;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jjk-sheetcard .jjk-sc-grid button span { overflow: hidden; text-overflow: ellipsis; }
+.jjk-sheetcard .jjk-sc-more > summary { cursor: pointer; min-height: 24px; font-size: 11px; line-height: 24px; color: var(--sc-bone); opacity: .8; }
+.jjk-sheetcard .jjk-sc-more > summary:hover, .jjk-sheetcard .jjk-sc-more[open] > summary { opacity: 1; }
+.jjk-sheetcard .jjk-sc-more > summary:focus-visible { outline: 2px solid var(--sc-gold); outline-offset: 1px; }
+.jjk-sheetcard .jjk-sc-more > .jjk-sc-grid { margin-top: 4px; }
 .jjk-sheetcard button.jjk-primary { background: var(--sc-seal); border-color: var(--sc-seal); color: #fff; }
 /* creation sheet */
 .jjk-creator .jjk-steps { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
@@ -851,6 +855,11 @@ table.jjk-fit tr { box-sizing: border-box; }
 .jjk5e-gm-table-app td button { width: 20px; height: 20px; padding: 0; line-height: 1; font-size: 10px; }
 /* 3.1: icono y texto para que se vea en el chat. */
 .jjk-undo-ce { width: auto; min-height: 24px; height: auto; padding: 2px 8px; line-height: 1.2; font-size: 11px; margin-left: 4px; display: inline-flex; align-items: center; gap: 4px; }
+/* 3.52: deshacer un uso entero desde su tarjeta. */
+.jjk-rewind { min-width: 24px; min-height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; opacity: .65; cursor: pointer; }
+.jjk-rewind:hover, .jjk-rewind:focus-visible { opacity: 1; color: var(--jjk-seal, #ce1032); }
+.jjk-undone .message-content { opacity: .55; }
+.jjk-undone .message-header { text-decoration: line-through; }
 .jjk-multi { margin: 4px 0; padding-left: 18px; }
 
 /* 2.29 Transfigured reserve (Idle Transfiguration) */

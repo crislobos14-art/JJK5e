@@ -1,4 +1,23 @@
 # Changelog
+## 3.52.0 - Undo a whole use, and a lighter sheet
+
+**Undo a whole use**
+- Every usage card has an undo button, also in its right-click menu and under **Undo last change** in the JJK menu.
+- The GM sees what the use changed: cursed energy, uses and costs, hit points, effects, summons, areas and the domain it opened. In combat it also gives back the action, the reaction, the limits and the counters.
+- What the card, the item or the effect names comes ticked. What only changed at the same time is listed apart and unticked.
+- Hit points go back by what the use changed, so later damage and healing stay. A domain closed this way leaves no Technique Burnout.
+- A player's button asks the GM, who gets a card to review it.
+- Rolls, movement and turns already played stay as they are. The last 12 uses can be undone, while the GM keeps the page open or reloads it.
+
+**Sheet**
+- The JJK card in the sidebar went from ten buttons to what you look at: grade, vows, breakthroughs, states and the short rest. Creation, technique, level and hotbar are folded under **Character and level**, and stay as you leave them. Favorites are in sight again.
+- The card no longer repeats the button that opens the panel when the cursed energy meter already has it.
+- **Grant from compendium (GM)** no longer fills the whole width of the Features tab.
+- In narrow sheets the sections of the JJK tab take three rows instead of five, the labels of initiative, speed and proficiency break by syllables, and the death saves tray no longer shows on both sides of the card.
+
+**Inside the module**
+- 10,000 lines of `jjk5e.js` moved to 15 files by subject. Nothing works differently.
+
 ## 3.51.1 - Bugs found by going over the whole module again
 
 **Update your characters after installing this version.** Until now, "Update automations" skipped, without saying so, every feature from which a version had removed an activity or an effect. Most domains corrected in 3.51.0 were among them.

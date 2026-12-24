@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { mainSource } from "./harness/source.mjs";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,7 +14,7 @@ const source = readFileSync(new URL("../scripts/sealed-ink.mjs", import.meta.url
   .replace(/^import .* from "\.\/sealed-ink-(?:creator|combat|workspace|status)\.mjs";\r?\n/gm, "")
   // Named exports (kept for unit tests) are plain declarations in a classic script.
   .replace(/^export (function|const) /gm, "$1 ");
-const main = readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const main = mainSource();
 const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
 
 function fixture(system = "dnd5e") {

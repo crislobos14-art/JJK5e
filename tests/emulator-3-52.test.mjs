@@ -1,0 +1,114 @@
+// 3.52: undo a whole use, in the emulator. Skipped without jsdom.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { hpChange, hpUndone, hpSum, useOfItem, useNearby, useChained } from "../scripts/jjk5e-rewind.mjs";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { stepDice, wholeSteps, standingFor } from "../scripts/jjk5e-standing.mjs";
+import { endsBy, spentAfterTemp, sameDice, quicker } from "../scripts/jjk5e-details.mjs";
+import { extraReactionsOf, EXTRA_REACTIONS } from "../scripts/jjk5e-limit-rules.mjs";
+import { saveEdges } from "../scripts/jjk5e-save-edges.mjs";
+
+const hasJsdom = (() => { try { createRequire(import.meta.url).resolve("jsdom"); return true; } catch { return false; } })();
+const skip = !hasJsdom && "jsdom not installed";
+const root = new URL("../", import.meta.url);
+/** The emulator links ES modules through node:vm, which needs its flag: each scenario runs in its own process. */
+function run(body, midi = true, player = false) {
+  const code = `import fs from "node:fs";
+    import { createWorld, addCharacter, addTarget, ceOf } from ${JSON.stringify(new URL("tools/emulator/world.mjs", root).href)};
+    const docs = pack => JSON.parse(fs.readFileSync(new URL("data/jjk5e-" + pack + ".json", ${JSON.stringify(root.href)}))).documents;
+    const strategist = (level = 20) => { const c = docs("classes").find(d => d.name === "Strategist"); c.system.levels = level; return c; };
+    const w = await createWorld({ profile: "v14", midi: ${midi}${player ? ', user: "player", gmClient: true' : ""} });
+    const act = (a, item, name) => [...a.items.find(i => i.name === item).system.activities.values()].find(x => x.name.startsWith(name));
+    const use = async (activity, usage = {}) => { const r = await activity.use(usage, { configure: false }, {}); await w.settle(); return r; };
+    /** A character with a whole innate technique, an adjacent enemy, a scene and answered dialogs. */
+    const kit = (technique, extra = ["Reverse Cursed Technique", "Cursed Technique Reversal"], o = {}) => {
+      const a = addCharacter(w, { ce: 500, items: [...extra, ...docs("techniques").filter(d => d.flags?.jjk5e?.technique === technique)], flags: { jjk5e: { technique } }, ...o });
+      w.foundryExtra.placeToken(a, { x: 1000, y: 1000 });
+      const e = addTarget(w, { name: "Enemy", hp: 9000 });
+      w.foundryExtra.placeToken(e, { x: 1100, y: 1000, disposition: -1 });
+      w.foundryExtra.openCanvas(); w.foundryExtra.autoDialogs(); w.foundryExtra.target(e);
+      return [a, e];
+    };
+    const other = (name = "Third") => { const x = addTarget(w, { name, hp: 9000 }); w.foundryExtra.placeToken(x, { x: 1000, y: 1100, disposition: -1 }); return x; };
+    const changes = (a, name) => Object.fromEntries([...a.effects].filter(e => e.name === name).flatMap(e => [...(e.system?.changes?.length ? e.system.changes : e.changes ?? [])]).map(c => [c.key, String(c.value)]));
+    const names = a => [...a.effects].map(e => e.name);
+    const seconds = d => Number(d?.value) * ({ seconds: 1, rounds: 6, minutes: 60 }[d?.units] ?? 0) || Number(d?.seconds) || Number(d?.rounds) * 6;
+    const out = await (async () => { ${body} })();
+    console.log("RESULT" + JSON.stringify({ out, errors: w.errors.map(e => String(e?.stack ?? e)) }));`;
+  const text = execFileSync(process.execPath, ["--experimental-vm-modules", "--no-warnings", "--input-type=module", "-e", code],
+    { cwd: fileURLToPath(root), encoding: "utf8" });
+  const { out, errors } = JSON.parse(text.split("RESULT").at(-1));
+  assert.deepEqual(errors, []);
+  return out;
+}
+
+const HELP = `const calm = async (n = 6) => { for (let i = 0; i < n; i++) await w.settle(); }, hp = x => x.system.attributes.hp.value, tokenOf = x => [...w.foundryExtra.scene.tokens].find(k => k.actor?.uuid === x.uuid);
+  const at = async (x, px, py) => { await tokenOf(x).update({ x: px, y: py }); await calm(2); };
+  const cards = key => [...w.game.messages].filter(m => m.flags?.jjk5e?.[key]);
+  /** Draws a chat card and presses one of its buttons. */
+  const press = async (message, selector) => { const box = w.context.document.createElement("div"); box.innerHTML = message.content; w.Hooks.callAll("renderChatMessageHTML", message, box); const b = box.querySelector(selector); b.click(); await calm(10); return b; };
+  const expand = async a => { const item = a.items.find(i => i.flags?.jjk5e?.domainActivity); await use(item.system.activities.get(item.flags.jjk5e.domainActivity)); await calm(); return item; };
+  const reaction = async (x, value, type = "slashing", item = "") => { const list = () => [...w.game.messages].filter(m => /data-jjk5e-dmgreact/.test(m.content ?? "")), had = list().length; await x.applyDamage([{ value, type }]); await calm(); const card = list().at(-1); if (list().length === had) return null; const before = hp(x); await press(card, "[data-jjk5e-dmgreact]" + (item ? '[data-item="' + x.items.find(i => i.name === item).id + '"]' : "")); return hp(x) - before; };\n`;
+
+const SWORD = `const blade = (name, value, denomination, types, extra = {}) => ({ name, type: "weapon", system: { equipped: true, type: { value }, properties: [], damage: { base: { number: 1, denomination, types } }, activities: { swingswingswing1: { _id: "swingswingswing1", type: "attack", name: "Swing", activation: { type: "special" }, attack: { type: { value: "melee", classification: "weapon" } }, damage: { includeBase: true, parts: [] } } }, ...extra } });
+  const own = async x => { const [e] = await x.createEmbeddedDocuments("Item", [blade("Blade", "martialM", 8, ["slashing"])]); return e; };
+  const rolled = async fn => { let seen = null; const id = w.Hooks.on("dnd5e.preRollDamageV2", c => { queueMicrotask(() => { seen ??= c.rolls.map(r => [r.parts.join(" + "), r.options?.type ?? null]); }); }); await fn(); await calm(2); w.Hooks.off?.("dnd5e.preRollDamageV2", id); return seen; };
+  const check = async (x, die = 10) => { w.dice.length = 0; w.dice.push(die, die); const [r] = await x.rollAbilityCheck({ ability: "str" }, { configure: false }, {}); await calm(); w.dice.length = 0; return r; };\n`;
+
+/** Closes a domain, and an ally with a technique but without a domain of its own. */
+const MORE = `const close = async x => { await w.game.modules.get("jjk5e").api.closeDomain(x); await calm(20); }, dom = x => x.items.find(i => i.flags?.jjk5e?.domainActivity), pulse = async (x, name) => { await use([...dom(x).system.activities.values()].find(y => y.name.startsWith(name))); await calm(20); };
+  const ally = (technique = "Disaster Storms") => { const b = addCharacter(w, { ce: 50, name: "Ally", items: docs("techniques").filter(d => d.flags?.jjk5e?.technique === technique && !/^Domain/.test(d.name)), flags: { jjk5e: { technique } } }); w.foundryExtra.placeToken(b, { x: 1000, y: 900 }); return b; };
+  const dice = (...n) => { w.dice.length = 0; w.dice.push(...n); };\n`;
+const go = (body, midi = true, player = false) => run(HELP + SWORD + MORE + body, midi, player);
+
+const UNDO = `{ const { runInContext } = await import("node:vm"); runInContext("globalThis.__later = 0; { const now = Date.now; Date.now = () => now() + globalThis.__later; }", w.context); }
+  /** Seconds go by: two uses in the same second are one that starts the other. */
+  const later = (s = 5) => { w.context.__later += s * 1000; };
+  const api = w.game.modules.get("jjk5e").api, uses = () => [...w.game.messages.values()].filter(m => m.flags?.jjk5e?.use), last = () => uses().at(-1)?.id, sure = id => (api.rewind.lines(id) ?? []).filter(l => l.sure).map(l => l.key), back = async (id = last()) => { await api.rewind.apply(id, sure(id)); await calm(20); };\n`;
+const undo = (body, player = false, midi = true) => go(UNDO + body, midi, player);
+
+test("Hit points go back by what the use changed, inside their limits", () => {
+  assert.deepEqual(hpChange({ value: 30, temp: 5, tempmax: null }, { value: 12, temp: 0, tempmax: 0 }), { value: -18, temp: -5, tempmax: 0 });
+  assert.equal(hpChange({ value: 3 }, { value: 3, temp: 0 }), null);
+  assert.deepEqual(hpUndone({ value: 17, temp: 0, tempmax: 0 }, { value: -18, temp: -5, tempmax: 0 }, 50), { value: 35, temp: 5, tempmax: 0 });
+  assert.equal(hpUndone({ value: 45 }, { value: -18 }, 50).value, 50, "never over the maximum");
+  assert.equal(hpUndone({ value: 4 }, { value: 10 }, 50).value, 0, "never under 0");
+  assert.deepEqual(hpSum({ value: -4 }, { value: -6, temp: 2 }), { value: -10, temp: 2, tempmax: 0 });
+  const use = (item, at) => ({ actor: "x", cards: [{ item }], at }), list = [use("b", 1000), use("a", 500), use("b", 100)];
+  assert.equal(useOfItem(list, "b").at, 1000); assert.equal(useOfItem(list, null), null);
+  assert.equal(useNearby(list, 9000).at, 1000); assert.equal(useNearby(list, 60000), null);
+  assert.equal(useChained(list, "x", 1500).at, 1000); assert.equal(useChained(list, "x", 2500), null); assert.equal(useChained(list, "y", 1500), null);
+});
+
+test("Undoing a use gives back the energy, the hit points, the effect and the action; a later use keeps its own", { skip }, () => {
+  for (const player of [false, true]) {
+    const body = `const [a, e] = kit("Fa Jin", undefined, { level: 11 }), blast = act(a, "Fist of Explosive Power", "Blunt"), jin = act(a, "Negative Jin", "Negative Jin"), h = hp(e), was = ceOf(a).value, c = await w.startCombat(a, e); dice(1); await use(blast); await calm(20); const id = last(), r = [[h - hp(e) > 0, was - ceOf(a).value, a.flags.jjk5e.turnState?.action, names(e).length]];
+      later(); await use(jin); await calm(10); await e.applyDamage([{ value: 100, type: "force" }]); await calm(10); await back(id); r.push([h - hp(e), was - ceOf(a).value, !!a.flags.jjk5e.turnState?.action, names(e), w.game.messages.get(id).flags.jjk5e.undone, api.rewind.lines(id)]); return r;`;
+    assert.deepEqual(undo(body, player), [[true, 3, true, 1], [100, 2, false, ["Negative Jin ×3"], true, null]]);
+  }
+});
+
+test("A domain that is undone closes without Technique Burnout; a shikigami leaves; hit points paid as a cost come back", { skip }, () => {
+  assert.deepEqual(undo(`const [a] = kit("Ice Formation"), was = ceOf(a).value; await expand(a); await calm(20); const id = uses()[0].id, open = names(a).length; await back(id); return [open, names(a), was - ceOf(a).value, Number(a.system.attributes.exhaustion) || 0];`), [1, [], 0, 0]);
+  assert.deepEqual(undo(`for (const x of docs("shikigami")) w.addActor(structuredClone(x)); const [a] = kit("Ten Shadows", undefined, { level: 11 }); await a.update({ "flags.jjk5e.techTrackers.shadows.list": { Gama: "tamed", Nue: "tamed" } });
+    const nue = [...a.items].flatMap(i => [...i.system.activities.values()]).find(x => x.type === "summon" && /Nue/.test(x.name + x.item.name)), was = ceOf(a).value, there = () => [...w.foundryExtra.scene.tokens.values()].filter(k => /Nue/.test(k.name)).length; await use(nue); await calm(20); const r = [there(), was - ceOf(a).value > 0]; await back(); return [...r, there(), was - ceOf(a).value];`), [1, true, 0, 0]);
+  assert.deepEqual(undo(`const [a, e] = kit("Rot"), h = hp(a); dice(1); await use(act(a, "Rot Techniques", "Blood Spit")); await calm(20); const r = [h - hp(a)]; await back(); return [...r, h - hp(a)];`), [2, 0]);
+});
+
+test("What nobody names is listed apart and stays; without Midi-QOL the damage card names the use", { skip }, () => {
+  assert.deepEqual(undo(`const [a, e] = kit("Fa Jin", undefined, { level: 11 }), h = hp(e); await use(act(a, "Negative Jin", "Negative Jin")); await calm(10); await e.applyDamage([{ value: 7, type: "force" }]); await e.createEmbeddedDocuments("ActiveEffect", [{ name: "Something else" }]); await calm(10);
+    const id = last(), before = api.rewind.lines(id).filter(l => !l.sure).map(l => l.label); await back(id); return [before, h - hp(e), names(e)];`), [["Enemy", "Something else ends"], 7, ["Something else"]]);
+  assert.deepEqual(undo(`const [a, e] = kit("Fa Jin", undefined, { level: 11 }), h = hp(e); await use(act(a, "Fist of Explosive Power", "Blunt")); await calm(10); const id = last(), card = await w.context.ChatMessage.create({ flags: { dnd5e: { originatingMessage: id } } }); await e.applyDamage([{ value: 9, type: "force" }], { originatingMessage: card }); await calm(10); const hurt = h - hp(e); await back(id); return [hurt, h - hp(e)];`, false, false), [9, 0]);
+});
+
+test("An attack that a technique starts by itself goes back with it", { skip }, () => {
+  assert.deepEqual(undo(`const [a, e] = kit("Shrine", undefined, { level: 11 }), was = ceOf(a).value, h = hp(e); dice(18, 5, 5, 5, 5); await use(act(a, "Slicing and Severing", "Dismantle as a bonus action")); await calm(20); const n = uses().length, r = [n > 1, h - hp(e) > 0, was - ceOf(a).value > 0]; await back(uses()[0].id); return [...r, h - hp(e), was - ceOf(a).value, uses().every(m => m.flags.jjk5e.undone)];`), [true, true, true, 0, 0, true]);
+});
+
+test("The window ticks what names the use; a player asks the GM", { skip }, () => {
+  assert.deepEqual(undo(`const [a, e] = kit("Fa Jin", undefined, { level: 11 }), was = ceOf(a).value; dice(1); await use(act(a, "Fist of Explosive Power", "Blunt")); await calm(20); const id = last(); await e.createEmbeddedDocuments("ActiveEffect", [{ name: "Loose" }]); await calm(); await api.rewind.ask(id); await calm(20); return [was - ceOf(a).value, hp(e)];`), [0, 9000]);
+  const asked = undo(`const [a, e] = kit("Fa Jin", undefined, { level: 11 }); await use(act(a, "Negative Jin", "Negative Jin")); await calm(10); const id = last(), sent = await api.rewind.ask(id); await calm(10); const card = [...w.game.messages.values()].at(-1); return [sent, /data-jjk5e-rewind/.test(card.content), card.whisper?.length > 0, !!w.game.messages.get(id).flags.jjk5e.undone];`, true);
+  assert.deepEqual(asked, [true, true, true, false]);
+});

@@ -209,7 +209,7 @@ body[data-jjk-si-motion="off"] .jjk-native-spellbook .jjk-technique-shortcuts[op
 .jjk-native-spellbook .jjk-si-row-actions > select { max-width: 100%; }
 .jjk-native-spellbook .jjk-spell-filters input { flex: 1 1 12rem; min-width: 0; }
 /* GM grant shortcut at the top of the native Features tab. */
-.tab[data-tab="features"] > .jjk-gm-grant { display: inline-flex; align-items: center; width: auto; min-height: 28px; margin-block-end: var(--jjk-si-space-2); padding-inline: var(--jjk-si-space-3); }
+.tab[data-tab="features"] > .jjk-gm-grant { display: inline-flex; align-self: flex-end; flex: 0 0 auto; align-items: center; width: auto; font-size: 12px; min-height: 28px; margin-block-end: var(--jjk-si-space-2); padding-inline: var(--jjk-si-space-3); }
 .jjk-native-spellbook .jjk-workspace-commands { display: flex; flex-wrap: wrap; gap: var(--jjk-si-space-1); padding: var(--jjk-si-space-1) .35rem; }
 
 /* Keep the compact row rule after the default flex shorthand. */

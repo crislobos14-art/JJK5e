@@ -1,4 +1,5 @@
 import test from "node:test";
+import { mainSource } from "./harness/source.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,7 +10,7 @@ import { execFileSync } from "node:child_process";
 const chrome = process.env.JJK_CHROME || "/usr/bin/google-chrome";
 test("Sealed Ink: late journal, key repeat and geometry at five widths", {skip: !existsSync(chrome)}, () => {
   const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
-  const js = read("scripts/jjk5e.js");
+  const js = mainSource();
   const css = JSON.parse(read("module.json")).styles.map(read).join("\n");
   const names = ["changedTables","inkTables","disconnectInkTables","markInkTables","keyboardActions","tableView","tableHeads","fitTable","fitTables","fitTablesIn","disconnectTables275"];
   const source = names.map(name => {

@@ -95,8 +95,10 @@ export function connectLimits(d) {
     if (acted) changes["flags.jjk5e.turnState"] = { ...state };
     const last = Number(activity.item?.flags?.[ID]?.ceCosts?.[activity.id]) > 0 || Number(usage?.scaling) > 0 ? latestCEUndo(actor) : null;
     // The change of cursed energy belongs to this use only when it is recent and no other use claimed it.
-    const ce = last?.id && Date.now() - Number(last.at) < 60000 && !operationOf(actor.getFlag(ID, "operations"), last.id) ? last.id : null;
-    if (ce) changes["flags.jjk5e.operations"] = operationAdd(actor.getFlag(ID, "operations"), { ce, item: activity.item.id, activity: activity.id, message: results?.message?.id ?? null, at: Date.now(),
+    const ce = last?.id && Date.now() - Number(last.at) < 60000 && !operationOf(actor.getFlag(ID, "operations"), last.id) ? last.id : null, card = results?.message?.id;
+    // A use without cost is kept by its card: undoing it whole gives back its action, its limits and its counters.
+    const taken = acted || reaction || TAKEN.get(usage)?.length || usage?.jjkExtraKey || usage?.jjkTrackerOps?.length, key = ce ?? (card && taken ? `card:${card}` : null);
+    if (key) changes["flags.jjk5e.operations"] = operationAdd(actor.getFlag(ID, "operations"), { ce: key, item: activity.item.id, activity: activity.id, message: card ?? null, at: Date.now(),
       limits: TAKEN.get(usage) ?? [], extra: usage?.jjkExtraKey ?? null, trackers: usage?.jjkTrackerOps ?? [], acted, reaction });
     if (Object.keys(changes).length) await actor.update(changes);
   }

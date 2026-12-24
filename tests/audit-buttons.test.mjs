@@ -1,7 +1,7 @@
 // Audit: every button explains itself — no silent refusals, no unreachable tooltips, keyboard parity.
 import test from "node:test";
+import { mainSource } from "./harness/source.mjs";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createEnv } from "./harness/foundry-mock.mjs";
 
 const POOL = { name: "Cursed Energy", type: "feat", flags: { jjk5e: { cePool: true } }, system: { uses: { max: "20", spent: 0 } } };
@@ -11,7 +11,7 @@ async function setup(items = [POOL]) {
   const actor = env.addActor({ name: "Yuji", system: { abilities: { wis: { value: 16 } }, attributes: { prof: 3 } }, items });
   return { env, actor, J: env.jjk };
 }
-const src = readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const src = mainSource();
 
 test("negative emotion says why it does nothing", async () => {
   const { env, actor, J } = await setup();

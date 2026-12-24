@@ -1,11 +1,12 @@
 // Auditoría global — lote 5: tipo de activación según el manual (V.6).
 import test from "node:test";
+import { mainSource } from "./harness/source.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const all = ["techniques", "feats"].flatMap((p) => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${p}.json`, import.meta.url), "utf8")).documents);
 const doc = (name) => all.find((d) => d.name === name);
-const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+const src = mainSource();
 
 test("Cursed Spirit Absorption and Annihilation: action or reaction, same cost", () => {
   const ab = doc("Cursed Spirit Absorption");

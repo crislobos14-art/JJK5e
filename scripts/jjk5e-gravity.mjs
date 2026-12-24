@@ -23,13 +23,14 @@ export function connectGravity(d) {
     await effect.setFlag(ID, "lifted", { from: before?.from ?? from, to, dice: rowAt(rule.fall, level), token: token.uuid });
     if (to !== from) await token.update({ elevation: to }, { jjkPush: true, animate: true });
   });
-  onHook("deleteActiveEffect", async (effect) => {
+  onHook("deleteActiveEffect", async (effect, options) => {
     const was = flags(effect).lifted, target = effect.parent;
     if (!was || !isActiveGM() || target?.documentName !== "Actor" || others(target, effect).length) return;
     const token = docOf(await fromUuid(was.token).catch(() => null)), now = Number(token?.elevation) || 0;
     if (!token || now <= was.from) return;
     await token.update({ elevation: was.from }, { jjkPush: true, animate: true });
-    if (!was.dice) return;
+    // Taken back as if it had never been used: nobody falls.
+    if (!was.dice || options?.jjkRewind) return;
     // «Fall damage from this technique ignores any type of fall damage reduction or immunity»
     const roll = await new Roll(was.dice).evaluate();
     await target.applyDamage?.([{ value: roll.total, type: "bludgeoning" }], { ignore: true, jjkFall: true });

@@ -1,11 +1,11 @@
-import {readFileSync} from "node:fs";
+import { mainSource } from "./harness/source.mjs";
 import {runInNewContext} from "node:vm";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {ceTransaction} from "../scripts/jjk5e-rules.mjs";
 import {REPLACES_ATTACK} from "../scripts/jjk5e-limit-rules.mjs";
 import {mergeTurn} from "../scripts/jjk5e-operations.mjs";
-const src=readFileSync(new URL("../scripts/jjk5e.js",import.meta.url),"utf8");
+const src=mainSource();
 const extract=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);assert.ok(i>=0&&j>i);return src.slice(i,j)};
 test("turn ledger separates explicit free actions, ordinary actions, movement and domain reactions",async()=>{
   const actor={uuid:"A",getFlag:()=>null};

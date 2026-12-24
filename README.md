@@ -500,6 +500,8 @@ Version 3.49 adds attack rolls through the shadow, reversals that ask for their 
 Version 3.50 adds cursed tools and items that act by themselves, the collisions of Sky Destruction, the explosions of Living Bomb and the vibes of Emotional Melodies.
 
 Version 3.51 adds the audit of the 81 innate techniques and their reversals: domains that act while they are open, auras, temporary cursed energy and the dice of the manual.
+
+Version 3.52 adds a button that undoes a whole use (energy, hit points, effects, summons and domain) and a lighter JJK card on the sheet.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

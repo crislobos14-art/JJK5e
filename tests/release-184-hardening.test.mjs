@@ -1,9 +1,10 @@
 import {readFileSync} from "node:fs";
+import { mainSource } from "./harness/source.mjs";
 import {runInNewContext} from "node:vm";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-const source=read("scripts/jjk5e.js"), events=read("scripts/sealed-ink-events.mjs");
+const source=mainSource(), events=read("scripts/sealed-ink-events.mjs");
 const extract=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);assert.ok(i>=0&&j>i);return source.slice(i,j);};
 test("RCT pool recovery is once per actor and eligible round, even with duplicate tokens or concurrent hooks",async()=>{
   let spent=30,last,writes=0,gm=true;
@@ -12,7 +13,7 @@ test("RCT pool recovery is once per actor and eligible round, even with duplicat
   const actor={uuid:"a",items:[pool]},combat={id:"c",started:true,round:2,combatants:[{actor},{actor}]};
   const queues=new Map();
   const queueCE=async(a,fn)=>{const p=(queues.get(a.uuid)??Promise.resolve()).then(fn);queues.set(a.uuid,p);return p;};
-  const regen=runInNewContext(extract("async function regenRCTPools",'Hooks.once("ready"')+";regenRCTPools;",{isActiveGM:()=>gm,MODULE_ID:"jjk5e",baseName:d=>d.name,queueCE});
+  const regen=runInNewContext(extract("async function regenRCTPools","\n\nconst BARRIER_QUERY")+";regenRCTPools;",{isActiveGM:()=>gm,MODULE_ID:"jjk5e",baseName:d=>d.name,queueCE});
   await Promise.all([regen(combat),regen(combat)]);assert.equal(spent,20);assert.equal(writes,1);
   combat.round=3;await regen(combat);assert.equal(spent,20);
   combat.round=4;await regen(combat);assert.equal(spent,10);

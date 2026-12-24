@@ -4,6 +4,7 @@
  * settings, Roll (scripted dice), ChatMessage, combat round hooks.
  * It is NOT a Foundry emulator: it checks the module's own logic and data flow.
  */
+import { PARTS } from "./source.mjs";
 import fs from "node:fs";
 import vm from "node:vm";
 import path from "node:path";
@@ -385,15 +386,19 @@ export function createEnv({ settings: overrides = {}, load = true } = {}) {
 
 // Compile source once per Node process. Actors, settings, hooks and module closures stay in each world's own realm.
 let moduleScript;
+/** Rules that only a part of jjk5e.js uses (tests/harness/source.mjs). */
+const PART_RULES = PARTS.map((file) => /^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";$/m.exec(fs.readFileSync(path.join(ROOT, "scripts", file), "utf8"))?.[1] ?? "");
 function compileModule() {
   let src = fs.readFileSync(path.join(ROOT, "scripts/jjk5e.js"), "utf8");
   const main = src;
-  src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${names}} = __rules;`);
+  src = src.replace(/^import \{([^}]+)\} from "\.\/jjk5e-rules\.mjs";\r?$/m, (_, names) => `const {${[...new Set([names, ...PART_RULES].join(",").split(",").map((n) => n.trim()).filter(Boolean))].join(", ")}} = __rules;`);
   src = src.replace(/^import \{([^}]+)\} from "\.\/jjk-technique-names-es\.mjs";\r?$/m, (_, names) => `const {${names}} = __namesEs;`);
-  src = src.replace(/^import (?:\{[^}]+\} from )?"(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|minions|damage-rules|seance|outcomes|contests|mastery|centipede|finishers|ink-forms|shade|gravity|reversals|followups|inversion|grit|gear|encore|standing|details|retired|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
+  src = src.replace(/^import (?:\{[^}]+\} from )?"(\.\/jjk5e-(?:hook-bus|anim-data|vow-data|trial-rules|roll-rules|health-rules|ce-engine|creativity|inspiration|mindsets|domain-lifecycle|integrations|summon-engine|vow-engine|breakthrough-engine|barrier-engine|technique-passives|insect-storage|generators|chaos|character-tools|compat|transfiguration|clone-rules|hard-rules|bg3-bridge|technique-notes|notify|body|love-hands|save-edges|feat-rules|feat-wiring|infinity|ritual|blood-bags|technique-rules|table-rules|table-wiring|limit-rules|limit-wiring|output-wiring|output-engine|operations|sheet-wiring|save-margins|fate|advanced|extras|shadows|vengeful|uzumaki|space-light|minions|damage-rules|seance|outcomes|contests|mastery|centipede|finishers|ink-forms|shade|gravity|reversals|followups|inversion|grit|gear|encore|standing|details|retired|rewind|creator|table-tools|updates|animations|vow-desk|domain-field|domain-desk|managers|transfigured|shadows-trials|clash-offer|content-tables|corruption|spirits|rulings|base|rct-lookup|areas|feat-fit|technique-numbers)\.mjs)";\r?$/gm,
     (_, file) => fs.readFileSync(path.join(ROOT, "scripts", file), "utf8").replace(/^import \{[^}]+\} from "(\.\/jjk5e-[\w-]+\.mjs)";\n/gm, (_line, inner) =>
       // A module used only by another module comes in with it; the ones jjk5e.js also imports are already there.
-      (main.includes(`"${inner}";`) ? "" : `${fs.readFileSync(path.join(ROOT, "scripts", inner), "utf8")}\n`)).replace(/^export /gm, ""));
+      (main.includes(`"${inner}";`) ? "" : `${fs.readFileSync(path.join(ROOT, "scripts", inner), "utf8")}\n`)).replace(/^export /gm, "")
+      // Everything shares one scope here: what jjk5e.js hands over to its parts is already in sight.
+      .replace(/^let [\w$, ]+;\nfunction (link\w+)\(d\) \{ \(\{[^}]*\} = d\); \}$/gm, "function $1() {}"));
   const names = [...src.matchAll(/^(?:async )?function (\w+)|^const (\w+) =/gm)].map((m) => m[1] ?? m[2]);
   for (const [, binding] of src.matchAll(/^const \{\s*([\w,\s]+)\} = create(?:CEEngine|Integrations|DomainLifecycle)\(/gm)) {
     names.push(...binding.split(",").map(name => name.trim()).filter(Boolean));

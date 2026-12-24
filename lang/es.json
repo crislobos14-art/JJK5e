@@ -2003,7 +2003,8 @@
       "ShortRest": "Descanso: EM",
       "Hotbar": "Barra JJK",
       "Tab": "Jujutsu (JJK)",
-      "LevelDown": "Bajar nivel"
+      "LevelDown": "Bajar nivel",
+      "More": "Personaje y nivel"
     },
     "Midi": {
       "Title": "Automatización completa con Midi (JJK)",
@@ -4211,6 +4212,34 @@
       },
       "Yes": "sí",
       "No": "no"
+    },
+    "Rewind": {
+      "Menu": "Deshacer este uso",
+      "Last": "Último uso, todo lo que hizo",
+      "Title": "Deshacer: {name}",
+      "Sure": "Lo que hizo el uso de {name}",
+      "Unsure": "Cambió a la vez (márcalo si fue por este uso)",
+      "Empty": "Este uso no ha cambiado nada que se pueda devolver.",
+      "Hint": "Las tiradas, el movimiento y los turnos que ya pasaron no cambian.",
+      "Count": "Cambios que se deshacen: {n}.",
+      "Pick": "Marca al menos un cambio.",
+      "None": "Este uso ya no se puede deshacer.",
+      "Asked": "Se pidió al DJ que deshaga este uso.",
+      "Request": "{user} pide deshacer: {name}.",
+      "Review": "Revisar y deshacer",
+      "Done": "Deshecho: {name}",
+      "Uses": "Usos y costes gastados",
+      "Paid": "{n} PG",
+      "Gone": "Vuelve {name}",
+      "Effect": "Termina {name}",
+      "Domain": "Se cierra {name}, sin Technique Burnout",
+      "Summon": "Se va {name}",
+      "Area": "Se quita el área: {name}",
+      "HP": {
+        "value": "{n} PG ({from} a {to})",
+        "temp": "{n} PG temporales ({from} a {to})",
+        "tempmax": "{n} PG máximos ({from} a {to})"
+      }
     }
   }
 }

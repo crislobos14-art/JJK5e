@@ -214,3 +214,6 @@ Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 
 
 ## 3.51.1 · Corrección de fallos
 Actualización de personajes, turnos hacia atrás, nombre de Soul Awareness y restos de dominios cerrados sin DJ.
+
+## 3.52.0 · Deshacer un uso, ficha y división del script
+Deshacer completo desde la tarjeta, tarjeta JJK de la ficha más corta y 15 módulos por tema.

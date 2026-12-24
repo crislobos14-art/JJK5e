@@ -280,6 +280,18 @@ export function installDnd5e(env) {
       Hooks.callAll("dnd5e.postActivityConsumption", this, usageConfig, messageConfig, updates);
       return updates;
     }
+    /** dnd5e 6 Activity#refund(consumed): what the card says was consumed goes back, on top of later changes. */
+    async refund(consumed = {}) {
+      const { getProperty } = ctx.foundry.utils, actor = {};
+      for (const { keyPath, delta } of consumed.actor ?? []) actor[keyPath] = num(getProperty(this.actor, keyPath)) - delta;
+      const items = Object.entries(consumed.item ?? {}).flatMap(([_id, rows]) => {
+        const item = this.actor.items.get(_id);
+        return item ? [{ _id, ...Object.fromEntries(rows.map(({ keyPath, delta }) => { const [id, ...rest] = keyPath.startsWith("system.activities") ? keyPath.slice(18).split(".") : [];
+          return [keyPath, num(id ? getProperty(item.system.activities?.get(id) ?? {}, rest.join(".")) : getProperty(item, keyPath)) - delta]; })) }] : [];
+      });
+      if (Object.keys(actor).length) await this.actor.update(actor);
+      if (items.length) await this.actor.updateEmbeddedDocuments("Item", items);
+    }
     /** DataModel#updateSource: dotted or nested changes applied to this activity in place. */
     updateSource(changes = {}) {
       const flat = ctx.foundry.utils.expandObject(changes);

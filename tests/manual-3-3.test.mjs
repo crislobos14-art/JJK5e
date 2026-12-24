@@ -1,5 +1,6 @@
 // 3.3: contraste con JJK 5e V.6 (Maximum y Reduced Output) y Creeps and Curses V.3.1 (Chaos Amplification).
 import test from "node:test";
+import { mainSource } from "./harness/source.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chaosDuration, amplifiedChaosDuration, chaosEffect } from "../scripts/jjk5e-chaos.mjs";
@@ -16,7 +17,7 @@ test("3.3 · Reduced Output nivel 7+: duración −50 % en asaltos enteros, mín
 });
 
 test("3.3 · las duraciones de Output del motor redondean hacia abajo", () => {
-  const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+  const src = mainSource();
   assert.match(src, /Math\.max\(1, Math\.floor\(originalRounds \* output\.duration\)\)/);
   assert.match(src, /Math\.max\(1, Math\.floor\(\(originalRounds \+ Math\.ceil\(originalRounds \/ 2\)\) \* output\.duration\)\)/);
   assert.match(src, /return Math\.max\(1, Math\.floor\(rounds \* actorOutput\(actor\)\.duration\)\);/);
@@ -39,7 +40,7 @@ test("3.3 · los resultados con daño y duración (5 y 11) permiten elegir uno d
     assert.match(chaosEffect(n), /Xd\d/);
     assert.deepEqual(chaosDuration(n), { kind: "x" });
   }
-  const src = fs.readFileSync(new URL("../scripts/jjk5e.js", import.meta.url), "utf8");
+  const src = mainSource();
   assert.match(src, /async function chooseChaosAmplification\(damage, longer, mod\)/);
   assert.match(src, /outputRounds\(actor, amplifiedDuration \? 20 : 10\)/);
   for (const lang of ["en", "es"]) {
