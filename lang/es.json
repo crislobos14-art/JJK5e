@@ -3239,6 +3239,7 @@
       "Chosen": "Opciones de garra: {list}."
     },
     "Seance": {
+      "NoDC": "Escribe la CD de la salvación del muerto.",
       "AskDC": "CD de la salvación del muerto",
       "Dead": "El muerto",
       "Other": "Otro, que no está en la escena",

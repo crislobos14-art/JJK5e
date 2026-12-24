@@ -23,7 +23,9 @@ test("conditions the manual imposes are on the feats", () => {
   assert.ok(statuses("pnmkM59H5o15rIF7").includes("stunned"), "Beguiling Tactics");
   assert.ok(statuses("zxs9MWNjgO0B3bA5").includes("restrained"), "1000 Needles");
   assert.ok(statuses("dbu4srFZYGuADwOI").includes("invisible"), "Cloak of Invisibility");
-  const neuro = statuses("HpNz9JDqjejv7kjA");
+  // Since 3.47 the module gives them from the result of the save, not from an activity.
+  const { neurotoxin } = feat("HpNz9JDqjejv7kjA").flags.jjk5e;
+  const neuro = [...neurotoxin.success, ...neurotoxin.fail, ...neurotoxin.badly].flatMap((id) => feat("HpNz9JDqjejv7kjA").effects.find((e) => e._id === id).statuses);
   for (const s of ["stunned", "paralyzed", "poisoned"]) assert.ok(neuro.includes(s), `Neurotoxin ${s}`);
 });
 

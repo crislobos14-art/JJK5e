@@ -178,8 +178,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "0204d62997",
-   "automationNotes": "The crow dies after the strike and the panel takes it off your count. Whoever fails the save rolls a d6 for the damaged limb. The limb activity repeats that roll by hand.",
+   "rev": "2a5f4db9f9",
+   "automationNotes": "The crow dies after the strike and the panel takes it off your count. Whoever fails the save rolls a d6 for the damaged limb. The limb activity repeats that roll.",
    "trackerUse": {
     "QwWYu4v3lWvMwTb9": {
      "tracker": "crows",

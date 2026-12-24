@@ -187,13 +187,13 @@ test("explicit exemptions, conditional materials and concentration belong to the
 
 test("preUse scales Locate Creature and applies variant requirements on the native copy alone", async () => {
   const { actor, env } = await setup("Harmony","Seance");
-  function launch(name, id) {
+  function launch(name, id, usage = {}) {
     const owned = actor.items.find(x => x.name === name);
     const changes = {};
     const item = { id: owned.id, type: owned.type, flags: owned.flags, actor, name, system:owned.system,
       updateSource: data => Object.assign(changes, data) };
     const act = { ...owned.system.activities[id], id, item, actor };
-    assert.equal(env.Hooks.call("dnd5e.preUseActivity", act, {}, {}, {}), true);
+    assert.equal(env.Hooks.call("dnd5e.preUseActivity", act, usage, {}, {}), true);
     return changes;
   }
   for (const [level, feet] of [[1,1000],[5,1000],[6,5280],[11,26400],[18,158400]]) {
@@ -201,7 +201,8 @@ test("preUse scales Locate Creature and applies variant requirements on the nati
     const changes = launch("Harmony","NJRqobgMxqK7LgVu");
     assert.equal(changes["system.activities.NJRqobgMxqK7LgVu.range.value"],String(feet));
   }
-  assert.equal(launch("Seance","yn7JrUsDc5H8JdGr")["system.materials.consumed"],true);
+  // Since 3.47 Seance opens a window first; the component belongs to the use that follows it.
+  assert.equal(launch("Seance","yn7JrUsDc5H8JdGr",{ jjkSeance: { physical: true } })["system.materials.consumed"],true);
   assert.deepEqual([...launch("Harmony","VPsbZw4pGUGe4iHI")["system.properties"]],["vocal","material"]);
   assert.equal(actor.items.find(i => i.name === "Harmony").system.activities.NJRqobgMxqK7LgVu.range.value,"1000");
   assert.deepEqual(env.errors, []);

@@ -1025,7 +1025,6 @@ export const NOTES_ES = Object.freeze({
   "ceef10bd": "Línea de 120 pies (200 en el nivel 18, 300 en el 20). Tu ficha va al final de la línea, o al último espacio libre antes de él. Después el módulo pregunta cuántas criaturas, objetos o estructuras has atravesado, tira una salvación de Constitución por cada uno y aplica el daño. Con Salida máxima, las criaturas con una puntuación de Constitución menor que tu puntuación de EM fallan automáticamente (con Midi-QOL). La mesa aplica el daño a objetos y estructuras.",
   "926e42c7": "Acción adicional (3 EM): una línea de Light Speed con la mitad de longitud y 9d10 radiante. Tu ficha va a su final. El módulo tira la salvación de cada cosa que atraviesas, por 10 de daño en lugar de 20. No se puede usar con Salida máxima.",
   "f8f462e8": "El módulo cuenta las garras de cada turno (una, dos desde el nivel 6, tres desde el 11) y cobra 1 EM solo por la primera. Las impide mientras el espíritu está manifestado, y cuando has gastado tu acción en algo que no es atacar.",
-  "10a9c812": "El cuervo muere tras el golpe y el panel lo descuenta. Quien falla la salvación tira un d6 para el miembro dañado. La actividad del miembro repite esa tirada a mano.",
   "166efbc9": "En iniciativa 20 la tarjeta pide hasta tres criaturas: sin coste de EM, y el panel descuenta un cuervo por objetivo. Quien falla la salvación tira un d6 para el miembro dañado.",
   "c18b9af2": "Intercambia tu posición y tus puntos de golpe con el clon que marques. Con 0 puntos de golpe, una tarjeta te deja pasar a uno de tus clones. Cada clon puede crear otro con tu EM, dentro de tu límite.",
   "30a4914b": "Automatizado: +4 a FUE, DES y CA, resistencia al daño contundente, perforante y cortante no mágico (inmunidad desde el nivel 18), velocidad de vuelo igual a la de caminar, dos dados más en los golpes sin armas y uno más en sus críticos. La carrera gratuita tiene su actividad: duplica tu velocidad hasta el final de tu turno.",
@@ -1069,6 +1068,8 @@ export const NOTES_ES = Object.freeze({
   "a080493e": "Cuando nadie puede pagar la EM del turno, el recipiente pierde 5 puntos de golpe y 5 de su máximo y la sesión sigue. Un descanso largo devuelve hasta 15 de ese máximo.",
 
   "0e9d2d71": "Al inicio de tu turno, el módulo descarta el dado sin usar, pregunta a qué criatura marcada por 6 segundos eliges y tira el d20. La reacción pone ese dado en el último ataque o salvación de esa criatura: el chat da el nuevo total y el DJ recibe si impacta o si se salva. Si el primer resultado ya se aplicó, deshazlo en su tarjeta.",
+
+  "66b23394": "El cuervo muere tras el golpe y el panel lo descuenta. Quien falla la salvación tira un d6 para el miembro dañado. La actividad del miembro repite esa tirada.",
 });
 /** FNV-1a over UTF-16 code units: a short, stable key for a note text. */
 export function noteKey(text) {

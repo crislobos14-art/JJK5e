@@ -78,9 +78,13 @@ export function connectSeance(d) {
     if (first.overload && (!first.ritual || !first[first.overload] || !token)) return refuse("Seance.OverloadNeeds");
     if (poolValueOf(actor) < 2 * (Number(first.physical) + Number(first.soul)) + (first.overload ? 5 : 0)) return refuse("Seance.Short");
     let features = [], dc = null;
+    // Whoever is not on the scene is described by the creature the user targets, or by the table.
+    const model = token ? null : [...(game.user?.targets ?? [])].map((tk) => docOf(tk).actor).find((x) => x && x !== actor);
     if (first.soul && !token) {
-      dc = await dialog(`<label>${t("Seance.AskDC")} <input type="number" name="dc" min="1" max="40" step="1" value="${Number(actor.getFlag(ID, "seanceDC")) || 13}"></label>`, (form) => Number(form.elements.dc.value));
-      if (!Number.isInteger(dc) || dc < 1) return null;
+      const known = model ? 8 + prof(model) + (Number(model.system.abilities?.cha?.mod) || 0) : actor.getFlag(ID, "seanceDC") ?? "";
+      dc = await dialog(`<label>${t("Seance.AskDC")} <input type="number" name="dc" min="1" max="40" step="1" value="${known}"></label>`, (form) => Number(form.elements.dc.value));
+      if (dc === null || dc === undefined) return null;
+      if (!Number.isInteger(dc) || dc < 1) return refuse("Seance.NoDC");
     }
     if (first.soul && token) {
       const rows = techniquesOf(token.actor).filter((i) => first.overload !== "soul" || !flags(i).domainActivity), room = soulRoom(hasFeatureNamed(actor, "Blessing of the Grateful Dead"), first.overload === "soul");
@@ -91,7 +95,7 @@ export function connectSeance(d) {
         if (features.length > room) return refuse("Seance.TooMany", { n: room });
       }
     }
-    return { dead: token?.actor.uuid ?? null, vessel: vessel.uuid, physical: first.physical, soul: first.soul, overload: first.overload, ritual: first.ritual, features, dc };
+    return { dead: token?.actor.uuid ?? null, vessel: vessel.uuid, physical: first.physical, soul: first.soul, overload: first.overload, ritual: first.ritual, features, dc, hp: Number(model?.system.attributes?.hp?.max) || null };
   }
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
     const actor = actorOf(activity), made = usage?.jjkSeance;
@@ -105,12 +109,12 @@ export function connectSeance(d) {
     if (!vessel || !flags(item).seanceStart || seanceOf(vessel) || (dead && !canBeCalled(actor, dead, made.ritual))) return false;
     const blessed = hasFeatureNamed(actor, "Blessing of the Grateful Dead"), beast = kind(dead) === "beast", source = dead?.toObject().system, name = dead?.name ?? t("Seance.Unknown");
     const changes = made.physical && dead ? [...bodyChanges(source), ...(beast ? beastChanges(source) : [])] : [];
-    const dc = dead ? soulDC({ prof: prof(dead), cha: Number(dead.system.abilities?.cha?.mod) || 0, perfect: hasFeatureNamed(actor, "Perfect Ritual") ? ceMod(actor) : 0 }) : Number(made.dc) || null;
+    const dc = dead ? soulDC({ prof: prof(dead), cha: Number(dead.system.abilities?.cha?.mod) || 0, perfect: hasFeatureNamed(actor, "Perfect Ritual") ? ceMod(actor) : 0 }) : Number(made.dc) > 0 ? Math.max(1, Number(made.dc) - (hasFeatureNamed(actor, "Perfect Ritual") ? Math.max(0, ceMod(actor)) : 0)) : null;
     const [effect] = await vessel.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `Seance: ${name}`, img: item.img, origin: item.uuid, transfer: false, disabled: false, changes: changes.map(([key, mode, value]) => ({ key, mode, value, priority: 20 })),
       flags: { [ID]: { technique: "Seance", seance: { by: actor.uuid, dead: dead?.uuid ?? null, name, physical: !!made.physical, soul: !!made.soul, dc, domain: inOwnDomain(actor), keeps: !!made.soul && blessed } } } })]);
     if (!effect) return false;
     // The save activity and the overload activity of the technique still read these.
-    await actor.update({ [`flags.${ID}.seanceDC`]: dc, [`flags.${ID}.seanceHP`]: Number(dead?.system?.attributes?.hp?.max) || null });
+    await actor.update({ [`flags.${ID}.seanceDC`]: dc, [`flags.${ID}.seanceHP`]: Number(dead?.system?.attributes?.hp?.max ?? made.hp) || null });
     const copy = (i) => { const { _id, ...data } = i.toObject(); return { ...data, flags: { ...(data.flags ?? {}), [ID]: { ...(data.flags?.[ID] ?? {}), seanced: effect.id } } }; };
     const chosen = new Set(made.features ?? []), items = !dead ? [] : [...dead.items].filter((i) => !flags(i).cePool && (made.soul && chosen.has(i.id) && flags(i).technique ? true
       : made.physical && !flags(i).technique && (i.type === "feat" || (i.type === "weapon" && (beast || i.system?.type?.value === "natural")))));

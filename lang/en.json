@@ -3239,6 +3239,7 @@
       "Chosen": "Claw options: {list}."
     },
     "Seance": {
+      "NoDC": "Write the save DC of the dead.",
       "AskDC": "Save DC of the dead",
       "Dead": "The dead",
       "Other": "Another, not on the scene",
