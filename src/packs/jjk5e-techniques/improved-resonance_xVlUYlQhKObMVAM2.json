@@ -139,7 +139,7 @@
    "spellFrom": "feat",
    "automationNotes": "Only vs incapacitated, restrained, stunned, petrified or paralyzed creatures.",
    "automation": "automated",
-   "rev": "ea9e1d4e87"
+   "rev": "68d206fb0e"
   }
  },
  "effects": [
@@ -187,7 +187,9 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Straw Doll Technique"
+     "technique": "Straw Doll Technique",
+     "neuralDisruption": true,
+     "resonanceSeal": true
     }
    },
    "_key": "!items.effects!xVlUYlQhKObMVAM2.ZX9hnyTQ5WNz6ZhX"

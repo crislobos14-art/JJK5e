@@ -24,7 +24,7 @@
    "xJ0az6DjMDaOX5hi": {
     "_id": "xJ0az6DjMDaOX5hi",
     "type": "utility",
-    "name": "Bonus Action: Wing King Improvement",
+    "name": "Bonus Action: your next Rot technique",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,9 +38,15 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "self",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     }
@@ -63,9 +69,17 @@
    "forTechniques": [
     "Rot"
    ],
-   "rev": "3f73b8bbec",
-   "automation": "partial",
-   "automationNotes": "The activity marks the bonus action. Use the lines of blood and the Rot technique from their own features."
+   "rev": "60aed8268d",
+   "automation": "automated",
+   "automationNotes": "While Wing King lasts you have Evasion and make four lines of blood as a free action. Use this bonus action and then a Rot technique that costs an action: it does not spend your action.",
+   "needsEffect": {
+    "names": [
+     "Wing King"
+    ],
+    "activities": [
+     "xJ0az6DjMDaOX5hi"
+    ]
+   }
   }
  },
  "folder": "gN0JGJzsnMHTyd5r",

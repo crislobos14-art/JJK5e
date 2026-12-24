@@ -74,3 +74,43 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Dark of Dawn | Alguien lanza Darkness a 30 pies o menos. | El área desaparece. Una más lejana, no. |
 | Uzumaki | Gasta tres espíritus y elige una acción de uno. | Pagas 3, 4, 5 o 10 EM. La acción queda en tu ficha para un uso. |
 | Desconexión | Con el dominio abierto, el jugador cierra el navegador. El DJ cierra el dominio. | Clones y efectos fuera, sin restos en la escena. |
+
+## Por técnica (3.47.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Ultimate Mechamaru | Como jugador, crea una marioneta y reparte mal los puntos. Después, bien. | Mal: avisa sin cobrar. Bien: ficha con sus PG, rasgos y tamaño. |
+| Puppet Armor | Marca tu marioneta al lado y úsalo. Quita el efecto. | Desaparece del mapa y te da sus puntuaciones y PG temporales. Al quitarlo, vuelve a tu lado. |
+| Meant to be Expendable | Recibe un golpe y pulsa el botón de la tarjeta. | Un clon ocupa tu sitio, recibe el daño y tú te mueves 5 pies. |
+| Unstoppable Legion | Pon un clon al otro lado del enemigo y golpea. | El daño suma tu bonificador de competencia. |
+| Prized Creation | Marca tu cadáver y elige dos puntuaciones y tres mutaciones. | Cambian su ficha y el dado de sus armas. |
+| Moon Dregs | Deja que la destruyan y vuelve a invocarla. | Avisa de los asaltos que faltan. |
+| Claws Modifications | Elige dos opciones y ataca con la garra y con otra arma. | Solo cambia la garra. |
+| Seance, cuerpo | Con un enemigo a 0 PG en la escena, úsalo con información física. | Sus FUE, DES y CON, sus rasgos y PG temporales. Tu técnica queda bloqueada. |
+| Seance, alma | Úsalo con el alma y empieza tu turno. Falla la salvación. | 1 EM menos, salvación de CAR y "Poseído por…". |
+| Seance, final | Quita el efecto o quédate sin EM. | Todo lo prestado se va de la ficha. |
+| Crippling Neurotoxin | Paga la mejora y tira Noxious Poison con éxito, con fallo y con fallo por 5. | 1 minuto; aturdido y 8 horas; paralizado y 24 horas. No queda el veneno normal. |
+| Blackened Blood | Haz fallar por 5 la CON de Blood Spit cuatro veces. | Un nivel por fallo, hasta 3. |
+| Armored Missile Fist | Actívalo, equipa un arma y guárdala. | La CA baja y vuelve. El golpe sin armas hace d8 necróticos. |
+| Greater Foresight | Un enemigo con tu Foresight te ataca y te tiene como objetivo. | Tira tres d20 y cuenta el menor. |
+| Omniscient Reader's Viewpoint | Marca una criatura con 6 segundos y empieza tu turno. Tras su ataque, usa la reacción. | Un d20 guardado por turno. El chat da el total nuevo. |
+| Dense Antigravity Shield | Levanta Antigravity Shield y después esta dote. | Reducción fija a todo el daño hasta tu próximo turno. |
+
+## Por técnica (3.48.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Cursed Centipede | Con el sudario puesto, recibe un golpe y pulsa la tarjeta. Quita el sudario y sácalo como ficha. | Recuperas los PG y él los pierde. La ficha sale con los PG que le quedaban. |
+| Hands of Love | Crea las manos, arrastra una lejos y después muévete tú. | La mano no pasa del límite. Las dos te siguen. |
+| Hands of Love, agarre | Agarra, derriba y empuja con una mano. | Una ventana pregunta qué haces. Tiran los dos y se aplica el resultado. |
+| Slicing and Severing | Usa Dismantle como reacción. Después, Cleave con 10 EM. | Se abre Dismantle. Al tirar el daño de Cleave, pregunta la extremidad. |
+| Cleave | Haz fallar la CON a una criatura con resistencia a cortante y repite Cleave. | La segunda vez recibe el daño entero. |
+| Fire of the Heart | Abre el dominio y ataca con un arma. Ciérralo. | Ignition al máximo mientras dura. Después, nada encendido. |
+| Technique Ignition | Deja pasar el minuto y descansa o recupera EM en ese turno. | La EM no sube hasta el final del próximo turno. |
+| Close Combat Specialist | Acierta con la garra, agarra y espera a su turno. Aléjalo. | Recibe el daño de la garra. Al alejarse, se suelta. |
+| Beguiling Tactics | Intercambia a un enemigo y usa la palmada falsa. | Su próximo ataque se pierde. |
+| Maximum: Best Friend | Elige a un aliado y flanquead a un enemigo. Intercámbialo. | Los dos sumáis competencia. El intercambio es gratis. |
+| Trait Mastery | Aplica fuego, relámpago y fuerza. | +2 de fuego, sin reacciones, 10 pies de empuje. |
+| Piercing Burst | Paga Piercing Schrift y dispara a través de una fila. | Quien queda en la línea recibe el mismo daño si la tirada le da. |
+| Cursed Imbuement | Saca un 1 natural con tu modificador de EM. | Prueba automática. Si falla, el arma queda rota y sin equipar. |
+| Improved Resonance | Sella a una criatura y que use un rasgo con EM. | Salvación de Carisma con desventaja antes de actuar. |

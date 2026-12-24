@@ -1,4 +1,56 @@
 # Changelog
+## 3.48.0 - Grapples that are rolled, a centipede that shares the damage and 23 traits that act by themselves
+
+**Techniques**
+- **Cursed Centipede** keeps its hit points between shroud and token. When one of you takes damage, a card lets the other take it.
+- **Hands of Love**: the hands stay within reach and follow you. Grapples and shoves are rolled.
+- **Slicing and Severing**: Dismantle as a bonus action or a reaction opens the attack. Cleave with 10 CE asks for a limb.
+- **Fire of the Heart** lights your best Ignition while the domain is open. **Maximum: Conflagration** asks for a melee weapon.
+- **Boosted System** stuns whoever fails Disorienting Gravity. **Technique Ignition** holds back the CE recovery of its aftermath.
+
+**Contests**
+- Grapple, knock prone and push are rolled by both sides: **Close Combat Specialist**, **Tavern Brawler**, **Black Belt**, **Vermin Techniques** and the Love Hands.
+- The claw hurts whoever it holds at the start of each turn.
+- **Beguiling Tactics**: the fake clap wastes the next attack.
+
+**Feats**
+- **Maximum: Best Friend**, **Piercing Burst**, **GG True Warstaff**, **Wing King Improvement**, **Reinforced Vermin**, **Ley Line Extension**, **Prime Time** and **Last Nail in the Coffin** apply their rules.
+- **Cursed Energy Trait Mastery**: fire, force, lightning and the three physical riders work, with their cap.
+- **Cursed Imbuement** rolls the check of a natural 1. **Malevolent Cursed Energy** gives its day of immunity.
+
+**Windows**
+- The windows of Seance, puppets, claws, corpse mutations, contests, imbued objects and limbs share one Sealed Ink design. A line says what the choice costs or what is missing.
+- Contest cards show both totals. The centipede card shows the HP of both before and after, and works once.
+
+**Fixed**
+- **Cleave** did not ignore the resistances of a creature that had failed its save.
+- **Improved Resonance**: the seal now asks for the Charisma save before each feature that costs CE.
+
+## 3.47.0 - Puppets, clones, claws, seances and 35 traits that act by themselves
+
+**Summons and bodies**
+- **Puppet Manipulation**: the module asks how you split the points and which traits the puppet has, and builds its sheet. **Puppet Armor** puts it on you and gives it back.
+- **Clone**: **Four is a Party**, **Meant to be Expendable** and **Unstoppable Legion** move, create and flank by themselves.
+- **Cursed Corpse Creation**: mutations are applied to the corpse. **Maximum: Prized Creation** and **Mutate Specialist** too.
+- Orochi's fangs and both jellyfish count the time before you can summon them again.
+
+**Seance**
+- A window asks who is dead, who receives it, and whether it brings body, soul or both. It copies scores, proficiencies and features, and removes them at the end.
+- Each turn it takes 1 CE and rolls the save against the soul. **Cling to Life**, **Perfect Ritual**, **Bestial Seance** and the overload of **Black Seance** count.
+
+**Damage and saves**
+- **Dark Claw**: you choose your claw options once, and they act on the claws only.
+- **Crippling Neurotoxin** and **Blackened Blood** follow the result of the save.
+- **Innate Luck**, **Gravity**, **Offensive Shunt**, **Fog of Exorcism**, **Rock Burst**, **Dense Antigravity Shield**, **Shatter**, **Panacea**, **Kamikaze**, **Bird Strike**, **Black Mahakala**, **Insectoid Armor**, **Gourmand** and **Sancrosanct** apply their own rules. A damaged limb is rolled and announced; the GM applies the loss.
+- **Armored Missile Fist**: +2 AC only with bare hands, and your unarmed strikes become Missile Fists.
+
+**G Warstaff**
+- **Greater Foresight** also gives the enemy its third die.
+- **Omniscient Reader's Viewpoint** rolls and keeps your d20 each turn, and puts it in the last roll of the creature.
+
+**Fixed**
+- With Midi-QOL, a save without a number no longer counts as failed by 5 or more.
+
 ## 3.46.0 - Ten Shadows, Vengeful Spirit, Limitless, Dark and Light and Uzumaki
 
 **Fixed**

@@ -39,23 +39,21 @@
     },
     "range": {
      "value": "5",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
-      "type": "self",
-      "count": "",
-      "choice": false
-     }
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
     },
-    "effects": [
-     {
-      "_id": "puppetArmorEff01"
-     }
-    ]
+    "effects": []
    }
   },
   "prerequisites": {
@@ -75,37 +73,14 @@
    "forTechniques": [
     "Puppet Manipulation"
    ],
-   "rev": "e230ec4b75",
-   "automationNotes": "The activity applies +2 AC while worn. Add the puppet's HP as temporary HP and its traits/physical scores by hand; remove the effect when you take it off.",
-   "automation": "partial"
+   "rev": "9fe633c8ba",
+   "automationNotes": "Target one of your puppets within 5 ft. You take its Strength, Dexterity, Constitution and traits, +2 AC, and its hit points as temporary hit points. While you wear it, it leaves the map. End the effect to take it off: it comes back with the hit points that are left.",
+   "automation": "automated",
+   "puppetArmor": "weu7XX5L5A1Fh0qY"
   }
  },
  "folder": "tHLyqviVXptUEOWk",
  "sort": 100,
  "_key": "!items!iYhKMrlnDLL145nM",
- "effects": [
-  {
-   "_id": "puppetArmorEff01",
-   "name": "Puppet Armor",
-   "img": "modules/jjk5e/icons/techniques/puppet-manipulation.svg",
-   "type": "base",
-   "transfer": false,
-   "disabled": false,
-   "statuses": [],
-   "description": "<p>Wearing a puppet: +2 AC. Its HP become your temporary hit points and you use its traits and physical scores (set them on the sheet).</p>",
-   "changes": [
-    {
-     "key": "system.attributes.ac.bonus",
-     "mode": 2,
-     "value": "+2",
-     "priority": 20
-    }
-   ],
-   "duration": {},
-   "flags": {
-    "jjk5e": {}
-   },
-   "_key": "!items.effects!iYhKMrlnDLL145nM.puppetArmorEff01"
-  }
- ]
+ "effects": []
 }

@@ -21,51 +21,39 @@
   },
   "requirements": "Must have Three is a Crowd",
   "activities": {
-   "JT0YIl3UDHgR51KB": {
-    "_id": "JT0YIl3UDHgR51KB",
-    "type": "damage",
-    "name": "Flanking with a Clone: extra damage",
+   "LegionBonusClone": {
+    "_id": "LegionBonusClone",
+    "type": "utility",
+    "name": "Create clones as a bonus action (4 CE each)",
     "sort": 0,
+    "img": null,
     "activation": {
-     "type": "special",
-     "value": null,
+     "type": "bonus",
+     "value": 1,
      "condition": "",
      "override": true
     },
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": false
-     }
+      "allowed": true,
+      "max": "@prof"
+     },
+     "spellSlot": false
     },
-    "range": {
-     "units": "spec",
+    "duration": {
+     "units": "inst",
      "override": true
     },
-    "target": {},
-    "duration": {
-     "units": "inst"
+    "range": {
+     "units": "self",
+     "override": true
     },
-    "damage": {
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "bludgeoning",
-        "piercing",
-        "slashing"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "@prof"
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
@@ -86,9 +74,18 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "9977fde604",
-   "automation": "partial",
-   "automationNotes": "The extra damage has its activity. The clones as a bonus action, their cost and the shorter wait are resolved at the table."
+   "rev": "de294a8a94",
+   "automation": "automated",
+   "automationNotes": "A melee attack against a creature that you flank with one of your clones deals your proficiency bonus more. Your clones can also be created as a bonus action for 4 CE each. A clone that dies lowers your limit for 1 round, not for 1 minute.",
+   "ceCosts": {
+    "LegionBonusClone": 4
+   },
+   "ceSteps": {
+    "LegionBonusClone": 4
+   },
+   "cloneSpawn": {
+    "LegionBonusClone": "many"
+   }
   }
  },
  "folder": "PMUUoKMzebFsTMdN",

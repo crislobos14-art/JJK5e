@@ -278,5 +278,13 @@
  "QfTzlTBdhfB0MOQC.DelayedAsAction1.save.dex": {
   "where": "Delayed Purple | Action: Delayed Purple (100 ft, maximum damage)",
   "reason": "Es un Hollow Purple: su salvación es la de Maximum: Hollow Purple, Destreza."
+ },
+ "YZO1Mc6Heolig1sg.LegionBonusClone.ce": {
+  "where": "Unstoppable Legion | Create clones as a bonus action (4 CE each)",
+  "reason": "El clon cuesta 3 EM y como acción adicional cuesta 1 más."
+ },
+ "77BiPkIICiOOUXS1.QuickPoseFree001.ce": {
+  "where": "Quick Pose | Golden Hour as a free action (1 CE)",
+  "reason": "Es Golden Hour con otra acción: cuesta lo mismo, 1 EM."
  }
 }

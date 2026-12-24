@@ -37,9 +37,9 @@
    "forTechniques": [
     "Seance"
    ],
-   "automationNotes": "Advantage on concentration saves (meant for Seance). Ritual time and DC reduction are applied by hand.",
+   "automationNotes": "Advantage on concentration saves (meant for Seance). The DC of the dead goes down by your CE modifier. The table counts the 3 rounds of the ritual.",
    "automation": "partial",
-   "rev": "95cc9b62b4"
+   "rev": "63c6b6778a"
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

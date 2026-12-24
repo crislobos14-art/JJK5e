@@ -24,7 +24,7 @@
    "43Ojh7ndxiT7qinl": {
     "_id": "43Ojh7ndxiT7qinl",
     "type": "utility",
-    "name": "Bonus Action: Tavern Brawler",
+    "name": "Bonus Action: grapple",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -38,12 +38,22 @@
      }
     },
     "range": {
-     "units": "self"
+     "value": "5",
+     "units": "ft",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": []
    }
   },
   "advancement": {
@@ -73,12 +83,73 @@
  },
  "flags": {
   "jjk5e": {
-   "rev": "490b1717ea",
-   "automation": "partial",
-   "automationNotes": "The activity marks the bonus action. Make the attempt with Grapple."
+   "rev": "7b52c36a26",
+   "automation": "automated",
+   "automationNotes": "You are proficient with improvised weapons. After a hit with an unarmed strike or an improvised weapon, use the bonus action: the module rolls your Athletics against its best of Athletics and Acrobatics, and applies the grapple.",
+   "contest": {
+    "43Ojh7ndxiT7qinl": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "xtkmsrcFDxD8snW8",
+     "reach": 5
+    }
+   }
   }
  },
  "folder": "cxPIGjcxqJdZTMQ5",
  "sort": 2200,
- "_key": "!items!BCC62VwGryD8L5jX"
+ "_key": "!items!BCC62VwGryD8L5jX",
+ "effects": [
+  {
+   "_id": "xtkmsrcFDxD8snW8",
+   "name": "Grappled (Tavern Brawler)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "condition": "grappled"
+    }
+   },
+   "_key": "!items.effects!BCC62VwGryD8L5jX.xtkmsrcFDxD8snW8"
+  },
+  {
+   "_id": "HuEehVatw3WNuAK5",
+   "name": "Tavern Brawler (improvised weapons)",
+   "img": "modules/jjk5e/icons/feat.svg",
+   "type": "base",
+   "transfer": true,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.dnd5e.tavernBrawlerFeat",
+     "mode": 5,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!BCC62VwGryD8L5jX.HuEehVatw3WNuAK5"
+  }
+ ]
 }

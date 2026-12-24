@@ -1,4 +1,5 @@
 // Cursed Technique Overhaul — Dark Claw (V.6 "Claw", "Claws Modifications", "Ultimate Claws").
+import { clawStrike } from "../scripts/jjk5e-damage-rules.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,12 +22,9 @@ test("Claw strike needs the claw formed", async () => {
 });
 
 test("Brutal Claws adds one die of the claw's current size", () => {
-  const die = (lvl) => {
-    const v = byId("QHFUIT3ubv4jRSHX").effects.find((e) => e.name === "Brutal Claws").changes[0].value.replace(/^\+ 1d/, "");
-    const L = lvl;
-    return Function("floor", "min", `return ${v.replaceAll("@details.level", String(L))}`)(Math.floor, Math.min);
-  };
-  assert.deepEqual([1, 3, 6, 11, 18].map(die), [6, 8, 10, 12, 8]);
+  // Since 3.47 the die goes to the claws in the damage roll; the old effect counted for every melee weapon.
+  assert.ok(!byId("QHFUIT3ubv4jRSHX").effects.some((e) => e.name === "Brutal Claws"));
+  assert.deepEqual([1, 3, 6, 11, 18].map((level) => clawStrike({ options: { brutal: 1 } }, level, 4).parts), [["1d6"], ["1d8"], ["1d10"], ["1d12"], ["1d8"]]);
 });
 
 test("Absorbing Claws heals the rolled necrotic total, never above max", async () => {

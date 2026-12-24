@@ -137,9 +137,9 @@
    "ceSteps": {
     "7d2VFbEUkGc1ICIn": 1
    },
-   "automationNotes": "Choose how many Fangs to summon: 1 CE each, up to 8 out. Hit points 10 (20 from 11th level) + twice your proficiency bonus; Fang Versatility is applied by the module. Command all as a bonus action. They vanish if you fall unconscious; a destroyed Fang returns after 1 minute.",
-   "automation": "partial",
-   "rev": "dea15e5301",
+   "automationNotes": "Choose how many Fangs to summon: 1 CE each, up to 8 out. Hit points 10 (20 from 11th level) + twice your proficiency bonus; Fang Versatility is applied by the module. Command all as a bonus action. They vanish if you fall unconscious, and a destroyed one keeps its place for 1 minute.",
+   "automation": "automated",
+   "rev": "49fe4822f4",
    "summons": {
     "7d2VFbEUkGc1ICIn": {
      "name": "Fang of Orochi"
@@ -149,6 +149,11 @@
     "7d2VFbEUkGc1ICIn": {
      "limit": 8
     }
+   },
+   "summonWait": {
+    "seconds": 60,
+    "each": true,
+    "unconscious": true
    }
   }
  },

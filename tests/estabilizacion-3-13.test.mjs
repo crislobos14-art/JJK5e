@@ -19,11 +19,20 @@ test("3.13 · ningún rasgo «automated» deja una parte a mano en su nota", () 
 });
 
 test("3.13 · los rasgos reclasificados son parciales y conservan su nota traducida", () => {
-  for (const name of ["Claws Modifications", "Ultimate Claws", "Flower Field",
+  for (const name of ["Flower Field",
     "Master of Receipts", "Focus", "Enhanced Creativity"]) {
     const flags = all.find(d => d.name === name).flags.jjk5e;
     assert.equal(flags.automation, "partial", name);
     assert.notEqual(automationNote(flags.automationNotes, "es"), flags.automationNotes, `${name}: traducción`);
+  }
+});
+
+test("3.47 · las garras de Dark Claw se eligen en una ventana: ya no son parciales y conservan su nota traducida", () => {
+  for (const name of ["Claws Modifications", "Ultimate Claws"]) {
+    const { flags, system } = all.find(d => d.name === name);
+    assert.ok(system.activities[flags.jjk5e.clawChoice], name);
+    assert.equal(flags.jjk5e.automation, "automated", name);
+    assert.notEqual(automationNote(flags.jjk5e.automationNotes, "es"), flags.jjk5e.automationNotes, `${name}: traducción`);
   }
 });
 

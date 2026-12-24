@@ -701,3 +701,27 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Light Speed: si el final de la línea está ocupado o fuera de la escena, la ficha para en el último espacio libre anterior. Es una decisión de colocación, no una regla.
 - Dark of Dawn acaba con áreas del conjuro Darkness o marcadas con `magicDarkness`. No adivina otras oscuridades.
 - Un reembolso devuelve solo lo que el módulo cobró, con descuentos y con EM a mano.
+
+## 3.47.0 · Puppets, clones, claws, seances and 35 traits that act by themselves
+- Módulos nuevos: `jjk5e-minions`, `jjk5e-damage-rules`, `jjk5e-seance` y `jjk5e-outcomes`. Las invocaciones siguen en `jjk5e-summon-engine`.
+- Flanquear: el clon y tú en lados o esquinas opuestas del objetivo. El manual no lo define; es la regla de dnd5e.
+- Dense Antigravity Shield tira la reducción una vez, al levantar el escudo.
+- Shatter y las demás tiradas de extremidad anuncian la extremidad. El DJ aplica la pérdida.
+- Seance: los rasgos del muerto entran como copias marcadas con el efecto y se van con él. El módulo pide la CD solo si el muerto no está en la escena.
+- Seance: con Cling to Life, el máximo de PG vuelve de 15 en 15 por descanso largo, aunque dnd5e lo devuelva entero.
+- Blackened Blood: el tope de 3 cuenta los niveles que la criatura aún conserva. Si se recupera, puede volver a sumar.
+- Crippling Neurotoxin sustituye al veneno normal. Un éxito o fallo automático sin número no tiene margen.
+- Unstoppable Legion pierde su actividad de daño por flanqueo: ahora se suma sola. Cambió la prueba `emulator-3-25-3`.
+- Fuera por ambiguas o narrativas: Antithesis, Inverted Field, Extreme Opposites, el multiplicador de Overclock y los cambios de cuerpo.
+
+## 3.48.0 · Grapples that are rolled, a centipede that shares the damage and 23 traits that act by themselves
+- Módulos nuevos: `jjk5e-contests`, `jjk5e-mastery`, `jjk5e-centipede` y `jjk5e-finishers`.
+- Agarrar y empujar: el manual habla de pruebas de agarre y usa las reglas de dnd5e. Atletismo contra Atletismo o Acrobacias, un tamaño mayor como máximo, y el empate deja todo igual.
+- Cursed Centipede: 10 + 3 × nivel PG también como sudario. Los guarda al cambiar de forma y los olvida al morir o tras un descanso largo.
+- Fire of the Heart no recupera la Ignition anterior al cerrar: Technique Burnout apaga todas las formas activas.
+- Riders elementales: ignorar resistencia vale para el daño de quien los puso, no para el de todos. El manual no lo aclara.
+- Cursed Imbuement: solo pide la prueba si el ataque usó el modificador de EM. Con Curse Enhanced Body, los golpes sin armas no la piden.
+- Piercing Burst solo cuenta enemigos: "you can also target" deja elegir, y nadie elige a un aliado.
+- Malevolent Cursed Energy: la inmunidad se mide con el reloj del mundo.
+- Body Clone pasa a automático sin código nuevo: se revisó su texto y todo estaba ya aplicado.
+- Ventanas de elección: las nuevas se abren con `askInk` (`scripts/jjk5e-ink-forms.mjs`). Muestran coste o lo que falta antes de pagar, y el botón principal espera mientras algo falte. La ventana de agarre enseña solo el bonificador propio; el del rival es cosa del DJ. `jjk-ink-table` ya era la clase de las tablas del manual: no reutilizarla.

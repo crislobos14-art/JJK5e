@@ -24,7 +24,7 @@
    "vAxZSiVj1XXHJslT": {
     "_id": "vAxZSiVj1XXHJslT",
     "type": "utility",
-    "name": "Bonus Action: Close Combat Specialist",
+    "name": "Bonus Action: grapple with the claw",
     "sort": 0,
     "activation": {
      "type": "bonus",
@@ -39,17 +39,21 @@
     },
     "range": {
      "value": "5",
-     "units": "ft"
+     "units": "ft",
+     "override": true
     },
     "target": {
      "affects": {
       "type": "creature",
-      "count": "1"
-     }
+      "count": "1",
+      "choice": true
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
-    }
+    },
+    "effects": []
    }
   },
   "prerequisites": {
@@ -69,12 +73,53 @@
    "forTechniques": [
     "Dark Claw"
    ],
-   "rev": "5854ad378d",
-   "automation": "partial",
-   "automationNotes": "The activity marks the action and its cost. Resolve the grapple with Grapple and the damage of each turn by hand."
+   "rev": "282906edde",
+   "automation": "automated",
+   "automationNotes": "Use it after a claw hit, with the creature targeted. The module rolls your Athletics against its best of Athletics and Acrobatics. While you hold it, it takes the damage of your claw at the start of its turns. The grapple ends if you cannot act or it is more than 5 ft away. To let go, delete the effect.",
+   "contest": {
+    "vAxZSiVj1XXHJslT": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "ivh8cLD9fUTvU8UQ",
+     "reach": 5
+    }
+   }
   }
  },
  "folder": "zt8ujvT8aBbmfDqZ",
  "sort": 100,
- "_key": "!items!ugc1umUHeeqEx4pQ"
+ "_key": "!items!ugc1umUHeeqEx4pQ",
+ "effects": [
+  {
+   "_id": "ivh8cLD9fUTvU8UQ",
+   "name": "Grappled (Dark Claw)",
+   "img": "modules/jjk5e/icons/techniques/dark-claw.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "condition": "grappled",
+     "clawHold": {
+      "technique": "Dark Claw",
+      "item": "Claw",
+      "activity": "j3TBu97mUuGqUgA6"
+     }
+    }
+   },
+   "_key": "!items.effects!ugc1umUHeeqEx4pQ.ivh8cLD9fUTvU8UQ"
+  }
+ ]
 }

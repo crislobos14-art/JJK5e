@@ -147,7 +147,7 @@ export function connectTableRules(d) {
 
   /* ---- rerolls: each creature keeps its last rolls while someone in the world can repeat them ---- */
   const REROLL = { pZKg6UrTUuDaEMX6: "self", V1XYlDRPVyUKryna: "other", lzbo6ZrJFbpS0kof: "self", GyzMO0Gq5npdBKci: "any" }, ENHANCED = "lzbo6ZrJFbpS0kof", WITH_ADVANTAGE = "ueJph2JGyPKrbpjB";
-  const canReroll = (actor) => !!actor?.items?.some?.((i) => ["Reversion", "Caesura"].includes(baseName(i)) && i.flags?.[ID]?.technique);
+  const canReroll = (actor) => !!actor?.items?.some?.((i) => (["Reversion", "Caesura", "Miraculous Outcome"].includes(baseName(i)) && i.flags?.[ID]?.technique) || i.flags?.[ID]?.omniscient);
   const sceneActors = () => new Set([...(canvas?.scene?.tokens ?? [])].map((tk) => tk.actor).filter(Boolean));
   const roundKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}` : `t:${Math.floor((Number(game.time?.worldTime) || 0) / 6)}`);
   function remember(actor, type, rolls, extra = {}) {

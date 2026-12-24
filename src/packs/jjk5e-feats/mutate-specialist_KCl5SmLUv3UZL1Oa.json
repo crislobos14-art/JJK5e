@@ -121,9 +121,10 @@
    "forTechniques": [
     "Cursed Corpse Creation"
    ],
-   "rev": "0e364d598b",
-   "automationNotes": "Use this roll instead of the one in Cursed Corpse Mutation. On 20 roll one mutation, and one more per number above 20. Repeated ones are rolled again.",
-   "automation": "partial"
+   "rev": "1ee9c4fc89",
+   "automationNotes": "Use this roll instead of the one in Cursed Corpse Mutation: on a 20 roll the table once, and once more per number above 20, with the corpse targeted. Each mutation is applied to it. Repeated ones are rolled again.",
+   "automation": "automated",
+   "mutate": "TWckCNhR85bF9dtQ"
   }
  },
  "folder": "XXj1CTcWWYDx5bTY",

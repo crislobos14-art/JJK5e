@@ -111,9 +111,9 @@
      ]
     ]
    },
-   "automationNotes": "Summons Sun Dregs with the stat block of Moon Dregs. Not alongside Moon Dregs before 18th level. Two attacks at 6th. Destroyed: 2 minutes before resummoning.",
-   "automation": "partial",
-   "rev": "972c7f6b94",
+   "automationNotes": "Summons Sun Dregs with the stat block of Moon Dregs. The module refuses it while Moon Dregs is out before 18th level. Two attacks at 6th. Once destroyed, it cannot be summoned for 2 minutes.",
+   "automation": "automated",
+   "rev": "1525ec3186",
    "summons": {
     "atOXd8RilzAdWkxZ": {
      "name": "Sun Dregs",
@@ -124,6 +124,15 @@
     "atOXd8RilzAdWkxZ": {
      "limit": 1
     }
+   },
+   "summonWait": {
+    "seconds": 120
+   },
+   "summonNotWith": {
+    "names": [
+     "Lunar Jellyfish"
+    ],
+    "until": 18
    }
   }
  },

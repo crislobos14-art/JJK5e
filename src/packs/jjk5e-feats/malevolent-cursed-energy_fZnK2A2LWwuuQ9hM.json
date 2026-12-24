@@ -89,15 +89,20 @@
    "prereq": {
     "ceScore": 20
    },
-   "rev": "1519829b1f",
+   "rev": "89f8921085",
    "chooseEffects": {
     "Qow7wShO8KXFuFPm": {}
    },
-   "automation": "partial",
-   "automationNotes": "Choose the detriment on use. The advantage or disadvantage by level or CR, the disadvantage on saves against you and the repeated save at the end of its turns are automatic. The GM applies the 24-hour immunity.",
+   "automation": "automated",
+   "automationNotes": "Choose the detriment on use. The advantage or disadvantage by level or CR, the disadvantage on saves against you and the repeated save at the end of its turns are automatic. Whoever passes the save is immune for 24 hours of world time.",
    "saveByLevel": {
     "Qow7wShO8KXFuFPm": {
      "below": 3
+    }
+   },
+   "onSuccess": {
+    "Qow7wShO8KXFuFPm": {
+     "immune": 86400
     }
    }
   }

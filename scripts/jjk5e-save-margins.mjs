@@ -84,7 +84,8 @@ export function connectSaveMargins(d) {
       const extra = rolls.reduce((n, roll) => n + highest(roll) - (Number(roll.total) || 0), 0);
       for (const row of workflow.saveDisplayData ?? []) {
         const token = docOf(row?.target ?? row?.token);
-        const total = Number(row?.rollTotal ?? row?.total);
+        // A row with no total yet is an empty text, and Number("") would be 0.
+        const text = String(row?.rollTotal ?? row?.total ?? "").trim(), total = text ? Number(text) : NaN;
         if (!token?.uuid || !Number.isFinite(total) || !failed.has(token.uuid)) continue;
         const targetUuid = token.actor?.uuid;
         if (targetUuid) viaTech("marginOutcome", { actorUuid: activity.item.actor.uuid, activityUuid: activity.uuid, targetUuid, total, extra,

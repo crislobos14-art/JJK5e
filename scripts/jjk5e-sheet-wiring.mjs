@@ -116,6 +116,8 @@ export function connectSheetRules(d) {
       if (picked !== "manual" && !option) return null;
       const choice = option ? { key: option.key, group: option.group, name: option.name, changes: option.changes ?? null, memory: option.memory ?? null,
         from: past ? option.from : source, source: past ? option.source : sourceUuid, data: past ? option.data ?? null : option.item ? donor.items.get(option.item)?.toObject() ?? null : null } : { manual: true, from: source, source: sourceUuid };
+      // Gourmand: half the hit points of the creature it came from.
+      choice.hp = past ? option?.hp ?? null : Number(donor?.system?.attributes?.hp?.max) || null;
       return await activity.use({ ...usage, jjkDevour: choice }, { configure: false }, message ?? {});
     } finally { DEVOUR_PENDING.delete(actor.uuid); }
   }
@@ -130,9 +132,13 @@ export function connectSheetRules(d) {
     }
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: `${name} (${choice.from})`, img: item.img, origin: item.uuid, duration: { rounds }, changes: (choice.changes ?? []).map((c) => ({ ...c, priority: 20 })),
       flags: { [MODULE_ID]: { technique: "Voracity", devoured: { key: choice.key ?? "manual", source: choice.source, from: choice.from, memory } } } })]);
+    if (choice.memory && choice.hp && hasFeatureNamed(actor, "Gourmand")) {
+      const hp = actor.system.attributes.hp, temp = Math.min(Math.floor(choice.hp / 2), Math.floor((Number(hp.effectiveMax ?? hp.max) || 0) / 2));
+      if (temp > (Number(hp.temp) || 0)) { await actor.update({ "system.attributes.hp.temp": temp }); await chat(actor, `<p>${t("Rule.Gourmand", { n: temp })}</p>`); }
+    }
     if (choice.manual || choice.memory) return;
     const past = (actor.getFlag(MODULE_ID, "devourMemory") ?? []).filter((m) => !(m.source === choice.source && m.name === choice.name));
-    await actor.setFlag(MODULE_ID, "devourMemory", [...past, { memory, group: choice.group, name: choice.name, from: choice.from, source: choice.source, changes: choice.changes, data: choice.data }].slice(-30));
+    await actor.setFlag(MODULE_ID, "devourMemory", [...past, { memory, group: choice.group, name: choice.name, from: choice.from, source: choice.source, changes: choice.changes, data: choice.data, hp: choice.hp ?? null }].slice(-30));
   }
   onHook("deleteActiveEffect", async (effect, _options, userId) => {
     const memory = effect?.flags?.[MODULE_ID]?.devoured?.memory, actor = effect?.parent;
@@ -161,7 +167,7 @@ export function connectSheetRules(d) {
     const item = activity?.item, actor = activity?.actor ?? item?.actor, steps = 1 + (Number(usage?.scaling) || 0);
     if (!item?.flags?.[MODULE_ID]?.technique || !actor?.isOwner) return;
     if (activity.id === TOOL_IMBUE) await imbueTool(actor, item, steps);
-    else if (activity.id === SEANCE_START) await askSeanceDC(actor, item);
+    else if (activity.id === SEANCE_START && !usage?.jjkSeance) await askSeanceDC(actor, item);
     else if (activity.id === SWARM_MERGE) await mergeSwarms(actor);
     else if (usage?.jjkDevour) await applyDevoured(actor, activity, usage.jjkDevour);
     else if (item.flags[MODULE_ID].fateExtend === activity.id) await actor.setFlag(MODULE_ID, "fateExtra", steps);
@@ -194,7 +200,9 @@ export function connectSheetRules(d) {
     if (!flags.ignited || !(effect.duration?.expired === true || ignitionRanOut(flags.ignited, now))) return;
     const caster = originActor(effect), loss = Math.max(0, caster ? ceMod(caster) : 0);
     await actor.createEmbeddedDocuments("ActiveEffect", [fxData({ name: "Extinguished", img: effect.img, origin: effect.origin, duration: { rounds: 10 }, description: `<p>${t("Tech.IgnitionAfter")}</p>`,
-      flags: { [MODULE_ID]: { technique: "Technique Extermination", noCE: true } } })]);
+      flags: { [MODULE_ID]: { technique: "Technique Extermination", noCE: true } } }),
+    // «They cannot regain cursed energy until the end of their next turn.»
+    fxData({ name: t("Finish.NoRegainName"), img: effect.img, origin: effect.origin, duration: { rounds: 1 }, flags: { dae: { specialDuration: ["turnEnd"] }, [MODULE_ID]: { technique: "Technique Extermination", noRegain: true } } })]);
     if (loss) { await actor.setFlag(MODULE_ID, "ceMaxLoss", Math.max(loss, Number(actor.getFlag(MODULE_ID, "ceMaxLoss")) || 0)); await applyScaling(actor); }
   });
   onHook("dnd5e.restCompleted", async (actor, result) => {

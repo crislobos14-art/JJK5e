@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Love Rendezvous",
    "level": 6,
-   "automationNotes": "Collision damage ignores bludgeoning resistance; force at 11th; ignores force resistance at 18th (change the collision damage type).",
-   "automation": "partial",
-   "rev": "e0c0e075b9"
+   "automationNotes": "The star collision ignores resistance to bludgeoning. From 11th level it deals force damage, and from 18th it ignores resistance to force.",
+   "automation": "automated",
+   "rev": "e986c0ba65"
   }
  },
  "folder": "wSkJnhi22IbLpEbi",

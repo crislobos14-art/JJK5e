@@ -37,9 +37,9 @@
    "forTechniques": [
     "Seance"
    ],
-   "rev": "1fa40f8b2f",
-   "automationNotes": "Seance on yourself can channel a Beast of CR up to your proficiency bonus while wearing its costume.",
-   "automation": "manual"
+   "rev": "867a0a7a40",
+   "automationNotes": "Seance also offers dead beasts of a CR up to your proficiency bonus, for you and for the body alone: you gain its speeds, senses, features and attacks. The table keeps the costume, its price and the damage it takes.",
+   "automation": "partial"
   }
  },
  "folder": "Bzl0QdjoRI5R4DB5",

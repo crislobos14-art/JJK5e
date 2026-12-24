@@ -37,9 +37,9 @@
    "forTechniques": [
     "G Warstaff"
    ],
-   "rev": "220fe0c83b",
-   "automationNotes": "The advantage of Foresight on your attacks rolls 3d20. The third die of an enemy's disadvantage is rolled by hand.",
-   "automation": "partial"
+   "rev": "597c690e10",
+   "automationNotes": "With the advantage of your Foresight you roll 3d20 and keep the highest. An enemy with disadvantage against you because of it rolls 3d20 and keeps the lowest: it must have you targeted.",
+   "automation": "automated"
   }
  },
  "folder": "hKb2rJntQlJugE10",

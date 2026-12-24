@@ -112,7 +112,9 @@
    "technique": "Cursed Corpse Creation",
    "level": 6,
    "automation": "automated",
-   "rev": "c47f2f34dc"
+   "rev": "a3f897b9b3",
+   "mutate": "XDwuXEYeUCgxpv0x",
+   "automationNotes": "Roll the d20, and on a 20 roll the d12 table with the corpse targeted: the mutation is applied to it, and the module asks what it leaves to choose. It says to roll again if the corpse already has that one. The number of cores and the freedom to act without commands are told in the chat."
   }
  },
  "folder": "qwzwYySzpsiw4XHW",

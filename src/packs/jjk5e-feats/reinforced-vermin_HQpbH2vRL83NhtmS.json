@@ -38,13 +38,20 @@
      }
     },
     "range": {
-     "units": "self"
+     "units": "spec",
+     "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
-     "value": "1",
-     "units": "minute",
-     "concentration": false
+     "units": "inst",
+     "override": true
     }
    }
   },
@@ -68,9 +75,10 @@
    "forTechniques": [
     "Disaster Vermin"
    ],
-   "rev": "c1f6627606",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. Raise the size and the damage dice of the swarm on its token by hand."
+   "rev": "683c8f5efc",
+   "automation": "automated",
+   "automationNotes": "Target one of your swarms. For 1 minute it is one size larger and its Bites deal 2 more dice, or 1 more when bloodied. It cannot be reinforced twice.",
+   "reinforce": "r8NfgdbKZy771re3"
   }
  },
  "folder": "miB06u1JGRXhMd1e",

@@ -51,49 +51,6 @@
      "override": true
     },
     "effects": []
-   },
-   "Sfn87zq7M9hYcC6j": {
-    "_id": "Sfn87zq7M9hYcC6j",
-    "type": "utility",
-    "name": "Nauseating Gravity: failed Disorienting save → stunned",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "ytVNuxCc7Bika870",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -136,9 +93,14 @@
    "technique": "Antigravity System",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Sweeping Gravity applies to the Antigravity field. Dexterity scores below your CE save DC fail automatically. Lasting Field scales the radius and duration of the cast, and Hard Fall uses d12s.",
-   "automation": "partial",
-   "rev": "16c03c9345"
+   "automationNotes": "Sweeping Gravity applies to the Antigravity field: Dexterity scores below your CE save DC fail automatically. Lasting Field scales the radius and duration of the cast, and Hard Fall uses d12s. Whoever fails Disorienting Gravity is also stunned until the end of its next turn.",
+   "automation": "automated",
+   "rev": "6747b4a42f",
+   "failAlso": {
+    "item": "Gravity Field",
+    "activity": "6MtgOQz1pBVIbLLw",
+    "effect": "ytVNuxCc7Bika870"
+   }
   }
  },
  "folder": "h8faxx3TSM5qAlx3",

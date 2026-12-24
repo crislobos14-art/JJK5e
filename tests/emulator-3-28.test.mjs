@@ -103,7 +103,7 @@ test("Strong Destiny lengthens the next Fates only", { skip }, () => {
 
 test("Seance: the soul save uses the DC of the dead", { skip }, () => {
   const out = run(SCENE + ANSWER + `const [a, e] = kit("Seance", [], { level: 5 }); e.system.abilities.cha.value = 18; e.prepare();
-    let shown = null; answer(f => { const i = f.querySelector("input[name=dc]"); if (i) shown = i.value; });
+    let shown = null; answer(f => { const i = f.querySelector("input[name=dc]"), soul = f.querySelector("input[name=soul]"); if (soul) soul.checked = true; if (i) shown = i.value; });
     await use(act(a, "Seance", "Seance"));
     let dc = null; const id = w.Hooks.on("dnd5e.postUseActivity", x => { if (x.type === "save") dc = x.save.dc.value; });
     await use(act(a, "Seance", "Soul Information")); w.Hooks.off?.("dnd5e.postUseActivity", id);

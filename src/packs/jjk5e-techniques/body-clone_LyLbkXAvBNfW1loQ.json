@@ -89,8 +89,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automationNotes": "Action (6 CE): the module places a clone token next to you with half your current and max HP and half your CE (you lose them while it exists). One at a time. It can only use Self-Alteration. The chat card has Rejoin: you get back the max HP and its remaining CE.",
-   "automation": "partial",
-   "rev": "9e10c4ee0b",
+   "automation": "automated",
+   "rev": "96a9da3d83",
    "cloneSpawn": {
     "mnV7x8492brd81Dd": true
    },

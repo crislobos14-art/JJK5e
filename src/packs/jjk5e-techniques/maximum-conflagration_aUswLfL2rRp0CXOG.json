@@ -90,49 +90,6 @@
       "onSave": false
      }
     ]
-   },
-   "aJrtN8I8aexTy64P": {
-    "_id": "aJrtN8I8aexTy64P",
-    "type": "utility",
-    "name": "Severe burns (failed by 5+)",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "9ATjKQTt50dNppjs",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -189,8 +146,8 @@
    "technique": "Blazing Courage",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "73fb407286",
+   "automation": "automated",
+   "rev": "900a2d94eb",
    "failBy": {
     "PjW4MhuJXtZcWTEL": [
      {
@@ -201,7 +158,8 @@
      }
     ]
    },
-   "automationNotes": "Use a melee weapon to emit the cone. A failed save knocks the target prone. If the result is at least 5 below the CE DC, apply Severe Burns from the follow-up card. Fire damage gains the caster's proficiency bonus until the target completes a long rest."
+   "automationNotes": "It needs a melee weapon equipped. A failed save knocks the target prone. Whoever fails by 5 or more gets severe burns: any fire damage it takes grows by your proficiency bonus until it finishes a long rest.",
+   "needsMelee": "PjW4MhuJXtZcWTEL"
   }
  },
  "effects": [

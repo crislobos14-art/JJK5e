@@ -44,9 +44,9 @@
     },
     "target": {
      "affects": {
-      "type": "creature",
-      "count": "1"
-     }
+      "type": "creature"
+     },
+     "override": true
     },
     "duration": {
      "units": "inst"
@@ -113,9 +113,14 @@
    "forTechniques": [
     "Earth Manipulation"
    ],
-   "rev": "3cc680282e",
-   "automation": "partial",
-   "automationNotes": "The extra dice cost 1 CE each. With no CE spent, a creature that saves takes no damage: undo its half on the card."
+   "rev": "85ecac7749",
+   "automation": "automated",
+   "automationNotes": "Target every creature within 5 ft of the stone construct. The extra dice cost 1 CE each. With no CE spent, a creature that saves takes no damage.",
+   "failOnly": {
+    "jvkk6ead1wg8O3b8": {
+     "free": true
+    }
+   }
   }
  },
  "effects": [

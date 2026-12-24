@@ -217,9 +217,9 @@
    "technique": "Heart Catch",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Creating the hands places two tokens with their AC and HP (setting: summons); you take a tenth of the damage they take, and the effect ends when both fall. Strikes use your martial arts die, or 1d4 without one, and reach 5 ft beyond the hands' range. At 3rd: +CE mod damage, grappled = restrained. Keep the hands within range yourself.",
-   "automation": "partial",
-   "rev": "c778078b2a",
+   "automationNotes": "Creating the hands places two tokens with their AC and HP (setting: summons). You take a tenth of the damage they take, and the effect ends when both fall. They stay within 15 ft of you, 30 ft with Handy: they follow you and cannot go further. Strikes use your martial arts die, or 1d4 without one. To grapple or shove, the module rolls your Athletics with advantage against its best of Athletics and Acrobatics.",
+   "automation": "automated",
+   "rev": "bb344b96c7",
    "needsEffect": {
     "names": [
      "Love Hands"
@@ -228,6 +228,27 @@
      "ssu5l7lhT2ECtBRs",
      "LAGWVrYpr18ncZqd"
     ]
+   },
+   "contest": {
+    "LAGWVrYpr18ncZqd": {
+     "mine": [
+      "ath"
+     ],
+     "theirs": [
+      "ath",
+      "acr"
+     ],
+     "effect": "hRCV6evr682wvn2r",
+     "shove": true,
+     "advantage": true,
+     "love": true
+    }
+   },
+   "forcedMove": {
+    "LAGWVrYpr18ncZqd": {
+     "feet": 5,
+     "perStep": 5
+    }
    }
   }
  },
@@ -253,6 +274,27 @@
     }
    },
    "_key": "!items.effects!hhllCgATbWx58n7P.CCHhZLE5fSdUT1Qm"
+  },
+  {
+   "_id": "hRCV6evr682wvn2r",
+   "name": "Grappled (Love Hands)",
+   "img": "modules/jjk5e/icons/techniques/heart-catch.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "grappled"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "condition": "grappled"
+    }
+   },
+   "_key": "!items.effects!hhllCgATbWx58n7P.hRCV6evr682wvn2r"
   }
  ]
 }

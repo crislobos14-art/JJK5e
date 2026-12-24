@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "Miracle",
    "level": 11,
-   "automationNotes": "Miraculous Outcome total of 20+ counts as a natural 20 (no Black Flash, no Miracle).",
-   "automation": "partial",
-   "rev": "7f187f4912"
+   "automationNotes": "Miraculous Outcome adds its die to your last attack or saving throw and says the new total. With 20 or more it counts as a natural 20: an attack hits, and its damage is a critical. It is not a Black Flash and gives no Miracle.",
+   "automation": "automated",
+   "rev": "fedb028682"
   }
  },
  "folder": "tl97VGJouG41Z3rd",

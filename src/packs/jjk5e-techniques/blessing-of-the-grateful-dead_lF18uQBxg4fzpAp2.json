@@ -103,9 +103,9 @@
    "technique": "Seance",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "Soul channelling: 2 of the dead's features, keeping your own (not from two techniques at once).",
+   "automationNotes": "Seance gives your level more temporary hit points, two features of the technique of the dead instead of one, and you keep your own technique. The rule against mixing features of two techniques at the same time is yours to keep.",
    "automation": "partial",
-   "rev": "186e3b57c0"
+   "rev": "9f35b2617c"
   }
  },
  "folder": "z1MGG49oTB7xZ6Pc",

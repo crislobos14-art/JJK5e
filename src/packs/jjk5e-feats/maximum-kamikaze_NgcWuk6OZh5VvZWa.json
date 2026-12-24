@@ -277,12 +277,35 @@
    "forTechniques": [
     "Black Bird Manipulation"
    ],
-   "rev": "a09e15a5f4",
-   "automationNotes": "Use these versions instead of Bird Strike. The GM applies the damaged limbs and records the crow's death.",
-   "automation": "partial",
+   "rev": "7df09ce5a9",
+   "automationNotes": "Use these versions instead of Bird Strike: the crow dies and leaves your count. Whoever fails the save rolls the damaged limb, twice with the second version.",
+   "automation": "automated",
    "ceCosts": {
     "9vESjy3EQx4p9KeF": 8,
     "YCGyAJnFzKQFSizZ": 8
+   },
+   "limbFail": {
+    "9vESjy3EQx4p9KeF": {
+     "any": true
+    },
+    "YCGyAJnFzKQFSizZ": {
+     "any": true,
+     "times": 2
+    }
+   },
+   "trackerUse": {
+    "9vESjy3EQx4p9KeF": {
+     "tracker": "crows",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    },
+    "YCGyAJnFzKQFSizZ": {
+     "tracker": "crows",
+     "op": "add",
+     "n": -1,
+     "need": 1
+    }
    }
   }
  },

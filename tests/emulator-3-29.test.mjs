@@ -110,7 +110,9 @@ test("Every push, pull and difficult area points at an activity that exists", as
       moves++;
       assert.ok(activities[id], `${doc.name}: ${id}`);
       assert.ok(spec.feet > 0 || spec.toEnd > 0, doc.name);
-      assert.equal(activities[id].type, spec.onHit ? "attack" : spec.onUse ? "utility" : "save", `${doc.name}: ${id}`);
+      // Since 3.48 a won contest and the rider of force ask for the push themselves.
+      const asked = !!doc.flags.jjk5e.contest?.[id] || (doc.effects ?? []).some((e) => e.flags?.jjk5e?.rider?.pushes);
+      assert.equal(activities[id].type, asked ? "utility" : spec.onHit ? "attack" : spec.onUse ? "utility" : "save", `${doc.name}: ${id}`);
       if (spec.stepsFrom) assert.ok(activities[spec.stepsFrom], doc.name);
     }
     for (const a of Object.values(activities)) for (const b of a.behaviors ?? []) { areas++; assert.equal(b.type, "difficultTerrain"); assert.ok(a.target?.template?.type, `${doc.name}: ${a.name}`); }
