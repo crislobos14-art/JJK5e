@@ -8,8 +8,8 @@ const attr = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const inkCard = ({ type = "checkbox", name, value, label, note = "", figure = "", checked = false, disabled = false }) =>
   `<label class="jjk-ink-card"><input type="${type}" name="${attr(name)}" value="${attr(value)}"${checked ? " checked" : ""}${disabled ? " disabled" : ""}><span class="jjk-ink-text"><b>${attr(label)}</b>${note ? `<small>${attr(note)}</small>` : ""}</span>${figure ? `<span class="jjk-ink-figure">${attr(figure)}</span>` : ""}</label>`;
 /** A group with its title. `max` stops the cards when that many are marked; the title carries the count. */
-export const inkGroup = (title, body, { max = 0, key = "", wide = false } = {}) =>
-  `<fieldset class="jjk-ink-group${wide ? " is-wide" : ""}"${max ? ` data-max="${Number(max)}"` : ""}${key ? ` data-group="${attr(key)}"` : ""}><legend>${attr(title)}${max ? ` <output class="jjk-ink-count">0/${Number(max)}</output>` : ""}</legend><div class="jjk-ink-cards">${body}</div></fieldset>`;
+export const inkGroup = (title, body, { max = 0, key = "", wide = false, when = "" } = {}) =>
+  `<fieldset class="jjk-ink-group${wide ? " is-wide" : ""}"${max ? ` data-max="${Number(max)}"` : ""}${key ? ` data-group="${attr(key)}"` : ""}${when ? ` data-when="${attr(when)}"` : ""}><legend>${attr(title)}${max ? ` <output class="jjk-ink-count">0/${Number(max)}</output>` : ""}</legend><div class="jjk-ink-cards">${body}</div></fieldset>`;
 export const inkPick = (name, label, rows, chosen = null) => `<label class="jjk-ink-pick"><span>${attr(label)}</span><select name="${attr(name)}">${rows.map(([id, text]) => `<option value="${attr(id)}"${chosen !== null && String(id) === String(chosen) ? " selected" : ""}>${attr(text)}</option>`).join("")}</select></label>`;
 /** A number with its two buttons. `base` is what it is added to: the sum is shown beside it. */
 export const inkStepper = ({ name, label, value = 0, min = 0, max = 9, base = null, less, more }) =>
@@ -27,6 +27,8 @@ export function refreshInk(form) {
     if (count) count.textContent = `${on}/${max}`;
     for (const b of boxes) b.disabled = !b.checked && on >= max;
   }
+  // «when: "trait=elemental"»: a group that only matters with that choice.
+  for (const group of form.querySelectorAll("[data-when]")) { const [name, value] = group.dataset.when.split("="); group.hidden = ![...form.querySelectorAll("input")].some((b) => b.name === name && b.value === value && b.checked); }
   for (const out of form.querySelectorAll(".jjk-ink-step output[data-base]")) out.textContent = String(Number(out.dataset.base) + (Number(out.parentElement.querySelector("input")?.value) || 0));
 }
 let inkWindows = 0;
@@ -34,25 +36,25 @@ let inkWindows = 0;
  * Opens the window. `check(form)` answers { text, blocked? } for the line at the bottom: while it is blocked, the main
  * button waits and points at that line. `read(form)` gives the answer; closing or cancelling gives null.
  */
-export function askInk({ title, content, action, icon = "fas fa-check", cancel, width = 480, check = () => ({ text: "" }), read }) {
+export function askInk({ title, content, action, icon = "fas fa-check", cancel, width = 480, check = null, read }) {
   let line = null, main = null;
   const lineId = `jjk-ink-line-${++inkWindows}`;
   const update = (form) => {
     refreshInk(form);
-    const { text = "", blocked = false } = check(form) ?? {};
+    const { text = "", blocked = false } = check?.(form) ?? {};
     if (line && line.textContent !== text) line.textContent = text;
     line?.classList.toggle("is-blocked", blocked);
     if (main) main.disabled = blocked;
   };
   return foundry.applications.api.DialogV2.wait({
     classes: ["jjk5e-ui", "jjk5e-dialog", "jjk-ink-window"], window: { resizable: true, title }, position: { width }, rejectClose: false,
-    content: `<div class="jjk-ink-form">${content}<p class="jjk-ink-line" id="${lineId}" role="status"></p></div>`,
+    content: `<div class="jjk-ink-form">${content}${check ? `<p class="jjk-ink-line" id="${lineId}" role="status"></p>` : ""}</div>`,
     render: (event, dialog) => {
       const root = dialog?.element ?? event?.target?.element, form = root?.querySelector?.("form") ?? root;
       if (!form?.querySelector) return;
       line = form.querySelector(".jjk-ink-line");
       main = root.querySelector('button[data-action="apply"]');
-      main?.setAttribute("aria-describedby", lineId);
+      if (line) main?.setAttribute("aria-describedby", lineId);
       form.addEventListener("input", () => update(form));
       form.addEventListener("change", () => update(form));
       for (const b of form.querySelectorAll("[data-step]")) b.addEventListener("click", () => {

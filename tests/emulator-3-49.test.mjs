@@ -211,3 +211,15 @@ return res;`, true, player);
       god: [1, 0], mundane: 5, magic: 11, not: 0, spoils: 20, two: [1, 1, 0, [1, 1, 0]], calm: 0, storm: 1 }, `player: ${player}`);
   }
 });
+
+test("A window hides the group that only matters with another choice, and has no line when it has nothing to say", { skip }, async () => {
+  const I = await import("../scripts/jjk5e-ink-forms.mjs"), { JSDOM } = createRequire(import.meta.url)("jsdom");
+  const { document } = new JSDOM(`<form>${I.inkGroup("Trait", ["rough", "elemental"].map((value, i) => I.inkCard({ type: "radio", name: "trait", value, label: value, checked: !i })).join(""))}${I.inkGroup("Element", "", { when: "trait=elemental" })}</form>`).window;
+  const form = document.querySelector("form"), group = form.querySelector("[data-when]");
+  I.refreshInk(form); assert.equal(group.hidden, true);
+  form.querySelector('[value="elemental"]').checked = true; I.refreshInk(form); assert.equal(group.hidden, false);
+  const was = globalThis.foundry, shown = [];
+  globalThis.foundry = { applications: { api: { DialogV2: { wait: async (o) => { shown.push(/jjk-ink-line/.test(o.content)); return null; } } } } };
+  try { await I.askInk({ title: "T", action: "Go", cancel: "No", content: "", read: () => 1 }); await I.askInk({ title: "T", action: "Go", cancel: "No", content: "", check: () => ({ text: "a" }), read: () => 1 }); } finally { globalThis.foundry = was; }
+  assert.deepEqual(shown, [false, true]);
+});

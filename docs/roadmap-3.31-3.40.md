@@ -202,3 +202,6 @@ Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 
 
 ## 3.48.0 · Agarres, ciempiés y remates
 8 rasgos de técnica y 15 dotes pasan a automáticos. Seguimiento en `docs/advanced-technique-automation.md`.
+
+## 3.49.0 · Sombras, inversiones y aguantar a 0
+19 rasgos de técnica, 13 dotes y 7 rasgos de clase pasan a automáticos. Seguimiento en `docs/advanced-technique-automation.md`.

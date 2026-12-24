@@ -114,3 +114,26 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Piercing Burst | Paga Piercing Schrift y dispara a través de una fila. | Quien queda en la línea recibe el mismo daño si la tirada le da. |
 | Cursed Imbuement | Saca un 1 natural con tu modificador de EM. | Prueba automática. Si falla, el arma queda rota y sin equipar. |
 | Improved Resonance | Sella a una criatura y que use un rasgo con EM. | Salvación de Carisma con desventaja antes de actuar. |
+
+## Por rasgo (3.49.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Shadow Strike | Marca a un enemigo y úsalo dos veces, una con una tirada baja. | La primera acierta sin mirar la CA. Con la tirada baja, el enemigo queda avisado y después tira Destreza. |
+| Dark Binding | Marca a un enemigo y acierta. Pulsa el botón de la tarjeta. | Queda agarrado y apresado, y tu arma aparece sin equipar. El botón la devuelve. |
+| Merciful Shadow | Úsalo sobre un aliado herido. | La tirada va contra su CA y lo cura. |
+| Levitation System | Úsalo y espera a que termine. | La ficha sube, y al acabar cae y recibe el daño de la caída. |
+| Freezing Resolve | Equipa dos armas. Úsalo dos veces sobre la misma. | Pregunta el arma. Solo queda el último hielo, y solo en esa arma. |
+| Lifeblood | Prepara la curación extra y usa una técnica Rot. | Cada criatura tocada tira Constitución. |
+| Midnight Armor | Reparte los refuerzos y recibe daño hasta agotar los PG temporales. | La armadura desaparece al llegar a 0. |
+| Glass Box | Crea una con debilidades y rómpela. | Una tarjeta marca a quien está a 5 pies y tira Destreza. |
+| Lock In | Entra en Focus y cae a 0. Repite. | Pregunta, CD 10 y después 15. |
+| Quedarse a 1 | Cae a 0 con Grudge o God of War. | Pregunta y te deja a 1. Gasta el uso. |
+| Focus | Ataca con Fuerza y con Destreza. | El bonificador solo sale con Fuerza. |
+| Barrier Technique | Úsala con 3 EM como Support Specialist. | Aparece una cúpula de 20 pies de radio con sus PG. |
+| Permanent Techniques | A nivel 20, crea una Curtain y avanza el reloj una hora. | La Curtain sigue. |
+| Coup de Grace | Activa Additional Actions, marca a alguien inconsciente, úsalo y aplica daño. | Tira Constitución contra el daño. Si falla, muere. |
+| Sorcerer Hunter | Daña a quien mantiene concentración. | Tira con desventaja. |
+| Insect Cloak | Pon un enjambre en tu casilla, úsalo, recibe daño y aléjate. | Tus PG temporales bajan los del enjambre. Al alejarte, terminan. |
+| Cursed Energy Trait | Ábrelo y elige Elemental. | Aparece la lista de elementos. |
+| Ajustes de Inverse | Cambia «Extreme Opposites» y daña a quien tiene Inverse. | El daño sigue la opción elegida. |

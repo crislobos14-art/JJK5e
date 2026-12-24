@@ -725,3 +725,20 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Malevolent Cursed Energy: la inmunidad se mide con el reloj del mundo.
 - Body Clone pasa a automático sin código nuevo: se revisó su texto y todo estaba ya aplicado.
 - Ventanas de elección: las nuevas se abren con `askInk` (`scripts/jjk5e-ink-forms.mjs`). Muestran coste o lo que falta antes de pagar, y el botón principal espera mientras algo falte. La ventana de agarre enseña solo el bonificador propio; el del rival es cosa del DJ. `jjk-ink-table` ya era la clase de las tablas del manual: no reutilizarla.
+
+## 3.49.0 · Attacks through the shadow, reversals that ask, and what keeps you standing at 0 hit points
+- Módulos nuevos: `jjk5e-shade`, `jjk5e-gravity`, `jjk5e-reversals`, `jjk5e-followups`, `jjk5e-inversion` y `jjk5e-grit`.
+- Reglas abiertas de Inverse (Extreme Opposites, Inverted Field): dos ajustes de mundo. Por defecto decide el DJ y el módulo no cambia nada.
+- Maximum: Antithesis: «within» se lee como haber alcanzado el umbral.
+- Shadow Strike: quien no conoce la técnica solo la descubre si la tirada queda por debajo de su Percepción pasiva.
+- Altura: se mide desde el suelo de quien lanza. Techos y objetos sueltos quedan para el DJ.
+- Lifeblood: una salvación por criatura tocada.
+- Barrier Technique: el manual no le da CA. Toma la CD de EM, la única CA que el manual da a una barrera básica (Curtain), y el DJ puede cambiarla.
+- Permanent Techniques solo afecta a Curtain y Barrier Technique. Glass Box y Dark Cube son de otras técnicas y siguen caducando.
+- God of War: solo cuenta como no mágico lo que hace un arma sin la propiedad mágica. Para las demás fuentes decide el DJ.
+- Quedarse a 1 PG: una sola ventana para todos los rasgos. Squall exige la tormenta activa.
+- Coup de Grace: el módulo respeta la regla opcional Additional Actions.
+- Ember Insects sigue parcial: el manual no trae estadísticas del enjambre.
+- Rumination, Theia Mania y Stillbirth Colony pasan a automático sin código nuevo: se revisó su texto y todo estaba ya aplicado.
+- Emulador: escala las fórmulas propias, tira `(2+3)d8`, guarda la escala en la tarjeta, usa solo `system.changes` y parte del máximo efectivo de PG, como dnd5e 6.1.2.
+- Pruebas cambiadas porque cambió el comportamiento: Glass Weakening y Parfait Singulier ya no tienen botón propio, Light Ridge tiene un segundo efecto, Focus deja el bono general de cuerpo a cuerpo y Lock In tira la salvación real.
