@@ -99,9 +99,13 @@
    "technique": "Rot",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Your Rot techniques ignore acid resistance (18th: immunity → resistance).",
+   "automationNotes": "A creature that fails a save against your technique is poisoned for 1 minute, with a Constitution save at the end of each of its turns.",
    "automation": "automated",
-   "rev": "10f1b4736b"
+   "rev": "6cfbaf72bc",
+   "failAlso": {
+    "technique": "Rot",
+    "effect": "gb3txyFerIE5LEO8"
+   }
   }
  },
  "effects": [

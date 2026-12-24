@@ -67,7 +67,13 @@
        }
       }
      ]
-    }
+    },
+    "effects": [
+     {
+      "_id": "kNxzqbhsJ33AGmde",
+      "onSave": false
+     }
+    ]
    },
    "w7vSV1T82OoaNVXk": {
     "_id": "w7vSV1T82OoaNVXk",
@@ -172,17 +178,58 @@
    },
    "domainActivity": "w7vSV1T82OoaNVXk",
    "spellFrom": "feat",
-   "automationNotes": "Also roll Flower Field's WIS save for everyone; you gain half the damage as temporary CE.",
+   "automationNotes": "At initiative 20, everyone else inside takes 2d4 necrotic and is charmed as in Flower Field. You gain half of the damage as temporary CE until the domain closes.",
    "automation": "automated",
-   "rev": "64bbeda0f7",
+   "rev": "9ad99a4b8c",
    "domainSign": true,
    "domainPulse": {
     "Yv33kKE2ljCkjyPj": {
      "who": "all"
     }
+   },
+   "tempCEFromDamage": {
+    "Yv33kKE2ljCkjyPj": 0.5
    }
   }
  },
  "folder": "iWhpioZs4gSAxzA7",
- "_key": "!items!7clE8rWvh6MVK4iK"
+ "_key": "!items!7clE8rWvh6MVK4iK",
+ "effects": [
+  {
+   "_id": "kNxzqbhsJ33AGmde",
+   "name": "Charmed (Flower Field)",
+   "img": "modules/jjk5e/icons/techniques/disaster-verdure.svg",
+   "statuses": [
+    "charmed"
+   ],
+   "changes": [
+    {
+     "key": "flags.midi-qol.OverTime",
+     "mode": 0,
+     "priority": 20,
+     "value": "turn=start, saveAbility=wis, saveDC=JJKORIGINDC, label=Flower Field"
+    },
+    {
+     "key": "flags.midi-qol.grants.advantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "transfer": false,
+   "disabled": false,
+   "duration": {
+    "rounds": 10
+   },
+   "description": "",
+   "flags": {
+    "jjk5e": {
+     "condition": "charmed",
+     "saveOnDamage": "wis",
+     "saveVersus": "others"
+    }
+   },
+   "_key": "!items.effects!7clE8rWvh6MVK4iK.kNxzqbhsJ33AGmde"
+  }
+ ]
 }

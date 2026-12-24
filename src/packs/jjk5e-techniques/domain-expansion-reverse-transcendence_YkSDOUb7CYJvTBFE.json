@@ -165,47 +165,6 @@
       }
      ]
     }
-   },
-   "fOoK7bag54lCrpur": {
-    "_id": "fOoK7bag54lCrpur",
-    "type": "utility",
-    "name": "Domain: double speed, movement can't be reacted to",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "HPvE4s2TEEqQa6Uy",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -268,13 +227,19 @@
    "domainActivity": "DczLnYNBf6SfDsgC",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a9da157524",
+   "rev": "79785769e2",
    "domainSign": true,
    "domainPulse": {
     "4wGVlzePJGLw8ttL": {
      "who": "all"
     }
-   }
+   },
+   "domainRules": {
+    "self": [
+     "HPvE4s2TEEqQa6Uy"
+    ]
+   },
+   "automationNotes": "While you are inside, your speed is doubled. Your movement there is a teleport and cannot be reacted to. At initiative 20, 6d12 radiant to everyone else."
   }
  },
  "folder": "IGfpCBBJLQfBc6m2",
@@ -297,9 +262,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Dark and Light"

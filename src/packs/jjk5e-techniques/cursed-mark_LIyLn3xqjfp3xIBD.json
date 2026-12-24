@@ -156,7 +156,18 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5f47454249"
+   "rev": "154eddce9c",
+   "endsOwn": {
+    "zqMCIv6aDmtyaGTc": [
+     "Critical Mark",
+     "Multi-Mark"
+    ],
+    "cj5GckaIKonrTKHe": [
+     "Critical Mark",
+     "Multi-Mark"
+    ]
+   },
+   "automationNotes": "Critical Mark: your first hit primes it. Your next attack against that creature has advantage and, on a hit, is a critical and ends the mark. A new mark ends the earlier ones."
   }
  },
  "folder": "sHIaW6mkEHmwduDu",
@@ -171,32 +182,16 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>Next hit by the caster is at advantage and deals critical damage, then the mark ends (simplified: from the first hit).</p>",
-   "changes": [
-    {
-     "key": "flags.midi-qol.grants.advantage.attack.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    },
-    {
-     "key": "flags.midi-qol.grants.critical.all",
-     "mode": 0,
-     "value": "1",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 10
    },
    "flags": {
     "jjk5e": {
-     "technique": "Schrift X"
+     "technique": "Schrift X",
+     "critMark": true
     },
-    "dae": {
-     "specialDuration": [
-      "isHit"
-     ]
-    }
+    "dae": {}
    },
    "_key": "!items.effects!LIyLn3xqjfp3xIBD.loq2PJKcUdexpAJH"
   },

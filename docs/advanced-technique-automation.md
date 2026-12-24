@@ -27,6 +27,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Quinta entrega (3.48.0) | 8 rasgos de técnica y 15 dotes: agarres enfrentados, ciempiés con PG propios, Cleave, Fire of the Heart y remates. |
 | Sexta entrega (3.49.0) | 19 rasgos de técnica, 13 dotes y 7 rasgos de clase: ataques por la sombra, inversiones, barreras de clase y aguantar a 0 PG. |
 | Séptima entrega (3.50.0) | 16 objetos, 2 técnicas, 4 dotes y 1 rasgo de clase: herramientas malditas, choques, explosiones y vibras. |
+| Octava entrega (3.51.0) | Auditoría de las 81 técnicas innatas y sus inversiones: 86 rasgos corregidos en 51 técnicas. |
 | Pruebas por nivel y por pares de técnicas (fase 17) | Hecho en 3.41 y 3.42 con el emulador; no repetido entero aquí. |
 | Migración | "Actualizar automatizaciones" del asistente. No hay migración nueva. |
 
@@ -42,86 +43,86 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Técnica | Rasgos | En 3.42.0 | Ahora | Completados desde entonces | Pendientes | Pruebas |
 |---|---|---|---|---|---|---|
 | Antigravity System | 9 | 1 A 8 P | 6 A 3 P | Antigravity Shield, Boosted System, Domain Expansion: Zero Gravity, Levitation System, Dense Antigravity Shield | 3 | 11 |
-| Auspicious Beast Summon | 9 | 4 A 5 P | 7 A 2 P | Auspicious Beast #3: Kirin, Inauspicious Beast Banishment, Zero Friction | 2 | 5 |
-| Black Bird Manipulation | 9 | 5 A 4 P | 8 A 1 P | Bird Strike, Domain Expansion: Black Mahakala, Maximum: Kamikaze | 1 | 7 |
+| Auspicious Beast Summon | 9 | 4 A 5 P | 7 A 2 P | Auspicious Beast #3: Kirin, Inauspicious Beast Banishment, Zero Friction | 2 | 6 |
+| Black Bird Manipulation | 9 | 5 A 4 P | 8 A 1 P | Bird Strike, Domain Expansion: Black Mahakala, Maximum: Kamikaze | 1 | 8 |
 | Black Box | 10 | 4 A 6 P | 7 A 3 P | Maximum: Midnight Armor, Glass Box, Glass Weakening | 3 | 11 |
-| Blazing Courage | 11 | 7 A 4 P | 10 A 1 P | Maximum: Conflagration, Domain Expansion: Fire of the Heart, Freezing Resolve | 1 | 8 |
+| Blazing Courage | 11 | 7 A 4 P | 11 A | Maximum: Conflagration, Domain Expansion: Fire of the Heart, Freezing Resolve, Mantle of Resolve | 0 | 9 |
 | Blood Manipulation | 13 | 12 A 1 P | 13 A | Domain Expansion: Bloodbath | 0 | 24 |
 | Body Manipulation | 7 | 3 P 4 M | 3 P 4 M | — | 7 | 1 |
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
-| Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 9 |
+| Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 10 |
 | Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 104 |
-| Comedian | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 7 |
+| Comedian | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 8 |
 | Construction | 9 | 5 A 3 P 1 M | 8 A 1 M | Construct, Insectoid Armor, Domain Expansion: Threefold Affliction | 1 | 12 |
-| Contractual Recreation | 9 | 6 A 3 P | 7 A 2 P | Master of Receipts | 2 | 7 |
+| Contractual Recreation | 9 | 6 A 3 P | 7 A 2 P | Master of Receipts | 2 | 5 |
 | Cursed Cannon | 10 | 6 A 4 P | 8 A 2 P | Cursed Shield, Parfait Singulier | 2 | 8 |
-| Cursed Circuitry | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 2 |
+| Cursed Circuitry | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 3 |
 | Cursed Corpse Creation | 9 | 3 A 3 P 3 M | 5 A 2 P 2 M | Maximum: Prized Creation, Mutate Specialist | 4 | 3 |
 | Cursed Speech | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 13 |
-| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 14 |
+| Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 13 |
 | Cursed Transmutation | 9 | 6 A 2 P 1 M | 7 A 2 P | Amplified Transmute | 2 | 7 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
-| Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 26 |
+| Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 27 |
 | Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 11 |
 | Disaster Flames | 9 | 5 A 4 P | 5 A 4 P | — | 4 | 11 |
-| Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 10 |
-| Disaster Tides | 9 | 8 A 1 M | 8 A 1 M | — | 1 | 5 |
-| Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 6 |
+| Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 11 |
+| Disaster Tides | 9 | 8 A 1 M | 8 A 1 M | — | 1 | 6 |
+| Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 7 |
 | Disaster Vermin | 9 | 5 A 4 P | 8 A 1 P | Stillbirth Colony, Reinforced Vermin, Festering Life Sword | 1 | 7 |
 | Divergent Fist | 8 | 7 A 1 P | 8 A | Opportunistic Blow | 0 | 10 |
-| Dragon Vein | 9 | 6 A 3 P | 7 A 2 P | Ley Line Extension | 2 | 4 |
+| Dragon Vein | 9 | 6 A 3 P | 7 A 2 P | Ley Line Extension | 2 | 5 |
 | Earth Manipulation | 11 | 8 A 2 P 1 M | 10 A 1 P | Density Manipulation, Rock Burst | 1 | 9 |
 | Eight Heads | 10 | 8 A 2 P | 9 A 1 P | Fangs of Orochi | 1 | 14 |
-| Esoteric Art | 10 | 7 A 3 P | 7 A 3 P | — | 3 | 4 |
-| Explosive Flesh | 9 | 7 A 2 P | 8 A 1 P | Living Bomb | 1 | 10 |
-| Fa Jin | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 15 |
+| Esoteric Art | 10 | 7 A 3 P | 7 A 3 P | — | 3 | 5 |
+| Explosive Flesh | 9 | 7 A 2 P | 8 A 1 P | Living Bomb | 1 | 9 |
+| Fa Jin | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 16 |
 | Faceless God | 9 | 2 A 7 P | 6 A 3 P | Maximum: Rumination, Domain Expansion: Theia Mania, Face of Wisdom, Veil of the Faceless God | 3 | 11 |
 | Fate | 9 | 5 A 3 P 1 M | 6 A 3 P | Cursed Eyes of Fate, Web of Fate | 3 | 9 |
-| G Warstaff | 9 | 3 A 5 P 1 As | 7 A 1 P 1 As | Highlighted Panels, Precognition, Greater Foresight, GG True Warstaff | 2 | 9 |
+| G Warstaff | 9 | 3 A 5 P 1 As | 8 A 1 P | Highlighted Panels, Predictable Strikes, Precognition, Greater Foresight, GG True Warstaff | 1 | 10 |
 | Golden Hour | 10 | 8 A 2 P | 10 A | Quick Pose, Prime Time | 0 | 7 |
-| Hair Manipulation | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 4 |
+| Hair Manipulation | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 5 |
 | Heart Catch | 9 | 7 A 2 P | 9 A | Hands of Love, Handy Dandy | 0 | 6 |
-| Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 4 |
+| Ice Formation | 9 | 8 A 1 P | 9 A | Maximum: Shatter | 0 | 5 |
 | Idle Transfiguration | 10 | 7 A 3 P | 8 A 2 P | Body Clone | 2 | 20 |
 | Illusive Mirage | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 2 |
-| Inverse | 9 | 5 A 4 P | 6 A 3 P | Maximum: Antithesis | 3 | 5 |
+| Inverse | 9 | 5 A 4 P | 6 A 3 P | Maximum: Antithesis | 3 | 6 |
 | Laplace’s Demon | 10 | 8 A 2 P | 10 A | Hyper-Intellect, Calculate Scenario | 0 | 4 |
 | Limitless | 9 | 2 A 7 P | 5 A 4 P | Infinity, Domain Expansion: Unlimited Void, Maximum: Hollow Purple | 4 | 48 |
-| Love Rendezvous | 9 | 5 A 4 P | 7 A 2 P | Gravity, Maximum: Star Crossed | 2 | 5 |
+| Love Rendezvous | 9 | 5 A 4 P | 7 A 2 P | Gravity, Maximum: Star Crossed | 2 | 6 |
 | Miracle | 10 | 7 A 3 P | 9 A 1 P | Fated for Fortune, Innate Luck | 1 | 6 |
-| Missile Fist | 9 | 6 A 3 P | 8 A 1 P | Exploding Fighting Spirit, Armored Missile Fist | 1 | 7 |
+| Missile Fist | 9 | 6 A 3 P | 8 A 1 P | Exploding Fighting Spirit, Armored Missile Fist | 1 | 8 |
 | Moon Dregs | 10 | 7 A 3 P | 10 A | Lunar Jellyfish, Solar Jellyfish, Maximum: Crippling Neurotoxin | 0 | 5 |
 | Mythical Beast Amber | 9 | 5 A 4 P | 7 A 2 P | Lightning Discharge, Mythical Beast Suppression | 2 | 15 |
 | New Shadow Style | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 5 |
 | Pachinko Fever | 9 | 8 A 1 P | 9 A | Maximum: Love Train | 0 | 13 |
 | Pain Killer | 10 | 8 A 2 P | 10 A | Pain Breaker, Maximum: Panacea | 0 | 6 |
-| Paralyzing Gaze | 9 | 8 A 1 P | 9 A | Eye Drops | 0 | 4 |
-| Prayer Song | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 7 |
-| Projection Sorcery | 9 | 6 A 3 P | 9 A | Projection, Acceleration, Air Shatter | 0 | 10 |
+| Paralyzing Gaze | 9 | 8 A 1 P | 9 A | Eye Drops | 0 | 5 |
+| Prayer Song | 9 | 7 A 2 P | 7 A 2 P | — | 2 | 8 |
+| Projection Sorcery | 9 | 6 A 3 P | 9 A | Projection, Acceleration, Air Shatter | 0 | 11 |
 | Puppet Manipulation | 9 | 2 A 6 P 1 M | 4 A 4 P 1 M | Ultimate Mechamaru, Puppet Armor | 5 | 2 |
-| Ratio | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 4 |
-| Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 6 |
+| Ratio | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 5 |
+| Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 5 |
 | Retrograde | 9 | 4 A 5 P | 5 A 4 P | Invert Causality | 4 | 7 |
 | Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 6 |
-| Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 14 |
-| Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 8 |
+| Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 15 |
+| Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 9 |
 | Seance | 9 | 2 A 5 P 2 M | 5 A 4 P | Seance, Maximum: Black Seance, Cling to Life | 4 | 6 |
 | Shadow Killer | 10 | 1 A 9 P | 7 A 3 P | Shadow Strike, Dark Binding, Shadows of Mortality, Domain Expansion: Zero Hour, Merciful Shadow, Shadow Release | 3 | 6 |
 | Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 26 |
 | Sky Manipulation | 9 | 7 A 2 P | 8 A 1 P | Sky Destruction | 1 | 4 |
-| Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 9 |
-| Star Dictator | 9 | 9 A | 9 A | — | 0 | 1 |
+| Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 10 |
+| Star Dictator | 9 | 9 A | 9 A | — | 0 | 2 |
 | Star Rage | 9 | 8 A 1 P | 9 A | Virtual Mass Decrease | 0 | 6 |
-| Starlight Symphony | 9 | 8 A 1 P | 9 A | Maximum: Fog of Exorcism | 0 | 4 |
+| Starlight Symphony | 9 | 8 A 1 P | 9 A | Maximum: Fog of Exorcism | 0 | 5 |
 | Straw Doll Technique | 9 | 6 A 3 P | 8 A 1 P | 1000 Needles, Maximum: Last Nail in the Coffin | 1 | 11 |
 | Technique Extermination | 9 | 8 A 1 P | 9 A | Technique Ignition | 0 | 4 |
 | Teleportation | 9 | 7 A 2 P | 8 A 1 P | Offensive Shunt | 1 | 9 |
-| Ten Shadows | 10 | 9 P 1 M | 4 A 6 P | Divine Dogs, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Maximum: Embodiment | 6 | 27 |
+| Ten Shadows | 10 | 9 P 1 M | 4 A 6 P | Divine Dogs, Domain Expansion: Chimera Shadow Garden, Light Manipulation, Maximum: Embodiment | 6 | 28 |
 | Tool Manipulation | 12 | 10 A 1 P 1 M | 10 A 1 P 1 M | — | 2 | 8 |
-| Triple Core | 10 | 10 A | 10 A | — | 0 | 2 |
+| Triple Core | 10 | 10 A | 9 A 1 P | — | 1 | 2 |
 | Vairocana | 10 | 8 A 2 P | 9 A 1 P | Tides of Harmony | 1 | 8 |
 | Vengeful Spirit Manipulation | 9 | 2 A 7 P | 8 A 1 P | Partial Manifestation, Vengeful Spirit Manifestation, Mimicry, Stronger Bond, Partial Manifestation Versatility, Technique Storage | 1 | 15 |
-| Voracity | 9 | 3 A 5 P 1 M | 4 A 4 P 1 M | Gourmand | 5 | 6 |
+| Voracity | 9 | 3 A 5 P 1 M | 5 A 3 P 1 M | Digestion, Gourmand | 4 | 7 |
 
 ## Pendientes
 
@@ -131,7 +132,6 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Auspicious Beast Summon**: Auspicious Beast #4: Ryu (parcial), Domain Expansion: Auspicious Beasts’ Realm (parcial).
 - **Black Bird Manipulation**: White Bird Manipulation (parcial).
 - **Black Box**: Dark Cube (parcial), Perfect Cube (parcial), Instant Manifestation (parcial).
-- **Blazing Courage**: Mantle of Resolve (parcial).
 - **Body Manipulation**: Graverobber (parcial), Skill Theft (manual), Immortality (manual), Brain Manipulation (parcial), Flawless Acting (manual), Memory Bank (manual), Maximum: Backup (parcial).
 - **Boogie Woogie**: Boogie (parcial).
 - **Centipede Shroud**: Insect Storage (parcial), Earthquake (parcial).
@@ -159,7 +159,7 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Fa Jin**: Maximum: Destructive Release (parcial).
 - **Faceless God**: Madness Inducement (parcial), Madness Enhancement (parcial), Obsession and Insanity (parcial).
 - **Fate**: Karmic Entanglement (parcial), Freedom (parcial), Maximum: Shears of Three Fates (parcial).
-- **G Warstaff**: Predictable Strikes (asistido), Maximum: Omniscient Reader’s Viewpoint (parcial).
+- **G Warstaff**: Maximum: Omniscient Reader’s Viewpoint (parcial).
 - **Hair Manipulation**: Mega-Drill (parcial).
 - **Idle Transfiguration**: Transfiguration Adept (parcial), Awakening (parcial).
 - **Illusive Mirage**: Cursed Tracking (parcial), Maximum: Absolute Perspective (parcial).
@@ -183,6 +183,7 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Teleportation**: Maximum: Soul Swap (parcial).
 - **Ten Shadows**: Trial (parcial), Totality (parcial), Shadow Manipulation (parcial), Well’s Unknown Abyss (parcial), Shadow User (parcial), Chimerafication (parcial).
 - **Tool Manipulation**: Tools of the Craft (manual), Maximum: Tsukumogami (parcial).
+- **Triple Core**: Domain Expansion: Rule of Three (parcial).
 - **Vairocana**: Chaos Control (parcial).
 - **Vengeful Spirit Manipulation**: Domain Expansion: True Mutual Love (parcial).
-- **Voracity**: Hunger of the Accursed (parcial), Digestion (parcial), Maximum: Body of the Devourer (parcial), Cannibalism (manual), Necrophage (parcial).
+- **Voracity**: Hunger of the Accursed (parcial), Maximum: Body of the Devourer (parcial), Cannibalism (manual), Necrophage (parcial).

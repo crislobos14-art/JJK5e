@@ -2,7 +2,7 @@
  * JJK5e — connects the limits and choices of jjk5e-limit-rules.mjs to Foundry (3.30). jjk5e.js calls connectLimits once and
  * hands over its helpers; it keeps the returned object to ask, before a use, whether a limit is spent.
  */
-import { limitSpent, limitAdd, limitKeys, extraReactionRule, toolGuard, TOOL_SIZES, THROW_CHOICE, throwType, durableHitDie, piercerDie, fateSave, compassStep } from "./jjk5e-limit-rules.mjs";
+import { limitSpent, limitAdd, limitKeys, extraReactionRule, extraReactionsOf, toolGuard, TOOL_SIZES, THROW_CHOICE, throwType, durableHitDie, piercerDie, fateSave, compassStep } from "./jjk5e-limit-rules.mjs";
 import { turnDelta, undoTurn, limitUndo, trackerUndo, operationAdd, operationOf } from "./jjk5e-operations.mjs";
 
 export function connectLimits(d) {
@@ -127,7 +127,7 @@ export function connectLimits(d) {
   const extraLeft = (actor, activity) => {
     if (!actor || !now(actor) || !String(activity?.activation?.type ?? "").startsWith("reaction")) return 0;
     const rule = extraReactionRule(activity.id, activity.item?.flags?.[ID], (name) => hasFeatureNamed(actor, name), (name) => [...(actor.effects ?? [])].some((e) => e.name === name && liveWard(e)));
-    return rule ? Math.max(0, rule.n - (Number(extraUsed(actor)[rule.feature.replaceAll(" ", "")]) || 0)) : 0;
+    return rule ? Math.max(0, extraReactionsOf(rule, actor) - (Number(extraUsed(actor)[rule.feature.replaceAll(" ", "")]) || 0)) : 0;
   };
   early((activity, usage) => {
     const actor = actorOf(activity);
@@ -143,7 +143,7 @@ export function connectLimits(d) {
     used[key] = (Number(used[key]) || 0) + 1;
     usage.jjkExtraKey = { key, at };
     await actor.setFlag(ID, "extraReactions", { at, used });
-    ui.notifications.info(t("Limit.ExtraReaction", { name: rule.feature, n: rule.n - used[key] }));
+    ui.notifications.info(t("Limit.ExtraReaction", { name: rule.feature, n: extraReactionsOf(rule, actor) - used[key] }));
   });
 
   /* ---- Faster Throws: action or bonus action ---- */

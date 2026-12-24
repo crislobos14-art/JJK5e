@@ -179,13 +179,19 @@
    "domainActivity": "qJtwkBijxCyLQTMG",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "d194c7533d",
+   "rev": "22006225e1",
    "domainSign": true,
    "domainPulse": {
     "4Kinngzzx56fO6IL": {
      "who": "foes"
     }
-   }
+   },
+   "domainRules": {
+    "others": [
+     "5nhbMygqjTvWAJDn"
+    ]
+   },
+   "automationNotes": "Everyone else inside spends 4 ft of movement for each foot. At initiative 20, hostile creatures take 8d8 force and fall prone. At the start of its turn each one rolls Athletics to stand up, and again at the end to stay on its feet."
   }
  },
  "effects": [
@@ -197,12 +203,6 @@
     "prone"
    ],
    "changes": [
-    {
-     "key": "system.attributes.movement.all",
-     "mode": 1,
-     "value": "0.25",
-     "priority": 20
-    },
     {
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
@@ -222,6 +222,31 @@
     }
    },
    "_key": "!items.effects!XjwAhuZxPS1qCUPA.2kllomSKc8EPOd0U"
+  },
+  {
+   "_id": "5nhbMygqjTvWAJDn",
+   "name": "Crushing mass",
+   "img": "modules/jjk5e/icons/techniques/star-rage-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "0.25",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!XjwAhuZxPS1qCUPA.5nhbMygqjTvWAJDn"
   }
  ],
  "folder": "21st6P4AJoi9hlmG",

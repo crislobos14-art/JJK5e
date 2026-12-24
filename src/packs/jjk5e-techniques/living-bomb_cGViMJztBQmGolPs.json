@@ -24,7 +24,7 @@
    "Ax6kkdh9ljdOKEzP": {
     "_id": "Ax6kkdh9ljdOKEzP",
     "type": "save",
-    "name": "Living Bomb (on melee hit): CE save",
+    "name": "Living Bomb: hand, foot (8 CE): CE save",
     "sort": 0,
     "img": null,
     "activation": {
@@ -36,8 +36,8 @@
     "consumption": {
      "targets": [],
      "scaling": {
-      "allowed": true,
-      "max": "12"
+      "allowed": false,
+      "max": ""
      },
      "spellSlot": false
     },
@@ -600,11 +600,9 @@
     "LivingBombSmall1": 4,
     "LivingBombLarge1": 12
    },
-   "ceSteps": {
-    "Ax6kkdh9ljdOKEzP": 2
-   },
+   "ceSteps": {},
    "automation": "automated",
-   "rev": "d1fef394ab",
+   "rev": "322435de17",
    "automationNotes": "Each body part has its own activity: twice the cost of the original part and double damage dice. The first one is for a hand or foot (8 CE). When the save fails, a window shows who is near and rolls the Dexterity save of the explosion. For an arm or a leg, it also asks which one the creature loses.",
    "bombs": {
     "LivingBombTiny01": {

@@ -148,7 +148,12 @@
    "spellFrom": "feat",
    "automationNotes": "While you fly, creatures save at disadvantage.",
    "automation": "automated",
-   "rev": "8886fb6be0"
+   "rev": "20bc3ccc9b",
+   "saveHarder": {
+    "9BMtt8kVD9uxtCUt": {
+     "flying": true
+    }
+   }
   }
  },
  "effects": [

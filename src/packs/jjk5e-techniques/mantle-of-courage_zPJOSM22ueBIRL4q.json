@@ -179,7 +179,8 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "eea3341aa5"
+   "rev": "2abd24c73b",
+   "automationNotes": "While the mantle burns, an enemy that enters it or starts its turn within 10 ft rolls the Constitution save against your Ignition damage by itself."
   }
  },
  "folder": "VITDORKyY9It9TdZ",
@@ -212,7 +213,16 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Blazing Courage"
+     "technique": "Blazing Courage",
+     "aura": {
+      "feet": 10,
+      "when": [
+       "enter",
+       "start"
+      ],
+      "who": "foes",
+      "activity": "uQNUvgLUnErucYho"
+     }
     }
    },
    "_key": "!items.effects!zPJOSM22ueBIRL4q.o6OH839bOMMTDPo0"

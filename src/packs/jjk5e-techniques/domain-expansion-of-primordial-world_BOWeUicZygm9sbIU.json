@@ -16,60 +16,6 @@
    "rules": "2014"
   },
   "activities": {
-   "snl3KBJuHFmvdVAU": {
-    "_id": "snl3KBJuHFmvdVAU",
-    "type": "damage",
-    "name": "Crushed: teleport or fly >10 ft (5d10 force, once per turn)",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "creature",
-      "count": "1",
-      "choice": true
-     },
-     "override": true
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "damage": {
-     "parts": [
-      {
-       "number": 5,
-       "denomination": 10,
-       "bonus": "",
-       "types": [
-        "force"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    }
-   },
    "LVCHA9VJCKaWTCmX": {
     "_id": "LVCHA9VJCKaWTCmX",
     "type": "utility",
@@ -112,47 +58,6 @@
      "concentration": false,
      "override": true
     }
-   },
-   "Par5cTjXMTuEqs9g": {
-    "_id": "Par5cTjXMTuEqs9g",
-    "type": "utility",
-    "name": "Domain: permanent Ley Line",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "X7H75ncohviNev8f",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -215,8 +120,19 @@
    "domainActivity": "LVCHA9VJCKaWTCmX",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "172c9e266c",
-   "domainSign": true
+   "rev": "1ff78cfc79",
+   "domainSign": true,
+   "domainRules": {
+    "self": [
+     "X7H75ncohviNev8f"
+    ],
+    "sky": {
+     "dice": "5d10",
+     "type": "force",
+     "feet": 10
+    }
+   },
+   "automationNotes": "You are under Ley Line while you are inside. Whoever else teleports or rises more than 10 ft above the ground takes 5d10 force, once per turn, and comes down."
   }
  },
  "folder": "xkcQZ0iOxpoEyfI2",
@@ -237,11 +153,27 @@
      "mode": 2,
      "value": "@prof",
      "priority": 20
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "grappled",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "restrained",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.ci.value",
+     "mode": 2,
+     "value": "prone",
+     "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Dragon Vein"

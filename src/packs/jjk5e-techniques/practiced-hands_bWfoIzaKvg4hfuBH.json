@@ -69,7 +69,13 @@
       "formula": "max(@abilities.wis.mod, @abilities.cha.mod) + @details.level"
      },
      "scaling": {}
-    }
+    },
+    "effects": [
+     {
+      "_id": "XJoptn8STXELKsvb",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -124,9 +130,33 @@
     "Jf6kX6ukS0BzcayA": 1
    },
    "automation": "automated",
-   "rev": "f0804cd6ff"
+   "rev": "6af3ae19d6"
   }
  },
  "folder": "dNStemY1SSBJjSwq",
- "_key": "!items!bWfoIzaKvg4hfuBH"
+ "_key": "!items!bWfoIzaKvg4hfuBH",
+ "effects": [
+  {
+   "_id": "XJoptn8STXELKsvb",
+   "name": "Pain Killer",
+   "img": "modules/jjk5e/icons/techniques/pain-killer.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Pain Killer",
+     "stopsDamageOverTime": true,
+     "endsTempHP": true
+    }
+   },
+   "_key": "!items.effects!bWfoIzaKvg4hfuBH.XJoptn8STXELKsvb"
+  }
+ ]
 }

@@ -19,7 +19,7 @@
    "l71aF9Qo5eXCITwG": {
     "_id": "l71aF9Qo5eXCITwG",
     "type": "utility",
-    "name": "Efficiency: stolen ability costs 1 less",
+    "name": "Efficiency: your next stolen ability costs 1 less",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -39,17 +39,26 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "4nBzBSFrUoD2Sn6F",
+      "onSave": false
+     }
+    ]
    },
    "QYRnTygBGHGnzYOb": {
     "_id": "QYRnTygBGHGnzYOb",
     "type": "utility",
-    "name": "Output: spend more CE on a stolen ability",
+    "name": "Output: 2 more CE in your next stolen ability",
     "sort": 100000,
     "activation": {
      "type": "special",
@@ -69,12 +78,144 @@
      "override": true
     },
     "target": {
+     "affects": {
+      "type": "self"
+     },
      "override": true
     },
     "duration": {
      "units": "inst",
      "override": true
-    }
+    },
+    "effects": [
+     {
+      "_id": "wJFuR78XFgQAViBy",
+      "onSave": false
+     }
+    ]
+   },
+   "DigestionSpeed01": {
+    "_id": "DigestionSpeed01",
+    "type": "utility",
+    "name": "Speed: +5 ft per CE to a stolen movement",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": true,
+      "max": "@prof"
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "9yPfjUJZqsCfYoXS",
+      "onSave": false
+     }
+    ]
+   },
+   "DigestionGuard01": {
+    "_id": "DigestionGuard01",
+    "type": "utility",
+    "name": "Reinforcement: +proficiency bonus to a stolen AC",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "reaction",
+     "value": 1,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "HjFfbSVyhmQef2Ve",
+      "onSave": false
+     }
+    ]
+   },
+   "DigestionHurry01": {
+    "_id": "DigestionHurry01",
+    "type": "utility",
+    "name": "Instinct: your next stolen ability is one step faster",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "DR2cdP8RmALzAeiJ",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -113,17 +254,160 @@
  "flags": {
   "jjk5e": {
    "ceCosts": {
-    "l71aF9Qo5eXCITwG": 1,
-    "QYRnTygBGHGnzYOb": 2
+    "DigestionSpeed01": 1,
+    "DigestionGuard01": 1,
+    "DigestionHurry01": 2
    },
    "technique": "Voracity",
    "level": 6,
    "spellFrom": "feat",
-   "automationNotes": "Hunger of the Accursed and Regurgitation already cost 1 less while you have this feature. Efficiency, Output, Speed, Reinforcement and Instinct change a stolen ability: adjust its cost, CE or action by hand.",
-   "automation": "partial",
-   "rev": "b8cc844eb3"
+   "automationNotes": "Hunger of the Accursed and Regurgitation already cost 1 less. Once per turn, choose one benefit before you use a stolen ability: 1 CE less, 2 CE more, 5 ft per CE, your proficiency bonus to AC against that attack, or one step faster.",
+   "automation": "automated",
+   "rev": "393314deb4",
+   "ceSteps": {
+    "DigestionSpeed01": 1
+   }
   }
  },
  "folder": "xeaTaRsDQ88YPtDB",
- "_key": "!items!gigQp0SO5fgfeziK"
+ "_key": "!items!gigQp0SO5fgfeziK",
+ "effects": [
+  {
+   "_id": "4nBzBSFrUoD2Sn6F",
+   "name": "Digestion: Efficiency",
+   "img": "modules/jjk5e/icons/techniques/voracity.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "digest": "efficiency"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!gigQp0SO5fgfeziK.4nBzBSFrUoD2Sn6F"
+  },
+  {
+   "_id": "wJFuR78XFgQAViBy",
+   "name": "Digestion: Output",
+   "img": "modules/jjk5e/icons/techniques/voracity.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "digest": "output"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!gigQp0SO5fgfeziK.wJFuR78XFgQAViBy"
+  },
+  {
+   "_id": "9yPfjUJZqsCfYoXS",
+   "name": "Digestion: Speed",
+   "img": "modules/jjk5e/icons/techniques/voracity.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "digest": "speed"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!gigQp0SO5fgfeziK.9yPfjUJZqsCfYoXS"
+  },
+  {
+   "_id": "HjFfbSVyhmQef2Ve",
+   "name": "Digestion: Reinforcement",
+   "img": "modules/jjk5e/icons/techniques/voracity.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+ @prof",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "digest": "reinforcement"
+    },
+    "dae": {
+     "specialDuration": [
+      "isAttacked"
+     ]
+    }
+   },
+   "_key": "!items.effects!gigQp0SO5fgfeziK.HjFfbSVyhmQef2Ve"
+  },
+  {
+   "_id": "DR2cdP8RmALzAeiJ",
+   "name": "Digestion: Instinct",
+   "img": "modules/jjk5e/icons/techniques/voracity.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "digest": "instinct"
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!gigQp0SO5fgfeziK.DR2cdP8RmALzAeiJ"
+  }
+ ]
 }

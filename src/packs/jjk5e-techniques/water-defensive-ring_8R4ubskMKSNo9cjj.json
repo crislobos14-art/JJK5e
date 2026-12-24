@@ -167,7 +167,7 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "3f578f4c18",
+   "rev": "63c2b21d18",
    "blockedBy": {
     "names": [
      "Water Defensive Ring"
@@ -217,7 +217,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Disaster Tides"
+     "technique": "Disaster Tides",
+     "endsWithTempHP": true
     }
    },
    "_key": "!items.effects!8R4ubskMKSNo9cjj.ZGq8HAIZkRoUm89g"

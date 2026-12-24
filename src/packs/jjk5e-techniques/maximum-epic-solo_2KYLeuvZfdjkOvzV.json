@@ -167,9 +167,14 @@
    "technique": "Rockstar",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "@scaling in the effect is fixed when applied: re-apply if you change the extra CE.",
+   "automationNotes": "While the solo lasts, a creature that fails a save against your technique has disadvantage on its next attack or ability check. A hostile creature that ends its turn within 15 ft takes the thunder damage.",
    "automation": "automated",
-   "rev": "ffb1e749f4"
+   "rev": "5988080d1f",
+   "failAlso": {
+    "technique": "Rockstar",
+    "effect": "pRvS9M5vCEumLwDR",
+    "whileEffect": "Epic Solo"
+   }
   }
  },
  "folder": "vosb36eMO9PhuX42",
@@ -215,10 +220,60 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Rockstar"
+     "technique": "Rockstar",
+     "aura": {
+      "feet": 15,
+      "when": "end",
+      "who": "foes",
+      "activity": "3UTSaf4Q5Ye9rawh"
+     }
     }
    },
    "_key": "!items.effects!2KYLeuvZfdjkOvzV.00qSk7tLQb4z6a7p"
+  },
+  {
+   "_id": "pRvS9M5vCEumLwDR",
+   "name": "Out of tune",
+   "img": "modules/jjk5e/icons/techniques/rockstar.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "flags.midi-qol.disadvantage.attack.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.disadvantage.ability.check.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    },
+    {
+     "key": "flags.midi-qol.disadvantage.skill.all",
+     "mode": 0,
+     "value": "1",
+     "priority": 20
+    }
+   ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "1Attack",
+      "isCheck",
+      "isSkill"
+     ]
+    }
+   },
+   "_key": "!items.effects!2KYLeuvZfdjkOvzV.pRvS9M5vCEumLwDR"
   }
  ]
 }

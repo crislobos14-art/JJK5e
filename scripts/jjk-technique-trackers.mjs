@@ -62,6 +62,11 @@ export const TRACKERS = {
     hint: ["Take 1 damage for every point a creature rolls above your save DC; regain 1 at the start of your turn unless at 0.",
       "Reciben 1 de daño por cada punto que una criatura saque por encima de tu CD; recuperan 1 al empezar tu turno salvo a 0."]
   }],
+  "Disaster Verdure": [{
+    id: "woodBalls", kind: "count", label: ["Wooden balls", "Bolas de madera"], max: () => 99, requires: /^Root Bundle$/i,
+    hint: ["Balls floating around you. Each use of Root Bundle makes two; sending one spends it, hit or miss.",
+      "Bolas que flotan a tu alrededor. Cada uso de Root Bundle crea dos; enviar una la gasta, acierte o falle."]
+  }],
   "Black Bird Manipulation": [{
     id: "crows", kind: "count", label: ["Crows", "Cuervos"], max: () => 99, start: 3,
     hint: ["Crows you currently have. Raven's Eye (6th) adds +1 passive Perception per crow.",
@@ -1437,9 +1442,9 @@ export function cursedWordBlockReason(actor, activity) {
   return readState(actor, vocal).value <= 0 ? L(...vocal.zero) : "";
 }
 
-/** Eye Drops: what the eyes take, halved, and whether they reach 0. */
-export async function hurtEyes(actor, damage) {
-  const [eyes] = TRACKERS["Paralyzing Gaze"], n = Math.floor(damage / 2), before = readState(actor, eyes).value;
+/** What the eyes take, halved with Eye Drops, and whether they reach 0. */
+export async function hurtEyes(actor, damage, halved = true) {
+  const [eyes] = TRACKERS["Paralyzing Gaze"], n = halved ? Math.floor(damage / 2) : damage, before = readState(actor, eyes).value;
   return { taken: n, before, zero: before > 0 && before - n <= 0, write: (value) => write(actor, eyes, { ...applyOp(actor, eyes, "add", value - before) }) };
 }
 

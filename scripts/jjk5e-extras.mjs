@@ -294,9 +294,22 @@ export function connectExtras(d) {
     const n = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 420 }, rejectClose: false,
       content: `<label>${t("Extra.EyeDamage")} <input type="number" name="n" min="1" max="500" step="1" value="1"></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => Number(button.form.elements.n.value) } });
     if (!Number.isInteger(n) || n < 1 || n > 500) return;
-    const eyes = await trackers.hurtEyes(actor, n), item = actor.items.get(activity.item.id), uses = item?.system?.uses, left = (Number(uses?.max) || 0) - (Number(uses?.spent) || 0);
+    await strainEyes(actor, n);
+  });
+  // «Any HP you regain affects your eyes as well», unless they are at 0.
+  onHook("dnd5e.applyDamage", async (actor, amount, options) => {
+    if (!actor?.isOwner || !(Number(amount) < 0) || options?.midiUndo || ![...(actor?.items ?? [])].some((i) => baseName(i) === "Immobilizing Eyes")) return;
+    const eyes = await game.modules.get(ID)?.api?.trackers?.hurtEyes?.(actor, 0, false);
+    if (eyes?.before > 0) await eyes.write(eyes.before - Math.trunc(Number(amount)));
+  });
+  /** «Your eyes take 1 damage for every 1 a creature rolls above your save DC»: halved with Eye Drops; at 0, blinded. */
+  async function strainEyes(actor, n) {
+    const trackers = game.modules.get(ID)?.api?.trackers, item = [...(actor?.items ?? [])].find((i) => i.system?.activities?.get?.(DROPS));
+    if (!(n > 0) || !trackers?.hurtEyes) return false;
+    const eyes = await trackers.hurtEyes(actor, n, !!item), uses = item?.system?.uses, left = (Number(uses?.max) || 0) - (Number(uses?.spent) || 0);
     let end = Math.max(0, eyes.before - eyes.taken);
-    if (eyes.zero && left > 0) {
+    if (!(eyes.before > 0)) return false;
+    if (item && eyes.zero && left > 0) {
       await item.update({ "system.uses.spent": (Number(uses.spent) || 0) + 1 });
       let saved = hasFeatureNamed(actor, "Reverse Cursed Technique");
       if (!saved) { const rolls = await actor.rollSavingThrow({ ability: "con", target: 20 }, { configure: false }, {}); saved = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) >= 20; }
@@ -304,7 +317,11 @@ export function connectExtras(d) {
     }
     await eyes.write(end);
     await chat(actor, `<p>${t("Extra.Eyes", { name: esc(actor.name), n: eyes.taken, left: end })}</p>`);
-  });
+    if (end > 0) return true;
+    const gaze = [...actor.items].find((i) => baseName(i) === "Immobilizing Eyes"), blind = [...(gaze?.effects ?? [])].find((e) => e.statuses?.has?.("blinded"));
+    if (blind && ![...actor.effects].some((e) => e.name === blind.name)) { const { _id, ...data } = blind.toObject(); await actor.createEmbeddedDocuments("ActiveEffect", [d.fxData({ ...data, transfer: false, disabled: false, origin: gaze.uuid })]); }
+    return true;
+  }
 
   /* ---- Inauspicious Beast Banishment: a failed save undoes what that creature had summoned ---- */
   onHook("createActiveEffect", async (effect) => {
@@ -385,5 +402,5 @@ export function connectExtras(d) {
     const limit = d.threshold(saver);
     return damage > limit ? "advantage" : damage < limit ? "disadvantage" : null;
   };
-  return { veil, refined, cannotMiss, strongEdge };
+  return { veil, refined, cannotMiss, strongEdge, strainEyes };
 }

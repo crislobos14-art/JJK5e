@@ -178,7 +178,7 @@
     ]
    },
    "automation": "automated",
-   "rev": "0d2cae78d5",
+   "rev": "e26cdcebdf",
    "needsEffect": {
     "names": [
      "Regalia"
@@ -211,7 +211,7 @@
     {
      "key": "system.bonuses.mwak.damage",
      "mode": 2,
-     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18) + floor(min(@details.level, 6) / 6))",
+     "value": "+ (1 + floor(min(@details.level, 6) / 6) + floor(min(@details.level, 11) / 11) + floor(min(@details.level, 18) / 18))",
      "priority": 20
     }
    ],

@@ -163,13 +163,13 @@
      ]
     ]
    },
-   "automation": "partial",
-   "rev": "3a7655a432",
+   "automation": "automated",
+   "rev": "324f5e958f",
    "mantleOfResolve": {
     "activate": "xROz3gAcBRYclR9H",
     "pulse": "8ixahN2Y5m7p7wWo"
    },
-   "automationNotes": "The 6 CE activation requires Freezing Resolve. The aura records the cold dice when it is applied and offers the same damage after the weapon effect ends, while the aura remains active."
+   "automationNotes": "It needs Freezing Resolve. The aura records the cold dice when it is applied. Any creature that enters the ring or starts its turn within 10 ft rolls the Constitution save by itself, and on a failure its speed becomes 0."
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -205,7 +205,17 @@
    "flags": {
     "jjk5e": {
      "technique": "Blazing Courage",
-     "mantleOfResolveDice": true
+     "mantleOfResolveDice": true,
+     "aura": {
+      "feet": 10,
+      "when": [
+       "enter",
+       "start"
+      ],
+      "who": "all",
+      "activity": "8ixahN2Y5m7p7wWo",
+      "fail": "STL11uVe7wSv6Rdq"
+     }
     }
    },
    "_key": "!items.effects!4b5KMI6lzVkZEZ0A.DgZz2dENgm7MyXcs"

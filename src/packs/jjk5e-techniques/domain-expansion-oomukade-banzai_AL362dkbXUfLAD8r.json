@@ -98,64 +98,6 @@
      "concentration": false,
      "override": true
     }
-   },
-   "OomukadeAssist01": {
-    "_id": "OomukadeAssist01",
-    "type": "damage",
-    "name": "Centipedes assist: +2d10 on an attack vs a restrained creature",
-    "sort": 0,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "An attack hits a creature the centipedes restrain",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "count": "1",
-      "type": "creature"
-     },
-     "template": {},
-     "override": true,
-     "prompt": true
-    },
-    "duration": {
-     "value": "1",
-     "units": "minute",
-     "concentration": false
-    },
-    "damage": {
-     "parts": [
-      {
-       "number": 2,
-       "denomination": 10,
-       "bonus": "",
-       "types": [
-        "piercing"
-       ],
-       "custom": {
-        "enabled": false,
-        "formula": ""
-       },
-       "scaling": {
-        "number": 1
-       }
-      }
-     ]
-    },
-    "effects": []
    }
   },
   "uses": {
@@ -218,13 +160,19 @@
    "domainActivity": "vrBtWoQkyKsrjjDL",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "8b2ce89391",
+   "rev": "8337a61cd8",
    "domainSign": true,
    "domainPulse": {
     "CElllpRCkEQhgmv7": {
      "who": "all"
     }
-   }
+   },
+   "domainRules": {
+    "sure": {
+     "summons": true
+    }
+   },
+   "automationNotes": "At initiative 20 the centipedes restrain everyone else. Each attack against somebody they hold deals 2d10 more. At the start of its turn a creature rolls Athletics to get free. The attacks of your centipedes cannot miss inside."
   }
  },
  "effects": [
@@ -240,7 +188,7 @@
      "key": "flags.midi-qol.OverTime",
      "mode": 0,
      "priority": 20,
-     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, saveCount=1-, label=\"Oomukade Banzai (Athletics)\""
+     "value": "turn=start, rollType=skill, saveAbility=ath, saveDC=JJKORIGINDC, saveCount=1-, label=\"Oomukade Banzai (Athletics)\""
     }
    ],
    "transfer": false,
@@ -251,7 +199,11 @@
    "description": "<p>Restrained by centipedes: escape with Strength (Athletics) at the start of its turns. Attacks against it deal +2d10 (GM adds).</p>",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "attackedHarder": {
+      "dice": "2d10"
+     },
+     "endsWithDomain": true
     }
    },
    "_key": "!items.effects!AL362dkbXUfLAD8r.GlGyR2r3uyAPzhDG"

@@ -172,17 +172,20 @@
    "domainActivity": "eG4EszGJmKw5HLa2",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "6e2a58a4cc",
-   "automationNotes": "At initiative 20 use the free Kirin refresh with the chosen CE ability. The GM adjudicates the continuously active beasts and their attacks.",
+   "rev": "00114c97ec",
+   "automationNotes": "While you are inside, your speed is doubled, you have +5 AC and you ignore exhaustion, as with Reiki and Kirin. The Kaichi horn needs no summon and always hits. At initiative 20 the card gives the temporary hit points of Kirin. Ryu has no stat block in the manual: the GM plays it.",
    "domainSign": true,
-   "selfEffects": {
-    "eG4EszGJmKw5HLa2": [
-     "XCy124g3vaSq3hrM"
-    ]
-   },
    "domainPulse": {
     "wMjZLY9zkXdFKZ0h": {
      "who": "self"
+    }
+   },
+   "domainRules": {
+    "self": [
+     "XCy124g3vaSq3hrM"
+    ],
+    "sure": {
+     "summons": true
     }
    }
   }
@@ -199,10 +202,51 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>All four beasts are active without side effects; Kaichi and Ryu attacks always hit (domain sure-hit, applied by the module to technique attacks).</p>",
-   "changes": [],
-   "duration": {
-    "rounds": 10
-   },
+   "changes": [
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.swim",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.fly",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.climb",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.burrow",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.ac.bonus",
+     "mode": 2,
+     "value": "+5",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.exhaustion",
+     "mode": 5,
+     "value": "0",
+     "priority": 20
+    }
+   ],
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Auspicious Beast Summon"

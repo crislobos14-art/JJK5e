@@ -162,13 +162,17 @@
    "domainActivity": "gnudM0Ct4ZtFL1nt",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "99d723c7cd",
+   "rev": "966766481c",
    "domainSign": true,
    "domainPulse": {
     "ntQZBwvZ067ir5cJ": {
      "who": "all"
     }
-   }
+   },
+   "domainRules": {
+    "full": "Store and Release"
+   },
+   "automationNotes": "Your Jin charges do not run out while you are inside. At initiative 20, everyone else gains one negative Jin charge: 1d6 less damage for each, until the domain closes."
   }
  },
  "folder": "F6im2Ck5LFiG7ZIX",
@@ -214,7 +218,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Fa Jin"
+     "technique": "Fa Jin",
+     "endsWithDomain": true
     }
    },
    "_key": "!items.effects!WwelZoITRpIds1NY.HeKY4MEQ5GmJss5g"

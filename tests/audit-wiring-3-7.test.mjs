@@ -45,8 +45,10 @@ test("3.7 · Reverse Scale bloquea la curación; Resounding Voice, Predictable S
   assert.equal(cone.target.template.type, "cone");
   assert.equal(cone.target.template.size, "35");
   assert.equal(voice.flags.jjk5e.ceCosts[cone._id], 3);
-  assert.ok(find("techniques", "Predictable Strikes").effects[0].changes.some(c => c.key === "flags.midi-qol.optional.predictable.attack.all" && c.value === "critical"));
+  // 3.51: the module makes the hit critical, only with G Warstaff and only against somebody seen 3 seconds ahead.
+  assert.equal(find("techniques", "Predictable Strikes").flags.jjk5e.foreseenCritical, 3);
   const realm = find("techniques", "Domain Expansion: Auspicious Beasts’ Realm");
-  assert.deepEqual(realm.flags.jjk5e.selfEffects, { eG4EszGJmKw5HLa2: ["XCy124g3vaSq3hrM"] });
+  // 3.51: the effect stands on the caster while it is inside, and leaves with the domain.
+  assert.deepEqual(realm.flags.jjk5e.domainRules.self, ["XCy124g3vaSq3hrM"]);
   assert.equal(find("techniques", "Prograde").effects.filter(e => e.name === "Certain Victory").length, 1);
 });

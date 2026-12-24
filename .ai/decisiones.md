@@ -755,3 +755,22 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Living Bomb: la explosión alcanza a todos, también a quien la usa. La ventana deja quitar criaturas.
 - `askInk` acepta `risky`: Enter cancela en lo que no se puede deshacer.
 - Siguen parciales: Inverted Spear of Heaven (el manual no dice qué rasgos apaga), Hand Sword, Nyoi Staff, Cursed Lantern, Cursewrought Weapon con munición.
+
+## 3.51.0 · Every innate technique and its reversal, read again against the manual
+- Módulos nuevos: `jjk5e-standing` (lo que hace un dominio mientras está abierto; datos en `flags.jjk5e.domainRules`) y `jjk5e-details` (letra pequeña: auras, marcas en dos pasos, EM temporal, pruebas para soltarse).
+- Un efecto de dominio lleva `standing { by, opening, id }`. El DJ lo pone al abrir o al entrar y lo quita al salir, al cerrar o con una protección contra dominios.
+- «All creatures within your domain» se aplica a los demás, no a quien lo abre, salvo que el texto lo incluya.
+- Lunar Palace: moverse cuenta una vez por turno; acción, acción adicional y reacción, una vez cada una.
+- Of Primordial World: quien sube más de 10 pies recibe el daño y baja al suelo. El manual dice que es aplastado.
+- Heaven's Gate: el daño de caída máximo es 20d6, 120.
+- Ceremonial Sea of Light: «half of the damage» es la mitad de la tirada, una vez, no por criatura.
+- EM temporal: sube el máximo mientras dura y se gasta antes que la propia. El manual no lo detalla. `ceTemp` guarda cuánto se prestó.
+- Hallowed Zone y Ritual Dance: quien crea la zona no recibe EM temporal («doesn't affect yourself»).
+- Fa Jin y Offensive Tactics: «an additional damage die» es un dado igual al del ataque.
+- Predictable Strikes: el crítico se aplica al primer acierto válido del turno. Sustituye al bono opcional de Midi-QOL, que servía para cualquier arma.
+- Enlarged Gavel: el manual solo da la escala d8, d10, d12, 2d8. El martillo ligero y el mazo siguen como decisión del DJ.
+- Un personaje que ya existe conserva las actividades retiradas hasta que se actualiza: Encased (Extreme Cold), Regain control (Comedy), Turn Warstaff hit into a critical, Domain active (varios dominios).
+- `resolveOverTimeDC` parte de lo que el efecto tiene en ese momento, no de los datos de creación: así no se pierde lo que añadió otro hook.
+- Un mapa de posiciones de fichas se guarda solo en clientes DJ: `preUpdateToken` no llega a los demás.
+- Siguen parciales o del DJ: Ryu sin ficha, efectos y extremidad atascada de Sky Shape, orden de las estrellas de Love Rendezvous, Extreme Opposites, transformación de Body of the Devourer, Rule of Three.
+- Pruebas adaptadas porque cambia el comportamiento, con una comprobación equivalente: `audit-global-2`, `audit-wiring-3-7`, `auditoria-tecnicas-3-14`, `emulator-3-25-2`.

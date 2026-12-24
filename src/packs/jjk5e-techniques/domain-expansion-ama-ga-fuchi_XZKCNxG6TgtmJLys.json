@@ -59,52 +59,10 @@
      "override": true
     }
    },
-   "uGy8WOOKOdVVoNea": {
-    "_id": "uGy8WOOKOdVVoNea",
-    "type": "utility",
-    "name": "Initiative 20: Orochi bites (1d8 creatures)",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [],
-    "roll": {
-     "formula": "1d8",
-     "name": "Creatures bitten",
-     "prompt": false,
-     "visible": true
-    }
-   },
    "ewxv9sb7AId0jioz": {
     "_id": "ewxv9sb7AId0jioz",
     "type": "damage",
-    "name": "Orochi bite",
+    "name": "Initiative 20: Orochi bites (1d8 creatures)",
     "sort": 0,
     "img": null,
     "activation": {
@@ -131,8 +89,7 @@
     },
     "target": {
      "affects": {
-      "type": "enemy",
-      "choice": true
+      "type": "creature"
      },
      "override": true
     },
@@ -215,13 +172,14 @@
    },
    "domainActivity": "cPbKSWALLWbfQa6a",
    "spellFrom": "feat",
-   "automationNotes": "Bite damage uses 4d10 piercing as a stand-in; use the Yamata no Orochi stat block's bite if you have it.",
+   "automationNotes": "At initiative 20 the card rolls a d8 and asks for up to that many creatures: each one suffers a bite of Yamata no Orochi.",
    "automation": "automated",
-   "rev": "282aaedc67",
+   "rev": "c36aa67d29",
    "domainSign": true,
    "domainPulse": {
-    "uGy8WOOKOdVVoNea": {
-     "who": "self"
+    "ewxv9sb7AId0jioz": {
+     "who": "choice",
+     "max": "1d8"
     }
    }
   }

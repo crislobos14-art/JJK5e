@@ -208,3 +208,6 @@ Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 
 
 ## 3.50.0 · Herramientas malditas
 16 objetos, 2 técnicas, 4 dotes y 1 rasgo de clase pasan a automáticos. Seguimiento en `docs/advanced-technique-automation.md`.
+
+## 3.51.0 · Auditoría de las 81 técnicas innatas y sus inversiones
+86 rasgos corregidos en 51 técnicas. Dominios que actúan mientras están abiertos, auras, EM temporal y dados del manual.

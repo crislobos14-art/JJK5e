@@ -548,7 +548,7 @@
     "U2P7BTV8Ey6KHkeh": 1
    },
    "automation": "automated",
-   "rev": "4c9c51efcc",
+   "rev": "2d9aadf91c",
    "dmgScale": {
     "OCUpf0dX1NW95qdb": [
      [
@@ -609,14 +609,7 @@
    "statuses": [
     "restrained"
    ],
-   "changes": [
-    {
-     "key": "flags.midi-qol.OverTime",
-     "mode": 0,
-     "priority": 20,
-     "value": "turn=start, saveAbility=str, saveDC=JJKORIGINDC, label=Snare Trap (Athletics/Acrobatics)"
-    }
-   ],
+   "changes": [],
    "transfer": false,
    "disabled": false,
    "duration": {
@@ -625,7 +618,13 @@
    "description": "",
    "flags": {
     "jjk5e": {
-     "condition": "restrained"
+     "condition": "restrained",
+     "breakFree": {
+      "skills": [
+       "ath",
+       "acr"
+      ]
+     }
     }
    },
    "_key": "!items.effects!geIiULNWftqTgOLM.VnwjNLPHF7f26e7y"

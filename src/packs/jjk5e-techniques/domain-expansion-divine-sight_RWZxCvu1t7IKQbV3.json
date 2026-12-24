@@ -62,7 +62,7 @@
    "cqt5Q6LR9LrDi5iX": {
     "_id": "cqt5Q6LR9LrDi5iX",
     "type": "utility",
-    "name": "Initiative 20: Cursed Mark on everyone",
+    "name": "Initiative 20: Critical Mark on everyone",
     "sort": 0,
     "img": null,
     "activation": {
@@ -96,7 +96,50 @@
     },
     "effects": [
      {
-      "_id": "VJScPCSjPtgP9hrw",
+      "_id": "id9T99JSoygXnHsp",
+      "onSave": false
+     }
+    ]
+   },
+   "DivineMultiMark1": {
+    "_id": "DivineMultiMark1",
+    "type": "utility",
+    "name": "Initiative 20: Multi-Mark on everyone",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "T8yJWpTGmqornNX2",
       "onSave": false
      }
     ]
@@ -162,12 +205,34 @@
    "domainActivity": "1Fah1CmRzIOZhFk5",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "25f3634416",
+   "rev": "d79e3aeea0",
    "domainSign": true,
    "domainPulse": {
     "cqt5Q6LR9LrDi5iX": {
      "who": "all"
+    },
+    "DivineMultiMark1": {
+     "who": "all"
     }
+   },
+   "domainRules": {
+    "self": [
+     "bd7TRBNUNvAmtMSW"
+    ],
+    "sure": {
+     "attacks": true
+    }
+   },
+   "automationNotes": "None of your attacks inside the domain can miss, and they ignore cover. At initiative 20, choose which Cursed Mark everyone else receives. The marks end with the domain.",
+   "endsOwn": {
+    "cqt5Q6LR9LrDi5iX": [
+     "Critical Mark",
+     "Multi-Mark"
+    ],
+    "DivineMultiMark1": [
+     "Critical Mark",
+     "Multi-Mark"
+    ]
    }
   }
  },
@@ -175,8 +240,8 @@
  "_key": "!items!RWZxCvu1t7IKQbV3",
  "effects": [
   {
-   "_id": "VJScPCSjPtgP9hrw",
-   "name": "Divine Sight mark",
+   "_id": "bd7TRBNUNvAmtMSW",
+   "name": "Piercing Schrift (domain)",
    "img": "modules/jjk5e/icons/techniques/schrift-x-domain.svg",
    "type": "base",
    "transfer": false,
@@ -185,21 +250,63 @@
    "description": "",
    "changes": [
     {
-     "key": "flags.midi-qol.grants.advantage.attack.all",
+     "key": "flags.midi-qol.ignoreCover",
      "mode": 0,
      "value": "1",
      "priority": 20
     }
    ],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    }
+   },
+   "_key": "!items.effects!RWZxCvu1t7IKQbV3.bd7TRBNUNvAmtMSW"
+  },
+  {
+   "_id": "id9T99JSoygXnHsp",
+   "name": "Critical Mark",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>Next hit by the caster is at advantage and deals critical damage, then the mark ends (simplified: from the first hit).</p>",
+   "changes": [],
    "duration": {
     "rounds": 10
    },
    "flags": {
     "jjk5e": {
-     "technique": "Schrift X"
+     "technique": "Schrift X",
+     "endsWithDomain": true,
+     "critMark": true
+    },
+    "dae": {}
+   },
+   "_key": "!items.effects!RWZxCvu1t7IKQbV3.id9T99JSoygXnHsp"
+  },
+  {
+   "_id": "T8yJWpTGmqornNX2",
+   "name": "Multi-Mark",
+   "img": "modules/jjk5e/icons/techniques/schrift-x.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "<p>One split ranged attack hits each marked creature (attack each).</p>",
+   "changes": [],
+   "duration": {
+    "rounds": 10
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Schrift X",
+     "endsWithDomain": true
     }
    },
-   "_key": "!items.effects!RWZxCvu1t7IKQbV3.VJScPCSjPtgP9hrw"
+   "_key": "!items.effects!RWZxCvu1t7IKQbV3.T8yJWpTGmqornNX2"
   }
  ]
 }

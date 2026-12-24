@@ -104,7 +104,10 @@ export function connectAdvanced(d) {
     const { rule, tokens, side } = rowsFor(actor, activity);
     let aim = tokens;
     if (rule.who !== "self" && tokens.length) {
-      const max = rule.max ? Math.max(1, Math.floor(Number(new Roll(String(rule.max), rollData(actor)).evaluateSync({ strict: false }).total) || 1)) : tokens.length;
+      // «Roll a 1d8. That number of creatures of your choice…»: the die is rolled where everyone sees it.
+      const dice = /\dd\d/.test(String(rule.max ?? "")) ? await new Roll(String(rule.max)).evaluate() : null;
+      await dice?.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flavor: esc(activity.item.name) });
+      const max = dice ? Math.max(1, dice.total) : rule.max ? Math.max(1, Math.floor(Number(new Roll(String(rule.max), rollData(actor)).evaluateSync({ strict: false }).total) || 1)) : tokens.length;
       let left = max;
       const first = (tk) => rule.who !== "choice" || Number(tk.disposition) !== side;
       const picked = await ask(activity.item.name, `<p>${t("Adv.PulseChoose", { n: max })}</p>${tokens.map((tk) => `<label class="jjk-check"><input type="checkbox" name="who" value="${esc(tk.id)}" ${first(tk) && left-- > 0 ? "checked" : ""}> ${esc(tk.name)}</label>`).join("")}`,
@@ -400,22 +403,23 @@ export function connectAdvanced(d) {
   }));
 
   /* ---- Bloodbath: «your blood manipulation techniques can use hit points from other creatures within the domain» ---- */
-  const DONOR = "BloodbathDonor01", BLOODBATH = "Domain Expansion: Bloodbath", HP = "system.attributes.hp.value";
-  const donorOf = (actor) => {
+  const DONORS = { BloodbathDonor01: ["Blood Manipulation", "Domain Expansion: Bloodbath"], RotBloodDonor001: ["Rot", "Domain Expansion: Mind Palace of Corrupted Ego"] }, HP = "system.attributes.hp.value";
+  // Mind Palace of Corrupted Ego: «your Rot Techniques use hit points from other creatures within your domain».
+  const donorOf = (actor, technique) => {
     const uuid = actor?.getFlag?.(ID, "bloodDonor"), token = uuid && tokensHere().find((tk) => tk.uuid === uuid);
-    return token?.actor && ownDomainSource(actor, BLOODBATH) && insideDomain(getDomain(actor), token) && !domainWard(token) && Number(token.actor.system?.attributes?.hp?.value) > 0 ? token : null;
+    return token?.actor && Object.values(DONORS).some(([name, domain]) => (!technique || name === technique) && ownDomainSource(actor, domain)) && insideDomain(getDomain(actor), token) && !domainWard(token) && Number(token.actor.system?.attributes?.hp?.value) > 0 ? token : null;
   };
   onHook("dnd5e.postUseActivity", async (activity) => {
     const actor = actorOf(activity), token = docOf([...(game.user?.targets ?? [])][0]);
-    if (activity?.id !== DONOR || !actor?.isOwner) return;
+    if (!DONORS[activity?.id] || !actor?.isOwner) return;
     if (!token || token.actor?.uuid === actor.uuid) { await actor.unsetFlag(ID, "bloodDonor"); return ui.notifications.info(t("Adv.OwnBlood")); }
     await actor.setFlag(ID, "bloodDonor", token.uuid);
     ui.notifications[donorOf(actor) ? "info" : "warn"](t(donorOf(actor) ? "Adv.Donor" : "Adv.NoDonor", { name: token.name }));
   });
   Hooks.on("dnd5e.activityConsumption", quiet("bloodbath", (activity, _usage, _message, updates) => {
-    const actor = actorOf(activity), update = updates?.actor;
-    if (flags(activity?.item).technique !== "Blood Manipulation" || !update) return;
-    const token = donorOf(actor), flat = HP in update, now = Number(actor.system?.attributes?.hp?.value), next = Number(flat ? update[HP] : foundry.utils.getProperty(update, HP)), cost = now - next;
+    const actor = actorOf(activity), update = updates?.actor, technique = flags(activity?.item).technique;
+    if (!Object.values(DONORS).some(([name]) => name === technique) || !update) return;
+    const token = donorOf(actor, technique), flat = HP in update, now = Number(actor.system?.attributes?.hp?.value), next = Number(flat ? update[HP] : foundry.utils.getProperty(update, HP)), cost = now - next;
     if (!token || !(cost > 0)) return;
     if (flat) update[HP] = now; else foundry.utils.setProperty(update, HP, now);
     viaTech("takeBlood", { actorUuid: actor.uuid, tokenUuid: token.uuid, amount: cost })?.catch?.((err) => reportError("bloodbath", err));

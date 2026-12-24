@@ -7,7 +7,7 @@
  */
 import { previewStats } from "./jjk-technique-preview.mjs";
 import { statusChips } from "./sealed-ink-status.mjs";
-import { extraReactionRule } from "./jjk5e-limit-rules.mjs";
+import { extraReactionRule, extraReactionsOf } from "./jjk5e-limit-rules.mjs";
 import { explain } from "./jjk-technique-guide.mjs";
 
 const ID = "jjk5e";
@@ -58,7 +58,7 @@ export function extraReactions(actor, stamp) {
   for (const item of list(actor?.items)) for (const activity of activitiesOf(item)) {
     if (!String(activity.activation?.type ?? "").startsWith("reaction")) continue;
     const rule = extraReactionRule(activity.id, flagsOf(item), (name) => names.has(name), (name) => list(actor?.effects).some((e) => e.name === name && !e.disabled));
-    if (rule) out.set(rule.feature, { name: rule.feature, max: rule.n, left: Math.max(0, rule.n - (row?.at === stamp ? Number(row.used?.[rule.feature.replaceAll(" ", "")]) || 0 : 0)) });
+    if (rule) out.set(rule.feature, { name: rule.feature, max: extraReactionsOf(rule, actor), left: Math.max(0, extraReactionsOf(rule, actor) - (row?.at === stamp ? Number(row.used?.[rule.feature.replaceAll(" ", "")]) || 0 : 0)) });
   }
   return [...out.values()];
 }

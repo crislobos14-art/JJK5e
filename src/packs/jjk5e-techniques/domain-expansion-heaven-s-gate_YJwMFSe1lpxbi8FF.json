@@ -58,60 +58,6 @@
      "concentration": false,
      "override": true
     }
-   },
-   "TmtznVfxwejp427U": {
-    "_id": "TmtznVfxwejp427U",
-    "type": "damage",
-    "name": "Domain ends: maximum falling damage",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "enemy",
-      "choice": false
-     },
-     "override": true
-    },
-    "effects": [],
-    "damage": {
-     "parts": [
-      {
-       "number": null,
-       "denomination": null,
-       "bonus": "",
-       "types": [
-        "bludgeoning"
-       ],
-       "custom": {
-        "enabled": true,
-        "formula": "120"
-       },
-       "scaling": {}
-      }
-     ]
-    }
    }
   },
   "uses": {
@@ -173,10 +119,16 @@
    },
    "domainActivity": "MN0be4SB5YtWDO4A",
    "spellFrom": "feat",
-   "automationNotes": "Hostiles without fly speed are falling throughout (20d6 max = 120).",
+   "automationNotes": "When the domain closes, each hostile creature inside without a flying speed takes the maximum falling damage, 120.",
    "automation": "automated",
-   "rev": "3f191a7f78",
-   "domainSign": true
+   "rev": "4c121ed0a5",
+   "domainSign": true,
+   "domainRules": {
+    "falls": {
+     "damage": 120,
+     "type": "bludgeoning"
+    }
+   }
   }
  },
  "folder": "i7KDxPjzj0GuzdPl",

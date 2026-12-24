@@ -160,3 +160,31 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Quick Pose | Usa la reacción en el turno de otro. | El turno extra acaba con ese turno y llega el letargo. |
 | Regalia Versatility | Cambia a escudo y a arma a distancia. | El bono cambia de sitio. |
 | You Lost to a Monkey | Acierta un ataque con Midi-QOL. | Ofrece el crítico una vez por asalto. |
+
+## Por rasgo (3.51.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Heaven and Earth | Abre el dominio, saca a una criatura y devuélvela. Ciérralo. | Queda cegada solo mientras está dentro. |
+| Hallowed Zone | Abre con un aliado dentro que use una técnica. | Suma daño, no falla y gana EM temporal. Al cerrar, la pierde. |
+| Ritual Dance | Gasta 5 EM y aplica el efecto a dos aliados. | +25 de daño y 5 EM temporal a cada uno. |
+| Lunar Palace Womb of Time | Mueve a un enemigo y usa su acción. | 8d10 por cada cosa, una vez por turno. |
+| Silken Strand | Mueve a un enemigo 15 pies. | 6d10 cortante. |
+| Of Primordial World | Sube a un enemigo a 20 pies. | 5d10 y baja al suelo. |
+| Heaven's Gate | Cierra el dominio con un enemigo sin vuelo. | 120 contundente. |
+| Raging Tempest | Usa Cutting winds dentro. | Apunta a todos, sin plantilla. |
+| Synesthesia | Iniciativa 20 con dos criaturas. | Un d4 por criatura; al final de su turno tiran para recuperarlo. |
+| Mandala of Dependant Origination | Elige Spikey y mueve a alguien. Después elige Shifting. | 2d4 por cada 5 pies; luego terreno difícil. |
+| Decay | Infecta a alguien y pasa a tu turno. | El daño llega al empezar tu turno y baja su máximo. |
+| Critical Mark | Marca y acierta dos veces. | La segunda va con ventaja y es crítica. La marca se va. |
+| Ice Creation | Apresa a alguien y quédate envenenado. | El hielo desaparece. |
+| Mantle of Courage | Actívalo y haz que un enemigo entre y empiece su turno dentro. | Tira Constitución cada vez. |
+| Mantle of Resolve | Igual, con Freezing Resolve. | Si falla, su velocidad es 0. |
+| Stone Arms | Apresa a alguien y pasa a su turno. | Una tarjeta le deja soltarse con su acción. |
+| Sfumato | Falla la salvación con velocidad 30. | 5 pies menos por turno. Al sexto, apresado. |
+| Paralyzing Gaze | Haz que la criatura supere tu CD por 5. | El contador de ojos baja 5. |
+| Comedy | Usa la actividad de deconstruir con un enemigo. | Si gana, Comedy se apaga hasta tu salvación. |
+| Digestion | Usa Efficiency y después un rasgo robado. | Cuesta 1 menos y el beneficio se gasta. |
+| Predictable Strikes | Acierta con el Warstaff a alguien con 3 segundos. | Primer acierto del turno crítico. |
+| Epic Solo | Un enemigo falla una salvación y acaba su turno a 15 pies. | Desventaja en su próxima tirada y daño de trueno. |
+| Living Bomb | Acierta a una mano. | 8 EM, sin escalado. |

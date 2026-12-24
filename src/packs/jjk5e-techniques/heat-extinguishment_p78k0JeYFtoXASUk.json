@@ -86,11 +86,18 @@
      }
     },
     "range": {
-     "value": "30",
+     "value": "5",
      "units": "ft",
      "override": true
     },
-    "target": {},
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    },
     "duration": {
      "units": "inst"
     },
@@ -343,7 +350,7 @@
    },
    "automationNotes": "When you take fire damage, the card offers the reaction (2 CE) and gives back 6d8 of it. Failing Hypothermic Touch by 5 or more leaves its speed at 0 until the end of its turn. Nullifying an area of fire is resolved at the table.",
    "automation": "partial",
-   "rev": "781c7e6b99",
+   "rev": "34d3fc7440",
    "failBy": {
     "TwHrX3jWHk1dqtBs": [
      {

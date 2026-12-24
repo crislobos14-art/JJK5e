@@ -170,8 +170,8 @@
    "level": 6,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "9e9b426473",
-   "automationNotes": "The roll uses 4d8 + twice STR (the top tier, 2d8, doubled). With the enlarged pole hammer (d10 to d12), roll 2d12 instead. The manual does not say how the light hammer or the maul move up the tier ladder; the GM decides."
+   "rev": "c0f79f0fca",
+   "automationNotes": "While the gavel is enlarged the pole hammer rolls 1d12. The swing asks which form you use and rolls twice its dice and twice your Strength modifier. The manual does not say how the light hammer and the maul go up the ladder: the module rolls 1d6 and 2d8, and the GM decides."
   }
  },
  "folder": "jvdEqnCHI6BBkSgt",
@@ -186,14 +186,7 @@
    "disabled": false,
    "statuses": [],
    "description": "<p>Damage die one tier higher for 1 minute (+1d2 approximates the tier step).</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ 1d2",
-     "priority": 20
-    }
-   ],
+   "changes": [],
    "duration": {
     "rounds": 10
    },

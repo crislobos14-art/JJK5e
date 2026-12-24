@@ -112,7 +112,7 @@ test("Compendium: the remaining corrections of the manual audit", () => {
   assert.ok(keys("Fist of Absorbing Power", "Negative Jin ×3 (absorbed)").includes("system.bonuses.rwak.damage"));
   assert.ok(keys("Domain Expansion: Chamber of Fractured Reflections", "Immobilized (domain)").includes("system.bonuses.mwak.attack"));
   assert.ok(fx("Domain Expansion: Wara Ningyo", "Resonance seal"));
-  assert.match(fx("Domain Expansion: Hallowed Zone", "Hallowed Zone").changes.at(-1).value, /5 \*/);
+  assert.match(fx("Domain Expansion: Hallowed Zone", "Hallowed Zone").changes.find(c => /techniqueBonus$/.test(c.key)).value, /5 \*/);
   assert.match(fx("Fine Line", "Frightened (Fine Line)").changes[0].value, /saveAbility=dex/);
   for (const [n, e] of [["Maximum: Sacrifice", "Sacrifice barrier"], ["Storm Creation", "Storm (caught)"], ["Comedic Foil", "Comedic Foil"]])
     assert.match(fx(n, e).changes.find(c => c.key.endsWith("OverTime")).value, /saveRemove=false/, n);

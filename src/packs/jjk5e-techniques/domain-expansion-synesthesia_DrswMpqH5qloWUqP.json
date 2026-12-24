@@ -19,7 +19,7 @@
    "ne7CBK5oUp34sNnZ": {
     "_id": "ne7CBK5oUp34sNnZ",
     "type": "utility",
-    "name": "Initiative 20: invert a sense (d4)",
+    "name": "Initiative 20: invert a sense (d4 each)",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -48,12 +48,6 @@
     "duration": {
      "units": "inst",
      "override": true
-    },
-    "roll": {
-     "formula": "1d4",
-     "name": "Sense: 1 taste, 2 smell, 3 touch, 4 sight",
-     "prompt": false,
-     "visible": true
     }
    },
    "lIx4cq4Ebxtoix4e": {
@@ -159,17 +153,112 @@
    },
    "domainActivity": "lIx4cq4Ebxtoix4e",
    "spellFrom": "feat",
-   "automationNotes": "Sight lost = blinded. CE check at end of its turn to recover. Inverse is free and unlimited in the domain.",
+   "automationNotes": "At initiative 20 the module rolls a d4 for each creature you choose: taste, smell, touch or sight, which leaves it blinded. At the end of its turn it rolls a Cursed Energy check to recover it. Inverse costs nothing inside.",
    "automation": "automated",
-   "rev": "1af3f46592",
+   "rev": "0555dcf2f6",
    "domainSign": true,
    "domainPulse": {
     "ne7CBK5oUp34sNnZ": {
      "who": "choice"
     }
-   }
+   },
+   "domainRules": {
+    "senses": {
+     "activity": "ne7CBK5oUp34sNnZ",
+     "effects": [
+      "9QeQLwELabeyhpFL",
+      "ouRGFoPiPQ5qqg9L",
+      "Uaa6mNnon9Gk2d5H",
+      "REpizMZa6jP4ssUu"
+     ]
+    }
+   },
+   "freeInDomain": [
+    "Inversion",
+    "Quick Inversion"
+   ]
   }
  },
  "folder": "bh2ZyC5GSVoaToIo",
- "_key": "!items!DrswMpqH5qloWUqP"
+ "_key": "!items!DrswMpqH5qloWUqP",
+ "effects": [
+  {
+   "_id": "9QeQLwELabeyhpFL",
+   "name": "No sense of taste",
+   "img": "modules/jjk5e/icons/techniques/inverse-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "senseLost": true
+    }
+   },
+   "_key": "!items.effects!DrswMpqH5qloWUqP.9QeQLwELabeyhpFL"
+  },
+  {
+   "_id": "ouRGFoPiPQ5qqg9L",
+   "name": "No sense of smell",
+   "img": "modules/jjk5e/icons/techniques/inverse-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "senseLost": true
+    }
+   },
+   "_key": "!items.effects!DrswMpqH5qloWUqP.ouRGFoPiPQ5qqg9L"
+  },
+  {
+   "_id": "Uaa6mNnon9Gk2d5H",
+   "name": "No sense of touch",
+   "img": "modules/jjk5e/icons/techniques/inverse-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "senseLost": true
+    }
+   },
+   "_key": "!items.effects!DrswMpqH5qloWUqP.Uaa6mNnon9Gk2d5H"
+  },
+  {
+   "_id": "REpizMZa6jP4ssUu",
+   "name": "No sight",
+   "img": "modules/jjk5e/icons/techniques/inverse-domain.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [
+    "blinded"
+   ],
+   "description": "",
+   "changes": [],
+   "duration": {},
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "senseLost": true
+    }
+   },
+   "_key": "!items.effects!DrswMpqH5qloWUqP.REpizMZa6jP4ssUu"
+  }
+ ]
 }

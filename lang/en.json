@@ -3633,6 +3633,19 @@
       "WhichPart": "What {name} loses",
       "Near": "Within {n} ft"
     },
+    "Standing": {
+      "Falls": "{domain} ends: {name} falls and takes {n} bludgeoning.",
+      "NoSummons": "You have no {name} inside the domain.",
+      "SenseCheck": "Cursed Energy check, DC {dc}"
+    },
+    "Detail": {
+      "TempCE": "{name} gains {n} temporary CE.",
+      "Saved": "saved",
+      "Failed": "failed",
+      "Trapped": "{name} is held by {effect}. It can use its action to roll a check and get free.",
+      "BreakFree": "Use the action to get free",
+      "Free": "Nothing holds that creature now."
+    },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",
       "DarknessGone": "Magical darkness dispelled: {n}.",

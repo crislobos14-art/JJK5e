@@ -189,13 +189,14 @@
    "domainActivity": "ZAgUkqaI6KFkzsAQ",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "cd8c48f06b",
+   "rev": "3ca27efc15",
    "domainSign": true,
    "domainPulse": {
     "6wpICIuGhLx1e4Kt": {
      "who": "all"
     }
-   }
+   },
+   "automationNotes": "At initiative 20, everyone else suffers Jacob’s Ladder: 10d12 radiant and no cursed energy for 2 minutes. A Charisma save at the start of its turn ends it."
   }
  },
  "folder": "lFpLbNxf0h2fGnvr",
@@ -223,7 +224,8 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Technique Extermination"
+     "technique": "Technique Extermination",
+     "noCE": true
     }
    },
    "_key": "!items.effects!QzNVXitimr4FN9q6.vTmXykNuhUJ5rCjQ"

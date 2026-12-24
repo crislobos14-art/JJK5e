@@ -58,47 +58,6 @@
      "concentration": false,
      "override": true
     }
-   },
-   "AbYCk0x8RyCJ0aca": {
-    "_id": "AbYCk0x8RyCJ0aca",
-    "type": "utility",
-    "name": "Domain: all ten Prayer turns",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "self",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "self"
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "dkSy9tlqmDJ3HPIm",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -161,8 +120,14 @@
    "domainActivity": "pGdU7dVajLHX9T0I",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5f644b34d5",
-   "domainSign": true
+   "rev": "45af299b21",
+   "domainSign": true,
+   "domainRules": {
+    "self": [
+     "dkSy9tlqmDJ3HPIm"
+    ]
+   },
+   "automationNotes": "While you are inside, you count as being in turn ten of Prayer."
   }
  },
  "folder": "LeKt9DxatfKKBe3c",
@@ -239,9 +204,7 @@
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Prayer Song"

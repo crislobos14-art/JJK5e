@@ -183,13 +183,14 @@
    "domainActivity": "QkS287LpGr22Dfps",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "4d33f41d35",
+   "rev": "ae7b6e73b9",
    "domainSign": true,
    "domainPulse": {
     "zc83Z4xZ0oRGbiUa": {
      "who": "all"
     }
-   }
+   },
+   "automationNotes": "At initiative 20, everyone else takes the damage of Improved Resonance, falls prone and is sealed: each feature that costs CE asks for a Charisma save at disadvantage, and on a failure it is wasted."
   }
  },
  "folder": "YmMAY3fFTK6UIkG2",
@@ -239,7 +240,9 @@
    },
    "flags": {
     "jjk5e": {
-     "technique": "Straw Doll Technique"
+     "technique": "Straw Doll Technique",
+     "neuralDisruption": true,
+     "resonanceSeal": true
     }
    },
    "_key": "!items.effects!5cJeAI1z9NwuCHIx.WaraNingyoSeal01"

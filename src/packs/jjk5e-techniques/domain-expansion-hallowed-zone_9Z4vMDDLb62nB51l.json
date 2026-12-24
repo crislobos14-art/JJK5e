@@ -58,48 +58,6 @@
      "concentration": false,
      "override": true
     }
-   },
-   "H5IrIv4z1AfOvw0b": {
-    "_id": "H5IrIv4z1AfOvw0b",
-    "type": "utility",
-    "name": "Domain: max Ritual Zone for all allies",
-    "sort": 0,
-    "img": null,
-    "activation": {
-     "type": "special",
-     "value": null,
-     "condition": "",
-     "override": true
-    },
-    "consumption": {
-     "targets": [],
-     "scaling": {
-      "allowed": false,
-      "max": ""
-     },
-     "spellSlot": false
-    },
-    "duration": {
-     "units": "inst",
-     "override": true
-    },
-    "range": {
-     "units": "spec",
-     "override": true
-    },
-    "target": {
-     "affects": {
-      "type": "ally",
-      "choice": false
-     },
-     "override": true
-    },
-    "effects": [
-     {
-      "_id": "W8bgC7aY90quXcKm",
-      "onSave": false
-     }
-    ]
    }
   },
   "uses": {
@@ -162,8 +120,17 @@
    "domainActivity": "eZrJThFKGBH5rbZf",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "662f816204",
-   "domainSign": true
+   "rev": "a2ae9011d4",
+   "domainSign": true,
+   "domainRules": {
+    "allies": [
+     "W8bgC7aY90quXcKm"
+    ],
+    "sure": {
+     "allies": true
+    }
+   },
+   "automationNotes": "Every ally inside has advantage on all rolls, and its techniques deal 5 more damage for each point of your CE modifier and proficiency bonus and cannot miss. It gains that much temporary CE when it comes in."
   }
  },
  "folder": "pI3TNTzVyu2gPuxX",
@@ -186,21 +153,25 @@
      "priority": 20
     },
     {
-     "key": "system.bonuses.msak.damage",
+     "key": "flags.jjk5e.fx.techniqueBonus",
      "mode": 2,
-     "value": "+ (5 * (JJKORIGINCEMOD + JJKORIGINPROF))",
+     "value": "5 * (JJKORIGINCEMOD + JJKORIGINPROF)",
      "priority": 20
     },
     {
-     "key": "system.bonuses.rsak.damage",
+     "key": "flags.jjk5e.fx.tempCE",
      "mode": 2,
-     "value": "+ (5 * (JJKORIGINCEMOD + JJKORIGINPROF))",
+     "value": "(JJKORIGINCEMOD + JJKORIGINPROF)",
+     "priority": 20
+    },
+    {
+     "key": "flags.jjk5e.fx.extraCE",
+     "mode": 2,
+     "value": "max(1, @jjk.cemod)",
      "priority": 20
     }
    ],
-   "duration": {
-    "rounds": 10
-   },
+   "duration": {},
    "flags": {
     "jjk5e": {
      "technique": "Solo Forbidden Zone"

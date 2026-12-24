@@ -127,10 +127,6 @@
   "where": "Teleportation | Teleport two creatures (2 CE per 10 ft)",
   "reason": "Coste compuesto o variable (base + adicional, por unidad, por tamaño o por tabla); revisado contra el manual el 2026-12-13."
  },
- "mBjxZbJJs4CS4osY.bkIrMyJl0NgekUq9.ce": {
-  "where": "Unrelenting Fury | Additional Fury damage (1+ CE, same action)",
-  "reason": "Coste compuesto o variable (base + adicional, por unidad, por tamaño o por tabla); revisado contra el manual el 2026-12-13."
- },
  "tUu7Y7Fpc26s97zh.By1iifz3o9klqhw7.ce": {
   "where": "Peripheral Vision | Gaze at several (full turn, +1 CE per extra creature)",
   "reason": "Coste compuesto o variable (base + adicional, por unidad, por tamaño o por tabla); revisado contra el manual el 2026-12-13."
@@ -298,5 +294,13 @@
  "cGViMJztBQmGolPs.u4aGS9NJfBL48odr.save.dex": {
   "where": "Living Bomb | Explosion of an arm or leg: 20 ft",
   "reason": "La salvación viene de Self-Destruction, cuyos daños y efectos usa esta inversión; revisado contra el manual el 2026-12-24."
+ },
+ "JTj0PkI6UX19MGBs.LivingFogUnseen1.ce": {
+  "where": "Living Fog | Become fog and invisible (6 CE, concentration 1 hour)",
+  "reason": "Coste compuesto: 3 de la niebla más 3 de la invisibilidad; revisado contra el manual el 2026-12-24."
+ },
+ "Y4dv3CGqUaPgeAZk.MandalaExplosive.save.con": {
+  "where": "Domain Expansion: Mandala of Dependant Origination | Initiative 20: domain-wide Explosive",
+  "reason": "La salvación viene de Areal Transmute, que el dominio usa en toda su área; revisado contra el manual el 2026-12-24."
  }
 }

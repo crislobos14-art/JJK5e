@@ -181,7 +181,7 @@
    "level": 1,
    "automationNotes": "Item uses = Jin charges (max prof + level, empty after a long rest). Paying 1 CE instead of a charge: use the CE spend in the dialog. Damage die shown as d6; swap for your weapon die.",
    "automation": "automated",
-   "rev": "aa9a98cfa0"
+   "rev": "2943ae2ee8"
   }
  },
  "folder": "F6im2Ck5LFiG7ZIX",
@@ -205,6 +205,12 @@
     },
     {
      "key": "system.bonuses.msak.attack",
+     "mode": 2,
+     "value": "+ (2 * JJKSCALING)",
+     "priority": 20
+    },
+    {
+     "key": "system.bonuses.rsak.attack",
      "mode": 2,
      "value": "+ (2 * JJKSCALING)",
      "priority": 20
@@ -236,15 +242,9 @@
    "description": "<p>Applies to your next melee or CE attack; wasted on a miss.</p>",
    "changes": [
     {
-     "key": "system.bonuses.mwak.damage",
+     "key": "flags.jjk5e.fx.extraDice",
      "mode": 2,
-     "value": "+ (JJKSCALING)d6",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.msak.damage",
-     "mode": 2,
-     "value": "+ (JJKSCALING)d6",
+     "value": "JJKSCALING",
      "priority": 20
     }
    ],

@@ -1,4 +1,27 @@
 # Changelog
+## 3.51.0 - Every innate technique and its reversal, read again against the manual
+
+All 81 innate techniques and their reversals were compared with the manual, feature by feature, and used in the emulator. 86 features of 51 techniques changed, many of them marked as automated without doing everything they say.
+
+**Domains that now act while they are open**
+- **Heaven and Earth**, **Hallowed Zone**, **Tsukumogami Spirit World**, **Event Horizon**, **Mind Palace of Corrupted Ego**, **Golden Ratio**, **Dance Dance Revolution**, **Of Primordial World**, **Deus ex Machina**, **Reverse Transcendence**, **Auspicious Beasts' Realm**, **Chimera Shadow Garden** and **Divine Sight** put their effect on whoever is inside. It leaves with them, or with the domain.
+- **Silken Strand Execution Ground**, **Lunar Palace Womb of Time**, **Of Primordial World** and **Heaven's Gate** deal their own damage for moving, acting, flying or falling.
+- **Divine Sight**, **Hallowed Zone** and the domains with summons have their sure hits. **Heavenly Throne of the Raging Tempest** aims at everyone inside.
+- **Synesthesia**, **Stand Up Comedy**, **Mandala of Dependant Origination**, **Star Crossed Lovers**, **Divine Mandate**, **Ama ga Fuchi**, **Oomukade Banzai**, **Hall of Divine Bagua**, **Ceremonial Sea of Light**, **Garden of Eden** and **Wara Ningyo** roll and apply what the manual says at initiative 20.
+
+**Techniques**
+- **Decay** hurts at the start of your turn, not of the target's, and lowers the maximum from 6th level. **Scarlet Rot** poisons whoever fails.
+- **Ritual Dance** gives your allies the damage and the temporary cursed energy. **Critical Mark** needs one hit before the critical.
+- **Ice Formation**: the ice goes when you are poisoned or incapacitated, and **Extreme Cold** exhausts whoever is in it.
+- **Mantle of Courage** and **Maximum: Epic Solo** act on whoever comes near. **Paralyzing Gaze** hurts your eyes by the rolls against it.
+- **Comedy** can be deconstructed. **Digestion** has its five benefits. **Quick Inversion** has its additional reactions.
+- **Fa Jin**, **Corpse Tactics**, **Unrelenting Fury**, **Lightning**, **Regalia**, **Enlarged Gavel** and the collision of **Love Rendezvous** roll the dice of the manual.
+- **Predictable Strikes** only works with G Warstaff. **Thin Ice Breaker**, **Golden Week**, **Water Defensive Ring**, **Root Bundle**, **Stone Arms**, **Intangibility**, **Living Fog** and **Blasting Off** follow their text.
+
+**Reversals**
+- **Mantle of Resolve** and **Sfumato** act by themselves. **Materialization** breaks concentration. **Dove ward** protects and stabilizes.
+- **Living Bomb**, **Dustify**, **Hypothermic Touch**, **Core Reversal** and **Virtual Mass Decrease** have the cost, level, range or text of the manual.
+
 ## 3.50.0 - Cursed tools that act by themselves, vibes, explosions and collisions
 
 **Cursed tools and items**

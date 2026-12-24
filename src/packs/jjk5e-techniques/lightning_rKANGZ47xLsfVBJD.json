@@ -143,7 +143,7 @@
        ],
        "custom": {
         "enabled": true,
-        "formula": "floor((3 + floor(min(@details.level, 6) / 6) + 2 * floor(min(@details.level, 11) / 11) + 2 * floor(min(@details.level, 18) / 18)) * 3.5 / 2)"
+        "formula": "(3 + floor(min(@details.level, 6) / 6) + 2 * floor(min(@details.level, 11) / 11) + 2 * floor(min(@details.level, 18) / 18))d6 / 2"
        },
        "scaling": {}
       }
@@ -220,7 +220,7 @@
    "level": 3,
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ef7f80afbc"
+   "rev": "ccb6e2f60b"
   }
  },
  "folder": "5WRl9NqkIbDZzpyp",

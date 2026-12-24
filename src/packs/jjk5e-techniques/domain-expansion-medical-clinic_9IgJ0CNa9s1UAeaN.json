@@ -136,7 +136,12 @@
      },
      "override": true
     },
-    "effects": [],
+    "effects": [
+     {
+      "_id": "UNor3Kaoki7tMT2Q",
+      "onSave": false
+     }
+    ],
     "healing": {
      "number": null,
      "denomination": null,
@@ -212,7 +217,7 @@
    "domainActivity": "9TpuXLdyC6HKIOQZ",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "f33c9af069",
+   "rev": "a72e2287da",
    "domainSign": true,
    "domainPulse": {
     "VkSyJ3TwbGc7zKwT": {
@@ -255,6 +260,28 @@
     }
    },
    "_key": "!items.effects!9IgJ0CNa9s1UAeaN.rXb1EQl6NcKaySV1"
+  },
+  {
+   "_id": "UNor3Kaoki7tMT2Q",
+   "name": "Pain Killer",
+   "img": "modules/jjk5e/icons/techniques/pain-killer.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Pain Killer",
+     "stopsDamageOverTime": true,
+     "endsTempHP": true
+    }
+   },
+   "_key": "!items.effects!9IgJ0CNa9s1UAeaN.UNor3Kaoki7tMT2Q"
   }
  ]
 }

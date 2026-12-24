@@ -44,14 +44,15 @@ function itemWorks(item) {
  * @param {(effect: object) => boolean} live
  * @returns {{advantage: string[], disadvantage: string[]}} the names of what applies
  */
-export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false, dc = NaN }, originOf, live = () => true) {
+export function saveEdges({ saver, source = null, item = null, activityId = null, statuses = new Set(), feet = NaN, spirit = false, destinedOne = false, flying = false, dc = NaN }, originOf, live = () => true) {
   const out = { advantage: [], disadvantage: [] };
   if (!saver) return out;
   const add = (mode, name) => { if (!out[mode].includes(name)) out[mode].push(name); };
   const technique = !!item?.flags?.jjk5e?.technique, spell = item?.type === "spell";
-  for (const own of saver.items ?? []) {
+  // The features of the creature, and the effects on it (Dove ward).
+  for (const own of [...[...(saver.items ?? [])].filter(itemWorks), ...[...(saver.effects ?? [])].filter((e) => !e.transfer && !e.disabled && live(e))]) {
     const edges = own.flags?.jjk5e?.saveEdges;
-    if (!Array.isArray(edges) || !itemWorks(own)) continue;
+    if (!Array.isArray(edges)) continue;
     for (const edge of edges) {
       if (!["advantage", "disadvantage"].includes(edge?.mode)) continue;
       if (edge.statuses && !edge.statuses.some((s) => statuses.has(s))) continue;
@@ -79,6 +80,8 @@ export function saveEdges({ saver, source = null, item = null, activityId = null
   }
   const harder = activityId ? item?.flags?.jjk5e?.saveHarder?.[activityId] : null;
   if (harder === true || (harder === "spirit" && spirit)) add("disadvantage", item.name);
+  // Thin Ice Breaker: «While you are flying, all creatures make their save at disadvantage».
+  else if (harder?.flying) { if (flying) add("disadvantage", item.name); }
   else if (harder && typeof harder === "object") {
     // Perfect Gravity, Sky Destruction: an ability score no higher than the DC (`below`: lower than it), or a small body.
     const score = Number(saver.system?.abilities?.[harder.score]?.value), small = harder.small && ["tiny", "sm"].includes(saver.system?.traits?.size);
