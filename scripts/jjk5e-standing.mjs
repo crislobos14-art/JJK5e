@@ -188,7 +188,7 @@ export function connectStanding(d) {
   const crowd = (caster) => tokensOf(game.scenes?.get?.(getDomain(caster)?.sceneId)).filter((tk) => tk.actor.uuid !== caster.uuid && reached(caster, tk));
   const summonsIn = (caster, name) => tokensOf(game.scenes?.get?.(getDomain(caster)?.sceneId)).filter((tk) => alive(tk) && inside(caster, tk) && summonerOf(tk) === caster.uuid && baseName(tk.actor).includes(name)).length;
   onHook("dnd5e.preUseActivity", (activity, usage) => {
-    const caster = actorOf(activity), rules = caster?.isOwner ? rulesOf(caster) : null, item = rules && itemOf(caster);
+    const caster = actorOf(activity), rules = caster?.isOwner ? rulesOf(caster) : null;
     if (!rules) return;
     if (rules.count?.activity === activity.id && !summonsIn(caster, rules.count.name)) { ui.notifications.warn(t("Standing.NoSummons", { name: rules.count.name })); return false; }
     everyone(activity, usage);

@@ -18,7 +18,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Boogie Woogie | 3 | 6 | 0 | 4 | 0 | 0 | 0 | 2 | 0 | 0 | ring | d3e54e0a4943 |
 | Centipede Shroud | 4 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 2 | 3 | crack | 7be0e57dac58 |
 | Clone | 4 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 0 | frames | 3d40a51a0ec8 |
-| Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | 5125f0a96feb |
+| Comedian | 4 | 15 | 0 | 1 | 0 | 1 | 0 | 14 | 0 | 4 | stars | ae53f7547a88 |
 | Construction | 5 | 7 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | 0 | crack | 63aa18d8c3b2 |
 | Contractual Recreation | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 7 | sigil | d848e04403a7 |
 | Cursed Cannon | 3 | 6 | 0 | 1 | 0 | 0 | 0 | 5 | 0 | 1 | burst | d2d679f67f1a |
@@ -26,7 +26,7 @@ La última columna identifica cambios en los datos del compendio. Para consultar
 | Cursed Corpse Creation | 3 | 7 | 0 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | sigil | a3e39d00a53e |
 | Cursed Speech | 3 | 13 | 11 | 1 | 0 | 0 | 0 | 1 | 0 | 7 | ring | 2b14153eecab |
 | Cursed Spirit Manipulation | 5 | 12 | 0 | 1 | 0 | 0 | 0 | 11 | 0 | 4 | vortex | ae209cb7cf3f |
-| Cursed Transmutation | 5 | 20 | 0 | 1 | 0 | 0 | 0 | 19 | 0 | 7 | sigil | 90ff5d94d15f |
+| Cursed Transmutation | 5 | 20 | 0 | 1 | 0 | 0 | 0 | 19 | 0 | 7 | sigil | 84d13c11eb89 |
 | Dark Claw | 5 | 11 | 0 | 1 | 0 | 0 | 0 | 10 | 0 | 2 | slash | f460fe267b98 |
 | Dark and Light | 8 | 19 | 0 | 1 | 0 | 2 | 0 | 18 | 0 | 7 | rise | 97c65344f3de |
 | Deadly Sentencing | 4 | 14 | 0 | 1 | 0 | 0 | 0 | 13 | 0 | 1 | sigil | 0b90e546a7a5 |

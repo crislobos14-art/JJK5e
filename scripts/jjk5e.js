@@ -27196,7 +27196,7 @@ STANDING = connectStanding({ MODULE_ID, t, esc, chat, setting, onHook, reportErr
   summonerOf: (token) => token?.flags?.[MODULE_ID]?.summon?.summonerUuid ?? token?.flags?.[MODULE_ID]?.summonedBy ?? token?.flags?.[MODULE_ID]?.cloneOrigin ?? null });
 
 // 3.51: the small print of the techniques (scripts/jjk5e-details.mjs).
-DETAILS = connectDetails({ strain: (actor, n) => EXTRAS.strainEyes(actor, n), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf: effChanges, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: technicalLevel, hasFeatureNamed,
+DETAILS = connectDetails({ damageSource: damageSourceOf, fullTurn: (activity) => JJK_FULL_TURN_IDS.has(activity.id), strain: (actor, n) => EXTRAS.strainEyes(actor, n), MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf: effChanges, liveWard, baseName, ceMod, ceDC: ceSaveDCOf, levelOf: technicalLevel, hasFeatureNamed,
   actorToken, feetBetween: tokenFeet, originActor, originItem, docClass, jjkRollData, updateActivity: updateOutputActivity, findPool, syncPool: applyScaling, loseMaximum: (actor, n, source) => applySoulDamage(actor, n, { source }),
   secondsOf: secondsMarked, openingOf: (actor) => (domainOpen(actor) ? getDomain(actor)?.openingId ?? null : null), stepsOf: originScaling });
 

@@ -6,7 +6,6 @@
  * On an item, flags.jjk5e:
  *   endsOwn          { [activityId]: [names] }        that use ends the effects of the user with those names
  *   tempCEFromDamage { [activityId]: part }           temporary cursed energy: that part of the damage rolled, while the domain is open
- *   digestion        { [activityId]: "efficiency" | "output" | "speed" | "reinforcement" | "instinct" }
  *   losesControl     { activity, off, effect, dc }    a contest that the user loses turns off the effect `off`; a save brings it back
  *   foreseenCritical seconds                          the first hit of each turn with that technique against somebody seen so far ahead is a critical
  *   redirects        { [activityId]: "ranged" }       it rolls the damage of the last attack of that kind of the creature it aims at
@@ -17,12 +16,13 @@
  *   breaksConcentration level        its bearer loses concentration, from that level of the caster
  *   critMark true | "primed"         a hit of the caster primes it: its next attack has advantage and is a critical, and ends it
  *   decays true                      damage of Rotten Blood at the start of the caster's turn; poison and lost maximum from 6th level
- *   aura { feet, when, who, activity, step?, fail? }   `when`: "enter", "start" and "end" of the turn of others, or "mine"
+ *   aura { feet, when, who, activity, step?, fail? }   `when`: "enter", and "start" or "end" of the turn of others
  *   breakFree { skills }             its bearer may use an action to roll one of them against the DC of the caster
  *   wrench { skill, strain }           at the end of its turn its bearer rolls that skill: a success ends it, and hurts the eyes of the caster
  *   fades { effect }                 5 ft less speed at the start of each turn of its bearer; at 0, that other effect
  *   boosts { activity, dice }          the next damage of that activity has those dice more
  *   stabilizes true                    its bearer is stable when it drops to 0 hit points
+ *   digest "efficiency" | "output" | "speed" | "reinforcement" | "instinct"
  * Change keys that the module adds up itself: flags.jjk5e.fx.techniqueBonus, .extraDice, .tempCE, .extraCE.
  * On an actor: ceTemp { [key]: { n, spent } }.
  */
@@ -35,11 +35,11 @@ export const endsBy = (statuses, wanted) => (wanted ?? []).some((w) => (DOWN[w] 
 export const spentAfterTemp = (now, { n, spent }) => now - Math.min(n, Math.max(0, now - spent));
 /** The dice that an attack adds: `n` more of its own first die. Null without dice. Pure. */
 export const sameDice = (parts, n) => { const die = String((parts ?? []).join(" + ")).match(/\d*d(\d+)/)?.[1]; return die && n > 0 ? `${n}d${die}` : null; };
-/** One step less: full turn, action, bonus action, reaction. Pure. */
-export const quicker = (type) => ({ special: "action", action: "bonus", bonus: "reaction" })[type] ?? type;
+/** One step less: full turn, action, bonus action, reaction. What costs none of them stays as it is. Pure. */
+export const quicker = (type, fullTurn = false) => (fullTurn ? "action" : { action: "bonus", bonus: "reaction" }[type] ?? type);
 
 export function connectDetails(d) {
-  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf, liveWard, baseName, ceMod, ceDC, levelOf, hasFeatureNamed, actorToken, feetBetween, originActor, originItem, docClass, jjkRollData, updateActivity, findPool, syncPool, loseMaximum, openingOf, stepsOf, secondsOf } = d;
+  const { MODULE_ID: ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, fxChanges, changesOf, liveWard, baseName, ceDC, levelOf, hasFeatureNamed, actorToken, feetBetween, originActor, originItem, docClass, jjkRollData, updateActivity, findPool, syncPool, loseMaximum, openingOf, stepsOf, secondsOf } = d;
   const actorOf = (activity) => activity?.actor ?? activity?.item?.actor, flags = (doc) => doc?.flags?.[ID] ?? {}, docOf = (token) => token?.document ?? token;
   const MODES = ["walk", "fly", "swim", "climb", "burrow"];
   const quiet = (label, fn) => (...args) => { try { return fn(...args); } catch (err) { reportError(label, err); } };
@@ -100,8 +100,9 @@ export function connectDetails(d) {
   /* ---- Cursed Mark: the first hit primes it, the second is the critical that ends it ---- */
   onHook("dnd5e.applyDamage", async (target, amount, options) => {
     if (!target?.isOwner || !(Number(amount) > 0) || options?.midiUndo) return;
-    const activity = activityOf(options), actor = actorOf(activity);
-    if (!actor || activity.type !== "attack") return;
+    // Without the activity, the item that dealt the damage says whether it was an attack.
+    const activity = activityOf(options), { item, actor } = d.damageSource(options);
+    if (!actor || !(activity?.type ? activity.type === "attack" : [...(item?.system?.activities?.values?.() ?? [])].some((a) => a.type === "attack"))) return;
     for (const effect of live(target, (f, e) => f.critMark && originActor(e)?.uuid === actor.uuid)) {
       if (flags(effect).critMark === "primed") await effect.delete();
       else await effect.update({ [`flags.${ID}.critMark`]: "primed", [`flags.${ID}.versusOrigin`]: "grantsAdvantage" });
@@ -207,11 +208,6 @@ export function connectDetails(d) {
     const rule = flags(effect).aura, item = originItem(effect) ?? [...source.actor.items].find((i) => i.system?.activities?.get?.(rule.activity)), activity = item?.system?.activities?.get?.(rule.activity), foe = Number(token.disposition) !== Number(source.disposition);
     if (!activity || token.uuid === source.uuid || !(hpOf(token.actor) > 0) || (rule.who === "foes" && !foe) || (rule.who === "allies" && foe) || !once(`aura:${effect.uuid}:${token.uuid}:${stamp()}`)) return;
     const caster = source.actor, data = { ...rollData(caster), scaling: 1 };
-    if (activity.type === "heal") {
-      const roll = await new Roll(String(activity.healing.custom?.formula || activity.healing.bonus), data).evaluate();
-      await token.actor.applyTempHP?.(roll.total);
-      return;
-    }
     const parts = [...(activity.damage?.parts ?? [])].map((p) => ({ formula: p.custom?.enabled ? p.custom.formula : [`${p.number || 1}d${p.denomination}`, p.bonus].filter(Boolean).join(" + "), type: [...(p.types ?? [])][0] }));
     let saved = null;
     if (activity.type === "save") {
@@ -290,7 +286,6 @@ export function connectDetails(d) {
     if (before?.actor) { await around(before, "end"); await regain(before.actor); await wrench(before.actor); }
     if (!now?.actor) return;
     await around(now, "start");
-    for (const effect of auras(now, "mine")) for (const token of here()) if (feetBetween(now, token) <= reach(flags(effect).aura, effect)) await touch(now, effect, token.uuid === now.uuid ? { ...token, uuid: `${token.uuid}.self`, name: token.name, actor: token.actor, disposition: token.disposition } : token);
     await rotten(now.actor);
     await fade(now.actor);
     await wayOut(now.actor);
@@ -324,7 +319,7 @@ export function connectDetails(d) {
     const more = step && cap ? Math.floor(((flags(activity.item).technique ? total(actor, "extraCE") : 0) + (flags(activity.item).devouredCopy && pushed(actor, "output") ? 2 : 0)) / step) : 0;
     if (more > 0) updateActivity(actor, activity, { "consumption.scaling.max": `(${cap}) + ${more}` });
     if (!flags(activity.item).devouredCopy) return;
-    if (pushed(actor, "instinct")) updateActivity(actor, activity, { "activation.type": quicker(activity.activation?.type), "activation.override": true });
+    if (pushed(actor, "instinct")) updateActivity(actor, activity, { "activation.type": quicker(activity.activation?.type, d.fullTurn(activity)), "activation.override": true });
   }, { priority: 60, label: "digestion" });
   /** Once the ability is paid for, the benefit it used ends. */
   const paid = async (actor, activity) => {

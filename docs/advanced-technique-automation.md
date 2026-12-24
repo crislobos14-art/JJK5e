@@ -52,7 +52,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
 | Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 10 |
 | Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 104 |
-| Comedian | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 8 |
+| Comedian | 10 | 9 A 1 P | 8 A 2 P | — | 2 | 8 |
 | Construction | 9 | 5 A 3 P 1 M | 8 A 1 M | Construct, Insectoid Armor, Domain Expansion: Threefold Affliction | 1 | 12 |
 | Contractual Recreation | 9 | 6 A 3 P | 7 A 2 P | Master of Receipts | 2 | 5 |
 | Cursed Cannon | 10 | 6 A 4 P | 8 A 2 P | Cursed Shield, Parfait Singulier | 2 | 8 |
@@ -60,7 +60,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Cursed Corpse Creation | 9 | 3 A 3 P 3 M | 5 A 2 P 2 M | Maximum: Prized Creation, Mutate Specialist | 4 | 3 |
 | Cursed Speech | 9 | 8 A 1 P | 8 A 1 P | — | 1 | 13 |
 | Cursed Spirit Manipulation | 9 | 5 A 4 P | 9 A | Curse Infused Spirits, Maximum: Uzumaki, Domain Expansion: Womb Profusion, Defensive Summoning | 0 | 13 |
-| Cursed Transmutation | 9 | 6 A 2 P 1 M | 7 A 2 P | Amplified Transmute | 2 | 7 |
+| Cursed Transmutation | 9 | 6 A 2 P 1 M | 6 A 3 P | Amplified Transmute | 3 | 7 |
 | Dark Claw | 9 | 5 A 4 P | 9 A | Claws Modifications, Ultimate Claws, Close Combat Specialist, Cutting Edge | 0 | 11 |
 | Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 27 |
 | Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 11 |
@@ -136,14 +136,14 @@ Qué falta en cada rasgo está en su nota, visible en la ficha y en el inspector
 - **Boogie Woogie**: Boogie (parcial).
 - **Centipede Shroud**: Insect Storage (parcial), Earthquake (parcial).
 - **Clone**: Maximum: Conga Line (parcial).
-- **Comedian**: Super Gag (parcial).
+- **Comedian**: Domain Expansion: Stand Up Comedy (parcial), Super Gag (parcial).
 - **Construction**: Imbue (manual).
 - **Contractual Recreation**: Contractual Control (parcial), Bulk Buyer (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial), Highest Output Alive (parcial).
 - **Cursed Circuitry**: Closed Circuit (parcial), Layered Grid (parcial), Maximum: Overclock (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial), Expert Maker (manual), Soul Imbuement (manual), Cursed Tactician (parcial).
 - **Cursed Speech**: Megaphone (parcial).
-- **Cursed Transmutation**: Cursed Immutation (parcial), Transmute Aether (parcial).
+- **Cursed Transmutation**: Domain Expansion: Mandala of Dependant Origination (parcial), Cursed Immutation (parcial), Transmute Aether (parcial).
 - **Dark and Light**: Maximum: Light Speed (parcial), Dark Vortex (Reversal) (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial), Pyrokinesis (parcial), Hellscape (parcial).

@@ -70,7 +70,7 @@ test("Pure rules of standing domains and small print", () => {
   // 11 of temporary energy: spending 4 of it costs nothing; spending 15 leaves 4 of your own spent.
   assert.deepEqual([spentAfterTemp(4, { n: 11, spent: 0 }), spentAfterTemp(15, { n: 11, spent: 0 }), spentAfterTemp(2, { n: 5, spent: 6 })], [0, 4, 2]);
   assert.deepEqual([sameDice(["2d10 + 3"], 2), sameDice(["5"], 2), sameDice(["1d8"], 0)], ["2d10", null, null]);
-  assert.deepEqual(["special", "action", "bonus", "reaction"].map(quicker), ["action", "bonus", "reaction", "reaction"]);
+  assert.deepEqual([quicker("action", true), ...["special", "action", "bonus", "reaction"].map((type) => quicker(type))], ["action", "special", "bonus", "reaction", "reaction"]);
   const rule = EXTRA_REACTIONS.find((r) => r.feature === "Quick Inversion"), at = (level, prof) => extraReactionsOf(rule, { system: { attributes: { prof }, details: { level } } });
   assert.deepEqual([at(11, 4), at(17, 6), at(18, 6), extraReactionsOf(EXTRA_REACTIONS[0], {})], [2, 3, 6, 2]);
   const thin = { name: "Thin Ice Breaker", flags: { jjk5e: { technique: "Sky Manipulation", saveHarder: { x: { flying: true } } } } }, saver = { uuid: "s", system: {}, items: [], effects: [] };

@@ -309,8 +309,8 @@
    "domainActivity": "Wv0rgb6DlzxFgTTW",
    "spellFrom": "feat",
    "automationNotes": "At initiative 20, choose one Areal Transmute for the whole domain: Slippery, Explosive (8d6 fire), Spikey (2d4 piercing for every 5 ft moved) or Shifting (difficult terrain). Spikey and Shifting last until you choose another. Transmute Self can also be used on willing creatures: the GM applies it.",
-   "automation": "automated",
-   "rev": "1c7b7735d1",
+   "automation": "partial",
+   "rev": "285f86ce18",
    "domainSign": true,
    "domainPulse": {
     "4i3XvqQROHCh2yK8": {

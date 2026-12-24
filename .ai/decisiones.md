@@ -772,5 +772,5 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Un personaje que ya existe conserva las actividades retiradas hasta que se actualiza: Encased (Extreme Cold), Regain control (Comedy), Turn Warstaff hit into a critical, Domain active (varios dominios).
 - `resolveOverTimeDC` parte de lo que el efecto tiene en ese momento, no de los datos de creación: así no se pierde lo que añadió otro hook.
 - Un mapa de posiciones de fichas se guarda solo en clientes DJ: `preUpdateToken` no llega a los demás.
-- Siguen parciales o del DJ: Ryu sin ficha, efectos y extremidad atascada de Sky Shape, orden de las estrellas de Love Rendezvous, Extreme Opposites, transformación de Body of the Devourer, Rule of Three.
-- Pruebas adaptadas porque cambia el comportamiento, con una comprobación equivalente: `audit-global-2`, `audit-wiring-3-7`, `auditoria-tecnicas-3-14`, `emulator-3-25-2`.
+- Siguen parciales o del DJ: Ryu sin ficha, efectos y extremidad atascada de Sky Shape, orden de las estrellas de Love Rendezvous, Extreme Opposites, transformación de Body of the Devourer, Rule of Three, Transmute Self en el dominio de Cursed Transmutation, si un ataque encaja en la broma de Stand Up Comedy.
+- Pruebas adaptadas porque cambia el comportamiento, con una comprobación equivalente: `audit-global-2`, `audit-wiring-3-7`, `auditoria-tecnicas-3-14`, `emulator-3-25-2`, `emulator-3-46`, `emulator-3-47`, `overhaul-comedian`, `spellbook-components`.

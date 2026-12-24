@@ -135,7 +135,8 @@ test("Resistances that a feature ignores and damage that a success avoids", { sk
     { const [a, e] = kit("Earth Manipulation", ["Rock Burst"], { level: 11 }); const t = other("T2"); w.foundryExtra.target(e, t); const x = act(a, "Rock Burst", "Reaction"); const go = async (scaling, dice) => { const h = [hp(e), hp(t)]; w.dice.length = 0; w.dice.push(...dice); await use(x, { scaling }); await calm(12); w.dice.length = 0; return [h[0] - hp(e), h[1] - hp(t)]; }; res.rock0 = await go(0, [10, 20, 1]); res.rock1 = await go(1, [10, 10, 20, 1]); }
     { const [a, e] = kit("Missile Fist", [], { level: 5 }); const t = other("T3"); w.foundryExtra.target(e); const m = act(a, "Maximum: Brutal Bombardment", "Brutal"), sp = act(a, "Maximum: Brutal Bombardment", "Splash"); const was = hp(e); w.dice.length = 0; w.dice.push(...Array(13).fill(4), 20); /* 9d8 and 4d10, and the save */ await use(m, { scaling: 0 }); await calm(12); w.dice.length = 0; res.wave = was - hp(e); res.splash = await rolled(() => sp.rollDamage({}, { configure: false }, {})); }
     return res;`);
-  assert.deepEqual(out, { col: [["2d6", "force"]], f18: 20, f11: 10, shunt: 20, big: [["2 * (@prof)d6", "force"]], bigHit: [true, ["Restrained (Offensive Shunt)"]], rock0: [0, 10], rock1: [10, 20], wave: 18, splash: [["(3 + 3 * (1 + floor(min(@details.level, 5) / 5)))d8", "necrotic"]] });
+  // 3.51: one die for every 5 ft, as the manual says, instead of two for every 10.
+  assert.deepEqual(out, { col: [["1d6", "force"]], f18: 20, f11: 10, shunt: 20, big: [["2 * (@prof)d6", "force"]], bigHit: [true, ["Restrained (Offensive Shunt)"]], rock0: [0, 10], rock1: [10, 20], wave: 18, splash: [["(3 + 3 * (1 + floor(min(@details.level, 5) / 5)))d8", "necrotic"]] });
 });
 
 test("A destroyed summon takes its time, excludes its twin and leaves with its summoner", { skip }, () => {

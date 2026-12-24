@@ -18,7 +18,7 @@ Que un rasgo figure como automatizado significa que sus datos y sus pruebas en N
 
 | Compendio | Total | Automatizado | Nativo | Parcial | Asistido | Manual | Pendiente | Texto | Cobertura con mecánica |
 |---|---|---|---|---|---|---|---|---|---|
-| Técnicas innatas | 586 | 441 | 0 | 62 | 0 | 2 | 0 | 81 | 87 % automatizado, 100 % con ayuda |
+| Técnicas innatas | 586 | 439 | 0 | 64 | 0 | 2 | 0 | 81 | 87 % automatizado, 100 % con ayuda |
 | Dotes | 397 | 288 | 0 | 81 | 2 | 26 | 0 | 0 | 73 % automatizado, 93 % con ayuda |
 | Rasgos de clase | 142 | 109 | 0 | 11 | 0 | 3 | 0 | 19 | 89 % automatizado, 98 % con ayuda |
 | Equipo | 150 | 72 | 35 | 11 | 0 | 5 | 0 | 27 | 87 % automatizado, 96 % con ayuda |
@@ -41,7 +41,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Boogie Woogie | 6 | 10 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Centipede Shroud | 6 | 12 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
 | Clone | 6 | 10 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
-| Comedian | 7 | 18 | 7 | 0 | 0 | 0 | 2 | 1 | 1 |
+| Comedian | 7 | 18 | 6 | 1 | 0 | 0 | 2 | 1 | 1 |
 | Construction | 6 | 12 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Contractual Recreation | 6 | 20 | 5 | 1 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Cannon | 6 | 12 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
@@ -49,7 +49,7 @@ Rasgos de la técnica (sin contar el resumen «Innate Technique»), con sus inve
 | Cursed Corpse Creation | 5 | 10 | 4 | 1 | 0 | 0 | 0 | 1 | 0 |
 | Cursed Speech | 6 | 17 | 6 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Cursed Spirit Manipulation | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
-| Cursed Transmutation | 6 | 21 | 5 | 1 | 0 | 0 | 1 | 1 | 1 |
+| Cursed Transmutation | 6 | 21 | 4 | 2 | 0 | 0 | 1 | 1 | 1 |
 | Dark and Light | 8 | 19 | 6 | 2 | 0 | 0 | 3 | 1 | 1 |
 | Dark Claw | 6 | 14 | 6 | 0 | 0 | 0 | 1 | 1 | 1 |
 | Deadly Sentencing | 6 | 16 | 4 | 2 | 0 | 0 | 1 | 0 | 1 |
@@ -124,10 +124,11 @@ Rasgos no automatizados del todo. Su nota de automatización, en la ficha y en l
 - **Body Manipulation**: Brain Manipulation (parcial), Graverobber (parcial), Immortality (manual), Skill Theft (manual).
 - **Boogie Woogie**: Boogie (parcial).
 - **Centipede Shroud**: Earthquake (parcial), Insect Storage (parcial).
+- **Comedian**: Domain Expansion: Stand Up Comedy (parcial).
 - **Contractual Recreation**: Contractual Control (parcial).
 - **Cursed Cannon**: Maximum: Granita Lusso (parcial).
 - **Cursed Corpse Creation**: Cursed Corpse Creation (parcial).
-- **Cursed Transmutation**: Cursed Immutation (parcial).
+- **Cursed Transmutation**: Cursed Immutation (parcial), Domain Expansion: Mandala of Dependant Origination (parcial).
 - **Dark and Light**: Dark Vortex (Reversal) (parcial), Maximum: Light Speed (parcial).
 - **Deadly Sentencing**: Domain Expansion: Deadly Sentencing (parcial), Gavel Improvements (parcial).
 - **Disaster Flames**: Ember Insects (parcial), Heat Extinguishment (parcial).
