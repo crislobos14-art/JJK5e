@@ -3167,6 +3167,77 @@
       "Short": "Those actions cost {n} CE and you do not have it.",
       "Taken": "Extracts {names} for {n} CE."
     },
+    "Minion": {
+      "Points": "Split {n} points among its scores.",
+      "PointsWrong": "Spend exactly {n} points.",
+      "TraitsWrong": "Too many traits of one tier.",
+      "Tier": {
+        "minor": "Minor traits (up to {n})",
+        "lesser": "Lesser traits (up to {n})",
+        "advanced": "Advanced traits (up to {n})",
+        "absolute": "Absolute traits (up to {n})"
+      },
+      "Built": "<strong>{name}</strong> is ready: {hp} hit points. Traits: {traits}.",
+      "Wearing": "You are already wearing a puppet.",
+      "NoPuppet": "Target one of your summoned puppets within 5 ft.",
+      "Worn": "Puppet Armor: {name}",
+      "WornNow": "You put on {name}: {hp} temporary hit points.",
+      "Wait": "{name} was destroyed: it can be summoned again in {n} rounds.",
+      "NotWith": "Not while {name} is out.",
+      "NoSummon": "It is not summoned.",
+      "NoCorpse": "Target a cursed corpse that has its own CE.",
+      "AlreadyPrized": "{name} is already your favourite.",
+      "PrizedWrong": "Choose two different scores and three mutations.",
+      "Ability": "Ability score",
+      "ThreeMutations": "Three mutations",
+      "Climb": "Climb 30 ft",
+      "Swim": "Swim 30 ft",
+      "Save": "saving throw",
+      "TwoSkills": "Two skills instead",
+      "Skill": "Skill",
+      "RollAgain": "It already has {name}: roll again.",
+      "MutationOf": "Mutation: {name}",
+      "Mutated": "<strong>{name}</strong> mutates: {list}.",
+      "Mutation": {
+        "quick": "Quick Movement",
+        "adaptive": "Adaptive Movement",
+        "skills": "Skills",
+        "frame": "Hardened Frame",
+        "weapons": "Weapon Usage",
+        "tough": "Toughness",
+        "capacity": "Energy Capacity",
+        "energy": "Energy Usage",
+        "ability": "Improved Ability",
+        "autonomy": "Autonomy",
+        "cores": "Core Capacity",
+        "generation": "Self Generation"
+      }
+    },
+    "Luck": {
+      "Total": "{kind}: {old} + {die} = <strong>{total}</strong>.",
+      "Critical": "{kind}: {old} + {die} = <strong>{total}</strong>. It counts as a natural 20."
+    },
+    "Rule": {
+      "NoShield": "Use Antigravity Shield first.",
+      "Dense": "Until your next turn, every damage is reduced by {n}.",
+      "NoIce": "Target a creature within 5 ft that is restrained by your ice.",
+      "NotDown": "Target a creature at 0 hit points within 10 ft.",
+      "Gourmand": "Gourmand: {n} temporary hit points."
+    },
+    "ClawOption": {
+      "Hint": "Up to {n} options, {up} of them upgraded.",
+      "brutal": "Brutal",
+      "elemental": "Elemental",
+      "absorbing": "Absorbing",
+      "pure": "Pure",
+      "barbed": "Barbed",
+      "State0": "No",
+      "State1": "Yes",
+      "State2": "Upgraded",
+      "Element": "Element",
+      "TooMany": "Up to {n} options, and {up} upgraded.",
+      "Chosen": "Claw options: {list}."
+    },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",
       "DarknessGone": "Magical darkness dispelled: {n}.",

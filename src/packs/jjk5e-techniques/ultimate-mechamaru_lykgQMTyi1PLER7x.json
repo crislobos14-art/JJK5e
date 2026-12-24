@@ -378,13 +378,18 @@
    "technique": "Puppet Manipulation",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Choose the material on use. On the puppet's sheet, distribute your CE modifier in points among Strength, Dexterity and Constitution and enable its 2 Minor traits. It acts with your bonus action and reacts with your reaction.",
-   "automation": "partial",
-   "rev": "78f6e7da2d",
+   "automationNotes": "When you use it, the module asks how you split your CE modifier among Strength, Dexterity and Constitution and which traits the puppet has, then builds its sheet: scores, hit points, traits and size. It remembers your last choice. It acts with your bonus action and reacts with your reaction.",
+   "automation": "automated",
+   "rev": "8d6884fe44",
    "summons": {
     "EKcGWGZTKptdIRSC": {
      "name": "Wooden Puppet",
      "count": 1
+    }
+   },
+   "puppetBuild": {
+    "EKcGWGZTKptdIRSC": {
+     "minor": 2
     }
    }
   }

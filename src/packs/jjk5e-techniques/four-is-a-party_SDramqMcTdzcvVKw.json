@@ -93,9 +93,9 @@
    "technique": "Clone",
    "level": 11,
    "spellFrom": "feat",
-   "automationNotes": "Swap your token position and current HP with the chosen clone; on dropping to 0 HP you can move into a clone instead (GM).",
-   "automation": "partial",
-   "rev": "7ead7b96a8"
+   "automationNotes": "Swap your position and hit points with the clone you target. At 0 hit points, a card lets you move into one of your clones. Each clone can create another with your CE, within your limit.",
+   "automation": "automated",
+   "rev": "a8e0addee1"
   }
  },
  "folder": "FD3rp7a4OW9fKrOc",

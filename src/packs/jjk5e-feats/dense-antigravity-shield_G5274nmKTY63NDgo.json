@@ -36,6 +36,16 @@
      "scaling": {
       "allowed": false
      }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
     }
    }
   },
@@ -59,9 +69,10 @@
    "forTechniques": [
     "Antigravity System"
    ],
-   "rev": "d6126a276f",
-   "automation": "partial",
-   "automationNotes": "The activity spends the CE. Subtract half the fall dice from each damage by hand until your next turn."
+   "rev": "fb897622dc",
+   "automation": "automated",
+   "automationNotes": "Use it after Antigravity Shield. It rolls half of the fall dice of your Antigravity at full height once, and until your next turn every damage against you, psychic too, is reduced by that result instead of the usual reduction.",
+   "denseShield": "yglviAYR2Eu6pcfB"
   }
  },
  "folder": "aLDCA5tMqdkRqKRy",

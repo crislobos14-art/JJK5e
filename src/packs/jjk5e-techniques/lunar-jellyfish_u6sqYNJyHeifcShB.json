@@ -247,9 +247,9 @@
    "technique": "Moon Dregs",
    "level": 1,
    "spellFrom": "feat",
-   "automationNotes": "Summons the Moon Dregs of the manual with your proficiency bonus and 10 hit points per level. It Dodges unless commanded with a bonus action. Resizing it changes the size on its sheet by hand. Destroyed: 1 minute before resummoning.",
-   "automation": "partial",
-   "rev": "5c113c22f2",
+   "automationNotes": "Summons the Moon Dregs of the manual with your proficiency bonus and 10 hit points per level. It Dodges unless commanded with a bonus action. Resizing it asks for the size and changes its token. Once destroyed, it cannot be summoned for 1 minute.",
+   "automation": "automated",
+   "rev": "7a0ca665f6",
    "summons": {
     "dq2jkz88K1ENjer5": {
      "name": "Moon Dregs",
@@ -267,6 +267,16 @@
     "6EhaTiNh5i430gxE": {
      "limit": 1
     }
+   },
+   "summonWait": {
+    "seconds": 60
+   },
+   "resizeSummon": "lbjhKTFXWzgbE8FW",
+   "summonNotWith": {
+    "names": [
+     "Solar Jellyfish"
+    ],
+    "until": 18
    }
   }
  },

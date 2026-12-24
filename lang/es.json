@@ -3167,6 +3167,77 @@
       "Short": "Esas acciones cuestan {n} EM y no las tienes.",
       "Taken": "Extrae {names} por {n} EM."
     },
+    "Minion": {
+      "Points": "Reparte {n} puntos entre sus puntuaciones.",
+      "PointsWrong": "Gasta exactamente {n} puntos.",
+      "TraitsWrong": "Demasiados rasgos de una categoría.",
+      "Tier": {
+        "minor": "Rasgos menores (hasta {n})",
+        "lesser": "Rasgos inferiores (hasta {n})",
+        "advanced": "Rasgos avanzados (hasta {n})",
+        "absolute": "Rasgos absolutos (hasta {n})"
+      },
+      "Built": "<strong>{name}</strong> está lista: {hp} puntos de golpe. Rasgos: {traits}.",
+      "Wearing": "Ya llevas puesta una marioneta.",
+      "NoPuppet": "Marca una de tus marionetas invocadas a 5 pies o menos.",
+      "Worn": "Puppet Armor: {name}",
+      "WornNow": "Te pones {name}: {hp} puntos de golpe temporales.",
+      "Wait": "{name} fue destruido: se puede volver a invocar en {n} asaltos.",
+      "NotWith": "No mientras {name} esté fuera.",
+      "NoSummon": "No está invocado.",
+      "NoCorpse": "Marca un cadáver maldito que tenga su propia EM.",
+      "AlreadyPrized": "{name} ya es tu favorito.",
+      "PrizedWrong": "Elige dos puntuaciones distintas y tres mutaciones.",
+      "Ability": "Puntuación de característica",
+      "ThreeMutations": "Tres mutaciones",
+      "Climb": "Trepar 30 pies",
+      "Swim": "Nadar 30 pies",
+      "Save": "tirada de salvación",
+      "TwoSkills": "Dos habilidades en su lugar",
+      "Skill": "Habilidad",
+      "RollAgain": "Ya tiene {name}: vuelve a tirar.",
+      "MutationOf": "Mutación: {name}",
+      "Mutated": "<strong>{name}</strong> muta: {list}.",
+      "Mutation": {
+        "quick": "Movimiento rápido",
+        "adaptive": "Movimiento adaptable",
+        "skills": "Habilidades",
+        "frame": "Armazón endurecido",
+        "weapons": "Uso de armas",
+        "tough": "Dureza",
+        "capacity": "Capacidad de energía",
+        "energy": "Uso de energía",
+        "ability": "Característica mejorada",
+        "autonomy": "Autonomía",
+        "cores": "Capacidad de núcleos",
+        "generation": "Autogeneración"
+      }
+    },
+    "Luck": {
+      "Total": "{kind}: {old} + {die} = <strong>{total}</strong>.",
+      "Critical": "{kind}: {old} + {die} = <strong>{total}</strong>. Cuenta como un 20 natural."
+    },
+    "Rule": {
+      "NoShield": "Usa primero Antigravity Shield.",
+      "Dense": "Hasta tu siguiente turno, todo el daño se reduce en {n}.",
+      "NoIce": "Marca a una criatura a 5 pies o menos que esté apresada por tu hielo.",
+      "NotDown": "Marca a una criatura con 0 puntos de golpe a 10 pies o menos.",
+      "Gourmand": "Gourmand: {n} puntos de golpe temporales."
+    },
+    "ClawOption": {
+      "Hint": "Hasta {n} opciones, {up} de ellas mejoradas.",
+      "brutal": "Brutal",
+      "elemental": "Elemental",
+      "absorbing": "Absorbing",
+      "pure": "Pure",
+      "barbed": "Barbed",
+      "State0": "No",
+      "State1": "Sí",
+      "State2": "Mejorada",
+      "Element": "Elemento",
+      "TooMany": "Hasta {n} opciones, y {up} mejoradas.",
+      "Chosen": "Opciones de garra: {list}."
+    },
     "Space": {
       "MoveByHand": "Mueve tu ficha al final de la línea.",
       "DarknessGone": "Oscuridad mágica disipada: {n}.",

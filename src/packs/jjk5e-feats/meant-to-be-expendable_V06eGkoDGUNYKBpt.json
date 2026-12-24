@@ -67,13 +67,14 @@
    "forTechniques": [
     "Clone"
    ],
-   "rev": "840e48d7b4",
-   "automation": "partial",
-   "automationNotes": "When you take damage, the card offers the reaction (4 CE) and gives back the whole damage. Place the clone, move 5 ft and apply the damage to the clone at the table.",
+   "rev": "71827d35bd",
+   "automation": "automated",
+   "automationNotes": "When you take damage, the card offers the reaction (4 CE) and gives back the whole damage. A clone appears where you were and takes it, and you move 5 ft. It needs a free space next to you, room under your clone limit and a GM connected.",
    "damageReaction": {
     "activity": "M0J6GhFeC1nwwwwB",
     "formula": "all",
-    "label": "A clone takes the damage"
+    "label": "A clone takes the damage",
+    "expendable": true
    }
   }
  },

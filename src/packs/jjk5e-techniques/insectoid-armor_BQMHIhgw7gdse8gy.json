@@ -55,6 +55,47 @@
       "onSave": false
      }
     ]
+   },
+   "InsectoidDash001": {
+    "_id": "InsectoidDash001",
+    "type": "utility",
+    "name": "Free Dash (once on your turn)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "mE8pYCmBWfLDsu5w",
+      "onSave": false
+     }
+    ]
    }
   },
   "uses": {
@@ -99,9 +140,17 @@
    "technique": "Construction",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "6deb92485f",
-   "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk, two more dice on unarmed strikes and one more on their criticals. The free Dash of each turn is taken at the table: move the extra distance."
+   "automation": "automated",
+   "rev": "33917dd3a7",
+   "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk, two more dice on unarmed strikes and one more on their criticals. The free Dash has its activity: it doubles your speed until the end of your turn.",
+   "needsEffect": {
+    "names": [
+     "Insectoid Armor"
+    ],
+    "activities": [
+     "InsectoidDash001"
+    ]
+   }
   }
  },
  "folder": "dT7FkGZ40euglS6C",
@@ -180,6 +229,38 @@
     }
    },
    "_key": "!items.effects!BQMHIhgw7gdse8gy.DhHXB5as7Dv36KgC"
+  },
+  {
+   "_id": "mE8pYCmBWfLDsu5w",
+   "name": "Insectoid Dash",
+   "img": "modules/jjk5e/icons/techniques/construction.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.attributes.movement.all",
+     "mode": 1,
+     "value": "2",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "rounds": 1
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null
+    },
+    "dae": {
+     "specialDuration": [
+      "turnEnd"
+     ]
+    }
+   },
+   "_key": "!items.effects!BQMHIhgw7gdse8gy.mE8pYCmBWfLDsu5w"
   }
  ]
 }

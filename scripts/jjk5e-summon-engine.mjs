@@ -179,7 +179,7 @@ export function summonTransition(reg, id, state, extra = {}) {
   const cur = next.entries[id];
   if (!cur) return next;
   if (SUMMON_ENDED.has(cur.state) && state !== "active") return next;          // already finished: keep the first reason
-  next.entries[id] = { ...cur, ...extra, state, ...(SUMMON_ENDED.has(state) ? { ended: extra.ended ?? Date.now() } : {}) };
+  next.entries[id] = { ...cur, ...extra, state, ...(SUMMON_ENDED.has(state) ? { ended: extra.ended ?? Date.now(), endedAt: Number(globalThis.game?.time?.worldTime) || 0 } : {}) };
   return pruneSummons(next);
 }
 /** Keep every active entry and the most recent finished ones. */

@@ -70,12 +70,13 @@
    "forTechniques": [
     "Ice Formation"
    ],
-   "rev": "046442702e",
+   "rev": "791819f0e2",
    "limbRoll": [
     "I9MTDVPfHhF18WdD"
    ],
-   "automation": "partial",
-   "automationNotes": "Use it on a creature restrained by your ice within 5 ft: the module rolls the arm or leg on the Limb Damage table. Then remove its Restrained effect."
+   "automation": "automated",
+   "automationNotes": "Target a creature within 5 ft that is restrained by your ice: the module rolls the arm or leg on the Limb Damage table and ends the restrained condition.",
+   "shatters": "I9MTDVPfHhF18WdD"
   }
  },
  "effects": [],

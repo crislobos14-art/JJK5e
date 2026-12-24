@@ -19,15 +19,55 @@
    "value": "class",
    "subtype": ""
   },
-  "requirements": "Cursed Corpse Creation 11"
+  "requirements": "Cursed Corpse Creation 11",
+  "activities": {
+   "PrizedCreation01": {
+    "_id": "PrizedCreation01",
+    "type": "utility",
+    "name": "Choose your favourite cursed corpse",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "units": "inst",
+     "override": true
+    },
+    "range": {
+     "units": "spec",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
+   }
+  }
  },
  "flags": {
   "jjk5e": {
    "technique": "Cursed Corpse Creation",
    "level": 11,
-   "automationNotes": "Apply to the favorite corpse's actor: +4 to two abilities and max, damage die +1 tier, 3 chosen mutations.",
-   "automation": "manual",
-   "rev": "f671925224"
+   "automationNotes": "Target your cursed corpse and choose two ability scores and three different mutations. It gains +4 to both scores and their maximums, its weapons go up one damage die (d12 becomes 2d8), and the mutations are applied. Once per corpse.",
+   "automation": "automated",
+   "rev": "58cc4683f7",
+   "prized": "PrizedCreation01"
   }
  },
  "folder": "qwzwYySzpsiw4XHW",

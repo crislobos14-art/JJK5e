@@ -37,9 +37,9 @@
    "forTechniques": [
     "Dark Claw"
    ],
-   "rev": "0ddd6f8d54",
-   "automationNotes": "Claw damage repeats its 1s and 2s once. The critical range applies to every weapon attack: count it only with your Claws.",
-   "automation": "partial",
+   "rev": "c6a6c7126a",
+   "automationNotes": "Claw damage repeats its 1s and 2s once. The critical range of the claws grows by 1, by 2 from 11th level and by 3 from 18th; other weapons keep theirs.",
+   "automation": "automated",
    "rerollLow": {
     "max": 2,
     "only": "claws"
@@ -49,48 +49,5 @@
  "folder": "zt8ujvT8aBbmfDqZ",
  "sort": 300,
  "_key": "!items!KK15BsYoUeG6Yuck",
- "effects": [
-  {
-   "_id": "T1Z1hsIwqIVcqjnZ",
-   "name": "Cutting Edge (critical range)",
-   "img": "modules/jjk5e/icons/techniques/dark-claw.svg",
-   "type": "base",
-   "transfer": true,
-   "disabled": false,
-   "statuses": [],
-   "description": "",
-   "changes": [
-    {
-     "key": "flags.dnd5e.weaponCriticalThreshold",
-     "mode": 5,
-     "value": "19",
-     "priority": 20
-    }
-   ],
-   "duration": {},
-   "flags": {
-    "jjk5e": {
-     "technique": null,
-     "levelTable": {
-      "class": "*",
-      "table": [
-       [
-        1,
-        19
-       ],
-       [
-        11,
-        18
-       ],
-       [
-        18,
-        17
-       ]
-      ]
-     }
-    }
-   },
-   "_key": "!items.effects!KK15BsYoUeG6Yuck.T1Z1hsIwqIVcqjnZ"
-  }
- ]
+ "effects": []
 }

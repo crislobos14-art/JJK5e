@@ -87,9 +87,9 @@
    "forTechniques": [
     "Voracity"
    ],
-   "rev": "09cb622e9c",
-   "automationNotes": "After Regurgitation, set the scaling to half the hit points of the devoured creature. The module stops at half your maximum.",
-   "automation": "partial"
+   "rev": "3877906591",
+   "automationNotes": "Regurgitation gives you temporary hit points on its own: half the maximum hit points of the creature that the ability came from, up to half of your maximum. For abilities devoured before 3.47, use the activity and set the scaling.",
+   "automation": "automated"
   }
  },
  "folder": "3wVUVT1CJTINFbDN",

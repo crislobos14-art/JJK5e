@@ -5,7 +5,7 @@
  *   selfSaves      { ability, damage, type, with }    the user saves once per thing it passes through; `with`: { feature: damage }
  *   maxOutputFail  "con" | "spirit"                   at Maximum Output, creatures whose score is under the user's CE score fail, or cursed spirits do
  *   maxOutputHarder { within: 5 }                     at Maximum Output, creatures that near save with disadvantage
- *   limbFail       { maximum, within }                failed saves roll the limb table (only at Maximum Output, only that near)
+ *   limbFail       { maximum, within }                failed saves roll the limb table (only at Maximum Output, only that near); `any`: the head and the torso too, `times`: so many rolls)
  *   tempPerFail    5                                  temporary hit points for each creature that fails
  *   spendsUse      "Great Luck"                       it also spends a use of that feature, and needs one
  *   extendEffect   { names, seconds, rounds }         it changes how long a named effect of the user lasts
@@ -71,7 +71,7 @@ export function connectFeats(d) {
     const maximum = !limb?.maximum || (typeof limb.maximum === "string" ? MAXED.has(`${originalOf(activity).item?.uuid}.Activity.${limb.maximum}`) : atMaximum(activity));
     if (limb && maximum) for (const token of failed) {
       const near = !limb.within || tokenDistance(actorToken(user), token.object ?? token) / (/^m/i.test(token.parent?.grid?.units ?? "") ? 0.3048 : 1) <= limb.within;
-      if (near) await rollLimb(token.actor, { limitToLimbs: true });
+      if (near) for (let i = 0; i < (Number(limb.times) || 1); i++) await rollLimb(token.actor, { limitToLimbs: !limb.any, bare: true });
     }
     if (temp && failed.length && user.isOwner) {
       const total = temp * failed.length;

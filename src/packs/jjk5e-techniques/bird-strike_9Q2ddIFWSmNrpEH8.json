@@ -177,15 +177,20 @@
    "technique": "Black Bird Manipulation",
    "level": 11,
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "9a3ad807e0",
-   "automationNotes": "The crow dies after the strike and the panel takes it off your count. On a failed save, roll the damaged limb with its own activity. The GM checks that the crow can reach the target.",
+   "automation": "automated",
+   "rev": "0204d62997",
+   "automationNotes": "The crow dies after the strike and the panel takes it off your count. Whoever fails the save rolls a d6 for the damaged limb. The limb activity repeats that roll by hand.",
    "trackerUse": {
     "QwWYu4v3lWvMwTb9": {
      "tracker": "crows",
      "op": "add",
      "n": -1,
      "need": 1
+    }
+   },
+   "limbFail": {
+    "QwWYu4v3lWvMwTb9": {
+     "any": true
     }
    }
   }

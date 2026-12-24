@@ -43,8 +43,11 @@ import { effectSeconds } from "./jjk5e-output-engine.mjs";
 import { mergeTurn } from "./jjk5e-operations.mjs";
 import { REPLACES_ATTACK } from "./jjk5e-limit-rules.mjs";
 import { elementalMinimum, decayDice, ignitionReleaseDice, reducedHarmLoss, extremeInverseDamage, bulkReceiptCost, mountedAdvantage, greaterCursesightBonus, mediumArmorChange, imbuableWeapon, imbuedWeaponUpdate } from "./jjk5e-feat-rules.mjs";
-import { createSummonEngine, activeEntries, summonerDead, summonInheritance, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
+import { createSummonEngine, activeEntries, summonerDead, summonInheritance, summonRules, abyssPlan, totalityPlan, inheritTotality } from "./jjk5e-summon-engine.mjs";
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
+import { rerollOutcome } from "./jjk5e-table-rules.mjs";
+import { connectMinions } from "./jjk5e-minions.mjs";
+import { connectDamageRules } from "./jjk5e-damage-rules.mjs";
 import { connectSpaceLight } from "./jjk5e-space-light.mjs";
 import { connectUzumaki } from "./jjk5e-uzumaki.mjs";
 import { connectVengeful, goesToSpirit } from "./jjk5e-vengeful.mjs";
@@ -791,7 +794,7 @@ function activityEnergyProfile(actor, activity, usage = {}, { outsideDomain = fa
   const signature = !scaling && !maximumMode && actor?.getFlag?.(MODULE_ID,"signatureMove");
   const freeSignature = signature && signature.itemId === activity.item.id && signature.activityId === activity.id &&
     hasSignature(actor) && eligibleSignature(activity);
-  const domainWaivesCE = freeSignature || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
+  const domainWaivesCE = freeSignature || RULES?.freeNow(activity) || (SPACE?.isInfinity(activity) && SPACE.optimized(actor)) || (!flags?.domainActivity && freeByOwnedItem(actor, activity?.item)) || !outsideDomain && innateTechnique && !flags.domainActivity &&
     (!!ownDomainSource(actor, "Domain Expansion: True Mutual Love") || (!maximumMode && gardenSummonFree(actor, activity))
       || freeInOwnDomain(actor, activity?.item));
   // V.6 Deadly Sentencing: the domain is free once per long rest (CE-modifier times from 18th level), tracked by
@@ -1537,7 +1540,7 @@ let FATE=null;
 /** Set at the end of this file by connectAdvanced: domain turns, straight lines, constructed weapons, reactions that ask first. */
 let ADVANCED=null;
 /** Set at the end of this file by connectExtras: one-roll effects, weapon damage in techniques, Refined Domain, two Heavenly Pacts. */
-let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null;
+let EXTRAS=null; let SHADOWS = null, VENGEFUL = null, UZUMAKI_TAKE = null, SPACE = null, INFINITY = null, MINIONS = null, RULES = null;
 const ACTION_TURNS=new Map();
 const COMBAT_REACTIONS = new Map();
 const RESOLVED_ACTIVITY_USES = new WeakMap();
@@ -3159,7 +3162,7 @@ function isCloneCreation(activity) {
 }
 
 function cloneQuantity(activity, config) {
-  return baseName(activity.item) === "Twice the Fun" ? 1 + Number(config?.scaling ?? 0) : 1;
+  return baseName(activity.item) === "Twice the Fun" || activity.item.flags?.jjk5e?.cloneSpawn?.[activity.id] === "many" ? 1 + Number(config?.scaling ?? 0) : 1;
 }
 
 function cloneSourceToken(actor, scene, sourceId = null) {
@@ -3178,12 +3181,13 @@ function cloneSourceToken(actor, scene, sourceId = null) {
 
 /** Clones allowed at once: proficiency bonus, minus 1 for every clone that died within the last minute (60 s of game time). */
 function cloneLimit(actor) {
-  const now = Number(game.time?.worldTime) || 0;
+  // Unstoppable Legion: one round, not one minute.
+  const now = Number(game.time?.worldTime) || 0, wait = hasFeatureNamed(actor, "Unstoppable Legion") ? 6 : 60;
   // Each death: game time (seconds) and real time. Out of combat game time may stand still: a real minute also ends it.
   const recent = (actor?.getFlag?.(MODULE_ID, "cloneDeaths") ?? []).filter((d) => {
     const at = typeof d === "object" ? Number(d?.t) : Number(d);
     const real = typeof d === "object" ? Number(d?.at) : NaN;
-    return now - at < 60 && !(Date.now() - real >= 60000);
+    return now - at < wait && !(Date.now() - real >= wait * 1000);
   }).length;
   return Math.max(0, (Number(actor?.system?.attributes?.prof) || 0) - recent);
 }
@@ -5200,14 +5204,15 @@ async function setLimb(actor, key, status) {
   await chat(actor, `<p><strong>${esc(actor.name)}</strong> — ${esc(name)}</p><p>${t(`Limb.Effect.${key}.${status}`)}</p>`);
 }
 
-async function rollLimb(actor, { damage, limitToLimbs = false } = {}) {
+/** `bare`: the die alone, without drawing from the world's table. */
+async function rollLimb(actor, { damage, limitToLimbs = false, bare = false } = {}) {
   actor = requireActor(actor);
   if (!actor) return;
   const worldTable = game.tables?.find((tb) => tb.flags?.jjk5e?.worldCopy && /limb/i.test(tb.name));
-  if (worldTable && damage === undefined && !limitToLimbs) return worldTable.draw();
+  if (worldTable && damage === undefined && !limitToLimbs && !bare) return worldTable.draw();
   const pack = jjkPack("jjk5e-tables");
   const entry = pack && (await pack.getIndex()).find((e) => /limb/i.test(e.name));
-  if (entry && damage === undefined && !limitToLimbs) {
+  if (entry && damage === undefined && !limitToLimbs && !bare) {
     const table = await pack.getDocument(entry._id);
     return table.draw();
   }
@@ -22668,6 +22673,7 @@ function damageReactionsOf(actor) {
     // Dark Vortex's Absorb: only while the creature keeps concentrating on the vortex.
     if (r.whileConcentrating && !concentrating237(actor,i)) return false;
     if (r.swapClone && !SHADOWS?.clonesOf(actor).length) return false;
+    if (r.expendable && !game.users?.activeGM) return false;
     // "uses": the reaction spends a use of its item (Uncanny Endurance, Swift Escape).
     if (r.uses && !(damageReactionUses(i) > 0)) return false;
     return !ADVANCED || ADVANCED.reactionReady(actor, i, r);
@@ -22728,7 +22734,7 @@ async function settleDamage238(actorUuid,itemId,lost) {
   if (r.uses && !(damageReactionUses(item) > 0)) { ui.notifications.warn(t("DamageReaction.Used")); return false; }
   const whole = Math.max(0, Math.floor(Number(lost?.hp) || 0)) + Math.max(0, Math.floor(Number(lost?.temp) || 0));
   // How much CE, which spirit or how many hit points of the pool: asked before anything is paid.
-  const asked = r.swapClone ? await SHADOWS?.swapReaction(actor, item) : ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
+  const asked = r.swapClone ? await SHADOWS?.swapReaction(actor, item) : r.expendable ? MINIONS?.expendable(actor) : ADVANCED ? await ADVANCED.prepareReaction(actor, item, r, whole) : {};
   if (!asked) return false;
   const price = asked.cost ?? cost;
   const roll = await new Roll(asked.formula ? safeFormula(asked.formula, data) : r.formula === "all" ? String(whole) : r.formula === "half" ? String(Math.ceil(whole / 2)) : safeFormula(r.formula, data), data).evaluate();
@@ -27019,6 +27025,15 @@ SPACE = connectSpaceLight({ MODULE_ID, t, esc, chat, onHook, reportError, isActi
   pxPerFoot: (scene) => ftToPx(scene, 1), infinityStops: (actor, name) => INFINITY?.stops(actor, name) ?? false, hasRCT: (actor) => hasFeatureNamed(actor, "Reverse Cursed Technique"),
   minuteSave: (effect) => timedEffect250(effect.uuid, "minute"), spellTargets: () => [...(game.user?.targets ?? [])].map((tk) => tk.document ?? tk),
   hasAura: (token) => (token?.flags?.tokenmagic?.filters ?? []).some((f) => String(f?.tmFilters?.tmFilterId ?? "").startsWith("jjk5e-")), syncAuras: syncTokenAuras });
+
+// 3.47: puppets, clones, cursed corpses and summons that take time to come back (scripts/jjk5e-minions.mjs).
+MINIONS = connectMinions({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel, actorToken, tokenCenter, hasFeatureNamed, liveWard, summons: SUMMONS, activeEntries, summonRules, isCombatClone, spendCE,
+  feetBetween: tokenFeet, SWAP: FOUR_IS_A_PARTY_SWAP, chosenClone, creatorOf: (actor) => combatCloneCreator(actor), poolOf: (actor) => findPool(actor),
+  poolRoom: (actor) => { const pool = findPool(actor); return pool ? Math.max(0, poolMax(pool) - poolValue(pool)) : 0; }, freeSpot: (token) => clonePositions(token.parent, token, 1)[0] ?? null,
+  roomForClone: (actor) => canCreateClone(actor, 1), makeClone: (actor, scene, source) => createCombatClone(actor, 1, { scene, source, body: false, energy: { cost: 0, label: "Meant to be Expendable" } }) });
+// 3.47: claw options, dice rolled twice, resistances a feature ignores, damage that a success avoids (scripts/jjk5e-damage-rules.mjs).
+RULES = connectDamageRules({ MODULE_ID, t, esc, chat, onHook, reportError, isActiveGM, viaTech, GM_EXTRA, TECH_ACTIONS, fxData, baseName, ceMod, characterLevel: (actor) => techniqueLevel(actor) || characterLevel(actor), liveWard, hasFeatureNamed, actorToken, originItem, queueCE, outcomes: rerollOutcome,
+  feetBetween: tokenFeet, isSpirit: (actor) => isCursedSpiritBeing(actor) || isCursedSpiritData(actor) });
 
 // 3.33: who fought the shikigami of a taming ritual (scripts/jjk5e-ritual.mjs).
 connectRitual({ MODULE_ID, t, esc, docClass, reportError, isActiveGM, onHook, tokenDistance, trackers: () => game.modules.get(MODULE_ID)?.api?.trackers });

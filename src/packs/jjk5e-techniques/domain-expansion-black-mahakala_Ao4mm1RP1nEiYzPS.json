@@ -189,9 +189,9 @@
    },
    "domainActivity": "OKLquje7vIKyamYA",
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "267193d190",
-   "automationNotes": "At initiative 20 target up to three creatures: no CE cost, and the panel takes off one crow per target. On a failed save, roll the damaged limb.",
+   "automation": "automated",
+   "rev": "2f29a8bdd6",
+   "automationNotes": "At initiative 20 the card asks for up to three creatures: no CE cost, and the panel takes off one crow per target. Whoever fails the save rolls a d6 for the damaged limb.",
    "domainSign": true,
    "trackerUse": {
     "iMFF4Zfh88cqKlZ3": {
@@ -206,6 +206,11 @@
     "iMFF4Zfh88cqKlZ3": {
      "who": "choice",
      "max": "3"
+    }
+   },
+   "limbFail": {
+    "iMFF4Zfh88cqKlZ3": {
+     "any": true
     }
    }
   }

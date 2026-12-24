@@ -89,12 +89,37 @@
    "forTechniques": [
     "Pain Killer"
    ],
-   "rev": "740d001a9a",
-   "automation": "partial",
-   "automationNotes": "Use it when a creature within 10 ft drops to 0: it goes to 10 hit points. Then give it the benefits of Pain Killer."
+   "rev": "f025d731ab",
+   "automation": "automated",
+   "automationNotes": "Target a creature within 10 ft, or yourself, that has dropped to 0 hit points: it stays at 10. It also gets Pain Killer: its damage over time ends and it gains temporary hit points equal to your CE modifier + your level.",
+   "panacea": "egVbqXMSscvG7AQE"
   }
  },
  "folder": "Maq8utaMhQSZRR4y",
  "sort": 300,
- "_key": "!items!OplWXe9zrIpPBWOt"
+ "_key": "!items!OplWXe9zrIpPBWOt",
+ "effects": [
+  {
+   "_id": "PanaceaPainKill1",
+   "name": "Pain Killer",
+   "img": "modules/jjk5e/icons/techniques/pain-killer.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 3600
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Pain Killer",
+     "stopsDamageOverTime": true,
+     "endsTempHP": true
+    }
+   },
+   "_key": "!items.effects!OplWXe9zrIpPBWOt.PanaceaPainKill1"
+  }
+ ]
 }

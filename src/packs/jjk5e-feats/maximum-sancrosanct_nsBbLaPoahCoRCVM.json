@@ -82,12 +82,17 @@
    "forTechniques": [
     "Schrift X"
    ],
-   "rev": "a6c95d5b94",
+   "rev": "84bbee5d59",
    "ceCosts": {
     "2QT3KaSjEpi2lbx4": 6
    },
-   "automation": "partial",
-   "automationNotes": "The resistances and the cost are automatic. The free Piercing Schrift of each turn is counted at the table."
+   "automation": "automated",
+   "automationNotes": "Resistance to all damage except psychic, and you keep your innate technique. While it lasts, the first Piercing Schrift of each turn is free.",
+   "freePerTurn": {
+    "effect": "Intangible (Sancrosanct)",
+    "item": "Piercing Schrift",
+    "activity": "LfH3LW4pEsZnebcw"
+   }
   }
  },
  "folder": "udJs5rzXyPeZN5uV",

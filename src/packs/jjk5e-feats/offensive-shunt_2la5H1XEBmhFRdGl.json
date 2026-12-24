@@ -84,8 +84,8 @@
    },
    "ZK50KyqXn7mbKz6M": {
     "_id": "ZK50KyqXn7mbKz6M",
-    "type": "utility",
-    "name": "Into a Large object or structure (11th, +6 CE): restrained in it",
+    "type": "damage",
+    "name": "Into a Large object or structure (11th, +6 CE): double damage, restrained in it",
     "sort": 900000,
     "activation": {
      "type": "special",
@@ -103,7 +103,40 @@
       "_id": "zjtzRoaZx1ZQkwkk",
       "onSave": false
      }
-    ]
+    ],
+    "damage": {
+     "critical": {
+      "allow": false
+     },
+     "parts": [
+      {
+       "number": null,
+       "denomination": null,
+       "bonus": "",
+       "types": [
+        "force"
+       ],
+       "custom": {
+        "enabled": true,
+        "formula": "2 * (@prof)d6"
+       },
+       "scaling": {}
+      }
+     ]
+    },
+    "range": {
+     "value": "30",
+     "units": "ft",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "creature",
+      "count": "1",
+      "choice": true
+     },
+     "override": true
+    }
    },
    "KDIVoIFBM9QvxKQO": {
     "_id": "KDIVoIFBM9QvxKQO",
@@ -172,9 +205,21 @@
    "forTechniques": [
     "Teleportation"
    ],
-   "rev": "842f03b014",
-   "automationNotes": "Damage ignores resistance (GM). 6th level: each extra CE raises the die one step, up to d12. Double damage when teleported into a structure.",
-   "automation": "partial"
+   "rev": "8c6c77cc3c",
+   "automationNotes": "The damage ignores resistance to force. From 6th level each extra CE raises the die one step, up to d12. From 11th, after teleporting a creature, use the second activity: it takes twice the damage and is restrained in the object. If the object breaks, use the third one: it falls prone.",
+   "automation": "automated",
+   "ignoreResist": {
+    "acmaIpHw7Z4eipIV": {
+     "types": [
+      "force"
+     ]
+    },
+    "ZK50KyqXn7mbKz6M": {
+     "types": [
+      "force"
+     ]
+    }
+   }
   }
  },
  "effects": [

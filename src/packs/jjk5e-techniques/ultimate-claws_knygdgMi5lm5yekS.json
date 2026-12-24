@@ -129,36 +129,36 @@
    "lv4QfOu1qu8xFQ2K": {
     "_id": "lv4QfOu1qu8xFQ2K",
     "type": "utility",
-    "name": "Brutal / Elemental / Pure (passive options)",
+    "name": "Choose your claw options",
     "activation": {
      "type": "special",
      "condition": "",
      "override": true
     },
     "consumption": {
-     "targets": [
-      {
-       "type": "itemUses",
-       "target": "",
-       "value": "1"
-      }
-     ],
+     "targets": [],
      "spellSlot": false,
      "scaling": {
       "allowed": false
      }
-    }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": []
    }
   },
   "uses": {
-   "max": "1",
+   "max": "",
    "spent": 0,
-   "recovery": [
-    {
-     "period": "sr",
-     "type": "recoverAll"
-    }
-   ]
+   "recovery": []
   },
   "level": 3,
   "school": "jjk",
@@ -209,9 +209,10 @@
      ]
     ]
    },
-   "automationNotes": "Brutal is a toggle effect on the item: one extra claw damage die of the current size (it applies to melee weapon attacks, so keep it off while using other weapons). Absorbing Claws heals the rolled necrotic total automatically. Elemental/Pure: change the claw damage type or ignore resistance by hand.",
-   "automation": "partial",
-   "rev": "a83f87b7fd"
+   "automationNotes": "Mark an option as upgraded in the window, during a short or long rest: one, or two from 11th level. Brutal adds a die and +2 to attack and damage (+3 at 11th). Elemental adds your proficiency bonus. Pure ignores resistance and immunity, and at 18th deals the maximum against a creature without them. Absorbing and Barbed have their own activities.",
+   "automation": "automated",
+   "rev": "73bc21b6eb",
+   "clawChoice": "lv4QfOu1qu8xFQ2K"
   }
  },
  "folder": "TJotg7cBr19cOkoJ",
@@ -245,43 +246,6 @@
     }
    },
    "_key": "!items.effects!knygdgMi5lm5yekS.c9yWam4SubGrJbN3"
-  },
-  {
-   "_id": "KTWPkPefTeDfS359",
-   "name": "Brutal Claws",
-   "img": "modules/jjk5e/icons/techniques/dark-claw.svg",
-   "type": "base",
-   "transfer": true,
-   "disabled": true,
-   "statuses": [],
-   "description": "<p>Extra damage die on claw hits (toggle when chosen).</p>",
-   "changes": [
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ 1d(6 + 2 * min(1, floor(@details.level / 3)) + 2 * min(1, floor(@details.level / 6)) + 2 * min(1, floor(@details.level / 11)) - 4 * min(1, floor(@details.level / 18)))",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.mwak.attack",
-     "mode": 2,
-     "value": "+ (2 + floor(min(@details.level, 11) / 11))",
-     "priority": 20
-    },
-    {
-     "key": "system.bonuses.mwak.damage",
-     "mode": 2,
-     "value": "+ (2 + floor(min(@details.level, 11) / 11))",
-     "priority": 20
-    }
-   ],
-   "duration": {},
-   "flags": {
-    "jjk5e": {
-     "technique": "Dark Claw"
-    }
-   },
-   "_key": "!items.effects!knygdgMi5lm5yekS.KTWPkPefTeDfS359"
   }
  ]
 }

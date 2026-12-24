@@ -34,7 +34,7 @@
    "xC6PDked1zmxJQoj": {
     "_id": "xC6PDked1zmxJQoj",
     "type": "utility",
-    "name": "Use: Innate Luck",
+    "name": "The next die of your technique rolls its maximum (1/long rest)",
     "activation": {
      "type": "special",
      "condition": ""
@@ -50,7 +50,23 @@
      "scaling": {
       "allowed": false
      }
-    }
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "vfVLUU29bRGyTBh5",
+      "onSave": false
+     }
+    ]
    }
   },
   "prerequisites": {
@@ -70,12 +86,35 @@
    "forTechniques": [
     "Miracle"
    ],
-   "rev": "36b415407c",
-   "automation": "partial",
-   "automationNotes": "The activity tracks the maximized miracle die. Roll the dice of your technique twice by hand and keep the better."
+   "rev": "ef1a779a66",
+   "automation": "automated",
+   "automationNotes": "Every die of Blind Luck and Miraculous Outcome is rolled twice and keeps the higher result. Once per long rest, the activity makes the next one roll its maximum."
   }
  },
  "folder": "Ja2gS6J7aZ9mXHwS",
  "sort": 300,
- "_key": "!items!F2DfQaud1F1Jm9pL"
+ "_key": "!items!F2DfQaud1F1Jm9pL",
+ "effects": [
+  {
+   "_id": "vfVLUU29bRGyTBh5",
+   "name": "Innate Luck: maximum",
+   "img": "modules/jjk5e/icons/techniques/miracle.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": null,
+     "luckMax": true
+    }
+   },
+   "_key": "!items.effects!F2DfQaud1F1Jm9pL.vfVLUU29bRGyTBh5"
+  }
+ ]
 }
