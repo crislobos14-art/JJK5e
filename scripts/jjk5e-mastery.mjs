@@ -14,6 +14,7 @@
  *   noActions      true                        neither actions nor bonus actions
  *   imbued         { item }                    that weapon deals necrotic damage
  */
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 import { flanks } from "./jjk5e-minions.mjs";
 import { SIZES } from "./jjk5e-contests.mjs";
 import { moreDice } from "./jjk5e-advanced.mjs";
@@ -144,8 +145,8 @@ export function connectMastery(d) {
     if (!weapons.length || AIMING.has(actor.uuid)) return weapons.length ? false : undefined;
     AIMING.add(actor.uuid);
     const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
-    foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 400 }, rejectClose: false,
-      content: `<label class="jjk-pick"><span>${t("Mastery.Object")}</span><select name="weapon">${weapons.map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("")}<option value="">${t("Mastery.OtherObject")}</option></select></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => ({ id: button.form.elements.weapon.value }) } })
+    askInk({ title: activity.item.name, width: 440, action: t("Mastery.Imbue"), icon: "fas fa-droplet", cancel: t("Common.Cancel"), content: inkGroup(t("Mastery.Object"), [...weapons.map((i, n) => inkCard({ type: "radio", name: "weapon", value: i.id, label: i.name, note: i.system?.equipped ? t("Mastery.Equipped") : "", checked: !n })), inkCard({ type: "radio", name: "weapon", value: "", label: t("Mastery.OtherObject"), note: t("Mastery.OtherNote") })].join("")),
+      check: () => ({ text: t("Mastery.ImbueHint") }), read: (form) => ({ id: [...form.querySelectorAll('input[name="weapon"]')].find((x) => x.checked)?.value ?? "" }) })
       .then((made) => (made ? original?.use({ ...usage, workflow: undefined, jjkImbue: made }, { configure: false }, {}) : null)).catch((err) => reportError("imbue", err)).finally(() => AIMING.delete(actor.uuid));
     return false;
   }, { priority: -91, label: "imbue" });
@@ -155,7 +156,7 @@ export function connectMastery(d) {
   });
   Hooks.on("dnd5e.preRollDamageV2", quiet("imbued weapon", (config) => {
     const activity = config?.subject, actor = actorOf(activity);
-    if (activity?.type !== "attack" || !live(actor, (f) => f.imbued?.item === activity.item?.id).length) return;
+    if (activity?.type !== "attack" || !activity.item?.id || !live(actor, (f) => f.imbued?.item === activity.item.id).length) return;
     const roll = config.rolls?.[0];
     if (roll) roll.options = { ...(roll.options ?? {}), type: "necrotic", types: ["necrotic"] };
   }));

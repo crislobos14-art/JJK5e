@@ -48,7 +48,7 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Body Manipulation | 7 | 3 P 4 M | 3 P 4 M | — | 7 | 1 |
 | Boogie Woogie | 9 | 6 A 2 P 1 M | 8 A 1 P | Beguiling Tactics, Maximum: Best Friend | 1 | 13 |
 | Centipede Shroud | 9 | 5 A 4 P | 7 A 2 P | Cursed Centipede, Centipede Festival | 2 | 9 |
-| Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 102 |
+| Clone | 9 | 5 A 4 P | 8 A 1 P | Four is a Party, Meant to be Expendable, Unstoppable Legion | 1 | 101 |
 | Comedian | 10 | 9 A 1 P | 9 A 1 P | — | 1 | 7 |
 | Construction | 9 | 5 A 3 P 1 M | 8 A 1 M | Construct, Insectoid Armor, Domain Expansion: Threefold Affliction | 1 | 12 |
 | Contractual Recreation | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 5 |

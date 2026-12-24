@@ -14,6 +14,7 @@
  * On an effect: clawHold { by, item, activity }: that activity's damage at the start of each turn of whoever is held.
  * On an effect: wastedAttack true: the next attack is lost.
  */
+import { askInk, inkCard, inkGroup, inkVersus } from "./jjk5e-ink-forms.mjs";
 export const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 /** Whether somebody of that size can hold or shove the other: one size larger at most. Pure. */
 export const canHold = (mine, theirs) => SIZES.indexOf(theirs) - SIZES.indexOf(mine) <= 1;
@@ -56,8 +57,10 @@ export function connectContests(d) {
     if (wrong) return refuse(...wrong) ?? false;
     if (!rule.shove) return;
     const original = actor.items.get(activity.item.id)?.system?.activities?.get?.(activity.id);
-    foundry.applications.api.DialogV2.wait({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, rejectClose: false, content: `<p>${t("Contest.Choose", { name: esc(list[0].name) })}</p>`,
-      buttons: [["hold", "fas fa-hand-fist"], ["prone", "fas fa-person-falling"], ["push", "fas fa-arrow-up-right-from-square"]].map(([action, icon], i) => ({ action, icon, label: t(`Contest.${action}`), default: !i })) })
+    // Only what the user rolls is told: the bonus of the other is for the GM.
+    const mine = Math.max(...rule.mine.map((key) => bonusOf(actor, key))) + (rule.from ? sizeBonus(sizeOf(doer(actor, rule, list[0]).actor)) : 0), feet = rule.love && hasFeatureNamed(actor, "Lover’s Embrace") ? 10 : 5;
+    askInk({ title: activity.item.name, width: 440, action: t("Contest.Try"), icon: "fas fa-dice-d20", cancel: t("Common.Cancel"), content: inkGroup(t("Contest.Choose", { name: list[0].name }), ["hold", "prone", "push"].map((key, i) => inkCard({ type: "radio", name: "contest", value: key, label: t(`Contest.${key}`), note: t(`Contest.Note.${key}`, { n: feet }), checked: !i })).join(""), { wide: true }),
+      check: () => ({ text: t(rule.advantage ? "Contest.RollsTwice" : "Contest.Rolls", { n: `${mine < 0 ? "−" : "+"}${Math.abs(mine)}` }) }), read: (form) => [...form.querySelectorAll('input[name="contest"]')].find((x) => x.checked)?.value ?? null })
       .then((choice) => (["hold", "prone", "push"].includes(choice) ? original?.use({ ...usage, workflow: undefined, jjkContest: choice }, { configure: false }, {}) : null)).catch((err) => reportError("contest", err));
     return false;
   }, { priority: -91, label: "contest" });
@@ -73,7 +76,8 @@ export function connectContests(d) {
     const mine = await new Roll(`${rule.advantage ? "2d20kh" : "1d20"} + ${best(actor, rule.mine) + (rule.from ? sizeBonus(sizeOf(body.actor)) : 0)}`).evaluate(), theirs = await new Roll(`1d20 + ${best(target, rule.theirs)}`).evaluate();
     // A tie leaves things as they were.
     const won = mine.total > theirs.total;
-    await chat(actor, `<p><strong>${esc(activity.item.name)}</strong>: ${t(won ? "Contest.Won" : "Contest.Lost", { name: esc(token.name), mine: mine.total, theirs: theirs.total })}</p>`, { rolls: [mine, theirs] });
+    const result = won ? t(rule.known ? "Contest.Fooled" : `Contest.Won.${act}`, { name: token.name }) : t("Contest.Lost", { name: token.name });
+    await chat(actor, `<div class="jjk5e-card"><p><strong>${esc(activity.item.name)}</strong></p>${inkVersus({ mine: mine.total, theirs: theirs.total, me: actorToken(actor)?.name ?? actor.name, other: token.name, won, text: result })}</div>`, { rolls: [mine, theirs] });
     if (!won) return false;
     if (act === "prone") await target.toggleStatusEffect?.("prone", { active: true });
     else if (act === "push") await GM_EXTRA.forcedMove({ actorUuid, activityUuid, results: [{ uuid: token.uuid, failed: true }], steps: rule.love && hasFeatureNamed(actor, "Lover’s Embrace") ? 2 : 1 });

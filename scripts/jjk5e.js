@@ -47,6 +47,7 @@ import { createSummonEngine, activeEntries, summonerDead, summonInheritance, sum
 import { createInsectStorage, insectWeightLb } from "./jjk5e-insect-storage.mjs";
 import { rerollOutcome } from "./jjk5e-table-rules.mjs";
 import { connectMinions } from "./jjk5e-minions.mjs";
+import "./jjk5e-ink-forms.mjs";
 import { connectCentipede } from "./jjk5e-centipede.mjs";
 import { connectFinishers } from "./jjk5e-finishers.mjs";
 import { connectContests } from "./jjk5e-contests.mjs";
@@ -21828,7 +21829,7 @@ function fitTable(table) {
   table.dataset.jjkCols = String(cols);
   table.classList.toggle("jjk-fit-labeled", heads.length > 0);
   // Editable grids (point buy, roll table results) keep their columns: cards would separate inputs from their row.
-  table.classList.toggle("jjk-fit-form", !!table.querySelector("input, select, textarea") || !!table.closest(".jjk-gm-table"));
+  table.classList.toggle("jjk-fit-form", !!table.querySelector("input, select, textarea") || !!table.closest(".jjk-gm-table, .jjk-ink-share"));
   return true;
 }
 function fitTables(root, { force = false, tables } = {}) {

@@ -18,6 +18,10 @@
 - **Cursed Energy Trait Mastery**: fire, force, lightning and the three physical riders work, with their cap.
 - **Cursed Imbuement** rolls the check of a natural 1. **Malevolent Cursed Energy** gives its day of immunity.
 
+**Windows**
+- The windows of Seance, puppets, claws, corpse mutations, contests, imbued objects and limbs share one Sealed Ink design. A line says what the choice costs or what is missing.
+- Contest cards show both totals. The centipede card shows the HP of both before and after, and works once.
+
 **Fixed**
 - **Cleave** did not ignore the resistances of a creature that had failed its save.
 - **Improved Resonance**: the seal now asks for the Charisma save before each feature that costs CE.

@@ -6,6 +6,7 @@
  * On the effect of the vessel, flags.jjk5e.seance = { by, dead, name, physical, soul, dc, domain, keeps }; what it brought has
  * flags.jjk5e.seanced = the id of that effect, and leaves with it.
  */
+import { askInk, inkCard, inkGroup, inkPick } from "./jjk5e-ink-forms.mjs";
 /** The highest level or CR that can be called: one over the caster's, or the proficiency bonus over it after the ritual. Pure. */
 export const seanceLimit = (level, prof, ritual) => level + (ritual ? prof : 1);
 /** How many features of a technique the soul gives. Pure. */
@@ -61,41 +62,53 @@ export function connectSeance(d) {
     const mine = docOf(actorToken(actor)), scene = mine?.parent, tokens = [...(scene?.tokens ?? [])].filter((tk) => tk.actor), aimed = new Set([...(game.user?.targets ?? [])].map((tk) => docOf(tk).id));
     const dead = tokens.filter((tk) => canBeCalled(actor, tk.actor, ritualDone(actor))).sort((a, b) => Number(aimed.has(b.id)) - Number(aimed.has(a.id)));
     const reach = ritualDone(actor) ? 30 : 15, vessels = [{ id: "", name: actor.name }, ...tokens.filter((tk) => tk.actor.uuid !== actor.uuid && Number(tk.disposition) === Number(mine?.disposition) && Number(tk.actor.system?.attributes?.hp?.value) > 0 && feetBetween(mine, tk) <= reach)];
-    const options = (rows) => rows.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(""), dialog = (content, read) => foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 460 }, rejectClose: false, content, ok: { label: t("Common.OK"), callback: (_e, button) => read(button.form) } });
-    const over = hasFeatureNamed(actor, "Maximum: Black Seance") && ritualDone(actor);
-    const first = await dialog(`<label class="jjk-pick"><span>${t("Seance.Dead")}</span><select name="dead">${options(dead)}<option value="">${t("Seance.Other")}</option></select></label><label class="jjk-pick"><span>${t("Seance.Vessel")}</span><select name="vessel">${options(vessels)}</select></label>
-      <label class="jjk-check"><input type="checkbox" name="physical" checked> ${t("Seance.Physical")}</label><label class="jjk-check"><input type="checkbox" name="soul"> ${t("Seance.Soul")}</label>${ritualDone(actor) ? `<label class="jjk-check"><input type="checkbox" name="ritual"> ${t("Seance.Ritual")}</label>` : ""}
-      ${over ? `<label class="jjk-pick"><span>${t("Seance.Overload")}</span><select name="overload"><option value="">${t("Seance.None")}</option><option value="physical">${t("Seance.OverBody")}</option><option value="soul">${t("Seance.OverSoul")}</option></select></label>` : ""}`,
-    (form) => ({ dead: form.elements.dead.value, vessel: form.elements.vessel.value, physical: form.elements.physical.checked, soul: form.elements.soul.checked, ritual: !!form.elements.ritual?.checked, overload: form.elements.overload?.value ?? "" }));
-    if (!first) return null;
-    const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return null; };
-    if (!first.physical && !first.soul) return refuse("Seance.Nothing");
-    const token = first.dead ? scene.tokens.get(first.dead) : null, vessel = first.vessel ? scene.tokens.get(first.vessel)?.actor : actor;
-    if (seanceOf(vessel)) return refuse("Seance.Busy", { name: vessel.name });
-    if (token && !canBeCalled(actor, token.actor, first.ritual)) return refuse("Seance.TooStrong", { n: seanceLimit(characterLevel(actor), prof(actor), first.ritual) });
-    if (token && kind(token.actor) === "beast" && (first.soul || vessel !== actor)) return refuse("Seance.Beast");
-    if (first.vessel && !first.ritual && feetBetween(mine, scene.tokens.get(first.vessel)) > 15) return refuse("Seance.Far");
-    if (first.overload && (!first.ritual || !first[first.overload] || !token)) return refuse("Seance.OverloadNeeds");
-    if (poolValueOf(actor) < 2 * (Number(first.physical) + Number(first.soul)) + (first.overload ? 5 : 0)) return refuse("Seance.Short");
-    let features = [], dc = null;
+    const over = hasFeatureNamed(actor, "Maximum: Black Seance") && ritualDone(actor), blessed = hasFeatureNamed(actor, "Blessing of the Grateful Dead"), level = characterLevel(actor);
     // Whoever is not on the scene is described by the creature the user targets, or by the table.
-    const model = token ? null : [...(game.user?.targets ?? [])].map((tk) => docOf(tk).actor).find((x) => x && x !== actor);
-    if (first.soul && !token) {
-      const known = model ? 8 + prof(model) + (Number(model.system.abilities?.cha?.mod) || 0) : actor.getFlag(ID, "seanceDC") ?? "";
-      dc = await dialog(`<label>${t("Seance.AskDC")} <input type="number" name="dc" min="1" max="40" step="1" value="${known}"></label>`, (form) => Number(form.elements.dc.value));
-      if (dc === null || dc === undefined) return null;
-      if (!Number.isInteger(dc) || dc < 1) return refuse("Seance.NoDC");
-    }
+    const model = [...(game.user?.targets ?? [])].map((tk) => docOf(tk).actor).find((x) => x && x !== actor), known = model ? 8 + prof(model) + (Number(model.system.abilities?.cha?.mod) || 0) : actor.getFlag(ID, "seanceDC") ?? "";
+    const read = (form) => ({ dead: form.elements.dead.value, vessel: form.elements.vessel.value, physical: form.elements.physical.checked, soul: form.elements.soul.checked, ritual: !!form.elements.ritual?.checked, overload: form.elements.ritual?.checked ? [...form.querySelectorAll('input[name="overload"]')].find((x) => x.checked)?.value ?? "" : "", dc: Number(form.elements.dc.value) });
+    const tokenOf = (made) => (made.dead ? scene.tokens.get(made.dead) : null), vesselOf = (made) => (made.vessel ? scene.tokens.get(made.vessel)?.actor : actor), price = (made) => 2 * (Number(made.physical) + Number(made.soul)) + (made.overload ? 5 : 0);
+    /** Why it cannot start yet, or null. */
+    const fault = (made) => {
+      const token = tokenOf(made), vessel = vesselOf(made);
+      if (!made.physical && !made.soul) return ["Seance.Nothing"];
+      if (seanceOf(vessel)) return ["Seance.Busy", { name: vessel.name }];
+      if (token && !canBeCalled(actor, token.actor, made.ritual)) return ["Seance.TooStrong", { n: seanceLimit(level, prof(actor), made.ritual) }];
+      if (token && kind(token.actor) === "beast" && (made.soul || vessel !== actor)) return ["Seance.Beast"];
+      if (made.vessel && !made.ritual && feetBetween(mine, scene.tokens.get(made.vessel)) > 15) return ["Seance.Far"];
+      if (made.overload && (!made[made.overload] || !token)) return ["Seance.OverloadNeeds"];
+      if (poolValueOf(actor) < price(made)) return ["Seance.Short", { n: price(made), have: poolValueOf(actor) }];
+      if (made.soul && !token && (!Number.isInteger(made.dc) || made.dc < 1)) return ["Seance.NoDC"];
+      return null;
+    };
+    const first = await askInk({ title: activity.item.name, width: 500, action: t("Seance.Start"), icon: "fas fa-ghost", cancel: t("Common.Cancel"), read,
+      content: inkPick("dead", t("Seance.Dead"), [...dead.map((tk) => [tk.id, t("Seance.Ranked", { name: tk.name, n: rank(tk.actor) })]), ["", t("Seance.Other")]]) + inkPick("vessel", t("Seance.Vessel"), vessels.map((x) => [x.id, x.name]))
+        + inkGroup(t("Seance.Brings"), inkCard({ name: "physical", value: "on", label: t("Seance.Physical"), note: t("Seance.PhysicalNote", { n: bodyTemp({ level, prof: prof(actor), blessed }) }), figure: t("Seance.Cost", { n: 2 }), checked: true }) + inkCard({ name: "soul", value: "on", label: t("Seance.Soul"), note: t("Seance.SoulNote", { n: soulRoom(blessed) }), figure: t("Seance.Cost", { n: 2 }) }), { wide: true })
+        + `<div data-part="dc" hidden><label class="jjk-ink-pick"><span>${esc(t("Seance.AskDC"))}</span><input type="number" name="dc" min="1" max="40" step="1" value="${known}"></label></div>`
+        + (ritualDone(actor) ? inkGroup("Ritual of Resurrection", inkCard({ name: "ritual", value: "on", label: t("Seance.Ritual"), note: t("Seance.RitualNote", { n: seanceLimit(level, prof(actor), true) }) }), { wide: true }) : "")
+        + (over ? inkGroup(t("Seance.Overload"), [["", t("Seance.None"), ""], ["physical", t("Seance.OverBody"), t("Seance.Cost", { n: 5 })], ["soul", t("Seance.OverSoul"), t("Seance.Cost", { n: 5 })]].map(([value, label, figure], i) => inkCard({ type: "radio", name: "overload", value, label, figure, checked: !i })).join(""), { key: "overload", wide: true }) : ""),
+      check: (form) => {
+        const made = read(form), wrong = fault(made), group = form.querySelector('[data-group="overload"]'), part = form.querySelector('[data-part="dc"]');
+        if (group) group.hidden = !made.ritual;
+        if (part) part.hidden = !made.soul || !!made.dead;
+        return wrong ? { blocked: true, text: t(...wrong) } : { text: t("Seance.Price", { n: price(made), left: poolValueOf(actor) - price(made) }) };
+      } });
+    if (!first) return null;
+    const refuse = (key, data) => { ui.notifications.warn(t(key, data)); return null; }, wrong = fault(first), token = tokenOf(first), vessel = vesselOf(first);
+    if (wrong) return refuse(...wrong);
+    const dc = first.soul && !token ? first.dc : null;
+    let features = [];
     if (first.soul && token) {
-      const rows = techniquesOf(token.actor).filter((i) => first.overload !== "soul" || !flags(i).domainActivity), room = soulRoom(hasFeatureNamed(actor, "Blessing of the Grateful Dead"), first.overload === "soul");
+      const rows = techniquesOf(token.actor).filter((i) => first.overload !== "soul" || !flags(i).domainActivity), room = soulRoom(blessed, first.overload === "soul"), most = Math.min(room, rows.length);
       if (first.overload === "soul") features = rows.map((i) => i.id);
       else if (rows.length) {
-        features = await dialog(`<p>${t("Seance.Features", { n: Math.min(room, rows.length) })}</p>${rows.map((i) => `<label class="jjk-check"><input type="checkbox" name="feature" value="${esc(i.id)}"> ${esc(i.name)}</label>`).join("")}`, (form) => [...form.querySelectorAll('input[name="feature"]:checked')].map((x) => x.value));
+        const marked = (form) => [...form.querySelectorAll('input[name="feature"]:checked')].map((x) => x.value);
+        features = await askInk({ title: activity.item.name, width: 460, action: t("Seance.Take"), icon: "fas fa-ghost", cancel: t("Common.Cancel"), read: marked,
+          content: inkGroup(t("Seance.Features", { name: token.name }), rows.map((i) => inkCard({ name: "feature", value: i.id, label: i.name })).join(""), { max: most }), check: (form) => (marked(form).length ? { text: t("Seance.TakeReady") } : { blocked: true, text: t("Seance.TakeOne") }) });
         if (!features) return null;
         if (features.length > room) return refuse("Seance.TooMany", { n: room });
       }
     }
-    return { dead: token?.actor.uuid ?? null, vessel: vessel.uuid, physical: first.physical, soul: first.soul, overload: first.overload, ritual: first.ritual, features, dc, hp: Number(model?.system.attributes?.hp?.max) || null };
+    return { dead: token?.actor.uuid ?? null, vessel: vessel.uuid, physical: first.physical, soul: first.soul, overload: first.overload, ritual: first.ritual, features, dc, hp: Number((token ? null : model)?.system.attributes?.hp?.max) || null };
   }
   onHook("dnd5e.postUseActivity", async (activity, usage) => {
     const actor = actorOf(activity), made = usage?.jjkSeance;

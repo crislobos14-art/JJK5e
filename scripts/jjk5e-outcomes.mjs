@@ -11,6 +11,7 @@
  * On an effect: wary true: advantage on the next save against the item it comes from.
  * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }, immuneTo { [caster_item]: world time }.
  */
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 /** Which outcome of Crippling Neurotoxin a save earns. Pure. */
 export const neuroTier = (total, dc) => (total >= dc ? "success" : dc - total >= 5 ? "badly" : "fail");
 /** Whether another level is due: `kept` counts only while the creature still has that exhaustion. Pure. */
@@ -149,8 +150,8 @@ export function connectOutcomes(d) {
     try {
       const list = marked(actor);
       if (!list.length) return refuse("Outcome.NoneMarked");
-      const id = list.length === 1 ? list[0].id : await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: item.name }, position: { width: 400 }, rejectClose: false,
-        content: `<label class="jjk-pick"><span>${t("Outcome.Whose")}</span><select name="creature">${list.map((tk) => `<option value="${esc(tk.id)}">${esc(tk.name)}</option>`).join("")}</select></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => button.form.elements.creature.value } });
+      const id = list.length === 1 ? list[0].id : await askInk({ title: item.name, width: 420, action: t("Outcome.Roll"), icon: "fas fa-dice-d20", cancel: t("Common.Cancel"), content: inkGroup(t("Outcome.Whose"), list.map((tk, i) => inkCard({ type: "radio", name: "creature", value: tk.id, label: tk.name, checked: !i })).join("")),
+        check: () => ({ text: t("Outcome.Hint") }), read: (form) => [...form.querySelectorAll('input[name="creature"]')].find((x) => x.checked)?.value ?? null });
       const token = list.find((tk) => tk.id === id);
       if (!token) return false;
       const roll = await new Roll("1d20").evaluate();

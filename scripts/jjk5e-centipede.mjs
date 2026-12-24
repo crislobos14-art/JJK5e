@@ -57,28 +57,35 @@ export function connectCentipede(d) {
   });
 
   /* ---- «you can choose to have the other take the damage instead» ---- */
-  const offer = (actor, victim, loss, label) => docClass("ChatMessage").create?.({ whisper: [...(game.users ?? [])].filter((u) => u.isGM || actor.testUserPermission?.(u, "OWNER")).map((u) => u.id), speaker: docClass("ChatMessage").getSpeaker?.({ actor }),
-    content: `<div class="jjk5e-card"><p>${t("Centipede.Hit", { name: esc(victim.name), n: loss.hp + loss.temp })}</p><button type="button" data-jjk5e-centipede="${esc(actor.uuid)}" data-victim="${esc(victim.uuid)}" data-hp="${loss.hp}" data-temp="${loss.temp}" data-turn="${esc(turnKey())}">${label}</button></div>` });
+  const offer = (actor, victim, loss, label, rows) => docClass("ChatMessage").create?.({ whisper: [...(game.users ?? [])].filter((u) => u.isGM || actor.testUserPermission?.(u, "OWNER")).map((u) => u.id), speaker: docClass("ChatMessage").getSpeaker?.({ actor }), flags: { [ID]: { sealedInkChat: true } },
+    content: `<div class="jjk5e-card"><p>${t("Centipede.Hit", { name: esc(victim.name), n: loss.hp + loss.temp })}</p><table class="jjk-ink-share"><thead><tr><th scope="col">${t("Centipede.If")}</th><th scope="col">${t("Centipede.Now")}</th><th scope="col">${t("Centipede.Then")}</th></tr></thead><tbody>${rows.map(([name, now, then]) => `<tr><th scope="row">${esc(name)}</th><td>${now}</td><td class="${then > now ? "is-up" : "is-down"}">${then}</td></tr>`).join("")}</tbody></table>
+      <button type="button" data-jjk5e-centipede="${esc(actor.uuid)}" data-victim="${esc(victim.uuid)}" data-hp="${loss.hp}" data-temp="${loss.temp}" data-turn="${esc(turnKey())}">${label}</button></div>` });
   const turnKey = () => (game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : "");
   onHook("dnd5e.applyDamage", async (actor, amount, options) => {
     if (!(Number(amount) > 0) || options?.jjkCentipede || options?.jjk5eReaction || !actor?.isOwner) return;
     const loss = { hp: Math.max(0, Math.floor(Number(options?.jjk5eLoss?.hp ?? amount) || 0)), temp: Math.max(0, Math.floor(Number(options?.jjk5eLoss?.temp) || 0)) };
     const link = linkOf(actor.token), owner = link ? await fromUuid(link.summonerUuid).catch(() => null) : null;
-    if (owner) { if (loss.hp + loss.temp > 0) await offer(owner, actor, loss, t("Centipede.You", { name: esc(owner.name) })); return; }
+    if (owner) { const n = loss.hp + loss.temp, own = Number(owner.system.attributes.hp.value) || 0, its = Number(actor.system.attributes.hp.value) || 0; if (n > 0) await offer(owner, actor, loss, t("Centipede.You", { name: esc(owner.name) }), [[actor.name, its, its + loss.hp], [owner.name, own, Math.max(0, own - Math.max(0, n - (Number(owner.system.attributes.hp.temp) || 0)))]]); return; }
     const pool = poolOf(actor);
     if (!pool?.hp) return;
     // «If you are reduced to 0 HP, any remaining damage affects the shikigami.»
     const over = shroudOf(actor) && !(Number(actor.system.attributes.hp.value) > 0) ? Math.floor(Number(amount)) - loss.hp - loss.temp : 0;
     if (over > 0) await pool.take(over);
-    if (loss.hp + loss.temp > 0 && pool.hp > over) await offer(actor, actor, loss, t("Centipede.It", { hp: pool.hp - Math.max(0, over), max: pool.max }));
+    const left = pool.hp - Math.max(0, over), takes = shared(loss.hp + loss.temp, left), mine = Number(actor.system.attributes.hp.value) || 0;
+    if (takes > 0) await offer(actor, actor, loss, t("Centipede.It"), [[actor.name, mine, mine + Math.min(takes, loss.hp)], [t("Centipede.Name"), left, left - takes]]);
   });
-  GM_EXTRA.centipede = async ({ actorUuid, victimUuid, hp, temp, turn }) => {
+  const USED = new Set();
+  GM_EXTRA.centipede = async ({ actorUuid, victimUuid, hp, temp, turn, card = null }) => {
+    // One use per card, also after a reload or from another window.
+    const message = card ? game.messages?.get?.(card) : null;
+    if (card && (USED.has(card) || flags(message).centipedeDone)) return false;
     const actor = await fromUuid(actorUuid).catch(() => null), victim = await fromUuid(victimUuid).catch(() => null), lost = [hp, temp].map((n) => Math.max(0, Math.floor(Number(n) || 0)));
     if (!actor || !victim || turn !== turnKey()) return false;
     const own = victim.uuid === actor.uuid, pool = own ? poolOf(actor) : null, whole = lost[0] + lost[1];
     if (!own && linkOf(victim.token)?.summonerUuid !== actor.uuid) return false;
     const moved = own ? shared(whole, pool?.hp) : whole, at = victim.system.attributes.hp;
     if (!(moved > 0)) return false;
+    if (card) { USED.add(card); await message?.setFlag?.(ID, "centipedeDone", true); }
     const back = Math.min(moved, lost[0]);
     await victim.update({ "system.attributes.hp.value": Math.min(Number(at.max) + (Number(at.tempmax) || 0), Number(at.value) + back), "system.attributes.hp.temp": (Number(at.temp) || 0) + moved - back }, { jjk5eReaction: true });
     if (own) await pool.take(moved); else await actor.applyDamage([{ value: moved, type: "none" }], { jjkCentipede: true, ignore: true });
@@ -86,14 +93,19 @@ export function connectCentipede(d) {
     return true;
   };
   TECH_ACTIONS.add("centipede");
-  Hooks.on("renderChatMessageHTML", (_message, html) => {
-    for (const b of html?.querySelectorAll?.("[data-jjk5e-centipede]") ?? []) b.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      if (b.disabled) return;
-      b.disabled = true;
-      const { jjk5eCentipede: actorUuid, victim: victimUuid, hp, temp, turn } = b.dataset;
-      Promise.resolve(viaTech("centipede", { actorUuid, victimUuid, hp: Number(hp), temp: Number(temp), turn })).catch((err) => { b.disabled = false; reportError("centipede", err); });
-    });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    for (const b of html?.querySelectorAll?.("[data-jjk5e-centipede]") ?? []) {
+      const close = () => { b.disabled = true; b.textContent = t("Centipede.Done"); };
+      if (flags(message).centipedeDone) { close(); continue; }
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        if (b.disabled) return;
+        b.disabled = true;
+        const { jjk5eCentipede: actorUuid, victim: victimUuid, hp, temp, turn } = b.dataset;
+        if (turn !== turnKey()) { b.textContent = t("Centipede.Late"); return; }
+        Promise.resolve(viaTech("centipede", { actorUuid, victimUuid, hp: Number(hp), temp: Number(temp), turn, card: message?.id ?? null })).then((done) => { if (done === false) b.disabled = false; else close(); }).catch((err) => { b.disabled = false; reportError("centipede", err); });
+      });
+    }
   });
   return { poolOf };
 }

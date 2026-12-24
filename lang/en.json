@@ -3071,14 +3071,20 @@
     },
     "Centipede": {
       "Hit": "{name} takes {n} damage.",
-      "It": "The centipede takes it ({hp}/{max} HP)",
+      "It": "Let the centipede take it",
       "You": "{name} takes it",
       "Dies": "The centipede of {name} dies.",
       "TookIt": "The centipede of {name} takes {n} damage in its place.",
       "TookYou": "{name} takes {n} damage in the place of the centipede.",
       "AlreadySummoned": "That shikigami is already summoned.",
       "OneOnly": "Until level 11 you cannot have your centipede and millipede summoned at the same time.",
-      "NeedSummoned": "Earthquake as a bonus action needs your Cursed Centipede summoned."
+      "NeedSummoned": "Earthquake as a bonus action needs your Cursed Centipede summoned.",
+      "If": "If it passes on",
+      "Now": "HP now",
+      "Then": "HP after",
+      "Name": "Centipede",
+      "Done": "Damage passed on",
+      "Late": "Too late: the turn has passed"
     },
     "Gate": {
       "Needs": "Needs an active effect: {names}.",
@@ -3174,14 +3180,13 @@
       "Taken": "Extracts {names} for {n} CE."
     },
     "Minion": {
-      "Points": "Split {n} points among its scores.",
       "PointsWrong": "Spend exactly {n} points.",
       "TraitsWrong": "Too many traits of one tier.",
       "Tier": {
-        "minor": "Minor traits (up to {n})",
-        "lesser": "Lesser traits (up to {n})",
-        "advanced": "Advanced traits (up to {n})",
-        "absolute": "Absolute traits (up to {n})"
+        "minor": "Minor traits",
+        "lesser": "Lesser traits",
+        "advanced": "Advanced traits",
+        "absolute": "Absolute traits"
       },
       "Built": "<strong>{name}</strong> is ready: {hp} hit points. Traits: {traits}.",
       "Wearing": "You are already wearing a puppet.",
@@ -3194,11 +3199,9 @@
       "NoCorpse": "Target a cursed corpse that has its own CE.",
       "AlreadyPrized": "{name} is already your favourite.",
       "PrizedWrong": "Choose two different scores and three mutations.",
-      "Ability": "Ability score",
-      "ThreeMutations": "Three mutations",
       "Climb": "Climb 30 ft",
       "Swim": "Swim 30 ft",
-      "Save": "saving throw",
+      "Save": "Saving throw",
       "TwoSkills": "Two skills instead",
       "Skill": "Skill",
       "RollAgain": "It already has {name}: roll again.",
@@ -3217,7 +3220,23 @@
         "autonomy": "Autonomy",
         "cores": "Core Capacity",
         "generation": "Self Generation"
-      }
+      },
+      "Create": "Create puppet",
+      "Scores": "Scores of the puppet",
+      "Left": "{n} points left to split.",
+      "Over": "{n} points too many.",
+      "Ready": "Points split. Traits chosen: {n}.",
+      "Resize": "Change size",
+      "Apply": "Apply mutation",
+      "OtherSkill": "Choose two different skills.",
+      "ReadyMutation": "The choice stays on the sheet of the corpse.",
+      "Improve": "Improve {name}",
+      "FirstAbility": "First score (+4)",
+      "SecondAbility": "Second score (+4)",
+      "Mutations": "Mutations",
+      "OtherAbility": "Choose two different scores.",
+      "MoreMutations": "{n} mutations left to choose.",
+      "PrizedReady": "{name} becomes your favourite. There can be no other."
     },
     "Luck": {
       "Total": "{kind}: {old} + {die} = <strong>{total}</strong>.",
@@ -3242,7 +3261,28 @@
       "State2": "Upgraded",
       "Element": "Element",
       "TooMany": "Up to {n} options, and {up} upgraded.",
-      "Chosen": "Claw options: {list}."
+      "Chosen": "Claw options: {list}.",
+      "Save": "Save claws",
+      "Option": "Claw",
+      "Up": "Upgraded: {text}",
+      "Count": "{used} of {n} options.",
+      "CountUp": "{used} of {n} options, {upUsed} of {up} upgraded.",
+      "OverOptions": "{over} options too many: up to {n}.",
+      "OverUp": "{over} upgrades too many: up to {up}.",
+      "Note": {
+        "brutal": "One more damage die.",
+        "elemental": "Your element replaces slashing.",
+        "absorbing": "On a hit, 1 CE: 1d6 necrotic, and you heal that much.",
+        "pure": "Ignores resistances.",
+        "barbed": "Once per turn on a hit, 2 CE: Constitution or bleeding, 1d6."
+      },
+      "NoteUp": {
+        "brutal": "also +{n} to attack and damage.",
+        "elemental": "also your proficiency bonus to damage.",
+        "absorbing": "{n}d6.",
+        "pure": "also ignores immunities.",
+        "barbed": "2d6."
+      }
     },
     "Seance": {
       "NoDC": "Write the save DC of the dead.",
@@ -3250,12 +3290,12 @@
       "Dead": "The dead",
       "Other": "Another, not on the scene",
       "Vessel": "Who receives it",
-      "Physical": "Physical Information (2 CE)",
-      "Soul": "Soul Information (2 CE)",
-      "Ritual": "After the Ritual of Resurrection",
-      "Overload": "Overload (5 CE)",
+      "Physical": "Body",
+      "Soul": "Soul",
+      "Ritual": "The ritual is complete",
+      "Overload": "Overload",
       "None": "No",
-      "OverBody": "Its hit points",
+      "OverBody": "Its hit points, as temporary ones",
       "OverSoul": "All the features of its technique",
       "Nothing": "Choose the body, the soul or both.",
       "Busy": "{name} already holds a seance.",
@@ -3263,8 +3303,8 @@
       "Beast": "A beast only gives you its body.",
       "Far": "The vessel must be within 15 ft.",
       "OverloadNeeds": "The overload needs the ritual, that information and a dead creature on the scene.",
-      "Short": "Not enough CE.",
-      "Features": "Choose up to {n} features.",
+      "Short": "Needs {n} CE and you have {have}.",
+      "Features": "Features of {name}",
       "TooMany": "Up to {n} features.",
       "Unknown": "the dead",
       "Begun": "<strong>{name}</strong> enters {vessel}: {n} features, {temp} temporary hit points.",
@@ -3273,7 +3313,18 @@
       "NoCE": "No CE left: {name} leaves.",
       "Possessed": "Possessed by {name}",
       "TakesOver": "<strong>{name}</strong> takes control of {vessel} until the seance ends.",
-      "NoTechnique": "You cannot use your innate technique during a seance."
+      "NoTechnique": "You cannot use your innate technique during a seance.",
+      "Start": "Start seance",
+      "Brings": "What it brings",
+      "Ranked": "{name} (level or CR {n})",
+      "PhysicalNote": "Strength, Dexterity, Constitution, proficiencies, features and {n} temporary hit points.",
+      "SoulNote": "Up to {n} features of its technique. A Charisma save each turn.",
+      "RitualNote": "Level or CR up to {n}, and a vessel within 30 ft.",
+      "Cost": "{n} CE",
+      "Price": "Costs {n} CE. You keep {left}. Then 1 CE per turn.",
+      "Take": "Take features",
+      "TakeReady": "They leave when the seance ends.",
+      "TakeOne": "Choose at least one feature."
     },
     "Outcome": {
       "Immune": "{name} is immune to {item} for now.",
@@ -3284,7 +3335,9 @@
       "NotYourTurn": "Only at the start of your turn.",
       "NoDie": "You keep no die.",
       "NoRoll": "{name} has no recent attack or save.",
-      "Swapped": "<strong>{name}</strong>, {kind}: the d20 becomes {die}. Total {old}, now <strong>{total}</strong>."
+      "Swapped": "<strong>{name}</strong>, {kind}: the d20 becomes {die}. Total {old}, now <strong>{total}</strong>.",
+      "Roll": "Roll and keep d20",
+      "Hint": "The die is lost at the start of your next turn."
     },
     "Contest": {
       "One": "Target one creature.",
@@ -3295,10 +3348,23 @@
       "Choose": "What do you do to {name}?",
       "hold": "Grapple",
       "prone": "Knock prone",
-      "push": "Push 5 ft",
-      "Won": "{mine} against {theirs}: {name} loses.",
-      "Lost": "{mine} against {theirs}: {name} resists.",
-      "Wasted": "<strong>{name}</strong> attacks the wrong way with {item}: the attack is lost."
+      "push": "Push",
+      "Won": {
+        "hold": "{name} is grappled.",
+        "prone": "{name} falls prone.",
+        "push": "{name} is pushed."
+      },
+      "Lost": "{name} resists.",
+      "Wasted": "<strong>{name}</strong> attacks the wrong way with {item}: the attack is lost.",
+      "Fooled": "{name} falls for it: its next attack is lost.",
+      "Try": "Roll contest",
+      "Note": {
+        "hold": "It stays grappled, with speed 0.",
+        "prone": "It falls to the ground.",
+        "push": "It moves back {n} ft."
+      },
+      "Rolls": "You roll 1d20 {n}. On a tie nothing changes.",
+      "RollsTwice": "You roll 2d20 {n} and keep the higher. On a tie nothing changes."
     },
     "Mastery": {
       "OneAlly": "Target one ally.",
@@ -3313,17 +3379,28 @@
       "Burned": "natural 1. Check {total} against DC {dc}: 1 necrotic damage.",
       "Broken": "{item} is shattered. Equip it again once it is repaired.",
       "Object": "What do you imbue?",
-      "OtherObject": "Another object"
+      "OtherObject": "Another object",
+      "Imbue": "Imbue object (1 CE)",
+      "Equipped": "Equipped",
+      "OtherNote": "Only spends the CE; the table keeps its effect.",
+      "ImbueHint": "It deals necrotic damage for 1 minute."
     },
     "Finish": {
       "Leash": "The hands stay within {n} ft of you.",
       "Melee": "{item} needs a melee weapon equipped.",
       "Limb": "Limb of {name}",
-      "NoLimb": "None",
+      "NoLimb": "No limb",
       "Cut": "{limb} of {name}: {n} damage reaches its threshold.",
       "Holds": "{limb} of {name} holds: {n} damage is under its threshold.",
       "NoRegain": "{name} cannot regain cursed energy yet.",
-      "NoRegainName": "No cursed energy recovery"
+      "NoRegainName": "No cursed energy recovery",
+      "Aim": "Cut limb",
+      "LimbHint": "{n} damage. It breaks at its threshold and is lost at twice that.",
+      "PickLimb": "{n} damage. Choose where the cut lands."
+    },
+    "Ink": {
+      "Less": "Less {name}",
+      "More": "More {name}"
     },
     "Space": {
       "MoveByHand": "Move your token to the end of the line.",

@@ -121,7 +121,7 @@
    "forTechniques": [
     "Golden Hour"
    ],
-   "rev": "e187828383",
+   "rev": "c327a1c4d8",
    "automation": "partial",
    "automationNotes": "Golden Hour has its free action here. The reaction gives you one turn: when it ends, delete the effect, and your speed is 0 and the module refuses your actions until the end of your next turn. Take Golden Week as a bonus action from 6th level at the table."
   }
@@ -142,7 +142,7 @@
    "changes": [
     {
      "key": "system.attributes.movement.all",
-     "mode": 5,
+     "mode": 0,
      "value": "0",
      "priority": 20
     }

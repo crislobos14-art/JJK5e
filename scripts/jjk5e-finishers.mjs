@@ -8,6 +8,7 @@
  * On an effect, flags.jjk5e: heart true (the Ignition of the domain),
  *   noRegain true (no cursed energy comes back), immutable true (no limb damage while its temporary hit points last).
  */
+import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 /** Where a hand goes when it is too far: on the same line, at the limit. Pure; same units for everything. */
 export function leash(owner, hand, limit) {
   const dx = hand.x - owner.x, dy = hand.y - owner.y, far = Math.hypot(dx, dy);
@@ -90,8 +91,9 @@ export function connectFinishers(d) {
     if (activity?.id !== CLEAVE || !actor?.isOwner || !(PAID.get(actor.uuid) >= 10) || targets.length !== 1 || !list.length || !technique(actor, "Slicing and Severing", "Shrine")) return;
     PAID.delete(actor.uuid);
     const damage = list.reduce((n, r) => n + (Number(r.total) || 0), 0);
-    const limb = await foundry.applications.api.DialogV2.prompt({ classes: ["jjk5e-ui", "jjk5e-dialog"], window: { resizable: true, title: activity.item.name }, position: { width: 400 }, rejectClose: false,
-      content: `<label class="jjk-pick"><span>${t("Finish.Limb", { name: esc(targets[0].name) })}</span><select name="limb"><option value="">${t("Finish.NoLimb")}</option>${limbs.map((l) => `<option value="${l.key}">${t(`Limb.${l.key}`)}</option>`).join("")}</select></label>`, ok: { label: t("Common.OK"), callback: (_e, button) => button.form.elements.limb.value } });
+    const chosen = (form) => [...form.querySelectorAll('input[name="limb"]')].find((x) => x.checked)?.value ?? "";
+    const limb = await askInk({ title: activity.item.name, width: 440, action: t("Finish.Aim"), icon: "fas fa-crosshairs", cancel: t("Finish.NoLimb"), content: inkGroup(t("Finish.Limb", { name: targets[0].name }), limbs.map((l) => inkCard({ type: "radio", name: "limb", value: l.key, label: t(`Limb.${l.key}`) })).join("")),
+      check: (form) => (chosen(form) ? { text: t("Finish.LimbHint", { n: damage }) } : { blocked: true, text: t("Finish.PickLimb", { n: damage }) }), read: chosen });
     if (limb) await viaTech("severLimb", { actorUuid: actor.uuid, tokenUuid: targets[0].uuid, limb, damage });
   });
   GM_EXTRA.severLimb = async ({ actorUuid, tokenUuid, limb, damage }) => {

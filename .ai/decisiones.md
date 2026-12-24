@@ -724,3 +724,4 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Piercing Burst solo cuenta enemigos: "you can also target" deja elegir, y nadie elige a un aliado.
 - Malevolent Cursed Energy: la inmunidad se mide con el reloj del mundo.
 - Body Clone pasa a automático sin código nuevo: se revisó su texto y todo estaba ya aplicado.
+- Ventanas de elección: las nuevas se abren con `askInk` (`scripts/jjk5e-ink-forms.mjs`). Muestran coste o lo que falta antes de pagar, y el botón principal espera mientras algo falte. La ventana de agarre enseña solo el bonificador propio; el del rival es cosa del DJ. `jjk-ink-table` ya era la clase de las tablas del manual: no reutilizarla.
