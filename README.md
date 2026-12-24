@@ -39,6 +39,8 @@ The [manifest](module.json) lists the minimum versions and download sources for 
 
 ## Module integrations and automation
 
+What works with and without each module, and how to update: [compatibility](docs/compatibilidad.md) (Spanish).
+
 The JJK GM integration report shows whether the modules below are active and which versions are present. Detection is separate from live compatibility testing. Since 3.4.0 it also checks that every function JJK calls in Midi-QOL, Sequencer, Token Magic FX, FXMaster, Calendaria and BG3 HUD still exists in the installed version, and names any that changed after an update. Keep JJK's native activity flow (and Midi-QOL, when active) in charge of JJK technique costs, targets, damage and effects.
 
 | Module | JJK behavior | Live acceptance check |
@@ -486,6 +488,8 @@ Version 3.43 adds Fate now works: linked creatures, all seven Fates, fate points
 Version 3.44 adds every domain announces its initiative 20 and aims for you; Construct, Projection, Bloodbath, Depletion Zone, five reactions to damage and other features are complete.
 
 Version 3.45 adds 27 more techniques and feats are complete, among them Invert Causality, Cursed Shield, Hollow Purple, Refined Domain and two Heavenly Pacts.
+
+Version 3.46 adds automation for Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light and Maximum: Uzumaki, with live panels for shikigami and light constructs.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33

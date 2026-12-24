@@ -690,3 +690,14 @@ El panel JJK mantiene los controles de recursos. En la ficha, las tablas se inte
 - Cursed Wave conserva su fórmula escrita si no hay un arma equipada.
 - Inauspicious Beast Banishment solo borra fichas con marca de invocación de ese actor, nunca por nombre.
 - Extreme Opposites sigue en manos del DJ: el manual no dice en qué orden se combina con Inverse.
+
+## 3.46.0 · Ten Shadows, Vengeful Spirit, Limitless, Dark and Light and Uzumaki
+- Un módulo por sistema: `jjk5e-shadows`, `jjk5e-vengeful`, `jjk5e-uzumaki` y `jjk5e-space-light`. Las invocaciones siguen en `jjk5e-summon-engine`; no hay un segundo motor.
+- `summonLink` es el único lugar que dice a quién pertenece una criatura creada por cualquier técnica. El diagnóstico lo usa.
+- Totality: "they gain a bonus" no resta. Lo confirma la Divine Dog Totality del manual, que conserva CAR 6. Cambió la prueba `summon-engine-2-22`.
+- Chimera: PG y velocidades suman, la puntuación más alta suma los modificadores de las otras, y el coste es el mayor más la mitad de cada otro. Coincide con Chimera Agito del manual.
+- La Totality terminada es un rasgo propio, sin origen en el compendio: "Actualizar automatizaciones" no la toca.
+- Domain Amplification: "you can not use your Innate Technique unless you dismiss" también apaga Infinity.
+- Light Speed: si el final de la línea está ocupado o fuera de la escena, la ficha para en el último espacio libre anterior. Es una decisión de colocación, no una regla.
+- Dark of Dawn acaba con áreas del conjuro Darkness o marcadas con `magicDarkness`. No adivina otras oscuridades.
+- Un reembolso devuelve solo lo que el módulo cobró, con descuentos y con EM a mano.

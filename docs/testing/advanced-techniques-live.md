@@ -52,3 +52,25 @@ Hace falta un DJ y un jugador con dos navegadores, Midi-QOL y DAE. Antes, en los
 | Eye Drops | Escribe un daño que dejaría tus ojos a 0. | Gasta un uso y tira CON CD 20, salvo con Reverse Cursed Technique. |
 | Megaphone | Úsalo y di una palabra maldita. | Baja el megáfono, no las cuerdas vocales. |
 | Destructive Release | Úsalo y lanza Fist of Explosive Power con dos cargas. | 6d6, CD +3, y el efecto se gasta. |
+
+## Por técnica (3.46.0)
+
+| Rasgo | Pasos | Debe pasar |
+|---|---|---|
+| Iniciativa 20 | El DJ y el jugador pulsan a la vez el botón de la tarjeta. Pasa de ronda y pulsa la vieja. | Un solo uso. La vieja está desactivada. |
+| Totality | Planea el ritual con un shikigami caído. El DJ crea la ficha y confirma el ritual. | La Totality aparece una vez en tu ficha y se invoca por su coste. |
+| Chimerafication | Marca varios shikigami en la ventana. | PG y velocidades sumados. Los domados que entran quedan como muertos. |
+| Embodiment | Encarna a Nue y después a Gama. | Solo queda la segunda. Al acabar, sus rasgos se van. |
+| Shadow Storage | Guarda un arma, intenta usarla y sácala. | Guardar es gratis. Dentro no se usa. Sacarla cuesta 1 EM. |
+| Shadow Clones | Como jugador, abre el dominio, crea dos clones y recibe un golpe. | El clon recibe el daño y cambia de sitio contigo. Se van al cerrar el dominio. |
+| Vengeful Spirit | Recibe mucho daño, falla la salvación y deja pasar las rondas. | Sale, obedece, enloquece y se anuncia a quién ataca. Calmarlo: una vez por ronda. |
+| Mimicry | Con Midi-QOL, ordena la garra contra un objetivo. | Se tira la garra del espíritu. Si falla, no hay ADN. |
+| Lapse Blue | Úsalo con Salida máxima y deja que un enemigo empiece su turno dentro. | Salvación automática, arrastre y agarre. |
+| Infinity | Esquiva con un aliado al lado y que lo ataquen. Después ponte Domain Amplification. | El aliado queda cubierto. Con la Amplificación, no hay d6. |
+| Unlimited Void | Falla la salvación y avanza el reloj un minuto. | Repite la salvación. Si acierta, despierta. |
+| Delayed Purple | Úsalo sin Blue y después con Blue. | Avisa sin cobrar. Con Blue, el área sale en su centro. |
+| Panel de luz | Créalo, vuélvelo atravesable y atácalo. | Barrera con PG propios en el gestor de barreras. |
+| Light Speed | Coloca la línea en diagonal, con la rejilla que uses. | La ficha va al final. Si está ocupado, al último espacio libre. |
+| Dark of Dawn | Alguien lanza Darkness a 30 pies o menos. | El área desaparece. Una más lejana, no. |
+| Uzumaki | Gasta tres espíritus y elige una acción de uno. | Pagas 3, 4, 5 o 10 EM. La acción queda en tu ficha para un uso. |
+| Desconexión | Con el dominio abierto, el jugador cierra el navegador. El DJ cierra el dominio. | Clones y efectos fuera, sin restos en la escena. |
