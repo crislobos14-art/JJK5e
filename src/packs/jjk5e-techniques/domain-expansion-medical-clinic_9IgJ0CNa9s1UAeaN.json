@@ -212,8 +212,13 @@
    "domainActivity": "9TpuXLdyC6HKIOQZ",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "5ff71f8b5b",
-   "domainSign": true
+   "rev": "f33c9af069",
+   "domainSign": true,
+   "domainPulse": {
+    "VkSyJ3TwbGc7zKwT": {
+     "who": "choice"
+    }
+   }
   }
  },
  "folder": "dNStemY1SSBJjSwq",

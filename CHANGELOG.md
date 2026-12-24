@@ -1,4 +1,28 @@
 # Changelog
+## 3.44.0 - Initiative 20 and other rules the table had to remember
+
+First delivery of the advanced technique project. Tracking by technique: `docs/advanced-technique-automation.md`.
+
+**Domains**
+- **Initiative 20:** each open domain gets a card when the turn order reaches initiative 20. Its button marks the creatures inside, lets you remove any, and uses the effect. Until now somebody had to remember it, find the action and select every target. It covers the 60 domains that have one.
+- **Chimera Shadow Garden**, **Womb Profusion** and the domain of **Ice Formation** act by themselves when a creature starts or ends its turn inside.
+- **Bloodbath:** choose the creature whose blood pays for your techniques.
+- **Threefold Affliction:** weapons made inside it deal two more dice, cannot miss and disappear with it.
+
+**Techniques**
+- **Construct** adds the chosen weapon to your sheet, and can mix two.
+- **Projection** asks where your next turn ends and applies the missed frame. **Acceleration** measures the straight line of its momentum strike. So does **Virtual Mass Decrease** for unarmed strikes.
+- **Depletion Zone** drains at the start of your turns, with the CE you paid.
+- **Highlighted Panels**, **Precognition** (G Warstaff), **Cursed Eyes of Fate** and **Tool Versatility** work.
+- **Lightning Discharge** rolls the Limb Damage table from 11th level.
+- **Zero Virtual Mass** has its own action. **Perfect Gravity** and **Sky Destruction** compare the Strength score with your DC.
+
+**Reactions to damage**
+- The card now offers Divine Protection, Gravity System, Chainsaw Dismantle, Defensive Summoning and the sacrifice of a cursed spirit. When one needs a choice, it asks before you pay.
+
+**Checks**
+- Insectoid Armor already rolled its extra dice; only its note was wrong. The same goes for the recall of a fallen shikigami in Divine Dogs.
+
 ## 3.43.0 - Fate, thread by thread
 
 Review of the Fate technique against the manual. Its numbers were right, but six of its seven Fates were a name on the sheet with no effect, and the feature was labelled "automated".

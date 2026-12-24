@@ -157,8 +157,13 @@
    "domainActivity": "5aE7NAqQJxEKuCix",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "da36a01c1a",
-   "domainSign": true
+   "rev": "26b091aa42",
+   "domainSign": true,
+   "domainPulse": {
+    "nTcjzkcGs0FuGrln": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "OLsap1LLdAsbuhbG",

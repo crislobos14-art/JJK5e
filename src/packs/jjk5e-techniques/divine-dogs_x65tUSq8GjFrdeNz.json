@@ -216,8 +216,8 @@
    },
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "6f50823a4e",
-   "automationNotes": "Summons one or two dogs for 1 CE each and respects your limit of shikigami. The table resolves the orders you give them and the reaction that unsummons one when it drops to 0 hit points."
+   "rev": "7ce3e43bd0",
+   "automationNotes": "Summons one or two dogs for 1 CE each and respects your limit of shikigami. When one drops to 0 hit points the GM gets a window to unsummon it with your reaction or record it as lost. The table resolves the orders you give them."
   }
  },
  "folder": "gEGcEQE7nJFCsor6",

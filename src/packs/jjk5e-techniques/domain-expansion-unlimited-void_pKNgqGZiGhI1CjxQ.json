@@ -196,8 +196,13 @@
    "spellFrom": "feat",
    "automationNotes": "Select creatures in the domain not touching the caster. A failed save causes 1 minute of unconsciousness and a separate lasting impairment. Use the chat card to attempt an Intelligence save every minute. The GM adjudicates other restrictions while impaired and removes both effects for Greater Restoration or Wish.",
    "automation": "partial",
-   "rev": "e2dff806bb",
-   "domainSign": true
+   "rev": "478f5285df",
+   "domainSign": true,
+   "domainPulse": {
+    "YFTe31UdxKjUNspy": {
+     "who": "all"
+    }
+   }
   }
  },
  "effects": [

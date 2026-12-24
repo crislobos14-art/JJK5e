@@ -187,3 +187,6 @@ Ventanas, diálogos, tarjetas, tablas, botones y números de los compendios. Ver
 
 ## 3.43.0 · Fate
 La técnica completa: hilos entre criaturas, los siete Fates, puntos de destino, Destined Foe, Freedom y dotes. Ver `CHANGELOG.md` y `docs/testing/prueba-en-vivo-3-43.md`.
+
+## 3.44.0 · Técnicas avanzadas, primera entrega
+Iniciativa 20 de los dominios, reacciones al daño y otros rasgos parciales. Seguimiento en `docs/advanced-technique-automation.md`.

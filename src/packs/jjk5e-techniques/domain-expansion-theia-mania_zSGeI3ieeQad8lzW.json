@@ -165,12 +165,17 @@
    "domainActivity": "WMrGABaFz6gY8oyS",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "bc1db36c85",
+   "rev": "2246729cc9",
    "facelessActivities": {
     "theia": "GmskdMZJdpCHmFhL"
    },
    "automationNotes": "Use the pulse at initiative 20. Native dnd5e rolls made inside this domain apply the corruption penalty. The GM adjudicates raw rolls outside that workflow.",
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "GmskdMZJdpCHmFhL": {
+     "who": "choice"
+    }
+   }
   }
  },
  "folder": "TxiITYXHPOTbqkOW",

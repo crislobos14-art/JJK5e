@@ -160,14 +160,14 @@
    },
    "domainActivity": "K7qkfsGXThBaVanR",
    "spellFrom": "feat",
-   "automation": "partial",
-   "rev": "0cecc943cc",
+   "automation": "automated",
+   "rev": "89f78f2c70",
    "freeInDomain": [
     "Construct",
     "Cursed Creation",
     "Liquid Metal"
    ],
-   "automationNotes": "Automated: Construct, Cursed Creation and Liquid Metal cost no CE while your domain is open. The two extra damage dice and the guaranteed hits of those items are applied by the GM.",
+   "automationNotes": "While your domain is open, Construct, Cursed Creation and Liquid Metal cost no CE. Weapons made with Construct, or with the free action of the domain, deal two more damage dice, cannot miss and disappear when the domain ends.",
    "domainSign": true
   }
  },

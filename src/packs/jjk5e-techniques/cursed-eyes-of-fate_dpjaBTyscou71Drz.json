@@ -94,9 +94,9 @@
    "technique": "Fate",
    "level": 3,
    "spellFrom": "feat",
-   "automationNotes": "GM reveals one: resistances/immunities, CR/level, current HP, AC or an ability mod, emotions — or the target's threads.",
-   "automation": "partial",
-   "rev": "9b04af19c3"
+   "automationNotes": "Target a creature and choose what you read. The answer goes to you and the GM only. For its emotions or the creatures its threads connect to, the GM tells you.",
+   "automation": "automated",
+   "rev": "c230072b3f"
   }
  },
  "folder": "UdYh82jLla1edrDf",

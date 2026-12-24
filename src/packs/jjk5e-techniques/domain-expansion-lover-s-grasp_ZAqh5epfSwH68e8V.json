@@ -165,8 +165,13 @@
    "spellFrom": "feat",
    "automationNotes": "Love Hands auto-hit; creatures auto-fail grapple/shove contests and saves forced by the hands.",
    "automation": "automated",
-   "rev": "3360b47408",
-   "domainSign": true
+   "rev": "9f131d63fd",
+   "domainSign": true,
+   "domainPulse": {
+    "AOT9zvgsSauWbLgR": {
+     "who": "all"
+    }
+   }
   }
  },
  "effects": [

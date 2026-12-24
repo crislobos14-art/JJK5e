@@ -19,7 +19,7 @@
    "gQ4rvsWTaXEAfjf5": {
     "_id": "gQ4rvsWTaXEAfjf5",
     "type": "damage",
-    "name": "Special: 5d10 cold",
+    "name": "Initiative 20: 5d10 cold",
     "sort": 0,
     "activation": {
      "type": "special",
@@ -215,8 +215,13 @@
    "domainActivity": "hc5hx91yOCJV9Eeh",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "ae9ed3d16b",
-   "domainSign": true
+   "rev": "6fd2784859",
+   "domainSign": true,
+   "domainPulse": {
+    "gQ4rvsWTaXEAfjf5": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "MxqACO3emHCjwL5R",

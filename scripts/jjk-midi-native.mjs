@@ -260,14 +260,15 @@ function saveOutcome(actor, options) {
   const activity = usage.getAssociatedActivity?.() ?? card.getAssociatedActivity?.();
   const saves = activity?.save?.ability;
   const ability = typeof saves === "string" ? saves : saves?.first?.() ?? saves?.values?.().next().value ?? null;
-  return { outcome, ability };
+  return { outcome, ability, source: activity?.actor ?? activity?.item?.actor ?? null };
 }
 
 function onCalculateDamage(actor, damages, options) {
   if (!enabled() || !actor || !Array.isArray(damages)) return;
   const state = stateOf(actor);
-  const { outcome, ability } = saveOutcome(actor, options);
-  if (ability && outcome && state[`superSaver.${ability}`]) {
+  const { outcome, ability, source } = saveOutcome(actor, options);
+  // Highlighted Panels does the same against a creature whose future is known.
+  if (ability && outcome && (state[`superSaver.${ability}`] || game.modules.get(ID)?.api?.seesAhead?.(actor, source))) {
     // A super saver takes no damage on a success and half on a failure, whatever the activity's own onSave.
     scaleDamage(damages, superSaverFactor(outcome));
   }

@@ -179,8 +179,13 @@
    "domainActivity": "H8FzRN86DGtRmyYU",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "6913a0e80e",
-   "domainSign": true
+   "rev": "1f2d109141",
+   "domainSign": true,
+   "domainTurn": {
+    "when": "end",
+    "who": "others",
+    "activity": "baNd4KsTqloG3jFL"
+   }
   }
  },
  "effects": [

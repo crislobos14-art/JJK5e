@@ -95,6 +95,49 @@
       "onSave": false
      }
     ]
+   },
+   "ZeroVirtualMass1": {
+    "_id": "ZeroVirtualMass1",
+    "type": "utility",
+    "name": "Zero Virtual Mass (more than 10 mass decreases)",
+    "sort": 0,
+    "img": null,
+    "activation": {
+     "type": "special",
+     "value": null,
+     "condition": "",
+     "override": true
+    },
+    "consumption": {
+     "targets": [],
+     "scaling": {
+      "allowed": false,
+      "max": ""
+     },
+     "spellSlot": false
+    },
+    "duration": {
+     "value": "1",
+     "units": "minute",
+     "concentration": false,
+     "override": true
+    },
+    "range": {
+     "units": "self",
+     "override": true
+    },
+    "target": {
+     "affects": {
+      "type": "self"
+     },
+     "override": true
+    },
+    "effects": [
+     {
+      "_id": "b4c2K5pySQ7bfv9S",
+      "onSave": false
+     }
+    ]
    }
   }
  },
@@ -123,8 +166,8 @@
     "MBFVtqxWvJil5f3W": 1,
     "MassDecreaseReac": 1
    },
-   "automation": "partial",
-   "rev": "8dadc1f577",
+   "automation": "automated",
+   "rev": "177195ce3d",
    "blockedBy": {
     "names": [
      "Virtual Mass",
@@ -135,7 +178,10 @@
      "MassDecreaseReac"
     ]
    },
-   "automationNotes": "From 6 mass decreases: Evasion, advantage on Dexterity checks and saves, +2 to them and to AC and -1 to Strength checks and saves per further decrease. The critical range grows by 2 for every four. Zero Virtual Mass and the straight-line damage bonus are resolved at the table."
+   "automationNotes": "From 6 mass decreases: Evasion, advantage on Dexterity checks and saves, +2 to them and to AC and -1 to Strength checks and saves per further decrease. The critical range grows by 2 for every four. An unarmed strike after moving in a straight line adds 1 damage for every 5 ft of it this turn. From 11th level, with more than 10 decreases, Zero Virtual Mass makes you immune to all damage except psychic, adds 30 ft of speed and takes away half of your maximum hit points for 1 minute; remove the effect to end it early. You cannot interact with anything while it lasts.",
+   "activityLevel": {
+    "ZeroVirtualMass1": 11
+   }
   }
  },
  "folder": "sHDJB680OC5pd1by",
@@ -181,6 +227,106 @@
     }
    },
    "_key": "!items.effects!UdVYnIUWtZ7jQTVa.8n9k3H8k8Xq1xWx2"
+  },
+  {
+   "_id": "b4c2K5pySQ7bfv9S",
+   "name": "Zero Virtual Mass",
+   "img": "modules/jjk5e/icons/techniques/star-rage.svg",
+   "type": "base",
+   "transfer": false,
+   "disabled": false,
+   "statuses": [],
+   "description": "",
+   "changes": [
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "acid",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "bludgeoning",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "cold",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "fire",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "force",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "lightning",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "necrotic",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "piercing",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "poison",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "radiant",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "slashing",
+     "priority": 20
+    },
+    {
+     "key": "system.traits.di.value",
+     "mode": 2,
+     "value": "thunder",
+     "priority": 20
+    },
+    {
+     "key": "system.attributes.movement.walk",
+     "mode": 2,
+     "value": "+30",
+     "priority": 20
+    }
+   ],
+   "duration": {
+    "seconds": 60
+   },
+   "flags": {
+    "jjk5e": {
+     "technique": "Star Rage",
+     "zeroMass": true
+    }
+   },
+   "_key": "!items.effects!UdVYnIUWtZ7jQTVa.b4c2K5pySQ7bfv9S"
   }
  ]
 }

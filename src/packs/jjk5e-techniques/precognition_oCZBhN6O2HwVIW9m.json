@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "G Warstaff",
    "level": 11,
-   "automationNotes": "Midi has no per-source crit range; lower the crit threshold by ½ CE mod on the Warstaff when you have advantage.",
-   "automation": "partial",
-   "rev": "982f79abd4"
+   "automationNotes": "Attacks with the advantage of your Foresight widen their critical range by half your CE modifier, and attacks against you with the disadvantage of your Foresight fumble on that many more numbers. Select one target.",
+   "automation": "automated",
+   "rev": "efdd09b54e"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",

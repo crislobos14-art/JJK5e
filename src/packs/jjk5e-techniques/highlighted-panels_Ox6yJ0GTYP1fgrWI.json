@@ -25,9 +25,9 @@
   "jjk5e": {
    "technique": "G Warstaff",
    "level": 3,
-   "automationNotes": "Saves forced by a creature you see 2+ s into: half on fail, none on success (Midi: tick superSaver).",
-   "automation": "partial",
-   "rev": "0f234e92a3"
+   "automationNotes": "Against saves forced by a creature you see 2 or more seconds ahead, you take half the damage on a failure and none on a success.",
+   "automation": "automated",
+   "rev": "a0d5db734d"
   }
  },
  "folder": "GjZxtO8W2HfeT6Hl",

@@ -228,8 +228,16 @@
    "domainActivity": "lQkkLoRwUhl80jyA",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "00c2666fb1",
-   "domainSign": true
+   "rev": "bfee394db6",
+   "domainSign": true,
+   "domainPulse": {
+    "iCNzoU5rTfSy18Mg": {
+     "who": "all"
+    },
+    "gksnELhPBeHaR8fS": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "m9ZssDMA8savxH5G",

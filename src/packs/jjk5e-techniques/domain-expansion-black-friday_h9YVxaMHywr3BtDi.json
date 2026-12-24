@@ -163,13 +163,18 @@
    "spellFrom": "feat",
    "automationNotes": "Automated: Recreation and Contractual Control cost no CE while your domain is open.",
    "automation": "automated",
-   "rev": "3eeb51be8f",
+   "rev": "f985d7c709",
    "freeInDomain": [
     "Recreation",
     "Contractual Control",
     "Quick Spender"
    ],
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "H81ET4GHT9mU18e9": {
+     "who": "self"
+    }
+   }
   }
  },
  "folder": "1Ch8dLVYSEvwWjZr",

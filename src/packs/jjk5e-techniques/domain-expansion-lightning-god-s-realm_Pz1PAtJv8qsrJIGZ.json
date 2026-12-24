@@ -156,12 +156,17 @@
    "domainActivity": "fSyYXmjs128rP092",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "a9cd4503f3",
+   "rev": "8b4e1f84f7",
    "amberCharges": {
     "nwtK0vlUy47TnaAw": "domain"
    },
    "automationNotes": "Use the initiative 20 activity once per round. It adds three charges to each eligible token in the active domain, without the normal per-target cap.",
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "nwtK0vlUy47TnaAw": {
+     "who": "all"
+    }
+   }
   }
  },
  "folder": "J9wuYC5ZIUpqsRHr",

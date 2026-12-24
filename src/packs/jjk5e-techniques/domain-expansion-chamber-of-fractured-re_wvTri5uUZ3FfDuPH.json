@@ -171,8 +171,14 @@
    "spellFrom": "feat",
    "automationNotes": "Guaranteed hit: domain effect (no save). Line of sight can't be broken inside.",
    "automation": "automated",
-   "rev": "6225ecb933",
-   "domainSign": true
+   "rev": "8b67667a27",
+   "domainSign": true,
+   "domainPulse": {
+    "EyAMdB7UC5d9f9qy": {
+     "who": "choice",
+     "max": "3"
+    }
+   }
   }
  },
  "folder": "NgfqZW5WmZKy5Fbs",

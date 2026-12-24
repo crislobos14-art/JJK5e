@@ -164,8 +164,14 @@
    "spellFrom": "feat",
    "automationNotes": "Your Reversion attack rerolls are guaranteed hits; chosen creatures get Reversion's base effect.",
    "automation": "automated",
-   "rev": "09c58fb199",
-   "domainSign": true
+   "rev": "5388eeb1c9",
+   "domainSign": true,
+   "domainPulse": {
+    "pfI8SVbvyNVoDQgU": {
+     "who": "choice",
+     "max": "1"
+    }
+   }
   }
  },
  "folder": "6YaSgqVRe4IqL8er",

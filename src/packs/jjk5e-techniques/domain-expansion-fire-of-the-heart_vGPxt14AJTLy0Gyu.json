@@ -161,9 +161,14 @@
    "spellFrom": "feat",
    "automationNotes": "At initiative 20 select creatures in your domain and use the GM card. The pulse uses maximum Ignition and honors domain wards. The sure-hit setting covers equipped melee weapons for eligible targets. The GM adjudicates maximum Ignition weapon damage.",
    "automation": "partial",
-   "rev": "2c6d0a2ec1",
+   "rev": "cda74e1ff8",
    "fireHeartPulse": "XvOjzGkK9xeig97f",
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "XvOjzGkK9xeig97f": {
+     "who": "choice"
+    }
+   }
   }
  },
  "folder": "VITDORKyY9It9TdZ",

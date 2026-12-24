@@ -100,8 +100,8 @@
    "level": 11,
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "a072882752",
-   "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk. The free Dash and the extra unarmed damage dice are applied by the GM."
+   "rev": "6deb92485f",
+   "automationNotes": "Automated: +4 STR, DEX and AC, resistance to non-magical bludgeoning, piercing and slashing (immunity from 18th level), fly speed equal to walk, two more dice on unarmed strikes and one more on their criticals. The free Dash of each turn is taken at the table: move the extra distance."
   }
  },
  "folder": "dT7FkGZ40euglS6C",

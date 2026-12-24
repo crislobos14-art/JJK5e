@@ -199,7 +199,7 @@
    "spellFrom": "feat",
    "automationNotes": "Expansion activity charges 20 CE: refund/adjust to the 2d20 roll. No Miracle cap inside; spend a Miracle to give an attack/technique a guaranteed hit.",
    "automation": "partial",
-   "rev": "03c4a80b47",
+   "rev": "92b5653fec",
    "trackerUse": {
     "Z16NUYTa6ppHtuqL": {
      "tracker": "miracles",
@@ -208,7 +208,12 @@
      "cap": false
     }
    },
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "Z16NUYTa6ppHtuqL": {
+     "who": "self"
+    }
+   }
   }
  },
  "folder": "tl97VGJouG41Z3rd",

@@ -338,8 +338,8 @@
    "domainActivity": "54DcdQU6TiXml8lI",
    "spellFrom": "feat",
    "automation": "partial",
-   "rev": "1f6b67ae15",
-   "automationNotes": "At the end of each hostile creature’s turn inside the domain, roll Acrobatics and apply Sinking on failure. Run Athletics at the start of its turn to escape. The domain is difficult terrain for everyone outside your side. Adjudicate movement and clone choices with the GM. Pay for personal clones through Shadow Clones, then place them manually. The CE modifier caps the number created per use and sets each clone's HP. Normal shikigami cost no CE in this domain. Use Shikigami Clones to quote the original price per copy and have the GM place the requested copies inside the domain. Copies use the selected native summon profile and do not mark the original as lost.",
+   "rev": "9e88b1a5d4",
+   "automationNotes": "Hostile creatures that end their turn inside the domain roll Acrobatics by themselves and sink on a failure; the escape with Athletics is rolled at the start of their turn. The domain is difficult terrain for everyone outside your side and normal shikigami cost no CE in it. Pay for personal clones through Shadow Clones, then place them; the CE modifier caps the number per use and sets the hit points of each. Use Shikigami Clones to quote the original price per copy and have the GM place the copies. The table moves the clones and decides when one takes a hit for you.",
    "ceSteps": {
     "sRX9BbTTQJ3Dyvq3": 1
    },
@@ -347,6 +347,12 @@
    "domainSign": true,
    "domainTerrain": {
     "allies": true
+   },
+   "domainTurn": {
+    "when": "end",
+    "who": "hostile",
+    "check": "acr",
+    "effect": "cUDNZ2wp51caZGDA"
    }
   }
  },

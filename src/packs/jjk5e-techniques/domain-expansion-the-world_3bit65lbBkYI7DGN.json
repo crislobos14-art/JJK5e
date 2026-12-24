@@ -162,8 +162,13 @@
    "spellFrom": "feat",
    "automationNotes": "Each time stop in the domain lasts one extra turn.",
    "automation": "automated",
-   "rev": "9cd4536c8b",
-   "domainSign": true
+   "rev": "40b00fb51e",
+   "domainSign": true,
+   "domainPulse": {
+    "L1Xd7TAwZi7Dyj3y": {
+     "who": "self"
+    }
+   }
   }
  },
  "folder": "OPfUdWvA8mZmDQ8i",

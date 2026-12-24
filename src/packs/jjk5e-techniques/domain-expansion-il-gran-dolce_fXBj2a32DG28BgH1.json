@@ -188,11 +188,17 @@
    "domainActivity": "6UWJphRcFFcWOqeO",
    "spellFrom": "feat",
    "automation": "automated",
-   "rev": "a1e8e1b30f",
+   "rev": "54b678b41f",
    "burnoutAllows": [
     "Granite Blast"
    ],
-   "domainSign": true
+   "domainSign": true,
+   "domainPulse": {
+    "qT8eeyXL7WCcbhjb": {
+     "who": "choice",
+     "max": "3"
+    }
+   }
   }
  },
  "folder": "jTg0Bf76dJeyMkqJ",

@@ -109,9 +109,9 @@
    "ceSteps": {
     "BYmBLfm5BYDJi6wX": 1
    },
-   "automationNotes": "Each extra CE: one more object's properties or +1 ft cube. Add the created weapon to your inventory.",
-   "automation": "partial",
-   "rev": "d61cfb9ad6"
+   "automationNotes": "Choose the weapon on use: it is added to your sheet, ready to attack. To mix it with a second one pay 1 CE more: it takes its properties, its longer reach and its versatile die. For any other object, or a bigger cube, choose the object option and pay the extra CE in the use window.",
+   "automation": "automated",
+   "rev": "f2b0dbb089"
   }
  },
  "folder": "dT7FkGZ40euglS6C",

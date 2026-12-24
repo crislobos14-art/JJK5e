@@ -147,11 +147,24 @@
      ]
     ]
    },
-   "automationNotes": "Reaction (11th): roll Dismantle for the CE spent and subtract it from the damage; 0 = nullified.",
-   "automation": "partial",
-   "rev": "e7f66f9031",
+   "automationNotes": "Once per turn, 2 CE add the damage to a punch. From 11th level, the card of the damage you take offers the reaction: choose the CE, and the roll of your Dismantle is given back.",
+   "automation": "automated",
+   "rev": "882e7c391c",
    "activityLevel": {
     "XTgNgezPZBAD98dt": 11
+   },
+   "damageReaction": {
+    "activity": "XTgNgezPZBAD98dt",
+    "formula": "3d12",
+    "label": "Chainsaw Dismantle",
+    "dice": [
+     "@choice + 2 + floor(min(@details.level, 18) / 18)",
+     12
+    ],
+    "choose": {
+     "max": "@prof"
+    },
+    "level": 11
    }
   }
  },

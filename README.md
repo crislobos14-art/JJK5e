@@ -482,6 +482,8 @@ Version 3.41 adds a full audit: missing Blood Manipulation texts restored, dialo
 Version 3.42 adds the technique actions that need a state first now have their own scenarios; The Fever, extra actions, Blind Luck, Eight Heads, Teleportation and the shikigami fusions are fixed.
 
 Version 3.43 adds Fate now works: linked creatures, all seven Fates, fate points, Destined Foe, Freedom, Destined One and Web of Fate.
+
+Version 3.44 adds every domain announces its initiative 20 and aims for you; Construct, Projection, Bloodbath, Depletion Zone, five reactions to damage and other features are complete.
 See the [catalog review and Foundry checklist](docs/REVISION_CATALOGO_2_35_2.md) for coverage.
 
 ### What's new in 2.33
