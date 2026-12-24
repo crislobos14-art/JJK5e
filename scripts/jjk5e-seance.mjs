@@ -6,6 +6,7 @@
  * On the effect of the vessel, flags.jjk5e.seance = { by, dead, name, physical, soul, dc, domain, keeps }; what it brought has
  * flags.jjk5e.seanced = the id of that effect, and leaves with it.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup, inkPick } from "./jjk5e-ink-forms.mjs";
 /** The highest level or CR that can be called: one over the caster's, or the proficiency bonus over it after the ritual. Pure. */
 export const seanceLimit = (level, prof, ritual) => level + (ritual ? prof : 1);
@@ -143,7 +144,7 @@ export function connectSeance(d) {
   const DONE = new Set();
   onHook("updateCombat", async (combat, changes) => {
     const vessel = combat?.combatant?.actor, effect = seanceOf(vessel);
-    if (!effect || !isActiveGM() || !combat.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!effect || !isActiveGM() || !combat.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const key = `${effect.id}:${combat.id}:${combat.round}`, s = flags(effect).seance, by = await fromUuid(s.by).catch(() => null);
     if (DONE.has(key)) return;
     DONE.add(key);

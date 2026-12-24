@@ -16,6 +16,7 @@
  * On an effect: clawHold { by, item, activity }: that activity's damage at the start of each turn of whoever is held.
  * On an effect: wastedAttack true: the next attack is lost.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup, inkVersus } from "./jjk5e-ink-forms.mjs";
 export const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 /** Whether somebody of that size can hold or shove the other: one size larger at most. Pure. */
@@ -103,7 +104,7 @@ export function connectContests(d) {
   /* ---- «you can cause the creature to take your claw damage at the start of their turn» ---- */
   const DONE = new Set();
   onHook("updateCombat", async (combat, changes) => {
-    if (!isActiveGM() || !combat.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!isActiveGM() || !combat.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const held = combat.combatant?.actor;
     for (const effect of [...(held?.effects ?? [])].filter((e) => flags(e).clawHold && liveWard(e))) {
       const key = `${effect.id}:${combat.id}:${combat.round}`, rule = flags(effect).clawHold, by = await fromUuid(rule.by).catch(() => null), a = docOf(actorToken(by)), b = docOf(combat.combatant.token ?? actorToken(held));

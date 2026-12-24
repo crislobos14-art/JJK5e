@@ -17,6 +17,7 @@
  * On an effect: vibe { key, item }, vibeFrom uuid, extraTurn { at }, limbCount { arms, legs }.
  * On an actor: collide { at, bodies }, bombed { token, activity, at }.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup, inkStepper } from "./jjk5e-ink-forms.mjs";
 const BODY_SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 /** Sky Destruction: twice the CE modifier for each other creature, and once more for each size it has over Tiny. Pure. */
@@ -161,7 +162,7 @@ export function connectEncore(d) {
 
   /* ---- Quick Pose: the extra turn ends when the turn that it stopped ends ---- */
   onHook("updateCombat", async (combat, changes) => {
-    if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!isActiveGM() || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     for (const c of combat.combatants ?? []) { const ids = live(c.actor, (x) => x.extraTurn).map((e) => e.id); if (ids.length) await c.actor.deleteEmbeddedDocuments("ActiveEffect", ids); }
   });
 

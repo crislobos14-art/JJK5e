@@ -19,6 +19,7 @@
  * }
  * On an effect: standing { by, opening, id }; endsWithDomain true: it goes away with the domain of its caster; senseLost true: a Cursed Energy check at the end of each turn brings it back.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 /** "2d10" for each of `n` steps. Pure. */
 export const stepDice = (dice, n) => String(dice).replace(/^(\d+)d/, (_m, k) => `${Number(k) * n}d`);
 /** Whole steps in what was moved before and now, and the feet left over. Pure. */
@@ -91,7 +92,20 @@ export function connectStanding(d) {
     if (opening) effect.updateSource({ [`flags.${ID}.standing`]: { by: caster.uuid, opening, id: "keep" } });
   }));
   onHook("updateActor", (actor, changes) => { if (changes?.flags?.[ID] && ["domainState", "-=domainState", "domainMode"].some((key) => key in changes.flags[ID])) later(actor); });
-  Hooks.on("canvasReady", quiet("standing domain", () => { for (const caster of casters(canvas?.scene)) later(caster); }));
+  /** What a domain left behind when it closed with no GM connected, or when its caster was deleted. */
+  async function sweep() {
+    for (const actor of new Map([...(game.actors ?? []), ...tokensOf(canvas?.scene).map((tk) => tk.actor)].map((a) => [a.uuid, a])).values()) await drop(actor, ({ by, opening }) => {
+      let caster = null;
+      try { caster = fromUuidSync(by); } catch { /* it is in no world or scene now */ }
+      const state = getDomain(caster?.actor ?? caster);
+      return !(state?.open && state.openingId === opening);
+    });
+  }
+  onHook("canvasReady", async () => {
+    if (!isActiveGM()) return;
+    await sweep();
+    for (const caster of casters(canvas?.scene)) later(caster);
+  });
   onHook("createToken", (doc) => { for (const caster of casters(doc.parent)) later(caster); });
   onHook("deleteToken", (doc) => { for (const caster of casters(doc.parent)) if (caster.uuid !== doc.actor?.uuid) later(caster); });
   // A ward raised or lost inside the domain (Simple Domain, Falling Blossom Emotion…) changes who it reaches.
@@ -247,11 +261,9 @@ export function connectStanding(d) {
     }
   });
   // «A creature can make a Cursed Energy check at the end of their turn to regain their lost sense.»
-  let last = null;
   onHook("updateCombat", async (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-    const turns = [...(combat.turns ?? [])], who = last?.combat === combat.id ? last.actor : turns[(Number(combat.turn) - 1 + turns.length) % turns.length]?.actor;
-    last = { combat: combat.id, actor: combat.combatant?.actor ?? null };
+    const step = turnStep(combat), who = step.forward ? step.before?.actor : null;
     for (const effect of [...(who?.effects ?? [])].filter((e) => flags(e).senseLost && liveWard(e))) {
       const caster = await fromUuid(flags(effect).standing?.by ?? "").catch(() => null), dc = caster ? ceDC(caster) : 10, roll = await new Roll(`1d20 + ${checkBonus(who)}`).evaluate();
       await roll.toMessage?.({ speaker: docClass("ChatMessage").getSpeaker?.({ actor: who }), flavor: `<strong>${esc(effect.name)}</strong>: ${t("Standing.SenseCheck", { dc })}` });

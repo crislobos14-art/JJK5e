@@ -12,6 +12,7 @@
  * On an effect: wary true: advantage on the next save against the item it comes from.
  * On an actor: blackened { [casterId]: levels }, storedDie { target, name, die }, immuneTo { [caster_item]: world time }.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 import { askInk, inkCard, inkGroup } from "./jjk5e-ink-forms.mjs";
 /** Which outcome of Crippling Neurotoxin a save earns. Pure. */
 export const neuroTier = (total, dc) => (total >= dc ? "success" : dc - total >= 5 ? "badly" : "fail");
@@ -169,7 +170,7 @@ export function connectOutcomes(d) {
     } finally { STORING.delete(actor.uuid); }
   }
   Hooks.on("updateCombat", (combat, changes) => {
-    const actor = combat?.combatant?.actor, item = combat?.started && ("turn" in (changes ?? {}) || "round" in (changes ?? {})) ? withFlag(actor, "omniscient") : null;
+    const actor = combat?.combatant?.actor, item = combat?.started && ("turn" in (changes ?? {}) || "round" in (changes ?? {})) && turnStep(combat).forward ? withFlag(actor, "omniscient") : null;
     if (!item || !runsHere(actor)) return;
     // «At the beginning of your turn, you lose any unused rolls.»
     (async () => { if (flags(actor).storedDie) await actor.unsetFlag(ID, "storedDie"); if (marked(actor).length) await store(actor, item); })().catch((err) => reportError("omniscient", err));

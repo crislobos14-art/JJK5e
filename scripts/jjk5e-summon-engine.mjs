@@ -19,6 +19,7 @@
  * dependent tokens when concentration ends, and this engine records the dismissal.
  */
 
+import { turnStep } from "./jjk5e-base.mjs";
 export const SUMMON_SCHEMA = 1;
 const SUMMON_FLAG = "summonRegistry";
 const SUMMON_KEEP = 40;
@@ -548,7 +549,7 @@ export function createSummonEngine({ MODULE_ID, t, L, esc, isActiveGM, chat, spe
       if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
       expireNow(combat.id, combat.round, null);
       const actor = combat.combatant?.actor;
-      if (actor && ("round" in (changes ?? {}) || "turn" in (changes ?? {}))) chargeUpkeep(actor, [combat.id,combat.round,combat.turn,combat.combatant?.id].join(":")).catch((err) => reportError("summon upkeep", err));
+      if (actor && turnStep(combat).forward) chargeUpkeep(actor, [combat.id,combat.round,combat.turn,combat.combatant?.id].join(":")).catch((err) => reportError("summon upkeep", err));
     });
     Hooks.on("updateWorldTime", (worldTime) => { if (isActiveGM()) expireNow(null, 0, worldTime); });
     Hooks.on("deleteCombat", (combat) => {

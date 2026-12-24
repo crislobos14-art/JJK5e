@@ -13,6 +13,7 @@
  *   magicDarkness  [activityId]                         its area is magical darkness (as is that of the spell Darkness)
  * On an effect, flags.jjk5e.tokenLight = { bright, dim }: the tokens of its bearer shine while it lasts.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 import { spaceTaken } from "./jjk5e-feat-wiring.mjs";
 
 export const MONTH = 30 * 24 * 3600, PRACTICE = 12;
@@ -51,7 +52,7 @@ export function connectSpaceLight(d) {
     return at ? { caster, item, rule, activity, at } : null;
   }).filter(Boolean));
   onHook("updateCombat", async (combat, changes) => {
-    if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const token = docOf(combat.combatant?.token), victim = token?.actor, scene = token?.parent;
     if (!victim || !(Number(victim.system?.attributes?.hp?.value) > 0)) return;
     for (const { caster, item, rule, activity, at } of bluesOn(scene)) {

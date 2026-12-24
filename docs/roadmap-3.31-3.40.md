@@ -211,3 +211,6 @@ Ten Shadows, Vengeful Spirit Manipulation, Limitless, Dark and Light y Uzumaki. 
 
 ## 3.51.0 · Auditoría de las 81 técnicas innatas y sus inversiones
 86 rasgos corregidos en 51 técnicas. Dominios que actúan mientras están abiertos, auras, EM temporal y dados del manual.
+
+## 3.51.1 · Corrección de fallos
+Actualización de personajes, turnos hacia atrás, nombre de Soul Awareness y restos de dominios cerrados sin DJ.

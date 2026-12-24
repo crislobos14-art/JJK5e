@@ -6,6 +6,7 @@
  * On an actor: vengefulRest (when its last long rest ended), vengefulCalm (round of the last attempt), vengefulHurt (who hit it last).
  * On a copied item, flags.jjk5e.copied.stored: it waits inside the spirit until an action takes it out.
  */
+import { turnStep } from "./jjk5e-base.mjs";
 /** Rounds under control when the spirit comes out by itself: none before level 6, then the CE modifier. Pure. */
 export const controlRounds = (level, mod) => (level >= 6 ? Math.max(0, Number(mod) || 0) : 0);
 export const calmDC = (level) => (level >= 6 ? 15 : 20);
@@ -66,7 +67,7 @@ export function connectVengeful(d) {
   /* ---- the start of its host's turn: control runs out, and a berserk spirit gets its target ---- */
   onHook("updateCombat", async (combat, changes) => {
     const actor = combat?.combatant?.actor;
-    if (!isActiveGM() || !combat?.started || !actor || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!isActiveGM() || !combat?.started || !actor || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const entry = entryOf(actor), token = tokenOf(entry), state = flags(token).vengeful;
     if (!state) return;
     if (state.from && state.from.combat !== combat.id) await token.setFlag(ID, "vengeful", { ...state, from: { combat: combat.id, round: Number(combat.round) } });

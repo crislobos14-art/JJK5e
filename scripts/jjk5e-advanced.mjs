@@ -11,6 +11,7 @@
  *   damageReaction.pool   true: the uses of the item are hit points that the damage empties
  * On an effect, flags.jjk5e: depletion (CE lost at the start of its bearer's turns by whoever fails).
  */
+import { turnStep } from "./jjk5e-base.mjs";
 export const TWENTY = 20;
 /** Whether the turn order has just gone past initiative 20 (losing ties): the first turn at 20 or less of the round. Pure. */
 export function passesTwenty(turns, turn) {
@@ -208,13 +209,11 @@ export function connectAdvanced(d) {
   }
   // The number that was paid is fixed when the zone appears.
   Hooks.on("preCreateActiveEffect", quiet("depletion", (effect) => { if (flags(effect).depletion === true) effect.updateSource({ [`flags.${ID}.depletion`]: Math.max(1, d.steps(effect)) }); }));
-  let last = null;
   onHook("updateCombat", async (combat, changes) => {
     if (!isActiveGM() || !combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-    const tokenOf = (c) => c?.token ?? docOf(actorToken(c?.actor)), turns = [...(combat.turns ?? [])], now = combat.combatant;
-    // The first change that this client sees: whoever was before in the order.
-    const before = last?.combat === combat.id ? last.token : tokenOf(turns[(Number(combat.turn) - 1 + turns.length) % turns.length]), stamp = `${combat.id}:${combat.round}:${combat.turn}`;
-    last = { combat: combat.id, token: tokenOf(now) };
+    const tokenOf = (c) => c?.token ?? docOf(actorToken(c?.actor)), now = combat.combatant, step = turnStep(combat);
+    if (!step.forward) return;
+    const before = step.before ? tokenOf(step.before) : null, stamp = `${combat.id}:${combat.round}:${combat.turn}`;
     if (before?.actor) await domainTurn(before, "end", stamp);
     const mine = tokenOf(now);
     if (mine?.actor) { await domainTurn(mine, "start", stamp); await depletion(mine, stamp); }
@@ -472,12 +471,9 @@ export function connectAdvanced(d) {
     await actor.setFlag(ID, "frame", { scene: token.parent?.id, x: token.x + spot.x * size, y: token.y + spot.y * size });
     await chat(actor, `<p>${t("Adv.FrameSet", { name: esc(actor.name), n: Math.max(Math.abs(spot.x), Math.abs(spot.y)) * feet })}</p>`);
   }
-  let lastTurn = null;
   onHook("updateCombat", (combat, changes) => {
     if (!combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
-    const tokenOf = (c) => c?.token ?? docOf(actorToken(c?.actor)), turns = [...(combat.turns ?? [])];
-    const before = lastTurn?.combat === combat.id ? lastTurn.token : tokenOf(turns[(Number(combat.turn) - 1 + turns.length) % turns.length]);
-    lastTurn = { combat: combat.id, token: tokenOf(combat.combatant) };
+    const step = turnStep(combat), before = step.forward && step.before ? step.before.token ?? docOf(actorToken(step.before.actor)) : null;
     // Not awaited: the window waits for its player and the combat goes on.
     if (before?.actor) frame(before, `${combat.id}:${combat.round}:${combat.turn}`).catch((err) => reportError("projection frame", err));
   });

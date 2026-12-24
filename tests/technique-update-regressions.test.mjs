@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createEnv } from "./harness/foundry-mock.mjs";
+import { RETIRED } from "../scripts/jjk5e-retired.mjs";
 
 const packId = "jjk5e.jjk5e-techniques";
 const techniques = JSON.parse(fs.readFileSync(new URL("../data/jjk5e-techniques.json", import.meta.url))).documents;
@@ -202,4 +203,46 @@ test("an existing character of the five 3.46 techniques gets the new activities 
   }
   assert.ok([...actor.items].some((entry) => entry.flags.jjk5e.totalityMade));
   assert.deepEqual(actor.flags.jjk5e.techTrackers.shadows.list, { Nue: "tamed" });
+});
+
+test("3.51.1 · an update removes by itself what a version retired, and asks about what the table added", async () => {
+  const env = createEnv();
+  await env.boot();
+  const fresh = technique("Domain Expansion: Hallowed Zone"), old = structuredClone(fresh), local = structuredClone(technique("Lightning"));
+  // Published until 3.50: the button that gave the effect of the domain by hand.
+  const spare = { _id: "H5IrIv", type: "utility", name: "Domain: max Ritual Zone for all allies" };
+  const [id] = [...RETIRED].filter((x) => x.startsWith("H5IrIv"));
+  old.system.activities[id] = { ...spare, _id: id };
+  local.system.activities.madeAtMyTable01 = { _id: "madeAtMyTable01", type: "utility", name: "House rule" };
+  for (const item of [old, local]) { item.flags.jjk5e.rev = "previous-version"; item.flags.core = { sourceId: uuidFor(item) }; }
+  const actor = env.addActor({ type: "character", items: [old, local] });
+  setPack(env, packId, [fresh, technique("Lightning")]);
+  assert.equal(await env.jjk.updateAutomation(actor, { prompt: false }), 1);
+  const activities = (name) => { const list = actor.items.find((i) => i.name === name).system.activities; return list.keys ? [...list.keys()] : Object.keys(list); };
+  assert.ok(!activities(fresh.name).includes(id));
+  assert.ok(activities("Lightning").includes("madeAtMyTable01"), "what the table added stays until somebody says so");
+});
+
+test("3.51.1 · an update keeps what happened to an item, and leaves a transformed weapon alone", async () => {
+  const env = createEnv();
+  await env.boot();
+  const fresh = technique("Lightning"), old = structuredClone(fresh), blade = structuredClone(technique("Decay"));
+  const kept = { devouredCopy: "memory1", sealed: { cr: 2 }, resting: { a: 5 }, elementType: "cold", shattered: true, animTheme: "ice" };
+  Object.assign(old.flags.jjk5e, kept, { rev: "previous-version", selfEffects: { gone: [] } });
+  Object.assign(blade.flags.jjk5e, { rev: "previous-version", weaponImbued: { name: "Imbued" } });
+  for (const item of [old, blade]) item.flags.core = { sourceId: uuidFor(item) };
+  const actor = env.addActor({ type: "character", items: [old, blade] });
+  setPack(env, packId, [fresh, technique("Decay")]);
+  assert.equal(await env.jjk.updateAutomation(actor, { prompt: false }), 1);
+  const flags = actor.items.find((i) => i.name === "Lightning").flags.jjk5e;
+  for (const [key, value] of Object.entries(kept)) assert.deepEqual(flags[key], value, key);
+  assert.equal(flags.selfEffects, undefined, "a rule that the module retired is not a state of the item");
+  assert.equal(actor.items.find((i) => i.name === "Decay").flags.jjk5e.rev, "previous-version");
+});
+
+test("3.51.1 · nothing retired is still in the compendium", () => {
+  const live = new Set(["techniques", "feats", "class-features", "equipment", "races", "backgrounds"].flatMap((pack) => JSON.parse(fs.readFileSync(new URL(`../data/jjk5e-${pack}.json`, import.meta.url), "utf8")).documents)
+    .flatMap((d) => [...Object.keys(d.system?.activities ?? {}), ...(d.effects ?? []).map((e) => e._id)]));
+  assert.deepEqual([...RETIRED].filter((id) => live.has(id)), []);
+  assert.ok(RETIRED.size > 100);
 });

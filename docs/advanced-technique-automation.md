@@ -65,9 +65,9 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Dark and Light | 12 | 6 A 6 P | 10 A 2 P | Light Constructs, Light Techniques, Dazzling Glare, Defensive Constructs | 2 | 27 |
 | Deadly Sentencing | 9 | 5 A 4 P | 7 A 2 P | Tool Versatility, Judgeman Release | 2 | 11 |
 | Disaster Flames | 9 | 5 A 4 P | 5 A 4 P | — | 4 | 11 |
-| Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 11 |
+| Disaster Storms | 10 | 7 A 3 P | 8 A 2 P | Sunshine | 2 | 12 |
 | Disaster Tides | 9 | 8 A 1 M | 8 A 1 M | — | 1 | 6 |
-| Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 7 |
+| Disaster Verdure | 9 | 6 A 3 P | 6 A 3 P | — | 3 | 8 |
 | Disaster Vermin | 9 | 5 A 4 P | 8 A 1 P | Stillbirth Colony, Reinforced Vermin, Festering Life Sword | 1 | 7 |
 | Divergent Fist | 8 | 7 A 1 P | 8 A | Opportunistic Blow | 0 | 10 |
 | Dragon Vein | 9 | 6 A 3 P | 7 A 2 P | Ley Line Extension | 2 | 5 |
@@ -104,13 +104,13 @@ Seguimiento por técnica desde la 3.42.0. Se genera a partir de los compendios; 
 | Regalia | 9 | 6 A 3 P | 8 A 1 P | Cursed Wave, Divine Protection | 1 | 5 |
 | Retrograde | 9 | 4 A 5 P | 5 A 4 P | Invert Causality | 4 | 7 |
 | Rockstar | 9 | 7 A 2 P | 8 A 1 P | Rock Squad | 1 | 6 |
-| Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 15 |
+| Rot | 11 | 8 A 3 P | 11 A | Lifeblood, Blackened Blood, Wing King Improvement | 0 | 16 |
 | Schrift X | 10 | 7 A 2 P 1 M | 10 A | X-Axis Shot, Piercing Burst, Maximum: Sancrosanct | 0 | 9 |
 | Seance | 9 | 2 A 5 P 2 M | 5 A 4 P | Seance, Maximum: Black Seance, Cling to Life | 4 | 6 |
 | Shadow Killer | 10 | 1 A 9 P | 7 A 3 P | Shadow Strike, Dark Binding, Shadows of Mortality, Domain Expansion: Zero Hour, Merciful Shadow, Shadow Release | 3 | 6 |
 | Shrine | 10 | 8 A 2 P | 10 A | Slicing and Severing, Chainsaw Dismantle | 0 | 26 |
 | Sky Manipulation | 9 | 7 A 2 P | 8 A 1 P | Sky Destruction | 1 | 4 |
-| Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 10 |
+| Solo Forbidden Zone | 9 | 8 A 1 P | 9 A | Depletion Zone | 0 | 11 |
 | Star Dictator | 9 | 9 A | 9 A | — | 0 | 2 |
 | Star Rage | 9 | 8 A 1 P | 9 A | Virtual Mass Decrease | 0 | 6 |
 | Starlight Symphony | 9 | 8 A 1 P | 9 A | Maximum: Fog of Exorcism | 0 | 5 |

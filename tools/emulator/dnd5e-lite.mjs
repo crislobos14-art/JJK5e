@@ -646,8 +646,25 @@ export function installDnd5e(env) {
       if (wraps) await game.time.advance(6);
       await env.settle();
     };
+    /** The GM steps back one turn, and a new initiative that moves whoever acts to another place of the order. */
+    combat.back = async () => {
+      combat.previous = { round: combat.round, turn: combat.turn, combatantId: combat.combatant.id };
+      const wraps = combat.turn === 0, change = { round: combat.round - Number(wraps), turn: wraps ? combatants.length - 1 : combat.turn - 1 };
+      Object.assign(combat, change, { combatant: combatants[change.turn], current: { ...change, combatantId: combatants[change.turn].id } });
+      await fire("updateCombat", combat, change, { direction: -1 }, game.user.id);
+      await env.settle();
+    };
+    combat.reorder = async () => {
+      combat.previous = { round: combat.round, turn: combat.turn, combatantId: combat.combatant.id };
+      combatants.push(combatants.shift());
+      const change = { turn: combatants.indexOf(combat.combatant) };
+      Object.assign(combat, change, { current: { round: combat.round, ...change, combatantId: combat.combatant.id } });
+      await fire("updateCombat", combat, change, {}, game.user.id);
+    };
     combat.end = async () => { game.combats.delete(combat.id); game.combat = null; await fire("deleteCombat", combat, {}, game.user.id); };
     await fire("combatStart", combat, { round: 1, turn: 0 });
+    // Combat#startCombat updates the round and the turn: every client hears it.
+    await fire("updateCombat", combat, { round: 1, turn: 0 }, {}, game.user.id);
     return combat;
   };
 

@@ -11,7 +11,7 @@ import { bindChoiceTools, bindGuide, combatStrip, restoreGuide as saveGuide, rem
  *   flags.jjk5e.trackerDice.<activityId> = { tracker, die, after: "zero", need, active } — the damage roll's dice count
  */
 import { onHook } from "./jjk5e-hook-bus.mjs";
-import { liveWard } from "./jjk5e-base.mjs";
+import { turnStep, liveWard } from "./jjk5e-base.mjs";
 import { livesState } from "./jjk5e-technique-numbers.mjs";
 import { vocalCordsMax } from "./jjk5e-technique-passives.mjs";
 import { setViewReader, panelExtra, findActivity, mainTechnique, hasTechniqueTable, techniquePanel, techniqueGuide, TECHNIQUE_PANELS } from "./jjk-technique-panels.mjs";
@@ -1844,7 +1844,7 @@ Hooks.once("ready", () => {
     for (const c of combat?.combatants ?? []) if (c.actor && writer(c.actor)) resetAll(c.actor, "combatEnd").catch(() => null);
   });
   Hooks.on("updateCombat", (combat, changes) => {
-    if (!combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {}))) return;
+    if (!combat?.started || !("turn" in (changes ?? {}) || "round" in (changes ?? {})) || !turnStep(combat).forward) return;
     const actor = combat.combatant?.actor;
     if (actor && writer(actor)) onTurnStart(actor).catch((err) => console.warn(`${ID} | trackers`, err));
     snapshotTurn(combat).catch((err) => console.warn(`${ID} | rewind`, err));
